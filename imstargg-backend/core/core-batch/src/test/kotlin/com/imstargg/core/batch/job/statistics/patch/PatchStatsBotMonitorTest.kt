@@ -175,7 +175,7 @@ class PatchStatsBotMonitorTest(
             checkpointBattleCount = 4,
         )
 
-    private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, null)).id!!
+    private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, "")).id!!
 
     private fun saveResult(date: LocalDate): StatsResultBattleEntity {
         val battle =

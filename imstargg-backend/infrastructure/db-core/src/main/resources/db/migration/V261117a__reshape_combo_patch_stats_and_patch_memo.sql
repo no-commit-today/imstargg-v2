@@ -9,6 +9,9 @@
 --   - 유니크가 (패치, 티어 구간, X)로 시작해 X 의 줄 조회를 겸한다. 자리 인덱스(…__brawler2, …__brawler3)는 만들지 않는다.
 --   - 테이블이 운영에 이미 있어 V261114a 를 고칠 수 없으므로 이 파일이 지우고 다시 만든다. 지금 두 테이블은 0줄이라 옮길 데이터가 없다.
 --
+--   - 패치 메모(brawlstars_patch.memo)를 not null default '' 로 바꾼다. 빈 메모와 메모 없음을 한 값('')으로 모은다.
+--     null 줄은 ''로 채운 뒤 제약을 건다. 같은 트랜잭션 안에 둔다(스펙 3.5, 결정 13).
+--
 -- 적용 시점: 릴리스 날 앱 배포 전에 적용한다(스펙 4.2 의 2번). 이 파일을 적용한 뒤에는 1.0.0 의 2인·3인 패치 잡을 돌리지 않는다
 --   (옛 컬럼 이름의 SQL 로 실패한다). V261114a 를 적용한 DB 에만 적용한다(두 테이블과 stats_checkpoint 가 있어야 한다).
 --
@@ -93,5 +96,12 @@ create unique index if not exists uk_brawler_trio_battle_result_stats__1
     on brawler_trio_battle_result_stats (
         brawlstars_patch_id, tier_range, brawler_brawlstars_id, pair_brawler1_brawlstars_id, pair_brawler2_brawlstars_id
     );
+
+-- -------------------------------------------------------------
+-- 3. 패치 메모: null 을 빈 문자열로 채우고 not null default '' 로 바꾼다.
+-- -------------------------------------------------------------
+update brawlstars_patch set memo = '' where memo is null;
+alter table brawlstars_patch alter column memo set default '';
+alter table brawlstars_patch alter column memo set not null;
 
 commit;

@@ -367,7 +367,7 @@ class PatchStatsTaskTest(
         saveResult(LocalDate.of(2026, 11, 13))
         task().execute(aggregations.brawlerBattleResult)
         patchJpaRepository.save(
-            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(LocalDate.of(2026, 11, 12), null) },
+            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(LocalDate.of(2026, 11, 12), "") },
         )
         saveResult(LocalDate.of(2026, 11, 14))
         val checkpointsBefore = listOf(patch1103, patch1111).map { resultCheckpointOf(it).snapshot() }
@@ -620,7 +620,7 @@ class PatchStatsTaskTest(
     ): StatsCheckpointEntity = checkpointJpaRepository.findAllByStatsType(statsType).single { it.brawlStarsPatchId == patchId }
 
     private fun savePatches(vararg patchDates: LocalDate): List<Long> =
-        patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, null)).id!! }
+        patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, "")).id!! }
 
     /** 3대3 결과형 전투. 수집자 팀 트로피는 collectorTeam(기본은 셋 모두 trophies)이다. 상대는 2000 이상이라 봇 전투가 아니다. */
     private fun saveResult(

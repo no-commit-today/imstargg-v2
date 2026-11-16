@@ -102,7 +102,7 @@ class PatchStatsRangeAlignTest(
         val patch1111 = savePatch(date(11))
         task().execute(aggregation)
         patchJpaRepository.save(
-            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(date(12), null) },
+            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(date(12), "") },
         )
         val added = saveResult(date(14), trophies = 2500, result = BattleResult.DRAW.code)
 
@@ -125,7 +125,7 @@ class PatchStatsRangeAlignTest(
         val patch1111 = savePatch(date(11))
         task().execute(aggregation)
         patchJpaRepository.save(
-            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(date(9), null) },
+            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(date(9), "") },
         )
         val recordingReader = RecordingBattleReader(resultReader)
         val recordingAggregation =
@@ -460,7 +460,7 @@ class PatchStatsRangeAlignTest(
         aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
     ): StatsCheckpointEntity? = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).find { it.brawlStarsPatchId == patchId }
 
-    private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, null)).id!!
+    private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, "")).id!!
 
     private fun date(dayOfMonth: Int): LocalDate = LocalDate.of(2026, 11, dayOfMonth)
 
