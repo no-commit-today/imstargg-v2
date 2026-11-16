@@ -67,9 +67,10 @@ class PatchStatsTask(
         log.info { "패치 통계 실행 시작. statsType=${aggregation.statsType}, today=$today, battleIdCap=$battleIdCap" }
 
         val patches = patchJpaRepository.findAll().sortedBy { it.patchDate }
-        val dateRanges = PatchDateRange.resolveAll(patches.associate { it.id!! to it.patchDate })
+        val patchDates = patches.associate { it.id!! to it.patchDate }
+        val dateRanges = PatchDateRange.resolveAll(patchDates)
         deleteDeletedPatches(aggregation = aggregation, dateRanges = dateRanges)
-        alignRanges(aggregation = aggregation, dateRanges = dateRanges, today = today)
+        alignRanges(aggregation = aggregation, patchDates = patchDates, dateRanges = dateRanges, today = today)
         val checkpoints = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).associateBy { it.brawlStarsPatchId }
         val earliestBattleDate by lazy { aggregation.reader.findEarliestBattleDate() }
         val monitor = aggregation.createBotMonitor?.invoke()
@@ -97,6 +98,7 @@ class PatchStatsTask(
                 readNewBattles(
                     aggregation = aggregation,
                     checkpoint = checkpoint,
+                    patchDate = patch.patchDate,
                     dateRange = dateRange,
                     battleIdCap = battleIdCap,
                     monitor = monitor,
@@ -149,16 +151,23 @@ class PatchStatsTask(
             }
     }
 
-    /** 적용한 범위가 지금의 범위와 다른 줄을 하루씩 맞춘다. 범위가 다 빈 줄은 지워진다. */
+    /** 적용한 범위가 지금의 범위와 다른 줄을 하루씩 맞춘다. 범위가 다 빈 줄은 지워진다. patchDates 는 로그에만 쓴다. */
     private fun <TBattle : BaseStatsBattleEntity> alignRanges(
         aggregation: PatchStatsAggregation<TBattle>,
+        patchDates: Map<Long, LocalDate>,
         dateRanges: Map<Long, PatchDateRange>,
         today: LocalDate,
     ) {
         checkpointJpaRepository.findAllByStatsType(aggregation.statsType).forEach { checkpoint ->
             val dateRange = dateRanges.getValue(checkpoint.brawlStarsPatchId)
             if (PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate) != dateRange) {
-                rangeAligner.align(aggregation = aggregation, checkpoint = checkpoint, dateRange = dateRange, today = today)
+                rangeAligner.align(
+                    aggregation = aggregation,
+                    checkpoint = checkpoint,
+                    patchDate = patchDates.getValue(checkpoint.brawlStarsPatchId),
+                    dateRange = dateRange,
+                    today = today,
+                )
             }
         }
     }
@@ -181,10 +190,11 @@ class PatchStatsTask(
             .single { it.brawlStarsPatchId == brawlStarsPatchId }
     }
 
-    /** 읽은 전투 수를 준다. 읽지 않았으면 0. 읽은 전투는 모두 monitor 에 넣는다. */
+    /** 읽은 전투 수를 준다. 읽지 않았으면 0. 읽은 전투는 모두 monitor 에 넣는다. patchDate 는 로그에만 쓴다. */
     private fun <TBattle : BaseStatsBattleEntity> readNewBattles(
         aggregation: PatchStatsAggregation<TBattle>,
         checkpoint: StatsCheckpointEntity,
+        patchDate: LocalDate,
         dateRange: PatchDateRange,
         battleIdCap: Long?,
         monitor: StatsBotMonitor<TBattle>?,
@@ -198,9 +208,12 @@ class PatchStatsTask(
         var unsavedLastBattleAt: Instant? = null
         var readBattleCount = 0L
         var saveCount = 0
+        var rowCount = 0L
 
         fun save(lastReadBattleId: Long) {
+            val startedAt = System.nanoTime()
             lastBattleAt = listOfNotNull(lastBattleAt, unsavedLastBattleAt).maxOrNull()
+            val counts = aggregator.toCounts()
             writer.add(
                 table = aggregation.table,
                 brawlStarsPatchId = checkpoint.brawlStarsPatchId,
@@ -213,10 +226,16 @@ class PatchStatsTask(
                         appliedEndDate = dateRange.endDate,
                         lastBattleAt = lastBattleAt,
                     ),
-                counts = aggregator.toCounts(),
+                counts = counts,
             )
+            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
             version++
             saveCount++
+            rowCount += counts.size
+            log.info {
+                "패치 통계를 저장했다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, " +
+                    "patchDate=$patchDate, rowCount=${counts.size}, elapsedMs=$elapsedMs"
+            }
             aggregator = aggregation.createAggregator()
             unsavedBattleCount = 0L
             unsavedLastBattleAt = null
@@ -242,7 +261,8 @@ class PatchStatsTask(
 
         log.info {
             "패치 통계를 더했다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, " +
-                "readBattleCount=$readBattleCount, saveCount=$saveCount, lastReadBattleId=$battleIdCap"
+                "patchDate=$patchDate, readBattleCount=$readBattleCount, saveCount=$saveCount, rowCount=$rowCount, " +
+                "lastReadBattleId=$battleIdCap"
         }
         return readBattleCount
     }
