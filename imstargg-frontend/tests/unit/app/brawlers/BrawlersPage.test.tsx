@@ -4,7 +4,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "../../../setup/msw";
 import Page from "@app/brawlers/page";
 
-vi.mock("next/navigation", () => ({
+// 실패를 삼키는 catch 가 부르는 unstable_rethrow 는 진짜를 쓴다
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   usePathname: () => "/brawlers",
   useSearchParams: () => new URLSearchParams(),

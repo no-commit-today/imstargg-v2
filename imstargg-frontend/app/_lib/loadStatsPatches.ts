@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/config/cache";
 import { toStatsPatch, type StatsPatch } from "@/domain/statistics/patch";
@@ -7,7 +8,8 @@ export async function loadStatsPatches(): Promise<StatsPatch[]> {
   try {
     const response = await statisticsApi.patches({ next: { revalidate: CACHE_SECONDS.SHORT } });
     return response.content.map(toStatsPatch);
-  } catch {
+  } catch (e) {
+    unstable_rethrow(e);
     return [];
   }
 }

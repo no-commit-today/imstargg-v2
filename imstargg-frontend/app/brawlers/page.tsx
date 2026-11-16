@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import { brawlerApi } from "@/api/endpoints/brawler";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/config/cache";
@@ -36,7 +37,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const statsDto = patchDate
     ? await statisticsApi
         .brawlerResult({ tierRange, patchDate }, { next: { revalidate: CACHE_SECONDS.SHORT } })
-        .catch(() => null)
+        .catch((e) => {
+          unstable_rethrow(e);
+          return null;
+        })
     : null;
 
   const stats = statsDto ? toBrawlerResultStatistics(statsDto) : null;
