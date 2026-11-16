@@ -229,6 +229,12 @@ export type StatsDateRangeDto =
   | "SINCE_TWO_WEEKS_AGO" | "TWO_WEEKS_AGO"
   | "THIS_MONTH" | "SINCE_LAST_MONTH" | "LAST_MONTH";
 
+export interface StatisticsPatchResponse {
+  /** yyyy-MM-dd */
+  patchDate: string;
+  lastBattleAt: string;
+}
+
 export type BrawlerTrophyRangeDto =
   | "TROPHY_500_PLUS" | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS";
 

@@ -62,6 +62,7 @@ export const queryKeys = {
     ["live-search", kind, query] as const,
   statistics: {
     all: ["statistics"] as const,
+    patches: () => [...queryKeys.statistics.all, "patches"] as const,
     brawlerResult: (params: Record<string, unknown>) =>
       [...queryKeys.statistics.all, "brawler-result", params] as const,
     brawlerRank: (params: Record<string, unknown>) =>

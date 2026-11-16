@@ -9,6 +9,7 @@ import type {
   BrawlerTrioResultStatisticsItemResponse,
   BrawlerTrophyRangeDto,
   ListResponse,
+  StatisticsPatchResponse,
   StatsDateRangeDto,
   StatsTierRangeDto,
 } from "@/api/types";
@@ -25,32 +26,37 @@ function buildQuery(params: object): string {
 
 export interface BrawlerResultParams {
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  dateRange?: StatsDateRangeDto;
+  patchDate?: string;
   eventId?: number;
 }
 
 export interface BrawlerRankParams {
   eventId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  dateRange?: StatsDateRangeDto;
+  patchDate?: string;
 }
 
 export interface PairResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  dateRange?: StatsDateRangeDto;
+  patchDate?: string;
 }
 
 export interface TrioResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  dateRange?: StatsDateRangeDto;
+  patchDate?: string;
 }
 
 export interface EnemyResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  dateRange?: StatsDateRangeDto;
+  patchDate?: string;
 }
 
 export interface DailyParams {
@@ -65,6 +71,9 @@ export interface ItemOwnershipParams {
 }
 
 export const statisticsApi = {
+  patches: (opts?: FetchOpts) =>
+    apiFetch<ListResponse<StatisticsPatchResponse>>("/v1/statistics/patches", opts),
+
   brawlerResult: (p: BrawlerResultParams, opts?: FetchOpts) =>
     apiFetch<BrawlerResultStatisticsResponse>(
       `/v1/statistics/brawler/result${buildQuery(p)}`,
