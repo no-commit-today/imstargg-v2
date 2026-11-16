@@ -48,17 +48,15 @@ class StatisticsCacheKeyTest {
         assertThat(keys).isEqualTo(
             mapOf(
                 "BattleResultStatisticsRepositoryWithCache.findBrawlerResultStatistics" to
-                    "'v4:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+                    "'v5:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatisticsRepositoryWithCache.findBrawlerPairResultStatistics" to
-                    "'v3:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+                    "'v4:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatisticsRepositoryWithCache.findBrawlerEnemyResultStatistics" to
-                    "'v3:brawlerEnemyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
-                "BattleResultStatisticsRepositoryWithCache.findBrawlerDailyResultStatistics" to
-                    "'v1:brawlerDailyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+                    "'v4:brawlerEnemyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatisticsRepositoryWithCache.findBrawlerTrioResultStatistics" to
-                    "'v1:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+                    "'v2:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleRankStatisticsRepositoryWithCache.findBrawlerRankStatistics" to
-                    "'v1:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+                    "'v2:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
                 "StatisticsPatchRepositoryWithCache.findStatisticsPatches" to "'v1:statisticsPatches'",
             ),
         )

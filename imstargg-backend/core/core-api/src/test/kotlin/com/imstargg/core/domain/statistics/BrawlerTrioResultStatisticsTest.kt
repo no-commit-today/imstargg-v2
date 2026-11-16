@@ -6,58 +6,47 @@ import org.junit.jupiter.api.Test
 
 class BrawlerTrioResultStatisticsTest {
     @Test
-    fun `X 가 brawler3 이면 pairBrawlerIds 는 brawler1, brawler2 순이다`() {
+    fun `pairBrawlerIds 는 짝1, 짝2 순이다`() {
         // given
         val counts =
             listOf(
                 BrawlerTrioResultCount(
-                    brawler1Id = BrawlStarsId(5L),
-                    brawler2Id = BrawlStarsId(7L),
-                    brawler3Id = BrawlStarsId(10L),
+                    brawlerId = BrawlStarsId(10L),
+                    pairBrawler1Id = BrawlStarsId(5L),
+                    pairBrawler2Id = BrawlStarsId(7L),
                     resultCount = ResultCount(victoryCount = 20, defeatCount = 10, drawCount = 0),
                 ),
             )
 
         // when
-        val sut =
-            BrawlerTrioResultStatistics.create(
-                brawlerId = BrawlStarsId(10L),
-                totalTeamCount = 100L,
-                counts = counts,
-            )
+        val sut = BrawlerTrioResultStatistics.create(counts)
 
         // then
         val item = sut.items.single()
-        assertThat(item.brawlerId).isEqualTo(BrawlStarsId(10L))
         assertThat(item.pairBrawlerIds).containsExactly(BrawlStarsId(5L), BrawlStarsId(7L))
     }
 
     @Test
-    fun `픽률 분모는 팀 수 그대로다`() {
-        // given - 조합 팀 40 (승30 패10), 전체 100팀. 3인 조합 행 하나가 팀 하나라 ÷3 을 하지 않는다.
+    fun `항목은 X 줄의 브롤러·짝·판 수·함께일 때 승률을 담는다`() {
+        // given
         val counts =
             listOf(
                 BrawlerTrioResultCount(
-                    brawler1Id = BrawlStarsId(10L),
-                    brawler2Id = BrawlStarsId(20L),
-                    brawler3Id = BrawlStarsId(30L),
+                    brawlerId = BrawlStarsId(10L),
+                    pairBrawler1Id = BrawlStarsId(20L),
+                    pairBrawler2Id = BrawlStarsId(30L),
                     resultCount = ResultCount(victoryCount = 30, defeatCount = 10, drawCount = 0),
                 ),
             )
 
         // when
-        val sut =
-            BrawlerTrioResultStatistics.create(
-                brawlerId = BrawlStarsId(10L),
-                totalTeamCount = 100L,
-                counts = counts,
-            )
+        val sut = BrawlerTrioResultStatistics.create(counts)
 
         // then
         val item = sut.items.single()
+        assertThat(item.brawlerId).isEqualTo(BrawlStarsId(10L))
         assertThat(item.pairBrawlerIds).containsExactly(BrawlStarsId(20L), BrawlStarsId(30L))
         assertThat(item.battleCount).isEqualTo(40L)
-        assertThat(item.pickRate).isEqualTo(0.4)
         assertThat(item.winRate).isEqualTo(0.75)
     }
 
@@ -67,20 +56,15 @@ class BrawlerTrioResultStatisticsTest {
         val counts =
             listOf(
                 BrawlerTrioResultCount(
-                    brawler1Id = BrawlStarsId(10L),
-                    brawler2Id = BrawlStarsId(20L),
-                    brawler3Id = BrawlStarsId(30L),
+                    brawlerId = BrawlStarsId(10L),
+                    pairBrawler1Id = BrawlStarsId(20L),
+                    pairBrawler2Id = BrawlStarsId(30L),
                     resultCount = ResultCount(victoryCount = 20, defeatCount = 9, drawCount = 0),
                 ),
             )
 
         // when
-        val sut =
-            BrawlerTrioResultStatistics.create(
-                brawlerId = BrawlStarsId(10L),
-                totalTeamCount = 100L,
-                counts = counts,
-            )
+        val sut = BrawlerTrioResultStatistics.create(counts)
 
         // then
         assertThat(sut.items).isEmpty()
@@ -93,22 +77,39 @@ class BrawlerTrioResultStatisticsTest {
         victory: Long,
         defeat: Long,
     ) = BrawlerTrioResultCount(
-        brawler1Id = BrawlStarsId(1),
-        brawler2Id = BrawlStarsId(pair1),
-        brawler3Id = BrawlStarsId(pair2),
+        brawlerId = BrawlStarsId(1),
+        pairBrawler1Id = BrawlStarsId(pair1),
+        pairBrawler2Id = BrawlStarsId(pair2),
         resultCount = ResultCount(victoryCount = victory, defeatCount = defeat, drawCount = 0),
     )
 
+    private fun statisticsOf(vararg counts: BrawlerTrioResultCount) = BrawlerTrioResultStatistics.create(counts.toList())
+
     private fun pairIdsOf(vararg counts: BrawlerTrioResultCount): List<List<Long>> =
-        BrawlerTrioResultStatistics
-            .create(brawlerId = BrawlStarsId(1), totalTeamCount = 1000, counts = counts.toList())
+        statisticsOf(*counts)
             .items
             .map { item -> item.pairBrawlerIds.map { it.value } }
+
+    @Test
+    fun `픽률 분모는 X 줄 합 그대로이고 하한 아래 항목도 들어간다`() {
+        // Σn = 40 + 30 + 20 = 90 → X 의 팀 90
+        val items = statisticsOf(count(2, 3, 20, 20), count(2, 4, 15, 15), count(3, 4, 10, 10)).items
+        assertThat(items.map { item -> item.pairBrawlerIds.map { it.value } to item.pickRate })
+            .containsExactlyInAnyOrder(listOf(2L, 3L) to 40.0 / 90, listOf(2L, 4L) to 30.0 / 90)
+    }
 
     @Test
     fun `기준은 X 자기 평균 승률이다`() {
         assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), count(3, 4, 1200, 1800)))
             .containsExactly(listOf(2L, 4L), listOf(2L, 3L), listOf(3L, 4L))
+    }
+
+    @Test
+    fun `기준 승률은 하한 아래 항목까지 넣어 낸다`() {
+        // 하한 아래 100개를 빼고 기준을 내면 (2, 3), (2, 4) 순이다
+        val belowFloor = (100L..199L).map { count(it, it + 100, 0, 29) }
+        assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), *belowFloor.toTypedArray()))
+            .containsExactly(listOf(2L, 4L), listOf(2L, 3L))
     }
 
     @Test
