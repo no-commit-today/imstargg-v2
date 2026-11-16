@@ -57,26 +57,6 @@ jobs:
     schedule: "*/30 * * * *" # 매 30분
     args:
       - "java -jar /app/application.jar --job.name=rankingCollectJob window=$(($(date +%s)/1800))"
-  - name: battle-rank-stats
-    schedule: "0 17 * * *" # 02:00 KST
-    args:
-      - "java -jar /app/application.jar --job.name=brawlerBattleRankStatsJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
-  - name: battle-result-stats
-    schedule: "0 18 * * *" # 03:00 KST
-    args:
-      - "java -jar /app/application.jar --job.name=brawlerBattleResultStatsJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
-  - name: enemy-battle-result-stats
-    schedule: "0 19 * * *" # 04:00 KST
-    args:
-      - "java -jar /app/application.jar --job.name=brawlerEnemyBattleResultStatsJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
-  - name: trio-battle-result-stats
-    schedule: "0 20 * * *" # 05:00 KST
-    args:
-      - "java -jar /app/application.jar --job.name=brawlerTrioBattleResultStatsJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
-  - name: pair-battle-result-stats
-    schedule: "0 22 * * *" # 07:00 KST
-    args:
-      - "java -jar /app/application.jar --job.name=brawlerPairBattleResultStatsJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
   - name: brawler-item-ownership-stats
     schedule: "0 23 * * *" # 08:00 KST
     args:
