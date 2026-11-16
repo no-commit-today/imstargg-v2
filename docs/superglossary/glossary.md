@@ -9,7 +9,7 @@
 
 | 한글 | 영문 | 축약 | 금지 | 설명 |
 | --- | --- | --- | --- | --- |
-| 2인 조합 | pair |  |  | 같은 팀 브롤러 2인 조합 |
+| 2인 조합 | pair |  |  | 같은 팀 브롤러 2인 조합(짝과 구분) |
 | 3대3 | 3vs3 |  |  | 3명 대 3명 전투(victories3vs3) |
 | API | application programming interface | api |  | 표준 약어 |
 | URL | uniform resource locator | url |  | 표준 약어 |
@@ -181,6 +181,7 @@
 | 지표 | metric |  |  | 감시 지표 |
 | 진행 | progress |  |  | 진행 중 여부(갱신 진행) |
 | 집계 | aggregate |  |  | 전투를 통계로 모아 셈 |
+| 짝 | pair |  |  | 조합 통계에서 기준 브롤러(X)와 한 팀이었던 다른 브롤러(pair_brawler). 3인은 짝 둘(pair_brawler1·2). 2인 조합(pair)과 표기가 같고 뜻이 다르다 |
 | 차이 | diff |  |  | 두 본문·스냅샷의 줄 단위 차이 |
 | 창 | window |  |  | 판정용 값 범위. 브라우저 window와 같은 영문 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |
