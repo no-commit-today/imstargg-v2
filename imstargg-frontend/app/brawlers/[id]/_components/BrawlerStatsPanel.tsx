@@ -67,8 +67,10 @@ function PatchStatsPanel({ brawlerId, patches, initial }: Props) {
   const { pair, trio, enemy } = useBrawlerStats(brawlerId, filter, patches, initial ?? undefined);
   // 보일 숫자가 없으면(미리 받은 통계가 없어 응답을 기다리거나 못 받았으면) 준비 안내를 보인다.
   // 서버가 통계를 한꺼번에 받듯이 셋 중 하나라도 없으면 셋 모두 안내로 바꾼다.
-  // 필터를 바꾼 뒤 기다리는 동안은 앞 데이터(keepPreviousData)가 있어 표가 남는다.
   const preparing = [pair, trio, enemy].some((q) => q.data === undefined);
+  // 필터를 바꾼 뒤 기다리는 동안은 앞 필터의 숫자(keepPreviousData)가 남는다.
+  // 새 라벨 아래 앞 숫자가 보이므로, 셋 중 하나라도 앞 숫자면 표 전체를 흐리게 둔다.
+  const showingPrevious = [pair, trio, enemy].some((q) => q.isPlaceholderData);
 
   function handleFilterChange(next: StatsFilter) {
     setFilter(next);
@@ -98,7 +100,10 @@ function PatchStatsPanel({ brawlerId, patches, initial }: Props) {
       {preparing ? (
         <StatsPreparing />
       ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div
+          aria-busy={showingPrevious}
+          className={`grid grid-cols-1 gap-3 lg:grid-cols-2${showingPrevious ? " opacity-55" : ""}`}
+        >
           <PairStatsTable items={pair.data ?? []} />
           <EnemyStatsTable items={enemy.data ?? []} />
           <TrioStatsTable items={trio.data ?? []} />
