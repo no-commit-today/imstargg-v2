@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import {
   DEFAULT_DATE_RANGE,
   DEFAULT_TIER_RANGE,
@@ -20,18 +19,6 @@ import { StatRangeSelectorView } from "@app/_components/statistics/StatRangeSele
 import { PairStatsTable } from "./PairStatsTable";
 import { EnemyStatsTable } from "./EnemyStatsTable";
 import { TrioStatsTable } from "./TrioStatsTable";
-
-const DailyTrendChart = dynamic(
-  () => import("./DailyTrendChart").then((m) => m.DailyTrendChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="rounded-lg border border-[#D8DCE5] bg-white px-4 py-12 text-center text-sm text-[#5C6271]">
-        차트 불러오는 중…
-      </div>
-    ),
-  },
-);
 
 type Props = {
   brawlerId: number;
@@ -56,7 +43,7 @@ export function BrawlerStatsPanel({ brawlerId, initial }: Props) {
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
-  const { daily, pair, trio, enemy } = useBrawlerStats(brawlerId, filter, initial);
+  const { pair, trio, enemy } = useBrawlerStats(brawlerId, filter, initial);
 
   function handleFilterChange(next: StatsFilter) {
     setFilter(next);
@@ -81,7 +68,6 @@ export function BrawlerStatsPanel({ brawlerId, initial }: Props) {
           onSelect={handleFilterChange}
         />
       </div>
-      <DailyTrendChart items={daily.data ?? []} />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <PairStatsTable items={pair.data ?? []} />
         <EnemyStatsTable items={enemy.data ?? []} />

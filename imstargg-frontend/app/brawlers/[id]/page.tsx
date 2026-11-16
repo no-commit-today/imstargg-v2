@@ -11,7 +11,6 @@ import {
   DEFAULT_TROPHY_RANGE,
 } from "@/domain/statistics/enums";
 import {
-  toDailyResultStat,
   toEnemyResultStat,
   toItemOwnership,
   toPairResultStat,
@@ -77,12 +76,11 @@ export default async function BrawlerPage({ params }: Params) {
     dateRange: DEFAULT_DATE_RANGE,
   };
   const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
-  const [ownershipDto, dailyDto, pairDto, trioDto, enemyDto] = await Promise.all([
+  const [ownershipDto, pairDto, trioDto, enemyDto] = await Promise.all([
     statisticsApi.itemOwnership(
       { brawlerId: detail.brawler.id, trophyRange: DEFAULT_TROPHY_RANGE },
       opts,
     ),
-    statisticsApi.daily(statsParams, opts),
     statisticsApi.pairResult(statsParams, opts),
     statisticsApi.trioResult(statsParams, opts),
     statisticsApi.enemyResult(statsParams, opts),
@@ -97,7 +95,6 @@ export default async function BrawlerPage({ params }: Params) {
       <BrawlerStatsPanel
         brawlerId={detail.brawler.id}
         initial={{
-          daily: dailyDto.content.map(toDailyResultStat),
           pair: pairDto.content.map(toPairResultStat),
           trio: trioDto.content.map(toTrioResultStat),
           enemy: enemyDto.content.map(toEnemyResultStat),

@@ -5,7 +5,6 @@ import {
   toPairResultStat,
   toEnemyResultStat,
   toTrioResultStat,
-  toDailyResultStat,
   toItemOwnership,
 } from "@/domain/statistics/mappers";
 
@@ -151,20 +150,6 @@ describe("toEnemyResultStat", () => {
       winRate: 0.4,
     });
     expect(result.enemyBrawler?.id).toBe(3);
-  });
-});
-
-describe("toDailyResultStat", () => {
-  it("매핑한다", () => {
-    const result = toDailyResultStat({
-      date: "2026-04-29",
-      brawler: null,
-      totalBattleCount: 100,
-      winRate: 0.55,
-      starPlayerRate: 0.2,
-    });
-    expect(result.date).toBe("2026-04-29");
-    expect(result.winRate).toBe(0.55);
   });
 });
 

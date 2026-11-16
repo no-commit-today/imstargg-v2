@@ -10,13 +10,11 @@ import {
   type StatsTierRange,
 } from "@/domain/statistics/enums";
 import {
-  toDailyResultStat,
   toEnemyResultStat,
   toPairResultStat,
   toTrioResultStat,
 } from "@/domain/statistics/mappers";
 import type {
-  DailyResultStat,
   EnemyResultStat,
   PairResultStat,
   TrioResultStat,
@@ -38,7 +36,6 @@ export function isDefaultStatsFilter(filter: StatsFilter): boolean {
 }
 
 export interface BrawlerStatsInitial {
-  daily: DailyResultStat[];
   pair: PairResultStat[];
   trio: TrioResultStat[];
   enemy: EnemyResultStat[];
@@ -56,13 +53,6 @@ export function useBrawlerStats(
     placeholderData: keepPreviousData,
   } as const;
 
-  const daily = useQuery({
-    queryKey: queryKeys.statistics.daily(params),
-    queryFn: ({ signal }) =>
-      statisticsApi.daily(params, { signal }).then((r) => r.content.map(toDailyResultStat)),
-    initialData: useInitial?.daily,
-    ...common,
-  });
   const pair = useQuery({
     queryKey: queryKeys.statistics.pairResult(params),
     queryFn: ({ signal }) =>
@@ -87,5 +77,5 @@ export function useBrawlerStats(
     ...common,
   });
 
-  return { daily, pair, trio, enemy };
+  return { pair, trio, enemy };
 }

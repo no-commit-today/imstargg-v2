@@ -4,7 +4,6 @@ import type {
   BrawlerItemOwnershipStatisticsResponse,
   BrawlerPairResultStatisticsItemResponse,
   BrawlerRankStatisticsResponse,
-  BrawlerResultDailyStatisticsResponse,
   BrawlerResultStatisticsResponse,
   BrawlerTrioResultStatisticsItemResponse,
   BrawlerTrophyRangeDto,
@@ -59,12 +58,6 @@ export interface EnemyResultParams {
   patchDate?: string;
 }
 
-export interface DailyParams {
-  brawlerId: number;
-  tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
-}
-
 export interface ItemOwnershipParams {
   brawlerId: number;
   trophyRange: BrawlerTrophyRangeDto;
@@ -101,12 +94,6 @@ export const statisticsApi = {
   enemyResult: (p: EnemyResultParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerEnemyResultStatisticsItemResponse>>(
       `/v1/statistics/brawler/enemy/result${buildQuery(p)}`,
-      opts,
-    ),
-
-  daily: (p: DailyParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<BrawlerResultDailyStatisticsResponse>>(
-      `/v1/statistics/brawler/result/daily${buildQuery(p)}`,
       opts,
     ),
 

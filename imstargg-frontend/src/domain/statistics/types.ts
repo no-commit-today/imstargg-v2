@@ -46,13 +46,6 @@ export interface EnemyResultStat {
   winRate: number;
 }
 
-export interface DailyResultStat {
-  date: string;
-  totalBattleCount: number;
-  winRate: number;
-  starPlayerRate: number;
-}
-
 export interface ItemOwnershipItem {
   itemId: number;
   ownershipRate: number;

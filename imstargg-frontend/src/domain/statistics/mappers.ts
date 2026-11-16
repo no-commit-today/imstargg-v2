@@ -3,7 +3,6 @@ import type {
   BrawlerItemOwnershipStatisticsResponse,
   BrawlerPairResultStatisticsItemResponse,
   BrawlerRankStatisticsResponse,
-  BrawlerResultDailyStatisticsResponse,
   BrawlerResultStatisticsItemResponse,
   BrawlerResultStatisticsResponse,
   BrawlerResponse,
@@ -14,7 +13,6 @@ import type {
   BrawlerRankStat,
   BrawlerResultStat,
   BrawlerResultStatistics,
-  DailyResultStat,
   EnemyResultStat,
   ItemOwnership,
   PairResultStat,
@@ -88,17 +86,6 @@ export function toEnemyResultStat(
     battleCount: dto.battleCount,
     pickRate: dto.pickRate,
     winRate: dto.winRate,
-  };
-}
-
-export function toDailyResultStat(
-  dto: BrawlerResultDailyStatisticsResponse,
-): DailyResultStat {
-  return {
-    date: dto.date,
-    totalBattleCount: dto.totalBattleCount,
-    winRate: dto.winRate,
-    starPlayerRate: dto.starPlayerRate,
   };
 }
 

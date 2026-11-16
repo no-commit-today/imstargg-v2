@@ -283,14 +283,6 @@ export interface BrawlerEnemyResultStatisticsItemResponse {
   winRate: number;
 }
 
-export interface BrawlerResultDailyStatisticsResponse {
-  date: string; // ISO yyyy-MM-dd
-  brawler: BrawlerResponse | null;
-  totalBattleCount: number;
-  winRate: number;
-  starPlayerRate: number;
-}
-
 export interface BrawlerItemOwnershipStatisticsItemResponse {
   itemId: number;
   ownershipRate: number;

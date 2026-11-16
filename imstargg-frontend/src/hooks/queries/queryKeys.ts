@@ -73,8 +73,6 @@ export const queryKeys = {
       [...queryKeys.statistics.all, "trio-result", params] as const,
     enemyResult: (params: Record<string, unknown>) =>
       [...queryKeys.statistics.all, "enemy-result", params] as const,
-    daily: (params: Record<string, unknown>) =>
-      [...queryKeys.statistics.all, "daily", params] as const,
     itemOwnership: (params: Record<string, unknown>) =>
       [...queryKeys.statistics.all, "item-ownership", params] as const,
   },
