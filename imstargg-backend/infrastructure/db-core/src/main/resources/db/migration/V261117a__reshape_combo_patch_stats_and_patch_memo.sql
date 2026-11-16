@@ -1,5 +1,5 @@
 -- 패치 통계 전환의 마이그레이션. 2인·3인 패치 통계 테이블을 지우고 브롤러 기준 줄 모양으로 다시 만든다.
--- 대상: brawler_pair_battle_result_stats, brawler_trio_battle_result_stats
+-- 대상: brawler_pair_battle_result_stats, brawler_trio_battle_result_stats, brawlstars_patch(메모 not null)
 --
 -- 배경: 패치 통계 전환 설계(docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md 3.1, 결정 4·6·7).
 --   - 지금(V261114a)은 조합당 한 줄이다. 2인 brawler1 < brawler2, 3인 brawler1 < brawler2 < brawler3 로 정렬하고,
@@ -17,7 +17,8 @@
 --
 -- 적용: psql -v ON_ERROR_STOP=1 -f V261117a__reshape_combo_patch_stats_and_patch_memo.sql
 --   - 한 트랜잭션이다. 가드가 멈추거나 락을 못 잡으면 아무것도 바뀌지 않는다.
---   - lock_timeout 3s(트랜잭션 설정). 두 테이블에 ACCESS EXCLUSIVE 를 잡는다. 빈 테이블이라 잡는 시간은 짧다.
+--   - lock_timeout 3s(트랜잭션 설정). 두 조합 테이블과 brawlstars_patch 에 ACCESS EXCLUSIVE 를 잡는다. 두 조합 테이블은 빈 테이블이고
+--     brawlstars_patch 는 줄이 적어 잡는 시간은 짧다. 두 조합 테이블은 가드 앞에서 잡아, 가드와 drop 사이에 줄이 들어오지 못하게 한다.
 --
 -- 두 테이블은 0줄이어야 한다. 두 테이블에 줄이 있거나 stats_checkpoint 에 2인·3인 유형의 줄이 있으면 가드가 예외로 멈춘다.
 --   집계 규칙이 바뀌는 유형은 빈 테이블에서 시작해야 한다(스펙 3.2). 줄이 생긴 뒤라면 줄과 체크포인트를 지우고 다시 채운다.
@@ -27,6 +28,10 @@
 begin;
 
 set local lock_timeout = '3s';
+
+-- 가드와 drop 사이에 줄이 들어오지 못하게 두 조합 테이블을 먼저 잡는다.
+-- stats_checkpoint 는 잠그지 않는다. 다른 유형의 잡이 같은 테이블을 쓰고, 가드는 2인·3인 유형의 줄만 본다.
+lock table brawler_pair_battle_result_stats, brawler_trio_battle_result_stats in access exclusive mode;
 
 -- -------------------------------------------------------------
 -- 1. 가드: 두 테이블이 비어 있고 2인·3인 체크포인트가 없어야 한다.
