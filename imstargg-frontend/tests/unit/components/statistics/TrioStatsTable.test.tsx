@@ -3,14 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { TrioStatsTable } from "@app/brawlers/[id]/_components/TrioStatsTable";
 import type { Brawler } from "@/domain/brawler/types";
-import type { TrioResultStat } from "@/domain/statistics/types";
+import type { TrioResultStatsItem } from "@/domain/statistics/types";
 
 const self: Brawler = { id: 16000000, name: "브롤러", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 const shelly: Brawler = { id: 16000001, name: "쉘리", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 const colt: Brawler = { id: 16000002, name: "콜트", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 const bull: Brawler = { id: 16000003, name: "불", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 
-function trio(pairBrawlers: Brawler[], winRate = 0.55): TrioResultStat {
+function trio(pairBrawlers: Brawler[], winRate = 0.55): TrioResultStatsItem {
   return { brawler: self, pairBrawlers, battleCount: 100, pickRate: 0.1, winRate };
 }
 

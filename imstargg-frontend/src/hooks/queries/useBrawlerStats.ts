@@ -6,14 +6,14 @@ import { QUERY_STALE_TIME } from "@/config/cache";
 import { DEFAULT_TIER_RANGE, type StatsTierRange } from "@/domain/statistics/enums";
 import { isRecentPatchDate, type StatsPatch } from "@/domain/statistics/patch";
 import {
-  toEnemyResultStat,
-  toPairResultStat,
-  toTrioResultStat,
+  toEnemyResultStatsItem,
+  toPairResultStatsItem,
+  toTrioResultStatsItem,
 } from "@/domain/statistics/mappers";
 import type {
-  EnemyResultStat,
-  PairResultStat,
-  TrioResultStat,
+  EnemyResultStatsItem,
+  PairResultStatsItem,
+  TrioResultStatsItem,
 } from "@/domain/statistics/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 
@@ -28,9 +28,9 @@ export function isDefaultStatsFilter(filter: StatsFilter, patches: StatsPatch[])
 }
 
 export interface BrawlerStatsInitial {
-  pair: PairResultStat[];
-  trio: TrioResultStat[];
-  enemy: EnemyResultStat[];
+  pair: PairResultStatsItem[];
+  trio: TrioResultStatsItem[];
+  enemy: EnemyResultStatsItem[];
 }
 
 export function useBrawlerStats(
@@ -49,14 +49,14 @@ export function useBrawlerStats(
   const pair = useQuery({
     queryKey: queryKeys.statistics.pairResult(params),
     queryFn: ({ signal }) =>
-      statisticsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStat)),
+      statisticsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStatsItem)),
     initialData: useInitial?.pair,
     ...common,
   });
   const trio = useQuery({
     queryKey: queryKeys.statistics.trioResult(params),
     queryFn: ({ signal }) =>
-      statisticsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStat)),
+      statisticsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStatsItem)),
     initialData: useInitial?.trio,
     ...common,
   });
@@ -65,7 +65,7 @@ export function useBrawlerStats(
     queryFn: ({ signal }) =>
       statisticsApi
         .enemyResult(params, { signal })
-        .then((r) => r.content.map(toEnemyResultStat)),
+        .then((r) => r.content.map(toEnemyResultStatsItem)),
     initialData: useInitial?.enemy,
     ...common,
   });

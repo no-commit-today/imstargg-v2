@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from "react";
 import type { Brawler } from "@/domain/brawler/types";
-import type { BrawlerResultStat } from "@/domain/statistics/types";
+import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
 import type { SortOrder } from "@/domain/statistics/sort";
 import { compareBrawlerTier, toggleSortOrder } from "@/domain/statistics/sort";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import { UngradedTierDescription } from "@app/_components/statistics/UngradedTierDescription";
-import { BrawlerStatRow } from "./BrawlerStatRow";
+import { BrawlerStatsRow } from "./BrawlerStatsRow";
 import { BrawlerListHeader } from "./BrawlerListHeader";
 import StarIcon from "@/components/primitives/StarIcon";
 
-type Row = { brawler: Brawler; stat: BrawlerResultStat | null };
+type Row = { brawler: Brawler; stats: BrawlerResultStatsItem | null };
 
 type SortKey =
   | "name"
@@ -34,20 +34,20 @@ function compareRows(a: Row, b: Row, sort: SortKey, order: SortOrder): number {
     case "name":
       return a.brawler.name.localeCompare(b.brawler.name, "ko") * sign;
     case "winRate":
-      return ((a.stat?.winRate ?? 0) - (b.stat?.winRate ?? 0)) * sign;
+      return ((a.stats?.winRate ?? 0) - (b.stats?.winRate ?? 0)) * sign;
     case "pickRate":
-      return ((a.stat?.pickRate ?? 0) - (b.stat?.pickRate ?? 0)) * sign;
+      return ((a.stats?.pickRate ?? 0) - (b.stats?.pickRate ?? 0)) * sign;
     case "starPlayerRate":
-      return ((a.stat?.starPlayerRate ?? 0) - (b.stat?.starPlayerRate ?? 0)) * sign;
+      return ((a.stats?.starPlayerRate ?? 0) - (b.stats?.starPlayerRate ?? 0)) * sign;
     case "battleCount":
-      return ((a.stat?.battleCount ?? 0) - (b.stat?.battleCount ?? 0)) * sign;
+      return ((a.stats?.battleCount ?? 0) - (b.stats?.battleCount ?? 0)) * sign;
     case "tier":
     default:
-      return compareBrawlerTier(a.stat, b.stat, order);
+      return compareBrawlerTier(a.stats, b.stats, order);
   }
 }
 
-export function BrawlerStatTable({
+export function BrawlerStatsTable({
   rows,
   totalBattleCount,
   initialSort = "tier",
@@ -99,10 +99,10 @@ export function BrawlerStatTable({
         </div>
       ) : (
         sorted.map((r, i) => (
-          <BrawlerStatRow key={r.brawler.id} rank={i + 1} brawler={r.brawler} stat={r.stat} />
+          <BrawlerStatsRow key={r.brawler.id} rank={i + 1} brawler={r.brawler} stats={r.stats} />
         ))
       )}
-      {sorted.some((r) => !r.stat?.tier) && <UngradedTierDescription />}
+      {sorted.some((r) => !r.stats?.tier) && <UngradedTierDescription />}
     </div>
   );
 }

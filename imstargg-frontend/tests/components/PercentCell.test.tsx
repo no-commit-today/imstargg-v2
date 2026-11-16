@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { PercentCell } from "@app/_components/statistics/StatNumberCell";
+import { PercentCell } from "@app/_components/statistics/StatsNumberCell";
 
 describe("PercentCell", () => {
   it("값을 퍼센트로 렌더한다", () => {

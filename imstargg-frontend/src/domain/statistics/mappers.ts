@@ -10,17 +10,17 @@ import type {
 } from "@/api/types";
 import { toBrawler } from "@/domain/brawler/mappers";
 import type {
-  BrawlerRankStat,
-  BrawlerResultStat,
+  BrawlerRankStats,
+  BrawlerResultStatsItem,
   BrawlerResultStatistics,
-  EnemyResultStat,
+  EnemyResultStatsItem,
   ItemOwnership,
-  PairResultStat,
-  TrioResultStat,
+  PairResultStatsItem,
+  TrioResultStatsItem,
 } from "@/domain/statistics/types";
 import { parseBrawlerTier } from "@/domain/statistics/tier";
 
-function toBrawlerResultStat(dto: BrawlerResultStatisticsItemResponse): BrawlerResultStat {
+function toBrawlerResultStatsItem(dto: BrawlerResultStatisticsItemResponse): BrawlerResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     battleCount: dto.battleCount,
@@ -37,11 +37,11 @@ export function toBrawlerResultStatistics(
 ): BrawlerResultStatistics {
   return {
     totalBattleCount: dto.totalBattleCount,
-    items: dto.items.map(toBrawlerResultStat),
+    items: dto.items.map(toBrawlerResultStatsItem),
   };
 }
 
-export function toBrawlerRankStat(dto: BrawlerRankStatisticsResponse): BrawlerRankStat {
+export function toBrawlerRankStats(dto: BrawlerRankStatisticsResponse): BrawlerRankStats {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     totalBattleCount: dto.totalBattleCount,
@@ -49,9 +49,9 @@ export function toBrawlerRankStat(dto: BrawlerRankStatisticsResponse): BrawlerRa
   };
 }
 
-export function toPairResultStat(
+export function toPairResultStatsItem(
   dto: BrawlerPairResultStatisticsItemResponse,
-): PairResultStat {
+): PairResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     pairBrawler: dto.pairBrawler ? toBrawler(dto.pairBrawler) : null,
@@ -65,9 +65,9 @@ function toBrawlers(dtos: (BrawlerResponse | null)[]) {
   return dtos.filter((b): b is BrawlerResponse => b !== null).map(toBrawler);
 }
 
-export function toTrioResultStat(
+export function toTrioResultStatsItem(
   dto: BrawlerTrioResultStatisticsItemResponse,
-): TrioResultStat {
+): TrioResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     pairBrawlers: toBrawlers(dto.pairBrawlers),
@@ -77,9 +77,9 @@ export function toTrioResultStat(
   };
 }
 
-export function toEnemyResultStat(
+export function toEnemyResultStatsItem(
   dto: BrawlerEnemyResultStatisticsItemResponse,
-): EnemyResultStat {
+): EnemyResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     enemyBrawler: dto.enemyBrawler ? toBrawler(dto.enemyBrawler) : null,

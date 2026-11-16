@@ -1,4 +1,4 @@
-import type { StatTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domain/statistics/tier";
 
 export const RESULT_SORT_BYS = ["PICK_RATE", "WIN_RATE"] as const;
 export type ResultStatsSortBy = (typeof RESULT_SORT_BYS)[number];
@@ -47,7 +47,7 @@ function sortSign(order: SortOrder): number {
   return order === "DESC" ? -1 : 1;
 }
 
-type BrawlerTierKey = { tier: StatTier | null; tierScore: number };
+type BrawlerTierKey = { tier: StatsTier | null; tierScore: number };
 
 /** 등급 있는 행이 order 와 관계없이 먼저 오고, 같은 쪽끼리는 tierScore 로 order 순서를 따른다. null 은 등급 없음, 점수 0 이다. */
 export function compareBrawlerTier(

@@ -1,22 +1,22 @@
 import Link from "next/link";
 import type { Brawler } from "@/domain/brawler/types";
-import type { BrawlerResultStat } from "@/domain/statistics/types";
+import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import ClassIcon from "@/components/primitives/ClassIcon";
 import { TierBadge } from "@app/_components/statistics/TierBadge";
 import {
   CountCell,
   PercentCell,
-} from "@app/_components/statistics/StatNumberCell";
-import type { StatTier } from "@/domain/statistics/tier";
+} from "@app/_components/statistics/StatsNumberCell";
+import type { StatsTier } from "@/domain/statistics/tier";
 
 type Props = {
   rank: number;
   brawler: Brawler;
-  stat: BrawlerResultStat | null;
+  stats: BrawlerResultStatsItem | null;
 };
 
-function railFor(rank: number, tier: StatTier | null): string {
+function railFor(rank: number, tier: StatsTier | null): string {
   if (tier === null) return "neutral";
   if (rank === 1) return "gold";
   if (rank === 2) return "silver";
@@ -31,8 +31,8 @@ function railFor(rank: number, tier: StatTier | null): string {
   }
 }
 
-export function BrawlerStatRow({ rank, brawler, stat }: Props) {
-  const rail = railFor(rank, stat?.tier ?? null);
+export function BrawlerStatsRow({ rank, brawler, stats }: Props) {
+  const rail = railFor(rank, stats?.tier ?? null);
   return (
     <Link
       href={`/brawlers/${brawler.id}`}
@@ -53,11 +53,11 @@ export function BrawlerStatRow({ rank, brawler, stat }: Props) {
         </span>
         <span className="truncate font-bold">{brawler.name}</span>
       </div>
-      <div><TierBadge tier={stat?.tier ?? null} /></div>
-      <PercentCell value={stat?.winRate ?? 0} />
-      <PercentCell value={stat?.pickRate ?? 0} />
-      <PercentCell value={stat?.starPlayerRate ?? 0} />
-      <CountCell value={stat?.battleCount ?? 0} />
+      <div><TierBadge tier={stats?.tier ?? null} /></div>
+      <PercentCell value={stats?.winRate ?? 0} />
+      <PercentCell value={stats?.pickRate ?? 0} />
+      <PercentCell value={stats?.starPlayerRate ?? 0} />
+      <CountCell value={stats?.battleCount ?? 0} />
     </Link>
   );
 }

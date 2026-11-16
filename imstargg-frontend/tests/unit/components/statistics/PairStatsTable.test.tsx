@@ -3,13 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { PairStatsTable } from "@app/brawlers/[id]/_components/PairStatsTable";
 import type { Brawler } from "@/domain/brawler/types";
-import type { PairResultStat } from "@/domain/statistics/types";
+import type { PairResultStatsItem } from "@/domain/statistics/types";
 
 const self: Brawler = { id: 16000000, name: "브롤러", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 const shelly: Brawler = { id: 16000001, name: "쉘리", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 const colt: Brawler = { id: 16000002, name: "콜트", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 
-function pair(pairBrawler: Brawler, winRate: number): PairResultStat {
+function pair(pairBrawler: Brawler, winRate: number): PairResultStatsItem {
   return { brawler: self, pairBrawler, battleCount: 100, pickRate: 0.1, winRate };
 }
 

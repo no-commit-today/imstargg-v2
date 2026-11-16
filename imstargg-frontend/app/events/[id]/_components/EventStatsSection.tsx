@@ -3,7 +3,7 @@ import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/config/cache";
 import { DEFAULT_TIER_RANGE } from "@/domain/statistics/enums";
 import {
-  toBrawlerRankStat,
+  toBrawlerRankStats,
   toBrawlerResultStatistics,
 } from "@/domain/statistics/mappers";
 import { resolvePatchDate } from "@/domain/statistics/patch";
@@ -37,7 +37,7 @@ export async function EventStatsSection({ event }: { event: BattleEvent }) {
             return null;
           })
       : null;
-    const initialRank = rankDto ? rankDto.content.map(toBrawlerRankStat) : null;
+    const initialRank = rankDto ? rankDto.content.map(toBrawlerRankStats) : null;
     return (
       <EventStatsPanel
         eventId={event.id}

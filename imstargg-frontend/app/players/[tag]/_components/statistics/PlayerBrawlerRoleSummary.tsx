@@ -1,4 +1,4 @@
-import type { PlayerBrawlerRoleStat } from "@/domain/statistics/player";
+import type { PlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
 import type { BrawlerRole } from "@/api/types";
 import { Card } from "@/components/ui/card";
 import ClassIcon from "@/components/primitives/ClassIcon";
@@ -14,7 +14,7 @@ const ROLE_COLOR: Record<BrawlerRole, string> = {
   ARTILLERY: "#FFC60A",
 };
 
-export function PlayerBrawlerRoleSummary({ items }: { items: PlayerBrawlerRoleStat[] }) {
+export function PlayerBrawlerRoleSummary({ items }: { items: PlayerBrawlerRoleStatsItem[] }) {
   if (items.every((i) => i.totalBattleCount === 0)) {
     return <Card className="p-4 text-center text-sm text-[#5C6271]">이 시즌 통계 데이터가 없습니다.</Card>;
   }

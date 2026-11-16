@@ -4,11 +4,11 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { QUERY_STALE_TIME } from "@/config/cache";
 import {
-  toBrawlerRankStat,
+  toBrawlerRankStats,
   toBrawlerResultStatistics,
 } from "@/domain/statistics/mappers";
 import type {
-  BrawlerRankStat,
+  BrawlerRankStats,
   BrawlerResultStatistics,
 } from "@/domain/statistics/types";
 import type { StatsPatch } from "@/domain/statistics/patch";
@@ -38,7 +38,7 @@ export function useEventRankStats(
   eventId: number,
   filter: StatsFilter,
   patches: StatsPatch[],
-  initial?: BrawlerRankStat[],
+  initial?: BrawlerRankStats[],
   enabled = true,
 ) {
   const params = { eventId, tierRange: filter.tier, patchDate: filter.patchDate };
@@ -47,7 +47,7 @@ export function useEventRankStats(
     queryFn: ({ signal }) =>
       statisticsApi
         .brawlerRank(params, { signal })
-        .then((r) => r.content.map(toBrawlerRankStat)),
+        .then((r) => r.content.map(toBrawlerRankStats)),
     initialData: isDefaultStatsFilter(filter, patches) ? initial : undefined,
     enabled,
     staleTime: QUERY_STALE_TIME.SHORT,

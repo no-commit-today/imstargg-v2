@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   toBrawlerResultStatistics,
-  toBrawlerRankStat,
-  toPairResultStat,
-  toEnemyResultStat,
-  toTrioResultStat,
+  toBrawlerRankStats,
+  toPairResultStatsItem,
+  toEnemyResultStatsItem,
+  toTrioResultStatsItem,
   toItemOwnership,
 } from "@/domain/statistics/mappers";
 
@@ -99,9 +99,9 @@ describe("toBrawlerResultStatistics", () => {
   });
 });
 
-describe("toBrawlerRankStat", () => {
+describe("toBrawlerRankStats", () => {
   it("매핑한다", () => {
-    const result = toBrawlerRankStat({
+    const result = toBrawlerRankStats({
       brawler: fakeBrawler(16000001),
       totalBattleCount: 50,
       averageRank: 4.32,
@@ -111,9 +111,9 @@ describe("toBrawlerRankStat", () => {
   });
 });
 
-describe("toPairResultStat", () => {
+describe("toPairResultStatsItem", () => {
   it("매핑한다", () => {
-    const result = toPairResultStat({
+    const result = toPairResultStatsItem({
       brawler: fakeBrawler(1),
       pairBrawler: fakeBrawler(2),
       battleCount: 100,
@@ -125,9 +125,9 @@ describe("toPairResultStat", () => {
   });
 });
 
-describe("toTrioResultStat", () => {
-  it("toTrioResultStat 는 pairBrawlers 의 null 을 버린다", () => {
-    const result = toTrioResultStat({
+describe("toTrioResultStatsItem", () => {
+  it("toTrioResultStatsItem 는 pairBrawlers 의 null 을 버린다", () => {
+    const result = toTrioResultStatsItem({
       brawler: fakeBrawler(1),
       pairBrawlers: [fakeBrawler(2), null],
       battleCount: 100,
@@ -140,9 +140,9 @@ describe("toTrioResultStat", () => {
   });
 });
 
-describe("toEnemyResultStat", () => {
+describe("toEnemyResultStatsItem", () => {
   it("매핑한다", () => {
-    const result = toEnemyResultStat({
+    const result = toEnemyResultStatsItem({
       brawler: fakeBrawler(1),
       enemyBrawler: fakeBrawler(3),
       battleCount: 200,

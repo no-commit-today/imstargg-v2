@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Users } from "lucide-react";
-import type { TrioResultStat } from "@/domain/statistics/types";
+import type { TrioResultStatsItem } from "@/domain/statistics/types";
 import {
   COMBO_SORT_LABELS,
   type ComboStatsSortBy,
@@ -18,10 +18,10 @@ import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import {
   CountCell,
   PercentCell,
-} from "@app/_components/statistics/StatNumberCell";
+} from "@app/_components/statistics/StatsNumberCell";
 
 type Props = {
-  items: TrioResultStat[];
+  items: TrioResultStatsItem[];
   initialSort?: ComboStatsSortBy;
   initialOrder?: SortOrder;
 };

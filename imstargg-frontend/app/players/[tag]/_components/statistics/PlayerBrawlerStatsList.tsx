@@ -1,8 +1,8 @@
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { formatNumber } from "@/lib/format";
-import type { PlayerBrawlerStat } from "@/domain/statistics/player";
+import type { PlayerBrawlerStatsItem } from "@/domain/statistics/player";
 
-export function PlayerBrawlerStatsList({ items }: { items: PlayerBrawlerStat[] }) {
+export function PlayerBrawlerStatsList({ items }: { items: PlayerBrawlerStatsItem[] }) {
   if (items.length === 0) {
     return (
       <div className="rounded-lg border border-[#D8DCE5] bg-white px-4 py-12 text-center text-sm text-[#5C6271]">
