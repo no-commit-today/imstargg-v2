@@ -109,19 +109,20 @@ async function loadInitialStats(
 ): Promise<BrawlerStatsInitial | null> {
   const params = { brawlerId, tierRange: DEFAULT_TIER_RANGE, patchDate };
   const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
-  try {
-    const [pairDto, trioDto, enemyDto] = await Promise.all([
-      statisticsApi.pairResult(params, opts),
-      statisticsApi.trioResult(params, opts),
-      statisticsApi.enemyResult(params, opts),
-    ]);
-    return {
-      pair: pairDto.content.map(toPairResultStat),
-      trio: trioDto.content.map(toTrioResultStat),
-      enemy: enemyDto.content.map(toEnemyResultStat),
-    };
-  } catch (e) {
+  // 조회 실패만 null 로 바꾼다. 매퍼는 catch 밖에서 불러 프로그래밍 오류를 감추지 않는다.
+  const dtos = await Promise.all([
+    statisticsApi.pairResult(params, opts),
+    statisticsApi.trioResult(params, opts),
+    statisticsApi.enemyResult(params, opts),
+  ]).catch((e) => {
     unstable_rethrow(e);
     return null;
-  }
+  });
+  if (!dtos) return null;
+  const [pairDto, trioDto, enemyDto] = dtos;
+  return {
+    pair: pairDto.content.map(toPairResultStat),
+    trio: trioDto.content.map(toTrioResultStat),
+    enemy: enemyDto.content.map(toEnemyResultStat),
+  };
 }

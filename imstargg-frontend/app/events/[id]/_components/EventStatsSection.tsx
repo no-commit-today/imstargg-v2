@@ -27,16 +27,17 @@ export async function EventStatsSection({ event }: { event: BattleEvent }) {
   const patchDate = resolvePatchDate(patches, null);
   const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
 
+  // 조회 실패만 null 로 바꾼다. 매퍼는 catch 밖에서 불러 프로그래밍 오류를 감추지 않는다.
   if (resultType === "RANK") {
-    const initialRank = patchDate
+    const rankDto = patchDate
       ? await statisticsApi
           .brawlerRank({ eventId: event.id, tierRange: DEFAULT_TIER_RANGE, patchDate }, opts)
-          .then((r) => r.content.map(toBrawlerRankStat))
           .catch((e) => {
             unstable_rethrow(e);
             return null;
           })
       : null;
+    const initialRank = rankDto ? rankDto.content.map(toBrawlerRankStat) : null;
     return (
       <EventStatsPanel
         eventId={event.id}
@@ -48,15 +49,15 @@ export async function EventStatsSection({ event }: { event: BattleEvent }) {
     );
   }
 
-  const initialResult = patchDate
+  const resultDto = patchDate
     ? await statisticsApi
         .brawlerResult({ eventId: event.id, tierRange: DEFAULT_TIER_RANGE, patchDate }, opts)
-        .then(toBrawlerResultStatistics)
         .catch((e) => {
           unstable_rethrow(e);
           return null;
         })
     : null;
+  const initialResult = resultDto ? toBrawlerResultStatistics(resultDto) : null;
   return (
     <EventStatsPanel
       eventId={event.id}
