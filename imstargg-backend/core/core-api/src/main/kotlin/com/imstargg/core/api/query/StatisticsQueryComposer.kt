@@ -59,8 +59,6 @@ class StatisticsQueryComposer(
                 battleCount = item.battleCount,
                 pickRate = item.pickRate,
                 winRate = item.winRate,
-                tierScore = item.tierScore.value,
-                tier = item.tierScore.grade().name,
             )
         }
     }
@@ -84,8 +82,6 @@ class StatisticsQueryComposer(
                 battleCount = item.battleCount,
                 pickRate = item.pickRate,
                 winRate = item.winRate,
-                tierScore = item.tierScore.value,
-                tier = item.tierScore.grade().name,
             )
         }
     }

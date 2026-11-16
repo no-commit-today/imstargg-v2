@@ -113,6 +113,7 @@
 | 수 | count |  |  | 개수 |
 | 수정 | update |  |  | 행·리소스 수정. 갱신(renewal)과 구분한다. 관리자 화면 단위는 edit |
 | 수집 | collect |  |  | 외부 API 데이터를 모음. collector는 활용형 |
+| 수축 | shrinkage |  |  | 표본이 적은 값을 기준 쪽으로 당김(수축 승률) |
 | 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서. DB 인덱스와 다른 뜻 |
 | 순서 | order |  | direction | 정렬 방향(ASC·DESC)과 서열 |
 | 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. ranked는 트로피전 |

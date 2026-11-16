@@ -11,12 +11,11 @@ data class BrawlerTrioResultStatisticsItem(
     val pickRate: Double,
     /** 함께일 때 승률. */
     val winRate: Double,
-    val tierScore: TierScore,
 )
 
 /**
  * 결과형 Trio(아군 3인 조합) 통계 — 브롤러 X 가 낀 3인 조합 목록.
- * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N 은 [ComboStatsPolicy].
+ * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
  * [BrawlerPairResultStatistics] 와 규칙이 같은 평행 사본이다 — 통합하지 말 것 (중복 유지 + 테스트 고정).
  * 다른 점은 분모다. 3인 조합 행 하나가 팀 하나라 조합 행 합이 곧 팀 수다(÷3 하지 않는다).
  */
@@ -34,12 +33,7 @@ data class BrawlerTrioResultStatistics(
             totalTeamCount: Long,
             counts: List<BrawlerTrioResultCount>,
         ): BrawlerTrioResultStatistics {
-            // 수축 기준은 X 자기 평균이 아니라 전역 기준 0.5 다(ComboStatsPolicy.COMBO_BASELINE_WIN_RATE).
-            val tierScores =
-                TierScore.create(
-                    counts.associate { Triple(it.brawler1Id, it.brawler2Id, it.brawler3Id) to it.resultCount },
-                    baselineWinRate = ComboStatsPolicy.COMBO_BASELINE_WIN_RATE,
-                )
+            val baselineWinRate = ComboStatsPolicy.baselineWinRate(counts.map { it.resultCount })
             val items =
                 counts
                     .filter { it.resultCount.totalCount >= ComboStatsPolicy.BRAWLER_MIN_BATTLE_COUNT }
@@ -53,11 +47,13 @@ data class BrawlerTrioResultStatistics(
                             battleCount = count.resultCount.totalCount,
                             pickRate = StatsRate.pickRate(count.resultCount.totalCount, totalTeamCount),
                             winRate = count.resultCount.winRate,
-                            tierScore =
-                                tierScores[Triple(count.brawler1Id, count.brawler2Id, count.brawler3Id)]
-                                    ?: TierScore(50),
-                        )
-                    }.sortedByDescending { it.tierScore.value }
+                        ) to ComboStatsPolicy.shrunkWinRate(count.resultCount, baselineWinRate)
+                    }.sortedWith(
+                        compareByDescending<Pair<BrawlerTrioResultStatisticsItem, Double>> { it.second }
+                            .thenByDescending { it.first.battleCount }
+                            .thenBy { it.first.pairBrawlerIds[0].value }
+                            .thenBy { it.first.pairBrawlerIds[1].value },
+                    ).map { it.first }
                     .take(ComboStatsPolicy.BRAWLER_TOP_N)
             return BrawlerTrioResultStatistics(items = items)
         }

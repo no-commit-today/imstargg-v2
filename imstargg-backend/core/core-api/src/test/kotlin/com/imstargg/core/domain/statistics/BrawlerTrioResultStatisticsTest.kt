@@ -85,4 +85,35 @@ class BrawlerTrioResultStatisticsTest {
         // then
         assertThat(sut.items).isEmpty()
     }
+
+    // X = 1
+    private fun count(
+        pair1: Long,
+        pair2: Long,
+        victory: Long,
+        defeat: Long,
+    ) = BrawlerTrioResultCount(
+        brawler1Id = BrawlStarsId(1),
+        brawler2Id = BrawlStarsId(pair1),
+        brawler3Id = BrawlStarsId(pair2),
+        resultCount = ResultCount(victoryCount = victory, defeatCount = defeat, drawCount = 0),
+    )
+
+    private fun pairIdsOf(vararg counts: BrawlerTrioResultCount): List<List<Long>> =
+        BrawlerTrioResultStatistics
+            .create(brawlerId = BrawlStarsId(1), totalTeamCount = 1000, counts = counts.toList())
+            .items
+            .map { item -> item.pairBrawlerIds.map { it.value } }
+
+    @Test
+    fun `기준은 X 자기 평균 승률이다`() {
+        assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), count(3, 4, 1200, 1800)))
+            .containsExactly(listOf(2L, 4L), listOf(2L, 3L), listOf(3L, 4L))
+    }
+
+    @Test
+    fun `수축 승률과 전투 수가 같으면 짝1, 짝2 순이다`() {
+        assertThat(pairIdsOf(count(3, 4, 20, 20), count(2, 5, 20, 20), count(2, 4, 20, 20)))
+            .containsExactly(listOf(2L, 4L), listOf(2L, 5L), listOf(3L, 4L))
+    }
 }

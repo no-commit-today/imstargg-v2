@@ -11,12 +11,11 @@ data class BrawlerPairResultStatisticsItem(
     val pickRate: Double,
     /** 함께일 때 승률. */
     val winRate: Double,
-    val tierScore: TierScore,
 )
 
 /**
  * 결과형 Pair(아군 조합) 통계 — 브롤러 X 가 낀 2인 조합 목록.
- * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N 은 [ComboStatsPolicy].
+ * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
  * Enemy 통계와 구조가 닮았지만 의미가 다른 별개 모델 — 통합하지 말 것 (중복 유지 + 테스트 고정).
  */
 data class BrawlerPairResultStatistics(
@@ -33,12 +32,7 @@ data class BrawlerPairResultStatistics(
             totalTeamCount: Long,
             counts: List<BrawlerPairResultCount>,
         ): BrawlerPairResultStatistics {
-            // 수축 기준은 X 자기 평균이 아니라 전역 기준 0.5 다(ComboStatsPolicy.COMBO_BASELINE_WIN_RATE).
-            val tierScores =
-                TierScore.create(
-                    counts.associate { (it.brawler1Id to it.brawler2Id) to it.resultCount },
-                    baselineWinRate = ComboStatsPolicy.COMBO_BASELINE_WIN_RATE,
-                )
+            val baselineWinRate = ComboStatsPolicy.baselineWinRate(counts.map { it.resultCount })
             val items =
                 counts
                     .filter { it.resultCount.totalCount >= ComboStatsPolicy.BRAWLER_MIN_BATTLE_COUNT }
@@ -49,9 +43,12 @@ data class BrawlerPairResultStatistics(
                             battleCount = count.resultCount.totalCount,
                             pickRate = StatsRate.pickRate(count.resultCount.totalCount, totalTeamCount),
                             winRate = count.resultCount.winRate,
-                            tierScore = tierScores[count.brawler1Id to count.brawler2Id] ?: TierScore(50),
-                        )
-                    }.sortedByDescending { it.tierScore.value }
+                        ) to ComboStatsPolicy.shrunkWinRate(count.resultCount, baselineWinRate)
+                    }.sortedWith(
+                        compareByDescending<Pair<BrawlerPairResultStatisticsItem, Double>> { it.second }
+                            .thenByDescending { it.first.battleCount }
+                            .thenBy { it.first.pairBrawlerId.value },
+                    ).map { it.first }
                     .take(ComboStatsPolicy.BRAWLER_TOP_N)
             return BrawlerPairResultStatistics(items = items)
         }

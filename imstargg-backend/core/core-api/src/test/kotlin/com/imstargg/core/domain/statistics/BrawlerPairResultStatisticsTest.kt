@@ -83,76 +83,54 @@ class BrawlerPairResultStatisticsTest {
         assertThat(sut.items).isEmpty()
     }
 
+    // X = 1
+    private fun count(
+        pairId: Long,
+        victory: Long,
+        defeat: Long,
+    ) = BrawlerPairResultCount(
+        brawler1Id = BrawlStarsId(1),
+        brawler2Id = BrawlStarsId(pairId),
+        resultCount = ResultCount(victoryCount = victory, defeatCount = defeat, drawCount = 0),
+    )
+
+    private fun pairIdsOf(vararg counts: BrawlerPairResultCount): List<Long> =
+        BrawlerPairResultStatistics
+            .create(brawlerId = BrawlStarsId(1), totalTeamCount = 1000, counts = counts.toList())
+            .items
+            .map { it.pairBrawlerId.value }
+
     @Test
-    fun `tierScore 내림차순이고 상위 200 개만 남는다`() {
-        // given - 각 총 30판, 승률이 서로 다른 201개 조합. 입력은 승률 오름차순이라 가장 높은 승률이 맨 뒤다.
-        val brawlerId = BrawlStarsId(1L)
-        val winRateFractions =
-            (1L..30L)
-                .flatMap { decided -> (0L..decided).map { victory -> victory to decided } }
-                .distinctBy { (victory, decided) -> victory.toDouble() / decided }
-                .take(201)
-                .sortedBy { (victory, decided) -> victory.toDouble() / decided }
-        val counts =
-            winRateFractions.mapIndexed { index, (victory, decided) ->
-                BrawlerPairResultCount(
-                    brawler1Id = brawlerId,
-                    brawler2Id = BrawlStarsId(100L + index),
-                    resultCount =
-                        ResultCount(
-                            victoryCount = victory,
-                            defeatCount = decided - victory,
-                            drawCount = 30L - decided,
-                        ),
-                )
-            }
-        val highest = counts.maxBy { it.resultCount.winRate }
-        val lowest = counts.minBy { it.resultCount.winRate }
-
-        // when
-        val sut = BrawlerPairResultStatistics.create(brawlerId = brawlerId, totalTeamCount = 10_000L, counts = counts)
-
-        // then
-        assertThat(counts).hasSize(201)
-        assertThat(counts.map { it.resultCount.winRate }).doesNotHaveDuplicates()
-        assertThat(sut.items).hasSize(200)
-        assertThat(sut.items.first().pairBrawlerId).isEqualTo(highest.brawler2Id)
-        assertThat(sut.items.map { it.pairBrawlerId }).doesNotContain(lowest.brawler2Id)
-        assertThat(sut.items.map { it.tierScore.value }).isSortedAccordingTo(Comparator.reverseOrder())
+    fun `기준은 X 자기 평균 승률이다`() {
+        // 기준을 50% 로 두면 2, 3, 4 순이다
+        assertThat(pairIdsOf(count(2, 15, 15), count(3, 282, 318), count(4, 1200, 1800))).containsExactly(3L, 2L, 4L)
     }
 
     @Test
-    fun `등급은 X 자기 평균이 아니라 전역 기준 승률 50% 로 수축해 정한다`() {
-        // given - X(10) 의 조합 평균은 96/200 = 0.48 이다. 이 평균으로 수축하면 (10,20) 54·(10,30) 46 이지만 기준은 0.5 다.
-        // (55,45) 는 50 + 0.0125·200 = 52.5 로 반올림 경계에 걸려(부동소수로 52.4999…) 피했다.
-        val counts =
-            listOf(
-                BrawlerPairResultCount(
-                    brawler1Id = BrawlStarsId(10L),
-                    brawler2Id = BrawlStarsId(20L),
-                    resultCount = ResultCount(victoryCount = 56, defeatCount = 44, drawCount = 0),
-                ),
-                BrawlerPairResultCount(
-                    brawler1Id = BrawlStarsId(10L),
-                    brawler2Id = BrawlStarsId(30L),
-                    resultCount = ResultCount(victoryCount = 40, defeatCount = 60, drawCount = 0),
-                ),
-            )
+    fun `기준 승률은 하한 아래 항목까지 넣어 낸다`() {
+        // 하한 아래 100개를 빼고 기준을 내면 2, 3 순이다
+        val belowFloor = (100L..199L).map { count(it, 0, 29) }
+        assertThat(pairIdsOf(count(2, 15, 15), count(3, 282, 318), *belowFloor.toTypedArray()))
+            .containsExactly(3L, 2L)
+    }
 
-        // when
-        val sut =
-            BrawlerPairResultStatistics.create(
-                brawlerId = BrawlStarsId(10L),
-                totalTeamCount = 1_000L,
-                counts = counts,
-            )
+    @Test
+    fun `수축 승률이 같으면 전투 수 내림차순, 그다음 짝 id 오름차순이다`() {
+        assertThat(pairIdsOf(count(4, 50, 50), count(3, 20, 20), count(2, 20, 20))).containsExactly(4L, 2L, 3L)
+    }
 
-        // then - (10,20): adj = (56 + 150)/400 = 0.515 → 53(A). (10,30): (40 + 150)/400 = 0.475 → 45(C)
-        val byPair = sut.items.associateBy { it.pairBrawlerId }
-        assertThat(byPair.getValue(BrawlStarsId(20L)).tierScore).isEqualTo(TierScore(53))
-        assertThat(byPair.getValue(BrawlStarsId(20L)).tierScore.grade()).isEqualTo(TierGrade.A)
-        assertThat(byPair.getValue(BrawlStarsId(30L)).tierScore).isEqualTo(TierScore(45))
-        assertThat(byPair.getValue(BrawlStarsId(30L)).tierScore.grade()).isEqualTo(TierGrade.C)
+    @Test
+    fun `수축 승률 내림차순이고 상위 200 개만 남는다`() {
+        // 짝 k + 1 의 승은 k, 패는 201 이다. k 가 클수록 수축 승률이 높다
+        val ids = pairIdsOf(*(1L..201L).map { count(it + 1, it, 201) }.toTypedArray())
+        assertThat(ids).hasSize(200)
+        assertThat(ids.first()).isEqualTo(202L)
+        assertThat(ids.last()).isEqualTo(3L)
+    }
+
+    @Test
+    fun `빈 입력은 빈 목록이다`() {
+        assertThat(pairIdsOf()).isEmpty()
     }
 
     @Test

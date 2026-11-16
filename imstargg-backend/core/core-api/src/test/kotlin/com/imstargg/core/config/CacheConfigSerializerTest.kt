@@ -15,7 +15,6 @@ import com.imstargg.core.domain.statistics.BrawlerTrioResultStatisticsItem
 import com.imstargg.core.domain.statistics.RankCount
 import com.imstargg.core.domain.statistics.ResultCount
 import com.imstargg.core.domain.statistics.TierGrade
-import com.imstargg.core.domain.statistics.TierScore
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer
@@ -146,7 +145,6 @@ class CacheConfigSerializerTest {
                             battleCount = 120L,
                             pickRate = 0.03,
                             winRate = 0.56,
-                            tierScore = TierScore(52),
                         ),
                     ),
             )
@@ -197,7 +195,6 @@ class CacheConfigSerializerTest {
                             battleCount = 60L,
                             pickRate = 0.001,
                             winRate = 0.6,
-                            tierScore = TierScore(53),
                         ),
                     ),
             )

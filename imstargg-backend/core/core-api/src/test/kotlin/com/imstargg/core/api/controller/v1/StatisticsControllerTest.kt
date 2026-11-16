@@ -115,8 +115,6 @@ class StatisticsControllerTest(
                     battleCount = 120L,
                     pickRate = 0.0034,
                     winRate = 0.55,
-                    tierScore = 53,
-                    tier = "A",
                 ),
             )
 
@@ -132,8 +130,8 @@ class StatisticsControllerTest(
                 jsonPath("$.content[0].battleCount") { value(120) }
                 jsonPath("$.content[0].pickRate") { value(0.0034) }
                 jsonPath("$.content[0].winRate") { value(0.55) }
-                jsonPath("$.content[0].tierScore") { isNumber() }
-                jsonPath("$.content[0].tier") { isString() }
+                jsonPath("$.content[0].tierScore") { doesNotExist() }
+                jsonPath("$.content[0].tier") { doesNotExist() }
             }
     }
 
@@ -177,8 +175,6 @@ class StatisticsControllerTest(
                     battleCount = 40L,
                     pickRate = 0.00012,
                     winRate = 0.6,
-                    tierScore = 55,
-                    tier = "S",
                 ),
             )
 
@@ -193,8 +189,8 @@ class StatisticsControllerTest(
                 jsonPath("$.content[0].pairBrawlers.length()") { value(2) }
                 jsonPath("$.content[0].pairBrawlers[1].id") { value(16000002) }
                 jsonPath("$.content[0].battleCount") { value(40) }
-                jsonPath("$.content[0].tierScore") { isNumber() }
-                jsonPath("$.content[0].tier") { isString() }
+                jsonPath("$.content[0].tierScore") { doesNotExist() }
+                jsonPath("$.content[0].tier") { doesNotExist() }
             }
     }
 
