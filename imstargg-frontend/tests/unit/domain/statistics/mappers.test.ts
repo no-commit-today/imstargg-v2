@@ -5,7 +5,6 @@ import {
   toPairResultStat,
   toEnemyResultStat,
   toTrioResultStat,
-  toComboRankingStat,
   toDailyResultStat,
   toItemOwnership,
 } from "@/domain/statistics/mappers";
@@ -159,21 +158,6 @@ describe("toTrioResultStat", () => {
     expect(result.pairBrawlers[0].id).toBe(2);
     expect(result.tierScore).toBe(57);
     expect(result.tier).toBe("S");
-  });
-});
-
-describe("toComboRankingStat", () => {
-  it("toComboRankingStat 는 brawlers 를 모두 매핑한다", () => {
-    const result = toComboRankingStat({
-      brawlers: [fakeBrawler(1), fakeBrawler(2), fakeBrawler(3)],
-      battleCount: 100,
-      pickRate: 0.05,
-      winRate: 0.6,
-      tierScore: 57,
-      tier: "B",
-    });
-    expect(result.brawlers.map((b) => b.id)).toEqual([1, 2, 3]);
-    expect(result.tier).toBe("B");
   });
 });
 

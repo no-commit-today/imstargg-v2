@@ -8,7 +8,6 @@ import type {
   BrawlerResultStatisticsResponse,
   BrawlerTrioResultStatisticsItemResponse,
   BrawlerTrophyRangeDto,
-  ComboResultRankingItemResponse,
   ListResponse,
   StatsDateRangeDto,
   StatsTierRangeDto,
@@ -54,11 +53,6 @@ export interface EnemyResultParams {
   dateRange: StatsDateRangeDto;
 }
 
-export interface ComboRankingParams {
-  tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
-}
-
 export interface DailyParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
@@ -98,18 +92,6 @@ export const statisticsApi = {
   enemyResult: (p: EnemyResultParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerEnemyResultStatisticsItemResponse>>(
       `/v1/statistics/brawler/enemy/result${buildQuery(p)}`,
-      opts,
-    ),
-
-  pairRanking: (p: ComboRankingParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<ComboResultRankingItemResponse>>(
-      `/v1/statistics/pair/result${buildQuery(p)}`,
-      opts,
-    ),
-
-  trioRanking: (p: ComboRankingParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<ComboResultRankingItemResponse>>(
-      `/v1/statistics/trio/result${buildQuery(p)}`,
       opts,
     ),
 
