@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { EventStatsPanel } from "@app/events/[id]/_components/EventStatsPanel";
@@ -19,6 +21,8 @@ beforeAll(() => {
 });
 
 const PATH = "/events/15001021";
+const PREPARING_NOTICE = "통계를 준비하고 있습니다";
+const EMPTY_TABLE_NOTICE = "해당 조건에 통계 데이터가 없습니다.";
 
 let statsUrls: URL[] = [];
 
@@ -55,11 +59,21 @@ function filterOf(url: URL): string {
   return `${url.searchParams.get("tierRange")} ${url.searchParams.get("patchDate")}`;
 }
 
-function useResultHandler() {
+/** 테스트가 풀어 줄 때까지 응답을 붙잡아 두는 문. */
+function gate() {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open };
+}
+
+function useResultHandler(until?: Promise<void>) {
   server.use(
-    http.get("*/v1/statistics/brawler/result", ({ request }) => {
+    http.get("*/v1/statistics/brawler/result", async ({ request }) => {
       const url = new URL(request.url);
       statsUrls.push(url);
+      await until;
       return HttpResponse.json({
         totalBattleCount: 500,
         items: [
@@ -83,16 +97,20 @@ async function pick(combobox: string, option: string | RegExp) {
   await userEvent.click(await screen.findByRole("option", { name: option }));
 }
 
-function renderResultPanel() {
-  return renderWithProviders(
+function resultPanel(initial: BrawlerResultStatistics | null = initialResult) {
+  return (
     <EventStatsPanel
       eventId={15001021}
       resultType="RESULT"
       patches={PATCHES}
-      initialResult={initialResult}
+      initialResult={initial}
       initialRank={null}
-    />,
+    />
   );
+}
+
+function renderResultPanel(initial: BrawlerResultStatistics | null = initialResult) {
+  return renderWithProviders(resultPanel(initial));
 }
 
 describe("EventStatsPanel (결과형)", () => {
@@ -136,5 +154,28 @@ describe("EventStatsPanel (결과형)", () => {
     expect(await screen.findByText("TROPHY_3000_PLUS 2026-11-11")).toBeInTheDocument();
     await waitFor(() => expect(statsUrls).toHaveLength(1));
     expect(statsUrls.map(filterOf)).toEqual(["TROPHY_3000_PLUS 2026-11-11"]);
+  });
+
+  it("미리 받은 통계가 없으면 응답 전까지 준비 안내를 보이고, 응답이 오면 표를 보인다", async () => {
+    // 프리렌더 HTML(마운트 전)에도 준비 안내가 들어간다
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>{resultPanel(null)}</QueryClientProvider>,
+    );
+    expect(html).toContain(PREPARING_NOTICE);
+    expect(html).not.toContain(EMPTY_TABLE_NOTICE);
+
+    const responses = gate();
+    useResultHandler(responses.opened);
+    renderResultPanel(null);
+
+    // 요청은 핸들러에 닿았고 응답은 아직이다
+    await waitFor(() => expect(statsUrls).toHaveLength(1));
+    expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY_TABLE_NOTICE)).not.toBeInTheDocument();
+
+    responses.open();
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-11")).toBeInTheDocument();
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
   });
 });

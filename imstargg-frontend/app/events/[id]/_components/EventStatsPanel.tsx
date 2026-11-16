@@ -94,7 +94,9 @@ function PatchStatsPanel({
     isRank,
   );
   const stats = isRank ? rankStats : resultStats;
-  const preparing = stats.isError && stats.data === undefined;
+  // 보일 숫자가 없으면(미리 받은 통계가 없어 응답을 기다리거나 못 받았으면) 준비 안내를 보인다.
+  // 필터를 바꾼 뒤 기다리는 동안은 앞 데이터(keepPreviousData)가 있어 표가 남는다.
+  const preparing = stats.data === undefined;
 
   function handleFilterChange(next: StatsFilter) {
     setFilter(next);

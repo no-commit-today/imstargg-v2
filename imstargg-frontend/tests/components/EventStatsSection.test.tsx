@@ -140,13 +140,15 @@ describe("EventStatsSection", () => {
     async (resultType) => {
       useHandlers({ statsStatus: 404 });
       const ui = await EventStatsSection({ event: event(mode(resultType)) });
-      renderWithProviders(ui);
+      const { queryClient } = renderWithProviders(ui);
 
-      // 서버에서 못 받은 통계는 화면이 마운트 뒤에 다시 요청한다
-      expect(await screen.findByText(PREPARING_NOTICE)).toBeInTheDocument();
-      expect(screen.getByRole("combobox", { name: "패치 선택" })).toBeInTheDocument();
+      // 서버에서 못 받은 통계는 화면이 마운트 뒤에 다시 요청한다. 응답 전에도 준비 안내라,
+      // 다시 요청한 것까지 실패로 끝난 뒤의 화면을 본다.
       const urls = resultType === "RANK" ? requested.rank : requested.result;
       await waitFor(() => expect(urls).toHaveLength(2));
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "패치 선택" })).toBeInTheDocument();
       urls.forEach(expectDefaultStatsRequest);
     },
   );

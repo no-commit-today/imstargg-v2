@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { BrawlerStatsPanel } from "@app/brawlers/[id]/_components/BrawlerStatsPanel";
@@ -19,6 +21,8 @@ beforeAll(() => {
 });
 
 const PATH = "/brawlers/16000000";
+const PREPARING_NOTICE = "통계를 준비하고 있습니다";
+const EMPTY_TABLE_NOTICE = "데이터가 부족합니다.";
 
 let statsUrls: URL[] = [];
 
@@ -55,15 +59,25 @@ function filterOf(url: URL): string {
   return `${url.searchParams.get("tierRange")} ${url.searchParams.get("patchDate")}`;
 }
 
-function useStatsHandlers(options: { status?: number } = {}) {
-  const record = (url: string) => {
+/** 테스트가 풀어 줄 때까지 응답을 붙잡아 두는 문. */
+function gate() {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open };
+}
+
+function useStatsHandlers(options: { status?: number; until?: Promise<void> } = {}) {
+  const record = async (url: string) => {
     const parsed = new URL(url);
     statsUrls.push(parsed);
+    await options.until;
     return parsed;
   };
   server.use(
-    http.get("*/v1/statistics/brawler/pair/result", ({ request }) => {
-      const url = record(request.url);
+    http.get("*/v1/statistics/brawler/pair/result", async ({ request }) => {
+      const url = await record(request.url);
       if (options.status) return new HttpResponse(null, { status: options.status });
       // MSW 는 raw DTO 를 반환해야 한다 — BrawlerResponse.name 은
       // string 이 아니라 MessagesResponse(Record<Language, string>).
@@ -79,13 +93,13 @@ function useStatsHandlers(options: { status?: number } = {}) {
         ],
       });
     }),
-    http.get("*/v1/statistics/brawler/trio/result", ({ request }) => {
-      record(request.url);
+    http.get("*/v1/statistics/brawler/trio/result", async ({ request }) => {
+      await record(request.url);
       if (options.status) return new HttpResponse(null, { status: options.status });
       return HttpResponse.json({ content: [] });
     }),
-    http.get("*/v1/statistics/brawler/enemy/result", ({ request }) => {
-      record(request.url);
+    http.get("*/v1/statistics/brawler/enemy/result", async ({ request }) => {
+      await record(request.url);
       if (options.status) return new HttpResponse(null, { status: options.status });
       return HttpResponse.json({ content: [] });
     }),
@@ -234,11 +248,39 @@ describe("BrawlerStatsPanel", () => {
     expect(sp.get("patch")).toBe("2026-11-03");
   });
 
+  it("미리 받은 통계가 없으면 응답 전까지 준비 안내를 보이고, 응답이 오면 표를 보인다", async () => {
+    // 프리렌더 HTML(마운트 전)에도 준비 안내가 들어간다
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <BrawlerStatsPanel brawlerId={16000000} patches={PATCHES} initial={null} />
+      </QueryClientProvider>,
+    );
+    expect(html).toContain(PREPARING_NOTICE);
+    expect(html).not.toContain(EMPTY_TABLE_NOTICE);
+
+    const responses = gate();
+    useStatsHandlers({ until: responses.opened });
+    renderPanel(PATCHES, null);
+
+    // 요청은 핸들러에 닿았고 응답은 아직이다
+    await waitForStatsRequests(3);
+    expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY_TABLE_NOTICE)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "3인 조합" })).not.toBeInTheDocument();
+
+    responses.open();
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-11")).toBeInTheDocument();
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
+    // 성공한 빈 응답(3인·상대)은 빈 표 문구를 그대로 보인다
+    expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
+  });
+
   it("패치 목록이 비었으면 준비 안내를 보이고 통계를 요청하지 않는다", async () => {
     useStatsHandlers();
     renderPanel([], null);
 
-    expect(await screen.findByText("통계를 준비하고 있습니다")).toBeInTheDocument();
+    expect(await screen.findByText(PREPARING_NOTICE)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "통계" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "패치 선택" })).not.toBeInTheDocument();
     expect(statsUrls).toHaveLength(0);
@@ -246,11 +288,14 @@ describe("BrawlerStatsPanel", () => {
 
   it("통계를 못 받으면 준비 안내를 보인다", async () => {
     useStatsHandlers({ status: 500 });
-    renderPanel(PATCHES, null);
+    const { queryClient } = renderPanel(PATCHES, null);
 
-    expect(await screen.findByText("통계를 준비하고 있습니다")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "패치 선택" })).toBeInTheDocument();
+    // 응답 전에도 준비 안내라, 세 요청이 모두 실패로 끝난 뒤의 화면을 본다
     await waitForStatsRequests(3);
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY_TABLE_NOTICE)).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toBeInTheDocument();
     expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_1000_PLUS 2026-11-11"));
   });
 });
