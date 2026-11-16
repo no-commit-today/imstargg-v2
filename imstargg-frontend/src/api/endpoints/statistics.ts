@@ -9,7 +9,6 @@ import type {
   BrawlerTrophyRangeDto,
   ListResponse,
   StatisticsPatchResponse,
-  StatsDateRangeDto,
   StatsTierRangeDto,
 } from "@/api/types";
 
@@ -25,37 +24,32 @@ function buildQuery(params: object): string {
 
 export interface BrawlerResultParams {
   tierRange: StatsTierRangeDto;
-  dateRange?: StatsDateRangeDto;
-  patchDate?: string;
+  patchDate: string;
   eventId?: number;
 }
 
 export interface BrawlerRankParams {
   eventId: number;
   tierRange: StatsTierRangeDto;
-  dateRange?: StatsDateRangeDto;
-  patchDate?: string;
+  patchDate: string;
 }
 
 export interface PairResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange?: StatsDateRangeDto;
-  patchDate?: string;
+  patchDate: string;
 }
 
 export interface TrioResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange?: StatsDateRangeDto;
-  patchDate?: string;
+  patchDate: string;
 }
 
 export interface EnemyResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange?: StatsDateRangeDto;
-  patchDate?: string;
+  patchDate: string;
 }
 
 export interface ItemOwnershipParams {

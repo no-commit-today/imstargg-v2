@@ -224,11 +224,6 @@ export type StatsTierRangeDto =
   | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS"
   | "SOLO_RANK_MYTHIC_PLUS" | "SOLO_RANK_LEGENDARY_PLUS" | "SOLO_RANK_MASTER_PLUS";
 
-export type StatsDateRangeDto =
-  | "THIS_WEEK" | "SINCE_LAST_WEEK" | "LAST_WEEK"
-  | "SINCE_TWO_WEEKS_AGO" | "TWO_WEEKS_AGO"
-  | "THIS_MONTH" | "SINCE_LAST_MONTH" | "LAST_MONTH";
-
 export interface StatisticsPatchResponse {
   /** yyyy-MM-dd */
   patchDate: string;

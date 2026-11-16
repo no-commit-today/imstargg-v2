@@ -181,7 +181,6 @@ describe("BrawlerStatsPanel", () => {
     expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
     await waitForStatsRequests(3);
     expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_1000_PLUS 2026-11-03"));
-    expect(statsUrls.some((u) => u.searchParams.has("dateRange"))).toBe(false);
     const sp = new URLSearchParams(window.location.search);
     expect(sp.get("patch")).toBe("2026-11-03");
     expect(sp.has("tier")).toBe(false);

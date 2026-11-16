@@ -84,7 +84,6 @@ describe("브롤러 상세 화면", () => {
 
     // 서버는 가장 최근 패치와 기본 티어로 세 통계를 받으려 했다
     expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_1000_PLUS 2026-11-11"));
-    expect(statsUrls.some((u) => u.searchParams.has("dateRange"))).toBe(false);
 
     const { queryClient } = renderWithProviders(ui);
 

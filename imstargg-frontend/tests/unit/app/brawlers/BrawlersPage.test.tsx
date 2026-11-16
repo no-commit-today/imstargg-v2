@@ -86,7 +86,6 @@ describe("브롤러 목록 화면", () => {
     expect(statsUrls).toHaveLength(1);
     const url = new URL(statsUrls[0]);
     expect(url.searchParams.get("patchDate")).toBe("2026-11-11");
-    expect(url.searchParams.has("dateRange")).toBe(false);
     expect(screen.getByText("샐리")).toBeInTheDocument();
   });
 
@@ -110,7 +109,6 @@ describe("브롤러 목록 화면", () => {
 
     const url = new URL(statsUrls[0]);
     expect(url.searchParams.get("patchDate")).toBe("2026-11-11");
-    expect(url.searchParams.has("dateRange")).toBe(false);
   });
 
   it("옛 view 파라미터가 있어도 브롤러 표를 보인다", async () => {

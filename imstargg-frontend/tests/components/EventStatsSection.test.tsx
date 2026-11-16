@@ -70,7 +70,6 @@ function expectDefaultStatsRequest(url: URL) {
   expect(url.searchParams.get("eventId")).toBe("15001021");
   expect(url.searchParams.get("tierRange")).toBe("TROPHY_1000_PLUS");
   expect(url.searchParams.get("patchDate")).toBe("2026-11-11");
-  expect(url.searchParams.has("dateRange")).toBe(false);
 }
 
 describe("EventStatsSection", () => {

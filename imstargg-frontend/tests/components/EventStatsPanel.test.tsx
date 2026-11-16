@@ -137,7 +137,6 @@ describe("EventStatsPanel (결과형)", () => {
     await waitFor(() => expect(statsUrls).toHaveLength(1));
     expect(statsUrls.map(filterOf)).toEqual(["TROPHY_1000_PLUS 2026-11-03"]);
     expect(statsUrls[0].searchParams.get("eventId")).toBe("15001021");
-    expect(statsUrls[0].searchParams.has("dateRange")).toBe(false);
     expect(new URLSearchParams(window.location.search).get("patch")).toBe("2026-11-03");
   });
 
