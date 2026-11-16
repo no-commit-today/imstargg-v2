@@ -20,7 +20,7 @@ import type {
   PairResultStat,
   TrioResultStat,
 } from "@/domain/statistics/types";
-import { parseBrawlerTier, parseTier } from "@/domain/statistics/tier";
+import { parseBrawlerTier } from "@/domain/statistics/tier";
 
 function toBrawlerResultStat(dto: BrawlerResultStatisticsItemResponse): BrawlerResultStat {
   return {
@@ -60,8 +60,6 @@ export function toPairResultStat(
     battleCount: dto.battleCount,
     pickRate: dto.pickRate,
     winRate: dto.winRate,
-    tierScore: dto.tierScore,
-    tier: parseTier(dto.tier),
   };
 }
 
@@ -78,8 +76,6 @@ export function toTrioResultStat(
     battleCount: dto.battleCount,
     pickRate: dto.pickRate,
     winRate: dto.winRate,
-    tierScore: dto.tierScore,
-    tier: parseTier(dto.tier),
   };
 }
 

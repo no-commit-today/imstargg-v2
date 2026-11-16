@@ -32,7 +32,7 @@ test("/brawlers/[id] 상세 통계가 모두 렌더된다", async ({ page }) => 
 
 test("조합 표 승률 헤더 클릭 시 정렬 방향이 토글된다", async ({ page }) => {
   // 정렬은 URL 동기화 없이 클라이언트 상태로만 동작한다 (커밋 6a74115e)
-  // 초기 정렬은 티어(TIER_SCORE DESC) 라 승률 헤더는 처음엔 비활성(화살표 없음)이고,
+  // 초기 정렬은 순위(RANK ASC) 라 승률 헤더는 처음엔 비활성(화살표 없음)이고,
   // 새 열을 처음 누르면 DESC(▼), 같은 열을 다시 누르면 ASC(▲) 가 된다.
   await page.goto("/brawlers/16000000");
   const pairTable = page

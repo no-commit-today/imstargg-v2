@@ -259,8 +259,6 @@ export interface BrawlerPairResultStatisticsItemResponse {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: string; // "S" | "A" | "B" | "C" | "D"
 }
 
 export interface BrawlerTrioResultStatisticsItemResponse {
@@ -269,8 +267,6 @@ export interface BrawlerTrioResultStatisticsItemResponse {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: string; // "S" | "A" | "B" | "C" | "D"
 }
 
 export interface BrawlerEnemyResultStatisticsItemResponse {

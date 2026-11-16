@@ -28,8 +28,6 @@ export interface PairResultStat {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: StatTier;
 }
 
 export interface TrioResultStat {
@@ -38,8 +36,6 @@ export interface TrioResultStat {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: StatTier;
 }
 
 export interface EnemyResultStat {

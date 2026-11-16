@@ -44,8 +44,6 @@ const initial = {
       battleCount: 100,
       pickRate: 0.1,
       winRate: 0.55,
-      tierScore: 55,
-      tier: "S" as const,
     },
   ],
   trio: [],
@@ -79,8 +77,6 @@ describe("BrawlerStatsPanel", () => {
               battleCount: 42,
               pickRate: 0.1,
               winRate: 0.61,
-              tierScore: 61,
-              tier: "S",
             },
           ],
         });
