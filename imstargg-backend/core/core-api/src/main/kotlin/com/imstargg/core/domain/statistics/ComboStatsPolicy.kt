@@ -7,7 +7,6 @@ package com.imstargg.core.domain.statistics
  * |---|---|---|---|
  * | 브롤러 기준 2인·3인 | [BRAWLER_MIN_BATTLE_COUNT] | [BRAWLER_TOP_N] | `tierScore` 내림차순 |
  * | 브롤러 기준 카운터 | [BRAWLER_MIN_BATTLE_COUNT] | [BRAWLER_TOP_N] | `winRate` 오름차순 |
- * | 전체 2인·3인 정렬 | [RANKING_MIN_BATTLE_COUNT] | [RANKING_TOP_N] | `tierScore` 내림차순 |
  *
  * ## 근거 (2026-11 스펙 B 결정 9, 부록 B.1)
  * - 하한: 이전 이벤트 패널은 승률순 상위 10 중 30판 미만이 판수 가중 56~86%(10판 미만 35~57%)였다.
@@ -22,12 +21,6 @@ object ComboStatsPolicy {
 
     /** 브롤러 기준 2인·3인·카운터 목록의 최대 항목 수. */
     const val BRAWLER_TOP_N = 200
-
-    /** 전체 2인·3인 조합 정렬에 남기는 최소 판 수(`battleCount` 이상). */
-    const val RANKING_MIN_BATTLE_COUNT = 100L
-
-    /** 전체 2인·3인 조합 정렬의 최대 항목 수. */
-    const val RANKING_TOP_N = 50
 
     /**
      * 조합(2인·3인) 티어 스코어의 수축 기준 평균 승률([TierScore.create] 의 `baselineWinRate`).

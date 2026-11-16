@@ -15,7 +15,6 @@ import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairBatt
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerTrioBattleResultStatsBackupJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -132,75 +131,6 @@ class BattleResultStatisticsRepositoryTest(
             assertThat(item.battleCount).isEqualTo(30L)
             assertThat(item.pickRate).isEqualTo(0.25)
         }
-    }
-
-    @Test
-    fun `findPairResultRanking - 하한 미만 조합은 빠지지만 분모에는 들어간다`() {
-        // given - Σ 300 → 팀 100. HAVING 뒤 합(Σ 200 → 팀 66)으로 나누면 (10,20) 픽률이 1.5 가 되어 구별된다.
-        savePair(10L, 20L, victoryCount = 50, defeatCount = 50)
-        savePair(30L, 40L, victoryCount = 2, defeatCount = 1)
-        savePair(50L, 60L, victoryCount = 49, defeatCount = 48)
-        savePair(70L, 80L, victoryCount = 50, defeatCount = 50)
-
-        // when
-        val result =
-            sut.findPairResultRanking(
-                tierRange = tierRange,
-                startDate = date,
-                endDate = date,
-            )
-
-        // then
-        assertThat(result.items.map { it.brawlerIds })
-            .containsExactlyInAnyOrder(
-                listOf(BrawlStarsId(10L), BrawlStarsId(20L)),
-                listOf(BrawlStarsId(70L), BrawlStarsId(80L)),
-            )
-        val item = result.items.single { it.brawlerIds == listOf(BrawlStarsId(10L), BrawlStarsId(20L)) }
-        assertThat(item.battleCount).isEqualTo(100L)
-        assertThat(item.pickRate).isEqualTo(1.0)
-    }
-
-    @Test
-    fun `findTrioResultRanking - 하한 미만 조합은 빠지지만 분모에는 들어간다`() {
-        // given - Σ 300 → 팀 300. HAVING 뒤 합(Σ 200)으로 나누면 (10,20,30) 픽률이 0.5 가 되어 구별된다.
-        saveTrio(10L, 20L, 30L, victoryCount = 50, defeatCount = 50)
-        saveTrio(40L, 50L, 60L, victoryCount = 2, defeatCount = 1)
-        saveTrio(70L, 80L, 90L, victoryCount = 49, defeatCount = 48)
-        saveTrio(1L, 2L, 3L, victoryCount = 50, defeatCount = 50)
-
-        // when
-        val result =
-            sut.findTrioResultRanking(
-                tierRange = tierRange,
-                startDate = date,
-                endDate = date,
-            )
-
-        // then
-        assertThat(result.items.map { it.brawlerIds })
-            .containsExactlyInAnyOrder(
-                listOf(BrawlStarsId(10L), BrawlStarsId(20L), BrawlStarsId(30L)),
-                listOf(BrawlStarsId(1L), BrawlStarsId(2L), BrawlStarsId(3L)),
-            )
-        val item =
-            result.items.single { it.brawlerIds == listOf(BrawlStarsId(10L), BrawlStarsId(20L), BrawlStarsId(30L)) }
-        assertThat(item.battleCount).isEqualTo(100L)
-        assertThat(item.pickRate).isCloseTo(1.0 / 3, within(1e-9))
-    }
-
-    @Test
-    fun `findTrioResultRanking - 데이터가 없으면 빈 목록`() {
-        // when
-        val result =
-            sut.findTrioResultRanking(
-                tierRange = tierRange,
-                startDate = date,
-                endDate = date,
-            )
-
-        // then
-        assertThat(result.items).isEmpty()
     }
 
     @Test

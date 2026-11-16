@@ -41,24 +41,6 @@ internal class BrawlerTrioBattleResultStatsBackupJpaRepositoryCustomImpl(
             .fetch()
             .map { it.toProjection() }
 
-    override fun findAllHavingTotalCountAtLeast(
-        tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
-        minTotalCount: Long,
-    ): List<BrawlerTrioResultProjection> =
-        queryFactory
-            .select(brawler1Id, brawler2Id, brawler3Id, victorySum, defeatSum, drawSum)
-            .from(brawlerTrioBattleResultStatsBackupEntity)
-            .where(
-                brawlerTrioBattleResultStatsBackupEntity.tierRange.eq(tierRange),
-                brawlerTrioBattleResultStatsBackupEntity.startBattleDate.between(startDate, endDate),
-            ).groupBy(brawler1Id, brawler2Id, brawler3Id)
-            .having(totalSum.goe(minTotalCount))
-            .orderBy(brawler1Id.asc(), brawler2Id.asc(), brawler3Id.asc())
-            .fetch()
-            .map { it.toProjection() }
-
     override fun sumTotalCount(
         tierRange: StatsTierRange,
         startDate: LocalDate,

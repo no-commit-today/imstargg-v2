@@ -12,17 +12,13 @@ import com.imstargg.core.domain.statistics.BrawlerResultDailyStatistics
 import com.imstargg.core.domain.statistics.BrawlerResultStatistics
 import com.imstargg.core.domain.statistics.BrawlerTrioResultCount
 import com.imstargg.core.domain.statistics.BrawlerTrioResultStatistics
-import com.imstargg.core.domain.statistics.ComboStatsPolicy
-import com.imstargg.core.domain.statistics.PairResultRanking
 import com.imstargg.core.domain.statistics.ResultCount
 import com.imstargg.core.domain.statistics.StatsRate
-import com.imstargg.core.domain.statistics.TrioResultRanking
 import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.infrastructure.jpa.toResultCount
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleResultStatsBackupJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerEnemyBattleResultStatsBackupJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairBattleResultStatsBackupJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairResultProjection
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerTrioBattleResultStatsBackupJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerTrioResultProjection
 import org.springframework.stereotype.Repository
@@ -134,54 +130,6 @@ class BattleResultStatisticsRepository(
         )
     }
 
-    fun findPairResultRanking(
-        tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
-    ): PairResultRanking {
-        val counts: List<BrawlerPairResultCount> =
-            pairBattleResultJpaRepository
-                .findAllHavingTotalCountAtLeast(
-                    tierRange = tierRange,
-                    startDate = startDate,
-                    endDate = endDate,
-                    minTotalCount = ComboStatsPolicy.RANKING_MIN_BATTLE_COUNT,
-                ).map { it.toPairResultCount() }
-        // 분모는 하한(HAVING)을 걸지 않은 전체 합이다 — 하한 미만 조합도 팀 수에는 들어간다.
-        val totalTeamCount =
-            StatsRate.pairTeamCount(
-                pairBattleResultJpaRepository.sumTotalCount(
-                    tierRange = tierRange,
-                    startDate = startDate,
-                    endDate = endDate,
-                ),
-            )
-        return PairResultRanking.create(totalTeamCount = totalTeamCount, counts = counts)
-    }
-
-    fun findTrioResultRanking(
-        tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
-    ): TrioResultRanking {
-        val counts: List<BrawlerTrioResultCount> =
-            trioBattleResultJpaRepository
-                .findAllHavingTotalCountAtLeast(
-                    tierRange = tierRange,
-                    startDate = startDate,
-                    endDate = endDate,
-                    minTotalCount = ComboStatsPolicy.RANKING_MIN_BATTLE_COUNT,
-                ).map { it.toTrioResultCount() }
-        // 분모는 하한(HAVING)을 걸지 않은 전체 합 그대로다(3인 조합 행 하나가 팀 하나).
-        val totalTeamCount =
-            trioBattleResultJpaRepository.sumTotalCount(
-                tierRange = tierRange,
-                startDate = startDate,
-                endDate = endDate,
-            )
-        return TrioResultRanking.create(totalTeamCount = totalTeamCount, counts = counts)
-    }
-
     fun findBrawlerEnemyResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
@@ -240,18 +188,6 @@ class BattleResultStatisticsRepository(
                 }.sortedBy { it.date }
         return BrawlerResultDailyStatistics.create(brawlerId = brawlerId, dailyCounts = dailyCounts)
     }
-
-    private fun BrawlerPairResultProjection.toPairResultCount() =
-        BrawlerPairResultCount(
-            brawler1Id = BrawlStarsId(brawler1BrawlStarsId),
-            brawler2Id = BrawlStarsId(brawler2BrawlStarsId),
-            resultCount =
-                ResultCount(
-                    victoryCount = victoryCount,
-                    defeatCount = defeatCount,
-                    drawCount = drawCount,
-                ),
-        )
 
     private fun BrawlerTrioResultProjection.toTrioResultCount() =
         BrawlerTrioResultCount(
