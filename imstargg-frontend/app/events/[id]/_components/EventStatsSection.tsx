@@ -1,14 +1,14 @@
+import { unstable_rethrow } from "next/navigation";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/config/cache";
-import {
-  DEFAULT_DATE_RANGE,
-  DEFAULT_TIER_RANGE,
-} from "@/domain/statistics/enums";
+import { DEFAULT_TIER_RANGE } from "@/domain/statistics/enums";
 import {
   toBrawlerRankStat,
   toBrawlerResultStatistics,
 } from "@/domain/statistics/mappers";
+import { resolvePatchDate } from "@/domain/statistics/patch";
 import type { BattleEvent } from "@/domain/event/types";
+import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { EventStatsPanel } from "./EventStatsPanel";
 
 export async function EventStatsSection({ event }: { event: BattleEvent }) {
@@ -22,31 +22,47 @@ export async function EventStatsSection({ event }: { event: BattleEvent }) {
     );
   }
 
-  const base = {
-    eventId: event.id,
-    tierRange: DEFAULT_TIER_RANGE,
-    dateRange: DEFAULT_DATE_RANGE,
-  };
+  const patches = await loadStatsPatches();
+  // 정적 페이지라 주소를 읽지 않는다 — 가장 최근 패치의 통계를 미리 받는다. 목록이 비면 null.
+  const patchDate = resolvePatchDate(patches, null);
   const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
 
   if (resultType === "RANK") {
-    const main = await statisticsApi.brawlerRank(base, opts);
+    const initialRank = patchDate
+      ? await statisticsApi
+          .brawlerRank({ eventId: event.id, tierRange: DEFAULT_TIER_RANGE, patchDate }, opts)
+          .then((r) => r.content.map(toBrawlerRankStat))
+          .catch((e) => {
+            unstable_rethrow(e);
+            return null;
+          })
+      : null;
     return (
       <EventStatsPanel
         eventId={event.id}
         resultType="RANK"
+        patches={patches}
         initialResult={null}
-        initialRank={main.content.map(toBrawlerRankStat)}
+        initialRank={initialRank}
       />
     );
   }
 
-  const main = await statisticsApi.brawlerResult(base, opts);
+  const initialResult = patchDate
+    ? await statisticsApi
+        .brawlerResult({ eventId: event.id, tierRange: DEFAULT_TIER_RANGE, patchDate }, opts)
+        .then(toBrawlerResultStatistics)
+        .catch((e) => {
+          unstable_rethrow(e);
+          return null;
+        })
+    : null;
   return (
     <EventStatsPanel
       eventId={event.id}
       resultType="RESULT"
-      initialResult={toBrawlerResultStatistics(main)}
+      patches={patches}
+      initialResult={initialResult}
       initialRank={null}
     />
   );

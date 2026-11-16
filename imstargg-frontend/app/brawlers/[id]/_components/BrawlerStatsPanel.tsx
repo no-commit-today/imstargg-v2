@@ -2,54 +2,78 @@
 
 import { useEffect, useState } from "react";
 import {
-  DEFAULT_DATE_RANGE,
   DEFAULT_TIER_RANGE,
-  parseDateRange,
   parseTierRange,
   TIER_RANGE_LABELS,
 } from "@/domain/statistics/enums";
+import {
+  isRecentPatchDate,
+  resolvePatchDate,
+  type StatsPatch,
+} from "@/domain/statistics/patch";
 import { applySearchShallow } from "@/lib/shallowSearch";
 import {
-  DEFAULT_STATS_FILTER,
   useBrawlerStats,
   type BrawlerStatsInitial,
   type StatsFilter,
 } from "@/hooks/queries/useBrawlerStats";
-import { StatRangeSelectorView } from "@app/_components/statistics/StatRangeSelector";
+import { StatsFilterSelectorView } from "@app/_components/statistics/StatsFilterSelector";
+import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { PairStatsTable } from "./PairStatsTable";
 import { EnemyStatsTable } from "./EnemyStatsTable";
 import { TrioStatsTable } from "./TrioStatsTable";
 
 type Props = {
   brawlerId: number;
-  initial: BrawlerStatsInitial;
+  patches: StatsPatch[];
+  initial: BrawlerStatsInitial | null;
 };
 
-export function BrawlerStatsPanel({ brawlerId, initial }: Props) {
+export function BrawlerStatsPanel({ brawlerId, patches, initial }: Props) {
+  // 고를 패치가 없으면 통계를 요청하지 않는다.
+  if (patches.length === 0) {
+    return (
+      <section className="space-y-4">
+        <h2 className="section-title">통계</h2>
+        <StatsPreparing />
+      </section>
+    );
+  }
+  return <PatchStatsPanel brawlerId={brawlerId} patches={patches} initial={initial} />;
+}
+
+function PatchStatsPanel({ brawlerId, patches, initial }: Props) {
+  const recentPatchDate = patches[0].patchDate;
   // useSearchParams 대신 useState + popstate 동기화 — 정적 프리렌더에서
   // CSR bailout 없이 기본값 통계가 HTML 에 포함되게 한다.
-  const [filter, setFilter] = useState<StatsFilter>(DEFAULT_STATS_FILTER);
+  const [filter, setFilter] = useState<StatsFilter>({
+    tier: DEFAULT_TIER_RANGE,
+    patchDate: recentPatchDate,
+  });
 
   useEffect(() => {
     const sync = () => {
       const sp = new URLSearchParams(window.location.search);
       setFilter({
         tier: parseTierRange(sp.get("tier") ?? undefined),
-        date: parseDateRange(sp.get("date") ?? undefined),
+        patchDate: resolvePatchDate(patches, sp.get("patch")) ?? recentPatchDate,
       });
     };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
-  }, []);
+  }, [patches, recentPatchDate]);
 
-  const { pair, trio, enemy } = useBrawlerStats(brawlerId, filter, initial);
+  const { pair, trio, enemy } = useBrawlerStats(brawlerId, filter, patches, initial ?? undefined);
+  // 서버가 통계를 한꺼번에 받듯이 하나라도 못 받으면 준비 안내로 내려간다.
+  const preparing = [pair, trio, enemy].some((q) => q.isError && q.data === undefined);
 
   function handleFilterChange(next: StatsFilter) {
     setFilter(next);
     applySearchShallow({
       tier: next.tier === DEFAULT_TIER_RANGE ? null : next.tier,
-      date: next.date === DEFAULT_DATE_RANGE ? null : next.date,
+      patch: isRecentPatchDate(patches, next.patchDate) ? null : next.patchDate,
+      date: null,
     });
   }
 
@@ -62,17 +86,22 @@ export function BrawlerStatsPanel({ brawlerId, initial }: Props) {
             {TIER_RANGE_LABELS[filter.tier]} 기준
           </p>
         </div>
-        <StatRangeSelectorView
+        <StatsFilterSelectorView
           tier={filter.tier}
-          date={filter.date}
+          patchDate={filter.patchDate}
+          patches={patches}
           onSelect={handleFilterChange}
         />
       </div>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <PairStatsTable items={pair.data ?? []} />
-        <EnemyStatsTable items={enemy.data ?? []} />
-        <TrioStatsTable items={trio.data ?? []} />
-      </div>
+      {preparing ? (
+        <StatsPreparing />
+      ) : (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <PairStatsTable items={pair.data ?? []} />
+          <EnemyStatsTable items={enemy.data ?? []} />
+          <TrioStatsTable items={trio.data ?? []} />
+        </div>
+      )}
     </section>
   );
 }
