@@ -2,9 +2,11 @@ package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
+import com.imstargg.core.batch.domain.statistics.statsResultBattleWithDuplicateBrawler
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 
@@ -96,6 +98,15 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
 
         val counts = sut.toCounts()
         assertThat(counts.map { it.counts }).containsExactly(listOf(2L, 0L, 0L, 2L), listOf(2L, 0L, 0L, 2L))
+    }
+
+    @Test
+    fun `같은 팀에 중복된 브롤러가 있으면 전투 id 를 담아 실패한다`() {
+        val battle = statsResultBattleWithDuplicateBrawler(id = 7L, teamSize = 2)
+
+        assertThatThrownBy { BrawlerPairBattleResultPatchStatsAggregator().aggregate(battle) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("battleId=7")
     }
 
     private fun aggregate(players: List<StatsBattleEntityTeamPlayer>): List<PatchStatsCount> =

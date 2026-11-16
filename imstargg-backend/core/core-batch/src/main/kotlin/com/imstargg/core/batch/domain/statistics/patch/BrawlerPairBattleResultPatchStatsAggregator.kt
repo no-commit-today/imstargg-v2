@@ -41,14 +41,15 @@ class BrawlerPairBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
         val battleResult = EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
 
         for (team in battle.playerTeams()) {
-            doAggregate(team, battleType, battleResult)
+            doAggregate(battle.id, team, battleType, battleResult)
         }
         for (team in battle.enemyTeams()) {
-            doAggregate(team, battleType, battleResult.opposite())
+            doAggregate(battle.id, team, battleType, battleResult.opposite())
         }
     }
 
     private fun doAggregate(
+        battleId: Long?,
         team: List<StatsBattleEntityTeamPlayer>,
         battleType: BattleType,
         battleResult: BattleResult,
@@ -62,7 +63,7 @@ class BrawlerPairBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
                 if (i == j) continue
                 val pairBrawler = team[j].brawler
                 require(brawler.brawlStarsId != pairBrawler.brawlStarsId) {
-                    "같은 팀에 중복된 브롤러가 있습니다. brawlStarsId=${brawler.brawlStarsId}"
+                    "같은 팀에 중복된 브롤러가 있습니다. battleId=$battleId, brawlStarsId=${brawler.brawlStarsId}"
                 }
 
                 for (tierRange in tierRanges) {

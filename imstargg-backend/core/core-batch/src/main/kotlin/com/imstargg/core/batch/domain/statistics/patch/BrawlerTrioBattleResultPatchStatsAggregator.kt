@@ -44,14 +44,15 @@ class BrawlerTrioBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
         val battleResult = EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
 
         for (team in battle.playerTeams()) {
-            doAggregate(team, battleType, battleResult)
+            doAggregate(battle.id, team, battleType, battleResult)
         }
         for (team in battle.enemyTeams()) {
-            doAggregate(team, battleType, battleResult.opposite())
+            doAggregate(battle.id, team, battleType, battleResult.opposite())
         }
     }
 
     private fun doAggregate(
+        battleId: Long?,
         team: List<StatsBattleEntityTeamPlayer>,
         battleType: BattleType,
         battleResult: BattleResult,
@@ -61,7 +62,7 @@ class BrawlerTrioBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
         val brawlers = team.map { it.brawler }
         val sortedIds = brawlers.map { it.brawlStarsId }.sorted()
         require(sortedIds.distinct().size == TRIO_TEAM_SIZE) {
-            "같은 팀에 중복된 브롤러가 있습니다. brawlStarsIds=$sortedIds"
+            "같은 팀에 중복된 브롤러가 있습니다. battleId=$battleId, brawlStarsIds=$sortedIds"
         }
 
         for (brawler in brawlers) {
