@@ -30,6 +30,7 @@ export default function ApiSpecDetailPage() {
   }, [id]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입·id 변경 시 스냅샷을 불러온다
     load();
   }, [load]);
 
