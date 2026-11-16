@@ -82,8 +82,8 @@ class BrawlerPairResultStatisticsTest {
     @Test
     fun `기준 승률은 하한 아래 항목까지 넣어 낸다`() {
         // 하한 아래 100개를 빼고 기준을 내면 2, 3 순이다
-        val belowFloor = (100L..199L).map { count(it, 0, 29) }
-        assertThat(pairIdsOf(count(2, 15, 15), count(3, 282, 318), *belowFloor.toTypedArray()))
+        val belowMinimum = (100L..199L).map { count(it, 0, 29) }
+        assertThat(pairIdsOf(count(2, 15, 15), count(3, 282, 318), *belowMinimum.toTypedArray()))
             .containsExactly(3L, 2L)
     }
 

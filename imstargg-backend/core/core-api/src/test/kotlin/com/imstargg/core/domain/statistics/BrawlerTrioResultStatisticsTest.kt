@@ -107,8 +107,8 @@ class BrawlerTrioResultStatisticsTest {
     @Test
     fun `기준 승률은 하한 아래 항목까지 넣어 낸다`() {
         // 하한 아래 100개를 빼고 기준을 내면 (2, 3), (2, 4) 순이다
-        val belowFloor = (100L..199L).map { count(it, it + 100, 0, 29) }
-        assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), *belowFloor.toTypedArray()))
+        val belowMinimum = (100L..199L).map { count(it, it + 100, 0, 29) }
+        assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), *belowMinimum.toTypedArray()))
             .containsExactly(listOf(2L, 4L), listOf(2L, 3L))
     }
 
@@ -116,5 +116,19 @@ class BrawlerTrioResultStatisticsTest {
     fun `수축 승률과 전투 수가 같으면 짝1, 짝2 순이다`() {
         assertThat(pairIdsOf(count(3, 4, 20, 20), count(2, 5, 20, 20), count(2, 4, 20, 20)))
             .containsExactly(listOf(2L, 4L), listOf(2L, 5L), listOf(3L, 4L))
+    }
+
+    @Test
+    fun `수축 승률 내림차순이고 상위 200 개만 남는다`() {
+        // 짝 (k + 1, k + 2) 의 승은 k, 패는 201 이다. k 가 클수록 수축 승률이 높다
+        val ids = pairIdsOf(*(1L..201L).map { count(it + 1, it + 2, it, 201) }.toTypedArray())
+        assertThat(ids).hasSize(200)
+        assertThat(ids.first()).isEqualTo(listOf(202L, 203L))
+        assertThat(ids.last()).isEqualTo(listOf(3L, 4L))
+    }
+
+    @Test
+    fun `빈 입력은 빈 목록이다`() {
+        assertThat(pairIdsOf()).isEmpty()
     }
 }

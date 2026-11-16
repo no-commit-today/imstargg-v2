@@ -541,11 +541,49 @@ class PatchStatsTaskTest(
         assertThat(actual.pairTiersOf(brawler = 1, pairBrawler = 3)).containsExactly("TROPHY_1000_PLUS")
     }
 
+    @Test
+    fun `3인은 X 를 브롤러 컬럼에, 짝 둘을 작은 id 부터 짝1·짝2 컬럼에 쓴다`() {
+        // given: 수집자 팀은 브롤러 1(1000)·2(2500)·3(3000) 이다. 티어 구간은 X 본인 트로피로 정해
+        // (3, 1, 2) 와 (1, 2, 3) 의 줄이 다르고 짝은 작은 id 가 짝1 이므로, 정의의 컬럼이 맞바뀌면(브롤러와 짝1, 또는 짝1 과 짝2)
+        // 따로 적은 trioTable 로 읽은 값이 어긋난다.
+        val (patch1103, _) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 4), collectorTeam = listOf(1000, 2500, 3000))
+        // 상한 id 는 최근 8일의 원본에서 찾으므로 그 안의 전투를 하나 둔다(11-11 패치로 간다).
+        saveResult(LocalDate.of(2026, 11, 13))
+
+        // when
+        task().execute(aggregations.brawlerTrioBattleResult)
+
+        // then
+        val actual =
+            assertStats(
+                statsType = StatsType.BRAWLER_TRIO_BATTLE_RESULT,
+                table = trioTable,
+                aggregator = BrawlerTrioBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patch1103,
+                range = range1103,
+            )
+        assertThat(actual.trioTiersOf(brawler = 3, pairBrawler1 = 1, pairBrawler2 = 2))
+            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+        assertThat(actual.trioTiersOf(brawler = 1, pairBrawler1 = 2, pairBrawler2 = 3)).containsExactly("TROPHY_1000_PLUS")
+    }
+
     /** 2인 통계에서 (브롤러, 짝) 줄의 티어 구간들. 키는 pairTable 의 컬럼 순서(티어 구간, 브롤러, 짝)다. */
     private fun Map<List<String>, List<Long>>.pairTiersOf(
         brawler: Long,
         pairBrawler: Long,
     ): List<String> = keys.filter { it[1] == brawler.toString() && it[2] == pairBrawler.toString() }.map { it[0] }
+
+    /** 3인 통계에서 (브롤러, 짝1, 짝2) 줄의 티어 구간들. 키는 trioTable 의 컬럼 순서(티어 구간, 브롤러, 짝1, 짝2)다. */
+    private fun Map<List<String>, List<Long>>.trioTiersOf(
+        brawler: Long,
+        pairBrawler1: Long,
+        pairBrawler2: Long,
+    ): List<String> =
+        keys
+            .filter { it[1] == brawler.toString() && it[2] == pairBrawler1.toString() && it[3] == pairBrawler2.toString() }
+            .map { it[0] }
 
     /** [assertStats] 에 더해 통계 줄이 실제로 있는지(빈 것끼리 같아 통과하지 않는지) 본다. */
     private fun <TBattle : BaseStatsBattleEntity> assertTable(
