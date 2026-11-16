@@ -63,7 +63,7 @@ export function TrioStatsTable({
         </h3>
         <span className="text-[11px] text-[#5C6271]">함께 픽됐을 때의 승률 · 전투 30회 이상 조합만 보입니다</span>
       </div>
-      <div className="data-table-head grid grid-cols-[28px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2">
+      <div className="data-table-head grid grid-cols-[40px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2">
         <SortableHeader column="RANK" label={COMBO_SORT_LABELS.RANK} currentSort={sort} currentOrder={order} onSort={onSort} />
         <span>조합 브롤러</span>
         <SortableHeader column="PICK_RATE" label={COMBO_SORT_LABELS.PICK_RATE} currentSort={sort} currentOrder={order} onSort={onSort} />
@@ -78,7 +78,7 @@ export function TrioStatsTable({
             <div
               key={`${it.pairBrawlers.map((b) => b.id).join("-")}-${i}`}
               data-rail={trioRail(it.winRate)}
-              className="data-row grid grid-cols-[28px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 text-[13px] sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2 sm:text-sm"
+              className="data-row grid grid-cols-[40px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 text-[13px] sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2 sm:text-sm"
             >
               <span className="font-bold text-[#5C6271] tabular-nums">{it.rank}</span>
               <div className="flex min-w-0 items-center gap-1 overflow-hidden sm:gap-2">
