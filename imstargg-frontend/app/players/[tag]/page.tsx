@@ -86,6 +86,7 @@ export default async function PlayerPage({ params }: Params) {
       initialBrawlers={brawlersResult.value.content.map(toPlayerBrawler)}
       initialRenewal={renewal}
       initialBattles={initialBattles}
+      // eslint-disable-next-line react-hooks/purity -- 서버 컴포넌트는 요청마다 한 번 렌더되므로 프리페치 시각을 여기서 잰다
       battlesFetchedAt={initialBattles ? Date.now() : undefined}
     />
   );

@@ -63,6 +63,7 @@ export function SearchableInput({
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage 는 마운트 뒤에만 읽어 하이드레이션 불일치를 피한다
     setRecents(getRecents());
     setFavorites(getFavorites());
   }, []);
@@ -87,6 +88,7 @@ export function SearchableInput({
   const liveResults = useMemo(() => liveQuery.data ?? [], [liveQuery.data]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 목록이 바뀌면 키보드 선택을 초기화한다
     setActiveIndex(-1);
   }, [open, liveResults, recents, favorites]);
 
