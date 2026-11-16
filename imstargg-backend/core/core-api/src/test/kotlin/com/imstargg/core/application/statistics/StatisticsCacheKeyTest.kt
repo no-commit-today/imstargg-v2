@@ -12,6 +12,7 @@ class StatisticsCacheKeyTest {
         listOf(
             BattleResultStatisticsRepositoryWithCache::class,
             BattleRankStatisticsRepositoryWithCache::class,
+            StatisticsPatchRepositoryWithCache::class,
         )
 
     @Test
@@ -58,6 +59,7 @@ class StatisticsCacheKeyTest {
                     "'v1:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
                 "BattleRankStatisticsRepositoryWithCache.findBrawlerRankStatistics" to
                     "'v1:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+                "StatisticsPatchRepositoryWithCache.findStatisticsPatches" to "'v1:statisticsPatches'",
             ),
         )
     }

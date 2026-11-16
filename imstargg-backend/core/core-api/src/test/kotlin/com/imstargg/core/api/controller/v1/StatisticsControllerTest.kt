@@ -1,11 +1,13 @@
 package com.imstargg.core.api.controller.v1
 
 import com.imstargg.CoreApiContextTest
+import com.imstargg.core.api.controller.ListResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerEnemyResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerPairResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerTrioResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.MessagesResponse
+import com.imstargg.core.api.controller.v1.response.StatisticsPatchResponse
 import com.imstargg.core.api.query.StatisticsQueryComposer
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
@@ -17,6 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
 
 @AutoConfigureMockMvc
 class StatisticsControllerTest(
@@ -27,6 +31,27 @@ class StatisticsControllerTest(
 
     @MockkBean(relaxed = true)
     private lateinit var clock: Clock
+
+    @Test
+    fun `패치 목록을 준다`() {
+        every { statisticsQueryComposer.getPatches() } returns
+            ListResponse(
+                listOf(
+                    StatisticsPatchResponse(
+                        patchDate = LocalDate.of(2026, 11, 11),
+                        lastBattleAt = Instant.parse("2026-11-20T00:10:00Z"),
+                    ),
+                ),
+            )
+
+        mockMvc
+            .get("/v1/statistics/patches")
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.content[0].patchDate") { value("2026-11-11") }
+                jsonPath("$.content[0].lastBattleAt") { value("2026-11-20T00:10:00Z") }
+            }
+    }
 
     @Test
     fun `pair result 에 brawlerId 가 없으면 400`() {

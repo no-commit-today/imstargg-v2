@@ -14,12 +14,16 @@ import com.imstargg.core.domain.statistics.BrawlerTrioResultStatistics
 import com.imstargg.core.domain.statistics.BrawlerTrioResultStatisticsItem
 import com.imstargg.core.domain.statistics.RankCount
 import com.imstargg.core.domain.statistics.ResultCount
+import com.imstargg.core.domain.statistics.StatisticsPatch
+import com.imstargg.core.domain.statistics.StatisticsPatches
 import com.imstargg.core.domain.statistics.TierGrade
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator
 import tools.jackson.module.kotlin.KotlinModule
+import java.time.Instant
+import java.time.LocalDate
 
 class CacheConfigSerializerTest {
     private val typeValidator =
@@ -197,6 +201,28 @@ class CacheConfigSerializerTest {
                             winRate = 0.6,
                         ),
                     ),
+            )
+
+        // when
+        val bytes = sut.serialize(original)
+        val deserialized = sut.deserialize(bytes)
+
+        // then
+        assertThat(deserialized).isEqualTo(original)
+    }
+
+    @Test
+    fun `패치 목록이 캐시 직렬화를 왕복한다`() {
+        // given
+        val original =
+            StatisticsPatches(
+                listOf(
+                    StatisticsPatch(
+                        id = 2,
+                        patchDate = LocalDate.of(2026, 11, 11),
+                        lastBattleAt = Instant.parse("2026-11-20T00:10:00Z"),
+                    ),
+                ),
             )
 
         // when

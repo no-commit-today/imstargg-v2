@@ -8,6 +8,7 @@ import com.imstargg.core.api.controller.v1.response.BrawlerRankStatisticsRespons
 import com.imstargg.core.api.controller.v1.response.BrawlerResultDailyStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResultStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerTrioResultStatisticsItemResponse
+import com.imstargg.core.api.controller.v1.response.StatisticsPatchResponse
 import com.imstargg.core.api.query.StatisticsQueryComposer
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.enums.BrawlerTrophyRange
@@ -24,6 +25,9 @@ import org.springframework.web.bind.annotation.RestController
 class StatisticsController(
     private val statisticsQueryComposer: StatisticsQueryComposer,
 ) {
+    @GetMapping("/v1/statistics/patches")
+    fun getPatches(): ResponseEntity<ListResponse<StatisticsPatchResponse>> = ResponseEntity.ok(statisticsQueryComposer.getPatches())
+
     @GetMapping("/v1/statistics/brawler/result")
     fun getBrawlerResultStatistics(
         @RequestParam eventId: Long?,

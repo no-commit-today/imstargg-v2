@@ -1,5 +1,6 @@
 package com.imstargg.core.api.query
 
+import com.imstargg.core.api.controller.ListResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerBuffyOwnershipStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerEnemyResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerItemOwnershipStatisticsItemResponse
@@ -10,16 +11,20 @@ import com.imstargg.core.api.controller.v1.response.BrawlerResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResultDailyStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResultStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerTrioResultStatisticsItemResponse
+import com.imstargg.core.api.controller.v1.response.StatisticsPatchResponse
 import com.imstargg.core.application.brawlstars.BrawlerService
 import com.imstargg.core.application.statistics.BattleRankStatisticsService
 import com.imstargg.core.application.statistics.BattleResultStatisticsService
 import com.imstargg.core.application.statistics.BrawlerItemOwnershipStatisticsService
+import com.imstargg.core.application.statistics.StatisticsPatchService
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.brawlstars.brawler.Brawlers
+import com.imstargg.core.domain.statistics.StatisticsPatch
 import com.imstargg.core.enums.BrawlerTrophyRange
 import com.imstargg.core.enums.StatsDateRange
 import com.imstargg.core.enums.StatsTierRange
 import org.springframework.stereotype.Component
+import java.time.LocalDate
 
 @Component
 class StatisticsQueryComposer(
@@ -27,7 +32,14 @@ class StatisticsQueryComposer(
     private val battleResultStatisticsService: BattleResultStatisticsService,
     private val battleRankStatisticsService: BattleRankStatisticsService,
     private val brawlerItemOwnershipStatisticsService: BrawlerItemOwnershipStatisticsService,
+    private val statisticsPatchService: StatisticsPatchService,
 ) {
+    fun getPatches(): ListResponse<StatisticsPatchResponse> =
+        ListResponse(statisticsPatchService.getRecentPatches().map { StatisticsPatchResponse.of(it) })
+
+    /** 패치일을 패치로 바꾼다. 선택할 수 없는 패치일이면 NOT_FOUND 다. */
+    fun getPatch(patchDate: LocalDate): StatisticsPatch = statisticsPatchService.getPatch(patchDate)
+
     fun getBrawlerResultStatistics(
         eventId: BrawlStarsId?,
         tierRange: StatsTierRange,
