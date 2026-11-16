@@ -11,7 +11,7 @@ import kotlin.math.tanh
  * 등급([grade])은 전투 수가 [GRADE_MIN_BATTLE_COUNT] 이상일 때만 있다.
  *
  * 점수 = `round(max(0, 50 + SCALING_K × (수축 승률 − 평균 승률) + 가산))`.
- * - 수축 승률 = `(n × 승률 + BAYESIAN_C × 평균 승률) / (n + BAYESIAN_C)`. 표본이 적을수록 평균 승률 쪽으로 당겨진다.
+ * - 수축 승률 = `(n × 승률 + SHRINKAGE_BATTLE_COUNT × 평균 승률) / (n + SHRINKAGE_BATTLE_COUNT)`. 표본이 적을수록 평균 승률 쪽으로 당겨진다.
  *   n 은 승 + 패 + 무다.
  * - 평균 승률(μ) = 입력 전체의 `Σ승 / Σ(승 + 패)`.
  * - 가산 = `PICK_RATE_BONUS_CAP × tanh(ln(n / 중앙값) / ln(PICK_RATE_BONUS_SATURATION))`.
@@ -21,7 +21,7 @@ import kotlin.math.tanh
  *
  * ## 상수를 이렇게 둔 이유
  * 가산 상한 4 는 A 경계까지의 거리(5)보다 작아, 인기만으로는 등급이 바뀌지 않는다.
- * 표본 하한 300 은 수축 승률이 자기 승률과 평균 승률의 중간이 되는 판수(`BAYESIAN_C`)다.
+ * 표본 하한 300 은 수축 승률이 자기 승률과 평균 승률의 중간이 되는 판수(`SHRINKAGE_BATTLE_COUNT`)다.
  *
  * ## 중앙값을 등급 받는 브롤러만으로 내는 이유
  * 표본이 적은 브롤러가 과반인 맥락(맵 하나, 상위 티어 구간)에서 모든 브롤러로 중앙값을 내면
@@ -46,7 +46,7 @@ data class BrawlerTierScore(
     val grade: TierGrade?,
 ) {
     companion object {
-        private const val BAYESIAN_C = 300.0
+        private const val SHRINKAGE_BATTLE_COUNT = 300.0
         private const val SCALING_K = 200.0
         private const val PICK_RATE_BONUS_CAP = 4.0
         private const val PICK_RATE_BONUS_SATURATION = 3.0
@@ -64,14 +64,15 @@ data class BrawlerTierScore(
 
             return counts.mapValues { (_, resultCount) ->
                 val n = resultCount.totalCount.toDouble()
-                val adjustedWinRate = (n * resultCount.winRate + BAYESIAN_C * averageWinRate) / (n + BAYESIAN_C)
+                val shrunkWinRate =
+                    (n * resultCount.winRate + SHRINKAGE_BATTLE_COUNT * averageWinRate) / (n + SHRINKAGE_BATTLE_COUNT)
                 val bonus =
                     when {
                         median == null -> 0.0
                         n == 0.0 -> -PICK_RATE_BONUS_CAP
                         else -> PICK_RATE_BONUS_CAP * tanh(ln(n / median) / ln(PICK_RATE_BONUS_SATURATION))
                     }
-                val value = max(0.0, 50.0 + SCALING_K * (adjustedWinRate - averageWinRate) + bonus).roundToInt()
+                val value = max(0.0, 50.0 + SCALING_K * (shrunkWinRate - averageWinRate) + bonus).roundToInt()
                 BrawlerTierScore(value = value, grade = gradeOf(value = value, battleCount = resultCount.totalCount))
             }
         }

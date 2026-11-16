@@ -30,8 +30,8 @@ data class StatisticsPatches(
                     val rows = checkpointsByPatchId[patchId] ?: return@mapNotNull null
                     val lastBattleAtByType =
                         rows
-                            .filter { it.lastBattleAt != null }
-                            .associate { it.statsType to it.lastBattleAt!! }
+                            .mapNotNull { row -> row.lastBattleAt?.let { row.statsType to it } }
+                            .toMap()
                     if (!lastBattleAtByType.keys.containsAll(StatsType.entries)) return@mapNotNull null
                     StatisticsPatch(
                         id = patchId,
