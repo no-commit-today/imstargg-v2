@@ -5,7 +5,7 @@ imagePullSecrets:
 cronjob:
   image:
     repository: 347351797221.dkr.ecr.ap-northeast-2.amazonaws.com/imstargg/core-batch
-    tag: "0.4.5-5d470b8"
+    tag: "1.0.0-c68062c"
     pullPolicy: Always
   command:
     - /bin/sh
