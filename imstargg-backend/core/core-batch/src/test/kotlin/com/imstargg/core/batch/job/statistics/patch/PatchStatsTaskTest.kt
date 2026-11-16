@@ -81,13 +81,13 @@ class PatchStatsTaskTest(
     private val pairTable =
         PatchStatsTable(
             name = "brawler_pair_battle_result_stats",
-            keyColumns = listOf("tier_range", "brawler1_brawlstars_id", "brawler2_brawlstars_id"),
+            keyColumns = listOf("tier_range", "brawler_brawlstars_id", "pair_brawler_brawlstars_id"),
             countColumns = listOf("victory_count", "defeat_count", "draw_count", "total_count"),
         )
     private val trioTable =
         PatchStatsTable(
             name = "brawler_trio_battle_result_stats",
-            keyColumns = listOf("tier_range", "brawler1_brawlstars_id", "brawler2_brawlstars_id", "brawler3_brawlstars_id"),
+            keyColumns = listOf("tier_range", "brawler_brawlstars_id", "pair_brawler1_brawlstars_id", "pair_brawler2_brawlstars_id"),
             countColumns = listOf("victory_count", "defeat_count", "draw_count", "total_count"),
         )
 

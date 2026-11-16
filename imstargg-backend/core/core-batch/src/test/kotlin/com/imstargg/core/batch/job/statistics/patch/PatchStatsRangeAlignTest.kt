@@ -1,11 +1,9 @@
 package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.CoreBatchContextTest
-import com.imstargg.core.batch.domain.statistics.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.enums.BattleResult
-import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
@@ -41,11 +39,12 @@ class PatchStatsRangeAlignTest(
 ) : CoreBatchContextTest() {
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
     private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2)
-    private val aggregation =
+    private val aggregations =
         PatchStatsAggregations(
             resultReader,
             StatsRankBattleReader(entityManagerFactory, pageSize = 2),
-        ).brawlerBattleResult
+        )
+    private val aggregation = aggregations.brawlerBattleResult
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
     private val defaultCreatedAt: Instant = now.minus(Duration.ofHours(1))
@@ -381,6 +380,29 @@ class PatchStatsRangeAlignTest(
         assertThat(recordingReader.dateRanges.filter { it.startDate == it.endDate }).isEmpty()
     }
 
+    @Test
+    fun `2인·3인 조합도 범위를 맞춘 뒤의 통계가 처음부터 다시 집계한 값과 같다`() {
+        // given: 팀 안에서 트로피가 달라 X 마다 티어 구간이 다르다.
+        (4..19).forEach { day ->
+            val result = if (day % 2 == 0) BattleResult.VICTORY.code else BattleResult.DEFEAT.code
+            saveResult(date(day), collectorTeam = listOf(1000, 2500, 3000), result = result)
+        }
+        val comboAggregations = listOf(aggregations.brawlerPairBattleResult, aggregations.brawlerTrioBattleResult)
+        val patch1103 = savePatch(date(3))
+        comboAggregations.forEach { task().execute(it) }
+        comboAggregations.forEach { assertStats(patchId = patch1103, range = PatchDateRange(date(4), null), aggregation = it) }
+
+        // when
+        val patch1111 = savePatch(date(11))
+        comboAggregations.forEach { task().execute(it) }
+
+        // then
+        comboAggregations.forEach {
+            assertThat(assertStats(patchId = patch1103, range = PatchDateRange(date(4), date(10)), aggregation = it)).isNotEmpty
+            assertThat(assertStats(patchId = patch1111, range = PatchDateRange(date(12), null), aggregation = it)).isNotEmpty
+        }
+    }
+
     private fun task(clock: Clock = Clock.fixed(now, KOREA_ZONE)): PatchStatsTask =
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
@@ -392,36 +414,51 @@ class PatchStatsRangeAlignTest(
             checkpointBattleCount = 4,
         )
 
-    /** 체크포인트 줄의 적용한 범위가 range 와 같고, 통계가 "range 안이고 id 가 체크포인트 이하"인 전투를 처음부터 집계한 값과 같은지 본다. */
+    /**
+     * 체크포인트 줄의 적용한 범위가 range 와 같고, 통계가 "range 안이고 id 가 체크포인트 이하"인 전투를 처음부터 집계한 값과 같은지 본다.
+     * 유형은 aggregation 이 정하고, 주지 않으면 1인 승률이다.
+     */
     private fun assertStats(
         patchId: Long,
         range: PatchDateRange,
+        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
     ): Map<List<String>, List<Long>> {
-        val checkpoint = checkpointOf(patchId)
+        val checkpoint = checkpointOf(patchId, aggregation)
         assertThat(PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)).isEqualTo(range)
-        return assertInvariant(patchId)
+        return assertInvariant(patchId, aggregation)
     }
 
     /** 통계가 체크포인트 줄의 적용한 범위와 체크포인트로 처음부터 집계한 값과 같은지 본다(지키는 규칙). */
-    private fun assertInvariant(patchId: Long): Map<List<String>, List<Long>> {
-        val checkpoint = checkpointOf(patchId)
+    private fun assertInvariant(
+        patchId: Long,
+        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+    ): Map<List<String>, List<Long>> {
+        val checkpoint = checkpointOf(patchId, aggregation)
         val range = PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)
         val battles = savedResults.filter { range.contains(it.battleDate) && it.id!! <= checkpoint.lastReadBattleId }
-        val actual = statsOf(patchId)
+        val actual = statsOf(patchId, aggregation)
         assertThat(actual)
-            .describedAs("patch=$patchId")
-            .isEqualTo(support.expectedOf(BrawlerBattleResultPatchStatsAggregator(), battles))
+            .describedAs("${aggregation.table.name} patch=$patchId")
+            .isEqualTo(support.expectedOf(aggregation.createAggregator(), battles))
         return actual
     }
 
-    private fun statsOf(patchId: Long): Map<List<String>, List<Long>> =
+    private fun statsOf(
+        patchId: Long,
+        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+    ): Map<List<String>, List<Long>> =
         support.statsOf(aggregation.table.name, aggregation.table.keyColumns, aggregation.table.countColumns, patchId)
 
-    private fun checkpointOf(patchId: Long): StatsCheckpointEntity =
-        checkNotNull(checkpointOrNull(patchId)) { "체크포인트 줄이 없다. patch=$patchId" }
+    private fun checkpointOf(
+        patchId: Long,
+        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+    ): StatsCheckpointEntity =
+        checkNotNull(checkpointOrNull(patchId, aggregation)) { "체크포인트 줄이 없다. ${aggregation.statsType} patch=$patchId" }
 
-    private fun checkpointOrNull(patchId: Long): StatsCheckpointEntity? =
-        checkpointJpaRepository.findAllByStatsType(StatsType.BRAWLER_BATTLE_RESULT).find { it.brawlStarsPatchId == patchId }
+    private fun checkpointOrNull(
+        patchId: Long,
+        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+    ): StatsCheckpointEntity? = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).find { it.brawlStarsPatchId == patchId }
 
     private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, null)).id!!
 
@@ -435,17 +472,18 @@ class PatchStatsRangeAlignTest(
         }
     }
 
-    /** 3대3 결과형 전투. 상대는 2000 이상이라 봇 전투가 아니다. */
+    /** 3대3 결과형 전투. 수집자 팀 트로피는 collectorTeam(기본은 셋 모두 trophies)이다. 상대는 2000 이상이라 봇 전투가 아니다. */
     private fun saveResult(
         date: LocalDate,
         trophies: Int = 1500,
         result: String = BattleResult.VICTORY.code,
         battleAt: Instant = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant(),
+        collectorTeam: List<Int> = List(3) { trophies },
     ): StatsResultBattleEntity {
         check(battleAt.atZone(KOREA_ZONE).toLocalDate() == date)
         val battle =
             threeVsThree(
-                collectorTeam = List(3) { trophies },
+                collectorTeam = collectorTeam,
                 opponents = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",

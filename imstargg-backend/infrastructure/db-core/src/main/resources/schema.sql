@@ -623,56 +623,58 @@ create table if not exists brawler_enemy_battle_result_stats
 create unique index if not exists uk_brawler_enemy_battle_result_stats__1
     on brawler_enemy_battle_result_stats (brawlstars_patch_id, tier_range, brawler_brawlstars_id, enemy_brawler_brawlstars_id);
 
--- 패치별 브롤러 pair(같은 팀 2인 조합) 전투 결과 통계. 조합은 brawler1 < brawler2 로 정렬한 한 줄이다.
--- 브롤러가 어느 자리에 있든 찾도록 둘째 브롤러 인덱스를 둔다(첫째는 유니크의 앞부분으로 찾는다).
+-- 패치별 브롤러 pair(같은 팀 2인 조합) 전투 결과 통계. 브롤러(X) 기준 줄이다.
+-- 한 줄 = (패치, 티어 구간)에서 X 가 이 짝과 한 팀이었던 전투의 승·패·무. 티어 구간은 X 본인 trophies 로 정한다.
+-- 2인 조합 하나는 방향이 다른 두 줄 (X, 짝)·(짝, X) 이고, 상위 티어에서는 방향마다 값이 다르다.
+-- 유니크가 (패치, 티어 구간, X)로 시작해 X 의 줄 조회를 겸하므로 조회 인덱스를 따로 두지 않는다.
 create table if not exists brawler_pair_battle_result_stats
 (
     brawler_pair_battle_result_stats_id bigint generated always as identity primary key,
     brawlstars_patch_id                 bigint      not null,
     tier_range                          varchar(45) not null,
-    brawler1_brawlstars_id              bigint      not null,
-    brawler2_brawlstars_id              bigint      not null,
+    brawler_brawlstars_id               bigint      not null,
+    pair_brawler_brawlstars_id          bigint      not null,
     victory_count                       bigint      not null,
     defeat_count                        bigint      not null,
     draw_count                          bigint      not null,
     total_count                         bigint      not null,
     created_at                          timestamptz not null default now(),
     updated_at                          timestamptz not null default now(),
-    constraint ck_brawler_pair_battle_result_stats_ordered
-        check (brawler1_brawlstars_id < brawler2_brawlstars_id)
+    constraint ck_brawler_pair_battle_result_stats_distinct_brawler
+        check (brawler_brawlstars_id <> pair_brawler_brawlstars_id)
 );
 create unique index if not exists uk_brawler_pair_battle_result_stats__1
-    on brawler_pair_battle_result_stats (brawlstars_patch_id, tier_range, brawler1_brawlstars_id, brawler2_brawlstars_id);
-create index if not exists ix_brawler_pair_battle_result_stats__brawler2
-    on brawler_pair_battle_result_stats (brawlstars_patch_id, tier_range, brawler2_brawlstars_id);
+    on brawler_pair_battle_result_stats (brawlstars_patch_id, tier_range, brawler_brawlstars_id, pair_brawler_brawlstars_id);
 
--- 패치별 브롤러 trio(같은 팀 3인 조합 = 3v3 한 팀 전체) 전투 결과 통계. 조합은 brawler1 < brawler2 < brawler3 로 정렬한 한 줄이다.
--- 브롤러가 어느 자리에 있든 찾도록 둘째·셋째 브롤러 인덱스를 둔다.
+-- 패치별 브롤러 trio(같은 팀 3인 조합 = 3v3 한 팀 전체) 전투 결과 통계. 브롤러(X) 기준 줄이고 짝 둘은 pair_brawler1 < pair_brawler2 로 정렬한다.
+-- 한 줄 = (패치, 티어 구간)에서 X 가 이 짝 둘과 한 팀이었던 전투의 승·패·무. 티어 구간은 X 본인 trophies 로 정한다.
+-- 3인 조합 하나는 X 가 다른 세 줄이고, 상위 티어에서는 X 마다 값이 다르다.
+-- 유니크가 (패치, 티어 구간, X)로 시작해 X 의 줄 조회를 겸하므로 조회 인덱스를 따로 두지 않는다.
 create table if not exists brawler_trio_battle_result_stats
 (
     brawler_trio_battle_result_stats_id bigint generated always as identity primary key,
     brawlstars_patch_id                 bigint      not null,
     tier_range                          varchar(45) not null,
-    brawler1_brawlstars_id              bigint      not null,
-    brawler2_brawlstars_id              bigint      not null,
-    brawler3_brawlstars_id              bigint      not null,
+    brawler_brawlstars_id               bigint      not null,
+    pair_brawler1_brawlstars_id         bigint      not null,
+    pair_brawler2_brawlstars_id         bigint      not null,
     victory_count                       bigint      not null,
     defeat_count                        bigint      not null,
     draw_count                          bigint      not null,
     total_count                         bigint      not null,
     created_at                          timestamptz not null default now(),
     updated_at                          timestamptz not null default now(),
-    constraint ck_brawler_trio_battle_result_stats_ordered
-        check (brawler1_brawlstars_id < brawler2_brawlstars_id and brawler2_brawlstars_id < brawler3_brawlstars_id)
+    constraint ck_brawler_trio_battle_result_stats_distinct_brawler
+        check (
+            brawler_brawlstars_id <> pair_brawler1_brawlstars_id
+                and brawler_brawlstars_id <> pair_brawler2_brawlstars_id
+                and pair_brawler1_brawlstars_id < pair_brawler2_brawlstars_id
+            )
 );
 create unique index if not exists uk_brawler_trio_battle_result_stats__1
     on brawler_trio_battle_result_stats (
-        brawlstars_patch_id, tier_range, brawler1_brawlstars_id, brawler2_brawlstars_id, brawler3_brawlstars_id
+        brawlstars_patch_id, tier_range, brawler_brawlstars_id, pair_brawler1_brawlstars_id, pair_brawler2_brawlstars_id
     );
-create index if not exists ix_brawler_trio_battle_result_stats__brawler2
-    on brawler_trio_battle_result_stats (brawlstars_patch_id, tier_range, brawler2_brawlstars_id);
-create index if not exists ix_brawler_trio_battle_result_stats__brawler3
-    on brawler_trio_battle_result_stats (brawlstars_patch_id, tier_range, brawler3_brawlstars_id);
 
 -- 패치별 통계의 체크포인트. 한 줄 = 통계 유형 × 패치.
 -- 한 패치의 통계는 "전투 날짜가 applied_start_date ~ applied_end_date 안이고 id 가 last_read_battle_id 이하"인 원본 전투를 집계한 값과 같다.

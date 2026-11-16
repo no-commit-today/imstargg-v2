@@ -16,20 +16,49 @@ class PatchStatsEntityTest(
     private val tierRange = StatsTierRange.TROPHY_1000_PLUS
 
     @Test
-    fun `2인 조합은 브롤러 id 가 오름차순이 아니면 만들 수 없다`() {
+    fun `2인 조합은 브롤러와 짝이 같으면 만들 수 없다`() {
         // when & then
-        assertThatThrownBy { aPair(brawler1BrawlStarsId = 20L, brawler2BrawlStarsId = 10L) }
-            .isInstanceOf(IllegalArgumentException::class.java)
-        assertThatThrownBy { aPair(brawler1BrawlStarsId = 10L, brawler2BrawlStarsId = 10L) }
+        assertThatThrownBy { aPair(brawlerBrawlStarsId = 10L, pairBrawlerBrawlStarsId = 10L) }
             .isInstanceOf(IllegalArgumentException::class.java)
     }
 
     @Test
-    fun `3인 조합은 브롤러 id 가 오름차순이 아니면 만들 수 없다`() {
+    fun `2인 조합은 브롤러가 짝보다 커도 만들 수 있다`() {
+        // when
+        val sut = aPair(brawlerBrawlStarsId = 20L, pairBrawlerBrawlStarsId = 10L)
+
+        // then
+        assertThat(sut.brawlerBrawlStarsId).isEqualTo(20L)
+        assertThat(sut.pairBrawlerBrawlStarsId).isEqualTo(10L)
+    }
+
+    @Test
+    fun `3인 조합은 브롤러가 짝1 이나 짝2 와 같으면 만들 수 없다`() {
         // when & then
-        assertThatThrownBy { aTrio(10L, 30L, 20L) }.isInstanceOf(IllegalArgumentException::class.java)
-        assertThatThrownBy { aTrio(10L, 20L, 20L) }.isInstanceOf(IllegalArgumentException::class.java)
-        assertThat(aTrio(10L, 20L, 30L).brawler3BrawlStarsId).isEqualTo(30L)
+        assertThatThrownBy { aTrio(brawlerBrawlStarsId = 10L, pairBrawler1BrawlStarsId = 10L, pairBrawler2BrawlStarsId = 20L) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThatThrownBy { aTrio(brawlerBrawlStarsId = 20L, pairBrawler1BrawlStarsId = 10L, pairBrawler2BrawlStarsId = 20L) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `3인 조합은 짝1 이 짝2 보다 작지 않으면 만들 수 없다`() {
+        // when & then
+        assertThatThrownBy { aTrio(brawlerBrawlStarsId = 5L, pairBrawler1BrawlStarsId = 10L, pairBrawler2BrawlStarsId = 10L) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThatThrownBy { aTrio(brawlerBrawlStarsId = 5L, pairBrawler1BrawlStarsId = 20L, pairBrawler2BrawlStarsId = 10L) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `3인 조합은 브롤러가 짝보다 커도 만들 수 있다`() {
+        // when
+        val sut = aTrio(brawlerBrawlStarsId = 5L, pairBrawler1BrawlStarsId = 1L, pairBrawler2BrawlStarsId = 2L)
+
+        // then
+        assertThat(sut.brawlerBrawlStarsId).isEqualTo(5L)
+        assertThat(sut.pairBrawler1BrawlStarsId).isEqualTo(1L)
+        assertThat(sut.pairBrawler2BrawlStarsId).isEqualTo(2L)
     }
 
     @Test
@@ -103,26 +132,26 @@ class PatchStatsEntityTest(
         )
 
     private fun aPair(
-        brawler1BrawlStarsId: Long,
-        brawler2BrawlStarsId: Long,
+        brawlerBrawlStarsId: Long,
+        pairBrawlerBrawlStarsId: Long,
     ) = BrawlerPairBattleResultStatsEntity(
         brawlStarsPatchId = 1L,
         tierRange = tierRange,
-        brawler1BrawlStarsId = brawler1BrawlStarsId,
-        brawler2BrawlStarsId = brawler2BrawlStarsId,
+        brawlerBrawlStarsId = brawlerBrawlStarsId,
+        pairBrawlerBrawlStarsId = pairBrawlerBrawlStarsId,
         resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
     )
 
     private fun aTrio(
-        brawler1BrawlStarsId: Long,
-        brawler2BrawlStarsId: Long,
-        brawler3BrawlStarsId: Long,
+        brawlerBrawlStarsId: Long,
+        pairBrawler1BrawlStarsId: Long,
+        pairBrawler2BrawlStarsId: Long,
     ) = BrawlerTrioBattleResultStatsEntity(
         brawlStarsPatchId = 1L,
         tierRange = tierRange,
-        brawler1BrawlStarsId = brawler1BrawlStarsId,
-        brawler2BrawlStarsId = brawler2BrawlStarsId,
-        brawler3BrawlStarsId = brawler3BrawlStarsId,
+        brawlerBrawlStarsId = brawlerBrawlStarsId,
+        pairBrawler1BrawlStarsId = pairBrawler1BrawlStarsId,
+        pairBrawler2BrawlStarsId = pairBrawler2BrawlStarsId,
         resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
     )
 }
