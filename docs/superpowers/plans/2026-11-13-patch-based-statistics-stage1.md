@@ -8,7 +8,7 @@
 
 **Tech Stack:** Kotlin + Spring Boot 4.1, Spring Batch 6, JPA + QueryDSL(읽기), `JdbcTemplate` + `TransactionTemplate`(쓰기), H2 2.4.240(테스트, `MODE=PostgreSQL`), PostgreSQL 18(운영, 로컬 확인), MockK.
 
-**Spec:** [docs/superpowers/specs/2026-11-13-patch-based-statistics-design.md](../specs/2026-11-13-patch-based-statistics-design.md). 이 계획이 스펙과 어긋나면 스펙이 이긴다. 이 문서는 스펙 10장의 1단계까지다. 2단계(API·화면 전환, 옛 코드 삭제)와 3단계(옛 테이블 삭제 SQL)는 [2026-11-13-patch-based-statistics-stage2.md](2026-11-13-patch-based-statistics-stage2.md) 에 있다.
+**Spec:** [docs/superpowers/specs/2026-11-13-patch-based-statistics-design.md](../specs/2026-11-13-patch-based-statistics-design.md). 이 계획이 스펙과 어긋나면 스펙이 이긴다. 이 문서는 스펙 10장의 1단계까지다. 2단계(API·화면 전환, 옛 코드 삭제)와 3단계(옛 테이블 삭제 SQL)는 [2026-11-16-patch-statistics-switch.md](2026-11-16-patch-statistics-switch.md) 에 있다(2026-11-16 에 조합 정정을 더해 한 릴리스로 다시 썼다).
 
 ## Global Constraints
 
