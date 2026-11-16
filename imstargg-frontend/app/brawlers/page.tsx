@@ -4,14 +4,13 @@ import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/config/cache";
 import { toBrawler } from "@/domain/brawler/mappers";
 import { toBrawlerResultStatistics } from "@/domain/statistics/mappers";
-import {
-  parseDateRange,
-  parseTierRange,
-  TIER_RANGE_LABELS,
-} from "@/domain/statistics/enums";
+import { parseTierRange, TIER_RANGE_LABELS } from "@/domain/statistics/enums";
+import { resolvePatchDate } from "@/domain/statistics/patch";
 import { sortByName } from "@/domain/brawler/filters";
 import { buildMetadata } from "@/lib/seo";
-import { StatRangeSelector } from "@app/_components/statistics/StatRangeSelector";
+import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
+import { StatsFilterSelector } from "@app/_components/statistics/StatsFilterSelector";
+import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { BrawlerStatTable } from "./_components/BrawlerStatTable";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { AD_SLOTS } from "@/components/ads/slots";
@@ -27,19 +26,24 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const tierRange = parseTierRange(sp.tier);
-  const dateRange = parseDateRange(sp.date);
 
-  const [brawlersList, statsDto] = await Promise.all([
+  const [brawlersList, patches] = await Promise.all([
     brawlerApi.list({ next: { revalidate: CACHE_SECONDS.BRAWLER_REFERENCE } }),
-    statisticsApi.brawlerResult(
-      { tierRange, dateRange },
-      { next: { revalidate: CACHE_SECONDS.SHORT } },
-    ),
+    loadStatsPatches(),
   ]);
 
-  const stats = toBrawlerResultStatistics(statsDto);
+  const patchDate = resolvePatchDate(patches, (Array.isArray(sp.patch) ? sp.patch[0] : sp.patch));
+  const statsDto = patchDate
+    ? await statisticsApi
+        .brawlerResult({ tierRange, patchDate }, { next: { revalidate: CACHE_SECONDS.SHORT } })
+        .catch(() => null)
+    : null;
+
+  const stats = statsDto ? toBrawlerResultStatistics(statsDto) : null;
   const brawlers = sortByName(brawlersList.content.map(toBrawler));
-  const statById = new Map(stats.items.filter((s) => s.brawler).map((s) => [s.brawler!.id, s]));
+  const statById = new Map(
+    (stats?.items ?? []).filter((s) => s.brawler).map((s) => [s.brawler!.id, s]),
+  );
   const rows = brawlers.map((b) => ({ brawler: b, stat: statById.get(b.id) ?? null }));
 
   return (
@@ -51,9 +55,13 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             <span className="font-bold text-[#14161B]">{TIER_RANGE_LABELS[tierRange]}</span> 메타
           </p>
         </div>
-        <StatRangeSelector tier={tierRange} date={dateRange} />
+        {patchDate && <StatsFilterSelector tier={tierRange} patchDate={patchDate} patches={patches} />}
       </header>
-      <BrawlerStatTable rows={rows} totalBattleCount={stats.totalBattleCount} />
+      {stats ? (
+        <BrawlerStatTable rows={rows} totalBattleCount={stats.totalBattleCount} />
+      ) : (
+        <StatsPreparing />
+      )}
       <AdUnit slot={AD_SLOTS.brawlerMeta} className="mt-5" />
     </main>
   );
