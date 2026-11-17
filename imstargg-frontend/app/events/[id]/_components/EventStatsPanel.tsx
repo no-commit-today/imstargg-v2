@@ -95,8 +95,10 @@ function PatchStatsPanel({
   );
   const stats = isRank ? rankStats : resultStats;
   // 보일 숫자가 없으면(미리 받은 통계가 없어 응답을 기다리거나 못 받았으면) 준비 안내를 보인다.
-  // 필터를 바꾼 뒤 기다리는 동안은 앞 데이터(keepPreviousData)가 있어 표가 남는다.
   const preparing = stats.data === undefined;
+  // 필터를 바꾼 뒤 기다리는 동안은 앞 필터의 숫자(keepPreviousData)가 남는다.
+  // 새 라벨 아래 앞 숫자가 보이므로 표를 흐리게 둔다. 꺼진 쿼리는 조회하지 않아 보지 않는다.
+  const showingPrevious = stats.isPlaceholderData;
 
   function handleFilterChange(next: StatsFilter) {
     setFilter(next);
@@ -123,10 +125,14 @@ function PatchStatsPanel({
       </div>
       {preparing ? (
         <StatsPreparing />
-      ) : isRank ? (
-        <EventRankStatsTable items={rankStats.data ?? []} />
       ) : (
-        <EventResultStatsTable items={resultStats.data?.items ?? []} />
+        <div aria-busy={showingPrevious} className={showingPrevious ? "opacity-55" : undefined}>
+          {isRank ? (
+            <EventRankStatsTable items={rankStats.data ?? []} />
+          ) : (
+            <EventResultStatsTable items={resultStats.data?.items ?? []} />
+          )}
+        </div>
       )}
     </section>
   );

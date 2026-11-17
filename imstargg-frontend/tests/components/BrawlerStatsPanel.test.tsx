@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
@@ -114,6 +114,19 @@ async function pickPatch(label: string) {
 async function pickTier(label: RegExp) {
   await userEvent.click(screen.getByRole("combobox", { name: "티어 범위 선택" }));
   await userEvent.click(await screen.findByRole("option", { name: label }));
+}
+
+/** 뒤로·앞으로 가기처럼 주소를 바꾼다. jsdom 의 pushState 는 popstate 를 내지 않아 직접 낸다. */
+function goTo(url: string) {
+  window.history.pushState(null, "", url);
+  act(() => {
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+}
+
+/** 그 글자가 든 통계 표 묶음의 aria-busy 값. 앞 필터의 숫자를 보이는 동안 "true" 다. */
+function statsBusy(text: string): string | null | undefined {
+  return screen.getByText(text).closest("[aria-busy]")?.getAttribute("aria-busy");
 }
 
 /** 세 통계(2인·3인·상대)의 요청이 모두 기록될 때까지 기다린다. */
@@ -245,6 +258,63 @@ describe("BrawlerStatsPanel", () => {
     const sp = new URLSearchParams(window.location.search);
     expect(sp.get("tier")).toBe("TROPHY_3000_PLUS");
     expect(sp.get("patch")).toBe("2026-11-03");
+  });
+
+  it("뒤로 가기로 주소가 바뀌면 티어와 패치를 함께 주소에 맞춘다", async () => {
+    useStatsHandlers();
+    renderPanel();
+    expect(await screen.findByText("쉘리")).toBeInTheDocument();
+
+    goTo(`${PATH}?tier=TROPHY_3000_PLUS&patch=2026-11-03`);
+
+    expect(await screen.findByText("TROPHY_3000_PLUS 2026-11-03")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "티어 범위 선택" })).toHaveTextContent("트로피 3,000+");
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 3일 패치");
+    // 티어와 패치를 따로 맞췄다면 한쪽만 바뀐 요청이 먼저 기록된다
+    await waitForStatsRequests(3);
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_3000_PLUS 2026-11-03"));
+
+    goTo(PATH);
+
+    expect(await screen.findByText("쉘리")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "티어 범위 선택" })).toHaveTextContent("트로피 1,000+");
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 11일 패치");
+  });
+
+  it("패치를 바꾸면 응답 전까지 앞 패치의 표를 흐리게 두고, 응답이 오면 되돌린다", async () => {
+    const responses = gate();
+    useStatsHandlers({ until: responses.opened });
+    renderPanel();
+    expect(await screen.findByText("쉘리")).toBeInTheDocument();
+    expect(statsBusy("쉘리")).toBe("false");
+
+    await pickPatch("11월 3일 패치");
+
+    // 요청은 핸들러에 닿았고 응답은 아직이다 — 앞 패치의 줄이 새 패치 라벨 아래 남는다
+    await waitForStatsRequests(3);
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 3일 패치");
+    expect(statsBusy("쉘리")).toBe("true");
+
+    responses.open();
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
+    expect(statsBusy("TROPHY_1000_PLUS 2026-11-03")).toBe("false");
+  });
+
+  it("주소에 다른 패치를 담아 들어오면 그 패치의 응답 전까지 미리 받은 표를 흐리게 둔다", async () => {
+    window.history.replaceState(null, "", `${PATH}?patch=2026-11-03`);
+    const responses = gate();
+    useStatsHandlers({ until: responses.opened });
+    renderPanel();
+
+    await waitForStatsRequests(3);
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 3일 패치");
+    expect(statsBusy("쉘리")).toBe("true");
+
+    responses.open();
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
+    expect(statsBusy("TROPHY_1000_PLUS 2026-11-03")).toBe("false");
   });
 
   it("미리 받은 통계가 없으면 응답 전까지 준비 안내를 보이고, 응답이 오면 표를 보인다", async () => {
