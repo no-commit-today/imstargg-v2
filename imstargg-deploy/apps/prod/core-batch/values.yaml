@@ -81,6 +81,18 @@ jobs:
     schedule: "0 23 * * *" # 08:00 KST
     args:
       - "java -jar /app/application.jar --job.name=brawlerItemOwnershipStatsJob"
+  - name: battle-result-patch-stats
+    schedule: "0 */3 * * *" # 매 3시간 00분
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerBattleResultPatchStatsJob"
+  - name: battle-rank-patch-stats
+    schedule: "10 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerBattleRankPatchStatsJob"
+  - name: enemy-battle-result-patch-stats
+    schedule: "20 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerEnemyBattleResultPatchStatsJob"
   - name: stats-player-sync
     schedule: "0 0 * * *" # 09:00 KST
     args:
