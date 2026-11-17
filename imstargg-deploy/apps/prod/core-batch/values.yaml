@@ -77,6 +77,14 @@ jobs:
     schedule: "20 */3 * * *"
     args:
       - "java -jar /app/application.jar --job.name=brawlerEnemyBattleResultPatchStatsJob"
+  - name: pair-battle-result-patch-stats
+    schedule: "30 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerPairBattleResultPatchStatsJob"
+  - name: trio-battle-result-patch-stats
+    schedule: "40 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerTrioBattleResultPatchStatsJob"
   - name: stats-player-sync
     schedule: "0 0 * * *" # 09:00 KST
     args:
