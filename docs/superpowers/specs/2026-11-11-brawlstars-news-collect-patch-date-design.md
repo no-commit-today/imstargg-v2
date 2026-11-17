@@ -11,7 +11,8 @@
 
 2026-11-10~11 조사로 확인한 사실이다.
 
-- **사이트 구조**: 공식 블로그(`https://supercell.com/en/games/brawlstars/blog/`)는 정적 사이트다. 페이지 HTML 안의 `__NEXT_DATA__` 스크립트 태그에 그 페이지의 데이터가 JSON 으로 들어 있다. 목록은 `props.pageProps.articles[]`(title, linkUrl, publishDate), 본문은 `props.pageProps.bodyCollection[]` 이다. 브라우저 없이 HTML 한 번으로 읽힌다.
+- **사이트 이전**: 2026-11-17 첫 운영 실행에서 블로그가 `https://supercell.com/en/games/brawlstars/blog/` 에서 `https://supercell.com/brawlstars/en/blog/` 로 옮겨 간 것을 확인했다. 옛 주소는 새 주소로 302 된다. 글은 같은 글로 넘어가지만 목록 쪽은 한 쪽씩 밀려 넘어간다(옛 2쪽 → 새 1쪽, 옛 3쪽 → 새 2쪽). 글 페이지의 `page` 값은 `/brawlstars/[locale]/blog/[category]/[title]` 로 바뀌었고, 목록이 주는 `linkUrl` 은 아직 옛 경로다. 본문 `bodyCollection` 의 모양은 그대로다.
+- **사이트 구조**: 공식 블로그(`https://supercell.com/brawlstars/en/blog/`)는 정적 사이트다. 페이지 HTML 안의 `__NEXT_DATA__` 스크립트 태그에 그 페이지의 데이터가 JSON 으로 들어 있다. 목록은 `props.pageProps.articles[]`(title, linkUrl, publishDate), 본문은 `props.pageProps.bodyCollection[]` 이다. 브라우저 없이 HTML 한 번으로 읽힌다.
 - **목록**: 쪽당 6건, 게시일 내림차순이다. 글은 한 달에 2~3건 올라온다.
 - **후속 패치는 기존 글에 붙는다**: 릴리스 노트 글 맨 위에 "Maintenance - 날짜" 블록이 추가된다. 2026-11-11 에도 11월 릴리스 노트에 밸런스 변경 블록이 붙었다(주소 그대로, 19줄 추가·4줄 삭제, 게시일 11-03 → 11-11).
 - **글 번호가 없고 주소·게시일·제목이 모두 바뀐다**:
@@ -81,9 +82,11 @@
 
 ### 4.2 주소 값 타입과 주소 키
 
-주소는 임베디드 값 타입 하나로 두고 `link_url` 과 `article_key` 두 컬럼을 맡긴다. 주소 문자열로 만들면 그 안에서 다음을 한다.
+주소는 임베디드 값 타입 하나로 두고 `link_url` 과 `article_key` 두 컬럼을 맡긴다.
 
-1. 목록이 주는 경로(`/en/games/brawlstars/blog/{분류}/{슬러그}`)에 사이트 주소를 붙여 절대 주소로 만들고 끝 슬래시를 뗀다 → `link_url`
+목록이 주는 경로가 옛 경로(`/en/games/brawlstars/blog/{분류}/{슬러그}`)면 블로그 클라이언트가 새 경로(`/brawlstars/en/blog/{분류}/{슬러그}`)로 바꿔 넘긴다. 목록이 나중에 새 경로를 주게 되어도 같은 글이 같은 주소로 남게 하려는 것이다. 값 타입은 이 경로 문자열로 만들고, 그 안에서 다음을 한다.
+
+1. 경로에 사이트 주소를 붙여 절대 주소로 만들고 끝 슬래시를 뗀다 → `link_url`
 2. 마지막 구간(슬러그)을 꺼낸다.
 3. 끝이 `-숫자 1~2자리`(정규식 `-\d{1,2}$`)면 한 번 뗀다 → `article_key`
 
@@ -120,7 +123,7 @@
 
 ### 5.2 한 번의 실행
 
-1. **목록 읽기**: 1쪽(`/en/games/brawlstars/blog/`)과 2·3쪽(`/en/games/brawlstars/blog/page/{N}/`)을 읽는다. 같은 주소가 두 쪽에 나오면 한 번만 다룬다. 읽는 쪽 수(3)는 상수다.
+1. **목록 읽기**: 1쪽(`/brawlstars/en/blog/`)과 2·3쪽(`/brawlstars/en/blog/page/{N}/`)을 읽는다. 같은 주소가 두 쪽에 나오면 한 번만 다룬다. 읽는 쪽 수(3)는 상수다.
 2. **본문 받기**: 글마다 주소 끝에 슬래시를 붙여 요청하고 `bodyCollection` 을 꺼낸다.
 3. **글자 뽑기**: 6장의 규칙으로 줄별 글자만 뽑는다.
 4. **직전 판 찾기**: 같은 `link_url` 의 가장 최근 행을 먼저 찾는다. 없으면 같은 `article_key` 의 가장 최근 행이다. 가장 최근은 id 가 가장 큰 행이다.
@@ -135,7 +138,7 @@
 
 - **클라이언트**: core-batch 안에 전용 HTTP 클라이언트를 둔다. 브롤스타즈 API 용 클라이언트(API 키, 레이트리미터)와 섞지 않는다. 타임아웃은 공통 HTTP 설정(연결 3초, 응답 10초)을 따르고 재시도는 하지 않는다.
 - **문자 해석**: 응답을 바이트로 받아 UTF-8 로 직접 해석한다. 사이트가 문자 인코딩을 알려 주지 않는다.
-- **응답 검증**: 상태 코드가 200 이고, `__NEXT_DATA__` 가 있고, 목록에는 비어 있지 않은 `articles` 배열이, 글 페이지에는 비어 있지 않은 `bodyCollection` 배열이 있어야 한다. 글 페이지는 `page` 값이 글 경로(`…/blog/[category]/[title]`)인지도 본다. 없는 글의 페이지에도 `__NEXT_DATA__` 가 있어 상태 코드만으로 판단하지 않는다. 하나라도 어긋나면 예외다.
+- **응답 검증**: 상태 코드가 200 이고, `__NEXT_DATA__` 가 있고, 목록에는 비어 있지 않은 `articles` 배열이, 글 페이지에는 비어 있지 않은 `bodyCollection` 배열이 있어야 한다. 목록은 `currentPage` 가 요청한 쪽과 같은지도 본다. 다른 쪽으로 넘어가도 목록 모양은 같아서, 이 확인이 없으면 같은 쪽을 두 번 읽고 넘어간다. 글 페이지는 `page` 값이 글 경로(`…/blog/[category]/[title]`)인지도 본다. 앞부분은 사이트를 옮기면 바뀌므로 끝부분만 본다. 없는 글의 페이지에도 `__NEXT_DATA__` 가 있어 상태 코드만으로 판단하지 않는다. 하나라도 어긋나면 예외다.
 
 ### 5.4 비교와 저장
 
@@ -180,7 +183,7 @@
 
 ```text
 [변경] [릴리스 노트] Release Notes November 2026
-https://supercell.com/en/games/brawlstars/blog/game-updates/release-notes-november-2026
+https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026
 감지 2026-11-11 21:20 KST · 직전 판 2026-11-10 21:20 KST
 게시일 2026-11-03 → 2026-11-11
 본문 19줄 추가, 4줄 삭제

@@ -23,7 +23,7 @@ data class BrawlStarsNewsArticleLink(
 
         private val VERSION_SUFFIX = Regex("-\\d{1,2}$")
 
-        /** 목록이 주는 경로(`/en/games/brawlstars/blog/{분류}/{슬러그}`, 끝 슬래시는 있어도 된다)로 만든다. */
+        /** 글 경로(`/brawlstars/en/blog/{분류}/{슬러그}`, 끝 슬래시는 있어도 된다)로 만든다. */
         fun of(path: String): BrawlStarsNewsArticleLink {
             val trimmed = path.trimEnd('/')
             val slug = trimmed.substringAfterLast('/')
