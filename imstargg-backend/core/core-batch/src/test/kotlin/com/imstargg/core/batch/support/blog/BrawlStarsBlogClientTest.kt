@@ -25,14 +25,14 @@ class BrawlStarsBlogClientTest {
 
     private val link =
         BrawlStarsNewsArticleLink.of(
-            "/en/games/brawlstars/blog/game-updates/release-notes-november-2026",
+            "/brawlstars/en/blog/game-updates/release-notes-november-2026",
         )
 
     @Test
     fun `목록 1쪽을 읽는다`() {
         // given
         server
-            .expect(requestTo("https://supercell.com/en/games/brawlstars/blog/"))
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/"))
             .andExpect(method(HttpMethod.GET))
             .andRespond(withSuccess(resource("list-page-1.html"), MediaType.TEXT_HTML))
 
@@ -43,7 +43,7 @@ class BrawlStarsBlogClientTest {
         assertThat(summaries).hasSize(6)
         assertThat(summaries[0].title).isEqualTo("Release Notes November 2026")
         assertThat(summaries[0].link.linkUrl)
-            .isEqualTo("https://supercell.com/en/games/brawlstars/blog/game-updates/release-notes-november-2026")
+            .isEqualTo("https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026")
         assertThat(summaries[0].publishedAt).isEqualTo(Instant.parse("2026-11-11T03:00:00Z"))
         assertThat(summaries[1].publishedAt).isEqualTo(Instant.parse("2026-10-23T08:16:49.217Z"))
         server.verify()
@@ -53,14 +53,62 @@ class BrawlStarsBlogClientTest {
     fun `목록 2쪽은 page 경로로 요청한다`() {
         // given
         server
-            .expect(requestTo("https://supercell.com/en/games/brawlstars/blog/page/2/"))
-            .andRespond(withSuccess(resource("list-page-1.html"), MediaType.TEXT_HTML))
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/page/2/"))
+            .andRespond(
+                withSuccess(
+                    listHtml(currentPage = 2, articlesJson = "[${articleJson("/brawlstars/en/blog/news/x")}]"),
+                    MediaType.TEXT_HTML,
+                ),
+            )
 
         // when
         sut.getArticleSummaries(2)
 
         // then
         server.verify()
+    }
+
+    @Test
+    fun `요청한 쪽과 다른 쪽이 오면 예외다`() {
+        // given
+        server
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/page/2/"))
+            .andRespond(withSuccess(resource("list-page-1.html"), MediaType.TEXT_HTML))
+
+        // when & then
+        assertThatThrownBy { sut.getArticleSummaries(2) }
+            .isInstanceOf(BrawlStarsBlogPageException::class.java)
+            .hasMessageContaining("https://supercell.com/brawlstars/en/blog/page/2/")
+            .hasMessageContaining("currentPage: 1")
+    }
+
+    @Test
+    fun `옛 주소와 새 주소의 글 경로는 같은 링크가 된다`() {
+        // given
+        server
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/"))
+            .andRespond(
+                withSuccess(
+                    listHtml(currentPage = 1, articlesJson = "[${articleJson("/en/games/brawlstars/blog/news/x")}]"),
+                    MediaType.TEXT_HTML,
+                ),
+            )
+        server
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/"))
+            .andRespond(
+                withSuccess(
+                    listHtml(currentPage = 1, articlesJson = "[${articleJson("/brawlstars/en/blog/news/x")}]"),
+                    MediaType.TEXT_HTML,
+                ),
+            )
+
+        // when
+        val fromOldPath = sut.getArticleSummaries(1).single().link
+        val fromNewPath = sut.getArticleSummaries(1).single().link
+
+        // then
+        assertThat(fromOldPath).isEqualTo(fromNewPath)
+        assertThat(fromNewPath.linkUrl).isEqualTo("https://supercell.com/brawlstars/en/blog/news/x")
     }
 
     @Test
@@ -108,13 +156,13 @@ class BrawlStarsBlogClientTest {
     fun `NEXT_DATA 가 없으면 예외다`() {
         // given
         server
-            .expect(requestTo("https://supercell.com/en/games/brawlstars/blog/"))
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/"))
             .andRespond(withSuccess("<html><body>없음</body></html>", MediaType.TEXT_HTML))
 
         // when & then
         assertThatThrownBy { sut.getArticleSummaries(1) }
             .isInstanceOf(BrawlStarsBlogPageException::class.java)
-            .hasMessageContaining("https://supercell.com/en/games/brawlstars/blog/")
+            .hasMessageContaining("https://supercell.com/brawlstars/en/blog/")
             .hasMessageContaining("__NEXT_DATA__")
     }
 
@@ -122,13 +170,8 @@ class BrawlStarsBlogClientTest {
     fun `목록에 글이 없으면 예외다`() {
         // given
         server
-            .expect(requestTo("https://supercell.com/en/games/brawlstars/blog/"))
-            .andRespond(
-                withSuccess(
-                    nextDataHtml("""{"props":{"pageProps":{"articles":[]}},"page":"/en/games/brawlstars/blog"}"""),
-                    MediaType.TEXT_HTML,
-                ),
-            )
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/"))
+            .andRespond(withSuccess(listHtml(currentPage = 1, articlesJson = "[]"), MediaType.TEXT_HTML))
 
         // when & then
         assertThatThrownBy { sut.getArticleSummaries(1) }
@@ -140,12 +183,10 @@ class BrawlStarsBlogClientTest {
     fun `게시일이 없는 글이 목록에 있으면 예외다`() {
         // given
         server
-            .expect(requestTo("https://supercell.com/en/games/brawlstars/blog/"))
+            .expect(requestTo("https://supercell.com/brawlstars/en/blog/"))
             .andRespond(
                 withSuccess(
-                    nextDataHtml(
-                        """{"props":{"pageProps":{"articles":[{"title":"t","linkUrl":"/en/games/brawlstars/blog/a/b"}]}}}""",
-                    ),
+                    listHtml(currentPage = 1, articlesJson = """[{"title":"t","linkUrl":"/brawlstars/en/blog/a/b"}]"""),
                     MediaType.TEXT_HTML,
                 ),
             )
@@ -200,10 +241,22 @@ class BrawlStarsBlogClientTest {
             .isInstanceOf(HttpServerErrorException::class.java)
     }
 
+    private fun listHtml(
+        currentPage: Int,
+        articlesJson: String,
+    ): String =
+        nextDataHtml(
+            """{"props":{"pageProps":{"articles":$articlesJson,"currentPage":$currentPage}},""" +
+                """"page":"/brawlstars/[locale]/blog"}""",
+        )
+
+    private fun articleJson(linkUrl: String): String =
+        """{"title":"t","linkUrl":"$linkUrl","publishDate":"2026-11-11T05:00:00.000+02:00"}"""
+
     private fun articleHtml(bodyCollectionJson: String): String =
         nextDataHtml(
             """{"props":{"pageProps":{"bodyCollection":$bodyCollectionJson}},""" +
-                """"page":"/en/games/brawlstars/blog/[category]/[title]"}""",
+                """"page":"/brawlstars/[locale]/blog/[category]/[title]"}""",
         )
 
     private fun nextDataHtml(json: String): String =
