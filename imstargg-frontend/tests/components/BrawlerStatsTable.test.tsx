@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { BrawlerStatTable } from "@app/brawlers/_components/BrawlerStatTable";
+import { BrawlerStatsTable } from "@app/brawlers/_components/BrawlerStatsTable";
 import type { Brawler } from "@/domain/brawler/types";
-import type { BrawlerResultStat } from "@/domain/statistics/types";
+import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
 
 const legend = /표본 부족: 전투 수가 적어 티어를 매기지 않습니다/;
 
@@ -11,10 +11,10 @@ function brawlerOf(id: number, name: string): Brawler {
   return { id, name, rarity: "RARE", role: "TANK", portraitImageUrl: null };
 }
 
-function statOf(
+function statsOf(
   brawler: Brawler,
-  overrides: Partial<BrawlerResultStat>,
-): BrawlerResultStat {
+  overrides: Partial<BrawlerResultStatsItem>,
+): BrawlerResultStatsItem {
   return {
     brawler,
     battleCount: 1000,
@@ -33,25 +33,25 @@ const dada = brawlerOf(16000003, "다다");
 
 const gagaRow = {
   brawler: gaga,
-  stat: statOf(gaga, { tier: "S", tierScore: 62, winRate: 0.56 }),
+  stats: statsOf(gaga, { tier: "S", tierScore: 62, winRate: 0.56 }),
 };
 const nanaRow = {
   brawler: nana,
-  stat: statOf(nana, { tier: "B", tierScore: 50, winRate: 0.5 }),
+  stats: statsOf(nana, { tier: "B", tierScore: 50, winRate: 0.5 }),
 };
 const dadaRow = {
   brawler: dada,
-  stat: statOf(dada, { tier: null, tierScore: 66, winRate: 0.9, battleCount: 100 }),
+  stats: statsOf(dada, { tier: null, tierScore: 66, winRate: 0.9, battleCount: 100 }),
 };
 
 function names() {
   return screen.getAllByRole("link").map((l) => l.textContent ?? "");
 }
 
-describe("BrawlerStatTable", () => {
+describe("BrawlerStatsTable", () => {
   it("티어 정렬에서 등급 없는 행은 내림차순·오름차순 모두 아래다", async () => {
     const user = userEvent.setup();
-    render(<BrawlerStatTable rows={[dadaRow, nanaRow, gagaRow]} totalBattleCount={0} />);
+    render(<BrawlerStatsTable rows={[dadaRow, nanaRow, gagaRow]} totalBattleCount={0} />);
 
     const order = () => names().map((t) => ["가가", "나나", "다다"].find((n) => t.includes(n)));
     expect(order()).toEqual(["가가", "나나", "다다"]);
@@ -62,7 +62,7 @@ describe("BrawlerStatTable", () => {
 
   it("등급 없는 행은 승률 1위여도 neutral 레일이다", () => {
     render(
-      <BrawlerStatTable
+      <BrawlerStatsTable
         rows={[gagaRow, nanaRow, dadaRow]}
         totalBattleCount={0}
         initialSort="winRate"
@@ -77,7 +77,7 @@ describe("BrawlerStatTable", () => {
   });
 
   it("통계가 없는 브롤러는 표본 부족 배지다", () => {
-    render(<BrawlerStatTable rows={[{ brawler: gaga, stat: null }]} totalBattleCount={0} />);
+    render(<BrawlerStatsTable rows={[{ brawler: gaga, stats: null }]} totalBattleCount={0} />);
 
     expect(screen.getByLabelText("표본 부족")).toBeInTheDocument();
     expect(screen.queryByLabelText(/D 티어/)).toBeNull();
@@ -85,11 +85,11 @@ describe("BrawlerStatTable", () => {
 
   it("통계가 0건이면 전 브롤러가 표본 부족 배지와 neutral 레일이고 범례가 보인다", () => {
     render(
-      <BrawlerStatTable
+      <BrawlerStatsTable
         rows={[
-          { brawler: gaga, stat: null },
-          { brawler: nana, stat: null },
-          { brawler: dada, stat: null },
+          { brawler: gaga, stats: null },
+          { brawler: nana, stats: null },
+          { brawler: dada, stats: null },
         ]}
         totalBattleCount={0}
       />,
@@ -105,12 +105,12 @@ describe("BrawlerStatTable", () => {
   it("범례는 보이는 행에 등급 없는 행이 있을 때만 그린다", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <BrawlerStatTable rows={[gagaRow, nanaRow]} totalBattleCount={0} />,
+      <BrawlerStatsTable rows={[gagaRow, nanaRow]} totalBattleCount={0} />,
     );
     expect(screen.queryByText(legend)).toBeNull();
     unmount();
 
-    render(<BrawlerStatTable rows={[gagaRow, dadaRow]} totalBattleCount={0} />);
+    render(<BrawlerStatsTable rows={[gagaRow, dadaRow]} totalBattleCount={0} />);
     expect(screen.getByText(legend)).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("브롤러 이름 검색"), "가가");

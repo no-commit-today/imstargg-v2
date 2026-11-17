@@ -5,14 +5,14 @@ import { useBrawlPassSeasons, useSoloRankSeasons } from "@/hooks/queries/useSeas
 import {
   usePlayerBrawlerStatistics,
   usePlayerBrawlerRoleStatistics,
-  type PlayerStatBattleType,
+  type PlayerStatsBattleType,
 } from "@/hooks/queries/usePlayerStatistics";
 import { PlayerStatisticsControls } from "./PlayerStatisticsControls";
 import { PlayerBrawlerRoleSummary } from "./PlayerBrawlerRoleSummary";
 import { PlayerBrawlerStatsList } from "./PlayerBrawlerStatsList";
 
 export function PlayerStatistics({ tag }: { tag: string }) {
-  const [battleType, setBattleType] = useState<PlayerStatBattleType>("RANKED");
+  const [battleType, setBattleType] = useState<PlayerStatsBattleType>("RANKED");
   const [brawlPassSeasonNumber, setBrawlPassSeasonNumber] = useState<number | null>(null);
   const [soloRankSeasonKey, setSoloRankSeasonKey] = useState<string | null>(null);
 

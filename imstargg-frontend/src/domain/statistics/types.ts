@@ -1,28 +1,28 @@
 import type { Brawler } from "@/domain/brawler/types";
-import type { StatTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domain/statistics/tier";
 
-export interface BrawlerResultStat {
+export interface BrawlerResultStatsItem {
   brawler: Brawler | null;
   battleCount: number;
   pickRate: number;
   winRate: number;
   starPlayerRate: number;
   tierScore: number;
-  tier: StatTier | null;
+  tier: StatsTier | null;
 }
 
 export interface BrawlerResultStatistics {
   totalBattleCount: number;
-  items: BrawlerResultStat[];
+  items: BrawlerResultStatsItem[];
 }
 
-export interface BrawlerRankStat {
+export interface BrawlerRankStats {
   brawler: Brawler | null;
   totalBattleCount: number;
   averageRank: number;
 }
 
-export interface PairResultStat {
+export interface PairResultStatsItem {
   brawler: Brawler | null;
   pairBrawler: Brawler | null;
   battleCount: number;
@@ -30,7 +30,7 @@ export interface PairResultStat {
   winRate: number;
 }
 
-export interface TrioResultStat {
+export interface TrioResultStatsItem {
   brawler: Brawler | null;
   pairBrawlers: Brawler[];
   battleCount: number;
@@ -38,7 +38,7 @@ export interface TrioResultStat {
   winRate: number;
 }
 
-export interface EnemyResultStat {
+export interface EnemyResultStatsItem {
   brawler: Brawler | null;
   enemyBrawler: Brawler | null;
   battleCount: number;

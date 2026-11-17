@@ -13,7 +13,7 @@ import {
   type StatsPatch,
 } from "@/domain/statistics/patch";
 import type {
-  BrawlerRankStat,
+  BrawlerRankStats,
   BrawlerResultStatistics,
 } from "@/domain/statistics/types";
 import {
@@ -32,7 +32,7 @@ type Props = {
   resultType: BattleEventModeResultType;
   patches: StatsPatch[];
   initialResult: BrawlerResultStatistics | null;
-  initialRank: BrawlerRankStat[] | null;
+  initialRank: BrawlerRankStats[] | null;
 };
 
 export function EventStatsPanel(props: Props) {

@@ -12,7 +12,7 @@ import { buildMetadata } from "@/lib/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { StatsFilterSelector } from "@app/_components/statistics/StatsFilterSelector";
 import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
-import { BrawlerStatTable } from "./_components/BrawlerStatTable";
+import { BrawlerStatsTable } from "./_components/BrawlerStatsTable";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { AD_SLOTS } from "@/components/ads/slots";
 
@@ -45,10 +45,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
   const stats = statsDto ? toBrawlerResultStatistics(statsDto) : null;
   const brawlers = sortByName(brawlersList.content.map(toBrawler));
-  const statById = new Map(
+  const statsById = new Map(
     (stats?.items ?? []).filter((s) => s.brawler).map((s) => [s.brawler!.id, s]),
   );
-  const rows = brawlers.map((b) => ({ brawler: b, stat: statById.get(b.id) ?? null }));
+  const rows = brawlers.map((b) => ({ brawler: b, stats: statsById.get(b.id) ?? null }));
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-5">
@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         {patchDate && <StatsFilterSelector tier={tierRange} patchDate={patchDate} patches={patches} />}
       </header>
       {stats ? (
-        <BrawlerStatTable rows={rows} totalBattleCount={stats.totalBattleCount} />
+        <BrawlerStatsTable rows={rows} totalBattleCount={stats.totalBattleCount} />
       ) : (
         <StatsPreparing />
       )}

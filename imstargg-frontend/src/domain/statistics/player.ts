@@ -6,7 +6,7 @@ import type {
 import type { Brawler } from "@/domain/brawler/types";
 import { toBrawler } from "@/domain/brawler/mappers";
 
-export interface PlayerBrawlerStat {
+export interface PlayerBrawlerStatsItem {
   brawler: Brawler | null;
   totalBattleCount: number;
   victoryCount: number;
@@ -15,7 +15,7 @@ export interface PlayerBrawlerStat {
   winRate: number;
 }
 
-export interface PlayerBrawlerRoleStat {
+export interface PlayerBrawlerRoleStatsItem {
   role: BrawlerRole;
   totalBattleCount: number;
   victoryCount: number;
@@ -24,9 +24,9 @@ export interface PlayerBrawlerRoleStat {
   winRate: number;
 }
 
-export function toPlayerBrawlerStat(
+export function toPlayerBrawlerStatsItem(
   dto: PlayerBrawlerStatisticsItemResponse,
-): PlayerBrawlerStat {
+): PlayerBrawlerStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     totalBattleCount: dto.totalBattleCount,
@@ -37,9 +37,9 @@ export function toPlayerBrawlerStat(
   };
 }
 
-export function toPlayerBrawlerRoleStat(
+export function toPlayerBrawlerRoleStatsItem(
   dto: PlayerBrawlerRoleStatisticsItemResponse,
-): PlayerBrawlerRoleStat {
+): PlayerBrawlerRoleStatsItem {
   return {
     role: dto.role,
     totalBattleCount: dto.totalBattleCount,

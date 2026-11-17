@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { BrawlerRankStat } from "@/domain/statistics/types";
+import type { BrawlerRankStats } from "@/domain/statistics/types";
 import type { SortOrder } from "@/domain/statistics/sort";
 import { toggleSortOrder } from "@/domain/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
@@ -10,10 +10,10 @@ import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import {
   AverageRankCell,
   CountCell,
-} from "@app/_components/statistics/StatNumberCell";
+} from "@app/_components/statistics/StatsNumberCell";
 
 type Props = {
-  items: BrawlerRankStat[];
+  items: BrawlerRankStats[];
 };
 
 type SortKey = "averageRank" | "totalBattleCount";
@@ -28,7 +28,7 @@ function rowRail(rank: number): "gold" | "silver" | "bronze" | undefined {
   return undefined;
 }
 
-function compareItems(a: BrawlerRankStat, b: BrawlerRankStat, sort: SortKey, order: SortOrder): number {
+function compareItems(a: BrawlerRankStats, b: BrawlerRankStats, sort: SortKey, order: SortOrder): number {
   const sign = order === "DESC" ? -1 : 1;
   switch (sort) {
     case "totalBattleCount":

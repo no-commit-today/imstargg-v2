@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { STAT_TIERS, TIER_COLOR, parseBrawlerTier } from "@/domain/statistics/tier";
+import { STATS_TIERS, TIER_COLOR, parseBrawlerTier } from "@/domain/statistics/tier";
 
-describe("STAT_TIERS", () => {
+describe("STATS_TIERS", () => {
   it("S/A/B/C/D 5단계", () => {
-    expect(STAT_TIERS).toEqual(["S", "A", "B", "C", "D"]);
+    expect(STATS_TIERS).toEqual(["S", "A", "B", "C", "D"]);
   });
 });
 
@@ -12,7 +12,7 @@ describe("TIER_COLOR", () => {
     expect(TIER_COLOR.S).toBe("#FFC60A");
   });
   it("모든 tier 에 컬러가 있다", () => {
-    for (const t of STAT_TIERS) {
+    for (const t of STATS_TIERS) {
       expect(TIER_COLOR[t]).toMatch(/^#[0-9A-F]{6}$/i);
     }
   });

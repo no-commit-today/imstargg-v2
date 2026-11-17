@@ -10,10 +10,10 @@ import {
   DEFAULT_TROPHY_RANGE,
 } from "@/domain/statistics/enums";
 import {
-  toEnemyResultStat,
+  toEnemyResultStatsItem,
   toItemOwnership,
-  toPairResultStat,
-  toTrioResultStat,
+  toPairResultStatsItem,
+  toTrioResultStatsItem,
 } from "@/domain/statistics/mappers";
 import { resolvePatchDate } from "@/domain/statistics/patch";
 import { NotFoundError } from "@/api/errors";
@@ -121,8 +121,8 @@ async function loadInitialStats(
   if (!dtos) return null;
   const [pairDto, trioDto, enemyDto] = dtos;
   return {
-    pair: pairDto.content.map(toPairResultStat),
-    trio: trioDto.content.map(toTrioResultStat),
-    enemy: enemyDto.content.map(toEnemyResultStat),
+    pair: pairDto.content.map(toPairResultStatsItem),
+    trio: trioDto.content.map(toTrioResultStatsItem),
+    enemy: enemyDto.content.map(toEnemyResultStatsItem),
   };
 }

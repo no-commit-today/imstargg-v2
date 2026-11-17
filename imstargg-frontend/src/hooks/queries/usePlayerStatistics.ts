@@ -3,19 +3,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { playerStatisticsApi } from "@/api/endpoints/playerStatistics";
 import { queryKeys } from "@/hooks/queries/queryKeys";
-import { toPlayerBrawlerStat, toPlayerBrawlerRoleStat } from "@/domain/statistics/player";
+import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
 
-export type PlayerStatBattleType = "RANKED" | "SOLO_RANKED";
+export type PlayerStatsBattleType = "RANKED" | "SOLO_RANKED";
 
 interface BrawlerStatsParams {
   tag: string;
-  battleType: PlayerStatBattleType;
+  battleType: PlayerStatsBattleType;
   brawlPassSeasonNumber: number | null;
   soloRankSeasonKey: string | null;
 }
 
 function resolveSeasonId(
-  battleType: PlayerStatBattleType,
+  battleType: PlayerStatsBattleType,
   brawlPassSeasonNumber: number | null,
   soloRankSeasonKey: string | null,
 ): string {
@@ -38,7 +38,7 @@ export function usePlayerBrawlerStatistics({
       battleType === "RANKED"
         ? playerStatisticsApi.rankedBrawler(tag, brawlPassSeasonNumber!, { signal })
         : playerStatisticsApi.soloRankedBrawler(tag, soloRankSeasonKey!, { signal }),
-    select: (dto) => dto.items.map(toPlayerBrawlerStat).sort((a, b) => b.winRate - a.winRate),
+    select: (dto) => dto.items.map(toPlayerBrawlerStatsItem).sort((a, b) => b.winRate - a.winRate),
     enabled,
   });
 }
@@ -57,7 +57,7 @@ export function usePlayerBrawlerRoleStatistics({
       battleType === "RANKED"
         ? playerStatisticsApi.rankedRole(tag, brawlPassSeasonNumber!, { signal })
         : playerStatisticsApi.soloRankedRole(tag, soloRankSeasonKey!, { signal }),
-    select: (dto) => dto.items.map(toPlayerBrawlerRoleStat),
+    select: (dto) => dto.items.map(toPlayerBrawlerRoleStatsItem),
     enabled,
   });
 }

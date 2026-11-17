@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { EventStatsPanel } from "@app/events/[id]/_components/EventStatsPanel";
-import type { BrawlerRankStat, BrawlerResultStatistics } from "@/domain/statistics/types";
+import type { BrawlerRankStats, BrawlerResultStatistics } from "@/domain/statistics/types";
 import type { Brawler } from "@/domain/brawler/types";
 import type { StatsPatch } from "@/domain/statistics/patch";
 
@@ -258,7 +258,7 @@ describe("EventStatsPanel (결과형)", () => {
   });
 });
 
-const initialRank: BrawlerRankStat[] = [{ brawler: demian, totalBattleCount: 300, averageRank: 2.4 }];
+const initialRank: BrawlerRankStats[] = [{ brawler: demian, totalBattleCount: 300, averageRank: 2.4 }];
 
 function renderRankPanel() {
   return renderWithProviders(
