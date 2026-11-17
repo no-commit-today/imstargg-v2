@@ -3,7 +3,7 @@ import type { BrawlStarsPatch, BrawlStarsPatchList } from "@/lib/types";
 
 interface PatchBody {
   patchDate: string;
-  memo: string | null;
+  memo: string;
 }
 
 export async function getPatches(): Promise<BrawlStarsPatchList> {

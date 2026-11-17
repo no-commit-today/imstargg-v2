@@ -1,5 +1,6 @@
 package com.imstargg.core.api.query
 
+import com.imstargg.core.api.controller.ListResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerBuffyOwnershipStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerEnemyResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerItemOwnershipStatisticsItemResponse
@@ -7,21 +8,21 @@ import com.imstargg.core.api.controller.v1.response.BrawlerItemOwnershipStatisti
 import com.imstargg.core.api.controller.v1.response.BrawlerPairResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerRankStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResponse
-import com.imstargg.core.api.controller.v1.response.BrawlerResultDailyStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResultStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerTrioResultStatisticsItemResponse
-import com.imstargg.core.api.controller.v1.response.ComboResultRankingItemResponse
+import com.imstargg.core.api.controller.v1.response.StatisticsPatchResponse
 import com.imstargg.core.application.brawlstars.BrawlerService
 import com.imstargg.core.application.statistics.BattleRankStatisticsService
 import com.imstargg.core.application.statistics.BattleResultStatisticsService
 import com.imstargg.core.application.statistics.BrawlerItemOwnershipStatisticsService
+import com.imstargg.core.application.statistics.StatisticsPatchService
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.brawlstars.brawler.Brawlers
-import com.imstargg.core.domain.statistics.ComboResultRankingItem
+import com.imstargg.core.domain.statistics.StatisticsPatch
 import com.imstargg.core.enums.BrawlerTrophyRange
-import com.imstargg.core.enums.StatsDateRange
 import com.imstargg.core.enums.StatsTierRange
 import org.springframework.stereotype.Component
+import java.time.LocalDate
 
 @Component
 class StatisticsQueryComposer(
@@ -29,15 +30,27 @@ class StatisticsQueryComposer(
     private val battleResultStatisticsService: BattleResultStatisticsService,
     private val battleRankStatisticsService: BattleRankStatisticsService,
     private val brawlerItemOwnershipStatisticsService: BrawlerItemOwnershipStatisticsService,
+    private val statisticsPatchService: StatisticsPatchService,
 ) {
+    fun getPatches(): ListResponse<StatisticsPatchResponse> =
+        ListResponse(statisticsPatchService.getRecentPatches().map { StatisticsPatchResponse.of(it) })
+
+    /** 패치일을 패치로 바꾼다. 선택할 수 없는 패치일이면 NOT_FOUND 다. */
+    fun getPatch(patchDate: LocalDate): StatisticsPatch = statisticsPatchService.getPatch(patchDate)
+
     fun getBrawlerResultStatistics(
         eventId: BrawlStarsId?,
         tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
+        patchDate: LocalDate,
     ): BrawlerResultStatisticsResponse {
+        val patch = getPatch(patchDate)
         val brawlers = brawlers()
         return BrawlerResultStatisticsResponse.of(
-            battleResultStatisticsService.getBrawlerResultStatistics(eventId, tierRange, dateRange),
+            battleResultStatisticsService.getBrawlerResultStatistics(
+                eventId = eventId,
+                tierRange = tierRange,
+                patchId = patch.id,
+            ),
             brawlers,
         )
     }
@@ -45,14 +58,15 @@ class StatisticsQueryComposer(
     fun getBrawlerPairResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
+        patchDate: LocalDate,
     ): List<BrawlerPairResultStatisticsItemResponse> {
+        val patch = getPatch(patchDate)
         val brawlers = brawlers()
         val statistics =
             battleResultStatisticsService.getBrawlerPairResultStatistics(
                 brawlerId = brawlerId,
                 tierRange = tierRange,
-                dateRange = dateRange,
+                patchId = patch.id,
             )
         return statistics.items.map { item ->
             BrawlerPairResultStatisticsItemResponse(
@@ -61,8 +75,6 @@ class StatisticsQueryComposer(
                 battleCount = item.battleCount,
                 pickRate = item.pickRate,
                 winRate = item.winRate,
-                tierScore = item.tierScore.value,
-                tier = item.tierScore.grade().name,
             )
         }
     }
@@ -70,14 +82,15 @@ class StatisticsQueryComposer(
     fun getBrawlerTrioResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
+        patchDate: LocalDate,
     ): List<BrawlerTrioResultStatisticsItemResponse> {
+        val patch = getPatch(patchDate)
         val brawlers = brawlers()
         val statistics =
             battleResultStatisticsService.getBrawlerTrioResultStatistics(
                 brawlerId = brawlerId,
                 tierRange = tierRange,
-                dateRange = dateRange,
+                patchId = patch.id,
             )
         return statistics.items.map { item ->
             BrawlerTrioResultStatisticsItemResponse(
@@ -86,45 +99,22 @@ class StatisticsQueryComposer(
                 battleCount = item.battleCount,
                 pickRate = item.pickRate,
                 winRate = item.winRate,
-                tierScore = item.tierScore.value,
-                tier = item.tierScore.grade().name,
             )
         }
-    }
-
-    fun getPairResultRanking(
-        tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
-    ): List<ComboResultRankingItemResponse> {
-        val brawlers = brawlers()
-        return battleResultStatisticsService
-            .getPairResultRanking(tierRange = tierRange, dateRange = dateRange)
-            .items
-            .map { it.toResponse(brawlers) }
-    }
-
-    fun getTrioResultRanking(
-        tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
-    ): List<ComboResultRankingItemResponse> {
-        val brawlers = brawlers()
-        return battleResultStatisticsService
-            .getTrioResultRanking(tierRange = tierRange, dateRange = dateRange)
-            .items
-            .map { it.toResponse(brawlers) }
     }
 
     fun getEnemyResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
+        patchDate: LocalDate,
     ): List<BrawlerEnemyResultStatisticsItemResponse> {
+        val patch = getPatch(patchDate)
         val brawlers = brawlers()
         val statistics =
             battleResultStatisticsService.getEnemyResultStatistics(
                 brawlerId = brawlerId,
                 tierRange = tierRange,
-                dateRange = dateRange,
+                patchId = patch.id,
             )
         return statistics.items.map { item ->
             BrawlerEnemyResultStatisticsItemResponse(
@@ -137,26 +127,19 @@ class StatisticsQueryComposer(
         }
     }
 
-    fun getDailyResultStatistics(
-        brawlerId: BrawlStarsId,
-        tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
-    ): List<BrawlerResultDailyStatisticsResponse> {
-        val brawlers = brawlers()
-        val statistics = battleResultStatisticsService.getDailyResultStatistics(brawlerId, tierRange, dateRange)
-        val brawlerResponse = brawlers.toBrawlerResponse(statistics.brawlerId)
-        return statistics.items.map { BrawlerResultDailyStatisticsResponse.of(it, brawlerResponse) }
-    }
-
     fun getBrawlerRankStatistics(
         eventId: BrawlStarsId,
         tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
+        patchDate: LocalDate,
     ): List<BrawlerRankStatisticsResponse> {
+        val patch = getPatch(patchDate)
         val brawlers = brawlers()
         return battleRankStatisticsService
-            .getBrawlerRankStatistics(eventId, tierRange, dateRange)
-            .items
+            .getBrawlerRankStatistics(
+                eventId = eventId,
+                tierRange = tierRange,
+                patchId = patch.id,
+            ).items
             .map { BrawlerRankStatisticsResponse.of(it, brawlers.toBrawlerResponse(it.brawlerId)) }
     }
 
@@ -182,14 +165,4 @@ class StatisticsQueryComposer(
     private fun brawlers(): Brawlers = Brawlers(brawlerService.getAll())
 
     private fun Brawlers.toBrawlerResponse(id: BrawlStarsId): BrawlerResponse? = find(id)?.let { BrawlerResponse.of(it) }
-
-    private fun ComboResultRankingItem.toResponse(brawlers: Brawlers): ComboResultRankingItemResponse =
-        ComboResultRankingItemResponse(
-            brawlers = brawlerIds.map { brawlerId -> brawlers.toBrawlerResponse(brawlerId) },
-            battleCount = battleCount,
-            pickRate = pickRate,
-            winRate = winRate,
-            tierScore = tierScore.value,
-            tier = tierScore.grade().name,
-        )
 }

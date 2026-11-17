@@ -58,7 +58,7 @@ export function PatchFormDialog({
     }
     const body = {
       patchDate: dateLocked ? patch.patchDate : patchDate,
-      memo: memo === "" ? null : memo,
+      memo,
     };
     setSaving(true);
     try {

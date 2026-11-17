@@ -2,27 +2,21 @@ package com.imstargg.core.application.statistics
 
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.statistics.BrawlerRankStatistics
-import com.imstargg.core.enums.StatsDateRange
 import com.imstargg.core.enums.StatsTierRange
 import org.springframework.stereotype.Service
-import java.time.Clock
 
 @Service
 class BattleRankStatisticsService(
-    private val clock: Clock,
     private val rankRepository: BattleRankStatisticsRepositoryWithCache,
 ) {
     fun getBrawlerRankStatistics(
         eventId: BrawlStarsId,
         tierRange: StatsTierRange,
-        dateRange: StatsDateRange,
-    ): BrawlerRankStatistics {
-        val (startDate, endDate) = dateRange.dateRange(clock)
-        return rankRepository.findBrawlerRankStatistics(
+        patchId: Long,
+    ): BrawlerRankStatistics =
+        rankRepository.findBrawlerRankStatistics(
             eventId = eventId,
             tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
+            patchId = patchId,
         )
-    }
 }

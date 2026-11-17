@@ -28,8 +28,6 @@ export interface PairResultStat {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: StatTier;
 }
 
 export interface TrioResultStat {
@@ -38,18 +36,6 @@ export interface TrioResultStat {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: StatTier;
-}
-
-/** 전체 2인·3인 조합 정렬의 한 행. `brawlers` 길이는 2 또는 3. */
-export interface ComboRankingStat {
-  brawlers: Brawler[];
-  battleCount: number;
-  pickRate: number;
-  winRate: number;
-  tierScore: number;
-  tier: StatTier;
 }
 
 export interface EnemyResultStat {
@@ -58,13 +44,6 @@ export interface EnemyResultStat {
   battleCount: number;
   pickRate: number;
   winRate: number;
-}
-
-export interface DailyResultStat {
-  date: string;
-  totalBattleCount: number;
-  winRate: number;
-  starPlayerRate: number;
 }
 
 export interface ItemOwnershipItem {

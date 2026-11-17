@@ -49,7 +49,7 @@ class AdminBrawlStarsPatchControllerTest
 
         private fun save(
             date: String,
-            memo: String? = null,
+            memo: String = "",
         ): BrawlStarsPatchEntity = patchJpaRepository.save(BrawlStarsPatchEntity(LocalDate.parse(date), memo))
 
         private fun body(
@@ -94,6 +94,67 @@ class AdminBrawlStarsPatchControllerTest
                     }
                 }
             assertThat(patchJpaRepository.existsByPatchDate(LocalDate.parse(patchDate))).isEqualTo(status == 200)
+        }
+
+        @Test
+        fun `메모 없이 등록하면 빈 문자열로 저장한다`() {
+            mockMvc
+                .post("/patches") {
+                    contentType = MediaType.APPLICATION_JSON
+                    content = """{"patchDate":"2026-11-25"}"""
+                }.andExpect {
+                    status { isOk() }
+                    jsonPath("$.memo") { value("") }
+                }
+            assertThat(patchJpaRepository.findAll().single().memo).isEmpty()
+        }
+
+        @Test
+        fun `메모가 null 이면 빈 문자열로 저장한다`() {
+            mockMvc
+                .post("/patches") {
+                    contentType = MediaType.APPLICATION_JSON
+                    content = body("2026-11-25")
+                }.andExpect {
+                    status { isOk() }
+                    jsonPath("$.memo") { value("") }
+                }
+            assertThat(patchJpaRepository.findAll().single().memo).isEmpty()
+        }
+
+        @Test
+        fun `공백만 있는 메모는 빈 문자열로 저장한다`() {
+            mockMvc
+                .post("/patches") {
+                    contentType = MediaType.APPLICATION_JSON
+                    content = body("2026-11-25", "   ")
+                }.andExpect {
+                    status { isOk() }
+                    jsonPath("$.memo") { value("") }
+                }
+            assertThat(patchJpaRepository.findAll().single().memo).isEmpty()
+        }
+
+        @Test
+        fun `메모의 앞뒤 공백은 뗀다`() {
+            mockMvc
+                .post("/patches") {
+                    contentType = MediaType.APPLICATION_JSON
+                    content = body("2026-11-25", " 밸런스 ")
+                }.andExpect {
+                    status { isOk() }
+                    jsonPath("$.memo") { value("밸런스") }
+                }
+            assertThat(patchJpaRepository.findAll().single().memo).isEqualTo("밸런스")
+        }
+
+        @Test
+        fun `메모를 비우는 수정은 빈 문자열로 저장한다`() {
+            val patch = save("2026-11-25", "있던 메모")
+
+            put(patch.id!!, body("2026-11-25", "")).andExpect { status { isNoContent() } }
+
+            assertThat(patchJpaRepository.findById(patch.id!!).orElseThrow().memo).isEmpty()
         }
 
         @Test

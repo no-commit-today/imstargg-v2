@@ -23,9 +23,6 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEn
  * - **스타 플레이어**: 해당 배틀의 스타 플레이어와 태그가 일치하면 카운트 증가
  * - **티어 구간**: 각 플레이어 본인의 트로피 기준으로 결정
  * - **봇 전투**: 봇 전투([StatsBotBattlePolicy])는 전투 단위로 건너뛴다. 티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다
- *
- * 옛 집계기 `BrawlerBattleResultStatsAggregator` 와 규칙이 같다. 2단계에서 옛 것을 지운다.
- * 그때까지 규칙을 바꾸면 두 곳을 함께 고친다(`PatchStatsAggregatorParityTest` 가 어긋남을 잡는다).
  */
 class BrawlerBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResultBattleEntity> {
     private val resultCounts = ResultCountAccumulator<BrawlerEventBattleStatsKey>()

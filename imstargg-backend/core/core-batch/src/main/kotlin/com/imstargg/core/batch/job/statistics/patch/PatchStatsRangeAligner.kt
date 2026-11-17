@@ -31,15 +31,17 @@ private val log = KotlinLogging.logger {}
  * 끝을 줄이면 새 끝 날짜의 다음 날 0시(KST)를 넘지 않게 내린다. 더하면 더한 전투의 가장 늦은 일시와 견줘 큰 값을 둔다.
  *
  * 읽기는 트랜잭션 밖에서 하고, 쓰기는 [PatchStatsWriter] 가 날마다 자기 트랜잭션을 연다. 예외는 잡지 않는다.
+ * 하루를 다시 읽어 빼거나 더할 때마다 읽은 전투 수, 쓴 줄 수, 걸린 시간(읽기와 쓰기)을 로그로 남긴다.
  */
 @Component
 class PatchStatsRangeAligner(
     private val writer: PatchStatsWriter,
 ) {
-    /** 체크포인트 줄의 적용한 범위를 dateRange 에 하루씩 맞춘다. 범위가 다 비면 줄이 지워진다. */
+    /** 체크포인트 줄의 적용한 범위를 dateRange 에 하루씩 맞춘다. 범위가 다 비면 줄이 지워진다. patchDate 는 로그에만 쓴다. */
     fun <TBattle : BaseStatsBattleEntity> align(
         aggregation: PatchStatsAggregation<TBattle>,
         checkpoint: StatsCheckpointEntity,
+        patchDate: LocalDate,
         dateRange: PatchDateRange,
         today: LocalDate,
     ) {
@@ -47,7 +49,7 @@ class PatchStatsRangeAligner(
             "적용한 범위를 맞춘다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, " +
                 "applied=${PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)}, dateRange=$dateRange, today=$today"
         }
-        val state = AlignState(checkpoint)
+        val state = AlignState(checkpoint = checkpoint, patchDate = patchDate)
 
         // 1. 끝 줄이기
         while (!dateRange.contains(state.lastDay(today))) {
@@ -130,6 +132,7 @@ class PatchStatsRangeAligner(
         appliedEndDate: LocalDate?,
         lastBattleAt: Instant?,
     ) {
+        val startedAt = System.nanoTime()
         val read = readDay(aggregation = aggregation, state = state, day = day)
         writer.subtract(
             table = aggregation.table,
@@ -137,7 +140,12 @@ class PatchStatsRangeAligner(
             checkpoint = state.update(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt),
             counts = read.counts,
         )
+        val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         state.applied(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt)
+        log.info {
+            "하루를 다시 읽어 뺐다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}, patchDate=${state.patchDate}, " +
+                "date=$day, readBattleCount=${read.battleCount}, rowCount=${read.counts.size}, elapsedMs=$elapsedMs"
+        }
     }
 
     private fun <TBattle : BaseStatsBattleEntity> subtractLast(
@@ -145,6 +153,7 @@ class PatchStatsRangeAligner(
         state: AlignState,
         day: LocalDate,
     ) {
+        val startedAt = System.nanoTime()
         val read = readDay(aggregation = aggregation, state = state, day = day)
         writer.subtractLast(
             table = aggregation.table,
@@ -153,6 +162,11 @@ class PatchStatsRangeAligner(
             version = state.version,
             counts = read.counts,
         )
+        val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+        log.info {
+            "하루를 다시 읽어 뺐다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}, patchDate=${state.patchDate}, " +
+                "date=$day, readBattleCount=${read.battleCount}, rowCount=${read.counts.size}, elapsedMs=$elapsedMs"
+        }
         log.info { "범위가 다 비어 체크포인트 줄을 지웠다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}" }
     }
 
@@ -163,6 +177,7 @@ class PatchStatsRangeAligner(
         appliedStartDate: LocalDate,
         appliedEndDate: LocalDate?,
     ) {
+        val startedAt = System.nanoTime()
         val read = readDay(aggregation = aggregation, state = state, day = day)
         val lastBattleAt = listOfNotNull(state.lastBattleAt, read.lastBattleAt).maxOrNull()
         writer.add(
@@ -171,7 +186,12 @@ class PatchStatsRangeAligner(
             checkpoint = state.update(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt),
             counts = read.counts,
         )
+        val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         state.applied(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt)
+        log.info {
+            "하루를 다시 읽어 더했다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}, patchDate=${state.patchDate}, " +
+                "date=$day, readBattleCount=${read.battleCount}, rowCount=${read.counts.size}, elapsedMs=$elapsedMs"
+        }
     }
 
     /** 통계 줄을 건드리지 않고 적용한 끝만 고친다. 범위에 드는 날짜는 그대로다. */
@@ -202,25 +222,31 @@ class PatchStatsRangeAligner(
     ): DayRead {
         val aggregator = aggregation.createAggregator()
         var lastBattleAt: Instant? = null
+        var battleCount = 0L
         aggregation.reader.read(
             dateRange = PatchDateRange(day, day),
             afterBattleId = 0,
             battleIdCap = state.lastReadBattleId,
         ) { battles ->
             battles.forEach { aggregator.aggregate(it) }
+            battleCount += battles.size
             lastBattleAt = listOfNotNull(lastBattleAt, battles.maxOf { it.battleAt }).max()
         }
-        return DayRead(counts = aggregator.toCounts(), lastBattleAt = lastBattleAt)
+        return DayRead(counts = aggregator.toCounts(), lastBattleAt = lastBattleAt, battleCount = battleCount)
     }
 
     private class DayRead(
         val counts: List<PatchStatsCount>,
         val lastBattleAt: Instant?,
+        /** 다시 읽은 전투 수. 로그에만 쓴다. */
+        val battleCount: Long,
     )
 
     /** 맞추는 동안 바뀌는 체크포인트 줄의 값. 쓰기가 성공할 때마다 [applied] 로 옮기고 수정 번호를 1 올린다. */
     private class AlignState(
         checkpoint: StatsCheckpointEntity,
+        /** 로그에만 쓴다. */
+        val patchDate: LocalDate,
     ) {
         val checkpointId: Long = checkNotNull(checkpoint.id)
         val brawlStarsPatchId: Long = checkpoint.brawlStarsPatchId

@@ -13,7 +13,7 @@ class BrawlStarsPatchJpaRepositoryTest(
 ) : DbCoreContextTest() {
     @Test
     fun `같은 패치일을 두 번 저장하면 실패한다`() {
-        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), null))
+        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), ""))
 
         assertThatThrownBy {
             repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), "중복"))
@@ -22,9 +22,9 @@ class BrawlStarsPatchJpaRepositoryTest(
 
     @Test
     fun `패치일이 늦은 것부터 돌려준다`() {
-        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), null))
-        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 20), null))
-        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 10), null))
+        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), ""))
+        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 20), ""))
+        repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 10), ""))
 
         val dates = repository.findAllByOrderByPatchDateDesc().map { it.patchDate }
 
@@ -37,7 +37,7 @@ class BrawlStarsPatchJpaRepositoryTest(
 
     @Test
     fun `패치일과 메모를 고친다`() {
-        val saved = repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), null))
+        val saved = repository.saveAndFlush(BrawlStarsPatchEntity(LocalDate.of(2026, 12, 1), ""))
 
         saved.update(LocalDate.of(2026, 12, 2), "고침")
         repository.saveAndFlush(saved)

@@ -9,7 +9,7 @@
 
 | 한글 | 영문 | 축약 | 금지 | 설명 |
 | --- | --- | --- | --- | --- |
-| 2인 조합 | pair |  |  | 같은 팀 브롤러 2인 조합 |
+| 2인 조합 | pair |  |  | 같은 팀 브롤러 2인 조합(짝과 구분) |
 | 3대3 | 3vs3 |  |  | 3명 대 3명 전투(victories3vs3) |
 | API | application programming interface | api |  | 표준 약어 |
 | URL | uniform resource locator | url |  | 표준 약어 |
@@ -113,6 +113,7 @@
 | 수 | count |  |  | 개수 |
 | 수정 | update |  |  | 행·리소스 수정. 갱신(renewal)과 구분한다. 관리자 화면 단위는 edit |
 | 수집 | collect |  |  | 외부 API 데이터를 모음. collector는 활용형 |
+| 수축 | shrinkage |  |  | 표본이 적은 값을 기준 쪽으로 당김(수축 승률) |
 | 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서. DB 인덱스와 다른 뜻 |
 | 순서 | order |  | direction | 정렬 방향(ASC·DESC)과 서열 |
 | 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. ranked는 트로피전 |
@@ -173,12 +174,14 @@
 | 조합 | combo |  |  | 2인·3인 조합의 총칭 |
 | 종료 | end |  |  | 구간·기간 끝 |
 | 주 | week |  |  | 주 단위(월 경계에서 잘리는 주 버킷) |
+| 준비 | prepare |  |  | 통계를 아직 보일 수 없을 때의 안내 |
 | 줄 | line |  |  | 본문의 한 줄(addedLineCount) |
 | 중앙값 | median |  |  | 크기순으로 가운데 값 |
 | 즐겨찾기 | favorite |  |  | 저장한 검색 대상 |
 | 지표 | metric |  |  | 감시 지표 |
 | 진행 | progress |  |  | 진행 중 여부(갱신 진행) |
 | 집계 | aggregate |  |  | 전투를 통계로 모아 셈 |
+| 짝 | pair |  |  | 조합 통계에서 기준 브롤러(X)와 한 팀이었던 다른 브롤러(pair_brawler). 3인은 짝 둘(pair_brawler1·2). 2인 조합(pair)과 표기가 같고 뜻이 다르다 |
 | 차이 | diff |  |  | 두 본문·스냅샷의 줄 단위 차이 |
 | 창 | window |  |  | 판정용 값 범위. 브라우저 window와 같은 영문 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |

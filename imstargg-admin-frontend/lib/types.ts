@@ -150,7 +150,7 @@ export interface ApiSpecDetail {
 export interface BrawlStarsPatch {
   id: number;
   patchDate: string;
-  memo: string | null;
+  memo: string;
 }
 
 export interface BrawlStarsPatchList {

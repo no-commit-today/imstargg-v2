@@ -71,7 +71,7 @@ class PatchStatsAggregations(
             table =
                 PatchStatsTable(
                     name = "brawler_pair_battle_result_stats",
-                    keyColumns = listOf("tier_range", "brawler1_brawlstars_id", "brawler2_brawlstars_id"),
+                    keyColumns = listOf("tier_range", "brawler_brawlstars_id", "pair_brawler_brawlstars_id"),
                     countColumns = RESULT_COUNT_COLUMNS,
                 ),
             reader = resultBattleReader,
@@ -85,7 +85,13 @@ class PatchStatsAggregations(
             table =
                 PatchStatsTable(
                     name = "brawler_trio_battle_result_stats",
-                    keyColumns = listOf("tier_range", "brawler1_brawlstars_id", "brawler2_brawlstars_id", "brawler3_brawlstars_id"),
+                    keyColumns =
+                        listOf(
+                            "tier_range",
+                            "brawler_brawlstars_id",
+                            "pair_brawler1_brawlstars_id",
+                            "pair_brawler2_brawlstars_id",
+                        ),
                     countColumns = RESULT_COUNT_COLUMNS,
                 ),
             reader = resultBattleReader,

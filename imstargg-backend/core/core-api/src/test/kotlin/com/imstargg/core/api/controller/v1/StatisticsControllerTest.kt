@@ -1,23 +1,27 @@
 package com.imstargg.core.api.controller.v1
 
 import com.imstargg.CoreApiContextTest
+import com.imstargg.core.api.controller.ListResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerEnemyResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerPairResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResponse
+import com.imstargg.core.api.controller.v1.response.BrawlerResultStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerTrioResultStatisticsItemResponse
-import com.imstargg.core.api.controller.v1.response.ComboResultRankingItemResponse
 import com.imstargg.core.api.controller.v1.response.MessagesResponse
+import com.imstargg.core.api.controller.v1.response.StatisticsPatchResponse
 import com.imstargg.core.api.query.StatisticsQueryComposer
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
+import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
-import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
 
 @AutoConfigureMockMvc
 class StatisticsControllerTest(
@@ -26,15 +30,33 @@ class StatisticsControllerTest(
     @MockkBean(relaxed = true)
     private lateinit var statisticsQueryComposer: StatisticsQueryComposer
 
-    @MockkBean(relaxed = true)
-    private lateinit var clock: Clock
+    @Test
+    fun `패치 목록을 준다`() {
+        every { statisticsQueryComposer.getPatches() } returns
+            ListResponse(
+                listOf(
+                    StatisticsPatchResponse(
+                        patchDate = LocalDate.of(2026, 11, 11),
+                        lastBattleAt = Instant.parse("2026-11-20T00:10:00Z"),
+                    ),
+                ),
+            )
+
+        mockMvc
+            .get("/v1/statistics/patches")
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.content[0].patchDate") { value("2026-11-11") }
+                jsonPath("$.content[0].lastBattleAt") { value("2026-11-20T00:10:00Z") }
+            }
+    }
 
     @Test
     fun `pair result 에 brawlerId 가 없으면 400`() {
         mockMvc
             .get("/v1/statistics/brawler/pair/result") {
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isBadRequest() }
             }
@@ -47,7 +69,7 @@ class StatisticsControllerTest(
                 param("eventId", "1")
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
                 param("sortBy", "IGNORED")
                 param("sortOrder", "SIDEWAYS")
             }.andExpect {
@@ -62,7 +84,7 @@ class StatisticsControllerTest(
                 param("eventId", "1")
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
                 param("sortBy", "IGNORED")
                 param("sortOrder", "SIDEWAYS")
             }.andExpect {
@@ -75,7 +97,7 @@ class StatisticsControllerTest(
         mockMvc
             .get("/v1/statistics/brawler/trio/result") {
                 param("brawlerId", "16000000")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isBadRequest() }
             }
@@ -87,51 +109,91 @@ class StatisticsControllerTest(
             .get("/v1/statistics/brawler/trio/result") {
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isOk() }
             }
     }
 
     @Test
-    fun `pair ranking 에 tierRange 가 없으면 400`() {
-        mockMvc
-            .get("/v1/statistics/pair/result") {
-                param("dateRange", "THIS_WEEK")
-            }.andExpect {
-                status { isBadRequest() }
-            }
+    fun `전체 조합 순위 endpoint 는 삭제되어 404`() {
+        listOf("/v1/statistics/pair/result", "/v1/statistics/trio/result").forEach { path ->
+            mockMvc
+                .get(path) {
+                    param("tierRange", "TROPHY_1000_PLUS")
+                    param("patchDate", "2026-11-11")
+                }.andExpect {
+                    status { isNotFound() }
+                }
+        }
     }
 
     @Test
-    fun `pair ranking 은 필수 파라미터가 있으면 200`() {
+    fun `패치일이 날짜 형식이 아니면 400 이다`() {
+        listOf("2026-11-1", "LAST_WEEK").forEach { patchDate ->
+            patchStatisticsRequests.forEach { (path, params) ->
+                mockMvc
+                    .get(path) {
+                        params.forEach { (name, value) -> param(name, value) }
+                        param("patchDate", patchDate)
+                    }.andExpect {
+                        status { isBadRequest() }
+                    }
+            }
+        }
+    }
+
+    @Test
+    fun `패치일 없이 옛 기간만 보내면 400 이다`() {
+        patchStatisticsRequests.forEach { (path, params) ->
+            mockMvc
+                .get(path) {
+                    params.forEach { (name, value) -> param(name, value) }
+                    param("dateRange", "THIS_WEEK")
+                }.andExpect {
+                    status { isBadRequest() }
+                }
+        }
+    }
+
+    @Test
+    fun `옛 기간 파라미터가 함께 와도 무시한다`() {
+        // given
+        every { statisticsQueryComposer.getBrawlerResultStatistics(any(), any(), any()) } returns
+            BrawlerResultStatisticsResponse(totalBattleCount = 0, items = emptyList())
+
+        // when
+        patchStatisticsRequests.forEach { (path, params) ->
+            mockMvc
+                .get(path) {
+                    params.forEach { (name, value) -> param(name, value) }
+                    param("patchDate", "2026-11-11")
+                    param("dateRange", "THIS_WEEK")
+                }.andExpect {
+                    status { isOk() }
+                }
+        }
+
+        // then
+        val patchDate = LocalDate.of(2026, 11, 11)
+        verify {
+            statisticsQueryComposer.getBrawlerResultStatistics(eventId = null, tierRange = any(), patchDate = patchDate)
+            statisticsQueryComposer.getBrawlerRankStatistics(eventId = any(), tierRange = any(), patchDate = patchDate)
+            statisticsQueryComposer.getEnemyResultStatistics(brawlerId = any(), tierRange = any(), patchDate = patchDate)
+            statisticsQueryComposer.getBrawlerPairResultStatistics(brawlerId = any(), tierRange = any(), patchDate = patchDate)
+            statisticsQueryComposer.getBrawlerTrioResultStatistics(brawlerId = any(), tierRange = any(), patchDate = patchDate)
+        }
+    }
+
+    @Test
+    fun `일별 통계 경로는 없다`() {
         mockMvc
-            .get("/v1/statistics/pair/result") {
+            .get("/v1/statistics/brawler/result/daily") {
+                param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
-                status { isOk() }
-            }
-    }
-
-    @Test
-    fun `trio ranking 에 tierRange 가 없으면 400`() {
-        mockMvc
-            .get("/v1/statistics/trio/result") {
-                param("dateRange", "THIS_WEEK")
-            }.andExpect {
-                status { isBadRequest() }
-            }
-    }
-
-    @Test
-    fun `trio ranking 은 필수 파라미터가 있으면 200`() {
-        mockMvc
-            .get("/v1/statistics/trio/result") {
-                param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
-            }.andExpect {
-                status { isOk() }
+                status { isNotFound() }
             }
     }
 
@@ -145,8 +207,6 @@ class StatisticsControllerTest(
                     battleCount = 120L,
                     pickRate = 0.0034,
                     winRate = 0.55,
-                    tierScore = 53,
-                    tier = "A",
                 ),
             )
 
@@ -154,7 +214,7 @@ class StatisticsControllerTest(
             .get("/v1/statistics/brawler/pair/result") {
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.content[0].brawler.id") { value(16000000) }
@@ -162,8 +222,8 @@ class StatisticsControllerTest(
                 jsonPath("$.content[0].battleCount") { value(120) }
                 jsonPath("$.content[0].pickRate") { value(0.0034) }
                 jsonPath("$.content[0].winRate") { value(0.55) }
-                jsonPath("$.content[0].tierScore") { isNumber() }
-                jsonPath("$.content[0].tier") { isString() }
+                jsonPath("$.content[0].tierScore") { doesNotExist() }
+                jsonPath("$.content[0].tier") { doesNotExist() }
             }
     }
 
@@ -184,7 +244,7 @@ class StatisticsControllerTest(
             .get("/v1/statistics/brawler/enemy/result") {
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.content[0].brawler.id") { value(16000000) }
@@ -207,8 +267,6 @@ class StatisticsControllerTest(
                     battleCount = 40L,
                     pickRate = 0.00012,
                     winRate = 0.6,
-                    tierScore = 55,
-                    tier = "S",
                 ),
             )
 
@@ -216,53 +274,15 @@ class StatisticsControllerTest(
             .get("/v1/statistics/brawler/trio/result") {
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.content[0].brawler.id") { value(16000000) }
                 jsonPath("$.content[0].pairBrawlers.length()") { value(2) }
                 jsonPath("$.content[0].pairBrawlers[1].id") { value(16000002) }
                 jsonPath("$.content[0].battleCount") { value(40) }
-                jsonPath("$.content[0].tierScore") { isNumber() }
-                jsonPath("$.content[0].tier") { isString() }
-            }
-    }
-
-    @Test
-    fun `pair ranking 응답 형태`() {
-        every { statisticsQueryComposer.getPairResultRanking(any(), any()) } returns
-            listOf(comboRankingItem(16000000L, 16000001L))
-
-        mockMvc
-            .get("/v1/statistics/pair/result") {
-                param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
-            }.andExpect {
-                status { isOk() }
-                jsonPath("$.content[0].brawlers.length()") { value(2) }
-                jsonPath("$.content[0].battleCount") { value(150) }
-                jsonPath("$.content[0].pickRate") { isNumber() }
-                jsonPath("$.content[0].winRate") { isNumber() }
-                jsonPath("$.content[0].tierScore") { isNumber() }
-                jsonPath("$.content[0].tier") { isString() }
-            }
-    }
-
-    @Test
-    fun `trio ranking 응답 형태`() {
-        every { statisticsQueryComposer.getTrioResultRanking(any(), any()) } returns
-            listOf(comboRankingItem(16000000L, 16000001L, 16000002L))
-
-        mockMvc
-            .get("/v1/statistics/trio/result") {
-                param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
-            }.andExpect {
-                status { isOk() }
-                jsonPath("$.content[0].brawlers.length()") { value(3) }
-                jsonPath("$.content[0].brawlers[2].id") { value(16000002) }
-                jsonPath("$.content[0].tierScore") { isNumber() }
-                jsonPath("$.content[0].tier") { isString() }
+                jsonPath("$.content[0].tierScore") { doesNotExist() }
+                jsonPath("$.content[0].tier") { doesNotExist() }
             }
     }
 
@@ -273,7 +293,7 @@ class StatisticsControllerTest(
                 param("eventId", "60000001")
                 param("brawlerId", "16000000")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isNotFound() }
             }
@@ -286,7 +306,7 @@ class StatisticsControllerTest(
                 param("brawlerIds", "1", "2")
                 param("teamSize", "SIZE_2")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isNotFound() }
             }
@@ -300,11 +320,21 @@ class StatisticsControllerTest(
                 param("brawlerIds", "1", "2")
                 param("teamSize", "SIZE_2")
                 param("tierRange", "TROPHY_1000_PLUS")
-                param("dateRange", "THIS_WEEK")
+                param("patchDate", "2026-11-11")
             }.andExpect {
                 status { isNotFound() }
             }
     }
+
+    /** 패치일을 받는 통계 다섯과 패치일 말고 필요한 파라미터. */
+    private val patchStatisticsRequests =
+        listOf(
+            "/v1/statistics/brawler/result" to mapOf("tierRange" to "TROPHY_1000_PLUS"),
+            "/v1/statistics/brawler/rank" to mapOf("eventId" to "60000001", "tierRange" to "TROPHY_1000_PLUS"),
+            "/v1/statistics/brawler/enemy/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),
+            "/v1/statistics/brawler/pair/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),
+            "/v1/statistics/brawler/trio/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),
+        )
 
     private fun brawler(id: Long) =
         BrawlerResponse(
@@ -313,15 +343,5 @@ class StatisticsControllerTest(
             rarity = BrawlerRarity.EPIC,
             role = BrawlerRole.TANK,
             portraitImageUrl = null,
-        )
-
-    private fun comboRankingItem(vararg brawlerIds: Long) =
-        ComboResultRankingItemResponse(
-            brawlers = brawlerIds.map { brawler(it) },
-            battleCount = 150L,
-            pickRate = 0.01,
-            winRate = 0.56,
-            tierScore = 54,
-            tier = "A",
         )
 }

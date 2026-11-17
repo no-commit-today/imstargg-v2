@@ -1,22 +1,16 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { BrawlerStatsPanel } from "@app/brawlers/[id]/_components/BrawlerStatsPanel";
 import type { Brawler } from "@/domain/brawler/types";
+import type { StatsPatch } from "@/domain/statistics/patch";
 
 beforeAll(() => {
-  // recharts(ChartContainer)가 jsdom 에서 요구하는 ResizeObserver 스텁
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
   // Radix Select 가 jsdom 에 없는 Pointer Capture API 를 요구한다
   Object.assign(window.HTMLElement.prototype, {
     hasPointerCapture: () => false,
@@ -26,17 +20,27 @@ beforeAll(() => {
   });
 });
 
+const PATH = "/brawlers/16000000";
+const PREPARING_NOTICE = "통계를 준비하고 있습니다";
+const EMPTY_TABLE_NOTICE = "데이터가 부족합니다.";
+
+let statsUrls: URL[] = [];
+
 beforeEach(() => {
   // 테스트 간 URL(쿼리스트링) 오염 방지 — 패널이 mount 시 URL 을 읽는다
-  window.history.replaceState(null, "", "/brawlers/16000000");
+  window.history.replaceState(null, "", PATH);
+  statsUrls = [];
 });
+
+const PATCHES: StatsPatch[] = [
+  { patchDate: "2026-11-11", lastBattleAt: "2026-11-16T05:00:00Z" },
+  { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T05:00:00Z" },
+];
 
 const self: Brawler = { id: 16000000, name: "브롤러", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 const shelly: Brawler = { id: 16000001, name: "쉘리", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
-const colt: Brawler = { id: 16000002, name: "콜트", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
 
 const initial = {
-  daily: [],
   pair: [
     {
       brawler: self,
@@ -44,58 +48,253 @@ const initial = {
       battleCount: 100,
       pickRate: 0.1,
       winRate: 0.55,
-      tierScore: 55,
-      tier: "S" as const,
     },
   ],
   trio: [],
   enemy: [],
 };
 
+/** 응답의 짝 브롤러 이름에 요청의 티어와 패치일을 넣어, 화면의 줄이 어느 요청의 응답인지 보이게 한다. */
+function filterOf(url: URL): string {
+  return `${url.searchParams.get("tierRange")} ${url.searchParams.get("patchDate")}`;
+}
+
+/** 테스트가 풀어 줄 때까지 응답을 붙잡아 두는 문. */
+function gate() {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open };
+}
+
+function useStatsHandlers(options: { status?: number; until?: Promise<void> } = {}) {
+  const record = async (url: string) => {
+    const parsed = new URL(url);
+    statsUrls.push(parsed);
+    await options.until;
+    return parsed;
+  };
+  server.use(
+    http.get("*/v1/statistics/brawler/pair/result", async ({ request }) => {
+      const url = await record(request.url);
+      if (options.status) return new HttpResponse(null, { status: options.status });
+      // MSW 는 raw DTO 를 반환해야 한다 — BrawlerResponse.name 은
+      // string 이 아니라 MessagesResponse(Record<Language, string>).
+      return HttpResponse.json({
+        content: [
+          {
+            brawler: { ...self, name: { ko: self.name } },
+            pairBrawler: { id: 16000002, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null },
+            battleCount: 42,
+            pickRate: 0.1,
+            winRate: 0.61,
+          },
+        ],
+      });
+    }),
+    http.get("*/v1/statistics/brawler/trio/result", async ({ request }) => {
+      await record(request.url);
+      if (options.status) return new HttpResponse(null, { status: options.status });
+      return HttpResponse.json({ content: [] });
+    }),
+    http.get("*/v1/statistics/brawler/enemy/result", async ({ request }) => {
+      await record(request.url);
+      if (options.status) return new HttpResponse(null, { status: options.status });
+      return HttpResponse.json({ content: [] });
+    }),
+  );
+}
+
+async function pickPatch(label: string) {
+  await userEvent.click(screen.getByRole("combobox", { name: "패치 선택" }));
+  await userEvent.click(await screen.findByRole("option", { name: label }));
+}
+
+async function pickTier(label: RegExp) {
+  await userEvent.click(screen.getByRole("combobox", { name: "티어 범위 선택" }));
+  await userEvent.click(await screen.findByRole("option", { name: label }));
+}
+
+/** 세 통계(2인·3인·상대)의 요청이 모두 기록될 때까지 기다린다. */
+async function waitForStatsRequests(count: number) {
+  await waitFor(() => expect(statsUrls).toHaveLength(count));
+}
+
+function renderPanel(patches: StatsPatch[] = PATCHES, init: typeof initial | null = initial) {
+  return renderWithProviders(
+    <BrawlerStatsPanel brawlerId={16000000} patches={patches} initial={init} />,
+  );
+}
+
 describe("BrawlerStatsPanel", () => {
-  it("서버 initial 데이터를 즉시 렌더한다 (조합 브롤러명 노출)", async () => {
-    renderWithProviders(<BrawlerStatsPanel brawlerId={16000000} initial={initial} />);
+  it("미리 받은 통계를 가장 최근 패치로 보인다", async () => {
+    useStatsHandlers();
+    renderPanel();
+
     expect(await screen.findByText("쉘리")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 11일 패치");
+
+    // 마운트 때 요청이 나갔다면 티어를 바꾼 요청보다 먼저 기록된다
+    await pickTier(/트로피 3,000\+/);
+    expect(await screen.findByText("TROPHY_3000_PLUS 2026-11-11")).toBeInTheDocument();
+    await waitForStatsRequests(3);
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_3000_PLUS 2026-11-11"));
   });
 
   it("3인 조합 제목이 보인다", async () => {
-    renderWithProviders(<BrawlerStatsPanel brawlerId={16000000} initial={initial} />);
+    renderPanel();
     expect(await screen.findByRole("heading", { name: "3인 조합" })).toBeInTheDocument();
   });
 
-  it("티어 필터 변경 시 해당 필터로 통계를 다시 가져오고 URL 을 갱신한다", async () => {
-    let requestedTier: string | null = null;
+  it("일별 트렌드가 없다", async () => {
+    renderPanel();
+    await screen.findByText("쉘리");
+    expect(screen.queryByText("일별 트렌드")).not.toBeInTheDocument();
+    expect(screen.queryByText(/차트 불러오는 중/)).not.toBeInTheDocument();
+  });
+
+  it("일별 통계를 요청하지 않는다", async () => {
+    let dailyRequests = 0;
+    useStatsHandlers();
     server.use(
-      http.get("*/v1/statistics/brawler/result/daily", () => HttpResponse.json({ content: [] })),
-      http.get("*/v1/statistics/brawler/pair/result", ({ request }) => {
-        requestedTier = new URL(request.url).searchParams.get("tierRange");
-        // MSW 는 raw DTO 를 반환해야 한다 — BrawlerResponse.name 은
-        // string 이 아니라 MessagesResponse(Record<Language, string>).
-        return HttpResponse.json({
-          content: [
-            {
-              brawler: { ...self, name: { ko: self.name } },
-              pairBrawler: { ...colt, name: { ko: colt.name } },
-              battleCount: 42,
-              pickRate: 0.1,
-              winRate: 0.61,
-              tierScore: 61,
-              tier: "S",
-            },
-          ],
-        });
+      http.get("*/v1/statistics/brawler/result/daily", () => {
+        dailyRequests += 1;
+        return HttpResponse.json({ content: [] });
       }),
-      http.get("*/v1/statistics/brawler/trio/result", () => HttpResponse.json({ content: [] })),
-      http.get("*/v1/statistics/brawler/enemy/result", () => HttpResponse.json({ content: [] })),
     );
 
-    renderWithProviders(<BrawlerStatsPanel brawlerId={16000000} initial={initial} />);
+    renderPanel();
+    await pickTier(/트로피 3,000\+/);
 
-    await userEvent.click(screen.getByRole("combobox", { name: "티어 범위 선택" }));
-    await userEvent.click(await screen.findByRole("option", { name: /트로피 3,000\+/ }));
+    expect(await screen.findByText("TROPHY_3000_PLUS 2026-11-11")).toBeInTheDocument();
+    await waitForStatsRequests(3);
+    expect(dailyRequests).toBe(0);
+  });
 
-    expect(await screen.findByText("콜트")).toBeInTheDocument();
-    await waitFor(() => expect(requestedTier).toBe("TROPHY_3000_PLUS"));
-    expect(window.location.search).toContain("tier=TROPHY_3000_PLUS");
+  it("패치를 바꾸면 그 패치일로 다시 조회하고 주소에 patch 가 들어간다", async () => {
+    useStatsHandlers();
+    renderPanel();
+
+    await pickPatch("11월 3일 패치");
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
+    await waitForStatsRequests(3);
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_1000_PLUS 2026-11-03"));
+    const sp = new URLSearchParams(window.location.search);
+    expect(sp.get("patch")).toBe("2026-11-03");
+    expect(sp.has("tier")).toBe(false);
+  });
+
+  it("가장 최근 패치로 돌아오면 주소에서 patch 가 빠진다", async () => {
+    window.history.replaceState(null, "", `${PATH}?patch=2026-11-03&date=LAST_WEEK`);
+    useStatsHandlers();
+    renderPanel();
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
+    await waitForStatsRequests(3);
+
+    await pickPatch("11월 11일 패치");
+
+    expect(await screen.findByText("쉘리")).toBeInTheDocument();
+    expect(window.location.search).toBe("");
+  });
+
+  it.each(["?patch=2026-10-01", "?date=LAST_WEEK"])(
+    "주소의 패치가 목록에 없으면 가장 최근 패치로 조회한다 (%s)",
+    async (search) => {
+      window.history.replaceState(null, "", `${PATH}${search}`);
+      useStatsHandlers();
+      renderPanel();
+
+      expect(await screen.findByText("쉘리")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 11일 패치");
+
+      // 마운트 때 다시 조회했다면 티어를 바꾼 요청보다 먼저 기록된다
+      await pickTier(/트로피 3,000\+/);
+      expect(await screen.findByText("TROPHY_3000_PLUS 2026-11-11")).toBeInTheDocument();
+      await waitForStatsRequests(3);
+      expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_3000_PLUS 2026-11-11"));
+    },
+  );
+
+  it("주소의 패치가 목록의 다른 패치면 그 패치일로 조회한다", async () => {
+    window.history.replaceState(null, "", `${PATH}?patch=2026-11-03`);
+    useStatsHandlers();
+    renderPanel();
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
+    expect(screen.queryByText("쉘리")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toHaveTextContent("11월 3일 패치");
+    await waitForStatsRequests(3);
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_1000_PLUS 2026-11-03"));
+  });
+
+  it("티어를 바꾸면 패치는 그대로 두고 다시 조회한다", async () => {
+    window.history.replaceState(null, "", `${PATH}?patch=2026-11-03`);
+    useStatsHandlers();
+    renderPanel();
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-03")).toBeInTheDocument();
+    await waitForStatsRequests(3);
+    statsUrls = [];
+
+    await pickTier(/트로피 3,000\+/);
+
+    expect(await screen.findByText("TROPHY_3000_PLUS 2026-11-03")).toBeInTheDocument();
+    await waitForStatsRequests(3);
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_3000_PLUS 2026-11-03"));
+    const sp = new URLSearchParams(window.location.search);
+    expect(sp.get("tier")).toBe("TROPHY_3000_PLUS");
+    expect(sp.get("patch")).toBe("2026-11-03");
+  });
+
+  it("미리 받은 통계가 없으면 응답 전까지 준비 안내를 보이고, 응답이 오면 표를 보인다", async () => {
+    // 프리렌더 HTML(마운트 전)에도 준비 안내가 들어간다
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <BrawlerStatsPanel brawlerId={16000000} patches={PATCHES} initial={null} />
+      </QueryClientProvider>,
+    );
+    expect(html).toContain(PREPARING_NOTICE);
+    expect(html).not.toContain(EMPTY_TABLE_NOTICE);
+
+    const responses = gate();
+    useStatsHandlers({ until: responses.opened });
+    renderPanel(PATCHES, null);
+
+    // 요청은 핸들러에 닿았고 응답은 아직이다
+    await waitForStatsRequests(3);
+    expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY_TABLE_NOTICE)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "3인 조합" })).not.toBeInTheDocument();
+
+    responses.open();
+
+    expect(await screen.findByText("TROPHY_1000_PLUS 2026-11-11")).toBeInTheDocument();
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
+    // 성공한 빈 응답(3인·상대)은 빈 표 문구를 그대로 보인다
+    expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
+  });
+
+  it("패치 목록이 비었으면 준비 안내를 보이고 통계를 요청하지 않는다", async () => {
+    useStatsHandlers();
+    renderPanel([], null);
+
+    expect(await screen.findByText(PREPARING_NOTICE)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "통계" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "패치 선택" })).not.toBeInTheDocument();
+    expect(statsUrls).toHaveLength(0);
+  });
+
+  it("통계를 못 받으면 준비 안내를 보인다", async () => {
+    useStatsHandlers({ status: 500 });
+    const { queryClient } = renderPanel(PATCHES, null);
+
+    // 응답 전에도 준비 안내라, 세 요청이 모두 실패로 끝난 뒤의 화면을 본다
+    await waitForStatsRequests(3);
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY_TABLE_NOTICE)).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "패치 선택" })).toBeInTheDocument();
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_1000_PLUS 2026-11-11"));
   });
 });

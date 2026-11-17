@@ -224,10 +224,11 @@ export type StatsTierRangeDto =
   | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS"
   | "SOLO_RANK_MYTHIC_PLUS" | "SOLO_RANK_LEGENDARY_PLUS" | "SOLO_RANK_MASTER_PLUS";
 
-export type StatsDateRangeDto =
-  | "THIS_WEEK" | "SINCE_LAST_WEEK" | "LAST_WEEK"
-  | "SINCE_TWO_WEEKS_AGO" | "TWO_WEEKS_AGO"
-  | "THIS_MONTH" | "SINCE_LAST_MONTH" | "LAST_MONTH";
+export interface StatisticsPatchResponse {
+  /** yyyy-MM-dd */
+  patchDate: string;
+  lastBattleAt: string;
+}
 
 export type BrawlerTrophyRangeDto =
   | "TROPHY_500_PLUS" | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS";
@@ -259,8 +260,6 @@ export interface BrawlerPairResultStatisticsItemResponse {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: string; // "S" | "A" | "B" | "C" | "D"
 }
 
 export interface BrawlerTrioResultStatisticsItemResponse {
@@ -269,18 +268,6 @@ export interface BrawlerTrioResultStatisticsItemResponse {
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: string; // "S" | "A" | "B" | "C" | "D"
-}
-
-/** 전체 2인·3인 조합 정렬(`/v1/statistics/pair|trio/result`)의 한 행. */
-export interface ComboResultRankingItemResponse {
-  brawlers: (BrawlerResponse | null)[];
-  battleCount: number;
-  pickRate: number;
-  winRate: number;
-  tierScore: number;
-  tier: string; // "S" | "A" | "B" | "C" | "D"
 }
 
 export interface BrawlerEnemyResultStatisticsItemResponse {
@@ -289,14 +276,6 @@ export interface BrawlerEnemyResultStatisticsItemResponse {
   battleCount: number;
   pickRate: number;
   winRate: number;
-}
-
-export interface BrawlerResultDailyStatisticsResponse {
-  date: string; // ISO yyyy-MM-dd
-  brawler: BrawlerResponse | null;
-  totalBattleCount: number;
-  winRate: number;
-  starPlayerRate: number;
 }
 
 export interface BrawlerItemOwnershipStatisticsItemResponse {

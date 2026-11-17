@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { brawlerApi } from "@/api/endpoints/brawler";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/config/cache";
 import { toBrawlerWithItems } from "@/domain/brawler/mappers";
 import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domain/brawler/labels";
 import {
-  DEFAULT_DATE_RANGE,
   DEFAULT_TIER_RANGE,
   DEFAULT_TROPHY_RANGE,
 } from "@/domain/statistics/enums";
 import {
-  toDailyResultStat,
   toEnemyResultStat,
   toItemOwnership,
   toPairResultStat,
   toTrioResultStat,
 } from "@/domain/statistics/mappers";
+import { resolvePatchDate } from "@/domain/statistics/patch";
 import { NotFoundError } from "@/api/errors";
+import type { BrawlerStatsInitial } from "@/hooks/queries/useBrawlerStats";
 import { buildMetadata } from "@/lib/seo";
+import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { BrawlerContent } from "./_components/BrawlerContent";
 import { BrawlerStatsPanel } from "./_components/BrawlerStatsPanel";
 import { AdUnit } from "@/components/ads/AdUnit";
@@ -71,22 +72,19 @@ export default async function BrawlerPage({ params }: Params) {
     throw e;
   }
 
-  const statsParams = {
-    brawlerId: detail.brawler.id,
-    tierRange: DEFAULT_TIER_RANGE,
-    dateRange: DEFAULT_DATE_RANGE,
-  };
   const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
-  const [ownershipDto, dailyDto, pairDto, trioDto, enemyDto] = await Promise.all([
+  const [ownershipDto, patches] = await Promise.all([
     statisticsApi.itemOwnership(
       { brawlerId: detail.brawler.id, trophyRange: DEFAULT_TROPHY_RANGE },
       opts,
     ),
-    statisticsApi.daily(statsParams, opts),
-    statisticsApi.pairResult(statsParams, opts),
-    statisticsApi.trioResult(statsParams, opts),
-    statisticsApi.enemyResult(statsParams, opts),
+    loadStatsPatches(),
   ]);
+  // 정적 페이지라 주소를 읽지 않는다 — 가장 최근 패치의 통계를 미리 받는다. 목록이 비면 null.
+  const patchDate = resolvePatchDate(patches, null);
+  const initialStats = patchDate
+    ? await loadInitialStats(detail.brawler.id, patchDate)
+    : null;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-10">
@@ -96,14 +94,35 @@ export default async function BrawlerPage({ params }: Params) {
       />
       <BrawlerStatsPanel
         brawlerId={detail.brawler.id}
-        initial={{
-          daily: dailyDto.content.map(toDailyResultStat),
-          pair: pairDto.content.map(toPairResultStat),
-          trio: trioDto.content.map(toTrioResultStat),
-          enemy: enemyDto.content.map(toEnemyResultStat),
-        }}
+        patches={patches}
+        initial={initialStats}
       />
       <AdUnit slot={AD_SLOTS.brawlerDetail} className="mt-6" />
     </main>
   );
+}
+
+/** 못 받으면 null — 화면이 마운트 뒤에 다시 요청하고, 그것도 실패하면 준비 안내를 보인다. */
+async function loadInitialStats(
+  brawlerId: number,
+  patchDate: string,
+): Promise<BrawlerStatsInitial | null> {
+  const params = { brawlerId, tierRange: DEFAULT_TIER_RANGE, patchDate };
+  const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
+  // 조회 실패만 null 로 바꾼다. 매퍼는 catch 밖에서 불러 프로그래밍 오류를 감추지 않는다.
+  const dtos = await Promise.all([
+    statisticsApi.pairResult(params, opts),
+    statisticsApi.trioResult(params, opts),
+    statisticsApi.enemyResult(params, opts),
+  ]).catch((e) => {
+    unstable_rethrow(e);
+    return null;
+  });
+  if (!dtos) return null;
+  const [pairDto, trioDto, enemyDto] = dtos;
+  return {
+    pair: pairDto.content.map(toPairResultStat),
+    trio: trioDto.content.map(toTrioResultStat),
+    enemy: enemyDto.content.map(toEnemyResultStat),
+  };
 }

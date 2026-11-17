@@ -20,7 +20,7 @@ import java.time.LocalDate
 )
 class BrawlStarsPatchEntity(
     patchDate: LocalDate,
-    memo: String?,
+    memo: String,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,13 +31,13 @@ class BrawlStarsPatchEntity(
     var patchDate: LocalDate = patchDate
         protected set
 
-    @Column(name = "memo", length = 255)
-    var memo: String? = memo
+    @Column(name = "memo", length = 255, nullable = false)
+    var memo: String = memo
         protected set
 
     fun update(
         patchDate: LocalDate,
-        memo: String?,
+        memo: String,
     ) {
         this.patchDate = patchDate
         this.memo = memo

@@ -4,15 +4,11 @@ import com.imstargg.core.config.CacheNames
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.statistics.BrawlerEnemyResultStatistics
 import com.imstargg.core.domain.statistics.BrawlerPairResultStatistics
-import com.imstargg.core.domain.statistics.BrawlerResultDailyStatistics
 import com.imstargg.core.domain.statistics.BrawlerResultStatistics
 import com.imstargg.core.domain.statistics.BrawlerTrioResultStatistics
-import com.imstargg.core.domain.statistics.PairResultRanking
-import com.imstargg.core.domain.statistics.TrioResultRanking
 import com.imstargg.core.enums.StatsTierRange
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
 
 /**
  * 주의: @Cacheable 메서드에 파라미터를 추가/삭제하면 key 표현식도 함께 갱신할 것 —
@@ -24,123 +20,65 @@ class BattleResultStatisticsRepositoryWithCache(
 ) {
     @Cacheable(
         cacheNames = [CacheNames.STATISTICS],
-        key = "'v4:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+        key = "'v5:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
         sync = true,
     )
     fun findBrawlerResultStatistics(
         eventId: BrawlStarsId?,
         tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
+        patchId: Long,
     ): BrawlerResultStatistics =
         battleResultStatisticsRepository.findBrawlerResultStatistics(
             eventId = eventId,
             tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
+            patchId = patchId,
         )
 
     @Cacheable(
         cacheNames = [CacheNames.STATISTICS],
-        key = "'v3:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+        key = "'v4:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
         sync = true,
     )
     fun findBrawlerPairResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
+        patchId: Long,
     ): BrawlerPairResultStatistics =
         battleResultStatisticsRepository.findBrawlerPairResultStatistics(
             brawlerId = brawlerId,
             tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
+            patchId = patchId,
         )
 
     @Cacheable(
         cacheNames = [CacheNames.STATISTICS],
-        key = "'v1:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+        key = "'v2:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
         sync = true,
     )
     fun findBrawlerTrioResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
+        patchId: Long,
     ): BrawlerTrioResultStatistics =
         battleResultStatisticsRepository.findBrawlerTrioResultStatistics(
             brawlerId = brawlerId,
             tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
+            patchId = patchId,
         )
 
     @Cacheable(
         cacheNames = [CacheNames.STATISTICS],
-        key = "'v1:pairResultRanking:' + #tierRange + ':' + #startDate + ':' + #endDate",
-        sync = true,
-    )
-    fun findPairResultRanking(
-        tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
-    ): PairResultRanking =
-        battleResultStatisticsRepository.findPairResultRanking(
-            tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
-        )
-
-    @Cacheable(
-        cacheNames = [CacheNames.STATISTICS],
-        key = "'v1:trioResultRanking:' + #tierRange + ':' + #startDate + ':' + #endDate",
-        sync = true,
-    )
-    fun findTrioResultRanking(
-        tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
-    ): TrioResultRanking =
-        battleResultStatisticsRepository.findTrioResultRanking(
-            tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
-        )
-
-    @Cacheable(
-        cacheNames = [CacheNames.STATISTICS],
-        key = "'v3:brawlerEnemyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+        key = "'v4:brawlerEnemyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
         sync = true,
     )
     fun findBrawlerEnemyResultStatistics(
         brawlerId: BrawlStarsId,
         tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
+        patchId: Long,
     ): BrawlerEnemyResultStatistics =
         battleResultStatisticsRepository.findBrawlerEnemyResultStatistics(
             brawlerId = brawlerId,
             tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
-        )
-
-    @Cacheable(
-        cacheNames = [CacheNames.STATISTICS],
-        key = "'v1:brawlerDailyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
-        sync = true,
-    )
-    fun findBrawlerDailyResultStatistics(
-        brawlerId: BrawlStarsId,
-        tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
-    ): BrawlerResultDailyStatistics =
-        battleResultStatisticsRepository.findBrawlerDailyResultStatistics(
-            brawlerId = brawlerId,
-            tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
+            patchId = patchId,
         )
 }

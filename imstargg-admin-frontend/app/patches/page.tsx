@@ -90,7 +90,7 @@ export default function PatchesPage() {
               {data.patches.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell>{p.patchDate}</TableCell>
-                  <TableCell>{p.memo ?? "-"}</TableCell>
+                  <TableCell>{p.memo || "-"}</TableCell>
                   <TableCell>
                     <PatchFormDialog
                       patch={p}

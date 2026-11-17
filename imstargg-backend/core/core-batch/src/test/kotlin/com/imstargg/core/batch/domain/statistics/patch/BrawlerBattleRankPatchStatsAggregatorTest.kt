@@ -91,7 +91,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
     }
 
     @Test
-    fun `순위가 1 미만인 전투는 옛 집계처럼 세지 않는다`() {
+    fun `순위가 1 미만인 전투는 세지 않고 값이 모두 0 인 줄도 내지 않는다`() {
         val teams = listOf(listOf(1500)) + List(9) { listOf(2100) }
 
         assertThat(aggregate(showdown(StatsEventModeType.SOLO_SHOWDOWN, teams, battleRank = 0))).isEmpty()

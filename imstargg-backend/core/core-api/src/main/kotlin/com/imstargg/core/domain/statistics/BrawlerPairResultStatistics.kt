@@ -4,54 +4,48 @@ import com.imstargg.core.domain.brawlstars.BrawlStarsId
 
 data class BrawlerPairResultStatisticsItem(
     val brawlerId: BrawlStarsId,
-    /** 조합에서 [brawlerId] 가 아닌 쪽. */
+    /** [brawlerId] 의 짝. */
     val pairBrawlerId: BrawlStarsId,
-    /** 이 조합이 성립한 팀 수(= 조합 행의 `total_count` 합). */
+    /** X 가 이 짝과 한 팀이었던 전투 수(= X 기준 줄의 `total_count`). */
     val battleCount: Long,
     val pickRate: Double,
     /** 함께일 때 승률. */
     val winRate: Double,
-    val tierScore: TierScore,
 )
 
 /**
- * 결과형 Pair(아군 조합) 통계 — 브롤러 X 가 낀 2인 조합 목록.
- * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N 은 [ComboStatsPolicy].
- * Enemy 통계와 구조가 닮았지만 의미가 다른 별개 모델 — 통합하지 말 것 (중복 유지 + 테스트 고정).
+ * 결과형 Pair(아군 조합) 통계 — 브롤러 X 기준 2인 줄 목록.
+ * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
+ * [BrawlerTrioResultStatistics] 와 규칙이 같은 평행 사본이다 — 통합하지 말 것 (중복 유지 + 테스트 고정).
+ * Enemy 통계와도 구조가 닮았지만 의미가 다른 별개 모델이다.
  */
 data class BrawlerPairResultStatistics(
     val items: List<BrawlerPairResultStatisticsItem>,
 ) {
     companion object {
         /**
-         * @param brawlerId 기준 브롤러 X. [counts] 의 각 조합은 X 를 brawler1 이나 brawler2 로 가진다.
-         * @param totalTeamCount 같은 (티어, 기간)의 팀 수 — [StatsRate.pairTeamCount] 로 구한다.
-         * @param counts X 가 낀 조합별 기간 합산 결과
+         * @param counts 한 (패치, 티어 구간)에서 X 기준 2인 줄 전부. 픽률 분모(X 의 팀 수)는 하한을 적용하기 전
+         *   전체 줄에서 [StatsRate.pairTeamCount] 로 낸다.
          */
-        fun create(
-            brawlerId: BrawlStarsId,
-            totalTeamCount: Long,
-            counts: List<BrawlerPairResultCount>,
-        ): BrawlerPairResultStatistics {
-            // 수축 기준은 X 자기 평균이 아니라 전역 기준 0.5 다(ComboStatsPolicy.COMBO_BASELINE_WIN_RATE).
-            val tierScores =
-                TierScore.create(
-                    counts.associate { (it.brawler1Id to it.brawler2Id) to it.resultCount },
-                    baselineWinRate = ComboStatsPolicy.COMBO_BASELINE_WIN_RATE,
-                )
+        fun create(counts: List<BrawlerPairResultCount>): BrawlerPairResultStatistics {
+            val baselineWinRate = ComboStatsPolicy.baselineWinRate(counts.map { it.resultCount })
+            val teamCount = StatsRate.pairTeamCount(counts.sumOf { it.resultCount.totalCount })
             val items =
                 counts
                     .filter { it.resultCount.totalCount >= ComboStatsPolicy.BRAWLER_MIN_BATTLE_COUNT }
                     .map { count ->
                         BrawlerPairResultStatisticsItem(
-                            brawlerId = brawlerId,
-                            pairBrawlerId = if (count.brawler1Id == brawlerId) count.brawler2Id else count.brawler1Id,
+                            brawlerId = count.brawlerId,
+                            pairBrawlerId = count.pairBrawlerId,
                             battleCount = count.resultCount.totalCount,
-                            pickRate = StatsRate.pickRate(count.resultCount.totalCount, totalTeamCount),
+                            pickRate = StatsRate.pickRate(count.resultCount.totalCount, teamCount),
                             winRate = count.resultCount.winRate,
-                            tierScore = tierScores[count.brawler1Id to count.brawler2Id] ?: TierScore(50),
-                        )
-                    }.sortedByDescending { it.tierScore.value }
+                        ) to ComboStatsPolicy.shrunkWinRate(count.resultCount, baselineWinRate)
+                    }.sortedWith(
+                        compareByDescending<Pair<BrawlerPairResultStatisticsItem, Double>> { it.second }
+                            .thenByDescending { it.first.battleCount }
+                            .thenBy { it.first.pairBrawlerId.value },
+                    ).map { it.first }
                     .take(ComboStatsPolicy.BRAWLER_TOP_N)
             return BrawlerPairResultStatistics(items = items)
         }
