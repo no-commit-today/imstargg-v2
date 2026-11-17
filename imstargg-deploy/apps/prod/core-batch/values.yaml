@@ -5,7 +5,7 @@ imagePullSecrets:
 cronjob:
   image:
     repository: 347351797221.dkr.ecr.ap-northeast-2.amazonaws.com/imstargg/core-batch
-    tag: "1.0.0-c68062c"
+    tag: "1.1.0-b5a7d68"
     pullPolicy: Always
   command:
     - /bin/sh
@@ -49,6 +49,10 @@ jobs:
     schedule: "0 22 * * *" # 07:00 KST
     args:
       - "java -jar /app/application.jar --job.name=brawlStarsApiSpecTrackJob"
+  - name: brawlstars-news-collect
+    schedule: "20 0,12 * * *" # 09:20, 21:20 KST
+    args:
+      - "java -jar /app/application.jar --job.name=brawlStarsNewsCollectJob"
   - name: brawler-sync
     schedule: "30 0 * * *" # 09:30 KST
     args:
@@ -61,6 +65,26 @@ jobs:
     schedule: "0 23 * * *" # 08:00 KST
     args:
       - "java -jar /app/application.jar --job.name=brawlerItemOwnershipStatsJob"
+  - name: battle-result-patch-stats
+    schedule: "0 */3 * * *" # 매 3시간 00분
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerBattleResultPatchStatsJob"
+  - name: battle-rank-patch-stats
+    schedule: "10 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerBattleRankPatchStatsJob"
+  - name: enemy-battle-result-patch-stats
+    schedule: "20 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerEnemyBattleResultPatchStatsJob"
+  - name: pair-battle-result-patch-stats
+    schedule: "30 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerPairBattleResultPatchStatsJob"
+  - name: trio-battle-result-patch-stats
+    schedule: "40 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerTrioBattleResultPatchStatsJob"
   - name: stats-player-sync
     schedule: "0 0 * * *" # 09:00 KST
     args:
