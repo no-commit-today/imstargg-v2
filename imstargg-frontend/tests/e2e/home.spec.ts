@@ -22,9 +22,8 @@ test("플레이어 태그 검색 후 검색 결과를 거쳐 상세 페이지로
   await resultRow.waitFor({ state: "visible", timeout: 15_000 });
   await resultRow.click();
 
-  // 결과 행 클릭 시 상세 페이지 도착
-  const bareTag = TEST_TAGS.player.replace(/^#/, "");
-  await page.waitForURL(new RegExp(`/players/${bareTag}`), { timeout: 15_000 });
+  // 결과 행 클릭 시 상세 페이지 도착 (상세 주소의 태그도 # 을 %23 으로 인코딩한다)
+  await page.waitForURL(new RegExp(`/players/${TEST_TAGS.playerEncoded}`), { timeout: 15_000 });
   await expect(
     page.getByText(TEST_TAGS.player, { exact: true })
   ).toBeVisible({ timeout: 15_000 });
