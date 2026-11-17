@@ -12,17 +12,18 @@ import com.imstargg.core.domain.statistics.BrawlerResultStatisticsItem
 import com.imstargg.core.domain.statistics.BrawlerTierScore
 import com.imstargg.core.domain.statistics.BrawlerTrioResultStatistics
 import com.imstargg.core.domain.statistics.BrawlerTrioResultStatisticsItem
-import com.imstargg.core.domain.statistics.ComboResultRankingItem
-import com.imstargg.core.domain.statistics.PairResultRanking
 import com.imstargg.core.domain.statistics.RankCount
 import com.imstargg.core.domain.statistics.ResultCount
+import com.imstargg.core.domain.statistics.StatisticsPatch
+import com.imstargg.core.domain.statistics.StatisticsPatches
 import com.imstargg.core.domain.statistics.TierGrade
-import com.imstargg.core.domain.statistics.TierScore
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator
 import tools.jackson.module.kotlin.KotlinModule
+import java.time.Instant
+import java.time.LocalDate
 
 class CacheConfigSerializerTest {
     private val typeValidator =
@@ -148,7 +149,6 @@ class CacheConfigSerializerTest {
                             battleCount = 120L,
                             pickRate = 0.03,
                             winRate = 0.56,
-                            tierScore = TierScore(52),
                         ),
                     ),
             )
@@ -187,18 +187,18 @@ class CacheConfigSerializerTest {
     }
 
     @Test
-    fun `PairResultRanking 직렬화 라운드트립`() {
-        // given - brawlerIds 는 value class(BrawlStarsId) 목록이다
+    fun `BrawlerTrioResultStatistics 직렬화 라운드트립`() {
+        // given - pairBrawlerIds 는 value class(BrawlStarsId) 목록이다
         val original =
-            PairResultRanking(
+            BrawlerTrioResultStatistics(
                 items =
                     listOf(
-                        ComboResultRankingItem(
-                            brawlerIds = listOf(BrawlStarsId(16_000_000L), BrawlStarsId(16_000_001L)),
-                            battleCount = 450L,
-                            pickRate = 0.02,
-                            winRate = 0.57,
-                            tierScore = TierScore(55),
+                        BrawlerTrioResultStatisticsItem(
+                            brawlerId = BrawlStarsId(16_000_000L),
+                            pairBrawlerIds = listOf(BrawlStarsId(16_000_001L), BrawlStarsId(16_000_002L)),
+                            battleCount = 60L,
+                            pickRate = 0.001,
+                            winRate = 0.6,
                         ),
                     ),
             )
@@ -212,21 +212,17 @@ class CacheConfigSerializerTest {
     }
 
     @Test
-    fun `BrawlerTrioResultStatistics 직렬화 라운드트립`() {
-        // given - pairBrawlerIds 는 value class(BrawlStarsId) 목록이다
+    fun `패치 목록이 캐시 직렬화를 왕복한다`() {
+        // given
         val original =
-            BrawlerTrioResultStatistics(
-                items =
-                    listOf(
-                        BrawlerTrioResultStatisticsItem(
-                            brawlerId = BrawlStarsId(16_000_000L),
-                            pairBrawlerIds = listOf(BrawlStarsId(16_000_001L), BrawlStarsId(16_000_002L)),
-                            battleCount = 60L,
-                            pickRate = 0.001,
-                            winRate = 0.6,
-                            tierScore = TierScore(53),
-                        ),
+            StatisticsPatches(
+                listOf(
+                    StatisticsPatch(
+                        id = 2,
+                        patchDate = LocalDate.of(2026, 11, 11),
+                        lastBattleAt = Instant.parse("2026-11-20T00:10:00Z"),
                     ),
+                ),
             )
 
         // when

@@ -1,9 +1,9 @@
-import type { StatTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domain/statistics/tier";
 
 export const RESULT_SORT_BYS = ["PICK_RATE", "WIN_RATE"] as const;
 export type ResultStatsSortBy = (typeof RESULT_SORT_BYS)[number];
 
-export const COMBO_SORT_BYS = ["TIER_SCORE", "WIN_RATE", "PICK_RATE", "BATTLE_COUNT"] as const;
+export const COMBO_SORT_BYS = ["RANK", "WIN_RATE", "PICK_RATE", "BATTLE_COUNT"] as const;
 export type ComboStatsSortBy = (typeof COMBO_SORT_BYS)[number];
 
 export const SORT_ORDERS = ["ASC", "DESC"] as const;
@@ -15,7 +15,7 @@ export const RESULT_SORT_LABELS: Record<ResultStatsSortBy, string> = {
 };
 
 export const COMBO_SORT_LABELS: Record<ComboStatsSortBy, string> = {
-  TIER_SCORE: "티어",
+  RANK: "순위",
   WIN_RATE: "승률",
   PICK_RATE: "픽률",
   BATTLE_COUNT: "전투수",
@@ -47,7 +47,7 @@ function sortSign(order: SortOrder): number {
   return order === "DESC" ? -1 : 1;
 }
 
-type BrawlerTierKey = { tier: StatTier | null; tierScore: number };
+type BrawlerTierKey = { tier: StatsTier | null; tierScore: number };
 
 /** 등급 있는 행이 order 와 관계없이 먼저 오고, 같은 쪽끼리는 tierScore 로 order 순서를 따른다. null 은 등급 없음, 점수 0 이다. */
 export function compareBrawlerTier(
@@ -78,8 +78,18 @@ export function sortResultStats<T extends { pickRate: number; winRate: number }>
   });
 }
 
+/** 응답 순서를 1부터 rank 로 붙인다. */
+export function withRank<T>(items: T[]): (T & { rank: number })[] {
+  return items.map((item, index) => ({ ...item, rank: index + 1 }));
+}
+
+/** 새 열을 처음 고를 때의 순서. RANK 는 ASC, 나머지는 DESC. */
+export function initialComboSortOrder(sortBy: ComboStatsSortBy): SortOrder {
+  return sortBy === "RANK" ? "ASC" : "DESC";
+}
+
 export function sortComboStats<
-  T extends { tierScore: number; winRate: number; pickRate: number; battleCount: number },
+  T extends { rank: number; winRate: number; pickRate: number; battleCount: number },
 >(items: T[], sortBy: ComboStatsSortBy, order: SortOrder): T[] {
   const sign = sortSign(order);
   return [...items].sort((a, b) => {
@@ -90,9 +100,9 @@ export function sortComboStats<
         return (a.pickRate - b.pickRate) * sign;
       case "BATTLE_COUNT":
         return (a.battleCount - b.battleCount) * sign;
-      case "TIER_SCORE":
+      case "RANK":
       default:
-        return (a.tierScore - b.tierScore) * sign;
+        return (a.rank - b.rank) * sign;
     }
   });
 }

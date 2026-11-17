@@ -3,22 +3,21 @@ package com.imstargg.core.application.statistics
 import com.imstargg.CoreApiContextTest
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.enums.StatsTierRange
-import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleRankStatsBackupEntity
-import com.imstargg.infrastructure.db.core.statistics.RankCountsEmbedded
-import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleRankStatsBackupJpaRepository
+import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleRankStatsEntity
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleRankStatsJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
 
 class BattleRankStatisticsRepositoryTest(
     private val sut: BattleRankStatisticsRepository,
-    private val soloRankStatsJpaRepository: BrawlerBattleRankStatsBackupJpaRepository,
+    private val rankStatsJpaRepository: BrawlerBattleRankStatsJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreApiContextTest() {
     private val tierRange = StatsTierRange.TROPHY_1000_PLUS
-    private val date = LocalDate.of(2026, 5, 1)
+    private val patchId = 1L
+    private val otherPatchId = 2L
 
     @AfterEach
     fun tearDown() {
@@ -26,21 +25,36 @@ class BattleRankStatisticsRepositoryTest(
     }
 
     @Test
-    fun `findBrawlerRankStatistics - solo rank entity 들을 브롤러별로 합산한 items 반환`() {
+    fun `findBrawlerRankStatistics - 다른 패치의 줄은 넣지 않는다`() {
+        // given - 이 패치의 줄은 1위 2번, 3위 1번 → 평균 (1×2 + 3×1) ÷ 3. 다른 패치의 10위 100번이 들어가면 값이 달라진다.
         val event = BrawlStarsId(200L)
-        soloRankStatsJpaRepository.save(
-            BrawlerBattleRankStatsBackupEntity(
-                eventBrawlStarsId = event.value,
+        saveRank(patchId = patchId, eventId = event.value, brawlerId = 10L, rankCounts = listOf(2L, 0, 1, 0, 0, 0, 0, 0, 0, 0))
+        saveRank(patchId = otherPatchId, eventId = event.value, brawlerId = 10L, rankCounts = listOf(0L, 0, 0, 0, 0, 0, 0, 0, 0, 100))
+
+        // when
+        val result = sut.findBrawlerRankStatistics(eventId = event, tierRange = tierRange, patchId = patchId)
+
+        // then
+        val item = result.items.single()
+        assertThat(item.brawlerId).isEqualTo(BrawlStarsId(10L))
+        assertThat(item.totalBattleCount).isEqualTo(3L)
+        assertThat(item.averageRank).isEqualTo(5.0 / 3)
+    }
+
+    private fun saveRank(
+        patchId: Long,
+        eventId: Long,
+        brawlerId: Long,
+        rankCounts: List<Long>,
+    ) {
+        rankStatsJpaRepository.save(
+            BrawlerBattleRankStatsEntity(
+                brawlStarsPatchId = patchId,
                 tierRange = tierRange,
-                battleDate = date,
-                brawlerBrawlStarsId = 10L,
-                rankCounts = RankCountsEmbedded.fromMap(mapOf(1 to 2L, 3 to 1L)),
+                eventBrawlStarsId = eventId,
+                brawlerBrawlStarsId = brawlerId,
+                rankCounts = rankCounts,
             ),
         )
-
-        val result = sut.findBrawlerRankStatistics(event, tierRange, date, date)
-
-        assertThat(result.items).hasSize(1)
-        assertThat(result.items.first().brawlerId).isEqualTo(BrawlStarsId(10L))
     }
 }

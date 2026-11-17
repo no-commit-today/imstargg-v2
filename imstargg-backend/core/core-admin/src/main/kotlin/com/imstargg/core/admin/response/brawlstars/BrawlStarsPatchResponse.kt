@@ -6,7 +6,7 @@ import java.time.LocalDate
 data class BrawlStarsPatchResponse(
     val id: Long,
     val patchDate: LocalDate,
-    val memo: String?,
+    val memo: String,
 ) {
     companion object {
         fun of(entity: BrawlStarsPatchEntity): BrawlStarsPatchResponse =

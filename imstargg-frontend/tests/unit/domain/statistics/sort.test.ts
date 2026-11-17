@@ -3,11 +3,13 @@ import {
   COMBO_SORT_BYS,
   COMBO_SORT_LABELS,
   compareBrawlerTier,
+  initialComboSortOrder,
   type SortOrder,
   parseResultSortBy,
   parseSortOrder,
   sortComboStats,
   sortResultStats,
+  withRank,
 } from "@/domain/statistics/sort";
 
 describe("parseResultSortBy", () => {
@@ -72,16 +74,16 @@ describe("sortResultStats", () => {
 
 describe("sortComboStats", () => {
   const items = [
-    { id: "a", tierScore: 50, winRate: 0.7, pickRate: 0.1, battleCount: 300 },
-    { id: "b", tierScore: 70, winRate: 0.5, pickRate: 0.3, battleCount: 100 },
-    { id: "c", tierScore: 60, winRate: 0.9, pickRate: 0.2, battleCount: 200 },
+    { id: "a", rank: 1, winRate: 0.7, pickRate: 0.1, battleCount: 300 },
+    { id: "b", rank: 2, winRate: 0.5, pickRate: 0.3, battleCount: 100 },
+    { id: "c", rank: 3, winRate: 0.9, pickRate: 0.2, battleCount: 200 },
   ];
 
-  it("sortComboStats TIER_SCORE DESC", () => {
-    expect(sortComboStats(items, "TIER_SCORE", "DESC").map((item) => item.id)).toEqual([
+  it("sortComboStats RANK ASC 는 응답 순서다", () => {
+    expect(sortComboStats(items, "RANK", "ASC").map((item) => item.id)).toEqual([
+      "a",
       "b",
       "c",
-      "a",
     ]);
   });
 
@@ -107,9 +109,24 @@ describe("sortComboStats", () => {
   });
 
   it("입력 배열을 변경하지 않는다", () => {
-    sortComboStats(items, "TIER_SCORE", "DESC");
+    sortComboStats(items, "RANK", "DESC");
 
     expect(items.map((item) => item.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("withRank", () => {
+  it("응답 순서대로 1부터 순위를 붙인다", () => {
+    expect(withRank([{ id: "x" }, { id: "y" }]).map((item) => item.rank)).toEqual([1, 2]);
+  });
+});
+
+describe("initialComboSortOrder", () => {
+  it("RANK 는 ASC, 나머지는 DESC 다", () => {
+    expect(initialComboSortOrder("RANK")).toBe("ASC");
+    expect(initialComboSortOrder("WIN_RATE")).toBe("DESC");
+    expect(initialComboSortOrder("PICK_RATE")).toBe("DESC");
+    expect(initialComboSortOrder("BATTLE_COUNT")).toBe("DESC");
   });
 });
 
@@ -119,7 +136,7 @@ describe("COMBO_SORT_LABELS", () => {
       expect(COMBO_SORT_LABELS[by]).toBeTruthy();
     }
     expect(COMBO_SORT_LABELS).toEqual({
-      TIER_SCORE: "티어",
+      RANK: "순위",
       WIN_RATE: "승률",
       PICK_RATE: "픽률",
       BATTLE_COUNT: "전투수",

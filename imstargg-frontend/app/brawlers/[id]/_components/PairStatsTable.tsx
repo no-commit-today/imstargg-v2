@@ -3,24 +3,25 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Handshake } from "lucide-react";
-import type { PairResultStat } from "@/domain/statistics/types";
+import type { PairResultStatsItem } from "@/domain/statistics/types";
 import {
   COMBO_SORT_LABELS,
   type ComboStatsSortBy,
   type SortOrder,
+  initialComboSortOrder,
   sortComboStats,
   toggleSortOrder,
+  withRank,
 } from "@/domain/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
-import { TierBadge } from "@app/_components/statistics/TierBadge";
 import {
   CountCell,
   PercentCell,
-} from "@app/_components/statistics/StatNumberCell";
+} from "@app/_components/statistics/StatsNumberCell";
 
 type Props = {
-  items: PairResultStat[];
+  items: PairResultStatsItem[];
   initialSort?: ComboStatsSortBy;
   initialOrder?: SortOrder;
 };
@@ -33,8 +34,8 @@ function pairRail(winRate: number): "win" | "neutral" | "loss" {
 
 export function PairStatsTable({
   items,
-  initialSort = "TIER_SCORE",
-  initialOrder = "DESC",
+  initialSort = "RANK",
+  initialOrder = "ASC",
 }: Props) {
   const [sort, setSort] = useState<ComboStatsSortBy>(initialSort);
   const [order, setOrder] = useState<SortOrder>(initialOrder);
@@ -44,12 +45,12 @@ export function PairStatsTable({
       setOrder(toggleSortOrder(order));
     } else {
       setSort(column);
-      setOrder("DESC");
+      setOrder(initialComboSortOrder(column));
     }
   }
 
   const sorted = useMemo(
-    () => sortComboStats(items, sort, order),
+    () => sortComboStats(withRank(items.filter((it) => it.pairBrawler !== null)), sort, order),
     [items, sort, order],
   );
 
@@ -62,10 +63,9 @@ export function PairStatsTable({
         </h3>
         <span className="text-[11px] text-[#5C6271]">함께 픽됐을 때의 승률 · 전투 30회 이상 조합만 보입니다</span>
       </div>
-      <div className="data-table-head grid grid-cols-[28px_minmax(0,1fr)_32px_44px_52px_52px] items-center gap-1 sm:grid-cols-[48px_minmax(0,1fr)_56px_72px_88px_96px] sm:gap-2">
-        <span>순위</span>
+      <div className="data-table-head grid grid-cols-[40px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2">
+        <SortableHeader column="RANK" label={COMBO_SORT_LABELS.RANK} currentSort={sort} currentOrder={order} onSort={onSort} />
         <span>조합 브롤러</span>
-        <SortableHeader column="TIER_SCORE" label={COMBO_SORT_LABELS.TIER_SCORE} currentSort={sort} currentOrder={order} onSort={onSort} />
         <SortableHeader column="PICK_RATE" label={COMBO_SORT_LABELS.PICK_RATE} currentSort={sort} currentOrder={order} onSort={onSort} />
         <SortableHeader column="WIN_RATE" label={COMBO_SORT_LABELS.WIN_RATE} currentSort={sort} currentOrder={order} onSort={onSort} />
         <SortableHeader column="BATTLE_COUNT" label={COMBO_SORT_LABELS.BATTLE_COUNT} currentSort={sort} currentOrder={order} onSort={onSort} />
@@ -79,9 +79,9 @@ export function PairStatsTable({
               key={`${it.pairBrawler.id}-${i}`}
               href={`/brawlers/${it.pairBrawler.id}`}
               data-rail={pairRail(it.winRate)}
-              className="data-row grid grid-cols-[28px_minmax(0,1fr)_32px_44px_52px_52px] items-center gap-1 text-[13px] sm:grid-cols-[48px_minmax(0,1fr)_56px_72px_88px_96px] sm:gap-2 sm:text-sm"
+              className="data-row grid grid-cols-[40px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 text-[13px] sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2 sm:text-sm"
             >
-              <span className="font-bold text-[#5C6271] tabular-nums">{i + 1}</span>
+              <span className="font-bold text-[#5C6271] tabular-nums">{it.rank}</span>
               <div className="flex min-w-0 items-center gap-1 overflow-hidden sm:gap-2">
                 <BrawlerAvatar
                   name={it.pairBrawler.name}
@@ -92,7 +92,6 @@ export function PairStatsTable({
                 />
                 <span className="truncate font-bold">{it.pairBrawler.name}</span>
               </div>
-              <TierBadge tier={it.tier} />
               <PercentCell value={it.pickRate} fractionDigits={2} />
               <PercentCell value={it.winRate} />
               <CountCell value={it.battleCount} />

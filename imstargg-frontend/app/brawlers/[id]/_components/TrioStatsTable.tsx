@@ -3,24 +3,25 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Users } from "lucide-react";
-import type { TrioResultStat } from "@/domain/statistics/types";
+import type { TrioResultStatsItem } from "@/domain/statistics/types";
 import {
   COMBO_SORT_LABELS,
   type ComboStatsSortBy,
   type SortOrder,
+  initialComboSortOrder,
   sortComboStats,
   toggleSortOrder,
+  withRank,
 } from "@/domain/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
-import { TierBadge } from "@app/_components/statistics/TierBadge";
 import {
   CountCell,
   PercentCell,
-} from "@app/_components/statistics/StatNumberCell";
+} from "@app/_components/statistics/StatsNumberCell";
 
 type Props = {
-  items: TrioResultStat[];
+  items: TrioResultStatsItem[];
   initialSort?: ComboStatsSortBy;
   initialOrder?: SortOrder;
 };
@@ -33,8 +34,8 @@ function trioRail(winRate: number): "win" | "neutral" | "loss" {
 
 export function TrioStatsTable({
   items,
-  initialSort = "TIER_SCORE",
-  initialOrder = "DESC",
+  initialSort = "RANK",
+  initialOrder = "ASC",
 }: Props) {
   const [sort, setSort] = useState<ComboStatsSortBy>(initialSort);
   const [order, setOrder] = useState<SortOrder>(initialOrder);
@@ -44,12 +45,12 @@ export function TrioStatsTable({
       setOrder(toggleSortOrder(order));
     } else {
       setSort(column);
-      setOrder("DESC");
+      setOrder(initialComboSortOrder(column));
     }
   }
 
   const sorted = useMemo(
-    () => sortComboStats(items, sort, order),
+    () => sortComboStats(withRank(items.filter((it) => it.pairBrawlers.length === 2)), sort, order),
     [items, sort, order],
   );
 
@@ -62,10 +63,9 @@ export function TrioStatsTable({
         </h3>
         <span className="text-[11px] text-[#5C6271]">함께 픽됐을 때의 승률 · 전투 30회 이상 조합만 보입니다</span>
       </div>
-      <div className="data-table-head grid grid-cols-[28px_minmax(0,1fr)_32px_44px_52px_52px] items-center gap-1 sm:grid-cols-[48px_minmax(0,1fr)_56px_72px_88px_96px] sm:gap-2">
-        <span>순위</span>
+      <div className="data-table-head grid grid-cols-[40px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2">
+        <SortableHeader column="RANK" label={COMBO_SORT_LABELS.RANK} currentSort={sort} currentOrder={order} onSort={onSort} />
         <span>조합 브롤러</span>
-        <SortableHeader column="TIER_SCORE" label={COMBO_SORT_LABELS.TIER_SCORE} currentSort={sort} currentOrder={order} onSort={onSort} />
         <SortableHeader column="PICK_RATE" label={COMBO_SORT_LABELS.PICK_RATE} currentSort={sort} currentOrder={order} onSort={onSort} />
         <SortableHeader column="WIN_RATE" label={COMBO_SORT_LABELS.WIN_RATE} currentSort={sort} currentOrder={order} onSort={onSort} />
         <SortableHeader column="BATTLE_COUNT" label={COMBO_SORT_LABELS.BATTLE_COUNT} currentSort={sort} currentOrder={order} onSort={onSort} />
@@ -78,9 +78,9 @@ export function TrioStatsTable({
             <div
               key={`${it.pairBrawlers.map((b) => b.id).join("-")}-${i}`}
               data-rail={trioRail(it.winRate)}
-              className="data-row grid grid-cols-[28px_minmax(0,1fr)_32px_44px_52px_52px] items-center gap-1 text-[13px] sm:grid-cols-[48px_minmax(0,1fr)_56px_72px_88px_96px] sm:gap-2 sm:text-sm"
+              className="data-row grid grid-cols-[40px_minmax(0,1fr)_44px_52px_52px] items-center gap-1 text-[13px] sm:grid-cols-[48px_minmax(0,1fr)_72px_88px_96px] sm:gap-2 sm:text-sm"
             >
-              <span className="font-bold text-[#5C6271] tabular-nums">{i + 1}</span>
+              <span className="font-bold text-[#5C6271] tabular-nums">{it.rank}</span>
               <div className="flex min-w-0 items-center gap-1 overflow-hidden sm:gap-2">
                 {it.pairBrawlers.map((b) => (
                   <Link
@@ -98,7 +98,6 @@ export function TrioStatsTable({
                   </Link>
                 ))}
               </div>
-              <TierBadge tier={it.tier} />
               {/* 3인 픽률은 0.001~0.02% 수준이라 소수 셋째 자리까지 보인다 */}
               <PercentCell value={it.pickRate} fractionDigits={3} />
               <PercentCell value={it.winRate} />

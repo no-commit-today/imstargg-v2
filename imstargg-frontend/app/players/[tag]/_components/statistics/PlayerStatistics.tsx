@@ -5,14 +5,14 @@ import { useBrawlPassSeasons, useSoloRankSeasons } from "@/hooks/queries/useSeas
 import {
   usePlayerBrawlerStatistics,
   usePlayerBrawlerRoleStatistics,
-  type PlayerStatBattleType,
+  type PlayerStatsBattleType,
 } from "@/hooks/queries/usePlayerStatistics";
 import { PlayerStatisticsControls } from "./PlayerStatisticsControls";
 import { PlayerBrawlerRoleSummary } from "./PlayerBrawlerRoleSummary";
 import { PlayerBrawlerStatsList } from "./PlayerBrawlerStatsList";
 
 export function PlayerStatistics({ tag }: { tag: string }) {
-  const [battleType, setBattleType] = useState<PlayerStatBattleType>("RANKED");
+  const [battleType, setBattleType] = useState<PlayerStatsBattleType>("RANKED");
   const [brawlPassSeasonNumber, setBrawlPassSeasonNumber] = useState<number | null>(null);
   const [soloRankSeasonKey, setSoloRankSeasonKey] = useState<string | null>(null);
 
@@ -30,11 +30,13 @@ export function PlayerStatistics({ tag }: { tag: string }) {
   // 첫 로드 시 default = 가장 최신 시즌 (백엔드는 첫 시즌부터 순서대로 반환)
   useEffect(() => {
     if (brawlPassSeasonNumber === null && brawlPassSeasons.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 시즌 목록이 처음 도착할 때 한 번만 기본값을 채운다
       setBrawlPassSeasonNumber(brawlPassSeasons[brawlPassSeasons.length - 1].number);
     }
   }, [brawlPassSeasons, brawlPassSeasonNumber]);
   useEffect(() => {
     if (soloRankSeasonKey === null && soloRankSeasons.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 시즌 목록이 처음 도착할 때 한 번만 기본값을 채운다
       setSoloRankSeasonKey(soloRankSeasons[soloRankSeasons.length - 1].key);
     }
   }, [soloRankSeasons, soloRankSeasonKey]);

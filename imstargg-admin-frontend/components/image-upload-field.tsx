@@ -33,6 +33,7 @@ export function ImageUploadField({
 
   useEffect(() => {
     if (!pendingFile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 파일을 비우면 미리보기도 비운다
       setPreviewUrl(null);
       return;
     }

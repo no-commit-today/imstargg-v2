@@ -17,9 +17,9 @@ class PatchStatsBotBattleExclusionTest {
 
     @Test
     fun `상대 트로피를 창 밖으로 옮기면 네 개 모두 집계한다`() {
-        // 1인 6줄, 상대 3×3×2 = 18줄, 2인 3 + 3 = 6줄, 3인 2줄
+        // 1인 6줄, 상대 3×3×2 = 18줄, 2인 6 + 6 = 12줄, 3인 3 + 3 = 6줄
         assertThat(countSizes(threeVsThree(listOf(1000, 1100, 1200), listOf(1150, 1180, 1190))))
-            .containsExactly(6, 18, 6, 2)
+            .containsExactly(6, 18, 12, 6)
     }
 
     @Test

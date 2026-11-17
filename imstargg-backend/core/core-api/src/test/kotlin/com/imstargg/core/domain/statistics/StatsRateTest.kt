@@ -47,15 +47,15 @@ class StatsRateTest {
     @Nested
     inner class PairTeamCount {
         @Test
-        fun `2인 조합 슬롯 합을 팀당 쌍 수 3 으로 나누고 나머지는 버린다`() {
+        fun `X 의 2인 줄 합을 짝 수 2 로 나누고 나머지는 버린다`() {
             // given
-            val pairSlotSum = 10L
+            val pairSlotSum = 11L
 
             // when
             val teamCount = StatsRate.pairTeamCount(pairSlotSum)
 
             // then
-            assertThat(teamCount).isEqualTo(3)
+            assertThat(teamCount).isEqualTo(5)
         }
     }
 

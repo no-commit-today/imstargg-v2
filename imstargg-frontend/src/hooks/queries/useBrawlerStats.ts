@@ -3,77 +3,60 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { QUERY_STALE_TIME } from "@/config/cache";
+import { DEFAULT_TIER_RANGE, type StatsTierRange } from "@/domain/statistics/enums";
+import { isRecentPatchDate, type StatsPatch } from "@/domain/statistics/patch";
 import {
-  DEFAULT_DATE_RANGE,
-  DEFAULT_TIER_RANGE,
-  type StatsDateRange,
-  type StatsTierRange,
-} from "@/domain/statistics/enums";
-import {
-  toDailyResultStat,
-  toEnemyResultStat,
-  toPairResultStat,
-  toTrioResultStat,
+  toEnemyResultStatsItem,
+  toPairResultStatsItem,
+  toTrioResultStatsItem,
 } from "@/domain/statistics/mappers";
 import type {
-  DailyResultStat,
-  EnemyResultStat,
-  PairResultStat,
-  TrioResultStat,
+  EnemyResultStatsItem,
+  PairResultStatsItem,
+  TrioResultStatsItem,
 } from "@/domain/statistics/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 
 export interface StatsFilter {
   tier: StatsTierRange;
-  date: StatsDateRange;
+  patchDate: string;
 }
 
-export const DEFAULT_STATS_FILTER: StatsFilter = {
-  tier: DEFAULT_TIER_RANGE,
-  date: DEFAULT_DATE_RANGE,
-};
-
-export function isDefaultStatsFilter(filter: StatsFilter): boolean {
-  return filter.tier === DEFAULT_TIER_RANGE && filter.date === DEFAULT_DATE_RANGE;
+/** 서버가 미리 받아 둔 통계와 같은 필터인가: 기본 티어이고 목록의 첫 패치다. */
+export function isDefaultStatsFilter(filter: StatsFilter, patches: StatsPatch[]): boolean {
+  return filter.tier === DEFAULT_TIER_RANGE && isRecentPatchDate(patches, filter.patchDate);
 }
 
 export interface BrawlerStatsInitial {
-  daily: DailyResultStat[];
-  pair: PairResultStat[];
-  trio: TrioResultStat[];
-  enemy: EnemyResultStat[];
+  pair: PairResultStatsItem[];
+  trio: TrioResultStatsItem[];
+  enemy: EnemyResultStatsItem[];
 }
 
 export function useBrawlerStats(
   brawlerId: number,
   filter: StatsFilter,
+  patches: StatsPatch[],
   initial?: BrawlerStatsInitial,
 ) {
-  const params = { brawlerId, tierRange: filter.tier, dateRange: filter.date };
-  const useInitial = isDefaultStatsFilter(filter) ? initial : undefined;
+  const params = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
+  const useInitial = isDefaultStatsFilter(filter, patches) ? initial : undefined;
   const common = {
     staleTime: QUERY_STALE_TIME.SHORT,
     placeholderData: keepPreviousData,
   } as const;
 
-  const daily = useQuery({
-    queryKey: queryKeys.statistics.daily(params),
-    queryFn: ({ signal }) =>
-      statisticsApi.daily(params, { signal }).then((r) => r.content.map(toDailyResultStat)),
-    initialData: useInitial?.daily,
-    ...common,
-  });
   const pair = useQuery({
     queryKey: queryKeys.statistics.pairResult(params),
     queryFn: ({ signal }) =>
-      statisticsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStat)),
+      statisticsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStatsItem)),
     initialData: useInitial?.pair,
     ...common,
   });
   const trio = useQuery({
     queryKey: queryKeys.statistics.trioResult(params),
     queryFn: ({ signal }) =>
-      statisticsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStat)),
+      statisticsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStatsItem)),
     initialData: useInitial?.trio,
     ...common,
   });
@@ -82,10 +65,10 @@ export function useBrawlerStats(
     queryFn: ({ signal }) =>
       statisticsApi
         .enemyResult(params, { signal })
-        .then((r) => r.content.map(toEnemyResultStat)),
+        .then((r) => r.content.map(toEnemyResultStatsItem)),
     initialData: useInitial?.enemy,
     ...common,
   });
 
-  return { daily, pair, trio, enemy };
+  return { pair, trio, enemy };
 }

@@ -1,70 +1,49 @@
 import type { Brawler } from "@/domain/brawler/types";
-import type { StatTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domain/statistics/tier";
 
-export interface BrawlerResultStat {
+export interface BrawlerResultStatsItem {
   brawler: Brawler | null;
   battleCount: number;
   pickRate: number;
   winRate: number;
   starPlayerRate: number;
   tierScore: number;
-  tier: StatTier | null;
+  tier: StatsTier | null;
 }
 
 export interface BrawlerResultStatistics {
   totalBattleCount: number;
-  items: BrawlerResultStat[];
+  items: BrawlerResultStatsItem[];
 }
 
-export interface BrawlerRankStat {
+export interface BrawlerRankStats {
   brawler: Brawler | null;
   totalBattleCount: number;
   averageRank: number;
 }
 
-export interface PairResultStat {
+export interface PairResultStatsItem {
   brawler: Brawler | null;
   pairBrawler: Brawler | null;
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: StatTier;
 }
 
-export interface TrioResultStat {
+export interface TrioResultStatsItem {
   brawler: Brawler | null;
   pairBrawlers: Brawler[];
   battleCount: number;
   pickRate: number;
   winRate: number;
-  tierScore: number;
-  tier: StatTier;
 }
 
-/** 전체 2인·3인 조합 정렬의 한 행. `brawlers` 길이는 2 또는 3. */
-export interface ComboRankingStat {
-  brawlers: Brawler[];
-  battleCount: number;
-  pickRate: number;
-  winRate: number;
-  tierScore: number;
-  tier: StatTier;
-}
-
-export interface EnemyResultStat {
+export interface EnemyResultStatsItem {
   brawler: Brawler | null;
   enemyBrawler: Brawler | null;
   battleCount: number;
   pickRate: number;
   winRate: number;
-}
-
-export interface DailyResultStat {
-  date: string;
-  totalBattleCount: number;
-  winRate: number;
-  starPlayerRate: number;
 }
 
 export interface ItemOwnershipItem {

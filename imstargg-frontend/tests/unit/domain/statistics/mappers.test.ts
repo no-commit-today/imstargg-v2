@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   toBrawlerResultStatistics,
-  toBrawlerRankStat,
-  toPairResultStat,
-  toEnemyResultStat,
-  toTrioResultStat,
-  toComboRankingStat,
-  toDailyResultStat,
+  toBrawlerRankStats,
+  toPairResultStatsItem,
+  toEnemyResultStatsItem,
+  toTrioResultStatsItem,
   toItemOwnership,
 } from "@/domain/statistics/mappers";
 
@@ -101,9 +99,9 @@ describe("toBrawlerResultStatistics", () => {
   });
 });
 
-describe("toBrawlerRankStat", () => {
+describe("toBrawlerRankStats", () => {
   it("매핑한다", () => {
-    const result = toBrawlerRankStat({
+    const result = toBrawlerRankStats({
       brawler: fakeBrawler(16000001),
       totalBattleCount: 50,
       averageRank: 4.32,
@@ -113,73 +111,38 @@ describe("toBrawlerRankStat", () => {
   });
 });
 
-describe("toPairResultStat", () => {
+describe("toPairResultStatsItem", () => {
   it("매핑한다", () => {
-    const result = toPairResultStat({
+    const result = toPairResultStatsItem({
       brawler: fakeBrawler(1),
       pairBrawler: fakeBrawler(2),
       battleCount: 100,
       pickRate: 0.05,
       winRate: 0.6,
-      tierScore: 55,
-      tier: "A",
     });
     expect(result.brawler?.id).toBe(1);
     expect(result.pairBrawler?.id).toBe(2);
   });
-
-  it("toPairResultStat 는 tierScore·tier 를 옮긴다", () => {
-    const result = toPairResultStat({
-      brawler: fakeBrawler(1),
-      pairBrawler: fakeBrawler(2),
-      battleCount: 100,
-      pickRate: 0.05,
-      winRate: 0.6,
-      tierScore: 57,
-      tier: "S",
-    });
-    expect(result.tierScore).toBe(57);
-    expect(result.tier).toBe("S");
-  });
 });
 
-describe("toTrioResultStat", () => {
-  it("toTrioResultStat 는 pairBrawlers 의 null 을 버린다", () => {
-    const result = toTrioResultStat({
+describe("toTrioResultStatsItem", () => {
+  it("toTrioResultStatsItem 는 pairBrawlers 의 null 을 버린다", () => {
+    const result = toTrioResultStatsItem({
       brawler: fakeBrawler(1),
       pairBrawlers: [fakeBrawler(2), null],
       battleCount: 100,
       pickRate: 0.05,
       winRate: 0.6,
-      tierScore: 57,
-      tier: "S",
     });
     expect(result.brawler?.id).toBe(1);
     expect(result.pairBrawlers).toHaveLength(1);
     expect(result.pairBrawlers[0].id).toBe(2);
-    expect(result.tierScore).toBe(57);
-    expect(result.tier).toBe("S");
   });
 });
 
-describe("toComboRankingStat", () => {
-  it("toComboRankingStat 는 brawlers 를 모두 매핑한다", () => {
-    const result = toComboRankingStat({
-      brawlers: [fakeBrawler(1), fakeBrawler(2), fakeBrawler(3)],
-      battleCount: 100,
-      pickRate: 0.05,
-      winRate: 0.6,
-      tierScore: 57,
-      tier: "B",
-    });
-    expect(result.brawlers.map((b) => b.id)).toEqual([1, 2, 3]);
-    expect(result.tier).toBe("B");
-  });
-});
-
-describe("toEnemyResultStat", () => {
+describe("toEnemyResultStatsItem", () => {
   it("매핑한다", () => {
-    const result = toEnemyResultStat({
+    const result = toEnemyResultStatsItem({
       brawler: fakeBrawler(1),
       enemyBrawler: fakeBrawler(3),
       battleCount: 200,
@@ -187,20 +150,6 @@ describe("toEnemyResultStat", () => {
       winRate: 0.4,
     });
     expect(result.enemyBrawler?.id).toBe(3);
-  });
-});
-
-describe("toDailyResultStat", () => {
-  it("매핑한다", () => {
-    const result = toDailyResultStat({
-      date: "2026-04-29",
-      brawler: null,
-      totalBattleCount: 100,
-      winRate: 0.55,
-      starPlayerRate: 0.2,
-    });
-    expect(result.date).toBe("2026-04-29");
-    expect(result.winRate).toBe(0.55);
   });
 });
 

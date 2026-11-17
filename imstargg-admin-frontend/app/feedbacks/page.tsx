@@ -55,6 +55,7 @@ function FeedbackListContent() {
   }, [rating, checked, page]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입·필터·페이지 변경 시 목록을 불러온다
     load();
   }, [load]);
 

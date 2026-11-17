@@ -5,37 +5,40 @@ import com.imstargg.core.api.controller.v1.response.BrawlerEnemyResultStatistics
 import com.imstargg.core.api.controller.v1.response.BrawlerItemOwnershipStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerPairResultStatisticsItemResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerRankStatisticsResponse
-import com.imstargg.core.api.controller.v1.response.BrawlerResultDailyStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerResultStatisticsResponse
 import com.imstargg.core.api.controller.v1.response.BrawlerTrioResultStatisticsItemResponse
-import com.imstargg.core.api.controller.v1.response.ComboResultRankingItemResponse
+import com.imstargg.core.api.controller.v1.response.StatisticsPatchResponse
 import com.imstargg.core.api.query.StatisticsQueryComposer
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.enums.BrawlerTrophyRange
-import com.imstargg.core.enums.StatsDateRange
 import com.imstargg.core.enums.StatsTierRange
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
 
 @RestController
 @Validated
 class StatisticsController(
     private val statisticsQueryComposer: StatisticsQueryComposer,
 ) {
+    @GetMapping("/v1/statistics/patches")
+    fun getPatches(): ResponseEntity<ListResponse<StatisticsPatchResponse>> = ResponseEntity.ok(statisticsQueryComposer.getPatches())
+
     @GetMapping("/v1/statistics/brawler/result")
     fun getBrawlerResultStatistics(
         @RequestParam eventId: Long?,
         @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) patchDate: LocalDate,
     ): ResponseEntity<BrawlerResultStatisticsResponse> {
         val response =
             statisticsQueryComposer.getBrawlerResultStatistics(
-                eventId?.let { BrawlStarsId(it) },
-                tierRange,
-                dateRange,
+                eventId = eventId?.let { BrawlStarsId(it) },
+                tierRange = tierRange,
+                patchDate = patchDate,
             )
         return ResponseEntity.ok(response)
     }
@@ -44,13 +47,13 @@ class StatisticsController(
     fun getBrawlerPairResultStatistics(
         @RequestParam brawlerId: Long,
         @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) patchDate: LocalDate,
     ): ResponseEntity<ListResponse<BrawlerPairResultStatisticsItemResponse>> {
         val responses =
             statisticsQueryComposer.getBrawlerPairResultStatistics(
                 brawlerId = BrawlStarsId(brawlerId),
                 tierRange = tierRange,
-                dateRange = dateRange,
+                patchDate = patchDate,
             )
         return ResponseEntity.ok(ListResponse(responses))
     }
@@ -59,39 +62,13 @@ class StatisticsController(
     fun getBrawlerTrioResultStatistics(
         @RequestParam brawlerId: Long,
         @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) patchDate: LocalDate,
     ): ResponseEntity<ListResponse<BrawlerTrioResultStatisticsItemResponse>> {
         val responses =
             statisticsQueryComposer.getBrawlerTrioResultStatistics(
                 brawlerId = BrawlStarsId(brawlerId),
                 tierRange = tierRange,
-                dateRange = dateRange,
-            )
-        return ResponseEntity.ok(ListResponse(responses))
-    }
-
-    @GetMapping("/v1/statistics/pair/result")
-    fun getPairResultRanking(
-        @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
-    ): ResponseEntity<ListResponse<ComboResultRankingItemResponse>> {
-        val responses =
-            statisticsQueryComposer.getPairResultRanking(
-                tierRange = tierRange,
-                dateRange = dateRange,
-            )
-        return ResponseEntity.ok(ListResponse(responses))
-    }
-
-    @GetMapping("/v1/statistics/trio/result")
-    fun getTrioResultRanking(
-        @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
-    ): ResponseEntity<ListResponse<ComboResultRankingItemResponse>> {
-        val responses =
-            statisticsQueryComposer.getTrioResultRanking(
-                tierRange = tierRange,
-                dateRange = dateRange,
+                patchDate = patchDate,
             )
         return ResponseEntity.ok(ListResponse(responses))
     }
@@ -100,13 +77,13 @@ class StatisticsController(
     fun getEnemyResultStatistics(
         @RequestParam brawlerId: Long,
         @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) patchDate: LocalDate,
     ): ResponseEntity<ListResponse<BrawlerEnemyResultStatisticsItemResponse>> {
         val responses =
             statisticsQueryComposer.getEnemyResultStatistics(
                 brawlerId = BrawlStarsId(brawlerId),
                 tierRange = tierRange,
-                dateRange = dateRange,
+                patchDate = patchDate,
             )
         return ResponseEntity.ok(ListResponse(responses))
     }
@@ -115,28 +92,13 @@ class StatisticsController(
     fun getBrawlerRankStatistics(
         @RequestParam eventId: Long,
         @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) patchDate: LocalDate,
     ): ResponseEntity<ListResponse<BrawlerRankStatisticsResponse>> {
         val responses =
             statisticsQueryComposer.getBrawlerRankStatistics(
-                BrawlStarsId(eventId),
-                tierRange,
-                dateRange,
-            )
-        return ResponseEntity.ok(ListResponse(responses))
-    }
-
-    @GetMapping("/v1/statistics/brawler/result/daily")
-    fun getDailyResultStatistics(
-        @RequestParam brawlerId: Long,
-        @RequestParam tierRange: StatsTierRange,
-        @RequestParam dateRange: StatsDateRange,
-    ): ResponseEntity<ListResponse<BrawlerResultDailyStatisticsResponse>> {
-        val responses =
-            statisticsQueryComposer.getDailyResultStatistics(
-                BrawlStarsId(brawlerId),
-                tierRange,
-                dateRange,
+                eventId = BrawlStarsId(eventId),
+                tierRange = tierRange,
+                patchDate = patchDate,
             )
         return ResponseEntity.ok(ListResponse(responses))
     }

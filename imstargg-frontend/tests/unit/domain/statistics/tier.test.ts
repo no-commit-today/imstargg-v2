@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { STAT_TIERS, TIER_COLOR, parseBrawlerTier, parseTier } from "@/domain/statistics/tier";
+import { STATS_TIERS, TIER_COLOR, parseBrawlerTier } from "@/domain/statistics/tier";
 
-describe("STAT_TIERS", () => {
+describe("STATS_TIERS", () => {
   it("S/A/B/C/D 5단계", () => {
-    expect(STAT_TIERS).toEqual(["S", "A", "B", "C", "D"]);
+    expect(STATS_TIERS).toEqual(["S", "A", "B", "C", "D"]);
   });
 });
 
@@ -12,25 +12,9 @@ describe("TIER_COLOR", () => {
     expect(TIER_COLOR.S).toBe("#FFC60A");
   });
   it("모든 tier 에 컬러가 있다", () => {
-    for (const t of STAT_TIERS) {
+    for (const t of STATS_TIERS) {
       expect(TIER_COLOR[t]).toMatch(/^#[0-9A-F]{6}$/i);
     }
-  });
-});
-
-describe("parseTier", () => {
-  it("S/A/B/C/D 를 그대로 반환", () => {
-    expect(parseTier("S")).toBe("S");
-    expect(parseTier("A")).toBe("A");
-    expect(parseTier("D")).toBe("D");
-  });
-  it("소문자도 정규화", () => {
-    expect(parseTier("b")).toBe("B");
-  });
-  it("알 수 없는 값은 D 로 fallback", () => {
-    expect(parseTier("F")).toBe("D");
-    expect(parseTier("foo")).toBe("D");
-    expect(parseTier(undefined)).toBe("D");
   });
 });
 

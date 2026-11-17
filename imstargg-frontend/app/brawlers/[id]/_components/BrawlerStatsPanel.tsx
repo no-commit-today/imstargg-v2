@@ -1,68 +1,83 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import {
-  DEFAULT_DATE_RANGE,
   DEFAULT_TIER_RANGE,
-  parseDateRange,
   parseTierRange,
   TIER_RANGE_LABELS,
 } from "@/domain/statistics/enums";
+import {
+  isRecentPatchDate,
+  resolvePatchDate,
+  type StatsPatch,
+} from "@/domain/statistics/patch";
 import { applySearchShallow } from "@/lib/shallowSearch";
 import {
-  DEFAULT_STATS_FILTER,
   useBrawlerStats,
   type BrawlerStatsInitial,
   type StatsFilter,
 } from "@/hooks/queries/useBrawlerStats";
-import { StatRangeSelectorView } from "@app/_components/statistics/StatRangeSelector";
+import { StatsFilterSelectorView } from "@app/_components/statistics/StatsFilterSelector";
+import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { PairStatsTable } from "./PairStatsTable";
 import { EnemyStatsTable } from "./EnemyStatsTable";
 import { TrioStatsTable } from "./TrioStatsTable";
 
-const DailyTrendChart = dynamic(
-  () => import("./DailyTrendChart").then((m) => m.DailyTrendChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="rounded-lg border border-[#D8DCE5] bg-white px-4 py-12 text-center text-sm text-[#5C6271]">
-        차트 불러오는 중…
-      </div>
-    ),
-  },
-);
-
 type Props = {
   brawlerId: number;
-  initial: BrawlerStatsInitial;
+  patches: StatsPatch[];
+  initial: BrawlerStatsInitial | null;
 };
 
-export function BrawlerStatsPanel({ brawlerId, initial }: Props) {
+export function BrawlerStatsPanel({ brawlerId, patches, initial }: Props) {
+  // 고를 패치가 없으면 통계를 요청하지 않는다.
+  if (patches.length === 0) {
+    return (
+      <section className="space-y-4">
+        <h2 className="section-title">통계</h2>
+        <StatsPreparing />
+      </section>
+    );
+  }
+  return <PatchStatsPanel brawlerId={brawlerId} patches={patches} initial={initial} />;
+}
+
+function PatchStatsPanel({ brawlerId, patches, initial }: Props) {
+  const recentPatchDate = patches[0].patchDate;
   // useSearchParams 대신 useState + popstate 동기화 — 정적 프리렌더에서
   // CSR bailout 없이 기본값 통계가 HTML 에 포함되게 한다.
-  const [filter, setFilter] = useState<StatsFilter>(DEFAULT_STATS_FILTER);
+  const [filter, setFilter] = useState<StatsFilter>({
+    tier: DEFAULT_TIER_RANGE,
+    patchDate: recentPatchDate,
+  });
 
   useEffect(() => {
     const sync = () => {
       const sp = new URLSearchParams(window.location.search);
       setFilter({
         tier: parseTierRange(sp.get("tier") ?? undefined),
-        date: parseDateRange(sp.get("date") ?? undefined),
+        patchDate: resolvePatchDate(patches, sp.get("patch")) ?? recentPatchDate,
       });
     };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
-  }, []);
+  }, [patches, recentPatchDate]);
 
-  const { daily, pair, trio, enemy } = useBrawlerStats(brawlerId, filter, initial);
+  const { pair, trio, enemy } = useBrawlerStats(brawlerId, filter, patches, initial ?? undefined);
+  // 보일 숫자가 없으면(미리 받은 통계가 없어 응답을 기다리거나 못 받았으면) 준비 안내를 보인다.
+  // 서버가 통계를 한꺼번에 받듯이 셋 중 하나라도 없으면 셋 모두 안내로 바꾼다.
+  const preparing = [pair, trio, enemy].some((q) => q.data === undefined);
+  // 필터를 바꾼 뒤 기다리는 동안은 앞 필터의 숫자(keepPreviousData)가 남는다.
+  // 새 라벨 아래 앞 숫자가 보이므로, 셋 중 하나라도 앞 숫자면 표 전체를 흐리게 둔다.
+  const showingPrevious = [pair, trio, enemy].some((q) => q.isPlaceholderData);
 
   function handleFilterChange(next: StatsFilter) {
     setFilter(next);
     applySearchShallow({
       tier: next.tier === DEFAULT_TIER_RANGE ? null : next.tier,
-      date: next.date === DEFAULT_DATE_RANGE ? null : next.date,
+      patch: isRecentPatchDate(patches, next.patchDate) ? null : next.patchDate,
+      date: null,
     });
   }
 
@@ -75,18 +90,25 @@ export function BrawlerStatsPanel({ brawlerId, initial }: Props) {
             {TIER_RANGE_LABELS[filter.tier]} 기준
           </p>
         </div>
-        <StatRangeSelectorView
+        <StatsFilterSelectorView
           tier={filter.tier}
-          date={filter.date}
+          patchDate={filter.patchDate}
+          patches={patches}
           onSelect={handleFilterChange}
         />
       </div>
-      <DailyTrendChart items={daily.data ?? []} />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <PairStatsTable items={pair.data ?? []} />
-        <EnemyStatsTable items={enemy.data ?? []} />
-        <TrioStatsTable items={trio.data ?? []} />
-      </div>
+      {preparing ? (
+        <StatsPreparing />
+      ) : (
+        <div
+          aria-busy={showingPrevious}
+          className={`grid grid-cols-1 gap-3 lg:grid-cols-2${showingPrevious ? " opacity-55" : ""}`}
+        >
+          <PairStatsTable items={pair.data ?? []} />
+          <EnemyStatsTable items={enemy.data ?? []} />
+          <TrioStatsTable items={trio.data ?? []} />
+        </div>
+      )}
     </section>
   );
 }

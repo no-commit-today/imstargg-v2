@@ -62,6 +62,7 @@ export const queryKeys = {
     ["live-search", kind, query] as const,
   statistics: {
     all: ["statistics"] as const,
+    patches: () => [...queryKeys.statistics.all, "patches"] as const,
     brawlerResult: (params: Record<string, unknown>) =>
       [...queryKeys.statistics.all, "brawler-result", params] as const,
     brawlerRank: (params: Record<string, unknown>) =>
@@ -72,12 +73,6 @@ export const queryKeys = {
       [...queryKeys.statistics.all, "trio-result", params] as const,
     enemyResult: (params: Record<string, unknown>) =>
       [...queryKeys.statistics.all, "enemy-result", params] as const,
-    pairRanking: (params: Record<string, unknown>) =>
-      [...queryKeys.statistics.all, "pair-ranking", params] as const,
-    trioRanking: (params: Record<string, unknown>) =>
-      [...queryKeys.statistics.all, "trio-ranking", params] as const,
-    daily: (params: Record<string, unknown>) =>
-      [...queryKeys.statistics.all, "daily", params] as const,
     itemOwnership: (params: Record<string, unknown>) =>
       [...queryKeys.statistics.all, "item-ownership", params] as const,
   },

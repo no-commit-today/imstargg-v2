@@ -6,6 +6,4 @@ data class BrawlerTrioResultStatisticsItemResponse(
     val battleCount: Long,
     val pickRate: Double,
     val winRate: Double,
-    val tierScore: Int,
-    val tier: String,
 )

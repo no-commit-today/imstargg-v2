@@ -2,49 +2,60 @@ package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
+import com.imstargg.core.batch.domain.statistics.statsResultBattleWithDuplicateBrawler
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 
 class BrawlerPairBattleResultPatchStatsAggregatorTest {
     @Test
-    fun `2명 팀에서 정렬 쌍 1개를 생성한다`() {
+    fun `2명 팀은 방향이 다른 줄 2개를 만든다`() {
         val counts = aggregate(listOf(statsPlayer(2), statsPlayer(1)))
 
-        assertThat(counts).hasSize(1)
-        assertThat(counts.single().keys).containsExactly("TROPHY_1000_PLUS", 1L, 2L)
+        assertThat(counts.map { it.keys }).containsExactlyInAnyOrder(
+            listOf("TROPHY_1000_PLUS", 1L, 2L),
+            listOf("TROPHY_1000_PLUS", 2L, 1L),
+        )
     }
 
     @Test
-    fun `3명 팀은 정렬 쌍 3개를 만든다`() {
+    fun `3명 팀은 X 마다 짝 둘, 줄 6개를 만든다`() {
         val counts = aggregate(listOf(statsPlayer(3), statsPlayer(1), statsPlayer(2)))
 
-        assertThat(counts.map { it.keys[1] to it.keys[2] }).containsExactlyInAnyOrder(1L to 2L, 1L to 3L, 2L to 3L)
+        assertThat(counts.map { it.keys[1] to it.keys[2] }).containsExactlyInAnyOrder(
+            1L to 2L,
+            1L to 3L,
+            2L to 1L,
+            2L to 3L,
+            3L to 1L,
+            3L to 2L,
+        )
     }
 
     @Test
-    fun `5명 팀에서 정렬 쌍 10개를 생성한다`() {
+    fun `5명 팀은 줄 20개를 만든다`() {
         val counts = aggregate((1..5).map { statsPlayer(it) })
 
-        assertThat(counts).hasSize(10)
+        assertThat(counts).hasSize(20)
         assertThat(counts.map { it.keys[1] to it.keys[2] }).doesNotHaveDuplicates()
     }
 
     @Test
-    fun `팀원이 1명이면 쌍을 만들지 않는다`() {
+    fun `팀원이 1명이면 줄을 만들지 않는다`() {
         assertThat(aggregate(listOf(statsPlayer(1)))).isEmpty()
     }
 
     @Test
-    fun `티어는 두 멤버 trophies 의 최솟값으로 정한다`() {
+    fun `티어 구간은 X 본인 trophies 로 정한다`() {
         val counts = aggregate(listOf(statsPlayer(1, 3000), statsPlayer(2, 1000), statsPlayer(3, 2500)))
 
-        assertThat(counts).hasSize(4)
-        assertThat(counts.tiersOf(1, 2)).containsExactly("TROPHY_1000_PLUS")
-        assertThat(counts.tiersOf(2, 3)).containsExactly("TROPHY_1000_PLUS")
-        assertThat(counts.tiersOf(1, 3)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS")
+        assertThat(counts).hasSize(12)
+        assertThat(counts.tiersOf(1, 2)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+        assertThat(counts.tiersOf(2, 1)).containsExactly("TROPHY_1000_PLUS")
+        assertThat(counts.tiersOf(3, 2)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS")
     }
 
     @Test
@@ -52,14 +63,17 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(listOf(listOf(statsPlayer(1)), listOf(statsPlayer(11), statsPlayer(12)))))
 
-        assertThat(sut.toCounts()).containsExactly(
+        assertThat(sut.toCounts()).containsExactlyInAnyOrder(
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 11L, 12L), listOf(0L, 1L, 0L, 1L)),
+            PatchStatsCount(listOf("TROPHY_1000_PLUS", 12L, 11L), listOf(0L, 1L, 0L, 1L)),
         )
     }
 
     @Test
     fun `아군 팀은 전투 결과 그대로 집계한다`() {
-        assertThat(aggregate(listOf(statsPlayer(1), statsPlayer(2))).single().counts).containsExactly(1L, 0L, 0L, 1L)
+        val counts = aggregate(listOf(statsPlayer(1), statsPlayer(2)))
+
+        assertThat(counts.map { it.counts }).containsExactly(listOf(1L, 0L, 0L, 1L), listOf(1L, 0L, 0L, 1L))
     }
 
     @Test
@@ -69,7 +83,8 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 1))
         sut.aggregate(statsResultBattle(teams, result = BattleResult.DEFEAT.code, eventBrawlStarsId = 2, battleKey = "other"))
 
-        assertThat(sut.toCounts().single().counts).containsExactly(1L, 1L, 0L, 2L)
+        val counts = sut.toCounts()
+        assertThat(counts.map { it.counts }).containsExactly(listOf(1L, 1L, 0L, 2L), listOf(1L, 1L, 0L, 2L))
     }
 
     @Test
@@ -81,7 +96,17 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
             statsResultBattle(teams, battleKey = "other", battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant()),
         )
 
-        assertThat(sut.toCounts().single().counts).containsExactly(2L, 0L, 0L, 2L)
+        val counts = sut.toCounts()
+        assertThat(counts.map { it.counts }).containsExactly(listOf(2L, 0L, 0L, 2L), listOf(2L, 0L, 0L, 2L))
+    }
+
+    @Test
+    fun `같은 팀에 중복된 브롤러가 있으면 전투 id 를 담아 실패한다`() {
+        val battle = statsResultBattleWithDuplicateBrawler(id = 7L, teamSize = 2)
+
+        assertThatThrownBy { BrawlerPairBattleResultPatchStatsAggregator().aggregate(battle) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("battleId=7")
     }
 
     private fun aggregate(players: List<StatsBattleEntityTeamPlayer>): List<PatchStatsCount> =
@@ -90,7 +115,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
             .toCounts()
 
     private fun List<PatchStatsCount>.tiersOf(
-        brawler1: Long,
-        brawler2: Long,
-    ): List<Any> = filter { it.keys[1] == brawler1 && it.keys[2] == brawler2 }.map { it.keys[0] }
+        brawler: Long,
+        pairBrawler: Long,
+    ): List<Any> = filter { it.keys[1] == brawler && it.keys[2] == pairBrawler }.map { it.keys[0] }
 }

@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { toPlayerBrawlerStat, toPlayerBrawlerRoleStat } from "@/domain/statistics/player";
+import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
 import type {
   PlayerBrawlerStatisticsItemResponse,
   PlayerBrawlerRoleStatisticsItemResponse,
 } from "@/api/types";
 
-describe("toPlayerBrawlerStat", () => {
+describe("toPlayerBrawlerStatsItem", () => {
   it("brawler 정보와 결과 카운트를 매핑한다", () => {
     const dto: PlayerBrawlerStatisticsItemResponse = {
       brawler: {
@@ -21,7 +21,7 @@ describe("toPlayerBrawlerStat", () => {
       drawCount: 5,
       winRate: 0.6,
     };
-    const result = toPlayerBrawlerStat(dto);
+    const result = toPlayerBrawlerStatsItem(dto);
     expect(result.brawler?.id).toBe(1);
     expect(result.brawler?.name).toBe("샐리");
     expect(result.totalBattleCount).toBe(100);
@@ -37,12 +37,12 @@ describe("toPlayerBrawlerStat", () => {
       drawCount: 0,
       winRate: 0.5,
     };
-    const result = toPlayerBrawlerStat(dto);
+    const result = toPlayerBrawlerStatsItem(dto);
     expect(result.brawler).toBeNull();
   });
 });
 
-describe("toPlayerBrawlerRoleStat", () => {
+describe("toPlayerBrawlerRoleStatsItem", () => {
   it("role 과 결과 카운트를 매핑한다", () => {
     const dto: PlayerBrawlerRoleStatisticsItemResponse = {
       role: "TANK",
@@ -52,7 +52,7 @@ describe("toPlayerBrawlerRoleStat", () => {
       drawCount: 0,
       winRate: 0.6,
     };
-    const result = toPlayerBrawlerRoleStat(dto);
+    const result = toPlayerBrawlerRoleStatsItem(dto);
     expect(result.role).toBe("TANK");
     expect(result.winRate).toBe(0.6);
   });

@@ -81,13 +81,13 @@ class PatchStatsTaskTest(
     private val pairTable =
         PatchStatsTable(
             name = "brawler_pair_battle_result_stats",
-            keyColumns = listOf("tier_range", "brawler1_brawlstars_id", "brawler2_brawlstars_id"),
+            keyColumns = listOf("tier_range", "brawler_brawlstars_id", "pair_brawler_brawlstars_id"),
             countColumns = listOf("victory_count", "defeat_count", "draw_count", "total_count"),
         )
     private val trioTable =
         PatchStatsTable(
             name = "brawler_trio_battle_result_stats",
-            keyColumns = listOf("tier_range", "brawler1_brawlstars_id", "brawler2_brawlstars_id", "brawler3_brawlstars_id"),
+            keyColumns = listOf("tier_range", "brawler_brawlstars_id", "pair_brawler1_brawlstars_id", "pair_brawler2_brawlstars_id"),
             countColumns = listOf("victory_count", "defeat_count", "draw_count", "total_count"),
         )
 
@@ -367,7 +367,7 @@ class PatchStatsTaskTest(
         saveResult(LocalDate.of(2026, 11, 13))
         task().execute(aggregations.brawlerBattleResult)
         patchJpaRepository.save(
-            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(LocalDate.of(2026, 11, 12), null) },
+            patchJpaRepository.findById(patch1111).orElseThrow().apply { update(LocalDate.of(2026, 11, 12), "") },
         )
         saveResult(LocalDate.of(2026, 11, 14))
         val checkpointsBefore = listOf(patch1103, patch1111).map { resultCheckpointOf(it).snapshot() }
@@ -514,6 +514,77 @@ class PatchStatsTaskTest(
         assertThat(checkpointOf(StatsType.BRAWLER_TRIO_BATTLE_RESULT, patch1111).lastReadBattleId).isEqualTo(savedResults.last().id)
     }
 
+    @Test
+    fun `2인은 X 를 브롤러 컬럼에, 짝을 짝 컬럼에 쓴다`() {
+        // given: 수집자 팀은 브롤러 1(1000)·2(2500)·3(3000) 이다. 티어 구간은 X 본인 트로피로 정해
+        // (3, 1) 과 (1, 3) 의 줄이 다르므로, 정의의 두 컬럼이 맞바뀌면 따로 적은 pairTable 로 읽은 값이 어긋난다.
+        val (patch1103, _) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 4), collectorTeam = listOf(1000, 2500, 3000))
+        // 상한 id 는 최근 8일의 원본에서 찾으므로 그 안의 전투를 하나 둔다(11-11 패치로 간다).
+        saveResult(LocalDate.of(2026, 11, 13))
+
+        // when
+        task().execute(aggregations.brawlerPairBattleResult)
+
+        // then
+        val actual =
+            assertStats(
+                statsType = StatsType.BRAWLER_PAIR_BATTLE_RESULT,
+                table = pairTable,
+                aggregator = BrawlerPairBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patch1103,
+                range = range1103,
+            )
+        assertThat(actual.pairTiersOf(brawler = 3, pairBrawler = 1))
+            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+        assertThat(actual.pairTiersOf(brawler = 1, pairBrawler = 3)).containsExactly("TROPHY_1000_PLUS")
+    }
+
+    @Test
+    fun `3인은 X 를 브롤러 컬럼에, 짝 둘을 작은 id 부터 짝1·짝2 컬럼에 쓴다`() {
+        // given: 수집자 팀은 브롤러 1(1000)·2(2500)·3(3000) 이다. 티어 구간은 X 본인 트로피로 정해
+        // (3, 1, 2) 와 (1, 2, 3) 의 줄이 다르고 짝은 작은 id 가 짝1 이므로, 정의의 컬럼이 맞바뀌면(브롤러와 짝1, 또는 짝1 과 짝2)
+        // 따로 적은 trioTable 로 읽은 값이 어긋난다.
+        val (patch1103, _) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 4), collectorTeam = listOf(1000, 2500, 3000))
+        // 상한 id 는 최근 8일의 원본에서 찾으므로 그 안의 전투를 하나 둔다(11-11 패치로 간다).
+        saveResult(LocalDate.of(2026, 11, 13))
+
+        // when
+        task().execute(aggregations.brawlerTrioBattleResult)
+
+        // then
+        val actual =
+            assertStats(
+                statsType = StatsType.BRAWLER_TRIO_BATTLE_RESULT,
+                table = trioTable,
+                aggregator = BrawlerTrioBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patch1103,
+                range = range1103,
+            )
+        assertThat(actual.trioTiersOf(brawler = 3, pairBrawler1 = 1, pairBrawler2 = 2))
+            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+        assertThat(actual.trioTiersOf(brawler = 1, pairBrawler1 = 2, pairBrawler2 = 3)).containsExactly("TROPHY_1000_PLUS")
+    }
+
+    /** 2인 통계에서 (브롤러, 짝) 줄의 티어 구간들. 키는 pairTable 의 컬럼 순서(티어 구간, 브롤러, 짝)다. */
+    private fun Map<List<String>, List<Long>>.pairTiersOf(
+        brawler: Long,
+        pairBrawler: Long,
+    ): List<String> = keys.filter { it[1] == brawler.toString() && it[2] == pairBrawler.toString() }.map { it[0] }
+
+    /** 3인 통계에서 (브롤러, 짝1, 짝2) 줄의 티어 구간들. 키는 trioTable 의 컬럼 순서(티어 구간, 브롤러, 짝1, 짝2)다. */
+    private fun Map<List<String>, List<Long>>.trioTiersOf(
+        brawler: Long,
+        pairBrawler1: Long,
+        pairBrawler2: Long,
+    ): List<String> =
+        keys
+            .filter { it[1] == brawler.toString() && it[2] == pairBrawler1.toString() && it[3] == pairBrawler2.toString() }
+            .map { it[0] }
+
     /** [assertStats] 에 더해 통계 줄이 실제로 있는지(빈 것끼리 같아 통과하지 않는지) 본다. */
     private fun <TBattle : BaseStatsBattleEntity> assertTable(
         statsType: StatsType,
@@ -587,20 +658,21 @@ class PatchStatsTaskTest(
     ): StatsCheckpointEntity = checkpointJpaRepository.findAllByStatsType(statsType).single { it.brawlStarsPatchId == patchId }
 
     private fun savePatches(vararg patchDates: LocalDate): List<Long> =
-        patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, null)).id!! }
+        patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, "")).id!! }
 
-    /** 3대3 결과형 전투. 상대는 2000 이상이라 봇 전투가 아니다. */
+    /** 3대3 결과형 전투. 수집자 팀 트로피는 collectorTeam(기본은 셋 모두 trophies)이다. 상대는 2000 이상이라 봇 전투가 아니다. */
     private fun saveResult(
         date: LocalDate,
         createdAt: Instant = defaultCreatedAt,
         trophies: Int = 1500,
         result: String = BattleResult.VICTORY.code,
         battleAt: Instant = noonOf(date),
+        collectorTeam: List<Int> = List(3) { trophies },
     ): StatsResultBattleEntity {
         check(battleAt.atZone(KOREA_ZONE).toLocalDate() == date)
         val battle =
             threeVsThree(
-                collectorTeam = List(3) { trophies },
+                collectorTeam = collectorTeam,
                 opponents = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",

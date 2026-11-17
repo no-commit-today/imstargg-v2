@@ -7,6 +7,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTe
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
+import org.springframework.test.util.ReflectionTestUtils
 import java.time.Instant
 import java.time.OffsetDateTime
 
@@ -59,6 +60,22 @@ internal fun statsResultBattle(
         starPlayerBrawlStarsTag = starPlayerBrawlStarsTag,
         result = result,
     )
+
+/**
+ * DB 에서 읽은 것처럼 id 가 있고 한 팀([teamSize] 명)에 같은 브롤러가 둘 든 결과 전투.
+ * JPA 가 읽을 때는 생성자 검증(BaseStatsBattleEntity init)이 돌지 않아 이런 전투가 집계기까지 온다.
+ * 생성자로는 만들 수 없어, 검증을 지난 뒤 팀의 마지막 플레이어를 1번 브롤러로 바꾼다.
+ */
+internal fun statsResultBattleWithDuplicateBrawler(
+    id: Long,
+    teamSize: Int,
+): StatsResultBattleEntity {
+    val team = (1..teamSize).map { statsPlayer(it) }.toMutableList()
+    val battle = statsResultBattle(listOf(team))
+    ReflectionTestUtils.setField(battle, "id", id)
+    team[teamSize - 1] = statsPlayer(1, tag = "#TAG$teamSize")
+    return battle
+}
 
 /** 위와 같은 고정값, mode "soloShowdown". */
 internal fun statsRankBattle(

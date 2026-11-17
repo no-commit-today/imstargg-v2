@@ -6,7 +6,6 @@ import com.imstargg.core.domain.statistics.BrawlerRankStatistics
 import com.imstargg.core.enums.StatsTierRange
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Repository
-import java.time.LocalDate
 
 /**
  * 주의: @Cacheable 메서드에 파라미터를 추가/삭제하면 key 표현식도 함께 갱신할 것 —
@@ -18,19 +17,17 @@ class BattleRankStatisticsRepositoryWithCache(
 ) {
     @Cacheable(
         cacheNames = [CacheNames.STATISTICS],
-        key = "'v1:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #startDate + ':' + #endDate",
+        key = "'v2:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
         sync = true,
     )
     fun findBrawlerRankStatistics(
         eventId: BrawlStarsId,
         tierRange: StatsTierRange,
-        startDate: LocalDate,
-        endDate: LocalDate,
+        patchId: Long,
     ): BrawlerRankStatistics =
         battleRankStatisticsRepository.findBrawlerRankStatistics(
             eventId = eventId,
             tierRange = tierRange,
-            startDate = startDate,
-            endDate = endDate,
+            patchId = patchId,
         )
 }

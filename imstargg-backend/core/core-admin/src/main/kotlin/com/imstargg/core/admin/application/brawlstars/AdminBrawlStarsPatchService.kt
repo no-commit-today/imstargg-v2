@@ -84,9 +84,10 @@ class AdminBrawlStarsPatchService(
         }
     }
 
-    private fun normalizeMemo(memo: String?): String? {
-        val normalized = memo?.trim()?.takeIf { it.isNotEmpty() }
-        if (normalized != null && normalized.length > MEMO_MAX_LENGTH) {
+    /** 메모가 없거나 비어 있으면 빈 문자열로 저장한다(컬럼은 not null). */
+    private fun normalizeMemo(memo: String?): String {
+        val normalized = memo.orEmpty().trim()
+        if (normalized.length > MEMO_MAX_LENGTH) {
             throw badRequest("메모는 ${MEMO_MAX_LENGTH}자 이하로 적어 주세요.")
         }
         return normalized

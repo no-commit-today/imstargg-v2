@@ -11,16 +11,16 @@ import type {
   BrawlPassSeasonResponse,
   SoloRankSeasonResponse,
 } from "@/api/types";
-import type { PlayerStatBattleType } from "@/hooks/queries/usePlayerStatistics";
+import type { PlayerStatsBattleType } from "@/hooks/queries/usePlayerStatistics";
 
-const TOGGLE_OPTIONS: { value: PlayerStatBattleType; label: string }[] = [
+const TOGGLE_OPTIONS: { value: PlayerStatsBattleType; label: string }[] = [
   { value: "RANKED", label: "트로피전" },
   { value: "SOLO_RANKED", label: "경쟁전" },
 ];
 
 interface Props {
-  battleType: PlayerStatBattleType;
-  onBattleTypeChange: (v: PlayerStatBattleType) => void;
+  battleType: PlayerStatsBattleType;
+  onBattleTypeChange: (v: PlayerStatsBattleType) => void;
   brawlPassSeasons: BrawlPassSeasonResponse[];
   soloRankSeasons: SoloRankSeasonResponse[];
   brawlPassSeasonNumber: number | null;

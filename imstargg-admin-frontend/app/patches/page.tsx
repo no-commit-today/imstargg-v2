@@ -41,6 +41,7 @@ export default function PatchesPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입 시 목록을 불러온다
     load();
   }, [load]);
 
@@ -90,7 +91,7 @@ export default function PatchesPage() {
               {data.patches.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell>{p.patchDate}</TableCell>
-                  <TableCell>{p.memo ?? "-"}</TableCell>
+                  <TableCell>{p.memo || "-"}</TableCell>
                   <TableCell>
                     <PatchFormDialog
                       patch={p}

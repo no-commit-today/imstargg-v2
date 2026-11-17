@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Swords } from "lucide-react";
-import type { EnemyResultStat } from "@/domain/statistics/types";
+import type { EnemyResultStatsItem } from "@/domain/statistics/types";
 import {
   type ResultStatsSortBy,
   type SortOrder,
@@ -15,10 +15,10 @@ import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import {
   CountCell,
   PercentCell,
-} from "@app/_components/statistics/StatNumberCell";
+} from "@app/_components/statistics/StatsNumberCell";
 
 type Props = {
-  items: EnemyResultStat[];
+  items: EnemyResultStatsItem[];
   initialSort?: ResultStatsSortBy;
   initialOrder?: SortOrder;
 };

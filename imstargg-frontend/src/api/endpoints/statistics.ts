@@ -4,13 +4,11 @@ import type {
   BrawlerItemOwnershipStatisticsResponse,
   BrawlerPairResultStatisticsItemResponse,
   BrawlerRankStatisticsResponse,
-  BrawlerResultDailyStatisticsResponse,
   BrawlerResultStatisticsResponse,
   BrawlerTrioResultStatisticsItemResponse,
   BrawlerTrophyRangeDto,
-  ComboResultRankingItemResponse,
   ListResponse,
-  StatsDateRangeDto,
+  StatisticsPatchResponse,
   StatsTierRangeDto,
 } from "@/api/types";
 
@@ -26,43 +24,32 @@ function buildQuery(params: object): string {
 
 export interface BrawlerResultParams {
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  patchDate: string;
   eventId?: number;
 }
 
 export interface BrawlerRankParams {
   eventId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  patchDate: string;
 }
 
 export interface PairResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  patchDate: string;
 }
 
 export interface TrioResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  patchDate: string;
 }
 
 export interface EnemyResultParams {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
-}
-
-export interface ComboRankingParams {
-  tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
-}
-
-export interface DailyParams {
-  brawlerId: number;
-  tierRange: StatsTierRangeDto;
-  dateRange: StatsDateRangeDto;
+  patchDate: string;
 }
 
 export interface ItemOwnershipParams {
@@ -71,6 +58,9 @@ export interface ItemOwnershipParams {
 }
 
 export const statisticsApi = {
+  patches: (opts?: FetchOpts) =>
+    apiFetch<ListResponse<StatisticsPatchResponse>>("/v1/statistics/patches", opts),
+
   brawlerResult: (p: BrawlerResultParams, opts?: FetchOpts) =>
     apiFetch<BrawlerResultStatisticsResponse>(
       `/v1/statistics/brawler/result${buildQuery(p)}`,
@@ -98,24 +88,6 @@ export const statisticsApi = {
   enemyResult: (p: EnemyResultParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerEnemyResultStatisticsItemResponse>>(
       `/v1/statistics/brawler/enemy/result${buildQuery(p)}`,
-      opts,
-    ),
-
-  pairRanking: (p: ComboRankingParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<ComboResultRankingItemResponse>>(
-      `/v1/statistics/pair/result${buildQuery(p)}`,
-      opts,
-    ),
-
-  trioRanking: (p: ComboRankingParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<ComboResultRankingItemResponse>>(
-      `/v1/statistics/trio/result${buildQuery(p)}`,
-      opts,
-    ),
-
-  daily: (p: DailyParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<BrawlerResultDailyStatisticsResponse>>(
-      `/v1/statistics/brawler/result/daily${buildQuery(p)}`,
       opts,
     ),
 
