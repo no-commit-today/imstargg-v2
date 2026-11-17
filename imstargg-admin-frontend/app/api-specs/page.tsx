@@ -32,6 +32,7 @@ export default function ApiSpecListPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입 시 목록을 불러온다
     load();
   }, [load]);
 

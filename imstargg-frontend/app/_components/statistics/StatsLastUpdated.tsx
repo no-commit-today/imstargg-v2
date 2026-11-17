@@ -9,6 +9,7 @@ import { formatRelativeTime } from "@/lib/relativeTime";
  */
 export function StatsLastUpdated({ lastBattleAt }: { lastBattleAt: string }) {
   const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- 하이드레이션 뒤에만 그리려고 마운트를 표시한다
   useEffect(() => setMounted(true), []);
 
   if (!mounted) return null;
