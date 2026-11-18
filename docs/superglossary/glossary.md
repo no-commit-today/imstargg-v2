@@ -233,6 +233,7 @@
 | 필요 | required |  |  | 필요 조건(클럽 가입 필요 트로피) |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
+| 현재 | current |  |  | 지금 시점의 값(currentWinStreak·현재 경쟁전 랭크). 최고·역대와 구분한다 |
 | 확인 | check |  |  | 운영자가 피드백을 봤는지. 관리자 화면은 '체크' |
 | 확장자 | extension | ext |  | 파일 확장자 |
 | 회장 | president |  |  | 클럽 직책 값 PRESIDENT |
