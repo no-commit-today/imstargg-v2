@@ -573,16 +573,6 @@ create table if not exists battle_event_rotation_item
 );
 create index if not exists ix_battle_event_rotation_item__battle_event_rotation_id on battle_event_rotation_item (battle_event_rotation_id);
 
-create table if not exists battle_event_solo_rank_event
-(
-    battle_event_solo_rank_event_id bigint generated always as identity primary key,
-    solo_rank_season_key            varchar(45)  not null,
-    event_brawlstars_id             bigint       not null,
-    created_at                      timestamptz  not null default now(),
-    updated_at                      timestamptz  not null default now()
-);
-create unique index if not exists uk_battle_event_solo_rank_event__1 on battle_event_solo_rank_event (solo_rank_season_key, event_brawlstars_id);
-
 create table if not exists battle_event_ranked_event
 (
     battle_event_ranked_event_id bigint generated always as identity primary key,

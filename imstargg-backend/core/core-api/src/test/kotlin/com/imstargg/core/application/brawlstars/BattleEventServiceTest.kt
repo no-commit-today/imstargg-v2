@@ -9,10 +9,10 @@ import com.imstargg.core.error.ErrorType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventEntity
-import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventSoloRankEventEntity
+import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventSoloRankEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.repository.MessageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventEntityFixture.Companion.aBattleEventEntity
@@ -35,7 +35,7 @@ class BattleEventServiceTest(
     private val cleanUp: CleanUp,
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
-    private val battleEventSoloRankEventJpaRepository: BattleEventSoloRankEventJpaRepository,
+    private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
     private val messageJpaRepository: MessageJpaRepository,
     private val cacheManager: CacheManager,
 ) : CoreApiContextTest() {
@@ -47,10 +47,10 @@ class BattleEventServiceTest(
     }
 
     companion object {
-        /** 경쟁전 시즌 `2-1`(2025-07-17 ~ 2025-08-20) 구간의 시각. */
+        /** 경쟁전 시즌 35(2025-07-17 ~ 2025-08-20) 구간의 시각. */
         val NOW: OffsetDateTime = OffsetDateTime.parse("2025-08-01T12:00:00+09:00")
-        const val CURRENT_SEASON_KEY = "2-1"
-        const val PAST_SEASON_KEY = "1-2"
+        const val CURRENT_SEASON_ID = 35
+        const val PAST_SEASON_ID = 32
     }
 
     @BeforeEach
@@ -164,22 +164,22 @@ class BattleEventServiceTest(
     }
 
     @Test
-    fun `getSoloRankEvents 는 현재 시즌에 등록된 이벤트가 없으면 빈 리스트를 반환한다`() {
+    fun `getRankedEvents 는 현재 시즌에 등록된 이벤트가 없으면 빈 리스트를 반환한다`() {
         // when
-        val result = sut.getSoloRankEvents()
+        val result = sut.getRankedEvents()
 
         // then
         assertThat(result).isEmpty()
     }
 
     @Test
-    fun `getSoloRankEvents 는 seasonKey 가 없으면 현재 시즌 이벤트를 반환한다`() {
+    fun `getRankedEvents 는 seasonId 가 없으면 현재 시즌 이벤트를 반환한다`() {
         // given
-        saveSoloRankEvent(seasonKey = CURRENT_SEASON_KEY, eventBrawlStarsId = 15_000_101L)
-        saveSoloRankEvent(seasonKey = PAST_SEASON_KEY, eventBrawlStarsId = 15_000_102L)
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_101L)
+        saveRankedEvent(seasonId = PAST_SEASON_ID, eventBrawlStarsId = 15_000_102L)
 
         // when
-        val result = sut.getSoloRankEvents()
+        val result = sut.getRankedEvents()
 
         // then
         assertThat(result).hasSize(1)
@@ -187,13 +187,13 @@ class BattleEventServiceTest(
     }
 
     @Test
-    fun `getSoloRankEvents 는 seasonKey 로 과거 시즌 이벤트를 반환한다`() {
+    fun `getRankedEvents 는 seasonId 로 과거 시즌 이벤트를 반환한다`() {
         // given
-        saveSoloRankEvent(seasonKey = CURRENT_SEASON_KEY, eventBrawlStarsId = 15_000_101L)
-        saveSoloRankEvent(seasonKey = PAST_SEASON_KEY, eventBrawlStarsId = 15_000_102L)
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_101L)
+        saveRankedEvent(seasonId = PAST_SEASON_ID, eventBrawlStarsId = 15_000_102L)
 
         // when
-        val result = sut.getSoloRankEvents(PAST_SEASON_KEY)
+        val result = sut.getRankedEvents(PAST_SEASON_ID)
 
         // then
         assertThat(result).hasSize(1)
@@ -201,11 +201,11 @@ class BattleEventServiceTest(
     }
 
     @Test
-    fun `getSoloRankEvents 는 아직 오지 않은 시즌의 seasonKey 면 INVALID_REQUEST 예외가 발생한다`() {
+    fun `getRankedEvents 는 아직 오지 않은 시즌의 seasonId 면 INVALID_REQUEST 예외가 발생한다`() {
         // when
         val ex =
             catchThrowableOfType(CoreException::class.java) {
-                sut.getSoloRankEvents("2-2")
+                sut.getRankedEvents(CURRENT_SEASON_ID + 1)
             }
 
         // then
@@ -213,11 +213,11 @@ class BattleEventServiceTest(
     }
 
     @Test
-    fun `getSoloRankEvents 는 형식이 잘못된 seasonKey 면 INVALID_REQUEST 예외가 발생한다`() {
+    fun `getRankedEvents 는 V1 시즌의 seasonId 면 INVALID_REQUEST 예외가 발생한다`() {
         // when
         val ex =
             catchThrowableOfType(CoreException::class.java) {
-                sut.getSoloRankEvents("abc")
+                sut.getRankedEvents(30)
             }
 
         // then
@@ -225,19 +225,19 @@ class BattleEventServiceTest(
     }
 
     @Test
-    fun `getSoloRankEvents 는 시즌 번호가 비정상적으로 큰 seasonKey 도 즉시 INVALID_REQUEST 로 거부한다`() {
-        // when - SoloRankSeason.ofKey 였다면 목표 key 까지 next() 를 반복해 사실상 무한 루프가 되는 값
+    fun `getRankedEvents 는 비정상적으로 큰 seasonId 도 즉시 INVALID_REQUEST 로 거부한다`() {
+        // when
         val ex =
             catchThrowableOfType(CoreException::class.java) {
-                sut.getSoloRankEvents("999999999-1")
+                sut.getRankedEvents(Int.MAX_VALUE)
             }
 
         // then
         assertThat(ex.errorType).isEqualTo(ErrorType.INVALID_REQUEST)
     }
 
-    private fun saveSoloRankEvent(
-        seasonKey: String,
+    private fun saveRankedEvent(
+        seasonId: Int,
         eventBrawlStarsId: Long,
     ) {
         battleEventJpaRepository.save(
@@ -246,9 +246,9 @@ class BattleEventServiceTest(
                 .withMode(null)
                 .build(),
         )
-        battleEventSoloRankEventJpaRepository.save(
-            BattleEventSoloRankEventEntity(
-                soloRankSeasonKey = seasonKey,
+        battleEventRankedEventJpaRepository.save(
+            BattleEventRankedEventEntity(
+                rankedSeasonId = seasonId,
                 eventBrawlStarsId = eventBrawlStarsId,
             ),
         )

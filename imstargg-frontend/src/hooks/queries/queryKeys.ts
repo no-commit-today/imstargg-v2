@@ -56,7 +56,7 @@ export const queryKeys = {
   season: {
     all: ["season"] as const,
     brawlPass: () => [...queryKeys.season.all, "brawl-pass"] as const,
-    soloRank: () => [...queryKeys.season.all, "solo-rank"] as const,
+    ranked: () => [...queryKeys.season.all, "ranked"] as const,
   },
   liveSearch: (kind: string, query: string) =>
     ["live-search", kind, query] as const,

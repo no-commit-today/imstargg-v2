@@ -340,10 +340,8 @@ export interface BrawlPassSeasonResponse {
   endAt: string;
 }
 
-export interface SoloRankSeasonResponse {
-  key: string;
-  number: number;
-  month: number;
+export interface RankedSeasonResponse {
+  id: number;
   startAt: string;
   endAt: string;
 }

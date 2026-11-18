@@ -4,10 +4,10 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
-import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventSoloRankEventEntity
+import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventSoloRankEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -27,7 +27,7 @@ import java.time.OffsetDateTime
 class BattleEventSyncItemWriterTest(
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
-    private val battleEventSoloRankEventJpaRepository: BattleEventSoloRankEventJpaRepository,
+    private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val alertManager = mockk<AlertManager>(relaxUnitFun = true)
@@ -36,7 +36,7 @@ class BattleEventSyncItemWriterTest(
         BattleEventSyncItemWriter<StatsRankBattleEntity>(
             alertManager = alertManager,
             battleEventJpaRepository = battleEventJpaRepository,
-            battleEventSoloRankEventJpaRepository = battleEventSoloRankEventJpaRepository,
+            battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 
     @AfterEach
@@ -45,7 +45,7 @@ class BattleEventSyncItemWriterTest(
     }
 
     @Test
-    fun `경쟁전 배틀의 이벤트를 배틀 시점의 시즌 키로 저장한다`() {
+    fun `경쟁전 배틀의 이벤트를 배틀 시점의 시즌 id 로 저장한다`() {
         // given
         saveRegisteredEvent(EVENT_ID)
 
@@ -53,7 +53,7 @@ class BattleEventSyncItemWriterTest(
         sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1"))))
 
         // then
-        val saved = battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey(SEASON_2_1)
+        val saved = battleEventRankedEventJpaRepository.findAllByRankedSeasonId(SEASON_35)
         assertThat(saved.map { it.eventBrawlStarsId }).containsExactly(EVENT_ID)
     }
 
@@ -73,7 +73,7 @@ class BattleEventSyncItemWriterTest(
         )
 
         // then
-        val saved = battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey(SEASON_2_1)
+        val saved = battleEventRankedEventJpaRepository.findAllByRankedSeasonId(SEASON_35)
         assertThat(saved).hasSize(1)
     }
 
@@ -81,15 +81,15 @@ class BattleEventSyncItemWriterTest(
     fun `이미 등록된 시즌과 이벤트 조합은 다시 저장하지 않는다`() {
         // given
         saveRegisteredEvent(EVENT_ID)
-        battleEventSoloRankEventJpaRepository.save(
-            BattleEventSoloRankEventEntity(soloRankSeasonKey = SEASON_2_1, eventBrawlStarsId = EVENT_ID),
+        battleEventRankedEventJpaRepository.save(
+            BattleEventRankedEventEntity(rankedSeasonId = SEASON_35, eventBrawlStarsId = EVENT_ID),
         )
 
         // when
         sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1"))))
 
         // then
-        val saved = battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey(SEASON_2_1)
+        val saved = battleEventRankedEventJpaRepository.findAllByRankedSeasonId(SEASON_35)
         assertThat(saved).hasSize(1)
     }
 
@@ -102,38 +102,38 @@ class BattleEventSyncItemWriterTest(
         sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1", type = BattleType.RANKED.code))))
 
         // then
-        assertThat(battleEventSoloRankEventJpaRepository.findAll()).isEmpty()
+        assertThat(battleEventRankedEventJpaRepository.findAll()).isEmpty()
     }
 
     @Test
     fun `같은 이벤트라도 배틀 시점이 다른 시즌이면 시즌별로 저장한다`() {
-        // given - 시즌 1-1 의 마지막 시각과 시즌 1-2 의 첫 시각
+        // given - 시즌 31 의 마지막 시각과 시즌 32 의 첫 시각
         saveRegisteredEvent(EVENT_ID)
-        val season1m1EndAt = OffsetDateTime.parse("2025-04-16T18:00:00+09:00").toInstant()
-        val season1m2StartAt = OffsetDateTime.parse("2025-04-17T18:00:00+09:00").toInstant()
+        val season31EndAt = OffsetDateTime.parse("2025-04-16T18:00:00+09:00").toInstant()
+        val season32StartAt = OffsetDateTime.parse("2025-04-17T18:00:00+09:00").toInstant()
 
         // when
         sut.write(
             Chunk(
                 listOf(
-                    soloRankedBattle(battleKey = "battle-1", battleAt = season1m1EndAt),
-                    soloRankedBattle(battleKey = "battle-2", battleAt = season1m2StartAt),
+                    soloRankedBattle(battleKey = "battle-1", battleAt = season31EndAt),
+                    soloRankedBattle(battleKey = "battle-2", battleAt = season32StartAt),
                 ),
             ),
         )
 
         // then
-        assertThat(battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey("1-1"))
+        assertThat(battleEventRankedEventJpaRepository.findAllByRankedSeasonId(31))
             .extracting<Long> { it.eventBrawlStarsId }
             .containsExactly(EVENT_ID)
-        assertThat(battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey("1-2"))
+        assertThat(battleEventRankedEventJpaRepository.findAllByRankedSeasonId(32))
             .extracting<Long> { it.eventBrawlStarsId }
             .containsExactly(EVENT_ID)
     }
 
     @Test
     fun `시즌 사이 공백 구간의 배틀은 다음 시즌으로 귀속시킨다`() {
-        // given - 시즌 1-1 종료(04-16 18:00) 와 시즌 1-2 시작(04-17 18:00) 사이
+        // given - 시즌 31 종료(04-16 18:00) 와 시즌 32 시작(04-17 18:00) 사이
         saveRegisteredEvent(EVENT_ID)
         val betweenSeasons = OffsetDateTime.parse("2025-04-17T00:00:00+09:00").toInstant()
 
@@ -141,7 +141,7 @@ class BattleEventSyncItemWriterTest(
         sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1", battleAt = betweenSeasons))))
 
         // then
-        assertThat(battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey("1-2"))
+        assertThat(battleEventRankedEventJpaRepository.findAllByRankedSeasonId(32))
             .extracting<Long> { it.eventBrawlStarsId }
             .containsExactly(EVENT_ID)
     }
@@ -317,7 +317,7 @@ class BattleEventSyncItemWriterTest(
     private fun soloRankedBattle(
         battleKey: String,
         eventBrawlStarsId: Long = EVENT_ID,
-        battleAt: Instant = BATTLE_AT_SEASON_2_1,
+        battleAt: Instant = BATTLE_AT_SEASON_35,
         type: String = BattleType.SOLO_RANKED.code,
         eventMap: String = MAP_NAME,
         eventModeBrawlStarsId: Long = MODE_ID,
@@ -357,9 +357,9 @@ class BattleEventSyncItemWriterTest(
         private const val OTHER_EVENT_ID = 15_000_002L
         private const val MODE_ID = 1L
         private const val MAP_NAME = "Hard Rock Mine"
-        private const val SEASON_2_1 = "2-1"
+        private const val SEASON_35 = 35
 
-        /** 경쟁전 시즌 `2-1`(2025-07-17 ~ 2025-08-20) 구간의 시각. */
-        private val BATTLE_AT_SEASON_2_1: Instant = OffsetDateTime.parse("2025-08-01T12:00:00+09:00").toInstant()
+        /** 경쟁전 시즌 35(2025-07-17 ~ 2025-08-20) 구간의 시각. */
+        private val BATTLE_AT_SEASON_35: Instant = OffsetDateTime.parse("2025-08-01T12:00:00+09:00").toInstant()
     }
 }
