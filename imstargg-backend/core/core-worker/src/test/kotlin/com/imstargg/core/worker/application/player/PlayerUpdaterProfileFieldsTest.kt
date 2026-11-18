@@ -108,21 +108,18 @@ class PlayerUpdaterProfileFieldsTest(
         sut.update(createPlayerResponse(tag = tag), emptyList())
 
         val entity = playerRepository.findAll().single()
+        assertThat(entity.fameTierName).isEmpty()
         assertThat(entity.rankedRank.name).isEmpty()
         assertThat(entity.highestSeasonRankedRank.name).isEmpty()
         assertThat(entity.highestAllTimeRankedRank.name).isEmpty()
-        assertThat(
-            listOf(
-                entity.fame,
-                entity.rankedSeasonId,
-                entity.rankedRank.value,
-                entity.rankedElo,
-                entity.highestSeasonRankedRank.value,
-                entity.highestSeasonRankedElo,
-                entity.highestAllTimeRankedRank.value,
-                entity.highestAllTimeRankedElo,
-            ),
-        ).allMatch { it == 0 }
+        assertThat(entity.fame).isZero()
+        assertThat(entity.rankedSeasonId).isZero()
+        assertThat(entity.rankedRank.value).isZero()
+        assertThat(entity.rankedElo).isZero()
+        assertThat(entity.highestSeasonRankedRank.value).isZero()
+        assertThat(entity.highestSeasonRankedElo).isZero()
+        assertThat(entity.highestAllTimeRankedRank.value).isZero()
+        assertThat(entity.highestAllTimeRankedElo).isZero()
     }
 
     @Test
