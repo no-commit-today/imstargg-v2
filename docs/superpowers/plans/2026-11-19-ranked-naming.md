@@ -19,7 +19,7 @@
 - **스펙 8장(배포 순서)은 이 계획의 태스크가 아니다.** 운영 DB·클러스터·main 브랜치를 건드리지 않는다. push 와 PR 도 하지 않는다.
 - **백엔드 검사:** `imstargg-backend` 에서 `./gradlew ktlintFormat` 뒤 `./gradlew ktlintCheck`, 테스트는 `env -u SPRING_PROFILES_ACTIVE ./gradlew test`. 테스트 서브클래스에 `@Tag("context")` 를 붙이지 않는다.
 - **프론트 검사:** `imstargg-frontend` 에서 `pnpm typecheck`, `pnpm lint`, `pnpm test:run`. `pnpm` 이 "env: node: No such file" 로 죽으면 `/opt/homebrew/bin/pnpm` 을 쓴다.
-- **커밋:** Conventional Commits, 한국어 서술형. 메시지 끝에 `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` 를 붙인다. 커밋 시각은 손대지 않는다(사용자가 나중에 한 번에 옮긴다).
+- **커밋:** Conventional Commits, 한국어 서술형. 메시지 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 를 붙인다. 커밋 시각은 손대지 않는다(사용자가 나중에 한 번에 옮긴다).
 - **새 이름을 지을 때:** `docs/superglossary/glossary.md` 의 표준 영문과 먼저 대조한다.
 
 ## Review Focus
