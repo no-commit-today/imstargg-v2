@@ -84,8 +84,43 @@ class PlayerUpdaterProfileFieldsTest(
     }
 
     @Test
-    fun `기록 있던 플레이어가 기록 없는 응답을 받으면 0 과 빈 문자열로 돌아간다`() {
+    fun `기록 있던 플레이어가 경쟁전 기록 없는 응답을 받으면 랭크는 0 과 빈 문자열로 돌아가고 명성 등급은 그대로다`() {
         val tag = "#PROFILE2"
+        saveRankedPlayer(tag)
+
+        // 경쟁전 기록이 없는 계정도 명성 등급 이름은 내려준다
+        sut.update(createPlayerResponse(tag = tag, fameTierName = "GLOBAL FAME I"), emptyList())
+
+        val entity = playerRepository.findAll().single()
+        assertThat(entity.fameTierName).isEqualTo("GLOBAL FAME I")
+        assertThat(entity.rankedRank.name).isEmpty()
+        assertThat(entity.highestSeasonRankedRank.name).isEmpty()
+        assertThat(entity.highestAllTimeRankedRank.name).isEmpty()
+        assertThat(entity.fame).isZero()
+        assertThat(entity.rankedSeasonId).isZero()
+        assertThat(entity.rankedRank.value).isZero()
+        assertThat(entity.rankedElo).isZero()
+        assertThat(entity.highestSeasonRankedRank.value).isZero()
+        assertThat(entity.highestSeasonRankedElo).isZero()
+        assertThat(entity.highestAllTimeRankedRank.value).isZero()
+        assertThat(entity.highestAllTimeRankedElo).isZero()
+    }
+
+    @Test
+    fun `기록 있던 플레이어가 새 필드가 모두 빠진 응답을 받으면 명성 등급도 빈 문자열로 돌아간다`() {
+        val tag = "#PROFILE2B"
+        saveRankedPlayer(tag)
+
+        sut.update(createPlayerResponse(tag = tag, fameTierName = null), emptyList())
+
+        val entity = playerRepository.findAll().single()
+        assertThat(entity.fameTierName).isEmpty()
+        assertThat(entity.rankedRank.name).isEmpty()
+        assertThat(entity.rankedRank.value).isZero()
+        assertThat(entity.fame).isZero()
+    }
+
+    private fun saveRankedPlayer(tag: String) {
         sut.update(
             createPlayerResponse(
                 tag = tag,
@@ -104,22 +139,6 @@ class PlayerUpdaterProfileFieldsTest(
             ),
             emptyList(),
         )
-
-        sut.update(createPlayerResponse(tag = tag), emptyList())
-
-        val entity = playerRepository.findAll().single()
-        assertThat(entity.fameTierName).isEmpty()
-        assertThat(entity.rankedRank.name).isEmpty()
-        assertThat(entity.highestSeasonRankedRank.name).isEmpty()
-        assertThat(entity.highestAllTimeRankedRank.name).isEmpty()
-        assertThat(entity.fame).isZero()
-        assertThat(entity.rankedSeasonId).isZero()
-        assertThat(entity.rankedRank.value).isZero()
-        assertThat(entity.rankedElo).isZero()
-        assertThat(entity.highestSeasonRankedRank.value).isZero()
-        assertThat(entity.highestSeasonRankedElo).isZero()
-        assertThat(entity.highestAllTimeRankedRank.value).isZero()
-        assertThat(entity.highestAllTimeRankedElo).isZero()
     }
 
     @Test
