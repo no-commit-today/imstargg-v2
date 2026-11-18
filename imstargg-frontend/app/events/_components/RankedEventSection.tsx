@@ -1,7 +1,7 @@
 import type { BattleEvent } from "@/domain/event/types";
-import { SoloRankCard } from "./SoloRankCard";
+import { RankedEventCard } from "./RankedEventCard";
 
-export function SoloRankSection({ events }: { events: BattleEvent[] }) {
+export function RankedEventSection({ events }: { events: BattleEvent[] }) {
   if (events.length === 0) return null;
   return (
     <section className="space-y-4">
@@ -18,7 +18,7 @@ export function SoloRankSection({ events }: { events: BattleEvent[] }) {
       </header>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {events.map((e) => (
-          <SoloRankCard key={e.id} event={e} />
+          <RankedEventCard key={e.id} event={e} />
         ))}
       </div>
     </section>

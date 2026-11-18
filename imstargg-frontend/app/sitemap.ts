@@ -25,13 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let eventEntries: MetadataRoute.Sitemap = [];
   try {
-    const [rotation, soloRank] = await Promise.all([
+    const [rotation, ranked] = await Promise.all([
       eventApi.rotation({ next: { revalidate: 3600 } }),
-      eventApi.soloRank({ next: { revalidate: 3600 } }),
+      eventApi.rankedOrEmpty({ next: { revalidate: 3600 } }),
     ]);
     const ids = new Set<number>();
     for (const r of rotation.content) ids.add(r.event.id);
-    for (const e of soloRank.content) ids.add(e.id);
+    for (const e of ranked.content) ids.add(e.id);
     eventEntries = [...ids].map((id) => ({
       url: `${base}/events/${id}`,
       lastModified: now,

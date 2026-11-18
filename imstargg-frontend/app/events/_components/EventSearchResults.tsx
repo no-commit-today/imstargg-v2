@@ -1,7 +1,7 @@
 "use client";
 
 import type { BattleEvent } from "@/domain/event/types";
-import { SoloRankCard } from "./SoloRankCard";
+import { RankedEventCard } from "./RankedEventCard";
 
 interface Props {
   results: BattleEvent[] | undefined;
@@ -24,7 +24,7 @@ export function EventSearchResults({ results, loading }: Props) {
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {results.map((e) => (
-        <SoloRankCard key={e.id} event={e} />
+        <RankedEventCard key={e.id} event={e} />
       ))}
     </div>
   );

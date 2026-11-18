@@ -7,11 +7,11 @@ import { toBattleEvent } from "@/domain/event/mappers";
 import type { BattleEvent } from "@/domain/event/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 
-export function useSoloRankEvents(options?: { initialData?: BattleEvent[] }) {
+export function useRankedEvents(options?: { initialData?: BattleEvent[] }) {
   return useQuery({
-    queryKey: queryKeys.event.soloRank(),
+    queryKey: queryKeys.event.ranked(),
     queryFn: ({ signal }) =>
-      eventApi.soloRank({ signal }).then((r) => r.content.map(toBattleEvent)),
+      eventApi.ranked({ signal }).then((r) => r.content.map(toBattleEvent)),
     initialData: options?.initialData,
     staleTime: QUERY_STALE_TIME.SHORT,
   });

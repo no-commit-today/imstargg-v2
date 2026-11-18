@@ -16,13 +16,13 @@ type Params = { params: Promise<{ id: string }> };
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const [rotation, soloRank] = await Promise.all([
+  const [rotation, ranked] = await Promise.all([
     eventApi.rotation({ next: { revalidate: CACHE_SECONDS.SEO_REFERENCE } }),
-    eventApi.soloRank({ next: { revalidate: CACHE_SECONDS.SEO_REFERENCE } }),
+    eventApi.rankedOrEmpty({ next: { revalidate: CACHE_SECONDS.SEO_REFERENCE } }),
   ]);
   const ids = new Set<string>();
   for (const r of rotation.content) ids.add(String(r.event.id));
-  for (const e of soloRank.content) ids.add(String(e.id));
+  for (const e of ranked.content) ids.add(String(e.id));
   return [...ids].map((id) => ({ id }));
 }
 
