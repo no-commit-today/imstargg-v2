@@ -317,3 +317,44 @@ sealed class RankedSeason {
 - 마이그레이션 파일의 이름과 순번.
 - 창 동안의 모습을 만족하지 않는 화면이 있을 때 고치는 방법.
 - 릴리스 노트 문안. Breaking Changes, 마이그레이션, 롤백 절은 7·8장을 옮긴다.
+
+## 11. 릴리스 노트에 옮길 내용
+
+2.2-i 에서 계획에 넘긴 내용이다. 릴리스 노트에는 아래를 그대로 옮긴다. 이름 대응은 5장, 순서는 8장을 따른다.
+
+### Breaking Changes (API)
+
+- `/v1/seasons/solo-rank` 는 `/v1/seasons/ranked` 가 된다. 응답은 `{id, startAt, endAt}` 이고 `key`·`number`·`month` 는 없다.
+- `/v1/events/solo-rank?seasonKey=` 는 `/v1/events/ranked?seasonId=` 가 된다. `seasonId` 를 주지 않으면 현재 시즌이다.
+- 통계의 `/solo-ranked` 두 엔드포인트(`brawler`, `brawler-role`)는 `?seasonKey=` 대신 `?seasonId=` 를 받는다. 범위 밖 id 는 이제 400 이다(전에는 500).
+- 통계 구간 값 `SOLO_RANK_MYTHIC_PLUS`·`SOLO_RANK_LEGENDARY_PLUS`·`SOLO_RANK_MASTER_PLUS` 는 `RANKED_MYTHIC_PLUS`·`RANKED_LEGENDARY_PLUS`·`RANKED_MASTERS_PLUS` 가 된다.
+- 등급 값 `MASTER_1`~`MASTER_3` 은 `MASTERS_1`~`MASTERS_3` 이 된다.
+- 전적의 참가자 필드 `soloRankTier` 는 `rankedRank` 가 된다.
+- 전투 유형 이름(`SOLO_RANKED`, `soloRanked`, `/solo-ranked` 경로)은 그대로다.
+
+### 마이그레이션
+
+8장의 단계 그대로 수동 적용한다.
+
+| 파일 | 때 |
+|---|---|
+| `V261119a` | 1단계, 병합 전. 6단계(백엔드 배포 뒤)에 한 번 더 실행한다 |
+| `V261119b` | 4단계, 패치 통계 잡이 돌지 않는 간격 안 |
+| `V261119c` | 8단계, 새 앱이 새 테이블을 쓰는 것을 확인한 뒤 |
+
+### 롤백
+
+- 역방향 `update` 문은 `V261119b` 끝의 주석에 있다(새 값 → 옛 값, 다섯 테이블 × 세 값). 그대로 복사해 쓴다.
+- 순서는 역방향 `update` 를 먼저 적용하고 그다음 앱을 되돌린다(8장 롤백).
+- 8단계 전에는 옛 맵 풀 테이블이 남아 있어 앱만 되돌리면 맵 풀은 동작한다.
+
+### 주의
+
+- 패치 통계 다섯 테이블 모두 `(patch, tier_range, …)` 유니크 인덱스가 있다.
+- 옛 이미지의 배치가 `V261119b` 뒤에 돌면 줄이 옛 값 줄과 새 값 줄로 갈라진다. 이러면 정방향 `update` 도 역방향 `update` 도 유니크 위반으로 실패한다.
+- 다시 적용하기 전에 갈라진 줄을 한 줄로 합산하고 중복을 지워야 한다.
+- 8장이 배치 중단 간격과 "다음 0분의 20분 전" 롤백 규칙을 요구하는 이유다.
+
+### 배포 직후 확인
+
+실제 창 동안 플레이어 통계의 경쟁전 탭을 한 번 눈으로 연다. 시즌 선택과 통계가 보이는지 확인한다.
