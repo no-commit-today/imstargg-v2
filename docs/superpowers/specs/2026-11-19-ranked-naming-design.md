@@ -256,6 +256,7 @@ sealed class RankedSeason {
 - Redis 통계 캐시는 값에 클래스 이름을 함께 저장하고 30분 뒤 지워진다. 읽기 오류는 `RedisFallbackCacheErrorHandler` 가 캐시 없음으로 처리한다.
 - 계획 단계에서 캐시에 들어가는 형 가운데 이름이 바뀌는 것이 있는지 확인한다. 있으면 배포 직후 30분 동안 그 항목이 캐시 없이 조회된다는 점을 릴리스 노트에 적는다. 캐시 키에 구간 값이 들어가면 새 키로 다시 쌓인다.
 - 앱 안의 Caffeine 캐시는 재기동으로 비워진다.
+- 확인 결과(2026-11-19): 이름이 바뀐 `RankedRank`·`RankedSeason`·`StatsTierRange` 값은 캐시되는 반환 형(`STATISTICS`·`STATS_EVENT_MODE`·`BATTLE_EVENT`·`BRAWLER` 캐시) 안에 없다. 없음. `StatsTierRange` 는 `STATISTICS` 캐시 키 문자열에만 들어가며 새 키로 다시 쌓인다.
 
 ## 8. 배포 순서와 창
 
