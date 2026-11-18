@@ -574,7 +574,7 @@ img { display: block; max-width: 100%; }
 }
 .event-countdown-urgent { animation: countdown-pulse 1s ease-in-out infinite; }
 
-/* ===== Solo rank cards (compact) ===== */
+/* ===== Ranked event cards (compact) ===== */
 .ranked-event-card {
   display: flex;
   align-items: center;

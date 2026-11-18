@@ -27,20 +27,26 @@ class PlayerStatisticsControllerTest(
     }
 
     @Test
-    fun `솔로랭크 브롤러 통계는 범위 밖 seasonId 면 400 이다`() {
+    fun `경쟁전 브롤러 통계는 범위 밖 seasonId 면 400 이다`() {
         listOf("2147483647", "30", "0", "36").forEach { seasonId ->
             mockMvc
                 .get("/v1/statistics/players/%23TAG/brawler/solo-ranked?seasonId=$seasonId")
-                .andExpect { status { isBadRequest() } }
+                .andExpect {
+                    status { isBadRequest() }
+                    jsonPath("$.errorType") { value("INVALID_REQUEST") }
+                }
         }
     }
 
     @Test
-    fun `솔로랭크 브롤러 역할 통계는 범위 밖 seasonId 면 400 이다`() {
+    fun `경쟁전 브롤러 역할 통계는 범위 밖 seasonId 면 400 이다`() {
         listOf("2147483647", "30", "0", "36").forEach { seasonId ->
             mockMvc
                 .get("/v1/statistics/players/%23TAG/brawler-role/solo-ranked?seasonId=$seasonId")
-                .andExpect { status { isBadRequest() } }
+                .andExpect {
+                    status { isBadRequest() }
+                    jsonPath("$.errorType") { value("INVALID_REQUEST") }
+                }
         }
     }
 }
