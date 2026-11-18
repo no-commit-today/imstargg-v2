@@ -16,6 +16,7 @@
 | URL | uniform resource locator | url |  | 표준 약어 |
 | 가산 | bonus |  |  | 점수에 더하는 값(티어 점수의 인기 가산) |
 | 가젯 | gadget |  |  | 브롤러 아이템. 전투 중 쓰는 능력 |
+| 가족 친화 | family friendly |  |  | 클럽 설정 값(isFamilyFriendly → family_friendly) |
 | 가중치 | weight |  |  | 점수 산정 가중치 |
 | 간격 | interval |  |  | 요청 사이에 쉬는 시간(request-interval-min-millis) |
 | 감시 | monitor |  |  | 지표를 지켜보고 이상을 알림(봇 전투 감시) |
@@ -72,6 +73,7 @@
 | 메시지 | message |  | msgs | 다국어 문구(message 테이블)와 큐 메시지. 언어별 이름 묶음은 messages |
 | 메타 | meta |  |  | 강세 브롤러 화면(메타). 부가 정보 뜻도 있다 |
 | 멤버 | member |  |  | 클럽 구성원 |
+| 명성 | fame |  |  | 플레이어 명성 점수(fame)와 명성 등급 이름(fame_tier_name) |
 | 모드 | mode |  |  | 게임 모드(젬 그랩 등) |
 | 모디파이어 | modifier |  |  | 이벤트 특수 규칙 |
 | 목록 | list |  |  | 여러 건을 한 번에 주는 응답·화면 |
@@ -140,7 +142,9 @@
 | 알림 | alert |  |  | 운영 알림(디스코드) |
 | 어쌔신 | assassin |  |  | 브롤러 역할 값 ASSASSIN |
 | 언어 | language | lang |  | 다국어 문구의 언어 |
+| 엘로 | elo |  |  | 경쟁전 점수(ranked_elo) |
 | 여유 | margin |  |  | 저장 중인 트랜잭션이 끝나기를 기다려 두는 시간 |
+| 역대 | all time |  |  | 기간 제한 없는 전체 기록(highest_all_time). 시즌 최고와 구분한다 |
 | 역할 | role |  |  | 브롤러 역할과 클럽 직책 |
 | 연승 | win streak |  |  | 연속 승리(maxWinStreak) |
 | 영어 | english | en |  | 언어 값 ENGLISH |
@@ -211,7 +215,7 @@
 | 트로피 | trophy |  |  | 트로피전 점수. 복수형 trophies |
 | 트로피전 | ranked |  |  | 전투 유형 값과 그 값으로 가른 이름에만 쓴다(BattleType.RANKED). 그 밖의 ranked 는 경쟁전이다 |
 | 트리오 | trio |  |  | 3명 묶음(트리오 쇼다운의 팀, 같은 팀 브롤러 3인 조합) |
-| 티어 | tier |  |  | 통계 등급(S~D)·통계 필터의 구간(StatsTierRange). 경쟁전 등급은 랭크 |
+| 티어 | tier |  |  | 통계 등급(S~D)·통계 필터의 구간(StatsTierRange)·명성 등급(fame_tier_name). 경쟁전 등급은 랭크 |
 | 팀 | team |  |  | 같은 편 플레이어 묶음 |
 | 파워 | power |  |  | 브롤러 파워 레벨 |
 | 패배 | defeat |  | loss | 승/패/무의 패 |
