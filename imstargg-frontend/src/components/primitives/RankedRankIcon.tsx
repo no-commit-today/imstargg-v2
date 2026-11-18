@@ -1,18 +1,18 @@
 import Image from "next/image";
-import type { SoloRankTier } from "@/api/types";
-import { tierColor, tierStickerImage, tierSegmentNumber } from "@/domain/battle/tierLabels";
+import type { RankedRank } from "@/api/types";
+import { rankedRankColor, rankedRankStickerImage, rankedRankSegmentNumber } from "@/domain/battle/rankedRankLabels";
 
 interface Props {
-  tier: SoloRankTier;
+  rank: RankedRank;
   size?: number;
 }
 
-export default function RankTierIcon({ tier, size = 18 }: Props) {
-  const segment = tierSegmentNumber(tier);
+export default function RankedRankIcon({ rank, size = 18 }: Props) {
+  const segment = rankedRankSegmentNumber(rank);
   return (
     <span style={{ position: "relative", display: "inline-block", width: size, height: size }}>
       <Image
-        src={tierStickerImage(tier)}
+        src={rankedRankStickerImage(rank)}
         alt=""
         role="img"
         width={size}
@@ -26,7 +26,7 @@ export default function RankTierIcon({ tier, size = 18 }: Props) {
             inset: 0,
             display: "grid",
             placeItems: "center",
-            color: tierColor(tier),
+            color: rankedRankColor(rank),
             fontFamily: "var(--font-num)",
             fontWeight: 800,
             fontSize: size * 0.45,

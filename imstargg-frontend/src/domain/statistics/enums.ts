@@ -2,9 +2,9 @@ export const STATS_TIER_RANGES = [
   "TROPHY_1000_PLUS",
   "TROPHY_2000_PLUS",
   "TROPHY_3000_PLUS",
-  "SOLO_RANK_MYTHIC_PLUS",
-  "SOLO_RANK_LEGENDARY_PLUS",
-  "SOLO_RANK_MASTER_PLUS",
+  "RANKED_MYTHIC_PLUS",
+  "RANKED_LEGENDARY_PLUS",
+  "RANKED_MASTERS_PLUS",
 ] as const;
 export type StatsTierRange = (typeof STATS_TIER_RANGES)[number];
 
@@ -20,9 +20,9 @@ export const TIER_RANGE_LABELS: Record<StatsTierRange, string> = {
   TROPHY_1000_PLUS: "트로피 1,000+",
   TROPHY_2000_PLUS: "트로피 2,000+",
   TROPHY_3000_PLUS: "트로피 3,000+",
-  SOLO_RANK_MYTHIC_PLUS: "신화+",
-  SOLO_RANK_LEGENDARY_PLUS: "전설+",
-  SOLO_RANK_MASTER_PLUS: "마스터+",
+  RANKED_MYTHIC_PLUS: "신화+",
+  RANKED_LEGENDARY_PLUS: "전설+",
+  RANKED_MASTERS_PLUS: "마스터+",
 };
 
 export const TROPHY_RANGE_LABELS: Record<BrawlerTrophyRange, string> = {
@@ -40,9 +40,9 @@ export const TIER_RANGE_ICONS: Record<StatsTierRange, string> = {
   TROPHY_1000_PLUS: "/assets/icon_trophy.png",
   TROPHY_2000_PLUS: "/assets/icon_trophy.png",
   TROPHY_3000_PLUS: "/assets/icon_trophy.png",
-  SOLO_RANK_MYTHIC_PLUS: "/assets/icon_rank_sticker_mythic.webp",
-  SOLO_RANK_LEGENDARY_PLUS: "/assets/icon_rank_sticker_legendary.webp",
-  SOLO_RANK_MASTER_PLUS: "/assets/icon_rank_sticker_masters.webp",
+  RANKED_MYTHIC_PLUS: "/assets/icon_rank_sticker_mythic.webp",
+  RANKED_LEGENDARY_PLUS: "/assets/icon_rank_sticker_legendary.webp",
+  RANKED_MASTERS_PLUS: "/assets/icon_rank_sticker_masters.webp",
 };
 
 export const TROPHY_RANGE_ICON = "/assets/icon_trophy.png";
@@ -60,8 +60,16 @@ function parseEnum<T extends string>(
   return (values as readonly string[]).includes(normalized) ? (normalized as T) : fallback;
 }
 
+const LEGACY_TIER_RANGES: Record<string, StatsTierRange> = {
+  SOLO_RANK_MYTHIC_PLUS: "RANKED_MYTHIC_PLUS",
+  SOLO_RANK_LEGENDARY_PLUS: "RANKED_LEGENDARY_PLUS",
+  SOLO_RANK_MASTER_PLUS: "RANKED_MASTERS_PLUS",
+};
+
 export function parseTierRange(value: unknown): StatsTierRange {
-  return parseEnum(value, STATS_TIER_RANGES, DEFAULT_TIER_RANGE);
+  if (typeof value !== "string") return DEFAULT_TIER_RANGE;
+  const normalized = value.trim().toUpperCase();
+  return parseEnum(LEGACY_TIER_RANGES[normalized] ?? normalized, STATS_TIER_RANGES, DEFAULT_TIER_RANGE);
 }
 
 export function parseTrophyRange(value: unknown): BrawlerTrophyRange {

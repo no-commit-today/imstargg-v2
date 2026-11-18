@@ -18,10 +18,10 @@ const baseDto: BattleResponse = {
   trophyChange: 9,
   teams: [
     [
-      { tag: "#A1", name: "P1", soloRankTier: null, brawler: { brawler: null, power: 11, trophies: 700, trophyChange: 9 } },
+      { tag: "#A1", name: "P1", rankedRank: null, brawler: { brawler: null, power: 11, trophies: 700, trophyChange: 9 } },
     ],
     [
-      { tag: "#B1", name: "P2", soloRankTier: null, brawler: { brawler: null, power: 10, trophies: 500, trophyChange: -6 } },
+      { tag: "#B1", name: "P2", rankedRank: null, brawler: { brawler: null, power: 10, trophies: 500, trophyChange: -6 } },
     ],
   ],
 };

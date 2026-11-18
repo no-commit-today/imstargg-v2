@@ -222,7 +222,7 @@ export interface ClubRankingResponse {
 // === Statistics ===
 export type StatsTierRangeDto =
   | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS"
-  | "SOLO_RANK_MYTHIC_PLUS" | "SOLO_RANK_LEGENDARY_PLUS" | "SOLO_RANK_MASTER_PLUS";
+  | "RANKED_MYTHIC_PLUS" | "RANKED_LEGENDARY_PLUS" | "RANKED_MASTERS_PLUS";
 
 export interface StatisticsPatchResponse {
   /** yyyy-MM-dd */
@@ -362,14 +362,14 @@ export type BattleType =
 
 export type BattleResult = "VICTORY" | "DEFEAT" | "DRAW";
 
-export type SoloRankTier =
+export type RankedRank =
   | "BRONZE_1" | "BRONZE_2" | "BRONZE_3"
   | "SILVER_1" | "SILVER_2" | "SILVER_3"
   | "GOLD_1" | "GOLD_2" | "GOLD_3"
   | "DIAMOND_1" | "DIAMOND_2" | "DIAMOND_3"
   | "MYTHIC_1" | "MYTHIC_2" | "MYTHIC_3"
   | "LEGENDARY_1" | "LEGENDARY_2" | "LEGENDARY_3"
-  | "MASTER_1" | "MASTER_2" | "MASTER_3"
+  | "MASTERS_1" | "MASTERS_2" | "MASTERS_3"
   | "PRO";
 
 export interface BattlePlayerBrawlerResponse {
@@ -382,7 +382,7 @@ export interface BattlePlayerBrawlerResponse {
 export interface BattlePlayerResponse {
   tag: string;
   name: string;
-  soloRankTier: SoloRankTier | null;
+  rankedRank: RankedRank | null;
   brawler: BattlePlayerBrawlerResponse;
 }
 
