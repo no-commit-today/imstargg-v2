@@ -3,6 +3,7 @@ package com.imstargg.core.worker.domain
 import com.imstargg.client.brawlstars.response.BrawlerStatResponse
 import com.imstargg.client.brawlstars.response.PlayerClubResponse
 import com.imstargg.client.brawlstars.response.PlayerResponse
+import com.imstargg.client.brawlstars.response.SkinResponse
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerBuffyEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
@@ -86,7 +87,7 @@ class Player(
                     prestigeLevel = brawlerResponse.prestigeLevel,
                     currentWinStreak = brawlerResponse.currentWinStreak,
                     maxWinStreak = brawlerResponse.maxWinStreak,
-                    skin = PlayerBrawlerEntitySkin(brawlerResponse.skin.id, brawlerResponse.skin.name),
+                    skin = brawlerResponse.skin.toEntitySkin(),
                 )
                 val brawlerId = existing.id!!
                 addNewAccessories(
@@ -110,7 +111,7 @@ class Player(
                         prestigeLevel = brawlerResponse.prestigeLevel,
                         currentWinStreak = brawlerResponse.currentWinStreak,
                         maxWinStreak = brawlerResponse.maxWinStreak,
-                        skin = PlayerBrawlerEntitySkin(brawlerResponse.skin.id, brawlerResponse.skin.name),
+                        skin = brawlerResponse.skin.toEntitySkin(),
                     )
                 _brawlers.add(newBrawler)
                 addNewAccessories(
@@ -206,4 +207,10 @@ private fun PlayerClubResponse?.toEntityClub(): PlayerEntityClub? {
     val tag = tag ?: return null
     val name = name ?: return null
     return PlayerEntityClub(tag, name)
+}
+
+// 스킨이 없는 응답은 id 0·이름 빈 문자열로 저장한다
+private fun SkinResponse?.toEntitySkin(): PlayerBrawlerEntitySkin {
+    if (this == null) return PlayerBrawlerEntitySkin()
+    return PlayerBrawlerEntitySkin(id, name ?: "")
 }

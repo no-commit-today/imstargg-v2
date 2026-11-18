@@ -104,6 +104,40 @@ class PlayerTest {
         assertThat(brawler.skin.name).isEqualTo("Bandita Shelly")
     }
 
+    @Test
+    fun `스킨이 없는 브롤러 응답은 스킨 0 과 빈 이름으로 담는다`() {
+        val response =
+            createResponse(
+                brawlers =
+                    listOf(
+                        BrawlerStatResponse(
+                            id = 16000000L,
+                            name = "SHELLY",
+                            power = 11,
+                            rank = 20,
+                            trophies = 500,
+                            highestTrophies = 600,
+                            prestigeLevel = 0,
+                            buffies = BrawlerBuffiesResponse(hyperCharge = false, gadget = false, starPower = false),
+                            skin = null,
+                            gears = emptyList(),
+                            starPowers = emptyList(),
+                            gadgets = emptyList(),
+                            hyperCharges = emptyList(),
+                        ),
+                    ),
+            )
+        val player = Player.create(response)
+
+        player.update(response)
+
+        val brawler = player.brawlers.single()
+        assertThat(brawler.currentWinStreak).isZero()
+        assertThat(brawler.maxWinStreak).isZero()
+        assertThat(brawler.skin.brawlStarsId).isZero()
+        assertThat(brawler.skin.name).isEmpty()
+    }
+
     private fun createResponse(
         fame: Int = 0,
         fameTierName: String? = null,

@@ -111,6 +111,28 @@ class BrawlStarsClientTest {
     }
 
     @Test
+    fun `브롤러에 연승과 스킨이 빠진 응답은 0 과 null 로 읽는다`() {
+        // given
+        server
+            .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
+            .andRespond(
+                withSuccess(
+                    ClassPathResource("brawlstars/player-brawler-missing-fields.json"),
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+
+        // when
+        val result = sut.getPlayerInformation("#88J8Q9RPV")
+
+        // then
+        val brawler = result.brawlers.single { it.id == 16000001L }
+        assertThat(brawler.maxWinStreak).isZero()
+        assertThat(brawler.currentWinStreak).isZero()
+        assertThat(brawler.skin).isNull()
+    }
+
+    @Test
     fun `경쟁전 기록 없는 플레이어 응답은 랭크 이름 없이 읽는다`() {
         // given
         server
