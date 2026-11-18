@@ -32,6 +32,7 @@ class ClubEntity(
     type: String,
     requiredTrophies: Int,
     trophies: Int,
+    familyFriendly: Boolean = false,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,6 +63,10 @@ class ClubEntity(
     var trophies: Int = trophies
         protected set
 
+    @Column(name = "family_friendly", nullable = false)
+    var familyFriendly: Boolean = familyFriendly
+        protected set
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 25, nullable = false)
     var status: ClubStatus = ClubStatus.ACTIVE
@@ -78,6 +83,7 @@ class ClubEntity(
         type: String,
         requiredTrophies: Int,
         trophies: Int,
+        familyFriendly: Boolean,
     ) {
         this.badgeBrawlStarsId = badgeBrawlStarsId
         this.name = name
@@ -85,5 +91,6 @@ class ClubEntity(
         this.type = type
         this.requiredTrophies = requiredTrophies
         this.trophies = trophies
+        this.familyFriendly = familyFriendly
     }
 }

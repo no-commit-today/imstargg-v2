@@ -19,6 +19,7 @@ class Club(
             type = response.type,
             requiredTrophies = response.requiredTrophies,
             trophies = response.trophies,
+            familyFriendly = response.isFamilyFriendly,
         )
         _members.clear()
         response.members.mapTo(_members) { memberResponse ->
@@ -46,6 +47,7 @@ class Club(
                         type = response.type,
                         requiredTrophies = response.requiredTrophies,
                         trophies = response.trophies,
+                        familyFriendly = response.isFamilyFriendly,
                     ),
             )
     }
