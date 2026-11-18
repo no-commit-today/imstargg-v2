@@ -4,7 +4,7 @@
 
 **Goal:** 경쟁전의 등급·시즌·맵 풀 이름을 공식 용어 `ranked` 로 옮기고, 시즌 식별자를 `"번호-월"` 키에서 공식 시즌 ID 로 바꾼다.
 
-**Architecture:** 이름만 바꾸는 작업이다. 더하기 → 옮기기 → 지우기 순서로 진행해 태스크마다 빌드가 통과한다. 시즌 id 대응은 2026-11-19 18:00(KST) 뒤에야 확인되므로, 그 값에 기대는 태스크(6~8)를 뒤에 둔다.
+**Architecture:** 이름만 바꾸는 작업이다. 더하기 → 옮기기 → 지우기 순서로 진행해 태스크마다 빌드가 통과한다. 시즌 id 대응은 2026-11-19 18:00(KST) 뒤에야 확인된다. 사용자 결정(스펙 2.1-4)으로 51 가정을 두고 6~8 을 먼저 하고, 확인(Task 5)은 18시 뒤에 한다.
 
 **Tech Stack:** Kotlin + Spring Boot + JPA(QueryDSL) + PostgreSQL, Next.js + TypeScript + Vitest.
 
@@ -338,30 +338,30 @@ git commit -m "refactor(frontend): 경쟁전 맵 풀을 ranked event 로 부르�
 
 ---
 
-### Task 5: 시즌 id 관문 (작성 세션이 수행)
+### Task 5: 시즌 id 18시 확인 (작성 세션이 수행)
 
-이 태스크는 구현자에게 맡기지 않는다. 계획을 쓴 세션이 2026-11-19 18:00(KST) 뒤에 한다.
+이 태스크는 구현자에게 맡기지 않는다. 계획을 쓴 세션이 2026-11-19 18:00(KST) 뒤에 한다. Task 6~8 은 이 확인을 기다리지 않는다(스펙 2.1-4).
 
 - [ ] **Step 1: 표본 계정의 `rankedSeasonId` 를 다시 받는다**
 
 스펙 6.3 의 표본 17개를 다시 조회한다.
 
-- [ ] **Step 2: 결과를 스펙 6.3 의 "관문 결과"에 적는다**
+- [ ] **Step 2: 결과를 스펙 6.3 의 "확인 결과"에 적는다**
 
-51 이면 "통과"와 조회 시각·표본 수를 적는다. 51 이 아니면 값을 적고, 그날 경쟁전을 한 계정으로 한 번 더 본 뒤 사용자에게 알린다. 통과하지 못하면 Task 6~8 을 시작하지 않는다.
+51 이면 "확인"과 조회 시각·표본 수를 적는다. 51 이 아니면 값을 적고, 그날 경쟁전을 한 계정으로 한 번 더 본 뒤 사용자에게 알린다. 대응이 틀렸으면 `RankedSeason.V2.FIRST_ID`, 테스트 값, `V261119a` 의 복사식을 고치는 태스크를 더한다.
 
 - [ ] **Step 3: Commit**
 
 ```bash
 git add docs/superpowers/specs/2026-11-19-ranked-naming-design.md
-git commit -m "docs: 경쟁전 시즌 id 관문 결과를 적는다"
+git commit -m "docs: 경쟁전 시즌 id 확인 결과를 적는다"
 ```
 
 ---
 
 ### Task 6: `RankedSeason` 더하기
 
-**선행:** 스펙 6.3 의 "관문 결과"가 "통과"다. 아니면 멈춘다.
+**선행:** 없음. 공식 id 대응은 51 가정이다(스펙 2.1-4, 6.3).
 
 **Files:**
 - Create: `imstargg-backend/core/core-enum/src/main/kotlin/com/imstargg/core/enums/RankedSeason.kt`
@@ -370,83 +370,134 @@ git commit -m "docs: 경쟁전 시즌 id 관문 결과를 적는다"
 `SoloRankSeason` 은 이 태스크에서 건드리지 않는다. Task 8 에서 지운다.
 
 **Interfaces:**
-- Produces:
+- Produces (스펙 6.1, 2.3-n):
 
 ```kotlin
-class RankedSeason private constructor(
-    val id: Int,
-    val startAt: OffsetDateTime,
-    val endAt: OffsetDateTime,
-) {
-    fun next(): RankedSeason
-    fun isLast(clock: Clock): Boolean
+sealed class RankedSeason {
+    abstract val id: Int
+
+    /** 경쟁전 2.0 이전 시즌. id 만 안다. */
+    class V1 private constructor(override val id: Int) : RankedSeason() {
+        companion object {
+            const val FIRST_ID = 1
+            const val LAST_ID = V2.FIRST_ID - 1
+            fun ofId(id: Int): V1                 // FIRST_ID..LAST_ID, 밖이면 IllegalArgumentException
+        }
+    }
+
+    /** 경쟁전 2.0 시즌. */
+    class V2 private constructor(
+        override val id: Int,
+        val startAt: OffsetDateTime,
+        val endAt: OffsetDateTime,
+    ) : RankedSeason() {
+        val number: Int                           // (id - FIRST_ID) / MONTHS_PER_NUMBER + 1
+        val month: Int                            // (id - FIRST_ID) % MONTHS_PER_NUMBER + 1
+        fun next(): V2
+        fun isLast(clock: Clock): Boolean
+
+        companion object {
+            const val FIRST_ID = 31
+            const val MONTHS_PER_NUMBER = 4
+            fun createFirst(): V2
+            fun of(time: OffsetDateTime): V2
+            fun current(clock: Clock): V2
+            fun all(clock: Clock): List<V2>
+            fun ofId(id: Int): V2                 // FIRST_ID..RankedSeason.MAX_ID, 밖이면 IllegalArgumentException
+        }
+    }
 
     companion object {
-        const val FIRST_ID = 31
         const val MAX_ID = 1230
-        fun createFirst(): RankedSeason
-        fun of(time: OffsetDateTime): RankedSeason
-        fun current(clock: Clock): RankedSeason
-        fun all(clock: Clock): List<RankedSeason>
-        fun ofId(id: Int): RankedSeason
+        fun ofId(id: Int): RankedSeason           // V1.FIRST_ID..MAX_ID. V2.FIRST_ID 미만은 V1, 이상은 V2
     }
 }
 ```
 
 - [ ] **Step 1: `RankedSeasonTest` 를 쓴다 (실패하는 테스트)**
 
-`SoloRankSeasonTest` 의 경우를 모두 옮기되 키 대신 id 로 단언한다. 아래 경우는 반드시 있어야 한다.
+`SoloRankSeasonTest` 의 경우를 모두 `V2` 로 옮기되 키 대신 id 와 번호·월로 단언한다. 아래 경우는 반드시 있어야 한다.
 
 ```kotlin
 private fun kst(text: String) = OffsetDateTime.parse("$text+09:00")
 
 @Test
-fun `첫 시즌의 id 는 31 이다`() {
-    val first = RankedSeason.createFirst()
+fun `2_0 첫 시즌의 id 는 31 이고 1-1 이다`() {
+    val first = RankedSeason.V2.createFirst()
     assertThat(first.id).isEqualTo(31)
+    assertThat(first.number).isEqualTo(1)
+    assertThat(first.month).isEqualTo(1)
     assertThat(first.startAt).isEqualTo(kst("2025-02-25T18:00:00"))
     assertThat(first.endAt).isEqualTo(kst("2025-04-16T18:00:00"))
 }
 
 @Test
-fun `id 로 시즌을 찾는다`() {
-    val s50 = RankedSeason.ofId(50)
+fun `id 로 2_0 시즌을 찾는다`() {
+    val s50 = RankedSeason.V2.ofId(50)
+    assertThat(s50.number to s50.month).isEqualTo(5 to 4)
     assertThat(s50.startAt).isEqualTo(kst("2026-10-15T18:00:00"))
     assertThat(s50.endAt).isEqualTo(kst("2026-11-18T18:00:00"))
-    val s51 = RankedSeason.ofId(51)
+    val s51 = RankedSeason.V2.ofId(51)
+    assertThat(s51.number to s51.month).isEqualTo(6 to 1)
     assertThat(s51.startAt).isEqualTo(kst("2026-11-19T18:00:00"))
     assertThat(s51.endAt).isEqualTo(kst("2026-12-16T18:00:00"))
 }
 
 @Test
-fun `다음 시즌은 id 가 1 크다`() {
-    assertThat(RankedSeason.ofId(50).next().id).isEqualTo(51)
+fun `다음 시즌은 id 가 1 크고 4 월 뒤에는 번호가 오른다`() {
+    val next = RankedSeason.V2.ofId(50).next()
+    assertThat(next.id).isEqualTo(51)
+    assertThat(next.number to next.month).isEqualTo(6 to 1)
 }
 
 @Test
 fun `시각으로 시즌을 찾는다`() {
-    assertThat(RankedSeason.of(kst("2026-11-01T12:00:00")).id).isEqualTo(50)
-    assertThat(RankedSeason.of(kst("2026-11-18T18:00:00")).id).isEqualTo(50)
+    assertThat(RankedSeason.V2.of(kst("2026-11-01T12:00:00")).id).isEqualTo(50)
+    assertThat(RankedSeason.V2.of(kst("2026-11-18T18:00:00")).id).isEqualTo(50)
 }
 
 @Test
 fun `시즌 사이 공백의 시각은 다음 시즌으로 본다`() {
-    assertThat(RankedSeason.of(kst("2026-11-18T20:00:00")).id).isEqualTo(51)
-    assertThat(RankedSeason.of(kst("2026-11-19T17:59:59")).id).isEqualTo(51)
+    assertThat(RankedSeason.V2.of(kst("2026-11-18T20:00:00")).id).isEqualTo(51)
+    assertThat(RankedSeason.V2.of(kst("2026-11-19T17:59:59")).id).isEqualTo(51)
 }
 
 @Test
-fun `범위 밖 id 는 거부한다`() {
-    assertThatThrownBy { RankedSeason.ofId(30) }.isInstanceOf(IllegalArgumentException::class.java)
+fun `공통 ofId 는 30 까지 V1, 31 부터 V2 를 준다`() {
+    assertThat(RankedSeason.ofId(1)).isInstanceOf(RankedSeason.V1::class.java)
+    assertThat(RankedSeason.ofId(30)).isInstanceOf(RankedSeason.V1::class.java)
+    assertThat(RankedSeason.ofId(30).id).isEqualTo(30)
+    assertThat(RankedSeason.ofId(31)).isInstanceOf(RankedSeason.V2::class.java)
+    assertThat(RankedSeason.ofId(50).id).isEqualTo(50)
+}
+
+@Test
+fun `공통 ofId 는 범위 밖 id 를 거부한다`() {
     assertThatThrownBy { RankedSeason.ofId(0) }.isInstanceOf(IllegalArgumentException::class.java)
+    assertThatThrownBy { RankedSeason.ofId(-1) }.isInstanceOf(IllegalArgumentException::class.java)
     assertThatThrownBy { RankedSeason.ofId(1231) }.isInstanceOf(IllegalArgumentException::class.java)
     assertThatThrownBy { RankedSeason.ofId(Int.MAX_VALUE) }.isInstanceOf(IllegalArgumentException::class.java)
 }
 
 @Test
-fun `첫 시즌부터 현재 시즌까지 순서대로 돌려준다`() {
+fun `V2 ofId 는 2_0 시즌 id 만 받는다`() {
+    assertThatThrownBy { RankedSeason.V2.ofId(30) }.isInstanceOf(IllegalArgumentException::class.java)
+    assertThatThrownBy { RankedSeason.V2.ofId(0) }.isInstanceOf(IllegalArgumentException::class.java)
+    assertThatThrownBy { RankedSeason.V2.ofId(1231) }.isInstanceOf(IllegalArgumentException::class.java)
+    assertThatThrownBy { RankedSeason.V2.ofId(Int.MAX_VALUE) }.isInstanceOf(IllegalArgumentException::class.java)
+}
+
+@Test
+fun `V1 ofId 는 2_0 이전 id 만 받는다`() {
+    assertThat(RankedSeason.V1.ofId(30).id).isEqualTo(30)
+    assertThatThrownBy { RankedSeason.V1.ofId(31) }.isInstanceOf(IllegalArgumentException::class.java)
+    assertThatThrownBy { RankedSeason.V1.ofId(0) }.isInstanceOf(IllegalArgumentException::class.java)
+}
+
+@Test
+fun `2_0 첫 시즌부터 현재 시즌까지 순서대로 돌려준다`() {
     val clock = Clock.fixed(kst("2026-11-01T12:00:00").toInstant(), ZoneId.of("Asia/Seoul"))
-    val all = RankedSeason.all(clock)
+    val all = RankedSeason.V2.all(clock)
     assertThat(all.first().id).isEqualTo(31)
     assertThat(all.last().id).isEqualTo(50)
     assertThat(all).hasSize(20)
@@ -460,7 +511,7 @@ Expected: 컴파일 실패 (`RankedSeason` 없음)
 
 - [ ] **Step 3: `RankedSeason` 을 만든다**
 
-`SoloRankSeason` 의 날짜 계산을 그대로 옮긴다. `number`·`month`·`key`·`ofKey`·`SEASON_MAX_MONTH` 는 두지 않는다. `next()` 는 `id + 1` 이다. `ofId` 는 `id in FIRST_ID..MAX_ID` 를 `require` 로 확인한 뒤 첫 시즌부터 `next()` 로 찾는다. `MAX_ID` 는 계산이 끝없이 돌지 않게 하는 상한이다(100년치).
+`V2` 는 `SoloRankSeason` 의 날짜 계산을 그대로 옮긴다. `key`·`ofKey`·`"번호-월"` 문자열은 두지 않는다. `next()` 는 `id + 1` 이고 번호·월은 id 에서 계산한다. `V2.ofId` 는 `id in FIRST_ID..MAX_ID` 를 `require` 로 확인한 뒤 첫 시즌부터 `next()` 로 찾는다. `MAX_ID` 는 계산이 끝없이 돌지 않게 하는 상한이다(100년치). `V1` 은 id 만 가진다. 기간·이름 규칙을 지어내지 않는다. 클래스와 상수에 KDoc 한 줄씩: `V1` 범위가 "공식 id 를 50 한 점에서 거꾸로 센 추정"이라는 것(스펙 6.2).
 
 - [ ] **Step 4: 통과를 확인한다**
 
@@ -585,13 +636,13 @@ git commit -m "feat(backend): 시즌 id 로 묶는 경쟁전 맵 풀 테이블�
 - Modify: `app/players/[tag]/_components/statistics/PlayerStatistics.tsx`, `PlayerStatisticsControls.tsx`
 
 **Interfaces:**
-- Consumes: `RankedSeason` (Task 6), `BattleEventRankedEventEntity`·`BattleEventRankedEventJpaRepository.findAllByRankedSeasonId` (Task 7).
+- Consumes: `RankedSeason.V2` (Task 6, 날짜가 필요한 곳은 모두 `V2`), `BattleEventRankedEventEntity`·`BattleEventRankedEventJpaRepository.findAllByRankedSeasonId` (Task 7).
 - Produces (백엔드):
   - `GET /v1/seasons/ranked` → `ListResponse<RankedSeasonResponse>`, `data class RankedSeasonResponse(val id: Int, val startAt: Instant, val endAt: Instant)`.
   - `GET /v1/events/ranked?seasonId={Int, 선택}` → `BattleEventService.getRankedEvents(seasonId: Int? = null): List<BattleEvent>`.
   - `…/brawler/solo-ranked?seasonId={Int, 선택}`, `…/brawler-role/solo-ranked?seasonId={Int, 선택}` (경로와 함수 이름은 그대로).
   - `BattleEventRepositoryWithCache.findAllRankedEventBrawlStarsIds(rankedSeasonId: Int): List<BrawlStarsId>`.
-  - `RankedSeasonCache.get(battleAt: Instant): RankedSeason`.
+  - `RankedSeasonCache.get(battleAt: Instant): RankedSeason.V2`.
 - Produces (프론트):
   - `interface RankedSeasonResponse { id: number; startAt: string; endAt: string }` (`startAt`·`endAt` 의 형은 지금 `SoloRankSeasonResponse` 와 같게 둔다).
   - `seasonApi.ranked()`, `queryKeys.season.ranked()`, `useRankedSeasons()`.
@@ -600,7 +651,7 @@ git commit -m "feat(backend): 시즌 id 로 묶는 경쟁전 맵 풀 테이블�
 
 - [ ] **Step 1: 백엔드 테스트를 먼저 옮긴다 (실패하는 테스트)**
 
-`SeasonControllerTest`: `/v1/seasons/ranked` 가 `content[0].id == 31` 과 `startAt`·`endAt` 을 주고, 응답에 `key`·`number`·`month` 가 없다. `BattleEventServiceTest`: `getRankedEvents(seasonId = 50)` 이 그 시즌의 맵을 주고, `getRankedEvents(seasonId = 999)` 와 `getRankedEvents(seasonId = 30)` 은 `CoreException(ErrorType.INVALID_REQUEST)` 다. `RankedSeasonCacheTest`: 공백 시각(2026-11-18 20:00 KST)의 전투가 id 51 시즌을 받는다. 통계 컨트롤러 테스트가 있으면 `seasonId=2147483647` 이 바로 4xx 로 끝나는 경우를 더한다(없으면 `RankedSeasonTest` 의 상한 테스트로 갈음한다).
+`SeasonControllerTest`: `/v1/seasons/ranked` 가 `content[0].id == 31` 과 `startAt`·`endAt` 을 주고, 응답에 `key`·`number`·`month` 가 없다(스펙 2.2-a). `BattleEventServiceTest`: `getRankedEvents(seasonId = 50)` 이 그 시즌의 맵을 주고, `getRankedEvents(seasonId = 999)` 와 `getRankedEvents(seasonId = 30)` 은 `CoreException(ErrorType.INVALID_REQUEST)` 다. `RankedSeasonCacheTest`: 공백 시각(2026-11-18 20:00 KST)의 전투가 id 51 시즌을 받는다. 통계 컨트롤러 테스트가 있으면 `seasonId=2147483647` 이 바로 4xx 로 끝나는 경우를 더한다(없으면 `RankedSeasonTest` 의 상한 테스트로 갈음한다).
 
 - [ ] **Step 2: 실패를 확인한다**
 
@@ -611,13 +662,13 @@ Expected: 컴파일 실패
 
 - `SeasonController.soloRank` → `ranked`, 경로 `/v1/seasons/ranked`.
 - `BattleEventController.getSoloRankEvents` → `getRankedEvents`, 경로 `/v1/events/ranked`, 파라미터 `seasonId: Int?`. `@GetMapping("/v1/events/{id}")` 보다 먼저 매칭되는지는 지금 `/solo-rank` 와 같은 방식이라 바꿀 것이 없다.
-- `BattleEventService.getSoloRankEvents` → `getRankedEvents(seasonId: Int?)`. 시즌은 지금처럼 `RankedSeason.all(clock)` 에서 `id` 로 찾고, 없으면 `CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")` 다. 주석의 `ofKey` 설명은 `ofId` 에 맞게 고친다.
-- `PlayerStatisticsController` 의 두 `solo-ranked` 핸들러: `seasonKey: String?` → `seasonId: Int?`, `SoloRankSeason.ofKey(it)` → `RankedSeason.ofId(it)`.
-- `PlayerStatisticsQueryComposer` 의 파라미터 형을 `RankedSeason` 으로 바꾼다.
+- `BattleEventService.getSoloRankEvents` → `getRankedEvents(seasonId: Int?)`. 시즌은 지금처럼 `RankedSeason.V2.all(clock)` 에서 `id` 로 찾고, 없으면 `CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")` 다. 주석의 `ofKey` 설명은 `ofId` 에 맞게 고친다.
+- `PlayerStatisticsController` 의 두 `solo-ranked` 핸들러: `seasonKey: String?` → `seasonId: Int?`, `SoloRankSeason.ofKey(it)` → `RankedSeason.V2.ofId(it)`. `IllegalArgumentException` 은 지금 `ofKey` 실패와 같은 방식으로 4xx 가 된다(바뀌면 그대로 맞춘다).
+- `PlayerStatisticsQueryComposer` 의 파라미터 형을 `RankedSeason.V2` 로 바꾼다.
 
 - [ ] **Step 4: `core-batch` 와 `db-core` 를 옮긴다**
 
-`RankedSeasonCache` 는 `key` 대신 `id` 로 같은 시즌을 판정한다. `BattleEventSyncItemWriter.createSoloRankEvents` → `createRankedEvents`, `existingSoloRankEventIds` → `existingRankedEventIds`(키 형 `Int`), 엔티티·리포지토리는 Task 7 의 것을 쓴다. `BattleJpaRepositoryCustom` 의 주석은 `RankedSeason.of()` 로 고친다.
+`RankedSeasonCache` 는 `RankedSeason.V2` 를 담고 `key` 대신 `id` 로 같은 시즌을 판정한다. `BattleEventSyncItemWriter.createSoloRankEvents` → `createRankedEvents`, `existingSoloRankEventIds` → `existingRankedEventIds`(키 형 `Int`), 엔티티·리포지토리는 Task 7 의 것을 쓴다. `BattleJpaRepositoryCustom` 의 주석은 `RankedSeason.V2.of()` 로 고친다.
 
 - [ ] **Step 5: 옛 것을 지운다**
 
