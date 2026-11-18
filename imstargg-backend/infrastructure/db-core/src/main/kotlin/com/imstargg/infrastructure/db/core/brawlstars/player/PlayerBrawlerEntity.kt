@@ -3,6 +3,7 @@ package com.imstargg.infrastructure.db.core.brawlstars.player
 import com.imstargg.infrastructure.db.core.BaseTimeEntity
 import jakarta.persistence.Column
 import jakarta.persistence.ConstraintMode
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.ForeignKey
@@ -33,6 +34,9 @@ class PlayerBrawlerEntity(
     trophies: Int,
     highestTrophies: Int,
     prestigeLevel: Int,
+    currentWinStreak: Int = 0,
+    maxWinStreak: Int = 0,
+    skin: PlayerBrawlerEntitySkin = PlayerBrawlerEntitySkin(),
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "playerBrawlerSeq")
@@ -64,17 +68,35 @@ class PlayerBrawlerEntity(
     var prestigeLevel: Int = prestigeLevel
         protected set
 
+    @Column(name = "current_win_streak", nullable = false)
+    var currentWinStreak: Int = currentWinStreak
+        protected set
+
+    @Column(name = "max_win_streak", nullable = false)
+    var maxWinStreak: Int = maxWinStreak
+        protected set
+
+    @Embedded
+    var skin: PlayerBrawlerEntitySkin = skin
+        protected set
+
     fun update(
         power: Int,
         rank: Int,
         trophies: Int,
         highestTrophies: Int,
         prestigeLevel: Int,
+        currentWinStreak: Int,
+        maxWinStreak: Int,
+        skin: PlayerBrawlerEntitySkin,
     ) {
         this.power = power
         this.rank = rank
         this.trophies = trophies
         this.highestTrophies = highestTrophies
         this.prestigeLevel = prestigeLevel
+        this.currentWinStreak = currentWinStreak
+        this.maxWinStreak = maxWinStreak
+        this.skin = skin
     }
 }

@@ -17,6 +17,18 @@ create table if not exists player
     best_robo_rumble_time                 int          not null,
     best_time_as_big_brawler              int          not null,
     total_prestige_level                  int          not null,
+    fame                                  int          not null default 0,
+    fame_tier_name                        varchar(45)  not null default '',
+    ranked_season_id                      int          not null default 0,
+    ranked_rank                           int          not null default 0,
+    ranked_rank_name                      varchar(45)  not null default '',
+    ranked_elo                            int          not null default 0,
+    highest_season_ranked_rank            int          not null default 0,
+    highest_season_ranked_rank_name       varchar(45)  not null default '',
+    highest_season_ranked_elo             int          not null default 0,
+    highest_all_time_ranked_rank          int          not null default 0,
+    highest_all_time_ranked_rank_name     varchar(45)  not null default '',
+    highest_all_time_ranked_elo           int          not null default 0,
     status                                varchar(25)  not null default 'ACTIVE',
     club_brawlstars_tag                   varchar(45)  null,
     club_name                             varchar(105) null,
@@ -32,15 +44,19 @@ create sequence if not exists player_brawler_seq increment by 100;
 create table if not exists player_brawler
 (
     player_brawler_id     bigint primary key default nextval('player_brawler_seq'),
-    player_id             bigint      not null,
-    brawler_brawlstars_id bigint      not null,
-    power                 int         not null,
-    trophy_rank           int         not null,
-    trophies              int         not null,
-    highest_trophies      int         not null,
-    prestige_level        int         not null,
-    created_at            timestamptz not null default now(),
-    updated_at            timestamptz not null default now()
+    player_id             bigint       not null,
+    brawler_brawlstars_id bigint       not null,
+    power                 int          not null,
+    trophy_rank           int          not null,
+    trophies              int          not null,
+    highest_trophies      int          not null,
+    prestige_level        int          not null,
+    current_win_streak    int          not null default 0,
+    max_win_streak        int          not null default 0,
+    skin_brawlstars_id    bigint       not null default 0,
+    skin_name             varchar(105) not null default '',
+    created_at            timestamptz  not null default now(),
+    updated_at            timestamptz  not null default now()
 );
 create unique index if not exists uk_playerbrawler__playerid_brawlerbrawlstarsid on player_brawler (player_id, brawler_brawlstars_id);
 alter sequence player_brawler_seq owned by player_brawler.player_brawler_id;
@@ -121,6 +137,7 @@ create table if not exists club
     type                 varchar(45)  not null,
     required_trophies    int          not null,
     trophies             int          not null,
+    family_friendly      boolean      not null default false,
     status               varchar(25)  not null default 'ACTIVE',
     created_at           timestamptz  not null default now(),
     updated_at           timestamptz  not null default now()
