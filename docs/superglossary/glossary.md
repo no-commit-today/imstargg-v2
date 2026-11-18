@@ -24,7 +24,7 @@
 | 게시 | publish |  |  | 글이 공개됨(publishedAt) |
 | 게임 | game |  |  | 한 판(매치). 플레이어별 전투 기록 battle과 구분한다 |
 | 결과 | result |  |  | 전투 결과(승·패·무). 결과형 모드(승/패/무로 끝나는 모드)도 result |
-| 경쟁전 | solo rank |  |  | 경쟁전 모드·시즌·티어. 전투 유형 값은 SOLO_RANKED |
+| 경쟁전 | ranked |  | solo rank | 경쟁전의 등급·시즌·점수·맵 풀. 경쟁전 전투의 전투 유형 값은 soloRanked(BattleType.SOLO_RANKED) |
 | 경험치 | experience | exp |  | 플레이어 경험치(expLevel·expPoints) |
 | 광고 | advertisement | ad |  | AdSense 광고 |
 | 구간 | range |  |  | 통계 필터 범위(티어·트로피·날짜·주 구간) |
@@ -51,6 +51,7 @@
 | 등급 | grade |  |  | 티어 점수 등급(S~D) |
 | 등록 | register |  |  | 운영자가 값을 새로 넣음(패치일 등록). registration·registrable 은 활용형 |
 | 딜러 | dealer |  |  | 대미지 딜러(DAMAGE_DEALER)의 딜러 |
+| 랭크 | rank |  |  | 경쟁전 등급(RankedRank). 등수는 순위 |
 | 랭킹 | ranking |  |  | 국가별 순위표. 등수 하나는 순위(rank) |
 | 레벨 | level |  |  | 단계 값(경험치·프레스티지·파워 레벨) |
 | 로그 | log |  |  | 기록 로그. 로깅의 log와 같은 영문 |
@@ -59,6 +60,7 @@
 | 로테이션 | rotation |  |  | 지금 열려 있는 이벤트 목록 |
 | 릴리스 | release |  |  | 게임의 새 버전 배포 |
 | 링크 | link |  |  | 글의 주소와 주소 키 |
+| 마스터즈 | masters |  |  | 경쟁전 랭크 값 MASTERS_1~MASTERS_3 (RankedRank) |
 | 마지막 | last |  |  | 가장 나중 것(last_battle_at). 목록의 최근은 recent |
 | 만족 | satisfied |  |  | 만족도 값(SATISFIED·VERY_SATISFIED) |
 | 만족도 | rating |  |  | 피드백 만족도 5단계 |
@@ -116,7 +118,7 @@
 | 수축 | shrinkage |  |  | 표본이 적은 값을 기준 쪽으로 당김(수축 승률) |
 | 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서. DB 인덱스와 다른 뜻 |
 | 순서 | order |  | direction | 정렬 방향(ASC·DESC)과 서열 |
-| 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. ranked는 트로피전 |
+| 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. 경쟁전 등급은 랭크(rank)이고 ranked 는 경쟁전·트로피전 항목을 따른다 |
 | 스냅샷 | snapshot |  |  | 특정 시점 상태 사본 |
 | 스킨 | skin |  |  | 브롤러 외형 |
 | 스타파워 | star power |  | starpower | 브롤러 아이템. 파워(power)와 나누지 않는다 |
@@ -127,9 +129,9 @@
 | 승리 | victory |  |  | 승/패/무의 승. 승률·연승은 win |
 | 시니어 | senior |  |  | 클럽 직책 값 SENIOR |
 | 시작 | start |  |  | 구간·기간 시작 |
-| 시즌 | season |  |  | 브롤패스·경쟁전 시즌 |
+| 시즌 | season |  |  | 브롤패스·경쟁전 시즌. 경쟁전 시즌의 식별자는 공식 시즌 ID(ranked_season_id) |
 | 식별자 | identifier | id |  | 데이터를 고유하게 식별하는 값. 내부 PK는 {엔티티}_id, 게임 쪽 ID는 {대상}_brawlstars_id·{대상}BrawlStarsId |
-| 신화 | mythic |  |  | 희귀도·기어 등급·경쟁전 티어 값 MYTHIC |
+| 신화 | mythic |  |  | 희귀도·기어 등급·경쟁전 랭크 값 MYTHIC |
 | 실패 | fail |  |  | 처리 실패 |
 | 실행 | execute |  |  | 처리 시작(갱신 실행) |
 | 아이콘 | icon |  |  | 플레이어 프로필·모드 아이콘 |
@@ -162,7 +164,7 @@
 | 저격수 | marksman |  |  | 브롤러 역할 값 MARKSMAN |
 | 저장 | store |  |  | 저장소에 파일을 둠 |
 | 적용 | apply |  |  | 값을 만들 때 쓴 기준(applied_start_date). applied는 활용형 |
-| 전설 | legendary |  |  | 희귀도·경쟁전 티어 값 LEGENDARY |
+| 전설 | legendary |  |  | 희귀도·경쟁전 랭크 값 LEGENDARY |
 | 전투 | battle |  |  | 플레이어별 전투 기록. 주석의 '배틀'도 같은 단어 |
 | 전투 기록 | battle log |  |  | 플레이어의 최근 전투 목록(API 경로는 battlelog) |
 | 점검 | maintenance |  |  | 브롤스타즈 API 점검 시간대 |
@@ -206,9 +208,9 @@
 | 통계 | statistics | stats | stat | 집계 지표. 식별자는 대부분 축약 stats, 패키지·API 경로는 statistics |
 | 투척수 | artillery |  |  | 브롤러 역할 값 ARTILLERY |
 | 트로피 | trophy |  |  | 트로피전 점수. 복수형 trophies |
-| 트로피전 | ranked |  |  | 트로피가 걸린 일반 전투(BattleType.RANKED) |
+| 트로피전 | ranked |  |  | 전투 유형 값과 그 값으로 가른 이름에만 쓴다(BattleType.RANKED). 그 밖의 ranked 는 경쟁전이다 |
 | 트리오 | trio |  |  | 3명 묶음(트리오 쇼다운의 팀, 같은 팀 브롤러 3인 조합) |
-| 티어 | tier |  |  | 통계 등급(S~D)·경쟁전 등급·트로피 구간 |
+| 티어 | tier |  |  | 통계 등급(S~D)·통계 필터의 구간(StatsTierRange). 경쟁전 등급은 랭크 |
 | 팀 | team |  |  | 같은 편 플레이어 묶음 |
 | 파워 | power |  |  | 브롤러 파워 레벨 |
 | 패배 | defeat |  | loss | 승/패/무의 패 |
