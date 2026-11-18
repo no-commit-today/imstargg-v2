@@ -63,7 +63,7 @@ class StatsTierRangeTest {
         }
 
         @Nested
-        inner class `솔로 랭크 전투` {
+        inner class `경쟁전 전투` {
             @Test
             fun `MYTHIC_1 미만이면 빈 리스트를 반환한다`() {
                 // when
