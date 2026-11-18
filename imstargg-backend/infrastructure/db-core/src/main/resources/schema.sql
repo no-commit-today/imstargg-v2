@@ -583,6 +583,16 @@ create table if not exists battle_event_solo_rank_event
 );
 create unique index if not exists uk_battle_event_solo_rank_event__1 on battle_event_solo_rank_event (solo_rank_season_key, event_brawlstars_id);
 
+create table if not exists battle_event_ranked_event
+(
+    battle_event_ranked_event_id bigint generated always as identity primary key,
+    ranked_season_id             int          not null,
+    event_brawlstars_id          bigint       not null,
+    created_at                   timestamptz  not null default now(),
+    updated_at                   timestamptz  not null default now()
+);
+create unique index if not exists uk_battle_event_ranked_event__1 on battle_event_ranked_event (ranked_season_id, event_brawlstars_id);
+
 -- brawler table
 create table if not exists brawler
 (
