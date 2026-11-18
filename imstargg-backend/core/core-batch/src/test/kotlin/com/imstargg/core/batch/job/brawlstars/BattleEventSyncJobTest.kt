@@ -52,7 +52,7 @@ class BattleEventSyncJobTest(
                 .withMapBrawlStarsName(MAP_NAME)
                 .build(),
         )
-        statsResultBattleJpaRepository.save(soloRankResultBattle())
+        statsResultBattleJpaRepository.save(soloRankedResultBattle())
         val jobParameters =
             JobParametersBuilder()
                 .addString("date", BATTLE_DATE)
@@ -68,7 +68,7 @@ class BattleEventSyncJobTest(
             .containsExactly(EVENT_ID)
     }
 
-    private fun soloRankResultBattle(): StatsResultBattleEntity {
+    private fun soloRankedResultBattle(): StatsResultBattleEntity {
         val playerTag = "#TAG1"
         return StatsResultBattleEntity(
             battleKey = "battle-1",

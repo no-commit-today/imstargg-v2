@@ -126,9 +126,9 @@ open class BattleEventSyncItemWriter<T : BaseStatsBattleEntity>(
      * 통계 전투에 없으므로 그 맵이 목록에서 빠진다.
      */
     private fun createSoloRankEvents(chunk: Chunk<out BaseStatsBattleEntity>) {
-        val soloRankBattles = chunk.items.filter { it.type == BattleType.SOLO_RANKED.code }
+        val soloRankedBattles = chunk.items.filter { it.type == BattleType.SOLO_RANKED.code }
 
-        for ((seasonKey, battles) in soloRankBattles.groupBy { soloRankSeasonCache.get(it.battleAt).key }) {
+        for ((seasonKey, battles) in soloRankedBattles.groupBy { soloRankSeasonCache.get(it.battleAt).key }) {
             val existingIds =
                 existingSoloRankEventIds.getOrPut(seasonKey) {
                     battleEventSoloRankEventJpaRepository

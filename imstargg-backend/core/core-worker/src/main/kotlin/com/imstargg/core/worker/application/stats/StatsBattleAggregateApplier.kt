@@ -81,7 +81,7 @@ class StatsBattleAggregateApplier(
 
         val minTrophies = allPlayers.minOfOrNull { it.brawler.trophies } ?: return null
         if (battleType == BattleType.SOLO_RANKED) {
-            if (minTrophies < StatsTierRange.MIN_SOLO_RANK_TIER.value) return null
+            if (minTrophies < StatsTierRange.MIN_RANKED_RANK.value) return null
         } else {
             if (minTrophies < StatsTierRange.MIN_TROPHY) return null
         }

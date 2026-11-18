@@ -4,14 +4,14 @@ enum class StatsTierRange {
     TROPHY_1000_PLUS,
     TROPHY_2000_PLUS,
     TROPHY_3000_PLUS,
-    SOLO_RANK_MYTHIC_PLUS,
-    SOLO_RANK_LEGENDARY_PLUS,
-    SOLO_RANK_MASTER_PLUS,
+    RANKED_MYTHIC_PLUS,
+    RANKED_LEGENDARY_PLUS,
+    RANKED_MASTERS_PLUS,
     ;
 
     companion object {
         const val MIN_TROPHY = 1000
-        val MIN_SOLO_RANK_TIER = SoloRankTier.MYTHIC_1
+        val MIN_RANKED_RANK = RankedRank.MYTHIC_1
 
         fun resolveAll(
             battleType: BattleType,
@@ -19,9 +19,9 @@ enum class StatsTierRange {
         ): List<StatsTierRange> =
             if (battleType == BattleType.SOLO_RANKED) {
                 buildList {
-                    if (tierValue >= SoloRankTier.MYTHIC_1.value) add(SOLO_RANK_MYTHIC_PLUS)
-                    if (tierValue >= SoloRankTier.LEGENDARY_1.value) add(SOLO_RANK_LEGENDARY_PLUS)
-                    if (tierValue >= SoloRankTier.MASTER_1.value) add(SOLO_RANK_MASTER_PLUS)
+                    if (tierValue >= RankedRank.MYTHIC_1.value) add(RANKED_MYTHIC_PLUS)
+                    if (tierValue >= RankedRank.LEGENDARY_1.value) add(RANKED_LEGENDARY_PLUS)
+                    if (tierValue >= RankedRank.MASTERS_1.value) add(RANKED_MASTERS_PLUS)
                 }
             } else {
                 buildList {

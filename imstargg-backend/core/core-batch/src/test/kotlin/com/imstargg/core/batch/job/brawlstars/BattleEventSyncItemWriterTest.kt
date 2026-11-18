@@ -50,7 +50,7 @@ class BattleEventSyncItemWriterTest(
         saveRegisteredEvent(EVENT_ID)
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1"))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1"))))
 
         // then
         val saved = battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey(SEASON_2_1)
@@ -66,8 +66,8 @@ class BattleEventSyncItemWriterTest(
         sut.write(
             Chunk(
                 listOf(
-                    soloRankBattle(battleKey = "battle-1"),
-                    soloRankBattle(battleKey = "battle-2"),
+                    soloRankedBattle(battleKey = "battle-1"),
+                    soloRankedBattle(battleKey = "battle-2"),
                 ),
             ),
         )
@@ -86,7 +86,7 @@ class BattleEventSyncItemWriterTest(
         )
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1"))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1"))))
 
         // then
         val saved = battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey(SEASON_2_1)
@@ -99,7 +99,7 @@ class BattleEventSyncItemWriterTest(
         saveRegisteredEvent(EVENT_ID)
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1", type = BattleType.RANKED.code))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1", type = BattleType.RANKED.code))))
 
         // then
         assertThat(battleEventSoloRankEventJpaRepository.findAll()).isEmpty()
@@ -116,8 +116,8 @@ class BattleEventSyncItemWriterTest(
         sut.write(
             Chunk(
                 listOf(
-                    soloRankBattle(battleKey = "battle-1", battleAt = season1m1EndAt),
-                    soloRankBattle(battleKey = "battle-2", battleAt = season1m2StartAt),
+                    soloRankedBattle(battleKey = "battle-1", battleAt = season1m1EndAt),
+                    soloRankedBattle(battleKey = "battle-2", battleAt = season1m2StartAt),
                 ),
             ),
         )
@@ -138,7 +138,7 @@ class BattleEventSyncItemWriterTest(
         val betweenSeasons = OffsetDateTime.parse("2025-04-17T00:00:00+09:00").toInstant()
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1", battleAt = betweenSeasons))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1", battleAt = betweenSeasons))))
 
         // then
         assertThat(battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey("1-2"))
@@ -149,7 +149,7 @@ class BattleEventSyncItemWriterTest(
     @Test
     fun `등록되지 않은 이벤트를 발견하면 경고를 발송한다`() {
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1"))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1"))))
 
         // then
         val alert = slot<AlertCommand>()
@@ -161,10 +161,10 @@ class BattleEventSyncItemWriterTest(
     @Test
     fun `이미 확인한 이벤트는 다음 청크에서 다시 경고하지 않는다`() {
         // given
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1"))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1"))))
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-2"))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-2"))))
 
         // then
         verify(exactly = 1) { alertManager.alert(any()) }
@@ -182,7 +182,7 @@ class BattleEventSyncItemWriterTest(
         )
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1", eventMap = "Another Map"))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1", eventMap = "Another Map"))))
 
         // then
         val alert = slot<AlertCommand>()
@@ -203,7 +203,7 @@ class BattleEventSyncItemWriterTest(
         )
 
         // when
-        sut.write(Chunk(listOf(soloRankBattle(battleKey = "battle-1", eventModeBrawlStarsId = MODE_ID + 1))))
+        sut.write(Chunk(listOf(soloRankedBattle(battleKey = "battle-1", eventModeBrawlStarsId = MODE_ID + 1))))
 
         // then
         val alert = slot<AlertCommand>()
@@ -217,9 +217,9 @@ class BattleEventSyncItemWriterTest(
         sut.write(
             Chunk(
                 listOf(
-                    soloRankBattle(battleKey = "battle-1"),
-                    soloRankBattle(battleKey = "battle-2"),
-                    soloRankBattle(battleKey = "battle-3"),
+                    soloRankedBattle(battleKey = "battle-1"),
+                    soloRankedBattle(battleKey = "battle-2"),
+                    soloRankedBattle(battleKey = "battle-3"),
                 ),
             ),
         )
@@ -234,9 +234,9 @@ class BattleEventSyncItemWriterTest(
         sut.write(
             Chunk(
                 listOf(
-                    soloRankBattle(battleKey = "battle-1"),
-                    soloRankBattle(battleKey = "battle-2"),
-                    soloRankBattle(battleKey = "battle-3", eventBrawlStarsId = OTHER_EVENT_ID),
+                    soloRankedBattle(battleKey = "battle-1"),
+                    soloRankedBattle(battleKey = "battle-2"),
+                    soloRankedBattle(battleKey = "battle-3", eventBrawlStarsId = OTHER_EVENT_ID),
                 ),
             ),
         )
@@ -264,8 +264,8 @@ class BattleEventSyncItemWriterTest(
         sut.write(
             Chunk(
                 listOf(
-                    soloRankBattle(battleKey = "battle-1", eventMap = "Another Map"),
-                    soloRankBattle(battleKey = "battle-2", eventMap = "Another Map"),
+                    soloRankedBattle(battleKey = "battle-1", eventMap = "Another Map"),
+                    soloRankedBattle(battleKey = "battle-2", eventMap = "Another Map"),
                 ),
             ),
         )
@@ -289,8 +289,8 @@ class BattleEventSyncItemWriterTest(
         sut.write(
             Chunk(
                 listOf(
-                    soloRankBattle(battleKey = "battle-1"),
-                    soloRankBattle(battleKey = "battle-2", eventMap = "Another Map"),
+                    soloRankedBattle(battleKey = "battle-1"),
+                    soloRankedBattle(battleKey = "battle-2", eventMap = "Another Map"),
                 ),
             ),
         )
@@ -314,7 +314,7 @@ class BattleEventSyncItemWriterTest(
         )
     }
 
-    private fun soloRankBattle(
+    private fun soloRankedBattle(
         battleKey: String,
         eventBrawlStarsId: Long = EVENT_ID,
         battleAt: Instant = BATTLE_AT_SEASON_2_1,

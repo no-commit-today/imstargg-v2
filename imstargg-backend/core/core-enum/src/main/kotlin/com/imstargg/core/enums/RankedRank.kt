@@ -1,6 +1,6 @@
 package com.imstargg.core.enums
 
-enum class SoloRankTier(
+enum class RankedRank(
     val value: Int,
 ) {
     BRONZE_1(1),
@@ -21,14 +21,14 @@ enum class SoloRankTier(
     LEGENDARY_1(16),
     LEGENDARY_2(17),
     LEGENDARY_3(18),
-    MASTER_1(19),
-    MASTER_2(20),
-    MASTER_3(21),
+    MASTERS_1(19),
+    MASTERS_2(20),
+    MASTERS_3(21),
     PRO(22),
     ;
 
     companion object {
-        fun of(value: Int): SoloRankTier =
+        fun of(value: Int): RankedRank =
             entries.find { it.value == value }
                 ?: if (value < 1) BRONZE_1 else PRO
     }
