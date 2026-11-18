@@ -86,6 +86,109 @@ class BrawlStarsClientTest {
     }
 
     @Test
+    fun `플레이어 응답의 명성·경쟁전 값을 읽는다`() {
+        // given
+        server
+            .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
+            .andRespond(withSuccess(ClassPathResource("brawlstars/player.json"), MediaType.APPLICATION_JSON))
+
+        // when
+        val result = sut.getPlayerInformation("#88J8Q9RPV")
+
+        // then
+        assertThat(result.fame).isEqualTo(147233)
+        assertThat(result.fameTierName).isEqualTo("METEORIC FAME III")
+        assertThat(result.rankedSeasonId).isEqualTo(50)
+        assertThat(result.rankedRank).isEqualTo(11)
+        assertThat(result.rankedRankName).isEqualTo("DIAMOND II")
+        assertThat(result.rankedElo).isEqualTo(3754)
+        assertThat(result.highestSeasonRankedRank).isEqualTo(11)
+        assertThat(result.highestSeasonRankedRankName).isEqualTo("DIAMOND II")
+        assertThat(result.highestSeasonRankedElo).isEqualTo(3754)
+        assertThat(result.highestAllTimeRankedRank).isEqualTo(13)
+        assertThat(result.highestAllTimeRankedRankName).isEqualTo("MYTHIC I")
+        assertThat(result.highestAllTimeRankedElo).isEqualTo(4713)
+    }
+
+    @Test
+    fun `경쟁전 기록 없는 플레이어 응답은 랭크 이름 없이 읽는다`() {
+        // given
+        server
+            .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
+            .andRespond(withSuccess(ClassPathResource("brawlstars/player-no-ranked.json"), MediaType.APPLICATION_JSON))
+
+        // when
+        val result = sut.getPlayerInformation("#88J8Q9RPV")
+
+        // then
+        assertThat(result.fame).isZero()
+        assertThat(result.rankedSeasonId).isZero()
+        assertThat(result.rankedRank).isZero()
+        assertThat(result.rankedElo).isZero()
+        assertThat(result.highestSeasonRankedRank).isZero()
+        assertThat(result.highestSeasonRankedElo).isZero()
+        assertThat(result.highestAllTimeRankedRank).isZero()
+        assertThat(result.highestAllTimeRankedElo).isZero()
+        assertThat(result.fameTierName).isEqualTo("GLOBAL FAME I")
+        assertThat(result.rankedRankName).isNull()
+        assertThat(result.highestSeasonRankedRankName).isNull()
+        assertThat(result.highestAllTimeRankedRankName).isNull()
+    }
+
+    @Test
+    fun `새 필드가 없는 플레이어 응답은 기본값으로 읽는다`() {
+        // given
+        server
+            .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
+            .andRespond(withSuccess(ClassPathResource("brawlstars/player-name-color-null.json"), MediaType.APPLICATION_JSON))
+
+        // when
+        val result = sut.getPlayerInformation("#88J8Q9RPV")
+
+        // then
+        assertThat(result.fame).isZero()
+        assertThat(result.rankedSeasonId).isZero()
+        assertThat(result.rankedRank).isZero()
+        assertThat(result.rankedElo).isZero()
+        assertThat(result.highestSeasonRankedRank).isZero()
+        assertThat(result.highestSeasonRankedElo).isZero()
+        assertThat(result.highestAllTimeRankedRank).isZero()
+        assertThat(result.highestAllTimeRankedElo).isZero()
+        assertThat(result.fameTierName).isNull()
+        assertThat(result.rankedRankName).isNull()
+        assertThat(result.highestSeasonRankedRankName).isNull()
+        assertThat(result.highestAllTimeRankedRankName).isNull()
+    }
+
+    @Test
+    fun `클럽 응답의 isFamilyFriendly 를 읽는다`() {
+        // given
+        server
+            .expect(requestTo("http://localhost/v1/clubs/%232U8CVLQQ9"))
+            .andRespond(withSuccess(ClassPathResource("brawlstars/club.json"), MediaType.APPLICATION_JSON))
+
+        // when
+        val result = sut.getClub("#2U8CVLQQ9")
+
+        // then
+        assertThat(result.isFamilyFriendly).isTrue()
+    }
+
+    @Test
+    fun `isFamilyFriendly 가 없는 클럽 응답은 false 로 읽는다`() {
+        // given
+        server
+            .expect(requestTo("http://localhost/v1/clubs/%232U8CVLQQ9"))
+            .andRespond(withSuccess(ClassPathResource("brawlstars/club-name-color-null.json"), MediaType.APPLICATION_JSON))
+
+        // when
+        val result = sut.getClub("#2U8CVLQQ9")
+
+        // then
+        assertThat(result.isFamilyFriendly).isFalse()
+    }
+
+    @Test
     fun `브롤러 이름이 null 인 battlelog 를 디코딩한다`() {
         // given
         server

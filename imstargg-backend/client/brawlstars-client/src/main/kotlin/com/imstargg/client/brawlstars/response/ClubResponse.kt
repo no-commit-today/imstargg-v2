@@ -9,4 +9,5 @@ data class ClubResponse(
     val requiredTrophies: Int,
     val trophies: Int,
     val members: List<ClubMemberResponse>,
+    val isFamilyFriendly: Boolean = false,
 )
