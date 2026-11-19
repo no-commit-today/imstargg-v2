@@ -1,12 +1,15 @@
 package com.imstargg.core.batch.job.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import java.time.Instant
 import java.time.LocalDate
 
-/** 패치 통계가 읽는 원본 전투. 읽기는 트랜잭션 밖에서 하고, 쪽마다 영속성 컨텍스트를 비운다. */
-interface StatsBattleReader<TBattle : BaseStatsBattleEntity> {
+/**
+ * 패치 통계가 읽는 원본 전투. 읽기는 트랜잭션 밖에서 하고, 쪽마다 영속성 컨텍스트를 비운다.
+ * 헤더를 쪽으로 읽고 쪽마다 팀원을 조립해 읽기 모델로 넘긴다.
+ */
+interface StatsBattleReader<TBattle : StatsBattle> {
     /** startBattleDate 이후 날짜의 원본 중 created_at 이 createdAtCap 이하인 것의 가장 큰 id. 없으면 null. */
     fun findBattleIdCap(
         createdAtCap: Instant,

@@ -1,6 +1,7 @@
 package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.core.batch.job.statistics.BattleStatsConstants
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
@@ -44,12 +45,26 @@ class PatchStatsJobConfig(
     }
 
     @Bean
-    fun patchStatsResultBattleReader(entityManagerFactory: EntityManagerFactory): StatsResultBattleReader =
-        StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = BattleStatsConstants.READ_PAGE_SIZE)
+    fun patchStatsResultBattleReader(
+        entityManagerFactory: EntityManagerFactory,
+        assembler: StatsBattleAssembler,
+    ): StatsResultBattleReader =
+        StatsResultBattleReader(
+            entityManagerFactory = entityManagerFactory,
+            pageSize = BattleStatsConstants.READ_PAGE_SIZE,
+            assembler = assembler,
+        )
 
     @Bean
-    fun patchStatsRankBattleReader(entityManagerFactory: EntityManagerFactory): StatsRankBattleReader =
-        StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = BattleStatsConstants.READ_PAGE_SIZE)
+    fun patchStatsRankBattleReader(
+        entityManagerFactory: EntityManagerFactory,
+        assembler: StatsBattleAssembler,
+    ): StatsRankBattleReader =
+        StatsRankBattleReader(
+            entityManagerFactory = entityManagerFactory,
+            pageSize = BattleStatsConstants.READ_PAGE_SIZE,
+            assembler = assembler,
+        )
 
     @Bean
     fun patchStatsAggregations(

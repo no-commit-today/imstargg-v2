@@ -3,7 +3,6 @@ package com.imstargg.core.batch.domain.statistics
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsTierRange
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 
 /**
  * 3대3 봇 전투 규칙이 맞게 돌고 있는지 지켜보는 누적기. 집계하면서 같은 전투로 지표를 센다.
@@ -19,7 +18,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEn
  * 정책의 판정·단계 함수만 부르고 범위·창 산식을 다시 쓰지 않는다. [record] 는 예외를 던지지 않는다.
  * 스레드 안전하지 않다. 한 Task 실행 안에서 하나씩 만들어 쓴다.
  */
-class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattleEntity> {
+class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
     /** 3대3 적용 범위 안의 전투 수. */
     var targetCount: Long = 0
         private set
@@ -39,7 +38,7 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattleEntity> {
     private var defaultNameSlots = 0L
     private var flaggedOpponentSlots = 0L
 
-    override fun record(battle: StatsResultBattleEntity) {
+    override fun record(battle: StatsResultBattle) {
         if (!StatsBotBattlePolicy.appliesTo(battle)) return
         targetCount++
 

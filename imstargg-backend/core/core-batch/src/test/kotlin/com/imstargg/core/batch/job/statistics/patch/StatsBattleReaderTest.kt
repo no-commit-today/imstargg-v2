@@ -1,12 +1,13 @@
 package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -24,11 +25,12 @@ class StatsBattleReaderTest(
     jdbcTemplate: JdbcTemplate,
     resultBattleJpaRepository: StatsResultBattleJpaRepository,
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2)
-    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2)
+    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
     private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
 
     @AfterEach
@@ -96,7 +98,7 @@ class StatsBattleReaderTest(
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 8))
 
         // when
-        val ids = readIds(range, afterBattleId = atCheckpoint.id!!, battleIdCap = atCap.id!!)
+        val ids = readIds(range, afterBattleId = atCheckpoint.id, battleIdCap = atCap.id)
 
         // then
         assertThat(ids).containsExactly(inRange1.id, inRange2.id, atCap.id)
@@ -112,7 +114,7 @@ class StatsBattleReaderTest(
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), null)
 
         // when
-        val ids = readIds(range, afterBattleId = 0L, battleIdCap = b.id!!)
+        val ids = readIds(range, afterBattleId = 0L, battleIdCap = b.id)
 
         // then
         assertThat(ids).containsExactly(a.id, b.id)
@@ -126,11 +128,39 @@ class StatsBattleReaderTest(
         val pages = mutableListOf<List<Long>>()
 
         // when
-        resultReader.read(range, 0L, saved.last().id!!) { battles -> pages.add(battles.map { it.id!! }) }
+        resultReader.read(range, 0L, saved.last().id) { battles -> pages.add(battles.map { it.id }) }
 
         // then
         assertThat(pages).hasSize(3)
         assertThat(pages.flatten()).containsExactlyElementsOf(saved.map { it.id })
+    }
+
+    @Test
+    fun `문서로 저장된 전투와 팀원 행으로 저장된 전투를 id 순으로 함께 읽는다`() {
+        // given: 쪽 크기 2 에 두 모양을 번갈아 저장해, 쪽마다 두 모양이 섞인다. 전투마다 트로피를 달리해 팀 목록이 서로 다르다.
+        val date = LocalDate.of(2026, 11, 5)
+        val saved =
+            (1..4).map { i ->
+                val battle =
+                    threeVsThree(
+                        collectorTeam = List(3) { 1000 + i },
+                        opponents = List(3) { 1100 + i },
+                        battleKey = "k$i",
+                        battleAt = noonOf(date),
+                    )
+                if (i % 2 == 1) support.saveResultBattleAsDocument(battle, createdAt) else support.saveResultBattle(battle, createdAt)
+            }
+        val pages = mutableListOf<List<StatsResultBattle>>()
+
+        // when
+        resultReader.read(PatchDateRange(date, date), 0L, saved.last().id) { battles -> pages.add(battles) }
+
+        // then
+        assertThat(pages).hasSize(2)
+        val read = pages.flatten()
+        assertThat(read.map { it.id }).containsExactlyElementsOf(saved.map { it.id })
+        assertThat(read.map { it.teams }).containsExactlyElementsOf(saved.map { it.teams })
+        assertThat(read).allSatisfy { assertThat(it.teams.map { team -> team.size }).containsExactly(3, 3) }
     }
 
     @Test
@@ -146,7 +176,7 @@ class StatsBattleReaderTest(
         // when
         val foundCap = rankReader.findBattleIdCap(createdAt, LocalDate.of(2026, 11, 3))
         val ids = mutableListOf<Long>()
-        rankReader.read(range, checkpoint.id!!, cap.id!!) { battles -> ids.addAll(battles.map { it.id!! }) }
+        rankReader.read(range, checkpoint.id, cap.id) { battles -> ids.addAll(battles.map { it.id }) }
 
         // then
         assertThat(foundCap).isEqualTo(cap.id)
@@ -215,7 +245,7 @@ class StatsBattleReaderTest(
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 8))
 
         // when
-        val ids = readRankIds(range, afterBattleId = atCheckpoint.id!!, battleIdCap = atCap.id!!)
+        val ids = readRankIds(range, afterBattleId = atCheckpoint.id, battleIdCap = atCap.id)
 
         // then
         assertThat(ids).containsExactly(inRange1.id, inRange2.id, atCap.id)
@@ -231,7 +261,7 @@ class StatsBattleReaderTest(
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), null)
 
         // when
-        val ids = readRankIds(range, afterBattleId = 0L, battleIdCap = b.id!!)
+        val ids = readRankIds(range, afterBattleId = 0L, battleIdCap = b.id)
 
         // then
         assertThat(ids).containsExactly(a.id, b.id)
@@ -245,7 +275,7 @@ class StatsBattleReaderTest(
         val pages = mutableListOf<List<Long>>()
 
         // when
-        rankReader.read(range, 0L, saved.last().id!!) { battles -> pages.add(battles.map { it.id!! }) }
+        rankReader.read(range, 0L, saved.last().id) { battles -> pages.add(battles.map { it.id }) }
 
         // then
         assertThat(pages).hasSize(3)
@@ -258,7 +288,7 @@ class StatsBattleReaderTest(
         battleIdCap: Long,
     ): List<Long> {
         val ids = mutableListOf<Long>()
-        rankReader.read(range, afterBattleId, battleIdCap) { battles -> ids.addAll(battles.map { it.id!! }) }
+        rankReader.read(range, afterBattleId, battleIdCap) { battles -> ids.addAll(battles.map { it.id }) }
         return ids
     }
 
@@ -268,7 +298,7 @@ class StatsBattleReaderTest(
         battleIdCap: Long,
     ): List<Long> {
         val ids = mutableListOf<Long>()
-        resultReader.read(range, afterBattleId, battleIdCap) { battles -> ids.addAll(battles.map { it.id!! }) }
+        resultReader.read(range, afterBattleId, battleIdCap) { battles -> ids.addAll(battles.map { it.id }) }
         return ids
     }
 
@@ -276,7 +306,7 @@ class StatsBattleReaderTest(
         date: LocalDate,
         key: String,
         createdAt: Instant,
-    ): StatsResultBattleEntity =
+    ): StatsResultBattle =
         support.saveResultBattle(
             threeVsThree(
                 collectorTeam = listOf(1000, 1000, 1000),
@@ -291,7 +321,7 @@ class StatsBattleReaderTest(
         date: LocalDate,
         key: String,
         createdAt: Instant,
-    ): StatsRankBattleEntity =
+    ): StatsRankBattle =
         support.saveRankBattle(
             showdown(
                 modeType = StatsEventModeType.SOLO_SHOWDOWN,

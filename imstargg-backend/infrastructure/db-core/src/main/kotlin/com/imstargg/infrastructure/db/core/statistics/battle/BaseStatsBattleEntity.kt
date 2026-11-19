@@ -29,6 +29,7 @@ abstract class BaseStatsBattleEntity(
     val type: String,
     @Column(name = "player_brawlstars_tag", length = 45, updatable = false, nullable = false)
     val playerBrawlStarsTag: String,
+    /** 옛 전투만 teams 문서를 가진다. 새 전투는 teams 가 null 이고 팀원은 팀원 테이블에 있다. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "teams", updatable = false, nullable = true)
     val teams: List<List<StatsBattleEntityTeamPlayer>>?,
@@ -45,26 +46,5 @@ abstract class BaseStatsBattleEntity(
         require(battleType != BattleType.FRIENDLY) {
             "FRIENDLY 전투는 통계 대상이 아닙니다. battleKey=$battleKey, type=$type"
         }
-
-        teams?.let { teams ->
-            val brawlerIds = teams.flatten().map { it.brawler.brawlStarsId }
-            require(brawlerIds.size == brawlerIds.distinct().size) {
-                "중복된 브롤러가 포함될 수 없습니다. battleKey=$battleKey, brawlerIds=$brawlerIds"
-            }
-        }
     }
-
-    /**
-     * 옛 전투만 teams 문서를 가진다. 새 전투는 팀원 테이블에 팀원을 둔다.
-     */
-    fun requireTeams(): List<List<StatsBattleEntityTeamPlayer>> = checkNotNull(teams) { "teams 문서가 없는 전투입니다. battleKey=$battleKey" }
-
-    /**
-     * 일반적으로 player team 은 1개일 것.
-     */
-    fun playerTeams(): List<List<StatsBattleEntityTeamPlayer>> =
-        requireTeams().filter { team -> team.any { it.brawlStarsTag == playerBrawlStarsTag } }
-
-    fun enemyTeams(): List<List<StatsBattleEntityTeamPlayer>> =
-        requireTeams().filter { team -> team.none { it.brawlStarsTag == playerBrawlStarsTag } }
 }

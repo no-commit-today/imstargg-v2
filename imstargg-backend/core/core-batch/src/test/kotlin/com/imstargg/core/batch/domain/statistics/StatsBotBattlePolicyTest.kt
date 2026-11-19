@@ -207,7 +207,7 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `순위형 판정은 모드 ID 가 아니라 팀 구성으로 정한다`() {
-            val lobby = statsRankBattle(duo(*clustered).requireTeams(), eventModeBrawlStarsId = 0L)
+            val lobby = statsRankBattle(duo(*clustered).teams, eventModeBrawlStarsId = 0L)
             assertThat(P.appliesTo(lobby)).isTrue()
             assertThat(P.isBotLobby(lobby)).isTrue()
         }

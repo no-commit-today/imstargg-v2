@@ -1,6 +1,9 @@
 package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.core.batch.domain.statistics.StatsBattle
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.BrawlerBattleRankPatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.BrawlerEnemyBattleResultPatchStatsAggregator
@@ -10,6 +13,7 @@ import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsType
@@ -17,9 +21,6 @@ import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
@@ -47,11 +48,12 @@ class PatchStatsTaskTest(
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
+    assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2)
-    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2)
+    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
     private val aggregations = PatchStatsAggregations(resultReader, rankReader)
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
@@ -91,8 +93,8 @@ class PatchStatsTaskTest(
             countColumns = listOf("victory_count", "defeat_count", "draw_count", "total_count"),
         )
 
-    private val savedResults = mutableListOf<StatsResultBattleEntity>()
-    private val savedRanks = mutableListOf<StatsRankBattleEntity>()
+    private val savedResults = mutableListOf<StatsResultBattle>()
+    private val savedRanks = mutableListOf<StatsRankBattle>()
     private var battleKeySeq = 0
 
     @AfterEach
@@ -338,7 +340,7 @@ class PatchStatsTaskTest(
         saveResult(LocalDate.of(2026, 11, 4))
         val cap = saveResult(LocalDate.of(2026, 11, 13))
         task().execute(aggregations.brawlerBattleResult)
-        val raised = cap.id!! + 100
+        val raised = cap.id + 100
         jdbcTemplate.update(
             "update stats_checkpoint set last_read_battle_id = ? where stats_checkpoint_id = ?",
             raised,
@@ -515,6 +517,66 @@ class PatchStatsTaskTest(
     }
 
     @Test
+    fun `문서 행과 팀원 행이 섞여 있어도 통계는 전투를 한 번씩 센다`() {
+        // given: 같은 팀원 구성의 전투를 날마다 두 모양으로 하나씩 저장한다. 쪽 크기 2 라 쪽마다 두 모양이 섞인다.
+        val (_, patch1111) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
+        (12..15).forEach { day ->
+            val date = LocalDate.of(2026, 11, day)
+            saveResult(date, asDocument = true)
+            saveResult(date)
+            saveRank(date, battleRank = 2, asDocument = true)
+            saveRank(date, battleRank = 2)
+        }
+
+        // when
+        task().execute(aggregations.brawlerBattleResult)
+        task().execute(aggregations.brawlerBattleRank)
+        task().execute(aggregations.brawlerEnemyBattleResult)
+        task().execute(aggregations.brawlerPairBattleResult)
+        task().execute(aggregations.brawlerTrioBattleResult)
+
+        // then
+        assertTable(
+            StatsType.BRAWLER_BATTLE_RESULT,
+            resultTable,
+            BrawlerBattleResultPatchStatsAggregator(),
+            savedResults,
+            patch1111,
+            range1111,
+        )
+        assertTable(StatsType.BRAWLER_BATTLE_RANK, rankTable, BrawlerBattleRankPatchStatsAggregator(), savedRanks, patch1111, range1111)
+        assertTable(
+            StatsType.BRAWLER_ENEMY_BATTLE_RESULT,
+            enemyTable,
+            BrawlerEnemyBattleResultPatchStatsAggregator(),
+            savedResults,
+            patch1111,
+            range1111,
+        )
+        assertTable(
+            StatsType.BRAWLER_PAIR_BATTLE_RESULT,
+            pairTable,
+            BrawlerPairBattleResultPatchStatsAggregator(),
+            savedResults,
+            patch1111,
+            range1111,
+        )
+        assertTable(
+            StatsType.BRAWLER_TRIO_BATTLE_RESULT,
+            trioTable,
+            BrawlerTrioBattleResultPatchStatsAggregator(),
+            savedResults,
+            patch1111,
+            range1111,
+        )
+        // 수집자 브롤러(1번)의 줄은 티어 구간마다 저장한 전투 수(여덟)만큼 센다. 두 번 읽거나 빠뜨리면 달라진다.
+        assertThat(savedResults).hasSize(8)
+        val collectorRows = resultStatsOf(patch1111).filterKeys { it[2] == "1" }
+        assertThat(collectorRows).isNotEmpty
+        assertThat(collectorRows.values.map { it[3] }).containsOnly(8L)
+    }
+
+    @Test
     fun `2인은 X 를 브롤러 컬럼에, 짝을 짝 컬럼에 쓴다`() {
         // given: 수집자 팀은 브롤러 1(1000)·2(2500)·3(3000) 이다. 티어 구간은 X 본인 트로피로 정해
         // (3, 1) 과 (1, 3) 의 줄이 다르므로, 정의의 두 컬럼이 맞바뀌면 따로 적은 pairTable 로 읽은 값이 어긋난다.
@@ -586,7 +648,7 @@ class PatchStatsTaskTest(
             .map { it[0] }
 
     /** [assertStats] 에 더해 통계 줄이 실제로 있는지(빈 것끼리 같아 통과하지 않는지) 본다. */
-    private fun <TBattle : BaseStatsBattleEntity> assertTable(
+    private fun <TBattle : StatsBattle> assertTable(
         statsType: StatsType,
         table: PatchStatsTable,
         aggregator: PatchStatsAggregator<TBattle>,
@@ -619,7 +681,7 @@ class PatchStatsTaskTest(
     ): Map<List<String>, List<Long>> =
         assertStats(StatsType.BRAWLER_BATTLE_RESULT, resultTable, BrawlerBattleResultPatchStatsAggregator(), savedResults, patchId, range)
 
-    private fun <TBattle : BaseStatsBattleEntity> assertStats(
+    private fun <TBattle : StatsBattle> assertStats(
         statsType: StatsType,
         table: PatchStatsTable,
         aggregator: PatchStatsAggregator<TBattle>,
@@ -629,18 +691,11 @@ class PatchStatsTaskTest(
     ): Map<List<String>, List<Long>> {
         val checkpoint = checkpointOf(statsType, patchId)
         assertThat(PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)).isEqualTo(range)
-        val battles = saved.filter { range.contains(it.battleDate) && idOf(it) <= checkpoint.lastReadBattleId }
+        val battles = saved.filter { range.contains(it.battleDate) && it.id <= checkpoint.lastReadBattleId }
         val actual = support.statsOf(table.name, table.keyColumns, table.countColumns, patchId)
         assertThat(actual).describedAs("${table.name} patch=$patchId").isEqualTo(support.expectedOf(aggregator, battles))
         return actual
     }
-
-    private fun idOf(battle: BaseStatsBattleEntity): Long =
-        when (battle) {
-            is StatsResultBattleEntity -> battle.id!!
-            is StatsRankBattleEntity -> battle.id!!
-            else -> error("모르는 원본 전투: ${battle::class}")
-        }
 
     private fun resultStatsOf(patchId: Long): Map<List<String>, List<Long>> =
         support.statsOf(resultTable.name, resultTable.keyColumns, resultTable.countColumns, patchId)
@@ -660,7 +715,10 @@ class PatchStatsTaskTest(
     private fun savePatches(vararg patchDates: LocalDate): List<Long> =
         patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, "")).id!! }
 
-    /** 3대3 결과형 전투. 수집자 팀 트로피는 collectorTeam(기본은 셋 모두 trophies)이다. 상대는 2000 이상이라 봇 전투가 아니다. */
+    /**
+     * 3대3 결과형 전투. 수집자 팀 트로피는 collectorTeam(기본은 셋 모두 trophies)이다. 상대는 2000 이상이라 봇 전투가 아니다.
+     * 기본은 팀원 행으로 저장하고, asDocument 면 teams 문서로 저장한다.
+     */
     private fun saveResult(
         date: LocalDate,
         createdAt: Instant = defaultCreatedAt,
@@ -668,7 +726,8 @@ class PatchStatsTaskTest(
         result: String = BattleResult.VICTORY.code,
         battleAt: Instant = noonOf(date),
         collectorTeam: List<Int> = List(3) { trophies },
-    ): StatsResultBattleEntity {
+        asDocument: Boolean = false,
+    ): StatsResultBattle {
         check(battleAt.atZone(KOREA_ZONE).toLocalDate() == date)
         val battle =
             threeVsThree(
@@ -678,15 +737,17 @@ class PatchStatsTaskTest(
                 battleKey = "k${++battleKeySeq}",
                 battleAt = battleAt,
             )
-        return support.saveResultBattle(battle, createdAt).also { savedResults.add(it) }
+        val saved = if (asDocument) support.saveResultBattleAsDocument(battle, createdAt) else support.saveResultBattle(battle, createdAt)
+        return saved.also { savedResults.add(it) }
     }
 
-    /** 솔로 쇼다운 순위형 전투. 다른 아홉 팀은 2000 이상이라 봇 로비가 아니다. */
+    /** 솔로 쇼다운 순위형 전투. 다른 아홉 팀은 2000 이상이라 봇 로비가 아니다. 저장 모양은 saveResult 와 같다. */
     private fun saveRank(
         date: LocalDate,
         battleRank: Int,
         trophies: Int = 1500,
-    ): StatsRankBattleEntity {
+        asDocument: Boolean = false,
+    ): StatsRankBattle {
         val battle =
             showdown(
                 modeType = StatsEventModeType.SOLO_SHOWDOWN,
@@ -695,13 +756,15 @@ class PatchStatsTaskTest(
                 battleKey = "k${++battleKeySeq}",
                 battleAt = noonOf(date),
             )
-        return support.saveRankBattle(battle, defaultCreatedAt).also { savedRanks.add(it) }
+        val saved =
+            if (asDocument) support.saveRankBattleAsDocument(battle, defaultCreatedAt) else support.saveRankBattle(battle, defaultCreatedAt)
+        return saved.also { savedRanks.add(it) }
     }
 
     private fun noonOf(date: LocalDate): Instant = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant()
 
     /** 진짜 읽기를 감싸, failingPage 번째 쪽(1부터, 모든 read 호출을 통틀어 센다)을 넘기기 전에 실패한다. */
-    private class FailingOnPageBattleReader<TBattle : BaseStatsBattleEntity>(
+    private class FailingOnPageBattleReader<TBattle : StatsBattle>(
         private val delegate: StatsBattleReader<TBattle>,
         private val failingPage: Int,
     ) : StatsBattleReader<TBattle> by delegate {

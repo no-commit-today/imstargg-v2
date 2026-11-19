@@ -2,13 +2,13 @@ package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.BrawlerTrioBattleStatsKey
 import com.imstargg.core.batch.domain.statistics.ResultCountAccumulator
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
 import com.imstargg.core.batch.domain.statistics.StatsBotBattlePolicy
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsTierRange
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 
 /**
  * 같은 팀 브롤러 3인 조합(3v3 한 팀 전체)의 승/패/무 결과 통계를 브롤러(X) 기준으로 집계한다.
@@ -35,10 +35,10 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEn
  * ## 봇 전투 제외
  * 봇 전투([StatsBotBattlePolicy])는 전투 단위로 건너뛴다. 티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다.
  */
-class BrawlerTrioBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResultBattleEntity> {
+class BrawlerTrioBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResultBattle> {
     private val resultCounts = ResultCountAccumulator<BrawlerTrioBattleStatsKey>()
 
-    override fun aggregate(battle: StatsResultBattleEntity) {
+    override fun aggregate(battle: StatsResultBattle) {
         if (StatsBotBattlePolicy.isBotBattle(battle)) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
         val battleResult = EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
@@ -53,7 +53,7 @@ class BrawlerTrioBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
 
     private fun doAggregate(
         battleId: Long?,
-        team: List<StatsBattleEntityTeamPlayer>,
+        team: List<StatsBattleTeamPlayer>,
         battleType: BattleType,
         battleResult: BattleResult,
     ) {

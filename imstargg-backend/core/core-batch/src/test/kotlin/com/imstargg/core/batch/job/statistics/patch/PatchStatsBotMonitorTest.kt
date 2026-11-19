@@ -3,14 +3,15 @@ package com.imstargg.core.batch.job.statistics.patch
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.domain.statistics.StatsBotMonitor
 import com.imstargg.core.batch.domain.statistics.StatsBotMonitorMetric
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.threeVsThree
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
@@ -39,18 +40,19 @@ class PatchStatsBotMonitorTest(
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
+    assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
     private val base =
         PatchStatsAggregations(
-            StatsResultBattleReader(entityManagerFactory, pageSize = 2),
-            StatsRankBattleReader(entityManagerFactory, pageSize = 2),
+            StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
+            StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
         ).brawlerBattleResult
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
     private val alertManager = mockk<AlertManager>(relaxUnitFun = true)
-    private val savedResults = mutableListOf<StatsResultBattleEntity>()
+    private val savedResults = mutableListOf<StatsResultBattle>()
     private var battleKeySeq = 0
 
     private val warningMetric = StatsBotMonitorMetric(name = "걸린 전투 승률", count = 0, total = 1000, warnBelow = 0.9, minSample = 1)
@@ -154,7 +156,7 @@ class PatchStatsBotMonitorTest(
         assertThat(checkpoint.lastReadBattleId).isEqualTo(last.id)
     }
 
-    private fun aggregation(monitor: StatsBotMonitor<StatsResultBattleEntity>): PatchStatsAggregation<StatsResultBattleEntity> =
+    private fun aggregation(monitor: StatsBotMonitor<StatsResultBattle>): PatchStatsAggregation<StatsResultBattle> =
         PatchStatsAggregation(
             statsType = base.statsType,
             jobName = "testPatchStatsJob",
@@ -177,7 +179,7 @@ class PatchStatsBotMonitorTest(
 
     private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, "")).id!!
 
-    private fun saveResult(date: LocalDate): StatsResultBattleEntity {
+    private fun saveResult(date: LocalDate): StatsResultBattle {
         val battle =
             threeVsThree(
                 collectorTeam = List(3) { 1500 },
@@ -190,11 +192,11 @@ class PatchStatsBotMonitorTest(
 
     private class RecordingMonitor(
         private val metrics: List<StatsBotMonitorMetric>,
-    ) : StatsBotMonitor<StatsResultBattleEntity> {
-        val recorded = mutableListOf<StatsResultBattleEntity>()
+    ) : StatsBotMonitor<StatsResultBattle> {
+        val recorded = mutableListOf<StatsResultBattle>()
         var summaryCount = 0
 
-        override fun record(battle: StatsResultBattleEntity) {
+        override fun record(battle: StatsResultBattle) {
             recorded.add(battle)
         }
 

@@ -1,9 +1,9 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -52,7 +52,7 @@ class PatchStatsBotBattleExclusionTest {
         assertThat(sut.toCounts()).isEmpty()
     }
 
-    private fun countSizes(battle: StatsResultBattleEntity): List<Int> =
+    private fun countSizes(battle: StatsResultBattle): List<Int> =
         listOf(
             BrawlerBattleResultPatchStatsAggregator(),
             BrawlerEnemyBattleResultPatchStatsAggregator(),

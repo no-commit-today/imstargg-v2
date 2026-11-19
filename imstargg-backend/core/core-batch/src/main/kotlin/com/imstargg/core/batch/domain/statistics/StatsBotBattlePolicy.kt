@@ -4,10 +4,6 @@ import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 
 /**
  * 통계에서 뺄 매치메이킹 봇 전투의 판정 규칙. 집계기는 [isBotBattle]·[isBotLobby] 만 부르고, 감시 누적기는 단계 함수를 함께 쓴다.
@@ -68,10 +64,10 @@ object StatsBotBattlePolicy {
     private const val RESULT_TEAM_SIZE = 3
 
     /** 3대3 적용 범위: 트로피전, 2×3 결과형 팀 구성, 수집자 슬롯 정확히 하나. */
-    fun appliesTo(battle: StatsResultBattleEntity): Boolean = resultTeams(battle) != null
+    fun appliesTo(battle: StatsResultBattle): Boolean = resultTeams(battle) != null
 
     /** 3대3 판정의 상대 세 명 모두 2000 미만. 적용 범위 밖이면 `false` 다. */
-    fun opponentsBelowBotLimit(battle: StatsResultBattleEntity): Boolean {
+    fun opponentsBelowBotLimit(battle: StatsResultBattle): Boolean {
         val teams = resultTeams(battle) ?: return false
         return teams.opponents.all { it.brawler.trophies < BOT_TROPHY_LIMIT }
     }
@@ -82,7 +78,7 @@ object StatsBotBattlePolicy {
      * 수집자 팀 트로피 합 S 와 상대 트로피 t 에 대해 `3·t ≥ S + 3·하한` 이고 `3·t < S + 3·상한` 이다. 평균을 정수 나눗셈으로 내면
      * 경계에서 측정과 달라지므로 정수 비교식으로 고정한다.
      */
-    fun opponentsInTeamAverageWindow(battle: StatsResultBattleEntity): Boolean {
+    fun opponentsInTeamAverageWindow(battle: StatsResultBattle): Boolean {
         val teams = resultTeams(battle) ?: return false
         val collectorSum = teams.collector.sumOf { it.brawler.trophies }
         return teams.opponents.all {
@@ -93,14 +89,14 @@ object StatsBotBattlePolicy {
     }
 
     /** 3대3 봇 전투 여부. 적용 범위와 두 판정을 모두 만족해야 한다. */
-    fun isBotBattle(battle: StatsResultBattleEntity): Boolean =
+    fun isBotBattle(battle: StatsResultBattle): Boolean =
         appliesTo(battle) && opponentsBelowBotLimit(battle) && opponentsInTeamAverageWindow(battle)
 
     /** 쇼다운 적용 범위: 트로피전, 솔로·듀오·트리오 쇼다운의 정해진 팀 구성, 수집자 슬롯 정확히 하나. */
-    fun appliesTo(battle: StatsRankBattleEntity): Boolean = rankLobby(battle) != null
+    fun appliesTo(battle: StatsRankBattle): Boolean = rankLobby(battle) != null
 
     /** 쇼다운 봇 로비 여부. 적용 범위를 만족하고 몰린 팀 수가 그 모드의 임계값 이상이어야 한다. */
-    fun isBotLobby(battle: StatsRankBattleEntity): Boolean {
+    fun isBotLobby(battle: StatsRankBattle): Boolean {
         val lobby = rankLobby(battle) ?: return false
         val qualified = lobby.opponentTeams.filter { team -> team.all { it.brawler.trophies < BOT_TROPHY_LIMIT } }
         val clusteredTeams =
@@ -115,18 +111,18 @@ object StatsBotBattlePolicy {
     }
 
     private class ResultTeams(
-        val collector: List<StatsBattleEntityTeamPlayer>,
-        val opponents: List<StatsBattleEntityTeamPlayer>,
+        val collector: List<StatsBattleTeamPlayer>,
+        val opponents: List<StatsBattleTeamPlayer>,
     )
 
     private class RankLobby(
-        val opponentTeams: List<List<StatsBattleEntityTeamPlayer>>,
+        val opponentTeams: List<List<StatsBattleTeamPlayer>>,
         val threshold: Int,
     )
 
-    private fun resultTeams(battle: StatsResultBattleEntity): ResultTeams? {
+    private fun resultTeams(battle: StatsResultBattle): ResultTeams? {
         if (!isTrophyBattle(battle)) return null
-        StatsEventModeType.find(BattleEventModeResultType.RESULT, battle.requireTeams().map { it.size }) ?: return null
+        StatsEventModeType.find(BattleEventModeResultType.RESULT, battle.teams.map { it.size }) ?: return null
         if (!hasSingleCollectorSlot(battle)) return null
         return ResultTeams(
             collector = battle.playerTeams().single(),
@@ -134,9 +130,9 @@ object StatsBotBattlePolicy {
         )
     }
 
-    private fun rankLobby(battle: StatsRankBattleEntity): RankLobby? {
+    private fun rankLobby(battle: StatsRankBattle): RankLobby? {
         if (!isTrophyBattle(battle)) return null
-        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.requireTeams().map { it.size }) ?: return null
+        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return null
         val threshold =
             when (type) {
                 StatsEventModeType.SOLO_SHOWDOWN -> SOLO_SHOWDOWN_CLUSTER_THRESHOLD
@@ -148,11 +144,10 @@ object StatsBotBattlePolicy {
         return RankLobby(opponentTeams = battle.enemyTeams(), threshold = threshold)
     }
 
-    private fun isTrophyBattle(battle: BaseStatsBattleEntity): Boolean =
-        EnumCodeType.findByCode<BattleType>(battle.type) == BattleType.RANKED
+    private fun isTrophyBattle(battle: StatsBattle): Boolean = EnumCodeType.findByCode<BattleType>(battle.type) == BattleType.RANKED
 
     /** 수집자 팀이 정확히 한 팀이고, 전 슬롯 중 수집자 태그가 정확히 하나다. */
-    private fun hasSingleCollectorSlot(battle: BaseStatsBattleEntity): Boolean =
+    private fun hasSingleCollectorSlot(battle: StatsBattle): Boolean =
         battle.playerTeams().size == 1 &&
-            battle.requireTeams().flatten().count { it.brawlStarsTag == battle.playerBrawlStarsTag } == 1
+            battle.teams.flatten().count { it.brawlStarsTag == battle.playerBrawlStarsTag } == 1
 }

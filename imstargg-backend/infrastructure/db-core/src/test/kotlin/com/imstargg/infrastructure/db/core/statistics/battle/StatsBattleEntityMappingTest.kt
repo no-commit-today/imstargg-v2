@@ -67,21 +67,6 @@ class StatsBattleEntityMappingTest(
     }
 
     @Test
-    fun `teams 가 없는 헤더에 requireTeams 를 부르면 실패한다`() {
-        // given
-        val result = aResultBattle(battleKey = "result-3")
-        val rank = aRankBattle(battleKey = "rank-3")
-
-        // when & then
-        assertThatThrownBy { result.requireTeams() }
-            .isInstanceOf(IllegalStateException::class.java)
-            .hasMessageContaining("result-3")
-        assertThatThrownBy { rank.requireTeams() }
-            .isInstanceOf(IllegalStateException::class.java)
-            .hasMessageContaining("rank-3")
-    }
-
-    @Test
     fun `팀원 테이블은 (전투 날짜, 헤더 id, 팀 순번, 팀 안 순번)이 겹치면 넣을 수 없다`() {
         listOf(
             "stats_rank_battle_team_player" to "stats_rank_battle_id",

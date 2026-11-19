@@ -2,13 +2,13 @@ package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.ResultCountAccumulator
 import com.imstargg.core.batch.domain.statistics.StarPlayerCountAccumulator
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
 import com.imstargg.core.batch.domain.statistics.StatsBotBattlePolicy
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsTierRange
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 
 /**
  * 개별 브롤러의 승/패/무 결과 통계를 집계한다.
@@ -24,11 +24,11 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEn
  * - **티어 구간**: 각 플레이어 본인의 트로피 기준으로 결정
  * - **봇 전투**: 봇 전투([StatsBotBattlePolicy])는 전투 단위로 건너뛴다. 티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다
  */
-class BrawlerBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResultBattleEntity> {
+class BrawlerBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResultBattle> {
     private val resultCounts = ResultCountAccumulator<BrawlerEventBattleStatsKey>()
     private val starPlayerCounts = StarPlayerCountAccumulator<BrawlerEventBattleStatsKey>()
 
-    override fun aggregate(battle: StatsResultBattleEntity) {
+    override fun aggregate(battle: StatsResultBattle) {
         if (StatsBotBattlePolicy.isBotBattle(battle)) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
         val battleResult = EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
@@ -42,8 +42,8 @@ class BrawlerBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResult
     }
 
     private fun doAggregate(
-        battle: StatsResultBattleEntity,
-        team: List<StatsBattleEntityTeamPlayer>,
+        battle: StatsResultBattle,
+        team: List<StatsBattleTeamPlayer>,
         battleType: BattleType,
         result: BattleResult,
     ) {

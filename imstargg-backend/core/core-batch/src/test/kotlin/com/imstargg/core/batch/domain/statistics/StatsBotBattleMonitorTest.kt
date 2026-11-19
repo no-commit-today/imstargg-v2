@@ -1,6 +1,5 @@
 package com.imstargg.core.batch.domain.statistics
 
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,7 +15,7 @@ class StatsBotBattleMonitorTest {
 
     private fun aboveLimit(result: String = "victory") = threeVsThree(listOf(2000, 2000, 1970), listOf(1950, 1960, 2000), result = result)
 
-    private fun record(vararg battles: StatsResultBattleEntity) = battles.forEach { monitor.record(it) }
+    private fun record(vararg battles: StatsResultBattle) = battles.forEach { monitor.record(it) }
 
     private fun metric(name: String) = monitor.metrics().single { it.name == name }
 
