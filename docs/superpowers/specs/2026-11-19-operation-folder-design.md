@@ -106,5 +106,5 @@ imstargg-operation/
 
 **확인하지 못한 것**
 
-- 심볼릭 링크로 건 스킬이 Codex 의 실제 세션에서 로드되는지. 에셋 수집 스킬을 만든 뒤에도 확인하지 않았다. 리포 루트에서 Codex 를 열어 스킬 목록에 `asset-collect` 가 보이는지 보면 된다.
+- Codex 가 심볼릭 링크로 건 스킬을 실제 작업에서 끝까지 따라 하는지. 목록에 보이는 것까지는 확인했다. Codex(codex-cli 0.160.0)가 모델에 보여 주는 입력을 `codex debug prompt-input` 으로 뽑았더니 `.agents/skills` 의 `asset-collect` 가 스킬 목록에 있었다(2026-11-19).
 - 클라우드에서 도는 세션이 이 리포의 스킬과 링크를 같은 식으로 읽는지.
