@@ -186,7 +186,7 @@ git commit -m "feat(backend): 전적에 팀원의 stats 와 밴된 브롤러를 
 - Create: `infrastructure/db-core/src/main/resources/db/migration/V261119f__add_stats_battle_team_player.sql`
 - Create: `.../statistics/battle/StatsResultBattleTeamPlayerEntity.kt`, `StatsRankBattleTeamPlayerEntity.kt`(공통 부분을 묶는 클래스와 복합 키 클래스는 필요한 만큼)
 - Modify: `.../statistics/battle/BaseStatsBattleEntity.kt`, `StatsResultBattleEntity.kt`, `StatsRankBattleEntity.kt`, `schema.sql`, `partition-manage.sql`
-- Modify(컴파일 유지): `core/core-batch/.../domain/statistics/StatsBotBattlePolicy.kt`, `.../job/statistics/playersync/StatsPlayerSyncJobConfig.kt`
+- Modify(컴파일 유지, 아래 "호출처" 참고): `core/core-batch` 와 `core/core-worker` 에서 헤더 엔티티의 `teams` 를 직접 읽는 곳
 - Test: `infrastructure/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/battle/StatsBattleEntityMappingTest.kt`
 
 **Interfaces:**
@@ -195,7 +195,10 @@ git commit -m "feat(backend): 전적에 팀원의 stats 와 밴된 브롤러를 
   - `StatsResultBattleEntity`: 생성자 인자 `eventMode`, `trophyChange`, `duration: Int = 0`(`duration`)
   - `StatsRankBattleEntity`: 생성자 인자 `eventMode`, `trophyChange`
   - 팀원 엔티티 둘: 테이블 `stats_result_battle_team_player`, `stats_rank_battle_team_player`. 복합 키 `(battle_date, stats_result_battle_id | stats_rank_battle_id, team_idx, player_idx)`. 컬럼은 스펙 5.3 과 5.1. `BaseTimeEntity` 를 상속하지 않는다.
-- 이 태스크에서는 `teams` 를 쓰는 기존 호출처(`StatsBotBattlePolicy` 의 `battle.teams`, `StatsPlayerSyncJobConfig` 의 `battle.teams.flatten()`)를 `battle.requireTeams()` 로 바꿔 컴파일만 유지한다. 동작은 바꾸지 않는다. Task 8 에서 걷어낸다.
+- **호출처:** `teams` 가 nullable 이 되면 헤더 엔티티의 `teams` 를 직접 읽는 곳이 컴파일되지 않는다. 그런 곳을 모두 `requireTeams()` 로 바꿔 컴파일만 유지한다. 동작과 테스트의 기대값은 바꾸지 않는다. Task 8 에서 걷어낸다. 생성자에 `teams = ...` 를 넘기는 곳과 `playerTeams()`·`enemyTeams()` 를 부르는 곳은 고치지 않아도 된다. 2026-11-19 기준으로 `teams` 를 직접 읽는 파일은 아래와 같다(컴파일로 다시 확인한다).
+  - `core/core-batch` main: `domain/statistics/StatsBotBattlePolicy.kt`, `StatsBotBattleMonitor.kt`, `StatsBotLobbyMonitor.kt`, `domain/statistics/patch/` 의 집계기 다섯, `job/statistics/playersync/StatsPlayerSyncJobConfig.kt`
+  - `core/core-batch` test: `domain/statistics/StatsBattleFixtures.kt`, `StatsBotBattlePolicyTest.kt`, `StatsBotLobbyMonitorTest.kt`, `domain/statistics/patch/` 의 집계기 테스트 다섯
+  - `core/core-worker` test: `application/stats/StatsBattleAggregateApplierTest.kt`
 
 - [ ] **Step 1: 매핑 테스트를 쓴다 (실패하는 테스트)**
 
@@ -210,7 +213,7 @@ git commit -m "feat(backend): 전적에 팀원의 stats 와 밴된 브롤러를 
 Run: `cd imstargg-backend && env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*StatsBattleEntityMappingTest*'`
 Expected: 컴파일 실패
 
-- [ ] **Step 3: 엔티티를 고치고 만든다. 호출처 둘을 `requireTeams()` 로 바꾼다**
+- [ ] **Step 3: 엔티티를 고치고 만든다. `teams` 를 직접 읽는 호출처를 `requireTeams()` 로 바꾼다**
 
 - [ ] **Step 4: `V261119f` 를 쓴다**
 
@@ -309,7 +312,7 @@ data class StatsBattleTeamPlayerRow(
 @Repository
 class StatsBattleTeamPlayerJdbcRepository(private val jdbcTemplate: JdbcTemplate) {
     /** 한 번의 묶음 insert 로 넣는다. 빈 목록이면 아무것도 하지 않는다. */
-    fun insertAll(table: StatsBattleTeamPlayerTable, rows: List<StatsBattleTeamPlayerRow>)
+    fun saveAll(table: StatsBattleTeamPlayerTable, rows: List<StatsBattleTeamPlayerRow>)
 
     /** battle_date 가 battleDates 안이고 fromBattleId <= 헤더 id <= toBattleId 인 행을 (헤더 id, team_idx, player_idx) 순으로 준다. battleDates 가 비면 조회하지 않는다. */
     fun findAll(table: StatsBattleTeamPlayerTable, battleDates: Collection<LocalDate>, fromBattleId: Long, toBattleId: Long): List<StatsBattleTeamPlayerRow>
@@ -332,7 +335,7 @@ Expected: 컴파일 실패
 
 - [ ] **Step 3: 저장소를 만든다**
 
-`insertAll` 은 `JdbcTemplate.batchUpdate` 한 번이다. SQL 은 H2(`MODE=PostgreSQL`)와 PostgreSQL 에서 모두 돌아야 한다.
+`saveAll` 은 `JdbcTemplate.batchUpdate` 한 번이다. SQL 은 H2(`MODE=PostgreSQL`)와 PostgreSQL 에서 모두 돌아야 한다.
 
 - [ ] **Step 4: 검사를 돌린다**
 
@@ -435,7 +438,7 @@ git commit -m "feat(backend): 통계 전투를 헤더와 팀원 행에서 읽기
 
 - [ ] **Step 1: 데이터를 준비한다**
 
-로컬 `bench` DB 의 전투 100만 건(`j0` 지금 모양, `n_battle`+`n2_member` 팀원 행 모양)을 실제 스키마의 테이블로 옮긴다. 지금 모양은 날짜 셋에 문서로, 새 모양은 다른 날짜 셋에 `teams = null` 과 팀원 행으로 넣는다. 섞인 날짜 하나와 순위형(표본의 쇼다운 전투) 날짜도 만든다. `insert ... select` 는 압축된 jsonb 를 그대로 복사하므로 `(teams::text)::jsonb` 로 다시 만든다.
+로컬 `bench` DB 의 전투 100만 건(`j0` 지금 모양, `n_battle`+`n2_member` 팀원 행 모양)을 실제 스키마의 테이블로 옮긴다. 지금 모양과 새 모양을 같은 수의 날짜(셋 이상)에 나눠 넣는다. 운영처럼 이어진 id 가 여러 날짜에 흩어지게 한다(id 에 따라 날짜를 돌려 배정한다). 날짜별로 차례로 넣으면 5,000건 한 쪽이 파티션 하나만 읽어 스펙 4.3 의 한계를 되풀이한다. 문서 행과 팀원 행이 한 쪽에 섞이는 구간과 순위형(표본의 쇼다운 전투) 데이터도 만든다. `event_mode`, `trophy_change`, `duration`, `brawler_trophy_change` 와 `stats`·밴 컬럼에는 표본의 실제 값을 채운다(기본값만 넣으면 저장 크기가 작게 나온다). `insert ... select` 는 압축된 jsonb 를 그대로 복사하므로 `(teams::text)::jsonb` 로 다시 만든다.
 
 - [ ] **Step 2: 잰다**
 
@@ -445,6 +448,7 @@ git commit -m "feat(backend): 통계 전투를 헤더와 팀원 행에서 읽기
 
 - 새 경로의 중앙값이 지금 리더 중앙값의 1.1배를 넘으면 구현을 멈추고 사용자에게 알린다.
 - 넘지 않으면 스펙 8장에 "측정 결과"로 수치와 조건을 적고 커밋한다(`docs: 통계 전투 읽기 시간 측정 결과를 적는다`). 섞인 쪽과 순위형의 값도 적는다.
+- 같은 데이터로 전투당 저장 크기(인덱스 포함, 헤더와 팀원 테이블을 합쳐)를 재서 함께 적는다.
 
 ---
 
@@ -455,13 +459,13 @@ git commit -m "feat(backend): 통계 전투를 헤더와 팀원 행에서 읽기
 - Test: `core/core-worker/src/test/kotlin/com/imstargg/core/worker/application/stats/StatsBattleAggregateApplierTest.kt`
 
 **Interfaces:**
-- Consumes: Task 1 도메인, Task 3 엔티티(`teams = null`, `eventMode`, `trophyChange`, `duration`), Task 4 의 `StatsBattleTeamPlayerJdbcRepository.insertAll`
+- Consumes: Task 1 도메인, Task 3 엔티티(`teams = null`, `eventMode`, `trophyChange`, `duration`), Task 4 의 `StatsBattleTeamPlayerJdbcRepository.saveAll`
 
 쓰기 규칙(스펙 6장 4번, 2.2-l)
 - 한 트랜잭션에서 순위형을 끝까지 한 뒤 결과형을 한다: 순위형 중복 키 조회 → 순위형 헤더 저장 → 순위형 팀원 행 insert → 결과형 중복 키 조회 → 결과형 헤더 저장 → 결과형 팀원 행 insert.
 - 헤더: `teams = null`, `eventMode = event.modeBrawlStarsName ?: ""`, `trophyChange = battle.trophyChange ?: 0`, 결과형은 `duration = battle.duration ?: 0`.
 - 팀원 행: 헤더를 저장해 받은 id 와 헤더의 `battleDate` 를 쓴다. `teamIdx`·`playerIdx` 는 도메인 `teams` 의 위치다. `brawlerName` 은 `null` 이면 `""`, `brawlerTrophyChange` 는 `null` 이면 0 이다. `stats` 와 밴 값을 그대로 넣는다.
-- 테이블마다 `insertAll` 을 한 번만 부른다(전투마다 부르지 않는다).
+- 테이블마다 `saveAll` 을 한 번만 부른다(전투마다 부르지 않는다).
 - 통계 대상 고르기, 전투 키 중복 제거, 친선전·중복 브롤러를 거르는 지금의 규칙은 바꾸지 않는다.
 
 - [ ] **Step 1: 테스트를 쓴다 (실패하는 테스트)**
@@ -471,8 +475,9 @@ git commit -m "feat(backend): 통계 전투를 헤더와 팀원 행에서 읽기
 - `결과 전투의 팀원 행을 슬롯마다 한 줄씩 넣는다`: 2×3 전투 → 6행, `(team_idx, player_idx)` 가 `(0,0)…(1,2)`, 태그·브롤러·`stats`·밴 값이 도메인과 같다.
 - `순위 전투의 팀원 행도 넣는다`: 10×1 전투 → 순위형 팀원 테이블에 10행.
 - `이미 저장된 전투는 헤더도 팀원 행도 다시 넣지 않는다`.
+- `한 묶음에 같은 전투 키가 둘이면 헤더 하나와 팀원 행 한 벌만 넣는다`: 같은 전투를 두 플레이어의 전투 기록에서 받아 함께 넘긴다 → 헤더 1행, 팀원 6행. 팀원 행은 중복을 걸러 낸 뒤의 헤더에서만 만든다.
 - `결과형 저장이 실패하면 먼저 넣은 순위형 헤더와 팀원 행도 남지 않는다`: 결과형 저장에서 예외가 나게 한 뒤 네 테이블이 모두 비어 있다.
-- `팀원 행은 테이블마다 한 번에 넘긴다`: 전투 여럿을 넘겨도 `insertAll` 호출이 테이블마다 한 번이다.
+- `팀원 행은 테이블마다 한 번에 넘긴다`: 전투 여럿을 넘겨도 `saveAll` 호출이 테이블마다 한 번이다.
 
 - [ ] **Step 2: 실패를 확인한다**
 
@@ -494,6 +499,13 @@ Expected: BUILD SUCCESSFUL
 git add imstargg-backend/core/core-worker
 git commit -m "feat(backend): 통계 전투를 헤더와 팀원 행으로 저장한다"
 ```
+
+- [ ] **Step 6: worker 쓰기가 묶여 나가는지 본다 (컨트롤러가 한다. 구현자는 하지 않는다)**
+
+스펙 8.1 의 확인이다. Task 8 전에 한다(고칠 것이 나오면 Task 4 의 저장소를 건드린다).
+- 로컬 PostgreSQL 에 운영과 같은 연결 설정(`reWriteBatchedInserts=true`, `application-db.yml`)으로 붙어, 전투 25건(팀원 150행)을 한 트랜잭션으로 넣는다.
+- **묶였다의 기준:** 팀원 테이블마다 JDBC 묶음 실행이 한 번이고, 서버가 받은 팀원 insert 문장 수(`pg_stat_statements` 의 `calls` 또는 `log_statement`)가 행 수보다 뚜렷이 적다(다중 `values`). 행마다 한 문장이면 묶이지 않은 것이다. 고친 뒤 다시 본다.
+- 워밍업 뒤 트랜잭션 하나의 시간을 재서 스펙 4.3 의 값(3.7ms, 4.1ms)과 함께 스펙 8장 "측정 결과"에 적는다.
 
 ---
 
@@ -582,11 +594,9 @@ Expected: 변경 없음
 `bench` 데이터로, 같은 전투를 지금 모양(문서)과 새 모양(팀원 행)으로 실제 테이블에 넣는다. `V261119f` 주석의 SQL 을 그대로 실행한 뒤 되살린 `teams` 가 지금 모양의 문서와 전부 같은지 비교한다.
 Expected: 다른 행 0
 
-- [ ] **Step 5: worker 쓰기와 저장 크기를 잰다 (컨트롤러)**
+- [ ] **Step 5: 측정 결과가 스펙에 모두 있는지 본다 (컨트롤러)**
 
-- 팀원 insert 가 묶여 나가는지(전투 25건 한 트랜잭션의 문장 수)와 시간을 본다. 묶이지 않으면 고친 뒤 다시 잰다.
-- 5장의 컬럼을 모두 넣은 모양으로 전투당 저장 크기를 잰다.
-- 결과를 스펙 8장 "측정 결과"에 더한다.
+스펙 8장 "측정 결과"에 읽기 시간과 저장 크기(Task 6), worker 쓰기(Task 7 뒤의 확인), 되살리기 비교(Step 4)가 있다.
 
 - [ ] **Step 6: 용어 검사**
 
