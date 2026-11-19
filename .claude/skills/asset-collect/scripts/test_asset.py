@@ -130,6 +130,21 @@ class FetchLocalFileTest(unittest.TestCase):
                 self.assertEqual(json.load(handle)["items"][0]["messageType"], "GADGET_NAME")
             self.assertTrue(os.path.exists(os.path.join(parent, "out", ".gitignore")))
 
+    def test_notes_are_kept_and_dry_run_reports_existing_folder(self):
+        with tempfile.TemporaryDirectory() as parent:
+            plan = os.path.join(parent, "plan.json")
+            item = {"kind": "event", "brawlStarsId": 15000026, "names": {"KOREAN": "핀홀 필드"}}
+            with open(plan, "w", encoding="utf-8") as handle:
+                json.dump({"slug": "sample", "notes": ["id 를 모르는 하이퍼차지"], "items": [item]}, handle)
+            out = os.path.join(parent, "out")
+            first = asset.fetch(argparse.Namespace(plan=plan, out=out, dry_run=True))
+            self.assertFalse(first["folderExists"])
+            self.assertFalse(os.path.exists(out))
+            written = asset.fetch(argparse.Namespace(plan=plan, out=out, dry_run=False))
+            self.assertEqual(written["notes"], ["id 를 모르는 하이퍼차지"])
+            again = asset.fetch(argparse.Namespace(plan=plan, out=out, dry_run=True))
+            self.assertTrue(again["folderExists"])
+
     def test_names_only_item_writes_no_image(self):
         with tempfile.TemporaryDirectory() as parent:
             item = {"kind": "event", "brawlStarsId": 15001048, "names": {"KOREAN": "공허한 기계"}}

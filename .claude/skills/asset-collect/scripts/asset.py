@@ -7,6 +7,9 @@
   fankit      팬 키트에서 이미지 후보를 찾는다
   brawlify    Brawlify CDN 주소를 만들고 파일이 있는지 본다
   fetch       확인받은 계획대로 내려받고 manifest.json 을 쓴다
+
+게임 CSV 와 팬 키트 필터 목록은 시스템 임시 폴더의 asset-collect-cache 에
+6시간 캐시한다. --refresh 로 다시 받는다.
 """
 
 from __future__ import annotations
@@ -267,10 +270,17 @@ def lookup_mode(game: GameData, query: str) -> dict:
         ]
     if not matches:
         return not_found(game, "mode", query)
+    event_ids = sorted(
+        row["id"]
+        for row in game.table("csv_logic/locations").values()
+        if row.get("id") and row.get("GameModeVariation") == matches[0].get("Name")
+    )
     return {
         "found": True,
         **mode_entry(game, matches[0]),
         "alsoMatched": [row["id"] - MODE_ID_OFFSET for row in matches[1:]],
+        "eventCount": len(event_ids),
+        "eventIds": event_ids[-40:],
         "note": "brawlStarsId 는 공식 modeId 다. 공식 이름(brawlStarsName)은 여기서 정하지 않는다.",
         **game.meta(),
     }
@@ -474,13 +484,14 @@ def fankit(args) -> dict:
         if args.brawler:
             key, value = facet_value(facets, "Brawler", args.brawler)
             params[key] = value
-    assets, page, total = [], 1, None
+    assets, page, total, hidden = [], 1, None, 0
     while len(assets) < args.limit:
         url = f"{FANKIT}/api/assets/search/{FANKIT_DOCUMENT_ID}?" + urllib.parse.urlencode({**params, "page": page})
         result = get_json(url)
         total = result.get("total", total)
         for asset in result.get("data") or []:
             if not args.all and asset.get("ext") not in {"png", "jpg", "jpeg", "webp"}:
+                hidden += 1
                 continue
             base = (asset.get("generic_url") or "").split("?")[0]
             assets.append(
@@ -498,7 +509,13 @@ def fankit(args) -> dict:
         if not result.get("hasMore"):
             break
         page += 1
-    return {"source": "fankit", "query": params, "total": total, "assets": assets[: args.limit]}
+    return {
+        "source": "fankit",
+        "query": params,
+        "total": total,
+        "hiddenNonImages": hidden,  # 영상 등. --all 로 보인다
+        "assets": assets[: args.limit],
+    }
 
 
 # --- Brawlify CDN ---------------------------------------------------------
@@ -557,6 +574,26 @@ def image_size(data: bytes) -> tuple[int, int] | None:
             width, height = struct.unpack("<HH", data[26:30])
             return width & 0x3FFF, height & 0x3FFF
     return None
+
+
+def probe(url: str) -> dict:
+    """파일의 머리만 받아 형식·가로·세로·전체 바이트 수를 본다. 못 보면 빈 값이다."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Range": "bytes=0-63"})
+    try:
+        with urllib.request.urlopen(request, timeout=40) as response:
+            head = response.read(64)
+            total = (response.headers.get("Content-Range") or "").rpartition("/")[2]
+            if not total.isdigit():
+                total = response.headers.get("Content-Length") if response.status == 200 else None
+    except (urllib.error.URLError, OSError):
+        return {}
+    size = image_size(head)
+    return {
+        "format": image_format(head),
+        "width": size[0] if size else None,
+        "height": size[1] if size else None,
+        "bytes": int(total) if total and str(total).isdigit() else None,
+    }
 
 
 def stored_name(kind: str, brawl_stars_id: int, extension: str) -> str:
@@ -645,7 +682,13 @@ def fetch(args) -> dict:
                 "importedFrom": local,
             }
             if args.dry_run:
-                record["storedName"] = stored_name(kind, brawl_stars_id, fixed_extension or "<확장자>")
+                seen = probe(url) if url else {}
+                extension = fixed_extension or seen.get("format") or "<확장자>"
+                record["storedName"] = stored_name(kind, brawl_stars_id, extension)
+                # 받기 전이라 알 수 있는 만큼만 적는다. 계획에 적어 준 크기가 있으면 그것을 쓴다.
+                record["width"] = seen.get("width") or image.get("width")
+                record["height"] = seen.get("height") or image.get("height")
+                record["bytes"] = seen.get("bytes")
             else:
                 if local:
                     with open(local, "rb") as handle:
@@ -675,9 +718,16 @@ def fetch(args) -> dict:
                 )
             entry["image"] = record
         items.append(entry)
-    manifest = {"slug": slug, "collectedOn": datetime.date.today().isoformat(), "folder": folder, "items": items}
+    manifest = {
+        "slug": slug,
+        "collectedOn": datetime.date.today().isoformat(),
+        "folder": folder,
+        "notes": plan.get("notes") or [],  # id 가 없어 항목으로 담지 못한 것
+        "items": items,
+    }
     if args.dry_run:
-        return {"dryRun": True, **manifest}
+        # 같은 날짜·slug 로 받은 것이 있으면 같은 이름의 파일과 manifest 를 덮어쓴다.
+        return {"dryRun": True, "folderExists": os.path.isdir(folder), **manifest}
     ensure_ignored(root)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "manifest.json"), "w", encoding="utf-8") as handle:
