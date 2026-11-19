@@ -51,7 +51,8 @@ class StatsBattleTeamPlayerJdbcRepository(
 
     /**
      * battle_date 가 battleDates 안이고 fromBattleId <= 헤더 id <= toBattleId 인 행을
-     * (헤더 id, team_idx, player_idx) 순으로 준다. battleDates 가 비면 조회하지 않는다.
+     * 기본 키 순서 (battle_date, 헤더 id, team_idx, player_idx) 로 준다. battleDates 가 비면 조회하지 않는다.
+     * 정렬 없이 여러 날짜 파티션을 이어 읽으려고 기본 키 순서를 쓴다.
      */
     fun findAll(
         table: StatsBattleTeamPlayerTable,
@@ -65,7 +66,7 @@ class StatsBattleTeamPlayerJdbcRepository(
             "select battle_date, ${table.battleIdColumn}, $COLUMNS from ${table.tableName} " +
                 "where battle_date in ($datePlaceholders) " +
                 "and ${table.battleIdColumn} between ? and ? " +
-                "order by ${table.battleIdColumn}, team_idx, player_idx"
+                "order by battle_date, ${table.battleIdColumn}, team_idx, player_idx"
         val args = battleDates.map { Date.valueOf(it) } + fromBattleId + toBattleId
         return jdbcTemplate.query(sql, { rs, _ ->
             StatsBattleTeamPlayerRow(

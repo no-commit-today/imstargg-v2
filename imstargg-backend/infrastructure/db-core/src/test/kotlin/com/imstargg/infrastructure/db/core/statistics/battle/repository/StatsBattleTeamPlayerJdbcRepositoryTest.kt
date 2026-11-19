@@ -16,7 +16,7 @@ class StatsBattleTeamPlayerJdbcRepositoryTest(
     private val nextDay = LocalDate.of(2026, 11, 19)
 
     @Test
-    fun `넣은 행을 헤더 id, 팀 순번, 팀 안 순번 순으로 읽는다`() {
+    fun `넣은 행을 전투 날짜, 헤더 id, 팀 순번, 팀 안 순번 순으로 읽는다`() {
         // given: 스무 값이 모두 다른 행을 순서를 섞어 넣는다
         val full =
             StatsBattleTeamPlayerRow(
@@ -48,20 +48,23 @@ class StatsBattleTeamPlayerJdbcRepositoryTest(
                 aRow(battleId = 12L, teamIdx = 0, playerIdx = 1),
                 aRow(battleId = 11L, teamIdx = 1, playerIdx = 0),
                 aRow(battleId = 12L, teamIdx = 0, playerIdx = 0),
+                // 늦은 날짜의 작은 헤더 id: 헤더 id 부터 정렬하면 맨 앞에 온다
+                aRow(battleId = 5L, battleDate = nextDay),
             )
 
         // when
         repository.saveAll(StatsBattleTeamPlayerTable.RESULT, rows.shuffled())
-        val found = repository.findAll(StatsBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L)
+        val found = repository.findAll(StatsBattleTeamPlayerTable.RESULT, listOf(nextDay, day), 0L, 100L)
 
         // then
-        assertThat(found.map { Triple(it.battleId, it.teamIdx, it.playerIdx) })
+        assertThat(found.map { listOf(it.battleDate, it.battleId, it.teamIdx, it.playerIdx) })
             .containsExactly(
-                Triple(11L, 1, 0),
-                Triple(12L, 0, 0),
-                Triple(12L, 0, 1),
-                Triple(12L, 1, 0),
-                Triple(12L, 1, 2),
+                listOf(day, 11L, 1, 0),
+                listOf(day, 12L, 0, 0),
+                listOf(day, 12L, 0, 1),
+                listOf(day, 12L, 1, 0),
+                listOf(day, 12L, 1, 2),
+                listOf(nextDay, 5L, 0, 0),
             )
         assertThat(found.single { it.playerIdx == 2 }).isEqualTo(full)
     }
