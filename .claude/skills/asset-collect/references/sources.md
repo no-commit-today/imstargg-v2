@@ -31,11 +31,12 @@
 | `registered image <종류> <id>` | 우리 CDN 에 그 이미지가 이미 올라가 있는지 |
 | `fankit [--q] [--type] [--brawler]` | 팬 키트 이미지 후보 |
 | `brawlify <종류> <id>` | Brawlify CDN 주소와 파일이 있는지 |
-| `fetch <계획.json> [--dry-run]` | 내려받고 `manifest.json` 을 쓴다 |
+| `plan <종류> --slug <slug> (--ids … \| --first … --last …)` | Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다(7.3) |
+| `fetch <계획.json> [--dry-run] [--resume]` | 내려받고 `manifest.json` 을 쓴다. `--resume` 은 묶음을 이어 받는다(7.3) |
 
 옵션은 `python3 .claude/skills/asset-collect/scripts/asset.py <명령> --help` 로 본다.
 
-- `registered image`, `brawlify`, 계획 파일의 `<종류>` 값은 7.1 의 `kind` 다. `brawlify` 에는 폴더가 있는 종류만 쓴다(5장).
+- `registered image`, `brawlify`, `plan`, 계획 파일의 `<종류>` 값은 7.1 의 `kind` 다. `brawlify` 와 `plan` 에는 폴더가 있는 종류만 쓴다(5장).
 - 게임 CSV 와 팬 키트의 필터 목록은 시스템 임시 폴더의 `asset-collect-cache` 에 6시간 캐시한다. `--refresh` 로 다시 받는다.
 - `fankit` 은 이미지만 보인다. `total` 은 영상 등을 포함한 수이고, 뺀 수가 `hiddenNonImages` 다.
 
@@ -50,7 +51,7 @@
 | `csv_logic/locations` | 이벤트(맵) | 15000000~ |
 | `csv_logic/game_mode_variations` | 모드 | 48000000~ |
 | `csv_logic/gear_boosts` | 기어 | 62000000~ |
-| `csv_logic/player_thumbnails` | 플레이어 아이콘 | 28000000~ |
+| `csv_logic/player_thumbnails` | 플레이어 아이콘. `lookup` 은 이 표를 보지 않는다(이름이 없다) | 28000000~ |
 | `localization/texts`, `localization/kr`, `localization/texts_patch` | `TID` 별 영어·한국어 문자열 | 해당 없음 |
 
 - 이름은 행의 `TID` 로 `localization` 에서 찾는다. `texts_patch` 에 있으면 그 값이 앞선다.
@@ -141,6 +142,7 @@
 | 기어 | `gears/regular` | 375~750 |
 | 브롤러 | `brawlers/portraits` | 800 이하 |
 | 플레이어 아이콘 | `profile-icons/regular` | 200×200 |
+| 클럽 배지 | `club-badges/regular` | 294×330 안팎 |
 
 - 하이퍼차지와 버피는 폴더가 없다.
 - `gadgets/borderless`, `star-powers/borderless` 는 쓰지 않는다. 새 항목이 올라오지 않는다.
@@ -211,8 +213,8 @@
 - `slug`: 결과물 폴더의 이름이 된다. 대상의 영어 이름이나 `종류-id` 를 소문자와 하이픈으로 적는다(`thunder-frogs`, `event-15001048`, `mode-83`). 요청 하나에 계획 하나를 쓰고, 대상이 여럿이면 하이픈으로 잇는다.
 - `notes`: id 를 몰라 `items` 에 넣지 못한 것과, 요청에는 없지만 찾는 길에 본 빈 곳을 글로 적는다. `manifest.json` 에 그대로 남는다.
 
-- `kind`: `brawler`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
-- `brawlStarsId`: 공식 API 의 id. `eventMode` 는 `modeId`, 버피는 브롤러 id, `eventMap` 은 이벤트 id 다.
+- `kind`: `brawler`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `clubBadge`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
+- `brawlStarsId`: 공식 API 의 id. `eventMode` 는 `modeId`, 버피는 브롤러 id, `eventMap` 은 이벤트 id, `playerIcon` 은 아이콘 id(28000000~), `clubBadge` 는 배지 id(8000000~)다.
 - `nameSources` 의 값: `game-csv`, `registered`, 그 밖에는 출처 이름. 등록된 값과 게임 CSV 가 같으면 `game-csv` 를 적는다.
 - `image` 는 이름만 찾을 때 뺀다. 이벤트는 이름(`event`)과 맵 이미지(`eventMap`)를 두 항목으로 나눈다. 허용 목록(팬 키트 CDN, Brawlify CDN) 밖의 주소는 `"allowOtherHost": true` 가 있어야 받는다.
 - `image.title` 은 팬 키트의 제목이다. Brawlify 것은 뺀다.
@@ -237,6 +239,23 @@
 | `event` | 이미지 없음 | 없음 | `BATTLE_EVENT_NAME` |
 | `buffyGadget` 등 | `brawler/buffy_gadget/{브롤러 id}` 등 | `BUFFY_GADGET` 등 | 없음 |
 | `eventMap` | `event/map/{이벤트 id}` | 아직 없음 | 없음 |
-| `playerIcon` | `player/icon/{id}` | 아직 없음 | 없음 |
+| `playerIcon` | `player/icon/{id}` | `PLAYER_ICON` | 없음 |
+| `clubBadge` | `club/badge/{id}` | `CLUB_BADGE` | 없음 |
 
-`manifest.json` 은 항목마다 이름과 그 출처, 이미지의 파일 경로·유형·출처 주소·크기·형식·해시, "확인 필요" 목록을 담는다.
+`manifest.json` 은 항목마다 이름과 그 출처, 이미지의 파일 경로·유형·출처 주소·크기·형식·해시, "확인 필요" 목록을 담는다. `failed` 에는 `--resume` 으로 받다가 받지 못한 항목(종류, id, 주소, 이유)이 들어간다.
+
+### 7.3 묶음
+
+플레이어 아이콘과 클럽 배지처럼 id 만으로 수십~수천 개를 받을 때 쓴다.
+
+```bash
+python3 .claude/skills/asset-collect/scripts/asset.py plan playerIcon --slug player-icons --first 28000000 --last 28001450
+python3 .claude/skills/asset-collect/scripts/asset.py fetch <plan 이 알려 준 계획 파일> --resume
+```
+
+- `plan` 은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣고 없는 id 는 `notes` 에 한 줄로 적는다.
+- `plan` 의 결과가 확인받을 요약이다: `count`(받을 개수), `bytes`(합계), `missing`(없는 id), `plan`(계획 파일). `--out` 이 없으면 계획 파일은 시스템 임시 폴더의 `asset-collect-plan-<slug>.json` 이다.
+- `fetch --resume` 은 세 가지를 한다. 같은 slug 의 결과물 폴더가 있으면 가장 최근 것을 잇는다(날짜가 바뀌어도 같은 폴더다). 폴더에 같은 이름의 파일이 있으면 다시 받지 않는다. 받지 못한 항목은 `failed` 에 적고 끝까지 간다.
+- 받지 못한 항목이 있으면 종료 코드가 2 다. `manifest.json` 은 쓰여 있다. 같은 명령을 다시 실행하면 받지 못한 것만 다시 받는다.
+- `--resume` 없이 받으면 하나만 실패해도 `manifest.json` 없이 멈추고, 폴더 이름에 오늘 날짜를 쓴다. 묶음에는 쓰지 않는다.
+- 받은 뒤 올리는 일은 `imstargg-tools/bin/asset-store` 가 한다(`imstargg-tools/AGENTS.md`).
