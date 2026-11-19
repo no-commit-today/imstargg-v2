@@ -224,6 +224,40 @@ class KindTest(unittest.TestCase):
             "https://cdn.brawlify.com/club-badges/regular/8000000.png",
         )
 
+    def test_image_and_message_types_are_backend_enum_entries(self):
+        image_types = kotlin_enum_entries("BrawlStarsImageType.kt")
+        message_types = kotlin_enum_entries("MessageType.kt")
+        for name, kind in asset.KINDS.items():
+            with self.subTest(kind=name):
+                if kind.image_type is not None:
+                    self.assertIn(kind.image_type, image_types)
+                if kind.message_type is not None:
+                    self.assertIn(kind.message_type, message_types)
+
+
+BACKEND_BRAWLSTARS_PACKAGE = os.path.join(
+    "imstargg-backend",
+    "infrastructure",
+    "db-core",
+    "src",
+    "main",
+    "kotlin",
+    "com",
+    "imstargg",
+    "infrastructure",
+    "db",
+    "core",
+    "brawlstars",
+)
+
+
+def kotlin_enum_entries(file_name: str) -> set:
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+    with open(os.path.join(repo_root, BACKEND_BRAWLSTARS_PACKAGE, file_name), encoding="utf-8") as handle:
+        source = handle.read()
+    body = source[source.index("{") + 1 : source.index("}")]
+    return {entry.strip() for entry in body.split(",") if entry.strip()}
+
 
 RAISES_FAILURE = "raises-failure"
 
