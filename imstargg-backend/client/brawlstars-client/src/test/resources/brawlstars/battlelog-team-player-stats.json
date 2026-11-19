@@ -1,0 +1,334 @@
+{
+  "items": [
+    {
+      "battleTime": "20261102T010203.000Z",
+      "event": {
+        "id": 15000011,
+        "mode": "brawlBall",
+        "modeId": 4,
+        "map": "Alpha Arena"
+      },
+      "battle": {
+        "mode": "brawlBall",
+        "type": "soloRanked",
+        "result": "victory",
+        "duration": 95,
+        "trophyChange": 0,
+        "teams": [
+          [
+            {
+              "tag": "#AAA1",
+              "name": "aaa1",
+              "brawler": {
+                "id": 16000100,
+                "name": "JUJU",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 3,
+                "deaths": 2,
+                "damageDealt": 25438,
+                "healing": 1200,
+                "damageTaken": 18021,
+                "modeStat": {
+                  "type": "goals",
+                  "value": 1
+                }
+              },
+              "bannedBrawler": {
+                "id": 16000022,
+                "name": "TICK"
+              }
+            },
+            {
+              "tag": "#AAA2",
+              "name": "aaa2",
+              "brawler": {
+                "id": 16000101,
+                "name": "BUSTER",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 1,
+                "deaths": 1,
+                "damageDealt": 9000,
+                "healing": 0,
+                "damageTaken": 8000,
+                "modeStat": {
+                  "type": "goals",
+                  "value": 0
+                }
+              },
+              "bannedBrawler": {
+                "id": 16000022,
+                "name": "TICK"
+              }
+            },
+            {
+              "tag": "#AAA3",
+              "name": "aaa3",
+              "brawler": {
+                "id": 16000102,
+                "name": "SPROUT",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 1,
+                "deaths": 1,
+                "damageDealt": 9000,
+                "healing": 0,
+                "damageTaken": 8000,
+                "modeStat": {
+                  "type": "goals",
+                  "value": 0
+                }
+              },
+              "bannedBrawler": {
+                "id": 16000022,
+                "name": "TICK"
+              }
+            }
+          ],
+          [
+            {
+              "tag": "#BBB1",
+              "name": "bbb1",
+              "brawler": {
+                "id": 16000103,
+                "name": "JUJU",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 0,
+                "deaths": 3,
+                "damageDealt": 7000,
+                "healing": 300,
+                "damageTaken": 12000,
+                "modeStat": {
+                  "type": "goals",
+                  "value": 0
+                }
+              },
+              "bannedBrawler": {
+                "id": 16000022,
+                "name": "TICK"
+              }
+            },
+            {
+              "tag": "#BBB2",
+              "name": "bbb2",
+              "brawler": {
+                "id": 16000104,
+                "name": "BUSTER",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 0,
+                "deaths": 3,
+                "damageDealt": 7000,
+                "healing": 300,
+                "damageTaken": 12000,
+                "modeStat": {
+                  "type": "goals",
+                  "value": 0
+                }
+              },
+              "bannedBrawler": {
+                "id": 16000022,
+                "name": "TICK"
+              }
+            },
+            {
+              "tag": "#BBB3",
+              "name": "bbb3",
+              "brawler": {
+                "id": 16000105,
+                "name": "SPROUT",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 0,
+                "deaths": 3,
+                "damageDealt": 7000,
+                "healing": 300,
+                "damageTaken": 12000,
+                "modeStat": {
+                  "type": "goals",
+                  "value": 0
+                }
+              },
+              "bannedBrawler": {
+                "id": 16000022,
+                "name": "TICK"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "battleTime": "20261102T020203.000Z",
+      "event": {
+        "id": 15000012,
+        "mode": "knockout",
+        "modeId": 1,
+        "map": "Beta Arena"
+      },
+      "battle": {
+        "mode": "knockout",
+        "type": "ranked",
+        "result": "defeat",
+        "duration": 80,
+        "trophyChange": -2,
+        "teams": [
+          [
+            {
+              "tag": "#CCC1",
+              "name": "ccc1",
+              "brawler": {
+                "id": 16000100,
+                "name": "JUJU",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 1,
+                "deaths": 1,
+                "damageDealt": 5000,
+                "healing": 0,
+                "damageTaken": 6000
+              }
+            },
+            {
+              "tag": "#CCC2",
+              "name": "ccc2",
+              "brawler": {
+                "id": 16000101,
+                "name": "BUSTER",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 0,
+                "deaths": 1,
+                "damageDealt": 4000,
+                "healing": 0,
+                "damageTaken": 5000
+              }
+            },
+            {
+              "tag": "#CCC3",
+              "name": "ccc3",
+              "brawler": {
+                "id": 16000102,
+                "name": "SPROUT",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 0,
+                "deaths": 1,
+                "damageDealt": 4000,
+                "healing": 0,
+                "damageTaken": 5000
+              }
+            }
+          ],
+          [
+            {
+              "tag": "#DDD1",
+              "name": "ddd1",
+              "brawler": {
+                "id": 16000103,
+                "name": "JUJU",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {}
+            },
+            {
+              "tag": "#DDD2",
+              "name": "ddd2",
+              "brawler": {
+                "id": 16000104,
+                "name": "BUSTER",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 2,
+                "deaths": 0,
+                "damageDealt": 8000,
+                "healing": 0,
+                "damageTaken": 3000
+              }
+            },
+            {
+              "tag": "#DDD3",
+              "name": "ddd3",
+              "brawler": {
+                "id": 16000105,
+                "name": "SPROUT",
+                "power": 11,
+                "trophies": 500
+              },
+              "stats": {
+                "kills": 2,
+                "deaths": 0,
+                "damageDealt": 8000,
+                "healing": 0,
+                "damageTaken": 3000
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "battleTime": "20261102T030203.000Z",
+      "event": {
+        "id": 15000013,
+        "mode": "soloShowdown",
+        "modeId": 2,
+        "map": "Gamma Arena"
+      },
+      "battle": {
+        "mode": "soloShowdown",
+        "type": "ranked",
+        "rank": 1,
+        "trophyChange": 9,
+        "players": [
+          {
+            "tag": "#EEE1",
+            "name": "echo1",
+            "brawler": {
+              "id": 16000100,
+              "name": "JUJU",
+              "power": 11,
+              "trophies": 500
+            }
+          },
+          {
+            "tag": "#EEE2",
+            "name": "echo2",
+            "brawler": {
+              "id": 16000101,
+              "name": "BUSTER",
+              "power": 11,
+              "trophies": 500
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "paging": {
+    "cursors": {}
+  }
+}

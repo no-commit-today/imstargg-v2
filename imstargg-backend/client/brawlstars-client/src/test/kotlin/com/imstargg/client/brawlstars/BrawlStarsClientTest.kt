@@ -1,5 +1,9 @@
 package com.imstargg.client.brawlstars
 
+import com.imstargg.client.brawlstars.response.BattleResultBannedBrawlerResponse
+import com.imstargg.client.brawlstars.response.BattleResultPlayerModeStatResponse
+import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
+import com.imstargg.client.brawlstars.response.BattleResultResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.AfterEach
@@ -226,6 +230,53 @@ class BrawlStarsClientTest {
         assertThat(teams[0][0].brawler!!.name).isNull()
         assertThat(battle.starPlayer!!.brawler!!.name).isNull()
         assertThat(teams[0][1].brawler!!.name).isEqualTo("SHADE")
+    }
+
+    private fun getStatsBattles(): List<BattleResultResponse> {
+        server
+            .expect(requestTo("http://localhost/v1/players/%23AAA1/battlelog"))
+            .andRespond(withSuccess(ClassPathResource("brawlstars/battlelog-team-player-stats.json"), MediaType.APPLICATION_JSON))
+        return sut.getPlayerRecentBattles("#AAA1").items.map { it.battle }
+    }
+
+    @Test
+    fun `전투 팀원의 stats 와 밴된 브롤러를 읽는다`() {
+        // when
+        val player = getStatsBattles()[0].teams!![0][0]
+
+        // then
+        assertThat(player.stats)
+            .isEqualTo(BattleResultPlayerStatsResponse(3, 2, 25438, 1200, 18021, BattleResultPlayerModeStatResponse("goals", 1)))
+        assertThat(player.bannedBrawler).isEqualTo(BattleResultBannedBrawlerResponse(16000022, "TICK"))
+    }
+
+    @Test
+    fun `modeStat 이 없는 stats 를 읽는다`() {
+        // when
+        val player = getStatsBattles()[1].teams!![0][0]
+
+        // then
+        assertThat(player.stats!!.modeStat).isNull()
+        assertThat(player.stats!!.kills).isEqualTo(1)
+    }
+
+    @Test
+    fun `값이 빠진 stats 는 0 으로 읽는다`() {
+        // when
+        val player = getStatsBattles()[1].teams!![1][0]
+
+        // then
+        assertThat(player.stats).isEqualTo(BattleResultPlayerStatsResponse())
+    }
+
+    @Test
+    fun `stats 와 밴된 브롤러가 없는 팀원을 읽는다`() {
+        // when
+        val player = getStatsBattles()[2].players!![0]
+
+        // then
+        assertThat(player.stats).isNull()
+        assertThat(player.bannedBrawler).isNull()
     }
 
     @Test

@@ -80,10 +80,33 @@ class BattleBuilder(
                                 trophies = brawler.trophies,
                                 trophyChange = brawler.trophyChange,
                             ),
+                        stats = buildStats(player),
+                        bannedBrawler = buildBannedBrawler(player),
                     )
                 }
             }
         }
+
+    private fun buildStats(player: BattleResultPlayerResponse): BattleTeamPlayerStats {
+        val stats = player.stats ?: return BattleTeamPlayerStats()
+        return BattleTeamPlayerStats(
+            kills = stats.kills,
+            deaths = stats.deaths,
+            damageDealt = stats.damageDealt,
+            healing = stats.healing,
+            damageTaken = stats.damageTaken,
+            modeStatType = stats.modeStat?.type.orEmpty(),
+            modeStatValue = stats.modeStat?.value ?: 0,
+        )
+    }
+
+    private fun buildBannedBrawler(player: BattleResultPlayerResponse): BattleTeamPlayerBannedBrawler {
+        val bannedBrawler = player.bannedBrawler ?: return BattleTeamPlayerBannedBrawler()
+        return BattleTeamPlayerBannedBrawler(
+            brawlStarsId = bannedBrawler.id,
+            name = bannedBrawler.name.orEmpty(),
+        )
+    }
 
     private fun getPlayerBrawlers(player: BattleResultPlayerResponse): List<BattleResultBrawlerResponse> =
         player.brawler?.let { listOf(it) }

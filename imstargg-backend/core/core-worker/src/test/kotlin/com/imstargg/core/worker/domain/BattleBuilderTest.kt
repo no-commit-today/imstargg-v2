@@ -1,8 +1,11 @@
 package com.imstargg.core.worker.domain
 
 import com.imstargg.client.brawlstars.response.BattleResponse
+import com.imstargg.client.brawlstars.response.BattleResultBannedBrawlerResponse
 import com.imstargg.client.brawlstars.response.BattleResultBrawlerResponse
+import com.imstargg.client.brawlstars.response.BattleResultPlayerModeStatResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerResponse
+import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
 import com.imstargg.client.brawlstars.response.BattleResultResponse
 import com.imstargg.client.brawlstars.response.EventResponse
 import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
@@ -90,12 +93,37 @@ class BattleBuilderTest {
         name: String,
         brawler: BattleResultBrawlerResponse?,
         brawlers: List<BattleResultBrawlerResponse>? = null,
+        stats: BattleResultPlayerStatsResponse? = null,
+        bannedBrawler: BattleResultBannedBrawlerResponse? = null,
     ) = BattleResultPlayerResponse(
         tag = tag,
         name = name,
         brawler = brawler,
         brawlers = brawlers,
+        stats = stats,
+        bannedBrawler = bannedBrawler,
     )
+
+    private fun buildSinglePlayer(player: BattleResultPlayerResponse): List<BattleTeamPlayer> =
+        BattleBuilder(
+            playerBrawlStarsTag,
+            BattleResponse(
+                battleTime = battleTime,
+                event = createEventResponse(BattleEvent.KNOCKOUT),
+                battle =
+                    BattleResultResponse(
+                        mode = "knockout",
+                        type = "ranked",
+                        result = "victory",
+                        duration = 100,
+                        rank = null,
+                        trophyChange = null,
+                        starPlayer = null,
+                        teams = listOf(listOf(player)),
+                        players = null,
+                    ),
+            ),
+        ).build().teams.single()
 
     private fun createEventResponse(event: BattleEvent) =
         EventResponse(
@@ -785,6 +813,124 @@ class BattleBuilderTest {
         // then
         assertThat(exception).isNotNull()
         assertThat(exception.message).contains("수집 대상 플레이어가 팀에 포함되지 않았습니다")
+    }
+
+    @Test
+    fun `팀원의 stats 와 밴된 브롤러를 그대로 옮긴다`() {
+        // given
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                createBrawlerResponse(Brawler.JUJU),
+                stats = BattleResultPlayerStatsResponse(3, 2, 25438, 1200, 18021, BattleResultPlayerModeStatResponse("goals", 1)),
+                bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
+            )
+
+        // when
+        val result = buildSinglePlayer(player).single()
+
+        // then
+        assertThat(result.stats.kills).isEqualTo(3)
+        assertThat(result.stats.deaths).isEqualTo(2)
+        assertThat(result.stats.damageDealt).isEqualTo(25438)
+        assertThat(result.stats.healing).isEqualTo(1200)
+        assertThat(result.stats.damageTaken).isEqualTo(18021)
+        assertThat(result.stats.modeStatType).isEqualTo("goals")
+        assertThat(result.stats.modeStatValue).isEqualTo(1)
+        assertThat(result.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+        assertThat(result.bannedBrawler.name).isEqualTo("TICK")
+    }
+
+    @Test
+    fun `stats 와 밴된 브롤러가 없으면 기본값이다`() {
+        // given
+        val player = createPlayerResponse(playerBrawlStarsTag, "player1", createBrawlerResponse(Brawler.JUJU))
+
+        // when
+        val result = buildSinglePlayer(player).single()
+
+        // then
+        assertThat(result.stats.kills).isZero()
+        assertThat(result.stats.deaths).isZero()
+        assertThat(result.stats.damageDealt).isZero()
+        assertThat(result.stats.healing).isZero()
+        assertThat(result.stats.damageTaken).isZero()
+        assertThat(result.stats.modeStatType).isEmpty()
+        assertThat(result.stats.modeStatValue).isZero()
+        assertThat(result.bannedBrawler.brawlStarsId).isZero()
+        assertThat(result.bannedBrawler.name).isEmpty()
+    }
+
+    @Test
+    fun `modeStat 이 없으면 유형은 빈 문자열이고 값은 0 이다`() {
+        // given
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                createBrawlerResponse(Brawler.JUJU),
+                stats = BattleResultPlayerStatsResponse(kills = 1, modeStat = null),
+            )
+
+        // when
+        val result = buildSinglePlayer(player).single()
+
+        // then
+        assertThat(result.stats.kills).isEqualTo(1)
+        assertThat(result.stats.modeStatType).isEmpty()
+        assertThat(result.stats.modeStatValue).isZero()
+    }
+
+    @Test
+    fun `밴된 브롤러의 이름과 모드 수치의 유형이 null 이면 빈 문자열이다`() {
+        // given
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                createBrawlerResponse(Brawler.JUJU),
+                stats = BattleResultPlayerStatsResponse(modeStat = BattleResultPlayerModeStatResponse(type = null, value = 5)),
+                bannedBrawler = BattleResultBannedBrawlerResponse(id = 16000022L, name = null),
+            )
+
+        // when
+        val result = buildSinglePlayer(player).single()
+
+        // then
+        assertThat(result.stats.modeStatType).isEmpty()
+        assertThat(result.stats.modeStatValue).isEqualTo(5)
+        assertThat(result.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+        assertThat(result.bannedBrawler.name).isEmpty()
+    }
+
+    @Test
+    fun `브롤러를 여러 개 낸 플레이어는 모든 슬롯에 같은 stats 와 밴된 브롤러를 가진다`() {
+        // given
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                brawler = null,
+                brawlers =
+                    listOf(
+                        createBrawlerResponse(Brawler.JUJU),
+                        createBrawlerResponse(Brawler.LILY),
+                        createBrawlerResponse(Brawler.GUS),
+                    ),
+                stats = BattleResultPlayerStatsResponse(kills = 2),
+                bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
+            )
+
+        // when
+        val result = buildSinglePlayer(player)
+
+        // then
+        assertThat(result).hasSize(3)
+        assertThat(result).allSatisfy {
+            assertThat(it.stats.kills).isEqualTo(2)
+            assertThat(it.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+        }
     }
 
     private fun assertBattle(
