@@ -11,17 +11,23 @@ interface Props {
 
 export function PlayerAvatar({ name, imageUrl, size = 80, className = "" }: Props) {
   if (imageUrl) {
+    // className 은 상자에 붙인다. 전역 CSS 의 `img { display: block }` 이 이미지에 직접 붙인
+    // hidden·sm:hidden 같은 display 유틸리티를 이기므로, 숨김은 상자가 맡아야 한다.
     return (
-      <Image
-        src={imageUrl}
-        alt={name}
-        title={name}
-        width={size}
-        height={size}
-        unoptimized
-        className={`shrink-0 rounded-md object-cover ${className}`}
+      <div
+        className={`shrink-0 overflow-hidden rounded-md ${className}`}
         style={{ width: size, height: size }}
-      />
+        title={name}
+      >
+        <Image
+          src={imageUrl}
+          alt={name}
+          width={size}
+          height={size}
+          unoptimized
+          className="h-full w-full object-cover"
+        />
+      </div>
     );
   }
 
