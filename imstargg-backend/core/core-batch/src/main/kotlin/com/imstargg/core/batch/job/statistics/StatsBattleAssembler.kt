@@ -16,11 +16,6 @@ import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBat
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 
-/**
- * 헤더 엔티티 한 쪽을 읽기 모델로 조립한다.
- * teams 문서가 있는 헤더는 문서에서, 없는 헤더는 팀원 행에서 만든다.
- * 문서가 있으면 팀원 행이 함께 있어도(문서를 되살린 전투) 문서를 쓴다.
- */
 @Component
 class StatsBattleAssembler(
     private val teamPlayerRepository: StatsBattleTeamPlayerJdbcRepository,
@@ -87,12 +82,6 @@ class StatsBattleAssembler(
         }
     }
 
-    /**
-     * teams 가 없는 헤더들의 팀원 행을 한 번에 읽어 헤더 id 별 팀 목록으로 묶는다. 그런 헤더가 없으면 조회하지 않는다.
-     * 행은 (battle_date, 헤더 id, team_idx, player_idx) 순으로 와서 전투 사이의 순서는 id 순이 아니지만,
-     * 한 전투의 행은 날짜가 하나라 이어서 오고 그 안에서는 team_idx, player_idx 순이다.
-     * 이 순서가 깨지면 한 팀이 둘로 갈라지므로 조용히 묶지 않고 실패한다.
-     */
     private fun <T : BaseStatsBattleEntity> findRowTeams(
         table: StatsBattleTeamPlayerTable,
         battles: List<T>,
@@ -119,7 +108,6 @@ class StatsBattleAssembler(
         var currentTeam: MutableList<StatsBattleTeamPlayer> = ArrayList()
         var currentTeamIdx = -1
         for (row in rows) {
-            // 범위 안에 든 다른 헤더(문서가 있는 헤더 등)의 행은 버린다.
             if (row.battleId !in targetIds) continue
             if (row.battleId != currentBattleId) {
                 check(row.battleId !in teamsById) {

@@ -13,9 +13,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 
-/**
- * 명성·경쟁전 값과 브롤러 연승·스킨이 갱신 경로에서 새 응답 값으로 바뀌는지 고정한다.
- */
 class PlayerUpdaterProfileFieldsTest(
     private val sut: PlayerUpdater,
     private val cleanUp: CleanUp,
@@ -88,7 +85,6 @@ class PlayerUpdaterProfileFieldsTest(
         val tag = "#PROFILE2"
         saveRankedPlayer(tag)
 
-        // 경쟁전 기록이 없는 계정도 명성 등급 이름은 내려준다
         sut.update(createPlayerResponse(tag = tag, fameTierName = "GLOBAL FAME I"), emptyList())
 
         val entity = playerRepository.findAll().single()

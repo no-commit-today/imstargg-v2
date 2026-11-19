@@ -47,7 +47,6 @@ class BattleEventServiceTest(
     }
 
     companion object {
-        /** 경쟁전 시즌 35(2025-07-17 ~ 2025-08-20) 구간의 시각. */
         val NOW: OffsetDateTime = OffsetDateTime.parse("2025-08-01T12:00:00+09:00")
         const val CURRENT_SEASON_ID = 35
         const val PAST_SEASON_ID = 32
@@ -226,7 +225,6 @@ class BattleEventServiceTest(
 
     @Test
     fun `getRankedEvents 는 비정상적으로 큰 seasonId 도 즉시 INVALID_REQUEST 로 거부한다`() {
-        // when
         val ex =
             catchThrowableOfType(CoreException::class.java) {
                 sut.getRankedEvents(Int.MAX_VALUE)

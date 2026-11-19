@@ -31,10 +31,6 @@ internal fun statsPlayer(
             ),
     )
 
-/**
- * battleKey "battle-key", battleAt 2026-11-01T12:00+09:00, eventBrawlStarsId 1, eventMap "test-map", mode "gemGrab".
- * id 는 저장하기 전이라 0 이다. 전투 날짜는 헤더 엔티티와 같은 규칙(한국 시각의 날짜)으로 정한다.
- */
 internal fun statsResultBattle(
     teams: List<List<StatsBattleTeamPlayer>>,
     result: String = BattleResult.VICTORY.code,
@@ -68,7 +64,6 @@ internal fun statsResultBattle(
 
 /**
  * DB 에서 읽은 것처럼 id 가 있고 한 팀([teamSize] 명)에 같은 브롤러가 둘 든 결과 전투.
- * 읽기 모델은 브롤러 중복을 검사하지 않아 이런 전투가 집계기까지 온다. 팀의 마지막 플레이어가 1번 브롤러다.
  */
 internal fun statsResultBattleWithDuplicateBrawler(
     id: Long,

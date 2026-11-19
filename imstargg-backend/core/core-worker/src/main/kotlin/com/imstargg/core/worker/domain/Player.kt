@@ -209,7 +209,6 @@ private fun PlayerClubResponse?.toEntityClub(): PlayerEntityClub? {
     return PlayerEntityClub(tag, name)
 }
 
-// 스킨이 없는 응답은 id 0·이름 빈 문자열로 저장한다
 private fun SkinResponse?.toEntitySkin(): PlayerBrawlerEntitySkin {
     if (this == null) return PlayerBrawlerEntitySkin()
     return PlayerBrawlerEntitySkin(id, name ?: "")

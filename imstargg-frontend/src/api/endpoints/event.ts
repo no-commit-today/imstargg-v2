@@ -13,7 +13,6 @@ export const eventApi = {
   ranked: (opts?: FetchOpts) =>
     apiFetch<ListResponse<BattleEventResponse>>(`/v1/events/ranked`, opts),
 
-  // 서버(빌드·SSR·사이트맵)에서 부른다. 맵 풀이 실패해도 로테이션은 그대로 쓰이도록 빈 목록으로 대신한다.
   rankedOrEmpty: (opts?: FetchOpts): Promise<ListResponse<BattleEventResponse>> =>
     eventApi.ranked(opts).catch((e: unknown) => {
       unstable_rethrow(e);

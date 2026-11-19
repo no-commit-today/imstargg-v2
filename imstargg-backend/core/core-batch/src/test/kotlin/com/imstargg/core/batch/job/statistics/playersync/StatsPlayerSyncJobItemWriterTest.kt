@@ -69,34 +69,27 @@ class StatsPlayerSyncJobItemWriterTest(
 
     @Test
     fun `팀원 행으로 저장된 전투의 태그도 등록한다`() {
-        // given
         val tags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val battle = support.saveResultBattle(battleOf("k1", tags), createdAt)
 
-        // when
         sut.write(Chunk(headersOf(battle)))
 
-        // then
         assertThat(registeredTags()).containsExactlyInAnyOrderElementsOf(tags)
     }
 
     @Test
     fun `문서 행과 팀원 행이 섞인 묶음의 태그를 모두 등록한다`() {
-        // given
         val documentTags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val rowTags = listOf("#CCC1", "#CCC2", "#CCC3", "#DDD1", "#DDD2", "#DDD3")
         val document = support.saveResultBattleAsDocument(battleOf("k1", documentTags), createdAt)
         val rows = support.saveResultBattle(battleOf("k2", rowTags), createdAt)
 
-        // when
         sut.write(Chunk(headersOf(document, rows)))
 
-        // then
         assertThat(registeredTags()).containsExactlyInAnyOrderElementsOf(documentTags + rowTags)
         assertThat(assembleCount).isEqualTo(1)
     }
 
-    /** 태그를 셋씩 두 팀으로 나눈 결과 전투. 이름은 "alpha" + 태그 번호이고 브롤러 id 는 팀 안에서 다르다. */
     private fun battleOf(
         battleKey: String,
         tags: List<String>,
@@ -105,7 +98,6 @@ class StatsPlayerSyncJobItemWriterTest(
         return statsResultBattle(players.chunked(3), battleKey = battleKey)
     }
 
-    /** 쓰는 쪽은 스텝의 읽기처럼 DB 에서 읽은 헤더 엔티티를 받는다. */
     private fun headersOf(vararg battles: StatsBattle): List<StatsResultBattleEntity> {
         val byId = resultBattleJpaRepository.findAllById(battles.map { it.id }).associateBy { it.id }
         return battles.map { byId.getValue(it.id) }

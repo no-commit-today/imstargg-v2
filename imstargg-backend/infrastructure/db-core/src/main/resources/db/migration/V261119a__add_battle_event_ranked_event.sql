@@ -9,7 +9,6 @@ create table if not exists battle_event_ranked_event
 create unique index if not exists uk_battle_event_ranked_event__1 on battle_event_ranked_event (ranked_season_id, event_brawlstars_id);
 
 -- 적용 시점: 스펙 8장의 1단계(병합 전)와 6단계(백엔드 배포 뒤). 여러 번 실행해도 같다.
--- 30 은 RankedSeason.V2.FIRST_ID - 1 (1-1 → 31, 5-4 → 50)
 do $$
 begin
     if to_regclass('battle_event_solo_rank_event') is not null then

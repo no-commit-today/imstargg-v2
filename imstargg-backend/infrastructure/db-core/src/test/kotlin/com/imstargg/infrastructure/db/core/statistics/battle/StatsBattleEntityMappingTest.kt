@@ -16,7 +16,6 @@ class StatsBattleEntityMappingTest(
 ) : DbCoreContextTest() {
     @Test
     fun `teams 없이 저장한 헤더를 읽으면 teams 는 null 이고 새 값은 기본값이다`() {
-        // given
         val result = aResultBattle(battleKey = "result-1")
         val rank = aRankBattle(battleKey = "rank-1")
         entityManager.persist(result)
@@ -24,11 +23,9 @@ class StatsBattleEntityMappingTest(
         entityManager.flush()
         entityManager.clear()
 
-        // when
         val foundResult = entityManager.find(StatsResultBattleEntity::class.java, result.id)
         val foundRank = entityManager.find(StatsRankBattleEntity::class.java, rank.id)
 
-        // then
         assertThat(foundResult.teams).isNull()
         assertThat(foundResult.eventMode).isEqualTo("")
         assertThat(foundResult.trophyChange).isEqualTo(0)
@@ -40,7 +37,6 @@ class StatsBattleEntityMappingTest(
 
     @Test
     fun `헤더의 새 값을 저장하고 읽는다`() {
-        // given
         val result =
             aResultBattle(
                 battleKey = "result-2",
@@ -54,11 +50,9 @@ class StatsBattleEntityMappingTest(
         entityManager.flush()
         entityManager.clear()
 
-        // when
         val foundResult = entityManager.find(StatsResultBattleEntity::class.java, result.id)
         val foundRank = entityManager.find(StatsRankBattleEntity::class.java, rank.id)
 
-        // then
         assertThat(foundResult.eventMode).isEqualTo("megaShowdown")
         assertThat(foundResult.trophyChange).isEqualTo(8)
         assertThat(foundResult.duration).isEqualTo(95)
@@ -72,10 +66,8 @@ class StatsBattleEntityMappingTest(
             "stats_rank_battle_team_player" to "stats_rank_battle_id",
             "stats_result_battle_team_player" to "stats_result_battle_id",
         ).forEach { (table, headerIdColumn) ->
-            // given
             insertTeamPlayer(table, headerIdColumn, playerIdx = 0)
 
-            // when & then
             assertThatThrownBy { insertTeamPlayer(table, headerIdColumn, playerIdx = 0) }
                 .isInstanceOf(DuplicateKeyException::class.java)
             insertTeamPlayer(table, headerIdColumn, playerIdx = 1)

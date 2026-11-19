@@ -24,7 +24,6 @@ class BattleEventService(
 
     /**
      * 경쟁전 이벤트는 시즌마다 맵 풀이 달라지므로 시즌 단위로 조회한다.
-     * [seasonId] 를 주지 않으면 현재 시즌을 조회한다.
      */
     fun getRankedEvents(seasonId: Int? = null): List<BattleEvent> {
         val season = resolveRankedSeason(seasonId)
@@ -33,16 +32,11 @@ class BattleEventService(
             .mapNotNull { battleEventRepositoryWithCache.find(it) }
     }
 
-    /**
-     * [RankedSeason.V2.ofId] 대신 [RankedSeason.V2.all] 매칭을 쓰는 이유:
-     * 첫 시즌~현재 시즌으로 범위가 닫힌 `all` 에서 찾으면 2.0 이전 시즌·미래 시즌·범위 밖 id 가
-     * 모두 같은 경로로 즉시 거부된다.
-     */
     private fun resolveRankedSeason(seasonId: Int?): RankedSeason.V2 {
         if (seasonId == null) {
             return RankedSeason.V2.current(clock)
         }
-        return RankedSeason.V2.all(clock).find { it.id == seasonId }
+        return RankedSeason.V2.findUntilCurrent(seasonId, clock)
             ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
     }
 

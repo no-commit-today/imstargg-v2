@@ -499,7 +499,6 @@ class StatsBattleAggregateApplierTest(
     inner class `apply 헤더와 팀원 행` {
         @Test
         fun `결과 전투의 헤더는 teams 없이 새 값을 가진다`() {
-            // given
             val battle =
                 createResultBattle(
                     battleKey = "result-header-battle-key",
@@ -510,10 +509,8 @@ class StatsBattleAggregateApplierTest(
                     duration = 95,
                 )
 
-            // when
             sut.apply(listOf(battle))
 
-            // then
             val header = statsResultBattleRepository.findAll().single()
             assertThat(header.teams).isNull()
             assertThat(header.eventMode).isEqualTo("knockout")
@@ -523,7 +520,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `결과 전투의 팀원 행을 슬롯마다 한 줄씩 넣는다`() {
-            // given
             val battleAt = recentBattleAt()
             val teams = createTeam3v3WithStats()
             val battle =
@@ -534,10 +530,8 @@ class StatsBattleAggregateApplierTest(
                     teams = teams,
                 )
 
-            // when
             sut.apply(listOf(battle))
 
-            // then
             val header = statsResultBattleRepository.findAll().single()
             val expected =
                 teams.flatMapIndexed { teamIdx, team ->
@@ -575,7 +569,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `순위 전투의 팀원 행도 넣는다`() {
-            // given
             val battleAt = recentBattleAt()
             val battle =
                 createRankBattle(
@@ -584,10 +577,8 @@ class StatsBattleAggregateApplierTest(
                     playerBrawlStarsTag = "#SOLO1",
                 )
 
-            // when
             sut.apply(listOf(battle))
 
-            // then
             val header = statsRankBattleRepository.findAll().single()
             assertThat(header.teams).isNull()
             assertThat(header.eventMode).isEqualTo("soloShowdown")
@@ -602,7 +593,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `이미 저장된 전투는 헤더도 팀원 행도 다시 넣지 않는다`() {
-            // given
             val battleAt = recentBattleAt()
             val savedBattle = createResultBattle("saved-battle-key", battleAt, "#A1")
             sut.apply(listOf(savedBattle))
@@ -615,10 +605,8 @@ class StatsBattleAggregateApplierTest(
                     teams = createTeams(teamCount = 2, teamSize = 3),
                 )
 
-            // when
             sut.apply(listOf(savedBattle, newBattle))
 
-            // then
             val headers = statsResultBattleRepository.findAll()
             assertThat(headers).hasSize(2)
             val newHeader = headers.single { it.battleKey == "new-battle-key" }
@@ -633,7 +621,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `한 묶음에 같은 전투 키가 둘이면 헤더 하나와 팀원 행 한 벌만 넣는다`() {
-            // given
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
@@ -641,10 +628,8 @@ class StatsBattleAggregateApplierTest(
                     createResultBattle("same-battle-key", battleAt, "#B4"),
                 )
 
-            // when
             sut.apply(battles)
 
-            // then
             val header = statsResultBattleRepository.findAll().single()
             assertThat(header.playerBrawlStarsTag).isEqualTo("#A1")
             val rows = findTeamPlayerRows(StatsBattleTeamPlayerTable.RESULT, battleAt)
@@ -654,7 +639,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `결과형 저장이 실패하면 먼저 넣은 순위형 헤더와 팀원 행도 남지 않는다`() {
-            // given
             every { teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, any()) } throws
                 IllegalStateException("결과형 팀원 행 저장 실패")
             val battleAt = recentBattleAt()
@@ -664,11 +648,9 @@ class StatsBattleAggregateApplierTest(
                     createResultBattle("rollback-result-battle-key", battleAt, "#A1"),
                 )
 
-            // when
             assertThatThrownBy { sut.apply(battles) }
                 .hasMessageContaining("결과형 팀원 행 저장 실패")
 
-            // then
             verify(exactly = 1) {
                 teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, match { it.size == 10 })
             }
@@ -680,7 +662,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `팀원 행은 테이블마다 한 번에 넘긴다`() {
-            // given
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
@@ -691,10 +672,8 @@ class StatsBattleAggregateApplierTest(
                     createResultBattle("result-battle-key-3", battleAt, "#A1"),
                 )
 
-            // when
             sut.apply(battles)
 
-            // then
             verify(exactly = 1) { teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, any()) }
             verify(exactly = 1) { teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, any()) }
             verifyOrder {
@@ -707,10 +686,6 @@ class StatsBattleAggregateApplierTest(
 
         @Test
         fun `순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 순서로만 건드린다`() {
-            // given: 파티션 함수와 같은 순서여야 02:00 의 DETACH 와 교착이 나지 않는다. 결과 테이블의 첫 호출(중복 키 조회)이
-            // 순위 테이블의 마지막 호출(팀원 행 저장) 뒤여야 한다.
-            // Spring Data 저장소는 JDK 프록시라 스파이로 감쌀 수 없어, 호출을 적는 저장소로 감싼 적용기를 따로 만든다.
-            // 트랜잭션은 걸리지 않지만 호출 순서는 같다.
             val calls = mutableListOf<String>()
             val rankRepository =
                 object : StatsRankBattleJpaRepository by statsRankBattleRepository {
@@ -750,10 +725,8 @@ class StatsBattleAggregateApplierTest(
                     createRankBattle("order-rank-battle-key", battleAt, "#SOLO1"),
                 )
 
-            // when
             applier.apply(battles)
 
-            // then
             assertThat(calls).containsExactly(
                 "순위 헤더 조회",
                 "순위 헤더 저장",
@@ -771,7 +744,6 @@ class StatsBattleAggregateApplierTest(
     inner class `apply 중복 브롤러` {
         @Test
         fun `양 팀에 같은 브롤러가 있는 전투는 저장하지 않는다`() {
-            // given: 상대 팀의 첫 자리가 우리 팀 첫 자리와 같은 브롤러다. 이런 전투가 들어오면 상대 통계 잡이 check 제약으로 실패한다.
             val battleAt = recentBattleAt()
             val teams = createTeam3v3()
             val duplicated =
@@ -802,10 +774,8 @@ class StatsBattleAggregateApplierTest(
                     createResultBattle("normal-battle-key", battleAt, "#A1"),
                 )
 
-            // when
             sut.apply(battles)
 
-            // then
             assertThat(statsResultBattleRepository.findAll().map { it.battleKey }).containsExactly("normal-battle-key")
             assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isEqualTo(6)
         }
@@ -978,7 +948,6 @@ class StatsBattleAggregateApplierTest(
             },
         )
 
-    // 슬롯마다 다른 값이어야 복사를 빠뜨리거나 슬롯을 섞으면 드러난다
     private fun createTeam3v3WithStats(): List<List<BattleTeamPlayer>> =
         (0 until 2).map { teamIdx ->
             (0 until 3).map { playerIdx ->

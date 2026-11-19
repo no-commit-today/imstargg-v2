@@ -1,13 +1,5 @@
 -- 적용 시점: 백엔드 배포 전. 방법과 피할 시각은 아래 "적용"에 있다. 여러 번 실행해도 같다.
 --
--- 통계 원본(stats_rank_battle, stats_result_battle)의 팀원을 teams 문서에서 팀원 테이블(한 자리 한 행)로 옮긴다.
---   - 헤더의 teams 는 nullable 이 된다. 새 전투는 teams = null 과 팀원 행으로 쓰고, 옛 전투는 보관 기간(45일) 동안 문서를 그대로 둔다.
---   - 헤더에 event_mode, trophy_change(결과형은 duration 도)를 더한다. 옛 앱의 insert 는 기본값으로 채워진다.
---   - 팀원 테이블은 헤더처럼 battle_date 로 일별 파티션을 둔다. 파티션 함수 둘이 네 테이블을 함께 다룬다.
---
--- 테이블을 건드리는 순서: 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원.
---   worker 의 쓰기와 파티션 함수도 같은 순서로 락을 잡는다. 순서가 다르면 교착이 날 수 있다.
---
 -- 적용: lock_timeout 3s 로, 문장 단위로 적용한다. 파일 전체를 한 트랜잭션으로 묶지 않는다(psql -1 금지).
 --   묶으면 앞 문장의 배타 락이 끝까지 남아, 결과 헤더를 먼저 조회하는 옛 worker 와 교착이 날 수 있다.
 --   교착이나 락 대기 제한으로 실패하면 그 문장부터 다시 실행한다. 모든 문장이 여러 번 실행해도 같다.
@@ -17,17 +9,11 @@
 
 set lock_timeout = '3s';
 
--- -------------------------------------------------------------
--- 1. 순위 헤더
--- -------------------------------------------------------------
 alter table stats_rank_battle alter column teams drop not null;
 alter table stats_rank_battle
     add column if not exists event_mode varchar(65) not null default '',
     add column if not exists trophy_change int not null default 0;
 
--- -------------------------------------------------------------
--- 2. 순위 팀원
--- -------------------------------------------------------------
 create table if not exists stats_rank_battle_team_player
 (
     battle_date                  date         not null,
@@ -54,18 +40,12 @@ create table if not exists stats_rank_battle_team_player
 ) partition by range (battle_date);
 create table if not exists stats_rank_battle_team_player_default partition of stats_rank_battle_team_player default;
 
--- -------------------------------------------------------------
--- 3. 결과 헤더
--- -------------------------------------------------------------
 alter table stats_result_battle alter column teams drop not null;
 alter table stats_result_battle
     add column if not exists event_mode varchar(65) not null default '',
     add column if not exists trophy_change int not null default 0,
     add column if not exists duration int not null default 0;
 
--- -------------------------------------------------------------
--- 4. 결과 팀원
--- -------------------------------------------------------------
 create table if not exists stats_result_battle_team_player
 (
     battle_date                  date         not null,
@@ -92,10 +72,6 @@ create table if not exists stats_result_battle_team_player
 ) partition by range (battle_date);
 create table if not exists stats_result_battle_team_player_default partition of stats_result_battle_team_player default;
 
--- -------------------------------------------------------------
--- 5. 파티션 함수 (partition-manage.sql 과 같은 내용)
--- -------------------------------------------------------------
--- >>> partition-manage.sql 과 같은 내용 시작
 DROP FUNCTION IF EXISTS create_partitions(date, int);
 
 CREATE OR REPLACE FUNCTION create_partitions(base_date date, days_ahead int)
@@ -108,13 +84,12 @@ DECLARE
     bound_date date;
     part_name text;
     tbl_name text;
-    -- 순서: 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 (worker 의 쓰기와 같은 순서로 락을 잡는다)
-    tbl_names text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
+    tables_in_lock_order text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
 BEGIN
     WHILE i <= days_ahead LOOP
         target_date := base_date + i;
         bound_date := target_date + 1;
-        FOREACH tbl_name IN ARRAY tbl_names LOOP
+        FOREACH tbl_name IN ARRAY tables_in_lock_order LOOP
             part_name := tbl_name || '_p_' || to_char(target_date, 'YYYYMMDD');
 
             -- 파티션이 이미 존재하는지 확인
@@ -168,8 +143,7 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     cutoff_date date := base_date - retention_days;
-    -- 순서: 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 (worker 의 쓰기와 같은 순서로 락을 잡는다)
-    parent_names text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
+    tables_in_lock_order text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
     rec record;
 BEGIN
     FOR rec IN
@@ -177,23 +151,17 @@ BEGIN
         FROM pg_inherits i
         JOIN pg_class c ON c.oid = i.inhrelid
         JOIN pg_class p ON p.oid = i.inhparent
-        WHERE p.relname = ANY (parent_names)
+        WHERE p.relname = ANY (tables_in_lock_order)
           AND c.relname ~ '_p_\d{8}$'
           AND to_date(substring(c.relname from '_p_(\d{8})$'), 'YYYYMMDD') < cutoff_date
-        ORDER BY array_position(parent_names, p.relname::text), c.relname
+        ORDER BY array_position(tables_in_lock_order, p.relname::text), c.relname
     LOOP
         EXECUTE format('ALTER TABLE %I DETACH PARTITION %I', rec.parent_name, rec.partition_name);
         EXECUTE format('DROP TABLE %I', rec.partition_name);
     END LOOP;
 END;
 $$;
--- <<< partition-manage.sql 과 같은 내용 끝
 
--- -------------------------------------------------------------
--- 6. 헤더 파티션이 있는 날짜마다 팀원 파티션을 만든다
---   팀원 default 파티션은 방금 만들어 비어 있으므로 옮길 행이 없다.
---   순서: 순위(헤더 → 팀원) → 결과(헤더 → 팀원).
--- -------------------------------------------------------------
 do $$
 declare
     rec record;

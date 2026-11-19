@@ -105,7 +105,6 @@ class BattleEventSyncJobTest(
         private const val MODE_ID = 1L
         private const val MAP_NAME = "Hard Rock Mine"
 
-        /** 경쟁전 시즌 35(2025-07-17 ~ 2025-08-20) 구간의 날짜(KST). */
         private const val BATTLE_DATE = "2025-08-01"
         private const val SEASON_35 = 35
     }

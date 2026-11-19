@@ -21,14 +21,6 @@ import java.sql.Timestamp
 import java.time.Instant
 import java.time.LocalDate
 
-/**
- * 컨텍스트 테스트에서 직접 만들어 쓴다.
- *
- * 저장 함수는 읽기 모델을 받아 헤더와 팀원을 저장하고, 저장된 id 를 넣은 읽기 모델을 돌려준다.
- * 돌려주는 읽기 모델은 받은 값으로 만든다(조립기를 거치지 않는다). 그래서 [expectedOf] 의 기대값이 조립과 따로 선다.
- * 기본은 새 모양(헤더 teams = null + 팀원 행)이고, `AsDocument` 가 붙은 함수는 옛 모양(헤더의 teams 문서)으로 저장한다.
- * 문서에는 stats·밴·브롤러 트로피 변동이 없으므로, 문서로 저장하는 전투의 팀원은 그 값이 기본값이어야 한다.
- */
 class PatchStatsTestSupport(
     private val jdbcTemplate: JdbcTemplate,
     private val resultBattleJpaRepository: StatsResultBattleJpaRepository,
@@ -36,7 +28,6 @@ class PatchStatsTestSupport(
 ) {
     private val teamPlayerRepository = StatsBattleTeamPlayerJdbcRepository(jdbcTemplate)
 
-    /** 새 모양으로 저장한 뒤 created_at 을 createdAt 으로 고친다. 같은 날짜의 전투는 픽스처의 battleKey 인자로 키를 다르게 준다. */
     fun saveResultBattle(
         battle: StatsResultBattle,
         createdAt: Instant,
@@ -46,7 +37,6 @@ class PatchStatsTestSupport(
         return resultBattleOf(battle, saved)
     }
 
-    /** 옛 모양(teams 문서)으로 저장한다. */
     fun saveResultBattleAsDocument(
         battle: StatsResultBattle,
         createdAt: Instant,
@@ -55,7 +45,6 @@ class PatchStatsTestSupport(
         return resultBattleOf(battle, saved)
     }
 
-    /** teams = null 인 헤더만 저장하고 팀원 행은 넣지 않는다. 팀원 행이 빠진 전투를 만든다. */
     fun saveResultBattleWithoutRows(
         battle: StatsResultBattle,
         createdAt: Instant,

@@ -94,7 +94,6 @@ class PlayerTest {
             )
         val player = Player.create(response)
 
-        // create 는 브롤러를 만들지 않으므로 update 로 새 브롤러를 만든다
         player.update(response)
 
         val brawler = player.brawlers.single()

@@ -91,15 +91,12 @@ class BrawlStarsClientTest {
 
     @Test
     fun `플레이어 응답의 명성·경쟁전 값을 읽는다`() {
-        // given
         server
             .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
             .andRespond(withSuccess(ClassPathResource("brawlstars/player.json"), MediaType.APPLICATION_JSON))
 
-        // when
         val result = sut.getPlayerInformation("#88J8Q9RPV")
 
-        // then
         assertThat(result.fame).isEqualTo(147233)
         assertThat(result.fameTierName).isEqualTo("METEORIC FAME III")
         assertThat(result.rankedSeasonId).isEqualTo(50)
@@ -116,7 +113,6 @@ class BrawlStarsClientTest {
 
     @Test
     fun `브롤러에 연승과 스킨이 빠진 응답은 0 과 null 로 읽는다`() {
-        // given
         server
             .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
             .andRespond(
@@ -126,10 +122,8 @@ class BrawlStarsClientTest {
                 ),
             )
 
-        // when
         val result = sut.getPlayerInformation("#88J8Q9RPV")
 
-        // then
         val brawler = result.brawlers.single { it.id == 16000001L }
         assertThat(brawler.maxWinStreak).isZero()
         assertThat(brawler.currentWinStreak).isZero()
@@ -138,15 +132,12 @@ class BrawlStarsClientTest {
 
     @Test
     fun `경쟁전 기록 없는 플레이어 응답은 랭크 이름 없이 읽는다`() {
-        // given
         server
             .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
             .andRespond(withSuccess(ClassPathResource("brawlstars/player-no-ranked.json"), MediaType.APPLICATION_JSON))
 
-        // when
         val result = sut.getPlayerInformation("#88J8Q9RPV")
 
-        // then
         assertThat(result.fame).isZero()
         assertThat(result.rankedSeasonId).isZero()
         assertThat(result.rankedRank).isZero()
@@ -163,15 +154,12 @@ class BrawlStarsClientTest {
 
     @Test
     fun `새 필드가 없는 플레이어 응답은 기본값으로 읽는다`() {
-        // given
         server
             .expect(requestTo("http://localhost/v1/players/%2388J8Q9RPV"))
             .andRespond(withSuccess(ClassPathResource("brawlstars/player-name-color-null.json"), MediaType.APPLICATION_JSON))
 
-        // when
         val result = sut.getPlayerInformation("#88J8Q9RPV")
 
-        // then
         assertThat(result.fame).isZero()
         assertThat(result.rankedSeasonId).isZero()
         assertThat(result.rankedRank).isZero()
@@ -188,29 +176,23 @@ class BrawlStarsClientTest {
 
     @Test
     fun `클럽 응답의 isFamilyFriendly 를 읽는다`() {
-        // given
         server
             .expect(requestTo("http://localhost/v1/clubs/%232U8CVLQQ9"))
             .andRespond(withSuccess(ClassPathResource("brawlstars/club.json"), MediaType.APPLICATION_JSON))
 
-        // when
         val result = sut.getClub("#2U8CVLQQ9")
 
-        // then
         assertThat(result.isFamilyFriendly).isTrue()
     }
 
     @Test
     fun `isFamilyFriendly 가 없는 클럽 응답은 false 로 읽는다`() {
-        // given
         server
             .expect(requestTo("http://localhost/v1/clubs/%232U8CVLQQ9"))
             .andRespond(withSuccess(ClassPathResource("brawlstars/club-name-color-null.json"), MediaType.APPLICATION_JSON))
 
-        // when
         val result = sut.getClub("#2U8CVLQQ9")
 
-        // then
         assertThat(result.isFamilyFriendly).isFalse()
     }
 
@@ -241,10 +223,8 @@ class BrawlStarsClientTest {
 
     @Test
     fun `전투 팀원의 stats 와 밴된 브롤러를 읽는다`() {
-        // when
         val player = getStatsBattles()[0].teams!![0][0]
 
-        // then
         assertThat(player.stats)
             .isEqualTo(BattleResultPlayerStatsResponse(3, 2, 25438, 1200, 18021, BattleResultPlayerModeStatResponse("goals", 1)))
         assertThat(player.bannedBrawler).isEqualTo(BattleResultBannedBrawlerResponse(16000022, "TICK"))
@@ -252,29 +232,23 @@ class BrawlStarsClientTest {
 
     @Test
     fun `modeStat 이 없는 stats 를 읽는다`() {
-        // when
         val player = getStatsBattles()[1].teams!![0][0]
 
-        // then
         assertThat(player.stats!!.modeStat).isNull()
         assertThat(player.stats!!.kills).isEqualTo(1)
     }
 
     @Test
     fun `값이 빠진 stats 는 0 으로 읽는다`() {
-        // when
         val player = getStatsBattles()[1].teams!![1][0]
 
-        // then
         assertThat(player.stats).isEqualTo(BattleResultPlayerStatsResponse())
     }
 
     @Test
     fun `stats 와 밴된 브롤러가 없는 팀원을 읽는다`() {
-        // when
         val player = getStatsBattles()[2].players!![0]
 
-        // then
         assertThat(player.stats).isNull()
         assertThat(player.bannedBrawler).isNull()
     }

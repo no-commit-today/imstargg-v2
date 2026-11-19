@@ -133,7 +133,6 @@ class StatsPlayerSyncJobConfig(
         }
     }
 
-    /** 헤더 묶음마다 팀원을 한 번에 조립해 태그를 모은다. 문서로 저장된 전투와 팀원 행으로 저장된 전투가 섞여도 된다. */
     @Bean
     @StepScope
     fun statsRankBattlePlayerSyncJobItemWriter() =

@@ -5,11 +5,6 @@ import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
 import java.time.LocalDate
 
-/**
- * 통계 전투의 팀원 한 자리. 순위형·결과형 팀원 테이블은 헤더 id 컬럼 이름만 다르다.
- *
- * 팀원 행은 JdbcTemplate 으로 읽고 쓴다. 엔티티는 테스트 스키마 생성과 CleanUp 을 위해서만 둔다.
- */
 @MappedSuperclass
 abstract class BaseStatsBattleTeamPlayerEntity(
     @Id

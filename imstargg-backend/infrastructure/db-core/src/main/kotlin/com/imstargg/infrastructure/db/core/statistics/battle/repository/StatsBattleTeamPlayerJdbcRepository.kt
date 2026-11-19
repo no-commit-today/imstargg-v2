@@ -7,20 +7,15 @@ import org.springframework.stereotype.Repository
 import java.sql.Date
 import java.time.LocalDate
 
-/**
- * 팀원 행은 하루 수백만 건이라 EntityManager 에 넘기지 않고 JDBC 로 묶어 넣고 범위로 읽는다.
- */
 @Repository
 class StatsBattleTeamPlayerJdbcRepository(
     private val jdbcTemplate: JdbcTemplate,
 ) {
-    /** 한 번의 묶음 insert 로 넣는다. 빈 목록이면 아무것도 하지 않는다. */
     fun saveAll(
         table: StatsBattleTeamPlayerTable,
         rows: List<StatsBattleTeamPlayerRow>,
     ) {
         if (rows.isEmpty()) return
-        // 데이터베이스 기본값에 기대지 않도록 스무 컬럼을 모두 이름 붙여 넣는다.
         val sql =
             "insert into ${table.tableName} (battle_date, ${table.battleIdColumn}, $COLUMNS) " +
                 "values ($PLACEHOLDERS)"
@@ -49,11 +44,6 @@ class StatsBattleTeamPlayerJdbcRepository(
         }
     }
 
-    /**
-     * battle_date 가 battleDates 안이고 fromBattleId <= 헤더 id <= toBattleId 인 행을
-     * 기본 키 순서 (battle_date, 헤더 id, team_idx, player_idx) 로 준다. battleDates 가 비면 조회하지 않는다.
-     * 정렬 없이 여러 날짜 파티션을 이어 읽으려고 기본 키 순서를 쓴다.
-     */
     fun findAll(
         table: StatsBattleTeamPlayerTable,
         battleDates: Collection<LocalDate>,

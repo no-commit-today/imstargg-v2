@@ -138,6 +138,23 @@ class RankedSeasonTest {
     }
 
     @Test
+    fun `현재 시즌까지의 id 로 시즌을 찾는다`() {
+        val clock = fixedClock("2026-11-01T12:00:00")
+
+        assertThat(RankedSeason.V2.findUntilCurrent(31, clock)?.id).isEqualTo(31)
+        assertThat(RankedSeason.V2.findUntilCurrent(50, clock)?.id).isEqualTo(50)
+    }
+
+    @Test
+    fun `2_0 이전 id, 현재 시즌 뒤의 id, 범위 밖 id 는 찾지 못한다`() {
+        val clock = fixedClock("2026-11-01T12:00:00")
+
+        assertThat(RankedSeason.V2.findUntilCurrent(30, clock)).isNull()
+        assertThat(RankedSeason.V2.findUntilCurrent(51, clock)).isNull()
+        assertThat(RankedSeason.V2.findUntilCurrent(Int.MAX_VALUE, clock)).isNull()
+    }
+
+    @Test
     fun `첫 시즌 기간 중에는 첫 시즌 하나만 돌려준다`() {
         assertThat(RankedSeason.V2.all(fixedClock("2025-03-15T12:00:00")).map { it.id }).containsExactly(31)
     }

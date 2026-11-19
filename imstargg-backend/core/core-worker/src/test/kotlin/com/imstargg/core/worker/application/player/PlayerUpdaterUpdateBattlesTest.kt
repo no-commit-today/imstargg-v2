@@ -213,7 +213,6 @@ class PlayerUpdaterUpdateBattlesTest(
 
     @Test
     fun `전투의_팀원_stats_와_밴된_브롤러를_저장한다`() {
-        // given
         val tag = "#PLAYER7"
         playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).build())
 
@@ -247,10 +246,8 @@ class PlayerUpdaterUpdateBattlesTest(
             )
         val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
 
-        // when
         sut.update(createPlayerResponse(tag), battles)
 
-        // then
         val saved = battleTeamPlayerRepository.findAll().single()
         assertThat(saved.stats).isEqualTo(BattleTeamPlayerEntityStats(3, 2, 25438, 1200, 18021, "goals", 1))
         assertThat(saved.bannedBrawler).isEqualTo(BattleTeamPlayerEntityBannedBrawler(16000022L, "TICK"))
@@ -258,15 +255,12 @@ class PlayerUpdaterUpdateBattlesTest(
 
     @Test
     fun `stats_와_밴된_브롤러가_없는_전투는_기본값으로_저장한다`() {
-        // given
         val tag = "#PLAYER8"
         playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).build())
         val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = createTeams()))
 
-        // when
         sut.update(createPlayerResponse(tag), battles)
 
-        // then
         val teamPlayers = battleTeamPlayerRepository.findAll()
         assertThat(teamPlayers).hasSize(6)
         assertThat(teamPlayers).allSatisfy {

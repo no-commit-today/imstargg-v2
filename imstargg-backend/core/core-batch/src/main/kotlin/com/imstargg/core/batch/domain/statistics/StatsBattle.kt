@@ -3,10 +3,6 @@ package com.imstargg.core.batch.domain.statistics
 import java.time.Instant
 import java.time.LocalDate
 
-/**
- * 통계 배치가 집계하는 원본 전투의 읽기 모델.
- * 헤더의 teams 문서에서 만들든 팀원 행에서 만들든 같은 모양이다.
- */
 sealed class StatsBattle(
     val id: Long,
     val battleKey: String,
@@ -94,7 +90,6 @@ class StatsRankBattle(
         teams = teams,
     )
 
-/** 문서에서 만든 팀원은 stats 와 밴 값이 기본값이다. 문서는 그 값을 가진 적이 없다. */
 data class StatsBattleTeamPlayer(
     val brawlStarsTag: String,
     val name: String,

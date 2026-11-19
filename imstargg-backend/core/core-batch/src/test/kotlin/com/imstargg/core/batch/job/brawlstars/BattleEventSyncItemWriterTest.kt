@@ -107,7 +107,6 @@ class BattleEventSyncItemWriterTest(
 
     @Test
     fun `같은 이벤트라도 배틀 시점이 다른 시즌이면 시즌별로 저장한다`() {
-        // given - 시즌 31 의 마지막 시각과 시즌 32 의 첫 시각
         saveRegisteredEvent(EVENT_ID)
         val season31EndAt = OffsetDateTime.parse("2025-04-16T18:00:00+09:00").toInstant()
         val season32StartAt = OffsetDateTime.parse("2025-04-17T18:00:00+09:00").toInstant()
@@ -133,7 +132,6 @@ class BattleEventSyncItemWriterTest(
 
     @Test
     fun `시즌 사이 공백 구간의 배틀은 다음 시즌으로 귀속시킨다`() {
-        // given - 시즌 31 종료(04-16 18:00) 와 시즌 32 시작(04-17 18:00) 사이
         saveRegisteredEvent(EVENT_ID)
         val betweenSeasons = OffsetDateTime.parse("2025-04-17T00:00:00+09:00").toInstant()
 
@@ -359,7 +357,6 @@ class BattleEventSyncItemWriterTest(
         private const val MAP_NAME = "Hard Rock Mine"
         private const val SEASON_35 = 35
 
-        /** 경쟁전 시즌 35(2025-07-17 ~ 2025-08-20) 구간의 시각. */
         private val BATTLE_AT_SEASON_35: Instant = OffsetDateTime.parse("2025-08-01T12:00:00+09:00").toInstant()
     }
 }

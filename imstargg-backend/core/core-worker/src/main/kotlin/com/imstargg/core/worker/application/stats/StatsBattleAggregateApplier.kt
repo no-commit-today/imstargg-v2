@@ -27,19 +27,10 @@ class StatsBattleAggregateApplier(
     private val statsBattleTeamPlayerRepository: StatsBattleTeamPlayerJdbcRepository,
     private val statsEventModeSnapshot: StatsEventModeSnapshot,
 ) {
-    /**
-     * 새 전투를 헤더와 팀원 행으로 저장한다.
-     *
-     * 테이블은 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 순서로만 건드린다(중복 키 조회 포함).
-     * 파티션 관리 함수가 같은 순서로 배타 잠금을 잡으므로, 순서가 어긋나면 교착 상태가 날 수 있다.
-     *
-     * 헤더는 모두 새 엔티티라 `saveAll` 이 넘긴 인스턴스에 id 를 채운다. 팀원 행의 헤더 id 는 짝의 엔티티에서 읽는다.
-     */
     @Transactional
     fun apply(battles: List<Battle>) {
         val aggregatableBattles = battles.filter { canAggregate(it) }
 
-        // 순위형: 중복 키 조회 → 헤더 저장 → 팀원 행 insert
         val rankBattles =
             aggregatableBattles
                 .filter { canCreateRankBattle(it) }
@@ -54,7 +45,6 @@ class StatsBattleAggregateApplier(
             newRankBattles.flatMap { (battle, entity) -> toTeamPlayerRows(battle, entity.battleDate, checkNotNull(entity.id)) },
         )
 
-        // 결과형: 순위형을 모두 마친 뒤 같은 순서로 한다
         val resultBattles =
             aggregatableBattles
                 .filter { canCreateResultBattle(it) }
@@ -153,7 +143,6 @@ class StatsBattleAggregateApplier(
             duration = battle.duration ?: 0,
         )
 
-    /** teamIdx·playerIdx 는 도메인 teams 안의 위치다. 값은 받은 그대로 넣고 null 만 빈 문자열이나 0 으로 둔다. */
     private fun toTeamPlayerRows(
         battle: Battle,
         battleDate: LocalDate,

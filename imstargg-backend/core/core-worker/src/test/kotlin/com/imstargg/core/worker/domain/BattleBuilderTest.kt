@@ -817,7 +817,6 @@ class BattleBuilderTest {
 
     @Test
     fun `팀원의 stats 와 밴된 브롤러를 그대로 옮긴다`() {
-        // given
         val player =
             createPlayerResponse(
                 playerBrawlStarsTag,
@@ -827,10 +826,8 @@ class BattleBuilderTest {
                 bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
             )
 
-        // when
         val result = buildSinglePlayer(player).single()
 
-        // then
         assertThat(result.stats.kills).isEqualTo(3)
         assertThat(result.stats.deaths).isEqualTo(2)
         assertThat(result.stats.damageDealt).isEqualTo(25438)
@@ -844,13 +841,10 @@ class BattleBuilderTest {
 
     @Test
     fun `stats 와 밴된 브롤러가 없으면 기본값이다`() {
-        // given
         val player = createPlayerResponse(playerBrawlStarsTag, "player1", createBrawlerResponse(Brawler.JUJU))
 
-        // when
         val result = buildSinglePlayer(player).single()
 
-        // then
         assertThat(result.stats.kills).isZero()
         assertThat(result.stats.deaths).isZero()
         assertThat(result.stats.damageDealt).isZero()
@@ -864,7 +858,6 @@ class BattleBuilderTest {
 
     @Test
     fun `modeStat 이 없으면 유형은 빈 문자열이고 값은 0 이다`() {
-        // given
         val player =
             createPlayerResponse(
                 playerBrawlStarsTag,
@@ -873,10 +866,8 @@ class BattleBuilderTest {
                 stats = BattleResultPlayerStatsResponse(kills = 1, modeStat = null),
             )
 
-        // when
         val result = buildSinglePlayer(player).single()
 
-        // then
         assertThat(result.stats.kills).isEqualTo(1)
         assertThat(result.stats.modeStatType).isEmpty()
         assertThat(result.stats.modeStatValue).isZero()
@@ -884,7 +875,6 @@ class BattleBuilderTest {
 
     @Test
     fun `밴된 브롤러의 이름과 모드 수치의 유형이 null 이면 빈 문자열이다`() {
-        // given
         val player =
             createPlayerResponse(
                 playerBrawlStarsTag,
@@ -894,10 +884,8 @@ class BattleBuilderTest {
                 bannedBrawler = BattleResultBannedBrawlerResponse(id = 16000022L, name = null),
             )
 
-        // when
         val result = buildSinglePlayer(player).single()
 
-        // then
         assertThat(result.stats.modeStatType).isEmpty()
         assertThat(result.stats.modeStatValue).isEqualTo(5)
         assertThat(result.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
@@ -906,7 +894,6 @@ class BattleBuilderTest {
 
     @Test
     fun `브롤러를 여러 개 낸 플레이어는 모든 슬롯에 같은 stats 와 밴된 브롤러를 가진다`() {
-        // given
         val player =
             createPlayerResponse(
                 playerBrawlStarsTag,
@@ -922,10 +909,8 @@ class BattleBuilderTest {
                 bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
             )
 
-        // when
         val result = buildSinglePlayer(player)
 
-        // then
         assertThat(result).hasSize(3)
         assertThat(result).allSatisfy {
             assertThat(it.stats.kills).isEqualTo(2)

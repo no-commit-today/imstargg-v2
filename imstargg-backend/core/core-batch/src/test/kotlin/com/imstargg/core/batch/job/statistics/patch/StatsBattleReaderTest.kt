@@ -137,7 +137,6 @@ class StatsBattleReaderTest(
 
     @Test
     fun `문서로 저장된 전투와 팀원 행으로 저장된 전투를 id 순으로 함께 읽는다`() {
-        // given: 쪽 크기 2 에 두 모양을 번갈아 저장해, 쪽마다 두 모양이 섞인다. 전투마다 트로피를 달리해 팀 목록이 서로 다르다.
         val date = LocalDate.of(2026, 11, 5)
         val saved =
             (1..4).map { i ->
@@ -152,10 +151,8 @@ class StatsBattleReaderTest(
             }
         val pages = mutableListOf<List<StatsResultBattle>>()
 
-        // when
         resultReader.read(PatchDateRange(date, date), 0L, saved.last().id) { battles -> pages.add(battles) }
 
-        // then
         assertThat(pages).hasSize(2)
         val read = pages.flatten()
         assertThat(read.map { it.id }).containsExactlyElementsOf(saved.map { it.id })

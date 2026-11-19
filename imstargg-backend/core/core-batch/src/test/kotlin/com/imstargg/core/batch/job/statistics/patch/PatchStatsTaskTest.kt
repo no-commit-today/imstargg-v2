@@ -179,7 +179,6 @@ class PatchStatsTaskTest(
 
     @Test
     fun `팀원 행이 빠진 전투를 만나면 실패하고 체크포인트가 그 전투를 넘지 않는다`() {
-        // given: 쪽 크기 2, 저장 단위 4 다. 앞의 네 전투는 둘째 쪽에서 저장되고, 셋째 쪽에 팀원 행이 빠진 전투가 있다.
         val (_, patch1111) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
         val before = (0 until 4).map { saveResult(LocalDate.of(2026, 11, 12 + it)) }
         val missing =
@@ -194,7 +193,6 @@ class PatchStatsTaskTest(
             )
         saveResult(LocalDate.of(2026, 11, 15))
 
-        // when & then
         assertThatThrownBy { task().execute(aggregations.brawlerBattleResult) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("stats_result_battle_team_player")
@@ -546,7 +544,6 @@ class PatchStatsTaskTest(
 
     @Test
     fun `문서 행과 팀원 행이 섞여 있어도 통계는 전투를 한 번씩 센다`() {
-        // given: 같은 팀원 구성의 전투를 날마다 두 모양으로 하나씩 저장한다. 쪽 크기 2 라 쪽마다 두 모양이 섞인다.
         val (_, patch1111) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
         (12..15).forEach { day ->
             val date = LocalDate.of(2026, 11, day)
@@ -556,14 +553,12 @@ class PatchStatsTaskTest(
             saveRank(date, battleRank = 2)
         }
 
-        // when
         task().execute(aggregations.brawlerBattleResult)
         task().execute(aggregations.brawlerBattleRank)
         task().execute(aggregations.brawlerEnemyBattleResult)
         task().execute(aggregations.brawlerPairBattleResult)
         task().execute(aggregations.brawlerTrioBattleResult)
 
-        // then
         assertTable(
             StatsType.BRAWLER_BATTLE_RESULT,
             resultTable,
@@ -597,7 +592,6 @@ class PatchStatsTaskTest(
             patch1111,
             range1111,
         )
-        // 수집자 브롤러(1번)의 줄은 티어 구간마다 저장한 전투 수(여덟)만큼 센다. 두 번 읽거나 빠뜨리면 달라진다.
         assertThat(savedResults).hasSize(8)
         val collectorRows = resultStatsOf(patch1111).filterKeys { it[2] == "1" }
         assertThat(collectorRows).isNotEmpty
@@ -743,10 +737,6 @@ class PatchStatsTaskTest(
     private fun savePatches(vararg patchDates: LocalDate): List<Long> =
         patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, "")).id!! }
 
-    /**
-     * 3대3 결과형 전투. 수집자 팀 트로피는 collectorTeam(기본은 셋 모두 trophies)이다. 상대는 2000 이상이라 봇 전투가 아니다.
-     * 기본은 팀원 행으로 저장하고, asDocument 면 teams 문서로 저장한다.
-     */
     private fun saveResult(
         date: LocalDate,
         createdAt: Instant = defaultCreatedAt,
@@ -769,7 +759,6 @@ class PatchStatsTaskTest(
         return saved.also { savedResults.add(it) }
     }
 
-    /** 솔로 쇼다운 순위형 전투. 다른 아홉 팀은 2000 이상이라 봇 로비가 아니다. 저장 모양은 saveResult 와 같다. */
     private fun saveRank(
         date: LocalDate,
         battleRank: Int,

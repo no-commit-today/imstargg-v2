@@ -60,15 +60,11 @@ class PlayerStatisticsController(
         return ResponseEntity.ok(response)
     }
 
-    /**
-     * [RankedSeason.V2.ofId] 는 범위 밖 id 에 [IllegalArgumentException](500) 을 던지므로,
-     * 첫 시즌~현재 시즌으로 닫힌 [RankedSeason.V2.all] 에서 찾아 모두 400 으로 거부한다.
-     */
     private fun resolveRankedSeason(seasonId: Int?): RankedSeason.V2 {
         if (seasonId == null) {
             return RankedSeason.V2.current(clock)
         }
-        return RankedSeason.V2.all(clock).find { it.id == seasonId }
+        return RankedSeason.V2.findUntilCurrent(seasonId, clock)
             ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
     }
 }

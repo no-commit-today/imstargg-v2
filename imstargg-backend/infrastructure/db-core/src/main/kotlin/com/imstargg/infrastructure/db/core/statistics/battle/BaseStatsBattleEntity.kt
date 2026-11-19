@@ -29,7 +29,6 @@ abstract class BaseStatsBattleEntity(
     val type: String,
     @Column(name = "player_brawlstars_tag", length = 45, updatable = false, nullable = false)
     val playerBrawlStarsTag: String,
-    /** 옛 전투만 teams 문서를 가진다. 새 전투는 teams 가 null 이고 팀원은 팀원 테이블에 있다. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "teams", updatable = false, nullable = true)
     val teams: List<List<StatsBattleEntityTeamPlayer>>?,

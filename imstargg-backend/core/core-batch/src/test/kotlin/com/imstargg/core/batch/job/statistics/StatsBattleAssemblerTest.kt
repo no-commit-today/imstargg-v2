@@ -47,7 +47,6 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `팀원 행으로 저장된 결과 전투를 조립한다`() {
-        // given
         val header = saveResult(key = "k1", teams = null)
         val rows = rowsOf(header.id!!, date, listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3")))
         val special =
@@ -60,10 +59,8 @@ class StatsBattleAssemblerTest(
         val saved = rows.toMutableList().also { it[4] = special }
         teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, listOf(5, 2, 0, 4, 1, 3).map { saved[it] })
 
-        // when
         val battle = assembler.assembleResult(listOf(header)).single()
 
-        // then
         assertThat(battle.teams.map { it.size }).containsExactly(3, 3)
         assertThat(battle.teams.flatten().map { it.brawlStarsTag })
             .containsExactly("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
@@ -84,13 +81,10 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `문서로 저장된 전투는 문서에서 만들고 stats 는 기본값이다`() {
-        // given
         val header = saveResult(key = "k1", teams = documentOf(listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))))
 
-        // when
         val battle = assembler.assembleResult(listOf(header)).single()
 
-        // then
         assertThat(battle.teams).containsExactly(
             listOf(expectedPlayer("#AAA1", 1), expectedPlayer("#AAA2", 2)),
             listOf(expectedPlayer("#BBB1", 3), expectedPlayer("#BBB2", 4)),
@@ -107,22 +101,18 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `같은 전투는 문서로 저장하든 팀원 행으로 저장하든 같은 팀 목록이 된다`() {
-        // given
         val tags = listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3"))
         val document = saveResult(key = "k1", teams = documentOf(tags))
         val rowHeader = saveResult(key = "k2", teams = null)
         teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, rowsOf(rowHeader.id!!, date, tags))
 
-        // when
         val battles = assembler.assembleResult(listOf(document, rowHeader))
 
-        // then
         assertThat(battles[0].teams).isEqualTo(battles[1].teams)
     }
 
     @Test
     fun `문서 행과 팀원 행이 섞여도 입력 순서대로 돌려준다`() {
-        // given: 팀원 행은 날짜가 먼저인 순서로 오므로 id 가 큰 전투의 날짜를 앞에 둔다.
         val laterDate = LocalDate.of(2026, 11, 6)
         val earlierDate = LocalDate.of(2026, 11, 4)
         val doc1 = saveResult(key = "k1", teams = documentOf(listOf(listOf("#DDD1"), listOf("#DDD2"))))
@@ -137,10 +127,8 @@ class StatsBattleAssemblerTest(
         val repository = delegatingRepository()
         val input = listOf(doc1, rows1, doc2, rows2)
 
-        // when
         val battles = StatsBattleAssembler(repository).assembleResult(input)
 
-        // then
         assertThat(battles.map { it.id }).containsExactlyElementsOf(input.map { it.id })
         assertThat(battles.map { b -> b.teams.map { team -> team.map { it.brawlStarsTag } } }).containsExactly(
             listOf(listOf("#DDD1"), listOf("#DDD2")),
@@ -157,10 +145,8 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `teams 가 없는데 팀원 행도 없으면 실패한다`() {
-        // given
         val header = saveResult(key = "k1", teams = null)
 
-        // when & then
         assertThatThrownBy { assembler.assembleResult(listOf(header)) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("stats_result_battle_team_player")
@@ -169,7 +155,6 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `한 전투의 팀원 행이 이어서 오지 않으면 실패한다`() {
-        // given: 저장소의 정렬 계약이 깨져 첫 전투의 같은 팀 행 사이에 다른 전투의 행이 끼어든다. 그대로 묶으면 한 팀이 둘로 갈라진다.
         val first = resultHeader(key = "k1", teams = null)
         ReflectionTestUtils.setField(first, "id", 1L)
         val second = resultHeader(key = "k2", teams = null)
@@ -181,7 +166,6 @@ class StatsBattleAssemblerTest(
         every { repository.findAll(any(), any(), any(), any()) } returns
             listOf(firstRows[0]) + secondRows + firstRows.drop(1)
 
-        // when & then
         assertThatThrownBy { StatsBattleAssembler(repository).assembleResult(listOf(first, second)) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("stats_result_battle_team_player")
@@ -190,7 +174,6 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `문서 행만 있으면 팀원 테이블을 조회하지 않는다`() {
-        // given
         val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()
         val mockAssembler = StatsBattleAssembler(repository)
         val result = resultHeader(key = "k1", teams = documentOf(listOf(listOf("#AAA1"), listOf("#BBB1"))))
@@ -198,12 +181,10 @@ class StatsBattleAssemblerTest(
         val rank = rankHeader(key = "k1", teams = documentOf(listOf(listOf("#AAA1"), listOf("#BBB1"))))
         ReflectionTestUtils.setField(rank, "id", 1L)
 
-        // when
         val results = mockAssembler.assembleResult(listOf(result))
         val ranks = mockAssembler.assembleRank(listOf(rank))
         val empty = mockAssembler.assembleResult(emptyList())
 
-        // then
         assertThat(
             results
                 .single()
@@ -224,7 +205,6 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `문서가 있는 헤더는 팀원 행이 함께 있어도 문서에서 만든다`() {
-        // given: 문서를 되살린 전투(restored)의 팀원 행이 남아 있고, 앞뒤의 teams 가 없는 전투 때문에 조회 범위에 든다.
         val tags = listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))
         val before = saveResult(key = "k1", teams = null)
         val restored = saveResult(key = "k2", teams = documentOf(tags))
@@ -236,10 +216,8 @@ class StatsBattleAssemblerTest(
                 rowsOf(after.id!!, date, tags),
         )
 
-        // when
         val battles = assembler.assembleResult(listOf(before, restored, after))
 
-        // then
         assertThat(battles.map { it.id }).containsExactly(before.id, restored.id, after.id)
         assertThat(battles[1].teams.flatten()).hasSize(4).allSatisfy {
             assertThat(it.stats).isEqualTo(StatsBattleTeamPlayerStats())
@@ -251,17 +229,14 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `순위 전투도 같은 규칙으로 조립한다`() {
-        // given
         val tags = (1..4).map { team -> (1..3).map { player -> "#R${team}P$player" } }
         val header = rankBattleJpaRepository.saveAndFlush(rankHeader(key = "k1", teams = null, playerTag = "#R3P1"))
         teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, rowsOf(header.id!!, date, tags).reversed())
         val document =
             rankBattleJpaRepository.saveAndFlush(rankHeader(key = "k2", teams = documentOf(tags), playerTag = "#R3P1"))
 
-        // when
         val battles = assembler.assembleRank(listOf(header, document))
 
-        // then
         val battle = battles[0]
         assertThat(battle.teams.map { it.size }).containsExactly(3, 3, 3, 3)
         assertThat(battle.teams.map { team -> team.map { it.brawlStarsTag } }).isEqualTo(tags)
@@ -274,7 +249,6 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `playerTeams 와 enemyTeams 는 수집한 플레이어의 태그로 가른다`() {
-        // given
         val team1 = listOf(expectedPlayer("#AAA1", 1), expectedPlayer("#AAA2", 2))
         val team2 = listOf(expectedPlayer("#BBB1", 3), expectedPlayer("#BBB2", 4))
         val team3 = listOf(expectedPlayer("#CCC1", 5), expectedPlayer("#CCC2", 6))
@@ -298,12 +272,10 @@ class StatsBattleAssemblerTest(
                 duration = 0,
             )
 
-        // when & then
         assertThat(battle.playerTeams()).containsExactly(team2)
         assertThat(battle.enemyTeams()).containsExactly(team1, team3)
     }
 
-    /** 실제 저장소로 넘기면서 호출을 기록한다. */
     private fun delegatingRepository(): StatsBattleTeamPlayerJdbcRepository {
         val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()
         every { repository.findAll(any(), any(), any(), any()) } answers {
@@ -360,7 +332,6 @@ class StatsBattleAssemblerTest(
             trophyChange = 8,
         )
 
-    /** 태그 목록 순서대로 브롤러 id 1, 2, 3 ... 을 준다. */
     private fun documentOf(tags: List<List<String>>): List<List<StatsBattleEntityTeamPlayer>> {
         var brawlerId = 0L
         return tags.map { team ->
@@ -375,7 +346,6 @@ class StatsBattleAssemblerTest(
         }
     }
 
-    /** documentOf 와 같은 값을 팀원 행으로 만든다. */
     private fun rowsOf(
         battleId: Long,
         battleDate: LocalDate,

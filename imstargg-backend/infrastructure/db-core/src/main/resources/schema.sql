@@ -345,8 +345,6 @@ create index if not exists ix_stats_rank_battle__battle_date_event
     on stats_rank_battle (battle_date, event_brawlstars_id);
 create table if not exists stats_rank_battle_default partition of stats_rank_battle default;
 
--- stats_rank_battle_team_player table (파티셔닝: battle_date 기준, 헤더와 같은 날짜에 파티션을 둔다)
--- 역할: 순위형 통계 전투의 팀원 (한 자리 한 행). 헤더의 teams 문서를 대신한다
 create table if not exists stats_rank_battle_team_player
 (
     battle_date                  date         not null,
@@ -403,8 +401,6 @@ create index if not exists ix_stats_result_battle__battle_date_event
     on stats_result_battle (battle_date, event_brawlstars_id);
 create table if not exists stats_result_battle_default partition of stats_result_battle default;
 
--- stats_result_battle_team_player table (파티셔닝: battle_date 기준, 헤더와 같은 날짜에 파티션을 둔다)
--- 역할: 결과형 통계 전투의 팀원 (한 자리 한 행). 헤더의 teams 문서를 대신한다
 create table if not exists stats_result_battle_team_player
 (
     battle_date                  date         not null,
