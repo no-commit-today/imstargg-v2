@@ -38,6 +38,7 @@ class PlayerRepository(
     private val playerBrawlerHyperChargeJpaRepository: PlayerBrawlerHyperChargeJpaRepository,
     private val playerBrawlerBuffyJpaRepository: PlayerBrawlerBuffyJpaRepository,
     private val brawlerRepositoryWithCache: BrawlerRepositoryWithCache,
+    private val brawlStarsImageRepositoryWithCache: BrawlStarsImageRepositoryWithCache,
 ) {
     fun isDeleted(tag: BrawlStarsTag): Boolean {
         val entity = playerJpaRepository.findByBrawlStarsTag(tag.value) ?: return false
@@ -46,7 +47,7 @@ class PlayerRepository(
 
     fun find(tag: BrawlStarsTag): Player? {
         val entity = playerJpaRepository.findByBrawlStarsTag(tag.value) ?: return null
-        return toPlayer(entity)
+        return toPlayer(entity, brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls())
     }
 
     fun searchByTag(
@@ -58,7 +59,8 @@ class PlayerRepository(
                 brawlStarsTag = tagPrefix.value,
                 pageable = offsetLimit.toPageable(),
             )
-        return slice.map { toPlayer(it) }.toSlice()
+        val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
+        return slice.map { toPlayer(it, iconImageUrls) }.toSlice()
     }
 
     fun searchByName(
@@ -70,7 +72,8 @@ class PlayerRepository(
                 name = namePrefix,
                 pageable = offsetLimit.toPageable(),
             )
-        return slice.map { toPlayer(it) }.toSlice()
+        val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
+        return slice.map { toPlayer(it, iconImageUrls) }.toSlice()
     }
 
     fun findAllPlayerBrawler(tag: BrawlStarsTag): List<PlayerBrawler> {
@@ -122,12 +125,16 @@ class PlayerRepository(
         }
     }
 
-    private fun toPlayer(entity: PlayerEntity): Player =
+    private fun toPlayer(
+        entity: PlayerEntity,
+        iconImageUrls: Map<BrawlStarsId, String>,
+    ): Player =
         Player(
             tag = BrawlStarsTag(entity.brawlStarsTag),
             name = entity.name,
             nameColor = entity.nameColor,
             iconId = BrawlStarsId(entity.iconBrawlStarsId),
+            iconImageUrl = iconImageUrls[BrawlStarsId(entity.iconBrawlStarsId)],
             trophies = entity.trophies,
             highestTrophies = entity.highestTrophies,
             expLevel = entity.expLevel,

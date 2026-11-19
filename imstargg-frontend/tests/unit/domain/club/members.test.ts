@@ -9,6 +9,7 @@ const m = (overrides: Partial<ClubMember> = {}): ClubMember => ({
   role: "MEMBER",
   trophies: 10000,
   iconId: 0,
+  iconImageUrl: null,
   ...overrides,
 });
 

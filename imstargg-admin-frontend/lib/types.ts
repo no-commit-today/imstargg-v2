@@ -10,6 +10,10 @@ export interface DashboardSummary {
   eventModeWithIcon: number;
   eventMapTotal: number;
   eventMapWithName: number;
+  playerIconTotal: number;
+  playerIconWithImage: number;
+  clubBadgeTotal: number;
+  clubBadgeWithImage: number;
 }
 
 export type Language = "KOREAN" | "ENGLISH";

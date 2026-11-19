@@ -10,6 +10,7 @@ data class Club(
     val description: String,
     val type: ClubType?,
     val badgeId: BrawlStarsId,
+    val badgeImageUrl: String?,
     val requiredTrophies: Int,
     val trophies: Int,
     val members: List<ClubMember>,

@@ -10,6 +10,7 @@ export interface ClubMember {
   role: ClubMemberRole;
   trophies: number;
   iconId: number;
+  iconImageUrl: string | null;
 }
 
 export interface Club {
@@ -18,6 +19,7 @@ export interface Club {
   description: string;
   type: ClubType;
   badgeId: number;
+  badgeImageUrl: string | null;
   requiredTrophies: number;
   trophies: number;
   members: ClubMember[];

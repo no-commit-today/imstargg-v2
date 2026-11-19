@@ -16,6 +16,8 @@ export interface PlayerResponse {
   name: string;
   nameColor: string | null;
   iconId: number;
+  /** 등록된 아이콘 이미지 주소. 없으면 null 이고, 옛 백엔드는 필드를 주지 않는다. */
+  iconImageUrl?: string | null;
   trophies: number;
   highestTrophies: number;
   expLevel: number;
@@ -146,6 +148,7 @@ export interface ClubMemberResponse {
   role: ClubMemberRole | null;
   trophies: number;
   iconId: number;
+  iconImageUrl?: string | null;
 }
 
 export interface ClubResponse {
@@ -154,6 +157,8 @@ export interface ClubResponse {
   description: string;
   type: ClubType | null;
   badgeId: number;
+  /** 등록된 배지 이미지 주소. 없으면 null 이고, 옛 백엔드는 필드를 주지 않는다. */
+  badgeImageUrl?: string | null;
   requiredTrophies: number;
   trophies: number;
   members: ClubMemberResponse[];
@@ -188,6 +193,7 @@ export interface RankingPlayerResponse {
   name: string;
   nameColor: string | null;
   iconId: number;
+  iconImageUrl?: string | null;
   clubName: string;
 }
 
@@ -213,6 +219,7 @@ export interface ClubRankingResponse {
   tag: string;
   name: string;
   badgeId: number;
+  badgeImageUrl?: string | null;
   trophies: number;
   rank: number;
   memberCount: number;

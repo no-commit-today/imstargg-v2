@@ -6,6 +6,7 @@
   registered  우리 공개 API 에 등록된 값을 본다
   fankit      팬 키트에서 이미지 후보를 찾는다
   brawlify    Brawlify CDN 주소를 만들고 파일이 있는지 본다
+  plan        Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다
   fetch       확인받은 계획대로 내려받고 manifest.json 을 쓴다
 
 게임 CSV 와 팬 키트 필터 목록은 시스템 임시 폴더의 asset-collect-cache 에
@@ -29,6 +30,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from http.client import HTTPException
 
 BRAWLAPI = "https://api.brawlapi.com"
 BRAWLIFY_CDN = "https://cdn.brawlify.com"
@@ -55,7 +57,8 @@ KINDS = {
     "buffyHyperCharge": ("brawler/buffy_hypercharge/{id}", "BUFFY_HYPER_CHARGE", None),
     "event": (None, None, "BATTLE_EVENT_NAME"),  # 이름만 있다
     "eventMap": ("event/map/{id}", None, None),  # 이미지 유형이 아직 없다
-    "playerIcon": ("player/icon/{id}", None, None),  # 이미지 유형이 아직 없다
+    "playerIcon": ("player/icon/{id}", "PLAYER_ICON", None),
+    "clubBadge": ("club/badge/{id}", "CLUB_BADGE", None),
 }
 
 # 게임 CSV cards 의 MetaType -> 종류
@@ -77,6 +80,7 @@ BRAWLIFY_PATHS = {
     "eventMode": "game-modes/regular/{csv_id}.png",
     "eventMap": "maps/regular/{id}.png",
     "playerIcon": "profile-icons/regular/{id}.png",
+    "clubBadge": "club-badges/regular/{id}.png",
 }
 
 ALLOWED_HOSTS = {FANKIT_CDN_HOST, "cdn.brawlify.com"}
@@ -104,6 +108,9 @@ def http(url: str, *, method: str = "GET", accept: str | None = None, timeout: i
         return error.code, dict(error.headers.items()), b""
     except urllib.error.URLError as error:
         raise Failure(f"요청 실패: {url} ({error.reason})") from error
+    except (OSError, HTTPException) as error:
+        # 시간 초과, 끊긴 연결, 본문을 읽다 끊긴 응답. urlopen 이 URLError 로 싸 주지 않는다.
+        raise Failure(f"요청 실패: {url} ({type(error).__name__}: {error})") from error
 
 
 def get_json(url: str, *, cache: bool = False, refresh: bool = False):
@@ -557,6 +564,88 @@ def brawlify(kind: str, brawl_stars_id: int) -> dict:
     }
 
 
+# --- 묶음 계획 -----------------------------------------------------------
+
+MAP_REVIEW = "게임 화면과 대조하지 않음"  # 맵 이미지에는 늘 붙인다(references/sources.md 5장)
+PLAN_LIMIT = 5000  # 한 계획에 담는 id 수의 상한. 범위를 잘못 적어 요청이 끝없이 나가는 것을 막는다
+PLAN_ATTEMPTS = 3  # id 하나를 확인하는 횟수. 일시 오류(429·5xx·시간 초과)를 "없는 id" 로 적지 않으려는 것이다
+PLAN_RETRY_SECONDS = 1.0
+
+
+def brawlify_checked(kind: str, brawl_stars_id: int) -> tuple[dict | None, str | None]:
+    """(brawlify() 의 결과, 확인하지 못한 까닭). 있음(200)·없음(404)이 아니면 몇 번 다시 본다."""
+    reason = None
+    for attempt in range(PLAN_ATTEMPTS):
+        if attempt:
+            time.sleep(PLAN_RETRY_SECONDS * attempt)
+        try:
+            found = brawlify(kind, brawl_stars_id)
+        except Failure as failure:
+            reason = str(failure)
+            continue
+        if found["status"] in (200, 404):
+            return found, None
+        reason = f"응답 {found['status']}"
+    return None, reason
+
+
+def plan(args) -> dict:
+    """Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다.
+
+    없는 id(404)와 확인하지 못한 id(그 밖의 응답·요청 실패)는 항목에서 빼고 notes 에 따로 적는다.
+    """
+    brawlify_url(args.kind, 0)  # Brawlify 에 폴더가 없는 종류면 여기서 실패한다
+    slug = normalized_slug(args.slug)
+    has_range = args.first is not None or args.last is not None
+    if bool(args.ids) == has_range:
+        raise Failure("--ids 와 범위(--first, --last) 가운데 하나만 준다.")
+    if has_range and (args.first is None or args.last is None or args.first > args.last):
+        raise Failure("범위는 --first 와 --last 를 함께 주고 --first 가 --last 보다 크지 않아야 한다.")
+    count = len(args.ids) if args.ids else args.last - args.first + 1
+    if count > PLAN_LIMIT:
+        raise Failure(f"id 가 {count}개다. 한 계획에는 {PLAN_LIMIT}개까지 담는다. 범위를 나눈다.")
+    ids = list(args.ids) if args.ids else list(range(args.first, args.last + 1))
+    items, missing, unchecked, total = [], [], [], 0
+    for brawl_stars_id in ids:
+        found, reason = brawlify_checked(args.kind, brawl_stars_id)
+        if found is None:
+            unchecked.append({"brawlStarsId": brawl_stars_id, "reason": reason})
+            continue
+        if not found["exists"]:
+            missing.append(brawl_stars_id)
+            continue
+        item = {
+            "kind": args.kind,
+            "brawlStarsId": brawl_stars_id,
+            "image": {"source": "brawlify", "url": found["url"]},
+        }
+        if args.kind == "eventMap":
+            item["review"] = [MAP_REVIEW]
+        items.append(item)
+        total += found["bytes"] or 0
+    notes = []
+    if missing:
+        notes.append(f"Brawlify 에 없는 id: {', '.join(str(value) for value in missing)}")
+    if unchecked:
+        # 없는 것과 섞지 않는다. 이 id 들은 있을 수도 있다.
+        listed = ", ".join(str(entry["brawlStarsId"]) for entry in unchecked)
+        notes.append(f"확인하지 못한 id: {listed} (plan 을 다시 돌려 확인한다)")
+    path = args.out or os.path.join(tempfile.gettempdir(), f"asset-collect-plan-{slug}.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"slug": slug, "items": items, "notes": notes}, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    # 묶음은 항목이 많아 fetch --dry-run 의 표 대신 이 요약으로 확인받는다.
+    return {
+        "plan": path,
+        "kind": args.kind,
+        "slug": slug,
+        "count": len(items),
+        "bytes": total,
+        "missing": missing,
+        "unchecked": unchecked,  # 있는지 확인하지 못한 id. 비어 있지 않으면 종료 코드가 2 다
+    }
+
+
 # --- 내려받기 -------------------------------------------------------------
 
 
@@ -599,7 +688,7 @@ def probe(url: str) -> dict:
             total = (response.headers.get("Content-Range") or "").rpartition("/")[2]
             if not total.isdigit():
                 total = response.headers.get("Content-Length") if response.status == 200 else None
-    except (urllib.error.URLError, OSError):
+    except (OSError, HTTPException):
         return {}
     size = image_size(head)
     return {
@@ -660,15 +749,61 @@ def ensure_ignored(root: str) -> None:
             handle.write("*\n")
 
 
+def normalized_slug(value) -> str:
+    """결과물 폴더와 계획 파일 이름에 쓰는 slug. 영문 소문자·숫자·하이픈만 남긴다."""
+    slug = re.sub(r"[^0-9a-z-]", "-", str(value or "").lower()).strip("-")
+    if not slug:
+        raise Failure("slug 가 없다(영문 소문자·숫자·하이픈).")
+    return slug
+
+
+RESUME_EXTENSIONS = ("png", "webp", "jpg")
+
+
+def resume_folder(root: str, slug: str) -> str | None:
+    """같은 slug 로 받던 결과물 폴더 가운데 가장 최근 것. 날짜가 바뀌어도 그 폴더를 잇는다."""
+    if not os.path.isdir(root):
+        return None
+    pattern = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(slug)}")
+    names = [name for name in os.listdir(root) if pattern.fullmatch(name) and os.path.isdir(os.path.join(root, name))]
+    return os.path.join(root, max(names)) if names else None
+
+
+def existing_file(folder: str, kind: str, brawl_stars_id: int, fixed_extension: str | None) -> str | None:
+    """이어 받을 때, 결과물 폴더에 이미 받아 둔 파일."""
+    for extension in (fixed_extension,) if fixed_extension else RESUME_EXTENSIONS:
+        path = os.path.join(folder, stored_name(kind, brawl_stars_id, extension))
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def expected_format(data: bytes, fixed_extension: str | None) -> str | None:
+    """그림이고 정해진 확장자와 맞으면 그 형식, 아니면 None."""
+    found = image_format(data)
+    return found if found and fixed_extension in (None, found) else None
+
+
+def write_file(path: str, data: bytes) -> None:
+    """임시 이름으로 다 쓴 뒤 제 이름으로 바꾼다. 쓰다가 죽어도 제 이름의 파일은 끊긴 채로 남지 않는다."""
+    partial = f"{path}.part"
+    with open(partial, "wb") as handle:
+        handle.write(data)
+    os.replace(partial, path)
+
+
 def fetch(args) -> dict:
     with open(args.plan, encoding="utf-8") as handle:
         plan = json.load(handle)
-    slug = re.sub(r"[^0-9a-z-]", "-", str(plan.get("slug") or "").lower()).strip("-")
-    if not slug:
-        raise Failure("계획에 slug 가 없다(영문 소문자·숫자·하이픈).")
+    slug = normalized_slug(plan.get("slug"))
     root = output_root(args.out)
-    folder = os.path.join(root, f"{datetime.date.today().isoformat()}-{slug}")
-    items = []
+    # --resume: 묶음을 이어 받는다. 같은 slug 의 폴더를 잇고, 있는 파일은 다시 받지 않고, 실패한 항목은 적고 넘어간다.
+    # 파일은 임시 이름(.part)으로 쓴 뒤 이름을 바꾸므로, 제 이름으로 남은 파일은 다 받은 것이다.
+    resume = getattr(args, "resume", False)
+    folder = (resume_folder(root, slug) if resume else None) or os.path.join(
+        root, f"{datetime.date.today().isoformat()}-{slug}"
+    )
+    items, failed = [], []
     for item in plan.get("items") or []:
         kind, brawl_stars_id = item.get("kind"), item.get("brawlStarsId")
         if kind not in KINDS or not isinstance(brawl_stars_id, int):
@@ -705,22 +840,34 @@ def fetch(args) -> dict:
                 record["height"] = seen.get("height") or image.get("height")
                 record["bytes"] = seen.get("bytes")
             else:
-                if local:
-                    with open(local, "rb") as handle:
-                        data = handle.read()
-                else:
-                    status, _, data = http(url, accept="image/webp,image/png,image/*")
-                    if status != 200:
-                        raise Failure(f"응답 {status}: {url}")
-                extension = image_format(data)
-                if extension is None or (fixed_extension and extension != fixed_extension):
-                    raise Failure(f"예상과 다른 형식({extension}): {local or url}")
+                kept = existing_file(folder, kind, brawl_stars_id, fixed_extension) if resume and not local else None
+                try:
+                    data = None
+                    if local or kept:
+                        with open(local or kept, "rb") as handle:
+                            data = handle.read()
+                    if kept and expected_format(data, fixed_extension) is None:
+                        # 그림이 아닌 채로 남은 파일(빈 파일, 오류 쪽 등)은 믿지 않는다. 지우고 다시 받는다.
+                        os.remove(kept)
+                        kept, data = None, None
+                    if data is None:
+                        status, _, data = http(url, accept="image/webp,image/png,image/*")
+                        if status != 200:
+                            raise Failure(f"응답 {status}: {url}")
+                    extension = expected_format(data, fixed_extension)
+                    if extension is None:
+                        raise Failure(f"예상과 다른 형식({image_format(data)}): {local or kept or url}")
+                except Failure as failure:
+                    if not resume or local:
+                        raise
+                    failed.append({"kind": kind, "brawlStarsId": brawl_stars_id, "url": url, "reason": str(failure)})
+                    continue
                 name = stored_name(kind, brawl_stars_id, extension)
                 path = os.path.join(folder, name)
-                ensure_ignored(root)
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "wb") as handle:
-                    handle.write(data)
+                if path != kept:
+                    ensure_ignored(root)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    write_file(path, data)
                 size = image_size(data)
                 record.update(
                     storedName=name,
@@ -739,6 +886,7 @@ def fetch(args) -> dict:
         "folder": folder,
         "notes": plan.get("notes") or [],  # id 가 없어 항목으로 담지 못한 것
         "items": items,
+        "failed": failed,  # --resume 에서 받지 못해 건너뛴 것. 같은 명령을 다시 돌리면 이것만 다시 받는다
     }
     if args.dry_run:
         # 같은 날짜·slug 로 받은 것이 있으면 같은 이름의 파일과 manifest 를 덮어쓴다.
@@ -787,6 +935,20 @@ def parser() -> argparse.ArgumentParser:
     get.add_argument("plan", help="계획 JSON 파일. 형식은 references/sources.md")
     get.add_argument("--out", help="결과물의 뿌리 폴더. 기본은 메인 체크아웃 루트의 .assets")
     get.add_argument("--dry-run", action="store_true", help="받지 않고 받을 것과 둘 곳만 보인다")
+    get.add_argument(
+        "--resume",
+        action="store_true",
+        help="묶음을 이어 받는다. 같은 slug 의 폴더를 잇고, 있는 파일은 다시 받지 않고(그림이 아닌 채 남은 파일은 다시 받는다), "
+        "실패한 항목은 failed 에 적고 넘어간다",
+    )
+
+    bulk = commands.add_parser("plan", help="Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다")
+    bulk.add_argument("kind", choices=sorted(BRAWLIFY_PATHS))
+    bulk.add_argument("--slug", required=True, help="결과물 폴더 이름에 쓸 말(영문 소문자·숫자·하이픈)")
+    bulk.add_argument("--ids", nargs="+", type=int, help="받을 id 들")
+    bulk.add_argument("--first", type=int, help="범위의 첫 id")
+    bulk.add_argument("--last", type=int, help="범위의 끝 id(포함)")
+    bulk.add_argument("--out", help="계획 파일 경로. 기본은 시스템 임시 폴더의 asset-collect-plan-<slug>.json")
     return root
 
 
@@ -801,12 +963,18 @@ def main(argv: list[str] | None = None) -> int:
             result = fankit(args)
         elif args.command == "brawlify":
             result = brawlify(args.kind, args.id)
+        elif args.command == "plan":
+            result = plan(args)
         else:
             result = fetch(args)
     except Failure as failure:
         print(f"실패: {failure}", file=sys.stderr)
         return 2
     emit(result)
+    if args.command == "fetch" and result.get("failed"):
+        return 2  # 받지 못한 항목이 있다. manifest 는 쓰였다
+    if args.command == "plan" and result.get("unchecked"):
+        return 2  # 확인하지 못한 id 가 있다. 계획 파일은 쓰였다
     return 3 if result.get("found") is False else 0
 
 

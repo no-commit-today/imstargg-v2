@@ -51,7 +51,7 @@
 | 동기화 | synchronization | sync |  | 브롤스타즈 API의 자원·이벤트를 DB와 맞추는 일 |
 | 듀오 | duo |  |  | 2명 단위(듀오 쇼다운) |
 | 등급 | grade |  |  | 티어 점수 등급(S~D) |
-| 등록 | register |  |  | 운영자가 값을 새로 넣음(패치일 등록). registration·registrable 은 활용형 |
+| 등록 | register |  |  | 운영자가 값을 새로 넣음(패치일 등록, 이미지 등록). registration·registrable 은 활용형. 대상인데 아직 등록되지 않은 것은 미등록(unregistered) |
 | 딜러 | dealer |  |  | 대미지 딜러(DAMAGE_DEALER)의 딜러 |
 | 랭크 | rank |  |  | 경쟁전 등급(RankedRank). 등수는 순위 |
 | 랭킹 | ranking |  |  | 국가별 순위표. 등수 하나는 순위(rank) |
@@ -145,6 +145,7 @@
 | 알림 | alert |  |  | 운영 알림(디스코드) |
 | 어쌔신 | assassin |  |  | 브롤러 역할 값 ASSASSIN |
 | 언어 | language | lang |  | 다국어 문구의 언어 |
+| 업로드 | upload |  |  | 파일을 서버를 거쳐 저장소로 올려 보냄(이미지 업로드). 저장소에 둔 결과는 저장(store) |
 | 에셋 | asset |  |  | 밖의 출처에서 찾아 와 등록하는 게임의 이미지와 이름 |
 | 엘로 | elo |  |  | 경쟁전 점수(ranked_elo) |
 | 여유 | margin |  |  | 저장 중인 트랜잭션이 끝나기를 기다려 두는 시간 |

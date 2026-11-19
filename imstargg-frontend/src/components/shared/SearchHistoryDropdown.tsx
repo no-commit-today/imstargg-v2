@@ -172,11 +172,12 @@ function Section({
                   >
                     {e.trophies.toLocaleString()}
                     <Image
-                      src="/assets/icon_trophy.png"
+                      src="/assets/icon_trophy.webp"
                       alt=""
                       width={14}
                       height={14}
                       unoptimized
+                      style={{ objectFit: "contain" }}
                     />
                   </span>
                 </Link>

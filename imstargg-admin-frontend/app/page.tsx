@@ -13,16 +13,21 @@ function StatCard({
   stats,
 }: {
   title: string;
-  href: string;
+  /** 갈 화면이 없는 항목은 비운다. 제목을 링크 없이 그린다. */
+  href?: string;
   stats: { label: string; value: number; total: number }[];
 }) {
   return (
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">
-          <Link href={href} className="hover:underline">
-            {title}
-          </Link>
+          {href ? (
+            <Link href={href} className="hover:underline">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-1 text-sm">
@@ -80,6 +85,18 @@ export default function DashboardPage() {
             href="/events"
             stats={[
               { label: "이름 등록", value: summary.eventMapWithName, total: summary.eventMapTotal },
+            ]}
+          />
+          <StatCard
+            title="플레이어 아이콘"
+            stats={[
+              { label: "이미지 등록", value: summary.playerIconWithImage, total: summary.playerIconTotal },
+            ]}
+          />
+          <StatCard
+            title="클럽 배지"
+            stats={[
+              { label: "이미지 등록", value: summary.clubBadgeWithImage, total: summary.clubBadgeTotal },
             ]}
           />
         </div>

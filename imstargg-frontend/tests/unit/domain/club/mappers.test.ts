@@ -65,3 +65,29 @@ describe("toClub", () => {
     expect(club.members.map((m) => m.role)).toEqual(["PRESIDENT", "UNKNOWN"]);
   });
 });
+
+describe("클럽의 아이콘·배지 주소", () => {
+  it("멤버의 아이콘 주소와 클럽의 배지 주소를 옮긴다", () => {
+    const club = toClub(
+      dtoClub({
+        badgeImageUrl: "https://cdn.test/club/badge/8000001.png",
+        members: [
+          dtoMember({ tag: "#A", iconImageUrl: "https://cdn.test/player/icon/28000000.png" }),
+          dtoMember({ tag: "#B", iconImageUrl: null }),
+        ],
+      }),
+    );
+    expect(club.badgeImageUrl).toBe("https://cdn.test/club/badge/8000001.png");
+    expect(club.members.map((m) => m.iconImageUrl)).toEqual([
+      "https://cdn.test/player/icon/28000000.png",
+      null,
+    ]);
+  });
+
+  it("옛 백엔드처럼 필드가 없으면 null 로 받는다", () => {
+    const club = toClub(dtoClub());
+    expect(club.badgeImageUrl).toBeNull();
+    expect(club.members[0].iconImageUrl).toBeNull();
+    expect(toClubMember(dtoMember()).iconImageUrl).toBeNull();
+  });
+});

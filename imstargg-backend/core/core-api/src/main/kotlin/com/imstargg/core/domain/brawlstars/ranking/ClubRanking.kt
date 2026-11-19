@@ -9,6 +9,7 @@ data class ClubRanking(
     val tag: BrawlStarsTag,
     val name: String,
     val badgeId: BrawlStarsId,
+    val badgeImageUrl: String?,
     val trophies: Int,
     val rank: Int,
     val memberCount: Int,

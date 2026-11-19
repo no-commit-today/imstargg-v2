@@ -21,6 +21,7 @@ describe("toRankingPlayer", () => {
       name: "Player",
       nameColor: "0xffffffff",
       iconId: 28000000,
+      iconImageUrl: null,
       clubName: "MyClub",
     });
   });
@@ -47,6 +48,7 @@ describe("toPlayerRanking", () => {
         name: "Player",
         nameColor: "0xffffffff",
         iconId: 28000000,
+        iconImageUrl: null,
         clubName: "MyClub",
       },
       trophies: 50000,
@@ -99,10 +101,45 @@ describe("toClubRanking", () => {
       tag: "#XYZ",
       name: "ClubName",
       badgeId: 8000000,
+      badgeImageUrl: null,
       trophies: 1000000,
       rank: 1,
       memberCount: 30,
       rankChange: 0,
     });
+  });
+});
+
+describe("랭킹의 아이콘·배지 주소", () => {
+  const clubRankingDto = {
+    country: "GLOBAL",
+    tag: "#CCC1",
+    name: "club1",
+    badgeId: 8000000,
+    trophies: 100,
+    rank: 1,
+    memberCount: 30,
+    rankChange: null,
+  };
+
+  it("랭킹 플레이어의 아이콘 주소를 옮긴다", () => {
+    const player = toRankingPlayer({ ...playerDto, iconImageUrl: "https://cdn.test/player/icon/28000000.png" });
+    expect(player.iconImageUrl).toBe("https://cdn.test/player/icon/28000000.png");
+  });
+
+  it("옛 백엔드처럼 아이콘 주소 필드가 없으면 null 로 받는다", () => {
+    expect("iconImageUrl" in playerDto).toBe(false);
+    expect(toRankingPlayer(playerDto).iconImageUrl).toBeNull();
+  });
+
+  it("클럽 랭킹의 배지 주소를 옮긴다", () => {
+    const ranking = toClubRanking({ ...clubRankingDto, badgeImageUrl: "https://cdn.test/club/badge/8000000.png" });
+    expect(ranking.badgeImageUrl).toBe("https://cdn.test/club/badge/8000000.png");
+    expect(ranking.badgeId).toBe(8000000);
+  });
+
+  it("옛 백엔드처럼 배지 주소 필드가 없으면 null 로 받는다", () => {
+    expect(toClubRanking(clubRankingDto).badgeImageUrl).toBeNull();
+    expect(toClubRanking({ ...clubRankingDto, badgeImageUrl: null }).badgeImageUrl).toBeNull();
   });
 });

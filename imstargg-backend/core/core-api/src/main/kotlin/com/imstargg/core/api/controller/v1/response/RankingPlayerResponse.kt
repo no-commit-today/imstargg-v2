@@ -7,6 +7,7 @@ data class RankingPlayerResponse(
     val name: String,
     val nameColor: String?,
     val iconId: Long,
+    val iconImageUrl: String?,
     val clubName: String,
 ) {
     companion object {
@@ -16,6 +17,7 @@ data class RankingPlayerResponse(
                 name = player.name,
                 nameColor = player.nameColor,
                 iconId = player.iconId.value,
+                iconImageUrl = player.iconImageUrl,
                 clubName = player.clubName,
             )
     }
