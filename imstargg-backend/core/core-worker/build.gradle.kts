@@ -18,8 +18,6 @@ dependencies {
     implementation(project(":support:monitoring"))
 
     implementation("org.springframework.boot:spring-boot-starter")
-    implementation("org.springframework.boot:spring-boot-starter-aspectj")
-    implementation("org.springframework.retry:spring-retry")
 
     // Test
     testImplementation("io.github.resilience4j:resilience4j-ratelimiter:${property("resilience4jVersion")}")

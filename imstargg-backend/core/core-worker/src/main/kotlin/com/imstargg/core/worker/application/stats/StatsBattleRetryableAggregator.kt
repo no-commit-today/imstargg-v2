@@ -3,8 +3,7 @@ package com.imstargg.core.worker.application.stats
 import com.imstargg.core.worker.domain.Battle
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.TransientDataAccessException
-import org.springframework.retry.annotation.Backoff
-import org.springframework.retry.annotation.Retryable
+import org.springframework.resilience.annotation.Retryable
 import org.springframework.stereotype.Component
 
 /**
@@ -20,9 +19,9 @@ class StatsBattleRetryableAggregator(
     private val statsBattleAggregateApplier: StatsBattleAggregateApplier,
 ) {
     @Retryable(
-        retryFor = [DataIntegrityViolationException::class, TransientDataAccessException::class],
-        maxAttempts = 3,
-        backoff = Backoff(delay = 100),
+        includes = [DataIntegrityViolationException::class, TransientDataAccessException::class],
+        maxRetries = 2,
+        delay = 100,
     )
     fun aggregate(battles: List<Battle>) {
         statsBattleAggregateApplier.apply(battles)

@@ -5,7 +5,7 @@ plugins {
     id("org.springframework.boot") apply false
     id("io.spring.dependency-management")
     id("org.jlleitschuh.gradle.ktlint") apply false
-    id("com.google.devtools.ksp")
+    id("com.google.devtools.ksp") apply false
 }
 
 allprojects {
@@ -23,7 +23,6 @@ subprojects {
     apply(plugin = "org.springframework.boot")
     apply(plugin = "io.spring.dependency-management")
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
-    apply(plugin = "com.google.devtools.ksp")
     apply(plugin = "java-library")
     apply(plugin = "java-test-fixtures")
 
@@ -39,13 +38,6 @@ subprojects {
         }
     }
 
-
-    configurations {
-        compileOnly {
-            extendsFrom(configurations.annotationProcessor.get())
-        }
-    }
-
     dependencyManagement {
         imports {
             mavenBom("io.sentry:sentry-bom:${property("sentryVersion")}")
@@ -57,7 +49,6 @@ subprojects {
         implementation("org.jetbrains.kotlin:kotlin-reflect")
         implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
         implementation("tools.jackson.module:jackson-module-kotlin")
-        annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
         testImplementation("org.springframework.boot:spring-boot-starter-test")
         testImplementation("com.ninja-squad:springmockk:${property("springMockkVersion")}")
