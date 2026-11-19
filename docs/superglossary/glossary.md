@@ -75,6 +75,7 @@
 | 멤버 | member |  |  | 클럽 구성원 |
 | 명성 | fame |  |  | 플레이어 명성 점수(fame)와 명성 등급 이름(fame_tier_name) |
 | 모드 | mode |  |  | 게임 모드(젬 그랩 등) |
+| 모드 수치 | mode stat |  |  | 전투 응답이 모드에 따라 주는 값 하나(modeStat: 유형 type 과 값 value). 공식 API 필드 이름을 그대로 쓰는 합성어 예외이며, 통계의 금지 표기 stat 과 다른 뜻이다 |
 | 모디파이어 | modifier |  |  | 이벤트 특수 규칙 |
 | 목록 | list |  |  | 여러 건을 한 번에 주는 응답·화면 |
 | 몰림 | cluster |  |  | 봇 팀의 트로피 몰림(봇 판정) |
@@ -82,6 +83,7 @@
 | 문턱 | threshold |  |  | 판정 경계값 |
 | 배지 | badge |  |  | 클럽 배지·프레스티지 배지 |
 | 백업 | backup |  |  | 전환 동안 남겨 두는 옛 통계(`_backup` 테이블) |
+| 밴 | ban |  |  | 경쟁전에서 고르지 못하게 막은 브롤러(bannedBrawler → banned_brawler). banned 는 활용형 |
 | 버전 | version |  |  | 쓸 때마다 올리는 수정 번호, 글의 판(versions) |
 | 버피 | buffy |  | buffys | 가젯·스타파워·하이퍼차지 강화 아이템. 복수형 buffies |
 | 번호 | number |  |  | 회차·순번 값(시즌 번호 등) |
@@ -102,6 +104,7 @@
 | 비활성화 | deactivate |  |  | 사라진 플레이어·클럽을 비활성으로 표시 |
 | 빅 브롤러 | big brawler |  |  | 빅 게임 모드의 역할(bestTimeAsBigBrawler) |
 | 빼기 | subtract |  |  | 범위에서 빠진 날의 전투를 통계에서 뺌 |
+| 사망 | death |  |  | 전투 수치의 사망 수(deaths) |
 | 삭제 | delete |  |  | 삭제(soft delete 표시 포함) |
 | 상대 | enemy |  | opponent | 같은 전투의 상대 팀(카운터 통계) |
 | 상세 | detail |  |  | 한 건의 전체 내용을 주는 응답·화면 |
@@ -172,12 +175,14 @@
 | 전설 | legendary |  |  | 희귀도·경쟁전 랭크 값 LEGENDARY |
 | 전투 | battle |  |  | 플레이어별 전투 기록. 주석의 '배틀'도 같은 단어 |
 | 전투 기록 | battle log |  |  | 플레이어의 최근 전투 목록(API 경로는 battlelog) |
+| 전투 수치 | stats |  |  | 전투 응답이 팀원마다 주는 값 묶음(kills·deaths·damageDealt·healing·damageTaken·modeStat). 공식 API 필드 이름을 그대로 쓴다. 통계(statistics)의 축약과 표기가 같지만 다른 뜻이다 |
 | 점검 | maintenance |  |  | 브롤스타즈 API 점검 시간대 |
 | 점수 | score |  |  | 티어 산정 점수 |
 | 정렬 | sort |  |  | 목록 순서 정하기 |
 | 정책 | policy |  |  | 허용 여부를 정하는 규칙(패치일 등록 기한) |
 | 제목 | title |  |  | 글의 제목 |
 | 제출 | submit |  |  | 피드백 제출 |
+| 조립 | assemble |  |  | 따로 읽은 행들을 한 객체로 맞춤(통계 전투의 헤더와 팀원 행) |
 | 조합 | combo |  |  | 2인·3인 조합의 총칭 |
 | 종료 | end |  |  | 구간·기간 끝 |
 | 주 | week |  |  | 주 단위(월 경계에서 잘리는 주 버킷) |
@@ -193,6 +198,7 @@
 | 창 | window |  |  | 판정용 값 범위. 브라우저 window와 같은 영문 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |
 | 챔피언십 | championship |  |  | 챔피언십 챌린지의 챔피언십 |
+| 처치 | kill |  |  | 전투 수치의 처치 수(kills) |
 | 체크포인트 | checkpoint |  |  | 집계가 원본을 어디까지 읽었는지 적어 두는 자리 |
 | 초 | super |  |  | 초희귀(SUPER_RARE)의 초 |
 | 초상화 | portrait |  |  | 브롤러 대표 이미지 |
@@ -233,9 +239,11 @@
 | 필요 | required |  |  | 필요 조건(클럽 가입 필요 트로피) |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
+| 행 | row |  |  | 테이블의 한 줄을 그대로 담은 값(엔티티가 아닌 JDBC 읽기·쓰기 단위) |
 | 현재 | current |  |  | 지금 시점의 값(currentWinStreak·현재 경쟁전 랭크). 최고·역대와 구분한다 |
 | 확인 | check |  |  | 운영자가 피드백을 봤는지. 관리자 화면은 '체크' |
 | 확장자 | extension | ext |  | 파일 확장자 |
+| 회복 | healing |  |  | 전투 수치의 회복량(healing) |
 | 회장 | president |  |  | 클럽 직책 값 PRESIDENT |
 | 희귀 | rare |  |  | 희귀도 값 RARE |
 | 희귀도 | rarity |  |  | 브롤러·기어 등급 |
