@@ -168,6 +168,27 @@ class StatsBattleAssemblerTest(
     }
 
     @Test
+    fun `한 전투의 팀원 행이 이어서 오지 않으면 실패한다`() {
+        // given: 저장소의 정렬 계약이 깨져 첫 전투의 같은 팀 행 사이에 다른 전투의 행이 끼어든다. 그대로 묶으면 한 팀이 둘로 갈라진다.
+        val first = resultHeader(key = "k1", teams = null)
+        ReflectionTestUtils.setField(first, "id", 1L)
+        val second = resultHeader(key = "k2", teams = null)
+        ReflectionTestUtils.setField(second, "id", 2L)
+        val tags = listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))
+        val firstRows = rowsOf(1L, date, tags)
+        val secondRows = rowsOf(2L, date, tags)
+        val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()
+        every { repository.findAll(any(), any(), any(), any()) } returns
+            listOf(firstRows[0]) + secondRows + firstRows.drop(1)
+
+        // when & then
+        assertThatThrownBy { StatsBattleAssembler(repository).assembleResult(listOf(first, second)) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("stats_result_battle_team_player")
+            .hasMessageContaining("battleId=1")
+    }
+
+    @Test
     fun `문서 행만 있으면 팀원 테이블을 조회하지 않는다`() {
         // given
         val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()

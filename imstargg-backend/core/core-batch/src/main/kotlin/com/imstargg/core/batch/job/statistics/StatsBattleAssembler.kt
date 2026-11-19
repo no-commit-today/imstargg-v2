@@ -91,6 +91,7 @@ class StatsBattleAssembler(
      * teams 가 없는 헤더들의 팀원 행을 한 번에 읽어 헤더 id 별 팀 목록으로 묶는다. 그런 헤더가 없으면 조회하지 않는다.
      * 행은 (battle_date, 헤더 id, team_idx, player_idx) 순으로 와서 전투 사이의 순서는 id 순이 아니지만,
      * 한 전투의 행은 날짜가 하나라 이어서 오고 그 안에서는 team_idx, player_idx 순이다.
+     * 이 순서가 깨지면 한 팀이 둘로 갈라지므로 조용히 묶지 않고 실패한다.
      */
     private fun <T : BaseStatsBattleEntity> findRowTeams(
         table: StatsBattleTeamPlayerTable,
@@ -121,11 +122,17 @@ class StatsBattleAssembler(
             // 범위 안에 든 다른 헤더(문서가 있는 헤더 등)의 행은 버린다.
             if (row.battleId !in targetIds) continue
             if (row.battleId != currentBattleId) {
+                check(row.battleId !in teamsById) {
+                    "한 전투의 팀원 행이 이어서 오지 않습니다. table=${table.tableName}, battleId=${row.battleId}"
+                }
                 currentBattleId = row.battleId
                 currentTeams = teamsById.getOrPut(row.battleId) { ArrayList() }
                 currentTeamIdx = -1
             }
             if (row.teamIdx != currentTeamIdx) {
+                check(row.teamIdx > currentTeamIdx) {
+                    "한 전투의 팀원 행이 team_idx 순으로 오지 않습니다. table=${table.tableName}, battleId=${row.battleId}"
+                }
                 currentTeamIdx = row.teamIdx
                 currentTeam = ArrayList()
                 currentTeams.add(currentTeam)

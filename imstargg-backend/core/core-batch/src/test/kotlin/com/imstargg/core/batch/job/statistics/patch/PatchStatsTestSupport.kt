@@ -55,6 +55,15 @@ class PatchStatsTestSupport(
         return resultBattleOf(battle, saved)
     }
 
+    /** teams = null 인 헤더만 저장하고 팀원 행은 넣지 않는다. 팀원 행이 빠진 전투를 만든다. */
+    fun saveResultBattleWithoutRows(
+        battle: StatsResultBattle,
+        createdAt: Instant,
+    ): StatsResultBattle {
+        val saved = saveResultHeader(battle, teams = null, createdAt = createdAt)
+        return resultBattleOf(battle, saved)
+    }
+
     fun saveRankBattle(
         battle: StatsRankBattle,
         createdAt: Instant,

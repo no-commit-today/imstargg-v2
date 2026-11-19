@@ -178,6 +178,34 @@ class PatchStatsTaskTest(
     }
 
     @Test
+    fun `팀원 행이 빠진 전투를 만나면 실패하고 체크포인트가 그 전투를 넘지 않는다`() {
+        // given: 쪽 크기 2, 저장 단위 4 다. 앞의 네 전투는 둘째 쪽에서 저장되고, 셋째 쪽에 팀원 행이 빠진 전투가 있다.
+        val (_, patch1111) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
+        val before = (0 until 4).map { saveResult(LocalDate.of(2026, 11, 12 + it)) }
+        val missing =
+            support.saveResultBattleWithoutRows(
+                threeVsThree(
+                    collectorTeam = List(3) { 1500 },
+                    opponents = List(3) { 2100 },
+                    battleKey = "k${++battleKeySeq}",
+                    battleAt = noonOf(LocalDate.of(2026, 11, 14)),
+                ),
+                defaultCreatedAt,
+            )
+        saveResult(LocalDate.of(2026, 11, 15))
+
+        // when & then
+        assertThatThrownBy { task().execute(aggregations.brawlerBattleResult) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("stats_result_battle_team_player")
+            .hasMessageContaining("battleId=${missing.id}")
+        val checkpoint = resultCheckpointOf(patch1111)
+        assertThat(checkpoint.lastReadBattleId).isEqualTo(before.last().id)
+        assertThat(checkpoint.lastReadBattleId).isLessThan(missing.id)
+        assertThat(assertResultStats(patch1111, range1111)).isNotEmpty
+    }
+
+    @Test
     fun `새 전투가 없어도 체크포인트가 상한 id 로 오른다`() {
         // given
         val (patch1103, _) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))

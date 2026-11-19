@@ -32,6 +32,8 @@ class StatsBattleAggregateApplier(
      *
      * 테이블은 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 순서로만 건드린다(중복 키 조회 포함).
      * 파티션 관리 함수가 같은 순서로 배타 잠금을 잡으므로, 순서가 어긋나면 교착 상태가 날 수 있다.
+     *
+     * 헤더는 모두 새 엔티티라 `saveAll` 이 넘긴 인스턴스에 id 를 채운다. 팀원 행의 헤더 id 는 짝의 엔티티에서 읽는다.
      */
     @Transactional
     fun apply(battles: List<Battle>) {
@@ -46,13 +48,10 @@ class StatsBattleAggregateApplier(
         val existingRankBattleKeys =
             statsRankBattleRepository.findAllBattleKeysByStatsRankBattles(rankBattles.map { (_, entity) -> entity })
         val newRankBattles = rankBattles.filter { (_, entity) -> entity.battleKey !in existingRankBattleKeys }
-        val savedRankBattles = statsRankBattleRepository.saveAll(newRankBattles.map { (_, entity) -> entity })
+        statsRankBattleRepository.saveAll(newRankBattles.map { (_, entity) -> entity })
         statsBattleTeamPlayerRepository.saveAll(
             StatsBattleTeamPlayerTable.RANK,
-            newRankBattles
-                .zip(savedRankBattles) { (battle, _), saved ->
-                    toTeamPlayerRows(battle, saved.battleDate, checkNotNull(saved.id))
-                }.flatten(),
+            newRankBattles.flatMap { (battle, entity) -> toTeamPlayerRows(battle, entity.battleDate, checkNotNull(entity.id)) },
         )
 
         // 결과형: 순위형을 모두 마친 뒤 같은 순서로 한다
@@ -64,13 +63,10 @@ class StatsBattleAggregateApplier(
         val existingResultBattleKeys =
             statsResultBattleRepository.findAllBattleKeysByStatsResultBattles(resultBattles.map { (_, entity) -> entity })
         val newResultBattles = resultBattles.filter { (_, entity) -> entity.battleKey !in existingResultBattleKeys }
-        val savedResultBattles = statsResultBattleRepository.saveAll(newResultBattles.map { (_, entity) -> entity })
+        statsResultBattleRepository.saveAll(newResultBattles.map { (_, entity) -> entity })
         statsBattleTeamPlayerRepository.saveAll(
             StatsBattleTeamPlayerTable.RESULT,
-            newResultBattles
-                .zip(savedResultBattles) { (battle, _), saved ->
-                    toTeamPlayerRows(battle, saved.battleDate, checkNotNull(saved.id))
-                }.flatten(),
+            newResultBattles.flatMap { (battle, entity) -> toTeamPlayerRows(battle, entity.battleDate, checkNotNull(entity.id)) },
         )
     }
 

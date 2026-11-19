@@ -11,6 +11,8 @@ import com.imstargg.core.worker.domain.BattleTeamPlayerStats
 import com.imstargg.infrastructure.db.core.statistics.StatsEventModeEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
@@ -701,6 +703,111 @@ class StatsBattleAggregateApplierTest(
             }
             assertThat(countRows(StatsBattleTeamPlayerTable.RANK)).isEqualTo(20)
             assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isEqualTo(18)
+        }
+
+        @Test
+        fun `순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 순서로만 건드린다`() {
+            // given: 파티션 함수와 같은 순서여야 02:00 의 DETACH 와 교착이 나지 않는다. 결과 테이블의 첫 호출(중복 키 조회)이
+            // 순위 테이블의 마지막 호출(팀원 행 저장) 뒤여야 한다.
+            // Spring Data 저장소는 JDK 프록시라 스파이로 감쌀 수 없어, 호출을 적는 저장소로 감싼 적용기를 따로 만든다.
+            // 트랜잭션은 걸리지 않지만 호출 순서는 같다.
+            val calls = mutableListOf<String>()
+            val rankRepository =
+                object : StatsRankBattleJpaRepository by statsRankBattleRepository {
+                    override fun findAllBattleKeysByStatsRankBattles(statsRankBattles: Collection<StatsRankBattleEntity>): Set<String> {
+                        calls += "순위 헤더 조회"
+                        return statsRankBattleRepository.findAllBattleKeysByStatsRankBattles(statsRankBattles)
+                    }
+
+                    override fun <S : StatsRankBattleEntity> saveAll(entities: Iterable<S>): List<S> {
+                        calls += "순위 헤더 저장"
+                        return statsRankBattleRepository.saveAll(entities)
+                    }
+                }
+            val resultRepository =
+                object : StatsResultBattleJpaRepository by statsResultBattleRepository {
+                    override fun findAllBattleKeysByStatsResultBattles(
+                        statsResultBattles: Collection<StatsResultBattleEntity>,
+                    ): Set<String> {
+                        calls += "결과 헤더 조회"
+                        return statsResultBattleRepository.findAllBattleKeysByStatsResultBattles(statsResultBattles)
+                    }
+
+                    override fun <S : StatsResultBattleEntity> saveAll(entities: Iterable<S>): List<S> {
+                        calls += "결과 헤더 저장"
+                        return statsResultBattleRepository.saveAll(entities)
+                    }
+                }
+            every { teamPlayerRepository.saveAll(any(), any()) } answers {
+                calls += "${firstArg<StatsBattleTeamPlayerTable>().name} 팀원 저장"
+                callOriginal()
+            }
+            val applier = StatsBattleAggregateApplier(clock, rankRepository, resultRepository, teamPlayerRepository, statsEventModeSnapshot)
+            val battleAt = recentBattleAt()
+            val battles =
+                listOf(
+                    createResultBattle("order-result-battle-key", battleAt, "#A1"),
+                    createRankBattle("order-rank-battle-key", battleAt, "#SOLO1"),
+                )
+
+            // when
+            applier.apply(battles)
+
+            // then
+            assertThat(calls).containsExactly(
+                "순위 헤더 조회",
+                "순위 헤더 저장",
+                "RANK 팀원 저장",
+                "결과 헤더 조회",
+                "결과 헤더 저장",
+                "RESULT 팀원 저장",
+            )
+            assertThat(statsRankBattleRepository.count()).isEqualTo(1)
+            assertThat(statsResultBattleRepository.count()).isEqualTo(1)
+        }
+    }
+
+    @Nested
+    inner class `apply 중복 브롤러` {
+        @Test
+        fun `양 팀에 같은 브롤러가 있는 전투는 저장하지 않는다`() {
+            // given: 상대 팀의 첫 자리가 우리 팀 첫 자리와 같은 브롤러다. 이런 전투가 들어오면 상대 통계 잡이 check 제약으로 실패한다.
+            val battleAt = recentBattleAt()
+            val teams = createTeam3v3()
+            val duplicated =
+                listOf(
+                    teams[0],
+                    teams[1].mapIndexed { idx, player ->
+                        if (idx == 0) {
+                            BattleTeamPlayer(
+                                brawlStarsTag = player.brawlStarsTag,
+                                name = player.name,
+                                brawler =
+                                    BattleTeamPlayerBrawler(
+                                        brawlStarsId = teams[0][0].brawler.brawlStarsId,
+                                        name = teams[0][0].brawler.name,
+                                        power = player.brawler.power,
+                                        trophies = player.brawler.trophies,
+                                        trophyChange = player.brawler.trophyChange,
+                                    ),
+                            )
+                        } else {
+                            player
+                        }
+                    },
+                )
+            val battles =
+                listOf(
+                    createResultBattle("duplicated-brawler-battle-key", battleAt, "#A1", teams = duplicated),
+                    createResultBattle("normal-battle-key", battleAt, "#A1"),
+                )
+
+            // when
+            sut.apply(battles)
+
+            // then
+            assertThat(statsResultBattleRepository.findAll().map { it.battleKey }).containsExactly("normal-battle-key")
+            assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isEqualTo(6)
         }
     }
 
