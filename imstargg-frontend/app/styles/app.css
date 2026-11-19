@@ -225,7 +225,7 @@ img { display: block; max-width: 100%; }
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-num); font-weight: 700;
 }
-.trophy img { width: 14px; height: 14px; }
+.trophy img { width: 14px; height: 14px; object-fit: contain; }
 
 /* ===== Brawler portrait placeholder ===== */
 .brawler-portrait {

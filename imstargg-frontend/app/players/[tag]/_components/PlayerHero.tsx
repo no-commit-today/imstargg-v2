@@ -36,7 +36,7 @@ export function PlayerHero({ player }: { player: Player }) {
             {player.club ? (
               <>
                 <Image
-                  src="/assets/icon_club_league_masters.png"
+                  src="/assets/icon_club_league_masters.webp"
                   alt=""
                   width={16}
                   height={16}

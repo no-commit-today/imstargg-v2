@@ -26,7 +26,7 @@ export function ClubHeader({ club, tag }: { club: Club; tag: string }) {
         <div className="flex flex-col items-center justify-center gap-2 p-7 border-r border-white/5">
           <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#FFC60A,#FF8A1F)] shadow-[0_6px_20px_rgba(255,198,10,0.4)]">
             <Image
-              src="/assets/icon_club_league_masters.png"
+              src="/assets/icon_club_league_masters.webp"
               alt=""
               width={64}
               height={64}
@@ -52,7 +52,7 @@ export function ClubHeader({ club, tag }: { club: Club; tag: string }) {
           </p>
 
           <div className="mt-4 flex flex-wrap gap-6">
-            <Stat label="총 트로피" value={formatNumber(club.trophies)} icon="icon_trophy.png" />
+            <Stat label="총 트로피" value={formatNumber(club.trophies)} icon="icon_trophy.webp" />
             <Stat label="멤버" value={`${memberCount}/30`} />
             <Stat label="필요 트로피" value={formatNumber(club.requiredTrophies)} />
             <Stat label="평균" value={formatNumber(avgTrophies)} />
@@ -90,7 +90,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon?: str
             width={16}
             height={16}
             unoptimized
-            className="h-4 w-4"
+            className="h-4 w-4 object-contain"
           />
         )}
         {value}

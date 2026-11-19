@@ -50,7 +50,7 @@ export function ClubRankingList({ rankings }: Props) {
           </span>
           <span className="flex min-w-0 items-center gap-2">
             <Image
-              src="/assets/icon_club_league_masters.png"
+              src="/assets/icon_club_league_masters.webp"
               alt=""
               width={28}
               height={28}
