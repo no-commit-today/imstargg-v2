@@ -2,6 +2,7 @@ package com.imstargg.core.admin.application
 
 import com.imstargg.core.admin.config.CloudFrontProperties
 import com.imstargg.core.admin.response.ImageResponse
+import com.imstargg.core.admin.response.UnregisteredImagesResponse
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
@@ -22,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate
 class ImageService(
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
     private val imageStorageService: ImageStorageService,
+    private val imageTargetReader: ImageTargetReader,
     private val cloudFrontProperties: CloudFrontProperties,
     transactionManager: PlatformTransactionManager,
 ) {
@@ -53,4 +55,17 @@ class ImageService(
             .findAllByTypeIn(listOf(type))
             .sortedBy { it.brawlStarsId }
             .map { ImageResponse(it.brawlStarsId, "${cloudFrontProperties.baseUrl}/${it.storedName}") }
+
+    /** 등록 대상 가운데 이 유형으로 등록되지 않은 id. `ImageTargetReader.TARGET_TYPES` 의 유형만 받는다. */
+    fun findUnregistered(type: BrawlStarsImageType): UnregisteredImagesResponse {
+        val targetIds = imageTargetReader.findTargetIds(type)
+        val registeredIds = imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.brawlStarsId }.toSet()
+        val unregisteredIds = (targetIds - registeredIds).sorted()
+        return UnregisteredImagesResponse(
+            type = type,
+            targetCount = targetIds.size,
+            registeredCount = targetIds.size - unregisteredIds.size,
+            unregisteredBrawlStarsIds = unregisteredIds,
+        )
+    }
 }

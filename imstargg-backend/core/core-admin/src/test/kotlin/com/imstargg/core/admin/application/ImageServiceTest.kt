@@ -14,13 +14,16 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
 
 @AutoConfigureMockMvc
+@Import(ImageTargetFixture::class)
 class ImageServiceTest
     @Autowired
     constructor(
         private val sut: ImageService,
         private val imageJpaRepository: BrawlStarsImageJpaRepository,
+        private val targets: ImageTargetFixture,
         private val cleanUp: CleanUp,
     ) : CoreAdminContextTest() {
         @MockkBean(relaxed = true)
@@ -119,6 +122,87 @@ class ImageServiceTest
             assertThat(result.map { it.brawlStarsId }).containsExactly(28000001L, 28000002L)
             assertThat(result.first().imageUrl)
                 .isEqualTo("http://localhost:4566/imstargg-images-local/player/icon/28000001.png")
+        }
+
+        @Test
+        fun `플레이어 아이콘의 미등록은 네 테이블의 id 에서 등록된 것을 뺀 것이다`() {
+            // given
+            targets.player(28000001L)
+            targets.clubMember(28000002L)
+            targets.playerRankingItem(28000003L)
+            targets.brawlerRankingItem(28000004L)
+            targets.brawlerRankingItem(28000001L)
+            register(BrawlStarsImageType.PLAYER_ICON, 28000003L)
+
+            // when
+            val result = sut.findUnregistered(BrawlStarsImageType.PLAYER_ICON)
+
+            // then
+            assertThat(result.type).isEqualTo(BrawlStarsImageType.PLAYER_ICON)
+            assertThat(result.targetCount).isEqualTo(4)
+            assertThat(result.registeredCount).isEqualTo(1)
+            assertThat(result.unregisteredBrawlStarsIds).containsExactly(28000001L, 28000002L, 28000004L)
+        }
+
+        @Test
+        fun `다른 유형으로 등록된 같은 id 는 등록으로 세지 않는다`() {
+            // given
+            targets.player(28000001L)
+            register(BrawlStarsImageType.GADGET, 28000001L)
+
+            // when
+            val result = sut.findUnregistered(BrawlStarsImageType.PLAYER_ICON)
+
+            // then
+            assertThat(result.registeredCount).isEqualTo(0)
+            assertThat(result.unregisteredBrawlStarsIds).containsExactly(28000001L)
+        }
+
+        @Test
+        fun `대상에 없는 id 의 등록은 세지 않는다`() {
+            // given
+            targets.player(28000001L)
+            register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
+            register(BrawlStarsImageType.PLAYER_ICON, 28000999L)
+
+            // when
+            val result = sut.findUnregistered(BrawlStarsImageType.PLAYER_ICON)
+
+            // then
+            assertThat(result.targetCount).isEqualTo(1)
+            assertThat(result.registeredCount).isEqualTo(1)
+            assertThat(result.unregisteredBrawlStarsIds).isEmpty()
+        }
+
+        @Test
+        fun `클럽 배지의 미등록은 클럽과 클럽 랭킹의 id 에서 뺀 것이다`() {
+            // given
+            targets.club(8000001L)
+            targets.clubRankingItem(8000002L)
+            targets.clubRankingItem(8000003L)
+            targets.player(28000001L)
+            register(BrawlStarsImageType.CLUB_BADGE, 8000002L)
+
+            // when
+            val result = sut.findUnregistered(BrawlStarsImageType.CLUB_BADGE)
+
+            // then
+            assertThat(result.targetCount).isEqualTo(3)
+            assertThat(result.registeredCount).isEqualTo(1)
+            assertThat(result.unregisteredBrawlStarsIds).containsExactly(8000001L, 8000003L)
+        }
+
+        private fun register(
+            type: BrawlStarsImageType,
+            brawlStarsId: Long,
+        ) {
+            imageJpaRepository.save(
+                BrawlStarsImageEntity(
+                    type = type,
+                    brawlStarsId = brawlStarsId,
+                    storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, "png"),
+                ),
+            )
         }
 
         private fun image(ext: String) =

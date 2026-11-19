@@ -12,4 +12,8 @@ data class DashboardSummaryResponse(
     val eventModeWithIcon: Int,
     val eventMapTotal: Int,
     val eventMapWithName: Int,
+    val playerIconTotal: Int,
+    val playerIconWithImage: Int,
+    val clubBadgeTotal: Int,
+    val clubBadgeWithImage: Int,
 )

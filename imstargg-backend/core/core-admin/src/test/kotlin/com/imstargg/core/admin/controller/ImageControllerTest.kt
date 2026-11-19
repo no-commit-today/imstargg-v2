@@ -2,6 +2,7 @@ package com.imstargg.core.admin.controller
 
 import com.imstargg.CoreAdminContextTest
 import com.imstargg.core.admin.application.ImageStorageService
+import com.imstargg.core.admin.application.ImageTargetFixture
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
 import org.springframework.http.HttpMethod
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
@@ -19,11 +21,13 @@ import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.multipart
 
 @AutoConfigureMockMvc
+@Import(ImageTargetFixture::class)
 class ImageControllerTest
     @Autowired
     constructor(
         private val mockMvc: MockMvc,
         private val imageJpaRepository: BrawlStarsImageJpaRepository,
+        private val targets: ImageTargetFixture,
         private val cleanUp: CleanUp,
     ) : CoreAdminContextTest() {
         @MockkBean(relaxed = true)
@@ -95,5 +99,43 @@ class ImageControllerTest
                         value("http://localhost:4566/imstargg-images-local/player/icon/28000001.png")
                     }
                 }
+        }
+
+        @Test
+        fun `미등록 조회는 대상 수와 등록 수와 미등록 id 를 준다`() {
+            // given
+            targets.player(28000001L)
+            targets.player(28000002L)
+            imageJpaRepository.save(
+                BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000002L, "player/icon/28000002.png"),
+            )
+
+            // when & then
+            mockMvc
+                .get("/images/unregistered") { param("type", "PLAYER_ICON") }
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.type") { value("PLAYER_ICON") }
+                    jsonPath("$.targetCount") { value(2) }
+                    jsonPath("$.registeredCount") { value(1) }
+                    jsonPath("$.unregisteredBrawlStarsIds.length()") { value(1) }
+                    jsonPath("$.unregisteredBrawlStarsIds[0]") { value(28000001) }
+                }
+        }
+
+        @Test
+        fun `미등록 조회를 받지 않는 유형은 400 이다`() {
+            // when & then
+            mockMvc
+                .get("/images/unregistered") { param("type", "GADGET") }
+                .andExpect { status { isBadRequest() } }
+        }
+
+        @Test
+        fun `미등록 조회에서 모르는 유형은 400 이다`() {
+            // when & then
+            mockMvc
+                .get("/images/unregistered") { param("type", "NOPE") }
+                .andExpect { status { isBadRequest() } }
         }
     }
