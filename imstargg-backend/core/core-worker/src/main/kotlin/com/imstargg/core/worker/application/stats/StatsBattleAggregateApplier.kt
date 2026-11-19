@@ -6,50 +6,72 @@ import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.worker.domain.Battle
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Duration
+import java.time.LocalDate
 
 @Component
 class StatsBattleAggregateApplier(
     private val clock: Clock,
     private val statsRankBattleRepository: StatsRankBattleJpaRepository,
     private val statsResultBattleRepository: StatsResultBattleJpaRepository,
+    private val statsBattleTeamPlayerRepository: StatsBattleTeamPlayerJdbcRepository,
     private val statsEventModeSnapshot: StatsEventModeSnapshot,
 ) {
+    /**
+     * 새 전투를 헤더와 팀원 행으로 저장한다.
+     *
+     * 테이블은 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 순서로만 건드린다(중복 키 조회 포함).
+     * 파티션 관리 함수가 같은 순서로 배타 잠금을 잡으므로, 순서가 어긋나면 교착 상태가 날 수 있다.
+     */
     @Transactional
     fun apply(battles: List<Battle>) {
         val aggregatableBattles = battles.filter { canAggregate(it) }
 
-        val statsRankBattles =
+        // 순위형: 중복 키 조회 → 헤더 저장 → 팀원 행 insert
+        val rankBattles =
             aggregatableBattles
                 .filter { canCreateRankBattle(it) }
-                .map { toStatsRankBattle(it) }
-                .distinctBy { it.battleKey }
+                .map { it to toStatsRankBattle(it) }
+                .distinctBy { (_, entity) -> entity.battleKey }
+        val existingRankBattleKeys =
+            statsRankBattleRepository.findAllBattleKeysByStatsRankBattles(rankBattles.map { (_, entity) -> entity })
+        val newRankBattles = rankBattles.filter { (_, entity) -> entity.battleKey !in existingRankBattleKeys }
+        val savedRankBattles = statsRankBattleRepository.saveAll(newRankBattles.map { (_, entity) -> entity })
+        statsBattleTeamPlayerRepository.saveAll(
+            StatsBattleTeamPlayerTable.RANK,
+            newRankBattles
+                .zip(savedRankBattles) { (battle, _), saved ->
+                    toTeamPlayerRows(battle, saved.battleDate, checkNotNull(saved.id))
+                }.flatten(),
+        )
 
-        val statsResultBattles =
+        // 결과형: 순위형을 모두 마친 뒤 같은 순서로 한다
+        val resultBattles =
             aggregatableBattles
                 .filter { canCreateResultBattle(it) }
-                .map { toStatsResultBattle(it) }
-                .distinctBy { it.battleKey }
-
+                .map { it to toStatsResultBattle(it) }
+                .distinctBy { (_, entity) -> entity.battleKey }
         val existingResultBattleKeys =
-            statsResultBattleRepository.findAllBattleKeysByStatsResultBattles(statsResultBattles)
-        val existingRankBattleKeys =
-            statsRankBattleRepository.findAllBattleKeysByStatsRankBattles(statsRankBattles)
-
-        val newRankBattles = statsRankBattles.filter { it.battleKey !in existingRankBattleKeys }
-        val newResultBattles = statsResultBattles.filter { it.battleKey !in existingResultBattleKeys }
-
-        statsRankBattleRepository.saveAll(newRankBattles)
-        statsResultBattleRepository.saveAll(newResultBattles)
+            statsResultBattleRepository.findAllBattleKeysByStatsResultBattles(resultBattles.map { (_, entity) -> entity })
+        val newResultBattles = resultBattles.filter { (_, entity) -> entity.battleKey !in existingResultBattleKeys }
+        val savedResultBattles = statsResultBattleRepository.saveAll(newResultBattles.map { (_, entity) -> entity })
+        statsBattleTeamPlayerRepository.saveAll(
+            StatsBattleTeamPlayerTable.RESULT,
+            newResultBattles
+                .zip(savedResultBattles) { (battle, _), saved ->
+                    toTeamPlayerRows(battle, saved.battleDate, checkNotNull(saved.id))
+                }.flatten(),
+        )
     }
 
     private fun canAggregate(battle: Battle): Boolean {
@@ -112,7 +134,9 @@ class StatsBattleAggregateApplier(
             type = battle.type!!,
             playerBrawlStarsTag = battle.playerBrawlStarsTag,
             battleRank = battle.battleRank!!,
-            teams = convertTeams(battle),
+            teams = null,
+            eventMode = battle.event.modeBrawlStarsName ?: "",
+            trophyChange = battle.trophyChange ?: 0,
         )
 
     private fun toStatsResultBattle(battle: Battle) =
@@ -127,24 +151,41 @@ class StatsBattleAggregateApplier(
             starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
             playerBrawlStarsTag = battle.playerBrawlStarsTag,
             result = battle.result!!,
-            teams = convertTeams(battle),
+            teams = null,
+            eventMode = battle.event.modeBrawlStarsName ?: "",
+            trophyChange = battle.trophyChange ?: 0,
+            duration = battle.duration ?: 0,
         )
 
-    private fun convertTeams(battle: Battle): List<List<StatsBattleEntityTeamPlayer>> =
-        battle.teams.map { team ->
-            team.map { player ->
-                StatsBattleEntityTeamPlayer(
+    /** teamIdx·playerIdx 는 도메인 teams 안의 위치다. 값은 받은 그대로 넣고 null 만 빈 문자열이나 0 으로 둔다. */
+    private fun toTeamPlayerRows(
+        battle: Battle,
+        battleDate: LocalDate,
+        battleId: Long,
+    ): List<StatsBattleTeamPlayerRow> =
+        battle.teams.flatMapIndexed { teamIdx, team ->
+            team.mapIndexed { playerIdx, player ->
+                StatsBattleTeamPlayerRow(
+                    battleDate = battleDate,
+                    battleId = battleId,
+                    teamIdx = teamIdx,
+                    playerIdx = playerIdx,
                     brawlStarsTag = player.brawlStarsTag,
                     name = player.name,
-                    brawler =
-                        StatsBattleEntityTeamPlayerBrawler(
-                            brawlStarsId = player.brawler.brawlStarsId,
-                            // 통계 JSON 은 jackson-module-kotlin 생성자 주입으로 읽혀 non-null 파라미터에 null 이 오면
-                            // 구버전 core-batch Reader 가 실패한다 — 빈 문자열이면 배포 순서·롤백 제약이 없다
-                            name = player.brawler.name ?: "",
-                            power = player.brawler.power,
-                            trophies = player.brawler.trophies,
-                        ),
+                    brawlerBrawlStarsId = player.brawler.brawlStarsId,
+                    brawlerName = player.brawler.name ?: "",
+                    brawlerPower = player.brawler.power,
+                    brawlerTrophies = player.brawler.trophies,
+                    brawlerTrophyChange = player.brawler.trophyChange ?: 0,
+                    statsKills = player.stats.kills,
+                    statsDeaths = player.stats.deaths,
+                    statsDamageDealt = player.stats.damageDealt,
+                    statsHealing = player.stats.healing,
+                    statsDamageTaken = player.stats.damageTaken,
+                    statsModeStatType = player.stats.modeStatType,
+                    statsModeStatValue = player.stats.modeStatValue,
+                    bannedBrawlerBrawlStarsId = player.bannedBrawler.brawlStarsId,
+                    bannedBrawlerName = player.bannedBrawler.name,
                 )
             }
         }
