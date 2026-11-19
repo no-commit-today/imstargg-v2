@@ -10,4 +10,6 @@ enum class BrawlStarsImageType {
     BUFFY_GADGET,
     BUFFY_STAR_POWER,
     BUFFY_HYPER_CHARGE,
+    PLAYER_ICON,
+    CLUB_BADGE,
 }
