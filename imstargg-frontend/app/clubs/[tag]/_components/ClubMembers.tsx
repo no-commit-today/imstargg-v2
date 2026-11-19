@@ -5,6 +5,7 @@ import type { ClubMember } from "@/domain/club/types";
 import type { ClubMemberRole } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";
 import Trophy from "@/components/primitives/Trophy";
 import { cn } from "@/lib/cn";
 
@@ -47,13 +48,17 @@ export function ClubMembers({ members, className }: { members: ClubMember[]; cla
             >
               <span className="num hidden text-sm text-muted-foreground sm:block">{i + 1}</span>
               <div className="flex min-w-0 items-center gap-2.5">
-                <div
-                  aria-hidden
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-extrabold text-white"
-                  style={{ background: `hsl(${(i * 47) % 360} 60% 55%)` }}
-                >
-                  {m.name.slice(0, 1)}
-                </div>
+                {m.iconImageUrl ? (
+                  <PlayerAvatar name={m.name} imageUrl={m.iconImageUrl} size={28} />
+                ) : (
+                  <div
+                    aria-hidden
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-extrabold text-white"
+                    style={{ background: `hsl(${(i * 47) % 360} 60% 55%)` }}
+                  >
+                    {m.name.slice(0, 1)}
+                  </div>
+                )}
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold">{m.name}</div>
                   <div className="num truncate text-[10px] text-muted-foreground">{m.tag}</div>

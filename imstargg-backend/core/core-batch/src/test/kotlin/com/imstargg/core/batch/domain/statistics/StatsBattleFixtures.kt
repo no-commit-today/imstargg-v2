@@ -3,11 +3,7 @@ package com.imstargg.core.batch.domain.statistics
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import org.springframework.test.util.ReflectionTestUtils
+import com.imstargg.infrastructure.db.core.toKoreaLocalDate
 import java.time.Instant
 import java.time.OffsetDateTime
 
@@ -22,12 +18,12 @@ internal fun statsPlayer(
     trophies: Int = 1000,
     name: String = "Player$index",
     tag: String = "#TAG$index",
-): StatsBattleEntityTeamPlayer =
-    StatsBattleEntityTeamPlayer(
+): StatsBattleTeamPlayer =
+    StatsBattleTeamPlayer(
         brawlStarsTag = tag,
         name = name,
         brawler =
-            StatsBattleEntityTeamPlayerBrawler(
+            StatsBattleTeamPlayerBrawler(
                 brawlStarsId = index.toLong(),
                 name = "Brawler$index",
                 power = 11,
@@ -35,9 +31,8 @@ internal fun statsPlayer(
             ),
     )
 
-/** battleKey "battle-key", battleAt 2026-11-01T12:00+09:00, eventBrawlStarsId 1, eventMap "test-map", mode "gemGrab". */
 internal fun statsResultBattle(
-    teams: List<List<StatsBattleEntityTeamPlayer>>,
+    teams: List<List<StatsBattleTeamPlayer>>,
     result: String = BattleResult.VICTORY.code,
     type: String = BattleType.RANKED.code,
     eventModeBrawlStarsId: Long = 0L,
@@ -46,56 +41,62 @@ internal fun statsResultBattle(
     battleKey: String = BATTLE_KEY,
     battleAt: Instant = BATTLE_AT,
     eventBrawlStarsId: Long = EVENT_BRAWL_STARS_ID,
-): StatsResultBattleEntity =
-    StatsResultBattleEntity(
+    id: Long = 0L,
+): StatsResultBattle =
+    StatsResultBattle(
+        id = id,
         battleKey = battleKey,
         battleAt = battleAt,
+        battleDate = battleAt.toKoreaLocalDate(),
         eventBrawlStarsId = eventBrawlStarsId,
         eventModeBrawlStarsId = eventModeBrawlStarsId,
         eventMap = EVENT_MAP,
+        eventMode = "",
         mode = "gemGrab",
         type = type,
         playerBrawlStarsTag = playerBrawlStarsTag,
+        trophyChange = 0,
         teams = teams,
-        starPlayerBrawlStarsTag = starPlayerBrawlStarsTag,
         result = result,
+        starPlayerBrawlStarsTag = starPlayerBrawlStarsTag,
+        duration = 0,
     )
 
 /**
  * DB 에서 읽은 것처럼 id 가 있고 한 팀([teamSize] 명)에 같은 브롤러가 둘 든 결과 전투.
- * JPA 가 읽을 때는 생성자 검증(BaseStatsBattleEntity init)이 돌지 않아 이런 전투가 집계기까지 온다.
- * 생성자로는 만들 수 없어, 검증을 지난 뒤 팀의 마지막 플레이어를 1번 브롤러로 바꾼다.
  */
 internal fun statsResultBattleWithDuplicateBrawler(
     id: Long,
     teamSize: Int,
-): StatsResultBattleEntity {
-    val team = (1..teamSize).map { statsPlayer(it) }.toMutableList()
-    val battle = statsResultBattle(listOf(team))
-    ReflectionTestUtils.setField(battle, "id", id)
-    team[teamSize - 1] = statsPlayer(1, tag = "#TAG$teamSize")
-    return battle
+): StatsResultBattle {
+    val team = (1 until teamSize).map { statsPlayer(it) } + statsPlayer(1, tag = "#TAG$teamSize")
+    return statsResultBattle(listOf(team), id = id)
 }
 
 /** 위와 같은 고정값, mode "soloShowdown". */
 internal fun statsRankBattle(
-    teams: List<List<StatsBattleEntityTeamPlayer>>,
+    teams: List<List<StatsBattleTeamPlayer>>,
     battleRank: Int = 1,
     type: String = BattleType.RANKED.code,
     eventModeBrawlStarsId: Long = 6L,
     playerBrawlStarsTag: String = teams.first().first().brawlStarsTag,
     battleKey: String = BATTLE_KEY,
     battleAt: Instant = BATTLE_AT,
-): StatsRankBattleEntity =
-    StatsRankBattleEntity(
+    id: Long = 0L,
+): StatsRankBattle =
+    StatsRankBattle(
+        id = id,
         battleKey = battleKey,
         battleAt = battleAt,
+        battleDate = battleAt.toKoreaLocalDate(),
         eventBrawlStarsId = EVENT_BRAWL_STARS_ID,
         eventModeBrawlStarsId = eventModeBrawlStarsId,
         eventMap = EVENT_MAP,
+        eventMode = "",
         mode = "soloShowdown",
         type = type,
         playerBrawlStarsTag = playerBrawlStarsTag,
+        trophyChange = 0,
         teams = teams,
         battleRank = battleRank,
     )
@@ -111,7 +112,7 @@ internal fun threeVsThree(
     battleKey: String = BATTLE_KEY,
     battleAt: Instant = BATTLE_AT,
     starPlayerBrawlStarsTag: String? = null,
-): StatsResultBattleEntity =
+): StatsResultBattle =
     statsResultBattle(
         teams =
             listOf(
@@ -134,7 +135,7 @@ internal fun showdown(
     type: String = BattleType.RANKED.code,
     battleKey: String = BATTLE_KEY,
     battleAt: Instant = BATTLE_AT,
-): StatsRankBattleEntity {
+): StatsRankBattle {
     var index = 0
     val teams = teamTrophies.map { team -> team.map { trophies -> statsPlayer(++index, trophies) } }
     return statsRankBattle(

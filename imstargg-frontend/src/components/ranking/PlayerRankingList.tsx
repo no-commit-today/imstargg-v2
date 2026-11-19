@@ -49,7 +49,7 @@ export function PlayerRankingList({ rankings }: Props) {
             <RankNumber rank={r.rank} />
           </span>
           <span className="flex min-w-0 items-center gap-2">
-            <PlayerAvatar name={r.player.name} size={32} />
+            <PlayerAvatar name={r.player.name} imageUrl={r.player.iconImageUrl} size={32} />
             <span className="flex min-w-0 flex-col">
               <span
                 className="truncate font-bold"

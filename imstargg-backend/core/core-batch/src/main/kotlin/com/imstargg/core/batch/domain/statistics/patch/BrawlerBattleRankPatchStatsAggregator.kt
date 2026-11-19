@@ -1,12 +1,12 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.StatsBotBattlePolicy
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsTierRange
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 
 /**
  * 개별 브롤러의 순위(rank) 분포 통계를 집계한다.
@@ -25,10 +25,10 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEnti
  *   20인 솔로 쇼다운(75)·10팀 듀오 쇼다운(86)이 섞여 있다. 모드 75 는 순위가 1~20 이라 순위 분포(최대 10위)에 담을 수 없고,
  *   순위 10 을 넘는 전투만 빼면 상위 10등만 남아 그 이벤트의 순위 분포가 틀린 값이 되므로 모드 단위로 건너뛴다.
  */
-class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBattleEntity> {
+class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBattle> {
     private val rankCounts = mutableMapOf<BrawlerEventBattleStatsKey, LongArray>()
 
-    override fun aggregate(battle: StatsRankBattleEntity) {
+    override fun aggregate(battle: StatsRankBattle) {
         if (StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) == null) return
         if (StatsBotBattlePolicy.isBotLobby(battle)) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return

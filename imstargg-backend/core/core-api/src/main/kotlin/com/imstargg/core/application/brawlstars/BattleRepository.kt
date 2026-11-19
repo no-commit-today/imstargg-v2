@@ -14,7 +14,7 @@ import com.imstargg.core.enums.BattleMode
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
-import com.imstargg.core.enums.SoloRankTier
+import com.imstargg.core.enums.RankedRank
 import com.imstargg.core.infrastructure.jpa.toPageable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
@@ -106,9 +106,9 @@ class BattleRepository(
         BattlePlayer(
             tag = BrawlStarsTag(player.brawlStarsTag),
             name = player.name,
-            soloRankTier =
+            rankedRank =
                 if (battleType == BattleType.SOLO_RANKED) {
-                    SoloRankTier.of(player.brawler.trophies)
+                    RankedRank.of(player.brawler.trophies)
                 } else {
                     null
                 },

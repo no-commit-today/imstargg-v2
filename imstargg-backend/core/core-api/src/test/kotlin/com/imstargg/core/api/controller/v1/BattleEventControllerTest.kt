@@ -10,8 +10,11 @@ import com.imstargg.core.domain.brawlstars.event.BattleEventMode
 import com.imstargg.core.domain.brawlstars.event.RotationBattleEvent
 import com.imstargg.core.domain.statistics.StatsEventModeTypes
 import com.imstargg.core.enums.StatsEventModeType.RESULT_3VS3
+import com.imstargg.core.error.CoreException
+import com.imstargg.core.error.ErrorType
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
+import io.mockk.verify
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.BeforeEach
@@ -95,6 +98,45 @@ class BattleEventControllerTest(
                 content {
                     string(containsString("\"resultType\":\"RESULT\""))
                 }
+            }
+    }
+
+    @Test
+    fun `경쟁전 맵 풀은 이벤트 단건 조회가 아니라 ranked 경로로 매칭된다`() {
+        every { battleEventService.getRankedEvents(null) } returns emptyList()
+
+        mockMvc
+            .get("/v1/events/ranked")
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.content") { isArray() }
+            }
+        verify(exactly = 0) { battleEventService.get(any()) }
+    }
+
+    @Test
+    fun `경쟁전 맵 풀은 seasonId 로 지난 시즌을 조회한다`() {
+        every { battleEventService.getRankedEvents(31) } returns emptyList()
+
+        mockMvc
+            .get("/v1/events/ranked?seasonId=31")
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.content") { isArray() }
+            }
+        verify { battleEventService.getRankedEvents(31) }
+    }
+
+    @Test
+    fun `경쟁전 맵 풀은 범위 밖 seasonId 면 400 이다`() {
+        every { battleEventService.getRankedEvents(30) } throws
+            CoreException(ErrorType.INVALID_REQUEST, "seasonId=30")
+
+        mockMvc
+            .get("/v1/events/ranked?seasonId=30")
+            .andExpect {
+                status { isBadRequest() }
+                jsonPath("$.errorType") { value("INVALID_REQUEST") }
             }
     }
 }

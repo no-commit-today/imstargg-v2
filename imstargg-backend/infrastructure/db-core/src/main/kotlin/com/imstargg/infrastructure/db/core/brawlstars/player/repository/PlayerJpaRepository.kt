@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Query
 
 interface PlayerJpaRepository : JpaRepository<PlayerEntity, Long> {
     fun findByBrawlStarsTag(brawlStarsTag: String): PlayerEntity?
@@ -31,4 +32,7 @@ interface PlayerJpaRepository : JpaRepository<PlayerEntity, Long> {
         name: String,
         pageable: Pageable,
     ): Slice<PlayerEntity>
+
+    @Query("select distinct p.iconBrawlStarsId from PlayerEntity p")
+    fun findDistinctIconBrawlStarsIds(): List<Long>
 }

@@ -1,13 +1,13 @@
 package com.imstargg.core.batch.job.brawlstars
 
-import com.imstargg.core.batch.domain.battle.SoloRankSeasonCache
+import com.imstargg.core.batch.domain.battle.RankedSeasonCache
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventEntity
-import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventSoloRankEventEntity
+import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventSoloRankEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.batch.infrastructure.item.Chunk
@@ -18,15 +18,15 @@ private val log = KotlinLogging.logger {}
 open class BattleEventSyncItemWriter<T : BaseStatsBattleEntity>(
     private val alertManager: AlertManager,
     private val battleEventJpaRepository: BattleEventJpaRepository,
-    private val battleEventSoloRankEventJpaRepository: BattleEventSoloRankEventJpaRepository,
+    private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
 ) : ItemWriter<T> {
     private val checkedEventIds: MutableSet<Long> = mutableSetOf()
-    private val soloRankSeasonCache = SoloRankSeasonCache()
-    private val existingSoloRankEventIds: MutableMap<String, MutableSet<Long>> = mutableMapOf()
+    private val rankedSeasonCache = RankedSeasonCache()
+    private val existingRankedEventIds: MutableMap<Int, MutableSet<Long>> = mutableMapOf()
 
     override fun write(chunk: Chunk<out T>) {
         detectEventChanges(chunk)
-        createSoloRankEvents(chunk)
+        createRankedEvents(chunk)
     }
 
     /**
@@ -125,14 +125,14 @@ open class BattleEventSyncItemWriter<T : BaseStatsBattleEntity>(
      * 경쟁전 맵 목록은 통계 전투에서만 만든다. 경쟁전에 허용 목록 밖 모드가 들어오면 그 모드의 전투는
      * 통계 전투에 없으므로 그 맵이 목록에서 빠진다.
      */
-    private fun createSoloRankEvents(chunk: Chunk<out BaseStatsBattleEntity>) {
-        val soloRankBattles = chunk.items.filter { it.type == BattleType.SOLO_RANKED.code }
+    private fun createRankedEvents(chunk: Chunk<out BaseStatsBattleEntity>) {
+        val soloRankedBattles = chunk.items.filter { it.type == BattleType.SOLO_RANKED.code }
 
-        for ((seasonKey, battles) in soloRankBattles.groupBy { soloRankSeasonCache.get(it.battleAt).key }) {
+        for ((seasonId, battles) in soloRankedBattles.groupBy { rankedSeasonCache.get(it.battleAt).id }) {
             val existingIds =
-                existingSoloRankEventIds.getOrPut(seasonKey) {
-                    battleEventSoloRankEventJpaRepository
-                        .findAllBySoloRankSeasonKey(seasonKey)
+                existingRankedEventIds.getOrPut(seasonId) {
+                    battleEventRankedEventJpaRepository
+                        .findAllByRankedSeasonId(seasonId)
                         .map { it.eventBrawlStarsId }
                         .toMutableSet()
                 }
@@ -147,13 +147,13 @@ open class BattleEventSyncItemWriter<T : BaseStatsBattleEntity>(
 
             val entities =
                 newEventIds.map { eventBrawlStarsId ->
-                    BattleEventSoloRankEventEntity(
-                        soloRankSeasonKey = seasonKey,
+                    BattleEventRankedEventEntity(
+                        rankedSeasonId = seasonId,
                         eventBrawlStarsId = eventBrawlStarsId,
                     )
                 }
 
-            battleEventSoloRankEventJpaRepository.saveAll(entities)
+            battleEventRankedEventJpaRepository.saveAll(entities)
             existingIds.addAll(newEventIds)
         }
     }

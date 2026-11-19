@@ -33,11 +33,15 @@ class StatsResultBattleEntity(
     mode: String,
     type: String,
     playerBrawlStarsTag: String,
-    teams: List<List<StatsBattleEntityTeamPlayer>>,
+    teams: List<List<StatsBattleEntityTeamPlayer>>?,
     @Column(name = "star_player_brawlstars_tag", length = 45, updatable = false)
     val starPlayerBrawlStarsTag: String?,
     @Column(name = "result", length = 25, updatable = false, nullable = false)
     val result: String,
+    eventMode: String = "",
+    trophyChange: Int = 0,
+    @Column(name = "duration", updatable = false, nullable = false)
+    val duration: Int = 0,
 ) : BaseStatsBattleEntity(
         battleKey = battleKey,
         battleAt = battleAt,
@@ -48,6 +52,8 @@ class StatsResultBattleEntity(
         type = type,
         playerBrawlStarsTag = playerBrawlStarsTag,
         teams = teams,
+        eventMode = eventMode,
+        trophyChange = trophyChange,
     ) {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

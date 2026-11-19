@@ -12,7 +12,7 @@ describe("STATS_TIER_RANGES", () => {
   it("6개 tier range 를 가진다", () => {
     expect(STATS_TIER_RANGES).toEqual([
       "TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS",
-      "SOLO_RANK_MYTHIC_PLUS", "SOLO_RANK_LEGENDARY_PLUS", "SOLO_RANK_MASTER_PLUS",
+      "RANKED_MYTHIC_PLUS", "RANKED_LEGENDARY_PLUS", "RANKED_MASTERS_PLUS",
     ]);
   });
 });
@@ -43,7 +43,18 @@ describe("parseTierRange", () => {
     expect(parseTierRange("TROPHY_2000_PLUS")).toBe("TROPHY_2000_PLUS");
   });
   it("대소문자가 섞여도 정규화한다", () => {
-    expect(parseTierRange("solo_rank_mythic_plus")).toBe("SOLO_RANK_MYTHIC_PLUS");
+    expect(parseTierRange("ranked_mythic_plus")).toBe("RANKED_MYTHIC_PLUS");
+  });
+  it("옛 경쟁전 구간 값을 새 값으로 받는다", () => {
+    expect(parseTierRange("SOLO_RANK_MYTHIC_PLUS")).toBe("RANKED_MYTHIC_PLUS");
+    expect(parseTierRange("SOLO_RANK_LEGENDARY_PLUS")).toBe("RANKED_LEGENDARY_PLUS");
+    expect(parseTierRange("solo_rank_master_plus")).toBe("RANKED_MASTERS_PLUS");
+  });
+  it("새 경쟁전 구간 값을 받는다", () => {
+    expect(parseTierRange("ranked_masters_plus")).toBe("RANKED_MASTERS_PLUS");
+  });
+  it("모르는 값은 기본 구간이다", () => {
+    expect(parseTierRange("SOLO_RANK_BRONZE_PLUS")).toBe("TROPHY_1000_PLUS");
   });
   it("알 수 없는 값은 TROPHY_1000_PLUS 로 fallback", () => {
     expect(parseTierRange("FOO")).toBe("TROPHY_1000_PLUS");

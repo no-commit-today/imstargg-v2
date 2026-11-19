@@ -35,17 +35,20 @@ class SeasonControllerTest(
     }
 
     @Test
-    fun `솔로랭크 시즌 목록을 반환한다`() {
+    fun `경쟁전 시즌 목록을 반환한다`() {
         every { clock.instant() } returns Instant.parse("2025-04-01T00:00:00Z")
         every { clock.zone } returns ZoneOffset.UTC
 
         mockMvc
-            .get("/v1/seasons/solo-rank")
+            .get("/v1/seasons/ranked")
             .andExpect {
                 status { isOk() }
-                jsonPath("$.content[0].key") { value("1-1") }
-                jsonPath("$.content[0].number") { value(1) }
-                jsonPath("$.content[0].month") { value(1) }
+                jsonPath("$.content[0].id") { value(31) }
+                jsonPath("$.content[0].startAt") { value("2025-02-25T09:00:00Z") }
+                jsonPath("$.content[0].endAt") { value("2025-04-16T09:00:00Z") }
+                jsonPath("$.content[0].key") { doesNotExist() }
+                jsonPath("$.content[0].number") { doesNotExist() }
+                jsonPath("$.content[0].month") { doesNotExist() }
             }
     }
 }

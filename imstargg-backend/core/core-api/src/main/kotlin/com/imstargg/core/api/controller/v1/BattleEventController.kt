@@ -34,11 +34,11 @@ class BattleEventController(
         return ResponseEntity.ok(BattleEventResponse.of(event, statsEventModeService.getTypes()))
     }
 
-    @GetMapping("/v1/events/solo-rank")
-    fun getSoloRankEvents(
-        @RequestParam(required = false) seasonKey: String?,
+    @GetMapping("/v1/events/ranked")
+    fun getRankedEvents(
+        @RequestParam(required = false) seasonId: Int?,
     ): ResponseEntity<ListResponse<BattleEventResponse>> {
-        val events = battleEventService.getSoloRankEvents(seasonKey)
+        val events = battleEventService.getRankedEvents(seasonId)
         val statsEventModeTypes = statsEventModeService.getTypes()
         return ResponseEntity.ok(
             ListResponse(events.map { BattleEventResponse.of(it, statsEventModeTypes) }),

@@ -2,25 +2,25 @@
 
 import type { BattleEvent, RotationEvent } from "@/domain/event/types";
 import { useRotationEvents } from "@/hooks/queries/useRotationEvents";
-import { useSoloRankEvents } from "@/hooks/queries/useSoloRankEvents";
+import { useRankedEvents } from "@/hooks/queries/useRankedEvents";
 import { EventSearch } from "./EventSearch";
 import { RotationSection } from "./RotationSection";
-import { SoloRankSection } from "./SoloRankSection";
+import { RankedEventSection } from "./RankedEventSection";
 
 interface Props {
   initialRotation: RotationEvent[];
-  initialSoloRank: BattleEvent[];
+  initialRanked: BattleEvent[];
 }
 
 export default function EventsListPage({
   initialRotation,
-  initialSoloRank,
+  initialRanked,
 }: Props) {
   const { data: rotation = initialRotation } = useRotationEvents({
     initialData: initialRotation,
   });
-  const { data: soloRank = initialSoloRank } = useSoloRankEvents({
-    initialData: initialSoloRank,
+  const { data: ranked = initialRanked } = useRankedEvents({
+    initialData: initialRanked,
   });
 
   return (
@@ -38,7 +38,7 @@ export default function EventsListPage({
       <EventSearch>
         <div className="space-y-8">
           <RotationSection rotation={rotation} />
-          <SoloRankSection events={soloRank} />
+          <RankedEventSection events={ranked} />
         </div>
       </EventSearch>
     </main>

@@ -24,12 +24,12 @@ DECLARE
     bound_date date;
     part_name text;
     tbl_name text;
-    tbl_names text[] := ARRAY['stats_rank_battle', 'stats_result_battle'];
+    tables_in_lock_order text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
 BEGIN
     WHILE i <= days_ahead LOOP
         target_date := base_date + i;
         bound_date := target_date + 1;
-        FOREACH tbl_name IN ARRAY tbl_names LOOP
+        FOREACH tbl_name IN ARRAY tables_in_lock_order LOOP
             part_name := tbl_name || '_p_' || to_char(target_date, 'YYYYMMDD');
 
             -- 파티션이 이미 존재하는지 확인
@@ -49,7 +49,8 @@ BEGIN
                     part_name, tbl_name, target_date, bound_date
                 );
                 -- default 파티션에서 새 파티션 범위에 해당하는 데이터 이동
-                -- ID 컬럼이 GENERATED ALWAYS AS IDENTITY 이므로 OVERRIDING SYSTEM VALUE 로 기존 ID 보존
+                -- 헤더의 ID 컬럼이 GENERATED ALWAYS AS IDENTITY 이므로 OVERRIDING SYSTEM VALUE 로 기존 ID 보존
+                -- 식별 컬럼이 없는 팀원 테이블에서는 이 절이 아무 일도 하지 않는다
                 EXECUTE format(
                     'INSERT INTO %I OVERRIDING SYSTEM VALUE SELECT * FROM %I WHERE battle_date >= %L AND battle_date < %L',
                     part_name, tbl_name || '_default', target_date, bound_date
@@ -82,6 +83,7 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     cutoff_date date := base_date - retention_days;
+    tables_in_lock_order text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
     rec record;
 BEGIN
     FOR rec IN
@@ -89,9 +91,10 @@ BEGIN
         FROM pg_inherits i
         JOIN pg_class c ON c.oid = i.inhrelid
         JOIN pg_class p ON p.oid = i.inhparent
-        WHERE p.relname IN ('stats_rank_battle', 'stats_result_battle')
+        WHERE p.relname = ANY (tables_in_lock_order)
           AND c.relname ~ '_p_\d{8}$'
           AND to_date(substring(c.relname from '_p_(\d{8})$'), 'YYYYMMDD') < cutoff_date
+        ORDER BY array_position(tables_in_lock_order, p.relname::text), c.relname
     LOOP
         EXECUTE format('ALTER TABLE %I DETACH PARTITION %I', rec.parent_name, rec.partition_name);
         EXECUTE format('DROP TABLE %I', rec.partition_name);

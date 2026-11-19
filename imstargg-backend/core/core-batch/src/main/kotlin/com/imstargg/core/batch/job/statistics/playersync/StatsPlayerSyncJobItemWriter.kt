@@ -1,18 +1,20 @@
 package com.imstargg.core.batch.job.statistics.playersync
 
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
+import com.imstargg.core.batch.domain.statistics.StatsBattle
+import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
 import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.batch.infrastructure.item.ItemWriter
 
-open class StatsPlayerSyncJobItemWriter(
+open class StatsPlayerSyncJobItemWriter<TBattle : BaseStatsBattleEntity>(
     private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
-) : ItemWriter<List<StatsBattleEntityTeamPlayer>> {
-    override fun write(chunk: Chunk<out List<StatsBattleEntityTeamPlayer>>) {
+    private val assemble: (List<TBattle>) -> List<StatsBattle>,
+) : ItemWriter<TBattle> {
+    override fun write(chunk: Chunk<out TBattle>) {
         val allTags =
-            chunk.items
-                .flatten()
+            assemble(chunk.items)
+                .flatMap { it.teams.flatten() }
                 .map { it.brawlStarsTag }
                 .distinct()
 

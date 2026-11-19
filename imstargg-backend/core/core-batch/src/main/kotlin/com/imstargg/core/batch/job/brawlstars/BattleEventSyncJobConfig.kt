@@ -5,7 +5,7 @@ import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventSoloRankEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -43,7 +43,7 @@ class BattleEventSyncJobConfig(
     private val entityManagerFactory: EntityManagerFactory,
     private val alertManager: AlertManager,
     private val battleEventJpaRepository: BattleEventJpaRepository,
-    private val battleEventSoloRankEventJpaRepository: BattleEventSoloRankEventJpaRepository,
+    private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
     private val unregisteredRotationEventAlertTask: UnregisteredRotationEventAlertTask,
 ) {
     companion object {
@@ -144,7 +144,7 @@ class BattleEventSyncJobConfig(
         BattleEventSyncItemWriter<StatsRankBattleEntity>(
             alertManager = alertManager,
             battleEventJpaRepository = battleEventJpaRepository,
-            battleEventSoloRankEventJpaRepository = battleEventSoloRankEventJpaRepository,
+            battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 
     @Bean
@@ -153,6 +153,6 @@ class BattleEventSyncJobConfig(
         BattleEventSyncItemWriter<StatsResultBattleEntity>(
             alertManager = alertManager,
             battleEventJpaRepository = battleEventJpaRepository,
-            battleEventSoloRankEventJpaRepository = battleEventSoloRankEventJpaRepository,
+            battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 }

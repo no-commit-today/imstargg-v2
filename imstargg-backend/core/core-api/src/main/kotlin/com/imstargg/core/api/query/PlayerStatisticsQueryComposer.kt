@@ -14,7 +14,7 @@ import com.imstargg.core.domain.statistics.player.PlayerBrawlerStatsItem
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.BrawlPassSeason
 import com.imstargg.core.enums.BrawlerRole
-import com.imstargg.core.enums.SoloRankSeason
+import com.imstargg.core.enums.RankedSeason
 import org.springframework.stereotype.Component
 import java.time.Instant
 
@@ -36,7 +36,7 @@ class PlayerStatisticsQueryComposer(
 
     fun getSoloRankedBrawlerStatistics(
         playerTag: BrawlStarsTag,
-        season: SoloRankSeason,
+        season: RankedSeason.V2,
     ): PlayerBrawlerStatisticsResponse =
         buildBrawlerStatistics(
             playerTag = playerTag,
@@ -58,7 +58,7 @@ class PlayerStatisticsQueryComposer(
 
     fun getSoloRankedBrawlerRoleStatistics(
         playerTag: BrawlStarsTag,
-        season: SoloRankSeason,
+        season: RankedSeason.V2,
     ): PlayerBrawlerRoleStatisticsResponse =
         buildBrawlerRoleStatistics(
             playerTag = playerTag,

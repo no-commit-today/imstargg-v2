@@ -1,9 +1,9 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.enums.BattleResult
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
@@ -64,6 +64,5 @@ class BrawlerBattleResultPatchStatsAggregatorTest {
         )
     }
 
-    private fun aggregate(battle: StatsResultBattleEntity) =
-        BrawlerBattleResultPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
+    private fun aggregate(battle: StatsResultBattle) = BrawlerBattleResultPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import PowerLevel from "@/components/primitives/PowerLevel";
-import RankTierIcon from "@/components/primitives/RankTierIcon";
+import RankedRankIcon from "@/components/primitives/RankedRankIcon";
 import BrawlerTrophy from "@/components/primitives/BrawlerTrophy";
 import StarIcon from "@/components/primitives/StarIcon";
 import { isSameTag } from "@/lib/tag";
@@ -62,7 +62,7 @@ export function BattlePlayerRow({ player, ownerTag, starPlayerTag }: Props) {
       <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
         <PowerLevel level={player.brawler.power} size={18} />
         {player.brawler.trophies != null && <BrawlerTrophy value={player.brawler.trophies} size={12} />}
-        {player.soloRankTier != null && <RankTierIcon tier={player.soloRankTier} size={16} />}
+        {player.rankedRank != null && <RankedRankIcon rank={player.rankedRank} size={16} />}
       </div>
     </div>
   );

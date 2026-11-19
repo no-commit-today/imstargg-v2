@@ -1,12 +1,12 @@
 package com.imstargg.core.api.controller.v1.response
 
 import com.imstargg.core.domain.brawlstars.battle.BattlePlayer
-import com.imstargg.core.enums.SoloRankTier
+import com.imstargg.core.enums.RankedRank
 
 data class BattlePlayerResponse(
     val tag: String,
     val name: String,
-    val soloRankTier: SoloRankTier?,
+    val rankedRank: RankedRank?,
     val brawler: BattlePlayerBrawlerResponse,
 ) {
     companion object {
@@ -14,7 +14,7 @@ data class BattlePlayerResponse(
             BattlePlayerResponse(
                 tag = player.tag.value,
                 name = player.name,
-                soloRankTier = player.soloRankTier,
+                rankedRank = player.rankedRank,
                 brawler = BattlePlayerBrawlerResponse.of(player.brawler),
             )
     }

@@ -63,60 +63,60 @@ class StatsTierRangeTest {
         }
 
         @Nested
-        inner class `솔로 랭크 전투` {
+        inner class `경쟁전 전투` {
             @Test
             fun `MYTHIC_1 미만이면 빈 리스트를 반환한다`() {
                 // when
-                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, SoloRankTier.DIAMOND_3.value)
+                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, RankedRank.DIAMOND_3.value)
 
                 // then
                 assertThat(result).isEmpty()
             }
 
             @Test
-            fun `MYTHIC_1이면 SOLO_RANK_MYTHIC_PLUS만 반환한다`() {
+            fun `MYTHIC_1이면 RANKED_MYTHIC_PLUS만 반환한다`() {
                 // when
-                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, SoloRankTier.MYTHIC_1.value)
+                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, RankedRank.MYTHIC_1.value)
 
                 // then
-                assertThat(result).containsExactly(StatsTierRange.SOLO_RANK_MYTHIC_PLUS)
+                assertThat(result).containsExactly(StatsTierRange.RANKED_MYTHIC_PLUS)
             }
 
             @Test
             fun `LEGENDARY_1이면 MYTHIC_PLUS와 LEGENDARY_PLUS를 반환한다`() {
                 // when
-                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, SoloRankTier.LEGENDARY_1.value)
+                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, RankedRank.LEGENDARY_1.value)
 
                 // then
                 assertThat(result).containsExactly(
-                    StatsTierRange.SOLO_RANK_MYTHIC_PLUS,
-                    StatsTierRange.SOLO_RANK_LEGENDARY_PLUS,
+                    StatsTierRange.RANKED_MYTHIC_PLUS,
+                    StatsTierRange.RANKED_LEGENDARY_PLUS,
                 )
             }
 
             @Test
-            fun `MASTER_1이면 모든 솔로랭크 tierRange를 반환한다`() {
+            fun `MASTERS_1이면 모든 경쟁전 tierRange를 반환한다`() {
                 // when
-                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, SoloRankTier.MASTER_1.value)
+                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, RankedRank.MASTERS_1.value)
 
                 // then
                 assertThat(result).containsExactly(
-                    StatsTierRange.SOLO_RANK_MYTHIC_PLUS,
-                    StatsTierRange.SOLO_RANK_LEGENDARY_PLUS,
-                    StatsTierRange.SOLO_RANK_MASTER_PLUS,
+                    StatsTierRange.RANKED_MYTHIC_PLUS,
+                    StatsTierRange.RANKED_LEGENDARY_PLUS,
+                    StatsTierRange.RANKED_MASTERS_PLUS,
                 )
             }
 
             @Test
-            fun `PRO이면 모든 솔로랭크 tierRange를 반환한다`() {
+            fun `PRO이면 모든 경쟁전 tierRange를 반환한다`() {
                 // when
-                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, SoloRankTier.PRO.value)
+                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, RankedRank.PRO.value)
 
                 // then
                 assertThat(result).containsExactly(
-                    StatsTierRange.SOLO_RANK_MYTHIC_PLUS,
-                    StatsTierRange.SOLO_RANK_LEGENDARY_PLUS,
-                    StatsTierRange.SOLO_RANK_MASTER_PLUS,
+                    StatsTierRange.RANKED_MYTHIC_PLUS,
+                    StatsTierRange.RANKED_LEGENDARY_PLUS,
+                    StatsTierRange.RANKED_MASTERS_PLUS,
                 )
             }
         }

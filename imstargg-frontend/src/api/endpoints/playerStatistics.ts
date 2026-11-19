@@ -11,9 +11,9 @@ export const playerStatisticsApi = {
       `/v1/statistics/players/${toUrlPath(tag)}/brawler/ranked?seasonNumber=${seasonNumber}`,
       opts,
     ),
-  soloRankedBrawler: (tag: string, seasonKey: string, opts?: FetchOpts) =>
+  soloRankedBrawler: (tag: string, seasonId: number, opts?: FetchOpts) =>
     apiFetch<PlayerBrawlerStatisticsResponse>(
-      `/v1/statistics/players/${toUrlPath(tag)}/brawler/solo-ranked?seasonKey=${encodeURIComponent(seasonKey)}`,
+      `/v1/statistics/players/${toUrlPath(tag)}/brawler/solo-ranked?seasonId=${seasonId}`,
       opts,
     ),
   rankedRole: (tag: string, seasonNumber: number, opts?: FetchOpts) =>
@@ -21,9 +21,9 @@ export const playerStatisticsApi = {
       `/v1/statistics/players/${toUrlPath(tag)}/brawler-role/ranked?seasonNumber=${seasonNumber}`,
       opts,
     ),
-  soloRankedRole: (tag: string, seasonKey: string, opts?: FetchOpts) =>
+  soloRankedRole: (tag: string, seasonId: number, opts?: FetchOpts) =>
     apiFetch<PlayerBrawlerRoleStatisticsResponse>(
-      `/v1/statistics/players/${toUrlPath(tag)}/brawler-role/solo-ranked?seasonKey=${encodeURIComponent(seasonKey)}`,
+      `/v1/statistics/players/${toUrlPath(tag)}/brawler-role/solo-ranked?seasonId=${seasonId}`,
       opts,
     ),
 };

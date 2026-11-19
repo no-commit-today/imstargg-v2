@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/select";
 import type {
   BrawlPassSeasonResponse,
-  SoloRankSeasonResponse,
+  RankedSeasonResponse,
 } from "@/api/types";
 import type { PlayerStatsBattleType } from "@/hooks/queries/usePlayerStatistics";
 
@@ -22,22 +22,22 @@ interface Props {
   battleType: PlayerStatsBattleType;
   onBattleTypeChange: (v: PlayerStatsBattleType) => void;
   brawlPassSeasons: BrawlPassSeasonResponse[];
-  soloRankSeasons: SoloRankSeasonResponse[];
+  rankedSeasons: RankedSeasonResponse[];
   brawlPassSeasonNumber: number | null;
-  soloRankSeasonKey: string | null;
+  rankedSeasonId: number | null;
   onBrawlPassChange: (n: number) => void;
-  onSoloRankChange: (k: string) => void;
+  onRankedSeasonChange: (id: number) => void;
 }
 
 export function PlayerStatisticsControls({
   battleType,
   onBattleTypeChange,
   brawlPassSeasons,
-  soloRankSeasons,
+  rankedSeasons,
   brawlPassSeasonNumber,
-  soloRankSeasonKey,
+  rankedSeasonId,
   onBrawlPassChange,
-  onSoloRankChange,
+  onRankedSeasonChange,
 }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -85,16 +85,16 @@ export function PlayerStatisticsControls({
         </Select>
       ) : (
         <Select
-          value={soloRankSeasonKey ?? ""}
-          onValueChange={onSoloRankChange}
+          value={rankedSeasonId?.toString() ?? ""}
+          onValueChange={(v) => onRankedSeasonChange(Number(v))}
         >
           <SelectTrigger className="w-40">
             <SelectValue placeholder="시즌 선택" />
           </SelectTrigger>
           <SelectContent>
-            {[...soloRankSeasons].reverse().map((s) => (
-              <SelectItem key={s.key} value={s.key}>
-                시즌 {s.number}-{s.month}
+            {[...rankedSeasons].reverse().map((s) => (
+              <SelectItem key={s.id} value={s.id.toString()}>
+                시즌 {s.id}
               </SelectItem>
             ))}
           </SelectContent>

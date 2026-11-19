@@ -17,6 +17,18 @@ create table if not exists player
     best_robo_rumble_time                 int          not null,
     best_time_as_big_brawler              int          not null,
     total_prestige_level                  int          not null,
+    fame                                  int          not null default 0,
+    fame_tier_name                        varchar(45)  not null default '',
+    ranked_season_id                      int          not null default 0,
+    ranked_rank                           int          not null default 0,
+    ranked_rank_name                      varchar(45)  not null default '',
+    ranked_elo                            int          not null default 0,
+    highest_season_ranked_rank            int          not null default 0,
+    highest_season_ranked_rank_name       varchar(45)  not null default '',
+    highest_season_ranked_elo             int          not null default 0,
+    highest_all_time_ranked_rank          int          not null default 0,
+    highest_all_time_ranked_rank_name     varchar(45)  not null default '',
+    highest_all_time_ranked_elo           int          not null default 0,
     status                                varchar(25)  not null default 'ACTIVE',
     club_brawlstars_tag                   varchar(45)  null,
     club_name                             varchar(105) null,
@@ -32,15 +44,19 @@ create sequence if not exists player_brawler_seq increment by 100;
 create table if not exists player_brawler
 (
     player_brawler_id     bigint primary key default nextval('player_brawler_seq'),
-    player_id             bigint      not null,
-    brawler_brawlstars_id bigint      not null,
-    power                 int         not null,
-    trophy_rank           int         not null,
-    trophies              int         not null,
-    highest_trophies      int         not null,
-    prestige_level        int         not null,
-    created_at            timestamptz not null default now(),
-    updated_at            timestamptz not null default now()
+    player_id             bigint       not null,
+    brawler_brawlstars_id bigint       not null,
+    power                 int          not null,
+    trophy_rank           int          not null,
+    trophies              int          not null,
+    highest_trophies      int          not null,
+    prestige_level        int          not null,
+    current_win_streak    int          not null default 0,
+    max_win_streak        int          not null default 0,
+    skin_brawlstars_id    bigint       not null default 0,
+    skin_name             varchar(105) not null default '',
+    created_at            timestamptz  not null default now(),
+    updated_at            timestamptz  not null default now()
 );
 create unique index if not exists uk_playerbrawler__playerid_brawlerbrawlstarsid on player_brawler (player_id, brawler_brawlstars_id);
 alter sequence player_brawler_seq owned by player_brawler.player_brawler_id;
@@ -121,6 +137,7 @@ create table if not exists club
     type                 varchar(45)  not null,
     required_trophies    int          not null,
     trophies             int          not null,
+    family_friendly      boolean      not null default false,
     status               varchar(25)  not null default 'ACTIVE',
     created_at           timestamptz  not null default now(),
     updated_at           timestamptz  not null default now()
@@ -201,6 +218,15 @@ create table if not exists battle_team_player
     brawler_power           int           not null,
     brawler_trophies        int           not null,
     brawler_trophy_change   int           null,
+    stats_kills                   int           not null default 0,
+    stats_deaths                  int           not null default 0,
+    stats_damage_dealt            int           not null default 0,
+    stats_healing                 int           not null default 0,
+    stats_damage_taken            int           not null default 0,
+    stats_mode_stat_type          varchar(45)   not null default '',
+    stats_mode_stat_value         int           not null default 0,
+    banned_brawler_brawlstars_id  bigint        not null default 0,
+    banned_brawler_name           varchar(65)   not null default '',
     created_at              timestamptz   not null default now(),
     updated_at              timestamptz   not null default now()
 );
@@ -306,7 +332,9 @@ create table if not exists stats_rank_battle
     type                       varchar(65)   not null,
     player_brawlstars_tag      varchar(45)   not null,
     battle_rank                int           not null,
-    teams                      jsonb         not null,
+    teams                      jsonb         null,
+    event_mode                 varchar(65)   not null default '',
+    trophy_change              int           not null default 0,
     created_at                 timestamptz   not null default now(),
     updated_at                 timestamptz   not null default now(),
     primary key (stats_rank_battle_id, battle_date)
@@ -316,6 +344,32 @@ create unique index if not exists uk_stats_rank_battle__battle_date_battle_key
 create index if not exists ix_stats_rank_battle__battle_date_event
     on stats_rank_battle (battle_date, event_brawlstars_id);
 create table if not exists stats_rank_battle_default partition of stats_rank_battle default;
+
+create table if not exists stats_rank_battle_team_player
+(
+    battle_date                  date         not null,
+    stats_rank_battle_id         bigint       not null,
+    team_idx                     int          not null,
+    player_idx                   int          not null,
+    brawlstars_tag               varchar(45)  not null,
+    name                         varchar(105) not null,
+    brawler_brawlstars_id        bigint       not null,
+    brawler_name                 varchar(65)  not null default '',
+    brawler_power                int          not null,
+    brawler_trophies             int          not null,
+    brawler_trophy_change        int          not null default 0,
+    stats_kills                  int          not null default 0,
+    stats_deaths                 int          not null default 0,
+    stats_damage_dealt           int          not null default 0,
+    stats_healing                int          not null default 0,
+    stats_damage_taken           int          not null default 0,
+    stats_mode_stat_type         varchar(45)  not null default '',
+    stats_mode_stat_value        int          not null default 0,
+    banned_brawler_brawlstars_id bigint       not null default 0,
+    banned_brawler_name          varchar(65)  not null default '',
+    primary key (battle_date, stats_rank_battle_id, team_idx, player_idx)
+) partition by range (battle_date);
+create table if not exists stats_rank_battle_team_player_default partition of stats_rank_battle_team_player default;
 
 -- stats_result_battle table (파티셔닝: battle_date 기준, 보관 기간 45일(PartitionManageJobConfig.RETENTION_DAYS, 패치일 등록 기한 30일보다 길게))
 -- 역할: 배틀 결과 통계 데이터 (배틀 단위)
@@ -333,7 +387,10 @@ create table if not exists stats_result_battle
     result                     varchar(25)   not null,
     star_player_brawlstars_tag varchar(45)   null,
     player_brawlstars_tag      varchar(45)   not null,
-    teams                      jsonb         not null,
+    teams                      jsonb         null,
+    event_mode                 varchar(65)   not null default '',
+    trophy_change              int           not null default 0,
+    duration                   int           not null default 0,
     created_at                 timestamptz   not null default now(),
     updated_at                 timestamptz   not null default now(),
     primary key (stats_result_battle_id, battle_date)
@@ -343,6 +400,32 @@ create unique index if not exists uk_stats_result_battle__battle_date_battle_key
 create index if not exists ix_stats_result_battle__battle_date_event
     on stats_result_battle (battle_date, event_brawlstars_id);
 create table if not exists stats_result_battle_default partition of stats_result_battle default;
+
+create table if not exists stats_result_battle_team_player
+(
+    battle_date                  date         not null,
+    stats_result_battle_id       bigint       not null,
+    team_idx                     int          not null,
+    player_idx                   int          not null,
+    brawlstars_tag               varchar(45)  not null,
+    name                         varchar(105) not null,
+    brawler_brawlstars_id        bigint       not null,
+    brawler_name                 varchar(65)  not null default '',
+    brawler_power                int          not null,
+    brawler_trophies             int          not null,
+    brawler_trophy_change        int          not null default 0,
+    stats_kills                  int          not null default 0,
+    stats_deaths                 int          not null default 0,
+    stats_damage_dealt           int          not null default 0,
+    stats_healing                int          not null default 0,
+    stats_damage_taken           int          not null default 0,
+    stats_mode_stat_type         varchar(45)  not null default '',
+    stats_mode_stat_value        int          not null default 0,
+    banned_brawler_brawlstars_id bigint       not null default 0,
+    banned_brawler_name          varchar(65)  not null default '',
+    primary key (battle_date, stats_result_battle_id, team_idx, player_idx)
+) partition by range (battle_date);
+create table if not exists stats_result_battle_team_player_default partition of stats_result_battle_team_player default;
 -- 파티션 관리: partition-manage.sql 참조
 
 create table if not exists stats_player
@@ -573,15 +656,15 @@ create table if not exists battle_event_rotation_item
 );
 create index if not exists ix_battle_event_rotation_item__battle_event_rotation_id on battle_event_rotation_item (battle_event_rotation_id);
 
-create table if not exists battle_event_solo_rank_event
+create table if not exists battle_event_ranked_event
 (
-    battle_event_solo_rank_event_id bigint generated always as identity primary key,
-    solo_rank_season_key            varchar(45)  not null,
-    event_brawlstars_id             bigint       not null,
-    created_at                      timestamptz  not null default now(),
-    updated_at                      timestamptz  not null default now()
+    battle_event_ranked_event_id bigint generated always as identity primary key,
+    ranked_season_id             int          not null,
+    event_brawlstars_id          bigint       not null,
+    created_at                   timestamptz  not null default now(),
+    updated_at                   timestamptz  not null default now()
 );
-create unique index if not exists uk_battle_event_solo_rank_event__1 on battle_event_solo_rank_event (solo_rank_season_key, event_brawlstars_id);
+create unique index if not exists uk_battle_event_ranked_event__1 on battle_event_ranked_event (ranked_season_id, event_brawlstars_id);
 
 -- brawler table
 create table if not exists brawler

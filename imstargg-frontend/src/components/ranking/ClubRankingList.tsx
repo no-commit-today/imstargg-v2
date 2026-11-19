@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/config/routes";
 import type { ClubRanking } from "@/domain/ranking/types";
+import { ClubBadge } from "@/components/primitives/ClubBadge";
 import Trophy from "@/components/primitives/Trophy";
 import { RankNumber } from "@/components/ranking/RankNumber";
 import { RankChange } from "@/components/ranking/RankChange";
@@ -49,14 +49,7 @@ export function ClubRankingList({ rankings }: Props) {
             <RankNumber rank={r.rank} />
           </span>
           <span className="flex min-w-0 items-center gap-2">
-            <Image
-              src="/assets/icon_club_league_masters.png"
-              alt=""
-              width={28}
-              height={28}
-              unoptimized
-              className="h-7 w-7 shrink-0"
-            />
+            <ClubBadge imageUrl={r.badgeImageUrl} size={28} className="h-7 w-7 shrink-0" />
             <span className="flex min-w-0 flex-col">
               <span className="truncate font-bold">{r.name}</span>
               <span className="truncate text-[11px] text-[#5C6271]">

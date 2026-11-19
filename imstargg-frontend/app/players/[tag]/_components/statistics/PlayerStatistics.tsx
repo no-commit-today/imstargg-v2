@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useBrawlPassSeasons, useSoloRankSeasons } from "@/hooks/queries/useSeasons";
+import { useBrawlPassSeasons, useRankedSeasons } from "@/hooks/queries/useSeasons";
 import {
   usePlayerBrawlerStatistics,
   usePlayerBrawlerRoleStatistics,
@@ -14,17 +14,17 @@ import { PlayerBrawlerStatsList } from "./PlayerBrawlerStatsList";
 export function PlayerStatistics({ tag }: { tag: string }) {
   const [battleType, setBattleType] = useState<PlayerStatsBattleType>("RANKED");
   const [brawlPassSeasonNumber, setBrawlPassSeasonNumber] = useState<number | null>(null);
-  const [soloRankSeasonKey, setSoloRankSeasonKey] = useState<string | null>(null);
+  const [rankedSeasonId, setRankedSeasonId] = useState<number | null>(null);
 
   const { data: brawlPassSeasonsData } = useBrawlPassSeasons();
-  const { data: soloRankSeasonsData } = useSoloRankSeasons();
+  const { data: rankedSeasonsData } = useRankedSeasons();
   const brawlPassSeasons = useMemo(
     () => brawlPassSeasonsData?.content ?? [],
     [brawlPassSeasonsData],
   );
-  const soloRankSeasons = useMemo(
-    () => soloRankSeasonsData?.content ?? [],
-    [soloRankSeasonsData],
+  const rankedSeasons = useMemo(
+    () => rankedSeasonsData?.content ?? [],
+    [rankedSeasonsData],
   );
 
   // 첫 로드 시 default = 가장 최신 시즌 (백엔드는 첫 시즌부터 순서대로 반환)
@@ -35,17 +35,17 @@ export function PlayerStatistics({ tag }: { tag: string }) {
     }
   }, [brawlPassSeasons, brawlPassSeasonNumber]);
   useEffect(() => {
-    if (soloRankSeasonKey === null && soloRankSeasons.length > 0) {
+    if (rankedSeasonId === null && rankedSeasons.length > 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- 시즌 목록이 처음 도착할 때 한 번만 기본값을 채운다
-      setSoloRankSeasonKey(soloRankSeasons[soloRankSeasons.length - 1].key);
+      setRankedSeasonId(rankedSeasons[rankedSeasons.length - 1].id);
     }
-  }, [soloRankSeasons, soloRankSeasonKey]);
+  }, [rankedSeasons, rankedSeasonId]);
 
   const brawlerQuery = usePlayerBrawlerStatistics({
-    tag, battleType, brawlPassSeasonNumber, soloRankSeasonKey,
+    tag, battleType, brawlPassSeasonNumber, rankedSeasonId,
   });
   const roleQuery = usePlayerBrawlerRoleStatistics({
-    tag, battleType, brawlPassSeasonNumber, soloRankSeasonKey,
+    tag, battleType, brawlPassSeasonNumber, rankedSeasonId,
   });
 
   const brawlerItems = brawlerQuery.data ?? [];
@@ -59,11 +59,11 @@ export function PlayerStatistics({ tag }: { tag: string }) {
         battleType={battleType}
         onBattleTypeChange={setBattleType}
         brawlPassSeasons={brawlPassSeasons}
-        soloRankSeasons={soloRankSeasons}
+        rankedSeasons={rankedSeasons}
         brawlPassSeasonNumber={brawlPassSeasonNumber}
-        soloRankSeasonKey={soloRankSeasonKey}
+        rankedSeasonId={rankedSeasonId}
         onBrawlPassChange={setBrawlPassSeasonNumber}
-        onSoloRankChange={setSoloRankSeasonKey}
+        onRankedSeasonChange={setRankedSeasonId}
       />
       {isError ? (
         <div className="rounded-lg border border-[#D8DCE5] bg-white px-4 py-8 text-center text-sm text-[#5C6271]">

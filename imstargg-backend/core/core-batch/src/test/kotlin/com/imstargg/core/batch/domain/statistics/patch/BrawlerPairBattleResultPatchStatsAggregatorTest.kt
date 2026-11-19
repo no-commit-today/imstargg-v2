@@ -1,10 +1,10 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
 import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.batch.domain.statistics.statsResultBattleWithDuplicateBrawler
 import com.imstargg.core.enums.BattleResult
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -109,7 +109,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
             .hasMessageContaining("battleId=7")
     }
 
-    private fun aggregate(players: List<StatsBattleEntityTeamPlayer>): List<PatchStatsCount> =
+    private fun aggregate(players: List<StatsBattleTeamPlayer>): List<PatchStatsCount> =
         BrawlerPairBattleResultPatchStatsAggregator()
             .also { it.aggregate(statsResultBattle(listOf(players))) }
             .toCounts()

@@ -38,7 +38,7 @@ export const queryKeys = {
   event: {
     all: ["event"] as const,
     rotation: () => [...queryKeys.event.all, "rotation"] as const,
-    soloRank: () => [...queryKeys.event.all, "solo-rank"] as const,
+    ranked: () => [...queryKeys.event.all, "ranked"] as const,
     detail: (id: number | string) =>
       [...queryKeys.event.all, "detail", String(id)] as const,
     search: (name: string) =>
@@ -56,7 +56,7 @@ export const queryKeys = {
   season: {
     all: ["season"] as const,
     brawlPass: () => [...queryKeys.season.all, "brawl-pass"] as const,
-    soloRank: () => [...queryKeys.season.all, "solo-rank"] as const,
+    ranked: () => [...queryKeys.season.all, "ranked"] as const,
   },
   liveSearch: (kind: string, query: string) =>
     ["live-search", kind, query] as const,

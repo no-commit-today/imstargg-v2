@@ -1,0 +1,42 @@
+package com.imstargg.infrastructure.db.core.brawlstars
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+class BrawlStarsImageEntityTest {
+    @Test
+    fun `플레이어 아이콘의 키는 player icon 아래에 id 와 확장자로 만든다`() {
+        val storedName =
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.PLAYER_ICON,
+                brawlStarsId = 28000000L,
+                ext = "png",
+            )
+
+        assertThat(storedName).isEqualTo("player/icon/28000000.png")
+    }
+
+    @Test
+    fun `클럽 배지의 키는 club badge 아래에 id 와 확장자로 만든다`() {
+        val storedName =
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.CLUB_BADGE,
+                brawlStarsId = 8000000L,
+                ext = "png",
+            )
+
+        assertThat(storedName).isEqualTo("club/badge/8000000.png")
+    }
+
+    @Test
+    fun `기존 유형의 키는 그대로다`() {
+        val storedName =
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.GADGET,
+                brawlStarsId = 23000255L,
+                ext = "webp",
+            )
+
+        assertThat(storedName).isEqualTo("gadget/23000255.webp")
+    }
+}

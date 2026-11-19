@@ -48,6 +48,8 @@ class BrawlStarsImageEntity(
                 BrawlStarsImageType.BUFFY_GADGET -> "brawler/buffy_gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_STAR_POWER -> "brawler/buffy_starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE -> "brawler/buffy_hypercharge/$brawlStarsId.$ext"
+                BrawlStarsImageType.PLAYER_ICON -> "player/icon/$brawlStarsId.$ext"
+                BrawlStarsImageType.CLUB_BADGE -> "club/badge/$brawlStarsId.$ext"
             }
     }
 }

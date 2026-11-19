@@ -32,6 +32,7 @@ class RankingRepository(
     private val brawlerRankingItemJpaRepository: BrawlerRankingItemJpaRepository,
     private val clubRankingJpaRepository: ClubRankingJpaRepository,
     private val clubRankingItemJpaRepository: ClubRankingItemJpaRepository,
+    private val brawlStarsImageRepositoryWithCache: BrawlStarsImageRepositoryWithCache,
 ) {
     fun findPlayerRankings(country: Country): List<PlayerRanking> {
         val latestRanking =
@@ -57,8 +58,14 @@ class RankingRepository(
                     .associate { it.player.brawlStarsTag to it.rank }
             } ?: emptyMap()
 
+        val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
         return latestItems.map { item ->
-            toPlayerRanking(latestRanking, item, previousRankMap)
+            toPlayerRanking(
+                entity = latestRanking,
+                item = item,
+                previousRankMap = previousRankMap,
+                iconImageUrls = iconImageUrls,
+            )
         }
     }
 
@@ -92,8 +99,14 @@ class RankingRepository(
                     .associate { it.player.brawlStarsTag to it.rank }
             } ?: emptyMap()
 
+        val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
         return latestItems.map { item ->
-            toBrawlerRanking(latestRanking, item, previousRankMap)
+            toBrawlerRanking(
+                entity = latestRanking,
+                item = item,
+                previousRankMap = previousRankMap,
+                iconImageUrls = iconImageUrls,
+            )
         }
     }
 
@@ -121,8 +134,14 @@ class RankingRepository(
                     .associate { it.brawlStarsTag to it.rank }
             } ?: emptyMap()
 
+        val badgeImageUrls = brawlStarsImageRepositoryWithCache.findClubBadgeImageUrls()
         return latestItems.map { item ->
-            toClubRanking(latestRanking, item, previousRankMap)
+            toClubRanking(
+                entity = latestRanking,
+                item = item,
+                previousRankMap = previousRankMap,
+                badgeImageUrls = badgeImageUrls,
+            )
         }
     }
 
@@ -139,10 +158,11 @@ class RankingRepository(
         entity: PlayerRankingEntity,
         item: PlayerRankingItemEntity,
         previousRankMap: Map<String, Int>,
+        iconImageUrls: Map<BrawlStarsId, String>,
     ) = PlayerRanking(
         country = entity.country,
         rank = item.rank,
-        player = toRankingPlayer(item.player),
+        player = toRankingPlayer(item.player, iconImageUrls),
         trophies = item.trophies,
         rankChange = calculateRankChange(item.rank, previousRankMap, item.player.brawlStarsTag),
     )
@@ -151,11 +171,12 @@ class RankingRepository(
         entity: BrawlerRankingEntity,
         item: BrawlerRankingItemEntity,
         previousRankMap: Map<String, Int>,
+        iconImageUrls: Map<BrawlStarsId, String>,
     ) = BrawlerRanking(
         country = entity.country,
         brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId),
         rank = item.rank,
-        player = toRankingPlayer(item.player),
+        player = toRankingPlayer(item.player, iconImageUrls),
         trophies = item.trophies,
         rankChange = calculateRankChange(item.rank, previousRankMap, item.player.brawlStarsTag),
     )
@@ -164,23 +185,28 @@ class RankingRepository(
         entity: ClubRankingEntity,
         item: ClubRankingItemEntity,
         previousRankMap: Map<String, Int>,
+        badgeImageUrls: Map<BrawlStarsId, String>,
     ) = ClubRanking(
         country = entity.country,
         tag = BrawlStarsTag(item.brawlStarsTag),
         name = item.name,
         badgeId = BrawlStarsId(item.badgeBrawlStarsId),
+        badgeImageUrl = badgeImageUrls[BrawlStarsId(item.badgeBrawlStarsId)],
         trophies = item.trophies,
         rank = item.rank,
         memberCount = item.memberCount,
         rankChange = calculateRankChange(item.rank, previousRankMap, item.brawlStarsTag),
     )
 
-    private fun toRankingPlayer(entity: RankingEntityPlayer) =
-        RankingPlayer(
-            tag = BrawlStarsTag(entity.brawlStarsTag),
-            name = entity.name,
-            nameColor = entity.nameColor,
-            iconId = BrawlStarsId(entity.iconBrawlStarsId),
-            clubName = entity.clubName,
-        )
+    private fun toRankingPlayer(
+        entity: RankingEntityPlayer,
+        iconImageUrls: Map<BrawlStarsId, String>,
+    ) = RankingPlayer(
+        tag = BrawlStarsTag(entity.brawlStarsTag),
+        name = entity.name,
+        nameColor = entity.nameColor,
+        iconId = BrawlStarsId(entity.iconBrawlStarsId),
+        iconImageUrl = iconImageUrls[BrawlStarsId(entity.iconBrawlStarsId)],
+        clubName = entity.clubName,
+    )
 }

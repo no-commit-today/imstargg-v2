@@ -8,5 +8,6 @@ data class RankingPlayer(
     val name: String,
     val nameColor: String?,
     val iconId: BrawlStarsId,
+    val iconImageUrl: String?,
     val clubName: String,
 )

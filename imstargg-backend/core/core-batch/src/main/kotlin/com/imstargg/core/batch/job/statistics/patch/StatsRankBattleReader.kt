@@ -1,8 +1,9 @@
 package com.imstargg.core.batch.job.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity.Companion.statsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManagerFactory
 import java.time.Instant
@@ -11,7 +12,8 @@ import java.time.LocalDate
 class StatsRankBattleReader(
     private val entityManagerFactory: EntityManagerFactory,
     private val pageSize: Long,
-) : StatsBattleReader<StatsRankBattleEntity> {
+    private val assembler: StatsBattleAssembler,
+) : StatsBattleReader<StatsRankBattle> {
     override fun findBattleIdCap(
         createdAtCap: Instant,
         startBattleDate: LocalDate,
@@ -38,7 +40,7 @@ class StatsRankBattleReader(
         dateRange: PatchDateRange,
         afterBattleId: Long,
         battleIdCap: Long,
-        consume: (List<StatsRankBattleEntity>) -> Unit,
+        consume: (List<StatsRankBattle>) -> Unit,
     ) {
         entityManagerFactory.createEntityManager().use { em ->
             val queryFactory = JPAQueryFactory(em)
@@ -61,7 +63,7 @@ class StatsRankBattleReader(
 
                 if (battles.isEmpty()) break
                 lastId = battles.last().id!!
-                consume(battles)
+                consume(assembler.assembleRank(battles))
             }
         }
     }

@@ -16,6 +16,7 @@ export interface PlayerResponse {
   name: string;
   nameColor: string | null;
   iconId: number;
+  iconImageUrl?: string | null;
   trophies: number;
   highestTrophies: number;
   expLevel: number;
@@ -146,6 +147,7 @@ export interface ClubMemberResponse {
   role: ClubMemberRole | null;
   trophies: number;
   iconId: number;
+  iconImageUrl?: string | null;
 }
 
 export interface ClubResponse {
@@ -154,6 +156,7 @@ export interface ClubResponse {
   description: string;
   type: ClubType | null;
   badgeId: number;
+  badgeImageUrl?: string | null;
   requiredTrophies: number;
   trophies: number;
   members: ClubMemberResponse[];
@@ -188,6 +191,7 @@ export interface RankingPlayerResponse {
   name: string;
   nameColor: string | null;
   iconId: number;
+  iconImageUrl?: string | null;
   clubName: string;
 }
 
@@ -213,6 +217,7 @@ export interface ClubRankingResponse {
   tag: string;
   name: string;
   badgeId: number;
+  badgeImageUrl?: string | null;
   trophies: number;
   rank: number;
   memberCount: number;
@@ -222,7 +227,7 @@ export interface ClubRankingResponse {
 // === Statistics ===
 export type StatsTierRangeDto =
   | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS"
-  | "SOLO_RANK_MYTHIC_PLUS" | "SOLO_RANK_LEGENDARY_PLUS" | "SOLO_RANK_MASTER_PLUS";
+  | "RANKED_MYTHIC_PLUS" | "RANKED_LEGENDARY_PLUS" | "RANKED_MASTERS_PLUS";
 
 export interface StatisticsPatchResponse {
   /** yyyy-MM-dd */
@@ -340,10 +345,8 @@ export interface BrawlPassSeasonResponse {
   endAt: string;
 }
 
-export interface SoloRankSeasonResponse {
-  key: string;
-  number: number;
-  month: number;
+export interface RankedSeasonResponse {
+  id: number;
   startAt: string;
   endAt: string;
 }
@@ -362,14 +365,14 @@ export type BattleType =
 
 export type BattleResult = "VICTORY" | "DEFEAT" | "DRAW";
 
-export type SoloRankTier =
+export type RankedRank =
   | "BRONZE_1" | "BRONZE_2" | "BRONZE_3"
   | "SILVER_1" | "SILVER_2" | "SILVER_3"
   | "GOLD_1" | "GOLD_2" | "GOLD_3"
   | "DIAMOND_1" | "DIAMOND_2" | "DIAMOND_3"
   | "MYTHIC_1" | "MYTHIC_2" | "MYTHIC_3"
   | "LEGENDARY_1" | "LEGENDARY_2" | "LEGENDARY_3"
-  | "MASTER_1" | "MASTER_2" | "MASTER_3"
+  | "MASTERS_1" | "MASTERS_2" | "MASTERS_3"
   | "PRO";
 
 export interface BattlePlayerBrawlerResponse {
@@ -382,7 +385,7 @@ export interface BattlePlayerBrawlerResponse {
 export interface BattlePlayerResponse {
   tag: string;
   name: string;
-  soloRankTier: SoloRankTier | null;
+  rankedRank: RankedRank | null;
   brawler: BattlePlayerBrawlerResponse;
 }
 
