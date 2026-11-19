@@ -30,6 +30,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from http.client import HTTPException
 
 BRAWLAPI = "https://api.brawlapi.com"
 BRAWLIFY_CDN = "https://cdn.brawlify.com"
@@ -107,6 +108,9 @@ def http(url: str, *, method: str = "GET", accept: str | None = None, timeout: i
         return error.code, dict(error.headers.items()), b""
     except urllib.error.URLError as error:
         raise Failure(f"요청 실패: {url} ({error.reason})") from error
+    except (OSError, HTTPException) as error:
+        # 시간 초과, 끊긴 연결, 본문을 읽다 끊긴 응답. urlopen 이 URLError 로 싸 주지 않는다.
+        raise Failure(f"요청 실패: {url} ({type(error).__name__}: {error})") from error
 
 
 def get_json(url: str, *, cache: bool = False, refresh: bool = False):
@@ -563,10 +567,33 @@ def brawlify(kind: str, brawl_stars_id: int) -> dict:
 # --- 묶음 계획 -----------------------------------------------------------
 
 MAP_REVIEW = "게임 화면과 대조하지 않음"  # 맵 이미지에는 늘 붙인다(references/sources.md 5장)
+PLAN_LIMIT = 5000  # 한 계획에 담는 id 수의 상한. 범위를 잘못 적어 요청이 끝없이 나가는 것을 막는다
+PLAN_ATTEMPTS = 3  # id 하나를 확인하는 횟수. 일시 오류(429·5xx·시간 초과)를 "없는 id" 로 적지 않으려는 것이다
+PLAN_RETRY_SECONDS = 1.0
+
+
+def brawlify_checked(kind: str, brawl_stars_id: int) -> tuple[dict | None, str | None]:
+    """(brawlify() 의 결과, 확인하지 못한 까닭). 있음(200)·없음(404)이 아니면 몇 번 다시 본다."""
+    reason = None
+    for attempt in range(PLAN_ATTEMPTS):
+        if attempt:
+            time.sleep(PLAN_RETRY_SECONDS * attempt)
+        try:
+            found = brawlify(kind, brawl_stars_id)
+        except Failure as failure:
+            reason = str(failure)
+            continue
+        if found["status"] in (200, 404):
+            return found, None
+        reason = f"응답 {found['status']}"
+    return None, reason
 
 
 def plan(args) -> dict:
-    """Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다. 없는 id 는 notes 에 적고 뺀다."""
+    """Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다.
+
+    없는 id(404)와 확인하지 못한 id(그 밖의 응답·요청 실패)는 항목에서 빼고 notes 에 따로 적는다.
+    """
     brawlify_url(args.kind, 0)  # Brawlify 에 폴더가 없는 종류면 여기서 실패한다
     slug = normalized_slug(args.slug)
     has_range = args.first is not None or args.last is not None
@@ -574,10 +601,16 @@ def plan(args) -> dict:
         raise Failure("--ids 와 범위(--first, --last) 가운데 하나만 준다.")
     if has_range and (args.first is None or args.last is None or args.first > args.last):
         raise Failure("범위는 --first 와 --last 를 함께 주고 --first 가 --last 보다 크지 않아야 한다.")
+    count = len(args.ids) if args.ids else args.last - args.first + 1
+    if count > PLAN_LIMIT:
+        raise Failure(f"id 가 {count}개다. 한 계획에는 {PLAN_LIMIT}개까지 담는다. 범위를 나눈다.")
     ids = list(args.ids) if args.ids else list(range(args.first, args.last + 1))
-    items, missing, total = [], [], 0
+    items, missing, unchecked, total = [], [], [], 0
     for brawl_stars_id in ids:
-        found = brawlify(args.kind, brawl_stars_id)
+        found, reason = brawlify_checked(args.kind, brawl_stars_id)
+        if found is None:
+            unchecked.append({"brawlStarsId": brawl_stars_id, "reason": reason})
+            continue
         if not found["exists"]:
             missing.append(brawl_stars_id)
             continue
@@ -590,7 +623,13 @@ def plan(args) -> dict:
             item["review"] = [MAP_REVIEW]
         items.append(item)
         total += found["bytes"] or 0
-    notes = [f"Brawlify 에 없는 id: {', '.join(str(value) for value in missing)}"] if missing else []
+    notes = []
+    if missing:
+        notes.append(f"Brawlify 에 없는 id: {', '.join(str(value) for value in missing)}")
+    if unchecked:
+        # 없는 것과 섞지 않는다. 이 id 들은 있을 수도 있다.
+        listed = ", ".join(str(entry["brawlStarsId"]) for entry in unchecked)
+        notes.append(f"확인하지 못한 id: {listed} (plan 을 다시 돌려 확인한다)")
     path = args.out or os.path.join(tempfile.gettempdir(), f"asset-collect-plan-{slug}.json")
     with open(path, "w", encoding="utf-8") as handle:
         json.dump({"slug": slug, "items": items, "notes": notes}, handle, ensure_ascii=False, indent=2)
@@ -603,6 +642,7 @@ def plan(args) -> dict:
         "count": len(items),
         "bytes": total,
         "missing": missing,
+        "unchecked": unchecked,  # 있는지 확인하지 못한 id. 비어 있지 않으면 종료 코드가 2 다
     }
 
 
@@ -648,7 +688,7 @@ def probe(url: str) -> dict:
             total = (response.headers.get("Content-Range") or "").rpartition("/")[2]
             if not total.isdigit():
                 total = response.headers.get("Content-Length") if response.status == 200 else None
-    except (urllib.error.URLError, OSError):
+    except (OSError, HTTPException):
         return {}
     size = image_size(head)
     return {
@@ -738,12 +778,27 @@ def existing_file(folder: str, kind: str, brawl_stars_id: int, fixed_extension: 
     return None
 
 
+def expected_format(data: bytes, fixed_extension: str | None) -> str | None:
+    """그림이고 정해진 확장자와 맞으면 그 형식, 아니면 None."""
+    found = image_format(data)
+    return found if found and fixed_extension in (None, found) else None
+
+
+def write_file(path: str, data: bytes) -> None:
+    """임시 이름으로 다 쓴 뒤 제 이름으로 바꾼다. 쓰다가 죽어도 제 이름의 파일은 끊긴 채로 남지 않는다."""
+    partial = f"{path}.part"
+    with open(partial, "wb") as handle:
+        handle.write(data)
+    os.replace(partial, path)
+
+
 def fetch(args) -> dict:
     with open(args.plan, encoding="utf-8") as handle:
         plan = json.load(handle)
     slug = normalized_slug(plan.get("slug"))
     root = output_root(args.out)
     # --resume: 묶음을 이어 받는다. 같은 slug 의 폴더를 잇고, 있는 파일은 다시 받지 않고, 실패한 항목은 적고 넘어간다.
+    # 파일은 임시 이름(.part)으로 쓴 뒤 이름을 바꾸므로, 제 이름으로 남은 파일은 다 받은 것이다.
     resume = getattr(args, "resume", False)
     folder = (resume_folder(root, slug) if resume else None) or os.path.join(
         root, f"{datetime.date.today().isoformat()}-{slug}"
@@ -787,16 +842,21 @@ def fetch(args) -> dict:
             else:
                 kept = existing_file(folder, kind, brawl_stars_id, fixed_extension) if resume and not local else None
                 try:
+                    data = None
                     if local or kept:
                         with open(local or kept, "rb") as handle:
                             data = handle.read()
-                    else:
+                    if kept and expected_format(data, fixed_extension) is None:
+                        # 그림이 아닌 채로 남은 파일(빈 파일, 오류 쪽 등)은 믿지 않는다. 지우고 다시 받는다.
+                        os.remove(kept)
+                        kept, data = None, None
+                    if data is None:
                         status, _, data = http(url, accept="image/webp,image/png,image/*")
                         if status != 200:
                             raise Failure(f"응답 {status}: {url}")
-                    extension = image_format(data)
-                    if extension is None or (fixed_extension and extension != fixed_extension):
-                        raise Failure(f"예상과 다른 형식({extension}): {local or kept or url}")
+                    extension = expected_format(data, fixed_extension)
+                    if extension is None:
+                        raise Failure(f"예상과 다른 형식({image_format(data)}): {local or kept or url}")
                 except Failure as failure:
                     if not resume or local:
                         raise
@@ -807,8 +867,7 @@ def fetch(args) -> dict:
                 if path != kept:
                     ensure_ignored(root)
                     os.makedirs(os.path.dirname(path), exist_ok=True)
-                    with open(path, "wb") as handle:
-                        handle.write(data)
+                    write_file(path, data)
                 size = image_size(data)
                 record.update(
                     storedName=name,
@@ -879,7 +938,8 @@ def parser() -> argparse.ArgumentParser:
     get.add_argument(
         "--resume",
         action="store_true",
-        help="묶음을 이어 받는다. 같은 slug 의 폴더를 잇고, 있는 파일은 다시 받지 않고, 실패한 항목은 failed 에 적고 넘어간다",
+        help="묶음을 이어 받는다. 같은 slug 의 폴더를 잇고, 있는 파일은 다시 받지 않고(그림이 아닌 채 남은 파일은 다시 받는다), "
+        "실패한 항목은 failed 에 적고 넘어간다",
     )
 
     bulk = commands.add_parser("plan", help="Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다")
@@ -913,6 +973,8 @@ def main(argv: list[str] | None = None) -> int:
     emit(result)
     if args.command == "fetch" and result.get("failed"):
         return 2  # 받지 못한 항목이 있다. manifest 는 쓰였다
+    if args.command == "plan" and result.get("unchecked"):
+        return 2  # 확인하지 못한 id 가 있다. 계획 파일은 쓰였다
     return 3 if result.get("found") is False else 0
 
 
