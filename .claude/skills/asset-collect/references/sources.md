@@ -14,7 +14,7 @@
 
 ## 1. 스크립트
 
-`scripts/asset.py` 하나다. Python 표준 라이브러리만 쓴다. 결과는 JSON 으로 나온다. 종료 코드 3 은 "찾지 못함", 2 는 실패다.
+`scripts/asset.py` 하나다. Python 표준 라이브러리만 쓴다. 결과는 JSON 으로 나온다. 종료 코드 3 은 "찾지 못함", 2 는 실패다. `plan` 과 `fetch --resume` 의 2 는 일부를 확인하지 못했거나 받지 못했다는 뜻일 수 있다. 그때는 결과 JSON 과 파일(계획 파일, `manifest.json`)이 나와 있다(7.3).
 
 | 명령 | 하는 일 |
 |---|---|
@@ -253,9 +253,13 @@ python3 .claude/skills/asset-collect/scripts/asset.py plan playerIcon --slug pla
 python3 .claude/skills/asset-collect/scripts/asset.py fetch <plan 이 알려 준 계획 파일> --resume
 ```
 
-- `plan` 은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣고 없는 id 는 `notes` 에 한 줄로 적는다.
-- `plan` 의 결과가 확인받을 요약이다: `count`(받을 개수), `bytes`(합계), `missing`(없는 id), `plan`(계획 파일). `--out` 이 없으면 계획 파일은 시스템 임시 폴더의 `asset-collect-plan-<slug>.json` 이다.
+- `plan` 은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣는다. 한 계획에는 id 를 5,000개까지 담는다. 넘으면 범위를 나눈다.
+- 응답이 404 인 id 만 없는 id(`missing`)다. 그 밖의 응답(429, 5xx)과 요청 실패(시간 초과, 끊긴 연결)는 세 번까지 다시 보고, 끝내 확인하지 못한 id 를 `unchecked`(id 와 까닭)에 적는다. 둘 다 `items` 에서 빠지고 계획의 `notes` 에 한 줄씩 따로 적힌다.
+- `unchecked` 가 비어 있지 않으면 종료 코드가 2 다. 계획 파일은 쓰여 있다. 같은 명령을 그대로 다시 실행한다. 그 id 만 `--ids` 로 주면 같은 slug 의 계획 파일이 덮인다.
+- `plan` 의 결과가 확인받을 요약이다: `count`(받을 개수), `bytes`(합계), `missing`(없는 id), `unchecked`(확인하지 못한 id), `plan`(계획 파일). `--out` 이 없으면 계획 파일은 시스템 임시 폴더의 `asset-collect-plan-<slug>.json` 이다.
+- slug 는 묶음마다 새로 짓는다. `fetch --resume` 은 같은 slug 의 폴더를 잇고 그 폴더의 `manifest.json` 을 이번 계획의 항목만으로 다시 쓴다. 앞 묶음의 slug 를 다른 계획에 쓰면 앞 묶음의 기록이 지워진다.
 - `fetch --resume` 은 세 가지를 한다. 같은 slug 의 결과물 폴더가 있으면 가장 최근 것을 잇는다(날짜가 바뀌어도 같은 폴더다). 폴더에 같은 이름의 파일이 있으면 다시 받지 않는다. 받지 못한 항목은 `failed` 에 적고 끝까지 간다.
+- 파일은 임시 이름(`<이름>.part`)으로 다 쓴 뒤 제 이름으로 바꾼다. 받다가 멈춰도 제 이름의 파일은 끊긴 채로 남지 않는다. 남은 `.part` 는 무시된다. 제 이름으로 남았지만 그림이 아닌 파일(빈 파일 등)은 지우고 다시 받는다.
 - 받지 못한 항목이 있으면 종료 코드가 2 다. `manifest.json` 은 쓰여 있다. 같은 명령을 다시 실행하면 받지 못한 것만 다시 받는다.
 - `--resume` 없이 받으면 하나만 실패해도 `manifest.json` 없이 멈추고, 폴더 이름에 오늘 날짜를 쓴다. 묶음에는 쓰지 않는다.
 - 받은 뒤 올리는 일은 `imstargg-tools/bin/asset-store` 가 한다(`imstargg-tools/AGENTS.md`).
