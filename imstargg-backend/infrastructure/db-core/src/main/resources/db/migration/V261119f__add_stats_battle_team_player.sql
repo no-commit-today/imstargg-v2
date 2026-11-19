@@ -231,7 +231,9 @@ $$;
 --   문서 모양: [[{"brawlStarsTag", "name", "brawler": {"brawlStarsId", "name", "power", "trophies"}}]]
 --   팀은 team_idx 순, 팀원은 player_idx 순이다.
 --
--- 순서: core-worker 롤백 → 새 이미지의 core-worker 파드가 0 인지 확인 → 아래 1)~2) → 3) 이 0 인지 확인 → core-batch 롤백.
+-- 순서: core-worker 롤백 → 새 이미지의 core-worker 파드가 0 인지 확인 → 아래 1)~2) → 3) 이 0 인지 확인
+--   → [패치 통계 잡의 간격 안] 구간 값 역방향 update(V261119b 끝의 주석) → core-api·core-batch 롤백.
+--   자세한 것은 전투 stats 저장 설계 7.3 에 있다.
 --   새 worker 파드가 하나라도 남아 있으면 teams 없는 헤더가 다시 생긴다.
 --   3) 이 0 이 아니면 core-batch 를 되돌리지 않는다.
 --   패치 통계 잡의 간격 밖에서 해도 된다(새 배치는 두 모양을 다 읽는다).

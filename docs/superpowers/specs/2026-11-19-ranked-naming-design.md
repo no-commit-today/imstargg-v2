@@ -303,7 +303,7 @@ sealed class RankedSeason {
 - 구간 값은 역방향 `update` 를 먼저 적용한 뒤 `core-api`·`core-batch` 를 되돌린다. 이때도 배치를 멈춘다(패치 통계 잡의 간격 안).
 - `core-batch` 를 되돌릴 때는 그 앞에 통계 전투의 `teams` 문서를 되살린다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.3). 이 순서를 건너뛰면 옛 배치가 새 전투를 읽다가 실패한다.
 - 전체 순서: `core-worker` 롤백 → 새 `core-worker` 파드 0 확인 → 되살리기 SQL(날짜마다. 간격 밖이어도 되고 02:00 KST 는 피한다) → `teams` 가 `NULL` 인 행 0 확인 → [간격 안] 역방향 `update` → `core-api`·`core-batch` 롤백.
-- 되살리기는 날짜 수만큼 길어진다. 간격 안에서 시작하지 않는다. 길어지면 새 이미지의 잡이 역방향 `update` 뒤의 옛 구간 값 위에서 돈다.
+- 역방향 `update` 는 `teams` 가 `NULL` 인 행이 0 인 것을 확인한 뒤에만 한다. 역방향 `update` 와 `core-api`·`core-batch` 롤백은 한 간격 안에서 한다. 되살리기가 길어져도 역방향 `update` 를 늦출 뿐이다.
 - 프론트는 Amplify 에서 이전 빌드로 되돌린다.
 
 ## 9. 검증
