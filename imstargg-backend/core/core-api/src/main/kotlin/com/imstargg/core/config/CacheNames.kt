@@ -5,4 +5,5 @@ object CacheNames {
     const val BATTLE_EVENT = "battleEvent"
     const val STATISTICS = "statistics"
     const val STATS_EVENT_MODE = "statsEventMode"
+    const val BRAWLSTARS_IMAGE = "brawlStarsImage"
 }
