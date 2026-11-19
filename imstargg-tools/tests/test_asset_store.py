@@ -40,14 +40,17 @@ class FakeAdmin(http.server.BaseHTTPRequestHandler):
             self.send_error(404)
             return
         image_type = urllib.parse.parse_qs(url.query).get("type", [""])[0]
-        body = json.dumps(
-            [{"brawlStarsId": value, "imageUrl": f"http://cdn.test/{value}"} for value in self.server.registered.get(image_type, [])]
-        ).encode()
+        rows = [{"brawlStarsId": value, "imageUrl": f"http://cdn.test/{value}"} for value in self.server.registered.get(image_type, [])]
+        # answer 가 있으면 목록 대신 그 값을 그대로 내려 준다(모양이 다른 응답).
+        body = json.dumps(rows if self.server.answer is None else self.server.answer).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
+        # cut_short 면 본문을 약속한 길이보다 짧게 보내고 끊는다.
+        self.send_header("Content-Length", str(len(body) + (10 if self.server.cut_short else 0)))
         self.end_headers()
         self.wfile.write(body)
+        if self.server.cut_short:
+            self.close_connection = True
 
     def do_PUT(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
@@ -66,6 +69,7 @@ class AssetStoreTest(unittest.TestCase):
         self.tool = load_tool()
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeAdmin)
         self.server.registered, self.server.failing, self.server.gets, self.server.puts = {}, set(), [], []
+        self.server.answer, self.server.cut_short = None, False
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.admin = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.parent = tempfile.TemporaryDirectory()
@@ -203,6 +207,49 @@ class AssetStoreTest(unittest.TestCase):
         self.assertTrue(report["dryRun"])
         self.assertEqual([entry["brawlStarsId"] for entry in report["uploaded"]], [28000002])
         self.assertEqual(report["skippedRegistered"], [{"type": "PLAYER_ICON", "brawlStarsId": 28000001}])
+
+    def test_report_carries_counts_and_bytes_per_type(self):
+        self.server.registered["PLAYER_ICON"] = [28000001]
+        self.write_manifest(
+            self.icons(28000001, 28000002, 28000003)
+            + [self.item("PLAYER_ICON", 28000004, "player/icon/28000004.png", write=False)]
+            + [self.item("BRAWLER_PORTRAIT", 16000111, "brawler/portrait/16000111.webp")]
+        )
+        code, report, _ = self.run_tool("--type", "PLAYER_ICON", "--type", "CLUB_BADGE", "--dry-run")
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            report["summary"],
+            {
+                "PLAYER_ICON": {"uploaded": 2, "bytes": 2 * (len(self.PNG) + 8), "skippedRegistered": 1, "failed": 1},
+                "CLUB_BADGE": {"uploaded": 0, "bytes": 0, "skippedRegistered": 0, "failed": 0},
+            },
+        )
+
+    def test_admin_answer_of_another_shape_ends_with_two(self):
+        self.write_manifest(self.icons(28000001))
+        for answer in ({"message": "오류"}, [{"imageUrl": "http://cdn.test/1"}], ["28000001"]):
+            self.server.answer = answer
+            code, report, err = self.run_tool("--type", "PLAYER_ICON")
+            self.assertEqual((code, report), (2, None), answer)
+            self.assertIn("관리자", err)
+        self.assertEqual(self.server.puts, [])
+
+    def test_admin_answer_cut_short_ends_with_two(self):
+        self.write_manifest(self.icons(28000001))
+        self.server.cut_short = True
+        code, report, err = self.run_tool("--type", "PLAYER_ICON")
+        self.assertEqual((code, report), (2, None))
+        self.assertIn("관리자", err)
+        self.assertEqual(self.server.puts, [])
+
+    def test_id_that_is_not_an_integer_fails_only_that_item(self):
+        broken = [self.item("PLAYER_ICON", value, "player/icon/28000009.png") for value in ({"id": 1}, [28000009], "28000009", True)]
+        self.write_manifest(broken + self.icons(28000002))
+        code, report, _ = self.run_tool("--type", "PLAYER_ICON")
+        self.assertEqual(code, 1)
+        self.assertEqual([put["path"] for put in self.server.puts], ["/images/PLAYER_ICON/28000002"])
+        self.assertEqual(len(report["failed"]), 4)
+        self.assertTrue(all("정수" in entry["reason"] for entry in report["failed"]))
 
     def test_target_admin_is_announced_on_stderr(self):
         self.write_manifest(self.icons(28000001))

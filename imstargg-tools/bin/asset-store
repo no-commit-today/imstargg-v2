@@ -13,6 +13,7 @@
 """
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -76,9 +77,18 @@ def registered_ids(admin: str, image_type: str) -> set:
         raise Unusable(f"관리자가 등록 목록을 주지 않았다: 응답 {error.code} ({url})") from error
     except (urllib.error.URLError, OSError) as error:
         raise Unusable(f"관리자에 연결할 수 없다: {admin} ({getattr(error, 'reason', error)})") from error
+    except http.client.HTTPException as error:
+        raise Unusable(f"관리자의 응답이 중간에 끊겼다: {url} ({type(error).__name__})") from error
     except ValueError as error:
         raise Unusable(f"관리자의 응답이 JSON 이 아니다: {url}") from error
+    # 다른 서버가 그 주소에 떠 있거나 응답 모양이 바뀌었으면 여기서 멈춘다. 등록된 id 를 모른 채 올리지 않는다.
+    if not isinstance(rows, list) or not all(isinstance(row, dict) and is_id(row.get("brawlStarsId")) for row in rows):
+        raise Unusable(f"관리자의 등록 목록이 예상한 모양이 아니다: {url}")
     return {row["brawlStarsId"] for row in rows}
+
+
+def is_id(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def read_image(folder: str, stored_name) -> tuple:
@@ -118,8 +128,8 @@ def upload(admin: str, image_type: str, brawl_stars_id: int, data: bytes, name: 
             pass
     except urllib.error.HTTPError as error:
         raise ItemFailure(f"응답 {error.code}") from error
-    except (urllib.error.URLError, OSError) as error:
-        raise ItemFailure(f"요청 실패: {getattr(error, 'reason', error)}") from error
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
+        raise ItemFailure(f"요청 실패: {getattr(error, 'reason', None) or type(error).__name__}") from error
 
 
 def run(args) -> dict:
@@ -132,12 +142,12 @@ def run(args) -> dict:
     for candidate in candidates:
         image_type, brawl_stars_id = candidate["type"], candidate["brawlStarsId"]
         key = {"type": image_type, "brawlStarsId": brawl_stars_id}
-        if not args.overwrite and brawl_stars_id in registered[image_type]:
-            skipped_registered.append(key)
-            continue
         try:
-            if not isinstance(brawl_stars_id, int):
+            if not is_id(brawl_stars_id):
                 raise ItemFailure("brawlStarsId 가 정수가 아니다")
+            if not args.overwrite and brawl_stars_id in registered[image_type]:
+                skipped_registered.append(key)
+                continue
             data, name, content_type = read_image(args.folder, candidate["storedName"])
             if not args.dry_run:
                 upload(admin, image_type, brawl_stars_id, data, name, content_type)
@@ -145,10 +155,20 @@ def run(args) -> dict:
             failed.append({**key, "reason": str(failure)})
             continue
         uploaded.append({**key, "storedName": candidate["storedName"], "bytes": len(data)})
+    # 유형별 개수와 합계 바이트. 묶음은 항목이 많아 목록 대신 이것으로 확인받는다.
+    summary = {image_type: {"uploaded": 0, "bytes": 0, "skippedRegistered": 0, "failed": 0} for image_type in types}
+    for entry in uploaded:
+        summary[entry["type"]]["uploaded"] += 1
+        summary[entry["type"]]["bytes"] += entry["bytes"]
+    for entry in skipped_registered:
+        summary[entry["type"]]["skippedRegistered"] += 1
+    for entry in failed:
+        summary[entry["type"]]["failed"] += 1
     return {
         "admin": admin,
         "dryRun": args.dry_run,
         "types": types,
+        "summary": summary,  # --dry-run 이면 uploaded 는 올릴 것의 개수다
         "uploaded": uploaded,  # --dry-run 이면 올릴 것
         "skippedRegistered": skipped_registered,
         "skippedOtherTypes": skipped_other_types,
