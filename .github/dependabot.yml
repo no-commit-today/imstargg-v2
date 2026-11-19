@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # 백엔드 Dockerfile 의 베이스 이미지(eclipse-temurin, 태그 + digest 고정)
+  - package-ecosystem: docker
+    directory: /imstargg-backend
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      # 업무 시간(09~18시 KST) 밖에 PR 이 열리도록 한다
+      time: "19:00"
+      timezone: Asia/Seoul
+    ignore:
+      # Java major 업그레이드는 gradle.properties 의 javaVersion 과 함께 직접 올린다
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
+    groups:
+      # builder(jdk) 와 runtime(jre) 을 한 PR 로 함께 올린다
+      temurin:
+        patterns: ["eclipse-temurin"]
+    commit-message:
+      prefix: chore(backend)
