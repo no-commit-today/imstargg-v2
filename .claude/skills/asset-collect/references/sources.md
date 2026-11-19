@@ -220,7 +220,7 @@
 
 ### 7.2 결과물
 
-`fetch` 는 메인 체크아웃의 `imstargg-tools/.assets/{날짜}-{slug}/` 에 쓴다. 워크트리에서 실행해도 같다. git 에서 무시하는 폴더다.
+`fetch` 는 메인 체크아웃 루트의 `.assets/{날짜}-{slug}/` 에 쓴다. 워크트리에서 실행해도 같다. 폴더 안의 `.gitignore` 가 폴더 전체를 git 에서 뺀다.
 
 같은 날짜와 slug 로 다시 받으면 같은 이름의 파일과 `manifest.json` 을 덮어쓴다. `--dry-run` 의 `folderExists` 가 그 폴더가 이미 있는지 알려 준다. `--dry-run` 은 받기 전에 파일의 머리만 읽어 형식·가로·세로·바이트 수를 보여 준다.
 

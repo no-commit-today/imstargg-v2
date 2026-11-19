@@ -648,7 +648,7 @@ def output_root(explicit: str | None) -> str:
     except (OSError, subprocess.CalledProcessError) as error:
         raise Failure("메인 체크아웃을 찾지 못했다. --out 으로 폴더를 준다.") from error
     # 워크트리에서도 메인 체크아웃의 폴더를 쓴다. 워크트리가 지워져도 남는다.
-    return os.path.join(os.path.dirname(common), "imstargg-tools", ".assets")
+    return os.path.join(os.path.dirname(common), ".assets")
 
 
 def ensure_ignored(root: str) -> None:
@@ -785,7 +785,7 @@ def parser() -> argparse.ArgumentParser:
 
     get = commands.add_parser("fetch", help="확인받은 계획대로 내려받고 manifest.json 을 쓴다")
     get.add_argument("plan", help="계획 JSON 파일. 형식은 references/sources.md")
-    get.add_argument("--out", help="결과물의 뿌리 폴더. 기본은 메인 체크아웃의 imstargg-tools/.assets")
+    get.add_argument("--out", help="결과물의 뿌리 폴더. 기본은 메인 체크아웃 루트의 .assets")
     get.add_argument("--dry-run", action="store_true", help="받지 않고 받을 것과 둘 곳만 보인다")
     return root
 
