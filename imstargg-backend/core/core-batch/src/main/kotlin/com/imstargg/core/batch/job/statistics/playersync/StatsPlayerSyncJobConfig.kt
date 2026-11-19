@@ -140,7 +140,7 @@ class StatsPlayerSyncJobConfig(
     @StepScope
     fun <T : BaseStatsBattleEntity> teamPlayerProcessor() =
         ItemProcessor<T, List<StatsBattleEntityTeamPlayer>> { battle ->
-            battle.teams.flatten()
+            battle.requireTeams().flatten()
         }
 
     @Bean

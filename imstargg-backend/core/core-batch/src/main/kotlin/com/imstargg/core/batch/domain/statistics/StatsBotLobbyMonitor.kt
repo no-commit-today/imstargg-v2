@@ -39,7 +39,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattleEntity> {
 
     override fun record(battle: StatsRankBattleEntity) {
         if (!StatsBotBattlePolicy.appliesTo(battle)) return
-        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return
+        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.requireTeams().map { it.size }) ?: return
         val tally = tallies[type] ?: return
         val first = battle.battleRank == 1
         if (StatsBotBattlePolicy.isBotLobby(battle)) {

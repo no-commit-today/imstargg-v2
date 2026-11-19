@@ -332,7 +332,9 @@ create table if not exists stats_rank_battle
     type                       varchar(65)   not null,
     player_brawlstars_tag      varchar(45)   not null,
     battle_rank                int           not null,
-    teams                      jsonb         not null,
+    teams                      jsonb         null,
+    event_mode                 varchar(65)   not null default '',
+    trophy_change              int           not null default 0,
     created_at                 timestamptz   not null default now(),
     updated_at                 timestamptz   not null default now(),
     primary key (stats_rank_battle_id, battle_date)
@@ -342,6 +344,34 @@ create unique index if not exists uk_stats_rank_battle__battle_date_battle_key
 create index if not exists ix_stats_rank_battle__battle_date_event
     on stats_rank_battle (battle_date, event_brawlstars_id);
 create table if not exists stats_rank_battle_default partition of stats_rank_battle default;
+
+-- stats_rank_battle_team_player table (파티셔닝: battle_date 기준, 헤더와 같은 날짜에 파티션을 둔다)
+-- 역할: 순위형 통계 전투의 팀원 (한 자리 한 행). 헤더의 teams 문서를 대신한다
+create table if not exists stats_rank_battle_team_player
+(
+    battle_date                  date         not null,
+    stats_rank_battle_id         bigint       not null,
+    team_idx                     int          not null,
+    player_idx                   int          not null,
+    brawlstars_tag               varchar(45)  not null,
+    name                         varchar(105) not null,
+    brawler_brawlstars_id        bigint       not null,
+    brawler_name                 varchar(65)  not null default '',
+    brawler_power                int          not null,
+    brawler_trophies             int          not null,
+    brawler_trophy_change        int          not null default 0,
+    stats_kills                  int          not null default 0,
+    stats_deaths                 int          not null default 0,
+    stats_damage_dealt           int          not null default 0,
+    stats_healing                int          not null default 0,
+    stats_damage_taken           int          not null default 0,
+    stats_mode_stat_type         varchar(45)  not null default '',
+    stats_mode_stat_value        int          not null default 0,
+    banned_brawler_brawlstars_id bigint       not null default 0,
+    banned_brawler_name          varchar(65)  not null default '',
+    primary key (battle_date, stats_rank_battle_id, team_idx, player_idx)
+) partition by range (battle_date);
+create table if not exists stats_rank_battle_team_player_default partition of stats_rank_battle_team_player default;
 
 -- stats_result_battle table (파티셔닝: battle_date 기준, 보관 기간 45일(PartitionManageJobConfig.RETENTION_DAYS, 패치일 등록 기한 30일보다 길게))
 -- 역할: 배틀 결과 통계 데이터 (배틀 단위)
@@ -359,7 +389,10 @@ create table if not exists stats_result_battle
     result                     varchar(25)   not null,
     star_player_brawlstars_tag varchar(45)   null,
     player_brawlstars_tag      varchar(45)   not null,
-    teams                      jsonb         not null,
+    teams                      jsonb         null,
+    event_mode                 varchar(65)   not null default '',
+    trophy_change              int           not null default 0,
+    duration                   int           not null default 0,
     created_at                 timestamptz   not null default now(),
     updated_at                 timestamptz   not null default now(),
     primary key (stats_result_battle_id, battle_date)
@@ -369,6 +402,34 @@ create unique index if not exists uk_stats_result_battle__battle_date_battle_key
 create index if not exists ix_stats_result_battle__battle_date_event
     on stats_result_battle (battle_date, event_brawlstars_id);
 create table if not exists stats_result_battle_default partition of stats_result_battle default;
+
+-- stats_result_battle_team_player table (파티셔닝: battle_date 기준, 헤더와 같은 날짜에 파티션을 둔다)
+-- 역할: 결과형 통계 전투의 팀원 (한 자리 한 행). 헤더의 teams 문서를 대신한다
+create table if not exists stats_result_battle_team_player
+(
+    battle_date                  date         not null,
+    stats_result_battle_id       bigint       not null,
+    team_idx                     int          not null,
+    player_idx                   int          not null,
+    brawlstars_tag               varchar(45)  not null,
+    name                         varchar(105) not null,
+    brawler_brawlstars_id        bigint       not null,
+    brawler_name                 varchar(65)  not null default '',
+    brawler_power                int          not null,
+    brawler_trophies             int          not null,
+    brawler_trophy_change        int          not null default 0,
+    stats_kills                  int          not null default 0,
+    stats_deaths                 int          not null default 0,
+    stats_damage_dealt           int          not null default 0,
+    stats_healing                int          not null default 0,
+    stats_damage_taken           int          not null default 0,
+    stats_mode_stat_type         varchar(45)  not null default '',
+    stats_mode_stat_value        int          not null default 0,
+    banned_brawler_brawlstars_id bigint       not null default 0,
+    banned_brawler_name          varchar(65)  not null default '',
+    primary key (battle_date, stats_result_battle_id, team_idx, player_idx)
+) partition by range (battle_date);
+create table if not exists stats_result_battle_team_player_default partition of stats_result_battle_team_player default;
 -- 파티션 관리: partition-manage.sql 참조
 
 create table if not exists stats_player

@@ -33,9 +33,11 @@ class StatsRankBattleEntity(
     mode: String,
     type: String,
     playerBrawlStarsTag: String,
-    teams: List<List<StatsBattleEntityTeamPlayer>>,
+    teams: List<List<StatsBattleEntityTeamPlayer>>?,
     @Column(name = "battle_rank", updatable = false, nullable = false)
     val battleRank: Int,
+    eventMode: String = "",
+    trophyChange: Int = 0,
 ) : BaseStatsBattleEntity(
         battleKey = battleKey,
         battleAt = battleAt,
@@ -46,6 +48,8 @@ class StatsRankBattleEntity(
         type = type,
         playerBrawlStarsTag = playerBrawlStarsTag,
         teams = teams,
+        eventMode = eventMode,
+        trophyChange = trophyChange,
     ) {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

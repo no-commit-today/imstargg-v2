@@ -132,7 +132,7 @@ class StatsBattleAggregateApplierTest(
                 statsResultBattleRepository
                     .findAll()
                     .single()
-                    .teams
+                    .requireTeams()
                     .flatten()
                     .associate { it.brawlStarsTag to it.brawler.name }
             assertThat(brawlerNames["#A1"]).isEqualTo("")

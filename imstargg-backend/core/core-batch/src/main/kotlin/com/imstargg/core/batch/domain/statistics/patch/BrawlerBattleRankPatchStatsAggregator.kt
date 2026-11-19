@@ -29,7 +29,7 @@ class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBatt
     private val rankCounts = mutableMapOf<BrawlerEventBattleStatsKey, LongArray>()
 
     override fun aggregate(battle: StatsRankBattleEntity) {
-        if (StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) == null) return
+        if (StatsEventModeType.find(BattleEventModeResultType.RANK, battle.requireTeams().map { it.size }) == null) return
         if (StatsBotBattlePolicy.isBotLobby(battle)) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
 

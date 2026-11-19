@@ -47,7 +47,7 @@ class StatsBotLobbyMonitorTest {
         monitor.record(
             showdown(
                 StatsEventModeType.DUO_SHOWDOWN,
-                botDuo(1).teams.map { team -> team.map { it.brawler.trophies } },
+                botDuo(1).requireTeams().map { team -> team.map { it.brawler.trophies } },
                 type = "soloRanked",
             ),
         )

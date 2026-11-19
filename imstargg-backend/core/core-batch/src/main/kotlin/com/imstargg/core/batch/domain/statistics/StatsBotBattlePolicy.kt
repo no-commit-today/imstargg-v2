@@ -126,7 +126,7 @@ object StatsBotBattlePolicy {
 
     private fun resultTeams(battle: StatsResultBattleEntity): ResultTeams? {
         if (!isTrophyBattle(battle)) return null
-        StatsEventModeType.find(BattleEventModeResultType.RESULT, battle.teams.map { it.size }) ?: return null
+        StatsEventModeType.find(BattleEventModeResultType.RESULT, battle.requireTeams().map { it.size }) ?: return null
         if (!hasSingleCollectorSlot(battle)) return null
         return ResultTeams(
             collector = battle.playerTeams().single(),
@@ -136,7 +136,7 @@ object StatsBotBattlePolicy {
 
     private fun rankLobby(battle: StatsRankBattleEntity): RankLobby? {
         if (!isTrophyBattle(battle)) return null
-        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return null
+        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.requireTeams().map { it.size }) ?: return null
         val threshold =
             when (type) {
                 StatsEventModeType.SOLO_SHOWDOWN -> SOLO_SHOWDOWN_CLUSTER_THRESHOLD
@@ -154,5 +154,5 @@ object StatsBotBattlePolicy {
     /** 수집자 팀이 정확히 한 팀이고, 전 슬롯 중 수집자 태그가 정확히 하나다. */
     private fun hasSingleCollectorSlot(battle: BaseStatsBattleEntity): Boolean =
         battle.playerTeams().size == 1 &&
-            battle.teams.flatten().count { it.brawlStarsTag == battle.playerBrawlStarsTag } == 1
+            battle.requireTeams().flatten().count { it.brawlStarsTag == battle.playerBrawlStarsTag } == 1
 }

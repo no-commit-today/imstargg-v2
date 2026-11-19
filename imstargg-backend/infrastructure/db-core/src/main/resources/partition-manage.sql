@@ -24,7 +24,8 @@ DECLARE
     bound_date date;
     part_name text;
     tbl_name text;
-    tbl_names text[] := ARRAY['stats_rank_battle', 'stats_result_battle'];
+    -- 순서: 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 (worker 의 쓰기와 같은 순서로 락을 잡는다)
+    tbl_names text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
 BEGIN
     WHILE i <= days_ahead LOOP
         target_date := base_date + i;
@@ -82,6 +83,8 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     cutoff_date date := base_date - retention_days;
+    -- 순서: 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 (worker 의 쓰기와 같은 순서로 락을 잡는다)
+    parent_names text[] := ARRAY['stats_rank_battle', 'stats_rank_battle_team_player', 'stats_result_battle', 'stats_result_battle_team_player'];
     rec record;
 BEGIN
     FOR rec IN
@@ -89,9 +92,10 @@ BEGIN
         FROM pg_inherits i
         JOIN pg_class c ON c.oid = i.inhrelid
         JOIN pg_class p ON p.oid = i.inhparent
-        WHERE p.relname IN ('stats_rank_battle', 'stats_result_battle')
+        WHERE p.relname = ANY (parent_names)
           AND c.relname ~ '_p_\d{8}$'
           AND to_date(substring(c.relname from '_p_(\d{8})$'), 'YYYYMMDD') < cutoff_date
+        ORDER BY array_position(parent_names, p.relname::text), c.relname
     LOOP
         EXECUTE format('ALTER TABLE %I DETACH PARTITION %I', rec.parent_name, rec.partition_name);
         EXECUTE format('DROP TABLE %I', rec.partition_name);

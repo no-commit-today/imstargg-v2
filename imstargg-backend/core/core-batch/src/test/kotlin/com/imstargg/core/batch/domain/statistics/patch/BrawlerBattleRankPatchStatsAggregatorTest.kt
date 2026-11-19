@@ -51,7 +51,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
 
     @Test
     fun `쇼다운 구성이면 모드 ID 와 관계없이 집계한다`() {
-        val teams = showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + List(9) { listOf(2100) }).teams
+        val teams = showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + List(9) { listOf(2100) }).requireTeams()
 
         assertThat(aggregate(statsRankBattle(teams = teams, eventModeBrawlStarsId = 999))).isNotEmpty()
     }
