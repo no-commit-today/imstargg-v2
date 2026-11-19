@@ -1,0 +1,130 @@
+package com.imstargg.core.admin.application
+
+import com.imstargg.CoreAdminContextTest
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
+import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
+import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.ninjasquad.springmockk.MockkBean
+import io.mockk.every
+import io.mockk.verify
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+
+@AutoConfigureMockMvc
+class ImageServiceTest
+    @Autowired
+    constructor(
+        private val sut: ImageService,
+        private val imageJpaRepository: BrawlStarsImageJpaRepository,
+        private val cleanUp: CleanUp,
+    ) : CoreAdminContextTest() {
+        @MockkBean(relaxed = true)
+        private lateinit var imageStorageService: ImageStorageService
+
+        @AfterEach
+        fun tearDown() {
+            cleanUp.all()
+        }
+
+        @Test
+        fun `올리면 유형의 키로 저장하고 행을 만든다`() {
+            // when
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+
+            // then
+            verify(exactly = 1) { imageStorageService.upload("player/icon/28000001.png", any(), "image/png") }
+            val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.PLAYER_ICON, 28000001L)
+            assertThat(row?.storedName).isEqualTo("player/icon/28000001.png")
+        }
+
+        @Test
+        fun `같은 id 를 다시 올리면 행이 하나로 남는다`() {
+            // when
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+
+            // then
+            assertThat(imageJpaRepository.findAll()).hasSize(1)
+        }
+
+        @Test
+        fun `확장자가 바뀌면 옛 파일을 지운다`() {
+            // given
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+
+            // when
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("webp"))
+
+            // then
+            verify(exactly = 1) { imageStorageService.delete("player/icon/28000001.png") }
+            val rows = imageJpaRepository.findAll()
+            assertThat(rows.map { it.storedName }).containsExactly("player/icon/28000001.webp")
+        }
+
+        @Test
+        fun `확장자가 같으면 지우지 않는다`() {
+            // when
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+
+            // then
+            verify(exactly = 0) { imageStorageService.delete(any()) }
+        }
+
+        @Test
+        fun `스토리지가 실패하면 행을 만들지 않는다`() {
+            // given
+            every { imageStorageService.upload(any(), any(), any()) } throws IllegalStateException("storage down")
+
+            // when & then
+            assertThatThrownBy { sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png")) }
+                .isInstanceOf(IllegalStateException::class.java)
+            assertThat(imageJpaRepository.findAll()).isEmpty()
+        }
+
+        @Test
+        fun `옛 파일 지우기가 실패해도 등록은 성공한다`() {
+            // given
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            every { imageStorageService.delete(any()) } throws IllegalStateException("storage down")
+
+            // when
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("webp"))
+
+            // then
+            val rows = imageJpaRepository.findAll()
+            assertThat(rows.map { it.storedName }).containsExactly("player/icon/28000001.webp")
+        }
+
+        @Test
+        fun `등록 목록은 그 유형만 id 순으로 준다`() {
+            // given
+            imageJpaRepository.save(
+                BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000002L, "player/icon/28000002.png"),
+            )
+            imageJpaRepository.save(
+                BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000001L, "player/icon/28000001.png"),
+            )
+            imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.GADGET, 28000001L, "gadget/28000001.webp"))
+
+            // when
+            val result = sut.findAll(BrawlStarsImageType.PLAYER_ICON)
+
+            // then
+            assertThat(result.map { it.brawlStarsId }).containsExactly(28000001L, 28000002L)
+            assertThat(result.first().imageUrl)
+                .isEqualTo("http://localhost:4566/imstargg-images-local/player/icon/28000001.png")
+        }
+
+        private fun image(ext: String) =
+            ImageUpdate(
+                inputStream = byteArrayOf(1, 2, 3).inputStream(),
+                contentType = "image/$ext",
+                ext = ext,
+            )
+    }
