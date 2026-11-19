@@ -18,6 +18,7 @@ export function toRankingPlayer(dto: RankingPlayerResponse): RankingPlayer {
     name: dto.name,
     nameColor: dto.nameColor,
     iconId: dto.iconId,
+    iconImageUrl: dto.iconImageUrl ?? null,
     clubName: dto.clubName,
   };
 }
@@ -49,6 +50,7 @@ export function toClubRanking(dto: ClubRankingResponse): ClubRanking {
     tag: dto.tag,
     name: dto.name,
     badgeId: dto.badgeId,
+    badgeImageUrl: dto.badgeImageUrl ?? null,
     trophies: dto.trophies,
     rank: dto.rank,
     memberCount: dto.memberCount,

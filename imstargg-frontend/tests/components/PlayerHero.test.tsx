@@ -10,6 +10,7 @@ const player: Player = {
   name: "惡鬼滅殺",
   nameColor: null,
   iconId: 28000010,
+  iconImageUrl: null,
   trophies: 34679,
   highestTrophies: 34679,
   expLevel: 150,
@@ -35,6 +36,23 @@ describe("PlayerHero", () => {
     expect(screen.getByText("7,286")).toBeInTheDocument();
     expect(screen.getByText("505")).toBeInTheDocument();
     expect(screen.getByText(/SJCE/)).toBeInTheDocument();
+  });
+
+  it("아이콘 주소가 있으면 아이콘 이미지를 그린다", () => {
+    const withIcon: Player = {
+      ...player,
+      iconImageUrl: "https://cdn.test/player/icon/28000010.png",
+    };
+    render(wrap(<PlayerHero player={withIcon} />));
+    const icons = screen.getAllByAltText(withIcon.name);
+    expect(icons.length).toBeGreaterThanOrEqual(1);
+    expect(icons[0]).toHaveAttribute("src", "https://cdn.test/player/icon/28000010.png");
+  });
+
+  it("아이콘 주소가 없으면 이름 첫 글자를 그린다", () => {
+    render(wrap(<PlayerHero player={player} />));
+    expect(screen.queryByAltText(player.name)).not.toBeInTheDocument();
+    expect(screen.getAllByText("惡").length).toBeGreaterThanOrEqual(1);
   });
 
   it("club null 이면 '소속 클럽 없음' 을 노출한다", () => {

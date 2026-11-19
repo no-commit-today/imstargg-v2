@@ -5,6 +5,7 @@ export interface RankingPlayer {
   name: string;
   nameColor: string | null;
   iconId: number;
+  iconImageUrl: string | null;
   clubName: string;
 }
 
@@ -30,6 +31,7 @@ export interface ClubRanking {
   tag: string;
   name: string;
   badgeId: number;
+  badgeImageUrl: string | null;
   trophies: number;
   rank: number;
   memberCount: number;

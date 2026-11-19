@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { Club } from "@/domain/club/types";
 import type { ClubType } from "@/api/types";
+import { ClubBadge } from "@/components/primitives/ClubBadge";
 import { RenewalButton } from "@/components/shared/RenewalButton";
 import { RenewalStatus } from "@/components/shared/RenewalStatus";
 import { formatNumber } from "@/lib/format";
@@ -25,14 +26,7 @@ export function ClubHeader({ club, tag }: { club: Club; tag: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-[180px_1fr_240px] bg-[linear-gradient(135deg,#2A2E38,#1A1D24)] text-white">
         <div className="flex flex-col items-center justify-center gap-2 p-7 border-r border-white/5">
           <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#FFC60A,#FF8A1F)] shadow-[0_6px_20px_rgba(255,198,10,0.4)]">
-            <Image
-              src="/assets/icon_club_league_masters.webp"
-              alt=""
-              width={64}
-              height={64}
-              unoptimized
-              className="h-16 w-16"
-            />
+            <ClubBadge imageUrl={club.badgeImageUrl} size={64} className="h-16 w-16" />
           </div>
           <div className="font-mono text-xs text-white/70">{club.tag}</div>
         </div>

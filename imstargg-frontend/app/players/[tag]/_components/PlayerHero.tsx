@@ -21,8 +21,18 @@ export function PlayerHero({ player }: { player: Player }) {
   return (
     <Card className="flex flex-col gap-5 p-6 sm:p-7">
       <header className="flex items-center gap-4 sm:gap-6">
-        <PlayerAvatar name={player.name} size={64} className="sm:hidden" />
-        <PlayerAvatar name={player.name} size={80} className="hidden sm:flex" />
+        <PlayerAvatar
+          name={player.name}
+          imageUrl={player.iconImageUrl}
+          size={64}
+          className="sm:hidden"
+        />
+        <PlayerAvatar
+          name={player.name}
+          imageUrl={player.iconImageUrl}
+          size={80}
+          className="hidden sm:flex"
+        />
         <div className="min-w-0 flex-1">
           <h1
             className="flex items-center gap-2 text-2xl font-bold sm:text-3xl"
