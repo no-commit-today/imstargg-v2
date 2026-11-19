@@ -93,7 +93,8 @@ BRAWLIFY_PATHS = {
     "clubBadge": "club-badges/regular/{id}.png",
 }
 
-ALLOWED_HOSTS = {FANKIT_CDN_HOST, "cdn.brawlify.com"}
+BRAWLIFY_CDN_HOST = "cdn.brawlify.com"
+ALLOWED_HOSTS = {FANKIT_CDN_HOST, BRAWLIFY_CDN_HOST}
 
 
 class Failure(Exception):
@@ -715,7 +716,14 @@ def download_url(image: dict) -> DownloadTarget:
         )
     if parsed.hostname == FANKIT_CDN_HOST:
         return DownloadTarget(urllib.parse.urlunparse(parsed._replace(query=FANKIT_DOWNLOAD_QUERY)), "webp")
+    if parsed.hostname == BRAWLIFY_CDN_HOST:
+        return DownloadTarget(image["url"], "png")
     return DownloadTarget(image["url"], None)
+
+
+# Brawlify 의 CDN 은 Accept 에 webp 가 있으면 png 를 더 작을 때 손실 압축 webp 로 바꿔 준다.
+def accept_header(fixed_extension: str | None) -> str:
+    return "image/png" if fixed_extension == "png" else "image/webp,image/png,image/*"
 
 
 def main_checkout_root() -> str:
@@ -804,7 +812,7 @@ def load_image(url: str | None, exported_file: str | None, kept: str | None, fix
         os.remove(kept)
         kept, data = None, None
     if data is None:
-        status, _, data = http(url, accept="image/webp,image/png,image/*")
+        status, _, data = http(url, accept=accept_header(fixed_extension))
         if status != 200:
             raise Failure(f"응답 {status}: {url}")
     extension = expected_format(data, fixed_extension)

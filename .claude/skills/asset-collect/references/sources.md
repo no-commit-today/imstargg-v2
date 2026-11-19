@@ -131,7 +131,9 @@
 
 ## 5. Brawlify CDN
 
-`https://cdn.brawlify.com/{폴더}/{id}.png`. id 만 알면 받는다. png 로만 온다.
+`https://cdn.brawlify.com/{폴더}/{id}.png`. id 만 알면 받는다. png 로만 받는다.
+
+이 CDN 은 webp 를 받겠다는 요청(`Accept: image/webp`)에는 png 를 손실 압축 webp 로 바꿔 준다(webp 가 더 작을 때만). 그래서 `fetch` 는 png 만 달라고 하고, 그래도 png 가 아닌 것이 오면 받지 않고 `failed` 에 적는다. png 도 CDN 이 무손실로 다시 압축해 두므로 같은 그림의 바이트 수가 요청한 때에 따라 다르다. `plan` 의 합계 바이트는 어림값이다.
 
 | 대상 | 폴더 | 크기 |
 |---|---|---|

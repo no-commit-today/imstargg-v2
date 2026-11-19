@@ -47,9 +47,9 @@ class DownloadUrlTest(unittest.TestCase):
         self.assertEqual(target.url, "https://media.ffycdn.net/eu/supercell/abc.png?format=webp")
         self.assertEqual(target.fixed_extension, "webp")
 
-    def test_brawlify_is_fetched_as_is(self):
+    def test_brawlify_is_fetched_as_is_and_only_as_png(self):
         source = "https://cdn.brawlify.com/maps/regular/15001048.png"
-        self.assertEqual(asset.download_url({"url": source}), asset.DownloadTarget(source, None))
+        self.assertEqual(asset.download_url({"url": source}), asset.DownloadTarget(source, "png"))
 
     def test_other_host_needs_explicit_consent(self):
         with self.assertRaises(asset.Failure):
@@ -557,6 +557,51 @@ class FetchResumeTest(unittest.TestCase):
             with mock.patch.object(asset, "http", side_effect=self.fake_http(set(), calls)):
                 asset.fetch(self.args(plan, out))
             self.assertEqual(len(calls), 1)
+            with open(os.path.join(folder, "1.png"), "rb") as handle:
+                self.assertEqual(handle.read(), self.PNG)
+
+    LOSSY_WEBP = webp(b"VP8 ", b"\x00\x00\x00\x9d\x01\x2a" + struct.pack("<HH", 200, 200))
+
+    def test_brawlify_is_not_offered_webp(self):
+        with tempfile.TemporaryDirectory() as parent:
+            plan, out, accepts = self.write_plan(parent, [1]), os.path.join(parent, "out"), []
+
+            def call(url: str, *, accept=None, **_):
+                accepts.append(accept)
+                return 200, {}, self.PNG
+
+            with mock.patch.object(asset, "http", side_effect=call):
+                asset.fetch(self.args(plan, out))
+            self.assertEqual(len(accepts), 1)
+            self.assertNotIn("webp", accepts[0] or "")
+
+    def test_brawlify_answer_converted_to_webp_is_recorded_as_failed(self):
+        with tempfile.TemporaryDirectory() as parent:
+            plan, out = self.write_plan(parent, [1, 2]), os.path.join(parent, "out")
+
+            def call(url: str, **_):
+                return 200, {}, self.LOSSY_WEBP if url.endswith("/2.png") else self.PNG
+
+            with mock.patch.object(asset, "http", side_effect=call):
+                manifest = asset.fetch(self.args(plan, out))
+            self.assertEqual([item["brawlStarsId"] for item in manifest["items"]], [1])
+            self.assertEqual([failed["brawlStarsId"] for failed in manifest["failed"]], [2])
+            self.assertIn("webp", manifest["failed"][0]["reason"])
+            self.assertEqual(os.listdir(os.path.join(manifest["folder"], "player", "icon")), ["1.png"])
+
+    def test_webp_left_by_an_earlier_fetch_is_not_taken_for_the_png(self):
+        with tempfile.TemporaryDirectory() as parent:
+            plan, out, calls = self.write_plan(parent, [1]), os.path.join(parent, "out"), []
+            folder = os.path.join(out, "2026-01-01-icons", "player", "icon")
+            os.makedirs(folder)
+            with open(os.path.join(folder, "1.webp"), "wb") as handle:
+                handle.write(self.LOSSY_WEBP)
+            with mock.patch.object(asset, "http", side_effect=self.fake_http(set(), calls)):
+                manifest = asset.fetch(self.args(plan, out))
+            self.assertEqual(calls, ["https://cdn.brawlify.com/profile-icons/regular/1.png"])
+            self.assertEqual(manifest["failed"], [])
+            image = manifest["items"][0]["image"]
+            self.assertEqual((image["storedName"], image["format"]), ("player/icon/1.png", "png"))
             with open(os.path.join(folder, "1.png"), "rb") as handle:
                 self.assertEqual(handle.read(), self.PNG)
 
