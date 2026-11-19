@@ -57,6 +57,8 @@
 - `characters` 에서 브롤러는 `Type` 이 `Hero` 이고 `IconExportName` 이 `hero_icon_` 으로 시작하는 행이다.
 - `cards` 의 `Target` 이 브롤러 행의 이름이다. `MetaType` 은 4 스타파워, 5 가젯, 6 하이퍼차지, 13·15·16 버피(가젯·스타파워·하이퍼차지)다.
 - 모드는 우리 시스템과 공식 API 가 `modeId` 를 쓴다. 게임 CSV 와 Brawlify 의 모드 id 는 `modeId + 48000000` 이다.
+- 이름으로 찾을 때는 이름 전체가 같아야 맞는다(대소문자와 띄어쓰기는 가리지 않는다). 일부만 맞는 것은 `candidates` 에 나온다. 거기서 id 를 골라 다시 찾는다.
+- `lookup event` 의 `disabled` 는 게임 데이터에서 그 맵이 꺼져 있다는 표시다. 이름을 채우는 데는 상관없다.
 - 응답의 `gameDataGeneratedAt` 이 데이터의 시점이다. 그 뒤에 게임에 추가된 것은 없다. 2026-11-19 에 본 시점은 2026-10-03 이었고, 그 뒤에 나온 브롤러 셋이 빠져 있었다.
 - `lockedInGameData` 는 그 시점에 잠겨 있었다는 뜻이다. 지금 출시됐는지는 우리 공개 API 나 알림으로 판단한다.
 
@@ -81,7 +83,7 @@
 - 브롤러의 것은 `--brawler` 로 거른다. 값은 팬 키트의 표기다(`Vince`, `Thunder Frogs`, `8-Bit`). 틀리면 스크립트가 비슷한 값을 알려 준다.
 - 유형은 `--type` 으로 거른다. 자주 쓰는 값: `Brawler Portraits`, `Gadgets`, `Star Powers`, `Hypercharge`, `Gears`, `Buffies`, `Player Icons`, `Icons & Buttons`.
 - 필터에 걸리지 않으면 `--q` 로 제목을 찾는다. 새로 올라온 파일은 필터 값이 비어 있을 때가 있다.
-- 모드 아이콘과 기어는 브롤러 필터에 걸리지 않는다. 게임 CSV 의 `iconExportName` 에서 앞머리(`event_icon_`, `icon_gear_`)를 뗀 낱말로 `--q` 를 쓴다(`event_icon_hide_seek` → `--q hide_seek`). 안 나오면 영어 이름의 낱말로 한 번 더 찾는다.
+- 모드 아이콘과 기어는 브롤러 필터에 걸리지 않는다. 게임 CSV 의 `iconExportName` 에서 앞머리(`event_icon_`, `icon_gear_`)를 뗀 낱말로 `--q` 를 쓴다(`event_icon_hide_seek` → `--q hide_seek`). 안 나오면 영어 이름에서 가장 덜 흔한 낱말로 찾는다. 세 번 찾아 안 나오면 팬 키트에 없다고 본다.
 
 ### 4.2 제목 읽기
 
@@ -96,6 +98,7 @@
 | 모드 아이콘 | `event_icon_cooking`, `icon_game_mode_dodge_ball`, `icon_hide_seek`, `game_mode_uno_icon` |
 
 - **초상화가 여럿이면** 가로로 긴 것을 고른다. 운영 중인 초상화가 그 비율이다(1280×730 안팎). 정사각형 `FULL` 과 `clean` 은 다른 용도다. 후보를 모두 표에 올리고 고른 이유를 적는다.
+- **모드 아이콘·기어의 후보**는 제목에 게임 아이콘 이름의 낱말이 들어 있으면 그것으로 정한다. 영어 이름의 낱말로만 찾은 후보는 Brawlify 의 같은 id 그림과 견준다(아래 3번의 방법). 견주지 못했으면 id 로 받는 Brawlify 것을 `image` 로 하고, 팬 키트 후보를 "확인 필요"에 적는다.
 - **번호와 id 의 대응**은 다음 순서로 정한다.
   1. 게임 CSV 의 `iconExportName` 끝 번호가 제목의 번호와 같으면 그 id 다(`icon_item_vince_1` ↔ `gadget_vince_1`).
   2. 스타파워는 `iconExportName` 이 없다. id 가 작은 것이 1번이라고 보되 "확인 필요"에 적는다.
@@ -205,12 +208,12 @@
 }
 ```
 
-- `slug`: 결과물 폴더의 이름이 된다. 대상의 영어 이름이나 `종류-id` 를 소문자와 하이픈으로 적는다(`thunder-frogs`, `event-15001048`, `mode-83`).
-- `notes`: id 를 몰라 `items` 에 넣지 못한 것을 글로 적는다. `manifest.json` 에 그대로 남는다.
+- `slug`: 결과물 폴더의 이름이 된다. 대상의 영어 이름이나 `종류-id` 를 소문자와 하이픈으로 적는다(`thunder-frogs`, `event-15001048`, `mode-83`). 요청 하나에 계획 하나를 쓰고, 대상이 여럿이면 하이픈으로 잇는다.
+- `notes`: id 를 몰라 `items` 에 넣지 못한 것과, 요청에는 없지만 찾는 길에 본 빈 곳을 글로 적는다. `manifest.json` 에 그대로 남는다.
 
 - `kind`: `brawler`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
 - `brawlStarsId`: 공식 API 의 id. `eventMode` 는 `modeId`, 버피는 브롤러 id, `eventMap` 은 이벤트 id 다.
-- `nameSources` 의 값: `game-csv`, `registered`, 그 밖에는 출처 이름.
+- `nameSources` 의 값: `game-csv`, `registered`, 그 밖에는 출처 이름. 등록된 값과 게임 CSV 가 같으면 `game-csv` 를 적는다.
 - `image` 는 이름만 찾을 때 뺀다. 이벤트는 이름(`event`)과 맵 이미지(`eventMap`)를 두 항목으로 나눈다. 허용 목록(팬 키트 CDN, Brawlify CDN) 밖의 주소는 `"allowOtherHost": true` 가 있어야 받는다.
 - `image.title` 은 팬 키트의 제목이다. Brawlify 것은 뺀다.
 - 화면에서 이미 받은 파일은 `image.url` 대신 `image.file` 에 경로를 적는다(4.3).

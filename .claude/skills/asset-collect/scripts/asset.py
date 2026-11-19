@@ -191,7 +191,7 @@ def lookup_brawler(game: GameData, query: str) -> dict:
         ]
         matches.sort(key=lambda row: row["id"])
     if not matches:
-        return not_found(game, "brawler", query)
+        return not_found(game, "brawler", query, candidates(game, brawlers, query))
     row = matches[0]
     items = []
     for card in game.table("csv_logic/cards").values():
@@ -269,7 +269,7 @@ def lookup_mode(game: GameData, query: str) -> dict:
             if key in {normalized(row.get("Name")), *(normalized(n) for n in game.names(row.get("TID")).values())}
         ]
     if not matches:
-        return not_found(game, "mode", query)
+        return not_found(game, "mode", query, candidates(game, modes, query, lambda row: row["id"] - MODE_ID_OFFSET))
     event_ids = sorted(
         row["id"]
         for row in game.table("csv_logic/locations").values()
@@ -294,7 +294,7 @@ def lookup_event(game: GameData, query: str) -> dict:
         key = normalized(query)
         matches = [row for row in locations if key in {normalized(n) for n in game.names(row.get("TID")).values()}]
     if not matches:
-        return not_found(game, "event", query)
+        return not_found(game, "event", query, candidates(game, locations, query))
     row = matches[0]
     mode = game.table("csv_logic/game_mode_variations").get(row.get("GameModeVariation"))
     return {
@@ -327,11 +327,25 @@ def lookup_gear(game: GameData, query: str) -> dict:
     return not_found(game, "gear", query)
 
 
-def not_found(game: GameData, kind: str, query: str) -> dict:
+def candidates(game: GameData, rows: list, query: str, to_id=lambda row: row["id"]) -> list:
+    """이름의 일부만 맞는 행. 이름 검색은 전체가 같아야 맞으므로, 못 찾았을 때 후보로 보여 준다."""
+    key = normalized(query)
+    if not key or query.isdigit():
+        return []
+    found = []
+    for row in rows:
+        names = game.names(row.get("TID"))
+        if any(key in normalized(text) for text in (row.get("Name"), *names.values())):
+            found.append({"brawlStarsId": to_id(row), "names": names})
+    return found[:10]
+
+
+def not_found(game: GameData, kind: str, query: str, near: list | None = None) -> dict:
     return {
         "found": False,
         "kind": kind,
         "query": query,
+        "candidates": near or [],
         "hint": "게임 CSV 에 없다. 갓 추가된 것은 아직 없을 수 있다. registered 로 등록된 값을 보고, "
         "이름은 그 밖의 출처에서 찾아 '확인 필요'로 표시한다. id 는 추측하지 않는다.",
         **game.meta(),
@@ -685,6 +699,7 @@ def fetch(args) -> dict:
                 seen = probe(url) if url else {}
                 extension = fixed_extension or seen.get("format") or "<확장자>"
                 record["storedName"] = stored_name(kind, brawl_stars_id, extension)
+                record["format"] = None if extension.startswith("<") else extension
                 # 받기 전이라 알 수 있는 만큼만 적는다. 계획에 적어 준 크기가 있으면 그것을 쓴다.
                 record["width"] = seen.get("width") or image.get("width")
                 record["height"] = seen.get("height") or image.get("height")
