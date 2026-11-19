@@ -253,7 +253,7 @@ python3 .claude/skills/asset-collect/scripts/asset.py plan playerIcon --slug pla
 python3 .claude/skills/asset-collect/scripts/asset.py fetch <plan 이 알려 준 계획 파일> --resume
 ```
 
-- `plan` 은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣는다. 한 계획에는 id 를 5,000개까지 담는다. 넘으면 범위를 나눈다.
+- `plan` 은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣는다. 한 계획에는 id 를 5,000개까지 담는다. 넘으면 범위를 나눈다. id 를 하나씩 차례로 조회하고(하나에 0.2초쯤) 계획 파일은 끝에 한 번 쓴다. 중간에 끊기면 계획 파일이 남지 않으니, 수백 개가 넘으면 백그라운드로 실행하거나 제한 시간을 넉넉히 준다.
 - 응답이 404 인 id 만 없는 id(`missing`)다. 그 밖의 응답(429, 5xx)과 요청 실패(시간 초과, 끊긴 연결)는 세 번까지 다시 보고, 끝내 확인하지 못한 id 를 `unchecked`(id 와 까닭)에 적는다. 둘 다 `items` 에서 빠지고 계획의 `notes` 에 한 줄씩 따로 적힌다.
 - `unchecked` 가 비어 있지 않으면 종료 코드가 2 다. 계획 파일은 쓰여 있다. 같은 명령을 그대로 다시 실행한다. 그 id 만 `--ids` 로 주면 같은 slug 의 계획 파일이 덮인다.
 - `plan` 의 결과가 확인받을 요약이다: `count`(받을 개수), `bytes`(합계), `missing`(없는 id), `unchecked`(확인하지 못한 id), `plan`(계획 파일). `--out` 이 없으면 계획 파일은 시스템 임시 폴더의 `asset-collect-plan-<slug>.json` 이다.

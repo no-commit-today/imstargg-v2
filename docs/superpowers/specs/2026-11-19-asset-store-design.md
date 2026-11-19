@@ -307,7 +307,7 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 ### 7.2 첫 묶음 올리기 (사용자가 확인한 뒤)
 
 1. 이 브랜치의 `core-admin` 을 운영 프로필로 로컬에서 띄운다.
-2. 수집 스킬로 계획을 만든다: `plan playerIcon --slug player-icons --first 28000000 --last 28001450`, `plan clubBadge --slug club-badges --first 8000000 --last 8000100`. 끝 값은 넉넉히 준다. 없는 id 는 빠진다. 종료 코드가 2 이고 `unchecked` 가 비어 있지 않으면 같은 명령을 다시 돌린다(일시 오류로 확인하지 못한 id 가 있다는 뜻이다).
+2. 수집 스킬로 계획을 만든다: `plan playerIcon --slug player-icons --first 28000000 --last 28001450`, `plan clubBadge --slug club-badges --first 8000000 --last 8000100`. 끝 값은 넉넉히 준다. 없는 id 는 빠진다. 아이콘 범위는 5~6분 걸린다(실제로 잰 스무 개가 4.7초다). 계획 파일은 끝에 한 번 쓰이니 백그라운드로 실행하거나 제한 시간을 넉넉히 준다. 종료 코드가 2 이고 `unchecked` 가 비어 있지 않으면 같은 명령을 다시 돌린다(일시 오류로 확인하지 못한 id 가 있다는 뜻이다).
 3. 요약(개수, 합계 바이트, 없는 id, 확인하지 못한 id)을 보고 `fetch <계획> --resume` 으로 받는다. 플레이어 아이콘은 약 1,400개다. 합계는 `plan` 이 알려 준다(한 장 2~18KB). `failed` 가 남으면 같은 명령을 다시 돌린다.
 4. `asset-store <폴더> --type PLAYER_ICON --dry-run`(배지 폴더는 `--type CLUB_BADGE`)으로 올릴 것을 보고, 확인한 뒤 `--dry-run` 없이 실행한다.
 5. `GET /images/unregistered?type=PLAYER_ICON` 과 `CLUB_BADGE` 의 미등록 목록이 비었는지 본다. 남은 id 는 `plan` 의 `missing`(Brawlify 에 없는 것)과 대조한다. 거기에 없는 id 가 남았으면 받지 못했거나 올리지 못한 것이다.
@@ -443,7 +443,7 @@ slug 는 묶음마다 달리한다(예: `player-icons-2027-01`). `--resume` 은 
 ### 10.6 하지 않았거나 확인하지 못한 것
 
 - 운영 스토리지 업로드와 운영 화면. 7.2 의 절차로 남아 있다.
-- Brawlify 에서 실제 묶음(약 1,400개)을 받는 일. `plan` 과 `fetch --resume` 은 대역을 쓴 테스트와, 아홉 id 의 머리 조회까지만 실제로 돌렸다.
+- Brawlify 에서 실제 묶음(약 1,400개)을 받는 일. `plan` 과 `fetch --resume` 은 대역을 쓴 테스트와, 스무 id 까지의 머리 조회만 실제로 돌렸다. 범위 전체를 `plan` 으로 돌린 적은 없다. 연달아 1,450번 조회할 때 Brawlify 가 요청을 줄이라고 답하는지(429)는 그때 드러나고, 그러면 `unchecked` 로 나온다.
 - 실제 아이콘·배지 그림으로 본 화면. 시험용 그림으로 자리와 비율만 봤다.
 - 브롤러 랭킹 화면(로컬 시드에 넣지 않았다. 플레이어 랭킹과 같은 컴포넌트 사용이고 리포지토리 테스트로 봤다).
 - Playwright E2E.
