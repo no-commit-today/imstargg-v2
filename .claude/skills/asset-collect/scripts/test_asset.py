@@ -1,8 +1,3 @@
-"""asset.py 의 규칙 가운데 네트워크 없이 확인할 수 있는 것.
-
-실행: python3 -m unittest discover -s .claude/skills/asset-collect/scripts
-"""
-
 import argparse
 import contextlib
 import io
@@ -48,19 +43,19 @@ class StoredNameTest(unittest.TestCase):
 
 class DownloadUrlTest(unittest.TestCase):
     def test_fankit_is_fetched_as_webp_at_original_size(self):
-        url, extension = asset.download_url({"url": "https://media.ffycdn.net/eu/supercell/abc.png?width=800"})
-        self.assertEqual(url, "https://media.ffycdn.net/eu/supercell/abc.png?format=webp")
-        self.assertEqual(extension, "webp")
+        target = asset.download_url({"url": "https://media.ffycdn.net/eu/supercell/abc.png?width=800"})
+        self.assertEqual(target.url, "https://media.ffycdn.net/eu/supercell/abc.png?format=webp")
+        self.assertEqual(target.fixed_extension, "webp")
 
     def test_brawlify_is_fetched_as_is(self):
         source = "https://cdn.brawlify.com/maps/regular/15001048.png"
-        self.assertEqual(asset.download_url({"url": source}), (source, None))
+        self.assertEqual(asset.download_url({"url": source}), asset.DownloadTarget(source, None))
 
     def test_other_host_needs_explicit_consent(self):
         with self.assertRaises(asset.Failure):
             asset.download_url({"url": "https://example.org/a.png"})
-        url, _ = asset.download_url({"url": "https://example.org/a.png", "allowOtherHost": True})
-        self.assertEqual(url, "https://example.org/a.png")
+        target = asset.download_url({"url": "https://example.org/a.png", "allowOtherHost": True})
+        self.assertEqual(target.url, "https://example.org/a.png")
 
     def test_plain_http_is_rejected(self):
         with self.assertRaises(asset.Failure):
@@ -99,6 +94,30 @@ class EnsureIgnoredTest(unittest.TestCase):
             asset.ensure_ignored(root)
             with open(os.path.join(root, ".gitignore"), encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), "# mine\n")
+
+
+class LookupBrawlerTest(unittest.TestCase):
+    def game_data(self) -> asset.GameData:
+        game = asset.GameData()
+        game.tables = {
+            "localization/texts_patch": {},
+            "localization/texts": {},
+            "localization/kr": {},
+            "csv_logic/characters": {
+                "0": {"id": 16000000, "Name": "Vince", "Type": "Hero", "TID": "TID_VINCE", "IconExportName": "hero_icon_vince"},
+            },
+            "csv_logic/cards": {
+                "0": {"id": 23001452, "Name": "vince_gadget", "MetaType": 5, "Target": "Vince"},
+                "1": {"id": 23009001, "Name": "vince_buffy_gadget", "MetaType": 13, "Target": "Vince"},
+            },
+        }
+        return game
+
+    def test_buffy_items_are_keyed_by_brawler_id_and_others_by_card_id(self):
+        found = asset.lookup_brawler(self.game_data(), "16000000")
+        ids = {item["kind"]: (item["brawlStarsId"], item["cardId"]) for item in found["items"]}
+        self.assertEqual(ids["gadget"], (23001452, 23001452))
+        self.assertEqual(ids["buffyGadget"], (16000000, 23009001))
 
 
 class FetchLocalFileTest(unittest.TestCase):
@@ -167,8 +186,6 @@ class FetchLocalFileTest(unittest.TestCase):
 
 
 class HttpTest(unittest.TestCase):
-    """urlopen 이 내는 예외가 Failure 로 바뀌어야 --resume 이 그 항목만 건너뛴다."""
-
     def test_timeout_and_broken_connection_become_failure(self):
         import http.client
 
@@ -198,8 +215,8 @@ class HttpTest(unittest.TestCase):
 
 class KindTest(unittest.TestCase):
     def test_icon_and_badge_have_image_types(self):
-        self.assertEqual(asset.KINDS["playerIcon"][1], "PLAYER_ICON")
-        self.assertEqual(asset.KINDS["clubBadge"][1], "CLUB_BADGE")
+        self.assertEqual(asset.KINDS["playerIcon"].image_type, "PLAYER_ICON")
+        self.assertEqual(asset.KINDS["clubBadge"].image_type, "CLUB_BADGE")
 
     def test_club_badge_is_fetched_from_brawlify(self):
         self.assertEqual(
@@ -208,21 +225,20 @@ class KindTest(unittest.TestCase):
         )
 
 
-def fake_brawlify(missing: set, size: int = 100, statuses: dict | None = None):
-    """id 마다 있는지와 바이트 수를 돌려주는 brawlify() 대역. missing 의 id 는 404 다.
+RAISES_FAILURE = "raises-failure"
 
-    statuses 는 id -> 차례로 돌려줄 상태 목록이다(마지막 값이 되풀이된다). "error" 는 Failure 를 던진다.
-    """
+
+def fake_brawlify(missing: set, size: int = 100, status_sequences: dict | None = None):
     calls = {}
 
     def call(kind: str, brawl_stars_id: int) -> dict:
-        sequence = (statuses or {}).get(brawl_stars_id)
+        sequence = (status_sequences or {}).get(brawl_stars_id)
         status = 404 if brawl_stars_id in missing else 200
         if sequence:
             index = calls.get(brawl_stars_id, 0)
             calls[brawl_stars_id] = index + 1
             status = sequence[min(index, len(sequence) - 1)]
-        if status == "error":
+        if status == RAISES_FAILURE:
             raise asset.Failure("요청 실패: 시간 초과")
         exists = status == 200
         return {
@@ -240,7 +256,6 @@ def fake_brawlify(missing: set, size: int = 100, statuses: dict | None = None):
 
 class PlanTest(unittest.TestCase):
     def setUp(self):
-        # 다시 시도하기 전의 기다림을 테스트에서는 건너뛴다.
         patcher = mock.patch.object(asset.time, "sleep")
         self.sleep = patcher.start()
         self.addCleanup(patcher.stop)
@@ -326,8 +341,8 @@ class PlanTest(unittest.TestCase):
 
     def test_only_404_counts_as_missing(self):
         with tempfile.TemporaryDirectory() as parent:
-            statuses = {2: [503], 3: [429], 4: ["error"]}
-            with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify({5}, statuses=statuses)):
+            status_sequences = {2: [503], 3: [429], 4: [RAISES_FAILURE]}
+            with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify({5}, status_sequences=status_sequences)):
                 summary = self.run_plan(parent, first=1, last=5)
             self.assertEqual(summary["count"], 1)
             self.assertEqual(summary["missing"], [5])
@@ -343,20 +358,20 @@ class PlanTest(unittest.TestCase):
 
     def test_temporary_error_is_tried_again(self):
         with tempfile.TemporaryDirectory() as parent:
-            statuses = {1: [503, 200], 2: ["error", "error", 200]}
-            with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set(), statuses=statuses)) as called:
+            status_sequences = {1: [503, 200], 2: [RAISES_FAILURE, RAISES_FAILURE, 200]}
+            with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set(), status_sequences=status_sequences)) as called:
                 summary = self.run_plan(parent, ids=[1, 2])
             self.assertEqual((summary["count"], summary["missing"], summary["unchecked"]), (2, [], []))
             self.assertEqual(called.call_count, 5)
-            self.assertEqual(self.sleep.call_count, 3)  # 다시 시도할 때마다 그 앞에서 쉰다
+            self.assertEqual(self.sleep.call_count, 3)
 
     def test_main_returns_two_when_some_ids_could_not_be_checked(self):
         with tempfile.TemporaryDirectory() as parent:
             out = os.path.join(parent, "plan.json")
-            with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set(), statuses={2: [503]})):
+            with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set(), status_sequences={2: [503]})):
                 with contextlib.redirect_stdout(io.StringIO()):
                     code = asset.main(["plan", "playerIcon", "--slug", "icons", "--ids", "1", "2", "--out", out])
-            self.assertEqual(code, 2)
+            self.assertEqual(code, asset.EXIT_INCOMPLETE)
             self.assertTrue(os.path.exists(out))
             with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify({2})):
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -367,9 +382,9 @@ class PlanTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as parent:
             with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set())) as called:
                 with self.assertRaises(asset.Failure):
-                    self.run_plan(parent, first=28000000, last=28000000 + asset.PLAN_LIMIT)
+                    self.run_plan(parent, first=28000000, last=28000000 + asset.MAX_IDS_PER_PLAN)
                 with self.assertRaises(asset.Failure):
-                    self.run_plan(parent, ids=list(range(asset.PLAN_LIMIT + 1)))
+                    self.run_plan(parent, ids=list(range(asset.MAX_IDS_PER_PLAN + 1)))
             self.assertEqual(called.call_count, 0)
 
     def test_map_items_carry_the_review_note(self):
@@ -470,7 +485,7 @@ class FetchResumeTest(unittest.TestCase):
             folder = os.path.join(out, "2026-01-01-icons", "player", "icon")
             os.makedirs(folder)
             with open(os.path.join(folder, "1.png"), "wb"):
-                pass  # 쓰다가 죽어 남은 빈 파일
+                pass
             with open(os.path.join(folder, "2.png"), "wb") as handle:
                 handle.write(b"<html>not an image</html>")
             with mock.patch.object(asset, "http", side_effect=self.fake_http(set(), calls)):
@@ -517,7 +532,7 @@ class FetchResumeTest(unittest.TestCase):
             with mock.patch.object(asset, "http", side_effect=self.fake_http({2}, [])):
                 with contextlib.redirect_stdout(io.StringIO()):
                     code = asset.main(["fetch", plan, "--out", out, "--resume"])
-            self.assertEqual(code, 2)
+            self.assertEqual(code, asset.EXIT_INCOMPLETE)
             with mock.patch.object(asset, "http", side_effect=self.fake_http(set(), [])):
                 with contextlib.redirect_stdout(io.StringIO()):
                     again = asset.main(["fetch", plan, "--out", out, "--resume"])

@@ -31,38 +31,49 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from http.client import HTTPException
+from typing import NamedTuple
 
 BRAWLAPI = "https://api.brawlapi.com"
 BRAWLIFY_CDN = "https://cdn.brawlify.com"
 FANKIT = "https://fankit.supercell.com"
-FANKIT_DOCUMENT_ID = 324  # 팬 키트의 Brawl Stars "Game Assets" 문서
+FANKIT_GAME_ASSETS_DOCUMENT_ID = 324
 FANKIT_CDN_HOST = "media.ffycdn.net"
+FANKIT_DOWNLOAD_QUERY = "format=webp"
 OWN_API = "https://api.imstargg.com"
 OWN_CDN = "https://cdn.imstargg.com"
 
+EXIT_FAILED = 2
+EXIT_INCOMPLETE = 2
+EXIT_NOT_FOUND = 3
+
 USER_AGENT = "Mozilla/5.0 (asset-collect)"
 CACHE_SECONDS = 6 * 60 * 60
-MODE_ID_OFFSET = 48_000_000  # 게임 CSV·Brawlify 의 모드 id = 공식 modeId + 이 값
+MODE_ID_OFFSET = 48_000_000
 
-# 종류 -> (스토리지 키 틀, 이미지 유형, 메시지 유형). 표기는 코드의 것을 그대로 쓴다.
+class Kind(NamedTuple):
+    storage_key: str | None
+    image_type: str | None
+    message_type: str | None
+    stored_under_brawler_id: bool = False
+
+
 KINDS = {
-    "brawler": ("brawler/portrait/{id}", "BRAWLER_PORTRAIT", "BRAWLER_NAME"),
-    "gadget": ("gadget/{id}", "GADGET", "GADGET_NAME"),
-    "starPower": ("starpower/{id}", "STARPOWER", "STARPOWER_NAME"),
-    "hyperCharge": ("hypercharge/{id}", "HYPERCHARGE", "HYPERCHARGE_NAME"),
-    "gear": ("gear/{id}", "GEAR", "GEAR_NAME"),
-    "eventMode": ("event/mode/icon/{id}", "BATTLE_EVENT_MODE_ICON", "BATTLE_EVENT_MODE_NAME"),
-    "buffyGadget": ("brawler/buffy_gadget/{id}", "BUFFY_GADGET", None),
-    "buffyStarPower": ("brawler/buffy_starpower/{id}", "BUFFY_STAR_POWER", None),
-    "buffyHyperCharge": ("brawler/buffy_hypercharge/{id}", "BUFFY_HYPER_CHARGE", None),
-    "event": (None, None, "BATTLE_EVENT_NAME"),  # 이름만 있다
-    "eventMap": ("event/map/{id}", None, None),  # 이미지 유형이 아직 없다
-    "playerIcon": ("player/icon/{id}", "PLAYER_ICON", None),
-    "clubBadge": ("club/badge/{id}", "CLUB_BADGE", None),
+    "brawler": Kind("brawler/portrait/{id}", "BRAWLER_PORTRAIT", "BRAWLER_NAME"),
+    "gadget": Kind("gadget/{id}", "GADGET", "GADGET_NAME"),
+    "starPower": Kind("starpower/{id}", "STARPOWER", "STARPOWER_NAME"),
+    "hyperCharge": Kind("hypercharge/{id}", "HYPERCHARGE", "HYPERCHARGE_NAME"),
+    "gear": Kind("gear/{id}", "GEAR", "GEAR_NAME"),
+    "eventMode": Kind("event/mode/icon/{id}", "BATTLE_EVENT_MODE_ICON", "BATTLE_EVENT_MODE_NAME"),
+    "buffyGadget": Kind("brawler/buffy_gadget/{id}", "BUFFY_GADGET", None, stored_under_brawler_id=True),
+    "buffyStarPower": Kind("brawler/buffy_starpower/{id}", "BUFFY_STAR_POWER", None, stored_under_brawler_id=True),
+    "buffyHyperCharge": Kind("brawler/buffy_hypercharge/{id}", "BUFFY_HYPER_CHARGE", None, stored_under_brawler_id=True),
+    "event": Kind(None, None, "BATTLE_EVENT_NAME"),
+    "eventMap": Kind("event/map/{id}", None, None),
+    "playerIcon": Kind("player/icon/{id}", "PLAYER_ICON", None),
+    "clubBadge": Kind("club/badge/{id}", "CLUB_BADGE", None),
 }
 
-# 게임 CSV cards 의 MetaType -> 종류
-CARD_KINDS = {
+KIND_BY_CARD_META_TYPE = {
     4: "starPower",
     5: "gadget",
     6: "hyperCharge",
@@ -71,7 +82,6 @@ CARD_KINDS = {
     16: "buffyHyperCharge",
 }
 
-# 종류 -> Brawlify CDN 경로 틀. 하이퍼차지와 버피는 폴더가 없다.
 BRAWLIFY_PATHS = {
     "brawler": "brawlers/portraits/{id}.png",
     "gadget": "gadgets/regular/{id}.png",
@@ -87,14 +97,11 @@ ALLOWED_HOSTS = {FANKIT_CDN_HOST, "cdn.brawlify.com"}
 
 
 class Failure(Exception):
-    """사용자에게 그대로 보여 줄 실패."""
+    pass
 
 
 def emit(value) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2))
-
-
-# --- HTTP ---------------------------------------------------------------
 
 
 def http(url: str, *, method: str = "GET", accept: str | None = None, timeout: int = 40):
@@ -136,12 +143,7 @@ def get_json(url: str, *, cache: bool = False, refresh: bool = False):
     return value
 
 
-# --- 게임 CSV -------------------------------------------------------------
-
-
 class GameData:
-    """BrawlAPI 가 JSON 으로 바꿔 주는 게임 CSV. 필요한 표만 받아 캐시한다."""
-
     def __init__(self, refresh: bool = False):
         self.refresh = refresh
         self.tables: dict[str, dict] = {}
@@ -158,7 +160,6 @@ class GameData:
         return self.tables[path]
 
     def names(self, tid: str | None) -> dict:
-        """TID 의 영어·한국어 문자열. 출처의 표기를 그대로 돌려준다."""
         if not tid:
             return {}
         patch = self.table("localization/texts_patch").get(tid) or {}
@@ -198,15 +199,14 @@ def lookup_brawler(game: GameData, query: str) -> dict:
         ]
         matches.sort(key=lambda row: row["id"])
     if not matches:
-        return not_found(game, "brawler", query, candidates(game, brawlers, query))
+        return not_found(game, "brawler", query, partial_name_matches(game, brawlers, query))
     row = matches[0]
     items = []
     for card in game.table("csv_logic/cards").values():
-        kind = CARD_KINDS.get(card.get("MetaType"))
+        kind = KIND_BY_CARD_META_TYPE.get(card.get("MetaType"))
         if card.get("Target") != row["Name"] or not kind or card.get("Disabled"):
             continue
-        # 버피 이미지는 브롤러 id 로 저장한다.
-        item_id = row["id"] if kind.startswith("buffy") else card["id"]
+        item_id = row["id"] if KINDS[kind].stored_under_brawler_id else card["id"]
         items.append(
             {
                 "kind": kind,
@@ -237,7 +237,7 @@ def lookup_card(game: GameData, query: str) -> dict:
         raise Failure("card 는 id 로 찾는다. 이름만 알면 lookup brawler 로 브롤러를 먼저 찾는다.")
     for card in game.table("csv_logic/cards").values():
         if card.get("id") == int(query):
-            kind = CARD_KINDS.get(card.get("MetaType"))
+            kind = KIND_BY_CARD_META_TYPE.get(card.get("MetaType"))
             owner = game.table("csv_logic/characters").get(card.get("Target")) or {}
             return {
                 "found": True,
@@ -276,7 +276,7 @@ def lookup_mode(game: GameData, query: str) -> dict:
             if key in {normalized(row.get("Name")), *(normalized(n) for n in game.names(row.get("TID")).values())}
         ]
     if not matches:
-        return not_found(game, "mode", query, candidates(game, modes, query, lambda row: row["id"] - MODE_ID_OFFSET))
+        return not_found(game, "mode", query, partial_name_matches(game, modes, query, lambda row: row["id"] - MODE_ID_OFFSET))
     event_ids = sorted(
         row["id"]
         for row in game.table("csv_logic/locations").values()
@@ -301,7 +301,7 @@ def lookup_event(game: GameData, query: str) -> dict:
         key = normalized(query)
         matches = [row for row in locations if key in {normalized(n) for n in game.names(row.get("TID")).values()}]
     if not matches:
-        return not_found(game, "event", query, candidates(game, locations, query))
+        return not_found(game, "event", query, partial_name_matches(game, locations, query))
     row = matches[0]
     mode = game.table("csv_logic/game_mode_variations").get(row.get("GameModeVariation"))
     return {
@@ -334,8 +334,7 @@ def lookup_gear(game: GameData, query: str) -> dict:
     return not_found(game, "gear", query)
 
 
-def candidates(game: GameData, rows: list, query: str, to_id=lambda row: row["id"]) -> list:
-    """이름의 일부만 맞는 행. 이름 검색은 전체가 같아야 맞으므로, 못 찾았을 때 후보로 보여 준다."""
+def partial_name_matches(game: GameData, rows: list, query: str, to_id=lambda row: row["id"]) -> list:
     key = normalized(query)
     if not key or query.isdigit():
         return []
@@ -368,9 +367,6 @@ LOOKUPS = {
 }
 
 
-# --- 우리 공개 API --------------------------------------------------------
-
-
 def registered_names(name: dict | None) -> dict:
     name = name or {}
     names = {key: name[lang] for key, lang in (("ENGLISH", "en"), ("KOREAN", "ko")) if name.get(lang)}
@@ -393,7 +389,6 @@ def registered_event(event: dict) -> dict:
 
 
 def registered_image(kind: str, brawl_stars_id: int) -> dict:
-    """우리 CDN 에 그 스토리지 키의 파일이 이미 있는지 본다."""
     found = []
     for extension in ("webp", "png"):
         url = f"{OWN_CDN}/{stored_name(kind, brawl_stars_id, extension)}"
@@ -470,27 +465,28 @@ def registered(kind: str, query: list[str]) -> dict:
     raise Failure(f"모르는 대상: {kind}")
 
 
-# --- 팬 키트 --------------------------------------------------------------
+class Facet(NamedTuple):
+    key: str
+    values: list[str]
 
 
-def fankit_facets(refresh: bool) -> dict:
-    """필터 제목 -> (요청 키, 값 목록). 키가 바뀌어도 제목으로 찾는다."""
-    raw = get_json(f"{FANKIT}/api/facette/list/{FANKIT_DOCUMENT_ID}", cache=True, refresh=refresh)
+def fankit_facets(refresh: bool) -> dict[str, Facet]:
+    raw = get_json(f"{FANKIT}/api/facette/list/{FANKIT_GAME_ASSETS_DOCUMENT_ID}", cache=True, refresh=refresh)
     return {
-        facet.get("title"): (facet.get("key"), [item.get("value") for item in facet.get("items") or []])
+        facet.get("title"): Facet(facet.get("key"), [item.get("value") for item in facet.get("items") or []])
         for facet in raw.get("facettes") or []
     }
 
 
-def facet_value(facets: dict, title: str, wanted: str) -> tuple[str, str]:
+def facet_value(facets: dict[str, Facet], title: str, wanted: str) -> tuple[str, str]:
     if title not in facets:
         raise Failure(f"팬 키트에 '{title}' 필터가 없다. references/sources.md 의 화면 절차로 찾는다.")
-    key, values = facets[title]
-    for value in values:
+    facet = facets[title]
+    for value in facet.values:
         if normalized(value) == normalized(wanted):
-            return key, value
-    near = difflib.get_close_matches(wanted, values, n=5, cutoff=0.4)
-    raise Failure(f"'{title}' 필터에 '{wanted}' 가 없다. 비슷한 값: {near or values}")
+            return facet.key, value
+    near = difflib.get_close_matches(wanted, facet.values, n=5, cutoff=0.4)
+    raise Failure(f"'{title}' 필터에 '{wanted}' 가 없다. 비슷한 값: {near or facet.values}")
 
 
 def fankit(args) -> dict:
@@ -507,7 +503,7 @@ def fankit(args) -> dict:
             params[key] = value
     assets, page, total, hidden = [], 1, None, 0
     while len(assets) < args.limit:
-        url = f"{FANKIT}/api/assets/search/{FANKIT_DOCUMENT_ID}?" + urllib.parse.urlencode({**params, "page": page})
+        url = f"{FANKIT}/api/assets/search/{FANKIT_GAME_ASSETS_DOCUMENT_ID}?" + urllib.parse.urlencode({**params, "page": page})
         result = get_json(url)
         total = result.get("total", total)
         for asset in result.get("data") or []:
@@ -534,17 +530,18 @@ def fankit(args) -> dict:
         "source": "fankit",
         "query": params,
         "total": total,
-        "hiddenNonImages": hidden,  # 영상 등. --all 로 보인다
+        "hiddenNonImages": hidden,
         "assets": assets[: args.limit],
     }
 
 
-# --- Brawlify CDN ---------------------------------------------------------
+def require_brawlify_folder(kind: str) -> None:
+    if kind not in BRAWLIFY_PATHS:
+        raise Failure(f"Brawlify CDN 에는 {kind} 폴더가 없다.")
 
 
 def brawlify_url(kind: str, brawl_stars_id: int) -> str:
-    if kind not in BRAWLIFY_PATHS:
-        raise Failure(f"Brawlify CDN 에는 {kind} 폴더가 없다.")
+    require_brawlify_folder(kind)
     csv_id = brawl_stars_id + (MODE_ID_OFFSET if brawl_stars_id < MODE_ID_OFFSET else 0)
     return f"{BRAWLIFY_CDN}/" + BRAWLIFY_PATHS[kind].format(id=brawl_stars_id, csv_id=csv_id)
 
@@ -564,18 +561,21 @@ def brawlify(kind: str, brawl_stars_id: int) -> dict:
     }
 
 
-# --- 묶음 계획 -----------------------------------------------------------
-
-MAP_REVIEW = "게임 화면과 대조하지 않음"  # 맵 이미지에는 늘 붙인다(references/sources.md 5장)
-PLAN_LIMIT = 5000  # 한 계획에 담는 id 수의 상한. 범위를 잘못 적어 요청이 끝없이 나가는 것을 막는다
-PLAN_ATTEMPTS = 3  # id 하나를 확인하는 횟수. 일시 오류(429·5xx·시간 초과)를 "없는 id" 로 적지 않으려는 것이다
+MAP_REVIEW = "게임 화면과 대조하지 않음"
+MAX_IDS_PER_PLAN = 5000
+ATTEMPTS_PER_ID = 3
 PLAN_RETRY_SECONDS = 1.0
 
 
-def brawlify_checked(kind: str, brawl_stars_id: int) -> tuple[dict | None, str | None]:
-    """(brawlify() 의 결과, 확인하지 못한 까닭). 있음(200)·없음(404)이 아니면 몇 번 다시 본다."""
+class BrawlifyCheck(NamedTuple):
+    checked: bool
+    result: dict | None
+    failure_reason: str | None
+
+
+def brawlify_checked(kind: str, brawl_stars_id: int) -> BrawlifyCheck:
     reason = None
-    for attempt in range(PLAN_ATTEMPTS):
+    for attempt in range(ATTEMPTS_PER_ID):
         if attempt:
             time.sleep(PLAN_RETRY_SECONDS * attempt)
         try:
@@ -584,17 +584,13 @@ def brawlify_checked(kind: str, brawl_stars_id: int) -> tuple[dict | None, str |
             reason = str(failure)
             continue
         if found["status"] in (200, 404):
-            return found, None
+            return BrawlifyCheck(True, found, None)
         reason = f"응답 {found['status']}"
-    return None, reason
+    return BrawlifyCheck(False, None, reason)
 
 
 def plan(args) -> dict:
-    """Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다.
-
-    없는 id(404)와 확인하지 못한 id(그 밖의 응답·요청 실패)는 항목에서 빼고 notes 에 따로 적는다.
-    """
-    brawlify_url(args.kind, 0)  # Brawlify 에 폴더가 없는 종류면 여기서 실패한다
+    require_brawlify_folder(args.kind)
     slug = normalized_slug(args.slug)
     has_range = args.first is not None or args.last is not None
     if bool(args.ids) == has_range:
@@ -602,15 +598,16 @@ def plan(args) -> dict:
     if has_range and (args.first is None or args.last is None or args.first > args.last):
         raise Failure("범위는 --first 와 --last 를 함께 주고 --first 가 --last 보다 크지 않아야 한다.")
     count = len(args.ids) if args.ids else args.last - args.first + 1
-    if count > PLAN_LIMIT:
-        raise Failure(f"id 가 {count}개다. 한 계획에는 {PLAN_LIMIT}개까지 담는다. 범위를 나눈다.")
+    if count > MAX_IDS_PER_PLAN:
+        raise Failure(f"id 가 {count}개다. 한 계획에는 {MAX_IDS_PER_PLAN}개까지 담는다. 범위를 나눈다.")
     ids = list(args.ids) if args.ids else list(range(args.first, args.last + 1))
     items, missing, unchecked, total = [], [], [], 0
     for brawl_stars_id in ids:
-        found, reason = brawlify_checked(args.kind, brawl_stars_id)
-        if found is None:
-            unchecked.append({"brawlStarsId": brawl_stars_id, "reason": reason})
+        check = brawlify_checked(args.kind, brawl_stars_id)
+        if not check.checked:
+            unchecked.append({"brawlStarsId": brawl_stars_id, "reason": check.failure_reason})
             continue
+        found = check.result
         if not found["exists"]:
             missing.append(brawl_stars_id)
             continue
@@ -627,14 +624,12 @@ def plan(args) -> dict:
     if missing:
         notes.append(f"Brawlify 에 없는 id: {', '.join(str(value) for value in missing)}")
     if unchecked:
-        # 없는 것과 섞지 않는다. 이 id 들은 있을 수도 있다.
         listed = ", ".join(str(entry["brawlStarsId"]) for entry in unchecked)
         notes.append(f"확인하지 못한 id: {listed} (plan 을 다시 돌려 확인한다)")
     path = args.out or os.path.join(tempfile.gettempdir(), f"asset-collect-plan-{slug}.json")
     with open(path, "w", encoding="utf-8") as handle:
         json.dump({"slug": slug, "items": items, "notes": notes}, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
-    # 묶음은 항목이 많아 fetch --dry-run 의 표 대신 이 요약으로 확인받는다.
     return {
         "plan": path,
         "kind": args.kind,
@@ -642,11 +637,8 @@ def plan(args) -> dict:
         "count": len(items),
         "bytes": total,
         "missing": missing,
-        "unchecked": unchecked,  # 있는지 확인하지 못한 id. 비어 있지 않으면 종료 코드가 2 다
+        "unchecked": unchecked,
     }
-
-
-# --- 내려받기 -------------------------------------------------------------
 
 
 def image_format(data: bytes) -> str | None:
@@ -680,7 +672,6 @@ def image_size(data: bytes) -> tuple[int, int] | None:
 
 
 def probe(url: str) -> dict:
-    """파일의 머리만 받아 형식·가로·세로·전체 바이트 수를 본다. 못 보면 빈 값이다."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Range": "bytes=0-63"})
     try:
         with urllib.request.urlopen(request, timeout=40) as response:
@@ -702,14 +693,18 @@ def probe(url: str) -> dict:
 def stored_name(kind: str, brawl_stars_id: int, extension: str) -> str:
     if kind not in KINDS:
         raise Failure(f"모르는 종류: {kind}. 쓸 수 있는 종류: {sorted(KINDS)}")
-    template = KINDS[kind][0]
+    template = KINDS[kind].storage_key
     if template is None:
         raise Failure(f"{kind} 는 이름만 있는 종류라 이미지를 둘 수 없다.")
     return f"{template.format(id=brawl_stars_id)}.{extension}"
 
 
-def download_url(image: dict) -> tuple[str, str | None]:
-    """(실제로 받을 주소, 정해진 확장자). 팬 키트는 webp·원본 크기로 받는다."""
+class DownloadTarget(NamedTuple):
+    url: str
+    fixed_extension: str | None
+
+
+def download_url(image: dict) -> DownloadTarget:
     parsed = urllib.parse.urlparse(image["url"])
     if parsed.scheme != "https":
         raise Failure(f"https 가 아닌 주소: {image['url']}")
@@ -719,13 +714,11 @@ def download_url(image: dict) -> tuple[str, str | None]:
             "image.allowOtherHost 를 true 로 적는다."
         )
     if parsed.hostname == FANKIT_CDN_HOST:
-        return urllib.parse.urlunparse(parsed._replace(query="format=webp")), "webp"
-    return image["url"], None
+        return DownloadTarget(urllib.parse.urlunparse(parsed._replace(query=FANKIT_DOWNLOAD_QUERY)), "webp")
+    return DownloadTarget(image["url"], None)
 
 
-def output_root(explicit: str | None) -> str:
-    if explicit or os.environ.get("ASSET_COLLECT_OUT"):
-        return os.path.abspath(explicit or os.environ["ASSET_COLLECT_OUT"])
+def main_checkout_root() -> str:
     try:
         common = subprocess.run(
             ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
@@ -736,12 +729,16 @@ def output_root(explicit: str | None) -> str:
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError) as error:
         raise Failure("메인 체크아웃을 찾지 못했다. --out 으로 폴더를 준다.") from error
-    # 워크트리에서도 메인 체크아웃의 폴더를 쓴다. 워크트리가 지워져도 남는다.
-    return os.path.join(os.path.dirname(common), ".assets")
+    return os.path.dirname(common)
+
+
+def output_root(explicit: str | None) -> str:
+    if explicit or os.environ.get("ASSET_COLLECT_OUT"):
+        return os.path.abspath(explicit or os.environ["ASSET_COLLECT_OUT"])
+    return os.path.join(main_checkout_root(), ".assets")
 
 
 def ensure_ignored(root: str) -> None:
-    """결과물 폴더가 어느 브랜치에서도 커밋되지 않게, 폴더 스스로 git 에서 빠지게 한다."""
     os.makedirs(root, exist_ok=True)
     marker = os.path.join(root, ".gitignore")
     if not os.path.exists(marker):
@@ -750,7 +747,6 @@ def ensure_ignored(root: str) -> None:
 
 
 def normalized_slug(value) -> str:
-    """결과물 폴더와 계획 파일 이름에 쓰는 slug. 영문 소문자·숫자·하이픈만 남긴다."""
     slug = re.sub(r"[^0-9a-z-]", "-", str(value or "").lower()).strip("-")
     if not slug:
         raise Failure("slug 가 없다(영문 소문자·숫자·하이픈).")
@@ -761,7 +757,6 @@ RESUME_EXTENSIONS = ("png", "webp", "jpg")
 
 
 def resume_folder(root: str, slug: str) -> str | None:
-    """같은 slug 로 받던 결과물 폴더 가운데 가장 최근 것. 날짜가 바뀌어도 그 폴더를 잇는다."""
     if not os.path.isdir(root):
         return None
     pattern = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(slug)}")
@@ -770,7 +765,6 @@ def resume_folder(root: str, slug: str) -> str | None:
 
 
 def existing_file(folder: str, kind: str, brawl_stars_id: int, fixed_extension: str | None) -> str | None:
-    """이어 받을 때, 결과물 폴더에 이미 받아 둔 파일."""
     for extension in (fixed_extension,) if fixed_extension else RESUME_EXTENSIONS:
         path = os.path.join(folder, stored_name(kind, brawl_stars_id, extension))
         if os.path.isfile(path):
@@ -779,17 +773,115 @@ def existing_file(folder: str, kind: str, brawl_stars_id: int, fixed_extension: 
 
 
 def expected_format(data: bytes, fixed_extension: str | None) -> str | None:
-    """그림이고 정해진 확장자와 맞으면 그 형식, 아니면 None."""
     found = image_format(data)
     return found if found and fixed_extension in (None, found) else None
 
 
-def write_file(path: str, data: bytes) -> None:
-    """임시 이름으로 다 쓴 뒤 제 이름으로 바꾼다. 쓰다가 죽어도 제 이름의 파일은 끊긴 채로 남지 않는다."""
+def write_file_atomically(path: str, data: bytes) -> None:
     partial = f"{path}.part"
     with open(partial, "wb") as handle:
         handle.write(data)
     os.replace(partial, path)
+
+
+class LoadedImage(NamedTuple):
+    data: bytes
+    extension: str
+    kept: str | None
+
+
+class ItemOutcome(NamedTuple):
+    entry: dict | None
+    failure: dict | None
+
+
+def load_image(url: str | None, exported_file: str | None, kept: str | None, fixed_extension: str | None) -> LoadedImage:
+    data = None
+    if exported_file or kept:
+        with open(exported_file or kept, "rb") as handle:
+            data = handle.read()
+    if kept and expected_format(data, fixed_extension) is None:
+        os.remove(kept)
+        kept, data = None, None
+    if data is None:
+        status, _, data = http(url, accept="image/webp,image/png,image/*")
+        if status != 200:
+            raise Failure(f"응답 {status}: {url}")
+    extension = expected_format(data, fixed_extension)
+    if extension is None:
+        raise Failure(f"예상과 다른 형식({image_format(data)}): {exported_file or kept or url}")
+    return LoadedImage(data, extension, kept)
+
+
+def planned_image_fields(kind: str, brawl_stars_id: int, image: dict, url: str | None, fixed_extension: str | None) -> dict:
+    seen = probe(url) if url else {}
+    extension = fixed_extension or seen.get("format") or "<확장자>"
+    return {
+        "storedName": stored_name(kind, brawl_stars_id, extension),
+        "format": None if extension.startswith("<") else extension,
+        "width": seen.get("width") or image.get("width"),
+        "height": seen.get("height") or image.get("height"),
+        "bytes": seen.get("bytes"),
+    }
+
+
+def store_image(folder: str, root: str, kind: str, brawl_stars_id: int, loaded: LoadedImage) -> dict:
+    name = stored_name(kind, brawl_stars_id, loaded.extension)
+    path = os.path.join(folder, name)
+    if path != loaded.kept:
+        ensure_ignored(root)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        write_file_atomically(path, loaded.data)
+    size = image_size(loaded.data)
+    return {
+        "storedName": name,
+        "file": path,
+        "format": loaded.extension,
+        "bytes": len(loaded.data),
+        "width": size[0] if size else None,
+        "height": size[1] if size else None,
+        "sha256": hashlib.sha256(loaded.data).hexdigest(),
+    }
+
+
+def fetch_item(item: dict, folder: str, root: str, *, resume: bool, dry_run: bool) -> ItemOutcome:
+    kind, brawl_stars_id = item.get("kind"), item.get("brawlStarsId")
+    if kind not in KINDS or not isinstance(brawl_stars_id, int):
+        raise Failure(f"kind 와 brawlStarsId(정수)가 필요하다: {item}")
+    entry = {
+        "kind": kind,
+        "brawlStarsId": brawl_stars_id,
+        "messageType": KINDS[kind].message_type,
+        "names": item.get("names") or {},
+        "nameSources": item.get("nameSources") or {},
+        "review": item.get("review") or [],
+    }
+    image = item.get("image")
+    if not image:
+        return ItemOutcome(entry, None)
+    exported_file = image.get("file")
+    url, fixed_extension = (None, None) if exported_file else download_url(image)
+    record = {
+        "imageType": KINDS[kind].image_type,
+        "source": image.get("source"),
+        "sourceUrl": image.get("url"),
+        "sourceTitle": image.get("title"),
+        "downloadUrl": url,
+        "importedFrom": exported_file,
+    }
+    if dry_run:
+        record.update(planned_image_fields(kind, brawl_stars_id, image, url, fixed_extension))
+    else:
+        kept = existing_file(folder, kind, brawl_stars_id, fixed_extension) if resume and not exported_file else None
+        try:
+            loaded = load_image(url, exported_file, kept, fixed_extension)
+        except Failure as failure:
+            if not resume or exported_file:
+                raise
+            return ItemOutcome(None, {"kind": kind, "brawlStarsId": brawl_stars_id, "url": url, "reason": str(failure)})
+        record.update(store_image(folder, root, kind, brawl_stars_id, loaded))
+    entry["image"] = record
+    return ItemOutcome(entry, None)
 
 
 def fetch(args) -> dict:
@@ -797,99 +889,26 @@ def fetch(args) -> dict:
         plan = json.load(handle)
     slug = normalized_slug(plan.get("slug"))
     root = output_root(args.out)
-    # --resume: 묶음을 이어 받는다. 같은 slug 의 폴더를 잇고, 있는 파일은 다시 받지 않고, 실패한 항목은 적고 넘어간다.
-    # 파일은 임시 이름(.part)으로 쓴 뒤 이름을 바꾸므로, 제 이름으로 남은 파일은 다 받은 것이다.
     resume = getattr(args, "resume", False)
     folder = (resume_folder(root, slug) if resume else None) or os.path.join(
         root, f"{datetime.date.today().isoformat()}-{slug}"
     )
     items, failed = [], []
     for item in plan.get("items") or []:
-        kind, brawl_stars_id = item.get("kind"), item.get("brawlStarsId")
-        if kind not in KINDS or not isinstance(brawl_stars_id, int):
-            raise Failure(f"kind 와 brawlStarsId(정수)가 필요하다: {item}")
-        _, image_type, message_type = KINDS[kind]
-        entry = {
-            "kind": kind,
-            "brawlStarsId": brawl_stars_id,
-            "messageType": message_type,
-            "names": item.get("names") or {},
-            "nameSources": item.get("nameSources") or {},
-            "review": item.get("review") or [],
-        }
-        image = item.get("image")
-        if image:
-            # image.file 이 있으면 이미 받아 둔 파일(화면의 Export 등)을 옮겨 적기만 한다.
-            local = image.get("file")
-            url, fixed_extension = (None, None) if local else download_url(image)
-            record = {
-                "imageType": image_type,
-                "source": image.get("source"),
-                "sourceUrl": image.get("url"),
-                "sourceTitle": image.get("title"),
-                "downloadUrl": url,
-                "importedFrom": local,
-            }
-            if args.dry_run:
-                seen = probe(url) if url else {}
-                extension = fixed_extension or seen.get("format") or "<확장자>"
-                record["storedName"] = stored_name(kind, brawl_stars_id, extension)
-                record["format"] = None if extension.startswith("<") else extension
-                # 받기 전이라 알 수 있는 만큼만 적는다. 계획에 적어 준 크기가 있으면 그것을 쓴다.
-                record["width"] = seen.get("width") or image.get("width")
-                record["height"] = seen.get("height") or image.get("height")
-                record["bytes"] = seen.get("bytes")
-            else:
-                kept = existing_file(folder, kind, brawl_stars_id, fixed_extension) if resume and not local else None
-                try:
-                    data = None
-                    if local or kept:
-                        with open(local or kept, "rb") as handle:
-                            data = handle.read()
-                    if kept and expected_format(data, fixed_extension) is None:
-                        # 그림이 아닌 채로 남은 파일(빈 파일, 오류 쪽 등)은 믿지 않는다. 지우고 다시 받는다.
-                        os.remove(kept)
-                        kept, data = None, None
-                    if data is None:
-                        status, _, data = http(url, accept="image/webp,image/png,image/*")
-                        if status != 200:
-                            raise Failure(f"응답 {status}: {url}")
-                    extension = expected_format(data, fixed_extension)
-                    if extension is None:
-                        raise Failure(f"예상과 다른 형식({image_format(data)}): {local or kept or url}")
-                except Failure as failure:
-                    if not resume or local:
-                        raise
-                    failed.append({"kind": kind, "brawlStarsId": brawl_stars_id, "url": url, "reason": str(failure)})
-                    continue
-                name = stored_name(kind, brawl_stars_id, extension)
-                path = os.path.join(folder, name)
-                if path != kept:
-                    ensure_ignored(root)
-                    os.makedirs(os.path.dirname(path), exist_ok=True)
-                    write_file(path, data)
-                size = image_size(data)
-                record.update(
-                    storedName=name,
-                    file=path,
-                    format=extension,
-                    bytes=len(data),
-                    width=size[0] if size else None,
-                    height=size[1] if size else None,
-                    sha256=hashlib.sha256(data).hexdigest(),
-                )
-            entry["image"] = record
-        items.append(entry)
+        outcome = fetch_item(item, folder, root, resume=resume, dry_run=args.dry_run)
+        if outcome.failure:
+            failed.append(outcome.failure)
+        else:
+            items.append(outcome.entry)
     manifest = {
         "slug": slug,
         "collectedOn": datetime.date.today().isoformat(),
         "folder": folder,
-        "notes": plan.get("notes") or [],  # id 가 없어 항목으로 담지 못한 것
+        "notes": plan.get("notes") or [],
         "items": items,
-        "failed": failed,  # --resume 에서 받지 못해 건너뛴 것. 같은 명령을 다시 돌리면 이것만 다시 받는다
+        "failed": failed,
     }
     if args.dry_run:
-        # 같은 날짜·slug 로 받은 것이 있으면 같은 이름의 파일과 manifest 를 덮어쓴다.
         return {"dryRun": True, "folderExists": os.path.isdir(folder), **manifest}
     ensure_ignored(root)
     os.makedirs(folder, exist_ok=True)
@@ -897,9 +916,6 @@ def fetch(args) -> dict:
         json.dump(manifest, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     return manifest
-
-
-# --- 명령줄 ---------------------------------------------------------------
 
 
 def parser() -> argparse.ArgumentParser:
@@ -969,13 +985,13 @@ def main(argv: list[str] | None = None) -> int:
             result = fetch(args)
     except Failure as failure:
         print(f"실패: {failure}", file=sys.stderr)
-        return 2
+        return EXIT_FAILED
     emit(result)
     if args.command == "fetch" and result.get("failed"):
-        return 2  # 받지 못한 항목이 있다. manifest 는 쓰였다
+        return EXIT_INCOMPLETE
     if args.command == "plan" and result.get("unchecked"):
-        return 2  # 확인하지 못한 id 가 있다. 계획 파일은 쓰였다
-    return 3 if result.get("found") is False else 0
+        return EXIT_INCOMPLETE
+    return EXIT_NOT_FOUND if result.get("found") is False else 0
 
 
 if __name__ == "__main__":
