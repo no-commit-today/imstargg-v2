@@ -248,7 +248,7 @@
 ### 6.5 화면 (`imstargg-frontend`)
 
 - `api/types.ts` 의 다섯 응답에 필드를 더한다. 도메인 타입에는 `iconImageUrl: string | null`, `badgeImageUrl: string | null` 을 더하고, 매퍼는 `dto.iconImageUrl ?? null` 로 받는다.
-- `PlayerAvatar` 가 `imageUrl` 을 받는다. 있으면 그 이미지를 `next/image`(`unoptimized`)로 그리고, 없으면 지금의 첫 글자 그라디언트를 그린다.
+- `PlayerAvatar` 가 `imageUrl` 을 받는다. 있으면 그 이미지를 `next/image`(`unoptimized`)로 그리고, 없으면 지금의 첫 글자 그라디언트를 그린다. 이미지는 같은 크기의 상자로 감싸고, 밖에서 준 클래스는 상자에 붙인다. 전역 CSS 의 `img { display: block }` 이 이미지에 직접 붙인 `hidden`·`sm:hidden` 을 이기기 때문이다(10.4).
 - 클럽 배지 컴포넌트를 하나 만든다. 주소가 있으면 배지를, 없으면 `icon_club_league_masters.webp` 를 그린다. 배지는 세로로 긴 그림(294×330)이라 비율을 지켜 그린다.
 
 | 화면 | 지금 | 바꾼 뒤 |
@@ -270,7 +270,7 @@
 | 바꾸는 것 | 내용 |
 |---|---|
 | 종류 | `playerIcon` 의 이미지 유형을 `PLAYER_ICON` 으로 채운다. `clubBadge`(경로 `club/badge/{id}`, 유형 `CLUB_BADGE`, Brawlify `club-badges/regular/{id}.png`)를 더한다. |
-| `plan` 명령 | Brawlify 에 폴더가 있는 종류와 id 들(`--ids`) 또는 범위(`--first`, `--last`)를 받아 계획 파일을 만든다. id 마다 파일이 있는지 머리만 조회하고, 없는 id 는 계획의 `notes` 에 적는다. 개수와 합계 바이트, 없는 id 를 요약으로 낸다. |
+| `plan` 명령 | Brawlify 에 폴더가 있는 종류와 id 들(`--ids`) 또는 범위(`--first`, `--last`)를 받아 계획 파일을 만든다. id 마다 파일이 있는지 머리만 조회하고, 없는 id 는 계획의 `notes` 에 적는다. 개수(`count`)와 합계 바이트(`bytes`), 없는 id(`missing`)를 요약으로 낸다. |
 | `fetch --resume` | 묶음을 이어 받는 방식이다. 같은 slug 의 결과물 폴더가 있으면 가장 최근 것을 잇고(날짜가 바뀌어도 같은 폴더다), 없으면 오늘 날짜로 만든다. 폴더에 같은 이름의 파일이 이미 있으면 다시 받지 않고 그 파일로 기록한다. 받지 못한 항목은 건너뛰고 `manifest.json` 의 `failed`(종류, id, 주소, 이유)에 적은 뒤 끝까지 간다. 실패가 있으면 종료 코드가 2 다. 같은 명령을 다시 돌리면 받지 못한 것만 다시 받는다. `--resume` 이 없을 때의 동작(하나라도 실패하면 멈춤, 오늘 날짜의 폴더)은 그대로다. |
 | 문서 | `SKILL.md` 와 `references/sources.md` 에 묶음 절차(계획 → 요약을 보이고 확인 → 받기), 새 종류, "아직 없음" 표기의 수정, 다음 단계(`asset-store`)를 적는다. `references/source-terms.md` 는 2.2-p 대로 고친다. |
 
@@ -363,3 +363,54 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 - Brawlify 의 아이콘·배지가 게임의 지금 그림과 같은지.
 - 28000000~28001403 사이에 Brawlify 에 없는 id 가 몇 개인지. `plan` 을 돌리면 나온다.
 - 운영 스토리지에 올리는 일과 운영 화면. 이 작업에서 하지 않는다.
+
+## 10. 확인 기록 (2026-11-19~20)
+
+### 10.1 검사
+
+| 곳 | 돌린 것 | 결과 |
+|---|---|---|
+| 백엔드 | `./gradlew ktlintFormat`, `ktlintCheck`, `env -u SPRING_PROFILES_ACTIVE ./gradlew test` | 통과. 테스트 1,035개, 실패 0 |
+| `imstargg-frontend` | `pnpm typecheck`, `pnpm lint`, `pnpm test:run`, `pnpm build` | 통과. 테스트 444개. 린트 경고 하나는 이 작업 전부터 있던 것이다(`react-hooks/incompatible-library`) |
+| `imstargg-admin-frontend` | `pnpm lint`, `pnpm build` | 통과 |
+| 수집 스킬 | `python3 -m unittest discover -s .claude/skills/asset-collect/scripts` | 35개 통과(원래 21개) |
+| 저장 도구 | `python3 -m unittest discover -s imstargg-tools/tests` | 15개 통과 |
+
+프론트 빌드는 워크트리에 환경 변수가 없어 `NEXT_PUBLIC_API_BASE_URL=https://api.imstargg.com` 을 넣어 돌렸다. 배포된(옛) 백엔드를 상대로 한 빌드라, 새 프론트가 주소 필드 없는 응답으로 빌드된다는 확인이기도 하다.
+
+### 10.2 스킬 문서
+
+같은 요청("미등록 플레이어 아이콘 아홉 개를 받을 준비를 하고, 올리려면 무엇을 실행하는지 알려 달라")을 문서를 고치기 전과 뒤에 새 에이전트로 한 번씩 돌렸다. 둘 다 내려받지 않게 했다.
+
+| | 고치기 전 | 고친 뒤 |
+|---|---|---|
+| 도구 호출 | 17번 | 5번 |
+| 받는 길 | `plan` 을 `--help` 에서 찾았다. `fetch` 를 `--resume` 없이 쓰려 했다. 아이콘마다 `lookup`·`registered image`·`fankit` 을 돌렸다 | `plan` → 요약(8개, 66KB, 없는 id 하나) → `fetch --resume` |
+| 올리는 길 | 스킬에서 찾지 못해 이 설계 문서에서 찾았다 | `imstargg-tools/AGENTS.md` 에서 찾았다. 올리기 전에 관리자의 프로필을 묻고 `--dry-run` 결과를 먼저 보이겠다고 했다 |
+| 문서와 스크립트의 어긋남 | 네 곳 | 없음 |
+
+고친 뒤의 실행은 한 번이다. 고치기 전 실행의 격리 워크트리가 `origin/main` 에서 만들어져 스킬이 없었고, 에이전트가 이 워크트리의 파일(그때는 고치기 전 문서)을 읽어 진행했다.
+
+### 10.3 로컬에서 끝에서 끝까지
+
+확인용 컨테이너(PostgreSQL 18.3, AWS 에뮬레이터와 프록시)를 따로 띄우고 `schema.sql` 을 적용한 뒤, `core-admin` 과 `core-api` 를 `local` 프로필로 그 컨테이너에 붙여 띄웠다. 그림은 손으로 만든 시험용 png 다. 끝난 뒤 모두 내렸다.
+
+- `asset-store --dry-run` → 실행(2개 올림) → 다시 실행(2개 모두 건너뜀). 적지 않은 유형(`CLUB_BADGE`, `BRAWLER_PORTRAIT`)은 올라가지 않고 개수로 보고됐다.
+- 스토리지에 올라간 파일이 올린 파일과 같은 바이트이고 콘텐츠 유형이 `image/png` 다.
+- `GET /images?type=PLAYER_ICON`, `GET /images/unregistered?type=PLAYER_ICON`(대상 3, 등록 2, 미등록 하나), `type=GADGET` 은 400, 대시보드 숫자(3 중 2, 1 중 0)가 맞다.
+- `core-api` 의 플레이어·클럽 응답에 `iconImageUrl`, `badgeImageUrl` 이 실리고, 등록되지 않은 아이콘은 null 이다. Redis 없이 띄웠다.
+- 프론트 개발 서버를 로컬 `core-api` 에 붙여 브라우저로 봤다: 프로필 머리(데스크톱 80px, 모바일 64px), 플레이어 랭킹, 클럽 머리의 배지(비율 유지), 클럽 멤버, 클럽 랭킹, 그리고 이미지가 없는 플레이어·클럽의 대체 표시. 새 트로피 그림이 비율을 지켜 그려진다(137×106 을 14px 상자에 `contain`).
+
+### 10.4 확인하다 고친 것
+
+- 프로필 머리에 아이콘이 둘 보였다. 화면 크기에 따라 아바타 둘을 번갈아 숨기는데, 전역 CSS 의 `img { display: block }` 이 이미지에 직접 붙인 숨김 클래스를 이겼다. 이미지를 상자로 감싸 상자가 숨김을 맡게 고쳤다. 컴포넌트 테스트는 CSS 를 보지 않아 잡지 못했고 브라우저에서 찾았다.
+- `plan` 의 기본 계획 파일 이름에 slug 를 그대로 써서, 공백이나 `/` 가 든 slug 로 경로가 깨졌다. `fetch` 와 같은 규칙으로 다듬게 했다.
+
+### 10.5 하지 않았거나 확인하지 못한 것
+
+- 운영 스토리지 업로드와 운영 화면. 7.2 의 절차로 남아 있다.
+- Brawlify 에서 실제 묶음(약 1,400개)을 받는 일. `plan` 과 `fetch --resume` 은 대역을 쓴 테스트와, 아홉 id 의 머리 조회까지만 실제로 돌렸다.
+- 실제 아이콘·배지 그림으로 본 화면. 시험용 그림으로 자리와 비율만 봤다.
+- 브롤러 랭킹 화면(로컬 시드에 넣지 않았다. 플레이어 랭킹과 같은 컴포넌트 사용이고 리포지토리 테스트로 봤다).
+- Playwright E2E.
+- 버전 올리기. 네 앱이 모두 `1.1.0` 확정 상태이고, 이 브랜치의 앞 작업까지 묶어 한 번에 올릴 일이라 이 작업에서 하지 않았다. 이 작업만 보면 `core-api` 와 `frontend` 가 minor 다.
