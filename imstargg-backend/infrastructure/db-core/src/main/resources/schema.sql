@@ -218,6 +218,15 @@ create table if not exists battle_team_player
     brawler_power           int           not null,
     brawler_trophies        int           not null,
     brawler_trophy_change   int           null,
+    stats_kills                   int           not null default 0,
+    stats_deaths                  int           not null default 0,
+    stats_damage_dealt            int           not null default 0,
+    stats_healing                 int           not null default 0,
+    stats_damage_taken            int           not null default 0,
+    stats_mode_stat_type          varchar(45)   not null default '',
+    stats_mode_stat_value         int           not null default 0,
+    banned_brawler_brawlstars_id  bigint        not null default 0,
+    banned_brawler_name           varchar(65)   not null default '',
     created_at              timestamptz   not null default now(),
     updated_at              timestamptz   not null default now()
 );

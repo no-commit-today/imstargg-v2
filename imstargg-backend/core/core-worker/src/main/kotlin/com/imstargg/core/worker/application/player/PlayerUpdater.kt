@@ -6,7 +6,9 @@ import com.imstargg.core.worker.domain.Player
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntityEvent
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
@@ -148,6 +150,21 @@ class PlayerUpdater(
                                     power = tp.brawler.power,
                                     trophies = tp.brawler.trophies,
                                     trophyChange = tp.brawler.trophyChange,
+                                ),
+                            stats =
+                                BattleTeamPlayerEntityStats(
+                                    kills = tp.stats.kills,
+                                    deaths = tp.stats.deaths,
+                                    damageDealt = tp.stats.damageDealt,
+                                    healing = tp.stats.healing,
+                                    damageTaken = tp.stats.damageTaken,
+                                    modeStatType = tp.stats.modeStatType,
+                                    modeStatValue = tp.stats.modeStatValue,
+                                ),
+                            bannedBrawler =
+                                BattleTeamPlayerEntityBannedBrawler(
+                                    brawlStarsId = tp.bannedBrawler.brawlStarsId,
+                                    name = tp.bannedBrawler.name,
                                 ),
                         )
                     }
