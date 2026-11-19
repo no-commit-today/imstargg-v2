@@ -2,7 +2,8 @@
 
 - 작성일: 2026-11-19
 - 대상: `imstargg-frontend`, `infrastructure/db-core`, `core/core-admin`, `core/core-api`, `imstargg-admin-frontend`, `.claude/skills/asset-collect`, `imstargg-tools`, `docs/superglossary`
-- 상태: 승인 대기 (접근안은 사용자가 2026-11-19 에 골랐다. 2.2 와 문서 전체의 승인을 기다린다)
+- 상태: 설계 확정 (사용자 승인 2026-11-19)
+- 구현 계획: [2026-11-19-asset-store.md](../plans/2026-11-19-asset-store.md)
 - 기준: 브랜치 `bc375306`, 운영 DB 조회·팬 키트·게임 CSV·Brawlify CDN 조회(2026-11-19)
 - 관련: 한 브랜치에서 이어지는 작업 묶음의 마지막이다. 재료는 [에셋 수집 스킬 설계](2026-11-19-asset-collect-skill-design.md)가 만든다. 같은 브랜치, 같은 PR, 같은 릴리스다.
 
@@ -54,7 +55,7 @@
 | 6 | 정적 이미지는 `icon_trophy` 를 새 판으로 바꾸고 png 를 webp 로 받는다. 폭 640 으로 줄여 둔 빈 슬롯 넷은 그대로 둔다. |
 | 7 | 정적 이미지 → 백엔드 → 프론트 순서로 하고, 설계 문서와 계획은 하나로 쓴다. |
 
-### 2.2 작성자가 정한 것 (승인 대기)
+### 2.2 작성자가 정하고 사용자가 승인한 것 (2026-11-19)
 
 | # | 결정 | 이유 |
 |---|---|---|
