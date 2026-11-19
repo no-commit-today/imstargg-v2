@@ -34,14 +34,20 @@ class ImageService(
         brawlStarsId: Long,
         update: ImageUpdate,
     ) {
-        val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, update.ext)
-        imageStorageService.upload(storedName, update.inputStream, update.contentType)
+        val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
+        imageStorageService.upload(
+            key = storedName,
+            inputStream = update.inputStream,
+            contentType = update.contentType,
+        )
         val previousStoredName =
             transactionTemplate.execute {
                 val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
                 imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
                 imageJpaRepository.flush()
-                imageJpaRepository.save(BrawlStarsImageEntity(type, brawlStarsId, storedName))
+                imageJpaRepository.save(
+                    BrawlStarsImageEntity(type = type, brawlStarsId = brawlStarsId, storedName = storedName),
+                )
                 existing?.storedName
             }
         if (previousStoredName != null && previousStoredName != storedName) {

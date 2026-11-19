@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @AutoConfigureMockMvc
 @Import(ImageTargetFixture::class)
@@ -88,6 +89,21 @@ class ImageServiceTest
             assertThatThrownBy { sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png")) }
                 .isInstanceOf(IllegalStateException::class.java)
             assertThat(imageJpaRepository.findAll()).isEmpty()
+        }
+
+        @Test
+        fun `스토리지에 올리는 동안에는 트랜잭션이 열려 있지 않다`() {
+            // given
+            var transactionActiveDuringUpload: Boolean? = null
+            every { imageStorageService.upload(any(), any(), any()) } answers {
+                transactionActiveDuringUpload = TransactionSynchronizationManager.isActualTransactionActive()
+            }
+
+            // when
+            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+
+            // then
+            assertThat(transactionActiveDuringUpload).isFalse()
         }
 
         @Test
