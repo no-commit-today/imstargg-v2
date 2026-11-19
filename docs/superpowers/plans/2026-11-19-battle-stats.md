@@ -314,7 +314,7 @@ class StatsBattleTeamPlayerJdbcRepository(private val jdbcTemplate: JdbcTemplate
     /** 한 번의 묶음 insert 로 넣는다. 빈 목록이면 아무것도 하지 않는다. */
     fun saveAll(table: StatsBattleTeamPlayerTable, rows: List<StatsBattleTeamPlayerRow>)
 
-    /** battle_date 가 battleDates 안이고 fromBattleId <= 헤더 id <= toBattleId 인 행을 (헤더 id, team_idx, player_idx) 순으로 준다. battleDates 가 비면 조회하지 않는다. */
+    /** battle_date 가 battleDates 안이고 fromBattleId <= 헤더 id <= toBattleId 인 행을 기본 키 순서 (battle_date, 헤더 id, team_idx, player_idx) 로 준다. battleDates 가 비면 조회하지 않는다. */
     fun findAll(table: StatsBattleTeamPlayerTable, battleDates: Collection<LocalDate>, fromBattleId: Long, toBattleId: Long): List<StatsBattleTeamPlayerRow>
 }
 ```
@@ -322,7 +322,7 @@ class StatsBattleTeamPlayerJdbcRepository(private val jdbcTemplate: JdbcTemplate
 - [ ] **Step 1: 테스트를 쓴다 (실패하는 테스트)**
 
 `DbCoreContextTest` 는 `@DataJpaTest` 라 저장소를 직접 만들거나 `@Import` 한다.
-- `넣은 행을 헤더 id, 팀 순번, 팀 안 순번 순으로 읽는다`: 순서를 섞어 넣고 읽은 순서와 스무 값이 모두 같다.
+- `넣은 행을 전투 날짜, 헤더 id, 팀 순번, 팀 안 순번 순으로 읽는다`: 날짜 둘에 순서를 섞어 넣고 읽은 순서와 스무 값이 모두 같다. 기본 키 순서로 읽어야 여러 날짜 파티션을 정렬 없이 이어 읽는다(헤더 id 부터 정렬하면 쪽마다 정렬이 디스크로 넘친다. 로컬 측정: 쪽당 13~34ms 대 2.4ms).
 - `전투 날짜와 헤더 id 범위로 거른다`: 날짜 밖의 행, `fromBattleId` 보다 작은 행, `toBattleId` 보다 큰 행은 빠지고 두 경계 값은 들어간다.
 - `순위형과 결과형 테이블은 따로다`: `RANK` 에 넣은 행은 `RESULT` 로 읽히지 않는다.
 - `필수 값만 준 행은 나머지가 0 과 빈 문자열로 저장된다`.
@@ -392,7 +392,7 @@ class StatsBattleAssembler(private val teamPlayerRepository: StatsBattleTeamPlay
 조립 규칙(스펙 6장 5번, 2.2-e, 2.2-f)
 - 돌려주는 목록은 입력과 같은 길이, 같은 순서다.
 - `teams` 가 있는 헤더는 문서에서 만든다. `stats` 와 밴 값은 기본값, 브롤러의 `trophyChange` 는 0 이다.
-- `teams` 가 `null` 인 헤더가 하나라도 있으면 팀원 테이블을 한 번만 조회한다. 인자는 그 헤더들의 전투 날짜 모음, 그 헤더들의 가장 작은 id 와 가장 큰 id 다. 팀은 `team_idx` 순, 팀원은 `player_idx` 순으로 묶는다.
+- `teams` 가 `null` 인 헤더가 하나라도 있으면 팀원 테이블을 한 번만 조회한다. 인자는 그 헤더들의 전투 날짜 모음, 그 헤더들의 가장 작은 id 와 가장 큰 id 다. 받은 행을 헤더 id 로 묶는다(행은 날짜가 먼저인 순서로 오므로 전투 사이의 순서에 기대지 않는다). 팀은 `team_idx` 순, 팀원은 `player_idx` 순으로 묶는다.
 - `teams` 가 `null` 인데 팀원 행이 없는 헤더가 있으면 `IllegalStateException` 을 던진다. 메시지에 테이블 이름과 헤더 id 를 넣는다.
 - `teams` 가 `null` 인 헤더가 없으면 팀원 테이블을 조회하지 않는다.
 
