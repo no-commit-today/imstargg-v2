@@ -8,6 +8,7 @@ data class Player(
     val name: String,
     val nameColor: String?,
     val iconId: BrawlStarsId,
+    val iconImageUrl: String?,
     val trophies: Int,
     val highestTrophies: Int,
     val expLevel: Int,

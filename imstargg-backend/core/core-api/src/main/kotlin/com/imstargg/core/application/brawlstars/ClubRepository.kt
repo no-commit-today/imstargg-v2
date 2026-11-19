@@ -25,6 +25,7 @@ import org.springframework.data.domain.Slice as SpringDataSlice
 class ClubRepository(
     private val clubJpaRepository: ClubJpaRepository,
     private val clubMemberJpaRepository: ClubMemberJpaRepository,
+    private val brawlStarsImageRepositoryWithCache: BrawlStarsImageRepositoryWithCache,
 ) {
     fun isDeleted(tag: BrawlStarsTag): Boolean {
         val entity = clubJpaRepository.findByBrawlStarsTag(tag.value) ?: return false
@@ -34,7 +35,12 @@ class ClubRepository(
     fun find(tag: BrawlStarsTag): Club? {
         val clubEntity = clubJpaRepository.findByBrawlStarsTag(tag.value) ?: return null
         val memberEntities = clubMemberJpaRepository.findAllByClub(clubEntity)
-        return toClub(clubEntity, memberEntities)
+        return toClub(
+            entity = clubEntity,
+            members = memberEntities,
+            badgeImageUrls = brawlStarsImageRepositoryWithCache.findClubBadgeImageUrls(),
+            iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls(),
+        )
     }
 
     fun searchByTag(
@@ -69,12 +75,24 @@ class ClubRepository(
             } else {
                 clubMemberJpaRepository.findAllByClubIn(entities).groupBy { it.club.id }
             }
-        return slice.map { toClub(it, membersByClubId[it.id] ?: emptyList()) }.toSlice()
+        val badgeImageUrls = brawlStarsImageRepositoryWithCache.findClubBadgeImageUrls()
+        val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
+        return slice
+            .map {
+                toClub(
+                    entity = it,
+                    members = membersByClubId[it.id] ?: emptyList(),
+                    badgeImageUrls = badgeImageUrls,
+                    iconImageUrls = iconImageUrls,
+                )
+            }.toSlice()
     }
 
     private fun toClub(
         entity: ClubEntity,
         members: List<ClubMemberEntity>,
+        badgeImageUrls: Map<BrawlStarsId, String>,
+        iconImageUrls: Map<BrawlStarsId, String>,
     ): Club =
         Club(
             tag = BrawlStarsTag(entity.brawlStarsTag),
@@ -82,12 +100,16 @@ class ClubRepository(
             description = entity.description,
             type = EnumCodeType.findByCode<ClubType>(entity.type) ?: ClubType.UNKNOWN,
             badgeId = BrawlStarsId(entity.badgeBrawlStarsId),
+            badgeImageUrl = badgeImageUrls[BrawlStarsId(entity.badgeBrawlStarsId)],
             requiredTrophies = entity.requiredTrophies,
             trophies = entity.trophies,
-            members = members.map { toClubMember(it) },
+            members = members.map { toClubMember(it, iconImageUrls) },
         )
 
-    private fun toClubMember(entity: ClubMemberEntity): ClubMember =
+    private fun toClubMember(
+        entity: ClubMemberEntity,
+        iconImageUrls: Map<BrawlStarsId, String>,
+    ): ClubMember =
         ClubMember(
             tag = BrawlStarsTag(entity.brawlStarsTag),
             name = entity.name,
@@ -95,5 +117,6 @@ class ClubRepository(
             role = EnumCodeType.findByCode<ClubMemberRole>(entity.role) ?: ClubMemberRole.UNKNOWN,
             trophies = entity.trophies,
             iconId = BrawlStarsId(entity.iconBrawlStarsId),
+            iconImageUrl = iconImageUrls[BrawlStarsId(entity.iconBrawlStarsId)],
         )
 }
