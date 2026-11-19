@@ -1,2 +1,5 @@
 # User-managed credentials; agents must not read this directory.
 .secrets/
+
+# Files the asset-collect skill downloads; never committed.
+.assets/
