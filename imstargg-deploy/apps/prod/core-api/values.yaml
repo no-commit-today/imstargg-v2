@@ -25,6 +25,23 @@ deployment:
   envFrom:
     - secretRef:
         name: core-api-secret
+  # 프로브는 관리 포트(metrics, 9292)의 Actuator 상태 그룹을 본다. 8080 에는 Actuator 가 없다.
+  # /actuator/health 는 DB·Redis 상태까지 합치므로 쓰지 않는다(의존성 장애 때 파드가 모두 빠진다).
+  # 기동은 약 45초 걸린다. startupProbe 는 5초 × 36회 = 최대 180초를 기다린다.
+  startupProbe:
+    httpGet:
+      path: /actuator/health/liveness
+      port: metrics
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 36
+  readinessProbe:
+    httpGet:
+      path: /actuator/health/readiness
+      port: metrics
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
   resources:
     requests:
       cpu: 200m
