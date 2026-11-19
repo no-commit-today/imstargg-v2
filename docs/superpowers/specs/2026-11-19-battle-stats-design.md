@@ -267,17 +267,30 @@
 
 같은 릴리스의 배포 단계표(이름 정리 설계 8장)를 그대로 따른다. 이 작업이 더하는 조건은 하나다.
 
+- 8장 5단계 안에서 `core-batch` 를 `core-worker` 보다 먼저 올린다. `core-batch` 의 새 이미지가 CronJob 에 반영된 것을 확인한 뒤 `core-worker` 를 올린다. `core-api` 의 순서는 8장 그대로다.
+- 새 배치는 옛 worker 가 쓴 문서를 그대로 읽는다. 이 순서면 아래의 실패는 정방향 배포에서 생기지 않는다.
 - 새 worker 가 뜬 뒤에 옛 이미지의 배치가 돌면, 그 배치는 `teams` 가 `NULL` 인 전투를 읽다가 실패한다. 조용히 0건으로 세지 않는다(임시 테스트로 확인). 다음 실행이 새 이미지로 돌면 이어서 처리된다.
-- 8장의 규칙(패치 통계 잡이 돌지 않는 간격 안에 배포, 새 이미지가 CronJob 에 반영됐는지 확인)이 이 경우도 막는다. 하루 한 번 도는 잡(08:00, 09:00 KST)의 시각도 피한다.
+- 8장의 규칙(패치 통계 잡이 돌지 않는 간격 안에 배포, 새 이미지가 CronJob 에 반영됐는지 확인)이 이 경우도 막는다. 순서를 어겼을 때의 두 번째 방어다. 하루 한 번 도는 잡(08:00, 09:00 KST)의 시각도 피한다.
 
 ### 7.3 롤백
 
 - **worker 만 되돌리기:** 그대로 된다. 옛 worker 는 문서를 쓰고 새 배치는 두 모양을 다 읽는다.
 - **배치 또는 릴리스 전체를 되돌리기:** 아래 순서로 한다.
-  1. worker 를 먼저 되돌린다. `NULL` 행이 더 생기지 않는다.
-  2. `teams` 가 `NULL` 인 헤더에 팀원 행으로 문서를 다시 만들어 넣는다(되살리기 SQL). 두 헤더 테이블 모두 한다.
-  3. 배치를 되돌린다.
-- 되살린 문서는 지금 worker 가 쓰는 문서와 같다(4.3 에서 100만 건 비교). 되살리기 SQL 은 `V261119f` 끝의 주석에 둔다.
+
+| 단계 | 하는 일 | 때 |
+|---|---|---|
+| 1 | `core-worker` 를 되돌린다. `NULL` 행이 더 생기지 않는다. | 아무 때 |
+| 2 | 새 이미지의 `core-worker` 파드가 0 인지 본다. 롤링 중에 3단계를 하면 `NULL` 행이 다시 생긴다. | 1 뒤 |
+| 3 | 되살리기 SQL 을 날짜마다 실행한다. 두 헤더 테이블 모두 한다. | 패치 통계 잡의 간격 밖이어도 된다. 02:00 KST 는 피한다 |
+| 4 | 두 헤더 테이블에서 `teams` 가 `NULL` 인 행이 0 인지 본다(되살리기 SQL 의 끝 쿼리). 0 이 아니면 배치를 되돌리지 않는다. | 3 뒤 |
+| 5 | 구간 값의 역방향 `update` 를 적용한다(이름 정리 설계 8장 롤백). | 패치 통계 잡의 간격 안 |
+| 6 | `core-api` 와 `core-batch` 를 되돌린다. | 5 와 같은 간격 안 |
+
+- 되살리기 SQL 은 `V261119f` 끝의 주석에 둔다. 대상 날짜를 팀원 테이블에서 뽑고, 문장 하나가 날짜 하나를 되살린다. `teams IS NULL` 조건이라 끊겨도 다시 돌리면 이어서 한다.
+- 대상 날짜를 헤더에서 `teams IS NULL` 로 찾지 않는다. 문서로 찬 옛 파티션을 모두 읽는다. 팀원 행은 새 모양 전투에만 있고 기본 키가 날짜로 시작한다.
+- 3단계는 새 배치가 두 모양을 다 읽으므로 간격 밖에서 해도 된다. 길어져도 5단계를 늦출 뿐이다.
+- 02:00 KST 의 파티션 잡과 겹치면 worker 가 멈춘다(추론, 실행하지 않음). 함수의 `DETACH` 가 `UPDATE` 뒤에 줄을 서고 worker 의 insert 가 그 뒤에 선다. worker 의 `socketTimeout` 은 3초다.
+- 되살린 문서는 지금 worker 가 쓰는 문서와 같다(4.3 에서 100만 건 비교).
 - 되살린 행은 `teams` 가 있으므로 다시 새 버전을 올려도 문서로 읽힌다. 그 행의 `stats` 는 팀원 테이블에 남아 있지만 배치가 보지 않는다.
 - 새 행의 `teams` 를 빈 배열이 아니라 `NULL` 로 쓰는 이유가 여기에 있다. 옛 배치는 빈 배열을 오류 없이 0건으로 세고, `NULL` 은 읽다가 실패한다(둘 다 임시 테스트로 확인). 절차를 빠뜨렸을 때 조용히 틀리지 않는다.
 - 새 컬럼과 팀원 테이블은 남겨 둔다.
@@ -294,11 +307,36 @@
 
 - Breaking Changes: 없다.
 - 마이그레이션: `V261119e`, `V261119f` 를 백엔드 배포 전에 적용한다(이름 정리 설계 8장 1단계). `V261119f` 는 통계 배치가 돌지 않는 시각에 적용한다.
+- `V261119f` 적용 뒤 확인:
+  - 네 테이블의 소유자가 같다. 파티션 함수는 부모 테이블의 소유자여야 `DETACH`·`ATTACH` 를 한다. 다르면 함수 전체가 실패한다.
+    ```sql
+    select relname, pg_get_userbyid(relowner) as owner from pg_class
+    where relname in ('stats_rank_battle', 'stats_rank_battle_team_player',
+                      'stats_result_battle', 'stats_result_battle_team_player');
+    ```
+  - 다음 02:00 KST 뒤 네 테이블의 `_p_` 파티션 수가 같다.
+    ```sql
+    select p.relname, count(*) from pg_inherits i
+    join pg_class c on c.oid = i.inhrelid
+    join pg_class p on p.oid = i.inhparent
+    where p.relname in ('stats_rank_battle', 'stats_rank_battle_team_player',
+                        'stats_result_battle', 'stats_result_battle_team_player')
+      and c.relname ~ '_p_\d{8}$'
+    group by p.relname;
+    ```
 - 배포 뒤 확인:
-  - 새 전투가 팀원 테이블에 들어가는지 본다. 그날 헤더 가운데 `teams` 가 `NULL` 인 행의 수에 팀원 수를 곱한 값이 팀원 행 수와 맞아야 한다.
-  - 다음 패치 통계 잡이 성공하는지 본다.
+  - 새 전투가 팀원 테이블에 들어가는지 본다. `teams` 가 `NULL` 인데 팀원 행이 없는 헤더가 0 이어야 한다. 결과형도 같은 모양이다(`stats_result_battle`, `stats_result_battle_team_player`, `stats_result_battle_id`). 순위형은 모드마다 팀원 수가 달라(10·10·12명) 곱셈으로는 맞출 수 없다.
+    ```sql
+    select count(*) from stats_rank_battle h
+    where h.battle_date >= current_date - 1 and h.teams is null
+      and not exists (select 1 from stats_rank_battle_team_player tp
+                      where tp.battle_date = h.battle_date
+                        and tp.stats_rank_battle_id = h.stats_rank_battle_id);  -- 0 이어야 한다
+    ```
+  - worker 배포 10분 뒤에 시작한 패치 통계 잡 실행이 성공하는지 본다. 그 실행에서 오늘이 든 패치의 `패치 통계를 더했다` 로그의 `readBattleCount` 가 0 보다 커야 한다. 상한 id 는 시작 10분 전까지 저장된 행에서 정하므로, 그 전에 시작한 실행은 새 행을 읽지 않고도 성공한다.
   - 플레이어 하나를 갱신하고 `battle_team_player.stats_damage_dealt` 가 채워졌는지 본다.
-- 롤백: 7.3 의 순서. 배치를 되돌리기 전에 되살리기 SQL 을 실행한다.
+- 롤백: 7.3 의 순서. `core-worker` 롤백 → 새 `core-worker` 파드 0 확인 → 되살리기 SQL(날짜마다, 02:00 KST 는 피한다) → `teams` 가 `NULL` 인 행 0 확인 → [패치 통계 잡의 간격 안] 역방향 `update` → `core-api`·`core-batch` 롤백.
+- `core-admin`: 이 변경으로 재기동할 필요는 없다. admin 코드는 바뀐 테이블을 읽지 않는다. 새 코드로 띄울 때는 `V261119e` 적용 뒤에 띄운다.
 - 후속: 45일 뒤 정리 릴리스(7.4).
 - 저장: 결과형 통계 원본이 전투당 약 5% 커진다(8.3). 45일을 채우면 약 87GB 로 어림된다(하루 120만 건 가정). 순위형은 전투당 약 25% 커져 45일에 약 7GB 가 된다.
 

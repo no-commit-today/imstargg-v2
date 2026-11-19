@@ -272,7 +272,7 @@ sealed class RankedSeason {
 | 2 | main 병합. 프론트가 자동 배포된다 | **창 시작.** 새 프론트가 옛 백엔드를 부른다 |
 | 3 | 패치 통계 잡 다섯 개가 방금 끝났고 돌고 있는 잡이 없는지 로그로 확인 | — |
 | 4 | 7.2 적용 (구간 값 `update`) | 옛 API 는 경쟁전 구간을 빈 결과로 돌려준다 |
-| 5 | `core-api`, `core-batch`, `core-worker` 배포 | **창 끝** (`core-api` 가 뜨는 시점) |
+| 5 | `core-api`, `core-batch`, `core-worker` 배포. `core-batch` 의 새 이미지가 CronJob 에 반영된 것을 확인한 뒤 `core-worker` 를 올린다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.2) | **창 끝** (`core-api` 가 뜨는 시점) |
 | 6 | 7.1 의 복사를 한 번 더 실행 | 창 동안 옛 배치가 옛 테이블에 쓴 줄을 옮긴다 |
 | 7 | 다음 패치 통계 잡이 새 이미지로 돌고 새 값으로 쓰는지 확인 | — |
 | 8 | 확인 뒤 옛 맵 풀 테이블 삭제 | — |
@@ -300,8 +300,10 @@ sealed class RankedSeason {
 ### 롤백
 
 - 8단계 전에는 옛 테이블이 남아 있어 앱만 되돌리면 맵 풀은 그대로 동작한다.
-- 구간 값은 역방향 `update` 를 먼저 적용한 뒤 앱을 되돌린다. 이때도 배치를 멈춘다.
-- `core-batch` 를 되돌릴 때는 `core-worker` 를 먼저 되돌리고, 통계 전투의 `teams` 문서를 되살리는 SQL 을 실행한 뒤에 되돌린다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.3). 이 순서를 건너뛰면 옛 배치가 새 전투를 읽다가 실패한다.
+- 구간 값은 역방향 `update` 를 먼저 적용한 뒤 `core-api`·`core-batch` 를 되돌린다. 이때도 배치를 멈춘다(패치 통계 잡의 간격 안).
+- `core-batch` 를 되돌릴 때는 그 앞에 통계 전투의 `teams` 문서를 되살린다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.3). 이 순서를 건너뛰면 옛 배치가 새 전투를 읽다가 실패한다.
+- 전체 순서: `core-worker` 롤백 → 새 `core-worker` 파드 0 확인 → 되살리기 SQL(날짜마다. 간격 밖이어도 되고 02:00 KST 는 피한다) → `teams` 가 `NULL` 인 행 0 확인 → [간격 안] 역방향 `update` → `core-api`·`core-batch` 롤백.
+- 되살리기는 날짜 수만큼 길어진다. 간격 안에서 시작하지 않는다. 길어지면 새 이미지의 잡이 역방향 `update` 뒤의 옛 구간 값 위에서 돈다.
 - 프론트는 Amplify 에서 이전 빌드로 되돌린다.
 
 ## 9. 검증
@@ -354,9 +356,9 @@ sealed class RankedSeason {
 ### 롤백
 
 - 역방향 `update` 문은 `V261119b` 끝의 주석에 있다(새 값 → 옛 값, 다섯 테이블 × 세 값). 그대로 복사해 쓴다.
-- 순서는 역방향 `update` 를 먼저 적용하고 그다음 앱을 되돌린다(8장 롤백).
+- 순서는 역방향 `update` 를 먼저 적용하고 그다음 `core-api`·`core-batch` 를 되돌린다(8장 롤백). `core-worker` 는 그보다 앞서 되돌린다.
 - 8단계 전에는 옛 맵 풀 테이블이 남아 있어 앱만 되돌리면 맵 풀은 동작한다.
-- `core-batch` 를 되돌릴 때는 `core-worker` 를 먼저 되돌리고 되살리기 SQL(`V261119f` 끝의 주석)을 실행한 뒤에 되돌린다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.3).
+- `core-batch` 를 되돌릴 때는 다음 순서로 한다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.3): `core-worker` 롤백 → 새 `core-worker` 파드 0 확인 → 되살리기 SQL(`V261119f` 끝의 주석, 날짜마다, 02:00 KST 는 피한다) → `teams` 가 `NULL` 인 행 0 확인 → [패치 통계 잡의 간격 안] 역방향 `update` → `core-api`·`core-batch` 롤백.
 
 ### 주의
 
@@ -364,6 +366,7 @@ sealed class RankedSeason {
 - 옛 이미지의 배치가 `V261119b` 뒤에 돌면 줄이 옛 값 줄과 새 값 줄로 갈라진다. 이러면 정방향 `update` 도 역방향 `update` 도 유니크 위반으로 실패한다.
 - 다시 적용하기 전에 갈라진 줄을 한 줄로 합산하고 중복을 지워야 한다.
 - 8장이 배치 중단 간격과 "다음 0분의 20분 전" 롤백 규칙을 요구하는 이유다.
+- 5단계에서 `core-batch` 를 `core-worker` 보다 먼저 올린다. 새 배치는 옛 worker 가 쓴 문서를 그대로 읽는다. 반대로 하면 옛 배치가 새 worker 의 전투를 읽다가 실패한다([전투 stats 저장 설계](2026-11-19-battle-stats-design.md) 7.2).
 
 ### 배포 직후 확인
 
