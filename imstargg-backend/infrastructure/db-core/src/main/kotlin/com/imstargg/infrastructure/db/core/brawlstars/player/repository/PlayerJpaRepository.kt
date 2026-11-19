@@ -33,7 +33,6 @@ interface PlayerJpaRepository : JpaRepository<PlayerEntity, Long> {
         pageable: Pageable,
     ): Slice<PlayerEntity>
 
-    /** 이미지 등록 대상을 세려고 저장된 아이콘 id 를 중복 없이 읽는다. */
     @Query("select distinct p.iconBrawlStarsId from PlayerEntity p")
     fun findDistinctIconBrawlStarsIds(): List<Long>
 }

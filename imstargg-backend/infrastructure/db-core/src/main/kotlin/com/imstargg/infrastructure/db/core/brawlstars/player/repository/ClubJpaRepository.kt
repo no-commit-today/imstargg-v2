@@ -24,7 +24,6 @@ interface ClubJpaRepository : JpaRepository<ClubEntity, Long> {
         pageable: Pageable,
     ): Slice<ClubEntity>
 
-    /** 이미지 등록 대상을 세려고 저장된 배지 id 를 중복 없이 읽는다. */
     @Query("select distinct c.badgeBrawlStarsId from ClubEntity c")
     fun findDistinctBadgeBrawlStarsIds(): List<Long>
 }

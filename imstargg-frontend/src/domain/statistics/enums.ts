@@ -34,7 +34,6 @@ export const TROPHY_RANGE_LABELS: Record<BrawlerTrophyRange, string> = {
 
 /**
  * 티어 셀렉터 좌측에 표시할 아이콘 이미지 경로.
- * 트로피 구간은 icon_trophy.webp, 경쟁전 구간은 해당 랭크 배지.
  */
 export const TIER_RANGE_ICONS: Record<StatsTierRange, string> = {
   TROPHY_1000_PLUS: "/assets/icon_trophy.webp",

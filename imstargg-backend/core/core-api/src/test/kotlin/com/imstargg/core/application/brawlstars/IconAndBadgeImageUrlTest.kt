@@ -35,10 +35,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.cache.CacheManager
 
-/**
- * 등록된 플레이어 아이콘과 클럽 배지의 주소가 플레이어·클럽·랭킹 조회에 실리는지 본다.
- * 주소 표가 캐시에 남으면 다른 테스트 클래스에 새므로 앞뒤로 비운다.
- */
 class IconAndBadgeImageUrlTest(
     private val playerRepository: PlayerRepository,
     private val clubRepository: ClubRepository,
@@ -69,32 +65,26 @@ class IconAndBadgeImageUrlTest(
 
     @Test
     fun `플레이어 조회는 등록된 아이콘의 주소를 싣고 없으면 null 이다`() {
-        // given
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         savePlayer("#AAA1", "alpha1", 28000001L)
         savePlayer("#AAA2", "alpha2", 28000002L)
 
-        // when
         val registered = playerRepository.find(BrawlStarsTag("#AAA1"))
         val unregistered = playerRepository.find(BrawlStarsTag("#AAA2"))
 
-        // then
         assertThat(registered?.iconImageUrl).isEqualTo(iconUrl(28000001L))
         assertThat(unregistered?.iconImageUrl).isNull()
     }
 
     @Test
     fun `플레이어 검색은 플레이어마다 맞는 주소를 싣는다`() {
-        // given
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         savePlayer("#AAA1", "alpha1", 28000001L)
         savePlayer("#AAA2", "alpha2", 28000002L)
 
-        // when
         val byName = playerRepository.searchByName("alpha", OffsetLimit(offset = 0, limit = 10))
         val byTag = playerRepository.searchByTag(BrawlStarsTag("#AAA"), OffsetLimit(offset = 0, limit = 10))
 
-        // then
         assertThat(byName.content.associate { it.tag.value to it.iconImageUrl })
             .containsExactlyInAnyOrderEntriesOf(mapOf("#AAA1" to iconUrl(28000001L), "#AAA2" to null))
         assertThat(byTag.content.associate { it.tag.value to it.iconImageUrl })
@@ -103,15 +93,12 @@ class IconAndBadgeImageUrlTest(
 
     @Test
     fun `클럽 조회는 배지 주소와 멤버의 아이콘 주소를 싣는다`() {
-        // given
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         saveClub("#CCC1", "club1", 8000001L, members = listOf("#AAA1" to 28000001L, "#AAA2" to 28000002L))
 
-        // when
         val club = clubRepository.find(BrawlStarsTag("#CCC1"))
 
-        // then
         assertThat(club?.badgeImageUrl).isEqualTo(badgeUrl(8000001L))
         assertThat(club?.members?.associate { it.tag.value to it.iconImageUrl })
             .containsExactlyInAnyOrderEntriesOf(mapOf("#AAA1" to iconUrl(28000001L), "#AAA2" to null))
@@ -119,17 +106,14 @@ class IconAndBadgeImageUrlTest(
 
     @Test
     fun `클럽 검색은 클럽마다 맞는 배지 주소를 싣는다`() {
-        // given
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         saveClub("#CCC1", "club1", 8000001L, members = listOf("#AAA1" to 28000001L))
         saveClub("#CCC2", "club2", 8000002L, members = emptyList())
 
-        // when
         val byName = clubRepository.searchByName("club", OffsetLimit(offset = 0, limit = 10))
         val byTag = clubRepository.searchByTag(BrawlStarsTag("#CCC"), OffsetLimit(offset = 0, limit = 10))
 
-        // then
         assertThat(byName.content.associate { it.tag.value to it.badgeImageUrl })
             .containsExactlyInAnyOrderEntriesOf(mapOf("#CCC1" to badgeUrl(8000001L), "#CCC2" to null))
         assertThat(byTag.content.associate { it.tag.value to it.badgeImageUrl })
@@ -145,7 +129,6 @@ class IconAndBadgeImageUrlTest(
 
     @Test
     fun `플레이어 랭킹은 항목의 아이콘 주소를 싣는다`() {
-        // given
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         val ranking = playerRankingJpaRepository.save(aPlayerRankingEntity().withCountry(Country.GLOBAL).build())
         listOf("#AAA1" to 28000001L, "#AAA2" to 28000002L).forEachIndexed { index, (tag, iconId) ->
@@ -158,17 +141,14 @@ class IconAndBadgeImageUrlTest(
             )
         }
 
-        // when
         val result = rankingRepository.findPlayerRankings(Country.GLOBAL)
 
-        // then
         assertThat(result.associate { it.player.tag.value to it.player.iconImageUrl })
             .containsExactlyInAnyOrderEntriesOf(mapOf("#AAA1" to iconUrl(28000001L), "#AAA2" to null))
     }
 
     @Test
     fun `브롤러 랭킹은 항목의 아이콘 주소를 싣는다`() {
-        // given
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         val ranking =
             brawlerRankingJpaRepository.save(
@@ -187,17 +167,14 @@ class IconAndBadgeImageUrlTest(
             )
         }
 
-        // when
         val result = rankingRepository.findBrawlerRankings(Country.GLOBAL, BrawlStarsId(16000000L))
 
-        // then
         assertThat(result.associate { it.player.tag.value to it.player.iconImageUrl })
             .containsExactlyInAnyOrderEntriesOf(mapOf("#AAA1" to iconUrl(28000001L), "#AAA2" to null))
     }
 
     @Test
     fun `클럽 랭킹은 배지 주소를 싣는다`() {
-        // given
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         val ranking = clubRankingJpaRepository.save(aClubRankingEntity().withCountry(Country.GLOBAL).build())
         listOf("#CCC1" to 8000001L, "#CCC2" to 8000002L).forEachIndexed { index, (tag, badgeId) ->
@@ -211,27 +188,22 @@ class IconAndBadgeImageUrlTest(
             )
         }
 
-        // when
         val result = rankingRepository.findClubRankings(Country.GLOBAL)
 
-        // then
         assertThat(result.associate { it.tag.value to it.badgeImageUrl })
             .containsExactlyInAnyOrderEntriesOf(mapOf("#CCC1" to badgeUrl(8000001L), "#CCC2" to null))
     }
 
     @Test
     fun `같은 id 가 다른 유형으로만 등록돼 있으면 null 이다`() {
-        // given
         register(BrawlStarsImageType.GADGET, 28000001L)
         register(BrawlStarsImageType.PLAYER_ICON, 8000001L)
         savePlayer("#AAA1", "alpha1", 28000001L)
         saveClub("#CCC1", "club1", 8000001L, members = emptyList())
 
-        // when
         val player = playerRepository.find(BrawlStarsTag("#AAA1"))
         val club = clubRepository.find(BrawlStarsTag("#CCC1"))
 
-        // then
         assertThat(player?.iconImageUrl).isNull()
         assertThat(club?.badgeImageUrl).isNull()
     }

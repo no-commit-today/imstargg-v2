@@ -1,8 +1,3 @@
-"""bin/asset-store 를 가짜 관리자 서버로 확인한다.
-
-실행: python3 -m unittest discover -s imstargg-tools/tests
-"""
-
 import contextlib
 import http.server
 import importlib.machinery
@@ -28,8 +23,6 @@ def load_tool():
 
 
 class FakeAdmin(http.server.BaseHTTPRequestHandler):
-    """GET /images?type= 과 PUT /images/{type}/{id} 만 아는 관리자 대역."""
-
     def log_message(self, *_):
         pass
 
@@ -41,11 +34,9 @@ class FakeAdmin(http.server.BaseHTTPRequestHandler):
             return
         image_type = urllib.parse.parse_qs(url.query).get("type", [""])[0]
         rows = [{"brawlStarsId": value, "imageUrl": f"http://cdn.test/{value}"} for value in self.server.registered.get(image_type, [])]
-        # answer 가 있으면 목록 대신 그 값을 그대로 내려 준다(모양이 다른 응답).
-        body = json.dumps(rows if self.server.answer is None else self.server.answer).encode()
+        body = json.dumps(rows if self.server.images_response_body is None else self.server.images_response_body).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
-        # cut_short 면 본문을 약속한 길이보다 짧게 보내고 끊는다.
         self.send_header("Content-Length", str(len(body) + (10 if self.server.cut_short else 0)))
         self.end_headers()
         self.wfile.write(body)
@@ -69,7 +60,7 @@ class AssetStoreTest(unittest.TestCase):
         self.tool = load_tool()
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeAdmin)
         self.server.registered, self.server.failing, self.server.gets, self.server.puts = {}, set(), [], []
-        self.server.answer, self.server.cut_short = None, False
+        self.server.images_response_body, self.server.cut_short = None, False
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.admin = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.parent = tempfile.TemporaryDirectory()
@@ -227,10 +218,10 @@ class AssetStoreTest(unittest.TestCase):
 
     def test_admin_answer_of_another_shape_ends_with_two(self):
         self.write_manifest(self.icons(28000001))
-        for answer in ({"message": "오류"}, [{"imageUrl": "http://cdn.test/1"}], ["28000001"]):
-            self.server.answer = answer
+        for body in ({"message": "오류"}, [{"imageUrl": "http://cdn.test/1"}], ["28000001"]):
+            self.server.images_response_body = body
             code, report, err = self.run_tool("--type", "PLAYER_ICON")
-            self.assertEqual((code, report), (2, None), answer)
+            self.assertEqual((code, report), (2, None), body)
             self.assertIn("관리자", err)
         self.assertEqual(self.server.puts, [])
 

@@ -33,16 +33,13 @@ class BrawlStarsImageRepositoryTest(
 
     @Test
     fun `아이콘 표는 PLAYER_ICON 행만 주소로 바꾼다`() {
-        // given
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         register(BrawlStarsImageType.GADGET, 28000001L)
 
-        // when
         val iconImageUrls = sut.findPlayerIconImageUrls()
         val badgeImageUrls = sut.findClubBadgeImageUrls()
 
-        // then
         assertThat(iconImageUrls).containsExactlyEntriesOf(
             mapOf(BrawlStarsId(28000001L) to "http://localhost:4566/imstargg-images-local/player/icon/28000001.png"),
         )
@@ -53,17 +50,14 @@ class BrawlStarsImageRepositoryTest(
 
     @Test
     fun `캐시 래퍼는 표를 다시 읽지 않는다`() {
-        // given
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         val firstIcons = sutWithCache.findPlayerIconImageUrls()
         val firstBadges = sutWithCache.findClubBadgeImageUrls()
 
-        // when
         register(BrawlStarsImageType.PLAYER_ICON, 28000002L)
         register(BrawlStarsImageType.CLUB_BADGE, 8000002L)
 
-        // then
         assertThat(sutWithCache.findPlayerIconImageUrls()).isEqualTo(firstIcons).hasSize(1)
         assertThat(sutWithCache.findClubBadgeImageUrls()).isEqualTo(firstBadges).hasSize(1)
 

@@ -13,7 +13,6 @@ function StatCard({
   stats,
 }: {
   title: string;
-  /** 갈 화면이 없는 항목은 비운다. 제목을 링크 없이 그린다. */
   href?: string;
   stats: { label: string; value: number; total: number }[];
 }) {

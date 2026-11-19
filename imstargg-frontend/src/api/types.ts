@@ -16,7 +16,6 @@ export interface PlayerResponse {
   name: string;
   nameColor: string | null;
   iconId: number;
-  /** 등록된 아이콘 이미지 주소. 없으면 null 이고, 옛 백엔드는 필드를 주지 않는다. */
   iconImageUrl?: string | null;
   trophies: number;
   highestTrophies: number;
@@ -157,7 +156,6 @@ export interface ClubResponse {
   description: string;
   type: ClubType | null;
   badgeId: number;
-  /** 등록된 배지 이미지 주소. 없으면 null 이고, 옛 백엔드는 필드를 주지 않는다. */
   badgeImageUrl?: string | null;
   requiredTrophies: number;
   trophies: number;

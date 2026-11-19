@@ -30,7 +30,6 @@ class DashboardServiceTest
 
         @Test
         fun `플레이어 아이콘과 클럽 배지는 등록 대상 수와 그중 등록된 수를 센다`() {
-            // given
             targets.player(28000001L)
             targets.playerRankingItem(28000002L)
             targets.brawlerRankingItem(28000003L)
@@ -41,10 +40,8 @@ class DashboardServiceTest
             register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
             register(BrawlStarsImageType.CLUB_BADGE, 8000002L)
 
-            // when
             val summary = sut.getSummary()
 
-            // then
             assertThat(summary.playerIconTotal).isEqualTo(3)
             assertThat(summary.playerIconWithImage).isEqualTo(1)
             assertThat(summary.clubBadgeTotal).isEqualTo(2)
@@ -53,14 +50,11 @@ class DashboardServiceTest
 
         @Test
         fun `기존 숫자는 그대로 센다`() {
-            // given
             battleEventModeJpaRepository.save(BattleEventModeEntity(brawlStarsId = 0L, brawlStarsName = "gemGrab"))
             register(BrawlStarsImageType.BATTLE_EVENT_MODE_ICON, 0L)
 
-            // when
             val summary = sut.getSummary()
 
-            // then
             assertThat(summary.eventModeTotal).isEqualTo(1)
             assertThat(summary.eventModeWithIcon).isEqualTo(1)
             assertThat(summary.playerIconTotal).isEqualTo(0)

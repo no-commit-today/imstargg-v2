@@ -24,9 +24,6 @@ import com.imstargg.infrastructure.db.core.test.fixture.PlayerRankingItemEntityF
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/**
- * 이미지 등록 대상(저장된 아이콘·배지 id)을 읽는 조회 여섯 개. 같은 id 가 여러 행에 있어도 한 번만 나와야 한다.
- */
 class ImageTargetIdQueryTest(
     private val playerJpaRepository: PlayerJpaRepository,
     private val clubJpaRepository: ClubJpaRepository,

@@ -21,9 +21,6 @@ import com.imstargg.infrastructure.db.core.test.fixture.PlayerRankingEntityFixtu
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerRankingItemEntityFixture.Companion.aPlayerRankingItemEntity
 import org.springframework.boot.test.context.TestComponent
 
-/**
- * 이미지 등록 대상이 되는 여섯 테이블에 아이콘·배지 id 를 가진 행을 넣는다. 태그는 지어낸 값이다.
- */
 @TestComponent
 class ImageTargetFixture(
     private val playerJpaRepository: PlayerJpaRepository,
@@ -44,9 +41,14 @@ class ImageTargetFixture(
         clubJpaRepository.save(aClubEntity().withBrawlStarsTag("#C$badgeId").withBadgeBrawlStarsId(badgeId).build())
     }
 
-    /** 멤버가 속할 클럽을 함께 만든다. 그 클럽의 배지 id 는 픽스처의 기본값이라 배지 대상을 세는 테스트에는 쓰지 않는다. */
-    fun clubMember(iconId: Long) {
-        val club = clubJpaRepository.save(aClubEntity().withBrawlStarsTag("#CM$iconId").build())
+    fun clubMember(
+        iconId: Long,
+        clubBadgeId: Long,
+    ) {
+        val club =
+            clubJpaRepository.save(
+                aClubEntity().withBrawlStarsTag("#CM$iconId").withBadgeBrawlStarsId(clubBadgeId).build(),
+            )
         clubMemberJpaRepository.save(
             aClubMemberEntity()
                 .withClub(club)

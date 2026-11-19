@@ -40,7 +40,6 @@ class ImageControllerTest
 
         @Test
         fun `플레이어 아이콘을 올리면 행이 생긴다`() {
-            // when & then
             mockMvc
                 .multipart(HttpMethod.PUT, "/images/PLAYER_ICON/28000001") {
                     file(MockMultipartFile("file", "28000001.png", "image/png", byteArrayOf(1, 2, 3)))
@@ -52,7 +51,6 @@ class ImageControllerTest
 
         @Test
         fun `클럽 배지를 올리면 배지의 키로 등록한다`() {
-            // when & then
             mockMvc
                 .multipart(HttpMethod.PUT, "/images/CLUB_BADGE/8000001") {
                     file(MockMultipartFile("file", "8000001.png", "image/png", byteArrayOf(1, 2, 3)))
@@ -64,7 +62,6 @@ class ImageControllerTest
 
         @Test
         fun `확장자가 없는 파일 이름은 400 이다`() {
-            // when & then
             mockMvc
                 .multipart(HttpMethod.PUT, "/images/PLAYER_ICON/28000001") {
                     file(MockMultipartFile("file", "icon", "image/png", byteArrayOf(1, 2, 3)))
@@ -74,7 +71,6 @@ class ImageControllerTest
 
         @Test
         fun `모르는 유형은 400 이다`() {
-            // when & then
             mockMvc
                 .multipart(HttpMethod.PUT, "/images/NOPE/1") {
                     file(MockMultipartFile("file", "1.png", "image/png", byteArrayOf(1, 2, 3)))
@@ -83,12 +79,10 @@ class ImageControllerTest
 
         @Test
         fun `등록 목록은 id 와 주소를 준다`() {
-            // given
             imageJpaRepository.save(
                 BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000001L, "player/icon/28000001.png"),
             )
 
-            // when & then
             mockMvc
                 .get("/images") { param("type", "PLAYER_ICON") }
                 .andExpect {
@@ -103,14 +97,12 @@ class ImageControllerTest
 
         @Test
         fun `미등록 조회는 대상 수와 등록 수와 미등록 id 를 준다`() {
-            // given
             targets.player(28000001L)
             targets.player(28000002L)
             imageJpaRepository.save(
                 BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000002L, "player/icon/28000002.png"),
             )
 
-            // when & then
             mockMvc
                 .get("/images/unregistered") { param("type", "PLAYER_ICON") }
                 .andExpect {
@@ -125,7 +117,6 @@ class ImageControllerTest
 
         @Test
         fun `미등록 조회를 받지 않는 유형은 400 이다`() {
-            // when & then
             mockMvc
                 .get("/images/unregistered") { param("type", "GADGET") }
                 .andExpect { status { isBadRequest() } }
@@ -133,7 +124,6 @@ class ImageControllerTest
 
         @Test
         fun `미등록 조회에서 모르는 유형은 400 이다`() {
-            // when & then
             mockMvc
                 .get("/images/unregistered") { param("type", "NOPE") }
                 .andExpect { status { isBadRequest() } }

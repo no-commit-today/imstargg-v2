@@ -21,8 +21,6 @@ describe("PlayerAvatar", () => {
   });
 
   it("className 은 이미지가 아니라 감싸는 상자에 붙는다", () => {
-    // 전역 CSS 의 `img { display: block }` 이 이미지에 붙인 hidden·sm:hidden 을 이긴다.
-    // 화면 크기에 따라 숨기는 클래스는 상자에 붙어야 한다(프로필 머리가 크기별로 아바타 둘을 번갈아 보인다).
     render(
       <PlayerAvatar
         name="alpha1"

@@ -3,7 +3,6 @@ import Image from "next/image";
 
 interface Props {
   name: string;
-  /** 등록된 플레이어 아이콘의 주소. 없으면 이름 첫 글자를 그린다. */
   imageUrl?: string | null;
   size?: number;
   className?: string;
@@ -11,8 +10,6 @@ interface Props {
 
 export function PlayerAvatar({ name, imageUrl, size = 80, className = "" }: Props) {
   if (imageUrl) {
-    // className 은 상자에 붙인다. 전역 CSS 의 `img { display: block }` 이 이미지에 직접 붙인
-    // hidden·sm:hidden 같은 display 유틸리티를 이기므로, 숨김은 상자가 맡아야 한다.
     return (
       <div
         className={`shrink-0 overflow-hidden rounded-md ${className}`}

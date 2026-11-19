@@ -17,6 +17,7 @@ import http.client
 import json
 import os
 import sys
+from typing import NamedTuple
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,12 +29,23 @@ CONTENT_TYPES = {"png": "image/png", "webp": "image/webp", "jpg": "image/jpeg", 
 TIMEOUT_SECONDS = 60
 
 
-class Unusable(Exception):
-    """실행을 시작할 수 없다. 사용자에게 그대로 보여 준다."""
+class RunAborted(Exception):
+    pass
 
 
 class ItemFailure(Exception):
-    """한 항목을 올리지 못했다. 나머지는 계속한다."""
+    pass
+
+
+class Selection(NamedTuple):
+    candidates: list
+    skipped_other_types: dict
+
+
+class ImageFile(NamedTuple):
+    data: bytes
+    name: str
+    content_type: str
 
 
 def load_manifest(folder: str) -> dict:
@@ -42,16 +54,15 @@ def load_manifest(folder: str) -> dict:
         with open(path, encoding="utf-8") as handle:
             manifest = json.load(handle)
     except OSError as error:
-        raise Unusable(f"manifest.json 을 읽을 수 없다: {path} ({error.strerror})") from error
+        raise RunAborted(f"manifest.json 을 읽을 수 없다: {path} ({error.strerror})") from error
     except ValueError as error:
-        raise Unusable(f"manifest.json 이 JSON 이 아니다: {path}") from error
+        raise RunAborted(f"manifest.json 이 JSON 이 아니다: {path}") from error
     if not isinstance(manifest, dict) or not isinstance(manifest.get("items"), list):
-        raise Unusable(f"manifest.json 에 items 가 없다: {path}")
+        raise RunAborted(f"manifest.json 에 items 가 없다: {path}")
     return manifest
 
 
-def select(manifest: dict, types: list) -> tuple:
-    """(올릴 후보, 건너뛴 유형별 개수). 이미지가 없는 항목(이름만 있는 것)은 세지 않는다."""
+def select(manifest: dict, types: list) -> Selection:
     candidates, skipped = [], {}
     for item in manifest["items"]:
         image = item.get("image") if isinstance(item, dict) else None
@@ -65,7 +76,7 @@ def select(manifest: dict, types: list) -> tuple:
         else:
             key = image_type or NO_TYPE
             skipped[key] = skipped.get(key, 0) + 1
-    return candidates, skipped
+    return Selection(candidates, skipped)
 
 
 def registered_ids(admin: str, image_type: str) -> set:
@@ -74,16 +85,15 @@ def registered_ids(admin: str, image_type: str) -> set:
         with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response:
             rows = json.loads(response.read())
     except urllib.error.HTTPError as error:
-        raise Unusable(f"관리자가 등록 목록을 주지 않았다: 응답 {error.code} ({url})") from error
+        raise RunAborted(f"관리자가 등록 목록을 주지 않았다: 응답 {error.code} ({url})") from error
     except (urllib.error.URLError, OSError) as error:
-        raise Unusable(f"관리자에 연결할 수 없다: {admin} ({getattr(error, 'reason', error)})") from error
+        raise RunAborted(f"관리자에 연결할 수 없다: {admin} ({getattr(error, 'reason', error)})") from error
     except http.client.HTTPException as error:
-        raise Unusable(f"관리자의 응답이 중간에 끊겼다: {url} ({type(error).__name__})") from error
+        raise RunAborted(f"관리자의 응답이 중간에 끊겼다: {url} ({type(error).__name__})") from error
     except ValueError as error:
-        raise Unusable(f"관리자의 응답이 JSON 이 아니다: {url}") from error
-    # 다른 서버가 그 주소에 떠 있거나 응답 모양이 바뀌었으면 여기서 멈춘다. 등록된 id 를 모른 채 올리지 않는다.
+        raise RunAborted(f"관리자의 응답이 JSON 이 아니다: {url}") from error
     if not isinstance(rows, list) or not all(isinstance(row, dict) and is_id(row.get("brawlStarsId")) for row in rows):
-        raise Unusable(f"관리자의 등록 목록이 예상한 모양이 아니다: {url}")
+        raise RunAborted(f"관리자의 등록 목록이 예상한 모양이 아니다: {url}")
     return {row["brawlStarsId"] for row in rows}
 
 
@@ -91,8 +101,7 @@ def is_id(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def read_image(folder: str, stored_name) -> tuple:
-    """(바이트, 올릴 파일 이름, 콘텐츠 유형). 파일은 결과물 폴더 안의 저장 이름에서 읽는다."""
+def read_image(folder: str, stored_name) -> ImageFile:
     if not isinstance(stored_name, str) or not stored_name:
         raise ItemFailure("manifest 에 저장 이름(storedName)이 없다")
     root = os.path.realpath(folder)
@@ -105,7 +114,7 @@ def read_image(folder: str, stored_name) -> tuple:
         raise ItemFailure(f"올릴 수 없는 확장자다: {name}")
     try:
         with open(path, "rb") as handle:
-            return handle.read(), name, content_type
+            return ImageFile(handle.read(), name, content_type)
     except OSError as error:
         raise ItemFailure(f"파일을 읽을 수 없다: {stored_name} ({error.strerror})") from error
 
@@ -136,10 +145,10 @@ def run(args) -> dict:
     admin = args.admin.rstrip("/")
     types = list(dict.fromkeys(args.type))
     print(f"대상 관리자: {admin}" + (" (올리지 않고 보기만 한다)" if args.dry_run else ""), file=sys.stderr)
-    candidates, skipped_other_types = select(load_manifest(args.folder), types)
+    selection = select(load_manifest(args.folder), types)
     registered = {image_type: registered_ids(admin, image_type) for image_type in types}
-    uploaded, skipped_registered, failed = [], [], []
-    for candidate in candidates:
+    handled, skipped_registered, failed = [], [], []
+    for candidate in selection.candidates:
         image_type, brawl_stars_id = candidate["type"], candidate["brawlStarsId"]
         key = {"type": image_type, "brawlStarsId": brawl_stars_id}
         try:
@@ -148,16 +157,15 @@ def run(args) -> dict:
             if not args.overwrite and brawl_stars_id in registered[image_type]:
                 skipped_registered.append(key)
                 continue
-            data, name, content_type = read_image(args.folder, candidate["storedName"])
+            image_file = read_image(args.folder, candidate["storedName"])
             if not args.dry_run:
-                upload(admin, image_type, brawl_stars_id, data, name, content_type)
+                upload(admin, image_type, brawl_stars_id, image_file.data, image_file.name, image_file.content_type)
         except ItemFailure as failure:
             failed.append({**key, "reason": str(failure)})
             continue
-        uploaded.append({**key, "storedName": candidate["storedName"], "bytes": len(data)})
-    # 유형별 개수와 합계 바이트. 묶음은 항목이 많아 목록 대신 이것으로 확인받는다.
+        handled.append({**key, "storedName": candidate["storedName"], "bytes": len(image_file.data)})
     summary = {image_type: {"uploaded": 0, "bytes": 0, "skippedRegistered": 0, "failed": 0} for image_type in types}
-    for entry in uploaded:
+    for entry in handled:
         summary[entry["type"]]["uploaded"] += 1
         summary[entry["type"]]["bytes"] += entry["bytes"]
     for entry in skipped_registered:
@@ -168,10 +176,10 @@ def run(args) -> dict:
         "admin": admin,
         "dryRun": args.dry_run,
         "types": types,
-        "summary": summary,  # --dry-run 이면 uploaded 는 올릴 것의 개수다
-        "uploaded": uploaded,  # --dry-run 이면 올릴 것
+        "summary": summary,
+        "uploaded": handled,
         "skippedRegistered": skipped_registered,
-        "skippedOtherTypes": skipped_other_types,
+        "skippedOtherTypes": selection.skipped_other_types,
         "failed": failed,
     }
 
@@ -198,7 +206,7 @@ def main(argv=None) -> int:
         return exit_request.code if isinstance(exit_request.code, int) else 2
     try:
         report = run(args)
-    except Unusable as unusable:
+    except RunAborted as unusable:
         print(f"실패: {unusable}", file=sys.stderr)
         return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))
