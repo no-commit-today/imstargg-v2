@@ -33,6 +33,7 @@ FANKIT = "https://fankit.supercell.com"
 FANKIT_DOCUMENT_ID = 324  # 팬 키트의 Brawl Stars "Game Assets" 문서
 FANKIT_CDN_HOST = "media.ffycdn.net"
 OWN_API = "https://api.imstargg.com"
+OWN_CDN = "https://cdn.imstargg.com"
 
 USER_AGENT = "Mozilla/5.0 (asset-collect)"
 CACHE_SECONDS = 6 * 60 * 60
@@ -345,7 +346,55 @@ def registered_names(name: dict | None) -> dict:
     return {"names": names, "missingNames": [key for key in ("ENGLISH", "KOREAN") if key not in names]}
 
 
-def registered(kind: str, query: str | None) -> dict:
+def registered_event(event: dict) -> dict:
+    mode = event.get("mode") or {}
+    return {
+        "kind": "event",
+        "brawlStarsId": event.get("id"),
+        **registered_names(event.get("mapName")),
+        "mode": {
+            "kind": "eventMode",
+            "brawlStarsId": mode.get("id"),
+            **registered_names(mode.get("name")),
+            "imageUrl": mode.get("iconImageUrl"),
+        },
+    }
+
+
+def registered_image(kind: str, brawl_stars_id: int) -> dict:
+    """우리 CDN 에 그 스토리지 키의 파일이 이미 있는지 본다."""
+    found = []
+    for extension in ("webp", "png"):
+        url = f"{OWN_CDN}/{stored_name(kind, brawl_stars_id, extension)}"
+        status, headers, _ = http(url, method="HEAD")
+        if status == 200:
+            lowered = {key.lower(): value for key, value in headers.items()}
+            found.append({"url": url, "bytes": lowered.get("content-length"), "lastModified": lowered.get("last-modified")})
+    return {"source": "registered", "kind": kind, "brawlStarsId": brawl_stars_id, "uploaded": bool(found), "files": found}
+
+
+def registered(kind: str, query: list[str]) -> dict:
+    first = query[0] if query else None
+    if kind == "image":
+        if len(query) != 2 or not query[1].isdigit():
+            raise Failure("registered image 는 종류와 id 가 필요하다. 예: registered image gadget 23001498")
+        return registered_image(query[0], int(query[1]))
+    if kind == "event":
+        if not first or not first.isdigit():
+            raise Failure("registered event 는 이벤트 id 가 필요하다.")
+        status, _, body = http(f"{OWN_API}/v1/events/{first}", accept="application/json")
+        if status == 404:
+            return {"found": False, "kind": "event", "query": first, "hint": "아직 등록되지 않았다."}
+        if status != 200:
+            raise Failure(f"응답 {status}: {OWN_API}/v1/events/{first}")
+        return {"found": True, "source": "registered", **registered_event(json.loads(body))}
+    if kind == "events":
+        if not first:
+            raise Failure("registered events 는 맵 이름의 일부가 필요하다.")
+        url = f"{OWN_API}/v1/event/search?" + urllib.parse.urlencode({"name": " ".join(query)})
+        content = get_json(url).get("content") or []
+        return {"source": "registered", "events": [registered_event(event) for event in content]}
+    query = first
     if kind == "brawlers":
         content = get_json(f"{OWN_API}/v1/brawlers").get("content") or []
         return {
@@ -385,18 +434,7 @@ def registered(kind: str, query: str | None) -> dict:
         }
     if kind == "rotation":
         content = get_json(f"{OWN_API}/v1/events/rotation").get("content") or []
-        events = []
-        for entry in content:
-            event = entry.get("event") or {}
-            mode = event.get("mode") or {}
-            events.append(
-                {
-                    "kind": "event",
-                    "brawlStarsId": event.get("id"),
-                    **registered_names(event.get("mapName")),
-                    "mode": {"brawlStarsId": mode.get("id"), **registered_names(mode.get("name"))},
-                }
-            )
+        events = [registered_event(entry.get("event") or {}) for entry in content]
         return {"source": "registered", "note": "지금 로테이션에 있는 이벤트만 보인다.", "events": events}
     raise Failure(f"모르는 대상: {kind}")
 
@@ -661,8 +699,12 @@ def parser() -> argparse.ArgumentParser:
     lookup.add_argument("--refresh", action="store_true", help="캐시를 버리고 다시 받는다")
 
     own = commands.add_parser("registered", help="우리 공개 API 에 등록된 값과 빈 이름을 본다")
-    own.add_argument("kind", choices=["brawlers", "brawler", "rotation"])
-    own.add_argument("query", nargs="?", help="brawler 일 때 브롤스타즈 id")
+    own.add_argument("kind", choices=["brawlers", "brawler", "rotation", "event", "events", "image"])
+    own.add_argument(
+        "query",
+        nargs="*",
+        help="brawler·event 는 id, events 는 맵 이름의 일부, image 는 종류와 id(예: gadget 23001498)",
+    )
 
     kit = commands.add_parser("fankit", help="팬 키트에서 이미지 후보를 찾는다")
     kit.add_argument("--q", help="검색어(파일 제목에 들어 있는 말)")

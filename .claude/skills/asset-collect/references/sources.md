@@ -26,6 +26,9 @@
 | `registered brawlers` | 등록된 브롤러 목록(최신 id 부터) |
 | `registered brawler <id>` | 등록된 브롤러 하나와 아이템, 비어 있는 이름 |
 | `registered rotation` | 지금 로테이션의 이벤트와 비어 있는 이름 |
+| `registered event <id>` | 등록된 이벤트 하나와 그 모드 |
+| `registered events <맵 이름 일부>` | 등록된 이벤트를 맵 이름으로 찾는다 |
+| `registered image <종류> <id>` | 우리 CDN 에 그 이미지가 이미 올라가 있는지 |
 | `fankit [--q] [--type] [--brawler]` | 팬 키트 이미지 후보 |
 | `brawlify <종류> <id>` | Brawlify CDN 주소와 파일이 있는지 |
 | `fetch <계획.json> [--dry-run]` | 내려받고 `manifest.json` 을 쓴다 |
@@ -59,6 +62,8 @@
 
 - 게임 CSV 에 아직 없는 대상의 id 를 여기서 얻는다(등록돼 있을 때).
 - `missingNames` 가 비어 있지 않은 항목이 이름을 채워야 할 곳이다.
+- 모드만 따로 보는 주소는 없다. 모드가 등록됐는지는 그 모드의 이벤트(`registered event`)나 아이콘(`registered image eventMode <modeId>`)으로 본다.
+- `registered image` 는 올라간 파일이 있는지만 본다. 있으면 새로 받기 전에 사용자에게 알린다. 같은 키로 올리면 덮어쓴다.
 - 등록된 영어 이름은 게임 표기 그대로다. 브롤러·아이템·모드는 대문자(`THUNDER FROGS`), 맵은 단어 첫 글자만 대문자(`Pinhole Punt`)다. 표기를 바꾸지 않는다.
 
 ## 4. 팬 키트
@@ -139,8 +144,14 @@
 
 게임 CSV 에도 우리 공개 API 에도 이름이 없을 때 본다.
 
-- 나무위키의 브롤러 문서, 팬덤의 Brawl Stars 위키, Supercell 의 한국어 공지.
-- 여기서 본 이름은 `nameSources` 에 출처를 적고 "확인 필요"에 올린다. 두 곳 이상에서 같으면 그렇다고 적는다.
+순서대로 본다.
+
+1. **Supercell 의 릴리스 노트.** 한국어판과 영어판이 `supercell.com/brawlstars/ko/blog/` 와 `supercell.com/brawlstars/en/blog/` 에 있다. 새 브롤러의 가젯·스타파워·하이퍼차지 이름이 나온다. 공식 글이지만 id 가 없으니 영어 이름으로 짝을 맞춘다.
+2. **나무위키의 브롤러 문서, 팬덤의 Brawl Stars 위키.** 릴리스 노트에 없을 때 본다.
+
+- 여기서 본 이름은 `nameSources` 에 출처를 적고(`supercell-release-notes`, `namuwiki`, `fandom`) "확인 필요"에 "게임 CSV 로 대조하지 않음"을 올린다. 두 곳 이상에서 같으면 그렇다고 적는다.
+- 영어 이름은 이 출처들의 표기(`Double Jumpers`)로 바꾸지 않는다. 등록된 값이나 게임 표기(`DOUBLE JUMPERS`)를 둔다.
+- 등록된 한국어 이름과 공식 글의 표기가 다르면 덮어쓰지 않고 차이를 보고한다.
 - 음역하거나 번역해서 만든 이름은 결과물에 넣지 않는다. 못 찾았으면 비워 두고 못 찾았다고 보고한다.
 - 이미지는 `source-terms.md` 4장을 따른다.
 

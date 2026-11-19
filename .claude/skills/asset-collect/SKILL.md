@@ -27,7 +27,8 @@ description: 브롤스타즈의 브롤러·가젯·스타파워·하이퍼차지
 ## 순서
 
 1. **대상과 id 를 정한다.**
-   - `registered brawler <id>`, `registered brawlers`, `registered rotation` 으로 이미 등록된 값과 비어 있는 이름을 본다.
+   - `registered brawler <id>`, `registered brawlers`, `registered event <id>`, `registered rotation` 으로 이미 등록된 값과 비어 있는 이름을 본다.
+   - `registered image <종류> <id>` 로 이미지가 이미 올라가 있는지 본다. 올라가 있으면 사용자에게 알린다.
    - `lookup brawler|card|event|mode|gear <id 또는 이름>` 으로 게임 CSV 를 본다.
    - 두 곳 모두에 없으면 사용자에게 id 를 묻는다.
 2. **이름을 채운다.**
