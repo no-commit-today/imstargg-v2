@@ -8,7 +8,11 @@
 -- 테이블을 건드리는 순서: 순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원.
 --   worker 의 쓰기와 파티션 함수도 같은 순서로 락을 잡는다. 순서가 다르면 교착이 날 수 있다.
 --
--- 적용: lock_timeout 3s 로 적용한다. 락을 못 잡아 실패하면 통계 배치 시간대(02:00~09:00 KST)를 피해 다시 시도한다.
+-- 적용: lock_timeout 3s 로, 문장 단위로 적용한다. 파일 전체를 한 트랜잭션으로 묶지 않는다(psql -1 금지).
+--   묶으면 앞 문장의 배타 락이 끝까지 남아, 결과 헤더를 먼저 조회하는 옛 worker 와 교착이 날 수 있다.
+--   교착이나 락 대기 제한으로 실패하면 그 문장부터 다시 실행한다. 모든 문장이 여러 번 실행해도 같다.
+--   02:00 KST 의 파티션 잡과 겹치지 않게 한다. 같은 테이블에 DDL 을 건다.
+--   패치 통계 잡(3시간마다 0·10·20·30·40분에 시작)이 헤더를 읽는 중이면 락을 못 잡는다. 잡이 끝난 뒤에 다시 한다.
 --   alter column ... drop not null 과 기본값이 상수인 add column 은 테이블을 다시 쓰지 않는다(메타데이터 변경).
 
 set lock_timeout = '3s';
@@ -130,7 +134,8 @@ BEGIN
                     part_name, tbl_name, target_date, bound_date
                 );
                 -- default 파티션에서 새 파티션 범위에 해당하는 데이터 이동
-                -- ID 컬럼이 GENERATED ALWAYS AS IDENTITY 이므로 OVERRIDING SYSTEM VALUE 로 기존 ID 보존
+                -- 헤더의 ID 컬럼이 GENERATED ALWAYS AS IDENTITY 이므로 OVERRIDING SYSTEM VALUE 로 기존 ID 보존
+                -- 식별 컬럼이 없는 팀원 테이블에서는 이 절이 아무 일도 하지 않는다
                 EXECUTE format(
                     'INSERT INTO %I OVERRIDING SYSTEM VALUE SELECT * FROM %I WHERE battle_date >= %L AND battle_date < %L',
                     part_name, tbl_name || '_default', target_date, bound_date
@@ -222,18 +227,30 @@ $$;
 
 -- -------------------------------------------------------------
 -- 되살리기 SQL (되돌릴 때만 쓴다)
--- core-worker 를 먼저 되돌린 뒤 실행한다. 그래야 teams 없는 헤더가 더 생기지 않는다.
--- teams 가 없는 헤더에 팀원 행으로 옛 모양의 문서를 다시 만들어 넣는다.
+-- teams 가 없는 헤더에 팀원 행으로 옛 모양의 문서를 다시 만들어 넣는다. 옛 배치는 teams 가 없는 헤더를 읽지 못한다.
 --   문서 모양: [[{"brawlStarsTag", "name", "brawler": {"brawlStarsId", "name", "power", "trophies"}}]]
 --   팀은 team_idx 순, 팀원은 player_idx 순이다.
+--
+-- 순서: core-worker 롤백 → 새 이미지의 core-worker 파드가 0 인지 확인 → 아래 1)~2) → 3) 이 0 인지 확인 → core-batch 롤백.
+--   새 worker 파드가 하나라도 남아 있으면 teams 없는 헤더가 다시 생긴다.
+--   3) 이 0 이 아니면 core-batch 를 되돌리지 않는다.
+--   패치 통계 잡의 간격 밖에서 해도 된다(새 배치는 두 모양을 다 읽는다).
+--   02:00 KST 의 파티션 잡과 겹치지 않게 한다. 잡의 DETACH 가 UPDATE 뒤에 줄을 서고, worker 의 insert 가 그 뒤에 선다.
 -- -------------------------------------------------------------
+-- 1) 대상 날짜를 뽑는다. 팀원 행은 새 모양 전투에만 있고 기본 키가 날짜로 시작한다.
+--    헤더에서 teams is null 로 찾으면 문서로 찬 옛 파티션을 모두 읽는다.
+-- select distinct battle_date from stats_rank_battle_team_player order by 1;
+-- select distinct battle_date from stats_result_battle_team_player order by 1;
+--
+-- 2) 1) 의 날짜마다 그 테이블의 문장을 하나씩 실행한다. 문장 하나가 날짜 하나, 트랜잭션 하나다.
+--    psql 에서 \set d 'YYYY-MM-DD' 로 날짜를 넣는다. teams is null 조건이라 끊기면 같은 날짜부터 다시 하면 된다.
 -- update stats_rank_battle h
 -- set teams = d.teams
 -- from (
---     select t.battle_date, t.stats_rank_battle_id,
+--     select t.stats_rank_battle_id,
 --            jsonb_agg(t.team order by t.team_idx) as teams
 --     from (
---         select tp.battle_date, tp.stats_rank_battle_id, tp.team_idx,
+--         select tp.stats_rank_battle_id, tp.team_idx,
 --                jsonb_agg(
 --                    jsonb_build_object(
 --                        'brawlStarsTag', tp.brawlstars_tag,
@@ -247,21 +264,22 @@ $$;
 --                    ) order by tp.player_idx
 --                ) as team
 --         from stats_rank_battle_team_player tp
---         group by tp.battle_date, tp.stats_rank_battle_id, tp.team_idx
+--         where tp.battle_date = :'d'
+--         group by tp.stats_rank_battle_id, tp.team_idx
 --     ) t
---     group by t.battle_date, t.stats_rank_battle_id
+--     group by t.stats_rank_battle_id
 -- ) d
--- where h.teams is null
---   and h.battle_date = d.battle_date
+-- where h.battle_date = :'d'
+--   and h.teams is null
 --   and h.stats_rank_battle_id = d.stats_rank_battle_id;
 --
 -- update stats_result_battle h
 -- set teams = d.teams
 -- from (
---     select t.battle_date, t.stats_result_battle_id,
+--     select t.stats_result_battle_id,
 --            jsonb_agg(t.team order by t.team_idx) as teams
 --     from (
---         select tp.battle_date, tp.stats_result_battle_id, tp.team_idx,
+--         select tp.stats_result_battle_id, tp.team_idx,
 --                jsonb_agg(
 --                    jsonb_build_object(
 --                        'brawlStarsTag', tp.brawlstars_tag,
@@ -275,10 +293,16 @@ $$;
 --                    ) order by tp.player_idx
 --                ) as team
 --         from stats_result_battle_team_player tp
---         group by tp.battle_date, tp.stats_result_battle_id, tp.team_idx
+--         where tp.battle_date = :'d'
+--         group by tp.stats_result_battle_id, tp.team_idx
 --     ) t
---     group by t.battle_date, t.stats_result_battle_id
+--     group by t.stats_result_battle_id
 -- ) d
--- where h.teams is null
---   and h.battle_date = d.battle_date
+-- where h.battle_date = :'d'
+--   and h.teams is null
 --   and h.stats_result_battle_id = d.stats_result_battle_id;
+--
+-- 3) 끝나면 1) 의 가장 이른 날짜부터 teams 가 없는 헤더가 0 인지 본다. 0 이 아니면 배치를 되돌리지 않는다.
+--    psql 에서 \set first_d 'YYYY-MM-DD' 로 1) 의 두 목록을 통틀어 가장 이른 날짜를 넣는다.
+-- select count(*) from stats_rank_battle where battle_date >= :'first_d' and teams is null;    -- 0 이어야 한다
+-- select count(*) from stats_result_battle where battle_date >= :'first_d' and teams is null;  -- 0 이어야 한다
