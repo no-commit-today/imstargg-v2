@@ -270,8 +270,8 @@
 | 바꾸는 것 | 내용 |
 |---|---|
 | 종류 | `playerIcon` 의 이미지 유형을 `PLAYER_ICON` 으로 채운다. `clubBadge`(경로 `club/badge/{id}`, 유형 `CLUB_BADGE`, Brawlify `club-badges/regular/{id}.png`)를 더한다. |
-| `plan` 명령 | Brawlify 에 폴더가 있는 종류와 id 들(`--ids`) 또는 범위(`--first`, `--last`)를 받아 계획 파일을 만든다. id 마다 파일이 있는지 머리만 조회하고, 없는 id 는 계획의 `notes` 에 적는다. 개수(`count`)와 합계 바이트(`bytes`), 없는 id(`missing`)를 요약으로 낸다. |
-| `fetch --resume` | 묶음을 이어 받는 방식이다. 같은 slug 의 결과물 폴더가 있으면 가장 최근 것을 잇고(날짜가 바뀌어도 같은 폴더다), 없으면 오늘 날짜로 만든다. 폴더에 같은 이름의 파일이 이미 있으면 다시 받지 않고 그 파일로 기록한다. 받지 못한 항목은 건너뛰고 `manifest.json` 의 `failed`(종류, id, 주소, 이유)에 적은 뒤 끝까지 간다. 실패가 있으면 종료 코드가 2 다. 같은 명령을 다시 돌리면 받지 못한 것만 다시 받는다. `--resume` 이 없을 때의 동작(하나라도 실패하면 멈춤, 오늘 날짜의 폴더)은 그대로다. |
+| `plan` 명령 | Brawlify 에 폴더가 있는 종류와 id 들(`--ids`) 또는 범위(`--first`, `--last`)를 받아 계획 파일을 만든다. id 마다 파일이 있는지 머리만 조회한다. 응답이 404 인 id 만 "없는 id"(`missing`)다. 그 밖의 응답(429, 5xx)과 요청 실패(시간 초과, 끊긴 연결)는 세 번까지 다시 보고, 끝내 확인하지 못한 id 는 `unchecked`(id 와 까닭)에 따로 적는다. 둘 다 항목에서 빠지고 계획의 `notes` 에 따로 적힌다. 개수(`count`)와 합계 바이트(`bytes`), `missing`, `unchecked` 를 요약으로 낸다. `unchecked` 가 있으면 계획 파일은 쓰되 종료 코드가 2 다. 한 계획에는 id 를 5,000개까지 담는다. |
+| `fetch --resume` | 묶음을 이어 받는 방식이다. 같은 slug 의 결과물 폴더가 있으면 가장 최근 것을 잇고(날짜가 바뀌어도 같은 폴더다), 없으면 오늘 날짜로 만든다. 폴더에 같은 이름의 파일이 이미 있으면 다시 받지 않고 그 파일로 기록한다. 파일은 임시 이름(`.part`)으로 다 쓴 뒤 제 이름으로 바꾸므로, 받다가 죽어도 제 이름의 파일은 끊긴 채로 남지 않는다. 그래도 그림이 아닌 채로 남은 파일(빈 파일, 오류 쪽)은 지우고 다시 받는다. 시간 초과와 끊긴 연결도 실패로 센다. 받지 못한 항목은 건너뛰고 `manifest.json` 의 `failed`(종류, id, 주소, 이유)에 적은 뒤 끝까지 간다. 실패가 있으면 종료 코드가 2 다. 같은 명령을 다시 돌리면 받지 못한 것만 다시 받는다. `--resume` 이 없을 때의 동작(하나라도 실패하면 멈춤, 오늘 날짜의 폴더)은 그대로다. |
 | 문서 | `SKILL.md` 와 `references/sources.md` 에 묶음 절차(계획 → 요약을 보이고 확인 → 받기), 새 종류, "아직 없음" 표기의 수정, 다음 단계(`asset-store`)를 적는다. `references/source-terms.md` 는 2.2-p 대로 고친다. |
 
 묶음 계획은 항목이 많아 `fetch --dry-run` 의 표 대신 `plan` 의 요약으로 확인받는다. 스킬의 "확인 전에 받지 않는다"는 그대로다.
@@ -283,10 +283,10 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 ```
 
 - 폴더의 `manifest.json` 에서 이미지 유형이 `--type` 에 적은 것이고 파일이 있는 항목을 고른다. `--type` 은 꼭 있어야 한다. 적지 않은 유형의 항목과 유형이 비어 있는 항목(맵 이미지 등)은 건너뛰고 유형별 개수로 보고한다.
-- 유형마다 `GET /images?type=` 으로 등록된 id 를 읽어, 이미 있는 것은 건너뛴다. `--overwrite` 면 다시 올린다.
+- 유형마다 `GET /images?type=` 으로 등록된 id 를 읽어, 이미 있는 것은 건너뛴다. `--overwrite` 면 다시 올린다. 응답이 등록 목록의 모양이 아니면(그 주소에 다른 서버가 떠 있는 때 등) 올리지 않고 멈춘다.
 - 항목마다 `PUT /images/{type}/{id}` 를 부른다. 실패한 항목이 있어도 끝까지 가고, 실패가 하나라도 있으면 종료 코드가 0 이 아니다.
 - `--dry-run` 은 올릴 것과 건너뛸 것을 유형별 개수와 합계 바이트로 보여 주고 올리지 않는다. 등록된 id 를 읽으려고 관리자 API 를 조회한다.
-- 결과는 JSON 으로 낸다: 올린 것, 건너뛴 것, 실패한 것과 이유.
+- 결과는 JSON 으로 낸다: 유형별 요약(`summary`: 올린 개수, 합계 바이트, 등록돼 있어 건너뛴 개수, 실패한 개수), 올린 것, 건너뛴 것, 실패한 것과 이유.
 - Python 표준 라이브러리만 쓴다. 실행 전에 대상 주소를 출력한다.
 - `imstargg-tools` 의 `AGENTS.md` 와 `README.md` 에 사용법과 지킬 것을 적는다: 운영 프로필로 띄운 관리자에 올리기 전에 `--dry-run` 결과를 사용자에게 보이고 확인받는다.
 
@@ -307,10 +307,10 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 ### 7.2 첫 묶음 올리기 (사용자가 확인한 뒤)
 
 1. 이 브랜치의 `core-admin` 을 운영 프로필로 로컬에서 띄운다.
-2. 수집 스킬로 계획을 만든다: `plan playerIcon --first 28000000 --last 28001450`, `plan clubBadge --first 8000000 --last 8000100`. 끝 값은 넉넉히 준다. 없는 id 는 빠진다.
-3. 요약(개수, 합계 바이트, 없는 id)을 보고 `fetch <계획> --resume` 으로 받는다. 플레이어 아이콘은 약 1,400개다. 합계는 `plan` 이 알려 준다(한 장 2~18KB). `failed` 가 남으면 같은 명령을 다시 돌린다.
+2. 수집 스킬로 계획을 만든다: `plan playerIcon --slug player-icons --first 28000000 --last 28001450`, `plan clubBadge --slug club-badges --first 8000000 --last 8000100`. 끝 값은 넉넉히 준다. 없는 id 는 빠진다. 종료 코드가 2 이고 `unchecked` 가 비어 있지 않으면 같은 명령을 다시 돌린다(일시 오류로 확인하지 못한 id 가 있다는 뜻이다).
+3. 요약(개수, 합계 바이트, 없는 id, 확인하지 못한 id)을 보고 `fetch <계획> --resume` 으로 받는다. 플레이어 아이콘은 약 1,400개다. 합계는 `plan` 이 알려 준다(한 장 2~18KB). `failed` 가 남으면 같은 명령을 다시 돌린다.
 4. `asset-store <폴더> --type PLAYER_ICON --dry-run`(배지 폴더는 `--type CLUB_BADGE`)으로 올릴 것을 보고, 확인한 뒤 `--dry-run` 없이 실행한다.
-5. `GET /images/unregistered?type=PLAYER_ICON` 과 `CLUB_BADGE` 의 미등록 목록이 비었는지 본다. 남은 id 는 Brawlify 에 없는 것이다.
+5. `GET /images/unregistered?type=PLAYER_ICON` 과 `CLUB_BADGE` 의 미등록 목록이 비었는지 본다. 남은 id 는 `plan` 의 `missing`(Brawlify 에 없는 것)과 대조한다. 거기에 없는 id 가 남았으면 받지 못했거나 올리지 못한 것이다.
 6. 배포 뒤 플레이어 프로필, 랭킹, 클럽 화면에서 아이콘과 배지를 눈으로 본다.
 
 ### 7.3 이후 채우기
@@ -318,7 +318,9 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 새 시즌이 나오거나 대시보드의 숫자가 벌어지면 한다.
 
 1. `GET /images/unregistered?type=PLAYER_ICON` 으로 미등록 id 를 얻는다.
-2. `plan playerIcon --ids …` → 확인 → `fetch --resume` → `asset-store --type PLAYER_ICON`.
+2. `plan playerIcon --slug <새 slug> --ids …` → 확인 → `fetch --resume` → `asset-store --type PLAYER_ICON`.
+
+slug 는 묶음마다 달리한다(예: `player-icons-2027-01`). `--resume` 은 같은 slug 의 가장 최근 폴더를 잇는데, 그 폴더의 `manifest.json` 은 이번 계획의 항목만으로 다시 쓰인다. 앞 묶음의 slug 를 다시 쓰면 앞 묶음의 기록이 지워진다.
 
 ### 7.4 되돌리기
 
@@ -356,6 +358,20 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 - 검색 결과와 검색 기록에 아이콘 넣기.
 - 빈 한국어 이름 채우기 등 수집 스킬 인계 노트의 다른 항목.
 
+**리뷰에서 미룬 작은 지적** (10.5)
+
+- 정적 이미지 테스트가 조립된 경로(`ClubHeader` 의 `icon="icon_trophy.webp"`)를 보지 못한다.
+- `--resume` 없이 받은 `manifest.json` 에도 `failed: []` 가 실리고, slug 가 없을 때의 오류 문구가 바뀌었다.
+- Python 테스트 둘(수집 스크립트, `asset-store`)이 CI 에서 돌지 않는다.
+- 아바타의 `alt` 가 옆의 이름과 겹쳐 읽히고, 등록된 아이콘(네모)과 대체 표시(동그라미)의 모양이 섞인다.
+
+**그대로 두기로 한 것** (10.5)
+
+- 로컬 관리자 API 에는 인증이 없다. `core-admin` 은 배포하지 않고 로컬에서만 띄운다. 운영 프로필로 띄운 동안에는 그 포트에 닿는 누구나 올릴 수 있다.
+- 같은 id 를 동시에 올리면 한쪽이 500 을 받는다(6.2). `asset-store` 는 하나씩 올린다.
+- 같은 확장자로 덮어쓴 뒤 CDN 캐시를 무효화하는 도구는 만들지 않았다.
+- 끊긴 파일은 내용 검사가 아니라 쓰기 방식(임시 이름 → 이름 바꾸기)으로 막았다. 다른 까닭으로 끊긴 채 제 이름으로 놓인 파일은 가려내지 못한다.
+
 **확인하지 못한 것**
 
 - 4.1 에서 "같음"으로 적은 파일의 그림. 받아 본 것은 셋이다.
@@ -368,13 +384,15 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 
 ### 10.1 검사
 
+10.5 의 수정까지 넣은 뒤에 다시 돌린 결과다.
+
 | 곳 | 돌린 것 | 결과 |
 |---|---|---|
-| 백엔드 | `./gradlew ktlintFormat`, `ktlintCheck`, `env -u SPRING_PROFILES_ACTIVE ./gradlew test` | 통과. 테스트 1,035개, 실패 0 |
+| 백엔드 | `./gradlew ktlintFormat`, `ktlintCheck`, `env -u SPRING_PROFILES_ACTIVE ./gradlew test` | 통과. 테스트 1,036개, 실패 0 |
 | `imstargg-frontend` | `pnpm typecheck`, `pnpm lint`, `pnpm test:run`, `pnpm build` | 통과. 테스트 444개. 린트 경고 하나는 이 작업 전부터 있던 것이다(`react-hooks/incompatible-library`) |
 | `imstargg-admin-frontend` | `pnpm lint`, `pnpm build` | 통과 |
-| 수집 스킬 | `python3 -m unittest discover -s .claude/skills/asset-collect/scripts` | 35개 통과(원래 21개) |
-| 저장 도구 | `python3 -m unittest discover -s imstargg-tools/tests` | 15개 통과 |
+| 수집 스킬 | `python3 -m unittest discover -s .claude/skills/asset-collect/scripts` | 44개 통과(원래 21개) |
+| 저장 도구 | `python3 -m unittest discover -s imstargg-tools/tests` | 19개 통과 |
 
 프론트 빌드는 워크트리에 환경 변수가 없어 `NEXT_PUBLIC_API_BASE_URL=https://api.imstargg.com` 을 넣어 돌렸다. 배포된(옛) 백엔드를 상대로 한 빌드라, 새 프론트가 주소 필드 없는 응답으로 빌드된다는 확인이기도 하다.
 
@@ -406,7 +424,23 @@ imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유�
 - 프로필 머리에 아이콘이 둘 보였다. 화면 크기에 따라 아바타 둘을 번갈아 숨기는데, 전역 CSS 의 `img { display: block }` 이 이미지에 직접 붙인 숨김 클래스를 이겼다. 이미지를 상자로 감싸 상자가 숨김을 맡게 고쳤다. 컴포넌트 테스트는 CSS 를 보지 않아 잡지 못했고 브라우저에서 찾았다.
 - `plan` 의 기본 계획 파일 이름에 slug 를 그대로 써서, 공백이나 `/` 가 든 slug 로 경로가 깨졌다. `fetch` 와 같은 규칙으로 다듬게 했다.
 
-### 10.5 하지 않았거나 확인하지 못한 것
+### 10.5 브랜치 전체 리뷰와 고친 것
+
+구현을 마친 뒤 새 리뷰어가 브랜치 전체를 한 번 봤다. 치명적인 지적은 없었고, 묶음 받기 스크립트에서 고칠 것이 셋 나왔다. 모두 실패하는 테스트를 먼저 쓰고 고쳤다.
+
+| 지적 | 고친 것 |
+|---|---|
+| 시간 초과나 끊긴 연결이 실패로 바뀌지 않아, 한 건으로 묶음 받기와 계획이 통째로 멈춘다 | 실패로 바꿔 그 항목만 건너뛴다 |
+| `plan` 이 404 가 아닌 응답(429, 5xx)도 "없는 id" 로 적는다 | 404 만 없는 id 다. 나머지는 세 번까지 다시 보고 `unchecked` 에 따로 적는다. 종료 코드 2 |
+| 이어 받기가 끊겨 남은 파일을 받은 것으로 믿는다 | 임시 이름으로 쓰고 이름을 바꾼다. 그림이 아닌 채 남은 파일은 다시 받는다 |
+
+같이 고친 작은 것: 7.2 와 7.3 의 `plan` 명령에 빠져 있던 `--slug`, `asset-store` 결과의 유형별 요약(6.8 이 약속한 것), `asset-store` 가 관리자의 응답 모양과 정수가 아닌 id 에서 멈추지 않고 죽던 길, `plan` 의 id 수 상한, 업로드가 트랜잭션 밖에서 일어난다는 것을 고정하는 테스트, slug 를 묶음마다 새로 짓는다는 안내.
+
+스킬 문서는 `plan` 이 종료 코드 2 와 `unchecked` 를 낸 상황을 고치기 전과 뒤에 새 에이전트로 한 번씩 물었다. 고치기 전에는 문서에 근거가 없어 유추로 답했다("문서대로면 전체 실패로 보고 멈추거나, 확인하지 못한 id 가 사용자 눈에서 사라진다"). 고친 뒤에는 문서의 문장을 근거로 같은 명령을 다시 실행하고, 남은 id 를 "없음"이 아니라 "확인하지 못함"으로 따로 보이고 빼고 받을지 묻겠다고 답했다. 그 실행이 짚은 빈 곳(다시 실행하는 횟수, 빼지 말라고 할 때, 빼고 받은 뒤 남은 id)은 한 문장씩 더했고, 더한 뒤에는 다시 돌리지 않았다.
+
+고치지 않고 남긴 것은 9장의 "리뷰에서 미룬 작은 지적"과 "그대로 두기로 한 것"에 있다.
+
+### 10.6 하지 않았거나 확인하지 못한 것
 
 - 운영 스토리지 업로드와 운영 화면. 7.2 의 절차로 남아 있다.
 - Brawlify 에서 실제 묶음(약 1,400개)을 받는 일. `plan` 과 `fetch --resume` 은 대역을 쓴 테스트와, 아홉 id 의 머리 조회까지만 실제로 돌렸다.

@@ -6,7 +6,7 @@
 
 결과물 폴더는 에셋 수집 스킬(.claude/skills/asset-collect)의 fetch 가 만든 폴더다. 그 안의 manifest.json 에서
 이미지 유형이 --type 에 적은 것인 항목만 올린다. 이미 등록된 id 는 건너뛰고, --overwrite 를 줘야 다시 올린다.
-한 항목이 실패해도 끝까지 간다.
+한 항목이 실패해도 끝까지 간다. 결과는 JSON 으로 나오고, 그 summary 가 유형별 개수와 합계 바이트다.
 
 종료 코드: 0 성공, 1 실패한 항목이 있음, 2 실행할 수 없음(인자 오류, manifest 없음, 관리자에 연결 못 함).
 표준 라이브러리만 쓴다. 지킬 것은 imstargg-tools/AGENTS.md 의 "에셋 저장"에 있다.
