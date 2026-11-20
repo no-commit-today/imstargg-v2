@@ -3,15 +3,18 @@ package com.imstargg.core.worker.domain
 import com.imstargg.client.brawlstars.response.BrawlerStatResponse
 import com.imstargg.client.brawlstars.response.PlayerClubResponse
 import com.imstargg.client.brawlstars.response.PlayerResponse
+import com.imstargg.client.brawlstars.response.SkinResponse
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerBuffyEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntitySkin
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerGadgetEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerGearEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerHyperChargeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerStarPowerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityClub
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
 
 class Player(
     val entity: PlayerEntity,
@@ -53,6 +56,17 @@ class Player(
             bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
             totalPrestigeLevel = response.totalPrestigeLevel,
             club = response.club.toEntityClub(),
+            fame = response.fame,
+            fameTierName = response.fameTierName ?: "",
+            rankedSeasonId = response.rankedSeasonId,
+            rankedRank = PlayerEntityRankedRank(response.rankedRank, response.rankedRankName ?: ""),
+            rankedElo = response.rankedElo,
+            highestSeasonRankedRank =
+                PlayerEntityRankedRank(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
+            highestSeasonRankedElo = response.highestSeasonRankedElo,
+            highestAllTimeRankedRank =
+                PlayerEntityRankedRank(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
+            highestAllTimeRankedElo = response.highestAllTimeRankedElo,
         )
 
         val existingBrawlers = _brawlers.associateBy { it.brawlerBrawlStarsId }
@@ -71,6 +85,9 @@ class Player(
                     trophies = brawlerResponse.trophies,
                     highestTrophies = brawlerResponse.highestTrophies,
                     prestigeLevel = brawlerResponse.prestigeLevel,
+                    currentWinStreak = brawlerResponse.currentWinStreak,
+                    maxWinStreak = brawlerResponse.maxWinStreak,
+                    skin = brawlerResponse.skin.toEntitySkin(),
                 )
                 val brawlerId = existing.id!!
                 addNewAccessories(
@@ -92,6 +109,9 @@ class Player(
                         trophies = brawlerResponse.trophies,
                         highestTrophies = brawlerResponse.highestTrophies,
                         prestigeLevel = brawlerResponse.prestigeLevel,
+                        currentWinStreak = brawlerResponse.currentWinStreak,
+                        maxWinStreak = brawlerResponse.maxWinStreak,
+                        skin = brawlerResponse.skin.toEntitySkin(),
                     )
                 _brawlers.add(newBrawler)
                 addNewAccessories(
@@ -165,6 +185,17 @@ class Player(
                         bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
                         totalPrestigeLevel = response.totalPrestigeLevel,
                         club = response.club.toEntityClub(),
+                        fame = response.fame,
+                        fameTierName = response.fameTierName ?: "",
+                        rankedSeasonId = response.rankedSeasonId,
+                        rankedRank = PlayerEntityRankedRank(response.rankedRank, response.rankedRankName ?: ""),
+                        rankedElo = response.rankedElo,
+                        highestSeasonRankedRank =
+                            PlayerEntityRankedRank(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
+                        highestSeasonRankedElo = response.highestSeasonRankedElo,
+                        highestAllTimeRankedRank =
+                            PlayerEntityRankedRank(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
+                        highestAllTimeRankedElo = response.highestAllTimeRankedElo,
                     ),
             )
     }
@@ -176,4 +207,9 @@ private fun PlayerClubResponse?.toEntityClub(): PlayerEntityClub? {
     val tag = tag ?: return null
     val name = name ?: return null
     return PlayerEntityClub(tag, name)
+}
+
+private fun SkinResponse?.toEntitySkin(): PlayerBrawlerEntitySkin {
+    if (this == null) return PlayerBrawlerEntitySkin()
+    return PlayerBrawlerEntitySkin(id, name ?: "")
 }

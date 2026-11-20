@@ -1,10 +1,10 @@
 package com.imstargg.core.batch.job.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
 import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -38,7 +38,7 @@ class PatchStatsRangeAligner(
     private val writer: PatchStatsWriter,
 ) {
     /** 체크포인트 줄의 적용한 범위를 dateRange 에 하루씩 맞춘다. 범위가 다 비면 줄이 지워진다. patchDate 는 로그에만 쓴다. */
-    fun <TBattle : BaseStatsBattleEntity> align(
+    fun <TBattle : StatsBattle> align(
         aggregation: PatchStatsAggregation<TBattle>,
         checkpoint: StatsCheckpointEntity,
         patchDate: LocalDate,
@@ -124,7 +124,7 @@ class PatchStatsRangeAligner(
         log.info { "적용한 범위를 맞췄다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, dateRange=$dateRange" }
     }
 
-    private fun <TBattle : BaseStatsBattleEntity> subtract(
+    private fun <TBattle : StatsBattle> subtract(
         aggregation: PatchStatsAggregation<TBattle>,
         state: AlignState,
         day: LocalDate,
@@ -148,7 +148,7 @@ class PatchStatsRangeAligner(
         }
     }
 
-    private fun <TBattle : BaseStatsBattleEntity> subtractLast(
+    private fun <TBattle : StatsBattle> subtractLast(
         aggregation: PatchStatsAggregation<TBattle>,
         state: AlignState,
         day: LocalDate,
@@ -170,7 +170,7 @@ class PatchStatsRangeAligner(
         log.info { "범위가 다 비어 체크포인트 줄을 지웠다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}" }
     }
 
-    private fun <TBattle : BaseStatsBattleEntity> add(
+    private fun <TBattle : StatsBattle> add(
         aggregation: PatchStatsAggregation<TBattle>,
         state: AlignState,
         day: LocalDate,
@@ -215,7 +215,7 @@ class PatchStatsRangeAligner(
     }
 
     /** 그날의 전투 중 id 가 체크포인트 이하인 것을 새 집계기에 모은다. */
-    private fun <TBattle : BaseStatsBattleEntity> readDay(
+    private fun <TBattle : StatsBattle> readDay(
         aggregation: PatchStatsAggregation<TBattle>,
         state: AlignState,
         day: LocalDate,

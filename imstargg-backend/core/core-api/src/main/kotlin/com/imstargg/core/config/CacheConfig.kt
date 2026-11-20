@@ -29,6 +29,7 @@ class CacheConfig : CachingConfigurer {
             CacheNames.BRAWLER,
             CacheNames.BATTLE_EVENT,
             CacheNames.STATS_EVENT_MODE,
+            CacheNames.BRAWLSTARS_IMAGE,
         ).apply {
             setCaffeine(
                 Caffeine

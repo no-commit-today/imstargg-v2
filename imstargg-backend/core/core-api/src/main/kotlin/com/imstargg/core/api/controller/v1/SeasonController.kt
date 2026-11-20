@@ -2,9 +2,9 @@ package com.imstargg.core.api.controller.v1
 
 import com.imstargg.core.api.controller.ListResponse
 import com.imstargg.core.api.controller.v1.response.BrawlPassSeasonResponse
-import com.imstargg.core.api.controller.v1.response.SoloRankSeasonResponse
+import com.imstargg.core.api.controller.v1.response.RankedSeasonResponse
 import com.imstargg.core.enums.BrawlPassSeason
-import com.imstargg.core.enums.SoloRankSeason
+import com.imstargg.core.enums.RankedSeason
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
@@ -20,9 +20,9 @@ class SeasonController(
             ListResponse(BrawlPassSeason.all(clock).map(BrawlPassSeasonResponse::of)),
         )
 
-    @GetMapping("/v1/seasons/solo-rank")
-    fun soloRank(): ResponseEntity<ListResponse<SoloRankSeasonResponse>> =
+    @GetMapping("/v1/seasons/ranked")
+    fun ranked(): ResponseEntity<ListResponse<RankedSeasonResponse>> =
         ResponseEntity.ok(
-            ListResponse(SoloRankSeason.all(clock).map(SoloRankSeasonResponse::of)),
+            ListResponse(RankedSeason.V2.all(clock).map(RankedSeasonResponse::of)),
         )
 }

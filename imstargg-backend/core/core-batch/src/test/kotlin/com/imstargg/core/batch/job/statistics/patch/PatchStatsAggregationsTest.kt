@@ -2,8 +2,8 @@ package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.StatsBotBattleMonitor
 import com.imstargg.core.batch.domain.statistics.StatsBotLobbyMonitor
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test
 class PatchStatsAggregationsTest {
     private val sut =
         PatchStatsAggregations(
-            mockk<StatsBattleReader<StatsResultBattleEntity>>(),
-            mockk<StatsBattleReader<StatsRankBattleEntity>>(),
+            mockk<StatsBattleReader<StatsResultBattle>>(),
+            mockk<StatsBattleReader<StatsRankBattle>>(),
         )
 
     @Test

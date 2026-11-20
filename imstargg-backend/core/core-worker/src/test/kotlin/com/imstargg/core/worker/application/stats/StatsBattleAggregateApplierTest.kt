@@ -5,17 +5,31 @@ import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.worker.domain.Battle
 import com.imstargg.core.worker.domain.BattleEvent
 import com.imstargg.core.worker.domain.BattleTeamPlayer
+import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerBrawler
+import com.imstargg.core.worker.domain.BattleTeamPlayerStats
 import com.imstargg.infrastructure.db.core.statistics.StatsEventModeEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.infrastructure.db.core.toKoreaLocalDate
+import com.ninjasquad.springmockk.MockkSpyBean
+import io.mockk.every
+import io.mockk.verify
+import io.mockk.verifyOrder
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.springframework.jdbc.core.JdbcTemplate
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -28,7 +42,11 @@ class StatsBattleAggregateApplierTest(
     private val clock: Clock,
     private val statsEventModeRepository: StatsEventModeJpaRepository,
     private val statsEventModeSnapshot: StatsEventModeSnapshot,
+    private val jdbcTemplate: JdbcTemplate,
 ) : CoreWorkerContextTest() {
+    @MockkSpyBean
+    private lateinit var teamPlayerRepository: StatsBattleTeamPlayerJdbcRepository
+
     @BeforeEach
     fun setUp() {
         statsEventModeRepository.saveAll(
@@ -92,7 +110,7 @@ class StatsBattleAggregateApplierTest(
     @Nested
     inner class `apply 브롤러 이름` {
         @Test
-        fun `브롤러 이름이 null 이면 통계 JSON 에 빈 문자열로 저장한다`() {
+        fun `브롤러 이름이 null 이면 팀원 행에 빈 문자열로 저장한다`() {
             // given
             val battleAt = clock.instant().minus(Duration.ofHours(1))
             val teams =
@@ -129,12 +147,8 @@ class StatsBattleAggregateApplierTest(
 
             // then
             val brawlerNames =
-                statsResultBattleRepository
-                    .findAll()
-                    .single()
-                    .teams
-                    .flatten()
-                    .associate { it.brawlStarsTag to it.brawler.name }
+                findTeamPlayerRows(StatsBattleTeamPlayerTable.RESULT, battleAt)
+                    .associate { it.brawlStarsTag to it.brawlerName }
             assertThat(brawlerNames["#A1"]).isEqualTo("")
             assertThat(brawlerNames["#A2"]).isEqualTo("brawler2")
         }
@@ -481,6 +495,300 @@ class StatsBattleAggregateApplierTest(
         }
     }
 
+    @Nested
+    inner class `apply 헤더와 팀원 행` {
+        @Test
+        fun `결과 전투의 헤더는 teams 없이 새 값을 가진다`() {
+            val battle =
+                createResultBattle(
+                    battleKey = "result-header-battle-key",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#A1",
+                    mode = "knockout",
+                    trophyChange = -5,
+                    duration = 95,
+                )
+
+            sut.apply(listOf(battle))
+
+            val header = statsResultBattleRepository.findAll().single()
+            assertThat(header.teams).isNull()
+            assertThat(header.eventMode).isEqualTo("knockout")
+            assertThat(header.trophyChange).isEqualTo(-5)
+            assertThat(header.duration).isEqualTo(95)
+        }
+
+        @Test
+        fun `결과 전투의 팀원 행을 슬롯마다 한 줄씩 넣는다`() {
+            val battleAt = recentBattleAt()
+            val teams = createTeam3v3WithStats()
+            val battle =
+                createResultBattle(
+                    battleKey = "result-rows-battle-key",
+                    battleAt = battleAt,
+                    playerBrawlStarsTag = "#A1",
+                    teams = teams,
+                )
+
+            sut.apply(listOf(battle))
+
+            val header = statsResultBattleRepository.findAll().single()
+            val expected =
+                teams.flatMapIndexed { teamIdx, team ->
+                    team.mapIndexed { playerIdx, player ->
+                        StatsBattleTeamPlayerRow(
+                            battleDate = battleAt.toKoreaLocalDate(),
+                            battleId = header.id!!,
+                            teamIdx = teamIdx,
+                            playerIdx = playerIdx,
+                            brawlStarsTag = player.brawlStarsTag,
+                            name = player.name,
+                            brawlerBrawlStarsId = player.brawler.brawlStarsId,
+                            brawlerName = player.brawler.name!!,
+                            brawlerPower = player.brawler.power,
+                            brawlerTrophies = player.brawler.trophies,
+                            brawlerTrophyChange = player.brawler.trophyChange!!,
+                            statsKills = player.stats.kills,
+                            statsDeaths = player.stats.deaths,
+                            statsDamageDealt = player.stats.damageDealt,
+                            statsHealing = player.stats.healing,
+                            statsDamageTaken = player.stats.damageTaken,
+                            statsModeStatType = player.stats.modeStatType,
+                            statsModeStatValue = player.stats.modeStatValue,
+                            bannedBrawlerBrawlStarsId = player.bannedBrawler.brawlStarsId,
+                            bannedBrawlerName = player.bannedBrawler.name,
+                        )
+                    }
+                }
+            val rows = findTeamPlayerRows(StatsBattleTeamPlayerTable.RESULT, battleAt)
+            assertThat(rows).hasSize(6)
+            assertThat(rows.map { it.teamIdx to it.playerIdx })
+                .containsExactly(0 to 0, 0 to 1, 0 to 2, 1 to 0, 1 to 1, 1 to 2)
+            assertThat(rows).containsExactlyElementsOf(expected)
+        }
+
+        @Test
+        fun `순위 전투의 팀원 행도 넣는다`() {
+            val battleAt = recentBattleAt()
+            val battle =
+                createRankBattle(
+                    battleKey = "rank-rows-battle-key",
+                    battleAt = battleAt,
+                    playerBrawlStarsTag = "#SOLO1",
+                )
+
+            sut.apply(listOf(battle))
+
+            val header = statsRankBattleRepository.findAll().single()
+            assertThat(header.teams).isNull()
+            assertThat(header.eventMode).isEqualTo("soloShowdown")
+            assertThat(header.trophyChange).isZero()
+            val rows = findTeamPlayerRows(StatsBattleTeamPlayerTable.RANK, battleAt)
+            assertThat(rows).hasSize(10)
+            assertThat(rows).allSatisfy { assertThat(it.battleId).isEqualTo(header.id) }
+            assertThat(rows.map { Triple(it.teamIdx, it.playerIdx, it.brawlStarsTag) })
+                .containsExactlyElementsOf((0 until 10).map { Triple(it, 0, "#SOLO${it + 1}") })
+            assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isZero()
+        }
+
+        @Test
+        fun `이미 저장된 전투는 헤더도 팀원 행도 다시 넣지 않는다`() {
+            val battleAt = recentBattleAt()
+            val savedBattle = createResultBattle("saved-battle-key", battleAt, "#A1")
+            sut.apply(listOf(savedBattle))
+            val savedHeader = statsResultBattleRepository.findAll().single()
+            val newBattle =
+                createResultBattle(
+                    battleKey = "new-battle-key",
+                    battleAt = battleAt,
+                    playerBrawlStarsTag = "#T0P0",
+                    teams = createTeams(teamCount = 2, teamSize = 3),
+                )
+
+            sut.apply(listOf(savedBattle, newBattle))
+
+            val headers = statsResultBattleRepository.findAll()
+            assertThat(headers).hasSize(2)
+            val newHeader = headers.single { it.battleKey == "new-battle-key" }
+            val rowsByBattleId =
+                findTeamPlayerRows(StatsBattleTeamPlayerTable.RESULT, battleAt).groupBy { it.battleId }
+            assertThat(rowsByBattleId.keys).containsExactlyInAnyOrder(savedHeader.id, newHeader.id)
+            assertThat(rowsByBattleId[savedHeader.id]!!.map { it.brawlStarsTag })
+                .containsExactly("#A1", "#A2", "#A3", "#B4", "#B5", "#B6")
+            assertThat(rowsByBattleId[newHeader.id]!!.map { it.brawlStarsTag })
+                .containsExactly("#T0P0", "#T0P1", "#T0P2", "#T1P0", "#T1P1", "#T1P2")
+        }
+
+        @Test
+        fun `한 묶음에 같은 전투 키가 둘이면 헤더 하나와 팀원 행 한 벌만 넣는다`() {
+            val battleAt = recentBattleAt()
+            val battles =
+                listOf(
+                    createResultBattle("same-battle-key", battleAt, "#A1"),
+                    createResultBattle("same-battle-key", battleAt, "#B4"),
+                )
+
+            sut.apply(battles)
+
+            val header = statsResultBattleRepository.findAll().single()
+            assertThat(header.playerBrawlStarsTag).isEqualTo("#A1")
+            val rows = findTeamPlayerRows(StatsBattleTeamPlayerTable.RESULT, battleAt)
+            assertThat(rows).hasSize(6)
+            assertThat(rows).allSatisfy { assertThat(it.battleId).isEqualTo(header.id) }
+        }
+
+        @Test
+        fun `결과형 저장이 실패하면 먼저 넣은 순위형 헤더와 팀원 행도 남지 않는다`() {
+            every { teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, any()) } throws
+                IllegalStateException("결과형 팀원 행 저장 실패")
+            val battleAt = recentBattleAt()
+            val battles =
+                listOf(
+                    createRankBattle("rollback-rank-battle-key", battleAt, "#SOLO1"),
+                    createResultBattle("rollback-result-battle-key", battleAt, "#A1"),
+                )
+
+            assertThatThrownBy { sut.apply(battles) }
+                .hasMessageContaining("결과형 팀원 행 저장 실패")
+
+            verify(exactly = 1) {
+                teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, match { it.size == 10 })
+            }
+            assertThat(statsRankBattleRepository.count()).isZero()
+            assertThat(countRows(StatsBattleTeamPlayerTable.RANK)).isZero()
+            assertThat(statsResultBattleRepository.count()).isZero()
+            assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isZero()
+        }
+
+        @Test
+        fun `팀원 행은 테이블마다 한 번에 넘긴다`() {
+            val battleAt = recentBattleAt()
+            val battles =
+                listOf(
+                    createRankBattle("rank-battle-key-1", battleAt, "#SOLO1"),
+                    createRankBattle("rank-battle-key-2", battleAt, "#SOLO1"),
+                    createResultBattle("result-battle-key-1", battleAt, "#A1"),
+                    createResultBattle("result-battle-key-2", battleAt, "#A1"),
+                    createResultBattle("result-battle-key-3", battleAt, "#A1"),
+                )
+
+            sut.apply(battles)
+
+            verify(exactly = 1) { teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, any()) }
+            verify(exactly = 1) { teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, any()) }
+            verifyOrder {
+                teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, match { it.size == 20 })
+                teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, match { it.size == 18 })
+            }
+            assertThat(countRows(StatsBattleTeamPlayerTable.RANK)).isEqualTo(20)
+            assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isEqualTo(18)
+        }
+
+        @Test
+        fun `순위 헤더 → 순위 팀원 → 결과 헤더 → 결과 팀원 순서로만 건드린다`() {
+            val calls = mutableListOf<String>()
+            val rankRepository =
+                object : StatsRankBattleJpaRepository by statsRankBattleRepository {
+                    override fun findAllBattleKeysByStatsRankBattles(statsRankBattles: Collection<StatsRankBattleEntity>): Set<String> {
+                        calls += "순위 헤더 조회"
+                        return statsRankBattleRepository.findAllBattleKeysByStatsRankBattles(statsRankBattles)
+                    }
+
+                    override fun <S : StatsRankBattleEntity> saveAll(entities: Iterable<S>): List<S> {
+                        calls += "순위 헤더 저장"
+                        return statsRankBattleRepository.saveAll(entities)
+                    }
+                }
+            val resultRepository =
+                object : StatsResultBattleJpaRepository by statsResultBattleRepository {
+                    override fun findAllBattleKeysByStatsResultBattles(
+                        statsResultBattles: Collection<StatsResultBattleEntity>,
+                    ): Set<String> {
+                        calls += "결과 헤더 조회"
+                        return statsResultBattleRepository.findAllBattleKeysByStatsResultBattles(statsResultBattles)
+                    }
+
+                    override fun <S : StatsResultBattleEntity> saveAll(entities: Iterable<S>): List<S> {
+                        calls += "결과 헤더 저장"
+                        return statsResultBattleRepository.saveAll(entities)
+                    }
+                }
+            every { teamPlayerRepository.saveAll(any(), any()) } answers {
+                calls += "${firstArg<StatsBattleTeamPlayerTable>().name} 팀원 저장"
+                callOriginal()
+            }
+            val applier = StatsBattleAggregateApplier(clock, rankRepository, resultRepository, teamPlayerRepository, statsEventModeSnapshot)
+            val battleAt = recentBattleAt()
+            val battles =
+                listOf(
+                    createResultBattle("order-result-battle-key", battleAt, "#A1"),
+                    createRankBattle("order-rank-battle-key", battleAt, "#SOLO1"),
+                )
+
+            applier.apply(battles)
+
+            assertThat(calls).containsExactly(
+                "순위 헤더 조회",
+                "순위 헤더 저장",
+                "RANK 팀원 저장",
+                "결과 헤더 조회",
+                "결과 헤더 저장",
+                "RESULT 팀원 저장",
+            )
+            assertThat(statsRankBattleRepository.count()).isEqualTo(1)
+            assertThat(statsResultBattleRepository.count()).isEqualTo(1)
+        }
+    }
+
+    @Nested
+    inner class `apply 중복 브롤러` {
+        @Test
+        fun `양 팀에 같은 브롤러가 있는 전투는 저장하지 않는다`() {
+            val battleAt = recentBattleAt()
+            val teams = createTeam3v3()
+            val duplicated =
+                listOf(
+                    teams[0],
+                    teams[1].mapIndexed { idx, player ->
+                        if (idx == 0) {
+                            BattleTeamPlayer(
+                                brawlStarsTag = player.brawlStarsTag,
+                                name = player.name,
+                                brawler =
+                                    BattleTeamPlayerBrawler(
+                                        brawlStarsId = teams[0][0].brawler.brawlStarsId,
+                                        name = teams[0][0].brawler.name,
+                                        power = player.brawler.power,
+                                        trophies = player.brawler.trophies,
+                                        trophyChange = player.brawler.trophyChange,
+                                    ),
+                            )
+                        } else {
+                            player
+                        }
+                    },
+                )
+            val battles =
+                listOf(
+                    createResultBattle("duplicated-brawler-battle-key", battleAt, "#A1", teams = duplicated),
+                    createResultBattle("normal-battle-key", battleAt, "#A1"),
+                )
+
+            sut.apply(battles)
+
+            assertThat(statsResultBattleRepository.findAll().map { it.battleKey }).containsExactly("normal-battle-key")
+            assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isEqualTo(6)
+        }
+    }
+
+    private fun findTeamPlayerRows(
+        table: StatsBattleTeamPlayerTable,
+        battleAt: Instant,
+    ): List<StatsBattleTeamPlayerRow> = teamPlayerRepository.findAll(table, listOf(battleAt.toKoreaLocalDate()), 0L, Long.MAX_VALUE)
+
+    private fun countRows(table: StatsBattleTeamPlayerTable): Long =
+        jdbcTemplate.queryForObject("select count(*) from ${table.tableName}", Long::class.java)!!
+
     private fun recentBattleAt(): Instant = clock.instant().minus(Duration.ofHours(1))
 
     private fun createRankBattle(
@@ -523,6 +831,8 @@ class StatsBattleAggregateApplierTest(
         battleRank: Int? = null,
         result: String? = "victory",
         brawlersExpanded: Boolean = false,
+        trophyChange: Int? = 8,
+        duration: Int? = 117,
     ) = Battle(
         battleKey = battleKey,
         battleAt = battleAt,
@@ -536,11 +846,11 @@ class StatsBattleAggregateApplierTest(
         mode = mode,
         type = "ranked",
         result = result,
-        duration = 117,
+        duration = duration,
         starPlayerBrawlStarsTag = null,
         playerBrawlStarsTag = playerBrawlStarsTag,
         battleRank = battleRank,
-        trophyChange = 8,
+        trophyChange = trophyChange,
         teams = teams,
         brawlersExpanded = brawlersExpanded,
     )
@@ -637,4 +947,38 @@ class StatsBattleAggregateApplierTest(
                 )
             },
         )
+
+    private fun createTeam3v3WithStats(): List<List<BattleTeamPlayer>> =
+        (0 until 2).map { teamIdx ->
+            (0 until 3).map { playerIdx ->
+                val idx = teamIdx * 3 + playerIdx + 1
+                BattleTeamPlayer(
+                    brawlStarsTag = "#AAA$idx",
+                    name = "alpha$idx",
+                    brawler =
+                        BattleTeamPlayerBrawler(
+                            brawlStarsId = 10000000L + idx,
+                            name = "brawler$idx",
+                            power = 10 + idx,
+                            trophies = 1500 + idx,
+                            trophyChange = idx - 3,
+                        ),
+                    stats =
+                        BattleTeamPlayerStats(
+                            kills = idx,
+                            deaths = idx + 10,
+                            damageDealt = idx * 1000,
+                            healing = idx * 100,
+                            damageTaken = idx * 500,
+                            modeStatType = "modeStat$idx",
+                            modeStatValue = idx * 7,
+                        ),
+                    bannedBrawler =
+                        BattleTeamPlayerBannedBrawler(
+                            brawlStarsId = 16000000L + idx,
+                            name = "banned$idx",
+                        ),
+                )
+            }
+        }
 }

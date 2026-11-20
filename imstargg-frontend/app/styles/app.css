@@ -225,7 +225,7 @@ img { display: block; max-width: 100%; }
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-num); font-weight: 700;
 }
-.trophy img { width: 14px; height: 14px; }
+.trophy img { width: 14px; height: 14px; object-fit: contain; }
 
 /* ===== Brawler portrait placeholder ===== */
 .brawler-portrait {
@@ -574,8 +574,8 @@ img { display: block; max-width: 100%; }
 }
 .event-countdown-urgent { animation: countdown-pulse 1s ease-in-out infinite; }
 
-/* ===== Solo rank cards (compact) ===== */
-.solorank-card {
+/* ===== Ranked event cards (compact) ===== */
+.ranked-event-card {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -588,12 +588,12 @@ img { display: block; max-width: 100%; }
     box-shadow var(--dur-base) var(--ease-pop),
     border-color var(--dur-base) var(--ease-pop);
 }
-.solorank-card:hover {
+.ranked-event-card:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-card);
   border-color: var(--color-neutral-900);
 }
-.solorank-card-icon-wrap {
+.ranked-event-card-icon-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -604,30 +604,30 @@ img { display: block; max-width: 100%; }
   color: #fff;
   flex-shrink: 0;
 }
-.solorank-card-icon {
+.ranked-event-card-icon {
   width: 32px;
   height: 32px;
   object-fit: contain;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
-.solorank-card-icon-fallback {
+.ranked-event-card-icon-fallback {
   font-family: var(--font-display);
   font-size: 18px;
 }
-.solorank-card-meta {
+.ranked-event-card-meta {
   display: flex;
   flex-direction: column;
   min-width: 0;
   gap: 2px;
 }
-.solorank-card-mode {
+.ranked-event-card-mode {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-neutral-500);
 }
-.solorank-card-map {
+.ranked-event-card-map {
   font-size: 14px;
   font-weight: 700;
   color: var(--color-neutral-900);
@@ -638,8 +638,8 @@ img { display: block; max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .event-card,
-  .solorank-card { transition: none; }
+  .ranked-event-card { transition: none; }
   .event-card:hover,
-  .solorank-card:hover { transform: none; }
+  .ranked-event-card:hover { transform: none; }
   .event-countdown-urgent { animation: none !important; }
 }

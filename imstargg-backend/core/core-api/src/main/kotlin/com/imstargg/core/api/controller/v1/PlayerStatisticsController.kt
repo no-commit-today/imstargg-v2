@@ -5,7 +5,9 @@ import com.imstargg.core.api.controller.v1.response.PlayerBrawlerStatisticsRespo
 import com.imstargg.core.api.query.PlayerStatisticsQueryComposer
 import com.imstargg.core.domain.brawlstars.BrawlStarsTag
 import com.imstargg.core.enums.BrawlPassSeason
-import com.imstargg.core.enums.SoloRankSeason
+import com.imstargg.core.enums.RankedSeason
+import com.imstargg.core.error.CoreException
+import com.imstargg.core.error.ErrorType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -31,9 +33,9 @@ class PlayerStatisticsController(
     @GetMapping("/v1/statistics/players/{tag}/brawler/solo-ranked")
     fun getSoloRankedBrawlerStatistics(
         @PathVariable tag: String,
-        @RequestParam(required = false) seasonKey: String?,
+        @RequestParam(required = false) seasonId: Int?,
     ): ResponseEntity<PlayerBrawlerStatisticsResponse> {
-        val season = seasonKey?.let { SoloRankSeason.ofKey(it) } ?: SoloRankSeason.current(clock)
+        val season = resolveRankedSeason(seasonId)
         val response = playerStatisticsQueryComposer.getSoloRankedBrawlerStatistics(BrawlStarsTag(tag), season)
         return ResponseEntity.ok(response)
     }
@@ -51,10 +53,18 @@ class PlayerStatisticsController(
     @GetMapping("/v1/statistics/players/{tag}/brawler-role/solo-ranked")
     fun getSoloRankedBrawlerRoleStatistics(
         @PathVariable tag: String,
-        @RequestParam(required = false) seasonKey: String?,
+        @RequestParam(required = false) seasonId: Int?,
     ): ResponseEntity<PlayerBrawlerRoleStatisticsResponse> {
-        val season = seasonKey?.let { SoloRankSeason.ofKey(it) } ?: SoloRankSeason.current(clock)
+        val season = resolveRankedSeason(seasonId)
         val response = playerStatisticsQueryComposer.getSoloRankedBrawlerRoleStatistics(BrawlStarsTag(tag), season)
         return ResponseEntity.ok(response)
+    }
+
+    private fun resolveRankedSeason(seasonId: Int?): RankedSeason.V2 {
+        if (seasonId == null) {
+            return RankedSeason.V2.current(clock)
+        }
+        return RankedSeason.V2.findUntilCurrent(seasonId, clock)
+            ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
     }
 }

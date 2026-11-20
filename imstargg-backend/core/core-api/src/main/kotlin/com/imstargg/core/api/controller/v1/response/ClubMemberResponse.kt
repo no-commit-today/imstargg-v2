@@ -10,6 +10,7 @@ data class ClubMemberResponse(
     val role: ClubMemberRole?,
     val trophies: Int,
     val iconId: Long,
+    val iconImageUrl: String?,
 ) {
     companion object {
         fun of(member: ClubMember) =
@@ -20,6 +21,7 @@ data class ClubMemberResponse(
                 role = member.role,
                 trophies = member.trophies,
                 iconId = member.iconId.value,
+                iconImageUrl = member.iconImageUrl,
             )
     }
 }

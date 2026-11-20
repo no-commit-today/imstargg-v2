@@ -2,7 +2,6 @@ package com.imstargg.core.batch.domain.statistics
 
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 
 /**
  * 쇼다운 봇 로비 규칙이 맞게 돌고 있는지 지켜보는 누적기. 유형(솔로·듀오·트리오)별로 센다.
@@ -18,7 +17,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEnti
  *
  * 정책의 판정 함수만 부른다. [record] 는 예외를 던지지 않는다. 스레드 안전하지 않다.
  */
-class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattleEntity> {
+class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
     private val tallies = MODES.associateWith { Tally() }
 
     private class Tally {
@@ -37,7 +36,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattleEntity> {
         val remainingMinSample: Long,
     )
 
-    override fun record(battle: StatsRankBattleEntity) {
+    override fun record(battle: StatsRankBattle) {
         if (!StatsBotBattlePolicy.appliesTo(battle)) return
         val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return
         val tally = tallies[type] ?: return

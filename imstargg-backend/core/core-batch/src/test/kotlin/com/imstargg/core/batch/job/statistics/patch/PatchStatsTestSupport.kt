@@ -1,27 +1,99 @@
 package com.imstargg.core.batch.job.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerBannedBrawler
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import org.springframework.jdbc.core.JdbcTemplate
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
 
-/** 컨텍스트 테스트에서 직접 만들어 쓴다. */
 class PatchStatsTestSupport(
     private val jdbcTemplate: JdbcTemplate,
     private val resultBattleJpaRepository: StatsResultBattleJpaRepository,
     private val rankBattleJpaRepository: StatsRankBattleJpaRepository,
 ) {
-    /** 저장한 뒤 created_at 을 createdAt 으로 고친다. 같은 날짜의 전투는 픽스처의 battleKey 인자로 키를 다르게 준다. */
+    private val teamPlayerRepository = StatsBattleTeamPlayerJdbcRepository(jdbcTemplate)
+
     fun saveResultBattle(
-        battle: StatsResultBattleEntity,
+        battle: StatsResultBattle,
+        createdAt: Instant,
+    ): StatsResultBattle {
+        val saved = saveResultHeader(battle, teams = null, createdAt = createdAt)
+        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, rowsOf(saved.id!!, saved.battleDate, battle.teams))
+        return resultBattleOf(battle, saved)
+    }
+
+    fun saveResultBattleAsDocument(
+        battle: StatsResultBattle,
+        createdAt: Instant,
+    ): StatsResultBattle {
+        val saved = saveResultHeader(battle, teams = documentOf(battle.teams), createdAt = createdAt)
+        return resultBattleOf(battle, saved)
+    }
+
+    fun saveResultBattleWithoutRows(
+        battle: StatsResultBattle,
+        createdAt: Instant,
+    ): StatsResultBattle {
+        val saved = saveResultHeader(battle, teams = null, createdAt = createdAt)
+        return resultBattleOf(battle, saved)
+    }
+
+    fun saveRankBattle(
+        battle: StatsRankBattle,
+        createdAt: Instant,
+    ): StatsRankBattle {
+        val saved = saveRankHeader(battle, teams = null, createdAt = createdAt)
+        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, rowsOf(saved.id!!, saved.battleDate, battle.teams))
+        return rankBattleOf(battle, saved)
+    }
+
+    fun saveRankBattleAsDocument(
+        battle: StatsRankBattle,
+        createdAt: Instant,
+    ): StatsRankBattle {
+        val saved = saveRankHeader(battle, teams = documentOf(battle.teams), createdAt = createdAt)
+        return rankBattleOf(battle, saved)
+    }
+
+    private fun saveResultHeader(
+        battle: StatsResultBattle,
+        teams: List<List<StatsBattleEntityTeamPlayer>>?,
         createdAt: Instant,
     ): StatsResultBattleEntity {
-        val saved = resultBattleJpaRepository.saveAndFlush(battle)
+        val saved =
+            resultBattleJpaRepository.saveAndFlush(
+                StatsResultBattleEntity(
+                    battleKey = battle.battleKey,
+                    battleAt = battle.battleAt,
+                    eventBrawlStarsId = battle.eventBrawlStarsId,
+                    eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
+                    eventMap = battle.eventMap,
+                    mode = battle.mode,
+                    type = battle.type,
+                    playerBrawlStarsTag = battle.playerBrawlStarsTag,
+                    teams = teams,
+                    starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
+                    result = battle.result,
+                    eventMode = battle.eventMode,
+                    trophyChange = battle.trophyChange,
+                    duration = battle.duration,
+                ),
+            )
         jdbcTemplate.update(
             "update stats_result_battle set created_at = ? where stats_result_battle_id = ?",
             Timestamp.from(createdAt),
@@ -30,11 +102,28 @@ class PatchStatsTestSupport(
         return saved
     }
 
-    fun saveRankBattle(
-        battle: StatsRankBattleEntity,
+    private fun saveRankHeader(
+        battle: StatsRankBattle,
+        teams: List<List<StatsBattleEntityTeamPlayer>>?,
         createdAt: Instant,
     ): StatsRankBattleEntity {
-        val saved = rankBattleJpaRepository.saveAndFlush(battle)
+        val saved =
+            rankBattleJpaRepository.saveAndFlush(
+                StatsRankBattleEntity(
+                    battleKey = battle.battleKey,
+                    battleAt = battle.battleAt,
+                    eventBrawlStarsId = battle.eventBrawlStarsId,
+                    eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
+                    eventMap = battle.eventMap,
+                    mode = battle.mode,
+                    type = battle.type,
+                    playerBrawlStarsTag = battle.playerBrawlStarsTag,
+                    teams = teams,
+                    battleRank = battle.battleRank,
+                    eventMode = battle.eventMode,
+                    trophyChange = battle.trophyChange,
+                ),
+            )
         jdbcTemplate.update(
             "update stats_rank_battle set created_at = ? where stats_rank_battle_id = ?",
             Timestamp.from(createdAt),
@@ -42,6 +131,103 @@ class PatchStatsTestSupport(
         )
         return saved
     }
+
+    private fun resultBattleOf(
+        battle: StatsResultBattle,
+        saved: StatsResultBattleEntity,
+    ): StatsResultBattle =
+        StatsResultBattle(
+            id = saved.id!!,
+            battleKey = battle.battleKey,
+            battleAt = battle.battleAt,
+            battleDate = saved.battleDate,
+            eventBrawlStarsId = battle.eventBrawlStarsId,
+            eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
+            eventMap = battle.eventMap,
+            eventMode = battle.eventMode,
+            mode = battle.mode,
+            type = battle.type,
+            playerBrawlStarsTag = battle.playerBrawlStarsTag,
+            trophyChange = battle.trophyChange,
+            teams = battle.teams,
+            result = battle.result,
+            starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
+            duration = battle.duration,
+        )
+
+    private fun rankBattleOf(
+        battle: StatsRankBattle,
+        saved: StatsRankBattleEntity,
+    ): StatsRankBattle =
+        StatsRankBattle(
+            id = saved.id!!,
+            battleKey = battle.battleKey,
+            battleAt = battle.battleAt,
+            battleDate = saved.battleDate,
+            eventBrawlStarsId = battle.eventBrawlStarsId,
+            eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
+            eventMap = battle.eventMap,
+            eventMode = battle.eventMode,
+            mode = battle.mode,
+            type = battle.type,
+            playerBrawlStarsTag = battle.playerBrawlStarsTag,
+            trophyChange = battle.trophyChange,
+            teams = battle.teams,
+            battleRank = battle.battleRank,
+        )
+
+    private fun rowsOf(
+        battleId: Long,
+        battleDate: LocalDate,
+        teams: List<List<StatsBattleTeamPlayer>>,
+    ): List<StatsBattleTeamPlayerRow> =
+        teams.flatMapIndexed { teamIdx, team ->
+            team.mapIndexed { playerIdx, player ->
+                StatsBattleTeamPlayerRow(
+                    battleDate = battleDate,
+                    battleId = battleId,
+                    teamIdx = teamIdx,
+                    playerIdx = playerIdx,
+                    brawlStarsTag = player.brawlStarsTag,
+                    name = player.name,
+                    brawlerBrawlStarsId = player.brawler.brawlStarsId,
+                    brawlerName = player.brawler.name,
+                    brawlerPower = player.brawler.power,
+                    brawlerTrophies = player.brawler.trophies,
+                    brawlerTrophyChange = player.brawler.trophyChange,
+                    statsKills = player.stats.kills,
+                    statsDeaths = player.stats.deaths,
+                    statsDamageDealt = player.stats.damageDealt,
+                    statsHealing = player.stats.healing,
+                    statsDamageTaken = player.stats.damageTaken,
+                    statsModeStatType = player.stats.modeStatType,
+                    statsModeStatValue = player.stats.modeStatValue,
+                    bannedBrawlerBrawlStarsId = player.bannedBrawler.brawlStarsId,
+                    bannedBrawlerName = player.bannedBrawler.name,
+                )
+            }
+        }
+
+    private fun documentOf(teams: List<List<StatsBattleTeamPlayer>>): List<List<StatsBattleEntityTeamPlayer>> =
+        teams.map { team ->
+            team.map { player ->
+                check(player.stats == StatsBattleTeamPlayerStats() && player.bannedBrawler == StatsBattleTeamPlayerBannedBrawler()) {
+                    "문서에 담을 수 없는 값이 있다: $player"
+                }
+                check(player.brawler.trophyChange == 0) { "문서에 담을 수 없는 값이 있다: $player" }
+                StatsBattleEntityTeamPlayer(
+                    brawlStarsTag = player.brawlStarsTag,
+                    name = player.name,
+                    brawler =
+                        StatsBattleEntityTeamPlayerBrawler(
+                            brawlStarsId = player.brawler.brawlStarsId,
+                            name = player.brawler.name,
+                            power = player.brawler.power,
+                            trophies = player.brawler.trophies,
+                        ),
+                )
+            }
+        }
 
     /** 통계 테이블에서 한 패치의 줄을 키(문자열로 바꾼 값) → 값으로 읽는다. 컬럼 순서는 이름 표를 따른다. */
     fun statsOf(

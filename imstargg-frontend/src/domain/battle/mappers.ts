@@ -26,7 +26,7 @@ function toBattlePlayer(dto: BattlePlayerResponse): BattlePlayer {
   return {
     tag: dto.tag,
     name: dto.name,
-    soloRankTier: dto.soloRankTier,
+    rankedRank: dto.rankedRank,
     brawler: toBattlePlayerBrawler(dto.brawler),
   };
 }

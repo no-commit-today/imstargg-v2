@@ -101,3 +101,20 @@ describe("toPlayerBrawler", () => {
     expect(b.gears[1].owned).toBe(false);
   });
 });
+
+describe("toPlayer 의 아이콘 주소", () => {
+  it("주소가 있으면 옮긴다", () => {
+    const p = toPlayer({ ...dto, iconImageUrl: "https://cdn.test/player/icon/28000000.png" });
+    expect(p.iconImageUrl).toBe("https://cdn.test/player/icon/28000000.png");
+    expect(p.iconId).toBe(28000000);
+  });
+
+  it("null 이면 null 이다", () => {
+    expect(toPlayer({ ...dto, iconImageUrl: null }).iconImageUrl).toBeNull();
+  });
+
+  it("옛 백엔드처럼 필드가 없으면 null 로 받는다", () => {
+    expect("iconImageUrl" in dto).toBe(false);
+    expect(toPlayer(dto).iconImageUrl).toBeNull();
+  });
+});

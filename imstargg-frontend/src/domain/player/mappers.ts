@@ -49,6 +49,7 @@ export function toPlayer(dto: PlayerResponse): Player {
     name: dto.name,
     nameColor: dto.nameColor,
     iconId: dto.iconId,
+    iconImageUrl: dto.iconImageUrl ?? null,
     trophies: dto.trophies,
     highestTrophies: dto.highestTrophies,
     expLevel: dto.expLevel,

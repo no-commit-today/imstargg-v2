@@ -4,9 +4,9 @@ import com.imstargg.core.config.CacheNames
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.brawlstars.event.BattleEvent
 import com.imstargg.core.domain.brawlstars.event.RotationBattleEvent
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventSoloRankEventJpaRepository
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Repository
 
@@ -15,7 +15,7 @@ class BattleEventRepositoryWithCache(
     private val battleEventRepository: BattleEventRepository,
     private val battleEventRotationJpaRepository: BattleEventRotationJpaRepository,
     private val battleEventRotationItemJpaRepository: BattleEventRotationItemJpaRepository,
-    private val battleEventSoloRankEventJpaRepository: BattleEventSoloRankEventJpaRepository,
+    private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
 ) {
     @Cacheable(cacheNames = [CacheNames.BATTLE_EVENT], key = "#id")
     fun find(id: BrawlStarsId): BattleEvent? = battleEventRepository.find(id)
@@ -41,8 +41,8 @@ class BattleEventRepositoryWithCache(
             }
     }
 
-    fun findAllSoloRankEventBrawlStarsIds(soloRankSeasonKey: String): List<BrawlStarsId> =
-        battleEventSoloRankEventJpaRepository
-            .findAllBySoloRankSeasonKey(soloRankSeasonKey)
+    fun findAllRankedEventBrawlStarsIds(rankedSeasonId: Int): List<BrawlStarsId> =
+        battleEventRankedEventJpaRepository
+            .findAllByRankedSeasonId(rankedSeasonId)
             .map { BrawlStarsId(it.eventBrawlStarsId) }
 }

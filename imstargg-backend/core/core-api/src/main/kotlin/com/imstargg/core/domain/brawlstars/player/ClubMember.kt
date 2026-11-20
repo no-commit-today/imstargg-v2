@@ -11,4 +11,5 @@ data class ClubMember(
     val role: ClubMemberRole?,
     val trophies: Int,
     val iconId: BrawlStarsId,
+    val iconImageUrl: String?,
 )

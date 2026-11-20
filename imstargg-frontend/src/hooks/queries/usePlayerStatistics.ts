@@ -11,33 +11,33 @@ interface BrawlerStatsParams {
   tag: string;
   battleType: PlayerStatsBattleType;
   brawlPassSeasonNumber: number | null;
-  soloRankSeasonKey: string | null;
+  rankedSeasonId: number | null;
 }
 
 function resolveSeasonId(
   battleType: PlayerStatsBattleType,
   brawlPassSeasonNumber: number | null,
-  soloRankSeasonKey: string | null,
+  rankedSeasonId: number | null,
 ): string {
   return battleType === "RANKED"
     ? brawlPassSeasonNumber?.toString() ?? ""
-    : soloRankSeasonKey ?? "";
+    : rankedSeasonId?.toString() ?? "";
 }
 
 export function usePlayerBrawlerStatistics({
   tag,
   battleType,
   brawlPassSeasonNumber,
-  soloRankSeasonKey,
+  rankedSeasonId,
 }: BrawlerStatsParams) {
-  const seasonId = resolveSeasonId(battleType, brawlPassSeasonNumber, soloRankSeasonKey);
+  const seasonId = resolveSeasonId(battleType, brawlPassSeasonNumber, rankedSeasonId);
   const enabled = seasonId !== "";
   return useQuery({
     queryKey: queryKeys.player.statistics.brawler(tag, battleType, seasonId),
     queryFn: ({ signal }) =>
       battleType === "RANKED"
         ? playerStatisticsApi.rankedBrawler(tag, brawlPassSeasonNumber!, { signal })
-        : playerStatisticsApi.soloRankedBrawler(tag, soloRankSeasonKey!, { signal }),
+        : playerStatisticsApi.soloRankedBrawler(tag, rankedSeasonId!, { signal }),
     select: (dto) => dto.items.map(toPlayerBrawlerStatsItem).sort((a, b) => b.winRate - a.winRate),
     enabled,
   });
@@ -47,16 +47,16 @@ export function usePlayerBrawlerRoleStatistics({
   tag,
   battleType,
   brawlPassSeasonNumber,
-  soloRankSeasonKey,
+  rankedSeasonId,
 }: BrawlerStatsParams) {
-  const seasonId = resolveSeasonId(battleType, brawlPassSeasonNumber, soloRankSeasonKey);
+  const seasonId = resolveSeasonId(battleType, brawlPassSeasonNumber, rankedSeasonId);
   const enabled = seasonId !== "";
   return useQuery({
     queryKey: queryKeys.player.statistics.role(tag, battleType, seasonId),
     queryFn: ({ signal }) =>
       battleType === "RANKED"
         ? playerStatisticsApi.rankedRole(tag, brawlPassSeasonNumber!, { signal })
-        : playerStatisticsApi.soloRankedRole(tag, soloRankSeasonKey!, { signal }),
+        : playerStatisticsApi.soloRankedRole(tag, rankedSeasonId!, { signal }),
     select: (dto) => dto.items.map(toPlayerBrawlerRoleStatsItem),
     enabled,
   });

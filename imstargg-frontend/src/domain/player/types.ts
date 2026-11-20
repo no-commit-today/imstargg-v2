@@ -11,6 +11,7 @@ export interface Player {
   name: string;
   nameColor: string | null;
   iconId: number;
+  iconImageUrl: string | null;
   trophies: number;
   highestTrophies: number;
   expLevel: number;

@@ -5,4 +5,6 @@ data class BattleResultPlayerResponse(
     val name: String,
     val brawler: BattleResultBrawlerResponse?,
     val brawlers: List<BattleResultBrawlerResponse>?,
+    val stats: BattleResultPlayerStatsResponse? = null,
+    val bannedBrawler: BattleResultBannedBrawlerResponse? = null,
 )

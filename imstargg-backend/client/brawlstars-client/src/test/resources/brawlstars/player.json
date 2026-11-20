@@ -16,6 +16,18 @@
   "bestRoboRumbleTime": 10,
   "bestTimeAsBigBrawler": 0,
   "totalPrestigeLevel": 3,
+  "fame": 147233,
+  "fameTierName": "METEORIC FAME III",
+  "rankedSeasonId": 50,
+  "rankedRank": 11,
+  "rankedRankName": "DIAMOND II",
+  "rankedElo": 3754,
+  "highestSeasonRankedRank": 11,
+  "highestSeasonRankedRankName": "DIAMOND II",
+  "highestSeasonRankedElo": 3754,
+  "highestAllTimeRankedRank": 13,
+  "highestAllTimeRankedRankName": "MYTHIC I",
+  "highestAllTimeRankedElo": 4713,
   "club": {
     "tag": "#2U8CVLQQ9",
     "name": "Club"

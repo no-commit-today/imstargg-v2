@@ -30,8 +30,12 @@ abstract class BaseStatsBattleEntity(
     @Column(name = "player_brawlstars_tag", length = 45, updatable = false, nullable = false)
     val playerBrawlStarsTag: String,
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "teams", updatable = false, nullable = false)
-    val teams: List<List<StatsBattleEntityTeamPlayer>>,
+    @Column(name = "teams", updatable = false, nullable = true)
+    val teams: List<List<StatsBattleEntityTeamPlayer>>?,
+    @Column(name = "event_mode", length = 65, updatable = false, nullable = false)
+    val eventMode: String = "",
+    @Column(name = "trophy_change", updatable = false, nullable = false)
+    val trophyChange: Int = 0,
 ) : BaseTimeEntity() {
     @Column(name = "battle_date", updatable = false, nullable = false)
     val battleDate: LocalDate = battleAt.toKoreaLocalDate()
@@ -41,19 +45,5 @@ abstract class BaseStatsBattleEntity(
         require(battleType != BattleType.FRIENDLY) {
             "FRIENDLY 전투는 통계 대상이 아닙니다. battleKey=$battleKey, type=$type"
         }
-
-        val brawlerIds = teams.flatten().map { it.brawler.brawlStarsId }
-        require(brawlerIds.size == brawlerIds.distinct().size) {
-            "중복된 브롤러가 포함될 수 없습니다. battleKey=$battleKey, brawlerIds=$brawlerIds"
-        }
     }
-
-    /**
-     * 일반적으로 player team 은 1개일 것.
-     */
-    fun playerTeams(): List<List<StatsBattleEntityTeamPlayer>> =
-        teams.filter { team -> team.any { it.brawlStarsTag == playerBrawlStarsTag } }
-
-    fun enemyTeams(): List<List<StatsBattleEntityTeamPlayer>> =
-        teams.filter { team -> team.none { it.brawlStarsTag == playerBrawlStarsTag } }
 }

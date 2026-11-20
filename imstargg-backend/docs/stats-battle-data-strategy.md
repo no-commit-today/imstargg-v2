@@ -75,7 +75,7 @@ StatsResultBattleEntity                    StatsRankBattleEntity
    | 2 | 이벤트·맵·mode·type 이 있어야 한다 | 이벤트 ID, 모드 ID, 맵이 모두 있어야 한다 |
    | 3 | 친선전 제외 | `BattleType.FRIENDLY` |
    | 4 | 브롤러 중복 없음 | 전투 전체에서 같은 브롤러가 두 번 나오면 버린다 |
-   | 5 | 최저 트로피 | 일반 전투는 `StatsTierRange.MIN_TROPHY`(1000) 이상, 경쟁전(`soloRanked`)은 `MIN_SOLO_RANK_TIER`(신화 1) 이상 |
+   | 5 | 최저 트로피 | 일반 전투는 `StatsTierRange.MIN_TROPHY`(1000) 이상, 경쟁전(`soloRanked`)은 `MIN_RANKED_RANK`(신화 1) 이상 |
    | 6 | `stats_event_mode` 테이블의 모드 | `modeBrawlStarsId` 로만 판정한다. 목록 밖 모드(와이프아웃 25, 태그팀/듀얼 24, 5v5 등)는 버린다 |
    | 7 | 팀 구성 일치 | 팀 수가 수집 유형의 `teamCount`, 모든 팀의 인원이 `teamSize` 와 같아야 한다 |
    | 8 | 유형과 경로 일치 | 순위형 테이블은 `battleRank` 가 있고 수집 유형의 `resultType == RANK` 인 모드, 결과형 테이블은 `result` 가 있고 수집 유형의 `resultType == RESULT` 인 모드만 받는다 |

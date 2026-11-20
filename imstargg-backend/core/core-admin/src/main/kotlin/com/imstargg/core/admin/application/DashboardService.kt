@@ -21,6 +21,7 @@ class DashboardService(
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
     private val messageJpaRepository: MessageJpaRepository,
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
+    private val imageTargetReader: ImageTargetReader,
 ) {
     fun getSummary(): DashboardSummaryResponse {
         val brawlers = brawlerJpaRepository.findAll()
@@ -40,6 +41,9 @@ class DashboardService(
                 .map { it.type to it.brawlStarsId }
                 .toSet()
 
+        val playerIconIds = imageTargetReader.findTargetIds(BrawlStarsImageType.PLAYER_ICON)
+        val clubBadgeIds = imageTargetReader.findTargetIds(BrawlStarsImageType.CLUB_BADGE)
+
         return DashboardSummaryResponse(
             brawlerTotal = brawlers.size,
             brawlerWithName = brawlers.count { (MessageType.BRAWLER_NAME to it.brawlStarsId) in existingMessages },
@@ -55,6 +59,10 @@ class DashboardService(
                 events.count {
                     it.mapName != null && (MessageType.BATTLE_EVENT_NAME to it.brawlStarsId) in existingMessages
                 },
+            playerIconTotal = playerIconIds.size,
+            playerIconWithImage = playerIconIds.count { (BrawlStarsImageType.PLAYER_ICON to it) in existingImages },
+            clubBadgeTotal = clubBadgeIds.size,
+            clubBadgeWithImage = clubBadgeIds.count { (BrawlStarsImageType.CLUB_BADGE to it) in existingImages },
         )
     }
 }

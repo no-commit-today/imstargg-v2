@@ -1,14 +1,12 @@
 package com.imstargg.core.batch.job.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsBattle
 import com.imstargg.core.batch.domain.statistics.StatsBotMonitor
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.toKoreaLocalDate
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -56,7 +54,7 @@ class PatchStatsTask(
     private val clock: Clock,
     private val checkpointBattleCount: Long,
 ) {
-    fun <TBattle : BaseStatsBattleEntity> execute(aggregation: PatchStatsAggregation<TBattle>) {
+    fun <TBattle : StatsBattle> execute(aggregation: PatchStatsAggregation<TBattle>) {
         val now = clock.instant()
         val today = now.toKoreaLocalDate()
         val battleIdCap =
@@ -152,7 +150,7 @@ class PatchStatsTask(
     }
 
     /** 적용한 범위가 지금의 범위와 다른 줄을 하루씩 맞춘다. 범위가 다 빈 줄은 지워진다. patchDates 는 로그에만 쓴다. */
-    private fun <TBattle : BaseStatsBattleEntity> alignRanges(
+    private fun <TBattle : StatsBattle> alignRanges(
         aggregation: PatchStatsAggregation<TBattle>,
         patchDates: Map<Long, LocalDate>,
         dateRanges: Map<Long, PatchDateRange>,
@@ -191,7 +189,7 @@ class PatchStatsTask(
     }
 
     /** 읽은 전투 수를 준다. 읽지 않았으면 0. 읽은 전투는 모두 monitor 에 넣는다. patchDate 는 로그에만 쓴다. */
-    private fun <TBattle : BaseStatsBattleEntity> readNewBattles(
+    private fun <TBattle : StatsBattle> readNewBattles(
         aggregation: PatchStatsAggregation<TBattle>,
         checkpoint: StatsCheckpointEntity,
         patchDate: LocalDate,
@@ -254,7 +252,7 @@ class PatchStatsTask(
             readBattleCount += battles.size
             unsavedLastBattleAt = listOfNotNull(unsavedLastBattleAt, battles.maxOf { it.battleAt }).max()
             if (unsavedBattleCount >= checkpointBattleCount) {
-                save(lastReadBattleId = battleIdOf(battles.last()))
+                save(lastReadBattleId = battles.last().id)
             }
         }
         save(lastReadBattleId = battleIdCap)
@@ -266,12 +264,4 @@ class PatchStatsTask(
         }
         return readBattleCount
     }
-
-    // 원본 엔티티의 id 는 하위 클래스마다 따로 있어(BaseStatsBattleEntity 에는 없다) 유형으로 가른다.
-    private fun battleIdOf(battle: BaseStatsBattleEntity): Long =
-        when (battle) {
-            is StatsResultBattleEntity -> checkNotNull(battle.id)
-            is StatsRankBattleEntity -> checkNotNull(battle.id)
-            else -> error("패치 통계가 읽지 않는 원본 전투다. type=${battle::class.qualifiedName}")
-        }
 }

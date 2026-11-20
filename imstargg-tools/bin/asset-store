@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""수집 결과물 폴더의 이미지를 로컬에서 띄운 관리자 API 로 올린다.
+
+    imstargg-tools/bin/asset-store <결과물 폴더> --type <유형> [--type <유형> ...]
+        [--admin http://localhost:8080] [--dry-run] [--overwrite]
+
+결과물 폴더는 에셋 수집 스킬(.claude/skills/asset-collect)의 fetch 가 만든 폴더다. 그 안의 manifest.json 에서
+이미지 유형이 --type 에 적은 것인 항목만 올린다. 이미 등록된 id 는 건너뛰고, --overwrite 를 줘야 다시 올린다.
+한 항목이 실패해도 끝까지 간다. 결과는 JSON 으로 나오고, 그 summary 가 유형별 개수와 합계 바이트다.
+
+종료 코드: 0 성공, 1 실패한 항목이 있음, 2 실행할 수 없음(인자 오류, manifest 없음, 관리자에 연결 못 함).
+표준 라이브러리만 쓴다. 지킬 것은 imstargg-tools/AGENTS.md 의 "에셋 저장"에 있다.
+"""
+
+import argparse
+import http.client
+import json
+import os
+import sys
+from typing import NamedTuple
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+DEFAULT_ADMIN = "http://localhost:8080"
+NO_TYPE = "(없음)"
+CONTENT_TYPES = {"png": "image/png", "webp": "image/webp", "jpg": "image/jpeg", "jpeg": "image/jpeg"}
+TIMEOUT_SECONDS = 60
+
+
+class RunAborted(Exception):
+    pass
+
+
+class ItemFailure(Exception):
+    pass
+
+
+class Selection(NamedTuple):
+    candidates: list
+    skipped_other_types: dict
+
+
+class ImageFile(NamedTuple):
+    data: bytes
+    name: str
+    content_type: str
+
+
+def load_manifest(folder: str) -> dict:
+    path = os.path.join(folder, "manifest.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except OSError as error:
+        raise RunAborted(f"manifest.json 을 읽을 수 없다: {path} ({error.strerror})") from error
+    except ValueError as error:
+        raise RunAborted(f"manifest.json 이 JSON 이 아니다: {path}") from error
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("items"), list):
+        raise RunAborted(f"manifest.json 에 items 가 없다: {path}")
+    return manifest
+
+
+def select(manifest: dict, types: list) -> Selection:
+    candidates, skipped = [], {}
+    for item in manifest["items"]:
+        image = item.get("image") if isinstance(item, dict) else None
+        if not isinstance(image, dict):
+            continue
+        image_type = image.get("imageType")
+        if image_type in types:
+            candidates.append(
+                {"type": image_type, "brawlStarsId": item.get("brawlStarsId"), "storedName": image.get("storedName")}
+            )
+        else:
+            key = image_type or NO_TYPE
+            skipped[key] = skipped.get(key, 0) + 1
+    return Selection(candidates, skipped)
+
+
+def registered_ids(admin: str, image_type: str) -> set:
+    url = f"{admin}/images?" + urllib.parse.urlencode({"type": image_type})
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response:
+            rows = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        raise RunAborted(f"관리자가 등록 목록을 주지 않았다: 응답 {error.code} ({url})") from error
+    except (urllib.error.URLError, OSError) as error:
+        raise RunAborted(f"관리자에 연결할 수 없다: {admin} ({getattr(error, 'reason', error)})") from error
+    except http.client.HTTPException as error:
+        raise RunAborted(f"관리자의 응답이 중간에 끊겼다: {url} ({type(error).__name__})") from error
+    except ValueError as error:
+        raise RunAborted(f"관리자의 응답이 JSON 이 아니다: {url}") from error
+    if not isinstance(rows, list) or not all(isinstance(row, dict) and is_id(row.get("brawlStarsId")) for row in rows):
+        raise RunAborted(f"관리자의 등록 목록이 예상한 모양이 아니다: {url}")
+    return {row["brawlStarsId"] for row in rows}
+
+
+def is_id(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def read_image(folder: str, stored_name) -> ImageFile:
+    if not isinstance(stored_name, str) or not stored_name:
+        raise ItemFailure("manifest 에 저장 이름(storedName)이 없다")
+    root = os.path.realpath(folder)
+    path = os.path.realpath(os.path.join(root, stored_name))
+    if os.path.commonpath([root, path]) != root:
+        raise ItemFailure(f"결과물 폴더 밖의 경로다: {stored_name}")
+    name = os.path.basename(path)
+    content_type = CONTENT_TYPES.get(name.rpartition(".")[2].lower())
+    if content_type is None:
+        raise ItemFailure(f"올릴 수 없는 확장자다: {name}")
+    try:
+        with open(path, "rb") as handle:
+            return ImageFile(handle.read(), name, content_type)
+    except OSError as error:
+        raise ItemFailure(f"파일을 읽을 수 없다: {stored_name} ({error.strerror})") from error
+
+
+def upload(admin: str, image_type: str, brawl_stars_id: int, data: bytes, name: str, content_type: str) -> None:
+    boundary = uuid.uuid4().hex
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="file"; filename="{name}"\r\n'
+        f"Content-Type: {content_type}\r\n\r\n"
+    ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    request = urllib.request.Request(
+        f"{admin}/images/{urllib.parse.quote(image_type)}/{brawl_stars_id}",
+        data=body,
+        method="PUT",
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS):
+            pass
+    except urllib.error.HTTPError as error:
+        raise ItemFailure(f"응답 {error.code}") from error
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
+        raise ItemFailure(f"요청 실패: {getattr(error, 'reason', None) or type(error).__name__}") from error
+
+
+def run(args) -> dict:
+    admin = args.admin.rstrip("/")
+    types = list(dict.fromkeys(args.type))
+    print(f"대상 관리자: {admin}" + (" (올리지 않고 보기만 한다)" if args.dry_run else ""), file=sys.stderr)
+    selection = select(load_manifest(args.folder), types)
+    registered = {image_type: registered_ids(admin, image_type) for image_type in types}
+    handled, skipped_registered, failed = [], [], []
+    for candidate in selection.candidates:
+        image_type, brawl_stars_id = candidate["type"], candidate["brawlStarsId"]
+        key = {"type": image_type, "brawlStarsId": brawl_stars_id}
+        try:
+            if not is_id(brawl_stars_id):
+                raise ItemFailure("brawlStarsId 가 정수가 아니다")
+            if not args.overwrite and brawl_stars_id in registered[image_type]:
+                skipped_registered.append(key)
+                continue
+            image_file = read_image(args.folder, candidate["storedName"])
+            if not args.dry_run:
+                upload(admin, image_type, brawl_stars_id, image_file.data, image_file.name, image_file.content_type)
+        except ItemFailure as failure:
+            failed.append({**key, "reason": str(failure)})
+            continue
+        handled.append({**key, "storedName": candidate["storedName"], "bytes": len(image_file.data)})
+    summary = {image_type: {"uploaded": 0, "bytes": 0, "skippedRegistered": 0, "failed": 0} for image_type in types}
+    for entry in handled:
+        summary[entry["type"]]["uploaded"] += 1
+        summary[entry["type"]]["bytes"] += entry["bytes"]
+    for entry in skipped_registered:
+        summary[entry["type"]]["skippedRegistered"] += 1
+    for entry in failed:
+        summary[entry["type"]]["failed"] += 1
+    return {
+        "admin": admin,
+        "dryRun": args.dry_run,
+        "types": types,
+        "summary": summary,
+        "uploaded": handled,
+        "skippedRegistered": skipped_registered,
+        "skippedOtherTypes": selection.skipped_other_types,
+        "failed": failed,
+    }
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    root.add_argument("folder", help="에셋 수집 스킬의 결과물 폴더(manifest.json 이 있는 곳)")
+    root.add_argument(
+        "--type",
+        action="append",
+        required=True,
+        help="올릴 이미지 유형(예: PLAYER_ICON, CLUB_BADGE). 여러 번 줄 수 있다. 적지 않은 유형은 올리지 않는다",
+    )
+    root.add_argument("--admin", default=DEFAULT_ADMIN, help=f"관리자 API 주소. 기본 {DEFAULT_ADMIN}")
+    root.add_argument("--dry-run", action="store_true", help="올릴 것과 건너뛸 것만 보이고 올리지 않는다")
+    root.add_argument("--overwrite", action="store_true", help="이미 등록된 id 도 다시 올린다")
+    return root
+
+
+def main(argv=None) -> int:
+    try:
+        args = parser().parse_args(argv)
+    except SystemExit as exit_request:
+        return exit_request.code if isinstance(exit_request.code, int) else 2
+    try:
+        report = run(args)
+    except RunAborted as unusable:
+        print(f"실패: {unusable}", file=sys.stderr)
+        return 2
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 1 if report["failed"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

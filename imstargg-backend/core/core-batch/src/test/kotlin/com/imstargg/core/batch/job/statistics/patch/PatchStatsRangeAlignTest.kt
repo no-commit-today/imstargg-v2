@@ -1,14 +1,15 @@
 package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.threeVsThree
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
@@ -35,21 +36,22 @@ class PatchStatsRangeAlignTest(
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
+    assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2)
+    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
     private val aggregations =
         PatchStatsAggregations(
             resultReader,
-            StatsRankBattleReader(entityManagerFactory, pageSize = 2),
+            StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
         )
     private val aggregation = aggregations.brawlerBattleResult
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
     private val defaultCreatedAt: Instant = now.minus(Duration.ofHours(1))
 
-    private val savedResults = mutableListOf<StatsResultBattleEntity>()
+    private val savedResults = mutableListOf<StatsResultBattle>()
     private var battleKeySeq = 0
 
     @AfterEach
@@ -421,7 +423,7 @@ class PatchStatsRangeAlignTest(
     private fun assertStats(
         patchId: Long,
         range: PatchDateRange,
-        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+        aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): Map<List<String>, List<Long>> {
         val checkpoint = checkpointOf(patchId, aggregation)
         assertThat(PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)).isEqualTo(range)
@@ -431,11 +433,11 @@ class PatchStatsRangeAlignTest(
     /** 통계가 체크포인트 줄의 적용한 범위와 체크포인트로 처음부터 집계한 값과 같은지 본다(지키는 규칙). */
     private fun assertInvariant(
         patchId: Long,
-        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+        aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): Map<List<String>, List<Long>> {
         val checkpoint = checkpointOf(patchId, aggregation)
         val range = PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)
-        val battles = savedResults.filter { range.contains(it.battleDate) && it.id!! <= checkpoint.lastReadBattleId }
+        val battles = savedResults.filter { range.contains(it.battleDate) && it.id <= checkpoint.lastReadBattleId }
         val actual = statsOf(patchId, aggregation)
         assertThat(actual)
             .describedAs("${aggregation.table.name} patch=$patchId")
@@ -445,19 +447,19 @@ class PatchStatsRangeAlignTest(
 
     private fun statsOf(
         patchId: Long,
-        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+        aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): Map<List<String>, List<Long>> =
         support.statsOf(aggregation.table.name, aggregation.table.keyColumns, aggregation.table.countColumns, patchId)
 
     private fun checkpointOf(
         patchId: Long,
-        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+        aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): StatsCheckpointEntity =
         checkNotNull(checkpointOrNull(patchId, aggregation)) { "체크포인트 줄이 없다. ${aggregation.statsType} patch=$patchId" }
 
     private fun checkpointOrNull(
         patchId: Long,
-        aggregation: PatchStatsAggregation<StatsResultBattleEntity> = this.aggregation,
+        aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): StatsCheckpointEntity? = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).find { it.brawlStarsPatchId == patchId }
 
     private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, "")).id!!
@@ -479,7 +481,7 @@ class PatchStatsRangeAlignTest(
         result: String = BattleResult.VICTORY.code,
         battleAt: Instant = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant(),
         collectorTeam: List<Int> = List(3) { trophies },
-    ): StatsResultBattleEntity {
+    ): StatsResultBattle {
         check(battleAt.atZone(KOREA_ZONE).toLocalDate() == date)
         val battle =
             threeVsThree(
@@ -494,15 +496,15 @@ class PatchStatsRangeAlignTest(
 
     /** 진짜 읽기를 감싸, read 를 부른 날짜 범위를 차례로 남긴다. */
     private class RecordingBattleReader(
-        private val delegate: StatsBattleReader<StatsResultBattleEntity>,
-    ) : StatsBattleReader<StatsResultBattleEntity> by delegate {
+        private val delegate: StatsBattleReader<StatsResultBattle>,
+    ) : StatsBattleReader<StatsResultBattle> by delegate {
         val dateRanges = mutableListOf<PatchDateRange>()
 
         override fun read(
             dateRange: PatchDateRange,
             afterBattleId: Long,
             battleIdCap: Long,
-            consume: (List<StatsResultBattleEntity>) -> Unit,
+            consume: (List<StatsResultBattle>) -> Unit,
         ) {
             dateRanges.add(dateRange)
             delegate.read(dateRange, afterBattleId, battleIdCap, consume)
@@ -511,16 +513,16 @@ class PatchStatsRangeAlignTest(
 
     /** 진짜 읽기를 감싸, failingRead 번째 read 호출(1부터)에서 읽기 전에 실패한다. */
     private class FailingOnReadBattleReader(
-        private val delegate: StatsBattleReader<StatsResultBattleEntity>,
+        private val delegate: StatsBattleReader<StatsResultBattle>,
         private val failingRead: Int,
-    ) : StatsBattleReader<StatsResultBattleEntity> by delegate {
+    ) : StatsBattleReader<StatsResultBattle> by delegate {
         private var read = 0
 
         override fun read(
             dateRange: PatchDateRange,
             afterBattleId: Long,
             battleIdCap: Long,
-            consume: (List<StatsResultBattleEntity>) -> Unit,
+            consume: (List<StatsResultBattle>) -> Unit,
         ) {
             check(++read != failingRead) { "$failingRead 번째 읽기에서 끊는다. dateRange=$dateRange" }
             delegate.read(dateRange, afterBattleId, battleIdCap, consume)

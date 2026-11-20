@@ -10,6 +10,7 @@ export function toClubMember(dto: ClubMemberResponse): ClubMember {
     role: dto.role ?? "UNKNOWN",
     trophies: dto.trophies,
     iconId: dto.iconId,
+    iconImageUrl: dto.iconImageUrl ?? null,
   };
 }
 
@@ -20,6 +21,7 @@ export function toClub(dto: ClubResponse): Club {
     description: dto.description,
     type: dto.type ?? "UNKNOWN",
     badgeId: dto.badgeId,
+    badgeImageUrl: dto.badgeImageUrl ?? null,
     requiredTrophies: dto.requiredTrophies,
     trophies: dto.trophies,
     members: dto.members.map(toClubMember),

@@ -37,6 +37,10 @@ class BattleTeamPlayerEntity(
     val name: String,
     @Embedded
     val brawler: BattleTeamPlayerEntityBrawler,
+    @Embedded
+    val stats: BattleTeamPlayerEntityStats = BattleTeamPlayerEntityStats(),
+    @Embedded
+    val bannedBrawler: BattleTeamPlayerEntityBannedBrawler = BattleTeamPlayerEntityBannedBrawler(),
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "battleTeamPlayerSeq")

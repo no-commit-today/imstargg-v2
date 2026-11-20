@@ -4,7 +4,7 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.enums.BattleType
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventSoloRankEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
@@ -32,7 +32,7 @@ class BattleEventSyncJobTest(
     @param:Qualifier(BattleEventSyncJobConfig.JOB_NAME) private val battleEventSyncJob: Job,
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
-    private val battleEventSoloRankEventJpaRepository: BattleEventSoloRankEventJpaRepository,
+    private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
     private val statsResultBattleJpaRepository: StatsResultBattleJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
@@ -52,7 +52,7 @@ class BattleEventSyncJobTest(
                 .withMapBrawlStarsName(MAP_NAME)
                 .build(),
         )
-        statsResultBattleJpaRepository.save(soloRankResultBattle())
+        statsResultBattleJpaRepository.save(soloRankedResultBattle())
         val jobParameters =
             JobParametersBuilder()
                 .addString("date", BATTLE_DATE)
@@ -63,12 +63,12 @@ class BattleEventSyncJobTest(
 
         // then
         assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
-        assertThat(battleEventSoloRankEventJpaRepository.findAllBySoloRankSeasonKey(SEASON_2_1))
+        assertThat(battleEventRankedEventJpaRepository.findAllByRankedSeasonId(SEASON_35))
             .extracting<Long> { it.eventBrawlStarsId }
             .containsExactly(EVENT_ID)
     }
 
-    private fun soloRankResultBattle(): StatsResultBattleEntity {
+    private fun soloRankedResultBattle(): StatsResultBattleEntity {
         val playerTag = "#TAG1"
         return StatsResultBattleEntity(
             battleKey = "battle-1",
@@ -105,8 +105,7 @@ class BattleEventSyncJobTest(
         private const val MODE_ID = 1L
         private const val MAP_NAME = "Hard Rock Mine"
 
-        /** 경쟁전 시즌 `2-1`(2025-07-17 ~ 2025-08-20) 구간의 날짜(KST). */
         private const val BATTLE_DATE = "2025-08-01"
-        private const val SEASON_2_1 = "2-1"
+        private const val SEASON_35 = 35
     }
 }

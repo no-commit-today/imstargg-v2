@@ -12,10 +12,10 @@ export function useBrawlPassSeasons() {
   });
 }
 
-export function useSoloRankSeasons() {
+export function useRankedSeasons() {
   return useQuery({
-    queryKey: queryKeys.season.soloRank(),
-    queryFn: ({ signal }) => seasonApi.soloRank({ signal }),
+    queryKey: queryKeys.season.ranked(),
+    queryFn: ({ signal }) => seasonApi.ranked({ signal }),
     staleTime: Infinity,
   });
 }

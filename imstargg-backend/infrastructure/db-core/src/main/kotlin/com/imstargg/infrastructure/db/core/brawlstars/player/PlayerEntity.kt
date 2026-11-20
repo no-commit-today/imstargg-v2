@@ -2,6 +2,8 @@ package com.imstargg.infrastructure.db.core.brawlstars.player
 
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.BaseTimeEntity
+import jakarta.persistence.AttributeOverride
+import jakarta.persistence.AttributeOverrides
 import jakarta.persistence.Column
 import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
@@ -42,6 +44,15 @@ class PlayerEntity(
     bestTimeAsBigBrawler: Int,
     totalPrestigeLevel: Int,
     club: PlayerEntityClub?,
+    fame: Int = 0,
+    fameTierName: String = "",
+    rankedSeasonId: Int = 0,
+    rankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank(),
+    rankedElo: Int = 0,
+    highestSeasonRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank(),
+    highestSeasonRankedElo: Int = 0,
+    highestAllTimeRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank(),
+    highestAllTimeRankedElo: Int = 0,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -104,6 +115,54 @@ class PlayerEntity(
     var totalPrestigeLevel: Int = totalPrestigeLevel
         protected set
 
+    @Column(name = "fame", nullable = false)
+    var fame: Int = fame
+        protected set
+
+    @Column(name = "fame_tier_name", length = 45, nullable = false)
+    var fameTierName: String = fameTierName
+        protected set
+
+    @Column(name = "ranked_season_id", nullable = false)
+    var rankedSeasonId: Int = rankedSeasonId
+        protected set
+
+    @Embedded
+    @AttributeOverrides(
+        AttributeOverride(name = "value", column = Column(name = "ranked_rank", nullable = false)),
+        AttributeOverride(name = "name", column = Column(name = "ranked_rank_name", nullable = false, length = 45)),
+    )
+    var rankedRank: PlayerEntityRankedRank = rankedRank
+        protected set
+
+    @Column(name = "ranked_elo", nullable = false)
+    var rankedElo: Int = rankedElo
+        protected set
+
+    @Embedded
+    @AttributeOverrides(
+        AttributeOverride(name = "value", column = Column(name = "highest_season_ranked_rank", nullable = false)),
+        AttributeOverride(name = "name", column = Column(name = "highest_season_ranked_rank_name", nullable = false, length = 45)),
+    )
+    var highestSeasonRankedRank: PlayerEntityRankedRank = highestSeasonRankedRank
+        protected set
+
+    @Column(name = "highest_season_ranked_elo", nullable = false)
+    var highestSeasonRankedElo: Int = highestSeasonRankedElo
+        protected set
+
+    @Embedded
+    @AttributeOverrides(
+        AttributeOverride(name = "value", column = Column(name = "highest_all_time_ranked_rank", nullable = false)),
+        AttributeOverride(name = "name", column = Column(name = "highest_all_time_ranked_rank_name", nullable = false, length = 45)),
+    )
+    var highestAllTimeRankedRank: PlayerEntityRankedRank = highestAllTimeRankedRank
+        protected set
+
+    @Column(name = "highest_all_time_ranked_elo", nullable = false)
+    var highestAllTimeRankedElo: Int = highestAllTimeRankedElo
+        protected set
+
     @Embedded
     var club: PlayerEntityClub? = club
         protected set
@@ -133,6 +192,15 @@ class PlayerEntity(
         bestTimeAsBigBrawler: Int,
         totalPrestigeLevel: Int,
         club: PlayerEntityClub?,
+        fame: Int,
+        fameTierName: String,
+        rankedSeasonId: Int,
+        rankedRank: PlayerEntityRankedRank,
+        rankedElo: Int,
+        highestSeasonRankedRank: PlayerEntityRankedRank,
+        highestSeasonRankedElo: Int,
+        highestAllTimeRankedRank: PlayerEntityRankedRank,
+        highestAllTimeRankedElo: Int,
     ) {
         this.name = name
         this.nameColor = nameColor
@@ -149,5 +217,14 @@ class PlayerEntity(
         this.bestTimeAsBigBrawler = bestTimeAsBigBrawler
         this.totalPrestigeLevel = totalPrestigeLevel
         this.club = club
+        this.fame = fame
+        this.fameTierName = fameTierName
+        this.rankedSeasonId = rankedSeasonId
+        this.rankedRank = rankedRank
+        this.rankedElo = rankedElo
+        this.highestSeasonRankedRank = highestSeasonRankedRank
+        this.highestSeasonRankedElo = highestSeasonRankedElo
+        this.highestAllTimeRankedRank = highestAllTimeRankedRank
+        this.highestAllTimeRankedElo = highestAllTimeRankedElo
     }
 }

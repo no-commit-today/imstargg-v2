@@ -1,11 +1,10 @@
 package com.imstargg.core.batch.job.statistics.playersync
 
+import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
@@ -20,7 +19,6 @@ import org.springframework.batch.core.repository.JobRepository
 import org.springframework.batch.core.step.Step
 import org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder
 import org.springframework.batch.core.step.builder.StepBuilder
-import org.springframework.batch.infrastructure.item.ItemProcessor
 import org.springframework.batch.infrastructure.repeat.RepeatStatus
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -33,6 +31,7 @@ class StatsPlayerSyncJobConfig(
     private val entityManagerFactory: EntityManagerFactory,
     private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
     private val statsPlayerSyncFromRankingTask: StatsPlayerSyncFromRankingTask,
+    private val assembler: StatsBattleAssembler,
 ) {
     companion object {
         const val JOB_NAME = "statsPlayerSyncJob"
@@ -79,27 +78,25 @@ class StatsPlayerSyncJobConfig(
     @Bean(RANK_BATTLE_STEP_NAME)
     @JobScope
     fun statsPlayerSyncFromRankBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsRankBattleEntity, List<StatsBattleEntityTeamPlayer>>(
+        ChunkOrientedStepBuilder<StatsRankBattleEntity, StatsRankBattleEntity>(
             RANK_BATTLE_STEP_NAME,
             jobRepository,
             CHUNK_SIZE,
         ).transactionManager(txManager)
             .reader(statsRankBattleReader())
-            .processor(teamPlayerProcessor())
-            .writer(statsPlayerSyncJobItemWriter())
+            .writer(statsRankBattlePlayerSyncJobItemWriter())
             .build()
 
     @Bean(RESULT_BATTLE_STEP_NAME)
     @JobScope
     fun statsPlayerSyncFromResultBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsResultBattleEntity, List<StatsBattleEntityTeamPlayer>>(
+        ChunkOrientedStepBuilder<StatsResultBattleEntity, StatsResultBattleEntity>(
             RESULT_BATTLE_STEP_NAME,
             jobRepository,
             CHUNK_SIZE,
         ).transactionManager(txManager)
             .reader(statsResultBattleReader())
-            .processor(teamPlayerProcessor())
-            .writer(statsPlayerSyncJobItemWriter())
+            .writer(statsResultBattlePlayerSyncJobItemWriter())
             .build()
 
     @Bean
@@ -138,12 +135,11 @@ class StatsPlayerSyncJobConfig(
 
     @Bean
     @StepScope
-    fun <T : BaseStatsBattleEntity> teamPlayerProcessor() =
-        ItemProcessor<T, List<StatsBattleEntityTeamPlayer>> { battle ->
-            battle.teams.flatten()
-        }
+    fun statsRankBattlePlayerSyncJobItemWriter() =
+        StatsPlayerSyncJobItemWriter<StatsRankBattleEntity>(statsPlayerJpaRepository, assembler::assembleRank)
 
     @Bean
     @StepScope
-    fun statsPlayerSyncJobItemWriter() = StatsPlayerSyncJobItemWriter(statsPlayerJpaRepository)
+    fun statsResultBattlePlayerSyncJobItemWriter() =
+        StatsPlayerSyncJobItemWriter<StatsResultBattleEntity>(statsPlayerJpaRepository, assembler::assembleResult)
 }

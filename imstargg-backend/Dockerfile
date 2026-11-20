@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1
 
+# 베이스 이미지는 버전 태그 + index digest 로 고정한다. 같은 태그도 OS 패치 때 다시 올라오므로 digest 까지 둬야
+# 재빌드 결과가 같다. 갱신은 Dependabot PR(.github/dependabot.yml)로 받고, builder 와 runtime 의 JDK 버전을 함께 올린다.
+
 # ── Builder: 네이티브 플랫폼에서 실행 (Kotlin 컴파일 에뮬레이션 회피) ──
-FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-jammy AS builder
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25.0.5_8-jdk-jammy@sha256:5ba254809ef542504d40d47271c7d6c4f240fe40ca1386259806d431f13b6b4f AS builder
 ENV GRADLE_USER_HOME=/workspace/.gradle
 WORKDIR /workspace
 ARG GRADLE_MODULE
@@ -36,7 +39,7 @@ RUN ./gradlew ${GRADLE_MODULE}:bootJar -x test --no-daemon --build-cache --paral
 # ── Runtime: 타깃 플랫폼(arm64). COPY 만(RUN 없음) → 외래 아치도 QEMU 불필요 ──
 # ⚠️ 이 스테이지에 RUN 을 추가하면 크로스/멀티 아치 빌드 시 QEMU 가 필요해짐
 #    → 그때는 워크플로에 docker/setup-qemu-action 단계를 추가할 것
-FROM eclipse-temurin:25-jre-jammy
+FROM eclipse-temurin:25.0.5_8-jre-jammy@sha256:a4e9fb35b48412cafbf036dabe201f22ee5e96f789e975bd6866ba0cbec45d17
 # kotlin-logging 이 기동 때 stdout 에 찍는 형식 없는 "kotlin-logging: initializing..." 줄을 끈다(KotlinLoggingConfiguration)
 ENV KOTLIN_LOGGING_STARTUP_MESSAGE=false
 WORKDIR /app

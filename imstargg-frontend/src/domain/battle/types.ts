@@ -1,7 +1,7 @@
-import type { BattleMode, BattleType, BattleResult, SoloRankTier } from "@/api/types";
+import type { BattleMode, BattleType, BattleResult, RankedRank } from "@/api/types";
 import type { Brawler } from "@/domain/brawler/types";
 
-export type { BattleMode, BattleType, BattleResult, SoloRankTier };
+export type { BattleMode, BattleType, BattleResult, RankedRank };
 
 export interface BattlePlayerBrawler {
   brawler: Brawler | null;
@@ -13,7 +13,7 @@ export interface BattlePlayerBrawler {
 export interface BattlePlayer {
   tag: string;
   name: string;
-  soloRankTier: SoloRankTier | null;
+  rankedRank: RankedRank | null;
   brawler: BattlePlayerBrawler;
 }
 

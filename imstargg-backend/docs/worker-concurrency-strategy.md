@@ -39,7 +39,7 @@ Worker A: SELECT → null → INSERT player
 Worker B: SELECT → null → INSERT player (race!)
 ```
 
-이 경우 `uk_player__brawlstarstag` 유니크 제약 위반으로 한쪽이 `DataIntegrityViolationException`을 발생시키고 트랜잭션이 롤백됩니다. `PlayerUpdater.update()`/`ClubUpdater.update()`에 선언된 `@Retryable(retryFor = [DataIntegrityViolationException::class], maxAttempts = 2)`이 새 트랜잭션으로 1회 재시도하며(Spring Retry 인터셉터가 트랜잭션 인터셉터 바깥에 적용), 재시도 시점에는 이미 row가 존재하므로 `SELECT FOR UPDATE`가 정상 동작합니다. API 응답 객체는 이미 확보된 상태라 BrawlStars API 재호출 없이 DB 갱신만 재시도됩니다.
+이 경우 `uk_player__brawlstarstag` 유니크 제약 위반으로 한쪽이 `DataIntegrityViolationException`을 발생시키고 트랜잭션이 롤백됩니다. `PlayerUpdater.update()`/`ClubUpdater.update()`에 선언된 Spring Framework `@Retryable(includes = [DataIntegrityViolationException::class], maxRetries = 1)`이 새 트랜잭션으로 1회 재시도하며(재시도 어드바이스는 항상 트랜잭션 어드바이스 바깥에 적용), 재시도 시점에는 이미 row가 존재하므로 `SELECT FOR UPDATE`가 정상 동작합니다. API 응답 객체는 이미 확보된 상태라 BrawlStars API 재호출 없이 DB 갱신만 재시도됩니다.
 
 이 상황은 신규 플레이어/클럽이 처음 등록될 때만 발생하며, 재시도 1회로 흡수됩니다.
 

@@ -1,10 +1,10 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsRankBattle
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -103,7 +103,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
             .containsExactly(0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L)
     }
 
-    private fun aggregate(battle: StatsRankBattleEntity) = BrawlerBattleRankPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
+    private fun aggregate(battle: StatsRankBattle) = BrawlerBattleRankPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
 
     private fun duo(
         vararg others: List<Int>,
