@@ -92,6 +92,7 @@ class BattleEventRepository(
             id = BrawlStarsId(eventEntity.brawlStarsId),
             mode = mode,
             mapName = toMessages(mapNameMessages),
+            brawlStarsMapName = eventEntity.mapName,
         )
     }
 
@@ -118,6 +119,7 @@ class BattleEventRepository(
                 } else {
                     toMessages(null)
                 },
+            brawlStarsMapName = eventEntity.mapName,
         )
     }
 

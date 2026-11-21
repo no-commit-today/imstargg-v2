@@ -8,6 +8,7 @@ const baseDto: BattleResponse = {
     id: 1,
     mode: { id: 10, name: { ko: "젬 그랩", en: "Gem Grab" }, iconImageUrl: "x.png", resultType: "RESULT" },
     mapName: { ko: "다이아몬드 광산", en: "Diamond Mine" },
+    brawlStarsMapName: "Diamond Mine",
   },
   mode: "GEM_GRAB",
   type: "RANKED",
@@ -46,6 +47,11 @@ describe("toBattle", () => {
     expect(sut.event?.modeIconUrl).toBe("x.png");
   });
 
+  it("event.mapName 메시지가 비면 원본 맵 이름을 쓴다", () => {
+    const sut = toBattle({ ...baseDto, event: { ...baseDto.event!, mapName: {} } });
+    expect(sut.event?.mapName).toBe("Diamond Mine");
+  });
+
   it("event 가 null 이면 event=null", () => {
     const sut = toBattle({ ...baseDto, event: null });
     expect(sut.event).toBeNull();
@@ -54,7 +60,7 @@ describe("toBattle", () => {
   it("event.mode 가 null 이면 modeName/modeIconUrl 모두 null", () => {
     const sut = toBattle({
       ...baseDto,
-      event: { id: 1, mode: null, mapName: { ko: "맵", en: "Map" } },
+      event: { id: 1, mode: null, mapName: { ko: "맵", en: "Map" }, brawlStarsMapName: "Map" },
     });
     expect(sut.event?.modeName).toBeNull();
     expect(sut.event?.modeIconUrl).toBeNull();

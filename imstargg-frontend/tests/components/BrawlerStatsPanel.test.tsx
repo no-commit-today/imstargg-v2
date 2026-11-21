@@ -80,7 +80,7 @@ function useStatsHandlers(options: { status?: number; until?: Promise<void> } = 
       const url = await record(request.url);
       if (options.status) return new HttpResponse(null, { status: options.status });
       // MSW 는 raw DTO 를 반환해야 한다 — BrawlerResponse.name 은
-      // string 이 아니라 MessagesResponse(Record<Language, string>).
+      // string 이 아니라 MessagesResponse(Partial<Record<Language, string>>).
       return HttpResponse.json({
         content: [
           {
