@@ -12,6 +12,11 @@ import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.Table
 
+/**
+ * 빈 내용은 저장하지 않는다. 화면은 언어 하나가 비면 다음 언어로 넘어가는데,
+ * 빈 문자열이 저장돼 있으면 그 자리에서 멈춰 이름이 빈칸으로 나간다.
+ * 번역이 없다는 사실은 행이 없는 것으로만 나타낸다.
+ */
 @Entity
 @Table(
     name = "message",
@@ -31,6 +36,10 @@ class MessageEntity(
     @Column(name = "content", updatable = false, nullable = false)
     val content: String,
 ) : BaseTimeEntity() {
+    init {
+        require(content.isNotBlank()) { "message content must not be blank: type=$type, brawlStarsId=$brawlStarsId, lang=$lang" }
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "message_id")

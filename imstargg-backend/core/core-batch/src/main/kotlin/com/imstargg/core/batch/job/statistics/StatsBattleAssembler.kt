@@ -3,11 +3,14 @@ package com.imstargg.core.batch.job.statistics
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerBannedBrawler
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerBrawler
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerModeStat
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -155,20 +158,23 @@ class StatsBattleAssembler(
                     trophies = row.brawlerTrophies,
                     trophyChange = row.brawlerTrophyChange,
                 ),
-            stats =
-                StatsBattleTeamPlayerStats(
-                    kills = row.statsKills,
-                    deaths = row.statsDeaths,
-                    damageDealt = row.statsDamageDealt,
-                    healing = row.statsHealing,
-                    damageTaken = row.statsDamageTaken,
-                    modeStatType = row.statsModeStatType,
-                    modeStatValue = row.statsModeStatValue,
-                ),
-            bannedBrawler =
-                StatsBattleTeamPlayerBannedBrawler(
-                    brawlStarsId = row.bannedBrawlerBrawlStarsId,
-                    name = row.bannedBrawlerName,
-                ),
+            stats = row.stats?.toStats(),
+            bannedBrawler = row.bannedBrawler?.toBannedBrawler(),
+        )
+
+    private fun StatsBattleTeamPlayerEntityStats.toStats(): StatsBattleTeamPlayerStats =
+        StatsBattleTeamPlayerStats(
+            kills = kills,
+            deaths = deaths,
+            damageDealt = damageDealt,
+            healing = healing,
+            damageTaken = damageTaken,
+            modeStat = modeStat?.let { StatsBattleTeamPlayerModeStat(type = it.type, value = it.value) },
+        )
+
+    private fun StatsBattleTeamPlayerEntityBannedBrawler.toBannedBrawler(): StatsBattleTeamPlayerBannedBrawler =
+        StatsBattleTeamPlayerBannedBrawler(
+            brawlStarsId = brawlStarsId,
+            name = name,
         )
 }

@@ -23,7 +23,7 @@ export function toBattleEvent(dto: BattleEventResponse): BattleEvent {
   return {
     id: dto.id,
     mode: dto.mode ? toBattleEventMode(dto.mode) : null,
-    mapName: pickName(dto.mapName),
+    mapName: pickName(dto.mapName, dto.brawlStarsMapName),
   };
 }
 

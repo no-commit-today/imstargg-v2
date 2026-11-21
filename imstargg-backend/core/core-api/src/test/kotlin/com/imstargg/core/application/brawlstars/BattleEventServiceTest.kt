@@ -132,6 +132,44 @@ class BattleEventServiceTest(
     }
 
     @Test
+    fun `get 은 이름 메시지가 없어도 원본 맵 이름을 함께 돌려준다`() {
+        // given
+        battleEventJpaRepository.save(
+            BattleEventEntity(brawlStarsId = 15_000_780L, mode = null, mapName = "Hard Rock Mine"),
+        )
+
+        // when
+        val result = sut.get(BrawlStarsId(15_000_780L))
+
+        // then
+        assertThat(result.mapName.messages).isEmpty()
+        assertThat(result.brawlStarsMapName).isEqualTo("Hard Rock Mine")
+    }
+
+    @Test
+    fun `search 결과에도 원본 맵 이름이 실린다`() {
+        // given
+        battleEventJpaRepository.save(
+            BattleEventEntity(brawlStarsId = 15_000_781L, mode = null, mapName = "Hard Rock Mine"),
+        )
+        messageJpaRepository.save(
+            MessageEntity(
+                type = MessageType.BATTLE_EVENT_NAME,
+                brawlStarsId = 15_000_781L,
+                lang = Language.KOREAN,
+                content = "광산 분쟁",
+            ),
+        )
+
+        // when
+        val result = sut.search("광산")
+
+        // then
+        assertThat(result).hasSize(1)
+        assertThat(result.first().brawlStarsMapName).isEqualTo("Hard Rock Mine")
+    }
+
+    @Test
     fun `search 는 map_name 컬럼이 null 인 이벤트를 이름 메시지가 있어도 노출하지 않는다`() {
         // given - map_name null + 이름 메시지 존재 (admin 의 mapName null 게이팅과 동일 규약)
         battleEventJpaRepository.save(

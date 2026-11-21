@@ -828,36 +828,32 @@ class BattleBuilderTest {
 
         val result = buildSinglePlayer(player).single()
 
-        assertThat(result.stats.kills).isEqualTo(3)
-        assertThat(result.stats.deaths).isEqualTo(2)
-        assertThat(result.stats.damageDealt).isEqualTo(25438)
-        assertThat(result.stats.healing).isEqualTo(1200)
-        assertThat(result.stats.damageTaken).isEqualTo(18021)
-        assertThat(result.stats.modeStatType).isEqualTo("goals")
-        assertThat(result.stats.modeStatValue).isEqualTo(1)
-        assertThat(result.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
-        assertThat(result.bannedBrawler.name).isEqualTo("TICK")
+        val stats = result.stats!!
+        val modeStat = stats.modeStat!!
+        val bannedBrawler = result.bannedBrawler!!
+        assertThat(stats.kills).isEqualTo(3)
+        assertThat(stats.deaths).isEqualTo(2)
+        assertThat(stats.damageDealt).isEqualTo(25438)
+        assertThat(stats.healing).isEqualTo(1200)
+        assertThat(stats.damageTaken).isEqualTo(18021)
+        assertThat(modeStat.type).isEqualTo("goals")
+        assertThat(modeStat.value).isEqualTo(1)
+        assertThat(bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+        assertThat(bannedBrawler.name).isEqualTo("TICK")
     }
 
     @Test
-    fun `stats 와 밴된 브롤러가 없으면 기본값이다`() {
+    fun `stats 와 밴된 브롤러가 없으면 둘 다 null 이다`() {
         val player = createPlayerResponse(playerBrawlStarsTag, "player1", createBrawlerResponse(Brawler.JUJU))
 
         val result = buildSinglePlayer(player).single()
 
-        assertThat(result.stats.kills).isZero()
-        assertThat(result.stats.deaths).isZero()
-        assertThat(result.stats.damageDealt).isZero()
-        assertThat(result.stats.healing).isZero()
-        assertThat(result.stats.damageTaken).isZero()
-        assertThat(result.stats.modeStatType).isEmpty()
-        assertThat(result.stats.modeStatValue).isZero()
-        assertThat(result.bannedBrawler.brawlStarsId).isZero()
-        assertThat(result.bannedBrawler.name).isEmpty()
+        assertThat(result.stats).isNull()
+        assertThat(result.bannedBrawler).isNull()
     }
 
     @Test
-    fun `modeStat 이 없으면 유형은 빈 문자열이고 값은 0 이다`() {
+    fun `stats 는 있고 modeStat 이 없으면 stats 의 modeStat 이 null 이다`() {
         val player =
             createPlayerResponse(
                 playerBrawlStarsTag,
@@ -868,28 +864,75 @@ class BattleBuilderTest {
 
         val result = buildSinglePlayer(player).single()
 
-        assertThat(result.stats.kills).isEqualTo(1)
-        assertThat(result.stats.modeStatType).isEmpty()
-        assertThat(result.stats.modeStatValue).isZero()
+        val stats = result.stats!!
+        assertThat(stats.kills).isEqualTo(1)
+        assertThat(stats.modeStat).isNull()
+        assertThat(result.bannedBrawler).isNull()
     }
 
     @Test
-    fun `밴된 브롤러의 이름과 모드 수치의 유형이 null 이면 빈 문자열이다`() {
+    fun `밴된 브롤러의 이름이 null 이면 빈 문자열이다`() {
         val player =
             createPlayerResponse(
                 playerBrawlStarsTag,
                 "player1",
                 createBrawlerResponse(Brawler.JUJU),
-                stats = BattleResultPlayerStatsResponse(modeStat = BattleResultPlayerModeStatResponse(type = null, value = 5)),
                 bannedBrawler = BattleResultBannedBrawlerResponse(id = 16000022L, name = null),
             )
 
         val result = buildSinglePlayer(player).single()
 
-        assertThat(result.stats.modeStatType).isEmpty()
-        assertThat(result.stats.modeStatValue).isEqualTo(5)
-        assertThat(result.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
-        assertThat(result.bannedBrawler.name).isEmpty()
+        val bannedBrawler = result.bannedBrawler!!
+        assertThat(bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+        assertThat(bannedBrawler.name).isEmpty()
+    }
+
+    @Test
+    fun `id 가 없는 밴된 브롤러는 없는 것으로 본다`() {
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                createBrawlerResponse(Brawler.JUJU),
+                bannedBrawler = BattleResultBannedBrawlerResponse(),
+            )
+
+        val result = buildSinglePlayer(player).single()
+
+        assertThat(result.bannedBrawler).isNull()
+    }
+
+    @Test
+    fun `유형이 없는 모드 수치는 없는 것으로 본다`() {
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                createBrawlerResponse(Brawler.JUJU),
+                stats = BattleResultPlayerStatsResponse(kills = 1, modeStat = BattleResultPlayerModeStatResponse(type = null, value = 5)),
+            )
+
+        val result = buildSinglePlayer(player).single()
+
+        val stats = result.stats!!
+        assertThat(stats.kills).isEqualTo(1)
+        assertThat(stats.modeStat).isNull()
+    }
+
+    @Test
+    fun `밴된 브롤러만 있으면 stats 는 null 이다`() {
+        val player =
+            createPlayerResponse(
+                playerBrawlStarsTag,
+                "player1",
+                createBrawlerResponse(Brawler.JUJU),
+                bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
+            )
+
+        val result = buildSinglePlayer(player).single()
+
+        assertThat(result.stats).isNull()
+        assertThat(result.bannedBrawler!!.brawlStarsId).isEqualTo(16000022L)
     }
 
     @Test
@@ -905,7 +948,7 @@ class BattleBuilderTest {
                         createBrawlerResponse(Brawler.LILY),
                         createBrawlerResponse(Brawler.GUS),
                     ),
-                stats = BattleResultPlayerStatsResponse(kills = 2),
+                stats = BattleResultPlayerStatsResponse(kills = 2, modeStat = BattleResultPlayerModeStatResponse("goals", 1)),
                 bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
             )
 
@@ -913,8 +956,10 @@ class BattleBuilderTest {
 
         assertThat(result).hasSize(3)
         assertThat(result).allSatisfy {
-            assertThat(it.stats.kills).isEqualTo(2)
-            assertThat(it.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+            val stats = it.stats!!
+            assertThat(stats.kills).isEqualTo(2)
+            assertThat(stats.modeStat!!.type).isEqualTo("goals")
+            assertThat(it.bannedBrawler!!.brawlStarsId).isEqualTo(16000022L)
         }
     }
 

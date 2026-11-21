@@ -3,6 +3,7 @@ package com.imstargg.core.worker.domain
 import com.imstargg.client.brawlstars.response.BattleResponse
 import com.imstargg.client.brawlstars.response.BattleResultBrawlerResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerResponse
+import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
 import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
 
 class BattleBuilder(
@@ -87,21 +88,32 @@ class BattleBuilder(
             }
         }
 
-    private fun buildStats(player: BattleResultPlayerResponse): BattleTeamPlayerStats {
-        val stats = player.stats ?: return BattleTeamPlayerStats()
+    private fun buildStats(player: BattleResultPlayerResponse): BattleTeamPlayerStats? {
+        val stats = player.stats ?: return null
         return BattleTeamPlayerStats(
             kills = stats.kills,
             deaths = stats.deaths,
             damageDealt = stats.damageDealt,
             healing = stats.healing,
             damageTaken = stats.damageTaken,
-            modeStatType = stats.modeStat?.type.orEmpty(),
-            modeStatValue = stats.modeStat?.value ?: 0,
+            modeStat = buildModeStat(stats),
         )
     }
 
-    private fun buildBannedBrawler(player: BattleResultPlayerResponse): BattleTeamPlayerBannedBrawler {
-        val bannedBrawler = player.bannedBrawler ?: return BattleTeamPlayerBannedBrawler()
+    /**
+     * 유형이 없는 모드 수치는 값의 뜻을 알 수 없어 없는 것으로 본다.
+     */
+    private fun buildModeStat(stats: BattleResultPlayerStatsResponse): BattleTeamPlayerModeStat? {
+        val modeStat = stats.modeStat ?: return null
+        val type = modeStat.type?.takeIf { it.isNotEmpty() } ?: return null
+        return BattleTeamPlayerModeStat(type = type, value = modeStat.value)
+    }
+
+    /**
+     * id 가 없는 밴(빈 객체)은 밴이 없는 것으로 본다. 브롤러 id 는 0 이 될 수 없다.
+     */
+    private fun buildBannedBrawler(player: BattleResultPlayerResponse): BattleTeamPlayerBannedBrawler? {
+        val bannedBrawler = player.bannedBrawler?.takeIf { it.id != 0L } ?: return null
         return BattleTeamPlayerBannedBrawler(
             brawlStarsId = bannedBrawler.id,
             name = bannedBrawler.name.orEmpty(),

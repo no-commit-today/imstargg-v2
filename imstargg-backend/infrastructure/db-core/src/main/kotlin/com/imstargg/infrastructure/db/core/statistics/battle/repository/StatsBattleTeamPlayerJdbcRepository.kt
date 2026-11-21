@@ -1,10 +1,16 @@
 package com.imstargg.infrastructure.db.core.statistics.battle.repository
 
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.Date
+import java.sql.PreparedStatement
+import java.sql.ResultSet
+import java.sql.Types
 import java.time.LocalDate
 
 @Repository
@@ -32,15 +38,16 @@ class StatsBattleTeamPlayerJdbcRepository(
             ps.setInt(i++, row.brawlerPower)
             ps.setInt(i++, row.brawlerTrophies)
             ps.setInt(i++, row.brawlerTrophyChange)
-            ps.setInt(i++, row.statsKills)
-            ps.setInt(i++, row.statsDeaths)
-            ps.setInt(i++, row.statsDamageDealt)
-            ps.setInt(i++, row.statsHealing)
-            ps.setInt(i++, row.statsDamageTaken)
-            ps.setString(i++, row.statsModeStatType)
-            ps.setInt(i++, row.statsModeStatValue)
-            ps.setLong(i++, row.bannedBrawlerBrawlStarsId)
-            ps.setString(i, row.bannedBrawlerName)
+            val stats = row.stats
+            ps.setIntOrNull(i++, stats?.kills)
+            ps.setIntOrNull(i++, stats?.deaths)
+            ps.setIntOrNull(i++, stats?.damageDealt)
+            ps.setIntOrNull(i++, stats?.healing)
+            ps.setIntOrNull(i++, stats?.damageTaken)
+            ps.setStringOrNull(i++, stats?.modeStat?.type)
+            ps.setIntOrNull(i++, stats?.modeStat?.value)
+            ps.setLongOrNull(i++, row.bannedBrawler?.brawlStarsId)
+            ps.setStringOrNull(i, row.bannedBrawler?.name)
         }
     }
 
@@ -59,11 +66,15 @@ class StatsBattleTeamPlayerJdbcRepository(
                 "order by battle_date, ${table.battleIdColumn}, team_idx, player_idx"
         val args = battleDates.map { Date.valueOf(it) } + fromBattleId + toBattleId
         return jdbcTemplate.query(sql, { rs, _ ->
+            val battleId = rs.getLong(table.battleIdColumn)
+            val teamIdx = rs.getInt("team_idx")
+            val playerIdx = rs.getInt("player_idx")
+            val location = { "table=${table.tableName}, battleId=$battleId, teamIdx=$teamIdx, playerIdx=$playerIdx" }
             StatsBattleTeamPlayerRow(
                 battleDate = rs.getDate("battle_date").toLocalDate(),
-                battleId = rs.getLong(table.battleIdColumn),
-                teamIdx = rs.getInt("team_idx"),
-                playerIdx = rs.getInt("player_idx"),
+                battleId = battleId,
+                teamIdx = teamIdx,
+                playerIdx = playerIdx,
                 brawlStarsTag = rs.getString("brawlstars_tag"),
                 name = rs.getString("name"),
                 brawlerBrawlStarsId = rs.getLong("brawler_brawlstars_id"),
@@ -71,18 +82,82 @@ class StatsBattleTeamPlayerJdbcRepository(
                 brawlerPower = rs.getInt("brawler_power"),
                 brawlerTrophies = rs.getInt("brawler_trophies"),
                 brawlerTrophyChange = rs.getInt("brawler_trophy_change"),
-                statsKills = rs.getInt("stats_kills"),
-                statsDeaths = rs.getInt("stats_deaths"),
-                statsDamageDealt = rs.getInt("stats_damage_dealt"),
-                statsHealing = rs.getInt("stats_healing"),
-                statsDamageTaken = rs.getInt("stats_damage_taken"),
-                statsModeStatType = rs.getString("stats_mode_stat_type"),
-                statsModeStatValue = rs.getInt("stats_mode_stat_value"),
-                bannedBrawlerBrawlStarsId = rs.getLong("banned_brawler_brawlstars_id"),
-                bannedBrawlerName = rs.getString("banned_brawler_name"),
+                stats = statsOf(rs, location),
+                bannedBrawler = bannedBrawlerOf(rs, location),
             )
         }, *args.toTypedArray())
     }
+
+    /**
+     * 묶음의 컬럼은 모두 null 이거나 모두 값이 있어야 한다. DB 에 CHECK 제약을 두지 않으므로 읽을 때 확인한다.
+     */
+    private fun statsOf(
+        rs: ResultSet,
+        location: () -> String,
+    ): StatsBattleTeamPlayerEntityStats? {
+        val kills = rs.getIntOrNull("stats_kills")
+        val deaths = rs.getIntOrNull("stats_deaths")
+        val damageDealt = rs.getIntOrNull("stats_damage_dealt")
+        val healing = rs.getIntOrNull("stats_healing")
+        val damageTaken = rs.getIntOrNull("stats_damage_taken")
+        val modeStat = modeStatOf(rs, location)
+        if (kills == null && deaths == null && damageDealt == null && healing == null && damageTaken == null) {
+            check(modeStat == null) { "stats 없이 stats.modeStat 만 있습니다. ${location()}" }
+            return null
+        }
+        if (kills == null || deaths == null || damageDealt == null || healing == null || damageTaken == null) {
+            error("stats 컬럼이 일부만 null 입니다. ${location()}")
+        }
+        return StatsBattleTeamPlayerEntityStats(
+            kills = kills,
+            deaths = deaths,
+            damageDealt = damageDealt,
+            healing = healing,
+            damageTaken = damageTaken,
+            modeStat = modeStat,
+        )
+    }
+
+    private fun modeStatOf(
+        rs: ResultSet,
+        location: () -> String,
+    ): StatsBattleTeamPlayerEntityModeStat? {
+        val type = rs.getString("stats_mode_stat_type")
+        val value = rs.getIntOrNull("stats_mode_stat_value")
+        if (type == null && value == null) return null
+        if (type == null || value == null) error("stats.modeStat 컬럼이 일부만 null 입니다. ${location()}")
+        return StatsBattleTeamPlayerEntityModeStat(type = type, value = value)
+    }
+
+    private fun bannedBrawlerOf(
+        rs: ResultSet,
+        location: () -> String,
+    ): StatsBattleTeamPlayerEntityBannedBrawler? {
+        val brawlStarsId = rs.getLongOrNull("banned_brawler_brawlstars_id")
+        val name = rs.getString("banned_brawler_name")
+        if (brawlStarsId == null && name == null) return null
+        if (brawlStarsId == null || name == null) error("bannedBrawler 컬럼이 일부만 null 입니다. ${location()}")
+        return StatsBattleTeamPlayerEntityBannedBrawler(brawlStarsId = brawlStarsId, name = name)
+    }
+
+    private fun ResultSet.getIntOrNull(column: String): Int? = getInt(column).takeUnless { wasNull() }
+
+    private fun ResultSet.getLongOrNull(column: String): Long? = getLong(column).takeUnless { wasNull() }
+
+    private fun PreparedStatement.setIntOrNull(
+        index: Int,
+        value: Int?,
+    ) = if (value == null) setNull(index, Types.INTEGER) else setInt(index, value)
+
+    private fun PreparedStatement.setLongOrNull(
+        index: Int,
+        value: Long?,
+    ) = if (value == null) setNull(index, Types.BIGINT) else setLong(index, value)
+
+    private fun PreparedStatement.setStringOrNull(
+        index: Int,
+        value: String?,
+    ) = if (value == null) setNull(index, Types.VARCHAR) else setString(index, value)
 
     private companion object {
         const val COLUMNS =

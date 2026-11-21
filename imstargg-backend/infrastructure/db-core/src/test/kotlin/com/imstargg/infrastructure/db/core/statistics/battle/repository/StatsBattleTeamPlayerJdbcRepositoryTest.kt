@@ -1,19 +1,35 @@
 package com.imstargg.infrastructure.db.core.statistics.battle.repository
 
 import com.imstargg.DbCoreContextTest
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.jdbc.core.JdbcTemplate
 import java.time.LocalDate
 
 class StatsBattleTeamPlayerJdbcRepositoryTest(
-    jdbcTemplate: JdbcTemplate,
+    private val jdbcTemplate: JdbcTemplate,
 ) : DbCoreContextTest() {
     private val repository = StatsBattleTeamPlayerJdbcRepository(jdbcTemplate)
     private val day = LocalDate.of(2026, 11, 18)
     private val nextDay = LocalDate.of(2026, 11, 19)
+    private val stats =
+        StatsBattleTeamPlayerEntityStats(
+            kills = 3,
+            deaths = 4,
+            damageDealt = 5,
+            healing = 6,
+            damageTaken = 8,
+            modeStat = StatsBattleTeamPlayerEntityModeStat(type = "alphaStat", value = 9),
+        )
+    private val bannedBrawler = StatsBattleTeamPlayerEntityBannedBrawler(brawlStarsId = 16000002L, name = "alphaBanned")
 
     @Test
     fun `넣은 행을 전투 날짜, 헤더 id, 팀 순번, 팀 안 순번 순으로 읽는다`() {
@@ -30,15 +46,8 @@ class StatsBattleTeamPlayerJdbcRepositoryTest(
                 brawlerPower = 11,
                 brawlerTrophies = 701,
                 brawlerTrophyChange = -7,
-                statsKills = 3,
-                statsDeaths = 4,
-                statsDamageDealt = 5,
-                statsHealing = 6,
-                statsDamageTaken = 8,
-                statsModeStatType = "alphaStat",
-                statsModeStatValue = 9,
-                bannedBrawlerBrawlStarsId = 16000002L,
-                bannedBrawlerName = "alphaBanned",
+                stats = stats,
+                bannedBrawler = bannedBrawler,
             )
         val rows =
             listOf(
@@ -97,7 +106,7 @@ class StatsBattleTeamPlayerJdbcRepositoryTest(
     }
 
     @Test
-    fun `필수 값만 준 행은 나머지가 0 과 빈 문자열로 저장된다`() {
+    fun `필수 값만 준 행은 브롤러 이름이 빈 문자열, 트로피 변화가 0 이고 묶음이 null 로 저장된다`() {
         repository.saveAll(
             StatsBattleTeamPlayerTable.RESULT,
             listOf(
@@ -119,15 +128,62 @@ class StatsBattleTeamPlayerJdbcRepositoryTest(
 
         assertThat(found.brawlerName).isEqualTo("")
         assertThat(found.brawlerTrophyChange).isEqualTo(0)
-        assertThat(found.statsKills).isEqualTo(0)
-        assertThat(found.statsDeaths).isEqualTo(0)
-        assertThat(found.statsDamageDealt).isEqualTo(0)
-        assertThat(found.statsHealing).isEqualTo(0)
-        assertThat(found.statsDamageTaken).isEqualTo(0)
-        assertThat(found.statsModeStatType).isEqualTo("")
-        assertThat(found.statsModeStatValue).isEqualTo(0)
-        assertThat(found.bannedBrawlerBrawlStarsId).isEqualTo(0L)
-        assertThat(found.bannedBrawlerName).isEqualTo("")
+        assertThat(found.stats).isNull()
+        assertThat(found.bannedBrawler).isNull()
+        val nullColumns =
+            jdbcTemplate.queryForObject(
+                "select count(*) from stats_result_battle_team_player where stats_kills is null and stats_deaths is null " +
+                    "and stats_damage_dealt is null and stats_healing is null and stats_damage_taken is null " +
+                    "and stats_mode_stat_type is null and stats_mode_stat_value is null " +
+                    "and banned_brawler_brawlstars_id is null and banned_brawler_name is null",
+                Int::class.java,
+            )
+        assertThat(nullColumns).isEqualTo(1)
+    }
+
+    @Test
+    fun `stats, stats 의 modeStat, 밴의 있음과 없음을 그대로 왕복한다`() {
+        val all = aRow(battleId = 10L, playerIdx = 0).copy(stats = stats, bannedBrawler = bannedBrawler)
+        val statsOnly = aRow(battleId = 10L, playerIdx = 1).copy(stats = stats.copy(modeStat = null))
+        val bannedOnly = aRow(battleId = 10L, playerIdx = 2).copy(bannedBrawler = bannedBrawler)
+        val none = aRow(battleId = 10L, playerIdx = 3)
+        val statsWithModeStat = aRow(battleId = 10L, playerIdx = 4).copy(stats = stats)
+        val rows = listOf(all, statsOnly, bannedOnly, none, statsWithModeStat)
+
+        repository.saveAll(StatsBattleTeamPlayerTable.RESULT, rows)
+        val found = repository.findAll(StatsBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L)
+
+        assertThat(found).containsExactlyElementsOf(rows)
+        assertThat(found[1].stats!!.modeStat).isNull()
+        assertThat(found[1].bannedBrawler).isNull()
+        assertThat(found[2].stats).isNull()
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "stats_kills = null",
+            "stats_damage_taken = null",
+            "stats_mode_stat_type = null",
+            "stats_mode_stat_value = null",
+            "banned_brawler_brawlstars_id = null",
+            "banned_brawler_name = null",
+            "stats_kills = null, stats_deaths = null, stats_damage_dealt = null, stats_healing = null, stats_damage_taken = null",
+        ],
+    )
+    fun `묶음의 컬럼이 일부만 null 인 행을 읽으면 실패한다`(setNullColumns: String) {
+        repository.saveAll(
+            StatsBattleTeamPlayerTable.RESULT,
+            listOf(aRow(battleId = 12L, teamIdx = 1, playerIdx = 2).copy(stats = stats, bannedBrawler = bannedBrawler)),
+        )
+        jdbcTemplate.update("update stats_result_battle_team_player set $setNullColumns")
+
+        assertThatThrownBy { repository.findAll(StatsBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("table=stats_result_battle_team_player")
+            .hasMessageContaining("battleId=12")
+            .hasMessageContaining("teamIdx=1")
+            .hasMessageContaining("playerIdx=2")
     }
 
     @Test

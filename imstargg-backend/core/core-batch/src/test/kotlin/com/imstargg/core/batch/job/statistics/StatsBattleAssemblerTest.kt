@@ -4,12 +4,16 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerBannedBrawler
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerBrawler
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerModeStat
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -49,14 +53,14 @@ class StatsBattleAssemblerTest(
     fun `팀원 행으로 저장된 결과 전투를 조립한다`() {
         val header = saveResult(key = "k1", teams = null)
         val rows = rowsOf(header.id!!, date, listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3")))
-        val special =
-            rows[4].copy(
-                statsKills = 3,
-                statsModeStatType = "goals",
-                bannedBrawlerBrawlStarsId = 16000022,
-                brawlerTrophyChange = 5,
-            )
-        val saved = rows.toMutableList().also { it[4] = special }
+        val stats = StatsBattleTeamPlayerEntityStats(3, 1, 2500, 0, 1800, StatsBattleTeamPlayerEntityModeStat("goals", 1))
+        val bannedBrawler = StatsBattleTeamPlayerEntityBannedBrawler(16000022, "TICK")
+        val saved =
+            rows.toMutableList().also {
+                it[4] = rows[4].copy(stats = stats, bannedBrawler = bannedBrawler, brawlerTrophyChange = 5)
+                it[2] = rows[2].copy(stats = stats.copy(modeStat = null))
+                it[3] = rows[3].copy(bannedBrawler = bannedBrawler)
+            }
         teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, listOf(5, 2, 0, 4, 1, 3).map { saved[it] })
 
         val battle = assembler.assembleResult(listOf(header)).single()
@@ -65,11 +69,15 @@ class StatsBattleAssemblerTest(
         assertThat(battle.teams.flatten().map { it.brawlStarsTag })
             .containsExactly("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val player = battle.teams[1][1]
-        assertThat(player.stats.kills).isEqualTo(3)
-        assertThat(player.stats.modeStatType).isEqualTo("goals")
-        assertThat(player.bannedBrawler.brawlStarsId).isEqualTo(16000022L)
+        assertThat(player.stats).isEqualTo(StatsBattleTeamPlayerStats(3, 1, 2500, 0, 1800, StatsBattleTeamPlayerModeStat("goals", 1)))
+        assertThat(player.bannedBrawler).isEqualTo(StatsBattleTeamPlayerBannedBrawler(16000022L, "TICK"))
         assertThat(player.brawler.trophyChange).isEqualTo(5)
-        assertThat(battle.teams[0][0].stats).isEqualTo(StatsBattleTeamPlayerStats())
+        assertThat(battle.teams[0][2].stats).isEqualTo(StatsBattleTeamPlayerStats(3, 1, 2500, 0, 1800))
+        assertThat(battle.teams[0][2].bannedBrawler).isNull()
+        assertThat(battle.teams[1][0].stats).isNull()
+        assertThat(battle.teams[1][0].bannedBrawler).isEqualTo(StatsBattleTeamPlayerBannedBrawler(16000022L, "TICK"))
+        assertThat(battle.teams[0][0].stats).isNull()
+        assertThat(battle.teams[0][0].bannedBrawler).isNull()
         assertThat(battle.id).isEqualTo(header.id)
         assertThat(battle.battleDate).isEqualTo(date)
         assertThat(battle.eventMode).isEqualTo("gemGrab")
@@ -80,7 +88,7 @@ class StatsBattleAssemblerTest(
     }
 
     @Test
-    fun `문서로 저장된 전투는 문서에서 만들고 stats 는 기본값이다`() {
+    fun `문서로 저장된 전투는 문서에서 만들고 stats 와 밴은 null 이다`() {
         val header = saveResult(key = "k1", teams = documentOf(listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))))
 
         val battle = assembler.assembleResult(listOf(header)).single()
@@ -90,8 +98,8 @@ class StatsBattleAssemblerTest(
             listOf(expectedPlayer("#BBB1", 3), expectedPlayer("#BBB2", 4)),
         )
         assertThat(battle.teams.flatten()).allSatisfy {
-            assertThat(it.stats).isEqualTo(StatsBattleTeamPlayerStats())
-            assertThat(it.bannedBrawler).isEqualTo(StatsBattleTeamPlayerBannedBrawler())
+            assertThat(it.stats).isNull()
+            assertThat(it.bannedBrawler).isNull()
             assertThat(it.brawler.trophyChange).isZero()
         }
         assertThat(battle.eventMode).isEqualTo("gemGrab")
@@ -109,6 +117,10 @@ class StatsBattleAssemblerTest(
         val battles = assembler.assembleResult(listOf(document, rowHeader))
 
         assertThat(battles[0].teams).isEqualTo(battles[1].teams)
+        assertThat(battles[1].teams.flatten()).allSatisfy {
+            assertThat(it.stats).isNull()
+            assertThat(it.bannedBrawler).isNull()
+        }
     }
 
     @Test
@@ -212,7 +224,9 @@ class StatsBattleAssemblerTest(
         teamPlayerRepository.saveAll(
             StatsBattleTeamPlayerTable.RESULT,
             rowsOf(before.id!!, date, tags) +
-                rowsOf(restored.id!!, date, tags).map { it.copy(statsKills = 9, brawlerTrophyChange = 7) } +
+                rowsOf(restored.id!!, date, tags).map {
+                    it.copy(stats = StatsBattleTeamPlayerEntityStats(9, 0, 0, 0, 0), brawlerTrophyChange = 7)
+                } +
                 rowsOf(after.id!!, date, tags),
         )
 
@@ -220,7 +234,7 @@ class StatsBattleAssemblerTest(
 
         assertThat(battles.map { it.id }).containsExactly(before.id, restored.id, after.id)
         assertThat(battles[1].teams.flatten()).hasSize(4).allSatisfy {
-            assertThat(it.stats).isEqualTo(StatsBattleTeamPlayerStats())
+            assertThat(it.stats).isNull()
             assertThat(it.brawler.trophyChange).isZero()
         }
         assertThat(battles[0].teams.flatten()).hasSize(4)

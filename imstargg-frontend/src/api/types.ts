@@ -60,8 +60,9 @@ export interface BuffiesResponse {
   hyperCharge: BuffyResponse;
 }
 
-export type Language = "ko" | "en" | string;
-export type MessagesResponse = Record<Language, string>;
+export type Language = "ko" | "en";
+/** 백엔드는 번역이 없는 언어를 키째 뺀다. */
+export type MessagesResponse = Partial<Record<Language, string>>;
 
 export interface GadgetResponse { id: number; name: MessagesResponse; imageUrl: string | null; }
 export interface GearResponse { id: number; name: MessagesResponse; rarity: GearRarity; imageUrl: string | null; }
@@ -177,6 +178,8 @@ export interface BattleEventResponse {
   id: number;
   mode: BattleEventModeResponse | null;
   mapName: MessagesResponse;
+  /** 게임 API 가 주는 맵 이름. mapName 에 고를 언어가 없을 때 마지막으로 쓴다. */
+  brawlStarsMapName: string | null;
 }
 
 export interface RotationBattleEventResponse {
