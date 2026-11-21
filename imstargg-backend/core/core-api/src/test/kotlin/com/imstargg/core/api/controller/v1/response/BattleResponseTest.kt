@@ -52,6 +52,7 @@ class BattleResponseTest {
                             iconImageUrl = null,
                         ),
                     mapName = Messages.newDefault("map"),
+                    brawlStarsMapName = "map",
                 ),
             mode = BattleMode.KNOCKOUT,
             type = null,
