@@ -22,6 +22,7 @@ const dtoEvent = (overrides: Partial<BattleEventResponse> = {}): BattleEventResp
   id: 15000001,
   mode: dtoMode(),
   mapName: { ko: "광산 분쟁", en: "Hard Rock Mine" },
+  brawlStarsMapName: "Hard Rock Mine",
   ...overrides,
 });
 
@@ -73,8 +74,20 @@ describe("toBattleEvent", () => {
     expect(result.mode).toBeNull();
   });
 
-  it("returns (unknown) when mapName messages object is empty", () => {
+  it("mapName 메시지가 비면 원본 맵 이름을 쓴다", () => {
     const result = toBattleEvent(dtoEvent({ mapName: {} }));
+    expect(result.mapName).toBe("Hard Rock Mine");
+  });
+
+  it("returns (unknown) when mapName messages and brawlStarsMapName are both empty", () => {
+    const result = toBattleEvent(dtoEvent({ mapName: {}, brawlStarsMapName: null }));
+    expect(result.mapName).toBe("(unknown)");
+  });
+
+  it("원본 맵 이름 필드가 없는 응답(백엔드 배포 전)도 (unknown) 으로 읽는다", () => {
+    const dto = dtoEvent({ mapName: {} });
+    delete (dto as { brawlStarsMapName?: unknown }).brawlStarsMapName;
+    const result = toBattleEvent(dto);
     expect(result.mapName).toBe("(unknown)");
   });
 });
