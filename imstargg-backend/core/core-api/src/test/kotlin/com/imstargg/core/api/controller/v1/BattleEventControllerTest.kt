@@ -54,6 +54,7 @@ class BattleEventControllerTest(
                         iconImageUrl = null,
                     ),
                 mapName = Messages.newDefault("Hard Rock Mine"),
+                brawlStarsMapName = "Hard Rock Mine",
             )
 
         // when // then
@@ -65,6 +66,28 @@ class BattleEventControllerTest(
                     string(containsString("\"resultType\":null"))
                     string(not(containsString("\"color\"")))
                 }
+            }
+    }
+
+    @Test
+    fun `이벤트 응답은 이름 메시지가 없어도 원본 맵 이름을 낸다`() {
+        // given
+        every { battleEventService.get(any()) } returns
+            BattleEvent(
+                id = BrawlStarsId(15_000_003L),
+                mode = null,
+                mapName = Messages(emptyMap()),
+                brawlStarsMapName = "Hard Rock Mine",
+            )
+
+        // when // then
+        mockMvc
+            .get("/v1/events/{id}", 15_000_003L)
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.mapName") { isMap() }
+                jsonPath("$.mapName") { isEmpty() }
+                jsonPath("$.brawlStarsMapName") { value("Hard Rock Mine") }
             }
     }
 
@@ -84,6 +107,7 @@ class BattleEventControllerTest(
                                     iconImageUrl = null,
                                 ),
                             mapName = Messages.newDefault("Super Beach"),
+                            brawlStarsMapName = "Super Beach",
                         ),
                     startTime = Instant.parse("2025-08-01T00:00:00Z"),
                     endTime = Instant.parse("2025-08-02T00:00:00Z"),
