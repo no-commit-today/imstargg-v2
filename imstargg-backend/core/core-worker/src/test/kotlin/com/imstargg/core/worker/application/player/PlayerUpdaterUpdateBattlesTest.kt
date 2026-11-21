@@ -10,8 +10,10 @@ import com.imstargg.core.worker.domain.BattleEvent
 import com.imstargg.core.worker.domain.BattleTeamPlayer
 import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerBrawler
+import com.imstargg.core.worker.domain.BattleTeamPlayerModeStat
 import com.imstargg.core.worker.domain.BattleTeamPlayerStats
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityModeStat
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
@@ -237,8 +239,7 @@ class PlayerUpdaterUpdateBattlesTest(
                                 damageDealt = 25438,
                                 healing = 1200,
                                 damageTaken = 18021,
-                                modeStatType = "goals",
-                                modeStatValue = 1,
+                                modeStat = BattleTeamPlayerModeStat(type = "goals", value = 1),
                             ),
                         bannedBrawler = BattleTeamPlayerBannedBrawler(brawlStarsId = 16000022L, name = "TICK"),
                     ),
@@ -249,12 +250,14 @@ class PlayerUpdaterUpdateBattlesTest(
         sut.update(createPlayerResponse(tag), battles)
 
         val saved = battleTeamPlayerRepository.findAll().single()
-        assertThat(saved.stats).isEqualTo(BattleTeamPlayerEntityStats(3, 2, 25438, 1200, 18021, "goals", 1))
+        assertThat(saved.stats).isEqualTo(
+            BattleTeamPlayerEntityStats(3, 2, 25438, 1200, 18021, BattleTeamPlayerEntityModeStat("goals", 1)),
+        )
         assertThat(saved.bannedBrawler).isEqualTo(BattleTeamPlayerEntityBannedBrawler(16000022L, "TICK"))
     }
 
     @Test
-    fun `stats_와_밴된_브롤러가_없는_전투는_기본값으로_저장한다`() {
+    fun `stats_와_밴된_브롤러가_없는_전투는_null_로_저장한다`() {
         val tag = "#PLAYER8"
         playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).build())
         val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = createTeams()))
@@ -264,9 +267,49 @@ class PlayerUpdaterUpdateBattlesTest(
         val teamPlayers = battleTeamPlayerRepository.findAll()
         assertThat(teamPlayers).hasSize(6)
         assertThat(teamPlayers).allSatisfy {
-            assertThat(it.stats).isEqualTo(BattleTeamPlayerEntityStats())
-            assertThat(it.bannedBrawler).isEqualTo(BattleTeamPlayerEntityBannedBrawler())
+            assertThat(it.stats).isNull()
+            assertThat(it.bannedBrawler).isNull()
         }
+    }
+
+    @Test
+    fun `modeStat_이_없는_stats_와_밴만_있는_팀원은_없는_묶음만_null_로_저장한다`() {
+        val tag = "#PLAYER9"
+        playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).build())
+        val brawler =
+            BattleTeamPlayerBrawler(
+                brawlStarsId = 16000001L,
+                name = "SHELLY",
+                power = 11,
+                trophies = 500,
+                trophyChange = null,
+            )
+        val teams =
+            listOf(
+                listOf(
+                    BattleTeamPlayer(
+                        brawlStarsTag = "#AAA1",
+                        name = "alpha1",
+                        brawler = brawler,
+                        stats = BattleTeamPlayerStats(kills = 1, deaths = 2, damageDealt = 3, healing = 4, damageTaken = 5),
+                    ),
+                    BattleTeamPlayer(
+                        brawlStarsTag = "#AAA2",
+                        name = "alpha2",
+                        brawler = brawler,
+                        bannedBrawler = BattleTeamPlayerBannedBrawler(brawlStarsId = 16000022L, name = ""),
+                    ),
+                ),
+            )
+        val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
+
+        sut.update(createPlayerResponse(tag), battles)
+
+        val teamPlayers = battleTeamPlayerRepository.findAll().associateBy { it.brawlStarsTag }
+        assertThat(teamPlayers.getValue("#AAA1").stats).isEqualTo(BattleTeamPlayerEntityStats(1, 2, 3, 4, 5))
+        assertThat(teamPlayers.getValue("#AAA1").bannedBrawler).isNull()
+        assertThat(teamPlayers.getValue("#AAA2").stats).isNull()
+        assertThat(teamPlayers.getValue("#AAA2").bannedBrawler).isEqualTo(BattleTeamPlayerEntityBannedBrawler(16000022L, ""))
     }
 
     private fun createTeams() =
