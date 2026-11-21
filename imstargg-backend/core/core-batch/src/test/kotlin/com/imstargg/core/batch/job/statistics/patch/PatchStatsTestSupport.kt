@@ -1,14 +1,15 @@
 package com.imstargg.core.batch.job.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
-import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerBannedBrawler
-import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -195,15 +196,21 @@ class PatchStatsTestSupport(
                     brawlerPower = player.brawler.power,
                     brawlerTrophies = player.brawler.trophies,
                     brawlerTrophyChange = player.brawler.trophyChange,
-                    statsKills = player.stats.kills,
-                    statsDeaths = player.stats.deaths,
-                    statsDamageDealt = player.stats.damageDealt,
-                    statsHealing = player.stats.healing,
-                    statsDamageTaken = player.stats.damageTaken,
-                    statsModeStatType = player.stats.modeStatType,
-                    statsModeStatValue = player.stats.modeStatValue,
-                    bannedBrawlerBrawlStarsId = player.bannedBrawler.brawlStarsId,
-                    bannedBrawlerName = player.bannedBrawler.name,
+                    stats =
+                        player.stats?.let { stats ->
+                            StatsBattleTeamPlayerEntityStats(
+                                kills = stats.kills,
+                                deaths = stats.deaths,
+                                damageDealt = stats.damageDealt,
+                                healing = stats.healing,
+                                damageTaken = stats.damageTaken,
+                                modeStat = stats.modeStat?.let { StatsBattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+                            )
+                        },
+                    bannedBrawler =
+                        player.bannedBrawler?.let {
+                            StatsBattleTeamPlayerEntityBannedBrawler(brawlStarsId = it.brawlStarsId, name = it.name)
+                        },
                 )
             }
         }
@@ -211,7 +218,7 @@ class PatchStatsTestSupport(
     private fun documentOf(teams: List<List<StatsBattleTeamPlayer>>): List<List<StatsBattleEntityTeamPlayer>> =
         teams.map { team ->
             team.map { player ->
-                check(player.stats == StatsBattleTeamPlayerStats() && player.bannedBrawler == StatsBattleTeamPlayerBannedBrawler()) {
+                check(player.stats == null && player.bannedBrawler == null) {
                     "문서에 담을 수 없는 값이 있다: $player"
                 }
                 check(player.brawler.trophyChange == 0) { "문서에 담을 수 없는 값이 있다: $player" }

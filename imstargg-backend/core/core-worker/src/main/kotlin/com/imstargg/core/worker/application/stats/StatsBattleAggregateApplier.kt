@@ -6,6 +6,11 @@ import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.worker.domain.Battle
+import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
+import com.imstargg.core.worker.domain.BattleTeamPlayerStats
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -162,18 +167,27 @@ class StatsBattleAggregateApplier(
                     brawlerPower = player.brawler.power,
                     brawlerTrophies = player.brawler.trophies,
                     brawlerTrophyChange = player.brawler.trophyChange ?: 0,
-                    statsKills = player.stats.kills,
-                    statsDeaths = player.stats.deaths,
-                    statsDamageDealt = player.stats.damageDealt,
-                    statsHealing = player.stats.healing,
-                    statsDamageTaken = player.stats.damageTaken,
-                    statsModeStatType = player.stats.modeStatType,
-                    statsModeStatValue = player.stats.modeStatValue,
-                    bannedBrawlerBrawlStarsId = player.bannedBrawler.brawlStarsId,
-                    bannedBrawlerName = player.bannedBrawler.name,
+                    stats = player.stats?.toRow(),
+                    bannedBrawler = player.bannedBrawler?.toRow(),
                 )
             }
         }
+
+    private fun BattleTeamPlayerStats.toRow() =
+        StatsBattleTeamPlayerEntityStats(
+            kills = kills,
+            deaths = deaths,
+            damageDealt = damageDealt,
+            healing = healing,
+            damageTaken = damageTaken,
+            modeStat = modeStat?.let { StatsBattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+        )
+
+    private fun BattleTeamPlayerBannedBrawler.toRow() =
+        StatsBattleTeamPlayerEntityBannedBrawler(
+            brawlStarsId = brawlStarsId,
+            name = name,
+        )
 
     companion object {
         private const val BATTLE_MAX_AGE_DAYS = 7L

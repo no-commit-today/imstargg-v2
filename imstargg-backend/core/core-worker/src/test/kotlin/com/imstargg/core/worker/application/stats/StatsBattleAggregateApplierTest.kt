@@ -7,8 +7,12 @@ import com.imstargg.core.worker.domain.BattleEvent
 import com.imstargg.core.worker.domain.BattleTeamPlayer
 import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerBrawler
+import com.imstargg.core.worker.domain.BattleTeamPlayerModeStat
 import com.imstargg.core.worker.domain.BattleTeamPlayerStats
 import com.imstargg.infrastructure.db.core.statistics.StatsEventModeEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
@@ -548,15 +552,24 @@ class StatsBattleAggregateApplierTest(
                             brawlerPower = player.brawler.power,
                             brawlerTrophies = player.brawler.trophies,
                             brawlerTrophyChange = player.brawler.trophyChange!!,
-                            statsKills = player.stats.kills,
-                            statsDeaths = player.stats.deaths,
-                            statsDamageDealt = player.stats.damageDealt,
-                            statsHealing = player.stats.healing,
-                            statsDamageTaken = player.stats.damageTaken,
-                            statsModeStatType = player.stats.modeStatType,
-                            statsModeStatValue = player.stats.modeStatValue,
-                            bannedBrawlerBrawlStarsId = player.bannedBrawler.brawlStarsId,
-                            bannedBrawlerName = player.bannedBrawler.name,
+                            stats =
+                                player.stats?.let { stats ->
+                                    StatsBattleTeamPlayerEntityStats(
+                                        kills = stats.kills,
+                                        deaths = stats.deaths,
+                                        damageDealt = stats.damageDealt,
+                                        healing = stats.healing,
+                                        damageTaken = stats.damageTaken,
+                                        modeStat =
+                                            stats.modeStat?.let {
+                                                StatsBattleTeamPlayerEntityModeStat(type = it.type, value = it.value)
+                                            },
+                                    )
+                                },
+                            bannedBrawler =
+                                player.bannedBrawler?.let {
+                                    StatsBattleTeamPlayerEntityBannedBrawler(brawlStarsId = it.brawlStarsId, name = it.name)
+                                },
                         )
                     }
                 }
@@ -565,6 +578,15 @@ class StatsBattleAggregateApplierTest(
             assertThat(rows.map { it.teamIdx to it.playerIdx })
                 .containsExactly(0 to 0, 0 to 1, 0 to 2, 1 to 0, 1 to 1, 1 to 2)
             assertThat(rows).containsExactlyElementsOf(expected)
+            assertThat(rows.map { Triple(it.stats != null, it.stats?.modeStat != null, it.bannedBrawler != null) })
+                .containsExactly(
+                    Triple(true, true, true),
+                    Triple(true, true, true),
+                    Triple(true, false, false),
+                    Triple(false, false, true),
+                    Triple(false, false, false),
+                    Triple(true, true, true),
+                )
         }
 
         @Test
@@ -964,20 +986,27 @@ class StatsBattleAggregateApplierTest(
                             trophyChange = idx - 3,
                         ),
                     stats =
-                        BattleTeamPlayerStats(
-                            kills = idx,
-                            deaths = idx + 10,
-                            damageDealt = idx * 1000,
-                            healing = idx * 100,
-                            damageTaken = idx * 500,
-                            modeStatType = "modeStat$idx",
-                            modeStatValue = idx * 7,
-                        ),
+                        if (idx == 4 || idx == 5) {
+                            null
+                        } else {
+                            BattleTeamPlayerStats(
+                                kills = idx,
+                                deaths = idx + 10,
+                                damageDealt = idx * 1000,
+                                healing = idx * 100,
+                                damageTaken = idx * 500,
+                                modeStat = if (idx == 3) null else BattleTeamPlayerModeStat(type = "modeStat$idx", value = idx * 7),
+                            )
+                        },
                     bannedBrawler =
-                        BattleTeamPlayerBannedBrawler(
-                            brawlStarsId = 16000000L + idx,
-                            name = "banned$idx",
-                        ),
+                        if (idx == 3 || idx == 5) {
+                            null
+                        } else {
+                            BattleTeamPlayerBannedBrawler(
+                                brawlStarsId = 16000000L + idx,
+                                name = "banned$idx",
+                            )
+                        },
                 )
             }
         }

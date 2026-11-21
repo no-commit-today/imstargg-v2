@@ -2,12 +2,15 @@ package com.imstargg.core.worker.application.player
 
 import com.imstargg.client.brawlstars.response.PlayerResponse
 import com.imstargg.core.worker.domain.Battle
+import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
+import com.imstargg.core.worker.domain.BattleTeamPlayerStats
 import com.imstargg.core.worker.domain.Player
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntityEvent
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityModeStat
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
@@ -151,21 +154,8 @@ class PlayerUpdater(
                                     trophies = tp.brawler.trophies,
                                     trophyChange = tp.brawler.trophyChange,
                                 ),
-                            stats =
-                                BattleTeamPlayerEntityStats(
-                                    kills = tp.stats.kills,
-                                    deaths = tp.stats.deaths,
-                                    damageDealt = tp.stats.damageDealt,
-                                    healing = tp.stats.healing,
-                                    damageTaken = tp.stats.damageTaken,
-                                    modeStatType = tp.stats.modeStatType,
-                                    modeStatValue = tp.stats.modeStatValue,
-                                ),
-                            bannedBrawler =
-                                BattleTeamPlayerEntityBannedBrawler(
-                                    brawlStarsId = tp.bannedBrawler.brawlStarsId,
-                                    name = tp.bannedBrawler.name,
-                                ),
+                            stats = tp.stats?.toEntity(),
+                            bannedBrawler = tp.bannedBrawler?.toEntity(),
                         )
                     }
                 }
@@ -176,4 +166,20 @@ class PlayerUpdater(
     private fun findOrCreate(response: PlayerResponse): Player =
         playerRepository.findWithLockByBrawlStarsTag(response.tag)
             ?: Player.create(response)
+
+    private fun BattleTeamPlayerStats.toEntity() =
+        BattleTeamPlayerEntityStats(
+            kills = kills,
+            deaths = deaths,
+            damageDealt = damageDealt,
+            healing = healing,
+            damageTaken = damageTaken,
+            modeStat = modeStat?.let { BattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+        )
+
+    private fun BattleTeamPlayerBannedBrawler.toEntity() =
+        BattleTeamPlayerEntityBannedBrawler(
+            brawlStarsId = brawlStarsId,
+            name = name,
+        )
 }

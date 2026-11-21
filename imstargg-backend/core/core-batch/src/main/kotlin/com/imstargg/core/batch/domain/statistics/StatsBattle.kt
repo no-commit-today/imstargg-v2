@@ -94,8 +94,8 @@ data class StatsBattleTeamPlayer(
     val brawlStarsTag: String,
     val name: String,
     val brawler: StatsBattleTeamPlayerBrawler,
-    val stats: StatsBattleTeamPlayerStats = StatsBattleTeamPlayerStats(),
-    val bannedBrawler: StatsBattleTeamPlayerBannedBrawler = StatsBattleTeamPlayerBannedBrawler(),
+    val stats: StatsBattleTeamPlayerStats? = null,
+    val bannedBrawler: StatsBattleTeamPlayerBannedBrawler? = null,
 )
 
 data class StatsBattleTeamPlayerBrawler(
@@ -107,16 +107,20 @@ data class StatsBattleTeamPlayerBrawler(
 )
 
 data class StatsBattleTeamPlayerStats(
-    val kills: Int = 0,
-    val deaths: Int = 0,
-    val damageDealt: Int = 0,
-    val healing: Int = 0,
-    val damageTaken: Int = 0,
-    val modeStatType: String = "",
-    val modeStatValue: Int = 0,
+    val kills: Int,
+    val deaths: Int,
+    val damageDealt: Int,
+    val healing: Int,
+    val damageTaken: Int,
+    val modeStat: StatsBattleTeamPlayerModeStat? = null,
+)
+
+data class StatsBattleTeamPlayerModeStat(
+    val type: String,
+    val value: Int,
 )
 
 data class StatsBattleTeamPlayerBannedBrawler(
-    val brawlStarsId: Long = 0,
-    val name: String = "",
+    val brawlStarsId: Long,
+    val name: String,
 )
