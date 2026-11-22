@@ -239,4 +239,4 @@ export function PlayerFameTier(props: { fame: PlayerFame }): JSX.Element;
 - [ ] 백엔드 전체 `env -u SPRING_PROFILES_ACTIVE ./gradlew check`, 프론트 `pnpm typecheck && pnpm lint && pnpm test:run` 통과.
 - [ ] `superglossary:check` 로 바뀐 코드를 사전과 대조한다(계획의 이름은 2026-11-23 에 대조해 이상 없음).
 - [ ] 로컬에서 프로필을 띄워 넓은 화면·좁은 화면에서 칸이 겹치지 않는지 본다(스펙 8장). 명성·경쟁전 값이 있는 플레이어, 명성 원문 이름이 빈 플레이어, 명성 아이콘 그림 주소가 있는 응답을 준비한다.
-- [ ] release-management 스킬로 버전을 올린다. `core-enum`·`db-core` 를 건드려 감지 규칙상 `core-api`·`core-batch`·`core-worker` 가 함께 minor 이고(스펙 7장의 "core-api minor" 보다 넓다), 프론트도 minor 다. 배포와 확인도 백엔드 이미지 셋이다.
+- [ ] release-management 스킬로 버전을 올린다. `core-enum`·`db-core` 를 건드려 감지 규칙상 `core-api`·`core-batch`·`core-worker` 가 함께 올라간다(스펙 7장의 "core-api minor" 보다 넓다). `core-api`·프론트는 minor, `core-batch`·`core-worker` 는 실행 동작이 바뀌지 않아 patch 로 정했다("의심스러우면 작은 쪽"). 배포와 확인도 백엔드 이미지 셋이다.
