@@ -1,33 +1,41 @@
 import Image from "next/image";
 
 interface Props {
+  prestigeLevel: number;
   trophies: number;
   size?: number;
 }
 
-const STEPS = [
-  { min: 3000, src: "/assets/icon_trophy_brawler_prestige_3.webp", overlay: "3" },
-  { min: 2000, src: "/assets/icon_trophy_brawler_prestige_2.webp", overlay: "2" },
-  { min: 1000, src: "/assets/icon_trophy_brawler_prestige_1.webp", overlay: "1" },
-  { min: 750, src: "/assets/icon_trophy_brawler_gold.webp", overlay: null as string | null },
-  { min: 500, src: "/assets/icon_trophy_brawler_silver.webp", overlay: null },
-  { min: 250, src: "/assets/icon_trophy_brawler_bronze.webp", overlay: null },
-  { min: 0, src: "/assets/icon_trophy_brawler_wood.webp", overlay: null },
+const TROPHY_STEPS = [
+  { min: 750, src: "/assets/icon_trophy_brawler_gold.webp" },
+  { min: 500, src: "/assets/icon_trophy_brawler_silver.webp" },
+  { min: 250, src: "/assets/icon_trophy_brawler_bronze.webp" },
+  { min: 0, src: "/assets/icon_trophy_brawler_wood.webp" },
 ];
 
-export default function PrestigeBadge({ trophies, size = 18 }: Props) {
-  const step = STEPS.find((s) => trophies >= s.min)!;
+function resolveBadge(prestigeLevel: number, trophies: number): { src: string; overlay: string | null } {
+  if (prestigeLevel >= 1) {
+    const tier = Math.min(prestigeLevel, 3);
+    return { src: `/assets/icon_trophy_brawler_prestige_${tier}.webp`, overlay: String(prestigeLevel) };
+  }
+  const step = TROPHY_STEPS.find((s) => trophies >= s.min)!;
+  return { src: step.src, overlay: null };
+}
+
+export default function PrestigeBadge({ prestigeLevel, trophies, size = 18 }: Props) {
+  const { src, overlay } = resolveBadge(prestigeLevel, trophies);
+  const fontSize = overlay && overlay.length >= 2 ? size * 0.42 : size * 0.55;
   return (
     <span style={{ position: "relative", display: "inline-block", width: size, height: size }}>
       <Image
-        src={step.src}
+        src={src}
         alt=""
         role="img"
         width={size}
         height={size}
         unoptimized
       />
-      {step.overlay && (
+      {overlay && (
         <span
           style={{
             position: "absolute",
@@ -37,11 +45,11 @@ export default function PrestigeBadge({ trophies, size = 18 }: Props) {
             color: "#FFFFFF",
             fontFamily: "var(--font-num)",
             fontWeight: 800,
-            fontSize: size * 0.55,
+            fontSize,
             textShadow: "0 1px 2px rgba(0,0,0,0.5)",
           }}
         >
-          {step.overlay}
+          {overlay}
         </span>
       )}
     </span>

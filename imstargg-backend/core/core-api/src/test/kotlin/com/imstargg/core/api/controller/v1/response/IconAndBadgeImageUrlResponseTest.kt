@@ -83,6 +83,18 @@ class IconAndBadgeImageUrlResponseTest {
             bestRoboRumbleTime = 0,
             bestTimeAsBigBrawler = 0,
             totalPrestigeLevel = 0,
+            fame = 0,
+            fameTierName = "",
+            fameTier = null,
+            fameTierLevel = null,
+            fameTierImageUrl = null,
+            rankedSeasonId = 0,
+            rankedRank = null,
+            rankedElo = 0,
+            highestSeasonRankedRank = null,
+            highestSeasonRankedElo = 0,
+            highestAllTimeRankedRank = null,
+            highestAllTimeRankedElo = 0,
             club = null,
         )
 

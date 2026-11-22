@@ -13,6 +13,8 @@ import type {
   PlayerBrawler,
   PlayerBrawlerOwnedItem,
   PlayerBrawlerOwnedBuffy,
+  PlayerFame,
+  PlayerRanked,
 } from "@/domain/player/types";
 import { toBrawler, toBrawlerItem } from "@/domain/brawler/mappers";
 
@@ -43,6 +45,34 @@ function toOwnedBuffy(
   return { item: dto.item, owned: dto.owned };
 }
 
+function toRanked(dto: PlayerResponse): PlayerRanked | null {
+  if (dto.fameTierName === undefined || dto.fameTierName === "") return null;
+  if (dto.rankedSeasonId === undefined) return null;
+  return {
+    seasonId: dto.rankedSeasonId,
+    current: { rank: dto.rankedRank ?? null, elo: dto.rankedElo ?? 0 },
+    highestSeason: {
+      rank: dto.highestSeasonRankedRank ?? null,
+      elo: dto.highestSeasonRankedElo ?? 0,
+    },
+    highestAllTime: {
+      rank: dto.highestAllTimeRankedRank ?? null,
+      elo: dto.highestAllTimeRankedElo ?? 0,
+    },
+  };
+}
+
+function toFame(dto: PlayerResponse): PlayerFame | null {
+  if (dto.fameTierName === undefined || dto.fameTierName === "") return null;
+  return {
+    fame: dto.fame ?? 0,
+    tierName: dto.fameTierName,
+    tier: dto.fameTier ?? null,
+    tierLevel: dto.fameTierLevel ?? null,
+    tierImageUrl: dto.fameTierImageUrl ?? null,
+  };
+}
+
 export function toPlayer(dto: PlayerResponse): Player {
   return {
     tag: dto.tag,
@@ -58,6 +88,8 @@ export function toPlayer(dto: PlayerResponse): Player {
     victoriesSolo: dto.victoriesSolo,
     victoriesDuo: dto.victoriesDuo,
     totalPrestigeLevel: dto.totalPrestigeLevel,
+    ranked: toRanked(dto),
+    fame: toFame(dto),
     club: dto.club ? { tag: dto.club.tag, name: dto.club.name } : null,
   };
 }

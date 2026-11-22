@@ -1,9 +1,29 @@
-import type { BuffyResponse } from "@/api/types";
+import type { BuffyResponse, FameTier, RankedRank } from "@/api/types";
 import type { Brawler, BrawlerItem } from "@/domain/brawler/types";
 
 export interface PlayerClub {
   tag: string;
   name: string;
+}
+
+export interface RankedRankElo {
+  rank: RankedRank | null;
+  elo: number;
+}
+
+export interface PlayerRanked {
+  seasonId: number;
+  current: RankedRankElo;
+  highestSeason: RankedRankElo;
+  highestAllTime: RankedRankElo;
+}
+
+export interface PlayerFame {
+  fame: number;
+  tierName: string;
+  tier: FameTier | null;
+  tierLevel: number | null;
+  tierImageUrl: string | null;
 }
 
 export interface Player {
@@ -20,6 +40,8 @@ export interface Player {
   victoriesSolo: number;
   victoriesDuo: number;
   totalPrestigeLevel: number;
+  ranked: PlayerRanked | null;
+  fame: PlayerFame | null;
   club: PlayerClub | null;
 }
 
