@@ -3,6 +3,7 @@ package com.imstargg.infrastructure.db.core.test.fixture
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityClub
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
 
 class PlayerEntityFixture {
     private var brawlStarsTag: String = "#TEST12345"
@@ -20,6 +21,15 @@ class PlayerEntityFixture {
     private var bestRoboRumbleTime: Int = 0
     private var bestTimeAsBigBrawler: Int = 0
     private var totalPrestigeLevel: Int = 0
+    private var fame: Int = 0
+    private var fameTierName: String = ""
+    private var rankedSeasonId: Int = 0
+    private var rankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank()
+    private var rankedElo: Int = 0
+    private var highestSeasonRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank()
+    private var highestSeasonRankedElo: Int = 0
+    private var highestAllTimeRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank()
+    private var highestAllTimeRankedElo: Int = 0
     private var club: PlayerEntityClub? = defaultPlayerEntityClub()
     private var status: PlayerStatus = PlayerStatus.ACTIVE
 
@@ -63,6 +73,24 @@ class PlayerEntityFixture {
 
     fun withTotalPrestigeLevel(value: Int) = apply { totalPrestigeLevel = value }
 
+    fun withFame(value: Int) = apply { fame = value }
+
+    fun withFameTierName(value: String) = apply { fameTierName = value }
+
+    fun withRankedSeasonId(value: Int) = apply { rankedSeasonId = value }
+
+    fun withRankedRank(value: PlayerEntityRankedRank) = apply { rankedRank = value }
+
+    fun withRankedElo(value: Int) = apply { rankedElo = value }
+
+    fun withHighestSeasonRankedRank(value: PlayerEntityRankedRank) = apply { highestSeasonRankedRank = value }
+
+    fun withHighestSeasonRankedElo(value: Int) = apply { highestSeasonRankedElo = value }
+
+    fun withHighestAllTimeRankedRank(value: PlayerEntityRankedRank) = apply { highestAllTimeRankedRank = value }
+
+    fun withHighestAllTimeRankedElo(value: Int) = apply { highestAllTimeRankedElo = value }
+
     fun withClub(value: PlayerEntityClub?) = apply { club = value }
 
     fun withStatus(value: PlayerStatus) = apply { status = value }
@@ -85,6 +113,15 @@ class PlayerEntityFixture {
                 bestRoboRumbleTime = bestRoboRumbleTime,
                 bestTimeAsBigBrawler = bestTimeAsBigBrawler,
                 totalPrestigeLevel = totalPrestigeLevel,
+                fame = fame,
+                fameTierName = fameTierName,
+                rankedSeasonId = rankedSeasonId,
+                rankedRank = rankedRank,
+                rankedElo = rankedElo,
+                highestSeasonRankedRank = highestSeasonRankedRank,
+                highestSeasonRankedElo = highestSeasonRankedElo,
+                highestAllTimeRankedRank = highestAllTimeRankedRank,
+                highestAllTimeRankedElo = highestAllTimeRankedElo,
                 club = club,
             )
         if (status == PlayerStatus.DELETED) {

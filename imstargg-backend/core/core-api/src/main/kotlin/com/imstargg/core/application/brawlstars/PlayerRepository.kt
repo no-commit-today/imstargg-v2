@@ -12,11 +12,14 @@ import com.imstargg.core.domain.brawlstars.player.PlayerBrawlerBuffies
 import com.imstargg.core.domain.brawlstars.player.PlayerBrawlerItem
 import com.imstargg.core.domain.brawlstars.player.PlayerClub
 import com.imstargg.core.enums.BuffyType
+import com.imstargg.core.enums.FameTier
 import com.imstargg.core.enums.PlayerStatus
+import com.imstargg.core.enums.RankedRank
 import com.imstargg.core.infrastructure.jpa.toPageable
 import com.imstargg.core.infrastructure.jpa.toSlice
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerBuffyJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerGadgetJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerGearJpaRepository
@@ -128,8 +131,9 @@ class PlayerRepository(
     private fun toPlayer(
         entity: PlayerEntity,
         iconImageUrls: Map<BrawlStarsId, String>,
-    ): Player =
-        Player(
+    ): Player {
+        val parsedFameTier = FameTier.parse(entity.fameTierName)
+        return Player(
             tag = BrawlStarsTag(entity.brawlStarsTag),
             name = entity.name,
             nameColor = entity.nameColor,
@@ -146,8 +150,26 @@ class PlayerRepository(
             bestRoboRumbleTime = entity.bestRoboRumbleTime,
             bestTimeAsBigBrawler = entity.bestTimeAsBigBrawler,
             totalPrestigeLevel = entity.totalPrestigeLevel,
+            fame = entity.fame,
+            fameTierName = entity.fameTierName,
+            fameTier = parsedFameTier?.tier,
+            fameTierLevel = parsedFameTier?.level,
+            fameTierImageUrl = parsedFameTier?.let { iconImageUrls[BrawlStarsId(it.tier.iconBrawlStarsId)] },
+            rankedSeasonId = entity.rankedSeasonId,
+            rankedRank = toRankedRank(entity.rankedRank),
+            rankedElo = entity.rankedElo,
+            highestSeasonRankedRank = toRankedRank(entity.highestSeasonRankedRank),
+            highestSeasonRankedElo = entity.highestSeasonRankedElo,
+            highestAllTimeRankedRank = toRankedRank(entity.highestAllTimeRankedRank),
+            highestAllTimeRankedElo = entity.highestAllTimeRankedElo,
             club = entity.club?.let { PlayerClub(BrawlStarsTag(it.brawlStarsTag), it.name) },
         )
+    }
+
+    /**
+     * 0 은 받지 못한 값이다. 브론즈 I·엘로 0 은 실제 기록이다(스펙 2.2-b).
+     */
+    private fun toRankedRank(rank: PlayerEntityRankedRank): RankedRank? = if (rank.value == 0) null else RankedRank.of(rank.value)
 
     private fun toPlayerBrawler(
         entity: PlayerBrawlerEntity,
