@@ -1,6 +1,8 @@
 package com.imstargg.core.api.controller.v1.response
 
 import com.imstargg.core.domain.brawlstars.player.Player
+import com.imstargg.core.enums.FameTier
+import com.imstargg.core.enums.RankedRank
 
 data class PlayerResponse(
     val tag: String,
@@ -19,6 +21,18 @@ data class PlayerResponse(
     val bestRoboRumbleTime: Int,
     val bestTimeAsBigBrawler: Int,
     val totalPrestigeLevel: Int,
+    val fame: Int,
+    val fameTierName: String,
+    val fameTier: FameTier?,
+    val fameTierLevel: Int?,
+    val fameTierImageUrl: String?,
+    val rankedSeasonId: Int,
+    val rankedRank: RankedRank?,
+    val rankedElo: Int,
+    val highestSeasonRankedRank: RankedRank?,
+    val highestSeasonRankedElo: Int,
+    val highestAllTimeRankedRank: RankedRank?,
+    val highestAllTimeRankedElo: Int,
     val club: PlayerClubResponse?,
 ) {
     companion object {
@@ -40,6 +54,18 @@ data class PlayerResponse(
                 bestRoboRumbleTime = player.bestRoboRumbleTime,
                 bestTimeAsBigBrawler = player.bestTimeAsBigBrawler,
                 totalPrestigeLevel = player.totalPrestigeLevel,
+                fame = player.fame,
+                fameTierName = player.fameTierName,
+                fameTier = player.fameTier,
+                fameTierLevel = player.fameTierLevel,
+                fameTierImageUrl = player.fameTierImageUrl,
+                rankedSeasonId = player.rankedSeasonId,
+                rankedRank = player.rankedRank,
+                rankedElo = player.rankedElo,
+                highestSeasonRankedRank = player.highestSeasonRankedRank,
+                highestSeasonRankedElo = player.highestSeasonRankedElo,
+                highestAllTimeRankedRank = player.highestAllTimeRankedRank,
+                highestAllTimeRankedElo = player.highestAllTimeRankedElo,
                 club = player.club?.let { PlayerClubResponse.of(it) },
             )
     }
