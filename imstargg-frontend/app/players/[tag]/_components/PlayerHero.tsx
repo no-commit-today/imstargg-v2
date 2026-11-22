@@ -12,6 +12,8 @@ import PlayerPrestigeBadge from "@/components/primitives/PlayerPrestigeBadge";
 import { RenewalButton } from "@/components/shared/RenewalButton";
 import { RenewalStatus } from "@/components/shared/RenewalStatus";
 import { routes } from "@/config/routes";
+import { PlayerRankedRankElo } from "./PlayerRankedRankElo";
+import { PlayerFameTier } from "./PlayerFameTier";
 
 const STAT_NUM_CLASS =
   "font-num font-bold text-[#14161B] tabular-nums [font-variant-numeric:tabular-nums]";
@@ -72,12 +74,36 @@ export function PlayerHero({ player }: { player: Player }) {
         </div>
       </header>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {player.ranked && (
+          <>
+            <StatCell label="경쟁전 역대 최고">
+              <PlayerRankedRankElo value={player.ranked.highestAllTime} />
+            </StatCell>
+            <StatCell
+              label={
+                player.ranked.seasonId === 0
+                  ? "경쟁전 이번 시즌"
+                  : `경쟁전 시즌 ${player.ranked.seasonId}`
+              }
+            >
+              <PlayerRankedRankElo
+                value={player.ranked.current}
+                highestSeason={player.ranked.highestSeason}
+              />
+            </StatCell>
+          </>
+        )}
         <StatCell label="트로피">
           <Trophy value={player.trophies} size={20} />
         </StatCell>
         <StatCell label="최고 트로피">
           <Trophy value={player.highestTrophies} size={20} />
         </StatCell>
+        {player.fame && (
+          <StatCell label="명성">
+            <PlayerFameTier fame={player.fame} />
+          </StatCell>
+        )}
         <StatCell label="3v3 승">
           <span className={STAT_NUM_CLASS}>{formatNumber(player.victories3vs3)}</span>
         </StatCell>
