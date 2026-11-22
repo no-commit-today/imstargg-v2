@@ -19,6 +19,8 @@ const player: Player = {
   victoriesSolo: 321,
   victoriesDuo: 184,
   totalPrestigeLevel: 2,
+  ranked: null,
+  fame: null,
   club: { tag: "#SJCE", name: "SJCE" },
 };
 

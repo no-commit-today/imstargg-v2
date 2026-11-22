@@ -32,6 +32,65 @@ describe("toPlayer", () => {
   it("handles null club", () => {
     expect(toPlayer({ ...dto, club: null }).club).toBeNull();
   });
+
+  const rankedFameDto: PlayerResponse = {
+    ...dto,
+    fame: 66242,
+    fameTierName: "SOLAR FAME II",
+    fameTier: "SOLAR",
+    fameTierLevel: 2,
+    fameTierImageUrl: "https://cdn.test/player/icon/28000402.png",
+    rankedSeasonId: 51,
+    rankedRank: "MASTERS_2",
+    rankedElo: 9250,
+    highestSeasonRankedRank: "MASTERS_3",
+    highestSeasonRankedElo: 9512,
+    highestAllTimeRankedRank: "PRO",
+    highestAllTimeRankedElo: 11979,
+  };
+
+  it("새 필드가 없으면 ranked 와 fame 이 null 이다", () => {
+    const p = toPlayer(dto);
+    expect(p.ranked).toBeNull();
+    expect(p.fame).toBeNull();
+  });
+
+  it("명성 원문 이름이 빈 문자열이면 ranked 와 fame 이 null 이다", () => {
+    const p = toPlayer({ ...rankedFameDto, fameTierName: "" });
+    expect(p.ranked).toBeNull();
+    expect(p.fame).toBeNull();
+  });
+
+  it("새 필드를 ranked 와 fame 으로 옮긴다", () => {
+    const p = toPlayer(rankedFameDto);
+    expect(p.ranked).toEqual({
+      seasonId: 51,
+      current: { rank: "MASTERS_2", elo: 9250 },
+      highestSeason: { rank: "MASTERS_3", elo: 9512 },
+      highestAllTime: { rank: "PRO", elo: 11979 },
+    });
+    expect(p.fame).toEqual({
+      fame: 66242,
+      tierName: "SOLAR FAME II",
+      tier: "SOLAR",
+      tierLevel: 2,
+      tierImageUrl: "https://cdn.test/player/icon/28000402.png",
+    });
+  });
+
+  it("null 랭크와 모르는 등급은 null 로 옮긴다", () => {
+    const p = toPlayer({
+      ...rankedFameDto,
+      rankedRank: null,
+      fameTier: null,
+      fameTierLevel: null,
+      fameTierImageUrl: null,
+      fameTierName: "COSMIC FAME I",
+    });
+    expect(p.ranked?.current.rank).toBeNull();
+    expect(p.fame?.tier).toBeNull();
+    expect(p.fame?.tierName).toBe("COSMIC FAME I");
+  });
 });
 
 const brawlerDto: PlayerBrawlerResponse = {

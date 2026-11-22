@@ -1,5 +1,6 @@
+import type { RankedRank } from "@/api/types";
 import { describe, expect, it } from "vitest";
-import { rankedRankColor, rankedRankStickerImage, rankedRankSegmentNumber } from "@/domain/battle/rankedRankLabels";
+import { rankedRankColor, rankedRankLabel, rankedRankStickerImage, rankedRankSegmentNumber } from "@/domain/battle/rankedRankLabels";
 
 describe("rankedRankStickerImage", () => {
   it("base tier 별로 단일 자산을 반환한다 (1/2/3 segment 무관)", () => {
@@ -42,5 +43,29 @@ describe("rankedRankColor", () => {
   it("MASTERS 와 PRO 는 같은 옐로우 톤을 사용한다", () => {
     expect(rankedRankColor("MASTERS_1")).toBe("#FFD447");
     expect(rankedRankColor("PRO")).toBe("#FFD447");
+  });
+});
+
+describe("rankedRankLabel", () => {
+  const bases: [string, string][] = [
+    ["BRONZE", "브론즈"],
+    ["SILVER", "실버"],
+    ["GOLD", "골드"],
+    ["DIAMOND", "다이아몬드"],
+    ["MYTHIC", "신화"],
+    ["LEGENDARY", "전설"],
+    ["MASTERS", "마스터"],
+  ];
+  const segments: [string, string][] = [["1", "I"], ["2", "II"], ["3", "III"]];
+  const cases = bases.flatMap(([base, ko]) =>
+    segments.map(([n, roman]) => [`${base}_${n}`, `${ko} ${roman}`] as [string, string]),
+  );
+
+  it.each(cases)("%s 는 '%s' 이다", (rank, expected) => {
+    expect(rankedRankLabel(rank as RankedRank)).toBe(expected);
+  });
+
+  it("PRO 는 '프로' 이다", () => {
+    expect(rankedRankLabel("PRO")).toBe("프로");
   });
 });
