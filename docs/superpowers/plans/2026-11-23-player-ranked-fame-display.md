@@ -103,6 +103,8 @@ val highestAllTimeRankedRank: RankedRank?,
 val highestAllTimeRankedElo: Int,
 ```
 
+- 도메인 `Player` 를 만드는 곳은 `PlayerRepository.toPlayer` 와 `IconAndBadgeImageUrlResponseTest.player()` 둘뿐이다(2026-11-23 확인). `BattleRepository` 는 인자 타입으로만 쓴다.
+
 - `PlayerEntityFixture` 에 `withFame(Int)`, `withFameTierName(String)`, `withRankedSeasonId(Int)`, `withRankedRank(PlayerEntityRankedRank)`, `withRankedElo(Int)`, `withHighestSeasonRankedRank(PlayerEntityRankedRank)`, `withHighestSeasonRankedElo(Int)`, `withHighestAllTimeRankedRank(PlayerEntityRankedRank)`, `withHighestAllTimeRankedElo(Int)`. 기본값은 엔티티 생성자 기본값과 같다(0, `""`, `PlayerEntityRankedRank()`).
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
@@ -235,6 +237,6 @@ export function PlayerFameTier(props: { fame: PlayerFame }): JSX.Element;
 ### Task 6: 마무리 (컨트롤러가 한다)
 
 - [ ] 백엔드 전체 `env -u SPRING_PROFILES_ACTIVE ./gradlew check`, 프론트 `pnpm typecheck && pnpm lint && pnpm test:run` 통과.
-- [ ] `superglossary:check` 로 새 이름을 사전과 대조한다.
-- [ ] 로컬에서 프로필 하나를 띄워 넓은 화면·좁은 화면에서 칸이 겹치지 않는지 본다(스펙 8장).
-- [ ] release-management 스킬로 `core-api` minor, 프론트 minor 를 올린다.
+- [ ] `superglossary:check` 로 바뀐 코드를 사전과 대조한다(계획의 이름은 2026-11-23 에 대조해 이상 없음).
+- [ ] 로컬에서 프로필을 띄워 넓은 화면·좁은 화면에서 칸이 겹치지 않는지 본다(스펙 8장). 명성·경쟁전 값이 있는 플레이어, 명성 원문 이름이 빈 플레이어, 명성 아이콘 그림 주소가 있는 응답을 준비한다.
+- [ ] release-management 스킬로 버전을 올린다. `core-enum`·`db-core` 를 건드려 감지 규칙상 `core-api`·`core-batch`·`core-worker` 가 함께 minor 이고(스펙 7장의 "core-api minor" 보다 넓다), 프론트도 minor 다. 배포와 확인도 백엔드 이미지 셋이다.
