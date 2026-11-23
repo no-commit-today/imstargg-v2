@@ -244,6 +244,8 @@ async function run({baseline, reference, candidate, output, ids = [], exclude = 
     if (!ref) return skip('no-reference');
     if (exclude.includes(id) || [item, other].some(m => m?.issues?.some(e => e.kind === 'reference-conflict'))) return skip('reference-conflict');
     if (!item.file || !item.layout) return skip('missing-baseline');
+    const cropped = m => m?.crop && (m.crop.left !== 0 || m.crop.top !== 0 || m.crop.width !== m.width || m.crop.height !== m.height);
+    if (cropped(item) || cropped(other)) return skip('cropped');
     if (candidate && (!other?.file || !other?.layout)) return skip('missing-candidate');
     const layout = read(path.join(baseline, item.layout));
     if (other) {
