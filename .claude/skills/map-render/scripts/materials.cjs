@@ -1,0 +1,429 @@
+// Each tile occupies 24 units on the ground. Raised props are drawn upright in
+// a 24 × 36 frame; the compositor projects the upper 12 units into the row above.
+const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+const line = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const rect = (x, y, w, h, fill, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+const oval = (x, y, rx, ry, fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+// Fixed gradient names have identical definitions in every sprite in a batch.
+function gradient(name, stops, diagonal = false) {
+  const points = stops.map(([position, color]) => `<stop offset="${position}%" stop-color="${color}"/>`).join('');
+  return `<defs><linearGradient id="${name}" x2="${diagonal ? 1 : 0}" y2="1">${points}</linearGradient></defs>`;
+}
+const upright = art => `<g transform="scale(1 .666667)">${art}</g>`;
+
+const green = ['#38b038','#249824','#10741c','#0c5414'];
+const gold = ['#ffb814','#f09c2c','#e06c14','#a85010'];
+const teal = ['#20a0d0','#2890b4','#246094','#13486e'];
+const cyan = ['#14b4dc','#18a8c8','#147cac','#10688c'];
+const sand = ['#ec9e6f','#f9a675'];
+const pitch = ['#398e53','#3c9657'];
+const night = ['#2f2a4b','#322c4f'];
+const themes = {
+  canyon: { floor: sand, grass: green },
+  badlands: { floor: sand, grass: gold },
+  stadium: { floor: pitch, grass: green },
+  stadiumModern: { floor: pitch, grass: green },
+  mine: { floor: ['#5b4150','#604454'], grass: teal },
+  glacier: { floor: ['#7caddf','#83b6eb'], grass: ['#a0b8ff','#6388f4','#3464e4','#2948ad'] },
+  mortuary: { floor: ['#46314e','#4a3452'], grass: cyan },
+  scrapyard: { floor: ['#2e284b','#302a4f'], grass: teal },
+  factory: { floor: ['#79324f','#7f3553'], grass: gold },
+  neon: { floor: ['#224179','#244580'], grass: ['#ab519a','#a3468f','#9b368b','#762669'] },
+  rooftopPink: { floor: ['#96516b','#9e5571'], grass: cyan },
+  temple: { floor: ['#7e4252','#854656'], grass: ['#7c9864','#6c805c','#485c38','#34432b'] },
+  rooftop: { floor: night, grass: green },
+  arcade: { floor: night, grass: green },
+  gray: { floor: ['#797979','#808080'], grass: green },
+};
+themes.courtyard = themes.canyon;
+themes.lagoon = themes.canyon;
+themes.workshop = themes.factory;
+
+function bushes(colors, regrowing) {
+  const [light, mid, dark, base] = colors;
+  // Three blade tips repeat across a cell. The next row overpaints the front
+  // face, producing alternating light and dark teeth within a patch.
+  let art = rect(0, 8, 24, 25.8, mid) + rect(0,33.6,24,2.4,base);
+  for (const x of [0,8,16]) {
+    art += path(`M${x} 8Q${x+1.2} 3.4 ${x+3.1} .65Q${x+4} -.55 ${x+4.9} .65Q${x+6.8} 3.4 ${x+8} 8Q${x+5.5} 11.8 ${x+4} 16.5Q${x+2.5} 11.8 ${x} 8Z`,light)
+      + path(`M${x} 24Q${x+1.3} 18.6 ${x+4} 15.9Q${x+6.5} 18.6 ${x+8} 24V33.7H${x}Z`,dark);
+  }
+  if (regrowing) art += path('m11.5 28 .1-4.1-3.4-1.6-.8-2.3q3.8.4 4.4 2.9 1.6-3.9 5.5-3.7-.3 3.3-4.5 4.8v4Z','#bade79');
+  return art;
+}
+
+function rock(theme) {
+  if (theme === 'glacier') return rect(0,0,24,36,'#0a385c')
+    + rect(2.5,2.2,19,22,'#227cc2',2) + rect(2.5,2.2,19,17,'#0cd0fc',2)
+    + rect(4.8,4.6,14.4,12.5,'#23a0f3',1) + line('M4.8 31h14.5','#165278',1.2);
+  if (theme === 'arcade' || theme === 'stadiumModern' || theme === 'temple') {
+    return rect(.3,.1,23.4,35.6,'#19376b',4) + rect(2.2,2.1,19.6,29.9,'#5566ae',3)
+      + rect(2.3,2.4,19.4,20.5,theme === 'temple' ? '#6e78b8' : '#a19ae9',3)
+      + rect(5.3,6.4,13.4,12.1,'#8782d1',3.8)
+      + path('M6 11q1-5 4.2-5h4.1q3.5 0 4.1 4.9-2.4-2.9-6.1-2.9-4 0-6.3 3Z','#726fbd')
+      + rect(9,32,6,3.7,'#19376b',1.8);
+  }
+  if (theme === 'mine' || theme === 'scrapyard' || theme === 'mortuary') {
+    const mine = theme === 'mine', yard = theme === 'scrapyard';
+    const edge = mine ? '#153c89' : yard ? '#353961' : '#1c385a';
+    const face = mine ? '#6877c6' : yard ? '#555887' : '#41456f';
+    const top = mine ? '#c99ced' : yard ? '#8790cc' : '#898ed7';
+    let art = (mine ? gradient('mineStone', [[0,'#dbb5f7'],[46,'#c99ced'],[100,'#bb90e8']], true) : '')
+      + rect(.15,0,23.7,35.9,edge,2.5) + rect(2,2.2,20,30.9,face,1.9)
+      + rect(2.4,2.2,19.2,19.7,mine ? 'url(#mineStone)' : top,1.3);
+    if (mine) {
+      art += path('M3.5 3.1 7 2.8 5.4 4l.4 1.7-1.1-1-1.5.5ZM21.2 11l-4.6 1.7 4.6 1.2ZM8.2 32.7l1.6-8.8 1.6 8.8Z','#9d7dcf')
+        + path('M3 3.2h.9v16.7h-.9Z','#e0b6fa') + rect(2.8,20.9,18.6,1.2,'#af8bdb');
+    } else if (yard) {
+      art += rect(4.1,4.4,11,11.8,'#5b649c',2.3) + oval(9.6,10,4,4.3,'#a6b0e3')
+        + oval(9.6,10,1.4,1.5,'#52587d') + path('m11.9 19.4 3.8-3 .5-5.8 3.3-4.2 1.3 1.4-2.7 5.8.1 5.5Z','#626a9f');
+    } else art += rect(4.2,3.9,15.6,14.3,'#6872af',1.7) + rect(3.1,22.5,17.8,2.4,'#515687');
+    return art;
+  }
+  if (theme === 'neon') {
+    return rect(0,0,24,36,'#053260',3) + rect(2,14,20,19,'#009b31',3)
+      + path('M1.8 13Q2 4 7 2.2h10q5.5 1.8 5.2 10.8L12 24Z','#45b2e6')
+      + oval(12,6.4,9.2,5.1,'#087c1e') + oval(12,6.2,4.6,2.5,'#06335b')
+      + path('M3.4 19Q10 21 11 31.4q-6.2-2.2-7.6-12.4m17.2 0q-6 2.4-7.6 12.4 6-1.5 7.6-12.4','#00bc44');
+  }
+  const factory = theme === 'factory' || theme === 'workshop';
+  return rect(0,0,24,36,'#88401c') + rect(2.5,2.5,19,30.9,factory ? '#b46837' : '#984925')
+    + rect(2.5,2.4,19,18.9,'#a3654e') + rect(2.6,2.4,18.8,16.5,'#ec8464')
+    + path('M2.6 29q9.4-8.5 18.8 0v2.5q-9.3-6.7-18.8.2Z','#75401f')
+    + path('M3.7 31.4q8.6-5.1 16.8-.1-8.5-3.5-16.8.1Z','#ac684c');
+}
+
+function brick() {
+  let art = rect(0,0,24,36,'#a93825') + rect(2.5,2.5,19,18.9,'#cf4734');
+  for (const [y, split] of [[2.5,true],[9.8,false],[17,true]]) {
+    const h = y===17 ? 4.1 : 5.4;
+    if (split) art += rect(2.5,y,8.3,h,'#ec6050') + rect(13.1,y,8.4,h,'#ec6050');
+    else art += rect(2.5,y,19,h,'#ec6050');
+  }
+  art += rect(2.4,21.3,19.2,.75,'#e08d64') + rect(2.4,22.1,8.4,3.5,'#cf4734')
+    + rect(13.1,22.1,8.5,3.5,'#cf4734') + rect(2.4,26.4,19.2,3.7,'#cf4734')
+    + rect(2.4,31.1,8.4,2.1,'#cf4734') + rect(13.1,31.1,8.5,2.1,'#cf4734');
+  return art;
+}
+
+function insetFace(edge, side, top, inset) {
+  return rect(0,0,24,36,edge) + rect(2.5,2.4,19,31.1,side) + rect(2.5,2.4,19,19.6,top)
+    + rect(5.8,5.7,12.4,11.4,inset) + rect(5.8,6,12.4,1.1,side)
+    + rect(5.8,24.1,12.4,5.2,inset) + rect(5.8,24.1,12.4,1.3,side);
+}
+
+function metal() {
+  let art = insetFace('#3c4864','#637292','#9799b7','#556282')
+    + rect(2.5,2.7,19,2.2,'#b4b6cc') + rect(4.8,5.1,14.4,12.6,'#556282')
+    + path('M6.1 7.8l2.5-2 2.3.4 1.2 1.4 1.6-1.5 2.2-.2 2.1 2.3-.9 2.3-1.5 1.2 1.7 1.5.6 2.1-2.3 1.9-2.3-1.2-1.1-1.3-2 1.6-1.8.5-2-2.4 1-2.1 1.4-1-1.7-1.6Z','#9799b7')
+    + path('M6.5 8.3Q7.5 4.8 10 6l2.1 1.6L14.4 6q2-.9 3.4 1.8l-1 .7q-1.2-1.6-2.8-.4l-2 1.1-2.3-1.7q-1.4-.7-2.4 1.2Z','#b4b6cc')
+    + rect(2.6,20,18.8,1.1,'#8589ab') + rect(5,24.6,14,2.5,'#54617f');
+  for (let x=5.6; x<19; x+=2.1) art += rect(x,27.6,.8,1.7,'#566381');
+  return art;
+}
+
+function crystals() {
+  const outline = '#5c1c86';
+  return gradient('gemCrown', [[0,'#ffc0ff'],[20,'#f85afc'],[70,'#ed44fc'],[100,'#d32bfa']], true)
+    + path('M2.6 10.3Q4.9 2.3 10.3 1.6h6.2q3.4 1.1 5.6 7l-.8 5.6q2.6 2.5 2.4 7l-5.9 12.7q-1 1.7-2.4 1.7H8.8q-2.2-.3-3.2-2.8L.7 21.4q-.5-4.2 2.5-6.8Z',outline)
+    + path('M4.6 10.1q1.6-6.4 6.9-6.5h4.3q3.4 1.5 4.3 5.7l-.4 5.3-6.6 3.8-7.4-2.1Z','url(#gemCrown)')
+    + path('M7.1 7.2q3.2-4.4 8.4-3.7l3.3 2.3-5.1-.5-2.6.3Z','#ffa1ff')
+    + path('M2.5 19q.6-4.1 4.6-6.6l8-1.1 4.1 1q2.8 3.4 2.6 7.1l-5.8 13.8-7.5.3Z','url(#gemCrown)')
+    + path('M3.1 17.8q1.8-4.2 4.7-4.8l5.8-1.1-2 2.7-3.8 3.1-2.7 4.3Z','#ff83ff')
+    + path('m4.2 17.1 3.3-3.5 3-.6-1.8 1.9-2.2.8-.3 1.7Z','#ffd7ff')
+    + path('m13.3 12.3 4.3-.2 2.5 2.2.7 3.8-2.5-2.2-3.3-.8Z','#f979ff')
+    + path('m8.6 33.2 2.4-8.8 1.6-2.9 3.4 11.7Z','#df2af6');
+}
+
+function cactus() {
+  const art = gradient('cactusSkin', [[0,'#69c183'],[34,'#369953'],[75,'#269030'],[100,'#257928']],true)
+    + oval(12,20.8,10.8,14.1,'#185c13') + oval(12,20.3,8.7,11.9,'url(#cactusSkin)')
+    + path('M1.1 19.6Q.3 13.2 5.2 12q5 1.4 2.9 9.7-2.3 4.7-4.6 3.2Z','#369953')
+    + path('M16.5 14.7q5.2-3.5 6 .6.5 5.9-5.3 8.6-3.9.1-3.1-3.2Z','#45a768')
+    + oval(4.8,18.7,1.5,2.3,'#8add8a') + oval(18.9,16.6,1.4,2.1,'#84d88a')
+    + path('m3.5 10.4 2.4-4.7L7 1.6l4.5.6 2.1-1.1L16 3l3 .7 1.2 4.5 2.2 2.3-1.8 3.5-3.3-.5-3.3 3.2-2.1-2.4-4 1.2-2.4-3.3-2.8-.2Z','#c91e30')
+    + path('m6.1 10 2-3.8 1-2.3 2.7 1.4 2.1-1.8 1.7 2.4 2.1.2 1.2 3.4-3.3 1.3-1.5 2.9-2.4-1.9-3 .7-.6-2.5Z','#ef3f4f')
+    + oval(10.2,6.5,1.6,1.9,'#e82d3e') + oval(15.8,7,1.9,2,'#e82d3e')
+    + oval(12.4,8.8,2.6,2,'#ffab38') + oval(11.8,8.4,1.1,.9,'#ffd064');
+  return art;
+}
+
+function crate(theme) {
+  if (theme === 'stadiumModern') return rect(.4,.3,23.2,35.1,'#864526',4) + rect(2.3,2.2,19.4,30.5,'#e9762a',3)
+    + rect(2.3,2.2,19.4,18.1,'#ffac38',3) + oval(16,8,3.2,3,'#ffd28b') + rect(3.7,27,3.2,2.8,'#aa5426') + rect(17.1,27,3.2,2.8,'#aa5426');
+  const colors=theme==='mortuary' ? ['#6d294b','#a93d69','#ce628a','#bb507f','#91345c','#db7499']
+    : ['#693c14','#d58741','#ffb165','#e78a49','#bc6e37','#ffc080'];
+  const [edge,side,top,inset,shade,lip] = colors;
+  const grain = theme === 'mortuary' ? 'maroonPanel' : 'woodPanel';
+  return gradient(grain, [[0,shade],[55,inset],[100,side]]) + rect(0,0,24,36,edge) + rect(2.4,2.4,19.2,31.2,side) + rect(2.4,2.4,19.2,19.2,top)
+    + rect(5.9,5.6,12.2,11.2,inset) + rect(5.9,5.6,12.2,1.2,shade) + rect(2.4,20.9,19.2,.8,lip)
+    + rect(5.9,24.1,12.2,6.5,`url(#${grain})`) + rect(5.9,24.1,12.2,.8,shade);
+}
+
+function barrel(theme) {
+  const wood = ['#693c14','#ad6633','#d58741','#f4a06b','#595a5a'];
+  const palettes = {
+    stadiumModern: ['#253366','#4554ad','#6371e3','#7e8af6','#38489b'],
+    scrapyard: ['#253366','#4655ab','#6371dc','#7e8af6','#3f51af'],
+    mortuary: ['#64304b','#a33f68','#ab4f79','#ce6289','#684c71'],
+    arcade: ['#7b4506','#e77900','#e49900','#ffb620','#ed5a0c'],
+    neon: ['#003d2c','#00883d','#00ad45','#00c844','#006f43'],
+  };
+  const [edge,side,mid,top,hoop] = palettes[theme] ?? wood;
+  const grain = `barrelLid${Object.hasOwn(palettes, theme) ? theme : 'Wood'}`;
+  let art = gradient(grain, [[0,side],[38,side],[100,mid]]) + oval(12,23,11.5,12,edge) + path('M.5 14Q.5 3.7 12 2.3q11.5 1.4 11.5 11.7l-.4 9.5q-1 9.5-11.1 10.3Q2.1 33 .9 23.5Z',edge)
+    + oval(12,21,9.45,11.3,side) + oval(12,16.2,9.5,10.2,mid)
+    + path('M2.2 15.8q9.8 12.3 19.6 0v2.9q-9.8 12.4-19.6 0Zm.6 7.5q9.2 11.4 18.4 0l-.5 3q-9 10.5-17.6 0Z',hoop)
+    + oval(12,12.9,11.1,11,edge) + oval(12,12.9,8.9,8.7,top) + oval(12,12.1,4.65,4.7,`url(#${grain})`)
+    + path('M7.4 12.1q0-4.9 4.8-5 4.6.2 4.7 4.7-2-2.1-4.8-2.1t-4.7 2.4Z',side);
+  if(theme==='neon') art += oval(12,12.5,6.1,6.4,'#d921ad');
+  return art;
+}
+
+function candle(x, y) {
+  return rect(x, y + 9, 10.6, 14.8, '#05317c', 3.5)
+    + rect(x + 1.3, y + 8.1, 8, 13.1, '#0545ad', 3)
+    + oval(x + 5.3, y + 10, 5.1, 4.1, '#0a56c1') + oval(x + 5.3, y + 9, 3.6, 3, '#1368ea')
+    + path(`M${x+5.6} ${y}q.5 3.3 2.3 5.8 2.7 4.9-1.3 6.3-4.8 1.1-4.5-3.1.1-2.6 3.5-9Z`, '#53a818')
+    + path(`M${x+5.8} ${y+4}q.3 2 1.8 4.4 1 2.4-1.7 3.3-2.9.2-2.2-2.7Z`, '#61b712');
+}
+
+function spikeTrap() {
+  let art = '';
+  for (const y of [6, 18]) {
+    for (const x of [6.5, 17.5]) {
+      art += path(`M${x-1} ${y+.8}q1-1.8 2 0l4.6 11.9q1.2 2.5-1.4 3.8-4.3 2-8.6-.2-2.3-1.3-1.6-3.4Z`, '#0b1f3f')
+        + path(`M${x} ${y+2.6}l3.9 10.1q-.6 2.9-3.6 3-3.2-.2-3.9-2.3Z`, '#413c5d')
+        + path(`M${x} ${y+2.6}l3.9 10.1q-.7 1.6-2.2 1.8l-1.8-5.1Z`, '#695d95');
+    }
+  }
+  return art;
+}
+
+function vase(theme) {
+  if (theme === 'mortuary') return candle(10.5, 5.8) + candle(2.2, 10);
+  if (theme === 'mine' || theme === 'badlands') {
+    return oval(12,23.5,11,10.8,'#714421') + oval(12,22.4,9.6,9.3,'#f5d9a5')
+      + path('M4 25q3 1.6 5.4 1.1l6.6 1.2 3.7-.7-1.3 4.1-3.4 1.4-2-.8-3 1-2.5-2.5-2.7-1.1Z','#efcf99')
+      + oval(8.1,21.9,2.7,3.1,'#714421') + oval(15.5,25,3.1,3,'#714421')
+      + path('m9.5 26.2 2.1-1.6.8 3.2Z','#714421');
+  }
+  if (theme === 'arcade' || theme === 'scrapyard') {
+    return oval(12,27,10.9,7.8,'#923e16') + oval(12,25.7,9,6.4,'#e3640b')
+      + path('M5.6 25.5 9.1 5q2.9-3.3 5.8 0l3.6 20.5q-6.5 5-12.9 0Z','#f27e08')
+      + path('m7.8 12.1 8.5.1 1.1 6.2q-5.1 2.8-10.8 0Z','#f8dfc9') + oval(12,5.2,3,2.3,'#af4315');
+  }
+  return oval(12,21.5,11.1,12.7,'#a5161a') + oval(12,21.2,9.3,10.9,'#eb5359')
+    + path('M3.1 18.8q4.2-2.6 8.9 1.9 4.7-4.4 8.9-1.9l-.2 3.7q-3.8-1-6.9 3.1l-1.8 2.2-1.7-2.3q-3.3-4.5-7-3.1Z','#ffa568')
+    + rect(5.2,8.2,13.6,9.5,'#ae2126',3) + oval(12,9.6,7.5,6.9,'#a5161a')
+    + oval(12,9.3,6,5.5,'#eb5359') + oval(12,9,3.3,3.1,'#a5161a') + oval(11.5,8.5,1.6,1.2,'#8e1821');
+}
+
+function woodPost(x, y, w, h, rings) {
+  const cut=Math.min(w*.2,3.5), cap=w*.78;
+  let art=rect(x,y,w,h,'#703a13',cut) + rect(x+1.55,y+1.65,w-3.1,h-3.5,'#b96834',cut*.72)
+    + rect(x+1.75,y+1.7,w-3.5,cap,'#efa987',cut*.72);
+  art += line(`M${x+w*.32} ${y+cap+2.5}v${h-cap-5.4}m${w*.4} -${h-cap-5.4}v${h-cap-5.4}`,'#a45e30',.6);
+  if (rings) {
+    art += rect(x+4.8,y+4.3,w-9.6,cap-5.8,'#e29972',3.8)
+      + rect(x+6,y+5.3,w-12,cap-7.8,'#ecaa81',3)
+      + line(`M${x+w*.72} ${y+cap*.42}q-4-2.3-7.5-.7-2.3 1.5-.4 3.5 2.7 2.4 5.3.6`, '#e39a72', .75);
+  }
+  return art;
+}
+function ropeFence(mask) {
+  let art='';
+  for(const [bit,x,y] of [[1,12,0],[2,24,11],[4,12,36],[8,0,11]]) {
+    if(mask & bit) continue;
+    const segment=`M12 11Q${(x+12)/2} ${(y+11)/2+4} ${x} ${y}`;
+    art+=line(segment,'#945b2a',3.5)+line(segment,'#d3984c',2);
+  }
+  return art + oval(12,25.5,7.4,9.7,'#8c5527') + oval(12,24.7,5.9,8,'#b47636')
+    + rect(7.7,8.5,8.6,17.5,'#995c2b',3.8) + rect(9.3,9.5,5.4,15,'#bf803e',2.6)
+    + oval(12,7.6,6.4,7,'#98602d') + oval(12,7.1,4.7,5.2,'#c38b45') + oval(13.2,5.5,2.5,2.7,'#e2b360');
+}
+function scrapyardPipe(mask) {
+  const stroke = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
+  const tube = d => stroke(d,'#003014',24) + stroke(d,'#238c52',19.6)
+    + stroke(d,'#137c41',15) + stroke(d,'#056d31',10);
+  const seam = '<path d="M.2 15.3v17" stroke="#075c36" stroke-width="1.6"/>'
+    + oval(2.4,16.4,.65,.8,'#4ca670') + oval(2.4,30.8,.65,.8,'#4ca670');
+  // Masks mark exposed edges. The tube runs between the remaining edge midpoints.
+  const turn = {3:0, 6:90, 12:180, 9:270}[mask];
+  if (turn !== undefined) return `<g transform="rotate(${turn} 12 24)">`
+    + tube('M0 24q12 0 12 12') + seam + '</g>';
+  if (mask === 5 || mask === 13 || mask === 7) {
+    const straight = tube('M0 24h24') + seam + `<g transform="translate(24 0) scale(-1 1)">${seam}</g>`;
+    if (mask === 5) return straight;
+    const cap = rect(0,10,4.2,25.8,'#002f17',1.3) + rect(.4,11.8,2,22.4,'#168046',.8);
+    return straight + `<g transform="${mask===7?'translate(24 0) scale(-1 1)':''}">${cap}</g>`;
+  }
+  const vertical = tube('M12 12v24') + `<g transform="rotate(90 12 24)">${seam}</g>`;
+  if (mask === 10) return vertical;
+  if (mask === 11) return path('M0 36V22a12 12 0 0 1 24 0v14Z','#003017')
+    + path('M2 36V23q0-10 10-10t10 10v13Z','#188046')
+    + path('M5.9 36V24q.1-8.1 6.1-8.1t6.1 8.1v12Z','#046c30')
+    + path('M0 23a12 13.5 0 0 1 24 0q-3.8-9.8-12-10Q3.7 13.2 0 23Z','#024723');
+  if (mask === 14) return vertical + oval(12,28,12,8.3,'#023017') + oval(12,28,9.2,6.2,'#188046') + oval(12,28.2,7.2,4.9,'#003017');
+  const arms = [[1,'M12 24V12'],[2,'M12 24h12'],[4,'M12 24v12'],[8,'M12 24H0']]
+    .filter(([bit]) => !(mask & bit)).map(([,arm]) => arm).join(' ');
+  return (arms ? tube(arms) : '') + oval(12,24,10,9,'#003017') + oval(12,23.6,7.7,6.8,'#167c43');
+}
+
+function templeSkullPanel() {
+  return path('M.2 10q0-4.8 4.6-4.8h14.4q4.6 0 4.6 4.8v20.9q0 2.9-2.6 2.9h-5.5l-2-2.5h-3.6l-2 2.5H2.8Q.2 33.8.2 31Z','#102c64')
+    + rect(2.4,7.1,19.2,23.8,'#323c80',2.9) + rect(2.5,7.3,19,18.1,'#5463b2',2.8)
+    + rect(4,7.7,16,16.2,'#65910d',2.6) + rect(4.1,7.7,15.8,12.3,'#9ad721',2.7)
+    + oval(8.2,12.5,2.4,2.5,'#030500') + oval(15.8,12.5,2.4,2.5,'#030500')
+    + oval(12,17,3.4,2.2,'#030500');
+}
+
+function fence(kind, mask, theme) {
+  if (kind === 'rope-fence') return ropeFence(mask);
+  if(kind === 'solid-fence') {
+    return rect(.2,0,23.6,35.8,'#0b244f',2.5) + rect(2.3,3.1,19.4,28.3,'#182f5b',3)
+      + rect(.7,.6,22.6,26.9,'#274785',4) + rect(2.5,2.4,19,23,'#7490d4',3.5)
+      + rect(2.6,2.5,18.8,16.3,'#b3c3e5',3.2) + oval(16.5,8.1,1.35,1.55,'#cadddf');
+  }
+  // Some reference maps omit this physical barrier. Keep a low rail so the
+  // continuous walking lane cannot be mistaken for open ground.
+  if(theme === 'rooftop' || theme === 'rooftopPink') {
+    let rail = '';
+    for (const [bit,x,y] of [[1,12,0],[2,24,18],[4,12,36],[8,0,18]]) {
+      if (!(mask & bit)) rail += line(`M12 18L${x} ${y}`, '#b5aabc', 2);
+    }
+    return `<g opacity=".73">${rail}${rect(9.8,13,4.4,10,'#81798b',1)}${oval(12,13.5,2.1,1.7,'#d2cad0')}</g>`;
+  }
+  if(theme === 'scrapyard') return scrapyardPipe(mask);
+  if(theme === 'factory' || theme === 'mortuary') return rect(.2,1,23.6,34.5,'#233664',2.7)
+    + rect(1.7,2.2,20.6,27,'#606693',2.2) + oval(17.7,7,3.7,4,'#414770') + oval(17.6,6.8,2.7,2.8,'#828cb5')
+    + rect(1.7,27,20.6,5.4,theme==='factory'?'#a55624':'#3f487c');
+  if(theme === 'stadiumModern') return rock('arcade') + rect(4.8,5.2,14.4,13.9,'#8bc800',3.9)
+    + oval(9,11.2,1.5,2,'#203314')+oval(15,11.2,1.5,2,'#203314')+oval(12,15.6,2,1.3,'#203314');
+  if((mask & 10)===0) return woodPost(0,9.5,12,26,false)+woodPost(12,9.5,12,26,false);
+  if((mask & 5)===0) return woodPost(.1,0,23.8,21,false)+woodPost(.1,15,23.8,20.7,false);
+  return woodPost(.1,0,23.8,35.8,true);
+}
+
+function bumper() {
+  return rect(.3,2.1,23.4,33.3,'#780d40',10.5) + rect(2.5,8.2,19,23.9,'#e68e1f',8.6)
+    + rect(1.7,2.2,20.6,24.7,'#921746',9.7) + oval(12,12.2,9,10.6,'#780d40')
+    + oval(12,11.7,7.4,8.6,'#ab651d') + oval(12,11,6.5,7.1,'#cca02c')
+    + path('M7.4 7.6q4.3-6 9.6.4l-.6 2q-3.4-4.8-8.8-1Z','#e5bd61');
+}
+
+// Successive shoreline contours share their straight runs across wet cells.
+// Only open corners turn inwards; the ground remains visible outside the curve.
+function shore(mask, inset, radius) {
+  const n=Boolean(mask&1), e=Boolean(mask&2), s=Boolean(mask&4), w=Boolean(mask&8);
+  const x=w?inset:0,y=n?inset:0,r=e?24-inset:24,b=s?24-inset:24;
+  const nw=n&&w?radius:0, ne=n&&e?radius:0, se=s&&e?radius:0, sw=s&&w?radius:0;
+  return `M${x+nw} ${y}H${r-ne}Q${r} ${y} ${r} ${y+ne}V${b-se}Q${r} ${b} ${r-se} ${b}H${x+sw}Q${x} ${b} ${x} ${b-sw}V${y+nw}Q${x} ${y} ${x+nw} ${y}Z`;
+}
+function water(mask, theme) {
+  const palette = ['mortuary','scrapyard'].includes(theme) ? ['#332549','#05543f','#007c52','#00b761','#00935d']
+    : theme === 'neon' ? ['#222462','#880b62','#cc177b','#ea358f','#9d2799']
+    : ['#89412b','#ae6044','#bb8073','#4eb9f6','#1f97df'];
+  return palette.map((color,i)=>path(shore(mask,[0,1.7,2.8,3.8,5.2][i],Math.max(1.3,5.5-i*.8)),color)).join('');
+}
+function movementPanel(fast) {
+  const [edge, surface, corner, side, center] = fast
+    ? ['#018101', '#008c00', '#11ff11', '#00dd00', '#00c200']
+    : ['#9e0609', '#a40101', '#d7181b', '#e52525', '#f62e2e'];
+  let art = rect(0, 0, 24, 24, edge) + rect(1.4, 1.4, 21.2, 21.2, surface);
+  const lamps = [[corner, side, corner], [side, center, side], [corner, side, corner]];
+  lamps.forEach((row, y) => row.forEach((color, x) => {
+    art += rect(2.65 + x * 7.2, 2.65 + y * 7.2, 4.95, 4.95, color, .6);
+  }));
+  return art;
+}
+
+function track(mask) {
+  const ends = [[12,0], [24,12], [12,24], [0,12]];
+  const sides = [0,1,2,3].filter(side => !(mask & (1 << side)));
+  const [first, second] = sides.map(side => ends[side]);
+  let route = 'M12 0V24';
+  if (sides.length === 2) route = `M${first}Q12 12 ${second}`;
+  if (sides.length === 1) route = `M12 12L${first}`;
+  if (sides.length > 2) route = sides.map(side => `M12 12L${ends[side]}`).join('');
+  // In order from the outer guard to the central belt. Flat-ended strokes
+  // meet at the same width across straight pieces, bends and terminal tiles.
+  let art = '';
+  for (const [width, color] of [[24,'#700000'], [19.2,'#ff0000'], [14.4,'#363b71'], [9.6,'#666db9'], [4.8,'#4f5593']]) {
+    art += `<path d="${route}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+  }
+  if (sides.length === 1) {
+    const cap = rect(.35,.4,23.3,18.7,'#700000',4) + rect(2.6,2.8,18.8,13.7,'#de0001',2.8)
+      + rect(3.8,7.7,16.4,8.7,'#c91221',1.4) + oval(17.4,5.7,2.3,2.25,'#ff8068')
+      + rect(.2,15.5,23.6,4.4,'#2a2b3f',1.4) + rect(2.2,17.2,19.6,3.7,'#313b54',.9);
+    art += `<g transform="rotate(${(sides[0]-2)*90} 12 12)">${cap}</g>`;
+  }
+  return art;
+}
+
+function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, floorPatch = 0, transparent = false, floorColors) {
+  const palette = themes[theme] ?? themes.canyon;
+  const floor = transparent ? '' : rect(0,0,24,24,(floorColors ?? palette.floor)[band]);
+  let art='';
+  switch (kind) {
+    case 'wall':
+      if (symbol === 'T') {
+        if (theme === 'mine') art = rect(7.2,14,9.6,19.1,'#88505a',4.5) + oval(12,16.2,10.6,13.6,'#a32740')
+          + oval(10.2,12,2.7,3.7,'#e6a5aa') + oval(16.6,18.6,2.1,2.8,'#e6a5aa');
+        else if (theme === 'mortuary') art = barrel('mortuary');
+        else if (theme === 'arcade' || theme === 'stadiumModern' || theme === 'scrapyard') art = barrel(theme);
+        else if (theme === 'neon') art=rock(theme)+oval(12,8,6,6.1,'#f3ab24')+oval(13,7,3.3,3.8,'#31293c');
+        else art=cactus();
+      } else if (symbol === 'X' && ['mine','factory','rooftop','rooftopPink'].includes(theme)) art=crystals();
+      else if(symbol === 'X' && theme==='temple') art=templeSkullPanel();
+      else if(symbol === 'X' && theme==='arcade') art=barrel('arcade');
+      else if(symbol === 'X' && theme==='scrapyard') art=rock('arcade');
+      else art=rock(theme);
+      break;
+    case 'solid-wall':
+      if (symbol === 'J') return floor;
+      art=theme==='stadium' || theme==='stadiumModern' ? brick() : metal();
+      break;
+    case 'bush':
+    case 'regrowing-bush': art=bushes(palette.grass,kind==='regrowing-bush'); break;
+    case 'crate': art=crate(theme); break;
+    case 'barrel': art=barrel(theme); break;
+    case 'fragile': art=vase(theme); break;
+    case 'clutter':
+      if (symbol==='D') return floor;
+      art=path('m2 23 4.5-6 5 .5 3.2 4.1-1.4 5.1-6.6 2.1-4.5-2.5Z','#984925')
+        + path('m3 22.4 4-4.2 3.9.5 2.5 2.8-4.2 3-4.6-.2Z','#ec8464')
+        + path('m14 12 3.1-3.4 3.6.7 1.1 3.1-2.7 2.3-3.9-.3Z','#ac6143');
+      break;
+    case 'fence':
+    case 'solid-fence':
+    case 'rope-fence': art=fence(kind,mask,theme); break;
+    case 'bumper': art=bumper(); break;
+    case 'water':
+      if (symbol === 'V') return floor;
+      return floor+water(mask,theme);
+    case 'track': return floor+track(mask);
+    case 'ice': return floor+path(shore(mask,.3,1.3),'#b3e3f4')+path(shore(mask,1,1),'#97cfe9')
+      +(variant%3===0?path('m3.6 15.8 9-10h3l-9.9 10.6Zm9 .1 6-6.5h1.5l-5.4 6.5Z','#c4e9f3'):'');
+    case 'snow': return floor+path(shore(mask,.3,2),'#e4f3f6')+(variant%3===2?line('m5 15 3-1.1m5-6 4-.9','#b9dce9',1.2):'');
+    case 'damage':
+      return floor + path(shore(mask, 0, 7.4), '#78ee92')
+        + path('M.1 15.2q1.2 1.9 3.3 1.6 1.4 5.5 6.9 6.8-7.9-.1-10.2-6.1Z','#73e48a')
+        + path('M14.5 1.1q6.2-.5 8.2 5.4-2.8-4.5-8.2-5.4Z','#7df999');
+    case 'spikes': art = spikeTrap(); break;
+    case 'slow': return floor + movementPanel(false);
+    case 'speed': return floor + movementPanel(true);
+    case 'arena-path': return floor+rect(0,0,24,24,'#d1b98f')+line('M0 10h24M8 0v10m8 0v14','#b99f80',1.1);
+    case 'decoration': return symbol ? floor : floor+path('m5 17.8 3.5-4.1 1.9 2.2 3-6.5 1.1 4.5 3.4-1.1-3.2 4.8-5.9 1Z',palette.grass[1]);
+    default: return floor;
+  }
+  return floor + (art ? upright(art) : '');
+}
+
+// The gas plume is taller and wider than the damaging cell at its foot.
+function damageCloud() {
+  const cloud = 'M0-14C2-20 10-21 16-19c6-.4 10 4.8 9 11 5 1.6 5.8 6.4 4.2 10.4C36 8.8 31.4 17 24.5 17.9c-.8 4.6-7.2 5.8-12.8 4.6C4.2 23.1-3.7 21.6-5.6 16c-1-4.6 2-7.4 4.4-9.2-2.9-1.3-3.3-3.8-1.6-6C-10.2-2.1-10-12-2.1-13Z';
+  return path(cloud,'#72df84') + `<g transform="translate(.3 -.5) scale(.985 .965)">${path(cloud,'#78ee92')}</g>`;
+}
+
+module.exports = { terrainArt, damageCloud };
