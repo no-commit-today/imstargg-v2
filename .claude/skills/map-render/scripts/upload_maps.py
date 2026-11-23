@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 import urllib.request
 import uuid
 from pathlib import Path
@@ -41,22 +42,51 @@ def put_image(admin, event_id, data):
         pass
 
 
-def cdn_hash(event_id):
-    request = urllib.request.Request(CDN.format(id=event_id), headers={"User-Agent": "map-render", "Cache-Control": "no-cache"})
+def missing_files(plan, root):
+    """Ids whose planned file is missing or unreadable."""
+    bad = []
+    for event_id, file in plan:
+        try:
+            with (root / file).open("rb") as handle:
+                handle.read(1)
+        except OSError:
+            bad.append(event_id)
+    return bad
+
+
+def cdn_hash(event_id, sha):
+    url = CDN.format(id=event_id) + f"?v={sha[:12]}"
+    request = urllib.request.Request(url, headers={"User-Agent": "map-render", "Cache-Control": "no-cache"})
     with urllib.request.urlopen(request, timeout=30) as response:
         return hashlib.sha256(response.read()).hexdigest()
 
 
-def main():
+def verify_cdn(event_id, sha, fetch=cdn_hash, sleep=time.sleep, attempts=3, wait=5):
+    """Compare the CDN copy with sha, retrying for cache lag; returns (matched, last fetched hash)."""
+    got = None
+    for attempt in range(attempts):
+        got = fetch(event_id, sha)
+        if got == sha:
+            return True, got
+        if attempt < attempts - 1:
+            sleep(wait)
+    return False, got
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--approved", required=True, type=Path, help="one event id per line")
     parser.add_argument("--admin", default="http://localhost:8080")
     parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     plan = plan_uploads(manifest, read_approved(args.approved))
     root = args.manifest.parent
+    missing = missing_files(plan, root)
+    if missing:
+        print("missing or unreadable files for ids: " + ", ".join(map(str, missing)), file=sys.stderr)
+        sys.exit(2)
     if args.dry_run:
         for event_id, file in plan:
             print(f"{event_id}\t{root / file}")
@@ -65,11 +95,13 @@ def main():
     admin = args.admin.rstrip("/")
     failed = []
     for event_id, file in plan:
-        data = (root / file).read_bytes()
         try:
+            data = (root / file).read_bytes()
+            sha = hashlib.sha256(data).hexdigest()
             put_image(admin, event_id, data)
-            if cdn_hash(event_id) != hashlib.sha256(data).hexdigest():
-                raise RuntimeError("CDN sha256 differs from the local file")
+            ok, got = verify_cdn(event_id, sha)
+            if not ok:
+                raise RuntimeError(f"CDN sha256 {got} differs from local {sha}")
             print(f"{event_id}\tok")
         except Exception as error:
             failed.append(event_id)

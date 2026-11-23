@@ -87,4 +87,4 @@ curl --fail --request PUT \
 2. 인벤토리로 전체를 다시 만든다(`make_maps.py`).
 3. `node review_sheets.cjs --candidate OUT --registered REG [--screens DIR] --out REVIEW` — 달라진 맵만 기본 테마별 비교본(`REVIEW/sheets/`)과 `changes.json`으로 만든다. 왼쪽부터 운영 이미지, 새 그림, 게임 화면이며 검토 상태인 맵은 새 그림에 빨간 테두리가 있다.
 4. 비교본을 사용자에게 보여 주고, 사용자가 승인한 id만 한 줄에 하나씩 파일에 적는다. 사용자가 승인하지 않은 id는 올리지 않는다.
-5. `python3 upload_maps.py --manifest OUT/manifest.json --approved IDS.txt --dry-run`으로 계획을 확인한 뒤 `--dry-run`을 빼고 올린다. 맵마다 `PUT /events/{id}/image`를 보내고 CDN에서 다시 받아 sha256을 견주며, 하나라도 실패하면 나머지를 계속 처리한 뒤 실패한 id를 적고 종료 코드 2로 끝난다. 연결된 `core-admin`은 운영 스토리지를 바꾼다.
+5. `python3 upload_maps.py --manifest OUT/manifest.json --approved IDS.txt --dry-run`으로 계획을 확인한 뒤 `--dry-run`을 빼고 올린다. 맵마다 `PUT /events/{id}/image`를 보내고 CDN에서 다시 받아 sha256을 견주며, 하나라도 실패하면 나머지를 계속 처리한 뒤 실패한 id를 적고 종료 코드 2로 끝난다. 연결된 `core-admin`은 운영 스토리지를 바꾼다. 기존 이미지를 교체한 직후의 해시 불일치는 CDN 캐시 지연일 수 있으니, 업로드 실패로 보기 전에 검사를 다시 돌린다.

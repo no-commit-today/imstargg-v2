@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -19,6 +20,11 @@ def inventory(events, modes):
             raise ValueError(f"Event {event['brawlStarsId']} has unknown mode: {name}")
         result.append({"id": event["brawlStarsId"], "modeId": mode_ids[name], "mapName": event["mapName"]})
     return result
+
+
+def busted(url, version):
+    """Append a cache-busting query so a CDN cannot answer with a stale object."""
+    return f"{url}{'&' if '?' in url else '?'}v={version}"
 
 
 def fetch(url):
@@ -51,7 +57,7 @@ def main():
             continue
         event_id = event["brawlStarsId"]
         try:
-            data = fetch(url)
+            data = fetch(busted(url, int(time.time())))
             target = args.out / "event" / "map" / f"{event_id}.webp"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
