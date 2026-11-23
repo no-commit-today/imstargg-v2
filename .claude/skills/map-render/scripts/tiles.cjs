@@ -105,7 +105,8 @@ function hexMesh(x, y, width, height, r, stroke) {
 
 // A framed football goal with a white net, at goalBanner's origin and length.
 // The upper team's goal shows its mouth; the lower team's shows its net roof.
-function goalNet({ team, axis = 'horizontal', length }) {
+// `backing` fills the mouth opaquely, so tiles behind the net (crates) never show through the mesh.
+function goalNet({ team, axis = 'horizontal', length }, backing = 'rgb(60,150,87)') {
   const width = length * 24;
   const [edge, frame, light] = team === 'blue'
     ? ['#14306e', '#2155ad', '#5288e8'] : ['#7d1a28', '#c12f3e', '#ef6470'];
@@ -116,6 +117,7 @@ function goalNet({ team, axis = 'horizontal', length }) {
     // The frame is a ring: the ground shows through the net roof.
     const ring = (outer, fill) => `<path d="${outer}${inner}" fill="${fill}" fill-rule="evenodd"/>`;
     art = oval(width/2, 87, width/2 + 4, 7, '#1d2a3a', .25)
+      + p(inner, backing)
       + `<g opacity=".2">${p(inner, '#ffffff')}</g>`
       + hexMesh(1, 8, width - 2, 60, 6.2, '#f2f6ff') + line(`M1 66.5H${width-1}`, '#f2f6ff', 2.4)
       + ring(outline, edge) + ring(`M-.5 1.5H${width+.5}L${width+6.4} 28.4V71.5L${width+2.6} 84.4H-2.6L-6.4 71.5V28.4Z`, frame)
@@ -127,6 +129,7 @@ function goalNet({ team, axis = 'horizontal', length }) {
     const post = x => p(`M${x-7} 6H${x+5.4}L${x+6.2} 62H${x-7.2}Z`, frame, edge, 1.4)
       + line(`M${x-3.4} 10L${x-3.6} 57`, light, 2.4);
     art = oval(width/2, 61, width/2 + 4, 6, '#1d2a3a', .25)
+      + box(6, 12, width - 12, 28, backing)
       + `<g opacity=".2">${box(6, 12, width - 12, 28, '#ffffff')}</g>`
       + hexMesh(6, 12, width - 12, 26, 6, '#f2f6ff')
       + line(`M8 36H${width-8}`, '#f2f6ff', 3)
