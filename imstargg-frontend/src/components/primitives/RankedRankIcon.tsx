@@ -1,40 +1,23 @@
 import Image from "next/image";
 import type { RankedRank } from "@/api/types";
-import { rankedRankColor, rankedRankStickerImage, rankedRankSegmentNumber } from "@/domain/battle/rankedRankLabels";
+import { rankedRankLabel } from "@/domain/battle/rankedRankLabels";
 
 interface Props {
   rank: RankedRank;
   size?: number;
+  decorative?: boolean;
 }
 
-export default function RankedRankIcon({ rank, size = 18 }: Props) {
-  const segment = rankedRankSegmentNumber(rank);
+export default function RankedRankIcon({ rank, size = 18, decorative = false }: Props) {
   return (
-    <span style={{ position: "relative", display: "inline-block", width: size, height: size }}>
-      <Image
-        src={rankedRankStickerImage(rank)}
-        alt=""
-        role="img"
-        width={size}
-        height={size}
-        unoptimized
-      />
-      {segment && (
-        <span
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "grid",
-            placeItems: "center",
-            color: rankedRankColor(rank),
-            fontFamily: "var(--font-num)",
-            fontWeight: 800,
-            fontSize: size * 0.45,
-          }}
-        >
-          {segment}
-        </span>
-      )}
-    </span>
+    <Image
+      src={`/assets/ranked/${rank.toLowerCase()}.png`}
+      alt={decorative ? "" : rankedRankLabel(rank)}
+      width={size}
+      height={size}
+      className="inline-block shrink-0 object-contain"
+      style={{ height: size }}
+      unoptimized
+    />
   );
 }

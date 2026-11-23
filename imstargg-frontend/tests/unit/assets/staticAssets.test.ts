@@ -43,6 +43,13 @@ describe("정적 이미지", () => {
     expect(missing).toEqual([]);
   });
 
+  it("경쟁전 22단계의 배지 파일이 모두 있다", () => {
+    const leagues = ["bronze", "silver", "gold", "diamond", "mythic", "legendary", "masters"];
+    const ranks = [...leagues.flatMap((league) => [1, 2, 3].map((tier) => `${league}_${tier}`)), "pro"];
+
+    expect(ranks.filter((rank) => !existsSync(join(ROOT, "public/assets/ranked", `${rank}.png`)))).toEqual([]);
+  });
+
   it("옛 png 를 가리키는 곳이 없다", () => {
     const stale = [...referencedAssets().keys()].filter((path) =>
       ["/assets/icon_trophy.png", "/assets/icon_club_league_masters.png"].includes(path),
