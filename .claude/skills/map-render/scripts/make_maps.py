@@ -252,10 +252,6 @@ def build(args, stage, work):
                           environment=layout["environment"], gridHash=digest, source=source,
                           version=version, issues=issues)
             job = {"layout": str(stage / relative), "output": str(work / f"{event_id}.webp")}
-            if args.references:
-                reference = args.references / "event" / "map" / f"{event_id}.png"
-                if reference.is_file():
-                    job["reference"] = str(reference.resolve())
             jobs.append(job)
         except (ValueError, IndexError, KeyError, TypeError, OSError) as error:
             record.update(status="error", issues=[{"kind": "input-error", "reason": str(error)}])
@@ -293,12 +289,9 @@ def main():
     parser.add_argument("--provenance", type=Path)
     parser.add_argument("--checks", type=Path)
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--references", type=Path, help="Local asset-collect directory of Brawlify PNGs for visual palette selection")
     parser.add_argument("--id", type=int, action="append")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if args.references and not (args.references / "event" / "map").is_dir():
-        parser.error("--references must contain event/map/")
     if bool(args.data) != bool(args.provenance) or not (args.data or args.screenshots):
         parser.error("Supply --data and --provenance together, or --screenshots")
     out = args.out.resolve()

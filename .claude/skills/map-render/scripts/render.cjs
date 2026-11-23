@@ -123,8 +123,8 @@ function addGoalBacks(overlays, grid, symbols) {
 
 // Brawlify's regular pitch has one illustrated goal at each end. Its posts are
 // wider than the respawn anchors; these drawing offsets do not move the anchors.
-function standardGoals(layout, style, w, h) {
-  if (layout.sourceType !== 'game-csv' || style.referenceFamily !== 'regular') return [];
+function standardGoals(layout, w, h) {
+  if (layout.sourceType !== 'game-csv') return [];
   const horizontal = w === 21 && h === 33 && [5,45].includes(layout.modeId);
   const vertical = w === 60 && h === 60 && layout.modeId === 32;
   if (!horizontal && !vertical) return [];
@@ -160,7 +160,7 @@ function objectLayer(points, goals, flagged, occupied, width, height, size, appe
   points.sort((a,b) => Number(b.kind==='zone') - Number(a.kind==='zone') || a.y-b.y || a.x-b.x);
   for (const o of points) {
     const scale = o.drawScale ?? 1;
-    stamp(objectArt(o,0,appearance.theme,appearance.referenceFamily), o.x*24 + (1-scale)*12, o.y*24 + (1-scale)*12, scale);
+    stamp(objectArt(o,0,appearance.theme), o.x*24 + (1-scale)*12, o.y*24 + (1-scale)*12, scale);
   }
   for (const goal of goals) stamp(goalBanner(goal),goal.x*24,goal.y*24);
   for (const index of flagged) {
@@ -170,7 +170,7 @@ function objectLayer(points, goals, flagged, occupied, width, height, size, appe
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width*size}" height="${height*size}" viewBox="0 0 ${width*24} ${height*24}"><defs>${defs.join('')}</defs>${placed.join('')}</svg>`);
 }
 
-async function render(layout, output, reference) {
+async function render(layout, output) {
   const { rows, legend, id } = layout;
   const { width, height, size } = gridDimensions(rows);
   const overlays = new Map(), flagged = new Set();
@@ -182,12 +182,10 @@ async function render(layout, output, reference) {
       if (inside(x, y)) flagged.add(y * width + x);
     }
   }
-  const style = await appearance(layout, themesById.get(Number(layout.modeId)) ?? 'courtyard', reference);
+  const style = appearance(layout, themesById.get(Number(layout.modeId)) ?? 'courtyard');
   const theme = style.theme;
   const floorColors = style.floor;
-  const borderless = style.referenceFamily === 'borderless';
-  const regular = style.referenceFamily === 'regular';
-  const hasClouds = !borderless && layout.sourceType === 'game-csv' && layout.legend?.x === 'damage';
+  const hasClouds = layout.sourceType === 'game-csv' && layout.legend?.x === 'damage';
   const plume = hasClouds ? damageCloud() : '';
   function cloudsAt(x, y) {
     let mask = 0;
@@ -201,7 +199,7 @@ async function render(layout, output, reference) {
     const cloud = dx => `<g transform="translate(${dx*24} ${dy})">${plume}</g>`;
     return (mask & 1 ? cloud(-1) : '') + (mask & 2 ? cloud(0) : tile) + (mask & 4 ? cloud(1) : '');
   }
-  const banners = standardGoals(layout, style, width, height);
+  const banners = standardGoals(layout, width, height);
   if (!themesById.has(Number(layout.modeId))) issues.push({ kind: 'unknown-mode-theme', reason: `Unregistered mode ${layout.modeId}` });
   function problem(x, y, kind, reason) {
     issues.push({ x, y, kind, reason });
@@ -226,7 +224,7 @@ async function render(layout, output, reference) {
     });
     // The regular field crops a decorative border tile on either side. A
     // horizontal fence running into that border continues at its low height.
-    if (regular && layout.sourceType === 'game-csv' && style === 'fence') {
+    if (layout.sourceType === 'game-csv' && style === 'fence') {
       if (x === 0 && row[1] === style) mask &= ~8;
       if (x === width - 1 && row[x - 1] === style) mask &= ~2;
     }
@@ -238,7 +236,7 @@ async function render(layout, output, reference) {
   function raised(surface, dy) {
     const { style, mask, variant, symbol, lift } = surface;
     const art = terrainArt(style, theme, mask, variant, symbol, 0, 0, true);
-    const top = borderless ? dy : dy - lift;
+    const top = dy - lift;
     return `<g transform="translate(0 ${top}) scale(1 ${(24 + lift) / 24})">${art}</g>`;
   }
   for (const o of objects) {
@@ -286,9 +284,8 @@ async function render(layout, output, reference) {
         }
         continue;
       }
-      const shiftedPad = borderless && (o.kind === 'jump' || o.kind === 'teleport') ? 1 : 0;
-      const point = { ...o, mode:layout.mode, x:x + (o.drawOffset?.x ?? 0) + shiftedPad,
-        y:y + (o.drawOffset?.y ?? 0) + shiftedPad, drawScale:onGoal && o.kind === 'respawn' ? .5 : 1 };
+      const point = { ...o, mode:layout.mode, x:x + (o.drawOffset?.x ?? 0),
+        y:y + (o.drawOffset?.y ?? 0), drawScale:onGoal && o.kind === 'respawn' ? .5 : 1 };
       if (floorKinds.has(o.kind)) floors.push(point);
       else {
         if (o.kind === 'gift-base') floors.push({ ...point, kind:'gift-base-area' });
@@ -313,7 +310,7 @@ async function render(layout, output, reference) {
     }
   }
   const cells = [], fronts = [], missing = new Map();
-  const crateArt = crateRows.size ? objectArt({kind:'crate-spawn'},0,theme,style.referenceFamily) : '';
+  const crateArt = crateRows.size ? objectArt({kind:'crate-spawn'},0,theme) : '';
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x, surface = surfaces[y][x];
@@ -321,12 +318,12 @@ async function render(layout, output, reference) {
       const floorBand = (x + y) % 2;
       const north = surfaces[y - 1]?.[x];
       const shadow = !lift && north?.lift ? north.style : '';
-      const neighbor = borderless ? north : surfaces[y + 1]?.[x];
+      const neighbor = surfaces[y + 1]?.[x];
       const overhang = neighbor?.lift ? neighbor : null;
       const objects = overlays.get(i) ?? [], crates = crateRows.get(i) ?? [];
       const split = Boolean(covered[i]);
       const clouds = cloudsAt(x,y), southernClouds = cloudsAt(x,y+1);
-      const key = JSON.stringify([theme, floorColors, borderless, size, surface, floorBand, shadow, overhang, objects, crates, split, clouds, southernClouds]);
+      const key = JSON.stringify([theme, floorColors, size, surface, floorBand, shadow, overhang, objects, crates, split, clouds, southernClouds]);
       const frontKey = split ? 'front' + key : null;
       cells[i] = key;
       if (split) fronts[i] = frontKey;
@@ -337,16 +334,14 @@ async function render(layout, output, reference) {
         const ground = lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
           : terrainArt(style, theme, mask, variant, symbol, floorBand, 0, false, floorColors);
         const own = lift ? raised(surface, 0) : coverFlat ? terrainArt(style,theme,mask,variant,symbol,floorBand,0,true) : '';
-        const next = overhang ? raised(overhang, borderless ? -24 : 24) : '';
-        const shade = borderless && shadow ? `<g transform="translate(0 12)">${groundShadow(shadow)}</g>` : groundShadow(shadow);
+        const next = overhang ? raised(overhang, 24) : '';
+        const shade = groundShadow(shadow);
         const crate = dy => crates.includes(dy) ? `<g transform="translate(0 ${dy*24})">${crateArt}</g>` : '';
         // A standing crate belongs to its anchor row, not the last overlay:
         // it covers northern terrain, and southern terrain covers its lower face.
         // Below its anchor cell this crate sprite contains only its cast shadow.
         const northCrate = split ? '' : crate(-1);
-        const terrain = borderless
-          ? next + northCrate + own + crate(0) + crate(1)
-          : northCrate + paintRow(own, clouds, 0) + crate(0) + paintRow(next, southernClouds, 24) + crate(1);
+        const terrain = northCrate + paintRow(own, clouds, 0) + crate(0) + paintRow(next, southernClouds, 24) + crate(1);
         const front = terrain + icons.join('');
         missing.set(key, { key, svg:ground + shade + (split ? crate(-1) : front) });
         if (split) missing.set(frontKey,{key:frontKey,svg:front,alpha:true});
@@ -378,9 +373,11 @@ async function main() {
   if (process.argv.length !== 3) throw Error('Usage: node render.cjs JOBS.json');
   const jobs = JSON.parse(await fs.readFile(process.argv[2], 'utf8'));
   if (!Array.isArray(jobs)) throw Error('Jobs must be an array of {layout, output}');
-  for (const { layout, output, reference } of jobs) {
+  for (const job of jobs) {
+    const { layout, output } = job;
     try {
-      const result = await render(JSON.parse(await fs.readFile(layout, 'utf8')), output, reference);
+      if ('reference' in job) throw Error('Unknown job field reference');
+      const result = await render(JSON.parse(await fs.readFile(layout, 'utf8')), output);
       console.log(JSON.stringify(result));
     } catch (error) {
       console.log(JSON.stringify({ layout, output, error: error.message }));

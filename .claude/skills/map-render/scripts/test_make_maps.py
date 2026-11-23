@@ -117,7 +117,7 @@ class MissingBaseThemeTest(unittest.TestCase):
             inventory.write_text(json.dumps([{"id": 1, "modeId": 0, "mapName": "A"},
                                              {"id": 2, "modeId": 0, "mapName": "B"}]))
             args = types.SimpleNamespace(inventory=inventory, id=None, checks=None, data=root, provenance=root,
-                                         screenshots=None, references=None)
+                                         screenshots=None)
             stage, work = root / "stage", root / "work"
             stage.mkdir()
             work.mkdir()

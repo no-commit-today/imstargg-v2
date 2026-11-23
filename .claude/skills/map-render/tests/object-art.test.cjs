@@ -36,12 +36,6 @@ test('the Bounty pickup has six blue tips and lit facets above its shadow', asyn
   const upperLeft = at(-120, 7), right = at(0, 7), lowerRight = at(60, 7);
   assert.ok(upperLeft[1] > right[1] + 18 && right[1] > lowerRight[1] + 30, 'light upper-left and dark lower-right facets');
   assert.ok(pixel(12, 19)[3] > 0 && pixel(12, 19)[3] < 100, 'translucent ground shadow');
-  const regular = await bounds(art);
-  const borderless = await bounds(objectArt({kind:'bounty-star'}, 0, 'canyon', 'borderless'));
-  for (let i = 0; i < 4; i++) {
-    assert.ok(Math.abs(borderless[i] - regular[i] - (i % 2 ? 21.7 : 3.6)) < 1,
-      'the borderless export shifts the star and its shadow together');
-  }
 });
 
 async function bounds(art) {
@@ -136,22 +130,21 @@ test('all eight jump directions and all four teleporter channels remain distinct
   }
 });
 
-test('classic hockey and mine artwork follows the identified reference family and theme', () => {
+test('hockey and mine artwork follows the theme', () => {
   const puck = { kind: 'puck' }, mine = { kind: 'gem-mine' };
-  assert.notEqual(objectArt(puck, 0, 'glacier', 'regular'), objectArt(puck, 0, 'glacier', 'other'));
-  assert.notEqual(objectArt(puck, 0, 'glacier', 'regular'), objectArt({ kind: 'ball' }, 0, 'glacier', 'regular'));
+  assert.notEqual(objectArt(puck, 0, 'glacier'), objectArt({ kind: 'ball' }, 0, 'glacier'));
   const themes = ['canyon', 'arcade', 'neon', 'temple'];
-  assert.equal(new Set(themes.map(theme => objectArt(mine, 0, theme, 'regular'))).size, themes.length);
+  assert.equal(new Set(themes.map(theme => objectArt(mine, 0, theme))).size, themes.length);
 });
 
-test('regular boss signs and bomb pickups retain their mode-specific footprint', async () => {
+test('boss signs and bomb pickups retain their mode-specific footprint', async () => {
   const boss = { kind: 'boss-spawn', team: 'red' };
-  const skull = await bounds(objectArt({ ...boss, mode: 'BigGame' }, 0, 'canyon', 'regular'));
-  const robot = await bounds(objectArt({ ...boss, mode: 'BossFight' }, 0, 'badlands', 'regular'));
-  const takedown = await bounds(objectArt({ ...boss, mode: 'Takedown' }, 0, 'badlands', 'regular'));
+  const skull = await bounds(objectArt({ ...boss, mode: 'BigGame' }, 0, 'canyon'));
+  const robot = await bounds(objectArt({ ...boss, mode: 'BossFight' }, 0, 'badlands'));
+  const takedown = await bounds(objectArt({ ...boss, mode: 'Takedown' }, 0, 'badlands'));
   assert.ok(robot[2] - robot[0] > skull[2] - skull[0] + 30);
   assert.deepEqual(takedown, robot.map(v => v - 24));
-  const bomb = await bounds(objectArt({ kind: 'bomb' }, 0, 'scrapyard', 'regular'));
+  const bomb = await bounds(objectArt({ kind: 'bomb' }, 0, 'scrapyard'));
   assert.ok(bomb[1] < -7 && bomb[2] > 23);
 });
 

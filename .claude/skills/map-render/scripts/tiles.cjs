@@ -172,20 +172,13 @@ function safeArt() {
     + line('M-6 .4q1.2-1.4 5-1.5h23.4m5.4 4.7q3.2 3.3 1 9m3.1-7.9q2.9.2 4 1.7', '#91b5f0', 1.1);
 }
 
-function ballArt(kind, referenceFamily) {
-  const amberPuck = kind === 'puck' && referenceFamily === 'regular';
-  if (kind === 'puck' && !amberPuck) {
-    return oval(12, 21, 14.7, 5.8, '#293847', .28)
-      + p('M-3 4.5C-1-5.3 25-5.3 27 4.5v10.7C24.4 26.5-.9 26.5-3 15.2Z', '#293746', '#25303a', 1.7)
-      + oval(12, 5.6, 14.6, 7.8, '#60748a') + oval(12, 5.6, 11.3, 5.4, '#405567')
-      + line('M1.5 4.3Q5.3-.8 14.2-.7M.1 13.8v2.4m3-1.4v2.5m18-.8 1.3-2.2', '#899aa6', 1.2);
-  }
-  const football = kind === 'ball' || amberPuck, cy = football ? 8.3 : 18.4;
+function ballArt(kind) {
+  const football = kind === 'ball' || kind === 'puck', cy = football ? 8.3 : 18.4;
   const [rim, dark, face] = { ball: ['#3c2c21', '#aa622f', '#c97931'], puck: ['#3c2d23', '#a76121', '#c37c1d'],
     'basket-ball': ['#352d27', '#aa662d', '#ca892e'],
     volleyball: ['#38352f', '#7799a6', '#cfdeed'], 'paint-ball': ['#483b60', '#724f99', '#a77bc6'] }[kind];
   let seams;
-  if (football) seams = line('M-1.4 6q8.6-10.7 25-2.1M.9 11.2q6.6 12.3 20.8 4.9', amberPuck ? '#ae681f' : '#b66b32', 1.7)
+  if (football) seams = line('M-1.4 6q8.6-10.7 25-2.1M.9 11.2q6.6 12.3 20.8 4.9', kind === 'puck' ? '#ae681f' : '#b66b32', 1.7)
     + box(7.8,-4.8,8.4,13.9,'#7c4f2e',1.4) + box(9,-3.9,6.1,11.5,'#bc9d80',1)
     + box(9.1,-3.8,5.9,3.4,'#e1c4a7',.8);
   else if (kind === 'basket-ball') seams = line('M12 3.8v28.4M-1.5 17.8q13.5 5.2 27 0M1.6 8.9q9.5 18.4 21 .1M1.9 27.6q10-12.1 20.7.5', '#815220', 1.15);
@@ -196,7 +189,7 @@ function ballArt(kind, referenceFamily) {
     + oval(12, cy-2.3, 13.6, 11.6, face) + seams;
 }
 
-function bountyStar(referenceFamily) {
+function bountyStar() {
   // Alternating tips and notches. Each face runs from two tips to the same centre.
   const rim = [[12,-19.7], [17.4,-14.3], [25,-12], [23,-5], [25,2.1], [17.4,4.4],
     [12,10], [6.6,4.4], [-1,2.1], [1,-5], [-1,-12], [6.6,-14.3]];
@@ -206,7 +199,7 @@ function bountyStar(referenceFamily) {
     p(`M12 -5L${rim[2*i]} ${rim[2*i+1]} ${rim[(2*i+2) % rim.length]}Z`, shade)).join('');
   const art = oval(12, 18.8, 12, 11.7, '#0a1728', .21) + p(outline, shades[0]) + faces
     + p(outline, 'none', '#0552cd', 2.8);
-  return referenceFamily === 'borderless' ? `<g transform="translate(3.6 21.7)">${art}</g>` : art;
+  return art;
 }
 
 function basketSide(team) {
@@ -240,7 +233,7 @@ function exitPortal() {
     + p(octagon(18.4,9),'#ed9711','#252e45',2) + grate;
 }
 
-function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode }, variant = 0, theme, referenceFamily) {
+function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode }, variant = 0, theme) {
   const paint = teamPaint[team] || teamPaint.neutral;
   const { color, light } = paint;
   if (kind === 'unknown') return reviewMark();
@@ -254,7 +247,7 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
   if (kind === 'goal' || kind === 'goal-back') return goalArt(axis, end, paint, back, kind === 'goal-back', edge);
   if (kind === 'gem-mine') return gemMine(theme);
   if (kind === 'safe') return safeArt();
-  if (ballTypes.includes(kind)) return ballArt(kind, referenceFamily);
+  if (ballTypes.includes(kind)) return ballArt(kind);
   if (kind === 'zone') return oval(12, 12, 82.4, 82.4, '#0087dd', .53)
     + '<circle cx="12" cy="12" r="51.4" fill="none" stroke="#acc6d7" stroke-width="26.6" opacity=".33"/>'
     + '<circle cx="12" cy="12" r="82.3" fill="none" stroke="#59b8fa" stroke-width="3.4"/>';
@@ -279,7 +272,7 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
     + box(8.5, 5.5, 29, 28.5, '#2c476d', 1.2)
     + `<g transform="rotate(${directions[direction] ?? 0} 22.8 20.6)">`
     + p('m22.8 7.7 12.4 13.1H29v12.4H16.7V20.8h-6.3Z', '#ffc124', '#1b2e45', 1.7) + '</g>';
-  if (kind === 'bounty-star') return bountyStar(referenceFamily);
+  if (kind === 'bounty-star') return bountyStar();
   if (kind === 'crate-spawn') return box(.6, 1.7, 23.2, 26.4, '#844c3355', .7)
     + box(.4, -11.7, 23.1, 35.2, '#a24823', .7)
     + box(2.4, -9.5, 19.3, 12.6, '#f78b42') + box(2.3, 5.5, 19.4, 15.8, '#d6632b')
@@ -345,7 +338,7 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
       + oval(.3,-34.9,9.5,11.6,paint.shadow) + oval(.3,-40.4,8.7,8.9,'#466695')
       + oval(-.7,-42.1,6.9,6.8,'#77a7da') + line('M16 46l2.3 4m4-7.8 2.1 4m4.4-8.1 2 3.8','#34394a',3.6);
   }
-  if (kind === 'bomb' && referenceFamily === 'regular') {
+  if (kind === 'bomb') {
     const casing = box(-7.3, -4, 14.6, 20.5, '#222a54', 4.2)
       + box(-5.6, -.6, 11.2, 15, '#6983c8', 3)
       + box(-5.4, 8.7, 10.8, 3.7, '#44569d', 1.4)
@@ -355,16 +348,12 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
     return oval(11.3, 14.7, 10.2, 7.5, '#18152d', .42)
       + `<g transform="translate(10.2 2.9) rotate(-42)">${casing}</g>`;
   }
-  if (kind === 'bomb') return shadow(12.7, 20, 7.6, 2.6) + circle(11, 14.2, 7.1, ink) + circle(10.4, 13, 5.5, '#5c6672')
-    + box(9, 5.6, 4.8, 3.2, '#9b7856', .8) + line('M11.5 5.8q1.8-4.8 5.3-2.9', '#d9af76', 1.4)
-    + p('m17.1 1 .7 1.3 2.2-.2-.9 1.6.7 1.6-1.7-.4-1.2 1.1-.2-1.8-1.2-1 1.6-.2Z', '#ffbd51');
   if (kind === 'heal') {
-    const classic = referenceFamily === 'regular';
     const pad = box(.1, -2.9, 46.2, 43.6, '#1d3053', 10.4)
       + box(2.7, -.5, 41, 37.6, '#667397', 8.1)
-      + box(5.3, 1.8, 35.9, 33.4, classic ? '#539a02' : '#62a11a', 6.4)
+      + box(5.3, 1.8, 35.9, 33.4, '#539a02', 6.4)
       + p('M18.3 8h10.9v8.3h8v11h-8v8.3H18.3v-8.3h-8v-11h8Z', '#0b5811', '#75a636', 1.2);
-    return classic ? `<g transform="translate(0 -.25) scale(1 1.14)">${pad}</g>` : pad;
+    return `<g transform="translate(0 -.25) scale(1 1.14)">${pad}</g>`;
   }
   if (kind === 'plate') return shadow(12.4,31.6,22.3,6.5)
     + box(-11.5,-10.8,47.4,46.8,'#423521',5.4) + box(-10.2,-12.1,44.8,43.6,'#574a2e',5.1)
@@ -393,7 +382,7 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
         + p('m29-25.8 9.8-25.3 11.5 7.1-15.2 18.8Zm12 8.6 12.1-10.7 4.2 9.8-14.2 5.7Z', enamel, crimson, 2.2)
         + '</g>';
       // The classic Takedown sign sits up and left of its logical pickup-code anchor.
-      return mode === 'Takedown' && referenceFamily === 'regular' ? `<g transform="translate(-24 -24)">${robot}</g>` : robot;
+      return mode === 'Takedown' ? `<g transform="translate(-24 -24)">${robot}</g>` : robot;
     }
     const bone = '#fffdf7', rim = '#403e34';
     return oval(12, 0, 47.6, 47.6, '#594c3c', .36)

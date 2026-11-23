@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 
 const commands = path.join(__dirname, '../scripts');
 
-async function run(t, fixtures, references = []) {
+async function run(t, fixtures) {
   const dir = await mkdtemp(path.join(tmpdir(), 'map-render-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const jobs = [];
@@ -15,7 +15,7 @@ async function run(t, fixtures, references = []) {
     const layout = path.join(dir, `${i}.json`);
     const output = path.join(dir, 'webp', `${i}.webp`);
     await writeFile(layout, JSON.stringify({ id: i, modeId: 0, objects: [], issues: [], ...item }));
-    jobs.push({ layout, output, reference: references[i] });
+    jobs.push({ layout, output });
   }
   const list = path.join(dir, 'jobs.json');
   await writeFile(list, JSON.stringify(jobs));
@@ -208,22 +208,6 @@ test('raised props rise above their footprint and keep the marker in the adjacen
   assert.ok(tile(a, 0, 0).equals(tile(b, 0, 0)), 'unrelated lane remains unchanged');
 });
 
-test('borderless reference props start at their logical row and extend toward the next row', async t => {
-  const sharp = require(path.join(commands, 'sharp.cjs'));
-  const dir = await mkdtemp(path.join(tmpdir(), 'map-projection-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const ref = path.join(dir, 'source.png');
-  await sharp({ create: { width:932, height:1463, channels:3, background:'#505960' } }).png().toFile(ref);
-  const rows = Array(33).fill('.'.repeat(21));
-  const base = { modeId:2, environment:'Default', sourceType:'game-csv', rows, legend:{'.':'ground',Y:'crate'} };
-  const crate = {...base, rows: rows.map((row,y) => y===5 ? '.....Y'+'.'.repeat(15) : row)};
-  const { jobs,lines } = await run(t,[base,crate],[ref,ref]);
-  assert.equal(lines[1].appearance.referenceFamily,'borderless');
-  const [a,b]=await Promise.all(jobs.map(j=>readPixels(j.output)));
-  assert.ok(tile(a,5,4).equals(tile(b,5,4)), 'the tile above remains open');
-  assert.ok(!tile(a,5,6).equals(tile(b,5,6)), 'the lower face reaches the tile below');
-});
-
 test('rendering gradients is independent of which sprites earlier maps cached', async t => {
   const base = { sourceType:'game-csv', environment:'Default', legend:{'.':'ground',T:'wall',Y:'crate',X:'wall'} };
   const warm = { ...base, rows:['X.T.Y','..TTT','TTY..','...TT'] };
@@ -289,21 +273,14 @@ test('a regular damage cloud covers pad edges and the western wall, and the east
   assert.ok(rgb(mixed,79,91).equals(rgb(obstacles,79,91)), 'southern wall in front');
 });
 
-test('a borderless portal uses its own drawing origin and a water tile covers the overlapping part', async t => {
-  const sharp=require(path.join(commands,'sharp.cjs'));
-  const dir=await mkdtemp(path.join(tmpdir(),'portal-depth-'));
-  t.after(()=>rm(dir,{recursive:true,force:true}));
-  const ref=path.join(dir,'map.png');
-  await sharp({create:{width:932,height:1463,channels:3,background:'#a08065'}}).png().toFile(ref);
-  const rows=Array(33).fill('.'.repeat(21));
-  const base={rows,legend:{'.':'ground',W:'water'},sourceType:'game-csv',environment:'Default'};
-  const water={...base,rows:rows.map((r,y)=>y===4?'....W'+'.'.repeat(16):r)};
-  const objects=[{x:2,y:2,kind:'teleport',channel:'c'}];
-  const {jobs}=await run(t,[base,{...base,objects},water,{...water,objects}],[ref,ref,ref,ref]);
-  const [empty,pad,lake,both]=await Promise.all(jobs.map(j=>readPixels(j.output)));
-  const pixel=(p,x,y)=>{const i=(y*p.info.width+x)*3;return p.data.subarray(i,i+3)};
-  assert.ok(tile(empty,2,2).equals(tile(pad,2,2)));
-  assert.ok(!tile(empty,3,3).equals(tile(pad,3,3)));
-  assert.ok(!pixel(pad,138,138).equals(pixel(lake,138,138)));
-  assert.ok(pixel(both,138,138).equals(pixel(lake,138,138)));
+
+test('a job with a reference field is an error, not silently ignored', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'map-render-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const layout = path.join(dir, 'a.json'), list = path.join(dir, 'jobs.json');
+  await writeFile(layout, JSON.stringify({ id: 1, modeId: 0, objects: [], issues: [], rows: ['.'], legend: { '.': 'ground' } }));
+  await writeFile(list, JSON.stringify([{ layout, output: path.join(dir, 'a.webp'), reference: 'x.png' }]));
+  const child = spawnSync(process.execPath, [path.join(commands, 'render.cjs'), list], { encoding: 'utf8' });
+  assert.equal(child.status, 1);
+  assert.match(JSON.parse(child.stdout.trim()).error, /Unknown job field reference/);
 });
