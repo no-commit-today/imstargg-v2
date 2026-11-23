@@ -1,5 +1,5 @@
 import unittest
-from base_theme import permanent_themes, resolve
+from base_theme import compare, permanent_themes, resolve
 
 V = [f"{n}.1" for n in range(60, 71)]          # 11개 버전
 PERM = {"Default", "DefaultShowdown", "Mine", "IslandShowdown", "BBArena", "Rooftop", "AirHockey", "Hub"}
@@ -35,6 +35,32 @@ class BaseThemeTest(unittest.TestCase):
 
     def test_current_permanent_theme_wins_even_for_a_dedicated_mode(self):
         self.assertEqual(resolve([["60.1", "DefaultShowdown"]], "Deathmatch5v5", PERM), ("DefaultShowdown", 1))
+
+    def test_a_gap_in_history_breaks_a_permanent_run(self):
+        events = {"1": [["60.1", "Default"], ["66.1", ""], ["67.1", "Default"]]}
+        self.assertEqual(permanent_themes(events, V), set())
+
+    def test_an_event_that_disappears_does_not_keep_its_theme_alive(self):
+        events = {"1": [["60.1", "Default"], ["70.1", ""]], "2": [["60.1", "Hub"]]}
+        self.assertEqual(permanent_themes(events, V), {"Hub"})
+
+    def test_resolve_ignores_a_trailing_empty_run(self):
+        runs = [["60.1", "Hub"], ["70.1", ""]]
+        self.assertEqual(resolve(runs, "GemGrab", PERM), ("Hub", 3))
+        self.assertEqual(resolve(runs, "Arena", PERM), ("IslandShowdown", 2))
+        self.assertEqual(resolve([["70.1", ""]], "Knockout", PERM), ("Default", 4))
+
+    def test_versions_compare_by_position_not_by_text(self):
+        versions = ["99.1", "100.1"]
+        self.assertEqual(permanent_themes({"1": [["99.1", "Default"]]}, versions, 2), {"Default"})
+
+    def test_compare_reports_changed_and_added_events(self):
+        previous = {"events": {"1": {"theme": "Default"}, "2": {"theme": "Hub"}, "3": {"theme": "Mine"}}}
+        current = {"events": {"1": {"theme": "Default"}, "2": {"theme": "Mine"}, "4": {"theme": "Hub"}}}
+        self.assertEqual(compare(previous, current), {
+            "changed": [{"id": "2", "from": "Hub", "to": "Mine"}],
+            "added": [{"id": "4", "theme": "Hub"}]})
+
 
 if __name__ == "__main__":
     unittest.main()

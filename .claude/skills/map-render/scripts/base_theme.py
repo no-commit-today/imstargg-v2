@@ -23,11 +23,12 @@ OTHER_MODE_DEFAULTS = {"BrawlBall": "BBArena", "BasketBrawl": "Rooftop", "AirHoc
 def permanent_themes(events, versions, minimum=8):
     """Themes used in every one of the latest `minimum`-or-more consecutive versions, ending at the latest."""
     used = [set() for _ in versions]
+    position_of = {version: position for position, version in enumerate(versions)}
     for runs in events.values():
         for index, (start, theme) in enumerate(runs):
-            end = runs[index + 1][0] if index + 1 < len(runs) else None
-            for position, version in enumerate(versions):
-                if version >= start and (end is None or version < end) and theme:
+            end = position_of[runs[index + 1][0]] if index + 1 < len(runs) else len(versions)
+            if theme:
+                for position in range(position_of[start], end):
                     used[position].add(theme)
     candidates = set().union(*used) if used else set()
     result = set()
@@ -63,7 +64,7 @@ def mode_default(mode):
 
 def resolve(runs, mode, permanent):
     """Returns (base theme, step 1..4)."""
-    if runs and runs[-1][1] in permanent:
+    if runs and runs[-1][1] and runs[-1][1] in permanent:
         return runs[-1][1], 1
     dedicated = dedicated_theme(mode)
     if dedicated:
@@ -88,6 +89,7 @@ def read_themes(directory):
 def build_history(inventory, commit, repository=REPOSITORY):
     wanted = {str(event["id"]) for event in inventory}
     events, files = {}, {}
+    # An event missing from a version after it first appeared gets an explicit empty-theme run.
     with tempfile.TemporaryDirectory() as temp:
         for version in VERSIONS:
             directory = Path(temp) / version
@@ -97,11 +99,11 @@ def build_history(inventory, commit, repository=REPOSITORY):
                 content = response.read()
             (directory / "locations.csv").write_bytes(content)
             files[version] = hashlib.sha256(content).hexdigest()
-            for event_id, theme in read_themes(directory).items():
-                if event_id not in wanted:
-                    continue
+            present = {k: v for k, v in read_themes(directory).items() if k in wanted}
+            for event_id in present.keys() | events.keys():
                 runs = events.setdefault(event_id, [])
-                if not runs or runs[-1][1] != theme:
+                theme = present.get(event_id, "")
+                if (not runs and event_id in present) or (runs and runs[-1][1] != theme):
                     runs.append([version, theme])
     return {"versions": list(VERSIONS), "source": {"repository": repository, "commit": commit, "files": files},
             "events": dict(sorted(events.items()))}
@@ -119,7 +121,7 @@ def build_base_themes(history, directory, minimum=8):
     events = {}
     for event_id, runs in history["events"].items():
         theme, step = resolve(runs, mode_by_id[event_id], permanent)
-        events[event_id] = {"theme": theme, "step": step, "current": runs[-1][1]}
+        events[event_id] = {"theme": theme, "step": step, "current": next((t for _, t in reversed(runs) if t), "")}
     return {"gameVersion": versions[-1], "minimum": minimum, "permanent": sorted(permanent), "events": events}
 
 
