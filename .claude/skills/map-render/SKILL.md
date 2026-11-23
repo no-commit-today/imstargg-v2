@@ -7,7 +7,7 @@ description: 브롤스타즈 맵을 게임 격자 또는 사용자가 제공한 
 
 이벤트 ID로 배치를 읽고 자체 SVG로 Brawlify 일반 지도와 가까운 WebP를 만든다. 충돌·은신·득점 위치는 게임 데이터에서 읽는다. 수풀의 층, 벽의 앞면, 목표물의 크기와 기준점은 같은 좌표의 참고 이미지에서 확인한다. 이름이나 참고 PNG가 필요하면 `asset-collect`를 사용한다.
 
-지형은 `scripts/materials.cjs`, 스폰·목표물·골문은 `scripts/tiles.cjs`에서 그린다. 일반 맵은 칸당 32px, 큰 맵은 긴 쪽 최대 1600px다. 상자·수풀·금고·점프대·골문은 여러 칸에 걸쳐 보일 수 있다. 경기 구역은 맵의 첫 칸부터 마지막 칸까지 출력한다. 참고 PNG의 바깥 장식 테두리는 출력 범위에서 제외한다. 가장자리와 이어진 보이지 않는 벽(J)은 경기장 밖이라 테마의 하늘색으로 비우고, 통째로 빈 가장자리 줄은 자른다(자른 범위는 매니페스트의 `crop`에 남는다). 가장자리와 이어지지 않은 J와 물(V)은 지면과 같게 표시한다. 확인된 일반 경기장에서는 골문 그림과 연결된 부활 지점을 중복 표시하지 않는다. 실제 충돌 칸과 부활 좌표는 `layouts/{id}.json`에서 확인한다.
+지형은 `scripts/materials.cjs`, 스폰·목표물·골문은 `scripts/tiles.cjs`에서 그린다. 일반 맵은 칸당 32px, 큰 맵은 긴 쪽 최대 1600px다. 상자·수풀·금고·점프대·골문은 여러 칸에 걸쳐 보일 수 있다. 경기 구역은 맵의 첫 칸부터 마지막 칸까지 출력한다. 가장자리와 이어진 보이지 않는 벽(J)은 경기장 밖이라 테마의 하늘색으로 비우고, 통째로 빈 가장자리 줄은 자른다(자른 범위는 매니페스트의 `crop`에 남는다. 위쪽을 잘랐으면 첫 줄의 솟은 타일이 잘리지 않도록 칸 크기의 절반만큼 위 여백 `crop.headroom`을 더해 출력하며, 이미지 높이는 `crop.height`×칸 크기에 이 값을 더한 값이다). 가장자리와 이어지지 않은 J와 물(V)은 지면과 같게 표시한다. 확인된 일반 경기장에서는 골문 그림과 연결된 부활 지점을 중복 표시하지 않는다. 실제 충돌 칸과 부활 좌표는 `layouts/{id}.json`에서 확인한다.
 
 발판이 벽이나 수풀 옆에 있으면 앵커 좌표와 그림이 걸친 이웃 칸을 함께 확인한다. 점프대·텔레포터·회복 발판은 바닥 그림자 위에 놓이며 앞줄 지형이 그 위를 가린다. 파워 큐브 상자는 선 줄에 따라 뒷줄 수풀을 가리고 앞줄 수풀에 가려진다. 핫존 점령 원과 팀 스폰은 지형 위의 표식으로 표시한다.
 
@@ -27,7 +27,23 @@ python3 -B "$skill/make_maps.py" \
 
 `--id`를 반복하면 여러 맵을 선택할 수 있다. 생략하면 인벤토리 전체를 처리한다. 인벤토리는 서비스에 등록된 이벤트 목록을 사용한다. 최소 형식은 `[{"id":15000007,"modeId":0,"mapName":"Hard Rock Mine"}]`이다. `modeId`는 서비스의 숫자 ID다. 맵 이름이 같아도 이벤트 ID가 다르면 별개로 처리한다.
 
-외형은 `references/base-themes.json`의 기본 테마로 정한다. 현재 시즌 테마(`environment`)가 바뀌어도 바닥·수풀·상자의 색은 기본 테마를 따르고, 레이아웃의 `themeArt`에 있는 미리보기 바닥색이 바닥의 두 색을 정한다. 참고 PNG는 외형을 고르는 데 쓰지 않으며 `--references` 옵션과 작업 파일의 `reference` 칸은 없다(`reference` 칸이 있으면 오류다). 이 파일에 없는 이벤트는 `missing-base-theme`으로 나온다. 새 맵이나 새 게임 버전이 생기면 `base_theme.py history` → `resolve --previous`를 돌려 달라진 맵을 찾아 사용자에게 보고한다. 새 버전은 `VERSIONS` 끝에 그 버전의 가장 높은 부 버전 하나를 더한다. 스크린샷으로만 읽은 맵은 기본 테마가 없어 모드로 외형을 정한다. `--checks`에 기록하는 독립 출처 검증은 별도로 적용한다.
+외형은 `references/base-themes.json`의 기본 테마로 정한다. 현재 시즌 테마(`environment`)가 바뀌어도 바닥·수풀·상자의 색은 기본 테마를 따르고, 레이아웃의 `themeArt`에 있는 미리보기 바닥색이 바닥의 두 색을 정한다. 참고 PNG는 외형을 고르는 데 쓰지 않으며 `--references` 옵션과 작업 파일의 `reference` 칸은 없다(`reference` 칸이 있으면 오류다). 이 파일에 없는 이벤트는 `missing-base-theme`으로 나온다. 새 맵이나 새 게임 버전이 생기면 아래 순서로 기본 테마를 다시 계산해 달라진 맵을 찾는다.
+
+```sh
+python3 -B .claude/skills/map-render/scripts/base_theme.py history --inventory <등록된 전체 인벤토리> \
+  --out .claude/skills/map-render/references/theme-history.json [--commit <새 버전이 든 커밋>]
+cp .claude/skills/map-render/references/base-themes.json /tmp/base-themes.previous.json
+python3 -B .claude/skills/map-render/scripts/base_theme.py resolve --history .claude/skills/map-render/references/theme-history.json \
+  --data <VERSIONS의 마지막 버전의 CSV 폴더> --out .claude/skills/map-render/references/base-themes.json \
+  --previous /tmp/base-themes.previous.json
+```
+
+- 인벤토리는 등록된 전체 목록이어야 한다. 상시 테마는 모든 이벤트의 이력으로 정해지므로 일부만 주면 결과가 달라진다.
+- `--data`는 `VERSIONS`의 마지막 버전의 CSV 폴더다.
+- 새 버전은 `VERSIONS` 끝에 그 버전의 가장 높은 부 버전 하나를 더하고, 그 버전이 든 업스트림 커밋을 `--commit`으로 준다. 기본 커밋에는 더 새 폴더가 없다.
+- `resolve`가 출력하는 `changed`·`added`·`removed`를 사용자에게 보고한다.
+
+스크린샷으로만 읽은 맵은 기본 테마가 없어 모드로 외형을 정하며, `missing-base-theme` 이슈로 검토 대상이 된다. `--checks`에 기록하는 독립 출처 검증은 별도로 적용한다.
 
 ## 외형 변경 검증
 
