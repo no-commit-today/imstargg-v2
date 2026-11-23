@@ -156,3 +156,41 @@ test('both pairs of spikes stand over visible floor at their tips', async () => 
     assert.notDeepEqual(pixel(trap, 17, y), pixel(floor, 17, y));
   }
 });
+
+const dominant = (bytes) => {                      // 바닥이 아닌 픽셀의 평균색
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < bytes.length; i += 3) { r += bytes[i]; g += bytes[i + 1]; b += bytes[i + 2]; n++; }
+  return [r / n, g / n, b / n];
+};
+
+test('air hockey grass is pink and its blocks are blue with a red rim', async () => {
+  const [r, g, b] = dominant(await tile('bush', 'glacier', 0));
+  assert.ok(r > b && b > g && r > 170, 'pink grass');
+  const wall = await tile('wall', 'glacier', 15, 0, 'X');
+  const [wr, wg, wb] = pixel(wall, 12, 6);                       // 윗면
+  assert.ok(wb > wr + 40 && wb > wg, 'blue top');
+  const [er, eg, eb] = pixel(wall, 1, 6);                        // 테
+  assert.ok(er > eb + 60 && er > eg + 60, 'red rim');
+});
+
+test('air hockey crates are cones, not wooden boxes', async () => {
+  assert.notDeepEqual(await tile('crate', 'glacier', 15), await tile('crate', 'canyon', 15));
+  const [r, g, b] = pixel(await tile('crate', 'glacier', 15), 6, 12);
+  assert.ok(r > g + 30 && b > g + 20, 'purple cone');
+});
+
+test('rooftop seats and barrels are purple and blue, and the fence is a solid box', async () => {
+  const [sr, sg, sb] = dominant(await tile('crate', 'rooftop', 15));
+  assert.ok(sb > sr && sb > sg + 30, 'purple-blue seat');
+  const [br, bg, bb] = dominant(await tile('barrel', 'rooftop', 15));
+  assert.ok(bb > br + 20 && bb > bg, 'blue barrel');
+  const fence = await tile('fence', 'rooftop', 15);
+  const floor = await tile('ground', 'rooftop', 15);
+  let covered = 0;
+  for (let i = 0; i < fence.length; i += 3) if (fence[i] !== floor[i] || fence[i + 1] !== floor[i + 1] || fence[i + 2] !== floor[i + 2]) covered++;
+  assert.ok(covered > 24 * 24 * 0.6, 'the fence covers most of its cell');
+});
+
+test('the pink hub look keeps its low rail', async () => {
+  assert.notDeepEqual(await tile('fence', 'rooftopPink', 15), await tile('fence', 'rooftop', 15));
+});

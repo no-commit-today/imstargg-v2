@@ -24,7 +24,7 @@ const themes = {
   stadium: { floor: pitch, grass: green },
   stadiumModern: { floor: pitch, grass: green },
   mine: { floor: ['#5b4150','#604454'], grass: teal },
-  glacier: { floor: ['#7caddf','#83b6eb'], grass: ['#a0b8ff','#6388f4','#3464e4','#2948ad'] },
+  glacier: { floor: ['#7caddf','#83b6eb'], grass: ['#f08c9e','#df6d83','#c2485e','#953046'] },
   mortuary: { floor: ['#46314e','#4a3452'], grass: cyan },
   scrapyard: { floor: ['#2e284b','#302a4f'], grass: teal },
   factory: { floor: ['#79324f','#7f3553'], grass: gold },
@@ -52,10 +52,17 @@ function bushes(colors, regrowing) {
   return art;
 }
 
+// Air hockey blocks stand apart: a blue top inside a red rim, and a blue panel on the red front.
+function hockeyBlock() {
+  return gradient('hockeyIce', [[0,'#2c8cf8'],[100,'#0b54cf']])
+    + rect(0,0,24,36,'#6a1d33',3.4) + rect(.9,.9,22.2,34.2,'#a92836',2.8)
+    + rect(.9,.9,22.2,22,'#c0303c',2.8) + rect(1.6,1.5,20.8,2,'#df5a65',1)
+    + rect(3.7,3.6,16.6,16.6,'url(#hockeyIce)',1.6) + rect(3.7,3.6,16.6,1.4,'#4aa2ff',.7)
+    + rect(.9,22.4,22.2,1.1,'#7d1f30') + rect(5.4,25.6,13.2,6,'#1462da',1.3);
+}
+
 function rock(theme) {
-  if (theme === 'glacier') return rect(0,0,24,36,'#0a385c')
-    + rect(2.5,2.2,19,22,'#227cc2',2) + rect(2.5,2.2,19,17,'#0cd0fc',2)
-    + rect(4.8,4.6,14.4,12.5,'#23a0f3',1) + line('M4.8 31h14.5','#165278',1.2);
+  if (theme === 'glacier') return hockeyBlock();
   if (theme === 'arcade' || theme === 'stadiumModern' || theme === 'temple') {
     return rect(.3,.1,23.4,35.6,'#19376b',4) + rect(2.2,2.1,19.6,29.9,'#5566ae',3)
       + rect(2.3,2.4,19.4,20.5,theme === 'temple' ? '#6e78b8' : '#a19ae9',3)
@@ -135,6 +142,15 @@ function crystals() {
     + path('m8.6 33.2 2.4-8.8 1.6-2.9 3.4 11.7Z','#df2af6');
 }
 
+// A navy booth with a light lid and four dark window panes on its front.
+function rooftopBooth() {
+  let art = rect(.3,.3,23.4,35.4,'#1d2c63',2.4) + rect(1.9,1.9,20.2,31.6,'#4352a0',1.8)
+    + rect(1.9,1.9,20.2,5.4,'#8599d6',1.6) + rect(2.4,7.6,19.2,2.6,'#a2b2ec')
+    + rect(1.9,28.4,20.2,5.1,'#20346a',1.2);
+  for (const [x, y] of [[4.6,12],[12.6,12],[4.6,19.6],[12.6,19.6]]) art += rect(x,y,6.8,6.6,'#1e2850',.8);
+  return art;
+}
+
 function cactus() {
   const art = gradient('cactusSkin', [[0,'#69c183'],[34,'#369953'],[75,'#269030'],[100,'#257928']],true)
     + oval(12,20.8,10.8,14.1,'#185c13') + oval(12,20.3,8.7,11.9,'url(#cactusSkin)')
@@ -148,7 +164,28 @@ function cactus() {
   return art;
 }
 
+// One cone per cell: a dark outline, a mauve body lit at its tip and a blue core.
+function hockeyCone() {
+  return path('M12 1.6Q8 4.2 5.4 11.4L2.2 30.4q-.6 4.4 3.4 4.4h12.8q4 0 3.4-4.4L18.6 11.4Q16 4.2 12 1.6Z','#45233f')
+    + path('M12 3.4Q9 5.6 6.8 11.8L3.9 30.2q-.3 2.8 2.2 2.8h11.8q2.5 0 2.2-2.8L17.2 11.8Q15 5.6 12 3.4Z','#a35c8c')
+    + path('M12 3.4Q9.6 5.2 7.8 9.6q4.2-1.8 8.4 0Q14.4 5.2 12 3.4Z','#d06c98')
+    + path('M3.9 30.2q-.3 2.8 2.2 2.8h11.8q2.5 0 2.2-2.8l-.3-2.2q-7.8 2.2-15.6 0Z','#93355c')
+    + path('M12 6.4q-1.4 0-2.2 2.6L6.2 29.4h11.6L14.2 9q-.8-2.6-2.2-2.6Z','#7d5cb2')
+    + path('M12 9q-1.1 0-1.7 2.2L7.6 28.4h8.8l-2.7-17.2Q13.1 9 12 9Z','#3f5fd0')
+    + path('M12 9q-1.1 0-1.7 2.2L8.3 24q1.7-7.2 3.7-11.6Z','#5c86ec');
+}
+
+// A navy-rimmed stadium seat: lavender back, a slot below its lip, and an orange front rail.
+function rooftopSeat() {
+  return rect(.3,.3,23.4,35.4,'#2a2963',3) + rect(1.9,1.9,20.2,31.6,'#3f40a0',2.4)
+    + rect(1.9,1.9,20.2,21.4,'#5d5fce',2.4) + rect(2.6,2.4,18.8,3.2,'#9094fb',1.4)
+    + rect(5.2,16.6,13.6,2.2,'#34337a',1) + rect(2.4,21.4,19.2,2,'#7d81e8')
+    + rect(2.4,27.4,19.2,5.4,'#7a4416',1);
+}
+
 function crate(theme) {
+  if (theme === 'glacier') return hockeyCone();
+  if (theme === 'rooftop') return rooftopSeat();
   if (theme === 'stadiumModern') return rect(.4,.3,23.2,35.1,'#864526',4) + rect(2.3,2.2,19.4,30.5,'#e9762a',3)
     + rect(2.3,2.2,19.4,18.1,'#ffac38',3) + oval(16,8,3.2,3,'#ffd28b') + rect(3.7,27,3.2,2.8,'#aa5426') + rect(17.1,27,3.2,2.8,'#aa5426');
   const colors=theme==='mortuary' ? ['#6d294b','#a93d69','#ce628a','#bb507f','#91345c','#db7499']
@@ -160,7 +197,17 @@ function crate(theme) {
     + rect(5.9,24.1,12.2,6.5,`url(#${grain})`) + rect(5.9,24.1,12.2,.8,shade);
 }
 
+// The rooftop drum stands taller than a keg: a small lid over a ribbed blue side.
+function rooftopDrum() {
+  return rect(1.2,1.4,21.6,34.2,'#22396f',10) + rect(2.8,9,18.4,25,'#485e94',8.4)
+    + path('M2.8 18.6q9.2 6.4 18.4 0v2.2q-9.2 6.2-18.4 0Zm0 6.6q9.2 6.4 18.4 0v2.2q-9.2 6.2-18.4 0Z','#5f7bbb')
+    + path('M6.4 19.6q5.6 2.6 11.2 0v1.6q-5.6 2.4-11.2 0Z','#2a2a4c') + oval(14.6,21,1.6,.8,'#b2603e')
+    + oval(12,10.4,9.6,8.4,'#2b4478') + oval(12,10,8.2,7,'#7292e2')
+    + rect(6.2,9.4,11.6,1.3,'#5672bf',.6) + oval(9.2,6.4,2.4,1.2,'#9ab2f4');
+}
+
 function barrel(theme) {
+  if (theme === 'rooftop') return rooftopDrum();
   const wood = ['#693c14','#ad6633','#d58741','#f4a06b','#595a5a'];
   const palettes = {
     stadiumModern: ['#253366','#4554ad','#6371e3','#7e8af6','#38489b'],
@@ -278,6 +325,14 @@ function templeSkullPanel() {
     + oval(12,17,3.4,2.2,'#030500');
 }
 
+// A navy rooftop box with an orange lamp on its lid and a hazard panel on its front.
+function rooftopLampBox() {
+  return rect(.4,.3,23.2,35.4,'#1f2858',2.6) + rect(2,2,20,31.6,'#314777',2)
+    + rect(2,2,20,19.8,'#8e98d2',2) + rect(4.4,4.4,15.2,15,'#5b67ad',1.4)
+    + oval(12,11.6,6,5.8,'#9a3a12') + oval(12,11.1,5,4.8,'#eb6927') + oval(10.6,9.6,1.8,1.4,'#ffa262')
+    + rect(5,24.4,14,7.4,'#c4891f',1) + path('M5 31.8 13.2 24.4h4L9 31.8Zm9.4 0 4.6-4.2v4.2Z','#3a2306');
+}
+
 function fence(kind, mask, theme) {
   if (kind === 'rope-fence') return ropeFence(mask);
   if(kind === 'solid-fence') {
@@ -285,9 +340,10 @@ function fence(kind, mask, theme) {
       + rect(.7,.6,22.6,26.9,'#274785',4) + rect(2.5,2.4,19,23,'#7490d4',3.5)
       + rect(2.6,2.5,18.8,16.3,'#b3c3e5',3.2) + oval(16.5,8.1,1.35,1.55,'#cadddf');
   }
+  if(theme === 'rooftop') return rooftopLampBox();
   // Some reference maps omit this physical barrier. Keep a low rail so the
   // continuous walking lane cannot be mistaken for open ground.
-  if(theme === 'rooftop' || theme === 'rooftopPink') {
+  if(theme === 'rooftopPink') {
     let rail = '';
     for (const [bit,x,y] of [[1,12,0],[2,24,18],[4,12,36],[8,0,18]]) {
       if (!(mask & bit)) rail += line(`M12 18L${x} ${y}`, '#b5aabc', 2);
@@ -305,7 +361,17 @@ function fence(kind, mask, theme) {
   return woodPost(.1,0,23.8,35.8,true);
 }
 
-function bumper() {
+// Air hockey bumpers are gold rings stacked into a column; the base ring shows its open front.
+function hockeyBumper() {
+  return rect(1,.6,22,35,'#6c1a31',10.6) + rect(2.4,16,19.2,18.4,'#9c2b3e',9)
+    + oval(12,26.6,7.4,3.6,'#4a3146') + path('M3 25.4q9 10.4 18 0v3.2q-9 9-18 0Z','#e6a43a')
+    + rect(2,18.4,2.4,5.4,'#f0866c',1.2) + rect(19.6,18.4,2.4,5.4,'#f0866c',1.2)
+    + oval(12,11,10,10.2,'#7d1d34') + oval(12,10.6,8.7,9,'#cb9d31') + oval(12,9.8,7.2,7.4,'#ddb244')
+    + path('M7 7.2q5-6 10 0l-.8 1.6q-4.2-4.4-8.4 0Z','#f2d27a');
+}
+
+function bumper(theme) {
+  if (theme === 'glacier') return hockeyBumper();
   return rect(.3,2.1,23.4,33.3,'#780d40',10.5) + rect(2.5,8.2,19,23.9,'#e68e1f',8.6)
     + rect(1.7,2.2,20.6,24.7,'#921746',9.7) + oval(12,12.2,9,10.6,'#780d40')
     + oval(12,11.7,7.4,8.6,'#ab651d') + oval(12,11,6.5,7.1,'#cca02c')
@@ -373,6 +439,7 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
         else if (theme === 'mortuary') art = barrel('mortuary');
         else if (theme === 'arcade' || theme === 'stadiumModern' || theme === 'scrapyard') art = barrel(theme);
         else if (theme === 'neon') art=rock(theme)+oval(12,8,6,6.1,'#f3ab24')+oval(13,7,3.3,3.8,'#31293c');
+        else if (theme === 'rooftop') art=rooftopBooth();
         else art=cactus();
       } else if (symbol === 'X' && ['mine','factory','rooftop','rooftopPink'].includes(theme)) art=crystals();
       else if(symbol === 'X' && theme==='temple') art=templeSkullPanel();
@@ -398,7 +465,7 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
     case 'fence':
     case 'solid-fence':
     case 'rope-fence': art=fence(kind,mask,theme); break;
-    case 'bumper': art=bumper(); break;
+    case 'bumper': art=bumper(theme); break;
     case 'water':
       if (symbol === 'V') return floor;
       return floor+water(mask,theme);

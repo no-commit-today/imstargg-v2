@@ -240,7 +240,7 @@ async function render(layout, output) {
       if (x === width - 1 && row[x - 1] === style) mask &= ~2;
     }
     const variant = 0;
-    const lowRail = ['rooftop','rooftopPink'].includes(theme) && style === 'fence';
+    const lowRail = theme === 'rooftopPink' && style === 'fence';
     const lift = raisedKinds.has(style) && symbol !== 'J' && !lowRail ? 12 : 0;
     return { style, symbol, mask, variant, lift };
   }));
