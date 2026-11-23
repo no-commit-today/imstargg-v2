@@ -129,7 +129,8 @@ def compare(previous, current):
     before, after = previous["events"], current["events"]
     return {"changed": [{"id": k, "from": before[k]["theme"], "to": v["theme"]}
                         for k, v in after.items() if k in before and before[k]["theme"] != v["theme"]],
-            "added": [{"id": k, "theme": v["theme"]} for k, v in after.items() if k not in before]}
+            "added": [{"id": k, "theme": v["theme"]} for k, v in after.items() if k not in before],
+            "removed": [{"id": k, "theme": v["theme"]} for k, v in before.items() if k not in after]}
 
 
 def main(argv=None):
@@ -149,10 +150,11 @@ def main(argv=None):
         inventory = json.loads(args.inventory.read_text(encoding="utf-8"))
         write_json(args.out, build_history(inventory, args.commit))
         return 0
+    # Read the previous file before writing: --out and --previous may be the same path.
+    previous = json.loads(args.previous.read_text(encoding="utf-8")) if args.previous else None
     result = build_base_themes(json.loads(args.history.read_text(encoding="utf-8")), args.data)
     write_json(args.out, result)
-    if args.previous:
-        previous = json.loads(args.previous.read_text(encoding="utf-8"))
+    if previous is not None:
         print(json.dumps(compare(previous, result), ensure_ascii=False, indent=2))
     return 0
 

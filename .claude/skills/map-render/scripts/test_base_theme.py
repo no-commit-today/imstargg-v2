@@ -1,5 +1,10 @@
+import contextlib
+import io
+import json
+import tempfile
 import unittest
-from base_theme import compare, permanent_themes, resolve
+from pathlib import Path
+from base_theme import compare, main, permanent_themes, resolve
 
 V = [f"{n}.1" for n in range(60, 71)]          # 11개 버전
 PERM = {"Default", "DefaultShowdown", "Mine", "IslandShowdown", "BBArena", "Rooftop", "AirHockey", "Hub"}
@@ -59,7 +64,27 @@ class BaseThemeTest(unittest.TestCase):
         current = {"events": {"1": {"theme": "Default"}, "2": {"theme": "Mine"}, "4": {"theme": "Hub"}}}
         self.assertEqual(compare(previous, current), {
             "changed": [{"id": "2", "from": "Hub", "to": "Mine"}],
-            "added": [{"id": "4", "theme": "Hub"}]})
+            "added": [{"id": "4", "theme": "Hub"}],
+            "removed": [{"id": "3", "theme": "Mine"}]})
+
+
+class ResolveCommandTest(unittest.TestCase):
+    def test_previous_is_read_before_out_is_overwritten_when_they_are_the_same_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "locations.csv").write_text(
+                "Name,GameModeVariation,LocationTheme\nString,string,string\nMap A,Knockout,Hub\n", encoding="utf-8")
+            history = {"versions": V[:8], "events": {"15000000": [["60.1", "Hub"]]}}
+            (root / "history.json").write_text(json.dumps(history))
+            # the earlier file says the event was Default; the new resolution is Hub (unbroken over 8 versions)
+            (root / "themes.json").write_text(json.dumps({"events": {"15000000": {"theme": "Default"}}}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                main(["resolve", "--history", str(root / "history.json"), "--data", str(root),
+                      "--out", str(root / "themes.json"), "--previous", str(root / "themes.json")])
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["changed"], [{"id": "15000000", "from": "Default", "to": "Hub"}])
+            self.assertEqual(json.loads((root / "themes.json").read_text())["events"]["15000000"]["theme"], "Hub")
 
 
 if __name__ == "__main__":
