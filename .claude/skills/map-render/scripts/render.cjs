@@ -167,7 +167,7 @@ function objectLayer(points, goals, flagged, occupied, width, height, size, appe
     const scale = o.drawScale ?? 1;
     stamp(objectArt(o,0,appearance.theme,themeArt), o.x*24 + (1-scale)*12, o.y*24 + (1-scale)*12, scale);
   }
-  for (const goal of goals) stamp(goal.net ? goalNet(goal) : goalBanner(goal),goal.x*24,goal.y*24);
+  for (const goal of goals) stamp(goal.net ? goalNet(goal, `rgb(${(themeArt?.floor ?? [60, 150, 87]).join(',')})`) : goalBanner(goal),goal.x*24,goal.y*24);
   for (const index of flagged) {
     const compact = occupied.has(index);
     stamp(reviewMark(), (index % width)*24 + (compact ? 12 : 0), Math.floor(index/width)*24, compact ? .5 : 1);
@@ -307,6 +307,8 @@ async function render(layout, output) {
     overlays.set(i,inTile);
   }
   const pixelWidth = width * size, pixelHeight = height * size;
+  // Raised tiles are drawn half a cell above their cell; keep that much of the cropped-off row above the first kept row.
+  const headroom = field.crop.top > 0 ? Math.round(size / 2) : 0;
   const rgba = {width:pixelWidth,height:pixelHeight,channels:4};
   const covered = new Uint8Array(width * height);
   const floorSvg = objectLayer(floors, [], new Set(), occupied, width, height, size, style, art);
@@ -379,15 +381,15 @@ async function render(layout, output) {
     if (cropWidth !== width || cropHeight !== height) {
       // Composite first, then cut: sharp applies extract before composite in one pipeline.
       const { data, info } = await map.raw().toBuffer({ resolveWithObject: true });
-      output_ = sharp(data, { raw: info }).extract({ left: left * size, top: top * size,
-        width: cropWidth * size, height: cropHeight * size });
+      output_ = sharp(data, { raw: info }).extract({ left: left * size, top: top * size - headroom,
+        width: cropWidth * size, height: cropHeight * size + headroom });
     }
     await output_.webp({ lossless: true, effort: 6 }).toFile(temp);
     await fs.rename(temp, output);
   } finally {
     await fs.rm(temp, { force: true });
   }
-  return { id, output, issues, crop: field.crop, width: field.crop.width * size, height: field.crop.height * size, cellSize: size, theme, appearance: style };
+  return { id, output, issues, crop: { ...field.crop, headroom }, width: field.crop.width * size, height: field.crop.height * size + headroom, cellSize: size, theme, appearance: style };
 }
 
 async function main() {

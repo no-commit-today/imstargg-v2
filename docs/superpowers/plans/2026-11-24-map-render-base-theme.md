@@ -876,7 +876,7 @@ Expected: `missing`과 `error`가 0. `ready + review`가 인벤토리 수와 같
 
 - 매니페스트의 모든 항목에 `appearance.source == "base-theme"`이 있다.
 - 같은 `appearance.baseTheme`인 항목은 `appearance.theme`과 `appearance.floor`가 모두 같다.
-- 모든 WebP가 디코딩되고 픽셀 크기가 `crop`의 칸 수 × 칸 크기와 같다.
+- 모든 WebP가 디코딩되고 픽셀 크기가 `crop`의 칸 수 × 칸 크기에 세로로 `crop.headroom`을 더한 값과 같다.
 - `crop`이 격자 전체가 아닌 맵을 모드별로 센다. 바스켓 브롤 11개는 모두 21×17칸이어야 한다. 그 밖에 잘린 모드와 잘린 크기를 목록으로 적어 Step 7의 보고에 넣는다.
 
 - [ ] **Step 5: 모드별 대표 맵의 목표물을 점검한다**

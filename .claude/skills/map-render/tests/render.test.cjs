@@ -310,10 +310,11 @@ test('outside cells take the sky colour and whole outside rows are cropped', asy
     rows: ['JJJ', '...', '...', 'JJJ'], legend: { J: 'solid-wall', '.': 'ground' },
     objects: [{ x: 0, y: 1, kind: 'basket-side', team: 'blue' }] };
   const result = await renderTo(layout);
-  assert.deepEqual(result.crop, { left: 0, top: 1, width: 3, height: 2 });
-  assert.equal(result.height, 2 * result.cellSize);
+  const headroom = Math.round(result.cellSize / 2);
+  assert.deepEqual(result.crop, { left: 0, top: 1, width: 3, height: 2, headroom });
+  assert.equal(result.height, 2 * result.cellSize + headroom);
   const withGoal = await renderTo({ ...layout, rows: ['J.J', '...', '...', 'J.J'], objects: [] });
-  assert.deepEqual(withGoal.crop, { left: 0, top: 0, width: 3, height: 4 });
+  assert.deepEqual(withGoal.crop, { left: 0, top: 0, width: 3, height: 4, headroom: 0 });
   assert.deepEqual(await pixelAt(withGoal, 0.5, 0.5), [69, 136, 255]);
   assert.notDeepEqual(await pixelAt(withGoal, 1.5, 0.5), [69, 136, 255]);
   const noSky = await renderTo({ ...layout, rows: ['J.J', '...', '...', 'J.J'], objects: [], themeArt: { ...layout.themeArt, sky: null } });
@@ -326,7 +327,24 @@ test('an object keeps its cell after rows above it are cropped', async () => {
     legend: { J: 'solid-wall', '.': 'ground' }, objects: [{ x: 1, y: 2, kind: 'safe', team: 'red' }] };
   const cropped = await renderTo({ ...base, rows: ['JJJ', 'JJJ', '...', '...'] });
   const plain = await renderTo({ ...base, rows: ['...', '...'], objects: [{ x: 1, y: 0, kind: 'safe', team: 'red' }] });
-  assert.deepEqual(await rawPixels(cropped), await rawPixels(plain));
+  // The cropped render carries a headroom strip on top; below it every pixel matches the plain render.
+  assert.ok(cropped.crop.headroom > 0);
+  const strip = cropped.crop.headroom * cropped.width * 3;
+  assert.deepEqual((await rawPixels(cropped)).subarray(strip), await rawPixels(plain));
+});
+
+test('a raised tile in the first kept row keeps its top in the headroom strip', async () => {
+  const layout = rows => ({ id: 6, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', baseTheme: 'Rooftop', baseThemeStep: 1,
+    environment: 'Rooftop', themeArt: { floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+    rows, legend: { J: 'solid-wall', '.': 'ground', N: 'fence' }, objects: [] });
+  const wall = await renderTo(layout(['JJJ', '.N.', '...', 'JJJ']));
+  const open = await renderTo(layout(['JJJ', '...', '...', 'JJJ']));
+  assert.equal(wall.crop.headroom, 16);
+  assert.equal(wall.height, 2 * wall.cellSize + 16);
+  const strip = async result => (await readPixels(result.output)).data.subarray(0, 16 * result.width * 3);
+  const column = (data, x) => Buffer.concat(Array.from({ length: 16 }, (_, y) => data.subarray((y * 96 + x * 32) * 3, (y * 96 + x * 32 + 32) * 3)));
+  assert.notDeepEqual(column(await strip(wall), 1), column(await strip(open), 1), 'the fence top is drawn above the first kept row');
+  assert.deepEqual(column(await strip(wall), 0), column(await strip(open), 0), 'neighbouring columns stay plain sky');
 });
 
 function brawlBall(goal) {
@@ -344,6 +362,15 @@ test('a football-themed 3v3 pitch draws white-netted goals in its goal areas', a
   assert.notDeepEqual(await rawPixels(net), await rawPixels(banner));
   const [r, g, b] = await pixelAt(net, 10.5, 1.5);
   assert.ok(r >= 200 && g >= 200 && b >= 200, `white net at the top goal centre, got ${[r, g, b]}`);
+});
+
+test('a crate behind a football net does not show through the mesh', async () => {
+  const plain = brawlBall('football');
+  const crated = { ...plain, objects: [...plain.objects, ...[9, 10, 11].map(x => ({ x, y: 29, kind: 'crate-spawn' }))] };
+  const withCrate = await renderTo(crated), without = await renderTo(plain);
+  for (const [x, y] of [[9.5, 29.7], [10.5, 29.7], [11.5, 30.2], [10.5, 31.2]]) {
+    assert.deepEqual(await pixelAt(withCrate, x, y), await pixelAt(without, x, y), `mouth pixel at ${x},${y}`);
+  }
 });
 
 test('the 5v5 goal is chosen by the mode, not the theme', async () => {
