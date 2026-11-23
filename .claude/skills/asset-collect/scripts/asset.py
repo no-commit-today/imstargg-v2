@@ -33,6 +33,8 @@ import urllib.request
 from http.client import HTTPException
 from typing import NamedTuple
 
+from prestige_badge_png import is_complete_badge_png
+
 BRAWLAPI = "https://api.brawlapi.com"
 BRAWLIFY_CDN = "https://cdn.brawlify.com"
 FANKIT = "https://fankit.supercell.com"
@@ -59,6 +61,7 @@ class Kind(NamedTuple):
 
 KINDS = {
     "brawler": Kind("brawler/portrait/{id}", "BRAWLER_PORTRAIT", "BRAWLER_NAME"),
+    "brawlerPrestigeBadge": Kind("brawler/prestige/{id}/{tier}", "BRAWLER_PRESTIGE_BADGE", None),
     "gadget": Kind("gadget/{id}", "GADGET", "GADGET_NAME"),
     "starPower": Kind("starpower/{id}", "STARPOWER", "STARPOWER_NAME"),
     "hyperCharge": Kind("hypercharge/{id}", "HYPERCHARGE", "HYPERCHARGE_NAME"),
@@ -84,6 +87,7 @@ KIND_BY_CARD_META_TYPE = {
 
 BRAWLIFY_PATHS = {
     "brawler": "brawlers/portraits/{id}.png",
+    "brawlerPrestigeBadge": "prestiges/brawlers/{id}/{tier}.png",
     "gadget": "gadgets/regular/{id}.png",
     "starPower": "star-powers/regular/{id}.png",
     "gear": "gears/regular/{id}.png",
@@ -390,9 +394,11 @@ def registered_event(event: dict) -> dict:
 
 
 def registered_image(kind: str, brawl_stars_id: int) -> dict:
+    if kind == "brawlerPrestigeBadge":
+        raise Failure(f"프레스티지 배지의 미등록 단계 조회: plan brawlerPrestigeBadge --slug prestige-{brawl_stars_id} --brawler-id {brawl_stars_id}")
     found = []
     for extension in ("webp", "png"):
-        url = f"{OWN_CDN}/{stored_name(kind, brawl_stars_id, extension)}"
+        url = f"{OWN_CDN}/{storage_key(kind, brawl_stars_id)}.{extension}"
         status, headers, _ = http(url, method="HEAD")
         if status == 200:
             lowered = {key.lower(): value for key, value in headers.items()}
@@ -541,20 +547,30 @@ def require_brawlify_folder(kind: str) -> None:
         raise Failure(f"Brawlify CDN 에는 {kind} 폴더가 없다.")
 
 
-def brawlify_url(kind: str, brawl_stars_id: int) -> str:
+def require_badge_tier(tier) -> None:
+    if type(tier) is not int or not 0 <= tier <= 13:
+        raise Failure("badgeTier 는 0~13 사이의 정수여야 한다.")
+
+
+def brawlify_url(kind: str, brawl_stars_id: int, badge_tier: int | None = None) -> str:
     require_brawlify_folder(kind)
+    if kind == "brawlerPrestigeBadge":
+        require_badge_tier(badge_tier)
+    elif badge_tier is not None:
+        raise Failure("--badge-tier 는 brawlerPrestigeBadge 에만 쓸 수 있다.")
     csv_id = brawl_stars_id + (MODE_ID_OFFSET if brawl_stars_id < MODE_ID_OFFSET else 0)
-    return f"{BRAWLIFY_CDN}/" + BRAWLIFY_PATHS[kind].format(id=brawl_stars_id, csv_id=csv_id)
+    return f"{BRAWLIFY_CDN}/" + BRAWLIFY_PATHS[kind].format(id=brawl_stars_id, csv_id=csv_id, tier=badge_tier)
 
 
-def brawlify(kind: str, brawl_stars_id: int) -> dict:
-    url = brawlify_url(kind, brawl_stars_id)
+def brawlify(kind: str, brawl_stars_id: int, badge_tier: int | None = None) -> dict:
+    url = brawlify_url(kind, brawl_stars_id, badge_tier)
     status, headers, _ = http(url, method="HEAD")
     lowered = {key.lower(): value for key, value in headers.items()}
     return {
         "source": "brawlify",
         "kind": kind,
         "brawlStarsId": brawl_stars_id,
+        **({"badgeTier": badge_tier} if badge_tier is not None else {}),
         "url": url,
         "exists": status == 200,
         "status": status,
@@ -574,13 +590,13 @@ class BrawlifyCheck(NamedTuple):
     failure_reason: str | None
 
 
-def brawlify_checked(kind: str, brawl_stars_id: int) -> BrawlifyCheck:
+def brawlify_checked(kind: str, brawl_stars_id: int, badge_tier: int | None) -> BrawlifyCheck:
     reason = None
     for attempt in range(ATTEMPTS_PER_ID):
         if attempt:
             time.sleep(PLAN_RETRY_SECONDS * attempt)
         try:
-            found = brawlify(kind, brawl_stars_id)
+            found = brawlify(kind, brawl_stars_id, badge_tier)
         except Failure as failure:
             reason = str(failure)
             continue
@@ -590,10 +606,26 @@ def brawlify_checked(kind: str, brawl_stars_id: int) -> BrawlifyCheck:
     return BrawlifyCheck(False, None, reason)
 
 
-def plan(args) -> dict:
-    require_brawlify_folder(args.kind)
-    slug = normalized_slug(args.slug)
+def plan_targets(args) -> list[dict]:
     has_range = args.first is not None or args.last is not None
+    if args.kind == "brawlerPrestigeBadge":
+        if args.ids or has_range:
+            raise Failure("프레스티지 배지는 관리자 미등록 목록을 쓴다. 한 브롤러는 --brawler-id 로 고른다.")
+        admin = (args.admin or "http://localhost:8080").rstrip("/")
+        url = f"{admin}/brawler-prestige-badges/unregistered"
+        response = get_json(url)
+        if not isinstance(response, dict) or not isinstance(response.get("missing"), list):
+            raise Failure(f"관리자의 미등록 목록이 예상한 모양이 아니다: {url}")
+        targets = []
+        for row in response["missing"]:
+            if not isinstance(row, dict) or type(row.get("brawlStarsId")) is not int:
+                raise Failure(f"미등록 목록에 브롤러 id 가 없다: {row}")
+            require_badge_tier(row.get("badgeTier"))
+            if args.brawler_id is None or row["brawlStarsId"] == args.brawler_id:
+                targets.append({"brawlStarsId": row["brawlStarsId"], "badgeTier": row["badgeTier"]})
+        return targets
+    if args.brawler_id is not None or args.admin is not None:
+        raise Failure("--brawler-id 와 --admin 은 brawlerPrestigeBadge 에만 쓸 수 있다.")
     if bool(args.ids) == has_range:
         raise Failure("--ids 와 범위(--first, --last) 가운데 하나만 준다.")
     if has_range and (args.first is None or args.last is None or args.first > args.last):
@@ -601,20 +633,31 @@ def plan(args) -> dict:
     count = len(args.ids) if args.ids else args.last - args.first + 1
     if count > MAX_IDS_PER_PLAN:
         raise Failure(f"id 가 {count}개다. 한 계획에는 {MAX_IDS_PER_PLAN}개까지 담는다. 범위를 나눈다.")
-    ids = list(args.ids) if args.ids else list(range(args.first, args.last + 1))
+    ids = args.ids or range(args.first, args.last + 1)
+    return [{"brawlStarsId": value} for value in ids]
+
+
+def target_label(target: dict) -> str:
+    label = str(target["brawlStarsId"])
+    return f"{label}/{target['badgeTier']}" if "badgeTier" in target else label
+
+
+def plan(args) -> dict:
+    require_brawlify_folder(args.kind)
+    slug = normalized_slug(args.slug)
     items, missing, unchecked, total = [], [], [], 0
-    for brawl_stars_id in ids:
-        check = brawlify_checked(args.kind, brawl_stars_id)
+    for target in plan_targets(args):
+        check = brawlify_checked(args.kind, target["brawlStarsId"], target.get("badgeTier"))
         if not check.checked:
-            unchecked.append({"brawlStarsId": brawl_stars_id, "reason": check.failure_reason})
+            unchecked.append({**target, "reason": check.failure_reason})
             continue
         found = check.result
         if not found["exists"]:
-            missing.append(brawl_stars_id)
+            missing.append(target)
             continue
         item = {
             "kind": args.kind,
-            "brawlStarsId": brawl_stars_id,
+            **target,
             "image": {"source": "brawlify", "url": found["url"]},
         }
         if args.kind == "eventMap":
@@ -623,9 +666,9 @@ def plan(args) -> dict:
         total += found["bytes"] or 0
     notes = []
     if missing:
-        notes.append(f"Brawlify 에 없는 id: {', '.join(str(value) for value in missing)}")
+        notes.append(f"Brawlify 에 없는 id: {', '.join(target_label(row) for row in missing)}")
     if unchecked:
-        listed = ", ".join(str(entry["brawlStarsId"]) for entry in unchecked)
+        listed = ", ".join(target_label(row) for row in unchecked)
         notes.append(f"확인하지 못한 id: {listed} (plan 을 다시 돌려 확인한다)")
     path = args.out or os.path.join(tempfile.gettempdir(), f"asset-collect-plan-{slug}.json")
     with open(path, "w", encoding="utf-8") as handle:
@@ -637,7 +680,7 @@ def plan(args) -> dict:
         "slug": slug,
         "count": len(items),
         "bytes": total,
-        "missing": missing,
+        "missing": missing if args.kind == "brawlerPrestigeBadge" else [row["brawlStarsId"] for row in missing],
         "unchecked": unchecked,
     }
 
@@ -691,13 +734,15 @@ def probe(url: str) -> dict:
     }
 
 
-def stored_name(kind: str, brawl_stars_id: int, extension: str) -> str:
+def storage_key(kind: str, brawl_stars_id: int, badge_tier: int | None = None) -> str:
     if kind not in KINDS:
         raise Failure(f"모르는 종류: {kind}. 쓸 수 있는 종류: {sorted(KINDS)}")
     template = KINDS[kind].storage_key
     if template is None:
         raise Failure(f"{kind} 는 이름만 있는 종류라 이미지를 둘 수 없다.")
-    return f"{template.format(id=brawl_stars_id)}.{extension}"
+    if kind == "brawlerPrestigeBadge":
+        require_badge_tier(badge_tier)
+    return template.format(id=brawl_stars_id, tier=badge_tier)
 
 
 class DownloadTarget(NamedTuple):
@@ -772,15 +817,17 @@ def resume_folder(root: str, slug: str) -> str | None:
     return os.path.join(root, max(names)) if names else None
 
 
-def existing_file(folder: str, kind: str, brawl_stars_id: int, fixed_extension: str | None) -> str | None:
+def existing_file(folder: str, key: str, fixed_extension: str | None) -> str | None:
     for extension in (fixed_extension,) if fixed_extension else RESUME_EXTENSIONS:
-        path = os.path.join(folder, stored_name(kind, brawl_stars_id, extension))
+        path = os.path.join(folder, f"{key}.{extension}")
         if os.path.isfile(path):
             return path
     return None
 
 
-def expected_format(data: bytes, fixed_extension: str | None) -> str | None:
+def expected_format(data: bytes, fixed_extension: str | None, prestige_badge: bool) -> str | None:
+    if prestige_badge:
+        return "png" if is_complete_badge_png(data) else None
     found = image_format(data)
     return found if found and fixed_extension in (None, found) else None
 
@@ -803,29 +850,33 @@ class ItemOutcome(NamedTuple):
     failure: dict | None
 
 
-def load_image(url: str | None, exported_file: str | None, kept: str | None, fixed_extension: str | None) -> LoadedImage:
+def load_image(url: str | None, exported_file: str | None, kept: str | None, fixed_extension: str | None,
+               *, prestige_badge: bool) -> LoadedImage:
     data = None
     if exported_file or kept:
         with open(exported_file or kept, "rb") as handle:
             data = handle.read()
-    if kept and expected_format(data, fixed_extension) is None:
+    if kept:
+        extension = expected_format(data, fixed_extension, prestige_badge)
+        if extension:
+            return LoadedImage(data, extension, kept)
         os.remove(kept)
         kept, data = None, None
     if data is None:
         status, _, data = http(url, accept=accept_header(fixed_extension))
         if status != 200:
             raise Failure(f"응답 {status}: {url}")
-    extension = expected_format(data, fixed_extension)
+    extension = expected_format(data, fixed_extension, prestige_badge)
     if extension is None:
-        raise Failure(f"예상과 다른 형식({image_format(data)}): {exported_file or kept or url}")
+        raise Failure(f"손상됐거나 예상과 다른 이미지({image_format(data)}): {exported_file or url}")
     return LoadedImage(data, extension, kept)
 
 
-def planned_image_fields(kind: str, brawl_stars_id: int, image: dict, url: str | None, fixed_extension: str | None) -> dict:
+def planned_image_fields(key: str, image: dict, url: str | None, fixed_extension: str | None) -> dict:
     seen = probe(url) if url else {}
     extension = fixed_extension or seen.get("format") or "<확장자>"
     return {
-        "storedName": stored_name(kind, brawl_stars_id, extension),
+        "storedName": f"{key}.{extension}",
         "format": None if extension.startswith("<") else extension,
         "width": seen.get("width") or image.get("width"),
         "height": seen.get("height") or image.get("height"),
@@ -833,8 +884,8 @@ def planned_image_fields(kind: str, brawl_stars_id: int, image: dict, url: str |
     }
 
 
-def store_image(folder: str, root: str, kind: str, brawl_stars_id: int, loaded: LoadedImage) -> dict:
-    name = stored_name(kind, brawl_stars_id, loaded.extension)
+def store_image(folder: str, root: str, key: str, loaded: LoadedImage) -> dict:
+    name = f"{key}.{loaded.extension}"
     path = os.path.join(folder, name)
     if path != loaded.kept:
         ensure_ignored(root)
@@ -856,9 +907,12 @@ def fetch_item(item: dict, folder: str, root: str, *, resume: bool, dry_run: boo
     kind, brawl_stars_id = item.get("kind"), item.get("brawlStarsId")
     if kind not in KINDS or not isinstance(brawl_stars_id, int):
         raise Failure(f"kind 와 brawlStarsId(정수)가 필요하다: {item}")
+    identity = {"kind": kind, "brawlStarsId": brawl_stars_id}
+    if kind == "brawlerPrestigeBadge":
+        require_badge_tier(item.get("badgeTier"))
+        identity["badgeTier"] = item["badgeTier"]
     entry = {
-        "kind": kind,
-        "brawlStarsId": brawl_stars_id,
+        **identity,
         "messageType": KINDS[kind].message_type,
         "names": item.get("names") or {},
         "nameSources": item.get("nameSources") or {},
@@ -867,8 +921,11 @@ def fetch_item(item: dict, folder: str, root: str, *, resume: bool, dry_run: boo
     image = item.get("image")
     if not image:
         return ItemOutcome(entry, None)
+    key = storage_key(kind, brawl_stars_id, item.get("badgeTier"))
     exported_file = image.get("file")
     url, fixed_extension = (None, None) if exported_file else download_url(image)
+    if kind == "brawlerPrestigeBadge":
+        fixed_extension = "png"
     record = {
         "imageType": KINDS[kind].image_type,
         "source": image.get("source"),
@@ -878,16 +935,16 @@ def fetch_item(item: dict, folder: str, root: str, *, resume: bool, dry_run: boo
         "importedFrom": exported_file,
     }
     if dry_run:
-        record.update(planned_image_fields(kind, brawl_stars_id, image, url, fixed_extension))
+        record.update(planned_image_fields(key, image, url, fixed_extension))
     else:
-        kept = existing_file(folder, kind, brawl_stars_id, fixed_extension) if resume and not exported_file else None
+        kept = existing_file(folder, key, fixed_extension) if resume and not exported_file else None
         try:
-            loaded = load_image(url, exported_file, kept, fixed_extension)
+            loaded = load_image(url, exported_file, kept, fixed_extension, prestige_badge=kind == "brawlerPrestigeBadge")
         except Failure as failure:
             if not resume or exported_file:
                 raise
-            return ItemOutcome(None, {"kind": kind, "brawlStarsId": brawl_stars_id, "url": url, "reason": str(failure)})
-        record.update(store_image(folder, root, kind, brawl_stars_id, loaded))
+            return ItemOutcome(None, {**identity, "url": url, "reason": str(failure)})
+        record.update(store_image(folder, root, key, loaded))
     entry["image"] = record
     return ItemOutcome(entry, None)
 
@@ -954,6 +1011,7 @@ def parser() -> argparse.ArgumentParser:
     cdn = commands.add_parser("brawlify", help="Brawlify CDN 주소를 만들고 파일이 있는지 본다")
     cdn.add_argument("kind", choices=sorted(BRAWLIFY_PATHS))
     cdn.add_argument("id", type=int, help="브롤스타즈 id. eventMode 는 공식 modeId")
+    cdn.add_argument("--badge-tier", type=int, help="brawlerPrestigeBadge 단계(0~13)")
 
     get = commands.add_parser("fetch", help="확인받은 계획대로 내려받고 manifest.json 을 쓴다")
     get.add_argument("plan", help="계획 JSON 파일. 형식은 references/sources.md")
@@ -969,6 +1027,8 @@ def parser() -> argparse.ArgumentParser:
     bulk = commands.add_parser("plan", help="Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다")
     bulk.add_argument("kind", choices=sorted(BRAWLIFY_PATHS))
     bulk.add_argument("--slug", required=True, help="결과물 폴더 이름에 쓸 말(영문 소문자·숫자·하이픈)")
+    bulk.add_argument("--admin", help="프레스티지 배지 미등록 목록을 읽을 관리자 API. 기본 http://localhost:8080")
+    bulk.add_argument("--brawler-id", type=int, help="프레스티지 배지 계획을 이 브롤러의 미등록 단계로 제한한다")
     bulk.add_argument("--ids", nargs="+", type=int, help="받을 id 들")
     bulk.add_argument("--first", type=int, help="범위의 첫 id")
     bulk.add_argument("--last", type=int, help="범위의 끝 id(포함)")
@@ -986,7 +1046,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "fankit":
             result = fankit(args)
         elif args.command == "brawlify":
-            result = brawlify(args.kind, args.id)
+            result = brawlify(args.kind, args.id, args.badge_tier)
         elif args.command == "plan":
             result = plan(args)
         else:

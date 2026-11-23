@@ -17,6 +17,7 @@ function pb(overrides: Partial<PlayerBrawler> & { id?: number }): PlayerBrawler 
     trophies: 0,
     highestTrophies: 0,
     prestigeLevel: 0,
+    prestigeBadgeImageUrl: null,
     gadgets: [],
     gears: [],
     starPowers: [],

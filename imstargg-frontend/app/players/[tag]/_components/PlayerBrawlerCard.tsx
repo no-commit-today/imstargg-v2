@@ -32,10 +32,17 @@ export function PlayerBrawlerCard({ pb }: { pb: PlayerBrawler }) {
           avatar
         )}
         <p className="font-medium">{pb.brawler?.name ?? "Unknown"}</p>
-        <div className="flex items-center justify-center gap-1.5">
-          <PowerLevel level={pb.power} size={20} />
-          <PrestigeBadge prestigeLevel={pb.prestigeLevel} trophies={pb.trophies} size={18} />
-          <BrawlerTrophy value={pb.trophies} size={14} />
+        <div className="flex items-center justify-center gap-2">
+          <PrestigeBadge
+            prestigeLevel={pb.prestigeLevel}
+            trophies={pb.trophies}
+            imageUrl={pb.prestigeBadgeImageUrl}
+            size={44}
+          />
+          <div className="flex flex-col items-start gap-1">
+            <PowerLevel level={pb.power} size={20} />
+            <BrawlerTrophy value={pb.trophies} size={14} />
+          </div>
         </div>
       </div>
       <hr className="border-muted" />

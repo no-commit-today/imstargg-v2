@@ -14,7 +14,7 @@
 
 ## 1. 스크립트
 
-`scripts/asset.py` 하나다. Python 표준 라이브러리만 쓴다. 결과는 JSON 으로 나온다. 종료 코드 3 은 "찾지 못함", 2 는 실패다. `plan` 과 `fetch --resume` 의 2 는 일부를 확인하지 못했거나 받지 못했다는 뜻일 수 있다. 그때는 결과 JSON 과 파일(계획 파일, `manifest.json`)이 나와 있다(7.3).
+`scripts/asset.py`로 실행한다. Python 표준 라이브러리만 쓴다. 결과는 JSON 으로 나온다. 종료 코드 3 은 "찾지 못함", 2 는 실패다. `plan` 과 `fetch --resume` 의 2 는 일부를 확인하지 못했거나 받지 못했다는 뜻일 수 있다. 그때는 결과 JSON 과 파일(계획 파일, `manifest.json`)이 나와 있다(7.3).
 
 | 명령 | 하는 일 |
 |---|---|
@@ -32,11 +32,13 @@
 | `fankit [--q] [--type] [--brawler]` | 팬 키트 이미지 후보 |
 | `brawlify <종류> <id>` | Brawlify CDN 주소와 파일이 있는지 |
 | `plan <종류> --slug <slug> (--ids … \| --first … --last …)` | Brawlify 에서 id 로 받는 종류의 묶음 계획을 만든다(7.3) |
+| `plan brawlerPrestigeBadge --slug <slug> [--admin <주소>] [--brawler-id <id>]` | 관리자 미등록 조합의 Brawlify 배지 PNG를 확인한다 |
+| `brawlify brawlerPrestigeBadge <브롤러 id> --badge-tier <0~13>` | 특정 브롤러의 배지 한 단계의 원본 URL과 HTTP 상태를 본다 |
 | `fetch <계획.json> [--dry-run] [--resume]` | 내려받고 `manifest.json` 을 쓴다. `--resume` 은 묶음을 이어 받는다(7.3) |
 
 옵션은 `python3 .claude/skills/asset-collect/scripts/asset.py <명령> --help` 로 본다.
 
-- `registered image`, `brawlify`, `plan`, 계획 파일의 `<종류>` 값은 7.1 의 `kind` 다. `brawlify` 와 `plan` 에는 폴더가 있는 종류만 쓴다(5장).
+- `registered image`, `brawlify`, `plan`, 계획 파일의 `<종류>` 값은 7.1 의 `kind` 다. `registered image`는 ID 하나로 저장된 이미지에 쓴다. 브롤러 프레스티지 배지의 미등록 단계는 `plan brawlerPrestigeBadge --slug shelly-prestige --brawler-id 16000000`처럼 조회한다. `brawlify` 와 `plan` 에는 폴더가 있는 종류만 쓴다(5장).
 - 게임 CSV 와 팬 키트의 필터 목록은 시스템 임시 폴더의 `asset-collect-cache` 에 6시간 캐시한다. `--refresh` 로 다시 받는다.
 - `fankit` 은 이미지만 보인다. `total` 은 영상 등을 포함한 수이고, 뺀 수가 `hiddenNonImages` 다.
 
@@ -145,6 +147,7 @@
 | 브롤러 | `brawlers/portraits` | 800 이하 |
 | 플레이어 아이콘 | `profile-icons/regular` | 200×200 |
 | 클럽 배지 | `club-badges/regular` | 294×330 안팎 |
+| 브롤러 프레스티지 배지 | `prestiges/brawlers/{brawlStarsId}` (파일명은 `{badgeTier}.png`) | 원본 PNG |
 
 - 하이퍼차지와 버피는 폴더가 없다.
 - `gadgets/borderless`, `star-powers/borderless` 는 쓰지 않는다. 새 항목이 올라오지 않는다.
@@ -215,7 +218,8 @@
 - `slug`: 결과물 폴더의 이름이 된다. 대상의 영어 이름이나 `종류-id` 를 소문자와 하이픈으로 적는다(`thunder-frogs`, `event-15001048`, `mode-83`). 요청 하나에 계획 하나를 쓰고, 대상이 여럿이면 하이픈으로 잇는다.
 - `notes`: id 를 몰라 `items` 에 넣지 못한 것과, 요청에는 없지만 찾는 길에 본 빈 곳을 글로 적는다. `manifest.json` 에 그대로 남는다.
 
-- `kind`: `brawler`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `clubBadge`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
+- `kind`: `brawler`, `brawlerPrestigeBadge`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `clubBadge`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
+- `brawlerPrestigeBadge` 항목에는 브롤러의 `brawlStarsId`와 정수 `badgeTier`가 함께 들어간다. 0~3은 우드·브론즈·실버·골드, 4~13은 프레스티지 1~10이다. 예를 들어 셸리의 골드는 `https://cdn.brawlify.com/prestiges/brawlers/16000000/3.png`다.
 - `brawlStarsId`: 공식 API 의 id. `eventMode` 는 `modeId`, 버피는 브롤러 id, `eventMap` 은 이벤트 id, `playerIcon` 은 아이콘 id(28000000~), `clubBadge` 는 배지 id(8000000~)다.
 - `nameSources` 의 값: `game-csv`, `registered`, 그 밖에는 출처 이름. 등록된 값과 게임 CSV 가 같으면 `game-csv` 를 적는다.
 - `image` 는 이름만 찾을 때 뺀다. 이벤트는 이름(`event`)과 맵 이미지(`eventMap`)를 두 항목으로 나눈다. 허용 목록(팬 키트 CDN, Brawlify CDN) 밖의 주소는 `"allowOtherHost": true` 가 있어야 받는다.
@@ -243,6 +247,7 @@
 | `eventMap` | `event/map/{이벤트 id}` | 수집한 참고 PNG는 유형 없음. 자체 제작 맵의 관리자 유형은 `BATTLE_EVENT_MAP` | 없음 |
 | `playerIcon` | `player/icon/{id}` | `PLAYER_ICON` | 없음 |
 | `clubBadge` | `club/badge/{id}` | `CLUB_BADGE` | 없음 |
+| `brawlerPrestigeBadge` | `brawler/prestige/{brawlStarsId}/{badgeTier}.png` | `BRAWLER_PRESTIGE_BADGE` (전용 등록 API) | 없음 |
 
 `manifest.json` 은 항목마다 이름과 그 출처, 이미지의 파일 경로·유형·출처 주소·크기·형식·해시, "확인 필요" 목록을 담는다. `failed` 에는 `--resume` 으로 받다가 받지 못한 항목(종류, id, 주소, 이유)이 들어간다.
 
@@ -255,13 +260,15 @@ python3 .claude/skills/asset-collect/scripts/asset.py plan playerIcon --slug pla
 python3 .claude/skills/asset-collect/scripts/asset.py fetch <plan 이 알려 준 계획 파일> --resume
 ```
 
-- `plan` 은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣는다. 한 계획에는 id 를 5,000개까지 담는다. 넘으면 범위를 나눈다. id 를 하나씩 차례로 조회하고(하나에 0.2초쯤) 계획 파일은 끝에 한 번 쓴다. 중간에 끊기면 계획 파일이 남지 않으니, 수백 개가 넘으면 백그라운드로 실행하거나 제한 시간을 넉넉히 준다.
+- `plan brawlerPrestigeBadge`는 관리자(기본 `http://localhost:8080`, `--admin`으로 변경)의 `GET /brawler-prestige-badges/unregistered`에서 후보를 읽는다. `--brawler-id 16000000`은 해당 브롤러만 확인한다. 요약의 `missing`, `unchecked`와 받기에 실패한 `failed`에도 두 키가 들어간다.
+- 나머지 `plan` 유형은 Brawlify 에 폴더가 있는 종류(5장)만 받는다. `--ids` 와 범위(`--first`, `--last`) 가운데 하나를 준다. id 마다 파일이 있는지 머리만 조회해, 있는 것만 계획의 `items` 에 넣는다. 한 계획에는 id 를 5,000개까지 담는다. 넘으면 범위를 나눈다. id 를 하나씩 차례로 조회하고(하나에 0.2초쯤) 계획 파일은 끝에 한 번 쓴다. 중간에 끊기면 계획 파일이 남지 않으니, 수백 개가 넘으면 백그라운드로 실행하거나 제한 시간을 넉넉히 준다.
 - 응답이 404 인 id 만 없는 id(`missing`)다. 그 밖의 응답(429, 5xx)과 요청 실패(시간 초과, 끊긴 연결)는 세 번까지 다시 보고, 끝내 확인하지 못한 id 를 `unchecked`(id 와 까닭)에 적는다. 둘 다 `items` 에서 빠지고 계획의 `notes` 에 한 줄씩 따로 적힌다.
 - `unchecked` 가 비어 있지 않으면 종료 코드가 2 다. 계획 파일은 쓰여 있다. 같은 명령을 그대로 다시 실행한다. 그 id 만 `--ids` 로 주면 같은 slug 의 계획 파일이 덮인다.
 - `plan` 의 결과가 확인받을 요약이다: `count`(받을 개수), `bytes`(합계), `missing`(없는 id), `unchecked`(확인하지 못한 id), `plan`(계획 파일). `--out` 이 없으면 계획 파일은 시스템 임시 폴더의 `asset-collect-plan-<slug>.json` 이다.
 - slug 는 묶음마다 새로 짓는다. `fetch --resume` 은 같은 slug 의 폴더를 잇고 그 폴더의 `manifest.json` 을 이번 계획의 항목만으로 다시 쓴다. 앞 묶음의 slug 를 다른 계획에 쓰면 앞 묶음의 기록이 지워진다.
 - `fetch --resume` 은 세 가지를 한다. 같은 slug 의 결과물 폴더가 있으면 가장 최근 것을 잇는다(날짜가 바뀌어도 같은 폴더다). 폴더에 같은 이름의 파일이 있으면 다시 받지 않는다. 받지 못한 항목은 `failed` 에 적고 끝까지 간다.
 - 파일은 임시 이름(`<이름>.part`)으로 다 쓴 뒤 제 이름으로 바꾼다. 받다가 멈춰도 제 이름의 파일은 끊긴 채로 남지 않는다. 남은 `.part` 는 무시된다. 제 이름으로 남았지만 그림이 아닌 파일(빈 파일 등)은 지우고 다시 받는다.
+- 브롤러 프레스티지 배지는 청크 길이·CRC·종료 청크, 가로·세로와 압축 데이터의 끝을 확인한다. `fetch --resume`은 기존 PNG가 손상됐으면 해당 단계만 다시 받는다.
 - 받지 못한 항목이 있으면 종료 코드가 2 다. `manifest.json` 은 쓰여 있다. 같은 명령을 다시 실행하면 받지 못한 것만 다시 받는다.
 - `--resume` 없이 받으면 하나만 실패해도 `manifest.json` 없이 멈추고, 폴더 이름에 오늘 날짜를 쓴다. 묶음에는 쓰지 않는다.
 - 받은 뒤 올리는 일은 `imstargg-tools/bin/asset-store` 가 한다(`imstargg-tools/AGENTS.md`).

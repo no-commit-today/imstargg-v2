@@ -1,4 +1,5 @@
 import argparse
+import base64
 import contextlib
 import io
 import json
@@ -9,6 +10,9 @@ import unittest
 from unittest import mock
 
 import asset
+
+
+BADGE_PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGOoBwAAgQCA05RTSgAAAABJRU5ErkJggg==")
 
 
 def webp(chunk: bytes, payload: bytes) -> bytes:
@@ -30,15 +34,15 @@ class StoredNameTest(unittest.TestCase):
             ("clubBadge", 8000000, "png"): "club/badge/8000000.png",
         }
         for (kind, brawl_stars_id, extension), expected in cases.items():
-            self.assertEqual(asset.stored_name(kind, brawl_stars_id, extension), expected)
+            self.assertEqual(f"{asset.storage_key(kind, brawl_stars_id)}.{extension}", expected)
 
     def test_name_only_kind_has_no_image(self):
         with self.assertRaises(asset.Failure):
-            asset.stored_name("event", 15001048, "png")
+            asset.storage_key("event", 15001048)
 
     def test_unknown_kind_is_rejected(self):
         with self.assertRaises(asset.Failure):
-            asset.stored_name("skin", 1, "png")
+            asset.storage_key("skin", 1)
 
 
 class DownloadUrlTest(unittest.TestCase):
@@ -229,7 +233,9 @@ class KindTest(unittest.TestCase):
         message_types = kotlin_enum_entries("MessageType.kt")
         for name, kind in asset.KINDS.items():
             with self.subTest(kind=name):
-                if kind.image_type is not None:
+                if name == "brawlerPrestigeBadge":
+                    self.assertEqual(kind.image_type, "BRAWLER_PRESTIGE_BADGE")  # 전용 등록 API
+                elif kind.image_type is not None:
                     self.assertIn(kind.image_type, image_types)
                 if kind.message_type is not None:
                     self.assertIn(kind.message_type, message_types)
@@ -265,7 +271,7 @@ RAISES_FAILURE = "raises-failure"
 def fake_brawlify(missing: set, size: int = 100, status_sequences: dict | None = None):
     calls = {}
 
-    def call(kind: str, brawl_stars_id: int) -> dict:
+    def call(kind: str, brawl_stars_id: int, badge_tier: int | None) -> dict:
         sequence = (status_sequences or {}).get(brawl_stars_id)
         status = 404 if brawl_stars_id in missing else 200
         if sequence:
@@ -279,7 +285,7 @@ def fake_brawlify(missing: set, size: int = 100, status_sequences: dict | None =
             "source": "brawlify",
             "kind": kind,
             "brawlStarsId": brawl_stars_id,
-            "url": asset.brawlify_url(kind, brawl_stars_id),
+            "url": asset.brawlify_url(kind, brawl_stars_id, badge_tier),
             "exists": exists,
             "status": status,
             "bytes": size + brawl_stars_id if exists else None,
@@ -298,6 +304,8 @@ class PlanTest(unittest.TestCase):
         values = {
             "kind": "playerIcon",
             "slug": "icons",
+            "brawler_id": None,
+            "admin": None,
             "ids": None,
             "first": None,
             "last": None,
@@ -332,13 +340,52 @@ class PlanTest(unittest.TestCase):
             self.assertEqual(len(written["notes"]), 1)
             self.assertIn("3", written["notes"][0])
 
+    def test_brawler_prestige_plan_and_resume_keep_each_tier(self):
+        with tempfile.TemporaryDirectory() as parent:
+            pairs = [{"brawlStarsId": 16000000, "badgeTier": tier} for tier in range(14)]
+            other = {"brawlStarsId": 16000001, "badgeTier": 3}
+            response = {"targetCount": 28, "registeredCount": 13, "missing": [*pairs, other]}
+            args = asset.parser().parse_args([
+                "plan", "brawlerPrestigeBadge", "--slug", "shelly", "--brawler-id", "16000000",
+                "--admin", "http://admin.test/", "--out", os.path.join(parent, "plan.json"),
+            ])
+
+            def check_url(url, **kwargs):
+                self.assertEqual(kwargs["method"], "HEAD")
+                self.assertTrue(url.startswith("https://cdn.brawlify.com/prestiges/brawlers/16000000/"))
+                tier = int(url.rsplit("/", 1)[1].split(".")[0])
+                return {11: 404, 12: 503}.get(tier, 200), {"Content-Length": "123"}, b""
+
+            with mock.patch.object(asset, "get_json", return_value=response) as admin:
+                with mock.patch.object(asset, "http", side_effect=check_url):
+                    summary = asset.plan(args)
+            admin.assert_called_once_with("http://admin.test/brawler-prestige-badges/unregistered")
+            self.assertEqual((summary["count"], summary["bytes"]), (12, 12 * 123))
+            self.assertEqual(summary["missing"], [pairs[11]])
+            self.assertEqual(summary["unchecked"], [{**pairs[12], "reason": "응답 503"}])
+
+            fetch_args = asset.parser().parse_args(["fetch", summary["plan"], "--out", parent, "--resume"])
+            with mock.patch.object(asset, "http", return_value=(200, {}, BADGE_PNG)) as get:
+                manifest = asset.fetch(fetch_args)
+                self.assertEqual(get.call_count, 12)
+                self.assertEqual(asset.fetch(fetch_args)["items"], manifest["items"])
+                self.assertEqual(get.call_count, 12)
+            tiers = [*range(11), 13]
+            self.assertEqual([item["badgeTier"] for item in manifest["items"]], tiers)
+            for item in manifest["items"]:
+                tier = item["badgeTier"]
+                self.assertEqual(item["brawlStarsId"], 16000000)
+                self.assertEqual(item["image"]["imageType"], "BRAWLER_PRESTIGE_BADGE")
+                self.assertEqual(item["image"]["storedName"], f"brawler/prestige/16000000/{tier}.png")
+                self.assertEqual(item["image"]["sourceUrl"], f"https://cdn.brawlify.com/prestiges/brawlers/16000000/{tier}.png")
+
     def test_ids_are_used_as_given(self):
         with tempfile.TemporaryDirectory() as parent:
             with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set())) as called:
                 summary = self.run_plan(parent, kind="clubBadge", ids=[8000002, 8000000])
             self.assertEqual(summary["count"], 2)
             self.assertEqual(summary["missing"], [])
-            self.assertEqual([call.args for call in called.call_args_list], [("clubBadge", 8000002), ("clubBadge", 8000000)])
+            self.assertEqual([call.args for call in called.call_args_list], [("clubBadge", 8000002, None), ("clubBadge", 8000000, None)])
             with open(summary["plan"], encoding="utf-8") as handle:
                 written = json.load(handle)
             self.assertEqual(written["notes"], [])
@@ -454,6 +501,35 @@ class FetchResumeTest(unittest.TestCase):
 
     def args(self, plan: str, out: str, resume: bool = True):
         return argparse.Namespace(plan=plan, out=out, dry_run=False, resume=resume)
+
+    def test_badge_rejects_truncated_download_and_refetches_damaged_cache(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = asset.brawlify_url("brawlerPrestigeBadge", 16000000, 0)
+            item = {"kind": "brawlerPrestigeBadge", "brawlStarsId": 16000000, "badgeTier": 0,
+                    "image": {"source": "brawlify", "url": source}}
+            path = os.path.join(folder, "brawler", "prestige", "16000000", "0.png")
+            with mock.patch.object(asset, "http", return_value=(200, {}, BADGE_PNG[:-1])):
+                outcome = asset.fetch_item(item, folder, folder, resume=True, dry_run=False)
+            self.assertIsNotNone(outcome.failure)
+            self.assertEqual(outcome.failure["badgeTier"], 0)
+            self.assertFalse(os.path.exists(path))
+
+            os.makedirs(os.path.dirname(path))
+            damaged_crc = bytearray(BADGE_PNG)
+            damaged_crc[32] ^= 1
+            with open(path, "wb") as handle:
+                handle.write(damaged_crc)
+            with mock.patch.object(asset, "http", return_value=(200, {}, BADGE_PNG)) as download:
+                outcome = asset.fetch_item(item, folder, folder, resume=True, dry_run=False)
+                self.assertIsNone(outcome.failure)
+                self.assertEqual(asset.fetch_item(item, folder, folder, resume=True, dry_run=False), outcome)
+                self.assertEqual(download.call_count, 1)
+            with open(path, "rb") as handle:
+                self.assertEqual(handle.read(), BADGE_PNG)
+
+    def test_registered_badge_guides_to_the_admin_plan(self):
+        with self.assertRaisesRegex(asset.Failure, "plan brawlerPrestigeBadge --slug .* --brawler-id 16000000"):
+            asset.registered("image", ["brawlerPrestigeBadge", "16000000"])
 
     def test_existing_file_is_not_fetched_again(self):
         with tempfile.TemporaryDirectory() as parent:

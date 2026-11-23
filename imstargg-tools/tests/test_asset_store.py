@@ -1,3 +1,4 @@
+import base64
 import contextlib
 import http.server
 import importlib.machinery
@@ -29,11 +30,15 @@ class FakeAdmin(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
         self.server.gets.append(self.path)
-        if url.path != "/images":
+        if url.path == "/brawler-prestige-badges":
+            rows = [{"brawlStarsId": brawler, "badgeTier": tier, "imageUrl": f"http://cdn.test/{brawler}/{tier}.png"}
+                    for brawler, tier in self.server.prestige_badges]
+        elif url.path == "/images":
+            image_type = urllib.parse.parse_qs(url.query).get("type", [""])[0]
+            rows = [{"brawlStarsId": value, "imageUrl": f"http://cdn.test/{value}"} for value in self.server.registered.get(image_type, [])]
+        else:
             self.send_error(404)
             return
-        image_type = urllib.parse.parse_qs(url.query).get("type", [""])[0]
-        rows = [{"brawlStarsId": value, "imageUrl": f"http://cdn.test/{value}"} for value in self.server.registered.get(image_type, [])]
         body = json.dumps(rows if self.server.images_response_body is None else self.server.images_response_body).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -46,8 +51,15 @@ class FakeAdmin(http.server.BaseHTTPRequestHandler):
     def do_PUT(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
         self.server.puts.append({"path": self.path, "contentType": self.headers.get("Content-Type", ""), "body": body})
-        brawl_stars_id = int(self.path.rsplit("/", 1)[1])
+        path = urllib.parse.urlparse(self.path).path
+        brawl_stars_id = int(path.rsplit("/", 1)[1])
         status = 500 if brawl_stars_id in self.server.failing else 200
+        if path.startswith("/brawler-prestige-badges/"):
+            pair = tuple(map(int, path.split("/")[-2:]))
+            if pair in self.server.prestige_badges and not self.path.endswith("?overwrite=true"):
+                status = 204
+            else:
+                self.server.prestige_badges.add(pair)
         self.send_response(status)
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -56,11 +68,14 @@ class FakeAdmin(http.server.BaseHTTPRequestHandler):
 class AssetStoreTest(unittest.TestCase):
     PNG = b"\x89PNG\r\n\x1a\n" + b"sample-bytes"
 
+    BADGE_PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGOoBwAAgQCA05RTSgAAAABJRU5ErkJggg==")
+
     def setUp(self):
         self.tool = load_tool()
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeAdmin)
         self.server.registered, self.server.failing, self.server.gets, self.server.puts = {}, set(), [], []
         self.server.images_response_body, self.server.cut_short = None, False
+        self.server.prestige_badges = set()
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.admin = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.parent = tempfile.TemporaryDirectory()
@@ -77,7 +92,7 @@ class AssetStoreTest(unittest.TestCase):
             path = os.path.join(self.folder, stored_name)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as handle:
-                handle.write(self.PNG + str(brawl_stars_id).encode())
+                handle.write(self.BADGE_PNG if image_type == "BRAWLER_PRESTIGE_BADGE" else self.PNG + str(brawl_stars_id).encode())
         image = {"imageType": image_type, "storedName": stored_name, "file": "/moved/away/" + (stored_name or "")}
         return {"kind": "playerIcon", "brawlStarsId": brawl_stars_id, "image": image}
 
@@ -94,6 +109,65 @@ class AssetStoreTest(unittest.TestCase):
 
     def icons(self, *ids):
         return [self.item("PLAYER_ICON", value, f"player/icon/{value}.png") for value in ids]
+
+    def test_prestige_badges_use_pairs_for_dry_run_upload_and_rerun(self):
+        image_type = "BRAWLER_PRESTIGE_BADGE"
+        pairs = [(16000000, tier) for tier in range(14)] + [(16000001, 0)]
+        self.server.prestige_badges.add(pairs[0])
+        self.write_manifest([
+            {**self.item(image_type, brawler, f"brawler/prestige/{brawler}/{tier}.png"), "badgeTier": tier}
+            for brawler, tier in pairs
+        ])
+        code, report, _ = self.run_tool("--type", image_type, "--dry-run")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.server.gets, ["/brawler-prestige-badges"])
+        self.assertEqual(self.server.puts, [])
+        self.assertEqual(report["skippedRegistered"], [{"type": image_type, "brawlStarsId": 16000000, "badgeTier": 0}])
+        self.assertEqual([(row["brawlStarsId"], row["badgeTier"]) for row in report["uploaded"]], pairs[1:])
+
+        code, _, _ = self.run_tool("--type", image_type)
+        self.assertEqual(code, 0)
+        self.assertEqual([put["path"] for put in self.server.puts],
+                         [f"/brawler-prestige-badges/{brawler}/{tier}" for brawler, tier in pairs[1:]])
+        code, report, _ = self.run_tool("--type", image_type)
+        self.assertEqual((code, report["uploaded"], len(report["skippedRegistered"])), (0, [], len(pairs)))
+        self.assertEqual(len(self.server.puts), len(pairs) - 1)
+
+        self.run_tool("--type", image_type, "--overwrite")
+        self.assertEqual(self.server.puts[-1]["path"], "/brawler-prestige-badges/16000001/0?overwrite=true")
+
+    def test_prestige_badge_validation_prevents_uploads(self):
+        image_type = "BRAWLER_PRESTIGE_BADGE"
+        png = self.item(image_type, 16000000, "brawler/prestige/16000000/0.png")
+        webp = self.item(image_type, 16000000, "brawler/prestige/16000000/1.webp")
+        self.write_manifest([png, {**png, "badgeTier": 14}, {**png, "badgeTier": True}, {**webp, "badgeTier": 1}])
+        code, report, _ = self.run_tool("--type", image_type)
+        self.assertEqual((code, self.server.puts), (1, []))
+        self.assertEqual([row["badgeTier"] for row in report["failed"]], [None, 14, True, 1])
+
+        self.server.images_response_body = [{"brawlStarsId": 16000000}]
+        code, report, _ = self.run_tool("--type", image_type)
+        self.assertEqual((code, report, self.server.puts), (2, None, []))
+
+    def test_corrupt_badge_png_fails_dry_run_and_upload(self):
+        image_type = "BRAWLER_PRESTIGE_BADGE"
+        name = "brawler/prestige/16000000/0.png"
+        self.write_manifest([{**self.item(image_type, 16000000, name), "badgeTier": 0}])
+        with open(os.path.join(self.folder, name), "wb") as handle:
+            handle.write(self.BADGE_PNG[:-4])
+        for extra in (["--dry-run"], []):
+            code, report, _ = self.run_tool("--type", image_type, *extra)
+            self.assertEqual((code, report["uploaded"], len(report["failed"]), self.server.puts), (1, [], 1, []))
+
+    def test_racing_registration_is_reported_as_skipped(self):
+        image_type = "BRAWLER_PRESTIGE_BADGE"
+        self.server.images_response_body = []
+        self.server.prestige_badges.add((16000000, 1))
+        self.write_manifest([{**self.item(image_type, 16000000, "brawler/prestige/16000000/1.png"), "badgeTier": 1}])
+        code, report, _ = self.run_tool("--type", image_type)
+        self.assertEqual(code, 0)
+        self.assertEqual(report["summary"][image_type], {"uploaded": 0, "bytes": 0, "skippedRegistered": 1, "failed": 0})
+        self.assertEqual(report["skippedRegistered"], [{"type": image_type, "brawlStarsId": 16000000, "badgeTier": 1}])
 
     def test_type_is_required(self):
         self.write_manifest(self.icons(28000001))

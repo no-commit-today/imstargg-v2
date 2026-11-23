@@ -125,6 +125,7 @@ export interface PlayerBrawlerResponse {
   trophies: number;
   highestTrophies: number;
   prestigeLevel: number;
+  prestigeBadgeImageUrl?: string | null;
   gadgets: PlayerBrawlerItemResponse<GadgetResponse>[];
   gears: PlayerBrawlerItemResponse<GearResponse>[];
   starPowers: PlayerBrawlerItemResponse<StarPowerResponse>[];

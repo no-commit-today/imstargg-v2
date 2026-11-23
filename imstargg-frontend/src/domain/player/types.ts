@@ -68,6 +68,7 @@ export interface PlayerBrawler {
   trophies: number;
   highestTrophies: number;
   prestigeLevel: number;
+  prestigeBadgeImageUrl: string | null;
   gadgets: PlayerBrawlerOwnedItem[];
   gears: PlayerBrawlerOwnedItem[];
   starPowers: PlayerBrawlerOwnedItem[];

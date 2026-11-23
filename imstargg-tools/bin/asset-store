@@ -17,13 +17,18 @@ import http.client
 import json
 import os
 import sys
+from pathlib import Path
 from typing import NamedTuple
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude/skills/asset-collect/scripts"))
+from prestige_badge_png import is_complete_badge_png
+
 DEFAULT_ADMIN = "http://localhost:8080"
+BRAWLER_PRESTIGE_BADGE = "BRAWLER_PRESTIGE_BADGE"
 NO_TYPE = "(없음)"
 CONTENT_TYPES = {"png": "image/png", "webp": "image/webp", "jpg": "image/jpeg", "jpeg": "image/jpeg"}
 TIMEOUT_SECONDS = 60
@@ -70,9 +75,10 @@ def select(manifest: dict, types: list) -> Selection:
             continue
         image_type = image.get("imageType")
         if image_type in types:
-            candidates.append(
-                {"type": image_type, "brawlStarsId": item.get("brawlStarsId"), "storedName": image.get("storedName")}
-            )
+            candidate = {"type": image_type, "brawlStarsId": item.get("brawlStarsId"), "storedName": image.get("storedName")}
+            if image_type == BRAWLER_PRESTIGE_BADGE:
+                candidate["badgeTier"] = item.get("badgeTier")
+            candidates.append(candidate)
         else:
             key = image_type or NO_TYPE
             skipped[key] = skipped.get(key, 0) + 1
@@ -80,7 +86,10 @@ def select(manifest: dict, types: list) -> Selection:
 
 
 def registered_ids(admin: str, image_type: str) -> set:
-    url = f"{admin}/images?" + urllib.parse.urlencode({"type": image_type})
+    if image_type == BRAWLER_PRESTIGE_BADGE:
+        url = f"{admin}/brawler-prestige-badges"
+    else:
+        url = f"{admin}/images?" + urllib.parse.urlencode({"type": image_type})
     try:
         with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response:
             rows = json.loads(response.read())
@@ -92,13 +101,28 @@ def registered_ids(admin: str, image_type: str) -> set:
         raise RunAborted(f"관리자의 응답이 중간에 끊겼다: {url} ({type(error).__name__})") from error
     except ValueError as error:
         raise RunAborted(f"관리자의 응답이 JSON 이 아니다: {url}") from error
-    if not isinstance(rows, list) or not all(isinstance(row, dict) and is_id(row.get("brawlStarsId")) for row in rows):
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
         raise RunAborted(f"관리자의 등록 목록이 예상한 모양이 아니다: {url}")
-    return {row["brawlStarsId"] for row in rows}
+    try:
+        return {registration_key(image_type, row) for row in rows}
+    except ItemFailure as error:
+        raise RunAborted(f"관리자의 등록 목록이 예상한 모양이 아니다: {url} ({error})") from error
 
 
 def is_id(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def registration_key(image_type: str, row: dict):
+    brawl_stars_id = row.get("brawlStarsId")
+    if not is_id(brawl_stars_id):
+        raise ItemFailure("brawlStarsId 가 정수가 아니다")
+    if image_type == BRAWLER_PRESTIGE_BADGE:
+        tier = row.get("badgeTier")
+        if not is_id(tier) or not 0 <= tier <= 13:
+            raise ItemFailure("badgeTier 는 0~13 사이의 정수여야 한다")
+        return brawl_stars_id, tier
+    return brawl_stars_id
 
 
 def read_image(folder: str, stored_name) -> ImageFile:
@@ -119,22 +143,22 @@ def read_image(folder: str, stored_name) -> ImageFile:
         raise ItemFailure(f"파일을 읽을 수 없다: {stored_name} ({error.strerror})") from error
 
 
-def upload(admin: str, image_type: str, brawl_stars_id: int, data: bytes, name: str, content_type: str) -> None:
+def upload(url: str, image: ImageFile) -> int:
     boundary = uuid.uuid4().hex
     body = (
         f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="file"; filename="{name}"\r\n'
-        f"Content-Type: {content_type}\r\n\r\n"
-    ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+        f'Content-Disposition: form-data; name="file"; filename="{image.name}"\r\n'
+        f"Content-Type: {image.content_type}\r\n\r\n"
+    ).encode() + image.data + f"\r\n--{boundary}--\r\n".encode()
     request = urllib.request.Request(
-        f"{admin}/images/{urllib.parse.quote(image_type)}/{brawl_stars_id}",
+        url,
         data=body,
         method="PUT",
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS):
-            pass
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return response.status
     except urllib.error.HTTPError as error:
         raise ItemFailure(f"응답 {error.code}") from error
     except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
@@ -150,16 +174,27 @@ def run(args) -> dict:
     handled, skipped_registered, failed = [], [], []
     for candidate in selection.candidates:
         image_type, brawl_stars_id = candidate["type"], candidate["brawlStarsId"]
-        key = {"type": image_type, "brawlStarsId": brawl_stars_id}
+        key = {field: value for field, value in candidate.items() if field != "storedName"}
         try:
-            if not is_id(brawl_stars_id):
-                raise ItemFailure("brawlStarsId 가 정수가 아니다")
-            if not args.overwrite and brawl_stars_id in registered[image_type]:
+            identity = registration_key(image_type, key)
+            if not args.overwrite and identity in registered[image_type]:
                 skipped_registered.append(key)
                 continue
             image_file = read_image(args.folder, candidate["storedName"])
-            if not args.dry_run:
-                upload(admin, image_type, brawl_stars_id, image_file.data, image_file.name, image_file.content_type)
+            if image_type == BRAWLER_PRESTIGE_BADGE:
+                if image_file.content_type != "image/png" or not is_complete_badge_png(image_file.data):
+                    raise ItemFailure("브롤러 프레스티지 배지에는 PNG 파일이 필요하다")
+                url = f"{admin}/brawler-prestige-badges/{brawl_stars_id}/{key['badgeTier']}"
+                if args.overwrite:
+                    url += "?overwrite=true"
+            else:
+                url = f"{admin}/images/{urllib.parse.quote(image_type)}/{brawl_stars_id}"
+            status = None if args.dry_run else upload(url, image_file)
+            if image_type == BRAWLER_PRESTIGE_BADGE:
+                registered[image_type].add(identity)
+                if status == 204:
+                    skipped_registered.append(key)
+                    continue
         except ItemFailure as failure:
             failed.append({**key, "reason": str(failure)})
             continue
@@ -191,7 +226,7 @@ def parser() -> argparse.ArgumentParser:
         "--type",
         action="append",
         required=True,
-        help="올릴 이미지 유형(예: PLAYER_ICON, CLUB_BADGE). 여러 번 줄 수 있다. 적지 않은 유형은 올리지 않는다",
+        help="올릴 이미지 유형(예: PLAYER_ICON, CLUB_BADGE, BRAWLER_PRESTIGE_BADGE). 여러 번 줄 수 있다. 적지 않은 유형은 올리지 않는다",
     )
     root.add_argument("--admin", default=DEFAULT_ADMIN, help=f"관리자 API 주소. 기본 {DEFAULT_ADMIN}")
     root.add_argument("--dry-run", action="store_true", help="올릴 것과 건너뛸 것만 보이고 올리지 않는다")

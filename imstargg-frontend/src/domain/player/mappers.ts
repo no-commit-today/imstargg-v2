@@ -102,6 +102,7 @@ export function toPlayerBrawler(dto: PlayerBrawlerResponse): PlayerBrawler {
     trophies: dto.trophies,
     highestTrophies: dto.highestTrophies,
     prestigeLevel: dto.prestigeLevel,
+    prestigeBadgeImageUrl: dto.brawler ? dto.prestigeBadgeImageUrl ?? null : null,
     gadgets: dto.gadgets.map(toOwnedItem),
     gears: dto.gears.map(toOwnedGearItem),
     starPowers: dto.starPowers.map(toOwnedItem),
