@@ -6,6 +6,9 @@ const sharp = require('./sharp.cjs');
 const { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBanner, reviewMark } = require('./tiles.cjs');
 const { appearance } = require('./appearance.cjs');
 const { damageCloud } = require('./materials.cjs');
+const { outOfField } = require('./field.cjs');
+
+const defaultSky = [69, 136, 255];
 
 // Rasterize each distinct SVG tile once per batch. Draw the full map by copying
 // tile pixels, so libvips never has to parse a 10,000-element SVG per map.
@@ -182,6 +185,11 @@ async function render(layout, output) {
       if (inside(x, y)) flagged.add(y * width + x);
     }
   }
+  // Outside the field only a decoded game grid knows which cells are walls of the arena edge.
+  const field = layout.sourceType === 'game-csv' ? outOfField(rows)
+    : { cells: new Set(), crop: { left: 0, top: 0, width, height } };
+  const sky = layout.themeArt?.sky ?? defaultSky;
+  const skyFill = `rgb(${sky.join(',')})`;
   const style = appearance(layout, themesById.get(Number(layout.modeId)) ?? 'courtyard');
   const theme = style.theme;
   const floorColors = style.floor;
@@ -254,6 +262,7 @@ async function render(layout, output) {
       continue;
     }
     const i = y * width + x;
+    if (kind === 'out-of-bounds' && field.cells.has(i)) continue;
     if (!overlays.has(i)) overlays.set(i, []);
     overlays.get(i).push({ kind, team, direction, channel, axis, end, drawOffset });
   }
@@ -317,13 +326,14 @@ async function render(layout, output) {
       const { style, symbol, mask, variant, lift } = surface;
       const floorBand = (x + y) % 2;
       const north = surfaces[y - 1]?.[x];
-      const shadow = !lift && north?.lift ? north.style : '';
+      const outside = field.cells.has(i);
+      const shadow = !outside && !lift && north?.lift ? north.style : '';
       const neighbor = surfaces[y + 1]?.[x];
       const overhang = neighbor?.lift ? neighbor : null;
       const objects = overlays.get(i) ?? [], crates = crateRows.get(i) ?? [];
       const split = Boolean(covered[i]);
       const clouds = cloudsAt(x,y), southernClouds = cloudsAt(x,y+1);
-      const key = JSON.stringify([theme, floorColors, size, surface, floorBand, shadow, overhang, objects, crates, split, clouds, southernClouds]);
+      const key = JSON.stringify([theme, floorColors, size, surface, floorBand, outside ? skyFill : null, shadow, overhang, objects, crates, split, clouds, southernClouds]);
       const frontKey = split ? 'front' + key : null;
       cells[i] = key;
       if (split) fronts[i] = frontKey;
@@ -331,7 +341,7 @@ async function render(layout, output) {
         const icons = objects.map(o => objectArt(o, variant, theme));
         const coverFlat = split && ((surface.style === 'water' && symbol !== 'V') ||
           (surface.style === 'fence' && !lift));
-        const ground = lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
+        const ground = outside ? `<rect width="24" height="24" fill="${skyFill}"/>` : lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
           : terrainArt(style, theme, mask, variant, symbol, floorBand, 0, false, floorColors);
         const own = lift ? raised(surface, 0) : coverFlat ? terrainArt(style,theme,mask,variant,symbol,floorBand,0,true) : '';
         const next = overhang ? raised(overhang, 24) : '';
@@ -361,12 +371,20 @@ async function render(layout, output) {
     const layer = objectLayer(points, banners, flagged, occupied, width, height, size, style);
     if (layer) layers.push({input:layer});
     if (layers.length) map.composite(layers);
-    await map.webp({ lossless: true, effort: 6 }).toFile(temp);
+    const { left, top, width: cropWidth, height: cropHeight } = field.crop;
+    let output_ = map;
+    if (cropWidth !== width || cropHeight !== height) {
+      // Composite first, then cut: sharp applies extract before composite in one pipeline.
+      const { data, info } = await map.raw().toBuffer({ resolveWithObject: true });
+      output_ = sharp(data, { raw: info }).extract({ left: left * size, top: top * size,
+        width: cropWidth * size, height: cropHeight * size });
+    }
+    await output_.webp({ lossless: true, effort: 6 }).toFile(temp);
     await fs.rename(temp, output);
   } finally {
     await fs.rm(temp, { force: true });
   }
-  return { id, output, issues, width: pixelWidth, height: pixelHeight, cellSize: size, theme, appearance: style };
+  return { id, output, issues, crop: field.crop, width: field.crop.width * size, height: field.crop.height * size, cellSize: size, theme, appearance: style };
 }
 
 async function main() {

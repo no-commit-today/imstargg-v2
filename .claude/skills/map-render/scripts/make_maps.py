@@ -273,7 +273,7 @@ def build(args, stage, work):
         output.parent.mkdir(parents=True, exist_ok=True)
         temp.rename(output)
         record.update(status=status, file=relative, sha256=file_hash(output), bytes=output.stat().st_size,
-                      pixelWidth=reply["width"], pixelHeight=reply["height"], theme=reply["theme"],
+                      pixelWidth=reply["width"], pixelHeight=reply["height"], crop=reply["crop"], theme=reply["theme"],
                       appearance=reply["appearance"])
 
     counts = Counter(record["status"] for record in records)

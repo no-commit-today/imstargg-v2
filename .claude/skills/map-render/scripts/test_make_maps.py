@@ -121,7 +121,7 @@ class MissingBaseThemeTest(unittest.TestCase):
             stage, work = root / "stage", root / "work"
             stage.mkdir()
             work.mkdir()
-            reply = {"width": 1, "height": 1, "theme": "t", "appearance": "a", "issues": []}
+            reply = {"width": 1, "height": 1, "crop": {"left": 0, "top": 0, "width": 1, "height": 1}, "theme": "t", "appearance": "a", "issues": []}
 
             def fake_renderer(jobs, directory):
                 for job in jobs:
@@ -137,3 +137,4 @@ class MissingBaseThemeTest(unittest.TestCase):
         self.assertEqual(items[2]["issues"][0]["kind"], "missing-base-theme")
         self.assertEqual(items[2]["issues"][0]["reason"], "No base theme for event 2. Run base_theme.py")
         self.assertIn(items[1]["status"], {"ready", "review"})
+        self.assertEqual(items[1]["crop"], {"left": 0, "top": 0, "width": 1, "height": 1})

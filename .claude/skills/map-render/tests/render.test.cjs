@@ -284,3 +284,47 @@ test('a job with a reference field is an error, not silently ignored', async t =
   assert.equal(child.status, 1);
   assert.match(JSON.parse(child.stdout.trim()).error, /Unknown job field reference/);
 });
+
+async function renderTo(layout) {
+  let cleanup;
+  const t = { after: fn => { cleanup = fn; } };
+  const { jobs, lines } = await run(t, [layout]);
+  assert.equal(lines[0].error, undefined);
+  renderTo.cleanups.push(cleanup);
+  return { ...lines[0], output: jobs[0].output };
+}
+renderTo.cleanups = [];
+require('node:test').after(() => Promise.all(renderTo.cleanups.map(fn => fn())));
+
+const rawPixels = async result => (await readPixels(result.output)).data;
+
+async function pixelAt(result, x, y) {
+  const { data, info } = await readPixels(result.output);
+  const start = (Math.floor(y * result.cellSize) * info.width + Math.floor(x * result.cellSize)) * info.channels;
+  return [...data.subarray(start, start + 3)];
+}
+
+test('outside cells take the sky colour and whole outside rows are cropped', async () => {
+  const layout = { id: 1, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', baseTheme: 'Rooftop', baseThemeStep: 1, environment: 'Rooftop',
+    themeArt: { floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+    rows: ['JJJ', '...', '...', 'JJJ'], legend: { J: 'solid-wall', '.': 'ground' },
+    objects: [{ x: 0, y: 1, kind: 'basket-side', team: 'blue' }] };
+  const result = await renderTo(layout);
+  assert.deepEqual(result.crop, { left: 0, top: 1, width: 3, height: 2 });
+  assert.equal(result.height, 2 * result.cellSize);
+  const withGoal = await renderTo({ ...layout, rows: ['J.J', '...', '...', 'J.J'], objects: [] });
+  assert.deepEqual(withGoal.crop, { left: 0, top: 0, width: 3, height: 4 });
+  assert.deepEqual(await pixelAt(withGoal, 0.5, 0.5), [69, 136, 255]);
+  assert.notDeepEqual(await pixelAt(withGoal, 1.5, 0.5), [69, 136, 255]);
+  const noSky = await renderTo({ ...layout, rows: ['J.J', '...', '...', 'J.J'], objects: [], themeArt: { ...layout.themeArt, sky: null } });
+  assert.deepEqual(await pixelAt(noSky, 0.5, 0.5), [69, 136, 255]);
+});
+
+test('an object keeps its cell after rows above it are cropped', async () => {
+  const base = { id: 2, modeId: 2, mode: 'Heist', sourceType: 'game-csv', baseTheme: 'Default', baseThemeStep: 1, environment: 'Default',
+    themeArt: { floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    legend: { J: 'solid-wall', '.': 'ground' }, objects: [{ x: 1, y: 2, kind: 'safe', team: 'red' }] };
+  const cropped = await renderTo({ ...base, rows: ['JJJ', 'JJJ', '...', '...'] });
+  const plain = await renderTo({ ...base, rows: ['...', '...'], objects: [{ x: 1, y: 0, kind: 'safe', team: 'red' }] });
+  assert.deepEqual(await rawPixels(cropped), await rawPixels(plain));
+});
