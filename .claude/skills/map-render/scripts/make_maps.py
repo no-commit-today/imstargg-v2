@@ -244,6 +244,8 @@ def build(args, stage, work):
             if "screenshot" in layout and layout["screenshot"]["version"] != version:
                 issues.append({"kind": "screenshot-version-mismatch", "reason": layout["screenshot"]["version"]})
             issues.extend(evidence_issues)
+            if not layout.get("baseTheme"):
+                issues.append({"kind": "missing-base-theme", "reason": "Screenshot-only layout has no base theme"})
             if check:
                 layout["referenceCheck"] = check
             layout.update(gridHash=digest, sourceType=source, gameVersion=version)

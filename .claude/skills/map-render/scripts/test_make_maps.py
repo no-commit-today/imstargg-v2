@@ -108,11 +108,45 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(screen["issues"], [{"kind": "unknown-tile"}])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class MissingBaseThemeTest(unittest.TestCase):
+    def build_items(self, layout_extra):
+        class Data:
+            def layout(self, event):
+                return {"id": 1, "modeId": 0, "mode": "Showdown", "map": "M", "environment": "Rink",
+                        "rows": ["."], "legend": {}, "objects": [], "issues": [], "metadata": {}, **layout_extra}
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            inventory = root / "inventory.json"
+            inventory.write_text(json.dumps([{"id": 1, "modeId": 0, "mapName": "A"}]))
+            args = types.SimpleNamespace(inventory=inventory, id=None, checks=None, data=root, provenance=root,
+                                         screenshots=None)
+            stage, work = root / "stage", root / "work"
+            stage.mkdir()
+            work.mkdir()
+            reply = {"width": 1, "height": 1, "crop": {"left": 0, "top": 0, "width": 1, "height": 1}, "theme": "t", "appearance": "a", "issues": []}
+
+            def fake_renderer(jobs, directory):
+                for job in jobs:
+                    Path(job["output"]).write_bytes(b"webp")
+                return {job["output"]: reply for job in jobs}
+
+            with mock.patch.object(make_maps, "checked_data", return_value=(Data(), {"gameVersion": "70.648"})), \
+                    mock.patch.object(make_maps, "run_renderer", fake_renderer):
+                build(args, stage, work)
+            return json.loads((stage / "manifest.json").read_text())["items"][0]
+
+    def test_a_rendered_layout_without_a_base_theme_goes_to_review(self):
+        item = self.build_items({})
+        self.assertEqual(item["status"], "review")
+        self.assertIn({"kind": "missing-base-theme", "reason": "Screenshot-only layout has no base theme"}, item["issues"])
+
+    def test_a_rendered_layout_with_a_base_theme_has_no_such_issue(self):
+        item = self.build_items({"baseTheme": "Default", "baseThemeStep": 4})
+        self.assertNotIn("missing-base-theme", [i["kind"] for i in item["issues"]])
+
     def test_build_records_the_event_as_missing_and_keeps_going(self):
         class Data:
             def layout(self, event):
@@ -148,3 +182,7 @@ class MissingBaseThemeTest(unittest.TestCase):
         self.assertEqual(items[2]["issues"][0]["reason"], "No base theme for event 2. Run base_theme.py")
         self.assertIn(items[1]["status"], {"ready", "review"})
         self.assertEqual(items[1]["crop"], {"left": 0, "top": 0, "width": 1, "height": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()
