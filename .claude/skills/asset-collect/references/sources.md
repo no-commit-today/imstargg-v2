@@ -240,7 +240,7 @@
 | `eventMode` | `event/mode/icon/{modeId}` | `BATTLE_EVENT_MODE_ICON` | `BATTLE_EVENT_MODE_NAME` |
 | `event` | 이미지 없음 | 없음 | `BATTLE_EVENT_NAME` |
 | `buffyGadget` 등 | `brawler/buffy_gadget/{브롤러 id}` 등 | `BUFFY_GADGET` 등 | 없음 |
-| `eventMap` | `event/map/{이벤트 id}` | 아직 없음 | 없음 |
+| `eventMap` | `event/map/{이벤트 id}` | 수집한 참고 PNG는 유형 없음. 자체 제작 맵의 관리자 유형은 `BATTLE_EVENT_MAP` | 없음 |
 | `playerIcon` | `player/icon/{id}` | `PLAYER_ICON` | 없음 |
 | `clubBadge` | `club/badge/{id}` | `CLUB_BADGE` | 없음 |
 

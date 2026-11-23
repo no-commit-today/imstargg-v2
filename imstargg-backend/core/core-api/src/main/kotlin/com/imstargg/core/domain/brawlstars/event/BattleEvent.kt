@@ -12,4 +12,5 @@ data class BattleEvent(
     val mode: BattleEventMode?,
     val mapName: Messages,
     val brawlStarsMapName: String?,
+    val mapImageUrl: String?,
 )

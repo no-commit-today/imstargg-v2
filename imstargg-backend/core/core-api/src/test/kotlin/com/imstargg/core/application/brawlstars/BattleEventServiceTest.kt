@@ -6,6 +6,8 @@ import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.enums.Language
 import com.imstargg.core.error.CoreException
 import com.imstargg.core.error.ErrorType
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventEntity
@@ -13,9 +15,15 @@ import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEve
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationItemJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.repository.MessageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventEntityFixture.Companion.aBattleEventEntity
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEventModeEntityFixture.Companion.aBattleEventModeEntity
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEventRotationEntityFixture.Companion.aBattleEventRotationEntity
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEventRotationItemEntityFixture.Companion.aBattleEventRotationItemEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.BeforeEach
@@ -36,7 +44,10 @@ class BattleEventServiceTest(
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
     private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
+    private val rotationJpaRepository: BattleEventRotationJpaRepository,
+    private val rotationItemJpaRepository: BattleEventRotationItemJpaRepository,
     private val messageJpaRepository: MessageJpaRepository,
+    private val imageJpaRepository: BrawlStarsImageJpaRepository,
     private val cacheManager: CacheManager,
 ) : CoreApiContextTest() {
     @TestConfiguration
@@ -74,6 +85,33 @@ class BattleEventServiceTest(
         // then
         assertThat(result.id.value).isEqualTo(15_000_001L)
         assertThat(result.mode).isNull()
+        assertThat(result.mapImageUrl).isNull()
+    }
+
+    @Test
+    fun `단건 조회와 검색에서 이벤트의 맵 이미지와 모드 아이콘을 각각 반환한다`() {
+        // given
+        val eventId = 15_000_008L
+        val modeId = 20L
+        val mode = battleEventModeJpaRepository.save(aBattleEventModeEntity().withBrawlStarsId(modeId).build())
+        battleEventJpaRepository.save(BattleEventEntity(brawlStarsId = eventId, mode = mode, mapName = "Hard Rock Mine"))
+        messageJpaRepository.save(MessageEntity(MessageType.BATTLE_EVENT_NAME, eventId, Language.KOREAN, "광산 분쟁"))
+        imageJpaRepository.saveAll(
+            listOf(
+                BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, eventId, "event/map/hard-rock-mine.webp"),
+                BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MODE_ICON, modeId, "event/mode/icon/gem-grab.webp"),
+            ),
+        )
+
+        // when
+        val detail = sut.get(BrawlStarsId(eventId))
+        val searchResult = sut.search("광산").single()
+
+        // then
+        assertThat(listOf(detail, searchResult)).allSatisfy { event ->
+            assertThat(event.mapImageUrl).isEqualTo("http://localhost:4566/imstargg-images-local/event/map/hard-rock-mine.webp")
+            assertThat(event.mode?.iconImageUrl).isEqualTo("http://localhost:4566/imstargg-images-local/event/mode/icon/gem-grab.webp")
+        }
     }
 
     @Test
@@ -201,6 +239,29 @@ class BattleEventServiceTest(
     }
 
     @Test
+    fun `로테이션을 조회한 뒤 등록한 맵 이미지가 다음 조회에 바로 나타난다`() {
+        // given
+        val eventId = 15_000_872L
+        battleEventJpaRepository.save(BattleEventEntity(brawlStarsId = eventId, mode = null, mapName = "Hard Rock Mine"))
+        val rotation = rotationJpaRepository.save(aBattleEventRotationEntity().build())
+        rotationItemJpaRepository.save(
+            aBattleEventRotationItemEntity()
+                .withBattleEventRotation(rotation)
+                .withEventBrawlStarsId(eventId)
+                .build(),
+        )
+        val before = sut.getCurrentRotationEvents().single()
+        assertThat(before.event.mapImageUrl).isNull()
+        imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, eventId, "event/map/hard-rock-mine.webp"))
+
+        // when
+        val after = sut.getCurrentRotationEvents().single()
+
+        // then
+        assertThat(after.event.mapImageUrl).isEqualTo("http://localhost:4566/imstargg-images-local/event/map/hard-rock-mine.webp")
+    }
+
+    @Test
     fun `getRankedEvents 는 현재 시즌에 등록된 이벤트가 없으면 빈 리스트를 반환한다`() {
         // when
         val result = sut.getRankedEvents()
@@ -221,6 +282,21 @@ class BattleEventServiceTest(
         // then
         assertThat(result).hasSize(1)
         assertThat(result.first().id.value).isEqualTo(15_000_101L)
+    }
+
+    @Test
+    fun `전체 이벤트를 캐시한 뒤 새로 등록한 맵도 경쟁전 목록에 바로 나타난다`() {
+        // given
+        saveRankedEvent(CURRENT_SEASON_ID, 15_000_101L)
+        sut.search("광산")
+        sut.getRankedEvents()
+        saveRankedEvent(CURRENT_SEASON_ID, 15_000_102L)
+
+        // when
+        val result = sut.getRankedEvents()
+
+        // then
+        assertThat(result.map { it.id.value }).containsExactlyInAnyOrder(15_000_101L, 15_000_102L)
     }
 
     @Test

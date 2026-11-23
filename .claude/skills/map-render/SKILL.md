@@ -67,3 +67,15 @@ python3 -B .claude/skills/map-render/scripts/get_data.py \
 | `manifest.json` | 대상별 상태, 이미지 경로와 크기·해시, 이슈, 원본 데이터 버전 |
 
 인계할 때 후보·검토·입력 누락·오류 개수를 각각 보고한다. 주요 모드와 새 모드에서 WebP를 열어 방향, 장애물 무늬와 목표물 위치를 확인한다. 근거의 범위도 함께 알린다. 기존 폴더와 내용이 같은 재실행은 허용된다. 입력이나 판독 결과가 바뀌면 새 `--out`으로 만들고 매니페스트를 대조한다.
+
+## 관리자 API로 등록
+
+사용자가 등록을 요청하면 `manifest.json`에서 해당 이벤트의 `status`가 `ready`인지 확인하고 `file`에 적힌 자체 제작 WebP를 사용한다. 실행 중인 `core-admin`의 프로필이 대상 DB와 스토리지를 결정한다. 예를 들어 저장소 루트에서 레이어 케이크 한 장을 등록하는 요청은 다음과 같다.
+
+```sh
+curl --fail --request PUT \
+  --form 'file=@.assets/2026-11-23-map-render-v4/event/map/15000082.webp;type=image/webp' \
+  http://localhost:8080/events/15000082/image
+```
+
+등록 후에는 `GET /images?type=BATTLE_EVENT_MAP`의 `imageUrl`로 저장 결과를 확인한다. `GET /images/unregistered?type=BATTLE_EVENT_MAP`은 이미지가 필요한 이벤트 ID를 반환한다. 같은 이벤트에 다시 PUT하면 기존 이미지가 교체된다.

@@ -28,6 +28,7 @@ class BattleResponseTest {
         val result = BattleResponse.of(battle(modeId = 20), types)
         val rank = BattleResponse.of(battle(modeId = 6), types)
 
+        assertThat(result.event!!.mapImageUrl).isEqualTo("https://cdn.example.com/event/map/10000001.webp")
         assertThat(result.event!!.mode!!.resultType).isEqualTo(BattleEventModeResultType.RESULT)
         assertThat(rank.event!!.mode!!.resultType).isEqualTo(BattleEventModeResultType.RANK)
     }
@@ -53,6 +54,7 @@ class BattleResponseTest {
                         ),
                     mapName = Messages.newDefault("map"),
                     brawlStarsMapName = "map",
+                    mapImageUrl = "https://cdn.example.com/event/map/10000001.webp",
                 ),
             mode = BattleMode.KNOCKOUT,
             type = null,
