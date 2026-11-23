@@ -1,8 +1,13 @@
+import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from make_maps import check_evidence, compare_screenshot, publish, review_screenshot
+import make_maps
+from layout import MissingBaseTheme
+from make_maps import build, check_evidence, compare_screenshot, publish, review_screenshot
 
 
 class BatchTest(unittest.TestCase):
@@ -95,3 +100,40 @@ class BatchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MissingBaseThemeTest(unittest.TestCase):
+    def test_build_records_the_event_as_missing_and_keeps_going(self):
+        class Data:
+            def layout(self, event):
+                if event["id"] == 2:
+                    raise MissingBaseTheme("No base theme for event 2")
+                return {"id": 1, "modeId": 0, "mode": "Showdown", "map": "M", "environment": "Rink",
+                        "rows": ["."], "legend": {}, "objects": [], "issues": [], "metadata": {}}
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            inventory = root / "inventory.json"
+            inventory.write_text(json.dumps([{"id": 1, "modeId": 0, "mapName": "A"},
+                                             {"id": 2, "modeId": 0, "mapName": "B"}]))
+            args = types.SimpleNamespace(inventory=inventory, id=None, checks=None, data=root, provenance=root,
+                                         screenshots=None, references=None)
+            stage, work = root / "stage", root / "work"
+            stage.mkdir()
+            work.mkdir()
+            reply = {"width": 1, "height": 1, "theme": "t", "appearance": "a", "issues": []}
+
+            def fake_renderer(jobs, directory):
+                for job in jobs:
+                    Path(job["output"]).write_bytes(b"webp")
+                return {job["output"]: reply for job in jobs}
+
+            with mock.patch.object(make_maps, "checked_data", return_value=(Data(), {"gameVersion": "70.648"})), \
+                    mock.patch.object(make_maps, "run_renderer", fake_renderer):
+                summary = build(args, stage, work)
+            items = {item["id"]: item for item in json.loads((stage / "manifest.json").read_text())["items"]}
+        self.assertEqual(summary["missing"], 1)
+        self.assertEqual(items[2]["status"], "missing")
+        self.assertEqual(items[2]["issues"][0]["kind"], "missing-base-theme")
+        self.assertEqual(items[2]["issues"][0]["reason"], "No base theme for event 2. Run base_theme.py")
+        self.assertIn(items[1]["status"], {"ready", "review"})

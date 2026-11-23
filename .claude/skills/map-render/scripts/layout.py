@@ -108,14 +108,42 @@ def terrain_rules(directory):
     return terrain, changes
 
 
+class MissingBaseTheme(LookupError):
+    """The event has no entry in base-themes.json. Deliberately not a KeyError: it is not a data-table gap."""
+
+
+def ball_style(export_name):
+    return {"icon_hud_brawl_ball_football": "football",
+            "icon_hud_brawl_ball_airhockey": "airhockey"}.get(export_name, "classic")
+
+
+def theme_art(row):
+    def colour(prefix):
+        cells = [row[f"MapPreview{prefix}Color{channel}"].strip() for channel in ("Red", "Green", "Blue")]
+        return [int(cell) for cell in cells] if all(cell.isdigit() for cell in cells) else None
+
+    return {"floor": colour("BG"), "sky": colour("Sky"),
+            "ball": ball_style(row["MapPreviewBallExportName"]),
+            "goal": "football" if "football" in row["MapPreviewGoal1ExportName"] else "classic",
+            "gemSpawn": row["MapPreviewGemGrabSpawnHoleExportName"] or "spawn_hole"}
+
+
 class GameData:
-    def __init__(self, csv_directory: Path):
+    def __init__(self, csv_directory: Path, base_themes: dict | None = None):
         self.locations = {15000000 + i: row for i, row in
                           enumerate(r for r in table(csv_directory, "locations") if r["Name"])}
         self.variants = {r["Name"]: r for r in table(csv_directory, "game_mode_variations") if r["Name"]}
         self.terrain, self.changed_terrain = terrain_rules(csv_directory)
         center_file = Path(__file__).resolve().parents[1] / "references" / "center-anchors.json"
         self.center_anchors = json.loads(center_file.read_text())["events"]
+        if base_themes is None:
+            base_themes = json.loads((Path(__file__).resolve().parents[1] / "references" / "base-themes.json").read_text())
+        self.base_themes = base_themes["events"]
+        art_columns = {f"MapPreview{part}" for part in (
+            "BGColorRed", "BGColorGreen", "BGColorBlue", "SkyColorRed", "SkyColorGreen", "SkyColorBlue",
+            "BallExportName", "Goal1ExportName", "GemGrabSpawnHoleExportName")}
+        self.theme_art = {r["Name"]: theme_art(r)
+                          for r in table(csv_directory, "location_themes", {"Name", *art_columns}) if r["Name"]}
         self.spawns = {(r["Map"], r["Code"]): r for r in table(csv_directory, "map_spawn_points") if r["Map"]}
         self.maps = {}
         self.meta = defaultdict(list)
@@ -130,13 +158,19 @@ class GameData:
 
     def layout(self, event: dict) -> dict:
         location = self.locations[int(event["id"])]
+        base = self.base_themes.get(str(int(event["id"])))
+        if base is None:
+            raise MissingBaseTheme(f"No base theme for event {event['id']}")
+        if base["theme"] not in self.theme_art:
+            raise ValueError(f"Base theme {base['theme']} is missing from location_themes.csv")
         mode, key = location["GameModeVariation"], location["Map"]
         rows = self.maps[key]
         if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
             raise ValueError(f"Non-rectangular or empty grid for {key}")
         result = {
             "id": int(event["id"]), "modeId": int(event["modeId"]), "mode": mode, "map": key,
-            "environment": location["LocationTheme"], "rows": rows, "legend": {}, "objects": [],
+            "environment": location["LocationTheme"], "baseTheme": base["theme"], "baseThemeStep": base["step"],
+            "themeArt": self.theme_art[base["theme"]], "rows": rows, "legend": {}, "objects": [],
             "issues": [], "metadata": {}, "gridHash": hashlib.sha256("\n".join(rows).encode()).hexdigest(),
         }
         if mode not in KNOWN_MODES:

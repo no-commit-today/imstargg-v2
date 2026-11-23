@@ -12,6 +12,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from layout import MissingBaseTheme
+
 
 SCRIPTS = Path(__file__).resolve().parent
 STANDARD_MODES = {0, 2, 3, 5, 6, 9, 17, 20}
@@ -217,7 +219,12 @@ def build(args, stage, work):
         record = {"id": event_id, "name": event.get("mapName"), "modeId": event["modeId"]}
         records.append(record)
         try:
-            layout, missing = make_layout(event, data, args.screenshots)
+            try:
+                layout, missing = make_layout(event, data, args.screenshots)
+            except MissingBaseTheme:
+                record.update(status="missing", issues=[{"kind": "missing-base-theme",
+                                                         "reason": f"No base theme for event {event_id}. Run base_theme.py"}])
+                continue
             if layout is None:
                 record.update(status="missing", issues=[{"kind": "missing-input", "reason": missing}])
                 continue
