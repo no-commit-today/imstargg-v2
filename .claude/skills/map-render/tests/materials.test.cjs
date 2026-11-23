@@ -192,5 +192,23 @@ test('rooftop seats and barrels are purple and blue, and the fence is a solid bo
 });
 
 test('the pink hub look keeps its low rail', async () => {
-  assert.notDeepEqual(await tile('fence', 'rooftopPink', 15), await tile('fence', 'rooftop', 15));
+  const pinkFloor = ['#96516b', '#9e5571'];
+  const over = async (theme, mask) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'
+      + terrainArt('fence', theme, mask, 0, 'N', 0, 0, false, pinkFloor) + '</svg>';
+    return sharp(Buffer.from(svg)).removeAlpha().raw().toBuffer();
+  };
+  const floor = await tile('ground', 'rooftopPink', 15);
+  const floorShare = bytes => {
+    let same = 0;
+    for (let i = 0; i < bytes.length; i += 3) if (bytes[i] === floor[i] && bytes[i + 1] === floor[i + 1] && bytes[i + 2] === floor[i + 2]) same++;
+    return same / (24 * 24);
+  };
+  for (const mask of [15, 5]) {
+    const rail = await over('rooftopPink', mask);
+    assert.ok(floorShare(rail) > .8, `a low rail leaves the floor visible (mask ${mask})`);
+    assert.notDeepEqual(pixel(rail, 12, 12), pixel(floor, 12, 12), `the post stands at the centre (mask ${mask})`);
+  }
+  assert.notDeepEqual(await over('rooftopPink', 15), await over('canyon', 15), 'not the wooden fence');
+  assert.ok(floorShare(await over('rooftop', 15)) < .1, 'the rooftop box covers its cell');
 });

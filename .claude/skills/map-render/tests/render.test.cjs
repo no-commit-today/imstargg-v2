@@ -357,3 +357,19 @@ test('the 5v5 goal is chosen by the mode, not the theme', async () => {
   assert.notDeepEqual(classic, bare, 'the side banners are drawn');
   assert.deepEqual(football, classic);
 });
+
+test('only the pink hub keeps its fence low; the rooftop box overhangs the row above', async () => {
+  const layout = (baseTheme, rows) => ({ id: 5, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', baseTheme, baseThemeStep: 1,
+    environment: baseTheme, themeArt: { floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+    rows, legend: { '.': 'ground', N: 'fence' }, objects: [] });
+  const above = async (baseTheme, rows) => {
+    const result = await renderTo(layout(baseTheme, rows));
+    return tile(await readPixels(result.output), 1, 0, result.cellSize);
+  };
+  for (const [baseTheme, raised] of [['Hub', false], ['Rooftop', true]]) {
+    const plain = await above(baseTheme, ['...', '...', '...']);
+    const fenced = await above(baseTheme, ['...', '.N.', '...']);
+    if (raised) assert.notDeepEqual(fenced, plain, `${baseTheme} fence rises into the cell above`);
+    else assert.deepEqual(fenced, plain, `${baseTheme} fence stays in its own cell`);
+  }
+});
