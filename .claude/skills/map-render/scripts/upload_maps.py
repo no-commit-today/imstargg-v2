@@ -54,6 +54,16 @@ def missing_files(plan, root):
     return bad
 
 
+def changed_files(plan, manifest, root):
+    """Ids whose file on disk does not hash to the manifest item's sha256 (a missing sha256 counts as changed)."""
+    items = {item["id"]: item for item in manifest["items"]}
+    bad = []
+    for event_id, file in plan:
+        if hashlib.sha256((root / file).read_bytes()).hexdigest() != items[event_id].get("sha256"):
+            bad.append(event_id)
+    return bad
+
+
 def cdn_hash(event_id, sha):
     url = CDN.format(id=event_id) + f"?v={sha[:12]}"
     request = urllib.request.Request(url, headers={"User-Agent": "map-render", "Cache-Control": "no-cache"})
@@ -86,6 +96,10 @@ def main(argv=None):
     missing = missing_files(plan, root)
     if missing:
         print("missing or unreadable files for ids: " + ", ".join(map(str, missing)), file=sys.stderr)
+        sys.exit(2)
+    changed = changed_files(plan, manifest, root)
+    if changed:
+        print("files differ from the manifest sha256 for ids: " + ", ".join(map(str, changed)), file=sys.stderr)
         sys.exit(2)
     if args.dry_run:
         for event_id, file in plan:

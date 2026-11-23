@@ -1,10 +1,11 @@
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from upload_maps import main, missing_files, plan_uploads, verify_cdn
+from upload_maps import changed_files, main, missing_files, plan_uploads, verify_cdn
 
 MANIFEST = {"items": [
     {"id": 1, "status": "ready", "file": "event/map/1.webp"},
@@ -42,6 +43,53 @@ class MissingFilesTest(unittest.TestCase):
                 with self.assertRaises(SystemExit) as raised:
                     main(["--manifest", str(root / "manifest.json"), "--approved", str(root / "ids.txt"), "--dry-run"])
             self.assertEqual(raised.exception.code, 2)
+
+
+class ChangedFilesTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "a.webp").write_bytes(b"reviewed")
+        self.sha = hashlib.sha256(b"reviewed").hexdigest()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_main(self, sha, extra=()):
+        item = {"id": 1, "status": "ready", "file": "a.webp"}
+        if sha is not None:
+            item["sha256"] = sha
+        (self.root / "manifest.json").write_text(json.dumps({"items": [item]}))
+        (self.root / "ids.txt").write_text("1\n")
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            try:
+                main(["--manifest", str(self.root / "manifest.json"), "--approved", str(self.root / "ids.txt"), *extra])
+            except SystemExit as raised:
+                return raised.code, err.getvalue()
+        return None, err.getvalue()
+
+    def test_matching_hash_passes_and_others_are_reported(self):
+        manifest = {"items": [{"id": 1, "sha256": self.sha}, {"id": 2, "sha256": "0" * 64}, {"id": 3}]}
+        for name in ("b.webp", "c.webp"):
+            (self.root / name).write_bytes(b"reviewed")
+        plan = [(1, Path("a.webp")), (2, Path("b.webp")), (3, Path("c.webp"))]
+        self.assertEqual(changed_files(plan, manifest, self.root), [2, 3])
+
+    def test_dry_run_with_a_changed_file_exits_2_naming_the_id(self):
+        code, err = self.run_main("0" * 64, ["--dry-run"])
+        self.assertEqual(code, 2)
+        self.assertIn("1", err)
+        self.assertIn("sha256", err)
+
+    def test_real_run_with_a_changed_file_exits_2_before_any_network_call(self):
+        # an unreachable admin address: reaching the network would raise a different error than exit 2
+        code, _ = self.run_main("0" * 64, ["--admin", "http://127.0.0.1:1"])
+        self.assertEqual(code, 2)
+
+    def test_dry_run_with_a_matching_file_succeeds(self):
+        code, _ = self.run_main(self.sha, ["--dry-run"])
+        self.assertIsNone(code)
 
 
 class VerifyCdnTest(unittest.TestCase):
