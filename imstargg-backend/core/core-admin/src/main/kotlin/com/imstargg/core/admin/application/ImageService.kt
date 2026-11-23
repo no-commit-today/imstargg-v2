@@ -6,9 +6,11 @@ import com.imstargg.core.admin.response.UnregisteredImagesResponse
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
+import org.springframework.web.server.ResponseStatusException
 
 @Service
 class ImageService(
@@ -27,6 +29,12 @@ class ImageService(
     ) {
         if (type == BrawlStarsImageType.BATTLE_EVENT_MAP) {
             imageTargetReader.requireBattleEvent(brawlStarsId)
+        }
+        if (type == BrawlStarsImageType.BRAWLER_PRESTIGE_ICON) {
+            imageTargetReader.requireActiveBrawler(brawlStarsId)
+            if (update.ext != "webp" || update.contentType != "image/webp") {
+                throw ResponseStatusException(HttpStatus.BAD_REQUEST, "팬 키트에서 받은 WebP 아이콘을 올려 주세요.")
+            }
         }
         val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
         imageStorageService.upload(

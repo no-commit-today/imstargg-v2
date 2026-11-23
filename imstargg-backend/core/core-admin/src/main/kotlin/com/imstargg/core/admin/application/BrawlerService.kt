@@ -129,7 +129,6 @@ class BrawlerService(
 
         return BrawlerDetailResponse(
             brawlStarsId = brawler.brawlStarsId,
-            deletedAt = brawler.deletedAt,
             names = toNameMap(brawlerNameMessages[brawlStarsId]),
             rarity = brawler.rarity,
             role = brawler.role,

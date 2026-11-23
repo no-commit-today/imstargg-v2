@@ -13,7 +13,6 @@ data class PlayerBrawler(
     val trophies: Int,
     val highestTrophies: Int,
     val prestigeLevel: Int,
-    val prestigeBadgeImageUrl: String?,
     val gadgets: List<PlayerBrawlerItem<Gadget>>,
     val gears: List<PlayerBrawlerItem<Gear>>,
     val starPowers: List<PlayerBrawlerItem<StarPower>>,

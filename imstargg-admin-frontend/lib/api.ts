@@ -2,7 +2,6 @@ import type {
   DashboardSummary,
   BrawlerListItem,
   BrawlerDetail,
-  BrawlerPrestigeBadge,
   BuffyType,
   Gear,
   BattleEvent,
@@ -56,18 +55,6 @@ export const uploadBrawlerImage = (brawlStarsId: number, file: File) => {
   const formData = new FormData();
   formData.append("file", file);
   return request<void>(`/brawlers/${brawlStarsId}/image`, { method: "PUT", body: formData });
-};
-
-export const getBrawlerPrestigeBadges = (brawlStarsId: number) =>
-  request<BrawlerPrestigeBadge[]>(`/brawler-prestige-badges?brawlStarsId=${brawlStarsId}`);
-
-export const uploadBrawlerPrestigeBadge = (
-  brawlStarsId: number, badgeTier: number, file: File, overwrite: boolean,
-) => {
-  const formData = new FormData();
-  formData.append("file", file);
-  const path = `/brawler-prestige-badges/${brawlStarsId}/${badgeTier}`;
-  return request<void>(overwrite ? `${path}?overwrite=true` : path, { method: "PUT", body: formData });
 };
 
 export const createBrawlerBuffy = (brawlStarsId: number, type: BuffyType) =>

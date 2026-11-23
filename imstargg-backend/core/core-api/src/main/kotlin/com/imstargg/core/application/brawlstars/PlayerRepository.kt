@@ -11,7 +11,6 @@ import com.imstargg.core.domain.brawlstars.player.PlayerBrawler
 import com.imstargg.core.domain.brawlstars.player.PlayerBrawlerBuffies
 import com.imstargg.core.domain.brawlstars.player.PlayerBrawlerItem
 import com.imstargg.core.domain.brawlstars.player.PlayerClub
-import com.imstargg.core.enums.BrawlerPrestigeBadgeTier
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.core.enums.FameTier
 import com.imstargg.core.enums.PlayerStatus
@@ -87,7 +86,6 @@ class PlayerRepository(
 
         val brawlers = brawlerRepositoryWithCache.findBrawlers()
         val itemsByBrawlerId = brawlerRepositoryWithCache.findAllBrawlerItems()
-        val badgeImageUrls = brawlStarsImageRepositoryWithCache.findBrawlerPrestigeBadgeImageUrls()
 
         val gadgetsByPbId =
             playerBrawlerGadgetJpaRepository
@@ -117,12 +115,10 @@ class PlayerRepository(
 
         return pbEntities.map { entity ->
             val brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId)
-            val badgeTier = BrawlerPrestigeBadgeTier.forPlayer(entity.prestigeLevel, entity.trophies)
             toPlayerBrawler(
                 entity = entity,
                 brawler = brawlers.find(brawlerId),
                 items = itemsByBrawlerId[brawlerId],
-                prestigeBadgeImageUrl = badgeTier?.let { badgeImageUrls[brawlerId to it] },
                 ownedGadgetIds = gadgetsByPbId[entity.id!!] ?: emptySet(),
                 ownedGearIds = gearsByPbId[entity.id!!] ?: emptySet(),
                 ownedStarPowerIds = starPowersByPbId[entity.id!!] ?: emptySet(),
@@ -179,7 +175,6 @@ class PlayerRepository(
         entity: PlayerBrawlerEntity,
         brawler: Brawler?,
         items: BrawlerItems?,
-        prestigeBadgeImageUrl: String?,
         ownedGadgetIds: Set<Long>,
         ownedGearIds: Set<Long>,
         ownedStarPowerIds: Set<Long>,
@@ -195,7 +190,6 @@ class PlayerRepository(
             trophies = entity.trophies,
             highestTrophies = entity.highestTrophies,
             prestigeLevel = entity.prestigeLevel,
-            prestigeBadgeImageUrl = prestigeBadgeImageUrl,
             gadgets =
                 safeItems?.gadgets?.map { PlayerBrawlerItem(it, it.id.value in ownedGadgetIds) }
                     ?: emptyList(),

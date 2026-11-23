@@ -26,12 +26,6 @@ export interface BrawlerListItem {
   imageUrl: string | null;
 }
 
-export interface BrawlerPrestigeBadge {
-  brawlStarsId: number;
-  badgeTier: number;
-  imageUrl: string;
-}
-
 export interface StarPower {
   brawlStarsId: number;
   names: Record<Language, string>;
@@ -66,7 +60,6 @@ export interface Buffy {
 
 export interface BrawlerDetail {
   brawlStarsId: number;
-  deletedAt: string | null;
   names: Record<Language, string>;
   rarity: string;
   role: string;

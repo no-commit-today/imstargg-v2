@@ -38,7 +38,6 @@ import type { BrawlerDetail, BuffyType, Gear, StarPower, Gadget, HyperCharge } f
 import { toast } from "sonner";
 import { ImageUploadField } from "@/components/image-upload-field";
 import { PendingImageInput } from "@/components/pending-image-input";
-import { BrawlerPrestigeBadges } from "./brawler-prestige-badges";
 
 const BUFFY_TYPES: BuffyType[] = ["GADGET", "STAR_POWER", "HYPER_CHARGE"];
 const BUFFY_LABELS: Record<BuffyType, string> = {
@@ -333,14 +332,6 @@ export default function BrawlerDetailPage() {
             </div>
           </CardContent>
         </Card>
-
-        {detail.brawlStarsId === brawlStarsId && (
-          <BrawlerPrestigeBadges
-            key={brawlStarsId}
-            brawlStarsId={brawlStarsId}
-            readOnly={detail.deletedAt != null}
-          />
-        )}
 
         <Card>
           <CardHeader className="flex-row items-center justify-between">

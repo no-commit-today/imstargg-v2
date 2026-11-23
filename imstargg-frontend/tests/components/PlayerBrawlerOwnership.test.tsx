@@ -15,7 +15,6 @@ const baseBrawler = (overrides: Partial<PlayerBrawler> = {}): PlayerBrawler => (
   trophies: 1234,
   highestTrophies: 1500,
   prestigeLevel: 0,
-  prestigeBadgeImageUrl: null,
   gadgets: [],
   gears: [],
   starPowers: [],

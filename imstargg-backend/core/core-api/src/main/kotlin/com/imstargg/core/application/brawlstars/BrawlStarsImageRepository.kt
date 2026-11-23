@@ -17,14 +17,6 @@ class BrawlStarsImageRepository(
 
     fun findClubBadgeImageUrls(): Map<BrawlStarsId, String> = findImageUrls(BrawlStarsImageType.CLUB_BADGE)
 
-    fun findBrawlerPrestigeBadgeImageUrls(): Map<Pair<BrawlStarsId, Int>, String> =
-        brawlStarsImageJpaRepository
-            .findAllByTypeIn(BrawlStarsImageType.prestigeBadgeTypes)
-            .associate { badge ->
-                (BrawlStarsId(badge.brawlStarsId) to checkNotNull(badge.type.prestigeBadgeTier)) to
-                    "${cloudFrontProperties.baseUrl}/${badge.storedName}"
-            }
-
     private fun findImageUrls(type: BrawlStarsImageType): Map<BrawlStarsId, String> =
         brawlStarsImageJpaRepository
             .findAllByTypeIn(listOf(type))

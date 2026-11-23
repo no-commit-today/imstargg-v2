@@ -31,19 +31,17 @@
 
 ## 에셋 저장
 
-에셋 수집 스킬(`.claude/skills/asset-collect`)이 받아 둔 결과물 폴더의 이미지를 로컬 관리자 API(`core-admin`)로 등록한다. 저장소 루트에서 실행한다.
+에셋 수집 스킬(`.claude/skills/asset-collect`)이 받아 둔 결과물 폴더의 이미지를, 로컬에서 띄운 관리자 API(`core-admin`)로 올려 `brawlstars_image` 에 등록한다. 저장소 루트 기준:
 
 ```sh
 ./imstargg-tools/bin/asset-store <결과물 폴더> --type PLAYER_ICON --dry-run
-./imstargg-tools/bin/asset-store <결과물 폴더> --type BRAWLER_PRESTIGE_BADGE --dry-run
 ./imstargg-tools/bin/asset-store <결과물 폴더> --type PLAYER_ICON
 ```
 
 - 결과물 폴더는 메인 체크아웃 루트의 `.assets/{날짜}-{slug}/` 다. 그 안의 `manifest.json` 을 읽는다.
 - `--type` 은 꼭 적는다. 여러 번 줄 수 있다. 적은 유형의 항목만 올리고 나머지는 유형별 개수로 보고한다.
+- 브롤러 프레스티지 네온사인은 팬 키트 WebP 한 장을 `--type BRAWLER_PRESTIGE_ICON`으로 등록한다. 브롤러 ID로 저장하며, 남은 ID는 `GET /images/unregistered?type=BRAWLER_PRESTIGE_ICON`으로 확인한다.
 - 이미 등록된 id 는 건너뛴다. 그래서 다시 실행해도 안전하다.
-- `BRAWLER_PRESTIGE_BADGE`는 `GET /brawler-prestige-badges`에서 등록된 `(brawlStarsId, badgeTier)`를 읽어 같은 조합만 건너뛴다. 미등록 조합은 원본 PNG를 `PUT /brawler-prestige-badges/{brawlStarsId}/{badgeTier}`로 보낸다. `--overwrite`를 명시하면 이 요청에 `?overwrite=true`를 붙인다.
-- 배지 파일이 손상됐으면 dry-run에서도 `failed`에 표시된다. 목록을 조회한 뒤 다른 작업이 같은 배지를 먼저 등록해 PUT이 204를 반환하면 `skippedRegistered`에 집계한다. 등록·교체 성공 응답은 200이다.
 - 한 항목이 실패해도 끝까지 간다. 결과는 JSON 으로 나온다(`summary`, `uploaded`, `skippedRegistered`, `skippedOtherTypes`, `failed`). `summary` 는 유형별 개수와 합계 바이트다(`uploaded`, `bytes`, `skippedRegistered`, `failed`). `--dry-run` 에서 `uploaded` 는 올릴 것이다. 종료 코드는 0 성공, 1 실패한 항목이 있음, 2 실행할 수 없음이다.
 - 관리자의 응답이 등록 목록의 모양이 아니면 올리지 않고 종료 코드 2 로 멈춘다. 그 주소에 다른 서버가 떠 있지 않은지 본다.
 - 관리자 주소의 기본값은 `http://localhost:8080` 이다. 다르면 `--admin` 으로 준다. 도구는 시작할 때 대상 주소를 표준 오류에 적는다.
@@ -55,5 +53,4 @@
 - **크기를 정하지 않은 유형은 적지 않는다.** 초상화·가젯·스타파워·하이퍼차지·기어·버피의 팬 키트 원본은 운영 중인 이미지보다 크다. 사용자가 그 유형을 올리라고 하기 전에는 `--type` 에 넣지 않는다. 플레이어 아이콘(`PLAYER_ICON`)과 클럽 배지(`CLUB_BADGE`)는 받은 그대로 올린다.
 - **`--overwrite` 는 사용자가 덮어쓰라고 한 때만 쓴다.** 확장자가 달라지면 옛 파일이 지워지고, 사이트가 새 주소를 내려 주기까지 최대 5분 동안 그 이미지가 깨져 보일 수 있다. 확장자가 같으면 같은 주소의 파일이 바뀌므로, CDN 과 브라우저의 캐시가 끝날 때까지 옛 그림이 보일 수 있다.
 - 올린 뒤에는 `GET <관리자>/images/unregistered?type=PLAYER_ICON`(또는 `CLUB_BADGE`)으로 남은 미등록 id 를 본다. 사이트에는 최대 5분 뒤에 보인다.
-- 브롤러 프레스티지 배지의 남은 단계는 `GET <관리자>/brawler-prestige-badges/unregistered`의 `missing`에서 확인한다.
 - 관리자를 띄우거나 내리는 일, 운영 프로필의 접속정보를 다루는 일은 사용자가 한다.

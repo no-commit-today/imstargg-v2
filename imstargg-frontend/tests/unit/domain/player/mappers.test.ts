@@ -114,13 +114,6 @@ const brawlerDto: PlayerBrawlerResponse = {
 };
 
 describe("toPlayerBrawler", () => {
-  it("브롤러가 확인된 경우에만 등록 배지 URL을 옮기고 이전 응답도 처리한다", () => {
-    const url = "https://cdn.imstargg.com/badges/shelly.png";
-    expect(toPlayerBrawler({ ...brawlerDto, prestigeBadgeImageUrl: url }).prestigeBadgeImageUrl).toBe(url);
-    expect(toPlayerBrawler(brawlerDto).prestigeBadgeImageUrl).toBeNull();
-    expect(toPlayerBrawler({ ...brawlerDto, brawler: null, prestigeBadgeImageUrl: url }).prestigeBadgeImageUrl).toBeNull();
-  });
-
   it("maps brawler meta fields", () => {
     const b = toPlayerBrawler(brawlerDto);
     expect(b.brawler?.name).toBe("쉘리");

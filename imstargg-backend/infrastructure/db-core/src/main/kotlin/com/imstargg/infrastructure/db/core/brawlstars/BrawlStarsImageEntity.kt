@@ -40,6 +40,7 @@ class BrawlStarsImageEntity(
         ): String =
             when (type) {
                 BrawlStarsImageType.BRAWLER_PORTRAIT -> "brawler/portrait/$brawlStarsId.$ext"
+                BrawlStarsImageType.BRAWLER_PRESTIGE_ICON -> "brawler/prestige/$brawlStarsId.$ext"
                 BrawlStarsImageType.STARPOWER -> "starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.GADGET -> "gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.GEAR -> "gear/$brawlStarsId.$ext"
@@ -51,7 +52,6 @@ class BrawlStarsImageEntity(
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE -> "brawler/buffy_hypercharge/$brawlStarsId.$ext"
                 BrawlStarsImageType.PLAYER_ICON -> "player/icon/$brawlStarsId.$ext"
                 BrawlStarsImageType.CLUB_BADGE -> "club/badge/$brawlStarsId.$ext"
-                else -> "brawler/prestige/$brawlStarsId/${checkNotNull(type.prestigeBadgeTier)}.$ext"
             }
     }
 }
