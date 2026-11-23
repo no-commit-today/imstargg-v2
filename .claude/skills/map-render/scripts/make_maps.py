@@ -55,8 +55,9 @@ def source_origin(source):
         return ""
     origin = origin.strip().casefold()
     host = (urlsplit(reference).hostname or "").casefold().rstrip(".")
-    mirrors = ("brawlify.com", "brawlapi.com")
-    if origin in {"brawlapi", "brawlify", *mirrors} or any(
+    # Fandom and SeeMeta republish Brawlify-family art, so they are never independent evidence.
+    mirrors = ("brawlify.com", "brawlapi.com", "fandom.com", "wikia.nocookie.net", "seemeta.com")
+    if origin in {"brawlapi", "brawlify", "fandom", "seemeta", *mirrors} or any(
             host == domain or host.endswith("." + domain) for domain in mirrors):
         return "brawlify"
     return origin

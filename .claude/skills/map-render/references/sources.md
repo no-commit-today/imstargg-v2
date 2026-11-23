@@ -21,7 +21,7 @@ Brawlify는 프로그램을 통한 파일 다운로드를 허용한다. 기존 P
 
 ## 맵별 근거 파일
 
-`--checks`는 선택 사항이다. 각 행에는 이벤트와 모드 ID, 정확히 확인한 게임 버전, UTF-8로 행을 줄바꿈 하나씩 이어 붙인 격자의 SHA-256, 출처와 확인 범위, 미해결 사항을 기록한다. 같은 버전의 격자와 모드에만 적용된다. 시각 자료의 출처는 처음 게시한 쪽으로 기록한다. 사용자가 제공한 게임 화면은 `origin`에 `game-screen`, `reference`에 다시 찾을 수 있는 파일명 또는 그 해시를 사용한다. Brawlify 계열 자료에는 `brawlify`, 공개 게임 데이터에는 `game-csv`를 사용한다.
+`--checks`는 선택 사항이다. 각 행에는 이벤트와 모드 ID, 정확히 확인한 게임 버전, UTF-8로 행을 줄바꿈 하나씩 이어 붙인 격자의 SHA-256, 출처와 확인 범위, 미해결 사항을 기록한다. 같은 버전의 격자와 모드에만 적용된다. 시각 자료의 출처는 처음 게시한 쪽으로 기록한다. 사용자가 제공한 게임 화면은 `origin`에 `game-screen`, `reference`에 다시 찾을 수 있는 파일명 또는 그 해시를 사용한다. Brawlify 계열 자료에는 `brawlify`, 공개 게임 데이터에는 `game-csv`를 사용한다. Fandom(`fandom.com`, `wikia.nocookie.net`)과 SeeMeta(`seemeta.com`)는 출처로 적어도 독립 근거로 세지 않고 Brawlify 계열로 본다.
 
 ```json
 [
@@ -44,7 +44,7 @@ Brawlify는 프로그램을 통한 파일 다운로드를 허용한다. 기존 P
 
 ## 70.648 모드별 판독
 
-- **5대5 브롤볼.** 모드 설정에는 `MultiLaserBall` 한 개가 있다. 서비스의 60×60 맵 9개 모두 중앙 네 칸에 공 기호 `8`이 없고, 정렬한 1860×1860 참고 그림에서는 두 중앙 열 사이에 공을 그렸다. 검증한 격자에서만 `placement: preview-anchor`와 칸 단위 그리기 보정을 쓴다. 이 좌표로 실제 경기의 시작 칸을 판정할 수 없다. [게임 모드 설정](https://github.com/tailsjs/brawl-stars-assets/blob/437af4bf141583719a77f4fc83d8763154191484/70.648/csv_logic/game_mode_variations.csv) · [검증한 격자](center-anchors.json)
+- **5대5 브롤볼.** 모드 설정에는 `MultiLaserBall` 한 개가 있다. 서비스의 60×60 맵 9개 모두 중앙 네 칸에 공 기호 `8`이 없고, 정렬한 1860×1860 참고 그림에서는 두 중앙 열 사이에 공을 그렸다. 골대는 테마가 아니라 모드로 고른다. 검증한 격자에서만 `placement: preview-anchor`와 칸 단위 그리기 보정을 쓴다. 이 좌표로 실제 경기의 시작 칸을 판정할 수 없다. [게임 모드 설정](https://github.com/tailsjs/brawl-stars-assets/blob/437af4bf141583719a77f4fc83d8763154191484/70.648/csv_logic/game_mode_variations.csv) · [검증한 격자](center-anchors.json)
 - **바스켓 브롤.** 21×33 Rooftop 맵 11개에서 같은 좌우 점선과 골대 도식을 확인했다. Ball Hog의 두 지도 대조 기록에서도 양쪽 반원과 골대가 보인다. 골대는 경기 중 움직인다. `placement: court-marking`은 각 변 중앙을 도식의 기준점으로 삼고, 골대의 실제 시작 위치는 검토 항목으로 남긴다. [득점선 게임 설명](https://github.com/tailsjs/brawl-stars-assets/blob/437af4bf141583719a77f4fc83d8763154191484/70.648/localization/texts.csv) · [Ball Hog 참고 그림](https://cdn.brawlify.com/maps/regular/15000384.png)
 - **선물 훔치기와 페이로드.** 팀마다 선물 기지 또는 수레가 하나씩 있다. 원본 격자에서 한 목표물이 한 팀의 출발점 모두와 가깝고 다른 목표물은 상대 팀 쪽에 있을 때만 팀 색을 붙인다. 11개 선물 맵과 16개 수레 맵이 이 조건을 충족했다. [게임 모드 설명](https://github.com/tailsjs/brawl-stars-assets/blob/437af4bf141583719a77f4fc83d8763154191484/70.648/localization/texts.csv)
 - **트로피 탈출.** 편집기의 트로피 탈출 규칙에서 `8`은 트로피를 가지고 탈출하는 포털이다. 4개 격자에 총 8개가 있고 Bounce Bazaar의 좌표는 (16, 27), (40, 29)다. 각 격자의 `g` 10곳은 전용 스폰 표에서 대상을 확인할 수 없어 개별 검토 대상으로 남긴다. [모드별 기호 처리](https://github.com/Banaanae/BetterMapMaker/blob/main/table.js#L728-L756)

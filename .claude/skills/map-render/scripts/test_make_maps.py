@@ -30,6 +30,16 @@ class BatchTest(unittest.TestCase):
             self.assertTrue(check_evidence(self.layout, "70.648", "abc", dict(self.check, sources=[source])))
         self.assertTrue(check_evidence(self.layout, "70.648", "abc", dict(self.check, unresolved=["puck"])))
 
+    def test_fandom_and_seemeta_never_count_as_independent(self):
+        for source in ({"origin": "fandom", "reference": "Bottom Two-Map.png"},
+                       {"origin": "SeeMeta", "reference": "map page"},
+                       {"origin": "wiki", "reference": "https://static.wikia.nocookie.net/brawlstars/images/7/79/Bottom_Two-Map.png"},
+                       {"origin": "other", "reference": "https://brawlstars.fandom.com/wiki/Bottom_Two"},
+                       {"origin": "other", "reference": "https://img.seemeta.com/_/w:600/x.webp"}):
+            self.assertTrue(check_evidence(self.layout, "70.648", "abc", dict(self.check, sources=[source])), source)
+        screen = {"origin": "game-screen", "reference": ".assets/2026-11-24-map-audit/screens/1.webp"}
+        self.assertEqual(check_evidence(self.layout, "70.648", "abc", dict(self.check, sources=[screen])), [])
+
     def test_screenshot_disagreement_preserves_csv_and_locates_cell(self):
         screen = dict(self.layout, rows=["II"])
         result = compare_screenshot(self.layout, screen)
