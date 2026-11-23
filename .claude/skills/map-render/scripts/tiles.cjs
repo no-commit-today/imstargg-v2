@@ -86,6 +86,60 @@ function goalBanner({ team, axis = 'horizontal', length }) {
   return `<g transform="${transform}">${bar}${pole(0)}${pole(width)}</g>`;
 }
 
+// A hexagonal mesh clipped to a rectangle, drawn as plain strokes.
+function hexMesh(x, y, width, height, r, stroke) {
+  const w = Math.sqrt(3) * r, cells = [];
+  for (let row = 0; row * 1.5 * r <= height + r; row++) {
+    for (let col = -1; col * w <= width + w; col++) {
+      const cx = col * w + (row % 2) * w / 2, cy = row * 1.5 * r;
+      const corners = [0, 1, 2, 3, 4, 5].map(k => {
+        const a = (60 * k - 90) * Math.PI / 180;
+        return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+      });
+      cells.push(`M${corners.join('L')}Z`);
+    }
+  }
+  return `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
+    + line(cells.join(''), stroke, 1.5) + '</svg>';
+}
+
+// A framed football goal with a white net, at goalBanner's origin and length.
+// The upper team's goal shows its mouth; the lower team's shows its net roof.
+function goalNet({ team, axis = 'horizontal', length }) {
+  const width = length * 24;
+  const [edge, frame, light] = team === 'blue'
+    ? ['#14306e', '#2155ad', '#5288e8'] : ['#7d1a28', '#c12f3e', '#ef6470'];
+  let art;
+  if (team === 'blue') {
+    const outline = `M-2 0H${width+2}L${width+8} 28V72L${width+4} 86H-4L-8 72V28Z`;
+    const inner = `M6 8H${width-6}L${width-1} 30V68H1V30Z`;
+    // The frame is a ring: the ground shows through the net roof.
+    const ring = (outer, fill) => `<path d="${outer}${inner}" fill="${fill}" fill-rule="evenodd"/>`;
+    art = oval(width/2, 87, width/2 + 4, 7, '#1d2a3a', .25)
+      + `<g opacity=".2">${p(inner, '#ffffff')}</g>`
+      + hexMesh(1, 8, width - 2, 60, 6.2, '#f2f6ff') + line(`M1 66.5H${width-1}`, '#f2f6ff', 2.4)
+      + ring(outline, edge) + ring(`M-.5 1.5H${width+.5}L${width+6.4} 28.4V71.5L${width+2.6} 84.4H-2.6L-6.4 71.5V28.4Z`, frame)
+      + p(`M-5 72H${width+5}L${width+2.6} 84.4H-2.6Z`, edge, 'none') + p(`M-4 73.5H${width+4}L${width+2} 82.5H-2Z`, frame)
+      + p(inner, 'none', edge, 1.6)
+      + line(`M1.5 3.6H${width-1.5}`, light, 2.2) + line(`M-5.8 31V69M${width+5.8} 31V69`, light, 1.4);
+  } else {
+    // The back net hangs between the crossbar and the ground bar; a hem marks its foot.
+    const post = x => p(`M${x-7} 6H${x+5.4}L${x+6.2} 62H${x-7.2}Z`, frame, edge, 1.4)
+      + line(`M${x-3.4} 10L${x-3.6} 57`, light, 2.4);
+    art = oval(width/2, 61, width/2 + 4, 6, '#1d2a3a', .25)
+      + `<g opacity=".2">${box(6, 12, width - 12, 28, '#ffffff')}</g>`
+      + hexMesh(6, 12, width - 12, 26, 6, '#f2f6ff')
+      + line(`M8 36H${width-8}`, '#f2f6ff', 3)
+      + p(`M4 11L14 15V43L5 46Z`, edge) + p(`M${width-4} 11L${width-14} 15V43L${width-5} 46Z`, edge)
+      + box(10, 38.5, width - 20, 6.4, edge, 2.6) + box(11, 39, width - 22, 3.6, frame, 1.8)
+      + post(0) + `<g transform="translate(${width} 0) scale(-1 1)">${post(0)}</g>`
+      + box(-8, 0, width + 16, 14, edge, 6) + box(-7, .8, width + 14, 11.4, frame, 5.2)
+      + line(`M-3 3.8H${width+3}`, light, 2.6);
+  }
+  const transform = axis === 'horizontal' ? '' : team === 'red' ? 'rotate(90)' : 'matrix(0 1 1 0 0 0)';
+  return `<g transform="${transform}">${art}</g>`;
+}
+
 function goalArt(axis, end, paint, back, rear, edge) {
   const { color, light, shadow: rim } = paint;
   if (axis === 'point') return shadow(13, 19, 5.5, 1.8) + box(9.4, 5, 2.8, 14, '#6a4236', .8)
@@ -117,28 +171,7 @@ function goalArt(axis, end, paint, back, rear, edge) {
   return `<g transform="${turn}"><g transform="${portion}">${mesh}${cloth}${timber}</g></g>`;
 }
 
-function gemMine(theme) {
-  if (theme === 'arcade') {
-    return oval(11.3,16.5,20,19.5,'#202035',.74)
-      + oval(11.4,13.9,19.3,18.7,'#282542') + oval(11.4,12,18.8,18,'#5265b9')
-      + oval(11.2,9.9,15.7,15.7,'#2770c0') + oval(11.3,9.1,15.7,15.5,'#292c48')
-      + oval(11.4,8.2,14.2,14.6,'#69738c') + oval(11,8.1,9.1,8.8,'#26243f')
-      + oval(24.8,-.1,10.4,11.7,'#2d2945') + oval(24.6,-.8,8.9,10.1,'#929fcd')
-      + oval(25,-.8,7.5,8.6,'#536ca6') + oval(25.7,-.5,5.7,6.7,'#4d5a9c');
-  }
-  if (theme === 'neon') {
-    const fin = p('M7 1Q3-7 10-11q6-3 9 .3l-4.6 2.5.7 4.4L12 1Z', '#4aaed5', '#214b79', 1.5)
-      + p('M6.9-3.2q5-.6 6.3 2.6L11.5 4Q8 2.9 6.9-3.2Z', '#3cd54c', '#127236', 1.1);
-    return oval(12,15,22.2,20.5,'#233f68',.72) + oval(12,12.8,20.5,18.1,'#18456e')
-      + oval(12,11.6,15.7,13.6,'#273c63') + oval(12,12.5,10.5,10,'#17253d')
-      + [0,120,240].map(angle => `<g transform="rotate(${angle} 12 11)">${fin}</g>`).join('');
-  }
-  if (theme === 'temple') return `<g transform="rotate(-36 12 12)">`
-    + oval(12,15,23.4,19.4,'#68394b') + box(-7.7,-3.4,39.4,33.4,'#352e56',3)
-    + box(-5.4,-1.1,34.8,28.9,'#483953',1.1) + box(-.9,3.9,25.9,18.4,'#192a48')
-    + box(-9.5,-5.9,43.3,8.1,'#263763',1.2) + box(-8,-4.9,40,5.3,'#4d69b7',1.1)
-    + box(-9.1,22.2,42.4,9.3,'#283761',1.2) + box(-7.6,22.5,39.6,6.1,'#4c65ab',1.1) + '</g>';
-
+function spawnHole() {
   const wood = '#602a12', copper = '#d56622';
   const left = -3, right = 27;
   return box(-10, 4.3, 45, 24, '#422f28', 2.1)
@@ -153,6 +186,62 @@ function gemMine(theme) {
       + box(x-5.3, 1.4, 10.6, 21.7, copper, .7)
       + [ -4, 29 ].map(y => circle(x, y, 5.95, wood) + circle(x, y-.35, 4.05, '#bc6634')
         + oval(x-.5, y-1.2, 2.7, 2.35, '#d98942')).join('')).join('');
+}
+
+function retropolisHole() {
+  return oval(11.3,16.5,20,19.5,'#202035',.74)
+    + oval(11.4,13.9,19.3,18.7,'#282542') + oval(11.4,12,18.8,18,'#5265b9')
+    + oval(11.2,9.9,15.7,15.7,'#2770c0') + oval(11.3,9.1,15.7,15.5,'#292c48')
+    + oval(11.4,8.2,14.2,14.6,'#69738c') + oval(11,8.1,9.1,8.8,'#26243f')
+    + oval(24.8,-.1,10.4,11.7,'#2d2945') + oval(24.6,-.8,8.9,10.1,'#929fcd')
+    + oval(25,-.8,7.5,8.6,'#536ca6') + oval(25.7,-.5,5.7,6.7,'#4d5a9c');
+}
+
+// A tilted pit between two violet rails, trimmed with pink scallops.
+function hubHole() {
+  const scallop = (x, y) => circle(x, y, 4.3, '#73283f') + circle(x, y - .5, 3.1, '#e79bb5');
+  const rail = y => box(-9, y, 42, 9.4, '#27206b', 3) + box(-8, y + .8, 40, 6.6, '#5a54e2', 2.4)
+    + box(-6.5, y + 1.6, 37, 2.2, '#8d89f7', 1.1);
+  return oval(12, 17, 21, 17, '#2b2238', .3)
+    + `<g transform="rotate(-30 12 12)">`
+    + scallop(-7, 1) + scallop(31, 1) + scallop(-7, 23) + scallop(31, 23)
+    + box(-8, -1.5, 40, 27, '#73283f', 3) + box(-6.6, -.2, 37.2, 24.4, '#c06b8c', 2.4)
+    + box(-2.6, 3.4, 29.2, 17.2, '#18142c', 1.6) + box(-1.2, 4.6, 26.4, 3.4, '#2c2546', 1)
+    + rail(-7.6) + rail(22.2) + '</g>';
+}
+
+// A round-cornered press: four red buttons, gold teeth and a cross-shaped slot.
+function coinFactoryHole() {
+  const tooth = (x, y, w, h) => box(x, y, w, h, '#8a4a0e', 1.6) + box(x + .7, y + .7, w - 1.4, h - 2.2, '#f0a822', 1.2);
+  const button = (x, y) => circle(x, y + .8, 7.4, '#7d2410') + circle(x, y, 6.9, '#e6402c')
+    + oval(x - 1.6, y - 2, 3.4, 2.4, '#ff8a6c');
+  return oval(12, 17, 22, 19, '#3a2418', .3)
+    + box(-10, -10, 44, 45, '#6a2810', 12) + box(-8.6, -8.6, 41.2, 41.2, '#b8501c', 10.5)
+    + box(-6.4, -6.6, 36.8, 3, '#d8742c', 1.5)
+    + tooth(6.5, -9.4, 11, 8) + tooth(6.5, 25.4, 11, 8) + tooth(-9.4, 6.5, 8, 11) + tooth(25.4, 6.5, 8, 11)
+    + button(.5, .5) + button(23.5, .5) + button(.5, 23.5) + button(23.5, 23.5)
+    + p('M8.4 1.6h7.2v6.8h6.8v7.2h-6.8v6.8H8.4v-6.8H1.6V8.4h6.8Z', '#110b16', '#5a2a10', 1.4)
+    + line('M9.6 3.4h4.8', '#3a2a40', 1);
+}
+
+// Two stacked pucks of the hockey rink: a wide base disc and a small one resting on it.
+function airHockeyHole() {
+  const disc = (x, y, r) => circle(x, y + r * .26, r + 1.3, '#16245e') + circle(x, y + r * .26, r, '#1f45b0')
+    + circle(x, y, r + 1.3, '#16245e') + circle(x, y, r, '#3f7ff0') + circle(x, y, r * .82, '#2a60d6')
+    + circle(x, y, r * .62, '#c42c44') + oval(x - r * .14, y - r * .16, r * .42, r * .3, '#ee5c6e');
+  return oval(11, 22, 20, 12, '#1d2a4a', .3) + disc(10, 13, 17) + disc(25.5, -2.5, 9.5);
+}
+
+const gemSpawns = { spawn_hole: spawnHole, retropolis_spawn_hole: retropolisHole, hub_spawn_hole: hubHole,
+  coinfactory_spawn_hole: coinFactoryHole, airhockey_spawn_hole: airHockeyHole };
+
+function gemMine(theme, gemSpawn) {
+  if (theme === 'temple') return `<g transform="rotate(-36 12 12)">`
+    + oval(12,15,23.4,19.4,'#68394b') + box(-7.7,-3.4,39.4,33.4,'#352e56',3)
+    + box(-5.4,-1.1,34.8,28.9,'#483953',1.1) + box(-.9,3.9,25.9,18.4,'#192a48')
+    + box(-9.5,-5.9,43.3,8.1,'#263763',1.2) + box(-8,-4.9,40,5.3,'#4d69b7',1.1)
+    + box(-9.1,22.2,42.4,9.3,'#283761',1.2) + box(-7.6,22.5,39.6,6.1,'#4c65ab',1.1) + '</g>';
+  return (gemSpawns[gemSpawn] ?? spawnHole)();
 }
 
 function safeArt() {
@@ -172,13 +261,46 @@ function safeArt() {
     + line('M-6 .4q1.2-1.4 5-1.5h23.4m5.4 4.7q3.2 3.3 1 9m3.1-7.9q2.9.2 4 1.7', '#91b5f0', 1.1);
 }
 
-function ballArt(kind) {
-  const football = kind === 'ball' || kind === 'puck', cy = football ? 8.3 : 18.4;
-  const [rim, dark, face] = { ball: ['#3c2c21', '#aa622f', '#c97931'], puck: ['#3c2d23', '#a76121', '#c37c1d'],
+const pentagon = (x, y, r, turn = 0) => 'M' + [0, 1, 2, 3, 4].map(k => {
+  const a = (72 * k - 90 + turn) * Math.PI / 180;
+  return `${(x + r * Math.cos(a)).toFixed(2)} ${(y + r * Math.sin(a)).toFixed(2)}`;
+}).join('L') + 'Z';
+
+// A white football: a white hexagon faces the light, black pentagons ring it.
+function footballArt() {
+  const cx = 12, cy = 8.3;
+  const patches = [-118, -46, 26, 98, 170].map(angle => {
+    const a = angle * Math.PI / 180;
+    return [cx - .4 + 9.4 * Math.cos(a), cy + .6 + 9.4 * Math.sin(a), angle + 90];
+  });
+  const seams = patches.map(([x, y]) => `M${(cx - .4 + (x - cx + .4) * .52).toFixed(2)} ${(cy + .6 + (y - cy - .6) * .52).toFixed(2)}L${x.toFixed(2)} ${y.toFixed(2)}`).join('');
+  return oval(12.4, cy + 7.9, 15.5, 11.3, '#3a302a', .24)
+    + circle(cx, cy, 15.8, '#1e232c') + circle(cx, cy - .2, 13.9, '#c9d0dc')
+    + oval(cx - .6, cy - 1.6, 12.8, 11.6, '#f2f4f8')
+    + line(seams, '#a7afbd', 1.1)
+    + patches.map(([x, y, turn]) => p(pentagon(x, y, 4.4, turn), '#232831')).join('');
+}
+
+// The hockey puck: a red rim around a gold centre, its side shown below.
+function puckArt() {
+  const cx = 12, cy = 8.3;
+  return oval(12.4, cy + 8.6, 15, 9.6, '#3a302a', .24)
+    + circle(cx, cy + 2.6, 15.6, '#3b1820') + circle(cx, cy + 2.4, 14.4, '#76202d')
+    + circle(cx, cy, 15.6, '#3b1820') + circle(cx, cy, 14.4, '#c0303c')
+    + line(`M${cx-11} ${cy-3.6}a12 12 0 0 1 13.6-8.6`, '#ea6670', 2.2)
+    + circle(cx, cy + .3, 8.9, '#8a2830') + circle(cx, cy, 8.4, '#a8701c') + circle(cx, cy, 7.4, '#e0a030')
+    + oval(cx - 1.4, cy - 1.8, 4.4, 3.2, '#f4c45a');
+}
+
+function ballArt(kind, ball) {
+  if (kind === 'puck') return puckArt();
+  if (kind === 'ball' && ball === 'football') return footballArt();
+  const leather = kind === 'ball', cy = leather ? 8.3 : 18.4;
+  const [rim, dark, face] = { ball: ['#3c2c21', '#aa622f', '#c97931'],
     'basket-ball': ['#352d27', '#aa662d', '#ca892e'],
     volleyball: ['#38352f', '#7799a6', '#cfdeed'], 'paint-ball': ['#483b60', '#724f99', '#a77bc6'] }[kind];
   let seams;
-  if (football) seams = line('M-1.4 6q8.6-10.7 25-2.1M.9 11.2q6.6 12.3 20.8 4.9', kind === 'puck' ? '#ae681f' : '#b66b32', 1.7)
+  if (leather) seams = line('M-1.4 6q8.6-10.7 25-2.1M.9 11.2q6.6 12.3 20.8 4.9', '#b66b32', 1.7)
     + box(7.8,-4.8,8.4,13.9,'#7c4f2e',1.4) + box(9,-3.9,6.1,11.5,'#bc9d80',1)
     + box(9.1,-3.8,5.9,3.4,'#e1c4a7',.8);
   else if (kind === 'basket-ball') seams = line('M12 3.8v28.4M-1.5 17.8q13.5 5.2 27 0M1.6 8.9q9.5 18.4 21 .1M1.9 27.6q10-12.1 20.7.5', '#815220', 1.15);
@@ -233,7 +355,11 @@ function exitPortal() {
     + p(octagon(18.4,9),'#ed9711','#252e45',2) + grate;
 }
 
-function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode }, variant = 0, theme) {
+const defaultArt = { ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' };
+
+// `art` names the base theme's preview art for the ball, goal and gem spawn.
+function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode }, variant = 0, theme, art = {}) {
+  const { ball, gemSpawn } = { ...defaultArt, ...art };
   const paint = teamPaint[team] || teamPaint.neutral;
   const { color, light } = paint;
   if (kind === 'unknown') return reviewMark();
@@ -245,9 +371,9 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
   }
   if (kind === 'spawn' || kind === 'respawn') return spawnPad(kind, team, direction);
   if (kind === 'goal' || kind === 'goal-back') return goalArt(axis, end, paint, back, kind === 'goal-back', edge);
-  if (kind === 'gem-mine') return gemMine(theme);
+  if (kind === 'gem-mine') return gemMine(theme, gemSpawn);
   if (kind === 'safe') return safeArt();
-  if (ballTypes.includes(kind)) return ballArt(kind);
+  if (ballTypes.includes(kind)) return ballArt(kind, ball);
   if (kind === 'zone') return oval(12, 12, 82.4, 82.4, '#0087dd', .53)
     + '<circle cx="12" cy="12" r="51.4" fill="none" stroke="#acc6d7" stroke-width="26.6" opacity=".33"/>'
     + '<circle cx="12" cy="12" r="82.3" fill="none" stroke="#59b8fa" stroke-width="3.4"/>';
@@ -399,4 +525,4 @@ function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode
     + `<g transform="translate(2 1.6) scale(.83)" fill-rule="evenodd">${p(glyphs[kind], paper)}</g>`;
 }
 
-module.exports = { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBanner, reviewMark };
+module.exports = { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBanner, goalNet, reviewMark };

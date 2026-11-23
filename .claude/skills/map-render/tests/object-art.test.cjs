@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { knownObjects, objectArt, goalBanner } = require('../scripts/tiles.cjs');
+const { knownObjects, objectArt, goalBanner, goalNet } = require('../scripts/tiles.cjs');
 const sharp = require('../scripts/sharp.cjs');
 
 async function sprite(object, variant = 0) {
@@ -38,10 +38,14 @@ test('the Bounty pickup has six blue tips and lit facets above its shadow', asyn
   assert.ok(pixel(12, 19)[3] > 0 && pixel(12, 19)[3] < 100, 'translucent ground shadow');
 });
 
-async function bounds(art) {
-  const side = 360, origin = 160;
+const side = 360, origin = 160;
+function paint(art) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}"><g transform="translate(${origin} ${origin})">${art}</g></svg>`;
-  const pixels = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+  return sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+}
+
+async function bounds(art) {
+  const pixels = await paint(art);
   const xs = [], ys = [];
   for (let i = 0; i < side * side; i++) {
     if (pixels[i * 4 + 3] < 50) continue;
@@ -49,6 +53,14 @@ async function bounds(art) {
     ys.push(Math.floor(i / side) - origin);
   }
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+// The colour at the middle of the drawing's opaque extent.
+async function centreColour(art) {
+  const [left, top, right, bottom] = await bounds(art);
+  const x = Math.round((left + right) / 2) + origin, y = Math.round((top + bottom) / 2) + origin;
+  const pixels = await paint(art);
+  return [...pixels.subarray((y * side + x) * 4, (y * side + x) * 4 + 3)];
 }
 
 test('object footprints use the anchor and scale of the playing grid', async () => {
@@ -130,11 +142,40 @@ test('all eight jump directions and all four teleporter channels remain distinct
   }
 });
 
-test('hockey and mine artwork follows the theme', () => {
-  const puck = { kind: 'puck' }, mine = { kind: 'gem-mine' };
-  assert.notEqual(objectArt(puck, 0, 'glacier'), objectArt({ kind: 'ball' }, 0, 'glacier'));
-  const themes = ['canyon', 'arcade', 'neon', 'temple'];
-  assert.equal(new Set(themes.map(theme => objectArt(mine, 0, theme))).size, themes.length);
+test('the hockey puck is not the ball', () => {
+  assert.notEqual(objectArt({ kind: 'puck' }, 0, 'glacier'), objectArt({ kind: 'ball' }, 0, 'glacier'));
+});
+
+test('the ball follows the theme: leather by default, a white football in the arena', async () => {
+  const leather = objectArt({ kind: 'ball' }, 0, 'stadium', { ball: 'classic' });
+  const football = objectArt({ kind: 'ball' }, 0, 'stadiumModern', { ball: 'football' });
+  assert.equal(objectArt({ kind: 'ball' }, 0, 'stadium'), leather);
+  assert.notEqual(football, leather);
+  const [r, g, b] = await centreColour(football);              // 공의 밝은 면 한가운데
+  assert.ok(r > 200 && g > 200 && b > 200, 'white panel');
+});
+
+test('the hockey puck is red with a gold centre, whatever the theme ball says', async () => {
+  const puck = objectArt({ kind: 'puck' }, 0, 'glacier', { ball: 'airhockey' });
+  assert.equal(objectArt({ kind: 'puck' }, 0, 'glacier', { ball: 'classic' }), puck);
+  const [r, g, b] = await centreColour(puck);
+  assert.ok(r > 180 && g > 120 && b < 110, 'gold centre');
+});
+
+test('each gem spawn name has its own art and an unknown name falls back to spawn_hole', async () => {
+  const names = ['spawn_hole', 'retropolis_spawn_hole', 'hub_spawn_hole', 'coinfactory_spawn_hole', 'airhockey_spawn_hole'];
+  const art = names.map(gemSpawn => objectArt({ kind: 'gem-mine' }, 0, 'canyon', { gemSpawn }));
+  assert.equal(new Set(art).size, names.length);
+  assert.equal(objectArt({ kind: 'gem-mine' }, 0, 'canyon', { gemSpawn: 'brand_new_hole' }), art[0]);
+});
+
+test('the net goal spans the same posts as the banner and is tinted by team', async () => {
+  for (const team of ['red', 'blue']) {
+    const net = goalNet({ team, axis: 'horizontal', length: 6 });
+    assert.doesNotMatch(net, /undefined|NaN/);
+    assert.deepEqual((await bounds(net)).slice(0, 2).map(Math.round), (await bounds(goalBanner({ team, axis: 'horizontal', length: 6 }))).slice(0, 2).map(Math.round));
+  }
+  assert.notEqual(goalNet({ team: 'red', axis: 'horizontal', length: 6 }), goalNet({ team: 'blue', axis: 'horizontal', length: 6 }));
 });
 
 test('boss signs and bomb pickups retain their mode-specific footprint', async () => {

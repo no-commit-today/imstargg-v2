@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const sharp = require('./sharp.cjs');
-const { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBanner, reviewMark } = require('./tiles.cjs');
+const { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBanner, goalNet, reviewMark } = require('./tiles.cjs');
 const { appearance } = require('./appearance.cjs');
 const { damageCloud } = require('./materials.cjs');
 const { outOfField } = require('./field.cjs');
@@ -142,14 +142,16 @@ function standardGoals(layout, w, h) {
         || along.some((v,i) => i && v !== along[i-1] + 2)) return [];
     const line = across[0];
     if (horizontal ? !(red ? [0,1] : [31,32]).includes(line) : !(red ? [48,49] : [10,11]).includes(line)) return [];
-    goals.push(horizontal
-      ? { team, axis:'horizontal', x:7.5, y:red ? -.87 : 27.47, length:6 }
+    // A football net sits in the notched goal area; the 5v5 side goal is always a banner.
+    const net = horizontal && layout.themeArt?.goal === 'football';
+    goals.push(net ? { team, axis:'horizontal', x:7.5, y:red ? 0 : 28.6, length:6, net }
+      : horizontal ? { team, axis:'horizontal', x:7.5, y:red ? -.87 : 27.47, length:6 }
       : { team, axis:'vertical', x:red ? 49.53 : 10.5, y:20.93, length:15 });
   }
   return goals;
 }
 
-function objectLayer(points, goals, flagged, occupied, width, height, size, appearance) {
+function objectLayer(points, goals, flagged, occupied, width, height, size, appearance, themeArt) {
   if (!points.length && !goals.length && !flagged.size) return null;
   const defs = [], placed = [], shapes = new Map();
   function stamp(art, x, y, scale=1) {
@@ -163,9 +165,9 @@ function objectLayer(points, goals, flagged, occupied, width, height, size, appe
   points.sort((a,b) => Number(b.kind==='zone') - Number(a.kind==='zone') || a.y-b.y || a.x-b.x);
   for (const o of points) {
     const scale = o.drawScale ?? 1;
-    stamp(objectArt(o,0,appearance.theme), o.x*24 + (1-scale)*12, o.y*24 + (1-scale)*12, scale);
+    stamp(objectArt(o,0,appearance.theme,themeArt), o.x*24 + (1-scale)*12, o.y*24 + (1-scale)*12, scale);
   }
-  for (const goal of goals) stamp(goalBanner(goal),goal.x*24,goal.y*24);
+  for (const goal of goals) stamp(goal.net ? goalNet(goal) : goalBanner(goal),goal.x*24,goal.y*24);
   for (const index of flagged) {
     const compact = occupied.has(index);
     stamp(reviewMark(), (index % width)*24 + (compact ? 12 : 0), Math.floor(index/width)*24, compact ? .5 : 1);
@@ -192,6 +194,7 @@ async function render(layout, output) {
   const skyFill = `rgb(${sky.join(',')})`;
   const style = appearance(layout, themesById.get(Number(layout.modeId)) ?? 'courtyard');
   const theme = style.theme;
+  const art = layout.themeArt ?? null;
   const floorColors = style.floor;
   const hasClouds = layout.sourceType === 'game-csv' && layout.legend?.x === 'damage';
   const plume = hasClouds ? damageCloud() : '';
@@ -306,7 +309,7 @@ async function render(layout, output) {
   const pixelWidth = width * size, pixelHeight = height * size;
   const rgba = {width:pixelWidth,height:pixelHeight,channels:4};
   const covered = new Uint8Array(width * height);
-  const floorSvg = objectLayer(floors, [], new Set(), occupied, width, height, size, style);
+  const floorSvg = objectLayer(floors, [], new Set(), occupied, width, height, size, style, art);
   const floorPixels = floorSvg ? await sharp(floorSvg).ensureAlpha().raw().toBuffer() : null;
   if (floorPixels) {
     // Use the artwork's actual alpha, including shadows and multi-cell marks. Unaffected
@@ -319,7 +322,7 @@ async function render(layout, output) {
     }
   }
   const cells = [], fronts = [], missing = new Map();
-  const crateArt = crateRows.size ? objectArt({kind:'crate-spawn'},0,theme) : '';
+  const crateArt = crateRows.size ? objectArt({kind:'crate-spawn'},0,theme,art) : '';
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x, surface = surfaces[y][x];
@@ -333,12 +336,12 @@ async function render(layout, output) {
       const objects = overlays.get(i) ?? [], crates = crateRows.get(i) ?? [];
       const split = Boolean(covered[i]);
       const clouds = cloudsAt(x,y), southernClouds = cloudsAt(x,y+1);
-      const key = JSON.stringify([theme, floorColors, size, surface, floorBand, outside ? skyFill : null, shadow, overhang, objects, crates, split, clouds, southernClouds]);
+      const key = JSON.stringify([theme, art, floorColors, size, surface, floorBand, outside ? skyFill : null, shadow, overhang, objects, crates, split, clouds, southernClouds]);
       const frontKey = split ? 'front' + key : null;
       cells[i] = key;
       if (split) fronts[i] = frontKey;
       if (!sprites.has(key) && !missing.has(key)) {
-        const icons = objects.map(o => objectArt(o, variant, theme));
+        const icons = objects.map(o => objectArt(o, variant, theme, art));
         const coverFlat = split && ((surface.style === 'water' && symbol !== 'V') ||
           (surface.style === 'fence' && !lift));
         const ground = outside ? `<rect width="24" height="24" fill="${skyFill}"/>` : lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
@@ -368,7 +371,7 @@ async function render(layout, output) {
     if (floorPixels) {
       layers.push({input:floorPixels,raw:rgba}, {input:stitch(fronts,width,height,size,4),raw:rgba});
     }
-    const layer = objectLayer(points, banners, flagged, occupied, width, height, size, style);
+    const layer = objectLayer(points, banners, flagged, occupied, width, height, size, style, art);
     if (layer) layers.push({input:layer});
     if (layers.length) map.composite(layers);
     const { left, top, width: cropWidth, height: cropHeight } = field.crop;

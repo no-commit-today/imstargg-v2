@@ -328,3 +328,32 @@ test('an object keeps its cell after rows above it are cropped', async () => {
   const plain = await renderTo({ ...base, rows: ['...', '...'], objects: [{ x: 1, y: 0, kind: 'safe', team: 'red' }] });
   assert.deepEqual(await rawPixels(cropped), await rawPixels(plain));
 });
+
+function brawlBall(goal) {
+  const notch = 'JJJJJJJ.......JJJJJJJ', open = '.'.repeat(21);
+  const rows = [...Array(4).fill(notch), ...Array(25).fill(open), ...Array(4).fill(notch)];
+  const goals = [8, 10, 12].flatMap(x => [{ x, y: 0, kind: 'goal', team: 'red' }, { x, y: 32, kind: 'goal', team: 'blue' }]);
+  return { id: 3, modeId: 5, mode: 'LaserBall', sourceType: 'game-csv', baseTheme: 'BBArena', baseThemeStep: 1, environment: 'BBArena',
+    themeArt: { floor: [60, 150, 87], sky: [69, 136, 255], ball: 'classic', goal, gemSpawn: 'retropolis_spawn_hole' },
+    rows, legend: { J: 'solid-wall', '.': 'ground' }, objects: goals };
+}
+
+test('a football-themed 3v3 pitch draws white-netted goals in its goal areas', async () => {
+  const banner = await renderTo(brawlBall('classic'));
+  const net = await renderTo(brawlBall('football'));
+  assert.notDeepEqual(await rawPixels(net), await rawPixels(banner));
+  const [r, g, b] = await pixelAt(net, 10.5, 1.5);
+  assert.ok(r >= 200 && g >= 200 && b >= 200, `white net at the top goal centre, got ${[r, g, b]}`);
+});
+
+test('the 5v5 goal is chosen by the mode, not the theme', async () => {
+  const goals = [25, 27, 29, 31, 33].flatMap(y => [{ x: 49, y, kind: 'goal', team: 'red' }, { x: 10, y, kind: 'goal', team: 'blue' }]);
+  const layout = { id: 4, modeId: 32, mode: 'LaserBall5V5', sourceType: 'game-csv', baseTheme: 'IslandShowdown', baseThemeStep: 1, environment: 'IslandShowdown',
+    themeArt: { floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    rows: Array(60).fill('.'.repeat(60)), legend: { '.': 'ground' }, objects: goals };
+  const classic = await rawPixels(await renderTo(layout));
+  const football = await rawPixels(await renderTo({ ...layout, themeArt: { ...layout.themeArt, goal: 'football' } }));
+  const bare = await rawPixels(await renderTo({ ...layout, objects: [] }));
+  assert.notDeepEqual(classic, bare, 'the side banners are drawn');
+  assert.deepEqual(football, classic);
+});
