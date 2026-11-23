@@ -78,3 +78,13 @@ curl --fail --request PUT \
 ```
 
 등록 후에는 `GET /images?type=BATTLE_EVENT_MAP`의 `imageUrl`로 저장 결과를 확인한다. `GET /images/unregistered?type=BATTLE_EVENT_MAP`은 이미지가 필요한 이벤트 ID를 반환한다. 같은 이벤트에 다시 PUT하면 기존 이미지가 교체된다.
+
+### 묶음 교체
+
+여러 맵을 한꺼번에 바꿀 때는 아래 순서를 따른다. 모든 스크립트는 `scripts/`에 있다.
+
+1. `python3 registered.py --admin http://localhost:8080 --out REG` — 등록된 이벤트 목록(`inventory.json`)과 운영 이미지(`event/map/{id}.webp`, `registered.json`)를 받는다. GET만 보낸다.
+2. 인벤토리로 전체를 다시 만든다(`make_maps.py`).
+3. `node review_sheets.cjs --candidate OUT --registered REG [--screens DIR] --out REVIEW` — 달라진 맵만 기본 테마별 비교본(`REVIEW/sheets/`)과 `changes.json`으로 만든다. 왼쪽부터 운영 이미지, 새 그림, 게임 화면이며 검토 상태인 맵은 새 그림에 빨간 테두리가 있다.
+4. 비교본을 사용자에게 보여 주고, 사용자가 승인한 id만 한 줄에 하나씩 파일에 적는다. 사용자가 승인하지 않은 id는 올리지 않는다.
+5. `python3 upload_maps.py --manifest OUT/manifest.json --approved IDS.txt --dry-run`으로 계획을 확인한 뒤 `--dry-run`을 빼고 올린다. 맵마다 `PUT /events/{id}/image`를 보내고 CDN에서 다시 받아 sha256을 견주며, 하나라도 실패하면 나머지를 계속 처리한 뒤 실패한 id를 적고 종료 코드 2로 끝난다. 연결된 `core-admin`은 운영 스토리지를 바꾼다.
