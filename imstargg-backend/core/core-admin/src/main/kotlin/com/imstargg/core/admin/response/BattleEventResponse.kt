@@ -8,5 +8,6 @@ data class BattleEventResponse(
     val modeBrawlStarsName: String?,
     val mapName: String?,
     val mapNames: Map<Language, String>,
+    val mapImageUrl: String?,
     val createdAt: Instant?,
 )

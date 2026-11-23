@@ -5,12 +5,18 @@ import com.imstargg.core.admin.application.ImageStorageService
 import com.imstargg.core.admin.application.ImageTargetFixture
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEventEntityFixture.Companion.aBattleEventEntity
 import com.ninjasquad.springmockk.MockkBean
+import io.mockk.slot
+import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
@@ -19,6 +25,9 @@ import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.multipart
+import java.io.InputStream
+import java.time.Clock
+import java.util.Base64
 
 @AutoConfigureMockMvc
 @Import(ImageTargetFixture::class)
@@ -27,6 +36,7 @@ class ImageControllerTest
     constructor(
         private val mockMvc: MockMvc,
         private val imageJpaRepository: BrawlStarsImageJpaRepository,
+        private val battleEventJpaRepository: BattleEventJpaRepository,
         private val targets: ImageTargetFixture,
         private val cleanUp: CleanUp,
     ) : CoreAdminContextTest() {
@@ -58,6 +68,66 @@ class ImageControllerTest
 
             val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.CLUB_BADGE, 8000001L)
             assertThat(row?.storedName).isEqualTo("club/badge/8000001.png")
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["/events/15000001/image", "/images/BATTLE_EVENT_MAP/15000001"])
+        fun `등록된 이벤트의 맵을 올리면 원본 WebP를 저장하고 이벤트와 이미지 목록에 주소를 제공한다`(path: String) {
+            // given
+            battleEventJpaRepository.save(aBattleEventEntity().withBrawlStarsId(15000001).withMapBrawlStarsName(null).build())
+            val webp = Base64.getDecoder().decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==")
+            mockMvc.get("/events").andExpect { jsonPath("$[0].mapImageUrl") { value(null as String?) } }
+
+            // when
+            mockMvc
+                .multipart(HttpMethod.PUT, path) {
+                    file(MockMultipartFile("file", "rendered.webp", "image/webp", webp))
+                }.andExpect { status { isOk() } }
+
+            // then
+            val uploaded = slot<InputStream>()
+            verify { imageStorageService.upload("event/map/15000001.webp", capture(uploaded), "image/webp") }
+            assertThat(uploaded.captured.readAllBytes()).isEqualTo(webp)
+            val url = "http://localhost:4566/imstargg-images-local/event/map/15000001.webp"
+            mockMvc.get("/events").andExpect { jsonPath("$[0].mapImageUrl") { value(url) } }
+            mockMvc
+                .get("/images") { param("type", "BATTLE_EVENT_MAP") }
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$[0].brawlStarsId") { value(15000001) }
+                    jsonPath("$[0].imageUrl") { value(url) }
+                }
+        }
+
+        @Test
+        fun `미등록 맵은 보관 중인 이벤트를 포함한 전체 이벤트에서 이미지를 등록한 ID를 뺀다`() {
+            // given
+            battleEventJpaRepository.save(aBattleEventEntity().withBrawlStarsId(15000001).build())
+            val archived = aBattleEventEntity().withBrawlStarsId(15000002).build().apply { delete(Clock.systemUTC()) }
+            battleEventJpaRepository.save(archived)
+            imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, 15000001, "event/map/15000001.webp"))
+
+            // when & then
+            mockMvc
+                .get("/images/unregistered") { param("type", "BATTLE_EVENT_MAP") }
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.targetCount") { value(2) }
+                    jsonPath("$.registeredCount") { value(1) }
+                    jsonPath("$.unregisteredBrawlStarsIds.length()") { value(1) }
+                    jsonPath("$.unregisteredBrawlStarsIds[0]") { value(15000002) }
+                }
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["/events/15000001/image", "/images/BATTLE_EVENT_MAP/15000001"])
+        fun `없는 이벤트의 맵을 올리면 저장하지 않고 404를 반환한다`(path: String) {
+            mockMvc
+                .multipart(HttpMethod.PUT, path) {
+                    file(MockMultipartFile("file", "rendered.webp", "image/webp", byteArrayOf(1)))
+                }.andExpect { status { isNotFound() } }
+            verify(exactly = 0) { imageStorageService.upload(any(), any(), any()) }
+            assertThat(imageJpaRepository.findAll()).isEmpty()
         }
 
         @Test

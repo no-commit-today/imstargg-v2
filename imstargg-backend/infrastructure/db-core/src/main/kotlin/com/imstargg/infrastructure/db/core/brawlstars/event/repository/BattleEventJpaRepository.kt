@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 interface BattleEventJpaRepository : JpaRepository<BattleEventEntity, Long> {
     fun findByBrawlStarsId(brawlStarsId: Long): BattleEventEntity?
 
+    fun existsByBrawlStarsId(brawlStarsId: Long): Boolean
+
     @EntityGraph(attributePaths = ["mode"])
     fun findAllByBrawlStarsIdIn(brawlStarsIds: Collection<Long>): List<BattleEventEntity>
 }

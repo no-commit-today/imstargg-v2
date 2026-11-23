@@ -1,0 +1,309 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { mkdtemp, writeFile, readFile, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const commands = path.join(__dirname, '../scripts');
+
+async function run(t, fixtures, references = []) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'map-render-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const jobs = [];
+  for (const [i, item] of fixtures.entries()) {
+    const layout = path.join(dir, `${i}.json`);
+    const output = path.join(dir, 'webp', `${i}.webp`);
+    await writeFile(layout, JSON.stringify({ id: i, modeId: 0, objects: [], issues: [], ...item }));
+    jobs.push({ layout, output, reference: references[i] });
+  }
+  const list = path.join(dir, 'jobs.json');
+  await writeFile(list, JSON.stringify(jobs));
+  const child = spawnSync(process.execPath, [path.join(commands, 'render.cjs'), list], { encoding: 'utf8' });
+  const lines = child.stdout.trim().split('\n').filter(Boolean).map(JSON.parse);
+  assert.equal(lines.length, jobs.length, child.stderr);
+  return { jobs, lines, status: child.status };
+}
+
+async function readPixels(output) {
+  const sharp = require(path.join(commands, 'sharp.cjs'));
+  return sharp(output).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+}
+
+// Sample one pixel per SVG viewBox unit so assertions describe the original 24-unit drawing.
+function tile(pixels, x, y, cellSize = 32) {
+  const { data, info } = pixels;
+  const samples = Buffer.alloc(24 * 24 * info.channels);
+  for (let dy = 0; dy < 24; dy++) {
+    for (let dx = 0; dx < 24; dx++) {
+      const sy = y * cellSize + Math.floor((dy + 0.5) * cellSize / 24);
+      const sx = x * cellSize + Math.floor((dx + 0.5) * cellSize / 24);
+      const start = (sy * info.width + sx) * info.channels;
+      data.copy(samples, (dy * 24 + dx) * info.channels, start, start + info.channels);
+    }
+  }
+  return samples;
+}
+
+test('webp preserves the coordinate grid, wall silhouettes, team overlays and mode theme', async t => {
+  const normal = { rows: ['.wi', '...'], legend: { '.': 'ground', w: 'wall', i: 'solid-wall' },
+    objects: [{ x: 0, y: 1, kind: 'spawn', team: 'blue' }, { x: 2, y: 1, kind: 'spawn', team: 'red' }] };
+  const { jobs, lines, status } = await run(t, [normal, normal, { ...normal, modeId: 45 }]);
+  assert.equal(status, 0);
+  assert.deepEqual(lines.map(line => line.issues), [[], [], []]);
+  assert.deepEqual(await readFile(jobs[0].output), await readFile(jobs[1].output));
+  const a = await readPixels(jobs[0].output);
+  const b = await readPixels(jobs[2].output);
+  assert.deepEqual([a.info.width, a.info.height], [96, 64]);
+  const hashes = new Set([[0, 0], [1, 0], [2, 0], [0, 1], [2, 1]].map(([x, y]) => tile(a, x, y).toString('base64')));
+  assert.equal(hashes.size, 5);
+  assert.notDeepEqual(tile(a, 0, 0), tile(b, 0, 0));
+});
+
+test('unresolved and unrecognised cells are visibly marked with actionable coordinates', async t => {
+  const { jobs, lines } = await run(t, [{ rows: ['.?X...'], legend: { '.': 'ground', '?': 'unknown', X: 'future-terrain' },
+    objects: [{ x: 3, y: 0, kind: 'future-object' }], issues: [{ x: 4, y: 0, reason: 'conflicting evidence' }, { cells: [[5, 0]], reason: 'screenshot conflict' }] }]);
+  const pixels = await readPixels(jobs[0].output);
+  const ground = tile(pixels, 0, 0);
+  for (let x = 1; x < 6; x++) {
+    const data = tile(pixels, x, 0);
+    // The review marker has a bright pink fill and a dark diagonal cross.
+    const pink = Array.from({ length: data.length / 3 }, (_, i) =>
+      data[i * 3] > 175 && data[i * 3 + 1] < 130 && data[i * 3 + 2] > 115);
+    assert.ok(pink.filter(Boolean).length > 12, `missing review mark at x=${x}`);
+    assert.notDeepEqual(data, ground);
+  }
+  assert.ok(lines[0].issues.some(issue => issue.x === 2 && issue.y === 0));
+  assert.ok(lines[0].issues.some(issue => issue.x === 3 && issue.y === 0));
+});
+
+test('respawn on a goal line keeps both marks visible regardless of input ordering', async t => {
+  const goal = { x: 1, y: 0, kind: 'goal', team: 'red' };
+  const respawn = { x: 1, y: 0, kind: 'respawn', team: 'red' };
+  const base = { rows: ['...'], legend: { '.': 'ground' } };
+  const { jobs } = await run(t, [[goal, respawn], [respawn, goal], [goal], [respawn]].map(objects => ({ ...base, objects })));
+  const cells = await Promise.all(jobs.map(async ({ output }) => tile(await readPixels(output), 1, 0)));
+  assert.deepEqual(cells[0], cells[1]);
+  assert.notDeepEqual(cells[0], cells[2]);
+  assert.notDeepEqual(cells[0], cells[3]);
+});
+
+test('an objective stays visible when its underlying terrain needs review', async t => {
+  const { jobs } = await run(t, [{ rows: ['?'], legend: { '?': 'unknown' }, objects: [{ x: 0, y: 0, kind: 'spawn', team: 'blue' }] }]);
+  const { data } = await readPixels(jobs[0].output);
+  let blue = 0, pink = 0;
+  for (let i = 0; i < data.length; i += 3) {
+    if (data[i] < 70 && data[i + 2] - data[i + 1] > 55) blue++;
+    if (data[i] > 175 && data[i + 1] < 130 && data[i + 2] > 115) pink++;
+  }
+  assert.ok(blue > 30 && pink > 10, `blue=${blue} pink=${pink}`);
+});
+
+test('a failed job is reported and a subsequent large map completes at bounded size', async t => {
+  const big = { rows: Array(100).fill('.'.repeat(100)), legend: { '.': 'ground' } };
+  const { jobs, lines, status } = await run(t, [{ rows: ['..', '.'], legend: {} }, big]);
+  assert.equal(status, 1);
+  assert.ok(lines[0].error);
+  await assert.rejects(readFile(jobs[0].output), { code: 'ENOENT' });
+  const pixels = await readPixels(jobs[1].output);
+  assert.deepEqual([pixels.info.width, pixels.info.height], [1600, 1600]);
+});
+
+test('poison pools and periodic spike traps have distinct marks on the same map', async t => {
+  const { jobs } = await run(t, [{ rows: ['xv'], legend: { x: 'damage', v: 'spikes' } }]);
+  const pixels = await readPixels(jobs[0].output);
+  assert.ok(!tile(pixels, 0, 0).equals(tile(pixels, 1, 0)));
+});
+
+test('a spawn with no evidenced facing differs from an explicit directional spawn', async t => {
+  const cells = [{ x: 0, team: 'blue' }, { x: 1, team: 'blue', direction: 'n' },
+    { x: 2, team: 'red' }, { x: 3, team: 'red', direction: 's' }];
+  const { jobs } = await run(t, [{ rows: ['....'], legend: { '.': 'ground' },
+    objects: cells.map(o => ({ ...o, y: 0, kind: 'spawn' })) }]);
+  const pixels = await readPixels(jobs[0].output);
+  // Compare central badge pixels only so floor grain cannot distinguish them.
+  const core = x => {
+    const data = tile(pixels, x, 0);
+    return Buffer.concat(Array.from({ length: 10 }, (_, y) => data.subarray(((y + 7) * 24 + 7) * 3, ((y + 7) * 24 + 17) * 3)));
+  };
+  assert.ok(!core(0).equals(core(1)));
+  assert.ok(!core(2).equals(core(3)));
+});
+
+test('collinear goal anchors span gaps in both orientations, preserving distinct teams', async t => {
+  const field = { rows: ['.....', '.....', '.....', '.....', '.....'], legend: { '.': 'ground' }, modeId: 32 };
+  const objects = [{ x: 0, y: 0, team: 'blue' }, { x: 2, y: 0, team: 'blue' },
+    { x: 4, y: 1, team: 'red' }, { x: 4, y: 3, team: 'red' }].map(o => ({ ...o, kind: 'goal' }));
+  const { jobs, lines } = await run(t, [{ ...field, objects }, field, { ...field, objects, modeId: 25 }, { ...field, modeId: 25 }]);
+  assert.deepEqual(lines[0].issues, []);
+  const [goals, plain, other, otherPlain] = await Promise.all(jobs.map(job => readPixels(job.output)));
+  const changed = (x, y, left = goals, right = plain) => !tile(left, x, y).equals(tile(right, x, y));
+  assert.ok(changed(1, 0));
+  assert.ok(changed(4, 2));
+  assert.ok(!changed(3, 0));
+  assert.ok(!changed(4, 4));
+  assert.ok(!changed(1, 0, other, otherPlain));
+  const pixel = (buf, x, y) => buf.subarray((y * 24 + x) * 3, (y * 24 + x + 1) * 3);
+  const h = tile(goals, 1, 0), v = tile(goals, 4, 2);
+  assert.ok(pixel(h, 0, 12)[2] > pixel(h, 0, 12)[0], 'blue line crosses its side edges');
+  assert.ok(pixel(v, 12, 0)[0] > pixel(v, 12, 0)[2], 'red line crosses its top and bottom edges');
+});
+
+test('noncollinear and single goal anchors request geometry review without inventing a goal line', async t => {
+  const base = { rows: ['....', '....', '....'], legend: { '.': 'ground' }, modeId: 45 };
+  const objects = [{ x: 0, y: 0, team: 'red' }, { x: 2, y: 0, team: 'red' }, { x: 2, y: 1, team: 'red' },
+    { x: 0, y: 2, team: 'blue' }].map(o => ({ ...o, kind: 'goal' }));
+  const { jobs, lines } = await run(t, [{ ...base, objects }, base]);
+  assert.equal(lines[0].issues.filter(issue => issue.kind === 'unconfirmed-goal-line').length, 2);
+  const a = await readPixels(jobs[0].output), b = await readPixels(jobs[1].output);
+  assert.ok(tile(a, 1, 0).equals(tile(b, 1, 0)));
+});
+
+test('CSV invisible barriers and mine crystal walls get their own appearance; screenshot letters remain arbitrary', async t => {
+  const base = { modeId: 5, rows: ['.J.', '...'], legend: { '.': 'ground', J: 'solid-wall', I: 'solid-wall' } };
+  const metal = { ...base, rows: ['.I.', '...'] };
+  const mine = { modeId: 0, sourceType: 'game-csv', rows: ['M'], legend: { M: 'wall', X: 'wall' } };
+  const { jobs, lines } = await run(t, [
+    { ...base, sourceType: 'game-csv' }, { ...metal, sourceType: 'game-csv' },
+    { ...base, sourceType: 'screenshot' }, { ...metal, sourceType: 'screenshot' }, mine, { ...mine, rows: ['X'] },
+  ]);
+  assert.ok(lines.every(r => !r.issues.length));
+  const pixels = await Promise.all(jobs.map(j => readPixels(j.output)));
+  assert.ok(!tile(pixels[0], 1, 0).equals(tile(pixels[1], 1, 0)));
+  assert.ok(!tile(pixels[0], 1, 1).equals(tile(pixels[1], 1, 1)), 'only the visible wall casts a shadow onto the lane');
+  assert.ok(pixels[2].data.equals(pixels[3].data), 'screen sample codes have no built-in game meaning');
+  assert.ok(!pixels[4].data.equals(pixels[5].data));
+});
+
+test('goal depth projects behind its anchor line only when there is room on the board', async t => {
+  const base = { modeId: 5, rows: Array(7).fill('.....'), legend: { '.': 'ground', I: 'solid-wall' } };
+  const objects = [1, 3].map(x => ({ kind: 'goal', x, y: 1, team: 'red' }));
+  const wall = { ...base, rows: ['..I..', ...base.rows.slice(1)] };
+  const { jobs } = await run(t, [base, { ...base, objects }, wall, { ...wall, objects }]);
+  const [plain, net, blocked, onWall] = await Promise.all(jobs.map(job => readPixels(job.output)));
+  assert.ok(!tile(plain, 2, 0).equals(tile(net, 2, 0)), 'back of goal on its outer side');
+  assert.ok(tile(plain, 2, 2).equals(tile(net, 2, 2)), 'playing lane stays clear');
+  assert.ok(tile(blocked, 2, 0).equals(tile(onWall, 2, 0)), 'wall remains visible');
+});
+
+test('end-line goal posts extend inward on a free pitch and do not paint over a wall', async t => {
+  const pitch = { modeId: 5, rows: Array(5).fill('.....'), legend: { '.': 'ground', I: 'solid-wall' } };
+  const objects = [1, 3].map(x => ({ kind: 'goal', x, y: 0, team: 'red' }));
+  const wall = { ...pitch, rows: ['.....', '.I...', ...pitch.rows.slice(2)] };
+  const { jobs } = await run(t, [pitch, { ...pitch, objects }, wall, { ...wall, objects }]);
+  const [empty, posts, beforeWall, afterWall] = await Promise.all(jobs.map(j => readPixels(j.output)));
+  assert.ok(!tile(empty, 1, 1).equals(tile(posts, 1, 1)));
+  assert.ok(tile(empty, 1, 2).equals(tile(posts, 1, 2)));
+  assert.ok(tile(beforeWall, 1, 1).equals(tile(afterWall, 1, 1)));
+});
+
+test('raised props rise above their footprint and keep the marker in the adjacent lane visible', async t => {
+  const bare = { rows: ['...', '...'], legend: { '.': 'ground', C: 'barrel' } };
+  const barrel = { ...bare, rows: ['...', '.C.'] };
+  const marked = { ...barrel, objects: [{ kind: 'spawn', team: 'blue', x: 1, y: 0 }] };
+  const { jobs } = await run(t, [bare, barrel, marked]);
+  const [a,b,c] = await Promise.all(jobs.map(job => readPixels(job.output)));
+  assert.ok(!tile(a, 1, 0).equals(tile(b, 1, 0)), 'top face rises into the tile above');
+  assert.ok(!tile(b, 1, 0).equals(tile(c, 1, 0)), 'spawn is drawn above the prop');
+  assert.ok(tile(a, 0, 0).equals(tile(b, 0, 0)), 'unrelated lane remains unchanged');
+});
+
+test('borderless reference props start at their logical row and extend toward the next row', async t => {
+  const sharp = require(path.join(commands, 'sharp.cjs'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'map-projection-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const ref = path.join(dir, 'source.png');
+  await sharp({ create: { width:932, height:1463, channels:3, background:'#505960' } }).png().toFile(ref);
+  const rows = Array(33).fill('.'.repeat(21));
+  const base = { modeId:2, environment:'Default', sourceType:'game-csv', rows, legend:{'.':'ground',Y:'crate'} };
+  const crate = {...base, rows: rows.map((row,y) => y===5 ? '.....Y'+'.'.repeat(15) : row)};
+  const { jobs,lines } = await run(t,[base,crate],[ref,ref]);
+  assert.equal(lines[1].appearance.referenceFamily,'borderless');
+  const [a,b]=await Promise.all(jobs.map(j=>readPixels(j.output)));
+  assert.ok(tile(a,5,4).equals(tile(b,5,4)), 'the tile above remains open');
+  assert.ok(!tile(a,5,6).equals(tile(b,5,6)), 'the lower face reaches the tile below');
+});
+
+test('rendering gradients is independent of which sprites earlier maps cached', async t => {
+  const base = { sourceType:'game-csv', environment:'Default', legend:{'.':'ground',T:'wall',Y:'crate',X:'wall'} };
+  const warm = { ...base, rows:['X.T.Y','..TTT','TTY..','...TT'] };
+  const target = { ...base, rows:['YTT.X','TT..T','.YY.T','Y.T..'] };
+  const cold = await run(t,[target]);
+  const cached = await run(t,[warm,target]);
+  assert.deepEqual(await readFile(cold.jobs[0].output), await readFile(cached.jobs[1].output));
+});
+
+test('ground pads are visible on the lane and concealed by the actual wall, box or bush silhouette', async t => {
+  for (const [kind, terrain] of [['jump','wall'], ['jump','bush'], ['teleport','crate'], ['heal','solid-wall']]) {
+    const plain = { rows:['....','....','....','....'], legend:{'.':'ground', A:terrain} };
+    const obstacle = { ...plain, rows:['....','....','....','.AA.'] };
+    const pad = {x:1, y:1, kind, direction:'s', channel:'c'};
+    const {jobs}=await run(t,[plain,{...plain,objects:[pad]},obstacle,{...obstacle,objects:[pad]}]);
+    const [a,b,c,d]=await Promise.all(jobs.map(j=>readPixels(j.output)));
+    const sample=(pixels,x,y)=>pixels.data.subarray((y*pixels.info.width+x)*3,(y*pixels.info.width+x)*3+3);
+    let covered=0, visible=0;
+    for(let y=32;y<96;y++) for(let x=32;x<96;x++){
+      const bg=sample(a,x,y), mark=sample(b,x,y), tip=sample(c,x,y), result=sample(d,x,y);
+      if (mark.equals(bg)) continue;
+      if(y<74 && bg.equals(tip) && mark.equals(result)) visible++;
+      if(y>=83 && !bg.equals(tip) && tip.equals(result)) covered++;
+    }
+    assert.ok(visible>30,kind+' should remain visible on the lane');
+    assert.ok(covered>15,kind+' should be behind '+terrain);
+  }
+});
+
+test('a power cube box covers the bush behind it, while a foreground bush covers the lower box face', async t => {
+  const bare={rows:['...','...','...','...'],legend:{'.':'ground',F:'bush'}};
+  const bushes={...bare,rows:['...','.F.','...','.F.']};
+  const objects=[{x:1,y:2,kind:'crate-spawn'}];
+  const {jobs}=await run(t,[{...bare,objects},bushes,{...bushes,objects}]);
+  const [box,foliage,together]=await Promise.all(jobs.map(j=>readPixels(j.output)));
+  const pixel=(p,y)=>{const pos=(y*p.info.width+48)*3;return p.data.subarray(pos,pos+3)};
+  assert.ok(pixel(together,59).equals(pixel(box,59)));
+  assert.ok(!pixel(together,59).equals(pixel(foliage,59)));
+  assert.ok(pixel(together,91).equals(pixel(foliage,91)));
+  assert.ok(!pixel(together,91).equals(pixel(box,91)));
+});
+
+test('a crate behind a healing pad casts its shadow on the ground below the pad', async t => {
+  const base={rows:['....','....','....','....'],legend:{'.':'ground'}};
+  const heal={x:1,y:2,kind:'heal'};
+  const {jobs}=await run(t,[{...base,objects:[heal]},{...base,objects:[{x:1,y:1,kind:'crate-spawn'},heal]}]);
+  const [clear,withCrate]=await Promise.all(jobs.map(j=>readPixels(j.output)));
+  const at=(p,x,y)=>p.data.subarray((y*p.info.width+x)*3,(y*p.info.width+x)*3+3);
+  assert.deepEqual(at(clear,50,67),at(withCrate,50,67));
+});
+
+test('a regular damage cloud covers pad edges and the western wall, and the eastern and southern walls cover it', async t => {
+  const base={sourceType:'game-csv',environment:'Default',rows:['.....','.....','..x..','.....','.....'],legend:{'.':'ground',x:'damage',M:'wall'}};
+  const walls={...base,rows:['.....','.....','.MxM.','..M..','.....']};
+  const clear={...walls,rows:['.....','.....','.M.M.','..M..','.....']};
+  const pad={...base,objects:[{kind:'heal',x:1,y:0}]};
+  const {jobs}=await run(t,[base,walls,clear,pad]);
+  const [gas,mixed,obstacles,withPad]=await Promise.all(jobs.map(j=>readPixels(j.output)));
+  const rgb=(p,x,y)=>{const i=(y*p.info.width+x)*3;return p.data.subarray(i,i+3)};
+  assert.ok(rgb(gas,79,50)[1]>205 && rgb(gas,79,50).equals(rgb(withPad,79,50)), 'cloud above its cell overlaps the pad');
+  assert.ok(rgb(mixed,59,81)[1]>205 && !rgb(mixed,59,81).equals(rgb(obstacles,59,81)), 'cloud protrudes over the western wall');
+  assert.ok(rgb(mixed,98,81).equals(rgb(obstacles,98,81)), 'eastern wall in front');
+  assert.ok(rgb(mixed,79,91).equals(rgb(obstacles,79,91)), 'southern wall in front');
+});
+
+test('a borderless portal uses its own drawing origin and a water tile covers the overlapping part', async t => {
+  const sharp=require(path.join(commands,'sharp.cjs'));
+  const dir=await mkdtemp(path.join(tmpdir(),'portal-depth-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const ref=path.join(dir,'map.png');
+  await sharp({create:{width:932,height:1463,channels:3,background:'#a08065'}}).png().toFile(ref);
+  const rows=Array(33).fill('.'.repeat(21));
+  const base={rows,legend:{'.':'ground',W:'water'},sourceType:'game-csv',environment:'Default'};
+  const water={...base,rows:rows.map((r,y)=>y===4?'....W'+'.'.repeat(16):r)};
+  const objects=[{x:2,y:2,kind:'teleport',channel:'c'}];
+  const {jobs}=await run(t,[base,{...base,objects},water,{...water,objects}],[ref,ref,ref,ref]);
+  const [empty,pad,lake,both]=await Promise.all(jobs.map(j=>readPixels(j.output)));
+  const pixel=(p,x,y)=>{const i=(y*p.info.width+x)*3;return p.data.subarray(i,i+3)};
+  assert.ok(tile(empty,2,2).equals(tile(pad,2,2)));
+  assert.ok(!tile(empty,3,3).equals(tile(pad,3,3)));
+  assert.ok(!pixel(pad,138,138).equals(pixel(lake,138,138)));
+  assert.ok(pixel(both,138,138).equals(pixel(lake,138,138)));
+});

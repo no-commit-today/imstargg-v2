@@ -37,12 +37,18 @@ class BattleEventService(
                 .findAllByTypeAndBrawlStarsIdIn(MessageType.BATTLE_EVENT_NAME, eventIds)
                 .groupBy { it.brawlStarsId }
 
+        val imagesByBrawlStarsId =
+            imageJpaRepository
+                .findAllByTypeAndBrawlStarsIdIn(BrawlStarsImageType.BATTLE_EVENT_MAP, events.map { it.brawlStarsId })
+                .associateBy { it.brawlStarsId }
+
         return events.map { event ->
             BattleEventResponse(
                 brawlStarsId = event.brawlStarsId,
                 modeBrawlStarsName = event.mode?.brawlStarsName,
                 mapName = event.mapName,
                 mapNames = if (event.mapName != null) toNameMap(messagesByBrawlStarsId[event.brawlStarsId]) else emptyMap(),
+                mapImageUrl = imagesByBrawlStarsId[event.brawlStarsId]?.let { "${cloudFrontProperties.baseUrl}/${it.storedName}" },
                 createdAt = event.createdAt,
             )
         }

@@ -45,6 +45,7 @@ class BrawlStarsImageEntity(
                 BrawlStarsImageType.GEAR -> "gear/$brawlStarsId.$ext"
                 BrawlStarsImageType.HYPERCHARGE -> "hypercharge/$brawlStarsId.$ext"
                 BrawlStarsImageType.BATTLE_EVENT_MODE_ICON -> "event/mode/icon/$brawlStarsId.$ext"
+                BrawlStarsImageType.BATTLE_EVENT_MAP -> "event/map/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_GADGET -> "brawler/buffy_gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_STAR_POWER -> "brawler/buffy_starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE -> "brawler/buffy_hypercharge/$brawlStarsId.$ext"

@@ -25,6 +25,9 @@ class ImageService(
         brawlStarsId: Long,
         update: ImageUpdate,
     ) {
+        if (type == BrawlStarsImageType.BATTLE_EVENT_MAP) {
+            imageTargetReader.requireBattleEvent(brawlStarsId)
+        }
         val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
         imageStorageService.upload(
             key = storedName,

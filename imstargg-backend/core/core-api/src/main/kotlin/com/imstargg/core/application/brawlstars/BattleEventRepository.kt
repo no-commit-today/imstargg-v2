@@ -31,96 +31,62 @@ class BattleEventRepository(
      * LAZY `mode` 프록시는 접근 시 초기화되지만 `default_batch_fetch_size`(300) 배치 페치로
      * 이벤트 수와 무관하게 상수 회수의 IN 쿼리로 묶인다.
      */
-    fun findAll(): List<BattleEvent> {
-        val eventEntities = battleEventJpaRepository.findAll().toList()
+    fun findAll(): List<BattleEvent> = toBattleEvents(battleEventJpaRepository.findAll())
+
+    fun findAll(ids: Collection<Long>): List<BattleEvent> = toBattleEvents(battleEventJpaRepository.findAllByBrawlStarsIdIn(ids))
+
+    fun find(id: BrawlStarsId): BattleEvent? = findAll(listOf(id.value)).singleOrNull()
+
+    private fun toBattleEvents(eventEntities: List<BattleEventEntity>): List<BattleEvent> {
         if (eventEntities.isEmpty()) return emptyList()
 
         val eventIds = eventEntities.map { it.brawlStarsId }
-        val modeIds = eventEntities.mapNotNull { it.mode }.map { it.brawlStarsId }
+        val modeIds = eventEntities.mapNotNull { it.mode?.brawlStarsId }.distinct()
 
-        val mapNameMessages =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.BATTLE_EVENT_NAME, eventIds)
-                .groupBy { it.brawlStarsId }
-        val modeNameMessages =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.BATTLE_EVENT_MODE_NAME, modeIds)
-                .groupBy { it.brawlStarsId }
-        val modeIconImages =
+        val namedEventIds = eventEntities.filter { it.mapName != null }.map { it.brawlStarsId }
+        val mapNameMessages = findMessages(MessageType.BATTLE_EVENT_NAME, namedEventIds)
+        val modeNameMessages = findMessages(MessageType.BATTLE_EVENT_MODE_NAME, modeIds)
+        val images =
             brawlStarsImageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(BrawlStarsImageType.BATTLE_EVENT_MODE_ICON, modeIds)
-                .associateBy { it.brawlStarsId }
+                .findAllByTypeInAndBrawlStarsIdIn(
+                    listOf(BrawlStarsImageType.BATTLE_EVENT_MAP, BrawlStarsImageType.BATTLE_EVENT_MODE_ICON),
+                    eventIds + modeIds,
+                ).associateBy { it.type to it.brawlStarsId }
 
         return eventEntities.map { eventEntity ->
-            toBattleEvent(eventEntity, mapNameMessages, modeNameMessages, modeIconImages)
+            toBattleEvent(eventEntity, mapNameMessages, modeNameMessages, images)
         }
-    }
-
-    fun find(id: BrawlStarsId): BattleEvent? {
-        val eventEntity = battleEventJpaRepository.findByBrawlStarsId(id.value) ?: return null
-
-        val mapNameMessages =
-            if (eventEntity.mapName != null) {
-                messageJpaRepository.findAllByTypeAndBrawlStarsId(
-                    MessageType.BATTLE_EVENT_NAME,
-                    eventEntity.brawlStarsId,
-                )
-            } else {
-                emptyList()
-            }
-
-        val mode =
-            eventEntity.mode?.let { modeEntity ->
-                val modeNameMessages =
-                    messageJpaRepository.findAllByTypeAndBrawlStarsId(
-                        MessageType.BATTLE_EVENT_MODE_NAME,
-                        modeEntity.brawlStarsId,
-                    )
-                val modeIconImage =
-                    brawlStarsImageJpaRepository.findByTypeAndBrawlStarsId(
-                        BrawlStarsImageType.BATTLE_EVENT_MODE_ICON,
-                        modeEntity.brawlStarsId,
-                    )
-                BattleEventMode(
-                    id = BrawlStarsId(modeEntity.brawlStarsId),
-                    name = toMessages(modeNameMessages),
-                    iconImageUrl = modeIconImage?.toImageUrl(),
-                )
-            }
-
-        return BattleEvent(
-            id = BrawlStarsId(eventEntity.brawlStarsId),
-            mode = mode,
-            mapName = toMessages(mapNameMessages),
-            brawlStarsMapName = eventEntity.mapName,
-        )
     }
 
     private fun toBattleEvent(
         eventEntity: BattleEventEntity,
         mapNameMessages: Map<Long, List<MessageEntity>>,
         modeNameMessages: Map<Long, List<MessageEntity>>,
-        modeIconImages: Map<Long, BrawlStarsImageEntity>,
+        images: Map<Pair<BrawlStarsImageType, Long>, BrawlStarsImageEntity>,
     ): BattleEvent {
         val mode =
             eventEntity.mode?.let { modeEntity ->
                 BattleEventMode(
                     id = BrawlStarsId(modeEntity.brawlStarsId),
                     name = toMessages(modeNameMessages[modeEntity.brawlStarsId]),
-                    iconImageUrl = modeIconImages[modeEntity.brawlStarsId]?.toImageUrl(),
+                    iconImageUrl = images[BrawlStarsImageType.BATTLE_EVENT_MODE_ICON to modeEntity.brawlStarsId]?.toImageUrl(),
                 )
             }
         return BattleEvent(
             id = BrawlStarsId(eventEntity.brawlStarsId),
             mode = mode,
-            mapName =
-                if (eventEntity.mapName != null) {
-                    toMessages(mapNameMessages[eventEntity.brawlStarsId])
-                } else {
-                    toMessages(null)
-                },
+            mapName = toMessages(mapNameMessages[eventEntity.brawlStarsId]),
             brawlStarsMapName = eventEntity.mapName,
+            mapImageUrl = images[BrawlStarsImageType.BATTLE_EVENT_MAP to eventEntity.brawlStarsId]?.toImageUrl(),
         )
+    }
+
+    private fun findMessages(
+        type: MessageType,
+        ids: List<Long>,
+    ): Map<Long, List<MessageEntity>> {
+        if (ids.isEmpty()) return emptyMap()
+        return messageJpaRepository.findAllByTypeAndBrawlStarsIdIn(type, ids).groupBy { it.brawlStarsId }
     }
 
     private fun toMessages(entities: List<MessageEntity>?): Messages {
