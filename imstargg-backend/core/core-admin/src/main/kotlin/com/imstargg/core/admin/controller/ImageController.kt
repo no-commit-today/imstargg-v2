@@ -27,6 +27,9 @@ class ImageController(
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
+        if (type.prestigeBadgeTier != null) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "브롤러 프레스티지 배지는 /brawler-prestige-badges에서 등록합니다.")
+        }
         imageService.updateImage(type, brawlStarsId, file.toImageUpdate())
         return ResponseEntity.ok().build()
     }

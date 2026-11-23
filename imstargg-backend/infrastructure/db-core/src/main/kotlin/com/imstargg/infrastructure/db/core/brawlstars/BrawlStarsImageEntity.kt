@@ -51,6 +51,7 @@ class BrawlStarsImageEntity(
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE -> "brawler/buffy_hypercharge/$brawlStarsId.$ext"
                 BrawlStarsImageType.PLAYER_ICON -> "player/icon/$brawlStarsId.$ext"
                 BrawlStarsImageType.CLUB_BADGE -> "club/badge/$brawlStarsId.$ext"
+                else -> "brawler/prestige/$brawlStarsId/${checkNotNull(type.prestigeBadgeTier)}.$ext"
             }
     }
 }

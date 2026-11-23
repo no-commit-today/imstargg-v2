@@ -4,8 +4,10 @@ import com.imstargg.CoreAdminContextTest
 import com.imstargg.core.admin.application.ImageStorageService
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
@@ -39,6 +41,7 @@ class BrawlerPrestigeBadgeControllerTest
     constructor(
         private val mockMvc: MockMvc,
         private val brawlers: BrawlerJpaRepository,
+        private val images: BrawlStarsImageJpaRepository,
         private val cleanUp: CleanUp,
     ) : CoreAdminContextTest() {
         @MockkBean(relaxed = true)
@@ -59,6 +62,8 @@ class BrawlerPrestigeBadgeControllerTest
             val replacement = image("png", rgb = 0x00FF00)
             put("16000001/0").andExpect { status { isOk() } }
             put("16000001/0", replacement).andExpect { status { isNoContent() } }
+            assertThat(images.findByTypeAndBrawlStarsId(BrawlStarsImageType.BRAWLER_PRESTIGE_BADGE_TIER_0, 16000001)?.storedName)
+                .isEqualTo(key)
             val uploaded = slot<InputStream>()
             verify(exactly = 1) { storage.upload(key, capture(uploaded), "image/png") }
             assertThat(uploaded.captured.readAllBytes()).isEqualTo(png)
@@ -73,6 +78,16 @@ class BrawlerPrestigeBadgeControllerTest
                 jsonPath("$[0].badgeTier") { value(0) }
                 jsonPath("$[0].imageUrl") { value("http://localhost:4566/imstargg-images-local/$key") }
             }
+        }
+
+        @Test
+        fun `공용 이미지 등록 경로는 프레스티지 배지의 전용 검증을 우회할 수 없다`() {
+            brawlers.save(brawler(16000001))
+            mockMvc
+                .multipart(HttpMethod.PUT, "/images/BRAWLER_PRESTIGE_BADGE_TIER_4/16000001") {
+                    file(MockMultipartFile("file", "badge.png", "image/png", png))
+                }.andExpect { status { isBadRequest() } }
+            verify(exactly = 0) { storage.upload(any(), any(), any()) }
         }
 
         @Test

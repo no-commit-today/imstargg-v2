@@ -4,12 +4,13 @@ import com.imstargg.CoreApiContextTest
 import com.imstargg.core.config.CacheNames
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerPrestigeBadgeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerPrestigeBadgeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerBrawlerEntityFixture.Companion.aPlayerBrawlerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
@@ -24,7 +25,7 @@ class PlayerBrawlerPrestigeBadgeTest(
     private val players: PlayerJpaRepository,
     private val playerBrawlers: PlayerBrawlerJpaRepository,
     private val brawlers: BrawlerJpaRepository,
-    private val badges: BrawlerPrestigeBadgeJpaRepository,
+    private val images: BrawlStarsImageJpaRepository,
     private val cacheManager: CacheManager,
     private val cleanUp: CleanUp,
 ) : CoreApiContextTest() {
@@ -64,14 +65,10 @@ class PlayerBrawlerPrestigeBadgeTest(
         owned(id = 16000002L, level = 0, trophies = 853)
         owned(id = 16000043L, level = 1, trophies = 1040)
         owned(id = 16000081L, level = 11, trophies = 11029)
-        badges.saveAll(
-            listOf(
-                BrawlerPrestigeBadgeEntity(16000066L, 4),
-                BrawlerPrestigeBadgeEntity(16000002L, 3),
-                BrawlerPrestigeBadgeEntity(16000043L, 5),
-                BrawlerPrestigeBadgeEntity(16000081L, 13),
-            ),
-        )
+        registerBadge(id = 16000066L, tier = 4)
+        registerBadge(id = 16000002L, tier = 3)
+        registerBadge(id = 16000043L, tier = 5)
+        registerBadge(id = 16000081L, tier = 13)
 
         // when
         val urls =
@@ -86,5 +83,13 @@ class PlayerBrawlerPrestigeBadgeTest(
         assertThat(urls).containsExactlyInAnyOrderEntriesOf(
             mapOf(16000066L to "$baseUrl/16000066/4.png", 16000002L to "$baseUrl/16000002/3.png", 16000043L to null, 16000081L to null),
         )
+    }
+
+    private fun registerBadge(
+        id: Long,
+        tier: Int,
+    ) {
+        val type = checkNotNull(BrawlStarsImageType.forPrestigeBadgeTier(tier))
+        images.save(BrawlStarsImageEntity(type = type, brawlStarsId = id, storedName = "brawler/prestige/$id/$tier.png"))
     }
 }
