@@ -2,6 +2,7 @@ package com.imstargg.infrastructure.db.core.brawlstars
 
 enum class BrawlStarsImageType {
     BRAWLER_PORTRAIT,
+    BRAWLER_PRESTIGE_ICON,
     STARPOWER,
     GADGET,
     GEAR,

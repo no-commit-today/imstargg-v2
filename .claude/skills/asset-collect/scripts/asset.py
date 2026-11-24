@@ -59,6 +59,7 @@ class Kind(NamedTuple):
 
 KINDS = {
     "brawler": Kind("brawler/portrait/{id}", "BRAWLER_PORTRAIT", "BRAWLER_NAME"),
+    "brawlerPrestigeIcon": Kind("brawler/prestige/{id}", "BRAWLER_PRESTIGE_ICON", None),
     "gadget": Kind("gadget/{id}", "GADGET", "GADGET_NAME"),
     "starPower": Kind("starpower/{id}", "STARPOWER", "STARPOWER_NAME"),
     "hyperCharge": Kind("hypercharge/{id}", "HYPERCHARGE", "HYPERCHARGE_NAME"),
@@ -868,7 +869,13 @@ def fetch_item(item: dict, folder: str, root: str, *, resume: bool, dry_run: boo
     if not image:
         return ItemOutcome(entry, None)
     exported_file = image.get("file")
+    if kind == "brawlerPrestigeIcon":
+        source_url = image.get("url")
+        if image.get("source") != "fankit" or (source_url and urllib.parse.urlparse(source_url).hostname != FANKIT_CDN_HOST):
+            raise Failure("브롤러 프레스티지 아이콘은 공식 팬 키트의 네온사인만 받는다.")
     url, fixed_extension = (None, None) if exported_file else download_url(image)
+    if kind == "brawlerPrestigeIcon":
+        fixed_extension = "webp"
     record = {
         "imageType": KINDS[kind].image_type,
         "source": image.get("source"),

@@ -40,6 +40,7 @@ class BrawlStarsImageEntity(
         ): String =
             when (type) {
                 BrawlStarsImageType.BRAWLER_PORTRAIT -> "brawler/portrait/$brawlStarsId.$ext"
+                BrawlStarsImageType.BRAWLER_PRESTIGE_ICON -> "brawler/prestige/$brawlStarsId.$ext"
                 BrawlStarsImageType.STARPOWER -> "starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.GADGET -> "gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.GEAR -> "gear/$brawlStarsId.$ext"

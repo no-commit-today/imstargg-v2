@@ -3,8 +3,12 @@ package com.imstargg.core.admin.controller
 import com.imstargg.CoreAdminContextTest
 import com.imstargg.core.admin.application.ImageStorageService
 import com.imstargg.core.admin.application.ImageTargetFixture
+import com.imstargg.core.enums.BrawlerRarity
+import com.imstargg.core.enums.BrawlerRole
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -36,6 +40,7 @@ class ImageControllerTest
     constructor(
         private val mockMvc: MockMvc,
         private val imageJpaRepository: BrawlStarsImageJpaRepository,
+        private val brawlerJpaRepository: BrawlerJpaRepository,
         private val battleEventJpaRepository: BattleEventJpaRepository,
         private val targets: ImageTargetFixture,
         private val cleanUp: CleanUp,
@@ -68,6 +73,58 @@ class ImageControllerTest
 
             val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.CLUB_BADGE, 8000001L)
             assertThat(row?.storedName).isEqualTo("club/badge/8000001.png")
+        }
+
+        @Test
+        fun `프레스티지 네온사인은 기존 이미지 등록부에 브롤러당 한 장 저장한다`() {
+            val id = 16000075L
+            brawlerJpaRepository.save(BrawlerEntity(brawlStarsId = id, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN))
+            val type = "BRAWLER_PRESTIGE_ICON"
+            val webp = Base64.getDecoder().decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==")
+
+            mockMvc.get("/images/unregistered?type=$type").andExpect {
+                status { isOk() }
+                jsonPath("$.unregisteredBrawlStarsIds[0]") { value(id.toInt()) }
+            }
+            repeat(2) {
+                mockMvc
+                    .multipart(HttpMethod.PUT, "/images/$type/$id") {
+                        file(MockMultipartFile("file", "Mico@4x.webp", "image/webp", webp))
+                    }.andExpect { status { isOk() } }
+            }
+
+            val images = imageJpaRepository.findAllByTypeIn(listOf(BrawlStarsImageType.valueOf(type)))
+            assertThat(images.map { it.storedName }).containsExactly("brawler/prestige/$id.webp")
+            mockMvc.get("/images/unregistered?type=$type").andExpect {
+                status { isOk() }
+                jsonPath("$.registeredCount") { value(1) }
+                jsonPath("$.unregisteredBrawlStarsIds") { isEmpty() }
+            }
+            mockMvc.get("/images?type=$type").andExpect {
+                status { isOk() }
+                jsonPath("$[0].imageUrl") { value("http://localhost:4566/imstargg-images-local/brawler/prestige/$id.webp") }
+            }
+        }
+
+        @Test
+        fun `삭제된 브롤러와 배경 PNG는 프레스티지 네온사인으로 등록하지 않는다`() {
+            brawlerJpaRepository.save(
+                BrawlerEntity(brawlStarsId = 16000075L, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN)
+                    .apply { delete(Clock.systemUTC()) },
+            )
+            brawlerJpaRepository.save(
+                BrawlerEntity(brawlStarsId = 16000076L, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN),
+            )
+            val webp = Base64.getDecoder().decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==")
+            mockMvc
+                .multipart(HttpMethod.PUT, "/images/BRAWLER_PRESTIGE_ICON/16000075") {
+                    file(MockMultipartFile("file", "Mico@4x.webp", "image/webp", webp))
+                }.andExpect { status { isNotFound() } }
+            mockMvc
+                .multipart(HttpMethod.PUT, "/images/BRAWLER_PRESTIGE_ICON/16000076") {
+                    file(MockMultipartFile("file", "badge.png", "image/png", byteArrayOf(1, 2, 3)))
+                }.andExpect { status { isBadRequest() } }
+            verify(exactly = 0) { imageStorageService.upload(any(), any(), any()) }
         }
 
         @ParameterizedTest

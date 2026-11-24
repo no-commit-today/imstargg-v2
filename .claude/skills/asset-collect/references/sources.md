@@ -129,6 +129,26 @@
 
 형식과 가로·세로는 같고 파일은 다르다. 표본은 하나다.
 
+### 4.5 브롤러 프레스티지 네온사인
+
+1. `registered brawler <id>` 또는 `lookup brawler <이름>`으로 브롤러 ID와 이름을 확인한다. 관리자 API를 사용할 수 있으면 `GET /images/unregistered?type=BRAWLER_PRESTIGE_ICON`에서 아직 등록되지 않은 브롤러 ID를 본다.
+2. `fankit --q 'Mico@4x'`처럼 브롤러 이름에 `@4x`를 붙여 검색한다. 검색 결과에 일반 핀·스킨이 섞이므로 정확한 제목과 네온사인 미리보기를 확인한다. 예를 들어 R-T의 제목은 `RT@4x`, 래리 & 로리의 제목은 `L&L@4x`다. 해당 브롤러의 문양이 확인되지 않으면 미수집으로 남긴다.
+3. 배지의 배경과 레벨 숫자는 프론트엔드에서 따로 다룬다. 팬 키트 네온사인 한 장을 `kind: "brawlerPrestigeIcon"`으로 계획에 넣고, 원래 크기와 투명도를 유지하는 WebP로 받는다. 사용자가 팬 키트에서 내보낸 WebP를 제공하면 `image.file`로 받을 수 있다.
+
+미코(`16000075`)의 계획 항목 예시
+
+```json
+{
+  "kind": "brawlerPrestigeIcon",
+  "brawlStarsId": 16000075,
+  "image": {
+    "source": "fankit",
+    "title": "Mico@4x",
+    "url": "https://media.ffycdn.net/eu/supercell/KN7RQ7FAy6Y9zBpjbcRf.png"
+  }
+}
+```
+
 ## 5. Brawlify CDN
 
 `https://cdn.brawlify.com/{폴더}/{id}.png`. id 만 알면 받는다. png 로만 받는다.
@@ -215,7 +235,7 @@
 - `slug`: 결과물 폴더의 이름이 된다. 대상의 영어 이름이나 `종류-id` 를 소문자와 하이픈으로 적는다(`thunder-frogs`, `event-15001048`, `mode-83`). 요청 하나에 계획 하나를 쓰고, 대상이 여럿이면 하이픈으로 잇는다.
 - `notes`: id 를 몰라 `items` 에 넣지 못한 것과, 요청에는 없지만 찾는 길에 본 빈 곳을 글로 적는다. `manifest.json` 에 그대로 남는다.
 
-- `kind`: `brawler`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `clubBadge`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
+- `kind`: `brawler`, `brawlerPrestigeIcon`, `gadget`, `starPower`, `hyperCharge`, `gear`, `eventMode`, `event`, `eventMap`, `playerIcon`, `clubBadge`, `buffyGadget`, `buffyStarPower`, `buffyHyperCharge`.
 - `brawlStarsId`: 공식 API 의 id. `eventMode` 는 `modeId`, 버피는 브롤러 id, `eventMap` 은 이벤트 id, `playerIcon` 은 아이콘 id(28000000~), `clubBadge` 는 배지 id(8000000~)다.
 - `nameSources` 의 값: `game-csv`, `registered`, 그 밖에는 출처 이름. 등록된 값과 게임 CSV 가 같으면 `game-csv` 를 적는다.
 - `image` 는 이름만 찾을 때 뺀다. 이벤트는 이름(`event`)과 맵 이미지(`eventMap`)를 두 항목으로 나눈다. 허용 목록(팬 키트 CDN, Brawlify CDN) 밖의 주소는 `"allowOtherHost": true` 가 있어야 받는다.
@@ -233,6 +253,7 @@
 | 종류 | 경로 | 이미지 유형 | 메시지 유형 |
 |---|---|---|---|
 | `brawler` | `brawler/portrait/{id}` | `BRAWLER_PORTRAIT` | `BRAWLER_NAME` |
+| `brawlerPrestigeIcon` | `brawler/prestige/{id}.webp` | `BRAWLER_PRESTIGE_ICON` | 없음 |
 | `gadget` | `gadget/{id}` | `GADGET` | `GADGET_NAME` |
 | `starPower` | `starpower/{id}` | `STARPOWER` | `STARPOWER_NAME` |
 | `hyperCharge` | `hypercharge/{id}` | `HYPERCHARGE` | `HYPERCHARGE_NAME` |

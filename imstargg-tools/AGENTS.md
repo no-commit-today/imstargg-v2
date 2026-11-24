@@ -40,6 +40,7 @@
 
 - 결과물 폴더는 메인 체크아웃 루트의 `.assets/{날짜}-{slug}/` 다. 그 안의 `manifest.json` 을 읽는다.
 - `--type` 은 꼭 적는다. 여러 번 줄 수 있다. 적은 유형의 항목만 올리고 나머지는 유형별 개수로 보고한다.
+- 브롤러 프레스티지 네온사인은 팬 키트 WebP 한 장을 `--type BRAWLER_PRESTIGE_ICON`으로 등록한다. 브롤러 ID로 저장하며, 남은 ID는 `GET /images/unregistered?type=BRAWLER_PRESTIGE_ICON`으로 확인한다.
 - 이미 등록된 id 는 건너뛴다. 그래서 다시 실행해도 안전하다.
 - 한 항목이 실패해도 끝까지 간다. 결과는 JSON 으로 나온다(`summary`, `uploaded`, `skippedRegistered`, `skippedOtherTypes`, `failed`). `summary` 는 유형별 개수와 합계 바이트다(`uploaded`, `bytes`, `skippedRegistered`, `failed`). `--dry-run` 에서 `uploaded` 는 올릴 것이다. 종료 코드는 0 성공, 1 실패한 항목이 있음, 2 실행할 수 없음이다.
 - 관리자의 응답이 등록 목록의 모양이 아니면 올리지 않고 종료 코드 2 로 멈춘다. 그 주소에 다른 서버가 떠 있지 않은지 본다.
