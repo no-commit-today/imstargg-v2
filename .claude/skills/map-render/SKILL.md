@@ -49,6 +49,19 @@ python3 -B .claude/skills/map-render/scripts/get_data.py \
   --out .assets/game-data-70.648
 ```
 
+## 타일 세트를 그리거나 고칠 때
+
+타일 세트의 요소를 그리거나 고치기 전에 시험판을 만든다. 시험판은 모든 지형 기호를 하나씩 따로, 앞뒤로 겹친 쌍과 3×3 덩어리로 놓은 작은 레이아웃이다. 렌더하고 근거 그림과 나란히 놓고 요소마다 본다. 근거의 순서는 [참고 출처](references/sources.md)를 따른다. 시험판에는 그림이 확인되지 않은 기호가 들어 있어 `missing-tile-art`가 나오지만 그대로 그려진다.
+
+```sh
+python3 -B .claude/skills/map-render/scripts/board.py --tile-set hub_ --environment Hub --floor 158,85,113 \
+  --out .assets/board-hub/board.json
+echo '[{"layout":".assets/board-hub/board.json","output":".assets/board-hub/board.webp"}]' > .assets/board-hub/jobs.json
+node .claude/skills/map-render/scripts/render.cjs .assets/board-hub/jobs.json
+```
+
+`--tile-set`은 `location_themes.csv`의 `TileSetPrefix`(기본 타일 세트는 빈 값), `--environment`는 `LocationTheme`, `--floor`는 같은 표의 미리보기 바닥색이다. 요소를 근거에 맞게 그렸으면 `scripts/tilesets.cjs`의 그 타일 세트 `unverified`에서 그 기호를 지운다.
+
 ## 확인이 필요한 입력
 
 - **새 모드 또는 새 기호.** `layouts/{id}.json`의 좌표·원문 문자와 추가 좌표 정보를 본다. 왼쪽 위가 (0,0)이다. 목표물인지, 경기 중에만 생기는 아이템인지, 지형인지 실제 화면·모드 설명과 대조한다. 새 기능이 확인되면 판독 규칙과 SVG 기호를 함께 추가하고 해당 모드의 맵을 다시 그린다.

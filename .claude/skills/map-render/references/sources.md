@@ -4,6 +4,16 @@
 
 Brawlify는 프로그램을 통한 파일 다운로드를 허용한다. 기존 PNG의 장식·그림은 렌더러에 넣지 않는다. BrawlHub는 자동·대량 다운로드를 금지한다. 나무위키 등에서 이미지의 원출처가 Brawlify이면 독립 대조로 기록할 수 없다. 사용자가 제공한 게임 화면과 공식 모드 설명으로 보완한다. 기능을 설명하는 패치 노트만으로 특정 맵의 좌표를 확정하지 않는다. [Brawlify CDN 안내](https://github.com/Brawlify/CDN#notice) · [BrawlHub 약관](https://brawlhub.gg/terms/) · [Supercell 팬 콘텐츠 정책](https://supercell.com/en/fan-content-policy/)
 
+## 근거의 순서
+
+타일 세트의 그림은 다음 순서로 근거를 삼는다.
+
+1. 게임 화면.
+2. 게임 타일 폴더에 있는 그림.
+3. 같은 테마로 확인된 Brawlify.
+
+앞의 근거가 있으면 뒤의 것으로 바꾸지 않는다. 시험판과 나란히 놓고 요소마다 대조한다.
+
 ## 참고 출처
 
 2026-11-24에 확인한 내용이다. 배치와 요소는 게임 데이터가 우선이다. 그림을 싣는 사이트는 눈으로 대조하는 데만 쓰고, 그 픽셀을 결과물에 넣지 않는다.
@@ -11,8 +21,8 @@ Brawlify는 프로그램을 통한 파일 다운로드를 허용한다. 기존 P
 | 출처 | 얻는 것 | 독립 근거 | 주의 |
 |---|---|---|---|
 | [게임 CSV](https://github.com/tailsjs/brawl-stars-assets) | 맵 격자, 타일 기능, 모드 설정, 맵별 테마, 테마별 타일 세트와 미리보기 바닥색. 버전별 폴더로 테마 이력을 본다 | 1차 근거 | 공개 시점 이후의 변경은 없다. 버전과 커밋을 고정해 쓴다 |
-| 게임의 이벤트 정보 화면 | 현재 버전의 실제 모습. 경기장 밖 영역, 목표물의 모양, 요소의 생김새 | 예 (`game-screen`) | 사용자가 준 화면만 쓴다. 로테이션에 있는 맵만 볼 수 있고, 시즌 테마가 입혀져 있을 수 있다 |
-| [BetterMapMaker](https://github.com/Banaanae/BetterMapMaker) | 모드별 지도 기호의 해석, 테마별 타일 그림 폴더 | 예 (기호 해석) | GPL-3.0 편집기다. 타일 그림은 게임의 것이므로 생김새를 보는 데만 쓴다 |
+| 게임의 이벤트 정보 화면 | 현재 버전의 실제 모습. 경기장 밖 영역, 목표물의 모양, 요소의 생김새 | 예 (`game-screen`) | 사용자가 준 화면만 쓴다. 로테이션에 있는 맵만 볼 수 있고, 시즌 테마가 입혀져 있을 수 있다. 정보 창의 배경은 `#0f5de4`다. 21×33 맵의 경기장 밖은 칠해지지 않아 이 색이 비친다 |
+| [BetterMapMaker](https://github.com/Banaanae/BetterMapMaker) | 모드별 지도 기호의 해석, 테마별 타일 그림 폴더 | 예 (기호 해석) | GPL-3.0 편집기다. 타일 그림은 게임의 것이므로 생김새를 보는 데만 쓴다. 테마 폴더는 `location_themes.csv`의 `TileSetPrefix`와 짝이다. 폴더에 그림이 없으면 Default로 대신 그리므로 근거가 아니다 |
 | [Brawlify CDN](https://github.com/Brawlify/CDN) | 이벤트 id 별 맵 PNG | 아니오 (`brawlify`) | 직접 그린 그림이다. 테마가 옛것으로 남아 있고(15001333, 15000990), 배치가 게임과 다른 맵이 있다(15001383의 핫존, 15001323은 다른 맵) |
 | [Brawl Stars Wiki (Fandom)](https://brawlstars.fandom.com/wiki/Brawl_Stars_Wiki) | 맵 문서와 `{맵 이름}-Map.png`. API로 파일 목록과 수정일을 볼 수 있다 | 아니오 | 확인한 그림(Bottom Two)이 Brawlify와 같았다. 이미지 주소는 봇 확인에 막힌다. 이미지를 받지 않는다 |
 | [SeeMeta](https://seemeta.com/ko/brawl-stars/maps) | 랭크전·트로피전 맵 목록과 맵 그림 | 아니오 | 확인한 그림(Stroke of Luck)이 Brawlify와 같은 옛 테마였다. 이용 조건을 적은 페이지가 없다. 어떤 맵이 지금 쓰이는지 보는 데 쓴다 |
