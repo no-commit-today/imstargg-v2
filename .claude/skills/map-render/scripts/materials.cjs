@@ -278,16 +278,63 @@ function woodPost(x, y, w, h, rings) {
   }
   return art;
 }
-function ropeFence(mask) {
+// Between the end posts of a north–south run the fence is a narrow rail with a joint every half cell.
+function fenceRail() {
+  return rect(4.8,0,14.4,36,'#703a13',3) + rect(6.8,1.6,10.4,32.8,'#b96834',2)
+    + rect(6.8,2.4,10.4,7.6,'#efa987',2) + rect(6.8,14.4,10.4,7.6,'#efa987',2);
+}
+// Rope fence posts follow the tile set: a grey stanchion in the mine, a sun-headed post in the hub,
+// a wrench with a gold band in the coin factory and a thin red stick on a blue foot at air hockey.
+function minePost() {
+  return oval(12,28.2,8.4,7.6,'#333344') + oval(12,28,7,6.2,'#555566') + oval(12,27,5.6,4.2,'#777788')
+    + oval(12,27.4,3.6,2.6,'#444455') + rect(7.2,11,9.6,17,'#333344',2) + rect(8.6,11,6.8,16.4,'#555566',1.6)
+    + rect(11,11,2.4,16,'#666677') + oval(12,6.6,7.8,6.2,'#333344') + oval(12,6.4,6.4,4.9,'#666677')
+    + oval(13.4,4.8,3.2,2.3,'#9999aa') + oval(14,4.4,1.4,1,'#bbbbcc');
+}
+function hubPost() {
+  const sun = 'M12 .4l2.6 3.9 4.5-1.3-.2 4.7 4.2 2-3.3 3.4 1.7 4.4-4.6.3-2.1 4.2-2.8-3.7-2.8 3.7-2.1-4.2-4.6-.3 1.7-4.4-3.3-3.4 4.2-2-.2-4.7 4.5 1.3Z';
+  return oval(12,29.2,7.2,6.4,'#553300') + oval(12,28.8,5.8,5,'#bb7700') + oval(12,29.6,4,3.4,'#ffaa22')
+    + rect(7.6,16,8.8,12,'#553300',1.6) + rect(9,16,6,11.6,'#aa6600') + rect(11,16,2,11,'#cc8811')
+    + path(sun,'#553300') + `<g transform="translate(12 10.6) scale(.8) translate(-12 -10.6)">${path(sun,'#aa6600')}</g>`
+    + oval(12,10.6,4.8,4.6,'#663300') + oval(12,10.4,4,3.8,'#ee9911')
+    + oval(10.3,9.6,.8,1,'#553300') + oval(13.7,9.6,.8,1,'#553300') + line('M10.4 12.4q1.6 1.2 3.2 0','#553300',.8);
+}
+function coinFactoryPost() {
+  const head = 'M2.6 3.2 7.6.6l2 6.4h4.8l2-6.4 5 2.6q2 8.2-2.6 12.6-6.8 5.4-13.6 0Q.6 11.4 2.6 3.2Z';
+  return oval(12,31,7.2,4.6,'#223355') + oval(12,30.4,5.8,3.4,'#5577aa') + oval(11,29.8,2.6,1.4,'#8899bb')
+    + rect(7.8,22.6,8.4,7.4,'#223355',1.2) + rect(9.2,22.6,5.6,7,'#556688')
+    + path(head,'#223355') + `<g transform="translate(12 9) scale(.78) translate(-12 -9)">${path(head,'#5577aa')}</g>`
+    + oval(12,12.4,3.4,2.6,'#334466') + oval(7.8,6.8,1.4,1.8,'#8899bb')
+    + rect(6.4,17.6,11.2,6.4,'#553300',1.2) + rect(7.6,18.6,8.8,4.4,'#cc9922',.8) + rect(7.6,18.6,8.8,1.4,'#ffbb22',.6);
+}
+function hockeyPost() {
+  return oval(12,28.6,6.2,4.4,'#552233') + oval(12,28.2,5,3.4,'#5577bb') + oval(12,27.4,3.6,2,'#4466aa')
+    + rect(7.2,3,9.6,26,'#661122',4.8) + rect(8.6,4.2,6.8,24.2,'#aa4455',3.4)
+    + rect(10.4,4.6,3.6,23,'#cc5566',1.8) + rect(11.2,5.6,1.6,8,'#dd7788',.8) + oval(12,28.2,2.6,1.4,'#aa2244');
+}
+// [edge, fill, edge width, fill width] of the rope, and the post it hangs from.
+const ropeFences = {
+  mine: [['#333388','#5555aa',6.4,4], minePost],
+  rooftopPink: [['#883300','#ee6622',6,4], hubPost],
+  factory: [['#223355','#5577aa',6,4], coinFactoryPost],
+  glacier: [['#772233','#dd5577',5.6,3.6], hockeyPost],
+};
+function goldPost() {
+  return oval(12,25.5,7.4,9.7,'#8c5527') + oval(12,24.7,5.9,8,'#b47636')
+    + rect(7.7,8.5,8.6,17.5,'#995c2b',3.8) + rect(9.3,9.5,5.4,15,'#bf803e',2.6)
+    + oval(12,7.6,6.4,7,'#98602d') + oval(12,7.1,4.7,5.2,'#c38b45') + oval(13.2,5.5,2.5,2.7,'#e2b360');
+}
+function ropeFence(mask, theme) {
+  const tileSetRope = ropeFences[theme];
+  const [[edge, fill, edgeWidth, fillWidth], post] = tileSetRope ?? [['#945b2a','#d3984c',3.5,2], goldPost];
   let art='';
   for(const [bit,x,y] of [[1,12,0],[2,24,11],[4,12,36],[8,0,11]]) {
     if(mask & bit) continue;
-    const segment=`M12 11Q${(x+12)/2} ${(y+11)/2+4} ${x} ${y}`;
-    art+=line(segment,'#945b2a',3.5)+line(segment,'#d3984c',2);
+    // A tile set's rope hangs in one curve between two posts, lowest where their cells meet.
+    const segment = tileSetRope && y === 11 ? `M12 11Q${(x+12)/2} 15 ${x} 15` : `M12 11Q${(x+12)/2} ${(y+11)/2+4} ${x} ${y}`;
+    art+=line(segment,edge,edgeWidth)+line(segment,fill,fillWidth);
   }
-  return art + oval(12,25.5,7.4,9.7,'#8c5527') + oval(12,24.7,5.9,8,'#b47636')
-    + rect(7.7,8.5,8.6,17.5,'#995c2b',3.8) + rect(9.3,9.5,5.4,15,'#bf803e',2.6)
-    + oval(12,7.6,6.4,7,'#98602d') + oval(12,7.1,4.7,5.2,'#c38b45') + oval(13.2,5.5,2.5,2.7,'#e2b360');
+  return art + post();
 }
 function scrapyardPipe(mask) {
   const stroke = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
@@ -334,7 +381,7 @@ function rooftopLampBox() {
 }
 
 function fence(kind, mask, theme) {
-  if (kind === 'rope-fence') return ropeFence(mask);
+  if (kind === 'rope-fence') return ropeFence(mask, theme);
   if(kind === 'solid-fence') {
     return rect(.2,0,23.6,35.8,'#0b244f',2.5) + rect(2.3,3.1,19.4,28.3,'#182f5b',3)
       + rect(.7,.6,22.6,26.9,'#274785',4) + rect(2.5,2.4,19,23,'#7490d4',3.5)
@@ -357,7 +404,7 @@ function fence(kind, mask, theme) {
   if(theme === 'stadiumModern') return rock('arcade') + rect(4.8,5.2,14.4,13.9,'#8bc800',3.9)
     + oval(9,11.2,1.5,2,'#203314')+oval(15,11.2,1.5,2,'#203314')+oval(12,15.6,2,1.3,'#203314');
   if((mask & 10)===0) return woodPost(0,9.5,12,26,false)+woodPost(12,9.5,12,26,false);
-  if((mask & 5)===0) return woodPost(.1,0,23.8,21,false)+woodPost(.1,15,23.8,20.7,false);
+  if((mask & 5)===0) return fenceRail();
   return woodPost(.1,0,23.8,35.8,true);
 }
 

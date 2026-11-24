@@ -24,3 +24,8 @@ test('elements not yet matched to evidence are named in character order', () => 
   assert.equal(missingArt('airhockey_', 'AirHockey', 'MXYF.'), null);
   assert.equal(lookFor('', 'Default').unverified, '');
 });
+
+test('rope fences are drawn for the tile sets with evidence', () => {
+  for (const name of ['mine_', 'hub_', 'coinfactory_', 'airhockey_']) assert.ok(!lookFor(name, 'Any').unverified.includes('a'), name);
+  for (const name of ['bbarena_', 'arcade_', 'rooftop_']) assert.ok(lookFor(name, 'Any').unverified.includes('a'), name);
+});

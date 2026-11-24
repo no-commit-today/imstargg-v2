@@ -212,3 +212,36 @@ test('the pink hub look keeps its low rail', async () => {
   assert.notDeepEqual(await over('rooftopPink', 15), await over('canyon', 15), 'not the wooden fence');
   assert.ok(floorShare(await over('rooftop', 15)) < .1, 'the rooftop box covers its cell');
 });
+
+// Share of an element's own opaque pixels within `tolerance` (per channel) of an evidence colour.
+async function share(kind, theme, symbol, [r, g, b], tolerance = 48, mask = 15) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">' + terrainArt(kind, theme, mask, 0, symbol, 0, 0, true) + '</svg>';
+  const data = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+  let own = 0, near = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 200) continue;
+    own++;
+    if (Math.abs(data[i] - r) <= tolerance && Math.abs(data[i + 1] - g) <= tolerance && Math.abs(data[i + 2] - b) <= tolerance) near++;
+  }
+  return own ? near / own : 0;
+}
+
+test('a fence running north to south is a thin rail between its end posts', async () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">' + terrainArt('fence', 'canyon', 10, 0, 'N', 0, 0, true) + '</svg>';
+  const data = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+  const alpha = (x, y) => data[(y * 24 + x) * 4 + 3];
+  assert.equal(alpha(2, 12), 0); assert.equal(alpha(21, 12), 0);
+  assert.equal(alpha(12, 12), 255);
+});
+
+test('each tile set has its own rope fence', async () => {
+  const rope = (theme, colour) => share('rope-fence', theme, 'a', colour, 48, 5);   // 5: joined east and west
+  assert.ok(await rope('mine', [68, 68, 85]) > .2, 'mine: dark grey posts');
+  assert.ok(await rope('mine', [51, 51, 136]) > .05, 'mine: blue rope');
+  assert.ok(await rope('rooftopPink', [102, 51, 0]) > .1, 'hub: brown-gold posts');
+  assert.ok(await rope('rooftopPink', [238, 102, 34]) > .04, 'hub: orange rope');
+  assert.ok(await rope('factory', [34, 51, 85]) > .15, 'coin factory: navy posts and rope');
+  assert.ok(await rope('glacier', [170, 51, 68]) > .06, 'air hockey: red posts');
+  assert.ok(await rope('glacier', [221, 85, 119]) > .02, 'air hockey: pink rope');
+  assert.ok(await rope('canyon', [51, 51, 136]) < .01, 'the default rope stays gold');
+});
