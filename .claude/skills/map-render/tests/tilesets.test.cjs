@@ -29,3 +29,7 @@ test('rope fences are drawn for the tile sets with evidence', () => {
   for (const name of ['mine_', 'hub_', 'coinfactory_', 'airhockey_']) assert.ok(!lookFor(name, 'Any').unverified.includes('a'), name);
   for (const name of ['bbarena_', 'arcade_', 'rooftop_']) assert.ok(lookFor(name, 'Any').unverified.includes('a'), name);
 });
+
+test('the hub tile set has verified art for every element', () => {
+  assert.equal(lookFor('hub_', 'Hub').unverified, '');
+});

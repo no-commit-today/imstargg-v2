@@ -151,6 +151,61 @@ function rooftopBooth() {
   return art;
 }
 
+// Hub stone: a maroon rim, a light pink top with a deeper inset, a darker lip and a mauve front.
+// Wall 2 carves a relief into the same block in place of the inset: a light cross in a darker ring,
+// with a point breaking the rim above it.
+function hubStone(carved) {
+  let art = rect(0,0,24,36,'#772244',1.8) + rect(2.4,16,19.2,9.2,'#cc6688')
+    + rect(2.4,25.2,19.2,2.4,'#994455') + rect(2.4,27.6,19.2,6,'#995566')
+    + rect(2.4,carved ? 1.2 : 2.4,19.2,carved ? 18 : 16.8,'#ee99aa',2.4);
+  if (!carved) return art + rect(4.8,4.8,14.4,12,'#ee8899',1.2);
+  return art + path('M10.2 1.8 12 0l1.8 1.8Z','#ee99aa') + oval(12,10.2,7.6,7.2,'#dd8899') + oval(12,10.2,5.8,5.4,'#ee99aa')
+    + rect(10.8,3,2.4,9,'#ffbbcc',.6) + rect(8,4.6,8,2.2,'#ffbbcc',.6) + oval(12,15.2,1.3,1.2,'#ffbbcc')
+    + oval(8.4,10.6,1.4,1.2,'#cc7788') + oval(15.6,10.6,1.4,1.2,'#cc7788')
+    + path('M5 21.4l2.4-1.2 1.6 1.6-2 1.4Zm9.6 1.8 2.6-1.6 1.8 1.2-2.4 1.6Z','#dd6688');
+}
+
+// A navy mailbox: a domed violet lid lit on its right, a slot under its rim, a door and two feet.
+function hubMailbox() {
+  return rect(1.6,29,6,6.4,'#221166',1.2) + rect(16.4,29,6,6.4,'#221166',1.2)
+    + rect(3,29,3.2,4.6,'#332288') + rect(17.8,29,3.2,4.6,'#332288')
+    + path('M0 31.2V9.6Q0 .2 7.2 0h9.6Q24 .2 24 9.6v21.6Z','#221166')
+    + path('M2.2 14.4V9.8Q2.2 2.4 8.2 2.2h7.6q6 .2 6 7.6v4.6Z','#5544dd')
+    + rect(2.4,6,2.4,8.4,'#4433aa',1.2) + rect(16.4,4.8,2.6,7.4,'#9999ff',1.3)
+    + rect(2.4,16.8,19.2,14.4,'#332288')
+    + path('M2.2 31.2V15.4q0-2.2 2.2-2.2h15.2q2.2 0 2.2 2.2v15.8h-2.6V17.6q0-1.2-1.2-1.2H6q-1.2 0-1.2 1.2v13.6Z','#445599')
+    + rect(4.2,13.8,15.6,1.4,'#446699',.7)
+    + rect(5.4,17.6,13.2,2.8,'#000011',1.4) + rect(5.4,21.6,13.2,3,'#5544bb',.8);
+}
+
+// A pink box: a light lid around a hot pink inset, a pale lip and a darker panel on its front.
+function hubBox() {
+  return rect(0,0,24,36,'#772244',1) + rect(2.4,1.2,19.2,19.2,'#ff99aa') + rect(4.8,4.8,14.4,12,'#ff88aa')
+    + rect(6,6,12,1.2,'#dd5577') + rect(6,7.2,12,9.6,'#ff7788') + rect(7.2,7.2,9.6,8.4,'#ff6688')
+    + rect(2.4,20.4,19.2,1.2,'#ffaabb') + rect(2.4,21.6,19.2,12,'#ee7799')
+    + rect(4.8,24,13.2,6,'#cc4466') + rect(6,25.2,10.8,3.6,'#dd5566') + rect(4.8,30,13.2,1.2,'#ff99bb');
+}
+
+// A violet bin seen from above: a navy rim round a lit lid with a dark opening, over a ribbed body.
+function hubBin() {
+  return path('M1.2 12.6V24.4q0 5.2 3.2 7.4 3 1.8 7.6 1.8t7.6-1.8q3.2-2.2 3.2-7.4V12.6Z','#332277')
+    + path('M3 14V24.2q0 4 2.6 5.6 2.6 1.6 6.4 1.6t6.4-1.6Q21 28.2 21 24.2V14Z','#333377')
+    + path('M3 19q9 5.4 18 0v1.6q-9 5.2-18 0Zm0 5.6q9 5.4 18 0v1.6q-9 5.2-18 0Z','#444477')
+    + oval(12,10,11.4,10,'#332277') + oval(12,9.4,9.6,8,'#6655dd')
+    + path('M4.4 8.6Q5.6 3 12 2.6q-5 1.4-6.4 6.6Z','#7766ee')
+    + oval(12,10.2,5.4,4.4,'#4433aa') + path('M6.8 9.6Q8 6 12 6t5.2 3.6Q15 8 12 8T6.8 9.6Z','#332288');
+}
+
+// The breakable hub prop is a low barricade in its own cell: a striped board on two orange legs.
+function hubBarricade() {
+  let art = rect(2.4,24,7.2,8.4,'#662200',1.2) + rect(14.4,24,7.2,8.4,'#662200',1.2)
+    + rect(3.6,24,4.8,6.6,'#cc7711') + rect(15.6,24,4.8,6.6,'#cc7711')
+    + rect(3.6,29.4,4.8,1.2,'#773300') + rect(15.6,29.4,4.8,1.2,'#773300')
+    + rect(0,12,24,13.4,'#772200',2.4) + rect(2.2,14.2,19.6,9.6,'#ee7700',1) + rect(2.2,14.2,19.6,3.6,'#ffbb44',1);
+  for (const x of [3.2, 10.4, 17.6]) art += path(`M${x+2} 14.2h3.4l-3.4 9.6h-3.4Z`,'#992200');
+  return art;
+}
+
 function cactus() {
   const art = gradient('cactusSkin', [[0,'#69c183'],[34,'#369953'],[75,'#269030'],[100,'#257928']],true)
     + oval(12,20.8,10.8,14.1,'#185c13') + oval(12,20.3,8.7,11.9,'url(#cactusSkin)')
@@ -185,6 +240,7 @@ function rooftopSeat() {
 
 function crate(theme) {
   if (theme === 'glacier') return hockeyCone();
+  if (theme === 'rooftopPink') return hubBox();
   if (theme === 'rooftop') return rooftopSeat();
   if (theme === 'stadiumModern') return rect(.4,.3,23.2,35.1,'#864526',4) + rect(2.3,2.2,19.4,30.5,'#e9762a',3)
     + rect(2.3,2.2,19.4,18.1,'#ffac38',3) + oval(16,8,3.2,3,'#ffd28b') + rect(3.7,27,3.2,2.8,'#aa5426') + rect(17.1,27,3.2,2.8,'#aa5426');
@@ -208,6 +264,7 @@ function rooftopDrum() {
 
 function barrel(theme) {
   if (theme === 'rooftop') return rooftopDrum();
+  if (theme === 'rooftopPink') return hubBin();
   const wood = ['#693c14','#ad6633','#d58741','#f4a06b','#595a5a'];
   const palettes = {
     stadiumModern: ['#253366','#4554ad','#6371e3','#7e8af6','#38489b'],
@@ -248,6 +305,7 @@ function spikeTrap() {
 }
 
 function vase(theme) {
+  if (theme === 'rooftopPink') return hubBarricade();
   if (theme === 'mortuary') return candle(10.5, 5.8) + candle(2.2, 10);
   if (theme === 'mine' || theme === 'badlands') {
     return oval(12,23.5,11,10.8,'#714421') + oval(12,22.4,9.6,9.3,'#f5d9a5')
@@ -492,8 +550,10 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
         else if (theme === 'arcade' || theme === 'stadiumModern' || theme === 'scrapyard') art = barrel(theme);
         else if (theme === 'neon') art=rock(theme)+oval(12,8,6,6.1,'#f3ab24')+oval(13,7,3.3,3.8,'#31293c');
         else if (theme === 'rooftop') art=rooftopBooth();
+        else if (theme === 'rooftopPink') art=hubMailbox();
         else art=cactus();
-      } else if (symbol === 'X' && ['mine','factory','rooftop','rooftopPink'].includes(theme)) art=crystals();
+      } else if (theme === 'rooftopPink') art=hubStone(symbol === 'X');
+      else if (symbol === 'X' && ['mine','factory','rooftop'].includes(theme)) art=crystals();
       else if(symbol === 'X' && theme==='temple') art=templeSkullPanel();
       else if(symbol === 'X' && theme==='arcade') art=barrel('arcade');
       else if(symbol === 'X' && theme==='scrapyard') art=rock('arcade');

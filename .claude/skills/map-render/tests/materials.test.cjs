@@ -259,3 +259,16 @@ test('a fence standing alone is one small thin post', async () => {
   assert.ok([...Array(24)].some((_, y) => alpha(12, y) === 255));
   assert.ok(count(alpha) < count(await opaque(11)) / 2);
 });
+
+test('the hub tile set is pink stone, pink boxes, navy mailboxes and bins', async () => {
+  const hub = (kind, symbol, colour) => share(kind, 'rooftopPink', symbol, colour);
+  assert.ok(await hub('wall', 'M', [238, 136, 153]) > .25, 'wall 1');
+  assert.ok(await hub('wall', 'X', [238, 153, 170]) > .15, 'wall 2');
+  assert.ok(await hub('wall', 'T', [40, 30, 120]) > .15, 'mailbox');
+  assert.ok(await hub('crate', 'Y', [255, 153, 170]) > .15, 'box');
+  assert.ok(await hub('barrel', 'C', [51, 34, 119]) > .15, 'bin');
+  assert.ok(await hub('fragile', 'B', [119, 34, 0]) > .12, 'chest');
+  const art = symbol => terrainArt('wall', 'rooftopPink', 15, 0, symbol, 0, 0, true);
+  assert.notEqual(art('M'), art('X'));
+  assert.ok(await share('wall', 'canyon', 'M', [238, 136, 153]) < .05, 'the default wall is not pink');
+});

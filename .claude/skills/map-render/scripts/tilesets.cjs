@@ -2,7 +2,7 @@
 // `unverified` lists the symbols whose art is not yet matched to evidence; drawing one removes it from here.
 const looks = {
   mine_: { style: 'mine', unverified: '' },
-  hub_: { style: 'rooftopPink', unverified: 'MXTYCB' },
+  hub_: { style: 'rooftopPink', unverified: '' },
   oasis_: { style: 'stadium', unverified: 'X' },
   bbarena_: { style: 'stadiumModern', unverified: 'XTBa' },
   arcade_: { style: 'arcade', unverified: 'XTCa' },
