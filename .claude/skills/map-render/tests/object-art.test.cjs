@@ -199,7 +199,7 @@ test('the upper football goal is seen from behind', async () => {
   const leftmost = y => { for (let x = -12; x < width / 2; x++) if (red(at(x, y))) return x; return Infinity; };
   const opening = y => { for (let x = width / 2; x >= -12; x--) if (red(at(x, y))) return x; return -Infinity; };
   assert.ok(opening(56) <= opening(48) - 4, 'the opening between the posts widens towards the ground');
-  assert.ok(leftmost(56) >= leftmost(8) + 2, 'the outer edge of the posts does not flare outwards');
+  assert.ok(leftmost(56) >= leftmost(8) + 2, 'the outer edge of the posts narrows inwards towards the ground');
   assert.ok([...Array(20)].some((_, i) => red(at(width / 2, 26 + i))), 'a bar joins the posts at mid height');
   assert.ok(![...Array(14)].some((_, i) => red(at(width / 2, 2 + i))), 'the net, not a crossbar, is at the top');
   assert.ok(at(width / 2, 58)[3] < 130, 'below the bar only a soft shadow lies between the posts');

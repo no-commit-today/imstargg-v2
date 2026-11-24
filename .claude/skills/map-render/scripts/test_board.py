@@ -12,6 +12,7 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(rows[4], ".a.E.W.o.v.w.z.b.....")
         self.assertEqual((rows[8][1], rows[9][1], rows[8][3], rows[9][3]), ("F", "M", "M", "F"))
         self.assertEqual([rows[13][x] for x in (2, 6, 10, 14, 18)], list("MFWYX"))
+        self.assertEqual((rows[17], rows[18]), (".FFFFFFF.MMMMMMM.....", "..MMMMM...FFFFF......"))
         self.assertEqual((layout["environment"], layout["themeArt"]["tileSet"], layout["themeArt"]["floor"]),
                          ("Hub", "hub_", [158, 85, 113]))
         self.assertEqual((layout["legend"]["M"], layout["legend"]["a"], layout["legend"]["."]), ("wall", "rope-fence", "ground"))

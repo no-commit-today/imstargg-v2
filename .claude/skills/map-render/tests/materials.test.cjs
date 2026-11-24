@@ -293,10 +293,35 @@ test('the hub tile set is pink stone, pink boxes, navy mailboxes and bins', asyn
   assert.ok(await hub('wall', 'T', [40, 30, 120]) > .15, 'mailbox');
   assert.ok(await hub('crate', 'Y', [255, 153, 170]) > .15, 'box');
   assert.ok(await hub('barrel', 'C', [51, 34, 119]) > .15, 'bin');
-  assert.ok(await hub('fragile', 'B', [119, 34, 0]) > .12, 'chest');
+  assert.ok(await hub('fragile', 'B', [119, 34, 0]) > .12, 'barricade');
   const art = symbol => terrainArt('wall', 'rooftopPink', 15, 0, symbol, 0, 0, true);
   assert.notEqual(art('M'), art('X'));
   assert.ok(await share('wall', 'canyon', 'M', [238, 136, 153]) < .05, 'the default wall is not pink');
+});
+
+// Every element a tile set redraws must differ from the default art, or a lost branch would pass unseen.
+test('a redrawn element differs from the default art', () => {
+  const kinds = { M: 'wall', X: 'wall', T: 'wall', Y: 'crate', C: 'barrel', B: 'fragile', W: 'water', a: 'rope-fence', N: 'fence' };
+  const redrawn = {
+    rooftopPink: ['M', 'X', 'T', 'Y', 'C', 'B', 'a', 'N'],
+    factory: ['M', 'X', 'T', 'Y', 'C', 'B', 'W', 'a', 'N'],
+    arcade: ['X', 'T', 'C'],
+    rooftop: ['M', 'X'],
+    stadium: ['X'],
+    stadiumModern: ['X', 'T', 'B', 'N'],
+    mine: ['a'],
+    glacier: ['a'],
+  };
+  // A run along a row (mask 5) shows a rope or a fence between its posts; the end of a run (13) shows its post.
+  const masks = { a: [5], N: [5, 13], W: [0] };
+  for (const [style, symbols] of Object.entries(redrawn)) {
+    for (const symbol of symbols) {
+      for (const mask of masks[symbol] ?? [15]) {
+        const art = theme => terrainArt(kinds[symbol], theme, mask, 0, symbol, 0, 0, true);
+        assert.notEqual(art(style), art('canyon'), `${style} ${kinds[symbol]} ${symbol} (mask ${mask})`);
+      }
+    }
+  }
 });
 
 test('the coin factory tile set is coin stacks, gem boxes, orbs and navy water', async () => {
