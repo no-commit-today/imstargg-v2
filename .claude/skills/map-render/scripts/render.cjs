@@ -251,7 +251,7 @@ async function render(layout, output) {
       if (open) mask |= (1 << side);
     });
     // The game crops a decorative border tile on either side of a field. A
-    // horizontal fence running into that border continues at its low height.
+    // horizontal fence running into that border continues past it, so its end cell is not a post.
     if (layout.sourceType === 'game-csv' && style === 'fence') {
       if (x === 0 && row[1] === style) mask &= ~8;
       if (x === width - 1 && row[x - 1] === style) mask &= ~2;
