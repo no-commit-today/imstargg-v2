@@ -254,8 +254,7 @@ async function render(layout, output) {
       if (x === width - 1 && row[x - 1] === style) mask &= ~2;
     }
     const variant = 0;
-    const lowRail = theme === 'rooftopPink' && style === 'fence';
-    const lift = raisedKinds.has(style) && symbol !== 'J' && !lowRail ? 12 : 0;
+    const lift = raisedKinds.has(style) && symbol !== 'J' ? 12 : 0;
     return { style, symbol, mask, variant, lift };
   }));
   function raised(surface, dy) {
@@ -358,8 +357,7 @@ async function render(layout, output) {
       if (split) fronts[i] = frontKey;
       if (!sprites.has(key) && !missing.has(key)) {
         const icons = objects.map(o => objectArt(o, variant, theme, art));
-        const coverFlat = split && ((surface.style === 'water' && symbol !== 'V') ||
-          (surface.style === 'fence' && !lift));
+        const coverFlat = split && surface.style === 'water' && symbol !== 'V';
         const ground = outside ? (clearOutside ? '' : `<rect width="24" height="24" fill="${outsideFill}"/>`) : lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
           : terrainArt(style, theme, mask, variant, symbol, floorBand, 0, false, floorColors);
         const own = lift ? raised(surface, 0) : coverFlat ? terrainArt(style,theme,mask,variant,symbol,floorBand,0,true) : '';

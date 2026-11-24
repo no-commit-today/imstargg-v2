@@ -603,6 +603,83 @@ function rooftopLampBox() {
     + rect(5,24.4,14,7.4,'#c4891f',1) + path('M5 31.8 13.2 24.4h4L9 31.8Zm9.4 0 4.6-4.2v4.2Z','#3a2306');
 }
 
+// A box whose corners round by [top-left, top-right, bottom-right, bottom-left].
+function roundedBox(x0, y0, x1, y1, [tl, tr, br, bl], fill) {
+  return path(`M${x0+tl} ${y0}H${x1-tr}Q${x1} ${y0} ${x1} ${y0+tr}V${y1-br}Q${x1} ${y1} ${x1-br} ${y1}`
+    + `H${x0+bl}Q${x0} ${y1} ${x0} ${y1-bl}V${y0+tl}Q${x0} ${y0} ${x0+tl} ${y0}Z`, fill);
+}
+const leafBlob = (x, y) => oval(x, y + .4, 2.3, 1.9, '#006a50') + oval(x - .3, y, 1.9, 1.5, '#18946a');
+// The hub fence is a dark green hedge on a purple base. An east–west run is a wide band that sits in
+// its own cell; a north–south run is a narrow band between purple sides, joined at the corners.
+function hubHedge(mask) {
+  const n = mask & 1, e = mask & 2, s = mask & 4, w = mask & 8;
+  if ((mask & 10) !== 10) {
+    const x0 = w ? 1 : 0, x1 = e ? 23 : 24, hx0 = w ? 1.5 : 0, hx1 = e ? 22.5 : 24;
+    return roundedBox(x0, 25.5, x1, 35, [w?3:0, e?3:0, e?3:0, w?3:0], '#1e0e74')
+      + roundedBox(x0 + (w ? 1 : 0), 26.5, x1 - (e ? 1 : 0), 34, [w?2:0, e?2:0, e?2:0, w?2:0], '#281088')
+      + rect(x0 + (w ? 2 : 0), 30, x1 - x0 - (w ? 2 : 0) - (e ? 2 : 0), 1.5, '#3a34a8')
+      + roundedBox(hx0, 10.5, hx1, 29.5, [w?4:0, e?4:0, e?4:0, w?4:0], '#00463f')
+      + roundedBox(hx0 + (w ? 1 : 0), 11.5, hx1 - (e ? 1 : 0), 28.5, [w?3:0, e?3:0, e?3:0, w?3:0], '#00684f')
+      + roundedBox(hx0 + (w ? 1 : 0), 11.5, hx1 - (e ? 1 : 0), 23, [w?3:0, e?3:0, 0, 0], '#008058')
+      + leafBlob(5, 15) + leafBlob(11, 20.5) + leafBlob(17, 14.5) + leafBlob(19.5, 21.5);
+  }
+  const y0 = n ? 11.5 : 12, y1 = s ? 35 : 36, bandEnd = s ? 29.5 : 36;
+  return roundedBox(1.5, y0, 22.5, y1, [n?4:0, n?4:0, s?3:0, s?3:0], '#281088')
+    + rect(2.5, y0 + (n ? 3 : 0), 1, y1 - y0 - (n ? 3 : 0) - (s ? 3 : 0), '#3a34a8')
+    + rect(20.5, y0 + (n ? 3 : 0), 1, y1 - y0 - (n ? 3 : 0) - (s ? 3 : 0), '#3a34a8')
+    + (s ? rect(4, 30, 16, 1.5, '#3a34a8') : '')
+    + roundedBox(4, y0, 20, bandEnd, [n?4:0, n?4:0, s?3:0, s?3:0], '#00463f')
+    + roundedBox(5, y0 + (n ? 1 : 0), 19, bandEnd - (s ? 1 : 0), [n?3:0, n?3:0, s?2:0, s?2:0], '#00684f')
+    + roundedBox(5, y0 + (n ? 1 : 0), 16.5, bandEnd - (s ? 1 : 0), [n?3:0, 0, 0, s?2:0], '#008058')
+    + leafBlob(9, 16.5) + leafBlob(14.5, 22.5) + leafBlob(9.5, 28);
+}
+// The coin factory fence is a navy-grey slab with two rows of studs on top, a darker navy front and an
+// orange line at its foot. A run joins without a gap and rounds at its open ends; a north–south run
+// shows only the studded top, two studs across.
+const factoryStud = (x, y) => oval(x, y + .75, 3.75, 3.5, '#303858') + oval(x, y, 3.5, 3.25, '#8080b0') + oval(x - 1.2, y - 1.2, .9, .7, '#a0a0c8');
+function coinFactorySlab(mask) {
+  const n = mask & 1, e = mask & 2, s = mask & 4, w = mask & 8;
+  const front = (x0, x1) => rect(x0, 19.5, x1 - x0, 1.25, '#8088b8') + rect(x0, 20.75, x1 - x0, 9.75, '#303858')
+    + rect(x0, 30.5, x1 - x0, 2.75, '#a05008') + rect(x0, 30.5, x1 - x0, .75, '#c87030');
+  if ((mask & 10) !== 10) {
+    const x0 = w ? .5 : 0, x1 = e ? 23.5 : 24, ix0 = w ? 1.75 : 0, ix1 = e ? 22.25 : 24;
+    const studs = w && e ? [12] : w ? [18.5] : e ? [5.5] : [5.5, 18.5];
+    return roundedBox(x0, 1, x1, 35.5, [w?3.5:0, e?3.5:0, e?1.5:0, w?1.5:0], '#282838')
+      + roundedBox(ix0, 2.25, ix1, 20.5, [w?2.5:0, e?2.5:0, 0, 0], '#586088') + front(ix0, ix1)
+      + (w ? '' : rect(0, 2.25, .75, 17.25, '#7078a0') + rect(0, 22.5, .75, 6.5, '#24243a'))
+      + studs.map(x => factoryStud(x, 7) + factoryStud(x, 15)).join('');
+  }
+  const y0 = n ? 1 : 0, y1 = s ? 35.5 : 36, topEnd = s ? 20.5 : 36;
+  return roundedBox(1, y0, 23, y1, [n?3.5:0, n?3.5:0, s?1.5:0, s?1.5:0], '#282838')
+    + roundedBox(2.25, n ? 2.25 : 0, 21.75, topEnd, [n?2.5:0, n?2.5:0, 0, 0], '#586088')
+    + (s ? front(2.25, 21.75) : '') + (n ? '' : rect(2.25, 11.75, 19.5, .75, '#7078a0'))
+    + (s ? [6, 15.5] : [6, 18, 30]).map(y => factoryStud(7, y) + factoryStud(17, y)).join('');
+}
+// The brawl ball arena fence: lavender arch panels with black and yellow hazard stripes between
+// face posts, a green face in a red cap on a blue base inside a lavender capsule.
+function arenaHazardPanel() {
+  const opening = 'M4 31V20Q4 15.5 12 15.5Q20 15.5 20 20V31Z';
+  return path('M.5 34V14.5Q.5 5.5 12 5.5Q23.5 5.5 23.5 14.5V34Q23.5 35.75 21.75 35.75H2.25Q.5 35.75 .5 34Z', '#262a5a')
+    + path('M1.75 33.5V14.75Q1.75 6.75 12 6.75Q22.25 6.75 22.25 14.75V33.5Q22.25 34.5 21.25 34.5H2.75Q1.75 34.5 1.75 33.5Z', '#9c9cd8')
+    + path('M1.75 31.5V14.75Q1.75 6.75 12 6.75Q22.25 6.75 22.25 14.75V31.5Z', '#c8c8e0')
+    + path('M4 12.5Q5.5 8 12 8Q18.5 8 20 12.5Q16 10 12 10Q8 10 4 12.5Z', '#e4e6f4')
+    + `<defs><clipPath id="arenaHazard">${path(opening, '#000')}</clipPath></defs>` + path(opening, '#604000')
+    + `<g clip-path="url(#arenaHazard)">${path('M1 14h3l8 18H9ZM9 14h3l8 18h-3ZM17 14h3l8 18h-3Z', '#f0a008')}</g>`;
+}
+function arenaFacePost() {
+  return rect(.25, .25, 23.5, 35.5, '#262a5a', 7) + rect(1.5, 1.5, 21, 33, '#9c9cd8', 6)
+    + rect(1.5, 1.5, 19.5, 30, '#c8c8e8', 6) + oval(8, 4.5, 4.5, 2.2, '#e4e6f4')
+    + rect(6.5, 6.5, 11, 3.75, '#70300f', 1.5) + rect(7.25, 7, 9.5, 2.5, '#f03830', 1)
+    + rect(5, 9, 14, 13, '#587f30', 3.5) + rect(5.75, 9.5, 12.5, 11.75, '#98d818', 3) + rect(6.5, 10, 6, 3, '#a8f020', 1.5)
+    + oval(9.5, 14, 1.6, 1.8, '#081008') + oval(14.5, 14, 1.6, 1.8, '#081008') + rect(10.5, 16.75, 3, 2.25, '#081008', 1)
+    + path('M3.5 22H20.5L19.25 31.5H4.75Z', '#2840a0') + path('M4.5 23H19.5L18.5 30.5H5.5Z', '#3850d0') + rect(4.5, 23, 15, 2, '#4068e8');
+}
+// Between the face posts of a north–south run a narrow lavender rail stays in its own cell.
+function arenaFenceRail() {
+  return rect(6.25, 12, 11.5, 24, '#262a5a') + rect(7.5, 12, 9, 24, '#9c9cd8')
+    + rect(7.5, 12, 6, 24, '#c8c8e0') + rect(8.5, 12, 2, 24, '#e4e6f4');
+}
+
 function fence(kind, mask, theme) {
   if (kind === 'rope-fence') return ropeFence(mask, theme);
   if(kind === 'solid-fence') {
@@ -611,21 +688,17 @@ function fence(kind, mask, theme) {
       + rect(2.6,2.5,18.8,16.3,'#b3c3e5',3.2) + oval(16.5,8.1,1.35,1.55,'#cadddf');
   }
   if(theme === 'rooftop') return rooftopLampBox();
-  // Some reference maps omit this physical barrier. Keep a low rail so the
-  // continuous walking lane cannot be mistaken for open ground.
-  if(theme === 'rooftopPink') {
-    let rail = '';
-    for (const [bit,x,y] of [[1,12,0],[2,24,18],[4,12,36],[8,0,18]]) {
-      if (!(mask & bit)) rail += line(`M12 18L${x} ${y}`, '#b5aabc', 2);
-    }
-    return `<g opacity=".73">${rail}${rect(9.8,13,4.4,10,'#81798b',1)}${oval(12,13.5,2.1,1.7,'#d2cad0')}</g>`;
-  }
+  if(theme === 'rooftopPink') return hubHedge(mask);
   if(theme === 'scrapyard') return scrapyardPipe(mask);
-  if(theme === 'factory' || theme === 'mortuary') return rect(.2,1,23.6,34.5,'#233664',2.7)
+  if(theme === 'factory') return coinFactorySlab(mask);
+  if(theme === 'mortuary') return rect(.2,1,23.6,34.5,'#233664',2.7)
     + rect(1.7,2.2,20.6,27,'#606693',2.2) + oval(17.7,7,3.7,4,'#414770') + oval(17.6,6.8,2.7,2.8,'#828cb5')
-    + rect(1.7,27,20.6,5.4,theme==='factory'?'#a55624':'#3f487c');
-  if(theme === 'stadiumModern') return rock('arcade') + rect(4.8,5.2,14.4,13.9,'#8bc800',3.9)
-    + oval(9,11.2,1.5,2,'#203314')+oval(15,11.2,1.5,2,'#203314')+oval(12,15.6,2,1.3,'#203314');
+    + rect(1.7,27,20.6,5.4,'#3f487c');
+  if(theme === 'stadiumModern') {
+    if((mask & 10)===0) return arenaHazardPanel();
+    if((mask & 5)===0) return arenaFenceRail();
+    return arenaFacePost();
+  }
   if((mask & 10)===0) return woodPost(0,9.5,12,26,false)+woodPost(12,9.5,12,26,false);
   if((mask & 5)===0) return fenceRail();
   if(mask === 15) return thinFencePost();

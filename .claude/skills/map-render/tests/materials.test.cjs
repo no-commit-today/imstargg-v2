@@ -191,26 +191,52 @@ test('rooftop seats and barrels are purple and blue, and the fence is a solid bo
   assert.ok(covered > 24 * 24 * 0.6, 'the fence covers most of its cell');
 });
 
-test('the pink hub look keeps its low rail', async () => {
-  const pinkFloor = ['#96516b', '#9e5571'];
-  const over = async (theme, mask) => {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'
-      + terrainArt('fence', theme, mask, 0, 'N', 0, 0, false, pinkFloor) + '</svg>';
-    return sharp(Buffer.from(svg)).removeAlpha().raw().toBuffer();
-  };
+// Fence masks: 5 is inside an east–west run, 13 its western end (joined only to the east), 10 inside a north–south run.
+test('the hub fence is a dark green hedge on a purple base, not a grey rail', async () => {
+  const hedge = (colour, mask, tolerance = 48) => share('fence', 'rooftopPink', 'N', colour, tolerance, mask);
+  // The old rail was translucent, so its grey is counted on the floor among the pixels the fence changes.
   const floor = await tile('ground', 'rooftopPink', 15);
-  const floorShare = bytes => {
-    let same = 0;
-    for (let i = 0; i < bytes.length; i += 3) if (bytes[i] === floor[i] && bytes[i + 1] === floor[i + 1] && bytes[i + 2] === floor[i + 2]) same++;
-    return same / (24 * 24);
+  const grey = async mask => {
+    const fence = await tile('fence', 'rooftopPink', mask, 0, 'N');
+    let changed = 0, near = 0;
+    for (let i = 0; i < fence.length; i += 3) {
+      if (fence[i] === floor[i] && fence[i + 1] === floor[i + 1] && fence[i + 2] === floor[i + 2]) continue;
+      changed++;
+      if (Math.abs(fence[i] - 181) <= 48 && Math.abs(fence[i + 1] - 170) <= 48 && Math.abs(fence[i + 2] - 188) <= 48) near++;
+    }
+    return near / changed;
   };
-  for (const mask of [15, 5]) {
-    const rail = await over('rooftopPink', mask);
-    assert.ok(floorShare(rail) > .8, `a low rail leaves the floor visible (mask ${mask})`);
-    assert.notDeepEqual(pixel(rail, 12, 12), pixel(floor, 12, 12), `the post stands at the centre (mask ${mask})`);
+  for (const mask of [5, 13, 10]) {
+    assert.ok(await hedge([0, 128, 88], mask) > .3, `green hedge (mask ${mask})`);
+    assert.ok(await grey(mask) < .02, `no grey rail (mask ${mask})`);
   }
-  assert.notDeepEqual(await over('rooftopPink', 15), await over('canyon', 15), 'not the wooden fence');
-  assert.ok(floorShare(await over('rooftop', 15)) < .1, 'the rooftop box covers its cell');
+  assert.ok(await hedge([40, 16, 136], 5, 32) > .08, 'purple base along a run');
+  assert.ok(await hedge([40, 16, 136], 10, 32) > .08, 'purple sides along a north–south run');
+});
+
+test('the coin factory fence is a studded navy-grey slab with an orange line', async () => {
+  const slab = (colour, mask, tolerance) => share('fence', 'factory', 'N', colour, tolerance, mask);
+  assert.ok(await slab([88, 96, 136], 5, 16) > .2, 'navy-grey top');
+  assert.ok(await slab([128, 128, 176], 5, 16) > .1, 'pale studs');
+  assert.ok(await slab([48, 56, 88], 5, 16) > .1, 'darker navy front');
+  assert.ok(await slab([160, 80, 8], 5, 40) > .03, 'orange line at the foot');
+  assert.ok(await slab([128, 128, 176], 10, 16) > .15, 'two rows of studs along a north–south run');
+  const art = mask => terrainArt('fence', 'factory', mask, 0, 'N', 0, 0, true);
+  assert.notEqual(art(13), art(5), 'the end of a run is rounded');
+});
+
+test('the brawl ball arena fence is hazard panels between face posts', async () => {
+  const arena = (colour, mask, tolerance) => share('fence', 'stadiumModern', 'N', colour, tolerance, mask);
+  const art = mask => terrainArt('fence', 'stadiumModern', mask, 0, 'N', 0, 0, true);
+  assert.notEqual(art(13), art(5), 'the open end differs from the inside of the run');
+  assert.ok(await arena([200, 200, 224], 5, 32) > .25, 'lavender arch panel');
+  assert.ok(await arena([240, 160, 8], 5, 48) > .04, 'yellow hazard stripes inside the run');
+  assert.ok(await arena([152, 216, 24], 5, 40) < .01, 'no face inside the run');
+  assert.ok(await arena([152, 216, 24], 13, 40) > .1, 'green face on the end post');
+  assert.ok(await arena([56, 80, 208], 13, 40) > .05, 'blue base under the face');
+  assert.ok(await arena([240, 160, 8], 13, 48) < .01, 'no hazard stripes on the end post');
+  assert.ok(await arena([152, 216, 24], 10, 40) < .01, 'a plain link inside a north–south run');
+  assert.ok(await arena([200, 200, 224], 10, 32) > .25, 'the link is lavender');
 });
 
 // Share of an element's own opaque pixels within `tolerance` (per channel) of an evidence colour.

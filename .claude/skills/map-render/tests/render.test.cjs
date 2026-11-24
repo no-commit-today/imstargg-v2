@@ -414,20 +414,17 @@ test('the 5v5 goal is chosen by the mode, not the theme', async () => {
   assert.deepEqual(football, classic);
 });
 
-test('only the pink hub keeps its fence low; the rooftop box overhangs the row above', async () => {
-  const tileSets = { Hub: 'hub_', Rooftop: 'rooftop_' };
-  const layout = (baseTheme, rows) => ({ id: 5, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv',
-    environment: baseTheme, themeArt: { tileSet: tileSets[baseTheme], floor: [50, 44, 79], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
-    rows, legend: { '.': 'ground', N: 'fence' }, objects: [] });
-  const above = async (baseTheme, rows) => {
-    const result = await renderTo(layout(baseTheme, rows));
-    return tile(await readPixels(result.output), 1, 0, result.cellSize);
-  };
-  for (const [baseTheme, raised] of [['Hub', false], ['Rooftop', true]]) {
-    const plain = await above(baseTheme, ['...', '...', '...']);
-    const fenced = await above(baseTheme, ['...', '.N.', '...']);
-    if (raised) assert.notDeepEqual(fenced, plain, `${baseTheme} fence rises into the cell above`);
-    else assert.deepEqual(fenced, plain, `${baseTheme} fence stays in its own cell`);
+test('a game-data fence run that starts at the grid edge is joined there; its other end is a post', async () => {
+  const layout = (environment, tileSet) => ({ id: 5, modeId: 5, mode: 'BrawlBall', sourceType: 'game-csv', environment,
+    themeArt: { tileSet, floor: [60, 150, 87], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+    rows: ['.......', 'NNNN...', '.......'], legend: { '.': 'ground', N: 'fence' }, objects: [] });
+  for (const [environment, tileSet] of [['BBArena', 'bbarena_'], ['Default', '']]) {
+    const result = await renderTo(layout(environment, tileSet));
+    const pixels = await readPixels(result.output);
+    const cell = x => tile(pixels, x, 1, result.cellSize);
+    // Cells two apart share a floor band.
+    assert.deepEqual(cell(0), cell(2), `${result.theme}: the cell at the grid edge is drawn as the inside of the run`);
+    assert.notDeepEqual(cell(3), cell(1), `${result.theme}: the open end away from the edge is a post`);
   }
 });
 
