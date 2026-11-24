@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { outOfField } = require('../scripts/field.cjs');
+const { outOfField, seaDecorations, isIsland } = require('../scripts/field.cjs');
 
 const index = (rows, x, y) => y * rows[0].length + x;
 
@@ -28,4 +28,18 @@ test('grids without J are untouched', () => {
   const { cells, crop } = outOfField(['..', 'W.']);
   assert.equal(cells.size, 0);
   assert.deepEqual(crop, { left: 0, top: 0, width: 2, height: 2 });
+});
+
+test('decoration cells surrounded by water belong to the sea', () => {
+  const rows = ['WWWWWW', 'WÊWÈÉW', 'WWWWWW', 'W.Ë..W', 'W....W', 'WWWWWW'];
+  assert.deepEqual([...seaDecorations(rows)].sort((a, b) => a - b), [7, 9, 10]);   // Ë touches the ground
+  assert.deepEqual([...seaDecorations(['ÊW', 'WW'])], [0], 'the grid edge counts as water');
+  assert.equal(seaDecorations(['.Ê', 'WW']).size, 0);
+});
+
+test('an island map has water all along its border', () => {
+  assert.equal(isIsland(['WWW', 'W.W', 'WWW']), true);
+  assert.equal(isIsland(['WÊW', 'W.W', 'WWW']), true);
+  assert.equal(isIsland(['W.W', 'WWW', 'WWW']), false);
+  assert.equal(isIsland([]), false);
 });

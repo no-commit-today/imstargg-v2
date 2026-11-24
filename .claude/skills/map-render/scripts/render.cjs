@@ -7,7 +7,7 @@ const { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBann
 const { appearance } = require('./appearance.cjs');
 const { missingArt } = require('./tilesets.cjs');
 const { damageCloud } = require('./materials.cjs');
-const { outOfField } = require('./field.cjs');
+const { outOfField, seaDecorations, isIsland } = require('./field.cjs');
 
 // The game draws no ground outside the field of a map up to 21 cells wide; a wider map shows this blue.
 const outsideFill = '#1f97df';
@@ -222,7 +222,13 @@ async function render(layout, output) {
     issues.push({ x, y, kind, reason });
     if (inside(x, y)) flagged.add(y * width + x);
   }
+  // The game draws water where a decoration stands in the sea, and a sea that runs on past the grid edge.
+  const gameGrid = layout.sourceType === 'game-csv';
+  const sea = gameGrid ? seaDecorations(rows) : new Set();
+  const island = gameGrid && isIsland(rows);
+  const cellAt = (ch, x, y) => sea.has(y * width + x) ? 'W' : ch;
   const grid = rows.map((row, y) => Array.from(row, (ch, x) => {
+    ch = cellAt(ch, x, y);
     const style = legend?.[ch];
     if (!knownTerrains.has(style)) problem(x, y, 'unsupported-terrain', `No terrain art for ${JSON.stringify(style ?? ch)}`);
     if (style === 'unknown' && !flagged.has(y * width + x)) problem(x, y, 'unknown-terrain', `Unresolved terrain ${JSON.stringify(ch)}`);
@@ -230,6 +236,7 @@ async function render(layout, output) {
   }));
   // Screenshot calibrations assign arbitrary letters. Only decoded game CSV uses J/V for invisible collision.
   const symbols = rows.map((row, y) => Array.from(row, (ch, x) => {
+    ch = cellAt(ch, x, y);
     if (layout.sourceType !== 'game-csv' || gameMaterials[ch] !== grid[y][x]) return '';
     return ch;
   }));
@@ -237,7 +244,8 @@ async function render(layout, output) {
     const symbol = symbols[y][x];
     let mask = 0;
     if (connected.has(style)) delta.forEach(([dx, dy], side) => {
-      if (grid[y + dy]?.[x + dx] !== style || symbols[y + dy]?.[x + dx] !== symbol) mask |= (1 << side);
+      const open = !inside(x + dx, y + dy) ? !(island && symbol === 'W') : grid[y + dy][x + dx] !== style || symbols[y + dy][x + dx] !== symbol;
+      if (open) mask |= (1 << side);
     });
     // The regular field crops a decorative border tile on either side. A
     // horizontal fence running into that border continues at its low height.

@@ -448,3 +448,21 @@ test('an element without verified art sends a game-data map to review, never a s
   assert.deepEqual(await kinds('game-csv'), [{ kind: 'missing-tile-art', reason: 'No verified art for a in tile set bbarena_' }]);
   assert.deepEqual(await kinds('screenshot'), []);
 });
+
+// The fixture legend knows no water or decoration, so the sea tests add them.
+const sea = { ...outside, legend: { ...outside.legend, W: 'water', 'Ê': 'decoration' } };
+const sharpOf = () => require(path.join(commands, 'sharp.cjs'));
+
+test('a decoration cell in the sea is drawn as water', async () => {
+  const water = await renderTo({ ...sea, rows: ['WWW', 'WWW', 'WWW'] });
+  const withDecoration = await renderTo({ ...sea, rows: ['WWW', 'WÊW', 'WWW'] });
+  assert.deepEqual(await sharpOf()(withDecoration.output).raw().toBuffer(), await sharpOf()(water.output).raw().toBuffer());
+});
+
+test('water on the border of an island map has no bank along the image edge', async () => {
+  const island = await rgba(await renderTo({ ...sea, rows: ['WWW', 'W.W', 'WWW'] }));
+  assert.deepEqual(island(1, 16), island(16, 16), 'left edge');
+  assert.deepEqual(island(16, 1), island(16, 16), 'top edge');
+  const lake = await rgba(await renderTo({ ...sea, rows: ['W..', '...', '...'] }));
+  assert.notDeepEqual(lake(1, 16), lake(16, 16), 'a lake on the border of another map keeps its bank');
+});
