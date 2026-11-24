@@ -304,26 +304,45 @@ async function pixelAt(result, x, y) {
   return [...data.subarray(start, start + 3)];
 }
 
-test('outside cells take the sky colour and whole outside rows are cropped', async () => {
-  const layout = { id: 1, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', environment: 'Rooftop',
-    themeArt: { tileSet: 'rooftop_', floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
-    rows: ['JJJ', '...', '...', 'JJJ'], legend: { J: 'solid-wall', '.': 'ground' },
-    objects: [{ x: 0, y: 1, kind: 'basket-side', team: 'blue' }] };
-  const result = await renderTo(layout);
-  const headroom = Math.round(result.cellSize / 2);
-  assert.deepEqual(result.crop, { left: 0, top: 1, width: 3, height: 2, headroom });
-  assert.equal(result.height, 2 * result.cellSize + headroom);
-  const withGoal = await renderTo({ ...layout, rows: ['J.J', '...', '...', 'J.J'], objects: [] });
-  assert.deepEqual(withGoal.crop, { left: 0, top: 0, width: 3, height: 4, headroom: 0 });
-  assert.deepEqual(await pixelAt(withGoal, 0.5, 0.5), [69, 136, 255]);
-  assert.notDeepEqual(await pixelAt(withGoal, 1.5, 0.5), [69, 136, 255]);
-  const noSky = await renderTo({ ...layout, rows: ['J.J', '...', '...', 'J.J'], objects: [], themeArt: { ...layout.themeArt, sky: null } });
-  assert.deepEqual(await pixelAt(noSky, 0.5, 0.5), [69, 136, 255]);
+const outside = { id: 1, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', environment: 'Rooftop',
+  themeArt: { tileSet: 'rooftop_', floor: [50, 44, 79], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+  legend: { J: 'solid-wall', '.': 'ground', M: 'wall' }, objects: [], issues: [] };
+
+// Reads the result with its alpha channel; coordinates are pixels.
+async function rgba(result) {
+  const sharp = require(path.join(commands, 'sharp.cjs'));
+  const { data, info } = await sharp(result.output).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return (x, y) => [...data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4)];
+}
+
+test('outside cells are transparent on a map up to 21 cells wide, and whole outside rows are cropped', async () => {
+  const result = await renderTo({ ...outside, rows: ['JJJ', 'J.J', '...', 'J.J'] });
+  assert.deepEqual(result.crop, { left: 0, top: 1, width: 3, height: 3, headroom: 16 });
+  const at = await rgba(result);
+  assert.equal(at(16, 16 + 16)[3], 0, 'the corner outside the field');
+  assert.equal(at(48, 16 + 16)[3], 255, 'the field');
+});
+
+test('outside cells are #1f97df on a wider map', async () => {
+  const row = 'J' + '.'.repeat(20) + 'J';
+  const at = await rgba(await renderTo({ ...outside, rows: [row, '.'.repeat(22), row] }));
+  assert.deepEqual(at(16, 16), [31, 151, 223, 255]);
+});
+
+test('a raised tile below a transparent cell still covers its lower half', async () => {
+  const at = await rgba(await renderTo({ ...outside, rows: ['J.J', 'M.M', '...'] }));
+  assert.equal(at(16, 6)[3], 0, 'above the wall top');
+  assert.equal(at(16, 26)[3], 255, 'the wall top rising into the cell');
+});
+
+test('a map without outside cells has no transparent pixel', async () => {
+  const at = await rgba(await renderTo({ ...outside, rows: ['...', '.M.', '...'] }));
+  for (let y = 0; y < 96; y += 8) for (let x = 0; x < 96; x += 8) assert.equal(at(x, y)[3], 255);
 });
 
 test('an object keeps its cell after rows above it are cropped', async () => {
   const base = { id: 2, modeId: 2, mode: 'Heist', sourceType: 'game-csv', environment: 'Default',
-    themeArt: { tileSet: '', floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    themeArt: { tileSet: '', floor: [249, 166, 117], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
     legend: { J: 'solid-wall', '.': 'ground' }, objects: [{ x: 1, y: 2, kind: 'safe', team: 'red' }] };
   const cropped = await renderTo({ ...base, rows: ['JJJ', 'JJJ', '...', '...'] });
   const plain = await renderTo({ ...base, rows: ['...', '...'], objects: [{ x: 1, y: 0, kind: 'safe', team: 'red' }] });
@@ -335,7 +354,7 @@ test('an object keeps its cell after rows above it are cropped', async () => {
 
 test('a raised tile in the first kept row keeps its top in the headroom strip', async () => {
   const layout = rows => ({ id: 6, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv',
-    environment: 'Rooftop', themeArt: { tileSet: 'rooftop_', floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+    environment: 'Rooftop', themeArt: { tileSet: 'rooftop_', floor: [50, 44, 79], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
     rows, legend: { J: 'solid-wall', '.': 'ground', N: 'fence' }, objects: [] });
   const wall = await renderTo(layout(['JJJ', '.N.', '...', 'JJJ']));
   const open = await renderTo(layout(['JJJ', '...', '...', 'JJJ']));
@@ -344,7 +363,8 @@ test('a raised tile in the first kept row keeps its top in the headroom strip', 
   const strip = async result => (await readPixels(result.output)).data.subarray(0, 16 * result.width * 3);
   const column = (data, x) => Buffer.concat(Array.from({ length: 16 }, (_, y) => data.subarray((y * 96 + x * 32) * 3, (y * 96 + x * 32 + 32) * 3)));
   assert.notDeepEqual(column(await strip(wall), 1), column(await strip(open), 1), 'the fence top is drawn above the first kept row');
-  assert.deepEqual(column(await strip(wall), 0), column(await strip(open), 0), 'neighbouring columns stay plain sky');
+  const at = await rgba(wall);
+  for (const x of [16, 80]) for (let y = 0; y < 16; y++) assert.equal(at(x, y)[3], 0, `neighbouring column is transparent at ${x},${y}`);
 });
 
 function brawlBall(goal) {
@@ -352,7 +372,7 @@ function brawlBall(goal) {
   const rows = [...Array(4).fill(notch), ...Array(25).fill(open), ...Array(4).fill(notch)];
   const goals = [8, 10, 12].flatMap(x => [{ x, y: 0, kind: 'goal', team: 'red' }, { x, y: 32, kind: 'goal', team: 'blue' }]);
   return { id: 3, modeId: 5, mode: 'LaserBall', sourceType: 'game-csv', environment: 'BBArena',
-    themeArt: { tileSet: 'bbarena_', floor: [60, 150, 87], sky: [69, 136, 255], ball: 'classic', goal, gemSpawn: 'retropolis_spawn_hole' },
+    themeArt: { tileSet: 'bbarena_', floor: [60, 150, 87], ball: 'classic', goal, gemSpawn: 'retropolis_spawn_hole' },
     rows, legend: { J: 'solid-wall', '.': 'ground' }, objects: goals };
 }
 
@@ -362,6 +382,15 @@ test('a football-themed 3v3 pitch draws white-netted goals in its goal areas', a
   assert.notDeepEqual(await rawPixels(net), await rawPixels(banner));
   const [r, g, b] = await pixelAt(net, 10.5, 1.5);
   assert.ok(r >= 200 && g >= 200 && b >= 200, `white net at the top goal centre, got ${[r, g, b]}`);
+});
+
+test('the goal frame stays opaque over an outside cell', async () => {
+  const pitch = brawlBall('football');
+  const narrow = 'JJJJJJJJJ...JJJJJJJJJ';
+  const rows = pitch.rows.map((row, y) => y < 3 ? narrow : row);
+  const at = await rgba(await renderTo({ ...pitch, rows }));
+  assert.equal(at(8, 40)[3], 0, 'an outside cell with no goal art over it');
+  assert.equal(at(240, 40)[3], 255, 'the left post of the upper goal over column 7');
 });
 
 test('a crate behind a football net does not show through the mesh', async () => {
@@ -376,7 +405,7 @@ test('a crate behind a football net does not show through the mesh', async () =>
 test('the 5v5 goal is chosen by the mode, not the theme', async () => {
   const goals = [25, 27, 29, 31, 33].flatMap(y => [{ x: 49, y, kind: 'goal', team: 'red' }, { x: 10, y, kind: 'goal', team: 'blue' }]);
   const layout = { id: 4, modeId: 32, mode: 'LaserBall5V5', sourceType: 'game-csv', environment: 'IslandShowdown',
-    themeArt: { tileSet: '', floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    themeArt: { tileSet: '', floor: [249, 166, 117], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
     rows: Array(60).fill('.'.repeat(60)), legend: { '.': 'ground' }, objects: goals };
   const classic = await rawPixels(await renderTo(layout));
   const football = await rawPixels(await renderTo({ ...layout, themeArt: { ...layout.themeArt, goal: 'football' } }));
@@ -388,7 +417,7 @@ test('the 5v5 goal is chosen by the mode, not the theme', async () => {
 test('only the pink hub keeps its fence low; the rooftop box overhangs the row above', async () => {
   const tileSets = { Hub: 'hub_', Rooftop: 'rooftop_' };
   const layout = (baseTheme, rows) => ({ id: 5, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv',
-    environment: baseTheme, themeArt: { tileSet: tileSets[baseTheme], floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+    environment: baseTheme, themeArt: { tileSet: tileSets[baseTheme], floor: [50, 44, 79], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
     rows, legend: { '.': 'ground', N: 'fence' }, objects: [] });
   const above = async (baseTheme, rows) => {
     const result = await renderTo(layout(baseTheme, rows));

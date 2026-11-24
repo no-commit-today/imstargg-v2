@@ -9,7 +9,9 @@ const { missingArt } = require('./tilesets.cjs');
 const { damageCloud } = require('./materials.cjs');
 const { outOfField } = require('./field.cjs');
 
-const defaultSky = [69, 136, 255];
+// The game draws no ground outside the field of a map up to 21 cells wide; a wider map shows this blue.
+const outsideFill = '#1f97df';
+const transparentWidth = 21;
 
 // Rasterize each distinct SVG tile once per batch. Draw the full map by copying
 // tile pixels, so libvips never has to parse a 10,000-element SVG per map.
@@ -191,8 +193,7 @@ async function render(layout, output) {
   // Outside the field only a decoded game grid knows which cells are walls of the arena edge.
   const field = layout.sourceType === 'game-csv' ? outOfField(rows)
     : { cells: new Set(), crop: { left: 0, top: 0, width, height } };
-  const sky = layout.themeArt?.sky ?? defaultSky;
-  const skyFill = `rgb(${sky.join(',')})`;
+  const clearOutside = width <= transparentWidth && field.cells.size > 0;
   const style = appearance(layout, themesById.get(Number(layout.modeId)) ?? 'courtyard');
   const theme = style.theme;
   const art = layout.themeArt ?? null;
@@ -343,7 +344,7 @@ async function render(layout, output) {
       const objects = overlays.get(i) ?? [], crates = crateRows.get(i) ?? [];
       const split = Boolean(covered[i]);
       const clouds = cloudsAt(x,y), southernClouds = cloudsAt(x,y+1);
-      const key = JSON.stringify([theme, art, floorColors, size, surface, floorBand, outside ? skyFill : null, shadow, overhang, objects, crates, split, clouds, southernClouds]);
+      const key = JSON.stringify([theme, art, floorColors, size, surface, floorBand, outside ? 'outside' : null, clearOutside, shadow, overhang, objects, crates, split, clouds, southernClouds]);
       const frontKey = split ? 'front' + key : null;
       cells[i] = key;
       if (split) fronts[i] = frontKey;
@@ -351,7 +352,7 @@ async function render(layout, output) {
         const icons = objects.map(o => objectArt(o, variant, theme, art));
         const coverFlat = split && ((surface.style === 'water' && symbol !== 'V') ||
           (surface.style === 'fence' && !lift));
-        const ground = outside ? `<rect width="24" height="24" fill="${skyFill}"/>` : lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
+        const ground = outside ? (clearOutside ? '' : `<rect width="24" height="24" fill="${outsideFill}"/>`) : lift || coverFlat || (clouds & 2) ? terrainArt('ground', theme, 0, variant, '', floorBand, 0, false, floorColors)
           : terrainArt(style, theme, mask, variant, symbol, floorBand, 0, false, floorColors);
         const own = lift ? raised(surface, 0) : coverFlat ? terrainArt(style,theme,mask,variant,symbol,floorBand,0,true) : '';
         const next = overhang ? raised(overhang, 24) : '';
@@ -363,17 +364,18 @@ async function render(layout, output) {
         const northCrate = split ? '' : crate(-1);
         const terrain = northCrate + paintRow(own, clouds, 0) + crate(0) + paintRow(next, southernClouds, 24) + crate(1);
         const front = terrain + icons.join('');
-        missing.set(key, { key, svg:ground + shade + (split ? crate(-1) : front) });
+        missing.set(key, { key, svg:ground + shade + (split ? crate(-1) : front), alpha:clearOutside });
         if (split) missing.set(frontKey,{key:frontKey,svg:front,alpha:true});
       }
     }
   }
   await rasterize([...missing.values()], size);
-  const pixels = stitch(cells,width,height,size,3);
+  const baseChannels = clearOutside ? 4 : 3;
+  const pixels = stitch(cells,width,height,size,baseChannels);
   const temp = `${output}.${randomUUID()}.tmp`;
   await fs.mkdir(path.dirname(output), { recursive: true });
   try {
-    const map = sharp(pixels, { raw: { width: pixelWidth, height: pixelHeight, channels: 3 } });
+    const map = sharp(pixels, { raw: { width: pixelWidth, height: pixelHeight, channels: baseChannels } });
     const layers = [];
     if (floorPixels) {
       layers.push({input:floorPixels,raw:rgba}, {input:stitch(fronts,width,height,size,4),raw:rgba});
