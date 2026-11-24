@@ -37,3 +37,8 @@ test('the hub tile set has verified art for every element', () => {
 test('the coin factory tile set has verified art for every element', () => {
   assert.equal(lookFor('coinfactory_', 'CoinFactory').unverified, '');
 });
+
+test('the arcade and rooftop tile sets leave only the elements without evidence unverified', () => {
+  assert.equal(lookFor('arcade_', 'ArcadeShowdown').unverified, 'a');
+  assert.equal(lookFor('rooftop_', 'Rooftop').unverified, 'Ba');
+});

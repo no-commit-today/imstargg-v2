@@ -5,8 +5,8 @@ const looks = {
   hub_: { style: 'rooftopPink', unverified: '' },
   oasis_: { style: 'stadium', unverified: 'X' },
   bbarena_: { style: 'stadiumModern', unverified: 'XTBa' },
-  arcade_: { style: 'arcade', unverified: 'XTCa' },
-  rooftop_: { style: 'rooftop', unverified: 'MXBa' },
+  arcade_: { style: 'arcade', unverified: 'a' },
+  rooftop_: { style: 'rooftop', unverified: 'Ba' },
   coinfactory_: { style: 'factory', unverified: '' },
   airhockey_: { style: 'glacier', unverified: 'TCB' },
 };

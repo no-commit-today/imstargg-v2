@@ -268,6 +268,68 @@ function coinFactoryLamp() {
     + oval(9.6,12.2,1.8,1.4,'#ffeedd');
 }
 
+// Arcade wall 2 is a yellow machine shaped like a seat: a light back above a deeper face
+// with a slot and two lips, standing on a blue base.
+function arcadeMachine() {
+  return rect(0,0,24,35.4,'#333388',4) + rect(1.2,1.2,21.6,33.6,'#443333',3.4) + rect(2.4,2.4,19.2,24,'#bb8844',3)
+    + rect(3.6,2.4,16.8,23.8,'#ee9900',2.6) + rect(3.6,2.4,16.8,6.4,'#ffbb11',2.6) + rect(4.8,2.4,14.4,1.2,'#eebb33',.6)
+    + rect(8.4,11.2,7.2,2.6,'#cc8800',.6) + rect(3.6,17.6,16.8,2.4,'#cc7700') + rect(3.6,21.2,16.8,2.4,'#cc8800')
+    + rect(3.6,23.6,16.8,2.6,'#ff9900') + rect(2.4,26.2,19.2,1.4,'#ddaa44')
+    + rect(2.4,27.6,19.2,1.2,'#446699') + rect(2.4,28.8,19.2,1.4,'#2266ee') + rect(2.4,30.2,19.2,1.4,'#0044aa')
+    + rect(2.4,31.6,19.2,2.4,'#224477',1);
+}
+
+// The arcade decoration wall is an orange sign box with a light arrow on its front,
+// a hazard-striped panel along its top and two dark wheels below.
+function arcadeArrowBox() {
+  return rect(.6,0,22.8,34,'#884400',2.4) + rect(2.4,2.4,19.2,8.8,'#ffcc00',1)
+    + path('M4.8 5h4.6l2.2 6.2H7Zm8.4 0h4.6l1.6 6.2h-4.6Z','#553300')
+    + rect(2.4,13.8,19.2,13.8,'#ff6600',1) + rect(2.4,13.8,19.2,2.4,'#ff8833',1)
+    + path('M4.8 22.5 10.8 17.6V20h8.4v5h-8.4v2.4Z','#ff9955')
+    + rect(2.4,27.6,19.2,1.2,'#dd6611') + rect(2.4,28.8,19.2,3.6,'#aa3300')
+    + oval(7.2,30.6,2.4,1.8,'#333366') + oval(16.8,30.6,2.4,1.8,'#333366');
+}
+
+// The arcade barrel is a basket: orange contents inside a golden rim, a checkered side and a golden foot.
+function arcadeBasket() {
+  const body = 'M9.6 0h4.8Q24 3 24 14.4V24q0 8.4-9.6 12H9.6Q0 32.4 0 24v-9.6Q0 3 9.6 0Z';
+  let art = path(body,'#884400') + `<g transform="translate(12 18) scale(.88 .92) translate(-12 -18)">${path(body,'#dd9911')}</g>`
+    + path('M2.4 19.2h19.2V27q-.4 2-2 3.2H4.4Q2.8 29 2.4 27Z','#cc7744');
+  for (let row = 0; row < 4; row++) {
+    for (let x = 2.4 + (row % 2) * 2.4; x < 21.6; x += 4.8) {
+      if (row === 3 && x > 18) continue;
+      art += rect(x,19.2 + row * 2.4,2.4,2.4,'#995522');
+    }
+  }
+  return art + rect(2.4,15.8,19.2,3.4,'#ffaa11',1) + rect(2.4,18.2,19.2,1,'#dd8800')
+    + path('M4.2 30.2h15.6l-2.8 3.4q-.8.8-2 .8H9q-1.2 0-2-.8Z','#cc7700')
+    + oval(12,9.4,8.4,7,'#eeaa11') + oval(12,9.8,5,5,'#cc4400') + oval(12,9.4,4.6,4.4,'#ee5500') + oval(11,8.2,2,1.6,'#ff7722');
+}
+
+// Rooftop wall 1 is an air conditioner: a yellow box whose lid holds a blue panel with a dark round fan,
+// over a blue-violet body.
+function rooftopAirConditioner() {
+  return rect(0,0,24,36,'#333399',2.4) + rect(1.2,1.2,21.6,33.6,'#443355',1.6)
+    + rect(2.4,26.4,19.2,1.2,'#555588') + rect(2.4,27.6,19.2,6,'#6666bb')
+    + rect(2.4,2.4,19.2,22.8,'#eecc77',1.6) + rect(2.4,15.6,19.2,3.6,'#ffcc22') + rect(2.4,19.2,19.2,4.8,'#ee8800')
+    + rect(2.4,24,19.2,1.2,'#cc8844')
+    + rect(4.8,2.4,14.4,14.4,'#7788dd',3.6) + rect(6,2.4,12,1.6,'#99aaff',.8)
+    + oval(12,9.6,4.8,4.2,'#333366') + oval(12,9.6,3.2,2.8,'#444477') + oval(12,9.6,1.6,1.4,'#6677cc');
+}
+
+// Rooftop wall 2 is a pot of pink flowers: a big pink bloom over an orange planter with a dark brown rim
+// and green leaves hanging over its left side.
+function rooftopFlowerPot() {
+  const bloom = 'M3.6 1.2Q8.4-.4 14.4 1.2q5.4 2 7.2 6.6.6 3.6-1.8 7.2-3.6 4.2-9.6 4.6-4.8-.2-7.6-2.2Q.4 15 0 10.8-.2 4.2 3.6 1.2Z';
+  return rect(0,16.8,24,18,'#772200',1.2) + rect(2.4,32.4,19.2,3.6,'#662200',1.2)
+    + rect(2.4,19.2,19.2,9.6,'#ee8833') + rect(2.4,28.8,19.2,3.6,'#bb5511') + rect(2.4,19.2,6,1.2,'#cc7744')
+    + path('M2.4 20.4q3-1.2 6 .6 3.6 1.2 4.8 4.8-2.4 3.6-6 3.6H2.4Z','#225533')
+    + path('M2.4 21.6q2.6-.8 5.2.6 3 1.2 3.8 3.6-2 2.4-4.8 2.4H2.4Z','#33aa66') + oval(6.2,23.4,1.8,1.2,'#44bb66')
+    + path('M18 14.4q3-1.2 5.4.4l-1.2 3.4q-2.6.8-4.6-.8Z','#448866')
+    + path(bloom,'#772255') + `<g transform="translate(11 10) scale(.86 .84) translate(-11 -10)">${path(bloom,'#dd66aa')}</g>`
+    + oval(5.6,5.4,3,2.4,'#ffaaee') + oval(17.6,9.6,2,2.6,'#ffaaee') + oval(8.4,16.2,2.8,1.8,'#ffaadd');
+}
+
 function cactus() {
   const art = gradient('cactusSkin', [[0,'#69c183'],[34,'#369953'],[75,'#269030'],[100,'#257928']],true)
     + oval(12,20.8,10.8,14.1,'#185c13') + oval(12,20.3,8.7,11.9,'url(#cactusSkin)')
@@ -329,12 +391,12 @@ function barrel(theme) {
   if (theme === 'rooftop') return rooftopDrum();
   if (theme === 'rooftopPink') return hubBin();
   if (theme === 'factory') return coinFactoryOrb();
+  if (theme === 'arcade') return arcadeBasket();
   const wood = ['#693c14','#ad6633','#d58741','#f4a06b','#595a5a'];
   const palettes = {
     stadiumModern: ['#253366','#4554ad','#6371e3','#7e8af6','#38489b'],
     scrapyard: ['#253366','#4655ab','#6371dc','#7e8af6','#3f51af'],
     mortuary: ['#64304b','#a33f68','#ab4f79','#ce6289','#684c71'],
-    arcade: ['#7b4506','#e77900','#e49900','#ffb620','#ed5a0c'],
     neon: ['#003d2c','#00883d','#00ad45','#00c844','#006f43'],
   };
   const [edge,side,mid,top,hoop] = palettes[theme] ?? wood;
@@ -620,7 +682,8 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
         if (theme === 'mine') art = rect(7.2,14,9.6,19.1,'#88505a',4.5) + oval(12,16.2,10.6,13.6,'#a32740')
           + oval(10.2,12,2.7,3.7,'#e6a5aa') + oval(16.6,18.6,2.1,2.8,'#e6a5aa');
         else if (theme === 'mortuary') art = barrel('mortuary');
-        else if (theme === 'arcade' || theme === 'stadiumModern' || theme === 'scrapyard') art = barrel(theme);
+        else if (theme === 'arcade') art = arcadeArrowBox();
+        else if (theme === 'stadiumModern' || theme === 'scrapyard') art = barrel(theme);
         else if (theme === 'neon') art=rock(theme)+oval(12,8,6,6.1,'#f3ab24')+oval(13,7,3.3,3.8,'#31293c');
         else if (theme === 'rooftop') art=rooftopBooth();
         else if (theme === 'rooftopPink') art=hubMailbox();
@@ -628,9 +691,10 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
         else art=cactus();
       } else if (theme === 'rooftopPink') art=hubStone(symbol === 'X');
       else if (theme === 'factory') art=symbol === 'X' ? coinFactoryEgg() : coinFactoryCoinStack();
-      else if (symbol === 'X' && ['mine','rooftop'].includes(theme)) art=crystals();
+      else if (theme === 'rooftop') art=symbol === 'X' ? rooftopFlowerPot() : rooftopAirConditioner();
+      else if (symbol === 'X' && theme === 'mine') art=crystals();
       else if(symbol === 'X' && theme==='temple') art=templeSkullPanel();
-      else if(symbol === 'X' && theme==='arcade') art=barrel('arcade');
+      else if(symbol === 'X' && theme==='arcade') art=arcadeMachine();
       else if(symbol === 'X' && theme==='scrapyard') art=rock('arcade');
       else art=rock(theme);
       break;

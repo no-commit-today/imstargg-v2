@@ -287,3 +287,19 @@ test('the coin factory tile set is coin stacks, gem boxes, orbs and navy water',
   const [r, g, b] = pixel(water, 12, 12);
   assert.ok(r < 40 && g < 70 && b > 40 && b < 110, 'navy water');
 });
+
+test('arcade machines, arrow boxes and baskets are three different things', async () => {
+  const arcade = (kind, symbol, colour) => share(kind, 'arcade', symbol, colour);
+  assert.ok(await arcade('wall', 'X', [238, 153, 0]) > .15, 'yellow machine');
+  assert.ok(await arcade('wall', 'T', [255, 102, 0]) > .12, 'orange arrow box');
+  assert.ok(await arcade('barrel', 'C', [136, 68, 0]) > .12, 'brown basket');
+  const art = [['wall', 'X'], ['wall', 'T'], ['barrel', 'C']].map(([kind, symbol]) => terrainArt(kind, 'arcade', 15, 0, symbol, 0, 0, true));
+  assert.equal(new Set(art).size, 3);
+});
+
+test('rooftop walls are air conditioners and flower pots', async () => {
+  assert.ok(await share('wall', 'rooftop', 'M', [102, 102, 187]) > .14, 'blue-violet unit');
+  assert.ok(await share('wall', 'rooftop', 'M', [238, 136, 0]) > .04, 'yellow fan');
+  assert.ok(await share('wall', 'rooftop', 'X', [221, 102, 170]) > .12, 'pink flowers');
+  assert.ok(await share('wall', 'rooftop', 'X', [119, 34, 0]) > .05, 'brown pot');
+});
