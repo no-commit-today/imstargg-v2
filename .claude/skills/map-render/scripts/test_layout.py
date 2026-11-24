@@ -4,16 +4,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from layout import GameData, MissingBaseTheme
+from layout import GameData
 
-THEME_COLUMNS = ("Name MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
-                 "MapPreviewSkyColorRed MapPreviewSkyColorGreen MapPreviewSkyColorBlue "
+THEME_COLUMNS = ("Name TileSetPrefix MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
                  "MapPreviewBallExportName MapPreviewGoal1ExportName MapPreviewGemGrabSpawnHoleExportName")
 
 
 class LayoutTest(unittest.TestCase):
     def fixture(self, rows, modes, metadata=None, spawn_rows=(), tiles=None, omit_tile_column=None,
-                base_themes=None, themes=None):
+                themes=None, theme="Rink"):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         directory = Path(folder.name)
@@ -26,7 +25,7 @@ class LayoutTest(unittest.TestCase):
                 writer.writerows(data)
 
         table("locations", "Name LocationTheme GameModeVariation Map",
-              [(str(i), "Rink", mode, "Shared") for i, mode in enumerate(modes)])
+              [(str(i), theme, mode, "Shared") for i, mode in enumerate(modes)])
         table("maps", "Map Data MetaData",
               [("Shared" if y == 0 else "", row, json.dumps(metadata) if y == 0 and metadata else "")
                for y, row in enumerate(rows)])
@@ -48,55 +47,36 @@ class LayoutTest(unittest.TestCase):
               [(mode, i, "TRUE" if mode == "AirHockey" else "") for i, mode in enumerate(modes)])
         table("map_spawn_points", "Name Map Code Character InterestPoint CampPool SpawnAllCampPoints",
               spawn_rows)
-        table("location_themes", THEME_COLUMNS, [("Rink",) + ("",) * 9] if themes is None else themes)
-        if base_themes is None:
-            base_themes = {str(15000000 + i): {"theme": "Rink", "step": 3, "current": "Rink"}
-                           for i in range(len(modes))}
-        return GameData(directory, base_themes={"events": base_themes})
+        table("location_themes", THEME_COLUMNS, [("Rink",) + ("",) * 7] if themes is None else themes)
+        return GameData(directory)
 
     def event(self, data, index=0):
         return data.layout({"id": 15000000 + index, "modeId": index})
 
-    def test_layout_carries_base_theme_and_its_preview_art(self):
-        # The current theme (environment) is Rink; the base theme is BBArena.
-        themes = [("PuzzleWorld",) + ("",) * 9,
-                  ("BBArena", "60", "150", "87", "69", "136", "255", "icon_hud_brawl_ball_football",
-                   "brawl_ball_goal_football_red", "retropolis_spawn_hole")]
-        data = self.fixture(["1234"], ["Showdown"], themes=themes, base_themes={
-            "15000000": {"theme": "BBArena", "step": 3, "current": "Rink"}})
-        layout = self.event(data)
-        self.assertEqual((layout["environment"], layout["baseTheme"], layout["baseThemeStep"]),
-                         ("Rink", "BBArena", 3))
-        self.assertEqual(layout["themeArt"], {"floor": [60, 150, 87], "sky": [69, 136, 255],
-                                              "ball": "football", "goal": "football",
-                                              "gemSpawn": "retropolis_spawn_hole"})
+    def test_layout_carries_the_current_theme_and_its_tile_set(self):
+        themes = [("Hub", "hub_", "158", "85", "113", "icon_hud_brawl_ball", "brawl_ball_goal_red", "hub_spawn_hole")]
+        layout = self.event(self.fixture(["1234"], ["Showdown"], themes=themes, theme="Hub"))
+        self.assertEqual(layout["environment"], "Hub")
+        self.assertEqual(layout["themeArt"], {"tileSet": "hub_", "floor": [158, 85, 113], "ball": "classic",
+                                              "goal": "classic", "gemSpawn": "hub_spawn_hole"})
+        self.assertNotIn("baseTheme", layout)
+        self.assertNotIn("baseThemeStep", layout)
 
-    def test_blank_preview_cells_become_none_and_classic(self):
-        data = self.fixture(["1234"], ["Showdown"], themes=[("Bare",) + ("",) * 9], base_themes={
-            "15000000": {"theme": "Bare", "step": 4, "current": "Bare"}})
-        self.assertEqual(self.event(data)["themeArt"], {"floor": None, "sky": None, "ball": "classic",
-                                                         "goal": "classic", "gemSpawn": "spawn_hole"})
+    def test_blank_theme_cells_mean_the_default_tile_set_and_classic_art(self):
+        layout = self.event(self.fixture(["1234"], ["Showdown"]))
+        self.assertEqual(layout["themeArt"], {"tileSet": "", "floor": None, "ball": "classic",
+                                              "goal": "classic", "gemSpawn": "spawn_hole"})
 
     def test_partial_colour_and_airhockey_ball(self):
-        themes = [("Part", "1", "2", "", "3", "4", "5", "icon_hud_brawl_ball_airhockey", "goal_x", "")]
-        data = self.fixture(["1234"], ["Showdown"], themes=themes, base_themes={
-            "15000000": {"theme": "Part", "step": 3, "current": "Part"}})
-        art = self.event(data)["themeArt"]
-        self.assertEqual((art["floor"], art["sky"], art["ball"], art["goal"]),
-                         (None, [3, 4, 5], "airhockey", "classic"))
+        themes = [("Rink", "airhockey_", "131", "", "235", "icon_hud_brawl_ball_airhockey",
+                   "brawl_ball_goal_football_red", "airhockey_spawn_hole")]
+        art = self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]
+        self.assertEqual((art["floor"], art["ball"], art["goal"]), (None, "airhockey", "football"))
 
-    def test_base_theme_missing_from_the_theme_table_is_an_error(self):
-        data = self.fixture(["1234"], ["Showdown"], base_themes={
-            "15000000": {"theme": "Nowhere", "step": 3, "current": "Rink"}})
-        with self.assertRaises(ValueError):
+    def test_theme_missing_from_the_theme_table_is_an_error(self):
+        data = self.fixture(["1234"], ["Showdown"], themes=[("Other",) + ("",) * 7])
+        with self.assertRaisesRegex(ValueError, "Theme Rink is missing from location_themes.csv"):
             self.event(data)
-
-    def test_event_without_a_base_theme_is_refused(self):
-        data = self.fixture(["1234"], ["Showdown"], base_themes={})
-        with self.assertRaises(MissingBaseTheme) as caught:
-            self.event(data)
-        self.assertNotIsInstance(caught.exception, KeyError)
-        self.assertIsInstance(caught.exception, LookupError)
 
     def test_one_grid_has_distinct_solo_duo_trio_starts(self):
         data = self.fixture(["1234"], ["Showdown", "DuoShowdown", "TrioShowdown"])

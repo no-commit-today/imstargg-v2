@@ -305,8 +305,8 @@ async function pixelAt(result, x, y) {
 }
 
 test('outside cells take the sky colour and whole outside rows are cropped', async () => {
-  const layout = { id: 1, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', baseTheme: 'Rooftop', baseThemeStep: 1, environment: 'Rooftop',
-    themeArt: { floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+  const layout = { id: 1, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', environment: 'Rooftop',
+    themeArt: { tileSet: 'rooftop_', floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
     rows: ['JJJ', '...', '...', 'JJJ'], legend: { J: 'solid-wall', '.': 'ground' },
     objects: [{ x: 0, y: 1, kind: 'basket-side', team: 'blue' }] };
   const result = await renderTo(layout);
@@ -322,8 +322,8 @@ test('outside cells take the sky colour and whole outside rows are cropped', asy
 });
 
 test('an object keeps its cell after rows above it are cropped', async () => {
-  const base = { id: 2, modeId: 2, mode: 'Heist', sourceType: 'game-csv', baseTheme: 'Default', baseThemeStep: 1, environment: 'Default',
-    themeArt: { floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+  const base = { id: 2, modeId: 2, mode: 'Heist', sourceType: 'game-csv', environment: 'Default',
+    themeArt: { tileSet: '', floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
     legend: { J: 'solid-wall', '.': 'ground' }, objects: [{ x: 1, y: 2, kind: 'safe', team: 'red' }] };
   const cropped = await renderTo({ ...base, rows: ['JJJ', 'JJJ', '...', '...'] });
   const plain = await renderTo({ ...base, rows: ['...', '...'], objects: [{ x: 1, y: 0, kind: 'safe', team: 'red' }] });
@@ -334,8 +334,8 @@ test('an object keeps its cell after rows above it are cropped', async () => {
 });
 
 test('a raised tile in the first kept row keeps its top in the headroom strip', async () => {
-  const layout = rows => ({ id: 6, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', baseTheme: 'Rooftop', baseThemeStep: 1,
-    environment: 'Rooftop', themeArt: { floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+  const layout = rows => ({ id: 6, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv',
+    environment: 'Rooftop', themeArt: { tileSet: 'rooftop_', floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
     rows, legend: { J: 'solid-wall', '.': 'ground', N: 'fence' }, objects: [] });
   const wall = await renderTo(layout(['JJJ', '.N.', '...', 'JJJ']));
   const open = await renderTo(layout(['JJJ', '...', '...', 'JJJ']));
@@ -351,8 +351,8 @@ function brawlBall(goal) {
   const notch = 'JJJJJJJ.......JJJJJJJ', open = '.'.repeat(21);
   const rows = [...Array(4).fill(notch), ...Array(25).fill(open), ...Array(4).fill(notch)];
   const goals = [8, 10, 12].flatMap(x => [{ x, y: 0, kind: 'goal', team: 'red' }, { x, y: 32, kind: 'goal', team: 'blue' }]);
-  return { id: 3, modeId: 5, mode: 'LaserBall', sourceType: 'game-csv', baseTheme: 'BBArena', baseThemeStep: 1, environment: 'BBArena',
-    themeArt: { floor: [60, 150, 87], sky: [69, 136, 255], ball: 'classic', goal, gemSpawn: 'retropolis_spawn_hole' },
+  return { id: 3, modeId: 5, mode: 'LaserBall', sourceType: 'game-csv', environment: 'BBArena',
+    themeArt: { tileSet: 'bbarena_', floor: [60, 150, 87], sky: [69, 136, 255], ball: 'classic', goal, gemSpawn: 'retropolis_spawn_hole' },
     rows, legend: { J: 'solid-wall', '.': 'ground' }, objects: goals };
 }
 
@@ -375,8 +375,8 @@ test('a crate behind a football net does not show through the mesh', async () =>
 
 test('the 5v5 goal is chosen by the mode, not the theme', async () => {
   const goals = [25, 27, 29, 31, 33].flatMap(y => [{ x: 49, y, kind: 'goal', team: 'red' }, { x: 10, y, kind: 'goal', team: 'blue' }]);
-  const layout = { id: 4, modeId: 32, mode: 'LaserBall5V5', sourceType: 'game-csv', baseTheme: 'IslandShowdown', baseThemeStep: 1, environment: 'IslandShowdown',
-    themeArt: { floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+  const layout = { id: 4, modeId: 32, mode: 'LaserBall5V5', sourceType: 'game-csv', environment: 'IslandShowdown',
+    themeArt: { tileSet: '', floor: [249, 166, 117], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
     rows: Array(60).fill('.'.repeat(60)), legend: { '.': 'ground' }, objects: goals };
   const classic = await rawPixels(await renderTo(layout));
   const football = await rawPixels(await renderTo({ ...layout, themeArt: { ...layout.themeArt, goal: 'football' } }));
@@ -386,8 +386,9 @@ test('the 5v5 goal is chosen by the mode, not the theme', async () => {
 });
 
 test('only the pink hub keeps its fence low; the rooftop box overhangs the row above', async () => {
-  const layout = (baseTheme, rows) => ({ id: 5, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv', baseTheme, baseThemeStep: 1,
-    environment: baseTheme, themeArt: { floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
+  const tileSets = { Hub: 'hub_', Rooftop: 'rooftop_' };
+  const layout = (baseTheme, rows) => ({ id: 5, modeId: 22, mode: 'BasketBrawl', sourceType: 'game-csv',
+    environment: baseTheme, themeArt: { tileSet: tileSets[baseTheme], floor: [50, 44, 79], sky: [69, 136, 255], ball: 'classic', goal: 'classic', gemSpawn: 'retropolis_spawn_hole' },
     rows, legend: { '.': 'ground', N: 'fence' }, objects: [] });
   const above = async (baseTheme, rows) => {
     const result = await renderTo(layout(baseTheme, rows));
@@ -399,4 +400,13 @@ test('only the pink hub keeps its fence low; the rooftop box overhangs the row a
     if (raised) assert.notDeepEqual(fenced, plain, `${baseTheme} fence rises into the cell above`);
     else assert.deepEqual(fenced, plain, `${baseTheme} fence stays in its own cell`);
   }
+});
+
+test('a tile set without art is reported and still drawn', async () => {
+  const result = await renderTo({ id: 7, modeId: 0, mode: 'GemGrab', sourceType: 'game-csv', environment: 'PuzzleWorld',
+    themeArt: { tileSet: 'puzzleworld_', floor: [68, 70, 154], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    rows: ['M.', '..'], legend: { M: 'wall', '.': 'ground' }, objects: [], issues: [] });
+  assert.deepEqual(result.issues.filter(i => i.kind === 'missing-tile-art'),
+    [{ kind: 'missing-tile-art', reason: 'No art for tile set puzzleworld_' }]);
+  assert.equal(result.theme, 'canyon');
 });

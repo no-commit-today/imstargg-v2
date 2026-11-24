@@ -1,0 +1,20 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { lookFor, missingArt } = require('../scripts/tilesets.cjs');
+
+test('each drawn tile set names its style', () => {
+  const names = ['', 'mine_', 'hub_', 'oasis_', 'bbarena_', 'arcade_', 'rooftop_', 'coinfactory_', 'airhockey_'];
+  assert.deepEqual(names.map(name => lookFor(name, 'Any').style),
+    ['canyon', 'mine', 'rooftopPink', 'stadium', 'stadiumModern', 'arcade', 'rooftop', 'factory', 'glacier']);
+});
+
+test('the default tile set keeps wheat grass for showdown themes only', () => {
+  for (const theme of ['DefaultShowdown', 'IslandShowdown', 'DefaultLargeShowdown']) assert.equal(lookFor('', theme).style, 'badlands');
+  assert.equal(lookFor('', 'Default').style, 'canyon');
+});
+
+test('a tile set without art is not guessed', () => {
+  assert.equal(lookFor('puzzleworld_', 'PuzzleWorld'), null);
+  assert.equal(missingArt('puzzleworld_', 'PuzzleWorld', 'M.F'), 'No art for tile set puzzleworld_');
+  assert.equal(missingArt('', 'Default', 'MXTYCFBa'), null);
+});

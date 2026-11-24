@@ -12,7 +12,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from layout import MissingBaseTheme
 
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -180,6 +179,9 @@ def make_layout(event, data, screenshots):
         if (screen["id"], screen["modeId"]) != (event["id"], event["modeId"]):
             raise ValueError("Screenshot event ID/mode does not match inventory")
         if layout is None:
+            # A screenshot carries no theme art; take the current theme's row from the game data when it has one.
+            if data is not None and screen["environment"] in data.theme_art:
+                screen["themeArt"] = data.theme_art[screen["environment"]]
             return screen, None
         layout["screenshot"] = screen
         layout["issues"] += compare_screenshot(layout, screen)
@@ -220,12 +222,7 @@ def build(args, stage, work):
         record = {"id": event_id, "name": event.get("mapName"), "modeId": event["modeId"]}
         records.append(record)
         try:
-            try:
-                layout, missing = make_layout(event, data, args.screenshots)
-            except MissingBaseTheme:
-                record.update(status="missing", issues=[{"kind": "missing-base-theme",
-                                                         "reason": f"No base theme for event {event_id}. Run base_theme.py"}])
-                continue
+            layout, missing = make_layout(event, data, args.screenshots)
             if layout is None:
                 record.update(status="missing", issues=[{"kind": "missing-input", "reason": missing}])
                 continue
@@ -244,15 +241,15 @@ def build(args, stage, work):
             if "screenshot" in layout and layout["screenshot"]["version"] != version:
                 issues.append({"kind": "screenshot-version-mismatch", "reason": layout["screenshot"]["version"]})
             issues.extend(evidence_issues)
-            if not layout.get("baseTheme"):
-                issues.append({"kind": "missing-base-theme", "reason": "Screenshot-only layout has no base theme"})
+            if source == "screenshot":
+                issues.append({"kind": "screenshot-only", "reason": "Layout read from a screenshot alone"})
             if check:
                 layout["referenceCheck"] = check
             layout.update(gridHash=digest, sourceType=source, gameVersion=version)
             relative = f"layouts/{event_id}.json"
             write_json(stage / relative, layout)
             record.update(layout=relative, width=len(rows[0]), height=len(rows), mode=layout["mode"],
-                          environment=layout["environment"], gridHash=digest, source=source,
+                          environment=layout["environment"], tileSet=layout.get("themeArt", {}).get("tileSet"), gridHash=digest, source=source,
                           version=version, issues=issues)
             job = {"layout": str(stage / relative), "output": str(work / f"{event_id}.webp")}
             jobs.append(job)

@@ -5,6 +5,7 @@ const { randomUUID } = require('node:crypto');
 const sharp = require('./sharp.cjs');
 const { themesById, knownTerrains, knownObjects, terrainArt, objectArt, goalBanner, goalNet, reviewMark } = require('./tiles.cjs');
 const { appearance } = require('./appearance.cjs');
+const { missingArt } = require('./tilesets.cjs');
 const { damageCloud } = require('./materials.cjs');
 const { outOfField } = require('./field.cjs');
 
@@ -212,6 +213,10 @@ async function render(layout, output) {
   }
   const banners = standardGoals(layout, width, height);
   if (!themesById.has(Number(layout.modeId))) issues.push({ kind: 'unknown-mode-theme', reason: `Unregistered mode ${layout.modeId}` });
+  if (layout.sourceType === 'game-csv' && typeof art?.tileSet === 'string') {
+    const reason = missingArt(art.tileSet, layout.environment, [...new Set(rows.join(''))].join(''));
+    if (typeof reason === 'string') issues.push({ kind: 'missing-tile-art', reason });
+  }
   function problem(x, y, kind, reason) {
     issues.push({ x, y, kind, reason });
     if (inside(x, y)) flagged.add(y * width + x);

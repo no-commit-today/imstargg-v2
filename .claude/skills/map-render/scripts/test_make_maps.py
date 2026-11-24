@@ -6,7 +6,6 @@ from pathlib import Path
 from unittest import mock
 
 import make_maps
-from layout import MissingBaseTheme
 from make_maps import build, check_evidence, compare_screenshot, publish, review_screenshot
 
 
@@ -110,12 +109,13 @@ class BatchTest(unittest.TestCase):
 
 
 
-class MissingBaseThemeTest(unittest.TestCase):
+class ThemeTest(unittest.TestCase):
     def build_items(self, layout_extra):
         class Data:
             def layout(self, event):
                 return {"id": 1, "modeId": 0, "mode": "Showdown", "map": "M", "environment": "Rink",
-                        "rows": ["."], "legend": {}, "objects": [], "issues": [], "metadata": {}, **layout_extra}
+                        "rows": ["."], "legend": {}, "objects": [], "issues": [], "metadata": {},
+                        "source": "screen.png", **layout_extra}
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -138,28 +138,18 @@ class MissingBaseThemeTest(unittest.TestCase):
                 build(args, stage, work)
             return json.loads((stage / "manifest.json").read_text())["items"][0]
 
-    def test_a_rendered_layout_without_a_base_theme_goes_to_review(self):
-        item = self.build_items({})
-        self.assertEqual(item["status"], "review")
-        self.assertIn({"kind": "missing-base-theme", "reason": "Screenshot-only layout has no base theme"}, item["issues"])
-
-    def test_a_rendered_layout_with_a_base_theme_has_no_such_issue(self):
-        item = self.build_items({"baseTheme": "Default", "baseThemeStep": 4})
-        self.assertNotIn("missing-base-theme", [i["kind"] for i in item["issues"]])
-
-    def test_build_records_the_event_as_missing_and_keeps_going(self):
+    def build_three(self, fail, error):
         class Data:
             def layout(self, event):
-                if event["id"] == 2:
-                    raise MissingBaseTheme("No base theme for event 2")
-                return {"id": 1, "modeId": 0, "mode": "Showdown", "map": "M", "environment": "Rink",
+                if event["id"] == fail:
+                    raise error
+                return {"id": event["id"], "modeId": 0, "mode": "Showdown", "map": "M", "environment": "Rink",
                         "rows": ["."], "legend": {}, "objects": [], "issues": [], "metadata": {}}
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             inventory = root / "inventory.json"
-            inventory.write_text(json.dumps([{"id": 1, "modeId": 0, "mapName": "A"},
-                                             {"id": 2, "modeId": 0, "mapName": "B"}]))
+            inventory.write_text(json.dumps([{"id": i, "modeId": 0, "mapName": name} for i, name in ((1, "A"), (2, "B"), (3, "C"))]))
             args = types.SimpleNamespace(inventory=inventory, id=None, checks=None, data=root, provenance=root,
                                          screenshots=None)
             stage, work = root / "stage", root / "work"
@@ -174,14 +164,25 @@ class MissingBaseThemeTest(unittest.TestCase):
 
             with mock.patch.object(make_maps, "checked_data", return_value=(Data(), {"gameVersion": "70.648"})), \
                     mock.patch.object(make_maps, "run_renderer", fake_renderer):
-                summary = build(args, stage, work)
-            items = {item["id"]: item for item in json.loads((stage / "manifest.json").read_text())["items"]}
-        self.assertEqual(summary["missing"], 1)
-        self.assertEqual(items[2]["status"], "missing")
-        self.assertEqual(items[2]["issues"][0]["kind"], "missing-base-theme")
-        self.assertEqual(items[2]["issues"][0]["reason"], "No base theme for event 2. Run base_theme.py")
-        self.assertIn(items[1]["status"], {"ready", "review"})
-        self.assertEqual(items[1]["crop"], {"left": 0, "top": 0, "width": 1, "height": 1})
+                build(args, stage, work)
+            return {item["id"]: item for item in json.loads((stage / "manifest.json").read_text())["items"]}
+
+    def test_a_screenshot_only_layout_always_goes_to_review(self):
+        item = self.build_items({"imageSha256": "0" * 64, "version": "70.648"})
+        self.assertEqual(item["status"], "review")
+        self.assertIn({"kind": "screenshot-only", "reason": "Layout read from a screenshot alone"}, item["issues"])
+
+    def test_a_csv_layout_has_no_such_issue_and_records_its_tile_set(self):
+        item = self.build_items({"themeArt": {"tileSet": "hub_", "floor": [158, 85, 113]}})
+        self.assertNotIn("screenshot-only", [issue["kind"] for issue in item["issues"]])
+        self.assertEqual(item["tileSet"], "hub_")
+
+    def test_a_theme_missing_from_the_table_is_an_input_error_and_the_run_continues(self):
+        # event 2's layout() raises ValueError("Theme Ghost is missing from location_themes.csv"); events 1 and 3 render
+        items = self.build_three(fail=2, error=ValueError("Theme Ghost is missing from location_themes.csv"))
+        self.assertEqual([item["status"] for item in items.values()], ["ready", "error", "ready"])
+        self.assertEqual(items[2]["issues"], [{"kind": "input-error",
+                                               "reason": "Theme Ghost is missing from location_themes.csv"}])
 
 
 if __name__ == "__main__":

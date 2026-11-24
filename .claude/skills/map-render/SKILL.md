@@ -27,23 +27,7 @@ python3 -B "$skill/make_maps.py" \
 
 `--id`를 반복하면 여러 맵을 선택할 수 있다. 생략하면 인벤토리 전체를 처리한다. 인벤토리는 서비스에 등록된 이벤트 목록을 사용한다. 최소 형식은 `[{"id":15000007,"modeId":0,"mapName":"Hard Rock Mine"}]`이다. `modeId`는 서비스의 숫자 ID다. 맵 이름이 같아도 이벤트 ID가 다르면 별개로 처리한다.
 
-외형은 `references/base-themes.json`의 기본 테마로 정한다. 현재 시즌 테마(`environment`)가 바뀌어도 바닥·수풀·상자의 색은 기본 테마를 따르고, 레이아웃의 `themeArt`에 있는 미리보기 바닥색이 바닥의 두 색을 정한다. 참고 PNG는 외형을 고르는 데 쓰지 않으며 `--references` 옵션과 작업 파일의 `reference` 칸은 없다(`reference` 칸이 있으면 오류다). 이 파일에 없는 이벤트는 `missing-base-theme`으로 나온다. 새 맵이나 새 게임 버전이 생기면 아래 순서로 기본 테마를 다시 계산해 달라진 맵을 찾는다.
-
-```sh
-python3 -B .claude/skills/map-render/scripts/base_theme.py history --inventory <등록된 전체 인벤토리> \
-  --out .claude/skills/map-render/references/theme-history.json [--commit <새 버전이 든 커밋>]
-cp .claude/skills/map-render/references/base-themes.json /tmp/base-themes.previous.json
-python3 -B .claude/skills/map-render/scripts/base_theme.py resolve --history .claude/skills/map-render/references/theme-history.json \
-  --data <VERSIONS의 마지막 버전의 CSV 폴더> --out .claude/skills/map-render/references/base-themes.json \
-  --previous /tmp/base-themes.previous.json
-```
-
-- 인벤토리는 등록된 전체 목록이어야 한다. 상시 테마는 모든 이벤트의 이력으로 정해지므로 일부만 주면 결과가 달라진다.
-- `--data`는 `VERSIONS`의 마지막 버전의 CSV 폴더다.
-- 새 버전은 `VERSIONS` 끝에 그 버전의 가장 높은 부 버전 하나를 더하고, 그 버전이 든 업스트림 커밋을 `--commit`으로 준다. 기본 커밋에는 더 새 폴더가 없다.
-- `resolve`가 출력하는 `changed`·`added`·`removed`를 사용자에게 보고한다.
-
-스크린샷으로만 읽은 맵은 기본 테마가 없어 모드로 외형을 정하며, `missing-base-theme` 이슈로 검토 대상이 된다. `--checks`에 기록하는 독립 출처 검증은 별도로 적용한다.
+외형은 최신 게임 데이터에 적힌 그 맵의 테마(`environment`)와 그 테마의 타일 세트로 정한다. 테마가 바뀌면 그림도 바뀐다. 레이아웃의 `themeArt`에 있는 미리보기 바닥색이 바닥의 두 색을 정한다. 참고 PNG는 외형을 고르는 데 쓰지 않으며 `--references` 옵션과 작업 파일의 `reference` 칸은 없다(`reference` 칸이 있으면 오류다). 타일 세트 그림이 없으면 `missing-tile-art`로 검토 상태가 된다. 스크린샷으로만 읽은 맵은 `screenshot-only`로 검토 상태가 된다. `--checks`에 기록하는 독립 출처 검증은 별도로 적용한다.
 
 ## 외형 변경 검증
 
