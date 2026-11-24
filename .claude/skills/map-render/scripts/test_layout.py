@@ -73,6 +73,15 @@ class LayoutTest(unittest.TestCase):
         art = self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]
         self.assertEqual((art["floor"], art["ball"], art["goal"]), (None, "airhockey", "football"))
 
+    def test_a_colour_value_beyond_255_leaves_the_floor_empty(self):
+        def floor(red, green, blue):
+            themes = [("Rink", "", red, green, blue, "", "", "")]
+            return self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]["floor"]
+
+        self.assertEqual(floor("255", "0", "17"), [255, 0, 17])
+        self.assertIsNone(floor("256", "0", "17"))
+        self.assertIsNone(floor("17", "0", "1000"))
+
     def test_theme_missing_from_the_theme_table_is_an_error(self):
         data = self.fixture(["1234"], ["Showdown"], themes=[("Other",) + ("",) * 7])
         with self.assertRaisesRegex(ValueError, "Theme Rink is missing from location_themes.csv"):

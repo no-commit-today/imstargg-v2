@@ -54,6 +54,31 @@ class MissingFilesTest(unittest.TestCase):
             self.assertEqual(raised.exception.code, 2)
 
 
+class RefusedPlanTest(unittest.TestCase):
+    def run_main(self, manifest, approved):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manifest.json").write_text(json.dumps(manifest))
+            (root / "ids.txt").write_text(approved)
+            errors = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+                with self.assertRaises(SystemExit) as raised:
+                    main(["--manifest", str(root / "manifest.json"), "--approved", str(root / "ids.txt"), "--dry-run"])
+        return raised.exception.code, errors.getvalue()
+
+    def test_a_refused_plan_exits_2_with_the_reason_like_the_other_pre_checks(self):
+        code, message = self.run_main(MANIFEST, "1\n9\n")
+        self.assertEqual(code, 2)
+        self.assertIn("Ids not in the manifest: [9]", message)
+        self.assertNotIn("Traceback", message)
+
+    def test_an_unreadable_approved_file_exits_2_with_the_reason(self):
+        code, message = self.run_main(MANIFEST, "1\nabc\n")
+        self.assertEqual(code, 2)
+        self.assertIn("abc", message)
+        self.assertNotIn("Traceback", message)
+
+
 class ChangedFilesTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

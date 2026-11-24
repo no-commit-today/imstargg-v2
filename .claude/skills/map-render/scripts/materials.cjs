@@ -18,6 +18,7 @@ const cyan = ['#14b4dc','#18a8c8','#147cac','#10688c'];
 const sand = ['#ec9e6f','#f9a675'];
 const pitch = ['#398e53','#3c9657'];
 const night = ['#2f2a4b','#322c4f'];
+// The tile set table (tilesets.cjs) does not pick mortuary, scrapyard, neon, temple or gray yet; the second plan revives or deletes them.
 const themes = {
   canyon: { floor: sand, grass: green },
   badlands: { floor: sand, grass: gold },

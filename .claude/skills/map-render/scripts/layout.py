@@ -116,7 +116,8 @@ def ball_style(export_name):
 def theme_art(row):
     def colour(prefix):
         cells = [row[f"MapPreview{prefix}Color{channel}"].strip() for channel in ("Red", "Green", "Blue")]
-        return [int(cell) for cell in cells] if all(cell.isdigit() for cell in cells) else None
+        values = [int(cell) for cell in cells] if all(cell.isdigit() for cell in cells) else None
+        return values if values is not None and all(value <= 255 for value in values) else None
 
     return {"tileSet": row["TileSetPrefix"], "floor": colour("BG"),
             "ball": ball_style(row["MapPreviewBallExportName"]),

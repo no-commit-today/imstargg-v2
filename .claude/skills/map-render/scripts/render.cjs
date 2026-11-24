@@ -127,8 +127,8 @@ function addGoalBacks(overlays, grid, symbols) {
   }
 }
 
-// Brawlify's regular pitch has one illustrated goal at each end. Its posts are
-// wider than the respawn anchors; these drawing offsets do not move the anchors.
+// A game-data pitch of 21 × 33 cells, or the 60 × 60 side-goal map, has one illustrated goal at each end.
+// Its posts are wider than the respawn anchors; these drawing offsets do not move the anchors.
 function standardGoals(layout, w, h) {
   if (layout.sourceType !== 'game-csv') return [];
   const horizontal = w === 21 && h === 33 && [5,45].includes(layout.modeId);
@@ -213,11 +213,14 @@ async function render(layout, output) {
     return (mask & 1 ? cloud(-1) : '') + (mask & 2 ? cloud(0) : tile) + (mask & 4 ? cloud(1) : '');
   }
   const banners = standardGoals(layout, width, height);
-  if (!themesById.has(Number(layout.modeId))) issues.push({ kind: 'unknown-mode-theme', reason: `Unregistered mode ${layout.modeId}` });
-  if (layout.sourceType === 'game-csv' && typeof art?.tileSet === 'string') {
-    const reason = missingArt(art.tileSet, layout.environment, [...new Set(rows.join(''))].join(''));
+  // The tile set picks the look, and the mode only decides a layout that names none.
+  if (style.source === 'mode' && !themesById.has(Number(layout.modeId))) issues.push({ kind: 'unknown-mode-theme', reason: `Unregistered mode ${layout.modeId}` });
+  // A tile set without art is reported for every source; the unverified symbols only for decoded game data, since a screenshot's letters are arbitrary.
+  const gameData = layout.sourceType === 'game-csv';
+  if (typeof art?.tileSet === 'string') {
+    const reason = missingArt(art.tileSet, layout.environment, gameData ? [...new Set(rows.join(''))].join('') : '');
     if (typeof reason === 'string') issues.push({ kind: 'missing-tile-art', reason });
-  }
+  } else if (gameData) issues.push({ kind: 'missing-tile-art', reason: 'No tile set in the layout' });
   function problem(x, y, kind, reason) {
     issues.push({ x, y, kind, reason });
     if (inside(x, y)) flagged.add(y * width + x);
@@ -247,7 +250,7 @@ async function render(layout, output) {
       const open = !inside(x + dx, y + dy) ? !(island && symbol === 'W') : grid[y + dy][x + dx] !== style || symbols[y + dy][x + dx] !== symbol;
       if (open) mask |= (1 << side);
     });
-    // The regular field crops a decorative border tile on either side. A
+    // The game crops a decorative border tile on either side of a field. A
     // horizontal fence running into that border continues at its low height.
     if (layout.sourceType === 'game-csv' && style === 'fence') {
       if (x === 0 && row[1] === style) mask &= ~8;

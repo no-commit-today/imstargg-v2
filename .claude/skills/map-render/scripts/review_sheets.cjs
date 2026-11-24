@@ -11,11 +11,21 @@ function classify(items, registered, hashOf) {
   return items.filter(item => item.file && ['ready', 'review'].includes(item.status)).map(item => {
     const live = registered[item.id];
     const change = !live ? 'new' : live.sha256 === hashOf(item.file) ? 'same' : 'changed';
-    const tileSet = item.appearance?.tileSet ?? '';
+    const tileSet = item.tileSet ?? item.appearance?.tileSet ?? '';
     return {id: item.id, name: item.name, group: tileSet || 'default', tileSet, environment: item.environment,
       status: item.status, change, file: item.file,
       noArt: (item.issues ?? []).some(issue => issue.kind === 'missing-tile-art')};
   });
+}
+
+// Maps without tile art go to sheets/no-art so they are never mixed into maps that can be approved.
+function sheetKey(change) {
+  return change.noArt ? `no-art/${change.group}` : change.group;
+}
+
+// Maps that did not render appear in no sheet; list them so a reader of the review alone knows they are missing.
+function failures(items) {
+  return items.filter(item => ['error', 'missing'].includes(item.status)).map(item => ({id: item.id, status: item.status}));
 }
 
 function themeChanges(items, previousItems) {
@@ -71,7 +81,7 @@ async function main() {
   const sha = file => crypto.createHash('sha256').update(fs.readFileSync(path.join(values.candidate, file))).digest('hex');
   const changes = classify(manifest.items, registered, sha);
   fs.mkdirSync(path.join(values.out, 'sheets'), {recursive: true});
-  fs.writeFileSync(path.join(values.out, 'changes.json'), JSON.stringify(changes, null, 2) + '\n');
+  fs.writeFileSync(path.join(values.out, 'changes.json'), JSON.stringify({changes, failed: failures(manifest.items)}, null, 2) + '\n');
 
   if (values.previous) {
     const previous = JSON.parse(fs.readFileSync(values.previous, 'utf8'));
@@ -79,11 +89,10 @@ async function main() {
       JSON.stringify(themeChanges(manifest.items, previous.items), null, 2) + '\n');
   }
 
-  // Maps without tile art go to sheets/no-art so they are never mixed into maps that can be approved.
   const bySheet = {};
-  for (const c of changes.filter(c => c.change !== 'same')) (bySheet[c.noArt ? `no-art/${c.group}` : c.group] ??= []).push(c);
-  for (const [theme, list] of Object.entries(bySheet)) {
-    fs.mkdirSync(path.dirname(path.join(values.out, 'sheets', theme)), {recursive: true});
+  for (const c of changes.filter(c => c.change !== 'same')) (bySheet[sheetKey(c)] ??= []).push(c);
+  for (const [key, list] of Object.entries(bySheet)) {
+    fs.mkdirSync(path.dirname(path.join(values.out, 'sheets', key)), {recursive: true});
     for (let start = 0, n = 1; start < list.length; start += PER_SHEET, n++) {
       const rows = [];
       for (const c of list.slice(start, start + PER_SHEET)) {
@@ -96,11 +105,11 @@ async function main() {
         if (screen && fs.existsSync(screen)) row.push(await panel(sharp, screen, false));
         rows.push(row);
       }
-      await sheet(sharp, rows, path.join(values.out, 'sheets', `${theme}-${n}.png`));
+      await sheet(sharp, rows, path.join(values.out, 'sheets', `${key}-${n}.png`));
     }
   }
   console.log(JSON.stringify(counts(changes), null, 2));
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });
-module.exports = {classify, counts, themeChanges};
+module.exports = {classify, counts, failures, sheetKey, themeChanges};

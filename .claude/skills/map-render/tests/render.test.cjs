@@ -162,9 +162,10 @@ test('noncollinear and single goal anchors request geometry review without inven
 test('CSV invisible barriers and mine crystal walls get their own appearance; screenshot letters remain arbitrary', async t => {
   const base = { modeId: 5, rows: ['.J.', '...'], legend: { '.': 'ground', J: 'solid-wall', I: 'solid-wall' } };
   const metal = { ...base, rows: ['.I.', '...'] };
-  const mine = { modeId: 0, sourceType: 'game-csv', rows: ['M'], legend: { M: 'wall', X: 'wall' } };
+  const mine = { modeId: 0, sourceType: 'game-csv', themeArt: { tileSet: 'mine_' }, rows: ['M'], legend: { M: 'wall', X: 'wall' } };
+  const csv = { sourceType: 'game-csv', themeArt: { tileSet: '' } };
   const { jobs, lines } = await run(t, [
-    { ...base, sourceType: 'game-csv' }, { ...metal, sourceType: 'game-csv' },
+    { ...base, ...csv }, { ...metal, ...csv },
     { ...base, sourceType: 'screenshot' }, { ...metal, sourceType: 'screenshot' }, mine, { ...mine, rows: ['X'] },
   ]);
   assert.ok(lines.every(r => !r.issues.length));
@@ -259,7 +260,7 @@ test('a crate behind a healing pad casts its shadow on the ground below the pad'
   assert.deepEqual(at(clear,50,67),at(withCrate,50,67));
 });
 
-test('a regular damage cloud covers pad edges and the western wall, and the eastern and southern walls cover it', async t => {
+test('a damage cloud covers pad edges and the western wall, and the eastern and southern walls cover it', async t => {
   const base={sourceType:'game-csv',environment:'Default',rows:['.....','.....','..x..','.....','.....'],legend:{'.':'ground',x:'damage',M:'wall'}};
   const walls={...base,rows:['.....','.....','.MxM.','..M..','.....']};
   const clear={...walls,rows:['.....','.....','.M.M.','..M..','.....']};
@@ -336,7 +337,9 @@ test('a raised tile below a transparent cell still covers its lower half', async
 });
 
 test('a map without outside cells has no transparent pixel', async () => {
-  const at = await rgba(await renderTo({ ...outside, rows: ['...', '.M.', '...'] }));
+  const result = await renderTo({ ...outside, rows: ['...', '.M.', '...'] });
+  assert.equal((await sharpOf()(result.output).metadata()).hasAlpha, false, 'the image keeps three channels');
+  const at = await rgba(result);
   for (let y = 0; y < 96; y += 8) for (let x = 0; x < 96; x += 8) assert.equal(at(x, y)[3], 255);
 });
 
@@ -444,6 +447,37 @@ test('an element without verified art sends a game-data map to review, never a s
   const kinds = async sourceType => (await renderTo({ ...layout, sourceType })).issues.filter(i => i.kind === 'missing-tile-art');
   assert.deepEqual(await kinds('game-csv'), [{ kind: 'missing-tile-art', reason: 'No verified art for a in tile set bbarena_' }]);
   assert.deepEqual(await kinds('screenshot'), []);
+});
+
+test('a screenshot layout whose theme has a tile set without art is reported once', async () => {
+  const layout = { id: 9, modeId: 0, mode: 'GemGrab', sourceType: 'screenshot', environment: 'PuzzleWorld',
+    themeArt: { tileSet: 'puzzleworld_', floor: [68, 70, 154], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    rows: ['M.', '..'], legend: { M: 'wall', '.': 'ground' }, objects: [], issues: [] };
+  const result = await renderTo(layout);
+  assert.deepEqual(result.issues.filter(i => i.kind === 'missing-tile-art'),
+    [{ kind: 'missing-tile-art', reason: 'No art for tile set puzzleworld_' }]);
+  const drawn = await renderTo({ ...layout, themeArt: { ...layout.themeArt, tileSet: 'hub_' } });
+  assert.deepEqual(drawn.issues, [], 'a tile set with art is not reported');
+});
+
+test('a game-data layout without a tile set is reported, whatever the mode draws', async () => {
+  const layout = { id: 10, modeId: 0, mode: 'GemGrab', sourceType: 'game-csv', environment: 'Default',
+    rows: ['M.', '..'], legend: { M: 'wall', '.': 'ground' }, objects: [], issues: [] };
+  const expected = [{ kind: 'missing-tile-art', reason: 'No tile set in the layout' }];
+  assert.deepEqual((await renderTo(layout)).issues, expected, 'no theme art');
+  assert.deepEqual((await renderTo({ ...layout, themeArt: { tileSet: null, floor: null } })).issues, expected, 'a null tile set');
+  assert.deepEqual((await renderTo({ ...layout, themeArt: { tileSet: '' } })).issues, [], 'the default tile set is a tile set');
+  assert.deepEqual((await renderTo({ ...layout, sourceType: 'screenshot' })).issues, [], 'a screenshot has no game data to miss');
+});
+
+test('an unregistered mode is reported only when the mode decides the look', async () => {
+  const layout = { id: 11, modeId: 9999, mode: 'Future', sourceType: 'game-csv', environment: 'Default',
+    themeArt: { tileSet: '', floor: [249, 166, 117], ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' },
+    rows: ['M.', '..'], legend: { M: 'wall', '.': 'ground' }, objects: [], issues: [] };
+  assert.deepEqual((await renderTo(layout)).issues, [], 'the tile set decides');
+  const { themeArt, ...bare } = layout;
+  const kinds = (await renderTo({ ...bare, sourceType: 'screenshot' })).issues.map(i => i.kind);
+  assert.deepEqual(kinds, ['unknown-mode-theme'], 'the mode decides');
 });
 
 // The fixture legend knows no water or decoration, so the sea tests add them.

@@ -94,7 +94,11 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    plan = plan_uploads(manifest, read_approved(args.approved))
+    try:
+        plan = plan_uploads(manifest, read_approved(args.approved))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        sys.exit(2)
     root = args.manifest.parent
     missing = missing_files(plan, root)
     if missing:

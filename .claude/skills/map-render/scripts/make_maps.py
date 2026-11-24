@@ -12,8 +12,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-
-
 SCRIPTS = Path(__file__).resolve().parent
 STANDARD_MODES = {0, 2, 3, 5, 6, 9, 17, 20}
 

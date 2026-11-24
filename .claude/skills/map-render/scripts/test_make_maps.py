@@ -5,8 +5,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from upload_maps import plan_uploads
+
 import make_maps
-from make_maps import build, check_evidence, compare_screenshot, publish, review_screenshot
+from make_maps import build, check_evidence, compare_screenshot, make_layout, publish, review_screenshot
 
 
 class BatchTest(unittest.TestCase):
@@ -110,7 +112,7 @@ class BatchTest(unittest.TestCase):
 
 
 class ThemeTest(unittest.TestCase):
-    def build_items(self, layout_extra):
+    def build_items(self, layout_extra, issues=()):
         class Data:
             def layout(self, event):
                 return {"id": 1, "modeId": 0, "mode": "Showdown", "map": "M", "environment": "Rink",
@@ -126,7 +128,7 @@ class ThemeTest(unittest.TestCase):
             stage, work = root / "stage", root / "work"
             stage.mkdir()
             work.mkdir()
-            reply = {"width": 1, "height": 1, "crop": {"left": 0, "top": 0, "width": 1, "height": 1}, "theme": "t", "appearance": "a", "issues": []}
+            reply = {"width": 1, "height": 1, "crop": {"left": 0, "top": 0, "width": 1, "height": 1}, "theme": "t", "appearance": "a", "issues": list(issues)}
 
             def fake_renderer(jobs, directory):
                 for job in jobs:
@@ -184,6 +186,40 @@ class ThemeTest(unittest.TestCase):
         self.assertEqual(items[2]["issues"], [{"kind": "input-error",
                                                "reason": "Theme Ghost is missing from location_themes.csv"}])
 
+
+    def screenshot_only_layout(self, environment):
+        class Data:
+            theme_art = {"Hub": {"tileSet": "hub_", "floor": [158, 85, 113], "ball": "classic", "goal": "classic",
+                                 "gemSpawn": "spawn_hole"}}
+
+            def layout(self, event):
+                raise KeyError("no game map")
+
+        screen = {"id": 7, "modeId": 0, "environment": environment, "rows": ["."], "issues": []}
+        done = types.SimpleNamespace(returncode=0, stdout=json.dumps(screen), stderr="")
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "7.json").write_text("{}")
+            with mock.patch.object(make_maps.subprocess, "run", return_value=done):
+                layout, missing = make_layout({"id": 7, "modeId": 0}, Data(), Path(folder))
+        self.assertIsNone(missing)
+        return layout
+
+    def test_a_screenshot_only_layout_takes_the_theme_art_of_a_known_environment(self):
+        layout = self.screenshot_only_layout("Hub")
+        self.assertEqual(layout["themeArt"]["tileSet"], "hub_")
+        self.assertEqual(layout["themeArt"]["floor"], [158, 85, 113])
+
+    def test_a_screenshot_only_layout_of_an_unknown_environment_has_no_theme_art(self):
+        self.assertNotIn("themeArt", self.screenshot_only_layout("unknown"))
+
+    def test_a_renderer_issue_without_tile_art_makes_the_map_a_review_that_the_uploader_refuses(self):
+        issue = {"kind": "missing-tile-art", "reason": "No art for tile set puzzleworld_"}
+        item = self.build_items({"themeArt": {"tileSet": "puzzleworld_", "floor": [68, 70, 154]}}, issues=[issue])
+        self.assertEqual(item["status"], "review")
+        self.assertTrue(item["file"].startswith("review/"))
+        self.assertIn(issue, item["issues"])
+        with self.assertRaisesRegex(ValueError, r"Ids without tile art: \[1\]"):
+            plan_uploads({"items": [item]}, [1])
 
 if __name__ == "__main__":
     unittest.main()

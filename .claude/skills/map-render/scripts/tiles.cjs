@@ -370,7 +370,7 @@ function exitPortal() {
 
 const defaultArt = { ball: 'classic', goal: 'classic', gemSpawn: 'spawn_hole' };
 
-// `art` names the base theme's preview art for the ball, goal and gem spawn.
+// `art` names the preview art of the theme row for the ball, goal and gem spawn.
 function objectArt({ kind, team, direction, channel, axis, end, back, edge, mode }, variant = 0, theme, art = {}) {
   const { ball, gemSpawn } = { ...defaultArt, ...art };
   const paint = teamPaint[team] || teamPaint.neutral;
