@@ -40,7 +40,7 @@ class BrawlStarsImageEntity(
         ): String =
             when (type) {
                 BrawlStarsImageType.BRAWLER_PORTRAIT -> "brawler/portrait/$brawlStarsId.$ext"
-                BrawlStarsImageType.BRAWLER_PRESTIGE_ICON -> "brawler/prestige/$brawlStarsId.$ext"
+                BrawlStarsImageType.BRAWLER_PRESTIGE_ICON -> error("브롤러 프레스티지 아이콘은 기존 등록만 조회할 수 있습니다.")
                 BrawlStarsImageType.STARPOWER -> "starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.GADGET -> "gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.GEAR -> "gear/$brawlStarsId.$ext"

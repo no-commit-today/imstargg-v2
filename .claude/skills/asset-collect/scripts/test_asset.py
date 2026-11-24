@@ -121,30 +121,6 @@ class LookupBrawlerTest(unittest.TestCase):
 
 
 class FetchLocalFileTest(unittest.TestCase):
-    def test_prestige_icon_uses_one_webp_key_for_the_brawler(self):
-        with tempfile.TemporaryDirectory() as folder:
-            source = os.path.join(folder, "Mico@4x.webp")
-            with open(source, "wb") as handle:
-                handle.write(webp(b"VP8X", bytes(10)))
-            item = {
-                "kind": "brawlerPrestigeIcon",
-                "brawlStarsId": 16000075,
-                "image": {"source": "fankit", "title": "Mico@4x", "file": source},
-            }
-            result = asset.fetch_item(item, os.path.join(folder, "out"), folder, resume=False, dry_run=False)
-            self.assertEqual(result.entry["image"]["imageType"], "BRAWLER_PRESTIGE_ICON")
-            self.assertEqual(result.entry["image"]["storedName"], "brawler/prestige/16000075.webp")
-            self.assertNotIn("badgeTier", result.entry)
-
-    def test_prestige_icon_rejects_brawlify_composite_images(self):
-        item = {
-            "kind": "brawlerPrestigeIcon",
-            "brawlStarsId": 16000075,
-            "image": {"source": "brawlify", "url": "https://cdn.brawlify.com/prestiges/brawlers/16000075/4.png"},
-        }
-        with self.assertRaisesRegex(asset.Failure, "팬 키트"):
-            asset.fetch_item(item, "", "", resume=False, dry_run=True)
-
     PNG = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + struct.pack(">II", 864, 909)
 
     def run_fetch(self, parent: str, items: list) -> dict:
