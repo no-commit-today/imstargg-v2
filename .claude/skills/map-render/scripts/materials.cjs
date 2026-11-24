@@ -283,6 +283,10 @@ function fenceRail() {
   return rect(4.8,0,14.4,36,'#703a13',3) + rect(6.8,1.6,10.4,32.8,'#b96834',2)
     + rect(6.8,2.4,10.4,7.6,'#efa987',2) + rect(6.8,14.4,10.4,7.6,'#efa987',2);
 }
+// A fence cell with no fence beside it is one small post, lower and narrower than the end of a run.
+function thinFencePost() {
+  return rect(4.8,8.4,14.4,27.6,'#703a13',3) + rect(6.8,10,10.4,24.4,'#b96834',2) + rect(6.8,10.8,10.4,7.8,'#efa987',2);
+}
 // Rope fence posts follow the tile set: a grey stanchion in the mine, a sun-headed post in the hub,
 // a wrench with a gold band in the coin factory and a thin red stick on a blue foot at air hockey.
 function minePost() {
@@ -405,6 +409,7 @@ function fence(kind, mask, theme) {
     + oval(9,11.2,1.5,2,'#203314')+oval(15,11.2,1.5,2,'#203314')+oval(12,15.6,2,1.3,'#203314');
   if((mask & 10)===0) return woodPost(0,9.5,12,26,false)+woodPost(12,9.5,12,26,false);
   if((mask & 5)===0) return fenceRail();
+  if(mask === 15) return thinFencePost();
   return woodPost(.1,0,23.8,35.8,true);
 }
 

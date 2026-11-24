@@ -245,3 +245,17 @@ test('each tile set has its own rope fence', async () => {
   assert.ok(await rope('glacier', [221, 85, 119]) > .02, 'air hockey: pink rope');
   assert.ok(await rope('canyon', [51, 51, 136]) < .01, 'the default rope stays gold');
 });
+
+test('a fence standing alone is one small thin post', async () => {
+  const opaque = async mask => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">' + terrainArt('fence', 'canyon', mask, 0, 'N', 0, 0, true) + '</svg>';
+    const data = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+    return (x, y) => data[(y * 24 + x) * 4 + 3];
+  };
+  const count = alpha => [...Array(24 * 24)].filter((_, i) => alpha(i % 24, Math.floor(i / 24)) === 255).length;
+  const alpha = await opaque(15);
+  // Fence_0000 is 12 of 20 px wide, so only the outer fifths of the cell stay empty.
+  assert.equal(alpha(3, 12), 0); assert.equal(alpha(20, 12), 0);
+  assert.ok([...Array(24)].some((_, y) => alpha(12, y) === 255));
+  assert.ok(count(alpha) < count(await opaque(11)) / 2);
+});
