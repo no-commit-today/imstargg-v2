@@ -303,3 +303,13 @@ test('rooftop walls are air conditioners and flower pots', async () => {
   assert.ok(await share('wall', 'rooftop', 'X', [221, 102, 170]) > .12, 'pink flowers');
   assert.ok(await share('wall', 'rooftop', 'X', [119, 34, 0]) > .05, 'brown pot');
 });
+
+test('the grass field has leafy crates and the arena has tyres, shrubs and cones', async () => {
+  assert.ok(await share('wall', 'stadium', 'X', [34, 170, 51]) > .15, 'leaves');
+  assert.ok(await share('wall', 'stadium', 'X', [153, 85, 51]) > .05, 'crate under the leaves');
+  assert.ok(await share('wall', 'stadiumModern', 'X', [40, 40, 55]) > .35, 'black tyres');
+  assert.ok(await share('wall', 'stadiumModern', 'T', [34, 153, 51]) > .3, 'green shrub');
+  assert.ok(await share('wall', 'stadiumModern', 'T', [153, 153, 255]) > .08, 'lavender pot');
+  assert.ok(await share('fragile', 'stadiumModern', 'B', [221, 119, 0]) > .1, 'orange cone');
+  assert.ok(await share('wall', 'stadiumModern', 'M', [40, 40, 55]) < .1, 'wall 1 stays lavender stone');
+});

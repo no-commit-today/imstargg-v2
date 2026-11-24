@@ -3,8 +3,8 @@
 const looks = {
   mine_: { style: 'mine', unverified: '' },
   hub_: { style: 'rooftopPink', unverified: '' },
-  oasis_: { style: 'stadium', unverified: 'X' },
-  bbarena_: { style: 'stadiumModern', unverified: 'XTBa' },
+  oasis_: { style: 'stadium', unverified: '' },
+  bbarena_: { style: 'stadiumModern', unverified: 'a' },
   arcade_: { style: 'arcade', unverified: 'a' },
   rooftop_: { style: 'rooftop', unverified: 'Ba' },
   coinfactory_: { style: 'factory', unverified: '' },

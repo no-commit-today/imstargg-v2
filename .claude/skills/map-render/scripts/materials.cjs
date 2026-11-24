@@ -330,6 +330,39 @@ function rooftopFlowerPot() {
     + oval(5.6,5.4,3,2.4,'#ffaaee') + oval(17.6,9.6,2,2.6,'#ffaaee') + oval(8.4,16.2,2.8,1.8,'#ffaadd');
 }
 
+// Grass field wall 2 is a wooden crate under a cover of green leaves: a dark green rim round the leaves,
+// a lit leaf or two on top, and the crate's brown front with a slot and a light board below them.
+function grassFieldLeafyCrate() {
+  return rect(0,21.6,24,14.4,'#8e4b36') + rect(2.4,24,19.2,9.6,'#ce785e') + rect(4.8,25.2,14.4,6,'#c0684b')
+    + rect(8.4,27.6,7.2,1.2,'#935335') + rect(4.8,31.2,14.4,1.2,'#f3a288') + rect(2.4,22.8,19.2,1.4,'#1c510c')
+    + rect(0,0,24,22.8,'#0d5f1b',1.2) + rect(2.4,2.4,19.2,16.8,'#29a63b') + rect(2.4,19.2,19.2,2.4,'#3d9542')
+    + path('M12 6.6q1.8-3.4 6.2-3.2 1.2 3.4-2.2 6-2.6 1.4-4-2.8Z','#41c054')
+    + path('M2.4 8.4q4.2-.8 8.6.6-2.6 2.4-8.6 1.4Z','#43c055')
+    + line('M3.4 12.4q2.2 2.8 5.8 3.2M17.8 10.2q-.8 2-3 2.6','#18892a',1.2);
+}
+
+// The Brawl Ball arena's wall 2 is a stack of black tyres: the top tyre seen from above with a grey rim
+// round a blue hub, and the lighter edge of the tyre below showing on the stack's dark side.
+function arenaTyreStack() {
+  return rect(0,6,24,30,'#20232e',8.4) + rect(1.6,7.6,20.8,26.8,'#2a2c34',7.2)
+    + path('M3.2 25.6q8.8 6.4 17.6 0v1.6q-8.8 6-17.6 0Z','#3b3c49')
+    + oval(12,10.4,12,10.4,'#20232e') + oval(12,10.6,9.8,8.4,'#3b3c49')
+    + oval(12,11,7.2,6,'#666e77') + oval(12,11.2,4.6,3.8,'#47505e') + oval(12,11.4,4,3.2,'#5b7299')
+    + path('M10.6 9q3.6-.8 5 2.4-1.6-1.4-5-2.4Z','#8f9ec1');
+}
+
+// The Brawl Ball arena's decoration wall is a square green shrub in a lavender pot,
+// with brown soil showing between the shrub and the pot's rim.
+function arenaPottedShrub() {
+  return path('M0 22h24v3.2q0 10.8-9.6 10.8h-4.8Q0 36 0 25.2Z','#3a355f')
+    + path('M1.6 22h20.8v3.6q0 8.8-8 8.8h-4.8q-8 0-8-8.8Z','#3a4888')
+    + oval(12,25,10,5,'#9896f4') + oval(12,22.6,5.2,3,'#8a4c1f') + oval(12.4,22.4,2.4,1.2,'#b8663f')
+    + rect(0,0,24,21.4,'#154d1b',4.4) + rect(2,2,20,17.4,'#177e20',3.2)
+    + rect(2.8,2.8,18.4,15.8,'#2b933c',2.4) + rect(2.8,2.8,18.4,8.6,'#31a93c',2.4)
+    + path('M4.4 6.4q3.6-2.4 8.4-.8-3.6 1.6-8.4.8Zm9.2-1.4q3.8-1.6 6.4 1-3.4-.2-6.4-1Z','#3ab94d')
+    + rect(2.8,11.4,18.4,.8,'#248b36');
+}
+
 function cactus() {
   const art = gradient('cactusSkin', [[0,'#69c183'],[34,'#369953'],[75,'#269030'],[100,'#257928']],true)
     + oval(12,20.8,10.8,14.1,'#185c13') + oval(12,20.3,8.7,11.9,'url(#cactusSkin)')
@@ -440,7 +473,8 @@ function vase(theme) {
       + oval(8.1,21.9,2.7,3.1,'#714421') + oval(15.5,25,3.1,3,'#714421')
       + path('m9.5 26.2 2.1-1.6.8 3.2Z','#714421');
   }
-  if (theme === 'arcade' || theme === 'scrapyard') {
+  // The Brawl Ball arena's fragile decoration is the arcade's traffic cone sprite.
+  if (theme === 'arcade' || theme === 'scrapyard' || theme === 'stadiumModern') {
     return oval(12,27,10.9,7.8,'#923e16') + oval(12,25.7,9,6.4,'#e3640b')
       + path('M5.6 25.5 9.1 5q2.9-3.3 5.8 0l3.6 20.5q-6.5 5-12.9 0Z','#f27e08')
       + path('m7.8 12.1 8.5.1 1.1 6.2q-5.1 2.8-10.8 0Z','#f8dfc9') + oval(12,5.2,3,2.3,'#af4315');
@@ -683,7 +717,8 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
           + oval(10.2,12,2.7,3.7,'#e6a5aa') + oval(16.6,18.6,2.1,2.8,'#e6a5aa');
         else if (theme === 'mortuary') art = barrel('mortuary');
         else if (theme === 'arcade') art = arcadeArrowBox();
-        else if (theme === 'stadiumModern' || theme === 'scrapyard') art = barrel(theme);
+        else if (theme === 'stadiumModern') art = arenaPottedShrub();
+        else if (theme === 'scrapyard') art = barrel(theme);
         else if (theme === 'neon') art=rock(theme)+oval(12,8,6,6.1,'#f3ab24')+oval(13,7,3.3,3.8,'#31293c');
         else if (theme === 'rooftop') art=rooftopBooth();
         else if (theme === 'rooftopPink') art=hubMailbox();
@@ -692,6 +727,8 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
       } else if (theme === 'rooftopPink') art=hubStone(symbol === 'X');
       else if (theme === 'factory') art=symbol === 'X' ? coinFactoryEgg() : coinFactoryCoinStack();
       else if (theme === 'rooftop') art=symbol === 'X' ? rooftopFlowerPot() : rooftopAirConditioner();
+      else if (symbol === 'X' && theme === 'stadium') art=grassFieldLeafyCrate();
+      else if (symbol === 'X' && theme === 'stadiumModern') art=arenaTyreStack();
       else if (symbol === 'X' && theme === 'mine') art=crystals();
       else if(symbol === 'X' && theme==='temple') art=templeSkullPanel();
       else if(symbol === 'X' && theme==='arcade') art=arcadeMachine();

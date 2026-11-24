@@ -42,3 +42,8 @@ test('the arcade and rooftop tile sets leave only the elements without evidence 
   assert.equal(lookFor('arcade_', 'ArcadeShowdown').unverified, 'a');
   assert.equal(lookFor('rooftop_', 'Rooftop').unverified, 'Ba');
 });
+
+test('the grass field leaves nothing unverified and the arena only its rope fence', () => {
+  assert.equal(lookFor('oasis_', 'Grassfield').unverified, '');
+  assert.equal(lookFor('bbarena_', 'BBArena').unverified, 'a');
+});
