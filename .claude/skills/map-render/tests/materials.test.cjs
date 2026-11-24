@@ -84,7 +84,7 @@ test('environment palettes distinguish brick, metal, crystal and themed containe
   assert.notDeepEqual(await material('clutter','canyon',''), await material('ground','canyon','.'));
 });
 
-test('rooftop fences still mark an impassable rail even where the reference omits its sprite', async () => {
+test('rooftop and hub fences are drawn, never left as bare floor', async () => {
   for (const theme of ['rooftop', 'rooftopPink']) {
     assert.notDeepEqual(await tile('fence',theme,15,0,'N'), await tile('ground',theme,15,0,'.'));
   }
