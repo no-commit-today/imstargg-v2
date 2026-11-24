@@ -33,3 +33,7 @@ test('rope fences are drawn for the tile sets with evidence', () => {
 test('the hub tile set has verified art for every element', () => {
   assert.equal(lookFor('hub_', 'Hub').unverified, '');
 });
+
+test('the coin factory tile set has verified art for every element', () => {
+  assert.equal(lookFor('coinfactory_', 'CoinFactory').unverified, '');
+});

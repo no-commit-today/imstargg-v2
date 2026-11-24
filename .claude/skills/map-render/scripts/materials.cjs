@@ -37,7 +37,6 @@ const themes = {
 };
 themes.courtyard = themes.canyon;
 themes.lagoon = themes.canyon;
-themes.workshop = themes.factory;
 
 function bushes(colors, regrowing) {
   const [light, mid, dark, base] = colors;
@@ -93,8 +92,7 @@ function rock(theme) {
       + oval(12,6.4,9.2,5.1,'#087c1e') + oval(12,6.2,4.6,2.5,'#06335b')
       + path('M3.4 19Q10 21 11 31.4q-6.2-2.2-7.6-12.4m17.2 0q-6 2.4-7.6 12.4 6-1.5 7.6-12.4','#00bc44');
   }
-  const factory = theme === 'factory' || theme === 'workshop';
-  return rect(0,0,24,36,'#88401c') + rect(2.5,2.5,19,30.9,factory ? '#b46837' : '#984925')
+  return rect(0,0,24,36,'#88401c') + rect(2.5,2.5,19,30.9,'#984925')
     + rect(2.5,2.4,19,18.9,'#a3654e') + rect(2.6,2.4,18.8,16.5,'#ec8464')
     + path('M2.6 29q9.4-8.5 18.8 0v2.5q-9.3-6.7-18.8.2Z','#75401f')
     + path('M3.7 31.4q8.6-5.1 16.8-.1-8.5-3.5-16.8.1Z','#ac684c');
@@ -206,6 +204,70 @@ function hubBarricade() {
   return art;
 }
 
+// Coin factory wall 1 is a stack of gold coins: a pale coin on top with a face in a brown ring,
+// and the rims of the coins below as lighter bands.
+function coinFactoryCoinStack() {
+  return rect(.4,.2,23.2,35.4,'#663300',9) + rect(2,10,20,24,'#dd9922',7.6) + rect(2,10,20,21.6,'#eeaa22',7.6)
+    + path('M2 20.4q10 5.4 20 0v2q-10 5.4-20 0Zm0 6.4q10 5.4 20 0v2q-10 5.4-20 0Z','#ffbb44')
+    + oval(12,10,10,8.6,'#ffcc66') + oval(12,10.4,9.2,7.6,'#eeaa33')
+    + oval(12,10.4,7,5.8,'#885522') + oval(12,10.6,5.4,4.4,'#dd9933')
+    + oval(10.2,10,1.1,1.3,'#663300') + oval(13.8,10,1.1,1.3,'#663300') + line('M10.2 12.6q1.8 1.4 3.6 0','#663300',.9)
+    + path('M4.4 8.2Q6 3.4 12 2.8q-4.6 1.4-5.8 5.6Z','#ffdd88');
+}
+
+// Coin factory wall 2 is a pale pink egg in a green rim, with a rainbow ring round a white spot
+// at its top and a mint patch low on its right.
+function coinFactoryEgg() {
+  return rect(1.2,.4,21.6,34.8,'#337755',10.4) + rect(2.6,1.8,18.8,32,'#eebbee',9.4)
+    + rect(2.6,22,18.8,11.8,'#ddbbee',6) + oval(17,27.6,3.6,4.6,'#77eeaa') + oval(6.2,21.6,2.4,3.2,'#eedd99')
+    + oval(12,10.4,7.4,7,'#ffeeff') + line('M6 11.6Q5.6 5 11.4 4.4','#8877ee',2.4)
+    + line('M5.8 13.6q.6 3.4 3.2 4.8','#66ddee',2.4) + line('M13.4 4.4q4.6.6 5 6','#ff99cc',2.4)
+    + oval(12,11,3.8,3.6,'#ffffee');
+}
+
+// The coin factory decoration wall is a navy pot holding a curled purple plant and green leaves.
+function coinFactoryPlant() {
+  return rect(.6,13.2,22.8,22.2,'#223355',2.4) + rect(2.4,14.8,19.2,12.6,'#555588',1.2)
+    + rect(4.2,16.6,15.6,9.6,'#223355') + oval(8.4,23,3.6,2.4,'#3355bb')
+    + rect(2.4,27.4,19.2,2.6,'#8888bb') + rect(2.4,30,19.2,3.6,'#555588')
+    + path('M11 24q1.4-7.6 9.6-10.4 1.4 1.4.6 3.6-3.4 5-10.2 6.8Z','#335522') + path('M12.4 22.4q2-5.6 7.4-7.8.4 1.2-.6 2.8-2.8 3.4-6.8 5Z','#66aa44')
+    + path('M13 25.6q3.6-3.8 9-2.6-.2 1.8-2.2 2.6-3.6 1.2-6.8 0Z','#447733')
+    + rect(.6,0,14.4,20.4,'#662288',5.6) + rect(2.2,1.4,11.2,17.4,'#bb55dd',4.4)
+    + rect(2.2,1.4,11.2,9.6,'#dd66ff',4.4) + rect(.6,9,7.6,3,'#662288',1.4)
+    + oval(6.6,4.4,2.6,1.6,'#ee99ff') + oval(5.6,15.4,1.8,1.2,'#ee77cc');
+}
+
+// The coin factory crate is an orange box filled with purple gems that rise above its rim.
+function coinFactoryGemBox() {
+  return rect(.6,13,22.8,22.4,'#663311',1.6) + rect(2.2,14.4,19.6,19.6,'#dd7711',.8)
+    + rect(2.2,14.4,19.6,2.2,'#ffaa66') + rect(2.2,31.4,19.6,2.6,'#cc6611')
+    + rect(5.4,22.6,13.2,7.2,'#993311',.6) + rect(6.6,24.2,10.8,4,'#cc3322')
+    + path('M.4 18.4V9.8Q.4 6 3.4 5.4 5 5.2 6 6.4 6.6 2.6 9.4 1.2L12 0l2.6 1.2q2.8 1.4 3.4 5.2 1-1.2 2.6-1 3 .6 3 4.4v8.6Z','#662288')
+    + path('M2 16.8V10.2q0-2.8 1.8-3.2 1.8-.2 2.8 2.2L7.8 5.6Q8.8 3 12 1.8q3.2 1.2 4.2 3.8l1.2 3.6q1-2.4 2.8-2.2 1.8.4 1.8 3.2v6.6Z','#aa44cc')
+    + path('M9.4 4.8Q10.6 3 12 2.6l1.6 1.4.6 5.4-2.2 1.8-2.4-1.6Z','#cc66ee') + path('M3 9.2q.8-1.4 2-.6l.4 4.2-1.8 1.4L3 12Z','#cc66ee')
+    + path('M17.6 10.4q1-2 2.4-1.6l.6 3.2-1.8 1.6Z','#9944bb')
+    + oval(11.2,5.6,.9,1.6,'#ee99ff') + oval(4.2,9.8,.7,1.1,'#ee99ff') + oval(18.8,10.6,.7,1,'#ee99ff');
+}
+
+// The coin factory barrel is a pink orb marked with a white lightning bolt, on a navy stand.
+function coinFactoryOrb() {
+  return rect(4.4,21.6,15.2,13.8,'#223355',6.4) + rect(5.8,23,12.4,10.4,'#445588',5)
+    + oval(12,24.6,6.2,2.4,'#8888bb') + oval(12,30.2,6,2.4,'#334477')
+    + oval(12,11.6,11.4,11.4,'#772255') + oval(12,11.6,9.8,9.8,'#dd55dd') + oval(12,13.8,8.8,7.4,'#cc55dd')
+    + oval(10,8,6.2,5,'#dd77ee')
+    + path('M8 6l8.4 4.8-3.6 1.4 4 4.8-9.2-4.6 3.6-1.4Z','#ffffff');
+}
+
+// The breakable coin factory prop is a lamp in its own cell: a yellow bulb, pale at its top, on a navy stand.
+function coinFactoryLamp() {
+  return rect(4,26,16,9.6,'#223355',4.8) + rect(5.4,27.2,13.2,7.2,'#445588',3.6)
+    + oval(12,28.4,6.4,1.8,'#8888bb') + oval(12,32.4,6.2,1.6,'#334477')
+    + path('M12 29Q9 25.4 6 21 4 18.2 4.2 15.2 4.8 8.2 12 8q7.2.2 7.8 7.2.2 3-1.8 5.8-3 4.4-6 8Z','#664422')
+    + path('M12 26.6Q9.4 23.6 7.2 20.2 5.8 18 6 15.4 6.4 9.8 12 9.6q5.6.2 6 5.8.2 2.6-1.2 4.8-2.2 3.4-4.8 6.4Z','#ffbb55')
+    + path('M6 15.4Q6.4 9.8 12 9.6q5.6.2 6 5.8.1 1.6-.4 2.8Q12 16.4 6.4 18.2 6 17 6 15.4Z','#eecc88')
+    + oval(9.6,12.2,1.8,1.4,'#ffeedd');
+}
+
 function cactus() {
   const art = gradient('cactusSkin', [[0,'#69c183'],[34,'#369953'],[75,'#269030'],[100,'#257928']],true)
     + oval(12,20.8,10.8,14.1,'#185c13') + oval(12,20.3,8.7,11.9,'url(#cactusSkin)')
@@ -241,6 +303,7 @@ function rooftopSeat() {
 function crate(theme) {
   if (theme === 'glacier') return hockeyCone();
   if (theme === 'rooftopPink') return hubBox();
+  if (theme === 'factory') return coinFactoryGemBox();
   if (theme === 'rooftop') return rooftopSeat();
   if (theme === 'stadiumModern') return rect(.4,.3,23.2,35.1,'#864526',4) + rect(2.3,2.2,19.4,30.5,'#e9762a',3)
     + rect(2.3,2.2,19.4,18.1,'#ffac38',3) + oval(16,8,3.2,3,'#ffd28b') + rect(3.7,27,3.2,2.8,'#aa5426') + rect(17.1,27,3.2,2.8,'#aa5426');
@@ -265,6 +328,7 @@ function rooftopDrum() {
 function barrel(theme) {
   if (theme === 'rooftop') return rooftopDrum();
   if (theme === 'rooftopPink') return hubBin();
+  if (theme === 'factory') return coinFactoryOrb();
   const wood = ['#693c14','#ad6633','#d58741','#f4a06b','#595a5a'];
   const palettes = {
     stadiumModern: ['#253366','#4554ad','#6371e3','#7e8af6','#38489b'],
@@ -306,6 +370,7 @@ function spikeTrap() {
 
 function vase(theme) {
   if (theme === 'rooftopPink') return hubBarricade();
+  if (theme === 'factory') return coinFactoryLamp();
   if (theme === 'mortuary') return candle(10.5, 5.8) + candle(2.2, 10);
   if (theme === 'mine' || theme === 'badlands') {
     return oval(12,23.5,11,10.8,'#714421') + oval(12,22.4,9.6,9.3,'#f5d9a5')
@@ -496,7 +561,13 @@ function shore(mask, inset, radius) {
   const nw=n&&w?radius:0, ne=n&&e?radius:0, se=s&&e?radius:0, sw=s&&w?radius:0;
   return `M${x+nw} ${y}H${r-ne}Q${r} ${y} ${r} ${y+ne}V${b-se}Q${r} ${b} ${r-se} ${b}H${x+sw}Q${x} ${b} ${x} ${b-sw}V${y+nw}Q${x} ${y} ${x+nw} ${y}Z`;
 }
+// Coin factory water is navy inside an orange rim with a dark brown outer line on its open sides.
+function coinFactoryWater(mask) {
+  return [['#553300',0,2.4],['#ff9922',.9,2],['#cc7711',4.4,1.4],['#002255',5.2,1.2]]
+    .map(([color, inset, radius]) => path(shore(mask, inset, radius), color)).join('');
+}
 function water(mask, theme) {
+  if (theme === 'factory') return coinFactoryWater(mask);
   const palette = ['mortuary','scrapyard'].includes(theme) ? ['#332549','#05543f','#007c52','#00b761','#00935d']
     : theme === 'neon' ? ['#222462','#880b62','#cc177b','#ea358f','#9d2799']
     : ['#89412b','#ae6044','#bb8073','#4eb9f6','#1f97df'];
@@ -538,6 +609,8 @@ function track(mask) {
 }
 
 function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, floorPatch = 0, transparent = false, floorColors) {
+  // The workshop mode theme is drawn as the coin factory.
+  if (theme === 'workshop') theme = 'factory';
   const palette = themes[theme] ?? themes.canyon;
   const floor = transparent ? '' : rect(0,0,24,24,(floorColors ?? palette.floor)[band]);
   let art='';
@@ -551,9 +624,11 @@ function terrainArt(kind, theme, mask = 15, variant = 0, symbol = '', band = 0, 
         else if (theme === 'neon') art=rock(theme)+oval(12,8,6,6.1,'#f3ab24')+oval(13,7,3.3,3.8,'#31293c');
         else if (theme === 'rooftop') art=rooftopBooth();
         else if (theme === 'rooftopPink') art=hubMailbox();
+        else if (theme === 'factory') art=coinFactoryPlant();
         else art=cactus();
       } else if (theme === 'rooftopPink') art=hubStone(symbol === 'X');
-      else if (symbol === 'X' && ['mine','factory','rooftop'].includes(theme)) art=crystals();
+      else if (theme === 'factory') art=symbol === 'X' ? coinFactoryEgg() : coinFactoryCoinStack();
+      else if (symbol === 'X' && ['mine','rooftop'].includes(theme)) art=crystals();
       else if(symbol === 'X' && theme==='temple') art=templeSkullPanel();
       else if(symbol === 'X' && theme==='arcade') art=barrel('arcade');
       else if(symbol === 'X' && theme==='scrapyard') art=rock('arcade');

@@ -272,3 +272,18 @@ test('the hub tile set is pink stone, pink boxes, navy mailboxes and bins', asyn
   assert.notEqual(art('M'), art('X'));
   assert.ok(await share('wall', 'canyon', 'M', [238, 136, 153]) < .05, 'the default wall is not pink');
 });
+
+test('the coin factory tile set is coin stacks, gem boxes, orbs and navy water', async () => {
+  const factory = (kind, symbol, colour) => share(kind, 'factory', symbol, colour);
+  assert.ok(await factory('wall', 'M', [238, 170, 34]) > .2, 'coin stack');
+  assert.ok(await factory('wall', 'X', [238, 187, 238]) > .08, 'pale egg');
+  assert.ok(await factory('wall', 'X', [238, 170, 34]) < .1, 'the egg is not gold');
+  assert.ok(await factory('wall', 'T', [34, 51, 85]) > .08, 'navy pot');
+  assert.ok(await factory('crate', 'Y', [170, 68, 204]) > .08, 'purple gems');
+  assert.ok(await factory('crate', 'Y', [221, 119, 17]) > .06, 'orange box');
+  assert.ok(await factory('barrel', 'C', [221, 85, 221]) > .08, 'pink orb');
+  assert.ok(await factory('fragile', 'B', [255, 187, 85]) > .06, 'lamp');
+  const water = await tile('water', 'factory', 0);
+  const [r, g, b] = pixel(water, 12, 12);
+  assert.ok(r < 40 && g < 70 && b > 40 && b < 110, 'navy water');
+});

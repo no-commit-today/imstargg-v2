@@ -7,7 +7,7 @@ const looks = {
   bbarena_: { style: 'stadiumModern', unverified: 'XTBa' },
   arcade_: { style: 'arcade', unverified: 'XTCa' },
   rooftop_: { style: 'rooftop', unverified: 'MXBa' },
-  coinfactory_: { style: 'factory', unverified: 'MXTYCBW' },
+  coinfactory_: { style: 'factory', unverified: '' },
   airhockey_: { style: 'glacier', unverified: 'TCB' },
 };
 
