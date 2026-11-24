@@ -31,10 +31,7 @@ class ImageService(
             imageTargetReader.requireBattleEvent(brawlStarsId)
         }
         if (type == BrawlStarsImageType.BRAWLER_PRESTIGE_ICON) {
-            imageTargetReader.requireActiveBrawler(brawlStarsId)
-            if (update.ext != "webp" || update.contentType != "image/webp") {
-                throw ResponseStatusException(HttpStatus.BAD_REQUEST, "팬 키트에서 받은 WebP 아이콘을 올려 주세요.")
-            }
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "브롤러 프레스티지 아이콘 등록은 중단되었습니다.")
         }
         val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
         imageStorageService.upload(

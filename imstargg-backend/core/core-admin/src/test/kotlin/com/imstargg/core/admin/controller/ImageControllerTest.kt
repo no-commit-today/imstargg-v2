@@ -76,55 +76,36 @@ class ImageControllerTest
         }
 
         @Test
-        fun `프레스티지 네온사인은 기존 이미지 등록부에 브롤러당 한 장 저장한다`() {
+        fun `기존 프레스티지 아이콘은 조회할 수 있지만 등록과 미등록 조회는 닫는다`() {
             val id = 16000075L
-            brawlerJpaRepository.save(BrawlerEntity(brawlStarsId = id, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN))
-            val type = "BRAWLER_PRESTIGE_ICON"
-            val webp = Base64.getDecoder().decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==")
+            val unregisteredId = 16000076L
+            val type = BrawlStarsImageType.BRAWLER_PRESTIGE_ICON
+            val key = "brawler/prestige/$id.webp"
+            val activeIds = listOf(id, unregisteredId)
+            brawlerJpaRepository.saveAll(
+                activeIds.map { BrawlerEntity(brawlStarsId = it, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN) },
+            )
+            imageJpaRepository.save(BrawlStarsImageEntity(type = type, brawlStarsId = id, storedName = key))
 
-            mockMvc.get("/images/unregistered?type=$type").andExpect {
+            mockMvc.get("/dashboard/summary").andExpect {
                 status { isOk() }
-                jsonPath("$.unregisteredBrawlStarsIds[0]") { value(id.toInt()) }
-            }
-            repeat(2) {
-                mockMvc
-                    .multipart(HttpMethod.PUT, "/images/$type/$id") {
-                        file(MockMultipartFile("file", "Mico@4x.webp", "image/webp", webp))
-                    }.andExpect { status { isOk() } }
-            }
-
-            val images = imageJpaRepository.findAllByTypeIn(listOf(BrawlStarsImageType.valueOf(type)))
-            assertThat(images.map { it.storedName }).containsExactly("brawler/prestige/$id.webp")
-            mockMvc.get("/images/unregistered?type=$type").andExpect {
-                status { isOk() }
-                jsonPath("$.registeredCount") { value(1) }
-                jsonPath("$.unregisteredBrawlStarsIds") { isEmpty() }
+                jsonPath("$.brawlerTotal") { value(2) }
+                jsonPath("$.brawlerWithImage") { value(0) }
             }
             mockMvc.get("/images?type=$type").andExpect {
                 status { isOk() }
-                jsonPath("$[0].imageUrl") { value("http://localhost:4566/imstargg-images-local/brawler/prestige/$id.webp") }
+                jsonPath("$[0].imageUrl") { value("http://localhost:4566/imstargg-images-local/$key") }
             }
-        }
-
-        @Test
-        fun `삭제된 브롤러와 배경 PNG는 프레스티지 네온사인으로 등록하지 않는다`() {
-            brawlerJpaRepository.save(
-                BrawlerEntity(brawlStarsId = 16000075L, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN)
-                    .apply { delete(Clock.systemUTC()) },
-            )
-            brawlerJpaRepository.save(
-                BrawlerEntity(brawlStarsId = 16000076L, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN),
-            )
             val webp = Base64.getDecoder().decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==")
-            mockMvc
-                .multipart(HttpMethod.PUT, "/images/BRAWLER_PRESTIGE_ICON/16000075") {
-                    file(MockMultipartFile("file", "Mico@4x.webp", "image/webp", webp))
-                }.andExpect { status { isNotFound() } }
-            mockMvc
-                .multipart(HttpMethod.PUT, "/images/BRAWLER_PRESTIGE_ICON/16000076") {
-                    file(MockMultipartFile("file", "badge.png", "image/png", byteArrayOf(1, 2, 3)))
-                }.andExpect { status { isBadRequest() } }
+            for (requestedId in activeIds) {
+                mockMvc
+                    .multipart(HttpMethod.PUT, "/images/$type/$requestedId") {
+                        file(MockMultipartFile("file", "prestige.webp", "image/webp", webp))
+                    }.andExpect { status { isBadRequest() } }
+            }
+            mockMvc.get("/images/unregistered?type=$type").andExpect { status { isBadRequest() } }
             verify(exactly = 0) { imageStorageService.upload(any(), any(), any()) }
+            assertThat(imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.storedName }).containsExactly(key)
         }
 
         @ParameterizedTest

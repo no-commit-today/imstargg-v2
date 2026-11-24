@@ -2,7 +2,10 @@ package com.imstargg.infrastructure.db.core.brawlstars
 
 enum class BrawlStarsImageType {
     BRAWLER_PORTRAIT,
+
+    // 운영 DB의 기존 이미지 행을 읽기 위해 유지한다.
     BRAWLER_PRESTIGE_ICON,
+
     STARPOWER,
     GADGET,
     GEAR,

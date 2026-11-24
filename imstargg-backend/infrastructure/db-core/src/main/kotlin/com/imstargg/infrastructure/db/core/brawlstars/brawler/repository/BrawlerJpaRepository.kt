@@ -5,6 +5,4 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface BrawlerJpaRepository : JpaRepository<BrawlerEntity, Long> {
     fun findByBrawlStarsId(brawlStarsId: Long): BrawlerEntity?
-
-    fun findAllByDeletedAtIsNull(): List<BrawlerEntity>
 }
