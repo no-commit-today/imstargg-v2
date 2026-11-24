@@ -55,6 +55,16 @@ async function bounds(art) {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
+// Draws `box` (in art units) at one pixel per unit and reads a pixel by its unit coordinates.
+async function raster(art, { left, top, width, height }) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} ${top} ${width} ${height}">${art}</svg>`;
+  const pixels = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+  return (x, y) => {
+    const start = (Math.floor(y - top) * width + Math.floor(x - left)) * 4;
+    return [...pixels.subarray(start, start + 4)];
+  };
+}
+
 // The colour at the middle of the drawing's opaque extent.
 async function centreColour(art) {
   const [left, top, right, bottom] = await bounds(art);
@@ -155,11 +165,15 @@ test('the ball follows the theme: leather by default, a white football in the ar
   assert.ok(r > 200 && g > 200 && b > 200, 'white panel');
 });
 
-test('the hockey puck is red with a gold centre, whatever the theme ball says', async () => {
-  const puck = objectArt({ kind: 'puck' }, 0, 'glacier', { ball: 'airhockey' });
-  assert.equal(objectArt({ kind: 'puck' }, 0, 'glacier', { ball: 'classic' }), puck);
-  const [r, g, b] = await centreColour(puck);
-  assert.ok(r > 180 && g > 120 && b < 110, 'gold centre');
+test('the hockey puck has a red centre, a yellow ring and a rim of red and blue', async () => {
+  const at = await raster(objectArt({ kind: 'puck' }, 0, 'glacier', { ball: 'football' }), { left: -6, top: -10, width: 36, height: 40 });
+  const [r, g, b] = at(12, 8);
+  assert.ok(r > 150 && g < 120 && b < 120, 'red centre');
+  const ring = [...Array(8)].map((_, i) => at(12 + 6 + i, 8));
+  assert.ok(ring.some(([r, g, b]) => r > 200 && g > 150 && b < 120), 'yellow ring');
+  const rim = [0, 45, 90, 135, 180, 225, 270, 315].map(d => at(Math.round(12 + 12.4 * Math.cos(d * Math.PI / 180)), Math.round(8.3 + 12.4 * Math.sin(d * Math.PI / 180))));
+  assert.ok(rim.some(([r, g, b]) => b > 150 && b > r + 40), 'a blue stretch of the rim');
+  assert.ok(rim.some(([r, g, b]) => r > 150 && r > b + 40), 'a red stretch of the rim');
 });
 
 test('each gem spawn name has its own art and an unknown name falls back to spawn_hole', async () => {
@@ -176,6 +190,19 @@ test('the net goal spans the same posts as the banner and is tinted by team', as
     assert.deepEqual((await bounds(net)).slice(0, 2).map(Math.round), (await bounds(goalBanner({ team, axis: 'horizontal', length: 6 }))).slice(0, 2).map(Math.round));
   }
   assert.notEqual(goalNet({ team: 'red', axis: 'horizontal', length: 6 }), goalNet({ team: 'blue', axis: 'horizontal', length: 6 }));
+});
+
+test('the upper football goal is seen from behind', async () => {
+  const width = 6 * 24;
+  const at = await raster(goalNet({ team: 'red', length: 6 }), { left: -12, top: 0, width: width + 24, height: 66 });
+  const red = ([r, g, b, a]) => a > 200 && r > 150 && g < 100 && b < 110;
+  const leftmost = y => { for (let x = -12; x < width / 2; x++) if (red(at(x, y))) return x; return Infinity; };
+  const opening = y => { for (let x = width / 2; x >= -12; x--) if (red(at(x, y))) return x; return -Infinity; };
+  assert.ok(opening(56) <= opening(48) - 4, 'the opening between the posts widens towards the ground');
+  assert.ok(leftmost(56) >= leftmost(8) + 2, 'the outer edge of the posts does not flare outwards');
+  assert.ok([...Array(20)].some((_, i) => red(at(width / 2, 26 + i))), 'a bar joins the posts at mid height');
+  assert.ok(![...Array(14)].some((_, i) => red(at(width / 2, 2 + i))), 'the net, not a crossbar, is at the top');
+  assert.ok(at(width / 2, 58)[3] < 130, 'below the bar only a soft shadow lies between the posts');
 });
 
 test('boss signs and bomb pickups retain their mode-specific footprint', async () => {

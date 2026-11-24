@@ -380,7 +380,7 @@ test('a football-themed 3v3 pitch draws white-netted goals in its goal areas', a
   const banner = await renderTo(brawlBall('classic'));
   const net = await renderTo(brawlBall('football'));
   assert.notDeepEqual(await rawPixels(net), await rawPixels(banner));
-  const [r, g, b] = await pixelAt(net, 10.5, 1.5);
+  const [r, g, b] = await pixelAt(net, 10.5, 0.5);              // 가로대 위의 그물
   assert.ok(r >= 200 && g >= 200 && b >= 200, `white net at the top goal centre, got ${[r, g, b]}`);
 });
 

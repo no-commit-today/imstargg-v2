@@ -104,8 +104,8 @@ function hexMesh(x, y, width, height, r, stroke) {
 }
 
 // A framed football goal with a white net, at goalBanner's origin and length.
-// The upper team's goal shows its mouth; the lower team's shows its net roof.
-// `backing` fills the mouth opaquely, so tiles behind the net (crates) never show through the mesh.
+// The upper team's goal is seen from behind; the lower team's shows its net roof.
+// `backing` fills the net opaquely, so tiles behind it (crates) never show through the mesh.
 function goalNet({ team, axis = 'horizontal', length }, backing = 'rgb(60,150,87)') {
   const width = length * 24;
   const [edge, frame, light] = team === 'blue'
@@ -125,19 +125,21 @@ function goalNet({ team, axis = 'horizontal', length }, backing = 'rgb(60,150,87
       + p(inner, 'none', edge, 1.6)
       + line(`M1.5 3.6H${width-1.5}`, light, 2.2) + line(`M-5.8 31V69M${width+5.8} 31V69`, light, 1.4);
   } else {
-    // The back net hangs between the crossbar and the ground bar; a hem marks its foot.
-    const post = x => p(`M${x-7} 6H${x+5.4}L${x+6.2} 62H${x-7.2}Z`, frame, edge, 1.4)
-      + line(`M${x-3.4} 10L${x-3.6} 57`, light, 2.4);
-    art = oval(width/2, 61, width/2 + 4, 6, '#1d2a3a', .25)
-      + box(6, 12, width - 12, 28, backing)
-      + `<g opacity=".2">${box(6, 12, width - 12, 28, '#ffffff')}</g>`
-      + hexMesh(6, 12, width - 12, 26, 6, '#f2f6ff')
-      + line(`M8 36H${width-8}`, '#f2f6ff', 3)
-      + p(`M4 11L14 15V43L5 46Z`, edge) + p(`M${width-4} 11L${width-14} 15V43L${width-5} 46Z`, edge)
-      + box(10, 38.5, width - 20, 6.4, edge, 2.6) + box(11, 39, width - 22, 3.6, frame, 1.8)
-      + post(0) + `<g transform="translate(${width} 0) scale(-1 1)">${post(0)}</g>`
-      + box(-8, 0, width + 16, 14, edge, 6) + box(-7, .8, width + 14, 11.4, frame, 5.2)
-      + line(`M-3 3.8H${width+3}`, light, 2.6);
+    // Seen from behind: thick posts taper slightly towards the ground, their legs splay apart below
+    // the bar, and the net fills the space above the bar, running off the map's upper edge.
+    const post = p('M-7.4 -2L-3.4 61.5Q-3 65.3 .8 65.3H4.5L19.5 44.5L21.5 37V15L13 -2Z', frame, edge, 1.4)
+      + p('M4 -2L11.5 46L19.5 44.5L21.5 37V15L13 -2Z', '#d23c48')
+      + line('M3.2 -2L10.8 46', edge, 1.2) + line('M-5 3L-1.2 58', light, 2);
+    // The map's upper edge cuts the goal off; nothing of it reaches the margin above the map.
+    art = `<svg x="-12" y="0" width="${width + 24}" height="70" viewBox="-12 0 ${width + 24} 70">`
+      + oval(width/2, 50, width/2 - 14, 11, '#1d2a3a', .22)
+      + box(10, 0, width - 20, 42, backing)
+      + `<g opacity=".2">${box(10, 0, width - 20, 42, '#ffffff')}</g>`
+      + `<g opacity=".3">${box(10, 0, width - 20, 16, '#0b1a3a')}</g>`
+      + hexMesh(10, 0, width - 20, 42, 6, '#f2f6ff')
+      + post + `<g transform="translate(${width} 0) scale(-1 1)">${post}</g>`
+      + box(18, 35.4, width - 36, 10.6, edge, 3.4) + box(18.6, 36, width - 37.2, 8.8, frame, 3)
+      + line(`M21 37.8H${width-21}`, light, 1.6) + '</svg>';
   }
   const transform = axis === 'horizontal' ? '' : team === 'red' ? 'rotate(90)' : 'matrix(0 1 1 0 0 0)';
   return `<g transform="${transform}">${art}</g>`;
@@ -284,15 +286,23 @@ function footballArt() {
     + patches.map(([x, y, turn]) => p(pentagon(x, y, 4.4, turn), '#232831')).join('');
 }
 
-// The hockey puck: a red rim around a gold centre, its side shown below.
+// The hockey puck: a salmon-red centre, a thin yellow ring and a rim of alternating red and blue
+// stretches, its dark side shown below.
 function puckArt() {
   const cx = 12, cy = 8.3;
+  const point = (degrees, r) => {
+    const a = degrees * Math.PI / 180;
+    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  };
+  // A quarter of the rim between radii 10 and 14.4.
+  const stretch = (from, colour) => p(`M${point(from, 14.4)}A14.4 14.4 0 0 1 ${point(from + 90, 14.4)}`
+    + `L${point(from + 90, 10)}A10 10 0 0 0 ${point(from, 10)}Z`, colour);
   return oval(12.4, cy + 8.6, 15, 9.6, '#3a302a', .24)
-    + circle(cx, cy + 2.6, 15.6, '#3b1820') + circle(cx, cy + 2.4, 14.4, '#76202d')
-    + circle(cx, cy, 15.6, '#3b1820') + circle(cx, cy, 14.4, '#c0303c')
-    + line(`M${cx-11} ${cy-3.6}a12 12 0 0 1 13.6-8.6`, '#ea6670', 2.2)
-    + circle(cx, cy + .3, 8.9, '#8a2830') + circle(cx, cy, 8.4, '#a8701c') + circle(cx, cy, 7.4, '#e0a030')
-    + oval(cx - 1.4, cy - 1.8, 4.4, 3.2, '#f4c45a');
+    + circle(cx, cy + 2.6, 15.6, '#1e1830') + circle(cx, cy + 2.4, 14.4, '#4a1c34')
+    + circle(cx, cy, 15.6, '#1e1830')
+    + [[-100, '#2d55c8'], [-10, '#c42036'], [80, '#2d55c8'], [170, '#c42036']].map(([from, colour]) => stretch(from, colour)).join('')
+    + circle(cx, cy, 10, '#f6b830') + circle(cx, cy, 8, '#d8504a')
+    + oval(cx - 1.8, cy - 2.2, 3.4, 2.2, '#de6254');
 }
 
 function ballArt(kind, ball) {
