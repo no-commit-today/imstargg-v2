@@ -410,3 +410,12 @@ test('a tile set without art is reported and still drawn', async () => {
     [{ kind: 'missing-tile-art', reason: 'No art for tile set puzzleworld_' }]);
   assert.equal(result.theme, 'canyon');
 });
+
+test('an element without verified art sends a game-data map to review, never a screenshot map', async () => {
+  const layout = { id: 8, modeId: 5, mode: 'BrawlBall', environment: 'BBArena',
+    themeArt: { tileSet: 'bbarena_', floor: [60, 150, 87], ball: 'football', goal: 'football', gemSpawn: 'retropolis_spawn_hole' },
+    rows: ['a.', '..'], legend: { a: 'rope-fence', '.': 'ground' }, objects: [], issues: [] };
+  const kinds = async sourceType => (await renderTo({ ...layout, sourceType })).issues.filter(i => i.kind === 'missing-tile-art');
+  assert.deepEqual(await kinds('game-csv'), [{ kind: 'missing-tile-art', reason: 'No verified art for a in tile set bbarena_' }]);
+  assert.deepEqual(await kinds('screenshot'), []);
+});

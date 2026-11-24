@@ -25,6 +25,9 @@ def plan_uploads(manifest, approved):
     unrendered = sorted(i for i in approved if items[i].get("status") not in ("ready", "review") or not items[i].get("file"))
     if unrendered:
         raise ValueError(f"Ids without a rendered image: {unrendered}")
+    no_art = sorted(i for i in approved if any(issue.get("kind") == "missing-tile-art" for issue in items[i].get("issues", [])))
+    if no_art:
+        raise ValueError(f"Ids without tile art: {no_art}")
     return [(i, Path(items[i]["file"])) for i in sorted(approved)]
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compare freshly rendered maps with the live ones, six per sheet, grouped by base theme.
+// Compare freshly rendered maps with the live ones, six per sheet, grouped by tile set.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,14 +11,25 @@ function classify(items, registered, hashOf) {
   return items.filter(item => item.file && ['ready', 'review'].includes(item.status)).map(item => {
     const live = registered[item.id];
     const change = !live ? 'new' : live.sha256 === hashOf(item.file) ? 'same' : 'changed';
-    return {id: item.id, name: item.name, baseTheme: item.appearance?.baseTheme ?? 'Unknown',
-      status: item.status, change, file: item.file};
+    const tileSet = item.appearance?.tileSet ?? '';
+    return {id: item.id, name: item.name, group: tileSet || 'default', tileSet, environment: item.environment,
+      status: item.status, change, file: item.file,
+      noArt: (item.issues ?? []).some(issue => issue.kind === 'missing-tile-art')};
   });
+}
+
+function themeChanges(items, previousItems) {
+  const before = new Map(previousItems.map(item => [item.id, item.environment]));
+  return items.filter(item => before.has(item.id) && before.get(item.id) !== item.environment)
+    .map(item => ({id: item.id, from: before.get(item.id), to: item.environment}));
 }
 
 function counts(changes) {
   const result = {};
-  for (const c of changes) (result[c.baseTheme] ??= {new: 0, changed: 0, same: 0})[c.change]++;
+  for (const c of changes) {
+    const group = result[c.group] ??= {new: 0, changed: 0, same: 0, noArt: 0};
+    if (c.noArt) group.noArt++; else group[c.change]++;
+  }
   return result;
 }
 
@@ -49,7 +60,7 @@ async function sheet(sharp, rows, file) {
 
 async function main() {
   const {values} = parseArgs({options: {candidate: {type: 'string'}, registered: {type: 'string'},
-    screens: {type: 'string'}, out: {type: 'string'}}});
+    screens: {type: 'string'}, previous: {type: 'string'}, out: {type: 'string'}}});
   if (!values.candidate || !values.registered || !values.out) throw new Error('--candidate, --registered and --out are required');
   const sharp = require('./sharp.cjs');
   const manifest = JSON.parse(fs.readFileSync(path.join(values.candidate, 'manifest.json'), 'utf8'));
@@ -62,9 +73,17 @@ async function main() {
   fs.mkdirSync(path.join(values.out, 'sheets'), {recursive: true});
   fs.writeFileSync(path.join(values.out, 'changes.json'), JSON.stringify(changes, null, 2) + '\n');
 
-  const byTheme = {};
-  for (const c of changes.filter(c => c.change !== 'same')) (byTheme[c.baseTheme] ??= []).push(c);
-  for (const [theme, list] of Object.entries(byTheme)) {
+  if (values.previous) {
+    const previous = JSON.parse(fs.readFileSync(values.previous, 'utf8'));
+    fs.writeFileSync(path.join(values.out, 'theme-changes.json'),
+      JSON.stringify(themeChanges(manifest.items, previous.items), null, 2) + '\n');
+  }
+
+  // Maps without tile art go to sheets/no-art so they are never mixed into maps that can be approved.
+  const bySheet = {};
+  for (const c of changes.filter(c => c.change !== 'same')) (bySheet[c.noArt ? `no-art/${c.group}` : c.group] ??= []).push(c);
+  for (const [theme, list] of Object.entries(bySheet)) {
+    fs.mkdirSync(path.dirname(path.join(values.out, 'sheets', theme)), {recursive: true});
     for (let start = 0, n = 1; start < list.length; start += PER_SHEET, n++) {
       const rows = [];
       for (const c of list.slice(start, start + PER_SHEET)) {
@@ -84,4 +103,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });
-module.exports = {classify, counts};
+module.exports = {classify, counts, themeChanges};

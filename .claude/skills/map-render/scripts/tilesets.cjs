@@ -1,18 +1,28 @@
 // The game gives every theme a tile set (TileSetPrefix). The tile set, not the theme name, picks the look.
-const styles = {
-  mine_: 'mine', hub_: 'rooftopPink', oasis_: 'stadium', bbarena_: 'stadiumModern',
-  arcade_: 'arcade', rooftop_: 'rooftop', coinfactory_: 'factory', airhockey_: 'glacier',
+// `unverified` lists the symbols whose art is not yet matched to evidence; drawing one removes it from here.
+const looks = {
+  mine_: { style: 'mine', unverified: 'a' },
+  hub_: { style: 'rooftopPink', unverified: 'MXTYCBa' },
+  oasis_: { style: 'stadium', unverified: 'X' },
+  bbarena_: { style: 'stadiumModern', unverified: 'XTBa' },
+  arcade_: { style: 'arcade', unverified: 'XTCa' },
+  rooftop_: { style: 'rooftop', unverified: 'MXBa' },
+  coinfactory_: { style: 'factory', unverified: 'MXTYCBaW' },
+  airhockey_: { style: 'glacier', unverified: 'TCBa' },
 };
 
 // Only the default tile set ('') depends on the theme: showdown themes keep wheat grass.
 function lookFor(tileSet, environment) {
-  if (tileSet === '') return { style: String(environment).includes('Showdown') ? 'badlands' : 'canyon' };
-  return Object.hasOwn(styles, tileSet) ? { style: styles[tileSet] } : null;
+  if (tileSet === '') return { style: String(environment).includes('Showdown') ? 'badlands' : 'canyon', unverified: '' };
+  return Object.hasOwn(looks, tileSet) ? { ...looks[tileSet] } : null;
 }
 
-// `symbols` (the grid's characters) is for per-tile checks added later.
+// `symbols` is the characters that occur in the grid rows.
 function missingArt(tileSet, environment, symbols) {
-  return lookFor(tileSet, environment) ? null : `No art for tile set ${tileSet}`;
+  const look = lookFor(tileSet, environment);
+  if (!look) return `No art for tile set ${tileSet}`;
+  const names = [...new Set(symbols)].filter(symbol => look.unverified.includes(symbol)).sort();
+  return names.length ? `No verified art for ${names.join(', ')} in tile set ${tileSet}` : null;
 }
 
 module.exports = { lookFor, missingArt };

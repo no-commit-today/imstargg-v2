@@ -22,6 +22,15 @@ class PlanTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan_uploads(MANIFEST, bad)
 
+    def test_an_approved_map_without_tile_art_stops_the_whole_run(self):
+        manifest = {"items": [
+            {"id": 1, "status": "ready", "file": "event/map/1.webp", "issues": []},
+            {"id": 2, "status": "review", "file": "review/event/map/2.webp",
+             "issues": [{"kind": "missing-tile-art", "reason": "No art for tile set puzzleworld_"}]}]}
+        with self.assertRaisesRegex(ValueError, r"Ids without tile art: \[2\]"):
+            plan_uploads(manifest, [1, 2])
+        self.assertEqual(plan_uploads(manifest, [1]), [(1, Path("event/map/1.webp"))])
+
 
 class MissingFilesTest(unittest.TestCase):
     def test_missing_files_are_reported_by_id(self):

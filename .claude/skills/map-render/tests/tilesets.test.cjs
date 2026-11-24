@@ -18,3 +18,9 @@ test('a tile set without art is not guessed', () => {
   assert.equal(missingArt('puzzleworld_', 'PuzzleWorld', 'M.F'), 'No art for tile set puzzleworld_');
   assert.equal(missingArt('', 'Default', 'MXTYCFBa'), null);
 });
+
+test('elements not yet matched to evidence are named in character order', () => {
+  assert.equal(missingArt('airhockey_', 'AirHockey', 'TB.M'), 'No verified art for B, T in tile set airhockey_');
+  assert.equal(missingArt('airhockey_', 'AirHockey', 'MXYF.'), null);
+  assert.equal(lookFor('', 'Default').unverified, '');
+});
