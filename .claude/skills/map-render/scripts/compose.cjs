@@ -340,8 +340,14 @@ function render(L, atlas, scene, { canvas, ox = 0, oy = 0, unitX = 20, unitY = 2
       const V = cmd.v.map(([x, y, u, v]) => [
         ox + (m[0] * x + m[2] * y + m[4]) * kx, oy + (m[1] * x + m[3] * y + m[5]) * ky, u * aw, v * ah,
       ]);
+      // Only a colour transform counts as overflow: texels whose rgb exceeds their alpha (texture compression
+      // error) overflow without one and are drawn the same way, but are not counted.
+      const transformed = cmd.mul[0] !== 1 || cmd.mul[1] !== 1 || cmd.mul[2] !== 1 || cmd.add.some((c) => c !== 0);
       // Vertices form a triangle strip: (i, i+1, i+2).
-      for (let i = 0; i + 2 < V.length; i++) fact.ctOverflowPx += drawTriangle(V[i], V[i + 1], V[i + 2], cmd.mul, cmd.add, blend);
+      for (let i = 0; i + 2 < V.length; i++) {
+        const overflow = drawTriangle(V[i], V[i + 1], V[i + 2], cmd.mul, cmd.add, blend);
+        if (transformed) fact.ctOverflowPx += overflow;
+      }
     }
     return fact;
   });

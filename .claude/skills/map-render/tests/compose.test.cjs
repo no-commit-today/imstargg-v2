@@ -120,8 +120,25 @@ test('fragments are not clamped to 255·a', () => {
   const L = library({ glow: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))], color: [255, 255, 255, 255, 255, 0, 0] } });
   const { canvas, items } = render(L, atlas, scene(1, 1, [item('glow')]), { canvas: newCanvas(20, 20) });
   near(pixel(canvas, 7, 7), [102, 0, 0, 0.2], 'glow');
+  // The overflow comes from the colour transform's add, so it is counted.
   assert.ok(items[0].ctOverflowPx > 0);
   assert.equal(items[0].ctOverflowPx, 400);
+});
+
+test('texture-only overflow without a colour transform is not counted', () => {
+  // A texel whose rgb exceeds its alpha (texture compression error), drawn with no colour transform and
+  // with an alpha-only one: src.r = 60 > 255·a, still drawn unclamped, but neither counts as overflow.
+  const atlas = atlasOf([60, 0, 0, 51]);
+  const L = library({
+    plain: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))] },
+    faded: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))], color: [255, 255, 255, 127.5, 0, 0, 0] },
+  });
+  const plain = render(L, atlas, scene(1, 1, [item('plain')]), { canvas: newCanvas(20, 20) });
+  near(pixel(plain.canvas, 7, 7), [60, 0, 0, 0.2], 'plain');
+  assert.equal(plain.items[0].ctOverflowPx, 0);
+  const faded = render(L, atlas, scene(1, 1, [item('faded')]), { canvas: newCanvas(20, 20) });
+  near(pixel(faded.canvas, 7, 7), [30, 0, 0, 0.1], 'faded');
+  assert.equal(faded.items[0].ctOverflowPx, 0);
 });
 
 test('canvas channels clamp to 0..255 after each operation', () => {
