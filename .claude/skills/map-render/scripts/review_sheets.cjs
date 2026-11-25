@@ -16,9 +16,11 @@ const ZOOM = 3; // crop pixels per render pixel
 const CROP = 7; // most cells along a side of a crop, without the PAD around them
 const PAD = 1;
 const GAP = 3; // most cells between two cells of one crop
-const PIECES = 3; // most crops of a map
+const PIECES = 3; // crops of a map
+const MOST_PIECES = 12; // crops of a card that needs more to show every letter
 const REPRESENTATIVES = 3; // maps of a card
-const WHOLE = 540; // largest height of the picture of a whole map
+const WHOLE = 480; // largest height of the picture of a whole map
+const WHOLE_MAP = new Set(['goal_pos_ambiguous']); // causes about where the goals are, away from the cells they hit
 const THUMB = 240; // height of a gallery picture
 const ENCODERS = 8; // gallery pictures encoded at once
 const OBJECTS = new Set(['object', 'goal']); // item kinds whose art is far larger than, or away from, their cell
@@ -77,6 +79,18 @@ function groupCauses(manifest, rules) {
     };
   });
   return cards.sort((a, b) => (b.tier === 'global') - (a.tier === 'global') || b.maps.length - a.maps.length || (a.key < b.key ? -1 : 1));
+}
+
+// Card -> what tells it apart from the other cards of its label and group, '' when it is the only one.
+function cardHints(cards) {
+  const alike = Map.groupBy(cards, ({ label, group }) => `${label}|${group}`);
+  return new Map([...alike.values()].flatMap((twins) => {
+    const field = ['name', 'base', 'missing', 'use', 'code'].find((name) => {
+      const values = twins.map(({ decision }) => decision?.[name]);
+      return values.every((value) => typeof value === 'string') && new Set(values).size === twins.length;
+    });
+    return twins.map((card) => [card, twins.length === 1 ? '' : field ? card.decision[field] : card.fingerprint ?? '']);
+  }));
 }
 
 // The entries an approval of every card would add to approvals.json, without their dates.
@@ -187,9 +201,9 @@ function cellGroups(cells) {
 }
 
 // [x0, y0, x1, y1] in cells: the box of the cells and PAD cells around it. Cells further apart than CROP are cut to the
-// window that holds the most of their rim (cells beside a cell of the w×h grid that is not one of them): the middle of
-// a sea shows nothing.
-function cropBox(cells, w, h) {
+// window that holds the most parts of wanted (cell key -> parts) and then the most of the cells' rim (cells beside a cell
+// of the w×h grid that is not one of them): the middle of a sea shows nothing.
+function cropBox(cells, w, h, wanted = new Map()) {
   const boxOf = (list) => {
     const [xs, ys] = [list.map(([x]) => x), list.map(([, y]) => y)];
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs) + 1, Math.max(...ys) + 1];
@@ -198,18 +212,41 @@ function cropBox(cells, w, h) {
   if (box[2] - box[0] > CROP || box[3] - box[1] > CROP) {
     const own = new Set(cells.map(cellKey));
     const open = ([x, y]) => x >= 0 && y >= 0 && x < w && y < h && !own.has(cellKey([x, y]));
-    const rim = cells.filter(([x, y]) => [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].some(open));
-    const counted = rim.length ? rim : cells;
-    let best = [];
+    const isRim = ([x, y]) => [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].some(open);
+    const rim = cells.filter((cell) => isRim(cell) || wanted.has(cellKey(cell)));
+    const counted = (rim.length ? rim : cells).map((cell) => ({ cell, parts: wanted.get(cellKey(cell)) ?? [] }));
+    let best = { parts: 0, held: [] };
     for (let y = box[1]; y <= Math.max(box[1], box[3] - CROP); y++) {
       for (let x = box[0]; x <= Math.max(box[0], box[2] - CROP); x++) {
-        const held = counted.filter(([cx, cy]) => cx >= x && cx < x + CROP && cy >= y && cy < y + CROP);
-        if (held.length > best.length) best = held;
+        const held = counted.filter(({ cell: [cx, cy] }) => cx >= x && cx < x + CROP && cy >= y && cy < y + CROP);
+        const parts = new Set(held.flatMap((entry) => entry.parts)).size;
+        if (parts > best.parts || (parts === best.parts && held.length > best.held.length)) best = { parts, held };
       }
     }
-    box = boxOf(best);
+    box = boxOf(best.held.map(({ cell }) => cell));
   }
   return [box[0] - PAD, box[1] - PAD, box[2] + PAD, box[3] + PAD];
+}
+
+// The letter (or metadata key) of a part that draws nothing.
+const letterOf = ({ decision: { codes, key } }) => (codes ? codes.join(' ') : key);
+const lettersOf = (parts) => [...new Set([...parts].map(letterOf))].sort();
+
+// Cell key -> the parts of a card of several parts whose hits hold the cell.
+function partsAt(card, hits) {
+  const parts = new Map();
+  if (card.parts.length === 1) return parts;
+  for (const part of card.parts) {
+    for (const cell of hitCells(hits, [part.key])) parts.set(cellKey(cell), [...parts.get(cellKey(cell)) ?? [], part]);
+  }
+  return parts;
+}
+
+// The parts with a cell in the box.
+function partsIn([x0, y0, x1, y1], parts) {
+  const found = new Set();
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) for (const part of parts.get(cellKey([x, y])) ?? []) found.add(part);
+  return found;
 }
 
 // Path around the cells, in pixels of the image area.
@@ -366,6 +403,11 @@ function measure(drawing, cards, items) {
       const around = withReach(touched);
       const objects = reach(scene.items.filter(({ kind }) => OBJECTS.has(kind)));
       const look = { own: cells, focus: around, marks: withReach(objects), differing: null };
+      if (WHOLE_MAP.has(card.cause)) {
+        const goals = scene.items.filter(({ kind }) => kind === 'goal');
+        const reached = touchedCells(drawing.L, goals, goals.map(({ x, y }) => [x, y]));
+        Object.assign(look, { focus: [], marks: distinct([...reached.values()].flat()) });
+      }
       if (other) {
         base ??= drawing.draw(scene);
         const apart = (list, options) => differing(base, other.canvas, scene, { ox, oy, cells: list, ...options });
@@ -383,28 +425,72 @@ function measure(drawing, cards, items) {
   return found;
 }
 
-// The maps that represent a card: where the alternative differs when it does anywhere, never one that is not shown.
-// Maps of one name are mostly one layout in other modes, so another name comes first.
-function choose(card, found, shown, screenIds, names) {
+// {maps: [{id, boxes}], missing}: the maps that represent a card and the boxes to crop of each, and the parts that no box
+// shows. Maps where the alternative differs when it does anywhere, never one that is not shown. Maps of one name are
+// mostly one layout in other modes, so another name comes first. A card of several parts takes maps and groups with parts
+// not shown yet first, and more boxes than PIECES a map when it needs them.
+function choose(card, found, shown, screenIds, items) {
   const maps = card.maps.filter((id) => shown.has(id));
   const apart = maps.filter((id) => found.get(id).differing > 0);
   const scenes = new Map((apart.length ? apart : maps).map((id) => [id, { hits: [{ ...card.parts[0], cells: found.get(id).own }] }]));
-  const ranked = representatives(card, scenes, screenIds, scenes.size);
-  const nameOf = (id) => names.get(id) ?? id;
-  const first = ranked.filter((id, k) => ranked.findIndex((other) => nameOf(other) === nameOf(id)) === k);
-  return [...first, ...ranked.filter((id) => !first.includes(id))].slice(0, REPRESENTATIVES);
+  const byCells = representatives(card, scenes, screenIds, scenes.size);
+  const nameOf = (id) => items.get(id).name ?? id;
+  const first = byCells.filter((id, k) => byCells.findIndex((other) => nameOf(other) === nameOf(id)) === k);
+  const ranked = [...first, ...byCells.filter((id) => !first.includes(id))];
+
+  const parts = new Map(ranked.map((id) => [id, partsAt(card, items.get(id).hits)]));
+  const unseen = new Set(card.parts.length > 1 ? card.parts : []);
+  const open = (list) => [...list].filter((part) => unseen.has(part)).length;
+  const most = (list, score) => list.reduce((best, entry) => (best === undefined || score(entry) > score(best) ? entry : best), undefined);
+
+  const chosen = [];
+  const reachable = new Set(unseen);
+  while (chosen.length < Math.min(REPRESENTATIVES, ranked.length)) {
+    const held = (id) => new Set([...parts.get(id).values()].flat());
+    const next = most(ranked.filter((id) => !chosen.includes(id)), (id) => [...held(id)].filter((part) => reachable.has(part)).length);
+    chosen.push(next);
+    for (const part of held(next)) reachable.delete(part);
+  }
+
+  const groups = new Map();
+  const groupsOf = (id) => {
+    if (!groups.has(id)) groups.set(id, cellGroups(found.get(id).focus).map((cells) => ({ cells, used: false })));
+    return groups.get(id);
+  };
+  const boxes = new Map(chosen.map((id) => [id, []]));
+  // Adds the best box of the map: the one with the most parts not shown yet, of an unused group when there are none.
+  const add = (id) => {
+    const wanted = new Map([...parts.get(id)].map(([key, list]) => [key, list.filter((part) => unseen.has(part))]).filter(([, list]) => list.length));
+    const options = groupsOf(id).map((group) => {
+      const box = cropBox(group.cells, items.get(id).w, items.get(id).h, wanted);
+      return { group, box, gain: open(partsIn(box, parts.get(id))) };
+    }).filter(({ group, gain }) => gain > 0 || !group.used);
+    const best = most(options, ({ gain }) => gain);
+    if (!best) return 0;
+    best.group.used = true;
+    boxes.set(id, [...boxes.get(id) ?? [], best.box]);
+    for (const part of partsIn(best.box, parts.get(id))) unseen.delete(part);
+    return best.gain;
+  };
+  for (const id of chosen) for (let k = 0; k < PIECES; k++) add(id);
+  const count = () => [...boxes.values()].flat().length;
+  for (const id of [...chosen, ...ranked.filter((other) => !chosen.includes(other))]) {
+    while (count() < MOST_PIECES && open(new Set([...parts.get(id).values()].flat())) && add(id));
+  }
+  return { maps: [...boxes].map(([id, list]) => ({ id, boxes: list })), missing: [...unseen] };
 }
 
-// The pictures of a card on one map: {item, pieces: [{panels, size, path}], blocked}, one piece per group of cells, the
-// whole map when there are no cells.
-async function pictureMap(drawing, card, number, item, { focus, marks }, screens) {
+// The pictures of a card on one map: {item, pieces: [{panels, size, path, letters, texts}], blocked, skipped}, one piece
+// per box, the whole map without boxes. letters are those of the parts in the piece, texts where each of them stands.
+async function pictureMap(drawing, card, number, item, { marks }, boxes, screens) {
   const scene = drawing.scene(item);
   const { margin, image: [W, H] } = fieldBox(drawing.format, scene.w, scene.h);
   const other = drawing.alternative(card, item, scene, hitCells(item.hits, card.keys));
   const drawings = [{ kind: 'candidate', label: '후보', rgba: toRGBA8(drawing.draw(scene)) }];
   if (other) drawings.push({ kind: 'alternative', label: '대안', rgba: toRGBA8(other.canvas) });
-  const areas = cellGroups(focus).slice(0, PIECES).map((cells) => {
-    const [x0, y0, x1, y1] = cropBox(cells, scene.w, scene.h);
+  const parts = partsAt(card, item.hits);
+  const ofMap = screens.filter(({ entry, image }) => image && entry.event === item.id);
+  const areas = boxes.map(([x0, y0, x1, y1]) => {
     const [left, top] = [Math.max(0, margin.left + x0 * UNIT), Math.max(0, margin.top + y0 * UNIT)];
     return { left, top, width: Math.min(W, margin.left + x1 * UNIT) - left, height: Math.min(H, margin.top + y1 * UNIT) - top };
   });
@@ -419,52 +505,44 @@ async function pictureMap(drawing, card, number, item, { focus, marks }, screens
       panels.push({ kind, label, image: await save(kind, picked) });
     }
     const box = [area.left - margin.left, area.top - margin.top, area.left + area.width - margin.left, area.top + area.height - margin.top].map((px) => px / UNIT);
-    for (const { entry, image } of screens.filter((screen) => screen.image && screen.entry.event === item.id)) {
+    for (const { entry, image } of ofMap.filter(({ sameData }) => sameData)) {
       const piece = drawing.raw(screenPiece(image, entry.calib, box, width, height), width, height);
       panels.push({ kind: 'screen', label: `화면 ${entry.screen}`, image: await save(`screen${entry.screen}`, piece) });
     }
-    pieces.push({ panels, size: [area.width, area.height], path: outline(marks, area, margin) });
+    const texts = [...parts].map(([key, list]) => {
+      const [x, y] = key.split(',').map((value) => Number(value) * UNIT + UNIT / 2);
+      return { x: margin.left + x - area.left, y: margin.top + y - area.top, text: lettersOf(list).join(' ') };
+    }).filter(({ x, y }) => x > 0 && y > 0 && x < area.width && y < area.height);
+    pieces.push({ panels, size: [area.width, area.height], path: outline(marks, area, margin), letters: boxes.length ? lettersOf(partsIn(boxes[index], parts)) : [], texts });
   }
-  return { item, pieces, blocked: card.alternativesBlocked[item.id] ?? null };
+  const skipped = ofMap.filter(({ sameData }) => !sameData).map(({ entry }) => `화면 ${entry.screen} 은 ${dataVersion(entry)}이라 견주지 않음`);
+  return { item, pieces, blocked: card.alternativesBlocked[item.id] ?? null, skipped };
 }
 
-// Every listed screen as {entry, image, problem}.
-async function loadScreens(sharp, file, assets) {
+// The game version a screen shows: that of its data, the game's own while that data is not public.
+const dataVersion = ({ data, gameVersion }) => data?.version ?? gameVersion;
+
+// Every listed screen as {entry, image, problem, sameData}: sameData when the run draws the data the screen shows.
+async function loadScreens(sharp, file, assets, version) {
   const screens = [];
   for (const entry of readJson(file).screens) {
     const source = path.resolve(assets, entry.file);
     const bytes = fs.existsSync(source) ? fs.readFileSync(source) : null;
     const problem = !bytes ? '화면 파일이 없음' : sha256(bytes) !== entry.sha256 ? '화면 파일이 기록과 다름' : null;
-    screens.push({ entry, problem, image: problem ? null : await readScreen(sharp, bytes) });
+    screens.push({ entry, problem, image: problem ? null : await readScreen(sharp, bytes), sameData: entry.data?.version === version });
   }
   return screens;
 }
 
 // The render of a screen's map and the same area of the screen: the field and up to PAD cells around it. The render is
-// the run's image, for a map outside the run its screen scene.
-async function pictureScreen(drawing, { entry, image }, items) {
+// the run's image, for a map outside the run its screen scene; a screen of other data has none.
+async function pictureScreen(drawing, { entry, image, sameData }, items) {
   const item = items.get(entry.event);
   const file = path.join(drawing.run, 'screen-scenes', entry.data?.version ?? '', `${entry.event}.json`);
-  let pipeline;
-  let field;
-  let name;
-  if (item?.file) {
-    ({ field, name } = item);
-    pipeline = drawing.sharp(fs.readFileSync(path.join(drawing.run, item.file)));
-  } else if (fs.existsSync(file)) {
-    const scene = readJson(file);
-    ({ name } = scene);
-    try { // a screen of another game version can hold names the run's library no longer has
-      const canvas = drawing.draw(scene);
-      pipeline = drawing.raw(toRGBA8(canvas), canvas.W, canvas.H);
-    } catch (error) {
-      return { name, undrawn: `장면을 그릴 수 없음: ${error.message}` };
-    }
-    ({ field } = fieldBox(drawing.format, scene.w, scene.h));
-  } else {
-    return { name: item?.name, undrawn: '장면 없음' };
-  }
-  const { width: W, height: H } = await pipeline.metadata();
+  const inRun = sameData && item?.file;
+  const scene = !inRun && fs.existsSync(file) ? readJson(file) : null;
+  if (!inRun && !scene) return { name: item?.name, undrawn: '장면 없음' };
+  const { field, image: [W, H] } = inRun ? { field: item.field, image: [item.width, item.height] } : fieldBox(drawing.format, scene.w, scene.h);
   const [left, top, width, height] = field;
   const area = { left: Math.max(0, left - PAD * UNIT), top: Math.max(0, top - PAD * UNIT) };
   area.width = Math.min(W, left + width + PAD * UNIT) - area.left;
@@ -472,9 +550,10 @@ async function pictureScreen(drawing, { entry, image }, items) {
   const box = [area.left - left, area.top - top, area.left + area.width - left, area.top + area.height - top].map((px) => px / UNIT);
   const { px, py } = entry.calib;
   const [pieceW, pieceH] = [Math.round((box[2] - box[0]) * px), Math.round((box[3] - box[1]) * py)];
+  const render = () => (inRun ? drawing.sharp(fs.readFileSync(path.join(drawing.run, item.file))) : drawing.raw(toRGBA8(drawing.draw(scene)), W, H));
   return {
-    name,
-    render: await drawing.save(`screen-${entry.screen}-render.webp`, pipeline.extract(area), { lossless: true }),
+    name: (scene ?? item).name,
+    render: sameData && await drawing.save(`screen-${entry.screen}-render.webp`, render().extract(area), { lossless: true }),
     screen: image && await drawing.save(`screen-${entry.screen}.webp`,
       drawing.raw(screenPiece(image, entry.calib, box, pieceW, pieceH), pieceW, pieceH), { lossless: true }),
   };
@@ -539,9 +618,11 @@ figure{margin:12px 0 0}figcaption{margin-bottom:4px}
 .panel span{display:block;font-size:12px;color:var(--dim)}
 .shot{position:relative;display:inline-block;background:repeating-conic-gradient(#8b929c 0 25%,#9aa1ab 0 50%) 0 0/16px 16px}
 .shot img{display:block;max-width:100%;height:auto}
-.shot svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--mark);pointer-events:none}
+.shot svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--mark);filter:drop-shadow(0 0 1px #fff);pointer-events:none}
 .shot:hover svg{display:none}
 .shot path{stroke-width:2;vector-effect:non-scaling-stroke}
+.shot text{fill:var(--mark);stroke:none;font:bold 9px sans-serif;text-anchor:middle;dominant-baseline:central}
+.letters{font-size:12px}
 details{margin-top:8px}summary{cursor:pointer;color:var(--dim)}
 .rest{margin:20px 0}.rest>summary{font-size:15px;color:var(--text)}
 .list{columns:16em;margin:6px 0;padding:0;list-style:none;font-size:12px}
@@ -561,22 +642,22 @@ function cardStats(card, found) {
   };
 }
 
-function cardMarkup({ card, number, stats, maps }, names) {
+function cardMarkup({ card, number, stats, maps, missing, hint }, names) {
   const { differing: count, differingMaps, blocked } = stats;
-  const letter = ({ decision: { codes, key } }) => (codes ? codes.join(' ') : key);
   return html`
 <article class="card" id="card-${number}" data-key="${card.key}" data-differing="${count ?? ''}" data-differing-maps="${differingMaps}">
-<div class="head"><h3>${card.label}</h3>${groupName(card.group) && html`<span class="chip">${groupName(card.group)}</span>`}<span class="chip ${card.grade}">${GRADES[card.grade]}</span>${card.blocks && (card.approved ? html`<span class="chip confirmed">승인됨</span>` : null)}<span class="dim">${card.cause}</span></div>
+<div class="head"><h3>${card.label}</h3>${groupName(card.group) && html`<span class="chip">${groupName(card.group)}</span>`}${hint && html`<span class="chip">${hint}</span>`}<span class="chip ${card.grade}">${GRADES[card.grade]}</span>${card.blocks && (card.approved ? html`<span class="chip confirmed">승인됨</span>` : null)}<span class="dim">${card.cause}</span></div>
 <div class="facts"><span>맵 ${card.maps.length}</span><span>이것만 ${card.onlyBlocker.length}</span><span>걸린 칸 ${card.cells}</span><span>${count === null
     ? (blocked ? '' : '대안 없음') : `갈리는 칸 ${count} (맵 ${differingMaps})`}</span>${blocked > 0 && html`<span class="warn">대안을 그릴 수 없는 맵 ${blocked}</span>`}</div>
 <div>후보: ${card.candidate}</div>${card.alternativeDescription && html`<div>대안: ${card.alternativeDescription}</div>`}
 ${card.parts.length === 1 ? html`<code>${JSON.stringify(card.decision)}</code>` : html`<table><thead><tr><th>기호</th><th>맵</th><th>결정</th></tr></thead><tbody>${card.parts.map((part) => html`
-<tr><td>${letter(part)}</td><td>${part.maps.length}</td><td><code>${JSON.stringify(part.decision)}</code>${part.approved && ' 승인됨'}</td></tr>`)}</tbody></table>`}
-${maps.length ? html`<div class="maps">${maps.map(({ item, pieces, blocked: reasons, link }) => html`
-<figure class="map" data-id="${item.id}"><figcaption>${linked(link, title(item))} <span class="dim">${item.mode} · ${item.theme}</span></figcaption><div class="pieces">${pieces.map(({ panels, size, path: line }) => html`
-<div class="panels">${panels.map(({ kind, label, image }) => html`
-<div class="panel" data-kind="${kind}"><div class="shot">${picture(image)}${line && html`<svg viewBox="0 0 ${size[0]} ${size[1]}" preserveAspectRatio="none"><path d="${line}"/></svg>`}</div><span>${label}</span></div>`)}</div>`)}${reasons && html`
-<div class="warn">대안을 그릴 수 없음: ${reasons.join(', ')}</div>`}</div></figure>`)}</div>` : html`<p class="dim">바뀐 맵 없음</p>`}
+<tr><td>${letterOf(part)}</td><td>${part.maps.length}</td><td><code>${JSON.stringify(part.decision)}</code>${part.approved && ' 승인됨'}</td></tr>`)}</tbody></table>`}
+${missing.length > 0 && html`<div class="warn">조각 없음: ${lettersOf(missing).join(', ')}</div>`}
+${maps.length ? html`<div class="maps">${maps.map(({ item, pieces, blocked: reasons, skipped, link }) => html`
+<figure class="map" data-id="${item.id}"><figcaption>${linked(link, title(item))} <span class="dim">${item.mode} · ${item.theme}</span></figcaption><div class="pieces">${pieces.map(({ panels, size, path: line, letters, texts }) => html`
+<div><div class="panels">${panels.map(({ kind, label, image }) => html`
+<div class="panel" data-kind="${kind}"><div class="shot">${picture(image)}${line && html`<svg viewBox="0 0 ${size[0]} ${size[1]}" preserveAspectRatio="none"><path d="${line}"/>${texts.map(({ x, y, text }) => html`<text x="${x}" y="${y}">${text}</text>`)}</svg>`}</div><span>${label}</span></div>`)}</div>${letters.length > 0 && html`<div class="letters">${letters.join(' ')}</div>`}</div>`)}${reasons && html`
+<div class="warn">대안을 그릴 수 없음: ${reasons.join(', ')}</div>`}</div>${skipped.map((note) => html`<div class="dim">${note}</div>`)}</figure>`)}</div>` : html`<p class="dim">바뀐 맵 없음</p>`}
 <details><summary>근거</summary><p>${card.basis}</p><p>푸는 화면: ${card.resolveBy}</p></details>
 <details><summary>맵 목록</summary><ul class="list">${card.maps.map((id) => html`<li>${title({ id, name: names.get(id) })}</li>`)}</ul></details>
 </article>`;
@@ -587,21 +668,21 @@ function cardsMarkup(cards, names) {
   const open = cards.filter(({ card }) => card.blocks && !card.approved);
   const rest = [['승인됨', cards.filter(({ card }) => card.blocks && card.approved)], ['막지 않음', cards.filter(({ card }) => !card.blocks)]];
   return html`
-${open.length > 1 && html`<table class="index"><thead><tr><th>원인</th><th>묶음</th><th>등급</th><th>맵</th><th>이것만</th><th>갈리는 칸</th></tr></thead><tbody>${open.map(({ card, number, stats }) => html`
-<tr><td><a href="#card-${number}">${card.label}</a></td><td>${groupName(card.group)}</td><td>${GRADES[card.grade]}</td><td class="number">${card.maps.length}</td><td class="number">${card.onlyBlocker.length}</td><td class="number">${stats.differing ?? '대안 없음'}</td></tr>`)}</tbody></table>`}
+${open.length > 1 && html`<table class="index"><thead><tr><th>원인</th><th>묶음</th><th>등급</th><th>맵</th><th>이것만</th><th>갈리는 칸</th></tr></thead><tbody>${open.map(({ card, number, stats, hint }) => html`
+<tr><td><a href="#card-${number}">${card.label}</a>${hint && html` <span class="dim">${hint}</span>`}</td><td>${groupName(card.group)}</td><td>${GRADES[card.grade]}</td><td class="number">${card.maps.length}</td><td class="number">${card.onlyBlocker.length}</td><td class="number">${stats.differing ?? (stats.blocked ? '대안을 그릴 수 없음' : '대안 없음')}</td></tr>`)}</tbody></table>`}
 ${open.map((entry) => cardMarkup(entry, names))}
 ${rest.map(([name, list]) => list.length > 0 && html`<details class="rest"><summary>${name} ${list.length}</summary>${list.map((entry) => cardMarkup(entry, names))}</details>`)}`;
 }
 
-function screenMarkup({ entry, problem, render: drawn, screen, undrawn, result, registered, name, version }) {
+function screenMarkup({ entry, problem, sameData, render: drawn, screen, undrawn, result, registered, name }) {
   const [state, word] = result?.passed === true ? ['passed', '통과'] : result?.passed === false ? ['failed', '실패'] : ['', result ? '기준 없음' : '대조 안 함'];
   return html`
 <article class="card" data-screen="${entry.screen}">
-<div class="head"><h3>화면 ${entry.screen}</h3><span>${title({ id: entry.event, name })}</span>${!registered && html`<span class="chip">등록 전</span>`}${entry.data?.version !== version && html`<span class="chip">${entry.data?.version ?? entry.gameVersion}</span>`}</div>
-<div class="facts"><span>맵 평균 ${result?.mapMean ?? '-'}</span><span>기준 ${entry.baseline?.mapMean ?? '-'}</span><span class="chip ${state}">${word}</span>${problem && html`<span class="warn">${problem}</span>`}</div>
+<div class="head"><h3>화면 ${entry.screen}</h3><span>${title({ id: entry.event, name })}</span>${!registered && html`<span class="chip">등록 전</span>`}</div>
+<div class="facts"><span>맵 평균 ${result?.mapMean ?? '-'}</span>${sameData ? html`<span>기준 ${entry.baseline?.mapMean ?? '-'}</span>` : html`<span class="warn">${dataVersion(entry)} ${entry.data ? '데이터로 잰 값' : '데이터 없음'}</span>`}${(sameData || state === 'failed') && html`<span class="chip ${state}">${word}</span>`}${problem && html`<span class="warn">${problem}</span>`}</div>
 ${result?.reasons.map((reason) => html`<div class="warn">${reason}</div>`)}
-${drawn ? html`<div class="panels side"><div class="panel"><div class="shot">${picture(drawn)}</div><span>렌더</span></div>${screen && html`<div class="panel"><div class="shot">${picture(screen)}</div><span>화면</span></div>`}</div>` : html`<p class="warn">${undrawn}</p>`}
-${result?.worst?.length > 0 && html`<details><summary>차이가 큰 칸</summary><ul class="list">${result.worst.map(({ cell, error, names }) => html`<li>${cellKey(cell)} ${error} ${names.join(', ')}</li>`)}</ul></details>`}
+${undrawn ? html`<p class="warn">${undrawn}</p>` : html`<div class="panels side">${[[drawn, '렌더'], [screen, '화면']].map(([image, label]) => image && html`<div class="panel"><div class="shot">${picture(image)}</div><span>${label}</span></div>`)}</div>`}
+${sameData && result?.worst?.length > 0 && html`<details><summary>차이가 큰 칸</summary><ul class="list">${result.worst.map(({ cell, error, names }) => html`<li>${cellKey(cell)} ${error} ${names.join(', ')}</li>`)}</ul></details>`}
 </article>`;
 }
 
@@ -665,7 +746,7 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
   const rules = readJson(references, 'rules.json').causes;
   const changedSince = ['rules', 'approvals'].filter((what) => sha256(fs.readFileSync(path.join(references, `${what}.json`))) !== manifest[what].sha256);
   const version = manifest.provenance.gameVersion;
-  const loaded = await loadScreens(sharp, screensFile, assets);
+  const loaded = await loadScreens(sharp, screensFile, assets, version);
   const drawing = new Drawing(sharp, {
     run, out, L: loadLibrary(library), atlas: await loadAtlas(sharp, atlas, manifest.library.atlasRgbaSha256), format: readJson(references, 'output-format.json'),
   });
@@ -677,26 +758,28 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
   const shown = new Set(drawn.filter(({ change }) => !changedOnly || !change || change.changed).map(({ id }) => id));
   const copied = full ? copyImages(run, out, manifest.items.filter(({ id, kept }) => shown.has(id) || kept)) : new Map();
   const fullOf = ({ id }) => copied.get(id) ?? null;
-  const screenIds = new Set(loaded.filter(({ image }) => image).map(({ entry }) => entry.event));
+  const screenIds = new Set(loaded.filter(({ image, sameData }) => image && sameData).map(({ entry }) => entry.event));
 
   const grouped = groupCauses(manifest, rules);
   const found = measure(drawing, grouped, drawn);
+  const hints = cardHints(grouped);
   const cards = [];
   for (const [index, card] of grouped.entries()) {
     const number = String(index + 1).padStart(3, '0');
     const looks = found.get(card);
+    const plan = choose(card, looks, shown, screenIds, items);
     const maps = [];
-    for (const id of choose(card, looks, shown, screenIds, names)) {
-      maps.push({ ...await pictureMap(drawing, card, number, items.get(id), looks.get(id), loaded), link: fullOf({ id }) });
+    for (const { id, boxes } of plan.maps) {
+      maps.push({ ...await pictureMap(drawing, card, number, items.get(id), looks.get(id), boxes, loaded), link: fullOf({ id }) });
     }
-    cards.push({ card, number, stats: cardStats(card, looks), maps });
+    cards.push({ card, number, stats: cardStats(card, looks), maps, missing: plan.missing, hint: hints.get(card) });
   }
 
   const regression = manifest.checks.screenRegression?.screens ?? {};
   const screens = [];
   for (const screen of loaded) {
     screens.push({
-      ...screen, ...await pictureScreen(drawing, screen, items), result: regression[screen.entry.screen] ?? null, version,
+      ...screen, ...await pictureScreen(drawing, screen, items), result: regression[screen.entry.screen] ?? null,
       registered: Object.hasOwn(registered, screen.entry.event),
     });
   }
@@ -712,7 +795,7 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
   const requests = screenshotRequests(grouped, active.scenes);
   const covered = new Set(requests.flatMap(({ covers }) => covers));
   const draft = approvalsDraft(grouped);
-  const labels = new Map(grouped.flatMap((card) => card.parts.map(({ key }) => [key, `${card.label} ${groupName(card.group)}`.trim()])));
+  const labels = new Map(grouped.flatMap((card) => card.parts.map(({ key }) => [key, [card.label, groupName(card.group), hints.get(card)].filter(Boolean).join(' ')])));
   const summary = {
     statuses: manifest.summary,
     blockedMaps: blockedMaps(manifest, rules),

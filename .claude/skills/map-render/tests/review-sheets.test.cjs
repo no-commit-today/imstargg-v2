@@ -37,8 +37,9 @@ const RULES = {
   glow: rule('inferred-no-screen', 'element', { render: 'blend8' }, { label: '더하기 합성' }),
   clip: rule('inferred', 'element', { render: 'clip_right' }, { label: '오른쪽 잘림' }),
   quiet: rule('inferred', 'element', null, { label: '조용한 원인' }),
+  goal_pos_ambiguous: rule('unknown', 'element', null, { label: '골대 위치' }),
 };
-const BLOCKING = new Set(['order', 'mid', 'marks', 'glow']);
+const BLOCKING = new Set(['order', 'mid', 'marks', 'glow', 'goal_pos_ambiguous']);
 
 // Each name is a clip of one frame that draws one command with one blend mode.
 function library(entries) {
@@ -88,7 +89,7 @@ function draw(scene, alternative = null) {
 function drawn(id, hits = [], extra = {}) {
   return {
     id, name: `맵 ${id}`, modeId: 0, mode: 'GemGrab', map: 'M', theme: 'T', prefix: 'hub_', w: 6, h: 5, disabled: false,
-    status: 'review', file: `review/event/map/${id}.webp`, scene: `scenes/${id}.json`, field: [10, 12, 120, 100], hits,
+    status: 'review', file: `review/event/map/${id}.webp`, scene: `scenes/${id}.json`, field: [10, 12, 120, 100], width: 138, height: 121, hits,
     blockingHits: [], blocked: [], change: null, kept: null, ...extra,
   };
 }
@@ -195,8 +196,11 @@ function page(out, summary) {
     const src = [...(figure ?? '').matchAll(new RegExp(`data-kind="${kind}".*?src="([^"]+)"`, 'gs'))][piece]?.[1];
     return src ? pixels(src) : null;
   };
+  // [map, letters] of every piece of a merged card.
+  const letters = (key) => [...(card(key) ?? '').matchAll(/<figure class="map" data-id="(\d+)".*?<\/figure>/gs)]
+    .flatMap(([figure, id]) => [...figure.matchAll(/<div class="letters">([^<]*)<\/div>/g)].map(([, text]) => [Number(id), text]));
   return {
-    out, html, summary, section, card, pictures, pixels, picture, readJson,
+    out, html, summary, section, card, pictures, pixels, picture, letters, readJson,
     keys: parts('article', 'data-key').map(([, name]) => name.replaceAll('&quot;', '"')),
     gallery: parts('figure', 'data-change').map(([text, change]) => ({ id: Number(text.match(/data-id="(\d+)"/)[1]), change, text })),
     screens: Object.fromEntries(parts('article', 'data-screen').map(([text, number]) => [number, text])),
@@ -326,6 +330,19 @@ test('a crop holds the box of the cells and one cell around it, at most seven ce
   assert.deepEqual(cropBox([[-1, 0], [20, 5], [21, 5], [21, 6]], 21, 33), [19, 4, 23, 8]);
 });
 
+test('a crop goes to the window with the most wanted parts before the most cells', () => {
+  const line = Array.from({ length: 30 }, (_, k) => [k, 0]);
+  const wanted = new Map([['25,0', ['a']], ['26,0', ['a']], ['29,0', ['b']]]);
+  assert.deepEqual(cropBox(line, 40, 5), [-1, -1, 8, 2]);
+  assert.deepEqual(cropBox(line, 40, 5, wanted), [22, -1, 31, 2]);
+  assert.deepEqual(cropBox(line, 40, 5, new Map([['10,0', ['a', 'b']], ['29,0', ['c']]])), [3, -1, 12, 2]);
+  const often = new Map([['0,0', ['a']], ['1,0', ['a']], ['2,0', ['a']], ['20,0', ['b']], ['21,0', ['c']]]);
+  assert.deepEqual(cropBox(line, 40, 5, often), [14, -1, 23, 2]); // two parts, not three cells
+  // A wanted cell in the middle of a region, away from its rim.
+  const region = Array.from({ length: 19 * 20 }, (_, k) => [k % 19, Math.floor(k / 19)]);
+  assert.deepEqual(cropBox(region, 20, 20, new Map([['5,5', ['a']]])), [4, 4, 7, 7]);
+});
+
 test('a crop of a large region shows its rim', () => {
   const region = (w, h, inside) => Array.from({ length: w * h }, (_, k) => [k % w, Math.floor(k / w)]).filter(([x, y]) => inside(x, y));
   // A sea around an island at 14..16, 14..16: the edge of the map is no rim.
@@ -362,6 +379,82 @@ test('every group of hit cells of a map is a piece of its own, three at most', a
   assert.deepEqual(sizes, [[240, 180], [180, 240], [180, 180]]);
   assert.deepEqual(await centre('screen', 2), [9, 9, 9, 255]);
   assert.equal((built.card(keyOf(marks)).match(/<path d="/g) ?? []).length, 6);
+});
+
+// A merged card: letters[code] are its cells on one map.
+const codes = (letters) => Object.entries(letters).map(([code, cells]) => hit('marks', 'Arena', cells, { draw: 'none', codes: [code] }));
+const tallMap = (id, letters, extra = {}) => drawn(id, codes(letters), { h: 40, field: [10, 12, 120, 800], ...extra });
+const tallScene = (id) => makeScene(id, [item('wall', 0, 0)], { h: 40, floor: Array(40).fill('000000') });
+
+test('a merged card shows every letter: groups with a letter not shown yet come first', async (t) => {
+  // The groups of 4 are larger than the one of 8.
+  const items = [tallMap(1, { 4: [[0, 0], [1, 0], [0, 10], [1, 10], [0, 20], [1, 20]], 8: [[3, 38]] })];
+  const { build } = await workspace(t, makeManifest(items), [tallScene(1)]);
+  const built = await build();
+  assert.deepEqual(built.letters('marks|Arena'), [[1, '4'], [1, '8'], [1, '4']]);
+  assert.doesNotMatch(built.card('marks|Arena'), /조각 없음/);
+  // The outline says which letter each cell holds.
+  assert.deepEqual([...built.card('marks|Arena').matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(([, text]) => text), ['4', '4', '8', '4', '4']);
+  assert.match(built.card('marks|Arena'), /<text x="30" y="30">8<\/text>/);
+});
+
+test('a letter outside the window of its group gets a piece of its own', async (t) => {
+  const line = Array.from({ length: 36 }, (_, k) => [2, k]);
+  const items = [tallMap(1, { '-': line.slice(1, 35), '>': [[2, 0]], '<': [[2, 35]] })];
+  const { build } = await workspace(t, makeManifest(items), [tallScene(1)]);
+  const built = await build();
+  assert.deepEqual(built.letters('marks|Arena'), [[1, '- &gt;'], [1, '- &lt;']]);
+});
+
+test('a map with a letter the others lack represents a merged card', async (t) => {
+  const items = [1, 2, 3, 4].map((id) => tallMap(id, { 4: [[0, 0], [0, 10], [0, 20], [0, 30]] }));
+  items.push(tallMap(5, { 9: [[0, 5]] }));
+  const { build } = await workspace(t, makeManifest(items), [1, 2, 3, 4, 5].map(tallScene));
+  const built = await build();
+  assert.deepEqual([...new Set(built.letters('marks|Arena').map(([id]) => id))], [1, 5, 2]);
+  assert.deepEqual(built.letters('marks|Arena').filter(([id]) => id === 5), [[5, '9']]);
+});
+
+test('a merged card has more pieces until every letter is shown, twelve at most, and says which are not', async (t) => {
+  const spots = Array.from({ length: 16 }, (_, k) => [k % 2 ? 5 : 0, 5 * Math.floor(k / 2)]);
+  const named = (n) => Object.fromEntries(spots.slice(0, n).map((cell, k) => [String.fromCharCode(97 + k), [cell]]));
+  const shown = async (items) => (await (await workspace(t, makeManifest(items), items.map(({ id }) => tallScene(id)))).build());
+  const eleven = await shown([tallMap(1, named(11))]);
+  assert.deepEqual(eleven.letters('marks|Arena').map(([, text]) => text).sort(), [...'abcdefghijk']);
+  assert.doesNotMatch(eleven.card('marks|Arena'), /조각 없음/);
+  const fourteen = await shown([tallMap(1, named(14))]);
+  const texts = fourteen.letters('marks|Arena').map(([, text]) => text);
+  assert.equal(texts.length, 12);
+  const left = [...'abcdefghijklmn'].filter((letter) => !texts.includes(letter));
+  assert.match(fourteen.card('marks|Arena'), new RegExp(`조각 없음: ${left.join(', ')}<`));
+  // A fourth map when no other holds the letter.
+  const maps = [1, 2, 3].map((id) => tallMap(id, { a: [[0, 0]], [String(id)]: [[0, 10]] }));
+  const many = await shown([...maps, tallMap(4, { a: [[0, 0]], z: [[0, 30]] }, {})]);
+  assert.deepEqual([...new Set(many.letters('marks|Arena').map(([, text]) => text))].sort(), ['1', '2', '3', 'a', 'z']);
+});
+
+test('a letter of maps that are not shown is named', async (t) => {
+  const items = [tallMap(1, { 4: [[0, 0]] }), tallMap(2, { 8: [[0, 0]] }, { change: { changed: false } })];
+  const { build } = await workspace(t, makeManifest(items), [1, 2].map(tallScene));
+  assert.match((await build({ changedOnly: true })).card('marks|Arena'), /조각 없음: 8</);
+  assert.doesNotMatch((await build()).card('marks|Arena'), /조각 없음/);
+});
+
+test('a goal position is shown on the whole map with the goals outlined', async (t) => {
+  const goals = hit('goal_pos_ambiguous', '1', [[5, 2], [5, 36]]);
+  const goal = (y) => ({ ...item('wall', 1, y), m: [2, 0, 0, 1, 20, 20 * y], kind: 'goal' }); // reaches cells 1 and 2
+  const floor = Array(40).fill('000000');
+  const { build } = await workspace(t, makeManifest([drawn(1, [goals], { h: 40, field: [10, 12, 120, 800] })]),
+    [makeScene(1, [goal(1), goal(37), { ...item('post', 3, 20), kind: 'object' }], { h: 40, floor })]);
+  const built = await build();
+  const whole = await built.picture(keyOf(goals), 1, 'candidate');
+  assert.deepEqual([whole.width, whole.height], [81, 480]);
+  assert.equal(await built.picture(keyOf(goals), 1, 'candidate', 1), null);
+  const square = (x, y) => [`M${10 + 20 * x} ${12 + 20 * y}H`, `M${10 + 20 * x} ${32 + 20 * y}H`];
+  const path = built.card(keyOf(goals)).match(/<path d="([^"]+)"/)[1];
+  for (const line of [...square(1, 1), ...square(2, 1), ...square(1, 37), ...square(2, 37)]) assert.ok(path.includes(line), line);
+  for (const line of [...square(5, 2), ...square(3, 20)]) assert.ok(!path.includes(line), line);
+  assert.match(built.card(keyOf(goals)), /viewBox="0 0 138 821"/);
 });
 
 test('both goals of a map are shown', async (t) => {
@@ -536,7 +629,7 @@ test('pictures of large maps are reduced', async (t) => {
   const { build } = await workspace(t, makeManifest([drawn(1, [settled], { h: 40, field: [10, 12, 120, 800] })]), [scene]);
   const built = await build();
   const whole = await built.picture(keyOf(settled), 1, 'candidate');
-  assert.deepEqual([whole.width, whole.height], [91, 540]);
+  assert.deepEqual([whole.width, whole.height], [81, 480]);
   const thumb = await built.pixels(built.pictures(built.gallery[0].text)[0]);
   assert.deepEqual([thumb.width, thumb.height], [40, 240]);
 });
@@ -592,21 +685,25 @@ test('every screen in screens.json appears side by side', async (t) => {
   const calib = { ox: 10.3, oy: 15.3, px: 10, py: 20 };
   const manifest = makeManifest([drawn(1, [])], { checks: { screenRegression: { passed: false, screens: {
     15: { mapMean: 0.32, passed: true, reasons: [], worst: [{ cell: [3, 4], error: 5.8, names: ['wall'] }] },
+    24: { mapMean: 0.44, passed: true, reasons: [], worst: [{ cell: [3, 4], error: 5.8, names: ['wall'] }] },
+    25: { mapMean: 2.5, passed: false, reasons: ['worse than before'], worst: [] },
     21: { mapMean: 1.5, passed: false, reasons: ['map mean is above'], worst: [] },
   } } } });
   const { build, write } = await workspace(t, manifest, [scene], {
     flat: { 1: [1, 2, 3, 255] }, // the run's own image, unlike what its scene draws
-    others: { 'screen-scenes/70.648/50.json': outside, 'screen-scenes/69.230/52.json': makeScene(52, [item('gone', 1, 1)]) },
+    others: { 'screen-scenes/70.648/50.json': outside, 'screen-scenes/69.230/1.json': makeScene(1, [item('gone', 1, 1)]) },
     screens: [
       { screen: 15, event: 1, calib, image: striped, baseline: { mapMean: 0.3 } },
       { screen: 21, event: 50, calib, image: striped, baseline: { mapMean: 1.4 } },
       { screen: 22, event: 50, calib, image: striped, missing: true },
       { screen: 23, event: 51, calib, image: striped, data: { version: '71.1', commit: 'd' } },
-      { screen: 24, event: 52, calib, image: striped, data: { version: '69.230', commit: 'e' } },
+      { screen: 24, event: 1, calib, image: striped, data: { version: '69.230', commit: 'e' }, baseline: { mapMean: 0.4 } },
+      { screen: 25, event: 1, calib, image: striped, data: { version: '69.230', commit: 'e' } },
+      { screen: 26, event: 1, calib, image: striped, data: null, gameVersion: '72.1' },
     ],
   });
   let built = await build();
-  assert.deepEqual(Object.keys(built.screens), ['15', '21', '22', '23', '24']);
+  assert.deepEqual(Object.keys(built.screens), ['15', '21', '22', '23', '24', '25', '26']);
   const [render15, screen15] = built.pictures(built.screens[15]);
   assert.deepEqual((await built.pixels(render15)).at(30, 30), [1, 2, 3, 255]);
   const piece = await built.pixels(screen15);
@@ -623,8 +720,17 @@ test('every screen in screens.json appears side by side', async (t) => {
   assert.match(built.screens[22], /화면 파일이 없음/);
   assert.equal(built.pictures(built.screens[22]).length, 1);
   assert.match(built.screens[23], /장면 없음/);
-  assert.match(built.screens[23], /71\.1/);
-  assert.match(built.screens[24], /장면을 그릴 수 없음: Item 0 \(gone\) is not in the library/);
+  assert.match(built.screens[23], /71\.1 데이터로 잰 값/);
+  // A screen of other data is not put beside this run's drawing, of which it says nothing.
+  assert.match(built.screens[24], /맵 평균 0\.44.*69\.230 데이터로 잰 값/s);
+  assert.doesNotMatch(built.screens[24], /기준|통과|실패|차이가 큰 칸|렌더/);
+  const [only, ...more] = built.pictures(built.screens[24]);
+  assert.deepEqual([only, more], ['img/screen-24.webp', []]);
+  assert.deepEqual((await built.pixels(only)).at(0, 30), [5, 33, 0, 255]);
+  assert.match(built.screens[25], /맵 평균 2\.5.*69\.230 데이터로 잰 값.*실패.*worse than before/s);
+  assert.match(built.screens[26], /72\.1 데이터 없음/);
+  assert.deepEqual(built.pictures(built.screens[26]), []);
+  assert.doesNotMatch(built.screens[15], /데이터로 잰 값/);
   const document = JSON.parse(fs.readFileSync(path.join(path.dirname(built.out), 'screens.json')));
   document.screens[0].sha256 = '0'.repeat(64);
   write('screens.json', document);
@@ -644,6 +750,24 @@ test('a card of a map with a screen shows the piece of the screen that the crop 
   assert.deepEqual(piece.at(0, 0), [20, 17, 7, 255]); // cell 1,1
   assert.deepEqual(piece.at(179, 179), [49, 52, 7, 255]); // the last pixel of cell 3,3
   assert.match(built.card(keyOf(mid)), /화면 15/);
+  assert.doesNotMatch(built.card(keyOf(mid)), /견주지 않음/);
+});
+
+test('a screen of other data is not shown on a card and gives its map no priority', async (t) => {
+  const mid = hit('mid', 'hub_', [[2, 2]]);
+  const items = [drawn(1, [hit('mid', 'hub_', [[2, 2], [2, 3]])]), drawn(2, [mid])];
+  const image = { width: 80, height: 70, data: Buffer.alloc(80 * 70 * 3) };
+  const screen = (extra) => ({ event: 2, calib: { ox: 10, oy: 5, px: 10, py: 12 }, image, ...extra });
+  const { build } = await workspace(t, makeManifest(items), [1, 2].map((id) => makeScene(id, [item('wall', 2, 2)])), {
+    screens: [screen({ screen: 15, data: { version: '69.230', commit: 'e' } }), screen({ screen: 16, data: null, gameVersion: '72.1' })],
+  });
+  const built = await build();
+  const card = built.card(keyOf(mid));
+  assert.deepEqual([...card.matchAll(/<figure class="map" data-id="(\d+)"/g)].map(([, id]) => Number(id)), [1, 2]);
+  assert.equal(await built.picture(keyOf(mid), 2, 'screen'), null);
+  assert.match(card, /화면 15 은 69\.230이라 견주지 않음/);
+  assert.match(card, /화면 16 은 72\.1이라 견주지 않음/);
+  assert.deepEqual(fs.readdirSync(path.join(built.out, 'img')).filter((name) => /^card-.*screen/.test(name)), []);
 });
 
 // ---- gallery
@@ -755,7 +879,7 @@ test('an unregistered active map that covers more keys is requested first', () =
 });
 
 test('the requests read the active scenes, leave blocked ones out and say how many', async (t) => {
-  const [mid, marks, glow, rare] = [hit('mid', 'hub_', [[1, 1]]), hit('marks', 'Arena', [[1, 1]]), hit('glow', 'hub_', [[1, 1]]), hit('marks', 'Rare', [[1, 1]])];
+  const [mid, marks, glow, rare] = [hit('mid', 'hub_', [[1, 1]]), hit('marks', 'Arena', [[1, 1]]), hit('glow', 'hub_', [[1, 1]]), hit('marks', 'Rare', [[1, 1]], { draw: 'none', codes: ['y'] })];
   const rareToo = hit('marks', 'Rare', [[2, 1]], { draw: 'none', codes: ['x'] }); // a page lists a cause and group once
   const items = [drawn(1, [mid, marks, glow, rare, rareToo], { disabled: true }), drawn(2, [glow]), drawn(3, [marks], { status: 'blocked', file: null, scene: null, blocked: [{ kind: 'x', reason: 'y' }] })];
   const active = (id, hits, extra = {}) => ({ [`active-scenes/${id}.json`]: makeScene(id, [], { hits, ...extra }) });
@@ -850,6 +974,40 @@ test('the page puts what must be decided first and reads offline', async (t) => 
   assert.deepEqual(bare.pictures(bare.html), built.pictures(built.html));
 });
 
+test('cards of one label and group are told apart in the index and the requests', async (t) => {
+  const of = (cause, group, decision) => hit(cause, group, [[1, 1]], decision);
+  const hits = [
+    of('mid', 'hub_', { base: 'fence_tile', use: 'mid_1' }), of('mid', 'hub_', { base: 'indestructible_fence_tile', use: 'mid_1' }),
+    of('mid', 'mine_', { base: 'fence_tile', use: 'mid_1' }),
+    of('glow', 'hub_', { name: 'spawn_hole', offset: [0, 0] }), of('glow', 'hub_', { name: 'mine_spawn_hole', offset: [0, 0] }),
+    of('order', '*', { rule: 'a' }), of('order', '*', { rule: 'b' }),
+    of('quiet', '*', { name: 'same', base: 'one' }), of('quiet', '*', { name: 'same', base: 'two' }),
+  ];
+  const { build } = await workspace(t, makeManifest([drawn(1, hits)]), [makeScene(1, [item('wall', 1, 1)])]);
+  const built = await build();
+  const index = built.section('causes').match(/<table class="index">.*?<\/table>/s)[0];
+  const rows = [...index.matchAll(/<tr><td><a href="#card-\d+">([^<]*)<\/a>( <span class="dim">([^<]*)<\/span>)?<\/td><td>([^<]*)</g)].map(([, label, , hint, group]) => [label, group, hint]);
+  assert.deepEqual(rows.sort(), [
+    ['더하기 합성', 'hub_', 'mine_spawn_hole'], ['더하기 합성', 'hub_', 'spawn_hole'],
+    ['울타리 조각', 'hub_', 'fence_tile'], ['울타리 조각', 'hub_', 'indestructible_fence_tile'], ['울타리 조각', 'mine_', undefined],
+  ]);
+  const requests = built.section('requests');
+  for (const label of ['울타리 조각 hub_ fence_tile', '울타리 조각 hub_ indestructible_fence_tile', '울타리 조각 mine_', '더하기 합성 hub_ spawn_hole']) {
+    assert.ok(requests.includes(`<div>${label}</div>`), label);
+  }
+  for (const one of hits.slice(5, 7)) assert.ok(requests.includes(`<div>층 순서 ${one.fingerprint}</div>`)); // nothing else tells these apart
+  assert.match(built.card(keyOf(hits[0])), /<span class="chip">fence_tile<\/span>/);
+  assert.match(built.card(keyOf(hits[8])), /<span class="chip">two<\/span>/);
+});
+
+test('the index says when no alternative of a card could be drawn', async (t) => {
+  const [mid, marks] = [hit('mid', 'hub_', [[1, 1]]), hit('marks', 'Arena', [[1, 1]])];
+  const manifest = makeManifest([drawn(1, [mid, marks])], { alternativesBlocked: { mid: { 1: ['Gone'] } } });
+  const { build } = await workspace(t, manifest, [makeScene(1, [item('wall', 1, 1)])]);
+  const index = (await build()).section('causes').match(/<table class="index">.*?<\/table>/s)[0];
+  assert.match(index, /울타리 조각.*?>대안을 그릴 수 없음<.*?모드 표식.*?>대안 없음<|모드 표식.*?>대안 없음<.*?울타리 조각.*?>대안을 그릴 수 없음</s);
+});
+
 test('a merged card lists every letter with its maps', async (t) => {
   const letter = (code, cells) => hit('marks', 'Arena', cells, { draw: 'none', codes: [code] });
   const meta = hit('quiet', '*', [[0, 0]], { draw: 'none', key: 't' });
@@ -859,6 +1017,8 @@ test('a merged card lists every letter with its maps', async (t) => {
   assert.match(built.card('marks|Arena'), /&lt;<\/td><td>2<.*8<\/td><td>1</s);
   assert.match(built.card('marks|Arena'), /맵 3<.*걸린 칸 5/s);
   assert.match(built.card(keyOf(meta)), /\{&quot;draw&quot;:&quot;none&quot;,&quot;key&quot;:&quot;t&quot;\}/);
+  assert.deepEqual(built.letters(keyOf(meta)), []);
+  assert.doesNotMatch(built.card(keyOf(meta)), /<text/);
   // The crop of map 1 holds the cells of both letters.
   assert.equal((await built.picture('marks|Arena', 1, 'candidate')).width, 5 * 60);
 });
