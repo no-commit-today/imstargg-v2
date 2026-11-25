@@ -912,7 +912,7 @@ class ObjectiveTest(unittest.TestCase):
 
     def test_a_tile_set_without_any_own_name_blocks_the_map(self):
         result = build(rows=["M"], prefix="p_", names={"wall1_mid_1", "pp_wall1_mid_1"}, own=False)
-        self.assertEqual([b["kind"] for b in result["blocked"]], ["missing-art"])
+        self.assertEqual([(b["kind"], b["tileSet"]) for b in result["blocked"]], [("missing-art", "p_")])
         self.assertIn("p_", result["blocked"][0]["reason"])
         self.assertEqual(build(rows=["M"], prefix="p_", names={"wall1_mid_1", "p_crate_mid_1"}, own=False)["blocked"], [])
         self.assertEqual(build(rows=["M"], prefix="", names={"wall1_mid_1"}, own=False)["blocked"], [])
@@ -1558,6 +1558,11 @@ class CommandTest(unittest.TestCase):
             with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()) as message:
                 drawn("--alternative", "blend8")
             self.assertIn("water_edge_lr", message.getvalue())
+            with self.assertRaises(SystemExit) as stopped:  # an id the data does not have: one line, no traceback
+                scene.main(["scene", "--data", str(folder / "data"), "--library", str(folder / "library.json"),
+                            "--id", "15999999", "--out", str(folder / "other.json")])
+            self.assertEqual(stopped.exception.code, "Missing from the game data: 15999999")
+            self.assertFalse((folder / "other.json").exists())
 
 
 def pictures():

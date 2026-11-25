@@ -7,7 +7,6 @@ import filecmp
 import hashlib
 import json
 import math
-import re
 import shutil
 import subprocess
 import sys
@@ -25,12 +24,14 @@ from rules import REFERENCES, blocks, load_rules
 from scene import add_hit, build_scene, event_from_data, library_index
 
 SCRIPTS = Path(__file__).resolve().parent
+SKILL = SCRIPTS.parent
 RULES, APPROVALS = REFERENCES / "rules.json", REFERENCES / "approvals.json"
 OUTPUT_FORMAT, SCREENS = REFERENCES / "output-format.json", REFERENCES / "screens.json"
 STATUSES = ("ready", "review", "blocked", "waiting-data")
 SCREEN_FIELDS = frozenset({"screen", "file", "sha256", "data", "event", "calib", "baseline"})
 INPUT_ERRORS = (LookupError, ValueError, TypeError)  # what one map's broken rows raise; they stop only that map
-OVERFLOW = re.compile(r"Item \d+ \(.*\) overflows the \d+x\d+ format margin on ")  # render.cjs's error
+OVERFLOW = "overflow-beyond-format"  # the kind render.cjs gives an error of art past the format's margin
+INVENTORY_KEYS = ("id", "modeId", "mapName")
 # Reply field -> the cause its items hit and the decision the renderer took.
 RENDER_CAUSES = {"beyondRight": ("clip_right", {"clip": "none"}), "beyondBottom": ("clip_bottom", {"clip": "none"}),
                  "ctOverflow": ("ct_clamp", {"fragmentClamp": "none"}), "blend8": ("blend8", {"blend8": "additive"})}
@@ -85,12 +86,35 @@ def publish(stage, out):
         raise FileExistsError(f"Output already exists with different content. Choose a new --out directory: {out}")
 
 
+def code_state(folder: Path = SKILL) -> dict:
+    """{"tree", "dirty"} of the skill folder: its git tree at HEAD and whether the folder differs from it.
+
+    A folder git cannot read is recorded as {"tree": None, "dirty": True}, which no upload accepts.
+    """
+    def git(*args):
+        return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, check=True).stdout
+    try:
+        tree, status = git("rev-parse", "HEAD:./").strip(), git("status", "--porcelain", "--", ".")
+    except (OSError, subprocess.CalledProcessError):
+        return {"tree": None, "dirty": True}
+    return {"tree": tree, "dirty": bool(status.strip())}
+
+
 def load_by_id(path):
+    """Event id -> row of an inventory: a list of {id, modeId, mapName}; ValueError naming the file otherwise."""
+    rows = read_json(path)
+    shape = f"{path} is not an inventory (a list of {{id, modeId, mapName}})"
+    if not isinstance(rows, list):
+        raise ValueError(f"{shape}: it holds a {type(rows).__name__}")
     result = {}
-    for row in read_json(path):
+    for number, row in enumerate(rows):
+        if not isinstance(row, dict) or set(INVENTORY_KEYS) - row.keys():
+            raise ValueError(f"{shape}: row {number} is {json.dumps(row)[:80]}")
         event_id = row["id"]
+        if row["modeId"] is None and type(event_id) is int:
+            raise ValueError(f"{path}: modeId of {event_id} is null; its mode is not known")
         if type(event_id) is not int or event_id <= 0 or event_id in result or type(row["modeId"]) is not int:
-            raise ValueError(f"Invalid or duplicate event ID/mode: {event_id}")
+            raise ValueError(f"{path}: Invalid or duplicate event ID/mode: {event_id}")
         result[event_id] = row
     return result
 
@@ -99,7 +123,10 @@ class Previous:
     """The run to compare with, or no run (path None)."""
 
     def __init__(self, path: Path | None):
-        items = read_json(path)["items"] if path else []
+        document = read_json(path) if path else {"items": []}
+        items = document.get("items") if isinstance(document, dict) else None
+        if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+            raise ValueError(f"{path} is not the manifest of a run: it has no list of items")
         if any("baseline" not in item for item in items):
             raise ValueError(f"{path} is not the manifest of a run with baselines")
         self.root = path.resolve().parent if path else None
@@ -159,9 +186,9 @@ def run_renderer(jobs: list[dict], work: Path, *, library: Path, atlas: Path, at
     return replies
 
 
-def render_failure(error: str) -> dict:
-    """The blocked entry of a renderer error."""
-    return {"kind": "overflow-beyond-format" if OVERFLOW.match(error) else "render-error", "reason": error}
+def render_failure(reply: dict) -> dict:
+    """The blocked entry of a renderer reply with an error: the kind it carries, or render-error."""
+    return {"kind": OVERFLOW if reply.get("kind") == OVERFLOW else "render-error", "reason": reply["error"]}
 
 
 def render_hits(scene: dict, reply: dict) -> list[dict]:
@@ -201,6 +228,9 @@ def live_checks(scenes: dict, replies: dict, blocked: dict, rules: dict, index: 
     for event_id, entries in blocked.items():
         for entry in entries:
             if entry["kind"] == "missing-art" and event_id not in kept:
+                if entry.get("tileSet"):  # the whole set is gone: no code or name to give
+                    failures.append(f"{event_id}: missing-art, tile set {entry['tileSet']!r}: {entry['reason']}")
+                    continue
                 where = entry.get("column") or f"code {entry['code']!r}"
                 failures.append(f"{event_id}: missing-art, {where}, {entry['name']!r}: {entry['reason']}")
     for cause, rule in rules.items():
@@ -208,7 +238,7 @@ def live_checks(scenes: dict, replies: dict, blocked: dict, rules: dict, index: 
         if missing:
             failures.append(f"rules.json {cause}: names not in the library: {', '.join(missing)}")
     for event_id, reply in replies.items():
-        if "error" in reply and render_failure(reply["error"])["kind"] == "overflow-beyond-format":
+        if "error" in reply and render_failure(reply)["kind"] == OVERFLOW:
             failures.append(f"{event_id}: {reply['error']}")
     return {"passed": not failures, "failures": failures}
 
@@ -372,8 +402,10 @@ def prepare(run, event):
     item["scene"] = f"scenes/{event_id}.json"
     run.scenes[event_id] = {"names": scene["names"]}
     job = run.jobs[event_id] = {"scene": str(run.stage / item["scene"]), "output": str(run.work / f"{event_id}.webp")}
-    if run.previous.drawn(event_id):
-        job["previous"] = str(run.previous.drawn(event_id))
+    if drawn := run.previous.drawn(event_id):
+        if not drawn.is_file():  # the previous run is broken, not this map
+            raise ValueError(f"The previous run's image of {event_id} is missing: {drawn}")
+        job["previous"] = str(drawn)
     return item
 
 
@@ -382,7 +414,7 @@ def settle(run, item, reply):
     if reply is not None:
         scene = read_json(run.stage / item["scene"])
         if "error" in reply:
-            scene["blocked"].append(render_failure(reply["error"]))
+            scene["blocked"].append(render_failure(reply))
         else:
             scene["hits"] += render_hits(scene, reply)
         describe(item, scene)
@@ -404,9 +436,11 @@ def set_baseline(run, item):
     """Choose the scene the next run checks the map against: the last one that was ready.
 
     A map that is not ready hands the previous baseline on, however it was stopped; without one it starts from its own
-    scene.
+    scene. A rebased map accepts its own scene, so one that ends without a scene hands the previous baseline on too.
     """
     source = run.baseline(item["id"])
+    if source is None and item["scene"] is None:
+        source = run.previous.baseline(item["id"])
     if item["status"] == "ready" or source is None:
         item["baseline"] = item["scene"]
         return
@@ -496,6 +530,21 @@ def run_screens(version: str, scenes: Path, numbers: list[int], *, library: Path
     return screens
 
 
+def held_reason(entry: dict, cells: dict) -> str:
+    """Why a screen was not compared: no public data, or which of its two baselines it lacks."""
+    if entry["data"] is None:
+        return "its game version has no public data yet"
+    missing = [name for name, gone in (("baseline", entry["baseline"] is None),
+                                       ("cell baseline", str(entry["screen"]) not in cells)) if gone]
+    return f"it has no {' and no '.join(missing)}" if missing else "it was not compared"
+
+
+def cell_baselines(screens: Path) -> dict:
+    """Screen number -> cell baseline of the cells file beside a screens file (as screens.cjs reads it)."""
+    path = screens.with_name(f"{screens.stem}-cells.json")
+    return read_json(path)["screens"] if path.is_file() else {}
+
+
 def screen_regression(stage: Path, entries: list[dict], skip: bool) -> dict:
     """checks.screenRegression. The screens are drawn even when the comparison is skipped: the review page shows them.
 
@@ -515,8 +564,8 @@ def screen_regression(stage: Path, entries: list[dict], skip: bool) -> dict:
     found |= failed
     screens = {number: found[number] for entry in entries if (number := str(entry["screen"])) in found}
     results = {number: result["passed"] for number, result in screens.items()}
-    held = [{"screen": entry["screen"],
-             "reason": "its game version has no public data yet" if entry["data"] is None else "it has no baseline"}
+    cells = cell_baselines(SCREENS)
+    held = [{"screen": entry["screen"], "reason": held_reason(entry, cells)}
             for entry in entries if results.get(str(entry["screen"])) is None]
     return {"passed": True in results.values() and False not in results.values(), "screens": screens, "held": held,
             "skipped": False}
@@ -549,8 +598,9 @@ def check_arguments(args, ids, inventory):
     threshold = args.diff_threshold
     if (args.previous is None) != (threshold is None):
         raise ValueError("--previous and --diff-threshold go together")
-    if threshold is not None and not (math.isfinite(threshold) and threshold >= 0):
-        raise ValueError(f"--diff-threshold must be a number from 0 up, not {threshold}")
+    if threshold is not None and not (math.isfinite(threshold) and 0 <= threshold < 255):
+        raise ValueError(f"--diff-threshold must be a number from 0 up to below 255 (a changed image size is 255), "
+                         f"not {threshold}")
     if args.rebase and args.previous is None:
         raise ValueError("--rebase needs --previous")
     unknown = sorted(set(args.rebase or ()) - set(ids))
@@ -588,13 +638,15 @@ def build(args, stage: Path, work: Path) -> dict:
 
     counts = Counter(item["status"] for item in items)
     kept = {item["id"] for item in items if item["kept"] is not None}
-    summary = {**{status: counts[status] for status in STATUSES}, "kept": len(kept)}
+    # A full run after a previous one: the ids it no longer lists lose their baseline and image in the next run.
+    missing = sorted(set(run.previous.items) - set(inventory)) if args.previous and not args.id else None
+    summary = {**{status: counts[status] for status in STATUSES}, "kept": len(kept), "missingFromInventory": missing}
     blocked = {item["id"]: item["blocked"] for item in items if item["blocked"]}
     write_json(stage / "manifest.json", {
         "summary": summary, "provenance": provenance, "environment": environment,
         "library": {"sha256": decoded["sha256"], "atlasRgbaSha256": atlas_sha256},
         "outputFormat": {"version": read_json(OUTPUT_FORMAT)["version"], "sha256": file_hash(OUTPUT_FORMAT)},
-        "rules": {"sha256": file_hash(RULES)}, "approvals": {"sha256": approvals_sha256},
+        "rules": {"sha256": file_hash(RULES)}, "approvals": {"sha256": approvals_sha256}, "code": code_state(),
         "previous": args.previous and {"manifest": str(args.previous.resolve()), "diffThreshold": args.diff_threshold},
         "checks": {"liveData": live_checks(run.scenes, replies, blocked, rules, index, kept),
                    "screenRegression": regression},
@@ -641,6 +693,9 @@ def main(argv=None):
     failed = len(manifest["activeScenes"]["failures"]) if manifest["activeScenes"] else 0
     if failed:
         print(f"Active events without a scene: {failed}", file=sys.stderr)
+    if summary["missingFromInventory"]:
+        print(f"Ids of the previous run that this inventory does not list: {', '.join(map(str, summary['missingFromInventory']))}",
+              file=sys.stderr)
     lost = sum(entry["kind"] == "kept-image-missing" for item in manifest["items"] for entry in item["blocked"])
     if lost:
         print(f"Previous images that are missing: {lost}", file=sys.stderr)

@@ -80,8 +80,13 @@ def reply(job, **change):
             "maxCellDiff": 0.0 if "previous" in job else None} | change
 
 
-def failure(job, error):
-    return {"id": int(Path(job["scene"]).stem), "output": job["output"], "error": error}
+def failure(job, error, kind=None):
+    return {"id": int(Path(job["scene"]).stem), "output": job["output"], "error": error} | ({"kind": kind} if kind else {})
+
+
+def overflow(job):
+    """The renderer's answer to a job whose art reaches past the format's margin."""
+    return failure(job, OVERFLOW, "overflow-beyond-format")
 
 
 class MakeMapsCase(unittest.TestCase):
@@ -145,7 +150,7 @@ class MakeMapsCase(unittest.TestCase):
                  "cache_dir": lambda: self.root / "cache", "run_renderer": renderer, "APPROVALS": approvals,
                  "load_rules": rules,
                  "library_index": lambda library: fixtures.library_index(self.names),
-                 "SCREENS": self.screens_file(),
+                 "SCREENS": self.screens_file(), "code_state": lambda: {"tree": "f" * 40, "dirty": False},
                  "screen_regression": lambda stage, screens, skip: {"passed": None, "skipped": True} if skip else self.regression}
         stack = ExitStack()
         for name, fake in fakes.items():
@@ -175,7 +180,8 @@ class StatusTest(MakeMapsCase):
         data = self.data(maps={"MapA": ["W..", "W..", "W.."]})
         summary, manifest, stage = self.build(data, [registered(FIRST)])
         item = self.item(manifest)
-        self.assertEqual(summary, {"ready": 0, "review": 1, "blocked": 0, "waiting-data": 0, "kept": 0})
+        self.assertEqual(summary, {"ready": 0, "review": 1, "blocked": 0, "waiting-data": 0, "kept": 0,
+                                   "missingFromInventory": None})
         self.assertEqual((item["status"], item["file"]), ("review", f"review/event/map/{FIRST}.webp"))
         self.assertEqual({key.split("|")[0] for key in item["blockingHits"]}, {ORDER, "water_edge_lr"})
         self.assertTrue((stage / item["file"]).is_file())
@@ -241,7 +247,8 @@ class StatusTest(MakeMapsCase):
         data = self.data()
         summary, manifest, stage = self.build(data, [registered(FIRST), registered(FIRST + 7, "Z")])
         item = self.item(manifest, FIRST + 7)
-        self.assertEqual(summary, {"ready": 0, "review": 1, "blocked": 0, "waiting-data": 1, "kept": 0})
+        self.assertEqual(summary, {"ready": 0, "review": 1, "blocked": 0, "waiting-data": 1, "kept": 0,
+                                   "missingFromInventory": None})
         self.assertEqual((item["status"], item["file"], item["scene"], item["hits"], item["blocked"], item["kept"]),
                          ("waiting-data", None, None, [], [], None))
         self.assertEqual((item["name"], item["modeId"], item["disabled"]), ("Map Z", 20, None))
@@ -494,7 +501,7 @@ class LiveChecksTest(MakeMapsCase):
 
     def test_render_overflow_fails_live_checks(self):
         data = self.data()
-        self.answer = lambda job: failure(job, OVERFLOW)
+        self.answer = overflow
         summary, manifest, _ = self.build(data, [registered(FIRST)])
         item = self.item(manifest)
         self.assertEqual((summary["blocked"], item["status"], item["file"]), (1, "blocked", None))
@@ -525,6 +532,19 @@ class LiveChecksTest(MakeMapsCase):
                             blocked={3: [{"kind": "mode-mismatch", "reason": "x"}]})
         self.assertEqual(result, {"passed": True, "failures": []})
 
+    def test_only_a_reply_the_renderer_marks_as_overflow_is_one(self):
+        for reply, kind in (({"error": OVERFLOW}, "render-error"), ({"error": "x", "kind": "overflow-beyond-format"},
+                                                                     "overflow-beyond-format")):
+            with self.subTest(kind):
+                self.assertEqual(make_maps.render_failure(reply), {"kind": kind, "reason": reply["error"]})
+                self.assertEqual(self.check(replies={1: reply})["passed"], kind == "render-error")
+
+    def test_a_vanished_tile_set_is_named_in_the_failure(self):
+        entry = {"kind": "missing-art", "reason": "No art for tile set 'p_' of theme Pink", "code": None, "name": None,
+                 "cells": [], "tileSet": "p_"}
+        failed, = self.check(blocked={5: [entry]})["failures"]
+        self.assertEqual(failed, "5: missing-art, tile set 'p_': No art for tile set 'p_' of theme Pink")
+
     def test_a_missing_art_failure_names_the_id_the_column_and_the_value(self):
         for extra, where in (({"column": "MapPreviewBallExportName"}, "MapPreviewBallExportName"), ({}, "'M'")):
             entry = {"kind": "missing-art", "reason": "r", "code": "M", "name": "lost", "cells": []} | extra
@@ -537,11 +557,12 @@ class LiveChecksTest(MakeMapsCase):
         failed, = self.check(blocked=blocked, kept={3})["failures"]
         self.assertIn("4", failed)
         self.assertEqual(self.check(blocked=blocked, kept={3, 4}), {"passed": True, "failures": []})
-        others = self.check({3: {"names": ["x"]}}, {3: {"error": OVERFLOW}}, {}, {"c": {"names": ["y"]}}, kept={3})
+        others = self.check({3: {"names": ["x"]}}, {3: {"error": OVERFLOW, "kind": "overflow-beyond-format"}}, {},
+                            {"c": {"names": ["y"]}}, kept={3})
         self.assertEqual(len(others["failures"]), 3)  # only missing art is released
 
     def test_every_failure_is_listed(self):
-        result = self.check({1: {"names": ["x"]}}, {2: {"error": OVERFLOW}},
+        result = self.check({1: {"names": ["x"]}}, {2: {"error": OVERFLOW, "kind": "overflow-beyond-format"}},
                             {3: [{"kind": "missing-art", "reason": "r", "code": "M", "name": "n"}]},
                             {"c": {"names": ["y"]}})
         self.assertEqual(len(result["failures"]), 4)
@@ -575,8 +596,9 @@ class ManifestTest(MakeMapsCase):
         self.assertIsNone(before["previous"])
         self.assertEqual(manifest["checks"],
                          {"liveData": {"passed": True, "failures": []}, "screenRegression": REGRESSED})
-        self.assertEqual(list(manifest)[:10],
-                         ["summary", "provenance", "environment", "library", "outputFormat", "rules", "approvals",
+        self.assertEqual(manifest["code"], {"tree": "f" * 40, "dirty": False})
+        self.assertEqual(list(manifest)[:11],
+                         ["summary", "provenance", "environment", "library", "outputFormat", "rules", "approvals", "code",
                           "previous", "checks", "causes"])
 
     def test_the_decoder_and_renderer_get_the_run_s_inputs(self):
@@ -768,7 +790,7 @@ class ScreenRegressionTest(MakeMapsCase):
         self.assertEqual((found["passed"], found["skipped"]), (False, False))
         self.assertEqual([entry["screen"] for entry in found["held"]], [15, 16])
         self.assertEqual([entry["reason"] for entry in found["held"]],
-                         ["it has no baseline", "its game version has no public data yet"])
+                         ["it has no baseline and no cell baseline", "its game version has no public data yet"])
         self.assertEqual(found["screens"], {"15": self.result(None)})
         self.assertEqual([numbers for _, _, numbers, *_ in self.runs], [[15]])
         self.entries.clear()
@@ -788,7 +810,15 @@ class ScreenRegressionTest(MakeMapsCase):
         self.screen(15)
         self.measured = {15: self.result(None)}  # screens.cjs found no cell baseline
         found, _ = self.regress()
-        self.assertEqual((found["passed"], found["held"]), (False, [{"screen": 15, "reason": "it has no baseline"}]))
+        self.assertEqual((found["passed"], found["held"]), (False, [{"screen": 15, "reason": "it has no cell baseline"}]))
+
+    def test_a_screen_with_only_cell_baselines_is_held_for_its_baseline(self):
+        self.screen_data()
+        self.screen(15, baseline=None)
+        (self.root / "screens-cells.json").write_text(json.dumps({"version": 1, "screens": {"15": [[0.1]]}}))
+        self.measured = {15: self.result(None)}
+        found, _ = self.regress()
+        self.assertEqual(found["held"], [{"screen": 15, "reason": "it has no baseline"}])
 
     def test_broken_screens_stop_the_run_before_anything_is_drawn(self):
         self.screen_data()
@@ -990,10 +1020,12 @@ class PreviousTest(MakeMapsCase):
         manifest = before / "manifest.json"
         for name, change in (("no threshold", {"previous": manifest}), ("no manifest", {"diff_threshold": 1.0}),
                              ("nan", {"previous": manifest, "diff_threshold": float("nan")}),
-                             ("negative", {"previous": manifest, "diff_threshold": -1.0})):
+                             ("negative", {"previous": manifest, "diff_threshold": -1.0}),
+                             ("255", {"previous": manifest, "diff_threshold": 255.0})):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "diff-threshold"):
                 self.build(data, [registered(FIRST)], name, **change)
         self.build(data, [registered(FIRST)], "zero", previous=manifest, diff_threshold=0.0)
+        self.build(data, [registered(FIRST)], "below 255", previous=manifest, diff_threshold=254.9)
 
     def test_same_names_with_pixel_change_is_changed(self):
         scene = self.scene(("wall", 0, 0), hits=[self.hit()])
@@ -1030,7 +1062,7 @@ class PreviousTest(MakeMapsCase):
         data = self.data(locations, {"MapA": ["M.M"]}, themes=[theme_row("Pink", "p_"), theme_row("Plain", "")])
         self.names |= {"p_wall1_mid_1", "p_own_mark"}
         inventory = [registered(FIRST + n, name) for n, name in enumerate("ABC")]
-        self.answer = lambda job: failure(job, OVERFLOW) if f"{FIRST + 2}.json" in job["scene"] \
+        self.answer = lambda job: overflow(job) if f"{FIRST + 2}.json" in job["scene"] \
             else reply(job, beyondBottom=[0])
         _, first, before = self.build(data, inventory, "before")
         self.assertEqual([item["change"] for item in first["items"]], [None, None, None])
@@ -1350,7 +1382,7 @@ class BaselineTest(MakeMapsCase):
             "map gone": ({"data": self.table("no-map", map_key="Gone")}, "blocked"),
             "map of an inactive row gone": ({"data": self.table("no-map-off", map_key="Gone", disabled="TRUE")},
                                             "blocked"),
-            "render error": ({"answer": lambda job: failure(job, OVERFLOW)}, "blocked"),
+            "render error": ({"answer": overflow}, "blocked"),
             "text field": ({"answer": lambda job: reply(job, textFields=[0])}, "blocked"),
             "(c) unapproved regression": ({"lost": {"p_wall1_mid_1"}}, "review"),
             "(d) map key changed": ({"data": self.table("new-key", map_key="MapZ")}, "blocked"),
@@ -1408,6 +1440,18 @@ class BaselineTest(MakeMapsCase):
                 item = self.step(f"{name}-d", **change)
                 self.assertEqual((item["status"], item["rebased"]), ("ready", False))
 
+    def test_a_rebased_map_that_ends_without_a_scene_hands_the_baseline_on(self):
+        cases = {"blocked": ({"mode_id": 3}, "blocked"), "waiting-data": ({"data": self.table("no-row", rows=False)}, "waiting-data")}
+        for name, (change, status) in cases.items():
+            with self.subTest(name):
+                self.before = None
+                self.step(f"{name}-a")
+                accepted = self.scene()
+                item = self.step(f"{name}-b", rebase=[self.ID], **change)
+                self.assertEqual((item["status"], item["rebased"], item["scene"], item["baseline"]),
+                                 (status, True, None, f"baseline/{self.ID}.json"))
+                self.assertEqual(self.baseline(item), accepted)
+
     def test_rebase_of_a_map_in_review_makes_its_own_scene_the_baseline(self):
         self.step("a")
         self.approved = []
@@ -1452,6 +1496,26 @@ class BaselineTest(MakeMapsCase):
             stored.write_bytes(content)
         self.assertEqual(self.step("whole")["status"], "ready")
 
+    def test_a_missing_previous_image_stops_the_run_before_anything_is_drawn(self):
+        self.step("a")
+        (self.before / f"event/map/{self.ID}.webp").unlink()
+        first, self.jobs = self.before, []
+        with self.assertRaisesRegex(ValueError, rf"previous run's image of {self.ID} is missing: .*{self.ID}\.webp"):
+            self.step("b")
+        self.assertEqual((self.before, self.jobs), (first, []))
+
+    def test_a_full_run_names_the_ids_of_the_previous_run_it_does_not_list(self):
+        data = self.data([location("A", theme="Pink"), location("B", theme="Pink")], {"MapA": ["M.M"]}, name="two",
+                         themes=self.THEMES)
+        both = [registered(FIRST), registered(FIRST + 1, "B")]
+        summary, _, before = self.build(data, both, "before")
+        self.assertIsNone(summary["missingFromInventory"])
+        after = {"previous": before / "manifest.json", "diff_threshold": 1.0}
+        summary, manifest, _ = self.build(data, both[:1], "after", **after)
+        self.assertEqual((summary["missingFromInventory"], manifest["summary"]["missingFromInventory"]), ([FIRST + 1], [FIRST + 1]))
+        self.assertEqual(self.build(data, both, "all", **after)[0]["missingFromInventory"], [])
+        self.assertIsNone(self.build(data, both, "one", id=[FIRST], **after)[0]["missingFromInventory"])
+
     def test_a_previous_manifest_without_baselines_is_refused(self):
         self.step("a")
         path = self.before / "manifest.json"
@@ -1460,6 +1524,43 @@ class BaselineTest(MakeMapsCase):
         path.write_text(json.dumps(manifest), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "manifest.json is not .* baselines"):
             self.step("b")
+
+
+class CodeStateTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name).resolve()
+        self.skill = self.repo / "skills/map-render"
+        (self.skill / "scripts").mkdir(parents=True)
+        (self.skill / "scripts/a.py").write_text("a")
+        (self.repo / "other.txt").write_text("o")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "x")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.repo, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def test_the_tree_is_the_skill_folder_at_head_and_dirty_says_whether_the_folder_differs(self):
+        tree = self.git("rev-parse", "HEAD:skills/map-render")
+        self.assertEqual(make_maps.code_state(self.skill), {"tree": tree, "dirty": False})
+        (self.repo / "other.txt").write_text("changed")  # outside the skill folder
+        self.assertEqual(make_maps.code_state(self.skill), {"tree": tree, "dirty": False})
+        for change in (lambda: (self.skill / "scripts/a.py").write_text("b"), lambda: (self.skill / "new.py").write_text("n")):
+            with self.subTest(change):
+                change()
+                self.assertEqual(make_maps.code_state(self.skill), {"tree": tree, "dirty": True})
+                self.git("checkout", "--", ".")
+                self.git("clean", "-fdq")
+
+    def test_a_folder_git_cannot_read_cannot_be_uploaded(self):
+        with tempfile.TemporaryDirectory() as plain:
+            self.assertEqual(make_maps.code_state(Path(plain)), {"tree": None, "dirty": True})
+
+    def test_the_skill_folder_is_this_one(self):
+        self.assertEqual(make_maps.SKILL, Path(make_maps.__file__).resolve().parent.parent)
 
 
 class RenderHitsTest(unittest.TestCase):
@@ -1560,7 +1661,8 @@ class MainTest(MakeMapsCase):
         code = self.main(data, [registered(FIRST), registered(FIRST + 1, "B"), registered(FIRST + 9, "Z")])
         self.assertEqual(code, 0)
         manifest = json.loads((self.root / "out/manifest.json").read_text())
-        self.assertEqual(manifest["summary"], {"ready": 0, "review": 1, "blocked": 1, "waiting-data": 1, "kept": 0})
+        self.assertEqual(manifest["summary"], {"ready": 0, "review": 1, "blocked": 1, "waiting-data": 1, "kept": 0,
+                                               "missingFromInventory": None})
         printed = json.loads(self.stdout.getvalue())
         self.assertEqual(printed, {"out": str((self.root / "out").resolve()), **manifest["summary"], "liveData": True,
                                    "screenRegression": True})
@@ -1568,7 +1670,7 @@ class MainTest(MakeMapsCase):
         self.assertEqual([path.name for path in self.root.iterdir() if path.name.startswith(".map-render")], [])
 
     def test_failed_live_checks_exit_one_and_are_printed(self):
-        self.answer = lambda job: failure(job, OVERFLOW)
+        self.answer = overflow
         self.assertEqual(self.main(self.data(), [registered(FIRST)]), 1)
         self.assertIn(f"{FIRST}: {OVERFLOW}", self.stderr.getvalue())
         self.assertFalse(json.loads(self.stdout.getvalue())["liveData"])
@@ -1580,11 +1682,19 @@ class MainTest(MakeMapsCase):
         inventory = [registered(FIRST + n, name) for n, name in ((0, "A"), (1, "B"), (9, "Z"))]
         self.main(data, inventory, "first")
         self.assertEqual(self.stderr.getvalue(), "Active events without a scene: 2\n")
-        for path in (self.root / "first/review/event/map").iterdir():
-            path.unlink()
+        (self.root / f"first/review/event/map/{FIRST + 1}.webp").unlink()  # B is gone from the second data
         self.main(self.data([location("A")], name="second-data"), inventory, "second", "--previous",
                   str(self.root / "first/manifest.json"), "--diff-threshold", "1")
         self.assertEqual(self.stderr.getvalue(), "Previous images that are missing: 1\n")
+
+    def test_ids_the_inventory_no_longer_lists_are_printed(self):
+        data = self.data([location("A"), location("B")])
+        self.main(data, [registered(FIRST), registered(FIRST + 1, "B")], "first")
+        self.stderr.seek(0)
+        self.stderr.truncate()
+        self.main(data, [registered(FIRST)], "second", "--previous", str(self.root / "first/manifest.json"),
+                  "--diff-threshold", "1")
+        self.assertIn(f"Ids of the previous run that this inventory does not list: {FIRST + 1}\n", self.stderr.getvalue())
 
     def test_a_failed_regression_exits_one_and_prints_its_reasons(self):
         bad = {"mapMean": 1, "worst": [], "passed": False, "reasons": ["too bad", "too late"], "cells": []}
@@ -1673,6 +1783,22 @@ class PublishTest(unittest.TestCase):
 
 
 class InventoryTest(unittest.TestCase):
+    def test_a_file_that_is_not_an_inventory_or_a_run_manifest_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "inventory.json"
+            cases = [({"15000007": {"id": 15000007}}, "is not an inventory"), (5, "is not an inventory .*: it holds a int"),
+                     ([1], "is not an inventory"),
+                     ([{"id": 15000007, "mapName": "x"}], "is not an inventory"),
+                     ([registered(15000007, mode_id=None)], "modeId of 15000007 is null")]
+            for rows, message in cases:
+                path.write_text(json.dumps(rows))
+                with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, rf"^{path}.*{message}"):
+                    make_maps.load_by_id(path)
+            for document in ([], {"summary": {}}, {"items": None}, {"items": [1]}):
+                path.write_text(json.dumps(document))
+                with self.subTest(document=document), self.assertRaisesRegex(ValueError, rf"^{path} is not the manifest of a run"):
+                    make_maps.Previous(path)
+
     def test_duplicate_or_malformed_inventory_rows_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "inventory.json"

@@ -1,5 +1,6 @@
 """Runtime environment checks and the shared .assets location for map-render."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +73,10 @@ def check_environment(run=subprocess.run, which=shutil.which, version_info=sys.v
             node_ok = True
         except (OSError, subprocess.CalledProcessError):
             problems.append("node --version failed")
+        else:
+            major = re.match(r"v(\d+)\.", info["node"])
+            if not major or int(major[1]) < 22:  # review_sheets.cjs uses Map.groupBy
+                problems.append(f"Node.js 22 or newer is required (found {info['node']})")
 
     if node_ok:
         paths = json.dumps([str(FRONTEND), str(SCRIPTS)])

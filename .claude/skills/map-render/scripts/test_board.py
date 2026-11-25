@@ -155,6 +155,13 @@ class CommandTest(unittest.TestCase):
         reply = {"id": 0, "output": str(self.webp), "error": "Item 3 (x) overflows"}
         self.assertEqual(self.run_board("--webp", str(self.webp), reply=reply), (1, "Item 3 (x) overflows\n"))
 
+    def test_a_failed_drawing_leaves_no_earlier_board_behind(self):
+        self.webp.parent.mkdir(parents=True)
+        self.webp.write_bytes(b"an earlier board")
+        reply = {"id": 0, "output": str(self.webp), "error": "Item 3 (x) overflows"}
+        self.assertEqual(self.run_board("--webp", str(self.webp), reply=reply)[0], 1)
+        self.assertFalse(self.webp.exists())
+
     def test_what_blocks_the_scene_is_reported_and_the_rest_drawn(self):
         code, message = self.run_board("--webp", str(self.webp), theme="Bare")
         self.assertEqual(code, 1)

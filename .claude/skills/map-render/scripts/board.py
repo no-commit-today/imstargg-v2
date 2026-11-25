@@ -77,8 +77,10 @@ def main(argv=None):
     scene = build_from_layout(board(args.theme, data), data, library_index(read_json(args.level / "library.json")))
     write_json(args.out, scene)
     problems = [f"{entry['kind']}: {entry['reason']}" for entry in scene["blocked"]]
-    if args.webp and (error := draw(args.out, args.webp, args.level)):
-        problems.append(error)
+    if args.webp:
+        args.webp.unlink(missing_ok=True)  # a drawing that fails must not leave an earlier board to be taken for it
+        if error := draw(args.out, args.webp, args.level):
+            problems.append(error)
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0

@@ -208,7 +208,8 @@ test('overflow beyond the committed margin is an error, not a clip', async (t) =
   ];
   const works = cases.map(([items]) => job(scene(items)));
   const replies = await run(...works);
-  assert.deepEqual(replies, cases.map(([, error], k) => ({ id: 7, output: works[k].output, error })));
+  // The kind, not the wording, tells make_maps that the run must not be uploaded.
+  assert.deepEqual(replies, cases.map(([, error], k) => ({ id: 7, output: works[k].output, error, kind: 'overflow-beyond-format' })));
   for (const { output } of works) assert.ok(!fs.existsSync(output), `${output} is not written`);
   assert.deepEqual(fs.existsSync(file('out')) ? fs.readdirSync(file('out')) : [], []);
   // The same art inside the grid, or exactly filling the margin, is fine.

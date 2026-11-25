@@ -93,6 +93,14 @@ class GetDataTest(unittest.TestCase):
         level = next(f for f in provenance["files"] if f["path"] == "level.sc")
         self.assertEqual(level["fingerprint"], "absent")
 
+    def test_a_fingerprint_that_is_not_a_list_of_files_is_refused_in_one_line(self):
+        for document in ({"version": "1"}, {"files": [{"file": "x"}]}, {"files": ["x"]}):
+            fetch = make_fetch()
+            with self.subTest(document), self.assertRaisesRegex(ValueError, "^fingerprint.json of 70.648 at 437af4b"):
+                download(COMMIT, VERSION, self.out,
+                         fetch=lambda url: json.dumps(document).encode() if url.endswith("fingerprint.json") else fetch(url))
+            self.assertFalse(self.out.exists())
+
     def test_existing_out_is_refused(self):
         self.out.mkdir()
         with self.assertRaises(FileExistsError):

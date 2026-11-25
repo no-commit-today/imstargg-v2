@@ -49,7 +49,11 @@ def download(commit, version, out, fetch=fetch_bytes):
     base = f"{REPO}/{commit}/{version}"
     fingerprint_bytes = fetch(f"{base}/fingerprint.json")
     fingerprint = json.loads(fingerprint_bytes)
-    shas = {entry["file"]: entry["sha"] for entry in fingerprint["files"]}
+    try:
+        shas = {entry["file"]: entry["sha"] for entry in fingerprint["files"]}
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"fingerprint.json of {version} at {commit[:7]} is not a list of files with their sha "
+                         f"({type(error).__name__}: {error})") from error
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         root = Path(tmp) / "snapshot"

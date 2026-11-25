@@ -14,6 +14,7 @@ import itertools
 import json
 import math
 import re
+import sys
 from collections import defaultdict
 from functools import cache
 from pathlib import Path
@@ -457,7 +458,7 @@ def _set_checks(scene, index):
         prefix = entry["prefix"]
         if prefix and not any(name.startswith(prefix) for name in index["names"]):
             _block(scene, "missing-art", f"No art for tile set {prefix!r} of theme {entry['theme']}: no name in the "
-                                         "library starts with it", code=None, name=None, cells=[])
+                                         "library starts with it", code=None, name=None, cells=[], tileSet=prefix)
 
 
 def _subsets(fixed, vary):
@@ -1280,10 +1281,13 @@ def main(argv=None):
                                  help="Draw this cause's alternative: %(choices)s")
     args = parser.parse_args(argv)
     data, index = GameData(args.data), library_index(json.loads(args.library.read_text(encoding="utf-8")))
-    if args.command == "scene":
-        result = build_scene(event_from_data(data, args.id), data, index, alternative=args.alternative)
-    else:
-        result = placeables(data, index)
+    try:
+        if args.command == "scene":
+            result = build_scene(event_from_data(data, args.id), data, index, alternative=args.alternative)
+        else:
+            result = placeables(data, index)
+    except KeyError as error:  # an id, map or theme the data does not have
+        sys.exit(f"Missing from the game data: {error.args[0]}")
     args.out.write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

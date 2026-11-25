@@ -696,7 +696,7 @@ function pageMarkup({ summary, version, run, cards, screens, gallery, undrawn, w
 <header><h1>맵 검토</h1><div class="dim">${version} · ${run}${summary.changedOnly && ' · 바뀐 맵만'}</div>
 ${summary.changedSince.map((what) => html`<div class="warn">${{ rules: '규칙 표가', approvals: '승인 파일이' }[what]} 이 실행 뒤에 바뀜</div>`)}
 <nav><a href="#global">전역 원인</a><a href="#causes">원인 묶음</a><a href="#screens">화면 대조</a><a href="#gallery">갤러리</a><a href="#blocked">막힌 맵</a><a href="#requests">촬영 요청</a></nav>
-<div class="counts"><table><tbody>${Object.entries(statuses).map(([status, count]) => html`<tr><th>${STATUSES[status]}</th><td>${count}</td></tr>`)}</tbody></table>
+<div class="counts"><table><tbody>${Object.entries(statuses).filter(([status]) => Object.hasOwn(STATUSES, status)).map(([status, count]) => html`<tr><th>${STATUSES[status]}</th><td>${count}</td></tr>`)}</tbody></table>
 <table><thead><tr><th>승인이 필요한 맵</th><th></th></tr></thead><tbody><tr><th>요소 층 모름만</th><td>${held.unknown}</td></tr><tr><th>+ 추론(화면 없음)</th><td>${held.inferredNoScreen}</td></tr><tr><th>+ 전역</th><td>${held.global}</td></tr></tbody></table>
 <table><thead><tr><th>카드</th><th></th></tr></thead><tbody><tr><th>승인할 것</th><td>${summary.cards.toApprove}</td></tr><tr><th>승인됨</th><td>${summary.cards.approved}</td></tr><tr><th>막지 않음</th><td>${summary.cards.notBlocking}</td></tr></tbody></table></div></header>
 <section id="global"><h2>전역 원인</h2>${cardsMarkup(cards.filter(isGlobal), names)}</section>

@@ -64,6 +64,17 @@ class EnvironmentTest(unittest.TestCase):
         for part in ("Python 3.14", "sips", "node"):
             self.assertIn(part, str(caught.exception))
 
+    def test_node_before_22_is_reported(self):
+        for version in ("v21.7.3\n", "v20.0.0\n", "unknown\n"):
+            def run(argv, **kwargs):
+                return completed(version) if argv[:2] == ["node", "--version"] else fake_run(argv, **kwargs)
+            with self.subTest(version), self.assertRaisesRegex(EnvironmentError, rf"Node\.js 22 or newer is required \(found {version.strip()}\)"):
+                check_environment(run=run, which=lambda name: f"/usr/bin/{name}", version_info=(3, 14, 8))
+        def run(argv, **kwargs):
+            return completed("v22.0.0\n") if argv[:2] == ["node", "--version"] else fake_run(argv, **kwargs)
+        self.assertEqual(check_environment(run=run, which=lambda name: f"/usr/bin/{name}", version_info=(3, 14, 8))["node"],
+                         "v22.0.0")
+
     def test_versions_are_recorded(self):
         info = check_environment(run=fake_run, which=lambda name: f"/usr/bin/{name}", version_info=(3, 14, 8))
         self.assertEqual(info, {"python": "3.14.8", "sips": "sips-316", "node": "v24.18.0", "sharp": "0.34.5"})

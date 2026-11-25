@@ -848,6 +848,11 @@ test('summary counts the three blocked definitions', async (t) => {
   assert.equal(summary.draft, 3);
   assert.match(html, /승인이 필요한 맵<\/th>.*?<th>요소 층 모름만<\/th><td>2<.*?<th>\+ 추론\(화면 없음\)<\/th><td>4<.*?<th>\+ 전역<\/th><td>5</s);
   assert.match(html, /<th>막힘<\/th><td>1</);
+  // Only the status counts are rows of the table; the ids a run no longer lists are not a status.
+  const listed = await workspace(t, { ...manifest, summary: { ...manifest.summary, missingFromInventory: [9] } }, scenes);
+  const counts = (await listed.build()).html.match(/<div class="counts"><table><tbody>(.*?)<\/tbody>/s)[1];
+  assert.equal(counts.match(/<tr>/g).length, 5);
+  assert.doesNotMatch(counts, /undefined/);
 });
 
 test('screenshot requests greedily cover unapproved keys with active maps only', () => {

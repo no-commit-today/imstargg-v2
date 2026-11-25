@@ -76,7 +76,9 @@ async function renderScene(sharp, scene, { output, previous = null }, { L, atlas
     for (const side of SIDES) {
       const beyond = Math.ceil(over[side] - margin[side]);
       if (beyond > 0) {
-        throw new Error(`Item ${index} (${scene.items[index].name}) overflows the ${w}x${h} format margin on ${side} by ${beyond} px`);
+        const error = new Error(`Item ${index} (${scene.items[index].name}) overflows the ${w}x${h} format margin on ${side} by ${beyond} px`);
+        error.kind = 'overflow-beyond-format';
+        throw error;
       }
     }
   });
@@ -101,7 +103,8 @@ async function renderScene(sharp, scene, { output, previous = null }, { L, atlas
 }
 
 // Yields one reply per job, in order. library, atlas and format are files. A job that fails yields
-// {id, output, error} and leaves no file; the id is null when its scene cannot be read.
+// {id, output, error} and writes no file; the id is null when its scene cannot be read. Art past the format's margin
+// also carries kind 'overflow-beyond-format', which make_maps reads instead of the wording.
 async function* renderJobs(sharp, jobs, { library, atlas, atlasSha256, format }) {
   const resources = {
     L: loadLibrary(library),
@@ -115,7 +118,7 @@ async function* renderJobs(sharp, jobs, { library, atlas, atlasSha256, format })
       scene = JSON.parse(await fs.readFile(job.scene, 'utf8'));
       reply = await renderScene(sharp, scene, job, resources);
     } catch (error) {
-      reply = { id: scene?.id ?? null, output: job.output, error: error.message };
+      reply = { id: scene?.id ?? null, output: job.output, error: error.message, ...(error.kind ? { kind: error.kind } : {}) };
     }
     yield reply;
   }
