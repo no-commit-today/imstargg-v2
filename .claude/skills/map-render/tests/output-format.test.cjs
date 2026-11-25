@@ -195,6 +195,13 @@ test('the command writes a format of other sizes over a file only under a higher
   assert.equal(run('wide.json', '--version', '2').status, 0);
   assert.equal(written().version, 2);
   assert.notDeepEqual(written().sizes, first.sizes);
+  // Without --version the file keeps its version; a lower one is refused even for the same sizes.
+  assert.equal(run('wide.json').status, 0);
+  assert.equal(written().version, 2);
+  const lower = run('wide.json', '--version', '1');
+  assert.equal(lower.status, 1);
+  assert.match(lower.stderr, /format\.json is version 2; --version 1 would lower it/);
+  assert.equal(written().version, 2);
   assert.equal(run('narrow.json', '--version', '2').status, 1, 'not higher than the file');
   for (const bad of ['0', 'x', '1.5']) assert.match(run('narrow.json', '--version', bad).stderr, /--version must be a whole number from 1 up/);
 });

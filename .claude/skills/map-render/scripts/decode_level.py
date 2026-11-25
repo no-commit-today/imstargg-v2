@@ -2,8 +2,10 @@
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import environment
@@ -88,9 +90,10 @@ def decode(level_sc: Path, cache: Path, expected: dict, sips=run_sips, atlas_inf
            sips_version=sips_version) -> dict:
     """Decode level.sc into cache/{its sha256}/ and check the result against expected[sha256].
 
-    The library is decoded on every call (it takes a fraction of a second), so the cache follows the decoder:
-    library.json, atlas.ktx and report.json are written again whenever they differ from what this decoder makes.
-    Only sips is skipped, when the KTX is the cached one and atlas.png is the expected picture.
+    The library is decoded on every call (it takes a fraction of a second), so the cache follows the decoder. What
+    differs from the cache is made in a temporary folder beside it (sips runs there only when the KTX or atlas.png is
+    not the expected one) and replaces the cached files only once it meets the expectations: a refused decode leaves
+    the shared cache as it was, and its DecodeError carries the report.
     """
     raw = Path(level_sc).read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
@@ -100,47 +103,56 @@ def decode(level_sc: Path, cache: Path, expected: dict, sips=run_sips, atlas_inf
     library, ktx_files = sc2.read_level(raw)
     atlas_ktx = sc2.pick_atlas(ktx_files)
     library_bytes = json.dumps(library, separators=(",", ":")).encode("utf-8")
-    folder.mkdir(parents=True, exist_ok=True)
     cached = _cached_report(folder, sha)
-    same_ktx = _read(folder / "atlas.ktx") == atlas_ktx
-    info = _expected_atlas(folder, entry, atlas_info) if same_ktx else None
+    info = _expected_atlas(folder, entry, atlas_info) if _read(folder / "atlas.ktx") == atlas_ktx else None
     made_by = (cached or {}).get("sips") if info else None
-    stale = _read(folder / "library.json") != library_bytes
-    if stale or info is None:
-        (folder / "report.json").unlink(missing_ok=True)  # a run cut off from here on writes it again
-        cached = None
-    if stale:
-        (folder / "library.json").write_bytes(library_bytes)
-    if info is None:
-        if not same_ktx:
-            (folder / "atlas.ktx").write_bytes(atlas_ktx)
-        sips(folder / "atlas.ktx", folder / "atlas.png")
-        info = atlas_info(folder / "atlas.png")
-        made_by = sips_version()
-    ktx_width, ktx_height = sc2.ktx_size(atlas_ktx)
-    if (info["width"], info["height"]) != (ktx_width, ktx_height):
-        raise DecodeError(f"atlas.png is {info['width']}x{info['height']} but the KTX is {ktx_width}x{ktx_height}")
+    Path(cache).mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f".{sha[:12]}-", dir=cache) as tmp:
+        new = []  # files to move into the cache, in this order: the atlas, library.json, report.json
+        if info is None:
+            (Path(tmp) / "atlas.ktx").write_bytes(atlas_ktx)
+            sips(Path(tmp) / "atlas.ktx", Path(tmp) / "atlas.png")
+            info = atlas_info(Path(tmp) / "atlas.png")
+            made_by = sips_version()
+            new += ["atlas.ktx", "atlas.png"]
+        ktx_width, ktx_height = sc2.ktx_size(atlas_ktx)
+        if (info["width"], info["height"]) != (ktx_width, ktx_height):
+            raise DecodeError(f"atlas.png is {info['width']}x{info['height']} but the KTX is {ktx_width}x{ktx_height}")
 
-    stats = library["stats"]
-    report = {
-        "sha256": sha,
-        "counts": {key: stats[key] for key in COUNT_KEYS},
-        "emptyNames": sc2.empty_exports(library),
-        "textFields": library["textFields"],
-        "librarySha256": hashlib.sha256(library_bytes).hexdigest(),
-        "atlas": {key: info[key] for key in ATLAS_KEYS},
-        "sips": made_by or sips_version(),
-    }
-    if report != cached:
-        (folder / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        stats = library["stats"]
+        report = {
+            "sha256": sha,
+            "counts": {key: stats[key] for key in COUNT_KEYS},
+            "emptyNames": sc2.empty_exports(library),
+            "textFields": library["textFields"],
+            "librarySha256": hashlib.sha256(library_bytes).hexdigest(),
+            "atlas": {key: info[key] for key in ATLAS_KEYS},
+            "sips": made_by or sips_version(),
+        }
+        if entry is None:
+            raise _refused(f"No decode expectations for level.sc {sha}; review its report (--print-report) and add it "
+                           "to references/decode-expected.json", report)
+        problems = _differences(entry, report)
+        if problems:
+            raise _refused(f"level.sc {sha} differs from references/decode-expected.json:\n" + "\n".join(problems), report)
 
-    if entry is None:
-        raise DecodeError(f"No decode expectations for level.sc {sha}; review {folder / 'report.json'} "
-                          "and add it to references/decode-expected.json")
-    problems = _differences(entry, report)
-    if problems:
-        raise DecodeError(f"level.sc {sha} differs from references/decode-expected.json:\n" + "\n".join(problems))
+        if _read(folder / "library.json") != library_bytes:
+            (Path(tmp) / "library.json").write_bytes(library_bytes)
+            new.append("library.json")
+        if new or report != cached:
+            (Path(tmp) / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+            new.append("report.json")
+        folder.mkdir(exist_ok=True)
+        for name in new:
+            os.replace(Path(tmp) / name, folder / name)
     return {"sha256": sha, **_paths(folder), "report": report}
+
+
+def _refused(message, report):
+    """A DecodeError that carries the report of the decode it refuses, for --print-report."""
+    error = DecodeError(message)
+    error.report = report
+    return error
 
 
 def main(argv=None):
@@ -153,11 +165,8 @@ def main(argv=None):
     try:
         result = decode(args.level_sc, cache, expected)
     except DecodeError as error:
-        if args.print_report:
-            sha = hashlib.sha256(args.level_sc.read_bytes()).hexdigest()
-            report = cache / sha / "report.json"
-            if report.is_file():
-                print(report.read_text(encoding="utf-8"), end="")
+        if args.print_report and getattr(error, "report", None) is not None:
+            print(json.dumps(error.report, indent=2))
         print(error, file=sys.stderr)
         return 1
     except OSError as error:

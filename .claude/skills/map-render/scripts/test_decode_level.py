@@ -5,7 +5,7 @@ import json
 import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -95,15 +95,48 @@ class DecodeLevelTest(unittest.TestCase):
         self.assertEqual(json.loads((self.cache / sha / "library.json").read_text())["sha256"], sha)
         self.assertEqual((self.cache / sha / "atlas.ktx").read_bytes(), ktx(1024, 1774))
 
-    def test_unknown_level_writes_the_report_and_stops(self):
+    def test_an_unknown_level_stops_with_its_report_and_leaves_the_cache_alone(self):
         path, sha = self.write()
         with self.assertRaises(DecodeError) as caught:
             self.run_decode(path, {})
         self.assertIn(f"No decode expectations for level.sc {sha}", str(caught.exception))
-        self.assertIn("review", str(caught.exception))
-        report = json.loads((self.cache / sha / "report.json").read_text())
-        self.assertEqual(report["sha256"], sha)
-        self.assertEqual(report["counts"]["shapes"], 1)
+        self.assertIn("--print-report", str(caught.exception))
+        report = caught.exception.report
+        self.assertEqual((report["sha256"], report["counts"]["shapes"]), (sha, 1))
+        self.assertEqual(self.cached_files(), {})
+
+    def cached_files(self):
+        """Every file under the cache root (temporary folders included) -> its bytes."""
+        return {str(file.relative_to(self.cache)): file.read_bytes() for file in sorted(self.cache.rglob("*")) if file.is_file()}
+
+    def test_a_refused_decode_leaves_the_cache_as_it_was(self):
+        path, sha, expected = self.hit()
+        before = self.cached_files()
+        self.assertEqual(set(before), {f"{sha}/{name}" for name in ("library.json", "atlas.ktx", "atlas.png", "report.json")})
+        read_level = sc2.read_level
+
+        def changed(raw):
+            library, files = read_level(raw)
+            library["shapes"]["0"][0]["v"][0][0] = 1.0
+            return library, files[:1] + [ktx(1024, 1774) + b"other"]  # another library and another KTX
+        cases = {"library and KTX": dict(patch=changed), "atlas": dict(expected={sha: expected[sha] | {
+            "atlas": ATLAS | {"rgbaSha256": "cd" * 32}}}), "size": dict(info=lambda png: ATLAS | {"width": 512})}
+        for name, case in cases.items():
+            with self.subTest(name), mock.patch.object(sc2, "read_level", case.get("patch", read_level)):
+                with self.assertRaises(DecodeError):
+                    self.run_decode(path, case.get("expected", expected), info=case.get("info", lambda png: (
+                        ATLAS | {"rgbaSha256": "ee" * 32} if name != "library and KTX" else dict(ATLAS))))
+                self.assertEqual(self.cached_files(), before)
+        self.assertEqual(self.run_decode(path, expected)["report"]["librarySha256"], expected[sha]["librarySha256"])
+
+    def test_print_report_shows_the_report_of_a_refused_decode(self):
+        error = DecodeError("No decode expectations")
+        error.report = {"sha256": "x", "counts": {"shapes": 1}}
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(decode_level, "decode", side_effect=error), redirect_stderr(err), redirect_stdout(out):
+            self.assertEqual(decode_level.main([str(self.root / "level.sc"), "--print-report"]), 1)
+        self.assertEqual(json.loads(out.getvalue()), error.report)
+        self.assertIn("No decode expectations", err.getvalue())
 
     def test_counts_mismatch_names_each_key(self):
         path, sha = self.write()
@@ -217,9 +250,11 @@ class DecodeLevelTest(unittest.TestCase):
                 self.run_decode(path, expected)
             self.assertIn(f"librarySha256: expected '{expected[sha]['librarySha256']}', actual '{new}'", str(caught.exception))
             library = json.loads((self.cache / sha / "library.json").read_text())
-            self.assertEqual(library["shapes"]["0"][0]["v"][0][0], 1.0)
+            self.assertNotEqual(library["shapes"]["0"][0]["v"][0][0], 1.0)  # refused: the cache keeps what it had
             result = self.run_decode(path, {sha: expected[sha] | {"librarySha256": new}})
             self.assertEqual(result["report"]["librarySha256"], new)
+            library = json.loads((self.cache / sha / "library.json").read_text())
+            self.assertEqual(library["shapes"]["0"][0]["v"][0][0], 1.0)
         self.run_decode(path, expected)  # the decoder as it was writes its own library back
         self.assertEqual(self.sips.calls, 1)
 

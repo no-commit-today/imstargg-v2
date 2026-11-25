@@ -370,7 +370,6 @@ class History:
     image only, so lines of two runs that cross keep each other's starts.
     """
     out: list = field(default_factory=list)  # Out in log order
-    confirmed: set = field(default_factory=set)  # the sha256s that upload found in production
 
     @property
     def last(self):
@@ -393,25 +392,23 @@ class History:
         if result.startswith("failed: not sent"):
             self.take_start(sha)
         elif result.startswith("skipped"):  # it was in the production copy: production holds it
-            self.confirmed.add(sha)
             self.out.append(Out("upload", sha, sent=False))
         elif result == "started":  # without a result the image may have gone out
             self.out.append(Out("upload", sha, open=True))
         else:
             self.take_start(sha)
-            if result == "ok":
-                self.confirmed.add(sha)
             self.out.append(Out("upload", sha))
 
     def add_rollback(self, sha):
         self.out.append(Out("rollback", sha, sent=False))
 
     def refusal(self, sha):
-        """Why the image must not be put back, or None."""
+        """Why the image must not be put back, or None.
+
+        The image comes from a production copy, so production held it when it was copied, however its upload ended.
+        """
         if sha == self.last[1]:  # nothing would change, and the rollback would call it ok
             return "사본이 새 그림과 같음" if self.last[0] == "upload" else "이미 그 그림"
-        if sha in self.sent - self.confirmed:  # e.g. sent without an answer, then drawn again
-            return "확인된 적 없는 그림"
         return None
 
 
@@ -497,6 +494,15 @@ def upload(args):
     return not replace_images("upload", admin, changes, source)
 
 
+def copy_file_refusal(folder, event_id, sha):
+    """Why the copy's image file cannot be put back (a dry run says what the real run would refuse), or None."""
+    try:
+        data = (folder / "event" / "map" / f"{event_id}.webp").read_bytes()
+    except OSError:
+        return "사본 파일 없음"
+    return None if hashlib.sha256(data).hexdigest() == sha else "사본 파일이 기록과 다름"
+
+
 def rollback(args):
     """Put back the images a production copy saved for the ids; whether all of them are back."""
     ids, folder = read_ids(args.ids), args.snapshot.resolve()
@@ -515,7 +521,7 @@ def rollback(args):
         elif not saved:
             absent = "" if str(event_id) in images else " (the event is not in the copy)"
             unavailable.append(f"{event_id}\t이전 이미지 없음{absent}")
-        elif refusal := events[event_id].refusal(saved["sha256"]):
+        elif refusal := events[event_id].refusal(saved["sha256"]) or copy_file_refusal(folder, event_id, saved["sha256"]):
             unavailable.append(f"{event_id}\t{refusal}")
         else:
             file, history = folder / "event" / "map" / f"{event_id}.webp", events[event_id]

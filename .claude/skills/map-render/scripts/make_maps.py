@@ -608,8 +608,23 @@ def check_arguments(args, ids, inventory):
         raise ValueError(f"--rebase IDs that are not in this run: {unknown}")
 
 
+def frozen(path: Path, work: Path) -> tuple[Path, str]:
+    """(a copy of the file in work, the sha256 of its bytes): what the run reads is what it records."""
+    data = path.read_bytes()
+    copy = work / path.name
+    copy.write_bytes(data)
+    return copy, hashlib.sha256(data).hexdigest()
+
+
 def build(args, stage: Path, work: Path) -> dict:
-    """Fill stage with the run and return the manifest's summary."""
+    """Fill stage with the run and return the manifest's summary.
+
+    The skill folder's state is read before anything else and again at the end: a change in between (a commit, an
+    edit) marks the run dirty, so no upload takes it. The rules and the output format are read once, from copies.
+    """
+    code = code_state()
+    rules_path, rules_sha256 = frozen(RULES, work)
+    format_path, format_sha256 = frozen(OUTPUT_FORMAT, work)
     inventory = load_by_id(args.inventory)
     ids = sorted(set(args.id or inventory))
     check_arguments(args, ids, inventory)
@@ -617,7 +632,7 @@ def build(args, stage: Path, work: Path) -> dict:
     environment = check_environment()
     data, provenance = checked_data(args.data)
     decoded = decode(args.data / "level.sc", cache_dir() / "level", load_expected())
-    rules, (approved, approvals_sha256) = load_rules(RULES), load_approvals(APPROVALS)
+    rules, (approved, approvals_sha256) = load_rules(rules_path), load_approvals(APPROVALS)
     index = library_index(read_json(decoded["library"]))
     run = Run(data, index, rules, approved, Previous(args.previous), set(args.rebase or ()), args.diff_threshold,
               stage, work)
@@ -627,7 +642,7 @@ def build(args, stage: Path, work: Path) -> dict:
 
     atlas_sha256 = decoded["report"]["atlas"]["rgbaSha256"]
     rendered = run_renderer(list(run.jobs.values()), work, library=decoded["library"], atlas=decoded["atlas"],
-                            atlas_sha256=atlas_sha256, format_path=OUTPUT_FORMAT)
+                            atlas_sha256=atlas_sha256, format_path=format_path)
     replies = {event_id: rendered[job["output"]] for event_id, job in run.jobs.items()}
     for item in items:
         if item["status"] != "waiting-data":
@@ -645,8 +660,9 @@ def build(args, stage: Path, work: Path) -> dict:
     write_json(stage / "manifest.json", {
         "summary": summary, "provenance": provenance, "environment": environment,
         "library": {"sha256": decoded["sha256"], "atlasRgbaSha256": atlas_sha256},
-        "outputFormat": {"version": read_json(OUTPUT_FORMAT)["version"], "sha256": file_hash(OUTPUT_FORMAT)},
-        "rules": {"sha256": file_hash(RULES)}, "approvals": {"sha256": approvals_sha256}, "code": code_state(),
+        "outputFormat": {"version": read_json(format_path)["version"], "sha256": format_sha256},
+        "rules": {"sha256": rules_sha256}, "approvals": {"sha256": approvals_sha256},
+        "code": {"tree": code["tree"], "dirty": code["dirty"] or code_state() != code},
         "previous": args.previous and {"manifest": str(args.previous.resolve()), "diffThreshold": args.diff_threshold},
         "checks": {"liveData": live_checks(run.scenes, replies, blocked, rules, index, kept),
                    "screenRegression": regression},
@@ -661,7 +677,8 @@ def main(argv=None):
     parser.add_argument("--id", type=int, action="append", help="Make only this registered event (repeatable)")
     parser.add_argument("--previous", type=Path, help="manifest.json of the run to compare with")
     parser.add_argument("--diff-threshold", type=float,
-                        help="Largest cell difference (0-255) that still counts as the same image; needed by --previous")
+                        help="Largest cell difference (0 up to below 255) that still counts as the same image; "
+                             "needed by --previous")
     parser.add_argument("--rebase", type=int, action="append", metavar="ID",
                         help="Accept this map as it is now: do not check it against the previous baseline (repeatable)")
     parser.add_argument("--skip-regression", action="store_true",

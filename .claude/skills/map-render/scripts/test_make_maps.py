@@ -606,8 +606,108 @@ class ManifestTest(MakeMapsCase):
         self.build(data, [registered(FIRST)])
         self.assertEqual(self.decoded[:2], (data / "level.sc", self.root / "cache/level"))
         self.assertIn("2204078833ee9f1fb80e0f4dfb846824d4ce8bafe716620bbc4444cb487ea2da", self.decoded[2])
+        format_path = self.resources.pop("format_path")
         self.assertEqual(self.resources, {"library": self.root / "library.json", "atlas": self.root / "atlas.png",
-                                          "atlas_sha256": "atlas-hash", "format_path": REFERENCES / "output-format.json"})
+                                          "atlas_sha256": "atlas-hash"})
+        # the renderer is given the bytes the run hashed, in a file of its own
+        self.assertEqual((format_path.parent, format_path.read_bytes()),
+                         (self.root / "run-work", (REFERENCES / "output-format.json").read_bytes()))
+
+    def test_the_run_records_the_code_rules_and_format_it_started_with(self):
+        data = self.data()
+        rules, output_format = self.root / "rules.json", self.root / "output-format.json"
+        start_rules, start_format = (REFERENCES / "rules.json").read_bytes(), (REFERENCES / "output-format.json").read_bytes()
+        rules.write_bytes(start_rules)
+        output_format.write_bytes(start_format)
+        states = iter([{"tree": "a" * 40, "dirty": False}, {"tree": "b" * 40, "dirty": False}])
+        calls = []
+        renderer = None
+
+        def state():
+            calls.append("code_state")
+            return next(states)
+
+        def rendering(jobs, work, **resources):  # the skill folder changes while the maps are drawn
+            calls.append("render")
+            rules.write_text(start_rules.decode().replace('"grade": "inferred"', '"grade": "unknown"'), encoding="utf-8")
+            output_format.write_text("{}", encoding="utf-8")
+            self.given_format = Path(resources["format_path"]).read_bytes()
+            return renderer(jobs, work, **resources)
+
+        load_by_id = make_maps.load_by_id
+
+        def inventory(path):
+            calls.append("inventory")
+            rules.write_text("{", encoding="utf-8")  # broken from here on: the run reads the bytes it started with
+            return load_by_id(path)
+
+        with self.patched(), mock.patch.object(make_maps, "RULES", rules), mock.patch.object(make_maps, "load_by_id", inventory), \
+                mock.patch.object(make_maps, "OUTPUT_FORMAT", output_format), mock.patch.object(make_maps, "code_state", state):
+            renderer = make_maps.run_renderer
+            with mock.patch.object(make_maps, "run_renderer", rendering):
+                stage, work = self.root / "run", self.root / "run-work"
+                stage.mkdir()
+                work.mkdir()
+                make_maps.build(self.arguments(data, [registered(FIRST)]), stage, work)
+        manifest = json.loads((stage / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(calls, ["code_state", "inventory", "render", "code_state"])  # the state comes first
+        self.assertEqual(manifest["code"], {"tree": "a" * 40, "dirty": True})
+        self.assertEqual(manifest["rules"], {"sha256": sha(start_rules)})
+        self.assertEqual(manifest["outputFormat"], {"version": 1, "sha256": sha(start_format)})
+        self.assertEqual(self.given_format, start_format)
+
+    def test_a_commit_to_the_skill_folder_while_drawing_refuses_the_upload(self):
+        import upload_maps
+        repo, code_state = self.root / "repo", make_maps.code_state
+        skill = repo / "skill"
+        (skill / "scripts").mkdir(parents=True)
+        (skill / "references").mkdir()
+        for name in ("rules.json", "output-format.json"):
+            (skill / "references" / name).write_bytes((REFERENCES / name).read_bytes())
+        (skill / "scripts/render.cjs").write_text("// v1")
+
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=repo, check=True,
+                           capture_output=True)
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-q", "-m", "x")
+        for name, commit in (("still", False), ("moved", True)):
+            with self.subTest(name), self.patched():
+                renderer = make_maps.run_renderer
+
+                def rendering(jobs, work, **resources):
+                    if commit:  # another session commits a script while the maps are drawn
+                        (skill / "scripts/render.cjs").write_text("// v2")
+                        git("commit", "-q", "-am", "y")
+                    return renderer(jobs, work, **resources)
+                with mock.patch.object(make_maps, "RULES", skill / "references/rules.json"), \
+                        mock.patch.object(make_maps, "OUTPUT_FORMAT", skill / "references/output-format.json"), \
+                        mock.patch.object(make_maps, "code_state", lambda: code_state(skill)), \
+                        mock.patch.object(make_maps, "run_renderer", rendering):
+                    stage, work = self.root / f"{name}", self.root / f"{name}-work"
+                    stage.mkdir()
+                    work.mkdir()
+                    make_maps.build(self.arguments(self.data(name=f"{name}-data"), [registered(FIRST)]), stage, work)
+                manifest = json.loads((stage / "manifest.json").read_text(encoding="utf-8"))
+                committed = {"approvals": manifest["approvals"]["sha256"],
+                             "rules": upload_maps.committed_sha(skill / "references/rules.json"),
+                             "outputFormat": upload_maps.committed_sha(skill / "references/output-format.json"),
+                             "tree": upload_maps.committed_tree(skill)}
+                problems = upload_maps.run_problems(manifest, committed)
+                self.assertEqual(bool(problems), commit, problems)
+                if commit:
+                    self.assertTrue(any(problem.startswith("code:") for problem in problems), problems)
+
+    def test_an_unchanged_skill_folder_keeps_its_state(self):
+        _, manifest, _ = self.build(self.data(), [registered(FIRST)])
+        self.assertEqual(manifest["code"], {"tree": "f" * 40, "dirty": False})
+        stage, work = self.root / "dirty", self.root / "dirty-work"  # dirty from the start, and still the same
+        stage.mkdir()
+        work.mkdir()
+        with self.patched(), mock.patch.object(make_maps, "code_state", lambda: {"tree": "f" * 40, "dirty": True}):
+            make_maps.build(self.arguments(self.data(name="dirty-data"), [registered(FIRST)]), stage, work)
+        self.assertEqual(json.loads((stage / "manifest.json").read_text())["code"], {"tree": "f" * 40, "dirty": True})
 
     def test_a_failed_decode_fails_the_run(self):
         data = self.data()
@@ -1695,6 +1795,12 @@ class MainTest(MakeMapsCase):
         self.main(data, [registered(FIRST)], "second", "--previous", str(self.root / "first/manifest.json"),
                   "--diff-threshold", "1")
         self.assertIn(f"Ids of the previous run that this inventory does not list: {FIRST + 1}\n", self.stderr.getvalue())
+
+    def test_the_help_gives_the_threshold_s_range(self):
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit):
+            make_maps.main(["--help"])
+        self.assertIn("(0 up to below 255)", " ".join(out.getvalue().split()))
 
     def test_a_failed_regression_exits_one_and_prints_its_reasons(self):
         bad = {"mapMean": 1, "worst": [], "passed": False, "reasons": ["too bad", "too late"], "cells": []}
