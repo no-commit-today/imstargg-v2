@@ -87,10 +87,14 @@ function paint(screen, x0, y0, x1, y1, rgb) {
 
 const CALIB = { ox: 31.37, oy: 18.64, px: 13.4, py: 12.7 };
 
+// A judge input: the measured values and the baseline they are compared with (cells in tenths).
+const measured = (change = {}) => ({ mapMean: 1, objective: { '1,0': 2 }, cells: [[0.1, 2, null]], ...change });
+const recorded = (change = {}) => ({ mapMean: 1, objective: { '1,0': 2 }, cells: [[1, 20, null]], ...change });
+
 test('judge passes at exactly +0.05 and +2 and fails just above them', () => {
   for (const base of [0, 0.068, 0.1, 0.35, 0.7, 1.1]) {
-    const baseline = { mapMean: base, objective: { '1,2': base, '3,4': 5 } };
-    const at = (mean, cell) => judge({ mapMean: mean, objective: { '1,2': cell, '3,4': 5 } }, baseline);
+    const baseline = recorded({ mapMean: base, objective: { '1,2': base, '3,4': 5 } });
+    const at = (mean, cell) => judge(measured({ mapMean: mean, objective: { '1,2': cell, '3,4': 5 } }), baseline);
     const exactMean = +(base + 0.05).toFixed(3);
     const exactCell = +(base + 2).toFixed(3);
     assert.deepEqual(at(exactMean, exactCell), { passed: true, reasons: [] });
@@ -107,28 +111,73 @@ test('judge passes at exactly +0.05 and +2 and fails just above them', () => {
   }
 });
 
+test('judge passes a cell at exactly +0.5 and fails just above it', () => {
+  for (let base = 0; base <= 60; base++) {
+    const at = (error) => judge(measured({ cells: [[0.1, error, null]] }), recorded({ cells: [[1, base, null]] }));
+    assert.deepEqual(at(+(base / 10 + 0.5).toFixed(3)), { passed: true, reasons: [] });
+    assert.deepEqual(at(0), { passed: true, reasons: [] }); // a cell may get better
+    const worse = at(+(base / 10 + 0.501).toFixed(3));
+    assert.equal(worse.passed, false);
+    assert.deepEqual(worse.reasons, [`1 cell is more than 0.5 above its baseline: 1,0 ${+(base / 10 + 0.501).toFixed(3)} (${base / 10})`]);
+  }
+});
+
+test('judge names the worst five cells in the order of their change and counts them all', () => {
+  const cells = [[1, 2, 3], [4, 5, 6], [7, null, 0.2]];
+  const result = { mapMean: 0, objective: {}, cells };
+  const baseline = { mapMean: 0, objective: {}, cells: [[0, 0, 0], [40, 49, 0], [0, null, 2]] };
+  const { passed, reasons } = judge(result, baseline);
+  assert.equal(passed, false);
+  assert.deepEqual(reasons, ['5 cells are more than 0.5 above their baseline: 0,2 7 (0); 2,1 6 (0); 2,0 3 (0); 1,0 2 (0); 0,0 1 (0)']);
+  const many = { mapMean: 0, objective: {}, cells: [Array.from({ length: 8 }, (_, x) => x + 1)] };
+  const [reason] = judge(many, { mapMean: 0, objective: {}, cells: [Array(8).fill(0)] }).reasons;
+  assert.match(reason, /^8 cells are .*: 7,0 8 \(0\); 6,0 7 \(0\); 5,0 6 \(0\); 4,0 5 \(0\); 3,0 4 \(0\)$/);
+});
+
+test('judge fails on cells of another size or with other empty cells', () => {
+  const cases = {
+    'one row more': [[[0.1, 2, null], [0, 0, 0]], [[1, 20, null]]],
+    'one row less': [[[0.1, 2, null]], [[1, 20, null], [0, 0, 0]]],
+    'one column more': [[[0.1, 2, null, 0]], [[1, 20, null]]],
+    'one column less': [[[0.1, 2]], [[1, 20, null]]],
+    'a ragged baseline': [[[0.1, 2, null], [0, 0, 0]], [[1, 20, null], [0, 0]]],
+    'an empty baseline': [[[0.1, 2, null]], []],
+    'a cell without a baseline': [[[0.1, 2, 0]], [[1, 20, null]]],
+    'a baseline without a cell': [[[0.1, null, null]], [[1, 20, null]]],
+    'a value that is not a number': [[[0.1, NaN, null]], [[1, 20, null]]],
+    'a baseline that is not a number': [[[0.1, 2, null]], [[1, 'x', null]]],
+  };
+  for (const [name, [cells, base]] of Object.entries(cases)) {
+    const { passed, reasons } = judge(measured({ cells }), recorded({ cells: base }));
+    assert.equal(passed, false, name);
+    assert.equal(reasons.length, 1, name);
+    assert.match(reasons[0], /re-baseline/, name);
+  }
+});
+
 test('judge reports every objective cell that got worse, not only the first', () => {
-  const result = judge({ mapMean: 1, objective: { a: 5, b: 1, c: 9 } }, { mapMean: 0, objective: { a: 1, b: 1, c: 1 } });
+  const result = judge(measured({ mapMean: 2, objective: { a: 5, b: 1, c: 9 } }), recorded({ objective: { a: 1, b: 1, c: 1 } }));
   assert.equal(result.passed, false);
   assert.equal(result.reasons.length, 3);
 });
 
 test('judge fails on a new objective cell', () => {
-  const { passed, reasons } = judge({ mapMean: 0, objective: { '1,2': 0, '5,6': 0 } }, { mapMean: 0, objective: { '1,2': 0 } });
+  const { passed, reasons } = judge(measured({ objective: { '1,0': 2, '5,6': 0 } }), recorded());
   assert.equal(passed, false);
   assert.equal(reasons.length, 1);
   assert.match(reasons[0], /5,6: new objective cell; re-baseline/);
 });
 
 test('judge fails when an objective cell of the baseline is no longer drawn', () => {
-  const { passed, reasons } = judge({ mapMean: 0, objective: {} }, { mapMean: 0, objective: { '1,2': 30 } });
+  const { passed, reasons } = judge(measured({ objective: {} }), recorded());
   assert.equal(passed, false);
-  assert.match(reasons[0], /1,2: .*no longer drawn/);
+  assert.match(reasons[0], /1,0: .*no longer drawn/);
 });
 
 test('judge fails on a value that is not a number', () => {
-  assert.equal(judge({ mapMean: NaN, objective: {} }, { mapMean: 1, objective: {} }).passed, false);
-  assert.equal(judge({ mapMean: 0, objective: { a: null } }, { mapMean: 1, objective: { a: 1 } }).passed, false);
+  assert.equal(judge(measured(), recorded()).passed, true);
+  for (const mapMean of [NaN, null, -Infinity, undefined]) assert.equal(judge(measured({ mapMean }), recorded()).passed, false);
+  assert.equal(judge(measured({ objective: { '1,0': null } }), recorded()).passed, false);
 });
 
 test('classifyCells marks floor, covered and mixed cells', () => {
@@ -219,12 +268,14 @@ const ITEMS = [
   item('ring', 3, 2, { kind: 'object' }), item('goal', 6, 0, { kind: 'goal' }),
 ];
 const FLOOR = ['00000000', '00000000', '00000000', 'x0000000', '000000xo'];
+// value for every cell, null where FLOOR is 'x'.
+const gridOf = (value) => FLOOR.map((row) => [...row].map((code) => (code === 'x' ? null : value)));
 
 test('regress on a synthetic screen equal to the render is 0', () => {
   const S = scene(8, 5, ITEMS, { floor: FLOOR });
   const result = regress(S, LIBRARY, ATLAS, draw(S, CALIB), CALIB);
   assert.equal(result.mapMean, 0);
-  assert.deepEqual(result.cells, Array(5).fill(Array(8).fill(0)));
+  assert.deepEqual(result.cells, gridOf(0));
   assert.deepEqual(result.objective, { '3,2': 0, '6,0': 0 });
   // The placement counts: the same screen at a swapped or shifted calibration differs.
   const { ox, oy, px, py } = CALIB;
@@ -246,16 +297,20 @@ test('regress measures the inner pixels of each cell', () => {
   add(71, 31, 72, 45, [90, 90, 90]);
   // One inner pixel of (3, 2), the ring's cell.
   add(75, 47, 76, 48, [12, 0, 0]);
-  // The 'x' cell (0, 3) is compared only where the wall below reaches into it: elsewhere it shows the screen itself.
+  // The 'x' cell (0, 3), where the wall below reaches into it.
   add(32, 57, 44, 69, [40, 40, 40]);
   const { cells, mapMean, objective } = regress(S, LIBRARY, ATLAS, screen, CALIB);
   // (3, 2) spans x 71.57..84.97 and y 44.04..56.74: 12 × 11 inner pixels.
   const ring = +(12 / (12 * 11 * 3)).toFixed(3);
   assert.deepEqual([cells[1][2], cells[2][3]], [5, ring]);
-  assert.ok(cells[3][0] > 10 && cells[3][0] < 40);
   assert.deepEqual(objective, { '3,2': ring, '6,0': 0 });
-  assert.equal(cells.flat().filter((value) => value > 0).length, 3);
-  assert.equal(mapMean, +((5 + ring) / 38).toFixed(3)); // the 'x' cells are left out
+  assert.equal(cells.flat().filter((value) => value > 0).length, 2);
+  // The 'x' cells are left out: outside the art they show the screen itself.
+  assert.deepEqual([cells[3][0], cells[4][6]], [null, null]);
+  assert.equal(mapMean, +((5 + ring) / 38).toFixed(3));
+  // An objective on an 'x' cell is still measured.
+  const onX = { ...S, items: [...ITEMS, item('ring', 0, 3, { kind: 'object' })] };
+  assert.ok(regress(onX, LIBRARY, ATLAS, screen, CALIB).objective['0,3'] > 10);
 });
 
 test('regress draws what leaves the field and the ocean', () => {
@@ -298,7 +353,7 @@ test('on a screen made from the alternative, the hit cells score lower with the 
 test('worstCells lists the worst field cells with everything drawn over them', () => {
   const S = scene(8, 5, [...ITEMS, item('tall', 4, 2)], { floor: FLOOR });
   const cells = Array.from({ length: 5 }, (_, y) => Array.from({ length: 8 }, (_, x) => x + 8 * y));
-  cells[3][0] = 900; // an 'x' cell
+  cells[3][0] = cells[4][6] = null; // the 'x' cells
   cells[1][4] = 700; // under the overhang of the wall below
   cells[1][1] = 600;
   cells[4][7] = 500;
@@ -402,14 +457,19 @@ async function workspace(t) {
     fs.writeFileSync(file(`assets/${name}`), bytes);
     return bytes;
   };
-  const write = () => fs.writeFileSync(file('screens.json'), `${JSON.stringify({ version: 1, screens: entries }, null, 2)}\n`);
-  const add = async (number, change = {}, image = draw(S, CALIB)) => {
+  const grids = {}; // the cell baselines by screen number
+  const write = () => {
+    fs.writeFileSync(file('screens.json'), `${JSON.stringify({ version: 1, screens: entries }, null, 2)}\n`);
+    fs.writeFileSync(file('screens-cells.json'), JSON.stringify({ version: 1, screens: grids }));
+  };
+  const add = async (number, change = {}, image = draw(S, CALIB), cells = gridOf(0)) => {
     const bytes = await save(`${number}.png`, image);
     entries.push({
       screen: number, file: `${number}.png`, sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
       data: { version: '70.648', commit: 'c'.repeat(40) }, event: 7, calib: CALIB,
       baseline: { mapMean: 0, objective: { '3,2': 0, '6,0': 0 } }, ...change,
     });
+    if (cells) grids[number] = cells;
     write();
     return entries.at(-1);
   };
@@ -421,7 +481,8 @@ async function workspace(t) {
   const run = (...args) => cli('regress', '--screens', file('screens.json'), '--scenes', file('scenes'), '--library',
     file('library.json'), '--atlas', file('atlas.png'), '--version', '70.648', ...args);
   const stored = () => JSON.parse(fs.readFileSync(file('screens.json'), 'utf8')).screens;
-  return { dir, file, S, add, save, cli, run, stored, entries, write };
+  const storedCells = () => JSON.parse(fs.readFileSync(file('screens-cells.json'), 'utf8')).screens;
+  return { dir, file, S, add, save, cli, run, stored, storedCells, entries, grids, write };
 }
 
 test('regress compares every screen of the version with its own baseline', async (t) => {
@@ -439,7 +500,7 @@ test('regress compares every screen of the version with its own baseline', async
   assert.deepEqual(Object.keys(reply.screens), ['15', '18']);
   assert.deepEqual(Object.keys(reply.screens[15]), ['mapMean', 'worst', 'passed', 'reasons', 'cells']);
   assert.deepEqual([reply.screens[15].mapMean, reply.screens[15].passed, reply.screens[15].reasons], [0, true, []]);
-  assert.deepEqual(reply.screens[15].cells, Array(5).fill(Array(8).fill(0)));
+  assert.deepEqual(reply.screens[15].cells, gridOf(0));
   assert.equal(reply.screens[18].passed, false);
   assert.ok(reply.screens[18].reasons.some((reason) => reason.includes('3,2')));
   assert.deepEqual(reply.screens[18].worst[0].cell, [3, 2]);
@@ -450,15 +511,58 @@ test('regress compares every screen of the version with its own baseline', async
   assert.deepEqual([only.status, only.reply.passed, Object.keys(only.reply.screens)], [0, true, ['15']]);
 });
 
-test('a screen without a baseline is measured but does not pass', async (t) => {
-  const { add, run } = await workspace(t);
+test('a cell that got worse fails the screen although its map mean and objectives hold', async (t) => {
+  const { S, add, run } = await workspace(t);
+  const screen = draw(S, CALIB);
+  paint(screen, 59, 32, 61, 36, [0, 0, 0]); // 8 of the 144 inner pixels of cell (2, 1)
+  const base = { mapMean: 1, objective: { '3,2': 0, '6,0': 0 } };
+  await add(15, { baseline: base }, screen);
+  const measuredCell = regress(S, LIBRARY, ATLAS, screen, CALIB).cells[1][2];
+  assert.ok(measuredCell > 1 && measuredCell < 10);
+  const { status, reply } = run();
+  assert.deepEqual([status, reply.passed, reply.screens[15].passed], [1, false, false]);
+  assert.deepEqual(reply.screens[15].reasons, [`1 cell is more than 0.5 above its baseline: 2,1 ${measuredCell} (0)`]);
+  // The same screen against a cell baseline that knows it.
+  const known = gridOf(0);
+  known[1][2] = Math.round(measuredCell * 10);
+  await add(16, { baseline: base }, screen, known);
+  assert.equal(run('--only', '16').reply.screens[16].passed, true);
+});
+
+test('a screen without a baseline of both kinds is measured but does not pass', async (t) => {
+  const { file, add, run, grids, write } = await workspace(t);
   await add(15, { baseline: null });
   const alone = run();
   assert.deepEqual([alone.status, alone.reply.passed], [1, false]);
-  assert.deepEqual([alone.reply.screens[15].mapMean, alone.reply.screens[15].passed], [0, null]);
+  assert.deepEqual([alone.reply.screens[15].mapMean, alone.reply.screens[15].passed, alone.reply.screens[15].reasons], [0, null, []]);
+  // A map mean without cells is no baseline either.
+  await add(17, {}, undefined, null);
+  assert.deepEqual([run('--only', '17').status, run('--only', '17').reply.screens[17].passed], [1, null]);
+  grids[17] = gridOf(0);
+  write();
+  assert.equal(run('--only', '17').reply.screens[17].passed, true);
+  fs.unlinkSync(file('screens-cells.json'));
+  assert.equal(run('--only', '17').reply.screens[17].passed, null);
+  grids[17] = [[0]];
+  write();
+  assert.match(run('--only', '17').reply.screens[17].reasons[0], /re-baseline/);
+  delete grids[17];
+  write();
   await add(16);
   const { status, reply } = run();
   assert.deepEqual([status, reply.passed, reply.screens[15].passed, reply.screens[16].passed], [0, true, null, true]);
+});
+
+test('a screen number that is listed twice is an error', async (t) => {
+  const { add, run } = await workspace(t);
+  await add(15);
+  await add(16);
+  assert.equal(run().status, 0);
+  await add(15, { data: { version: '71.1', commit: 'd'.repeat(40) } });
+  const { status, reply, stderr } = run();
+  assert.deepEqual([status, reply], [2, null]);
+  assert.match(stderr, /Screen 15 is listed twice/);
+  assert.equal(run('--only', '16').status, 2);
 });
 
 test('no screen of the version is not a pass', async (t) => {
@@ -496,24 +600,37 @@ test('a missing or changed screen and a missing or broken scene fail with their 
 });
 
 test('--write-baseline records what regress measured for the chosen screens only', async (t) => {
-  const { S, file, add, run, stored } = await workspace(t);
+  const { S, file, add, run, stored, storedCells } = await workspace(t);
   const worse = draw(S, CALIB);
   paint(worse, 72, 45, 84, 56, [0, 0, 0]);
-  await add(15, { baseline: null, note: 'kept' }, worse);
-  await add(16, { baseline: null });
-  await add(17, { baseline: null, data: { version: '71.1', commit: 'd'.repeat(40) } });
+  await add(15, { baseline: null, note: 'kept' }, worse, null);
+  await add(16, { baseline: null }, undefined, gridOf(7));
+  await add(17, { baseline: null, data: { version: '71.1', commit: 'd'.repeat(40) } }, undefined, gridOf(8));
   const before = stored();
   const { status, reply } = run('--only', '15', '--write-baseline');
   assert.deepEqual([status, reply.passed, reply.screens[15].passed], [0, true, true]);
-  const measured = regress(S, LIBRARY, ATLAS, worse, CALIB);
+  const now = regress(S, LIBRARY, ATLAS, worse, CALIB);
   const after = stored();
-  assert.ok(measured.objective['3,2'] > 5);
-  assert.deepEqual(after[0], { ...before[0], baseline: { mapMean: measured.mapMean, objective: measured.objective } });
+  assert.ok(now.objective['3,2'] > 5);
+  assert.deepEqual(after[0], { ...before[0], baseline: { mapMean: now.mapMean, objective: now.objective } });
   assert.deepEqual(after.slice(1), before.slice(1));
   assert.equal(fs.readFileSync(file('screens.json'), 'utf8'), `${JSON.stringify({ version: 1, screens: after }, null, 2)}\n`);
+  // The cells are whole tenths, one line per screen, and only the chosen screen's change.
+  const tenths = now.cells.map((row) => row.map((error) => (error === null ? null : Math.round(error * 10))));
+  assert.deepEqual(storedCells(), { 15: tenths, 16: gridOf(7), 17: gridOf(8) });
+  assert.ok(tenths.flat().some((value) => value > 100));
+  const line = (value) => JSON.stringify(value);
+  assert.equal(fs.readFileSync(file('screens-cells.json'), 'utf8'),
+    `{"version":1,"screens":{\n"15":${line(tenths)},\n"16":${line(gridOf(7))},\n"17":${line(gridOf(8))}\n}}\n`);
   assert.equal(run('--only', '15').status, 0);
   run('--write-baseline');
-  assert.deepEqual(stored().map(({ baseline }) => baseline?.mapMean), [measured.mapMean, 0, undefined]);
+  assert.deepEqual(stored().map(({ baseline }) => baseline?.mapMean), [now.mapMean, 0, undefined]);
+  assert.deepEqual(storedCells(), { 15: tenths, 16: gridOf(0), 17: gridOf(8) });
+  assert.deepEqual(fs.readdirSync(path.dirname(file('x'))).filter((name) => name.endsWith('.tmp')), []);
+  // Without a cells file one is made.
+  fs.unlinkSync(file('screens-cells.json'));
+  assert.equal(run('--only', '16', '--write-baseline').status, 0);
+  assert.deepEqual(storedCells(), { 16: gridOf(0) });
 });
 
 test('--write-baseline writes nothing when a screen failed or an alternative is drawn', async (t) => {
@@ -521,15 +638,16 @@ test('--write-baseline writes nothing when a screen failed or an alternative is 
   await add(15, { baseline: null });
   await add(16, { baseline: null });
   fs.unlinkSync(file('assets/16.png'));
-  const before = fs.readFileSync(file('screens.json'), 'utf8');
+  const files = () => ['screens.json', 'screens-cells.json'].map((name) => fs.readFileSync(file(name), 'utf8')).join();
+  const before = files();
   const { status, reply } = run('--write-baseline');
   assert.deepEqual([status, reply.passed], [1, false]);
   assert.match(run('--write-baseline').stderr, /not written/);
-  assert.equal(fs.readFileSync(file('screens.json'), 'utf8'), before);
+  assert.equal(files(), before);
   const alternative = run('--only', '15', '--write-baseline', '--alternative', 'blend8');
   assert.notEqual(alternative.status, 0);
   assert.match(alternative.stderr, /alternative/);
-  assert.equal(fs.readFileSync(file('screens.json'), 'utf8'), before);
+  assert.equal(files(), before);
 });
 
 test('--alternative draws the render alternative and --scenes the scene alternative', async (t) => {

@@ -28,6 +28,7 @@ SCRIPTS = Path(__file__).resolve().parent
 RULES, APPROVALS = REFERENCES / "rules.json", REFERENCES / "approvals.json"
 OUTPUT_FORMAT, SCREENS = REFERENCES / "output-format.json", REFERENCES / "screens.json"
 STATUSES = ("ready", "review", "blocked", "waiting-data")
+SCREEN_FIELDS = frozenset({"screen", "file", "sha256", "data", "event", "calib", "baseline"})
 INPUT_ERRORS = (LookupError, ValueError, TypeError)  # what one map's broken rows raise; they stop only that map
 OVERFLOW = re.compile(r"Item \d+ \(.*\) overflows the \d+x\d+ format margin on ")  # render.cjs's error
 # Reply field -> the cause its items hit and the decision the renderer took.
@@ -414,14 +415,22 @@ def set_baseline(run, item):
 
 
 def load_screens(path: Path) -> list[dict]:
-    """The committed game screens; ValueError for a repeated number or a game version with two commits."""
+    """The committed game screens; ValueError for a missing field, a repeated number or a game version with two commits."""
     screens, commits = read_json(path)["screens"], {}
+    for entry in screens:
+        missing = sorted(SCREEN_FIELDS - entry.keys())
+        if missing:
+            raise ValueError(f"{path}: Screen {entry.get('screen')} has no {', '.join(missing)}")
+        data = entry["data"]
+        if data is None:
+            continue
+        if not {"version", "commit"} <= data.keys():
+            raise ValueError(f"{path}: Screen {entry['screen']} needs the version and commit of its data")
+        if commits.setdefault(data["version"], data["commit"]) != data["commit"]:
+            raise ValueError(f"{path}: the screens of {data['version']} name two commits")
     for number, count in Counter(entry["screen"] for entry in screens).items():
         if count > 1:
             raise ValueError(f"{path}: Screen {number} is listed twice")
-    for data in (entry["data"] for entry in screens if entry["data"] is not None):
-        if commits.setdefault(data["version"], data["commit"]) != data["commit"]:
-            raise ValueError(f"{path}: the screens of {data['version']} name two commits")
     return screens
 
 
@@ -487,13 +496,12 @@ def run_screens(version: str, scenes: Path, numbers: list[int], *, library: Path
     return screens
 
 
-def screen_regression(stage: Path, skip: bool) -> dict:
+def screen_regression(stage: Path, entries: list[dict], skip: bool) -> dict:
     """checks.screenRegression. The screens are drawn even when the comparison is skipped: the review page shows them.
 
-    passed needs at least one screen that was compared with its baseline, and none that failed. A screen that cannot
-    be compared because an input is missing or changed fails; one without data or a baseline is held.
+    passed needs at least one screen that was compared with its baselines, and none that failed. A screen that cannot
+    be compared because an input is missing or changed fails; one without data or without both baselines is held.
     """
-    entries = load_screens(SCREENS)
     runs, problems = write_screen_scenes(stage, entries)
     if not skip:
         problems |= {entry["screen"]: problem for entry in entries if (problem := screen_file_problem(entry))}
@@ -509,9 +517,9 @@ def screen_regression(stage: Path, skip: bool) -> dict:
     results = {number: result["passed"] for number, result in screens.items()}
     held = [{"screen": entry["screen"],
              "reason": "its game version has no public data yet" if entry["data"] is None else "it has no baseline"}
-            for entry in entries if entry["data"] is None or entry["baseline"] is None]
-    return {"passed": True in results.values() and False not in results.values(), "screens": screens,
-            "held": [entry for entry in held if results.get(str(entry["screen"])) is not False], "skipped": False}
+            for entry in entries if results.get(str(entry["screen"])) is None]
+    return {"passed": True in results.values() and False not in results.values(), "screens": screens, "held": held,
+            "skipped": False}
 
 
 def summarize_causes(run, items):
@@ -555,6 +563,7 @@ def build(args, stage: Path, work: Path) -> dict:
     inventory = load_by_id(args.inventory)
     ids = sorted(set(args.id or inventory))
     check_arguments(args, ids, inventory)
+    screens = load_screens(SCREENS)
     environment = check_environment()
     data, provenance = checked_data(args.data)
     decoded = decode(args.data / "level.sc", cache_dir() / "level", load_expected())
@@ -575,7 +584,7 @@ def build(args, stage: Path, work: Path) -> dict:
             settle(run, item, replies.get(item["id"]))
         set_baseline(run, item)
 
-    regression = screen_regression(stage, args.skip_regression)
+    regression = screen_regression(stage, screens, args.skip_regression)
 
     counts = Counter(item["status"] for item in items)
     kept = {item["id"] for item in items if item["kept"] is not None}

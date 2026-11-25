@@ -110,6 +110,11 @@ class MakeMapsCase(unittest.TestCase):
                                         "previous": None, "diff_threshold": None, "rebase": None,
                                         "skip_regression": False} | change)
 
+    def screens_file(self, entries=()):
+        path = self.root / "screens.json"
+        path.write_text(json.dumps({"version": 1, "screens": list(entries)}), encoding="utf-8")
+        return path
+
     def patched(self):
         """A context in which make_maps has fake tools and this test's library names, grades and approvals."""
         approvals = self.root / "approvals.json"
@@ -140,7 +145,8 @@ class MakeMapsCase(unittest.TestCase):
                  "cache_dir": lambda: self.root / "cache", "run_renderer": renderer, "APPROVALS": approvals,
                  "load_rules": rules,
                  "library_index": lambda library: fixtures.library_index(self.names),
-                 "screen_regression": lambda stage, skip: self.regression}
+                 "SCREENS": self.screens_file(),
+                 "screen_regression": lambda stage, screens, skip: {"passed": None, "skipped": True} if skip else self.regression}
         stack = ExitStack()
         for name, fake in fakes.items():
             stack.enter_context(mock.patch.object(make_maps, name, fake))
@@ -617,10 +623,10 @@ class ScreenRegressionTest(MakeMapsCase):
         write_provenance(data, **{"gameVersion": version, "commit": commit, **dict(provenance)})
         return data
 
-    def patched(self):
-        screens = self.root / "screens.json"
-        screens.write_text(json.dumps({"version": 1, "screens": self.entries}), encoding="utf-8")
+    def screens_file(self, entries=()):
+        return super().screens_file(self.entries)
 
+    def patched(self):
         def decode(level_sc, cache, expected):
             if level_sc == self.undecodable:
                 raise DecodeError("level.sc differs")
@@ -640,7 +646,7 @@ class ScreenRegressionTest(MakeMapsCase):
             return {str(number): self.measured.get(number, self.result()) for number in numbers}
 
         stack = super().patched()
-        for name, fake in {"SCREENS": screens, "assets_root": lambda: self.root / "assets", "decode": decode,
+        for name, fake in {"assets_root": lambda: self.root / "assets", "decode": decode,
                            "library_index": index, "run_screens": run, "screen_regression": screen_regression,
                            "data_dir": lambda version, commit: self.root / f"data-{version}-{commit[:7]}"}.items():
             stack.enter_context(mock.patch.object(make_maps, name, fake))
@@ -768,6 +774,31 @@ class ScreenRegressionTest(MakeMapsCase):
         self.entries.clear()
         self.assertEqual(self.regress("none")[0], {"passed": False, "screens": {}, "held": [], "skipped": False})
 
+    def test_a_screen_without_data_is_held_even_with_a_baseline(self):
+        self.screen_data()
+        self.screen(15)
+        self.screen(16, data=None)
+        found, _ = self.regress()
+        self.assertTrue(found["passed"])
+        self.assertEqual(found["held"], [{"screen": 16, "reason": "its game version has no public data yet"}])
+        self.assertEqual(list(found["screens"]), ["15"])
+
+    def test_a_screen_with_only_a_map_mean_is_held(self):
+        self.screen_data()
+        self.screen(15)
+        self.measured = {15: self.result(None)}  # screens.cjs found no cell baseline
+        found, _ = self.regress()
+        self.assertEqual((found["passed"], found["held"]), (False, [{"screen": 15, "reason": "it has no baseline"}]))
+
+    def test_broken_screens_stop_the_run_before_anything_is_drawn(self):
+        self.screen_data()
+        self.screen(15)
+        self.screen(15)
+        data = self.data(name="run-data")
+        with self.assertRaisesRegex(ValueError, "Screen 15 is listed twice"):
+            self.build(data, [registered(FIRST)])
+        self.assertEqual((self.jobs, self.decodes, list((self.root / "run").iterdir())), ([], [], []))
+
     def test_a_held_screen_neither_fails_nor_passes_the_others(self):
         self.screen_data()
         self.screen(15)
@@ -815,16 +846,27 @@ class LoadScreensTest(unittest.TestCase):
             path.write_text(json.dumps({"version": 1, "screens": list(entries)}))
             return load_screens(path)
 
-    def test_numbers_are_unique_and_a_version_has_one_commit(self):
-        def entry(number, version="70.648", commit=COMMIT):
-            return {"screen": number, "data": {"version": version, "commit": commit}}
+    @staticmethod
+    def entry(number, version="70.648", commit=COMMIT, **change):
+        return {"screen": number, "file": f"{number}.png", "sha256": "0" * 64, "event": FIRST, "calib": {}, "baseline": None,
+                "data": {"version": version, "commit": commit}} | change
 
-        entries = [entry(1), entry(2), entry(3, "71.1", "d" * 40), {"screen": 4, "data": None}]
+    def test_numbers_are_unique_and_a_version_has_one_commit(self):
+        entries = [self.entry(1), self.entry(2), self.entry(3, "71.1", "d" * 40), self.entry(4, data=None)]
         self.assertEqual(self.load(*entries), entries)
         with self.assertRaisesRegex(ValueError, "Screen 2 is listed twice"):
-            self.load(entry(1), entry(2), entry(2, "71.1", "d" * 40))
+            self.load(self.entry(1), self.entry(2), self.entry(2, "71.1", "d" * 40))
         with self.assertRaisesRegex(ValueError, "70.648"):
-            self.load(entry(1), entry(2, commit="d" * 40))
+            self.load(self.entry(1), self.entry(2, commit="d" * 40))
+
+    def test_every_field_is_there(self):
+        for field in self.entry(1):
+            broken = {key: value for key, value in self.entry(2).items() if key != field}
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, f"screens.json: .*{field}"):
+                self.load(self.entry(1), broken)
+        for data in ({"version": "70.648"}, {"commit": COMMIT}):
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, "Screen 2 .*data"):
+                self.load(self.entry(1), self.entry(2, data=data))
 
     def test_the_committed_screens_are_the_thirteen_lossless_ones(self):
         screens = load_screens(REFERENCES / "screens.json")
@@ -843,28 +885,37 @@ class LoadScreensTest(unittest.TestCase):
             self.assertEqual(entry["baseline"].keys(), {"mapMean", "objective"})
             self.assertTrue(entry["baseline"]["objective"])
             self.assertLessEqual(entry["baseline"]["mapMean"], 0.35)
+        cells = json.loads((REFERENCES / "screens-cells.json").read_text(encoding="utf-8"))
+        self.assertEqual((cells["version"], list(cells["screens"])), (1, [str(entry["screen"]) for entry in screens]))
+        for number, rows in cells["screens"].items():
+            size = (60, 60) if int(number) <= 20 else (21, 33)
+            self.assertEqual(({len(row) for row in rows}, len(rows)), ({size[0]}, size[1]))
+            values = [value for row in rows for value in row]
+            self.assertTrue(all(type(value) is int and 0 <= value < 100 for value in values))
+            self.assertTrue(any(values))
         placements = {json.dumps(entry["calib"], sort_keys=True) for entry in screens if entry["screen"] != 15}
         self.assertEqual(len(placements), 2)  # one per grid size
         self.assertIn("묶음", screens[0]["calibNote"])
 
 
 class RunScreensTest(unittest.TestCase):
-    def run_with(self, stdout, code=0, stderr="", numbers=(15, 16)):
+    def run_with(self, stdout, code=0, stderr="", numbers=(15, 16), version="70.648"):
         done = subprocess.CompletedProcess([], code, stdout, stderr)
         with (mock.patch.object(make_maps.subprocess, "run", return_value=done) as run,
               mock.patch.object(make_maps, "assets_root", lambda: Path("/a/.assets"))):
             self.called = run
-            return run_screens("70.648", Path("/s/70.648"), list(numbers), library=Path("/l/library.json"),
+            return run_screens(version, Path(f"/s/{version}"), list(numbers), library=Path("/l/library.json"),
                                atlas=Path("/l/atlas.png"))
 
     def test_the_screens_of_the_version_are_compared(self):
         screens = {"15": {"passed": True}, "16": {"passed": False, "reasons": ["맵"]}}
-        for code in (0, 1):
-            self.assertEqual(self.run_with(json.dumps({"passed": False, "screens": screens}) + "\n", code), screens)
-        self.assertEqual(self.called.call_args.args[0],
-                         ["node", str(make_maps.SCRIPTS / "screens.cjs"), "regress", "--screens", str(make_maps.SCREENS),
-                          "--scenes", "/s/70.648", "--library", "/l/library.json", "--atlas", "/l/atlas.png",
-                          "--version", "70.648", "--assets", "/a/.assets"])
+        for code, version in ((0, "70.648"), (1, "71.12")):
+            self.assertEqual(self.run_with(json.dumps({"passed": False, "screens": screens}) + "\n", code, version=version),
+                             screens)
+            self.assertEqual(self.called.call_args.args[0],
+                             ["node", str(make_maps.SCRIPTS / "screens.cjs"), "regress", "--screens",
+                              str(make_maps.SCREENS), "--scenes", f"/s/{version}", "--library", "/l/library.json",
+                              "--atlas", "/l/atlas.png", "--version", version, "--assets", "/a/.assets"])
         self.assertEqual(self.called.call_args.kwargs["encoding"], "utf-8")
 
     def test_anything_else_fails_the_whole_run(self):
@@ -1565,6 +1616,10 @@ class MainTest(MakeMapsCase):
         self.assertEqual([(item["id"], item["rebased"]) for item in manifest["items"]], [(FIRST, True)])
         self.assertEqual(manifest["previous"],
                          {"manifest": str((self.root / "first/manifest.json").resolve()), "diffThreshold": 0.5})
+        self.assertEqual(manifest["checks"]["screenRegression"], {"passed": None, "skipped": True})
+        first = json.loads((self.root / "first/manifest.json").read_text())
+        self.assertEqual(first["checks"]["screenRegression"], REGRESSED)
+
     def test_a_relative_previous_manifest_gives_the_renderer_absolute_paths(self):
         data = self.data()
         self.main(data, [registered(FIRST)], "first")

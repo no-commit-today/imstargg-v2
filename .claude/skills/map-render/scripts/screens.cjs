@@ -14,8 +14,10 @@ const { UNIT } = require('./output_format.cjs');
 
 const MAP_TOLERANCE = 0.05;
 const OBJECTIVE_TOLERANCE = 2;
+const CELL_TOLERANCE = 0.5; // the same input always measures the same, so this much means a rule or the art changed
 const EPSILON = 1e-9; // an error exactly at its tolerance passes whatever the float sum of the two is
 const WORST = 10;
+const NAMED = 5; // cells a reason names
 const TOP = 8;
 const CANVAS_MARGIN = 2;
 const BORDER = [11, 75, 190]; // the game's border around the map
@@ -184,8 +186,9 @@ function calibrate(scene, L, screen, { lossy = false } = {}) {
 // ---- regress
 
 // Composes the scene over the screen at the screen's scale and measures every cell: cells[y][x] is the mean absolute
-// error of the cell's inner pixels over the three channels (0..255). mapMean is the mean over the cells that are not
-// floor 'x', objective the errors of the cells that hold an object or a goal. Values are rounded to three decimals.
+// error of the cell's inner pixels over the three channels (0..255), null where the floor is 'x' (there the canvas
+// shows the screen itself). mapMean is the mean of cells, objective the errors of the cells that hold an object or a
+// goal. Values are rounded to three decimals.
 function regress(scene, L, atlas, screen, calib, alternative = null) {
   const { ox, oy, px, py } = calib;
   const { width: W, height: H, data } = screen;
@@ -221,33 +224,57 @@ function regress(scene, L, atlas, screen, calib, alternative = null) {
     }
     return round3(sum / ((x1 - x0) * (y1 - y0) * 3));
   };
-  const cells = Array.from({ length: scene.h }, (_, y) => Array.from({ length: scene.w }, (__, x) => cellError(x, y)));
-  const measured = cells.flatMap((row, y) => row.filter((_, x) => scene.floor[y][x] !== 'x'));
+  const cells = Array.from({ length: scene.h }, (_, y) => Array.from({ length: scene.w },
+    (__, x) => (scene.floor[y][x] === 'x' ? null : cellError(x, y))));
+  const measured = cells.flat().filter((error) => error !== null);
   const marks = scene.items.filter(({ kind }) => kind === 'object' || kind === 'goal');
   return {
     mapMean: round3(measured.reduce((sum, error) => sum + error, 0) / measured.length),
     cells,
-    objective: Object.fromEntries(marks.map(({ x, y }) => [cellKey(x, y), cells[y][x]])),
+    objective: Object.fromEntries(marks.map(({ x, y }) => [cellKey(x, y), cells[y][x] ?? cellError(x, y)])),
   };
 }
 
-// Whether a regress result is no worse than its baseline {mapMean, objective}.
+// The cell baseline a result records: whole tenths, null where the floor is 'x'.
+const tenths = (cells) => cells.map((row) => row.map((error) => (error === null ? null : Math.round(error * 10))));
+
+// Whether value is a number at most tolerance above base.
+const within = (value, base, tolerance) => Number.isFinite(value) && value - base <= tolerance + EPSILON;
+
+// Why the cells are worse than their baseline (whole tenths of the same grid), as reasons.
+function judgeCells(cells, baseline) {
+  const comparable = (error, base) => (error === null ? base === null : Number.isFinite(error) && Number.isInteger(base));
+  if (cells.length !== baseline.length || cells.some((row, y) => row.length !== baseline[y].length)) {
+    return ['the cells are not those of the cell baseline; re-baseline'];
+  }
+  const flat = cells.flatMap((row, y) => row.map((error, x) => ({ cell: cellKey(x, y), error, base: baseline[y][x] })));
+  const odd = flat.filter(({ error, base }) => !comparable(error, base));
+  if (odd.length) return [`${odd[0].cell}: the cell and its baseline are not both measured; re-baseline`];
+  const worse = flat.filter(({ error, base }) => error !== null && !within(error, base / 10, CELL_TOLERANCE))
+    .sort((a, b) => (b.error - b.base / 10) - (a.error - a.base / 10)); // stable: row by row
+  if (!worse.length) return [];
+  const named = worse.slice(0, NAMED).map(({ cell, error, base }) => `${cell} ${error} (${base / 10})`);
+  const count = worse.length === 1 ? '1 cell is' : `${worse.length} cells are`;
+  return [`${count} more than ${CELL_TOLERANCE} above ${worse.length === 1 ? 'its' : 'their'} baseline: ${named.join('; ')}`];
+}
+
+// Whether a regress result is no worse than its baseline {mapMean, objective, cells: whole tenths}.
 function judge(result, baseline) {
   const reasons = [];
-  const within = (value, base, tolerance) => value - base <= tolerance + EPSILON; // false for a value that is no number
   if (!within(result.mapMean, baseline.mapMean, MAP_TOLERANCE)) {
     reasons.push(`map mean ${result.mapMean} is more than ${MAP_TOLERANCE} above the baseline ${baseline.mapMean}`);
   }
   for (const [key, error] of Object.entries(result.objective)) {
     if (!Object.hasOwn(baseline.objective, key)) {
       reasons.push(`${key}: new objective cell; re-baseline`);
-    } else if (!Number.isFinite(error) || !within(error, baseline.objective[key], OBJECTIVE_TOLERANCE)) {
+    } else if (!within(error, baseline.objective[key], OBJECTIVE_TOLERANCE)) {
       reasons.push(`${key}: objective cell error ${error} is more than ${OBJECTIVE_TOLERANCE} above the baseline ${baseline.objective[key]}`);
     }
   }
   for (const key of Object.keys(baseline.objective)) {
     if (!Object.hasOwn(result.objective, key)) reasons.push(`${key}: the objective cell is no longer drawn; re-baseline`);
   }
+  reasons.push(...judgeCells(result.cells, baseline.cells));
   return { passed: reasons.length === 0, reasons };
 }
 
@@ -262,7 +289,7 @@ function worstCells(cells, scene, L) {
   }
   return cells
     .flatMap((row, y) => row.map((error, x) => ({ cell: [x, y], error, names: names.get(cellKey(x, y)) ?? [] })))
-    .filter(({ cell: [x, y], error }) => error > 0 && scene.floor[y][x] !== 'x')
+    .filter(({ error }) => error > 0) // an 'x' cell has none
     .sort((a, b) => b.error - a.error || a.cell[1] - b.cell[1] || a.cell[0] - b.cell[0])
     .slice(0, WORST);
 }
@@ -327,8 +354,23 @@ function matchGrids(cells, grids, bg, tol) {
 
 const failedScreen = (reason) => ({ mapMean: null, worst: null, passed: false, reasons: [reason], cells: null });
 
-// One screen's reply entry and, when it could be measured, the baseline it would record.
-async function runScreen(sharp, entry, { scenes, L, atlas, assets, alternative }) {
+// Where the cell baselines of a screens file are: screens.json -> screens-cells.json.
+const cellsFile = (file) => path.join(path.dirname(file), `${path.basename(file, '.json')}-cells.json`);
+
+// Screen number -> cell baseline.
+function readCells(file) {
+  return fs.existsSync(cellsFile(file)) ? JSON.parse(fs.readFileSync(cellsFile(file), 'utf8')).screens : {};
+}
+
+// One line per screen.
+function cellsText(cells) {
+  const lines = Object.entries(cells).map(([number, rows]) => `"${number}":${JSON.stringify(rows)}`);
+  return `{"version":1,"screens":{\n${lines.join(',\n')}\n}}\n`;
+}
+
+// One screen's reply entry and, when it could be measured, the baseline it would record. A screen is compared only
+// when it has both a baseline and a cell baseline.
+async function runScreen(sharp, entry, cellBaseline, { scenes, L, atlas, assets, alternative }) {
   const file = path.resolve(assets, entry.file);
   if (!fs.existsSync(file)) return { reply: failedScreen(`Screen file is missing: ${file}`) };
   const bytes = fs.readFileSync(file);
@@ -339,42 +381,50 @@ async function runScreen(sharp, entry, { scenes, L, atlas, assets, alternative }
   if (!fs.existsSync(path.join(scenes, name))) return { reply: failedScreen(`Scene is missing: ${name}`) };
   try {
     const scene = JSON.parse(fs.readFileSync(path.join(scenes, name), 'utf8'));
-    const { mapMean, cells, objective } = regress(scene, L, atlas, await readScreen(sharp, bytes), entry.calib, alternative);
-    const { passed, reasons } = entry.baseline ? judge({ mapMean, objective }, entry.baseline) : { passed: null, reasons: [] };
-    return { reply: { mapMean, worst: worstCells(cells, scene, L), passed, reasons, cells }, baseline: { mapMean, objective } };
+    const result = regress(scene, L, atlas, await readScreen(sharp, bytes), entry.calib, alternative);
+    const { passed, reasons } = entry.baseline && cellBaseline
+      ? judge(result, { ...entry.baseline, cells: cellBaseline })
+      : { passed: null, reasons: [] };
+    const { mapMean, cells } = result;
+    return { reply: { mapMean, worst: worstCells(cells, scene, L), passed, reasons, cells }, result };
   } catch (error) {
     return { reply: failedScreen(error.message) };
   }
 }
 
-// {passed, screens}: passed is true only when at least one screen was compared with a baseline and none failed. A
-// screen without a baseline is measured, with passed null.
+// {passed, screens}: passed is true only when at least one screen was compared with its baselines and none failed. A
+// screen without them is measured, with passed null.
 async function regressCommand(values, assets) {
   const { screens: file, scenes, library, atlas, version, only, alternative = null, 'write-baseline': write = false } = values;
   need(values, ['screens', 'scenes', 'library', 'atlas', 'version']);
   if (write && alternative !== null) throw new Error('--write-baseline records the candidate; it takes no --alternative');
   const sharp = require('./sharp.cjs');
   const document = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const numbers = document.screens.map(({ screen }) => screen);
+  const twice = numbers.find((number, index) => numbers.indexOf(number) !== index);
+  if (twice !== undefined) throw new Error(`${file}: Screen ${twice} is listed twice`);
+  const cells = readCells(file);
   const chosen = document.screens.filter(({ screen, data }) => data?.version === version && (only === undefined || String(screen) === only));
   if (only !== undefined && !chosen.length) throw new Error(`No screen ${only} of version ${version} in ${file}`);
   const resources = { scenes, L: loadLibrary(library), atlas: await loadAtlas(sharp, atlas), assets, alternative };
   const replies = {};
-  const baselines = new Map();
+  const results = new Map();
   for (const entry of chosen) {
-    const { reply, baseline } = await runScreen(sharp, entry, resources);
+    const { reply, result } = await runScreen(sharp, entry, cells[entry.screen], resources);
     replies[entry.screen] = reply;
-    if (baseline) baselines.set(entry, baseline);
+    if (result) results.set(entry, result);
   }
-  if (write && (!chosen.length || baselines.size < chosen.length)) {
+  if (write && (!chosen.length || results.size < chosen.length)) {
     console.error('The baselines were not written: not every screen could be measured');
   } else if (write) {
-    for (const [entry, baseline] of baselines) {
-      entry.baseline = baseline;
-      Object.assign(replies[entry.screen], judge(baseline, baseline));
+    for (const [entry, result] of results) {
+      entry.baseline = { mapMean: result.mapMean, objective: result.objective };
+      cells[entry.screen] = tenths(result.cells);
+      Object.assign(replies[entry.screen], judge(result, { ...entry.baseline, cells: cells[entry.screen] }));
     }
-    const temp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(temp, `${JSON.stringify(document, null, 2)}\n`);
-    fs.renameSync(temp, file);
+    const texts = [[cellsFile(file), cellsText(cells)], [file, `${JSON.stringify(document, null, 2)}\n`]];
+    for (const [target, content] of texts) fs.writeFileSync(`${target}.${process.pid}.tmp`, content);
+    for (const [target] of texts) fs.renameSync(`${target}.${process.pid}.tmp`, target);
   }
   const passes = Object.values(replies).map(({ passed }) => passed);
   return { passed: passes.includes(true) && !passes.includes(false), screens: replies };
