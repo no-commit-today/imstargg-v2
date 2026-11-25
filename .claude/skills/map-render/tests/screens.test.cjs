@@ -129,6 +129,9 @@ test('judge names the worst five cells in the order of their change and counts t
   const { passed, reasons } = judge(result, baseline);
   assert.equal(passed, false);
   assert.deepEqual(reasons, ['5 cells are more than 0.5 above their baseline: 0,2 7 (0); 2,1 6 (0); 2,0 3 (0); 1,0 2 (0); 0,0 1 (0)']);
+  // The change counts, not the error.
+  const changed = judge({ mapMean: 0, objective: {}, cells: [[9, 3, 5]] }, { mapMean: 0, objective: {}, cells: [[80, 0, 30]] });
+  assert.deepEqual(changed.reasons, ['3 cells are more than 0.5 above their baseline: 1,0 3 (0); 2,0 5 (3); 0,0 9 (8)']);
   const many = { mapMean: 0, objective: {}, cells: [Array.from({ length: 8 }, (_, x) => x + 1)] };
   const [reason] = judge(many, { mapMean: 0, objective: {}, cells: [Array(8).fill(0)] }).reasons;
   assert.match(reason, /^8 cells are .*: 7,0 8 \(0\); 6,0 7 \(0\); 5,0 6 \(0\); 4,0 5 \(0\); 3,0 4 \(0\)$/);
@@ -140,7 +143,8 @@ test('judge fails on cells of another size or with other empty cells', () => {
     'one row less': [[[0.1, 2, null]], [[1, 20, null], [0, 0, 0]]],
     'one column more': [[[0.1, 2, null, 0]], [[1, 20, null]]],
     'one column less': [[[0.1, 2]], [[1, 20, null]]],
-    'a ragged baseline': [[[0.1, 2, null], [0, 0, 0]], [[1, 20, null], [0, 0]]],
+    'a later row that is shorter': [[[0.1, 2, null], [0, 0, 0]], [[1, 20, null], [0, 0]]],
+    'a later row that is longer': [[[0.1, 2, null], [0, 0, 0]], [[1, 20, null], [0, 0, 0, 0]]],
     'an empty baseline': [[[0.1, 2, null]], []],
     'a cell without a baseline': [[[0.1, 2, 0]], [[1, 20, null]]],
     'a baseline without a cell': [[[0.1, null, null]], [[1, 20, null]]],
