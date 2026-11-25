@@ -22,7 +22,7 @@ from unittest import mock
 import registered
 import upload_maps
 from upload_maps import (approvals_commit, cdn_hash, changed_files, committed_sha, linked_files, main, missing_files,
-                         plan_uploads, put_image, read_ids, record, uploaded_hashes, verify_cdn)
+                         plan_uploads, put_image, read_history, read_ids, record, verify_cdn)
 
 SCRIPTS = Path(__file__).resolve().parent
 APPROVED_SHA = "a" * 64  # the committed approvals file
@@ -374,48 +374,80 @@ class RecordTest(unittest.TestCase):
                     record(self.log, self.entry(result))
 
 
-class UploadedHashesTest(unittest.TestCase):
-    def hashes(self, *lines):
+class HistoryTest(unittest.TestCase):
+    """What the log says of the images of event 1."""
+
+    def history(self, *lines):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "log.jsonl"
             text = [line if isinstance(line, str) else json.dumps(dict(zip(("action", "id", "sha256", "result"), line)))
                     for line in lines]
             log.write_text("".join(f"{line}\n" for line in text))
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                return dict(uploaded_hashes(log)), err.getvalue()
+            self.err = io.StringIO()
+            with contextlib.redirect_stderr(self.err):
+                return read_history(log)[1]
+
+    def uploads(self, *pairs):
+        found = self.history(*(("upload", 1, sha256, result) for sha256, result in pairs))
+        return found.last, found.sent, found.confirmed
 
     def test_what_was_or_may_have_been_uploaded_counts(self):
-        for result in ("ok", "failed: sent, CDN has new image: x", "failed: sent, CDN has old image: x",
-                       "failed: sent, CDN unknown: x"):
-            with self.subTest(result):
-                self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", result))[0], {1: {"n"}})
-                self.assertEqual(self.hashes(("upload", 1, "n", result))[0], {1: {"n"}})
-        self.assertEqual(self.hashes(("upload", 1, "n", "started"))[0], {1: {"n"}})  # cut off: it may have gone out
+        for result in ("failed: sent, CDN has new image: x", "failed: sent, CDN has old image: x", "failed: sent, CDN unknown: x"):
+            for lines in ([("n", "started"), ("n", result)], [("n", result)]):
+                with self.subTest(lines):
+                    self.assertEqual(self.uploads(*lines), (("upload", "n"), {"n"}, set()))
+        self.assertEqual(self.uploads(("n", "started")), (("upload", "n"), {"n"}, set()))  # cut off: it may have gone out
+
+    def test_an_image_seen_in_production_is_confirmed(self):
+        self.assertEqual(self.uploads(("n", "started"), ("n", "ok")), (("upload", "n"), {"n"}, {"n"}))
+        self.assertEqual(self.uploads(("n", "failed: sent, CDN unknown: x"), ("n", "skipped: already in production")),
+                         (("upload", "n"), {"n"}, {"n"}))
+        self.assertEqual(self.uploads(("a", "ok"), ("b", "failed: sent, CDN unknown: x")), (("upload", "b"), {"a", "b"}, {"a"}))
 
     def test_what_did_not_go_out_does_not_count(self):
-        self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", "failed: not sent: x"),
-                                     ("upload", 2, "n", "skipped: already in production"),
-                                     ("rollback", 3, "o", "started"), ("rollback", 3, "o", "ok"))[0], {})
+        nothing = (("", ""), set(), set())
+        self.assertEqual(self.uploads(("n", "started"), ("n", "failed: not sent: x")), nothing)
+        self.assertEqual(self.uploads(("n", "failed: not sent: x")), nothing)
+        self.assertEqual(self.uploads(("a", "ok"), ("n", "started"), ("n", "failed: not sent: x")), (("upload", "a"), {"a"}, {"a"}))
+        self.assertEqual(self.uploads(("a", "ok"), ("n", "skipped: already in production"))[:2], (("upload", "a"), {"a"}))
 
     def test_a_later_attempt_that_did_not_go_out_does_not_clear_an_earlier_one(self):
-        self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", "started"),
-                                     ("upload", 1, "n", "failed: not sent: x"))[0], {1: {"n"}})
-        self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", "ok"),
-                                     ("upload", 1, "n", "started"), ("upload", 1, "n", "failed: not sent: x"))[0], {1: {"n"}})
+        for earlier, confirmed in (("started", set()), ("ok", {"n"}), ("failed: sent, CDN unknown: x", set())):
+            with self.subTest(earlier):
+                self.assertEqual(self.uploads(("n", "started"), ("n", earlier), ("n", "started"), ("n", "failed: not sent: x")),
+                                 (("upload", "n"), {"n"}, confirmed))
 
-    def test_every_image_of_an_id_counts(self):
-        self.assertEqual(self.hashes(("upload", 1, "a", "ok"), ("upload", 1, "b", "ok"), ("upload", 2, "a", "ok"))[0],
-                         {1: {"a", "b"}, 2: {"a"}})
+    def test_a_result_ends_its_start(self):
+        for result, confirmed in (("ok", {"n"}), ("failed: sent, CDN unknown: x", set())):
+            with self.subTest(result):
+                self.assertEqual(self.uploads(("n", "started"), ("n", result), ("n", "failed: not sent: x")),
+                                 (("upload", "n"), {"n"}, confirmed))
+        self.assertEqual(self.uploads(("n", "started"), ("n", "failed: not sent: x"), ("n", "ok"), ("n", "failed: not sent: x")),
+                         (("upload", "n"), {"n"}, {"n"}))
+
+    def test_only_a_rollback_that_is_confirmed_says_what_is_in_production(self):
+        upload = ("upload", 1, "n", "ok")
+        for result in ("started", "failed: sent, CDN unknown: x", "failed: not sent: x"):
+            with self.subTest(result):
+                found = self.history(upload, ("rollback", 1, "o", result))
+                self.assertEqual((found.last, found.sent, found.confirmed), (("upload", "n"), {"n"}, {"n"}))
+        found = self.history(upload, ("rollback", 1, "o", "started"), ("rollback", 1, "o", "ok"))
+        self.assertEqual((found.last, found.sent, found.confirmed), (("rollback", "o"), {"n"}, {"n"}))
+        self.assertEqual(self.history(upload, ("rollback", 1, "o", "ok"), upload).last, ("upload", "n"))
+
+    def test_the_lines_of_other_events_do_not_count(self):
+        found = self.history(("upload", 1, "a", "ok"), ("upload", 2, "b", "started"), ("rollback", 2, "c", "ok"),
+                             ("upload", 2, "a", "failed: not sent: x"))
+        self.assertEqual((found.last, found.sent, found.confirmed), (("upload", "a"), {"a"}, {"a"}))
 
     def test_a_cut_line_is_named_and_skipped(self):
-        hashes, err = self.hashes(("upload", 1, "a", "ok"), '{"action": "upload", "id": 2, "sha', "", "[]",
-                                  '{"action": "upload"}', ("upload", 3, "c", "ok"))
-        self.assertEqual(hashes, {1: {"a"}, 3: {"c"}})
-        self.assertEqual(re.findall(r"line (\d+)", err), ["2", "4", "5"])
+        found = self.history(("upload", 1, "a", "ok"), '{"action": "upload", "id": 1, "sha', "", "[]",
+                             '{"action": "upload"}', ("upload", 1, "c", "ok"))
+        self.assertEqual(found.sent, {"a", "c"})
+        self.assertEqual(re.findall(r"line (\d+)", self.err.getvalue()), ["2", "4", "5"])
 
-    def test_no_log_is_no_uploads(self):
-        self.assertEqual(dict(uploaded_hashes(Path("/nonexistent/log.jsonl"))), {})
+    def test_no_log_is_no_history(self):
+        self.assertEqual(dict(read_history(Path("/nonexistent/log.jsonl"))), {})
 
 
 class CommandCase(unittest.TestCase):
@@ -920,7 +952,8 @@ class CutOffTest(UploadCase):
         self.assertRegex(result.stdout, r"(?m)^1\tok$")
         self.assertEqual([(line["id"], line["result"]) for line in self.log_lines()],
                          [(1, "started"), (1, "ok"), (2, "started")])
-        self.assertEqual(uploaded_hashes(self.log)[2], {sha(image(2))})
+        found = read_history(self.log)[2]
+        self.assertEqual((found.last, found.confirmed), (("upload", sha(image(2))), set()))
 
     def test_a_log_that_cannot_grow_names_the_id_and_its_state(self):
         self.assertEqual(self.child().returncode, 0)
@@ -993,13 +1026,33 @@ class RollbackTest(CommandCase):
     def test_the_image_before_an_upload_is_put_back(self):
         self.write_log(("upload", 1, sha(image(1)), "started"), ("upload", 1, sha(image(1)), "ok"),
                        ("upload", 1, sha(old(1)), "failed: not sent: x"), ("upload", 2, sha(old(1)), "ok"),
-                       ("rollback", 1, sha(old(1)), "ok"))
+                       ("rollback", 1, sha(old(1)), "failed: sent, CDN unknown: x"))
         self.assertEqual((self.rollback(1)[0], self.puts()), (0, [1]))
 
-    def test_an_image_the_tool_uploaded_earlier_is_not_put_back_either(self):
+    def test_the_image_of_the_replacement_before_is_put_back(self):
         # old(1) was uploaded, then image(1): the copy of the second upload holds the first one's image
-        self.write_log(("upload", 1, sha(old(1)), "ok"), ("upload", 1, sha(image(1)), "ok"))
-        self.assertEqual((self.rollback(1)[0], self.puts()), (2, []))
+        for last in ("ok", "started", "failed: sent, CDN has old image: x"):
+            for first in (["ok"], ["failed: sent, CDN unknown: x", "skipped: already in production"]):
+                with self.subTest(last, first=first):
+                    self.calls = []
+                    self.write_log(*(("upload", 1, sha(old(1)), result) for result in first), ("upload", 1, sha(image(1)), last))
+                    self.assertEqual((self.rollback(1)[0], self.puts()), (0, [1]))
+                    self.assertEqual(self.results()[1], "ok")
+
+    def test_an_image_that_was_never_confirmed_is_not_put_back(self):
+        for result in ("started", "failed: sent, CDN has new image: x", "failed: sent, CDN unknown: interrupted"):
+            with self.subTest(result):
+                self.calls = []
+                self.write_log(("upload", 1, sha(old(1)), result), ("upload", 1, sha(image(1)), "ok"))
+                code, _, err = self.rollback(1, 2)
+                self.assertEqual((code, self.puts()), (2, [2]))
+                self.assertRegex(err, r"(?m)^1\t확인된 적 없는 그림$")
+
+    def test_an_image_that_is_back_already_is_not_put_back_again(self):
+        self.write_log(("upload", 1, sha(image(1)), "ok"), ("rollback", 1, sha(old(1)), "ok"))
+        code, _, err = self.rollback(1, 2)
+        self.assertEqual((code, self.puts()), (2, [2]))
+        self.assertRegex(err, r"(?m)^1\t이미 그 그림$")
 
     def test_a_copy_that_is_not_of_production_is_not_put_back(self):
         local = "http://localhost:4566/imstargg-images-local/event/map/9.webp"
@@ -1039,6 +1092,16 @@ class RollbackTest(CommandCase):
         self.assertRegex(self.results()[1], "^failed: sent, CDN has old image: .*HTTP Error 500")
         self.assertRegex(self.results()[2], "^failed: sent, CDN unknown: ")
 
+    def test_every_image_the_log_knows_of_is_an_old_one(self):
+        other = sha(webp("other"))
+        for lines in ([("upload", 1, other, "ok"), ("upload", 1, sha(image(1)), "failed: sent, CDN has old image: x")],
+                      [("upload", 1, sha(image(1)), "ok"), ("rollback", 1, other, "ok")]):
+            with self.subTest(lines):
+                self.write_log(*lines)
+                self.put_errors, self.cdn = {1: http_error()}, {1: other}
+                self.rollback(1)
+                self.assertRegex(self.results()[1], "^failed: sent, CDN has old image: ")
+
     def test_nothing_to_put_back_exits_2(self):
         code, out, err = self.rollback(3)
         self.assertEqual((code, out, err), (2, "rollback: ok 0, skipped 0, failed 0\n", "3\t이전 이미지 없음\n"))
@@ -1064,7 +1127,7 @@ class RollbackTest(CommandCase):
 
     def test_the_help_says_which_copy_to_use(self):
         _, out, _ = self.main("rollback", "--help")
-        self.assertRegex(" ".join(out.split()), "snapshot of the id's first upload line in log.jsonl")
+        self.assertRegex(" ".join(out.split()), "snapshot of the first upload line in log.jsonl of the image to undo")
 
 
 class NowTest(unittest.TestCase):
@@ -1147,6 +1210,47 @@ class EndToEndTest(UploadCase):
         self.assertEqual(self.production.stored[1], image(1))
         self.assertEqual(self.rollback(first, 1)[0], 0)
         self.assertEqual(self.production.stored[1], old(1))
+
+    def draw(self, event_id, data):
+        """A run that drew another image of the event."""
+        (self.run_dir / f"event/map/{event_id}.webp").write_bytes(data)
+        return manifest(item(event_id, sha256=sha(data)))
+
+    def test_the_second_replacement_goes_back_to_the_first_one_once(self):
+        second = webp("second 1")
+        self.assertEqual(self.upload(1)[0], 0)
+        self.assertEqual(self.upload(1, table=self.draw(1, second), second=1)[0], 0)
+        first, last = self.copies()[0], self.copies()[-1]
+        self.assertEqual(self.rollback(last, 1), (0, "1\tok\nrollback: ok 1, skipped 0, failed 0\n", ""))
+        self.assertEqual(self.production.stored[1], image(1))
+        self.assertEqual(self.rollback(last, 1)[::2], (2, "1\t이미 그 그림\n"))
+        self.assertEqual(self.production.sent, [1, 1, 1])
+        self.assertEqual(self.rollback(first, 1)[0], 0)  # and from there to the image before the first one
+        self.assertEqual(self.production.stored[1], old(1))
+
+    def test_an_image_redrawn_after_a_failure_is_not_gone_back_to(self):
+        second = webp("second 1")
+        self.production.lost = {1}
+        self.assertEqual(self.upload(1)[0], 2)
+        self.production.lost = set()
+        self.assertEqual(self.upload(1, table=self.draw(1, second), second=1)[0], 0)
+        first, last = self.copies()[0], self.copies()[-1]
+        self.assertEqual(self.rollback(last, 1)[::2], (2, "1\t확인된 적 없는 그림\n"))
+        self.assertEqual(self.production.stored[1], second)
+        self.assertEqual(self.rollback(first, 1)[0], 0)
+        self.assertEqual(self.production.stored[1], old(1))
+
+    def test_a_failed_rollback_can_be_repeated(self):
+        second = webp("second 1")
+        self.upload(1)
+        self.upload(1, table=self.draw(1, second), second=1)
+        last = self.copies()[-1]
+        self.production.hidden = {1: second}
+        self.assertEqual(self.rollback(last, 1)[0], 2)
+        self.assertRegex(self.results()[1], "^failed: sent, CDN has old image")
+        self.production.hidden = {}
+        self.assertEqual(self.rollback(last, 1)[0], 0)
+        self.assertEqual(self.production.stored[1], image(1))
 
     def test_a_retry_after_a_stale_cdn_does_not_either(self):
         self.production.hidden = {1: old(1)}

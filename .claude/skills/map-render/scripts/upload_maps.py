@@ -25,7 +25,7 @@ import urllib.error
 import urllib.request
 import uuid
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -326,9 +326,45 @@ def replace_images(action, admin, changes, source):
     return failed
 
 
-def uploaded_hashes(log):
-    """id -> the sha256s upload sent for it, or may have sent: a start without a result counts, "not sent" does not."""
-    sent, started = defaultdict(set), set()
+@dataclass
+class History:
+    """What the log says of the images of one event.
+
+    last is the (action, sha256) that went out last: an upload that was or may have been sent, or a confirmed rollback.
+    """
+    last: tuple = ("", "")
+    sent: set = field(default_factory=set)  # the sha256s upload sent or may have sent
+    confirmed: set = field(default_factory=set)  # those that upload found in production
+    undo: tuple = ()  # (last, sent) before the upload that is going on
+
+    def add_upload(self, sha, result):
+        undo, self.undo = self.undo, ()
+        if result == "started":  # without a result the image may have gone out
+            self.undo = self.last, set(self.sent)
+        elif result.startswith("failed: not sent"):
+            if undo:
+                self.last, self.sent = undo
+            return
+        elif result.startswith("skipped"):  # it was in the production copy
+            self.confirmed.add(sha)
+            return
+        elif result == "ok":
+            self.confirmed.add(sha)
+        self.last = "upload", sha
+        self.sent.add(sha)
+
+    def refusal(self, sha):
+        """Why the image must not be put back, or None."""
+        if sha == self.last[1]:  # nothing would change, and the rollback would call it ok
+            return "사본이 새 그림과 같음" if self.last[0] == "upload" else "이미 그 그림"
+        if sha in self.sent - self.confirmed:  # e.g. sent without an answer, then drawn again
+            return "확인된 적 없는 그림"
+        return None
+
+
+def read_history(log):
+    """id -> History of the event."""
+    events = defaultdict(History)
     lines = log.read_text(encoding="utf-8").split("\n") if log.is_file() else []
     for number, line in enumerate(lines, 1):
         if not line:
@@ -339,20 +375,11 @@ def uploaded_hashes(log):
         except (ValueError, KeyError, TypeError):
             print(f"{log} line {number} is cut off and was skipped", file=sys.stderr)  # its started line is whole
             continue
-        if action != "upload":
-            continue
-        key = event_id, sha
-        if result == "started":
-            if key in started:  # an earlier run was cut off
-                sent[event_id].add(sha)
-            started.add(key)
-        elif result.startswith("failed: not sent"):
-            started.discard(key)
-        elif not result.startswith("skipped"):
-            sent[event_id].add(sha)
-    for event_id, sha in started:
-        sent[event_id].add(sha)
-    return sent
+        if action == "upload":
+            events[event_id].add_upload(sha, result)
+        elif result == "ok":
+            events[event_id].last = action, sha
+    return events
 
 
 def check_production(images):
@@ -426,7 +453,7 @@ def rollback(args):
         raise ValueError(f"Duplicate ids: {id_list(duplicates)}")
     images = json.loads((folder / "registered.json").read_text(encoding="utf-8"))
     check_production(images.values())
-    uploaded = uploaded_hashes(upload_folder() / "log.jsonl")
+    events = read_history(upload_folder() / "log.jsonl")
     changes, unavailable = [], []
     for event_id in sorted(ids):
         saved = images.get(str(event_id))
@@ -435,11 +462,13 @@ def rollback(args):
         elif not saved:
             absent = "" if str(event_id) in images else " (the event is not in the copy)"
             unavailable.append(f"{event_id}\t이전 이미지 없음{absent}")
-        elif saved["sha256"] in uploaded[event_id]:  # a copy taken after the upload, e.g. by a retry
-            unavailable.append(f"{event_id}\t사본이 새 그림과 같음")
+        elif refusal := events[event_id].refusal(saved["sha256"]):
+            unavailable.append(f"{event_id}\t{refusal}")
         else:
-            file = folder / "event" / "map" / f"{event_id}.webp"
-            changes.append(Change(event_id, file, saved["sha256"], uploaded[event_id]))
+            file, history = folder / "event" / "map" / f"{event_id}.webp", events[event_id]
+            # never the image itself: production has another one last, so it is sent even if it was sent before
+            before = (history.sent | {history.last[1]}) - {saved["sha256"]}
+            changes.append(Change(event_id, file, saved["sha256"], before))
     for line in unavailable:
         print(line, file=sys.stderr)
     # What was drawn is not known here: the copy holds production as it was.
@@ -476,8 +505,9 @@ def main(argv=None):
     command.add_argument("--dry-run", action="store_true", help="check everything local and print the plan")
     command.set_defaults(command=upload)
     command = commands.add_parser("rollback", help="Put back the images an upload's production copy saved")
-    command.add_argument("--snapshot", required=True, type=Path, 
-                         help="folder of the copy to go back to: the snapshot of the id's first upload line in log.jsonl")
+    command.add_argument("--snapshot", required=True, type=Path,
+                         help="folder of the copy to go back to: the snapshot of the first upload line in log.jsonl of "
+                              "the image to undo")
     command.add_argument("--ids", required=True, type=Path, help="one event id per line")
     command.set_defaults(command=rollback)
     for command in commands.choices.values():
