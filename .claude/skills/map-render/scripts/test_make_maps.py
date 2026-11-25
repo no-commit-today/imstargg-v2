@@ -818,6 +818,9 @@ class LoadScreensTest(unittest.TestCase):
                              ("70.648", [2556, 1179], True,
                               {"version": "70.648", "commit": "437af4bf141583719a77f4fc83d8763154191484"}))
             self.assertEqual(entry["calib"].keys(), {"ox", "oy", "px", "py"})
+            if entry["screen"] == 15:  # held until its error above 0.35 is judged
+                self.assertIsNone(entry["baseline"])
+                continue
             self.assertEqual(entry["baseline"].keys(), {"mapMean", "objective"})
             self.assertTrue(entry["baseline"]["objective"])
 

@@ -184,7 +184,7 @@ test('scoreGrids ranks the matching grid first with its gap', () => {
   assert.equal(matchGrids(cells, { Match: grids.Match }, BG, 3).gap, null);
 });
 
-test('a covered floor cell above a solid is the solid s overhang, and the last row has nothing below', () => {
+test('a covered floor cell above a solid is its overhang, and the last row has nothing below', () => {
   const overhang = { A: { rows: ['.', 'M'], events: [] }, B: { rows: ['.', '.'], events: [] }, C: { rows: ['M', '.'], events: [] } };
   const score = (cells) => Object.fromEntries(scoreGrids(cells, overhang).map(({ map, score: s }) => [map, s]));
   assert.deepEqual(score(['?', '?']), { A: 0, B: 2, C: 1 });
