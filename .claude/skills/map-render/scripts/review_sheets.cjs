@@ -542,6 +542,9 @@ async function pictureScreen(drawing, { entry, image, sameData }, items) {
   const inRun = sameData && item?.file;
   const scene = !inRun && fs.existsSync(file) ? readJson(file) : null;
   if (!inRun && !scene) return { name: item?.name, undrawn: '장면 없음' };
+  if (!inRun && !Object.hasOwn(drawing.format.sizes, `${scene.w}x${scene.h}`)) {
+    return { name: scene.name, undrawn: `출력 형식에 없는 크기 ${scene.w}x${scene.h}` }; // one screen does not stop the page
+  }
   const { field, image: [W, H] } = inRun ? { field: item.field, image: [item.width, item.height] } : fieldBox(drawing.format, scene.w, scene.h);
   const [left, top, width, height] = field;
   const area = { left: Math.max(0, left - PAD * UNIT), top: Math.max(0, top - PAD * UNIT) };
@@ -678,8 +681,8 @@ function screenMarkup({ entry, problem, sameData, render: drawn, screen, undrawn
   const [state, word] = result?.passed === true ? ['passed', '통과'] : result?.passed === false ? ['failed', '실패'] : ['', result ? '기준 없음' : '대조 안 함'];
   return html`
 <article class="card" data-screen="${entry.screen}">
-<div class="head"><h3>화면 ${entry.screen}</h3><span>${title({ id: entry.event, name })}</span>${!registered && html`<span class="chip">등록 전</span>`}</div>
-<div class="facts"><span>맵 평균 ${result?.mapMean ?? '-'}</span>${sameData ? html`<span>기준 ${entry.baseline?.mapMean ?? '-'}</span>` : html`<span class="warn">${dataVersion(entry)} ${entry.data ? '데이터로 잰 값' : '데이터 없음'}</span>`}${(sameData || state === 'failed') && html`<span class="chip ${state}">${word}</span>`}${problem && html`<span class="warn">${problem}</span>`}</div>
+<div class="head"><h3>화면 ${entry.screen}</h3>${entry.event !== null && html`<span>${title({ id: entry.event, name })}</span>${!registered && html`<span class="chip">등록 전</span>`}`}</div>
+<div class="facts"><span>맵 평균 ${result?.mapMean ?? '-'}</span>${sameData ? html`<span>기준 ${entry.baseline?.mapMean ?? '-'}</span>` : html`<span class="warn">${dataVersion(entry)} ${!entry.data ? '데이터 없음' : result ? '데이터로 잰 값' : '재지 않음'}</span>`}${(sameData || state === 'failed') && html`<span class="chip ${state}">${word}</span>`}${problem && html`<span class="warn">${problem}</span>`}</div>
 ${result?.reasons.map((reason) => html`<div class="warn">${reason}</div>`)}
 ${undrawn ? html`<p class="warn">${undrawn}</p>` : html`<div class="panels side">${[[drawn, '렌더'], [screen, '화면']].map(([image, label]) => image && html`<div class="panel"><div class="shot">${picture(image)}</div><span>${label}</span></div>`)}</div>`}
 ${sameData && result?.worst?.length > 0 && html`<details><summary>차이가 큰 칸</summary><ul class="list">${result.worst.map(({ cell, error, names }) => html`<li>${cellKey(cell)} ${error} ${names.join(', ')}</li>`)}</ul></details>`}

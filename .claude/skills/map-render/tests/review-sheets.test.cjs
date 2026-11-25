@@ -691,7 +691,8 @@ test('every screen in screens.json appears side by side', async (t) => {
   } } } });
   const { build, write } = await workspace(t, manifest, [scene], {
     flat: { 1: [1, 2, 3, 255] }, // the run's own image, unlike what its scene draws
-    others: { 'screen-scenes/70.648/50.json': outside, 'screen-scenes/69.230/1.json': makeScene(1, [item('gone', 1, 1)]) },
+    others: { 'screen-scenes/70.648/50.json': outside, 'screen-scenes/69.230/1.json': makeScene(1, [item('gone', 1, 1)]),
+      'screen-scenes/70.648/52.json': makeScene(52, [item('post', 1, 1)], { w: 9, h: 9, floor: Array(9).fill('0'.repeat(9)) }) },
     screens: [
       { screen: 15, event: 1, calib, image: striped, baseline: { mapMean: 0.3 } },
       { screen: 21, event: 50, calib, image: striped, baseline: { mapMean: 1.4 } },
@@ -699,11 +700,12 @@ test('every screen in screens.json appears side by side', async (t) => {
       { screen: 23, event: 51, calib, image: striped, data: { version: '71.1', commit: 'd' } },
       { screen: 24, event: 1, calib, image: striped, data: { version: '69.230', commit: 'e' }, baseline: { mapMean: 0.4 } },
       { screen: 25, event: 1, calib, image: striped, data: { version: '69.230', commit: 'e' } },
-      { screen: 26, event: 1, calib, image: striped, data: null, gameVersion: '72.1' },
+      { screen: 26, event: null, calib: null, image: striped, data: null, gameVersion: '72.1' },
+      { screen: 27, event: 52, calib, image: striped }, // a grid size the format does not have
     ],
   });
   let built = await build();
-  assert.deepEqual(Object.keys(built.screens), ['15', '21', '22', '23', '24', '25', '26']);
+  assert.deepEqual(Object.keys(built.screens), ['15', '21', '22', '23', '24', '25', '26', '27']);
   const [render15, screen15] = built.pictures(built.screens[15]);
   assert.deepEqual((await built.pixels(render15)).at(30, 30), [1, 2, 3, 255]);
   const piece = await built.pixels(screen15);
@@ -720,7 +722,8 @@ test('every screen in screens.json appears side by side', async (t) => {
   assert.match(built.screens[22], /화면 파일이 없음/);
   assert.equal(built.pictures(built.screens[22]).length, 1);
   assert.match(built.screens[23], /장면 없음/);
-  assert.match(built.screens[23], /71\.1 데이터로 잰 값/);
+  assert.match(built.screens[23], /71\.1 재지 않음/); // no result: nothing was measured
+  assert.doesNotMatch(built.screens[23], /잰 값/);
   // A screen of other data is not put beside this run's drawing, of which it says nothing.
   assert.match(built.screens[24], /맵 평균 0\.44.*69\.230 데이터로 잰 값/s);
   assert.doesNotMatch(built.screens[24], /기준|통과|실패|차이가 큰 칸|렌더/);
@@ -730,6 +733,9 @@ test('every screen in screens.json appears side by side', async (t) => {
   assert.match(built.screens[25], /맵 평균 2\.5.*69\.230 데이터로 잰 값.*실패.*worse than before/s);
   assert.match(built.screens[26], /72\.1 데이터 없음/);
   assert.deepEqual(built.pictures(built.screens[26]), []);
+  assert.doesNotMatch(built.screens[26], /null|등록 전|<span><\/span>/); // a held screen names no event yet
+  assert.match(built.screens[27], /출력 형식에 없는 크기 9x9/);
+  assert.equal(built.pictures(built.screens[27]).length, 0);
   assert.doesNotMatch(built.screens[15], /데이터로 잰 값/);
   const document = JSON.parse(fs.readFileSync(path.join(path.dirname(built.out), 'screens.json')));
   document.screens[0].sha256 = '0'.repeat(64);

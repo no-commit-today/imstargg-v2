@@ -3,7 +3,7 @@
 // map of a size has the same image size and field and a new map changes neither.
 'use strict';
 const fs = require('node:fs');
-const { parseArgs } = require('node:util');
+const { isDeepStrictEqual, parseArgs } = require('node:util');
 const { loadLibrary, flatten, bounds } = require('./compose.cjs');
 
 const UNIT = 20; // units, and output pixels, per cell
@@ -85,13 +85,22 @@ function fieldBox(outputFormat, w, h) {
   return outputFormat.sizes[size];
 }
 
+// A file with other sizes is written over only under a higher version: images of the old sizes may be in production.
 function main() {
-  const { values } = parseArgs({ options: { library: { type: 'string' }, placeables: { type: 'string' }, out: { type: 'string' } } });
+  const { values } = parseArgs({ options: { library: { type: 'string' }, placeables: { type: 'string' }, out: { type: 'string' }, version: { type: 'string' } } });
   if (!values.library || !values.placeables || !values.out) {
-    throw new Error('Usage: node output_format.cjs --library library.json --placeables placeables.json --out output-format.json');
+    throw new Error('Usage: node output_format.cjs --library library.json --placeables placeables.json --out output-format.json [--version N]');
   }
+  const version = values.version === undefined ? 1 : Number(values.version);
+  if (!/^[1-9][0-9]*$/.test(values.version ?? '1')) throw new Error('--version must be a whole number from 1 up');
   const measured = measure(loadLibrary(values.library), JSON.parse(fs.readFileSync(values.placeables, 'utf8')));
-  const result = format(measured, 1);
+  const result = format(measured, version);
+  if (fs.existsSync(values.out)) {
+    const before = JSON.parse(fs.readFileSync(values.out, 'utf8'));
+    if (!isDeepStrictEqual(before.sizes, result.sizes) && !(version > before.version)) {
+      throw new Error(`${values.out} is version ${before.version} with other sizes; give --version ${before.version + 1} or another --out`);
+    }
+  }
   fs.writeFileSync(values.out, `${JSON.stringify(result, null, 2)}\n`);
   for (const { w, h, sides } of measured) {
     const { margin, image, field } = fieldBox(result, w, h);

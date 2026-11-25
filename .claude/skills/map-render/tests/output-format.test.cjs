@@ -169,6 +169,36 @@ test('the command writes the format and names what sets each side', (t) => {
   assert.match(missing.stderr, /Usage: node output_format\.cjs/);
 });
 
+test('the command writes a format of other sizes over a file only under a higher --version', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'output-format-'));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const file = (name) => path.join(dir, name);
+  const L = library({ wall: [[0, -5.5, 22, 20]], wider: [[0, -5.5, 30, 20]] });
+  const write = (name, value) => fs.writeFileSync(file(name), JSON.stringify(value));
+  write('library.json', L);
+  write('narrow.json', { cell: [cell('wall')], absolute: [], sizes: [[21, 33]] });
+  write('wide.json', { cell: [cell('wider')], absolute: [], sizes: [[21, 33]] });
+  const script = path.join(__dirname, '../scripts/output_format.cjs');
+  const run = (placeables, ...args) => spawnSync(process.execPath, [script, '--library', file('library.json'),
+    '--placeables', file(placeables), '--out', file('format.json'), ...args], { encoding: 'utf8' });
+  const written = () => JSON.parse(fs.readFileSync(file('format.json'), 'utf8'));
+  assert.equal(run('narrow.json').status, 0);
+  const first = written();
+  assert.equal(first.version, 1);
+  assert.equal(run('narrow.json').status, 0, 'the same sizes again');
+  for (const args of [[], ['--version', '1']]) {
+    const refused = run('wide.json', ...args);
+    assert.equal(refused.status, 1, args.join(' '));
+    assert.match(refused.stderr, /format\.json is version 1 with other sizes; give --version 2 or another --out/);
+    assert.deepEqual(written(), first);
+  }
+  assert.equal(run('wide.json', '--version', '2').status, 0);
+  assert.equal(written().version, 2);
+  assert.notDeepEqual(written().sizes, first.sizes);
+  assert.equal(run('narrow.json', '--version', '2').status, 1, 'not higher than the file');
+  for (const bad of ['0', 'x', '1.5']) assert.match(run('narrow.json', '--version', bad).stderr, /--version must be a whole number from 1 up/);
+});
+
 test('the committed format adds up', () => {
   const format = JSON.parse(fs.readFileSync(path.join(__dirname, '../references/output-format.json'), 'utf8'));
   assert.equal(format.version, 1);
