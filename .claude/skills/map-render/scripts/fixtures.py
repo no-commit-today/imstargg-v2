@@ -1,0 +1,263 @@
+"""Builders for small test inputs: flatbuffers, SC2 v5 level.sc files and KTX headers.
+
+The level.sc layout mirrors the real 70.648 file: string 0 is empty, export names are direct string
+indices, the body is DataStorage followed by six size-prefixed roots, and the texture set holds the
+low- and high-resolution KTX files in fields 0 and 1.
+"""
+import struct
+from compression import zstd
+
+SCALARS = {"u8": "<B", "u16": "<H", "u32": "<I"}
+INLINE_SIZE = {"u8": 1, "u16": 2, "u32": 4, "ref": 4, "vec": 4, "structs": 4, "tables": 4, "strings": 4, "bytes": 4}
+
+HEADER_FIELDS = {"translation_precision": 0, "scale_precision": 1, "shape_count": 2, "movie_clips_count": 3,
+                 "texture_count": 4, "text_fields_count": 5, "resources_offset": 8, "textures_length": 9,
+                 "compressed_size": 11}
+# SC2 TextField: id, unused, font name, left/top/right/bottom, colors, text and typography refs,
+# styles, align, font size, unused, outline angle (40 bytes).
+TEXT_FIELD = "HHIhhhhIIIIBBBBi"
+MODIFIER = "HBx"  # id, type, padding to the struct's 2-byte alignment
+KTX_MAGIC = b"\xabKTX 11\xbb\r\n\x1a\n"
+GL_COMPRESSED_RGBA_ASTC_4x4 = 0x93B0
+GL_RGBA = 0x1908
+NO_INDEX = 0xFFFF
+
+
+def _align(out, size):
+    out.extend(bytes(-len(out) % size))
+
+
+class Builder:
+    """Collects flatbuffer tables and lays them out front to back on finish().
+
+    Each object is written before the objects it points to, so every uoffset is positive. A field
+    whose value is None is left out of the vtable; any other value is written, even 0.
+    """
+
+    def __init__(self):
+        self._tables = []
+
+    def table(self, fields: dict[int, tuple | None]) -> int:
+        for index, field in fields.items():
+            if field is not None and field[0] not in INLINE_SIZE:
+                raise ValueError(f"unknown field kind {field[0]!r} at index {index}")
+        self._tables.append({index: field for index, field in fields.items() if field is not None})
+        return len(self._tables) - 1
+
+    def finish(self, root: int) -> bytes:
+        out = bytearray(4)
+        struct.pack_into("<I", out, 0, self._write_table(out, root))
+        return bytes(out)
+
+    def _write_table(self, out, handle):
+        fields = self._tables[handle]
+        slots = max(fields, default=-1) + 1
+        _align(out, 2)
+        vtable = len(out)
+        out.extend(bytes(4 + 2 * slots))
+        _align(out, 4)
+        start = len(out)
+        out.extend(bytes(4))
+        struct.pack_into("<i", out, start, start - vtable)
+
+        placed = []
+        for index in sorted(fields, key=lambda i: -INLINE_SIZE[fields[i][0]]):
+            kind = fields[index][0]
+            position = len(out)
+            if kind in SCALARS:
+                out.extend(struct.pack(SCALARS[kind], fields[index][1]))
+            else:
+                out.extend(bytes(4))
+                placed.append((position, fields[index]))
+            struct.pack_into("<H", out, vtable + 4 + 2 * index, position - start)
+        struct.pack_into("<HH", out, vtable, 4 + 2 * slots, len(out) - start)
+        _align(out, 4)
+
+        for position, field in placed:
+            struct.pack_into("<I", out, position, self._write_object(out, field) - position)
+        return start
+
+    def _write_object(self, out, field):
+        kind = field[0]
+        if kind == "ref":
+            return self._write_table(out, field[1])
+        _align(out, 4)
+        start = len(out)
+        if kind == "vec":
+            _, fmt, values = field
+            out.extend(struct.pack(f"<I{len(values)}{fmt}", len(values), *values))
+        elif kind == "structs":
+            _, fmt, rows = field
+            out.extend(struct.pack("<I", len(rows)))
+            for row in rows:
+                out.extend(struct.pack("<" + fmt, *row))
+        elif kind == "bytes":
+            out.extend(struct.pack("<I", len(field[1])) + bytes(field[1]))
+        elif kind == "strings":
+            self._write_offsets(out, field[1], self._write_string)
+        elif kind == "tables":
+            self._write_offsets(out, field[1], self._write_table)
+        return start
+
+    @staticmethod
+    def _write_string(out, text):
+        _align(out, 4)
+        start = len(out)
+        data = text.encode("utf-8")
+        out.extend(struct.pack("<I", len(data)) + data + b"\0")
+        return start
+
+    def _write_offsets(self, out, items, write):
+        start = len(out)
+        out.extend(struct.pack("<I", len(items)) + bytes(4 * len(items)))
+        for k, item in enumerate(items):
+            slot = start + 4 + 4 * k
+            struct.pack_into("<I", out, slot, write(out, item) - slot)
+
+
+def ktx(width: int, height: int) -> bytes:
+    """A KTX 1.1 header for an ASTC 4x4 texture, without image data (64 bytes)."""
+    return KTX_MAGIC + struct.pack("<13I", 0x04030201, 0, 1, 0, GL_COMPRESSED_RGBA_ASTC_4x4, GL_RGBA,
+                                   width, height, 0, 0, 1, 1, 0)
+
+
+def _ktx_size(data):
+    return struct.unpack_from("<II", data, 36)
+
+
+def _default_elements(children, counts):
+    """Frame k shows children 0, 1, ... in order, with no matrix and no color transform."""
+    return [(k % len(children), NO_INDEX, NO_INDEX) for count in counts for k in range(count)]
+
+
+def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), header=None, movie_extra=None,
+             modifiers=()) -> bytes:
+    """Build an SC2 v5 level.sc.
+
+    shapes: [{"id": int | None, "commands": [{"tex", "points": [(x, y, u, v)]}]}], u and v as raw ushorts.
+    movies: [{"id": int | None, "children": [id], "counts": [elements per frame],
+              optional "elements": [(child index, matrix index, color index)], "blend": [mode],
+              "short": True (field 12 instead of 8), "bank": int, "feo": int | None (None leaves it out)}].
+    exports: {name: id}. banks: [{"full": [6 floats], "half": [6 shorts], "colors": [7 bytes]}].
+    ktx_files: [highres] or [lowres, highres]. text_fields: [id]. modifiers: [(id, type)].
+    header: overrides by name, None leaves the field out. movie_extra: fields merged into every movie clip.
+    """
+    strings = [""] + list(exports)
+    export_refs = {}
+    for ref, oid in enumerate(exports.values(), start=1):
+        export_refs.setdefault(oid, ref)
+
+    points = bytearray()
+    shape_rows = []
+    for shape in shapes:
+        commands = []
+        for command in shape["commands"]:
+            commands.append((command.get("unknown", 0), command["tex"], len(command["points"]), len(points) // 12))
+            for x, y, u, v in command["points"]:
+                points.extend(struct.pack("<ffHH", x, y, u, v))
+        shape_rows.append((shape["id"], commands))
+
+    elements_buffer = []
+    movie_rows = []
+    for movie in movies:
+        children, counts = movie["children"], movie["counts"]
+        elements = movie.get("elements") or _default_elements(children, counts)
+        if len(elements) != sum(counts):
+            raise ValueError(f"movie {movie['id']}: {len(elements)} elements for frame counts {counts}")
+        offset = movie["feo"] if "feo" in movie else len(elements_buffer)
+        for element in elements:
+            elements_buffer.extend(element)
+        movie_rows.append((movie, offset))
+
+    storage = Builder()
+    bank_tables = [storage.table({
+        0: ("structs", "6f", bank["full"]) if bank.get("full") else None,
+        1: ("structs", "7B", bank["colors"]) if bank.get("colors") else None,
+        2: ("structs", "6h", bank["half"]) if bank.get("half") else None,
+    }) for bank in banks]
+    data_storage = storage.finish(storage.table({
+        0: ("strings", strings),
+        4: ("vec", "H", elements_buffer),
+        5: ("bytes", bytes(points)),
+        6: ("tables", bank_tables),
+    }))
+
+    roots = []
+
+    builder = Builder()
+    roots.append(builder.finish(builder.table({
+        0: ("vec", "H", list(exports.values())),
+        1: ("vec", "I", list(range(1, len(exports) + 1))),
+    })))
+
+    builder = Builder()
+    roots.append(builder.finish(builder.table({
+        0: ("structs", TEXT_FIELD, [(oid, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) for oid in text_fields])
+        if text_fields else None,
+    })))
+
+    builder = Builder()
+    roots.append(builder.finish(builder.table({0: ("tables", [builder.table({
+        0: ("u16", oid) if oid is not None else None,
+        1: ("structs", "4I", commands),
+    }) for oid, commands in shape_rows])})))
+
+    builder = Builder()
+    movie_tables = []
+    for movie, offset in movie_rows:
+        oid, children, counts = movie["id"], movie["children"], movie["counts"]
+        short = movie.get("short", False)
+        fields = {
+            0: ("u16", oid) if oid is not None else None,
+            1: ("u32", export_refs[oid]) if oid in export_refs else None,
+            2: ("u8", 24),
+            3: ("u16", len(counts)),
+            4: ("u8", 1),
+            5: ("vec", "H", children) if children else None,
+            7: ("bytes", bytes(movie.get("blend", [0] * len(children)))) if children or "blend" in movie else None,
+            8: None if short else ("structs", "II", [(count, 0) for count in counts]),
+            9: ("u32", offset) if offset is not None else None,
+            10: ("u32", movie["bank"]) if movie.get("bank") else None,
+            12: ("vec", "H", counts) if short else None,
+        }
+        fields.update(movie_extra or {})
+        movie_tables.append(builder.table(fields))
+    roots.append(builder.finish(builder.table({0: ("tables", movie_tables)})))
+
+    builder = Builder()
+    roots.append(builder.finish(builder.table({
+        0: ("structs", MODIFIER, list(modifiers)) if modifiers else None,
+    })))
+
+    if len(ktx_files) not in (1, 2):
+        raise ValueError("ktx_files holds the highres file, optionally after the lowres one")
+    builder = Builder()
+    texture_data = [builder.table({
+        0: ("u8", 8),  # TextureFormat KhronosTexture
+        2: ("u16", _ktx_size(data)[0]),
+        3: ("u16", _ktx_size(data)[1]),
+        4: ("bytes", data),
+    }) for data in ktx_files]
+    texture_set = builder.table({0: ("ref", texture_data[0]) if len(texture_data) == 2 else None,
+                                 1: ("ref", texture_data[-1])})
+    roots.append(builder.finish(builder.table({0: ("tables", [texture_set])})))
+
+    body = struct.pack("<I", len(data_storage)) + data_storage
+    for root in roots:
+        body += struct.pack("<I", len(root)) + root
+    compressed = zstd.compress(body)
+
+    values = {"translation_precision": 2, "scale_precision": 3, "shape_count": len(shapes),
+              "movie_clips_count": len(movies), "texture_count": 1, "text_fields_count": len(text_fields),
+              "resources_offset": 4 + len(data_storage), "textures_length": 4 + len(roots[-1]),
+              "compressed_size": len(compressed)}
+    for name, value in (header or {}).items():
+        if name not in HEADER_FIELDS:
+            raise ValueError(f"unknown header field {name!r}")
+        values[name] = value
+    builder = Builder()
+    header_bytes = builder.finish(builder.table({
+        HEADER_FIELDS[name]: ("u32", value) if value is not None else None for name, value in values.items()
+    }))
+
+    return b"SC" + struct.pack("<II", 5, len(header_bytes)) + header_bytes + compressed
