@@ -1,8 +1,9 @@
 import hashlib
 import json
+import struct
 import unittest
 
-from fixtures import ktx, level_sc
+from fixtures import ktx, level_sc, replace_body
 from sc2 import DecodeError, empty_exports, export_frames, ktx_size, pick_atlas, read_level
 
 # A 20x20 square as a triangle strip; u and v are the raw ushort texture coordinates.
@@ -40,6 +41,24 @@ class ReadLevelTest(unittest.TestCase):
         for raw in (b"", b"PK\x03\x04" + bytes(20), level()[:40]):
             with self.subTest(raw[:4]), self.assertRaises(DecodeError):
                 read_level(raw)
+
+    def test_unfinished_zstd_frame_is_an_error(self):
+        for raw in (level()[:-1], level()[:-5], level(trailing=b"\0\0")[:-3]):
+            with self.subTest(len(raw)), self.assertRaisesRegex(DecodeError, "incomplete zstd frame"):
+                read_level(raw)
+
+    def test_vectors_past_their_buffer_are_errors(self):
+        def long_ktx(body):
+            self.assertEqual(bytes(body[-64:]), ktx(1024, 1774))
+            struct.pack_into("<I", body, len(body) - 68, 65)
+
+        def long_name(body):
+            struct.pack_into("<I", body, body.index(b"\x04\x00\x00\x00tile\x00"), 10_000)
+
+        read_level(replace_body(level(), lambda body: None))
+        for label, edit in (("ktx", long_ktx), ("export name", long_name)):
+            with self.subTest(label), self.assertRaisesRegex(DecodeError, "past the end"):
+                read_level(replace_body(level(), edit))
 
     def test_half_matrices_use_the_header_precision(self):
         library, _ = read_level(level(banks=[{"half": [(1024, 0, 0, 1024, 40, -20)], "colors": []}],

@@ -83,7 +83,7 @@ class _Table:
 
     def bytes_(self, index):
         count, start = self.vector(index)
-        return bytes(self.buf[start:start + count]) if count else b""
+        return _slice(self.buf, start, count) if count else b""
 
     def tables(self, index):
         count, start = self.vector(index)
@@ -95,8 +95,15 @@ class _Table:
         for k in range(count):
             position = _follow(self.buf, start + 4 * k)
             length = struct.unpack_from("<I", self.buf, position)[0]
-            out.append(bytes(self.buf[position + 4:position + 4 + length]).decode("utf-8"))
+            out.append(_slice(self.buf, position + 4, length).decode("utf-8"))
         return out
+
+
+def _slice(buf, start, count):
+    """buf[start:start + count], or DecodeError when it would come back short."""
+    if start + count > len(buf):
+        raise DecodeError(f"{count} bytes at {start} run past the end of a {len(buf)}-byte buffer")
+    return bytes(buf[start:start + count])
 
 
 def _follow(buf, position):
@@ -122,7 +129,7 @@ def _read_level(raw):
     if version != VERSION:
         raise DecodeError(f"SC2 v5 only (found version {version}); SC1 files up to 57.325 are not supported")
     header_size = struct.unpack_from("<I", raw, 6)[0]
-    head = _root(raw[10:10 + header_size], 0)
+    head = _root(_slice(raw, 10, header_size), 0)
     header = {
         "translation_precision": head.scalar(0, "I"),
         "scale_precision": head.scalar(1, "I"),
@@ -137,14 +144,16 @@ def _read_level(raw):
 
     decompressor = zstd.ZstdDecompressor()
     data = decompressor.decompress(raw[10 + header_size:])
+    if not decompressor.eof:
+        raise DecodeError("incomplete zstd frame: the level.sc body is cut short")
     # Bytes after the zstd frame are not read (external matrix banks would live there); count them.
     trailing_bytes = len(decompressor.unused_data)
-    storage = _root(data, 4)
+    storage = _root(_slice(data, 4, struct.unpack_from("<I", data, 0)[0]), 0)
     position = header["resources_offset"]
     roots = []
     for _ in range(6):
         size = struct.unpack_from("<I", data, position)[0]
-        roots.append(_root(data, position + 4))
+        roots.append(_root(_slice(data, position + 4, size), 0))
         position += 4 + size
     export_names, text_field_root, shape_root, movie_root, modifier_root, texture_root = roots
 

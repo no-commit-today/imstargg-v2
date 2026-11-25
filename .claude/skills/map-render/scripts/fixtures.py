@@ -115,6 +115,17 @@ class Builder:
             struct.pack_into("<I", out, slot, write(out, item) - slot)
 
 
+def replace_body(raw: bytes, edit) -> bytes:
+    """Recompress a level_sc() file after edit(body) changes the decompressed body (a bytearray) in place.
+
+    The header is kept as it is, so its compressed_size no longer matches; the decoder does not read it.
+    """
+    header_size = struct.unpack_from("<I", raw, 6)[0]
+    body = bytearray(zstd.decompress(raw[10 + header_size:]))
+    edit(body)
+    return raw[:10 + header_size] + zstd.compress(bytes(body))
+
+
 def ktx(width: int, height: int) -> bytes:
     """A KTX 1.1 header for an ASTC 4x4 texture, without image data (64 bytes)."""
     return KTX_MAGIC + struct.pack("<13I", 0x04030201, 0, 1, 0, GL_COMPRESSED_RGBA_ASTC_4x4, GL_RGBA,
