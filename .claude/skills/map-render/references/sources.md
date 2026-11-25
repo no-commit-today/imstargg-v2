@@ -10,8 +10,8 @@
 | `maps.csv` | `csv_logic/` | 맵 격자, 좌표 정보(`MetaData`), 대형 쇼다운의 영역 격자(`{맵 키}_TileThemeData`) |
 | `location_themes.csv` | `csv_logic/` | 테마의 타일 세트 접두어, 미리보기 바닥색, 골대·공·젬 구멍·금고의 그림 이름 |
 | `tiles.csv` | `csv_logic/` | 기호의 기능과 그림의 바탕 이름 |
-| `game_mode_variations.csv` | `csv_logic/` | 모드 번호, 팀 수와 크기, 부활 표식을 쓰는지 |
-| `map_spawn_points.csv` | `csv_logic/` | 맵마다 따로 정한 기호의 뜻 |
+| `game_mode_variations.csv` | `csv_logic/` | 모드 번호, 팀 수와 크기 |
+| `map_spawn_points.csv` | `csv_logic/` | 받아서 해시만 확인한다. 지금 그림에는 쓰지 않는다 |
 | `level.sc` | `sc/` | 타일 그림 |
 | `texts.csv`, `texts_patch.csv` | `localization/` | 영어 이름. 서비스의 맵 이름과 대조한다. `texts_patch.csv`가 앞선다 |
 | `fingerprint.json` | 바로 아래 | 게임이 적어 둔 파일별 SHA-1 |
