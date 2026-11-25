@@ -1,9 +1,16 @@
 import contextlib
+import functools
 import hashlib
 import http.client
 import io
 import json
+import os
+import re
+import signal
+import socket
+import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import urllib.error
@@ -14,11 +21,13 @@ from unittest import mock
 
 import registered
 import upload_maps
-from upload_maps import (approvals_commit, cdn_hash, changed_files, committed_sha, main, missing_files, plan_uploads,
-                         put_image, verify_cdn)
+from upload_maps import (approvals_commit, cdn_hash, changed_files, committed_sha, linked_files, main, missing_files,
+                         plan_uploads, put_image, read_ids, record, uploaded_hashes, verify_cdn)
 
+SCRIPTS = Path(__file__).resolve().parent
 APPROVED_SHA = "a" * 64  # the committed approvals file
 COMMIT = "c" * 40
+CDN = "https://cdn.imstargg.com/event/map"
 NOW = datetime(2026, 11, 28, 20, 30, 5, tzinfo=timezone(timedelta(hours=9)))
 LOG_FIELDS = ["action", "id", "sha256", "run", "gameVersion", "approvalsCommit", "snapshot", "at", "result"]
 
@@ -27,13 +36,29 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def item(event_id, status="ready", **change):
-    file = {"ready": f"event/map/{event_id}.webp", "review": f"review/event/map/{event_id}.webp"}.get(status)
-    return {"id": event_id, "status": status, "file": file, "sha256": sha(image(event_id))} | change
+def webp(text):
+    body = b"WEBP" + text.encode()
+    return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
 def image(event_id):
-    return f"new {event_id}".encode()
+    return webp(f"new {event_id}")
+
+
+def old(event_id):
+    return webp(f"old {event_id}")
+
+
+def saved(event_id, data=None, url=None):
+    """What a production copy records about a saved image."""
+    data = old(event_id) if data is None else data
+    return {"imageUrl": url or f"{CDN}/{event_id}.webp", "sha256": sha(data), "bytes": len(data)}
+
+
+def item(event_id, status="ready", **change):
+    file = {"ready": f"event/map/{event_id}.webp", "review": f"review/event/map/{event_id}.webp"}.get(status)
+    return {"id": event_id, "status": status, "file": file, "sha256": sha(image(event_id)), "blocked": [],
+            "blockingHits": []} | change
 
 
 def manifest(*items, **change):
@@ -43,8 +68,16 @@ def manifest(*items, **change):
             } | change
 
 
+def without(table, key):
+    return {name: value for name, value in table.items() if name != key}
+
+
 def checks(**change):
     return {"checks": manifest()["checks"] | change}
+
+
+def http_error(code=500, body=b""):
+    return urllib.error.HTTPError("http://localhost:8080", code, "Server Error", {}, io.BytesIO(body))
 
 
 class PlanTest(unittest.TestCase):
@@ -63,10 +96,34 @@ class PlanTest(unittest.TestCase):
 
     def test_duplicate_unknown_and_imageless_ids_refuse_the_whole_run(self):
         for approved, reason in (([1, 1], r"^1: .*2 times"), ([1, 9], r"^9: not in the manifest"), ([2], r"^2: .*no image"),
-                                 ([3], r"^3: .*no image"), ([], "No approved ids")):
+                                 ([], "No approved ids")):
             with self.subTest(approved):
-                message = self.refusal(approved, item(1), item(2, file=None), {"id": 3, "status": "ready"})
-                self.assertRegex(message, rf"(?m){reason}")
+                self.assertRegex(self.refusal(approved, item(1), item(2, file=None)), rf"(?m){reason}")
+
+    def test_only_the_maps_own_image_of_the_run_is_planned(self):
+        for file in ("event/map/2.webp", "review/event/map/1.webp", "../run/event/map/1.webp", "/tmp/event/map/1.webp",
+                     "./event/map/1.webp", "event/map/01.webp"):
+            with self.subTest(file):
+                self.assertRegex(self.refusal([1], item(1, file=file)), r"(?m)^1: .*" + re.escape(file))
+
+    def test_a_ready_map_with_something_left_that_blocks_it_is_refused(self):
+        for change in ({"blocked": [{"kind": "input-error"}]}, {"blockingHits": ["a|b|c"]}, {"blocked": None}):
+            with self.subTest(change):
+                key, = change
+                self.assertRegex(self.refusal([1], item(1, **change)), rf"(?m)^1: .*{key}")
+
+    def test_a_manifest_without_a_key_says_which(self):
+        for key in ("items", "provenance", "approvals", "checks"):
+            with self.subTest(key), self.assertRaisesRegex(ValueError, rf"\b{key}\b.* not in the manifest"):
+                plan_uploads(without(manifest(item(1)), key), [1], APPROVED_SHA)
+        for key in ("status", "file", "sha256", "blocked", "blockingHits"):
+            with self.subTest(key):
+                self.assertRegex(self.refusal([1], without(item(1), key)), rf"(?m)^1: {key} is not in the manifest$")
+        self.assertRegex(self.refusal([1], item(1), {"status": "ready"}), r"items\[1\]\.id is not in the manifest")
+        for table in ([], None, {"items": None}):
+            with self.subTest(table), self.assertRaisesRegex(ValueError, "items"):
+                plan_uploads(table, [1], APPROVED_SHA)
+        self.assertRegex(self.refusal([1], item(1), provenance={}), r"provenance\.gameVersion is not in the manifest")
 
     def test_an_id_the_manifest_lists_twice_is_refused(self):
         self.assertRegex(self.refusal([1], item(1), item(1, sha256="0" * 64)), r"(?m)^1: .*manifest")
@@ -76,8 +133,6 @@ class PlanTest(unittest.TestCase):
         for change in ({"approvals": {}}, {"approvals": None}):
             with self.subTest(change):
                 self.assertIn("approvals", self.refusal([1], item(1), **change))
-        with self.assertRaisesRegex(ValueError, "approvals"):
-            plan_uploads({"items": [item(1)], "checks": manifest()["checks"]}, [1], APPROVED_SHA)
 
     def test_checks_not_run_refuse(self):
         for check in ("liveData", "screenRegression"):
@@ -175,6 +230,38 @@ class FilesTest(unittest.TestCase):
         self.assertEqual(changed_files(plan, table, self.root), [2, 3])
 
 
+    def test_a_file_behind_a_link_is_reported(self):
+        for folder in ("real/event/map", "run/event/map", "linked"):
+            (self.root / folder).mkdir(parents=True)
+        root = self.root.resolve()
+        for event_id in (1, 2):
+            (root / f"real/event/map/{event_id}.webp").write_bytes(b"x")
+        (root / "run/event/map/1.webp").write_bytes(b"x")
+        (root / "run/event/map/2.webp").symlink_to(root / "real/event/map/2.webp")
+        (root / "run/event/map/3.webp").symlink_to(root / "run/event/map/1.webp")  # another map's image
+        (root / "linked/event").symlink_to(root / "real/event")
+        plan = [(event_id, Path(f"event/map/{event_id}.webp")) for event_id in (1, 2)]
+        self.assertEqual(linked_files([*plan, (3, Path("event/map/3.webp"))], root / "run"), [2, 3])
+        self.assertEqual(linked_files(plan, root / "linked"), [1, 2])
+
+
+class ReadIdsTest(unittest.TestCase):
+    def read(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ids.txt"
+            path.write_bytes(text.encode())
+            return read_ids(path)
+
+    def test_one_id_per_line(self):
+        self.assertEqual(self.read("15000001\n\n  15000002 \r\n15000003"), [15000001, 15000002, 15000003])
+
+    def test_anything_but_ascii_digits_is_refused(self):
+        for line in ("abc", "+1", "-1", "1_5", "\uff11\uff15", "\u0661", "1 2", "1,2", "1.0", "\ufeff1", "1\u20282",
+                     "1\x0b2", "0x1"):
+            with self.subTest(line), self.assertRaisesRegex(ValueError, "line 2"):
+                self.read(f"7\n{line}\n")
+
+
 class PutImageTest(unittest.TestCase):
     def test_the_image_is_put_as_the_events_webp(self):
         sent = []
@@ -204,6 +291,32 @@ class VerifyCdnTest(unittest.TestCase):
         ok, last = verify_cdn(7, "new", fetch=lambda i, h: "old", sleep=waits.append)
         self.assertEqual((ok, last, waits), (False, "old", [5, 5]))
 
+    def answers(self, *answers):
+        waits, rest = [], iter(answers)
+
+        def fetch(event_id, expected):
+            answer = next(rest)
+            if isinstance(answer, BaseException):
+                raise answer
+            return answer
+        try:
+            return verify_cdn(7, "new", fetch=fetch, sleep=waits.append), waits
+        except BaseException as error:
+            return error, waits
+
+    def test_a_failed_request_is_tried_again(self):
+        reset = ConnectionResetError("reset")
+        self.assertEqual(self.answers(reset, "new"), ((True, "new"), [5]))
+        self.assertEqual(self.answers("old", reset, "new"), ((True, "new"), [5, 5]))
+        self.assertEqual(self.answers(reset, "old", "old"), ((False, "old"), [5, 5]))
+        self.assertEqual(self.answers(reset, reset, reset), (reset, [5, 5]))
+        self.assertEqual(self.answers("old", "old", reset), (reset, [5, 5]))  # the hash from before is not the answer
+
+    def test_an_interrupt_is_not_tried_again(self):
+        error, waits = self.answers(KeyboardInterrupt(), "new")
+        self.assertIsInstance(error, KeyboardInterrupt)
+        self.assertEqual(waits, [])
+
     def test_every_fetch_has_its_own_url(self):
         # A URL that was verified before (the image a rollback puts back) may still be cached with the right bytes.
         urls = []
@@ -218,16 +331,91 @@ class VerifyCdnTest(unittest.TestCase):
 
 
 class RecordTest(unittest.TestCase):
-    def test_a_line_that_cannot_be_written_names_the_change(self):
-        log = mock.Mock()
-        log.write.side_effect = OSError("No space left on device")
-        with self.assertRaisesRegex(OSError, r"7 \(ok\) is not in the log: No space left"):
-            upload_maps.record(log, {"id": 7, "result": "ok"})
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.log = Path(tmp.name) / "log.jsonl"
 
-    def test_a_line_is_on_disk_at_once(self):
-        with tempfile.TemporaryDirectory() as tmp, (Path(tmp) / "log.jsonl").open("a", encoding="utf-8") as log:
-            upload_maps.record(log, {"id": 7, "result": "ok"})
-            self.assertEqual(Path(log.name).read_text(), '{"id": 7, "result": "ok"}\n')
+    def entry(self, result="ok", event_id=7):
+        return {"id": event_id, "result": result}
+
+    def test_a_line_is_appended_and_synced(self):
+        synced = []
+
+        def fsync(descriptor):
+            synced.append(self.log.read_text())
+        with mock.patch("upload_maps.os.fsync", fsync):
+            record(self.log, self.entry())
+            record(self.log, self.entry("a\nb c\udcff"))
+        lines = self.log.read_text().splitlines()
+        self.assertEqual([json.loads(line) for line in lines], [self.entry(), self.entry("a\nb c\udcff")])
+        self.assertEqual(synced, [lines[0] + "\n", "\n".join(lines) + "\n"])
+
+    def test_a_cut_line_does_not_swallow_the_next_one(self):
+        for cut in ('{"id": 1, "resu', "\n", "", '{"id": 1, "result": "ok"}\n'):
+            with self.subTest(cut):
+                self.log.write_text(cut)
+                record(self.log, self.entry())
+                self.assertEqual(self.log.read_text(), cut + ("\n" if cut[-1:] not in ("", "\n") else "")
+                                 + '{"id": 7, "result": "ok"}\n')
+
+    def test_a_short_write_is_finished(self):
+        write = os.write
+        with mock.patch("upload_maps.os.write", lambda descriptor, data: write(descriptor, data[:5])):
+            record(self.log, self.entry())
+        self.assertEqual(json.loads(self.log.read_text()), self.entry())
+
+    def test_a_line_that_cannot_be_written_names_the_change(self):
+        for result, state in (("ok", "ok"), ("started", "not sent")):
+            for call in ("write", "fsync", "open"):
+                with (self.subTest(result, call=call),
+                      mock.patch(f"upload_maps.os.{call}", side_effect=OSError("No space left on device")),
+                      self.assertRaisesRegex(OSError, rf"^7: {state}\b.* not in the log.*No space left")):
+                    record(self.log, self.entry(result))
+
+
+class UploadedHashesTest(unittest.TestCase):
+    def hashes(self, *lines):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "log.jsonl"
+            text = [line if isinstance(line, str) else json.dumps(dict(zip(("action", "id", "sha256", "result"), line)))
+                    for line in lines]
+            log.write_text("".join(f"{line}\n" for line in text))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                return dict(uploaded_hashes(log)), err.getvalue()
+
+    def test_what_was_or_may_have_been_uploaded_counts(self):
+        for result in ("ok", "failed: sent, CDN has new image: x", "failed: sent, CDN has old image: x",
+                       "failed: sent, CDN unknown: x"):
+            with self.subTest(result):
+                self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", result))[0], {1: {"n"}})
+                self.assertEqual(self.hashes(("upload", 1, "n", result))[0], {1: {"n"}})
+        self.assertEqual(self.hashes(("upload", 1, "n", "started"))[0], {1: {"n"}})  # cut off: it may have gone out
+
+    def test_what_did_not_go_out_does_not_count(self):
+        self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", "failed: not sent: x"),
+                                     ("upload", 2, "n", "skipped: already in production"),
+                                     ("rollback", 3, "o", "started"), ("rollback", 3, "o", "ok"))[0], {})
+
+    def test_a_later_attempt_that_did_not_go_out_does_not_clear_an_earlier_one(self):
+        self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", "started"),
+                                     ("upload", 1, "n", "failed: not sent: x"))[0], {1: {"n"}})
+        self.assertEqual(self.hashes(("upload", 1, "n", "started"), ("upload", 1, "n", "ok"),
+                                     ("upload", 1, "n", "started"), ("upload", 1, "n", "failed: not sent: x"))[0], {1: {"n"}})
+
+    def test_every_image_of_an_id_counts(self):
+        self.assertEqual(self.hashes(("upload", 1, "a", "ok"), ("upload", 1, "b", "ok"), ("upload", 2, "a", "ok"))[0],
+                         {1: {"a", "b"}, 2: {"a"}})
+
+    def test_a_cut_line_is_named_and_skipped(self):
+        hashes, err = self.hashes(("upload", 1, "a", "ok"), '{"action": "upload", "id": 2, "sha', "", "[]",
+                                  '{"action": "upload"}', ("upload", 3, "c", "ok"))
+        self.assertEqual(hashes, {1: {"a"}, 3: {"c"}})
+        self.assertEqual(re.findall(r"line (\d+)", err), ["2", "4", "5"])
+
+    def test_no_log_is_no_uploads(self):
+        self.assertEqual(dict(uploaded_hashes(Path("/nonexistent/log.jsonl"))), {})
 
 
 class CommandCase(unittest.TestCase):
@@ -239,8 +427,9 @@ class CommandCase(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         self.run_dir, self.assets = self.root / "run", self.root / ".assets"
         self.log = self.assets / "map-upload/log.jsonl"
-        self.calls, self.logged_at_put = [], []
-        self.registered, self.copied, self.copy_failed = [1, 2, 3], None, []
+        self.calls, self.logged_at_put, self.network = [], [], []
+        self.images = {1: saved(1), 2: saved(2), 3: None}  # in production: 3 has no image yet
+        self.copied, self.copy_failed = None, []
         self.put_errors, self.cdn = {}, {}
         self.free = 12 * 1024 ** 3
         for name, fake in {"assets_root": lambda: self.assets, "committed_sha": lambda path: APPROVED_SHA,
@@ -249,6 +438,8 @@ class CommandCase(unittest.TestCase):
             self.patch(f"upload_maps.{name}", fake)
         self.patch("upload_maps.shutil.disk_usage", self.fake_disk_usage)
         self.patch("urllib.request.urlopen", self.no_network)
+        # what reaches the network inside a change would only become its "failed" line
+        self.addCleanup(lambda: self.assertEqual(self.network, []))
 
     def patch(self, target, fake):
         patcher = mock.patch(target, fake)
@@ -256,6 +447,7 @@ class CommandCase(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def no_network(self, *args, **kwargs):
+        self.network.append(args)
         raise AssertionError(f"network call: {args}")
 
     def fake_disk_usage(self, path):
@@ -266,22 +458,28 @@ class CommandCase(unittest.TestCase):
         self.calls.append(("snapshot", admin, out))
         if self.copied is not None:
             raise self.copied
-        return {"items": [{"id": i, "modeId": None, "mapName": "x"} for i in self.registered], "images": {},
-                "failed": self.copy_failed, "ambiguousModes": self.registered}
+        return {"items": [{"id": i, "modeId": None, "mapName": "x"} for i in self.images], "images": self.images,
+                "failed": self.copy_failed, "ambiguousModes": [], "withoutMode": list(self.images)}
 
     def fake_put(self, admin, event_id, data):
         self.calls.append(("put", admin, event_id, data))
-        self.logged_at_put.append(len(self.log_lines()))
+        self.logged_at_put.append([line["result"] for line in self.log_lines()])
         if event_id in self.put_errors:
             raise self.put_errors[event_id]
 
     def fake_verify(self, event_id, expected):
         self.calls.append(("verify", event_id, expected))
         got = self.cdn.get(event_id, expected)
+        if isinstance(got, BaseException):
+            raise got
         return got == expected, got
 
     def log_lines(self):
         return [json.loads(line) for line in self.log.read_text(encoding="utf-8").splitlines()] if self.log.is_file() else []
+
+    def results(self):
+        """The last line of each change."""
+        return {line["id"]: line["result"] for line in self.log_lines()}
 
     def write_ids(self, *ids):
         path = self.root / "ids.txt"
@@ -295,6 +493,8 @@ class CommandCase(unittest.TestCase):
                 main([str(arg) for arg in argv])
             except SystemExit as raised:
                 code = raised.code
+            except KeyboardInterrupt:  # would end the whole test run
+                code = "interrupted"
         self.assertNotIn("Traceback", err.getvalue())
         return code, out.getvalue(), err.getvalue()
 
@@ -302,7 +502,7 @@ class CommandCase(unittest.TestCase):
         return [call[2] for call in self.calls if call[0] == "put"]
 
 
-class UploadTest(CommandCase):
+class UploadCase(CommandCase):
     def setUp(self):
         super().setUp()
         for event_id in (1, 2, 3):
@@ -311,9 +511,10 @@ class UploadTest(CommandCase):
             path.write_bytes(image(event_id))
         self.copy_dir = self.assets / "map-upload/20261128-203005"
 
-    def upload(self, *ids, table=None, extra=()):
+    def upload(self, *ids, table=None, extra=(), second=0):
         (self.run_dir / "manifest.json").write_text(json.dumps(table or manifest(item(1), item(2), item(3))))
-        return self.main("upload", "--manifest", self.run_dir / "manifest.json", "--approved", self.write_ids(*ids), *extra)
+        with mock.patch("upload_maps.now", lambda: NOW + timedelta(seconds=second)):
+            return self.main("upload", "--manifest", self.run_dir / "manifest.json", "--approved", self.write_ids(*ids), *extra)
 
     def assert_refused(self, result, *reasons):
         code, _, err = result
@@ -322,16 +523,19 @@ class UploadTest(CommandCase):
             self.assertRegex(err, reason)
         self.assertEqual((self.puts(), self.log_lines()), ([], []))
 
+
+class UploadTest(UploadCase):
     def test_production_is_copied_before_the_first_image_and_every_image_is_verified(self):
-        code, out, _ = self.upload(2, 1, extra=("--admin", "http://localhost:9999/"))
+        code, out, err = self.upload(2, 1, extra=("--admin", "http://localhost:9999/"))
         admin = "http://localhost:9999"
-        self.assertEqual(code, 0)
+        self.assertEqual((code, err), (0, ""))
         self.assertEqual(self.calls, [
             ("snapshot", admin, self.copy_dir),
             ("put", admin, 1, image(1)), ("verify", 1, sha(image(1))),
             ("put", admin, 2, image(2)), ("verify", 2, sha(image(2)))])
         self.assertRegex(out, r"(?m)^1\tok$")
         self.assertIn(str(self.copy_dir), out)
+        self.assertRegex(out, r"(?m)^upload: ok 2, skipped 0, failed 0$")
 
     def test_the_default_admin_is_the_local_one(self):
         self.upload(1)
@@ -339,18 +543,18 @@ class UploadTest(CommandCase):
 
     def test_each_upload_is_logged(self):
         self.upload(1, 2)
-        self.upload_more()
+        self.assertEqual(self.upload(3, second=1)[0], 0)
         lines = self.log_lines()
-        self.assertEqual([list(line) for line in lines], [LOG_FIELDS] * 3)
-        self.assertEqual(lines[0], {
+        self.assertEqual([list(line) for line in lines], [LOG_FIELDS] * 6)
+        self.assertEqual(lines[1], {
             "action": "upload", "id": 1, "sha256": sha(image(1)), "run": str(self.run_dir), "gameVersion": "70.648",
             "approvalsCommit": COMMIT, "snapshot": str(self.copy_dir), "at": "2026-11-28T20:30:05+09:00", "result": "ok"})
-        self.assertEqual([line["id"] for line in lines], [1, 2, 3])
-        self.assertEqual(self.logged_at_put, [0, 1, 2])  # each line is written before the next image goes out
+        self.assertEqual([(line["id"], line["result"]) for line in lines],
+                         [(1, "started"), (1, "ok"), (2, "started"), (2, "ok"), (3, "started"), (3, "ok")])
 
-    def upload_more(self):
-        with mock.patch("upload_maps.now", lambda: NOW + timedelta(seconds=1)):
-            self.assertEqual(self.upload(3)[0], 0)
+    def test_a_change_is_on_record_before_it_is_sent(self):
+        self.upload(1, 2)
+        self.assertEqual(self.logged_at_put, [["started"], ["started", "ok", "started"]])
 
     def test_the_run_folder_is_logged_as_an_absolute_path(self):
         (self.run_dir / "manifest.json").write_text(json.dumps(manifest(item(1))))
@@ -358,32 +562,15 @@ class UploadTest(CommandCase):
             self.main("upload", "--manifest", "manifest.json", "--approved", self.write_ids(1))
         self.assertEqual(self.log_lines()[0]["run"], str(self.run_dir))
 
-    def test_a_failure_is_logged_and_the_others_still_go_out(self):
-        self.put_errors = {1: urllib.error.URLError("refused")}
-        self.cdn = {2: "0" * 64}
-        code, out, err = self.upload(1, 2, 3)
-        self.assertEqual((code, self.puts()), (2, [1, 2, 3]))
-        results = [line["result"] for line in self.log_lines()]
-        self.assertRegex(results[0], r"^failed: .*refused")
-        self.assertRegex(results[1], rf"^failed: .*CDN.*{'0' * 64}")
-        self.assertEqual(results[2], "ok")
-        self.assertEqual([line["sha256"] for line in self.log_lines()], [sha(image(i)) for i in (1, 2, 3)])
-        self.assertRegex(out, r"^(.*\n)?3\tok\n")
-        self.assertNotRegex(out, r"(?m)^[12]\tok")
-        self.assertRegex(err, r"(?m)^failed ids: 1, 2$")
-
-    def test_an_error_with_line_breaks_stays_one_log_line(self):
-        self.put_errors = {1: RuntimeError("a\nb c\udcff")}
-        self.upload(1, 2)
-        self.assertEqual([line["id"] for line in self.log_lines()], [1, 2])
-
-    def test_an_interrupted_image_is_logged(self):
-        self.put_errors = {1: KeyboardInterrupt()}
-        with self.assertRaises(KeyboardInterrupt):
-            self.upload(1, 2)
-        line, = self.log_lines()
-        self.assertRegex(line["result"], "^failed: ")
-        self.assertEqual(self.puts(), [1])
+    def test_an_image_that_is_in_production_already_is_not_sent(self):
+        self.images[1] = saved(1, image(1))
+        code, out, _ = self.upload(1, 2)
+        self.assertEqual((code, self.puts()), (0, [2]))
+        self.assertEqual([(line["id"], line["result"]) for line in self.log_lines()],
+                         [(1, "skipped: already in production"), (2, "started"), (2, "ok")])
+        self.assertEqual(list(self.log_lines()[0]), LOG_FIELDS)
+        self.assertRegex(out, r"(?m)^1\tskipped: already in production$")
+        self.assertRegex(out, r"(?m)^upload: ok 1, skipped 1, failed 0$")
 
     def test_an_unwritable_log_uploads_nothing(self):
         self.log.mkdir(parents=True)
@@ -391,34 +578,66 @@ class UploadTest(CommandCase):
         self.assertEqual((code, self.puts()), (2, []))
         self.assertIn("log.jsonl", err)
 
-    def test_a_change_that_cannot_be_logged_stops_the_run(self):
-        with mock.patch("upload_maps.record", side_effect=OSError("No space left on device")):
-            code, _, err = self.upload(1, 2)
-        self.assertEqual((code, self.puts()), (2, [1]))
-        self.assertIn("No space left", err)
+    def test_the_log_is_opened_and_synced_before_anything_is_sent(self):
+        seen, fsync = [], os.fsync
+
+        def spy(descriptor):
+            seen.append((self.log.stat().st_size, list(self.puts())))
+            fsync(descriptor)
+        with mock.patch("upload_maps.os.fsync", spy):
+            self.upload(1)
+        self.assertEqual(seen[0], (0, []))
+
+    def test_a_line_that_cannot_be_written_stops_the_run_and_names_the_id(self):
+        for failing, sent in ((1, []), (2, [1]), (3, [1])):  # started 1, ok 1, started 2
+            with self.subTest(failing):
+                self.calls, lines = [], []
+
+                def write(log, entry):
+                    lines.append(entry)
+                    if len(lines) == failing:
+                        raise OSError(f"{entry['id']}: {entry['result']} is not in the log")
+                with mock.patch("upload_maps.record", write):
+                    code, _, err = self.upload(1, 2, second=failing)
+                self.assertEqual((code, self.puts(), len(lines)), (2, sent, failing))
+                self.assertRegex(err, rf"{lines[-1]['id']}: {lines[-1]['result']} is not in the log")
 
     def test_an_event_without_an_image_yet_is_uploaded(self):
-        # fake_snapshot has no previous image of any event
-        self.assertEqual((self.upload(1)[0], self.puts()), (0, [1]))
+        self.assertEqual((self.upload(3)[0], self.puts()), (0, [3]))
 
     def test_an_unregistered_event_uploads_nothing(self):
-        self.registered = [1]
+        self.images = {1: saved(1)}
         self.assert_refused(self.upload(1, 2, 3), r"등록되지 않은 이벤트", r"\b2, 3\b")
 
+    def test_a_copy_that_is_not_of_production_uploads_nothing(self):
+        local = "http://localhost:4566/imstargg-images-local/event/map/2.webp"
+        unsaved = {"imageUrl": local, "error": "Connection refused"}
+        for second, images in enumerate(({1: saved(1), 2: saved(2, url=local)}, {1: None, 2: saved(2, url=local)},
+                                         {1: saved(1), 2: unsaved},  # the cause, not the download it broke
+                                         {1: saved(1, url="https://cdn.imstargg.com.evil.test/event/map/1.webp")},
+                                         {1: saved(1, url="http://cdn.imstargg.com/event/map/1.webp")},
+                                         {1: None, 2: None}, {1: None, 2: {"error": "x"}})):
+            with self.subTest(images=images):
+                self.images = images
+                self.copy_failed = [i for i, found in images.items() if found and "error" in found]
+                self.assert_refused(self.upload(1, second=second), "[Nn]ot a copy of production")
+
     def test_snapshot_failure_uploads_nothing(self):
-        for error in (urllib.error.URLError("refused"), http.client.IncompleteRead(b""), KeyError("brawlStarsId"),
-                      ValueError("Event 5 has unknown mode: X")):
+        for second, error in enumerate((urllib.error.URLError("refused"), http.client.IncompleteRead(b""),
+                                        KeyError("brawlStarsId"), ValueError("Event 5 has unknown mode: X"))):
             with self.subTest(error=error):
                 self.copied = error
-                with mock.patch("upload_maps.now", lambda: NOW + timedelta(seconds=len(self.calls))):
-                    self.assert_refused(self.upload(1), "[Cc]opy", "nothing was uploaded")
+                self.assert_refused(self.upload(1, second=second), "[Cc]opy", "nothing was uploaded")
+
+    def test_the_admins_answer_is_part_of_a_failed_copy(self):
+        self.copied = http_error(body="관리자 DB 연결 실패".encode())
+        self.assert_refused(self.upload(1), "관리자 DB 연결 실패")
 
     def test_an_image_missing_from_the_copy_uploads_nothing(self):
         for failed in ([1], [700]):  # an approved event, and another one
             with self.subTest(failed=failed):
                 self.copy_failed = failed
-                with mock.patch("upload_maps.now", lambda: NOW + timedelta(seconds=failed[0])):
-                    self.assert_refused(self.upload(1), "[Cc]opy", rf"\b{failed[0]}\b", "nothing was uploaded")
+                self.assert_refused(self.upload(1, second=failed[0]), "[Cc]opy", rf"\b{failed[0]}\b", "nothing was uploaded")
 
     def test_an_earlier_copy_is_never_written_over(self):
         self.copy_dir.mkdir(parents=True)
@@ -438,7 +657,9 @@ class UploadTest(CommandCase):
             "not in the manifest": dict(ids=(1, 9)), "review": dict(table=manifest(item(1, "review"))),
             "No approved ids": dict(ids=()), "approvals": dict(table=manifest(item(1), approvals={"sha256": "b" * 64})),
             "checks.screenRegression": dict(table=manifest(item(1), **checks(screenRegression={"passed": None}))),
-            "checks.liveData": dict(table=manifest(item(1), **checks(liveData={"passed": False})))}
+            "checks.liveData": dict(table=manifest(item(1), **checks(liveData={"passed": False}))),
+            "provenance": dict(table=without(manifest(item(1)), "provenance")),
+            "items": dict(table=without(manifest(item(1)), "items"))}
         for reason, case in refusals.items():
             with self.subTest(reason):
                 self.assert_refused(self.upload(*case.get("ids", (1,)), table=case.get("table")), reason)
@@ -449,6 +670,11 @@ class UploadTest(CommandCase):
             self.assert_refused(self.upload(1), "approvals")
         with mock.patch("upload_maps.committed_sha", side_effect=ValueError("approvals.json is not committed")):
             self.assert_refused(self.upload(1), "not committed")
+
+    def test_approvals_committed_while_production_was_copied_upload_nothing(self):
+        with mock.patch("upload_maps.committed_sha", lambda path: "b" * 64 if self.calls else APPROVED_SHA):
+            self.assert_refused(self.upload(1), "approvals", "nothing was uploaded")
+        self.assertEqual([call[0] for call in self.calls], ["snapshot"])
 
     def test_an_unreadable_approved_file_exits_2_with_the_reason(self):
         self.assert_refused(self.upload(1, "abc"), "abc")
@@ -471,14 +697,14 @@ class UploadTest(CommandCase):
                 self.assert_refused(self.upload(1, 2, extra=extra), r"sha256.*: 2$")
         self.assertEqual(self.calls, [])
 
-    def test_a_file_that_changes_after_the_check_is_not_sent(self):
-        def snapshot(admin, out):
-            (self.run_dir / "event/map/1.webp").write_bytes(b"edited")
-            return self.fake_snapshot(admin, out)
-        with mock.patch("upload_maps.snapshot", snapshot):
-            code, _, _ = self.upload(1, 2)
-        self.assertEqual((code, self.puts()), (2, [2]))
-        self.assertEqual([line["result"][:7] for line in self.log_lines()], ["failed:", "ok"])
+    def test_a_linked_file_uploads_nothing(self):
+        path = self.run_dir / "event/map/2.webp"
+        path.rename(self.root / "2.webp")
+        path.symlink_to(self.root / "2.webp")
+        for extra in ((), ("--dry-run",)):
+            with self.subTest(extra=extra):
+                self.assert_refused(self.upload(1, 2, extra=extra), r"link.*: 2$")
+        self.assertEqual(self.calls, [])
 
     def test_a_dry_run_only_prints_the_plan(self):
         code, out, _ = self.upload(1, 2, extra=("--dry-run",))
@@ -488,20 +714,245 @@ class UploadTest(CommandCase):
         self.assertFalse(self.assets.exists())
 
 
+class FailedChangeTest(UploadCase):
+    """A failed line says whether the image went out and what the CDN has."""
+
+    def test_a_failure_is_logged_and_the_others_still_go_out(self):
+        self.put_errors = {1: http_error()}
+        self.cdn = {1: sha(old(1)), 2: "0" * 64}
+        code, out, err = self.upload(1, 2, 3)
+        self.assertEqual((code, self.puts()), (2, [1, 2, 3]))
+        self.assertRegex(self.results()[1], r"^failed: sent, CDN has old image: .*HTTP Error 500")
+        self.assertRegex(self.results()[2], rf"^failed: sent, CDN unknown: .*{'0' * 64}")
+        self.assertEqual(self.results()[3], "ok")
+        self.assertEqual([line["sha256"] for line in self.log_lines()][::2], [sha(image(i)) for i in (1, 2, 3)])
+        self.assertRegex(out, r"(?m)^3\tok$")
+        self.assertNotRegex(out, r"(?m)^[12]\t")
+        self.assertRegex(err, r"(?m)^1\tfailed: sent, CDN has old image: ")
+        self.assertRegex(err, r"(?m)^failed ids: 1, 2$")
+        self.assertRegex(out, r"(?m)^upload: ok 1, skipped 0, failed 2$")
+
+    def test_a_request_without_an_answer_is_settled_by_the_cdn(self):
+        for second, (cdn, result) in enumerate((
+                (sha(image(1)), "failed: sent, CDN has new image: .*timed out"),
+                (sha(old(1)), "failed: sent, CDN has old image: .*timed out"),
+                ("0" * 64, "failed: sent, CDN unknown: .*timed out.*" + "0" * 64),
+                (urllib.error.URLError("no CDN"), "failed: sent, CDN unknown: .*timed out.*no CDN"))):
+            with self.subTest(cdn=cdn):
+                self.put_errors, self.cdn = {1: TimeoutError("timed out")}, {1: cdn}
+                self.assertEqual(self.upload(1, second=second)[0], 2)
+                self.assertRegex(self.results()[1], f"^{result}")
+
+    def test_an_accepted_image_the_cdn_does_not_serve_is_a_failure(self):
+        for second, (cdn, result) in enumerate(((sha(old(1)), "CDN has old image"), ("0" * 64, "CDN unknown: .*" + "0" * 64),
+                                                (ConnectionResetError("reset"), "CDN unknown: .*reset"))):
+            with self.subTest(cdn=cdn):
+                self.cdn = {1: cdn}
+                self.assertEqual(self.upload(1, second=second)[0], 2)
+                self.assertRegex(self.results()[1], f"^failed: sent, {result}")
+
+    def test_the_first_image_of_an_event_has_no_old_image(self):
+        self.put_errors, self.cdn = {3: TimeoutError("timed out")}, {3: http_error(403)}
+        self.upload(3)
+        self.assertRegex(self.results()[3], "^failed: sent, CDN unknown: .*timed out.*403")
+
+    def test_an_admin_that_is_not_there_was_not_sent_anything(self):
+        for second, reason in enumerate((ConnectionRefusedError(61, "Connection refused"), socket.gaierror(8, "unknown name"))):
+            with self.subTest(reason):
+                self.calls, self.put_errors = [], {1: urllib.error.URLError(reason)}
+                self.assertEqual(self.upload(1, 2, second=second)[0], 2)
+                self.assertRegex(self.results()[1], f"^failed: not sent: .*{reason.strerror}")
+                self.assertEqual([call[:2] for call in self.calls if call[0] == "verify"], [("verify", 2)])
+
+    def test_any_other_failure_of_the_request_may_have_been_sent(self):
+        for second, error in enumerate((urllib.error.URLError(ConnectionResetError("reset")), urllib.error.URLError("reset"),
+                                        ConnectionRefusedError("refused"), http.client.RemoteDisconnected("gone"))):
+            with self.subTest(error=error):
+                self.put_errors, self.cdn = {1: error}, {1: sha(old(1))}
+                self.upload(1, second=second)
+                self.assertRegex(self.results()[1], "^failed: sent, CDN has old image")
+
+    def test_the_admins_answer_is_part_of_the_failure(self):
+        self.put_errors = {1: http_error(404, ('{"detail":"Event not found"}' + "가" * 300).encode())}
+        self.cdn = {1: sha(old(1))}
+        _, _, err = self.upload(1)
+        for text in (self.results()[1], err):
+            self.assertIn('{"detail":"Event not found"}' + "가" * 172, text)
+            self.assertNotIn("가" * 173, text)
+
+    def test_a_file_that_changes_after_the_check_is_not_sent(self):
+        def snapshot(admin, out):
+            (self.run_dir / "event/map/1.webp").write_bytes(b"edited")
+            (self.run_dir / "event/map/2.webp").unlink()
+            return self.fake_snapshot(admin, out)
+        with mock.patch("upload_maps.snapshot", snapshot):
+            code, _, _ = self.upload(1, 2, 3)
+        self.assertEqual((code, self.puts()), (2, [3]))
+        self.assertRegex(self.results()[1], "^failed: not sent: .*sha256")
+        self.assertRegex(self.results()[2], "^failed: not sent: .*2.webp")
+        self.assertEqual(self.results()[3], "ok")
+
+    def test_an_error_with_line_breaks_stays_one_log_line(self):
+        self.put_errors, self.cdn = {1: RuntimeError("a\nb c\udcff")}, {1: sha(old(1))}
+        _, _, err = self.upload(1, 2)
+        self.assertEqual([line["id"] for line in self.log_lines()], [1, 1, 2, 2])
+        self.assertEqual(len(err.splitlines()), 2)  # the failed id and the list of failed ids
+
+
+class InterruptTest(UploadCase):
+    def test_an_interrupted_change_is_logged_and_the_run_stops(self):
+        for second, interrupted in enumerate(("put", "verify")):
+            with self.subTest(interrupted):
+                self.calls, self.put_errors, self.cdn = [], {}, {}
+                (self.put_errors if interrupted == "put" else self.cdn)[1] = KeyboardInterrupt()
+                code, _, err = self.upload(1, 2, second=second)
+                self.assertEqual((code, self.puts()), (2, [1]))
+                self.assertEqual(self.log_lines()[-1]["result"], "failed: sent, CDN unknown: interrupted")
+                self.assertRegex(err, r"(?m)^1\tfailed: sent, CDN unknown: interrupted$")
+                self.assertRegex(err, r"(?m)^[Ii]nterrupted")
+
+    def test_an_interrupt_before_the_request_sent_nothing(self):
+        def put(admin, event_id, data):
+            raise AssertionError("sent")
+        read = Path.read_bytes
+
+        def read_bytes(path):
+            if path.suffix == ".webp" and self.calls:  # after the copy
+                raise KeyboardInterrupt
+            return read(path)
+        with mock.patch.object(Path, "read_bytes", read_bytes), mock.patch("upload_maps.put_image", put):
+            code, _, _ = self.upload(1, 2)
+        self.assertEqual((code, self.puts()), (2, []))
+        self.assertEqual(self.results(), {1: "failed: not sent: interrupted"})
+
+    def test_an_interrupt_during_the_copy_uploads_nothing(self):
+        self.copied = KeyboardInterrupt()
+        self.assert_refused(self.upload(1), "[Ii]nterrupted")
+
+    def test_signals_stop_the_run_and_are_given_back(self):
+        for second, number in enumerate((signal.SIGTERM, signal.SIGHUP)):
+            with self.subTest(number):
+                self.calls, seen = [], []
+
+                def not_handled(*args):  # without the tool's own handler this one answers, not the test run
+                    seen.append(args)
+
+                def put(admin, event_id, data):
+                    self.fake_put(admin, event_id, data)
+                    if event_id == 2:
+                        os.kill(os.getpid(), number)
+                before = signal.signal(number, not_handled)
+                try:
+                    with mock.patch("upload_maps.put_image", put):
+                        code, _, _ = self.upload(1, 2, 3, second=second)
+                    self.assertEqual((seen, signal.getsignal(number)), ([], not_handled))
+                finally:
+                    signal.signal(number, before)
+                self.assertEqual((code, self.puts()), (2, [1, 2]))
+                self.assertEqual([line["result"] for line in self.log_lines()][-4:],
+                                 ["started", "ok", "started", "failed: sent, CDN unknown: interrupted"])
+
+    def test_a_hangup_the_caller_ignores_does_not_stop_the_run(self):
+        def put(admin, event_id, data):
+            self.fake_put(admin, event_id, data)
+            os.kill(os.getpid(), signal.SIGHUP)
+        before = signal.signal(signal.SIGHUP, signal.SIG_IGN)  # nohup
+        try:
+            with mock.patch("upload_maps.put_image", put):
+                self.assertEqual(self.upload(1, 2)[0], 0)
+            self.assertEqual(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
+        finally:
+            signal.signal(signal.SIGHUP, before)
+
+
+CHILD = """
+import os, resource, signal, sys, types
+from pathlib import Path
+import upload_maps
+event, limit, assets, *argv = sys.argv[1:]
+# whatever the test run ignores (nohup, a background job) must not be ignored here
+signal.signal(signal.SIGINT, signal.default_int_handler)
+signal.signal(signal.SIGTERM, signal.SIG_DFL)
+signal.signal(signal.SIGHUP, signal.SIG_DFL)
+def put(admin, event_id, data):
+    if event_id == 2 and event:
+        os.kill(os.getpid(), getattr(signal, event))
+def snapshot(admin, out):
+    images = {i: {"imageUrl": "https://cdn.imstargg.com/event/map/1.webp", "sha256": "0" * 64} for i in (1, 2, 3)}
+    return {"items": [{"id": i} for i in images], "images": images, "failed": []}
+upload_maps.assets_root = lambda: Path(assets)
+upload_maps.committed_sha = lambda path: "a" * 64
+upload_maps.approvals_commit = lambda path: "c" * 40
+upload_maps.shutil.disk_usage = lambda path: types.SimpleNamespace(free=2 ** 40)
+upload_maps.snapshot, upload_maps.put_image = snapshot, put
+upload_maps.verify_cdn = lambda event_id, sha: (True, sha)
+if limit != "0":
+    resource.setrlimit(resource.RLIMIT_FSIZE, (int(limit), resource.getrlimit(resource.RLIMIT_FSIZE)[1]))
+upload_maps.main(argv)
+"""
+
+
+class CutOffTest(UploadCase):
+    """Real processes with a piped stdout that are stopped, or that cannot write the log any more."""
+
+    def child(self, event="", limit=0):
+        if self.log.is_file():
+            self.log.unlink()
+            for folder in self.log.parent.iterdir():
+                folder.rmdir()
+        (self.run_dir / "manifest.json").write_text(json.dumps(manifest(item(1), item(2), item(3))))
+        return subprocess.run([sys.executable, "-B", "-c", CHILD, event, str(limit), str(self.assets), "upload",
+                               "--manifest", str(self.run_dir / "manifest.json"), "--approved", self.write_ids(1, 2, 3)],
+                              cwd=SCRIPTS, capture_output=True, text=True, timeout=60)
+
+    def test_a_signal_after_the_request_leaves_a_line_and_the_output(self):
+        for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+            with self.subTest(name):
+                result = self.child(name)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertRegex(result.stdout, r"(?m)^1\tok$")
+                self.assertEqual([(line["id"], line["result"]) for line in self.log_lines()],
+                                 [(1, "started"), (1, "ok"), (2, "started"), (2, "failed: sent, CDN unknown: interrupted")])
+
+    def test_a_killed_run_leaves_the_started_line_and_the_output(self):
+        result = self.child("SIGKILL")
+        self.assertEqual(result.returncode, -signal.SIGKILL)
+        self.assertRegex(result.stdout, r"(?m)^1\tok$")
+        self.assertEqual([(line["id"], line["result"]) for line in self.log_lines()],
+                         [(1, "started"), (1, "ok"), (2, "started")])
+        self.assertEqual(uploaded_hashes(self.log)[2], {sha(image(2))})
+
+    def test_a_log_that_cannot_grow_names_the_id_and_its_state(self):
+        self.assertEqual(self.child().returncode, 0)
+        sizes = [len(line) for line in self.log.read_bytes().splitlines(keepends=True)]
+        self.assertEqual(len(sizes), 6)
+        for lines, event_id, state in ((0, 1, "not sent"), (1, 1, "ok"), (2, 2, "not sent"), (3, 2, "ok")):
+            with self.subTest(lines=lines):
+                limit = sum(sizes[:lines]) + sizes[lines] // 2  # in the middle of the next line
+                result = self.child(limit=limit)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertRegex(result.stderr, rf"(?m)^{event_id}: {state}\b.* not in the log")
+                self.assertEqual(self.log.stat().st_size, limit)
+                # the next run starts on a line of its own
+                record(self.log, {"id": 9, "result": "ok"})
+                self.assertEqual(json.loads(self.log.read_text().splitlines()[-1]), {"id": 9, "result": "ok"})
+
+
 class RollbackTest(CommandCase):
     def setUp(self):
         super().setUp()
         self.copy_dir = self.assets / "map-upload/20261128-200000"
         (self.copy_dir / "event/map").mkdir(parents=True)
-        saved = {"3": None, "4": {"error": "HTTP Error 403"}}
         for event_id in (1, 2):
-            (self.copy_dir / f"event/map/{event_id}.webp").write_bytes(self.old(event_id))
-            saved[str(event_id)] = {"imageUrl": "x", "sha256": sha(self.old(event_id)), "bytes": 5}
-        (self.copy_dir / "registered.json").write_text(json.dumps(saved))
+            (self.copy_dir / f"event/map/{event_id}.webp").write_bytes(old(event_id))
+        self.write_copy({"1": saved(1), "2": saved(2), "3": None, "4": {"error": "HTTP Error 403"}})
 
-    @staticmethod
-    def old(event_id):
-        return f"old {event_id}".encode()
+    def write_copy(self, images):
+        (self.copy_dir / "registered.json").write_text(json.dumps(images))
+
+    def write_log(self, *lines):
+        self.log.write_text("".join(json.dumps({"action": action, "id": event_id, "sha256": digest, "result": result}) + "\n"
+                                    for action, event_id, digest, result in lines))
 
     def rollback(self, *ids, extra=()):
         return self.main("rollback", "--snapshot", self.copy_dir, "--ids", self.write_ids(*ids), *extra)
@@ -511,18 +962,54 @@ class RollbackTest(CommandCase):
         admin = "http://localhost:9999"
         self.assertEqual(code, 2)
         self.assertEqual(self.calls, [
-            ("put", admin, 1, self.old(1)), ("verify", 1, sha(self.old(1))),
-            ("put", admin, 2, self.old(2)), ("verify", 2, sha(self.old(2)))])
+            ("put", admin, 1, old(1)), ("verify", 1, sha(old(1))),
+            ("put", admin, 2, old(2)), ("verify", 2, sha(old(2)))])
         self.assertRegex(out, r"(?m)^1\tok$")
         self.assertRegex(err, r"(?m)^3\t이전 이미지 없음$")
 
     def test_a_whole_rollback_exits_0_and_is_logged(self):
-        self.assertEqual(self.rollback(1, 2)[0], 0)
+        code, out, _ = self.rollback(1, 2)
+        self.assertEqual(code, 0)
+        self.assertRegex(out, r"(?m)^rollback: ok 2, skipped 0, failed 0$")
         lines = self.log_lines()
-        self.assertEqual([list(line) for line in lines], [LOG_FIELDS] * 2)
-        self.assertEqual(lines[0], {
-            "action": "rollback", "id": 1, "sha256": sha(self.old(1)), "run": None, "gameVersion": None,
+        self.assertEqual([list(line) for line in lines], [LOG_FIELDS] * 4)
+        self.assertEqual([(line["id"], line["result"]) for line in lines],
+                         [(1, "started"), (1, "ok"), (2, "started"), (2, "ok")])
+        self.assertEqual(lines[1], {
+            "action": "rollback", "id": 1, "sha256": sha(old(1)), "run": None, "gameVersion": None,
             "approvalsCommit": None, "snapshot": str(self.copy_dir), "at": "2026-11-28T20:30:05+09:00", "result": "ok"})
+
+    def test_a_copy_that_holds_the_new_image_is_not_put_back(self):
+        for result in ("ok", "started", "failed: sent, CDN has new image: x", "failed: sent, CDN has old image: x",
+                       "failed: sent, CDN unknown: interrupted"):
+            with self.subTest(result):
+                self.calls = []
+                self.write_log(("upload", 1, sha(old(1)), result))
+                code, _, err = self.rollback(1, 2)
+                self.assertEqual((code, self.puts()), (2, [2]))
+                self.assertRegex(err, r"(?m)^1\t사본이 새 그림과 같음$")
+                self.assertNotIn(1, {line["id"] for line in self.log_lines()[1:]})
+
+    def test_the_image_before_an_upload_is_put_back(self):
+        self.write_log(("upload", 1, sha(image(1)), "started"), ("upload", 1, sha(image(1)), "ok"),
+                       ("upload", 1, sha(old(1)), "failed: not sent: x"), ("upload", 2, sha(old(1)), "ok"),
+                       ("rollback", 1, sha(old(1)), "ok"))
+        self.assertEqual((self.rollback(1)[0], self.puts()), (0, [1]))
+
+    def test_an_image_the_tool_uploaded_earlier_is_not_put_back_either(self):
+        # old(1) was uploaded, then image(1): the copy of the second upload holds the first one's image
+        self.write_log(("upload", 1, sha(old(1)), "ok"), ("upload", 1, sha(image(1)), "ok"))
+        self.assertEqual((self.rollback(1)[0], self.puts()), (2, []))
+
+    def test_a_copy_that_is_not_of_production_is_not_put_back(self):
+        local = "http://localhost:4566/imstargg-images-local/event/map/9.webp"
+        for images in ({"1": saved(1), "9": saved(9, url=local)}, {"1": saved(1, url=local)},
+                       {"1": saved(1), "9": {"imageUrl": local, "error": "x"}}, {"1": None, "2": {"error": "x"}}):
+            with self.subTest(images=images):
+                self.write_copy(images)
+                code, _, err = self.rollback(1)
+                self.assertEqual((code, self.calls, self.log_lines()), (2, [], []))
+                self.assertRegex(err, "[Nn]ot a copy of production")
 
     def test_an_event_outside_the_copy_is_reported_as_such(self):
         code, _, err = self.rollback(1, 9)
@@ -539,19 +1026,22 @@ class RollbackTest(CommandCase):
         (self.copy_dir / "event/map/1.webp").write_bytes(b"cut")
         (self.copy_dir / "event/map/2.webp").unlink()
         code, out, err = self.rollback(1, 2)
-        self.assertEqual((code, self.puts(), out), (2, [], ""))
+        self.assertEqual((code, self.puts()), (2, []))
+        self.assertEqual(out, "rollback: ok 0, skipped 0, failed 2\n")
         self.assertRegex(err, r"(?m)^failed ids: 1, 2$")
-        self.assertEqual([line["result"][:7] for line in self.log_lines()], ["failed:"] * 2)
+        self.assertEqual([result[:17] for result in self.results().values()], ["failed: not sent:"] * 2)
 
     def test_a_failed_rollback_is_logged_and_exits_2(self):
-        self.put_errors = {1: urllib.error.URLError("refused")}
-        self.cdn = {2: "0" * 64}
+        self.write_log(("upload", 1, sha(image(1)), "ok"))  # what production has now
+        self.put_errors = {1: http_error()}
+        self.cdn = {1: sha(image(1)), 2: "0" * 64}
         self.assertEqual((self.rollback(1, 2)[0], self.puts()), (2, [1, 2]))
-        self.assertRegex(self.log_lines()[0]["result"], "^failed: .*refused")
-        self.assertRegex(self.log_lines()[1]["result"], "^failed: .*CDN")
+        self.assertRegex(self.results()[1], "^failed: sent, CDN has old image: .*HTTP Error 500")
+        self.assertRegex(self.results()[2], "^failed: sent, CDN unknown: ")
 
     def test_nothing_to_put_back_exits_2(self):
-        self.assertEqual(self.rollback(3), (2, "", "3\t이전 이미지 없음\n"))
+        code, out, err = self.rollback(3)
+        self.assertEqual((code, out, err), (2, "rollback: ok 0, skipped 0, failed 0\n", "3\t이전 이미지 없음\n"))
         self.assertEqual((self.calls, self.log_lines()), ([], []))
 
     def test_bad_ids_or_a_folder_that_is_no_copy_exit_2(self):
@@ -572,30 +1062,112 @@ class RollbackTest(CommandCase):
             self.main("rollback", "--snapshot", self.copy_dir.name, "--ids", ids)
         self.assertEqual(self.log_lines()[0]["snapshot"], str(self.copy_dir))
 
+    def test_the_help_says_which_copy_to_use(self):
+        _, out, _ = self.main("rollback", "--help")
+        self.assertRegex(" ".join(out.split()), "snapshot of the id's first upload line in log.jsonl")
+
 
 class NowTest(unittest.TestCase):
     def test_the_logged_time_says_its_offset(self):
         self.assertIsNotNone(upload_maps.now().utcoffset())
 
 
-class RealSnapshotTest(CommandCase):
-    def test_the_copy_the_upload_takes_is_the_one_a_rollback_reads(self):
-        old, cdn = b"old 1", "https://cdn.imstargg.com/event/map/1.webp"
-        bodies = {"http://localhost:8080/events": [
-                      {"brawlStarsId": 1, "modeBrawlStarsName": "KNOCKOUT", "mapName": "x", "mapImageUrl": cdn},
-                      {"brawlStarsId": 2, "modeBrawlStarsName": "KNOCKOUT", "mapName": "new", "mapImageUrl": None}],
-                  "http://localhost:8080/event-modes": [{"brawlStarsId": 20, "brawlStarsName": "KNOCKOUT"}]}
-        bodies = {url: json.dumps(body).encode() for url, body in bodies.items()} | {cdn: old}
-        (self.run_dir / "event/map").mkdir(parents=True)
-        for event_id in (1, 2):
-            (self.run_dir / f"event/map/{event_id}.webp").write_bytes(image(event_id))
-        (self.run_dir / "manifest.json").write_text(json.dumps(manifest(item(1), item(2))))
-        ids = self.write_ids(1, 2)
+class FakeProduction:
+    """The admin API and the CDN behind urlopen.
 
-        def urlopen(request, timeout):
-            return io.BytesIO(bodies[request.full_url.partition("?")[0]])
-        with mock.patch("upload_maps.snapshot", registered.snapshot), mock.patch("urllib.request.urlopen", urlopen):
-            self.assertEqual(self.main("upload", "--manifest", self.run_dir / "manifest.json", "--approved", ids)[0], 0)
-        code, out, err = self.main("rollback", "--snapshot", self.log_lines()[0]["snapshot"], "--ids", ids)
-        self.assertEqual((code, out, err), (2, "1\tok\n", "2\t이전 이미지 없음\n"))
-        self.assertEqual([call[2:] for call in self.calls if call[0] == "put"], [(1, image(1)), (2, image(2)), (1, old)])
+    lost: ids whose PUT is stored but gets no answer. hidden: what the CDN still serves instead of the stored image.
+    """
+
+    def __init__(self, stored):
+        self.stored, self.base, self.lost, self.hidden, self.sent = dict(stored), CDN, set(), {}, []
+
+    def urlopen(self, request, timeout):
+        url = request.full_url.partition("?")[0]
+        if request.get_method() == "PUT":
+            return self.put(request)
+        if url == "http://localhost:8080/events":
+            return io.BytesIO(json.dumps([
+                {"brawlStarsId": event_id, "modeBrawlStarsName": "KNOCKOUT", "mapName": "x",
+                 "mapImageUrl": None if data is None else f"{self.base}/{event_id}.webp"}
+                for event_id, data in self.stored.items()]).encode())
+        if url == "http://localhost:8080/event-modes":
+            return io.BytesIO(b'[{"brawlStarsId": 20, "brawlStarsName": "KNOCKOUT"}]')
+        event_id = int(url.removesuffix(".webp").rpartition("/")[2])
+        data = self.hidden.get(event_id, self.stored[event_id])
+        if url != f"{self.base}/{event_id}.webp" or data is None:
+            raise http_error(403)
+        return io.BytesIO(data)
+
+    def put(self, request):
+        event_id = int(request.full_url.split("/")[-2])
+        self.sent.append(event_id)
+        self.stored[event_id] = request.data.partition(b"\r\n\r\n")[2].rpartition(b"\r\n--")[0]
+        if event_id in self.lost:
+            raise TimeoutError("timed out")
+        return io.BytesIO()
+
+
+class EndToEndTest(UploadCase):
+    """Upload, retry and rollback against one production, with the real copy, request and CDN check."""
+
+    def setUp(self):
+        super().setUp()
+        self.production = FakeProduction({1: old(1), 2: old(2), 3: None})
+        self.patch("upload_maps.snapshot", registered.snapshot)
+        self.patch("upload_maps.put_image", put_image)
+        self.patch("upload_maps.verify_cdn", functools.partial(verify_cdn, sleep=lambda seconds: None))
+        self.patch("urllib.request.urlopen", self.production.urlopen)
+
+    def copies(self):
+        return [line["snapshot"] for line in self.log_lines()]
+
+    def rollback(self, copy, *ids):
+        return self.main("rollback", "--snapshot", copy, "--ids", self.write_ids(*ids))
+
+    def test_the_copy_the_upload_takes_is_the_one_a_rollback_reads(self):
+        self.assertEqual(self.upload(1, 2, 3)[0], 0)
+        self.assertEqual(self.production.stored, {i: image(i) for i in (1, 2, 3)})
+        code, out, err = self.rollback(self.copies()[0], 1, 3)
+        self.assertEqual((code, out), (2, "1\tok\nrollback: ok 1, skipped 0, failed 0\n"))
+        self.assertEqual(err, "3\t이전 이미지 없음\n")
+        self.assertEqual(self.production.stored, {1: old(1), 2: image(2), 3: image(3)})
+
+    def test_a_retry_does_not_make_the_new_image_the_one_to_go_back_to(self):
+        self.production.lost = {1}
+        self.assertEqual(self.upload(1, 2)[0], 2)
+        self.assertRegex(self.results()[1], "^failed: sent, CDN has new image: .*timed out")
+        self.production.lost = set()
+        self.assertEqual(self.upload(1, second=1)[0], 0)  # only the failed id, as the output says
+        self.assertEqual(self.results()[1], "skipped: already in production")
+        self.assertEqual(self.production.sent, [1, 2])
+        first, retry = self.copies()[0], self.copies()[-1]
+        self.assertNotEqual(first, retry)
+        code, _, err = self.rollback(retry, 1)
+        self.assertEqual((code, err), (2, "1\t사본이 새 그림과 같음\n"))
+        self.assertEqual(self.production.stored[1], image(1))
+        self.assertEqual(self.rollback(first, 1)[0], 0)
+        self.assertEqual(self.production.stored[1], old(1))
+
+    def test_a_retry_after_a_stale_cdn_does_not_either(self):
+        self.production.hidden = {1: old(1)}
+        self.assertEqual(self.upload(1)[0], 2)
+        self.assertRegex(self.results()[1], "^failed: sent, CDN has old image")
+        self.production.hidden = {}
+        self.assertEqual(self.upload(1, second=1)[0], 0)
+        self.assertEqual(self.production.sent, [1])
+        self.assertEqual(self.rollback(self.copies()[-1], 1)[0], 2)
+        self.assertEqual(self.rollback(self.copies()[0], 1)[0], 0)
+        self.assertEqual(self.production.stored[1], old(1))
+
+    def test_a_local_admin_is_not_changed(self):
+        self.production.base = "http://localhost:4566/imstargg-images-local/event/map"
+        self.assertRegex(self.upload(1)[2], "localhost:4566")
+        self.assertEqual((self.production.sent, self.log_lines()), ([], []))
+        copy, = [path for path in self.log.parent.iterdir() if path.is_dir()]
+        self.assertEqual(self.rollback(copy, 1)[0], 2)
+        self.assertEqual((self.production.sent, self.log_lines()), ([], []))
+
+    def test_an_admin_without_images_is_not_changed(self):
+        self.production.stored.update({1: None, 2: None})
+        self.assertRegex(self.upload(1)[2], "[Nn]ot a copy of production")
+        self.assertEqual((self.production.sent, self.log_lines()), ([], []))
