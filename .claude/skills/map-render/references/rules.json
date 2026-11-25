@@ -217,7 +217,7 @@
       "alternative": {"scene": "fence_edge_isolated"}
     },
     "E_default_noart": {
-      "label": "기본 세트의 E(그림 없음)",
+      "label": "E 그림이 없는 세트의 E",
       "grade": "unknown",
       "tier": "element",
       "unit": "tileSet",
@@ -300,7 +300,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "투명(가장자리 J와 같음)",
-      "basis": "3절 J 모름: 둘러싸인 J 116칸(8맵). 가장자리와 4방향으로 이어지지 않은 J",
+      "basis": "3절 J 모름: 둘러싸인 J 116칸(8맵). 가장자리와 4방향으로 이어지지 않은 J. ob 칸이기도 한 J(섬 맵 15000700·15000744 의 20칸)는 바다에 구멍을 내므로 결정에 ob 를 넣어 따로 승인하고, 그 대안은 바다로 칠한다",
       "resolveBy": "15000700 또는 15000744 화면",
       "names": [],
       "alternative": {"scene": "J_enclosed"}
@@ -310,7 +310,7 @@
       "grade": "inferred",
       "tier": "element",
       "unit": "rule",
-      "candidate": "그 대응",
+      "candidate": "값 k 인 칸은 TileTheme_k, 0 인 칸은 LocationTheme",
       "basis": "3절 대형 쇼다운: 값 k→TileTheme_k, 0→LocationTheme(M, 화면 없음)",
       "resolveBy": "대형 쇼다운 화면 1장",
       "names": [],
@@ -399,7 +399,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "칸마다 pole, 동쪽 a 면 horizontal, 북쪽 a 면 vertical",
-      "basis": "3절 로프 a: 동쪽·북쪽 이웃이면 가로·세로 줄(L, 기하만). 그리기 순서 모름은 구조 층 order_same_row 로 셈",
+      "basis": "3절 로프 a: 동쪽·북쪽 이웃이면 가로·세로 줄(L, 기하만). 그리기 순서는 확인된 order_same_row 를 따름",
       "resolveBy": "로프 맵 화면",
       "names": ["rope_fence_pole", "rope_fence_horizontal", "rope_fence_vertical"],
       "alternative": null
@@ -532,8 +532,8 @@
       "grade": "inferred",
       "tier": "element",
       "unit": "mode",
-      "candidate": "'8' 마다 테마 구멍을 칸 중앙에",
-      "basis": "3절 젬 구멍 H 는 3대3 GemGrab 화면뿐. 5대5·여러 구멍은 범위 밖",
+      "candidate": "'8' 마다 그 칸을 왼쪽 위로 하는 2×2 칸의 가운데((x+1)·20, (y+1)·20)에 테마 구멍",
+      "basis": "3절 젬 구멍 H 는 3대3 GemGrab 화면뿐. 70.648 GemGrab5v5 격자 10개(60×60)의 '8' 17개가 모두 (W−2−x, H−2−y)와 짝이고 (W−1−x, H−1−y)와 짝인 것은 없어 '8'은 2×2의 왼쪽 위 칸이다(같은 짝을 보이는 텔레포트·회복 발판과 같은 꼴). 구멍 그림은 원점을 가운데로 그린다. 5대5 화면은 없음",
       "resolveBy": "GemGrab5v5 화면(15000643 등)",
       "names": [],
       "alternative": null
@@ -642,7 +642,7 @@
       "grade": "inferred",
       "tier": "element",
       "unit": "mode",
-      "candidate": "그 위치",
+      "candidate": "icon_hotzone 을 (x·20+10, y·20−2)에",
       "basis": "3절 핫존: icon_hotzone (x*20+10, y*20−2)(M, 손실 화면 3)",
       "resolveBy": "무손실 KingOfHill 화면",
       "names": ["icon_hotzone"],
@@ -653,8 +653,8 @@
       "grade": "unknown",
       "tier": "element",
       "unit": "mode",
-      "candidate": "'8' 칸에 테마 금고, 프레임 0(프레임 0은 근거 없는 선택)",
-      "basis": "3절 하이스트 금고 모름: 위치·프레임(342)·팀 색. 이름은 MapPreviewSafeExportName",
+      "candidate": "'8' 칸 가운데((x·20+10, y·20+10))에 테마 금고, 프레임 0(프레임 0은 근거 없는 선택)",
+      "basis": "3절 하이스트 금고 모름: 위치·프레임(342)·팀 색. 이름은 MapPreviewSafeExportName. 금고 그림 다섯은 원점을 가운데로 그린다(가로 중심 −1.5~0.5단위). 70.648 Heist 격자 65개의 '8' 130개가 모두 (W−1−x, H−1−y)와 짝이라 '8'은 칸 가운데를 기준으로 대칭이다. 그래서 칸 가운데에 놓는다(화면 없음)",
       "resolveBy": "하이스트 화면 1장",
       "names": [],
       "alternative": null
@@ -737,13 +737,13 @@
       "alternative": null
     },
     "order_same_row": {
-      "label": "같은 행 안의 서→동 순서(넓은 그림이 옆 칸과 겹침)",
+      "label": "같은 행 안의 서→동 순서",
       "grade": "confirmed",
       "tier": "global",
       "unit": "rule",
       "candidate": "서→동",
-      "basis": "3절 그리기 순서 모름: 같은 행 서→동. 경계 상자 기준 가로 3단위·세로 3단위 이상 겹치는 같은 행 두 그림 / 무손실 화면 실측: 17·18·19·23·24·26 의 34칸 34:0, 화소 2231:267. 25 의 한 칸은 대안이 가깝지만 화소 동점",
-      "resolveBy": "넓은 그림이 이웃한 화면",
+      "basis": "3절 그리기 순서 모름: 같은 행 서→동. 그림이 하나라도 있는 모든 맵에 건다(겹치는지는 따지지 않음) / 무손실 화면 실측: 17·18·19·23·24·26 의 34칸 34:0, 화소 2231:267. 25 의 한 칸은 대안이 가깝지만 화소 동점",
+      "resolveBy": "확인됨(무손실 화면 17·18·19·23·24·26)",
       "names": [],
       "alternative": {"scene": "order_same_row"}
     },
@@ -753,7 +753,7 @@
       "tier": "global",
       "unit": "rule",
       "candidate": "발판(텔레포트·점프대·회복)은 그 칸의 행에, 나머지 목표물·표식은 모든 타일 뒤(위)에",
-      "basis": "3절 그리기 순서 모름: 객체와 타일의 층. 화면 20 에서 스폰 고리 2~3칸이 타일 뒤(위)에 그려져 추론(근거는 그 칸뿐). 표식 그림이 같은 행·남쪽 행 타일 그림과 3×3단위 이상 겹치는 맵(핫존은 화면 3 에서 벽·물을 덮어 제외). 발판의 행 순서는 화면 24(15001274)에서 잼: 칸 평균 절대 오차가 (14,15) 29.73 → 0.72, (6,18) 25.79 → 1.44, 맵 평균 0.294 → 0.213. 같은 화면의 다른 표식은 두 순서가 0.5 넘게 다르지 않음 / 무손실 화면 실측: 15·17·18·20 의 51칸 51:0(스폰 고리만 갈림, 공·골대·구멍은 갈린 칸 없음)",
+      "basis": "3절 그리기 순서 모름: 객체와 타일의 층. 화면 20 에서 스폰 고리 2~3칸이 타일 뒤(위)에 그려져 추론(근거는 그 칸뿐). 목표물·표식이 하나라도 있는 모든 맵에 건다(겹치는지는 따지지 않음). 발판의 행 순서는 화면 24(15001274)에서 잼: 칸 평균 절대 오차가 (14,15) 29.73 → 0.72, (6,18) 25.79 → 1.44, 맵 평균 0.294 → 0.213. 같은 화면의 다른 표식은 두 순서가 0.5 넘게 다르지 않음 / 무손실 화면 실측: 15·17·18·20 의 51칸 51:0(스폰 고리만 갈림, 공·골대·구멍은 갈린 칸 없음)",
       "resolveBy": "화면 1·11(골대와 벽)·스폰 남쪽에 벽이 있는 화면",
       "names": [],
       "alternative": {"scene": "order_obj_tile"}
@@ -776,7 +776,7 @@
       "unit": "rule",
       "candidate": "잘리지 않음",
       "basis": "3절은 모름으로 두었으나 geometry-verify(M)가 화면 22 에서 아래 스폰 고리가 맵 아래 끝을 넘어 그려짐을 봄(y 1040 > 1033.4) / 무손실 화면 실측: 11장의 아래 넘침 화소 13945:20",
-      "resolveBy": "아래 변에 큰 그림이 있는 화면",
+      "resolveBy": "확인됨(화면 22, 무손실 화면 11장)",
       "names": [],
       "alternative": {"render": "clip_bottom"}
     },
@@ -785,10 +785,10 @@
       "grade": "confirmed",
       "tier": "element",
       "unit": "rule",
-      "candidate": "프래그먼트를 255·a로 자르지 않고 매 연산 뒤 캔버스 색만 0..255로 자름(화면 19·20의 넘치는 화소 약 4,100개가 이쪽으로 맞음)",
+      "candidate": "프래그먼트를 255·a로 자르지 않고 매 연산 뒤 캔버스 색만 0..255로 자름(화면 19·20 의 색 변환 화소 8052:90 이 이쪽으로 맞음)",
       "alternativeDescription": "풀기→c·mul+add→자르기→다시 곱하기",
       "basis": "3절 색 변환 모름. 색 변환 더하기가 있는 그림이 src > 255·a 인 화소를 낼 때 건다 / 무손실 화면 실측: 화면 19·20 의 60칸 60:0, 색 변환 화소 8052:90",
-      "resolveBy": "그 그림이 반투명 가장자리로 보이는 무손실 화면",
+      "resolveBy": "확인됨(무손실 화면 19·20)",
       "names": [],
       "alternative": {"render": "ct_clamp"}
     },
@@ -810,18 +810,18 @@
       "unit": "rule",
       "candidate": "round(BG×242/255)",
       "basis": "3절 바닥 체커 모름: Default 계열 ±1(249 채널, 380맵). round(BG×242/255) 와 round(BG×float32(0.95)) 가 갈리는 채널이 BG 에 있는 맵. 눈으로 구별되지 않는 차이라 막지 않음 / 무손실 화면 실측: 13장 바닥 화소 차이 0. 화면 25·26 의 R=89 채널이 식을 가름(242/255 면 84, float32(0.95) 면 85, 화면은 모두 84)",
-      "resolveBy": "Default 무손실 화면 1장",
+      "resolveBy": "확인됨(무손실 화면 13장)",
       "names": [],
       "alternative": null
     },
     "D_cn_unscreened": {
-      "label": "CN 덮어쓰기에 destructable 이 있는데 화면이 없는 접두어 테마의 D",
+      "label": "CN 덮어쓰기에 destructable 이 있는 Mortuary 계열·Mine·MineTrainTracks 테마의 D",
       "grade": "inferred",
       "tier": "element",
       "unit": "tileSet",
       "candidate": "그리지 않음",
-      "basis": "3절 D: 접두어 세트에서는 안 그림(H, 5세트 7화면). 다만 그릴 그림 후보(destructable_mid_1)가 닿는 곳은 MapPreviewCNOverrides 에 destructable_mid_1 이 있는 테마뿐이고, 그중 PuzzleWorld 계열은 화면 16·24 에서 안 그림을 봤지만 Mortuary 계열·Mine·MineTrainTracks 는 화면이 없음(화면 23 Mortuary 맵에는 D 칸 없음) / 무손실 화면 실측: 화면 15(mortuary_)의 D 25칸 평균 0.002(최대 0.037), 아무것도 없는 바닥. mine_ 은 화면 없음",
-      "resolveBy": "D 가 있는 mortuary_ 또는 mine_ 맵 화면",
+      "basis": "3절 D: 접두어 세트에서는 안 그림(H, 5세트 7화면). 다만 그릴 그림 후보(destructable_mid_1)가 닿는 곳은 MapPreviewCNOverrides 에 destructable_mid_1 이 있는 테마뿐이고, 그중 PuzzleWorld 계열은 화면 16·24 에서, Mortuary 계열은 화면 15 에서 안 그림을 봤고 Mine·MineTrainTracks(mine_)는 화면이 없어 추론으로 둔다(화면 23 Mortuary 맵에는 D 칸 없음) / 무손실 화면 실측: 화면 15(mortuary_)의 D 25칸 평균 0.002(최대 0.037), 아무것도 없는 바닥. mine_ 은 화면 없음",
+      "resolveBy": "D 가 있는 mine_ 맵 화면",
       "names": [],
       "alternative": null
     },

@@ -91,11 +91,16 @@ PADS = TELEPORTS.keys() | SPRINGBOARDS.keys() | {"y"}  # drawn in the row of the
 
 
 class Objective(NamedTuple):
-    """What '8' draws in a mode: the theme column's name (or name when it is empty), or the fixed name."""
+    """What '8' draws in a mode: the theme column's name (or name when it is empty), or the fixed name.
+
+    footprint is the cells the '8' marks, from its own as the top-left one; offset puts the art in their middle when
+    the art is drawn around its origin (holes and safes), or on the corner when it is drawn from its top-left.
+    """
     column: str | None
     name: str | None
     offset: tuple[int, int]
     cause: str | None
+    footprint: tuple[int, int] = (1, 1)
 
     def art(self, theme_row):
         return (self.column and theme_row.get(self.column)) or self.name or ""
@@ -106,13 +111,13 @@ GOAL1, GOAL2 = "MapPreviewGoal1ExportName", "MapPreviewGoal2ExportName"  # red, 
 BRAWL_BALL = "icon_hud_brawl_ball"
 OBJECTIVES = {
     "GemGrab": Objective(HOLE, "spawn_hole", (10, 10), None),
-    "GemGrab5v5": Objective(HOLE, "spawn_hole", (10, 10), "gem_5v5"),
+    "GemGrab5v5": Objective(HOLE, "spawn_hole", (20, 20), "gem_5v5", (2, 2)),  # its '8's pair as (W-2-x, H-2-y)
     "Bounty": Objective(None, "icon_hud_bounty", (0, 0), None),
     "BrawlBall": Objective(BALL, BRAWL_BALL, (0, 0), None),
     "BrawlBall5v5": Objective(BALL, BRAWL_BALL, (0, 0), None),
     "AirHockey": Objective(BALL, BRAWL_BALL, (0, 0), None),
     "KingOfHill": Objective(None, "icon_hotzone", (10, -2), "hotzone"),
-    "Heist": Objective(SAFE, "heist_safe", (0, 0), "heist_safe"),
+    "Heist": Objective(SAFE, "heist_safe", (10, 10), "heist_safe"),
     "PaintBall": Objective(BALL, None, (0, 0), "paintball_ball"),
 }
 NO8 = {"GemGrab": "no8:GemGrab", "GemGrab5v5": "no8:GemGrab", "Bounty": "no8:Bounty",
@@ -382,7 +387,7 @@ def build_from_layout(layout: dict, data, index: dict, *, event: dict | None = N
         "w": len(rows[0]), "h": len(rows), "rows": list(rows), "palette": palette, "ocean": list(OCEAN),
         "floor": [], "items": [], "hits": [], "blocked": [], "names": [],
     }
-    _service_checks(scene, layout, data, event, previous)
+    _service_checks(scene, layout, event, previous)
     _set_checks(scene, index)
     builder = _Builder(scene, layout, data, index, zone, alternative)
     cells = builder.terrain()
@@ -430,7 +435,7 @@ def _block(scene, kind, reason, **extra):
         scene["blocked"].append({"kind": kind, "reason": reason, **extra})
 
 
-def _service_checks(scene, layout, data, event, previous):
+def _service_checks(scene, layout, event, previous):
     """Mismatches between the service registration and the data stop the map; approvals cannot release them."""
     for issue in layout["issues"]:
         if issue["kind"] in ("unknown-mode", "mode-mismatch", "changed-tile"):
@@ -633,7 +638,9 @@ class _Builder:
         code = self.rows[y][x]
         if code == "J":
             if (x, y) in self.enclosed_j:
-                self.hit("J_enclosed", {"enclosedJ": "transparent"}, (x, y))
+                # an island's J that is also ob leaves a hole in the sea: a choice of its own
+                self.hit("J_enclosed", {"enclosedJ": "transparent", "ob": True} if (x, y) in self.ob
+                         else {"enclosedJ": "transparent"}, (x, y))
             return []
         if (x, y) in self.ob:
             sea = [self.ocean(x, y, code)]
@@ -744,9 +751,7 @@ class _Builder:
         prefix, base = self.prefix(x, y), self.base(x, y, "W")
         if base is None:
             return []
-        own, source, base = self.art.connected("W", prefix, base)
-        if not own:
-            self.fallback(x, y, "W", prefix, base)
+        own, source, base = self.art.connected("W", prefix, base)  # W falls back without a cause (screens)
 
         def pick(same):
             suffix = self.suffix(x, y, "W", same)
@@ -980,7 +985,7 @@ class _Builder:
         mode, has8 = self.mode, any(code == "8" for _, _, code in self.others)  # an '8' under the sea counts
         if mode in NO8 and not has8:
             rule = OBJECTIVES[mode]
-            self.centre_object(NO8[mode], "8", rule.art(self.theme_row), rule.offset, rule.column)
+            self.centre_object(NO8[mode], "8", rule.art(self.theme_row), rule.offset, rule.column, rule.footprint)
         if mode == "VolleyBrawl":
             self.centre_object("volley", "volley", VOLLEYBALL)
         if mode == "BrawlBall5v5" and not has8:
@@ -996,8 +1001,9 @@ class _Builder:
         if mode in GOAL_SPOTS:
             self.goals()
 
-    def centre_object(self, cause, code, name, offset=(0, 0), column=None):
-        x, y = self.w // 2, self.h // 2
+    def centre_object(self, cause, code, name, offset=(0, 0), column=None, footprint=(1, 1)):
+        """The object on the middle cell, or with a larger footprint on the cells around the middle of the grid."""
+        x, y = self.w // 2 - (footprint[0] - 1), self.h // 2 - (footprint[1] - 1)
         if (x, y) in self.ob:
             return
         self.hit(cause, {"name": name, "offset": list(offset), "cell": "centre"}, (x, y))
@@ -1127,7 +1133,10 @@ class _Builder:
             for x in range(self.w):
                 digit = str(self.zone_of(x, y))
                 if self.rows[y][x] == "J":
-                    line += digit if self.alternative == "J_enclosed" and (x, y) in self.enclosed_j else "x"
+                    if self.alternative == "J_enclosed" and (x, y) in self.enclosed_j:
+                        line += "o" if (x, y) in self.ob else digit
+                    else:
+                        line += "x"
                 else:
                     line += "o" if (x, y) in self.ob else digit
             rows.append(line)
@@ -1229,7 +1238,7 @@ def placeables(data: GameData, index: dict) -> dict:
         place(name, NEXT_CELL, (2, 2))
     for row in data.themes.values():
         for mode, rule in OBJECTIVES.items():  # the no8 objectives are the same art of the same modes
-            place(rule.art(row), rule.offset, mode=mode)
+            place(rule.art(row), rule.offset, rule.footprint, mode=mode)
     # Absolute art follows the events: 5v5 goal art is far taller than the 3v3 spots, and only its own modes use it.
     for row in data.locations.values():
         mode, rows = row["GameModeVariation"], data.maps.get(row["Map"])

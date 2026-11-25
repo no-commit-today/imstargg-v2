@@ -448,6 +448,20 @@ class NotDrawnTest(unittest.TestCase):
         self.assertEqual((found["cells"], found["decision"]), ([[2, 1]], {"enclosedJ": "transparent"}))
         self.assertEqual(result["items"], [])
 
+    def test_an_enclosed_j_on_an_ob_cell_is_a_choice_of_its_own(self):
+        # Island maps mark some enclosed J as ob too: the hole they leave in the sea is approved apart from the others,
+        # and their alternative is the sea, not the floor.
+        kw = dict(rows=["....", ".JJ.", "...."], names=set(), metadata={"data": [{"x": 2, "y": 1, "ob": True}]},
+                  themes=[theme_row("Test", "", island="true")])
+        result = build(**kw)
+        self.assertEqual((result["items"], result["floor"]), ([], ["0000", "0xx0", "0000"]))
+        found = {json.dumps(h["decision"], sort_keys=True): (h["group"], h["cells"])
+                 for h in result["hits"] if h["cause"] == "J_enclosed"}
+        self.assertEqual(found, {'{"enclosedJ": "transparent"}': ("*", [[1, 1]]),
+                                 '{"enclosedJ": "transparent", "ob": true}': ("*", [[2, 1]])})
+        other = build(alternative="J_enclosed", **kw)
+        self.assertEqual((other["floor"], other["items"], other["hits"]), (["0000", "00o0", "0000"], [], result["hits"]))
+
     def test_unprefixed_d_is_not_drawn_and_recorded(self):
         result = build(rows=["D"], prefix="", names=set())
         self.assertEqual((result["items"], result["blocked"]), ([], []))
@@ -769,9 +783,11 @@ GOAL_CELLS_5V5 = {(10, 30): "6", (49, 30): "7"}
 
 class ObjectiveTest(unittest.TestCase):
     def test_objective_positions(self):
-        cases = [("GemGrab", "hub_spawn_hole", (70, 90)), ("GemGrab5v5", "hub_spawn_hole", (70, 90)),
+        # The hole and the safe are drawn around their origin, so they move to the middle of what the '8' marks: its
+        # cell, or the 2x2 cells of a 5v5 gem mine whose top-left it is ('8's pair as (W-2-x, H-2-y) there).
+        cases = [("GemGrab", "hub_spawn_hole", (70, 90)), ("GemGrab5v5", "hub_spawn_hole", (80, 100)),
                  ("KingOfHill", "icon_hotzone", (70, 78)), ("Bounty", "icon_hud_bounty", (60, 80)),
-                 ("Heist", "minicity_heist_safe", (60, 80)), ("PaintBall", "icon_hud_brawl_ball", (60, 80))]
+                 ("Heist", "minicity_heist_safe", (70, 90)), ("PaintBall", "icon_hud_brawl_ball", (60, 80))]
         for mode, name, (tx, ty) in cases:
             with self.subTest(mode):
                 item = only_object(build_objects(grid_with("8", 3, 4), mode=mode))
@@ -795,9 +811,9 @@ class ObjectiveTest(unittest.TestCase):
                 self.assertEqual([name for name, _ in placed(result, ("object",))], [name])
 
     def test_unscreened_objectives_record_what_they_drew(self):
-        cases = [("GemGrab5v5", "gem_5v5", {"name": "hub_spawn_hole", "offset": [10, 10]}),
+        cases = [("GemGrab5v5", "gem_5v5", {"name": "hub_spawn_hole", "offset": [20, 20]}),
                  ("KingOfHill", "hotzone", {"name": "icon_hotzone", "offset": [10, -2]}),
-                 ("Heist", "heist_safe", {"name": "minicity_heist_safe", "offset": [0, 0], "frame": 0}),
+                 ("Heist", "heist_safe", {"name": "minicity_heist_safe", "offset": [10, 10], "frame": 0}),
                  ("PaintBall", "paintball_ball", {"name": "icon_hud_brawl_ball", "offset": [0, 0]})]
         for mode, cause, decision in cases:
             with self.subTest(mode):
@@ -823,6 +839,13 @@ class ObjectiveTest(unittest.TestCase):
                 self.assertEqual(placed(other, ("object",)), [])
                 self.assertEqual(other["hits"], result["hits"])
                 self.assertNotIn(cause, causes(build_objects(put(21, 33, {(3, 4): "8"}), mode=mode)))
+
+    def test_a_5v5_gem_mine_without_8_is_the_middle_2x2(self):
+        result = build_objects(put(60, 60, {}), mode="GemGrab5v5")
+        self.assertEqual(placed(result, ("object",)), [("hub_spawn_hole", [600, 600])])  # the middle of the map
+        found = hit(result, "no8:GemGrab", "GemGrab5v5")
+        self.assertEqual((found["decision"], found["cells"]),
+                         ({"name": "hub_spawn_hole", "offset": [20, 20], "cell": "centre"}, [[29, 29]]))
 
     def test_an_8_under_the_sea_still_counts_as_an_8(self):
         sea = {"data": [{"x": 3, "y": 3, "ob": True}]}
@@ -875,6 +898,12 @@ class ObjectiveTest(unittest.TestCase):
                 self.assertNotIn("names", reason)
         named = build_objects(grid_with("8", 3, 4), mode="Heist", themes=[theme(safe="nonexistent_safe")])
         self.assertNotIn("is empty", named["blocked"][0]["reason"])
+
+    def test_an_empty_theme_column_without_a_default_name_is_named_as_it_is(self):
+        result = build_objects(grid_with("8", 3, 4), mode="PaintBall", themes=[theme(ball="")])
+        reason = result["blocked"][0]["reason"]
+        self.assertIn("MapPreviewBallExportName names ''", reason)
+        self.assertNotIn("default", reason)
 
     def test_a_fixed_name_missing_from_the_library_blocks_the_map(self):
         result = build_objects(grid_with("8", 3, 4), mode="Bounty", names=OBJECT_NAMES - {"icon_hud_bounty"})
@@ -1307,6 +1336,19 @@ class ObjectOrderTest(unittest.TestCase):
         self.assertEqual({n for n in names if n in pads}, pads)
         self.assertEqual(other["hits"], candidate["hits"])
 
+    def test_every_pad_is_drawn_in_the_row_of_its_cell(self):
+        for code in "cdefKUHPLOGZy":
+            with self.subTest(code):
+                result = build_objects(["MM1", f"M{code}M"], names=self.NAMES)
+                self.assertEqual([(i["x"], i["y"]) for i in result["items"]], [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (2, 0)])
+
+    def test_goals_alone_still_come_after_all_tiles(self):
+        # The '8' is under the sea: it is not drawn and puts no ball in the middle, so the goals are the only objects.
+        result = build_objects(put(21, 33, {**GOAL_CELLS, (3, 3): "8", (4, 4): "M"}), mode="BrawlBall", names=self.NAMES,
+                               metadata={"data": [{"x": 3, "y": 3, "ob": True}]}, themes=[{**THEME, "Island": "true"}])
+        self.assertEqual([i["kind"] for i in result["items"] if i["kind"] != "ocean"], ["tile", "goal", "goal"])
+        self.assertIn("order_obj_tile", {h["cause"] for h in result["hits"]})
+
     def test_a_map_with_only_pads_records_no_object_order(self):
         result = build_objects(["M.M", "McM", "MyM"], names=self.NAMES)
         self.assertNotIn("order_obj_tile", {h["cause"] for h in result["hits"]})
@@ -1341,7 +1383,7 @@ class FramesTest(unittest.TestCase):
     def test_the_safe_uses_frame_0_and_records_both_causes(self):
         result = build_objects(grid_with("8", 3, 4), mode="Heist", frames={"minicity_heist_safe": 342})
         self.assertEqual(only_object(result)["frame"], 0)
-        self.assertEqual(hit(result, "heist_safe")["decision"], {"name": "minicity_heist_safe", "offset": [0, 0], "frame": 0})
+        self.assertEqual(hit(result, "heist_safe")["decision"], {"name": "minicity_heist_safe", "offset": [10, 10], "frame": 0})
         self.assertEqual(hit(result, "multiframe")["decision"], {"name": "minicity_heist_safe", "frame": 0})
 
 
@@ -1367,12 +1409,13 @@ class PlaceablesTest(unittest.TestCase):
         "basket": put(21, 33, {}), "basket_other": put(17, 33, {}), "hotzone": put(21, 33, {(3, 3): "8"}),
         "heist": put(21, 33, {(3, 3): "8", **{(2 * k, 20): c for k, c in enumerate("KUHPLOGZ")}}),
         "paint": put(21, 33, {(3, 3): "8"}), "volley": put(21, 33, {}), "payload": PayloadTest.ROWS, "sd": ["123"],
-        "ring": ["bbb", "b.b", "bbb"],
+        "ring": ["bbb", "b.b", "bbb"], "gem_5v5": put(60, 60, {(20, 28): "8", (38, 30): "8"}), "gem_5v5_none": put(60, 60, {}),
         "no_mode": put(27, 39, {}), "x_TileThemeData": ["00"],
     }
     MODES = {"terrain": "Knockout", "ring": "Knockout", "gem": "GemGrab", "gem_none": "GemGrab", "bounty": "Bounty", "ball": "BrawlBall",
              "ball_5v5": "BrawlBall5v5", "basket": "BasketBrawl", "basket_other": "BasketBrawl", "hotzone": "KingOfHill",
-             "heist": "Heist", "paint": "PaintBall", "volley": "VolleyBrawl", "payload": "Payload", "sd": "Showdown"}
+             "heist": "Heist", "paint": "PaintBall", "volley": "VolleyBrawl", "payload": "Payload", "sd": "Showdown",
+             "gem_5v5": "GemGrab5v5", "gem_5v5_none": "GemGrab5v5"}
     THEMES = [THEME, theme_row("Prefixed", "p_", hole="p_hole", ball="p_ball", goal1="p_goal_red", goal2="p_goal_blue", safe="p_safe"),
               theme_row("Elsewhere", "q_", hole="q_hole", ball="gone_ball", goal1="q_goal", goal2="", safe="")]
     NAMES = (OBJECT_NAMES | {"p_hole", "p_ball", "p_goal_red", "p_goal_blue", "p_safe", "q_hole", "q_goal", "q_own"}
@@ -1431,6 +1474,7 @@ class PlaceablesTest(unittest.TestCase):
         for name in ("teleport_1", "springboard_up", "healing_tile"):
             self.assertEqual(entries[name, (20, 20)], [2, 2])
         self.assertEqual(entries["hub_spawn_hole", (10, 10)], [1, 1])
+        self.assertEqual(entries["hub_spawn_hole", (20, 20)], [2, 2])  # the 5v5 gem mine is measured on its 2x2
         self.assertEqual(entries["icon_hotzone", (10, -2)], [1, 1])
         self.assertEqual(entries["q_hole", (10, 10)], [1, 1])  # a theme no event uses
         self.assertIn("p_water_tile_mid_2", names)             # the lowest variant of the set
@@ -1444,10 +1488,11 @@ class PlaceablesTest(unittest.TestCase):
     def test_cell_entries_carry_the_sizes_of_the_modes_that_place_them(self):
         sizes = {(e["name"], tuple(e["m"][4:])): e["sizes"] for e in self.placeables["cell"]}
         self.assertEqual(sizes["icon_hotzone", (10, -2)], [[21, 33]])
-        self.assertEqual(sizes["minicity_heist_safe", (0, 0)], [[21, 33]])
+        self.assertEqual(sizes["minicity_heist_safe", (10, 10)], [[21, 33]])
         self.assertEqual(sizes["icon_hud_bounty", (0, 0)], [[21, 33]])
         self.assertEqual(sizes["hub_spawn_hole", (10, 10)], [[17, 33], [21, 33]])
         self.assertEqual(sizes["q_hole", (10, 10)], [[17, 33], [21, 33]])  # every theme row, at the mode's sizes
+        self.assertEqual((sizes["hub_spawn_hole", (20, 20)], sizes["q_hole", (20, 20)]), ([[60, 60]], [[60, 60]]))
         self.assertEqual(sizes["icon_hud_brawl_ball", (0, 0)], [[21, 33], [60, 60]])  # ball of three modes and PaintBall
         self.assertEqual(sizes["icon_hud_volleyball", (0, 0)], [[21, 33]])
         self.assertEqual(sizes["payload_track_cart_red", (0, 0)], [[7, 8]])

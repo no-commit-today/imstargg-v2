@@ -122,7 +122,7 @@ class RulesTest(unittest.TestCase):
             self.assertFalse([t for t in texts if word in t], word)
         # 13. candidates match what the plan draws; the old sentence moves to the alternative description
         self.assertEqual(r["ct_clamp"]["candidate"],
-                         "프래그먼트를 255·a로 자르지 않고 매 연산 뒤 캔버스 색만 0..255로 자름(화면 19·20의 넘치는 화소 약 4,100개가 이쪽으로 맞음)")
+                         "프래그먼트를 255·a로 자르지 않고 매 연산 뒤 캔버스 색만 0..255로 자름(화면 19·20 의 색 변환 화소 8052:90 이 이쪽으로 맞음)")
         self.assertEqual(r["ct_clamp"]["alternativeDescription"], "풀기→c·mul+add→자르기→다시 곱하기")
         self.assertEqual(r["water_missing_suffix"]["candidate"],
                          "같은 세트의 가장 가까운 접미어(모서리 숫자를 왼쪽부터 뺌: c24→c4→c2 …, 그다음 변 부분, 그다음 mid)")
@@ -139,7 +139,7 @@ class RulesTest(unittest.TestCase):
         self.assertIn("일반 지형은 mid_1", r["fence_variant_bot"]["candidate"])
         # beyond the 14 items: spec 2 picks the same sea colour for tinted water sets
         self.assertEqual(r["ob_tinted"]["candidate"], "#1f97df 평평한 바다(물색 무관)")
-        # 14. basketball court items move here from center-anchors.json
+        # 14. the basketball court items are confirmed by screen 5
         self.assertEqual(confirmed["basket"],
                          "농구 21×33은 모드가 테마 열을 이긴다. basketball_line_blue (0,330), basketball_hoop_blue (20,330), "
                          "icon_hud_basketball (200,330), basketball_hoop_red (400,330), basketball_line_red (420,330), 화면 5")
@@ -220,6 +220,12 @@ class RulesTest(unittest.TestCase):
         self.assertIn("confirmed 는 층과 상관없이 막지 않음", self.table["about"])
         for cause in ("fence_variant_bot", "fence_mid_vs_bot", "fence_edge_tb", "fence_edge_isolated"):
             self.assertIn("그림이 같으면 걸지 않음", r[cause]["basis"])
+
+    def test_a_confirmed_cause_has_nothing_left_to_resolve(self):
+        for cause, entry in self.rules.items():
+            if entry["grade"] == "confirmed":
+                with self.subTest(cause):
+                    self.assertTrue(entry["resolveBy"].startswith("확인됨("), entry["resolveBy"])
 
     def test_invalid_grade_names_the_cause(self):
         path = write_table(self.tmp.name, {"good": rule(), "bad_cause": rule(grade="모름")})
