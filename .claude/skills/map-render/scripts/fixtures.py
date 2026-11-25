@@ -1,4 +1,5 @@
-"""Builders for small test inputs: flatbuffers, SC2 v5 level.sc files and KTX headers.
+"""Builders for small test inputs: flatbuffers, SC2 v5 level.sc files, KTX headers, game CSV tables and
+library indexes.
 
 The level.sc layout mirrors the real 70.648 file: string 0 is empty, export names are direct string
 indices, the body is DataStorage followed by six size-prefixed roots, and the texture set holds the
@@ -285,7 +286,7 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
 
 LOCATION_COLUMNS = ("Name Disabled TID LocationTheme GameModeVariation Map "
                     "TileTheme1 TileTheme2 TileTheme3 TileTheme4").split()
-THEME_COLUMNS = ("Name TileSetPrefix MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
+THEME_COLUMNS = ("Name TileSetPrefix Island MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
                  "MapPreviewSkyColorRed MapPreviewSkyColorGreen MapPreviewSkyColorBlue "
                  "MapPreviewGemGrabSpawnHoleExportName MapPreviewBallExportName MapPreviewGoal1ExportName "
                  "MapPreviewGoal2ExportName MapPreviewSafeExportName MapPreviewCNOverrides").split()
@@ -363,3 +364,13 @@ def write_tables(directory, *, maps, locations, themes=None, tiles=None, variati
 
 def game_data(directory, **kw):
     return GameData(write_tables(directory, **kw))
+
+
+def library_index(names, frames=None, empty=(), tinted=()):
+    """A scene library index (see scene.library_index) without a decoded level.sc.
+
+    Every name has one frame unless frames says otherwise; empty names are exported names too.
+    """
+    names = set(names) | set(empty) | set(frames or {})
+    return {"names": names, "frames": {name: 1 for name in names} | dict(frames or {}),
+            "empty": set(empty), "tinted": set(tinted)}
