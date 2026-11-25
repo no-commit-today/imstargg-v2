@@ -190,6 +190,33 @@ test('an edge shared by two commands in opposite directions is drawn once', () =
   for (let j = 3; j < canvas.data.length; j += 4) assert.ok(canvas.data[j] <= 0.5, `pixel ${(j - 3) / 4} drawn twice`);
 });
 
+test('texture coordinates interpolate across the triangle and sample bilinearly', () => {
+  // 2×2 atlas: red, green / blue, white. u runs along x and v along y over a 20×20 quad.
+  const atlas = { w: 2, h: 2, data: Uint8Array.from([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255]) };
+  const L = library({ gradient: { commands: [{ tex: 0, v: [[0, 0, 0, 0], [20, 0, 1, 0], [0, 20, 0, 1], [20, 20, 1, 1]] }] } });
+  const { canvas } = render(L, atlas, scene(1, 1, [item('gradient')]), { canvas: newCanvas(20, 20) });
+  // Corners sit within half a texel of the atlas edge, where sampling clamps to the corner texel.
+  near(pixel(canvas, 0, 0), [255, 0, 0, 1], 'top left');
+  near(pixel(canvas, 19, 0), [0, 255, 0, 1], 'top right');
+  near(pixel(canvas, 0, 19), [0, 0, 255, 1], 'bottom left');
+  near(pixel(canvas, 19, 19), [255, 255, 255, 1], 'bottom right');
+  // Pixel (9,0): u·2 = 0.95, 0.45 past the first texel centre → 0.55 red + 0.45 green.
+  near(pixel(canvas, 9, 0), [140.25, 114.75, 0, 1], 'between the top texels');
+  near(pixel(canvas, 0, 9), [140.25, 0, 114.75, 1], 'between the left texels');
+  // Pixel (9,9): weights 0.3025, 0.2475, 0.2475, 0.2025.
+  near(pixel(canvas, 9, 9), [128.775, 114.75, 114.75, 1], 'between all four');
+});
+
+test('items scale with unitX and unitY and clipping follows the scaled grid edge', () => {
+  const atlas = atlasOf([255, 255, 255, 255]);
+  const L = library({ wide: { commands: [quad(0, 0, 30, 30, uvOf(atlas, 0))] } });
+  const draw = (alternative) => covered(render(L, atlas, scene(1, 1, [item('wide')]),
+    { canvas: newCanvas(80, 60), unitX: 40, unitY: 30, alternative }).canvas);
+  assert.deepEqual(draw(null), rect(0, 0, 60, 45));
+  assert.deepEqual(draw('clip_right'), rect(0, 0, 40, 45));
+  assert.deepEqual(draw('clip_bottom'), rect(0, 0, 60, 30));
+});
+
 test('floor checker uses round(BG×242/255) on even cells', () => {
   const palette = [{ bg: [100, 50, 0] }, { bg: [200, 10, 255] }];
   const s = scene(4, 2, [], { floor: ['00x1', 'o0x1'], palette });
