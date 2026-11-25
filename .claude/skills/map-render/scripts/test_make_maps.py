@@ -16,6 +16,7 @@ from approvals import decision_fingerprint, hit_key
 from layout import GameData
 from make_maps import checked_data, compare_previous, live_checks, publish, render_hits, run_renderer
 from rules import REFERENCES, load_rules
+from scene import build_scene
 
 FIRST = 15000000
 RULE_NAMES = {name for rule in load_rules().values() for name in rule["names"]}
@@ -413,9 +414,9 @@ class ActiveScenesTest(MakeMapsCase):
 
 
 class LiveChecksTest(MakeMapsCase):
-    def check(self, scenes=None, replies=None, blocked=None, rules=None, names=()):
+    def check(self, scenes=None, replies=None, blocked=None, rules=None, names=(), **kept):
         return live_checks({} if scenes is None else scenes, replies or {}, blocked or {},
-                           {} if rules is None else rules, fixtures.library_index(names))
+                           {} if rules is None else rules, fixtures.library_index(names), **kept)
 
     def test_missing_art_fails_live_checks(self):
         data = self.data([location("A", mode="GemGrab"), location("B")], {"MapA": ["8.."]},
@@ -475,6 +476,14 @@ class LiveChecksTest(MakeMapsCase):
             failed, = self.check(blocked={77: [entry]})["failures"]
             for part in ("77", where, "lost"):
                 self.assertIn(part, failed)
+
+    def test_missing_art_of_a_map_that_kept_its_image_is_not_a_failure(self):
+        blocked = {n: [{"kind": "missing-art", "reason": "r", "code": "M", "name": "n"}] for n in (3, 4)}
+        failed, = self.check(blocked=blocked, kept={3})["failures"]
+        self.assertIn("4", failed)
+        self.assertEqual(self.check(blocked=blocked, kept={3, 4}), {"passed": True, "failures": []})
+        others = self.check({3: {"names": ["x"]}}, {3: {"error": OVERFLOW}}, {}, {"c": {"names": ["y"]}}, kept={3})
+        self.assertEqual(len(others["failures"]), 3)  # only missing art is released
 
     def test_every_failure_is_listed(self):
         result = self.check({1: {"names": ["x"]}}, {2: {"error": OVERFLOW}},
@@ -728,6 +737,99 @@ class PreviousTest(MakeMapsCase):
         self.assertEqual((item["status"], item["kept"], summary["kept"]),
                          ("blocked", f"kept/event/map/{FIRST + 1}.webp", 1))
         self.assertIn("Theme Pink", item["blocked"][0]["reason"])
+
+    def lost_art(self, *, disabled="TRUE"):
+        """Data whose map B draws a tile and a set of its own that the library can lose."""
+        locations = [location("A"), location("B", map_key="MapB", theme="Pink", disabled=disabled)]
+        return self.data(locations, {"MapA": ["M.M", "..."], "MapB": ["X.M"]}, name=f"lost-art-{disabled}",
+                         themes=[theme_row("Plain", ""), theme_row("Pink", "p_")])
+
+    LOSSES = {"tile": {"wall2_mid_1"}, "set": {"p_own_mark"}, "both": {"wall2_mid_1", "p_own_mark"}}
+
+    def without_art(self, lost, name, data, *, previous=None, events=None):
+        """(summary, manifest, stage) of a run whose library lacks the names lost."""
+        inventory = events or [registered(FIRST), registered(FIRST + 1, "B")]
+        self.names -= lost
+        try:
+            threshold = None if previous is None else 1.0
+            return self.build(data, inventory, name, previous=previous, diff_threshold=threshold)
+        finally:
+            self.names |= lost
+
+    def before_the_loss(self, data):
+        self.names |= {"wall2_mid_1", "p_own_mark"}
+        _, manifest, folder = self.build(data, [registered(FIRST), registered(FIRST + 1, "B")], "before")
+        self.assertEqual(self.item(manifest, FIRST + 1)["status"], "review")
+        return folder
+
+    def test_an_inactive_map_whose_art_is_gone_keeps_its_previous_image(self):
+        data = self.lost_art()
+        before = self.before_the_loss(data)
+        image = (before / f"review/event/map/{FIRST + 1}.webp").read_bytes()
+        for name, lost in self.LOSSES.items():
+            with self.subTest(lost=name):
+                summary, manifest, stage = self.without_art(lost, name, data, previous=before / "manifest.json")
+                item = self.item(manifest, FIRST + 1)
+                self.assertEqual((item["status"], item["kept"], item["file"], item["scene"]),
+                                 ("blocked", f"kept/event/map/{FIRST + 1}.webp", None, None))
+                self.assertEqual({entry["kind"] for entry in item["blocked"]}, {"missing-art"})
+                self.assertEqual((stage / item["kept"]).read_bytes(), image)
+                self.assertEqual((summary["kept"], summary["blocked"], summary["review"]), (1, 1, 1))
+                self.assertEqual(manifest["checks"]["liveData"], {"passed": True, "failures": []})
+                self.assertEqual(len(self.jobs), 1)
+
+    def test_missing_art_without_an_image_to_keep_fails_live_checks(self):
+        data = self.lost_art()
+        before = self.before_the_loss(data)
+        _, _, never = self.build(data, [registered(FIRST)], "never-drew-it")
+        for name, previous, kinds in (("no previous run", None, ["missing-art"]),
+                                      ("never drawn", never / "manifest.json", ["missing-art"])):
+            with self.subTest(name=name):
+                summary, manifest, stage = self.without_art({"wall2_mid_1"}, name, data, previous=previous)
+                self.assert_not_kept(summary, manifest, stage, kinds)
+        (before / f"review/event/map/{FIRST + 1}.webp").unlink()
+        summary, manifest, stage = self.without_art({"wall2_mid_1"}, "lost image", data,
+                                                    previous=before / "manifest.json")
+        self.assert_not_kept(summary, manifest, stage, ["missing-art", "kept-image-missing"])
+
+    def assert_not_kept(self, summary, manifest, stage, kinds):
+        item = self.item(manifest, FIRST + 1)
+        self.assertEqual((item["status"], item["kept"], summary["kept"]), ("blocked", None, 0))
+        self.assertEqual([entry["kind"] for entry in item["blocked"]], kinds)
+        self.assertFalse((stage / "kept").exists())
+        live = manifest["checks"]["liveData"]
+        self.assertFalse(live["passed"])
+        self.assertEqual([line.split(":")[0] for line in live["failures"]], [str(FIRST + 1)])
+
+    def test_missing_art_of_an_active_map_keeps_nothing_and_fails_live_checks(self):
+        data = self.lost_art(disabled="")
+        before = self.before_the_loss(data)
+        self.assert_not_kept(*self.without_art({"wall2_mid_1"}, "after", data, previous=before / "manifest.json"),
+                             ["missing-art"])
+
+    def test_missing_art_mixed_with_another_block_keeps_nothing_and_fails_live_checks(self):
+        data = self.lost_art()
+        before = self.before_the_loss(data)
+        events = [registered(FIRST), registered(FIRST + 1, "B", mode_id=3)]
+        self.assert_not_kept(*self.without_art({"wall2_mid_1"}, "after", data, previous=before / "manifest.json",
+                                               events=events), ["mode-mismatch", "missing-art"])
+
+        def other_order(*args, **kw):
+            scene = build_scene(*args, **kw)
+            return scene | {"blocked": scene["blocked"][::-1]}
+
+        with mock.patch.object(make_maps, "build_scene", other_order):
+            self.assert_not_kept(*self.without_art({"wall2_mid_1"}, "other-order", data, events=events,
+                                                   previous=before / "manifest.json"), ["missing-art", "mode-mismatch"])
+
+    def test_a_kept_image_releases_only_its_own_missing_art(self):
+        locations = [location("A", map_key="MapB"), location("B", map_key="MapB", disabled="TRUE")]
+        data = self.data(locations, {"MapB": ["X"]})
+        before = self.before_the_loss(data)
+        _, manifest, _ = self.without_art({"wall2_mid_1"}, "after", data, previous=before / "manifest.json")
+        self.assertEqual([item["kept"] is not None for item in manifest["items"]], [False, True])
+        live = manifest["checks"]["liveData"]
+        self.assertEqual([line.split(":")[0] for line in live["failures"]], [str(FIRST)])
 
     def test_an_active_map_or_one_blocked_for_another_reason_keeps_nothing(self):
         inventory = [registered(FIRST), registered(FIRST + 1, "B")]

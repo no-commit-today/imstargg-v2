@@ -177,10 +177,12 @@ def render_hits(scene: dict, reply: dict) -> list[dict]:
     return found["hits"]
 
 
-def live_checks(scenes: dict, replies: dict, blocked: dict, rules: dict, index: dict) -> dict:
+def live_checks(scenes: dict, replies: dict, blocked: dict, rules: dict, index: dict,
+                kept: set[int] = frozenset()) -> dict:
     """{"passed", "failures"} of the run against the real data.
 
     scenes, replies and blocked are by event id. A map that missing art blocked has no scene, so blocked is read too.
+    kept holds the ids that keep their previous image: their missing art is only listed, in the manifest items.
     """
     failures = []
     for event_id, scene in scenes.items():
@@ -189,7 +191,7 @@ def live_checks(scenes: dict, replies: dict, blocked: dict, rules: dict, index: 
             failures.append(f"{event_id}: names not in the library: {', '.join(missing)}")
     for event_id, entries in blocked.items():
         for entry in entries:
-            if entry["kind"] == "missing-art":
+            if entry["kind"] == "missing-art" and event_id not in kept:
                 where = entry.get("column") or f"code {entry['code']!r}"
                 failures.append(f"{event_id}: missing-art, {where}, {entry['name']!r}: {entry['reason']}")
     for cause, rule in rules.items():
@@ -332,6 +334,8 @@ def prepare(run, event):
         return item, None, None
     describe(item, scene)
     if scene["blocked"]:
+        if item["disabled"] and all(entry["kind"] == "missing-art" for entry in scene["blocked"]):
+            keep_image(run, item)
         return item, None, None
     write_scenes(run, event, scene)
     item["scene"] = f"scenes/{event_id}.json"
@@ -422,7 +426,8 @@ def build(args, stage: Path, work: Path) -> dict:
             settle(run, item, jobs.get(item["id"]), replies.get(item["id"]))
 
     counts = Counter(item["status"] for item in items)
-    summary = {**{status: counts[status] for status in STATUSES}, "kept": sum(item["kept"] is not None for item in items)}
+    kept = {item["id"] for item in items if item["kept"] is not None}
+    summary = {**{status: counts[status] for status in STATUSES}, "kept": len(kept)}
     blocked = {item["id"]: item["blocked"] for item in items if item["blocked"]}
     write_json(stage / "manifest.json", {
         "summary": summary, "provenance": provenance, "environment": environment,
@@ -430,7 +435,7 @@ def build(args, stage: Path, work: Path) -> dict:
         "outputFormat": {"version": read_json(OUTPUT_FORMAT)["version"], "sha256": file_hash(OUTPUT_FORMAT)},
         "rules": {"sha256": file_hash(RULES)}, "approvals": {"sha256": approvals_sha256},
         "previous": args.previous and {"manifest": str(args.previous.resolve()), "diffThreshold": args.diff_threshold},
-        "checks": {"liveData": live_checks(names, replies, blocked, rules, index),
+        "checks": {"liveData": live_checks(names, replies, blocked, rules, index, kept),
                    "screenRegression": {"passed": None, "skipped": True, "reason": "not run"}},
         "causes": summarize_causes(items, rules, approved), "activeScenes": active, "items": items})
     return summary
