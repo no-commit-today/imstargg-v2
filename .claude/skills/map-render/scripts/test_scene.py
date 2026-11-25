@@ -285,6 +285,9 @@ class FenceTest(unittest.TestCase):
         self.assertEqual({group for cause, group in pairs(result) if cause == "edge_unlisted"},
                          {"S:top", "S:left"})
         self.assertEqual(hit(result, "edge_unlisted", "S:top")["decision"], {"outside": "same"})
+        alone = build(rows=["S"], prefix="", names={"snow_tile_mid_1"})
+        self.assertEqual([h["group"] for h in alone["hits"] if h["cause"] == "edge_unlisted"],
+                         ["S:top", "S:bottom", "S:left", "S:right"])
         lone = build(rows=["...", ".S.", "..."], prefix="", names={"snow_tile_mid_1"})
         self.assertEqual([(i["name"], i["how"]) for i in lone["items"]], [("snow_tile_mid_1", "set-mid")])
         prefixed = build(rows=["q"], prefix="p_", names={"ice_tile_mid_1"})

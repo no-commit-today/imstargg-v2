@@ -287,7 +287,8 @@ class _Builder:
         return {(x, y) for y in range(h) for x in range(w) if rows[y][x] == "J" and (x, y) not in reached}
 
     def touched(self, x, y):
-        return {side for side, on in (("T", y == 0), ("B", y == self.h - 1), ("L", x == 0), ("R", x == self.w - 1)) if on}
+        """Grid edges the cell lies on, in the order top, bottom, left, right."""
+        return [side for side, on in (("T", y == 0), ("B", y == self.h - 1), ("L", x == 0), ("R", x == self.w - 1)) if on]
 
     def suffix(self, x, y, code, same=ALL_SIDES):
         """Blob suffix; a neighbour outside the grid counts as the same tile when all its sides are in same."""
@@ -509,6 +510,8 @@ class _Builder:
         prefix, base = self.prefix(x, y), self.models["W"]
         own = not prefix or bool(self.vocab(prefix, base))
         source = prefix if own else ""
+        if not own:
+            self.fallback(x, y, "W", prefix, base)
 
         def pick(same):
             suffix = self.suffix(x, y, "W", same)
@@ -591,7 +594,7 @@ class _Builder:
                         for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
         if len(everything) > 1 and alone:
             self.hit("fence_edge_isolated", SAME, (x, y))
-            return ALL_SIDES - touched if self.alternative == "fence_edge_isolated" else None
+            return ALL_SIDES - set(touched) if self.alternative == "fence_edge_isolated" else None
         same = None
         if len({name(s) for s in _subsets("LR", "TB")}) > 1:
             usual = name(ALL_SIDES)
