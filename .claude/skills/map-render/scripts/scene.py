@@ -26,7 +26,7 @@ from sc2 import empty_exports, export_frames
 
 OCEAN = [31, 151, 223]
 # One fixed frame per multi-frame name (spec 2 "여러 프레임 요소"); every other name draws frame 0.
-FRAMES = {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 0}
+FRAMES = {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 3}
 SCENE_ALTERNATIVES = frozenset({"water_edge_lr", "fence_edge_tb", "fence_edge_isolated", "fence_mid_vs_bot",
                                 "J_enclosed", "order_same_row", "order_obj_tile", "teleport_de", "no8:GemGrab",
                                 "no8:Bounty", "no8:BrawlBall"})
@@ -1203,10 +1203,12 @@ def main(argv=None):
         command.add_argument("--out", required=True, type=Path)
         if name == "scene":
             command.add_argument("--id", required=True, type=int, help="Event id")
+            command.add_argument("--alternative", choices=sorted(SCENE_ALTERNATIVES), metavar="CAUSE",
+                                 help="Draw this cause's alternative: %(choices)s")
     args = parser.parse_args(argv)
     data, index = GameData(args.data), library_index(json.loads(args.library.read_text(encoding="utf-8")))
     if args.command == "scene":
-        result = build_scene(event_from_data(data, args.id), data, index)
+        result = build_scene(event_from_data(data, args.id), data, index, alternative=args.alternative)
     else:
         result = placeables(data, index)
     args.out.write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")

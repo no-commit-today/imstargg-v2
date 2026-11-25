@@ -1,7 +1,9 @@
+import io
 import json
 import tempfile
 import unittest
 from collections import defaultdict
+from contextlib import redirect_stderr
 from pathlib import Path
 
 import fixtures
@@ -1380,6 +1382,27 @@ class CommandTest(unittest.TestCase):
                              {"cell": [{"name": "icon_hud_bounty", "m": [1, 0, 0, 1, 0, 0], "footprint": [1, 1], "sizes": [[7, 7]]}],
                               "absolute": [], "sizes": [[7, 7]]})
 
+    def test_scene_cli_passes_the_alternative(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            make_data(folder / "data", ["W..", "W..", "W.."])
+            names = ("water_tile_right_1", "water_tile_leftright_1", "water_tile_mid_1")
+            (folder / "library.json").write_text(json.dumps({
+                "exports": dict.fromkeys(names, 1), "shapes": {"1": [{"tex": 0, "v": [[0, 0, 0, 0]] * 3}]}, "movies": {},
+                "banks": [], "fe": [], "textFields": []}))
+
+            def drawn(*extra):
+                scene.main(["scene", "--data", str(folder / "data"), "--library", str(folder / "library.json"),
+                            "--id", str(EVENT_ID), "--out", str(folder / "scene.json"), *extra])
+                return json.loads((folder / "scene.json").read_text())
+
+            own, other = drawn(), drawn("--alternative", "water_edge_lr")
+            self.assertEqual((own["names"], other["names"]), (["water_tile_right_1"], ["water_tile_leftright_1"]))
+            self.assertEqual(own["hits"], other["hits"])
+            with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()) as message:
+                drawn("--alternative", "blend8")
+            self.assertIn("water_edge_lr", message.getvalue())
+
 
 class HitsAndIndexTest(unittest.TestCase):
     def test_add_hit_merges_cells_under_one_key(self):
@@ -1428,7 +1451,7 @@ class HitsAndIndexTest(unittest.TestCase):
                                  "tinted": {"p_"}})
 
     def test_frames_are_pinned(self):
-        self.assertEqual(scene.FRAMES, {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 0})
+        self.assertEqual(scene.FRAMES, {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 3})
 
     def test_every_emitted_cause_is_in_the_rules_table(self):
         ob = {"data": [{"x": 0, "y": 0, "ob": True}]}

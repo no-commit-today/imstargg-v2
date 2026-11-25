@@ -1,4 +1,7 @@
-"""Build an immutable run folder: every registered map's WebP, its scene, the causes that hit it and the manifest."""
+"""Build an immutable run folder: every registered map's WebP, its scene, the causes that hit it and the manifest.
+
+The run also draws the maps of the committed game screens and compares them with the screens (references/screens.json).
+"""
 import argparse
 import filecmp
 import hashlib
@@ -15,7 +18,7 @@ from pathlib import Path
 
 from approvals import hit_key, load_approvals, map_status
 from decode_level import decode, load_expected
-from environment import cache_dir, check_environment
+from environment import assets_root, cache_dir, check_environment, data_dir
 from get_data import FILES
 from layout import GameData
 from rules import REFERENCES, blocks, load_rules
@@ -23,7 +26,7 @@ from scene import add_hit, build_scene, event_from_data, library_index
 
 SCRIPTS = Path(__file__).resolve().parent
 RULES, APPROVALS = REFERENCES / "rules.json", REFERENCES / "approvals.json"
-OUTPUT_FORMAT = REFERENCES / "output-format.json"
+OUTPUT_FORMAT, SCREENS = REFERENCES / "output-format.json", REFERENCES / "screens.json"
 STATUSES = ("ready", "review", "blocked", "waiting-data")
 INPUT_ERRORS = (LookupError, ValueError, TypeError)  # what one map's broken rows raise; they stop only that map
 OVERFLOW = re.compile(r"Item \d+ \(.*\) overflows the \d+x\d+ format margin on ")  # render.cjs's error
@@ -410,6 +413,107 @@ def set_baseline(run, item):
     copy_file(source, run.stage / item["baseline"])
 
 
+def load_screens(path: Path) -> list[dict]:
+    """The committed game screens; ValueError for a repeated number or a game version with two commits."""
+    screens, commits = read_json(path)["screens"], {}
+    for number, count in Counter(entry["screen"] for entry in screens).items():
+        if count > 1:
+            raise ValueError(f"{path}: Screen {number} is listed twice")
+    for data in (entry["data"] for entry in screens if entry["data"] is not None):
+        if commits.setdefault(data["version"], data["commit"]) != data["commit"]:
+            raise ValueError(f"{path}: the screens of {data['version']} name two commits")
+    return screens
+
+
+def screen_file_problem(entry):
+    path = assets_root() / entry["file"]
+    if not path.is_file():
+        return f"Screen file is missing: {path}"
+    return None if file_hash(path) == entry["sha256"] else f"Screen file differs from its recorded sha256: {path}"
+
+
+def screen_inputs(version, commit):
+    """(tables, decoded level.sc) of the data the screens of a game version are drawn from."""
+    directory = data_dir(version, commit)
+    try:
+        data, provenance = checked_data(directory)
+        found = provenance["gameVersion"], provenance.get("commit")
+        if found != (version, commit):
+            raise ValueError(f"holds {found[0]} of commit {found[1]}, not {version} of {commit}")
+        return data, decode(directory / "level.sc", cache_dir() / "level", load_expected())
+    except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        raise ValueError(f"{directory}: {error_text(error)}") from error
+
+
+def write_screen_scenes(stage, screens):
+    """screen-scenes/{version}/{event}.json of every screen, from the data of the screen's own game version.
+
+    (what run_screens needs of each version, {screen number: why it has no scene}).
+    """
+    groups, runs, problems = defaultdict(list), [], {}
+    for entry in screens:
+        if entry["data"] is not None:
+            groups[entry["data"]["version"], entry["data"]["commit"]].append(entry)
+    for (version, commit), group in groups.items():
+        folder = stage / "screen-scenes" / version
+        try:
+            data, decoded = screen_inputs(version, commit)
+        except ValueError as error:
+            problems.update({entry["screen"]: str(error) for entry in group})
+            continue
+        index = library_index(read_json(decoded["library"]))
+        for entry in group:
+            try:
+                scene = build_scene(event_from_data(data, entry["event"]), data, index)
+            except INPUT_ERRORS as error:
+                problems[entry["screen"]] = error_text(error)
+                continue
+            write_json(folder / f"{entry['event']}.json", scene)
+        runs.append((version, folder, [entry["screen"] for entry in group], decoded))
+    return runs, problems
+
+
+def run_screens(version: str, scenes: Path, numbers: list[int], *, library: Path, atlas: Path) -> dict[str, dict]:
+    """Screen number -> what screens.cjs measured; RuntimeError unless it answered for exactly these screens."""
+    result = subprocess.run(["node", str(SCRIPTS / "screens.cjs"), "regress", "--screens", str(SCREENS), "--scenes",
+                             str(scenes), "--library", str(library), "--atlas", str(atlas), "--version", version,
+                             "--assets", str(assets_root())], capture_output=True, encoding="utf-8", check=False)
+    try:
+        screens = json.loads(result.stdout)["screens"]
+    except (ValueError, KeyError, TypeError):
+        screens = None
+    if result.returncode not in (0, 1) or screens is None or set(screens) != set(map(str, numbers)):
+        raise RuntimeError(f"Screen regression of {version} failed (exit {result.returncode}): {result.stderr.strip()}")
+    return screens
+
+
+def screen_regression(stage: Path, skip: bool) -> dict:
+    """checks.screenRegression. The screens are drawn even when the comparison is skipped: the review page shows them.
+
+    passed needs at least one screen that was compared with its baseline, and none that failed. A screen that cannot
+    be compared because an input is missing or changed fails; one without data or a baseline is held.
+    """
+    entries = load_screens(SCREENS)
+    runs, problems = write_screen_scenes(stage, entries)
+    if not skip:
+        problems |= {entry["screen"]: problem for entry in entries if (problem := screen_file_problem(entry))}
+    failed = {str(number): {"mapMean": None, "worst": None, "passed": False, "reasons": [reason], "cells": None}
+              for number, reason in problems.items()}
+    if skip:
+        return {"passed": None, "skipped": True} | ({"screens": failed} if failed else {})
+    found = {}
+    for version, scenes, numbers, decoded in runs:
+        found |= run_screens(version, scenes, numbers, library=decoded["library"], atlas=decoded["atlas"])
+    found |= failed
+    screens = {number: found[number] for entry in entries if (number := str(entry["screen"])) in found}
+    results = {number: result["passed"] for number, result in screens.items()}
+    held = [{"screen": entry["screen"],
+             "reason": "its game version has no public data yet" if entry["data"] is None else "it has no baseline"}
+            for entry in entries if entry["data"] is None or entry["baseline"] is None]
+    return {"passed": True in results.values() and False not in results.values(), "screens": screens,
+            "held": [entry for entry in held if results.get(str(entry["screen"])) is not False], "skipped": False}
+
+
 def summarize_causes(run, items):
     """Hit key -> what the key decides and the drawn maps it hits."""
     causes = {}
@@ -471,6 +575,8 @@ def build(args, stage: Path, work: Path) -> dict:
             settle(run, item, replies.get(item["id"]))
         set_baseline(run, item)
 
+    regression = screen_regression(stage, args.skip_regression)
+
     counts = Counter(item["status"] for item in items)
     kept = {item["id"] for item in items if item["kept"] is not None}
     summary = {**{status: counts[status] for status in STATUSES}, "kept": len(kept)}
@@ -482,7 +588,7 @@ def build(args, stage: Path, work: Path) -> dict:
         "rules": {"sha256": file_hash(RULES)}, "approvals": {"sha256": approvals_sha256},
         "previous": args.previous and {"manifest": str(args.previous.resolve()), "diffThreshold": args.diff_threshold},
         "checks": {"liveData": live_checks(run.scenes, replies, blocked, rules, index, kept),
-                   "screenRegression": {"passed": None, "skipped": True, "reason": "not run"}},
+                   "screenRegression": regression},
         "causes": summarize_causes(run, items), "activeScenes": active, "items": items})
     return summary
 
@@ -497,7 +603,8 @@ def main(argv=None):
                         help="Largest cell difference (0-255) that still counts as the same image; needed by --previous")
     parser.add_argument("--rebase", type=int, action="append", metavar="ID",
                         help="Accept this map as it is now: do not check it against the previous baseline (repeatable)")
-    parser.add_argument("--skip-regression", action="store_true")
+    parser.add_argument("--skip-regression", action="store_true",
+                        help="Draw the game screens' maps but do not compare them with the screens")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     out = args.out.resolve()
@@ -509,17 +616,26 @@ def main(argv=None):
         summary = build(args, stage, work)
         manifest = read_json(stage / "manifest.json")
         publish(stage, out)
-    live = manifest["checks"]["liveData"]
-    print(json.dumps({"out": str(out), **summary, "liveData": live["passed"]}))
+    live, regression = manifest["checks"]["liveData"], manifest["checks"]["screenRegression"]
+    print(json.dumps({"out": str(out), **summary, "liveData": live["passed"],
+                      "screenRegression": regression["passed"]}))
     for failure in live["failures"]:
         print(failure, file=sys.stderr)
+    screens = regression.get("screens", {})
+    for number, result in screens.items():
+        for reason in result["reasons"]:
+            print(f"Screen {number}: {reason}", file=sys.stderr)
+    if regression.get("held"):
+        print(f"Screens held back: {', '.join(str(entry['screen']) for entry in regression['held'])}", file=sys.stderr)
+    if regression["passed"] is False and not any(result["passed"] is not None for result in screens.values()):
+        print("No screen was compared with its baseline", file=sys.stderr)
     failed = len(manifest["activeScenes"]["failures"]) if manifest["activeScenes"] else 0
     if failed:
         print(f"Active events without a scene: {failed}", file=sys.stderr)
     lost = sum(entry["kind"] == "kept-image-missing" for item in manifest["items"] for entry in item["blocked"])
     if lost:
         print(f"Previous images that are missing: {lost}", file=sys.stderr)
-    return 0 if live["passed"] else 1
+    return 0 if live["passed"] and regression["passed"] is not False else 1
 
 
 if __name__ == "__main__":
