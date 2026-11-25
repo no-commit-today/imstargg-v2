@@ -765,6 +765,14 @@ class GoalTest(unittest.TestCase):
         self.assertEqual(placed(result, ("goal",)), [("football_goal_blue", [260, 420]), ("football_goal_red", [920, 420])])
         self.assertEqual(causes(result), set())
 
+    def test_5v5_goals_are_drawn_even_where_their_anchor_is_ob(self):
+        # Island 5v5 maps anchor both goals on an ob cell and game screen 19 shows them there.
+        sea = {"data": [{"x": x, "y": 21, "ob": True} for x in (13, 46)]}
+        result = build_objects(put(60, 60, {**GOAL_CELLS_5V5, (30, 30): "8"}), mode="BrawlBall5v5", metadata=sea,
+                               themes=[{**THEME, "Island": "true"}])
+        self.assertEqual([(i["x"], i["y"]) for i in result["items"] if i["kind"] == "goal"], [(13, 21), (46, 21)])
+        self.assertEqual([i["kind"] for i in result["items"]], ["ocean", "ocean", "object", "goal", "goal"])
+
     def test_goal_art_without_a_screen_is_recorded_by_its_names(self):
         classic = [theme(goal1="goal_red", goal2="goal_blue")]
         names = OBJECT_NAMES | {"goal_red", "goal_blue"}
@@ -905,11 +913,12 @@ class MarkerTest(unittest.TestCase):
         self.assertEqual((placed(ctf), hit(ctf, "ctf", "CTF")["cells"]), ([], [[0, 0], [2, 0]]))
 
     def test_unknown_symbol_is_not_drawn_and_is_recorded(self):
-        result = build_objects(grid_with("~", 3, 4), mode="Heist")
-        self.assertEqual(placed(result), [])
+        result = build_objects(put(7, 7, {(3, 4): "~", (5, 5): "8"}), mode="GemGrab")
+        self.assertEqual(placed(result), [("hub_spawn_hole", [110, 110])])
         found = hit(result, "unknown_symbol")
         self.assertEqual((found["group"], found["decision"], found["cells"]),
-                         ("Heist:~", {"code": "~", "mode": "Heist", "draw": "none"}, [[3, 4]]))
+                         ("GemGrab:~", {"code": "~", "mode": "GemGrab", "draw": "none"}, [[3, 4]]))
+        self.assertEqual(causes(result), {"unknown_symbol"})
         for mode, code in (("Knockout", "3"), ("Knockout", "6"), ("Takedown", "~")):
             other = build_objects(grid_with(code, 3, 4), mode=mode)
             self.assertEqual(pairs(other) & {("unknown_symbol", f"{mode}:{code}")}, {("unknown_symbol", f"{mode}:{code}")})

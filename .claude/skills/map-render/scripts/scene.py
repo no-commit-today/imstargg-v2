@@ -786,7 +786,8 @@ class _Builder:
     # ---- objects
 
     def objects(self, cells):
-        """Place what the terrain rules left over. Only E is drawn on an out-of-bounds cell, so nothing here is."""
+        """Place what the terrain rules left over. Only E is drawn on an out-of-bounds cell, so no marker there is
+        drawn or recorded."""
         markers = [marker for marker in self.others if marker[:2] not in self.ob]
         track = self.payload_track({(x, y) for x, y, code in markers if code == "b"})
         for x, y, code in markers:
@@ -807,7 +808,8 @@ class _Builder:
         return self.item(x, y, code, name, None, "object", [1, 0, 0, 1, 20 * x + offset[0], 20 * y + offset[1]], column)
 
     def absolute(self, code, name, tx, ty, kind="object", column=None):
-        """An item at fixed units of the grid; its cell is the one that holds them."""
+        """An item at fixed units of the grid; its cell is the one that holds them. Out-of-bounds cells do not stop
+        it: the 5v5 goals of island maps are anchored on one (screen 19)."""
         x, y = min(tx // 20, self.w - 1), min(ty // 20, self.h - 1)
         return self.item(x, y, code, name, None, kind, [1, 0, 0, 1, tx, ty], column)
 
