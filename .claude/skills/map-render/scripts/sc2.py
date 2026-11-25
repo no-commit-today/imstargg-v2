@@ -135,7 +135,10 @@ def _read_level(raw):
     if header["texture_count"] != 1:
         raise DecodeError(f"texture count is {header['texture_count']}; only one texture is supported")
 
-    data = zstd.ZstdDecompressor().decompress(raw[10 + header_size:])
+    decompressor = zstd.ZstdDecompressor()
+    data = decompressor.decompress(raw[10 + header_size:])
+    # Bytes after the zstd frame are not read (external matrix banks would live there); count them.
+    trailing_bytes = len(decompressor.unused_data)
     storage = _root(data, 4)
     position = header["resources_offset"]
     roots = []
@@ -211,6 +214,7 @@ def _read_level(raw):
         "blend": {str(mode): n for mode, n in sorted(blends.items())},
         "vertices": {str(count): n for count, n in sorted(vertices.items())},
         "banks": bank_stats,
+        "trailingBytes": trailing_bytes,
     }
     library = {"version": version, "sha256": hashlib.sha256(raw).hexdigest(), "header": header, "stats": stats,
                "fe": elements, "banks": banks, "exports": exports, "shapes": shapes, "movies": movies,
@@ -220,9 +224,11 @@ def _read_level(raw):
 
 def _read_banks(storage, header):
     banks, stats = [], []
-    for bank in storage.tables(6):
+    for index, bank in enumerate(storage.tables(6)):
         full = bank.structs(0, "6f")
         half = bank.structs(2, "6h")
+        if full and half:
+            raise DecodeError(f"matrix bank {index} has both full and half matrices; their order is unknown")
         colors = bank.structs(1, "7B")
         if full:
             matrices = [list(matrix) for matrix in full]

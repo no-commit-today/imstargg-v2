@@ -90,8 +90,16 @@ class ReadLevelTest(unittest.TestCase):
                           "movie_clips_count": 1, "texture_count": 1, "text_fields_count": 1})
         self.assertGreater(header["resources_offset"], 4)
         self.assertEqual(library["stats"], {"shapes": 1, "movies": 1, "exports": 1, "blend": {"0": 1},
-                                            "vertices": {"4": 1}, "banks": [{"full": 0, "half": 0, "colors": 0}]})
+                                            "vertices": {"4": 1}, "banks": [{"full": 0, "half": 0, "colors": 0}],
+                                            "trailingBytes": 0})
         self.assertEqual(json.loads(json.dumps(library)), library)
+
+    def test_trailing_bytes_are_counted(self):
+        library, _ = read_level(level(trailing=b"\x00\x01\x02\x03\x04\x05\x06"))
+        self.assertEqual(library["stats"]["trailingBytes"], 7)
+        self.assertEqual(library["shapes"]["0"][0]["tex"], 0)
+        library, _ = read_level(level())
+        self.assertEqual(library["stats"]["trailingBytes"], 0)
 
     def test_stop_conditions(self):
         read_level(level())
@@ -107,6 +115,9 @@ class ReadLevelTest(unittest.TestCase):
             "movie field 13": ({"movie_extra": {13: ("u32", 1)}}, "unknown fields"),
             "movie flag 0": ({"movie_extra": {4: ("u8", 0)}}, "field 4"),
             "movie flag omitted": ({"movie_extra": {4: None}}, "field 4"),
+            "bank with full and half matrices": ({"banks": [{"full": [(1.0, 0.0, 0.0, 1.0, 0.0, 0.0)],
+                                                             "half": [(1024, 0, 0, 1024, 0, 0)]}]},
+                                                 "full and half"),
             "precision 1": ({"banks": [{"half": [(1024, 0, 0, 1024, 0, 0)]}], "header": {"translation_precision": 1}},
                             "precision"),
         }

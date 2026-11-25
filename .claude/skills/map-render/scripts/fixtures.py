@@ -131,7 +131,7 @@ def _default_elements(children, counts):
 
 
 def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), header=None, movie_extra=None,
-             modifiers=()) -> bytes:
+             modifiers=(), trailing=b"") -> bytes:
     """Build an SC2 v5 level.sc.
 
     shapes: [{"id": int | None, "commands": [{"tex", "points": [(x, y, u, v)]}]}], u and v as raw ushorts.
@@ -140,6 +140,7 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
               "short": True (field 12 instead of 8), "bank": int, "feo": int | None (None leaves it out)}].
     exports: {name: id}. banks: [{"full": [6 floats], "half": [6 shorts], "colors": [7 bytes]}].
     ktx_files: [highres] or [lowres, highres]. text_fields: [id]. modifiers: [(id, type)].
+    trailing: bytes appended after the zstd frame.
     header: overrides by name, None leaves the field out. movie_extra: fields merged into every movie clip.
     """
     strings = [""] + list(exports)
@@ -260,4 +261,4 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
         HEADER_FIELDS[name]: ("u32", value) if value is not None else None for name, value in values.items()
     }))
 
-    return b"SC" + struct.pack("<II", 5, len(header_bytes)) + header_bytes + compressed
+    return b"SC" + struct.pack("<II", 5, len(header_bytes)) + header_bytes + compressed + trailing
