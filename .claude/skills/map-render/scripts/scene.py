@@ -5,18 +5,21 @@ position or a way to treat a cell records a hit (cause, group, decision) on the 
 gate can find them. A hit's decision is the value the rule actually chose; its group follows the cause's unit in
 references/rules.json.
 
-This module covers the terrain: named tiles, connected tiles (water, fences, snow, ice), tracks, rope, 3D tiles,
-cells that draw nothing, the out-of-bounds sea, the floor and the palette. Codes the terrain rules do not own
-(objectives, spawns, mode markers, '(' and the payload track) are left in _Builder.others for the object rules.
+The terrain rules cover named tiles, connected tiles (water, fences, snow, ice), tracks, rope, 3D tiles, cells that
+draw nothing, the out-of-bounds sea, the floor and the palette. They leave the codes they do not own (objectives,
+spawns, mode markers, '(' and the payload track) in _Builder.others for the object rules.
 """
+import argparse
 import itertools
 import json
 import re
 from collections import defaultdict
 from functools import cache
+from pathlib import Path
+from typing import NamedTuple
 
 from approvals import decision_fingerprint
-from layout import TERRAIN
+from layout import TERRAIN, GameData
 from rules import load_rules
 from sc2 import empty_exports, export_frames
 
@@ -24,7 +27,8 @@ OCEAN = [31, 151, 223]
 # One fixed frame per multi-frame name (spec 2 "여러 프레임 요소"); every other name draws frame 0.
 FRAMES = {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 0}
 SCENE_ALTERNATIVES = frozenset({"water_edge_lr", "fence_edge_tb", "fence_edge_isolated", "fence_mid_vs_bot",
-                                "J_enclosed", "order_same_row"})
+                                "J_enclosed", "order_same_row", "order_obj_tile", "teleport_de", "no8:GemGrab",
+                                "no8:Bounty", "no8:BrawlBall"})
 # Causes the terrain rules can record.
 TERRAIN_CAUSES = frozenset({
     "fallback:N", "fallback:T", "fallback:B", "fallback:a", "fallback:Y", "fallback:C", "fallback:YC-tropical",
@@ -35,9 +39,17 @@ TERRAIN_CAUSES = frozenset({
     "rope_rule", "track_nonhub", "empty_art", "fallback_regressed", "order_same_row", "checker_pm1", "frame_17x33",
     "conn_missing_suffix",
 })
+# Causes the object, metadata and frame rules can record.
+OBJECT_CAUSES = frozenset({
+    "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone",
+    "heist_safe", "paintball_ball", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
+    "goal_art_unscreened", "goal_pos_ambiguous", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
+    "springboard", "healing", "meta_t", "meta_c", "unknown_symbol", "unknown_metadata", "multiframe", "order_obj_tile",
+})
 
 CUSTOM = {"w": "speedup_tile", "z": "slowdown_tile", "x": "poison_tile", "v": "damage_tile"}
 HIDDEN = frozenset("ÈÉÊËV")  # no 2D art
+NOT_NAMED = HIDDEN | CUSTOM.keys() | frozenset(".JDab(")  # terrain codes that draw no art of their BaseExportName
 SYMBOL_FALLBACKS = frozenset("NTBaYC")  # fallback:{code}; W, I and o fall back on screen evidence (no cause)
 CONFIRMED_FALLBACKS = frozenset("WIo")
 SCREENED_D_SETS = frozenset({"iceisland_", "puzzleworld_", "snowtel_", "loveswamp_", "tropicalisland_"})
@@ -52,6 +64,70 @@ WATER_MID = "water_tile_mid_1"
 NO_INDEX = 0xFFFF
 IDENTITY_RGB = (255, 255, 255, 0, 0, 0)
 SAME = {"outside": "same"}
+
+# ---- objects. Positions are units (a cell is 20) from the cell's top-left corner, or from the grid's when absolute.
+
+SPAWN_TEAM, SPAWN_ENEMY, SPAWN_NEUTRAL = "icon_hud_spawn_team", "icon_hud_spawn_enemy", "icon_hud_spawn_neutral"
+SHOWDOWN_LETTER = {"Showdown": "1", "DuoShowdown": "2", "TrioShowdown": "3"}
+FFA_MODES = frozenset({"Takedown", "Extraction", "DeathmatchFFA", "LoadedShowdown", "LargeShowdown",
+                       "LargeShowdownDuo"})
+PVE_MODES = frozenset({"BigGame", "BossFight", "RoboRumble"})
+LARGE_SHOWDOWN_MODES = frozenset({"LargeShowdown", "LargeShowdownDuo"})
+UNSCREENED_RESPAWN_MODES = frozenset({"VolleyBrawl", "PaintBall", "Deathmatch5v5"})
+MODE_MARKERS = frozenset("g5<>+-9!?(")
+
+NEXT_CELL = (20, 20)  # teleports, springboards and healing pads are 2x2 art on the next cell
+TELEPORTS = dict(zip("cdef", ("teleport_1", "teleport_2", "teleport_3", "teleport_4")))
+SWAPPED_TELEPORTS = {"d": "e", "e": "d"}
+SPRINGBOARDS = {code: f"springboard_{way}" for code, way in zip("KUHPLOGZ", (
+    "up", "top_right", "right", "bottom_right", "down", "bottom_left", "left", "top_left"))}
+HEALING = "healing_tile"
+
+
+class Objective(NamedTuple):
+    """What '8' draws in a mode: the theme column's name (or name when it is empty), or the fixed name."""
+    column: str | None
+    name: str | None
+    offset: tuple[int, int]
+    cause: str | None
+
+    def art(self, theme_row):
+        return (self.column and theme_row.get(self.column)) or self.name or ""
+
+
+HOLE, BALL, SAFE = (f"MapPreview{part}ExportName" for part in ("GemGrabSpawnHole", "Ball", "Safe"))
+GOAL1, GOAL2 = "MapPreviewGoal1ExportName", "MapPreviewGoal2ExportName"  # red, blue
+BRAWL_BALL = "icon_hud_brawl_ball"
+OBJECTIVES = {
+    "GemGrab": Objective(HOLE, "spawn_hole", (10, 10), None),
+    "GemGrab5v5": Objective(HOLE, "spawn_hole", (10, 10), "gem_5v5"),
+    "Bounty": Objective(None, "icon_hud_bounty", (0, 0), None),
+    "BrawlBall": Objective(BALL, BRAWL_BALL, (0, 0), None),
+    "BrawlBall5v5": Objective(BALL, BRAWL_BALL, (0, 0), None),
+    "AirHockey": Objective(BALL, BRAWL_BALL, (0, 0), None),
+    "KingOfHill": Objective(None, "icon_hotzone", (10, -2), "hotzone"),
+    "Heist": Objective(SAFE, "heist_safe", (0, 0), "heist_safe"),
+    "PaintBall": Objective(BALL, None, (0, 0), "paintball_ball"),
+}
+NO8 = {"GemGrab": "no8:GemGrab", "GemGrab5v5": "no8:GemGrab", "Bounty": "no8:Bounty",
+       "BrawlBall": "no8:BrawlBall", "AirHockey": "no8:BrawlBall"}
+VOLLEYBALL = "icon_hud_volleyball"
+CENTRE_BALL_5V5 = (BRAWL_BALL, 590, 590)
+GOALS_3V3 = ((GOAL1, 120, 40), (GOAL2, 120, 600))
+GOALS_5V5 = ((GOAL2, 260, 420), (GOAL1, 920, 420))
+GOAL_SPOTS = {"BrawlBall": GOALS_3V3, "AirHockey": GOALS_3V3, "BrawlBall5v5": GOALS_5V5}
+BASKET_SIZE = (21, 33)
+BASKET_COURT = (("basketball_line_blue", 0, 330), ("basketball_hoop_blue", 20, 330), ("icon_hud_basketball", 200, 330),
+                ("basketball_hoop_red", 400, 330), ("basketball_line_red", 420, 330))
+
+TRACK_TURNS = {"straight": (0, 90), "corner": (0, 90, 180, 270)}
+END_CAP = "default_track_end_cap"
+CAP_TURN = {(1, 0): 0, (0, 1): 90, (-1, 0): 180, (0, -1): 270}  # by the direction of the only neighbour
+PAYLOAD = {"blue": ["payload_track_straight_blue", "payload_track_corner_blue"],
+           "red": ["payload_track_straight_red", "payload_track_corner_red"], "split": "half of each track",
+           "blueEnd": "nearest 1", "middle": "blue", "endCap": END_CAP, "endCapTurn0": "neighbour east", "cart": "none"}
+BROKEN_TRACK = {"draw": "none", "codes": ["b"], "track": "not one path"}
+METADATA_CAUSES = {"t": "meta_t", "c": "meta_c"}
 
 
 @cache
@@ -147,8 +223,75 @@ def nearest_suffixes(suffix: str) -> list[str]:
     return [s for s in dict.fromkeys(out) if s != suffix]
 
 
+SUFFIXES = frozenset(blob(*around) for around in itertools.product((False, True), repeat=8))
+
+
+def track_shape(up, down, left, right):
+    """("straight" | "corner", turn) of a track cell from which of its four neighbours are track."""
+    if (left or right) and not (up or down):
+        return "straight", 0
+    if (up or down) and not (left or right):
+        return "straight", 90
+    return "corner", 0 if left and up else 90 if right and up else 180 if right and down else 270
+
+
+def moved(turn, x, y):
+    """Matrix of a 20x20 art turned in place and moved to the units (x, y)."""
+    a, b, c, d, tx, ty = ROT[turn]
+    return [a, b, c, d, tx + x, ty + y]
+
+
+class _Art:
+    """The library's names as the naming rules look them up. The scene and placeables() share these lookups."""
+
+    def __init__(self, names):
+        self.names = names
+        self.vocabs = {}
+
+    def vocab(self, prefix, base):
+        """suffix -> sorted variant numbers of the names {prefix}{base}_{suffix}_{n}."""
+        key = (prefix, base)
+        if key not in self.vocabs:
+            start, found = f"{prefix}{base}_", defaultdict(list)
+            for name in self.names:
+                if name.startswith(start):
+                    match = VARIANT.fullmatch(name[len(start):])
+                    if match:
+                        found[match.group(1)].append(int(match.group(2)))
+            self.vocabs[key] = {suffix: sorted(numbers) for suffix, numbers in found.items()}
+        return self.vocabs[key]
+
+    def connected(self, code, prefix, base):
+        """(own, source prefix, base) of the art a connected tile draws from."""
+        has = bool(self.vocab(prefix, base))
+        if code == "E" and not has:
+            return False, "", DEFAULT_FENCE  # a set without solid-fence art draws the default fence
+        own = not prefix or has
+        return own, prefix if own else "", base
+
+    def mid(self, prefix, base):
+        """(name, how, source prefix) of a tile that does not connect."""
+        own = f"{prefix}{base}_mid_1"
+        if own in self.names:
+            return own, "own", prefix
+        return f"{base}_mid_1", "unprefixed" if prefix else "own", ""
+
+    def rope(self, prefix, piece):
+        """(name, how) of a rope fence piece."""
+        own = f"{prefix}rope_fence_{piece}"
+        if own in self.names or not prefix:
+            return own, "own"
+        return f"rope_fence_{piece}", "unprefixed"
+
+
 def normalize(text: str) -> str:
     return "".join(ch for ch in text.casefold() if ch.isalnum())
+
+
+def event_from_data(data: GameData, event_id: int) -> dict:
+    """The {"id", "modeId", "mapName"} the service would register for an event row; KeyError without the row."""
+    mode = data.locations[event_id]["GameModeVariation"]
+    return {"id": event_id, "modeId": int(data.variants[mode]["Variation"]), "mapName": data.display_name(event_id)}
 
 
 def build_scene(event: dict, data, index: dict, *, previous: dict | None = None,
@@ -181,9 +324,12 @@ def build_from_layout(layout: dict, data, index: dict, *, event: dict | None = N
         "floor": [], "items": [], "hits": [], "blocked": [], "names": [],
     }
     _service_checks(scene, layout, data, event, previous)
+    _set_checks(scene, index)
     builder = _Builder(scene, layout, data, index, zone, alternative)
     cells = builder.terrain()
-    scene["items"] = builder.in_row_order(cells)
+    builder.objects(cells)
+    builder.metadata(layout)
+    scene["items"] = builder.in_order(cells)
     builder.finish(previous)
     return scene
 
@@ -241,6 +387,15 @@ def _service_checks(scene, layout, data, event, previous):
         _block(scene, "map-key-changed", f"Map key changed from {previous.get('map')!r} to {layout['map']!r}")
 
 
+def _set_checks(scene, index):
+    """A tile set the map uses but the library has no name of is a renamed or removed set, not a set that borrows."""
+    for entry in scene["palette"]:
+        prefix = entry["prefix"]
+        if prefix and not any(name.startswith(prefix) for name in index["names"]):
+            _block(scene, "missing-art", f"No art for tile set {prefix!r} of theme {entry['theme']}: no name in the "
+                                         "library starts with it", code=None, name=None, cells=[])
+
+
 def _subsets(fixed, vary):
     return [frozenset(fixed) | frozenset(c) for k in range(len(vary) + 1) for c in itertools.combinations(vary, k)]
 
@@ -251,14 +406,19 @@ class _Builder:
         self.rows = layout["rows"]
         self.w, self.h = len(self.rows[0]), len(self.rows)
         self.mode, self.id = layout["mode"], layout["id"]
+        variant = data.variants.get(self.mode, {})
+        self.team_count, self.team_size = int(variant.get("TeamCount") or 0), variant.get("TeamSize") or ""
         self.models = data.tile_models
+        self.art = _Art(index["names"])
         self.changed = frozenset(data.changed_terrain)  # their layout changed-tile issue already blocks the map
         self.palette = scene["palette"]
-        self.island = data.themes[self.palette[0]["theme"]].get("Island", "").lower() == "true"
+        self.theme_row = data.themes[self.palette[0]["theme"]]
+        self.island = self.theme_row.get("Island", "").lower() == "true"
         self.ob = {(o["x"], o["y"]) for o in layout["objects"] if o["kind"] == "out-of-bounds"}
         self.enclosed_j = self._enclosed_j()
-        self.vocabs = {}
-        self.others = []  # (x, y, code) of cells the terrain rules do not own
+        self.others = []  # (x, y, code) of cells the terrain rules do not own, row by row
+        self.object_items, self.goal_items = [], []
+        self.left_out = []  # objects the active alternative does not draw
 
     # ---- cells and sets
 
@@ -306,22 +466,9 @@ class _Builder:
         return blob(at(x, y - 1), at(x + 1, y), at(x, y + 1), at(x - 1, y),
                     at(x - 1, y - 1), at(x + 1, y - 1), at(x + 1, y + 1), at(x - 1, y + 1))
 
-    def vocab(self, prefix, base):
-        """suffix -> sorted variant numbers of the names {prefix}{base}_{suffix}_{n}."""
-        key = (prefix, base)
-        if key not in self.vocabs:
-            start, found = f"{prefix}{base}_", defaultdict(list)
-            for name in self.index["names"]:
-                if name.startswith(start):
-                    match = VARIANT.fullmatch(name[len(start):])
-                    if match:
-                        found[match.group(1)].append(int(match.group(2)))
-            self.vocabs[key] = {suffix: sorted(numbers) for suffix, numbers in found.items()}
-        return self.vocabs[key]
-
     def connected(self, prefix, base, suffix):
         """(name, "exact" | "mid" | None, variant) of a connected tile; a missing suffix takes the set's mid."""
-        vocab = self.vocab(prefix, base)
+        vocab = self.art.vocab(prefix, base)
         if suffix in vocab:
             return f"{prefix}{base}_{suffix}_{vocab[suffix][0]}", "exact", vocab[suffix][0]
         if "mid" in vocab:
@@ -353,15 +500,21 @@ class _Builder:
             raise ValueError(f"{cause}: a {unit} cause needs its group")
         add_hit(self.scene, cause, group, decision, cell)
 
-    def item(self, x, y, code, name, how, kind, m=None):
-        """The drawn item, or nothing when the name is missing (blocks the map) or draws nothing (empty_art)."""
+    def item(self, x, y, code, name, how, kind, m=None, column=None):
+        """The drawn item, or nothing when the name is missing (blocks the map) or draws nothing (empty_art).
+
+        column is the theme column the name was read from; a multi-frame name draws its one fixed frame.
+        """
         if name not in self.index["names"]:
             for entry in self.scene["blocked"]:
-                if entry["kind"] == "missing-art" and entry.get("name") == name and entry.get("code") == code:
+                same = (entry["kind"], entry.get("name"), entry.get("code"), entry.get("column"))
+                if same == ("missing-art", name, code, column):
                     entry["cells"].append([x, y])
                     return []
-            self.scene["blocked"].append({"kind": "missing-art", "code": code, "name": name, "cells": [[x, y]],
-                                          "reason": f"No art for {code!r} at ({x}, {y}): {name} is not in the library"})
+            what = f"theme column {column} names {name!r}, which" if column else name
+            entry = {"kind": "missing-art", "code": code, "name": name, "cells": [[x, y]],
+                     "reason": f"No art for {code!r} at ({x}, {y}): {what} is not in the library"}
+            self.scene["blocked"].append(entry if column is None else {**entry, "column": column})
             return []
         if name in self.index["empty"]:
             self.hit("empty_art", {"draw": "none", "codes": [code], "name": name}, (x, y))
@@ -370,6 +523,9 @@ class _Builder:
                 "x": x, "y": y, "code": code}
         if how is not None:
             item["how"] = how
+        if self.index["frames"][name] > 1:
+            item["frame"] = FRAMES.get(name, 0)
+            self.hit("multiframe", {"name": name, "frame": item["frame"]}, (x, y))
         return [item]
 
     def fallback(self, x, y, code, prefix, base):
@@ -394,6 +550,16 @@ class _Builder:
         east_first = self.alternative == "order_same_row"
         return [item for y in range(self.h)
                 for x in (range(self.w - 1, -1, -1) if east_first else range(self.w)) for item in cells[x, y]]
+
+    def in_order(self, cells):
+        """The terrain row by row, then the objects row by row, then the goals."""
+        objects = sorted((item for item in self.object_items if item not in self.left_out),
+                         key=lambda item: (item["y"], item["x"]))
+        if self.alternative == "order_obj_tile":
+            for item in objects:
+                cells[item["x"], item["y"]] = cells[item["x"], item["y"]] + [item]
+            objects = []
+        return self.in_row_order(cells) + objects + self.goal_items
 
     def cell(self, x, y):
         code = self.rows[y][x]
@@ -470,13 +636,10 @@ class _Builder:
         prefix, base = self.prefix(x, y), self.base(x, y, code)
         if base is None:
             return []
-        own = f"{prefix}{base}_mid_1"
-        if own in self.index["names"]:
-            name, how, source = own, "own", prefix
-        else:
-            name, how, source = f"{base}_mid_1", "unprefixed" if prefix else "own", ""
+        name, how, source = self.art.mid(prefix, base)
+        if source != prefix:
             self.fallback(x, y, code, prefix, base)
-        variants = self.vocab(source, base).get("mid", [])
+        variants = self.art.vocab(source, base).get("mid", [])
         if len(variants) > 1 and 1 in variants:
             # Grouped by the drawn art's set, not the cell's: borrowing the same unprefixed art is the same guess,
             # so one approval covers every set that borrows it.
@@ -484,7 +647,7 @@ class _Builder:
         return self.item(x, y, code, name, how, "tile")
 
     def rope(self, x, y):
-        prefix, names = self.prefix(x, y), self.index["names"]
+        prefix = self.prefix(x, y)
         self.hit("rope_rule", {"pole": "every", "horizontal": "east", "vertical": "north"}, (x, y))
         pieces = ["pole"]
         if x + 1 < self.w and self.rows[y][x + 1] == "a":
@@ -493,11 +656,8 @@ class _Builder:
             pieces.append("vertical")
         items = []
         for piece in pieces:
-            own = f"{prefix}rope_fence_{piece}"
-            if own in names or not prefix:
-                name, how = own, "own"
-            else:
-                name, how = f"rope_fence_{piece}", "unprefixed"
+            name, how = self.art.rope(prefix, piece)
+            if how == "unprefixed":
                 self.fallback(x, y, "a", prefix, "rope_fence")
             items += self.item(x, y, "a", name, how, "rope")
         return items
@@ -507,31 +667,22 @@ class _Builder:
             nx, ny = x + dx, y + dy
             return 0 <= nx < self.w and 0 <= ny < self.h and self.rows[ny][nx] == "b"
 
-        up, down, left, right = on(0, -1), on(0, 1), on(-1, 0), on(1, 0)
-        if (left or right) and not (up or down):
-            name, turn = "default_track_straight", 0
-        elif (up or down) and not (left or right):
-            name, turn = "default_track_straight", 90
-        else:
-            name = "default_track_corner"
-            turn = 0 if left and up else 90 if right and up else 180 if right and down else 270
+        shape, turn = track_shape(on(0, -1), on(0, 1), on(-1, 0), on(1, 0))
         if self.prefix(x, y) != "hub_":
             self.hit("track_nonhub", {"use": "default_track", "rotation": "by-neighbours"}, (x, y))
-        a, b, c, d, tx, ty = ROT[turn]
-        return self.item(x, y, "b", name, None, "track", [a, b, c, d, tx + 20 * x, ty + 20 * y])
+        return self.item(x, y, "b", f"default_track_{shape}", None, "track", moved(turn, 20 * x, 20 * y))
 
     def water(self, x, y):
         prefix, base = self.prefix(x, y), self.base(x, y, "W")
         if base is None:
             return []
-        own = not prefix or bool(self.vocab(prefix, base))
-        source = prefix if own else ""
+        own, source, base = self.art.connected("W", prefix, base)
         if not own:
             self.fallback(x, y, "W", prefix, base)
 
         def pick(same):
             suffix = self.suffix(x, y, "W", same)
-            vocab = self.vocab(source, base)
+            vocab = self.art.vocab(source, base)
             for candidate in (suffix, *nearest_suffixes(suffix)):
                 if candidate in vocab:
                     name = f"{source}{base}_{candidate}_{vocab[candidate][0]}"
@@ -552,11 +703,11 @@ class _Builder:
         prefix, base = self.prefix(x, y), self.base(x, y, code)
         if base is None:
             return []
-        own = not prefix or bool(self.vocab(prefix, base))
+        own, source, base = self.art.connected(code, prefix, base)
         if not own:
             self.fallback(x, y, code, prefix, base)
         suffix = self.suffix(x, y, code)
-        name, found, _ = self.connected(prefix if own else "", base, suffix)
+        name, found, _ = self.connected(source, base, suffix)
         if found == "mid":
             self.hit("conn_missing_suffix", {"code": code, "missing": suffix, "use": name}, (x, y))
         for side in self.touched(x, y):
@@ -567,21 +718,18 @@ class _Builder:
         prefix, base = self.prefix(x, y), self.base(x, y, code)
         if base is None:
             return []
-        vocab = self.vocab(prefix, base)
-        if code == "E" and not vocab:
-            # A set without solid-fence art draws the default fence, by the same fence rules as N.
-            self.hit("E_default_noart", {"base": DEFAULT_FENCE, "use": "unprefixed"}, (x, y))
-            own, source, base = False, "", DEFAULT_FENCE
-        elif code == "E" and set(vocab) == {"mid"}:
+        vocab = self.art.vocab(prefix, base)
+        if code == "E" and set(vocab) == {"mid"}:
             name = f"{prefix}{base}_mid_{vocab['mid'][0]}"
             self.hit("E_midonly", {"use": name}, (x, y))
             return self.item(x, y, code, name, "own" if self.suffix(x, y, code) == "mid" else "set-mid", "conn")
-        else:
-            own = not prefix or bool(vocab)
-            source = prefix if own else ""
-            if not own:
-                self.fallback(x, y, code, prefix, base)
-        vocab = self.vocab(source, base)
+        own, source, base = self.art.connected(code, prefix, base)
+        if code == "E" and not vocab:
+            # The default fence follows the same fence rules as N.
+            self.hit("E_default_noart", {"base": base, "use": "unprefixed"}, (x, y))
+        elif not own:
+            self.fallback(x, y, code, prefix, base)
+        vocab = self.art.vocab(source, base)
         self.hit("fence_blob", {"connect": "blob8"}, (x, y))
         suffix = self.suffix(x, y, code)
         name, found, number = self.connected(source, base, suffix)
@@ -635,6 +783,241 @@ class _Builder:
             self.hit("fence_edge_lr", SAME, (x, y))
         return same
 
+    # ---- objects
+
+    def objects(self, cells):
+        """Place what the terrain rules left over. Only E is drawn on an out-of-bounds cell, so nothing here is."""
+        markers = [marker for marker in self.others if marker[:2] not in self.ob]
+        track = self.payload_track({(x, y) for x, y, code in markers if code == "b"})
+        for x, y, code in markers:
+            if code == "b":
+                cells[x, y] = self.payload_item(x, y, track.get((x, y)))
+                continue
+            items = self.marker(x, y, code)
+            if items is None:
+                self.hit("unknown_symbol", {"code": code, "mode": self.mode, "draw": "none"}, (x, y),
+                         code=f"{self.mode}:{code}")
+            else:
+                self.object_items += items
+        self.mode_objects(markers)
+        if self.object_items or self.goal_items:
+            self.hit("order_obj_tile", {"objects": "after-tiles"})
+
+    def object(self, x, y, code, name, offset=(0, 0), column=None):
+        return self.item(x, y, code, name, None, "object", [1, 0, 0, 1, 20 * x + offset[0], 20 * y + offset[1]], column)
+
+    def absolute(self, code, name, tx, ty, kind="object", column=None):
+        """An item at fixed units of the grid; its cell is the one that holds them."""
+        x, y = min(tx // 20, self.w - 1), min(ty // 20, self.h - 1)
+        return self.item(x, y, code, name, None, kind, [1, 0, 0, 1, tx, ty], column)
+
+    def not_drawn(self, cause, x, y, code):
+        self.hit(cause, {"draw": "none", "codes": [code]}, (x, y))
+        return []
+
+    def marker(self, x, y, code):
+        """The items of a marker cell, or None when no rule covers the code in this mode."""
+        if code in TELEPORTS:
+            return self.teleport(x, y, code)
+        if code in SPRINGBOARDS:
+            name = SPRINGBOARDS[code]
+            self.hit("springboard", {"code": code, "name": name, "offset": list(NEXT_CELL)}, (x, y))
+            return self.object(x, y, code, name, NEXT_CELL)
+        if code == "y":
+            self.hit("healing", {"name": HEALING, "offset": list(NEXT_CELL)}, (x, y))
+            return self.object(x, y, code, HEALING, NEXT_CELL)
+        if code == "Q":
+            return self.not_drawn("Q", x, y, code)
+        if code in "123":
+            return self.spawn(x, y, code)
+        if code == "4":
+            if self.mode in ("Showdown", "DuoShowdown"):
+                return []
+            return self.not_drawn("box4_trio" if self.mode == "TrioShowdown" else "mode_obj", x, y, code)
+        if code in "67":
+            return self.respawn(x, y, code)
+        if code == "8":
+            return self.objective(x, y, code)
+        if code in MODE_MARKERS:
+            return self.not_drawn("mode_obj", x, y, code)
+        return None
+
+    def teleport(self, x, y, code):
+        name = TELEPORTS[code]
+        self.hit("teleport_cf" if code in "cf" else "teleport_de",
+                 {"code": code, "name": name, "offset": list(NEXT_CELL)}, (x, y), group=code)
+        if self.alternative == "teleport_de":
+            name = TELEPORTS[SWAPPED_TELEPORTS.get(code, code)]
+        return self.object(x, y, code, name, NEXT_CELL)
+
+    def spawn(self, x, y, code):
+        if self.mode in PVE_MODES:
+            if code == "3":
+                return None
+            self.hit("spawn_pve", {"draw": "none", "codes": ["2"]}, (x, y))
+            return self.object(x, y, code, SPAWN_TEAM) if code == "1" else []
+        cause, letter = None, SHOWDOWN_LETTER.get(self.mode)
+        if self.mode == "TrioShowdown":
+            cause = "spawn_trio"
+        elif self.mode in FFA_MODES:
+            cause, letter = "spawn_ffa", self.team_size
+        if letter is not None:
+            if cause:
+                self.hit(cause, {"name": SPAWN_NEUTRAL, "offset": [0, 0], "codes": [letter]}, (x, y))
+            return self.object(x, y, code, SPAWN_NEUTRAL) if code == letter else []
+        if self.team_count == 2 and code in "12":
+            return self.object(x, y, code, SPAWN_TEAM if code == "1" else SPAWN_ENEMY)
+        return None
+
+    def respawn(self, x, y, code):
+        if self.mode in GOAL_SPOTS:
+            return []
+        if self.mode in UNSCREENED_RESPAWN_MODES:
+            return self.not_drawn("respawn67_unscreened", x, y, code)
+        if self.mode in SHOWDOWN_LETTER:
+            return self.not_drawn("sd6", x, y, code)
+        if self.mode in LARGE_SHOWDOWN_MODES:
+            return self.not_drawn("mode_obj", x, y, code)
+        return None
+
+    def objective(self, x, y, code):
+        rule = OBJECTIVES.get(self.mode)
+        if rule is None:
+            if self.mode == "Payload":
+                self.hit("payload", PAYLOAD, (x, y))
+                return []
+            return self.not_drawn("ctf" if self.mode == "CTF" else "mode_obj", x, y, code)
+        name = rule.art(self.theme_row)
+        if rule.cause:
+            decision = {"name": name, "offset": list(rule.offset)}
+            if rule.cause == "heist_safe":
+                decision["frame"] = FRAMES.get(name, 0)
+            self.hit(rule.cause, decision, (x, y))
+        return self.object(x, y, code, name, rule.offset, rule.column)
+
+    def mode_objects(self, markers):
+        """What a mode places without a marker of its own: the middle of the map, the court and the goals."""
+        mode, has8 = self.mode, any(code == "8" for _, _, code in markers)
+        if mode in NO8 and not has8:
+            rule = OBJECTIVES[mode]
+            self.centre_object(NO8[mode], "8", rule.art(self.theme_row), rule.offset, rule.column)
+        if mode == "VolleyBrawl":
+            self.centre_object("volley", "volley", VOLLEYBALL)
+        if mode == "BrawlBall5v5" and not has8:
+            name, tx, ty = CENTRE_BALL_5V5
+            self.hit("ball_5v5", {"name": name, "at": [tx, ty]}, (tx // 20, ty // 20))
+            self.object_items += self.absolute("8", name, tx, ty)
+        if mode == "BasketBrawl":
+            if (self.w, self.h) == BASKET_SIZE:
+                for name, tx, ty in BASKET_COURT:
+                    self.object_items += self.absolute("basket", name, tx, ty)
+            else:
+                self.hit("mode_obj", {"draw": "none", "items": "basketball court"})
+        if mode in GOAL_SPOTS:
+            self.goals(markers)
+
+    def centre_object(self, cause, code, name, offset=(0, 0), column=None):
+        x, y = self.w // 2, self.h // 2
+        if (x, y) in self.ob:
+            return
+        self.hit(cause, {"name": name, "offset": list(offset), "cell": "centre"}, (x, y))
+        items = self.object(x, y, code, name, offset, column)
+        self.object_items += items
+        if self.alternative == cause:
+            self.left_out += items
+
+    def goals(self, markers):
+        spots = GOAL_SPOTS[self.mode]
+        names = {column: self.theme_row.get(column) or "" for column, _, _ in spots}
+        at = [[tx, ty] for _, tx, ty in spots]
+        for column, tx, ty in spots:
+            self.goal_items += self.absolute("goal", names[column], tx, ty, "goal", column)
+        respawns = [(x, y) for x, y, code in markers if code in "67"]
+        if spots is GOALS_5V5:
+            usual = sorted({x for x, _ in respawns}) == [10, 49]
+        else:
+            usual = sorted({y for _, y in respawns}) == [0, self.h - 1]
+            if "football" not in names[GOAL1]:
+                for tx, ty in at:
+                    self.hit("goal_art_unscreened", {"names": [names[GOAL1], names[GOAL2]], "at": at},
+                             (min(tx // 20, self.w - 1), min(ty // 20, self.h - 1)), group=f"{names[GOAL1]}/{names[GOAL2]}")
+        if not usual:
+            for cell in respawns or [None]:
+                self.hit("goal_pos_ambiguous", {"at": at}, cell)
+
+    def payload_track(self, track):
+        """cell -> (name, turn) of every track that is one open path. The half on the end nearest a '1' is blue."""
+        pieces, seen = {}, set()
+        ones, twos = ([(x, y) for y, row in enumerate(self.rows) for x, ch in enumerate(row) if ch == code] for code in "12")
+
+        def near(cell):
+            return [n for n in ((cell[0] + dx, cell[1] + dy) for dx, dy in CAP_TURN) if n in track]
+
+        def distance(cell, spawns):
+            return min((abs(cell[0] - x) + abs(cell[1] - y) for x, y in spawns), default=0)
+
+        for start in sorted(track):
+            if start in seen:
+                continue
+            part, stack = {start}, [start]
+            while stack:
+                for cell in near(stack.pop()):
+                    if cell not in part:
+                        part.add(cell)
+                        stack.append(cell)
+            seen |= part
+            ends = [cell for cell in sorted(part) if len(near(cell)) == 1]
+            if len(ends) != 2 or any(len(near(cell)) > 2 for cell in part):
+                continue
+            # An end as near to a '1' as the other is the blue end when it is farther from the '2's.
+            path = [min(ends, key=lambda cell: (distance(cell, ones), -distance(cell, twos)))]
+            while len(path) < len(part):
+                path.append(next(cell for cell in near(path[-1]) if cell not in path[-2:]))
+            for k, (x, y) in enumerate(path):
+                ways = [(nx - x, ny - y) for nx, ny in near((x, y))]
+                if len(ways) == 1:
+                    pieces[x, y] = END_CAP, CAP_TURN[ways[0]]
+                else:
+                    shape, turn = track_shape(*(way in ways for way in ((0, -1), (0, 1), (-1, 0), (1, 0))))
+                    team = "blue" if k < len(path) - len(path) // 2 else "red"
+                    pieces[x, y] = f"payload_track_{shape}_{team}", turn
+        return pieces
+
+    def payload_item(self, x, y, piece):
+        if piece is None:
+            self.hit("payload", BROKEN_TRACK, (x, y))
+            return []
+        name, turn = piece
+        self.hit("payload", PAYLOAD, (x, y))
+        return self.item(x, y, "b", name, None, "track", moved(turn, 20 * x, 20 * y))
+
+    def metadata(self, layout):
+        """meta_t and meta_c come from the records' keys; every other layout issue about metadata is unknown."""
+        document, records = layout["metadata"], defaultdict(list)
+        for part in document if isinstance(document, list) else [document]:
+            if isinstance(part, dict) and isinstance(part.get("data"), list):
+                for record in part["data"]:
+                    if isinstance(record, dict) and type(record.get("x")) == int and type(record.get("y")) == int:
+                        records[record["x"], record["y"]].append(record)
+        for x, y in sorted(records, key=lambda cell: (cell[1], cell[0])):
+            if 0 <= x < self.w and 0 <= y < self.h and (x, y) not in self.ob:
+                for key, cause in METADATA_CAUSES.items():
+                    if any(key in record for record in records[x, y]):
+                        self.hit(cause, {"draw": "none", "key": key}, (x, y))
+        for issue in layout["issues"]:
+            if issue["kind"] != "unknown-metadata":
+                continue
+            cell = (issue["x"], issue["y"]) if "x" in issue else None
+            key = next((key for record in records.get(cell, ()) for key, value in record.items()
+                        if issue["reason"] == f"Unverified {self.mode} metadata {key}={value!r}"), None)
+            if key in METADATA_CAUSES:
+                continue
+            if key is None:  # about the document; a decision holds no coordinates
+                decision = {"metadata": "ignored", "reason": re.sub(r"\s*\([^()]*\)$", "", issue["reason"])}
+            else:
+                decision = {"metadata": "ignored", "key": key}
+            self.hit("unknown_metadata", decision, cell)
+
     # ---- the whole scene
 
     def floor(self):
@@ -670,7 +1053,7 @@ class _Builder:
         scene = self.scene
         scene["floor"] = self.floor()
         self.regressions(previous)
-        if scene["items"]:
+        if scene["items"] or self.left_out:
             self.hit("order_same_row", {"order": "west-to-east"})
         if any(ch in "01234" for line in scene["floor"] for ch in line):
             self.hit("checker_pm1", {"dark": "round(bg*242/255)"})
@@ -680,3 +1063,101 @@ class _Builder:
             self.hit("LS_zone_map", {"0": "LocationTheme", "k": "TileTheme{k}"})
             self.hit("LS_zone_colour", {"floor": "zone theme", "water": "zone tile set"})
         scene["names"] = sorted({item["name"] for item in scene["items"] if "fill" not in item})
+
+
+def placeables(data: GameData, index: dict) -> dict:
+    """Every name the scene rules can place, over all theme rows and codes, with its position.
+
+    cell: {"name", "m", "footprint"}: m moves from the cell's corner, footprint is the cells the art occupies.
+    absolute: {"name", "m", "sizes"}: m is in grid units; sizes are the grids of the locations.csv rows whose mode
+    (and, for goals, theme) puts the name there.
+    sizes: every grid size of maps.csv.
+    """
+    art, cell, absolute = _Art(index["names"]), set(), defaultdict(set)
+
+    def drawn(name):
+        return name in index["names"] and name not in index["empty"]
+
+    def place(name, offset=(0, 0), footprint=(1, 1), turn=0):
+        if drawn(name):
+            cell.add((name, tuple(moved(turn, *offset)), footprint))
+
+    def place_at(name, tx, ty, size):
+        if drawn(name):
+            absolute[name, (1, 0, 0, 1, tx, ty)].add(size)
+
+    for prefix in {row["TileSetPrefix"] for row in data.themes.values()}:
+        for code, base in data.tile_models.items():
+            if not base or base == "custom" or code in NOT_NAMED:
+                continue
+            if code in "WNESq":
+                _own, source, connected = art.connected(code, prefix, base)
+                for suffix, numbers in art.vocab(source, connected).items():
+                    if suffix in SUFFIXES:
+                        place(f"{source}{connected}_{suffix}_{numbers[0]}")
+            else:
+                place(art.mid(prefix, base)[0])
+        for piece in ("pole", "horizontal", "vertical"):
+            place(art.rope(prefix, piece)[0])
+    for name in CUSTOM.values():
+        place(name)
+    for shape, turns in TRACK_TURNS.items():
+        for turn in turns:
+            for name in (f"default_track_{shape}", f"payload_track_{shape}_blue", f"payload_track_{shape}_red"):
+                place(name, turn=turn)
+    for turn in CAP_TURN.values():
+        place(END_CAP, turn=turn)
+
+    for name in (SPAWN_TEAM, SPAWN_ENEMY, SPAWN_NEUTRAL, VOLLEYBALL):
+        place(name)
+    for name in (*TELEPORTS.values(), *SPRINGBOARDS.values(), HEALING):
+        place(name, NEXT_CELL, (2, 2))
+    for row in data.themes.values():
+        for rule in OBJECTIVES.values():
+            place(rule.art(row), rule.offset)
+    # Absolute art follows the events: 5v5 goal art is far taller than the 3v3 spots, and only its own modes use it.
+    for row in data.locations.values():
+        mode, rows = row["GameModeVariation"], data.maps.get(row["Map"])
+        theme = data.themes.get(row["LocationTheme"])
+        if not rows or theme is None:
+            continue
+        size = len(rows[0]), len(rows)
+        for column, tx, ty in GOAL_SPOTS.get(mode, ()):
+            place_at(theme.get(column) or "", tx, ty, size)
+        if mode == "BrawlBall5v5":
+            place_at(*CENTRE_BALL_5V5, size)
+        if mode == "BasketBrawl" and size == BASKET_SIZE:
+            for name, tx, ty in BASKET_COURT:
+                place_at(name, tx, ty, size)
+
+    return {
+        "cell": [{"name": name, "m": list(m), "footprint": list(footprint)} for name, m, footprint in sorted(cell)],
+        "absolute": [{"name": name, "m": list(m), "sizes": [list(size) for size in sorted(found)]}
+                     for (name, m), found in sorted(absolute.items())],
+        "sizes": [list(size) for size in sorted({(len(rows[0]), len(rows)) for key, rows in data.maps.items()
+                                                 if rows and not key.endswith("_TileThemeData")})],
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Write one event's scene, or every name the scene rules can place")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, help_text in (("scene", "One event's scene, registered or not"),
+                            ("placeables", "Every name the scene rules can place")):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--data", required=True, type=Path, help="Folder holding the game CSV tables")
+        command.add_argument("--library", required=True, type=Path, help="library.json of the decoded level.sc")
+        command.add_argument("--out", required=True, type=Path)
+        if name == "scene":
+            command.add_argument("--id", required=True, type=int, help="Event id")
+    args = parser.parse_args(argv)
+    data, index = GameData(args.data), library_index(json.loads(args.library.read_text(encoding="utf-8")))
+    if args.command == "scene":
+        result = build_scene(event_from_data(data, args.id), data, index)
+    else:
+        result = placeables(data, index)
+    args.out.write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

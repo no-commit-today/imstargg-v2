@@ -286,6 +286,13 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
 
 LOCATION_COLUMNS = ("Name Disabled TID LocationTheme GameModeVariation Map "
                     "TileTheme1 TileTheme2 TileTheme3 TileTheme4").split()
+VARIATION_COLUMNS = "Name Variation TeamCount TeamSize ModeHasSecondaryRespawnPoints".split()
+# (TeamCount, TeamSize) of the 70.648 modes that are not 2 teams of 3.
+TEAMS = {"Showdown": (10, 1), "DuoShowdown": (5, 2), "TrioShowdown": (4, 3), "LoadedShowdown": (10, 1),
+         "LoadedDuoShowdown": (5, 2), "LargeShowdown": (20, 1), "LargeShowdownDuo": (10, 2), "Takedown": (10, 1),
+         "Extraction": (10, 1), "DeathmatchFFA": (10, 1), "GunGame": (10, 1), "BossFight": (1, 3),
+         "RoboRumble": (1, 3), "TagTeam": (2, 1), "Deathmatch5v5": (2, 5), "BrawlBall5v5": (2, 5),
+         "GemGrab5v5": (2, 5), "Knockout5v5": (2, 5)}
 THEME_COLUMNS = ("Name TileSetPrefix Island MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
                  "MapPreviewSkyColorRed MapPreviewSkyColorGreen MapPreviewSkyColorBlue "
                  "MapPreviewGemGrabSpawnHoleExportName MapPreviewBallExportName MapPreviewGoal1ExportName "
@@ -347,10 +354,11 @@ def write_tables(directory, *, maps, locations, themes=None, tiles=None, variati
     _write_table(directory, "tiles", TILE_COLUMNS, [_tile_record(*tile) for tile in tiles])
     if variations is None:
         modes = list(dict.fromkeys(row.get("GameModeVariation", "") for row in locations))
-        variations = [{"Name": mode, "Variation": str(i),
+        variations = [{"Name": mode, "Variation": str(i), "TeamCount": str(TEAMS.get(mode, (2, 3))[0]),
+                       "TeamSize": str(TEAMS.get(mode, (2, 3))[1]),
                        "ModeHasSecondaryRespawnPoints": "TRUE" if mode == "AirHockey" else ""}
                       for i, mode in enumerate(modes)]
-    _write_table(directory, "game_mode_variations", ["Name", "Variation", "ModeHasSecondaryRespawnPoints"], variations)
+    _write_table(directory, "game_mode_variations", VARIATION_COLUMNS, variations)
     _write_table(directory, "map_spawn_points",
                  "Name Map Code Character InterestPoint CampPool SpawnAllCampPoints EventPool".split(),
                  [dict(zip("Name Map Code Character InterestPoint CampPool SpawnAllCampPoints".split(), row))

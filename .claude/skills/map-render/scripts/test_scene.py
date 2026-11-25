@@ -1,6 +1,8 @@
+import json
 import tempfile
 import unittest
 from collections import defaultdict
+from pathlib import Path
 
 import fixtures
 import scene
@@ -19,12 +21,15 @@ def every(prefix, base):
     return {f"{prefix}{base}_{suffix}_1" for suffix in SUFFIXES}
 
 
-def theme_row(name, prefix, bg=(100, 150, 200), island=""):
+def theme_row(name, prefix, bg=(100, 150, 200), island="", *, hole="", ball="", goal1="", goal2="", safe=""):
     return {"Name": name, "TileSetPrefix": prefix, "MapPreviewBGColorRed": str(bg[0]),
-            "MapPreviewBGColorGreen": str(bg[1]), "MapPreviewBGColorBlue": str(bg[2]), "Island": island}
+            "MapPreviewBGColorGreen": str(bg[1]), "MapPreviewBGColorBlue": str(bg[2]), "Island": island,
+            "MapPreviewGemGrabSpawnHoleExportName": hole, "MapPreviewBallExportName": ball,
+            "MapPreviewGoal1ExportName": goal1, "MapPreviewGoal2ExportName": goal2, "MapPreviewSafeExportName": safe}
 
 
-def make_data(folder, rows, prefix="", *, mode="GemGrab", metadata=None, themes=None, theme="Test", location=None,
+# Knockout: two teams and no objective, so a grid draws only what it spells.
+def make_data(folder, rows, prefix="", *, mode="Knockout", metadata=None, themes=None, theme="Test", location=None,
               maps=None, texts=None, tiles=None):
     themes = [theme_row(theme, prefix)] if themes is None else themes
     row = {"Name": "Test", "TID": "TID_TEST", "LocationTheme": theme, "GameModeVariation": mode, "Map": "Test",
@@ -35,10 +40,13 @@ def make_data(folder, rows, prefix="", *, mode="GemGrab", metadata=None, themes=
 
 
 def build(rows, prefix="", names=(), *, frames=None, empty=(), tinted=(), previous=None, alternative=None,
-          map_name="Test Map", mode_id=0, **kw):
+          map_name="Test Map", mode_id=0, own=True, **kw):
+    """own adds one unrelated name to every tile set in use, so a set of borrowed art is not a missing set."""
     with tempfile.TemporaryDirectory() as folder:
         data = make_data(folder, rows, prefix, **kw)
-    index = fixtures.library_index(names, frames=frames, empty=empty, tinted=tinted)
+    sets = {row["TileSetPrefix"] for row in data.themes.values()} - {""}
+    marks = {f"{tile_set}own_mark" for tile_set in sets} if own else set()
+    index = fixtures.library_index(set(names) | marks, frames=frames, empty=empty, tinted=tinted)
     result = scene.build_scene({"id": EVENT_ID, "modeId": mode_id, "mapName": map_name}, data, index,
                                previous=previous, alternative=alternative)
     return result
@@ -358,11 +366,6 @@ class NotDrawnTest(unittest.TestCase):
         self.assertEqual({tuple(h["decision"]["codes"]): (h["group"], h["cells"]) for h in result["hits"] if h["cause"] == "empty_art"},
                          {("È",): ("*", [[0, 0]]), ("V",): ("*", [[1, 0]])})
 
-    def test_objective_codes_are_left_to_the_object_rules(self):
-        result = build(rows=["1(8"], prefix="", names=set())
-        self.assertEqual((result["items"], result["blocked"]), ([], []))
-        self.assertNotIn("unknown_symbol", {h["cause"] for h in result["hits"]})
-
 
 class OutOfBoundsTest(unittest.TestCase):
     OB = {"data": [{"x": 1, "y": 0, "ob": True}, {"x": 2, "y": 0, "ob": True}]}
@@ -429,8 +432,6 @@ class OtherTerrainTest(unittest.TestCase):
         self.assertEqual(hit(result, "track_nonhub", "*")["cells"], [[0, 0], [1, 0], [0, 1]])
         hub = build(rows=["bb"], prefix="hub_", names=names)
         self.assertNotIn("track_nonhub", {h["cause"] for h in hub["hits"]})
-        payload = build(rows=["bb"], prefix="hub_", names=names, mode="Payload")
-        self.assertEqual(payload["items"], [])
 
     def test_large_showdown_zones_use_their_theme_prefix_and_floor(self):
         themes = [theme_row("Test", "a_", bg=(100, 150, 200)), theme_row("Zone", "b_", bg=(10, 20, 30))]
@@ -448,7 +449,7 @@ class OtherTerrainTest(unittest.TestCase):
     def test_a_scene_without_zones_has_one_palette_entry(self):
         result = build(rows=["."], prefix="p_", names=set(), themes=[theme_row("Test", "p_", bg=(255, 0, 17))])
         self.assertEqual(result["palette"], [{"theme": "Test", "prefix": "p_", "bg": [255, 0, 17], "dark": [242, 0, 16]}])
-        self.assertEqual((result["prefix"], result["theme"], result["mode"], result["map"]), ("p_", "Test", "GemGrab", "Test"))
+        self.assertEqual((result["prefix"], result["theme"], result["mode"], result["map"]), ("p_", "Test", "Knockout", "Test"))
         self.assertEqual((result["id"], result["name"], result["w"], result["h"], result["rows"]),
                          (EVENT_ID, "Test Map", 1, 1, ["."]))
         self.assertNotIn("LS_zone_map", {h["cause"] for h in result["hits"]})
@@ -592,12 +593,582 @@ class ServiceChecksTest(unittest.TestCase):
         # The shape board.py hands over: no locations.csv row, no service event.
         with tempfile.TemporaryDirectory() as folder:
             data = make_data(folder, ["."], prefix="hub_", theme="Hub")
-        layout = {"id": 0, "modeId": 0, "mode": "GemGrab", "map": "board", "environment": "Hub",
+        layout = {"id": 0, "modeId": 0, "mode": "Knockout", "map": "board", "environment": "Hub",
                   "rows": [".M.", "..."], "objects": [], "issues": [], "metadata": {}}
         result = scene.build_from_layout(layout, data, fixtures.library_index({"hub_wall1_mid_1"}))
         self.assertEqual((result["prefix"], result["name"], result["floor"], result["blocked"]),
                          ("hub_", None, ["000", "000"], []))
         self.assertEqual(result["names"], ["hub_wall1_mid_1"])
+
+
+def theme(**columns):
+    return theme_row("Test", "", **{"hole": "hub_spawn_hole", "ball": "icon_hud_brawl_ball", "goal1": "football_goal_red",
+                                    "goal2": "football_goal_blue", "safe": "minicity_heist_safe", **columns})
+
+
+THEME = theme()
+OBJECT_NAMES = ({f"teleport_{k}" for k in range(1, 5)}
+                | {f"springboard_{d}" for d in "up top_right right bottom_right down bottom_left left top_left".split()}
+                | {f"icon_hud_{n}" for n in "spawn_team spawn_enemy spawn_neutral bounty brawl_ball volleyball basketball".split()}
+                | {f"basketball_{part}_{team}" for part in ("line", "hoop") for team in ("blue", "red")}
+                | {f"payload_track_{shape}_{team}" for shape in ("straight", "corner") for team in ("blue", "red")}
+                | {"healing_tile", "icon_hotzone", "spawn_hole", "hub_spawn_hole", "heist_safe", "minicity_heist_safe",
+                   "football_goal_red", "football_goal_blue", "default_track_end_cap"})
+
+
+def build_objects(rows, *, names=OBJECT_NAMES, themes=None, **kw):
+    return build(rows=rows, names=names, themes=[THEME] if themes is None else themes, **kw)
+
+
+def grid_with(code, x, y, w=7, h=7):
+    rows = [["."] * w for _ in range(h)]
+    rows[y][x] = code
+    return ["".join(row) for row in rows]
+
+
+def put(w, h, cells):
+    rows = [["."] * w for _ in range(h)]
+    for (x, y), code in cells.items():
+        rows[y][x] = code
+    return ["".join(row) for row in rows]
+
+
+def placed(result, kinds=("object", "goal")):
+    return [(i["name"], i["m"][4:]) for i in result["items"] if i["kind"] in kinds]
+
+
+def only_object(result):
+    items = [i for i in result["items"] if i["kind"] in ("object", "goal")]
+    if len(items) != 1:
+        raise AssertionError(f"{len(items)} objects: {items}")
+    return items[0]
+
+
+def causes(result):
+    return {h["cause"] for h in result["hits"]} - {"order_same_row", "order_obj_tile", "checker_pm1"}
+
+
+GOAL_CELLS = {(10, 0): "7", (10, 32): "6"}  # the rows the 3v3 goals were measured with
+GOAL_CELLS_5V5 = {(10, 30): "6", (49, 30): "7"}
+
+
+class ObjectiveTest(unittest.TestCase):
+    def test_objective_positions(self):
+        cases = [("GemGrab", "hub_spawn_hole", (70, 90)), ("GemGrab5v5", "hub_spawn_hole", (70, 90)),
+                 ("KingOfHill", "icon_hotzone", (70, 78)), ("Bounty", "icon_hud_bounty", (60, 80)),
+                 ("Heist", "minicity_heist_safe", (60, 80)), ("PaintBall", "icon_hud_brawl_ball", (60, 80))]
+        for mode, name, (tx, ty) in cases:
+            with self.subTest(mode):
+                item = only_object(build_objects(grid_with("8", 3, 4), mode=mode))
+                self.assertEqual((item["name"], item["m"]), (name, [1, 0, 0, 1, tx, ty]))
+                self.assertEqual((item["kind"], item["x"], item["y"], item["code"]), ("object", 3, 4, "8"))
+
+    def test_the_ball_and_puck_sit_on_their_8(self):
+        puck = theme(ball="icon_hud_brawl_ball_airhockey")
+        for mode, row, name in (("BrawlBall", THEME, "icon_hud_brawl_ball"), ("BrawlBall5v5", THEME, "icon_hud_brawl_ball"),
+                                ("AirHockey", puck, "icon_hud_brawl_ball_airhockey")):
+            with self.subTest(mode):
+                result = build_objects(grid_with("8", 3, 4), mode=mode, themes=[row],
+                                       names=OBJECT_NAMES | {"icon_hud_brawl_ball_airhockey"})
+                self.assertEqual(placed(result, ("object",)), [(name, [60, 80])])
+
+    def test_empty_theme_columns_use_the_default_art(self):
+        bare = theme(hole="", ball="", safe="")
+        for mode, name in (("GemGrab", "spawn_hole"), ("BrawlBall", "icon_hud_brawl_ball"), ("Heist", "heist_safe")):
+            with self.subTest(mode):
+                result = build_objects(grid_with("8", 3, 4), mode=mode, themes=[bare])
+                self.assertEqual([name for name, _ in placed(result, ("object",))], [name])
+
+    def test_unscreened_objectives_record_what_they_drew(self):
+        cases = [("GemGrab5v5", "gem_5v5", {"name": "hub_spawn_hole", "offset": [10, 10]}),
+                 ("KingOfHill", "hotzone", {"name": "icon_hotzone", "offset": [10, -2]}),
+                 ("Heist", "heist_safe", {"name": "minicity_heist_safe", "offset": [0, 0], "frame": 0}),
+                 ("PaintBall", "paintball_ball", {"name": "icon_hud_brawl_ball", "offset": [0, 0]})]
+        for mode, cause, decision in cases:
+            with self.subTest(mode):
+                result = build_objects(grid_with("8", 3, 4), mode=mode)
+                found = hit(result, cause)
+                self.assertEqual((found["group"], found["decision"], found["cells"]), (mode, decision, [[3, 4]]))
+                self.assertEqual(causes(result), {cause})
+        for mode in ("GemGrab", "Bounty"):
+            self.assertEqual(causes(build_objects(grid_with("8", 3, 4), mode=mode)), set())
+
+    def test_maps_without_8_draw_the_objective_on_the_middle_cell(self):
+        cases = [("GemGrab", "no8:GemGrab", "hub_spawn_hole", [10, 10]), ("Bounty", "no8:Bounty", "icon_hud_bounty", [0, 0]),
+                 ("BrawlBall", "no8:BrawlBall", "icon_hud_brawl_ball", [0, 0]),
+                 ("AirHockey", "no8:BrawlBall", "icon_hud_brawl_ball", [0, 0])]
+        for mode, cause, name, offset in cases:
+            with self.subTest(mode):
+                result = build_objects(put(21, 33, {}), mode=mode)
+                self.assertEqual(placed(result, ("object",)), [(name, [200 + offset[0], 320 + offset[1]])])
+                found = hit(result, cause, mode)
+                self.assertEqual((found["decision"], found["cells"]),
+                                 ({"name": name, "offset": offset, "cell": "centre"}, [[10, 16]]))
+                other = build_objects(put(21, 33, {}), mode=mode, alternative=cause)
+                self.assertEqual(placed(other, ("object",)), [])
+                self.assertEqual(other["hits"], result["hits"])
+                self.assertNotIn(cause, causes(build_objects(put(21, 33, {(3, 4): "8"}), mode=mode)))
+
+    def test_5v5_without_8_has_a_centre_ball(self):
+        result = build_objects(put(60, 60, GOAL_CELLS_5V5), mode="BrawlBall5v5", themes=[theme(ball="icon_hud_pinball")])
+        self.assertEqual(placed(result, ("object",)), [("icon_hud_brawl_ball", [590, 590])])
+        found = hit(result, "ball_5v5")
+        self.assertEqual((found["group"], found["decision"], found["cells"]),
+                         ("BrawlBall5v5", {"name": "icon_hud_brawl_ball", "at": [590, 590]}, [[29, 29]]))
+        self.assertEqual(causes(result), {"ball_5v5"})
+
+    def test_volley_ball_is_on_the_middle_cell(self):
+        result = build_objects(put(21, 33, {}), mode="VolleyBrawl")
+        self.assertEqual(placed(result), [("icon_hud_volleyball", [200, 320])])
+        self.assertEqual(hit(result, "volley")["decision"], {"name": "icon_hud_volleyball", "offset": [0, 0], "cell": "centre"})
+
+    def test_theme_column_naming_a_missing_export_blocks_the_map(self):
+        cases = [("Heist", "8", dict(safe="nonexistent_safe"), "MapPreviewSafeExportName", "nonexistent_safe"),
+                 ("GemGrab", "8", dict(hole="no_hole"), "MapPreviewGemGrabSpawnHoleExportName", "no_hole"),
+                 ("BrawlBall", "8", dict(ball="no_ball"), "MapPreviewBallExportName", "no_ball"),
+                 ("PaintBall", "8", dict(ball=""), "MapPreviewBallExportName", "''"),
+                 ("BrawlBall", "8", dict(goal1="no_goal"), "MapPreviewGoal1ExportName", "no_goal"),
+                 ("BrawlBall5v5", "8", dict(goal2=""), "MapPreviewGoal2ExportName", "''")]
+        for mode, code, columns, column, value in cases:
+            with self.subTest(mode=mode, column=column):
+                result = build_objects(grid_with(code, 3, 4), mode=mode, themes=[theme(**columns)])
+                self.assertEqual([b["kind"] for b in result["blocked"]], ["missing-art"])
+                self.assertIn(column, result["blocked"][0]["reason"])
+                self.assertIn(value, result["blocked"][0]["reason"])
+
+    def test_a_fixed_name_missing_from_the_library_blocks_the_map(self):
+        result = build_objects(grid_with("8", 3, 4), mode="Bounty", names=OBJECT_NAMES - {"icon_hud_bounty"})
+        self.assertEqual([b["kind"] for b in result["blocked"]], ["missing-art"])
+        self.assertIn("icon_hud_bounty", result["blocked"][0]["reason"])
+
+    def test_a_tile_set_without_any_own_name_blocks_the_map(self):
+        result = build(rows=["M"], prefix="p_", names={"wall1_mid_1", "pp_wall1_mid_1"}, own=False)
+        self.assertEqual([b["kind"] for b in result["blocked"]], ["missing-art"])
+        self.assertIn("p_", result["blocked"][0]["reason"])
+        self.assertEqual(build(rows=["M"], prefix="p_", names={"wall1_mid_1", "p_crate_mid_1"}, own=False)["blocked"], [])
+        self.assertEqual(build(rows=["M"], prefix="", names={"wall1_mid_1"}, own=False)["blocked"], [])
+        themes = [theme_row("Test", "a_"), theme_row("Zone", "b_")]
+        zones = build(rows=["MM"], prefix="a_", names={"a_wall1_mid_1", "wall1_mid_1"}, themes=themes, own=False,
+                      mode="LargeShowdown", location={"TileTheme1": "Zone"}, maps={"Test_TileThemeData": ["01"]})
+        self.assertEqual([b["kind"] for b in zones["blocked"]], ["missing-art"])
+        self.assertIn("Zone", zones["blocked"][0]["reason"])
+
+
+class GoalTest(unittest.TestCase):
+    def test_3v3_and_5v5_goals(self):
+        for mode in ("BrawlBall", "AirHockey"):
+            result = build_objects(put(21, 33, {**GOAL_CELLS, (10, 16): "8"}), mode=mode)
+            self.assertEqual([i["kind"] for i in result["items"][-2:]], ["goal", "goal"])
+            self.assertEqual(placed(result, ("goal",)), [("football_goal_red", [120, 40]), ("football_goal_blue", [120, 600])])
+            self.assertEqual(causes(result), set())
+        result = build_objects(put(60, 60, {**GOAL_CELLS_5V5, (30, 30): "8"}), mode="BrawlBall5v5")
+        self.assertEqual(placed(result, ("goal",)), [("football_goal_blue", [260, 420]), ("football_goal_red", [920, 420])])
+        self.assertEqual(causes(result), set())
+
+    def test_goal_art_without_a_screen_is_recorded_by_its_names(self):
+        classic = [theme(goal1="goal_red", goal2="goal_blue")]
+        names = OBJECT_NAMES | {"goal_red", "goal_blue"}
+        result = build_objects(put(21, 33, {**GOAL_CELLS, (10, 16): "8"}), mode="BrawlBall", themes=classic, names=names)
+        found = hit(result, "goal_art_unscreened")
+        self.assertEqual((found["group"], found["decision"], found["cells"]),
+                         ("goal_red/goal_blue", {"names": ["goal_red", "goal_blue"], "at": [[120, 40], [120, 600]]},
+                          [[6, 2], [6, 30]]))
+        five = build_objects(put(60, 60, {**GOAL_CELLS_5V5, (30, 30): "8"}), mode="BrawlBall5v5", themes=classic, names=names)
+        self.assertEqual(causes(five), set())
+
+    def test_3v3_goal_rows_other_than_the_first_and_last_are_ambiguous(self):
+        result = build_objects(put(21, 33, {(10, 1): "7", (10, 31): "6", (10, 16): "8"}), mode="BrawlBall")
+        found = hit(result, "goal_pos_ambiguous")
+        self.assertEqual((found["group"], found["decision"], found["cells"]),
+                         (str(EVENT_ID), {"at": [[120, 40], [120, 600]]}, [[10, 1], [10, 31]]))
+
+    def test_5v5_goal_columns_other_than_10_and_49_are_ambiguous(self):
+        result = build_objects(put(60, 60, {(11, 30): "6", (48, 30): "7", (30, 30): "8"}), mode="BrawlBall5v5")
+        found = hit(result, "goal_pos_ambiguous")
+        self.assertEqual((found["group"], found["decision"], found["cells"]),
+                         (str(EVENT_ID), {"at": [[260, 420], [920, 420]]}, [[11, 30], [48, 30]]))
+
+    def test_basket_brawl_places_the_five_court_items(self):
+        result = build_objects(put(21, 33, {}), mode="BasketBrawl")
+        self.assertEqual(placed(result), [
+            ("basketball_line_blue", [0, 330]), ("basketball_hoop_blue", [20, 330]), ("icon_hud_basketball", [200, 330]),
+            ("basketball_hoop_red", [400, 330]), ("basketball_line_red", [420, 330])])
+        self.assertEqual({i["kind"] for i in result["items"]}, {"object"})
+        self.assertTrue(all(0 <= i["x"] < 21 and 0 <= i["y"] < 33 for i in result["items"]))
+        self.assertEqual(causes(result), set())
+
+    def test_basket_brawl_of_another_size_draws_nothing_and_is_recorded(self):
+        result = build_objects(put(17, 33, {}), mode="BasketBrawl")
+        self.assertEqual(placed(result), [])
+        self.assertEqual((hit(result, "mode_obj")["group"], hit(result, "mode_obj")["decision"]),
+                         ("BasketBrawl", {"draw": "none", "items": "basketball court"}))
+
+
+class MarkerTest(unittest.TestCase):
+    def test_team_spawns(self):
+        result = build_objects(["1.2"], mode="Deathmatch5v5")
+        self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0]), ("icon_hud_spawn_enemy", [40, 0])])
+        self.assertEqual(causes(result), set())
+
+    def test_showdown_draws_only_its_own_letter(self):
+        for mode, x in (("Showdown", 0), ("DuoShowdown", 1), ("TrioShowdown", 2)):
+            with self.subTest(mode):
+                result = build_objects(["123"], mode=mode)
+                self.assertEqual(placed(result), [("icon_hud_spawn_neutral", [20 * x, 0])])
+                self.assertEqual(causes(result), {"spawn_trio"} if mode == "TrioShowdown" else set())
+        found = hit(build_objects(["123"], mode="TrioShowdown"), "spawn_trio", "TrioShowdown")
+        self.assertEqual((found["decision"], found["cells"]),
+                         ({"name": "icon_hud_spawn_neutral", "offset": [0, 0], "codes": ["3"]}, [[0, 0], [1, 0], [2, 0]]))
+
+    def test_solo_and_pve_spawns(self):
+        for mode, x in (("DeathmatchFFA", 0), ("Takedown", 0), ("Extraction", 0), ("LoadedShowdown", 0),
+                        ("LargeShowdown", 0), ("LargeShowdownDuo", 1)):
+            with self.subTest(mode):
+                result = build_objects(["123"], mode=mode)
+                self.assertEqual(placed(result), [("icon_hud_spawn_neutral", [20 * x, 0])])
+                self.assertEqual(hit(result, "spawn_ffa", mode)["decision"],
+                                 {"name": "icon_hud_spawn_neutral", "offset": [0, 0], "codes": [str(x + 1)]})
+                self.assertEqual(causes(result), {"spawn_ffa"})
+        for mode in ("BigGame", "BossFight", "RoboRumble"):
+            with self.subTest(mode):
+                result = build_objects(["12"], mode=mode)
+                self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0])])
+                found = hit(result, "spawn_pve", mode)
+                self.assertEqual((found["decision"], found["cells"]), ({"draw": "none", "codes": ["2"]}, [[0, 0], [1, 0]]))
+                self.assertEqual(causes(result), {"spawn_pve"})
+        self.assertNotIn("spawn_ffa", causes(build_objects(["..."], mode="DeathmatchFFA")))
+
+    def test_a_mode_outside_the_spawn_rules_records_its_letters(self):
+        result = build_objects(["12"], mode="GunGame")
+        self.assertEqual(placed(result), [])
+        self.assertEqual({g for c, g in pairs(result) if c == "unknown_symbol"}, {"GunGame:1", "GunGame:2"})
+
+    def test_teleports_and_springboards_sit_on_the_next_cell(self):
+        for code, name in [*zip("cdef", (f"teleport_{k}" for k in range(1, 5))),
+                           *zip("KUHPLOGZ", (f"springboard_{d}" for d in "up top_right right bottom_right down "
+                                             "bottom_left left top_left".split()))]:
+            with self.subTest(code):
+                item = only_object(build_objects(grid_with(code, 3, 4)))
+                self.assertEqual((item["name"], item["m"], item["x"], item["y"]), (name, [1, 0, 0, 1, 80, 100], 3, 4))
+        for code, name, cause, group in (("c", "teleport_1", "teleport_cf", "*"), ("f", "teleport_4", "teleport_cf", "*"),
+                                         ("d", "teleport_2", "teleport_de", "d"), ("e", "teleport_3", "teleport_de", "e"),
+                                         ("P", "springboard_bottom_right", "springboard", "*")):
+            found = hit(build_objects(grid_with(code, 3, 4)), cause)
+            self.assertEqual((found["group"], found["decision"], found["cells"]),
+                             (group, {"code": code, "name": name, "offset": [20, 20]}, [[3, 4]]))
+
+    def test_the_teleport_alternative_swaps_d_and_e(self):
+        rows = ["c..", "d..", "e..", "f.."]
+        candidate, other = build_objects(rows), build_objects(rows, alternative="teleport_de")
+        self.assertEqual([n for n, _ in placed(candidate)], ["teleport_1", "teleport_2", "teleport_3", "teleport_4"])
+        self.assertEqual([n for n, _ in placed(other)], ["teleport_1", "teleport_3", "teleport_2", "teleport_4"])
+        self.assertEqual(other["hits"], candidate["hits"])
+
+    def test_healing_pad_sits_on_the_next_cell(self):
+        result = build_objects(grid_with("y", 3, 4))
+        self.assertEqual(placed(result), [("healing_tile", [80, 100])])
+        found = hit(result, "healing", "*")
+        self.assertEqual((found["decision"], found["cells"]), ({"name": "healing_tile", "offset": [20, 20]}, [[3, 4]]))
+
+    def test_rule_causes_win_over_unknown_symbol(self):
+        cases = [("Takedown", "4", "mode_obj"), ("Knockout", "(", "mode_obj"), ("Arena", "(", "mode_obj"),
+                 ("Arena", "!", "mode_obj"), ("Extraction", "g", "mode_obj"), ("Extraction", "8", "mode_obj"),
+                 ("RoboRumble", "5", "mode_obj"), ("Takedown", "8", "mode_obj"), ("LargeShowdown", "6", "mode_obj"),
+                 ("LargeShowdown", "7", "mode_obj"), ("Deathmatch5v5", "6", "respawn67_unscreened"),
+                 ("Deathmatch5v5", "7", "respawn67_unscreened"), ("PaintBall", "6", "respawn67_unscreened"),
+                 ("Showdown", "6", "sd6"), ("TrioShowdown", "6", "sd6"), ("TrioShowdown", "4", "box4_trio"),
+                 ("CTF", "8", "ctf"), ("Payload", "8", "payload")]
+        for mode, code, cause in cases:
+            with self.subTest(mode=mode, code=code):
+                result = build_objects(grid_with(code, 3, 4), mode=mode)
+                self.assertEqual(placed(result), [])
+                found = hit(result, cause)
+                self.assertEqual((found["group"], found["cells"]), (mode, [[3, 4]]))
+                self.assertEqual(causes(result), {cause})
+                if cause != "payload":
+                    self.assertEqual(found["decision"], {"draw": "none", "codes": [code]})
+        q = build_objects(grid_with("Q", 3, 4))
+        self.assertEqual((hit(q, "Q")["group"], hit(q, "Q")["decision"], causes(q)),
+                         (str(EVENT_ID), {"draw": "none", "codes": ["Q"]}, {"Q"}))
+
+    def test_confirmed_markers_draw_and_record_nothing(self):
+        for mode, code in (("Showdown", "4"), ("DuoShowdown", "4")):
+            result = build_objects(grid_with(code, 3, 4), mode=mode)
+            self.assertEqual((placed(result), causes(result)), ([], set()))
+
+    def test_ctf_and_mode_objects_draw_nothing_and_are_recorded(self):
+        result = build_objects(["8g", "58"], mode="Invasion")
+        self.assertEqual(placed(result), [])
+        self.assertEqual({tuple(h["decision"]["codes"]): h["cells"] for h in result["hits"] if h["cause"] == "mode_obj"},
+                         {("8",): [[0, 0], [1, 1]], ("g",): [[1, 0]], ("5",): [[0, 1]]})
+        ctf = build_objects(["8.8"], mode="CTF")
+        self.assertEqual((placed(ctf), hit(ctf, "ctf", "CTF")["cells"]), ([], [[0, 0], [2, 0]]))
+
+    def test_unknown_symbol_is_not_drawn_and_is_recorded(self):
+        result = build_objects(grid_with("~", 3, 4), mode="Heist")
+        self.assertEqual(placed(result), [])
+        found = hit(result, "unknown_symbol")
+        self.assertEqual((found["group"], found["decision"], found["cells"]),
+                         ("Heist:~", {"code": "~", "mode": "Heist", "draw": "none"}, [[3, 4]]))
+        for mode, code in (("Knockout", "3"), ("Knockout", "6"), ("Takedown", "~")):
+            other = build_objects(grid_with(code, 3, 4), mode=mode)
+            self.assertEqual(pairs(other) & {("unknown_symbol", f"{mode}:{code}")}, {("unknown_symbol", f"{mode}:{code}")})
+
+    def test_only_E_is_drawn_on_ob_cells(self):
+        codes = "1c8yK6Q~(5"
+        metadata = {"data": [{"x": x, "y": 0, "ob": True} for x in range(len(codes))] + [{"x": 0, "y": 0, "t": 1}]}
+        for mode in ("KingOfHill", "Arena", "TrioShowdown", "Payload"):
+            with self.subTest(mode):
+                result = build_objects([codes + "bb", "." * 12], mode=mode,
+                                       metadata={"data": metadata["data"] + [{"x": x, "y": 0, "ob": True} for x in (10, 11)]},
+                                       themes=[{**THEME, "Island": "true"}])
+                self.assertEqual({i["kind"] for i in result["items"]}, {"ocean"})
+                self.assertEqual(causes(result), {"ob_sea"})
+
+    def test_the_middle_of_the_map_is_left_alone_when_it_is_ob(self):
+        for mode in ("GemGrab", "VolleyBrawl"):
+            result = build_objects(put(5, 5, {}), mode=mode, metadata={"data": [{"x": 2, "y": 2, "ob": True}]},
+                                   themes=[{**THEME, "Island": "true"}])
+            self.assertEqual((placed(result), causes(result)), ([], {"ob_sea"}))
+
+    def test_metadata_t_and_c_are_recorded_from_their_keys(self):
+        t = build_objects(["...."], mode="TagTeam", metadata={"data": [{"x": 1, "y": 0, "t": 1}, {"x": 2, "y": 0, "t": 1}]})
+        self.assertEqual((hit(t, "meta_t", "*")["decision"], hit(t, "meta_t")["cells"], causes(t)),
+                         ({"draw": "none", "key": "t"}, [[1, 0], [2, 0]], {"meta_t"}))
+        c = build_objects(["...."], mode="PaintBall", metadata={"data": [{"x": 1, "y": 0, "c": 0}, {"x": 2, "y": 0, "c": 1}]})
+        self.assertEqual((hit(c, "meta_c")["group"], hit(c, "meta_c")["decision"], hit(c, "meta_c")["cells"], causes(c)),
+                         ("PaintBall", {"draw": "none", "key": "c"}, [[1, 0], [2, 0]], {"meta_c"}))
+        elsewhere = build_objects(["...."], mode="Knockout", metadata={"data": [{"x": 1, "y": 0, "c": 7, "t": "a=b"}]})
+        self.assertEqual(causes(elsewhere), {"meta_c", "meta_t"})
+
+    def test_other_metadata_is_unknown(self):
+        result = build_objects(["...."], metadata={"data": [{"x": 1, "y": 0, "t": 1, "zz": 5}, {"x": 9, "y": 0, "t": 1}],
+                                                   "extra": 1})
+        self.assertEqual({g for c, g in pairs(result) if c == "unknown_metadata"}, {str(EVENT_ID)})
+        decisions = [(h["decision"], h["cells"]) for h in result["hits"] if h["cause"] == "unknown_metadata"]
+        self.assertEqual(decisions, [({"metadata": "ignored", "reason": "Unexpected document property extra"}, []),
+                                     ({"metadata": "ignored", "key": "zz"}, [[1, 0]]),
+                                     ({"metadata": "ignored", "reason": "Invalid metadata coordinates"}, [])])
+        self.assertIn("meta_t", causes(result))
+
+
+class PayloadTest(unittest.TestCase):
+    # Two tracks of 5 and 4 cells; '1' is at the bottom, so each track's blue half is its lower end.
+    ROWS = [".2.....",
+            ".......",
+            ".b...bb",
+            ".b....b",
+            ".bb...b",
+            "..b....",
+            ".......",
+            "...1..8"]
+
+    def test_payload_halves_and_end_caps(self):
+        result = build_objects(self.ROWS, mode="Payload")
+        items = {(i["x"], i["y"]): (i["name"], i["m"]) for i in result["items"] if i["kind"] == "track"}
+        # ROT: 0 identity, 90 (0, 1, -1, 0, 20, 0), 180 (-1, 0, 0, -1, 20, 20), 270 (0, -1, 1, 0, 0, 20); the cap's
+        # neighbour is east at 0.
+        self.assertEqual(items, {
+            (1, 2): ("default_track_end_cap", [0, 1, -1, 0, 40, 40]),          # neighbour south
+            (1, 3): ("payload_track_straight_red", [0, 1, -1, 0, 40, 60]),
+            (1, 4): ("payload_track_corner_blue", [0, 1, -1, 0, 40, 80]),      # up and right; the middle of five
+            (2, 4): ("payload_track_corner_blue", [0, -1, 1, 0, 40, 100]),     # left and down
+            (2, 5): ("default_track_end_cap", [0, -1, 1, 0, 40, 120]),         # neighbour north
+            (5, 2): ("default_track_end_cap", [1, 0, 0, 1, 100, 40]),          # neighbour east
+            (6, 2): ("payload_track_corner_red", [0, -1, 1, 0, 120, 60]),      # left and down
+            (6, 3): ("payload_track_straight_blue", [0, 1, -1, 0, 140, 60]),
+            (6, 4): ("default_track_end_cap", [0, -1, 1, 0, 120, 100]),        # neighbour north
+        })
+        found = hit(result, "payload", "Payload")
+        self.assertEqual(found["decision"]["cart"], "none")
+        self.assertEqual(found["decision"]["middle"], "blue")
+        self.assertEqual(found["cells"], [[1, 2], [5, 2], [6, 2], [1, 3], [6, 3], [1, 4], [2, 4], [6, 4], [2, 5], [6, 7]])
+        self.assertEqual(causes(result), {"payload"})
+        self.assertEqual([i["name"] for i in result["items"] if i["kind"] == "object"],
+                         ["icon_hud_spawn_enemy", "icon_hud_spawn_team"])
+
+    def test_payload_track_is_drawn_in_row_order_with_the_terrain(self):
+        result = build_objects(["1.....", "bbb...", ".M...."], mode="Payload", names=OBJECT_NAMES | {"wall1_mid_1"})
+        self.assertEqual([i["kind"] for i in result["items"]], ["track", "track", "track", "tile", "object"])
+
+    def test_an_end_as_near_to_1_as_the_other_is_decided_by_2(self):
+        # Both ends are 3 from a '1'; the right one is nearer to the '2', so the blue half starts at the left one.
+        result = build_objects(["1..bbbb..1", "..........", ".........2"], mode="Payload")
+        names = [i["name"] for i in result["items"] if i["kind"] == "track"]
+        self.assertEqual(names, ["default_track_end_cap", "payload_track_straight_blue", "payload_track_straight_red",
+                                 "default_track_end_cap"])
+
+    def test_tracks_that_are_not_one_path_are_not_drawn(self):
+        for rows in (["b...", "...."], ["bbb.", "b.b.", "bbb."], [".b..", "bbb.", "...."]):
+            with self.subTest(rows=rows):
+                result = build_objects(rows, mode="Payload")
+                self.assertEqual((result["items"], result["blocked"]), ([], []))
+                self.assertEqual(hit(result, "payload")["decision"], {"draw": "none", "codes": ["b"], "track": "not one path"})
+                self.assertEqual(len(hit(result, "payload")["cells"]), sum(row.count("b") for row in rows))
+
+
+class ObjectOrderTest(unittest.TestCase):
+    ROWS = put(21, 33, {**GOAL_CELLS, (3, 5): "1", (3, 6): "M", (2, 2): "2", (10, 16): "8"})
+    NAMES = OBJECT_NAMES | {"wall1_mid_1"}
+
+    def test_objects_follow_all_tiles_and_goals_come_last(self):
+        result = build_objects(self.ROWS, mode="BrawlBall", names=self.NAMES)
+        self.assertEqual([i["name"] for i in result["items"]],
+                         ["wall1_mid_1", "icon_hud_spawn_enemy", "icon_hud_spawn_team", "icon_hud_brawl_ball",
+                          "football_goal_red", "football_goal_blue"])
+        found = hit(result, "order_obj_tile", "*")
+        self.assertEqual((found["decision"], found["cells"]), ({"objects": "after-tiles"}, []))
+        self.assertNotIn("order_obj_tile", {h["cause"] for h in build_objects(["M"], names=self.NAMES)["hits"]})
+
+    def test_the_order_alternative_mixes_objects_into_the_rows(self):
+        candidate = build_objects(self.ROWS, mode="BrawlBall", names=self.NAMES)
+        other = build_objects(self.ROWS, mode="BrawlBall", names=self.NAMES, alternative="order_obj_tile")
+        self.assertEqual([i["name"] for i in other["items"]],
+                         ["icon_hud_spawn_enemy", "icon_hud_spawn_team", "wall1_mid_1", "icon_hud_brawl_ball",
+                          "football_goal_red", "football_goal_blue"])
+        self.assertEqual((other["hits"], sorted(other["names"])), (candidate["hits"], candidate["names"]))
+
+    def test_scene_alternatives_are_the_rules_table_targets(self):
+        targets = {rule["alternative"]["scene"] for rule in load_rules().values()
+                   if rule["alternative"] and "scene" in rule["alternative"]}
+        self.assertEqual(scene.SCENE_ALTERNATIVES, targets)
+
+
+class FramesTest(unittest.TestCase):
+    def test_multiframe_items_use_the_chosen_frame(self):
+        result = build(rows=["oM"], names={"wall1_mid_1"}, frames={"bouncer_tile_mid_1": 20})
+        self.assertEqual(at(result, 0, 0)[0]["frame"], 6)
+        self.assertNotIn("frame", at(result, 1, 0)[0])
+        found = hit(result, "multiframe", "*")
+        self.assertEqual((found["decision"], found["cells"]), ({"name": "bouncer_tile_mid_1", "frame": 6}, [[0, 0]]))
+
+    def test_other_multiframe_names_use_frame_0(self):
+        result = build(rows=["w"], names=set(), frames={"speedup_tile": 3})
+        self.assertEqual(at(result, 0, 0)[0]["frame"], 0)
+        self.assertEqual(hit(result, "multiframe")["decision"], {"name": "speedup_tile", "frame": 0})
+
+    def test_the_safe_uses_frame_0_and_records_both_causes(self):
+        result = build_objects(grid_with("8", 3, 4), mode="Heist", frames={"minicity_heist_safe": 342})
+        self.assertEqual(only_object(result)["frame"], 0)
+        self.assertEqual(hit(result, "heist_safe")["decision"], {"name": "minicity_heist_safe", "offset": [0, 0], "frame": 0})
+        self.assertEqual(hit(result, "multiframe")["decision"], {"name": "minicity_heist_safe", "frame": 0})
+
+
+class EventFromDataTest(unittest.TestCase):
+    def test_event_from_data_builds_the_scene_of_an_unregistered_event(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = fixtures.game_data(folder, maps={"A": ["M"], "B": ["1"]}, themes=[THEME], texts={"T1": "Event One"},
+                                      locations=[{"Name": "a", "LocationTheme": "Test", "GameModeVariation": "Knockout", "Map": "A"},
+                                                 {"Name": "b", "TID": "T1", "LocationTheme": "Test", "GameModeVariation": "Bounty", "Map": "B"}])
+        self.assertEqual(scene.event_from_data(data, EVENT_ID + 1), {"id": EVENT_ID + 1, "modeId": 1, "mapName": "Event One"})
+        self.assertIsNone(scene.event_from_data(data, EVENT_ID)["mapName"])
+        result = scene.build_scene(scene.event_from_data(data, EVENT_ID + 1), data, fixtures.library_index(OBJECT_NAMES))
+        self.assertEqual((result["blocked"], result["name"], result["mode"]), ([], "Event One", "Bounty"))
+        with self.assertRaises(KeyError):
+            scene.event_from_data(data, EVENT_ID + 2)
+
+
+class PlaceablesTest(unittest.TestCase):
+    MAPS = {
+        "terrain": ["MYWNEaboS", "FNWWNaEbq", "wzxvBTXCI"], "gem": put(21, 33, {(10, 16): "8", (2, 2): "1", (4, 4): "c"}),
+        "gem_none": put(17, 33, {}), "bounty": put(21, 33, {(3, 3): "8", (5, 5): "d", (7, 7): "e", (9, 9): "f", (1, 1): "y"}),
+        "ball": put(21, 33, {**GOAL_CELLS, (10, 16): "8", (3, 3): "2"}), "ball_5v5": put(60, 60, GOAL_CELLS_5V5),
+        "basket": put(21, 33, {}), "basket_other": put(17, 33, {}), "hotzone": put(21, 33, {(3, 3): "8"}),
+        "heist": put(21, 33, {(3, 3): "8", **{(2 * k, 20): c for k, c in enumerate("KUHPLOGZ")}}),
+        "paint": put(21, 33, {(3, 3): "8"}), "volley": put(21, 33, {}), "payload": PayloadTest.ROWS, "sd": ["123"],
+        "ring": ["bbb", "b.b", "bbb"],
+        "no_mode": put(27, 39, {}), "x_TileThemeData": ["00"],
+    }
+    MODES = {"terrain": "Knockout", "ring": "Knockout", "gem": "GemGrab", "gem_none": "GemGrab", "bounty": "Bounty", "ball": "BrawlBall",
+             "ball_5v5": "BrawlBall5v5", "basket": "BasketBrawl", "basket_other": "BasketBrawl", "hotzone": "KingOfHill",
+             "heist": "Heist", "paint": "PaintBall", "volley": "VolleyBrawl", "payload": "Payload", "sd": "Showdown"}
+    THEMES = [THEME, theme_row("Prefixed", "p_", hole="p_hole", ball="p_ball", goal1="p_goal_red", goal2="p_goal_blue", safe="p_safe"),
+              theme_row("Elsewhere", "q_", hole="q_hole", ball="gone_ball", goal1="q_goal", goal2="", safe="")]
+    NAMES = (OBJECT_NAMES | {"p_hole", "p_ball", "p_goal_red", "p_goal_blue", "p_safe", "q_hole", "q_goal", "q_own"}
+             | {f"{base}_mid_1" for base in fixtures.MODELS.values()} | every("", "water_tile") | every("p_", "fence_tile")
+             | every("", "fence_tile") | {"p_water_tile_mid_2", "p_water_tile_mid_3", "p_wall1_mid_1", "p_wall1_mid_2"}
+             | {"p_rope_fence_pole", "p_rope_fence_horizontal"}
+             | {f"rope_fence_{piece}" for piece in ("pole", "horizontal", "vertical")}
+             | {"speedup_tile", "slowdown_tile", "poison_tile", "damage_tile", "default_track_straight", "default_track_corner"})
+
+    @classmethod
+    def setUpClass(cls):
+        locations = [{"Name": f"{theme}-{key}", "LocationTheme": theme, "GameModeVariation": mode, "Map": key}
+                     for theme in ("Test", "Prefixed") for key, mode in cls.MODES.items()]
+        with tempfile.TemporaryDirectory() as folder:
+            cls.data = fixtures.game_data(folder, maps=cls.MAPS, themes=cls.THEMES, locations=locations)
+        cls.index = fixtures.library_index(cls.NAMES, empty={"ice_tile_mid_1"})
+        cls.placeables = scene.placeables(cls.data, cls.index)
+
+    def scenes(self):
+        for event_id in self.data.locations:
+            yield scene.build_scene(scene.event_from_data(self.data, event_id), self.data, self.index)
+
+    def test_placeables_cover_every_name_the_rules_can_place(self):
+        cells = {(e["name"], tuple(e["m"])) for e in self.placeables["cell"]}
+        absolute = {(e["name"], tuple(e["m"])): e["sizes"] for e in self.placeables["absolute"]}
+        kinds = set()
+        for result in self.scenes():
+            for item in result["items"]:
+                a, b, c, d, tx, ty = item["m"]
+                kinds.add(item["kind"])
+                key = item["name"], (a, b, c, d, tx - 20 * item["x"], ty - 20 * item["y"])
+                if key not in cells:
+                    self.assertIn([result["w"], result["h"]], absolute.get((item["name"], tuple(item["m"])), []),
+                                  f"{item} in {result['map']}")
+        self.assertEqual(kinds, {"tile", "conn", "rope", "track", "custom", "object", "goal"})
+
+    def test_absolute_entries_carry_the_sizes_of_their_modes(self):
+        # q_goal belongs to a theme no goal event uses.
+        found = {(e["name"], *e["m"][4:]): e["sizes"] for e in self.placeables["absolute"]}
+        self.assertEqual(found, {
+            ("football_goal_red", 120, 40): [[21, 33]], ("football_goal_blue", 120, 600): [[21, 33]],
+            ("p_goal_red", 120, 40): [[21, 33]], ("p_goal_blue", 120, 600): [[21, 33]],
+            ("football_goal_blue", 260, 420): [[60, 60]], ("football_goal_red", 920, 420): [[60, 60]],
+            ("p_goal_blue", 260, 420): [[60, 60]], ("p_goal_red", 920, 420): [[60, 60]],
+            ("icon_hud_brawl_ball", 590, 590): [[60, 60]],
+            ("basketball_line_blue", 0, 330): [[21, 33]], ("basketball_hoop_blue", 20, 330): [[21, 33]],
+            ("icon_hud_basketball", 200, 330): [[21, 33]], ("basketball_hoop_red", 400, 330): [[21, 33]],
+            ("basketball_line_red", 420, 330): [[21, 33]]})
+
+    def test_cell_entries_name_only_what_the_rules_can_place(self):
+        entries = {(e["name"], tuple(e["m"][4:])): e["footprint"] for e in self.placeables["cell"]}
+        names = {name for name, _ in entries}
+        for name in ("teleport_1", "springboard_up", "healing_tile"):
+            self.assertEqual(entries[name, (20, 20)], [2, 2])
+        self.assertEqual(entries["hub_spawn_hole", (10, 10)], [1, 1])
+        self.assertEqual(entries["icon_hotzone", (10, -2)], [1, 1])
+        self.assertEqual(entries["q_hole", (10, 10)], [1, 1])  # a theme no event uses
+        self.assertIn("p_water_tile_mid_2", names)             # the lowest variant of the set
+        self.assertFalse(names & {"p_water_tile_mid_3", "p_wall1_mid_2", "gone_ball", "ice_tile_mid_1", "q_own"})
+        self.assertLessEqual(names, self.index["names"])
+        self.assertEqual(len([e for e in self.placeables["cell"] if e["name"] == "default_track_end_cap"]), 4)
+
+    def test_sizes_are_every_grid_size_but_the_zone_grids(self):
+        self.assertEqual(self.placeables["sizes"], [[3, 1], [3, 3], [7, 8], [9, 3], [17, 33], [21, 33], [27, 39], [60, 60]])
+
+    def test_nearest_water_suffixes_are_blob_suffixes(self):
+        self.assertEqual(scene.SUFFIXES, frozenset(SUFFIXES))
+        for suffix in SUFFIXES:
+            self.assertLessEqual(set(scene.nearest_suffixes(suffix)), scene.SUFFIXES)
+
+
+class CommandTest(unittest.TestCase):
+    def test_scene_and_placeables_commands_write_json(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            make_data(folder / "data", grid_with("8", 3, 4), mode="Bounty", themes=[THEME])
+            (folder / "library.json").write_text(json.dumps({
+                "exports": {"icon_hud_bounty": 1}, "shapes": {"1": [{"tex": 0, "v": [[0, 0, 0, 0]] * 3}]}, "movies": {},
+                "banks": [], "fe": [], "textFields": []}))
+            common = ["--data", str(folder / "data"), "--library", str(folder / "library.json")]
+            scene.main(["scene", *common, "--id", str(EVENT_ID), "--out", str(folder / "scene.json")])
+            scene.main(["placeables", *common, "--out", str(folder / "placeables.json")])
+            result = json.loads((folder / "scene.json").read_text())
+            self.assertEqual((result["id"], result["names"], result["blocked"]), (EVENT_ID, ["icon_hud_bounty"], []))
+            self.assertEqual(json.loads((folder / "placeables.json").read_text()),
+                             {"cell": [{"name": "icon_hud_bounty", "m": [1, 0, 0, 1, 0, 0], "footprint": [1, 1]}],
+                              "absolute": [], "sizes": [[7, 7]]})
 
 
 class HitsAndIndexTest(unittest.TestCase):
@@ -685,6 +1256,26 @@ class HitsAndIndexTest(unittest.TestCase):
             emitted |= {h["cause"] for h in build(**kw)["hits"]}
         self.assertEqual(emitted, scene.TERRAIN_CAUSES)
         self.assertLessEqual(scene.TERRAIN_CAUSES, set(load_rules()))
+
+    def test_every_emitted_object_cause_is_in_the_rules_table(self):
+        classic = [theme(goal1="goal_red", goal2="goal_blue")]
+        samples = [
+            dict(rows=["1c8yKdQ~"], mode="Heist", frames={"minicity_heist_safe": 342}),
+            dict(rows=["..."], mode="GemGrab"), dict(rows=["..."], mode="Bounty"), dict(rows=["8"], mode="GemGrab5v5"),
+            dict(rows=["6"], mode="BrawlBall", themes=classic, names=OBJECT_NAMES | {"goal_red", "goal_blue"}),
+            dict(rows=["."], mode="BrawlBall5v5"), dict(rows=["6"], mode="VolleyBrawl"), dict(rows=["8"], mode="KingOfHill"),
+            dict(rows=["8."], mode="PaintBall", metadata={"data": [{"x": 1, "y": 0, "c": 1, "t": 1, "zz": 1}]}),
+            dict(rows=["8"], mode="CTF"), dict(rows=["8bb"], mode="Payload"), dict(rows=["346"], mode="TrioShowdown"),
+            dict(rows=["14"], mode="Takedown"), dict(rows=["12"], mode="BossFight"),
+        ]
+        emitted = set()
+        for kw in samples:
+            emitted |= {h["cause"] for h in build_objects(**kw)["hits"]}
+        self.assertEqual(emitted - scene.TERRAIN_CAUSES, scene.OBJECT_CAUSES)
+        self.assertEqual(scene.OBJECT_CAUSES & scene.TERRAIN_CAUSES, set())
+        # The rest of the table: the renderer's causes, and the 5v5 goals (confirmed, no cell to review).
+        self.assertEqual(set(load_rules()) - scene.TERRAIN_CAUSES - scene.OBJECT_CAUSES,
+                         {"goal_5v5", "blend8", "clip_right", "clip_bottom", "ct_clamp"})
 
 
 if __name__ == "__main__":
