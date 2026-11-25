@@ -21,11 +21,13 @@ from unittest import mock
 
 import registered
 import upload_maps
-from upload_maps import (approvals_commit, cdn_hash, changed_files, committed_sha, linked_files, main, missing_files,
-                         plan_uploads, put_image, read_history, read_ids, record, verify_cdn)
+from upload_maps import (approvals_commit, cdn_hash, changed_files, committed_sha, committed_tree, linked_files, main,
+                         missing_files, plan_uploads, put_image, read_history, read_ids, record, verify_cdn)
 
 SCRIPTS = Path(__file__).resolve().parent
 APPROVED_SHA = "a" * 64  # the committed approvals file
+RULES_SHA, FORMAT_SHA, TREE = "d" * 64, "e" * 64, "f" * 40  # the committed rules, output format and skill folder
+COMMITTED = {"approvals": APPROVED_SHA, "rules": RULES_SHA, "outputFormat": FORMAT_SHA, "tree": TREE}
 COMMIT = "c" * 40
 CDN = "https://cdn.imstargg.com/event/map"
 NOW = datetime(2026, 11, 28, 20, 30, 5, tzinfo=timezone(timedelta(hours=9)))
@@ -63,6 +65,8 @@ def item(event_id, status="ready", **change):
 
 def manifest(*items, **change):
     return {"items": list(items), "provenance": {"gameVersion": "70.648"}, "approvals": {"sha256": APPROVED_SHA},
+            "rules": {"sha256": RULES_SHA}, "outputFormat": {"version": 1, "sha256": FORMAT_SHA},
+            "code": {"tree": TREE, "dirty": False},
             "checks": {"liveData": {"passed": True, "failures": []},
                        "screenRegression": {"passed": True, "screens": {}, "held": [{"screen": 15}], "skipped": False}}
             } | change
@@ -81,14 +85,14 @@ def http_error(code=500, body=b""):
 
 
 class PlanTest(unittest.TestCase):
-    def refusal(self, approved, *items, committed=APPROVED_SHA, **change):
+    def refusal(self, approved, *items, committed=COMMITTED, **change):
         with self.assertRaises(ValueError) as raised:
             plan_uploads(manifest(*items, **change), approved, committed)
         return str(raised.exception)
 
     def test_only_ready_maps_with_checks_and_committed_approvals_are_planned(self):
         items = [item(1), item(2), item(3), item(4, "review"), item(5, "blocked"), item(6, "waiting-data")]
-        self.assertEqual(plan_uploads(manifest(*items), [2, 1], APPROVED_SHA),
+        self.assertEqual(plan_uploads(manifest(*items), [2, 1], COMMITTED),
                          [(1, Path("event/map/1.webp")), (2, Path("event/map/2.webp"))])
         for event_id, status in ((4, "review"), (5, "blocked"), (6, "waiting-data")):
             with self.subTest(status):
@@ -115,24 +119,46 @@ class PlanTest(unittest.TestCase):
     def test_a_manifest_without_a_key_says_which(self):
         for key in ("items", "provenance", "approvals", "checks"):
             with self.subTest(key), self.assertRaisesRegex(ValueError, rf"\b{key}\b.* not in the manifest"):
-                plan_uploads(without(manifest(item(1)), key), [1], APPROVED_SHA)
+                plan_uploads(without(manifest(item(1)), key), [1], COMMITTED)
         for key in ("status", "file", "sha256", "blocked", "blockingHits"):
             with self.subTest(key):
                 self.assertRegex(self.refusal([1], without(item(1), key)), rf"(?m)^1: {key} is not in the manifest$")
         self.assertRegex(self.refusal([1], item(1), {"status": "ready"}), r"items\[1\]\.id is not in the manifest")
         for table in ([], None, {"items": None}):
             with self.subTest(table), self.assertRaisesRegex(ValueError, "items"):
-                plan_uploads(table, [1], APPROVED_SHA)
+                plan_uploads(table, [1], COMMITTED)
         self.assertRegex(self.refusal([1], item(1), provenance={}), r"provenance\.gameVersion is not in the manifest")
 
     def test_an_id_the_manifest_lists_twice_is_refused(self):
         self.assertRegex(self.refusal([1], item(1), item(1, sha256="0" * 64)), r"(?m)^1: .*manifest")
 
     def test_uncommitted_approvals_refuse_the_upload(self):
-        self.assertIn("approvals", self.refusal([1], item(1), committed="b" * 64))
+        self.assertIn("approvals", self.refusal([1], item(1), committed=COMMITTED | {"approvals": "b" * 64}))
         for change in ({"approvals": {}}, {"approvals": None}):
             with self.subTest(change):
                 self.assertIn("approvals", self.refusal([1], item(1), **change))
+
+    def test_the_run_must_be_drawn_by_the_committed_rules_format_and_code(self):
+        # A rules table, an output format or a script that is not the committed one may release or draw what nobody saw.
+        cases = {
+            "rules: the run did not use the committed rules": [
+                {"committed": COMMITTED | {"rules": "0" * 64}}, {"rules": {"sha256": "0" * 64}}],
+            "rules.sha256 is not in the manifest": [{"rules": None}, {"rules": {}}],
+            "outputFormat: the run did not use the committed output format": [
+                {"committed": COMMITTED | {"outputFormat": "0" * 64}}, {"outputFormat": {"version": 1, "sha256": "0"}}],
+            "outputFormat.sha256 is not in the manifest": [{"outputFormat": None}, {"outputFormat": {"version": 1}}],
+            "code: the run was drawn by other scripts than the committed ones": [
+                {"committed": COMMITTED | {"tree": "0" * 40}}, {"code": {"tree": "0" * 40, "dirty": False}},
+                {"code": {"tree": None, "dirty": True}}],
+            "code: the skill folder had uncommitted changes": [{"code": {"tree": TREE, "dirty": True}},
+                                                               {"code": {"tree": TREE, "dirty": None}}],
+            "code.tree is not in the manifest": [{"code": None}, {"code": {"dirty": False}}],
+        }
+        for reason, changes in cases.items():
+            for change in changes:
+                with self.subTest(reason, change=change):
+                    self.assertIn(reason, self.refusal([1], item(1), **change))
+        self.assertEqual(plan_uploads(manifest(item(1)), [1], COMMITTED), [(1, Path("event/map/1.webp"))])
 
     def test_checks_not_run_refuse(self):
         for check in ("liveData", "screenRegression"):
@@ -146,7 +172,7 @@ class PlanTest(unittest.TestCase):
                 self.assertIn("checks.screenRegression", message)
 
     def test_every_refusal_is_reported_at_once(self):
-        message = self.refusal([1, 4, 9], item(1), item(4, "review"), committed="b" * 64,
+        message = self.refusal([1, 4, 9], item(1), item(4, "review"), committed=COMMITTED | {"approvals": "b" * 64},
                                **checks(liveData={"passed": False}, screenRegression={"passed": None}))
         for reason in (r"^4: ", r"^9: ", "approvals", r"checks\.liveData", r"checks\.screenRegression"):
             self.assertRegex(message, rf"(?m){reason}")
@@ -208,6 +234,25 @@ class CommittedApprovalsTest(unittest.TestCase):
     def test_the_approvals_file_of_the_skill_is_the_one_that_is_compared(self):
         self.assertEqual(upload_maps.APPROVALS.parts[-2:], ("references", "approvals.json"))
         self.assertTrue(upload_maps.APPROVALS.is_file())
+
+    def test_the_tree_is_that_of_the_folder_at_head(self):
+        folder = self.repo / "skill"
+        self.commit(self.path, b"1")
+        self.assertEqual(committed_tree(folder), self.git("rev-parse", "HEAD:skill"))
+        (folder / "new.txt").write_text("not committed")
+        self.assertEqual(committed_tree(folder), self.git("rev-parse", "HEAD:skill"))
+        with tempfile.TemporaryDirectory() as plain, self.assertRaisesRegex(ValueError, "git has no committed"):
+            committed_tree(Path(plain))
+
+    def test_the_committed_state_is_of_the_skill_s_files_and_folder(self):
+        with mock.patch("upload_maps.committed_sha", lambda path: path.name), \
+                mock.patch("upload_maps.committed_tree", lambda folder: str(folder)):
+            self.assertEqual(upload_maps.committed_state(), {
+                "approvals": "approvals.json", "rules": "rules.json", "outputFormat": "output-format.json",
+                "tree": str(upload_maps.SKILL)})
+        self.assertEqual(upload_maps.SKILL, Path(upload_maps.__file__).resolve().parent.parent)
+        for path in (upload_maps.RULES, upload_maps.OUTPUT_FORMAT):
+            self.assertEqual((path.parent, path.is_file()), (upload_maps.REFERENCES, True))
 
 
 class FilesTest(unittest.TestCase):
@@ -409,7 +454,8 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(self.uploads(("n", "started"), ("n", "failed: not sent: x")), nothing)
         self.assertEqual(self.uploads(("n", "failed: not sent: x")), nothing)
         self.assertEqual(self.uploads(("a", "ok"), ("n", "started"), ("n", "failed: not sent: x")), (("upload", "a"), {"a"}, {"a"}))
-        self.assertEqual(self.uploads(("a", "ok"), ("n", "skipped: already in production"))[:2], (("upload", "a"), {"a"}))
+        # production held n when it was copied: n is what is there now, though it was not sent
+        self.assertEqual(self.uploads(("a", "ok"), ("n", "skipped: already in production"))[:2], (("upload", "n"), {"a"}))
 
     def test_a_later_attempt_that_did_not_go_out_does_not_clear_an_earlier_one(self):
         for earlier, confirmed in (("started", set()), ("ok", {"n"}), ("failed: sent, CDN unknown: x", set())):
@@ -434,6 +480,25 @@ class HistoryTest(unittest.TestCase):
         found = self.history(upload, ("rollback", 1, "o", "started"), ("rollback", 1, "o", "ok"))
         self.assertEqual((found.last, found.sent, found.confirmed), (("rollback", "o"), {"n"}, {"n"}))
         self.assertEqual(self.history(upload, ("rollback", 1, "o", "ok"), upload).last, ("upload", "n"))
+
+    def test_a_skipped_upload_is_what_a_rollback_goes_back_from(self):
+        # K: a and b went out, a was put back, b came back outside the tool and the next upload skipped it
+        k = self.history(("upload", 1, "a", "started"), ("upload", 1, "a", "ok"), ("upload", 1, "b", "started"),
+                         ("upload", 1, "b", "ok"), ("rollback", 1, "a", "ok"), ("upload", 1, "b", "skipped: already in production"))
+        self.assertEqual((k.last, k.refusal("a"), k.refusal("b")), (("upload", "b"), None, "사본이 새 그림과 같음"))
+        # L: a went out, then production held b when the next upload copied it
+        l = self.history(("upload", 1, "a", "ok"), ("upload", 1, "b", "skipped: already in production"))
+        self.assertEqual((l.last, l.refusal("a"), l.refusal("b")), (("upload", "b"), None, "사본이 새 그림과 같음"))
+
+    def test_a_result_that_did_not_go_out_takes_back_only_the_start_of_its_own_image(self):
+        # G: two runs started two images; the first one's result says it was not sent
+        g = self.uploads(("n1", "started"), ("n2", "started"), ("n1", "failed: not sent: x"))
+        self.assertEqual(g, (("upload", "n2"), {"n2"}, set()))
+        self.assertEqual(self.uploads(("n1", "started"), ("n2", "started"), ("n2", "failed: not sent: x")),
+                         (("upload", "n1"), {"n1"}, set()))
+        self.assertEqual(self.uploads(("n1", "started"), ("n2", "started"), ("n1", "failed: not sent: x"),
+                                      ("n2", "failed: not sent: x")), (("", ""), set(), set()))
+        self.assertEqual(self.uploads(("a", "ok"), ("n", "failed: not sent: x")), (("upload", "a"), {"a"}, {"a"}))
 
     def test_the_lines_of_other_events_do_not_count(self):
         found = self.history(("upload", 1, "a", "ok"), ("upload", 2, "b", "started"), ("rollback", 2, "c", "ok"),
@@ -464,7 +529,7 @@ class CommandCase(unittest.TestCase):
         self.copied, self.copy_failed = None, []
         self.put_errors, self.cdn = {}, {}
         self.free = 12 * 1024 ** 3
-        for name, fake in {"assets_root": lambda: self.assets, "committed_sha": lambda path: APPROVED_SHA,
+        for name, fake in {"assets_root": lambda: self.assets, "committed_state": lambda: dict(COMMITTED),
                            "approvals_commit": lambda path: COMMIT, "now": lambda: NOW, "snapshot": self.fake_snapshot,
                            "put_image": self.fake_put, "verify_cdn": self.fake_verify}.items():
             self.patch(f"upload_maps.{name}", fake)
@@ -697,16 +762,22 @@ class UploadTest(UploadCase):
                 self.assert_refused(self.upload(*case.get("ids", (1,)), table=case.get("table")), reason)
         self.assertEqual(self.calls, [])
 
-    def test_the_committed_approvals_are_compared(self):
-        with mock.patch("upload_maps.committed_sha", lambda path: {upload_maps.APPROVALS: "b" * 64}[path]):
-            self.assert_refused(self.upload(1), "approvals")
-        with mock.patch("upload_maps.committed_sha", side_effect=ValueError("approvals.json is not committed")):
+    def test_the_committed_state_is_compared(self):
+        for key, reason in (("approvals", "approvals"), ("rules", "rules"), ("outputFormat", "outputFormat"), ("tree", "code")):
+            with self.subTest(key), mock.patch("upload_maps.committed_state", lambda: COMMITTED | {key: "0"}):
+                self.assert_refused(self.upload(1), reason)
+        with mock.patch("upload_maps.committed_state", side_effect=ValueError("approvals.json is not committed")):
             self.assert_refused(self.upload(1), "not committed")
 
-    def test_approvals_committed_while_production_was_copied_upload_nothing(self):
-        with mock.patch("upload_maps.committed_sha", lambda path: "b" * 64 if self.calls else APPROVED_SHA):
-            self.assert_refused(self.upload(1), "approvals", "nothing was uploaded")
-        self.assertEqual([call[0] for call in self.calls], ["snapshot"])
+    def test_a_commit_while_production_was_copied_uploads_nothing(self):
+        for second, (key, reason) in enumerate((("approvals", "approvals"), ("rules", "rules"),
+                                                ("outputFormat", "outputFormat"), ("tree", "code"))):
+            with self.subTest(key):
+                self.calls = []  # each run copies production into a folder of its own second
+                with mock.patch("upload_maps.committed_state", lambda: COMMITTED | ({key: "0"} if self.calls else {})):
+                    self.assert_refused(self.upload(1, second=second), reason, "while production was copied",
+                                        "nothing was uploaded")
+                self.assertEqual([call[0] for call in self.calls], ["snapshot"])
 
     def test_an_unreadable_approved_file_exits_2_with_the_reason(self):
         self.assert_refused(self.upload(1, "abc"), "abc")
@@ -913,7 +984,7 @@ def snapshot(admin, out):
     images = {i: {"imageUrl": "https://cdn.imstargg.com/event/map/1.webp", "sha256": "0" * 64} for i in (1, 2, 3)}
     return {"items": [{"id": i} for i in images], "images": images, "failed": []}
 upload_maps.assets_root = lambda: Path(assets)
-upload_maps.committed_sha = lambda path: "a" * 64
+upload_maps.committed_state = lambda: {"approvals": "a" * 64, "rules": "d" * 64, "outputFormat": "e" * 64, "tree": "f" * 40}
 upload_maps.approvals_commit = lambda path: "c" * 40
 upload_maps.shutil.disk_usage = lambda path: types.SimpleNamespace(free=2 ** 40)
 upload_maps.snapshot, upload_maps.put_image = snapshot, put
@@ -1101,6 +1172,20 @@ class RollbackTest(CommandCase):
                 self.put_errors, self.cdn = {1: http_error()}, {1: other}
                 self.rollback(1)
                 self.assertRegex(self.results()[1], "^failed: sent, CDN has old image: ")
+
+    def test_a_dry_run_says_what_it_would_put_back_and_sends_nothing(self):
+        self.write_log(("upload", 1, sha(image(1)), "ok"), ("upload", 2, sha(old(2)), "ok"))
+        before = self.log.read_bytes()
+        code, out, err = self.rollback(1, 2, 3, 4, extra=("--dry-run",))
+        self.assertEqual(code, 2)
+        self.assertEqual(out, f"1\t{sha(old(1))}\ndry run: 1 to put back, 3 refused, nothing sent\n")
+        self.assertRegex(err, r"(?m)^2\t사본이 새 그림과 같음$")
+        self.assertRegex(err, r"(?m)^3\t이전 이미지 없음$")
+        self.assertRegex(err, r"(?m)^4\tthe copy could not save the image")
+        self.assertEqual((self.calls, self.log.read_bytes()), ([], before))
+        code, out, _ = self.rollback(1, extra=("--dry-run",))
+        self.assertEqual((code, out, self.calls), (0, f"1\t{sha(old(1))}\ndry run: 1 to put back, 0 refused, nothing sent\n", []))
+        self.assertEqual(self.log.read_bytes(), before)
 
     def test_nothing_to_put_back_exits_2(self):
         code, out, err = self.rollback(3)

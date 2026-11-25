@@ -1,8 +1,9 @@
 """Upload approved maps through the admin API, or put the images of an earlier production copy back.
 
 upload refuses the whole run unless every id the user approved is a ready map of the run, both checks passed and the run
-used the committed approvals. It saves what is in production before it changes anything, and sends nothing when that copy
-is not whole or not of production.
+was drawn with the committed approvals, rules, output format and scripts (the skill folder at HEAD, with nothing
+uncommitted). It saves what is in production before it changes anything, and sends nothing when that copy is not whole
+or not of production.
 
 Every change is two lines of log.jsonl: "started" before the image is sent, and then its result. Started without a result
 means the run was cut off: the image may or may not be in production. A failed result says what is known of the image
@@ -33,7 +34,8 @@ from environment import assets_root
 from registered import busted, error_text, snapshot
 from rules import REFERENCES
 
-APPROVALS = REFERENCES / "approvals.json"
+SKILL = REFERENCES.parent
+APPROVALS, RULES, OUTPUT_FORMAT = (REFERENCES / name for name in ("approvals.json", "rules.json", "output-format.json"))
 PRODUCTION = "https://cdn.imstargg.com/"
 CDN = PRODUCTION + "event/map/{id}.webp"
 CHECKS = ("liveData", "screenRegression")
@@ -70,6 +72,22 @@ def committed_sha(path: Path, run=subprocess.run) -> str:
     return hashlib.sha256(git_output(path, run, "show", f"HEAD:./{path.name}")).hexdigest()
 
 
+def committed_tree(folder: Path, run=subprocess.run) -> str:
+    """The git tree hash of the folder at HEAD; ValueError when git has none."""
+    try:
+        result = run(["git", "-C", str(folder), "rev-parse", "HEAD:./"], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        detail = getattr(error, "stderr", None) or b""
+        raise ValueError(f"git has no committed {folder}: {error} {detail.decode(errors='replace').strip()}") from error
+    return result.stdout.decode().strip()
+
+
+def committed_state() -> dict:
+    """What a run must have been drawn with: the HEAD sha256 of approvals, rules and output format, and the skill tree."""
+    return {"approvals": committed_sha(APPROVALS), "rules": committed_sha(RULES),
+            "outputFormat": committed_sha(OUTPUT_FORMAT), "tree": committed_tree(SKILL)}
+
+
 def approvals_commit(path: Path, run=subprocess.run) -> str:
     """The last commit that changed the file."""
     commit = git_output(path, run, "log", "-1", "--format=%H", "--", path.name).decode().strip()
@@ -94,16 +112,24 @@ def item_problems(event_id, item):
     return problems
 
 
-def run_problems(manifest, committed_approvals_sha):
-    """Why no map of the run may be uploaded."""
+def run_problems(manifest, committed):
+    """Why no map of the run may be uploaded; committed is committed_state()."""
     problems = []
     if not (manifest.get("provenance") or {}).get("gameVersion"):
         problems.append("provenance.gameVersion is not in the manifest")
-    approvals_sha = (manifest.get("approvals") or {}).get("sha256")
-    if not approvals_sha:
-        problems.append("approvals.sha256 is not in the manifest")
-    elif approvals_sha != committed_approvals_sha:
-        problems.append("approvals: the run did not use the committed approvals; commit them and make the maps again")
+    for key, what in (("approvals", "approvals"), ("rules", "rules"), ("outputFormat", "output format")):
+        found = (manifest.get(key) or {}).get("sha256")
+        if not found:
+            problems.append(f"{key}.sha256 is not in the manifest")
+        elif found != committed[key]:
+            problems.append(f"{key}: the run did not use the committed {what}; commit them and make the maps again")
+    code = manifest.get("code") or {}
+    if "tree" not in code:
+        problems.append("code.tree is not in the manifest")
+    elif code["tree"] != committed["tree"]:
+        problems.append("code: the run was drawn by other scripts than the committed ones; make the maps again")
+    if "tree" in code and code.get("dirty") is not False:
+        problems.append("code: the skill folder had uncommitted changes when the run was made; commit and make the maps again")
     checks = manifest.get("checks") or {}
     for name in CHECKS:
         if not checks.get(name):
@@ -113,7 +139,7 @@ def run_problems(manifest, committed_approvals_sha):
     return problems
 
 
-def plan_uploads(manifest: dict, approved: list[int], committed_approvals_sha: str) -> list[tuple[int, Path]]:
+def plan_uploads(manifest: dict, approved: list[int], committed: dict) -> list[tuple[int, Path]]:
     """[(id, relative file)] sorted by id; ValueError with every reason when anything stops the run."""
     if not isinstance(manifest, dict) or not isinstance(manifest.get("items"), list):
         raise ValueError("items is not in the manifest")
@@ -130,7 +156,7 @@ def plan_uploads(manifest: dict, approved: list[int], committed_approvals_sha: s
         if listed[event_id] > 1:
             refused.append(f"{event_id}: {listed[event_id]} times in the manifest")
         refused += item_problems(event_id, items[event_id])
-    refused += run_problems(manifest, committed_approvals_sha)
+    refused += run_problems(manifest, committed)
     if refused:
         raise ValueError("Refused, nothing was uploaded:\n" + "\n".join(refused))
     return [(event_id, Path(items[event_id]["file"])) for event_id in sorted(approved)]
@@ -327,31 +353,58 @@ def replace_images(action, admin, changes, source):
 
 
 @dataclass
+class Out:
+    """One image that went out or may have: an upload, a skipped upload (production held it) or a confirmed rollback."""
+    action: str
+    sha256: str
+    sent: bool = True  # whether upload sent or may have sent it
+    open: bool = False  # a started line without its result yet
+
+
+@dataclass
 class History:
     """What the log says of the images of one event.
 
-    last is the (action, sha256) that went out last: an upload that was or may have been sent, or a confirmed rollback.
+    last is the (action, sha256) that went out last: an upload that was or may have been sent, an upload that found the
+    image in production already, or a confirmed rollback. A "not sent" result takes back the open start of its own
+    image only, so lines of two runs that cross keep each other's starts.
     """
-    last: tuple = ("", "")
-    sent: set = field(default_factory=set)  # the sha256s upload sent or may have sent
-    confirmed: set = field(default_factory=set)  # those that upload found in production
-    undo: tuple = ()  # (last, sent) before the upload that is going on
+    out: list = field(default_factory=list)  # Out in log order
+    confirmed: set = field(default_factory=set)  # the sha256s that upload found in production
+
+    @property
+    def last(self):
+        return (self.out[-1].action, self.out[-1].sha256) if self.out else ("", "")
+
+    @property
+    def sent(self):
+        """The sha256s upload sent or may have sent."""
+        return {entry.sha256 for entry in self.out if entry.action == "upload" and entry.sent}
+
+    def take_start(self, sha):
+        """Remove the last open start of sha; whether there was one."""
+        for index in range(len(self.out) - 1, -1, -1):
+            if self.out[index].open and self.out[index].sha256 == sha:
+                del self.out[index]
+                return True
+        return False
 
     def add_upload(self, sha, result):
-        undo, self.undo = self.undo, ()
-        if result == "started":  # without a result the image may have gone out
-            self.undo = self.last, set(self.sent)
-        elif result.startswith("failed: not sent"):
-            if undo:
-                self.last, self.sent = undo
-            return
-        elif result.startswith("skipped"):  # it was in the production copy
+        if result.startswith("failed: not sent"):
+            self.take_start(sha)
+        elif result.startswith("skipped"):  # it was in the production copy: production holds it
             self.confirmed.add(sha)
-            return
-        elif result == "ok":
-            self.confirmed.add(sha)
-        self.last = "upload", sha
-        self.sent.add(sha)
+            self.out.append(Out("upload", sha, sent=False))
+        elif result == "started":  # without a result the image may have gone out
+            self.out.append(Out("upload", sha, open=True))
+        else:
+            self.take_start(sha)
+            if result == "ok":
+                self.confirmed.add(sha)
+            self.out.append(Out("upload", sha))
+
+    def add_rollback(self, sha):
+        self.out.append(Out("rollback", sha, sent=False))
 
     def refusal(self, sha):
         """Why the image must not be put back, or None."""
@@ -378,7 +431,7 @@ def read_history(log):
         if action == "upload":
             events[event_id].add_upload(sha, result)
         elif result == "ok":
-            events[event_id].last = action, sha
+            events[event_id].add_rollback(sha)
     return events
 
 
@@ -413,7 +466,7 @@ def copy_production(admin):
 def upload(args):
     """Upload the approved maps of a run; whether all of them are in production."""
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    plan = plan_uploads(manifest, read_ids(args.approved), committed_sha(APPROVALS))
+    plan = plan_uploads(manifest, read_ids(args.approved), committed_state())
     root = args.manifest.resolve().parent
     if linked := linked_files(plan, root):
         raise ValueError(f"files behind a symbolic link for ids: {id_list(linked)}")
@@ -432,8 +485,8 @@ def upload(args):
     unregistered = sorted({event_id for event_id, _ in plan} - {item["id"] for item in copy["items"]})
     if unregistered:
         raise ValueError(f"등록되지 않은 이벤트, nothing was uploaded: {id_list(unregistered)}")
-    if committed_sha(APPROVALS) != manifest["approvals"]["sha256"]:
-        raise ValueError("approvals were committed while production was copied; nothing was uploaded")
+    if changed := run_problems(manifest, committed_state()):
+        raise ValueError("The skill was committed while production was copied; nothing was uploaded:\n" + "\n".join(changed))
     source = {"run": str(root), "gameVersion": manifest["provenance"]["gameVersion"],
               "approvalsCommit": approvals_commit(APPROVALS), "snapshot": str(folder)}
     items = {item["id"]: item for item in manifest["items"]}
@@ -453,7 +506,7 @@ def rollback(args):
         raise ValueError(f"Duplicate ids: {id_list(duplicates)}")
     images = json.loads((folder / "registered.json").read_text(encoding="utf-8"))
     check_production(images.values())
-    events = read_history(upload_folder() / "log.jsonl")
+    events = read_history(assets_root() / "map-upload" / "log.jsonl")  # a dry run makes no folder either
     changes, unavailable = [], []
     for event_id in sorted(ids):
         saved = images.get(str(event_id))
@@ -471,6 +524,11 @@ def rollback(args):
             changes.append(Change(event_id, file, saved["sha256"], before))
     for line in unavailable:
         print(line, file=sys.stderr)
+    if args.dry_run:
+        for change in changes:
+            print(f"{change.id}\t{change.sha256}")
+        print(f"dry run: {len(changes)} to put back, {len(unavailable)} refused, nothing sent")
+        return not unavailable
     # What was drawn is not known here: the copy holds production as it was.
     source = {"run": None, "gameVersion": None, "approvalsCommit": None, "snapshot": str(folder)}
     failed = replace_images("rollback", args.admin.rstrip("/"), changes, source)
@@ -508,7 +566,9 @@ def main(argv=None):
     command.add_argument("--snapshot", required=True, type=Path,
                          help="folder of the copy to go back to: the snapshot of the first upload line in log.jsonl of "
                               "the image to undo")
-    command.add_argument("--ids", required=True, type=Path, help="one event id per line")
+    command.add_argument("--ids", required=True, type=Path, help="one event id per line: only the ids to put back")
+    command.add_argument("--dry-run", action="store_true",
+                         help="check the ids against the copy and the log and print what would be put back")
     command.set_defaults(command=rollback)
     for command in commands.choices.values():
         command.add_argument("--admin", default="http://localhost:8080")
