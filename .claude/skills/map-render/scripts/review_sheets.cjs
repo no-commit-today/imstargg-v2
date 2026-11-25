@@ -15,6 +15,8 @@ const THRESHOLD = 1.0; // mean difference (0..255) above which a cell of two dra
 const ZOOM = 3; // crop pixels per render pixel
 const CROP = 7; // most cells along a side of a crop, without the PAD around them
 const PAD = 1;
+const GAP = 3; // most cells between two cells of one crop
+const PIECES = 3; // most crops of a map
 const REPRESENTATIVES = 3; // maps of a card
 const WHOLE = 540; // largest height of the picture of a whole map
 const THUMB = 240; // height of a gallery picture
@@ -161,6 +163,28 @@ function onlyAt(scene, alternative, cells, what) {
 }
 
 // ---- crops
+
+// The cells in groups that are more than GAP cells apart, the largest first.
+function cellGroups(cells) {
+  const left = new Map(cells.map((cell) => [cellKey(cell), cell]));
+  const groups = [];
+  for (const cell of cells) {
+    if (!left.delete(cellKey(cell))) continue;
+    const group = [cell];
+    for (const [x, y] of group) { // grows while it is walked
+      for (let dy = -GAP - 1; dy <= GAP + 1; dy++) {
+        for (let dx = -GAP - 1; dx <= GAP + 1; dx++) {
+          const key = cellKey([x + dx, y + dy]);
+          if (!left.has(key)) continue;
+          group.push(left.get(key));
+          left.delete(key);
+        }
+      }
+    }
+    groups.push(group);
+  }
+  return groups.sort((a, b) => b.length - a.length);
+}
 
 // [x0, y0, x1, y1] in cells: the box of the cells and PAD cells around it. Cells further apart than CROP are cut to the
 // window that holds the most of their rim (cells beside a cell of the w×h grid that is not one of them): the middle of
@@ -371,35 +395,37 @@ function choose(card, found, shown, screenIds, names) {
   return [...first, ...ranked.filter((id) => !first.includes(id))].slice(0, REPRESENTATIVES);
 }
 
-// The pictures of a card on one map: {item, panels, blocked, size, path}.
+// The pictures of a card on one map: {item, pieces: [{panels, size, path}], blocked}, one piece per group of cells, the
+// whole map when there are no cells.
 async function pictureMap(drawing, card, number, item, { focus, marks }, screens) {
   const scene = drawing.scene(item);
   const { margin, image: [W, H] } = fieldBox(drawing.format, scene.w, scene.h);
-  const area = { left: 0, top: 0, width: W, height: H };
-  if (focus.length) {
-    const [x0, y0, x1, y1] = cropBox(focus, scene.w, scene.h);
-    area.left = Math.max(0, margin.left + x0 * UNIT);
-    area.top = Math.max(0, margin.top + y0 * UNIT);
-    area.width = Math.min(W, margin.left + x1 * UNIT) - area.left;
-    area.height = Math.min(H, margin.top + y1 * UNIT) - area.top;
-  }
-  const scale = focus.length ? ZOOM : Math.min(1, WHOLE / H);
-  const [width, height] = [Math.round(area.width * scale), Math.round(area.height * scale)];
-  const name = (kind) => `card-${number}-${item.id}-${kind}.webp`;
-  const saveCanvas = (kind, canvas) => drawing.save(name(kind),
-    drawing.raw(toRGBA8(canvas), W, H).extract(area).resize(width, height, { fit: 'fill', kernel: focus.length ? 'nearest' : 'lanczos3' }), { lossless: true });
-
-  const panels = [{ kind: 'candidate', label: '후보', image: await saveCanvas('candidate', drawing.draw(scene)) }];
   const other = drawing.alternative(card, item, scene, hitCells(item.hits, card.keys));
-  if (other) panels.push({ kind: 'alternative', label: '대안', image: await saveCanvas('alternative', other.canvas) });
-  const box = [area.left - margin.left, area.top - margin.top, area.left + area.width - margin.left, area.top + area.height - margin.top].map((px) => px / UNIT);
-  for (const { entry, image } of screens.filter((screen) => screen.image && screen.entry.event === item.id)) {
-    const piece = drawing.raw(screenPiece(image, entry.calib, box, width, height), width, height);
-    panels.push({ kind: 'screen', label: `화면 ${entry.screen}`, image: await drawing.save(name(`screen${entry.screen}`), piece, { lossless: true }) });
+  const drawings = [{ kind: 'candidate', label: '후보', rgba: toRGBA8(drawing.draw(scene)) }];
+  if (other) drawings.push({ kind: 'alternative', label: '대안', rgba: toRGBA8(other.canvas) });
+  const areas = cellGroups(focus).slice(0, PIECES).map((cells) => {
+    const [x0, y0, x1, y1] = cropBox(cells, scene.w, scene.h);
+    const [left, top] = [Math.max(0, margin.left + x0 * UNIT), Math.max(0, margin.top + y0 * UNIT)];
+    return { left, top, width: Math.min(W, margin.left + x1 * UNIT) - left, height: Math.min(H, margin.top + y1 * UNIT) - top };
+  });
+  const pieces = [];
+  for (const [index, area] of (areas.length ? areas : [{ left: 0, top: 0, width: W, height: H }]).entries()) {
+    const scale = areas.length ? ZOOM : Math.min(1, WHOLE / H);
+    const [width, height] = [Math.round(area.width * scale), Math.round(area.height * scale)];
+    const save = (kind, pipeline) => drawing.save(`card-${number}-${item.id}-${index + 1}-${kind}.webp`, pipeline, { lossless: true });
+    const panels = [];
+    for (const { kind, label, rgba } of drawings) {
+      const picked = drawing.raw(rgba, W, H).extract(area).resize(width, height, { fit: 'fill', kernel: areas.length ? 'nearest' : 'lanczos3' });
+      panels.push({ kind, label, image: await save(kind, picked) });
+    }
+    const box = [area.left - margin.left, area.top - margin.top, area.left + area.width - margin.left, area.top + area.height - margin.top].map((px) => px / UNIT);
+    for (const { entry, image } of screens.filter((screen) => screen.image && screen.entry.event === item.id)) {
+      const piece = drawing.raw(screenPiece(image, entry.calib, box, width, height), width, height);
+      panels.push({ kind: 'screen', label: `화면 ${entry.screen}`, image: await save(`screen${entry.screen}`, piece) });
+    }
+    pieces.push({ panels, size: [area.width, area.height], path: outline(marks, area, margin) });
   }
-  return {
-    item, panels, blocked: card.alternativesBlocked[item.id] ?? null, size: [area.width, area.height], path: outline(marks, area, margin),
-  };
+  return { item, pieces, blocked: card.alternativesBlocked[item.id] ?? null };
 }
 
 // Every listed screen as {entry, image, problem}.
@@ -487,6 +513,7 @@ const html = (strings, ...values) => new Markup(strings.reduce((text, part, k) =
 const picture = ({ src, width, height }) => html`<img loading="lazy" src="${src}" width="${width}" height="${height}" alt="">`;
 const groupName = (group) => (group === '*' ? '' : group === 'default' ? '기본' : group);
 const title = ({ id, name }) => `${id} ${name ?? ''}`.trim();
+const linked = (link, content) => (link ? html`<a href="${link}">${content}</a>` : content);
 
 const STYLE = `
 :root{color-scheme:light;--line:#d9dde3;--soft:#f4f6f8;--text:#1b1f24;--dim:#667080;--mark:#c2185b}
@@ -506,6 +533,8 @@ thead th,.dim{color:var(--dim)}td.number{text-align:right}
 .facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0}
 code{font:12px/1.4 ui-monospace,monospace;word-break:break-all}
 figure{margin:12px 0 0}figcaption{margin-bottom:4px}
+.maps{display:flex;flex-wrap:wrap;gap:0 32px}
+.pieces{display:flex;flex-wrap:wrap;gap:12px 24px}
 .panels{display:flex;flex-wrap:wrap;gap:12px}
 .panel span{display:block;font-size:12px;color:var(--dim)}
 .shot{position:relative;display:inline-block;background:repeating-conic-gradient(#8b929c 0 25%,#9aa1ab 0 50%) 0 0/16px 16px}
@@ -543,10 +572,11 @@ function cardMarkup({ card, number, stats, maps }, names) {
 <div>후보: ${card.candidate}</div>${card.alternativeDescription && html`<div>대안: ${card.alternativeDescription}</div>`}
 ${card.parts.length === 1 ? html`<code>${JSON.stringify(card.decision)}</code>` : html`<table><thead><tr><th>기호</th><th>맵</th><th>결정</th></tr></thead><tbody>${card.parts.map((part) => html`
 <tr><td>${letter(part)}</td><td>${part.maps.length}</td><td><code>${JSON.stringify(part.decision)}</code>${part.approved && ' 승인됨'}</td></tr>`)}</tbody></table>`}
-${maps.length ? maps.map(({ item, panels, blocked: reasons, size, path: line, link }) => html`
-<figure class="map" data-id="${item.id}"><figcaption><a href="${link}">${title(item)}</a> <span class="dim">${item.mode} · ${item.theme}</span></figcaption><div class="panels">${panels.map(({ kind, label, image }) => html`
-<div class="panel" data-kind="${kind}"><div class="shot">${picture(image)}${line && html`<svg viewBox="0 0 ${size[0]} ${size[1]}" preserveAspectRatio="none"><path d="${line}"/></svg>`}</div><span>${label}</span></div>`)}${reasons && html`
-<div class="panel"><span class="warn">대안을 그릴 수 없음: ${reasons.join(', ')}</span></div>`}</div></figure>`) : html`<p class="dim">바뀐 맵 없음</p>`}
+${maps.length ? html`<div class="maps">${maps.map(({ item, pieces, blocked: reasons, link }) => html`
+<figure class="map" data-id="${item.id}"><figcaption>${linked(link, title(item))} <span class="dim">${item.mode} · ${item.theme}</span></figcaption><div class="pieces">${pieces.map(({ panels, size, path: line }) => html`
+<div class="panels">${panels.map(({ kind, label, image }) => html`
+<div class="panel" data-kind="${kind}"><div class="shot">${picture(image)}${line && html`<svg viewBox="0 0 ${size[0]} ${size[1]}" preserveAspectRatio="none"><path d="${line}"/></svg>`}</div><span>${label}</span></div>`)}</div>`)}${reasons && html`
+<div class="warn">대안을 그릴 수 없음: ${reasons.join(', ')}</div>`}</div></figure>`)}</div>` : html`<p class="dim">바뀐 맵 없음</p>`}
 <details><summary>근거</summary><p>${card.basis}</p><p>푸는 화면: ${card.resolveBy}</p></details>
 <details><summary>맵 목록</summary><ul class="list">${card.maps.map((id) => html`<li>${title({ id, name: names.get(id) })}</li>`)}</ul></details>
 </article>`;
@@ -575,7 +605,7 @@ ${result?.worst?.length > 0 && html`<details><summary>차이가 큰 칸</summary
 </article>`;
 }
 
-function pageMarkup({ summary, version, run, cards, screens, gallery, undrawn, waiting, requests, names, labels }) {
+function pageMarkup({ summary, version, run, cards, screens, gallery, undrawn, waiting, requests, names, labels, fullOf }) {
   const { statuses, blockedMaps: held } = summary;
   const isGlobal = ({ card }) => card.tier === 'global';
   const labelsOf = (keys) => [...new Set(keys.map((key) => labels.get(key)))];
@@ -586,16 +616,16 @@ function pageMarkup({ summary, version, run, cards, screens, gallery, undrawn, w
 ${summary.changedSince.map((what) => html`<div class="warn">${{ rules: '규칙 표가', approvals: '승인 파일이' }[what]} 이 실행 뒤에 바뀜</div>`)}
 <nav><a href="#global">전역 원인</a><a href="#causes">원인 묶음</a><a href="#screens">화면 대조</a><a href="#gallery">갤러리</a><a href="#blocked">막힌 맵</a><a href="#requests">촬영 요청</a></nav>
 <div class="counts"><table><tbody>${Object.entries(statuses).map(([status, count]) => html`<tr><th>${STATUSES[status]}</th><td>${count}</td></tr>`)}</tbody></table>
-<table><thead><tr><th>막힌 맵</th><th></th></tr></thead><tbody><tr><th>요소 층 모름</th><td>${held.unknown}</td></tr><tr><th>+ 추론(화면 없음)</th><td>${held.inferredNoScreen}</td></tr><tr><th>+ 전역</th><td>${held.global}</td></tr></tbody></table>
+<table><thead><tr><th>승인이 필요한 맵</th><th></th></tr></thead><tbody><tr><th>요소 층 모름만</th><td>${held.unknown}</td></tr><tr><th>+ 추론(화면 없음)</th><td>${held.inferredNoScreen}</td></tr><tr><th>+ 전역</th><td>${held.global}</td></tr></tbody></table>
 <table><thead><tr><th>카드</th><th></th></tr></thead><tbody><tr><th>승인할 것</th><td>${summary.cards.toApprove}</td></tr><tr><th>승인됨</th><td>${summary.cards.approved}</td></tr><tr><th>막지 않음</th><td>${summary.cards.notBlocking}</td></tr></tbody></table></div></header>
 <section id="global"><h2>전역 원인</h2>${cardsMarkup(cards.filter(isGlobal), names)}</section>
 <section id="causes"><h2>원인 묶음</h2>${cardsMarkup(cards.filter((entry) => !isGlobal(entry)), names)}</section>
 <section id="screens"><h2>화면 대조</h2>${screens.map(screenMarkup)}</section>
-<section id="gallery"><h2>갤러리</h2>${gallery.map(({ group, maps }) => html`<h4>${groupName(group)} ${maps.length}</h4><div class="gallery">${maps.map(({ id, name, status, change, image, link }) => html`
-<figure data-id="${id}" data-change="${change}" data-status="${status}"><a class="shot" href="${link}">${picture(image)}</a><figcaption>${title({ id, name })}<br><span class="dim">${STATUSES[status]} · ${CHANGES[change]}</span></figcaption></figure>`)}</div>`)}</section>
+<section id="gallery"><h2>갤러리</h2>${gallery.length === 0 && html`<p class="dim">${summary.changedOnly ? '바뀐 맵 없음' : '없음'}</p>`}${gallery.map(({ group, maps }) => html`<h4>${groupName(group)} ${maps.length}</h4><div class="gallery">${maps.map(({ id, name, status, change, image, link }) => html`
+<figure data-id="${id}" data-change="${change}" data-status="${status}">${linked(link, html`<div class="shot">${picture(image)}</div>`)}<figcaption>${title({ id, name })}<br><span class="dim">${STATUSES[status]} · ${CHANGES[change]}</span></figcaption></figure>`)}</div>`)}</section>
 <section id="blocked"><h2>막힌 맵</h2>${undrawn.length ? html`<table><thead><tr><th>맵</th><th>까닭</th><th></th></tr></thead><tbody>${undrawn.map((item) => html`
-<tr><td>${title(item)}</td><td>${item.blocked.map(({ kind, reason }) => html`<div>${kind}: ${reason}</div>`)}</td><td>${item.kept && STATUSES.kept}</td></tr>`)}</tbody></table>` : html`<p class="dim">없음</p>`}
-<h4>데이터 대기 ${waiting.length}</h4><ul class="list">${waiting.map((item) => html`<li>${title(item)}${item.kept && ` (${STATUSES.kept})`}${item.blocked.map(({ kind, reason }) => ` ${kind}: ${reason}`)}</li>`)}</ul></section>
+<tr><td>${linked(fullOf(item), title(item))}</td><td>${item.blocked.map(({ kind, reason }) => html`<div>${kind}: ${reason}</div>`)}</td><td>${item.kept && STATUSES.kept}</td></tr>`)}</tbody></table>` : html`<p class="dim">없음</p>`}
+<h4>데이터 대기 ${waiting.length}</h4><ul class="list">${waiting.map((item) => html`<li>${linked(fullOf(item), title(item))}${item.kept && ` (${STATUSES.kept})`}${item.blocked.map(({ kind, reason }) => ` ${kind}: ${reason}`)}</li>`)}</ul></section>
 <section id="requests"><h2>촬영 요청</h2>
 ${summary.requests.source === 'manifest' && html`<p class="warn">활성 장면이 없는 실행이라 이 실행의 활성 맵에서만 골랐음</p>`}
 ${summary.requests.blocked > 0 && html`<p class="dim">막힌 활성 이벤트 ${summary.requests.blocked}개 제외</p>`}${summary.requests.failed > 0 && html`<p class="dim">장면을 만들지 못한 활성 이벤트 ${summary.requests.failed}개 제외</p>`}
@@ -608,12 +638,23 @@ ${uncovered.length > 0 && html`<details><summary>활성 맵이 없는 원인 ${u
 
 // ---- review
 
+// Copies the image each item has, drawn or kept, to OUT/full; id -> its path from OUT.
+function copyImages(run, out, items) {
+  fs.mkdirSync(path.join(out, 'full'));
+  return new Map(items.map(({ id, file, kept }) => {
+    const link = `full/${id}.webp`;
+    fs.copyFileSync(path.join(run, file ?? kept), path.join(out, link), fs.constants.COPYFILE_FICLONE);
+    return [id, link];
+  }));
+}
+
 function tally(values, names) {
   return Object.fromEntries(names.map((name) => [name, values.filter((value) => value === name).length]));
 }
 
-// Writes OUT/index.html, img/, approvals-draft.json, screenshot-requests.json and summary.json; returns the summary.
-async function review({ run, registered: snapshot, out, library, atlas, screens: screensFile, assets = assetsRoot(), changedOnly = false, references = REFERENCES }) {
+// Writes OUT/index.html, img/, approvals-draft.json, screenshot-requests.json and summary.json, and full/ with a copy of the
+// images the page shows unless full is false; returns the summary.
+async function review({ run, registered: snapshot, out, library, atlas, screens: screensFile, assets = assetsRoot(), changedOnly = false, full = true, references = REFERENCES }) {
   const sharp = require('./sharp.cjs');
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error(`Output folder is not empty: ${out}`);
   const manifest = readJson(run, 'manifest.json');
@@ -633,8 +674,9 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
   const items = new Map(manifest.items.map((item) => [item.id, item]));
   const drawn = manifest.items.filter(({ file }) => file);
   const names = new Map(manifest.items.map(({ id, name }) => [id, name]));
-  const linkTo = (item) => path.relative(out, path.join(run, item.file)).split(path.sep).map(encodeURIComponent).join('/');
   const shown = new Set(drawn.filter(({ change }) => !changedOnly || !change || change.changed).map(({ id }) => id));
+  const copied = full ? copyImages(run, out, manifest.items.filter(({ id, kept }) => shown.has(id) || kept)) : new Map();
+  const fullOf = ({ id }) => copied.get(id) ?? null;
   const screenIds = new Set(loaded.filter(({ image }) => image).map(({ entry }) => entry.event));
 
   const grouped = groupCauses(manifest, rules);
@@ -645,7 +687,7 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
     const looks = found.get(card);
     const maps = [];
     for (const id of choose(card, looks, shown, screenIds, names)) {
-      maps.push({ ...await pictureMap(drawing, card, number, items.get(id), looks.get(id), loaded), link: linkTo(items.get(id)) });
+      maps.push({ ...await pictureMap(drawing, card, number, items.get(id), looks.get(id), loaded), link: fullOf({ id }) });
     }
     cards.push({ card, number, stats: cardStats(card, looks), maps });
   }
@@ -663,7 +705,7 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
   const listed = Object.values(groups).flat();
   const thumbs = await pictureGallery(drawing, listed.map(({ id }) => id), items);
   const gallery = Object.entries(groups).map(([group, maps]) => ({
-    group, maps: maps.map((map) => ({ ...map, image: thumbs.get(map.id), link: linkTo(items.get(map.id)) })),
+    group, maps: maps.map((map) => ({ ...map, image: thumbs.get(map.id), link: fullOf(map) })),
   }));
 
   const active = activeEvents(run, manifest, registered);
@@ -682,6 +724,7 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
     },
     draft: draft.approvals.length,
     screens: screens.length,
+    full: copied.size,
     gallery: tally(listed.map(({ change }) => change), Object.keys(CHANGES)),
     requests: {
       count: requests.length,
@@ -694,7 +737,7 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
     changedSince,
   };
   const markup = pageMarkup({
-    summary, version, run: path.basename(run), cards, screens, gallery, requests, names, labels,
+    summary, version, run: path.basename(run), cards, screens, gallery, requests, names, labels, fullOf,
     undrawn: manifest.items.filter(({ status }) => status === 'blocked'), waiting: manifest.items.filter(({ status }) => status === 'waiting-data'),
   });
   const write = (name, text) => fs.writeFileSync(path.join(out, name), text);
@@ -706,23 +749,24 @@ async function review({ run, registered: snapshot, out, library, atlas, screens:
 }
 
 const USAGE = `Usage: node review_sheets.cjs --run RUN --registered SNAPSHOT --out OUT --library library.json --atlas atlas.png
-  [--screens screens.json] [--assets DIR] [--changed-only]
---screens is references/screens.json when left out; --assets is the main checkout's .assets, which screen files are relative to.`;
+  [--screens screens.json] [--assets DIR] [--changed-only] [--no-full]
+--screens is references/screens.json when left out; --assets is the main checkout's .assets, which screen files are relative to;
+--no-full leaves out the copies of the run's images and the links to them.`;
 
 async function main() {
   const text = (...names) => Object.fromEntries(names.map((name) => [name, { type: 'string' }]));
-  const { values } = parseArgs({ options: { ...text('run', 'registered', 'out', 'library', 'atlas', 'screens', 'assets'), 'changed-only': { type: 'boolean' } } });
-  const { 'changed-only': changedOnly = false, ...options } = values;
+  const { values } = parseArgs({ options: { ...text('run', 'registered', 'out', 'library', 'atlas', 'screens', 'assets'), 'changed-only': { type: 'boolean' }, 'no-full': { type: 'boolean' } } });
+  const { 'changed-only': changedOnly = false, 'no-full': noFull = false, ...options } = values;
   if (['run', 'registered', 'out', 'library', 'atlas'].some((name) => !options[name])) throw new Error(USAGE);
   const started = performance.now();
-  const summary = await review({ screens: path.join(REFERENCES, 'screens.json'), ...options, changedOnly });
+  const summary = await review({ screens: path.join(REFERENCES, 'screens.json'), ...options, changedOnly, full: !noFull });
   const files = fs.readdirSync(options.out, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   const bytes = files.reduce((sum, entry) => sum + fs.statSync(path.join(entry.parentPath, entry.name)).size, 0);
   console.log(JSON.stringify({ out: options.out, seconds: Math.round((performance.now() - started) / 1000), files: files.length, bytes, ...summary }));
 }
 
 module.exports = {
-  groupCauses, representatives, differingCells, galleryGroups, approvalsDraft, screenshotRequests, blockedMaps, cropBox, review,
+  groupCauses, representatives, differingCells, galleryGroups, approvalsDraft, screenshotRequests, blockedMaps, cellGroups, cropBox, review,
 };
 
 if (require.main === module) {

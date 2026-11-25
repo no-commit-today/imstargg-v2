@@ -9,7 +9,7 @@ const sharp = require('../scripts/sharp.cjs');
 const { rgbaSha256 } = require('../scripts/atlas.cjs');
 const { newCanvas, render, toRGBA8 } = require('../scripts/compose.cjs');
 const {
-  groupCauses, representatives, differingCells, galleryGroups, approvalsDraft, screenshotRequests, blockedMaps, cropBox, review,
+  groupCauses, representatives, differingCells, galleryGroups, approvalsDraft, screenshotRequests, blockedMaps, cellGroups, cropBox, review,
 } = require('../scripts/review_sheets.cjs');
 
 const REVIEW_SHEETS = path.resolve(__dirname, '../scripts/review_sheets.cjs');
@@ -153,6 +153,7 @@ async function workspace(t, manifest, scenes, { others = {}, registered = {}, sc
     const data = flat[it.id] ? Buffer.alloc(W * H * 4, Buffer.from(flat[it.id])) : toRGBA8(draw(scene));
     await sharp(data, { raw: { width: W, height: H, channels: 4 } }).webp({ lossless: true }).toFile(file('run', it.file));
   }
+  for (const { kept } of manifest.items) if (kept) fs.writeFileSync(file('run', kept), `kept ${kept}`);
   write('run/manifest.json', manifest);
   write('registered/registered.json', registered);
   const entries = [];
@@ -188,10 +189,10 @@ function page(out, summary) {
     const { data, info } = await sharp(fs.readFileSync(path.join(out, src))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     return { width: info.width, height: info.height, at: (x, y) => [...data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4)] };
   };
-  // The pixels of a card's candidate, alternative or screen picture of one map.
-  const picture = (key, id, kind) => {
+  // The pixels of a card's candidate, alternative or screen picture of one piece of one map.
+  const picture = (key, id, kind, piece = 0) => {
     const figure = [...(card(key) ?? '').matchAll(/<figure class="map" data-id="(\d+)".*?<\/figure>/gs)].find(([, name]) => Number(name) === id)?.[0];
-    const src = figure?.match(new RegExp(`data-kind="${kind}".*?src="([^"]+)"`, 's'))?.[1];
+    const src = [...(figure ?? '').matchAll(new RegExp(`data-kind="${kind}".*?src="([^"]+)"`, 'gs'))][piece]?.[1];
     return src ? pixels(src) : null;
   };
   return {
@@ -332,6 +333,45 @@ test('a crop of a large region shows its rim', () => {
   assert.deepEqual(cropBox(sea, 20, 20), [12, 12, 19, 19]);
   // A region that is the whole map has no rim: any window will do.
   assert.deepEqual(cropBox(region(20, 20, () => true), 20, 20), [-1, -1, 8, 8]);
+});
+
+test('cells with more than three cells between them are different groups, the largest first', () => {
+  assert.deepEqual(cellGroups([[0, 0], [4, 0]]), [[[0, 0], [4, 0]]]);
+  assert.deepEqual(cellGroups([[0, 0], [5, 0]]), [[[0, 0]], [[5, 0]]]);
+  assert.deepEqual(cellGroups([[0, 0], [0, 4]]).length, 1);
+  assert.deepEqual(cellGroups([[0, 0], [0, 5]]).length, 2);
+  assert.deepEqual(cellGroups([[4, 4], [0, 0]]).length, 1);
+  assert.deepEqual(cellGroups([[0, 4], [4, 0], [8, 4]]), [[[0, 4], [4, 0], [8, 4]]]); // a chain
+  assert.deepEqual(cellGroups([[9, 9], [0, 0], [1, 0], [20, 5]]), [[[0, 0], [1, 0]], [[9, 9]], [[20, 5]]]);
+  assert.deepEqual(cellGroups([]), []);
+});
+
+test('every group of hit cells of a map is a piece of its own, three at most', async (t) => {
+  const floor = Array(40).fill('000000');
+  const marks = hit('marks', 'Arena', [[1, 2], [4, 30], [1, 38], [2, 38], [4, 20]]);
+  const scene = makeScene(1, [item('wall', 1, 2), item('post', 1, 38), item('tall', 4, 20), item('post', 4, 30)], { h: 40, floor });
+  const image = { width: 60, height: 400, data: Buffer.alloc(60 * 400 * 3, 9) };
+  const { build } = await workspace(t, makeManifest([drawn(1, [marks], { h: 40, field: [10, 12, 120, 800] })]), [scene],
+    { screens: [{ screen: 15, event: 1, calib: { ox: 0, oy: 0, px: 10, py: 10 }, image }] });
+  const built = await build();
+  const centre = async (kind, piece) => (await built.picture(keyOf(marks), 1, kind, piece))?.at(90, 90) ?? null;
+  // The groups of two cells first (the art of 4,20 reaches the cell above it), each size in the order of the hit.
+  assert.deepEqual([await centre('candidate', 0), await centre('candidate', 1), await centre('candidate', 2), await centre('candidate', 3)],
+    [[10, 200, 90, 255], [230, 20, 20, 255], [230, 20, 20, 255], null]);
+  const sizes = await Promise.all([0, 1, 2].map(async (piece) => { const { width, height } = await built.picture(keyOf(marks), 1, 'candidate', piece); return [width, height]; }));
+  assert.deepEqual(sizes, [[240, 180], [180, 240], [180, 180]]);
+  assert.deepEqual(await centre('screen', 2), [9, 9, 9, 255]);
+  assert.equal((built.card(keyOf(marks)).match(/<path d="/g) ?? []).length, 6);
+});
+
+test('both goals of a map are shown', async (t) => {
+  const marks = hit('marks', 'Goals', [[0, 1], [0, 37]]);
+  const goal = (y, name) => ({ ...item(name, 0, y), m: [4, 0, 0, 1, 20, 20 * y], kind: 'goal' }); // art at 1..4, away from its cell
+  const scene = makeScene(1, [goal(1, 'wall'), goal(37, 'post')], { h: 40, floor: Array(40).fill('000000') });
+  const { build } = await workspace(t, makeManifest([drawn(1, [marks], { h: 40, field: [10, 12, 120, 800] })]), [scene]);
+  const built = await build();
+  const centre = async (piece) => (await built.picture(keyOf(marks), 1, 'candidate', piece)).at(150, 90);
+  assert.deepEqual([await centre(0), await centre(1)], [[230, 20, 20, 255], [10, 200, 90, 255]]);
 });
 
 test('a crop is cut at the field and enlarged three times without smoothing', async (t) => {
@@ -648,6 +688,12 @@ test('changed-only keeps only changed maps', async (t) => {
   assert.deepEqual(only.gallery.map(({ id }) => id), [4, 3, 1]);
   assert.match(only.card(keyOf(mid)), /맵 5/); // the counts still cover every hit map
   assert.match(only.card(keyOf(hit('marks', 'Arena'))), /바뀐 맵 없음/);
+  assert.deepEqual(fs.readdirSync(path.join(only.out, 'full')).sort(), ['1.webp', '3.webp', '4.webp']);
+  const same = await workspace(t, makeManifest([drawn(2, [mid], changed(false))]), scenes);
+  const none = await same.build({ changedOnly: true });
+  assert.match(none.section('gallery'), /바뀐 맵 없음/);
+  assert.deepEqual(fs.readdirSync(path.join(none.out, 'full')), []);
+  assert.doesNotMatch((await same.build()).section('gallery'), /없음/);
 });
 
 test('a snapshot with a failed download is refused', async (t) => {
@@ -676,7 +722,8 @@ test('summary counts the three blocked definitions', async (t) => {
   assert.deepEqual(summary.cards, { total: 5, toApprove: 3, approved: 1, notBlocking: 1 });
   assert.deepEqual(summary.gallery, { new: 6, changed: 0, same: 0 });
   assert.equal(summary.draft, 3);
-  assert.match(html, /요소 층 모름<\/th><td>2<.*?\+ 추론\(화면 없음\)<\/th><td>4<.*?\+ 전역<\/th><td>5</s);
+  assert.match(html, /승인이 필요한 맵<\/th>.*?<th>요소 층 모름만<\/th><td>2<.*?<th>\+ 추론\(화면 없음\)<\/th><td>4<.*?<th>\+ 전역<\/th><td>5</s);
+  assert.match(html, /<th>막힘<\/th><td>1</);
 });
 
 test('screenshot requests greedily cover unapproved keys with active maps only', () => {
@@ -752,6 +799,8 @@ test('the page puts what must be decided first and reads offline', async (t) => 
     drawn(1, [order, settled, mid, marks, glow, quiet], { name: '<b>이름</b>' }), drawn(2, [order, settled, mid, quiet]), drawn(3, [order, quiet, glow]),
     drawn(4, [], { status: 'blocked', file: null, scene: null, kept: 'kept/event/map/4.webp', blocked: [{ kind: 'input-error', reason: 'Missing <Map>' }] }),
     drawn(5, [], { status: 'waiting-data', file: null, scene: null, kept: 'kept/event/map/5.webp', blocked: [{ kind: 'kept-image-missing', reason: 'Gone' }] }),
+    drawn(6, [], { status: 'blocked', file: null, scene: null, blocked: [{ kind: 'unknown-mode', reason: 'no mode' }] }),
+    drawn(7, [], { status: 'waiting-data', file: null, scene: null }),
   ];
   const scenes = [1, 2, 3].map((id) => makeScene(id, [item('wall', 1, 1)]));
   const alternatives = { order: { 1: 'a.json', 2: 'a.json', 3: 'a.json' }, mid: { 1: 'a.json', 2: 'a.json' } };
@@ -771,21 +820,34 @@ test('the page puts what must be decided first and reads offline', async (t) => 
   for (const text of ['울타리 조각', '모름', '후보', '다른 조각', '{&quot;use&quot;:&quot;mid&quot;}', '근거 문장']) assert.ok(built.card(keyOf(mid)).includes(text), text);
   assert.match(built.card(keyOf(mid)), /맵 2.*이것만 0.*걸린 칸 2.*갈리는 칸 0/s);
   assert.match(built.section('blocked'), /맵 4<.*input-error: Missing &lt;Map&gt;.*<td>직전 그림 유지<\/td>/s);
-  assert.match(built.section('blocked'), /데이터 대기.*맵 5 \(직전 그림 유지\) kept-image-missing: Gone/s);
+  assert.match(built.section('blocked'), /데이터 대기 2.*맵 5<\/a> \(직전 그림 유지\) kept-image-missing: Gone/s);
   assert.ok(built.html.includes('&lt;b&gt;이름&lt;/b&gt;') && !built.html.includes('<b>이름</b>'));
   assert.doesNotMatch(built.html, /https?:\/\/(?!www\.w3\.org)|<script|@import|url\(/);
   for (const src of built.pictures(built.html)) {
     assert.ok(!path.isAbsolute(src) && src.startsWith('img/'), src);
     assert.ok(fs.statSync(path.join(built.out, src)).size > 0);
   }
-  assert.deepEqual(fs.readdirSync(built.out).sort(), ['approvals-draft.json', 'img', 'index.html', 'screenshot-requests.json', 'summary.json']);
+  assert.deepEqual(fs.readdirSync(built.out).sort(), ['approvals-draft.json', 'full', 'img', 'index.html', 'screenshot-requests.json', 'summary.json']);
   assert.equal(fs.readdirSync(path.join(built.out, 'img')).length, new Set(built.pictures(built.html)).size);
   assert.deepEqual(built.readJson('approvals-draft.json').approvals.map(({ cause }) => cause), ['order', 'mid', 'marks']);
   assert.deepEqual(built.gallery.map(({ id, change }) => [id, change]), [[1, 'new'], [2, 'new'], [3, 'new']]);
   const thumb = await built.pixels(built.pictures(built.gallery[0].text)[0]);
   assert.equal(thumb.height, 121); // not enlarged past the image's own height
-  const link = built.gallery[0].text.match(/<a class="shot" href="([^"]+)"/)[1];
-  assert.equal(path.resolve(built.out, link), file('run/review/event/map/1.webp'));
+  // The map names and the gallery pictures link to a copy of the run's image; an item without an image has no link.
+  const links = (text) => [...text.matchAll(/ href="([^"#][^"]*)"/g)].map(([, href]) => href);
+  assert.deepEqual(links(built.gallery[0].text), ['full/1.webp']);
+  assert.deepEqual(links(built.card(keyOf(marks))), ['full/1.webp']);
+  assert.deepEqual(links(built.section('blocked')), ['full/4.webp', 'full/5.webp']);
+  const source = (id) => (id > 3 ? `kept/event/map/${id}.webp` : `review/event/map/${id}.webp`);
+  for (const id of [1, 2, 3, 4, 5]) assert.deepEqual(fs.readFileSync(path.join(built.out, `full/${id}.webp`)), fs.readFileSync(file('run', source(id))));
+  assert.deepEqual([...new Set(links(built.html))].sort(), [1, 2, 3, 4, 5].map((id) => `full/${id}.webp`));
+  assert.deepEqual(fs.readdirSync(path.join(built.out, 'full')).length, 5);
+  assert.equal(built.summary.full, 5);
+  // Without the copies there are no links, and nothing else changes.
+  const bare = await build({ full: false });
+  assert.deepEqual(links(bare.html), []);
+  assert.deepEqual([fs.existsSync(path.join(bare.out, 'full')), bare.summary.full, bare.gallery.length], [false, 0, 3]);
+  assert.deepEqual(bare.pictures(bare.html), built.pictures(built.html));
 });
 
 test('a merged card lists every letter with its maps', async (t) => {
@@ -834,7 +896,7 @@ test('the command line builds the page and reports its size', async (t) => {
   const out = path.join(dir, 'page');
   const build = (target, ...more) => command('--run', file('run'), '--registered', file('registered'), '--out', target, '--library', file('library.json'),
     '--atlas', file('atlas.png'), '--assets', file('assets'), ...more);
-  const done = build(out, '--screens', file('screens.json'), '--changed-only');
+  const done = build(out, '--screens', file('screens.json'), '--changed-only', '--no-full');
   assert.equal(done.stderr, '');
   assert.equal(done.status, 0);
   const reply = JSON.parse(done.stdout);
@@ -843,9 +905,11 @@ test('the command line builds the page and reports its size', async (t) => {
   assert.equal(reply.bytes, size(out));
   assert.equal(reply.out, out);
   assert.equal(reply.changedOnly, true);
+  assert.equal(fs.existsSync(path.join(out, 'full')), false);
   assert.deepEqual(page(out, reply).screens, {});
   // Without --screens it is the committed list.
   const listed = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../references/screens.json'))).screens.map(({ screen }) => String(screen));
   assert.equal(build(`${out}-2`).stderr, '');
+  assert.ok(fs.existsSync(path.join(`${out}-2`, 'full/1.webp')));
   assert.deepEqual(Object.keys(page(`${out}-2`).screens), listed);
 });
