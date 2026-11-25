@@ -5,20 +5,38 @@ import json
 import sys
 import time
 import urllib.request
+from collections import defaultdict
 from pathlib import Path
 
+from layout import GameData
 
-def inventory(events, modes):
-    """Turn GET /events and GET /event-modes into [{id, modeId, mapName}]; events without a map name are skipped."""
-    mode_ids = {mode["brawlStarsName"]: mode["brawlStarsId"] for mode in modes}
+
+def mode_id(event_id, candidates, data):
+    """The only mode id of the event's mode name, else the one of them the game data gives, else None."""
+    if len(candidates) == 1:
+        return min(candidates)
+    row = data.locations.get(event_id, {}) if data else {}
+    variation = data.variants.get(row["GameModeVariation"], {}).get("Variation") if row else None
+    return next((candidate for candidate in candidates if str(candidate) == variation), None)
+
+
+def inventory(events, modes, data=None):
+    """Turn GET /events and GET /event-modes into [{id, modeId, mapName}]; events without a map name are skipped.
+
+    GET /events only names the mode. modeId is None when several modes have the name and the game data does not tell
+    which one the event plays.
+    """
+    mode_ids = defaultdict(set)
+    for mode in modes:
+        mode_ids[mode["brawlStarsName"]].add(mode["brawlStarsId"])
     result = []
     for event in events:
         if not event.get("mapName"):
             continue
-        name = event.get("modeBrawlStarsName")
+        event_id, name = event["brawlStarsId"], event.get("modeBrawlStarsName")
         if name not in mode_ids:
-            raise ValueError(f"Event {event['brawlStarsId']} has unknown mode: {name}")
-        result.append({"id": event["brawlStarsId"], "modeId": mode_ids[name], "mapName": event["mapName"]})
+            raise ValueError(f"Event {event_id} has unknown mode: {name}")
+        result.append({"id": event_id, "modeId": mode_id(event_id, mode_ids[name], data), "mapName": event["mapName"]})
     return result
 
 
@@ -38,18 +56,19 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--admin", default="http://localhost:8080")
-    parser.add_argument("--out", required=True, type=Path)
-    args = parser.parse_args()
-    admin = args.admin.rstrip("/")
+def snapshot(admin: str, out: Path, fetch=fetch, data: GameData | None = None) -> dict:
+    """Write inventory.json, registered.json and event/map/*.webp of what is registered now.
+
+    {"items": the inventory, "images": id -> the saved image, {"error"} or None for an event without an image,
+    "failed": the ids with an error, "ambiguousModes": the ids whose modeId is None}
+    """
+    admin = admin.rstrip("/")
     events = json.loads(fetch(f"{admin}/events"))
     modes = json.loads(fetch(f"{admin}/event-modes"))
-    items = inventory(events, modes)
-    write_json(args.out / "inventory.json", items)
+    items = inventory(events, modes, data)
+    write_json(out / "inventory.json", items)
 
-    registered = {item["id"]: None for item in items}
+    images = {item["id"]: None for item in items}
     failed = []
     for event in events:
         url = event.get("mapImageUrl")
@@ -57,16 +76,31 @@ def main():
             continue
         event_id = event["brawlStarsId"]
         try:
-            data = fetch(busted(url, int(time.time())))
-            target = args.out / "event" / "map" / f"{event_id}.webp"
+            image = fetch(busted(url, int(time.time())))
+            target = out / "event" / "map" / f"{event_id}.webp"
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
-            registered[event_id] = {"imageUrl": url, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+            target.write_bytes(image)
+            images[event_id] = {"imageUrl": url, "sha256": hashlib.sha256(image).hexdigest(), "bytes": len(image)}
         except Exception as error:  # record every failure and keep going
-            registered[event_id] = {"error": str(error)}
+            images[event_id] = {"error": str(error)}
             failed.append(event_id)
-    write_json(args.out / "registered.json", {str(key): value for key, value in registered.items()})
-    print(f"inventory {len(items)}, images {sum(1 for v in registered.values() if v and 'error' not in v)}, failed {len(failed)}")
+    write_json(out / "registered.json", {str(key): value for key, value in images.items()})
+    return {"items": items, "images": images, "failed": failed,
+            "ambiguousModes": [item["id"] for item in items if item["modeId"] is None]}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--admin", default="http://localhost:8080")
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--data", type=Path, help="Folder written by get_data.py; settles mode names of several modes")
+    args = parser.parse_args(argv)
+    result = snapshot(args.admin, args.out, data=GameData(args.data) if args.data else None)
+    items, images, failed = result["items"], result["images"], result["failed"]
+    print(f"inventory {len(items)}, images {sum(1 for v in images.values() if v and 'error' not in v)}, failed {len(failed)}")
+    if result["ambiguousModes"]:
+        print("modeId is null because several modes have the name (--data may settle it): "
+              + ", ".join(map(str, result["ambiguousModes"])), file=sys.stderr)
     if failed:
         print("failed ids: " + ", ".join(map(str, failed)), file=sys.stderr)
         sys.exit(2)
