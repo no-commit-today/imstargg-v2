@@ -5,7 +5,6 @@ from collections import defaultdict
 import fixtures
 import scene
 from approvals import decision_fingerprint
-from board import board
 from rules import load_rules
 
 EVENT_ID = 15000000
@@ -539,14 +538,16 @@ class ServiceChecksTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             scene.build_scene({"id": EVENT_ID, "modeId": 0, "mapName": "Test Map"}, data, index)
 
-    def test_a_board_layout_builds_without_an_event(self):
+    def test_a_layout_without_a_location_or_event_builds(self):
+        # The shape board.py hands over: no locations.csv row, no service event.
         with tempfile.TemporaryDirectory() as folder:
             data = make_data(folder, ["."], prefix="hub_", theme="Hub")
-        layout = board("hub_", "Hub", [158, 85, 113])
+        layout = {"id": 0, "modeId": 0, "mode": "GemGrab", "map": "board", "environment": "Hub",
+                  "rows": [".M.", "..."], "objects": [], "issues": [], "metadata": {}}
         result = scene.build_from_layout(layout, data, fixtures.library_index({"hub_wall1_mid_1"}))
-        self.assertEqual((result["prefix"], result["name"], len(result["floor"])), ("hub_", None, 20))
-        self.assertNotIn("map-name-mismatch", [b["kind"] for b in result["blocked"]])
-        self.assertIn("hub_wall1_mid_1", result["names"])
+        self.assertEqual((result["prefix"], result["name"], result["floor"], result["blocked"]),
+                         ("hub_", None, ["000", "000"], []))
+        self.assertEqual(result["names"], ["hub_wall1_mid_1"])
 
 
 class HitsAndIndexTest(unittest.TestCase):

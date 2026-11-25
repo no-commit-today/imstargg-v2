@@ -334,20 +334,21 @@ class _Builder:
 
     # ---- hits, art and blocks
 
-    def hit(self, cause, decision, cell=None, *, prefix=None, code=None, side=None):
+    def hit(self, cause, decision, cell=None, *, prefix=None, code=None, group=None):
+        """add_hit with the group the cause's unit calls for; side and element units name it in group."""
         unit = _rules()[cause]["unit"]
         if unit == "tileSet":
             group = (self.prefix(*cell) if prefix is None else prefix) or "default"
         elif unit == "symbol":
             group = self.rows[cell[1]][cell[0]] if code is None else code
-        elif unit == "side":
-            group = side
         elif unit == "map":
             group = str(self.id)
         elif unit == "mode":
             group = self.mode
-        else:
+        elif unit in ("rule", "design"):
             group = "*"
+        elif unit not in ("side", "element") or group is None:
+            raise ValueError(f"{cause}: a {unit} cause needs its group")
         add_hit(self.scene, cause, group, decision, cell)
 
     def item(self, x, y, code, name, how, kind, m=None):
@@ -527,7 +528,7 @@ class _Builder:
             self.hit("water_missing_suffix", {"missing": suffix, "use": name}, (x, y))
         sides = [side for side, on in (("left", x == 0), ("right", x == self.w - 1)) if on]
         for side in sides:
-            self.hit("water_edge_lr", SAME, (x, y), side=side)
+            self.hit("water_edge_lr", SAME, (x, y), group=side)
         if sides and self.alternative == "water_edge_lr":
             name, how, _ = pick(ALL_SIDES - {"L", "R"})
         return self.item(x, y, "W", name, how, "conn")
@@ -539,7 +540,7 @@ class _Builder:
             self.fallback(x, y, code, prefix, base)
         name, found, _ = self.connected(prefix if own else "", base, self.suffix(x, y, code))
         for side in self.touched(x, y):
-            self.hit("edge_unlisted", SAME, (x, y), side=f"{code}:{SIDES[side]}")
+            self.hit("edge_unlisted", SAME, (x, y), group=f"{code}:{SIDES[side]}")
         return self.item(x, y, code, name, self.how(own, found), "conn")
 
     def fence(self, x, y, code):
@@ -600,7 +601,7 @@ class _Builder:
             usual = name(ALL_SIDES)
             sides = [side for side in "TB" if name(ALL_SIDES - {side}) != usual] or ["T", "B"]
             for side in sides:
-                self.hit("fence_edge_tb", SAME, (x, y), side=SIDES[side])
+                self.hit("fence_edge_tb", SAME, (x, y), group=SIDES[side])
             if self.alternative == "fence_edge_tb":
                 same = ALL_SIDES - set(sides)
         if len({name(s) for s in _subsets("TB", "LR")}) > 1:
