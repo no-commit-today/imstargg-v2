@@ -52,6 +52,16 @@ KNOWN_MODES = (set(SHOWDOWN_START) | SOLO | set(EIGHT) |
 JUMPS = dict(zip("KUHPLOGZ", ("n", "ne", "e", "se", "s", "sw", "w", "nw")))
 ARENA = {"<": ("base", "blue"), ">": ("base", "red"), "+": ("tower", "blue"), "-": ("tower", "red")}
 
+# The columns the layout and scene rules read: a table without one stops instead of drawing from blanks.
+LOCATION_COLUMNS = ("Name", "Map", "LocationTheme", "GameModeVariation", "Disabled", "TID",
+                    *(f"TileTheme{k}" for k in range(1, 5)))
+VARIATION_COLUMNS = ("Name", "Variation", "TeamCount", "TeamSize")
+THEME_COLUMNS = ("Name", "TileSetPrefix", "Island", *(f"MapPreview{part}" for part in (
+    "BGColorRed", "BGColorGreen", "BGColorBlue", "GemGrabSpawnHoleExportName", "BallExportName", "Goal1ExportName",
+    "Goal2ExportName", "SafeExportName")))
+MAP_COLUMNS = ("Map", "Data", "MetaData")
+
+
 def table(directory, name, required_columns=()):
     with (directory / f"{name}.csv").open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -64,7 +74,7 @@ def table(directory, name, required_columns=()):
 
 def event_rows(csv_directory: Path) -> dict[int, dict]:
     """Event id -> locations.csv row. The only place event ids are derived."""
-    named = (row for row in table(csv_directory, "locations") if row["Name"])
+    named = (row for row in table(csv_directory, "locations", LOCATION_COLUMNS) if row["Name"])
     return {15000000 + i: row for i, row in enumerate(named)}
 
 
@@ -147,19 +157,16 @@ def theme_art(row):
 class GameData:
     def __init__(self, csv_directory: Path):
         self.locations = event_rows(csv_directory)
-        self.variants = {r["Name"]: r for r in table(csv_directory, "game_mode_variations") if r["Name"]}
+        self.variants = {r["Name"]: r for r in table(csv_directory, "game_mode_variations", VARIATION_COLUMNS) if r["Name"]}
         self.terrain, self.changed_terrain = terrain_rules(csv_directory)
         self.tile_models = tile_models(csv_directory)
         self.texts = texts(csv_directory)
-        art_columns = {f"MapPreview{part}" for part in (
-            "BGColorRed", "BGColorGreen", "BGColorBlue", "BallExportName", "Goal1ExportName", "GemGrabSpawnHoleExportName")}
-        self.themes = {r["Name"]: r for r in table(csv_directory, "location_themes", {"Name", "TileSetPrefix", *art_columns})
-                       if r["Name"]}
+        self.themes = {r["Name"]: r for r in table(csv_directory, "location_themes", THEME_COLUMNS) if r["Name"]}
         self.theme_art = {name: theme_art(row) for name, row in self.themes.items()}
         self.spawns = {(r["Map"], r["Code"]): r for r in table(csv_directory, "map_spawn_points") if r["Map"]}
         self.maps = {}
         self.meta = defaultdict(list)
-        for row in table(csv_directory, "maps"):
+        for row in table(csv_directory, "maps", MAP_COLUMNS):
             if row["Map"]:
                 key = row["Map"]
                 self.maps[key] = []

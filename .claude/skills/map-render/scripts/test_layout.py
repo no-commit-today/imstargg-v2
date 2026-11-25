@@ -1,3 +1,4 @@
+import csv
 import json
 import subprocess
 import sys
@@ -149,6 +150,52 @@ class LayoutTest(unittest.TestCase):
         for column in ["IsDestructible", "BlocksProjectiles", "StatusEffect"]:
             with self.subTest(column=column), self.assertRaisesRegex(ValueError, column):
                 self.fixture(["1I2"], ["TagTeam"], omit_tile_column=column)
+
+    @staticmethod
+    def edit_table(directory, table, edit):
+        """Rewrite one written table: edit(rows) gets and returns the rows, header first."""
+        path = directory / f"{table}.csv"
+        with path.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.reader(stream))
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerows(edit(rows))
+
+    def test_every_column_the_scenes_read_is_required(self):
+        columns = {
+            "locations": ["Name", "Map", "LocationTheme", "GameModeVariation", "Disabled", "TID",
+                          "TileTheme1", "TileTheme2", "TileTheme3", "TileTheme4"],
+            "game_mode_variations": ["Name", "Variation", "TeamCount", "TeamSize"],
+            "location_themes": ["Name", "TileSetPrefix", "Island", "MapPreviewBGColorRed", "MapPreviewBGColorGreen",
+                                "MapPreviewBGColorBlue", "MapPreviewGemGrabSpawnHoleExportName", "MapPreviewBallExportName",
+                                "MapPreviewGoal1ExportName", "MapPreviewGoal2ExportName", "MapPreviewSafeExportName"],
+            "maps": ["Map", "Data", "MetaData"],
+        }
+        location = {"Name": "a", "LocationTheme": "Rink", "GameModeVariation": "Knockout", "Map": "M"}
+        for table, names in columns.items():
+            for column in names:
+                with self.subTest(table=table, column=column), tempfile.TemporaryDirectory() as folder:
+                    directory = fixtures.write_tables(folder, maps={"M": ["."]}, locations=[location])
+                    GameData(directory)
+                    self.edit_table(directory, table, lambda rows: [
+                        [cell for name, cell in zip(rows[0], row) if name != column] for row in rows])
+                    with self.assertRaisesRegex(ValueError, rf"^{table}\.csv is missing required columns: {column}$"):
+                        GameData(directory)
+
+    def test_a_changed_tile_value_is_held_at_its_cell(self):
+        names = {"S": "Snow", "x": "Damage", "M": "Wall1", "F": "Forest", "W": "Water"}
+        for column, code, value in (("StatusEffect", "S", ""), ("Damage", "x", "200"), ("Health", "M", "100"),
+                                    ("RespawnSeconds", "F", "5"), ("CollisionMargin", "W", "0.5")):
+            with self.subTest(column), tempfile.TemporaryDirectory() as folder:
+                directory = fixtures.write_tables(folder, maps={"M": [f".{code}"]}, locations=[
+                    {"Name": "a", "LocationTheme": "Rink", "GameModeVariation": "Knockout", "Map": "M"}])
+
+                def change(rows):
+                    at = rows[0].index(column)
+                    return [row[:at] + [value] + row[at + 1:] if row[:2] == [names[code], code] else row for row in rows]
+                self.edit_table(directory, "tiles", change)
+                issues = GameData(directory).layout({"id": 15000000, "modeId": 0})["issues"]
+                self.assertEqual([(i["kind"], i["code"], i["x"], i["y"]) for i in issues], [("changed-tile", code, 1, 0)])
+                self.assertIn(column, issues[0]["reason"])
 
     def test_mode_mismatch_and_new_mode_hold_even_on_familiar_ground(self):
         data = self.fixture(["1.2"], ["BrandNew", "TagTeam"])
