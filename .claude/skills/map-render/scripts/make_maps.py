@@ -1,19 +1,35 @@
-"""Build an immutable directory of original map WebPs, their layouts and review records."""
+"""Build an immutable run folder: every registered map's WebP, its scene, the causes that hit it and the manifest."""
 import argparse
 import filecmp
 import hashlib
 import json
-import posixpath
+import math
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from typing import NamedTuple
+
+from approvals import hit_key, load_approvals, map_status
+from decode_level import decode, load_expected
+from environment import cache_dir, check_environment
+from get_data import FILES
+from layout import GameData
+from rules import REFERENCES, blocks, load_rules
+from scene import add_hit, build_scene, event_from_data, library_index
 
 SCRIPTS = Path(__file__).resolve().parent
-STANDARD_MODES = {0, 2, 3, 5, 6, 9, 17, 20}
+RULES, APPROVALS = REFERENCES / "rules.json", REFERENCES / "approvals.json"
+OUTPUT_FORMAT = REFERENCES / "output-format.json"
+STATUSES = ("ready", "review", "blocked", "waiting-data")
+INPUT_ERRORS = (LookupError, ValueError, TypeError)  # what one map's broken rows raise; they stop only that map
+OVERFLOW = re.compile(r"Item \d+ \(.*\) overflows the \d+x\d+ format margin on ")  # render.cjs's error
+# Reply field -> the cause its items hit and the decision the renderer took.
+RENDER_CAUSES = {"beyondRight": ("clip_right", {"clip": "none"}), "beyondBottom": ("clip_bottom", {"clip": "none"}),
+                 "ctOverflow": ("ct_clamp", {"fragmentClamp": "none"}), "blend8": ("blend8", {"blend8": "additive"})}
 
 
 def read_json(path):
@@ -21,8 +37,9 @@ def read_json(path):
 
 
 def write_json(path, value):
+    """Compact: the scenes of one run are thousands of files, and a manifest lists every cell of every cause."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def file_hash(path):
@@ -30,104 +47,23 @@ def file_hash(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def checked_data(directory, provenance_path):
-    from layout import GameData
-
-    provenance = read_json(provenance_path)
-    files = {entry["path"]: entry for entry in provenance["files"]}
-    required = {"locations.csv", "maps.csv", "tiles.csv", "location_themes.csv",
-                "game_mode_variations.csv", "map_spawn_points.csv"}
-    if not provenance["gameVersion"] or not required.issubset(files):
-        raise ValueError("Provenance must identify the game version and all six input CSVs.")
-    for name in sorted(required):
-        if file_hash(directory / name) != files[name]["sha256"]:
+def checked_data(directory: Path) -> tuple[GameData, dict]:
+    """The game tables of a get_data.py folder and its provenance; ValueError unless every file is the recorded one."""
+    for name in ("provenance.json", *(name for name, _ in FILES)):
+        if not (directory / name).is_file():
+            raise ValueError(f"Game data file is missing: {directory / name}")
+    provenance = read_json(directory / "provenance.json")
+    entries = {entry["path"]: entry for entry in provenance["files"]}
+    if not provenance.get("gameVersion"):
+        raise ValueError(f"{directory / 'provenance.json'} has no gameVersion")
+    for name, _ in FILES:
+        if name not in entries:
+            raise ValueError(f"{directory / 'provenance.json'} does not list {name}")
+        if entries[name]["fingerprint"] == "none":
+            raise ValueError(f"Input differs from the game's fingerprint: {name}")
+        if file_hash(directory / name) != entries[name]["sha256"]:
             raise ValueError(f"Input checksum mismatch: {name}")
     return GameData(directory), provenance
-
-
-def source_origin(source):
-    reference = source.get("reference")
-    origin = source.get("origin")
-    if not isinstance(reference, str) or not reference.strip() or not isinstance(origin, str):
-        return ""
-    origin = origin.strip().casefold()
-    host = (urlsplit(reference).hostname or "").casefold().rstrip(".")
-    # Fandom and SeeMeta republish Brawlify-family art, so they are never independent evidence.
-    mirrors = ("brawlify.com", "brawlapi.com", "fandom.com", "wikia.nocookie.net", "seemeta.com")
-    if origin in {"brawlapi", "brawlify", "fandom", "seemeta", *mirrors} or any(
-            host == domain or host.endswith("." + domain) for domain in mirrors):
-        return "brawlify"
-    return origin
-
-
-def check_evidence(layout, version, grid_hash, check):
-    needs_check = layout["modeId"] not in STANDARD_MODES
-    if not check:
-        return [{"kind": "independent-check-needed"}] if needs_check else []
-    if (check["gridHash"], check["version"], check["modeId"]) != (grid_hash, version, layout["modeId"]):
-        return [{"kind": "evidence-version-mismatch"}]
-    origins = {source_origin(s) for s in check["sources"]}
-    if needs_check and (not (origins - {"", "brawlify", "game-csv"}) or not check.get("scope")):
-        return [{"kind": "independent-check-needed"}]
-    return [{"kind": "reference-conflict", "reason": issue} for issue in check["unresolved"]]
-
-
-def compare_screenshot(layout, screenshot):
-    if (screenshot["id"], screenshot["modeId"]) != (layout["id"], layout["modeId"]):
-        return [{"kind": "screenshot-identity-mismatch"}]
-    rows, other = layout["rows"], screenshot["rows"]
-    if len(rows) != len(other) or any(len(a) != len(b) for a, b in zip(rows, other)):
-        return [{"kind": "screenshot-grid-mismatch"}]
-    differences = []
-    for y, (csv_row, shot_row) in enumerate(zip(rows, other)):
-        for x, (symbol, observed) in enumerate(zip(csv_row, shot_row)):
-            observed_style = screenshot["legend"][observed]
-            if observed_style != "unknown" and observed_style != layout["legend"][symbol]:
-                differences.append([x, y])
-    issues = [{"kind": "screenshot-terrain-disagreement", "cells": differences}] if differences else []
-    for obj in screenshot["objects"]:
-        fields = [key for key in ("x", "y", "kind", "team", "channel", "direction") if key in obj]
-        if not any(all(other.get(key) == obj[key] for key in fields) for other in layout["objects"]):
-            issues.append({"kind": "screenshot-object-disagreement", "cells": [[obj["x"], obj["y"]]],
-                           "reason": obj["kind"]})
-    present = {(o["x"], o["y"], o["kind"]) for o in screenshot["objects"]}
-    absent = defaultdict(list)
-    for obj in layout["objects"]:
-        if obj.get("placement") in {"preview-anchor", "court-marking"}:
-            continue
-        if (obj["x"], obj["y"], obj["kind"]) not in present:
-            absent[obj["kind"]].append([obj["x"], obj["y"]])
-    issue_kind = ("screenshot-object-disagreement" if screenshot.get("metadata", {}).get("objectsComplete")
-                  else "screenshot-object-unconfirmed")
-    issues.extend({"kind": issue_kind, "cells": cells, "reason": f"Only in game data: {kind}"}
-                  for kind, cells in absent.items())
-    return issues
-
-
-def review_screenshot(screen, check, evidence_issues):
-    # The same screenshot and grid can have different goal, team or terrain annotations.
-    content = {k: screen[k] for k in ("id", "modeId", "version", "imageSha256", "rows", "legend", "objects")}
-    fingerprint = hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    screen["screenshotLayoutHash"] = fingerprint
-    def identity(reference):
-        uri = urlsplit(reference.strip())
-        return ((uri.hostname or "").casefold(), posixpath.normpath(unquote(uri.path)))
-
-    originals = {identity(screen["source"]), identity(screen.get("metadata", {}).get("image", ""))}
-    def independent(source):
-        digest = source.get("sha256", "")
-        return (source_origin(source) not in {"", "brawlify", "game-csv"}
-                and isinstance(digest, str) and re.fullmatch(r"[0-9a-fA-F]{64}", digest)
-                and digest.lower() != screen["imageSha256"].lower()
-                and identity(source["reference"]) not in originals)
-
-    if (not check or evidence_issues or check.get("confirmedScreenshot") != fingerprint
-            or not screen.get("metadata", {}).get("objectsComplete") or screen["version"] == "unknown"
-            or not check.get("scope") or not any(independent(s) for s in check["sources"])):
-        return
-    screen["issues"] = [issue for issue in screen["issues"] if issue["kind"] != "screenshot-review"]
-    if not screen["issues"]:
-        screen["verification"] = "checked"
 
 
 def publish(stage, out):
@@ -155,143 +91,362 @@ def load_by_id(path):
     return result
 
 
-def make_layout(event, data, screenshots):
-    layout = None
-    if data is not None:
-        try:
-            layout = data.layout(event)
-        except KeyError as error:
-            # Only an absent event/map may fall back; a corrupt table is a per-ID error.
-            if screenshots is None or not (screenshots / f"{event['id']}.json").is_file():
-                return None, f"Game data missing: {error}"
-    calibration = screenshots / f"{event['id']}.json" if screenshots else None
-    if calibration and calibration.is_file():
-        result = subprocess.run(["node", str(SCRIPTS / "screenshot.cjs"), str(calibration)],
-                                capture_output=True, text=True, check=False)
-        if result.returncode:
-            if layout is None:
-                raise ValueError(result.stderr.strip())
-            layout["issues"].append({"kind": "screenshot-error", "reason": result.stderr.strip()})
-            return layout, None
-        screen = json.loads(result.stdout)
-        if (screen["id"], screen["modeId"]) != (event["id"], event["modeId"]):
-            raise ValueError("Screenshot event ID/mode does not match inventory")
-        if layout is None:
-            # A screenshot carries no theme art; take the current theme's row from the game data when it has one.
-            if data is not None and screen["environment"] in data.theme_art:
-                screen["themeArt"] = data.theme_art[screen["environment"]]
-            return screen, None
-        layout["screenshot"] = screen
-        layout["issues"] += compare_screenshot(layout, screen)
-    return layout, None if layout else "No game layout or calibrated screenshot"
+class Previous:
+    """The run to compare with, or no run (path None)."""
+
+    def __init__(self, path: Path | None):
+        manifest = read_json(path) if path else {"causes": {}, "items": []}
+        if "causes" not in manifest:
+            raise ValueError(f"{path} is not the manifest of a run made from scenes")
+        self.root = path.resolve().parent if path else None
+        self.items = {item["id"]: item for item in manifest["items"]}
+
+    def item(self, event_id):
+        return self.items.get(event_id)
+
+    def scene(self, event_id):
+        item = self.item(event_id)
+        return read_json(self.root / item["scene"]) if item and item.get("scene") else None
+
+    def drawn(self, event_id):
+        """The path of the image the run drew, or None."""
+        item = self.item(event_id)
+        return self.root / item["file"] if item and item.get("file") else None
+
+    def image(self, event_id):
+        """The path of the image the run left for the id, drawn or itself kept, or None."""
+        item = self.item(event_id)
+        return self.drawn(event_id) or (self.root / item["kept"] if item and item.get("kept") else None)
 
 
-def run_renderer(jobs, work):
+def run_renderer(jobs: list[dict], work: Path, *, library: Path, atlas: Path, atlas_sha256: str,
+                 format_path: Path) -> dict[str, dict]:
+    """Output path -> the renderer's reply. RuntimeError unless every job has exactly one reply."""
     if not jobs:
         return {}
     path = work / "jobs.json"
     write_json(path, jobs)
-    result = subprocess.run(["node", str(SCRIPTS / "render.cjs"), str(path)],
+    result = subprocess.run(["node", str(SCRIPTS / "render.cjs"), "--library", str(library), "--atlas", str(atlas),
+                             "--atlas-sha256", atlas_sha256, "--format", str(format_path), str(path)],
                             capture_output=True, text=True, check=False)
-    replies = {}
+
+    def fail(reason):
+        return RuntimeError(f"Renderer failed (exit {result.returncode}): {reason}\n{result.stderr.strip()}".strip())
+
+    if result.returncode not in (0, 1):  # 1 also means that a job failed; its reply says so
+        raise fail("unexpected exit code")
+    outputs, replies = {job["output"] for job in jobs}, {}
     for line in result.stdout.splitlines():
-        reply = json.loads(line)
-        output = reply["output"]
-        if output in replies:
-            raise RuntimeError(f"Duplicate renderer response for {output}")
+        try:
+            reply = json.loads(line)
+            output = reply["output"]
+        except (ValueError, KeyError, TypeError) as error:
+            raise fail(f"unreadable reply {line!r}") from error
+        if output not in outputs or output in replies:
+            raise fail(f"unexpected reply for {output}")
         replies[output] = reply
-    if set(replies) != {job["output"] for job in jobs}:
-        raise RuntimeError(result.stderr.strip() or "Renderer did not return a result for each job")
-    if result.returncode and not any(reply.get("error") for reply in replies.values()):
-        raise RuntimeError(result.stderr.strip() or f"Renderer exited with {result.returncode}")
+    if len(replies) != len(outputs):
+        raise fail(f"{len(replies)} replies for {len(outputs)} jobs")
     return replies
 
 
-def build(args, stage, work):
-    inventory = load_by_id(args.inventory)
-    ids = sorted(set(args.id or inventory))
+def render_failure(error: str) -> dict:
+    """The blocked entry of a renderer error."""
+    return {"kind": "overflow-beyond-format" if OVERFLOW.match(error) else "render-error", "reason": error}
+
+
+def render_hits(scene: dict, reply: dict) -> list[dict]:
+    """The causes only the renderer can see, as hits on the cells of their items (the scene keeps its own hits).
+
+    An item with a text field is nothing an approval can release, so it blocks the scene instead.
+    """
+    items = scene["items"]
+
+    def cells(indices):
+        return sorted({(items[i]["x"], items[i]["y"]) for i in indices}, key=lambda cell: cell[::-1])
+
+    found = {"hits": []}
+    for field, (cause, decision) in RENDER_CAUSES.items():
+        group = (scene["prefix"] or "default") if cause == "blend8" else "*"
+        for cell in cells(reply[field]):
+            add_hit(found, cause, group, decision, cell)
+    if reply["textFields"]:
+        names = sorted({items[i]["name"] for i in reply["textFields"]})
+        scene["blocked"].append({"kind": "text-field", "reason": f"Text fields are not drawn: {', '.join(names)}",
+                                 "cells": [list(cell) for cell in cells(reply["textFields"])]})
+    return found["hits"]
+
+
+def live_checks(scenes: dict, replies: dict, blocked: dict, rules: dict, index: dict) -> dict:
+    """{"passed", "failures"} of the run against the real data.
+
+    scenes, replies and blocked are by event id. A map that missing art blocked has no scene, so blocked is read too.
+    """
+    failures = []
+    for event_id, scene in scenes.items():
+        missing = sorted(set(scene["names"]) - index["names"])
+        if missing:
+            failures.append(f"{event_id}: names not in the library: {', '.join(missing)}")
+    for event_id, entries in blocked.items():
+        for entry in entries:
+            if entry["kind"] == "missing-art":
+                where = entry.get("column") or f"code {entry['code']!r}"
+                failures.append(f"{event_id}: missing-art, {where}, {entry['name']!r}: {entry['reason']}")
+    for cause, rule in rules.items():
+        missing = sorted(set(rule["names"]) - index["names"])
+        if missing:
+            failures.append(f"rules.json {cause}: names not in the library: {', '.join(missing)}")
+    for event_id, reply in replies.items():
+        if "error" in reply and render_failure(reply["error"])["kind"] == "overflow-beyond-format":
+            failures.append(f"{event_id}: {reply['error']}")
+    return {"passed": not failures, "failures": failures}
+
+
+def cell_names(scene):
+    names = defaultdict(list)
+    for item in scene["items"]:
+        names[item["x"], item["y"]].append(item["name"])
+    return names
+
+
+def compare_previous(scene: dict, previous_scene: dict | None, reply: dict, previous_item: dict | None,
+                     threshold: float) -> dict | None:
+    """How a drawn map differs from the previous run; None for an id the previous run did not have.
+
+    scene["hits"] must hold the render hits too. previous_scene is None when the previous run drew no image: the map
+    is then changed, because its names are all new.
+    """
+    if previous_item is None:
+        return None
+    names = previous_scene is None or cell_names(scene) != cell_names(previous_scene)
+    theme = scene["theme"] != previous_item["theme"]
+    hits = set(map(hit_key, scene["hits"])) != set(map(hit_key, previous_item["hits"]))
+    diff = reply["maxCellDiff"]
+    return {"names": names, "theme": theme, "hits": hits, "maxCellDiff": diff,
+            "changed": names or theme or hits or (diff is not None and diff > threshold)}
+
+
+def scene_alternative(rule):
+    return (rule["alternative"] or {}).get("scene")
+
+
+class Run(NamedTuple):
+    """What every map of one run needs."""
+    data: GameData
+    index: dict
+    rules: dict
+    approved: set
+    previous: Previous
+    threshold: float | None
+    stage: Path
+    work: Path
+
+
+def write_scenes(run, event, scene):
+    """scenes/{id}.json and one alternatives/{cause}/{id}.json per hit cause with a scene alternative.
+
+    An alternative changes what is drawn, not what is decided, so it carries the candidate's hits. Built on the
+    previous scene it would report the art it falls back to as fallback_regressed.
+    """
+    name = f"{event['id']}.json"
+    write_json(run.stage / "scenes" / name, scene)
+    for cause in sorted({hit["cause"] for hit in scene["hits"]}):
+        alternative = scene_alternative(run.rules[cause])
+        if alternative:
+            other = build_scene(event, run.data, run.index, alternative=alternative)
+            write_json(run.stage / "alternatives" / cause / name, other | {"hits": scene["hits"]})
+
+
+def write_active_scenes(run):
+    """active-scenes/{id}.json of every active event row, registered or not; {"count", "failures"}."""
+    count, failures = 0, []
+    for event_id in run.data.locations:
+        if run.data.disabled(event_id):
+            continue
+        try:
+            scene = build_scene(event_from_data(run.data, event_id), run.data, run.index,
+                                previous=run.previous.scene(event_id))
+        except INPUT_ERRORS as error:
+            failures.append({"id": event_id, "reason": error_text(error)})
+            continue
+        write_json(run.stage / f"active-scenes/{event_id}.json", scene)
+        count += 1
+    return {"count": count, "failures": failures}
+
+
+def error_text(error):
+    return f"Missing from the game data: {error.args[0]}" if isinstance(error, KeyError) else str(error)
+
+
+def vanished(data, event_id):
+    """Whether the map or a theme of the event row is gone from the tables."""
+    row = data.locations[event_id]
+    themes = [row["LocationTheme"], *(row.get(f"TileTheme{k}") for k in range(1, 5))]
+    return row["Map"] not in data.maps or any(theme and theme not in data.themes for theme in themes)
+
+
+def keep_image(run, item):
+    """Copy the previous run's image of a map that can no longer be drawn; a lost image is reported in the item."""
+    source = run.previous.image(item["id"])
+    if source is None:
+        return
+    if not source.is_file():
+        item["blocked"].append({"kind": "kept-image-missing", "reason": f"Previous image is missing: {source}"})
+        return
+    item["kept"] = f"kept/event/map/{item['id']}.webp"
+    target = run.stage / item["kept"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+
+
+def new_item(event):
+    """A manifest item before its map is drawn; waiting-data and blocked items keep the nulls."""
+    return {"id": event["id"], "name": event.get("mapName"), "modeId": event["modeId"], "mode": None, "map": None,
+            "theme": None, "prefix": None, "w": None, "h": None, "disabled": None, "status": None, "file": None,
+            "scene": None, "sha256": None, "bytes": None, "width": None, "height": None, "field": None, "hits": [],
+            "blockingHits": [], "blocked": [], "change": None, "kept": None}
+
+
+def describe(item, scene):
+    item.update(mode=scene["mode"], map=scene["map"], theme=scene["theme"], prefix=scene["prefix"], w=scene["w"],
+                h=scene["h"], hits=scene["hits"], blocked=scene["blocked"])
+
+
+def prepare(run, event):
+    """(item, scene, job) of a registered event; scene and job are None when there is nothing to draw."""
+    event_id, item = event["id"], new_item(event)
+    if event_id not in run.data.locations:
+        item["status"] = "waiting-data"
+        keep_image(run, item)
+        return item, None, None
+    row = run.data.locations[event_id]
+    item.update(mode=row["GameModeVariation"], map=row["Map"], theme=row["LocationTheme"],
+                disabled=run.data.disabled(event_id))
+    previous_scene = run.previous.scene(event_id)  # a broken previous run is not this map's input error
+    try:
+        scene = build_scene(event, run.data, run.index, previous=previous_scene)
+    except INPUT_ERRORS as error:
+        item["blocked"].append({"kind": "input-error", "reason": error_text(error)})
+        if item["disabled"] and vanished(run.data, event_id):
+            keep_image(run, item)
+        return item, None, None
+    describe(item, scene)
+    if scene["blocked"]:
+        return item, None, None
+    write_scenes(run, event, scene)
+    item["scene"] = f"scenes/{event_id}.json"
+    job = {"scene": str(run.stage / item["scene"]), "output": str(run.work / f"{event_id}.webp")}
+    if run.previous.drawn(event_id):
+        job["previous"] = str(run.previous.drawn(event_id))
+    return item, scene, job
+
+
+def settle(run, item, job, reply):
+    """Add what the renderer found, give the item its status and move a drawn image into place."""
+    if reply is not None:
+        scene = read_json(run.stage / item["scene"])
+        if "error" in reply:
+            scene["blocked"].append(render_failure(reply["error"]))
+        else:
+            scene["hits"] += render_hits(scene, reply)
+        describe(item, scene)
+    item["status"], item["blockingHits"] = map_status(item["blocked"], item["hits"], run.rules, run.approved)
+    if item["status"] == "blocked":
+        return
+    event_id, previous = item["id"], run.previous
+    item["file"] = ("review/" if item["status"] == "review" else "") + f"event/map/{event_id}.webp"
+    output = run.stage / item["file"]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    Path(job["output"]).rename(output)
+    before = previous.scene(event_id) if previous.drawn(event_id) else None
+    item.update(sha256=file_hash(output), bytes=output.stat().st_size, width=reply["width"], height=reply["height"],
+                field=reply["field"],
+                change=compare_previous(scene, before, reply, previous.item(event_id), run.threshold))
+
+
+def summarize_causes(items, rules, approved):
+    """Hit key -> what the key decides and the drawn maps it hits."""
+    causes = {}
+    for item in items:
+        if item["file"] is None:
+            continue
+        for hit in item["hits"]:
+            cause, key = hit["cause"], hit_key(hit)
+            entry = causes.setdefault(key, {
+                "cause": cause, "group": hit["group"], "fingerprint": hit["fingerprint"], "decision": hit["decision"],
+                "maps": [], "cells": 0, "approved": key in approved, "blocks": blocks(rules[cause]),
+                "alternatives": {}})
+            entry["maps"].append(item["id"])
+            entry["cells"] += len(hit["cells"])
+            if scene_alternative(rules[cause]):
+                entry["alternatives"][str(item["id"])] = f"alternatives/{cause}/{item['id']}.json"
+    return dict(sorted(causes.items()))
+
+
+def check_arguments(args, ids, inventory):
     if not ids or set(ids) - set(inventory):
         raise ValueError("Select one or more IDs present in the inventory")
-    checks = load_by_id(args.checks) if args.checks else {}
-    data, provenance = checked_data(args.data, args.provenance) if args.data else (None, None)
-    records, jobs = [], []
+    threshold = args.diff_threshold
+    if (args.previous is None) != (threshold is None):
+        raise ValueError("--previous and --diff-threshold go together")
+    if threshold is not None and not (math.isfinite(threshold) and threshold >= 0):
+        raise ValueError(f"--diff-threshold must be a number from 0 up, not {threshold}")
+
+
+def build(args, stage: Path, work: Path) -> dict:
+    """Fill stage with the run and return the manifest's summary."""
+    inventory = load_by_id(args.inventory)
+    ids = sorted(set(args.id or inventory))
+    check_arguments(args, ids, inventory)
+    environment = check_environment()
+    data, provenance = checked_data(args.data)
+    decoded = decode(args.data / "level.sc", cache_dir() / "level", load_expected())
+    rules, (approved, approvals_sha256) = load_rules(RULES), load_approvals(APPROVALS)
+    index = library_index(read_json(decoded["library"]))
+    run = Run(data, index, rules, approved, Previous(args.previous), args.diff_threshold, stage, work)
+
+    items, names, jobs = [], {}, {}
     for event_id in ids:
-        event = inventory[event_id]
-        record = {"id": event_id, "name": event.get("mapName"), "modeId": event["modeId"]}
-        records.append(record)
-        try:
-            layout, missing = make_layout(event, data, args.screenshots)
-            if layout is None:
-                record.update(status="missing", issues=[{"kind": "missing-input", "reason": missing}])
-                continue
-            rows = layout["rows"]
-            digest = hashlib.sha256("\n".join(rows).encode()).hexdigest()
-            source = "screenshot" if "imageSha256" in layout else "game-csv"
-            version = layout["version"] if source == "screenshot" else provenance["gameVersion"]
-            check = checks.get(event_id)
-            evidence_issues = check_evidence(layout, version, digest, check)
-            screen = layout if source == "screenshot" else layout.get("screenshot")
-            if screen is not None:
-                review_screenshot(screen, check, evidence_issues)
-            issues = layout["issues"]
-            if "screenshot" in layout:
-                issues.extend(screen["issues"])
-            if "screenshot" in layout and layout["screenshot"]["version"] != version:
-                issues.append({"kind": "screenshot-version-mismatch", "reason": layout["screenshot"]["version"]})
-            issues.extend(evidence_issues)
-            if source == "screenshot":
-                issues.append({"kind": "screenshot-only", "reason": "Layout read from a screenshot alone"})
-            if check:
-                layout["referenceCheck"] = check
-            layout.update(gridHash=digest, sourceType=source, gameVersion=version)
-            relative = f"layouts/{event_id}.json"
-            write_json(stage / relative, layout)
-            record.update(layout=relative, width=len(rows[0]), height=len(rows), mode=layout["mode"],
-                          environment=layout["environment"], tileSet=layout.get("themeArt", {}).get("tileSet"), gridHash=digest, source=source,
-                          version=version, issues=issues)
-            job = {"layout": str(stage / relative), "output": str(work / f"{event_id}.webp")}
-            jobs.append(job)
-        except (ValueError, IndexError, KeyError, TypeError, OSError) as error:
-            record.update(status="error", issues=[{"kind": "input-error", "reason": str(error)}])
+        item, scene, job = prepare(run, inventory[event_id])
+        items.append(item)
+        if job:
+            names[event_id], jobs[event_id] = {"names": scene["names"]}, job
+    active = None if args.id else write_active_scenes(run)
 
-    rendered = run_renderer(jobs, work)
-    for record in records:
-        if "status" in record:
-            continue
-        temp = work / f"{record['id']}.webp"
-        reply = rendered[str(temp)]
-        if reply.get("error"):
-            record.update(status="error")
-            record["issues"].append({"kind": "render-error", "reason": reply["error"]})
-            continue
-        record["issues"].extend(reply["issues"])
-        status = "review" if record["issues"] else "ready"
-        relative = ("review/" if status == "review" else "") + f"event/map/{record['id']}.webp"
-        output = stage / relative
-        output.parent.mkdir(parents=True, exist_ok=True)
-        temp.rename(output)
-        record.update(status=status, file=relative, sha256=file_hash(output), bytes=output.stat().st_size,
-                      pixelWidth=reply["width"], pixelHeight=reply["height"], crop=reply["crop"], theme=reply["theme"],
-                      appearance=reply["appearance"])
+    atlas_sha256 = decoded["report"]["atlas"]["rgbaSha256"]
+    rendered = run_renderer(list(jobs.values()), work, library=decoded["library"], atlas=decoded["atlas"],
+                            atlas_sha256=atlas_sha256, format_path=OUTPUT_FORMAT)
+    replies = {event_id: rendered[job["output"]] for event_id, job in jobs.items()}
+    for item in items:
+        if item["status"] != "waiting-data":
+            settle(run, item, jobs.get(item["id"]), replies.get(item["id"]))
 
-    counts = Counter(record["status"] for record in records)
-    summary = {state: counts[state] for state in ("ready", "review", "missing", "error")}
-    write_json(stage / "manifest.json", {"summary": summary, "provenance": provenance, "items": records})
+    counts = Counter(item["status"] for item in items)
+    summary = {**{status: counts[status] for status in STATUSES}, "kept": sum(item["kept"] is not None for item in items)}
+    blocked = {item["id"]: item["blocked"] for item in items if item["blocked"]}
+    write_json(stage / "manifest.json", {
+        "summary": summary, "provenance": provenance, "environment": environment,
+        "library": {"sha256": decoded["sha256"], "atlasRgbaSha256": atlas_sha256},
+        "outputFormat": {"version": read_json(OUTPUT_FORMAT)["version"], "sha256": file_hash(OUTPUT_FORMAT)},
+        "rules": {"sha256": file_hash(RULES)}, "approvals": {"sha256": approvals_sha256},
+        "previous": args.previous and {"manifest": str(args.previous.resolve()), "diffThreshold": args.diff_threshold},
+        "checks": {"liveData": live_checks(names, replies, blocked, rules, index),
+                   "screenRegression": {"passed": None, "skipped": True, "reason": "not run"}},
+        "causes": summarize_causes(items, rules, approved), "activeScenes": active, "items": items})
     return summary
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, required=True)
-    parser.add_argument("--data", type=Path)
-    parser.add_argument("--provenance", type=Path)
-    parser.add_argument("--checks", type=Path)
-    parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--id", type=int, action="append")
+    parser.add_argument("--data", type=Path, required=True, help="Folder written by get_data.py")
+    parser.add_argument("--id", type=int, action="append", help="Make only this registered event (repeatable)")
+    parser.add_argument("--previous", type=Path, help="manifest.json of the run to compare with")
+    parser.add_argument("--diff-threshold", type=float,
+                        help="Largest cell difference (0-255) that still counts as the same image; needed by --previous")
+    parser.add_argument("--skip-regression", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    if bool(args.data) != bool(args.provenance) or not (args.data or args.screenshots):
-        parser.error("Supply --data and --provenance together, or --screenshots")
+    args = parser.parse_args(argv)
     out = args.out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".map-render-", dir=out.parent) as tmp:
@@ -299,13 +454,16 @@ def main():
         stage = work / "result"
         stage.mkdir()
         summary = build(args, stage, work)
+        live = read_json(stage / "manifest.json")["checks"]["liveData"]
         publish(stage, out)
-    print(json.dumps({"out": str(out), **summary}))
-    return 1 if summary["error"] or summary["missing"] else 0
+    print(json.dumps({"out": str(out), **summary, "liveData": live["passed"]}))
+    for failure in live["failures"]:
+        print(failure, file=sys.stderr)
+    return 0 if live["passed"] else 1
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, RuntimeError, ValueError, KeyError) as error:
+    except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
         sys.exit(str(error))
