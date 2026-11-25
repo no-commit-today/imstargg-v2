@@ -1,5 +1,7 @@
 # 맵 제작 스킬 구현 계획
 
+> 이 계획은 [게임 그림 설계](../specs/2026-11-25-map-render-game-art-design.md)와 [그 구현 계획](2026-11-25-map-render-game-art.md)이 대신한다.
+
 [승인된 설계](../specs/2026-11-23-map-render-design.md)에 따라 Claude Code와 Codex가 같은 스킬을 읽는다. Python 표준 라이브러리로 CSV를 해석하고 기존 Node.js 환경의 sharp로 자체 SVG를 WebP로 변환한다. 연구 자료와 생성물은 로컬 `.assets`에 둔다.
 
 1. [x] `scripts/layout.py`에서 이벤트 ID로 원본 행을 찾아 `rows`, 문자별 지형 `legend`, 좌표별 `objects`, 판독 문제 `issues`를 만든다. 팀별 스폰, 모드별 같은 기호, 이벤트 외형 변경, 미등록 요소와 메타데이터를 검증한다.

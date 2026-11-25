@@ -12,13 +12,13 @@
 
 ## Global Constraints
 
-- 스킬 폴더는 `.claude/skills/map-render/`다. 이 계획의 `scripts/`, `tests/`, `references/`는 그 폴더 기준이다. 작업 자리는 워크트리 `/Users/choyoungrae/Projects/imstargg-v2/.claude/worktrees/map-render-theme`의 브랜치 `feature/map-render-base-theme`다.
+- 스킬 폴더는 `.claude/skills/map-render/`다. 이 계획의 `scripts/`, `tests/`, `references/`는 그 폴더 기준이다. 작업 자리는 워크트리 `.claude/worktrees/map-render-theme`의 브랜치 `feature/map-render-base-theme`다.
 - 출처는 `tailsjs/brawl-stars-assets` 커밋 `437af4bf141583719a77f4fc83d8763154191484`, 버전 폴더 `70.648`이다. 받는 파일은 다음과 같다.
   - `csv_logic/`의 `locations`·`maps`·`location_themes`·`tiles`·`game_mode_variations`·`map_spawn_points`(.csv)
   - `sc/level.sc`, `fingerprint.json`
   - `localization/texts.csv`, `localization/texts_patch.csv`: 서비스 맵 이름을 대조하는 데 쓴다. 6개 표에는 TID만 있기 때문이다(내 판단).
 - 도구는 Python 3.14 이상 표준 라이브러리, macOS `sips`, Node와 sharp만 쓴다. 다른 외부 도구는 받거나 실행하지 않는다. 받은 데이터는 경로로만 넘긴다. 데이터 폴더를 현재 폴더로 두고 인터프리터를 실행하지 않는다.
-- 게임 그림, 해독한 라이브러리, 아틀라스, 게임 화면, 렌더 결과는 리포에 커밋하지 않는다. 캐시와 산출물은 메인 체크아웃 `/Users/choyoungrae/Projects/imstargg-v2/.assets/` 아래에 둔다. 워크트리에서는 `environment.assets_root()`로 그 자리를 찾는다. 커밋하는 것은 숫자·이름·규칙뿐이다(해독 수, 화소 해시, 기준값, 규칙 표, 승인).
+- 게임 그림, 해독한 라이브러리, 아틀라스, 게임 화면, 렌더 결과는 리포에 커밋하지 않는다. 캐시와 산출물은 메인 체크아웃의 `.assets/` 아래에 둔다. 워크트리에서는 `environment.assets_root()`로 그 자리를 찾는다. 커밋하는 것은 숫자·이름·규칙뿐이다(해독 수, 화소 해시, 기준값, 규칙 표, 승인).
 - 1칸 = 20단위 = 20px이다. 출력은 곧은 알파 RGBA8의 무손실 WebP다. 경기장 밖(J)과 여백은 투명하고, ob 바다 `[31, 151, 223]`은 불투명하다.
 - 바닥의 밝은 칸은 `MapPreviewBGColor`다. x+y가 짝수인 칸은 `round(BG×242/255)`다.
 - 합성 식. 텍셀 T는 곱해진 RGBA(0..255)다.
@@ -41,10 +41,11 @@
 - 구현 서브에이전트는 `.md` 파일을 쓸 수 없다. Task 15의 `SKILL.md`와 `references/sources.md`는 본문을 응답으로 돌려주고, 컨트롤러가 쓰고 커밋한다.
 - 근거 파일(아래 표)은 출발점이지 요구사항이 아니다. 이 계획이나 설계와 근거가 어긋나거나, 계획에 적은 값이 실데이터와 다르면 고치지 않는다. 멈추고 잰 값을 보고한다.
 - 명령에 쓰는 실데이터 경로(Task 2·4가 만든 뒤):
-  - `DATA=/Users/choyoungrae/Projects/imstargg-v2/.assets/map-render-data/70.648-437af4b`
-  - `LEVEL=/Users/choyoungrae/Projects/imstargg-v2/.assets/map-render-cache/level/2204078833ee9f1fb80e0f4dfb846824d4ce8bafe716620bbc4444cb487ea2da`
-  - `RUNS=/Users/choyoungrae/Projects/imstargg-v2/.assets/map-render-runs`
-  - `INV=/Users/choyoungrae/Projects/imstargg-v2/.assets/2026-11-24-map-audit/inventory-716.json`
+  - `ASSETS`는 메인 체크아웃의 `.assets` 절대 경로다(스킬 `SKILL.md` 1절의 식).
+  - `DATA=$ASSETS/map-render-data/70.648-437af4b`
+  - `LEVEL=$ASSETS/map-render-cache/level/2204078833ee9f1fb80e0f4dfb846824d4ce8bafe716620bbc4444cb487ea2da`
+  - `RUNS=$ASSETS/map-render-runs`
+  - `INV=$ASSETS/2026-11-24-map-audit/inventory-716.json`
   - 셸은 zsh다. 경로 하나를 변수에 담는 것은 괜찮지만, 명령과 인자를 변수 하나에 담지 않는다.
 - `make_maps.py`의 `--out`은 이미 있는 폴더에 다른 내용을 덮어쓰지 않는다. 다시 돌릴 때는 새 이름을 준다.
 
@@ -1482,7 +1483,7 @@ Expected: FAIL
 Run: `node --test .claude/skills/map-render/tests/*.test.cjs`
 Expected: PASS
 
-Run: `node .claude/skills/map-render/scripts/review_sheets.cjs --run "$RUNS/task12-check" --registered /Users/choyoungrae/Projects/imstargg-v2/.assets/2026-11-24-map-live --out "$RUNS/task12-check-review" --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png" --screens .claude/skills/map-render/references/screens.json`
+Run: `node .claude/skills/map-render/scripts/review_sheets.cjs --run "$RUNS/task12-check" --registered "$ASSETS/2026-11-24-map-live" --out "$RUNS/task12-check-review" --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png" --screens .claude/skills/map-render/references/screens.json`
 
 Expected: `index.html`이 열리고 카드·화면 대조·갤러리가 보인다. 직접 열어 확인한다.
 
@@ -1628,7 +1629,7 @@ Expected:
 
 - [ ] **Step 2: 검토 페이지를 만든다**
 
-Run: `node .claude/skills/map-render/scripts/review_sheets.cjs --run "$RUNS/2026-11-game-art-v1" --registered /Users/choyoungrae/Projects/imstargg-v2/.assets/2026-11-24-map-live --out "$RUNS/2026-11-game-art-v1-review" --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png" --screens .claude/skills/map-render/references/screens.json`
+Run: `node .claude/skills/map-render/scripts/review_sheets.cjs --run "$RUNS/2026-11-game-art-v1" --registered "$ASSETS/2026-11-24-map-live" --out "$RUNS/2026-11-game-art-v1-review" --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png" --screens .claude/skills/map-render/references/screens.json`
 
 Expected:
 - `summary.json`의 세 가지 막힘 수를 설계 5절의 2026-11-25 분포와 견줘 보고한다. 요소 층 모름만 센 수는 약 470이다.

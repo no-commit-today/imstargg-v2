@@ -1,5 +1,7 @@
 # 맵 이미지 기본 테마 전환과 요소 보완 구현 계획
 
+> 이 계획은 [게임 그림 설계](../specs/2026-11-25-map-render-game-art-design.md)와 [그 구현 계획](2026-11-25-map-render-game-art.md)이 대신한다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 맵 이미지를 맵별 기본 테마로 그리고, 경기장 밖·테마별 목표물·하키와 루프탑 타일을 게임에 맞추고, 달라진 운영 이미지를 승인받아 교체할 수 있게 한다.
@@ -339,7 +341,7 @@ Expected: 전부 통과
 
 Run:
 ```bash
-cd /Users/choyoungrae/Projects/imstargg-v2
+cd "$(git rev-parse --show-toplevel)"
 S=.assets/2026-11-23-map-render-study
 python3 -B .claude/skills/map-render/scripts/make_maps.py --inventory "$TMP/inventory-716.json" --data $S/game-data-70.648 --provenance $S/provenance.json --checks .assets/2026-11-23-map-depth-review/render-checks.json --id 15001333 --id 15001386 --id 15001274 --id 15000990 --out .assets/2026-11-24-map-render-task3
 python3 -c "

@@ -1,5 +1,7 @@
 # 맵 이미지를 게임의 현재 테마로 그리기 구현 계획 (1차)
 
+> 이 계획은 [게임 그림 설계](../specs/2026-11-25-map-render-game-art-design.md)와 [그 구현 계획](2026-11-25-map-render-game-art.md)이 대신한다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 맵의 외형을 게임 데이터의 현재 테마와 타일 세트로 정하고, 그림이 없는 타일 세트의 맵이 운영에 올라가지 않게 막고, 지금 있는 타일 세트 9개와 골대·퍽·경기장 밖·울타리를 게임에 맞춘다.
@@ -12,8 +14,8 @@
 
 ## Global Constraints
 
-- 작업 위치는 워크트리 `/Users/choyoungrae/Projects/imstargg-v2/.claude/worktrees/map-render-theme`의 `.claude/skills/map-render/`다. 브랜치는 `feature/map-render-base-theme`이고 이름은 바꾸지 않는다. push와 PR 생성은 하지 않는다.
-- 근거 자료는 커밋하지 않는다. 메인 체크아웃의 `/Users/choyoungrae/Projects/imstargg-v2/.assets/` 아래에 있고 아래에서는 `$A`로 적는다. 게임 타일은 `$A/2026-11-24-bmm-reference/assets/{폴더}/`, 게임 화면은 `$A/2026-11-24-map-audit/screens/{번호}.webp`와 `screens2/{번호}.png`, 비교 도구는 `$A/2026-11-24-map-theme-check/tools/`다.
+- 작업 위치는 워크트리 `.claude/worktrees/map-render-theme`의 `.claude/skills/map-render/`다. 브랜치는 `feature/map-render-base-theme`이고 이름은 바꾸지 않는다. push와 PR 생성은 하지 않는다.
+- 근거 자료는 커밋하지 않는다. 메인 체크아웃의 `.assets/` 아래에 있고 아래에서는 `$A`로 적는다. 게임 타일은 `$A/2026-11-24-bmm-reference/assets/{폴더}/`, 게임 화면은 `$A/2026-11-24-map-audit/screens/{번호}.webp`와 `screens2/{번호}.png`, 비교 도구는 `$A/2026-11-24-map-theme-check/tools/`다.
 - 게임의 타일 그림이나 다른 사이트의 그림을 저장소와 결과물에 넣지 않는다. 근거 그림은 열어 보기만 하고 SVG는 직접 그린다.
 - 근거의 순서는 게임 화면, 게임 타일 폴더에 실제로 있는 그림, 같은 테마로 확인된 Brawlify 그림이다.
 - 스타일 이름(`canyon`, `badlands`, `stadium`, `stadiumModern`, `factory`, `mine`, `rooftop`, `arcade`, `rooftopPink`, `glacier`)은 바꾸지 않는다.
@@ -536,7 +538,7 @@ git add .claude/skills/map-render && git commit -m "feat(skills): 타일 세트�
 타일 세트 태스크(6~10)의 공통 절차. 각 태스크의 Step에서 "시험판 확인"이라고 적은 것은 이 절차다.
 
 ```bash
-A=/Users/choyoungrae/Projects/imstargg-v2/.assets
+A="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.assets"
 S=.claude/skills/map-render/scripts; T=$A/2026-11-24-map-theme-check/tools; O=$A/2026-11-24-map-theme-check/boards-plan1
 mkdir -p $O && python3 -B $S/board.py --tile-set <타일 세트> --environment <테마> --floor <r,g,b> --out $O/<이름>.json
 echo '[{"layout":"'$O/<이름>.json'","output":"'$O/<이름>.webp'"}]' > $O/jobs.json && node $S/render.cjs $O/jobs.json
