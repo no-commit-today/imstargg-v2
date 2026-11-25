@@ -7,7 +7,8 @@ Schema: sc-workshop/SupercellFlash sc2_schemas (MIT). Standard library only (Pyt
 
 Omitted scalar fields read as 0, so a shape, movie clip or bank number can be 0. The one exception is the
 frame element offset, whose schema default 0xFFFFFFFF means "none". Anything whose meaning is unknown
-stops with DecodeError instead of being guessed.
+stops with DecodeError instead of being guessed, and so does an id or export name listed twice (one of them would
+silently win) or a header count the file does not hold.
 """
 import hashlib
 import struct
@@ -164,14 +165,19 @@ def _read_level(raw):
 
     exports = {}
     for oid, ref in zip(export_names.scalars(0, "H"), export_names.scalars(1, "I")):
-        exports.setdefault(strings[ref], oid)
+        if strings[ref] in exports:
+            raise DecodeError(f"export name {strings[ref]!r} is listed twice")
+        exports[strings[ref]] = oid
 
     text_fields = [row[0] for row in text_field_root.structs(0, TEXT_FIELD_ID)]
+    _once("text field", text_fields)
 
     shapes = {}
     vertices = Counter()
     for shape in shape_root.tables(0):
         oid = shape.scalar(0, "H")
+        if str(oid) in shapes:
+            raise DecodeError(f"shape {oid} is listed twice")
         commands = []
         for _unknown, texture, count, offset in shape.structs(1, "4I"):
             if texture >= header["texture_count"]:
@@ -190,6 +196,8 @@ def _read_level(raw):
     blends = Counter()
     for movie in movie_root.tables(0):
         oid = movie.scalar(0, "H")
+        if str(oid) in movies:
+            raise DecodeError(f"movie clip {oid} is listed twice")
         unknown = [index for index in movie.present() if index not in MOVIE_FIELDS]
         if unknown:
             raise DecodeError(f"movie clip {oid} has unknown fields {unknown}")
@@ -208,6 +216,16 @@ def _read_level(raw):
             raise DecodeError(f"movie clip {oid} has frames but no frame element offset (compressed frames)")
         movies[str(oid)] = {"children": movie.scalars(5, "H"), "blend": blend, "counts": counts,
                             "feo": offset, "bank": movie.scalar(10, "I")}
+
+    shape_ids, movie_ids, text_ids = set(map(int, shapes)), set(map(int, movies)), set(text_fields)
+    for first, ids, second, others in (("shape", shape_ids, "movie clip", movie_ids),
+                                       ("shape", shape_ids, "text field", text_ids),
+                                       ("movie clip", movie_ids, "text field", text_ids)):
+        if both := sorted(ids & others):
+            raise DecodeError(f"id {both[0]} is a {first} and a {second}")
+    for key, found in (("shape_count", shapes), ("movie_clips_count", movies), ("text_fields_count", text_fields)):
+        if header[key] != len(found):
+            raise DecodeError(f"header {key} is {header[key]} but the file holds {len(found)}")
 
     ktx_files = []
     for texture_set in texture_root.tables(0):
@@ -229,6 +247,12 @@ def _read_level(raw):
                "fe": elements, "banks": banks, "exports": exports, "shapes": shapes, "movies": movies,
                "textFields": text_fields}
     return library, ktx_files
+
+
+def _once(kind, ids):
+    for oid, count in Counter(ids).items():
+        if count > 1:
+            raise DecodeError(f"{kind} {oid} is listed twice")
 
 
 def _read_banks(storage, header):

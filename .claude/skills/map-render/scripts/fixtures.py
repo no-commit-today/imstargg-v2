@@ -156,14 +156,15 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
     movies: [{"id": int | None, "children": [id], "counts": [elements per frame],
               optional "elements": [(child index, matrix index, color index)], "blend": [mode],
               "short": True (field 12 instead of 8), "bank": int, "feo": int | None (None leaves it out)}].
-    exports: {name: id}. banks: [{"full": [6 floats], "half": [6 shorts], "colors": [7 bytes]}].
+    exports: {name: id}, or [(name, id)] to list a name twice. banks: [{"full": [6 floats], "half": [6 shorts], "colors": [7 bytes]}].
     ktx_files: [highres] or [lowres, highres]. text_fields: [id]. modifiers: [(id, type)].
     trailing: bytes appended after the zstd frame.
     header: overrides by name, None leaves the field out. movie_extra: fields merged into every movie clip.
     """
-    strings = [""] + list(exports)
+    exports = list(exports.items()) if isinstance(exports, dict) else list(exports)
+    strings = [""] + [name for name, _ in exports]
     export_refs = {}
-    for ref, oid in enumerate(exports.values(), start=1):
+    for ref, (_, oid) in enumerate(exports, start=1):
         export_refs.setdefault(oid, ref)
 
     points = bytearray()
@@ -205,7 +206,7 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
 
     builder = Builder()
     roots.append(builder.finish(builder.table({
-        0: ("vec", "H", list(exports.values())),
+        0: ("vec", "H", [oid for _, oid in exports]),
         1: ("vec", "I", list(range(1, len(exports) + 1))),
     })))
 

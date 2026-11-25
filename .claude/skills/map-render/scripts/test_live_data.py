@@ -1,3 +1,4 @@
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -18,10 +19,13 @@ def live_path(*parts) -> Path:
 
 class LiveDecodeTest(unittest.TestCase):
     def test_70_648_decodes_to_the_committed_expectations(self):
-        result = decode(live_path("level.sc"), environment.cache_dir() / "level", load_expected())
+        # A cache folder of its own: the decoder and sips really run, and the shared cache stays as it is.
+        with tempfile.TemporaryDirectory() as cache:
+            result = decode(live_path("level.sc"), Path(cache), load_expected())
         expected = load_expected()[result["sha256"]]
         self.assertEqual(result["report"]["counts"], expected["counts"])
         self.assertEqual(result["report"]["emptyNames"], expected["emptyNames"])
+        self.assertEqual(result["report"]["librarySha256"], expected["librarySha256"])
         self.assertEqual(result["report"]["atlas"], expected["atlas"])
 
     def test_missing_live_cache_fails_with_the_path(self):

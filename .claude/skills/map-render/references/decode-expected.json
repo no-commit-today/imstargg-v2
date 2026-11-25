@@ -11,6 +11,7 @@
       "trailingBytes": 2
     },
     "emptyNames": ["katanakingdomnn_water_tile_c124_1"],
+    "librarySha256": "34ca39a19eea881a5bd990c2845d9836578cd04be552184080027935f778d3d5",
     "atlas": {"width": 1024, "height": 1774, "rgbaSha256": "7167f0dc63c49d6e8df1f84843d80fcf1213355b28fb9076c05ebd678bb9bb74"}
   }
 }

@@ -145,6 +145,31 @@ class ReadLevelTest(unittest.TestCase):
                 read_level(level(**change))
 
 
+    def test_an_id_or_name_listed_twice_or_a_header_count_that_differs_stops(self):
+        # One of them would silently win: the later shape or clip, the earlier name.
+        read_level(level(text_fields=[7]))
+        square, frames = {"id": 0, "commands": [SQUARE]}, {"id": 1, "children": [0], "counts": [1]}
+        cases = {
+            "shape twice": ({"shapes": [square, square]}, r"shape 0 is listed twice"),
+            "movie clip twice": ({"movies": [frames, frames]}, r"movie clip 1 is listed twice"),
+            "text field twice": ({"text_fields": [7, 7]}, r"text field 7 is listed twice"),
+            "shape and movie clip": ({"shapes": [square, {"id": 1, "commands": []}]}, r"id 1 is a shape and a movie clip"),
+            "text field and shape": ({"text_fields": [0]}, r"id 0 is a shape and a text field"),
+            "text field and movie clip": ({"text_fields": [1]}, r"id 1 is a movie clip and a text field"),
+            "export name twice": ({"exports": [("tile", 1), ("tile", 0)]}, r"export name 'tile' is listed twice"),
+            "shape count": ({"header": {"shape_count": 2}}, r"header shape_count is 2 but the file holds 1"),
+            "movie clip count": ({"header": {"movie_clips_count": 0}}, r"header movie_clips_count is 0 but the file holds 1"),
+            "text field count": ({"header": {"text_fields_count": 2}, "text_fields": [7]},
+                                 r"header text_fields_count is 2 but the file holds 1"),
+        }
+        for label, (change, message) in cases.items():
+            with self.subTest(label), self.assertRaisesRegex(DecodeError, message):
+                read_level(level(**change))
+        # two names of one object are aliases, not a repeat
+        library, _ = read_level(level(exports={"tile": 1, "alias": 1}))
+        self.assertEqual(library["exports"], {"tile": 1, "alias": 1})
+
+
 class EmptyExportsTest(unittest.TestCase):
     def test_empty_exports_look_at_every_frame(self):
         # A: frame 0 is empty and frame 1 has a shape. B: reaches only a shape with no commands.

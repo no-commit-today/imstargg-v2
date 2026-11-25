@@ -1,10 +1,16 @@
 import copy
 import hashlib
+import io
 import json
+import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
+import decode_level
+import sc2
 from decode_level import decode
 from fixtures import ktx, level_sc
 from sc2 import DecodeError
@@ -24,12 +30,22 @@ def make_level(**change):
     return level_sc(**(base | change))
 
 
-def expectation(**change):
+def library_bytes(library):
+    return json.dumps(library, separators=(",", ":")).encode()
+
+
+def library_sha(raw):
+    """The sha256 of the library.json the decoder makes of raw."""
+    return hashlib.sha256(library_bytes(sc2.read_level(raw)[0])).hexdigest()
+
+
+def expectation(raw=None, **change):
     entry = {
         "gameVersion": "test",
         "counts": {"shapes": 1, "movies": 1, "exports": 1, "blend": {"0": 1}, "vertices": {"4": 1},
                    "banks": [{"full": 0, "half": 0, "colors": 0}], "trailingBytes": 0},
         "emptyNames": [],
+        "librarySha256": library_sha(make_level() if raw is None else raw),
         "atlas": dict(ATLAS),
     }
     return entry | change
@@ -75,6 +91,7 @@ class DecodeLevelTest(unittest.TestCase):
         self.assertEqual(result["atlas"], self.cache / sha / "atlas.png")
         self.assertEqual(result["report"]["sips"], "sips-test")
         self.assertEqual(result["report"]["textFields"], [])
+        self.assertEqual(result["report"]["librarySha256"], expectation()["librarySha256"])
         self.assertEqual(json.loads((self.cache / sha / "library.json").read_text())["sha256"], sha)
         self.assertEqual((self.cache / sha / "atlas.ktx").read_bytes(), ktx(1024, 1774))
 
@@ -95,14 +112,12 @@ class DecodeLevelTest(unittest.TestCase):
         with self.assertRaises(DecodeError) as caught:
             self.run_decode(path, {sha: expected})
         message = str(caught.exception)
-        self.assertIn("shapes", message)
-        self.assertIn("2", message)
-        self.assertIn("1", message)
+        self.assertIn("counts.shapes: expected 2, actual 1", message)
         self.assertNotIn("movies", message)
 
     def test_new_empty_name_stops(self):
         path, sha = self.write(exports={"tile": 1, "ghost": 7})
-        expected = expectation()
+        expected = expectation(path.read_bytes())
         expected["counts"]["exports"] = 2
         with self.assertRaises(DecodeError) as caught:
             self.run_decode(path, {sha: expected})
@@ -118,6 +133,15 @@ class DecodeLevelTest(unittest.TestCase):
         self.assertIn("rgbaSha256", str(caught.exception))
         self.assertIn("cd" * 32, str(caught.exception))
         self.assertIn("ab" * 32, str(caught.exception))
+
+    def test_a_library_other_than_the_expected_one_stops(self):
+        path, sha = self.write()
+        made = expectation()["librarySha256"]
+        for entry, before in ((expectation(librarySha256="0" * 64), "'" + "0" * 64 + "'"),
+                              ({k: v for k, v in expectation().items() if k != "librarySha256"}, "None")):
+            with self.subTest(before), self.assertRaises(DecodeError) as caught:
+                self.run_decode(path, {sha: entry})
+            self.assertIn(f"librarySha256: expected {before}, actual '{made}'", str(caught.exception))
 
     def test_atlas_size_must_match_the_ktx(self):
         path, sha = self.write()
@@ -145,33 +169,74 @@ class DecodeLevelTest(unittest.TestCase):
         self.assertEqual(len(seen), 1)
         self.assertEqual(result["report"]["sha256"], sha)
 
-    def test_tampered_atlas_on_a_hit_is_rejected(self):
+    def test_an_atlas_that_is_missing_or_not_the_expected_one_is_made_again(self):
         path, sha, expected = self.hit()
-        with self.assertRaises(DecodeError) as caught:
-            self.run_decode(path, expected, info=lambda png: ATLAS | {"rgbaSha256": "ee" * 32})
-        self.assertIn("atlas.png rgbaSha256", str(caught.exception))
-        self.assertFalse((self.cache / sha / "report.json").exists())
+        png = self.cache / sha / "atlas.png"
+        png.unlink()
         self.run_decode(path, expected)
-        self.assertEqual(self.sips.calls, 2)
+        self.assertEqual((self.sips.calls, png.is_file()), (2, True))
+        answers = iter([ATLAS | {"rgbaSha256": "ee" * 32}, dict(ATLAS)])  # a damaged picture, then the new one
+        self.run_decode(path, expected, info=lambda png: next(answers))
+        self.assertEqual(self.sips.calls, 3)
+        with self.assertRaises(DecodeError) as caught:  # sips makes the same wrong picture again
+            self.run_decode(path, expected, info=lambda png: ATLAS | {"rgbaSha256": "ee" * 32})
+        self.assertIn(f"atlas.rgbaSha256: expected '{'ab' * 32}', actual '{'ee' * 32}'", str(caught.exception))
+        self.assertEqual(self.sips.calls, 4)
 
-    def test_truncated_library_on_a_hit_is_rejected(self):
+    def test_a_changed_ktx_is_written_and_made_again(self):
+        path, sha, expected = self.hit()
+        (self.cache / sha / "atlas.ktx").write_bytes(b"old")
+        self.run_decode(path, expected)
+        self.assertEqual(((self.cache / sha / "atlas.ktx").read_bytes(), self.sips.calls), (ktx(1024, 1774), 2))
+
+    def test_a_damaged_or_other_library_on_a_hit_is_written_again(self):
         path, sha, expected = self.hit()
         library = self.cache / sha / "library.json"
-        library.write_text(library.read_text()[:40])
-        with self.assertRaises(DecodeError) as caught:
-            self.run_decode(path, expected)
-        self.assertIn("library.json", str(caught.exception))
-        self.assertFalse((self.cache / sha / "report.json").exists())
-
-    def test_library_with_other_counts_on_a_hit_is_rejected(self):
-        path, sha, expected = self.hit()
-        library = self.cache / sha / "library.json"
-        data = json.loads(library.read_text())
+        made = library.read_bytes()
+        data = json.loads(made)
         data["stats"]["shapes"] = 99
-        library.write_text(json.dumps(data))
-        with self.assertRaises(DecodeError) as caught:
+        for damaged in (made[:40], json.dumps(data).encode()):
+            with self.subTest(damaged[:20]):
+                library.write_bytes(damaged)
+                result = self.run_decode(path, expected)
+                self.assertEqual((library.read_bytes(), self.sips.calls), (made, 1))
+                self.assertEqual(json.loads((self.cache / sha / "report.json").read_text()), result["report"])
+
+    def test_a_hit_decodes_again_so_the_cache_follows_the_decoder(self):
+        path, sha, expected = self.hit()
+        read_level = sc2.read_level
+
+        def changed(raw):  # a decoder fix that keeps every count
+            library, files = read_level(raw)
+            library["shapes"]["0"][0]["v"][0][0] = 1.0
+            return library, files
+
+        with mock.patch.object(sc2, "read_level", changed):
+            new = hashlib.sha256(library_bytes(changed(path.read_bytes())[0])).hexdigest()
+            with self.assertRaises(DecodeError) as caught:
+                self.run_decode(path, expected)
+            self.assertIn(f"librarySha256: expected '{expected[sha]['librarySha256']}', actual '{new}'", str(caught.exception))
+            library = json.loads((self.cache / sha / "library.json").read_text())
+            self.assertEqual(library["shapes"]["0"][0]["v"][0][0], 1.0)
+            result = self.run_decode(path, {sha: expected[sha] | {"librarySha256": new}})
+            self.assertEqual(result["report"]["librarySha256"], new)
+        self.run_decode(path, expected)  # the decoder as it was writes its own library back
+        self.assertEqual(self.sips.calls, 1)
+
+    def test_a_decoder_that_fails_fails_however_full_the_cache_is(self):
+        path, sha, expected = self.hit()
+        with mock.patch.object(sc2, "read_level", side_effect=DecodeError("broken")), self.assertRaisesRegex(DecodeError, "broken"):
             self.run_decode(path, expected)
-        self.assertIn("library.json stats.shapes", str(caught.exception))
+
+    def test_the_command_names_a_missing_file_or_a_failed_tool_in_one_line(self):
+        for error, part in ((FileNotFoundError(2, "No such file or directory", "/nowhere/level.sc"), "/nowhere/level.sc"),
+                            (subprocess.CalledProcessError(1, ["sips"], stderr="Error 13: bad KTX\n"), "bad KTX")):
+            with self.subTest(part), mock.patch.object(decode_level, "decode", side_effect=error):
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    self.assertEqual(decode_level.main([str(self.root / "level.sc")]), 1)
+                self.assertIn(part, err.getvalue())
+                self.assertEqual(len(err.getvalue().strip().splitlines()), 1)
 
     def test_stale_cache_is_decoded_again(self):
         path, sha = self.write()
