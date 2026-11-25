@@ -1,60 +1,42 @@
-import csv
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from layout import GameData
+import fixtures
+from layout import GameData, event_rows
 
-THEME_COLUMNS = ("Name TileSetPrefix MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
-                 "MapPreviewBallExportName MapPreviewGoal1ExportName MapPreviewGemGrabSpawnHoleExportName")
+SCRIPT = Path(__file__).with_name("layout.py")
 
 
 class LayoutTest(unittest.TestCase):
     def fixture(self, rows, modes, metadata=None, spawn_rows=(), tiles=None, omit_tile_column=None,
-                themes=None, theme="Rink"):
+                themes=None, theme="Rink", location_columns=(), **extra):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        directory = Path(folder.name)
-
-        def table(name, headers, data):
-            with (directory / (name + ".csv")).open("w", newline="") as stream:
-                writer = csv.writer(stream)
-                writer.writerow(headers.split())
-                writer.writerow(["string"] * len(headers.split()))
-                writer.writerows(data)
-
-        table("locations", "Name LocationTheme GameModeVariation Map",
-              [(str(i), theme, mode, "Shared") for i, mode in enumerate(modes)])
-        table("maps", "Map Data MetaData",
-              [("Shared" if y == 0 else "", row, json.dumps(metadata) if y == 0 and metadata else "")
-               for y, row in enumerate(rows)])
-        columns = ("Name TileCode BlocksMovement BlocksProjectiles IsDestructible IsDestructibleNormalWeapon "
-                   "IsDestructibleOvertime IsForest IsBouncer StatusEffect Damage Health RespawnSeconds "
-                   "CollisionMargin BaseExportName").split()
+        locations = [{"Name": str(i), "LocationTheme": theme, "GameModeVariation": mode, "Map": "Shared",
+                      **(location_columns[i] if i < len(location_columns) else {})}
+                     for i, mode in enumerate(modes)]
+        maps = {"Shared": rows, **extra.pop("maps", {})}
+        directory = fixtures.write_tables(folder.name, maps=maps, locations=locations, themes=themes, tiles=tiles,
+                                          spawns=spawn_rows, metadata={"Shared": metadata}, **extra)
         if omit_tile_column:
-            columns.remove(omit_tile_column)
-        if tiles is None:
-            tiles = [("Open", ".", "", ""), ("SpawnPoint1", ".", "", ""), ("Indestructible", "I", "", "")]
-        records = []
-        for name, code, destructible, model in tiles:
-            record = {"Name": name, "TileCode": code, "IsDestructible": destructible, "BaseExportName": model}
-            if name in {"Wall1", "Indestructible"}:
-                record.update(BlocksMovement="true", BlocksProjectiles="true", IsDestructibleOvertime="true")
-            records.append([record.get(col, "") for col in columns])
-        table("tiles", " ".join(columns), records)
-        table("game_mode_variations", "Name Variation ModeHasSecondaryRespawnPoints",
-              [(mode, i, "TRUE" if mode == "AirHockey" else "") for i, mode in enumerate(modes)])
-        table("map_spawn_points", "Name Map Code Character InterestPoint CampPool SpawnAllCampPoints",
-              spawn_rows)
-        table("location_themes", THEME_COLUMNS, [("Rink",) + ("",) * 7] if themes is None else themes)
+            lines = (directory / "tiles.csv").read_text().splitlines()
+            index = lines[0].split(",").index(omit_tile_column)
+            (directory / "tiles.csv").write_text("\n".join(
+                ",".join(cell for i, cell in enumerate(line.split(",")) if i != index) for line in lines))
         return GameData(directory)
 
     def event(self, data, index=0):
         return data.layout({"id": 15000000 + index, "modeId": index})
 
     def test_layout_carries_the_current_theme_and_its_tile_set(self):
-        themes = [("Hub", "hub_", "158", "85", "113", "icon_hud_brawl_ball", "brawl_ball_goal_red", "hub_spawn_hole")]
+        themes = [{"Name": "Hub", "TileSetPrefix": "hub_", "MapPreviewBGColorRed": "158", "MapPreviewBGColorGreen": "85",
+                   "MapPreviewBGColorBlue": "113", "MapPreviewBallExportName": "icon_hud_brawl_ball",
+                   "MapPreviewGoal1ExportName": "brawl_ball_goal_red",
+                   "MapPreviewGemGrabSpawnHoleExportName": "hub_spawn_hole"}]
         layout = self.event(self.fixture(["1234"], ["Showdown"], themes=themes, theme="Hub"))
         self.assertEqual(layout["environment"], "Hub")
         self.assertEqual(layout["themeArt"], {"tileSet": "hub_", "floor": [158, 85, 113], "ball": "classic",
@@ -68,14 +50,17 @@ class LayoutTest(unittest.TestCase):
                                               "goal": "classic", "gemSpawn": "spawn_hole"})
 
     def test_partial_colour_and_airhockey_ball(self):
-        themes = [("Rink", "airhockey_", "131", "", "235", "icon_hud_brawl_ball_airhockey",
-                   "brawl_ball_goal_football_red", "airhockey_spawn_hole")]
+        themes = [{"Name": "Rink", "TileSetPrefix": "airhockey_", "MapPreviewBGColorRed": "131",
+                   "MapPreviewBGColorBlue": "235", "MapPreviewBallExportName": "icon_hud_brawl_ball_airhockey",
+                   "MapPreviewGoal1ExportName": "brawl_ball_goal_football_red",
+                   "MapPreviewGemGrabSpawnHoleExportName": "airhockey_spawn_hole"}]
         art = self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]
         self.assertEqual((art["floor"], art["ball"], art["goal"]), (None, "airhockey", "football"))
 
     def test_a_colour_value_beyond_255_leaves_the_floor_empty(self):
         def floor(red, green, blue):
-            themes = [("Rink", "", red, green, blue, "", "", "")]
+            themes = [{"Name": "Rink", "MapPreviewBGColorRed": red, "MapPreviewBGColorGreen": green,
+                       "MapPreviewBGColorBlue": blue}]
             return self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]["floor"]
 
         self.assertEqual(floor("255", "0", "17"), [255, 0, 17])
@@ -83,7 +68,7 @@ class LayoutTest(unittest.TestCase):
         self.assertIsNone(floor("17", "0", "1000"))
 
     def test_theme_missing_from_the_theme_table_is_an_error(self):
-        data = self.fixture(["1234"], ["Showdown"], themes=[("Other",) + ("",) * 7])
+        data = self.fixture(["1234"], ["Showdown"], themes=[{"Name": "Other"}])
         with self.assertRaisesRegex(ValueError, "Theme Rink is missing from location_themes.csv"):
             self.event(data)
 
@@ -136,15 +121,7 @@ class LayoutTest(unittest.TestCase):
                          {("blue", 0), ("red", 2)})
         heist = self.event(data, 1)
         self.assertTrue(any(o["kind"] == "safe" and o["x"] == 1 for o in heist["objects"]))
-        self.assertTrue(any(i["kind"] == "missing-objective" for i in heist["issues"]))
         self.assertTrue(any(i["kind"] == "unknown-mode" for i in self.event(data, 2)["issues"]))
-
-    def test_implicit_center_has_evidence_and_unlocated_baskets_need_review(self):
-        data = self.fixture(["1.2", "...", "..."], ["GemGrab", "BasketBrawl"])
-        gem = self.event(data)
-        self.assertTrue(any(o["kind"] == "gem-mine" and (o["x"], o["y"]) == (1, 1)
-                            and o.get("source") for o in gem["objects"]))
-        self.assertTrue(any(i["kind"] == "missing-objective" for i in self.event(data, 1)["issues"]))
 
     def test_unverified_paint_regions_remain_in_metadata_without_coloring_the_ground(self):
         metadata = {"data": [{"x": 0, "y": 0, "c": 0}, {"x": 1, "y": 0, "c": 1}, {"x": 2, "y": 0, "c": 2}]}
@@ -152,46 +129,11 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(layout["metadata"], metadata)
         self.assertFalse(any(o["kind"] == "paint" for o in layout["objects"]))
         self.assertEqual([(i["x"], i["y"]) for i in layout["issues"] if i["kind"] == "unknown-metadata"], [(2, 0)])
-        self.assertEqual(len([i for i in layout["issues"] if i["kind"] == "unverified-objective"]), 1)
 
     def test_trophy_escape_exits_keep_unknown_spawn_markers_separate(self):
         layout = self.event(self.fixture(["18g", ".8."], ["Extraction"]))
         self.assertEqual([(o["x"], o["y"]) for o in layout["objects"] if o["kind"] == "exit"], [(1, 0), (1, 1)])
         self.assertTrue(any(i["kind"] == "unknown-tile" and i["code"] == "g" for i in layout["issues"]))
-
-    def test_two_team_objectives_use_separate_spawn_sides(self):
-        for mode in ("CTF", "Payload"):
-            data = self.fixture(["1.8....8.2"], [mode])
-            objectives = [o for o in self.event(data)["objects"] if o.get("code") == "8"]
-            self.assertEqual([o.get("team") for o in objectives], ["blue", "red"])
-            data = self.fixture(["1...", "8..8", "2..."], [mode])
-            self.assertTrue(all("team" not in o for o in self.event(data)["objects"] if o.get("code") == "8"))
-
-    def test_5v5_preview_anchor_is_grid_specific_and_never_overrides_a_ball(self):
-        rows = ["." * 60] * 60
-        data = self.fixture(rows, ["BrawlBall5v5"])
-        self.assertFalse(any(o["kind"] == "ball" for o in self.event(data)["objects"]))
-        event_id = "15000000"
-        data.center_anchors[event_id] = ["BrawlBall5v5", self.event(data)["gridHash"]]
-        ball, = [o for o in self.event(data)["objects"] if o["kind"] == "ball"]
-        self.assertEqual((ball["x"], ball["y"], ball["drawOffset"]), (29, 29, {"x": .5, "y": -.4}))
-        self.assertEqual(ball["placement"], "preview-anchor")
-        rows[10] = rows[10][:8] + "8" + rows[10][9:]
-        data.maps["Shared"] = rows
-        data.center_anchors[event_id] = ["BrawlBall5v5", self.event(data)["gridHash"]]
-        explicit, = [o for o in self.event(data)["objects"] if o["kind"] == "ball"]
-        self.assertEqual((explicit["x"], explicit["y"], explicit.get("placement")), (8, 10, None))
-
-    def test_reviewed_basket_court_has_markings_and_retains_moving_hoop_uncertainty(self):
-        data = self.fixture(["." * 21] * 33, ["BasketBrawl"])
-        layout = self.event(data)
-        self.assertFalse(any(o["kind"] == "basket-side" for o in layout["objects"]))
-        data.center_anchors[str(layout["id"])] = ["BasketBrawl", layout["gridHash"]]
-        layout = self.event(data)
-        sides = [o for o in layout["objects"] if o["kind"] == "basket-side"]
-        self.assertEqual([(o["team"], o["x"], o["y"], o["placement"]) for o in sides],
-                         [("blue", 0, 16, "court-marking"), ("red", 20, 16, "court-marking")])
-        self.assertTrue(any("moving hoops" in i["reason"] for i in layout["issues"]))
 
     def test_changed_wall_rules_and_reused_codes_are_held_at_their_cells(self):
         tiles = [("Open", ".", "", ""), ("Wall1", "M", "false", "old-model"),
@@ -208,17 +150,78 @@ class LayoutTest(unittest.TestCase):
             with self.subTest(column=column), self.assertRaisesRegex(ValueError, column):
                 self.fixture(["1I2"], ["TagTeam"], omit_tile_column=column)
 
-    def test_required_team_anchors_do_not_cancel_each_other_out(self):
-        data = self.fixture(["1122", "<<++", "++98"], ["Arena"])
-        issues = self.event(data)["issues"]
-        self.assertTrue(any("red base" in i["reason"] for i in issues))
-        self.assertTrue(any("red tower" in i["reason"] for i in issues))
-
     def test_mode_mismatch_and_new_mode_hold_even_on_familiar_ground(self):
         data = self.fixture(["1.2"], ["BrandNew", "TagTeam"])
         self.assertTrue(any(i["kind"] == "unknown-mode" for i in self.event(data)["issues"]))
         wrong_id = data.layout({"id": 15000001, "modeId": 999})
         self.assertTrue(any(i["kind"] == "mode-mismatch" for i in wrong_id["issues"]))
+
+    def test_event_rows_skip_blank_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            locations = [{"Name": name, "Map": name} for name in ("A", "", "B")]
+            fixtures.write_tables(folder, maps={"A": ["."]}, locations=locations)
+            rows = event_rows(Path(folder))
+        self.assertEqual({id: row["Name"] for id, row in rows.items()}, {15000000: "A", 15000001: "B"})
+
+    def test_zone_grid_reads_the_tile_theme_data_entry(self):
+        data = self.fixture(["1.2"], ["Showdown"], maps={"Shared_TileThemeData": ["010"]})
+        self.assertEqual(data.zone_grid("Shared"), ["010"])
+        self.assertIsNone(data.zone_grid("Missing"))
+
+    def test_display_name_prefers_the_patch(self):
+        data = self.fixture(["1.2"], ["Showdown"] * 3, texts={"TID_A": "Old", "TID_B": "Kept"},
+                            texts_patch={"TID_A": "New"},
+                            location_columns=[{"TID": "TID_A"}, {"TID": "TID_B"}, {"TID": "TID_MISSING"}])
+        self.assertEqual(data.texts, {"TID_A": "New", "TID_B": "Kept"})
+        names = [data.display_name(15000000 + i) for i in range(3)]
+        self.assertEqual(names, ["New", "Kept", None])
+
+    def test_texts_are_empty_when_the_files_are_absent(self):
+        self.assertEqual(self.fixture(["1.2"], ["Showdown"]).texts, {})
+
+    def test_disabled_ignores_case(self):
+        data = self.fixture(["1.2"], ["Showdown"] * 3,
+                            location_columns=[{"Disabled": "true"}, {"Disabled": "TRUE"}, {"Disabled": ""}])
+        self.assertEqual([data.disabled(15000000 + i) for i in range(3)], [True, True, False])
+
+    def test_layout_carries_the_whole_location_row(self):
+        layout = self.event(self.fixture(["1.2"], ["Showdown"]))
+        self.assertEqual(layout["location"]["Map"], "Shared")
+        self.assertTrue({"TileTheme1", "TileTheme2", "TileTheme3", "TileTheme4"} <= layout["location"].keys())
+
+    def test_themes_and_tile_models_come_from_their_tables(self):
+        theme = {"Name": "Hub", "TileSetPrefix": "hub_", "MapPreviewBGColorRed": "9", "MapPreviewSkyColorRed": "7"}
+        data = self.fixture(["1.2"], ["Showdown"], themes=[theme, {"Name": "Rink"}], theme="Hub")
+        self.assertEqual(data.themes["Hub"]["MapPreviewSkyColorRed"], "7")
+        self.assertEqual(set(data.themes), {"Hub", "Rink"})
+        self.assertEqual((data.tile_models["M"], data.tile_models["q"], data.tile_models["."]), ("wall1", "ice_tile", ""))
+        self.assertEqual(set(data.tile_models), set(fixtures.TERRAIN))
+
+    def test_grids_dump_lists_events_per_map(self):
+        theme = {"Name": "Hub", "MapPreviewBGColorRed": "158", "MapPreviewBGColorGreen": "85",
+                 "MapPreviewBGColorBlue": "113"}
+        with tempfile.TemporaryDirectory() as folder:
+            locations = [{"Name": "a", "Disabled": "TRUE", "LocationTheme": "Hub", "GameModeVariation": "Showdown",
+                          "Map": "One"},
+                         {"Name": "", "LocationTheme": "Hub", "Map": "Skipped"},
+                         {"Name": "b", "LocationTheme": "Hub", "GameModeVariation": "GemGrab", "Map": "One"}]
+            fixtures.write_tables(folder, maps={"One": ["1.2"], "One_TileThemeData": ["000"], "Lonely": ["."]},
+                                  locations=locations, themes=[theme])
+            out = Path(folder) / "grids.json"
+            subprocess.run([sys.executable, "-I", "-B", str(SCRIPT), "grids", "--data", folder, "--out", str(out)],
+                           check=True)
+            dump = json.loads(out.read_text())
+        self.assertEqual(set(dump), {"One", "Lonely"})
+        self.assertEqual(dump["One"]["rows"], ["1.2"])
+        self.assertEqual(dump["One"]["events"], [
+            {"id": 15000000, "theme": "Hub", "mode": "Showdown", "disabled": True, "bg": [158, 85, 113]},
+            {"id": 15000001, "theme": "Hub", "mode": "GemGrab", "disabled": False, "bg": [158, 85, 113]}])
+        self.assertEqual(dump["Lonely"]["events"], [])
+
+    def test_center_anchor_file_is_not_read(self):
+        reference = SCRIPT.parent.parent / "references" / "center-anchors.json"
+        self.assertFalse(reference.exists())
+        self.assertEqual(self.event(self.fixture(["1.2"], ["GemGrab"]))["rows"], ["1.2"])
 
 
 if __name__ == "__main__":

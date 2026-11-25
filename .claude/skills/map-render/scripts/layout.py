@@ -1,9 +1,10 @@
 """Decode game CSV tables into a top-left-origin terrain grid and object overlay."""
 
+import argparse
 import csv
 import hashlib
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -51,13 +52,6 @@ KNOWN_MODES = (set(SHOWDOWN_START) | SOLO | set(EIGHT) |
 JUMPS = dict(zip("KUHPLOGZ", ("n", "ne", "e", "se", "s", "sw", "w", "nw")))
 ARENA = {"<": ("base", "blue"), ">": ("base", "red"), "+": ("tower", "blue"), "-": ("tower", "red")}
 
-# Only odd-sized fields have a unique central cell. Explicit '8' always wins.
-CENTER_SOURCES = {
-    "GemGrab": "https://github.com/Banaanae/BetterMapMaker/blob/main/table.js#L1021-L1025",
-    "Bounty": "https://supercell.com/brawlstars/en/blog/release-notes/brawlidays-2/",
-}
-
-
 def table(directory, name, required_columns=()):
     with (directory / f"{name}.csv").open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -66,6 +60,12 @@ def table(directory, name, required_columns=()):
             raise ValueError(f"{name}.csv is missing required columns: {', '.join(sorted(missing))}")
         next(reader)  # Column types
         yield from reader
+
+
+def event_rows(csv_directory: Path) -> dict[int, dict]:
+    """Event id -> locations.csv row. The only place event ids are derived."""
+    named = (row for row in table(csv_directory, "locations") if row["Name"])
+    return {15000000 + i: row for i, row in enumerate(named)}
 
 
 def spawn_rule(row):
@@ -108,6 +108,25 @@ def terrain_rules(directory):
     return terrain, changes
 
 
+def tile_models(directory):
+    """TERRAIN code -> BaseExportName of the tile row that declares it."""
+    models = {}
+    for row in table(directory, "tiles", {"Name", "TileCode", "BaseExportName"}):
+        code = row["TileCode"]
+        if code in TERRAIN and row["Name"] == TERRAIN[code][0]:
+            models[code] = row["BaseExportName"]
+    return models
+
+
+def texts(directory):
+    """TID -> English text. texts_patch.csv overrides texts.csv; a missing file adds nothing."""
+    result = {}
+    for name in ("texts", "texts_patch"):
+        if (directory / f"{name}.csv").exists():
+            result.update({row["TID"]: row["EN"] for row in table(directory, name, {"TID", "EN"})})
+    return result
+
+
 def ball_style(export_name):
     return {"icon_hud_brawl_ball_football": "football",
             "icon_hud_brawl_ball_airhockey": "airhockey"}.get(export_name, "classic")
@@ -127,16 +146,16 @@ def theme_art(row):
 
 class GameData:
     def __init__(self, csv_directory: Path):
-        self.locations = {15000000 + i: row for i, row in
-                          enumerate(r for r in table(csv_directory, "locations") if r["Name"])}
+        self.locations = event_rows(csv_directory)
         self.variants = {r["Name"]: r for r in table(csv_directory, "game_mode_variations") if r["Name"]}
         self.terrain, self.changed_terrain = terrain_rules(csv_directory)
-        center_file = Path(__file__).resolve().parents[1] / "references" / "center-anchors.json"
-        self.center_anchors = json.loads(center_file.read_text())["events"]
+        self.tile_models = tile_models(csv_directory)
+        self.texts = texts(csv_directory)
         art_columns = {f"MapPreview{part}" for part in (
             "BGColorRed", "BGColorGreen", "BGColorBlue", "BallExportName", "Goal1ExportName", "GemGrabSpawnHoleExportName")}
-        self.theme_art = {r["Name"]: theme_art(r)
-                          for r in table(csv_directory, "location_themes", {"Name", "TileSetPrefix", *art_columns}) if r["Name"]}
+        self.themes = {r["Name"]: r for r in table(csv_directory, "location_themes", {"Name", "TileSetPrefix", *art_columns})
+                       if r["Name"]}
+        self.theme_art = {name: theme_art(row) for name, row in self.themes.items()}
         self.spawns = {(r["Map"], r["Code"]): r for r in table(csv_directory, "map_spawn_points") if r["Map"]}
         self.maps = {}
         self.meta = defaultdict(list)
@@ -149,6 +168,15 @@ class GameData:
             if row["MetaData"]:
                 self.meta[key].append(row["MetaData"])
 
+    def zone_grid(self, map_key: str) -> list[str] | None:
+        return self.maps.get(f"{map_key}_TileThemeData")
+
+    def display_name(self, event_id: int) -> str | None:
+        return self.texts.get(self.locations[event_id]["TID"])
+
+    def disabled(self, event_id: int) -> bool:
+        return self.locations[event_id]["Disabled"].lower() == "true"
+
     def layout(self, event: dict) -> dict:
         location = self.locations[int(event["id"])]
         if location["LocationTheme"] not in self.theme_art:
@@ -160,7 +188,7 @@ class GameData:
         result = {
             "id": int(event["id"]), "modeId": int(event["modeId"]), "mode": mode, "map": key,
             "environment": location["LocationTheme"],
-            "themeArt": self.theme_art[location["LocationTheme"]], "rows": rows, "legend": {}, "objects": [],
+            "themeArt": self.theme_art[location["LocationTheme"]], "location": dict(location), "rows": rows, "legend": {}, "objects": [],
             "issues": [], "metadata": {}, "gridHash": hashlib.sha256("\n".join(rows).encode()).hexdigest(),
         }
         if mode not in KNOWN_MODES:
@@ -188,7 +216,6 @@ class GameData:
                     self.add_marker(result, char, x, y, variant)
 
         self.add_metadata(result)
-        self.check_objectives(result, variant)
         return result
 
     def add_marker(self, layout, char, x, y, variant):
@@ -296,86 +323,30 @@ class GameData:
                         issues.append({"kind": "unknown-metadata", "x": x, "y": y,
                                        "reason": f"Unverified {layout['mode']} metadata {key}={value!r}"})
 
-    @staticmethod
-    def assign_objective_teams(objects, kind):
-        """Both anchors must lie unambiguously on separate teams' spawn sides."""
-        anchors = [o for o in objects if o["kind"] == kind]
-        spawns = {team: [o for o in objects if o["kind"] == "spawn" and o.get("team") == team]
-                  for team in ("red", "blue")}
-        if len(anchors) != 2 or not all(spawns.values()):
-            return
-        owners = []
-        for anchor in anchors:
-            distances = {team: [(s["x"] - anchor["x"]) ** 2 + (s["y"] - anchor["y"]) ** 2 for s in points]
-                         for team, points in spawns.items()}
-            if max(distances["blue"]) < min(distances["red"]):
-                owners.append("blue")
-            elif max(distances["red"]) < min(distances["blue"]):
-                owners.append("red")
-        if len(set(owners)) == 2:
-            for anchor, team in zip(anchors, owners):
-                anchor["team"] = team
 
-    def check_objectives(self, layout, variant):
-        mode, rows = layout["mode"], layout["rows"]
-        counts = Counter(o["kind"] for o in layout["objects"])
-        width, height = len(rows[0]), len(rows)
-        source = CENTER_SOURCES.get(mode)
-        checked = self.center_anchors.get(str(layout["id"]))
-        reviewed = checked == [mode, layout["gridHash"]]
-        if reviewed:
-            source = f"https://cdn.brawlify.com/maps/regular/{layout['id']}.png"
-            if mode == "BasketBrawl" and (width, height) == (21, 33):
-                for team, x in (("blue", 0), ("red", 20)):
-                    layout["objects"].append({"kind": "basket-side", "team": team, "x": x, "y": 16,
-                                              "placement": "court-marking", "source": source})
-            if mode == "BrawlBall5v5" and (width, height) == (60, 60) and not counts["ball"]:
-                # The preview straddles cells; this coordinate locates the illustration.
-                layout["objects"].append({"kind": "ball", "x": 29, "y": 29, "placement": "preview-anchor",
-                                          "drawOffset": {"x": 0.5, "y": -0.4}, "source": source})
-                counts["ball"] += 1
-        if source and not counts[EIGHT[mode]] and width % 2 and height % 2:
-            layout["objects"].append({"x": width // 2, "y": height // 2, "kind": EIGHT[mode],
-                                      "source": source})
-            counts[EIGHT[mode]] += 1
+def grids(data: GameData) -> dict:
+    """Map key -> grid rows and the events that play on it, with each theme's floor colour."""
+    dump = {key: {"rows": rows, "events": []} for key, rows in data.maps.items()
+            if not key.endswith("_TileThemeData")}
+    for event_id, location in data.locations.items():
+        entry = dump.get(location["Map"])
+        if entry is not None:
+            art = data.theme_art.get(location["LocationTheme"])
+            entry["events"].append({"id": event_id, "theme": location["LocationTheme"],
+                                    "mode": location["GameModeVariation"], "disabled": data.disabled(event_id),
+                                    "bg": art["floor"] if art else None})
+    return dump
 
-        if mode in {"CTF", "Payload"}:
-            self.assign_objective_teams(layout["objects"], EIGHT[mode])
-        required = {}
-        if mode in EIGHT:
-            required[EIGHT[mode]] = 2 if mode in {"Heist", "CTF", "Payload", "BombHeist", "Arena"} else 1
-        if mode in GOALS:
-            for team in ("blue", "red"):
-                if not any(o["kind"] == "goal" and o.get("team") == team for o in layout["objects"]):
-                    layout["issues"].append({"kind": "missing-objective", "reason": f"No {team} goal anchors"})
-        team_counts = Counter((o["kind"], o.get("team")) for o in layout["objects"])
-        team_required = {}
-        if mode == "Arena":
-            team_required.update({"base": 1, "tower": 2})
-            required["arena-boss"] = 1
-        if mode in {"Invasion", "RoboRumble", "BossFight", "BigGame", "BombHeist"}:
-            required[{"Invasion": "robot-spawn", "RoboRumble": "safe", "BossFight": "boss-spawn",
-                      "BigGame": "boss-spawn", "BombHeist": "bomb"}[mode]] = 1
-        if mode == "Payload" and "track" not in layout["legend"].values():
-            layout["issues"].append({"kind": "missing-objective", "reason": "No cart route"})
-        if mode == "BasketBrawl":
-            kind = "unverified-objective" if reviewed and (width, height) == (21, 33) else "missing-objective"
-            layout["issues"].append({"kind": kind, "reason": "No verified start positions for the two moving hoops"})
-        if mode == "PaintBall":
-            layout["issues"].append({"kind": "unverified-objective",
-                                     "reason": "Confirm initial paint ownership encoded by coordinate attribute c"})
-        if mode in KNOWN_MODES:
-            team_size = int(variant.get("TeamSize") or 1)
-            team_count = int(variant.get("TeamCount") or 1)
-            required["spawn"] = 5 if mode == "BigGame" else team_size * team_count
-            if team_count == 2 and mode not in SHOWDOWN_START and mode != "BigGame":
-                team_required["spawn"] = team_size
-        for kind, minimum in team_required.items():
-            for team in ("blue", "red"):
-                if team_counts[kind, team] < minimum:
-                    layout["issues"].append({"kind": "missing-objective",
-                                             "reason": f"Expected at least {minimum} {team} {kind} anchors"})
-        for kind, minimum in required.items():
-            if counts[kind] < minimum:
-                layout["issues"].append({"kind": "missing-objective",
-                                         "reason": f"Expected at least {minimum} {kind} anchors, located {counts[kind]}"})
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    command = commands.add_parser("grids", help="Dump every grid with the events that use it")
+    command.add_argument("--data", required=True, type=Path, help="Folder holding the game CSV tables")
+    command.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args(argv)
+    args.out.write_text(json.dumps(grids(GameData(args.data)), indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

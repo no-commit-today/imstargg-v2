@@ -4,8 +4,14 @@ The level.sc layout mirrors the real 70.648 file: string 0 is empty, export name
 indices, the body is DataStorage followed by six size-prefixed roots, and the texture set holds the
 low- and high-resolution KTX files in fields 0 and 1.
 """
+import csv
+import json
 import struct
+from pathlib import Path
+
 from compression import zstd
+
+from layout import TERRAIN, TILE_VALUES, TRUE_TILE_FLAGS, GameData
 
 SCALARS = {"u8": "<B", "u16": "<H", "u32": "<I"}
 INLINE_SIZE = {"u8": 1, "u16": 2, "u32": 4, "ref": 4, "vec": 4, "structs": 4, "tables": 4, "strings": 4, "bytes": 4}
@@ -273,3 +279,87 @@ def level_sc(*, shapes, movies, exports, banks, ktx_files, text_fields=(), heade
     }))
 
     return b"SC" + struct.pack("<II", 5, len(header_bytes)) + header_bytes + compressed + trailing
+
+
+# ---- Game CSV tables ----
+
+LOCATION_COLUMNS = ("Name Disabled TID LocationTheme GameModeVariation Map "
+                    "TileTheme1 TileTheme2 TileTheme3 TileTheme4").split()
+THEME_COLUMNS = ("Name TileSetPrefix MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
+                 "MapPreviewSkyColorRed MapPreviewSkyColorGreen MapPreviewSkyColorBlue "
+                 "MapPreviewGemGrabSpawnHoleExportName MapPreviewBallExportName MapPreviewGoal1ExportName "
+                 "MapPreviewGoal2ExportName MapPreviewSafeExportName MapPreviewCNOverrides").split()
+TILE_COLUMNS = ("Name TileCode BlocksMovement BlocksProjectiles IsDestructible IsDestructibleNormalWeapon "
+                "IsDestructibleOvertime IsForest IsBouncer StatusEffect Damage Health RespawnSeconds "
+                "CollisionMargin BaseExportName").split()
+MODELS = {"M": "wall1", "X": "wall2", "T": "themed", "Y": "crate", "C": "barrel", "F": "bush",
+          "B": "fragile", "I": "indestructible", "W": "water_tile", "N": "fence_tile",
+          "E": "indestructible_fence_tile", "o": "bouncer_tile", "S": "snow_tile", "q": "ice_tile"}
+
+
+def _write_table(directory, name, columns, records):
+    with (Path(directory) / f"{name}.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerow(["string"] * len(columns))
+        for record in records:
+            unknown = set(record) - set(columns)
+            if unknown:
+                raise ValueError(f"{name}.csv has no column {', '.join(sorted(unknown))}")
+            writer.writerow([record.get(column, "") for column in columns])
+
+
+def _tile_record(name, code, destructible=None, model=None):
+    """A tile row whose functional columns match the reviewed rules for its code."""
+    record = {"Name": name, "TileCode": code, "BaseExportName": MODELS.get(code, "") if model is None else model}
+    for column, codes in TRUE_TILE_FLAGS.items():
+        record[column] = "true" if code in codes else "false"
+    for column, values in TILE_VALUES.items():
+        record[column] = values.get(code, "")
+    if destructible is not None:
+        record["IsDestructible"] = destructible
+    return record
+
+
+def write_tables(directory, *, maps, locations, themes=None, tiles=None, variations=None, spawns=(),
+                 metadata=None, texts=None, texts_patch=None):
+    """Write the CSV tables a GameData reads.
+
+    maps: map key -> grid rows. metadata: map key -> JSON document for that map.
+    locations and themes: lists of column -> value dicts; missing columns are blank.
+    tiles: (name, code, IsDestructible, BaseExportName) tuples, default one per TERRAIN code.
+    variations: list of dicts, default one per distinct mode in location order.
+    texts, texts_patch: TID -> EN dicts; a file is written only when its dict is given.
+    """
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    _write_table(directory, "locations", LOCATION_COLUMNS, locations)
+    records = []
+    for key, rows in maps.items():
+        for y, row in enumerate(rows):
+            document = (metadata or {}).get(key) if y == 0 else None
+            records.append({"Map": key if y == 0 else "", "Data": row,
+                            "MetaData": json.dumps(document) if document else ""})
+    _write_table(directory, "maps", ["Map", "Data", "MetaData"], records)
+    if tiles is None:
+        tiles = [(name, code, None, None) for code, (name, _) in TERRAIN.items()]
+    _write_table(directory, "tiles", TILE_COLUMNS, [_tile_record(*tile) for tile in tiles])
+    if variations is None:
+        modes = list(dict.fromkeys(row.get("GameModeVariation", "") for row in locations))
+        variations = [{"Name": mode, "Variation": str(i),
+                       "ModeHasSecondaryRespawnPoints": "TRUE" if mode == "AirHockey" else ""}
+                      for i, mode in enumerate(modes)]
+    _write_table(directory, "game_mode_variations", ["Name", "Variation", "ModeHasSecondaryRespawnPoints"], variations)
+    _write_table(directory, "map_spawn_points",
+                 "Name Map Code Character InterestPoint CampPool SpawnAllCampPoints EventPool".split(),
+                 [dict(zip("Name Map Code Character InterestPoint CampPool SpawnAllCampPoints".split(), row))
+                  for row in spawns])
+    _write_table(directory, "location_themes", THEME_COLUMNS, [{"Name": "Rink"}] if themes is None else themes)
+    for name, values in (("texts", texts), ("texts_patch", texts_patch)):
+        if values is not None:
+            _write_table(directory, name, ["TID", "EN"], [{"TID": k, "EN": v} for k, v in values.items()])
+    return directory
+
+
+def game_data(directory, **kw):
+    return GameData(write_tables(directory, **kw))
