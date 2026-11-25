@@ -1,0 +1,16 @@
+{
+  "2204078833ee9f1fb80e0f4dfb846824d4ce8bafe716620bbc4444cb487ea2da": {
+    "gameVersion": "70.648",
+    "counts": {
+      "shapes": 1931,
+      "movies": 3486,
+      "exports": 3479,
+      "blend": {"0": 3622, "3": 1432, "8": 13},
+      "vertices": {"4": 1929, "6": 18, "8": 14, "5": 2},
+      "banks": [{"full": 0, "half": 1182, "colors": 232}],
+      "trailingBytes": 2
+    },
+    "emptyNames": ["katanakingdomnn_water_tile_c124_1"],
+    "atlas": {"width": 1024, "height": 1774, "rgbaSha256": "7167f0dc63c49d6e8df1f84843d80fcf1213355b28fb9076c05ebd678bb9bb74"}
+  }
+}
