@@ -420,10 +420,10 @@
       "grade": "unknown",
       "tier": "element",
       "unit": "mode",
-      "candidate": "트랙을 '1'/'2' 쪽 절반으로 나눠 payload_track_{straight,corner}_{blue,red}, 끝 칸은 default_track_end_cap",
-      "basis": "3절 트랙 b·팀 색 모름. payload_track_end_cap_blue 는 없음(경계 사례). 끝 칸의 default_track_end_cap 은 모양 id 0 을 바르게 읽으면 그림이 있음(설계 2절, 옛 track_end 를 여기로 합침)",
+      "candidate": "선로마다 한 팀의 색(끝의 '8'이 '1' 쪽이면 파랑), 끝 칸은 payload_track_end_cap_red / payload_track_end_cap_blue_mortuary, '8' 칸에 payload_track_cart_{blue,red}",
+      "basis": "3절 트랙 b·팀 색 모름. 70.648 Payload 맵 25개 모두 길이가 같은 선로 둘과 '8' 둘을 갖고, 선로마다 한쪽 끝 바로 옆에 '8'이 하나(ModeGameObjectCount 2). 파랑 끝 칸 그림은 payload_track_end_cap_blue_mortuary 뿐(payload_track_end_cap_blue 는 없음). 끝 칸의 0도 방향(동쪽 이웃)은 화면으로 확인하지 않음",
       "resolveBy": "페이로드 화면 1장",
-      "names": ["payload_track_straight_blue", "payload_track_straight_red", "payload_track_corner_blue", "payload_track_corner_red", "default_track_end_cap"],
+      "names": ["payload_track_straight_blue", "payload_track_straight_red", "payload_track_corner_blue", "payload_track_corner_red", "payload_track_end_cap_blue_mortuary", "payload_track_end_cap_red", "payload_track_cart_blue", "payload_track_cart_red"],
       "alternative": null
     },
     "meta_t": {

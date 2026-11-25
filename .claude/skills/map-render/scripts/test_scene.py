@@ -612,8 +612,10 @@ OBJECT_NAMES = ({f"teleport_{k}" for k in range(1, 5)}
                 | {f"icon_hud_{n}" for n in "spawn_team spawn_enemy spawn_neutral bounty brawl_ball volleyball basketball".split()}
                 | {f"basketball_{part}_{team}" for part in ("line", "hoop") for team in ("blue", "red")}
                 | {f"payload_track_{shape}_{team}" for shape in ("straight", "corner") for team in ("blue", "red")}
+                | {f"payload_track_cart_{team}" for team in ("blue", "red")}
                 | {"healing_tile", "icon_hotzone", "spawn_hole", "hub_spawn_hole", "heist_safe", "minicity_heist_safe",
-                   "football_goal_red", "football_goal_blue", "default_track_end_cap"})
+                   "football_goal_red", "football_goal_blue", "payload_track_end_cap_red",
+                   "payload_track_end_cap_blue_mortuary"})
 
 
 def build_objects(rows, *, names=OBJECT_NAMES, themes=None, **kw):
@@ -962,58 +964,123 @@ class MarkerTest(unittest.TestCase):
 
 
 class PayloadTest(unittest.TestCase):
-    # Two tracks of 5 and 4 cells; '1' is at the bottom, so each track's blue half is its lower end.
-    ROWS = [".2.....",
-            ".......",
+    # Two tracks. The lower '8' is nearer the '1' (blue), the upper one nearer the '2' (red).
+    ROWS = [".2....8",
+            "......b",
             ".b...bb",
-            ".b....b",
-            ".bb...b",
+            ".b...b.",
+            ".bb....",
             "..b....",
-            ".......",
-            "...1..8"]
+            "..8....",
+            "...1..."]
 
-    def test_payload_halves_and_end_caps(self):
+    def test_each_track_is_one_team_and_the_8_is_its_cart(self):
         result = build_objects(self.ROWS, mode="Payload")
         items = {(i["x"], i["y"]): (i["name"], i["m"]) for i in result["items"] if i["kind"] == "track"}
-        # ROT: 0 identity, 90 (0, 1, -1, 0, 20, 0), 180 (-1, 0, 0, -1, 20, 20), 270 (0, -1, 1, 0, 0, 20); the cap's
+        blue_cap, red_cap = "payload_track_end_cap_blue_mortuary", "payload_track_end_cap_red"
+        # ROT: 0 identity, 90 (0, 1, -1, 0, 20, 0), 180 (-1, 0, 0, -1, 20, 20), 270 (0, -1, 1, 0, 0, 20); a cap's
         # neighbour is east at 0.
         self.assertEqual(items, {
-            (1, 2): ("default_track_end_cap", [0, 1, -1, 0, 40, 40]),          # neighbour south
-            (1, 3): ("payload_track_straight_red", [0, 1, -1, 0, 40, 60]),
-            (1, 4): ("payload_track_corner_blue", [0, 1, -1, 0, 40, 80]),      # up and right; the middle of five
-            (2, 4): ("payload_track_corner_blue", [0, -1, 1, 0, 40, 100]),     # left and down
-            (2, 5): ("default_track_end_cap", [0, -1, 1, 0, 40, 120]),         # neighbour north
-            (5, 2): ("default_track_end_cap", [1, 0, 0, 1, 100, 40]),          # neighbour east
-            (6, 2): ("payload_track_corner_red", [0, -1, 1, 0, 120, 60]),      # left and down
-            (6, 3): ("payload_track_straight_blue", [0, 1, -1, 0, 140, 60]),
-            (6, 4): ("default_track_end_cap", [0, -1, 1, 0, 120, 100]),        # neighbour north
+            (1, 2): (blue_cap, [0, 1, -1, 0, 40, 40]),                        # neighbour south
+            (1, 3): ("payload_track_straight_blue", [0, 1, -1, 0, 40, 60]),
+            (1, 4): ("payload_track_corner_blue", [0, 1, -1, 0, 40, 80]),     # up and right
+            (2, 4): ("payload_track_corner_blue", [0, -1, 1, 0, 40, 100]),    # left and down
+            (2, 5): (blue_cap, [0, -1, 1, 0, 40, 120]),                       # neighbour north
+            (6, 1): (red_cap, [0, 1, -1, 0, 140, 20]),                        # neighbour south
+            (6, 2): ("payload_track_corner_red", [1, 0, 0, 1, 120, 40]),      # up and left
+            (5, 2): ("payload_track_corner_red", [-1, 0, 0, -1, 120, 60]),    # right and down
+            (5, 3): (red_cap, [0, -1, 1, 0, 100, 80]),                        # neighbour north
         })
+        self.assertEqual([(i["name"], i["m"], i["kind"], i["code"]) for i in result["items"] if i["kind"] == "object"], [
+            ("icon_hud_spawn_enemy", [1, 0, 0, 1, 20, 0], "object", "2"),
+            ("payload_track_cart_red", [1, 0, 0, 1, 120, 0], "object", "8"),
+            ("payload_track_cart_blue", [1, 0, 0, 1, 40, 120], "object", "8"),
+            ("icon_hud_spawn_team", [1, 0, 0, 1, 60, 140], "object", "1")])
         found = hit(result, "payload", "Payload")
-        self.assertEqual(found["decision"]["cart"], "none")
-        self.assertEqual(found["decision"]["middle"], "blue")
-        self.assertEqual(found["cells"], [[1, 2], [5, 2], [6, 2], [1, 3], [6, 3], [1, 4], [2, 4], [6, 4], [2, 5], [6, 7]])
+        self.assertEqual(found["cells"], [[6, 0], [6, 1], [1, 2], [5, 2], [6, 2], [1, 3], [5, 3], [1, 4], [2, 4], [2, 5], [2, 6]])
+        decision = found["decision"]
+        self.assertEqual(decision["track"], {team: [f"payload_track_{shape}_{team}" for shape in ("straight", "corner")]
+                                             for team in ("blue", "red")})
+        self.assertEqual(decision["endCap"], {"blue": blue_cap, "red": red_cap})
+        self.assertEqual(decision["cart"], {"blue": "payload_track_cart_blue", "red": "payload_track_cart_red"})
+        self.assertEqual((decision["cartOffset"], decision["endCapTurn0"]), ([0, 0], "neighbour east"))
+        self.assertTrue(decision["team"])
         self.assertEqual(causes(result), {"payload"})
+        # The decision is the same on every map, whatever its tracks.
+        mirrored = [line.translate(str.maketrans("12", "21")) for line in reversed(self.ROWS)]
+        self.assertEqual(hit(build_objects(mirrored, mode="Payload"), "payload")["fingerprint"], found["fingerprint"])
+
+    def test_the_team_follows_the_8_and_not_the_track(self):
+        swapped = [line.translate(str.maketrans("12", "21")) for line in self.ROWS]
+        result = build_objects(swapped, mode="Payload")
         self.assertEqual([i["name"] for i in result["items"] if i["kind"] == "object"],
-                         ["icon_hud_spawn_enemy", "icon_hud_spawn_team"])
+                         ["icon_hud_spawn_team", "payload_track_cart_blue", "payload_track_cart_red", "icon_hud_spawn_enemy"])
+        self.assertIn("payload_track_corner_red", {i["name"] for i in result["items"] if (i["x"], i["y"]) == (1, 4)})
 
     def test_payload_track_is_drawn_in_row_order_with_the_terrain(self):
-        result = build_objects(["1.....", "bbb...", ".M...."], mode="Payload", names=OBJECT_NAMES | {"wall1_mid_1"})
-        self.assertEqual([i["kind"] for i in result["items"]], ["track", "track", "track", "tile", "object"])
-
-    def test_an_end_as_near_to_1_as_the_other_is_decided_by_2(self):
-        # Both ends are 3 from a '1'; the right one is nearer to the '2', so the blue half starts at the left one.
-        result = build_objects(["1..bbbb..1", "..........", ".........2"], mode="Payload")
-        names = [i["name"] for i in result["items"] if i["kind"] == "track"]
-        self.assertEqual(names, ["default_track_end_cap", "payload_track_straight_blue", "payload_track_straight_red",
-                                 "default_track_end_cap"])
+        rows = ["1.......", "8bbb....", ".M......", "........", ".......2"]
+        result = build_objects(rows, mode="Payload", names=OBJECT_NAMES | {"wall1_mid_1"})
+        self.assertEqual([(i["kind"], i["code"]) for i in result["items"]],
+                         [("track", "b"), ("track", "b"), ("track", "b"), ("tile", "M"), ("object", "1"), ("object", "8"),
+                          ("object", "2")])
 
     def test_tracks_that_are_not_one_path_are_not_drawn(self):
-        for rows in (["b...", "...."], ["bbb.", "b.b.", "bbb."], [".b..", "bbb.", "...."]):
+        single = ["8b...", "1...2"]
+        ring = ["bbb..8", "b.b...", "bbb..1", ".....2"]
+        branch = [".b....", "bbb...", "......", "1.8..2"]
+        loop_with_tails = ["8.bbb..", "bbb.bbb", "..bbb..", "1.....2"]  # two ends, but three-way cells
+        for rows in (single, ring, branch, loop_with_tails):
             with self.subTest(rows=rows):
                 result = build_objects(rows, mode="Payload")
-                self.assertEqual((result["items"], result["blocked"]), ([], []))
-                self.assertEqual(hit(result, "payload")["decision"], {"draw": "none", "codes": ["b"], "track": "not one path"})
-                self.assertEqual(len(hit(result, "payload")["cells"]), sum(row.count("b") for row in rows))
+                self.assertEqual({i["kind"] for i in result["items"]}, {"object"})
+                self.assertEqual([i["name"] for i in result["items"] if i["code"] == "8"], [])
+                self.assertEqual(result["blocked"], [])
+                decisions = {h["decision"]["codes"][0]: h["decision"]["track"] for h in result["hits"] if h["cause"] == "payload"}
+                self.assertEqual(decisions["b"], "not one path")
+                self.assertEqual(sum(len(h["cells"]) for h in result["hits"] if h["cause"] == "payload" and h["decision"]["codes"] == ["b"]),
+                                 sum(row.count("b") for row in rows))
+                self.assertEqual({h["decision"]["draw"] for h in result["hits"] if h["cause"] == "payload"}, {"none"})
+
+    def test_tracks_without_exactly_one_8_at_an_end_are_not_drawn(self):
+        for rows in (["1.bbb.2", "......."], ["8bbb8..", "1.....2"], ["1.bbb.2", "...8..."]):
+            with self.subTest(rows=rows):
+                result = build_objects(rows, mode="Payload")
+                self.assertEqual([i for i in result["items"] if i["kind"] == "track" or i["code"] == "8"], [])
+                decisions = {tuple(h["decision"]["codes"]): h["decision"] for h in result["hits"] if h["cause"] == "payload"}
+                self.assertEqual(decisions["b",]["draw"], "none")
+                self.assertEqual(decisions["b",]["track"], "not exactly one '8' at its ends")
+                if any("8" in row for row in rows):
+                    self.assertEqual(decisions["8",]["draw"], "none")
+
+    def test_a_track_whose_8_is_as_near_to_1_as_to_2_is_not_drawn(self):
+        result = build_objects(["1.8bb", ".....", "..2.."], mode="Payload")
+        self.assertEqual([i for i in result["items"] if i["kind"] == "track" or i["code"] == "8"], [])
+        self.assertEqual({tuple(h["decision"]["codes"]): (h["decision"]["track"], h["cells"]) for h in result["hits"]
+                          if h["cause"] == "payload"}, {("b",): ("its '8' is as near to '1' as to '2'", [[3, 0], [4, 0]]),
+                                                        ("8",): ("its '8' is as near to '1' as to '2'", [[2, 0]])})
+        only_two = build_objects(["8bb..", "....2"], mode="Payload")
+        self.assertIn("payload_track_cart_red", [i["name"] for i in only_two["items"]])
+        no_spawns = build_objects(["8bb"], mode="Payload")
+        self.assertEqual({h["decision"]["track"] for h in no_spawns["hits"] if h["cause"] == "payload"},
+                         {"its '8' is as near to '1' as to '2'"})
+
+    def test_only_the_bad_track_and_its_8_are_left_out(self):
+        rows = [*self.ROWS, "......b", "......."]  # a lone track cell below the two good tracks
+        result = build_objects(rows, mode="Payload")
+        self.assertEqual(sum(i["kind"] == "track" for i in result["items"]), 9)
+        self.assertEqual([i["name"] for i in result["items"] if i["code"] == "8"], ["payload_track_cart_red", "payload_track_cart_blue"])
+        self.assertEqual(sorted(h["decision"].get("draw", "drawn") for h in result["hits"] if h["cause"] == "payload"), ["drawn", "none"])
+
+    def test_an_8_beside_no_track_end_is_not_drawn(self):
+        result = build_objects(["1....2", "..8...", "......"], mode="Payload")
+        found = hit(result, "payload")
+        self.assertEqual((found["decision"], found["cells"]),
+                         ({"draw": "none", "codes": ["8"], "track": "no track end beside it"}, [[2, 1]]))
+        # beside the middle of a track, not its end
+        result = build_objects(["1.8bbb", "....8.", "......", ".....2"], mode="Payload")
+        self.assertEqual([i["name"] for i in result["items"] if i["code"] == "8"], ["payload_track_cart_blue"])
+        self.assertEqual({tuple(h["cells"][0]): h["decision"]["track"] for h in result["hits"] if h["cause"] == "payload"
+                          and h["decision"].get("draw")}, {(4, 1): "no track end beside it"})
 
 
 class ObjectOrderTest(unittest.TestCase):
@@ -1114,7 +1181,7 @@ class PlaceablesTest(unittest.TestCase):
             yield scene.build_scene(scene.event_from_data(self.data, event_id), self.data, self.index)
 
     def test_placeables_cover_every_name_the_rules_can_place(self):
-        cells = {(e["name"], tuple(e["m"])) for e in self.placeables["cell"]}
+        cells = {(e["name"], tuple(e["m"])): e["sizes"] for e in self.placeables["cell"]}
         absolute = {(e["name"], tuple(e["m"])): e["sizes"] for e in self.placeables["absolute"]}
         kinds = set()
         for result in self.scenes():
@@ -1122,7 +1189,10 @@ class PlaceablesTest(unittest.TestCase):
                 a, b, c, d, tx, ty = item["m"]
                 kinds.add(item["kind"])
                 key = item["name"], (a, b, c, d, tx - 20 * item["x"], ty - 20 * item["y"])
-                if key not in cells:
+                if key in cells:
+                    self.assertTrue(cells[key] is None or [result["w"], result["h"]] in cells[key],
+                                    f"{item} in {result['map']}: {cells[key]}")
+                else:
                     self.assertIn([result["w"], result["h"]], absolute.get((item["name"], tuple(item["m"])), []),
                                   f"{item} in {result['map']}")
         self.assertEqual(kinds, {"tile", "conn", "rope", "track", "custom", "object", "goal"})
@@ -1151,7 +1221,36 @@ class PlaceablesTest(unittest.TestCase):
         self.assertIn("p_water_tile_mid_2", names)             # the lowest variant of the set
         self.assertFalse(names & {"p_water_tile_mid_3", "p_wall1_mid_2", "gone_ball", "ice_tile_mid_1", "q_own"})
         self.assertLessEqual(names, self.index["names"])
-        self.assertEqual(len([e for e in self.placeables["cell"] if e["name"] == "default_track_end_cap"]), 4)
+        for name in ("payload_track_end_cap_red", "payload_track_end_cap_blue_mortuary"):
+            self.assertEqual(len([e for e in self.placeables["cell"] if e["name"] == name]), 4)
+        self.assertEqual(entries["payload_track_cart_blue", (0, 0)], [1, 1])
+        self.assertNotIn("default_track_end_cap", names)
+
+    def test_cell_entries_carry_the_sizes_of_the_modes_that_place_them(self):
+        sizes = {(e["name"], tuple(e["m"][4:])): e["sizes"] for e in self.placeables["cell"]}
+        self.assertEqual(sizes["icon_hotzone", (10, -2)], [[21, 33]])
+        self.assertEqual(sizes["minicity_heist_safe", (0, 0)], [[21, 33]])
+        self.assertEqual(sizes["icon_hud_bounty", (0, 0)], [[21, 33]])
+        self.assertEqual(sizes["hub_spawn_hole", (10, 10)], [[17, 33], [21, 33]])
+        self.assertEqual(sizes["q_hole", (10, 10)], [[17, 33], [21, 33]])  # every theme row, at the mode's sizes
+        self.assertEqual(sizes["icon_hud_brawl_ball", (0, 0)], [[21, 33], [60, 60]])  # ball of three modes and PaintBall
+        self.assertEqual(sizes["icon_hud_volleyball", (0, 0)], [[21, 33]])
+        self.assertEqual(sizes["payload_track_cart_red", (0, 0)], [[7, 8]])
+        for name in ("wall1_mid_1", "rope_fence_pole", "teleport_1", "springboard_up", "healing_tile", "speedup_tile",
+                     "icon_hud_spawn_team", "icon_hud_spawn_neutral", "default_track_straight", "payload_track_straight_blue",
+                     "payload_track_end_cap_red"):
+            found = [value for (entry, _), value in sizes.items() if entry == name]
+            self.assertTrue(found and set(found) == {None}, f"{name}: {found}")
+
+    def test_a_mode_without_events_places_nothing_at_any_size(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = fixtures.game_data(folder, maps={"M": put(21, 33, {})}, themes=[THEME],
+                                      locations=[{"Name": "a", "LocationTheme": "Test", "GameModeVariation": "Bounty", "Map": "M"}])
+        found = {e["name"]: e["sizes"] for e in scene.placeables(data, fixtures.library_index(OBJECT_NAMES))["cell"]}
+        self.assertEqual((found["icon_hotzone"], found["minicity_heist_safe"], found["icon_hud_volleyball"]), ([], [], []))
+        self.assertEqual(found["icon_hud_bounty"], [[21, 33]])
+        self.assertIsNone(found["teleport_1"])
+        self.assertEqual(found["payload_track_cart_blue"], [])
 
     def test_sizes_are_every_grid_size_but_the_zone_grids(self):
         self.assertEqual(self.placeables["sizes"], [[3, 1], [3, 3], [7, 8], [9, 3], [17, 33], [21, 33], [27, 39], [60, 60]])
@@ -1176,7 +1275,7 @@ class CommandTest(unittest.TestCase):
             result = json.loads((folder / "scene.json").read_text())
             self.assertEqual((result["id"], result["names"], result["blocked"]), (EVENT_ID, ["icon_hud_bounty"], []))
             self.assertEqual(json.loads((folder / "placeables.json").read_text()),
-                             {"cell": [{"name": "icon_hud_bounty", "m": [1, 0, 0, 1, 0, 0], "footprint": [1, 1]}],
+                             {"cell": [{"name": "icon_hud_bounty", "m": [1, 0, 0, 1, 0, 0], "footprint": [1, 1], "sizes": [[7, 7]]}],
                               "absolute": [], "sizes": [[7, 7]]})
 
 

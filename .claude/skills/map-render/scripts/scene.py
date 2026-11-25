@@ -12,6 +12,7 @@ spawns, mode markers, '(' and the payload track) in _Builder.others for the obje
 import argparse
 import itertools
 import json
+import math
 import re
 from collections import defaultdict
 from functools import cache
@@ -121,12 +122,15 @@ BASKET_COURT = (("basketball_line_blue", 0, 330), ("basketball_hoop_blue", 20, 3
                 ("basketball_hoop_red", 400, 330), ("basketball_line_red", 420, 330))
 
 TRACK_TURNS = {"straight": (0, 90), "corner": (0, 90, 180, 270)}
-END_CAP = "default_track_end_cap"
 CAP_TURN = {(1, 0): 0, (0, 1): 90, (-1, 0): 180, (0, -1): 270}  # by the direction of the only neighbour
-PAYLOAD = {"blue": ["payload_track_straight_blue", "payload_track_corner_blue"],
-           "red": ["payload_track_straight_red", "payload_track_corner_red"], "split": "half of each track",
-           "blueEnd": "nearest 1", "middle": "blue", "endCap": END_CAP, "endCapTurn0": "neighbour east", "cart": "none"}
-BROKEN_TRACK = {"draw": "none", "codes": ["b"], "track": "not one path"}
+END_CAP = {"blue": "payload_track_end_cap_blue_mortuary", "red": "payload_track_end_cap_red"}
+CART = {team: f"payload_track_cart_{team}" for team in ("blue", "red")}
+# The one decision of every payload map: nothing in it depends on the map.
+PAYLOAD = {"track": {team: [f"payload_track_{shape}_{team}" for shape in TRACK_TURNS] for team in ("blue", "red")},
+           "endCap": END_CAP, "endCapTurn0": "neighbour east", "cart": CART, "cartOffset": [0, 0],
+           "team": "per track: blue when the '8' at its end is nearer a '1', red when nearer a '2' (Manhattan)"}
+NOT_ONE_PATH, NOT_ONE_8, TIED_8, STRAY_8 = (
+    "not one path", "not exactly one '8' at its ends", "its '8' is as near to '1' as to '2'", "no track end beside it")
 METADATA_CAUSES = {"t": "meta_t", "c": "meta_c"}
 
 
@@ -789,10 +793,10 @@ class _Builder:
         """Place what the terrain rules left over. Only E is drawn on an out-of-bounds cell, so no marker there is
         drawn or recorded."""
         markers = [marker for marker in self.others if marker[:2] not in self.ob]
-        track = self.payload_track({(x, y) for x, y, code in markers if code == "b"})
+        self.payload = self.payload_plan(markers) if self.mode == "Payload" else {}
         for x, y, code in markers:
             if code == "b":
-                cells[x, y] = self.payload_item(x, y, track.get((x, y)))
+                cells[x, y] = self.payload_item(x, y, code)
                 continue
             items = self.marker(x, y, code)
             if items is None:
@@ -886,8 +890,7 @@ class _Builder:
         rule = OBJECTIVES.get(self.mode)
         if rule is None:
             if self.mode == "Payload":
-                self.hit("payload", PAYLOAD, (x, y))
-                return []
+                return self.payload_item(x, y, code)
             return self.not_drawn("ctf" if self.mode == "CTF" else "mode_obj", x, y, code)
         name = rule.art(self.theme_row)
         if rule.cause:
@@ -947,51 +950,71 @@ class _Builder:
             for cell in respawns or [None]:
                 self.hit("goal_pos_ambiguous", {"at": at}, cell)
 
-    def payload_track(self, track):
-        """cell -> (name, turn) of every track that is one open path. The half on the end nearest a '1' is blue."""
-        pieces, seen = {}, set()
-        ones, twos = ([(x, y) for y, row in enumerate(self.rows) for x, ch in enumerate(row) if ch == code] for code in "12")
+    def payload_plan(self, markers):
+        """cell of every 'b' and '8' -> (name, turn, reason): reason says why the track it belongs to is not drawn."""
+        track, eights = ([(x, y) for x, y, code in markers if code == wanted] for wanted in "b8")
+        ones, twos = ([(x, y) for y, row in enumerate(self.rows) for x, ch in enumerate(row) if ch == wanted]
+                      for wanted in "12")
 
-        def near(cell):
-            return [n for n in ((cell[0] + dx, cell[1] + dy) for dx, dy in CAP_TURN) if n in track]
+        def near(cell, cells):
+            return [n for n in ((cell[0] + dx, cell[1] + dy) for dx, dy in CAP_TURN) if n in cells]
 
         def distance(cell, spawns):
-            return min((abs(cell[0] - x) + abs(cell[1] - y) for x, y in spawns), default=0)
+            return min((abs(cell[0] - x) + abs(cell[1] - y) for x, y in spawns), default=math.inf)
 
+        plan = {}
+        for part in self.payload_parts(set(track), near):
+            ends = [cell for cell in part if len(near(cell, part)) == 1]
+            carts = [cell for cell in eights if near(cell, ends)]
+            if len(ends) != 2 or any(len(near(cell, part)) > 2 for cell in part):
+                reason = NOT_ONE_PATH
+            elif len(carts) != 1:
+                reason = NOT_ONE_8
+            elif distance(carts[0], ones) == distance(carts[0], twos):
+                reason = TIED_8
+            else:
+                team = "blue" if distance(carts[0], ones) < distance(carts[0], twos) else "red"
+                for x, y in part:
+                    ways = [(nx - x, ny - y) for nx, ny in near((x, y), part)]
+                    if len(ways) == 1:
+                        plan[x, y] = END_CAP[team], CAP_TURN[ways[0]], None
+                    else:
+                        shape, turn = track_shape(*(way in ways for way in ((0, -1), (0, 1), (-1, 0), (1, 0))))
+                        plan[x, y] = f"payload_track_{shape}_{team}", turn, None
+                plan.setdefault(carts[0], (CART[team], 0, None))
+                continue
+            plan.update({cell: (None, 0, reason) for cell in part})
+            plan.update({cell: (None, 0, reason) for cell in eights if near(cell, part)})
+        for cell in eights:
+            plan.setdefault(cell, (None, 0, STRAY_8))
+        return plan
+
+    @staticmethod
+    def payload_parts(track, near):
+        """The connected tracks, in a fixed order."""
+        parts, seen = [], set()
         for start in sorted(track):
             if start in seen:
                 continue
             part, stack = {start}, [start]
             while stack:
-                for cell in near(stack.pop()):
+                for cell in near(stack.pop(), track):
                     if cell not in part:
                         part.add(cell)
                         stack.append(cell)
             seen |= part
-            ends = [cell for cell in sorted(part) if len(near(cell)) == 1]
-            if len(ends) != 2 or any(len(near(cell)) > 2 for cell in part):
-                continue
-            # An end as near to a '1' as the other is the blue end when it is farther from the '2's.
-            path = [min(ends, key=lambda cell: (distance(cell, ones), -distance(cell, twos)))]
-            while len(path) < len(part):
-                path.append(next(cell for cell in near(path[-1]) if cell not in path[-2:]))
-            for k, (x, y) in enumerate(path):
-                ways = [(nx - x, ny - y) for nx, ny in near((x, y))]
-                if len(ways) == 1:
-                    pieces[x, y] = END_CAP, CAP_TURN[ways[0]]
-                else:
-                    shape, turn = track_shape(*(way in ways for way in ((0, -1), (0, 1), (-1, 0), (1, 0))))
-                    team = "blue" if k < len(path) - len(path) // 2 else "red"
-                    pieces[x, y] = f"payload_track_{shape}_{team}", turn
-        return pieces
+            parts.append(sorted(part))
+        return parts
 
-    def payload_item(self, x, y, piece):
-        if piece is None:
-            self.hit("payload", BROKEN_TRACK, (x, y))
+    def payload_item(self, x, y, code):
+        name, turn, reason = self.payload[x, y]
+        if reason is not None:
+            self.hit("payload", {"draw": "none", "codes": [code], "track": reason}, (x, y))
             return []
-        name, turn = piece
         self.hit("payload", PAYLOAD, (x, y))
-        return self.item(x, y, "b", name, None, "track", moved(turn, 20 * x, 20 * y))
+        if code == "8":
+            return self.object(x, y, code, name)
+        return self.item(x, y, code, name, None, "track", moved(turn, 20 * x, 20 * y))
 
     def metadata(self, layout):
         """meta_t and meta_c come from the records' keys; every other layout issue about metadata is unknown."""
@@ -1070,19 +1093,30 @@ class _Builder:
 def placeables(data: GameData, index: dict) -> dict:
     """Every name the scene rules can place, over all theme rows and codes, with its position.
 
-    cell: {"name", "m", "footprint"}: m moves from the cell's corner, footprint is the cells the art occupies.
+    cell: {"name", "m", "footprint", "sizes"}: m moves from the cell's corner, footprint is the cells the art occupies.
+    sizes is null for the rules that apply to every grid (terrain, rope, tracks, teleports, springboards, pads, spawn
+    marks), otherwise the grids of the locations.csv rows of the modes that place the name ([] when there are none).
     absolute: {"name", "m", "sizes"}: m is in grid units; sizes are the grids of the locations.csv rows whose mode
     (and, for goals, theme) puts the name there.
     sizes: every grid size of maps.csv.
     """
-    art, cell, absolute = _Art(index["names"]), set(), defaultdict(set)
+    art, cell, absolute = _Art(index["names"]), {}, defaultdict(set)
+    grids = defaultdict(set)  # mode -> grid sizes of its locations.csv rows
+    for row in data.locations.values():
+        rows = data.maps.get(row["Map"])
+        if rows:
+            grids[row["GameModeVariation"]].add((len(rows[0]), len(rows)))
 
     def drawn(name):
         return name in index["names"] and name not in index["empty"]
 
-    def place(name, offset=(0, 0), footprint=(1, 1), turn=0):
-        if drawn(name):
-            cell.add((name, tuple(moved(turn, *offset)), footprint))
+    def place(name, offset=(0, 0), footprint=(1, 1), turn=0, mode=None):
+        """mode limits the entry to the mode's grid sizes; a place without one is for every size (None)."""
+        if not drawn(name):
+            return
+        key, sizes = (name, tuple(moved(turn, *offset)), footprint), None if mode is None else set(grids[mode])
+        old = cell.get(key, sizes)
+        cell[key] = None if old is None or sizes is None else old | sizes
 
     def place_at(name, tx, ty, size):
         if drawn(name):
@@ -1107,16 +1141,20 @@ def placeables(data: GameData, index: dict) -> dict:
         for turn in turns:
             for name in (f"default_track_{shape}", f"payload_track_{shape}_blue", f"payload_track_{shape}_red"):
                 place(name, turn=turn)
-    for turn in CAP_TURN.values():
-        place(END_CAP, turn=turn)
+    for name in END_CAP.values():
+        for turn in CAP_TURN.values():
+            place(name, turn=turn)
 
-    for name in (SPAWN_TEAM, SPAWN_ENEMY, SPAWN_NEUTRAL, VOLLEYBALL):
+    for name in (SPAWN_TEAM, SPAWN_ENEMY, SPAWN_NEUTRAL):
         place(name)
+    place(VOLLEYBALL, mode="VolleyBrawl")
+    for name in CART.values():
+        place(name, mode="Payload")
     for name in (*TELEPORTS.values(), *SPRINGBOARDS.values(), HEALING):
         place(name, NEXT_CELL, (2, 2))
     for row in data.themes.values():
-        for rule in OBJECTIVES.values():
-            place(rule.art(row), rule.offset)
+        for mode, rule in OBJECTIVES.items():  # the no8 objectives are the same art of the same modes
+            place(rule.art(row), rule.offset, mode=mode)
     # Absolute art follows the events: 5v5 goal art is far taller than the 3v3 spots, and only its own modes use it.
     for row in data.locations.values():
         mode, rows = row["GameModeVariation"], data.maps.get(row["Map"])
@@ -1133,7 +1171,9 @@ def placeables(data: GameData, index: dict) -> dict:
                 place_at(name, tx, ty, size)
 
     return {
-        "cell": [{"name": name, "m": list(m), "footprint": list(footprint)} for name, m, footprint in sorted(cell)],
+        "cell": [{"name": name, "m": list(m), "footprint": list(footprint),
+                  "sizes": sizes if sizes is None else [list(size) for size in sorted(sizes)]}
+                 for (name, m, footprint), sizes in sorted(cell.items(), key=lambda entry: entry[0])],
         "absolute": [{"name": name, "m": list(m), "sizes": [list(size) for size in sorted(found)]}
                      for (name, m), found in sorted(absolute.items())],
         "sizes": [list(size) for size in sorted({(len(rows[0]), len(rows)) for key, rows in data.maps.items()

@@ -73,9 +73,11 @@ class RulesTest(unittest.TestCase):
         # 5. track_end folds into payload
         self.assertNotIn("track_end", r)
         self.assertEqual(r["payload"]["candidate"],
-                         "트랙을 '1'/'2' 쪽 절반으로 나눠 payload_track_{straight,corner}_{blue,red}, 끝 칸은 default_track_end_cap")
+                         "선로마다 한 팀의 색(끝의 '8'이 '1' 쪽이면 파랑), 끝 칸은 payload_track_end_cap_red / "
+                         "payload_track_end_cap_blue_mortuary, '8' 칸에 payload_track_cart_{blue,red}")
         self.assertEqual(r["payload"]["names"], ["payload_track_straight_blue", "payload_track_straight_red",
-                                                 "payload_track_corner_blue", "payload_track_corner_red", "default_track_end_cap"])
+                                                 "payload_track_corner_blue", "payload_track_corner_red", "payload_track_end_cap_blue_mortuary",
+                                                 "payload_track_end_cap_red", "payload_track_cart_blue", "payload_track_cart_red"])
         # 6. fixed frames per name; frame 0 is marked as a choice without evidence
         for part in ("bouncer_tile_mid_1 은 화면 1의 중간 높이 자세(프레임 6)", "iceisland_fragile_mid_1 은 화면 19에서 맞은 프레임 5",
                      "snowtel_fragile_mid_1 은 바른 이벤트(15000947)의 화면 17", "프레임 0은 근거 없는 선택"):
