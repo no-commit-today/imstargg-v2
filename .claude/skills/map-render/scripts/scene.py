@@ -3,7 +3,7 @@
 A scene is the neutral input of the compositor (exchange format in the plan). Every rule that picks a name, a
 position or a way to treat a cell records a hit (cause, group, decision) on the cells it decided, so the approval
 gate can find them. A hit's decision is the value the rule actually chose; its group follows the cause's unit in
-references/rules.json.
+references/rules.json. The fence and variant rules record no hit where the names they choose between draw the same.
 
 The terrain rules cover named tiles, connected tiles (water, fences, snow, ice), tracks, rope, 3D tiles, cells that
 draw nothing, the out-of-bounds sea, the floor and the palette. They leave the codes they do not own (objectives,
@@ -57,12 +57,16 @@ SCREENED_D_SETS = frozenset({"iceisland_", "puzzleworld_", "snowtel_", "loveswam
 UNSCREENED_CN_THEMES = frozenset({"Mine", "MineTrainTracks"})  # plus every theme whose name starts with Mortuary
 VARIANT_SETS = frozenset({"snowtel_", "iceisland_"})  # horizontal fence pieces: {suffix}_1 or bot_3 (classify)
 DEFAULT_FENCE = "fence_tile"
+# (tile set, base) of the drawn fences whose missing suffix a lossless screen showed as mid, not bot.
+SCREENED_MID_FENCES = frozenset({("tropicalisland_", "indestructible_fence_tile"),  # screen 20
+                                 ("puzzleworld_", "fence_tile")})                   # screen 24
 ROT = {0: (1, 0, 0, 1, 0, 0), 90: (0, 1, -1, 0, 20, 0), 180: (-1, 0, 0, -1, 20, 20), 270: (0, -1, 1, 0, 0, 20)}
 SIDES = {"T": "top", "B": "bottom", "L": "left", "R": "right"}
 ALL_SIDES = frozenset(SIDES)
 VARIANT = re.compile(r"([a-z0-9]+)_(\d+)")
 WATER_MID = "water_tile_mid_1"
 NO_INDEX = 0xFFFF
+IDENTITY_MATRIX, IDENTITY_COLOUR = (1, 0, 0, 1, 0, 0), (255, 255, 255, 255, 0, 0, 0)
 IDENTITY_RGB = (255, 255, 255, 0, 0, 0)
 SAME = {"outside": "same"}
 
@@ -142,15 +146,63 @@ def _rules():
 
 
 def library_index(library: dict) -> dict:
-    """{"names", "frames", "empty", "tinted"} of a decoded library.
+    """{"names", "frames", "empty", "tinted", "same_art"} of a decoded library.
 
     tinted holds the prefix p of every {p}water_tile_mid_1 that draws through a colour transform whose RGB is not
-    the identity (mul ≠ 255 or add ≠ 0) in any frame.
+    the identity (mul ≠ 255 or add ≠ 0) in any frame. same_art(names) is whether all the names draw the same.
     """
     names = set(library["exports"])
     tinted = {name[:-len(WATER_MID)] for name in names
               if name.endswith(WATER_MID) and _tinted(library, library["exports"][name])}
-    return {"names": names, "frames": export_frames(library), "empty": set(empty_exports(library)), "tinted": tinted}
+    return {"names": names, "frames": export_frames(library), "empty": set(empty_exports(library)), "tinted": tinted,
+            "same_art": _Drawings(library).same}
+
+
+class _Drawings:
+    """What names draw: the tree of shapes and movie clips under them, without their names and object ids.
+
+    Two trees that differ anywhere count as different art, even when their pixels would agree: what is taken for the
+    same is not reviewed. Only the names that are asked for are worked out, each object once.
+    """
+
+    def __init__(self, library):
+        self.library = library
+        self.numbers = {}  # tree -> its number
+        self.objects = {}  # object id -> the number of its tree
+
+    def same(self, names):
+        return len({self.name(name) for name in names}) == 1
+
+    def name(self, name):
+        oid = self.library["exports"].get(name)
+        return name if oid is None else self.object(str(oid))  # a missing name is the same only as itself
+
+    def object(self, oid):
+        if oid not in self.objects:
+            tree = self.tree(oid)
+            self.objects[oid] = self.numbers.setdefault(tree, len(self.numbers))
+        return self.objects[oid]
+
+    def tree(self, oid):
+        shape, movie = self.library["shapes"].get(oid), self.library["movies"].get(oid)
+        if shape is not None:
+            return "shape", tuple((command["tex"], tuple(map(tuple, command["v"]))) for command in shape)
+        if movie is not None:
+            return "clip", tuple(self.frames(movie))
+        return "object", oid  # a text field has no decoded content: it is the same only as itself
+
+    def frames(self, movie):
+        bank, blend, at = self.library["banks"][movie["bank"]], movie["blend"], movie["feo"]
+        for count in movie["counts"]:
+            elements = []
+            for _ in range(count):
+                child, matrix, colour = self.library["fe"][at:at + 3]
+                elements.append((self.object(str(movie["children"][child])),
+                                 IDENTITY_MATRIX if matrix == NO_INDEX else tuple(bank["matrices"][matrix]),
+                                 IDENTITY_COLOUR if colour == NO_INDEX else tuple(bank["colors"][colour]),
+                                 blend[child] if child < len(blend) else 0))
+                at += 3
+            yield tuple(elements)
 
 
 def _tinted(library, oid):
@@ -315,8 +367,9 @@ def build_from_layout(layout: dict, data, index: dict, *, event: dict | None = N
                       alternative=None) -> dict:
     """Scene of a GameData.layout() (or board) dict. event, when given, is checked against the data's map name.
 
-    alternative is one of SCENE_ALTERNATIVES: it changes only what that cause's cells draw; the hits stay the
-    candidate's, so a candidate scene and its alternative scene have the same hit keys and cells.
+    alternative is one of SCENE_ALTERNATIVES: it changes only what that cause's rule draws, also on cells that record
+    no hit because the choices draw the same or a screen settled them; the hits stay the candidate's, so a candidate
+    scene and its alternative scene have the same hit keys and cells.
     """
     if alternative is not None and alternative not in SCENE_ALTERNATIVES:
         raise ValueError(f"{alternative} is not a scene alternative ({', '.join(sorted(SCENE_ALTERNATIVES))})")
@@ -489,6 +542,10 @@ class _Builder:
 
     # ---- hits, art and blocks
 
+    def same_art(self, names):
+        """Whether the names draw the same, so that choosing between them is nothing to review."""
+        return self.index["same_art"](names)
+
     def hit(self, cause, decision, cell=None, *, prefix=None, code=None, group=None):
         """add_hit with the group the cause's unit calls for; side and element units name it in group."""
         unit = _rules()[cause]["unit"]
@@ -651,7 +708,7 @@ class _Builder:
         if source != prefix:
             self.fallback(x, y, code, prefix, base)
         variants = self.art.vocab(source, base).get("mid", [])
-        if len(variants) > 1 and 1 in variants:
+        if len(variants) > 1 and 1 in variants and not self.same_art(f"{source}{base}_mid_{n}" for n in variants):
             # Grouped by the drawn art's set, not the cell's: borrowing the same unprefixed art is the same guess,
             # so one approval covers every set that borrows it.
             self.hit("fence_variant_bot", {"base": base, "use": "mid_1", "variants": variants}, (x, y), prefix=source)
@@ -747,14 +804,17 @@ class _Builder:
         mid_vs_bot = found == "mid" and "bot" in vocab
         if found == "mid":
             self.hit("fence_missing_mid", {"use": "set-mid"}, (x, y))
-            if mid_vs_bot:
+            if (mid_vs_bot and (source, base) not in SCREENED_MID_FENCES
+                    and not self.same_art([name, *(f"{source}{base}_bot_{n}" for n in vocab["bot"])])):
                 self.hit("fence_mid_vs_bot", {"base": base, "use": f"mid_{number}"}, (x, y))
         picked = suffix if found == "exact" else "mid" if found == "mid" else None
         # fence_variant_bot is grouped by the drawn art's set (source), like the general terrain case.
-        if picked is not None and len(vocab[picked]) > 1:
+        if (picked is not None and len(vocab[picked]) > 1
+                and not self.same_art(f"{source}{base}_{picked}_{n}" for n in vocab[picked])):
             self.hit("fence_variant_bot", {"base": base, "use": f"{picked}_{number}", "variants": vocab[picked]},
                      (x, y), prefix=source)
-        elif found == "exact" and code == "N" and source in VARIANT_SETS and suffix in ("topbot", "top", "bot"):
+        elif (found == "exact" and code == "N" and source in VARIANT_SETS and suffix in ("topbot", "top", "bot")
+              and not self.same_art([name, f"{source}{base}_bot_3"])):
             self.hit("fence_variant_bot", {"base": base, "use": f"{suffix}_{number}", "against": "bot_3"}, (x, y),
                      prefix=source)
         if code == "E" and suffix == "bot" and "bot" in vocab and 1 not in vocab["bot"]:
@@ -767,8 +827,9 @@ class _Builder:
         return self.item(x, y, code, name, self.how(own, found), "conn")
 
     def fence_edges(self, x, y, code, source, base):
-        """Record how the grid edge decided this fence; the outside sides to treat as the same cell under the
-        active edge alternative, or None."""
+        """Record how the grid edge decided this fence; the outside sides to treat as the same cell under the active
+        edge alternative, or None. A lone fence and the top and bottom edges are recorded only where the ways to
+        treat the outside draw differently."""
         touched = self.touched(x, y)
         if not touched:
             return None
@@ -780,14 +841,17 @@ class _Builder:
         alone = not any(0 <= nx < self.w and 0 <= ny < self.h and self.rows[ny][nx] == code
                         for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
         if len(everything) > 1 and alone:
-            self.hit("fence_edge_isolated", SAME, (x, y))
+            if not self.same_art(everything):
+                self.hit("fence_edge_isolated", SAME, (x, y))
             return ALL_SIDES - set(touched) if self.alternative == "fence_edge_isolated" else None
         same = None
-        if len({name(s) for s in _subsets("LR", "TB")}) > 1:
+        names = {name(s) for s in _subsets("LR", "TB")}
+        if len(names) > 1:
             usual = name(ALL_SIDES)
             sides = [side for side in "TB" if name(ALL_SIDES - {side}) != usual] or ["T", "B"]
-            for side in sides:
-                self.hit("fence_edge_tb", SAME, (x, y), group=SIDES[side])
+            if not self.same_art(names):
+                for side in sides:
+                    self.hit("fence_edge_tb", SAME, (x, y), group=SIDES[side])
             if self.alternative == "fence_edge_tb":
                 same = ALL_SIDES - set(sides)
         if len({name(s) for s in _subsets("TB", "LR")}) > 1:

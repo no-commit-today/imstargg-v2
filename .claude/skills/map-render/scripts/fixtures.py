@@ -374,11 +374,14 @@ def game_data(directory, **kw):
     return GameData(write_tables(directory, **kw))
 
 
-def library_index(names, frames=None, empty=(), tinted=()):
+def library_index(names, frames=None, empty=(), tinted=(), same=()):
     """A scene library index (see scene.library_index) without a decoded level.sc.
 
-    Every name has one frame unless frames says otherwise; empty names are exported names too.
+    Every name has one frame unless frames says otherwise; empty names are exported names too. same lists groups of
+    names that draw the same; any other name is a drawing of its own.
     """
     names = set(names) | set(empty) | set(frames or {})
+    group = {name: k for k, members in enumerate(same) for name in members}
     return {"names": names, "frames": {name: 1 for name in names} | dict(frames or {}),
-            "empty": set(empty), "tinted": set(tinted)}
+            "empty": set(empty), "tinted": set(tinted),
+            "same_art": lambda wanted: len({group.get(name, name) for name in wanted}) == 1}

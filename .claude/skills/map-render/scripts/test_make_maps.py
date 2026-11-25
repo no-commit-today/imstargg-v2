@@ -24,6 +24,10 @@ FIRST = 15000000
 RULE_NAMES = {name for rule in load_rules().values() for name in rule["names"]}
 OVERFLOW = "Item 3 (wall1_mid_1) overflows the 21x33 format margin on left by 2 px"
 ORDER = "order_same_row"
+# The grades the tests' rules table gives these causes: a screen that settles one must not change what is tested.
+GRADES = {ORDER: "unknown", "clip_bottom": "inferred", "order_obj_tile": "inferred", "clip_right": "unknown",
+          "ct_clamp": "unknown", "blend8": "inferred-no-screen", "water_edge_lr": "unknown", "fence_edge_tb": "unknown",
+          "fallback_regressed": "unknown", "fallback:other": "inferred", "checker_pm1": "unknown"}
 FACTS = {"beyondRight": [], "beyondBottom": [], "blend8": [], "ctOverflow": [], "textFields": []}
 COMMIT = "c" * 40
 REGRESSED = {"passed": True, "screens": {}, "held": [], "skipped": False}
@@ -90,6 +94,7 @@ class MakeMapsCase(unittest.TestCase):
         self.names = RULE_NAMES | {"wall1_mid_1", "icon_hud_spawn_team", "water_tile_right_1",
                                    "water_tile_leftright_1"}
         self.approved = []
+        self.grades = dict(GRADES)
         self.jobs = []
         self.answer = lambda job: reply(job)
         self.regression = REGRESSED
@@ -106,11 +111,15 @@ class MakeMapsCase(unittest.TestCase):
                                         "skip_regression": False} | change)
 
     def patched(self):
-        """A context in which make_maps has fake tools and this test's library names and approvals."""
+        """A context in which make_maps has fake tools and this test's library names, grades and approvals."""
         approvals = self.root / "approvals.json"
         approvals.write_text(json.dumps({"version": 1, "approvals": self.approved}), encoding="utf-8")
         library = self.root / "library.json"
         library.write_text("{}", encoding="utf-8")
+
+        def rules(path):
+            return {cause: rule | {"grade": self.grades.get(cause, rule["grade"])}
+                    for cause, rule in load_rules(path).items()}
 
         def decode(level_sc, cache, expected):
             self.decoded = (level_sc, cache, expected)
@@ -129,6 +138,7 @@ class MakeMapsCase(unittest.TestCase):
 
         fakes = {"check_environment": lambda: {"python": "3.14.0", "sips": "1"}, "decode": decode,
                  "cache_dir": lambda: self.root / "cache", "run_renderer": renderer, "APPROVALS": approvals,
+                 "load_rules": rules,
                  "library_index": lambda library: fixtures.library_index(self.names),
                  "screen_regression": lambda stage, skip: self.regression}
         stack = ExitStack()
@@ -179,6 +189,17 @@ class StatusTest(MakeMapsCase):
                          ("ready", f"event/map/{FIRST}.webp", []))
         self.assertTrue((stage / item["file"]).is_file())
         self.assertFalse((stage / "review").exists())
+
+    def test_a_confirmed_cause_does_not_hold_a_map_back(self):
+        data = self.data()
+        blocking, = self.item(self.build(data, [registered(FIRST)])[1])["blockingHits"]
+        self.assertEqual(blocking.split("|")[0], ORDER)
+        self.grades[ORDER] = "confirmed"
+        summary, manifest, _ = self.build(data, [registered(FIRST)], "confirmed")
+        item = self.item(manifest)
+        self.assertEqual((summary["ready"], item["status"], item["blockingHits"]), (1, "ready", []))
+        order = manifest["causes"][blocking]
+        self.assertEqual((order["maps"], order["approved"], order["blocks"]), ([FIRST], False, False))
 
     def test_an_id_outside_the_inventory_is_refused(self):
         data = self.data()

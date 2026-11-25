@@ -98,7 +98,8 @@ class RulesTest(unittest.TestCase):
         # 7. the new grade for rules with no screen at all
         self.assertEqual({c for c, e in r.items() if e["grade"] == "inferred-no-screen"},
                          {"tile3d:w", "tile3d:z", "tile3d:x", "tile3d:v", "rope_rule", "healing", "blend8"})
-        # 8. colour transform clamping and right clipping are element causes
+        # 8. colour transform clamping and right clipping are element causes; of the global ones only order_obj_tile
+        # still blocks, the lossless screens confirmed the other two
         self.assertEqual((r["ct_clamp"]["tier"], r["clip_right"]["tier"]), ("element", "element"))
         self.assertEqual({c for c, e in r.items() if e["tier"] == "global"}, {"order_same_row", "order_obj_tile", "clip_bottom"})
         # 9. CTF and mode objects draw nothing
@@ -147,11 +148,78 @@ class RulesTest(unittest.TestCase):
         self.assertEqual({c: e["alternative"] for c, e in r.items() if e["alternative"] is not None}, expected)
 
     def test_blocks_truth_table(self):
-        blocking = {("unknown", "element"), ("inferred-no-screen", "element")} | {(g, "global") for g in GRADES}
+        # A confirmed rule has nothing left to approve, so it blocks in no tier (it used to block when global).
+        blocking = {("unknown", "element"), ("inferred-no-screen", "element")}
+        blocking |= {(g, "global") for g in ("inferred", "inferred-no-screen", "unknown")}
         for grade in GRADES:
             for tier in TIERS:
                 with self.subTest(grade=grade, tier=tier):
                     self.assertEqual(blocks({"grade": grade, "tier": tier}), (grade, tier) in blocking)
+
+    def test_the_table_takes_a_confirmed_grade_in_every_tier(self):
+        path = write_table(self.tmp.name, {tier: rule(grade="confirmed", tier=tier) for tier in TIERS})
+        self.assertEqual({entry["grade"] for entry in load_rules(path).values()}, {"confirmed"})
+        self.assertFalse([tier for tier, entry in load_rules(path).items() if blocks(entry)])
+
+    def test_grades_follow_the_lossless_screens(self):
+        r = self.rules
+        grades = {"order_same_row": ("confirmed", "global"), "clip_bottom": ("confirmed", "global"),
+                  "ct_clamp": ("confirmed", "element"), "checker_pm1": ("confirmed", "minor"),
+                  "clip_right": ("inferred", "element"), "sd6": ("inferred", "element"),
+                  "order_obj_tile": ("inferred", "global"), "fence_edge_tb": ("unknown", "element"),
+                  "fence_mid_vs_bot": ("unknown", "element"), "fence_variant_bot": ("unknown", "element")}
+        grades |= {cause: ("inferred", "element") for cause in (
+            "fence_blob", "fence_missing_mid", "ob_sea", "fence_edge_lr", "teleport_cf", "multiframe",
+            "fallback:YC-tropical", "D_cn_unscreened", "E_midonly", "ball_5v5", "meta_t")}
+        self.assertEqual({cause: (r[cause]["grade"], r[cause]["tier"]) for cause in grades}, grades)
+        self.assertEqual({cause for cause, entry in r.items() if entry["grade"] == "confirmed"},
+                         {"order_same_row", "clip_bottom", "ct_clamp", "checker_pm1", "goal_5v5"})
+        blocking = {cause for cause in grades if blocks(r[cause])}
+        self.assertEqual(blocking, {"order_obj_tile", "fence_edge_tb", "fence_mid_vs_bot", "fence_variant_bot"})
+
+    def test_the_basis_of_a_screened_cause_names_its_screens_and_numbers(self):
+        measured = {
+            "order_same_row": ("17·18·19·23·24·26", "34칸 34:0", "2231:267"),
+            "clip_bottom": ("11장", "13945:20"),
+            "ct_clamp": ("화면 19·20", "60칸 60:0", "8052:90"),
+            "checker_pm1": ("13장", "R=89", "화면 25·26"),
+            "clip_right": ("화면 18", "53:1", "화면 24", "13:0", "3단위 넘는 타일은 화면에 없음"),
+            "sd6": ("화면 18", "12칸", "0.303", "추론"),
+            "fence_blob": ("18·20·21·22·24·25·26", "240칸", "3.319"),
+            "fence_missing_mid": ("화면 20(68칸 0.300)", "21(8칸 0.080)", "26(2칸 0.217)"),
+            "ob_sea": ("19(2492칸 0.052)", "20(2704칸 0.032)"),
+            "fence_edge_lr": ("화면 22", "9:0", "2558:36"),
+            "fence_edge_tb": ("화면 21", "592:12", "top"),
+            "teleport_cf": ("화면 24", "0.948", "20.4·10.7·12.0"),
+            "multiframe": ("화면 17", "0.771", "화면 19", "0.548", "2.324"),
+            "fallback:YC-tropical": ("화면 20", "46칸 0.416", "10칸 0.434"),
+            "D_cn_unscreened": ("화면 15", "25칸", "0.002"),
+            "E_midonly": ("화면 19", "152칸", "0.571"),
+            "ball_5v5": ("화면 19", "0.167", "20", "0.162"),
+            "meta_t": ("화면 22", "6칸", "0.178"),
+            "order_obj_tile": ("15·17·18·20", "51칸 51:0"),
+            "fence_mid_vs_bot": ("화면 20", "822:4", "화면 24", "163:13"),
+        }
+        for cause, parts in measured.items():
+            with self.subTest(cause=cause):
+                _, mark, found = self.rules[cause]["basis"].rpartition(" / 무손실 화면 실측: ")
+                self.assertTrue(mark, "the basis has no measurement")
+                for part in parts:
+                    self.assertIn(part, found)
+
+    def test_texts_follow_the_rules_in_force(self):
+        r = self.rules
+        # Every art past the grid's right edge is a clip_right cause, not only those past it by 3 units.
+        before, _, _ = r["clip_right"]["basis"].partition(" / 무손실 화면 실측: ")
+        self.assertIn("격자 오른쪽 변을 넘는 모든 그림", before)
+        self.assertNotIn("3단위", before)
+        for field in ("label", "basis"):
+            self.assertIn("21×33 이 아닌 3대3 골대", r["goal_pos_ambiguous"][field])
+        self.assertIn("행 순서는 화면 24(텔레포트)", r["teleport_de"]["basis"])
+        self.assertNotIn("등급과 상관없이", self.table["about"])
+        self.assertIn("confirmed 는 층과 상관없이 막지 않음", self.table["about"])
+        for cause in ("fence_variant_bot", "fence_mid_vs_bot", "fence_edge_tb", "fence_edge_isolated"):
+            self.assertIn("그림이 같으면 걸지 않음", r[cause]["basis"])
 
     def test_invalid_grade_names_the_cause(self):
         path = write_table(self.tmp.name, {"good": rule(), "bad_cause": rule(grade="모름")})

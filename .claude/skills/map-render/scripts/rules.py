@@ -69,5 +69,7 @@ def load_rules(path=REFERENCES / "rules.json") -> dict[str, dict]:
 
 
 def blocks(rule: dict) -> bool:
-    """Whether a hit of this rule keeps a map from uploading until it is approved."""
+    """Whether a hit of this rule keeps a map from uploading until it is approved. A confirmed rule never does."""
+    if rule["grade"] == "confirmed":
+        return False
     return rule["tier"] == "global" or (rule["tier"] == "element" and rule["grade"] in ("unknown", "inferred-no-screen"))

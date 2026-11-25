@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "맵마다 걸리는 원인의 규칙 표. 2026-11-25 게임 데이터 조사의 원인 표(73개)를 옮기고 설계 문서(docs/superpowers/specs/2026-11-25-map-render-game-art-design.md)의 '규칙 표에 반영할 것'을 적용했다. basis 의 '3절'은 게임 데이터 조사 종합의 3절(요소별 판정표)이다. confirmed: 화면이나 데이터로 확인해 원인으로 두지 않는 규칙. grade: confirmed=그 세트·모드의 게임 화면으로 맞춤, inferred=근거가 있지만 범위가 좁음(다른 세트·모드의 화면, 대칭 등), inferred-no-screen=화면 근거가 하나도 없고 데이터·모양만 근거, unknown=근거 없음(후보로 그림). tier: element=맵 내용에 따라 걸림(unknown·inferred-no-screen 이면 승인 전까지 막음), global=렌더러 전체 규칙(등급과 상관없이 승인 전까지 막음), minor=눈으로 구별되지 않는 차이(막지 않음). unit: 승인을 묶는 단위이자 화면 한 장이 이 원인을 어디까지 푸는지(tileSet=그 세트, mode=그 모드, side=변 하나(위·왼쪽·오른쪽·아래), element=요소 하나(골대 그림 하나, 텔레포트 문자 하나), map=그 맵, rule=원인 전체, symbol=그 기호, design=화면으로 풀 수 없는 설계 선택). candidate: 승인 전까지 그리는 방법. alternativeDescription: 후보 대신 고를 수 있던 방법(있을 때만). names: 후보가 그리는 고정 이름(테마에 따라 바뀌지 않는 이름). alternative: 대안 그림을 만드는 곳. scene=장면을 대안 규칙으로 다시 만듦, render=합성에서 대안 규칙을 씀, 없으면 null.",
+  "about": "맵마다 걸리는 원인의 규칙 표. 2026-11-25 게임 데이터 조사의 원인 표(73개)를 옮기고 설계 문서(docs/superpowers/specs/2026-11-25-map-render-game-art-design.md)의 '규칙 표에 반영할 것'을 적용했다. basis 의 '3절'은 게임 데이터 조사 종합의 3절(요소별 판정표)이다. confirmed: 화면이나 데이터로 확인해 원인으로 두지 않는 규칙. grade: confirmed=그 세트·모드의 게임 화면으로 맞춤, inferred=근거가 있지만 범위가 좁음(다른 세트·모드의 화면, 대칭 등), inferred-no-screen=화면 근거가 하나도 없고 데이터·모양만 근거, unknown=근거 없음(후보로 그림). tier: element=맵 내용에 따라 걸림(unknown·inferred-no-screen 이면 승인 전까지 막음), global=렌더러 전체 규칙(confirmed 가 아니면 승인 전까지 막음), minor=눈으로 구별되지 않는 차이(막지 않음). confirmed 는 층과 상관없이 막지 않음. unit: 승인을 묶는 단위이자 화면 한 장이 이 원인을 어디까지 푸는지(tileSet=그 세트, mode=그 모드, side=변 하나(위·왼쪽·오른쪽·아래), element=요소 하나(골대 그림 하나, 텔레포트 문자 하나), map=그 맵, rule=원인 전체, symbol=그 기호, design=화면으로 풀 수 없는 설계 선택). candidate: 승인 전까지 그리는 방법. alternativeDescription: 후보 대신 고를 수 있던 방법(있을 때만). names: 후보가 그리는 고정 이름(테마에 따라 바뀌지 않는 이름). alternative: 대안 그림을 만드는 곳. scene=장면을 대안 규칙으로 다시 만듦, render=합성에서 대안 규칙을 씀, 없으면 null.",
   "confirmed": {
     "grid_theme": "맵 격자·테마·타일 세트: locations.csv 행=id−15000000, LocationTheme→TileSetPrefix (fromData)",
     "own_art": "세트 전용 이름 prefix+BaseExportName+_mid_N 이 있는 기호 (fromData)",
@@ -100,7 +100,7 @@
       "tier": "element",
       "unit": "tileSet",
       "candidate": "무접두 crate_mid_1·barrel_mid_1",
-      "basis": "coverage 조사자가 화면 20(15000919)에서 crate_mid_1·barrel_mid_1 과 같다고 적었으나 검증자가 다시 보지 않음(verify-coverage: 'Y·C·b 는 다시 보지 않았다'). 3절 H 목록에 없음",
+      "basis": "coverage 조사자가 화면 20(15000919)에서 crate_mid_1·barrel_mid_1 과 같다고 적었으나 검증자가 다시 보지 않음(verify-coverage: 'Y·C·b 는 다시 보지 않았다'). 3절 H 목록에 없음 / 무손실 화면 실측: 화면 20 의 crate_mid_1 46칸 0.416, barrel_mid_1 10칸 0.434",
       "resolveBy": "화면 20 을 다시 대조(새 화면 불필요)",
       "names": ["crate_mid_1", "barrel_mid_1"],
       "alternative": null
@@ -145,7 +145,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "물과 같은 blob 함수",
-      "basis": "3절: 울타리(M, 화면 6 katanakingdom_·8 puzzleworld_·3·12 snowtel_·22 hub_ 14/14)",
+      "basis": "3절: 울타리(M, 화면 6 katanakingdom_·8 puzzleworld_·3·12 snowtel_·22 hub_ 14/14) / 무손실 화면 실측: 18·20·21·22·24·25·26 의 240칸, 화면별 평균 0.16~1.09, 최대 3.319(20 의 바다 모서리 조각)",
       "resolveBy": "꺾임·끝 조각이 다른 세트의 2x2 덩어리·대각 배치 화면",
       "names": [],
       "alternative": null
@@ -156,7 +156,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "같은 세트 *_mid_1",
-      "basis": "3절: 빠진 접미어 → 같은 세트 mid 무리(M, 화면 6·8·22). 기본 세트(무접두)의 빠진 접미어도 이 규칙으로 무접두 mid 에 보냄(기본 세트 화면 없음)",
+      "basis": "3절: 빠진 접미어 → 같은 세트 mid 무리(M, 화면 6·8·22). 기본 세트(무접두)의 빠진 접미어도 이 규칙으로 무접두 mid 에 보냄(기본 세트 화면 없음) / 무손실 화면 실측: 화면 20(68칸 0.300)·21(8칸 0.080)·22(7칸 0.403)·24(6칸 0.724)·25(2칸 1.021)·26(2칸 0.217)",
       "resolveBy": "mid 와 bot 이 다른 세트의 화면",
       "names": [],
       "alternative": null
@@ -167,7 +167,7 @@
       "tier": "element",
       "unit": "tileSet",
       "candidate": "mid_1",
-      "basis": "3절 모름: mid 인지 bot_N 인지",
+      "basis": "3절 모름: mid 인지 bot_N 인지. mid 와 모든 bot_N 의 그림이 같으면 걸지 않음 / 무손실 화면 실측: 화면 20 의 tropicalisland_ indestructible_fence_tile 19칸 19:0(화소 822:4), 화면 24 의 puzzleworld_ fence_tile 화소 163:13. 화면이 고른 두 묶음은 걸지 않음",
       "resolveBy": "그 세트의 가로 울타리 줄 무손실 화면",
       "names": [],
       "alternative": {"scene": "fence_mid_vs_bot"}
@@ -178,7 +178,7 @@
       "tier": "element",
       "unit": "tileSet",
       "candidate": "울타리는 mid_1과 topbot_1/bot_1, 일반 지형은 mid_1(다른 _N 변형은 고르지 않음)",
-      "basis": "3절 _N 변형 모름: 칸마다 고르는 방법(snowtel_·iceisland_ bot_3 등). 일반 지형도 세트에 {P}{base}_mid_N 이 둘 이상 있는데 mid_1 을 고른 칸에 건다",
+      "basis": "3절 _N 변형 모름: 칸마다 고르는 방법(snowtel_·iceisland_ bot_3 등). 일반 지형도 세트에 {P}{base}_mid_N 이 둘 이상 있는데 mid_1 을 고른 칸에 건다. 고를 수 있는 변형의 그림이 같으면 걸지 않음",
       "resolveBy": "울타리는 snowtel_ 무손실 화면, 일반 지형은 mid_N 변형이 둘 이상인 세트의 무손실 화면",
       "names": [],
       "alternative": null
@@ -189,7 +189,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "지도 밖=같은 칸",
-      "basis": "3절: 울타리 좌우 변(화면 3·12·22). 홀로 선 칸은 제외",
+      "basis": "3절: 울타리 좌우 변(화면 3·12·22). 홀로 선 칸은 제외 / 무손실 화면 실측: 화면 22(hub_)의 그림이 다른 칸 9:0, 화소 2558:36",
       "resolveBy": "다른 세트의 좌우 변 울타리 화면",
       "names": [],
       "alternative": null
@@ -200,7 +200,7 @@
       "tier": "element",
       "unit": "side",
       "candidate": "좌우 변과 같이 지도 밖=같은 칸",
-      "basis": "3절 모름: 위·아래 변 울타리(337칸)",
+      "basis": "3절 모름: 위·아래 변 울타리(337칸). 지도 밖을 어떻게 보든 그림이 같으면 걸지 않음 / 무손실 화면 실측: 화면 21 의 bottom 한 칸이 후보(화소 592:12). top 은 같은 그림이라 못 가름",
       "resolveBy": "위·아래 변 울타리가 있는 맵 화면",
       "names": [],
       "alternative": {"scene": "fence_edge_tb"}
@@ -211,7 +211,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "지도 밖=같은 칸",
-      "basis": "3절 모름: 홀로 선 변 칸. 지도 안 4이웃에 같은 기호가 없는 변 칸",
+      "basis": "3절 모름: 홀로 선 변 칸. 지도 안 4이웃에 같은 기호가 없는 변 칸. 지도 밖을 어떻게 보든 그림이 같으면 걸지 않음",
       "resolveBy": "해당 칸이 있는 맵 화면",
       "names": [],
       "alternative": {"scene": "fence_edge_isolated"}
@@ -233,7 +233,7 @@
       "tier": "element",
       "unit": "tileSet",
       "candidate": "<세트>indestructible_fence_tile_mid_1",
-      "basis": "coverage inferred(M): 화면 19 iceisland_ E 고리가 모두 mid_1. mortuary_ 는 화면 없음",
+      "basis": "coverage inferred(M): 화면 19 iceisland_ E 고리가 모두 mid_1. mortuary_ 는 화면 없음 / 무손실 화면 실측: 화면 19(iceisland_)의 152칸 0.571. mortuary_ 는 못 가름",
       "resolveBy": "mortuary_ E 맵 화면",
       "names": [],
       "alternative": null
@@ -266,7 +266,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "#1f97df 평평한 바다",
-      "basis": "3절 ob 칸: M, 화면 14·19·20(섬 5대5 BrawlBall5v5 만). È~Ë 1,111칸도 모두 ob 칸이라 이 규칙으로 덮임(3절 È~Ë M). 바다를 행 순서 안에 그려 위 행의 그림자가 바다에 비치지 않는 것은 화면 19의 행 순서로 추론",
+      "basis": "3절 ob 칸: M, 화면 14·19·20(섬 5대5 BrawlBall5v5 만). È~Ë 1,111칸도 모두 ob 칸이라 이 규칙으로 덮임(3절 È~Ë M). 바다를 행 순서 안에 그려 위 행의 그림자가 바다에 비치지 않는 것은 화면 19의 행 순서로 추론 / 무손실 화면 실측: 화면 19(2492칸 0.052)·20(2704칸 0.032). 최대 5.154·3.319 는 울타리 조각의 화소 동점 칸",
       "resolveBy": "다른 모드의 ob 맵 화면",
       "names": [],
       "alternative": null
@@ -333,7 +333,7 @@
       "tier": "element",
       "unit": "design",
       "candidate": "이름마다 고정 프레임: bouncer_tile_mid_1 은 화면 1의 중간 높이 자세(프레임 6), iceisland_fragile_mid_1 은 화면 19에서 맞은 프레임 5, snowtel_fragile_mid_1 은 화면 17에서 맞은 프레임 3. 나머지는 프레임 0(프레임 0은 근거 없는 선택)",
-      "basis": "3절 여러 프레임: 미리보기도 움직임(M, 화면 1·10 손실). snowtel_fragile_mid_1 은 바른 이벤트(15000947)의 화면 17에서 30프레임을 모두 재어 프레임 3이 가장 가까움(놓인 18칸 평균 오차 0.771, 다음은 프레임 26의 0.818, 프레임 0은 1.803). 모름 열은 '고정할 프레임(설계 선택)'이라 화면으로 풀리지 않음. frame_ops 의 used 길이로 등록 맵이 실제 쓰는 이름 중 프레임끼리 다른 것만 셈",
+      "basis": "3절 여러 프레임: 미리보기도 움직임(M, 화면 1·10 손실). snowtel_fragile_mid_1 은 바른 이벤트(15000947)의 화면 17에서 30프레임을 모두 재어 프레임 3이 가장 가까움(놓인 18칸 평균 오차 0.771, 다음은 프레임 26의 0.818, 프레임 0은 1.803). 모름 열은 '고정할 프레임(설계 선택)'이라 화면으로 풀리지 않음. frame_ops 의 used 길이로 등록 맵이 실제 쓰는 이름 중 프레임끼리 다른 것만 셈 / 무손실 화면 실측: 화면 17 의 18칸 프레임 3 0.771, 화면 19 의 4칸 프레임 5 0.548(다음 24 0.632, 프레임 0 은 2.324). 움직이는 그림이라 맞은 때의 자세일 뿐임",
       "resolveBy": "설계에서 고름",
       "names": ["bouncer_tile_mid_1", "iceisland_fragile_mid_1", "snowtel_fragile_mid_1"],
       "alternative": null
@@ -432,7 +432,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "그리지 않음",
-      "basis": "geometry-verify(M): 화면 22 에서 t=1 점은 그리지 않음(등록 맵 밖 15001332)",
+      "basis": "geometry-verify(M): 화면 22 에서 t=1 점은 그리지 않음(등록 맵 밖 15001332) / 무손실 화면 실측: 화면 22 의 6칸 0.178",
       "resolveBy": "해당 맵 화면",
       "names": [],
       "alternative": null
@@ -496,11 +496,11 @@
     },
     "sd6": {
       "label": "쇼다운 계열 '6'",
-      "grade": "unknown",
+      "grade": "inferred",
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 모름: 쇼다운 '6'",
+      "basis": "3절 모름: 쇼다운 '6' / 무손실 화면 실측: 화면 18(Showdown)의 12칸 평균 0.303(최대 0.672). Duo·Trio 는 같은 격자의 다른 모드라 추론",
       "resolveBy": "해당 맵 화면",
       "names": [],
       "alternative": null
@@ -594,12 +594,12 @@
       "alternative": null
     },
     "goal_pos_ambiguous": {
-      "label": "부활 행·열이 표준과 다른 맵의 골대 위치",
+      "label": "부활 행·열이 표준과 다른 맵과 21×33 이 아닌 3대3 골대 맵의 골대 위치",
       "grade": "unknown",
       "tier": "element",
       "unit": "map",
       "candidate": "맵 기준 고정 위치",
-      "basis": "3절 골대 모름: 부활 행이 다른 6맵(15000500·15000504·15000852·15000853·15000719·15001043)",
+      "basis": "3절 골대 모름: 부활 행이 다른 6맵(15000500·15000504·15000852·15000853·15000719·15001043). 21×33 이 아닌 3대3 골대(자리는 21×33 에서만 잼)",
       "resolveBy": "그 맵 화면",
       "names": [],
       "alternative": null
@@ -610,7 +610,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "(590,590) icon_hud_brawl_ball",
-      "basis": "objects-verify(M): 화면 14 에서 (W*10−10, H*10−10)",
+      "basis": "objects-verify(M): 화면 14 에서 (W*10−10, H*10−10) / 무손실 화면 실측: 화면 19 의 공 칸 0.167, 20 의 공 칸 0.162",
       "resolveBy": "다른 BB5v5 화면",
       "names": ["icon_hud_brawl_ball"],
       "alternative": null
@@ -676,7 +676,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "teleport_1/4 를 ((x+1)*20,(y+1)*20)",
-      "basis": "3절 텔레포트: (x+1,y+1) 칸, c=1·f=4(M, 화면 2·8). 행 순서는 화면 24",
+      "basis": "3절 텔레포트: (x+1,y+1) 칸, c=1·f=4(M, 화면 2·8). 행 순서는 화면 24 / 무손실 화면 실측: 화면 24 의 f 두 발판, 2×2 칸 평균 teleport_4 0.948(teleport_1·2·3 은 20.4·10.7·12.0). c 는 못 가름",
       "resolveBy": "무손실 화면",
       "names": ["teleport_1", "teleport_4"],
       "alternative": null
@@ -687,7 +687,7 @@
       "tier": "element",
       "unit": "element",
       "candidate": "teleport_2/3",
-      "basis": "3절 텔레포트 모름: d·e",
+      "basis": "3절 텔레포트 모름: d·e. 행 순서는 화면 24(텔레포트)",
       "resolveBy": "d·e 가 있는 맵 화면",
       "names": ["teleport_2", "teleport_3"],
       "alternative": {"scene": "teleport_de"}
@@ -738,11 +738,11 @@
     },
     "order_same_row": {
       "label": "같은 행 안의 서→동 순서(넓은 그림이 옆 칸과 겹침)",
-      "grade": "unknown",
+      "grade": "confirmed",
       "tier": "global",
       "unit": "rule",
       "candidate": "서→동",
-      "basis": "3절 그리기 순서 모름: 같은 행 서→동. 경계 상자 기준 가로 3단위·세로 3단위 이상 겹치는 같은 행 두 그림",
+      "basis": "3절 그리기 순서 모름: 같은 행 서→동. 경계 상자 기준 가로 3단위·세로 3단위 이상 겹치는 같은 행 두 그림 / 무손실 화면 실측: 17·18·19·23·24·26 의 34칸 34:0, 화소 2231:267. 25 의 한 칸은 대안이 가깝지만 화소 동점",
       "resolveBy": "넓은 그림이 이웃한 화면",
       "names": [],
       "alternative": {"scene": "order_same_row"}
@@ -753,41 +753,41 @@
       "tier": "global",
       "unit": "rule",
       "candidate": "발판(텔레포트·점프대·회복)은 그 칸의 행에, 나머지 목표물·표식은 모든 타일 뒤(위)에",
-      "basis": "3절 그리기 순서 모름: 객체와 타일의 층. 화면 20 에서 스폰 고리 2~3칸이 타일 뒤(위)에 그려져 추론(근거는 그 칸뿐). 표식 그림이 같은 행·남쪽 행 타일 그림과 3×3단위 이상 겹치는 맵(핫존은 화면 3 에서 벽·물을 덮어 제외). 발판의 행 순서는 화면 24(15001274)에서 잼: 칸 평균 절대 오차가 (14,15) 29.73 → 0.72, (6,18) 25.79 → 1.44, 맵 평균 0.294 → 0.213. 같은 화면의 다른 표식은 두 순서가 0.5 넘게 다르지 않음",
+      "basis": "3절 그리기 순서 모름: 객체와 타일의 층. 화면 20 에서 스폰 고리 2~3칸이 타일 뒤(위)에 그려져 추론(근거는 그 칸뿐). 표식 그림이 같은 행·남쪽 행 타일 그림과 3×3단위 이상 겹치는 맵(핫존은 화면 3 에서 벽·물을 덮어 제외). 발판의 행 순서는 화면 24(15001274)에서 잼: 칸 평균 절대 오차가 (14,15) 29.73 → 0.72, (6,18) 25.79 → 1.44, 맵 평균 0.294 → 0.213. 같은 화면의 다른 표식은 두 순서가 0.5 넘게 다르지 않음 / 무손실 화면 실측: 15·17·18·20 의 51칸 51:0(스폰 고리만 갈림, 공·골대·구멍은 갈린 칸 없음)",
       "resolveBy": "화면 1·11(골대와 벽)·스폰 남쪽에 벽이 있는 화면",
       "names": [],
       "alternative": {"scene": "order_obj_tile"}
     },
     "clip_right": {
       "label": "오른쪽 변 넘침 잘림",
-      "grade": "unknown",
+      "grade": "inferred",
       "tier": "element",
       "unit": "rule",
       "candidate": "잘리지 않음",
-      "basis": "3절 넘침·잘림 모름: 오른쪽. 격자 오른쪽 끝을 3단위 넘는 그림",
+      "basis": "3절 넘침·잘림 모름: 오른쪽. 격자 오른쪽 변을 넘는 모든 그림(넘은 만큼을 따지지 않음) / 무손실 화면 실측: 화면 18 의 스폰 고리 화소 53:1, 화면 24 의 1단위 열 13:0. 3단위 넘는 타일은 화면에 없음. 위·아래는 넘침이 보임",
       "resolveBy": "가장자리 열에 넓은 그림이 있는 화면",
       "names": [],
       "alternative": {"render": "clip_right"}
     },
     "clip_bottom": {
       "label": "아래 변 넘침 잘림",
-      "grade": "inferred",
+      "grade": "confirmed",
       "tier": "global",
       "unit": "rule",
       "candidate": "잘리지 않음",
-      "basis": "3절은 모름으로 두었으나 geometry-verify(M)가 화면 22 에서 아래 스폰 고리가 맵 아래 끝을 넘어 그려짐을 봄(y 1040 > 1033.4)",
+      "basis": "3절은 모름으로 두었으나 geometry-verify(M)가 화면 22 에서 아래 스폰 고리가 맵 아래 끝을 넘어 그려짐을 봄(y 1040 > 1033.4) / 무손실 화면 실측: 11장의 아래 넘침 화소 13945:20",
       "resolveBy": "아래 변에 큰 그림이 있는 화면",
       "names": [],
       "alternative": {"render": "clip_bottom"}
     },
     "ct_clamp": {
       "label": "색 변환 더하기가 255 를 넘을 때의 자르기",
-      "grade": "unknown",
+      "grade": "confirmed",
       "tier": "element",
       "unit": "rule",
       "candidate": "프래그먼트를 255·a로 자르지 않고 매 연산 뒤 캔버스 색만 0..255로 자름(화면 19·20의 넘치는 화소 약 4,100개가 이쪽으로 맞음)",
       "alternativeDescription": "풀기→c·mul+add→자르기→다시 곱하기",
-      "basis": "3절 색 변환 모름. 색 변환 더하기가 있는 그림이 src > 255·a 인 화소를 낼 때 건다",
+      "basis": "3절 색 변환 모름. 색 변환 더하기가 있는 그림이 src > 255·a 인 화소를 낼 때 건다 / 무손실 화면 실측: 화면 19·20 의 60칸 60:0, 색 변환 화소 8052:90",
       "resolveBy": "그 그림이 반투명 가장자리로 보이는 무손실 화면",
       "names": [],
       "alternative": {"render": "ct_clamp"}
@@ -805,11 +805,11 @@
     },
     "checker_pm1": {
       "label": "Default 계열 체커 어두운 칸 ±1",
-      "grade": "unknown",
+      "grade": "confirmed",
       "tier": "minor",
       "unit": "rule",
       "candidate": "round(BG×242/255)",
-      "basis": "3절 바닥 체커 모름: Default 계열 ±1(249 채널, 380맵). round(BG×242/255) 와 round(BG×float32(0.95)) 가 갈리는 채널이 BG 에 있는 맵. 눈으로 구별되지 않는 차이라 막지 않음",
+      "basis": "3절 바닥 체커 모름: Default 계열 ±1(249 채널, 380맵). round(BG×242/255) 와 round(BG×float32(0.95)) 가 갈리는 채널이 BG 에 있는 맵. 눈으로 구별되지 않는 차이라 막지 않음 / 무손실 화면 실측: 13장 바닥 화소 차이 0. 화면 25·26 의 R=89 채널이 식을 가름(242/255 면 84, float32(0.95) 면 85, 화면은 모두 84)",
       "resolveBy": "Default 무손실 화면 1장",
       "names": [],
       "alternative": null
@@ -820,7 +820,7 @@
       "tier": "element",
       "unit": "tileSet",
       "candidate": "그리지 않음",
-      "basis": "3절 D: 접두어 세트에서는 안 그림(H, 5세트 7화면). 다만 그릴 그림 후보(destructable_mid_1)가 닿는 곳은 MapPreviewCNOverrides 에 destructable_mid_1 이 있는 테마뿐이고, 그중 PuzzleWorld 계열은 화면 16·24 에서 안 그림을 봤지만 Mortuary 계열·Mine·MineTrainTracks 는 화면이 없음(화면 23 Mortuary 맵에는 D 칸 없음)",
+      "basis": "3절 D: 접두어 세트에서는 안 그림(H, 5세트 7화면). 다만 그릴 그림 후보(destructable_mid_1)가 닿는 곳은 MapPreviewCNOverrides 에 destructable_mid_1 이 있는 테마뿐이고, 그중 PuzzleWorld 계열은 화면 16·24 에서 안 그림을 봤지만 Mortuary 계열·Mine·MineTrainTracks 는 화면이 없음(화면 23 Mortuary 맵에는 D 칸 없음) / 무손실 화면 실측: 화면 15(mortuary_)의 D 25칸 평균 0.002(최대 0.037), 아무것도 없는 바닥. mine_ 은 화면 없음",
       "resolveBy": "D 가 있는 mortuary_ 또는 mine_ 맵 화면",
       "names": [],
       "alternative": null

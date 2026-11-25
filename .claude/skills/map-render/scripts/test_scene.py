@@ -41,14 +41,15 @@ def make_data(folder, rows, prefix="", *, mode="Knockout", metadata=None, themes
                               texts={"TID_TEST": "Test Map"} if texts is None else texts)
 
 
-def build(rows, prefix="", names=(), *, frames=None, empty=(), tinted=(), previous=None, alternative=None,
+def build(rows, prefix="", names=(), *, frames=None, empty=(), tinted=(), same=(), previous=None, alternative=None,
           map_name="Test Map", mode_id=0, own=True, **kw):
-    """own adds one unrelated name to every tile set in use, so a set of borrowed art is not a missing set."""
+    """own adds one unrelated name to every tile set in use, so a set of borrowed art is not a missing set. same lists
+    groups of names that draw the same; any other name is a drawing of its own."""
     with tempfile.TemporaryDirectory() as folder:
         data = make_data(folder, rows, prefix, **kw)
     sets = {row["TileSetPrefix"] for row in data.themes.values()} - {""}
     marks = {f"{tile_set}own_mark" for tile_set in sets} if own else set()
-    index = fixtures.library_index(set(names) | marks, frames=frames, empty=empty, tinted=tinted)
+    index = fixtures.library_index(set(names) | marks, frames=frames, empty=empty, tinted=tinted, same=same)
     result = scene.build_scene({"id": EVENT_ID, "modeId": mode_id, "mapName": map_name}, data, index,
                                previous=previous, alternative=alternative)
     return result
@@ -74,6 +75,10 @@ def hit(result, cause, group=None):
     if len(found) != 1:
         raise AssertionError(f"{len(found)} hits for {cause} {group}: {result['hits']}")
     return found[0]
+
+
+def causes(result):
+    return {found["cause"] for found in result["hits"]}
 
 
 def by_cell(result):
@@ -140,6 +145,20 @@ class TerrainNamesTest(unittest.TestCase):
         self.assertEqual(name_at(fence, 2, 2), "fence_tile_bot_1")
         self.assertEqual((hit(fence, "fence_variant_bot")["group"], hit(fence, "fence_variant_bot")["cells"]),
                          ("default", [[2, 2]]))
+
+    def test_terrain_mid_variants_that_draw_the_same_are_not_a_choice(self):
+        variants = ("p_wall1_mid_1", "p_wall1_mid_3", "p_wall1_mid_4")
+        kw = dict(rows=["M"], prefix="p_", names=set(variants))
+        result = build(same=[variants], **kw)
+        self.assertNotIn("fence_variant_bot", causes(result))
+        self.assertEqual(result["items"], build(**kw)["items"])
+        for pair in (variants[:2], variants[1:], variants[::2]):  # one variant of the three is another drawing
+            with self.subTest(pair=pair):
+                found = hit(build(same=[pair], **kw), "fence_variant_bot", "p_")
+                self.assertEqual((found["decision"], found["cells"]),
+                                 ({"base": "wall1", "use": "mid_1", "variants": [1, 3, 4]}, [[0, 0]]))
+        borrowed = dict(rows=["I"], prefix="p_", names={"indestructible_mid_1", "indestructible_mid_2"})
+        self.assertNotIn("fence_variant_bot", causes(build(same=[borrowed["names"]], **borrowed)))
 
     def test_a_chosen_name_missing_from_the_library_blocks(self):
         result = build(rows=[".M"], prefix="", names=set())
@@ -232,6 +251,50 @@ class FenceTest(unittest.TestCase):
         self.assertEqual(found["cells"], [[1, 1], [2, 1], [3, 1], [1, 2], [3, 2]])
         self.assertEqual(name_at(result, 1, 2), "p_fence_tile_mid_1")
 
+    def test_fence_variants_that_draw_the_same_are_not_a_choice(self):
+        variants = ("p_fence_tile_bot_1", "p_fence_tile_bot_2", "p_fence_tile_bot_3")
+        kw = dict(rows=BOX, prefix="p_", names={*variants, "p_fence_tile_mid_1"})
+        result = build(same=[variants], **kw)
+        self.assertNotIn("fence_variant_bot", causes(result))
+        self.assertEqual(result["items"], build(**kw)["items"])
+        for pair in (variants[:2], variants[1:], variants[::2]):
+            with self.subTest(pair=pair):
+                found = hit(build(same=[pair], **kw), "fence_variant_bot", "p_")
+                self.assertEqual((found["decision"], found["cells"]),
+                                 ({"base": "fence_tile", "use": "bot_1", "variants": [1, 2, 3]}, [[2, 2]]))
+
+    def test_a_mid_that_draws_like_every_bot_is_not_a_choice(self):
+        names = {"p_fence_tile_mid_1", "p_fence_tile_bot_1", "p_fence_tile_bot_2"}
+        kw = dict(rows=BOX, prefix="p_", names=names)
+        result = build(same=[names], **kw)
+        self.assertEqual(causes(result) & {"fence_mid_vs_bot", "fence_missing_mid"}, {"fence_missing_mid"})
+        self.assertEqual(result["items"], build(**kw)["items"])
+        for bot in ("p_fence_tile_bot_1", "p_fence_tile_bot_2"):  # the other bot is another drawing
+            with self.subTest(bot=bot):
+                found = hit(build(same=[{"p_fence_tile_mid_1", bot}], **kw), "fence_mid_vs_bot", "p_")
+                self.assertEqual((found["decision"], found["cells"]), ({"base": "fence_tile", "use": "mid_1"},
+                                                                      [[1, 1], [2, 1], [3, 1], [1, 2], [3, 2]]))
+        bots = {"p_fence_tile_bot_1", "p_fence_tile_bot_2"}
+        self.assertIn("fence_mid_vs_bot", causes(build(same=[bots], **kw)))
+
+    def test_mid_or_bot_is_settled_for_the_sets_a_screen_shows(self):
+        def has(code, prefix, base, source=None):
+            art = prefix if source is None else source
+            result = build(rows=[row.replace("N", code) for row in BOX], prefix=prefix,
+                           names={f"{art}{base}_mid_1", f"{art}{base}_bot_1"})
+            self.assertIn("fence_missing_mid", causes(result))
+            self.assertEqual(name_at(result, 1, 2), f"{art}{base}_mid_1")
+            return "fence_mid_vs_bot" in causes(result)
+
+        self.assertFalse(has("E", "tropicalisland_", "indestructible_fence_tile"))  # screen 20
+        self.assertFalse(has("N", "puzzleworld_", "fence_tile"))                    # screen 24
+        self.assertTrue(has("N", "tropicalisland_", "fence_tile"))
+        self.assertTrue(has("E", "puzzleworld_", "indestructible_fence_tile"))
+        self.assertTrue(has("N", "p_", "fence_tile"))
+        # The screen showed the set's own art, not the default art a set borrows.
+        self.assertTrue(has("N", "puzzleworld_", "fence_tile", source=""))
+        self.assertTrue(has("E", "puzzleworld_", "fence_tile", source=""))
+
     def test_fence_on_top_edge_records_fence_edge_tb_with_its_side(self):
         names = every("p_", "fence_tile")
         result = build(rows=[".NNN.", "....."], prefix="p_", names=names)
@@ -256,6 +319,28 @@ class FenceTest(unittest.TestCase):
         causes = {h["cause"] for h in result["hits"]}
         self.assertFalse(causes & {"fence_edge_tb", "fence_edge_lr"})
 
+    def test_edges_whose_names_draw_the_same_are_not_a_choice(self):
+        top = dict(rows=[".NNN.", "....."], prefix="p_", names=every("p_", "fence_tile"))
+        line = {"p_fence_tile_bot_1", "p_fence_tile_topbot_1"}  # the middle cell, outside as the same cell or not
+        self.assertEqual(hit(build(**top), "fence_edge_tb", "top")["cells"], [[1, 0], [2, 0], [3, 0]])
+        result = build(same=[line], **top)
+        self.assertEqual(hit(result, "fence_edge_tb", "top")["cells"], [[1, 0], [3, 0]])
+        self.assertEqual(result["items"], build(**top)["items"])
+        alone = dict(rows=["N..", "...", "..."], prefix="p_", names=every("p_", "fence_tile"))
+        # One outside is enough for a choice: the corner has four ways to look at its two sides.
+        corner = [f"p_fence_tile_{suffix}_1" for suffix in ("botright", "rightend", "botend", "single")]
+        self.assertEqual(hit(build(**alone), "fence_edge_isolated", "*")["cells"], [[0, 0]])
+        for k in range(4):
+            with self.subTest(other=corner[k]):
+                self.assertIn("fence_edge_isolated", causes(build(same=[corner[:k] + corner[k + 1:]], **alone)))
+        result = build(same=[corner], **alone)
+        self.assertFalse(causes(result) & {"fence_edge_isolated", "fence_edge_tb", "fence_edge_lr"})
+        self.assertEqual(result["items"], build(**alone)["items"])
+
+    def test_the_left_and_right_edge_cause_does_not_look_at_the_drawings(self):
+        kw = dict(rows=["...", "NN.", "..."], prefix="p_", names=every("p_", "fence_tile"))
+        self.assertEqual(build(same=[kw["names"]], **kw)["hits"], build(**kw)["hits"])
+
     def test_a_fence_whose_edge_does_not_change_its_name_records_no_edge(self):
         result = build(rows=["N..", "...", "..."], prefix="p_", names={"p_fence_tile_mid_1"})
         self.assertFalse({h["cause"] for h in result["hits"]} & {"fence_edge_tb", "fence_edge_lr", "fence_edge_isolated"})
@@ -268,6 +353,19 @@ class FenceTest(unittest.TestCase):
         self.assertEqual(found["cells"], [[2, 1]])
         other = build(rows=[".....", ".NNN.", "....."], prefix="p_", names=every("p_", "fence_tile"))
         self.assertNotIn("fence_variant_bot", {h["cause"] for h in other["hits"]})
+
+    def test_a_horizontal_piece_that_draws_like_bot_3_is_not_a_choice(self):
+        kw = dict(rows=[".....", ".NNN.", "....."], prefix="snowtel_")
+        names = every("snowtel_", "fence_tile") | {"snowtel_fence_tile_bot_3"}
+        like = {"snowtel_fence_tile_topbot_1", "snowtel_fence_tile_bot_3"}
+        self.assertNotIn("fence_variant_bot", causes(build(same=[like], names=names, **kw)))
+        self.assertEqual(hit(build(names=names, **kw), "fence_variant_bot")["decision"],
+                         {"base": "fence_tile", "use": "topbot_1", "against": "bot_3"})
+        # Two pieces that draw the same still stand against a bot_3 that does not.
+        names |= {"snowtel_fence_tile_topbot_2"}
+        like = {"snowtel_fence_tile_topbot_1", "snowtel_fence_tile_topbot_2"}
+        self.assertEqual(hit(build(same=[like], names=names, **kw), "fence_variant_bot")["decision"],
+                         {"base": "fence_tile", "use": "topbot_1", "against": "bot_3"})
 
     def test_E_set_with_only_mid_is_E_midonly(self):
         result = build(rows=["EE"], prefix="p_", names={"p_indestructible_fence_tile_mid_1"})
@@ -530,6 +628,19 @@ class AlternativeTest(unittest.TestCase):
         self.assertEqual(name_at(bot, 1, 2), "p_fence_tile_bot_1")
         top = build(rows=[".NNN.", "....."], prefix="p_", names=every("p_", "fence_tile"), alternative="fence_edge_tb")
         self.assertEqual(name_at(top, 2, 0), "p_fence_tile_topbot_1")
+
+    def test_the_alternative_also_draws_what_is_not_recorded(self):
+        # A screen is compared with its alternative drawing, also where the screens settled the cause.
+        kw = dict(rows=BOX, prefix="puzzleworld_", names={"puzzleworld_fence_tile_mid_1", "puzzleworld_fence_tile_bot_1"})
+        self.assertNotIn("fence_mid_vs_bot", causes(build(**kw)))
+        settled = build(alternative="fence_mid_vs_bot", **kw)
+        self.assertEqual((name_at(settled, 1, 2), settled["hits"]), ("puzzleworld_fence_tile_bot_1", build(**kw)["hits"]))
+        for cause in ("fence_mid_vs_bot", "fence_edge_tb", "fence_edge_isolated"):
+            with self.subTest(cause):
+                kw = self.CASES[cause]
+                result = build(alternative=cause, same=[kw["names"]], **kw)
+                self.assertNotIn(cause, causes(result))
+                self.assertEqual(result["items"], build(alternative=cause, **kw)["items"])
 
     def test_an_alternative_order_keeps_the_candidate_hits(self):
         before = build(rows=["MX"], prefix="p_", names={"p_wall1_mid_1", "p_wall2_mid_1", "wall1_mid_1", "wall2_mid_1"})
@@ -1404,6 +1515,121 @@ class CommandTest(unittest.TestCase):
             self.assertIn("water_edge_lr", message.getvalue())
 
 
+def pictures():
+    """A library whose names "a" and "b" draw the same: equal shapes and clips under different names and ids.
+
+    a = clip 10 and b = clip 20: frame 0 shows the shape through a matrix and a colour and the nested clip, frame 1 the
+    shape alone. Their nested clips (11, 21) have two frames.
+    """
+    def shape():
+        return [{"tex": 0, "v": [[0, 0, 0.25, 0.5], [20, 0, 0.5, 0.5], [0, 20, 0.25, 0.75]]},
+                {"tex": 0, "v": [[1, 1, 0, 0], [2, 1, 0, 0], [1, 2, 0, 0]]}]
+
+    def clips(start, own, nested, shape_id):
+        return {str(own): {"children": [shape_id, nested], "blend": [0, 3], "counts": [2, 1], "feo": start, "bank": 0},
+                str(nested): {"children": [shape_id], "blend": [0], "counts": [1, 1], "feo": start + 9, "bank": 0}}
+
+    elements = [0, 0, 0, 1, 0xFFFF, 0xFFFF, 0, 0xFFFF, 0xFFFF, 0, 1, 0xFFFF, 0, 0xFFFF, 0xFFFF]
+    return {"exports": {"a": 10, "b": 20}, "shapes": {"1": shape(), "2": shape()},
+            "movies": clips(0, 10, 11, 1) | clips(15, 20, 21, 2), "fe": elements * 2, "textFields": [],
+            "banks": [{"matrices": [[2, 0, 0, 2, 5, 5], [1, 0, 0, 1, 3, 0], [1, 0, 0, 1, 0, 0], [2, 0, 0, 2, 5, 5]],
+                       "colors": [[255, 128, 255, 255, 0, 0, 0], [255, 255, 255, 255, 0, 0, 0],
+                                  [255, 128, 255, 255, 0, 0, 0]]}]}
+
+
+class SameArtTest(unittest.TestCase):
+    def same(self, edit=None, names=("a", "b")):
+        library = pictures()
+        if edit is not None:
+            edit(library)
+        return scene.library_index(library)["same_art"](names)
+
+    def test_names_and_ids_are_not_part_of_the_drawing(self):
+        self.assertTrue(self.same())
+        self.assertTrue(self.same(lambda L: L["exports"].update(c=11, d=21), ("c", "d")))
+        self.assertTrue(self.same(lambda L: L["exports"].update(c=1, d=2), ("c", "d")))
+        self.assertTrue(self.same(lambda L: L["exports"].update(c=10), ("a", "b", "c")))
+
+    def test_every_name_must_draw_the_same(self):
+        for names in (("a", "b", "c"), ("c", "a", "b"), ("a", "c", "b")):
+            self.assertFalse(self.same(lambda L: L["exports"].update(c=11), names))
+
+    def test_any_other_difference_is_another_drawing(self):
+        # fe: b's triples start at 15 (frame 0: shape, nested; frame 1: shape), its nested clip's at 24.
+        def element(at, value):
+            return lambda L: L["fe"].__setitem__(at, value)
+
+        def grow(clip, start):
+            """One more frame like the last one."""
+            def edit(L):
+                movie, first = L["movies"][clip], len(L["fe"])
+                L["fe"] += L["fe"][start:start + 3 * sum(movie["counts"])] + L["fe"][start:start + 3]
+                movie.update(feo=first, counts=[*movie["counts"], 1])
+            return edit
+
+        cases = {
+            "a vertex": lambda L: L["shapes"]["2"][0]["v"][1].__setitem__(0, 19),
+            "a texture coordinate": lambda L: L["shapes"]["2"][0]["v"][1].__setitem__(3, 0.75),
+            "the texture": lambda L: L["shapes"]["2"][1].update(tex=1),
+            "the command order": lambda L: L["shapes"]["2"].reverse(),
+            "a command less": lambda L: L["shapes"]["2"].pop(),
+            "a vertex more": lambda L: L["shapes"]["2"][0]["v"].append([20, 20, 0.5, 0.75]),
+            "the matrix": element(16, 1),
+            "no matrix": element(16, 0xFFFF),
+            "the colour": element(17, 1),
+            "no colour": element(17, 0xFFFF),
+            "the child": element(15, 1),
+            "the blend mode": lambda L: L["movies"]["20"].update(blend=[0, 8]),
+            "the blend mode of another child": lambda L: L["movies"]["20"].update(blend=[3, 3]),
+            "the frames' order": lambda L: L["movies"]["20"].update(counts=[1, 2]),
+            "the frame count": grow("20", 15),
+            "a nested matrix": element(25, 0),
+            "the nested frame count": grow("21", 24),
+            "a nested clip instead of a shape": lambda L: L["movies"]["20"].update(children=[21, 21]),
+        }
+        for what, edit in cases.items():
+            with self.subTest(what):
+                self.assertFalse(self.same(edit))
+
+    def test_only_the_drawn_values_count(self):
+        cases = {
+            "another index of an equal matrix": lambda L: L["fe"].__setitem__(16, 3),
+            "another index of an equal colour": lambda L: L["fe"].__setitem__(17, 2),
+            "another bank of equal values": lambda L: (L["banks"].append(L["banks"][0]), L["movies"]["20"].update(bank=1)),
+            "no matrix and the identity": lambda L: L["fe"].__setitem__(19, 2),
+            "no colour and the identity": lambda L: L["fe"].__setitem__(20, 1),
+            "a blend list that ends early": lambda L: (L["movies"]["10"].update(blend=[0, 0]),
+                                                       L["movies"]["20"].update(blend=[0])),
+        }
+        for what, edit in cases.items():
+            with self.subTest(what):
+                self.assertTrue(self.same(edit))
+
+    def test_what_cannot_be_compared_is_the_same_only_as_itself(self):
+        def texts(a, b):
+            def edit(L):
+                L["movies"]["11"]["children"], L["movies"]["21"]["children"], L["textFields"] = [a], [b], [a, b]
+            return edit
+
+        self.assertFalse(self.same(texts(90, 91)))
+        self.assertTrue(self.same(texts(90, 90)))
+        self.assertFalse(self.same(names=("a", "missing")))
+        self.assertFalse(self.same(names=("missing", "lost")))
+        self.assertTrue(self.same(names=("a",)))
+
+    def test_drawings_are_worked_out_once_and_only_when_asked_for(self):
+        library = pictures()
+        library["movies"]["30"] = {"children": [1], "blend": [0], "counts": [1], "feo": 0, "bank": 99}
+        library["exports"]["broken"] = 30
+        same_art = scene.library_index(library)["same_art"]
+        self.assertTrue(same_art(["a", "b"]))
+        library["shapes"]["2"].clear()
+        library["movies"]["20"]["counts"] = [1]
+        self.assertTrue(same_art(["a", "b"]))
+        with self.assertRaises(IndexError):
+            same_art(["a", "broken"])
+
+
 class HitsAndIndexTest(unittest.TestCase):
     def test_add_hit_merges_cells_under_one_key(self):
         record = {"hits": []}
@@ -1446,9 +1672,13 @@ class HitsAndIndexTest(unittest.TestCase):
         self.assertEqual(index["tinted"], {"p_", "r_", "s_"})
 
     def test_fixture_index_has_the_same_shape(self):
-        index = fixtures.library_index({"a", "b"}, frames={"a": 3}, empty={"c"}, tinted={"p_"})
-        self.assertEqual(index, {"names": {"a", "b", "c"}, "frames": {"a": 3, "b": 1, "c": 1}, "empty": {"c"},
-                                 "tinted": {"p_"}})
+        index = fixtures.library_index({"a", "b", "d"}, frames={"a": 3}, empty={"c"}, tinted={"p_"}, same=[{"a", "d"}])
+        self.assertEqual(index.keys(), scene.library_index(pictures()).keys())
+        same_art = index.pop("same_art")
+        self.assertEqual(index, {"names": {"a", "b", "c", "d"}, "frames": {"a": 3, "b": 1, "c": 1, "d": 1},
+                                 "empty": {"c"}, "tinted": {"p_"}})
+        self.assertEqual([same_art(names) for names in (["a", "d"], ["a", "b"], ["a", "d", "b"], ["x", "y"], ["a"])],
+                         [True, False, False, False, True])
 
     def test_frames_are_pinned(self):
         self.assertEqual(scene.FRAMES, {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 3})

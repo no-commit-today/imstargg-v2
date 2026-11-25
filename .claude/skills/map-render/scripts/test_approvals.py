@@ -44,7 +44,7 @@ class ApprovalsTest(unittest.TestCase):
     def test_status_table(self):
         rules = {"u": {"grade": "unknown", "tier": "element"}, "n": {"grade": "inferred-no-screen", "tier": "element"},
                  "i": {"grade": "inferred", "tier": "element"}, "g": {"grade": "inferred", "tier": "global"},
-                 "m": {"grade": "unknown", "tier": "minor"}}
+                 "m": {"grade": "unknown", "tier": "minor"}, "c": {"grade": "confirmed", "tier": "global"}}
 
         def hit(cause, group="*", decision=None):
             return {"cause": cause, "group": group, "fingerprint": decision_fingerprint(cause, group, decision or {})}
@@ -54,6 +54,7 @@ class ApprovalsTest(unittest.TestCase):
             ([], [hit("u")], set(), "review"),
             ([], [hit("n")], {hit_key(hit("n"))}, "ready"),
             ([], [hit("g")], set(), "review"),
+            ([], [hit("c")], set(), "ready"),
             ([{"kind": "mode-mismatch"}], [hit("i")], set(), "blocked"),
             ([], [hit("u", "left")], {hit_key(hit("u", "right"))}, "review"),                        # 처음 보는 묶음
             ([], [hit("u", decision={"v": 2})], {hit_key(hit("u", decision={"v": 1}))}, "review"),  # 지문이 바뀜
@@ -63,13 +64,14 @@ class ApprovalsTest(unittest.TestCase):
                 self.assertEqual(map_status(blocked, hits, rules, approved)[0], status)
 
     def test_status_lists_each_unapproved_blocking_key_once(self):
-        rules = {"u": {"grade": "unknown", "tier": "element"}, "g": {"grade": "confirmed", "tier": "global"},
-                 "i": {"grade": "inferred", "tier": "element"}}
+        rules = {"u": {"grade": "unknown", "tier": "element"}, "g": {"grade": "inferred", "tier": "global"},
+                 "i": {"grade": "inferred", "tier": "element"}, "c": {"grade": "confirmed", "tier": "global"}}
         u_left = {"cause": "u", "group": "left", "fingerprint": "aaaaaaaaaaaaaaaa"}
         u_right = {"cause": "u", "group": "right", "fingerprint": "bbbbbbbbbbbbbbbb"}
         g = {"cause": "g", "group": "*", "fingerprint": "cccccccccccccccc"}
         i = {"cause": "i", "group": "*", "fingerprint": "dddddddddddddddd"}
-        hits = [u_right, u_left, u_left, g, i]
+        c = {"cause": "c", "group": "*", "fingerprint": "eeeeeeeeeeeeeeee"}
+        hits = [u_right, u_left, u_left, g, i, c]
         self.assertEqual(map_status([], hits, rules, {hit_key(u_right)}), ("review", ["g|*|cccccccccccccccc", "u|left|aaaaaaaaaaaaaaaa"]))
         self.assertEqual(map_status([{"kind": "map-key-changed"}], hits, rules, set())[0], "blocked")
         self.assertEqual(map_status([], hits, rules, {hit_key(h) for h in hits}), ("ready", []))
