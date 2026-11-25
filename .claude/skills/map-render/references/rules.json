@@ -676,7 +676,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "teleport_1/4 를 ((x+1)*20,(y+1)*20)",
-      "basis": "3절 텔레포트: (x+1,y+1) 칸, c=1·f=4(M, 화면 2·8)",
+      "basis": "3절 텔레포트: (x+1,y+1) 칸, c=1·f=4(M, 화면 2·8). 행 순서는 화면 24",
       "resolveBy": "무손실 화면",
       "names": ["teleport_1", "teleport_4"],
       "alternative": null
@@ -698,7 +698,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "K,U,H,P,L,O,G,Z=up,top_right,right,bottom_right,down,bottom_left,left,top_left",
-      "basis": "3절 점프대: (x+1,y+1) 칸(M, 화면 2·8). H=right 만 화면(약한 구별), 나머지 방향은 BMM",
+      "basis": "3절 점프대: (x+1,y+1) 칸(M, 화면 2·8). H=right 만 화면(약한 구별), 나머지 방향은 BMM. 그리는 층은 텔레포트와 같은 꼴이라 추론",
       "resolveBy": "K·L 이 있는 맵 화면",
       "names": ["springboard_up", "springboard_top_right", "springboard_right", "springboard_bottom_right", "springboard_down", "springboard_bottom_left", "springboard_left", "springboard_top_left"],
       "alternative": null
@@ -709,7 +709,7 @@
       "tier": "element",
       "unit": "rule",
       "candidate": "healing_tile을 다음 칸 ((x+1)·20, (y+1)·20)에, 2×2(텔레포트와 같은 꼴, 근거 없는 선택)",
-      "basis": "3절에 행 없음. objects 조사(low): y=healing_tile(40x46 @(−21,−23)), 이름은 CustomMesh 짝",
+      "basis": "3절에 행 없음. objects 조사(low): y=healing_tile(40x46 @(−21,−23)), 이름은 CustomMesh 짝. 그리는 층은 텔레포트와 같은 꼴이라 추론",
       "resolveBy": "y 가 있는 맵 화면",
       "names": ["healing_tile"],
       "alternative": null
@@ -752,8 +752,8 @@
       "grade": "inferred",
       "tier": "global",
       "unit": "rule",
-      "candidate": "목표물을 모든 타일 뒤(위)에",
-      "basis": "3절 그리기 순서 모름: 객체와 타일의 층. 화면 20 에서 스폰 고리 2~3칸이 타일 뒤(위)에 그려져 추론(근거는 그 칸뿐). 표식 그림이 같은 행·남쪽 행 타일 그림과 3×3단위 이상 겹치는 맵(핫존은 화면 3 에서 벽·물을 덮어 제외)",
+      "candidate": "발판(텔레포트·점프대·회복)은 그 칸의 행에, 나머지 목표물·표식은 모든 타일 뒤(위)에",
+      "basis": "3절 그리기 순서 모름: 객체와 타일의 층. 화면 20 에서 스폰 고리 2~3칸이 타일 뒤(위)에 그려져 추론(근거는 그 칸뿐). 표식 그림이 같은 행·남쪽 행 타일 그림과 3×3단위 이상 겹치는 맵(핫존은 화면 3 에서 벽·물을 덮어 제외). 발판의 행 순서는 화면 24(15001274)에서 잼: 칸 평균 절대 오차가 (14,15) 29.73 → 0.72, (6,18) 25.79 → 1.44, 맵 평균 0.294 → 0.213. 같은 화면의 다른 표식은 두 순서가 0.5 넘게 다르지 않음",
       "resolveBy": "화면 1·11(골대와 벽)·스폰 남쪽에 벽이 있는 화면",
       "names": [],
       "alternative": {"scene": "order_obj_tile"}

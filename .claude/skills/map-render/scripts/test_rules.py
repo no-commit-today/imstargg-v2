@@ -66,6 +66,12 @@ class RulesTest(unittest.TestCase):
         # 3. objects after tiles is inferred from screen 20 and global; the ob sea row order from screen 19
         self.assertEqual((r["order_obj_tile"]["grade"], r["order_obj_tile"]["tier"]), ("inferred", "global"))
         self.assertIn("화면 20", r["order_obj_tile"]["basis"])
+        self.assertIn("화면 24", r["order_obj_tile"]["basis"])
+        self.assertEqual(r["order_obj_tile"]["candidate"],
+                         "발판(텔레포트·점프대·회복)은 그 칸의 행에, 나머지 목표물·표식은 모든 타일 뒤(위)에")
+        self.assertIn("행 순서는 화면 24", r["teleport_cf"]["basis"])
+        for cause in ("springboard", "healing"):
+            self.assertIn("그리는 층은 텔레포트와 같은 꼴이라 추론", r[cause]["basis"])
         self.assertEqual(r["ob_sea"]["grade"], "inferred")
         self.assertIn("화면 19의 행 순서", r["ob_sea"]["basis"])
         # 4. enclosed J stays transparent

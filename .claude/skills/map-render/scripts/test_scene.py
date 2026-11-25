@@ -711,6 +711,15 @@ class ObjectiveTest(unittest.TestCase):
                 self.assertEqual(other["hits"], result["hits"])
                 self.assertNotIn(cause, causes(build_objects(put(21, 33, {(3, 4): "8"}), mode=mode)))
 
+    def test_an_8_under_the_sea_still_counts_as_an_8(self):
+        sea = {"data": [{"x": 3, "y": 3, "ob": True}]}
+        for mode in ("GemGrab", "Bounty", "BrawlBall", "BrawlBall5v5"):
+            with self.subTest(mode):
+                rows = put(60, 60, {(3, 3): "8", **GOAL_CELLS_5V5}) if mode == "BrawlBall5v5" else put(21, 33, {(3, 3): "8", **GOAL_CELLS})
+                result = build_objects(rows, mode=mode, metadata=sea, themes=[{**THEME, "Island": "true"}])
+                self.assertFalse(causes(result) & {"no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5"})
+                self.assertEqual(placed(result, ("object",)), [])
+
     def test_5v5_without_8_has_a_centre_ball(self):
         result = build_objects(put(60, 60, GOAL_CELLS_5V5), mode="BrawlBall5v5", themes=[theme(ball="icon_hud_pinball")])
         self.assertEqual(placed(result, ("object",)), [("icon_hud_brawl_ball", [590, 590])])
@@ -737,6 +746,22 @@ class ObjectiveTest(unittest.TestCase):
                 self.assertEqual([b["kind"] for b in result["blocked"]], ["missing-art"])
                 self.assertIn(column, result["blocked"][0]["reason"])
                 self.assertIn(value, result["blocked"][0]["reason"])
+
+    def test_a_missing_default_name_says_the_theme_column_is_empty(self):
+        cases = [("GemGrab", dict(hole=""), "MapPreviewGemGrabSpawnHoleExportName", "spawn_hole"),
+                 ("Heist", dict(safe=""), "MapPreviewSafeExportName", "heist_safe"),
+                 ("BrawlBall", dict(ball=""), "MapPreviewBallExportName", "icon_hud_brawl_ball")]
+        for mode, columns, column, name in cases:
+            with self.subTest(mode):
+                result = build_objects(grid_with("8", 3, 4), mode=mode, themes=[theme(**columns)], names=OBJECT_NAMES - {name})
+                found = [b for b in result["blocked"] if b["name"] == name]
+                self.assertEqual(len(found), 1)
+                reason = found[0]["reason"]
+                for part in (column, "is empty", "default", name):
+                    self.assertIn(part, reason)
+                self.assertNotIn("names", reason)
+        named = build_objects(grid_with("8", 3, 4), mode="Heist", themes=[theme(safe="nonexistent_safe")])
+        self.assertNotIn("is empty", named["blocked"][0]["reason"])
 
     def test_a_fixed_name_missing_from_the_library_blocks_the_map(self):
         result = build_objects(grid_with("8", 3, 4), mode="Bounty", names=OBJECT_NAMES - {"icon_hud_bounty"})
@@ -791,6 +816,29 @@ class GoalTest(unittest.TestCase):
         found = hit(result, "goal_pos_ambiguous")
         self.assertEqual((found["group"], found["decision"], found["cells"]),
                          (str(EVENT_ID), {"at": [[120, 40], [120, 600]]}, [[10, 1], [10, 31]]))
+
+    def test_respawns_under_the_sea_still_place_the_goal_rows(self):
+        sea = {"data": [{"x": 10, "y": 0, "ob": True}, {"x": 10, "y": 30, "ob": True}]}
+        themes = [{**THEME, "Island": "true"}]
+        three = build_objects(put(21, 33, {**GOAL_CELLS, (3, 3): "8"}), mode="BrawlBall", metadata=sea, themes=themes)
+        self.assertNotIn("goal_pos_ambiguous", causes(three))
+        five = build_objects(put(60, 60, {**GOAL_CELLS_5V5, (3, 3): "8"}), mode="BrawlBall5v5", metadata=sea, themes=themes)
+        self.assertNotIn("goal_pos_ambiguous", causes(five))
+        # an ambiguous map names no ob cell
+        odd = build_objects(put(60, 60, {(11, 30): "6", (48, 30): "7", (3, 3): "8"}), mode="BrawlBall5v5", themes=themes,
+                            metadata={"data": [{"x": 11, "y": 30, "ob": True}]})
+        self.assertEqual(hit(odd, "goal_pos_ambiguous")["cells"], [[48, 30]])
+
+    def test_3v3_goals_on_another_grid_size_are_ambiguous(self):
+        for w, h in ((21, 34), (17, 33)):
+            with self.subTest(size=(w, h)):
+                result = build_objects(put(w, h, {(10, 0): "7", (10, h - 1): "6", (5, 5): "8"}), mode="BrawlBall")
+                found = hit(result, "goal_pos_ambiguous")
+                self.assertEqual((found["group"], found["decision"], found["cells"]),
+                                 (str(EVENT_ID), {"at": [[120, 40], [120, 600]]}, [[10, 0], [10, h - 1]]))
+        # 21x33 with the usual rows is the only confirmed grid
+        self.assertNotIn("goal_pos_ambiguous",
+                         causes(build_objects(put(21, 33, {**GOAL_CELLS, (5, 5): "8"}), mode="BrawlBall")))
 
     def test_5v5_goal_columns_other_than_10_and_49_are_ambiguous(self):
         result = build_objects(put(60, 60, {(11, 30): "6", (48, 30): "7", (30, 30): "8"}), mode="BrawlBall5v5")
@@ -1100,7 +1148,7 @@ class ObjectOrderTest(unittest.TestCase):
                          ["wall1_mid_1", "icon_hud_spawn_enemy", "icon_hud_spawn_team", "icon_hud_brawl_ball",
                           "football_goal_red", "football_goal_blue"])
         found = hit(result, "order_obj_tile", "*")
-        self.assertEqual((found["decision"], found["cells"]), ({"objects": "after-tiles"}, []))
+        self.assertEqual((found["decision"], found["cells"]), ({"objects": "after-tiles", "pads": "in-row"}, []))
         self.assertNotIn("order_obj_tile", {h["cause"] for h in build_objects(["M"], names=self.NAMES)["hits"]})
 
     def test_the_order_alternative_mixes_objects_into_the_rows(self):
@@ -1110,6 +1158,53 @@ class ObjectOrderTest(unittest.TestCase):
                          ["icon_hud_spawn_enemy", "icon_hud_spawn_team", "wall1_mid_1", "icon_hud_brawl_ball",
                           "football_goal_red", "football_goal_blue"])
         self.assertEqual((other["hits"], sorted(other["names"])), (candidate["hits"], candidate["names"]))
+
+    PAD_ROWS = ["MM1MM",
+                "M.cMM",
+                "MKMMM",
+                "MMMMM",
+                "MyMMM"]
+
+    def test_pads_are_drawn_in_their_row_after_their_cell_and_spawns_after_all_tiles(self):
+        result = build_objects(self.PAD_ROWS, names=self.NAMES)
+        self.assertEqual([(i["name"], i["x"], i["y"]) for i in result["items"] if i["kind"] == "object" or i["y"] in (1, 2, 4)], [
+            ("wall1_mid_1", 0, 1), ("teleport_1", 2, 1), ("wall1_mid_1", 3, 1), ("wall1_mid_1", 4, 1),
+            ("wall1_mid_1", 0, 2), ("springboard_up", 1, 2), ("wall1_mid_1", 2, 2), ("wall1_mid_1", 3, 2), ("wall1_mid_1", 4, 2),
+            ("wall1_mid_1", 0, 4), ("healing_tile", 1, 4), ("wall1_mid_1", 2, 4), ("wall1_mid_1", 3, 4), ("wall1_mid_1", 4, 4),
+            ("icon_hud_spawn_team", 2, 0)])
+        self.assertEqual(next(i["kind"] for i in result["items"] if i["name"] == "teleport_1"), "object")
+
+    def test_pads_follow_the_terrain_of_their_own_cell(self):
+        result = build_objects(["..", "cM", "MM"], names=self.NAMES)
+        self.assertEqual([(i["name"], i["x"], i["y"]) for i in result["items"]],
+                         [("teleport_1", 0, 1), ("wall1_mid_1", 1, 1), ("wall1_mid_1", 0, 2), ("wall1_mid_1", 1, 2)])
+
+    def test_the_order_alternative_moves_only_the_other_objects(self):
+        candidate = build_objects(self.PAD_ROWS, names=self.NAMES)
+        other = build_objects(self.PAD_ROWS, names=self.NAMES, alternative="order_obj_tile")
+        pads = {"teleport_1", "springboard_up", "healing_tile"}
+
+        def without_spawns(result):
+            return [(i["name"], i["x"], i["y"]) for i in result["items"] if i["name"] not in ("icon_hud_spawn_team",)]
+
+        self.assertEqual(without_spawns(other), without_spawns(candidate))
+        names = [i["name"] for i in other["items"]]
+        self.assertLess(names.index("icon_hud_spawn_team"), names.index("teleport_1"))
+        self.assertEqual(names.index("icon_hud_spawn_team"), 2)  # row 0: wall, wall, then the spawn of (2, 0)
+        self.assertEqual({n for n in names if n in pads}, pads)
+        self.assertEqual(other["hits"], candidate["hits"])
+
+    def test_a_map_with_only_pads_records_no_object_order(self):
+        result = build_objects(["M.M", "McM", "MyM"], names=self.NAMES)
+        self.assertNotIn("order_obj_tile", {h["cause"] for h in result["hits"]})
+        self.assertIn("order_obj_tile", {h["cause"] for h in build_objects(["M.M", "Mc1"], names=self.NAMES)["hits"]})
+        goals_only = build_objects(put(21, 33, {**GOAL_CELLS, (4, 4): "c"}), mode="BrawlBall", names=self.NAMES,
+                                   alternative="no8:BrawlBall")
+        self.assertIn("order_obj_tile", {h["cause"] for h in goals_only["hits"]})
+
+    def test_a_row_order_alternative_keeps_pads_next_to_their_cell(self):
+        result = build_objects(["McM"], names=self.NAMES, alternative="order_same_row")
+        self.assertEqual([(i["name"], i["x"]) for i in result["items"]], [("wall1_mid_1", 2), ("teleport_1", 1), ("wall1_mid_1", 0)])
 
     def test_scene_alternatives_are_the_rules_table_targets(self):
         targets = {rule["alternative"]["scene"] for rule in load_rules().values()

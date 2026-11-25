@@ -83,6 +83,7 @@ SWAPPED_TELEPORTS = {"d": "e", "e": "d"}
 SPRINGBOARDS = {code: f"springboard_{way}" for code, way in zip("KUHPLOGZ", (
     "up", "top_right", "right", "bottom_right", "down", "bottom_left", "left", "top_left"))}
 HEALING = "healing_tile"
+PADS = TELEPORTS.keys() | SPRINGBOARDS.keys() | {"y"}  # drawn in the row of their cell (screen 24), not above all tiles
 
 
 class Objective(NamedTuple):
@@ -115,6 +116,7 @@ NO8 = {"GemGrab": "no8:GemGrab", "GemGrab5v5": "no8:GemGrab", "Bounty": "no8:Bou
 VOLLEYBALL = "icon_hud_volleyball"
 CENTRE_BALL_5V5 = (BRAWL_BALL, 590, 590)
 GOALS_3V3 = ((GOAL1, 120, 40), (GOAL2, 120, 600))
+GOAL_SIZE_3V3 = (21, 33)  # the only grid the 3v3 positions were measured on
 GOALS_5V5 = ((GOAL2, 260, 420), (GOAL1, 920, 420))
 GOAL_SPOTS = {"BrawlBall": GOALS_3V3, "AirHockey": GOALS_3V3, "BrawlBall5v5": GOALS_5V5}
 BASKET_SIZE = (21, 33)
@@ -515,7 +517,12 @@ class _Builder:
                 if same == ("missing-art", name, code, column):
                     entry["cells"].append([x, y])
                     return []
-            what = f"theme column {column} names {name!r}, which" if column else name
+            if column is None:
+                what = name
+            elif name and not self.theme_row.get(column):
+                what = f"theme column {column} is empty, so the default name {name!r} was used, which"
+            else:
+                what = f"theme column {column} names {name!r}, which"
             entry = {"kind": "missing-art", "code": code, "name": name, "cells": [[x, y]],
                      "reason": f"No art for {code!r} at ({x}, {y}): {what} is not in the library"}
             self.scene["blocked"].append(entry if column is None else {**entry, "column": column})
@@ -556,7 +563,7 @@ class _Builder:
                 for x in (range(self.w - 1, -1, -1) if east_first else range(self.w)) for item in cells[x, y]]
 
     def in_order(self, cells):
-        """The terrain row by row, then the objects row by row, then the goals."""
+        """The terrain and the pads row by row, then the other objects row by row, then the goals."""
         objects = sorted((item for item in self.object_items if item not in self.left_out),
                          key=lambda item: (item["y"], item["x"]))
         if self.alternative == "order_obj_tile":
@@ -802,11 +809,13 @@ class _Builder:
             if items is None:
                 self.hit("unknown_symbol", {"code": code, "mode": self.mode, "draw": "none"}, (x, y),
                          code=f"{self.mode}:{code}")
+            elif code in PADS:
+                cells[x, y] = cells[x, y] + items
             else:
                 self.object_items += items
-        self.mode_objects(markers)
+        self.mode_objects()
         if self.object_items or self.goal_items:
-            self.hit("order_obj_tile", {"objects": "after-tiles"})
+            self.hit("order_obj_tile", {"objects": "after-tiles", "pads": "in-row"})
 
     def object(self, x, y, code, name, offset=(0, 0), column=None):
         return self.item(x, y, code, name, None, "object", [1, 0, 0, 1, 20 * x + offset[0], 20 * y + offset[1]], column)
@@ -902,9 +911,9 @@ class _Builder:
             self.hit(rule.cause, decision, (x, y))
         return self.object(x, y, code, name, rule.offset, rule.column)
 
-    def mode_objects(self, markers):
+    def mode_objects(self):
         """What a mode places without a marker of its own: the middle of the map, the court and the goals."""
-        mode, has8 = self.mode, any(code == "8" for _, _, code in markers)
+        mode, has8 = self.mode, any(code == "8" for _, _, code in self.others)  # an '8' under the sea counts
         if mode in NO8 and not has8:
             rule = OBJECTIVES[mode]
             self.centre_object(NO8[mode], "8", rule.art(self.theme_row), rule.offset, rule.column)
@@ -921,7 +930,7 @@ class _Builder:
             else:
                 self.hit("mode_obj", {"draw": "none", "items": "basketball court"})
         if mode in GOAL_SPOTS:
-            self.goals(markers)
+            self.goals()
 
     def centre_object(self, cause, code, name, offset=(0, 0), column=None):
         x, y = self.w // 2, self.h // 2
@@ -933,23 +942,23 @@ class _Builder:
         if self.alternative == cause:
             self.left_out += items
 
-    def goals(self, markers):
+    def goals(self):
         spots = GOAL_SPOTS[self.mode]
         names = {column: self.theme_row.get(column) or "" for column, _, _ in spots}
         at = [[tx, ty] for _, tx, ty in spots]
         for column, tx, ty in spots:
             self.goal_items += self.absolute("goal", names[column], tx, ty, "goal", column)
-        respawns = [(x, y) for x, y, code in markers if code in "67"]
+        respawns = [(x, y) for x, y, code in self.others if code in "67"]  # respawns under the sea count
         if spots is GOALS_5V5:
             usual = sorted({x for x, _ in respawns}) == [10, 49]
         else:
-            usual = sorted({y for _, y in respawns}) == [0, self.h - 1]
+            usual = (self.w, self.h) == GOAL_SIZE_3V3 and sorted({y for _, y in respawns}) == [0, self.h - 1]
             if "football" not in names[GOAL1]:
                 for tx, ty in at:
                     self.hit("goal_art_unscreened", {"names": [names[GOAL1], names[GOAL2]], "at": at},
                              (min(tx // 20, self.w - 1), min(ty // 20, self.h - 1)), group=f"{names[GOAL1]}/{names[GOAL2]}")
         if not usual:
-            for cell in respawns or [None]:
+            for cell in [cell for cell in respawns if cell not in self.ob] or [None]:
                 self.hit("goal_pos_ambiguous", {"at": at}, cell)
 
     def payload_plan(self, markers):
