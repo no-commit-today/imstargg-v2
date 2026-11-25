@@ -173,13 +173,13 @@
       "alternative": {"scene": "fence_mid_vs_bot"}
     },
     "fence_variant_bot": {
-      "label": "울타리 가로 조각의 _N 변형 고르기",
+      "label": "울타리 가로 조각과 일반 지형 mid 의 _N 변형 고르기",
       "grade": "unknown",
       "tier": "element",
       "unit": "tileSet",
-      "candidate": "topbot_1/bot_1",
-      "basis": "3절 _N 변형 모름: 칸마다 고르는 방법(snowtel_·iceisland_ bot_3 등)",
-      "resolveBy": "snowtel_ 무손실 화면",
+      "candidate": "울타리는 mid_1과 topbot_1/bot_1, 일반 지형은 mid_1(다른 _N 변형은 고르지 않음)",
+      "basis": "3절 _N 변형 모름: 칸마다 고르는 방법(snowtel_·iceisland_ bot_3 등). 일반 지형도 세트에 {P}{base}_mid_N 이 둘 이상 있는데 mid_1 을 고른 칸에 건다",
+      "resolveBy": "울타리는 snowtel_ 무손실 화면, 일반 지형은 mid_N 변형이 둘 이상인 세트의 무손실 화면",
       "names": [],
       "alternative": null
     },

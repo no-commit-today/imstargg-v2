@@ -119,6 +119,8 @@ class RulesTest(unittest.TestCase):
                          "healing_tile을 다음 칸 ((x+1)·20, (y+1)·20)에, 2×2(텔레포트와 같은 꼴, 근거 없는 선택)")
         self.assertEqual(r["healing"]["names"], ["healing_tile"])
         self.assertEqual(r["rope_rule"]["names"], ["rope_fence_pole", "rope_fence_horizontal", "rope_fence_vertical"])
+        # beyond the 14 items: plan Task 8 also routes general terrain mid_N variants to fence_variant_bot
+        self.assertIn("일반 지형은 mid_1", r["fence_variant_bot"]["candidate"])
         # beyond the 14 items: spec 2 picks the same sea colour for tinted water sets
         self.assertEqual(r["ob_tinted"]["candidate"], "#1f97df 평평한 바다(물색 무관)")
         # 14. basketball court items move here from center-anchors.json
