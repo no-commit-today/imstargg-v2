@@ -267,10 +267,11 @@ function render(L, atlas, scene, { canvas, ox = 0, oy = 0, unitX = 20, unitY = 2
         sample((w0 * p0[2] + w1 * p1[2] + w2 * p2[2]) / size, (w0 * p0[3] + w1 * p1[3] + w2 * p2[3]) / size);
         const atex = T[3] / 255;
         const a = atex * ma;
-        if (a <= 0) continue;
         let r = (T[0] * mul[0] + add[0] * atex) * ma;
         let g = (T[1] * mul[1] + add[1] * atex) * ma;
         let b = (T[2] * mul[2] + add[2] * atex) * ma;
+        // Nothing to draw. A texel that keeps some colour under alpha 0 does add it (screens 18, 19 and 25).
+        if (a === 0 && r === 0 && g === 0 && b === 0) continue;
         // 255·a without the /255 round trip, so a texel whose rgb equals its alpha is not counted through rounding.
         const limit = T[3] * ma;
         if (r > limit || g > limit || b > limit) {

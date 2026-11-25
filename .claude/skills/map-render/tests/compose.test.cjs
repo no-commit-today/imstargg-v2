@@ -125,6 +125,25 @@ test('fragments are not clamped to 255·a', () => {
   assert.equal(items[0].ctOverflowPx, 400);
 });
 
+test('a texel with colour but no alpha adds its colour', () => {
+  const atlas = atlasOf([40, 20, 0, 0]);
+  const L = library({
+    normal: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))] },
+    multiply: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))], blend: 3 },
+    add: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))], blend: 8 },
+    faded: { commands: [quad(0, 0, 20, 20, uvOf(atlas, 0))], color: [255, 255, 255, 0, 90, 0, 0] },
+  });
+  const expected = { normal: [240, 120, 50, 1], multiply: [231.3725, 107.8431, 50, 1], add: [240, 120, 50, 1], faded: [200, 100, 50, 1] };
+  for (const [name, value] of Object.entries(expected)) {
+    const { canvas } = render(L, atlas, scene(1, 1, [item(name)]), { canvas: solid(20, 20, [200, 100, 50]), floor: false });
+    near(pixel(canvas, 5, 5), value, name);
+  }
+  // Over transparency it has no alpha to show through.
+  const { canvas } = render(L, atlas, scene(1, 1, [item('normal')]), { canvas: newCanvas(20, 20) });
+  near(pixel(canvas, 5, 5), [40, 20, 0, 0], 'transparent');
+  assert.ok(toRGBA8(canvas).every((value) => value === 0));
+});
+
 test('texture-only overflow without a colour transform is not counted', () => {
   // A texel whose rgb exceeds its alpha (texture compression error), drawn with no colour transform and
   // with an alpha-only one: src.r = 60 > 255·a, still drawn unclamped, but neither counts as overflow.
