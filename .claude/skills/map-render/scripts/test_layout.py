@@ -13,7 +13,7 @@ SCRIPT = Path(__file__).with_name("layout.py")
 
 
 class LayoutTest(unittest.TestCase):
-    def fixture(self, rows, modes, metadata=None, spawn_rows=(), tiles=None, omit_tile_column=None,
+    def fixture(self, rows, modes, metadata=None, tiles=None, omit_tile_column=None,
                 themes=None, theme="Rink", location_columns=(), **extra):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -22,7 +22,7 @@ class LayoutTest(unittest.TestCase):
                      for i, mode in enumerate(modes)]
         maps = {"Shared": rows, **extra.pop("maps", {})}
         directory = fixtures.write_tables(folder.name, maps=maps, locations=locations, themes=themes, tiles=tiles,
-                                          spawns=spawn_rows, metadata={"Shared": metadata}, **extra)
+                                          metadata={"Shared": metadata}, **extra)
         if omit_tile_column:
             lines = (directory / "tiles.csv").read_text().splitlines()
             index = lines[0].split(",").index(omit_tile_column)
@@ -33,108 +33,61 @@ class LayoutTest(unittest.TestCase):
     def event(self, data, index=0):
         return data.layout({"id": 15000000 + index, "modeId": index})
 
-    def test_layout_carries_the_current_theme_and_its_tile_set(self):
-        themes = [{"Name": "Hub", "TileSetPrefix": "hub_", "MapPreviewBGColorRed": "158", "MapPreviewBGColorGreen": "85",
-                   "MapPreviewBGColorBlue": "113", "MapPreviewBallExportName": "icon_hud_brawl_ball",
-                   "MapPreviewGoal1ExportName": "brawl_ball_goal_red",
-                   "MapPreviewGemGrabSpawnHoleExportName": "hub_spawn_hole"}]
-        layout = self.event(self.fixture(["1234"], ["Showdown"], themes=themes, theme="Hub"))
-        self.assertEqual(layout["environment"], "Hub")
-        self.assertEqual(layout["themeArt"], {"tileSet": "hub_", "floor": [158, 85, 113], "ball": "classic",
-                                              "goal": "classic", "gemSpawn": "hub_spawn_hole"})
-        self.assertNotIn("baseTheme", layout)
-        self.assertNotIn("baseThemeStep", layout)
+    def test_layout_hands_over_the_rows_the_theme_and_only_what_the_rows_cannot_say(self):
+        layout = self.event(self.fixture(["1234", "8g.c"], ["Showdown"], theme="Rink"))
+        self.assertEqual((layout["environment"], layout["rows"], layout["objects"], layout["issues"]),
+                         ("Rink", ["1234", "8g.c"], [], []))
+        self.assertEqual(set(layout), {"id", "modeId", "mode", "map", "environment", "location", "rows", "objects",
+                                       "issues", "metadata"})
 
-    def test_blank_theme_cells_mean_the_default_tile_set_and_classic_art(self):
-        layout = self.event(self.fixture(["1234"], ["Showdown"]))
-        self.assertEqual(layout["themeArt"], {"tileSet": "", "floor": None, "ball": "classic",
-                                              "goal": "classic", "gemSpawn": "spawn_hole"})
-
-    def test_partial_colour_and_airhockey_ball(self):
-        themes = [{"Name": "Rink", "TileSetPrefix": "airhockey_", "MapPreviewBGColorRed": "131",
-                   "MapPreviewBGColorBlue": "235", "MapPreviewBallExportName": "icon_hud_brawl_ball_airhockey",
-                   "MapPreviewGoal1ExportName": "brawl_ball_goal_football_red",
-                   "MapPreviewGemGrabSpawnHoleExportName": "airhockey_spawn_hole"}]
-        art = self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]
-        self.assertEqual((art["floor"], art["ball"], art["goal"]), (None, "airhockey", "football"))
-
-    def test_a_colour_value_beyond_255_leaves_the_floor_empty(self):
+    def test_the_floor_is_the_theme_s_background_colour(self):
         def floor(red, green, blue):
             themes = [{"Name": "Rink", "MapPreviewBGColorRed": red, "MapPreviewBGColorGreen": green,
                        "MapPreviewBGColorBlue": blue}]
-            return self.event(self.fixture(["1234"], ["Showdown"], themes=themes))["themeArt"]["floor"]
+            return self.fixture(["1234"], ["Showdown"], themes=themes).theme_art["Rink"]["floor"]
 
         self.assertEqual(floor("255", "0", "17"), [255, 0, 17])
+        self.assertEqual(floor(" 158", "85 ", "113"), [158, 85, 113])
         self.assertIsNone(floor("256", "0", "17"))
         self.assertIsNone(floor("17", "0", "1000"))
+        self.assertIsNone(floor("131", "", "235"))
+        self.assertEqual(self.fixture(["1"], ["Showdown"]).theme_art, {"Rink": {"floor": None}})
 
     def test_theme_missing_from_the_theme_table_is_an_error(self):
         data = self.fixture(["1234"], ["Showdown"], themes=[{"Name": "Other"}])
         with self.assertRaisesRegex(ValueError, "Theme Rink is missing from location_themes.csv"):
             self.event(data)
-
-    def test_one_grid_has_distinct_solo_duo_trio_starts(self):
-        data = self.fixture(["1234"], ["Showdown", "DuoShowdown", "TrioShowdown"])
-        for index in range(3):
-            layout = self.event(data, index)
-            self.assertEqual([(o["x"], o["y"]) for o in layout["objects"] if o["kind"] == "spawn"],
-                             [(index, 0)])
-            self.assertEqual([o["x"] for o in layout["objects"] if o["kind"] == "crate-spawn"], [3])
         with self.assertRaises(KeyError):
             self.event(data, -1)
 
-    def test_arena_cells_and_metadata_survive_on_separate_layers(self):
+    def test_out_of_bounds_cells_and_metadata_survive_on_separate_layers(self):
         metadata = {"data": [{"x": 3, "y": 1, "ob": True}, {"x": 0, "y": 0, "ob": False},
-                             {"x": 1, "y": 0, "new": 4}]}
-        data = self.fixture(["<>+-", "98?I"], ["Arena"], metadata)
-        layout = self.event(data)
+                             {"x": 1, "y": 0, "new": 4}, {"x": 9, "y": 0, "ob": True}]}
+        layout = self.event(self.fixture(["<>+-", "98?I"], ["Arena"], metadata))
         self.assertEqual(layout["metadata"], metadata)
-        self.assertEqual(layout["legend"]["I"], "solid-wall")
-        objects = [(o["kind"], o["x"], o["y"], o.get("team")) for o in layout["objects"]]
-        self.assertIn(("base", 0, 0, "blue"), objects)
-        self.assertIn(("tower", 3, 0, "red"), objects)
-        self.assertIn(("out-of-bounds", 3, 1, None), objects)
-        self.assertNotIn(("out-of-bounds", 0, 0, None), objects)
-        issues = {(i["kind"], i.get("x"), i.get("y")) for i in layout["issues"]}
-        self.assertIn(("unknown-metadata", 1, 0), issues)
-        self.assertIn(("unknown-tile", 2, 1), issues)
+        self.assertEqual(layout["objects"], [{"x": 3, "y": 1, "kind": "out-of-bounds"}])
+        self.assertEqual([(i["kind"], i.get("x"), i.get("y")) for i in layout["issues"]],
+                         [("unknown-metadata", 1, 0), ("unknown-metadata", None, None)])
+        self.assertIn("Invalid metadata coordinates (9, 0)", layout["issues"][1]["reason"])
 
-    def test_map_specific_spawns_override_the_same_number_in_other_modes(self):
-        data = self.fixture(["1267"], ["LargeShowdown"], spawn_rows=[
-            ("CreepLarge", "Shared", "6", "LargeShowdownMeleeEnemy", "", "", ""),
-            ("Unseen", "Shared", "7", "BrandNewCreature", "", "", ""),
-        ])
-        layout = self.event(data)
-        self.assertTrue(any(o["kind"] == "creep-spawn" and o["x"] == 2 for o in layout["objects"]))
-        self.assertTrue(any(i.get("x") == 3 and i.get("y") == 0 for i in layout["issues"]))
-
-    def test_takedown_does_not_turn_random_power_cubes_into_showdown_boxes(self):
-        layout = self.event(self.fixture(["148"], ["Takedown"]))
-        self.assertFalse(any(o["kind"] == "crate-spawn" for o in layout["objects"]))
-        self.assertTrue(any(i.get("x") == 1 and i.get("y") == 0 for i in layout["issues"]))
-
-    def test_goal_anchors_and_one_cell_objects_follow_csv_mode(self):
-        data = self.fixture(["1.2", "687", "..."], ["AirHockey", "Heist", "BrandNew"])
-        hockey = self.event(data)
-        self.assertEqual([(o["kind"], o["x"]) for o in hockey["objects"] if o["kind"] == "puck"],
-                         [("puck", 1)])
-        self.assertEqual({(o["team"], o["x"]) for o in hockey["objects"] if o["kind"] == "goal"},
-                         {("blue", 0), ("red", 2)})
-        heist = self.event(data, 1)
-        self.assertTrue(any(o["kind"] == "safe" and o["x"] == 1 for o in heist["objects"]))
-        self.assertTrue(any(i["kind"] == "unknown-mode" for i in self.event(data, 2)["issues"]))
+    def test_the_markers_of_invasion_and_bomb_heist_take_their_metadata_id(self):
+        metadata = {"data": [{"x": 1, "y": 0, "id": 7}]}
+        for mode in ("Invasion", "BombHeist"):
+            with self.subTest(mode):
+                layout = self.event(self.fixture(["1g2"], [mode], metadata))
+                self.assertEqual(layout["objects"], [{"x": 1, "y": 0, "code": "g", "kind": "marker", "markerId": 7}])
+                self.assertEqual(layout["issues"], [])
+        # elsewhere a 'g' is the scene rules' business and its id is metadata nobody reviewed
+        layout = self.event(self.fixture(["1g2"], ["Extraction"], metadata))
+        self.assertEqual(layout["objects"], [])
+        self.assertEqual([(i["kind"], i["x"], i["y"]) for i in layout["issues"]], [("unknown-metadata", 1, 0)])
 
     def test_unverified_paint_regions_remain_in_metadata_without_coloring_the_ground(self):
         metadata = {"data": [{"x": 0, "y": 0, "c": 0}, {"x": 1, "y": 0, "c": 1}, {"x": 2, "y": 0, "c": 2}]}
         layout = self.event(self.fixture(["1I8", "2.."], ["PaintBall"], metadata))
         self.assertEqual(layout["metadata"], metadata)
-        self.assertFalse(any(o["kind"] == "paint" for o in layout["objects"]))
+        self.assertEqual(layout["objects"], [])
         self.assertEqual([(i["x"], i["y"]) for i in layout["issues"] if i["kind"] == "unknown-metadata"], [(2, 0)])
-
-    def test_trophy_escape_exits_keep_unknown_spawn_markers_separate(self):
-        layout = self.event(self.fixture(["18g", ".8."], ["Extraction"]))
-        self.assertEqual([(o["x"], o["y"]) for o in layout["objects"] if o["kind"] == "exit"], [(1, 0), (1, 1)])
-        self.assertTrue(any(i["kind"] == "unknown-tile" and i["code"] == "g" for i in layout["issues"]))
 
     def test_changed_wall_rules_and_reused_codes_are_held_at_their_cells(self):
         tiles = [("Open", ".", "", ""), ("Wall1", "M", "false", "old-model"),
