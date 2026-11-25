@@ -286,6 +286,18 @@ class FenceTest(unittest.TestCase):
         self.assertEqual(found["cells"], [[1, 1], [2, 1]])
         self.assertEqual(result["blocked"], [])
 
+    def test_default_fence_fallback_for_E_also_records_fence_rule_causes(self):
+        result = build(rows=[".EEE.", "....."], prefix="p_", names=every("", "fence_tile"))
+        centre = at(result, 2, 0)[0]
+        self.assertEqual((centre["name"], centre["how"]), ("fence_tile_bot_1", "unprefixed"))
+        self.assertEqual(hit(result, "E_default_noart", "p_")["cells"], [[1, 0], [2, 0], [3, 0]])
+        self.assertIn([2, 0], hit(result, "fence_edge_tb", "top")["cells"])
+        self.assertEqual(hit(result, "fence_blob", "*")["cells"], [[1, 0], [2, 0], [3, 0]])
+        self.assertFalse({h["cause"] for h in result["hits"]} & {"fallback:other", "fallback:N"})
+        top = build(rows=[".EEE.", "....."], prefix="p_", names=every("", "fence_tile"), alternative="fence_edge_tb")
+        self.assertEqual(name_at(top, 2, 0), "fence_tile_topbot_1")
+        self.assertEqual(top["hits"], result["hits"])
+
     def test_the_default_set_E_also_uses_the_default_fence(self):
         result = build(rows=["E"], prefix="", names={"fence_tile_mid_1"})
         self.assertEqual(name_at(result, 0, 0), "fence_tile_mid_1")
@@ -548,6 +560,17 @@ class ServiceChecksTest(unittest.TestCase):
         tiles.append(("Wall1", "M", "false", None))
         result = build(rows=["MM"], names={"wall1_mid_1"}, tiles=tiles)
         self.assertEqual([b["kind"] for b in result["blocked"]], ["changed-tile"])
+
+    def test_changed_connected_tile_blocks_without_key_error(self):
+        for code in "WNS":
+            with self.subTest(code=code):
+                name = fixtures.TERRAIN[code][0]
+                tiles = [(n, c, None, None) for c, (n, _) in fixtures.TERRAIN.items() if c != code]
+                tiles.append((name + "Renamed", code, None, None))
+                result = build(rows=[code + "M"], names={"wall1_mid_1"}, tiles=tiles)
+                self.assertEqual([b["kind"] for b in result["blocked"]], ["changed-tile"])
+                self.assertEqual([i["name"] for i in result["items"]], ["wall1_mid_1"])
+                self.assertEqual({h["cause"] for h in result["hits"]}, {"order_same_row", "checker_pm1"})
 
     def test_a_changed_map_key_blocks(self):
         before = build(rows=["."], names=set())

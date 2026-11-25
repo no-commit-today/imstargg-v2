@@ -252,6 +252,7 @@ class _Builder:
         self.w, self.h = len(self.rows[0]), len(self.rows)
         self.mode, self.id = layout["mode"], layout["id"]
         self.models = data.tile_models
+        self.changed = frozenset(data.changed_terrain)  # their layout changed-tile issue already blocks the map
         self.palette = scene["palette"]
         self.island = data.themes[self.palette[0]["theme"]].get("Island", "").lower() == "true"
         self.ob = {(o["x"], o["y"]) for o in layout["objects"] if o["kind"] == "out-of-bounds"}
@@ -402,11 +403,13 @@ class _Builder:
             return []
         if (x, y) in self.ob:
             sea = [self.ocean(x, y, code)]
-            if code == "E":
+            if code == "E" and code not in self.changed:
                 return sea + self.fence(x, y, code)
-            if not self.owns(code):
+            if not self.owns(code) and code not in self.changed:
                 self.others.append((x, y, code))
             return sea
+        if code in self.changed:
+            return []
         if not self.owns(code):
             self.others.append((x, y, code))
             return []
@@ -454,11 +457,18 @@ class _Builder:
             cause = "D_prefixed_other"
         self.hit(cause, {"draw": "none", "codes": ["D"]}, (x, y))
 
+    def base(self, x, y, code):
+        """BaseExportName of code, or None after blocking the map when tiles.csv gives it none."""
+        base = self.models.get(code, "")
+        if base and base != "custom":
+            return base
+        reason = f"No art for {code!r} at ({x}, {y}): tiles.csv gives it no BaseExportName"
+        _block(self.scene, "missing-art", reason, code=code, name=None, cells=[[x, y]])
+        return None
+
     def named(self, x, y, code):
-        prefix, base = self.prefix(x, y), self.models.get(code, "")
-        if not base or base == "custom":
-            reason = f"No art for {code!r} at ({x}, {y}): tiles.csv gives it no BaseExportName"
-            _block(self.scene, "missing-art", reason, code=code, name=None, cells=[[x, y]])
+        prefix, base = self.prefix(x, y), self.base(x, y, code)
+        if base is None:
             return []
         own = f"{prefix}{base}_mid_1"
         if own in self.index["names"]:
@@ -511,7 +521,9 @@ class _Builder:
         return self.item(x, y, "b", name, None, "track", [a, b, c, d, tx + 20 * x, ty + 20 * y])
 
     def water(self, x, y):
-        prefix, base = self.prefix(x, y), self.models["W"]
+        prefix, base = self.prefix(x, y), self.base(x, y, "W")
+        if base is None:
+            return []
         own = not prefix or bool(self.vocab(prefix, base))
         source = prefix if own else ""
         if not own:
@@ -537,7 +549,9 @@ class _Builder:
         return self.item(x, y, "W", name, how, "conn")
 
     def snow(self, x, y, code):
-        prefix, base = self.prefix(x, y), self.models[code]
+        prefix, base = self.prefix(x, y), self.base(x, y, code)
+        if base is None:
+            return []
         own = not prefix or bool(self.vocab(prefix, base))
         if not own:
             self.fallback(x, y, code, prefix, base)
@@ -550,20 +564,23 @@ class _Builder:
         return self.item(x, y, code, name, self.how(own, found), "conn")
 
     def fence(self, x, y, code):
-        prefix, base = self.prefix(x, y), self.models[code]
+        prefix, base = self.prefix(x, y), self.base(x, y, code)
+        if base is None:
+            return []
         vocab = self.vocab(prefix, base)
         if code == "E" and not vocab:
-            name, found, _ = self.connected("", DEFAULT_FENCE, self.suffix(x, y, code))
+            # A set without solid-fence art draws the default fence, by the same fence rules as N.
             self.hit("E_default_noart", {"base": DEFAULT_FENCE, "use": "unprefixed"}, (x, y))
-            return self.item(x, y, code, name, self.how(False, found), "conn")
-        if code == "E" and set(vocab) == {"mid"}:
+            own, source, base = False, "", DEFAULT_FENCE
+        elif code == "E" and set(vocab) == {"mid"}:
             name = f"{prefix}{base}_mid_{vocab['mid'][0]}"
             self.hit("E_midonly", {"use": name}, (x, y))
             return self.item(x, y, code, name, "own" if self.suffix(x, y, code) == "mid" else "set-mid", "conn")
-        own = not prefix or bool(vocab)
-        source = prefix if own else ""
-        if not own:
-            self.fallback(x, y, code, prefix, base)
+        else:
+            own = not prefix or bool(vocab)
+            source = prefix if own else ""
+            if not own:
+                self.fallback(x, y, code, prefix, base)
         vocab = self.vocab(source, base)
         self.hit("fence_blob", {"connect": "blob8"}, (x, y))
         suffix = self.suffix(x, y, code)
