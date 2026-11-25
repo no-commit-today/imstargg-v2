@@ -97,7 +97,8 @@ class MakeMapsCase(unittest.TestCase):
         path = self.root / "inventory.json"
         path.write_text(json.dumps(inventory), encoding="utf-8")
         return types.SimpleNamespace(**{"inventory": path, "data": data, "out": self.root / "out", "id": None,
-                                        "previous": None, "diff_threshold": None, "skip_regression": False} | change)
+                                        "previous": None, "diff_threshold": None, "rebase": None,
+                                        "skip_regression": False} | change)
 
     def patched(self):
         """A context in which make_maps has fake tools and this test's library names and approvals."""
@@ -195,7 +196,7 @@ class StatusTest(MakeMapsCase):
                     "prefix": "p_", "w": 3, "h": 2, "disabled": False, "status": "review",
                     "file": f"review/event/map/{FIRST}.webp", "scene": f"scenes/{FIRST}.json", "sha256": sha(content),
                     "bytes": len(content), "width": 60, "height": 70, "field": [10, 10, 40, 20], "blocked": [],
-                    "change": None, "kept": None}
+                    "change": None, "kept": None, "baseline": f"scenes/{FIRST}.json", "rebased": False}
         self.assertEqual({key: item[key] for key in expected}, expected)
         self.assertEqual(item.keys(), expected.keys() | {"hits", "blockingHits"})
         scene_text = (stage / item["scene"]).read_text(encoding="utf-8")
@@ -309,7 +310,7 @@ class StatusTest(MakeMapsCase):
         _, manifest, _ = self.build(data, [registered(FIRST + n, name) for n, name in enumerate("ABC")])
         key = f"{ORDER}|*|{decision_fingerprint(ORDER, '*', {'order': 'west-to-east'})}"
         order = manifest["causes"][key]
-        self.assertEqual({k: order[k] for k in order if k != "alternatives"},
+        self.assertEqual({k: order[k] for k in order if not k.startswith("alternatives")},
                          {"cause": ORDER, "group": "*", "fingerprint": key.split("|")[2],
                           "decision": {"order": "west-to-east"}, "maps": [FIRST, FIRST + 1, FIRST + 2], "cells": 0,
                           "approved": True, "blocks": True})
@@ -377,6 +378,27 @@ class AlternativesTest(MakeMapsCase):
         self.assertEqual({(item["name"], item["how"]) for item in scene["items"]}, {("p_fence_tile_mid_1", "set-mid")})
         self.assertNotIn("fallback_regressed", {hit["cause"] for hit in scene["hits"]})
         self.assertEqual(scene["hits"], self.hits(stage, "scenes"))
+
+
+    def test_a_blocked_alternative_is_recorded_instead_of_written(self):
+        locations = [location("A", theme="Pink"), location("B", theme="Blue"), location("C", theme="Pink")]
+        data = self.data(locations, {"MapA": ["NNN", "..."]}, themes=[theme_row("Pink", "p_"), theme_row("Blue", "q_")])
+        # The alternative draws the set's middle piece, which p_ does not have.
+        self.names |= {"p_fence_tile_bot_1", "q_fence_tile_bot_1", "q_fence_tile_mid_1"}
+        _, manifest, stage = self.build(data, [registered(FIRST), registered(FIRST + 1, "B"),
+                                               registered(FIRST + 2, "C", mode_id=3)])
+        self.assertEqual([item["status"] for item in manifest["items"]], ["review", "review", "blocked"])
+        self.assertEqual([path.name for path in (stage / "alternatives/fence_edge_tb").iterdir()], [f"{FIRST + 1}.json"])
+        edge, = [entry for entry in manifest["causes"].values() if entry["cause"] == "fence_edge_tb"]
+        self.assertEqual(edge["maps"], [FIRST, FIRST + 1])
+        self.assertEqual(edge["alternatives"], {str(FIRST + 1): f"alternatives/fence_edge_tb/{FIRST + 1}.json"})
+        (event_id, reasons), = edge["alternativesBlocked"].items()
+        self.assertEqual((event_id, len(reasons)), (str(FIRST), 1))
+        self.assertIn("p_fence_tile_mid_1", reasons[0])
+        order, = [entry for entry in manifest["causes"].values() if entry["cause"] == ORDER]
+        self.assertEqual((set(order["alternatives"]), order["alternativesBlocked"]), ({str(FIRST), str(FIRST + 1)}, {}))
+        self.assertEqual({str(entry["alternativesBlocked"]) for entry in manifest["causes"].values()
+                          if entry["cause"] != "fence_edge_tb"}, {"{}"})
 
 
 class ActiveScenesTest(MakeMapsCase):
@@ -723,20 +745,34 @@ class PreviousTest(MakeMapsCase):
                 kept = self.item(manifest, FIRST + 1)["kept"]
                 self.assertEqual((again["kept"], (stage / kept).read_bytes()), (1, image))
 
-    def test_a_vanished_zone_theme_keeps_the_previous_image(self):
+    def test_a_vanished_zone_theme_or_zone_grid_keeps_the_previous_image(self):
         zoned = location("B", map_key="MapB", disabled="TRUE") | {"TileTheme1": "Pink"}
-        maps = {"MapA": ["M.M", "..."], "MapB": ["M."], "MapB_TileThemeData": ["01"]}
-        pink = theme_row("Pink", "")
+        plain, pink = theme_row("Plain", ""), theme_row("Pink", "")
+        maps = {"MapA": ["M.M", "..."], "MapB": ["M."]}
+        with_grid = maps | {"MapB_TileThemeData": ["01"]}
         inventory = [registered(FIRST), registered(FIRST + 1, "B")]
-        _, _, before = self.build(self.data([location("A"), zoned], maps, themes=[theme_row("Plain", ""), pink]),
-                                  inventory, "before")
-        data = self.data([location("A"), zoned], maps, name="no-zone-theme")
-        summary, manifest, stage = self.build(data, inventory, "after", previous=before / "manifest.json",
-                                              diff_threshold=1.0)
-        item = self.item(manifest, FIRST + 1)
-        self.assertEqual((item["status"], item["kept"], summary["kept"]),
-                         ("blocked", f"kept/event/map/{FIRST + 1}.webp", 1))
-        self.assertIn("Theme Pink", item["blocked"][0]["reason"])
+        _, _, before = self.build(self.data([location("A"), zoned], with_grid, themes=[plain, pink]), inventory, "before")
+        cases = {"theme": (with_grid, [plain], "Theme Pink"), "grid": (maps, [plain, pink], "MapB_TileThemeData")}
+        for name, (tables, themes, reason) in cases.items():
+            with self.subTest(vanished=name):
+                data = self.data([location("A"), zoned], tables, name=f"no-zone-{name}", themes=themes)
+                summary, manifest, _ = self.build(data, inventory, name, previous=before / "manifest.json",
+                                                  diff_threshold=1.0)
+                item = self.item(manifest, FIRST + 1)
+                self.assertEqual((item["status"], item["kept"], summary["kept"]),
+                                 ("blocked", f"kept/event/map/{FIRST + 1}.webp", 1))
+                self.assertIn(reason, item["blocked"][0]["reason"])
+
+    def test_a_broken_zone_grid_keeps_nothing(self):
+        zoned = location("B", map_key="MapB", disabled="TRUE") | {"TileTheme1": "Pink"}
+        themes = [theme_row("Plain", ""), theme_row("Pink", "")]
+        maps = {"MapA": ["M.M", "..."], "MapB": ["M."], "MapB_TileThemeData": ["01"]}
+        inventory = [registered(FIRST), registered(FIRST + 1, "B")]
+        _, _, before = self.build(self.data([location("A"), zoned], maps, themes=themes), inventory, "before")
+        data = self.data([location("A"), zoned], maps | {"MapB_TileThemeData": ["019"]}, name="broken", themes=themes)
+        _, manifest, _ = self.build(data, inventory, "after", previous=before / "manifest.json", diff_threshold=1.0)
+        self.assertEqual((self.item(manifest, FIRST + 1)["status"], self.item(manifest, FIRST + 1)["kept"]),
+                         ("blocked", None))
 
     def lost_art(self, *, disabled="TRUE"):
         """Data whose map B draws a tile and a set of its own that the library can lose."""
@@ -873,6 +909,193 @@ class PreviousTest(MakeMapsCase):
         self.assertEqual((item["status"], item["kept"], item["blocked"]), ("waiting-data", None, []))
 
 
+class BaselineTest(MakeMapsCase):
+    """A chain of runs on one map of a set with its own wall; a run is ready once order_same_row is approved."""
+
+    OWN = {"p_wall1_mid_1", "p_own_mark"}
+    THEMES = [theme_row("Pink", "p_")]
+
+    def setUp(self):
+        super().setUp()
+        self.names |= self.OWN
+        decision = {"order": "west-to-east"}
+        self.approve([{"cause": ORDER, "group": "*", "decision": decision,
+                       "fingerprint": decision_fingerprint(ORDER, "*", decision)}])
+        self.here = self.table("here")
+        self.before = None
+
+    def table(self, name, *, map_key="MapA", disabled="", rows=True):
+        locations = [location("A", theme="Pink", map_key=map_key, disabled=disabled)] if rows else []
+        return self.data([location("Z", theme="Pink")] + locations, {"MapA": ["M.M"], "MapZ": ["M.M"]}, name=name,
+                         themes=self.THEMES)
+
+    ID = FIRST + 1  # row 0 is a map that is not registered
+
+    def step(self, name, data=None, *, lost=(), answer=None, mode_id=20, **change):
+        """One run after the last one; its item. lost: names the library does not have in this run."""
+        if self.before is not None:
+            change = {"previous": self.before / "manifest.json", "diff_threshold": 1.0} | change
+        self.answer = answer or (lambda job: reply(job))
+        self.names -= set(lost)
+        try:
+            _, self.manifest, self.before = self.build(data or self.here, [registered(self.ID, mode_id=mode_id)], name,
+                                                       **change)
+        finally:
+            self.names |= set(lost)
+        return self.item(self.manifest, self.ID)
+
+    def causes(self, item):
+        return {hit["cause"] for hit in item["hits"]}
+
+    def baseline(self, item):
+        return (self.before / item["baseline"]).read_bytes()
+
+    def scene(self):
+        return (self.before / f"scenes/{self.ID}.json").read_bytes()
+
+    def test_the_baseline_of_a_first_run_is_its_own_scene(self):
+        item = self.step("ready")
+        self.assertEqual((item["status"], item["baseline"], item["rebased"]), ("ready", f"scenes/{self.ID}.json", False))
+        self.approved, self.before = [], None
+        item = self.step("review")
+        self.assertEqual((item["status"], item["baseline"]), ("review", f"scenes/{self.ID}.json"))
+        self.before = None
+        item = self.step("render error", answer=lambda job: failure(job, "Output format v1 has no 3x1"))
+        self.assertEqual((item["status"], item["baseline"]), ("blocked", f"scenes/{self.ID}.json"))
+        for name, change in (("mode", {"mode_id": 3}), ("row", {"data": self.table("no-row", rows=False)}),
+                             ("map", {"data": self.table("no-map", map_key="Gone")})):
+            self.before = None
+            self.assertIsNone(self.step(name, **change)["baseline"])
+            self.assertFalse((self.before / "baseline").exists())
+
+    def test_a_ready_run_moves_the_baseline_to_its_own_scene(self):
+        self.step("first")
+        item = self.step("second")
+        self.assertEqual((item["status"], item["baseline"]), ("ready", f"scenes/{self.ID}.json"))
+        self.assertFalse((self.before / "baseline").exists())
+
+    def test_a_run_without_a_ready_map_hands_its_baseline_on(self):
+        inactive = self.table("inactive", disabled="TRUE")
+        # What the second run does to the map -> its status there.
+        cases = {
+            "(a) lost set": ({"data": inactive, "lost": self.OWN}, "blocked"),
+            "(b) mode mismatch": ({"mode_id": 3}, "blocked"),
+            "row gone": ({"data": self.table("no-row", rows=False)}, "waiting-data"),
+            "map gone": ({"data": self.table("no-map", map_key="Gone")}, "blocked"),
+            "map of an inactive row gone": ({"data": self.table("no-map-off", map_key="Gone", disabled="TRUE")},
+                                            "blocked"),
+            "render error": ({"answer": lambda job: failure(job, OVERFLOW)}, "blocked"),
+            "text field": ({"answer": lambda job: reply(job, textFields=[0])}, "blocked"),
+            "(c) unapproved regression": ({"lost": {"p_wall1_mid_1"}}, "review"),
+            "(d) map key changed": ({"data": self.table("new-key", map_key="MapZ")}, "blocked"),
+        }
+        for number, (name, (change, status)) in enumerate(cases.items()):
+            with self.subTest(second=name):
+                self.before = None
+                data = inactive if change.get("data") is inactive else self.here
+                self.assertEqual(self.step(f"{number}-a", data)["status"], "ready")
+                accepted = self.scene()
+                for step in "bc":  # the same again hands it on again
+                    item = self.step(f"{number}-{step}", **change)
+                    self.assertEqual((item["status"], item["baseline"], item["rebased"]),
+                                     (status, f"baseline/{self.ID}.json", False))
+                    self.assertEqual(self.baseline(item), accepted)
+                item = self.step(f"{number}-d", data, lost={"p_wall1_mid_1"})
+                self.assertEqual(item["status"], "review")
+                self.assertIn("fallback_regressed", self.causes(item))
+                self.assertEqual(self.baseline(item), accepted)
+                active = self.before / f"active-scenes/{self.ID}.json"
+                if data is self.here:
+                    self.assertIn("fallback_regressed",
+                                  {hit["cause"] for hit in json.loads(active.read_text(encoding="utf-8"))["hits"]})
+
+    def test_an_approved_regression_becomes_the_new_baseline(self):
+        self.step("a")
+        regressed = self.step("b", lost={"p_wall1_mid_1"})
+        self.assertEqual(regressed["status"], "review")
+        approved = list(self.approved)
+        self.approve([hit for hit in regressed["hits"] if hit["cause"] == "fallback_regressed"])
+        self.approved += approved
+        item = self.step("c", lost={"p_wall1_mid_1"})
+        self.assertEqual((item["status"], item["baseline"], item["rebased"]), ("ready", f"scenes/{self.ID}.json", False))
+        self.assertIn("fallback_regressed", self.causes(item))
+        self.approved = approved
+        item = self.step("d", lost={"p_wall1_mid_1"})
+        self.assertEqual(item["status"], "ready")
+        self.assertNotIn("fallback_regressed", self.causes(item))
+
+    def test_rebase_accepts_a_regression_or_a_new_map_key(self):
+        cases = {"(c)": {"lost": {"p_wall1_mid_1"}}, "(d)": {"data": self.table("new-key", map_key="MapZ")}}
+        for name, change in cases.items():
+            with self.subTest(case=name):
+                self.before = None
+                self.step(f"{name}-a")
+                self.assertIn(self.step(f"{name}-b", **change)["status"], ("review", "blocked"))
+                item = self.step(f"{name}-c", rebase=[self.ID], **change)
+                self.assertEqual((item["status"], item["rebased"], item["baseline"], item["blocked"]),
+                                 ("ready", True, f"scenes/{self.ID}.json", []))
+                self.assertNotIn("fallback_regressed", self.causes(item))
+                active = json.loads((self.before / f"active-scenes/{self.ID}.json").read_text(encoding="utf-8"))
+                self.assertEqual((active["hits"], active["blocked"]),
+                                 (json.loads(self.scene())["hits"], []))
+                self.assertTrue(item["change"]["changed"])
+                item = self.step(f"{name}-d", **change)
+                self.assertEqual((item["status"], item["rebased"]), ("ready", False))
+
+    def test_rebase_of_a_map_in_review_makes_its_own_scene_the_baseline(self):
+        self.step("a")
+        self.approved = []
+        item = self.step("b", lost={"p_wall1_mid_1"}, rebase=[self.ID])
+        self.assertEqual((item["status"], item["baseline"]), ("review", f"scenes/{self.ID}.json"))
+        self.assertFalse((self.before / "baseline").exists())
+
+    def test_rebase_reaches_only_the_named_map(self):
+        data = self.data([location("A", theme="Pink"), location("B", theme="Pink")], {"MapA": ["M.M"]}, name="two",
+                         themes=self.THEMES)
+        inventory = [registered(FIRST), registered(FIRST + 1, "B")]
+        _, _, before = self.build(data, inventory, "before")
+        self.names -= {"p_wall1_mid_1"}
+        _, manifest, _ = self.build(data, inventory, "after", previous=before / "manifest.json", diff_threshold=1.0,
+                                    rebase=[FIRST + 1])
+        self.assertEqual([(item["status"], item["rebased"]) for item in manifest["items"]],
+                         [("review", False), ("ready", True)])
+
+    def test_rebase_needs_a_previous_run_and_an_id_of_this_run(self):
+        data = self.data([location("A", theme="Pink"), location("B", theme="Pink")], {"MapA": ["M.M"]}, name="two",
+                         themes=self.THEMES)
+        inventory = [registered(FIRST), registered(FIRST + 1, "B")]
+        _, _, before = self.build(data, inventory, "before")
+        after = {"previous": before / "manifest.json", "diff_threshold": 1.0}
+        for name, change in (("no previous", {"rebase": [FIRST]}), ("not registered", after | {"rebase": [FIRST + 9]}),
+                             ("not selected", after | {"rebase": [FIRST + 1], "id": [FIRST]})):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "rebase"):
+                self.build(data, inventory, name, **change)
+
+    def test_a_missing_or_broken_baseline_fails_the_run(self):
+        self.step("a")
+        self.step("b", mode_id=3)
+        first, stored = self.before, self.before / f"baseline/{self.ID}.json"
+        content = stored.read_bytes()
+        for name, change in (("here", {}), ("row", {"data": self.table("no-row", rows=False)})):
+            for state in ("broken", "missing"):
+                with self.subTest(run=name, baseline=state):
+                    stored.write_bytes(b"{") if state == "broken" else stored.unlink()
+                    with self.assertRaises((ValueError, FileNotFoundError)):
+                        self.step(f"{name}-{state}", **change)
+                    self.assertEqual(self.before, first)
+            stored.write_bytes(content)
+        self.assertEqual(self.step("whole")["status"], "ready")
+
+    def test_a_previous_manifest_without_baselines_is_refused(self):
+        self.step("a")
+        path = self.before / "manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        del manifest["items"][0]["baseline"]
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "manifest.json is not .* baselines"):
+            self.step("b")
+
+
 class RenderHitsTest(unittest.TestCase):
     def scene(self, prefix="p_"):
         items = [{"name": "a", "x": 1, "y": 0}, {"name": "b", "x": 0, "y": 1}, {"name": "c", "x": 0, "y": 1},
@@ -935,6 +1158,13 @@ class RunRendererTest(unittest.TestCase):
         replies = self.run_with([error, self.lines[1]], code=1)
         self.assertEqual((replies["/w/1.webp"]["error"], replies["/w/2.webp"]["width"]), (OVERFLOW, 2))
 
+    def test_replies_are_utf_8_lines_split_at_newlines_only(self):
+        reason = "bad name \u2028 \x85 맵"
+        error = json.dumps({"id": 1, "output": "/w/1.webp", "error": reason}, ensure_ascii=False)
+        replies = self.run_with([error, self.lines[1]], code=1)
+        self.assertEqual(replies["/w/1.webp"]["error"], reason)
+        self.assertEqual(self.called.call_args.kwargs["encoding"], "utf-8")
+
     def test_anything_else_fails_the_whole_run(self):
         other = json.dumps({"id": 9, "output": "/w/9.webp"})
         cases = {"missing": (self.lines[:1], 0), "missing after a crash": (self.lines[:1], 1), "none": ([], 1),
@@ -960,7 +1190,7 @@ class MainTest(MakeMapsCase):
                                    "--out", str(self.root / out), *extra])
 
     def test_a_run_is_published_and_exits_zero_even_with_blocked_maps(self):
-        data = self.data([location("A"), location("B", map_key="Gone")])
+        data = self.data([location("A"), location("B", map_key="Gone", disabled="TRUE")])
         code = self.main(data, [registered(FIRST), registered(FIRST + 1, "B"), registered(FIRST + 9, "Z")])
         self.assertEqual(code, 0)
         manifest = json.loads((self.root / "out/manifest.json").read_text())
@@ -977,15 +1207,27 @@ class MainTest(MakeMapsCase):
         self.assertFalse(json.loads(self.stdout.getvalue())["liveData"])
         self.assertTrue((self.root / "out/manifest.json").is_file())
 
+    def test_active_scene_failures_and_missing_kept_images_are_counted_on_stderr(self):
+        data = self.data([location("A"), location("B"), location("C", map_key="Gone"), location("D", map_key="Gone")],
+                         name="first-data")
+        inventory = [registered(FIRST + n, name) for n, name in ((0, "A"), (1, "B"), (9, "Z"))]
+        self.main(data, inventory, "first")
+        self.assertEqual(self.stderr.getvalue(), "Active events without a scene: 2\n")
+        for path in (self.root / "first/review/event/map").iterdir():
+            path.unlink()
+        self.main(self.data([location("A")], name="second-data"), inventory, "second", "--previous",
+                  str(self.root / "first/manifest.json"), "--diff-threshold", "1")
+        self.assertEqual(self.stderr.getvalue(), "Previous images that are missing: 1\n")
+
     def test_every_option_reaches_the_build(self):
         data = self.data([location("A"), location("B")])
         inventory = [registered(FIRST), registered(FIRST + 1, "B")]
         self.main(data, inventory, "first")
         code = self.main(data, inventory, "second", "--id", str(FIRST), "--previous", str(self.root / "first/manifest.json"),
-                         "--diff-threshold", "0.5", "--skip-regression")
+                         "--diff-threshold", "0.5", "--rebase", str(FIRST), "--skip-regression")
         self.assertEqual(code, 0)
         manifest = json.loads((self.root / "second/manifest.json").read_text())
-        self.assertEqual([item["id"] for item in manifest["items"]], [FIRST])
+        self.assertEqual([(item["id"], item["rebased"]) for item in manifest["items"]], [(FIRST, True)])
         self.assertEqual(manifest["previous"],
                          {"manifest": str((self.root / "first/manifest.json").resolve()), "diffThreshold": 0.5})
         self.assertEqual(manifest["checks"]["screenRegression"],
