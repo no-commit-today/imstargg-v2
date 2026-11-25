@@ -125,18 +125,53 @@ class DecodeLevelTest(unittest.TestCase):
             self.run_decode(path, {sha: expectation()}, info=lambda png: ATLAS | {"width": 512})
         self.assertIn("KTX", str(caught.exception))
 
-    def test_cache_hit_does_not_call_sips(self):
+    def hit(self):
         path, sha = self.write()
         expected = {sha: expectation()}
         self.run_decode(path, expected)
-        self.assertEqual(self.sips.calls, 1)
+        return path, sha, expected
 
-        def refuse(png):
-            raise AssertionError("atlas_info must not run on a cache hit")
-
-        result = self.run_decode(path, expected, info=refuse)
+    def test_cache_hit_does_not_call_sips(self):
+        path, sha, expected = self.hit()
         self.assertEqual(self.sips.calls, 1)
+        seen = []
+
+        def counting(png):
+            seen.append(png)
+            return dict(ATLAS)
+
+        result = self.run_decode(path, expected, info=counting)
+        self.assertEqual(self.sips.calls, 1)
+        self.assertEqual(len(seen), 1)
         self.assertEqual(result["report"]["sha256"], sha)
+
+    def test_tampered_atlas_on_a_hit_is_rejected(self):
+        path, sha, expected = self.hit()
+        with self.assertRaises(DecodeError) as caught:
+            self.run_decode(path, expected, info=lambda png: ATLAS | {"rgbaSha256": "ee" * 32})
+        self.assertIn("atlas.png rgbaSha256", str(caught.exception))
+        self.assertFalse((self.cache / sha / "report.json").exists())
+        self.run_decode(path, expected)
+        self.assertEqual(self.sips.calls, 2)
+
+    def test_truncated_library_on_a_hit_is_rejected(self):
+        path, sha, expected = self.hit()
+        library = self.cache / sha / "library.json"
+        library.write_text(library.read_text()[:40])
+        with self.assertRaises(DecodeError) as caught:
+            self.run_decode(path, expected)
+        self.assertIn("library.json", str(caught.exception))
+        self.assertFalse((self.cache / sha / "report.json").exists())
+
+    def test_library_with_other_counts_on_a_hit_is_rejected(self):
+        path, sha, expected = self.hit()
+        library = self.cache / sha / "library.json"
+        data = json.loads(library.read_text())
+        data["stats"]["shapes"] = 99
+        library.write_text(json.dumps(data))
+        with self.assertRaises(DecodeError) as caught:
+            self.run_decode(path, expected)
+        self.assertIn("library.json stats.shapes", str(caught.exception))
 
     def test_stale_cache_is_decoded_again(self):
         path, sha = self.write()

@@ -67,6 +67,32 @@ def _cached(folder, sha, entry):
     return report
 
 
+def _verify_files(folder, entry, atlas_info):
+    """On a cache hit, check the cached files themselves, not only report.json; a bad cache is made stale."""
+    problems = []
+    try:
+        library_stats = json.loads((folder / "library.json").read_text(encoding="utf-8"))["stats"]
+    except (ValueError, KeyError, TypeError) as error:
+        problems.append(f"library.json: unreadable ({error})")
+    else:
+        for key in COUNT_KEYS:
+            if library_stats.get(key) != entry["counts"].get(key):
+                problems.append(f"library.json stats.{key}: expected {entry['counts'].get(key)!r}, "
+                                f"actual {library_stats.get(key)!r}")
+    try:
+        info = atlas_info(folder / "atlas.png")
+    except Exception as error:
+        problems.append(f"atlas.png: unreadable ({error})")
+    else:
+        for key in ("width", "height", "rgbaSha256"):
+            if info.get(key) != entry["atlas"].get(key):
+                problems.append(f"atlas.png {key}: expected {entry['atlas'].get(key)!r}, actual {info.get(key)!r}")
+    if problems:
+        (folder / "report.json").unlink(missing_ok=True)
+        raise DecodeError(f"cached files in {folder} do not match references/decode-expected.json; "
+                          "the cache is stale and will be decoded again on the next run:\n" + "\n".join(problems))
+
+
 def decode(level_sc: Path, cache: Path, expected: dict, sips=run_sips, atlas_info=node_atlas_info,
            sips_version=sips_version) -> dict:
     raw = Path(level_sc).read_bytes()
@@ -76,6 +102,7 @@ def decode(level_sc: Path, cache: Path, expected: dict, sips=run_sips, atlas_inf
 
     report = _cached(folder, sha, entry)
     if report is not None:
+        _verify_files(folder, entry, atlas_info)
         return {"sha256": sha, **_paths(folder), "report": report}
 
     library, ktx_files = sc2.read_level(raw)
