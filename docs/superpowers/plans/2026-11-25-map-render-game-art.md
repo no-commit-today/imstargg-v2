@@ -460,9 +460,9 @@ git commit -m "feat(skills): level.sc 를 생략된 값과 멈춤 조건까지 �
   - `test_live_data.live_path(*parts) -> Path`: 70.648 데이터 폴더 안의 경로를 돌려준다. 없으면 `AssertionError("Live data cache missing: <path>. Download it with get_data.py.")`를 낸다. `skipTest`는 쓰지 않는다.
 
 `decode`의 동작:
-- 캐시의 `report.json`이 기대값과 같으면 해독도 sips도 하지 않는다.
+- 캐시의 `report.json`이 기대값과 같으면 해독도 sips도 하지 않는다. (구현하며 바뀜: 해독은 매번 돌아 캐시와 견주고, 기대값을 통과할 때만 캐시를 바꾼다. 설계의 "구현하며 바뀐 것")
 - sips 명령은 `sips -s format png atlas.ktx --out atlas.png`다.
-- `expected`에 그 sha256이 없으면 `report.json`을 써 두고 `DecodeError`를 낸다. 문구: `No decode expectations for level.sc <sha>; review <dir>/report.json and add it to references/decode-expected.json`
+- `expected`에 그 sha256이 없으면 `DecodeError`를 낸다(구현하며 바뀜: 캐시에 쓰지 않고 보고서는 `--print-report`로 본다). 문구: `No decode expectations for level.sc <sha>; review <dir>/report.json and add it to references/decode-expected.json`
 - 수, 빈 이름, 아틀라스가 하나라도 다르면 다른 키마다 기대값과 실제값을 적어 `DecodeError`를 낸다.
 
 `decode-expected.json`:

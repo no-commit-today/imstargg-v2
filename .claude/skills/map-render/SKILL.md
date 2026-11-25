@@ -59,7 +59,7 @@ INV="$REG/inventory.json"
 
 ## 4. 해독과 기대값
 
-`level.sc`는 버전마다 한 번 해독한다. 결과는 `.assets/map-render-cache/level/{level.sc의 sha256}/`의 `library.json`, `atlas.png`, `report.json`이다. 명령은 그 폴더를 표준 오류로 출력한다.
+`level.sc`는 버전마다 한 번 해독한다. 결과는 `.assets/map-render-cache/level/{level.sc의 sha256}/`의 `library.json`, `atlas.ktx`, `atlas.png`, `report.json`이다. 명령은 그 폴더를 표준 오류로 출력한다.
 
 ```sh
 # 멈추면 LEVEL 에 경로 대신 까닭이 들어간다
@@ -358,7 +358,7 @@ PY
    ```
 
 4. 막히거나 검토로 바뀐 맵을 본다. 바뀐 `Map` 키(`map-key-changed`)와 전용 그림이 기본 그림으로 바뀐 칸(`fallback_regressed`)은 사용자가 받아들이면 `--rebase`로 다시 그린다. 새 기호, 새 모드, 새 합성 방식은 막히거나 모름 원인으로 나온다. 조용히 넘기지 않는다.
-5. 여백을 넘는 그림(`overflow-beyond-format`)이나 형식에 없는 격자 크기가 나오면 멈춘다. 여백을 넘는 그림과 없는 그림(`missing-art`)은 5절의 실데이터 검사에 걸려 그 실행을 하나도 올릴 수 없다. 여백을 바꾸면 그 크기의 맵을 모두 다시 올려야 하므로 따로 승인받는다. 새 값은 다른 파일에 만들어 견준다. 바꿀 때는 `--version`에 지금보다 큰 번호를 준다. 크기가 다른 형식은 더 큰 번호로만 덮어쓴다. 형식 테스트도 함께 본다.
+5. 여백을 넘는 그림(`overflow-beyond-format`)이나 형식에 없는 격자 크기가 나오면 멈춘다. 여백을 넘는 그림과 없는 그림(`missing-art`)은 5절의 실데이터 검사에 걸려 그 실행을 하나도 올릴 수 없다. 여백을 바꾸면 그 크기의 맵을 모두 다시 올려야 하므로 따로 승인받는다. 새 값은 다른 파일에 만들어 견준다. 바꿀 때는 `--version`에 지금 커밋된 번호보다 큰 번호를 준다(아래 예시의 2는 지금이 1일 때다). `--version`을 주지 않으면 `--out` 파일의 번호를 그대로 쓰고(파일이 없으면 1), 파일보다 낮은 번호는 크기가 같아도 거절한다. 크기가 다른 형식은 더 큰 번호로만 덮어쓴다. 형식 테스트도 함께 본다.
 
    ```sh
    python3 -B "$S/scene.py" placeables --data "$DATA" --library "$LEVEL/library.json" --out "$RUNS/placeables.json"
