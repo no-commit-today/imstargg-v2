@@ -94,7 +94,8 @@ class RulesTest(unittest.TestCase):
         # 11. new causes
         new = {"unknown_symbol": ("unknown", "symbol", "그리지 않음"), "unknown_metadata": ("unknown", "map", "무시"),
                "fallback_regressed": ("unknown", "tileSet", None), "edge_unlisted": ("unknown", "side", None),
-               "D_prefixed_other": ("inferred", "tileSet", None)}
+               "D_prefixed_other": ("inferred", "tileSet", None),
+               "conn_missing_suffix": ("unknown", "tileSet", "같은 세트 mid_1")}
         for cause, (grade, unit, candidate) in new.items():
             with self.subTest(cause=cause):
                 self.assertEqual((r[cause]["grade"], r[cause]["tier"], r[cause]["unit"]), (grade, "element", unit))

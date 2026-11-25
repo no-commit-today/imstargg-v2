@@ -879,6 +879,17 @@
       "resolveBy": "D 가 있는 그 세트의 맵 화면",
       "names": [],
       "alternative": null
+    },
+    "conn_missing_suffix": {
+      "label": "이어지는 타일의 빠진 접미어(S·q 등)",
+      "grade": "unknown",
+      "tier": "element",
+      "unit": "tileSet",
+      "candidate": "같은 세트 mid_1",
+      "basis": "세트에 blob 접미어 그림이 없고 이 기호에는 전용 대체 원인이 없음",
+      "resolveBy": "그 세트·기호의 게임 화면",
+      "names": [],
+      "alternative": null
     }
   }
 }

@@ -33,6 +33,7 @@ TERRAIN_CAUSES = frozenset({
     "E_typo_bot1", "edge_unlisted", "D_default", "D_cn_unscreened", "D_prefixed_other", "ob_sea", "ob_tinted",
     "ob_nonisland", "J_enclosed", "LS_zone_map", "LS_zone_colour", "tile3d:w", "tile3d:z", "tile3d:x", "tile3d:v",
     "rope_rule", "track_nonhub", "empty_art", "fallback_regressed", "order_same_row", "checker_pm1", "frame_17x33",
+    "conn_missing_suffix",
 })
 
 CUSTOM = {"w": "speedup_tile", "z": "slowdown_tile", "x": "poison_tile", "v": "damage_tile"}
@@ -461,13 +462,15 @@ class _Builder:
             return []
         own = f"{prefix}{base}_mid_1"
         if own in self.index["names"]:
-            name, how = own, "own"
-            variants = self.vocab(prefix, base).get("mid", [])
-            if len(variants) > 1:
-                self.hit("fence_variant_bot", {"base": base, "use": "mid_1", "variants": variants}, (x, y))
+            name, how, source = own, "own", prefix
         else:
-            name, how = f"{base}_mid_1", "unprefixed" if prefix else "own"
+            name, how, source = f"{base}_mid_1", "unprefixed" if prefix else "own", ""
             self.fallback(x, y, code, prefix, base)
+        variants = self.vocab(source, base).get("mid", [])
+        if len(variants) > 1 and 1 in variants:
+            # Grouped by the drawn art's set, not the cell's: borrowing the same unprefixed art is the same guess,
+            # so one approval covers every set that borrows it.
+            self.hit("fence_variant_bot", {"base": base, "use": "mid_1", "variants": variants}, (x, y), prefix=source)
         return self.item(x, y, code, name, how, "tile")
 
     def rope(self, x, y):
@@ -538,7 +541,10 @@ class _Builder:
         own = not prefix or bool(self.vocab(prefix, base))
         if not own:
             self.fallback(x, y, code, prefix, base)
-        name, found, _ = self.connected(prefix if own else "", base, self.suffix(x, y, code))
+        suffix = self.suffix(x, y, code)
+        name, found, _ = self.connected(prefix if own else "", base, suffix)
+        if found == "mid":
+            self.hit("conn_missing_suffix", {"code": code, "missing": suffix, "use": name}, (x, y))
         for side in self.touched(x, y):
             self.hit("edge_unlisted", SAME, (x, y), group=f"{code}:{SIDES[side]}")
         return self.item(x, y, code, name, self.how(own, found), "conn")
@@ -567,10 +573,14 @@ class _Builder:
             self.hit("fence_missing_mid", {"use": "set-mid"}, (x, y))
             if mid_vs_bot:
                 self.hit("fence_mid_vs_bot", {"base": base, "use": f"mid_{number}"}, (x, y))
-        if found == "exact" and len(vocab[suffix]) > 1:
-            self.hit("fence_variant_bot", {"base": base, "use": f"{suffix}_{number}", "variants": vocab[suffix]}, (x, y))
+        picked = suffix if found == "exact" else "mid" if found == "mid" else None
+        # fence_variant_bot is grouped by the drawn art's set (source), like the general terrain case.
+        if picked is not None and len(vocab[picked]) > 1:
+            self.hit("fence_variant_bot", {"base": base, "use": f"{picked}_{number}", "variants": vocab[picked]},
+                     (x, y), prefix=source)
         elif found == "exact" and code == "N" and source in VARIANT_SETS and suffix in ("topbot", "top", "bot"):
-            self.hit("fence_variant_bot", {"base": base, "use": f"{suffix}_{number}", "against": "bot_3"}, (x, y))
+            self.hit("fence_variant_bot", {"base": base, "use": f"{suffix}_{number}", "against": "bot_3"}, (x, y),
+                     prefix=source)
         if code == "E" and suffix == "bot" and "bot" in vocab and 1 not in vocab["bot"]:
             self.hit("E_typo_bot1", {"missing": "bot_1", "use": name}, (x, y))
         same = self.fence_edges(x, y, code, source, base)

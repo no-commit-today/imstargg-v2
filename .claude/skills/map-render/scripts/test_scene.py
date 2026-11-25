@@ -118,6 +118,19 @@ class TerrainNamesTest(unittest.TestCase):
         self.assertEqual(found["decision"], {"base": "wall1", "use": "mid_1", "variants": [1, 2]})
         self.assertEqual(found["cells"], [[0, 0]])
 
+    def test_borrowed_unprefixed_mid_variants_hit_fence_variant_bot_in_the_default_group(self):
+        result = build(rows=["I"], prefix="p_", names={"indestructible_mid_1", "indestructible_mid_2"})
+        self.assertEqual((name_at(result, 0, 0), result["items"][0]["how"]), ("indestructible_mid_1", "unprefixed"))
+        found = hit(result, "fence_variant_bot")
+        self.assertEqual((found["group"], found["decision"], found["cells"]),
+                         ("default", {"base": "indestructible", "use": "mid_1", "variants": [1, 2]}, [[0, 0]]))
+        own = build(rows=["I"], prefix="", names={"indestructible_mid_1", "indestructible_mid_2"})
+        self.assertEqual(hit(own, "fence_variant_bot")["fingerprint"], found["fingerprint"])
+        fence = build(rows=BOX, prefix="p_", names={"fence_tile_bot_1", "fence_tile_bot_2", "fence_tile_mid_1"})
+        self.assertEqual(name_at(fence, 2, 2), "fence_tile_bot_1")
+        self.assertEqual((hit(fence, "fence_variant_bot")["group"], hit(fence, "fence_variant_bot")["cells"]),
+                         ("default", [[2, 2]]))
+
     def test_a_chosen_name_missing_from_the_library_blocks(self):
         result = build(rows=[".M"], prefix="", names=set())
         self.assertEqual(result["items"], [])
@@ -277,6 +290,20 @@ class FenceTest(unittest.TestCase):
         result = build(rows=["E"], prefix="", names={"fence_tile_mid_1"})
         self.assertEqual(name_at(result, 0, 0), "fence_tile_mid_1")
         self.assertEqual(hit(result, "E_default_noart", "default")["cells"], [[0, 0]])
+
+    def test_missing_snow_suffix_hits_conn_missing_suffix(self):
+        result = build(rows=["...", ".S.", "..."], prefix="", names={"snow_tile_mid_1"})
+        self.assertEqual([(i["name"], i["how"]) for i in result["items"]], [("snow_tile_mid_1", "set-mid")])
+        found = hit(result, "conn_missing_suffix", "default")
+        self.assertEqual((found["decision"], found["cells"]),
+                         ({"code": "S", "missing": "single", "use": "snow_tile_mid_1"}, [[1, 1]]))
+        borrowed = build(rows=["...", ".q.", "..."], prefix="p_", names={"ice_tile_mid_1"})
+        self.assertEqual(hit(borrowed, "conn_missing_suffix", "p_")["decision"],
+                         {"code": "q", "missing": "single", "use": "ice_tile_mid_1"})
+        present = build(rows=["...", ".S.", "..."], prefix="", names={"snow_tile_mid_1", "snow_tile_single_1"})
+        self.assertNotIn("conn_missing_suffix", {h["cause"] for h in present["hits"]})
+        fences = build(rows=["....", ".NN.", "...."], prefix="p_", names={"p_fence_tile_mid_1", "p_fence_tile_leftend_1"})
+        self.assertNotIn("conn_missing_suffix", {h["cause"] for h in fences["hits"]})
 
     def test_snow_and_ice_record_the_edges_they_touch(self):
         result = build(rows=["S.", ".."], prefix="", names=every("", "snow_tile"))
@@ -626,7 +653,7 @@ class HitsAndIndexTest(unittest.TestCase):
             dict(rows=["wzxv" + "." * 13], names={"speedup_tile", "slowdown_tile", "poison_tile", "damage_tile"}),
             dict(rows=["bb"], names={"default_track_straight", "default_track_corner"}),
             dict(rows=["ÈM"], prefix="p_", names={"p_wall1_mid_1", "p_wall1_mid_2"}, empty={"p_wall1_mid_1"}),
-            dict(rows=["S"], names={"snow_tile_mid_1"}),
+            dict(rows=["S..", "...", "..."], names={"snow_tile_mid_1"}),
             dict(rows=["M"], prefix="p_", names={"wall1_mid_1"},
                  previous=build(rows=["M"], prefix="p_", names={"p_wall1_mid_1"})),
         ]
