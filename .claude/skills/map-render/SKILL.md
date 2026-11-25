@@ -1,103 +1,334 @@
 ---
 name: map-render
-description: 브롤스타즈 맵을 게임 격자 또는 사용자가 제공한 스크린샷에서 판독해 자체 SVG 타일로 그린 WebP를 제작한다. 서비스 맵 이미지 생성·갱신, 새 모드·타일 확인, 시즌 테마와 기능 변경 구분, 누락 지도의 검토에 사용한다.
+description: 브롤스타즈 맵 이미지를 게임 데이터의 배치·테마와 게임의 타일 그림으로 그려 WebP로 만든다. 서비스 맵 이미지 생성·갱신, 새 이벤트와 새 게임 버전의 맵, 추정해서 그린 요소의 검토와 승인, 게임 화면과의 대조, 운영 이미지 교체와 되돌리기에 사용한다.
 ---
 
 # 브롤스타즈 맵 제작
 
-이벤트 ID로 배치를 읽고 자체 SVG로 게임 화면과 가까운 WebP를 만든다. 충돌·은신·득점 위치는 게임 데이터에서 읽는다. 수풀의 층, 벽의 앞면, 목표물의 크기와 기준점은 [근거의 순서](references/sources.md)대로 확인한다. 이름이나 참고 PNG가 필요하면 `asset-collect`를 사용한다.
+## 1. 개요
 
-지형은 `scripts/materials.cjs`, 스폰·목표물·골문은 `scripts/tiles.cjs`에서 그린다. 일반 맵은 칸당 32px, 큰 맵은 긴 쪽 최대 1600px다. 상자·수풀·금고·점프대·골문은 여러 칸에 걸쳐 보일 수 있다. 경기 구역은 맵의 첫 칸부터 마지막 칸까지 출력한다. 가장자리와 이어진 보이지 않는 벽(J)은 경기장 밖이다. 너비가 21칸 이하인 맵은 경기장 밖을 투명으로 두므로 결과 WebP에 투명 영역이 있을 수 있고, 더 넓은 맵은 고정 파랑(`#1f97df`)으로 칠한다. 통째로 빈 가장자리 줄은 자른다(자른 범위는 매니페스트의 `crop`에 남는다. 위쪽을 잘랐으면 첫 줄의 솟은 타일이 잘리지 않도록 칸 크기의 절반만큼 위 여백 `crop.headroom`을 더해 출력하며, 이미지 높이는 `crop.height`×칸 크기에 이 값을 더한 값이다). 가장자리와 이어지지 않은 J와 물(V)은 지면과 같게 표시한다. 섬 맵의 바다는 장식 칸의 네모와 그림 가장자리의 둑 없이 물로 이어서 그린다. 확인된 일반 경기장에서는 골문 그림과 연결된 부활 지점을 중복 표시하지 않는다. 실제 충돌 칸과 부활 좌표는 `layouts/{id}.json`에서 확인한다.
+이벤트 ID로 게임 데이터의 배치와 테마를 찾고, 게임의 타일 그림(`level.sc`)을 게임 미리보기와 같은 방식으로 합성해 무손실 WebP를 만든다. 배치·테마·그림은 모두 한 버전의 게임 데이터에서 온다. 데이터의 출처와 형식은 [sources.md](references/sources.md)에 있다.
 
-발판이 벽이나 수풀 옆에 있으면 앵커 좌표와 그림이 걸친 이웃 칸을 함께 확인한다. 점프대·텔레포터·회복 발판은 바닥 그림자 위에 놓이며 앞줄 지형이 그 위를 가린다. 파워 큐브 상자는 선 줄에 따라 뒷줄 수풀을 가리고 앞줄 수풀에 가려진다. 핫존 점령 원과 팀 스폰은 지형 위의 표식으로 표시한다.
+- 한 칸은 20px이다. 격자 크기마다 여백이 정해져 있어 같은 크기의 맵은 이미지 크기와 경기장 위치가 같다. 21×33은 541×781이고 경기장은 왼쪽 위 (61, 63)에서 420×660이다. 값은 `references/output-format.json`에 있다.
+- 경기장 밖과 여백은 투명하다. 섬 맵의 바다는 불투명하다. 경기장 밖에 걸친 그림자가 있어 이미지의 투명도는 경기장 윤곽이 아니다.
+- 데이터에 없는 것(그림을 놓는 자리, 이어지는 타일의 모양, 그리는 순서)은 규칙으로 정했다. 규칙마다 근거의 등급이 있고 `references/rules.json`에 적혀 있다. 근거가 없는 규칙에 걸린 맵은 사용자가 승인하기 전에는 올리지 못한다.
+- 게임 데이터에 아직 없는 이벤트는 그리지 않는다. 데이터가 나올 때까지 그림 없이 둔다.
+- 게임 그림, 해독 결과, 게임 화면, 그린 이미지는 커밋하지 않는다. 메인 체크아웃의 `.assets/`에 두고, 커밋하는 것은 숫자·이름·규칙·승인뿐이다.
 
-## 게임 데이터에서 제작
-
-저장소 루트에서 실행한다. Python 3.11 이상과 Node.js, sharp가 필요하다. 이 저장소에서는 관리자 프론트엔드에 설치된 sharp를 사용할 수 있다. 아래 예시는 조사 때 확인한 게임 버전으로 맵 하나를 재현한다.
-
-```sh
-skill=.claude/skills/map-render/scripts
-study=.assets/2026-11-23-map-render-study
-python3 -B "$skill/make_maps.py" \
-  --inventory "$study/inventory.json" \
-  --data "$study/game-data-70.648" --provenance "$study/provenance.json" \
-  --checks .assets/2026-11-23-map-depth-review/render-checks.json \
-  --id 15000007 --out .assets/map-render-15000007
-```
-
-`--id`를 반복하면 여러 맵을 선택할 수 있다. 생략하면 인벤토리 전체를 처리한다. 인벤토리는 서비스에 등록된 이벤트 목록을 사용한다. 최소 형식은 `[{"id":15000007,"modeId":0,"mapName":"Hard Rock Mine"}]`이다. `modeId`는 서비스의 숫자 ID다. 맵 이름이 같아도 이벤트 ID가 다르면 별개로 처리한다.
-
-외형은 최신 게임 데이터에 적힌 그 맵의 테마(`environment`)와 그 테마의 타일 세트로 정한다. 테마가 바뀌면 그림도 바뀐다. 레이아웃의 `themeArt`에 있는 미리보기 바닥색이 바닥의 두 색을 정한다. 참고 PNG는 외형을 고르는 데 쓰지 않으며 `--references` 옵션과 작업 파일의 `reference` 칸은 없다(`reference` 칸이 있으면 오류다). 타일 세트 그림이 없으면 `missing-tile-art`로 검토 상태가 된다. 스크린샷으로만 읽은 맵은 `screenshot-only`로 검토 상태가 된다. `--checks`에 기록하는 독립 출처 검증은 별도로 적용한다.
-
-## 외형 변경 검증
-
-이전판과 개선판의 배치가 같은지 확인한 뒤, 일반 참고 PNG의 바깥 한 칸을 제외하고 비교한다. 아래 명령은 정렬을 확인한 맵의 RGB 평균 절대 오차와 타일별 밝기 SSIM을 계산하며, 벽·수풀·목표물 안쪽의 오차도 따로 낸다. 점수가 낮은 맵은 버전·범퍼·트랙·모드 목표물처럼 차이를 만든 셀을 확대해 본다. 공개 참고본이 더 오래된 것으로 확인된 이벤트는 `--exclude`로 지정한다.
+리포 루트에서 실행한다. 아래 명령은 이 변수들을 쓴다. 워크트리에서도 메인 체크아웃의 `.assets`를 가리킨다.
 
 ```sh
-node .claude/skills/map-render/scripts/compare.cjs \
-  --baseline .assets/2026-11-23-map-render-v2 --candidate .assets/2026-11-23-map-render-v3 \
-  --reference .assets/2026-11-23-map-render-references --exclude 15001229 --out /tmp/map-scores.json
+S=.claude/skills/map-render/scripts
+REFS=.claude/skills/map-render/references
+ASSETS="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.assets"
+RUNS="$ASSETS/map-render-runs"
 ```
 
-참고 PNG와의 점수는 판정 기준이 아니고 이전판과 개선판을 견줄 때만 쓴다. 참고본과 역할이 다른 표식은 게임 데이터와 실제 경기 자료를 우선한다. 아레나 포탑·본진과 페인트 브롤의 공이 대표적인 사례다.
+## 2. 환경 점검
 
-연구 폴더가 없는 환경에서는 공개된 CSV 버전과 그 버전을 포함한 커밋을 고른다. 스크립트가 6개 표와 출처·SHA-256을 담은 `provenance.json`을 같은 폴더에 저장한다. `--data`에 그 폴더를, `--provenance`에 해당 파일을 전달한다. 새 패치의 작업이면 최신 공개판이 대상 이벤트의 실제 배치와 맞는지 확인한다.
+Python 3.14 이상, macOS의 `sips`, Node.js, sharp가 있어야 한다. sharp는 `imstargg-admin-frontend/node_modules`의 것을 쓴다. 워크트리에 그 폴더가 없으면 메인 체크아웃의 것을 링크한다. 다른 도구는 받거나 실행하지 않는다.
 
 ```sh
-python3 -B .claude/skills/map-render/scripts/get_data.py \
-  --version 70.648 --commit 437af4bf141583719a77f4fc83d8763154191484 \
-  --out .assets/game-data-70.648
+(cd "$S" && python3 -B -c 'import environment; print(environment.check_environment())')
 ```
 
-## 타일 세트를 그리거나 고칠 때
+빠진 것이 있으면 한 번에 모두 알려 준다. `make_maps.py`도 시작할 때 같은 점검을 하고 버전을 매니페스트에 적는다. 디스크도 본다. 716개를 한 번 그린 폴더가 약 331MB다.
 
-타일 세트의 요소를 그리거나 고치기 전에 시험판을 만든다. 시험판은 모든 지형 기호를 하나씩 따로, 앞뒤로 겹친 쌍과 3×3 덩어리로 놓은 작은 레이아웃이다. 렌더하고 근거 그림과 나란히 놓고 요소마다 본다. 근거의 순서는 [참고 출처](references/sources.md)를 따른다. 시험판에는 그림이 확인되지 않은 기호가 들어 있어 `missing-tile-art`가 나오지만 그대로 그려진다.
+## 3. 데이터 받기
+
+**게임 데이터.** 공개 리포의 커밋 하나를 고정해 받는다. 저장 자리는 `.assets/map-render-data/{버전}-{커밋 앞 7자}/`이고 명령이 그 경로를 출력한다. 화면 대조가 이 자리에서 찾으므로 `--out`으로 바꾸지 않는다. 있는 폴더에는 다시 받지 않는다.
 
 ```sh
-python3 -B .claude/skills/map-render/scripts/board.py --tile-set hub_ --environment Hub --floor 158,85,113 \
-  --out .assets/board-hub/board.json
-echo '[{"layout":".assets/board-hub/board.json","output":".assets/board-hub/board.webp"}]' > .assets/board-hub/jobs.json
-node .claude/skills/map-render/scripts/render.cjs .assets/board-hub/jobs.json
+python3 -B "$S/get_data.py" --version 70.648 --commit 437af4bf141583719a77f4fc83d8763154191484
+DATA="$ASSETS/map-render-data/70.648-437af4b"
 ```
 
-`--tile-set`은 `location_themes.csv`의 `TileSetPrefix`(기본 타일 세트는 빈 값), `--environment`는 `LocationTheme`, `--floor`는 같은 표의 미리보기 바닥색이다. 요소를 근거에 맞게 그렸으면 `scripts/tilesets.cjs`의 그 타일 세트 `unverified`에서 그 기호를 지운다.
+**등록된 이벤트 목록과 운영 이미지.** 운영 프로필(`prod`)로 띄운 `core-admin`에서 받는다. 관리자를 띄우는 일은 사용자가 한다. GET만 보낸다. 운영의 것인지는 `registered.json`의 `imageUrl`이 `https://cdn.imstargg.com/`으로 시작하는지로 본다.
 
-## 확인이 필요한 입력
+```sh
+REG="$ASSETS/2026-11-26-map-live"   # 받을 때마다 새 폴더
+python3 -B "$S/registered.py" --out "$REG" --data "$DATA"
+INV="$REG/inventory.json"
+```
 
-- **새 모드 또는 새 기호.** `layouts/{id}.json`의 좌표·원문 문자와 추가 좌표 정보를 본다. 왼쪽 위가 (0,0)이다. 목표물인지, 경기 중에만 생기는 아이템인지, 지형인지 실제 화면·모드 설명과 대조한다. 새 기능이 확인되면 판독 규칙과 SVG 기호를 함께 추가하고 해당 모드의 맵을 다시 그린다.
-- **환경·계절 변경.** 이전 버전과 격자, 목표물, 좌표 정보, 타일의 기능을 비교한다. 외형만 바뀌면 새 테마의 타일 세트 그림으로 다시 그리고, 그 그림이 없으면 `missing-tile-art`로 검토한다. 같은 격자를 공유하는 솔로·듀오·트리오 쇼다운은 각각 사용할 스폰 위치가 다를 수 있다.
-- **비주류·이벤트 모드.** 맵 ID와 버전을 특정하고 Brawlify 이외의 독립 출처에서 지형과 목표물을 확인한다. BrawlAPI의 Brawlify 이미지 주소나 그 이미지의 전재는 하나의 출처다. 확인 범위와 충돌을 `--checks`에 기록한다. [근거 파일 형식](references/sources.md)
-- **CSV 누락·이미지와 충돌.** 사용자가 제공한 게임 화면이나 이용 가능한 참고 이미지를 보정한 뒤 `--screenshots <폴더>`를 준다. CSV도 있으면 같은 이벤트의 지형·오브젝트와 대조한다. CSV가 없으면 이미지 판독 결과로 검토본을 만든다. [스크린샷 보정 방법](references/screenshot.md)
+- `inventory.json`은 `[{"id": 15000007, "modeId": 0, "mapName": "Hard Rock Mine"}, …]`이고, `registered.json`과 `event/map/{id}.webp`는 지금 운영 이미지다. 이름이 없는 이벤트는 목록에 없다.
+- `--data`를 꼭 준다. 관리자 API는 모드를 이름으로만 알려 주는데 BRAWL HOCKEY, SAMURAI SMASH, SHADOW SMASH는 두 모드가 같은 이름을 쓴다. 게임 데이터가 있어야 어느 모드인지 정해진다.
+- 모드를 정하지 못했거나 모드가 없는 이벤트는 `modeId`가 null이고 id를 알려 준다. null인 행이 하나라도 있으면 `make_maps.py`는 전체를 거절한다(`--id`로 다른 맵을 골라도 같다). 목록의 사본에서 그 행을 빼고 그린 뒤 사용자에게 알린다. 모드를 짐작해 채우지 않는다.
+- 받지 못한 이미지가 있으면 id를 알리고 종료 코드 2로 끝난다. 그 폴더로는 검토 페이지를 만들 수 없다. 다시 받는다.
 
-## 결과 읽기
+## 4. 해독과 기대값
+
+`level.sc`는 버전마다 한 번 해독한다. 결과는 `.assets/map-render-cache/level/{level.sc의 sha256}/`의 `library.json`, `atlas.png`, `report.json`이다. 명령은 그 폴더를 표준 오류로 출력한다.
+
+```sh
+LEVEL="$(python3 -B "$S/decode_level.py" "$DATA/level.sc" 2>&1)"; echo "$LEVEL"   # 멈추면 까닭이 들어간다
+```
+
+해독한 수, 아틀라스의 화소 해시, 빈 이름 목록이 `references/decode-expected.json`과 다르면 멈추고 다른 값을 적는다. 같은 파일인데 다르면 해독기나 `sips`가 바뀐 것이다. 기대값을 고치지 말고 까닭을 찾는다.
+
+새 버전이면 기대값이 없어 멈춘다. 이때는 다음 순서로 한다.
+
+1. `python3 -B "$S/decode_level.py" "$DATA/level.sc" --print-report`로 보고서를 본다.
+2. 앞 버전의 값과 견준다. 빈 이름이 늘었으면 그 이름을 쓰는 테마가 있는지 본다. 모르는 형식이라고 멈추면 기대값으로 넘기지 말고 해독기를 고친다.
+3. `decode-expected.json`에 `sha256`을 키로 `gameVersion`, `counts`, `emptyNames`, `atlas`를 더해 커밋한다. 앞 버전의 항목은 지우지 않는다. 화면 대조가 옛 버전의 데이터로도 그린다.
+4. 다시 해독해 통과하는지 본다.
+
+## 5. 그리기
+
+```sh
+python3 -B "$S/make_maps.py" --inventory "$INV" --data "$DATA" --out "$RUNS/2026-11-26-full"
+```
+
+| 선택 | 뜻 |
+|---|---|
+| `--id ID` | 그 이벤트만 그린다(여러 번 줄 수 있다). 목록에 있는 id여야 한다. 활성 이벤트 장면은 만들지 않는다 |
+| `--previous MANIFEST` | 앞 실행과 견준다. 마지막으로 받아들인(달라진 맵을 사용자가 훑어본) **전체** 실행의 `manifest.json`을 준다. `--id` 실행을 주면 나머지 맵이 새 맵으로 시작해 바뀐 것을 놓친다 |
+| `--diff-threshold N` | `--previous`와 꼭 함께 준다. 칸의 평균 차이(0~255)가 이 값을 넘으면 바뀐 맵이다 |
+| `--rebase ID` | 이 맵의 지금 모습을 받아들여 앞 기준과 견주지 않는다(여러 번 줄 수 있다). 데이터의 `Map` 키가 바뀌어 막혔거나 전용 그림이 기본 그림으로 바뀐 맵에만, 사용자가 받아들인 뒤 쓴다. `--previous`가 있어야 하고 이번 실행의 id여야 한다 |
+| `--skip-regression` | 게임 화면과 견주지 않는다. 이 실행의 맵은 올릴 수 없다 |
+
+`--out`은 새 폴더다. 같은 내용이면 다시 돌려도 되지만, 다른 내용이 있으면 덮지 않고 멈춘다.
+
+종료 코드 0은 실데이터 검사와 화면 대조가 통과했거나 화면 대조를 건너뛰었다는 뜻이다. 맵이 모두 준비됐다는 뜻이 아니다. 1은 검사가 실패했거나(실행 폴더는 남는다) 입력이 잘못됐다는 뜻이다(폴더가 없다). 표준 출력 한 줄에 상태별 수가 나온다.
+
+| 상태 | 뜻 | 다음 |
+|---|---|---|
+| `ready` | 막는 원인이 없거나 모두 승인됨 | 업로드할 수 있다 |
+| `review` | 승인되지 않은 막는 원인이 있음 | 6절 |
+| `blocked` | 승인으로 풀 수 없음. 그림이 없다. 까닭은 항목의 `blocked` | 아래 |
+| `waiting-data` | 등록됐지만 이 버전의 데이터에 없음 | 다음 버전을 기다린다 |
+
+`blocked`의 까닭은 서비스와 데이터의 모드·맵 이름이 다름(`mode-mismatch`, `map-name-mismatch`), 모르는 모드(`unknown-mode`), 타일의 기능이 바뀜(`changed-tile`), 앞 기준과 `Map` 키가 다름(`map-key-changed`), 없는 그림(`missing-art`), 여백을 넘는 그림(`overflow-beyond-format`), 그리지 못하는 글상자(`text-field`), 깨진 입력(`input-error`), 렌더 오류(`render-error`. 형식에 없는 격자 크기도 여기에 든다), 물려받을 앞 이미지가 없음(`kept-image-missing`)이다. 서비스 등록이 틀렸는지, 데이터가 바뀌었는지 먼저 가린다.
+
+실행 폴더의 모양은 다음과 같다.
 
 | 경로 | 내용 |
 |---|---|
-| `event/map/{id}.webp` | 적용된 판독·검증 기준을 통과한 배포 후보 |
-| `review/event/map/{id}.webp` | 미확인 요소, 출처 충돌 또는 추가 확인이 필요한 지도 |
-| `layouts/{id}.json` | 원본 격자, 문자별 지형, 목표물 좌표, 모드와 환경, 개별 검토 근거 |
-| `manifest.json` | 대상별 상태, 이미지 경로와 크기·해시, 이슈, 원본 데이터 버전 |
+| `manifest.json` | 맵마다 상태·원인·이미지 정보, 원인 묶음, 두 검사의 결과, 데이터·규칙·승인의 해시 |
+| `event/map/{id}.webp` | `ready` 이미지 |
+| `review/event/map/{id}.webp` | `review` 이미지 |
+| `kept/event/map/{id}.webp` | 데이터에 없는 맵과, 행·그림이 사라져 그릴 수 없는 비활성 맵의 앞 이미지(요약의 `kept`) |
+| `scenes/{id}.json` | 그린 이름·자리·순서와 걸린 원인 |
+| `alternatives/{원인}/{id}.json` | 후보 대신 고를 수 있던 방법으로 만든 장면 |
+| `baseline/{id}.json` | 다음 실행이 견줄 장면. `ready`가 아닌 맵은 앞 실행에서 받아들인 장면을 이어받는다 |
+| `active-scenes/{id}.json` | 등록 여부와 상관없이 활성인 모든 이벤트의 장면(전체 실행에만) |
+| `screen-scenes/{버전}/{id}.json` | 게임 화면이 있는 맵의 장면 |
 
-인계할 때 후보·검토·입력 누락·오류 개수를 각각 보고한다. 주요 모드와 새 모드에서 WebP를 열어 방향, 장애물 무늬와 목표물 위치를 확인한다. 근거의 범위도 함께 알린다. 기존 폴더와 내용이 같은 재실행은 허용된다. 입력이나 판독 결과가 바뀌면 새 `--out`으로 만들고 매니페스트를 대조한다.
+**폴더 정리.** 전체 실행은 몇 분 걸리고 폴더 하나가 약 331MB다. 다음 실행이 `--previous`로 쓸 마지막 전체 실행은 남긴다(그 안의 그림과 장면을 읽는다). 다른 실행 폴더는 사용자에게 묻고 지운다.
 
-## 관리자 API로 등록
-
-사용자가 등록을 요청하면 `manifest.json`에서 해당 이벤트의 `status`가 `ready`인지 확인하고 `file`에 적힌 자체 제작 WebP를 사용한다. 실행 중인 `core-admin`의 프로필이 대상 DB와 스토리지를 결정한다. 예를 들어 저장소 루트에서 레이어 케이크 한 장을 등록하는 요청은 다음과 같다.
+**시험판.** 테마 하나의 요소를 한 장으로 보려면 시험판을 그린다. 지형 기호를 하나씩, 앞뒤로 겹쳐서, 3×3 덩어리로 놓은 21×33 판이다. 등록하지 않는다. 막힌 까닭이 있으면 적고 종료 코드 1로 끝난다(막힌 요소를 뺀 그림은 남는다). 섬 테마의 바다는 나오지 않는다.
 
 ```sh
-curl --fail --request PUT \
-  --form 'file=@.assets/2026-11-23-map-render-v4/event/map/15000082.webp;type=image/webp' \
-  http://localhost:8080/events/15000082/image
+python3 -B "$S/board.py" --data "$DATA" --level "$LEVEL" --theme Hub \
+  --out "$RUNS/board-hub/scene.json" --webp "$RUNS/board-hub/board.webp"
 ```
 
-등록 후에는 `GET /images?type=BATTLE_EVENT_MAP`의 `imageUrl`로 저장 결과를 확인한다. `GET /images/unregistered?type=BATTLE_EVENT_MAP`은 이미지가 필요한 이벤트 ID를 반환한다. 같은 이벤트에 다시 PUT하면 기존 이미지가 교체된다.
+### 아직 등록되지 않은 새 이벤트
 
-### 묶음 교체
+1. 행을 만든다. `id`·`modeId`·영어 이름은 게임 데이터에서 온다. 한국어 이름은 같은 커밋의 `{버전}/localization/kr.csv`에서 그 이벤트의 `TID`로 찾는다([sources.md](references/sources.md)). 이름을 번역해서 채우지 않는다.
 
-여러 맵을 한꺼번에 바꿀 때는 아래 순서를 따른다. 모든 스크립트는 `scripts/`에 있다.
+   ```sh
+   (cd "$S" && python3 -B -c 'import json, sys; from pathlib import Path; from layout import GameData; from scene import event_from_data; data = GameData(Path(sys.argv[1])); print(json.dumps([event_from_data(data, int(i)) for i in sys.argv[2:]], ensure_ascii=False, indent=1))' "$DATA" 15001394 15000997)
+   ```
 
-1. `python3 registered.py --admin http://localhost:8080 --out REG` — 등록된 이벤트 목록(`inventory.json`)과 운영 이미지(`event/map/{id}.webp`, `registered.json`)를 받는다. GET만 보낸다.
-2. 인벤토리로 전체를 다시 만든다(`make_maps.py`).
-3. `node review_sheets.cjs --candidate OUT --registered REG [--screens DIR] [--previous OLD/manifest.json] --out REVIEW` — 달라진 맵만 타일 세트별 비교본(`REVIEW/sheets/`, 기본 타일 세트는 `default-n.png`)과 `changes.json`으로 만든다. 왼쪽부터 운영 이미지, 새 그림, 게임 화면이며 검토 상태인 맵은 새 그림에 빨간 테두리가 있다. 렌더에 실패한 맵(`error`, `missing`)은 비교본에 없고 `changes.json`의 `failed`에 id와 상태로 남는다. 그림이 없는 타일 세트나 근거 없는 요소를 쓰는 맵(`missing-tile-art`)은 `REVIEW/sheets/no-art/`에 따로 모이고, 승인 목록에 넣어도 `upload_maps.py`가 거부한다. 새 게임 데이터를 받았을 때는 이전 매니페스트를 `--previous`로 주면 테마가 바뀐 맵이 `theme-changes.json`에 `{id, from, to}`로 남으니 그 맵부터 본다.
-4. 비교본을 사용자에게 보여 주고, 사용자가 승인한 id만 한 줄에 하나씩 파일에 적는다. 사용자가 승인하지 않은 id는 올리지 않는다.
-5. `python3 upload_maps.py --manifest OUT/manifest.json --approved IDS.txt --dry-run`으로 계획을 확인한 뒤 `--dry-run`을 빼고 올린다. 맵마다 `PUT /events/{id}/image`를 보내고 CDN에서 다시 받아 sha256을 견주며, 하나라도 실패하면 나머지를 계속 처리한 뒤 실패한 id를 적고 종료 코드 2로 끝난다. 연결된 `core-admin`은 운영 스토리지를 바꾼다. 기존 이미지를 교체한 직후의 해시 불일치는 CDN 캐시 지연일 수 있다. 실패한 id만 승인 목록에 남겨 도구를 다시 돌리면 그 맵을 다시 올린 뒤 검사한다.
+2. 등록 목록의 사본에 그 행들을 더한 `inventory.json`을 만들고 그린다. 처음 볼 때는 `--id`로 그 이벤트만 그려도 된다.
+3. 6절대로 검토한다. 갤러리 맨 앞의 "등록 전 이벤트"에 나온다.
+4. 사용자가 시키면 `core-admin`에 이벤트를 등록한다(관리자 화면의 이벤트 관리에서 해도 된다): `POST /events`, 본문 `{"brawlStarsId": …, "modeId": …, "mapName": "영어 이름", "mapNames": {"KOREAN": "…", "ENGLISH": "…"}}`. 먼저 `GET /event-modes`에 그 모드가 있는지 본다. 없는 모드의 id를 보내면 모드 없는 이벤트로 저장된다.
+5. 8절로 이미지를 올린다. 등록되지 않은 id는 업로드가 거절한다.
+
+게임에 나온 이벤트만 등록하고 올린다.
+
+## 6. 원인 검토와 승인
+
+맵을 그릴 때 규칙이 이름이나 자리를 정한 칸이 있으면 그 규칙이 원인으로 걸린다. 고를 수 있는 그림이 모두 같은 울타리·변형은 걸리지 않는다. 막는지는 등급과 층이 정한다.
+
+| 등급 | 뜻 | 요소 원인 | 전역 원인 |
+|---|---|---|---|
+| 확인 | 그 세트·모드의 게임 화면으로 맞춤 | 막지 않음 | 막지 않음 |
+| 추론 | 근거가 있지만 범위가 좁음 | 막지 않음 | 승인 필요 |
+| 추론(화면 없음) | 화면 근거가 하나도 없음 | 승인 필요 | 승인 필요 |
+| 모름 | 근거 없음. 규칙 표의 후보(승인 전까지 그리는 방법)로 그림 | 승인 필요 | 승인 필요 |
+
+전역 원인은 렌더러 전체의 규칙이라 걸린 맵이 많고, 사소한 것(`minor`)은 적기만 하고 막지 않는다.
+
+```sh
+node "$S/review_sheets.cjs" --run "$RUNS/2026-11-26-full" --registered "$REG" \
+  --out "$RUNS/2026-11-26-full-review" --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png"
+```
+
+| 선택 | 뜻 |
+|---|---|
+| `--changed-only` | `--previous`로 그린 실행에서 바뀐 맵과 앞 그림이 없는 맵만 보인다 |
+| `--no-full` | 원본 이미지의 사본(`full/`)과 링크를 뺀다. 페이지가 작아진다 |
+| `--screens FILE` | 화면 목록. 안 주면 `references/screens.json` |
+| `--assets DIR` | 화면 파일이 있는 자리. 안 주면 메인 체크아웃의 `.assets` |
+
+`--out`은 빈 폴더여야 한다. 나오는 것은 `index.html`(인터넷 없이 열린다), `img/`, `full/`, `approvals-draft.json`, `screenshot-requests.json`(다음에 찍으면 좋은 게임 화면), `summary.json`이다. 페이지 머리에 규칙이나 승인 파일이 실행 뒤에 바뀌었다고 나오면 다시 그린다.
+
+1. 페이지를 먼저 직접 열어 본다. 화면 대조 절과, 타일 세트마다 맵 하나를 본다.
+2. 사용자에게 페이지를 보인다. 순서는 전역 원인, 원인 묶음, 화면 대조, 갤러리, 막힌 맵, 촬영 요청이다. 카드는 후보 그림과 대안 그림을 나란히 보이고, "이것만"은 이 카드만 승인하면 풀리는 맵의 수다.
+3. 사용자가 승인한 카드의 항목을 `approvals-draft.json`에서 `references/approvals.json`의 `approvals`로 옮긴다. `approvedOn`의 null을 승인한 날짜 `"YYYY-MM-DD"`로 바꾸고 다른 값은 고치지 않는다. 지문이 결정과 맞지 않으면 읽을 때 거절된다. 기호를 그리지 않는 카드는 기호마다 항목이 있어 한 카드에 지문이 여럿이다. 카드를 승인했으면 그 원인과 묶음의 항목을 모두 옮긴다.
+4. 파일을 확인하고 커밋한다.
+
+   ```sh
+   (cd "$S" && python3 -B -c 'from approvals import load_approvals; print(len(load_approvals()[0]))')
+   ```
+
+5. 새 `--out`으로 다시 그린다. 실행은 그릴 때 쓴 승인 파일의 해시를 적어 두고, 업로드는 그것이 커밋된 파일(이 스킬이 있는 체크아웃의 HEAD)과 같을 때만 된다.
+
+승인 키는 원인, 묶음(세트·모드·변 등), 지문(고른 이름·자리 같은 결정 값의 해시)이다. 버전이 바뀌어도 지문이 같으면 승인이 이어진다. 그리는 방법이 바뀌면 지문이 바뀌어 승인이 풀린다. 처음 보는 세트나 모드는 같은 원인이라도 승인되지 않은 것으로 시작한다. 사용자가 후보를 받아들이지 않으면 규칙(`scene.py`, `rules.json`)을 고친다.
+
+## 7. 게임 화면이 왔을 때
+
+사용자가 준 화면만 쓴다. 어떤 화면이 도움이 되는지는 검토 페이지의 촬영 요청에 있다. 옛 버전의 데이터와 화면은 지우지 않는다. 다시 얻을 수 없고 화면 대조가 계속 쓴다. 리포 밖에도 백업한다([sources.md](references/sources.md)의 보관 원칙).
+
+**1단계. 화면 정보를 적는다.** 파일을 `.assets/` 아래에 두고 `references/screens.json`에 항목을 더한다. 번호는 겹치지 않게 준다.
+
+```json
+{"screen": 28, "file": "2026-12-01-screens/28.png", "sha256": "…", "capturedOn": "2026-12-01",
+ "gameVersion": "71.1", "resolution": [2556, 1179], "lossless": true,
+ "data": {"version": "71.1", "commit": "40자리 커밋"}, "event": 15000000,
+ "calib": {"ox": 591.6, "oy": 268.2, "px": 23.2, "py": 23.2}, "baseline": null}
+```
+
+`file`은 `.assets` 기준 경로, `gameVersion`은 설정 화면의 버전이다. 무손실 PNG가 아니면 `lossless`를 false로 적고 보조로만 본다. `calib`는 (0, 0) 칸의 왼쪽 위 화소와 한 칸의 화소 수다. `event`와 `calib`는 2단계에서 채운다. 그 게임 버전의 공개 데이터가 아직 없으면 `data`·`event`·`calib`를 null로 두고 3단계처럼 보류한다.
+
+**2단계. 이벤트를 맞춘다.** 맵 이름만으로는 이름과 테마가 같은 다른 행을 가를 수 없다. `DATA`와 `LEVEL`은 화면의 게임 버전의 것이다. 먼저 화면의 맵 이름으로 후보 이벤트 하나를 골라 그 장면을 만들고(`--id`), `match`로 다른 격자가 더 맞지 않는지 본다.
+
+```sh
+mkdir -p "$RUNS/screen-28"
+python3 -B "$S/scene.py" scene --data "$DATA" --library "$LEVEL/library.json" --id 15000000 --out "$RUNS/screen-28/15000000.json"
+node "$S/screens.cjs" calibrate --screen 2026-12-01-screens/28.png --scene "$RUNS/screen-28/15000000.json" --library "$LEVEL/library.json" > "$RUNS/screen-28/calib.json"
+python3 -B "$S/layout.py" grids --data "$DATA" --out "$RUNS/screen-28/grids.json"
+node "$S/screens.cjs" match --screen 2026-12-01-screens/28.png --grids "$RUNS/screen-28/grids.json" \
+  --calib "$RUNS/screen-28/calib.json" --w 21 --h 33 --bg 68,70,154
+```
+
+- `calibrate`는 점수가 무손실 1, 손실(`--lossy`) 5를 넘으면 값을 출력하고도 종료 코드 1로 끝난다. 그 값은 쓰지 않는다. 섬 맵과 손실 화면은 스스로 맞지 않을 수 있다. 같은 해상도·같은 격자 크기의 화면이 `screens.json`에 있으면 그 `calib`를 쓴다(화면 15는 자기 값이라 빼고 본다).
+- `--calib`에는 파일이나 JSON 글자를 준다. `screens.json`에 옮길 때는 `ox`·`oy`·`px`·`py`만 넣고 `score`는 뺀다. `--bg`는 밝은 바닥색 r,g,b다. 후보 장면의 `palette[0].bg`를 주고, 후보가 틀렸을 수 있으면 화면의 빈 바닥 칸에서 밝은 쪽 색을 읽는다. `--tol`은 허용 차이(기본 3)다.
+- `match`는 크기가 같은 모든 격자의 점수를 낮은 순으로 낸다. 1위가 유일하고 2위와의 차이(`gap`)가 큰지 본다. 맞은 화면도 점수가 0이 아닐 수 있다. 동점이면 바닥색이 같은 이벤트(`sameFloor`)가 앞에 온다. 격자가 같고 모드가 다른 행은 4단계의 대조로 가른다. 끝내 가르지 못한 행과 비활성(`disabled`) 여부를 함께 적는다.
+
+**3단계. 같은 버전으로 그린다.** 화면의 게임 버전과 같은 버전의 데이터로만 견준다. 업데이트 뒤의 화면을 옛 데이터와 견주면 테마 차이를 규칙 오류로 잘못 본다. 데이터가 없거나 기준값이 없는 화면은 실패가 아니라 보류(`held`)로 남고, 화면 파일이나 데이터 폴더가 없어지면 실패다. 한 버전의 화면들은 같은 커밋을 쓴다.
+
+**4단계. 대조한다.** `--scenes`는 `{이벤트 id}.json`이 있는 폴더다. `make_maps.py`가 만든 `screen-scenes/{버전}`을 써도 된다.
+
+```sh
+node "$S/screens.cjs" regress --screens "$REFS/screens.json" --scenes "$RUNS/screen-28" \
+  --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png" --version 71.1 --only 28 > "$RUNS/screen-28/candidate.json"
+```
+
+- 합격 기준은 셋이다. 맵 평균이 기준값보다 0.05 넘게, 목표물 칸이 2 넘게, 어느 칸이든 0.5 넘게 나빠지면 실패다. 목표물 칸이 생기거나 사라져도 실패다. 종료 코드는 통과 0, 실패 1, 잘못된 사용 2다.
+- 기준값이 없는 새 화면은 잰 값만 나오고 그 화면의 `passed`는 null이다. 견준 화면이 하나도 없어 종료 코드는 1이다.
+- 재는 것은 경기장 칸뿐이다. 경기장 밖으로 넘친 그림은 이 대조로 가를 수 없다.
+- 걸린 원인을 가르려면 대안으로 한 번 더 돌린다. 장면형 대안은 `scene.py scene --alternative 원인`으로 다른 폴더(먼저 만든다. `scene.py`는 폴더를 만들지 않는다)에 같은 파일 이름의 장면을 만들어 `--scenes`로 주고, 렌더형 대안(`blend8`, `clip_right`, `clip_bottom`, `ct_clamp`)은 `regress --alternative 원인`을 준다. 어느 쪽인지는 `rules.json`의 `alternative`에 있다.
+- 두 결과의 `cells`를 **걸린 칸끼리만** 견준다. 대안 장면은 걸리지 않은 칸도 대안으로 그린다. 렌더형 원인의 칸은 장면이 아니라 매니페스트 항목의 `hits`에 있다. 칸이 없는 원인(`order_same_row`, `order_obj_tile`)은 아래 조각이 아무것도 내지 않으니 모든 칸을 견준다.
+
+```sh
+python3 -B - "$RUNS/screen-28/15000000.json" "$RUNS/screen-28/candidate.json" "$RUNS/screen-28/alternative.json" 28 water_edge_lr <<'PY'
+import json, sys
+scene, candidate, alternative = (json.load(open(path)) for path in sys.argv[1:4])
+for hit in scene["hits"]:
+    if hit["cause"] == sys.argv[5]:
+        for x, y in hit["cells"]:
+            print(x, y, *(reply["screens"][sys.argv[4]]["cells"][y][x] for reply in (candidate, alternative)))
+PY
+```
+
+**5단계. 규칙 표를 고친다.** 화면이 고른 쪽으로 `rules.json`의 등급을 올리고 근거에 화면 번호를 적는다. 후보와 달랐으면 규칙을 고친다. 그러면 그 원인의 승인이 풀리므로 걸린 맵을 다시 그려 검토한다. 화면 목록과 등급은 테스트가 고정하고 있으므로(`test_make_maps.py`의 화면 목록, `test_rules.py`의 등급) 함께 고친다. 마지막에 기준값을 적는다. `screens.json`과 `screens-cells.json`이 함께 바뀌고, 잴 수 없는 화면이 있으면 쓰지 않는다. 기존 화면의 기준값은 까닭을 안 뒤에만 다시 적는다.
+
+```sh
+node "$S/screens.cjs" regress --screens "$REFS/screens.json" --scenes "$RUNS/screen-28" \
+  --library "$LEVEL/library.json" --atlas "$LEVEL/atlas.png" --version 71.1 --only 28 --write-baseline
+```
+
+## 8. 업로드와 되돌리기
+
+운영 이미지를 바꾸는 일이다. **사용자가 승인한 id만, 사용자가 시킬 때만** 올린다. 언제 하는지는 리포와 사용자의 작업 시간 규칙을 따른다. `core-admin`은 운영 프로필(`prod`)로 떠 있어야 한다. 사본의 이미지 주소가 `https://cdn.imstargg.com/`이 아니면 아무것도 보내지 않는다.
+
+1. 승인한 id를 한 줄에 하나씩 파일에 적는다. 갤러리에서 사용자가 뺀 맵은 넣지 않는다. 준비된 id는 다음으로 본다.
+
+   ```sh
+   python3 -B -c 'import json, sys; print(*[item["id"] for item in json.load(open(sys.argv[1]))["items"] if item["status"] == "ready"], sep="\n")' "$RUNS/2026-11-26-full/manifest.json"
+   ```
+
+2. 계획을 확인한다. 네트워크를 쓰지 않으므로 등록 여부는 보지 않는다.
+
+   ```sh
+   python3 -B "$S/upload_maps.py" upload --manifest "$RUNS/2026-11-26-full/manifest.json" --approved ids.txt --dry-run
+   ```
+
+3. 사용자가 시키면 `--dry-run`을 빼고 올린다. 주소는 `--admin`(기본 `http://localhost:8080`)이다. 먼저 운영 이미지 전체의 사본을 `.assets/map-upload/{날짜-시각}/`에 받고, 맵마다 올린 뒤 CDN에서 다시 받아 확인한다.
+
+**전부 거절하는 경우.** 하나라도 걸리면 까닭을 모두 적고 종료 코드 2로 끝난다.
+
+| 무엇 | 거절하는 경우 |
+|---|---|
+| 승인 목록 | 비었음, 숫자가 아닌 줄, 같은 id가 두 번 |
+| 맵 | 매니페스트에 없거나 두 번 있음, `ready`가 아님, 이미지가 없거나 자리가 다름, `blocked`·`blockingHits`가 비어 있지 않음 |
+| 실행 | 승인 파일이 커밋된 것과 다름, 실데이터 검사나 화면 대조가 통과하지 않았거나 건너뜀, 게임 버전이 없음 |
+| 파일 | 없음, 매니페스트의 sha256과 다름, 심볼릭 링크 |
+| 사본 | 빈 자리가 1GB보다 적음, 이미지를 하나라도 받지 못함, 운영의 것이 아님, 받는 동안 승인 파일이 바뀜 |
+| 이벤트 | 등록되지 않았거나 서비스에 맵 이름이 없음 |
+
+**기록.** `.assets/map-upload/log.jsonl`에 맵마다 시작 줄과 결과 줄을 쓴다(건너뛴 맵은 결과 줄만. 필드는 `action`, `id`, `sha256`, `run`, `gameVersion`, `approvalsCommit`, `snapshot`, `at`, `result`). 지우거나 고치지 않는다. 되돌리기가 이 기록을 읽는다.
+
+| `result`의 앞부분 | 뜻 | 다음 |
+|---|---|---|
+| `started` 뿐 | 실행이 끊겼다. 올라갔는지 모른다 | 같은 목록으로 다시 올린다. 이미 올라갔으면 건너뛴다 |
+| `ok` | 올리고 CDN에서 확인했다 | 없음 |
+| `skipped: already in production` | 운영에 이미 그 그림이 있어 보내지 않았다 | 없음 |
+| `failed: not sent` | 보내지 않았다 | 까닭을 고치고 그 id만 다시 올린다 |
+| `failed: sent, CDN has new image` | 응답은 실패인데 운영에 새 그림이 있다 | 다시 돌리면 건너뛴다 |
+| `failed: sent, CDN has old image` | 보냈지만 운영은 아직 앞 그림이다. 캐시가 늦은 것일 수 있다 | 잠시 뒤 다시 올린다 |
+| `failed: sent, CDN unknown` | 보냈고 운영의 그림을 확인하지 못했다 | CDN을 확인하고 다시 올린다 |
+
+하나가 실패해도 나머지를 계속하고, 끝에 실패한 id를 적고 종료 코드 2로 끝난다. 기록을 쓰지 못하거나 Ctrl-C로 멈추면 거기서 끝난다.
+
+**되돌리기.** 사본에 있는 그림을 다시 올린다.
+
+```sh
+grep '"id": 15000007,' "$ASSETS/map-upload/log.jsonl"
+python3 -B "$S/upload_maps.py" rollback --snapshot "$ASSETS/map-upload/20261126-193000" --ids ids.txt
+```
+
+- `--snapshot`에는 없애려는 그림(`sha256`)이 **처음** 나오는 `upload` 줄의 `snapshot`을 준다. 다시 올린 실행의 사본에는 새 그림이 이미 들어 있을 수 있다.
+- id마다 거절하는 경우: "이전 이미지 없음"(그때 그림이 없던 이벤트이거나 사본에 없는 이벤트), 사본이 그 그림을 받지 못함, "사본이 새 그림과 같음"(마지막에 올린 것과 같음), "이미 그 그림"(이미 되돌렸음), "확인된 적 없는 그림"(보냈지만 운영에서 확인된 적이 없음). 나머지 id는 계속하고 종료 코드는 2다. 빈 목록, 같은 id가 두 번, 운영의 것이 아닌 사본이면 아무것도 보내지 않는다.
+- 사본이 운영의 것인지는 보지만 `--admin`이 운영인지는 보지 않는다. 먼저 확인한다.
+- 되돌리기는 지금 운영 이미지를 받아 두지 않는다. 그사이 관리자 화면에서 바꾼 그림이 있으면 덮는다.
+
+**사본 정리.** 사본 하나가 716장에 약 53MB다. 사본을 받은 뒤 거절되거나 실패한 실행도 사본을 남긴다. 지우는 도구는 없다. `log.jsonl`의 `snapshot`에 나오지 않는 폴더는 보낸 것이 없는 실행의 사본이라 되돌리는 데 쓰지 않는다. 기록에 나오는 사본은 사용자가 그때로 되돌릴 일이 없다고 정한 것만 지운다. 지우기 전에 사용자에게 묻는다.
+
+## 9. 게임 데이터가 바뀌었을 때
+
+1. 새 커밋을 받고 해독한다(3·4절). 앞 버전의 데이터 폴더는 남긴다.
+2. 등록 목록을 새 데이터로 다시 받는다(`registered.py --data`).
+3. 전체를 다시 그린다. 아틀라스가 다시 배치되면 같은 그림도 값이 조금 달라지므로 어느 맵이 달라졌는지는 그려 봐야 안다. 문턱은 `--diff-threshold 0`으로 먼저 그려 매니페스트의 `change.maxCellDiff` 분포를 보고 정한 뒤 새 폴더에 다시 그린다.
+
+   ```sh
+   python3 -B "$S/make_maps.py" --inventory "$INV" --data "$DATA" --out "$RUNS/2026-12-01-full" \
+     --previous "$RUNS/2026-11-26-full/manifest.json" --diff-threshold 0
+   ```
+
+4. 막히거나 검토로 바뀐 맵을 본다. 바뀐 `Map` 키(`map-key-changed`)와 전용 그림이 기본 그림으로 바뀐 칸(`fallback_regressed`)은 사용자가 받아들이면 `--rebase`로 다시 그린다. 새 기호, 새 모드, 새 합성 방식은 막히거나 모름 원인으로 나온다. 조용히 넘기지 않는다.
+5. 여백을 넘는 그림(`overflow-beyond-format`)이나 형식에 없는 격자 크기가 나오면 멈춘다. 여백을 바꾸면 그 크기의 맵을 모두 다시 올려야 하므로 따로 승인받는다. 새 값은 다른 파일에 만들어 견준다. 명령은 버전 번호를 늘 1로 쓰므로 바꿀 때는 `version`을 손으로 올리고 형식 테스트도 함께 본다.
+
+   ```sh
+   python3 -B "$S/scene.py" placeables --data "$DATA" --library "$LEVEL/library.json" --out "$RUNS/placeables.json"
+   node "$S/output_format.cjs" --library "$LEVEL/library.json" --placeables "$RUNS/placeables.json" --out "$RUNS/output-format.json"
+   ```
+
+6. `--changed-only`로 검토 페이지를 만들고, 새로 막힌 원인을 승인받고(6절), 사용자가 고른 맵만 올린다(8절).
+7. 이 실행을 받아들였으면 다음 `--previous`로 쓴다.
+
+비활성 맵의 행·격자·세트가 사라지면 다시 그리지 않고 앞 이미지를 `kept/`에 남긴다. 활성 맵이면 막힌다.
+
+## 10. 테스트
+
+리포 루트에서 둘 다 돌린다. 규칙이나 합성을 고쳤으면 `make_maps.py`를 `--id` 몇 개로 돌려 화면 대조도 통과하는지 본다.
+
+```sh
+node --test .claude/skills/map-render/tests/*.test.cjs
+(cd .claude/skills/map-render/scripts && python3 -B -m unittest)
+```
+
+`test_live_data.py`는 70.648 데이터가 있어야 통과한다. 없으면 건너뛰지 않고 받을 경로를 알리며 실패한다.
