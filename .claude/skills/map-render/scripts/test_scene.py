@@ -836,9 +836,16 @@ class MarkerTest(unittest.TestCase):
             with self.subTest(mode):
                 result = build_objects(["123"], mode=mode)
                 self.assertEqual(placed(result), [("icon_hud_spawn_neutral", [20 * x, 0])])
-                self.assertEqual(hit(result, "spawn_ffa", mode)["decision"],
+                found = hit(result, "spawn_ffa", mode)
+                self.assertEqual(found["decision"],
                                  {"name": "icon_hud_spawn_neutral", "offset": [0, 0], "codes": [str(x + 1)]})
-                self.assertEqual(causes(result), {"spawn_ffa"})
+                if mode == "LoadedShowdown":  # the only solo mode whose '3' is a known spawn letter
+                    self.assertEqual((causes(result), found["cells"]), ({"spawn_ffa"}, [[0, 0], [1, 0], [2, 0]]))
+                    continue
+                self.assertEqual((causes(result), found["cells"]), ({"spawn_ffa", "unknown_symbol"}, [[0, 0], [1, 0]]))
+                unknown = hit(result, "unknown_symbol")
+                self.assertEqual((unknown["group"], unknown["decision"], unknown["cells"]),
+                                 (f"{mode}:3", {"code": "3", "mode": mode, "draw": "none"}, [[2, 0]]))
         for mode in ("BigGame", "BossFight", "RoboRumble"):
             with self.subTest(mode):
                 result = build_objects(["12"], mode=mode)

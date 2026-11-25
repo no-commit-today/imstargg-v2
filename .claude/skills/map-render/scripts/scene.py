@@ -866,6 +866,8 @@ class _Builder:
         if self.mode == "TrioShowdown":
             cause = "spawn_trio"
         elif self.mode in FFA_MODES:
+            if code == "3" and self.mode != "LoadedShowdown":
+                return None  # no rule knows a '3' in the other solo modes; unknown_symbol blocks the map
             cause, letter = "spawn_ffa", self.team_size
         if letter is not None:
             if cause:
