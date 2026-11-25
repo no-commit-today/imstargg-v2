@@ -546,6 +546,36 @@ test('--alternative draws the render alternative and --scenes the scene alternat
   assert.ok(cells('--scenes', file('other-scenes'))[1][1] > 0);
 });
 
+test('the calibrate command fails when the score says that the placement is wrong', async (t) => {
+  const { file, save, cli } = await workspace(t);
+  const S = scene(10, 8, [item('wall', 1, 1)]);
+  fs.writeFileSync(file('scene.json'), JSON.stringify(S));
+  const calibrated = async (screen, ...extra) => {
+    await save('a.png', screen);
+    return cli('calibrate', '--screen', 'a.png', '--scene', file('scene.json'), '--library', file('library.json'), ...extra);
+  };
+  const exact = await calibrated(draw(S, CALIB));
+  assert.deepEqual([exact.status, exact.stderr, exact.reply.score < 0.5], [0, '', true]);
+  // An almost floor-coloured patch misleads the first guess of a lossy calibration only.
+  const decoy = draw(S, CALIB);
+  paint(decoy, 190, 140, 198, 148, BG.map((c) => c + 8));
+  assert.equal((await calibrated(decoy)).status, 0);
+  const wrong = await calibrated(decoy, '--lossy');
+  assert.equal(wrong.status, 1);
+  assert.ok(wrong.reply.score > 5, `score ${wrong.reply.score}`);
+  assert.match(wrong.stderr, new RegExp(`^The calibration score ${wrong.reply.score} is above 5\\b.*\n$`));
+  // Noise that a lossy screen has passes only as a lossy one.
+  const noisy = draw(S, CALIB);
+  for (let k = 0; k < noisy.data.length; k++) noisy.data[k] = Math.max(0, Math.min(255, noisy.data[k] + (k * 5 % 7) - 3));
+  const lossy = await calibrated(noisy, '--lossy');
+  assert.deepEqual([lossy.status, lossy.stderr], [0, '']);
+  assert.ok(lossy.reply.score > 1 && lossy.reply.score < 5, `score ${lossy.reply.score}`);
+  const strict = await calibrated(noisy);
+  assert.equal(strict.status, 1);
+  assert.match(strict.stderr, /is above 1\b/);
+  near(lossy.reply, CALIB, 0.3);
+});
+
 test('calibrate and match print JSON', async (t) => {
   const { file, save, cli } = await workspace(t);
   const S = scene(10, 8, [item('wall', 1, 1), item('wall', 4, 2)]);
@@ -554,12 +584,6 @@ test('calibrate and match print JSON', async (t) => {
   const calibrated = cli('calibrate', '--screen', 'a.png', '--scene', file('scene.json'), '--library', file('library.json'));
   assert.equal(calibrated.stderr, '');
   near(calibrated.reply, CALIB, 0.2);
-  const decoy = draw(S, CALIB);
-  paint(decoy, 190, 140, 198, 148, BG.map((c) => c + 8));
-  await save('decoy.png', decoy);
-  const scores = [[], ['--lossy']].map((extra) => cli('calibrate', '--screen', 'decoy.png', '--scene', file('scene.json'),
-    '--library', file('library.json'), ...extra).reply.score);
-  assert.ok(scores[0] < 0.5 && scores[1] > 5, `${scores}`);
   const rows = Array.from({ length: 8 }, (_, y) => [...'..........'].map((c, x) => ((x === 1 && y === 1) || (x === 4 && y === 2) ? 'M' : c)).join(''));
   fs.writeFileSync(file('grids.json'), JSON.stringify({
     Empty: { rows: Array(8).fill('..........'), events: [] }, Right: { rows, events: [event(3, 'A', BG)] },

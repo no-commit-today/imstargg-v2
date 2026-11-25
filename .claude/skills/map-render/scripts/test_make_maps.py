@@ -812,17 +812,19 @@ class LoadScreensTest(unittest.TestCase):
                           21: 15001389, 22: 15001332, 23: 15001275, 24: 15001274, 25: 15001246, 26: 15001209,
                           27: 15001171})
         for entry in screens:
+            note = {"calibNote"} if entry["screen"] == 15 else set()  # the only one that has a placement of its own
             self.assertEqual(entry.keys(), {"screen", "file", "sha256", "capturedOn", "gameVersion", "resolution",
-                                            "lossless", "data", "event", "calib", "baseline"})
+                                            "lossless", "data", "event", "calib", "baseline"} | note)
             self.assertEqual((entry["gameVersion"], entry["resolution"], entry["lossless"], entry["data"]),
                              ("70.648", [2556, 1179], True,
                               {"version": "70.648", "commit": "437af4bf141583719a77f4fc83d8763154191484"}))
             self.assertEqual(entry["calib"].keys(), {"ox", "oy", "px", "py"})
-            if entry["screen"] == 15:  # held until its error above 0.35 is judged
-                self.assertIsNone(entry["baseline"])
-                continue
             self.assertEqual(entry["baseline"].keys(), {"mapMean", "objective"})
             self.assertTrue(entry["baseline"]["objective"])
+            self.assertLessEqual(entry["baseline"]["mapMean"], 0.35)
+        placements = {json.dumps(entry["calib"], sort_keys=True) for entry in screens if entry["screen"] != 15}
+        self.assertEqual(len(placements), 2)  # one per grid size
+        self.assertIn("묶음", screens[0]["calibNote"])
 
 
 class RunScreensTest(unittest.TestCase):

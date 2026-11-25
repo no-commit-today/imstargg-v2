@@ -20,6 +20,9 @@ const TOP = 8;
 const CANVAS_MARGIN = 2;
 const BORDER = [11, 75, 190]; // the game's border around the map
 const BORDER_WIDTH = 3;
+// Largest calibration score of a right placement. Lossless screens 15-27: 0 when right, 51 and 72 when wrong; lossy
+// screens 1-14: 1.1 to 3.4 when right, 41 and more when wrong.
+const CALIBRATED = { lossless: 1, lossy: 5 };
 // Letters whose art covers the middle of their cell.
 const SOLID = new Set('MXYCITBNEFWRaoÀÁÂÃ');
 
@@ -77,9 +80,8 @@ function areaTable(W, H, f) {
 
 // Places the scene's grid on the screen from its untouched floor cells and the border band beside them. Both axes
 // are searched in turn over a shrinking range; where the score is flat (whole pixels) the middle is taken.
-// The score is the mean colour error of the best 90% of those cells and bands: near 0 on a lossless screen, and far
-// above it when the search started from a wrong guess (floor colours elsewhere on the screen). lossy widens the
-// first guess's colour tolerance.
+// The score is the mean colour error of the best 90% of those cells and bands; above CALIBRATED the search started from
+// a wrong guess (floor colours elsewhere on the screen, or another map). lossy widens the first guess's colour tolerance.
 function calibrate(scene, L, screen, { lossy = false } = {}) {
   const { width: W, height: H, data } = screen;
   const touched = new Set(scene.items.flatMap((it) => reachedCells(L, it)).map(([x, y]) => cellKey(x, y)));
@@ -384,8 +386,15 @@ async function openScreen(sharp, assets, file) {
 
 async function calibrateCommand(values, assets) {
   need(values, ['screen', 'scene', 'library']);
-  const screen = await openScreen(require('./sharp.cjs'), assets, values.screen);
-  return calibrate(JSON.parse(fs.readFileSync(values.scene, 'utf8')), loadLibrary(values.library), screen, { lossy: values.lossy });
+  const { screen, scene, library, lossy = false } = values;
+  const found = calibrate(JSON.parse(fs.readFileSync(scene, 'utf8')), loadLibrary(library),
+    await openScreen(require('./sharp.cjs'), assets, screen), { lossy });
+  const limit = lossy ? CALIBRATED.lossy : CALIBRATED.lossless;
+  if (!(found.score <= limit)) {
+    console.error(`The calibration score ${found.score} is above ${limit}: the placement is not right`);
+    process.exitCode = 1;
+  }
+  return found;
 }
 
 async function matchCommand(values, assets) {

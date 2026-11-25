@@ -332,8 +332,8 @@
       "grade": "inferred",
       "tier": "element",
       "unit": "design",
-      "candidate": "이름마다 고정 프레임: bouncer_tile_mid_1 은 화면 1의 중간 높이 자세(프레임 6), iceisland_fragile_mid_1 은 화면 19에서 맞은 프레임 5, snowtel_fragile_mid_1 은 바른 이벤트(15000947)의 화면 17로 다시 재서 정함(재기 전까지 프레임 0). 나머지는 프레임 0(프레임 0은 근거 없는 선택)",
-      "basis": "3절 여러 프레임: 미리보기도 움직임(M, 화면 1·10 손실). 모름 열은 '고정할 프레임(설계 선택)'이라 화면으로 풀리지 않음. frame_ops 의 used 길이로 등록 맵이 실제 쓰는 이름 중 프레임끼리 다른 것만 셈",
+      "candidate": "이름마다 고정 프레임: bouncer_tile_mid_1 은 화면 1의 중간 높이 자세(프레임 6), iceisland_fragile_mid_1 은 화면 19에서 맞은 프레임 5, snowtel_fragile_mid_1 은 화면 17에서 맞은 프레임 3. 나머지는 프레임 0(프레임 0은 근거 없는 선택)",
+      "basis": "3절 여러 프레임: 미리보기도 움직임(M, 화면 1·10 손실). snowtel_fragile_mid_1 은 바른 이벤트(15000947)의 화면 17에서 30프레임을 모두 재어 프레임 3이 가장 가까움(놓인 18칸 평균 오차 0.771, 다음은 프레임 26의 0.818, 프레임 0은 1.803). 모름 열은 '고정할 프레임(설계 선택)'이라 화면으로 풀리지 않음. frame_ops 의 used 길이로 등록 맵이 실제 쓰는 이름 중 프레임끼리 다른 것만 셈",
       "resolveBy": "설계에서 고름",
       "names": ["bouncer_tile_mid_1", "iceisland_fragile_mid_1", "snowtel_fragile_mid_1"],
       "alternative": null

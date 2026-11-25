@@ -6,6 +6,7 @@ from pathlib import Path
 
 from approvals import load_approvals
 from rules import GRADES, REFERENCES, TIERS, UNITS, blocks, load_rules
+from scene import FRAMES
 
 RULES_PATH = REFERENCES / "rules.json"
 TEXT_FIELDS = ("label", "candidate", "alternativeDescription", "basis", "resolveBy")
@@ -86,8 +87,13 @@ class RulesTest(unittest.TestCase):
                                                  "payload_track_end_cap_red", "payload_track_cart_blue", "payload_track_cart_red"])
         # 6. fixed frames per name; frame 0 is marked as a choice without evidence
         for part in ("bouncer_tile_mid_1 은 화면 1의 중간 높이 자세(프레임 6)", "iceisland_fragile_mid_1 은 화면 19에서 맞은 프레임 5",
-                     "snowtel_fragile_mid_1 은 바른 이벤트(15000947)의 화면 17", "프레임 0은 근거 없는 선택"):
+                     "snowtel_fragile_mid_1 은 화면 17에서 맞은 프레임 3", "프레임 0은 근거 없는 선택"):
             self.assertIn(part, r["multiframe"]["candidate"])
+        for name, frame in FRAMES.items():
+            self.assertRegex(r["multiframe"]["candidate"], rf"{name} 은 [^,]*프레임 {frame}\b")
+        self.assertIn("15000947", r["multiframe"]["basis"])
+        self.assertNotIn("재기 전", r["multiframe"]["candidate"] + r["multiframe"]["basis"])
+        self.assertEqual((r["multiframe"]["grade"], r["multiframe"]["tier"]), ("inferred", "element"))
         self.assertIn("프레임 0은 근거 없는 선택", r["heist_safe"]["candidate"])
         # 7. the new grade for rules with no screen at all
         self.assertEqual({c for c, e in r.items() if e["grade"] == "inferred-no-screen"},
