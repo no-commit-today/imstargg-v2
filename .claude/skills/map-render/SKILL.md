@@ -277,6 +277,8 @@ node "$S/screens.cjs" regress --screens "$REFS/screens.json" --scenes "$RUNS/scr
 
 3. 사용자가 시키면 `--dry-run`을 빼고 올린다. 주소는 `--admin`(기본 `http://localhost:8080`)이다. 먼저 운영 이미지 전체의 사본을 `.assets/map-upload/{날짜-시각}/`에 받고, 맵마다 올린 뒤 CDN에서 다시 받아 확인한다.
 
+   이미지 주소는 늘 `event/map/{id}.webp`이고 CloudFront는 쿼리를 캐시 키에 넣지 않는다. 그래서 캐시가 앞 그림을 들고 있으면 올린 뒤에도 앞 그림이 나와 확인이 실패하고, 맵마다 세 번 다시 받느라 오래 걸린다. 사용자가 CDN 확인 없이 올리라고 하면 `--no-cdn-check`를 준다. 관리자의 응답을 결과로 적는다.
+
 **전부 거절하는 경우.** 하나라도 걸리면 종료 코드 2로 끝난다. 사본을 받는 사이에 스킬이 커밋되면 첫 전송 직전에 다시 견줘 아무것도 보내지 않는다. 승인 목록·맵·실행의 까닭은 한 번에 모두 적고, 파일·사본·이벤트는 처음 걸린 종류에서 멈춘다.
 
 | 무엇 | 거절하는 경우 |
@@ -294,6 +296,7 @@ node "$S/screens.cjs" regress --screens "$REFS/screens.json" --scenes "$RUNS/scr
 |---|---|---|
 | `started` 뿐 | 실행이 끊겼다. 올라갔는지 모른다 | 같은 목록으로 다시 올린다. 이미 올라갔으면 건너뛴다 |
 | `ok` | 올리고 CDN에서 확인했다 | 없음 |
+| `ok: CDN not checked` | 관리자가 성공으로 답했다. CDN은 보지 않았다(`--no-cdn-check`) | 없음 |
 | `skipped: already in production` | 운영에 이미 그 그림이 있어 보내지 않았다 | 없음 |
 | `failed: not sent` | 보내지 않았다 | 까닭을 고치고 그 id만 다시 올린다 |
 | `failed: sent, CDN has new image` | 응답은 실패인데 운영에 새 그림이 있다 | 다시 돌리면 건너뛴다 |

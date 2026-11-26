@@ -858,6 +858,21 @@ class FailedChangeTest(UploadCase):
                 self.assertEqual(self.upload(1, second=second)[0], 2)
                 self.assertRegex(self.results()[1], f"^failed: sent, {result}")
 
+    def test_without_the_cdn_check_the_admins_answer_is_the_result(self):
+        self.put_errors = {2: http_error()}
+        code, out, err = self.upload(1, 2, extra=("--no-cdn-check",))
+        self.assertEqual([call[0] for call in self.calls], ["snapshot", "put", "put"])
+        self.assertEqual(code, 2)
+        self.assertEqual(self.results()[1], "ok: CDN not checked")
+        self.assertRegex(self.results()[2], "^failed: sent, CDN unknown: .*HTTP Error 500")
+        self.assertRegex(out, r"(?m)^1\tok: CDN not checked$")
+        self.assertRegex(out, r"(?m)^upload: ok 1, skipped 0, failed 1$")
+        self.assertRegex(err, r"(?m)^failed ids: 2$")
+
+    def test_an_upload_the_cdn_did_not_check_is_what_a_rollback_goes_back_from(self):
+        self.upload(1, extra=("--no-cdn-check",))
+        self.assertEqual(read_history(self.log)[1].sent, {sha(image(1))})
+
     def test_the_first_image_of_an_event_has_no_old_image(self):
         self.put_errors, self.cdn = {3: TimeoutError("timed out")}, {3: http_error(403)}
         self.upload(3)

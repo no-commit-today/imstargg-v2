@@ -8,7 +8,8 @@ or not of production.
 Every change is two lines of log.jsonl: "started" before the image is sent, and then its result. Started without a result
 means the run was cut off: the image may or may not be in production. A failed result says what is known of the image
 ("new" is the one that was sent, "old" the one it replaces): "failed: not sent", "failed: sent, CDN has new image",
-"failed: sent, CDN has old image" or "failed: sent, CDN unknown".
+"failed: sent, CDN has old image" or "failed: sent, CDN unknown". With --no-cdn-check the admin's answer is the result: "ok: CDN
+not checked" or "failed: sent, CDN unknown".
 """
 import argparse
 import contextlib
@@ -255,7 +256,7 @@ def never_sent(error):
     return isinstance(error, urllib.error.URLError) and isinstance(error.reason, (ConnectionRefusedError, socket.gaierror))
 
 
-def replace_image(admin, change):
+def replace_image(admin, change, check_cdn=True):
     """Send the image if its file is still the recorded one, and return the result to log."""
     try:
         data = change.file.read_bytes()
@@ -271,6 +272,8 @@ def replace_image(admin, change):
         reasons.append(error_text(error))
         if never_sent(error):
             return f"failed: not sent: {reasons[0]}"
+    if not check_cdn:
+        return f"failed: sent, CDN unknown: {reasons[0]}" if reasons else "ok: CDN not checked"
     # The request may have been carried out without an answer, so the CDN decides what is known.
     state = "unknown"
     try:
@@ -316,7 +319,7 @@ def record(log, entry):
         raise OSError(f"{entry['id']}: {state}; stopped, because this is not in the log: {error}") from error
 
 
-def replace_images(action, admin, changes, source):
+def replace_images(action, admin, changes, source, check_cdn=True):
     """Send, verify and log each change in turn; returns the ids that failed.
 
     A change that cannot be logged stops the run, before the image is sent or right after it. So does an interrupt.
@@ -335,7 +338,7 @@ def replace_images(action, admin, changes, source):
         else:
             write(change, "started")
             try:
-                result = replace_image(admin, change)
+                result = replace_image(admin, change, check_cdn)
             except KeyboardInterrupt as error:
                 interrupt = error
                 result = f"failed: {'sent, CDN unknown' if change.sent else 'not sent'}: interrupted"
@@ -491,7 +494,7 @@ def upload(args):
     for event_id, file in plan:
         live = copy["images"].get(event_id)
         changes.append(Change(event_id, root / file, items[event_id]["sha256"], {live["sha256"]} if live else set()))
-    return not replace_images("upload", admin, changes, source)
+    return not replace_images("upload", admin, changes, source, check_cdn=not args.no_cdn_check)
 
 
 def copy_file_refusal(folder, event_id, sha):
@@ -567,6 +570,9 @@ def main(argv=None):
     command.add_argument("--manifest", required=True, type=Path, help="manifest.json of the run")
     command.add_argument("--approved", required=True, type=Path, help="one event id per line")
     command.add_argument("--dry-run", action="store_true", help="check everything local and print the plan")
+    command.add_argument("--no-cdn-check", action="store_true",
+                         help="take the admin's answer as the result and do not fetch the image from the CDN, which may "
+                              "serve a cached old image for a while")
     command.set_defaults(command=upload)
     command = commands.add_parser("rollback", help="Put back the images an upload's production copy saved")
     command.add_argument("--snapshot", required=True, type=Path,
