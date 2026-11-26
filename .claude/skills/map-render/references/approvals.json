@@ -1,1 +1,1169 @@
-{"version": 1, "approvals": []}
+{
+  "version": 1,
+  "approvals": [
+    {
+      "cause": "order_obj_tile",
+      "group": "*",
+      "fingerprint": "23b60858e45fb7e6",
+      "decision": {
+        "objects": "after-tiles",
+        "pads": "in-row"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "water_edge_lr",
+      "group": "left",
+      "fingerprint": "6f24f814205d0347",
+      "decision": {
+        "outside": "same"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "water_edge_lr",
+      "group": "right",
+      "fingerprint": "b9c5baa57af39007",
+      "decision": {
+        "outside": "same"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "D_default",
+      "group": "default",
+      "fingerprint": "e4bf309d2601dec9",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "D"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "rope_rule",
+      "group": "*",
+      "fingerprint": "506a5bd4e98d8f23",
+      "decision": {
+        "pole": "every",
+        "horizontal": "east",
+        "vertical": "north"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "heist_safe",
+      "group": "Heist",
+      "fingerprint": "2a961b875742ce36",
+      "decision": {
+        "name": "heist_safe",
+        "offset": [
+          10,
+          10
+        ],
+        "frame": 0
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "teleport_de",
+      "group": "e",
+      "fingerprint": "89a1e1c3f89cb793",
+      "decision": {
+        "code": "e",
+        "name": "teleport_3",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_art_unscreened",
+      "group": "brawl_ball_goal_red/brawl_ball_goal_blue",
+      "fingerprint": "42eca5a426f04c44",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_red",
+          "brawl_ball_goal_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "spawn_trio",
+      "group": "TrioShowdown",
+      "fingerprint": "c6c536dfcbcf45ff",
+      "decision": {
+        "name": "icon_hud_spawn_neutral",
+        "offset": [
+          0,
+          0
+        ],
+        "codes": [
+          "3"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "healing",
+      "group": "*",
+      "fingerprint": "ddf63b95619d12e0",
+      "decision": {
+        "name": "healing_tile",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "tile3d:w",
+      "group": "w",
+      "fingerprint": "0a9d2c626525ca56",
+      "decision": {
+        "name": "speedup_tile",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_edge_tb",
+      "group": "top",
+      "fingerprint": "36b1fee808a9a25a",
+      "decision": {
+        "outside": "same"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "BrawlBall",
+      "fingerprint": "8a33e19ebb7a9441",
+      "decision": {
+        "name": "icon_hud_brawl_ball",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "teleport_de",
+      "group": "d",
+      "fingerprint": "7582a8b789c10e3f",
+      "decision": {
+        "code": "d",
+        "name": "teleport_2",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:Bounty",
+      "group": "Bounty",
+      "fingerprint": "b387c685561edf99",
+      "decision": {
+        "name": "icon_hud_bounty",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:GemGrab",
+      "group": "GemGrab",
+      "fingerprint": "868ffb4da76abb3e",
+      "decision": {
+        "name": "spawn_hole",
+        "offset": [
+          10,
+          10
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_edge_tb",
+      "group": "bottom",
+      "fingerprint": "83ad4ed5591afc9e",
+      "decision": {
+        "outside": "same"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "BrawlBall",
+      "fingerprint": "32f3cea26e7f7e00",
+      "decision": {
+        "name": "icon_hud_brawl_ball_football",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "payload",
+      "group": "Payload",
+      "fingerprint": "dc7f948d598bcffe",
+      "decision": {
+        "track": {
+          "blue": [
+            "payload_track_straight_blue",
+            "payload_track_corner_blue"
+          ],
+          "red": [
+            "payload_track_straight_red",
+            "payload_track_corner_red"
+          ]
+        },
+        "endCap": {
+          "blue": "payload_track_end_cap_blue_mortuary",
+          "red": "payload_track_end_cap_red"
+        },
+        "endCapTurn0": "neighbour east",
+        "cart": {
+          "blue": "payload_track_cart_blue",
+          "red": "payload_track_cart_red"
+        },
+        "cartOffset": [
+          0,
+          0
+        ],
+        "team": "per track: blue when the '8' at its end is nearer a '1', red when nearer a '2' (Manhattan)"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_variant_bot",
+      "group": "snowtel_",
+      "fingerprint": "35e3fbeb618995f2",
+      "decision": {
+        "base": "fence_tile",
+        "use": "topbot_1",
+        "against": "bot_3"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "ctf",
+      "group": "CTF",
+      "fingerprint": "a7da18772153ec12",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "8"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "ob_tinted",
+      "group": "*",
+      "fingerprint": "015f876313a02a6d",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "tile3d:v",
+      "group": "v",
+      "fingerprint": "501b0d58bc020e3a",
+      "decision": {
+        "name": "damage_tile",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "volley",
+      "group": "VolleyBrawl",
+      "fingerprint": "385762c2e9e43ddc",
+      "decision": {
+        "name": "icon_hud_volleyball",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Invasion",
+      "fingerprint": "d7b2fa4fb27b5227",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "tile3d:x",
+      "group": "x",
+      "fingerprint": "5a23e0ca4457cd2c",
+      "decision": {
+        "name": "poison_tile",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "meta_c",
+      "group": "PaintBall",
+      "fingerprint": "480ef6affd331c06",
+      "decision": {
+        "draw": "none",
+        "key": "c"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_mid_vs_bot",
+      "group": "retropolis_",
+      "fingerprint": "619fb02a00abbda0",
+      "decision": {
+        "base": "fence_tile",
+        "use": "mid_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_art_unscreened",
+      "group": "brawl_ball_goal_stuntshow_red/brawl_ball_goal_stuntshow_blue",
+      "fingerprint": "b5ab9024aa512567",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_stuntshow_red",
+          "brawl_ball_goal_stuntshow_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "00f269d8644a9eb2",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "-"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "3350fef614a37826",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "9"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "34da714a65a67c0b",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          ">"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "4eaff70a04813359",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "<"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "5b98c52523e21426",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "?"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "6b5091de2eb85145",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "8"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "a1a59dfc19405146",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "!"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "c15c5bb0b87fc829",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "+"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Arena",
+      "fingerprint": "d19d67c2f551cca7",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "("
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "J_enclosed",
+      "group": "*",
+      "fingerprint": "05a351adccd32a20",
+      "decision": {
+        "enclosedJ": "transparent"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "LS_zone_colour",
+      "group": "*",
+      "fingerprint": "e73d1b471b1e6970",
+      "decision": {
+        "floor": "zone theme",
+        "water": "zone tile set"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "gem_5v5",
+      "group": "GemGrab5v5",
+      "fingerprint": "b7e1fd3d991f7dd8",
+      "decision": {
+        "name": "spawn_hole",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "tile3d:z",
+      "group": "z",
+      "fingerprint": "2169699185a96615",
+      "decision": {
+        "name": "slowdown_tile",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "water_missing_suffix",
+      "group": "katanakingdom_",
+      "fingerprint": "8e7610a489718df3",
+      "decision": {
+        "missing": "c24",
+        "use": "katanakingdom_water_tile_c4_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_mid_vs_bot",
+      "group": "puzzleworld_",
+      "fingerprint": "2f487f852e4f3906",
+      "decision": {
+        "base": "indestructible_fence_tile",
+        "use": "mid_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Extraction",
+      "fingerprint": "36708da68bba7e3a",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "8"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Extraction",
+      "fingerprint": "53f04e735c04921c",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Extraction",
+      "fingerprint": "74649e53bb3561df",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Takedown",
+      "fingerprint": "08012279054b88cc",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "8"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Takedown",
+      "fingerprint": "24251f2920175cb5",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:GemGrab",
+      "group": "GemGrab",
+      "fingerprint": "09546312c83e26b0",
+      "decision": {
+        "name": "coinfactory_spawn_hole",
+        "offset": [
+          10,
+          10
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "E_default_noart",
+      "group": "default",
+      "fingerprint": "545386b59825618b",
+      "decision": {
+        "base": "fence_tile",
+        "use": "unprefixed"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "blend8",
+      "group": "iceisland_",
+      "fingerprint": "ecf72d595139028a",
+      "decision": {
+        "blend8": "additive"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_edge_isolated",
+      "group": "*",
+      "fingerprint": "fc0fe2760c6fcd09",
+      "decision": {
+        "outside": "same"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_mid_vs_bot",
+      "group": "hub_",
+      "fingerprint": "86d090c85ae0bf53",
+      "decision": {
+        "base": "indestructible_fence_tile",
+        "use": "mid_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_variant_bot",
+      "group": "iceisland_",
+      "fingerprint": "8bd961875c325c76",
+      "decision": {
+        "base": "fence_tile",
+        "use": "topbot_1",
+        "against": "bot_3"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdown",
+      "fingerprint": "4bb4c333aabfd307",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdown",
+      "fingerprint": "533cb94d19ff5f04",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "5"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdown",
+      "fingerprint": "9b26f17928eed902",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "6"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdown",
+      "fingerprint": "40124f450b2b389f",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "7"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdownDuo",
+      "fingerprint": "2d0ad3f7a9dfef6f",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "6"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdownDuo",
+      "fingerprint": "5274f1ecf3c58f13",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "5"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdownDuo",
+      "fingerprint": "800e544efdc93ce0",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LargeShowdownDuo",
+      "fingerprint": "32954b7068e1945a",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "7"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "RoboRumble",
+      "fingerprint": "d663c4b7905a7c6a",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "5"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:GemGrab",
+      "group": "GemGrab",
+      "fingerprint": "87d447d7e04a5673",
+      "decision": {
+        "name": "retropolis_spawn_hole",
+        "offset": [
+          10,
+          10
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "J_enclosed",
+      "group": "*",
+      "fingerprint": "1f9bad88632dea21",
+      "decision": {
+        "enclosedJ": "transparent",
+        "ob": true
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_mid_vs_bot",
+      "group": "airhockey_",
+      "fingerprint": "c856b5c82aaf557a",
+      "decision": {
+        "base": "fence_tile",
+        "use": "mid_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "fence_mid_vs_bot",
+      "group": "katanakingdom_",
+      "fingerprint": "6291d7b50899332b",
+      "decision": {
+        "base": "indestructible_fence_tile",
+        "use": "mid_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "heist_safe",
+      "group": "Heist",
+      "fingerprint": "98d5b2554b15a35b",
+      "decision": {
+        "name": "katanakingdom_heist_safe",
+        "offset": [
+          10,
+          10
+        ],
+        "frame": 0
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LoadedShowdown",
+      "fingerprint": "ee3b413b9af28c06",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "BrawlBall",
+      "fingerprint": "5612c7fb533a6cd4",
+      "decision": {
+        "name": "icon_hud_pinball",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:GemGrab",
+      "group": "GemGrab",
+      "fingerprint": "30b87aa5a700916b",
+      "decision": {
+        "name": "puzzleworld_spawn_hole",
+        "offset": [
+          10,
+          10
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "Q",
+      "group": "15000122",
+      "fingerprint": "4cb95afeb25763d6",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "Q"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "gem_5v5",
+      "group": "GemGrab5v5",
+      "fingerprint": "2a791f0925fb96fc",
+      "decision": {
+        "name": "iceisland_spawn_hole",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "gem_5v5",
+      "group": "GemGrab5v5",
+      "fingerprint": "5adc89311a6be311",
+      "decision": {
+        "name": "katanakingdom_spawn_hole",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "gem_5v5",
+      "group": "GemGrab5v5",
+      "fingerprint": "dcdcb472d853c107",
+      "decision": {
+        "name": "mortuary_spawn_hole",
+        "offset": [
+          20,
+          20
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000500",
+      "fingerprint": "6b0636415c7524ff",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000504",
+      "fingerprint": "663486bc46676395",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000719",
+      "fingerprint": "11388a34cd600d81",
+      "decision": {
+        "at": [
+          [
+            260,
+            420
+          ],
+          [
+            920,
+            420
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000852",
+      "fingerprint": "518d7e8171374da1",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000853",
+      "fingerprint": "e672ca4b25941309",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001043",
+      "fingerprint": "4379c682a6852c4f",
+      "decision": {
+        "at": [
+          [
+            260,
+            420
+          ],
+          [
+            920,
+            420
+          ]
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "BombHeist",
+      "fingerprint": "2a89171bc39d1551",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "8"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "BombHeist",
+      "fingerprint": "948266ec09e87b7f",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "TreasureHunt",
+      "fingerprint": "2b41794b092cecaa",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "8"
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "AirHockey",
+      "fingerprint": "028f69619abca19e",
+      "decision": {
+        "name": "icon_hud_brawl_ball_airhockey",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "no8:GemGrab",
+      "group": "GemGrab",
+      "fingerprint": "c1bc7e9f661a3251",
+      "decision": {
+        "name": "loveswamp_spawn_hole",
+        "offset": [
+          10,
+          10
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15000705",
+      "fingerprint": "201368580517769c",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15000974",
+      "fingerprint": "cd21e0d3629b0d22",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "water_missing_suffix",
+      "group": "default",
+      "fingerprint": "37846b11e4199480",
+      "decision": {
+        "missing": "single",
+        "use": "water_tile_mid_1"
+      },
+      "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "water_missing_suffix",
+      "group": "loveswamp_",
+      "fingerprint": "81d00f16b2932aac",
+      "decision": {
+        "missing": "c24",
+        "use": "loveswamp_water_tile_c4_1"
+      },
+      "approvedOn": "2026-11-26"
+    }
+  ]
+}
