@@ -103,6 +103,11 @@ def manual(**changes):
             "template": STAR_SENTENCE, "column": None, "evidence": ["s"], **changes}
 
 
+def meaning(**changes):
+    return {"target": STAR_POWER, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
+            "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30, "evidence": ["s"], **changes}
+
+
 def screen(**changes):
     return {"id": "r", "date": "2026-11-28", "gameVersion": VERSION, "target": GADGET, "buffy": False,
             "part": "cooldown", "value": 16, "note": "", **changes}
@@ -347,13 +352,12 @@ class BuildTest(unittest.TestCase):
 
     def test_a_value_placeholder_takes_its_meaning_before_its_manual_value(self):
         """VALUE 빈칸은 뜻 줄을 먼저 보고, 뜻 줄이 풀리면 수동 값을 본다"""
-        meaning = {"target": STAR_POWER, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
-                   "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30, "evidence": ["s"]}
-        built, notes = self.build(meanings=[meaning], manual_values=[manual(value=31)])
+        built, notes = self.build(meanings=[meaning()], manual_values=[manual(value=31)])
         self.assertEqual(built["starPowers"][0]["description"]["values"], {"VALUE1": 30})
         self.assertEqual([note.detail["status"] for note in notes_of(notes, "meaning")], ["seen"])
-        self.assertEqual(notes_of(notes, "manualValue"), [])
-        unbound, notes = self.build(meanings=[{**meaning, "template": "Adds <VALUE1>."}],
+        self.assertEqual([(note.detail["status"], note.detail["unbound"]) for note in notes_of(notes, "manualValue")],
+                         [("unbound", document.FILLED_BY_MEANING)])
+        unbound, notes = self.build(meanings=[meaning(template="Adds <VALUE1>.")],
                                     manual_values=[manual(value=31)])
         self.assertEqual(unbound["starPowers"][0]["description"]["values"], {"VALUE1": 31})
         self.assertEqual([note.detail["status"] for note in notes_of(notes, "meaning")], ["unbound"])
@@ -369,18 +373,73 @@ class BuildTest(unittest.TestCase):
 
     def test_a_meaning_with_a_word_without_evidence_is_null_and_a_changed_value_is_followed(self):
         """근거 없는 낱말이 든 뜻 줄의 값은 null 이고, 식의 값이 바뀐 뜻 줄은 새 값을 따른다"""
-        meaning = {"target": STAR_POWER, "buffy": False, "placeholder": "VALUE1", "expression": "card.value1",
-                   "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30, "evidence": ["s"]}
+        written = meaning(expression="card.value1")
         words = Words({"roots": [{"word": "card", "row": "card", "evidence": ["s"]}],
                        "aliases": [{"table": "cards", "word": "value1", "column": "Value", "evidence": []}]})
-        built, notes = self.build(meanings=[meaning], words=words)
+        built, notes = self.build(meanings=[written], words=words)
         self.assertEqual(built["starPowers"][0]["description"]["values"], {"VALUE1": None})
         self.assertEqual([note.detail for note in notes_of(notes, "meaning")],
-                         [{"status": "unknown", "before": 30, "after": 30, "unbound": None}])
-        changed, notes = self.build(meanings=[{**meaning, "value": 29}])
+                         [{"entry": 0, "status": "unknown", "before": 30, "after": 30, "unbound": None}])
+        changed, notes = self.build(meanings=[{**written, "value": 29}])
         self.assertEqual(changed["starPowers"][0]["description"]["values"], {"VALUE1": 30})
         self.assertEqual([note.detail for note in notes_of(notes, "meaning")],
-                         [{"status": "changed", "before": 29, "after": 30, "unbound": None}])
+                         [{"entry": 0, "status": "changed", "before": 29, "after": 30, "unbound": None}])
+
+    def test_the_lines_of_a_sentence_whose_value_became_an_expression_are_unbound_with_the_new_value(self):
+        """VALUE 가 식으로 바뀐 문장의 뜻 줄은 풀린 것으로 남고 새 식의 계산값이 함께 적힌다"""
+        def edit_texts(sentences):
+            sentences["texts"]["TID_DOG_UNIQUE_DESC"] = "Adds <c00cc00><!card.value1>%</c> damage."
+            sentences["kr"]["TID_DOG_UNIQUE_DESC"] = "피해량이 <c00cc00><!card.value1>%</c> 늘어납니다."
+        built, notes = self.build(edit_texts=edit_texts, meanings=[meaning()], manual_values=[manual()])
+        self.assertEqual(built["starPowers"][0]["description"]["values"], {"card.value1": 30})
+        moved = [{"expression": "card.value1", "computed": 30, "basis": "computed"}]
+        [unbound] = notes_of(notes, "meaning")
+        self.assertEqual((unbound.target, unbound.part), (STAR_POWER, "description.VALUE1"))
+        self.assertEqual({key: unbound.detail[key] for key in ("entry", "status", "before", "expressions")},
+                         {"entry": 0, "status": "unbound", "before": 30, "expressions": moved})
+        self.assertIn("TID_DOG_UNIQUE_DESC", unbound.detail["unbound"])
+        [manual_note] = notes_of(notes, "manualValue")
+        self.assertEqual((manual_note.part, manual_note.detail["status"], manual_note.detail["expressions"]),
+                         ("description.VALUE1", "unbound", moved))
+        self.assertIn("TID_DOG_UNIQUE_DESC", manual_note.detail["unbound"])
+
+    def test_the_lines_of_an_item_not_in_the_game_data_are_unbound(self):
+        """게임 데이터에 없는 아이템의 뜻 줄과 수동 값은 풀린 것으로 남는다"""
+        _, notes = self.build(registered(star_power_ids=[23000099, CAT_GADGET]),
+                              meanings=[meaning(target=23000099), meaning(target=CAT_GADGET)],
+                              manual_values=[manual(target=23000099)])
+        self.assertEqual([(note.type, note.target, note.part, note.detail["entry"], note.detail["status"],
+                           note.detail["unbound"]) for note in notes if note.type in ("meaning", "manualValue")], [
+            ("meaning", 23000099, "description.VALUE1", 0, "unbound", document.MISSING_TARGET),
+            ("meaning", CAT_GADGET, "description.VALUE1", 1, "unbound", document.MISSING_TARGET),
+            ("manualValue", 23000099, "description.VALUE1", 0, "unbound", document.MISSING_TARGET)])
+
+    def test_a_manual_value_without_its_place_in_the_document_is_unbound(self):
+        """문서에 자리가 없는 수동 값은 풀린 것으로 남는다"""
+        bark = meaning(target=ATTACK, placeholder="time", template="Barks at foes.")
+        _, notes = self.build(meanings=[bark], manual_values=[manual(part="description.VALUE9"),
+                                                               manual(part="cooldown")])
+        self.assertEqual([(note.type, note.target, note.part, note.detail["unbound"]) for note in notes
+                          if note.type in ("meaning", "manualValue")], [
+            ("meaning", DOG, "attack.description.time", document.NOT_IN_SENTENCE),
+            ("manualValue", STAR_POWER, "description.VALUE9", document.NO_PLACE),
+            ("manualValue", STAR_POWER, "cooldown", document.NO_PLACE)])
+        self.assertNotIn("expressions", notes_of(notes, "meaning")[0].detail)
+
+    def test_the_note_of_a_used_line_has_its_position_too(self):
+        """쓰인 줄의 Note 에도 순번이 있다"""
+        heal = manual(target=DOG, part="attack.figures.TID_STAT_HEAL", value=1600, template=None)
+        _, notes = self.build(meanings=[meaning(target=CAT_GADGET), meaning()],
+                              manual_values=[manual(target=16000001, part="health"), heal])
+        self.assertEqual([(note.type, note.detail["entry"], note.detail["status"]) for note in notes
+                          if note.type in ("meaning", "manualValue")],
+                         [("manualValue", 1, "used"), ("meaning", 1, "seen")])
+
+    def test_lines_written_for_a_target_of_another_brawler_leave_no_note(self):
+        """다른 브롤러의 대상에 적은 줄은 Note 를 남기지 않는다"""
+        _, notes = self.build(meanings=[meaning(target=CAT_GADGET)],
+                              manual_values=[manual(target=16000001, part="health"), manual(target=CAT_GADGET)])
+        self.assertEqual([note for note in notes if note.type in ("meaning", "manualValue")], [])
 
     def test_a_base_value_placeholder_beside_a_buffy_expression_is_a_value_pair_and_stays_null(self):
         """기본 문장의 VALUE 와 같은 자리에 버피 문장의 식이 있으면 쌍이 Note 로 남고 VALUE 는 비어 있다"""

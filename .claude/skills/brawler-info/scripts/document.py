@@ -16,6 +16,13 @@ DESCRIPTION_SUFFIX = "_DESC"
 ATTACK_META_TYPE, SUPER_META_TYPE = "2", "3"
 VALUE_BASES = ("seen", "computed")
 TAG = re.compile(r"<[^<>]*>")
+# The sentence parts a placeholder part starts with, the longer first; what follows is the placeholder.
+SENTENCE_PARTS = ("buffy.description", "buffy.difference", "attack.description", "super.description", "description")
+# Why a meaning line or manual value of a target of the brawler was not used.
+MISSING_TARGET = "대상이 게임 데이터에 없다"
+NOT_IN_SENTENCE = "문장에 그 빈칸이 없다"
+NO_PLACE = "문서에 그 자리가 없다"
+FILLED_BY_MEANING = "그 자리를 뜻 줄이 채웠다"
 # Key of the document -> the MetaType of its cards, the buffy type that gives it a buffy, the type of its notes.
 ITEM_KINDS = {"gadgets": ("5", "GADGET", "gadget"), "starPowers": ("4", "STAR_POWER", "starPower"),
               "hyperCharge": ("6", "HYPER_CHARGE", "hyperCharge")}
@@ -69,12 +76,22 @@ def occurrences(raw):
     return found
 
 
+def written_placeholders(raws):
+    """Each placeholder that any language of the sentence writes, once."""
+    return list(dict.fromkeys(name for raw in raws.values() for name in placeholders(raw)))
+
+
 class Builder:
     def __init__(self, registered, source):
         self.registered = registered
         self.source = source
         self.notes = []
         self.places = {}
+        self.brawler = None
+        self.skill_cards = {}
+        self.missing_items = set()
+        self.used_meanings = set()
+        self.used_manual_values = set()
 
     def note(self, type_, target, part, **detail):
         self.notes.append(Note(type_, target, part, detail))
@@ -88,9 +105,10 @@ class Builder:
 
     def document(self):
         source, brawler_id = self.source, self.registered.brawler_id
-        brawler = target_row(brawler_id, source.tables)
+        brawler = self.brawler = target_row(brawler_id, source.tables)
         if brawler is None:
             self.note("missingBrawler", brawler_id, "", reason=f"No characters row for brawler {brawler_id}")
+            self.unused_lines()
             return None
         rules = source.figure_rules
         cards = [card for card in source.tables.table("cards").rows if card.get("Target") == brawler.name]
@@ -110,6 +128,7 @@ class Builder:
             "hyperCharge": self.item(brawler, "hyperCharge", hyper_charge_id) if hyper_charge_id is not None
             else None,
         }
+        self.unused_lines()
         self.compare_screens()
         return document
 
@@ -117,7 +136,7 @@ class Builder:
 
     def skill(self, cards, kind, meta_type):
         brawler_id = self.registered.brawler_id
-        card = next((card for card in cards if card.get("MetaType") == meta_type), None)
+        card = self.skill_cards[kind] = next((card for card in cards if card.get("MetaType") == meta_type), None)
         if card is None:
             self.note("missingSkill", brawler_id, kind, metaType=meta_type)
             return None
@@ -158,6 +177,7 @@ class Builder:
                       f"Card {card.name} is a card of {card.get('Target')} with MetaType {card.get('MetaType')}, "
                       f"not of {brawler.name} with MetaType {meta_type}")
             self.note("missingItem", item_id, key, brawlerId=self.registered.brawler_id, reason=reason)
+            self.missing_items.add(item_id)
             return None
         self.compare_name(item_id, card)
         item = {"brawlStarsId": item_id,
@@ -186,11 +206,16 @@ class Builder:
         """The buddy row of the item when its buffy type is registered."""
         if buffy_type not in self.registered.buffy_types:
             return None
-        name = card.get("Buddies").split(";")[0]
-        buddy = self.source.tables.table("buddies").row(name) if name != "" else None
+        buddy = self.buddy_row(card)
         if buddy is None:
-            self.note("missingBuffy", item_id, "buffy", buffyType=buffy_type, buddy=name or None)
+            self.note("missingBuffy", item_id, "buffy", buffyType=buffy_type,
+                      buddy=card.get("Buddies").split(";")[0] or None)
         return buddy
+
+    def buddy_row(self, card):
+        """The buddies row the first name of the Buddies cell of the card names, None without one."""
+        name = card.get("Buddies").split(";")[0]
+        return self.source.tables.table("buddies").row(name) if name != "" else None
 
     def buffy(self, key, brawler, card, buddy, item_id):
         source, rules = self.source, self.source.figure_rules
@@ -243,7 +268,7 @@ class Builder:
         if len({frozenset(names) for names in written.values()}) > 1:
             self.note("placeholderMismatch", at.target, at.part, **written)
         written_as_expressions = set().union(*map(expressions, raws.values()))
-        names = dict.fromkeys(name for names in written.values() for name in names)
+        names = written_placeholders(raws)
         values = {name: self.expression_value(name, at) if name in written_as_expressions
                   else self.named_value(name, at) for name in names}
         return {"segments": segments, "values": values}
@@ -286,13 +311,14 @@ class Builder:
         if at.meaning is None:
             return None
         source, target = self.source, card_id(at.card)
-        for entry in source.meanings:
+        for index, entry in enumerate(source.meanings):
             if entry["target"] == target and entry["buffy"] == at.meaning and entry["placeholder"] == placeholder:
+                self.used_meanings.add(index)
                 resolved = resolve_meaning(entry, at.card, at.buddy, source.tables, source.texts, source.words)
                 status = {"seen": "seen", "computed": "changed"}.get(resolved.basis,
                                                                      "unbound" if resolved.unbound else "unknown")
-                self.note("meaning", at.target, part, status=status, before=entry["value"], after=resolved.value,
-                          unbound=resolved.unbound)
+                self.note("meaning", at.target, part, entry=index, status=status, before=entry["value"],
+                          after=resolved.value, unbound=resolved.unbound)
                 return resolved
         return None
 
@@ -309,24 +335,106 @@ class Builder:
     def manual(self, target, part, rule_value=None):
         """The first manual value of the place that stays bound, None without one. A line written at another game
         version is compared with the data of that version, and is unbound when there is none."""
-        source = self.source
-        for entry in source.manual_values:
+        for index, entry in enumerate(self.source.manual_values):
             if entry["target"] != target or entry["part"] != part:
                 continue
-            if entry["gameVersion"] == source.game_version:
-                data = (source.tables, source.texts)
-            else:
-                data = source.entry_data(entry["gameVersion"])
-            entry_tables, entry_texts = data if data is not None else (None, None)
-            resolved = resolve_manual(entry, source.tables, source.texts, entry_tables, entry_texts)
+            self.used_manual_values.add(index)
+            resolved = self.resolve_manual(entry)
             used = shown(resolved) is not None
             redundant = rule_value is not None and rule_value.basis == "computed" \
                 and rule_value.value == entry["value"]
-            self.note("manualValue", target, part, status="used" if used else "unbound", value=entry["value"],
-                      unbound=resolved.unbound, changes=resolved.changes, redundant=redundant)
+            self.note("manualValue", target, part, entry=index, status="used" if used else "unbound",
+                      value=entry["value"], unbound=resolved.unbound, changes=resolved.changes, redundant=redundant)
             if used:
                 return resolved
         return None
+
+    def resolve_manual(self, entry):
+        source = self.source
+        if entry["gameVersion"] == source.game_version:
+            data = (source.tables, source.texts)
+        else:
+            data = source.entry_data(entry["gameVersion"])
+        entry_tables, entry_texts = data if data is not None else (None, None)
+        return resolve_manual(entry, source.tables, source.texts, entry_tables, entry_texts)
+
+    # Meaning lines and manual values the document did not use
+
+    def unused_lines(self):
+        """A note, unbound, for each meaning line and manual value of a target of this brawler (the brawler, its
+        registered items, its attack and super cards) that filling the document did not look at."""
+        registered, source = self.registered, self.source
+        items = {*registered.gadget_ids, *registered.star_power_ids,
+                 *([registered.hyper_charge_id] if registered.hyper_charge_id is not None else [])}
+        skills = {card_id(card): kind for kind, card in self.skill_cards.items() if card is not None}
+        for index, entry in enumerate(source.meanings):
+            target = entry["target"]
+            if index in self.used_meanings or (target not in items and target not in skills):
+                continue
+            if target in skills:
+                at, sentence_part = registered.brawler_id, f"{skills[target]}.description"
+            else:
+                at, sentence_part = target, "buffy.description" if entry["buffy"] else "description"
+            detail = {"entry": index, "status": "unbound", "before": entry["value"], "after": None, "unbound": None}
+            if self.brawler is None or target in self.missing_items:
+                detail["unbound"] = MISSING_TARGET
+            else:
+                raws, card, buddy = self.sentence_of(at, sentence_part)
+                resolved = resolve_meaning(entry, card, buddy, source.tables, source.texts, source.words)
+                detail["unbound"] = resolved.unbound or (
+                    NOT_IN_SENTENCE if entry["placeholder"] not in written_placeholders(raws) else NO_PLACE)
+                detail.update(self.moved_to_expressions(raws, card, buddy, entry["placeholder"]))
+            self.note("meaning", at, f"{sentence_part}.{entry['placeholder']}", **detail)
+        for index, entry in enumerate(source.manual_values):
+            target, part = entry["target"], entry["part"]
+            if index in self.used_manual_values or (target != registered.brawler_id and target not in items):
+                continue
+            detail = {"entry": index, "status": "unbound", "value": entry["value"], "unbound": None, "changes": [],
+                      "redundant": False}
+            if self.brawler is None or target in self.missing_items:
+                detail["unbound"] = MISSING_TARGET
+            else:
+                resolved = self.resolve_manual(entry)
+                detail["changes"] = resolved.changes
+                detail["unbound"] = resolved.unbound or (FILLED_BY_MEANING if (target, part) in self.places
+                                                         else NO_PLACE)
+                sentence_part = next((prefix for prefix in SENTENCE_PARTS if part.startswith(f"{prefix}.")), None)
+                if sentence_part is not None:
+                    raws, card, buddy = self.sentence_of(target, sentence_part)
+                    detail.update(self.moved_to_expressions(raws, card, buddy,
+                                                            part.removeprefix(f"{sentence_part}.")))
+            self.note("manualValue", target, part, **detail)
+
+    def sentence_of(self, target, sentence_part):
+        """The raw sentence in each language at a sentence part of the brawler or an item, with the card and buddy
+        row its expressions start from."""
+        texts = self.source.texts
+        buddy = None
+        if target == self.registered.brawler_id and sentence_part == "description":
+            card, tid = None, self.brawler.get("TID") + DESCRIPTION_SUFFIX
+        else:
+            card = self.skill_cards.get(sentence_part.split(".")[0]) if target == self.registered.brawler_id \
+                else target_row(target, self.source.tables)
+            if card is None:
+                return {}, None, None
+            tid = card.get("TID") + DESCRIPTION_SUFFIX
+            if sentence_part.startswith("buffy."):
+                buddy = self.buddy_row(card)
+                if buddy is None:
+                    return {}, card, None
+                tid = buddy.get("DescriptionTID" if sentence_part == "buffy.description" else "DifferenceTID")
+        return {language: raw for language in LANGUAGES if (raw := texts.get(language, tid)) is not None}, card, buddy
+
+    def moved_to_expressions(self, raws, card, buddy, placeholder):
+        """{"expressions": [...]} when the placeholder is gone from the sentence and the sentence has expressions
+        now, each with its value, for the report to set beside the value written down; else {}."""
+        found, written = set().union(*map(expressions, raws.values())), written_placeholders(raws)
+        names = [name for name in written if name in found]
+        if card is None or not names or placeholder in written:
+            return {}
+        outcomes = [(name, evaluate(name, card, buddy, self.source.tables, self.source.words)) for name in names]
+        return {"expressions": [{"expression": name, "computed": outcome.value, "basis": outcome.basis}
+                                for name, outcome in outcomes]}
 
     # Screen records
 
