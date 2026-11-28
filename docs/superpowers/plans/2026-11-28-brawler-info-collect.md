@@ -318,14 +318,15 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 - Consumes: `expression.evaluate`, `Tables`, `Texts`, `environment.data_dir`.
 - Produces:
   - `binding.template(texts: Texts, tid: str) -> str | None`: 영어 원문 문장 그대로(태그와 빈칸 포함).
-  - `binding.linked_rows(card: Row, tables: Tables) -> list[Row]`: 카드 행과, 그 행의 칸 값을 이름으로 가진 `accessories`·`skills`·`projectiles_logic`·`area_effects_logic`·`status_effects_logic`·`traits`·`buddies` 의 행을 한 걸음씩 따라간 것 전부. `characters` 의 행은 넣지 않는다. 칸의 값이 `;` 로 이어진 이름 목록이면 나눠서 본다.
+  - `binding.linked_rows(card: Row, tables: Tables) -> list[Row]`: 카드 행과, 그 행의 칸 값을 이름으로 가진 `accessories`·`skills`·`projectiles_logic`·`area_effects_logic`·`status_effects_logic`·`traits`·`buddies`·`items_logic`·`components_logic` 의 행을 한 걸음씩 따라간 것 전부. `characters` 의 행은 넣지 않는다. 칸의 값이 `;` 로 이어진 이름 목록이면 나눠서 본다.
+  - `binding.load_meanings(path) -> list[dict]`, `binding.load_manual_values(path) -> list[dict]`: 읽으면서 근거의 꼴을 본다. 뜻 줄의 `evidence` 가 비었거나, 수동 값의 `evidence` 가 비었는데 `source` 도 없으면 `ValueError` 다. 문서를 만드는 쪽은 두 파일을 이 함수로만 읽는다.
   - `binding.resolve_meaning(entry: dict, card: Row, buddy: Row | None, tables, texts, words) -> Resolved`
   - `binding.resolve_manual(entry: dict, tables, texts, entry_tables: Tables | None, entry_texts: Texts | None) -> Resolved`
-  - `Resolved = (value, basis: "seen" | "computed" | "unknown", unbound: str | None, changes: list[str])`. `unbound` 는 풀린 이유, `changes` 는 `"accessories.Cooldown 320 → 340"` 꼴이다.
+  - `Resolved = (value, basis: "seen" | "computed" | "unknown", unbound: str | None, changes: list[str])`. `unbound` 는 풀린 이유, `changes` 는 `"accessories[Ruffs_Cover].Cooldown 320 → 340"` 꼴이다(없어지거나 생긴 행은 `"accessories[이름] 없어짐"`·`"생김"`).
 
 **파일의 모양.**
 - `meanings.json`: `[{"target": 23000345, "buffy": false, "placeholder": "VALUE1", "expression": "card.value", "template": "<영어 원문>", "gameVersion": "70.648", "value": 72, "evidence": ["ruffs-air-superiority"]}]`. 처음 넣는 줄은 넷이다: 23000345 `VALUE1` = `card.value`(72), 23000860 `VALUE1` = `card.value`(25), 23000347 `VALUE1` = `card.accessory.customvalue1`(3), 23000347 `VALUE2` = `card.accessory.customvalue4`(40). `template` 은 70.648 의 영어 원문을 그대로 넣는다.
-- `manual-values.json`: `[{"target", "buffy", "part", "value", "gameVersion", "template", "column": "표.열" | null, "evidence": {"source", "date", "note"}}]`. `part` 는 `screens.json` 과 같은 자리 표기다. 처음 넣는 줄은 둘이다: 23000919 버피 `buffy.duration` 7, 16000061 `attack.figures.TID_STAT_HEAL` 1600(둘 다 `column: null`, 2026-11-28 게임 화면). 브롤러가 대상인 줄의 `template` 은 null 이고 원본은 그 브롤러의 일반 공격·특수 공격 카드에서 이어진 행이다.
+- `manual-values.json`: `[{"target", "buffy", "part", "value", "gameVersion", "template", "column": "표.열" | null, "evidence": [화면 기록 id…], "source": {"description", "date"}}]`. `evidence` 는 다른 규칙 파일과 같이 `screens.json` 의 id 목록이다. 화면이 아닌 출처(공식 글 등)는 `source` 에 적고, 그때는 `evidence` 가 비어도 된다. `part` 는 `screens.json` 과 같은 자리 표기다. 처음 넣는 줄은 둘이다: 23000919 버피 `buffy.duration` 7(`column: null`, 근거 `gus-hypercharge-duration`), 16000061 `attack.figures.TID_STAT_HEAL` 1600(`column: "items_logic.Value"`, 근거 `gus-attack-heal`). 브롤러가 대상인 줄의 `template` 은 null 이고 원본은 그 브롤러의 일반 공격·특수 공격 카드에서 이어진 행이다.
 
 **규칙 (스펙 5.3, 5.4).**
 - 뜻 줄: 지금의 영어 원문이 `template` 과 다르면 풀린다. 같으면 식을 풀어 그 값을 쓴다. 값이 적어 둔 `value` 와 같으면 `seen`, 다르면 `computed` 이고 `changes` 에 전 → 후를 적는다(스펙 2.1 의 11). 식에 근거 없는 낱말이 있으면 unknown 이다. 뜻 줄의 식이 화면과 맞아도 그 낱말의 근거로 치지 않는다.

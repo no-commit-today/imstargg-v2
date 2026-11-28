@@ -186,6 +186,7 @@
 | 요청 | request |  |  | 갱신 요청. HTTP 요청 DTO 접미 Request와 같은 영문 |
 | 울트라 | ultra |  |  | 울트라 전설(ULTRA_LEGENDARY)의 울트라 |
 | 원문 | raw |  |  | 가공 전에 받은 그대로의 값 |
+| 원본 | source |  |  | 값이나 문서를 만들 때 읽은 게임 데이터의 행과 규칙. 화면이 아닌 출처(공식 글 등)도 source |
 | 월 | month |  |  | 달 단위 |
 | 유형 | type |  | kind | 분류 값(판별자) |
 | 이동 속도 | movement speed |  |  | 브롤러가 움직이는 빠르기 |
