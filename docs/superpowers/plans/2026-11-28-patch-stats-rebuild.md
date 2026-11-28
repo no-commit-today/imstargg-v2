@@ -45,7 +45,7 @@
 |---|---|
 | main `…patch/StagingPatchId.kt` (새로) | 임시 패치 번호를 만들고 가려내는 규칙 |
 | main `…patch/PatchStatsTask.kt` | 임시 체크포인트를 범위 맞추기와 지워진 패치 판정에서 가려낸다 |
-| main `…patch/PatchStatsWriter.kt` | 임시 자리 비우기 `deleteStaging`, 교체 `swapStaging` |
+| main `…patch/PatchStatsWriter.kt` | 임시 체크포인트 지우기 `deleteStagingCheckpoint`, 임시 줄 비우기 `deleteStaging`, 교체 `swapStaging` |
 | main `…patch/PatchStatsRebuildTask.kt` (새로) | (유형, 패치) 하나의 재집계 순서(스펙 3.2) |
 | main `…patch/PatchStatsRebuildJobParameter.kt` (새로) | 잡 인자 `patchDate`, `statsType` |
 | main `…patch/PatchStatsRebuildJobConfig.kt` (새로) | 잡·스텝, 유형을 골라 `PatchStatsRebuildTask` 를 부른다 |
@@ -199,8 +199,14 @@ Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-batch:test --tests "*Pa
 - Produces:
 
 ```kotlin
-/** 임시 체크포인트 줄(있으면)과 임시 통계 줄을 지운다. 체크포인트 줄부터 지운다. */
-fun deleteStaging(table: PatchStatsTable, stagingPatchId: Long, stagingCheckpointId: Long?)
+/** 임시 체크포인트 줄을 id 로 지운다. 임시 패치 번호(음수)의 줄만 지운다. 수정 번호를 보지 않는다. */
+fun deleteStagingCheckpoint(stagingCheckpointId: Long)
+
+/**
+ * 임시 통계 줄을 모두 지운다. 한 트랜잭션이고 첫 문장은 임시 체크포인트의 조건부 갱신이다(수정 번호가 1 오른다).
+ * 체크포인트가 고쳐지지 않으면(줄이 없거나 수정 번호가 다르면) 실패하고 통계 줄을 건드리지 않는다.
+ */
+fun deleteStaging(table: PatchStatsTable, stagingPatchId: Long, checkpoint: StatsCheckpointUpdate)
 
 /**
  * 임시 줄을 진짜 줄과 바꾼다. 한 트랜잭션이다.
@@ -220,8 +226,11 @@ fun swapStaging(
 
 기존 테스트의 준비 방식(체크포인트를 만들고 `add` 로 줄을 넣는다)을 그대로 쓴다.
 
-- `deleteStaging 은 임시 체크포인트와 임시 줄만 지운다`: 진짜(패치 p)와 임시(-p) 양쪽에 줄과 체크포인트를 둔다. 호출 뒤 임시 쪽은 비고 진짜 쪽의 줄과 체크포인트는 그대로다.
-- `deleteStaging 은 체크포인트 id 가 없어도 임시 줄을 지운다`: `stagingCheckpointId = null`.
+- `deleteStagingCheckpoint 는 임시 체크포인트 줄만 지운다`: 진짜(패치 p)와 임시(-p)의 체크포인트를 둔다. 진짜 체크포인트의 id 로 부르면 아무것도 지워지지 않는다. 임시 체크포인트의 id 로 부르면 임시 줄만 없어진다.
+- `deleteStaging 은 임시 체크포인트를 올리고 임시 줄만 지운다`: 진짜와 임시 양쪽에 줄과 체크포인트를 두고, 임시 줄 하나는 `tier_range` 를 `'UNKNOWN_RANGE'` 로 넣는다(SQL 로 직접). 호출 뒤 임시 통계 줄이 0 이고, 임시 체크포인트는 남아 수정 번호가 1 올랐고, 진짜 쪽의 줄과 체크포인트는 그대로다.
+- `deleteStaging 은 임시 체크포인트의 수정 번호가 다르면 실패하고 임시 줄을 지우지 않는다`: `version` 을 1 작게 넘긴다. `IllegalStateException`, 임시 줄과 임시 체크포인트가 호출 전과 같다.
+- `deleteStaging 은 임시 체크포인트 줄이 없으면 실패하고 임시 줄을 지우지 않는다`: 임시 체크포인트를 `deleteStagingCheckpoint` 로 지운 뒤 옛 id 로 부른다. `IllegalStateException`, 임시 줄이 그대로다.
+- `deleteStaging 은 임시 번호가 아닌 패치 번호를 받지 않는다`: 진짜 패치 id 와 진짜 체크포인트로 부른다. `IllegalArgumentException`, 진짜 줄과 진짜 체크포인트가 그대로다.
 - `swapStaging 은 진짜 줄을 임시 줄로 바꾸고 체크포인트를 되돌린다`: 진짜에 키 A·B, 임시에 키 B'(값 다름)·C 를 둔다. 호출 결과 `true`, 진짜 패치의 줄이 정확히 임시에 있던 B'·C, 임시 패치의 줄 0, 임시 체크포인트 없음, 진짜 체크포인트의 `lastReadBattleId`·`lastBattleAt` 이 넘긴 값이고 수정 번호가 1 올랐다.
 - `swapStaging 은 구간 목록에 없는 구간의 줄도 옮기고, 옮긴 줄을 지우지 않는다`: 임시 줄의 `tier_range` 를 `'UNKNOWN_RANGE'` 로 넣는다(SQL 로 직접). 바꾼 뒤 그 줄이 진짜 패치에 있다. 진짜에만 있던 `'OLD_RANGE'` 줄은 없다.
 - `swapStaging 은 진짜 체크포인트의 수정 번호가 다르면 아무것도 바꾸지 않고 false 를 준다`: `version` 을 1 작게 넘긴다. 진짜·임시의 줄과 두 체크포인트가 모두 호출 전과 같다.
@@ -229,7 +238,7 @@ fun swapStaging(
 
 - [ ] **Step 2: Run** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-batch:test --tests "*PatchStatsWriterTest"` → 컴파일 실패.
 
-- [ ] **Step 3: 두 메서드를 구현한다**
+- [ ] **Step 3: 세 메서드를 구현한다**
 
 `swapStaging` 의 문장 순서는 스펙 3.3 그대로다. 임시 패치 번호는 `StagingPatchId.of(brawlStarsPatchId)` 다.
 
@@ -238,7 +247,9 @@ fun swapStaging(
 3. `delete from {t} where brawlstars_patch_id = ? and tier_range = ?` 를 `StatsTierRange.entries` 마다(진짜 id), 이어서 `delete from {t} where brawlstars_patch_id = ?`.
 4. `update {t} set brawlstars_patch_id = ? where brawlstars_patch_id = ? and tier_range = ?` 를 구간마다(진짜 id, 임시 id), 이어서 구간 조건 없이.
 
-Task 1 이 문장을 더 나누라고 했으면 3·4 의 구간별 문장을 그 나눔으로 보낸다. `deleteStaging` 은 체크포인트 줄을 지우는 트랜잭션, 구간별 지우기, 조건 없는 지우기 순이다. 클래스 KDoc 의 "쓰기 순서"에 교체를 4번으로 적는다.
+Task 1 이 문장을 더 나누라고 했으면 3·4 의 구간별 문장을 그 나눔으로 보낸다. 클래스 KDoc 의 "쓰기 순서"에 교체를 4번으로 적는다.
+
+`deleteStaging` 은 한 트랜잭션이다(스펙 3.2 의 2). 첫 줄에서 `require(StagingPatchId.isStaging(stagingPatchId))`. 문장은 `UPDATE_CHECKPOINT_SQL`(임시 체크포인트, 고쳐진 줄이 1 이 아니면 `check` 로 실패) → 구간별 지우기 → 조건 없는 지우기 순이다. 체크포인트 없이 통계 줄만 지우는 길을 두지 않는다. `deleteStagingCheckpoint` 는 `delete from stats_checkpoint where stats_checkpoint_id = ? and brawlstars_patch_id < 0` 한 문장이고 지워진 줄 수를 확인하지 않는다(이미 없으면 할 일이 없다).
 
 - [ ] **Step 4: Run** — 같은 명령 → PASS. `./gradlew ktlintFormat ktlintCheck`.
 
@@ -252,7 +263,7 @@ Task 1 이 문장을 더 나누라고 했으면 3·4 의 구간별 문장을 그
 - Create: `…patch/PatchStatsRebuildTask.kt` (main), `…patch/PatchStatsRebuildTaskTest.kt` (test)
 
 **Interfaces:**
-- Consumes: `StagingPatchId`, `PatchStatsWriter.createCheckpoint`·`add`·`deleteStaging`·`swapStaging`, `StatsCheckpointJpaRepository.findAllByStatsType`, `BrawlStarsPatchJpaRepository`, `PatchStatsAggregation`(`statsType`, `table`, `reader`, `createAggregator`), `StatsBattleReader.findEarliestBattleDate`·`read`.
+- Consumes: `StagingPatchId`, `PatchStatsWriter.createCheckpoint`·`add`·`deleteStagingCheckpoint`·`deleteStaging`·`swapStaging`, `PatchDateRange.resolveAll`, `StatsCheckpointJpaRepository.findAllByStatsType`, `BrawlStarsPatchJpaRepository`, `PatchStatsAggregation`(`statsType`, `table`, `reader`, `createAggregator`), `StatsBattleReader.findEarliestBattleDate`·`read`.
 - Produces:
 
 ```kotlin
@@ -291,12 +302,14 @@ class PatchStatsRebuildTask(
 | `쌓는 도중에 범위 첫 날의 원본이 지워지면 실패하고 진짜 줄이 그대로다` | 2번째 쪽에서 범위 첫 날의 원본 전투를 SQL 로 지운다. `IllegalStateException` |
 | `앞선 시도의 임시 줄은 지워지고 결과에 섞이지 않는다` | 임시 체크포인트와 엉뚱한 임시 줄을 먼저 만든다. 통계가 처음부터 집계한 값과 같다 |
 | `같은 대상의 재집계가 겹치면 앞의 실행이 실패한다` | 2번째 쪽에서 같은 대상의 재집계를 하나 더 끝까지 돌린다. 바깥 실행이 `IllegalStateException`, 통계는 안쪽 실행의 결과(처음부터 집계한 값)다 |
+| `자리를 잡는 사이에 다른 재집계가 임시 체크포인트를 만들었으면 실패하고 그 재집계의 임시 줄을 지우지 않는다` | `spyk(writer)` 로, 임시 패치 번호의 `createCheckpoint` 첫 호출에서 진짜 writer 로 임시 체크포인트를 만들고 한 묶음을 `add` 한 뒤 `callOriginal()`. `DataIntegrityViolationException`(유일 키), 끼어든 쪽의 임시 줄과 임시 체크포인트가 그대로, 진짜 줄 그대로 |
+| `임시 줄을 비우기 직전에 다른 재집계가 임시 체크포인트를 갈아 치웠으면 실패하고 그 재집계의 임시 줄을 지우지 않는다` | `spyk(writer)` 로, `deleteStaging` 첫 호출에서 진짜 writer 로 이 실행의 임시 체크포인트를 `deleteStagingCheckpoint` 로 지우고 새로 만들어 한 묶음을 `add` 한 뒤 `callOriginal()`. `IllegalStateException`, 끼어든 쪽의 임시 줄과 임시 체크포인트가 그대로 |
 | `진짜 체크포인트가 없는 유형은 건너뛴다` | 평소 잡을 돌리지 않은 유형. `false`, 줄과 체크포인트가 없다 |
 | `건너뛸 때도 앞선 시도의 임시 줄은 지운다` | 위에 임시 줄을 둔다. `false`, 임시 줄과 임시 체크포인트가 없다 |
 | `없는 패치일이면 실패한다` | `IllegalArgumentException`, 메시지에 날짜가 있다 |
 | `패치일이 아닌 날짜면 실패한다` | 패치 11-11 만 있을 때 `2026-11-13`. `IllegalArgumentException` |
-| `범위의 첫 날이 원본에 없으면 거절한다` | 평소 실행 뒤 범위 첫 날 이전·당일의 원본을 지운다. `IllegalStateException`, 진짜 줄 그대로 |
-| `체크포인트가 0 이면 통계 줄 없이 끝난다` | `writer.createCheckpoint` 로 줄만 만든다. `true`, 통계 줄 0, `lastReadBattleId` 0 |
+| `범위의 첫 날이 원본에 없으면 거절한다` | 평소 실행 뒤 범위 첫 날 이전·당일의 원본을 지운다. `IllegalStateException`, 진짜 줄 그대로. 임시 통계 줄은 없고 빈 임시 체크포인트 줄이 남는다(스펙 3.2 의 3) |
+| `체크포인트가 0 이면 통계 줄 없이 끝난다` | `writer.createCheckpoint` 로 진짜 줄만 만든다. `true`, 통계 줄 0, `lastReadBattleId` 0, 임시 체크포인트 없음 |
 | `전투가 없는 패치는 통계 줄 없이 체크포인트 자리를 지킨다` | 패치 11-03·11-11, 전투는 11-03 범위에만 있고 11-11 범위의 첫 날 이전 원본이 있다. 평소 실행 뒤 패치 11-11 을 재집계. `true`, 통계 줄 0, `lastReadBattleId` 가 실행 전과 같다 |
 | `닫힌 패치는 끝 날짜 뒤의 전투를 넣지 않는다` | 패치 11-03·11-11, 양쪽 날짜의 전투. 패치 11-03 을 재집계하면 통계가 `range1103` 안의 전투만 처음부터 집계한 값과 같다 |
 | `순위형 유형도 재집계한다` | `aggregations.brawlerBattleRank` 와 `saveRank`. 통계가 처음부터 집계한 값과 같다 |
@@ -305,11 +318,13 @@ class PatchStatsRebuildTask(
 
 - [ ] **Step 3: `PatchStatsRebuildTask.execute` 를 구현한다**
 
-순서는 스펙 3.2 의 1 ~ 9 그대로다. 정해 둘 것만 적는다.
+순서는 스펙 3.2 의 1 ~ 8 그대로다. 정해 둘 것만 적는다.
 
 - 패치는 `patchJpaRepository` 에서 `patchDate` 가 같은 것을 찾는다. 없으면 `IllegalArgumentException`.
+- 자리 잡기(스펙 3.2 의 2)는 세 번의 쓰기다. ① `findAllByStatsType` 에서 임시 패치 번호의 줄을 찾아, 있으면 `writer.deleteStagingCheckpoint(그 id)`. ② `writer.createCheckpoint(statsType, 임시 번호, 패치의 지금 범위)`. 범위는 `PatchDateRange.resolveAll(패치 id → 패치일)` 에서 그 패치의 값이다. 유일 키 예외는 잡지 않는다. ③ 만든 줄을 다시 읽어 id 를 얻고 `writer.deleteStaging(table, 임시 번호, StatsCheckpointUpdate(임시 id, 수정 번호 0, lastReadBattleId 0, 그 범위의 시작·끝, lastBattleAt null))`. 이 뒤로 임시 체크포인트의 수정 번호는 1 이다. 임시 통계 줄을 체크포인트 없이 지우는 호출은 없다.
+- 진짜 체크포인트가 없어 건너뛸 때는 `writer.deleteStagingCheckpoint(제 임시 id)` 뒤에 `false` 를 준다.
 - 진짜 체크포인트는 `findAllByStatsType(aggregation.statsType)` 에서 패치 id 가 같은 줄이다. 실행 중 두 군데서만 읽는다: 시작할 때 한 번, 교체 시도마다 한 번.
-- 쌓기는 `reader.read(dateRange = R, afterBattleId = 0, battleIdCap = C)` 이고 C 가 0 이면 읽지 않는다. 저장은 `writer.add(table, 임시 번호, StatsCheckpointUpdate(임시 체크포인트 id, 수정 번호, lastReadBattleId, R 의 시작·끝, lastBattleAt), counts)` 다. 마지막 저장의 `lastReadBattleId` 는 C 다. 저장할 때마다 수정 번호를 1 올려 들고 있는다(평소 읽기와 같다).
+- 쌓기는 `reader.read(dateRange = R, afterBattleId = 0, battleIdCap = C)` 이고 C 가 0 이면 읽지 않는다. 저장은 `writer.add(table, 임시 번호, StatsCheckpointUpdate(임시 체크포인트 id, 수정 번호, lastReadBattleId, R 의 시작·끝, lastBattleAt), counts)` 다. 마지막 저장의 `lastReadBattleId` 는 C 다. 수정 번호는 자리 잡기 뒤의 1 에서 시작해 저장할 때마다 1 올려 들고 있는다(평소 읽기와 같다). C 가 0 이면 교체에 넘기는 임시 수정 번호가 1 이다.
 - 원본 확인(시작할 때와 다 읽은 뒤)은 `findEarliestBattleDate()` 가 null 이거나 R 의 첫 날보다 늦으면 `IllegalStateException` 이다.
 - 교체 시도: 진짜 체크포인트를 다시 읽어 적용한 범위가 R 과 다르거나 줄이 없으면 `IllegalStateException`. `writer.swapStaging(checkpoint = StatsCheckpointUpdate(진짜 id, 방금 읽은 수정 번호, C, R 의 시작·끝, 임시의 lastBattleAt), …)` 이 `false` 면 `swapRetryDelay` 만큼 쉬고 다시 한다. `swapMaxAttemptCount` 번 모두 `false` 면 `IllegalStateException`.
 - 로그는 기존 잡의 문장 모양을 따른다: 시작(유형, 패치 id, 패치일, C, R), 저장마다(줄 수, 걸린 시간), 끝(읽은 전투 수, 저장 횟수, 줄 수, 쌓기 시간, 교체 시간, 교체 시도 횟수).
