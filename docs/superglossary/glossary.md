@@ -135,6 +135,7 @@
 | 승률 | win rate |  |  | 이긴 비율. 승리(victory)와 달리 win을 쓴다 |
 | 승리 | victory |  |  | 승/패/무의 승. 승률·연승은 win |
 | 시니어 | senior |  |  | 클럽 직책 값 SENIOR |
+| 시도 | attempt |  |  | 실패하면 되풀이하는 동작의 한 번(교체 시도) |
 | 시작 | start |  |  | 구간·기간 시작 |
 | 시즌 | season |  |  | 브롤패스·경쟁전 시즌. 경쟁전 시즌의 식별자는 공식 시즌 ID(ranked_season_id) |
 | 식별자 | identifier | id |  | 데이터를 고유하게 식별하는 값. 내부 PK는 {엔티티}_id, 게임 쪽 ID는 {대상}_brawlstars_id·{대상}BrawlStarsId |

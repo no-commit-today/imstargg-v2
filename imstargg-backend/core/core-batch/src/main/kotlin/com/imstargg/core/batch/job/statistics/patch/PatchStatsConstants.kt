@@ -13,8 +13,8 @@ object PatchStatsConstants {
     const val BATTLE_ID_CAP_BATTLE_DAYS = 8L
 
     /** 재집계의 교체를 시도하는 최대 횟수. 그 사이 평소 잡이 진짜 체크포인트를 고치면 다시 읽고 다시 시도한다. */
-    const val SWAP_MAX_ATTEMPT_COUNT = 5
+    const val SWAP_ATTEMPT_COUNT_CAP = 5
 
     /** 재집계의 교체가 진짜 체크포인트의 수정 번호에 밀렸을 때 다시 시도하기 전에 쉬는 시간. 평소 잡의 저장 하나가 끝나기를 기다린다. */
-    val SWAP_RETRY_DELAY: Duration = Duration.ofSeconds(5)
+    val SWAP_ATTEMPT_INTERVAL: Duration = Duration.ofSeconds(5)
 }

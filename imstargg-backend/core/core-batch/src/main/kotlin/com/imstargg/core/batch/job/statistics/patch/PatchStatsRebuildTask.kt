@@ -38,8 +38,8 @@ private val log = KotlinLogging.logger {}
  *    읽기는 쪽마다 트랜잭션 밖에서 하므로, 쌓는 도중에 첫 날이 지워지면 그날의 전투가 조용히 빠진다.
  *    끝에서 첫 날이 남아 있으면 읽는 동안 범위의 어느 날도 지워지지 않은 것이다.
  * 7. 교체: 진짜 체크포인트를 다시 읽어 적용한 범위가 R 인지 보고(다르면 실패), [PatchStatsWriter.swapStaging] 에
- *    방금 읽은 수정 번호와 C·R 을 넘긴다. 진짜 체크포인트의 수정 번호에 밀리면 [swapRetryDelay] 만큼 쉬고 다시 읽어 다시 한다.
- *    [swapMaxAttemptCount] 번 모두 밀리면 실패한다. R 을 확인한 뒤 R 을 그대로 넘기므로 교체가 적용한 범위를 바꾸지 않는다.
+ *    방금 읽은 수정 번호와 C·R 을 넘긴다. 진짜 체크포인트의 수정 번호에 밀리면 [swapAttemptInterval] 만큼 쉬고 다시 읽어 다시 한다.
+ *    [swapAttemptCountCap] 번 모두 밀리면 실패한다. R 을 확인한 뒤 R 을 그대로 넘기므로 교체가 적용한 범위를 바꾸지 않는다.
  * 8. 끝: 읽은 전투 수, 저장 횟수, 줄 수, 쌓기와 교체에 걸린 시간, 교체 시도 횟수를 로그로 남긴다.
  *
  * ## 평소 잡과 다른 재집계와 겹칠 때
@@ -65,8 +65,8 @@ class PatchStatsRebuildTask(
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val writer: PatchStatsWriter,
     private val checkpointBattleCount: Long,
-    private val swapMaxAttemptCount: Int,
-    private val swapRetryDelay: Duration,
+    private val swapAttemptCountCap: Int,
+    private val swapAttemptInterval: Duration,
 ) {
     /** 다시 쌓아 바꿨으면 true, 진짜 체크포인트가 없어 건너뛰었으면 false. 그 밖의 경우는 예외다. */
     fun <TBattle : StatsBattle> execute(
@@ -242,8 +242,7 @@ class PatchStatsRebuildTask(
         appliedRange: PatchDateRange,
         lastBattleAt: Instant?,
     ): Int {
-        for (attempt in 1..swapMaxAttemptCount) {
-            if (attempt > 1) Thread.sleep(swapRetryDelay)
+        for (attempt in 1..swapAttemptCountCap) {
             val checkpoint =
                 checkNotNull(findCheckpoint(aggregation.statsType, brawlStarsPatchId)) {
                     "교체할 진짜 체크포인트 줄이 없다. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId"
@@ -270,13 +269,16 @@ class PatchStatsRebuildTask(
                     stagingVersion = stagingVersion,
                 )
             if (swapped) return attempt
-            log.info {
-                "진짜 체크포인트의 수정 번호가 바뀌어 교체를 다시 시도한다. statsType=${aggregation.statsType}, " +
-                    "patchId=$brawlStarsPatchId, attempt=$attempt"
+            if (attempt < swapAttemptCountCap) {
+                log.info {
+                    "진짜 체크포인트의 수정 번호가 바뀌어 교체를 다시 시도한다. statsType=${aggregation.statsType}, " +
+                        "patchId=$brawlStarsPatchId, attempt=$attempt"
+                }
+                Thread.sleep(swapAttemptInterval)
             }
         }
         error(
-            "교체를 $swapMaxAttemptCount 번 시도했지만 진짜 체크포인트의 수정 번호가 계속 바뀌었다. " +
+            "교체를 $swapAttemptCountCap 번 시도했지만 진짜 체크포인트의 수정 번호가 계속 바뀌었다. " +
                 "statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId",
         )
     }

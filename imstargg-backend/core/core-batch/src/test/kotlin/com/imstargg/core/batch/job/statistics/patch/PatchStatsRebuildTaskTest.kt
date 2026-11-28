@@ -591,8 +591,8 @@ class PatchStatsRebuildTaskTest(
             checkpointJpaRepository = checkpointJpaRepository,
             writer = writer,
             checkpointBattleCount = 4,
-            swapMaxAttemptCount = 5,
-            swapRetryDelay = Duration.ZERO,
+            swapAttemptCountCap = 5,
+            swapAttemptInterval = Duration.ZERO,
         )
 
     private fun regularTask(clock: Clock = Clock.fixed(now, KOREA_ZONE)): PatchStatsTask =
@@ -606,7 +606,7 @@ class PatchStatsRebuildTaskTest(
             checkpointBattleCount = 4,
         )
 
-    /** 패치 11-11 범위에 전투 일곱 건을 둔다. 쪽 크기 2 로 네 쪽이고, 저장이 두 번 넘게 일어난다. 앞의 두 건이 범위의 첫 날이다. */
+    /** 패치 11-11 범위에 전투 일곱 건을 둔다. 쪽 크기 2 로 네 쪽이고, 저장이 두 번(넷째 전투를 읽은 쪽에서 한 번, 끝에서 한 번) 일어난다. 앞의 두 건이 범위의 첫 날이다. */
     private fun saveResults() {
         saveResult(LocalDate.of(2026, 11, 12))
         saveResult(LocalDate.of(2026, 11, 12), trophies = 2500)

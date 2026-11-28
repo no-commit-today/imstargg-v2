@@ -196,7 +196,12 @@ class PatchStatsTask(
             .single { it.brawlStarsPatchId == brawlStarsPatchId }
     }
 
-    /** 읽은 전투 수를 준다. 읽지 않았으면 0. 읽은 전투는 모두 monitor 에 넣는다. patchDate 는 로그에만 쓴다. */
+    /**
+     * 읽은 전투 수를 준다. 읽지 않았으면 0. 읽은 전투는 모두 monitor 에 넣는다. patchDate 는 로그에만 쓴다.
+     *
+     * 재집계([PatchStatsRebuildTask])가 같은 읽고 저장하는 흐름을 따로 둔다. 두 흐름이 같은 결과를 내는 것은
+     * `PatchStatsRebuildTaskTest` 의 첫 테스트가 고정하므로, 한쪽을 바꾸면 다른 쪽도 같이 바꾼다.
+     */
     private fun <TBattle : StatsBattle> readNewBattles(
         aggregation: PatchStatsAggregation<TBattle>,
         checkpoint: StatsCheckpointEntity,
