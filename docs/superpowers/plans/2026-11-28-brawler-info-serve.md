@@ -257,7 +257,7 @@ export type BrawlerInfo = {
 - [ ] **Step 4: 구현한다.**
   - 아이콘 줄은 알약 줄(`div.mt-3.flex…`) 바로 아래에 같은 정렬(`justify-center sm:justify-start`)로 둔다. 버튼은 지름 28px 의 어두운 원(`#14161B`)이고 그 안에 16px 의 그림이 든다. 히어로의 배경이 역할 색과 흰색으로 갈리므로 어두운 원 위에 흰 그림을 올린다. 체력·일반 공격·특수 공격은 `<Image unoptimized>` 로 `/assets/icon_info_*.png` 를, 브롤러 설명은 lucide 의 `BookOpen`(흰색)을 쓴다.
   - 창의 내용: 브롤러 설명 창은 설명 문장. 체력 창은 `체력` 과 `이동 속도` 두 줄. 일반 공격·특수 공격 창은 이름, 설명 문장, 수치 줄. 줄은 이름(왼쪽, 흐린 글)과 값(오른쪽, 굵은 글)이다.
-  - `BrawlerInfoSentence` 는 `texts` 를 이어 그린다. `value` 나 `emphasis` 인 글은 굵고 색이 있다(`text-primary`).
+  - `BrawlerInfoSentence` 는 `texts` 를 이어 그린다. `value` 나 `emphasis` 인 글은 굵고 색이 있다(`text-primary`). 글 속의 줄바꿈 문자는 줄을 바꿔 그린다(`whitespace-pre-line`).
   - `InfoLevel` 은 창의 오른쪽 위에 작은 글 `Lv.{level}` 이다.
 - [ ] **Step 5: 통과를 확인한다.** `pnpm test:run` 전체 PASS(`tests/unit/assets/staticAssets.test.ts` 가 새 그림의 경로를 본다), `pnpm typecheck`, `pnpm lint`.
 - [ ] **Step 6: 커밋한다.** `feat(frontend): 브롤러 이름 아래에 설명·체력·공격 정보를 여는 아이콘 줄을 둔다`

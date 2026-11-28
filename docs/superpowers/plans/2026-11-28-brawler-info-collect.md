@@ -16,7 +16,7 @@
 - **게임 데이터의 기준:** 공개 리포 `tailsjs/brawl-stars-assets`, 커밋 `437af4bf141583719a77f4fc83d8763154191484`. 이 커밋 하나에 70.648 과 69.230 폴더가 다 있다. BrawlAPI 원본 데이터는 수치·설명에 쓰지 않는다(스펙 4.2).
 - **근거 없는 값은 문서에 넣지 않는다 (스펙 2.2 f·g).** 문서에 들어가는 수는 셋뿐이다: 화면으로 본 값, 근거가 있는 규칙만으로 계산한 값, 묶임이 풀리지 않은 수동 값. 식의 낱말 하나라도 근거가 없으면 그 빈칸은 null 이다.
 - **화면 없이 쓰는 낱말은 하나뿐이다 (스펙 2.2 g).** 지금 와 있는 표의 열과 이름이 같고(대소문자 무시) 그 칸의 값이 수인 낱말이다. 다른 표의 열과 이름이 같은 것은 해당하지 않는다.
-- **`<VALUE>` 빈칸은 그 카드의 뜻 줄이나 수동 값으로만 채운다 (스펙 2.1 의 9·11, 2.2 r).** 같은 종류의 다른 카드로 넓히지 않는다.
+- **`<VALUE>` 빈칸은 그 카드의 뜻 줄이나 수동 값으로만 채운다 (스펙 2.1 의 9·11, 2.2 r).** 같은 종류의 다른 카드로 넓히지 않는다. 일반 공격·특수 공격 설명에 있는 이름 꼴의 다른 빈칸(`<time>`, `<DAMAGE>` 등)도 `<VALUE>` 와 똑같이 다룬다.
 - **대상은 id 로 가리킨다 (스펙 2.2 o).** 규칙·근거·수동 값 파일에서 브롤러와 아이템을 게임 데이터의 행 이름이나 TID 로 가리키지 않는다. 수치 줄만은 줄 이름의 TID 로 가리킨다(스펙 5.3 이 줄 이름을 단위로 삼는다). 카드 id 는 23000000 + `cards.csv` 의 행 순번, 브롤러 id 는 16000000 + `characters.csv` 의 행 순번이다(0부터).
 - **읽는 표나 열이 없으면 멈춘다 (스펙 2.2 p).** `MissingTable`, `MissingColumn` 을 삼키지 않는다.
 - **수치는 11레벨 값이다.** 레벨 배율은 1레벨 값 × 2 다. 틱은 1초에 20, 밀리초는 1초에 1000 이다.
@@ -28,7 +28,7 @@
 
 ## Review Focus
 
-1. 게임 문장에 닫히지 않은 색 태그나 모르는 태그(`<NAME>` 같은 다른 자리표시자)가 있어도 문장을 버리지 않는다. 글로 싣고 보고서에 적는다. → Task 3
+1. 게임 문장에 닫히지 않은 색 태그나 이름 꼴이 아닌 꺾쇠(`<c<COLOR>>`)가 있어도 문장을 버리지 않는다. 글로 싣고 보고서에 적는다. → Task 3, Task 8
 2. 식이 가리키는 행이 없거나, 칸이 비었거나, 수가 아니면 그 빈칸만 null 이 되고 수집은 끝까지 간다. 멈추는 것은 표나 열이 통째로 없을 때뿐이다. → Task 4
 3. 등록돼 있는데 게임 데이터에 없는 브롤러·아이템은 문서나 항목에서 빠지고 보고서에 남는다. 한 언어의 문장만 없으면 그 언어만 빠진다. → Task 8
 4. 수동 값을 적을 때의 게임 버전 데이터가 디스크에 없으면 그 값을 쓰지 않고, 보고서가 이유를 적는다(스택 트레이스가 아니다). → Task 6
@@ -58,7 +58,8 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 
 - **Sentence** = `{"segments": {"ko": [Segment], "en": [Segment]}, "values": {"<빈칸>": 수 | null}}`.
 - **Segment** = `{"text": "글"}` 또는 `{"placeholder": "<빈칸>"}`. 강조 구간이면 `"emphasis": true` 가 붙는다. 없으면 키를 뺀다.
-- **빈칸 표기:** `<VALUE1>` 은 `"VALUE1"`(대문자 그대로), 식 `<!Card.Accessory.Skill.Damage.scaleToLevel>` 은 소문자 `"card.accessory.skill.damage.scaletolevel"`. 언어 사이의 짝은 이 표기로 맞춘다.
+- **빈칸 표기:** `<VALUE1>` 은 `"VALUE1"`(대문자 그대로), 식 `<!Card.Accessory.Skill.Damage.scaleToLevel>` 은 소문자 `"card.accessory.skill.damage.scaletolevel"`. 그 밖의 이름 꼴 태그(`<time>`, `<DAMAGE>`)는 적힌 그대로(`"time"`, `"DAMAGE"`)다. 언어 사이의 짝은 이 표기로 맞춘다.
+- 글 속의 줄바꿈은 줄바꿈 문자다(게임 문장의 두 글자 `\n` 을 바꾼 것). 화면은 줄을 바꿔 그린다.
 - **Figure** = `{"name": {"ko": "피해량", "en": "Damage"}, "value": 수 | {"ko": "보통", "en": "NORMAL"} | null}`.
 - 수는 화면에 보일 값이다(11레벨, 초·퍼센트로 바꾼 뒤). 단위는 문장과 화면이 붙인다. `cooldown`, `duration` 은 초다.
 - null 은 "모름"이고 화면은 `?` 로 그린다. `movementSpeed`, `health` 도 null 일 수 있다.
@@ -175,7 +176,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 **Interfaces:**
 - Produces:
   - `tables.load(data_dir: Path) -> Tables`; `Tables.table(name: str) -> Table`(없으면 `MissingTable(name)`); `Table.rows: list[Row]`, `Table.row(name: str) -> Row | None`, `Table.columns: list[str]`
-  - `Row.name: str`, `Row.table: str`, `Row.index: int`, `Row.values(column: str) -> list[str]`(머리글에 없으면 `MissingColumn(table, column)`), `Row.get(column: str, index: int = 0) -> str`(없는 칸은 `""`)
+  - `Row.name: str`, `Row.table: str`, `Row.index: int`, `Row.values(column: str) -> list[str]`(첫 줄과 이어지는 줄의 칸을 자리 그대로 이은 목록. 가운데 빈 칸은 `""` 로 남고 끝의 빈 칸만 잘린다. 전부 빈 열은 `[]`. 머리글에 없으면 `MissingColumn(table, column)`), `Row.get(column: str, index: int = 0) -> str`(빈 칸과 넘는 순번은 `""`, 머리글에 없으면 `MissingColumn`)
   - `tables.card_id(row) -> int`, `tables.brawler_id(row) -> int`
   - `texts.load(data_dir: Path) -> Texts`; `Texts.get(language: str, tid: str) -> str | None`(`"en"` 은 `texts_patch` 가 `texts` 를 앞선다, `"ko"` 는 `kr`)
   - `texts.parse(raw: str) -> list[dict]`(Segment 목록), `texts.placeholders(raw: str) -> list[str]`
@@ -186,7 +187,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
   - `test_texts.py`:
     - `parse("Healing gained from spirits is increased by <c00cc00><VALUE1>%</c>.")` == `[{"text": "Healing gained from spirits is increased by "}, {"placeholder": "VALUE1", "emphasis": True}, {"text": "%", "emphasis": True}, {"text": "."}]`
     - `parse("dealing <c00cc00><!card.accessory.skill.damage.scaleToLevel></c> damage")` 의 둘째 토막 == `{"placeholder": "card.accessory.skill.damage.scaletolevel", "emphasis": True}`
-    - `"닫히지 않은 색 태그는 글의 끝까지 강조다"`, `"모르는 태그는 글로 남는다"`(`parse("Hi <NAME>!") == [{"text": "Hi <NAME>!"}]`), `"영어는 texts_patch 가 앞선다"`, `"없는 TID 는 None 이다"`.
+    - `"닫히지 않은 색 태그는 글의 끝까지 강조다"`, `"이름 꼴 태그는 적힌 그대로의 빈칸이다"`(`parse("Hi <NAME>!") == [{"text": "Hi "}, {"placeholder": "NAME"}, {"text": "!"}]`), `"이름 꼴이 아닌 꺾쇠는 글로 남는다"`(`parse("a <b c> d") == [{"text": "a <b c> d"}]`), `"글 속의 역슬래시 n 은 줄바꿈 문자다"`, `"영어는 texts_patch 가 앞선다"`, `"없는 TID 는 None 이다"`.
 - [ ] **Step 2: 실패를 확인한다.** `python3 -B -m unittest test_tables test_texts` → `ModuleNotFoundError`.
 - [ ] **Step 3: 구현한다.** CSV 는 첫 줄이 열 이름, 둘째 줄이 타입이다. 문구 CSV 는 첫 칸이 TID, 둘째 칸이 글이고 앞의 두 줄을 건너뛴다. 빈칸의 표기는 "문서의 모양" 절을 따른다.
 - [ ] **Step 4: 통과를 확인한다.** 두 테스트 PASS.
@@ -206,7 +207,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
   - `Outcome.value: float | int | None`(풀리면 수), `Outcome.basis: "computed" | "unknown"`, `Outcome.words: list[WordUse]`, `Outcome.reason: str | None`. `WordUse = (table: str | None, word: str, type: "root" | "hop" | "alias" | "column" | "conversion", evidence: list[str])`.
   - 규칙이 다 있으면 `value` 가 나온다. 쓰인 낱말 가운데 `type != "column"` 이고 `evidence` 가 빈 것이 하나라도 있으면 `basis == "unknown"` 이다. 그때의 `value` 는 보고서의 계산값으로만 쓴다.
 
-**`screens.json`** 은 기록의 목록이다. `{"id", "date", "gameVersion", "target", "buffy": bool, "part", "value", "note"}`. `target` 은 브롤러나 아이템의 id, `part` 는 `"health"`, `"movementSpeed"`, `"attack.figures.TID_STAT_DAMAGE"`, `"cooldown"`, `"description.VALUE1"`, `"buffy.description.card.value1"` 처럼 문서 안의 자리다. 화면 파일은 리포에 없으므로 경로를 요구하지 않는다(있으면 `"file"`, `"sha256"` 을 더한다). 처음 넣는 기록은 스펙 4.1 의 표다. 모두 `date` 2026-11-28, `gameVersion` 70.648 이다.
+**`screens.json`** 은 기록의 목록이다. `{"id", "date", "gameVersion", "target", "buffy": bool, "part", "value", "note"}`. `target` 은 브롤러나 아이템의 id, `part` 는 `"health"`, `"movementSpeed"`, `"attack.figures.TID_STAT_DAMAGE"`, `"cooldown"`, `"description.VALUE1"`, `"buffy.description.card.value1"` 처럼 문서 안의 자리다. 빈칸의 자리는 접두(`description.`, `buffy.description.`, `buffy.difference.`, `attack.description.`, `super.description.`) 뒤가 통째로 빈칸 표기다. 일반 공격·특수 공격의 자리는 브롤러 id 를 대상으로 적는다. 화면 파일은 리포에 없으므로 경로를 요구하지 않는다(있으면 `"file"`, `"sha256"` 을 더한다). 처음 넣는 기록은 스펙 4.1 의 표다. 모두 `date` 2026-11-28, `gameVersion` 70.648 이다.
 
 | id | target | buffy | part | value |
 |---|---|---|---|---|
@@ -367,7 +368,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 - 버피: 카드의 `Buddies` 가 가리키는 `buddies` 행의 `DescriptionTID`(전체 문장), `DifferenceTID`(달라진 점). 그 유형이 `buffy_types` 에 있을 때만 싣는다(스타파워 → `STAR_POWER`, 가젯 → `GADGET`, 하이퍼차지 → `HYPER_CHARGE`).
 - 아이템은 등록된 id 의 순서로 싣는다. 카드 id 가 등록된 id 와 같은 행을 쓴다.
 
-**빈칸을 채우는 순서.** 식 빈칸은 `expression.evaluate`(computed 만 넣는다). `VALUE` 빈칸은 뜻 줄 → 수동 값 순으로 찾고 없으면 null 이다. 수치는 수동 값이 있으면 그것이 앞서고(풀리지 않았을 때), 없으면 `figures` 의 computed 값이다. 수동 값이 가리키는 수치 줄이 카드에 없는 줄이면(거스의 치유량) 카드의 수치 줄 바로 뒤, 재장전 속도·사정거리 줄 앞에 더한다. 줄 이름은 그 TID 의 글이다.
+**빈칸을 채우는 순서.** 식 빈칸은 `expression.evaluate`(computed 만 넣는다). `VALUE` 빈칸과 이름 꼴의 다른 빈칸(`time`, `DAMAGE`)은 뜻 줄 → 수동 값 순으로 찾고 없으면 null 이다. 뜻 줄의 대상은 그 문장이 달린 카드의 id 다(일반 공격·특수 공격 문장도 그 카드의 id). 수치는 수동 값이 있으면 그것이 앞서고(풀리지 않았을 때), 없으면 `figures` 의 computed 값이다. 수동 값이 가리키는 수치 줄이 카드에 없는 줄이면(거스의 치유량) 카드의 수치 줄 바로 뒤, 재장전 속도·사정거리 줄 앞에 더한다. 줄 이름은 그 TID 의 글이다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** 작은 표로 쓴다.
   - `"겉의 네 키가 있고 validate 가 빈 목록을 돌려준다"`.
