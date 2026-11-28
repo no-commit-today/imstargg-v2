@@ -1,5 +1,4 @@
 import copy
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,11 +9,14 @@ from fixtures import write_tables
 from tables import MissingColumn
 
 WORDS_PATH = Path(__file__).resolve().parent.parent / "references" / "words.json"
-
-
-def committed_rules():
-    with open(WORDS_PATH, encoding="utf-8") as file:
-        return json.load(file)
+# The word rules of these tests, made here so that adding a rule to references/words.json changes none of them.
+RULES = {
+    "roots": [{"word": "card", "row": "card", "evidence": ["s"]}],
+    "hops": [{"table": "cards", "word": "accessory", "column": "Skill", "to": "accessories", "evidence": ["s"]},
+             {"table": "accessories", "word": "skill", "column": "Skill", "to": "skills", "evidence": ["s"]}],
+    "aliases": [{"table": "cards", "word": "value1", "column": "Value", "evidence": ["s"]}],
+    "conversions": [{"word": "scaletolevel", "operation": "level", "evidence": ["s"]}],
+}
 
 
 class ExpressionTest(unittest.TestCase):
@@ -36,10 +38,10 @@ class ExpressionTest(unittest.TestCase):
         self.tables = tables.load(data)
         self.card = self.tables.table("cards").row("C1")
         self.buddy = self.tables.table("cards").row("B1")
-        self.words = load_words(WORDS_PATH)
+        self.words = Words(copy.deepcopy(RULES))
 
     def rules_with(self, **additions):
-        rules = copy.deepcopy(committed_rules())
+        rules = copy.deepcopy(RULES)
         for key, entries in additions.items():
             rules.setdefault(key, []).extend(entries)
         return Words(rules)
@@ -54,6 +56,14 @@ class ExpressionTest(unittest.TestCase):
         self.assertEqual([(use.table, use.word, use.type) for use in outcome.words], [
             (None, "card", "root"), ("cards", "accessory", "hop"), ("accessories", "skill", "hop"),
             ("skills", "damage", "column"), (None, "scaletolevel", "conversion")])
+
+    def test_the_committed_words_load_and_compute_with_their_evidence(self):
+        """커밋된 words.json 이 읽히고 근거 있는 규칙으로 계산된다"""
+        words = load_words(WORDS_PATH)
+        outcome = evaluate("card.accessory.skill.damage.scaleToLevel", self.card, None, self.tables, words)
+        self.assertEqual((outcome.value, outcome.basis), (520, "computed"))
+        outcome = evaluate("card.value1", self.card, None, self.tables, words)
+        self.assertEqual((outcome.value, outcome.basis), (50, "computed"))
 
     def test_an_alias_reads_its_column(self):
         """다른 이름 규칙은 그 열을 읽는다"""
@@ -112,8 +122,8 @@ class ExpressionTest(unittest.TestCase):
 
     def test_a_word_without_a_rule_leaves_no_value_and_the_reason_names_it(self):
         """규칙이 없는 낱말은 값 없이 unknown 이고 이유에 그 낱말이 적힌다"""
-        for expression, word in [("card.accessory.skill.damage.scaleWeaponDamageLevel", "scaleweapondamagelevel"),
-                                 ("card.pet.maxHealth", "pet"),
+        for expression, word in [("card.accessory.skill.damage.scaleStatToLevel", "scalestattolevel"),
+                                 ("card.character.maxHealth", "character"),
                                  ("player.damage", "player")]:
             with self.subTest(expression):
                 outcome = evaluate(expression, self.card, None, self.tables, self.words)
