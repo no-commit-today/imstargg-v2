@@ -45,6 +45,14 @@ jobs:
     schedule: "0 23 * * *" # 08:00 KST
     args:
       - "java -jar /app/application.jar --job.name=battleEventSyncJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
+  - name: battle-event-registration-alert
+    schedule: "0 23 * * *" # 08:00 KST
+    args:
+      - "java -jar /app/application.jar --job.name=battleEventRegistrationAlertJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
+  - name: battle-event-rotation-alert
+    schedule: "10 * * * *" # 매시 10분
+    args:
+      - "java -jar /app/application.jar --job.name=battleEventRotationAlertJob window=$(($(date +%s)/3600))"
   - name: brawlstars-api-spec-track
     schedule: "0 22 * * *" # 07:00 KST
     args:
