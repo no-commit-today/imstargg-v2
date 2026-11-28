@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.domain.brawler
+package com.imstargg.core.batch.domain.operation
 
 /**
  * API 스냅샷과 DB 상태를 비교해 브롤러/하위 항목의 생성·삭제를 감지한다.

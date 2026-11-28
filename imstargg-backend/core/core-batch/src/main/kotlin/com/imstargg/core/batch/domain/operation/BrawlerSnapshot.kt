@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.domain.brawler
+package com.imstargg.core.batch.domain.operation
 
 /**
  * 브롤스타즈 API 응답을 평탄화한 브롤러 스냅샷.

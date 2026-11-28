@@ -1,13 +1,13 @@
-package com.imstargg.core.batch.job.brawlstars.task
+package com.imstargg.core.batch.job.operation.task
 
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.client.brawlstars.response.BrawlerResponse
-import com.imstargg.core.batch.domain.brawler.BrawlerChange
-import com.imstargg.core.batch.domain.brawler.BrawlerChangeDetector
-import com.imstargg.core.batch.domain.brawler.BrawlerItemRef
-import com.imstargg.core.batch.domain.brawler.BrawlerItemType
-import com.imstargg.core.batch.domain.brawler.BrawlerSnapshot
-import com.imstargg.core.batch.domain.brawler.StoredBrawlers
+import com.imstargg.core.batch.domain.operation.BrawlerChange
+import com.imstargg.core.batch.domain.operation.BrawlerChangeDetector
+import com.imstargg.core.batch.domain.operation.BrawlerItemRef
+import com.imstargg.core.batch.domain.operation.BrawlerItemType
+import com.imstargg.core.batch.domain.operation.BrawlerSnapshot
+import com.imstargg.core.batch.domain.operation.StoredBrawlers
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerGearJpaRepository
