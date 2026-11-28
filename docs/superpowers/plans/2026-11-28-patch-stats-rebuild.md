@@ -19,7 +19,7 @@
 - 지키는 규칙(스펙 1장): 한 패치의 통계 = "전투 날짜가 적용한 범위 안이고 id 가 체크포인트 이하"인 원본 전투의 집계. 통계 줄을 바꾸는 트랜잭션은 모두 체크포인트 줄을 함께 바꾸고, 체크포인트 문장이 먼저다.
 - SQL 은 H2 와 PostgreSQL 에서 같은 문장으로 돌아야 한다. `on conflict`·`merge` 를 쓰지 않는다.
 - 바꾸기 시간의 기준(스펙 3.3): 문장 하나 60초, 바꾸기 전체 10분.
-- 새 이름은 용어 사전의 단어로 짓는다. 이 계획이 쓰는 새 단어는 재집계 `rebuild`, 임시 `staging`, 교체 `swap` 이고 Task 2 가 등록한다. 전투 결과가 아닌 것에 `result` 를 쓰지 않는다.
+- 새 이름은 용어 사전의 단어로 짓는다. 이 계획이 쓰는 새 단어는 재집계 `rebuild`, 임시 `staging`, 교체 `swap`(Task 2 가 등록한다)과 시도 `attempt`(Task 4 가 등록한다)다. 상한은 `cap`, 쉬는 시간은 `interval` 을 쓴다(`max`·`retry`·`delay` 는 사전에 없다). 전투 결과가 아닌 것에 `result` 를 쓰지 않는다.
 - 프로젝트 규칙: 파일당 클래스 하나, 운영 코드에서 인자가 셋 이상이면 named arguments, 주석·KDoc·테스트 이름은 한국어, 비자명한 결정은 KDoc 에 남긴다. 테스트 대상 변수는 `sut`. 테스트 서브클래스에 `@Tag("context")` 를 달지 않는다(베이스 클래스에 있다). CI 는 H2 이고 Redis 가 없다. 예외는 잡지 않고 그대로 던진다(기존 패치 통계 잡과 같다).
 - Kotlin 을 고치기 전에 `superdomain:conventions` 스킬을 읽는다.
 - 커밋은 Conventional Commits 이고 끝에 `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` 를 붙인다. `git add` 는 경로를 적어서 한다. 푸시하지 않는다. 커밋 시각(평일 09 ~ 18시 KST 밖)은 컨트롤러가 푸시 전에 한꺼번에 옮기므로 구현자는 평소대로 커밋한다.
@@ -272,19 +272,19 @@ class PatchStatsRebuildTask(
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val writer: PatchStatsWriter,
     private val checkpointBattleCount: Long,
-    private val swapMaxAttemptCount: Int,
-    private val swapRetryDelay: Duration,
+    private val swapAttemptCountCap: Int,
+    private val swapAttemptInterval: Duration,
 ) {
     /** 다시 쌓아 바꿨으면 true, 진짜 체크포인트가 없어 건너뛰었으면 false. 그 밖의 경우는 예외다. */
     fun <TBattle : StatsBattle> execute(aggregation: PatchStatsAggregation<TBattle>, patchDate: LocalDate): Boolean
 }
 ```
 
-`PatchStatsConstants` 에 `SWAP_MAX_ATTEMPT_COUNT = 5`, `SWAP_RETRY_DELAY = Duration.ofSeconds(5)` 를 더한다.
+`PatchStatsConstants` 에 `SWAP_ATTEMPT_COUNT_CAP = 5`, `SWAP_ATTEMPT_INTERVAL = Duration.ofSeconds(5)` 를 더한다.
 
 - [ ] **Step 1: `PatchStatsRebuildTaskTest` 를 쓴다(실패 확인)**
 
-`CoreBatchContextTest` 를 상속하고, `PatchStatsTaskTest` 와 같은 준비(`PatchStatsTestSupport`, 쪽 크기 2 의 읽기, `checkpointBattleCount = 4`, `savePatches`·`saveResult`·`assertStats` 모양의 도우미, `@AfterEach cleanUp.all()`)를 둔다. 평소 잡은 `PatchStatsTask` 를 테스트에서 직접 만들어 돌린다. `sut` 는 `swapRetryDelay = Duration.ZERO` 로 만든다.
+`CoreBatchContextTest` 를 상속하고, `PatchStatsTaskTest` 와 같은 준비(`PatchStatsTestSupport`, 쪽 크기 2 의 읽기, `checkpointBattleCount = 4`, `savePatches`·`saveResult`·`assertStats` 모양의 도우미, `@AfterEach cleanUp.all()`)를 둔다. 평소 잡은 `PatchStatsTask` 를 테스트에서 직접 만들어 돌린다. `sut` 는 `swapAttemptInterval = Duration.ZERO` 로 만든다.
 
 실행 도중에 끼어드는 장면은 읽기를 감싸 n 번째 쪽을 넘기기 전에 동작을 돌리는 테스트용 읽기(`PatchStatsTaskTest.FailingOnPageBattleReader` 와 같은 방식)로 만들고, 그 읽기로 `PatchStatsAggregations` 를 따로 만든다.
 
@@ -326,7 +326,7 @@ class PatchStatsRebuildTask(
 - 진짜 체크포인트는 `findAllByStatsType(aggregation.statsType)` 에서 패치 id 가 같은 줄이다. 실행 중 두 군데서만 읽는다: 시작할 때 한 번, 교체 시도마다 한 번.
 - 쌓기는 `reader.read(dateRange = R, afterBattleId = 0, battleIdCap = C)` 이고 C 가 0 이면 읽지 않는다. 저장은 `writer.add(table, 임시 번호, StatsCheckpointUpdate(임시 체크포인트 id, 수정 번호, lastReadBattleId, R 의 시작·끝, lastBattleAt), counts)` 다. 마지막 저장의 `lastReadBattleId` 는 C 다. 수정 번호는 자리 잡기 뒤의 1 에서 시작해 저장할 때마다 1 올려 들고 있는다(평소 읽기와 같다). C 가 0 이면 교체에 넘기는 임시 수정 번호가 1 이다.
 - 원본 확인(시작할 때와 다 읽은 뒤)은 `findEarliestBattleDate()` 가 null 이거나 R 의 첫 날보다 늦으면 `IllegalStateException` 이다.
-- 교체 시도: 진짜 체크포인트를 다시 읽어 적용한 범위가 R 과 다르거나 줄이 없으면 `IllegalStateException`. `writer.swapStaging(checkpoint = StatsCheckpointUpdate(진짜 id, 방금 읽은 수정 번호, C, R 의 시작·끝, 임시의 lastBattleAt), …)` 이 `false` 면 `swapRetryDelay` 만큼 쉬고 다시 한다. `swapMaxAttemptCount` 번 모두 `false` 면 `IllegalStateException`.
+- 교체 시도: 진짜 체크포인트를 다시 읽어 적용한 범위가 R 과 다르거나 줄이 없으면 `IllegalStateException`. `writer.swapStaging(checkpoint = StatsCheckpointUpdate(진짜 id, 방금 읽은 수정 번호, C, R 의 시작·끝, 임시의 lastBattleAt), …)` 이 `false` 면 `swapAttemptInterval` 만큼 쉬고 다시 한다. `swapAttemptCountCap` 번 모두 `false` 면 `IllegalStateException`.
 - 로그는 기존 잡의 문장 모양을 따른다: 시작(유형, 패치 id, 패치일, C, R), 저장마다(줄 수, 걸린 시간), 끝(읽은 전투 수, 저장 횟수, 줄 수, 쌓기 시간, 교체 시간, 교체 시도 횟수).
 - 클래스 KDoc 에 지키는 규칙, 순서, 평소 잡과 겹칠 때의 결과(스펙 3.4), "다시 실행하면 처음부터"(결정 7)의 이유를 적는다.
 
@@ -375,7 +375,7 @@ open class PatchStatsRebuildJobParameter {
 - 검증기는 `DefaultJobParametersValidator(arrayOf(PATCH_DATE_KEY), arrayOf())` 다(선택 키 목록을 비워야 `run.id` 같은 다른 키가 거절되지 않는다. `StatsPlayerSyncJobConfig` 와 같다).
 - `RunIdIncrementer` 를 달지 않는다. 필수 인자가 있는 잡에 incrementer 를 달면 Spring Batch 6 의 `JobOperator.start` 가 넘긴 인자를 버린다(`JobParametersIncrementerGuardTest` 가 지킨다). 운영은 실행마다 새 프로세스라 같은 인자로 다시 돌릴 수 있다.
 - 스텝은 `jobParameter.statsTypes()` 를 차례로 돌며, 유형마다 `when (statsType)` 으로 `PatchStatsAggregations` 의 해당 묶음을 골라 `task.execute(aggregation, patchDate)` 를 부른다. `when` 은 `StatsType` 을 빠짐없이 다뤄 유형이 늘면 컴파일에서 걸리게 한다. 유형마다 결과(바꿈·건너뜀)를 로그로 남긴다.
-- `PatchStatsRebuildTask` 빈은 `PatchStatsConstants.CHECKPOINT_BATTLE_COUNT`, `SWAP_MAX_ATTEMPT_COUNT`, `SWAP_RETRY_DELAY` 로 만든다.
+- `PatchStatsRebuildTask` 빈은 `PatchStatsConstants.CHECKPOINT_BATTLE_COUNT`, `SWAP_ATTEMPT_COUNT_CAP`, `SWAP_ATTEMPT_INTERVAL` 로 만든다.
 - 스텝에 트랜잭션 매니저를 넘기지 않는다(쓰기가 저장마다 자기 트랜잭션을 연다).
 - 잡 구성의 KDoc 에 실행 예(`--job.name=patchStatsRebuildJob patchDate=2026-11-11 statsType=BRAWLER_TRIO_BATTLE_RESULT`), CronJob 으로 넣지 않는 이유, 스펙 5장의 순서를 적는다.
 
