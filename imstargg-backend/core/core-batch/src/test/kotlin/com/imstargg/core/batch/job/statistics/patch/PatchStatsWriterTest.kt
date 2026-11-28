@@ -44,6 +44,7 @@ class PatchStatsWriterTest(
         )
 
     private val patchId = 7L
+    private val stagingPatchId = StagingPatchId.of(patchId)
     private val range = PatchDateRange(LocalDate.of(2026, 11, 4), LocalDate.of(2026, 11, 10))
     private val keyA = listOf<Any>(StatsTierRange.TROPHY_1000_PLUS.name, 15000001L, 16000001L)
     private val keyB = listOf<Any>(StatsTierRange.TROPHY_2000_PLUS.name, 15000001L, 16000002L)
@@ -438,6 +439,216 @@ class PatchStatsWriterTest(
             .allSatisfy { assertThat(it).containsExactly(2L, 0L, 0L, 2L, 0L) }
     }
 
+    @Test
+    fun `deleteStaging 은 임시 체크포인트와 임시 줄만 지운다`() {
+        // given
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(
+            resultTable,
+            stagingPatchId,
+            update(stagingCheckpoint, 90L),
+            listOf(count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0)),
+        )
+        val realStatsBefore = resultStats()
+        val realCheckpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()
+
+        // when
+        writer.deleteStaging(resultTable, stagingPatchId, stagingCheckpoint.id!!)
+
+        // then
+        assertThat(resultStats(stagingPatchId)).isEmpty()
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)).isNull()
+        assertThat(resultStats()).isEqualTo(realStatsBefore)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()).isEqualTo(realCheckpointBefore)
+    }
+
+    @Test
+    fun `deleteStaging 은 체크포인트 id 가 없어도 임시 줄을 지운다`() {
+        // given
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(
+            resultTable,
+            stagingPatchId,
+            update(stagingCheckpoint, 90L),
+            listOf(count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0)),
+        )
+        val realStatsBefore = resultStats()
+
+        // when
+        writer.deleteStaging(resultTable, stagingPatchId, stagingCheckpointId = null)
+
+        // then
+        assertThat(resultStats(stagingPatchId)).isEmpty()
+        assertThat(resultStats()).isEqualTo(realStatsBefore)
+    }
+
+    @Test
+    fun `swapStaging 은 진짜 줄을 임시 줄로 바꾸고 체크포인트를 되돌린다`() {
+        // given
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(
+            resultTable,
+            patchId,
+            update(realCheckpoint, 100L),
+            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+        )
+        writer.add(
+            resultTable,
+            stagingPatchId,
+            update(stagingCheckpoint, 90L),
+            listOf(count(keyB, 5, 0, 1, 6, 2), count(keyC, 1, 0, 0, 1, 0)),
+        )
+        val lastBattleAt = Instant.parse("2026-11-07T01:02:03Z")
+
+        // when
+        val swapped =
+            writer.swapStaging(
+                table = resultTable,
+                brawlStarsPatchId = patchId,
+                checkpoint = update(realCheckpoint, 90L, version = 1L, lastBattleAt = lastBattleAt),
+                stagingCheckpointId = stagingCheckpoint.id!!,
+                stagingVersion = 1L,
+            )
+
+        // then
+        assertThat(swapped).isTrue()
+        assertThat(resultStats()).isEqualTo(
+            mapOf(
+                keyB.asStrings() to listOf(5L, 0L, 1L, 6L, 2L),
+                keyC.asStrings() to listOf(1L, 0L, 0L, 1L, 0L),
+            ),
+        )
+        assertThat(resultStats(stagingPatchId)).isEmpty()
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)).isNull()
+        val saved = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!
+        assertThat(saved.lastReadBattleId).isEqualTo(90L)
+        assertThat(saved.lastBattleAt).isEqualTo(lastBattleAt)
+        assertThat(saved.version).isEqualTo(2L)
+    }
+
+    @Test
+    fun `swapStaging 은 구간 목록에 없는 구간의 줄도 옮기고, 옮긴 줄을 지우지 않는다`() {
+        // given: 진짜에는 목록의 구간 줄과 목록에 없는 'OLD_RANGE' 줄, 임시에는 목록의 구간 줄과 'UNKNOWN_RANGE' 줄
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        insertResultRow(patchId, "OLD_RANGE", 16000008L)
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        insertResultRow(stagingPatchId, "UNKNOWN_RANGE", 16000009L)
+
+        // when
+        val swapped =
+            writer.swapStaging(
+                table = resultTable,
+                brawlStarsPatchId = patchId,
+                checkpoint = update(realCheckpoint, 90L, version = 1L),
+                stagingCheckpointId = stagingCheckpoint.id!!,
+                stagingVersion = 1L,
+            )
+
+        // then
+        assertThat(swapped).isTrue()
+        assertThat(resultStats()).isEqualTo(
+            mapOf(
+                keyB.asStrings() to listOf(0L, 2L, 0L, 2L, 0L),
+                listOf("UNKNOWN_RANGE", "15000001", "16000009") to listOf(1L, 0L, 0L, 1L, 0L),
+            ),
+        )
+        assertThat(resultStats(stagingPatchId)).isEmpty()
+    }
+
+    @Test
+    fun `swapStaging 은 진짜 체크포인트의 수정 번호가 다르면 아무것도 바꾸지 않고 false 를 준다`() {
+        // given
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        val before = swapSnapshot()
+
+        // when
+        val swapped =
+            writer.swapStaging(
+                table = resultTable,
+                brawlStarsPatchId = patchId,
+                checkpoint = update(realCheckpoint, 90L, version = 0L),
+                stagingCheckpointId = stagingCheckpoint.id!!,
+                stagingVersion = 1L,
+            )
+
+        // then
+        assertThat(swapped).isFalse()
+        assertThat(swapSnapshot()).isEqualTo(before)
+    }
+
+    @Test
+    fun `swapStaging 은 임시 체크포인트의 수정 번호가 다르면 실패하고 아무것도 바꾸지 않는다`() {
+        // given
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        val before = swapSnapshot()
+
+        // when & then: 진짜 체크포인트는 고쳐진 뒤 임시 체크포인트 삭제에서 실패한다
+        assertThatThrownBy {
+            writer.swapStaging(
+                table = resultTable,
+                brawlStarsPatchId = patchId,
+                checkpoint = update(realCheckpoint, 90L, version = 1L),
+                stagingCheckpointId = stagingCheckpoint.id!!,
+                stagingVersion = 0L,
+            )
+        }.isInstanceOf(IllegalStateException::class.java)
+        assertThat(swapSnapshot()).isEqualTo(before)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.version).isEqualTo(1L)
+    }
+
+    private fun createCheckpoint(
+        statsType: StatsType,
+        brawlStarsPatchId: Long,
+    ): StatsCheckpointEntity {
+        writer.createCheckpoint(statsType, brawlStarsPatchId, range)
+        return findCheckpoint(statsType, brawlStarsPatchId)!!
+    }
+
+    private fun findCheckpoint(
+        statsType: StatsType,
+        brawlStarsPatchId: Long,
+    ): StatsCheckpointEntity? =
+        checkpointJpaRepository
+            .findAllByStatsType(statsType)
+            .singleOrNull { it.brawlStarsPatchId == brawlStarsPatchId }
+
+    /** 진짜·임시의 통계 줄과 두 체크포인트. 바꾸기가 아무것도 바꾸지 않았는지 비교한다. */
+    private fun swapSnapshot() =
+        listOf(
+            resultStats(),
+            resultStats(stagingPatchId),
+            findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)?.snapshot(),
+            findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)?.snapshot(),
+        )
+
+    private fun insertResultRow(
+        brawlStarsPatchId: Long,
+        tierRange: String,
+        brawlerBrawlStarsId: Long,
+    ) {
+        jdbcTemplate.update(
+            "insert into brawler_battle_result_stats (brawlstars_patch_id, tier_range, event_brawlstars_id, brawler_brawlstars_id," +
+                " victory_count, defeat_count, draw_count, total_count, star_player_count, created_at, updated_at)" +
+                " values (?, ?, 15000001, ?, 1, 0, 0, 1, 0, current_timestamp, current_timestamp)",
+            brawlStarsPatchId,
+            tierRange,
+            brawlerBrawlStarsId,
+        )
+    }
+
     private fun createCheckpoint(statsType: StatsType): StatsCheckpointEntity {
         writer.createCheckpoint(statsType, patchId, range)
         return findCheckpoint(statsType)
@@ -449,13 +660,14 @@ class PatchStatsWriterTest(
         checkpoint: StatsCheckpointEntity,
         lastReadBattleId: Long,
         version: Long = 0L,
+        lastBattleAt: Instant = Instant.parse("2026-11-08T00:00:00Z"),
     ) = StatsCheckpointUpdate(
         checkpointId = checkpoint.id!!,
         version = version,
         lastReadBattleId = lastReadBattleId,
         appliedStartDate = range.startDate,
         appliedEndDate = range.endDate,
-        lastBattleAt = Instant.parse("2026-11-08T00:00:00Z"),
+        lastBattleAt = lastBattleAt,
     )
 
     private fun count(

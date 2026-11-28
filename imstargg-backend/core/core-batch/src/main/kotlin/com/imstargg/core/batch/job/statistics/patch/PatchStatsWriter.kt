@@ -31,6 +31,9 @@ import java.time.ZoneOffset
  *    같은 문장으로 돌지 않아 쓰지 않는다.
  * 3. 빼기는 뺄 수 있을 때만 갱신되게 조건을 건다. 갱신되지 않은 키가 있으면 통계와 원본이 어긋난 것이므로 실패한다.
  *    합이 0 이 된 줄은 지운다.
+ * 4. 교체([swapStaging])는 진짜 체크포인트 갱신 → 임시 체크포인트 삭제 → 진짜 통계 줄 삭제 → 임시 통계 줄의 패치 번호 고치기
+ *    순이고 한 트랜잭션이다. 지우기를 모두 마친 뒤에 고친다. 구간마다 지우기와 고치기를 번갈아 하면 끝의 조건 없는 지우기가
+ *    방금 옮긴 줄을 지운다.
  *
  * [add]·[subtract]·[subtractLast] 가 받는 한 묶음(`counts`)에 같은 키는 하나다(집계기가 키마다 한 줄로 모아 준다).
  *
@@ -146,22 +149,102 @@ class PatchStatsWriter(
         }
     }
 
-    private fun updateCheckpoint(checkpoint: StatsCheckpointUpdate) {
-        val updated =
+    /**
+     * 임시 체크포인트 줄(있으면)과 임시 통계 줄을 지운다. 체크포인트 줄부터 지운다.
+     *
+     * 체크포인트 줄을 먼저 지우는 것은 같은 대상의 앞선 재집계가 겹쳐 돌고 있을 때, 그 실행이 다음 더하기나 교체에서
+     * 수정 번호 불일치로 실패하게 하려는 것이다. 통계 줄은 [deletePatch] 처럼 티어 구간마다 나눠 지우고, 끝에 구간 조건 없이
+     * 한 번 더 지워 구간 목록에 없는 값의 줄도 남기지 않는다. 중간에 죽어 줄이 남아도 다음 재집계가 시작할 때 다시 지운다.
+     * 그래서 체크포인트 줄이 없어도([stagingCheckpointId] 가 null) 통계 줄을 지운다.
+     */
+    fun deleteStaging(
+        table: PatchStatsTable,
+        stagingPatchId: Long,
+        stagingCheckpointId: Long?,
+    ) {
+        if (stagingCheckpointId != null) {
+            transactionTemplate.executeWithoutResult {
+                jdbcTemplate.update(DELETE_CHECKPOINT_SQL, stagingCheckpointId)
+            }
+        }
+        val sql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+        StatsTierRange.entries.forEach { tierRange ->
+            transactionTemplate.executeWithoutResult {
+                jdbcTemplate.update(sql, stagingPatchId, tierRange.name)
+            }
+        }
+        transactionTemplate.executeWithoutResult {
+            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", stagingPatchId)
+        }
+    }
+
+    /**
+     * 임시 줄을 진짜 줄과 바꾼다. 한 트랜잭션이다.
+     * 진짜 체크포인트의 수정 번호가 checkpoint.version 과 다르면 아무것도 바꾸지 않고 false 를 준다.
+     * 임시 체크포인트가 (id, 수정 번호)로 지워지지 않으면 실패한다.
+     *
+     * 진짜 쪽의 불일치는 그 사이 평소 잡이 쓴 것이라 흔히 일어나고, 호출한 쪽이 진짜 체크포인트를 다시 읽어 다시 시도하면
+     * 풀린다. 그래서 트랜잭션을 되돌림으로 표시하고 false 를 준다. 임시 쪽의 불일치는 같은 대상의 재집계가 겹쳐 돈 것이라
+     * 다시 시도해도 풀리지 않으므로 실패한다.
+     *
+     * 문장 순서와 이유는 클래스 KDoc 의 "쓰기 순서" 4 를 따른다. 지우기와 고치기는 각각 티어 구간마다 나눠 문장 하나가
+     * 너무 커지지 않게 하고, 끝에 구간 조건 없이 한 번 더 보내 구간 목록에 없는 값의 줄도 지우고 옮긴다.
+     */
+    fun swapStaging(
+        table: PatchStatsTable,
+        brawlStarsPatchId: Long,
+        checkpoint: StatsCheckpointUpdate,
+        stagingCheckpointId: Long,
+        stagingVersion: Long,
+    ): Boolean {
+        val stagingPatchId = StagingPatchId.of(brawlStarsPatchId)
+        return transactionTemplate.execute { status ->
+            if (updateCheckpointRows(checkpoint) != 1) {
+                status.setRollbackOnly()
+                return@execute false
+            }
+            val deleted = jdbcTemplate.update(DELETE_CHECKPOINT_WITH_VERSION_SQL, stagingCheckpointId, stagingVersion)
+            check(deleted == 1) {
+                "임시 체크포인트 줄의 수정 번호가 다르다. " +
+                    "stagingCheckpointId=$stagingCheckpointId, stagingVersion=$stagingVersion, deleted=$deleted"
+            }
+            val deleteSql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+            StatsTierRange.entries.forEach { tierRange ->
+                jdbcTemplate.update(deleteSql, brawlStarsPatchId, tierRange.name)
+            }
+            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", brawlStarsPatchId)
+            val updateSql = "update ${table.name} set brawlstars_patch_id = ? where brawlstars_patch_id = ? and tier_range = ?"
+            StatsTierRange.entries.forEach { tierRange ->
+                jdbcTemplate.update(updateSql, brawlStarsPatchId, stagingPatchId, tierRange.name)
+            }
             jdbcTemplate.update(
-                UPDATE_CHECKPOINT_SQL,
-                checkpoint.lastReadBattleId,
-                dateValue(checkpoint.appliedStartDate),
-                dateValue(checkpoint.appliedEndDate),
-                timestampValue(checkpoint.lastBattleAt),
-                checkpoint.checkpointId,
-                checkpoint.version,
+                "update ${table.name} set brawlstars_patch_id = ? where brawlstars_patch_id = ?",
+                brawlStarsPatchId,
+                stagingPatchId,
             )
+            true
+        }
+    }
+
+    private fun updateCheckpoint(checkpoint: StatsCheckpointUpdate) {
+        val updated = updateCheckpointRows(checkpoint)
         check(updated == 1) {
             "체크포인트 줄의 수정 번호가 다르다. " +
                 "checkpointId=${checkpoint.checkpointId}, version=${checkpoint.version}, updated=$updated"
         }
     }
+
+    /** 체크포인트 줄을 수정 번호가 같을 때만 고치고, 고쳐진 줄 수를 돌려준다. */
+    private fun updateCheckpointRows(checkpoint: StatsCheckpointUpdate): Int =
+        jdbcTemplate.update(
+            UPDATE_CHECKPOINT_SQL,
+            checkpoint.lastReadBattleId,
+            dateValue(checkpoint.appliedStartDate),
+            dateValue(checkpoint.appliedEndDate),
+            timestampValue(checkpoint.lastBattleAt),
+            checkpoint.checkpointId,
+            checkpoint.version,
+        )
 
     /** 키로 더하고, 갱신된 줄이 없는 키를 돌려준다. */
     private fun addToRows(
