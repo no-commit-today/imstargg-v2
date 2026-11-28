@@ -133,6 +133,21 @@ class RegisteredTest(unittest.TestCase):
         self.assertIsNone(gus.hyper_charge_id)
         self.assertEqual(set(gus.item_names), {23000513, 23000514, 23000511, 23000512})
 
+    def test_a_null_name_reads_as_an_empty_dict(self):
+        """이름이 null 이면 빈 dict 로 읽는다"""
+        detail = gus_detail()
+        detail["brawler"]["name"] = None
+        detail["items"]["gadgets"][0]["name"] = None
+        del detail["items"]["starPowers"][0]["name"]
+        detail["items"]["hyperCharge"]["name"] = "SPOOKY POP"
+        fetch = make_fetch({LIST: {"content": [{"id": 16000061, "name": None}]}, detail_url(16000061): detail})
+        [gus] = load(fetch=fetch)
+        self.assertEqual(gus.name, {})
+        self.assertEqual(gus.item_names[23000513], {})
+        self.assertEqual(gus.item_names[23000511], {})
+        self.assertEqual(gus.item_names[23000919], {})
+        self.assertEqual(gus.item_names[23000514], {"en": "SOUL SWITCHER", "ko": "영혼 교체"})
+
     def test_a_failed_response_or_a_content_that_is_not_a_list_is_unavailable(self):
         """응답이 실패하거나 content 가 목록이 아니면 RegisteredUnavailable 이다"""
         cases = (

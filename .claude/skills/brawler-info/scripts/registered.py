@@ -42,6 +42,11 @@ def fetch_or_unavailable(fetch, url):
         raise RegisteredUnavailable(f"{url}: {type(error).__name__}: {error}") from error
 
 
+def read_name(name):
+    """A name is only compared with the game data's names, so a missing one reads as an empty dict."""
+    return name if isinstance(name, dict) else {}
+
+
 def read_detail(detail):
     brawler = detail["brawler"]
     items = detail["items"]
@@ -51,12 +56,12 @@ def read_detail(detail):
     buffies = items.get("buffies") or {}
     return Registered(
         brawler_id=brawler["id"],
-        name=brawler["name"],
+        name=read_name(brawler.get("name")),
         gadget_ids=[item["id"] for item in gadgets],
         star_power_ids=[item["id"] for item in star_powers],
         hyper_charge_id=hyper_charge["id"] if hyper_charge else None,
         buffy_types={buffy["type"] for buffy in buffies.values() if buffy},
-        item_names={item["id"]: item["name"]
+        item_names={item["id"]: read_name(item.get("name"))
                     for item in (*gadgets, *star_powers, *([hyper_charge] if hyper_charge else []))},
     )
 
