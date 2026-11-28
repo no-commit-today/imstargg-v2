@@ -2,6 +2,7 @@
 sentence it was written for and to its source: a meaning says the placeholder of that card equals an expression,
 and a manual value is a number a person wrote down with its evidence. A meaning follows a new value of its
 expression while the sentence stays; a manual value is unbound once its sentence or its source rows change."""
+import json
 from typing import NamedTuple
 
 from expression import evaluate
@@ -67,6 +68,22 @@ def resolve_meaning(entry, card, buddy, tables, texts, words):
     return Resolved(outcome.value, "computed", None, [f"{entry['expression']} {entry['value']} → {outcome.value}"])
 
 
+def load_manual_values(path):
+    """The manual value lines of a file. The evidence of a line is a list of screen record ids; a line whose evidence
+    is empty names its source instead, and a line with neither stops the load."""
+    with open(path, encoding="utf-8") as file:
+        entries = json.load(file)
+    for entry in entries:
+        ids = entry["evidence"]
+        if not isinstance(ids, list) or not all(isinstance(id, str) for id in ids):
+            raise ValueError(f"The evidence of the manual value of {entry['target']} {entry['part']} in {path} is "
+                             f"not a list of screen record ids")
+        if not ids and not entry.get("source"):
+            raise ValueError(f"The manual value of {entry['target']} {entry['part']} in {path} has neither screen "
+                             f"evidence nor a source")
+    return entries
+
+
 def target_row(target, tables):
     """The cards row of an item id or the characters row of a brawler id, None when the data has no such row."""
     if target >= CARD_ID_BASE:
@@ -109,7 +126,7 @@ def row_changes(before, before_tables, after, after_tables):
     for column in columns:
         old, new = cells(before, before_tables, column), cells(after, after_tables, column)
         if (old or []) != (new or []):
-            changes.append(f"{after.table}.{column} {shown(old)} → {shown(new)}")
+            changes.append(f"{after.table}[{after.name}].{column} {shown(old)} → {shown(new)}")
     return changes
 
 
@@ -134,7 +151,7 @@ def column_changes(column, before_rows, before_tables, after_rows, after_tables)
     if before is None or after is None:
         return None
     old, new = before.values(name), after.values(name)
-    return [] if old == new else [f"{column} {shown(old)} → {shown(new)}"]
+    return [] if old == new else [f"{table}[{after.name}].{name} {shown(old)} → {shown(new)}"]
 
 
 def resolve_manual(entry, tables, texts, entry_tables, entry_texts):

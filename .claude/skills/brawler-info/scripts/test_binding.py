@@ -1,4 +1,5 @@
 import copy
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ from fixtures import write_tables
 
 UNIQUE_SENTENCE = "Adds <c00cc00><VALUE1>%</c> more damage.\\nAlso breaks walls."
 COVER_SENTENCE = "Throws <c00cc00><VALUE1></c> bags. Each has <c00cc00><VALUE2>%</c> health."
+BUFFY_SENTENCE = "Throws <c00cc00><VALUE1></c> bags that heal."
 UNIQUE_ID = 23000000
 COVER_ID = 23000001
 DOG_ID = 16000000
@@ -41,12 +43,13 @@ def base_tables():
         "area_effects_logic": [],
         "status_effects_logic": [],
         "traits": [],
-        "buddies": [{"Name": "Dog_Gadget", "Cooldown": "300"}],
+        "buddies": [{"Name": "Dog_Gadget", "Cooldown": "300", "DescriptionTID": "TID_DOG_GADGET_BUFFY"}],
     }
 
 
 def base_texts():
-    return {"texts": {"TID_DOG_UNIQUE_DESC": UNIQUE_SENTENCE, "TID_DOG_COVER_DESC": COVER_SENTENCE}}
+    return {"texts": {"TID_DOG_UNIQUE_DESC": UNIQUE_SENTENCE, "TID_DOG_COVER_DESC": COVER_SENTENCE,
+                      "TID_DOG_GADGET_BUFFY": BUFFY_SENTENCE}}
 
 
 def row(rows, table, name):
@@ -60,8 +63,7 @@ def meaning(**changes):
 
 def manual(**changes):
     return {"target": COVER_ID, "buffy": False, "part": "description.VALUE1", "value": 3, "gameVersion": "70.1",
-            "template": COVER_SENTENCE, "column": None,
-            "evidence": {"source": "게임 화면", "date": "2026-11-28", "note": "시험용"}, **changes}
+            "template": COVER_SENTENCE, "column": None, "evidence": ["s"], **changes}
 
 
 class BindingTest(unittest.TestCase):
@@ -133,6 +135,20 @@ class BindingTest(unittest.TestCase):
         self.assertEqual([(item.table, item.name) for item in binding.linked_rows(self.card(now, "Dog_Cover"), now[0])],
                          [("cards", "Dog_Cover"), ("accessories", "Dog_Cover"), ("buddies", "Dog_Gadget")])
 
+    def test_a_meaning_of_the_buffy_sentence_is_compared_with_the_template_of_the_whole_buffy_sentence(self):
+        """버피 문장의 뜻 줄은 버피 전체 문장의 틀과 견준다"""
+        card, buddy = self.card(self.before, "Dog_Cover"), self.before[0].table("buddies").row("Dog_Gadget")
+        entry = meaning(target=COVER_ID, buffy=True, template=BUFFY_SENTENCE, expression="card.accessory.customValue1",
+                        value=3)
+        self.assertEqual(binding.resolve_meaning(entry, card, buddy, *self.before, WORDS), (3, "seen", None, []))
+        value, basis, unbound, changes = binding.resolve_meaning(dict(entry, template=COVER_SENTENCE), card, buddy,
+                                                                 *self.before, WORDS)
+        self.assertEqual((value, basis, changes), (None, "unknown", []))
+        self.assertIn("TID_DOG_GADGET_BUFFY", unbound)
+        value, basis, unbound, changes = binding.resolve_meaning(entry, card, None, *self.before, WORDS)
+        self.assertEqual((value, basis, changes), (None, "unknown", []))
+        self.assertIsNotNone(unbound)
+
     def test_a_manual_value_is_not_used_when_the_template_differs(self):
         """틀이 다르면 수동 값을 쓰지 않는다"""
         now = self.data(edit_texts=lambda sentences: sentences["texts"].update(
@@ -145,12 +161,12 @@ class BindingTest(unittest.TestCase):
         """이어진 행의 칸 하나가 바뀌면 풀리고 그 열과 전·후 값이 적힌다"""
         now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(Cooldown="340"))
         value, basis, unbound, changes = self.resolve_manual(manual(), now, self.before)
-        self.assertEqual((value, basis, changes), (None, "unknown", ["accessories.Cooldown 320 → 340"]))
+        self.assertEqual((value, basis, changes), (None, "unknown", ["accessories[Dog_Cover].Cooldown 320 → 340"]))
         self.assertIsNotNone(unbound)
         now = self.data(lambda rows: row(rows, "projectiles_logic", "Dog_Bomb").update(Damage="900"))
         entry = manual(target=DOG_ID, template=None, part="attack.figures.TID_STAT_DAMAGE", value=500)
         value, basis, unbound, changes = self.resolve_manual(entry, now, self.before)
-        self.assertEqual((value, basis, changes), (None, "unknown", ["projectiles_logic.Damage 800 → 900"]))
+        self.assertEqual((value, basis, changes), (None, "unknown", ["projectiles_logic[Dog_Bomb].Damage 800 → 900"]))
         self.assertIsNotNone(unbound)
         now = self.data(lambda rows: rows["buddies"].clear())
         self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["buddies[Dog_Gadget] 없어짐"])
@@ -159,9 +175,9 @@ class BindingTest(unittest.TestCase):
         now = self.data(lambda rows: (rows["traits"].append({"Name": "Dog_Bomb_Trait"}),
                                       row(rows, "projectiles_logic", "Dog_Bomb").update(Trait="Dog_Bomb_Trait")))
         self.assertEqual(self.resolve_manual(entry, now, self.before)[3],
-                         ["projectiles_logic.Trait 없음 → Dog_Bomb_Trait", "traits[Dog_Bomb_Trait] 생김"])
+                         ["projectiles_logic[Dog_Bomb].Trait 없음 → Dog_Bomb_Trait", "traits[Dog_Bomb_Trait] 생김"])
         now = self.data(lambda rows: row(rows, "skills", "Dog_Super").update(Projectiles="Dog_Bullet"))
-        self.assertEqual(self.resolve_manual(entry, now, self.before)[3], ["skills.Projectiles 빈칸 → Dog_Bullet"])
+        self.assertEqual(self.resolve_manual(entry, now, self.before)[3], ["skills[Dog_Super].Projectiles 빈칸 → Dog_Bullet"])
 
     def test_a_change_in_the_brawler_row_only_does_not_unbind(self):
         """브롤러 행만 바뀌면 풀리지 않는다"""
@@ -175,13 +191,13 @@ class BindingTest(unittest.TestCase):
         now = self.data(lambda rows: row(rows, "accessories", "Other").update(Range="9"))
         self.assertEqual(self.resolve_manual(manual(), now, self.before), (3, "seen", None, []))
         now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(Range="9"))
-        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["accessories.Range 없음 → 9"])
+        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["accessories[Dog_Cover].Range 없음 → 9"])
 
         def drop(rows):
             for item in rows["accessories"]:
                 del item["CustomValue4"]
         now = self.data(drop)
-        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["accessories.CustomValue4 40 → 없음"])
+        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["accessories[Dog_Cover].CustomValue4 40 → 없음"])
 
     def test_a_value_that_names_its_column_is_unbound_only_when_that_cell_changes(self):
         """읽는 열을 적은 값은 그 칸이 바뀔 때만 풀린다"""
@@ -190,7 +206,7 @@ class BindingTest(unittest.TestCase):
         self.assertEqual(self.resolve_manual(entry, now, self.before), (16, "seen", None, []))
         now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(Cooldown="340"))
         value, basis, unbound, changes = self.resolve_manual(entry, now, self.before)
-        self.assertEqual((value, basis, changes), (None, "unknown", ["accessories.Cooldown 320 → 340"]))
+        self.assertEqual((value, basis, changes), (None, "unknown", ["accessories[Dog_Cover].Cooldown 320 → 340"]))
         self.assertIsNotNone(unbound)
         value, basis, unbound, changes = self.resolve_manual(manual(column="traits.Value"), self.before, self.before)
         self.assertEqual((value, basis, changes), (None, "unknown", []))
@@ -201,6 +217,19 @@ class BindingTest(unittest.TestCase):
         value, basis, unbound, changes = binding.resolve_manual(manual(), *self.before, None, None)
         self.assertEqual((value, basis, changes), (None, "unknown", []))
         self.assertIn("70.1", unbound)
+
+
+    def test_a_manual_value_line_without_screen_evidence_or_a_source_stops_the_load(self):
+        """화면 근거도 출처도 없는 수동 값 줄은 읽을 때 막는다"""
+        path = Path(self.tmp.name) / "manual-values.json"
+        official = manual(evidence=[], source={"description": "공식 패치 노트", "date": "2026-11-28"})
+        path.write_text(json.dumps([manual(), official]), encoding="utf-8")
+        self.assertEqual(binding.load_manual_values(path), [manual(), official])
+        for line in (manual(evidence=[]), manual(evidence={"source": "게임 화면"}), manual(evidence=["s", 1])):
+            with self.subTest(line["evidence"]):
+                path.write_text(json.dumps([manual(), line]), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    binding.load_manual_values(path)
 
 
 if __name__ == "__main__":
