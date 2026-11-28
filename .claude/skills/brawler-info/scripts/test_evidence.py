@@ -37,12 +37,15 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(evidence.check(rules, screens), ["gone", "lost", "far", "away"])
         self.assertEqual(evidence.check({"roots": [{"evidence": ["a"]}]}, screens), [])
 
-    def test_the_evidence_of_the_committed_words_is_all_in_the_screens(self):
-        """커밋된 words.json 의 근거는 모두 screens.json 에 있다"""
+    def test_the_evidence_of_the_committed_rule_files_is_all_in_the_screens(self):
+        """커밋된 규칙 파일의 근거는 모두 screens.json 에 있다"""
         screens = evidence.load_screens(REFERENCES / "screens.json")
-        with open(REFERENCES / "words.json", encoding="utf-8") as file:
-            rules = json.load(file)
-        self.assertEqual(evidence.check(rules, screens), [])
+        for name in ("words.json", "figures.json"):
+            with self.subTest(name):
+                with open(REFERENCES / name, encoding="utf-8") as file:
+                    rules = json.load(file)
+                self.assertTrue(list(evidence.evidence_ids(rules)))
+                self.assertEqual(evidence.check(rules, screens), [])
         self.assertEqual(len(screens), 22)
 
 
