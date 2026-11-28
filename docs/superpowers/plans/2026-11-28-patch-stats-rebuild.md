@@ -270,6 +270,7 @@ Task 1 이 문장을 더 나누라고 했으면 3·4 의 구간별 문장을 그
 class PatchStatsRebuildTask(
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val checkpointBattleCount: Long,
     private val swapAttemptCountCap: Int,
@@ -324,6 +325,7 @@ class PatchStatsRebuildTask(
 - 자리 잡기(스펙 3.2 의 2)는 세 번의 쓰기다. ① `findAllByStatsType` 에서 임시 패치 번호의 줄을 찾아, 있으면 `writer.deleteStagingCheckpoint(그 id)`. ② `writer.createCheckpoint(statsType, 임시 번호, 패치의 지금 범위)`. 범위는 `PatchDateRange.resolveAll(패치 id → 패치일)` 에서 그 패치의 값이다. 유일 키 예외는 잡지 않는다. ③ 만든 줄을 다시 읽어 id 를 얻고 `writer.deleteStaging(table, 임시 번호, StatsCheckpointUpdate(임시 id, 수정 번호 0, lastReadBattleId 0, 그 범위의 시작·끝, lastBattleAt null))`. 이 뒤로 임시 체크포인트의 수정 번호는 1 이다. 임시 통계 줄을 체크포인트 없이 지우는 호출은 없다.
 - 진짜 체크포인트가 없어 건너뛸 때는 `writer.deleteStagingCheckpoint(제 임시 id)` 뒤에 `false` 를 준다.
 - 진짜 체크포인트는 `findAllByStatsType(aggregation.statsType)` 에서 패치 id 가 같은 줄이다. 실행 중 두 군데서만 읽는다: 시작할 때 한 번, 교체 시도마다 한 번.
+- 체크포인트 줄을 읽는 곳(진짜·임시 모두)은 private 함수 하나로 모으고, 읽기 직전에 `entityManager.clear()` 로 영속성 컨텍스트를 비운다. 잡의 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있어, 비우지 않으면 다른 프로세스(평소 잡)가 고친 줄을 다시 읽어도 처음 읽은 인스턴스가 옛 값 그대로 온다(2026-11-29 프로브로 확인). 그러면 교체의 다시 시도가 매번 옛 수정 번호로 실패한다. 이 문제는 스텝 밖에서 도는 이 Task 의 테스트로는 보이지 않아 Task 5 의 잡 테스트가 고정한다.
 - 쌓기는 `reader.read(dateRange = R, afterBattleId = 0, battleIdCap = C)` 이고 C 가 0 이면 읽지 않는다. 저장은 `writer.add(table, 임시 번호, StatsCheckpointUpdate(임시 체크포인트 id, 수정 번호, lastReadBattleId, R 의 시작·끝, lastBattleAt), counts)` 다. 마지막 저장의 `lastReadBattleId` 는 C 다. 수정 번호는 자리 잡기 뒤의 1 에서 시작해 저장할 때마다 1 올려 들고 있는다(평소 읽기와 같다). C 가 0 이면 교체에 넘기는 임시 수정 번호가 1 이다.
 - 원본 확인(시작할 때와 다 읽은 뒤)은 `findEarliestBattleDate()` 가 null 이거나 R 의 첫 날보다 늦으면 `IllegalStateException` 이다.
 - 교체 시도: 진짜 체크포인트를 다시 읽어 적용한 범위가 R 과 다르거나 줄이 없으면 `IllegalStateException`. `writer.swapStaging(checkpoint = StatsCheckpointUpdate(진짜 id, 방금 읽은 수정 번호, C, R 의 시작·끝, 임시의 lastBattleAt), …)` 이 `false` 면 `swapAttemptInterval` 만큼 쉬고 다시 한다. `swapAttemptCountCap` 번 모두 `false` 면 `IllegalStateException`.
@@ -366,6 +368,7 @@ open class PatchStatsRebuildJobParameter {
 - `유형을 주면 그 유형만 재집계한다`: `statsType=BRAWLER_PAIR_BATTLE_RESULT`. 다른 유형의 체크포인트 수정 번호가 그대로다.
 - `모르는 유형이면 실패한다`: `statsType=brawler_pair`. 실패하고 어느 체크포인트도 변하지 않는다.
 - `진짜 체크포인트가 없는 유형은 건너뛰고 나머지를 한다`: 1인 승률만 채운 상태에서 유형 없이 실행. 성공하고 1인 승률만 수정 번호가 오른다.
+- `교체 직전에 다른 프로세스가 진짜 체크포인트를 고쳐도 다시 읽어 교체한다`: `PatchStatsWriter` 를 spy 빈으로 두고, `swapStaging` 첫 호출에서 진짜 체크포인트의 수정 번호를 SQL 로 1 올린 뒤(다른 파드의 평소 잡이 쓴 것을 흉내 낸다. 평소 태스크를 직접 돌리면 같은 스레드의 영속성 컨텍스트를 함께 써서 다른 프로세스가 되지 못한다) `callOriginal()`. `execution.status` 가 `COMPLETED` 이고 `swapStaging` 이 두 번 불리며 통계가 처음부터 집계한 값과 같다. 스텝 안에서만 드러나는 문제라 잡 경로로 고정한다.
 - `한 유형이 실패하면 잡이 실패하고 앞선 유형은 바뀐 채 남는다`: `PatchStatsRebuildTask` 를 springmockk 의 `@SpykBean` 으로 두고 상대 통계(세 번째 유형)의 `execute` 에서 예외를 던진다. `execution.status` 가 `FAILED` 이고, 앞의 두 유형은 수정 번호가 올라 있으며 뒤의 두 유형은 그대로다.
 
 - [ ] **Step 2: Run** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-batch:test --tests "*PatchStatsRebuildJobConfigTest"` → 컴파일 실패.
@@ -375,8 +378,8 @@ open class PatchStatsRebuildJobParameter {
 - 검증기는 `DefaultJobParametersValidator(arrayOf(PATCH_DATE_KEY), arrayOf())` 다(선택 키 목록을 비워야 `run.id` 같은 다른 키가 거절되지 않는다. `StatsPlayerSyncJobConfig` 와 같다).
 - `RunIdIncrementer` 를 달지 않는다. 필수 인자가 있는 잡에 incrementer 를 달면 Spring Batch 6 의 `JobOperator.start` 가 넘긴 인자를 버린다(`JobParametersIncrementerGuardTest` 가 지킨다). 운영은 실행마다 새 프로세스라 같은 인자로 다시 돌릴 수 있다.
 - 스텝은 `jobParameter.statsTypes()` 를 차례로 돌며, 유형마다 `when (statsType)` 으로 `PatchStatsAggregations` 의 해당 묶음을 골라 `task.execute(aggregation, patchDate)` 를 부른다. `when` 은 `StatsType` 을 빠짐없이 다뤄 유형이 늘면 컴파일에서 걸리게 한다. 유형마다 결과(바꿈·건너뜀)를 로그로 남긴다.
-- `PatchStatsRebuildTask` 빈은 `PatchStatsConstants.CHECKPOINT_BATTLE_COUNT`, `SWAP_ATTEMPT_COUNT_CAP`, `SWAP_ATTEMPT_INTERVAL` 로 만든다.
-- 스텝에 트랜잭션 매니저를 넘기지 않는다(쓰기가 저장마다 자기 트랜잭션을 연다).
+- `PatchStatsRebuildTask` 빈은 주입받은 `EntityManager` 와 `PatchStatsConstants.CHECKPOINT_BATTLE_COUNT`, `SWAP_ATTEMPT_COUNT_CAP`, `SWAP_ATTEMPT_INTERVAL` 로 만든다.
+- 스텝에 트랜잭션 매니저를 넘기지 않는다(쓰기가 저장마다 자기 트랜잭션을 연다). 그래도 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있으므로, KDoc 에 "트랜잭션 매니저가 없어 읽기가 늘 새 값"이라는 뜻의 문장을 두지 않는다. 새 값은 태스크가 읽기 앞에서 영속성 컨텍스트를 비워 얻는다(Task 4).
 - 잡 구성의 KDoc 에 실행 예(`--job.name=patchStatsRebuildJob patchDate=2026-11-11 statsType=BRAWLER_TRIO_BATTLE_RESULT`), CronJob 으로 넣지 않는 이유, 스펙 5장의 순서를 적는다.
 
 - [ ] **Step 4: Run** — 같은 명령 → PASS. 이어서 `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-batch:test` 전체 → PASS. `./gradlew ktlintFormat ktlintCheck`.
