@@ -43,7 +43,7 @@ app:
   schedule:
     stats-battle:
       enabled: true
-      # 600ms 마다 5명 = 초당 약 8.3회 호출. 공용 레이트리미터(prod 초당 10회)를 갱신 요청과 나눠 쓴다
+      # 600ms 마다 5명 = 초당 약 8.3회 호출. 공용 레이트리미터(prod 초당 30회)를 갱신 요청과 나눠 쓴다
       interval: 600ms
       player-count: 5
       # 동시에 보내는 battlelog 요청 수 — 5명을 3개씩 나눠 보내도 응답 약 0.2초면 한 틱(600ms) 안에 끝난다
@@ -96,3 +96,10 @@ spring:
   config:
     activate:
       on-profile: prod
+
+# brawlstars-client.yml 의 prod 값(초당 10회, core-batch 와 공용)을 worker 만 덮는다. 제한기는 파드마다 따로 걸리므로
+# 파드 수 × 이 값이 키 수 × 60(client README 의 키당 한도)을 넘지 않게 둔다. 통계 축적(초당 약 8.3회)을 뺀 나머지가 갱신 몫이다
+resilience4j.ratelimiter:
+  instances:
+    brawlstars:
+      limit-for-period: 30
