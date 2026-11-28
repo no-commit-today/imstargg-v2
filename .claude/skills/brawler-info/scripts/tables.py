@@ -30,13 +30,16 @@ class Row:
         self.name = lines[0][0]
 
     def values(self, column):
-        """The cells of a column: the named line's cell, then each non-empty cell of the lines that continue it."""
+        """The cells of a column down the named line and the lines that continue it, each in its place; an empty
+        cell in the middle stays as "" and the empty cells at the end are cut, so an all-empty column is []."""
         try:
             position = self._columns.index(column)
         except ValueError:
             raise MissingColumn(self.table, column) from None
-        first, *rest = (line[position] if position < len(line) else "" for line in self._lines)
-        return [first, *(value for value in rest if value != "")]
+        values = [line[position] if position < len(line) else "" for line in self._lines]
+        while values and values[-1] == "":
+            values.pop()
+        return values
 
     def get(self, column, index=0):
         values = self.values(column)

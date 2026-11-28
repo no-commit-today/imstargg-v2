@@ -18,6 +18,8 @@ class TablesTest(unittest.TestCase):
                       {"Name": "Third", "Value": "30"}],
             "buddies": [{"Name": "Pal", "Buddies": ["A", "B"], "Traits": ["", "T2"], "Value": "5"},
                         {"Name": "Mate", "Buddies": "C", "Traits": "T3"}],
+            "components_logic": [{"Name": "Tracker", "Traits": ["T1", "", "T3"], "Value": "A",
+                                  "Projectiles": ["P1", "", "", ""], "Skills": ["", "", ""]}],
             "characters": [{"Name": "Hero"}, {"Name": "Villain"}],
             "client_globals": [{"Name": "Speed", "NumberValue": "720"}],
         }, {})
@@ -34,6 +36,27 @@ class TablesTest(unittest.TestCase):
         self.assertEqual(pal.get("Buddies", 1), "B")
         self.assertEqual(buddies.row("Mate").values("Buddies"), ["C"])
         self.assertEqual(buddies.row("Mate").index, 1)
+
+    def test_an_empty_cell_in_the_middle_keeps_its_place(self):
+        """가운데 빈 칸은 자리를 지킨다"""
+        tracker = self.tables.table("components_logic").row("Tracker")
+        self.assertEqual(tracker.values("Traits"), ["T1", "", "T3"])
+        self.assertEqual(tracker.get("Traits", 1), "")
+        self.assertEqual(tracker.get("Traits", 2), "T3")
+
+    def test_empty_cells_at_the_end_are_cut(self):
+        """끝의 빈 칸은 잘린다"""
+        tracker = self.tables.table("components_logic").row("Tracker")
+        self.assertEqual(tracker.values("Value"), ["A"])
+        self.assertEqual(tracker.values("Projectiles"), ["P1"])
+        self.assertEqual(tracker.get("Value", 2), "")
+
+    def test_a_column_with_only_empty_cells_is_an_empty_list(self):
+        """전부 빈 열은 빈 목록이다"""
+        tracker = self.tables.table("components_logic").row("Tracker")
+        self.assertEqual(tracker.values("Skills"), [])
+        self.assertEqual(tracker.get("Skills"), "")
+        self.assertEqual(self.tables.table("cards").row("Second").values("Value"), [])
 
     def test_the_second_line_is_the_types_and_not_a_row(self):
         """둘째 줄(타입 줄)은 행이 아니다"""
@@ -68,7 +91,6 @@ class TablesTest(unittest.TestCase):
         """빈 칸은 빈 문자열이다"""
         cards = self.tables.table("cards")
         self.assertEqual(cards.row("Second").get("Value"), "")
-        self.assertEqual(cards.row("Second").values("Value"), [""])
         self.assertEqual(cards.row("First").get("Value"), "10")
         self.assertEqual(cards.row("First").get("Value", 1), "")
 
