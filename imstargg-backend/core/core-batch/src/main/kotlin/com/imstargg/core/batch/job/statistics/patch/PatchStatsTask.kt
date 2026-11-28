@@ -26,6 +26,7 @@ private val log = KotlinLogging.logger {}
  *
  * ## 평소 읽기 앞에서 하는 일
  * 1. 어드민에서 지운 패치의 통계 줄과 체크포인트 줄을 지운다.
+ *    재집계의 임시 줄([StagingPatchId])은 진짜 패치가 지워졌을 때만 함께 지우고, 범위 맞추기와 평소 읽기에서는 건너뛴다.
  * 2. 적용한 범위가 지금의 범위와 다른 줄을 [PatchStatsRangeAligner] 로 하루씩 맞춘다. 끝나면 체크포인트 줄을 다시 읽는다.
  *    맞추기로 줄이 지워진 패치는 아래의 줄 만들기 규칙을 그대로 탄다.
  *
@@ -131,14 +132,17 @@ class PatchStatsTask(
         }
     }
 
-    /** 어드민에서 지운 패치(체크포인트 줄은 있는데 패치 목록에 없는 패치)의 통계 줄과 체크포인트 줄을 지운다. */
+    /**
+     * 어드민에서 지운 패치(체크포인트 줄은 있는데 패치 목록에 없는 패치)의 통계 줄과 체크포인트 줄을 지운다.
+     * 임시 줄은 진짜 패치가 지워졌을 때 임시 번호 그대로 지운다. 패치가 지워지면 재집계를 다시 돌릴 수 없어 치울 곳이 여기뿐이다.
+     */
     private fun deleteDeletedPatches(
         aggregation: PatchStatsAggregation<*>,
         dateRanges: Map<Long, PatchDateRange>,
     ) {
         checkpointJpaRepository
             .findAllByStatsType(aggregation.statsType)
-            .filter { it.brawlStarsPatchId !in dateRanges }
+            .filter { StagingPatchId.toBrawlStarsPatchId(it.brawlStarsPatchId) !in dateRanges }
             .forEach { checkpoint ->
                 writer.deletePatch(
                     table = aggregation.table,
@@ -149,7 +153,10 @@ class PatchStatsTask(
             }
     }
 
-    /** 적용한 범위가 지금의 범위와 다른 줄을 하루씩 맞춘다. 범위가 다 빈 줄은 지워진다. patchDates 는 로그에만 쓴다. */
+    /**
+     * 적용한 범위가 지금의 범위와 다른 줄을 하루씩 맞춘다. 범위가 다 빈 줄은 지워진다. patchDates 는 로그에만 쓴다.
+     * 임시 줄은 맞추지 않는다. 범위가 어긋난 임시 값은 재집계가 교체 앞에서 거절한다.
+     */
     private fun <TBattle : StatsBattle> alignRanges(
         aggregation: PatchStatsAggregation<TBattle>,
         patchDates: Map<Long, LocalDate>,
@@ -157,6 +164,7 @@ class PatchStatsTask(
         today: LocalDate,
     ) {
         checkpointJpaRepository.findAllByStatsType(aggregation.statsType).forEach { checkpoint ->
+            if (StagingPatchId.isStaging(checkpoint.brawlStarsPatchId)) return@forEach
             val dateRange = dateRanges.getValue(checkpoint.brawlStarsPatchId)
             if (PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate) != dateRange) {
                 rangeAligner.align(
