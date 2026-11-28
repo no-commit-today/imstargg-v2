@@ -40,6 +40,8 @@ import org.springframework.batch.core.job.parameters.JobParametersBuilder
 import org.springframework.batch.core.launch.JobOperator
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.ApplicationContext
+import org.springframework.core.env.ConfigurableEnvironment
+import org.springframework.core.env.MapPropertySource
 import org.springframework.jdbc.core.JdbcTemplate
 import java.time.Clock
 import java.time.Duration
@@ -51,10 +53,11 @@ import java.time.OffsetDateTime
  * 재집계 잡을 운영과 같은 경로([JobOperator.start])로 실행해, 실행 인자가 잡까지 전달되고 유형마다 재집계가 도는지 고정한다.
  *
  * 잡 저장소가 메모리 기반이고 이 잡에는 incrementer 가 없어, 한 JVM 에서 같은 인자로 두 번 시작하면 거부된다.
- * 그래서 실행마다 `testRunAt` 을 더한다.
+ * 그래서 실행마다 `run.id` 를 더한다(검증기가 받는 키라야 한다).
  */
 class PatchStatsRebuildJobConfigTest(
     private val context: ApplicationContext,
+    private val environment: ConfigurableEnvironment,
     private val jobOperator: JobOperator,
     @param:Qualifier(PatchStatsRebuildJobConfig.JOB_NAME) private val sut: Job,
     private val jdbcTemplate: JdbcTemplate,
@@ -167,6 +170,57 @@ class PatchStatsRebuildJobConfigTest(
         assertNoStaging(patchId)
     }
 
+    /** 키를 잘못 쓰면 `statsType` 이 빠진 것과 같아 다섯 유형을 모두 돈다. 시작 앞에서 거절한다. */
+    @Test
+    fun `모르는 인자 키가 있으면 시작하지 않는다`() {
+        // given
+        val patchId = savePatch()
+        saveBattles()
+        fillAllTypes()
+        val before = checkpointSnapshots()
+        val misspelled =
+            JobParametersBuilder()
+                .addString("patchDate", "2026-11-11")
+                .addLong("run.id", System.nanoTime())
+                .addString("statType", "BRAWLER_PAIR_BATTLE_RESULT")
+                .toJobParameters()
+
+        // when & then
+        assertThatThrownBy { jobOperator.start(sut, misspelled) }
+            .isInstanceOf(InvalidJobParametersException::class.java)
+            .hasMessageContaining("statType")
+        assertThat(checkpointSnapshots()).isEqualTo(before)
+        assertNoStaging(patchId)
+    }
+
+    /**
+     * `--statsType=…` 는 잡 인자가 아니라 애플리케이션 속성이 된다(Boot 의 잡 러너는 옵션이 아닌 인자만 잡 인자로 쓴다).
+     * 새 컨텍스트를 띄우지 않고, 그 속성을 주입받은 환경에 더해 흉내 낸다.
+     */
+    @Test
+    fun `인자를 옵션(--)으로 주면 실패한다`() {
+        // given
+        val patchId = savePatch()
+        saveBattles()
+        fillAllTypes()
+        val before = checkpointSnapshots()
+        val optionArgs = MapPropertySource("testOptionArgs", mapOf("statsType" to "BRAWLER_PAIR_BATTLE_RESULT"))
+        environment.propertySources.addFirst(optionArgs)
+        try {
+            // when
+            val execution = jobOperator.start(sut, jobParameters())
+
+            // then
+            assertThat(execution.status).isEqualTo(BatchStatus.FAILED)
+            assertThat(execution.allFailureExceptions)
+                .anyMatch { it is IllegalArgumentException && it.message.orEmpty().contains("statsType") }
+            assertThat(checkpointSnapshots()).isEqualTo(before)
+            assertNoStaging(patchId)
+        } finally {
+            environment.propertySources.remove(optionArgs.name)
+        }
+    }
+
     @Test
     fun `진짜 체크포인트가 없는 유형은 건너뛰고 나머지를 한다`() {
         // given
@@ -256,7 +310,7 @@ class PatchStatsRebuildJobConfigTest(
     private fun jobParameters(statsType: String? = null): JobParameters =
         JobParametersBuilder()
             .addString("patchDate", "2026-11-11")
-            .addLong("testRunAt", System.nanoTime())
+            .addLong("run.id", System.nanoTime())
             .apply { statsType?.let { addString("statsType", it) } }
             .toJobParameters()
 

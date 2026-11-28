@@ -360,7 +360,7 @@ open class PatchStatsRebuildJobParameter {
 
 - [ ] **Step 1: `PatchStatsRebuildJobConfigTest` 를 쓴다(실패 확인)**
 
-`CoreBatchContextTest` 를 상속한다. 잡은 `BattleEventSyncJobTest` 처럼 `jobOperator.start(job, jobParameters)` 로 돌리고 `execution.status` 를 본다. 인자는 `JobParametersBuilder().addString("patchDate", "2026-11-11")` 에, 한 JVM 에서 같은 인자의 실행이 거부되지 않게 `addLong("testRunAt", System.nanoTime())` 을 더한다(잡 저장소가 메모리 기반이고 이 잡에는 incrementer 가 없다).
+`CoreBatchContextTest` 를 상속한다. 잡은 `BattleEventSyncJobTest` 처럼 `jobOperator.start(job, jobParameters)` 로 돌리고 `execution.status` 를 본다. 인자는 `JobParametersBuilder().addString("patchDate", "2026-11-11")` 에, 한 JVM 에서 같은 인자의 실행이 거부되지 않게 `addLong("run.id", System.nanoTime())` 을 더한다(잡 저장소가 메모리 기반이고 이 잡에는 incrementer 가 없다. 검증기가 받는 키라야 한다).
 
 - `재집계 잡이 이름표의 이름으로 있다`: 빈 이름과 `job.name` 이 `"patchStatsRebuildJob"`.
 - `patchDate 가 없으면 시작할 수 없고 incrementer 가 없다`: `job.jobParametersValidator.validate(JobParameters())` 가 `InvalidJobParametersException` 이고 `job.jobParametersIncrementer` 가 null 이다.
@@ -375,7 +375,7 @@ open class PatchStatsRebuildJobParameter {
 
 - [ ] **Step 3: 인자 클래스와 잡 구성을 구현한다**
 
-- 검증기는 `DefaultJobParametersValidator(arrayOf(PATCH_DATE_KEY), arrayOf())` 다(선택 키 목록을 비워야 `run.id` 같은 다른 키가 거절되지 않는다. `StatsPlayerSyncJobConfig` 와 같다).
+- 검증기는 필수 키 `patchDate`, 선택 키 `statsType`·`run.id` 의 `DefaultJobParametersValidator` 에, 그 밖의 키가 있으면 `InvalidJobParametersException` 을 던지는 확인을 더한 것이다. 키를 잘못 쓰면(`statType=…`) `statsType` 이 빠진 것과 같아 다섯 유형을 돈다. Spring Batch 6 의 `DefaultJobParametersValidator` 는 목록 밖의 키를 경고 로그로만 남겨 그것만으로는 거절되지 않는다.
 - `RunIdIncrementer` 를 달지 않는다. 필수 인자가 있는 잡에 incrementer 를 달면 Spring Batch 6 의 `JobOperator.start` 가 넘긴 인자를 버린다(`JobParametersIncrementerGuardTest` 가 지킨다). 운영은 실행마다 새 프로세스라 같은 인자로 다시 돌릴 수 있다.
 - 스텝은 `jobParameter.statsTypes()` 를 차례로 돌며, 유형마다 `when (statsType)` 으로 `PatchStatsAggregations` 의 해당 묶음을 골라 `task.execute(aggregation, patchDate)` 를 부른다. `when` 은 `StatsType` 을 빠짐없이 다뤄 유형이 늘면 컴파일에서 걸리게 한다. 유형마다 결과(바꿈·건너뜀)를 로그로 남긴다.
 - `PatchStatsRebuildTask` 빈은 주입받은 `EntityManager` 와 `PatchStatsConstants.CHECKPOINT_BATTLE_COUNT`, `SWAP_ATTEMPT_COUNT_CAP`, `SWAP_ATTEMPT_INTERVAL` 로 만든다.

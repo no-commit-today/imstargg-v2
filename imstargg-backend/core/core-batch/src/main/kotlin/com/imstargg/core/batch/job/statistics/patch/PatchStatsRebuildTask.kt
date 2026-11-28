@@ -79,6 +79,10 @@ class PatchStatsRebuildTask(
         val patch = requireNotNull(patches.find { it.patchDate == patchDate }) { "패치일의 패치가 없다. patchDate=$patchDate" }
         val brawlStarsPatchId = patch.id!!
         val dateRange = PatchDateRange.resolveAll(patches.associate { it.id!! to it.patchDate }).getValue(brawlStarsPatchId)
+        log.info {
+            "패치 통계 재집계를 시작한다(자리 잡기 앞). statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, " +
+                "patchDate=$patchDate"
+        }
 
         val stagingCheckpointId = createStaging(aggregation = aggregation, brawlStarsPatchId = brawlStarsPatchId, dateRange = dateRange)
 
@@ -95,8 +99,8 @@ class PatchStatsRebuildTask(
         val appliedRange = PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)
         checkEarliestBattleDate(aggregation = aggregation, brawlStarsPatchId = brawlStarsPatchId, appliedRange = appliedRange)
         log.info {
-            "패치 통계 재집계 시작. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, patchDate=$patchDate, " +
-                "battleIdCap=$battleIdCap, appliedRange=$appliedRange"
+            "패치 통계 재집계의 쌓기를 시작한다. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, " +
+                "patchDate=$patchDate, battleIdCap=$battleIdCap, appliedRange=$appliedRange"
         }
 
         accumulateAndSwap(
@@ -124,7 +128,14 @@ class PatchStatsRebuildTask(
     ): Long {
         val statsType = aggregation.statsType
         val stagingPatchId = StagingPatchId.of(brawlStarsPatchId)
-        findCheckpoint(statsType, stagingPatchId)?.let { writer.deleteStagingCheckpoint(it.id!!) }
+        findCheckpoint(statsType, stagingPatchId)?.let {
+            log.info {
+                "앞선 시도의 임시 체크포인트를 지운다. statsType=$statsType, stagingPatchId=$stagingPatchId, " +
+                    "stagingCheckpointId=${it.id}, version=${it.version}, lastReadBattleId=${it.lastReadBattleId}, " +
+                    "updatedAt=${it.updatedAt}"
+            }
+            writer.deleteStagingCheckpoint(it.id!!)
+        }
         writer.createCheckpoint(statsType = statsType, brawlStarsPatchId = stagingPatchId, dateRange = dateRange)
         val stagingCheckpointId =
             checkNotNull(findCheckpoint(statsType, stagingPatchId)) {
@@ -188,7 +199,8 @@ class PatchStatsRebuildTask(
             rowCount += counts.size
             log.info {
                 "패치 통계 재집계의 임시 줄을 저장했다. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, " +
-                    "rowCount=${counts.size}, elapsedMs=${elapsedMsSince(startedAt)}"
+                    "lastReadBattleId=$lastReadBattleId, battleIdCap=$battleIdCap, rowCount=${counts.size}, " +
+                    "elapsedMs=${elapsedMsSince(startedAt)}"
             }
             aggregator = aggregation.createAggregator()
             unsavedBattleCount = 0L
@@ -251,7 +263,7 @@ class PatchStatsRebuildTask(
                 }
             val currentRange = PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)
             check(currentRange == appliedRange) {
-                "쌓는 사이에 진짜 체크포인트의 적용한 범위가 바뀌었다. 다시 실행한다. statsType=${aggregation.statsType}, " +
+                "쌓는 사이에 진짜 체크포인트의 적용한 범위가 바뀌었다. 다시 실행해야 한다. statsType=${aggregation.statsType}, " +
                     "patchId=$brawlStarsPatchId, appliedRange=$appliedRange, currentRange=$currentRange"
             }
             val swapped =
