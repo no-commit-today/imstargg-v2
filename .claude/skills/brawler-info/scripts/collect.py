@@ -19,13 +19,13 @@ import report
 import tables
 import texts
 from document import Source, build
-from figures import CLASS_RULES
 from registered import RegisteredUnavailable
 from tables import MissingColumn, MissingRow, MissingTable
 
 REFERENCES = Path(__file__).resolve().parent.parent / "references"
 DOCUMENTS = "documents"
 OUTPUTS = (DOCUMENTS, "manifest.json", "report.json", "report.md")
+RULE_FILES = ("words.json", "figures.json", "meanings.json", "manual-values.json")
 
 
 class Stop(Exception):
@@ -55,22 +55,14 @@ def read_rules(references):
     return rules
 
 
-def evidence_of(name, rules):
-    """The rules in the shape evidence.check walks: every list of ids under an "evidence" key. The word rules keep
-    their entries as written; the figure rules keep the ids of each state, by class for a class rule."""
-    if name == "words.json":
-        return [rules.roots, rules.hops, rules.aliases, rules.conversions]
-    if name == "figures.json":
-        return [[{"evidence": states} for states in entry.values()] if rule in CLASS_RULES else {"evidence": entry}
-                for rule, entry in rules._rules.items()]
-    return rules
-
-
-def check_evidence(rules):
-    screens = rules["screens.json"]
-    reasons = [f"{name}: 근거 id {id} 가 screens.json 에 없다"
-               for name in ("words.json", "figures.json", "meanings.json", "manual-values.json")
-               for id in evidence.check(evidence_of(name, rules[name]), screens)]
+def check_evidence(references, screens):
+    """The evidence ids of the four rule files that no screen record has. The files are walked as written, since the
+    loaded rules need not keep the shape of their evidence; the loaders have already read them without error."""
+    reasons = []
+    for name in RULE_FILES:
+        with open(references / name, encoding="utf-8") as file:
+            written = json.load(file)
+        reasons += [f"{name}: 근거 id {id} 가 screens.json 에 없다" for id in evidence.check(written, screens)]
     if reasons:
         raise Stop(2, *reasons)
 
@@ -106,7 +98,7 @@ def collect(version, commit, data, references, brawler_ids, fetch):
         raise Stop(2, f"데이터 폴더가 없다: {data}. 받는 명령: python3 get_data.py --version {version} "
                       f"--commit {commit}")
     rules = read_rules(references)
-    check_evidence(rules)
+    check_evidence(references, rules["screens.json"])
     try:
         brawlers = registered_brawlers.load(fetch)
     except RegisteredUnavailable as error:

@@ -280,13 +280,14 @@ class CollectTest(unittest.TestCase):
         line = {"target": DOG_UNIQUE, "buffy": False, "placeholder": "VALUE1", "part": "description.VALUE1",
                 "expression": "card.value", "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30,
                 "column": None, "evidence": ["gone"]}
-        edits = {"words.json": lambda files: files["words.json"]["roots"][0]["evidence"].append("gone"),
-                 "figures.json": lambda files: files["figures.json"].update(
-                     {"class:movementSpeed": {"classes": {"2": {"evidence": {"base": ["gone"], "buffy": []}}}}}),
-                 "meanings.json": lambda files: files["meanings.json"].append(line),
-                 "manual-values.json": lambda files: files["manual-values.json"].append(line)}
-        for name, edit in edits.items():
-            with self.subTest(name):
+        edits = [("words.json", lambda files: files["words.json"]["roots"][0]["evidence"].append("gone")),
+                 ("figures.json", lambda files: files["figures.json"]["health"]["evidence"]["buffy"].append("gone")),
+                 ("figures.json", lambda files: files["figures.json"].update(
+                     {"class:movementSpeed": {"classes": {"2": {"evidence": {"base": ["gone"], "buffy": []}}}}})),
+                 ("meanings.json", lambda files: files["meanings.json"].append(line)),
+                 ("manual-values.json", lambda files: files["manual-values.json"].append(line))]
+        for number, (name, edit) in enumerate(edits):
+            with self.subTest(name, number=number):
                 self.write_references(edit)
                 code, stdout, stderr = self.run_collect()
                 self.assertEqual((code, stdout), (2, ""))

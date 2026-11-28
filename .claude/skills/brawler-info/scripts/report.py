@@ -13,6 +13,9 @@ BASES = ("seen", "computed", "unknown")
 SCREENS_TO_TAKE = 10
 EXAMPLES = 3
 UNBINDING_MANY = 5
+# report.md shows this many rows of a table, and this many reasons that hold back an expression placeholder.
+SHOWN_ROWS = 50
+SHOWN_REASONS = 20
 MISSING = {"missingBrawler": "brawlers", "missingItem": "items", "missingSkill": "skills", "missingBuffy": "buffies",
            "missingSentence": "sentences"}
 # A change of a manual value's source rows: "table[row].column old → new"; a row gone or added has no column.
@@ -239,6 +242,7 @@ def build(notes, documents, source, registered):
     return {
         "gameVersion": source.game_version,
         "scope": {"registered": len(registered), "built": len(documents)},
+        "names": {str(target): name for target, (_, name) in registered_names(registered).items()},
         "counts": counts(notes),
         "wordsWithoutEvidence": words_without_evidence(unknown),
         "screensToTake": screens_to_take(unknown, registered),
@@ -284,13 +288,25 @@ def cell(value):
     return shown(value).replace("|", "\\|").replace("\n", " ")
 
 
-def table(heading, columns, rows):
-    """A section with a table, or nothing when there are no rows."""
+def table(heading, columns, rows, shown_rows=SHOWN_ROWS):
+    """A section with a table of the first rows, or nothing when there are no rows."""
     if not rows:
         return []
     lines = [f"## {heading}", "", "| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
-    lines += ["| " + " | ".join(cell(value) for value in row) + " |" for row in rows]
+    lines += ["| " + " | ".join(cell(value) for value in row) + " |" for row in rows[:shown_rows]]
+    if len(rows) > shown_rows:
+        lines += ["", f"그 밖 {len(rows) - shown_rows}줄은 report.json 에 있다"]
     return [*lines, ""]
+
+
+def unknown_placeholders(unknown):
+    """The unknown placeholders in short: how many of each form, and the reasons that hold back the expressions."""
+    expressions_ = [entry for entry in unknown if entry["expression"] is not None]
+    lines = table("모르는 빈칸", ["꼴", "수"],
+                  [("식", len(expressions_)), ("VALUE·이름 꼴", len(unknown) - len(expressions_))] if unknown else [])
+    reasons = Counter(entry["reason"] for entry in expressions_ if entry["reason"] is not None)
+    lines += table("식 빈칸을 막는 이유", ["이유", "수"], reasons.most_common(), SHOWN_REASONS)
+    return lines
 
 
 def expressions(entry):
@@ -302,8 +318,13 @@ def word_text(word):
     return ".".join(part for part in (word["table"], word["word"]) if part) + f" ({word['type']})"
 
 
-def name_text(name):
-    return name.get("ko") or name.get("en") or ""
+def labeled(names):
+    """The target id followed by its registered name: Korean, else English, else the id alone."""
+    def label(target):
+        name = names.get(str(target), {})
+        text = name.get("ko") or name.get("en")
+        return f"{target} {text}" if text else str(target)
+    return label
 
 
 def markdown(report):
@@ -312,29 +333,30 @@ def markdown(report):
     lines = [f"# 브롤러 정보 수집 보고서 {report['gameVersion']}", "",
              f"등록된 브롤러 {scope['registered']} · 만든 문서 {scope['built']}", ""]
     screens_, meanings_, manual = report["screens"], report["meanings"], report["manualValues"]
+    label = labeled(report["names"])
     lines += table("어긋난 화면 기록", ["기록", "대상", "자리", "화면", "문서"],
-                   [(entry["screen"], entry["target"], entry["part"], entry["seen"], entry["document"])
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["document"])
                     for entry in screens_["mismatched"]])
     lines += table("모양이 틀린 문서", ["브롤러", "문제"],
-                   [(entry["brawlStarsId"], "; ".join(entry["problems"])) for entry in report["invalidDocuments"]])
+                   [(label(entry["brawlStarsId"]), "; ".join(entry["problems"])) for entry in report["invalidDocuments"]])
     lines += table("풀린 뜻 줄", ["줄", "대상", "자리", "적은 값", "이유", "지금의 식"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["before"], entry["reason"],
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["before"], entry["reason"],
                      expressions(entry)) for entry in meanings_["unbound"]])
     lines += table("값이 달라진 뜻 줄", ["줄", "대상", "자리", "전", "후"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["before"], entry["after"])
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["before"], entry["after"])
                     for entry in meanings_["changed"]])
     lines += table("근거가 없는 뜻 줄", ["줄", "대상", "자리", "적은 값", "계산값"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["before"], entry["after"])
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["before"], entry["after"])
                     for entry in meanings_["unknown"]])
     lines += table("풀린 수동 값", ["줄", "대상", "자리", "적은 값", "이유", "바뀐 열", "지금의 식"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["value"], entry["reason"],
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["value"], entry["reason"],
                      "; ".join(entry["changes"]), expressions(entry)) for entry in manual["unbound"]])
     for key, heading in (("brawlers", "게임 데이터에 없는 브롤러"), ("items", "게임 데이터에 없는 아이템"),
                          ("skills", "게임 데이터에 없는 일반 공격·특수 공격"), ("buffies", "게임 데이터에 없는 버피"),
                          ("sentences", "문장을 찾지 못한 항목")):
         entries = report["missing"].get(key, [])
         lines += table(heading, ["대상", "자리", "내용"],
-                       [(entry["target"], entry["part"],
+                       [(label(entry["target"]), entry["part"],
                          ", ".join(f"{name}={shown(value)}" for name, value in entry.items()
                                    if name not in ("target", "part"))) for entry in entries])
     lines += ["## 근거 등급별 수", "", " · ".join(f"{basis} {count}" for basis, count in totals.items()), "",
@@ -343,54 +365,52 @@ def markdown(report):
     lines += ["| " + " | ".join([type_, *(str(by_of.get(of, {}).get(basis, 0)) for of in OF for basis in BASES)])
               + " |" for type_, by_of in report["counts"].items()]
     lines.append("")
-    lines += table("찍을 화면", ["대상", "이름", "종류", "버피", "근거를 얻을 낱말", "풀릴 빈칸", "화면에서 볼 값"],
-                   [(row["target"], name_text(row["name"]), row["type"], "버피" if row["buffy"] else "기본",
+    lines += table("찍을 화면", ["대상", "종류", "버피", "근거를 얻을 낱말", "풀릴 빈칸", "화면에서 볼 값"],
+                   [(label(row["target"]), row["type"], "버피" if row["buffy"] else "기본",
                      ", ".join(map(word_text, row["words"])), row["placeholderCount"],
                      ", ".join(f"{value['part']} = {shown(value['computed'])}" for value in row["values"]))
                     for row in report["screensToTake"]])
     lines += table("근거가 될 수 있는 화면 기록", ["기록", "대상", "자리", "화면", "계산값"],
-                   [(entry["screen"], entry["target"], entry["part"], entry["seen"], entry["computed"])
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"])
                     for entry in screens_["candidates"]])
     lines += table("채워지지 않은 화면 기록", ["기록", "대상", "자리", "화면", "계산값"],
-                   [(entry["screen"], entry["target"], entry["part"], entry["seen"], entry["computed"])
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"])
                     for entry in screens_["unfilled"]])
     lines += table("다시 볼 화면 기록", ["기록", "대상", "자리", "화면", "문서"],
-                   [(entry["screen"], entry["target"], entry["part"], entry["seen"], entry["document"])
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["document"])
                     for entry in screens_["stale"]])
     lines += table("근거가 없는 낱말", ["낱말", "든 빈칸", "이것만 없는 빈칸", "예"],
                    [(word_text(entry), entry["placeholderCount"], entry["onlyWordCount"],
-                     ", ".join(f"{example['target']} {example['part']} = {shown(example['computed'])}"
+                     ", ".join(f"{label(example['target'])} {example['part']} = {shown(example['computed'])}"
                                for example in entry["examples"])) for entry in report["wordsWithoutEvidence"]])
     lines += table("화면 없이 쓴 열 낱말", ["표", "낱말", "쓰인 수"],
                    [(entry["table"], entry["word"], entry["count"]) for entry in report["columnWords"]])
     lines += table("기본 문장의 값과 버피 문장의 식", ["대상", "자리", "식", "계산값"],
-                   [(entry["target"], entry["part"], entry["expression"], entry["computed"])
+                   [(label(entry["target"]), entry["part"], entry["expression"], entry["computed"])
                     for entry in report["valuePairs"]])
     lines += table("수치 규칙", ["규칙", *BASES],
                    [(rule, *(by_basis.get(basis, 0) for basis in BASES))
                     for rule, by_basis in report["figureRules"].items()])
     lines += table("이름이 바뀐 아이템", ["대상", "등록된 이름", "게임의 이름"],
-                   [(entry["target"], entry["registered"], entry["game"]) for entry in report["renamedItems"]])
+                   [(label(entry["target"]), entry["registered"], entry["game"]) for entry in report["renamedItems"]])
     lines += table("언어마다 다른 빈칸", ["대상", "자리", "빈칸"],
-                   [(entry["target"], entry["part"], entry["placeholders"])
+                   [(label(entry["target"]), entry["part"], entry["placeholders"])
                     for entry in report["placeholderMismatches"]])
     lines += table("모르는 태그", ["대상", "자리", "언어", "글"],
-                   [(entry["target"], entry["part"], entry["language"], entry["text"])
+                   [(label(entry["target"]), entry["part"], entry["language"], entry["text"])
                     for entry in report["unknownTags"]])
     lines += table("등록되지 않은 브롤러 행", ["행", "id"],
                    [(entry["name"], entry["brawlStarsId"]) for entry in report["unregisteredRows"]])
     lines += table("수동 값을 많이 푼 열", ["열", "푼 수"],
                    [(entry["column"], entry["count"]) for entry in report["columnsUnbindingMany"]])
     lines += table("필요 없어진 수동 값", ["줄", "대상", "자리", "값"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["value"]) for entry in manual["redundant"]])
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["value"]) for entry in manual["redundant"]])
     lines += table("쓴 수동 값", ["줄", "대상", "자리", "값"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["value"]) for entry in manual["used"]])
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["value"]) for entry in manual["used"]])
     lines += table("쓰이지 않은 뜻 줄", ["줄", "대상", "빈칸", "버피"],
-                   [(entry["entry"], entry["target"], entry["placeholder"], entry["buffy"])
+                   [(entry["entry"], label(entry["target"]), entry["placeholder"], entry["buffy"])
                     for entry in meanings_["unused"]])
     lines += table("쓰이지 않은 수동 값", ["줄", "대상", "자리", "값"],
-                   [(entry["entry"], entry["target"], entry["part"], entry["value"]) for entry in manual["unused"]])
-    lines += table("모르는 빈칸", ["대상", "자리", "식", "계산값", "이유"],
-                   [(entry["target"], entry["part"], entry["expression"], entry["computed"], entry["reason"])
-                    for entry in report["unknownPlaceholders"]])
+                   [(entry["entry"], label(entry["target"]), entry["part"], entry["value"]) for entry in manual["unused"]])
+    lines += unknown_placeholders(report["unknownPlaceholders"])
     return "\n".join(lines).rstrip("\n") + "\n"

@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,12 +103,15 @@ class ReportTest(unittest.TestCase):
         ]
         built = self.build(notes, meanings=[meaning_entry()])
         self.assertEqual(list(built), [
-            "gameVersion", "scope", "counts", "wordsWithoutEvidence", "screensToTake", "columnWords",
+            "gameVersion", "scope", "names", "counts", "wordsWithoutEvidence", "screensToTake", "columnWords",
             "unknownPlaceholders", "valuePairs", "meanings", "manualValues", "screens", "figureRules",
             "placeholderMismatches", "renamedItems", "missing", "unregisteredRows", "unknownTags",
             "columnsUnbindingMany", "invalidDocuments"])
         self.assertEqual(built["gameVersion"], VERSION)
         self.assertEqual(built["scope"], {"registered": 2, "built": 2})
+        self.assertEqual((built["names"][str(DOG)], built["names"][str(CAT_STAR)]),
+                         ({"ko": "개", "en": "DOG"}, {"ko": "울기", "en": "MEOW"}))
+        self.assertEqual(len(built["names"]), 6)
         self.assertEqual(built["counts"]["brawler"]["figure"], {"seen": 0, "computed": 1, "unknown": 1})
         self.assertEqual(built["counts"]["attack"]["figure"], {"seen": 1, "computed": 0, "unknown": 0})
         self.assertEqual(built["counts"]["gadget"]["placeholder"], {"seen": 0, "computed": 1, "unknown": 0})
@@ -270,7 +274,33 @@ class ReportTest(unittest.TestCase):
         self.assertIn("## 모양이 틀린 문서", headings)
         self.assertLess(headings.index("## 근거 등급별 수"), headings.index("## 찍을 화면"))
         self.assertNotIn("## 이름이 바뀐 아이템", headings)
-        self.assertIn("dog-health", markdown)
+        self.assertIn("| dog-health | 16000000 개 | health | 6600 | 6000 |", markdown)
+
+    def test_the_markdown_names_each_target_and_sums_up_long_lists(self):
+        """report.md 는 대상에 등록된 이름을 붙이고, 모르는 빈칸은 요약하고, 긴 표는 앞의 쉰 줄만 싣는다"""
+        nameless = registered()[1]._replace(item_names={CAT_GADGET: {"en": "SCRATCH"}})
+        notes = [Note("unknownPlaceholder", DOG_GADGET, f"description.card.x{index}",
+                      {"expression": f"card.x{index}", "computed": None, "words": [CARD],
+                       "reason": f"No rule for word x{index % 25} at cards"}) for index in range(60)]
+        notes += [unknown(CAT_STAR, "description.VALUE1", None, None, []),
+                  Note("unknownTag", CAT_GADGET, "description", {"language": "en", "text": "<b>"}),
+                  Note("unknownTag", 23000099, "description", {"language": "en", "text": "<i>"})]
+        notes += [Note("renamedItem", DOG_GADGET, "name", {"registered": f"HIDE {index}", "game": "TAKE COVER"})
+                  for index in range(53)]
+        built = self.build(notes, who=[registered()[0], nameless])
+        self.assertEqual(len(built["unknownPlaceholders"]), 61)
+        markdown = report.markdown(json.loads(json.dumps(built, ensure_ascii=False)))
+        self.assertIn("| 식 | 60 |\n| VALUE·이름 꼴 | 1 |", markdown)
+        reasons = markdown.split("## 식 빈칸을 막는 이유")[1].split("\n\n")[1].splitlines()
+        self.assertEqual(len(reasons), 2 + 20)
+        self.assertEqual(reasons[2], "| No rule for word x0 at cards | 3 |")
+        self.assertIn("그 밖 5줄은 report.json 에 있다", markdown)
+        self.assertNotIn("card.x59", markdown)
+        self.assertIn("| 23000020 SCRATCH | description | en | <b> |", markdown)
+        self.assertIn("| 23000099 | description | en | <i> |", markdown)
+        renamed = markdown.split("## 이름이 바뀐 아이템")[1].split("\n## ")[0]
+        self.assertEqual(renamed.count("| 23000010 숨기 |"), 50)
+        self.assertIn("그 밖 3줄은 report.json 에 있다", renamed)
 
 
 if __name__ == "__main__":
