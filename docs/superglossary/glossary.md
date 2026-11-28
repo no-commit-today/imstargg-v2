@@ -25,6 +25,7 @@
 | 강조 | emphasis |  |  | 문장에서 눈에 띄게 그리는 구간 |
 | 갱신 | renewal |  |  | 사용자·배치가 요청해 플레이어·클럽 데이터를 다시 받아 오는 일. 수정(update)·새로고침(refresh)과 다르다 |
 | 건너감 | hop |  |  | 식의 낱말이 다른 표의 행으로 넘어가는 걸음 |
+| 검사 | validate |  |  | 문서가 정해진 모양인지 봄. validation·invalid 는 활용형 |
 | 검색 | search |  |  | 플레이어·클럽·맵 찾기 |
 | 게시 | publish |  |  | 글이 공개됨(publishedAt) |
 | 게임 | game |  |  | 한 판(매치). 플레이어별 전투 기록 battle과 구분한다 |
@@ -35,10 +36,12 @@
 | 광고 | advertisement | ad |  | AdSense 광고 |
 | 구간 | range |  |  | 통계 필터 범위(티어·트로피·날짜·주 구간) |
 | 국가 | country |  |  | 랭킹을 모으는 국가(global 포함) |
+| 규칙 | rule |  |  | 게임 데이터에서 값을 읽는 길 하나(낱말 규칙, 수치 규칙). 근거가 붙어야 그 값이 문서에 들어간다 |
 | 근거 | evidence |  |  | 규칙이나 값을 게임 화면으로 확인한 기록 |
 | 근거 등급 | basis |  |  | 값의 근거 수준. seen(화면으로 봤다)·computed(규칙으로 계산했다)·unknown(모름). 등급(grade)과 구분한다 |
 | 글 | article |  |  | 공식 블로그의 글 하나 |
 | 기록 | history |  |  | 검색 기록(최근 검색과 즐겨찾기 묶음) |
+| 기본 | base |  |  | 버피가 적용되지 않은 아이템의 상태. 버피(buffy)와 짝이다. 기본 브롤러(starting brawler)와 구분한다 |
 | 기본 브롤러 | starting brawler |  |  | 희귀도 값 STARTING_BRAWLER. 화면은 '기본' |
 | 기어 | gear |  |  | 브롤러 장착 아이템(희귀도 있음) |
 | 기준 | baseline |  |  | 비교·수축의 기준값(예: 기준 승률 0.5) |
@@ -54,9 +57,11 @@
 | 다이제스트 | digest |  |  | 기간별 묶음 알림(피드백 일일 다이제스트) |
 | 단계 | class |  |  | 이동 속도·재장전·사정거리의 단계(게임 데이터의 `*_CLASSES`). 등급(grade)과 구분한다 |
 | 달라진 점 | difference |  |  | 버피로 달라지는 점을 적은 문장(게임 데이터의 `DifferenceTID`). 차이(diff)와 구분한다 |
+| 달라짐 | change |  |  | 게임 데이터의 값이 적어 둔 때와 다름(changed, changes). 트로피·순위의 변동(change)과 같은 영문 |
 | 대미지 | damage |  |  | 대미지 딜러(DAMAGE_DEALER)의 대미지 |
 | 대상 | target |  |  | 판정·집계·처리 대상 |
 | 대시보드 | dashboard |  |  | 관리자 첫 화면 요약 |
+| 대조 | check |  |  | 규칙이 가리키는 근거 id 가 화면 기록에 있는지 맞춰 봄. 운영자의 확인(check)과 같은 영문 |
 | 데이터 전송 객체 | data transfer object | dto |  | 표준 약어 |
 | 동기화 | synchronization | sync |  | 브롤스타즈 API의 자원·이벤트를 DB와 맞추는 일 |
 | 듀오 | duo |  |  | 2명 단위(듀오 쇼다운) |
@@ -75,6 +80,7 @@
 | 링크 | link |  |  | 글의 주소와 주소 키 |
 | 마스터즈 | masters |  |  | 경쟁전 랭크 값 MASTERS_1~MASTERS_3 (RankedRank) |
 | 마지막 | last |  |  | 가장 나중 것(last_battle_at). 목록의 최근은 recent |
+| 만들기 | build |  |  | 원본을 읽어 문서나 보고서를 만듦. built 는 활용형. 행·리소스의 생성(create)과 구분한다 |
 | 만족 | satisfied |  |  | 만족도 값(SATISFIED·VERY_SATISFIED) |
 | 만족도 | rating |  |  | 피드백 만족도 5단계 |
 | 맞춤 | align |  |  | 적용한 날짜 범위를 지금의 패치 범위에 맞춤 |
@@ -93,8 +99,10 @@
 | 무승부 | draw |  |  | 승/패/무의 무 |
 | 묶기 | bind |  |  | 적어 둔 값을 문장의 틀과 원본에 매어 둠. 풀린 것은 unbound |
 | 문구 | text |  |  | 토막에 든 글자 그대로의 글. 글(article)과 구분한다 |
+| 문구 열쇠 | tid |  |  | 게임 데이터가 문구를 가리키는 열쇠(`TID_…`). 게임 데이터의 표기를 따른다 |
 | 문서 | document |  |  | 통째로 저장하고 내려 주는 JSON 하나. 문서의 판은 document version |
 | 문장 | sentence |  |  | 언어별 토막과 빈칸 값의 묶음 |
+| 문제 | problem |  |  | 검사가 문서에서 지적한 점 |
 | 문턱 | threshold |  |  | 판정 경계값 |
 | 배지 | badge |  |  | 클럽 배지·프레스티지 배지 |
 | 백분율 | percent |  |  | 퍼센트 값 |
@@ -102,7 +110,9 @@
 | 밴 | ban |  |  | 경쟁전에서 고르지 못하게 막은 브롤러(bannedBrawler → banned_brawler). banned 는 활용형 |
 | 버전 | version |  |  | 쓸 때마다 올리는 수정 번호, 글의 판(versions) |
 | 버피 | buffy |  | buffys | 가젯·스타파워·하이퍼차지 강화 아이템. 복수형 buffies |
+| 버피 행 | buddy |  |  | 게임 데이터 `buddies` 표의 행. 게임 데이터의 표기를 따른다. 우리 개념은 버피(buffy) |
 | 번호 | number |  |  | 회차·순번 값(시즌 번호 등) |
+| 범위 | scope |  |  | 한 번의 실행이 다룬 대상(등록된 브롤러 가운데 만든 문서). 값의 구간(range)과 구분한다 |
 | 변동 | change |  |  | 트로피·순위 증감 |
 | 변환 | conversion |  |  | 식의 끝에서 값을 바꾸는 낱말(레벨 배율, 틱을 초로) |
 | 보고서 | report |  |  | 수집 결과를 사람이 판단하도록 적은 자료 |
@@ -126,11 +136,13 @@
 | 빼기 | subtract |  |  | 범위에서 빠진 날의 전투를 통계에서 뺌 |
 | 뿌리 | root |  |  | 식의 첫 낱말. 출발하는 행을 정한다 |
 | 사망 | death |  |  | 전투 수치의 사망 수(deaths) |
+| 사용 | use |  |  | 적어 둔 항목이 문서의 값을 채우는 데 쓰임. used·unused 는 활용형 |
 | 사정거리 | casting range |  |  | 공격이 닿는 거리. 게임 데이터의 열 이름(`CastingRange`)을 따르는 합성어. 구간(range)과 구분한다 |
 | 삭제 | delete |  |  | 삭제(soft delete 표시 포함) |
 | 상대 | enemy |  | opponent | 같은 전투의 상대 팀(카운터 통계) |
 | 상세 | detail |  |  | 한 건의 전체 내용을 주는 응답·화면 |
 | 상태 | status |  |  | 진행·활성 상태 값 |
+| 상태 | state |  |  | 아이템의 기본(base)·버피(buffy) 두 모습. 진행·활성 상태 값(status)과 구분한다 |
 | 상한 | cap |  |  | 넘지 못하게 묶는 최댓값 |
 | 새로고침 | refresh |  |  | ACTIVE 플레이어 프로필을 주기적으로 다시 받는 일. 사용자 요청 갱신(renewal)과 다르다 |
 | 색상 | color |  |  | 이름·티어 색 |
@@ -152,6 +164,7 @@
 | 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. 경쟁전 등급은 랭크(rank)이고 ranked 는 경쟁전·트로피전 항목을 따른다 |
 | 스냅샷 | snapshot |  |  | 특정 시점 상태 사본 |
 | 스킨 | skin |  |  | 브롤러 외형 |
+| 스킬 | skill |  |  | 게임 데이터 `skills` 표의 행. 일반 공격(attack)과 특수 공격(super)을 아우르는 말로도 쓴다 |
 | 스타파워 | star power |  | starpower | 브롤러 아이템. 파워(power)와 나누지 않는다 |
 | 스타플레이어 | star player |  |  | 전투 MVP |
 | 스펙 | specification | spec |  | 브롤스타즈 API 스펙(swagger 스냅샷) |
@@ -169,17 +182,22 @@
 | 아이콘 | icon |  |  | 플레이어 프로필·모드 아이콘 |
 | 아이템 | item |  |  | 가젯·기어 등 브롤러 아이템 총칭. 목록의 한 줄(items)에도 쓴다 |
 | 알림 | alert |  |  | 운영 알림(디스코드) |
+| 어긋남 | mismatch |  |  | 맞아야 할 둘이 다름(화면 기록과 문서의 값, 언어 사이의 빈칸 구성) |
 | 어쌔신 | assassin |  |  | 브롤러 역할 값 ASSASSIN |
 | 언어 | language | lang |  | 다국어 문구의 언어 |
 | 업로드 | upload |  |  | 파일을 서버를 거쳐 저장소로 올려 보냄(이미지 업로드). 저장소에 둔 결과는 저장(store) |
+| 없음 | missing |  |  | 있어야 할 것이 게임 데이터에 없음(표·열·행, 등록된 브롤러·아이템·문장) |
 | 에셋 | asset |  |  | 밖의 출처에서 찾아 와 등록하는 게임의 이미지와 이름 |
 | 엘로 | elo |  |  | 경쟁전 점수(ranked_elo) |
 | 여유 | margin |  |  | 저장 중인 트랜잭션이 끝나기를 기다려 두는 시간 |
 | 역대 | all time |  |  | 기간 제한 없는 전체 기록(highest_all_time). 시즌 최고와 구분한다 |
 | 역할 | role |  |  | 브롤러 역할과 클럽 직책 |
 | 연승 | win streak |  |  | 연속 승리(maxWinStreak) |
+| 열 | column |  |  | 표의 열. 게임 데이터의 열 이름을 그대로 쓴다 |
 | 영어 | english | en |  | 언어 값 ENGLISH |
 | 영웅 | epic |  |  | 희귀도 값 EPIC(hero 아님) |
+| 예 | example |  |  | 보기로 드는 것(예시 문서, 계산값의 예) |
+| 옛것 | stale |  |  | 화면 기록의 게임 버전이 지금 데이터보다 앞선 것 |
 | 오늘 | today |  |  | KST 기준의 오늘 날짜 |
 | 완료 | complete |  |  | 처리 끝(갱신 완료) |
 | 요약 | summary |  |  | 대시보드·감시 요약 |
@@ -194,12 +212,14 @@
 | 이름 | name |  |  | 대상을 지칭하는 명칭 |
 | 이미지 | image |  |  | 이미지 리소스(S3의 게임 리소스 포함) |
 | 이벤트 | event |  |  | 맵과 모드로 된 전투 단위 |
+| 이유 | reason |  |  | 값을 내지 못했거나 묶기가 풀린 까닭 |
 | 이전 | previous | prev |  | 직전 값·스냅샷 |
 | 일반 공격 | attack |  |  | 브롤러의 기본 공격 |
 | 일별 | daily |  |  | 하루 단위 집계 |
 | 일시 | datetime | at |  | 날짜와 시각. created_at처럼 _at 접미사로 쓴다. 기존 start_time·end_time 컬럼과 API 필드(battleTime)는 유지 |
 | 일치 | match |  |  | 팀 구성이 유형과 맞음 |
 | 읽기 | read |  |  | 원본을 읽어 온 위치(last_read_battle_id) |
+| 자리 | part |  |  | 문서 안에서 값이 놓이는 곳의 표기(`description.VALUE1`, `buffy.cooldown`) |
 | 재사용 대기 | cooldown |  |  | 가젯을 다시 쓸 수 있을 때까지의 시간(초) |
 | 재장전 | recharge |  | reload | 탄환이 다시 차는 시간. 게임 데이터의 열 이름(`RechargeTime`)을 따른다. 다시 읽기(reload)와 구분한다 |
 | 저격수 | marksman |  |  | 브롤러 역할 값 MARKSMAN |
@@ -224,6 +244,7 @@
 | 줄 | line |  |  | 본문의 한 줄(addedLineCount) |
 | 중앙값 | median |  |  | 크기순으로 가운데 값 |
 | 즐겨찾기 | favorite |  |  | 저장한 검색 대상 |
+| 지문 | fingerprint |  |  | 게임 데이터 저장소가 버전마다 두는 파일별 해시 목록(fingerprint.json). 받은 파일을 이것과 맞춰 본다 |
 | 지속 시간 | duration |  |  | 효과가 이어지는 시간(초). 소요 시간(duration)과 표기가 같지만 다른 뜻이다 |
 | 지표 | metric |  |  | 감시 지표 |
 | 진행 | progress |  |  | 진행 중 여부(갱신 진행) |
@@ -231,6 +252,7 @@
 | 짝 | pair |  |  | 조합 통계에서 기준 브롤러(X)와 한 팀이었던 다른 브롤러(pair_brawler). 3인은 짝 둘(pair_brawler1·2). 2인 조합(pair)과 표기가 같고 뜻이 다르다 |
 | 차이 | diff |  |  | 두 본문·스냅샷의 줄 단위 차이 |
 | 창 | window |  |  | 판정용 값 범위. 브라우저 window와 같은 영문 |
+| 채움 | fill |  |  | 문서의 자리에 값을 넣음. unfilled 는 활용형 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |
 | 챔피언십 | championship |  |  | 챔피언십 챌린지의 챔피언십 |
 | 처치 | kill |  |  | 전투 수치의 처치 수(kills) |
@@ -245,7 +267,9 @@
 | 추가 | add |  |  | 새로 더함(추가된 줄). added 는 활용형 |
 | 추출 | extract |  |  | 글에서 필요한 부분을 뽑아냄 |
 | 축적 | accumulate |  |  | 전투를 반복 수집해 쌓음. 주석의 '누적'도 같은 단어 |
+| 출처 기록 | provenance |  |  | 받은 게임 데이터의 커밋·파일·해시를 적은 파일 |
 | 친선 | friendly |  |  | 전투 유형 FRIENDLY(통계 제외) |
+| 카드 | card |  |  | 게임 데이터 `cards` 표의 행. 일반 공격·특수 공격·가젯·스타파워·하이퍼차지가 저마다 카드다 |
 | 컨트롤러 | controller |  |  | 브롤러 역할 값 CONTROLLER. Spring Controller와 같은 영문 |
 | 클럽 | club |  | clan | 플레이어 모임 |
 | 키 | key |  |  | 중복 판별·조회용 자연 키 |
@@ -270,15 +294,19 @@
 | 평균 | average |  | avg | 평균값 |
 | 포인트 | point |  |  | 경험치 포인트. 복수형 points |
 | 포화 | saturation |  |  | 커질수록 상한에 붙어 더 늘지 않음 |
+| 표 | table |  |  | 게임 데이터의 CSV 파일 하나를 읽은 것. DB 테이블과 같은 영문 |
 | 표본 | sample |  |  | 판정에 쓴 전투 수 |
+| 풀기 | evaluate |  |  | 식을 낱말 규칙대로 따라가 값을 냄 |
 | 프레스티지 | prestige |  |  | 브롤러 트로피 누적 단계 |
 | 플레이어 | player |  |  | 게임 계정 |
 | 피드백 | feedback |  |  | 사용자 의견 |
-| 피해량 | damage |  |  | 공격이 주는 피해 |
+| 피해량 | damage |  |  | 공격이 주는 피해. 역할 이름 대미지 딜러의 대미지(damage)와 같은 영문 |
 | 픽 | pick |  |  | 선택됨(픽률 = 픽 + 비율) |
 | 필요 | required |  |  | 필요 조건(클럽 가입 필요 트로피) |
+| 필요 없음 | redundant |  |  | 규칙이 같은 값을 내어 없어도 되는 수동 값 |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
+| 항목 | entry |  |  | 규칙 파일 목록의 한 건(뜻 줄, 수동 값). 글의 줄(line)과 구분한다 |
 | 행 | row |  |  | 테이블의 한 줄을 그대로 담은 값(엔티티가 아닌 JDBC 읽기·쓰기 단위) |
 | 현재 | current |  |  | 지금 시점의 값(currentWinStreak·현재 경쟁전 랭크). 최고·역대와 구분한다 |
 | 화면 기록 | screen |  |  | 게임 화면으로 본 값의 기록 |
@@ -286,5 +314,6 @@
 | 확장자 | extension | ext |  | 파일 확장자 |
 | 회복 | healing |  |  | 전투 수치의 회복량(healing) |
 | 회장 | president |  |  | 클럽 직책 값 PRESIDENT |
+| 후보 | candidate |  |  | 사용자가 승인하면 근거나 규칙이 될 수 있는 것(계산값과 맞은 화면 기록, 근거 없는 낱말 규칙) |
 | 희귀 | rare |  |  | 희귀도 값 RARE |
 | 희귀도 | rarity |  |  | 브롤러·기어 등급 |
