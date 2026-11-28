@@ -1,0 +1,67 @@
+"""Read the game texts and split a sentence into segments: text, placeholders, and the emphasis of color tags."""
+import csv
+import re
+from pathlib import Path
+
+# Files per language, the first one that has the TID wins.
+LANGUAGES = {"en": ("texts_patch", "texts"), "ko": ("kr",)}
+# A color tag opens with <c and six hex digits and closes with </c>; <VALUE1> placeholders keep their case and
+# expression placeholders such as <!card.value1> are written in lower case. Any other <...> stays as text.
+TOKEN = re.compile(r"(?P<open><c[0-9a-fA-F]{6}>)|(?P<close></c>)|<(?P<value>VALUE\d*)>|<!(?P<expression>[^<>]+)>")
+
+
+def read_texts(path):
+    """TID -> text of the first text column, skipping the header and type lines; an empty text is left out."""
+    with open(path, newline="", encoding="utf-8") as file:
+        lines = list(csv.reader(file))[2:]
+    return {line[0]: line[1] for line in lines if len(line) > 1 and line[1] != ""}
+
+
+class Texts:
+    def __init__(self, files):
+        self._files = files
+
+    def get(self, language, tid):
+        if language not in LANGUAGES:
+            raise ValueError(f"Texts are read in {', '.join(LANGUAGES)}, not {language}")
+        return next((self._files[name][tid] for name in LANGUAGES[language] if tid in self._files[name]), None)
+
+
+def load(data_dir):
+    names = {name for files in LANGUAGES.values() for name in files}
+    return Texts({name: read_texts(Path(data_dir) / "localization" / f"{name}.csv") for name in sorted(names)})
+
+
+def parse(raw):
+    """Segments of a sentence: {"text"} or {"placeholder"}, with "emphasis": True inside a color tag."""
+    segments = []
+    depth = 0
+
+    def add_text(text):
+        if text == "":
+            return
+        emphasis = depth > 0
+        last = segments[-1] if segments else None
+        if last is not None and "text" in last and last.get("emphasis", False) == emphasis:
+            last["text"] += text
+            return
+        segments.append({"text": text, **({"emphasis": True} if emphasis else {})})
+
+    position = 0
+    for match in TOKEN.finditer(raw):
+        add_text(raw[position:match.start()])
+        position = match.end()
+        if match["open"]:
+            depth += 1
+        elif match["close"]:
+            depth = max(depth - 1, 0)
+        else:
+            placeholder = match["value"] or match["expression"].lower()
+            segments.append({"placeholder": placeholder, **({"emphasis": True} if depth > 0 else {})})
+    add_text(raw[position:])
+    return segments
+
+
+def placeholders(raw):
+    """Each placeholder of a sentence once, in the order it first appears."""
+    return list(dict.fromkeys(segment["placeholder"] for segment in parse(raw) if "placeholder" in segment))
