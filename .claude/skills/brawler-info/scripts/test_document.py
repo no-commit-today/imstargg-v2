@@ -6,6 +6,7 @@ from pathlib import Path
 import document
 import tables
 import texts
+import validation
 from expression import Words
 from figures import FigureRules
 from fixtures import write_tables
@@ -150,7 +151,7 @@ class BuildTest(unittest.TestCase):
                                        "hyperCharge"])
         self.assertEqual([built[key] for key in ("brawlStarsId", "documentVersion", "gameVersion", "level")],
                          [DOG, 1, VERSION, 11])
-        self.assertEqual(document.validate(built), [])
+        self.assertEqual(validation.validate(built), [])
         self.assertEqual(built["description"], {"segments": {"ko": [{"text": "착한 개입니다."}],
                                                              "en": [{"text": "Dog is a good dog."}]}, "values": {}})
         self.assertEqual((built["health"], built["movementSpeed"]), (6000, None))
@@ -213,7 +214,7 @@ class BuildTest(unittest.TestCase):
         self.assertIn("buffy", built["gadgets"][0])
         self.assertNotIn("buffy", built["starPowers"][0])
         self.assertNotIn("buffy", built["hyperCharge"])
-        self.assertEqual(document.validate(built), [])
+        self.assertEqual(validation.validate(built), [])
         unregistered, _ = self.build(registered(buffy_types=set()))
         self.assertNotIn("buffy", unregistered["gadgets"][0])
 
@@ -254,7 +255,7 @@ class BuildTest(unittest.TestCase):
         built, notes = self.build(edit=lambda rows: rows["cards"][0].update(MetaType="7"))
         self.assertIsNone(built["attack"])
         self.assertEqual([note[:3] for note in notes_of(notes, "missingSkill")], [("missingSkill", DOG, "attack")])
-        self.assertEqual(document.validate(built), [])
+        self.assertEqual(validation.validate(built), [])
 
     def test_a_sentence_with_an_unknown_tag_left_as_text_has_a_note(self):
         """모르는 태그가 글로 남은 문장은 Note 가 남는다"""
@@ -279,7 +280,7 @@ class BuildTest(unittest.TestCase):
         built, notes = self.build(edit_texts=edit_texts)
         self.assertEqual(built["starPowers"][0]["description"], {"segments": {}, "values": {}})
         self.assertEqual(len(notes_of(notes, "missingSentence")), 2)
-        self.assertEqual(document.validate(built), [])
+        self.assertEqual(validation.validate(built), [])
 
     def test_a_screen_record_of_the_same_version_with_another_value_is_a_mismatch(self):
         """화면 기록과 같은 버전인데 문서의 값이 다르면 Note 가 남는다"""
@@ -450,70 +451,6 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(notes_of(notes, "valuePair"), [document.Note(
             "valuePair", STAR_POWER, "description.VALUE1",
             {"placeholder": "VALUE1", "expression": "card.value1", "computed": 30})])
-
-
-class ValidateTest(unittest.TestCase):
-    def valid(self):
-        return {"brawlStarsId": DOG, "documentVersion": 1, "gameVersion": VERSION, "level": 11,
-                "description": {"segments": {"ko": [{"text": "값 "}, {"placeholder": "VALUE1", "emphasis": True}],
-                                             "en": [{"placeholder": "VALUE1"}]}, "values": {"VALUE1": 3}},
-                "health": 6000, "movementSpeed": {"ko": "보통", "en": "NORMAL"}, "attack": None,
-                "super": {"name": {"en": "HUG"}, "description": {"segments": {}, "values": {}},
-                          "figures": [{"name": {"ko": "보호막"}, "value": {"ko": "보통"}},
-                                      {"name": {"en": "Shield"}, "value": None}]},
-                "gadgets": [{"brawlStarsId": GADGET, "description": {"segments": {}, "values": {}},
-                             "cooldown": 16.5}], "starPowers": [], "hyperCharge": None}
-
-    def test_a_valid_document_has_no_problem(self):
-        self.assertEqual(document.validate(self.valid()), [])
-
-    def test_a_missing_outer_key_is_a_problem(self):
-        """겉의 키가 없으면 지적한다"""
-        for key in ("brawlStarsId", "documentVersion", "gameVersion", "level"):
-            broken = self.valid()
-            del broken[key]
-            self.assertEqual(len(document.validate(broken)), 1, key)
-        self.assertEqual(len(document.validate({**self.valid(), "gameVersion": ""})), 1)
-        self.assertEqual(len(document.validate({**self.valid(), "level": True})), 1)
-        self.assertEqual(len(document.validate({**self.valid(), "brawlStarsId": "16000000"})), 1)
-
-    def test_a_key_the_shape_does_not_have_is_a_problem(self):
-        broken = self.valid()
-        broken["gadgets"][0]["note"] = "x"
-        broken["rank"] = 1
-        self.assertEqual(len(document.validate(broken)), 2)
-        broken = self.valid()
-        broken["gadgets"][0]["brawlStarsId"] = None
-        self.assertEqual(len(document.validate(broken)), 1)
-
-    def test_a_segment_with_both_text_and_placeholder_is_a_problem(self):
-        """토막에 text 와 placeholder 가 함께 있으면 지적한다"""
-        broken = self.valid()
-        broken["description"]["segments"]["en"] = [{"text": "a", "placeholder": "VALUE1"}]
-        self.assertEqual(len(document.validate(broken)), 1)
-        broken["description"]["segments"]["en"] = [{"emphasis": True}]
-        self.assertEqual(len(document.validate(broken)), 1)
-        broken["description"]["segments"]["en"] = [{"text": "a", "emphasis": False}]
-        self.assertEqual(len(document.validate(broken)), 1)
-        broken["description"]["segments"] = {"jp": []}
-        self.assertEqual(len(document.validate(broken)), 1)
-
-    def test_a_placeholder_of_the_segments_not_in_values_is_a_problem(self):
-        """segments 의 빈칸이 values 에 없으면 지적한다"""
-        broken = self.valid()
-        broken["description"]["values"] = {}
-        self.assertEqual(len(document.validate(broken)), 2)
-
-    def test_a_value_that_is_neither_a_number_nor_null_is_a_problem(self):
-        """값이 수도 null 도 아니면 지적한다"""
-        for value in ("3", True, [3], {"ko": "셋"}):
-            broken = self.valid()
-            broken["description"]["values"]["VALUE1"] = value
-            self.assertEqual(len(document.validate(broken)), 1, value)
-        broken = self.valid()
-        broken["super"]["figures"][0]["value"] = "보통"
-        broken["health"] = "6000"
-        self.assertEqual(len(document.validate(broken)), 2)
 
 
 if __name__ == "__main__":
