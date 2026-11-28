@@ -18,7 +18,7 @@
 - **화면 없이 쓰는 낱말은 하나뿐이다 (스펙 2.2 g).** 지금 와 있는 표의 열과 이름이 같고(대소문자 무시) 그 칸의 값이 수인 낱말이다. 다른 표의 열과 이름이 같은 것은 해당하지 않는다.
 - **`<VALUE>` 빈칸은 그 카드의 뜻 줄이나 수동 값으로만 채운다 (스펙 2.1 의 9·11, 2.2 r).** 같은 종류의 다른 카드로 넓히지 않는다. 일반 공격·특수 공격 설명에 있는 이름 꼴의 다른 빈칸(`<time>`, `<DAMAGE>` 등)도 `<VALUE>` 와 똑같이 다룬다.
 - **대상은 id 로 가리킨다 (스펙 2.2 o).** 규칙·근거·수동 값 파일에서 브롤러와 아이템을 게임 데이터의 행 이름이나 TID 로 가리키지 않는다. 수치 줄만은 줄 이름의 TID 로 가리킨다(스펙 5.3 이 줄 이름을 단위로 삼는다). 카드 id 는 23000000 + `cards.csv` 의 행 순번, 브롤러 id 는 16000000 + `characters.csv` 의 행 순번이다(0부터).
-- **읽는 표나 열이 없으면 멈춘다 (스펙 2.2 p).** `MissingTable`, `MissingColumn` 을 삼키지 않는다.
+- **읽는 표나 열이 없으면 멈춘다 (스펙 2.2 p).** `MissingTable`, `MissingColumn`, `MissingRow`(규칙이 읽는 기준 행이 없다)를 삼키지 않는다.
 - **수치는 11레벨 값이다.** 레벨 배율은 1레벨 값 × 2 다. 틱은 1초에 20, 밀리초는 1초에 1000 이다.
 - **이름:** `docs/superglossary/glossary.md` 의 표준 영문을 쓴다. Task 1 이 더하는 낱말(빈칸 placeholder, 수치 figure, 식 expression, 낱말 word, 근거 evidence, 뜻 meaning, 문장 sentence, 토막 segment 등)과 기존 낱말(유형 type, 대상 target, 수집 collect)이다. `stat`, `slot`, `kind`, `hypercharge`, `starpower` 를 쓰지 않는다. 공개 API 의 표기 `hyperCharge`, `starPowers`, `buffies` 를 따른다.
 - **결과물과 받은 데이터는 커밋하지 않는다.** 메인 체크아웃의 `.assets/brawler-info-data/`, `.assets/brawler-info/` 에 둔다. 커밋하는 것은 스킬 폴더와 `references/examples/` 의 예시 문서 둘뿐이다.
@@ -269,7 +269,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 
 **Interfaces:**
 - Consumes: `Tables`, `Texts`, `evidence.load_screens`.
-- Produces: `figures.load(path) -> FigureRules`; `figures.health(brawler: Row, rules) -> Value`; `figures.movement_speed(brawler, tables, texts, rules) -> Value`; `figures.skill_figures(card: Row, tables, texts, rules) -> list[tuple[dict, Value]]`(줄 이름의 언어별 글과 값); `figures.cooldown(card: Row, buddy: Row | None, tables, rules) -> Value`; `figures.hypercharge(brawler: Row, buddy: Row | None, rules) -> dict[str, Value]`.
+- Produces: `figures.load(path) -> FigureRules`; `figures.health(brawler: Row, rules) -> Value`; `figures.movement_speed(brawler, tables, texts, rules) -> Value`; `figures.skill_figures(card: Row, tables, texts, rules) -> list[tuple[dict, Value]]`(줄 이름의 언어별 글과 값); `figures.cooldown(card: Row, buddy: Row | None, tables, rules) -> Value`; `figures.hyper_charge(brawler: Row, buddy: Row | None, rules) -> dict[str, Value]`.
   `Value = (value, basis: "computed" | "unknown", rule: str | None)`. 문서에는 `basis == "computed"` 인 값만 들어가고 나머지는 null 이다.
 
 **규칙의 모양.** `figures.json` 의 규칙마다 `"evidence": {"base": [id…], "buffy": [id…]}` 가 있다. 값은 **그 상태의 근거가 있을 때만** computed 다(스펙 4.1: 상태마다 읽는 행이 다른 값은 다른 상태의 근거로 쓰지 않는다). 처음 넣는 규칙:
@@ -277,8 +277,9 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 | 규칙 | 읽는 자리 | 바꾸기 | 근거(base / buffy) |
 |---|---|---|---|
 | `health` | `characters.Hitpoints` | ×2 | gus-health / (없음) |
-| `figure:TID_STAT_DAMAGE` | 일반 공격·특수 공격 카드의 `Skill` → `skills.Damage`. 그 스킬의 `NumBulletsInOneAttack` 이 `1` 일 때만 | ×2 | gus-attack-damage |
-| `figure:TID_STAT_SHIELD` | 카드의 `Skill` → `skills.Projectiles` → `projectiles_logic.ConsumableShield` | ×2 | gus-super-shield |
+| `figure:attack:TID_STAT_DAMAGE` | 일반 공격 카드의 `Skill` → `skills.Damage`. 한 발이고 연사 구간이 없는 스킬에만 computed 다(`NumBulletsInOneAttack == 1` 이고 `ActiveTime < 2 × MsBetweenAttacks`). 아니면 값은 내되 unknown | ×2 | gus-attack-damage |
+| `figure:super:TID_STAT_DAMAGE`, `figure:attack:TID_STAT_SHIELD` | 위·아래와 같은 자리 | ×2 | (없음. 값은 내되 unknown) |
+| `figure:super:TID_STAT_SHIELD` | 특수 공격 카드의 `Skill` → `skills.Projectiles` → `projectiles_logic.ConsumableShield` | ×2 | gus-super-shield |
 | `cooldown:accessory` | 가젯 카드의 `Skill` → `accessories.Cooldown` | ÷20 | ruffs-cover-cooldown / (없음) |
 | `cooldown:skill` | 액세서리의 `Skill` → `skills.BonusSkillCooldown` | ÷1000 | (없음) / gus-knockback-cooldown |
 | `speedPercent`, `damagePercent`, `shieldPercent` | `characters.OverchargeSpeedPercent` 등 | 그대로 | ruffs-hypercharge-* / gus-hypercharge-* |
@@ -291,6 +292,8 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 - 단계는 기준값 배열에서 "값이 넘어선 기준의 수"다. 이동 속도와 사정거리는 값보다 작은 기준의 수, 재장전은 값보다 큰 기준의 수다(거스: 750 → 2, 1500 → 2, 28 → 3). 낱말은 `TID_HERO_INFO_SPEED_{n}`(이동 속도·재장전), `TID_HERO_INFO_RANGE_{n}`(사정거리)의 언어별 글이다. 근거는 단계마다 따로다. 근거가 없는 단계에 드는 브롤러의 값은 unknown 이다.
 - 버피가 적용된 재사용 대기는 버피 행의 `Accessory` 가 가리키는 액세서리에서 같은 두 규칙으로 읽는다.
 - 하이퍼차지의 `duration` 을 읽는 규칙은 없다(스펙 4.3). unknown 이다.
+- 수치 줄의 규칙은 (카드 종류, 줄 이름)마다 따로다. 거스의 일반 공격 화면은 특수 공격 카드의 피해량을 받쳐 주지 않는다(스펙 5.3: 값을 읽는 자리가 다르면 따로 확인한다). 70.648 에서 켜진 `Hero` 121행 가운데 일반 공격 피해량이 computed 인 것은 45행이다.
+- `client_globals` 에 기준 행(`MOVEMENT_SPEED_CLASSES` 등)이 없으면 `tables.MissingRow("client_globals", 행 이름)` 으로 멈춘다.
 - 피해량 규칙을 한 발짜리 스킬로 좁힌 까닭: 근거인 거스가 한 발이고, 게임에 `<AMMO> x <DAMAGE>` 로 적는 형식(`TID_HERO_INFO_ATTACK_DAMAGE_MULTIPLIER`)이 따로 있다. 70.648 에서 켜진 브롤러의 일반 공격은 한 발이 84, 빈칸이 11, 여러 발이 26이다. 여러 발과 빈칸은 화면을 볼 때까지 unknown 이다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** 작은 표로 쓴다.
@@ -399,7 +402,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 
 **명령.** `python3 collect.py --version 70.648 --commit <40자> [--brawler <id> …] [--out DIR]`
 - 결과물: `{out}/documents/{brawlStarsId}.json`, `{out}/report.json`, `{out}/report.md`, `{out}/manifest.json`(`{"gameVersion", "commit", "documents": [{"brawlStarsId", "file", "sha256"}]}`). `--out` 이 없으면 `environment.out_dir("{오늘 날짜}-{version}")` 이다.
-- 종료 코드: 0 성공, 1 문서를 쓰지 않음(같은 버전의 화면 기록과 다른 값이 문서에 있다, `validate` 가 지적한 문서가 있다. 화면 기록의 자리가 null 인 것은 어긋난 것이 아니므로 0 이다), 2 실행할 수 없음(데이터 폴더 없음, `MissingTable`·`MissingColumn`, `RegisteredUnavailable`, 규칙 파일의 근거 id 가 없음). 1 과 2 는 이유를 표준 오류에 한 줄씩 적고 스택 트레이스를 내지 않는다.
+- 종료 코드: 0 성공, 1 문서를 쓰지 않음(같은 버전의 화면 기록과 다른 값이 문서에 있다, `validate` 가 지적한 문서가 있다. 화면 기록의 자리가 null 인 것은 어긋난 것이 아니므로 0 이다), 2 실행할 수 없음(데이터 폴더 없음, `MissingTable`·`MissingColumn`·`MissingRow`, `RegisteredUnavailable`, 규칙 파일의 근거 id 가 `screens.json` 에 없음. 근거 id 는 문서를 만들기 전에 `evidence.check` 로 본다). 1 과 2 는 이유를 표준 오류에 한 줄씩 적고 스택 트레이스를 내지 않는다.
 - 표준 출력은 결과 폴더의 경로와 등급별 수다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.**
