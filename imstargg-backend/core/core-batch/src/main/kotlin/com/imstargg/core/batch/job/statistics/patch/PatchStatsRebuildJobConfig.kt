@@ -4,6 +4,7 @@ import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.persistence.EntityManager
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -41,9 +42,9 @@ private val log = KotlinLogging.logger {}
  * (`JobParametersIncrementerGuardTest`). 잡 저장소가 메모리 기반이고 운영은 실행마다 새 프로세스라 같은 인자로 다시 돌릴 수 있다.
  * 검증기의 선택 키 목록을 비워 두어 `run.id` 같은 다른 키가 거절되지 않게 한다.
  *
- * 스텝에 트랜잭션 매니저를 넘기지 않는다. [PatchStatsRebuildTask] 는 한 실행 동안 체크포인트 줄을 여러 번 다시 읽고 매번 새 값을
- * 봐야 하는데, 스텝이 JPA 트랜잭션 안에서 돌면 같은 영속성 컨텍스트가 처음 읽은 값을 돌려준다.
- * 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다. 실패 알림은 `JobFailureAlertListener` 가 보낸다.
+ * 스텝에 트랜잭션 매니저를 넘기지 않는다. 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다.
+ * 그래도 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있어, 체크포인트를 다시 읽을 때의 새 값은
+ * [PatchStatsRebuildTask] 가 읽기 앞에서 영속성 컨텍스트를 비워 얻는다. 실패 알림은 `JobFailureAlertListener` 가 보낸다.
  */
 @Configuration
 class PatchStatsRebuildJobConfig(
@@ -63,11 +64,13 @@ class PatchStatsRebuildJobConfig(
     fun patchStatsRebuildTask(
         patchJpaRepository: BrawlStarsPatchJpaRepository,
         checkpointJpaRepository: StatsCheckpointJpaRepository,
+        entityManager: EntityManager,
         writer: PatchStatsWriter,
     ): PatchStatsRebuildTask =
         PatchStatsRebuildTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             checkpointBattleCount = PatchStatsConstants.CHECKPOINT_BATTLE_COUNT,
             swapAttemptCountCap = PatchStatsConstants.SWAP_ATTEMPT_COUNT_CAP,

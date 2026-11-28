@@ -27,6 +27,7 @@ import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkSpyBean
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
@@ -61,13 +62,15 @@ class PatchStatsRebuildJobConfigTest(
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
-    private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     private val aggregations: PatchStatsAggregations,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     @MockkSpyBean
     private lateinit var rebuildTask: PatchStatsRebuildTask
+
+    @MockkSpyBean
+    private lateinit var writer: PatchStatsWriter
 
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
 
@@ -183,6 +186,41 @@ class PatchStatsRebuildJobConfigTest(
         (StatsType.entries - StatsType.BRAWLER_BATTLE_RESULT).forEach { statsType ->
             assertThat(checkpointJpaRepository.findAllByStatsType(statsType)).`as`(statsType.name).isEmpty()
         }
+        assertNoStaging(patchId)
+    }
+
+    /**
+     * 잡의 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있어, 재집계가 체크포인트를 다시 읽어도 처음 읽은 값이 올 수 있다.
+     * 태스크를 스텝 밖에서 부르는 `PatchStatsRebuildTaskTest` 로는 보이지 않아 잡 경로로 고정한다.
+     */
+    @Test
+    fun `교체 직전에 다른 프로세스가 진짜 체크포인트를 고쳐도 다시 읽어 교체한다`() {
+        // given
+        val patchId = savePatch()
+        saveBattles()
+        regularTask().execute(aggregations.brawlerBattleResult)
+        breakStats(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        var bumped = false
+        every { writer.swapStaging(any(), any(), any(), any(), any()) } answers {
+            if (!bumped) {
+                bumped = true
+                // 다른 파드의 평소 잡이 저장한 것처럼 SQL 로 수정 번호만 올린다. 평소 태스크를 여기서 돌리면
+                // 같은 스레드의 영속성 컨텍스트를 함께 써서 다른 프로세스가 되지 못한다.
+                jdbcTemplate.update(
+                    "update stats_checkpoint set version = version + 1 where stats_checkpoint_id = ?",
+                    thirdArg<StatsCheckpointUpdate>().checkpointId,
+                )
+            }
+            callOriginal()
+        }
+
+        // when
+        val execution = jobOperator.start(sut, jobParameters(statsType = "BRAWLER_BATTLE_RESULT"))
+
+        // then
+        assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+        verify(exactly = 2) { writer.swapStaging(any(), any(), any(), any(), any()) }
+        assertRebuiltFromScratch(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         assertNoStaging(patchId)
     }
 

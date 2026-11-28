@@ -27,6 +27,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
+import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -47,6 +48,7 @@ class PatchStatsRebuildTaskTest(
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     assembler: StatsBattleAssembler,
@@ -589,6 +591,7 @@ class PatchStatsRebuildTaskTest(
         PatchStatsRebuildTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             checkpointBattleCount = 4,
             swapAttemptCountCap = 5,

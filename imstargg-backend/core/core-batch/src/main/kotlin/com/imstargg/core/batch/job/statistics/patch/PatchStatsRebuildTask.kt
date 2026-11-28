@@ -7,6 +7,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStar
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.persistence.EntityManager
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -63,6 +64,7 @@ private val log = KotlinLogging.logger {}
 class PatchStatsRebuildTask(
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val checkpointBattleCount: Long,
     private val swapAttemptCountCap: Int,
@@ -296,10 +298,21 @@ class PatchStatsRebuildTask(
         }
     }
 
+    /**
+     * 체크포인트 줄(진짜·임시)은 모두 여기서 읽는다. 읽기 직전에 영속성 컨텍스트를 비운다.
+     *
+     * 잡의 스텝 안에서는 스텝에 트랜잭션 매니저가 없어도 영속성 컨텍스트가 스텝 내내 살아 있다. 비우지 않으면 다른 프로세스
+     * (다른 파드의 평소 잡)가 고친 줄을 다시 읽어도 처음 읽은 인스턴스가 옛 값 그대로 와서, 교체의 다시 시도가 매번 옛 수정 번호로
+     * 실패한다(2026-11-29 프로브로 확인). 스텝 밖에서 부르는 테스트로는 보이지 않아 잡 테스트(`PatchStatsRebuildJobConfigTest`)가 고정한다.
+     * 이 태스크는 엔티티를 고쳐 저장하지 않으므로(쓰기는 [PatchStatsWriter] 의 SQL) 비워서 잃는 변경이 없다.
+     */
     private fun findCheckpoint(
         statsType: StatsType,
         patchId: Long,
-    ): StatsCheckpointEntity? = checkpointJpaRepository.findAllByStatsType(statsType).find { it.brawlStarsPatchId == patchId }
+    ): StatsCheckpointEntity? {
+        entityManager.clear()
+        return checkpointJpaRepository.findAllByStatsType(statsType).find { it.brawlStarsPatchId == patchId }
+    }
 
     private fun elapsedMsSince(startedAt: Long): Long = (System.nanoTime() - startedAt) / 1_000_000
 }
