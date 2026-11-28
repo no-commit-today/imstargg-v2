@@ -358,13 +358,14 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 ### Task 8: 문서 만들기와 검사
 
 **Files:**
-- Create: `scripts/document.py`, `scripts/test_document.py`
+- Create: `scripts/document.py`, `scripts/validation.py`, `scripts/test_document.py`, `scripts/test_validation.py`
+- Modify: `scripts/texts.py`(`expressions(raw)`: 문장의 식 빈칸 표기 집합)
 
 **Interfaces:**
 - Consumes: Task 3~7 의 것 전부.
 - Produces:
   - `document.build(registered: Registered, source: Source) -> tuple[dict | None, list[Note]]`. `Source` 는 `tables`, `texts`, `words`, `figure_rules`, `meanings`, `manual_values`, `screens`, `game_version`, `entry_data: Callable[[str], tuple[Tables, Texts] | None]` 를 묶은 것이다. `Note = (type: str, target: int, part: str, detail: dict)` 는 보고서의 재료다.
-  - `document.validate(document: dict) -> list[str]`: "문서의 모양" 절에 어긋난 점의 목록. 빈 목록이면 맞는 문서다.
+  - `validation.validate(document: dict) -> list[str]`: "문서의 모양" 절에 어긋난 점의 목록. 빈 목록이면 맞는 문서다. `document.py` 는 만드는 일만 하고, 모양 검사는 `validation.py` 에 있다.
 
 **찾는 길 (70.648 에서 확인한 것).**
 - 브롤러 행: `characters` 에서 id 로 찾는다. 설명은 `TID` + `_DESC`.
@@ -373,6 +374,27 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 - 아이템은 등록된 id 의 순서로 싣는다. 카드 id 가 등록된 id 와 같은 행을 쓴다.
 
 **빈칸을 채우는 순서.** 식 빈칸은 `expression.evaluate`(computed 만 넣는다). `VALUE` 빈칸과 이름 꼴의 다른 빈칸(`time`, `DAMAGE`)은 뜻 줄 → 수동 값 순으로 찾고 없으면 null 이다. 뜻 줄의 대상은 그 문장이 달린 카드의 id 다(일반 공격·특수 공격 문장도 그 카드의 id). 수치는 수동 값이 있으면 그것이 앞서고(풀리지 않았을 때), 없으면 `figures` 의 computed 값이다. 수동 값이 가리키는 수치 줄이 카드에 없는 줄이면(거스의 치유량) 카드의 수치 줄 바로 뒤, 재장전 속도·사정거리 줄 앞에 더한다. 줄 이름은 그 TID 의 글이다.
+
+**Note 의 종류.** `Note = (type, target, part, detail)` 에서 `target` 은 브롤러나 아이템의 id, `part` 는 문서 안의 자리다. 보고서가 이것으로 만들어진다.
+
+| type | 언제 | detail |
+|---|---|---|
+| `basis` | 빈칸과 수치 하나마다 하나씩(문서에 들어갔든 아니든) | `of`(`"placeholder"`·`"figure"`), `type`(`"brawler"`·`"attack"`·`"super"`·`"gadget"`·`"starPower"`·`"hyperCharge"`·`"buffy"`), `basis`, `rule`(수치 규칙 id 나 None) |
+| `unknownPlaceholder` | 빈칸의 값이 null 일 때 | `expression`(식이면), `computed`(계산값이나 None), `words`(쓴 낱말마다 `table`·`word`·`type`·근거가 있는지) |
+| `columnWord` | 문서에 들어간 식이 화면 없이 쓴 열 이름 낱말마다 | `table`, `word` |
+| `meaning` | 뜻 줄을 본 빈칸마다, 그리고 쓰이지 않은 뜻 줄마다 | `entry`(목록의 순번), `status`(`"seen"`·`"changed"`·`"unbound"`·`"unknown"`), `before`·`after`, `unbound`(이유), `expressions`(빈칸이 식으로 옮겨진 문장이면 식마다 `expression`·`computed`·`basis`) |
+| `manualValue` | 수동 값을 본 자리마다, 그리고 쓰이지 않은 수동 값마다 | `entry`, `status`(`"used"`·`"unbound"`), `unbound`(이유), `changes`, `redundant`(규칙이 같은 값을 computed 로 냈는지), `expressions` |
+| `valuePair` | 기본 문장의 `VALUE`·이름 꼴 빈칸과 같은 순번에 버피 전체 문장의 식 빈칸이 있고, 그 앞의 영어 글이 같을 때 | `placeholder`, `expression`, `computed` |
+| `renamedItem` | 등록된 영어 이름과 게임 데이터의 영어 이름이 대소문자를 무시하고 다를 때 | `registered`, `game` |
+| `placeholderMismatch` | 한 문장의 언어 사이에 빈칸의 구성이 다를 때 | 언어별 빈칸 목록 |
+| `unknownTag` | 글 토막에 꺾쇠 태그(`<…>`)가 남았을 때 | `language`, `text` |
+| `missingBrawler`, `missingItem`, `missingSkill`, `missingBuffy`, `missingSentence` | 게임 데이터에 없을 때 | 무엇이 없는지 |
+| `screenMismatch`, `screenUnfilled`, `screenStale` | 화면 기록과 견줄 때 | `screen`(기록 id), `seen`, `document` |
+
+- **쓰이지 않은 뜻 줄과 수동 값.** 대상이 이 브롤러의 id, 등록된 아이템 id, 일반 공격·특수 공격 카드 id 인 줄 가운데 채우는 동안 한 번도 쓰이지 않은 줄마다 status `"unbound"` 의 Note 를 남긴다. 이유는 대상이 게임 데이터에 없다, 틀이 달라졌다, 문장에 그 빈칸이 없다, 문서에 그 자리가 없다, 그 자리를 뜻 줄이 채웠다 가운데 하나다.
+- **화면 기록과 견주기.** 기록의 자리에 있는 문서의 값이 기록과 같으면 Note 가 없다. 문서의 값이 null 이거나 그 자리가 없으면 `screenUnfilled`. 값이 다르고 기록의 `gameVersion` 이 지금과 같으면 `screenMismatch`, 다르면 `screenStale`. 단계 낱말의 기록은 문서의 `ko` 낱말과 견준다.
+- 가젯의 `cooldown`, 하이퍼차지의 `duration` 과 세 퍼센트도 수동 값이 앞선다(풀리지 않았을 때). 하이퍼차지의 세 퍼센트는 기본 상태로 읽는다. `buffy.difference` 와 브롤러 설명은 뜻 줄을 보지 않는다.
+- 일반 공격·특수 공격 카드가 없으면 `attack`·`super` 는 null 이고 `missingSkill` 이 남는다. 버피 유형이 등록됐는데 버피 행이 없으면 `buffy` 를 빼고 `missingBuffy` 를 남긴다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** 작은 표로 쓴다.
   - `"겉의 네 키가 있고 validate 가 빈 목록을 돌려준다"`.
@@ -396,13 +418,14 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 - Create: `scripts/report.py`, `scripts/collect.py`, `scripts/test_report.py`, `scripts/test_collect.py`
 
 **Interfaces:**
-- Consumes: `document.build`, `document.validate`, `registered.load`, `environment`.
-- Produces: `report.build(notes: list[Note], documents: list[dict], source: Source) -> dict`, `report.markdown(report: dict) -> str`, `collect.run(version, commit, out, brawler_ids=None, fetch=…) -> int`.
+- Consumes: `document.build`, `validation.validate`, `registered.load`, `environment`, `evidence.check`, `binding.load_meanings`·`load_manual_values`, Task 8 의 Note 의 종류.
+- Produces: `report.build(notes: list[Note], documents: list[dict], source: Source, registered: list[Registered]) -> dict`(`registered` 는 `--brawler` 로 좁히기 전의 전체 목록이다), `report.markdown(report: dict) -> str`, `collect.run(version, commit, out, brawler_ids=None, fetch=…) -> int`.
 
-**보고서의 키 (스펙 5.5).** `gameVersion`, `counts`(종류마다 — 브롤러·일반 공격·특수 공격·가젯·스타파워·하이퍼차지·버피 — 빈칸과 수치의 `seen`/`computed`/`unknown` 수), `wordsWithoutEvidence`(낱말 규칙마다 풀어 줄 빈칸 수와 계산값의 예 셋), `screensToTake`(화면 한 장으로 가장 많이 풀리는 아이템 열 개: 아이템 id, 이름, 버피 여부, 새로 근거를 얻을 낱말, 풀릴 빈칸 수), `columnWords`(화면 없이 쓴 낱말마다 표·열·쓰인 수), `unknownPlaceholders`, `valuePairs`(기본 문장의 `VALUE` 와 같은 자리의 버피 식, 계산값), `meanings`(값이 달라진 뜻 줄의 전 → 후, 풀린 뜻 줄), `manualValues`(쓴 것, 풀린 것과 바뀐 열, 규칙이 같은 값을 내 필요 없어진 것), `screens`(계산값과 맞아 근거가 될 수 있는 후보, 어긋난 것, 아직 채워지지 않은 것, 다시 볼 것), `figureRules`(수치 규칙마다 값을 채운 브롤러 수), `placeholderMismatches`, `renamedItems`(같은 id 인데 게임 데이터의 이름이 등록된 이름과 다른 것), `missing`(게임 데이터에 없는 브롤러·아이템, 문장을 찾지 못한 항목), `unregisteredRows`(`characters` 에서 `Type` 이 `Hero` 이고 켜져 있는데 등록된 브롤러가 아닌 행. 변신한 모습과 출시 전 브롤러가 여기에 나온다. 문서는 기본 모습만 담는다), `unknownTags`, `columnsUnbindingMany`(수동 값을 다섯 넘게 푼 열).
+**보고서의 키 (스펙 5.5).** `gameVersion`, `scope`(등록된 브롤러 수와 만든 문서 수. 좁혀서 돌린 보고서를 전체로 읽지 않게 한다), `counts`(종류마다 — 브롤러·일반 공격·특수 공격·가젯·스타파워·하이퍼차지·버피 — 빈칸과 수치의 `seen`/`computed`/`unknown` 수), `wordsWithoutEvidence`(낱말 규칙마다 풀어 줄 빈칸 수와 계산값의 예 셋), `screensToTake`(화면 한 장으로 가장 많이 풀리는 아이템 열 개: 아이템 id, 이름, 버피 여부, 새로 근거를 얻을 낱말, 풀릴 빈칸 수), `columnWords`(화면 없이 쓴 낱말마다 표·열·쓰인 수), `unknownPlaceholders`, `valuePairs`(기본 문장의 `VALUE` 와 같은 자리의 버피 식, 계산값), `meanings`(값이 달라진 뜻 줄의 전 → 후, 풀린 뜻 줄), `manualValues`(쓴 것, 풀린 것과 바뀐 열, 규칙이 같은 값을 내 필요 없어진 것, 전체를 돌렸을 때 어느 브롤러에도 쓰이지 않은 줄. 뜻 줄도 같다), `screens`(계산값과 맞아 근거가 될 수 있는 후보, 어긋난 것, 아직 채워지지 않은 것, 다시 볼 것), `figureRules`(수치 규칙마다 값을 채운 브롤러 수), `placeholderMismatches`, `renamedItems`(같은 id 인데 게임 데이터의 이름이 등록된 이름과 다른 것), `missing`(게임 데이터에 없는 브롤러·아이템, 문장을 찾지 못한 항목), `unregisteredRows`(`characters` 에서 `Type` 이 `Hero` 이고 켜져 있는데 등록된 브롤러가 아닌 행. 변신한 모습과 출시 전 브롤러가 여기에 나온다. 문서는 기본 모습만 담는다), `unknownTags`, `columnsUnbindingMany`(수동 값을 다섯 넘게 푼 열).
 
 **명령.** `python3 collect.py --version 70.648 --commit <40자> [--brawler <id> …] [--out DIR]`
 - 결과물: `{out}/documents/{brawlStarsId}.json`, `{out}/report.json`, `{out}/report.md`, `{out}/manifest.json`(`{"gameVersion", "commit", "documents": [{"brawlStarsId", "file", "sha256"}]}`). `--out` 이 없으면 `environment.out_dir("{오늘 날짜}-{version}")` 이다.
+- `--brawler` 에 등록되지 않은 id 를 주면 2 로 끝난다. 수동 값을 적을 때의 데이터는 같은 버전의 데이터 폴더에서 찾고(지금 커밋의 것이 먼저다), 없으면 그 수동 값은 풀린다.
 - 종료 코드: 0 성공, 1 문서를 쓰지 않음(같은 버전의 화면 기록과 다른 값이 문서에 있다, `validate` 가 지적한 문서가 있다. 화면 기록의 자리가 null 인 것은 어긋난 것이 아니므로 0 이다), 2 실행할 수 없음(데이터 폴더 없음, `MissingTable`·`MissingColumn`·`MissingRow`, `RegisteredUnavailable`, 규칙 파일의 근거 id 가 `screens.json` 에 없음. 근거 id 는 문서를 만들기 전에 `evidence.check` 로 본다). 1 과 2 는 이유를 표준 오류에 한 줄씩 적고 스택 트레이스를 내지 않는다.
 - 표준 출력은 결과 폴더의 경로와 등급별 수다.
 
