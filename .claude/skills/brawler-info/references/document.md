@@ -22,7 +22,7 @@
 
 - **Sentence** = `{"segments": {"ko": [Segment], "en": [Segment]}, "values": {"<빈칸>": 수 | null}}`.
 - **Segment** = `{"text": "글"}` 또는 `{"placeholder": "<빈칸>"}`. 강조 구간이면 `"emphasis": true` 가 붙는다. 없으면 키를 뺀다.
-- **빈칸 표기:** `<VALUE1>` 은 `"VALUE1"`(대문자 그대로), 식 `<!Card.Accessory.Skill.Damage.scaleToLevel>` 은 소문자 `"card.accessory.skill.damage.scaletolevel"`. 언어 사이의 짝은 이 표기로 맞춘다.
+- **빈칸 표기:** `<VALUE1>` 은 `"VALUE1"`(대문자 그대로), 식 `<!Card.Accessory.Skill.Damage.scaleToLevel>` 은 소문자 `"card.accessory.skill.damage.scaletolevel"`. 언어 사이의 짝은 이 표기로 맞춘다. 그 밖의 이름 꼴 태그(`<time>`, `<DAMAGE>`)는 적힌 그대로(`"time"`, `"DAMAGE"`)다.
 - **Figure** = `{"name": {"ko": "피해량", "en": "Damage"}, "value": 수 | {"ko": "보통", "en": "NORMAL"} | null}`.
 - 수는 화면에 보일 값이다(11레벨, 초·퍼센트로 바꾼 뒤). 단위는 문장과 화면이 붙인다. `cooldown`, `duration` 은 초다.
 - null 은 "모름"이고 화면은 `?` 로 그린다. `movementSpeed`, `health` 도 null 일 수 있다.

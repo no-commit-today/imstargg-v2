@@ -38,10 +38,24 @@ class ParseTest(unittest.TestCase):
             {"text": " health", "emphasis": True},
         ])
 
-    def test_an_unknown_tag_stays_as_text(self):
-        """모르는 태그는 글로 남는다"""
-        self.assertEqual(parse("Hi <NAME>!"), [{"text": "Hi <NAME>!"}])
-        self.assertEqual(parse("<VALUE_1> <value> <count> <c<COLOR>>x"), [{"text": "<VALUE_1> <value> <count> <c<COLOR>>x"}])
+    def test_a_name_tag_is_a_placeholder_as_written(self):
+        """이름 꼴 태그는 적힌 그대로의 빈칸이다"""
+        self.assertEqual(parse("Hi <NAME>!"), [{"text": "Hi "}, {"placeholder": "NAME"}, {"text": "!"}])
+        self.assertEqual(parse("Leon becomes invisible for <time> seconds.")[1], {"placeholder": "time"})
+        self.assertEqual(parse("<c00cc00><lvl3DamageBuff></c><VALUE_1>"),
+                         [{"placeholder": "lvl3DamageBuff", "emphasis": True}, {"placeholder": "VALUE_1"}])
+
+    def test_angle_brackets_that_are_not_a_name_stay_as_text(self):
+        """이름 꼴이 아닌 꺾쇠는 글로 남는다"""
+        self.assertEqual(parse("a <b c> d"), [{"text": "a <b c> d"}])
+        self.assertEqual(parse("<VALUE 1> < 3 <c<COLOR>>x"), [{"text": "<VALUE 1> < 3 <c<COLOR>>x"}])
+
+    def test_a_backslash_n_in_the_text_is_a_newline(self):
+        """글 속의 역슬래시 n 은 줄바꿈 문자다"""
+        self.assertEqual(parse("a\\nb"), [{"text": "a\nb"}])
+        self.assertEqual(parse("<c00cc00>+<VALUE1></c>\\n(max)"),
+                         [{"text": "+", "emphasis": True}, {"placeholder": "VALUE1", "emphasis": True},
+                          {"text": "\n(max)"}])
 
     def test_a_closing_tag_without_an_opening_tag_is_dropped(self):
         self.assertEqual(parse("a</c>b"), [{"text": "ab"}])
@@ -53,7 +67,8 @@ class ParseTest(unittest.TestCase):
     def test_placeholders_lists_each_placeholder_once_in_order(self):
         raw = "<VALUE2> then <c00cc00><!Card.Value1></c> then <VALUE2> and <!card.value1>"
         self.assertEqual(placeholders(raw), ["VALUE2", "card.value1"])
-        self.assertEqual(placeholders("Hi <NAME>!"), [])
+        self.assertEqual(placeholders("Hi <NAME>! <b c>"), ["NAME"])
+        self.assertEqual(placeholders("No tags here"), [])
 
 
 class TextsTest(unittest.TestCase):

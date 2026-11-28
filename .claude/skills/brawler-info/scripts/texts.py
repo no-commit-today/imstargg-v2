@@ -5,9 +5,11 @@ from pathlib import Path
 
 # Files per language, the first one that has the TID wins.
 LANGUAGES = {"en": ("texts_patch", "texts"), "ko": ("kr",)}
-# A color tag opens with <c and six hex digits and closes with </c>; <VALUE1> placeholders keep their case and
-# expression placeholders such as <!card.value1> are written in lower case. Any other <...> stays as text.
-TOKEN = re.compile(r"(?P<open><c[0-9a-fA-F]{6}>)|(?P<close></c>)|<(?P<value>VALUE\d*)>|<!(?P<expression>[^<>]+)>")
+# A color tag opens with <c and six hex digits and closes with </c>; it is matched before a name tag. A name tag
+# such as <VALUE1> or <time> is a placeholder written as it is, and an expression such as <!card.value1> is a
+# placeholder written in lower case. A tag nested in angle brackets (<c<COLOR>>) and any other <...> stay as text.
+TOKEN = re.compile(r"(?P<open><c[0-9a-fA-F]{6}>)|(?P<close></c>)|(?P<nested><[^<>]*<[^<>]*>[^<>]*>)"
+                   r"|<!(?P<expression>[^<>]+)>|<(?P<name>[A-Za-z][A-Za-z0-9_]*)>")
 
 
 def read_texts(path):
@@ -33,11 +35,13 @@ def load(data_dir):
 
 
 def parse(raw):
-    """Segments of a sentence: {"text"} or {"placeholder"}, with "emphasis": True inside a color tag."""
+    """Segments of a sentence: {"text"} or {"placeholder"}, with "emphasis": True inside a color tag.
+    The two characters backslash and n in the text become a newline."""
     segments = []
     depth = 0
 
     def add_text(text):
+        text = text.replace("\\n", "\n")
         if text == "":
             return
         emphasis = depth > 0
@@ -49,6 +53,8 @@ def parse(raw):
 
     position = 0
     for match in TOKEN.finditer(raw):
+        if match["nested"]:
+            continue
         add_text(raw[position:match.start()])
         position = match.end()
         if match["open"]:
@@ -56,7 +62,7 @@ def parse(raw):
         elif match["close"]:
             depth = max(depth - 1, 0)
         else:
-            placeholder = match["value"] or match["expression"].lower()
+            placeholder = match["name"] or match["expression"].lower()
             segments.append({"placeholder": placeholder, **({"emphasis": True} if depth > 0 else {})})
     add_text(raw[position:])
     return segments
