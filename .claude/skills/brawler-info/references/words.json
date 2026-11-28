@@ -1,0 +1,7 @@
+{
+  "roots": [{"word": "card", "row": "card", "evidence": ["gus-knockback-damage", "gus-bonanza"]}],
+  "hops": [{"table": "cards", "word": "accessory", "column": "Skill", "to": "accessories", "evidence": ["gus-knockback-damage"]},
+           {"table": "accessories", "word": "skill", "column": "Skill", "to": "skills", "evidence": ["gus-knockback-damage"]}],
+  "aliases": [{"table": "cards", "word": "value1", "column": "Value", "evidence": ["gus-bonanza"]}],
+  "conversions": [{"word": "scaletolevel", "operation": "level", "evidence": ["gus-knockback-damage"]}]
+}
