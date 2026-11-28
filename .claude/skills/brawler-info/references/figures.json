@@ -1,7 +1,9 @@
 {
   "health": {"evidence": {"base": ["gus-health"], "buffy": []}},
-  "figure:TID_STAT_DAMAGE": {"evidence": {"base": ["gus-attack-damage"], "buffy": []}},
-  "figure:TID_STAT_SHIELD": {"evidence": {"base": ["gus-super-shield"], "buffy": []}},
+  "figure:attack:TID_STAT_DAMAGE": {"evidence": {"base": ["gus-attack-damage"], "buffy": []}},
+  "figure:attack:TID_STAT_SHIELD": {"evidence": {"base": [], "buffy": []}},
+  "figure:super:TID_STAT_DAMAGE": {"evidence": {"base": [], "buffy": []}},
+  "figure:super:TID_STAT_SHIELD": {"evidence": {"base": ["gus-super-shield"], "buffy": []}},
   "cooldown:accessory": {"evidence": {"base": ["ruffs-cover-cooldown"], "buffy": []}},
   "cooldown:skill": {"evidence": {"base": [], "buffy": ["gus-knockback-cooldown"]}},
   "speedPercent": {"evidence": {"base": ["ruffs-hypercharge-speed"], "buffy": ["gus-hypercharge-speed"]}},

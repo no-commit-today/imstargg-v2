@@ -38,15 +38,28 @@ def write_data(folder, client_globals=None):
                    "PowerNumber2TID": "", "PowerNumber3TID": "", "PowerNumber4TID": ""},
                   {"Name": "Fast_abi", "MetaType": "2", "Skill": "FastWeapon", "PowerNumberTID": "TID_STAT_DAMAGE",
                    "PowerNumber2TID": "", "PowerNumber3TID": "", "PowerNumber4TID": ""},
+                  {"Name": "Burst_abi", "MetaType": "2", "Skill": "BurstWeapon", "PowerNumberTID": "TID_STAT_DAMAGE"},
+                  {"Name": "Untimed_abi", "MetaType": "2", "Skill": "UntimedWeapon",
+                   "PowerNumberTID": "TID_STAT_DAMAGE"},
+                  {"Name": "Shield_abi", "MetaType": "2", "Skill": "ShieldWeapon", "PowerNumberTID": "TID_STAT_SHIELD"},
+                  {"Name": "Strike_ulti", "MetaType": "3", "Skill": "StrikeUlti", "PowerNumberTID": "TID_STAT_DAMAGE"},
                   {"Name": "Hero_Cover", "MetaType": "5", "Skill": "Cover"},
                   {"Name": "Hero_Knockback", "MetaType": "5", "Skill": "Knockback"},
                   {"Name": "Hero_Blank", "MetaType": "5", "Skill": "Blank"}],
-        "skills": [{"Name": "HeroWeapon", "Damage": "1080", "NumBulletsInOneAttack": "1", "RechargeTime": "1500",
+        "skills": [{"Name": "HeroWeapon", "Damage": "1080", "NumBulletsInOneAttack": "1", "ActiveTime": "150",
+                    "MsBetweenAttacks": "100", "RechargeTime": "1500",
                     "CastingRange": "28", "Projectiles": "HeroProjectile", "BonusSkillCooldown": ""},
                    {"Name": "HeroUlti", "Damage": "", "NumBulletsInOneAttack": "1", "RechargeTime": "",
                     "CastingRange": "28", "Projectiles": "HeroUltiProjectile", "BonusSkillCooldown": ""},
                    {"Name": "FastWeapon", "Damage": "600", "NumBulletsInOneAttack": "3", "RechargeTime": "2100",
                     "CastingRange": "28", "Projectiles": "", "BonusSkillCooldown": ""},
+                   {"Name": "BurstWeapon", "Damage": "500", "NumBulletsInOneAttack": "1", "ActiveTime": "650",
+                    "MsBetweenAttacks": "100"},
+                   {"Name": "UntimedWeapon", "Damage": "300", "NumBulletsInOneAttack": "1", "ActiveTime": "",
+                    "MsBetweenAttacks": "100"},
+                   {"Name": "ShieldWeapon", "NumBulletsInOneAttack": "1", "Projectiles": "HeroUltiProjectile"},
+                   {"Name": "StrikeUlti", "Damage": "1000", "NumBulletsInOneAttack": "1", "ActiveTime": "150",
+                    "MsBetweenAttacks": "100"},
                    {"Name": "KnockbackSkill", "Damage": "260", "NumBulletsInOneAttack": "1", "RechargeTime": "",
                     "CastingRange": "", "Projectiles": "", "BonusSkillCooldown": "26000"}],
         "projectiles_logic": [{"Name": "HeroProjectile", "ConsumableShield": ""},
@@ -118,7 +131,7 @@ class FiguresTest(unittest.TestCase):
         """수치 줄은 PowerNumberTID 의 순서대로 나오고 규칙이 없는 줄은 값이 unknown 이다"""
         lines = figures.skill_figures(self.cards.row("Hero_abi"), self.tables, self.texts, self.rules)
         self.assertEqual(lines, [
-            ({"ko": "피해량", "en": "Damage"}, (2160, "computed", "figure:TID_STAT_DAMAGE")),
+            ({"ko": "피해량", "en": "Damage"}, (2160, "computed", "figure:attack:TID_STAT_DAMAGE")),
             ({"ko": "치유량"}, (None, "unknown", None)),
             ({"ko": "재장전 속도", "en": "Reload speed"},
              ({"ko": "보통", "en": "NORMAL"}, "computed", "class:recharge")),
@@ -126,14 +139,33 @@ class FiguresTest(unittest.TestCase):
              ({"ko": "초장거리", "en": "VERY LONG"}, "computed", "class:castingRange")),
         ])
         lines = figures.skill_figures(self.cards.row("Hero_ulti"), self.tables, self.texts, self.rules)
-        self.assertEqual(lines, [({"ko": "보호막", "en": "Shield"}, (5200, "computed", "figure:TID_STAT_SHIELD"))])
+        self.assertEqual(lines, [({"ko": "보호막", "en": "Shield"}, (5200, "computed", "figure:super:TID_STAT_SHIELD"))])
 
     def test_the_damage_of_a_skill_that_fires_many_bullets_at_once_is_unknown(self):
         """한 번에 여러 발을 쏘는 스킬의 피해량은 unknown 이다"""
         name, value = figures.skill_figures(self.cards.row("Fast_abi"), self.tables, self.texts, self.rules)[0]
         self.assertEqual(name, {"ko": "피해량", "en": "Damage"})
-        self.assertEqual(value, (1200, "unknown", "figure:TID_STAT_DAMAGE"))
+        self.assertEqual(value, (1200, "unknown", "figure:attack:TID_STAT_DAMAGE"))
         self.assertIsInstance(value.value, int)
+
+    def first_figure(self, card):
+        return figures.skill_figures(self.cards.row(card), self.tables, self.texts, self.rules)[0][1]
+
+    def test_the_damage_of_a_super_card_is_unknown_even_with_a_value(self):
+        """특수 공격 카드의 피해량은 값이 나와도 unknown 이다"""
+        self.assertEqual(self.first_figure("Strike_ulti"), (2000, "unknown", "figure:super:TID_STAT_DAMAGE"))
+
+    def test_the_shield_of_an_attack_card_is_unknown_even_with_a_value(self):
+        """일반 공격 카드의 보호막은 값이 나와도 unknown 이다"""
+        self.assertEqual(self.first_figure("Shield_abi"), (5200, "unknown", "figure:attack:TID_STAT_SHIELD"))
+
+    def test_the_damage_of_a_one_bullet_skill_that_keeps_firing_is_unknown(self):
+        """연사 구간이 있는 한 발 스킬의 피해량은 unknown 이다"""
+        self.assertEqual(self.first_figure("Burst_abi"), (1000, "unknown", "figure:attack:TID_STAT_DAMAGE"))
+
+    def test_the_damage_is_unknown_when_active_time_or_ms_between_attacks_is_empty(self):
+        """ActiveTime 이나 MsBetweenAttacks 가 비면 피해량은 unknown 이다"""
+        self.assertEqual(self.first_figure("Untimed_abi"), (600, "unknown", "figure:attack:TID_STAT_DAMAGE"))
 
     def test_the_movement_speed_of_a_brawler_in_a_class_without_evidence_is_unknown(self):
         """단계의 근거가 없는 브롤러의 이동 속도는 unknown 이다"""
@@ -165,7 +197,8 @@ class FiguresTest(unittest.TestCase):
 
     def test_a_rule_without_a_place_to_read_or_evidence_of_another_shape_stops_the_load(self):
         """읽는 자리를 모르는 규칙이나 꼴이 다른 근거는 받지 않는다"""
-        for rules in [{"figure:TID_STAT_HEAL": {"evidence": {"base": ["a"], "buffy": []}}},
+        for rules in [{"figure:attack:TID_STAT_HEAL": {"evidence": {"base": ["a"], "buffy": []}}},
+                      {"figure:TID_STAT_DAMAGE": {"evidence": {"base": ["a"], "buffy": []}}},
                       {"health": {"evidence": ["gus-health"]}},
                       {"health": {"evidence": {"base": ["gus-health"]}}},
                       {"class:recharge": {"evidence": {"base": ["a"], "buffy": []}}},

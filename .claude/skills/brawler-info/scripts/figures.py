@@ -11,6 +11,7 @@ from texts import LANGUAGES
 
 STATES = ("base", "buffy")
 ATTACK_META_TYPE = "2"
+CARD_KINDS = {ATTACK_META_TYPE: "attack", "3": "super"}
 POWER_NUMBER_COLUMNS = ("PowerNumberTID", "PowerNumber2TID", "PowerNumber3TID", "PowerNumber4TID")
 RECHARGE_TID = "TID_HERO_INFO_ATTACK_SPEED"
 CASTING_RANGE_TID = "TID_HERO_INFO_ATTACK_RANGE"
@@ -45,9 +46,17 @@ def linked(row, column, tables, table):
 
 
 def damage(skill, tables):
-    """Damage of a skill; the evidence covers one bullet at a time only, since the game writes many bullets as
-    <AMMO> x <DAMAGE>."""
-    return number(skill.get("Damage")), skill.get("NumBulletsInOneAttack") == "1"
+    return number(skill.get("Damage")), True
+
+
+def single_shot_damage(skill, tables):
+    """Damage of an attack; the evidence covers one bullet per attack with no stretch of repeated fire only. The game
+    writes many bullets as <AMMO> x <DAMAGE>, and a skill active for two attack intervals or more keeps firing."""
+    active_time = number(skill.get("ActiveTime"))
+    interval = number(skill.get("MsBetweenAttacks"))
+    single = skill.get("NumBulletsInOneAttack") == "1" and active_time is not None and interval is not None \
+        and active_time < 2 * interval
+    return number(skill.get("Damage")), single
 
 
 def shield(skill, tables):
@@ -55,9 +64,11 @@ def shield(skill, tables):
     return (number(projectile.get("ConsumableShield")) if projectile is not None else None), True
 
 
-FIGURE_READERS = {"TID_STAT_DAMAGE": damage, "TID_STAT_SHIELD": shield}
+# (card kind, TID of the line) -> reader; the rule of a line is figure:<kind>:<TID>.
+FIGURE_READERS = {("attack", "TID_STAT_DAMAGE"): single_shot_damage, ("super", "TID_STAT_DAMAGE"): damage,
+                  ("attack", "TID_STAT_SHIELD"): shield, ("super", "TID_STAT_SHIELD"): shield}
 RULE_IDS = {"health", "cooldown:accessory", "cooldown:skill", *HYPER_CHARGE_COLUMNS, *CLASS_RULES,
-            *(f"figure:{tid}" for tid in FIGURE_READERS)}
+            *(f"figure:{kind}:{tid}" for kind, tid in FIGURE_READERS)}
 
 
 def states(rule, evidence):
@@ -144,13 +155,13 @@ def movement_speed(brawler, tables, texts, rules):
     return class_word("class:movementSpeed", number(brawler.get("Speed")), tables, texts, rules)
 
 
-def figure(tid, skill, tables, rules):
-    rule = f"figure:{tid}"
-    if rule not in rules:
+def figure(kind, tid, skill, tables, rules):
+    rule = f"figure:{kind}:{tid}"
+    if kind is None or rule not in rules:
         return NO_RULE
     if skill is None:
         return Value(None, "unknown", rule)
-    value, covered = FIGURE_READERS[tid](skill, tables)
+    value, covered = FIGURE_READERS[(kind, tid)](skill, tables)
     return judged(level(value), rule, rules.evidence(rule, buffy=False) if covered else [])
 
 
@@ -158,7 +169,8 @@ def skill_figures(card, tables, texts, rules):
     """The figure lines of an attack or super card, (name in each language, value), in the order of its
     PowerNumberTIDs; an attack card adds the recharge and casting range lines after them."""
     skill = linked(card, "Skill", tables, "skills")
-    lines = [(name(tid, texts), figure(tid, skill, tables, rules))
+    kind = CARD_KINDS.get(card.get("MetaType"))
+    lines = [(name(tid, texts), figure(kind, tid, skill, tables, rules))
              for tid in (card.get(column) for column in POWER_NUMBER_COLUMNS) if tid != ""]
     if card.get("MetaType") == ATTACK_META_TYPE:
         for tid, rule, column in [(RECHARGE_TID, "class:recharge", "RechargeTime"),
