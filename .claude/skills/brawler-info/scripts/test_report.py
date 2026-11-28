@@ -58,6 +58,11 @@ def manual_note(entry, target, part, status, **changes):
     return Note("manualValue", target, part, {**detail, **changes})
 
 
+def record(id, target, part, value, version=VERSION):
+    return {"id": id, "date": "2026-11-28", "gameVersion": version, "target": target, "buffy": False, "part": part,
+            "value": value, "note": ""}
+
+
 def screen_note(type_, screen, target, part, seen, document):
     return Note(type_, target, part, {"screen": screen, "seen": seen, "document": document})
 
@@ -244,14 +249,49 @@ class ReportTest(unittest.TestCase):
                          [CARD, ACCESSORY, COOLDOWN]),
                  unknown(CAT_GADGET, "description.card.accessory.cooldown", "card.accessory.cooldown", 16,
                          [CARD, ACCESSORY, COOLDOWN])]
-        screens = self.build(notes)["screens"]
+        records = {"a": record("a", DOG_GADGET, "description.card.accessory.cooldown", 12, "69.9"),
+                   "b": record("b", CAT_GADGET, "description.card.accessory.cooldown", 15),
+                   "c": record("c", DOG, "attack.figures.TID_STAT_HEAL", 1600)}
+        built = self.build(notes, screens=records)
+        screens = built["screens"]
         self.assertEqual(screens["candidates"], [{"screen": "a", "target": DOG_GADGET,
                                                   "part": "description.card.accessory.cooldown", "seen": 12,
-                                                  "computed": 12}])
+                                                  "computed": 12, "gameVersion": "69.9"}])
         self.assertEqual(screens["unfilled"], [
             {"screen": "b", "target": CAT_GADGET, "part": "description.card.accessory.cooldown", "seen": 15,
-             "computed": 16},
-            {"screen": "c", "target": DOG, "part": "attack.figures.TID_STAT_HEAL", "seen": 1600, "computed": None}])
+             "computed": 16, "gameVersion": VERSION},
+            {"screen": "c", "target": DOG, "part": "attack.figures.TID_STAT_HEAL", "seen": 1600, "computed": None,
+             "gameVersion": VERSION}])
+        markdown = report.markdown(built)
+        self.assertIn("| a | 23000010 숨기 | description.card.accessory.cooldown | 12 | 12 | 69.9 |", markdown)
+
+    def test_a_screen_record_whose_target_is_in_no_document_is_unused(self):
+        """대상이 어느 문서에도 없는 화면 기록은 쓰이지 않은 것으로 나온다"""
+        documents = [{"brawlStarsId": DOG, "gadgets": [{"brawlStarsId": DOG_GADGET}], "starPowers": [],
+                      "hyperCharge": {"brawlStarsId": 23000012}},
+                     {"brawlStarsId": CAT, "gadgets": [], "starPowers": [{"brawlStarsId": CAT_STAR}],
+                      "hyperCharge": None}]
+        records = {"dog": record("dog", DOG, "health", 6000), "gadget": record("gadget", DOG_GADGET, "cooldown", 16),
+                   "hyper": record("hyper", 23000012, "speedPercent", 20),
+                   "star": record("star", CAT_STAR, "description.VALUE1", 30),
+                   "typo": record("typo", 23000999, "cooldown", 12, "69.9"),
+                   "gone": record("gone", CAT_GADGET, "cooldown", 8)}
+        built = self.build([screen_note("screenMismatch", "dog", DOG, "health", 6000, 5000)], documents=documents,
+                           screens=records)
+        self.assertEqual(built["screens"]["unused"], [
+            {"screen": "typo", "target": 23000999, "part": "cooldown", "seen": 12, "gameVersion": "69.9"},
+            {"screen": "gone", "target": CAT_GADGET, "part": "cooldown", "seen": 8, "gameVersion": VERSION}])
+        headings = [line for line in report.markdown(built).splitlines() if line.startswith("## ")]
+        self.assertEqual(headings[:3], ["## 어긋난 화면 기록", "## 어느 문서도 견주지 않은 화면 기록",
+                                        "## 모양이 틀린 문서"])
+        self.assertIn("| gone | 23000020 할퀴기 | cooldown | 8 | 70.1 |", report.markdown(built))
+
+    def test_a_narrowed_run_does_not_list_unused_screen_records(self):
+        """좁혀서 돌리면 쓰이지 않은 화면 기록을 싣지 않는다"""
+        records = {"cat": record("cat", CAT, "health", 5600), "typo": record("typo", 23000999, "cooldown", 12)}
+        built = self.build([], documents=[{"brawlStarsId": DOG}], screens=records)
+        self.assertEqual(built["scope"], {"registered": 2, "built": 1})
+        self.assertEqual(built["screens"]["unused"], [])
 
     def test_a_column_that_unbinds_more_than_five_manual_values_is_listed(self):
         """수동 값을 다섯 넘게 푼 열이 나온다"""

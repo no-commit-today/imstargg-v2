@@ -129,28 +129,33 @@ def dumped(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
-def write(out, version, commit, documents, built_report, with_documents):
-    """Clear what an earlier run left, then write the report, and the documents and manifest when they pass."""
+def outputs(version, commit, documents, built_report, with_documents):
+    """Published path -> bytes of everything a run writes: the report, and the documents and manifest when they
+    pass."""
+    files = {"report.json": dumped(built_report), "report.md": report.markdown(built_report).encode("utf-8")}
+    if not with_documents:
+        return files
+    entries = []
+    for document in sorted(documents, key=lambda document: document["brawlStarsId"]):
+        file = f"{DOCUMENTS}/{document['brawlStarsId']}.json"
+        files[file] = dumped(document)
+        entries.append({"brawlStarsId": document["brawlStarsId"], "file": file,
+                        "sha256": hashlib.sha256(files[file]).hexdigest()})
+    files["manifest.json"] = dumped({"gameVersion": version, "commit": commit, "documents": entries})
+    return files
+
+
+def write(out, files):
+    """Clear what an earlier run left, then write the files; they are all made before anything is cleared."""
     for name in OUTPUTS:
         path = out / name
         if path.is_dir():
             shutil.rmtree(path)
         elif path.exists():
             path.unlink()
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "report.json").write_bytes(dumped(built_report))
-    (out / "report.md").write_text(report.markdown(built_report), encoding="utf-8")
-    if not with_documents:
-        return
-    (out / DOCUMENTS).mkdir()
-    entries = []
-    for document in sorted(documents, key=lambda document: document["brawlStarsId"]):
-        file = f"{DOCUMENTS}/{document['brawlStarsId']}.json"
-        content = dumped(document)
-        (out / file).write_bytes(content)
-        entries.append({"brawlStarsId": document["brawlStarsId"], "file": file,
-                        "sha256": hashlib.sha256(content).hexdigest()})
-    (out / "manifest.json").write_bytes(dumped({"gameVersion": version, "commit": commit, "documents": entries}))
+    for name, content in files.items():
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_bytes(content)
 
 
 def run(version, commit, out, brawler_ids=None, fetch=registered_brawlers.fetch_json, data=None, references=None):
@@ -164,7 +169,7 @@ def run(version, commit, out, brawler_ids=None, fetch=registered_brawlers.fetch_
             print(one_line(reason), file=sys.stderr)
         return stop.code
     out = Path(out) if out is not None else environment.out_dir(f"{date.today().isoformat()}-{version}")
-    write(out, version, commit, documents, built_report, with_documents=not reasons)
+    write(out, outputs(version, commit, documents, built_report, with_documents=not reasons))
     for reason in reasons:
         print(one_line(reason), file=sys.stderr)
     print(out)

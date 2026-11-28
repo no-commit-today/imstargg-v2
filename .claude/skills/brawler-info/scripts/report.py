@@ -179,17 +179,36 @@ def manual_values(notes, lines, full):
     return result
 
 
-def screens(notes, unknown):
+def document_targets(documents):
+    """The brawler and the items of each document: the targets whose screen records a document is compared with."""
+    targets = set()
+    for document in documents:
+        hyper_charge = document.get("hyperCharge")
+        items = [*document.get("gadgets", []), *document.get("starPowers", []),
+                 *([hyper_charge] if hyper_charge else [])]
+        targets.update([document["brawlStarsId"], *(item["brawlStarsId"] for item in items)])
+    return targets
+
+
+def screens(notes, unknown, documents, records, full):
+    """The screen records the documents left unfilled, differ from, or (on a full run) never compared with; a record
+    unfilled is a candidate for evidence when the computed value held back at its place is the value seen."""
     computed = {(note.target, note.part): note.detail["computed"] for note in unknown}
-    result = {"candidates": [], "unfilled": [], "mismatched": [], "stale": []}
+    result = {"candidates": [], "unfilled": [], "mismatched": [], "stale": [], "unused": []}
     for note in of_type(notes, "screenUnfilled"):
         value = computed.get((note.target, note.part))
+        record = records.get(note.detail["screen"], {})
         entry = {"screen": note.detail["screen"], "target": note.target, "part": note.part,
-                 "seen": note.detail["seen"], "computed": value}
+                 "seen": note.detail["seen"], "computed": value, "gameVersion": record.get("gameVersion")}
         result["candidates" if value is not None and value == note.detail["seen"] else "unfilled"].append(entry)
     for type_, key in (("screenMismatch", "mismatched"), ("screenStale", "stale")):
         result[key] = [{"screen": note.detail["screen"], **at(note, "seen", "document")}
                        for note in of_type(notes, type_)]
+    if full:
+        targets = document_targets(documents)
+        result["unused"] = [{"screen": record["id"], "target": record["target"], "part": record["part"],
+                             "seen": record["value"], "gameVersion": record["gameVersion"]}
+                            for record in records.values() if record["target"] not in targets]
     return result
 
 
@@ -251,7 +270,7 @@ def build(notes, documents, source, registered):
         "valuePairs": [at(note, "placeholder", "expression", "computed") for note in of_type(notes, "valuePair")],
         "meanings": meanings(notes, source.meanings, full),
         "manualValues": manual_values(notes, source.manual_values, full),
-        "screens": screens(notes, unknown),
+        "screens": screens(notes, unknown, documents, source.screens, full),
         "figureRules": figure_rules(notes),
         "placeholderMismatches": [{"target": note.target, "part": note.part, "placeholders": note.detail}
                                   for note in of_type(notes, "placeholderMismatch")],
@@ -337,6 +356,9 @@ def markdown(report):
     lines += table("어긋난 화면 기록", ["기록", "대상", "자리", "화면", "문서"],
                    [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["document"])
                     for entry in screens_["mismatched"]])
+    lines += table("어느 문서도 견주지 않은 화면 기록", ["기록", "대상", "자리", "화면", "버전"],
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["gameVersion"])
+                    for entry in screens_["unused"]])
     lines += table("모양이 틀린 문서", ["브롤러", "문제"],
                    [(label(entry["brawlStarsId"]), "; ".join(entry["problems"])) for entry in report["invalidDocuments"]])
     lines += table("풀린 뜻 줄", ["줄", "대상", "자리", "적은 값", "이유", "지금의 식"],
@@ -370,11 +392,13 @@ def markdown(report):
                      ", ".join(map(word_text, row["words"])), row["placeholderCount"],
                      ", ".join(f"{value['part']} = {shown(value['computed'])}" for value in row["values"]))
                     for row in report["screensToTake"]])
-    lines += table("근거가 될 수 있는 화면 기록", ["기록", "대상", "자리", "화면", "계산값"],
-                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"])
+    lines += table("근거가 될 수 있는 화면 기록", ["기록", "대상", "자리", "화면", "계산값", "버전"],
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"],
+                     entry["gameVersion"])
                     for entry in screens_["candidates"]])
-    lines += table("채워지지 않은 화면 기록", ["기록", "대상", "자리", "화면", "계산값"],
-                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"])
+    lines += table("채워지지 않은 화면 기록", ["기록", "대상", "자리", "화면", "계산값", "버전"],
+                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"],
+                     entry["gameVersion"])
                     for entry in screens_["unfilled"]])
     lines += table("다시 볼 화면 기록", ["기록", "대상", "자리", "화면", "문서"],
                    [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["document"])

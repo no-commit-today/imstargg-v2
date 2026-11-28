@@ -237,7 +237,8 @@ class CollectTest(unittest.TestCase):
         code, _, stderr = self.run_collect()
         self.assertEqual((code, stderr), (0, ""))
         self.assertIn({"screen": "dog-cover-buffy", "target": DOG_COVER, "part": "buffy.description.buddy.value",
-                       "seen": 4, "computed": None}, self.read("report.json")["screens"]["unfilled"])
+                       "seen": 4, "computed": None, "gameVersion": VERSION},
+                      self.read("report.json")["screens"]["unfilled"])
 
     def test_a_document_that_validate_points_at_ends_with_1_and_leaves_no_documents_folder(self):
         """validate 가 지적한 문서가 있으면 1 로 끝나고 documents 폴더를 남기지 않는다"""
@@ -266,6 +267,32 @@ class CollectTest(unittest.TestCase):
         built = self.read("report.json")
         self.assertEqual(built["scope"], {"registered": 3, "built": 2})
         self.assertEqual([entry["target"] for entry in built["missing"]["brawlers"]], [16000010])
+
+    def outputs(self):
+        return {str(path.relative_to(self.out)): path.read_bytes() for path in sorted(self.out.rglob("*"))
+                if path.is_file()}
+
+    def test_an_exit_with_2_leaves_the_outputs_of_the_run_before_as_they_were(self):
+        """2 로 끝나면 앞선 실행의 결과물을 그대로 둔다"""
+        self.assertEqual(self.run_collect()[0], 0)
+        before = self.outputs()
+        self.assertEqual(sorted(before), ["documents/16000000.json", "documents/16000001.json", "manifest.json",
+                                          "report.json", "report.md"])
+        self.write_references(lambda files: files["words.json"]["roots"][0]["evidence"].append("gone"))
+        self.assertEqual(self.run_collect()[0], 2)
+        self.assertEqual(self.outputs(), before)
+
+    def test_the_outputs_are_all_made_before_the_run_before_is_cleared(self):
+        """쓸 것을 다 만든 뒤에 앞선 결과물을 지운다: 보고서 글을 만들다 멈추면 앞선 결과물이 그대로다"""
+        self.assertEqual(self.run_collect()[0], 0)
+        before = self.outputs()
+
+        def broken(built_report):
+            raise RuntimeError("markdown broke")
+        self.patch(collect.report, "markdown", broken)
+        with self.assertRaises(RuntimeError):
+            self.run_collect()
+        self.assertEqual(self.outputs(), before)
 
     def test_a_missing_data_folder_ends_with_2_and_names_the_command_that_downloads_it(self):
         """데이터 폴더가 없으면 2 로 끝나고 받는 명령을 알려 준다"""
