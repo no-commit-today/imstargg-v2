@@ -1,10 +1,7 @@
 package com.imstargg.core.batch.job.brawlstars
 
-import com.imstargg.core.batch.job.brawlstars.task.UnregisteredRotationEventAlertTask
-import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
-import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsResultBattleEntity
@@ -19,39 +16,27 @@ import org.springframework.batch.core.job.parameters.DefaultJobParametersValidat
 import org.springframework.batch.core.repository.JobRepository
 import org.springframework.batch.core.step.Step
 import org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder
-import org.springframework.batch.core.step.builder.StepBuilder
-import org.springframework.batch.infrastructure.repeat.RepeatStatus
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
 
 /**
- * 배틀 이벤트 등록 상태를 점검(미등록·불일치 알림)하고 경쟁전 맵 목록을 만드는 잡. 전투 기반 두 스텝 뒤에
- * 로테이션 기반 스텝이 붙는다.
+ * 통계 전투의 경쟁전 전투에서 시즌별 경쟁전 맵 목록(`battle_event_ranked_event`)을 만드는 잡. 매일 아침 전날 하루 치를 본다.
  *
- * 통계 전투는 허용 목록의 모드만 담으므로 전투만 보면 미지원 모드의 새 맵을 놓친다.
- * 그래서 [STEP_3_NAME] 이 그날 로테이션에 나온 미등록 이벤트를 알린다. 자세한 이유와 전투 단계와의 중복 제거
- * 방식은 [UnregisteredRotationEventAlertTask] 를 본다.
- *
- * 전투 스텝(1·2)이 실패하면 [STEP_3_NAME] 도 그날은 건너뛴다. 그 이벤트가 아직 로테이션에 있으면 다음 날 실행이
- * 다시 알린다.
+ * 배틀 이벤트 등록 상태(미등록·불일치) 알림은 operation 의 `battleEventRegistrationAlertJob` 이 맡는다.
  */
 @Configuration
 class BattleEventSyncJobConfig(
     private val jobRepository: JobRepository,
     private val txManager: PlatformTransactionManager,
     private val entityManagerFactory: EntityManagerFactory,
-    private val alertManager: AlertManager,
-    private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
-    private val unregisteredRotationEventAlertTask: UnregisteredRotationEventAlertTask,
 ) {
     companion object {
         const val JOB_NAME = "battleEventSyncJob"
         const val DATE_PARAMETER_NAME = "battleEventSyncJobDateJobParameter"
         const val STEP_1_NAME = "battleEventSyncFromRankBattleStep"
         const val STEP_2_NAME = "battleEventSyncFromResultBattleStep"
-        const val STEP_3_NAME = "battleEventSyncFromRotationStep"
         private const val CHUNK_SIZE = 1000
     }
 
@@ -73,7 +58,6 @@ class BattleEventSyncJobConfig(
                 ),
             ).start(battleEventSyncFromRankBattleStep())
             .next(battleEventSyncFromResultBattleStep())
-            .next(battleEventSyncFromRotationStep())
             .build()
 
     @Bean(STEP_1_NAME)
@@ -92,16 +76,6 @@ class BattleEventSyncJobConfig(
             .transactionManager(txManager)
             .reader(battleEventSyncResultBattleReader())
             .writer(battleEventSyncFromResultBattleWriter())
-            .build()
-
-    @Bean(STEP_3_NAME)
-    @JobScope
-    fun battleEventSyncFromRotationStep(): Step =
-        StepBuilder(STEP_3_NAME, jobRepository)
-            .tasklet({ _, _ ->
-                unregisteredRotationEventAlertTask.alert(dateJobParameter().date!!)
-                RepeatStatus.FINISHED
-            })
             .build()
 
     @Bean
@@ -142,8 +116,6 @@ class BattleEventSyncJobConfig(
     @StepScope
     fun battleEventSyncFromRankBattleWriter() =
         BattleEventSyncItemWriter<StatsRankBattleEntity>(
-            alertManager = alertManager,
-            battleEventJpaRepository = battleEventJpaRepository,
             battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 
@@ -151,8 +123,6 @@ class BattleEventSyncJobConfig(
     @StepScope
     fun battleEventSyncFromResultBattleWriter() =
         BattleEventSyncItemWriter<StatsResultBattleEntity>(
-            alertManager = alertManager,
-            battleEventJpaRepository = battleEventJpaRepository,
             battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 }
