@@ -10,7 +10,7 @@ from tables import BRAWLER_ID_BASE, CARD_ID_BASE, card_id
 
 # The tables whose rows a card names in its cells, followed step by step; characters rows are not followed.
 LINKED_TABLES = ("accessories", "skills", "projectiles_logic", "area_effects_logic", "status_effects_logic",
-                 "traits", "buddies")
+                 "traits", "buddies", "items_logic", "components_logic")
 SOURCE_META_TYPES = ("2", "3")
 DESCRIPTION_SUFFIX = "_DESC"
 
@@ -66,6 +66,19 @@ def resolve_meaning(entry, card, buddy, tables, texts, words):
     if outcome.value == entry["value"]:
         return Resolved(outcome.value, "seen", None, [])
     return Resolved(outcome.value, "computed", None, [f"{entry['expression']} {entry['value']} → {outcome.value}"])
+
+
+def load_meanings(path):
+    """The meaning lines of a file. A meaning is seen on the screen of its card only, so a line whose evidence is
+    not a non-empty list of screen record ids stops the load."""
+    with open(path, encoding="utf-8") as file:
+        entries = json.load(file)
+    for entry in entries:
+        ids = entry["evidence"]
+        if not isinstance(ids, list) or not ids or not all(isinstance(id, str) for id in ids):
+            raise ValueError(f"The evidence of the meaning of {entry['target']} {entry['placeholder']} in {path} is "
+                             f"not a non-empty list of screen record ids")
+    return entries
 
 
 def load_manual_values(path):

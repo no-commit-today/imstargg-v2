@@ -10,6 +10,8 @@ import texts
 from expression import Words
 from fixtures import write_tables
 
+REFERENCES = Path(__file__).resolve().parent.parent / "references"
+
 UNIQUE_SENTENCE = "Adds <c00cc00><VALUE1>%</c> more damage.\\nAlso breaks walls."
 COVER_SENTENCE = "Throws <c00cc00><VALUE1></c> bags. Each has <c00cc00><VALUE2>%</c> health."
 BUFFY_SENTENCE = "Throws <c00cc00><VALUE1></c> bags that heal."
@@ -25,7 +27,7 @@ WORDS = Words({
 
 def base_tables():
     """A brawler (Dog) with a star power, a gadget whose accessory has a buddy row, an attack whose skill names two
-    projectiles in one cell, and a super; another brawler (Cat) has a card of its own."""
+    projectiles in one cell and spawns an item, and a super; another brawler (Cat) has a card of its own."""
     return {
         "characters": [{"Name": "Dog", "Hitpoints": "3000"}, {"Name": "Cat", "Hitpoints": "2800"}],
         "cards": [{"Name": "Dog_unique", "Target": "Dog", "MetaType": "4", "Value": "72", "TID": "TID_DOG_UNIQUE"},
@@ -36,13 +38,15 @@ def base_tables():
                   {"Name": "Cat_abi", "Target": "Cat", "MetaType": "2", "Skill": "Cat_Attack", "TID": "TID_CAT_ABI"}],
         "accessories": [{"Name": "Dog_Cover", "Cooldown": "320", "CustomValue1": "3", "CustomValue4": "40"},
                         {"Name": "Other", "Cooldown": "200", "CustomValue1": "1", "CustomValue4": "1"}],
-        "skills": [{"Name": "Dog_Attack", "Projectiles": "Dog_Bullet;Dog_Bomb", "Damage": ""},
+        "skills": [{"Name": "Dog_Attack", "Projectiles": "Dog_Bullet;Dog_Bomb", "Damage": "", "SpawnedItem": "Dog_Soul"},
                    {"Name": "Dog_Super", "Projectiles": "", "Damage": "1000"},
                    {"Name": "Cat_Attack", "Projectiles": "", "Damage": "700"}],
         "projectiles_logic": [{"Name": "Dog_Bullet", "Damage": "500"}, {"Name": "Dog_Bomb", "Damage": "800"}],
         "area_effects_logic": [],
         "status_effects_logic": [],
         "traits": [],
+        "items_logic": [{"Name": "Dog_Soul", "Value": "800"}],
+        "components_logic": [],
         "buddies": [{"Name": "Dog_Gadget", "Cooldown": "300", "DescriptionTID": "TID_DOG_GADGET_BUFFY"}],
     }
 
@@ -230,6 +234,44 @@ class BindingTest(unittest.TestCase):
                 path.write_text(json.dumps([manual(), line]), encoding="utf-8")
                 with self.assertRaises(ValueError):
                     binding.load_manual_values(path)
+
+
+    def test_a_row_of_the_item_table_is_a_linked_row(self):
+        """아이템 표의 행도 이어진 행이다"""
+        rows = binding.linked_rows(self.card(self.before, "Dog_abi"), self.before[0])
+        self.assertEqual([(item.table, item.name) for item in rows],
+                         [("cards", "Dog_abi"), ("skills", "Dog_Attack"), ("projectiles_logic", "Dog_Bullet"),
+                          ("projectiles_logic", "Dog_Bomb"), ("items_logic", "Dog_Soul")])
+
+    def test_a_change_in_the_item_table_unbinds_a_manual_value_of_the_brawler(self):
+        """아이템 표의 값이 바뀌면 브롤러의 수동 값이 풀린다"""
+        now = self.data(lambda rows: row(rows, "items_logic", "Dog_Soul").update(Value="900"))
+        for column in (None, "items_logic.Value"):
+            with self.subTest(column):
+                entry = manual(target=DOG_ID, template=None, part="attack.figures.TID_STAT_HEAL", value=1600,
+                               column=column)
+                self.assertEqual(self.resolve_manual(entry, self.before, self.before), (1600, "seen", None, []))
+                value, basis, unbound, changes = self.resolve_manual(entry, now, self.before)
+                self.assertEqual((value, basis, changes), (None, "unknown", ["items_logic[Dog_Soul].Value 800 → 900"]))
+                self.assertIsNotNone(unbound)
+
+    def test_a_meaning_line_with_empty_evidence_is_refused_on_load(self):
+        """근거가 빈 뜻 줄은 읽을 때 거절된다"""
+        path = Path(self.tmp.name) / "meanings.json"
+        path.write_text(json.dumps([meaning()]), encoding="utf-8")
+        self.assertEqual(binding.load_meanings(path), [meaning()])
+        for evidence in ([], {"base": ["s"]}, ["s", 1], "s"):
+            with self.subTest(evidence):
+                path.write_text(json.dumps([meaning(), meaning(evidence=evidence)]), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    binding.load_meanings(path)
+
+    def test_the_committed_meanings_load_with_load_meanings(self):
+        """커밋된 meanings.json 은 load_meanings 로 읽힌다"""
+        with open(REFERENCES / "meanings.json", encoding="utf-8") as file:
+            lines = json.load(file)
+        self.assertTrue(lines)
+        self.assertEqual(binding.load_meanings(REFERENCES / "meanings.json"), lines)
 
 
 if __name__ == "__main__":
