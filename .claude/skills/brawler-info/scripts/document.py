@@ -90,6 +90,7 @@ class Builder:
         self.brawler = None
         self.skill_cards = {}
         self.missing_items = set()
+        self.built_items = set()
         self.used_meanings = set()
         self.used_manual_values = set()
 
@@ -180,6 +181,7 @@ class Builder:
             self.missing_items.add(item_id)
             return None
         self.compare_name(item_id, card)
+        self.built_items.add(item_id)
         item = {"brawlStarsId": item_id,
                 "description": self.sentence(card.get("TID") + DESCRIPTION_SUFFIX,
                                              Place(item_id, "description", type_, card, None, False))}
@@ -362,20 +364,26 @@ class Builder:
 
     def unused_lines(self):
         """A note, unbound, for each meaning line and manual value of a target of this brawler (the brawler, its
-        registered items, its attack and super cards) that filling the document did not look at."""
+        registered items, its attack and super cards) that filling the document did not look at. A meaning line of
+        the brawler and a manual value of an attack or super card name a target no line of theirs fills."""
         registered, source = self.registered, self.source
         items = {*registered.gadget_ids, *registered.star_power_ids,
                  *([registered.hyper_charge_id] if registered.hyper_charge_id is not None else [])}
         skills = {card_id(card): kind for kind, card in self.skill_cards.items() if card is not None}
         for index, entry in enumerate(source.meanings):
             target = entry["target"]
-            if index in self.used_meanings or (target not in items and target not in skills):
+            if index in self.used_meanings or (target not in items and target not in skills
+                                               and target != registered.brawler_id):
+                continue
+            detail = {"entry": index, "status": "unbound", "before": entry["value"], "after": None, "unbound": None}
+            if target == registered.brawler_id:
+                detail["unbound"] = MISSING_TARGET if self.brawler is None else NOT_IN_SENTENCE
+                self.note("meaning", target, f"description.{entry['placeholder']}", **detail)
                 continue
             if target in skills:
                 at, sentence_part = registered.brawler_id, f"{skills[target]}.description"
             else:
                 at, sentence_part = target, "buffy.description" if entry["buffy"] else "description"
-            detail = {"entry": index, "status": "unbound", "before": entry["value"], "after": None, "unbound": None}
             if self.brawler is None or target in self.missing_items:
                 detail["unbound"] = MISSING_TARGET
             else:
@@ -387,12 +395,15 @@ class Builder:
             self.note("meaning", at, f"{sentence_part}.{entry['placeholder']}", **detail)
         for index, entry in enumerate(source.manual_values):
             target, part = entry["target"], entry["part"]
-            if index in self.used_manual_values or (target != registered.brawler_id and target not in items):
+            if index in self.used_manual_values or (target != registered.brawler_id and target not in items
+                                                     and target not in skills):
                 continue
             detail = {"entry": index, "status": "unbound", "value": entry["value"], "unbound": None, "changes": [],
                       "redundant": False}
             if self.brawler is None or target in self.missing_items:
                 detail["unbound"] = MISSING_TARGET
+            elif target in skills:
+                detail["unbound"] = NO_PLACE
             else:
                 resolved = self.resolve_manual(entry)
                 detail["changes"] = resolved.changes
@@ -441,7 +452,7 @@ class Builder:
     def compare_screens(self):
         """Each screen record of a target of this document against the value at its place; a word record is
         compared with the Korean word."""
-        targets = {target for target, _ in self.places}
+        targets = {self.registered.brawler_id, *self.built_items}
         for record in self.source.screens.values():
             if record["target"] not in targets:
                 continue

@@ -442,6 +442,45 @@ class BuildTest(unittest.TestCase):
                               manual_values=[manual(target=16000001, part="health"), manual(target=CAT_GADGET)])
         self.assertEqual([note for note in notes if note.type in ("meaning", "manualValue")], [])
 
+    def test_a_screen_record_of_an_item_with_no_place_left_is_to_be_filled(self):
+        """자리가 하나도 남지 않은 아이템의 화면 기록도 채울 것으로 남는다"""
+        def edit_texts(sentences):
+            sentences["texts"]["TID_DOG_UNIQUE_DESC"] = "Adds damage."
+            sentences["kr"]["TID_DOG_UNIQUE_DESC"] = "피해량이 늘어납니다."
+        screens = {"star": screen(id="star", target=STAR_POWER, part="description.VALUE1", value=30),
+                   "cat": screen(id="cat", target=CAT_GADGET, value=1)}
+        built, notes = self.build(registered(buffy_types={"GADGET"}), edit_texts=edit_texts, screens=screens)
+        self.assertEqual(built["starPowers"][0]["description"]["values"], {})
+        self.assertEqual([note for note in notes if note.type.startswith("screen")], [document.Note(
+            "screenUnfilled", STAR_POWER, "description.VALUE1", {"screen": "star", "seen": 30, "document": None})])
+
+    def test_a_line_whose_target_has_no_such_place_is_unbound(self):
+        """브롤러에 적은 뜻 줄과 공격 카드에 적은 수동 값도 풀린 것으로 남는다"""
+        _, notes = self.build(meanings=[meaning(target=DOG)],
+                              manual_values=[manual(target=ATTACK, part="attack.figures.TID_STAT_HEAL")])
+        self.assertEqual([(note.type, note.target, note.part, note.detail["status"], note.detail["unbound"])
+                          for note in notes if note.type in ("meaning", "manualValue")], [
+            ("meaning", DOG, "description.VALUE1", "unbound", document.NOT_IN_SENTENCE),
+            ("manualValue", ATTACK, "attack.figures.TID_STAT_HEAL", "unbound", document.NO_PLACE)])
+
+    def test_the_same_value_placeholder_of_the_base_and_buffy_sentences_sees_its_own_meaning_line(self):
+        """기본 문장과 버피 문장의 같은 VALUE 빈칸은 제 뜻 줄만 본다"""
+        buffy_sentence = "Adds <c00cc00><VALUE1>%</c> damage and speed."
+
+        def edit(rows):
+            rows["buddies"][1]["Value"] = "40"
+
+        def edit_texts(sentences):
+            sentences["texts"]["TID_DOG_STAR_BUFFY_DESC"] = buffy_sentence
+            sentences["kr"]["TID_DOG_STAR_BUFFY_DESC"] = "피해량과 속도가 <c00cc00><VALUE1>%</c> 늘어납니다."
+        base = meaning()
+        buffy = meaning(buffy=True, expression="buddy.value", template=buffy_sentence, value=40)
+        for lines, expected in [([base], (30, None)), ([buffy], (None, 40)), ([base, buffy], (30, 40))]:
+            built, _ = self.build(edit=edit, edit_texts=edit_texts, meanings=lines)
+            star_power = built["starPowers"][0]
+            self.assertEqual((star_power["description"]["values"]["VALUE1"],
+                              star_power["buffy"]["description"]["values"]["VALUE1"]), expected, lines)
+
     def test_a_base_value_placeholder_beside_a_buffy_expression_is_a_value_pair_and_stays_null(self):
         """기본 문장의 VALUE 와 같은 자리에 버피 문장의 식이 있으면 쌍이 Note 로 남고 VALUE 는 비어 있다"""
         built, notes = self.build()
