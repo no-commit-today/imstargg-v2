@@ -71,3 +71,8 @@ def parse(raw):
 def placeholders(raw):
     """Each placeholder of a sentence once, in the order it first appears."""
     return list(dict.fromkeys(segment["placeholder"] for segment in parse(raw) if "placeholder" in segment))
+
+
+def expressions(raw):
+    """The placeholders of a sentence written as an expression (<!…>), in lower case as parse writes them."""
+    return {match["expression"].lower() for match in TOKEN.finditer(raw) if match["expression"]}

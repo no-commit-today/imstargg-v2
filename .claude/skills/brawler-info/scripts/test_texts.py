@@ -4,7 +4,7 @@ from pathlib import Path
 
 import texts
 from fixtures import write_tables
-from texts import parse, placeholders
+from texts import expressions, parse, placeholders
 
 
 class ParseTest(unittest.TestCase):
@@ -69,6 +69,13 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(placeholders(raw), ["VALUE2", "card.value1"])
         self.assertEqual(placeholders("Hi <NAME>! <b c>"), ["NAME"])
         self.assertEqual(placeholders("No tags here"), [])
+
+    def test_expressions_are_the_placeholders_written_with_an_exclamation_mark(self):
+        """식 빈칸은 <! 로 시작한 빈칸이고 parse 와 같은 소문자 표기다"""
+        raw = "<VALUE1> and <c00cc00><!Card.Value1></c>, <time> and <!card.skill.damage> <c<COLOR>>x"
+        self.assertEqual(expressions(raw), {"card.value1", "card.skill.damage"})
+        self.assertLessEqual(expressions(raw), set(placeholders(raw)))
+        self.assertEqual(expressions("<VALUE1> <b c>"), set())
 
 
 class TextsTest(unittest.TestCase):
