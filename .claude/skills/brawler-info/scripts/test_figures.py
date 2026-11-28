@@ -6,7 +6,7 @@ import figures
 import tables
 import texts
 from fixtures import write_tables
-from tables import MissingColumn, MissingTable
+from tables import MissingColumn, MissingRow, MissingTable
 
 FIGURES_PATH = Path(__file__).resolve().parent.parent / "references" / "figures.json"
 
@@ -132,7 +132,8 @@ class FiguresTest(unittest.TestCase):
         """한 번에 여러 발을 쏘는 스킬의 피해량은 unknown 이다"""
         name, value = figures.skill_figures(self.cards.row("Fast_abi"), self.tables, self.texts, self.rules)[0]
         self.assertEqual(name, {"ko": "피해량", "en": "Damage"})
-        self.assertEqual(value, (None, "unknown", "figure:TID_STAT_DAMAGE"))
+        self.assertEqual(value, (1200, "unknown", "figure:TID_STAT_DAMAGE"))
+        self.assertIsInstance(value.value, int)
 
     def test_the_movement_speed_of_a_brawler_in_a_class_without_evidence_is_unknown(self):
         """단계의 근거가 없는 브롤러의 이동 속도는 unknown 이다"""
@@ -157,9 +158,9 @@ class FiguresTest(unittest.TestCase):
         expected = {"duration": (None, "unknown", None), "speedPercent": (20, "computed", "speedPercent"),
                     "damagePercent": (5, "computed", "damagePercent"),
                     "shieldPercent": (5, "computed", "shieldPercent")}
-        self.assertEqual(figures.hypercharge(hero, None, self.rules), expected)
-        self.assertEqual(figures.hypercharge(hero, self.buddies.row("Hero_Overcharge"), self.rules), expected)
-        self.assertEqual(figures.hypercharge(self.brawlers.row("Fast"), None, self.rules)["speedPercent"],
+        self.assertEqual(figures.hyper_charge(hero, None, self.rules), expected)
+        self.assertEqual(figures.hyper_charge(hero, self.buddies.row("Hero_Overcharge"), self.rules), expected)
+        self.assertEqual(figures.hyper_charge(self.brawlers.row("Fast"), None, self.rules)["speedPercent"],
                          (None, "unknown", "speedPercent"))
 
     def test_a_rule_without_a_place_to_read_or_evidence_of_another_shape_stops_the_load(self):
@@ -186,6 +187,33 @@ class FiguresTest(unittest.TestCase):
                     figures.movement_speed(tables_.table("characters").row("Hero"), tables_, texts_, self.rules)
                 with self.assertRaises(error):
                     figures.skill_figures(tables_.table("cards").row("Hero_abi"), tables_, texts_, self.rules)
+
+    def test_a_missing_baseline_row_raises_missing_row(self):
+        """기준 배열의 행이 없으면 MissingRow 가 올라온다"""
+        for row_name, read in [
+                ("MOVEMENT_SPEED_CLASSES",
+                 lambda tables_, texts_: figures.movement_speed(tables_.table("characters").row("Hero"), tables_,
+                                                                texts_, self.rules)),
+                ("RELOAD_SPEED_CLASSES",
+                 lambda tables_, texts_: figures.skill_figures(tables_.table("cards").row("Hero_abi"), tables_,
+                                                               texts_, self.rules)),
+                ("RANGE_CLASSES",
+                 lambda tables_, texts_: figures.skill_figures(tables_.table("cards").row("Hero_abi"), tables_,
+                                                               texts_, self.rules))]:
+            with self.subTest(row_name):
+                data = Path(self.tmp.name) / row_name
+                write_data(data, [row for row in class_rows() if row["Name"] != row_name])
+                tables_ = tables.load(data)
+                with self.assertRaises(MissingRow) as caught:
+                    read(tables_, texts.load(data))
+                self.assertEqual((caught.exception.table, caught.exception.name), ("client_globals", row_name))
+
+    def test_the_words_of_a_class_are_in_korean_then_english(self):
+        """단계 낱말과 줄 이름의 언어는 ko, en 순서다"""
+        value = figures.movement_speed(self.brawlers.row("Hero"), self.tables, self.texts, self.rules)
+        self.assertEqual(list(value.value), ["ko", "en"])
+        name, _ = figures.skill_figures(self.cards.row("Hero_abi"), self.tables, self.texts, self.rules)[0]
+        self.assertEqual(list(name), ["ko", "en"])
 
 
 if __name__ == "__main__":

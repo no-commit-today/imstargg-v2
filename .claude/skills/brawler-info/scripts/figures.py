@@ -6,6 +6,7 @@ import json
 from typing import NamedTuple
 
 from expression import LEVEL_FACTOR, number, whole
+from tables import MissingRow
 from texts import LANGUAGES
 
 STATES = ("base", "buffy")
@@ -40,14 +41,18 @@ def linked(row, column, tables, table):
     return rows.row(name) if name != "" else None
 
 
+# A figure reader gives the level 1 number it reads, or None, and whether the evidence of its rule covers it.
+
+
 def damage(skill, tables):
-    """Damage of a skill that fires one bullet at a time; many bullets are written <AMMO> x <DAMAGE> in the game."""
-    return number(skill.get("Damage")) if skill.get("NumBulletsInOneAttack") == "1" else None
+    """Damage of a skill; the evidence covers one bullet at a time only, since the game writes many bullets as
+    <AMMO> x <DAMAGE>."""
+    return number(skill.get("Damage")), skill.get("NumBulletsInOneAttack") == "1"
 
 
 def shield(skill, tables):
     projectile = linked(skill, "Projectiles", tables, "projectiles_logic")
-    return number(projectile.get("ConsumableShield")) if projectile is not None else None
+    return (number(projectile.get("ConsumableShield")) if projectile is not None else None), True
 
 
 FIGURE_READERS = {"TID_STAT_DAMAGE": damage, "TID_STAT_SHIELD": shield}
@@ -126,7 +131,9 @@ def class_word(rule, value, tables, texts, rules):
         return NO_RULE
     row_name, prefix, above = CLASS_RULES[rule]
     row = tables.table("client_globals").row(row_name)
-    baselines = [number(cell) for cell in row.values("NumberArray")] if row is not None else []
+    if row is None:
+        raise MissingRow("client_globals", row_name)
+    baselines = [number(cell) for cell in row.values("NumberArray")]
     if value is None or not baselines or None in baselines:
         return Value(None, "unknown", rule)
     class_ = sum(baseline > value if above else baseline < value for baseline in baselines)
@@ -141,8 +148,10 @@ def figure(tid, skill, tables, rules):
     rule = f"figure:{tid}"
     if rule not in rules:
         return NO_RULE
-    value = level(FIGURE_READERS[tid](skill, tables)) if skill is not None else None
-    return judged(value, rule, rules.evidence(rule, buffy=False))
+    if skill is None:
+        return Value(None, "unknown", rule)
+    value, covered = FIGURE_READERS[tid](skill, tables)
+    return judged(level(value), rule, rules.evidence(rule, buffy=False) if covered else [])
 
 
 def skill_figures(card, tables, texts, rules):
@@ -178,7 +187,7 @@ def cooldown(card, buddy, tables, rules):
     return judged(value, rule, rules.evidence(rule, buffy))
 
 
-def hypercharge(brawler, buddy, rules):
+def hyper_charge(brawler, buddy, rules):
     """The hyper charge figures of the brawler, in the buffy state when the buddy row is given. No rule reads the
     duration."""
     figures = {"duration": NO_RULE}

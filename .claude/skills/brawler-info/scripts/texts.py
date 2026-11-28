@@ -3,8 +3,8 @@ import csv
 import re
 from pathlib import Path
 
-# Files per language, the first one that has the TID wins.
-LANGUAGES = {"en": ("texts_patch", "texts"), "ko": ("kr",)}
+# Files per language, the first one that has the TID wins. The languages are in the order documents write them.
+LANGUAGES = {"ko": ("kr",), "en": ("texts_patch", "texts")}
 # A color tag opens with <c and six hex digits and closes with </c>; it is matched before a name tag. A name tag
 # such as <VALUE1> or <time> is a placeholder written as it is, and an expression such as <!card.value1> is a
 # placeholder written in lower case. A tag nested in angle brackets (<c<COLOR>>) and any other <...> stay as text.

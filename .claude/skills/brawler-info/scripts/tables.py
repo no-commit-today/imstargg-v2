@@ -21,6 +21,13 @@ class MissingColumn(Exception):
         self.column = column
 
 
+class MissingRow(Exception):
+    def __init__(self, table, name):
+        super().__init__(f"Row {name} is not in {table}")
+        self.table = table
+        self.name = name
+
+
 class Row:
     def __init__(self, table, index, columns, lines):
         self.table = table

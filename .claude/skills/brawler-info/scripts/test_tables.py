@@ -4,7 +4,7 @@ from pathlib import Path
 
 import tables
 from fixtures import write_tables
-from tables import MissingColumn, MissingTable
+from tables import MissingColumn, MissingRow, MissingTable
 
 
 class TablesTest(unittest.TestCase):
@@ -103,6 +103,13 @@ class TablesTest(unittest.TestCase):
         with self.assertRaises(MissingTable) as caught:
             self.tables.table("skills")
         self.assertEqual(caught.exception.name, "skills")
+
+    def test_missing_row_names_its_table_and_row(self):
+        """MissingRow 는 표와 행의 이름을 지닌다"""
+        missing = MissingRow("client_globals", "RANGE_CLASSES")
+        self.assertEqual((missing.table, missing.name), ("client_globals", "RANGE_CLASSES"))
+        self.assertIn("client_globals", str(missing))
+        self.assertIn("RANGE_CLASSES", str(missing))
 
 
 if __name__ == "__main__":
