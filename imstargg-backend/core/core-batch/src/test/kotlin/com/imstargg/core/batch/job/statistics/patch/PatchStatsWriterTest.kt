@@ -440,7 +440,24 @@ class PatchStatsWriterTest(
     }
 
     @Test
-    fun `deleteStaging 은 임시 체크포인트와 임시 줄만 지운다`() {
+    fun `deleteStagingCheckpoint 는 임시 체크포인트 줄만 지운다`() {
+        // given
+        val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+
+        // when & then: 진짜 체크포인트의 id 로 부르면 아무것도 지워지지 않는다
+        writer.deleteStagingCheckpoint(realCheckpoint.id!!)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)).isNotNull()
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)).isNotNull()
+
+        // when & then: 임시 체크포인트의 id 로 부르면 임시 줄만 없어진다
+        writer.deleteStagingCheckpoint(stagingCheckpoint.id!!)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)).isNotNull()
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)).isNull()
+    }
+
+    @Test
+    fun `deleteStaging 은 임시 체크포인트를 올리고 임시 줄만 지운다`() {
         // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
@@ -451,39 +468,66 @@ class PatchStatsWriterTest(
             update(stagingCheckpoint, 90L),
             listOf(count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0)),
         )
+        insertResultRow(stagingPatchId, "UNKNOWN_RANGE", 16000009L)
+        assertThat(resultStats(stagingPatchId)).hasSize(3)
         val realStatsBefore = resultStats()
         val realCheckpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()
 
         // when
-        writer.deleteStaging(resultTable, stagingPatchId, stagingCheckpoint.id!!)
+        writer.deleteStaging(resultTable, stagingPatchId, update(stagingCheckpoint, 0L, version = 1L))
 
         // then
         assertThat(resultStats(stagingPatchId)).isEmpty()
-        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)).isNull()
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)!!.version).isEqualTo(2L)
         assertThat(resultStats()).isEqualTo(realStatsBefore)
         assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()).isEqualTo(realCheckpointBefore)
     }
 
     @Test
-    fun `deleteStaging 은 체크포인트 id 가 없어도 임시 줄을 지운다`() {
+    fun `deleteStaging 은 임시 체크포인트의 수정 번호가 다르면 실패하고 임시 줄을 지우지 않는다`() {
+        // given
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        val stagingStatsBefore = resultStats(stagingPatchId)
+        val stagingCheckpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)!!.snapshot()
+
+        // when & then
+        assertThatThrownBy {
+            writer.deleteStaging(resultTable, stagingPatchId, update(stagingCheckpoint, 0L, version = 0L))
+        }.isInstanceOf(IllegalStateException::class.java)
+        assertThat(resultStats(stagingPatchId)).isEqualTo(stagingStatsBefore)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)!!.snapshot()).isEqualTo(stagingCheckpointBefore)
+    }
+
+    @Test
+    fun `deleteStaging 은 임시 체크포인트 줄이 없으면 실패하고 임시 줄을 지우지 않는다`() {
+        // given
+        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        writer.deleteStagingCheckpoint(stagingCheckpoint.id!!)
+        val stagingStatsBefore = resultStats(stagingPatchId)
+
+        // when & then
+        assertThatThrownBy {
+            writer.deleteStaging(resultTable, stagingPatchId, update(stagingCheckpoint, 0L, version = 1L))
+        }.isInstanceOf(IllegalStateException::class.java)
+        assertThat(resultStats(stagingPatchId)).isEqualTo(stagingStatsBefore).isNotEmpty()
+    }
+
+    @Test
+    fun `deleteStaging 은 임시 번호가 아닌 패치 번호를 받지 않는다`() {
         // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
-        val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
         writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
-        writer.add(
-            resultTable,
-            stagingPatchId,
-            update(stagingCheckpoint, 90L),
-            listOf(count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0)),
-        )
         val realStatsBefore = resultStats()
+        val realCheckpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()
 
-        // when
-        writer.deleteStaging(resultTable, stagingPatchId, stagingCheckpointId = null)
-
-        // then
-        assertThat(resultStats(stagingPatchId)).isEmpty()
+        // when & then
+        assertThatThrownBy {
+            writer.deleteStaging(resultTable, patchId, update(realCheckpoint, 100L, version = 1L))
+        }.isInstanceOf(IllegalArgumentException::class.java)
         assertThat(resultStats()).isEqualTo(realStatsBefore)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()).isEqualTo(realCheckpointBefore)
     }
 
     @Test

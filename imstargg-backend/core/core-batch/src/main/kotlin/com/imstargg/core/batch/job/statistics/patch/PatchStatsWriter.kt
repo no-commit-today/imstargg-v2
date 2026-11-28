@@ -150,30 +150,40 @@ class PatchStatsWriter(
     }
 
     /**
-     * 임시 체크포인트 줄(있으면)과 임시 통계 줄을 지운다. 체크포인트 줄부터 지운다.
+     * 임시 체크포인트 줄을 id 로 지운다. 임시 패치 번호(음수)의 줄만 지운다. 수정 번호를 보지 않는다.
      *
-     * 체크포인트 줄을 먼저 지우는 것은 같은 대상의 앞선 재집계가 겹쳐 돌고 있을 때, 그 실행이 다음 더하기나 교체에서
-     * 수정 번호 불일치로 실패하게 하려는 것이다. 통계 줄은 [deletePatch] 처럼 티어 구간마다 나눠 지우고, 끝에 구간 조건 없이
-     * 한 번 더 지워 구간 목록에 없는 값의 줄도 남기지 않는다. 중간에 죽어 줄이 남아도 다음 재집계가 시작할 때 다시 지운다.
-     * 그래서 체크포인트 줄이 없어도([stagingCheckpointId] 가 null) 통계 줄을 지운다.
+     * 지워진 줄 수를 확인하지 않는다. 이미 없으면 할 일이 없다. 겹쳐 돌던 앞선 재집계는 제 임시 체크포인트를 잃어
+     * 다음 지우기·더하기·교체에서 실패한다. 진짜 체크포인트의 id 가 잘못 넘어와도 지우지 않게 패치 번호 조건을 건다.
+     */
+    fun deleteStagingCheckpoint(stagingCheckpointId: Long) {
+        transactionTemplate.executeWithoutResult {
+            jdbcTemplate.update(DELETE_STAGING_CHECKPOINT_SQL, stagingCheckpointId)
+        }
+    }
+
+    /**
+     * 임시 통계 줄을 모두 지운다. 한 트랜잭션이고 첫 문장은 임시 체크포인트의 조건부 갱신이다(수정 번호가 1 오른다).
+     * 체크포인트가 고쳐지지 않으면(줄이 없거나 수정 번호가 다르면) 실패하고 통계 줄을 건드리지 않는다.
+     *
+     * 체크포인트 문장이 먼저인 것은 제 임시 체크포인트가 다른 재집계에게 지워지고 새로 만들어진 실행이, 그 재집계의
+     * 임시 통계 줄을 지우기 전에 실패하게 하려는 것이다. 체크포인트 없이 줄부터 지우면 남의 줄을 지우고도 그 실행을
+     * 실패시키지 못해, 그 실행이 모자란 줄을 진짜 줄과 바꾼다. 그래서 체크포인트 없이 통계 줄만 지우는 길을 두지 않는다.
+     *
+     * 통계 줄은 티어 구간마다 나눠 지우고, 끝에 구간 조건 없이 한 번 더 지워 구간 목록에 없는 값의 줄도 남기지 않는다.
+     * 진짜 통계 줄을 지우지 않게 임시 패치 번호만 받는다.
      */
     fun deleteStaging(
         table: PatchStatsTable,
         stagingPatchId: Long,
-        stagingCheckpointId: Long?,
+        checkpoint: StatsCheckpointUpdate,
     ) {
-        if (stagingCheckpointId != null) {
-            transactionTemplate.executeWithoutResult {
-                jdbcTemplate.update(DELETE_CHECKPOINT_SQL, stagingCheckpointId)
-            }
-        }
-        val sql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
-        StatsTierRange.entries.forEach { tierRange ->
-            transactionTemplate.executeWithoutResult {
+        require(StagingPatchId.isStaging(stagingPatchId)) { "임시 패치 번호가 아니다. stagingPatchId=$stagingPatchId" }
+        transactionTemplate.executeWithoutResult {
+            updateCheckpoint(checkpoint)
+            val sql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+            StatsTierRange.entries.forEach { tierRange ->
                 jdbcTemplate.update(sql, stagingPatchId, tierRange.name)
             }
-        }
-        transactionTemplate.executeWithoutResult {
             jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", stagingPatchId)
         }
     }
@@ -331,5 +341,7 @@ class PatchStatsWriter(
         private const val DELETE_CHECKPOINT_WITH_VERSION_SQL =
             "delete from stats_checkpoint where stats_checkpoint_id = ? and version = ?"
         private const val DELETE_CHECKPOINT_SQL = "delete from stats_checkpoint where stats_checkpoint_id = ?"
+        private const val DELETE_STAGING_CHECKPOINT_SQL =
+            "delete from stats_checkpoint where stats_checkpoint_id = ? and brawlstars_patch_id < 0"
     }
 }
