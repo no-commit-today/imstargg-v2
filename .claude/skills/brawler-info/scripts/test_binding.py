@@ -1,0 +1,207 @@
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+
+import binding
+import tables
+import texts
+from expression import Words
+from fixtures import write_tables
+
+UNIQUE_SENTENCE = "Adds <c00cc00><VALUE1>%</c> more damage.\\nAlso breaks walls."
+COVER_SENTENCE = "Throws <c00cc00><VALUE1></c> bags. Each has <c00cc00><VALUE2>%</c> health."
+UNIQUE_ID = 23000000
+COVER_ID = 23000001
+DOG_ID = 16000000
+WORDS = Words({
+    "roots": [{"word": "card", "row": "card", "evidence": ["s"]}],
+    "hops": [{"table": "cards", "word": "accessory", "column": "Skill", "to": "accessories", "evidence": ["s"]}],
+    "conversions": [{"word": "ticksasseconds", "operation": "divide", "by": 20, "evidence": []}],
+})
+
+
+def base_tables():
+    """A brawler (Dog) with a star power, a gadget whose accessory has a buddy row, an attack whose skill names two
+    projectiles in one cell, and a super; another brawler (Cat) has a card of its own."""
+    return {
+        "characters": [{"Name": "Dog", "Hitpoints": "3000"}, {"Name": "Cat", "Hitpoints": "2800"}],
+        "cards": [{"Name": "Dog_unique", "Target": "Dog", "MetaType": "4", "Value": "72", "TID": "TID_DOG_UNIQUE"},
+                  {"Name": "Dog_Cover", "Target": "Dog", "MetaType": "5", "Skill": "Dog_Cover", "Value": "1",
+                   "TID": "TID_DOG_COVER", "Buddies": "Dog_Gadget"},
+                  {"Name": "Dog_abi", "Target": "Dog", "MetaType": "2", "Skill": "Dog_Attack", "TID": "TID_DOG_ABI"},
+                  {"Name": "Dog_ulti", "Target": "Dog", "MetaType": "3", "Skill": "Dog_Super", "TID": "TID_DOG_ULTI"},
+                  {"Name": "Cat_abi", "Target": "Cat", "MetaType": "2", "Skill": "Cat_Attack", "TID": "TID_CAT_ABI"}],
+        "accessories": [{"Name": "Dog_Cover", "Cooldown": "320", "CustomValue1": "3", "CustomValue4": "40"},
+                        {"Name": "Other", "Cooldown": "200", "CustomValue1": "1", "CustomValue4": "1"}],
+        "skills": [{"Name": "Dog_Attack", "Projectiles": "Dog_Bullet;Dog_Bomb", "Damage": ""},
+                   {"Name": "Dog_Super", "Projectiles": "", "Damage": "1000"},
+                   {"Name": "Cat_Attack", "Projectiles": "", "Damage": "700"}],
+        "projectiles_logic": [{"Name": "Dog_Bullet", "Damage": "500"}, {"Name": "Dog_Bomb", "Damage": "800"}],
+        "area_effects_logic": [],
+        "status_effects_logic": [],
+        "traits": [],
+        "buddies": [{"Name": "Dog_Gadget", "Cooldown": "300"}],
+    }
+
+
+def base_texts():
+    return {"texts": {"TID_DOG_UNIQUE_DESC": UNIQUE_SENTENCE, "TID_DOG_COVER_DESC": COVER_SENTENCE}}
+
+
+def row(rows, table, name):
+    return next(item for item in rows[table] if item["Name"] == name)
+
+
+def meaning(**changes):
+    return {"target": UNIQUE_ID, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
+            "template": UNIQUE_SENTENCE, "gameVersion": "70.1", "value": 72, "evidence": ["s"], **changes}
+
+
+def manual(**changes):
+    return {"target": COVER_ID, "buffy": False, "part": "description.VALUE1", "value": 3, "gameVersion": "70.1",
+            "template": COVER_SENTENCE, "column": None,
+            "evidence": {"source": "게임 화면", "date": "2026-11-28", "note": "시험용"}, **changes}
+
+
+class BindingTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folders = 0
+        self.before = self.data()
+
+    def data(self, edit=None, edit_texts=None):
+        """Tables and texts of the base data, after edit(table rows) and edit_texts(texts) change a copy of it."""
+        rows, sentences = copy.deepcopy(base_tables()), copy.deepcopy(base_texts())
+        if edit is not None:
+            edit(rows)
+        if edit_texts is not None:
+            edit_texts(sentences)
+        self.folders += 1
+        folder = Path(self.tmp.name) / f"data{self.folders}"
+        write_tables(folder, rows, sentences)
+        return tables.load(folder), texts.load(folder)
+
+    def card(self, data, name):
+        return data[0].table("cards").row(name)
+
+    def resolve_meaning(self, entry, data, card="Dog_unique"):
+        return binding.resolve_meaning(entry, self.card(data, card), None, data[0], data[1], WORDS)
+
+    def resolve_manual(self, entry, now, then):
+        return binding.resolve_manual(entry, now[0], now[1], then[0], then[1])
+
+    def test_a_meaning_whose_template_and_value_stay_is_seen(self):
+        """틀이 같고 식의 값이 그대로면 seen 이다"""
+        self.assertEqual(self.resolve_meaning(meaning(), self.before), (72, "seen", None, []))
+        self.assertEqual(binding.template(self.before[1], "TID_DOG_UNIQUE_DESC"), UNIQUE_SENTENCE)
+        self.assertIsNone(binding.template(self.before[1], "TID_NOWHERE"))
+
+    def test_a_meaning_whose_value_changes_gives_the_new_value_as_computed_with_the_change(self):
+        """틀이 같고 식의 값이 바뀌면 새 값이 computed 로 나오고 전 → 후가 적힌다"""
+        after = self.data(lambda rows: row(rows, "cards", "Dog_unique").update(Value="75"))
+        self.assertEqual(self.resolve_meaning(meaning(), after), (75, "computed", None, ["card.value 72 → 75"]))
+
+    def test_a_meaning_is_not_used_when_the_template_differs(self):
+        """틀이 다르면 뜻 줄을 쓰지 않는다"""
+        after = self.data(edit_texts=lambda sentences: sentences["texts"].update(
+            TID_DOG_UNIQUE_DESC="Adds <c00cc00><VALUE1>%</c> more damage."))
+        value, basis, unbound, changes = self.resolve_meaning(meaning(), after)
+        self.assertEqual((value, basis, changes), (None, "unknown", []))
+        self.assertIn("TID_DOG_UNIQUE_DESC", unbound)
+        gone = self.data(edit_texts=lambda sentences: sentences["texts"].pop("TID_DOG_UNIQUE_DESC"))
+        self.assertEqual(self.resolve_meaning(meaning(), gone)[:2], (None, "unknown"))
+
+    def test_a_meaning_whose_expression_has_a_word_without_evidence_is_unknown(self):
+        """뜻 줄의 식에 근거 없는 낱말이 있으면 unknown 이다"""
+        entry = meaning(target=COVER_ID, template=COVER_SENTENCE, expression="card.accessory.cooldown.ticksAsSeconds",
+                        value=16)
+        self.assertEqual(self.resolve_meaning(entry, self.before, "Dog_Cover"), (16, "unknown", None, []))
+        entry = meaning(expression="card.nowhere")
+        self.assertEqual(self.resolve_meaning(entry, self.before), (None, "unknown", None, []))
+        entry = meaning(target=COVER_ID, template=COVER_SENTENCE, expression="card.accessory.customValue1", value=3)
+        self.assertEqual(self.resolve_meaning(entry, self.before, "Dog_Cover"), (3, "seen", None, []))
+
+    def test_a_manual_value_whose_linked_rows_stay_is_used(self):
+        """이어진 행이 그대로면 수동 값을 쓴다"""
+        now = self.data(lambda rows: (row(rows, "cards", "Dog_unique").update(Value="75"),
+                                      row(rows, "accessories", "Other").update(Cooldown="999"),
+                                      row(rows, "skills", "Cat_Attack").update(Damage="1")))
+        self.assertEqual(self.resolve_manual(manual(), now, self.before), (3, "seen", None, []))
+        self.assertEqual(self.resolve_manual(manual(), self.before, self.before), (3, "seen", None, []))
+        self.assertEqual([(item.table, item.name) for item in binding.linked_rows(self.card(now, "Dog_Cover"), now[0])],
+                         [("cards", "Dog_Cover"), ("accessories", "Dog_Cover"), ("buddies", "Dog_Gadget")])
+
+    def test_a_manual_value_is_not_used_when_the_template_differs(self):
+        """틀이 다르면 수동 값을 쓰지 않는다"""
+        now = self.data(edit_texts=lambda sentences: sentences["texts"].update(
+            TID_DOG_COVER_DESC="Throws <c00cc00><!card.accessory.customValue1></c> bags."))
+        value, basis, unbound, changes = self.resolve_manual(manual(), now, self.before)
+        self.assertEqual((value, basis, changes), (None, "unknown", []))
+        self.assertIn("TID_DOG_COVER_DESC", unbound)
+
+    def test_a_change_in_a_cell_of_a_linked_row_unbinds_the_value_and_names_the_column_and_both_values(self):
+        """이어진 행의 칸 하나가 바뀌면 풀리고 그 열과 전·후 값이 적힌다"""
+        now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(Cooldown="340"))
+        value, basis, unbound, changes = self.resolve_manual(manual(), now, self.before)
+        self.assertEqual((value, basis, changes), (None, "unknown", ["accessories.Cooldown 320 → 340"]))
+        self.assertIsNotNone(unbound)
+        now = self.data(lambda rows: row(rows, "projectiles_logic", "Dog_Bomb").update(Damage="900"))
+        entry = manual(target=DOG_ID, template=None, part="attack.figures.TID_STAT_DAMAGE", value=500)
+        value, basis, unbound, changes = self.resolve_manual(entry, now, self.before)
+        self.assertEqual((value, basis, changes), (None, "unknown", ["projectiles_logic.Damage 800 → 900"]))
+        self.assertIsNotNone(unbound)
+        now = self.data(lambda rows: rows["buddies"].clear())
+        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["buddies[Dog_Gadget] 없어짐"])
+        now = self.data(lambda rows: rows["traits"].append({"Name": "Dog_Bomb_Trait"}))
+        self.assertEqual(self.resolve_manual(entry, now, self.before), (500, "seen", None, []))
+        now = self.data(lambda rows: (rows["traits"].append({"Name": "Dog_Bomb_Trait"}),
+                                      row(rows, "projectiles_logic", "Dog_Bomb").update(Trait="Dog_Bomb_Trait")))
+        self.assertEqual(self.resolve_manual(entry, now, self.before)[3],
+                         ["projectiles_logic.Trait 없음 → Dog_Bomb_Trait", "traits[Dog_Bomb_Trait] 생김"])
+        now = self.data(lambda rows: row(rows, "skills", "Dog_Super").update(Projectiles="Dog_Bullet"))
+        self.assertEqual(self.resolve_manual(entry, now, self.before)[3], ["skills.Projectiles 빈칸 → Dog_Bullet"])
+
+    def test_a_change_in_the_brawler_row_only_does_not_unbind(self):
+        """브롤러 행만 바뀌면 풀리지 않는다"""
+        now = self.data(lambda rows: row(rows, "characters", "Dog").update(Hitpoints="3300"))
+        entry = manual(target=DOG_ID, template=None, part="attack.figures.TID_STAT_DAMAGE", value=500)
+        self.assertEqual(self.resolve_manual(entry, now, self.before), (500, "seen", None, []))
+        self.assertEqual(self.resolve_manual(manual(), now, self.before), (3, "seen", None, []))
+
+    def test_a_column_added_empty_does_not_count_as_a_difference(self):
+        """빈 채로 더해진 열은 다른 것으로 치지 않는다"""
+        now = self.data(lambda rows: row(rows, "accessories", "Other").update(Range="9"))
+        self.assertEqual(self.resolve_manual(manual(), now, self.before), (3, "seen", None, []))
+        now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(Range="9"))
+        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["accessories.Range 없음 → 9"])
+
+        def drop(rows):
+            for item in rows["accessories"]:
+                del item["CustomValue4"]
+        now = self.data(drop)
+        self.assertEqual(self.resolve_manual(manual(), now, self.before)[3], ["accessories.CustomValue4 40 → 없음"])
+
+    def test_a_value_that_names_its_column_is_unbound_only_when_that_cell_changes(self):
+        """읽는 열을 적은 값은 그 칸이 바뀔 때만 풀린다"""
+        entry = manual(column="accessories.Cooldown", part="cooldown", value=16)
+        now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(CustomValue1="4"))
+        self.assertEqual(self.resolve_manual(entry, now, self.before), (16, "seen", None, []))
+        now = self.data(lambda rows: row(rows, "accessories", "Dog_Cover").update(Cooldown="340"))
+        value, basis, unbound, changes = self.resolve_manual(entry, now, self.before)
+        self.assertEqual((value, basis, changes), (None, "unknown", ["accessories.Cooldown 320 → 340"]))
+        self.assertIsNotNone(unbound)
+        value, basis, unbound, changes = self.resolve_manual(manual(column="traits.Value"), self.before, self.before)
+        self.assertEqual((value, basis, changes), (None, "unknown", []))
+        self.assertIn("traits", unbound)
+
+    def test_a_value_without_the_data_of_its_version_is_unbound_with_the_reason(self):
+        """적을 때의 데이터가 없으면 풀리고 이유가 적힌다"""
+        value, basis, unbound, changes = binding.resolve_manual(manual(), *self.before, None, None)
+        self.assertEqual((value, basis, changes), (None, "unknown", []))
+        self.assertIn("70.1", unbound)
+
+
+if __name__ == "__main__":
+    unittest.main()

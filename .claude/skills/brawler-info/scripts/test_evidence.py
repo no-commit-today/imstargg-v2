@@ -40,7 +40,7 @@ class EvidenceTest(unittest.TestCase):
     def test_the_evidence_of_the_committed_rule_files_is_all_in_the_screens(self):
         """커밋된 규칙 파일의 근거는 모두 screens.json 에 있다"""
         screens = evidence.load_screens(REFERENCES / "screens.json")
-        for name in ("words.json", "figures.json"):
+        for name in ("words.json", "figures.json", "meanings.json"):
             with self.subTest(name):
                 with open(REFERENCES / name, encoding="utf-8") as file:
                     rules = json.load(file)

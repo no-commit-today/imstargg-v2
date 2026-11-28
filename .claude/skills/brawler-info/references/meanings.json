@@ -1,0 +1,6 @@
+[
+  {"target": 23000345, "buffy": false, "placeholder": "VALUE1", "expression": "card.value", "template": "Supply Drop now includes a bomb that adds <c00cc00><VALUE1>%</c> more damage to the drop and also allows it to destroy walls.", "gameVersion": "70.648", "value": 72, "evidence": ["ruffs-air-superiority"]},
+  {"target": 23000860, "buffy": false, "placeholder": "VALUE1", "expression": "card.value", "template": "Ruffs' Super deals <c00cc00><VALUE1>%</c> more damage and his power-up fully charges a Hypercharge.", "gameVersion": "70.648", "value": 25, "evidence": ["ruffs-hypercharge"]},
+  {"target": 23000347, "buffy": false, "placeholder": "VALUE1", "expression": "card.accessory.customvalue1", "template": "Ruffs throws down <c00cc00><VALUE1></c> sandbags as cover. Each one has <c00cc00><VALUE2>%</c> of Ruffs' max health.", "gameVersion": "70.648", "value": 3, "evidence": ["ruffs-cover-count"]},
+  {"target": 23000347, "buffy": false, "placeholder": "VALUE2", "expression": "card.accessory.customvalue4", "template": "Ruffs throws down <c00cc00><VALUE1></c> sandbags as cover. Each one has <c00cc00><VALUE2>%</c> of Ruffs' max health.", "gameVersion": "70.648", "value": 40, "evidence": ["ruffs-cover-health"]}
+]
