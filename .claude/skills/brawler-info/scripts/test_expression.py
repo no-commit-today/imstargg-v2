@@ -112,8 +112,8 @@ class ExpressionTest(unittest.TestCase):
 
     def test_a_word_without_a_rule_leaves_no_value_and_the_reason_names_it(self):
         """규칙이 없는 낱말은 값 없이 unknown 이고 이유에 그 낱말이 적힌다"""
-        for expression, word in [("card.accessory.skill.damage.scaleStatToLevel", "scalestattolevel"),
-                                 ("card.character.maxHealth", "character"),
+        for expression, word in [("card.accessory.skill.damage.scaleWeaponDamageLevel", "scaleweapondamagelevel"),
+                                 ("card.pet.maxHealth", "pet"),
                                  ("player.damage", "player")]:
             with self.subTest(expression):
                 outcome = evaluate(expression, self.card, None, self.tables, self.words)

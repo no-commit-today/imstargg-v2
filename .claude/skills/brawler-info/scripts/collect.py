@@ -82,6 +82,15 @@ def entry_data(data, commit):
     return find
 
 
+def read_source(version, commit, data, rules):
+    """What a document is built from: the data folder of the version, the rules read from the rule files, and the
+    data of another version for a manual value written at it."""
+    return Source(tables=tables.load(data), texts=texts.load(data), words=rules["words.json"],
+                  figure_rules=rules["figures.json"], meanings=rules["meanings.json"],
+                  manual_values=rules["manual-values.json"], screens=rules["screens.json"], game_version=version,
+                  entry_data=entry_data(data, commit))
+
+
 def chosen(brawlers, brawler_ids):
     if brawler_ids is None:
         return brawlers
@@ -105,10 +114,7 @@ def collect(version, commit, data, references, brawler_ids, fetch):
         raise Stop(2, error.reason) from error
     selected = chosen(brawlers, brawler_ids)
     try:
-        source = Source(tables=tables.load(data), texts=texts.load(data), words=rules["words.json"],
-                        figure_rules=rules["figures.json"], meanings=rules["meanings.json"],
-                        manual_values=rules["manual-values.json"], screens=rules["screens.json"],
-                        game_version=version, entry_data=entry_data(data, commit))
+        source = read_source(version, commit, data, rules)
         documents, notes = [], []
         for brawler in selected:
             built, found = build(brawler, source)
