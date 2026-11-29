@@ -65,6 +65,10 @@ jobs:
     schedule: "30 0 * * *" # 09:30 KST
     args:
       - "java -jar /app/application.jar --job.name=brawlerSyncJob"
+  - name: game-version-alert
+    schedule: "40 0 * * *" # 09:40 KST
+    args:
+      - "java -jar /app/application.jar --job.name=gameVersionAlertJob window=$(($(date +%s)/86400))"
   - name: ranking-collect
     schedule: "*/30 * * * *" # 매 30분
     args:
