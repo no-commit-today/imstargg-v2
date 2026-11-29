@@ -124,7 +124,7 @@ class ComposeTest(unittest.TestCase):
     def stored(self):
         return {item["brawlStarsId"]: item for item in self.manifest["items"]}
 
-    def test_each_kind_goes_to_its_path_and_into_the_manifest(self):
+    def test_each_item_type_goes_to_its_path_and_into_the_manifest(self):
         report = self.compose([GADGET, STAR_POWER, HYPER_CHARGE])
         expected = {23000001: ("gadgetBuffyState", "GADGET_BUFFY_STATE", "gadget/buffy/23000001.webp",
                                "buddy_gadget_icon", "icon_item_a_1"),
@@ -166,7 +166,7 @@ class ComposeTest(unittest.TestCase):
                            Path(entry["b"]).relative_to(self.out).as_posix()) for entry in compare],
                          [("review/base/gadget/23000001.webp", "review/current/gadget/23000001.webp")])
 
-    def test_difference_over_the_limit_is_held(self):
+    def test_diff_over_the_threshold_is_held(self):
         report = self.compose([GADGET, STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD + 1}))
         self.assertTrue((self.out / "held/starpower/buffy/23000002.webp").is_file())
         self.assertFalse((self.out / "starpower/buffy/23000002.webp").exists())
@@ -182,7 +182,7 @@ class ComposeTest(unittest.TestCase):
                                  "held/starpower/buffy/23000002.webp"])
         self.assertEqual(report["made"], {"gadget": 1, "starPower": 0, "hyperCharge": 0})
 
-    def test_difference_at_the_limit_is_not_held(self):
+    def test_diff_at_the_threshold_is_not_held(self):
         self.compose([STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD}))
         self.assertEqual(set(self.stored()), {23000002})
 
@@ -366,6 +366,13 @@ class MainTest(unittest.TestCase):
         self.assertEqual([path.name for path in out.iterdir()], ["keep.txt"])
         self.assertEqual(list(self.assets.iterdir()), [])
         self.environment.assert_not_called()
+
+    def test_an_unexpected_error_ends_with_exit_code_2_and_no_out_folder(self):
+        self.environment.side_effect = RuntimeError("boom")
+        code, stderr = self.main("--out", str(self.root / "out"))
+        self.assertEqual(code, 2)
+        self.assertIn("RuntimeError: boom", stderr)
+        self.assertFalse((self.root / "out").exists())
 
     def test_a_missing_data_file_stops_with_the_download_command(self):
         self.environment.side_effect, self.environment.return_value = None, {}

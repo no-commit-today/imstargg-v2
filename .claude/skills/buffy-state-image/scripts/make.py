@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 from http.client import HTTPException
 from pathlib import Path
 from typing import NamedTuple
@@ -500,6 +501,9 @@ def main(argv=None) -> int:
     except (CannotRun, registered.RegisteredUnavailable, DecodeError, OSError, ValueError,
             subprocess.SubprocessError) as error:
         print(f"Cannot run: {error}", file=sys.stderr)
+        return 2
+    except Exception:  # an unexpected failure is not "output written, some items held" (exit code 1)
+        traceback.print_exc()
         return 2
 
 
