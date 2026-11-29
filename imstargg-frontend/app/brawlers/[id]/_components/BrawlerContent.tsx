@@ -15,13 +15,13 @@ type Props = {
   info: BrawlerInfo | null;
 };
 
-export function BrawlerContent({ initialDetail, initialOwnership }: Props) {
+export function BrawlerContent({ initialDetail, initialOwnership, info }: Props) {
   const { data: detail = initialDetail } = useBrawler(initialDetail.brawler.id, {
     initialData: initialDetail,
   });
   return (
     <section className="py-6 space-y-5">
-      <BrawlerHero brawler={detail.brawler} />
+      <BrawlerHero brawler={detail.brawler} info={info} />
       <Tabs defaultValue="overview" className="w-full">
         <TabsList
           variant="line"
