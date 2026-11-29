@@ -211,6 +211,22 @@ class ExpressionTest(unittest.TestCase):
         other_table["hops"].append({**RULES["hops"][0], "table": "buddies"})
         self.assertIn(("buddies", "accessory"), Words(other_table).hops)
 
+    def test_a_conversion_whose_by_is_not_a_number_other_than_zero_stops_the_load(self):
+        """변환의 by 가 0 이 아닌 수가 아니면 ValueError 다"""
+        for operation in ("divide", "multiply"):
+            for by in ("20", 0, True, None):
+                with self.subTest(operation=operation, by=by):
+                    with self.assertRaises(ValueError) as caught:
+                        self.rules_with(conversions=[{"word": "change", "operation": operation, "by": by,
+                                                      "evidence": ["s"]}])
+                    self.assertIn("change", str(caught.exception))
+                    self.assertIn("by", str(caught.exception))
+            for by in (20, 0.5, -2):
+                with self.subTest(operation=operation, by=by):
+                    words = self.rules_with(conversions=[{"word": "change", "operation": operation, "by": by,
+                                                          "evidence": ["s"]}])
+                    self.assertEqual(words.conversions["change"]["by"], by)
+
     def test_a_rule_whose_evidence_is_not_a_list_of_ids_stops_the_load(self):
         """낱말 규칙의 근거가 id 의 목록이 아니면 받지 않는다"""
         for key in RULES:

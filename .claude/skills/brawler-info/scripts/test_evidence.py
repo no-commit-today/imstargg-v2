@@ -114,10 +114,19 @@ class EvidenceTest(unittest.TestCase):
         rules = FigureRules({"health": {"evidence": {"base": ["typo"], "buffy": []}}})
         words = Words({"roots": [{"word": "card", "row": "card", "evidence": ["typo"]}]})
         reasons = evidence.unused_evidence(words, rules, [], {GUS}, screens, full=True)
-        self.assertEqual(reasons, ["words.json: 규칙 roots card 의 근거 typo 는 그 화면의 대상(16009999)이 만든 문서에 "
-                                   "없다", "figures.json: 규칙 health 의 근거 typo 는 그 화면의 대상(16009999)이 만든 "
-                                   "문서에 없다"])
+        either = "대상 id 를 잘못 적었거나, 등록됐지만 게임 데이터에 없어 문서에서 빠졌다"
+        self.assertEqual(reasons, [f"words.json: 규칙 roots card 의 근거 typo 는 그 화면의 대상(16009999)이 만든 문서에 "
+                                   f"없다. {either}", f"figures.json: 규칙 health 의 근거 typo 는 그 화면의 "
+                                   f"대상(16009999)이 만든 문서에 없다. {either}"])
         self.assertEqual(evidence.unused_evidence(words, rules, [], {GUS}, screens, full=False), [])
+        left_out = "등록됐지만 게임 데이터에 없어 문서에서 빠졌다"
+        for type_ in ("missingBrawler", "missingItem"):
+            with self.subTest(type_):
+                notes = [Note(type_, 16009999, "", {"reason": "No row"})]
+                reasons = evidence.unused_evidence(words, rules, notes, {GUS}, screens, full=True)
+                self.assertEqual(reasons, [f"words.json: 규칙 roots card 의 근거 typo 는 그 화면의 대상(16009999)이 만든 "
+                                           f"문서에 없다. {left_out}", f"figures.json: 규칙 health 의 근거 typo 는 그 "
+                                           f"화면의 대상(16009999)이 만든 문서에 없다. {left_out}"])
 
     def test_a_rule_whose_record_is_of_a_place_that_did_not_use_it_is_a_reason(self):
         """규칙이 든 기록의 자리가 그 규칙(단계 규칙은 단계 번호와 자리까지)을 쓰지 않았으면 이유가 된다"""

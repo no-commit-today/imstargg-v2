@@ -6,6 +6,11 @@ from binding import meaning_place
 
 # The keys the code reads from a screen record.
 SCREEN_KEYS = ("id", "target", "part", "value", "buffy", "gameVersion")
+# The notes of a registered brawler or item that the game data lacks; such a target is left out of the documents.
+LEFT_OUT = ("missingBrawler", "missingItem")
+# Why the target of a cited record is in no document: left out (a note says so), else either cause.
+LEFT_OUT_REASON = "등록됐지만 게임 데이터에 없어 문서에서 빠졌다"
+EITHER_REASON = f"대상 id 를 잘못 적었거나, {LEFT_OUT_REASON}"
 # The hyper charge percents are read in the base state only and have no buffy part, so a screen of the buffy state
 # is written at these parts with buffy true.
 PARTS_OF_EITHER_STATE = ("speedPercent", "damagePercent", "shieldPercent")
@@ -125,8 +130,11 @@ def unused_evidence(words, figure_rules, notes, targets, screens, full):
     """Why a record a word rule or figure rule cites is not of a place that used that rule. The place is read from the
     basis notes of this run: a word rule must be among the words its expression used, a figure rule must be the rule
     of the figure (with the class number and position of a class rule). A record whose target is in no document of
-    this run (targets) is a reason on a full run, and is not compared on a narrowed one."""
+    this run (targets) is a reason on a full run, and is not compared on a narrowed one; the reason says the target
+    was left out when a note says the game data lacks it, else that the id is wrong or the target was left out (the
+    items of a brawler the game data lacks have no note of their own)."""
     bases = {(note.target, note.part): note.detail for note in notes if note.type == "basis"}
+    left_out = {note.target for note in notes if note.type in LEFT_OUT}
     reasons = []
 
     def compare(name, label, ids, used):
@@ -136,8 +144,9 @@ def unused_evidence(words, figure_rules, notes, targets, screens, full):
                 continue
             if record["target"] not in targets:
                 if full:
+                    why = LEFT_OUT_REASON if record["target"] in left_out else EITHER_REASON
                     reasons.append(f"{name}: 규칙 {label} 의 근거 {id} 는 그 화면의 대상({record['target']})이 만든 "
-                                   f"문서에 없다")
+                                   f"문서에 없다. {why}")
                 continue
             detail = bases.get((record["target"], record.get("part")))
             if detail is None or not used(detail):

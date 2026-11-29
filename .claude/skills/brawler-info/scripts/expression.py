@@ -10,8 +10,8 @@ OPERATIONS = ("level", "divide", "multiply", "absolute", "negate")
 LEVEL_FACTOR = 2
 NUMBER = re.compile(r"-?\d+(\.\d+)?")
 WORD = re.compile(r"(?P<word>[^\[\]]+)(\[(?P<inside>[^\[\]]*)\])?")
-# The keys the code reads from a line of each group; "to" of a named root and "by" of a divide or multiply are checked
-# with the row and the operation.
+# The keys the code reads from a line of each group; "to" of a named root and "by" of a divide or multiply (a number
+# other than 0) are checked with the row and the operation.
 RULE_KEYS = {"roots": ("word", "row", "evidence"), "hops": ("table", "word", "column", "to", "evidence"),
              "aliases": ("table", "word", "column", "evidence"), "conversions": ("word", "operation", "evidence")}
 
@@ -29,6 +29,10 @@ class Outcome:
     basis: str
     words: list[WordUse] = field(default_factory=list)
     reason: str | None = None
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def evidence_of(group, rule):
@@ -77,8 +81,13 @@ class Words:
         for conversion in rules.get("conversions", []):
             if conversion["operation"] not in OPERATIONS:
                 raise ValueError(f"Conversion {conversion['word']} has an unknown operation {conversion['operation']}")
-            if conversion["operation"] in ("divide", "multiply") and "by" not in conversion:
-                raise ValueError(f"Conversion {conversion['word']} lacks the number it {conversion['operation']}s by")
+            if conversion["operation"] in ("divide", "multiply"):
+                if "by" not in conversion:
+                    raise ValueError(f"Conversion {conversion['word']} lacks the number it "
+                                     f"{conversion['operation']}s by")
+                if not is_number(conversion["by"]) or conversion["by"] == 0:
+                    raise ValueError(f"Conversion {conversion['word']} has by {json.dumps(conversion['by'])}, not a "
+                                     f"number other than 0")
             self.conversions[conversion["word"].lower()] = conversion
 
 

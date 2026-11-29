@@ -238,7 +238,8 @@ class CollectTest(unittest.TestCase):
         code, _, stderr = self.run_collect()
         self.assertEqual((code, stderr), (0, ""))
         self.assertIn({"screen": "dog-cover-buffy", "target": DOG_COVER, "part": "buffy.description.buddy.value",
-                       "seen": 4, "computed": None, "gameVersion": VERSION, "rule": None, "class": None,
+                       "seen": 4, "computed": None, "gameVersion": VERSION, "of": "placeholder", "rule": None,
+                       "class": None,
                        "position": None, "words": [], "expression": "buddy.value",
                        "reason": "No root rule for word buddy"},
                       self.read("report.json")["screens"]["unfilled"])
@@ -388,9 +389,26 @@ class CollectTest(unittest.TestCase):
         self.write_references(edit)
         code, stdout, stderr = self.run_collect()
         self.assertEqual((code, stdout), (2, ""))
-        self.assertEqual(stderr, "figures.json: 규칙 health 의 근거 typo 는 그 화면의 대상(16000099)이 만든 문서에 없다\n")
+        self.assertEqual(stderr, "figures.json: 규칙 health 의 근거 typo 는 그 화면의 대상(16000099)이 만든 문서에 없다. "
+                                 "대상 id 를 잘못 적었거나, 등록됐지만 게임 데이터에 없어 문서에서 빠졌다\n")
         self.assertFalse(self.out.exists())
         self.assertEqual(self.run_collect(brawler_ids=[DOG])[0], 0)
+
+    def test_evidence_whose_target_the_game_data_lacks_says_so_in_the_reason(self):
+        """근거 화면의 대상이 게임 데이터에 없어 문서에서 빠졌으면 이유에 그렇게 적는다"""
+        gone = 23000099
+        answers = responses()
+        answers[f"{LIST}/{DOG}"]["items"]["gadgets"].append({"id": gone, "name": {"en": "GONE"}})
+
+        def edit(files):
+            files["screens.json"].append(screen("dog-gone-cooldown", gone, "cooldown", 12))
+            files["figures.json"]["cooldown:accessory"]["evidence"]["base"].append("dog-gone-cooldown")
+        self.write_references(edit)
+        code, stdout, stderr = self.run_collect(fetch=make_fetch(answers))
+        self.assertEqual((code, stdout), (2, ""))
+        self.assertEqual(stderr, "figures.json: 규칙 cooldown:accessory 의 근거 dog-gone-cooldown 는 그 화면의 "
+                                 "대상(23000099)이 만든 문서에 없다. 등록됐지만 게임 데이터에 없어 문서에서 빠졌다\n")
+        self.assertFalse(self.out.exists())
 
     def test_a_meaning_line_of_an_attack_card_cites_a_record_of_the_attack_description_of_the_brawler(self):
         """일반 공격 카드의 뜻 줄은 브롤러의 attack.description 자리의 화면 기록을 든다"""

@@ -201,10 +201,10 @@ def compared(value):
 
 
 def evidence_place(detail):
-    """Where the evidence of a place is written: the figure rule of a figure (with the class number and position of a
-    class rule), or the words an expression used."""
-    return {"rule": detail.get("rule"), "class": detail.get("class"), "position": detail.get("position"),
-            "words": detail.get("words", [])}
+    """Where the evidence of a place is written: whether the place is a figure or a placeholder, the figure rule of a
+    figure (with the class number and position of a class rule), or the words an expression used."""
+    return {"of": detail.get("of"), "rule": detail.get("rule"), "class": detail.get("class"),
+            "position": detail.get("position"), "words": detail.get("words", [])}
 
 
 def screens(notes, documents, records, full):
@@ -372,12 +372,14 @@ def word_text(word):
 
 def where_to_write(entry):
     """The rule file and the rule a screen record's evidence goes to: the figure rule (with classes.<number>.<position>
-    of a class rule), the words of the expression that lack evidence, a word rule to add to words.json when the
-    expression stopped where no rule or no cell was (with the reason), or the meaning lines and manual values of a
-    VALUE or name placeholder."""
+    of a class rule), the manual values of a figure no rule reads (a meaning line fills a placeholder only), the words
+    of the expression that lack evidence, a word rule to add to words.json when the expression stopped where no rule
+    or no cell was (with the reason), or the meaning lines and manual values of a VALUE or name placeholder."""
     if entry["rule"] is not None:
         place = f" classes.{entry['class']}.{entry['position']}" if entry["class"] is not None else ""
         return f"figures.json {entry['rule']}{place}"
+    if entry["of"] == "figure":
+        return "manual-values.json"
     lacking_words = [word for word in entry["words"] if word["type"] != "column" and not word["evidence"]]
     if lacking_words:
         return "words.json " + ", ".join(map(word_text, lacking_words))

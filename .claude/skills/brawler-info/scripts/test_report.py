@@ -281,26 +281,29 @@ class ReportTest(unittest.TestCase):
         built = self.build(notes, screens=records)
         screens = built["screens"]
         words = [CARD, ACCESSORY, COOLDOWN]
-        no_rule = {"rule": None, "class": None, "position": None, "words": [], "expression": None, "reason": None}
-        held = {"words": words, "expression": "card.accessory.cooldown", "reason": "No evidence"}
+        no_rule = {"of": None, "rule": None, "class": None, "position": None, "words": [], "expression": None,
+                   "reason": None}
+        held = {"of": "placeholder", "words": words, "expression": "card.accessory.cooldown", "reason": "No evidence"}
         self.assertEqual(screens["candidates"], [
             {"screen": "a", "target": DOG_GADGET, "part": cooldown, "seen": 12, "computed": 12, "gameVersion": "69.9",
              **no_rule, **held},
             {"screen": "d", "target": DOG, "part": "health", "seen": 6000, "computed": 6000, "gameVersion": VERSION,
-             **no_rule, "rule": "health"},
+             **no_rule, "of": "figure", "rule": "health"},
             {"screen": "e", "target": DOG, "part": "movementSpeed", "seen": "보통", "computed": "보통",
-             "gameVersion": VERSION, **no_rule, "rule": "class:movementSpeed", "class": 2, "position": "between"}])
+             "gameVersion": VERSION, **no_rule, "of": "figure", "rule": "class:movementSpeed", "class": 2,
+             "position": "between"}])
         self.assertEqual(screens["unfilled"], [
             {"screen": "b", "target": CAT_GADGET, "part": cooldown, "seen": 15, "computed": 16, "gameVersion": VERSION,
              **no_rule, **held},
             {"screen": "c", "target": DOG, "part": "attack.figures.TID_STAT_HEAL", "seen": 1600, "computed": None,
-             "gameVersion": VERSION, **no_rule},
+             "gameVersion": VERSION, **no_rule, "of": "figure"},
             {"screen": "f", "target": CAT, "part": "movementSpeed", "seen": "보통", "computed": "빠름",
-             "gameVersion": VERSION, **no_rule, "rule": "class:movementSpeed", "class": 3, "position": "baseline"},
+             "gameVersion": VERSION, **no_rule, "of": "figure", "rule": "class:movementSpeed", "class": 3,
+             "position": "baseline"},
             {"screen": "g", "target": DOG, "part": "speedPercent", "seen": 20, "computed": None,
              "gameVersion": VERSION, **no_rule},
             {"screen": "h", "target": CAT_GADGET, "part": "description.card.x", "seen": 3, "computed": None,
-             "gameVersion": VERSION, **no_rule, "words": [CARD], "expression": "card.x",
+             "gameVersion": VERSION, **no_rule, "of": "placeholder", "words": [CARD], "expression": "card.x",
              "reason": "No rule for word x at cards"}])
         markdown = report.markdown(built)
         self.assertIn("| 기록 | 대상 | 자리 | 화면 | 계산값 | 버전 | 근거를 적을 곳 |", markdown)
@@ -309,12 +312,41 @@ class ReportTest(unittest.TestCase):
         self.assertIn("| d | 16000000 개 | health | 6000 | 6000 | 70.1 | figures.json health |", markdown)
         self.assertIn("| b | 23000020 할퀴기 | description.card.accessory.cooldown | 15 | 16 | 70.1 | "
                       "words.json cards.accessory (hop) |", markdown)
-        self.assertIn("| c | 16000000 개 | attack.figures.TID_STAT_HEAL | 1600 | ? | 70.1 | "
-                      "meanings.json·manual-values.json |", markdown)
+        self.assertIn("| c | 16000000 개 | attack.figures.TID_STAT_HEAL | 1600 | ? | 70.1 | manual-values.json |",
+                      markdown)
+        self.assertIn("| g | 16000000 개 | speedPercent | 20 | ? | 70.1 | meanings.json·manual-values.json |",
+                      markdown)
         self.assertIn("| h | 23000020 할퀴기 | description.card.x | 3 | ? | 70.1 | "
                       "words.json 에 규칙을 더한다: No rule for word x at cards |", markdown)
         self.assertIn("| a | 23000010 숨기 | description.card.accessory.cooldown | 12 | 12 | 69.9 | "
                       "words.json cards.accessory (hop) |", markdown)
+
+    def test_the_evidence_of_a_figure_place_no_rule_reads_goes_to_manual_values(self):
+        """읽는 규칙이 없는 수치 자리의 근거를 적을 곳은 manual-values.json 이다"""
+        hyper_charge = 23000012
+        notes = [screen_note("screenUnfilled", "heal", DOG, "attack.figures.TID_STAT_HEAL", 1600, None),
+                 screen_note("screenUnfilled", "time", hyper_charge, "duration", 5, None),
+                 screen_note("screenUnfilled", "value", DOG_STAR, "description.VALUE1", 30, None),
+                 screen_note("screenUnfilled", "name", DOG_STAR, "description.time", 3, None),
+                 basis(DOG, "attack.figures.TID_STAT_HEAL", "figure", "attack", "unknown"),
+                 basis(hyper_charge, "duration", "figure", "hyperCharge", "unknown"),
+                 basis(DOG_STAR, "description.VALUE1", "placeholder", "starPower", "unknown"),
+                 basis(DOG_STAR, "description.time", "placeholder", "starPower", "unknown")]
+        records = {"heal": record("heal", DOG, "attack.figures.TID_STAT_HEAL", 1600),
+                   "time": record("time", hyper_charge, "duration", 5),
+                   "value": record("value", DOG_STAR, "description.VALUE1", 30),
+                   "name": record("name", DOG_STAR, "description.time", 3)}
+        built = self.build(notes, screens=records)
+        self.assertEqual([(entry["screen"], entry["of"]) for entry in built["screens"]["unfilled"]],
+                         [("heal", "figure"), ("time", "figure"), ("value", "placeholder"), ("name", "placeholder")])
+        markdown = report.markdown(built)
+        self.assertIn("| heal | 16000000 개 | attack.figures.TID_STAT_HEAL | 1600 | ? | 70.1 | manual-values.json |",
+                      markdown)
+        self.assertIn("| time | 23000012 | duration | 5 | ? | 70.1 | manual-values.json |", markdown)
+        self.assertIn("| value | 23000011 물기 | description.VALUE1 | 30 | ? | 70.1 | "
+                      "meanings.json·manual-values.json |", markdown)
+        self.assertIn("| name | 23000011 물기 | description.time | 3 | ? | 70.1 | "
+                      "meanings.json·manual-values.json |", markdown)
 
     def test_a_screen_record_whose_target_is_in_no_document_is_unused(self):
         """대상이 어느 문서에도 없는 화면 기록은 쓰이지 않은 것으로 나온다"""
