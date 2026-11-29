@@ -1,6 +1,7 @@
 package com.imstargg.core.batch.domain.statistics
 
 import com.imstargg.core.enums.BattleEventModeResultType
+import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.StatsEventModeType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
@@ -240,6 +241,62 @@ class StatsBotBattlePolicyTest {
             val lobby = statsRankBattle(teams, eventModeBrawlStarsId = 9L)
             assertThat(P.appliesTo(lobby)).isFalse()
             assertThat(P.isBotLobby(lobby)).isFalse()
+        }
+    }
+
+    @Nested
+    inner class DefaultName {
+        private fun solo(
+            names: Map<Int, String>,
+            type: String = BattleType.RANKED.code,
+        ) = showdown(
+            StatsEventModeType.SOLO_SHOWDOWN,
+            listOf(listOf(1500)) + (0 until 9).map { listOf(1500 + it * 100) },
+            type = type,
+            playerNames = names,
+        )
+
+        @Test
+        fun `수집자 본인의 이름만 Brawler 면 false 다`() {
+            assertThat(P.hasDefaultNamePlayer(solo(mapOf(1 to "Brawler")))).isFalse()
+        }
+
+        @Test
+        fun `다른 팀의 2000 미만 슬롯이 Brawler 면 true 다`() {
+            assertThat(P.hasDefaultNamePlayer(solo(mapOf(2 to "Brawler")))).isTrue()
+        }
+
+        @Test
+        fun `2000 이상 슬롯이 Brawler 여도 true 다`() {
+            // 슬롯 7 은 2000
+            assertThat(P.hasDefaultNamePlayer(solo(mapOf(7 to "Brawler")))).isTrue()
+        }
+
+        @Test
+        fun `수집자의 팀원이 Brawler 면 true 다`() {
+            val duo =
+                showdown(
+                    StatsEventModeType.DUO_SHOWDOWN,
+                    listOf(listOf(1500, 1500)) + (0 until 4).map { listOf(1600 + it * 100, 1610 + it * 100) },
+                    playerNames = mapOf(2 to "Brawler"),
+                )
+            assertThat(P.hasDefaultNamePlayer(duo)).isTrue()
+        }
+
+        @Test
+        fun `대소문자나 공백이 다르면 false 다`() {
+            assertThat(P.hasDefaultNamePlayer(solo(mapOf(2 to "brawler")))).isFalse()
+            assertThat(P.hasDefaultNamePlayer(solo(mapOf(2 to "Brawler ")))).isFalse()
+        }
+
+        @Test
+        fun `적용 범위 밖이면 false 다`() {
+            assertThat(P.hasDefaultNamePlayer(solo(mapOf(2 to "Brawler"), type = BattleType.SOLO_RANKED.code))).isFalse()
+            val nineSolo = solo(mapOf(2 to "Brawler")).let { statsRankBattle(teams = it.teams.dropLast(1)) }
+            assertThat(P.hasDefaultNamePlayer(nineSolo)).isFalse()
+            val noCollector =
+                solo(mapOf(2 to "Brawler")).let { statsRankBattle(teams = it.teams, playerBrawlStarsTag = "#NONE") }
+            assertThat(P.hasDefaultNamePlayer(noCollector)).isFalse()
         }
     }
 }
