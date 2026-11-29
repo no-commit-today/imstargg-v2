@@ -6,7 +6,8 @@
 수집 결과 폴더는 브롤러 정보 스킬(.claude/skills/brawler-info)의 collect 가 0 으로 끝나며 남긴 폴더다. 그 안의
 manifest.json 이 적은 문서마다 저장된 문서와 견준다. 저장된 문서가 없으면 new, 다르면 changed(무엇이 바뀌었는지와
 함께), gameVersion 만 다르면 versionOnly, 같으면 same 이다. same 은 올리지 않는다. 아이템은 목록의 순번이 아니라
-brawlStarsId 로 짝짓는다. 한 브롤러가 실패해도 끝까지 간다. 결과는 JSON 으로 나온다.
+brawlStarsId 로 짝짓는다. 한 브롤러가 실패해도 끝까지 간다. 결과는 JSON 으로 나온다. 결과의 맨 위에는 같은 폴더의
+report.json 이 적은 이름이 다른 아이템(renamedItems)을 싣는다.
 
 종료 코드: 0 성공, 1 실패한 브롤러가 있음, 2 실행할 수 없음(인자 오류, manifest 없음, 관리자에 연결 못 함).
 표준 라이브러리만 쓴다. 지킬 것은 imstargg-tools/AGENTS.md 의 "브롤러 정보 올리기"에 있다.
@@ -48,6 +49,18 @@ def load_manifest(folder: str) -> dict:
     if not isinstance(manifest, dict) or not isinstance(manifest.get("documents"), list):
         raise RunAborted(f"manifest.json 에 documents 가 없다: {path}")
     return manifest
+
+
+def load_renamed_items(folder: str):
+    """수집 보고서(report.json)의 이름이 다른 아이템. 읽지 못하면 None 이다."""
+    try:
+        with open(os.path.join(folder, "report.json"), encoding="utf-8") as handle:
+            report = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(report, dict) or not isinstance(report.get("renamedItems"), list):
+        return None
+    return report["renamedItems"]
 
 
 def is_id(value) -> bool:
@@ -255,6 +268,12 @@ def run(args) -> dict:
     admin = args.admin.rstrip("/")
     print(f"대상 관리자: {admin}" + (" (올리지 않고 견주기만 한다)" if args.dry_run else ""), file=sys.stderr)
     manifest = load_manifest(args.folder)
+    renamed_items = load_renamed_items(args.folder)
+    if renamed_items is None:
+        print("수집 보고서(report.json)를 읽지 못해 이름이 다른 아이템을 확인하지 못했다", file=sys.stderr)
+        renamed_items = []
+    elif renamed_items:
+        print(f"이름이 다른 아이템: {len(renamed_items)}개 (올리기 전에 등록된 이름을 확인한다)", file=sys.stderr)
     stored = stored_ids(admin)
     results = {type_: [] for type_ in TYPES}
     failed = []
@@ -287,6 +306,7 @@ def run(args) -> dict:
     summary = {type_: len(results[type_]) for type_ in TYPES}
     summary["failed"] = len(failed)
     return {
+        "renamedItems": renamed_items,
         "admin": admin,
         "dryRun": args.dry_run,
         "gameVersion": manifest.get("gameVersion"),

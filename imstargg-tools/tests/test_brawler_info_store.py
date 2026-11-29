@@ -16,6 +16,14 @@ SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bin", "
 
 GUS, RUFFS, CAT = 16000061, 16000044, 16000099
 
+# 수집 스킬의 scripts/report.py 가 report.json 에 쓰는 꼴
+RENAMED = [
+    {"target": 23000514, "registered": "SOUL SWITCHER", "game": "KNOCKBACK SPIRIT"},
+    {"target": 23000511, "registered": "HEALTHY SPIRIT", "game": "SPIRIT HEALING"},
+]
+RENAMED_LINE = "이름이 다른 아이템: 2개 (올리기 전에 등록된 이름을 확인한다)"
+UNREAD_REPORT_LINE = "수집 보고서(report.json)를 읽지 못해 이름이 다른 아이템을 확인하지 못했다"
+
 
 def load_tool():
     loader = importlib.machinery.SourceFileLoader("brawler_info_store", SCRIPT)
@@ -172,6 +180,10 @@ class BrawlerInfoStoreTest(unittest.TestCase):
     def write_manifest(self, manifest):
         with open(os.path.join(self.folder, "manifest.json"), "w", encoding="utf-8") as handle:
             json.dump(manifest, handle)
+
+    def write_report(self, data: bytes):
+        with open(os.path.join(self.folder, "report.json"), "wb") as handle:
+            handle.write(data)
 
     def run_tool(self, *extra, admin=None):
         out, err = io.StringIO(), io.StringIO()
@@ -408,6 +420,69 @@ class BrawlerInfoStoreTest(unittest.TestCase):
         self.assertIn(closed, err)
         self.assertNotIn(closed + "/", err)
         self.assertNotIn("Traceback", err)
+
+    def test_renamed_items_of_the_collection_report_go_on_top_of_the_result_and_on_stderr(self):
+        """수집 보고서의 이름이 다른 아이템은 결과 맨 위와 표준 오류에 나오고, 올리기는 그대로 한다"""
+        self.write_folder(document(GUS))
+        self.write_report(json.dumps({"gameVersion": "70.648", "renamedItems": RENAMED}).encode())
+        code, report, err = self.run_tool()
+        self.assertEqual(code, 0)
+        self.assertEqual(list(report)[0], "renamedItems")
+        self.assertEqual(report["renamedItems"], RENAMED)
+        self.assertEqual(report["new"], [GUS])
+        self.assertEqual(report["summary"], {"new": 1, "changed": 0, "versionOnly": 0, "same": 0, "failed": 0})
+        self.assertEqual([put["path"] for put in self.server.puts], [f"/brawlers/{GUS}/info"])
+        self.assertIn(RENAMED_LINE, err)
+        self.assertNotIn(UNREAD_REPORT_LINE, err)
+
+    def test_renamed_items_show_in_a_dry_run_too(self):
+        """--dry-run 에서도 이름이 다른 아이템이 결과와 표준 오류에 나온다"""
+        self.write_folder(document(GUS))
+        self.write_report(json.dumps({"renamedItems": RENAMED}).encode())
+        code, report, err = self.run_tool("--dry-run")
+        self.assertEqual(code, 0)
+        self.assertTrue(report["dryRun"])
+        self.assertEqual(report["renamedItems"], RENAMED)
+        self.assertEqual(self.server.puts, [])
+        self.assertIn(RENAMED_LINE, err)
+
+    def test_an_empty_renamed_items_list_is_an_empty_list_without_a_notice(self):
+        """이름이 다른 아이템이 없으면 빈 목록이고 표준 오류에 알리지 않는다"""
+        self.write_folder(document(GUS))
+        self.write_report(json.dumps({"renamedItems": []}).encode())
+        code, report, err = self.run_tool()
+        self.assertEqual(code, 0)
+        self.assertEqual(report["renamedItems"], [])
+        self.assertNotIn("이름이 다른 아이템", err)
+
+    def test_without_a_readable_collection_report_renamed_items_is_empty_and_stderr_says_so(self):
+        """report.json 이 없거나 깨졌으면 renamedItems 는 빈 목록이고, 표준 오류에 그렇다고 적고, 올리기는 그대로 한다"""
+        reports = {
+            "없음": None,
+            "JSON 이 아님": b"{renamedItems",
+            "UTF-8 이 아님": b"\xff\xfe",
+            "객체가 아님": json.dumps(RENAMED).encode(),
+            "renamedItems 가 없음": json.dumps({"gameVersion": "70.648"}).encode(),
+            "renamedItems 가 목록이 아님": json.dumps({"renamedItems": {"23000514": RENAMED[0]}}).encode(),
+        }
+        for name, data in reports.items():
+            with self.subTest(name):
+                self.server.stored.clear()
+                self.server.puts.clear()
+                self.write_folder(document(GUS))
+                path = os.path.join(self.folder, "report.json")
+                if data is None:
+                    if os.path.exists(path):
+                        os.remove(path)
+                else:
+                    self.write_report(data)
+                code, report, err = self.run_tool()
+                self.assertEqual(code, 0)
+                self.assertEqual(report["renamedItems"], [])
+                self.assertEqual(report["new"], [GUS])
+                self.assertEqual([put["path"] for put in self.server.puts], [f"/brawlers/{GUS}/info"])
+                self.assertIn(UNREAD_REPORT_LINE, err)
+                self.assertNotIn("Traceback", err)
 
     def test_a_document_without_brawl_stars_id_or_with_another_is_failed(self):
         """문서의 겉에 brawlStarsId 가 없거나 manifest 와 다르면 failed 다"""
