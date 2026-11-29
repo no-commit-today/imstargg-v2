@@ -124,6 +124,7 @@
 | 본문 | body |  |  | 글의 본문 |
 | 봇 | bot |  |  | 매치메이킹 봇 |
 | 부 | vice |  |  | 부회장(VICE_PRESIDENT)의 부 |
+| 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다 |
 | 분류 | classify |  |  | 제목으로 글의 유형을 정함. classifier 는 활용형 |
 | 불만족 | dissatisfied |  |  | 만족도 값(DISSATISFIED·VERY_DISSATISFIED) |
 | 브롤러 | brawler |  |  | 플레이어블 캐릭터 |
@@ -277,6 +278,7 @@
 | 출처 기록 | provenance |  |  | 받은 게임 데이터의 커밋·파일·해시를 적은 파일 |
 | 친선 | friendly |  |  | 전투 유형 FRIENDLY(통계 제외) |
 | 카드 | card |  |  | 게임 데이터 `cards` 표의 행. 일반 공격·특수 공격·가젯·스타파워·하이퍼차지가 저마다 카드다 |
+| 커밋 | commit |  |  | Git 저장소의 커밋 하나. 게임 데이터 공개 리포의 커밋을 가리킨다(committedAt) |
 | 컨트롤러 | controller |  |  | 브롤러 역할 값 CONTROLLER. Spring Controller와 같은 영문 |
 | 클럽 | club |  | clan | 플레이어 모임 |
 | 키 | key |  |  | 중복 판별·조회용 자연 키 |
@@ -301,6 +303,7 @@
 | 평균 | average |  | avg | 평균값 |
 | 포인트 | point |  |  | 경험치 포인트. 복수형 points |
 | 포화 | saturation |  |  | 커질수록 상한에 붙어 더 늘지 않음 |
+| 폴더 | folder |  |  | Git 저장소의 디렉터리. 게임 데이터 공개 리포의 최상위 게임 버전 폴더(70.648) |
 | 표 | table |  |  | 게임 데이터의 CSV 파일 하나를 읽은 것. DB 테이블과 같은 영문 |
 | 표본 | sample |  |  | 판정에 쓴 전투 수 |
 | 풀기 | evaluate |  |  | 식을 낱말 규칙대로 따라가 값을 냄 |
