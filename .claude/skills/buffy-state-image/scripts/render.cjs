@@ -6,9 +6,9 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const sharp = require('./sharp.cjs');
 
-// The atlas PNGs hold premultiplied RGBA as-is. sharp returns the stored bytes, so nothing is un-premultiplied.
+// The atlas PNGs hold premultiplied RGBA as-is. ignoreIcc keeps sharp from converting the bytes with an embedded colour profile, and nothing is un-premultiplied.
 async function loadAtlas(pngPath) {
-  const { data, info } = await sharp(pngPath, { limitInputPixels: false }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(pngPath, { limitInputPixels: false, ignoreIcc: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { width: info.width, height: info.height, data };
 }
 

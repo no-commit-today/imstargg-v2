@@ -122,6 +122,16 @@ test('loadAtlas keeps the stored premultiplied bytes', async () => {
   assert.deepEqual([...atlas.data], [...ATLAS.data]);
 });
 
+test('loadAtlas keeps the stored bytes of a PNG that carries an ICC profile', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-icc-'));
+  const file = path.join(dir, 'tex.png');
+  const stored = Buffer.from([200, 40, 10, 255, 20, 90, 230, 255, 128, 0, 0, 128, 7, 100, 60, 255]);
+  await sharp(stored, { raw: { width: 4, height: 1, channels: 4 } }).withIccProfile('p3').png().toFile(file);
+  assert.equal((await sharp(file).metadata()).hasProfile, true);
+  const atlas = await loadAtlas(file);
+  assert.deepEqual([...atlas.data], [...stored]);
+});
+
 test('writeWebp is lossless', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-webp-'));
   const image = renderItems([quad(0, 0, 4, 4, 2), quad(2, 2, 6, 6, 1)], ATLASES);
