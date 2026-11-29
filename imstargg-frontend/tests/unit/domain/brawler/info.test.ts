@@ -164,6 +164,19 @@ describe("toBrawlerInfo", () => {
       });
     });
 
+    it("토막이 하나도 남지 않는 문장은 null 이다", () => {
+      const withDescription = (description: unknown) => toBrawlerInfo({ ...gus, description });
+
+      expect(withDescription({ segments: {}, values: {} })?.description).toBeNull();
+      expect(withDescription({ segments: { ko: [], en: [] }, values: {} })?.description).toBeNull();
+      expect(
+        withDescription({ segments: { ko: [{ icon: "skull" }], en: [] }, values: {} })?.description,
+      ).toBeNull();
+      expect(
+        withDescription({ segments: { ko: [], en: [{ text: "Gus" }] }, values: {} })?.description,
+      ).toEqual({ texts: [{ text: "Gus", emphasis: false, value: false }], hasValue: false });
+    });
+
     it("문장의 segments 가 없으면 그 문장은 null 이다", () => {
       const info = toBrawlerInfo({ ...gus, description: { values: {} } });
 

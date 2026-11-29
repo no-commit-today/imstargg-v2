@@ -89,23 +89,26 @@ function toOptionalNumberText(object: Json, key: string): string | null {
   return key in object ? toNumberText(object[key]) : null;
 }
 
+/** 한국어 토막을 쓰고, 그릴 토막이 없으면 영어다. 둘 다 없으면 문장이 없는 것(null)이다. */
 function toSentence(value: unknown): InfoSentence | null {
   const sentence = asObject(value);
   const segments = asObject(sentence?.segments);
   if (!sentence || !segments) return null;
-  const picked = Array.isArray(segments.ko)
-    ? segments.ko
-    : Array.isArray(segments.en)
-      ? segments.en
-      : null;
-  if (!picked) return null;
   const values = asObject(sentence.values) ?? {};
+  for (const language of ["ko", "en"] as const) {
+    const texts = toTexts(segments[language], values);
+    if (texts.length > 0) return { texts, hasValue: texts.some((t) => t.value) };
+  }
+  return null;
+}
+
+function toTexts(value: unknown, values: Json): InfoText[] {
   const texts: InfoText[] = [];
-  for (const item of picked) {
+  for (const item of Array.isArray(value) ? value : []) {
     const text = toText(item, values);
     if (text) texts.push(text);
   }
-  return { texts, hasValue: texts.some((t) => t.value) };
+  return texts;
 }
 
 function toText(value: unknown, values: Json): InfoText | null {
