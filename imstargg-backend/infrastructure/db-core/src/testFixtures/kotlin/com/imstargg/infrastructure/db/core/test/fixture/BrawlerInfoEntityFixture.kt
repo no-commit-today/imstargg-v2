@@ -22,6 +22,10 @@ class BrawlerInfoEntityFixture {
 
     fun withDocument(value: Map<String, Any?>) = apply { document = value }
 
+    fun withDocumentVersion(value: Int) = apply { documentVersion = value }
+
+    fun withGameVersion(value: String) = apply { gameVersion = value }
+
     fun build() =
         BrawlerInfoEntity(
             brawlerBrawlStarsId = brawlerBrawlStarsId,
