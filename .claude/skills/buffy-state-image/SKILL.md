@@ -77,16 +77,16 @@ python3 -B "$S/make.py" --version 70.648 --commit 437af4bf141583719a77f4fc83d876
 | `manifest.json` | 올릴 항목만. 항목마다 `kind`, `brawlStarsId`, `brawlerId`, `image`(`imageType`, `storedName`, 크기, 해시, 쓴 테두리·가운데 그림·게임 버전·커밋) |
 | `report.json`, `report.md` | 종류별 만든 수, 보류, 사람이 같다고 본 것, 못 만든 것, 받지 못한 지금 아이콘, 아이템마다 잰 차이, 해독 대조, 받은 파일의 해시, 도구 버전 |
 
-**보류.** 기본 테두리 합성과 지금 아이콘을 잘라 64×64 에 맞춘 뒤 잰 차이(알파를 곱한 RGBA 네 채널의 평균, 0~255)가 `make.py` 의 `DIFFERENCE_LIMIT` 보다 크면 `differs` 로 보류한다. 지금 아이콘이 없거나 받지 못했으면 `no_current_icon`, 견주지 못했으면 `compare_error` 로 보류한다. 그리지 못한 아이템은 `draw_error` 로 만들지 않는다. 다른 아이템은 끝까지 만든다.
+**보류.** 기본 테두리 합성과 지금 아이콘을 잘라 64×64 에 맞춘 뒤 잰 차이(알파를 곱한 RGBA 네 채널의 평균, 0~255)가 `make.py` 의 `DIFF_THRESHOLD` 보다 크면 `differs` 로 보류한다. 지금 아이콘이 없거나 받지 못했으면 `no_current_icon`, 견주지 못했으면 `compare_error` 로 보류한다. 그리지 못한 아이템은 `draw_error` 로 만들지 않는다. 다른 아이템은 끝까지 만든다.
 
 ## 5. 대조표와 보고서를 사용자와 본다
 
 대조표와 `report.md` 를 사용자에게 보이고 판정을 받는다. 올리기 전에 사람이 본다(스펙 2.2 l). 기본 테두리 합성이 지금 아이콘과 같은 그림이면 가운데 그림의 짝과 자리가 맞은 것이다.
 
 - **보류와 못 만든 것은 항목마다 판정한다.**
-- `differs` 를 사용자가 같은 그림(판형만 다름)으로 판정하면 `references/same-picture.json` 에 한 줄을 더해 커밋하고 새 `--out` 으로 다시 돌린다. 줄의 모양은 `{"itemId": 23000000, "picture": "icon_sp_x_1", "currentSha256": "…", "difference": 0.0, "date": "YYYY-MM-DD", "note": "…"}` 다. `currentSha256` 과 `difference` 는 `report.json` 의 그 아이템 값이다. 지금 아이콘이 바뀌면(sha256 이 다르면) 그 줄은 걸리지 않고 다시 보류된다.
+- `differs` 를 사용자가 같은 그림(판형만 다름)으로 판정하면 `references/same-picture.json` 에 한 줄을 더해 커밋하고 새 `--out` 으로 다시 돌린다. 줄의 모양은 `{"itemId": 23000000, "picture": "icon_sp_x_1", "currentSha256": "…", "diff": 0.0, "date": "YYYY-MM-DD", "note": "…"}` 다. `currentSha256` 과 `diff` 는 `report.json` 의 그 아이템 값이다. 지금 아이콘이 바뀌면(sha256 이 다르면) 그 줄은 걸리지 않고 다시 보류된다.
 - 다른 그림이면 어느 쪽이 맞는지 가린다. 등록된 아이콘이 낡았으면 기본 아이콘을 먼저(또는 같은 날) 바꾸고 다시 돌린다. 게임 그림이 틀렸으면 올리지 않는다.
-- 사용자가 판정하지 않은 보류를 풀지 않는다. 한계(`DIFFERENCE_LIMIT`)는 판정으로 정한 값이고, 바꾸려면 다시 판정을 받는다.
+- 사용자가 판정하지 않은 보류를 풀지 않는다. 문턱(`DIFF_THRESHOLD`)은 판정으로 정한 값이고, 바꾸려면 다시 판정을 받는다.
 
 ## 6. 올리기
 

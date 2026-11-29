@@ -65,11 +65,11 @@ def sha256(path):
 
 
 class FakeRender:
-    """Writes each job's file and answers like render.cjs. Differences are keyed by the item id of the compared base
+    """Writes each job's file and answers like render.cjs. Diffs are keyed by the item id of the compared base
     compose; the buffy state image of an item in `failing` gets an error."""
 
-    def __init__(self, differences=None, failing=()):
-        self.differences = differences or {}
+    def __init__(self, diffs=None, failing=()):
+        self.diffs = diffs or {}
         self.failing = set(failing)
         self.calls = []
 
@@ -85,7 +85,7 @@ class FakeRender:
             out.write_bytes(data)
             jobs.append({"id": entry["id"], "width": 30, "height": 40, "bytes": len(data),
                          "sha256": hashlib.sha256(data).hexdigest()})
-        compare = [{"id": entry["id"], "difference": self.differences.get(int(Path(entry["a"]).stem), 0.0)}
+        compare = [{"id": entry["id"], "diff": self.diffs.get(int(Path(entry["a"]).stem), 0.0)}
                    for entry in job["compare"]]
         return {"jobs": jobs, "compare": compare}
 
@@ -134,10 +134,10 @@ class ComposeTest(unittest.TestCase):
                                "buddy_hypercharge_icon", "icon_overcharge_a_1")}
         items = self.stored()
         self.assertEqual(set(items), set(expected))
-        for item_id, (kind, image_type, stored_name, border_name, picture_name) in expected.items():
+        for item_id, (manifest_item_type, image_type, stored_name, border_name, picture_name) in expected.items():
             item = items[item_id]
             self.assertEqual((item["kind"], item["image"]["imageType"], item["image"]["storedName"]),
-                             (kind, image_type, stored_name))
+                             (manifest_item_type, image_type, stored_name))
             self.assertEqual(item["brawlerId"], 16000001)
             self.assertEqual(item["image"]["source"], {"border": border_name, "picture": picture_name,
                                                        "gameVersion": VERSION, "commit": COMMIT})
@@ -167,14 +167,14 @@ class ComposeTest(unittest.TestCase):
                          [("review/base/gadget/23000001.webp", "review/current/gadget/23000001.webp")])
 
     def test_difference_over_the_limit_is_held(self):
-        report = self.compose([GADGET, STAR_POWER], FakeRender({23000002: make.DIFFERENCE_LIMIT + 1}))
+        report = self.compose([GADGET, STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD + 1}))
         self.assertTrue((self.out / "held/starpower/buffy/23000002.webp").is_file())
         self.assertFalse((self.out / "starpower/buffy/23000002.webp").exists())
         self.assertEqual(set(self.stored()), {23000001})
         held = {entry["itemId"]: entry for entry in report["held"]}
         self.assertEqual(set(held), {23000002})
-        self.assertEqual((held[23000002]["reason"], held[23000002]["difference"]),
-                         ("differs", make.DIFFERENCE_LIMIT + 1))
+        self.assertEqual((held[23000002]["reason"], held[23000002]["diff"]),
+                         ("differs", make.DIFF_THRESHOLD + 1))
         labels = [row["label"] for sheet in report["sheets"] for row in sheet["rows"]]
         self.assertEqual(labels, ["ALPHA gadget 23000001 icon_item_a_1", "[보류] ALPHA starPower 23000002 icon_sp_a_1"])
         cells = report["sheets"][0]["rows"][1]["cells"]
@@ -183,7 +183,7 @@ class ComposeTest(unittest.TestCase):
         self.assertEqual(report["made"], {"gadget": 1, "starPower": 0, "hyperCharge": 0})
 
     def test_difference_at_the_limit_is_not_held(self):
-        self.compose([STAR_POWER], FakeRender({23000002: make.DIFFERENCE_LIMIT}))
+        self.compose([STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD}))
         self.assertEqual(set(self.stored()), {23000002})
 
     def test_no_current_icon_is_held(self):
@@ -197,32 +197,32 @@ class ComposeTest(unittest.TestCase):
 
     def test_same_picture_entry_releases_the_hold_until_the_current_icon_changes(self):
         entry = {"itemId": 23000002, "picture": "icon_sp_a_1", "currentSha256": sha256(self.icons[23000002]),
-                 "difference": 30.5, "date": "2026-11-30", "note": "판형만 다르다"}
-        report = self.compose([STAR_POWER], FakeRender({23000002: make.DIFFERENCE_LIMIT + 1}), same_picture=[entry])
+                 "diff": 30.5, "date": "2026-11-30", "note": "판형만 다르다"}
+        report = self.compose([STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD + 1}), same_picture=[entry])
         self.assertEqual(set(self.stored()), {23000002})
         self.assertEqual(report["held"], [])
-        self.assertEqual([(same["itemId"], same["difference"], same["date"]) for same in report["samePicture"]],
-                         [(23000002, make.DIFFERENCE_LIMIT + 1, "2026-11-30")])
+        self.assertEqual([(same["itemId"], same["diff"], same["date"]) for same in report["samePicture"]],
+                         [(23000002, make.DIFF_THRESHOLD + 1, "2026-11-30")])
 
         self.icons[23000002].write_bytes(b"a new icon")
         self.out = self.root / "out-2"
         self.out.mkdir()
-        report = self.compose([STAR_POWER], FakeRender({23000002: make.DIFFERENCE_LIMIT + 1}), same_picture=[entry])
+        report = self.compose([STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD + 1}), same_picture=[entry])
         self.assertEqual(self.stored(), {})
         self.assertEqual([(held["itemId"], held["reason"]) for held in report["held"]], [(23000002, "differs")])
         self.assertEqual(report["samePicture"], [])
 
     def test_same_picture_entry_for_another_picture_does_not_release(self):
         entry = {"itemId": 23000002, "picture": "icon_sp_b_1", "currentSha256": sha256(self.icons[23000002]),
-                 "difference": 30.5, "date": "2026-11-30", "note": ""}
-        report = self.compose([STAR_POWER], FakeRender({23000002: make.DIFFERENCE_LIMIT + 1}), same_picture=[entry])
+                 "diff": 30.5, "date": "2026-11-30", "note": ""}
+        report = self.compose([STAR_POWER], FakeRender({23000002: make.DIFF_THRESHOLD + 1}), same_picture=[entry])
         self.assertEqual([held["reason"] for held in report["held"]], ["differs"])
 
     def test_ambiguous_picture_is_not_made_and_the_others_are(self):
         report = self.compose([GADGET, AMBIGUOUS])
         self.assertEqual(set(self.stored()), {23000001})
         self.assertEqual(report["notMade"], [{"itemId": 23000013, "brawlerId": 16000002, "brawlerName": "BRAVO",
-                                              "kind": "starPower", "reason": "ambiguous",
+                                              "itemType": "starPower", "reason": "ambiguous",
                                               "candidates": ["icon_sp_a_1", "icon_sp_b_1"]}])
         self.assertEqual(sorted(path.name for path in self.out.rglob("23000013*")), [])
         self.assertEqual([row["label"] for row in report["sheets"][0]["rows"]], ["ALPHA gadget 23000001 icon_item_a_1"])

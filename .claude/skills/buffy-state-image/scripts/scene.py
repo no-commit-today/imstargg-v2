@@ -90,20 +90,20 @@ def _draw(source, object_id, matrix, color, depth, state, blend=0):
     for child_index, matrix_index, color_index in library.frame_elements(object_id, 0):
         child = movie.children[child_index]
         if child in library.modifiers:
-            kind = library.modifiers[child]
-            if kind == MASK_START:
+            modifier_type = library.modifiers[child]
+            if modifier_type == MASK_START:
                 if group is not None:
                     raise DecodeError(f"movie clip {object_id} has a mask inside a mask")
                 group, part = {"mask": [], "content": []}, "mask"
-            elif kind == MASK_CONTENT and group is not None and part == "mask":
+            elif modifier_type == MASK_CONTENT and group is not None and part == "mask":
                 part = "content"
-            elif kind == MASK_END and group is not None and part == "content":
+            elif modifier_type == MASK_END and group is not None and part == "content":
                 out.append(group)
                 group, part = None, None
-            elif kind in (MASK_CONTENT, MASK_END):
-                raise DecodeError(f"movie clip {object_id} has modifier {kind} outside a mask")
+            elif modifier_type in (MASK_CONTENT, MASK_END):
+                raise DecodeError(f"movie clip {object_id} has modifier {modifier_type} outside a mask")
             else:
-                raise DecodeError(f"modifier type {kind} is not a mask")
+                raise DecodeError(f"modifier type {modifier_type} is not a mask")
             continue
         name = movie.child_names[child_index] if child_index < len(movie.child_names) else None
         if name in state.skip or child in library.text_fields:

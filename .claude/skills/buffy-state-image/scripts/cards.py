@@ -38,12 +38,12 @@ def icon_export(cards: dict, card_id: int) -> str:
     return cards.get(card_id, {}).get("IconExportName", "")
 
 
-def find_picture(kind: str, item_id: int, gadget_ids: Sequence[int], star_power_ids: Sequence[int], cards: dict,
+def find_picture(item_type: str, item_id: int, gadget_ids: Sequence[int], star_power_ids: Sequence[int], cards: dict,
                  exports: Collection[str]) -> PictureFinding:
     own = icon_export(cards, item_id)
     if own:
         return PictureFinding(own, None, ()) if own in exports else PictureFinding(None, "not_found", ())
-    if kind != "starPower":
+    if item_type != "starPower":
         return PictureFinding(None, "not_found", ())
     number = sorted(star_power_ids).index(item_id) + 1
     words = []

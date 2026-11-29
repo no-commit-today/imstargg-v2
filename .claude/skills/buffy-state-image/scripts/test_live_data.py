@@ -56,9 +56,10 @@ class LiveDataTest(unittest.TestCase):
         cases = {("gadget", 23000513): "icon_item_gus_1", ("gadget", 23000514): "icon_item_gus_2",
                  ("starPower", 23000511): "icon_sp_gus_1", ("starPower", 23000512): "icon_sp_gus_2",
                  ("hyperCharge", 23000919): "icon_overcharge_gus_1"}
-        for (kind, item_id), name in cases.items():
+        for (item_type, item_id), name in cases.items():
             self.assertEqual(
-                cards.find_picture(kind, item_id, [23000513, 23000514], [23000511, 23000512], cards_, exports).export,
+                cards.find_picture(item_type, item_id, [23000513, 23000514], [23000511, 23000512], cards_,
+                                   exports).export,
                 name)
         for item_id, name in ((23000079, "icon_sp_brock_1"), (23000150, "icon_sp_brock_2")):
             self.assertEqual(

@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 OWN_API = "https://api.imstargg.com"
-KINDS = ("gadget", "starPower", "hyperCharge")
+ITEM_TYPES = ("gadget", "starPower", "hyperCharge")
 
 
 class RegisteredUnavailable(Exception):
@@ -20,7 +20,7 @@ class RegisteredUnavailable(Exception):
 class Target(NamedTuple):
     brawler_id: int
     brawler_name: str
-    kind: str
+    item_type: str
     item_id: int
     image_url: str | None
     gadget_ids: tuple[int, ...]
@@ -54,13 +54,13 @@ def read_targets(detail) -> list[Target]:
     gadget_ids = tuple(item["id"] for item in gadgets)
     star_power_ids = tuple(item["id"] for item in star_powers)
     name = brawler["name"]["en"]
-    by_kind = {"gadget": gadgets, "starPower": star_powers, "hyperCharge": [hyper_charge] if hyper_charge else []}
-    return [Target(brawler["id"], name, kind, item["id"], item.get("imageUrl"), gadget_ids, star_power_ids)
-            for kind in KINDS for item in sorted(by_kind[kind], key=lambda item: item["id"])]
+    by_item_type = {"gadget": gadgets, "starPower": star_powers, "hyperCharge": [hyper_charge] if hyper_charge else []}
+    return [Target(brawler["id"], name, item_type, item["id"], item.get("imageUrl"), gadget_ids, star_power_ids)
+            for item_type in ITEM_TYPES for item in sorted(by_item_type[item_type], key=lambda item: item["id"])]
 
 
 def load(fetch=fetch_json, brawler_ids: set[int] | None = None) -> list[Target]:
-    """The targets of every brawler whose items have buffies, in (brawler id, kind, item id) order; any failed
+    """The targets of every brawler whose items have buffies, in (brawler id, item type, item id) order; any failed
     list or detail makes it RegisteredUnavailable."""
     url = f"{OWN_API}/v1/brawlers"
     brawler_list = fetch_or_unavailable(fetch, url)

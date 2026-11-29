@@ -9,7 +9,7 @@ from sc import Bank, DecodeError, Library, Movie, check_expected, decode_externa
 NONE = 0xFFFF
 
 # Delta records of the external matrix bank, written from the bit layout of SupercellFlash
-# MatrixBank::load_external: after the 4-bit kind, the fields follow one another from bit 4 and fill
+# MatrixBank::load_external: after the 4-bit encoding, the fields follow one another from bit 4 and fill
 # the record's 16-bit words exactly. (The decoder reads the same bits through the reference's two
 # packed windows; this encoder places them at absolute positions, so the two are written separately.)
 LAYOUT = {
@@ -25,16 +25,16 @@ FIELDS = ("a", "b", "c", "d", "tx", "ty")
 INDEX, OFFSET, SIZE, DECOMPRESSED, BLOCKS, WORDS, SHORTS, FLOATS, COLORS, CLIP_OFFSET, CLIP_SIZE = range(11)
 
 
-def record(kind, **delta):
-    """The 16-bit words of one delta record. kind 0 is the one-word record whose low two bits are 0."""
-    if kind == 0:
+def record(encoding, **delta):
+    """The 16-bit words of one delta record. encoding 0 is the one-word record whose low two bits are 0."""
+    if encoding == 0:
         tx, ty = delta.get("tx", 0), delta.get("ty", 0)
         assert -64 <= tx < 64 and -64 <= ty < 64
         return [(tx & 0x7F) << 2 | (ty & 0x7F) << 9]
-    if kind == 0xF:
+    if encoding == 0xF:
         return [0xF] + [delta.get(name, 0) & 0xFFFF for name in FIELDS]
-    words, fields = LAYOUT[kind]
-    value, position = kind, 4
+    words, fields = LAYOUT[encoding]
+    value, position = encoding, 4
     for name, width in fields:
         part = delta.get(name, 0)
         assert -(1 << (width - 1)) <= part < 1 << (width - 1), (name, part, width)
@@ -144,9 +144,9 @@ def one_block(*records, base=BASE):
 
 class ExternalBankTest(unittest.TestCase):
     def test_each_encoding_adds_its_delta_to_the_base_matrix(self):
-        for kind, delta in DELTAS.items():
-            with self.subTest(kind=kind):
-                (bank,) = decode_external_banks(external_chunk(one_block(record(kind, **delta))))
+        for encoding, delta in DELTAS.items():
+            with self.subTest(encoding=encoding):
+                (bank,) = decode_external_banks(external_chunk(one_block(record(encoding, **delta))))
                 self.assertEqual(len(bank.matrices), 16)
                 self.assertEqual(bank.matrices[0], as_matrix(summed(BASE, delta)))
                 # The zero one-word records that pad the block keep the running value.
@@ -170,9 +170,9 @@ class ExternalBankTest(unittest.TestCase):
         self.assertEqual(bank.matrices[0], as_matrix(summed(BASE, {"tx": 1})))
 
     def test_unknown_encoding_is_an_error(self):
-        for kind in (9, 10, 11, 13, 14):
-            with self.subTest(kind=kind), self.assertRaisesRegex(DecodeError, f"unknown matrix encoding {kind}$"):
-                decode_external_banks(external_chunk(one_block([kind, 0, 0, 0, 0, 0, 0])))
+        for encoding in (9, 10, 11, 13, 14):
+            with self.subTest(encoding=encoding), self.assertRaisesRegex(DecodeError, f"unknown matrix encoding {encoding}$"):
+                decode_external_banks(external_chunk(one_block([encoding, 0, 0, 0, 0, 0, 0])))
 
     def test_float_and_short_matrices_come_before_the_compressed_ones(self):
         floats = [(0.5, 0.0, 0.0, 2.0, 10.25, -3.0), (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)]

@@ -295,17 +295,17 @@ def _read_sc(raw):
         shapes[oid] = tuple(commands)
 
     modifiers = {}
-    for oid, kind in modifier_root.structs(0, MODIFIER):
+    for oid, modifier_type in modifier_root.structs(0, MODIFIER):
         if oid in modifiers:
             raise DecodeError(f"modifier {oid} is listed twice")
-        modifiers[oid] = kind
+        modifiers[oid] = modifier_type
 
     movies = _read_movies(movie_root, strings)
 
-    kinds = (("shape", set(shapes)), ("movie clip", set(movies)), ("text field", set(text_fields)),
+    object_types = (("shape", set(shapes)), ("movie clip", set(movies)), ("text field", set(text_fields)),
              ("modifier", set(modifiers)))
-    for k, (first, ids) in enumerate(kinds):
-        for second, others in kinds[k + 1:]:
+    for k, (first, ids) in enumerate(object_types):
+        for second, others in object_types[k + 1:]:
             if both := sorted(ids & others):
                 raise DecodeError(f"id {both[0]} is a {first} and a {second}")
 
@@ -333,11 +333,11 @@ def _read_sc(raw):
                    counts=counts)
 
 
-def _once(kind, ids):
+def _once(object_type, ids):
     seen = set()
     for oid in ids:
         if oid in seen:
-            raise DecodeError(f"{kind} {oid} is listed twice")
+            raise DecodeError(f"{object_type} {oid} is listed twice")
         seen.add(oid)
 
 
@@ -479,27 +479,27 @@ def _external_bank(index, data, block_count, word_count, short_count, float_coun
         for _ in range(min(BLOCK, total - i)):
             flags = words[offset]
             if flags & 3:
-                kind = flags & 0xF
-                if kind == 1:
+                encoding = flags & 0xF
+                if encoding == 1:
                     packed = flags | words[offset + 1] << 16
                     tx += _bits(packed, 14, 4)
                     ty += _bits(packed, 14, 18)
                     offset += 2
-                elif kind == 2:
+                elif encoding == 2:
                     packed = flags | words[offset + 1] << 16
                     a += _bits(packed, 7, 4)
                     d += _bits(packed, 7, 11)
                     tx += _bits(packed, 7, 18)
                     ty += _bits(packed, 7, 25)
                     offset += 2
-                elif kind == 3:
+                elif encoding == 3:
                     packed = flags | words[offset + 1] << 16 | words[offset + 2] << 32
                     a += _bits(packed, 11, 4)
                     d += _bits(packed, 11, 15)
                     tx += _bits(packed, 11, 26)
                     ty += _bits(packed, 11, 37)
                     offset += 3
-                elif kind == 5:
+                elif encoding == 5:
                     packed = flags | words[offset + 1] << 16 | words[offset + 2] << 32
                     a += _bits(packed, 7, 4)
                     b += _bits(packed, 7, 11)
@@ -508,7 +508,7 @@ def _external_bank(index, data, block_count, word_count, short_count, float_coun
                     tx += _bits(packed, 8, 32)
                     ty += _bits(packed, 8, 40)
                     offset += 3
-                elif kind == 6:
+                elif encoding == 6:
                     packed = flags | words[offset + 1] << 16 | words[offset + 2] << 32
                     tail = words[offset + 1] | words[offset + 2] << 16 | words[offset + 3] << 32
                     a += _bits(packed, 10, 4)
@@ -518,7 +518,7 @@ def _external_bank(index, data, block_count, word_count, short_count, float_coun
                     tx += _bits(tail, 10, 28)
                     ty += _bits(tail, 10, 38)
                     offset += 4
-                elif kind == 7:
+                elif encoding == 7:
                     packed = flags | words[offset + 1] << 16 | words[offset + 2] << 32
                     tail = words[offset + 2] | words[offset + 3] << 16 | words[offset + 4] << 32
                     a += _bits(packed, 12, 4)
@@ -528,7 +528,7 @@ def _external_bank(index, data, block_count, word_count, short_count, float_coun
                     tx += _bits(tail, 14, 20)
                     ty += _bits(tail, 14, 34)
                     offset += 5
-                elif kind == 0xF:
+                elif encoding == 0xF:
                     a += words[offset + 1]
                     b += words[offset + 2]
                     c += words[offset + 3]
@@ -537,7 +537,7 @@ def _external_bank(index, data, block_count, word_count, short_count, float_coun
                     ty += words[offset + 6]
                     offset += 7
                 else:
-                    raise DecodeError(f"unknown matrix encoding {kind}")
+                    raise DecodeError(f"unknown matrix encoding {encoding}")
             else:
                 tx += _bits(flags, 7, 2)
                 ty += _bits(flags, 7, 9)
@@ -562,7 +562,7 @@ def check_expected(library: Library, expected: dict) -> list[str]:
     for key in sorted(set(counts) | set(library.counts)):
         if counts.get(key) != library.counts.get(key):
             problems.append(f"counts.{key}: expected {counts.get(key)}, found {library.counts.get(key)}")
-    modifiers = {int(oid): kind for oid, kind in entry.get("modifiers", {}).items()}
+    modifiers = {int(oid): modifier_type for oid, modifier_type in entry.get("modifiers", {}).items()}
     for oid in sorted(set(modifiers) | set(library.modifiers)):
         if modifiers.get(oid) != library.modifiers.get(oid):
             problems.append(f"modifiers.{oid}: expected {modifiers.get(oid)}, found {library.modifiers.get(oid)}")

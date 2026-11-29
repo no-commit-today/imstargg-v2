@@ -223,7 +223,7 @@ async function readTrimmed(imagePath) {
 // Each picture is cut, fitted keeping its ratio onto a transparent size x size box, and premultiplied. The
 // result is the mean absolute difference over the four channels of the premultiplied RGBA (0..255), so a missing
 // or extra shape counts. A fully transparent picture is an empty box.
-async function difference(pathA, pathB, size = 64) {
+async function diff(pathA, pathB, size = 64) {
   const fitted = async (imagePath) => {
     const t = await readTrimmed(imagePath);
     if (!t) return Buffer.alloc(size * size * 4);
@@ -256,7 +256,7 @@ async function main(jobPath) {
   }
   for (const { id, a, b } of job.compare || []) {
     try {
-      result.compare.push({ id, difference: await difference(a, b) });
+      result.compare.push({ id, diff: await diff(a, b) });
     } catch (error) {
       result.compare.push({ id, error: error.message });
     }
@@ -264,7 +264,7 @@ async function main(jobPath) {
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
 
-module.exports = { loadAtlas, renderItems, writeWebp, difference };
+module.exports = { loadAtlas, renderItems, writeWebp, diff };
 
 if (require.main === module) {
   if (process.argv.length !== 3) {

@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const sharp = require('../scripts/sharp.cjs');
-const { loadAtlas, renderItems, writeWebp, difference } = require('../scripts/render.cjs');
+const { loadAtlas, renderItems, writeWebp, diff } = require('../scripts/render.cjs');
 
 // Premultiplied texels, one per column: opaque white, half-transparent red, opaque (10, 200, 90), opaque black.
 const TEXELS = [[255, 255, 255, 255], [128, 0, 0, 128], [10, 200, 90, 255], [0, 0, 0, 255]];
@@ -173,32 +173,32 @@ test('writeWebp is lossless', async () => {
   }
 });
 
-test('difference is 0 for equal pictures and large for white against black', async () => {
+test('diff is 0 for equal pictures and large for white against black', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-diff-'));
   const white = path.join(dir, 'white.webp');
   const black = path.join(dir, 'black.webp');
   await writeWebp(renderItems([quad(0, 0, 4, 4, 0)], ATLASES), white);
   await writeWebp(renderItems([quad(0, 0, 4, 4, 3)], ATLASES), black);
-  assert.equal(await difference(white, white), 0);
-  assert.ok(await difference(white, black) >= 190);
+  assert.equal(await diff(white, white), 0);
+  assert.ok(await diff(white, black) >= 190);
 });
 
-test('difference sees a shape that is missing', async () => {
+test('diff sees a shape that is missing', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-diff-'));
   const black = path.join(dir, 'black.webp');
   const empty = path.join(dir, 'empty.webp');
   await writeWebp(renderItems([quad(0, 0, 4, 4, 3)], ATLASES), black);
   await sharp(Buffer.alloc(8 * 8 * 4), { raw: { width: 8, height: 8, channels: 4 } }).webp({ lossless: true }).toFile(empty);
-  assert.ok(Math.abs(await difference(black, empty) - 63.75) < 0.5);
+  assert.ok(Math.abs(await diff(black, empty) - 63.75) < 0.5);
 });
 
-test('difference trims and fits, so the same shape at another size is equal', async () => {
+test('diff trims and fits, so the same shape at another size is equal', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-diff-'));
   const small = path.join(dir, 'small.webp');
   const big = path.join(dir, 'big.webp');
   await writeWebp(renderItems([quad(0, 0, 4, 4, 0)], ATLASES), small);
   await writeWebp(renderItems([quad(10, 10, 30, 30, 0)], ATLASES), big);
-  assert.ok(await difference(small, big) < 1);
+  assert.ok(await diff(small, big) < 1);
 });
 
 test('CLI renders jobs, compares, and records a failed job without stopping', async () => {
@@ -227,5 +227,5 @@ test('CLI renders jobs, compares, and records a failed job without stopping', as
   assert.equal(out.jobs[1].id, 'empty');
   assert.match(out.jobs[1].error, /nothing/i);
   assert.equal(out.jobs[2].id, 'b');
-  assert.ok(out.compare[0].difference >= 190);
+  assert.ok(out.compare[0].diff >= 190);
 });

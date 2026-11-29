@@ -30,9 +30,9 @@ class FindPictureTest(unittest.TestCase):
     def test_gadget_and_hyper_charge_use_the_icon_export_name(self):
         cards_ = {23000513: card("icon_item_gus_1"), 23000919: card("icon_overcharge_gus_1")}
         exports = {"icon_item_gus_1", "icon_overcharge_gus_1"}
-        for kind, item_id, name in (("gadget", 23000513, "icon_item_gus_1"),
+        for item_type, item_id, name in (("gadget", 23000513, "icon_item_gus_1"),
                                     ("hyperCharge", 23000919, "icon_overcharge_gus_1")):
-            finding = cards.find_picture(kind, item_id, GADGETS, STAR_POWERS, cards_, exports)
+            finding = cards.find_picture(item_type, item_id, GADGETS, STAR_POWERS, cards_, exports)
             self.assertEqual((finding.export, finding.reason), (name, None))
 
     def test_missing_export_is_not_found(self):

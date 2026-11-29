@@ -48,7 +48,7 @@ class LoadTest(unittest.TestCase):
     def test_targets_are_ordered_and_carry_the_ids(self):
         fetch = make_fetch({LIST: listing(2, 1), detail_url(1): detail(1, "A"), detail_url(2): detail(2, "B")})
         targets = load(fetch)
-        self.assertEqual([(t.brawler_id, t.kind, t.item_id) for t in targets],
+        self.assertEqual([(t.brawler_id, t.item_type, t.item_id) for t in targets],
                          [(1, "gadget", 101), (1, "starPower", 201), (1, "starPower", 202),
                           (1, "hyperCharge", 301), (2, "gadget", 102), (2, "starPower", 202),
                           (2, "starPower", 203), (2, "hyperCharge", 302)])
@@ -58,7 +58,7 @@ class LoadTest(unittest.TestCase):
 
     def test_brawler_without_hyper_charge_has_gadgets_and_star_powers_only(self):
         fetch = make_fetch({LIST: listing(1), detail_url(1): detail(1, "A", hyper_charge=False)})
-        self.assertEqual({t.kind for t in load(fetch)}, {"gadget", "starPower"})
+        self.assertEqual({t.item_type for t in load(fetch)}, {"gadget", "starPower"})
 
     def test_http_error_makes_it_unavailable_with_the_url(self):
         error = HTTPError(detail_url(2), 500, "boom", {}, None)

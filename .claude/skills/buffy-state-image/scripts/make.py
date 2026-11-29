@@ -39,23 +39,23 @@ SHEET_ROWS = 30
 MADE, HELD, NOT_MADE = "made", "held", "notMade"
 # Provisional: 255 holds nothing back as differs. Plan Task 7 Step 5 sets the value from the person's judgement of the
 # full 70.648 review sheet.
-DIFFERENCE_LIMIT = 255.0
+DIFF_THRESHOLD = 255.0
 
 
-class Kind(NamedTuple):
-    manifest_kind: str
+class ItemType(NamedTuple):
+    manifest_item_type: str  # the value of the manifest's "kind"
     image_type: str
     folder: str  # the output path is {folder}/buffy/{item id}.webp
     buffy_border: str  # in buddy.sc
     base_border: str  # in ui.sc, composed for the review only
 
 
-KINDS = {
-    "gadget": Kind("gadgetBuffyState", "GADGET_BUFFY_STATE", "gadget", "buddy_gadget_icon", "item_icon_no_states"),
-    "starPower": Kind("starPowerBuffyState", "STAR_POWER_BUFFY_STATE", "starpower", "buddy_starpower_icon",
-                      "star_power_icon_no_states"),
-    "hyperCharge": Kind("hyperChargeBuffyState", "HYPER_CHARGE_BUFFY_STATE", "hypercharge", "buddy_hypercharge_icon",
-                        "overcharge_icon_no_states"),
+ITEM_TYPES = {
+    "gadget": ItemType("gadgetBuffyState", "GADGET_BUFFY_STATE", "gadget", "buddy_gadget_icon", "item_icon_no_states"),
+    "starPower": ItemType("starPowerBuffyState", "STAR_POWER_BUFFY_STATE", "starpower", "buddy_starpower_icon",
+                          "star_power_icon_no_states"),
+    "hyperCharge": ItemType("hyperChargeBuffyState", "HYPER_CHARGE_BUFFY_STATE", "hypercharge",
+                            "buddy_hypercharge_icon", "overcharge_icon_no_states"),
 }
 
 
@@ -90,30 +90,30 @@ def compose(targets, ui: Source, buddy: Source, cards, render, current_icons, sa
     entries, jobs, compares = [], [], []
     for index, target in enumerate(targets):
         entry = {"itemId": target.item_id, "brawlerId": target.brawler_id, "brawlerName": target.brawler_name,
-                 "kind": target.kind, "picture": None, "status": None}
+                 "itemType": target.item_type, "picture": None, "status": None}
         entries.append(entry)
-        finding = find_picture(target.kind, target.item_id, target.gadget_ids, target.star_power_ids, cards,
+        finding = find_picture(target.item_type, target.item_id, target.gadget_ids, target.star_power_ids, cards,
                                ui.library.exports)
         if finding.reason is not None:
             entry.update(status=NOT_MADE, reason=finding.reason, candidates=list(finding.candidates))
             continue
-        kind = KINDS[target.kind]
+        item_type = ITEM_TYPES[target.item_type]
         entry["picture"] = finding.export
         try:
-            buffy_items = flatten(buddy, kind.buffy_border, (ui, finding.export))
-            base_items = flatten(ui, kind.base_border, (ui, finding.export))
+            buffy_items = flatten(buddy, item_type.buffy_border, (ui, finding.export))
+            base_items = flatten(ui, item_type.base_border, (ui, finding.export))
         except DecodeError as error:
             entry.update(status=NOT_MADE, reason="draw_error", error=str(error))
             continue
-        entry["buffy"] = f"{kind.folder}/buffy/{target.item_id}.webp"
-        entry["base"] = f"review/base/{target.kind}/{target.item_id}.webp"
+        entry["buffy"] = f"{item_type.folder}/buffy/{target.item_id}.webp"
+        entry["base"] = f"review/base/{target.item_type}/{target.item_id}.webp"
         for path in (entry["buffy"], entry["base"]):
             (out / path).parent.mkdir(parents=True, exist_ok=True)
         jobs.append({"id": f"buffy:{index}", "items": buffy_items, "out": str(out / entry["buffy"])})
         jobs.append({"id": f"base:{index}", "items": base_items, "out": str(out / entry["base"])})
         icon = current_icons.get(target.item_id)
         if icon is not None:
-            entry["current"] = f"review/current/{target.kind}/{target.item_id}{Path(icon).suffix}"
+            entry["current"] = f"review/current/{target.item_type}/{target.item_id}{Path(icon).suffix}"
             (out / entry["current"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(icon, out / entry["current"])
             entry["currentSha256"] = file_sha256(out / entry["current"])
@@ -170,19 +170,19 @@ def _hold_reason(entry, compared, same_picture):
     """None when the buffy state image can go up; otherwise why it is held."""
     if "current" not in entry:
         return "no_current_icon"
-    difference = compared.get("difference")
-    if compared.get("error") or isinstance(difference, bool) or not isinstance(difference, (int, float)) \
-            or not math.isfinite(difference):
-        entry["error"] = compared.get("error") or f"difference is {difference!r}"
+    diff = compared.get("diff")
+    if compared.get("error") or isinstance(diff, bool) or not isinstance(diff, (int, float)) \
+            or not math.isfinite(diff):
+        entry["error"] = compared.get("error") or f"diff is {diff!r}"
         return "compare_error"
-    entry["difference"] = difference
-    if difference <= DIFFERENCE_LIMIT:
+    entry["diff"] = diff
+    if diff <= DIFF_THRESHOLD:
         return None
     for same in same_picture:
         if (same.get("itemId"), same.get("picture"), same.get("currentSha256")) == \
                 (entry["itemId"], entry["picture"], entry["currentSha256"]):
             entry["samePicture"] = {"date": same.get("date"), "note": same.get("note"),
-                                    "recordedDifference": same.get("difference")}
+                                    "recordedDiff": same.get("diff")}
             return None
     return "differs"
 
@@ -192,38 +192,40 @@ def _manifest(entries, game_version, commit):
     for entry in entries:
         if entry["status"] != MADE:
             continue
-        kind = KINDS[entry["kind"]]
+        item_type = ITEM_TYPES[entry["itemType"]]
         items.append({
-            "kind": kind.manifest_kind, "brawlStarsId": entry["itemId"], "brawlerId": entry["brawlerId"],
-            "image": {"imageType": kind.image_type, "storedName": entry["buffy"], "format": "webp", **entry["image"],
-                      "source": {"border": kind.buffy_border, "picture": entry["picture"], "gameVersion": game_version,
-                                 "commit": commit}},
+            "kind": item_type.manifest_item_type, "brawlStarsId": entry["itemId"], "brawlerId": entry["brawlerId"],
+            "image": {"imageType": item_type.image_type, "storedName": entry["buffy"], "format": "webp",
+                      **entry["image"],
+                      "source": {"border": item_type.buffy_border, "picture": entry["picture"],
+                                 "gameVersion": game_version, "commit": commit}},
             "review": []})
     return {"gameVersion": game_version, "commit": commit, "items": items, "notes": []}
 
 
 def _who(entry):
-    return {key: entry[key] for key in ("itemId", "brawlerId", "brawlerName", "kind")}
+    return {key: entry[key] for key in ("itemId", "brawlerId", "brawlerName", "itemType")}
 
 
 def _report(entries, game_version, commit, checks):
     held = [{**_who(entry), "picture": entry["picture"], "reason": entry["reason"],
-             **{key: entry[key] for key in ("difference", "error") if key in entry}, "buffy": entry["buffy"]}
+             **{key: entry[key] for key in ("diff", "error") if key in entry}, "buffy": entry["buffy"]}
             for entry in entries if entry["status"] == HELD]
     not_made = [{**_who(entry), "reason": entry["reason"],
                  **({"candidates": entry["candidates"]} if "candidates" in entry
                     else {"picture": entry["picture"], "error": entry["error"]})}
                 for entry in entries if entry["status"] == NOT_MADE]
-    same = [{**_who(entry), "picture": entry["picture"], "difference": entry["difference"], **entry["samePicture"]}
+    same = [{**_who(entry), "picture": entry["picture"], "diff": entry["diff"], **entry["samePicture"]}
             for entry in entries if "samePicture" in entry]
     rows = [{"label": ("[보류] " if entry["status"] == HELD else "")
-             + f"{entry['brawlerName']} {entry['kind']} {entry['itemId']} {entry['picture']}",
+             + f"{entry['brawlerName']} {entry['itemType']} {entry['itemId']} {entry['picture']}",
              "cells": [entry.get("current"), entry["base"], entry["buffy"]]}
             for entry in entries if entry["status"] != NOT_MADE]
     sheets = [{"file": f"review-sheet-{number:02d}.png", "rows": rows[start:start + SHEET_ROWS]}
               for number, start in enumerate(range(0, len(rows), SHEET_ROWS), start=1)]
-    made = {kind: sum(entry["status"] == MADE and entry["kind"] == kind for entry in entries) for kind in KINDS}
-    return {"gameVersion": game_version, "commit": commit, "differenceLimit": DIFFERENCE_LIMIT, "made": made,
+    made = {item_type: sum(entry["status"] == MADE and entry["itemType"] == item_type for entry in entries)
+            for item_type in ITEM_TYPES}
+    return {"gameVersion": game_version, "commit": commit, "diffThreshold": DIFF_THRESHOLD, "made": made,
             "held": held, "samePicture": same, "notMade": not_made, "items": entries, "sheets": sheets, **checks}
 
 
@@ -232,27 +234,27 @@ def _number(value):
 
 
 def report_markdown(report) -> str:
-    """The report for a person: counts, holds, what was not made, every item's difference, decode and file hashes."""
+    """The report for a person: counts, holds, what was not made, every item's diff, decode and file hashes."""
     items = report["items"]
     lines = ["# 버피 상태 이미지 합성 보고서", "",
              f"- 게임 버전 {report['gameVersion']}, 커밋 `{report['commit']}`",
-             f"- 차이 한계 {report['differenceLimit']}: 기본 테두리 합성과 지금 아이콘의 차이가 이보다 크면 보류한다", "",
+             f"- 차이 한계 {report['diffThreshold']}: 기본 테두리 합성과 지금 아이콘의 차이가 이보다 크면 보류한다", "",
              "## 만든 수", "", "| 종류 | 대상 | 만듦 | 보류 | 못 만듦 |", "|---|---|---|---|---|"]
-    for kind in KINDS:
-        of_kind = [entry for entry in items if entry["kind"] == kind]
-        lines.append(f"| {kind} | {len(of_kind)} | {report['made'][kind]} | "
-                     f"{sum(entry['status'] == HELD for entry in of_kind)} | "
-                     f"{sum(entry['status'] == NOT_MADE for entry in of_kind)} |")
+    for item_type in ITEM_TYPES:
+        of_type = [entry for entry in items if entry["itemType"] == item_type]
+        lines.append(f"| {item_type} | {len(of_type)} | {report['made'][item_type]} | "
+                     f"{sum(entry['status'] == HELD for entry in of_type)} | "
+                     f"{sum(entry['status'] == NOT_MADE for entry in of_type)} |")
     lines += ["", "## 보류", ""]
-    lines += [f"- {entry['brawlerName']} {entry['kind']} {entry['itemId']} {entry['picture']}: {entry['reason']}"
-              + (f" (차이 {_number(entry['difference'])})" if "difference" in entry else "")
+    lines += [f"- {entry['brawlerName']} {entry['itemType']} {entry['itemId']} {entry['picture']}: {entry['reason']}"
+              + (f" (차이 {_number(entry['diff'])})" if "diff" in entry else "")
               + (f" ({entry['error']})" if "error" in entry else "") for entry in report["held"]] or ["- 없음"]
     lines += ["", "## 사람이 같다고 본 것", ""]
-    lines += [f"- {entry['brawlerName']} {entry['kind']} {entry['itemId']} {entry['picture']}: 이번 차이 "
-              f"{_number(entry['difference'])}, 판정 {entry['date']} (그때 차이 {entry['recordedDifference']}) "
+    lines += [f"- {entry['brawlerName']} {entry['itemType']} {entry['itemId']} {entry['picture']}: 이번 차이 "
+              f"{_number(entry['diff'])}, 판정 {entry['date']} (그때 차이 {entry['recordedDiff']}) "
               f"{entry['note'] or ''}".rstrip() for entry in report["samePicture"]] or ["- 없음"]
     lines += ["", "## 못 만든 것", ""]
-    lines += [f"- {entry['brawlerName']} {entry['kind']} {entry['itemId']}: {entry['reason']}"
+    lines += [f"- {entry['brawlerName']} {entry['itemType']} {entry['itemId']}: {entry['reason']}"
               + (f" (후보: {', '.join(entry['candidates']) or '없음'})" if "candidates" in entry
                  else f" ({entry['picture']}: {entry['error']})") for entry in report["notMade"]] or ["- 없음"]
     failures = report.get("currentIconFailures") or []
@@ -261,8 +263,8 @@ def report_markdown(report) -> str:
         lines += [f"- {failure['itemId']} {failure['url']}: {failure['reason']}" for failure in failures]
     lines += ["", "## 아이템마다 잰 차이", "", "| 아이템 | 브롤러 | 종류 | 가운데 그림 | 차이 | 상태 |",
               "|---|---|---|---|---|---|"]
-    lines += [f"| {entry['itemId']} | {entry['brawlerName']} | {entry['kind']} | {entry['picture'] or '-'} | "
-              f"{_number(entry.get('difference'))} | {entry['status']}"
+    lines += [f"| {entry['itemId']} | {entry['brawlerName']} | {entry['itemType']} | {entry['picture'] or '-'} | "
+              f"{_number(entry.get('diff'))} | {entry['status']}"
               + (f" ({entry['reason']})" if "reason" in entry else "") + " |" for entry in items]
     lines += ["", "## 대조표", ""]
     lines += [f"- {sheet['file']}: {len(sheet['rows'])}줄" for sheet in report["sheets"]] or ["- 없음"]
@@ -423,7 +425,8 @@ def decoded(data, version):
     if failing:
         values = {check["sha256"]: {"gameVersion": version, "file": check["file"], "version": check["version"],
                                     "counts": check["counts"],
-                                    "modifiers": {str(oid): kind for oid, kind in sorted(library.modifiers.items())}}
+                                    "modifiers": {str(oid): modifier_type
+                                                  for oid, modifier_type in sorted(library.modifiers.items())}}
                   for library, check in failing}
         raise CannotRun(f"The decoded files differ from {DECODE_EXPECTED}:\n"
                         + "\n".join(f"{check['file']}: {problem}" for _, check in failing for problem in check["problems"])
@@ -477,9 +480,9 @@ def run(args) -> int:
                       "notMade": len(report["notMade"]), "sheets": [sheet["file"] for sheet in report["sheets"]]},
                      ensure_ascii=False))
     for entry in report["held"]:
-        print(f"held: {entry['brawlerName']} {entry['kind']} {entry['itemId']} {entry['reason']}", file=sys.stderr)
+        print(f"held: {entry['brawlerName']} {entry['itemType']} {entry['itemId']} {entry['reason']}", file=sys.stderr)
     for entry in report["notMade"]:
-        print(f"not made: {entry['brawlerName']} {entry['kind']} {entry['itemId']} {entry['reason']}", file=sys.stderr)
+        print(f"not made: {entry['brawlerName']} {entry['itemType']} {entry['itemId']} {entry['reason']}", file=sys.stderr)
     return 1 if report["held"] or report["notMade"] else 0
 
 
