@@ -31,6 +31,24 @@ describe("toBrawlerInfo", () => {
     });
   });
 
+  it("values 에 키가 없는 빈칸도 물음표다", () => {
+    const info = toBrawlerInfo({
+      ...gus,
+      description: {
+        segments: { ko: [{ text: "피해 " }, { placeholder: "VALUE1", emphasis: true }] },
+        values: {},
+      },
+    });
+
+    expect(info?.description).toEqual({
+      texts: [
+        { text: "피해 ", emphasis: false, value: false },
+        { text: "?", emphasis: true, value: true },
+      ],
+      hasValue: true,
+    });
+  });
+
   it("모름의 표시는 내보낸 UNKNOWN 이다", () => {
     const info = toBrawlerInfo(gus);
 

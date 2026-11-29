@@ -190,6 +190,37 @@ describe("아이템 카드의 창", () => {
     expect(dialog.queryByText("유령 치유")).not.toBeInTheDocument();
   });
 
+  it("스타파워 버피 카드를 열면 스타파워의 이름과 달라진 점이 모여 있다", async () => {
+    renderItems(GUS);
+    const dialog = await open("스타파워");
+    expect(dialog.getByText("유령 치유")).toBeInTheDocument();
+    expect(dialog.getByText("유령이 가장 가까운 아군에게 이동합니다.")).toBeInTheDocument();
+    expect(dialog.getByText("스푸키 응원")).toBeInTheDocument();
+    expect(dialog.getByText(/초간 팀원의 이동 속도를/)).toBeInTheDocument();
+    expect(dialog.queryByText("유령 팡팡")).not.toBeInTheDocument();
+    expect(dialog.queryByText("유령의 비")).not.toBeInTheDocument();
+  });
+
+  it("하이퍼차지 버피 카드를 열면 하이퍼차지의 이름과 달라진 점이 있다", async () => {
+    renderItems(GUS);
+    const dialog = await open("하이퍼차지");
+    expect(dialog.getByText("유령의 비")).toBeInTheDocument();
+    expect(dialog.getByText("일반 공격이 더 커지고 벽을 관통할 수 있게 됩니다!")).toBeInTheDocument();
+    expect(dialog.queryByText("유령 치유")).not.toBeInTheDocument();
+  });
+
+  it("하이퍼차지의 id 가 문서와 다르면 하이퍼차지 카드와 그 버피 카드는 버튼이 아니다", () => {
+    renderItems(GUS, {
+      ...GUS_ITEMS,
+      hyperCharge: { id: 23009999, name: "다른 하이퍼차지", imageUrl: "/hyper-charge-9999.webp", rarity: null },
+    });
+    expect(screen.getByText("다른 하이퍼차지")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다른 하이퍼차지" })).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "하이퍼차지" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "하이퍼차지" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "스타파워" })).toBeInTheDocument();
+  });
+
   it("문서에 없는 아이템의 카드는 버튼이 아니고 지금 모습 그대로다", () => {
     renderItems(GUS, {
       ...GUS_ITEMS,
