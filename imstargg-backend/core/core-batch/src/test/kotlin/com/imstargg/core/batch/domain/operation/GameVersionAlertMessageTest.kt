@@ -1,5 +1,6 @@
 package com.imstargg.core.batch.domain.operation
 
+import com.imstargg.core.batch.job.operation.GameVersionAlertJobConfig
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -18,6 +19,7 @@ class GameVersionAlertMessageTest {
 
         // then
         assertThat(alert.title).isEqualTo("[gameVersionAlertJob] 새 게임 버전")
+        assertThat(alert.title).startsWith("[${GameVersionAlertJobConfig.JOB_NAME}]")
         assertThat(alert.content).isEqualTo(
             """
             게임 버전 70.648

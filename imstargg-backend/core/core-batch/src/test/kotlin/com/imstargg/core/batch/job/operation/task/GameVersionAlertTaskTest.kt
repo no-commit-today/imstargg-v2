@@ -118,6 +118,59 @@ class GameVersionAlertTaskTest {
     }
 
     @Test
+    fun `같은 커밋의 폴더는 한 번만 읽는다`() {
+        // given
+        val later = Instant.parse("2026-11-04T20:00:00Z")
+        givenCommits(
+            GitHubCommit("second", later, listOf(COMMIT_SHA)),
+            GitHubCommit(COMMIT_SHA, COMMITTED_AT, listOf(PARENT_SHA)),
+        )
+        givenFolders("second", "69.230", "70.648")
+        givenFolders(COMMIT_SHA, "69.230", "70.648")
+        givenFolders(PARENT_SHA, "69.230")
+
+        // when
+        sut.alert(WINDOW)
+
+        // then
+        verify(exactly = 1) { gitHubClient.getFolderNames(REPOSITORY, COMMIT_SHA) }
+    }
+
+    @Test
+    fun `커밋이 한도보다 많으면 폴더를 읽지 않고 알리지 않은 채 실패한다`() {
+        // given
+        val commits =
+            (1..26).map {
+                GitHubCommit("sha$it", COMMITTED_AT.plusSeconds(it.toLong()), listOf("parent$it"))
+            }
+        givenCommits(*commits.toTypedArray())
+
+        // when & then
+        assertThatThrownBy { sut.alert(WINDOW) }
+            .isInstanceOf(IllegalStateException::class.java)
+        verify(exactly = 0) { gitHubClient.getFolderNames(any(), any()) }
+        verify(exactly = 0) { alertManager.alert(any()) }
+    }
+
+    @Test
+    fun `뒤 커밋의 폴더를 읽지 못하면 앞 커밋도 알리지 않는다`() {
+        // given
+        val later = Instant.parse("2026-11-04T20:00:00Z")
+        givenCommits(
+            GitHubCommit(COMMIT_SHA, COMMITTED_AT, listOf(PARENT_SHA)),
+            GitHubCommit("second", later, listOf("other-parent")),
+        )
+        givenFolders(COMMIT_SHA, "69.230", "70.648")
+        givenFolders(PARENT_SHA, "69.230")
+        every { gitHubClient.getFolderNames(REPOSITORY, "second") } throws GitHubResponseException("최상위 폴더 목록이 잘렸다")
+
+        // when & then
+        assertThatThrownBy { sut.alert(WINDOW) }
+            .isInstanceOf(GitHubResponseException::class.java)
+        verify(exactly = 0) { alertManager.alert(any()) }
+    }
+
+    @Test
     fun `구간에 커밋이 없으면 알리지 않는다`() {
         // given
         givenCommits()
