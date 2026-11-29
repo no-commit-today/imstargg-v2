@@ -36,6 +36,7 @@ import java.time.ZoneOffset
  *    방금 옮긴 줄을 지운다.
  *
  * [add]·[subtract]·[subtractLast] 가 한 번에 받는 값(`counts`)에 같은 키는 하나다(집계기가 키마다 한 줄을 준다).
+ * 이를 어긴 더하기는 같은 묶음 안의 없던 키만 유니크 위반으로 실패한다. 묶음이 다르면 앞 묶음이 넣은 줄에 뒤 묶음이 더한다.
  * 받은 값을 한 번만 훑으며 묶음마다 보내고, 목록으로 모으지 않는다. 범위 맞추기가 넘기는 3인 조합 하루치가 100만 줄을 넘는다
  * (`docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md`). 셋 다 받은 줄 수를 돌려준다.
  *

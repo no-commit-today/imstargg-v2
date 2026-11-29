@@ -520,10 +520,14 @@ class PatchStatsWriterTest(
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
         val keys = keysOf(1L..1001L)
+        var rowCountBeforeFailure = -1
         val counts =
             sequence {
                 keys.forEachIndexed { index, key ->
-                    check(index < 1000) { "뒤 묶음에서 실패" }
+                    if (index == 1000) {
+                        rowCountBeforeFailure = resultRowCount()
+                        error("뒤 묶음에서 실패")
+                    }
                     yield(count(key, 1, 0, 0, 1, 0))
                 }
             }
@@ -532,6 +536,7 @@ class PatchStatsWriterTest(
         assertThatThrownBy { writer.add(resultTable, patchId, update(checkpoint, 100L), counts) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessage("뒤 묶음에서 실패")
+        assertThat(rowCountBeforeFailure).isEqualTo(1000)
         assertThat(resultStats()).isEmpty()
         assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()).isEqualTo(checkpointBefore)
     }
