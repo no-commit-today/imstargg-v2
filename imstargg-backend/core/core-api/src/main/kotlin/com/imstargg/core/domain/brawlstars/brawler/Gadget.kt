@@ -7,4 +7,5 @@ data class Gadget(
     val id: BrawlStarsId,
     val name: Messages,
     val imageUrl: String?,
+    val buffyStateImageUrl: String? = null,
 )
