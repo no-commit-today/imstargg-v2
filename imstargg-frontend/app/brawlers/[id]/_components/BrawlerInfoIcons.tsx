@@ -100,7 +100,7 @@ function SkillPanel({ skill, level }: { skill: InfoSkill; level: number }) {
 }
 
 /** 창 안의 내용. 이름과 레벨이 머리 줄에 온다. */
-function InfoPanel({
+export function InfoPanel({
   level,
   name,
   children,

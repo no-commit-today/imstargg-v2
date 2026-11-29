@@ -45,6 +45,7 @@ export function BrawlerContent({ initialDetail, initialOwnership, info }: Props)
             items={detail.items}
             brawlerId={detail.brawler.id}
             initialOwnership={initialOwnership}
+            info={info}
           />
         </TabsContent>
         <TabsContent value="ranking">

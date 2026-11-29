@@ -17,6 +17,10 @@ export type BrawlerDisplayItemKind =
 export type BrawlerDisplayItem = {
   key: string;
   kind: BrawlerDisplayItemKind;
+  /** 가젯·스타파워·하이퍼차지·기어의 아이템 id */
+  id?: number;
+  /** 버피 카드의 유형 */
+  buffyType?: string;
   name: string;
   imageUrl: string | null;
   gearRarity?: GearRarity;
@@ -67,6 +71,7 @@ function toDisplayItem(
   return {
     key: `${kind}:${item.id}`,
     kind,
+    id: item.id,
     name: item.name,
     imageUrl: item.imageUrl,
     gearRarity: item.rarity ?? undefined,
@@ -81,6 +86,7 @@ function toBuffyDisplayItem(
   return {
     key: `buffy:${buffy.type}`,
     kind: "buffy",
+    buffyType: buffy.type,
     name: buffyTypeLabel(buffy.type),
     imageUrl: buffy.imageUrl ?? null,
     ownership: toOwnership(ownership),

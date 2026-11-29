@@ -1,8 +1,15 @@
 "use client";
 
+import InfoPopover from "@/components/primitives/InfoPopover";
 import ItemSlot from "@/components/primitives/ItemSlot";
+import type { BrawlerInfo } from "@/domain/brawler/info";
 import type { BrawlerDisplayItem } from "@/domain/brawler/itemOwnership";
+import type { BrawlerItems } from "@/domain/brawler/types";
+import { cn } from "@/lib/cn";
 import type { ItemKind } from "@/lib/itemPlaceholder";
+import { BrawlerItemInfo, itemInfo } from "./BrawlerItemInfo";
+
+const CARD = "flex min-h-24 items-center gap-3 rounded-lg border bg-card p-3";
 
 function toOwnershipPercent(rate: number) {
   if (!Number.isFinite(rate)) return 0;
@@ -22,11 +29,41 @@ function OwnershipBar({ rate }: { rate: number }) {
   );
 }
 
-export function BrawlerItemCard({ item }: { item: BrawlerDisplayItem }) {
+export function BrawlerItemCard({
+  item,
+  info,
+  items,
+}: {
+  item: BrawlerDisplayItem;
+  info: BrawlerInfo | null;
+  items: BrawlerItems;
+}) {
+  const content = itemInfo(info, item, items);
+
+  if (info === null || content === null) {
+    return (
+      <div className={CARD}>
+        <CardBody item={item} showTitle />
+      </div>
+    );
+  }
+
+  return (
+    <InfoPopover
+      label={item.name}
+      triggerClassName={cn(CARD, "w-full text-left")}
+      trigger={<CardBody item={item} showTitle={false} />}
+    >
+      <BrawlerItemInfo itemInfo={content} level={info.level} />
+    </InfoPopover>
+  );
+}
+
+function CardBody({ item, showTitle }: { item: BrawlerDisplayItem; showTitle: boolean }) {
   const kind: ItemKind = item.kind;
 
   return (
-    <div className="flex min-h-24 items-center gap-3 rounded-lg border bg-card p-3">
+    <>
       <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
         <ItemSlot
           kind={kind}
@@ -36,6 +73,7 @@ export function BrawlerItemCard({ item }: { item: BrawlerDisplayItem }) {
           size={48}
           name={item.name}
           ariaLabel={item.name}
+          showTitle={showTitle}
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -52,6 +90,6 @@ export function BrawlerItemCard({ item }: { item: BrawlerDisplayItem }) {
           <div className="text-sm font-bold text-muted-foreground">데이터 없음</div>
         )}
       </div>
-    </div>
+    </>
   );
 }
