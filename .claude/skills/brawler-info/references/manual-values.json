@@ -1,0 +1,4 @@
+[
+  {"target": 23000919, "buffy": true, "part": "buffy.duration", "value": 7, "gameVersion": "70.648", "template": "On impact, Gus' Super will drop spirits in all directions that deal damage to enemies and heal teammates!", "column": null, "evidence": ["gus-hyper-charge-duration"]},
+  {"target": 16000061, "buffy": false, "part": "attack.figures.TID_STAT_HEAL", "value": 1600, "gameVersion": "70.648", "template": null, "column": "items_logic.Value", "evidence": ["gus-attack-heal"]}
+]

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { BrawlerInfo } from "@/domain/brawler/info";
 import type { BrawlerItems as BrawlerItemsModel } from "@/domain/brawler/types";
 import {
   buildBrawlerItemGroups,
@@ -22,6 +23,7 @@ type Props = {
   items: BrawlerItemsModel;
   brawlerId: number;
   initialOwnership: ItemOwnership;
+  info: BrawlerInfo | null;
 };
 
 function hasOwnershipRows(ownership: ItemOwnership) {
@@ -34,7 +36,15 @@ function hasOwnershipRows(ownership: ItemOwnership) {
   );
 }
 
-function ItemSection({ section }: { section: BrawlerItemSection }) {
+function ItemSection({
+  section,
+  info,
+  items,
+}: {
+  section: BrawlerItemSection;
+  info: BrawlerInfo | null;
+  items: BrawlerItemsModel;
+}) {
   if (section.items.length === 0) return null;
 
   return (
@@ -45,14 +55,14 @@ function ItemSection({ section }: { section: BrawlerItemSection }) {
       </h3>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {section.items.map((item) => (
-          <BrawlerItemCard key={item.key} item={item} />
+          <BrawlerItemCard key={item.key} item={item} info={info} items={items} />
         ))}
       </div>
     </section>
   );
 }
 
-export function BrawlerItems({ items, brawlerId, initialOwnership }: Props) {
+export function BrawlerItems({ items, brawlerId, initialOwnership, info }: Props) {
   const [trophy, setTrophy] = useState<BrawlerTrophyRange>(DEFAULT_TROPHY_RANGE);
 
   useEffect(() => {
@@ -97,7 +107,7 @@ export function BrawlerItems({ items, brawlerId, initialOwnership }: Props) {
             )}
           >
             {group.sections.map((section) => (
-              <ItemSection key={section.key} section={section} />
+              <ItemSection key={section.key} section={section} info={info} items={items} />
             ))}
           </div>
         ))}

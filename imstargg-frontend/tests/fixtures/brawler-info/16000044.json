@@ -1,0 +1,319 @@
+{
+  "brawlStarsId": 16000044,
+  "documentVersion": 1,
+  "gameVersion": "70.648",
+  "level": 11,
+  "description": {
+    "segments": {
+      "ko": [
+        {
+          "text": "규율이 엄격한 우주선을 총괄하는 충성심 강한 대령으로, 모든 일을 원칙대로 처리합니다. 겉으로는 강해 보이지만, 마음만은 강아지처럼 순하답니다."
+        }
+      ],
+      "en": [
+        {
+          "text": "Ruffs is a loyal, highly disciplined space colonel who runs a tight ship and does everything by the book. But deep down, he just wants to be a good boy!"
+        }
+      ]
+    },
+    "values": {}
+  },
+  "health": 6000,
+  "movementSpeed": {
+    "ko": "보통",
+    "en": "NORMAL"
+  },
+  "attack": {
+    "name": {
+      "ko": "트윈 레이저",
+      "en": "DOUBLE-BARREL LASER"
+    },
+    "description": {
+      "segments": {
+        "ko": [
+          {
+            "text": "트윈 레이저가 장벽에 여러 번 튕겨 나옵니다. 장애물 뒤도 안전하지 않습니다!"
+          }
+        ],
+        "en": [
+          {
+            "text": "Ruffs' twin-laser bounces off walls multiple times. They can hit opponents behind cover."
+          }
+        ]
+      },
+      "values": {}
+    },
+    "figures": [
+      {
+        "name": {
+          "ko": "피해량",
+          "en": "Damage"
+        },
+        "value": null
+      },
+      {
+        "name": {
+          "ko": "재장전 속도",
+          "en": "Reload speed"
+        },
+        "value": null
+      },
+      {
+        "name": {
+          "ko": "사정거리",
+          "en": "Range"
+        },
+        "value": null
+      }
+    ]
+  },
+  "super": {
+    "name": {
+      "ko": "보급품 투하",
+      "en": "SUPPLY DROP"
+    },
+    "description": {
+      "segments": {
+        "ko": [
+          {
+            "text": "보급품 투하를 요청합니다. 맞은 적은 피해를 입으며, 아군 브롤러가 획득하면 HP와 피해량이 증가하는 파워업이 생성됩니다. 파워업의 효과는 중첩되지 않으며, 브롤러가 처치되면 사라집니다."
+          }
+        ],
+        "en": [
+          {
+            "text": "Ruffs calls down a supply drop that damages any opponent it hits, and leaves a power-up for friendly Brawlers to pick up. The power-up increases health and damage. Multiple power-ups do not stack, and you lose the power-up if defeated."
+          }
+        ]
+      },
+      "values": {}
+    },
+    "figures": [
+      {
+        "name": {
+          "ko": "피해량",
+          "en": "Damage"
+        },
+        "value": null
+      }
+    ]
+  },
+  "gadgets": [
+    {
+      "brawlStarsId": 23000347,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "엄폐할 수 있는 모래 자루 "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "개를 떨어뜨립니다. 각 모래 자루는 러프스의 최대 HP의 "
+            },
+            {
+              "placeholder": "VALUE2",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": "를 가집니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Ruffs throws down "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": " sandbags as cover. Each one has "
+            },
+            {
+              "placeholder": "VALUE2",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": " of Ruffs' max health."
+            }
+          ]
+        },
+        "values": {
+          "VALUE1": 3,
+          "VALUE2": 40
+        }
+      },
+      "cooldown": 16
+    },
+    {
+      "brawlStarsId": 23000402,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "가장 가까운 상대에게 폭격을 유도해, 폭격당 "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": " 피해를 줍니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Ruffs calls a barrage around the nearest opponent, dealing "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": " damage with each hit."
+            }
+          ]
+        },
+        "values": {
+          "VALUE1": null
+        }
+      },
+      "cooldown": 15
+    }
+  ],
+  "starPowers": [
+    {
+      "brawlStarsId": 23000345,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "투하하는 보급품에 폭탄이 설치되어 "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": "의 추가 피해를 주고 장벽을 파괴할 수 있게 됩니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Supply Drop now includes a bomb that adds "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": " more damage to the drop and also allows it to destroy walls."
+            }
+          ]
+        },
+        "values": {
+          "VALUE1": 72
+        }
+      }
+    },
+    {
+      "brawlStarsId": 23000346,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "해당 능력이 활성화된 상태에서 아군 브롤러가 효과 범위 안에 머물면, 매초 최대 HP가 "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "만큼 증가합니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Friendly Brawlers have their maximum health increased by "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": " every second that they are in range of this ability while it's active."
+            }
+          ]
+        },
+        "values": {
+          "VALUE1": null
+        }
+      }
+    }
+  ],
+  "hyperCharge": {
+    "brawlStarsId": 23000860,
+    "description": {
+      "segments": {
+        "ko": [
+          {
+            "text": "특수 공격이 "
+          },
+          {
+            "placeholder": "VALUE1",
+            "emphasis": true
+          },
+          {
+            "text": "%",
+            "emphasis": true
+          },
+          {
+            "text": " 더 큰 피해를 주고, 러프스의 파워업이 하이퍼차지를 완전히 충전합니다."
+          }
+        ],
+        "en": [
+          {
+            "text": "Ruffs' Super deals "
+          },
+          {
+            "placeholder": "VALUE1",
+            "emphasis": true
+          },
+          {
+            "text": "%",
+            "emphasis": true
+          },
+          {
+            "text": " more damage and his power-up fully charges a Hypercharge."
+          }
+        ]
+      },
+      "values": {
+        "VALUE1": 25
+      }
+    },
+    "duration": null,
+    "speedPercent": 20,
+    "damagePercent": 5,
+    "shieldPercent": 5
+  }
+}

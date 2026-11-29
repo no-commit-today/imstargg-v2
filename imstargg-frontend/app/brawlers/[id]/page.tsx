@@ -21,6 +21,7 @@ import type { BrawlerStatsInitial } from "@/hooks/queries/useBrawlerStats";
 import { buildMetadata } from "@/lib/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { BrawlerContent } from "./_components/BrawlerContent";
+import { loadBrawlerInfo } from "./_lib/loadBrawlerInfo";
 import { BrawlerStatsPanel } from "./_components/BrawlerStatsPanel";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { AD_SLOTS } from "@/components/ads/slots";
@@ -73,12 +74,13 @@ export default async function BrawlerPage({ params }: Params) {
   }
 
   const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
-  const [ownershipDto, patches] = await Promise.all([
+  const [ownershipDto, patches, info] = await Promise.all([
     statisticsApi.itemOwnership(
       { brawlerId: detail.brawler.id, trophyRange: DEFAULT_TROPHY_RANGE },
       opts,
     ),
     loadStatsPatches(),
+    loadBrawlerInfo(detail.brawler.id),
   ]);
   // 정적 페이지라 주소를 읽지 않는다 — 가장 최근 패치의 통계를 미리 받는다. 목록이 비면 null.
   const patchDate = resolvePatchDate(patches, null);
@@ -91,6 +93,7 @@ export default async function BrawlerPage({ params }: Params) {
       <BrawlerContent
         initialDetail={detail}
         initialOwnership={toItemOwnership(ownershipDto)}
+        info={info}
       />
       <BrawlerStatsPanel
         brawlerId={detail.brawler.id}

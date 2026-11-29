@@ -38,6 +38,7 @@ const STATS_PATHS = [
 ];
 
 let statsUrls: URL[] = [];
+let infoUrls: URL[] = [];
 
 function filterOf(url: URL): string {
   return `${url.searchParams.get("tierRange")} ${url.searchParams.get("patchDate")}`;
@@ -51,6 +52,11 @@ function useHandlers(options: { patches?: typeof PATCHES; statsStatus?: number }
         items: { gadgets: [], gears: [], starPowers: [], hyperCharge: null, buffies: null },
       }),
     ),
+    // 옛 백엔드에는 정보 주소가 없다
+    http.get("*/v1/brawlers/:id/info", ({ request }) => {
+      infoUrls.push(new URL(request.url));
+      return new HttpResponse(null, { status: 404 });
+    }),
     http.get("*/v1/statistics/brawler/item/ownership", () =>
       HttpResponse.json({ gears: [], gadgets: [], starPowers: [], hyperCharges: [], buffies: [] }),
     ),
@@ -73,6 +79,7 @@ async function loadPage() {
 
 beforeEach(() => {
   statsUrls = [];
+  infoUrls = [];
   window.history.replaceState(null, "", `/brawlers/${BRAWLER_ID}`);
 });
 
@@ -106,5 +113,18 @@ describe("브롤러 상세 화면", () => {
     expect(screen.getByText(PREPARING_NOTICE)).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "패치 선택" })).not.toBeInTheDocument();
     expect(statsUrls).toHaveLength(0);
+  });
+
+  it("정보 주소가 404 여도 페이지가 지금처럼 그려진다", async () => {
+    useHandlers();
+
+    const ui = await loadPage();
+    expect(infoUrls.map((url) => url.pathname)).toEqual([`/v1/brawlers/${BRAWLER_ID}/info`]);
+
+    renderWithProviders(ui);
+
+    expect(screen.getByRole("heading", { level: 1, name: "쉘리" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "상세" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "통계" })).toBeInTheDocument();
   });
 });

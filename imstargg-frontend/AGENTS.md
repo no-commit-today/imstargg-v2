@@ -55,6 +55,7 @@ app/  ──▶  src/hooks/  ──▶  src/api/   ──▶  외부 HTTP
 - 일반 프리미티브: `src/components/ui/` (shadcn/ui).
 - 도메인 시각요소: `src/components/primitives/` (Trophy, BrawlerPortrait 등).
 - 토스트: `import { toast } from "sonner"`.
+- `app/styles/app.css` 의 전역 `button` 규칙은 CSS 레이어 밖에 있어 `<button>` 에 준 Tailwind 의 배경·테두리·안쪽 여백 유틸리티를 이긴다. 버튼의 그런 모양은 버튼 안의 요소에 그린다. jsdom 테스트로는 이 차이가 보이지 않는다.
 
 ## 이미지
 

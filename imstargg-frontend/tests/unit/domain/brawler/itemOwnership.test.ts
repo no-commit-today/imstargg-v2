@@ -107,6 +107,25 @@ describe("buildBrawlerItemGroups", () => {
     });
   });
 
+  it("아이템 카드에 아이템 id 가 실린다", () => {
+    const groups = buildBrawlerItemGroups(items, emptyOwnership);
+
+    expect(groups[0].sections[0].items[0].id).toBe(11);
+    expect(groups[0].sections[1].items[0].id).toBe(31);
+    expect(groups[1].sections[0].items[0].id).toBe(21);
+    expect(groups[2].sections[0].items[0].id).toBe(41);
+  });
+
+  it("버피 카드에 유형이 실린다", () => {
+    const groups = buildBrawlerItemGroups(items, emptyOwnership);
+
+    expect(groups[2].sections[1].items.map((item) => item.buffyType)).toEqual([
+      "GADGET",
+      "STAR_POWER",
+      "HYPER_CHARGE",
+    ]);
+  });
+
   it("handles null hyperCharge and still includes buffies when present", () => {
     const groups = buildBrawlerItemGroups(
       { ...items, hyperCharge: null },

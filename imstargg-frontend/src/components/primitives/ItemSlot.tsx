@@ -11,6 +11,8 @@ interface Props {
   size?: number;
   name?: string;
   ariaLabel?: string;
+  /** 그림에 이름을 네이티브 툴팁(title)으로 붙인다. 창을 여는 카드는 툴팁이 창과 겹치지 않게 끈다. */
+  showTitle?: boolean;
 }
 
 export default function ItemSlot({
@@ -21,8 +23,9 @@ export default function ItemSlot({
   size = 24,
   name,
   ariaLabel,
+  showTitle = true,
 }: Props) {
-  const title = name || undefined;
+  const title = showTitle ? name || undefined : undefined;
 
   if (kind === "buffy" && !imageUrl) {
     return (
