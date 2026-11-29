@@ -1,5 +1,6 @@
 "use client";
 
+import type { BrawlerInfo } from "@/domain/brawler/info";
 import type { BrawlerWithItems } from "@/domain/brawler/types";
 import type { ItemOwnership } from "@/domain/statistics/types";
 import { useBrawler } from "@/hooks/queries/useBrawler";
@@ -11,6 +12,7 @@ import { BrawlerRankingTab } from "./BrawlerRankingTab";
 type Props = {
   initialDetail: BrawlerWithItems;
   initialOwnership: ItemOwnership;
+  info: BrawlerInfo | null;
 };
 
 export function BrawlerContent({ initialDetail, initialOwnership }: Props) {
