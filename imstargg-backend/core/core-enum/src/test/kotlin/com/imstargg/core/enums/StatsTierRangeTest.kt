@@ -28,14 +28,89 @@ class StatsTierRangeTest {
             }
 
             @Test
-            fun `트로피 2000이면 TROPHY_1000_PLUS와 TROPHY_2000_PLUS를 반환한다`() {
+            fun `트로피 1499이면 TROPHY_1000_PLUS만 반환한다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.RANKED, 1499)
+
+                // then
+                assertThat(result).containsExactly(StatsTierRange.TROPHY_1000_PLUS)
+            }
+
+            @Test
+            fun `트로피 1500이면 TROPHY_1000_PLUS와 TROPHY_1500_PLUS를 반환한다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.CHALLENGE, 1500)
+
+                // then
+                assertThat(result).containsExactly(
+                    StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
+                )
+            }
+
+            @Test
+            fun `트로피 1999이면 TROPHY_1000_PLUS와 TROPHY_1500_PLUS를 반환한다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.RANKED, 1999)
+
+                // then
+                assertThat(result).containsExactly(
+                    StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
+                )
+            }
+
+            @Test
+            fun `트로피 2000이면 TROPHY_2000_PLUS까지 반환한다`() {
                 // when
                 val result = StatsTierRange.resolveAll(BattleType.RANKED, 2000)
 
                 // then
                 assertThat(result).containsExactly(
                     StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
                     StatsTierRange.TROPHY_2000_PLUS,
+                )
+            }
+
+            @Test
+            fun `트로피 2499이면 TROPHY_2000_PLUS까지 반환한다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.RANKED, 2499)
+
+                // then
+                assertThat(result).containsExactly(
+                    StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
+                    StatsTierRange.TROPHY_2000_PLUS,
+                )
+            }
+
+            @Test
+            fun `트로피 2500이면 TROPHY_2500_PLUS까지 반환한다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.RANKED, 2500)
+
+                // then
+                assertThat(result).containsExactly(
+                    StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
+                    StatsTierRange.TROPHY_2000_PLUS,
+                    StatsTierRange.TROPHY_2500_PLUS,
+                )
+            }
+
+            @Test
+            fun `트로피 2999이면 TROPHY_2500_PLUS까지 반환한다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.RANKED, 2999)
+
+                // then
+                assertThat(result).containsExactly(
+                    StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
+                    StatsTierRange.TROPHY_2000_PLUS,
+                    StatsTierRange.TROPHY_2500_PLUS,
                 )
             }
 
@@ -47,18 +122,11 @@ class StatsTierRangeTest {
                 // then
                 assertThat(result).containsExactly(
                     StatsTierRange.TROPHY_1000_PLUS,
+                    StatsTierRange.TROPHY_1500_PLUS,
                     StatsTierRange.TROPHY_2000_PLUS,
+                    StatsTierRange.TROPHY_2500_PLUS,
                     StatsTierRange.TROPHY_3000_PLUS,
                 )
-            }
-
-            @Test
-            fun `트로피 1500이면 TROPHY_1000_PLUS만 반환한다`() {
-                // when
-                val result = StatsTierRange.resolveAll(BattleType.CHALLENGE, 1500)
-
-                // then
-                assertThat(result).containsExactly(StatsTierRange.TROPHY_1000_PLUS)
             }
         }
 
@@ -120,5 +188,31 @@ class StatsTierRangeTest {
                 )
             }
         }
+
+        @Nested
+        inner class `경쟁전에는 트로피 구간이 없다` {
+            @Test
+            fun `SOLO_RANKED 결과에 TROPHY_ 구간이 없다`() {
+                // when
+                val result = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, RankedRank.PRO.value)
+
+                // then
+                assertThat(result.map { it.name }).noneMatch { it.startsWith("TROPHY_") }
+            }
+        }
+    }
+
+    @Test
+    fun `entries 의 순서는 트로피 구간 다섯 다음 경쟁전 구간 셋이다`() {
+        assertThat(StatsTierRange.entries).containsExactly(
+            StatsTierRange.TROPHY_1000_PLUS,
+            StatsTierRange.TROPHY_1500_PLUS,
+            StatsTierRange.TROPHY_2000_PLUS,
+            StatsTierRange.TROPHY_2500_PLUS,
+            StatsTierRange.TROPHY_3000_PLUS,
+            StatsTierRange.RANKED_MYTHIC_PLUS,
+            StatsTierRange.RANKED_LEGENDARY_PLUS,
+            StatsTierRange.RANKED_MASTERS_PLUS,
+        )
     }
 }
