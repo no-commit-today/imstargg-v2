@@ -24,7 +24,7 @@ NOT_IN_SENTENCE = "문장에 그 빈칸이 없다"
 NO_PLACE = "문서에 그 자리가 없다"
 FILLED_BY_MEANING = "그 자리를 뜻 줄이 채웠다"
 # Key of the document -> the MetaType of its cards, the buffy type that gives it a buffy, the type of its notes.
-ITEM_KINDS = {"gadgets": ("5", "GADGET", "gadget"), "starPowers": ("4", "STAR_POWER", "starPower"),
+ITEM_TYPES = {"gadgets": ("5", "GADGET", "gadget"), "starPowers": ("4", "STAR_POWER", "starPower"),
               "hyperCharge": ("6", "HYPER_CHARGE", "hyperCharge")}
 
 
@@ -140,18 +140,18 @@ class Builder:
 
     # The attack and the super
 
-    def skill(self, cards, kind, meta_type):
+    def skill(self, cards, type_, meta_type):
         brawler_id = self.registered.brawler_id
-        card = self.skill_cards[kind] = next((card for card in cards if card.get("MetaType") == meta_type), None)
+        card = self.skill_cards[type_] = next((card for card in cards if card.get("MetaType") == meta_type), None)
         if card is None:
-            self.note("missingSkill", brawler_id, kind, metaType=meta_type)
+            self.note("missingSkill", brawler_id, type_, metaType=meta_type)
             return None
         return {"name": figures.name(card.get("TID"), self.source.texts),
                 "description": self.sentence(card.get("TID") + DESCRIPTION_SUFFIX,
-                                             Place(brawler_id, f"{kind}.description", kind, card, None, False)),
-                "figures": self.skill_figures(card, kind)}
+                                             Place(brawler_id, f"{type_}.description", type_, card, None, False)),
+                "figures": self.skill_figures(card, type_)}
 
-    def skill_figures(self, card, kind):
+    def skill_figures(self, card, type_):
         """The figure lines of the card; a line that only a manual value names comes after the lines of the card,
         before the recharge and casting range lines."""
         source, brawler_id = self.source, self.registered.brawler_id
@@ -160,13 +160,13 @@ class Builder:
         count = len(tids)
         if card.get("MetaType") == figures.ATTACK_META_TYPE:
             tids += [figures.RECHARGE_TID, figures.CASTING_RANGE_TID]
-        prefix = f"{kind}.figures."
+        prefix = f"{type_}.figures."
         added = list(dict.fromkeys(entry["part"].removeprefix(prefix) for entry in source.manual_values
                                    if entry["target"] == brawler_id and entry["part"].startswith(prefix)
                                    and entry["part"].removeprefix(prefix) not in tids))
         tids[count:count] = added
         lines[count:count] = [(figures.name(tid, source.texts), figures.NO_RULE) for tid in added]
-        return [{"name": name, "value": self.figure(brawler_id, prefix + tid, kind, value)}
+        return [{"name": name, "value": self.figure(brawler_id, prefix + tid, type_, value)}
                 for tid, (name, value) in zip(tids, lines, strict=True)]
 
     # Gadgets, star powers and the hyper charge
@@ -175,7 +175,7 @@ class Builder:
         return [item for item_id in item_ids if (item := self.item(brawler, key, item_id)) is not None]
 
     def item(self, brawler, key, item_id):
-        meta_type, buffy_type, type_ = ITEM_KINDS[key]
+        meta_type, buffy_type, type_ = ITEM_TYPES[key]
         source, rules = self.source, self.source.figure_rules
         card = target_row(item_id, source.tables) if item_id >= CARD_ID_BASE else None
         if card is None or card.get("Target") != brawler.name or card.get("MetaType") != meta_type:
@@ -378,7 +378,7 @@ class Builder:
         registered, source = self.registered, self.source
         items = {*registered.gadget_ids, *registered.star_power_ids,
                  *([registered.hyper_charge_id] if registered.hyper_charge_id is not None else [])}
-        skills = {card_id(card): kind for kind, card in self.skill_cards.items() if card is not None}
+        skills = {card_id(card): type_ for type_, card in self.skill_cards.items() if card is not None}
         for index, entry in enumerate(source.meanings):
             target = entry["target"]
             if index in self.used_meanings or (target not in items and target not in skills

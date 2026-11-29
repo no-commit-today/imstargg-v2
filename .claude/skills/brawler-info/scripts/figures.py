@@ -13,7 +13,7 @@ from texts import LANGUAGES
 STATES = ("base", "buffy")
 POSITIONS = ("baseline", "between")
 ATTACK_META_TYPE = "2"
-CARD_KINDS = {ATTACK_META_TYPE: "attack", "3": "super"}
+CARD_TYPES = {ATTACK_META_TYPE: "attack", "3": "super"}
 POWER_NUMBER_COLUMNS = ("PowerNumberTID", "PowerNumber2TID", "PowerNumber3TID", "PowerNumber4TID")
 RECHARGE_TID = "TID_HERO_INFO_ATTACK_SPEED"
 CASTING_RANGE_TID = "TID_HERO_INFO_ATTACK_RANGE"
@@ -78,11 +78,11 @@ def shield(skill, tables):
     return (positive(projectile.get("ConsumableShield")) if projectile is not None else None), True
 
 
-# (card kind, TID of the line) -> reader; the rule of a line is figure:<kind>:<TID>.
+# (card type, TID of the line) -> reader; the rule of a line is figure:<type>:<TID>.
 FIGURE_READERS = {("attack", "TID_STAT_DAMAGE"): single_shot_damage, ("super", "TID_STAT_DAMAGE"): damage,
                   ("attack", "TID_STAT_SHIELD"): shield, ("super", "TID_STAT_SHIELD"): shield}
 RULE_IDS = {"health", "cooldown:accessory", "cooldown:skill", *HYPER_CHARGE_COLUMNS, *CLASS_RULES,
-            *(f"figure:{kind}:{tid}" for kind, tid in FIGURE_READERS)}
+            *(f"figure:{type_}:{tid}" for type_, tid in FIGURE_READERS)}
 
 
 def states(rule, evidence):
@@ -192,13 +192,13 @@ def movement_speed(brawler, tables, texts, rules):
     return class_word("class:movementSpeed", number(brawler.get("Speed")), tables, texts, rules)
 
 
-def figure(kind, tid, skill, tables, rules):
-    rule = f"figure:{kind}:{tid}"
-    if kind is None or rule not in rules:
+def figure(type_, tid, skill, tables, rules):
+    rule = f"figure:{type_}:{tid}"
+    if type_ is None or rule not in rules:
         return NO_RULE
     if skill is None:
         return Value(None, "unknown", rule)
-    value, covered = FIGURE_READERS[(kind, tid)](skill, tables)
+    value, covered = FIGURE_READERS[(type_, tid)](skill, tables)
     return judged(level(value), rule, rules.evidence(rule, buffy=False) if covered else [])
 
 
@@ -206,8 +206,8 @@ def skill_figures(card, tables, texts, rules):
     """The figure lines of an attack or super card, (name in each language, value), in the order of its
     PowerNumberTIDs; an attack card adds the recharge and casting range lines after them."""
     skill = linked(card, "Skill", tables, "skills")
-    kind = CARD_KINDS.get(card.get("MetaType"))
-    lines = [(name(tid, texts), figure(kind, tid, skill, tables, rules))
+    type_ = CARD_TYPES.get(card.get("MetaType"))
+    lines = [(name(tid, texts), figure(type_, tid, skill, tables, rules))
              for tid in (card.get(column) for column in POWER_NUMBER_COLUMNS) if tid != ""]
     if card.get("MetaType") == ATTACK_META_TYPE:
         for tid, rule, column in [(RECHARGE_TID, "class:recharge", "RechargeTime"),
