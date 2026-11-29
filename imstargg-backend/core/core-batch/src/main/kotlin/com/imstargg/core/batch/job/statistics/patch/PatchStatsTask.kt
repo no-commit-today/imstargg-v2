@@ -240,28 +240,28 @@ class PatchStatsTask(
         fun save(lastReadBattleId: Long) {
             val startedAt = System.nanoTime()
             lastBattleAt = listOfNotNull(lastBattleAt, unsavedLastBattleAt).maxOrNull()
-            val counts = aggregator.toCounts()
-            writer.add(
-                table = aggregation.table,
-                brawlStarsPatchId = checkpoint.brawlStarsPatchId,
-                checkpoint =
-                    StatsCheckpointUpdate(
-                        checkpointId = checkpoint.id!!,
-                        version = version,
-                        lastReadBattleId = lastReadBattleId,
-                        appliedStartDate = dateRange.startDate,
-                        appliedEndDate = dateRange.endDate,
-                        lastBattleAt = lastBattleAt,
-                    ),
-                counts = counts,
-            )
+            val savedRowCount =
+                writer.add(
+                    table = aggregation.table,
+                    brawlStarsPatchId = checkpoint.brawlStarsPatchId,
+                    checkpoint =
+                        StatsCheckpointUpdate(
+                            checkpointId = checkpoint.id!!,
+                            version = version,
+                            lastReadBattleId = lastReadBattleId,
+                            appliedStartDate = dateRange.startDate,
+                            appliedEndDate = dateRange.endDate,
+                            lastBattleAt = lastBattleAt,
+                        ),
+                    counts = aggregator.toCounts().asSequence(),
+                )
             val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
             version++
             saveCount++
-            rowCount += counts.size
+            rowCount += savedRowCount
             log.info {
                 "패치 통계를 저장했다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, " +
-                    "patchDate=$patchDate, rowCount=${counts.size}, elapsedMs=$elapsedMs"
+                    "patchDate=$patchDate, rowCount=$savedRowCount, elapsedMs=$elapsedMs"
             }
             aggregator = aggregation.createAggregator()
             unsavedBattleCount = 0L

@@ -704,7 +704,7 @@ class PatchStatsRebuildTaskTest(
                     appliedEndDate = range1111.endDate,
                     lastBattleAt = savedResults.first().battleAt,
                 ),
-            counts = foreignCounts,
+            counts = foreignCounts.asSequence(),
         )
     }
 

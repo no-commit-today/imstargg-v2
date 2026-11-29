@@ -27,15 +27,17 @@ import java.time.ZoneOffset
  * 1. 첫 문장은 체크포인트 줄의 조건부 갱신(또는 삭제)이다. 수정 번호가 읽었을 때와 같을 때만 고치고,
  *    고쳐진 줄이 하나가 아니면 다른 실행이 먼저 쓴 것이므로 통계 줄을 건드리기 전에 실패한다.
  *    JPA 의 `@Version` 이나 더티 체킹을 쓰지 않는 것은 갱신이 커밋 때로 밀려 통계 줄보다 늦어지기 때문이다.
- * 2. 더하기는 키로 갱신하고 갱신된 줄이 없는 키만 넣는다. `on conflict`·`merge` 는 H2 와 PostgreSQL 에서
- *    같은 문장으로 돌지 않아 쓰지 않는다.
+ * 2. 더하기는 묶음(1,000개)마다 키로 갱신하고, 그 묶음에서 갱신된 줄이 없는 키를 바로 넣는다.
+ *    `on conflict`·`merge` 는 H2 와 PostgreSQL 에서 같은 문장으로 돌지 않아 쓰지 않는다.
  * 3. 빼기는 뺄 수 있을 때만 갱신되게 조건을 건다. 갱신되지 않은 키가 있으면 통계와 원본이 어긋난 것이므로 실패한다.
  *    합이 0 이 된 줄은 지운다.
  * 4. 교체([swapStaging])는 진짜 체크포인트 갱신 → 임시 체크포인트 삭제 → 진짜 통계 줄 삭제 → 임시 통계 줄의 패치 번호 고치기
  *    순이고 한 트랜잭션이다. 지우기를 모두 마친 뒤에 고친다. 구간마다 지우기와 고치기를 번갈아 하면 끝의 조건 없는 지우기가
  *    방금 옮긴 줄을 지운다.
  *
- * [add]·[subtract]·[subtractLast] 가 받는 한 묶음(`counts`)에 같은 키는 하나다(집계기가 키마다 한 줄로 모아 준다).
+ * [add]·[subtract]·[subtractLast] 가 한 번에 받는 값(`counts`)에 같은 키는 하나다(집계기가 키마다 한 줄을 준다).
+ * 받은 값을 한 번만 훑으며 묶음마다 보내고, 목록으로 모으지 않는다. 범위 맞추기가 넘기는 3인 조합 하루치가 100만 줄을 넘는다
+ * (`docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md`). 셋 다 받은 줄 수를 돌려준다.
  *
  * 예외는 잡지 않는다. 트랜잭션이 되돌려지고 다음 실행이 체크포인트에서 잇는다.
  */
@@ -69,27 +71,25 @@ class PatchStatsWriter(
         table: PatchStatsTable,
         brawlStarsPatchId: Long,
         checkpoint: StatsCheckpointUpdate,
-        counts: List<PatchStatsCount>,
-    ) {
-        transactionTemplate.executeWithoutResult {
+        counts: Sequence<PatchStatsCount>,
+    ): Int =
+        transactionTemplate.execute {
             updateCheckpoint(checkpoint)
-            val missing = addToRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = counts)
-            insertRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = missing)
+            addToRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = counts)
         }
-    }
 
     fun subtract(
         table: PatchStatsTable,
         brawlStarsPatchId: Long,
         checkpoint: StatsCheckpointUpdate,
-        counts: List<PatchStatsCount>,
-    ) {
-        transactionTemplate.executeWithoutResult {
+        counts: Sequence<PatchStatsCount>,
+    ): Int =
+        transactionTemplate.execute {
             updateCheckpoint(checkpoint)
-            subtractFromRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = counts)
+            val rowCount = subtractFromRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = counts)
             deleteZeroRows(table, brawlStarsPatchId)
+            rowCount
         }
-    }
 
     /**
      * 범위의 마지막 날을 뺀다. 체크포인트 줄을 지운다.
@@ -102,14 +102,14 @@ class PatchStatsWriter(
         brawlStarsPatchId: Long,
         checkpointId: Long,
         version: Long,
-        counts: List<PatchStatsCount>,
-    ) {
-        transactionTemplate.executeWithoutResult {
+        counts: Sequence<PatchStatsCount>,
+    ): Int =
+        transactionTemplate.execute {
             val deleted = jdbcTemplate.update(DELETE_CHECKPOINT_WITH_VERSION_SQL, checkpointId, version)
             check(deleted == 1) {
                 "체크포인트 줄의 수정 번호가 다르다. checkpointId=$checkpointId, version=$version, deleted=$deleted"
             }
-            subtractFromRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = counts)
+            val rowCount = subtractFromRows(table = table, brawlStarsPatchId = brawlStarsPatchId, counts = counts)
             deleteZeroRows(table, brawlStarsPatchId)
             val remaining =
                 jdbcTemplate.queryForObject(
@@ -120,8 +120,8 @@ class PatchStatsWriter(
             check(remaining == 0L) {
                 "마지막 날을 뺀 뒤에도 통계 줄이 남았다. brawlStarsPatchId=$brawlStarsPatchId, remaining=$remaining"
             }
+            rowCount
         }
-    }
 
     /**
      * 지워진 패치의 통계 줄과 체크포인트 줄을 지운다.
@@ -259,45 +259,42 @@ class PatchStatsWriter(
             checkpoint.version,
         )
 
-    /** 키로 더하고, 갱신된 줄이 없는 키를 돌려준다. */
+    /** 묶음마다 키로 더하고, 그 묶음에서 갱신된 줄이 없는 키를 바로 넣는다. 받은 줄 수를 돌려준다. */
     private fun addToRows(
         table: PatchStatsTable,
         brawlStarsPatchId: Long,
-        counts: List<PatchStatsCount>,
-    ): List<PatchStatsCount> {
-        val sql =
+        counts: Sequence<PatchStatsCount>,
+    ): Int {
+        val updateSql =
             "update ${table.name} set " +
                 table.countColumns.joinToString { "$it = $it + ?" } +
                 ", updated_at = current_timestamp" +
                 " where brawlstars_patch_id = ?" +
                 table.keyColumns.joinToString("") { " and $it = ?" }
-        return counts.chunked(BattleStatsConstants.BATCH_SIZE).flatMap { chunk ->
-            val args = chunk.map { (it.counts + brawlStarsPatchId + it.keys).toTypedArray<Any>() }
-            batchUpdateCounts(sql, args).zeroIndexes().map { chunk[it] }
-        }
-    }
-
-    private fun insertRows(
-        table: PatchStatsTable,
-        brawlStarsPatchId: Long,
-        counts: List<PatchStatsCount>,
-    ) {
         val columns = listOf("brawlstars_patch_id") + table.keyColumns + table.countColumns
-        val sql =
+        val insertSql =
             "insert into ${table.name} (${columns.joinToString()}, created_at, updated_at)" +
                 " values (${columns.joinToString { "?" }}, current_timestamp, current_timestamp)"
-        // insert 묶음의 줄별 결과는 reWriteBatchedInserts 에서 SUCCESS_NO_INFO 일 수 있어 보지 않는다.
-        // 실패는 예외로 올라온다(유니크 위반 포함).
+        var rowCount = 0
         counts.chunked(BattleStatsConstants.BATCH_SIZE).forEach { chunk ->
-            jdbcTemplate.batchUpdate(sql, chunk.map { (listOf<Any>(brawlStarsPatchId) + it.keys + it.counts).toTypedArray() })
+            val updateArgs = chunk.map { (it.counts + brawlStarsPatchId + it.keys).toTypedArray<Any>() }
+            val missing = batchUpdateCounts(updateSql, updateArgs).zeroIndexes().map { chunk[it] }
+            if (missing.isNotEmpty()) {
+                // insert 묶음의 줄별 결과는 reWriteBatchedInserts 에서 SUCCESS_NO_INFO 일 수 있어 보지 않는다.
+                // 실패는 예외로 올라온다(유니크 위반 포함).
+                jdbcTemplate.batchUpdate(insertSql, missing.map { (listOf<Any>(brawlStarsPatchId) + it.keys + it.counts).toTypedArray() })
+            }
+            rowCount += chunk.size
         }
+        return rowCount
     }
 
+    /** 묶음마다 키로 뺀다. 갱신되지 않은 키가 있으면 그 묶음에서 실패한다. 받은 줄 수를 돌려준다. */
     private fun subtractFromRows(
         table: PatchStatsTable,
         brawlStarsPatchId: Long,
-        counts: List<PatchStatsCount>,
-    ) {
+        counts: Sequence<PatchStatsCount>,
+    ): Int {
         val sql =
             "update ${table.name} set " +
                 table.countColumns.joinToString { "$it = $it - ?" } +
@@ -305,10 +302,13 @@ class PatchStatsWriter(
                 " where brawlstars_patch_id = ?" +
                 table.keyColumns.joinToString("") { " and $it = ?" } +
                 table.countColumns.joinToString("") { " and $it >= ?" }
+        var rowCount = 0
         counts.chunked(BattleStatsConstants.BATCH_SIZE).forEach { chunk ->
             val args = chunk.map { (it.counts + brawlStarsPatchId + it.keys + it.counts).toTypedArray<Any>() }
             batchUpdateCounts(sql, args).requireAllOne()
+            rowCount += chunk.size
         }
+        return rowCount
     }
 
     private fun deleteZeroRows(

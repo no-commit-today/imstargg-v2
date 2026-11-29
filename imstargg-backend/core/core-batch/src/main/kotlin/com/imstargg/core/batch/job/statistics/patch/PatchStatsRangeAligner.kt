@@ -134,17 +134,23 @@ class PatchStatsRangeAligner(
     ) {
         val startedAt = System.nanoTime()
         val read = readDay(aggregation = aggregation, state = state, day = day)
-        writer.subtract(
-            table = aggregation.table,
-            brawlStarsPatchId = state.brawlStarsPatchId,
-            checkpoint = state.update(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt),
-            counts = read.counts,
-        )
+        val rowCount =
+            writer.subtract(
+                table = aggregation.table,
+                brawlStarsPatchId = state.brawlStarsPatchId,
+                checkpoint =
+                    state.update(
+                        appliedStartDate = appliedStartDate,
+                        appliedEndDate = appliedEndDate,
+                        lastBattleAt = lastBattleAt,
+                    ),
+                counts = read.counts.asSequence(),
+            )
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         state.applied(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt)
         log.info {
             "하루를 다시 읽어 뺐다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}, patchDate=${state.patchDate}, " +
-                "date=$day, readBattleCount=${read.battleCount}, rowCount=${read.counts.size}, elapsedMs=$elapsedMs"
+                "date=$day, readBattleCount=${read.battleCount}, rowCount=$rowCount, elapsedMs=$elapsedMs"
         }
     }
 
@@ -155,17 +161,18 @@ class PatchStatsRangeAligner(
     ) {
         val startedAt = System.nanoTime()
         val read = readDay(aggregation = aggregation, state = state, day = day)
-        writer.subtractLast(
-            table = aggregation.table,
-            brawlStarsPatchId = state.brawlStarsPatchId,
-            checkpointId = state.checkpointId,
-            version = state.version,
-            counts = read.counts,
-        )
+        val rowCount =
+            writer.subtractLast(
+                table = aggregation.table,
+                brawlStarsPatchId = state.brawlStarsPatchId,
+                checkpointId = state.checkpointId,
+                version = state.version,
+                counts = read.counts.asSequence(),
+            )
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         log.info {
             "하루를 다시 읽어 뺐다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}, patchDate=${state.patchDate}, " +
-                "date=$day, readBattleCount=${read.battleCount}, rowCount=${read.counts.size}, elapsedMs=$elapsedMs"
+                "date=$day, readBattleCount=${read.battleCount}, rowCount=$rowCount, elapsedMs=$elapsedMs"
         }
         log.info { "범위가 다 비어 체크포인트 줄을 지웠다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}" }
     }
@@ -180,17 +187,23 @@ class PatchStatsRangeAligner(
         val startedAt = System.nanoTime()
         val read = readDay(aggregation = aggregation, state = state, day = day)
         val lastBattleAt = listOfNotNull(state.lastBattleAt, read.lastBattleAt).maxOrNull()
-        writer.add(
-            table = aggregation.table,
-            brawlStarsPatchId = state.brawlStarsPatchId,
-            checkpoint = state.update(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt),
-            counts = read.counts,
-        )
+        val rowCount =
+            writer.add(
+                table = aggregation.table,
+                brawlStarsPatchId = state.brawlStarsPatchId,
+                checkpoint =
+                    state.update(
+                        appliedStartDate = appliedStartDate,
+                        appliedEndDate = appliedEndDate,
+                        lastBattleAt = lastBattleAt,
+                    ),
+                counts = read.counts.asSequence(),
+            )
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         state.applied(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt)
         log.info {
             "하루를 다시 읽어 더했다. statsType=${aggregation.statsType}, patchId=${state.brawlStarsPatchId}, patchDate=${state.patchDate}, " +
-                "date=$day, readBattleCount=${read.battleCount}, rowCount=${read.counts.size}, elapsedMs=$elapsedMs"
+                "date=$day, readBattleCount=${read.battleCount}, rowCount=$rowCount, elapsedMs=$elapsedMs"
         }
     }
 
@@ -209,7 +222,7 @@ class PatchStatsRangeAligner(
                     appliedEndDate = appliedEndDate,
                     lastBattleAt = state.lastBattleAt,
                 ),
-            counts = emptyList(),
+            counts = emptySequence(),
         )
         state.applied(appliedStartDate = state.startDate, appliedEndDate = appliedEndDate, lastBattleAt = state.lastBattleAt)
     }

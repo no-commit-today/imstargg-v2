@@ -59,7 +59,7 @@ class PatchStatsWriterTest(
     fun `없던 키는 넣고 있던 키는 더한다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val lastBattleAt = Instant.parse("2026-11-09T03:04:05Z")
 
         // when
@@ -74,7 +74,7 @@ class PatchStatsWriterTest(
                 appliedEndDate = LocalDate.of(2026, 11, 11),
                 lastBattleAt = lastBattleAt,
             ),
-            listOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0)),
         )
 
         // then
@@ -96,14 +96,14 @@ class PatchStatsWriterTest(
     fun `1인 순위는 순위별 컬럼에 더한다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RANK)
-        writer.add(rankTable, patchId, update(checkpoint, 10L), listOf(count(keyA, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3)))
+        writer.add(rankTable, patchId, update(checkpoint, 10L), sequenceOf(count(keyA, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3)))
 
         // when
         writer.add(
             rankTable,
             patchId,
             update(checkpoint, 20L, version = 1L),
-            listOf(count(keyA, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2)),
+            sequenceOf(count(keyA, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2)),
         )
 
         // then
@@ -117,7 +117,7 @@ class PatchStatsWriterTest(
     fun `수정 번호가 다르면 실패하고 통계 줄은 그대로다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
@@ -127,7 +127,7 @@ class PatchStatsWriterTest(
                 resultTable,
                 patchId,
                 update(checkpoint, 200L, version = 0L),
-                listOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0)),
+                sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0)),
             )
         }.isInstanceOf(IllegalStateException::class.java)
         assertThat(resultStats()).isEqualTo(statsBefore)
@@ -142,7 +142,7 @@ class PatchStatsWriterTest(
             resultTable,
             patchId,
             update(checkpoint, 100L),
-            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
         )
 
         // when
@@ -150,7 +150,7 @@ class PatchStatsWriterTest(
             resultTable,
             patchId,
             update(checkpoint, 150L, version = 1L),
-            listOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0)),
         )
 
         // then
@@ -164,7 +164,7 @@ class PatchStatsWriterTest(
     fun `뺄 줄이 없으면 실패하고 아무것도 바뀌지 않는다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
@@ -174,7 +174,7 @@ class PatchStatsWriterTest(
                 resultTable,
                 patchId,
                 update(checkpoint, 150L, version = 1L),
-                listOf(count(keyA, 1, 0, 0, 1, 0), count(keyC, 1, 0, 0, 1, 0)),
+                sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyC, 1, 0, 0, 1, 0)),
             )
         }.isInstanceOf(IllegalStateException::class.java)
         assertThat(resultStats()).isEqualTo(statsBefore)
@@ -189,7 +189,7 @@ class PatchStatsWriterTest(
             resultTable,
             patchId,
             update(checkpoint, 100L),
-            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
         )
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
@@ -200,7 +200,7 @@ class PatchStatsWriterTest(
                 resultTable,
                 patchId,
                 update(checkpoint, 150L, version = 1L),
-                listOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 1, 0, 0, 1, 0)),
+                sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 1, 0, 0, 1, 0)),
             )
         }.isInstanceOf(IllegalStateException::class.java)
         assertThat(resultStats()).isEqualTo(statsBefore)
@@ -215,7 +215,7 @@ class PatchStatsWriterTest(
             resultTable,
             patchId,
             update(checkpoint, 100L),
-            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
         )
 
         // when
@@ -224,7 +224,7 @@ class PatchStatsWriterTest(
             patchId,
             checkpoint.id!!,
             1L,
-            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
         )
 
         // then
@@ -240,14 +240,14 @@ class PatchStatsWriterTest(
             resultTable,
             patchId,
             update(checkpoint, 100L),
-            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
         )
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
         // when & then: keyA 는 0 이 되어 지워지지만 keyB 가 남는다
         assertThatThrownBy {
-            writer.subtractLast(resultTable, patchId, checkpoint.id!!, 1L, listOf(count(keyA, 3, 1, 0, 4, 1)))
+            writer.subtractLast(resultTable, patchId, checkpoint.id!!, 1L, sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         }.isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("remaining=1")
         assertThat(resultStats()).isEqualTo(statsBefore)
@@ -258,13 +258,13 @@ class PatchStatsWriterTest(
     fun `마지막 날을 뺄 때 수정 번호가 다르면 실패한다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
         // when & then
         assertThatThrownBy {
-            writer.subtractLast(resultTable, patchId, checkpoint.id!!, 0L, listOf(count(keyA, 3, 1, 0, 4, 1)))
+            writer.subtractLast(resultTable, patchId, checkpoint.id!!, 0L, sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         }.isInstanceOf(IllegalStateException::class.java)
         assertThat(resultStats()).isEqualTo(statsBefore)
         assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()).isEqualTo(checkpointBefore)
@@ -274,7 +274,7 @@ class PatchStatsWriterTest(
     fun `마지막 날을 빼다 실패하면 체크포인트 줄이 남고 아무것도 바뀌지 않는다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
@@ -285,7 +285,7 @@ class PatchStatsWriterTest(
                 patchId,
                 checkpoint.id!!,
                 1L,
-                listOf(count(keyA, 1, 0, 0, 1, 0), count(keyC, 1, 0, 0, 1, 0)),
+                sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyC, 1, 0, 0, 1, 0)),
             )
         }.isInstanceOf(IllegalStateException::class.java)
         assertThat(resultStats()).isEqualTo(statsBefore)
@@ -296,7 +296,7 @@ class PatchStatsWriterTest(
     fun `더하다 실패하면 체크포인트 줄도 되돌아가고 아무것도 바뀌지 않는다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
@@ -306,7 +306,7 @@ class PatchStatsWriterTest(
                 resultTable,
                 patchId,
                 update(checkpoint, 200L, version = 1L),
-                listOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0), count(keyB, 0, 2, 0, 2, 0)),
+                sequenceOf(count(keyA, 1, 0, 0, 1, 0), count(keyB, 0, 2, 0, 2, 0), count(keyB, 0, 2, 0, 2, 0)),
             )
         }.isInstanceOf(DuplicateKeyException::class.java)
         assertThat(resultStats()).isEqualTo(statsBefore)
@@ -357,7 +357,7 @@ class PatchStatsWriterTest(
                 appliedEndDate = null,
                 lastBattleAt = null,
             ),
-            emptyList(),
+            emptySequence(),
         )
 
         // then
@@ -378,7 +378,7 @@ class PatchStatsWriterTest(
             checkpointJpaRepository
                 .findAllByStatsType(StatsType.BRAWLER_BATTLE_RESULT)
                 .associateBy { it.brawlStarsPatchId }
-        val counts = listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0))
+        val counts = sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0))
         writer.add(resultTable, patchId, update(checkpoints.getValue(patchId), 100L), counts)
         writer.add(resultTable, otherPatchId, update(checkpoints.getValue(otherPatchId), 100L), counts)
 
@@ -397,7 +397,7 @@ class PatchStatsWriterTest(
     fun `패치를 지우면 티어 구간 목록에 없는 값의 줄도 사라진다`() {
         // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
-        writer.add(resultTable, patchId, update(checkpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(checkpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         jdbcTemplate.update(
             "insert into brawler_battle_result_stats (brawlstars_patch_id, tier_range, event_brawlstars_id, brawler_brawlstars_id," +
                 " victory_count, defeat_count, draw_count, total_count, star_player_count, created_at, updated_at)" +
@@ -420,14 +420,14 @@ class PatchStatsWriterTest(
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
         val keys = (1L..1002L).map { listOf<Any>(StatsTierRange.TROPHY_1000_PLUS.name, 15000001L, it) }
         val newKey = keys.last()
-        writer.add(resultTable, patchId, update(checkpoint, 100L), keys.dropLast(1).map { count(it, 1, 0, 0, 1, 0) })
+        writer.add(resultTable, patchId, update(checkpoint, 100L), keys.dropLast(1).asSequence().map { count(it, 1, 0, 0, 1, 0) })
 
         // when
         writer.add(
             resultTable,
             patchId,
             update(checkpoint, 200L, version = 1L),
-            keys.map { count(it, 1, 0, 0, 1, 0) },
+            keys.asSequence().map { count(it, 1, 0, 0, 1, 0) },
         )
 
         // then
@@ -437,6 +437,141 @@ class PatchStatsWriterTest(
         assertThat(stats.filterKeys { it != newKey.asStrings() }.values)
             .hasSize(1001)
             .allSatisfy { assertThat(it).containsExactly(2L, 0L, 0L, 2L, 0L) }
+    }
+
+    @Test
+    fun `더하기는 묶음마다 쓴다`() {
+        // given: 한 묶음(1,000개)보다 하나 많은 값. 1,001번째를 꺼내는 순간의 줄 수를 쓰기의 트랜잭션 안에서 센다
+        val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+        val keys = keysOf(1L..1001L)
+        var rowCountAtSecondChunk = -1
+        val counts =
+            sequence {
+                keys.forEachIndexed { index, key ->
+                    if (index == 1000) rowCountAtSecondChunk = resultRowCount()
+                    yield(count(key, 1, 0, 0, 1, 0))
+                }
+            }.constrainOnce()
+
+        // when
+        val rowCount = writer.add(resultTable, patchId, update(checkpoint, 100L), counts)
+
+        // then
+        assertThat(rowCountAtSecondChunk).isEqualTo(1000)
+        assertThat(rowCount).isEqualTo(1001)
+        assertThat(resultStats()).hasSize(1001)
+    }
+
+    @Test
+    fun `빼기는 묶음마다 쓴다`() {
+        // given: 1,001번째를 꺼내는 순간에 이미 빠진 줄 수를 쓰기의 트랜잭션 안에서 센다
+        val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+        val keys = keysOf(1L..1001L)
+        writer.add(resultTable, patchId, update(checkpoint, 100L), keys.asSequence().map { count(it, 2, 0, 0, 2, 0) })
+        var subtractedRowCountAtSecondChunk = -1
+        val counts =
+            sequence {
+                keys.forEachIndexed { index, key ->
+                    if (index == 1000) subtractedRowCountAtSecondChunk = resultRowCount("total_count = 1")
+                    yield(count(key, 1, 0, 0, 1, 0))
+                }
+            }.constrainOnce()
+
+        // when
+        val rowCount = writer.subtract(resultTable, patchId, update(checkpoint, 150L, version = 1L), counts)
+
+        // then
+        assertThat(subtractedRowCountAtSecondChunk).isEqualTo(1000)
+        assertThat(rowCount).isEqualTo(1001)
+        assertThat(resultStats().values)
+            .hasSize(1001)
+            .allSatisfy { assertThat(it).containsExactly(1L, 0L, 0L, 1L, 0L) }
+    }
+
+    @Test
+    fun `없던 키의 묶음 다음에 있던 키의 묶음이 와도 끝 상태가 같다`() {
+        // given: 첫 묶음(1 ~ 1000)은 모두 없던 키, 둘째 묶음(1001 ~ 1500)은 모두 있던 키다
+        val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+        val keys = keysOf(1L..1500L)
+        writer.add(resultTable, patchId, update(checkpoint, 100L), keys.drop(1000).asSequence().map { count(it, 1, 0, 0, 1, 0) })
+
+        // when
+        val rowCount =
+            writer.add(
+                resultTable,
+                patchId,
+                update(checkpoint, 200L, version = 1L),
+                keys.asSequence().map { count(it, 1, 0, 0, 1, 0) },
+            )
+
+        // then
+        val stats = resultStats()
+        assertThat(rowCount).isEqualTo(1500)
+        assertThat(stats).hasSize(1500)
+        assertThat(keys.take(1000).map { stats.getValue(it.asStrings()) })
+            .allSatisfy { assertThat(it).containsExactly(1L, 0L, 0L, 1L, 0L) }
+        assertThat(keys.drop(1000).map { stats.getValue(it.asStrings()) })
+            .allSatisfy { assertThat(it).containsExactly(2L, 0L, 0L, 2L, 0L) }
+    }
+
+    @Test
+    fun `더하다 뒤 묶음에서 실패하면 앞 묶음에서 쓴 줄도 되돌아간다`() {
+        // given: 1,001번째를 꺼낼 때 실패한다. 첫 묶음은 이미 넣은 뒤다
+        val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+        val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
+        val keys = keysOf(1L..1001L)
+        val counts =
+            sequence {
+                keys.forEachIndexed { index, key ->
+                    check(index < 1000) { "뒤 묶음에서 실패" }
+                    yield(count(key, 1, 0, 0, 1, 0))
+                }
+            }
+
+        // when & then
+        assertThatThrownBy { writer.add(resultTable, patchId, update(checkpoint, 100L), counts) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessage("뒤 묶음에서 실패")
+        assertThat(resultStats()).isEmpty()
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()).isEqualTo(checkpointBefore)
+    }
+
+    @Test
+    fun `빼다 뒤 묶음에서 실패하면 앞 묶음에서 뺀 값도 되돌아간다`() {
+        // given: 둘째 묶음의 하나뿐인 키(1001)가 테이블에 없다. 첫 묶음은 이미 뺀 뒤다
+        val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+        val keys = keysOf(1L..1001L)
+        writer.add(resultTable, patchId, update(checkpoint, 100L), keys.take(1000).asSequence().map { count(it, 2, 0, 0, 2, 0) })
+        val statsBefore = resultStats()
+        val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
+
+        // when & then
+        assertThatThrownBy {
+            writer.subtract(
+                resultTable,
+                patchId,
+                update(checkpoint, 150L, version = 1L),
+                keys.asSequence().map { count(it, 1, 0, 0, 1, 0) },
+            )
+        }.isInstanceOf(IllegalStateException::class.java)
+        assertThat(resultStats()).isEqualTo(statsBefore)
+        assertThat(findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()).isEqualTo(checkpointBefore)
+    }
+
+    @Test
+    fun `받은 값이 없으면 체크포인트만 고치고 0 을 돌려준다`() {
+        // given
+        val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+
+        // when
+        val rowCount = writer.add(resultTable, patchId, update(checkpoint, 100L), emptySequence())
+
+        // then
+        assertThat(rowCount).isEqualTo(0)
+        val saved = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
+        assertThat(saved.lastReadBattleId).isEqualTo(100L)
+        assertThat(saved.version).isEqualTo(1L)
+        assertThat(resultStats()).isEmpty()
     }
 
     @Test
@@ -461,12 +596,12 @@ class PatchStatsWriterTest(
         // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
-        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         writer.add(
             resultTable,
             stagingPatchId,
             update(stagingCheckpoint, 90L),
-            listOf(count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0)),
+            sequenceOf(count(keyB, 0, 2, 0, 2, 0), count(keyC, 1, 0, 0, 1, 0)),
         )
         insertResultRow(stagingPatchId, "UNKNOWN_RANGE", 16000009L)
         assertThat(resultStats(stagingPatchId)).hasSize(3)
@@ -487,7 +622,7 @@ class PatchStatsWriterTest(
     fun `deleteStaging 은 임시 체크포인트의 수정 번호가 다르면 실패하고 임시 줄을 지우지 않는다`() {
         // given
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
-        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), sequenceOf(count(keyB, 0, 2, 0, 2, 0)))
         val stagingStatsBefore = resultStats(stagingPatchId)
         val stagingCheckpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)!!.snapshot()
 
@@ -503,7 +638,7 @@ class PatchStatsWriterTest(
     fun `deleteStaging 은 임시 체크포인트 줄이 없으면 실패하고 임시 줄을 지우지 않는다`() {
         // given
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
-        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), sequenceOf(count(keyB, 0, 2, 0, 2, 0)))
         writer.deleteStagingCheckpoint(stagingCheckpoint.id!!)
         val stagingStatsBefore = resultStats(stagingPatchId)
 
@@ -518,7 +653,7 @@ class PatchStatsWriterTest(
     fun `deleteStaging 은 임시 번호가 아닌 패치 번호를 받지 않는다`() {
         // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
-        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         val realStatsBefore = resultStats()
         val realCheckpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)!!.snapshot()
 
@@ -539,13 +674,13 @@ class PatchStatsWriterTest(
             resultTable,
             patchId,
             update(realCheckpoint, 100L),
-            listOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
+            sequenceOf(count(keyA, 3, 1, 0, 4, 1), count(keyB, 0, 2, 0, 2, 0)),
         )
         writer.add(
             resultTable,
             stagingPatchId,
             update(stagingCheckpoint, 90L),
-            listOf(count(keyB, 5, 0, 1, 6, 2), count(keyC, 1, 0, 0, 1, 0)),
+            sequenceOf(count(keyB, 5, 0, 1, 6, 2), count(keyC, 1, 0, 0, 1, 0)),
         )
         val lastBattleAt = Instant.parse("2026-11-07T01:02:03Z")
 
@@ -580,9 +715,9 @@ class PatchStatsWriterTest(
         // given: 진짜에는 목록의 구간 줄과 목록에 없는 'OLD_RANGE' 줄, 임시에는 목록의 구간 줄과 'UNKNOWN_RANGE' 줄
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
-        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
         insertResultRow(patchId, "OLD_RANGE", 16000008L)
-        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), sequenceOf(count(keyB, 0, 2, 0, 2, 0)))
         insertResultRow(stagingPatchId, "UNKNOWN_RANGE", 16000009L)
 
         // when
@@ -611,8 +746,8 @@ class PatchStatsWriterTest(
         // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
-        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
-        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), sequenceOf(count(keyB, 0, 2, 0, 2, 0)))
         val before = swapSnapshot()
 
         // when
@@ -635,8 +770,8 @@ class PatchStatsWriterTest(
         // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
-        writer.add(resultTable, patchId, update(realCheckpoint, 100L), listOf(count(keyA, 3, 1, 0, 4, 1)))
-        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), listOf(count(keyB, 0, 2, 0, 2, 0)))
+        writer.add(resultTable, patchId, update(realCheckpoint, 100L), sequenceOf(count(keyA, 3, 1, 0, 4, 1)))
+        writer.add(resultTable, stagingPatchId, update(stagingCheckpoint, 90L), sequenceOf(count(keyB, 0, 2, 0, 2, 0)))
         val before = swapSnapshot()
 
         // when & then: 진짜 체크포인트는 고쳐진 뒤 임시 체크포인트 삭제에서 실패한다
@@ -718,6 +853,17 @@ class PatchStatsWriterTest(
         keys: List<Any>,
         vararg counts: Long,
     ) = PatchStatsCount(keys, counts.toList())
+
+    private fun keysOf(brawlerBrawlStarsIds: LongRange): List<List<Any>> =
+        brawlerBrawlStarsIds.map { listOf<Any>(StatsTierRange.TROPHY_1000_PLUS.name, 15000001L, it) }
+
+    /** 결과 테이블에서 이 테스트의 패치 줄 중 condition 에 맞는 줄 수. 쓰기의 트랜잭션 안에서 부르면 그 트랜잭션이 쓴 줄이 보인다. */
+    private fun resultRowCount(condition: String = "1 = 1"): Int =
+        jdbcTemplate.queryForObject(
+            "select count(*) from ${resultTable.name} where brawlstars_patch_id = ? and $condition",
+            Int::class.java,
+            patchId,
+        )!!
 
     private fun List<Any>.asStrings(): List<String> = map { it.toString() }
 
