@@ -178,6 +178,25 @@ class ExpressionTest(unittest.TestCase):
         self.assertEqual(outcome.basis, "unknown")
         self.assertIsNone(evaluate("areaeffect[Nothing].damage", self.card, None, self.tables, words).value)
 
+    def test_a_word_rule_without_a_key_it_needs_stops_the_load(self):
+        """낱말 규칙 줄에 그 갈래가 읽는 키가 빠지면 갈래·몇째 줄·키를 적고 읽을 때 막는다"""
+        needed = {"roots": ("word", "row", "evidence"), "hops": ("table", "word", "column", "to", "evidence"),
+                  "aliases": ("table", "word", "column", "evidence"), "conversions": ("word", "operation", "evidence")}
+        for group, keys in needed.items():
+            for key in keys:
+                with self.subTest(group=group, key=key):
+                    rules = copy.deepcopy(RULES)
+                    rules[group].append({**rules[group][0], "word": "other"})
+                    del rules[group][1][key]
+                    with self.assertRaises(ValueError) as caught:
+                        Words(rules)
+                    self.assertIn(f"{group} line 2", str(caught.exception))
+                    self.assertIn(key, str(caught.exception))
+        for rules in ({"hops": ["x"]}, {"roots": {}}):
+            with self.subTest(rules):
+                with self.assertRaises(ValueError):
+                    Words(rules)
+
     def test_a_word_rule_written_twice_stops_the_load(self):
         """같은 낱말(뿌리·변환)이나 같은 (표, 낱말)(건너감·다른 이름)을 두 번 적은 규칙은 받지 않는다"""
         for key in RULES:

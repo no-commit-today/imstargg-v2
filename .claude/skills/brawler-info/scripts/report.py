@@ -212,6 +212,7 @@ def screens(notes, documents, records, full):
     unfilled is a candidate for evidence when the value computed at its place, held back from the document, is the
     value seen. A figure place is compared as a placeholder is."""
     bases = held_back(notes)
+    blocked = {(note.target, note.part): note.detail for note in of_type(notes, "unknownPlaceholder")}
     result = {"candidates": [], "unfilled": [], "mismatched": [], "stale": [], "unused": []}
     for note in of_type(notes, "screenUnfilled"):
         detail = bases.get((note.target, note.part), {})
@@ -219,7 +220,8 @@ def screens(notes, documents, records, full):
         record = records.get(note.detail["screen"], {})
         entry = {"screen": note.detail["screen"], "target": note.target, "part": note.part,
                  "seen": note.detail["seen"], "computed": value, "gameVersion": record.get("gameVersion"),
-                 **evidence_place(detail)}
+                 **evidence_place(detail),
+                 **{key: blocked.get((note.target, note.part), {}).get(key) for key in ("expression", "reason")}}
         result["candidates" if value is not None and value == note.detail["seen"] else "unfilled"].append(entry)
     for type_, key in (("screenMismatch", "mismatched"), ("screenStale", "stale")):
         result[key] = [{"screen": note.detail["screen"], **at(note, "seen", "document")}
@@ -370,13 +372,17 @@ def word_text(word):
 
 def where_to_write(entry):
     """The rule file and the rule a screen record's evidence goes to: the figure rule (with classes.<number>.<position>
-    of a class rule), the words of the expression that lack evidence, or the meaning lines and manual values."""
+    of a class rule), the words of the expression that lack evidence, a word rule to add to words.json when the
+    expression stopped where no rule or no cell was (with the reason), or the meaning lines and manual values of a
+    VALUE or name placeholder."""
     if entry["rule"] is not None:
         place = f" classes.{entry['class']}.{entry['position']}" if entry["class"] is not None else ""
         return f"figures.json {entry['rule']}{place}"
     lacking_words = [word for word in entry["words"] if word["type"] != "column" and not word["evidence"]]
     if lacking_words:
         return "words.json " + ", ".join(map(word_text, lacking_words))
+    if entry["expression"] is not None:
+        return f"words.json 에 규칙을 더한다: {entry['reason']}"
     return "meanings.json·manual-values.json"
 
 

@@ -86,10 +86,12 @@ def check_places(rules, tables_):
         raise Stop(2, *reasons)
 
 
-def check_rule_use(rules, notes, documents):
-    """The records a word rule or figure rule cites whose place, in a document of this run, did not use that rule."""
+def check_rule_use(rules, notes, documents, brawlers):
+    """The records a word rule or figure rule cites whose place, in a document of this run, did not use that rule,
+    and on a full run (as the report judges one) the records whose target is in no document."""
     reasons = evidence.unused_evidence(rules["words.json"], rules["figures.json"], notes,
-                                       report.document_targets(documents), rules["screens.json"])
+                                       report.document_targets(documents), rules["screens.json"],
+                                       full=report.full_run(notes, documents, brawlers))
     if reasons:
         raise Stop(2, *reasons)
 
@@ -149,7 +151,7 @@ def collect(version, commit, data, references, brawler_ids, fetch):
             notes += found
             if built is not None:
                 documents.append(built)
-        check_rule_use(rules, notes, documents)
+        check_rule_use(rules, notes, documents, brawlers)
         built_report = report.build(notes, documents, source, brawlers)
     except (MissingTable, MissingColumn, MissingRow) as error:
         raise Stop(2, str(error)) from error

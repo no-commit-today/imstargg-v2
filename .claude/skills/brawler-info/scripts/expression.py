@@ -10,6 +10,10 @@ OPERATIONS = ("level", "divide", "multiply", "absolute", "negate")
 LEVEL_FACTOR = 2
 NUMBER = re.compile(r"-?\d+(\.\d+)?")
 WORD = re.compile(r"(?P<word>[^\[\]]+)(\[(?P<inside>[^\[\]]*)\])?")
+# The keys the code reads from a line of each group; "to" of a named root and "by" of a divide or multiply are checked
+# with the row and the operation.
+RULE_KEYS = {"roots": ("word", "row", "evidence"), "hops": ("table", "word", "column", "to", "evidence"),
+             "aliases": ("table", "word", "column", "evidence"), "conversions": ("word", "operation", "evidence")}
 
 
 class WordUse(NamedTuple):
@@ -41,9 +45,18 @@ class Words:
     """The word rules: roots by word, hops and aliases by (table, word), conversions by word, all in lower case."""
 
     def __init__(self, rules):
-        for group in ("roots", "hops", "aliases", "conversions"):
+        if not isinstance(rules, dict):
+            raise ValueError("The word rules are not an object of roots, hops, aliases and conversions")
+        for group, keys in RULE_KEYS.items():
             seen = set()
-            for rule in rules.get(group, []):
+            if not isinstance(rules.get(group, []), list):
+                raise ValueError(f"The {group} rules are not a list")
+            for number, rule in enumerate(rules.get(group, []), start=1):
+                if not isinstance(rule, dict):
+                    raise ValueError(f"The {group} line {number} is not an object")
+                lacking = [key for key in keys if key not in rule]
+                if lacking:
+                    raise ValueError(f"The {group} line {number} lacks {', '.join(lacking)}")
                 evidence_of(group, rule)
                 key = (rule["table"], rule["word"].lower()) if group in ("hops", "aliases") else rule["word"].lower()
                 if key in seen:

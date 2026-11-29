@@ -255,6 +255,8 @@ class FiguresTest(unittest.TestCase):
                       {"health": {"evidence": {"base": ["gus-health"]}}},
                       {"class:recharge": {"evidence": {"base": ["a"], "buffy": []}}},
                       {"class:recharge": {"classes": {"two": class_evidence(baseline=["a"])}}},
+                      {"class:recharge": {"classes": {"02": class_evidence(baseline=["a"])}}},
+                      {"class:recharge": {"classes": {" 2": class_evidence(baseline=["a"])}}},
                       {"class:recharge": {"classes": {"2": {"evidence": {"base": ["a"], "buffy": []}}}}},
                       {"class:recharge": {"classes": {"2": {"baseline": {"evidence": {"base": ["a"], "buffy": []}}}}}},
                       {"class:recharge": {"classes": {"2": {**class_evidence(), "near": NO_EVIDENCE}}}}]:

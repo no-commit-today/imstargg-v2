@@ -47,6 +47,29 @@ class EvidenceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.load_screens(path)
 
+    def test_a_screen_record_of_another_shape_stops_the_load(self):
+        """화면 기록은 읽는 키가 모두 있고, target 은 정수, buffy 는 참·거짓, part 는 글이며, buffy 가 part 의
+        buffy. 접두와 같아야 한다. 하이퍼차지의 세 퍼센트 자리만 버피 화면도 그 자리에 적는다"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "screens.json"
+            good = [screen("a"), screen("b", GADGET, "buffy.cooldown", buffy=True),
+                    screen("c", GADGET, "speedPercent", buffy=True), screen("d", GADGET, "damagePercent")]
+            path.write_text(json.dumps(good), encoding="utf-8")
+            self.assertEqual(list(evidence.load_screens(path)), ["a", "b", "c", "d"])
+            record = screen("x")
+            bad = [*({key: value for key, value in record.items() if key != dropped}
+                     for dropped in ("id", "target", "part", "value", "buffy", "gameVersion")),
+                   {**record, "target": "16000061"}, {**record, "target": True}, {**record, "buffy": None},
+                   {**record, "buffy": "false"}, {**record, "part": ""}, {**record, "part": 1},
+                   {**record, "part": "buffy.cooldown"}, {**record, "part": "cooldown", "buffy": True},
+                   ["not", "a", "record"]]
+            for number, wrong in enumerate(bad):
+                with self.subTest(number=number, record=wrong):
+                    path.write_text(json.dumps([screen("a"), wrong]), encoding="utf-8")
+                    with self.assertRaises(ValueError) as caught:
+                        evidence.load_screens(path)
+                    self.assertIn("record 2", str(caught.exception))
+
     def test_ids_the_rules_point_to_that_are_not_in_the_screens_are_returned(self):
         """규칙이 가리키는 근거가 화면 기록에 없으면 그 id 를 돌려준다"""
         screens = {"a": screen("a"), "b": screen("b")}
@@ -85,6 +108,17 @@ class EvidenceTest(unittest.TestCase):
         self.assertTrue(reasons[3].startswith("meanings.json: "))
         self.assertTrue(reasons[4].startswith("manual-values.json: "))
 
+    def test_on_a_full_run_a_rule_whose_record_targets_no_document_is_a_reason(self):
+        """전체를 돌렸을 때 규칙이 든 화면의 대상이 어느 문서에도 없으면 이유가 되고, 좁혔을 때는 건너뛴다"""
+        screens = {"typo": screen("typo", 16009999)}
+        rules = FigureRules({"health": {"evidence": {"base": ["typo"], "buffy": []}}})
+        words = Words({"roots": [{"word": "card", "row": "card", "evidence": ["typo"]}]})
+        reasons = evidence.unused_evidence(words, rules, [], {GUS}, screens, full=True)
+        self.assertEqual(reasons, ["words.json: 규칙 roots card 의 근거 typo 는 그 화면의 대상(16009999)이 만든 문서에 "
+                                   "없다", "figures.json: 규칙 health 의 근거 typo 는 그 화면의 대상(16009999)이 만든 "
+                                   "문서에 없다"])
+        self.assertEqual(evidence.unused_evidence(words, rules, [], {GUS}, screens, full=False), [])
+
     def test_a_rule_whose_record_is_of_a_place_that_did_not_use_it_is_a_reason(self):
         """규칙이 든 기록의 자리가 그 규칙(단계 규칙은 단계 번호와 자리까지)을 쓰지 않았으면 이유가 된다"""
         screens = {"speed": screen("speed", part="movementSpeed"), "damage": screen("damage", GADGET, "description.x"),
@@ -106,7 +140,8 @@ class EvidenceTest(unittest.TestCase):
                 ({"class:movementSpeed": class_rule(3, "baseline", ["speed"])}, ["class:movementSpeed 3 baseline"]),
                 ({"health": {"evidence": {"base": ["speed"], "buffy": []}}}, ["health"])]:
             with self.subTest(figure_rules):
-                reasons = evidence.unused_evidence(words, FigureRules(figure_rules), notes, targets, screens)
+                reasons = evidence.unused_evidence(words, FigureRules(figure_rules), notes, targets, screens,
+                                                   full=False)
                 self.assertEqual(reasons[:3], [
                     "words.json: 규칙 roots card 의 근거 value 는 그 규칙을 쓴 자리의 화면 기록이 아니다 "
                     "(23000514 description.VALUE1)",

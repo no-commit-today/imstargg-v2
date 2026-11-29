@@ -265,10 +265,13 @@ class BindingTest(unittest.TestCase):
                         load(path)
                     self.assertIn(f"line 2", str(caught.exception))
                     self.assertIn(key, str(caught.exception))
-            with self.subTest(name, line="not a dict"):
-                path.write_text(json.dumps([line, ["not", "a", "line"]]), encoding="utf-8")
-                with self.assertRaises(ValueError):
-                    load(path)
+            for wrong in (["not", "a", "line"], {**line, "target": str(line["target"])}, {**line, "target": True},
+                          {**line, "buffy": None}, {**line, "buffy": "false"}):
+                with self.subTest(name, line=wrong):
+                    path.write_text(json.dumps([line, wrong]), encoding="utf-8")
+                    with self.assertRaises(ValueError) as caught:
+                        load(path)
+                    self.assertIn("line 2", str(caught.exception))
 
     def test_a_row_of_the_item_table_is_a_linked_row(self):
         """아이템 표의 행도 이어진 행이다"""

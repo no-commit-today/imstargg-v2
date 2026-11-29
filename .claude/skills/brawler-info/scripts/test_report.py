@@ -257,6 +257,11 @@ class ReportTest(unittest.TestCase):
                  screen_note("screenUnfilled", "e", DOG, "movementSpeed", "보통", None),
                  screen_note("screenUnfilled", "f", CAT, "movementSpeed", "보통", None),
                  screen_note("screenUnfilled", "g", DOG, "speedPercent", 20, None),
+                 screen_note("screenUnfilled", "h", CAT_GADGET, "description.card.x", 3, None),
+                 basis(CAT_GADGET, "description.card.x", "placeholder", "gadget", "unknown", words=[CARD]),
+                 Note("unknownPlaceholder", CAT_GADGET, "description.card.x",
+                      {"expression": "card.x", "computed": None, "words": [CARD],
+                       "reason": "No rule for word x at cards"}),
                  basis(DOG_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=12,
                        words=[CARD, ACCESSORY, COOLDOWN]),
                  unknown(DOG_GADGET, cooldown, "card.accessory.cooldown", 12, [CARD, ACCESSORY, COOLDOWN]),
@@ -272,27 +277,31 @@ class ReportTest(unittest.TestCase):
         records = {"a": record("a", DOG_GADGET, cooldown, 12, "69.9"), "b": record("b", CAT_GADGET, cooldown, 15),
                    "c": record("c", DOG, "attack.figures.TID_STAT_HEAL", 1600), "d": record("d", DOG, "health", 6000),
                    "e": record("e", DOG, "movementSpeed", "보통"), "f": record("f", CAT, "movementSpeed", "보통"),
-                   "g": record("g", DOG, "speedPercent", 20)}
+                   "g": record("g", DOG, "speedPercent", 20), "h": record("h", CAT_GADGET, "description.card.x", 3)}
         built = self.build(notes, screens=records)
         screens = built["screens"]
         words = [CARD, ACCESSORY, COOLDOWN]
-        no_rule = {"rule": None, "class": None, "position": None, "words": []}
+        no_rule = {"rule": None, "class": None, "position": None, "words": [], "expression": None, "reason": None}
+        held = {"words": words, "expression": "card.accessory.cooldown", "reason": "No evidence"}
         self.assertEqual(screens["candidates"], [
             {"screen": "a", "target": DOG_GADGET, "part": cooldown, "seen": 12, "computed": 12, "gameVersion": "69.9",
-             **no_rule, "words": words},
+             **no_rule, **held},
             {"screen": "d", "target": DOG, "part": "health", "seen": 6000, "computed": 6000, "gameVersion": VERSION,
              **no_rule, "rule": "health"},
             {"screen": "e", "target": DOG, "part": "movementSpeed", "seen": "보통", "computed": "보통",
-             "gameVersion": VERSION, "rule": "class:movementSpeed", "class": 2, "position": "between", "words": []}])
+             "gameVersion": VERSION, **no_rule, "rule": "class:movementSpeed", "class": 2, "position": "between"}])
         self.assertEqual(screens["unfilled"], [
             {"screen": "b", "target": CAT_GADGET, "part": cooldown, "seen": 15, "computed": 16, "gameVersion": VERSION,
-             **no_rule, "words": words},
+             **no_rule, **held},
             {"screen": "c", "target": DOG, "part": "attack.figures.TID_STAT_HEAL", "seen": 1600, "computed": None,
              "gameVersion": VERSION, **no_rule},
             {"screen": "f", "target": CAT, "part": "movementSpeed", "seen": "보통", "computed": "빠름",
-             "gameVersion": VERSION, "rule": "class:movementSpeed", "class": 3, "position": "baseline", "words": []},
+             "gameVersion": VERSION, **no_rule, "rule": "class:movementSpeed", "class": 3, "position": "baseline"},
             {"screen": "g", "target": DOG, "part": "speedPercent", "seen": 20, "computed": None,
-             "gameVersion": VERSION, **no_rule}])
+             "gameVersion": VERSION, **no_rule},
+            {"screen": "h", "target": CAT_GADGET, "part": "description.card.x", "seen": 3, "computed": None,
+             "gameVersion": VERSION, **no_rule, "words": [CARD], "expression": "card.x",
+             "reason": "No rule for word x at cards"}])
         markdown = report.markdown(built)
         self.assertIn("| 기록 | 대상 | 자리 | 화면 | 계산값 | 버전 | 근거를 적을 곳 |", markdown)
         self.assertIn("| e | 16000000 개 | movementSpeed | 보통 | 보통 | 70.1 | "
@@ -302,6 +311,8 @@ class ReportTest(unittest.TestCase):
                       "words.json cards.accessory (hop) |", markdown)
         self.assertIn("| c | 16000000 개 | attack.figures.TID_STAT_HEAL | 1600 | ? | 70.1 | "
                       "meanings.json·manual-values.json |", markdown)
+        self.assertIn("| h | 23000020 할퀴기 | description.card.x | 3 | ? | 70.1 | "
+                      "words.json 에 규칙을 더한다: No rule for word x at cards |", markdown)
         self.assertIn("| a | 23000010 숨기 | description.card.accessory.cooldown | 12 | 12 | 69.9 | "
                       "words.json cards.accessory (hop) |", markdown)
 

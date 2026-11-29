@@ -114,8 +114,8 @@ class FigureRules:
             if rule in CLASS_RULES:
                 if not isinstance(entry.get("classes"), dict):
                     raise ValueError(f"Class rule {rule} lacks its classes")
-                if not all(key.isdecimal() for key in entry["classes"]):
-                    raise ValueError(f"A class of rule {rule} is not a number")
+                if not all(key.isdecimal() and str(int(key)) == key for key in entry["classes"]):
+                    raise ValueError(f"A class of rule {rule} is not a number written as it is (2, not 02)")
                 self._rules[rule] = {int(key): positions(rule, key, value) for key, value in entry["classes"].items()}
             else:
                 self._rules[rule] = states(rule, entry.get("evidence"))

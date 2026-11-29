@@ -84,6 +84,10 @@ def with_keys(entries, keys, path):
         lacking = [key for key in keys if key not in entry]
         if lacking:
             raise ValueError(f"line {number} of {path} lacks {', '.join(lacking)}")
+        if not isinstance(entry["target"], int) or isinstance(entry["target"], bool):
+            raise ValueError(f"line {number} of {path} has target {json.dumps(entry['target'])}, not a whole number")
+        if not isinstance(entry["buffy"], bool):
+            raise ValueError(f"line {number} of {path} has buffy {json.dumps(entry['buffy'])}, not true or false")
     return entries
 
 

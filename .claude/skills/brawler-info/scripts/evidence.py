@@ -4,13 +4,45 @@ import json
 
 from binding import meaning_place
 
+# The keys the code reads from a screen record.
+SCREEN_KEYS = ("id", "target", "part", "value", "buffy", "gameVersion")
+# The hyper charge percents are read in the base state only and have no buffy part, so a screen of the buffy state
+# is written at these parts with buffy true.
+PARTS_OF_EITHER_STATE = ("speedPercent", "damagePercent", "shieldPercent")
+
+
+def shape_problem(record):
+    """Why a screen record is not of the shape the code reads, or None."""
+    if not isinstance(record, dict):
+        return "is not an object"
+    lacking = [key for key in SCREEN_KEYS if key not in record]
+    if lacking:
+        return f"lacks {', '.join(lacking)}"
+    if not isinstance(record["target"], int) or isinstance(record["target"], bool):
+        return f"has target {json.dumps(record['target'])}, not a whole number"
+    if not isinstance(record["buffy"], bool):
+        return f"has buffy {json.dumps(record['buffy'])}, not true or false"
+    if not isinstance(record["part"], str) or record["part"] == "":
+        return f"has part {json.dumps(record['part'])}, not a part"
+    if record["part"] not in PARTS_OF_EITHER_STATE and record["buffy"] is not record["part"].startswith("buffy."):
+        return f"has buffy {json.dumps(record['buffy'])}, but part {record['part']} is of the " \
+               f"{'buffy' if record['part'].startswith('buffy.') else 'base'} state"
+    return None
+
 
 def load_screens(path):
-    """The screen records of a file, id -> record; an id written twice stops the load."""
+    """The screen records of a file, id -> record; a record of another shape or an id written twice stops the
+    load. The buffy of a record is the state of its part (buffy.…), but at the hyper charge percents."""
     with open(path, encoding="utf-8") as file:
         records = json.load(file)
+    if not isinstance(records, list):
+        raise ValueError(f"{path} is not a list of screen records")
     screens = {}
-    for record in records:
+    for number, record in enumerate(records, start=1):
+        problem = shape_problem(record)
+        if problem is not None:
+            name = f" {record['id']}" if isinstance(record, dict) and "id" in record else ""
+            raise ValueError(f"Screen record {number}{name} of {path} {problem}")
         if record["id"] in screens:
             raise ValueError(f"Screen record {record['id']} is written twice in {path}")
         screens[record["id"]] = record
@@ -89,18 +121,23 @@ def word_citations(words):
         yield f"conversions {word}", (None, word, "conversion"), conversion["evidence"]
 
 
-def unused_evidence(words, figure_rules, notes, targets, screens):
+def unused_evidence(words, figure_rules, notes, targets, screens, full):
     """Why a record a word rule or figure rule cites is not of a place that used that rule. The place is read from the
     basis notes of this run: a word rule must be among the words its expression used, a figure rule must be the rule
     of the figure (with the class number and position of a class rule). A record whose target is in no document of
-    this run (targets) is not compared."""
+    this run (targets) is a reason on a full run, and is not compared on a narrowed one."""
     bases = {(note.target, note.part): note.detail for note in notes if note.type == "basis"}
     reasons = []
 
     def compare(name, label, ids, used):
         for id in ids:
             record = screens.get(id)
-            if record is None or record.get("target") not in targets:
+            if record is None:
+                continue
+            if record["target"] not in targets:
+                if full:
+                    reasons.append(f"{name}: 규칙 {label} 의 근거 {id} 는 그 화면의 대상({record['target']})이 만든 "
+                                   f"문서에 없다")
                 continue
             detail = bases.get((record["target"], record.get("part")))
             if detail is None or not used(detail):

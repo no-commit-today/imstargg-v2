@@ -234,12 +234,13 @@ class CollectTest(unittest.TestCase):
     def test_a_screen_record_of_an_empty_place_is_not_a_mismatch(self):
         """화면 기록의 자리가 null 인 것은 어긋난 것이 아니므로 0 으로 끝난다"""
         self.write_references(lambda files: files["screens.json"].append(
-            screen("dog-cover-buffy", DOG_COVER, "buffy.description.buddy.value", 4)))
+            screen("dog-cover-buffy", DOG_COVER, "buffy.description.buddy.value", 4, buffy=True)))
         code, _, stderr = self.run_collect()
         self.assertEqual((code, stderr), (0, ""))
         self.assertIn({"screen": "dog-cover-buffy", "target": DOG_COVER, "part": "buffy.description.buddy.value",
                        "seen": 4, "computed": None, "gameVersion": VERSION, "rule": None, "class": None,
-                       "position": None, "words": []},
+                       "position": None, "words": [], "expression": "buddy.value",
+                       "reason": "No root rule for word buddy"},
                       self.read("report.json")["screens"]["unfilled"])
 
     def test_a_document_that_validate_points_at_ends_with_1_and_leaves_no_documents_folder(self):
@@ -336,15 +337,16 @@ class CollectTest(unittest.TestCase):
         def with_records(edit):
             def edited(files):
                 files["screens.json"] += [screen("dog-bite-now", DOG_UNIQUE, "description.VALUE1", 30),
-                                          screen("dog-health-buffy", DOG, "health", 6000, buffy=True),
-                                          screen("dog-bite-buffy", DOG_UNIQUE, "description.VALUE1", 30, buffy=True)]
+                                          screen("dog-cover-buffy", DOG_COVER, "buffy.cooldown", 20, buffy=True),
+                                          screen("dog-bite-buffy", DOG_UNIQUE, "buffy.description.VALUE1", 30,
+                                                 buffy=True)]
                 edit(files)
             return edited
         cases = [
             ("shape", "words.json", "card", lambda files: files["words.json"]["roots"][0].update(
                 evidence={"base": [], "buffy": []})),
-            ("state", "figures.json", "dog-health-buffy",
-             lambda files: files["figures.json"]["health"]["evidence"]["base"].append("dog-health-buffy")),
+            ("state", "figures.json", "dog-cover-buffy",
+             lambda files: files["figures.json"]["health"]["evidence"]["base"].append("dog-cover-buffy")),
             ("state", "meanings.json", "dog-bite-buffy",
              lambda files: files["meanings.json"].append({**meaning, "evidence": ["dog-bite-buffy"]})),
             ("state", "manual-values.json", "dog-bite-buffy",
@@ -377,6 +379,18 @@ class CollectTest(unittest.TestCase):
         code, _, stderr = self.run_collect(brawler_ids=[CAT])
         self.assertEqual((code, stderr), (0, ""))
         self.assertEqual(self.run_collect()[0], 2)
+
+    def test_on_a_full_run_evidence_whose_record_targets_no_document_ends_with_2(self):
+        """전체를 돌렸을 때 규칙이 든 화면의 대상이 어느 문서에도 없으면 2 로 끝나고, 좁혀서 돌리면 건너뛴다"""
+        def edit(files):
+            files["screens.json"].append(screen("typo", 16000099, "health", 6000))
+            files["figures.json"]["health"]["evidence"]["base"].append("typo")
+        self.write_references(edit)
+        code, stdout, stderr = self.run_collect()
+        self.assertEqual((code, stdout), (2, ""))
+        self.assertEqual(stderr, "figures.json: 규칙 health 의 근거 typo 는 그 화면의 대상(16000099)이 만든 문서에 없다\n")
+        self.assertFalse(self.out.exists())
+        self.assertEqual(self.run_collect(brawler_ids=[DOG])[0], 0)
 
     def test_a_meaning_line_of_an_attack_card_cites_a_record_of_the_attack_description_of_the_brawler(self):
         """일반 공격 카드의 뜻 줄은 브롤러의 attack.description 자리의 화면 기록을 든다"""
@@ -421,6 +435,10 @@ class CollectTest(unittest.TestCase):
                  ("manual-values.json", lambda files: files["manual-values.json"].append(["not", "a", "line"])),
                  ("screens.json", lambda files: files["screens.json"].append({"date": "2026-11-28"})),
                  ("words.json", lambda files: files.update({"words.json": []})),
+                 ("words.json", lambda files: files["words.json"]["aliases"][0].pop("column")),
+                 ("screens.json", lambda files: files["screens.json"][0].pop("part")),
+                 ("screens.json", lambda files: files["screens.json"][0].update(part="buffy.health")),
+                 ("screens.json", lambda files: files["screens.json"][1].update(buffy=True)),
                  ("figures.json", missing("figures.json"))]
         for number, (name, edit) in enumerate(cases):
             with self.subTest(name, number=number):
