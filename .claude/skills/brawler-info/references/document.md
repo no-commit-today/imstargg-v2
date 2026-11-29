@@ -29,4 +29,4 @@
 - null 은 "모름"이고 화면은 `?` 로 그린다. `movementSpeed`, `health` 도 null 일 수 있다.
 - `buffy` 는 그 유형의 버피가 등록된 브롤러의 아이템에만 있다. 아이템 자리의 값은 기본 상태, `buffy` 자리의 값은 버피가 적용된 상태다.
 - `hyperCharge` 는 없으면 null 이다. 한 언어에 문장이 없으면 `segments` 에서 그 언어 키가 빠진다.
-- 겉의 네 키(`brawlStarsId`, `documentVersion`, `gameVersion`, `level`)는 반드시 있다. 모양이 바뀌면 `documentVersion` 을 올린다.
+- 겉의 네 키(`brawlStarsId`, `documentVersion`, `gameVersion`, `level`)는 반드시 있다. 모양이 바뀌면 `documentVersion` 을 올린다. 새 판의 문서는 프런트가 새 판을 읽게 배포된 뒤에 올린다(프런트는 모르는 판의 문서를 오류 없이 버려 정보가 사라진다). 그 프런트는 올리기가 끝날 때까지 옛 판도 읽는다.
