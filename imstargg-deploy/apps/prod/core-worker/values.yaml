@@ -23,9 +23,11 @@ deployment:
       containerPort: 9292
       protocol: TCP
   resources:
+    # 요청은 스케줄링 몫, 한도는 실제 상한이다. JVM 최대 힙은 한도(2Gi)의 25% 라 요청을 낮춰도 그대로다.
+    # 파드 2개 × 2Gi 면 노드(11.6GiB)에 api·worker 롤링의 추가 파드 자리가 없어, 실사용(7일 최대 0.56GiB)에 맞춰 요청을 1Gi 로 둔다.
     requests:
       cpu: 200m
-      memory: 2Gi
+      memory: 1Gi
     limits:
       memory: 2Gi
 service:
