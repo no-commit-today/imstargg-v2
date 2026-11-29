@@ -1,12 +1,12 @@
 import type { InfoSentence } from "@/domain/brawler/info";
 
-/** 게임 문장 그대로 토막을 이어 그린다. 빈칸의 값과 강조 토막은 굵고 색이 있다. */
+/** 게임 문장 그대로 토막을 이어 그린다. 빈칸의 값과 강조 토막은 본문 색의 굵은 글이다. */
 export function BrawlerInfoSentence({ sentence }: { sentence: InfoSentence }) {
   return (
     <p className="whitespace-pre-line leading-relaxed">
       {sentence.texts.map((text, index) =>
         text.value || text.emphasis ? (
-          <span key={index} className="font-bold text-primary">
+          <span key={index} className="font-bold text-foreground">
             {text.text}
           </span>
         ) : (

@@ -128,7 +128,7 @@ function Figures({ figures }: { figures: InfoFigure[] }) {
       {figures.map((figure, index) => (
         <div key={index} className="flex items-baseline justify-between gap-4">
           <span className="text-muted-foreground">{figure.name}</span>
-          <span className="font-num font-bold tabular-nums">{figure.value}</span>
+          <span className="font-num font-bold tabular-nums text-foreground">{figure.value}</span>
         </div>
       ))}
     </div>
