@@ -91,6 +91,12 @@ jobs:
       - "java -jar /app/application.jar --job.name=brawlerPairBattleResultPatchStatsJob"
   - name: trio-battle-result-patch-stats
     schedule: "40 */3 * * *"
+    # 범위 맞추기가 하루치(100만 키 이상)를 한 번에 쥔다. 기본 최대 힙(한도의 25%, 512MiB)으로는 모자라 이 잡만 올린다.
+    # 공통 env 에 두지 않는다 — 워킹셋이 최대 힙을 따라가 모든 잡이 오른다.
+    # 차트가 잡 env 와 공통 env 를 그대로 이어 붙이므로 같은 이름을 두 곳에 두지 않는다.
+    env:
+      - name: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=60"
     args:
       - "java -jar /app/application.jar --job.name=brawlerTrioBattleResultPatchStatsJob"
   - name: stats-player-sync
