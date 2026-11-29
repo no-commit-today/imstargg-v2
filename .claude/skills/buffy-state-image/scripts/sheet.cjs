@@ -61,11 +61,11 @@ async function renderSheet(rows, out, { cell = 120 } = {}) {
         layers.push({ input: await sharp({ create: { width: inner, height: inner, channels: 4, background: GRAY } }).png().toBuffer(), left, top });
         continue;
       }
-      const picture = await sharp(file).resize({ width: inner, height: inner, fit: 'inside', withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true });
+      const image = await sharp(file).resize({ width: inner, height: inner, fit: 'inside', withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true });
       layers.push({
-        input: picture.data,
-        left: left + Math.floor((inner - picture.info.width) / 2),
-        top: top + Math.floor((inner - picture.info.height) / 2),
+        input: image.data,
+        left: left + Math.floor((inner - image.info.width) / 2),
+        top: top + Math.floor((inner - image.info.height) / 2),
       });
     }
   }

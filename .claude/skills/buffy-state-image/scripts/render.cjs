@@ -49,8 +49,8 @@ function sampler(atlas, out) {
   };
 }
 
-// Draws one item. target is the canvas to blend into; with maskAlpha (Float32Array of W*H) the item's alpha is
-// multiplied by the mask, and with asMask the item only marks its coverage in maskAlpha (the plane to paint).
+// Draws one item into view.data. With maskAlpha (Float32Array of W*H) the pixels are clipped to where the mask
+// covers, and with asMask the item only marks its coverage in maskAlpha instead of painting view.data.
 function drawItem(item, atlases, view, { maskAlpha = null, asMask = false } = {}) {
   const key = `${item.atlas}:${item.texture}`;
   const atlas = atlases[key];
@@ -200,7 +200,7 @@ async function writeWebp(image, outPath) {
   return { width: image.width, height: image.height, bytes: buffer.length, sha256: crypto.createHash('sha256').update(buffer).digest('hex') };
 }
 
-// A picture read back, cut to the box of its non-transparent pixels; null when every pixel is transparent.
+// An image read back, cut to the box of its non-transparent pixels; null when every pixel is transparent.
 async function readTrimmed(imagePath) {
   const { data, info } = await sharp(imagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let x0 = info.width;
@@ -220,9 +220,9 @@ async function readTrimmed(imagePath) {
   return cropRGBA8({ width: info.width, height: info.height, data }, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
 }
 
-// Each picture is cut, fitted keeping its ratio onto a transparent size x size box, and premultiplied. The
+// Each image is cut, fitted keeping its ratio onto a transparent size x size box, and premultiplied. The
 // result is the mean absolute difference over the four channels of the premultiplied RGBA (0..255), so a missing
-// or extra shape counts. A fully transparent picture is an empty box.
+// or extra shape counts. A fully transparent image is an empty box.
 async function diff(pathA, pathB, size = 64) {
   const fitted = async (imagePath) => {
     const t = await readTrimmed(imagePath);
