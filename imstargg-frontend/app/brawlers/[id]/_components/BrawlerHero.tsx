@@ -1,11 +1,13 @@
 "use client";
 
 import type { BrawlerRarity } from "@/api/types";
+import type { BrawlerInfo } from "@/domain/brawler/info";
 import type { Brawler } from "@/domain/brawler/types";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import ClassIcon from "@/components/primitives/ClassIcon";
 import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domain/brawler/labels";
 import { ROLE_META } from "@/domain/brawler/roleMeta";
+import { BrawlerInfoIcons } from "./BrawlerInfoIcons";
 
 const RARITY_BG: Record<BrawlerRarity, string> = {
   STARTING_BRAWLER: "#B4B9C7",
@@ -17,7 +19,7 @@ const RARITY_BG: Record<BrawlerRarity, string> = {
   ULTRA_LEGENDARY: "#FF8A1F",
 };
 
-export function BrawlerHero({ brawler }: { brawler: Brawler }) {
+export function BrawlerHero({ brawler, info }: { brawler: Brawler; info: BrawlerInfo | null }) {
   const meta = ROLE_META[brawler.role];
   const rarityColor = RARITY_BG[brawler.rarity] ?? "#B4B9C7";
   const isLightGradient = brawler.role === "ARTILLERY" || brawler.role === "SUPPORT";
@@ -77,6 +79,7 @@ export function BrawlerHero({ brawler }: { brawler: Brawler }) {
               {RARITY_LABEL_KO[brawler.rarity]}
             </span>
           </div>
+          {info && <BrawlerInfoIcons info={info} />}
         </div>
       </div>
     </section>

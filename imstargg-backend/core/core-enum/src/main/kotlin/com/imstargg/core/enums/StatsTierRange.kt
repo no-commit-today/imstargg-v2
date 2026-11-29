@@ -2,7 +2,9 @@ package com.imstargg.core.enums
 
 enum class StatsTierRange {
     TROPHY_1000_PLUS,
+    TROPHY_1500_PLUS,
     TROPHY_2000_PLUS,
+    TROPHY_2500_PLUS,
     TROPHY_3000_PLUS,
     RANKED_MYTHIC_PLUS,
     RANKED_LEGENDARY_PLUS,
@@ -26,7 +28,9 @@ enum class StatsTierRange {
             } else {
                 buildList {
                     if (tierValue >= 1000) add(TROPHY_1000_PLUS)
+                    if (tierValue >= 1500) add(TROPHY_1500_PLUS)
                     if (tierValue >= 2000) add(TROPHY_2000_PLUS)
+                    if (tierValue >= 2500) add(TROPHY_2500_PLUS)
                     if (tierValue >= 3000) add(TROPHY_3000_PLUS)
                 }
             }

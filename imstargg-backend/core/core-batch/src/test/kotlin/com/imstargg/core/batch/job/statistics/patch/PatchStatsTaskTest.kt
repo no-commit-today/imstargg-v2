@@ -689,7 +689,13 @@ class PatchStatsTaskTest(
                 range = range1103,
             )
         assertThat(actual.pairTiersOf(brawler = 3, pairBrawler = 1))
-            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+            .containsExactlyInAnyOrder(
+                "TROPHY_1000_PLUS",
+                "TROPHY_1500_PLUS",
+                "TROPHY_2000_PLUS",
+                "TROPHY_2500_PLUS",
+                "TROPHY_3000_PLUS",
+            )
         assertThat(actual.pairTiersOf(brawler = 1, pairBrawler = 3)).containsExactly("TROPHY_1000_PLUS")
     }
 
@@ -717,7 +723,13 @@ class PatchStatsTaskTest(
                 range = range1103,
             )
         assertThat(actual.trioTiersOf(brawler = 3, pairBrawler1 = 1, pairBrawler2 = 2))
-            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+            .containsExactlyInAnyOrder(
+                "TROPHY_1000_PLUS",
+                "TROPHY_1500_PLUS",
+                "TROPHY_2000_PLUS",
+                "TROPHY_2500_PLUS",
+                "TROPHY_3000_PLUS",
+            )
         assertThat(actual.trioTiersOf(brawler = 1, pairBrawler1 = 2, pairBrawler2 = 3)).containsExactly("TROPHY_1000_PLUS")
     }
 

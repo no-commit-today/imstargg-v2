@@ -1,6 +1,6 @@
 # imstargg-tools
 
-Claude Code·Codex 등에서 사용할 프로젝트 전용 도구 공간이다. PostgreSQL CLI(`bin/db`)와 에셋 저장 도구(`bin/asset-store`)를 제공하며, 향후 필요한 도구를 이 디렉터리에 추가한다. MCP 서버나 별도 서비스는 실행하지 않는다.
+Claude Code·Codex 등에서 사용할 프로젝트 전용 도구 공간이다. PostgreSQL CLI(`bin/db`), 에셋 저장 도구(`bin/asset-store`), 브롤러 정보 올리기 도구(`bin/brawler-info-store`)를 제공하며, 향후 필요한 도구를 이 디렉터리에 추가한다. MCP 서버나 별도 서비스는 실행하지 않는다.
 
 ## 보호 범위
 
@@ -13,7 +13,8 @@ imstargg-tools/
 ├── AGENTS.md
 ├── bin/db                         # 에이전트 실행 명령(PostgreSQL)
 ├── bin/asset-store                # 수집 결과물의 이미지를 관리자 API 로 올린다(Python 3, 표준 라이브러리)
-├── tests/                         # bin/asset-store 의 테스트
+├── bin/brawler-info-store         # 브롤러 정보 문서를 저장된 것과 견줘 달라진 것만 관리자 API 로 올린다(Python 3, 표준 라이브러리)
+├── tests/                         # bin/asset-store, bin/brawler-info-store 의 테스트
 ├── secrets.example/               # 커밋되는 예시(가짜 값), .secrets/와 같은 파일 이름
 │   ├── pg_service.conf
 │   └── pgpass

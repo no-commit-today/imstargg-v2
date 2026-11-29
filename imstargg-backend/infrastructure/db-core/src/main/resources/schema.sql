@@ -679,6 +679,19 @@ create table if not exists brawler
 );
 create unique index if not exists uk_brawler__brawlstarsid on brawler (brawlstars_id);
 
+-- brawler_info table
+create table if not exists brawler_info
+(
+    brawler_info_id       bigint generated always as identity primary key,
+    brawler_brawlstars_id bigint      not null,
+    document              jsonb       not null,
+    document_version      int         not null,
+    game_version          varchar(45) not null,
+    created_at            timestamptz not null default now(),
+    updated_at            timestamptz not null default now()
+);
+create unique index if not exists uk_brawler_info__brawler_brawlstars_id on brawler_info (brawler_brawlstars_id);
+
 -- brawler_gear table
 create table if not exists brawler_gear
 (

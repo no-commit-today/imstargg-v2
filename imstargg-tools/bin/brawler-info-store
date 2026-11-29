@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""브롤러 정보 문서를 관리자 API 에 저장된 것과 견줘, 달라진 것만 로컬에서 띄운 관리자 API 로 올린다.
+
+    imstargg-tools/bin/brawler-info-store <수집 결과 폴더> [--admin http://localhost:8080] [--dry-run]
+
+수집 결과 폴더는 브롤러 정보 스킬(.claude/skills/brawler-info)의 collect 가 0 으로 끝나며 남긴 폴더다. 그 안의
+manifest.json 이 적은 문서마다 저장된 문서와 견준다. 저장된 문서가 없으면 new, 다르면 changed(무엇이 바뀌었는지와
+함께), gameVersion 만 다르면 versionOnly, 같으면 same 이다. same 은 올리지 않는다. 아이템은 목록의 순번이 아니라
+brawlStarsId 로 짝짓는다. 한 브롤러가 실패해도 끝까지 간다. 결과는 JSON 으로 나온다. 결과의 맨 위에는 같은 폴더의
+report.json 이 적은 이름이 다른 아이템(renamedItems)을 싣는다.
+
+종료 코드: 0 성공, 1 실패한 브롤러가 있음, 2 실행할 수 없음(인자 오류, manifest 없음, 관리자에 연결 못 함).
+표준 라이브러리만 쓴다. 지킬 것은 imstargg-tools/AGENTS.md 의 "브롤러 정보 올리기"에 있다.
+"""
+
+import argparse
+import hashlib
+import http.client
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+DEFAULT_ADMIN = "http://localhost:8080"
+TIMEOUT_SECONDS = 60
+TYPES = ("new", "changed", "versionOnly", "same")
+REFUSALS = {400: "문서의 겉이 틀렸다", 404: "등록되지 않은 브롤러다"}
+MISSING = object()
+
+
+class RunAborted(Exception):
+    pass
+
+
+class ItemFailure(Exception):
+    pass
+
+
+def load_manifest(folder: str) -> dict:
+    path = os.path.join(folder, "manifest.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except OSError as error:
+        raise RunAborted(f"manifest.json 을 읽을 수 없다: {path} ({error.strerror})") from error
+    except ValueError as error:
+        raise RunAborted(f"manifest.json 이 JSON 이 아니다: {path}") from error
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("documents"), list):
+        raise RunAborted(f"manifest.json 에 documents 가 없다: {path}")
+    return manifest
+
+
+def load_renamed_items(folder: str):
+    """수집 보고서(report.json)의 이름이 다른 아이템. 읽지 못하면 None 이다."""
+    try:
+        with open(os.path.join(folder, "report.json"), encoding="utf-8") as handle:
+            report = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(report, dict) or not isinstance(report.get("renamedItems"), list):
+        return None
+    return report["renamedItems"]
+
+
+def is_id(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def read_document(folder: str, entry: dict, brawl_stars_id: int) -> tuple:
+    """manifest 의 한 줄이 가리킨 문서 파일의 바이트와 문서를 돌려준다."""
+    name, sha256 = entry.get("file"), entry.get("sha256")
+    if not isinstance(name, str) or not name:
+        raise ItemFailure("manifest 에 문서 파일(file)이 없다")
+    if not isinstance(sha256, str) or not sha256:
+        raise ItemFailure("manifest 에 해시(sha256)가 없다")
+    root = os.path.realpath(folder)
+    path = os.path.realpath(os.path.join(root, name))
+    if os.path.commonpath([root, path]) != root:
+        raise ItemFailure(f"수집 결과 폴더 밖의 경로다: {name}")
+    try:
+        with open(path, "rb") as handle:
+            data = handle.read()
+    except OSError as error:
+        raise ItemFailure(f"문서 파일을 읽을 수 없다: {name} ({error.strerror})") from error
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ItemFailure(f"문서 파일의 해시가 manifest 와 다르다: {name}")
+    try:
+        document = json.loads(data)
+    except ValueError as error:
+        raise ItemFailure(f"문서 파일이 JSON 이 아니다: {name}") from error
+    if not isinstance(document, dict):
+        raise ItemFailure(f"문서가 JSON 객체가 아니다: {name}")
+    if "brawlStarsId" not in document:
+        raise ItemFailure(f"문서의 겉에 brawlStarsId 가 없다: {name}")
+    if not is_id(document["brawlStarsId"]) or document["brawlStarsId"] != brawl_stars_id:
+        raise ItemFailure(f"문서의 brawlStarsId({document['brawlStarsId']!r})가 manifest 의 것({brawl_stars_id})과 다르다: {name}")
+    return data, document
+
+
+def stored_ids(admin: str) -> set:
+    url = f"{admin}/brawler-infos"
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response:
+            rows = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        error.close()
+        raise RunAborted(f"관리자가 저장된 문서 목록을 주지 않았다: 응답 {error.code} ({url})") from error
+    except (urllib.error.URLError, OSError) as error:
+        raise RunAborted(f"관리자에 연결할 수 없다: {admin} ({getattr(error, 'reason', error)})") from error
+    except http.client.HTTPException as error:
+        raise RunAborted(f"관리자의 응답이 중간에 끊겼다: {url} ({type(error).__name__})") from error
+    except ValueError as error:
+        raise RunAborted(f"관리자의 응답이 JSON 이 아니다: {url}") from error
+    if not isinstance(rows, list) or not all(isinstance(row, dict) and is_id(row.get("brawlStarsId")) for row in rows):
+        raise RunAborted(f"관리자의 저장된 문서 목록이 예상한 모양이 아니다: {url}")
+    return {row["brawlStarsId"] for row in rows}
+
+
+def stored_document(admin: str, brawl_stars_id: int) -> dict:
+    url = f"{admin}/brawlers/{brawl_stars_id}/info"
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response:
+            document = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        error.close()
+        raise ItemFailure(f"저장된 문서를 읽지 못했다: 응답 {error.code}") from error
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
+        raise ItemFailure(f"저장된 문서를 읽지 못했다: {getattr(error, 'reason', None) or type(error).__name__}") from error
+    except ValueError as error:
+        raise ItemFailure("저장된 문서가 JSON 이 아니다") from error
+    if not isinstance(document, dict):
+        raise ItemFailure("저장된 문서가 JSON 객체가 아니다")
+    return document
+
+
+def update(admin: str, brawl_stars_id: int, data: bytes) -> None:
+    request = urllib.request.Request(
+        f"{admin}/brawlers/{brawl_stars_id}/info",
+        data=data,
+        method="PUT",
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS):
+            pass
+    except urllib.error.HTTPError as error:
+        error.close()
+        meaning = REFUSALS.get(error.code)
+        raise ItemFailure(f"응답 {error.code}" + (f": {meaning}" if meaning else "")) from error
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
+        raise ItemFailure(f"요청 실패: {getattr(error, 'reason', None) or type(error).__name__}") from error
+
+
+def same_value(before, after) -> bool:
+    """JSON 값으로 같은지 본다. 16 과 16.0 은 같고, 참거짓은 수와 다르다."""
+    if isinstance(before, bool) or isinstance(after, bool):
+        return type(before) is type(after) and before == after
+    return before == after
+
+
+def is_sentence(value) -> bool:
+    return isinstance(value, dict) and isinstance(value.get("segments"), dict) and isinstance(value.get("values"), dict)
+
+
+def sentence_text(segments):
+    """토막을 이어 붙인 글. 빈칸은 {빈칸 표기} 로 적는다. 토막의 모양이 틀리면 None 이다."""
+    if not isinstance(segments, list):
+        return None
+    parts = []
+    for segment in segments:
+        if isinstance(segment, dict) and isinstance(segment.get("text"), str):
+            parts.append(segment["text"])
+        elif isinstance(segment, dict) and "placeholder" in segment:
+            parts.append(f"{{{segment['placeholder']}}}")
+        else:
+            return None
+    return "".join(parts)
+
+
+def item_ids(items):
+    """모든 원소가 brawlStarsId 가 겹치지 않는 아이템이면 그 id 들, 아니면 None 이다."""
+    if not all(isinstance(item, dict) and is_id(item.get("brawlStarsId")) for item in items):
+        return None
+    ids = [item["brawlStarsId"] for item in items]
+    return ids if len(set(ids)) == len(ids) else None
+
+
+def pairs_of(before: list, after: list) -> list:
+    """두 목록의 짝 (경로 꼬리, 전, 후). 아이템 목록은 brawlStarsId 로, 나머지는 순번으로 짝짓는다. 없는 쪽은 MISSING 이다."""
+    if item_ids(before) is not None and item_ids(after) is not None:
+        before_by_id = {item["brawlStarsId"]: item for item in before}
+        after_ids = {item["brawlStarsId"] for item in after}
+        pairs = [(f"[{item['brawlStarsId']}]", before_by_id.get(item["brawlStarsId"], MISSING), item) for item in after]
+        return pairs + [(f"[{item['brawlStarsId']}]", item, MISSING) for item in before if item["brawlStarsId"] not in after_ids]
+    return [
+        (f"[{index}]", before[index] if index < len(before) else MISSING, after[index] if index < len(after) else MISSING)
+        for index in range(max(len(before), len(after)))
+    ]
+
+
+def child(path: str, key: str) -> str:
+    return f"{path}.{key}" if path else key
+
+
+def compare(before, after, path: str, changes: list) -> None:
+    if is_sentence(before) and is_sentence(after):
+        compare_sentence(before, after, path, changes)
+    elif isinstance(before, dict) and isinstance(after, dict):
+        keys = list(after) + [key for key in before if key not in after]
+        compare_pairs([(key, before.get(key, MISSING), after.get(key, MISSING)) for key in keys], path, changes, child)
+    elif isinstance(before, list) and isinstance(after, list):
+        compare_pairs(pairs_of(before, after), path, changes, lambda base, tail: base + tail)
+    elif not same_value(before, after):
+        if before is None:
+            changes.append({"type": "filled", "path": path, "after": after})
+        elif after is None:
+            changes.append({"type": "emptied", "path": path, "before": before})
+        else:
+            changes.append({"type": "value", "path": path, "before": before, "after": after})
+
+
+def compare_pairs(pairs: list, path: str, changes: list, join) -> None:
+    for tail, before, after in pairs:
+        place = join(path, tail)
+        if before is MISSING:
+            changes.append({"type": "added", "path": place})
+        elif after is MISSING:
+            changes.append({"type": "removed", "path": place})
+        else:
+            compare(before, after, place, changes)
+
+
+def compare_sentence(before: dict, after: dict, path: str, changes: list) -> None:
+    """언어마다 이어 붙인 글이 다르면 sentence 로 적는다. 글이 같은데 토막이 다르면(강조 등) 토막을 견준다."""
+    before_segments, after_segments = before["segments"], after["segments"]
+    languages = list(after_segments) + [language for language in before_segments if language not in after_segments]
+    for language in languages:
+        before_text = sentence_text(before_segments.get(language))
+        after_text = sentence_text(after_segments.get(language))
+        if language not in before_segments or language not in after_segments or before_text != after_text:
+            changes.append(
+                {"type": "sentence", "path": path, "language": language, "before": before_text, "after": after_text}
+            )
+        else:
+            compare(before_segments[language], after_segments[language], f"{path}.segments.{language}", changes)
+    compare(
+        {key: value for key, value in before.items() if key != "segments"},
+        {key: value for key, value in after.items() if key != "segments"},
+        path,
+        changes,
+    )
+
+
+def changes_between(stored: dict, collected: dict) -> list:
+    """저장된 문서에서 수집한 문서로 달라진 곳. gameVersion 은 견주지 않는다."""
+    changes = []
+    compare(
+        {key: value for key, value in stored.items() if key != "gameVersion"},
+        {key: value for key, value in collected.items() if key != "gameVersion"},
+        "",
+        changes,
+    )
+    return changes
+
+
+def run(args) -> dict:
+    admin = args.admin.rstrip("/")
+    print(f"대상 관리자: {admin}" + (" (올리지 않고 견주기만 한다)" if args.dry_run else ""), file=sys.stderr)
+    manifest = load_manifest(args.folder)
+    renamed_items = load_renamed_items(args.folder)
+    if renamed_items is None:
+        print("수집 보고서(report.json)를 읽지 못해 이름이 다른 아이템을 확인하지 못했다", file=sys.stderr)
+        renamed_items = []
+    elif renamed_items:
+        print(f"이름이 다른 아이템: {len(renamed_items)}개 (올리기 전에 등록된 이름을 확인한다)", file=sys.stderr)
+    stored = stored_ids(admin)
+    results = {type_: [] for type_ in TYPES}
+    failed = []
+    for entry in manifest["documents"]:
+        brawl_stars_id = entry.get("brawlStarsId") if isinstance(entry, dict) else None
+        try:
+            if not isinstance(entry, dict):
+                raise ItemFailure("manifest 의 documents 줄이 JSON 객체가 아니다")
+            if not is_id(brawl_stars_id):
+                raise ItemFailure("manifest 의 brawlStarsId 가 정수가 아니다")
+            data, collected = read_document(args.folder, entry, brawl_stars_id)
+            changes = []
+            if brawl_stars_id not in stored:
+                type_ = "new"
+            else:
+                saved = stored_document(admin, brawl_stars_id)
+                changes = changes_between(saved, collected)
+                if changes:
+                    type_ = "changed"
+                elif not same_value(saved.get("gameVersion"), collected.get("gameVersion")):
+                    type_ = "versionOnly"
+                else:
+                    type_ = "same"
+            if type_ != "same" and not args.dry_run:
+                update(admin, brawl_stars_id, data)
+        except ItemFailure as failure:
+            failed.append({"brawlStarsId": brawl_stars_id, "reason": str(failure)})
+            continue
+        results[type_].append({"brawlStarsId": brawl_stars_id, "changes": changes} if type_ == "changed" else brawl_stars_id)
+    summary = {type_: len(results[type_]) for type_ in TYPES}
+    summary["failed"] = len(failed)
+    return {
+        "renamedItems": renamed_items,
+        "admin": admin,
+        "dryRun": args.dry_run,
+        "gameVersion": manifest.get("gameVersion"),
+        "summary": summary,
+        **results,
+        "failed": failed,
+    }
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    root.add_argument("folder", help="브롤러 정보 스킬의 수집 결과 폴더(manifest.json 과 documents/ 가 있는 곳)")
+    root.add_argument("--admin", default=DEFAULT_ADMIN, help=f"관리자 API 주소. 기본 {DEFAULT_ADMIN}")
+    root.add_argument("--dry-run", action="store_true", help="저장된 문서와 견주기만 하고 올리지 않는다")
+    return root
+
+
+def main(argv=None) -> int:
+    try:
+        args = parser().parse_args(argv)
+    except SystemExit as exit_request:
+        return exit_request.code if isinstance(exit_request.code, int) else 2
+    try:
+        report = run(args)
+    except RunAborted as unusable:
+        print(f"실패: {unusable}", file=sys.stderr)
+        return 2
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 1 if report["failed"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
