@@ -8,13 +8,47 @@ const LABEL_WIDTH = 200;
 const PADDING = 6;
 const GRAY = { r: 204, g: 204, b: 204, alpha: 1 };
 
+const FONT_SIZE = 12;
+const LINE_HEIGHT = 15;
+
 const escapeXml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
+
+// Estimated drawn width: Menlo advances 0.602 em; other scripts (Hangul) come from a fallback font about 1 em wide.
+const textWidth = (text) => [...text].reduce((width, c) => width + (c.codePointAt(0) < 128 ? 0.62 : 1) * FONT_SIZE, 0);
+
+// The label split at spaces into lines that fit the label column; a word wider than the column is cut.
+function labelLines(label, width = LABEL_WIDTH - 2 * PADDING) {
+  const lines = [];
+  let line = '';
+  for (const word of String(label).split(/\s+/).filter(Boolean)) {
+    const joined = line ? `${line} ${word}` : word;
+    if (textWidth(joined) <= width) {
+      line = joined;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = word;
+    while (textWidth(line) > width) {
+      let cut = 1;
+      while (textWidth([...line].slice(0, cut + 1).join('')) <= width) cut++;
+      lines.push([...line].slice(0, cut).join(''));
+      line = [...line].slice(cut).join('');
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
 
 async function renderSheet(rows, out, { cell = 120 } = {}) {
   if (!rows.length) throw new Error('A sheet needs at least one row');
   const width = LABEL_WIDTH + 3 * cell;
   const height = rows.length * cell;
-  const labels = rows.map(({ label }, r) => `<text x="${PADDING}" y="${r * cell + cell / 2 + 4}" font-size="13" fill="#000" font-family="Menlo, Helvetica, sans-serif">${escapeXml(label)}</text>`).join('');
+  const labels = rows.map(({ label }, r) => {
+    const lines = labelLines(label);
+    const top = r * cell + cell / 2 - ((lines.length - 1) * LINE_HEIGHT) / 2 + 4;
+    const spans = lines.map((line, k) => `<tspan x="${PADDING}" y="${top + k * LINE_HEIGHT}">${escapeXml(line)}</tspan>`).join('');
+    return `<text font-size="${FONT_SIZE}" fill="#000" font-family="Menlo, Helvetica, sans-serif">${spans}</text>`;
+  }).join('');
   const base = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${labels}</svg>`);
   const inner = cell - 2 * PADDING;
   const layers = [];
@@ -38,7 +72,7 @@ async function renderSheet(rows, out, { cell = 120 } = {}) {
   await sharp(base).composite(layers).png().toFile(out);
 }
 
-module.exports = { renderSheet, LABEL_WIDTH };
+module.exports = { renderSheet, labelLines, textWidth, LABEL_WIDTH };
 
 if (require.main === module) {
   if (process.argv.length !== 4) {

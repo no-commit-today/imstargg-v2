@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const sharp = require('../scripts/sharp.cjs');
-const { renderSheet, LABEL_WIDTH } = require('../scripts/sheet.cjs');
+const { renderSheet, LABEL_WIDTH, labelLines, textWidth } = require('../scripts/sheet.cjs');
 
 async function square(dir, name, rgb) {
   const file = path.join(dir, name);
@@ -42,4 +42,29 @@ test('the default cell is 120', async () => {
 
 test('no rows is an error', async () => {
   await assert.rejects(renderSheet([], path.join(os.tmpdir(), 'never.png')), /row/i);
+});
+
+const LONG = '[보류] EL PRIMO hyperCharge 23000679 icon_overcharge_elprimo_1';
+
+test('a long label is drawn on lines that stay left of the cells', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-sheet-'));
+  const out = path.join(dir, 'sheet.png');
+  await renderSheet([{ label: LONG, cells: [null, null, null] }], out);
+  const { data, info } = await sharp(out).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  // Between the label column and the first gray box only the white background may show.
+  for (let y = 0; y < info.height; y++) {
+    for (let x = LABEL_WIDTH; x < LABEL_WIDTH + 6; x++) {
+      const i = (y * info.width + x) * 4;
+      assert.deepEqual([...data.subarray(i, i + 3)], [255, 255, 255], `text at ${x},${y}`);
+    }
+  }
+});
+
+test('label lines fit the column and keep every word', () => {
+  for (const label of [LONG, 'x'.repeat(80), 'GUS gadget 23000513 icon_item_gus_1']) {
+    const lines = labelLines(label);
+    for (const line of lines) assert.ok(textWidth(line) <= LABEL_WIDTH - 12, `${line} is too wide`);
+    assert.equal(lines.join('').replace(/\s/g, ''), label.replace(/\s/g, ''));
+  }
+  assert.deepEqual(labelLines(LONG).slice(-1), ['icon_overcharge_elprimo_1']);
 });
