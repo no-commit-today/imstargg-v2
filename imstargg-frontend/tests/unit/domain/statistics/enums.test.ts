@@ -9,9 +9,10 @@ import {
 } from "@/domain/statistics/enums";
 
 describe("STATS_TIER_RANGES", () => {
-  it("6개 tier range 를 가진다", () => {
+  it("8개 tier range 를 트로피 숫자 순서로 가진다", () => {
     expect(STATS_TIER_RANGES).toEqual([
-      "TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS",
+      "TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS",
+      "TROPHY_2500_PLUS", "TROPHY_3000_PLUS",
       "RANKED_MYTHIC_PLUS", "RANKED_LEGENDARY_PLUS", "RANKED_MASTERS_PLUS",
     ]);
   });
@@ -31,6 +32,10 @@ describe("LABELS", () => {
       expect(TIER_RANGE_LABELS[r]).toBeTruthy();
     }
   });
+  it("새 트로피 구간의 라벨은 천 단위 쉼표를 쓴다", () => {
+    expect(TIER_RANGE_LABELS.TROPHY_1500_PLUS).toBe("트로피 1,500+");
+    expect(TIER_RANGE_LABELS.TROPHY_2500_PLUS).toBe("트로피 2,500+");
+  });
   it("모든 trophy range 에 한글 라벨이 있다", () => {
     for (const r of BRAWLER_TROPHY_RANGES) {
       expect(TROPHY_RANGE_LABELS[r]).toBeTruthy();
@@ -44,6 +49,10 @@ describe("parseTierRange", () => {
   });
   it("대소문자가 섞여도 정규화한다", () => {
     expect(parseTierRange("ranked_mythic_plus")).toBe("RANKED_MYTHIC_PLUS");
+  });
+  it("새 트로피 구간 값을 받는다", () => {
+    expect(parseTierRange("TROPHY_1500_PLUS")).toBe("TROPHY_1500_PLUS");
+    expect(parseTierRange("trophy_2500_plus")).toBe("TROPHY_2500_PLUS");
   });
   it("옛 경쟁전 구간 값을 새 값으로 받는다", () => {
     expect(parseTierRange("SOLO_RANK_MYTHIC_PLUS")).toBe("RANKED_MYTHIC_PLUS");

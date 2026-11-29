@@ -89,6 +89,41 @@ describe("StatsFilterSelectorView (controlled)", () => {
     });
   });
 
+  it("티어 선택기는 여덟 구간을 트로피 숫자 순서로 보인다", async () => {
+    render(
+      <StatsFilterSelectorView
+        tier="TROPHY_1000_PLUS"
+        patchDate="2026-11-11"
+        patches={PATCHES}
+        onSelect={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "티어 범위 선택" }));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((o) => o.textContent?.trim())).toEqual([
+      "트로피 1,000+", "트로피 1,500+", "트로피 2,000+", "트로피 2,500+",
+      "트로피 3,000+", "신화+", "전설+", "마스터+",
+    ]);
+  });
+
+  it("트로피 2,500+ 를 고르면 그 구간을 넘긴다", async () => {
+    const onSelect = vi.fn();
+    render(
+      <StatsFilterSelectorView
+        tier="TROPHY_1000_PLUS"
+        patchDate="2026-10-28"
+        patches={PATCHES}
+        onSelect={onSelect}
+      />,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "티어 범위 선택" }));
+    await userEvent.click(await screen.findByRole("option", { name: /트로피 2,500\+/ }));
+    expect(onSelect).toHaveBeenCalledWith({
+      tier: "TROPHY_2500_PLUS",
+      patchDate: "2026-10-28",
+    });
+  });
+
   it("고른 패치의 최근 업데이트를 보인다", () => {
     render(
       <StatsFilterSelectorView
