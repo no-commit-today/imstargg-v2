@@ -407,6 +407,32 @@ class CollectTest(unittest.TestCase):
         self.assertIn("meanings.json", stderr)
         self.assertFalse(self.out.exists())
 
+    def test_a_rule_file_that_lacks_a_key_has_another_shape_or_is_missing_ends_with_2(self):
+        """규칙 줄에 키가 빠졌거나, 꼴이 다르거나, 파일이 없으면 2 로 끝나고 이유가 한 줄 나온다"""
+        def missing(name):
+            def edit(files):
+                del files[name]
+            return edit
+        cases = [("words.json", lambda files: files["words.json"]["roots"][0].pop("row")),
+                 ("words.json", lambda files: files["words.json"].update(hops=[1])),
+                 ("figures.json", lambda files: files["figures.json"].update(health=[])),
+                 ("meanings.json", lambda files: files["meanings.json"].append({"target": DOG_UNIQUE})),
+                 ("manual-values.json", lambda files: files["manual-values.json"].append(["not", "a", "line"])),
+                 ("screens.json", lambda files: files["screens.json"].append({"date": "2026-11-28"})),
+                 ("words.json", lambda files: files.update({"words.json": []})),
+                 ("figures.json", missing("figures.json"))]
+        for number, (name, edit) in enumerate(cases):
+            with self.subTest(name, number=number):
+                for path in self.references.iterdir():
+                    path.unlink()
+                self.write_references(edit)
+                code, stdout, stderr = self.run_collect()
+                self.assertEqual((code, stdout), (2, ""))
+                self.assertEqual(len(stderr.splitlines()), 1)
+                self.assertTrue(stderr.startswith(f"{name}: "), stderr)
+                self.assertNotIn("Traceback", stderr)
+                self.assertFalse(self.out.exists())
+
     def test_a_manual_value_of_another_version_is_compared_with_the_data_of_that_version(self):
         """다른 버전에 적은 수동 값은 그 버전의 데이터 폴더로 보고(지금 커밋의 것이 먼저다), 없으면 풀린다"""
         line = {"target": DOG_UNIQUE, "buffy": False, "part": "description.VALUE1", "value": 30,

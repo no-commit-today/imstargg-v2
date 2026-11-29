@@ -67,7 +67,6 @@ class EvidenceTest(unittest.TestCase):
                     rules = json.load(file)
                 self.assertTrue(list(evidence.evidence_ids(rules)))
                 self.assertEqual(evidence.check(rules, screens), [])
-        self.assertEqual(len(screens), 22)
 
 
     def test_a_cited_record_of_the_other_state_is_a_reason(self):

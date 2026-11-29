@@ -236,6 +236,19 @@ class BindingTest(unittest.TestCase):
                     binding.load_manual_values(path)
 
 
+    def test_a_manual_value_line_whose_buffy_is_not_that_of_its_part_stops_the_load(self):
+        """수동 값 줄의 buffy 가 자리(buffy. 로 시작하는지)와 맞지 않으면 읽을 때 막는다"""
+        path = Path(self.tmp.name) / "manual-values.json"
+        buffy = manual(buffy=True, part="buffy.cooldown")
+        path.write_text(json.dumps([manual(), buffy]), encoding="utf-8")
+        self.assertEqual(binding.load_manual_values(path), [manual(), buffy])
+        for line in (manual(buffy=True), manual(part="buffy.cooldown"), {**manual(), "buffy": None}):
+            with self.subTest(line):
+                path.write_text(json.dumps([manual(), line]), encoding="utf-8")
+                with self.assertRaises(ValueError) as caught:
+                    binding.load_manual_values(path)
+                self.assertIn("buffy", str(caught.exception))
+
     def test_a_row_of_the_item_table_is_a_linked_row(self):
         """아이템 표의 행도 이어진 행이다"""
         rows = binding.linked_rows(self.card(self.before, "Dog_abi"), self.before[0])

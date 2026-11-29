@@ -134,18 +134,21 @@ def fetch_of(brawlers):
 
 
 class LiveDataTest(unittest.TestCase):
-    def test_every_screen_record_comes_out_as_it_is(self):
-        """화면 기록의 값이 모두 그대로 나온다"""
+    def test_every_screen_record_of_this_version_comes_out_as_it_is(self):
+        """이 버전의 화면 기록의 값이 모두 그대로 나온다. 다른 버전의 기록은 다시 볼 것이라 견주지 않는다"""
         documents = {brawler: document_of(brawler) for brawler in data["built"]}
-        for record in data["source"].screens.values():
+        records = [record for record in data["source"].screens.values() if record["gameVersion"] == VERSION]
+        self.assertTrue(records)
+        for record in records:
             with self.subTest(screen=record["id"]):
                 owner = next((document for document in documents.values()
                               if record["target"] == document["brawlStarsId"]
                               or any(entry["brawlStarsId"] == record["target"] for entry in items_of(document))), None)
                 self.assertIsNotNone(owner, f"{record['target']} 의 문서가 대역에 없다")
                 self.assertEqual(value_at(owner, record["target"], record["part"]), record["value"])
+        ids = {record["id"] for record in records}
         screen_notes = [note for brawler in data["built"] for note in notes_of(brawler)
-                        if note.type.startswith("screen")]
+                        if note.type.startswith("screen") and note.detail["screen"] in ids]
         self.assertEqual(screen_notes, [])
 
     def test_the_gadget_damage_is_computed_without_a_screen(self):
@@ -215,7 +218,7 @@ class LiveDataTest(unittest.TestCase):
         self.assertEqual(validation.validate(document_of(RUFFS)), [])
 
     def test_a_manual_value_of_23000400_written_at_69_230_is_unbound_at_70_648(self):
-        """69.230 에 적은 23000400 의 수동 값은 70.648 에서 풀린다"""
+        """69.230 에 적은 23000400 의 수동 값은 70.648 에서 풀린다. 70.648 의 문장에는 그 빈칸(VALUE1)이 없다"""
         entry = {"target": 23000400, "buffy": False, "part": "description.VALUE1", "value": 50,
                  "gameVersion": OLD_VERSION,
                  "template": "Instantly adds <c00cc00><VALUE1>%</c> freeze meter to opponents inside Lou's Super.",

@@ -42,7 +42,8 @@ def one_line(text):
 
 
 def read_rules(references):
-    """The rule files, each read by its own function; a broken file stops the run."""
+    """The rule files, each read by its own function; a file that is missing, broken, or of another shape (a key
+    missing, a list for a dict) stops the run."""
     readers = {"words.json": expression.load_words, "figures.json": figures.load,
                "meanings.json": binding.load_meanings, "manual-values.json": binding.load_manual_values,
                "screens.json": evidence.load_screens}
@@ -52,6 +53,12 @@ def read_rules(references):
             rules[name] = reader(references / name)
         except ValueError as error:
             raise Stop(2, f"{name}: {error}") from error
+        except KeyError as error:
+            raise Stop(2, f"{name}: 키 {error} 가 없는 줄이 있다") from error
+        except (TypeError, AttributeError) as error:
+            raise Stop(2, f"{name}: 꼴이 다른 줄이 있다 ({type(error).__name__}: {error})") from error
+        except OSError as error:
+            raise Stop(2, f"{name}: 읽지 못했다 ({type(error).__name__}: {error})") from error
     return rules
 
 

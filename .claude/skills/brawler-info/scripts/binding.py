@@ -85,7 +85,8 @@ def load_meanings(path):
 
 def load_manual_values(path):
     """The manual value lines of a file. The evidence of a line is a list of screen record ids; a line whose evidence
-    is empty names its source instead, and a line with neither stops the load."""
+    is empty names its source instead, and a line with neither stops the load. Its buffy says whether its part is
+    one of the buffy state (buffy.…)."""
     with open(path, encoding="utf-8") as file:
         entries = json.load(file)
     for entry in entries:
@@ -96,6 +97,10 @@ def load_manual_values(path):
         if not ids and not entry.get("source"):
             raise ValueError(f"The manual value of {entry['target']} {entry['part']} in {path} has neither screen "
                              f"evidence nor a source")
+        if entry["buffy"] is not entry["part"].startswith("buffy."):
+            raise ValueError(f"The manual value of {entry['target']} {entry['part']} in {path} has buffy "
+                             f"{json.dumps(entry['buffy'])}, but its part is of the "
+                             f"{'buffy' if entry['part'].startswith('buffy.') else 'base'} state")
     return entries
 
 
