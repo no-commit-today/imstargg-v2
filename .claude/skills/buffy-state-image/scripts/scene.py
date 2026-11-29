@@ -111,6 +111,8 @@ def _draw(source, object_id, matrix, color, depth, state, blend=0):
         child_matrix = matrix if matrix_index == NONE else multiply_matrix(matrix, bank.matrices[matrix_index])
         child_color = color if color_index == NONE else concat_color(color, bank.colors[color_index])
         child_blend = movie.blends[child_index] if child_index < len(movie.blends) else 0
+        if blend == BLENDS[1] and child_blend == 0:
+            child_blend = blend  # additive carries down to everything drawn inside
         if name == PLACEHOLDER and state.picture is not None:
             picture_source, picture_export = state.picture
             state.placed = True

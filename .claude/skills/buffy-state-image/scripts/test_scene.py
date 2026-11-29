@@ -107,6 +107,11 @@ class SceneTest(unittest.TestCase):
         with self.assertRaises(sc.DecodeError):
             scene.flatten(self.source(no_ph), "root", (self.source(no_ph), "root"))
 
+    def test_additive_blend_is_inherited(self):
+        library = make({1: ([2, 2], [None] * 2, [8, 0], [], [], [(0, NONE, NONE), (1, NONE, NONE)]),
+                        2: ([3], [None], [0], [], [], [(0, NONE, NONE)])}, shapes={3: shape()}, exports={"root": 1})
+        self.assertEqual([item["blend"] for item in scene.flatten(self.source(library), "root")], [8, 0])
+
     def test_nested_mask_stops(self):
         library = make({1: ([10, 10], [None] * 2, [0] * 2, [], [], [(0, NONE, NONE), (1, NONE, NONE)])},
                        modifiers={10: 38}, exports={"root": 1})
