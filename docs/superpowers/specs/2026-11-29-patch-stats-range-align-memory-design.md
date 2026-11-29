@@ -2,7 +2,7 @@
 
 - 작성: 2026-11-29
 - 기준 코드: `develop` `34e84add`
-- 앞선 설계: [패치 기준 통계](2026-11-13-patch-based-statistics-design.md)(5.4 "범위 맞추기", 5.6 "쓰기 트랜잭션"), [패치 통계 재집계](2026-11-28-patch-stats-rebuild-design.md). 티어 구간을 8개로 늘리는 설계(`2026-11-29-stats-grade-floor-trophy-ranges-design.md`)는 브랜치 `feature/stats-trophy-ranges` 에 있고 이 문서를 쓰는 날 develop 에 병합 전이다.
+- 앞선 설계: [패치 기준 통계](2026-11-13-patch-based-statistics-design.md)(5.4 "범위 맞추기", 5.6 "쓰기 트랜잭션"), [패치 통계 재집계](2026-11-28-patch-stats-rebuild-design.md). 티어 구간을 8개로 늘리는 설계(`2026-11-29-stats-grade-floor-trophy-ranges-design.md`)는 이 문서를 쓴 날 브랜치 `feature/stats-trophy-ranges` 에 있었고 2026-11-30 에 develop 에 들어왔다. 이 브랜치는 그 뒤의 develop 을 합쳐 8구간에서 검사했다.
 
 ## 1. 배경과 목표
 
