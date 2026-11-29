@@ -129,6 +129,7 @@
 | 브롤스타즈 | brawl stars |  |  | 게임 이름. 게임 쪽 ID·태그·이름의 한정어(brawlStarsId, 게임 API 가 준 이름 brawlStarsName·brawlStarsMapName — 번역한 이름 messages 와 구분). snake_case·패키지는 brawlstars |
 | 브롤패스 | brawl pass |  |  | 시즌 패스(BrawlPassSeason) |
 | 블로그 | blog |  |  | 공식 블로그(Supercell) |
+| 비움 | empty |  |  | 문서의 자리에 있던 값이 없어짐(null 이 됨). 채움(fill)의 짝이고 emptied 는 활용형 |
 | 비율 | rate |  |  | 픽률·승률·보유율의 률 |
 | 비활성화 | deactivate |  |  | 사라진 플레이어·클럽을 비활성으로 표시 |
 | 빅 브롤러 | big brawler |  |  | 빅 게임 모드의 역할(bestTimeAsBigBrawler) |
