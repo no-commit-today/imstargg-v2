@@ -70,9 +70,9 @@ class BrawlerTierScoreTest {
         }
 
         @Test
-        fun `전투 수가 300 미만이면 점수는 있고 등급은 없다`() {
-            assertThat(create(count(180, 119), count(180, 120), average, average, average))
-                .containsExactly(score(56, null), score(56, TierGrade.A), b50, b50, b50)
+        fun `전투 수가 200 미만이면 점수는 있고 등급은 없다`() {
+            assertThat(create(count(120, 79), count(120, 80), average, average, average))
+                .containsExactly(score(54, null), score(54, TierGrade.B), b50, b50, b50)
         }
 
         @Test
@@ -104,7 +104,7 @@ class BrawlerTierScoreTest {
         }
 
         @Test
-        fun `중앙값은 전투 수가 300 이상인 브롤러만으로 낸다`() {
+        fun `중앙값은 전투 수가 200 이상인 브롤러만으로 낸다`() {
             // 표본이 적은 셋까지 넣은 중앙값(100)으로 가산을 내면 앞의 둘이 모두 54점이 된다
             val short = count(50, 50)
             assertThat(create(count(500, 500), count(1500, 1500), short, short, short))
@@ -118,17 +118,24 @@ class BrawlerTierScoreTest {
         }
 
         @Test
-        fun `전투 수가 300 이면 중앙값에 들어가고 299 면 빠진다`() {
-            assertThat(create(count(150, 150), count(450, 450)))
-                .containsExactly(score(48, TierGrade.B), score(51, TierGrade.B))
-            assertThat(create(count(150, 149), count(450, 450)))
+        fun `전투 수가 200 이면 중앙값에 들어가고 199 면 빠진다`() {
+            assertThat(create(count(100, 100), count(450, 450)))
+                .containsExactly(score(47, TierGrade.B), score(52, TierGrade.B))
+            assertThat(create(count(100, 99), count(450, 450)))
                 .containsExactly(score(47, null), b50)
         }
 
         @Test
-        fun `전투 수가 300 이상인 브롤러가 없으면 가산은 0 이다`() {
+        fun `전투 수 250 은 중앙값에 들어간다`() {
+            // 250·1000·4000 의 중앙값은 1000 이라 1000 의 가산이 0 이다(250 이 빠지면 중앙값이 2500 이라 47점이 된다)
+            assertThat(create(count(125, 125), count(500, 500), count(2000, 2000)))
+                .containsExactly(score(47, TierGrade.B), b50, score(53, TierGrade.B))
+        }
+
+        @Test
+        fun `전투 수가 200 이상인 브롤러가 없으면 가산은 0 이다`() {
             // 전투 수가 0 인 항목도 -4 가 아니라 0 이다
-            assertThat(create(count(100, 100), count(100, 100), count(25, 25), count(0, 0)))
+            assertThat(create(count(90, 90), count(90, 90), count(25, 25), count(0, 0)))
                 .containsExactly(score(50, null), score(50, null), score(50, null), score(50, null))
         }
 
@@ -161,7 +168,7 @@ class BrawlerTierScoreTest {
         fun `점수 경계는 60 55 45 40 이다`() {
             val grades =
                 listOf(60, 59, 55, 54, 45, 44, 40, 39, 0)
-                    .map { BrawlerTierScore.gradeOf(value = it, battleCount = 300) }
+                    .map { BrawlerTierScore.gradeOf(value = it, battleCount = 200) }
             assertThat(grades).containsExactly(
                 TierGrade.S,
                 TierGrade.A,
@@ -176,9 +183,9 @@ class BrawlerTierScoreTest {
         }
 
         @Test
-        fun `전투 수가 300 미만이면 등급이 없다`() {
-            assertThat(BrawlerTierScore.gradeOf(value = 70, battleCount = 299)).isNull()
-            assertThat(BrawlerTierScore.gradeOf(value = 70, battleCount = 300)).isEqualTo(TierGrade.S)
+        fun `전투 수가 200 미만이면 등급이 없다`() {
+            assertThat(BrawlerTierScore.gradeOf(value = 70, battleCount = 199)).isNull()
+            assertThat(BrawlerTierScore.gradeOf(value = 70, battleCount = 200)).isEqualTo(TierGrade.S)
         }
     }
 }

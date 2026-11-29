@@ -21,7 +21,8 @@ import kotlin.math.tanh
  *
  * ## 상수를 이렇게 둔 이유
  * 가산 상한 4 는 A 경계까지의 거리(5)보다 작아, 인기만으로는 등급이 바뀌지 않는다.
- * 표본 하한 300 은 수축 승률이 자기 승률과 평균 승률의 중간이 되는 판수(`SHRINKAGE_BATTLE_COUNT`)다.
+ * 표본 하한 200 은 2026-11-28 측정에서 200 ~ 299 판 대의 등급이 300 ~ 499 판 대와 비슷하게 안정적이었던 데서 왔다.
+ * 수축 판 수(`SHRINKAGE_BATTLE_COUNT`)와는 다른 값이다.
  *
  * ## 중앙값을 등급 받는 브롤러만으로 내는 이유
  * 표본이 적은 브롤러가 과반인 맥락(맵 하나, 상위 티어 구간)에서 모든 브롤러로 중앙값을 내면
@@ -40,6 +41,7 @@ import kotlin.math.tanh
  * 2026-11 스펙 C2 가 픽률을 곱하던 가중을 버리고 가산으로 바꿨고,
  * 등급 경계를 55/52/48/45 에서 60/55/45/40 으로 넓혔고, 표본 하한을 새로 뒀다. 근거 수치는 스펙 부록 C2.
  * 같은 스펙의 2026-11-10 개정이 중앙값을 내는 대상을 등급 받는 브롤러로 좁혔다(부록 C2.12).
+ * 2026-11-29 표본 하한을 300 에서 200 으로 내렸다. 근거는 `docs/superpowers/specs/2026-11-29-stats-grade-floor-trophy-ranges-design.md` 1장.
  */
 data class BrawlerTierScore(
     val value: Int,
@@ -50,7 +52,7 @@ data class BrawlerTierScore(
         private const val SCALING_K = 200.0
         private const val PICK_RATE_BONUS_CAP = 4.0
         private const val PICK_RATE_BONUS_SATURATION = 3.0
-        private const val GRADE_MIN_BATTLE_COUNT = 300L
+        private const val GRADE_MIN_BATTLE_COUNT = 200L
 
         fun create(counts: Map<BrawlStarsId, ResultCount>): Map<BrawlStarsId, BrawlerTierScore> {
             if (counts.isEmpty()) return emptyMap()
