@@ -1,16 +1,15 @@
-import type {
-  BrawlerInfo,
-  InfoGadget,
-  InfoHyperCharge,
-  InfoSentence,
-  InfoStarPower,
+import {
+  UNKNOWN,
+  type BrawlerInfo,
+  type InfoGadget,
+  type InfoHyperCharge,
+  type InfoSentence,
+  type InfoStarPower,
 } from "@/domain/brawler/info";
 import type { BrawlerDisplayItem } from "@/domain/brawler/itemOwnership";
 import type { BrawlerItems } from "@/domain/brawler/types";
 import { InfoPanel } from "./BrawlerInfoIcons";
 import { BrawlerInfoSentence } from "./BrawlerInfoSentence";
-
-const UNKNOWN = "?";
 
 export type ItemInfo =
   | { type: "gadget"; name: string; gadget: InfoGadget }

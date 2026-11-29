@@ -37,7 +37,8 @@ export type BrawlerInfo = {
 };
 
 const DOCUMENT_VERSION = 1;
-const UNKNOWN = "?";
+/** 모르는 값의 표시 */
+export const UNKNOWN = "?";
 
 type Json = Record<string, unknown>;
 

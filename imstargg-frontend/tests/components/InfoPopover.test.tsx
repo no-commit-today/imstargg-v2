@@ -154,6 +154,14 @@ describe("InfoPopover", () => {
     expect(screen.getByText(SPEED)).toBeInTheDocument();
   });
 
+  it("열린 창의 이름은 label 이다", async () => {
+    const user = userEvent.setup();
+    const { health } = renderPopovers();
+
+    await user.hover(health);
+    expect(screen.getByRole("dialog", { name: "체력" })).toHaveTextContent(HEALTH);
+  });
+
   it("열려도 포커스는 버튼에 남는다", async () => {
     const user = userEvent.setup();
     const { health } = renderPopovers();

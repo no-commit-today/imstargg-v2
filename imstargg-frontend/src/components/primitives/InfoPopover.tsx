@@ -111,6 +111,7 @@ export default function InfoPopover({
         {trigger}
       </PopoverTrigger>
       <PopoverContent
+        aria-label={label}
         // 창이 화면 가장자리에 붙지 않게 띄운다
         collisionPadding={8}
         onPointerEnter={handlePointerEnter}

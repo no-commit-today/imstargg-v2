@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toBrawlerInfo } from "@/domain/brawler/info";
+import { toBrawlerInfo, UNKNOWN } from "@/domain/brawler/info";
 import gus from "../../../fixtures/brawler-info/16000061.json";
 import ruffs from "../../../fixtures/brawler-info/16000044.json";
 
@@ -29,6 +29,13 @@ describe("toBrawlerInfo", () => {
       ],
       hasValue: true,
     });
+  });
+
+  it("모름의 표시는 내보낸 UNKNOWN 이다", () => {
+    const info = toBrawlerInfo(gus);
+
+    expect(UNKNOWN).toBe("?");
+    expect(info?.gadgets[23000514].cooldown).toBe(UNKNOWN);
   });
 
   it("한국어 토막이 없으면 영어를 쓴다", () => {
