@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.job.brawlstars.task
+package com.imstargg.core.batch.job.operation.task
 
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.support.alert.AlertCommand

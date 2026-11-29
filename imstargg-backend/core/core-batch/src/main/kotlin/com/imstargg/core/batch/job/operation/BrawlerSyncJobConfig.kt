@@ -1,6 +1,7 @@
-package com.imstargg.core.batch.job.brawlstars
+package com.imstargg.core.batch.job.operation
 
-import com.imstargg.core.batch.job.brawlstars.task.BattleEventModeSyncTask
+import com.imstargg.core.batch.job.brawlstars.BrawlStarsApiTasklet
+import com.imstargg.core.batch.job.operation.task.BrawlerSyncTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
 import org.springframework.batch.core.job.parameters.RunIdIncrementer
@@ -11,24 +12,24 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 @Configuration
-class BattleEventModeSyncJobConfig(
+class BrawlerSyncJobConfig(
     private val jobRepository: JobRepository,
-    private val task: BattleEventModeSyncTask,
+    private val task: BrawlerSyncTask,
 ) {
     companion object {
-        const val JOB_NAME = "battleEventModeSyncJob"
-        const val STEP_NAME = "battleEventModeSyncStep"
+        const val JOB_NAME = "brawlerSyncJob"
+        const val STEP_NAME = "brawlerSyncStep"
     }
 
     @Bean(JOB_NAME)
-    fun battleEventModeSyncJob(): Job =
+    fun brawlerSyncJob(): Job =
         JobBuilder(JOB_NAME, jobRepository)
-            .start(battleEventModeSyncStep())
+            .start(brawlerSyncStep())
             .incrementer(RunIdIncrementer())
             .build()
 
     @Bean(STEP_NAME)
-    fun battleEventModeSyncStep(): Step =
+    fun brawlerSyncStep(): Step =
         StepBuilder(STEP_NAME, jobRepository)
             .tasklet(
                 BrawlStarsApiTasklet(JOB_NAME) {

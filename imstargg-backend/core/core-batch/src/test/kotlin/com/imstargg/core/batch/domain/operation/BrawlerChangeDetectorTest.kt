@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.domain.brawler
+package com.imstargg.core.batch.domain.operation
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

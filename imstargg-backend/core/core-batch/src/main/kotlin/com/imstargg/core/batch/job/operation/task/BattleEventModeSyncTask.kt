@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.job.brawlstars.task
+package com.imstargg.core.batch.job.operation.task
 
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.client.brawlstars.response.EventTypeResponse

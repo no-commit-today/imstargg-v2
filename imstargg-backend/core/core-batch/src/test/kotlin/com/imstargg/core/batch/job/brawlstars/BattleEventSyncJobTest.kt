@@ -1,10 +1,13 @@
 package com.imstargg.core.batch.job.brawlstars
 
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationItemJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
@@ -12,6 +15,10 @@ import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRes
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventEntityFixture.Companion.aBattleEventEntity
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventModeEntityFixture.Companion.aBattleEventModeEntity
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEventRotationEntityFixture.Companion.aBattleEventRotationEntity
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEventRotationItemEntityFixture.Companion.aBattleEventRotationItemEntity
+import com.ninjasquad.springmockk.MockkBean
+import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -34,8 +41,13 @@ class BattleEventSyncJobTest(
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
     private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
     private val statsResultBattleJpaRepository: StatsResultBattleJpaRepository,
+    private val battleEventRotationJpaRepository: BattleEventRotationJpaRepository,
+    private val battleEventRotationItemJpaRepository: BattleEventRotationItemJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
+    @MockkBean(relaxUnitFun = true)
+    private lateinit var alertManager: AlertManager
+
     @AfterEach
     fun tearDown() {
         cleanUp.all()
@@ -68,11 +80,43 @@ class BattleEventSyncJobTest(
             .containsExactly(EVENT_ID)
     }
 
-    private fun soloRankedResultBattle(): StatsResultBattleEntity {
+    @Test
+    fun `미등록 이벤트가 있어도 알리지 않는다`() {
+        // given
+        statsResultBattleJpaRepository.save(soloRankedResultBattle(UNREGISTERED_BATTLE_DATE))
+        val rotation =
+            battleEventRotationJpaRepository.save(
+                aBattleEventRotationEntity()
+                    .withCollectedAt(OffsetDateTime.parse("${UNREGISTERED_BATTLE_DATE}T12:00:00+09:00").toInstant())
+                    .build(),
+            )
+        battleEventRotationItemJpaRepository.save(
+            aBattleEventRotationItemEntity()
+                .withBattleEventRotation(rotation)
+                .withEventBrawlStarsId(ROTATION_ONLY_EVENT_ID)
+                .build(),
+        )
+        val jobParameters =
+            JobParametersBuilder()
+                .addString("date", UNREGISTERED_BATTLE_DATE)
+                .toJobParameters()
+
+        // when
+        val execution = jobOperator.start(battleEventSyncJob, jobParameters)
+
+        // then
+        assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+        assertThat(battleEventRankedEventJpaRepository.findAll())
+            .extracting<Long> { it.eventBrawlStarsId }
+            .containsExactly(EVENT_ID)
+        verify(exactly = 0) { alertManager.alert(any()) }
+    }
+
+    private fun soloRankedResultBattle(battleDate: String = BATTLE_DATE): StatsResultBattleEntity {
         val playerTag = "#TAG1"
         return StatsResultBattleEntity(
             battleKey = "battle-1",
-            battleAt = OffsetDateTime.parse("${BATTLE_DATE}T12:00:00+09:00").toInstant(),
+            battleAt = OffsetDateTime.parse("${battleDate}T12:00:00+09:00").toInstant(),
             eventBrawlStarsId = EVENT_ID,
             eventModeBrawlStarsId = MODE_ID,
             eventMap = MAP_NAME,
@@ -106,6 +150,10 @@ class BattleEventSyncJobTest(
         private const val MAP_NAME = "Hard Rock Mine"
 
         private const val BATTLE_DATE = "2025-08-01"
+
+        /** 잡 실행 기록은 테스트 사이에 지워지지 않으므로 다른 테스트와 다른 날짜로 실행한다. */
+        private const val UNREGISTERED_BATTLE_DATE = "2025-08-02"
+        private const val ROTATION_ONLY_EVENT_ID = 15_000_002L
         private const val SEASON_35 = 35
     }
 }
