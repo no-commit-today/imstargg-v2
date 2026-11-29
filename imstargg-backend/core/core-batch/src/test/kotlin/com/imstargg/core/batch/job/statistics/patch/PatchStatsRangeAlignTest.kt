@@ -15,6 +15,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRes
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import io.mockk.mockk
+import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -34,6 +35,7 @@ class PatchStatsRangeAlignTest(
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     assembler: StatsBattleAssembler,
@@ -409,6 +411,7 @@ class PatchStatsRangeAlignTest(
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             rangeAligner = rangeAligner,
             alertManager = mockk(relaxUnitFun = true),

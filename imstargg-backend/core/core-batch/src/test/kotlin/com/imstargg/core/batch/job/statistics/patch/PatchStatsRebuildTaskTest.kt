@@ -602,6 +602,7 @@ class PatchStatsRebuildTaskTest(
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             rangeAligner = rangeAligner,
             alertManager = mockk(relaxUnitFun = true),

@@ -28,6 +28,7 @@ import com.ninjasquad.springmockk.MockkSpyBean
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
@@ -65,6 +66,7 @@ class PatchStatsRebuildJobConfigTest(
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val rangeAligner: PatchStatsRangeAligner,
     private val aggregations: PatchStatsAggregations,
     private val cleanUp: CleanUp,
@@ -426,6 +428,7 @@ class PatchStatsRebuildJobConfigTest(
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             rangeAligner = rangeAligner,
             alertManager = mockk(relaxUnitFun = true),

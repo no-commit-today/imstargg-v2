@@ -20,6 +20,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -38,6 +39,7 @@ class PatchStatsBotMonitorTest(
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     assembler: StatsBattleAssembler,
@@ -170,6 +172,7 @@ class PatchStatsBotMonitorTest(
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             rangeAligner = rangeAligner,
             alertManager = alertManager,

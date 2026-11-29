@@ -5,11 +5,13 @@ import com.imstargg.core.batch.domain.statistics.StatsBotMonitor
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
+import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.toKoreaLocalDate
 import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.persistence.EntityManager
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -44,11 +46,13 @@ private val log = KotlinLogging.logger {}
  * 이 구간의 예외는 로그만 남기고 잡을 실패시키지 않는다(`DiscordAlertManager` 는 전송 실패를 예외로 던진다).
  *
  * 읽기는 트랜잭션 밖에서 하고, 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다. 그래서 이 클래스에는
- * 트랜잭션을 걸지 않는다. 예외는 잡지 않는다. 잡이 그 자리에서 실패하고 다음 실행이 체크포인트에서 잇는다.
+ * 트랜잭션을 걸지 않는다. 트랜잭션 밖이어도 잡의 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있어, 체크포인트 줄은
+ * [findCheckpoints] 가 비우고 읽는다. 예외는 잡지 않는다. 잡이 그 자리에서 실패하고 다음 실행이 체크포인트에서 잇는다.
  */
 class PatchStatsTask(
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     private val alertManager: AlertManager,
@@ -70,7 +74,7 @@ class PatchStatsTask(
         val dateRanges = PatchDateRange.resolveAll(patchDates)
         deleteDeletedPatches(aggregation = aggregation, dateRanges = dateRanges)
         alignRanges(aggregation = aggregation, patchDates = patchDates, dateRanges = dateRanges, today = today)
-        val checkpoints = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).associateBy { it.brawlStarsPatchId }
+        val checkpoints = findCheckpoints(aggregation.statsType).associateBy { it.brawlStarsPatchId }
         val earliestBattleDate by lazy { aggregation.reader.findEarliestBattleDate() }
         val monitor = aggregation.createBotMonitor?.invoke()
         var monitoredBattleCount = 0L
@@ -140,8 +144,7 @@ class PatchStatsTask(
         aggregation: PatchStatsAggregation<*>,
         dateRanges: Map<Long, PatchDateRange>,
     ) {
-        checkpointJpaRepository
-            .findAllByStatsType(aggregation.statsType)
+        findCheckpoints(aggregation.statsType)
             .filter { StagingPatchId.toBrawlStarsPatchId(it.brawlStarsPatchId) !in dateRanges }
             .forEach { checkpoint ->
                 writer.deletePatch(
@@ -163,7 +166,7 @@ class PatchStatsTask(
         dateRanges: Map<Long, PatchDateRange>,
         today: LocalDate,
     ) {
-        checkpointJpaRepository.findAllByStatsType(aggregation.statsType).forEach { checkpoint ->
+        findCheckpoints(aggregation.statsType).forEach { checkpoint ->
             if (StagingPatchId.isStaging(checkpoint.brawlStarsPatchId)) return@forEach
             val dateRange = dateRanges.getValue(checkpoint.brawlStarsPatchId)
             if (PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate) != dateRange) {
@@ -191,9 +194,22 @@ class PatchStatsTask(
 
         writer.createCheckpoint(statsType = aggregation.statsType, brawlStarsPatchId = brawlStarsPatchId, dateRange = dateRange)
         log.info { "체크포인트 줄을 만들었다. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, dateRange=$dateRange" }
-        return checkpointJpaRepository
-            .findAllByStatsType(aggregation.statsType)
+        return findCheckpoints(aggregation.statsType)
             .single { it.brawlStarsPatchId == brawlStarsPatchId }
+    }
+
+    /**
+     * 체크포인트 줄은 모두 여기서 읽는다. 읽기 직전에 영속성 컨텍스트를 비운다.
+     *
+     * 잡의 스텝 안에서는 스텝에 트랜잭션 매니저가 없어도 영속성 컨텍스트가 스텝 내내 살아 있다. 비우지 않으면 범위 맞추기가
+     * SQL 로 고친 줄을 다시 읽어도 처음 읽은 인스턴스가 옛 범위 그대로 와서, 맞춘 뒤의 범위 확인이 실행을 실패시킨다
+     * (패치를 등록·삭제하거나 패치일을 고친 뒤의 첫 실행, 2026-11-29 확인). 스텝 밖에서 부르는 테스트로는 보이지 않아
+     * 잡 테스트(`PatchStatsJobConfigTest`)가 고정한다. 이 태스크는 엔티티를 고쳐 저장하지 않으므로
+     * (쓰기는 [PatchStatsWriter] 의 SQL) 비워서 잃는 변경이 없다.
+     */
+    private fun findCheckpoints(statsType: StatsType): List<StatsCheckpointEntity> {
+        entityManager.clear()
+        return checkpointJpaRepository.findAllByStatsType(statsType)
     }
 
     /**
