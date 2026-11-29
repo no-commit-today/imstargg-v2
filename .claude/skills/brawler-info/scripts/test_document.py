@@ -170,14 +170,27 @@ class BuildTest(unittest.TestCase):
             document.Note("renamedItem", GADGET, "name", {"registered": "Hide Away", "game": "TAKE COVER"})])
         self.assertIn(document.Note("basis", DOG, "attack.figures.TID_STAT_DAMAGE",
                                     {"of": "figure", "type": "attack", "basis": "computed",
-                                     "rule": "figure:attack:TID_STAT_DAMAGE", "class": None, "position": None}),
-                      notes)
+                                     "rule": "figure:attack:TID_STAT_DAMAGE", "class": None, "position": None,
+                                     "computed": 2000}), notes)
         self.assertIn(document.Note("basis", GADGET, "description.card.value1", {
             "of": "placeholder", "type": "gadget", "basis": "computed", "rule": None,
             "words": [{"table": None, "word": "card", "type": "root", "evidence": True},
-                      {"table": "cards", "word": "value1", "type": "alias", "evidence": True}]}), notes)
+                      {"table": "cards", "word": "value1", "type": "alias", "evidence": True}], "computed": 3}), notes)
         self.assertIn(document.Note("basis", STAR_POWER, "description.VALUE1", {
-            "of": "placeholder", "type": "starPower", "basis": "unknown", "rule": None, "words": []}), notes)
+            "of": "placeholder", "type": "starPower", "basis": "unknown", "rule": None, "words": [],
+            "computed": None}), notes)
+
+    def test_names_that_differ_only_in_apostrophes_or_spaces_are_the_same_name(self):
+        """아포스트로피(' 와 ’)와 앞뒤·겹친 공백만 다른 이름은 같은 이름으로 본다"""
+        def edit_texts(sentences):
+            sentences["texts"]["TID_DOG_COVER"] = " Dog’s  Cover "
+        same = registered(item_names={GADGET: {"en": "DOG'S COVER"}})
+        _, notes = self.build(who=same, edit_texts=edit_texts)
+        self.assertEqual(notes_of(notes, "renamedItem"), [])
+        other = registered(item_names={GADGET: {"en": "DOGS COVER"}})
+        _, notes = self.build(who=other, edit_texts=edit_texts)
+        self.assertEqual(notes_of(notes, "renamedItem"), [
+            document.Note("renamedItem", GADGET, "name", {"registered": "DOGS COVER", "game": " Dog’s  Cover "})])
 
     def test_a_placeholder_is_one_value_whatever_order_the_languages_write_it_in(self):
         """빈칸은 언어가 달라도 같은 표기의 값 하나를 본다"""
@@ -333,7 +346,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual([note for note in notes if note.type.startswith("screen")], [])
         self.assertIn(document.Note("basis", DOG, "movementSpeed", {
             "of": "figure", "type": "brawler", "basis": "computed", "rule": "class:movementSpeed", "class": 2,
-            "position": "between"}), notes)
+            "position": "between", "computed": {"ko": "보통", "en": "NORMAL"}}), notes)
 
     def test_a_manual_figure_line_the_card_lacks_comes_after_its_lines_and_before_recharge(self):
         """카드에 없는 수치 줄의 수동 값은 카드의 줄 뒤, 재장전 속도 줄 앞에 들어간다"""
@@ -383,7 +396,7 @@ class BuildTest(unittest.TestCase):
         self.assertIsNone(built["hyperCharge"]["damagePercent"])
         self.assertIn(document.Note("basis", HYPER_CHARGE, "damagePercent", {
             "of": "figure", "type": "hyperCharge", "basis": "unknown", "rule": "damagePercent", "class": None,
-            "position": None}), notes)
+            "position": None, "computed": 5}), notes)
 
     def test_a_meaning_with_a_word_without_evidence_is_null_and_a_changed_value_is_followed(self):
         """근거 없는 낱말이 든 뜻 줄의 값은 null 이고, 식의 값이 바뀐 뜻 줄은 새 값을 따른다"""

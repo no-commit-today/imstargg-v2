@@ -190,10 +190,21 @@ def document_targets(documents):
     return targets
 
 
-def screens(notes, unknown, documents, records, full):
+def held_back(notes):
+    """(target, part) -> the value computed at each place, from its basis note; a class word is its Korean word, as a
+    screen record writes it."""
+    values = {}
+    for note in of_type(notes, "basis"):
+        value = note.detail["computed"]
+        values[(note.target, note.part)] = value.get("ko") if isinstance(value, dict) else value
+    return values
+
+
+def screens(notes, documents, records, full):
     """The screen records the documents left unfilled, differ from, or (on a full run) never compared with; a record
-    unfilled is a candidate for evidence when the computed value held back at its place is the value seen."""
-    computed = {(note.target, note.part): note.detail["computed"] for note in unknown}
+    unfilled is a candidate for evidence when the value computed at its place, held back from the document, is the
+    value seen. A figure place is compared as a placeholder is."""
+    computed = held_back(notes)
     result = {"candidates": [], "unfilled": [], "mismatched": [], "stale": [], "unused": []}
     for note in of_type(notes, "screenUnfilled"):
         value = computed.get((note.target, note.part))
@@ -212,12 +223,23 @@ def screens(notes, unknown, documents, records, full):
     return result
 
 
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def figure_rules(notes):
+    """For each figure rule, the targets of each basis and the least and greatest number it computed, whatever the
+    basis; a word of a class is not a number."""
     targets = defaultdict(lambda: {basis: set() for basis in BASES})
+    numbers = defaultdict(list)
     for note in of_type(notes, "basis"):
         if note.detail["of"] == "figure" and note.detail["rule"] is not None:
             targets[note.detail["rule"]].setdefault(note.detail["basis"], set()).add(note.target)
-    return {rule: {basis: len(found) for basis, found in targets[rule].items()} for rule in sorted(targets)}
+            if is_number(note.detail["computed"]):
+                numbers[note.detail["rule"]].append(note.detail["computed"])
+    return {rule: {**{basis: len(found) for basis, found in targets[rule].items()},
+                   "minimum": min(numbers[rule], default=None), "maximum": max(numbers[rule], default=None)}
+            for rule in sorted(targets)}
 
 
 def missing(notes):
@@ -270,7 +292,7 @@ def build(notes, documents, source, registered):
         "valuePairs": [at(note, "placeholder", "expression", "computed") for note in of_type(notes, "valuePair")],
         "meanings": meanings(notes, source.meanings, full),
         "manualValues": manual_values(notes, source.manual_values, full),
-        "screens": screens(notes, unknown, documents, source.screens, full),
+        "screens": screens(notes, documents, source.screens, full),
         "figureRules": figure_rules(notes),
         "placeholderMismatches": [{"target": note.target, "part": note.part, "placeholders": note.detail}
                                   for note in of_type(notes, "placeholderMismatch")],
@@ -381,6 +403,8 @@ def markdown(report):
                        [(label(entry["target"]), entry["part"],
                          ", ".join(f"{name}={shown(value)}" for name, value in entry.items()
                                    if name not in ("target", "part"))) for entry in entries])
+    lines += table("이름이 다른 아이템", ["대상", "등록된 이름", "게임의 이름"],
+                   [(label(entry["target"]), entry["registered"], entry["game"]) for entry in report["renamedItems"]])
     lines += ["## 근거 등급별 수", "", " · ".join(f"{basis} {count}" for basis, count in totals.items()), "",
               "| 종류 | 빈칸 seen | 빈칸 computed | 빈칸 unknown | 수치 seen | 수치 computed | 수치 unknown |",
               "|---|---|---|---|---|---|---|"]
@@ -412,11 +436,10 @@ def markdown(report):
     lines += table("기본 문장의 값과 버피 문장의 식", ["대상", "자리", "식", "계산값"],
                    [(label(entry["target"]), entry["part"], entry["expression"], entry["computed"])
                     for entry in report["valuePairs"]])
-    lines += table("수치 규칙", ["규칙", *BASES],
-                   [(rule, *(by_basis.get(basis, 0) for basis in BASES))
+    lines += table("수치 규칙", ["규칙", *BASES, "계산한 수의 최소", "계산한 수의 최대"],
+                   [(rule, *(by_basis.get(basis, 0) for basis in BASES),
+                     *("" if by_basis[key] is None else by_basis[key] for key in ("minimum", "maximum")))
                     for rule, by_basis in report["figureRules"].items()])
-    lines += table("이름이 바뀐 아이템", ["대상", "등록된 이름", "게임의 이름"],
-                   [(label(entry["target"]), entry["registered"], entry["game"]) for entry in report["renamedItems"]])
     lines += table("언어마다 다른 빈칸", ["대상", "자리", "빈칸"],
                    [(label(entry["target"]), entry["part"], entry["placeholders"])
                     for entry in report["placeholderMismatches"]])

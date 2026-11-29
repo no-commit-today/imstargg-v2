@@ -76,6 +76,11 @@ def occurrences(raw):
     return found
 
 
+def comparable(name):
+    """A name as names are compared: in lower case, with ’ as ' and the spaces at the ends and doubled cut."""
+    return " ".join(name.replace("’", "'").split()).lower()
+
+
 def written_placeholders(raws):
     """Each placeholder that any language of the sentence writes, once."""
     return list(dict.fromkeys(name for raw in raws.values() for name in placeholders(raw)))
@@ -199,7 +204,7 @@ class Builder:
     def compare_name(self, item_id, card):
         registered = self.registered.item_names.get(item_id, {}).get("en")
         game = self.source.texts.get("en", card.get("TID"))
-        if registered and game and registered.lower() != game.lower():
+        if registered and game and comparable(registered) != comparable(game):
             self.note("renamedItem", item_id, "name", registered=registered, game=game)
 
     # The buffy of an item
@@ -285,7 +290,7 @@ class Builder:
         words = [{"table": use.table, "word": use.word, "type": use.type, "evidence": bool(use.evidence)}
                  for use in outcome.words]
         self.note("basis", at.target, part, of="placeholder", type=at.type, basis=outcome.basis, rule=None,
-                  words=words)
+                  words=words, computed=outcome.value)
         if value is None:
             self.note("unknownPlaceholder", at.target, part, expression=expression, computed=outcome.value,
                       words=words, reason=outcome.reason)
@@ -303,7 +308,8 @@ class Builder:
             resolved = self.manual(at.target, part) or resolved
         value = shown(resolved) if resolved is not None else None
         self.note("basis", at.target, part, of="placeholder", type=at.type,
-                  basis=resolved.basis if resolved is not None else "unknown", rule=None, words=[])
+                  basis=resolved.basis if resolved is not None else "unknown", rule=None, words=[],
+                  computed=resolved.value if resolved is not None else None)
         if value is None:
             self.note("unknownPlaceholder", at.target, part, expression=None,
                       computed=resolved.value if resolved is not None else None, words=[],
@@ -334,7 +340,7 @@ class Builder:
         if manual is not None:
             value = figures.Value(manual.value, manual.basis, None)
         self.note("basis", target, part, of="figure", type=type_, basis=value.basis, rule=value.rule,
-                  **{"class": value.class_}, position=value.position)
+                  **{"class": value.class_}, position=value.position, computed=value.value)
         return self.place(target, part, shown(value))
 
     def manual(self, target, part, rule_value=None):

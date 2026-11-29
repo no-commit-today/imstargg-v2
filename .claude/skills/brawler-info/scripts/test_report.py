@@ -39,8 +39,8 @@ def unknown(target, part, expression, computed, words):
                                                      "reason": "No evidence"})
 
 
-def basis(target, part, of, type_, basis_, rule=None):
-    return Note("basis", target, part, {"of": of, "type": type_, "basis": basis_, "rule": rule})
+def basis(target, part, of, type_, basis_, rule=None, computed=None):
+    return Note("basis", target, part, {"of": of, "type": type_, "basis": basis_, "rule": rule, "computed": computed})
 
 
 def manual_entry(**changes):
@@ -140,7 +140,8 @@ class ReportTest(unittest.TestCase):
             {"screen": "dog-health", "target": DOG, "part": "health", "seen": 6600, "document": 6000}])
         self.assertEqual(built["screens"]["stale"], [
             {"screen": "cat-health", "target": CAT, "part": "health", "seen": 5000, "document": 5200}])
-        self.assertEqual(built["figureRules"], {"health": {"seen": 0, "computed": 1, "unknown": 1}})
+        self.assertEqual(built["figureRules"], {"health": {"seen": 0, "computed": 1, "unknown": 1, "minimum": None,
+                                                           "maximum": None}})
         self.assertEqual(built["placeholderMismatches"], [
             {"target": DOG_STAR, "part": "description", "placeholders": {"ko": ["VALUE1"], "en": ["VALUE1", "VALUE2"]}}])
         self.assertEqual(built["renamedItems"], [{"target": DOG_GADGET, "registered": "HIDE", "game": "TAKE COVER"}])
@@ -243,25 +244,38 @@ class ReportTest(unittest.TestCase):
 
     def test_a_screen_record_is_a_candidate_when_the_computed_value_matches_it(self):
         """채워지지 않은 화면 기록은 계산값이 같으면 후보, 다르면 계산값과 함께 채워지지 않은 것으로 나온다"""
-        notes = [screen_note("screenUnfilled", "a", DOG_GADGET, "description.card.accessory.cooldown", 12, None),
-                 screen_note("screenUnfilled", "b", CAT_GADGET, "description.card.accessory.cooldown", 15, None),
+        cooldown = "description.card.accessory.cooldown"
+        notes = [screen_note("screenUnfilled", "a", DOG_GADGET, cooldown, 12, None),
+                 screen_note("screenUnfilled", "b", CAT_GADGET, cooldown, 15, None),
                  screen_note("screenUnfilled", "c", DOG, "attack.figures.TID_STAT_HEAL", 1600, None),
-                 unknown(DOG_GADGET, "description.card.accessory.cooldown", "card.accessory.cooldown", 12,
-                         [CARD, ACCESSORY, COOLDOWN]),
-                 unknown(CAT_GADGET, "description.card.accessory.cooldown", "card.accessory.cooldown", 16,
-                         [CARD, ACCESSORY, COOLDOWN])]
-        records = {"a": record("a", DOG_GADGET, "description.card.accessory.cooldown", 12, "69.9"),
-                   "b": record("b", CAT_GADGET, "description.card.accessory.cooldown", 15),
-                   "c": record("c", DOG, "attack.figures.TID_STAT_HEAL", 1600)}
+                 screen_note("screenUnfilled", "d", DOG, "health", 6000, None),
+                 screen_note("screenUnfilled", "e", DOG, "movementSpeed", "보통", None),
+                 screen_note("screenUnfilled", "f", CAT, "movementSpeed", "보통", None),
+                 basis(DOG_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=12),
+                 unknown(DOG_GADGET, cooldown, "card.accessory.cooldown", 12, [CARD, ACCESSORY, COOLDOWN]),
+                 basis(CAT_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=16),
+                 unknown(CAT_GADGET, cooldown, "card.accessory.cooldown", 16, [CARD, ACCESSORY, COOLDOWN]),
+                 basis(DOG, "attack.figures.TID_STAT_HEAL", "figure", "attack", "unknown"),
+                 basis(DOG, "health", "figure", "brawler", "unknown", "health", 6000),
+                 basis(DOG, "movementSpeed", "figure", "brawler", "unknown", "class:movementSpeed",
+                       {"ko": "보통", "en": "NORMAL"}),
+                 basis(CAT, "movementSpeed", "figure", "brawler", "unknown", "class:movementSpeed",
+                       {"ko": "빠름", "en": "FAST"})]
+        records = {"a": record("a", DOG_GADGET, cooldown, 12, "69.9"), "b": record("b", CAT_GADGET, cooldown, 15),
+                   "c": record("c", DOG, "attack.figures.TID_STAT_HEAL", 1600), "d": record("d", DOG, "health", 6000),
+                   "e": record("e", DOG, "movementSpeed", "보통"), "f": record("f", CAT, "movementSpeed", "보통")}
         built = self.build(notes, screens=records)
         screens = built["screens"]
-        self.assertEqual(screens["candidates"], [{"screen": "a", "target": DOG_GADGET,
-                                                  "part": "description.card.accessory.cooldown", "seen": 12,
-                                                  "computed": 12, "gameVersion": "69.9"}])
+        self.assertEqual(screens["candidates"], [
+            {"screen": "a", "target": DOG_GADGET, "part": cooldown, "seen": 12, "computed": 12, "gameVersion": "69.9"},
+            {"screen": "d", "target": DOG, "part": "health", "seen": 6000, "computed": 6000, "gameVersion": VERSION},
+            {"screen": "e", "target": DOG, "part": "movementSpeed", "seen": "보통", "computed": "보통",
+             "gameVersion": VERSION}])
         self.assertEqual(screens["unfilled"], [
-            {"screen": "b", "target": CAT_GADGET, "part": "description.card.accessory.cooldown", "seen": 15,
-             "computed": 16, "gameVersion": VERSION},
+            {"screen": "b", "target": CAT_GADGET, "part": cooldown, "seen": 15, "computed": 16, "gameVersion": VERSION},
             {"screen": "c", "target": DOG, "part": "attack.figures.TID_STAT_HEAL", "seen": 1600, "computed": None,
+             "gameVersion": VERSION},
+            {"screen": "f", "target": CAT, "part": "movementSpeed", "seen": "보통", "computed": "빠름",
              "gameVersion": VERSION}])
         markdown = report.markdown(built)
         self.assertIn("| a | 23000010 숨기 | description.card.accessory.cooldown | 12 | 12 | 69.9 |", markdown)
@@ -294,6 +308,33 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(built["scope"], {"registered": 2, "built": 1})
         self.assertEqual(built["screens"]["unused"], [])
 
+    def test_each_figure_rule_has_the_least_and_the_greatest_number_it_computed(self):
+        """수치 규칙마다 계산한 수의 최소·최대가 나오고, 단계 낱말처럼 수가 아닌 값은 빠진다"""
+        damage = "figure:attack:TID_STAT_DAMAGE"
+        notes = [basis(DOG, "attack.figures.TID_STAT_DAMAGE", "figure", "attack", "computed", damage, 2160),
+                 basis(CAT, "attack.figures.TID_STAT_DAMAGE", "figure", "attack", "unknown", damage, 4000),
+                 basis(BIRD, "attack.figures.TID_STAT_DAMAGE", "figure", "attack", "unknown", damage, None),
+                 basis(DOG, "movementSpeed", "figure", "brawler", "computed", "class:movementSpeed",
+                       {"ko": "보통", "en": "NORMAL"}),
+                 basis(DOG, "attack.figures.TID_STAT_HEAL", "figure", "attack", "seen", None, 1600)]
+        built = self.build(notes)
+        self.assertEqual(built["figureRules"], {
+            "class:movementSpeed": {"seen": 0, "computed": 1, "unknown": 0, "minimum": None, "maximum": None},
+            damage: {"seen": 0, "computed": 1, "unknown": 2, "minimum": 2160, "maximum": 4000}})
+        markdown = report.markdown(built)
+        self.assertIn("| 규칙 | seen | computed | unknown | 계산한 수의 최소 | 계산한 수의 최대 |", markdown)
+        self.assertIn(f"| {damage} | 0 | 1 | 2 | 2160 | 4000 |", markdown)
+        self.assertIn("| class:movementSpeed | 0 | 1 | 0 |  |  |", markdown)
+
+    def test_items_whose_names_differ_are_in_the_first_group_of_the_markdown(self):
+        """이름이 다른 아이템은 report.md 의 맨 위 묶음에 나온다"""
+        notes = [Note("renamedItem", DOG_GADGET, "name", {"registered": "HIDE", "game": "TAKE COVER"}),
+                 Note("missingSentence", CAT_STAR, "description", {"tid": "TID_CAT_STAR_DESC", "language": "ko"}),
+                 basis(DOG, "health", "figure", "brawler", "computed", "health", 6000)]
+        headings = [line for line in report.markdown(self.build(notes)).splitlines() if line.startswith("## ")]
+        self.assertLess(headings.index("## 이름이 다른 아이템"), headings.index("## 근거 등급별 수"))
+        self.assertLess(headings.index("## 문장을 찾지 못한 항목"), headings.index("## 이름이 다른 아이템"))
+
     def test_a_column_that_unbinds_more_than_five_manual_values_is_listed(self):
         """수동 값을 다섯 넘게 푼 열이 나온다"""
         notes = [manual_note(index, DOG_STAR, f"description.VALUE{index}", "unbound", unbound="differ",
@@ -314,7 +355,7 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(headings[0], "## 어긋난 화면 기록")
         self.assertIn("## 모양이 틀린 문서", headings)
         self.assertLess(headings.index("## 근거 등급별 수"), headings.index("## 찍을 화면"))
-        self.assertNotIn("## 이름이 바뀐 아이템", headings)
+        self.assertNotIn("## 이름이 다른 아이템", headings)
         self.assertIn("| dog-health | 16000000 개 | health | 6600 | 6000 |", markdown)
 
     def test_the_markdown_names_each_target_and_sums_up_long_lists(self):
@@ -339,7 +380,7 @@ class ReportTest(unittest.TestCase):
         self.assertNotIn("card.x59", markdown)
         self.assertIn("| 23000020 SCRATCH | description | en | <b> |", markdown)
         self.assertIn("| 23000099 | description | en | <i> |", markdown)
-        renamed = markdown.split("## 이름이 바뀐 아이템")[1].split("\n## ")[0]
+        renamed = markdown.split("## 이름이 다른 아이템")[1].split("\n## ")[0]
         self.assertEqual(renamed.count("| 23000010 숨기 |"), 50)
         self.assertIn("그 밖 3줄은 report.json 에 있다", renamed)
 
