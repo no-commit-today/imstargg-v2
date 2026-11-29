@@ -31,7 +31,7 @@ Python 3.14 이상, macOS 의 `sips`, Node.js 22 이상, sharp 가 있어야 한
 
 ## 2. 데이터 받기
 
-공개 리포 `tailsjs/brawl-stars-assets` 의 커밋 하나를 고정해 받는다. 받는 파일은 그 버전 폴더의 `sc/ui.sc`, `sc/buddy.sc`, `csv_logic/cards.csv`, `fingerprint.json` 이다. 자리는 `.assets/buffy-state-image-data/{버전}-{커밋 앞 7자}/` 이고, 출처와 해시는 그 안의 `provenance.json` 에 남는다.
+게임 버전이 바뀌었을 때의 계기는 디스코드의 `[gameVersionAlertJob] 새 게임 버전` 알림이다(brawler-info 스킬과 같다). 공개 리포 `tailsjs/brawl-stars-assets` 의 커밋 하나를 고정해 받는다. 받는 파일은 그 버전 폴더의 `sc/ui.sc`, `sc/buddy.sc`, `csv_logic/cards.csv`, `fingerprint.json` 이다. 자리는 `.assets/buffy-state-image-data/{버전}-{커밋 앞 7자}/` 이고, 출처와 해시는 그 안의 `provenance.json` 에 남는다.
 
 ```sh
 python3 -B "$S/get_data.py" --version 70.648 --commit 437af4bf141583719a77f4fc83d8763154191484

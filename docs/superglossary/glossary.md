@@ -127,7 +127,7 @@
 | 본문 | body |  |  | 글의 본문 |
 | 봇 | bot |  |  | 매치메이킹 봇 |
 | 부 | vice |  |  | 부회장(VICE_PRESIDENT)의 부 |
-| 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다 |
+| 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다. 무비클립에서는 자식을 담은 무비클립이고, 행렬과 색 변환을 부모부터 곱한다 |
 | 분류 | classify |  |  | 제목으로 글의 유형을 정함. classifier 는 활용형 |
 | 불만족 | dissatisfied |  |  | 만족도 값(DISSATISFIED·VERY_DISSATISFIED) |
 | 브롤러 | brawler |  |  | 플레이어블 캐릭터 |
@@ -308,7 +308,7 @@
 | 평균 | average |  | avg | 평균값 |
 | 포인트 | point |  |  | 경험치 포인트. 복수형 points |
 | 포화 | saturation |  |  | 커질수록 상한에 붙어 더 늘지 않음 |
-| 폴더 | folder |  |  | Git 저장소의 디렉터리. 게임 데이터 공개 리포의 최상위 게임 버전 폴더(70.648) |
+| 폴더 | folder |  |  | Git 저장소의 디렉터리. 게임 데이터 공개 리포의 최상위 게임 버전 폴더(70.648). 결과물 폴더와 저장 경로의 폴더(`gadget/buffy`)도 이 말이다 |
 | 표 | table |  |  | 게임 데이터의 CSV 파일 하나를 읽은 것. DB 테이블과 같은 영문 |
 | 표본 | sample |  |  | 판정에 쓴 전투 수 |
 | 풀기 | evaluate |  |  | 식을 낱말 규칙대로 따라가 값을 냄 |
