@@ -23,7 +23,7 @@ import urllib.request
 
 DEFAULT_ADMIN = "http://localhost:8080"
 TIMEOUT_SECONDS = 60
-KINDS = ("new", "changed", "versionOnly", "same")
+TYPES = ("new", "changed", "versionOnly", "same")
 REFUSALS = {400: "문서의 겉이 틀렸다", 404: "등록되지 않은 브롤러다"}
 MISSING = object()
 
@@ -256,7 +256,7 @@ def run(args) -> dict:
     print(f"대상 관리자: {admin}" + (" (올리지 않고 견주기만 한다)" if args.dry_run else ""), file=sys.stderr)
     manifest = load_manifest(args.folder)
     stored = stored_ids(admin)
-    results = {kind: [] for kind in KINDS}
+    results = {type_: [] for type_ in TYPES}
     failed = []
     for entry in manifest["documents"]:
         brawl_stars_id = entry.get("brawlStarsId") if isinstance(entry, dict) else None
@@ -268,23 +268,23 @@ def run(args) -> dict:
             data, collected = read_document(args.folder, entry, brawl_stars_id)
             changes = []
             if brawl_stars_id not in stored:
-                kind = "new"
+                type_ = "new"
             else:
                 saved = stored_document(admin, brawl_stars_id)
                 changes = changes_between(saved, collected)
                 if changes:
-                    kind = "changed"
+                    type_ = "changed"
                 elif not same_value(saved.get("gameVersion"), collected.get("gameVersion")):
-                    kind = "versionOnly"
+                    type_ = "versionOnly"
                 else:
-                    kind = "same"
-            if kind != "same" and not args.dry_run:
+                    type_ = "same"
+            if type_ != "same" and not args.dry_run:
                 update(admin, brawl_stars_id, data)
         except ItemFailure as failure:
             failed.append({"brawlStarsId": brawl_stars_id, "reason": str(failure)})
             continue
-        results[kind].append({"brawlStarsId": brawl_stars_id, "changes": changes} if kind == "changed" else brawl_stars_id)
-    summary = {kind: len(results[kind]) for kind in KINDS}
+        results[type_].append({"brawlStarsId": brawl_stars_id, "changes": changes} if type_ == "changed" else brawl_stars_id)
+    summary = {type_: len(results[type_]) for type_ in TYPES}
     summary["failed"] = len(failed)
     return {
         "admin": admin,
