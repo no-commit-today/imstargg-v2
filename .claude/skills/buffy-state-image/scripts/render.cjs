@@ -200,7 +200,7 @@ async function writeWebp(image, outPath) {
   return { width: image.width, height: image.height, bytes: buffer.length, sha256: crypto.createHash('sha256').update(buffer).digest('hex') };
 }
 
-// A picture read back, cut to the box of its non-transparent pixels.
+// A picture read back, cut to the box of its non-transparent pixels; null when every pixel is transparent.
 async function readTrimmed(imagePath) {
   const { data, info } = await sharp(imagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let x0 = info.width;
@@ -216,16 +216,17 @@ async function readTrimmed(imagePath) {
       y1 = Math.max(y1, y);
     }
   }
-  if (x1 < 0) throw new Error(`${imagePath} is fully transparent`);
+  if (x1 < 0) return null;
   return cropRGBA8({ width: info.width, height: info.height, data }, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
 }
 
 // Each picture is cut, fitted keeping its ratio onto a transparent size x size box, and premultiplied. The
-// result is the mean absolute difference of the premultiplied colour channels (0..255); the alpha is part of
-// the premultiplied colour, so a fully transparent pixel against a black one is not told apart.
+// result is the mean absolute difference over the four channels of the premultiplied RGBA (0..255), so a missing
+// or extra shape counts. A fully transparent picture is an empty box.
 async function difference(pathA, pathB, size = 64) {
   const fitted = async (imagePath) => {
     const t = await readTrimmed(imagePath);
+    if (!t) return Buffer.alloc(size * size * 4);
     const { data } = await sharp(t.data, { raw: { width: t.width, height: t.height, channels: 4 } })
       .resize({ width: size, height: size, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .raw().toBuffer({ resolveWithObject: true });
@@ -235,8 +236,9 @@ async function difference(pathA, pathB, size = 64) {
   let total = 0;
   for (let i = 0; i < size * size; i++) {
     for (let c = 0; c < 3; c++) total += Math.abs(a[i * 4 + c] * a[i * 4 + 3] / 255 - b[i * 4 + c] * b[i * 4 + 3] / 255);
+    total += Math.abs(a[i * 4 + 3] - b[i * 4 + 3]);
   }
-  return total / (size * size * 3);
+  return total / (size * size * 4);
 }
 
 async function main(jobPath) {

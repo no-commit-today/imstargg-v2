@@ -147,7 +147,16 @@ test('difference is 0 for equal pictures and large for white against black', asy
   await writeWebp(renderItems([quad(0, 0, 4, 4, 0)], ATLASES), white);
   await writeWebp(renderItems([quad(0, 0, 4, 4, 3)], ATLASES), black);
   assert.equal(await difference(white, white), 0);
-  assert.ok(await difference(white, black) >= 200);
+  assert.ok(await difference(white, black) >= 190);
+});
+
+test('difference sees a shape that is missing', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-diff-'));
+  const black = path.join(dir, 'black.webp');
+  const empty = path.join(dir, 'empty.webp');
+  await writeWebp(renderItems([quad(0, 0, 4, 4, 3)], ATLASES), black);
+  await sharp(Buffer.alloc(8 * 8 * 4), { raw: { width: 8, height: 8, channels: 4 } }).webp({ lossless: true }).toFile(empty);
+  assert.ok(Math.abs(await difference(black, empty) - 63.75) < 0.5);
 });
 
 test('difference trims and fits, so the same shape at another size is equal', async () => {
@@ -185,5 +194,5 @@ test('CLI renders jobs, compares, and records a failed job without stopping', as
   assert.equal(out.jobs[1].id, 'empty');
   assert.match(out.jobs[1].error, /nothing/i);
   assert.equal(out.jobs[2].id, 'b');
-  assert.ok(out.compare[0].difference >= 200);
+  assert.ok(out.compare[0].difference >= 190);
 });
