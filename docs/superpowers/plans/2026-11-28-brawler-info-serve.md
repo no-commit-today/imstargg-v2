@@ -151,6 +151,7 @@ create unique index if not exists uk_brawler_info__brawler_brawlstars_id on braw
 
 - 아이템은 목록의 순번이 아니라 `brawlStarsId` 로 짝짓는다. `sentence` 의 before·after 는 토막을 이어 붙인 글이고 빈칸은 `{빈칸 표기}` 로 적는다.
 - `same` 은 문서가 JSON 으로 같은 것이고 올리지 않는다. `versionOnly` 는 `gameVersion` 만 다른 것이다. 달라진 것으로 세지 않되 올린다(스펙 7.2).
+- 결과의 맨 위에 `renamedItems` 를 늘 싣는다(전체 검토에서 더함). 수집 결과 폴더의 `report.json` 이 적은 이름이 다른 아이템의 목록 그대로이고, 없으면 빈 목록이다. 비어 있지 않으면 표준 오류에 한 줄로 알린다. 올리기는 막지 않는다(스펙 7.2).
 - `--dry-run` 은 PUT 을 보내지 않는다. 조회는 한다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** `test_asset_store.py` 처럼 `SourceFileLoader` 로 도구를 읽고 `http.server` 의 가짜 관리자를 스레드로 띄운다.
