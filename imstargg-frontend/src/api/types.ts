@@ -81,10 +81,10 @@ export type Language = "ko" | "en";
 /** 백엔드는 번역이 없는 언어를 키째 뺀다. */
 export type MessagesResponse = Partial<Record<Language, string>>;
 
-export interface GadgetResponse { id: number; name: MessagesResponse; imageUrl: string | null; }
+export interface GadgetResponse { id: number; name: MessagesResponse; imageUrl: string | null; buffyStateImageUrl?: string | null; }
 export interface GearResponse { id: number; name: MessagesResponse; rarity: GearRarity; imageUrl: string | null; }
-export interface StarPowerResponse { id: number; name: MessagesResponse; imageUrl: string | null; }
-export interface HyperChargeResponse { id: number; name: MessagesResponse; imageUrl: string | null; }
+export interface StarPowerResponse { id: number; name: MessagesResponse; imageUrl: string | null; buffyStateImageUrl?: string | null; }
+export interface HyperChargeResponse { id: number; name: MessagesResponse; imageUrl: string | null; buffyStateImageUrl?: string | null; }
 
 export interface BrawlerResponse {
   id: number;
