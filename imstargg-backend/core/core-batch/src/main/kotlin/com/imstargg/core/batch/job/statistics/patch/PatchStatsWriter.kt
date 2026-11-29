@@ -31,6 +31,9 @@ import java.time.ZoneOffset
  *    같은 문장으로 돌지 않아 쓰지 않는다.
  * 3. 빼기는 뺄 수 있을 때만 갱신되게 조건을 건다. 갱신되지 않은 키가 있으면 통계와 원본이 어긋난 것이므로 실패한다.
  *    합이 0 이 된 줄은 지운다.
+ * 4. 교체([swapStaging])는 진짜 체크포인트 갱신 → 임시 체크포인트 삭제 → 진짜 통계 줄 삭제 → 임시 통계 줄의 패치 번호 고치기
+ *    순이고 한 트랜잭션이다. 지우기를 모두 마친 뒤에 고친다. 구간마다 지우기와 고치기를 번갈아 하면 끝의 조건 없는 지우기가
+ *    방금 옮긴 줄을 지운다.
  *
  * [add]·[subtract]·[subtractLast] 가 받는 한 묶음(`counts`)에 같은 키는 하나다(집계기가 키마다 한 줄로 모아 준다).
  *
@@ -128,6 +131,9 @@ class PatchStatsWriter(
      * 티어 구간 목록에 없는 값의 줄이 있어도 남기지 않는다.
      *
      * 수정 번호를 확인하지 않는다. 같은 유형의 실행이 겹치지 않는다는 전제(CronJob 의 `concurrencyPolicy: Forbid`)에 기댄다.
+     * 지워진 패치의 임시 줄(임시 통계 줄과 임시 체크포인트 줄)을 지울 때도 쓰며, 이 줄은 손으로 돌린 재집계가 아직 쓰고 있을 수 있다.
+     * 그래도 괜찮다. 진짜 패치가 이미 지워져, 그 재집계의 다음 더하기와 교체는 없어졌거나 바뀐 제 임시 체크포인트에 걸려 실패하고,
+     * 어느 쪽이든 끝 상태는 그 패치의 줄이 모두 지워진 것이다.
      */
     fun deletePatch(
         table: PatchStatsTable,
@@ -146,22 +152,112 @@ class PatchStatsWriter(
         }
     }
 
-    private fun updateCheckpoint(checkpoint: StatsCheckpointUpdate) {
-        val updated =
+    /**
+     * 임시 체크포인트 줄을 id 로 지운다. 임시 패치 번호(음수)의 줄만 지운다. 수정 번호를 보지 않는다.
+     *
+     * 지워진 줄 수를 확인하지 않는다. 이미 없으면 할 일이 없다. 겹쳐 돌던 앞선 재집계는 제 임시 체크포인트를 잃어
+     * 다음 지우기·더하기·교체에서 실패한다. 진짜 체크포인트의 id 가 잘못 넘어와도 지우지 않게 패치 번호 조건을 건다.
+     */
+    fun deleteStagingCheckpoint(stagingCheckpointId: Long) {
+        transactionTemplate.executeWithoutResult {
+            jdbcTemplate.update(DELETE_STAGING_CHECKPOINT_SQL, stagingCheckpointId)
+        }
+    }
+
+    /**
+     * 임시 통계 줄을 모두 지운다. 한 트랜잭션이고 첫 문장은 임시 체크포인트의 조건부 갱신이다(수정 번호가 1 오른다).
+     * 체크포인트가 고쳐지지 않으면(줄이 없거나 수정 번호가 다르면) 실패하고 통계 줄을 건드리지 않는다.
+     *
+     * 체크포인트 문장이 먼저인 것은 제 임시 체크포인트가 다른 재집계에게 지워지고 새로 만들어진 실행이, 그 재집계의
+     * 임시 통계 줄을 지우기 전에 실패하게 하려는 것이다. 체크포인트 없이 줄부터 지우면 남의 줄을 지우고도 그 실행을
+     * 실패시키지 못해, 그 실행이 모자란 줄을 진짜 줄과 바꾼다. 그래서 체크포인트 없이 통계 줄만 지우는 길을 두지 않는다.
+     *
+     * 통계 줄은 티어 구간마다 나눠 지우고, 끝에 구간 조건 없이 한 번 더 지워 구간 목록에 없는 값의 줄도 남기지 않는다.
+     * 진짜 통계 줄을 지우지 않게 임시 패치 번호만 받는다.
+     */
+    fun deleteStaging(
+        table: PatchStatsTable,
+        stagingPatchId: Long,
+        checkpoint: StatsCheckpointUpdate,
+    ) {
+        require(StagingPatchId.isStaging(stagingPatchId)) { "임시 패치 번호가 아니다. stagingPatchId=$stagingPatchId" }
+        transactionTemplate.executeWithoutResult {
+            updateCheckpoint(checkpoint)
+            val sql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+            StatsTierRange.entries.forEach { tierRange ->
+                jdbcTemplate.update(sql, stagingPatchId, tierRange.name)
+            }
+            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", stagingPatchId)
+        }
+    }
+
+    /**
+     * 임시 줄을 진짜 줄과 바꾼다. 한 트랜잭션이다.
+     * 진짜 체크포인트의 수정 번호가 checkpoint.version 과 다르면 아무것도 바꾸지 않고 false 를 준다.
+     * 임시 체크포인트가 (id, 수정 번호)로 지워지지 않으면 실패한다.
+     *
+     * 진짜 쪽의 불일치는 그 사이 평소 잡이 쓴 것이라 흔히 일어나고, 호출한 쪽이 진짜 체크포인트를 다시 읽어 다시 시도하면
+     * 풀린다. 그래서 트랜잭션을 되돌림으로 표시하고 false 를 준다. 임시 쪽의 불일치는 같은 대상의 재집계가 겹쳐 돈 것이라
+     * 다시 시도해도 풀리지 않으므로 실패한다.
+     *
+     * 문장 순서와 이유는 클래스 KDoc 의 "쓰기 순서" 4 를 따른다. 지우기와 고치기는 각각 티어 구간마다 나눠 문장 하나가
+     * 너무 커지지 않게 하고, 끝에 구간 조건 없이 한 번 더 보내 구간 목록에 없는 값의 줄도 지우고 옮긴다.
+     */
+    fun swapStaging(
+        table: PatchStatsTable,
+        brawlStarsPatchId: Long,
+        checkpoint: StatsCheckpointUpdate,
+        stagingCheckpointId: Long,
+        stagingVersion: Long,
+    ): Boolean {
+        val stagingPatchId = StagingPatchId.of(brawlStarsPatchId)
+        return transactionTemplate.execute { status ->
+            if (updateCheckpointRows(checkpoint) != 1) {
+                status.setRollbackOnly()
+                return@execute false
+            }
+            val deleted = jdbcTemplate.update(DELETE_CHECKPOINT_WITH_VERSION_SQL, stagingCheckpointId, stagingVersion)
+            check(deleted == 1) {
+                "임시 체크포인트 줄의 수정 번호가 다르다. " +
+                    "stagingCheckpointId=$stagingCheckpointId, stagingVersion=$stagingVersion, deleted=$deleted"
+            }
+            val deleteSql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+            StatsTierRange.entries.forEach { tierRange ->
+                jdbcTemplate.update(deleteSql, brawlStarsPatchId, tierRange.name)
+            }
+            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", brawlStarsPatchId)
+            val updateSql = "update ${table.name} set brawlstars_patch_id = ? where brawlstars_patch_id = ? and tier_range = ?"
+            StatsTierRange.entries.forEach { tierRange ->
+                jdbcTemplate.update(updateSql, brawlStarsPatchId, stagingPatchId, tierRange.name)
+            }
             jdbcTemplate.update(
-                UPDATE_CHECKPOINT_SQL,
-                checkpoint.lastReadBattleId,
-                dateValue(checkpoint.appliedStartDate),
-                dateValue(checkpoint.appliedEndDate),
-                timestampValue(checkpoint.lastBattleAt),
-                checkpoint.checkpointId,
-                checkpoint.version,
+                "update ${table.name} set brawlstars_patch_id = ? where brawlstars_patch_id = ?",
+                brawlStarsPatchId,
+                stagingPatchId,
             )
+            true
+        }
+    }
+
+    private fun updateCheckpoint(checkpoint: StatsCheckpointUpdate) {
+        val updated = updateCheckpointRows(checkpoint)
         check(updated == 1) {
             "체크포인트 줄의 수정 번호가 다르다. " +
                 "checkpointId=${checkpoint.checkpointId}, version=${checkpoint.version}, updated=$updated"
         }
     }
+
+    /** 체크포인트 줄을 수정 번호가 같을 때만 고치고, 고쳐진 줄 수를 돌려준다. */
+    private fun updateCheckpointRows(checkpoint: StatsCheckpointUpdate): Int =
+        jdbcTemplate.update(
+            UPDATE_CHECKPOINT_SQL,
+            checkpoint.lastReadBattleId,
+            dateValue(checkpoint.appliedStartDate),
+            dateValue(checkpoint.appliedEndDate),
+            timestampValue(checkpoint.lastBattleAt),
+            checkpoint.checkpointId,
+            checkpoint.version,
+        )
 
     /** 키로 더하고, 갱신된 줄이 없는 키를 돌려준다. */
     private fun addToRows(
@@ -248,5 +344,7 @@ class PatchStatsWriter(
         private const val DELETE_CHECKPOINT_WITH_VERSION_SQL =
             "delete from stats_checkpoint where stats_checkpoint_id = ? and version = ?"
         private const val DELETE_CHECKPOINT_SQL = "delete from stats_checkpoint where stats_checkpoint_id = ?"
+        private const val DELETE_STAGING_CHECKPOINT_SQL =
+            "delete from stats_checkpoint where stats_checkpoint_id = ? and brawlstars_patch_id < 0"
     }
 }

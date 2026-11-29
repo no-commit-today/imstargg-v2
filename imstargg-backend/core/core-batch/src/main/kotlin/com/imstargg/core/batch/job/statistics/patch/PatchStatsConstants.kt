@@ -11,4 +11,10 @@ object PatchStatsConstants {
 
     /** 상한 id 를 찾는 전투 날짜의 폭. 적재가 받는 가장 오래된 전투(7일 전)에 하루를 더했다. */
     const val BATTLE_ID_CAP_BATTLE_DAYS = 8L
+
+    /** 재집계의 교체를 시도하는 최대 횟수. 그 사이 평소 잡이 진짜 체크포인트를 고치면 다시 읽고 다시 시도한다. */
+    const val SWAP_ATTEMPT_COUNT_CAP = 5
+
+    /** 재집계의 교체가 진짜 체크포인트의 수정 번호에 밀렸을 때 다시 시도하기 전에 쉬는 시간. 평소 잡의 저장 하나가 끝나기를 기다린다. */
+    val SWAP_ATTEMPT_INTERVAL: Duration = Duration.ofSeconds(5)
 }

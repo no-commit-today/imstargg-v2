@@ -29,6 +29,7 @@
 | 경쟁전 | ranked |  | solo rank | 경쟁전의 등급·시즌·점수·맵 풀. 경쟁전 전투의 전투 유형 값은 soloRanked(BattleType.SOLO_RANKED) |
 | 경험치 | experience | exp |  | 플레이어 경험치(expLevel·expPoints) |
 | 광고 | advertisement | ad |  | AdSense 광고 |
+| 교체 | swap |  |  | 임시 값을 진짜 값으로 한 번에 바꿈 |
 | 구간 | range |  |  | 통계 필터 범위(티어·트로피·날짜·주 구간) |
 | 국가 | country |  |  | 랭킹을 모으는 국가(global 포함) |
 | 글 | article |  |  | 공식 블로그의 글 하나 |
@@ -134,6 +135,7 @@
 | 승률 | win rate |  |  | 이긴 비율. 승리(victory)와 달리 win을 쓴다 |
 | 승리 | victory |  |  | 승/패/무의 승. 승률·연승은 win |
 | 시니어 | senior |  |  | 클럽 직책 값 SENIOR |
+| 시도 | attempt |  |  | 실패하면 되풀이하는 동작의 한 번(교체 시도) |
 | 시작 | start |  |  | 구간·기간 시작 |
 | 시즌 | season |  |  | 브롤패스·경쟁전 시즌. 경쟁전 시즌의 식별자는 공식 시즌 ID(ranked_season_id) |
 | 식별자 | identifier | id |  | 데이터를 고유하게 식별하는 값. 내부 PK는 {엔티티}_id, 게임 쪽 ID는 {대상}_brawlstars_id·{대상}BrawlStarsId |
@@ -171,6 +173,8 @@
 | 일시 | datetime | at |  | 날짜와 시각. created_at처럼 _at 접미사로 쓴다. 기존 start_time·end_time 컬럼과 API 필드(battleTime)는 유지 |
 | 일치 | match |  |  | 팀 구성이 유형과 맞음 |
 | 읽기 | read |  |  | 원본을 읽어 온 위치(last_read_battle_id) |
+| 임시 | staging |  |  | 재집계한 값을 바꾸기 전에 두는 자리 |
+| 재집계 | rebuild |  |  | 한 패치의 통계를 원본에서 처음부터 다시 집계해 통째로 바꿈 |
 | 저격수 | marksman |  |  | 브롤러 역할 값 MARKSMAN |
 | 저장 | store |  |  | 저장소에 파일을 둠 |
 | 적용 | apply |  |  | 값을 만들 때 쓴 기준(applied_start_date). applied는 활용형 |

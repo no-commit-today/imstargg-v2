@@ -5,6 +5,7 @@ import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
+import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -24,7 +25,8 @@ import java.time.Clock
  * 잡 저장소가 메모리 기반이라 운영(실행마다 새 프로세스)에서는 `RunIdIncrementer` 없이도 돈다.
  * 한 JVM 에서 같은 잡을 두 번 돌릴 때(테스트, 잡 저장소를 DB 로 바꾸는 날) 두 번째 실행이 거부되지 않게 달아 둔다.
  * 무엇을 읽을지는 체크포인트와 패치 목록이 정한다. 스텝에 트랜잭션 매니저를 넘기지 않는다.
- * 읽기는 트랜잭션 밖에서 하고, 쓰기는 `PatchStatsWriter` 가 저장마다 자기 트랜잭션을 연다.
+ * 읽기는 트랜잭션 밖에서 하고, 쓰기는 `PatchStatsWriter` 가 저장마다 자기 트랜잭션을 연다. 트랜잭션 밖이어도 영속성 컨텍스트는
+ * 스텝 내내 살아 있어, [PatchStatsTask] 가 체크포인트 줄을 읽기 앞에서 비운다.
  * 실패 알림은 `JobFailureAlertListener` 가 보낸다. 봇 감시의 실패는 [PatchStatsTask] 가 로그로만 남긴다.
  */
 @Configuration
@@ -80,6 +82,7 @@ class PatchStatsJobConfig(
     fun patchStatsTask(
         patchJpaRepository: BrawlStarsPatchJpaRepository,
         checkpointJpaRepository: StatsCheckpointJpaRepository,
+        entityManager: EntityManager,
         writer: PatchStatsWriter,
         rangeAligner: PatchStatsRangeAligner,
         alertManager: AlertManager,
@@ -88,6 +91,7 @@ class PatchStatsJobConfig(
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             rangeAligner = rangeAligner,
             alertManager = alertManager,

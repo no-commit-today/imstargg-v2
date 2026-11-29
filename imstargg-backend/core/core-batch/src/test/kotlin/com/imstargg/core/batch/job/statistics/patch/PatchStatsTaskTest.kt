@@ -11,6 +11,7 @@ import com.imstargg.core.batch.domain.statistics.patch.BrawlerPairBattleResultPa
 import com.imstargg.core.batch.domain.statistics.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsAggregator
+import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
@@ -26,6 +27,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRes
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import io.mockk.mockk
+import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -46,6 +48,7 @@ class PatchStatsTaskTest(
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
+    private val entityManager: EntityManager,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     assembler: StatsBattleAssembler,
@@ -412,6 +415,71 @@ class PatchStatsTaskTest(
     }
 
     @Test
+    fun `임시 체크포인트와 임시 줄이 있어도 평소 실행은 건드리지 않는다`() {
+        // given
+        val (patch1111) = savePatches(LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 12))
+        saveResult(LocalDate.of(2026, 11, 13))
+        task().execute(aggregations.brawlerBattleResult)
+        saveStaging(patch1111, range1111)
+        val stagingCheckpointBefore = stagingCheckpointOf(patch1111).snapshot()
+        val stagingStatsBefore = resultStatsOf(StagingPatchId.of(patch1111))
+        saveResult(LocalDate.of(2026, 11, 14))
+
+        // when
+        task().execute(aggregations.brawlerBattleResult)
+
+        // then
+        assertThat(stagingCheckpointOf(patch1111).snapshot()).isEqualTo(stagingCheckpointBefore)
+        assertThat(stagingStatsBefore).isNotEmpty
+        assertThat(resultStatsOf(StagingPatchId.of(patch1111))).isEqualTo(stagingStatsBefore)
+        assertThat(assertResultStats(patch1111, range1111)).isNotEmpty
+    }
+
+    @Test
+    fun `임시 체크포인트가 있어도 범위 맞추기가 진짜 줄만 맞춘다`() {
+        // given
+        val (patch1111) = savePatches(LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 12))
+        saveResult(LocalDate.of(2026, 11, 13))
+        saveResult(LocalDate.of(2026, 11, 15))
+        task().execute(aggregations.brawlerBattleResult)
+        saveStaging(patch1111, range1111)
+        val stagingCheckpointBefore = stagingCheckpointOf(patch1111).snapshot()
+        val stagingStatsBefore = resultStatsOf(StagingPatchId.of(patch1111))
+        savePatches(LocalDate.of(2026, 11, 14))
+
+        // when
+        task().execute(aggregations.brawlerBattleResult)
+
+        // then
+        assertThat(assertResultStats(patch1111, PatchDateRange(LocalDate.of(2026, 11, 12), LocalDate.of(2026, 11, 13)))).isNotEmpty
+        assertThat(stagingCheckpointOf(patch1111).snapshot()).isEqualTo(stagingCheckpointBefore)
+        assertThat(resultStatsOf(StagingPatchId.of(patch1111))).isEqualTo(stagingStatsBefore)
+    }
+
+    @Test
+    fun `패치가 지워지면 그 패치의 임시 줄과 임시 체크포인트도 지운다`() {
+        // given
+        val (patch1111) = savePatches(LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 12))
+        saveResult(LocalDate.of(2026, 11, 13))
+        task().execute(aggregations.brawlerBattleResult)
+        saveStaging(patch1111, range1111)
+        assertThat(resultStatsOf(patch1111)).isNotEmpty
+        assertThat(resultStatsOf(StagingPatchId.of(patch1111))).isNotEmpty
+        patchJpaRepository.deleteById(patch1111)
+
+        // when
+        task().execute(aggregations.brawlerBattleResult)
+
+        // then
+        assertThat(checkpointJpaRepository.findAllByStatsType(StatsType.BRAWLER_BATTLE_RESULT)).isEmpty()
+        assertThat(resultStatsOf(patch1111)).isEmpty()
+        assertThat(resultStatsOf(StagingPatchId.of(patch1111))).isEmpty()
+    }
+
+    @Test
     fun `실행 도중에 시각이 흘러도 시작할 때의 오늘과 상한으로 판단한다`() {
         // given
         val (_, patch1111, patch1120) =
@@ -689,6 +757,7 @@ class PatchStatsTaskTest(
         PatchStatsTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
+            entityManager = entityManager,
             writer = writer,
             rangeAligner = rangeAligner,
             alertManager = mockk(relaxUnitFun = true),
@@ -725,6 +794,32 @@ class PatchStatsTaskTest(
     private fun StatsCheckpointEntity.snapshot() = listOf(id, lastReadBattleId, appliedStartDate, appliedEndDate, lastBattleAt, version)
 
     private fun resultCheckpointOf(patchId: Long): StatsCheckpointEntity = checkpointOf(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+
+    private fun stagingCheckpointOf(patchId: Long): StatsCheckpointEntity = resultCheckpointOf(StagingPatchId.of(patchId))
+
+    /** 재집계가 쌓다 만 모양으로, 1인 승률 통계에 임시 체크포인트와 임시 줄 하나를 둔다. */
+    private fun saveStaging(
+        patchId: Long,
+        range: PatchDateRange,
+    ) {
+        val stagingPatchId = StagingPatchId.of(patchId)
+        writer.createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId, range)
+        val checkpoint = stagingCheckpointOf(patchId)
+        writer.add(
+            table = resultTable,
+            brawlStarsPatchId = stagingPatchId,
+            checkpoint =
+                StatsCheckpointUpdate(
+                    checkpointId = checkpoint.id!!,
+                    version = checkpoint.version,
+                    lastReadBattleId = savedResults.first().id,
+                    appliedStartDate = range.startDate,
+                    appliedEndDate = range.endDate,
+                    lastBattleAt = savedResults.first().battleAt,
+                ),
+            counts = listOf(PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 1L), listOf(1L, 0L, 0L, 1L, 0L))),
+        )
+    }
 
     private fun resultCheckpointOrNull(patchId: Long): StatsCheckpointEntity? =
         checkpointJpaRepository.findAllByStatsType(StatsType.BRAWLER_BATTLE_RESULT).find { it.brawlStarsPatchId == patchId }
