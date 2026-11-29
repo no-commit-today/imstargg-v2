@@ -66,6 +66,7 @@ class PatchStatsRankLobbyStartTest(
         val patchA = savePatch(start.minusDays(3))
         task().execute(rank)
         assertInvariant(patchA)
+        assertThat(statsOf(patchA).keys.map { it[2] }.toSet()).isEqualTo((1..10).map { it.toString() }.toSet())
 
         val patchB = savePatch(start)
         task().execute(rank)

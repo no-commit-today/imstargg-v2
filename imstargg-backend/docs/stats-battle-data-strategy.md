@@ -38,7 +38,7 @@ Stats Battle 시스템은 BrawlStars 게임의 배틀 데이터를 수집하고 
 #### `stats_rank_battle`
 - **목적**: 랭크(순위) 결과가 있는 배틀 데이터 저장
 - **파티션 키**: `battle_date` (battleAt의 한국시간 날짜)
-- **중복 방지**: Unique Index `(battle_date, battle_key)` (시작일 앞은 같은 배틀 = 같은 팀 관점 = 1 row, 시작일 이후는 같은 로비 = 1 row). 시작일은 `StatsEventModeType.RANK_LOBBY_START_DATE`(2026-12-10)이고 자세한 배틀 키 생성 규칙은 섹션 9 참조.
+- **중복 방지**: Unique Index `(battle_date, battle_key)` (시작일 앞은 같은 배틀 = 같은 팀 관점 = 1 row, 시작일 이후는 같은 로비 = 1 row). 시작일은 `StatsEventModeType.RANK_LOBBY_START_DATE` 이고 자세한 배틀 키 생성 규칙은 섹션 9 참조.
 - **사용처**: 솔로 쇼다운 등 순위 기반 통계
 
 ## 3. 데이터 흐름
@@ -234,7 +234,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 
 수집자 팀은 세지 않고, 수집자 본인의 트로피는 조건에 넣지 않는다. 판정은 행 단위라 같은 로비를 다른 팀의 수집자가 수집한 행은 판정이 다를 수 있다(경계에 걸린 로비에서만, 행 기준 0.2 ~ 0.4%). 로비 단위로 맞추지 않는다.
 
-**쇼다운, 시작일 이후 (`hasDefaultNamePlayer`)**: 쇼다운 순위 집계는 전투 날짜가 `RANK_LOBBY_START_DATE`(2026-12-10) 이상이면 수집자 팀이 아니라 로비의 전 슬롯을 센다. 이때 봇이 있는 로비는 `isBotLobby` 이거나 `hasDefaultNamePlayer` 가 참인 로비다. `hasDefaultNamePlayer` 는 `isBotLobby` 와 같은 적용 범위(1 ~ 3)에서, 수집자 본인의 슬롯을 뺀 슬롯 가운데 플레이어 이름(`name`)이 정확히 `Brawler`(`DEFAULT_PLAYER_NAME`)인 슬롯이 하나 이상이면 참이다. 트로피를 보지 않고 수집자의 팀원도 본다. 이 판정은 위 "이름·태그·파워는 판정에 쓰지 않는다"의 예외로, 시작일 이후의 쇼다운 순위 집계에서만 쓴다([쇼다운 전 슬롯 집계 설계](../../docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md) 결정 4·5).
+**쇼다운, 시작일 이후 (`hasDefaultNamePlayer`)**: 쇼다운 순위 집계는 전투 날짜가 시작일(`StatsEventModeType.RANK_LOBBY_START_DATE`) 이상이면 수집자 팀이 아니라 로비의 전 슬롯을 센다. 이때 봇이 있는 로비는 `isBotLobby` 이거나 `hasDefaultNamePlayer` 가 참인 로비다. `hasDefaultNamePlayer` 는 `isBotLobby` 와 같은 적용 범위(1 ~ 3)에서, 수집자 본인의 슬롯을 뺀 슬롯 가운데 플레이어 이름(`name`)이 정확히 `Brawler`(`DEFAULT_PLAYER_NAME`)인 슬롯이 하나 이상이면 참이다. 트로피를 보지 않고 수집자의 팀원도 본다. 이 판정은 위 "이름·태그·파워는 판정에 쓰지 않는다"의 예외로, 시작일 이후의 쇼다운 순위 집계에서만 쓴다([쇼다운 전 슬롯 집계 설계](../../docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md) 결정 4·5).
 
 순위 확인(`StatsRankBattle.rankMatchesTeamIndex()`): 수집자 팀의 순번 + 1 이 저장된 `battleRank` 와 같아야 한다. 다르면 그 로비는 세지 않는다. 순위는 팀의 순번 + 1 이다(나열 순서가 순위라는 관측에 기대므로 줄마다 수집자의 값으로 확인한다).
 
@@ -399,7 +399,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 ### 구현 위치
 - `infrastructure/db-core` 의 `BattleKeyEmbedded`
-  - `BattleKeyEmbedded.create(battleTime, playerTags)` — 호출 측이 집계 의도에 맞는 태그 범위를 넘긴다. 결과형은 전체 플레이어 태그, 순위형은 자기 팀 플레이어 태그.
+  - `BattleKeyEmbedded.create(battleTime, playerTags)` — 호출 측이 집계 의도에 맞는 태그 범위를 넘긴다. 결과형은 전체 플레이어 태그, 순위형은 시작일 앞은 자기 팀, 이후는 모든 팀의 태그.
 - 호출부: `core-worker` 의 `BattleBuilder.createBattleKey()` (`battle.rank != null` 여부로 분기. 전적의 키). 통계 전투는 `StatsBattleAggregateApplier` 가 순위형 줄에서 전투 날짜가 시작일 이상이면 모든 팀의 태그로 `BattleKeyEmbedded.create` 를 불러 키를 새로 만들고, 앞이면 `Battle.battleKey` 를 쓴다.
 
 ### Rank 전투 row 정책
@@ -450,7 +450,7 @@ java -jar core-batch.jar --job.name=brawlerPairBattleResultPatchStatsJob
    - 걸린 전투의 승률·1위 비율이 내려갔다: 실제 전투를 지우고 있다.
    - 남은 전투의 승률·1위 비율이 올라갔다: 봇을 놓치고 있다.
    - 2000 이상 구간 승률이 올라갔다: 봇 매치 상한이 바뀌었다.
-   - 기본 이름 비율이 내려갔다: 봇 표기가 바뀌었다. 이 지표만 내려갔으면 규칙은 이름을 쓰지 않으므로 그대로 두고, 걸린 전투의 승률과 함께 내려갔으면 실제 전투를 지우고 있는 쪽을 먼저 본다.
+   - 기본 이름 비율이 내려갔다: 봇 표기가 바뀌었다. 3대3 은 이름을 판정에 쓰지 않으므로(3대3 의 기본 이름 비율은 로그만 남는다) 그대로 두고, 걸린 전투의 승률과 함께 내려갔으면 실제 전투를 지우고 있는 쪽을 먼저 본다. 쇼다운의 기본 이름 비율 경고는 아래 "쇼다운 전 슬롯 집계의 경고와 시작일 변경" 의 경고 절차를 따른다.
 3. 공식 릴리스 노트의 매치메이킹 변경과 시즌 전환·트로피 초기화 직후인지를 확인한다.
 4. 규칙을 고쳐야 하면 `StatsBotBattlePolicy` 의 상수나 판정을 테스트와 함께 고쳐 배포하고, 위 절차로 다시 채운다.
 5. 일시적인 현상이면 조치 없이 요약 로그를 며칠 더 본다.
@@ -467,4 +467,28 @@ java -jar core-batch.jar --job.name=brawlerPairBattleResultPatchStatsJob
      ```
      java -jar /app/application.jar --job.name=patchStatsRebuildJob patchDate=<패치일> statsType=BRAWLER_BATTLE_RANK
      ```
+  - 지울 줄 찾기: 키가 해시라 키로는 못 찾고 저장된 시각으로 찾는다. 겹치는 날짜 범위의 `battle_date` 이면서, `created_at` 이 첫 버전의 core-worker 가 뜬 때부터 고친 core-worker 가 뜬 때 사이인 순위형 헤더(`stats_rank_battle`)와 그 슬롯 줄(`stats_rank_battle_team_player`, `stats_rank_battle_id` 로 잇는다)이다.
+  - 배치만 늦었을 때(워커는 제때 바뀌었다): 원본은 온전하므로 아무것도 지우지 않고 시작일도 그대로 둔다. 새 배치가 돈 뒤 순위 유형만 위 명령으로 재집계한다.
+  - 지운 줄은 7일 안에 다시 수집된 것만 돌아온다.
+  - 재집계 잡이 없는 이미지(core-batch 1.2.2 이하)로 되돌릴 때는 순위 통계 줄과 체크포인트 줄을 지워 다시 채운다. 채워지는 동안 그 패치의 순위 통계가 빈다.
   - 시작일 0시(KST) 전에 core-worker 와 core-batch 가 모두 새 이미지인지 확인하면 이 절차를 피한다. 시작일 전에는 두 코드 모두 옛 규칙과 같은 값을 낸다.
+
+시작일 다음 날에는 같은 로비가 두 줄 이상 저장되지 않았는지 읽기 전용 쿼리로 확인한다. 결과는 0 이어야 한다.
+
+```sql
+select count(*) from (
+    select battle_at, tags
+    from (
+        select h.stats_rank_battle_id, h.battle_at,
+               string_agg(p.brawlstars_tag, ',' order by p.brawlstars_tag) as tags
+        from stats_rank_battle h
+        join stats_rank_battle_team_player p
+          on p.battle_date = h.battle_date and p.stats_rank_battle_id = h.stats_rank_battle_id
+        where h.battle_date = :start_date
+        group by h.stats_rank_battle_id, h.battle_at
+    ) lobby
+    group by battle_at, tags
+    having count(*) > 1
+) duplicated;
+
+```

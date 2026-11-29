@@ -46,7 +46,7 @@ import com.imstargg.core.enums.StatsEventModeType
 object StatsBotBattlePolicy {
     /**
      * 봇의 기본 표기. 브롤러 이름이 아니라 플레이어 이름(`name`)이다. 대소문자와 공백을 구분한다.
-     * 2026년에 표기가 두 번 바뀌었으므로 3대3 판정에는 쓰지 않고 감시에만 쓴다.
+     * 2026년에 표기가 두 번 바뀌었으므로 3대3 판정에는 쓰지 않는다. 시작일 이후 쇼다운 순위 집계의 판정([hasDefaultNamePlayer])과 감시에 쓴다.
      */
     const val DEFAULT_PLAYER_NAME = "Brawler"
 
