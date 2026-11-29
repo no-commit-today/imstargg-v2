@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.error import HTTPError
 
 import environment
 import make
@@ -241,12 +242,51 @@ class ComposeTest(unittest.TestCase):
         with self.assertRaises(make.RenderUnavailable):
             self.compose([GADGET], short)
 
+    def test_a_failed_compare_is_held_not_taken_as_the_same(self):
+        def failing(job):
+            reply = FakeRender()(job)
+            reply["compare"] = [{"id": entry["id"], "error": "unsupported image format"} for entry in reply["compare"]]
+            return reply
+        report = self.compose([GADGET], failing)
+        self.assertEqual([(entry["itemId"], entry["reason"], entry["error"]) for entry in report["held"]],
+                         [(23000001, "compare_error", "unsupported image format")])
+        self.assertEqual(self.stored(), {})
+        self.assertTrue((self.out / "held/gadget/buffy/23000001.webp").is_file())
+
     def test_sheets_hold_thirty_rows(self):
         ids = range(23000100, 23000131)
         targets = [GADGET._replace(item_id=item_id, gadget_ids=(item_id,)) for item_id in ids]
         report = self.compose(targets, icons={}, cards={item_id: {"IconExportName": "icon_item_a_1"} for item_id in ids})
         self.assertEqual([(sheet["file"], len(sheet["rows"])) for sheet in report["sheets"]],
                          [("review-sheet-01.png", 30), ("review-sheet-02.png", 1)])
+
+
+class DownloadCurrentIconsTest(unittest.TestCase):
+    def test_only_images_received_over_https_are_kept(self):
+        png, webp = b"\x89PNG\r\n\x1a\nrest", b"RIFF\x00\x00\x00\x00WEBPVP8L"
+        answers = {"https://cdn/a.png": png, "https://cdn/b.webp": webp, "https://cdn/page.webp": b"<html>",
+                   "https://cdn/gone.webp": HTTPError("https://cdn/gone.webp", 404, "Not Found", {}, None)}
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            if isinstance(answers[url], BaseException):
+                raise answers[url]
+            return answers[url]
+        urls = ["https://cdn/a.png", "https://cdn/b.webp", "https://cdn/gone.webp", "https://cdn/page.webp",
+                "http://cdn/a.png", None]
+        targets = [GADGET._replace(item_id=item_id, image_url=url) for item_id, url in enumerate(urls, start=1)]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "current"
+            icons, failures = make.download_current_icons(targets, folder, fetch=fetch)
+            self.assertEqual(icons[1], folder / f"{hashlib.sha256(png).hexdigest()}.png")
+            self.assertEqual(icons[1].read_bytes(), png)
+            self.assertEqual(icons[2].suffix, ".webp")
+        self.assertEqual({item_id: icons[item_id] for item_id in (3, 4, 5, 6)}, dict.fromkeys((3, 4, 5, 6)))
+        reasons = {failure["itemId"]: failure["reason"] for failure in failures}
+        self.assertEqual(sorted(reasons), [3, 4, 5, 6])
+        self.assertEqual(reasons[3], "HTTP 404")
+        self.assertEqual(calls, urls[:4])
 
 
 class RunRenderTest(unittest.TestCase):
