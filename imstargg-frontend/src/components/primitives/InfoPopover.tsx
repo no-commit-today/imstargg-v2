@@ -17,7 +17,10 @@ interface Props {
   label: string;
   trigger: ReactNode;
   children: ReactNode;
+  /** 버튼의 배치·포커스용. 배경·테두리·여백은 전역 button 규칙이 지우므로 모양은 trigger 안에 그린다. */
   triggerClassName?: string;
+  /** 버튼의 접근성 설명이 될 요소의 id */
+  describedBy?: string;
 }
 
 interface Press {
@@ -25,7 +28,13 @@ interface Press {
   wasOpen: boolean;
 }
 
-export default function InfoPopover({ label, trigger, children, triggerClassName }: Props) {
+export default function InfoPopover({
+  label,
+  trigger,
+  children,
+  triggerClassName,
+  describedBy,
+}: Props) {
   const [open, setOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
   // 누름이 시작될 때의 포인터 종류와 열림. 터치는 click 앞에 focus 가 와서 click 때의 열림으로는 토글할 수 없다.
@@ -88,6 +97,7 @@ export default function InfoPopover({ label, trigger, children, triggerClassName
     <Popover open={open} onOpenChange={(next) => (next ? show() : hide())}>
       <PopoverTrigger
         aria-label={label}
+        aria-describedby={describedBy}
         className={triggerClassName}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
@@ -101,6 +111,8 @@ export default function InfoPopover({ label, trigger, children, triggerClassName
         {trigger}
       </PopoverTrigger>
       <PopoverContent
+        // 창이 화면 가장자리에 붙지 않게 띄운다
+        collisionPadding={8}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
         onOpenAutoFocus={(event) => event.preventDefault()}

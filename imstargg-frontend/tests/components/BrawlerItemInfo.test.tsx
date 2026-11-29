@@ -224,6 +224,26 @@ describe("아이템 카드의 창", () => {
     expect(screen.queryAllByRole("button")).toEqual([]);
   });
 
+  it("창이 있는 카드의 버튼은 이름과 보유율을 읽힌다", () => {
+    renderItems(GUS);
+    const card = screen.getByRole("button", { name: "넉백 유령" });
+    expect(card).toHaveAccessibleName("넉백 유령");
+    expect(card).toHaveAccessibleDescription(/42%/);
+    expect(card).toHaveAccessibleDescription(/42 \/ 100/);
+    expect(screen.getByRole("button", { name: "유령 팡팡" })).toHaveAccessibleDescription("데이터 없음");
+  });
+
+  it("창이 있는 카드와 없는 카드가 같은 글을 보인다", () => {
+    const withInfo = renderItems(GUS);
+    const text = withInfo.container.textContent;
+    withInfo.unmount();
+
+    const withoutInfo = renderItems(null);
+    expect(withoutInfo.container.textContent).toBe(text);
+    expect(text).toContain("넉백 유령");
+    expect(text).toContain("42 / 100");
+  });
+
   it("창이 있는 카드의 그림에는 title 이 없다", () => {
     renderItems(GUS);
     expect(screen.getByRole("img", { name: "넉백 유령" })).not.toHaveAttribute("title");

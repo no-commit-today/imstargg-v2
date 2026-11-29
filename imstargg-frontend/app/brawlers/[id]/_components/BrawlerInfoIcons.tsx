@@ -5,7 +5,10 @@ import InfoPopover from "@/components/primitives/InfoPopover";
 import type { BrawlerInfo, InfoFigure, InfoSkill } from "@/domain/brawler/info";
 import { BrawlerInfoSentence, InfoLevel } from "./BrawlerInfoSentence";
 
-const ICON_BUTTON = "grid size-7 place-items-center rounded-full bg-[#14161B]";
+// 전역 button 규칙이 버튼의 배경·테두리·여백을 지우므로 원은 버튼 안의 span 에 그린다
+const ICON_BUTTON =
+  "block rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const ICON_CIRCLE = "grid size-7 place-items-center rounded-full bg-[#14161B]";
 const ICON_IMAGE = "size-4 object-contain";
 
 /** 브롤러 이름 아래의 아이콘 줄. 그릴 것이 없는 버튼은 두지 않는다. */
@@ -18,7 +21,11 @@ export function BrawlerInfoIcons({ info }: { info: BrawlerInfo }) {
         <InfoPopover
           label="브롤러 설명"
           triggerClassName={ICON_BUTTON}
-          trigger={<BookOpen className="size-4 text-white" aria-hidden />}
+          trigger={
+            <span className={ICON_CIRCLE}>
+              <BookOpen className="size-4 text-white" aria-hidden />
+            </span>
+          }
         >
           <InfoPanel level={description.hasValue ? level : null}>
             <BrawlerInfoSentence sentence={description} />
@@ -29,14 +36,16 @@ export function BrawlerInfoIcons({ info }: { info: BrawlerInfo }) {
         label="체력"
         triggerClassName={ICON_BUTTON}
         trigger={
-          <Image
-            src="/assets/icon_info_health.png"
-            alt=""
-            width={67}
-            height={59}
-            unoptimized
-            className={ICON_IMAGE}
-          />
+          <span className={ICON_CIRCLE}>
+            <Image
+              src="/assets/icon_info_health.png"
+              alt=""
+              width={67}
+              height={59}
+              unoptimized
+              className={ICON_IMAGE}
+            />
+          </span>
         }
       >
         <InfoPanel level={level}>
@@ -53,14 +62,16 @@ export function BrawlerInfoIcons({ info }: { info: BrawlerInfo }) {
           label="일반 공격"
           triggerClassName={ICON_BUTTON}
           trigger={
-            <Image
-              src="/assets/icon_info_attack.png"
-              alt=""
-              width={83}
-              height={67}
-              unoptimized
-              className={ICON_IMAGE}
-            />
+            <span className={ICON_CIRCLE}>
+              <Image
+                src="/assets/icon_info_attack.png"
+                alt=""
+                width={83}
+                height={67}
+                unoptimized
+                className={ICON_IMAGE}
+              />
+            </span>
           }
         >
           <SkillPanel skill={attack} level={level} />
@@ -71,14 +82,16 @@ export function BrawlerInfoIcons({ info }: { info: BrawlerInfo }) {
           label="특수 공격"
           triggerClassName={ICON_BUTTON}
           trigger={
-            <Image
-              src="/assets/icon_info_super.png"
-              alt=""
-              width={66}
-              height={66}
-              unoptimized
-              className={ICON_IMAGE}
-            />
+            <span className={ICON_CIRCLE}>
+              <Image
+                src="/assets/icon_info_super.png"
+                alt=""
+                width={66}
+                height={66}
+                unoptimized
+                className={ICON_IMAGE}
+              />
+            </span>
           }
         >
           <SkillPanel skill={superSkill} level={level} />
