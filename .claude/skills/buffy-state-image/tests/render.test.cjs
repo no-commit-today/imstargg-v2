@@ -68,6 +68,25 @@ test('a mask group keeps the mask shape itself out of the picture', () => {
   assert.deepEqual(pixel(image, 0, 0), [10, 200, 90, 255]);
 });
 
+// Mask texels: transparent, faint (alpha 25, like the masks of the star power buffy border), opaque; then the content.
+const MASK_TEXELS = [[0, 0, 0, 0], [25, 25, 25, 25], [255, 255, 255, 255], [10, 200, 90, 255]];
+const MASK_ATLASES = { 'buddy:0': { width: MASK_TEXELS.length, height: 1, data: Buffer.from(MASK_TEXELS.flat()) } };
+
+test('a mask clips by coverage: a faint mask texel keeps the content as fully as an opaque one', () => {
+  for (const k of [1, 2]) {
+    const image = renderItems([{ mask: [quad(0, 0, 4, 4, k)], content: [quad(0, 0, 4, 4, 3)] }], MASK_ATLASES);
+    assert.deepEqual(pixel(image, 4, 4), [10, 200, 90, 255], `mask texel ${k}`);
+  }
+});
+
+test('a transparent mask texel hides the content', () => {
+  const group = { mask: [quad(0, 0, 2, 4, 0), quad(2, 0, 4, 4, 1)], content: [quad(0, 0, 4, 4, 3)] };
+  const image = renderItems([group], MASK_ATLASES);
+  // The left half, under the transparent texel, is gone, so the cut picture is the right half only.
+  assert.deepEqual([image.width, image.height], [4, 8]);
+  assert.deepEqual(pixel(image, 0, 0), [10, 200, 90, 255]);
+});
+
 test('blend 8 adds to the colour below and clamps at 255', () => {
   const add = { color: [0, 0, 0, 255, 35, 0, 68], blend: 8 };
   const image = renderItems([quad(0, 0, 4, 4, 2), quad(0, 0, 4, 4, 0, add)], ATLASES);

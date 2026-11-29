@@ -50,8 +50,7 @@ function sampler(atlas, out) {
 }
 
 // Draws one item. target is the canvas to blend into; with maskAlpha (Float32Array of W*H) the item's alpha is
-// multiplied by the mask, and with asMask the item only paints its alpha into target.data[..+3]'s plane
-// (maskAlpha is then the plane to paint).
+// multiplied by the mask, and with asMask the item only marks its coverage in maskAlpha (the plane to paint).
 function drawItem(item, atlases, view, { maskAlpha = null, asMask = false } = {}) {
   const key = `${item.atlas}:${item.texture}`;
   const atlas = atlases[key];
@@ -102,8 +101,9 @@ function drawItem(item, atlases, view, { maskAlpha = null, asMask = false } = {}
         const a = ta * am / 255 * (maskAlpha && !asMask ? maskAlpha[py * W + px] : 1);
         if (a <= 0) continue;
         if (asMask) {
-          const j = py * W + px;
-          maskAlpha[j] = a + maskAlpha[j] * (1 - a);
+          // A mask clips by coverage, like a stencil: wherever its texture has any alpha, the content shows in full.
+          // The masks of the star power buffy border are about 10% alpha; clipping by that alpha left its ring faint.
+          maskAlpha[py * W + px] = 1;
           continue;
         }
         const r = Math.min(1, texel[0] / 255 / ta * rm / 255 + ra / 255) * 255 * a;
