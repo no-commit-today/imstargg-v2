@@ -27,10 +27,23 @@ class Outcome:
     reason: str | None = None
 
 
+def evidence_of(group, rule):
+    """The evidence of a word rule: a list of screen record ids; any other shape stops the load, since an empty dict or
+    string would pass for evidence."""
+    ids = rule["evidence"]
+    if not isinstance(ids, list) or not all(isinstance(id, str) for id in ids):
+        name = f"{rule['table']}.{rule['word']}" if "table" in rule else rule["word"]
+        raise ValueError(f"The evidence of {group} rule {name} is not a list of screen record ids")
+    return ids
+
+
 class Words:
     """The word rules: roots by word, hops and aliases by (table, word), conversions by word, all in lower case."""
 
     def __init__(self, rules):
+        for group in ("roots", "hops", "aliases", "conversions"):
+            for rule in rules.get(group, []):
+                evidence_of(group, rule)
         self.roots = {}
         for root in rules.get("roots", []):
             if root["row"] not in ROW_ROOTS:

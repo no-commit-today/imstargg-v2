@@ -51,12 +51,15 @@
 
 ```json
 "cooldown:accessory": {"evidence": {"base": ["ruffs-cover-cooldown"], "buffy": []}},
-"class:movementSpeed": {"classes": {"2": {"evidence": {"base": ["gus-movement-speed"], "buffy": []}}}}
+"class:movementSpeed": {"classes": {"2": {"baseline": {"evidence": {"base": ["gus-movement-speed"], "buffy": []}},
+                                          "between": {"evidence": {"base": [], "buffy": []}}}}}
 ```
 
 - 규칙 id 는 `health`, `figure:<attack|super>:<TID>`, `cooldown:accessory`, `cooldown:skill`, `speedPercent`·`damagePercent`·`shieldPercent`, `class:movementSpeed`·`class:recharge`·`class:castingRange` 다. 새 id 는 `figures.py` 에 읽는 자리가 있어야 쓸 수 있다.
 - 기본 상태의 화면은 `base`, 버피 상태의 화면은 `buffy` 에 적는다. 그 상태의 근거가 없으면 그 상태의 값은 모름이다.
-- 등급 낱말(이동 속도, 재장전, 사정거리)은 등급 번호마다 근거를 둔다.
+- 읽은 수가 0 이하이면 빈 칸과 같다. 값이 없고 모름이다.
+- 일반 공격의 피해량(`figure:attack:TID_STAT_DAMAGE`)은 한 발이고 연사 구간이 없으며 `AttackPattern`·`PercentDamage` 가 빈 스킬만 근거가 덮는다. 그 밖의 스킬은 값을 내되 모름이다.
+- 단계 낱말(이동 속도, 재장전, 사정거리)은 단계 번호와 자리마다 근거를 둔다. 단계 번호는 값이 넘어선 기준(`client_globals` 의 `*_CLASSES`)의 수다. 자리는 둘이다: `baseline` 은 값이 기준 가운데 하나와 똑같다, `between` 은 기준 사이나 바깥이다. 한 단계의 두 자리를 모두 적는다(근거가 비어도). 기준과 같은 값의 화면은 그 단계의 사이 값을, 사이 값의 화면은 기준과 같은 값을 덮지 않는다.
 
 ## 4. 뜻 줄 (`meanings.json`)
 

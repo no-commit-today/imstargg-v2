@@ -266,7 +266,7 @@ def build(notes, documents, source, registered):
         "wordsWithoutEvidence": words_without_evidence(unknown),
         "screensToTake": screens_to_take(unknown, registered),
         "columnWords": column_words(notes),
-        "unknownPlaceholders": [at(note, "expression", "computed", "reason") for note in unknown],
+        "unknownPlaceholders": [at(note, "expression", "computed", "words", "reason") for note in unknown],
         "valuePairs": [at(note, "placeholder", "expression", "computed") for note in of_type(notes, "valuePair")],
         "meanings": meanings(notes, source.meanings, full),
         "manualValues": manual_values(notes, source.manual_values, full),

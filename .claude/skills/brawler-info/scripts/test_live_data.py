@@ -19,7 +19,7 @@ from tables import brawler_id
 
 VERSION, OLD_VERSION = "70.648", "69.230"
 COMMIT = "437af4bf141583719a77f4fc83d8763154191484"
-GUS, RUFFS, LOU = 16000061, 16000044, 16000041
+GUS, RUFFS, LOU, COSMO = 16000061, 16000044, 16000041, 16000109
 BUFFY_TYPES = {"GADGET", "STAR_POWER", "HYPER_CHARGE"}
 GADGET_DAMAGE = "card.accessory.skill.damage.scaletolevel"
 # Gadgets whose description computes the damage of the gadget skill without a screen, in the base state.
@@ -57,6 +57,8 @@ def setUpModule():
                    BUFFY_TYPES, {}),
         Registered(RUFFS, {"ko": "러프스", "en": "RUFFS"}, [23000347, 23000402], [23000345, 23000346], 23000860, set(),
                    {}),
+        # The attack skill of Cosmo writes Damage 0; its damage is in a component of the projectile.
+        Registered(COSMO, {}, [], [], None, set(), {}),
         *(Registered(brawler_id(source.tables.table("characters").row(target_row(item_id, source.tables)
                                                                           .get("Target"))),
                      {}, [item_id], [], None, set(), {}) for item_id in COMPUTED if item_id != 23000514)]
@@ -99,6 +101,19 @@ def value_at(document, target, part):
     for key in part.split("."):
         node = node[key]
     return node["ko"] if isinstance(node, dict) else node
+
+
+def numbers(node, path=""):
+    """(path, number) of every number in a document, the outer keys left out."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if path or key not in ("brawlStarsId", "documentVersion", "level"):
+                yield from numbers(value, f"{path}.{key}" if path else key)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from numbers(value, f"{path}[{index}]")
+    elif isinstance(node, (int, float)) and not isinstance(node, bool) and not path.endswith("brawlStarsId"):
+        yield path, node
 
 
 def detail_of(registered):
@@ -178,6 +193,14 @@ class LiveDataTest(unittest.TestCase):
         self.assertEqual([line["name"]["ko"] for line in lines], ["피해량", "치유량", "재장전 속도", "사정거리"])
         self.assertEqual([line["value"]["ko"] if isinstance(line["value"], dict) else line["value"] for line in lines],
                          [2160, 1600, "보통", "초장거리"])
+
+    def test_a_figure_the_game_writes_as_0_stays_null_and_no_document_has_a_number_of_0_or_less(self):
+        """게임 데이터가 0 으로 적은 수치는 null 이고, 어느 문서에도 0 이하인 수가 없다"""
+        damage = next(line for line in document_of(COSMO)["attack"]["figures"] if line["name"]["en"] == "Damage")
+        self.assertIsNone(damage["value"])
+        found = {brawler: [(path, value) for path, value in numbers(document_of(brawler)) if value <= 0]
+                 for brawler in data["built"]}
+        self.assertEqual({brawler: entries for brawler, entries in found.items() if entries}, {})
 
     def test_the_document_of_ruffs_has_no_buffy(self):
         """러프스 문서에는 buffy 가 없다"""

@@ -178,6 +178,17 @@ class ExpressionTest(unittest.TestCase):
         self.assertEqual(outcome.basis, "unknown")
         self.assertIsNone(evaluate("areaeffect[Nothing].damage", self.card, None, self.tables, words).value)
 
+    def test_a_rule_whose_evidence_is_not_a_list_of_ids_stops_the_load(self):
+        """낱말 규칙의 근거가 id 의 목록이 아니면 받지 않는다"""
+        for key in RULES:
+            for evidence in ({"base": [], "buffy": []}, "s", None, [1], [["s"]]):
+                with self.subTest(key=key, evidence=evidence):
+                    rules = copy.deepcopy(RULES)
+                    rules[key][0]["evidence"] = evidence
+                    with self.assertRaises(ValueError) as caught:
+                        Words(rules)
+                    self.assertIn("evidence", str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

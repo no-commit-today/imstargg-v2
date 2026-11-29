@@ -41,7 +41,8 @@ def base_tables():
                   {"Name": "Cat_abi", "Target": "Cat", "MetaType": "2", "Skill": "Cat_Attack", "TID": "TID_CAT_ABI"},
                   {"Name": "Cat_ulti", "Target": "Cat", "MetaType": "3", "Skill": "Cat_Super", "TID": "TID_CAT_ULTI"}],
         "skills": [{"Name": "Dog_Attack", "Damage": "1000", "NumBulletsInOneAttack": "1", "ActiveTime": "100",
-                    "MsBetweenAttacks": "500", "RechargeTime": "1600", "CastingRange": "27", "Projectiles": ""},
+                    "MsBetweenAttacks": "500", "RechargeTime": "1600", "CastingRange": "27", "Projectiles": "",
+                    "AttackPattern": "", "PercentDamage": ""},
                    {"Name": "Dog_Super", "Damage": ""}, {"Name": "Cat_Attack", "Damage": "800"},
                    {"Name": "Cat_Super", "Damage": ""}],
         "accessories": [{"Name": "Dog_Cover", "Cooldown": "320"}, {"Name": "Dog_Cover_Buffy", "Cooldown": "400"}],
@@ -63,8 +64,8 @@ def base_texts():
     return {"texts": english, "kr": {tid: f"{text} (ko)" for tid, text in english.items()}}
 
 
-def screen(id, target, part, value, version=VERSION):
-    return {"id": id, "date": "2026-11-28", "gameVersion": version, "target": target, "buffy": False, "part": part,
+def screen(id, target, part, value, version=VERSION, buffy=False):
+    return {"id": id, "date": "2026-11-28", "gameVersion": version, "target": target, "buffy": buffy, "part": part,
             "value": value, "note": "시험용 기록"}
 
 
@@ -310,7 +311,8 @@ class CollectTest(unittest.TestCase):
         edits = [("words.json", lambda files: files["words.json"]["roots"][0]["evidence"].append("gone")),
                  ("figures.json", lambda files: files["figures.json"]["health"]["evidence"]["buffy"].append("gone")),
                  ("figures.json", lambda files: files["figures.json"].update(
-                     {"class:movementSpeed": {"classes": {"2": {"evidence": {"base": ["gone"], "buffy": []}}}}})),
+                     {"class:movementSpeed": {"classes": {"2": {"baseline": {"evidence": {"base": ["gone"], "buffy": []}},
+                                                                "between": {"evidence": {"base": [], "buffy": []}}}}}})),
                  ("meanings.json", lambda files: files["meanings.json"].append(line)),
                  ("manual-values.json", lambda files: files["manual-values.json"].append(line))]
         for number, (name, edit) in enumerate(edits):
@@ -322,6 +324,78 @@ class CollectTest(unittest.TestCase):
                 self.assertIn(name, stderr)
                 self.assertIn("gone", stderr)
                 self.assertFalse(self.out.exists())
+
+    def test_evidence_of_another_shape_state_or_place_ends_with_2(self):
+        """근거의 꼴이 틀렸거나, 근거 화면의 상태(기본·버피)나 대상·자리가 그 규칙·줄과 다르면 2 로 끝난다"""
+        meaning = {"target": DOG_UNIQUE, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
+                   "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30, "evidence": ["dog-bite-now"]}
+        manual = {"target": DOG_UNIQUE, "buffy": False, "part": "description.VALUE1", "value": 30,
+                  "gameVersion": VERSION, "template": STAR_SENTENCE, "column": None, "evidence": ["dog-bite-now"]}
+
+        def with_records(edit):
+            def edited(files):
+                files["screens.json"] += [screen("dog-bite-now", DOG_UNIQUE, "description.VALUE1", 30),
+                                          screen("dog-health-buffy", DOG, "health", 6000, buffy=True),
+                                          screen("dog-bite-buffy", DOG_UNIQUE, "description.VALUE1", 30, buffy=True)]
+                edit(files)
+            return edited
+        cases = [
+            ("shape", "words.json", "card", lambda files: files["words.json"]["roots"][0].update(
+                evidence={"base": [], "buffy": []})),
+            ("state", "figures.json", "dog-health-buffy",
+             lambda files: files["figures.json"]["health"]["evidence"]["base"].append("dog-health-buffy")),
+            ("state", "meanings.json", "dog-bite-buffy",
+             lambda files: files["meanings.json"].append({**meaning, "evidence": ["dog-bite-buffy"]})),
+            ("state", "manual-values.json", "dog-bite-buffy",
+             lambda files: files["manual-values.json"].append({**manual, "evidence": ["dog-bite-buffy"]})),
+            ("place", "words.json", "dog-health",
+             lambda files: files["words.json"]["roots"][0]["evidence"].append("dog-health")),
+            ("place", "words.json", "dog-cover-cooldown",
+             lambda files: files["words.json"]["aliases"][0]["evidence"].append("dog-cover-cooldown")),
+            ("place", "figures.json", "dog-cover",
+             lambda files: files["figures.json"]["health"]["evidence"]["base"].append("dog-cover")),
+            ("place", "meanings.json", "dog-health",
+             lambda files: files["meanings.json"].append({**meaning, "evidence": ["dog-health"]})),
+            ("place", "manual-values.json", "dog-cover-cooldown",
+             lambda files: files["manual-values.json"].append({**manual, "evidence": ["dog-cover-cooldown"]})),
+        ]
+        for number, (case, name, named, edit) in enumerate(cases):
+            with self.subTest(case, name=name, number=number):
+                self.write_references(with_records(edit))
+                code, stdout, stderr = self.run_collect()
+                self.assertEqual((code, stdout), (2, ""))
+                self.assertEqual(len(stderr.splitlines()), 1)
+                self.assertIn(name, stderr)
+                self.assertIn(named, stderr)
+                self.assertNotIn("Traceback", stderr)
+                self.assertFalse(self.out.exists())
+
+    def test_evidence_whose_target_is_in_no_document_of_the_run_is_not_compared_with_a_place(self):
+        """근거 화면의 대상이 이번에 만든 문서에 없으면 그 근거는 자리와 견주지 않는다"""
+        self.write_references(lambda files: files["words.json"]["roots"][0]["evidence"].append("dog-health"))
+        code, _, stderr = self.run_collect(brawler_ids=[CAT])
+        self.assertEqual((code, stderr), (0, ""))
+        self.assertEqual(self.run_collect()[0], 2)
+
+    def test_a_meaning_line_of_an_attack_card_cites_a_record_of_the_attack_description_of_the_brawler(self):
+        """일반 공격 카드의 뜻 줄은 브롤러의 attack.description 자리의 화면 기록을 든다"""
+        line = {"target": 23000000, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
+                "template": "Barks <VALUE1> times.", "gameVersion": VERSION, "value": 2, "evidence": ["dog-bark"]}
+        for part, target, code in [("attack.description.VALUE1", DOG, 0), ("description.VALUE1", 23000000, 2)]:
+            with self.subTest(part):
+                self.write_references(lambda files: (files["screens.json"].append(
+                    screen("dog-bark", target, part, 2)), files["meanings.json"].append(line)))
+                self.assertEqual(self.run_collect()[0], code)
+
+    def test_the_committed_meanings_and_manual_values_cite_records_of_their_state_and_place(self):
+        """화면 기록의 상태·대상·자리가 맞는 줄은 통과한다"""
+        meaning = {"target": DOG_UNIQUE, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
+                   "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30, "evidence": ["dog-bite-now"]}
+        self.write_references(lambda files: (files["screens.json"].append(
+            screen("dog-bite-now", DOG_UNIQUE, "description.VALUE1", 30)), files["meanings.json"].append(meaning)))
+        code, _, stderr = self.run_collect()
+        self.assertEqual((code, stderr), (0, ""))
+        self.assertEqual(self.read("documents/16000000.json")["starPowers"][0]["description"]["values"]["VALUE1"], 30)
 
     def test_a_broken_rule_file_ends_with_2(self):
         """규칙 파일이 깨져 읽지 못하면 2 로 끝난다"""

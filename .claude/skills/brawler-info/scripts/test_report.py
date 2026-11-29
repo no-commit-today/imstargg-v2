@@ -130,7 +130,8 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(built["columnWords"], [{"table": "accessories", "word": "cooldown", "count": 2}])
         self.assertEqual(built["unknownPlaceholders"], [
             {"target": CAT_GADGET, "part": "description.card.accessory.cooldown",
-             "expression": "card.accessory.cooldown", "computed": 16, "reason": "No evidence"}])
+             "expression": "card.accessory.cooldown", "computed": 16, "words": [CARD, ACCESSORY, COOLDOWN],
+             "reason": "No evidence"}])
         self.assertEqual(built["valuePairs"], [{"target": DOG_STAR, "part": "description.VALUE1",
                                                 "placeholder": "VALUE1", "expression": "buddy.value", "computed": 45}])
         self.assertEqual(built["meanings"]["changed"], [

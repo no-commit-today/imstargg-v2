@@ -282,11 +282,13 @@ class Builder:
         else:
             outcome = evaluate(expression, at.card, at.buddy, source.tables, source.words)
         value = shown(outcome)
-        self.note("basis", at.target, part, of="placeholder", type=at.type, basis=outcome.basis, rule=None)
+        words = [{"table": use.table, "word": use.word, "type": use.type, "evidence": bool(use.evidence)}
+                 for use in outcome.words]
+        self.note("basis", at.target, part, of="placeholder", type=at.type, basis=outcome.basis, rule=None,
+                  words=words)
         if value is None:
             self.note("unknownPlaceholder", at.target, part, expression=expression, computed=outcome.value,
-                      words=[{"table": use.table, "word": use.word, "type": use.type, "evidence": bool(use.evidence)}
-                             for use in outcome.words], reason=outcome.reason)
+                      words=words, reason=outcome.reason)
         else:
             for use in outcome.words:
                 if use.type == "column":
@@ -301,7 +303,7 @@ class Builder:
             resolved = self.manual(at.target, part) or resolved
         value = shown(resolved) if resolved is not None else None
         self.note("basis", at.target, part, of="placeholder", type=at.type,
-                  basis=resolved.basis if resolved is not None else "unknown", rule=None)
+                  basis=resolved.basis if resolved is not None else "unknown", rule=None, words=[])
         if value is None:
             self.note("unknownPlaceholder", at.target, part, expression=None,
                       computed=resolved.value if resolved is not None else None, words=[],
@@ -331,7 +333,8 @@ class Builder:
         manual = self.manual(target, part, value)
         if manual is not None:
             value = figures.Value(manual.value, manual.basis, None)
-        self.note("basis", target, part, of="figure", type=type_, basis=value.basis, rule=value.rule)
+        self.note("basis", target, part, of="figure", type=type_, basis=value.basis, rule=value.rule,
+                  **{"class": value.class_}, position=value.position)
         return self.place(target, part, shown(value))
 
     def manual(self, target, part, rule_value=None):

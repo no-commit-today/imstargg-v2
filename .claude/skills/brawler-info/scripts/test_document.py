@@ -49,7 +49,8 @@ def base_tables():
                   {"Name": "Cat_Cover", "Target": "Cat", "MetaType": "5", "Skill": "Dog_Cover",
                    "TID": "TID_CAT_COVER"}],
         "skills": [{"Name": "Dog_Attack", "Damage": "1000", "NumBulletsInOneAttack": "1", "ActiveTime": "100",
-                    "MsBetweenAttacks": "500", "RechargeTime": "1600", "CastingRange": "27", "Projectiles": ""},
+                    "MsBetweenAttacks": "500", "RechargeTime": "1600", "CastingRange": "27", "Projectiles": "",
+                    "AttackPattern": "", "PercentDamage": ""},
                    {"Name": "Dog_Super", "Damage": "", "Projectiles": "Dog_Bubble"}],
         "projectiles_logic": [{"Name": "Dog_Bubble", "ConsumableShield": "2600"}],
         "accessories": [{"Name": "Dog_Cover", "Cooldown": "320"}, {"Name": "Dog_Cover_Buffy", "Cooldown": "400"}],
@@ -169,7 +170,14 @@ class BuildTest(unittest.TestCase):
             document.Note("renamedItem", GADGET, "name", {"registered": "Hide Away", "game": "TAKE COVER"})])
         self.assertIn(document.Note("basis", DOG, "attack.figures.TID_STAT_DAMAGE",
                                     {"of": "figure", "type": "attack", "basis": "computed",
-                                     "rule": "figure:attack:TID_STAT_DAMAGE"}), notes)
+                                     "rule": "figure:attack:TID_STAT_DAMAGE", "class": None, "position": None}),
+                      notes)
+        self.assertIn(document.Note("basis", GADGET, "description.card.value1", {
+            "of": "placeholder", "type": "gadget", "basis": "computed", "rule": None,
+            "words": [{"table": None, "word": "card", "type": "root", "evidence": True},
+                      {"table": "cards", "word": "value1", "type": "alias", "evidence": True}]}), notes)
+        self.assertIn(document.Note("basis", STAR_POWER, "description.VALUE1", {
+            "of": "placeholder", "type": "starPower", "basis": "unknown", "rule": None, "words": []}), notes)
 
     def test_a_placeholder_is_one_value_whatever_order_the_languages_write_it_in(self):
         """빈칸은 언어가 달라도 같은 표기의 값 하나를 본다"""
@@ -310,7 +318,8 @@ class BuildTest(unittest.TestCase):
             "screenStale", GADGET, "cooldown", {"screen": "old", "seen": 15, "document": 16})])
 
     def test_a_word_record_is_compared_with_the_korean_word_of_the_document(self):
-        rules = {**RULES, "class:movementSpeed": {"classes": {"2": {"evidence": {"base": ["s"], "buffy": []}}}}}
+        rules = {**RULES, "class:movementSpeed": {"classes": {"2": {
+            "baseline": {"evidence": {"base": [], "buffy": []}}, "between": {"evidence": {"base": ["s"], "buffy": []}}}}}}
 
         def edit(rows):
             rows["client_globals"] = [{"Name": "MOVEMENT_SPEED_CLASSES", "NumberArray": ["600", "665", "750"]}]
@@ -322,6 +331,9 @@ class BuildTest(unittest.TestCase):
         built, notes = self.build(edit=edit, edit_texts=edit_texts, figure_rules=FigureRules(rules), screens=screens)
         self.assertEqual(built["movementSpeed"], {"ko": "보통", "en": "NORMAL"})
         self.assertEqual([note for note in notes if note.type.startswith("screen")], [])
+        self.assertIn(document.Note("basis", DOG, "movementSpeed", {
+            "of": "figure", "type": "brawler", "basis": "computed", "rule": "class:movementSpeed", "class": 2,
+            "position": "between"}), notes)
 
     def test_a_manual_figure_line_the_card_lacks_comes_after_its_lines_and_before_recharge(self):
         """카드에 없는 수치 줄의 수동 값은 카드의 줄 뒤, 재장전 속도 줄 앞에 들어간다"""
@@ -370,7 +382,8 @@ class BuildTest(unittest.TestCase):
         built, notes = self.build(figure_rules=rules)
         self.assertIsNone(built["hyperCharge"]["damagePercent"])
         self.assertIn(document.Note("basis", HYPER_CHARGE, "damagePercent", {
-            "of": "figure", "type": "hyperCharge", "basis": "unknown", "rule": "damagePercent"}), notes)
+            "of": "figure", "type": "hyperCharge", "basis": "unknown", "rule": "damagePercent", "class": None,
+            "position": None}), notes)
 
     def test_a_meaning_with_a_word_without_evidence_is_null_and_a_changed_value_is_followed(self):
         """근거 없는 낱말이 든 뜻 줄의 값은 null 이고, 식의 값이 바뀐 뜻 줄은 새 값을 따른다"""

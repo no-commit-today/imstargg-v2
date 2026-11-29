@@ -55,14 +55,34 @@ def read_rules(references):
     return rules
 
 
-def check_evidence(references, screens):
-    """The evidence ids of the four rule files that no screen record has. The files are walked as written, since the
-    loaded rules need not keep the shape of their evidence; the loaders have already read them without error."""
+def check_evidence(references, rules):
+    """The evidence ids of the four rule files that no screen record has, and the cited records of another state than
+    the evidence is written for. The files are walked as written for the ids, since the loaded rules need not keep
+    the shape of their evidence; the loaders have already read them without error."""
+    screens = rules["screens.json"]
     reasons = []
     for name in RULE_FILES:
         with open(references / name, encoding="utf-8") as file:
             written = json.load(file)
         reasons += [f"{name}: 근거 id {id} 가 screens.json 에 없다" for id in evidence.check(written, screens)]
+    reasons += evidence.state_mismatches(rules["figures.json"], rules["meanings.json"], rules["manual-values.json"],
+                                         screens)
+    if reasons:
+        raise Stop(2, *reasons)
+
+
+def check_places(rules, tables_):
+    """The records a meaning line or manual value cites that are not of the place the line fills."""
+    reasons = evidence.place_mismatches(rules["meanings.json"], rules["manual-values.json"], rules["screens.json"],
+                                        tables_)
+    if reasons:
+        raise Stop(2, *reasons)
+
+
+def check_rule_use(rules, notes, documents):
+    """The records a word rule or figure rule cites whose place, in a document of this run, did not use that rule."""
+    reasons = evidence.unused_evidence(rules["words.json"], rules["figures.json"], notes,
+                                       report.document_targets(documents), rules["screens.json"])
     if reasons:
         raise Stop(2, *reasons)
 
@@ -107,7 +127,7 @@ def collect(version, commit, data, references, brawler_ids, fetch):
         raise Stop(2, f"데이터 폴더가 없다: {data}. 받는 명령: python3 get_data.py --version {version} "
                       f"--commit {commit}")
     rules = read_rules(references)
-    check_evidence(references, rules["screens.json"])
+    check_evidence(references, rules)
     try:
         brawlers = registered_brawlers.load(fetch)
     except RegisteredUnavailable as error:
@@ -115,12 +135,14 @@ def collect(version, commit, data, references, brawler_ids, fetch):
     selected = chosen(brawlers, brawler_ids)
     try:
         source = read_source(version, commit, data, rules)
+        check_places(rules, source.tables)
         documents, notes = [], []
         for brawler in selected:
             built, found = build(brawler, source)
             notes += found
             if built is not None:
                 documents.append(built)
+        check_rule_use(rules, notes, documents)
         built_report = report.build(notes, documents, source, brawlers)
     except (MissingTable, MissingColumn, MissingRow) as error:
         raise Stop(2, str(error)) from error

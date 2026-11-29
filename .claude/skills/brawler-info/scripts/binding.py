@@ -6,12 +6,14 @@ import json
 from typing import NamedTuple
 
 from expression import evaluate
-from tables import BRAWLER_ID_BASE, CARD_ID_BASE, card_id
+from tables import BRAWLER_ID_BASE, CARD_ID_BASE, brawler_id, card_id
 
 # The tables whose rows a card names in its cells, followed step by step; characters rows are not followed.
 LINKED_TABLES = ("accessories", "skills", "projectiles_logic", "area_effects_logic", "status_effects_logic",
                  "traits", "buddies", "items_logic", "components_logic")
 SOURCE_META_TYPES = ("2", "3")
+# MetaType of an attack or super card -> the sentence part of the brawler its description fills.
+SKILL_SENTENCE_PARTS = {"2": "attack.description", "3": "super.description"}
 DESCRIPTION_SUFFIX = "_DESC"
 
 
@@ -106,6 +108,17 @@ def target_row(target, tables):
     else:
         raise ValueError(f"Target {target} is neither an item id nor a brawler id")
     return table.rows[index] if index < len(table.rows) else None
+
+
+def meaning_place(entry, tables):
+    """The target and part a meaning line fills: of the brawler for an attack or super card, else of the item."""
+    card = target_row(entry["target"], tables) if entry["target"] >= CARD_ID_BASE else None
+    if card is not None and card.get("MetaType") in SKILL_SENTENCE_PARTS:
+        brawler = tables.table("characters").row(card.get("Target"))
+        if brawler is not None:
+            return brawler_id(brawler), f"{SKILL_SENTENCE_PARTS[card.get('MetaType')]}.{entry['placeholder']}"
+    sentence_part = "buffy.description" if entry["buffy"] else "description"
+    return entry["target"], f"{sentence_part}.{entry['placeholder']}"
 
 
 def source_rows(target, row, tables):

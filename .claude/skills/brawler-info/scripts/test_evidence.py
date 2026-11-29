@@ -4,13 +4,34 @@ import unittest
 from pathlib import Path
 
 import evidence
+from document import Note
+from expression import Words
+from figures import FigureRules
 
 REFERENCES = Path(__file__).resolve().parent.parent / "references"
+GUS, GADGET = 16000061, 23000514
 
 
-def screen(id):
-    return {"id": id, "date": "2026-11-28", "gameVersion": "70.648", "target": 16000061, "buffy": False,
-            "part": "health", "value": 6600, "note": "시험용 기록"}
+def screen(id, target=GUS, part="health", buffy=False):
+    return {"id": id, "date": "2026-11-28", "gameVersion": "70.648", "target": target, "buffy": buffy,
+            "part": part, "value": 6600, "note": "시험용 기록"}
+
+
+def class_rule(class_, position, ids):
+    other = "between" if position == "baseline" else "baseline"
+    return {"classes": {str(class_): {position: {"evidence": {"base": ids, "buffy": []}},
+                                      other: {"evidence": {"base": [], "buffy": []}}}}}
+
+
+def figure_basis(target, part, rule, class_=None, position=None):
+    return Note("basis", target, part, {"of": "figure", "type": "brawler", "basis": "computed", "rule": rule,
+                                        "class": class_, "position": position})
+
+
+def placeholder_basis(target, part, *words):
+    return Note("basis", target, part, {"of": "placeholder", "type": "gadget", "basis": "computed", "rule": None,
+                                        "words": [{"table": table, "word": word, "type": type_, "evidence": True}
+                                                  for table, word, type_ in words]})
 
 
 class EvidenceTest(unittest.TestCase):
@@ -47,6 +68,54 @@ class EvidenceTest(unittest.TestCase):
                 self.assertTrue(list(evidence.evidence_ids(rules)))
                 self.assertEqual(evidence.check(rules, screens), [])
         self.assertEqual(len(screens), 22)
+
+
+    def test_a_cited_record_of_the_other_state_is_a_reason(self):
+        """base 에 적힌 기록은 기본 상태, buffy 에 적힌 기록은 버피 상태여야 하고, 줄은 그 줄의 상태의 기록을 든다"""
+        screens = {"base": screen("base"), "buffy": screen("buffy", buffy=True),
+                   "none": {**screen("none"), "buffy": None}}
+        rules = FigureRules({"health": {"evidence": {"base": ["base", "buffy", "none", "gone"], "buffy": ["buffy"]}},
+                             "cooldown:skill": {"evidence": {"base": [], "buffy": ["base"]}}})
+        line = {"target": GADGET, "buffy": True, "part": "buffy.cooldown", "placeholder": "VALUE1",
+                "evidence": ["buffy", "base"]}
+        reasons = evidence.state_mismatches(rules, [line], [{**line, "buffy": False}], screens)
+        self.assertEqual(len(reasons), 5)
+        self.assertEqual([[id for id in ("base", "buffy", "none") if f"근거 {id} " in reason] for reason in reasons],
+                         [["buffy"], ["none"], ["base"], ["base"], ["buffy"]])
+        self.assertTrue(reasons[0].startswith("figures.json: 규칙 health 의 base 근거 buffy "))
+        self.assertTrue(reasons[3].startswith("meanings.json: "))
+        self.assertTrue(reasons[4].startswith("manual-values.json: "))
+
+    def test_a_rule_whose_record_is_of_a_place_that_did_not_use_it_is_a_reason(self):
+        """규칙이 든 기록의 자리가 그 규칙(단계 규칙은 단계 번호와 자리까지)을 쓰지 않았으면 이유가 된다"""
+        screens = {"speed": screen("speed", part="movementSpeed"), "damage": screen("damage", GADGET, "description.x"),
+                   "value": screen("value", GADGET, "description.VALUE1"), "away": screen("away", 16000001)}
+        notes = [figure_basis(GUS, "movementSpeed", "class:movementSpeed", 2, "baseline"),
+                 placeholder_basis(GADGET, "description.x", (None, "card", "root"), ("cards", "accessory", "hop")),
+                 placeholder_basis(GADGET, "description.VALUE1")]
+        targets = {GUS, GADGET}
+        words = Words({"roots": [{"word": "card", "row": "card", "evidence": ["damage", "value", "away"]}],
+                       "hops": [{"table": "cards", "word": "accessory", "column": "Skill", "to": "accessories",
+                                 "evidence": ["damage"]},
+                                {"table": "buddies", "word": "accessory", "column": "Accessory", "to": "accessories",
+                                 "evidence": ["damage"]}],
+                       "conversions": [{"word": "ticksasseconds", "operation": "divide", "by": 20,
+                                        "evidence": ["speed"]}]})
+        for figure_rules, expected in [
+                ({"class:movementSpeed": class_rule(2, "baseline", ["speed"])}, []),
+                ({"class:movementSpeed": class_rule(2, "between", ["speed"])}, ["class:movementSpeed 2 between"]),
+                ({"class:movementSpeed": class_rule(3, "baseline", ["speed"])}, ["class:movementSpeed 3 baseline"]),
+                ({"health": {"evidence": {"base": ["speed"], "buffy": []}}}, ["health"])]:
+            with self.subTest(figure_rules):
+                reasons = evidence.unused_evidence(words, FigureRules(figure_rules), notes, targets, screens)
+                self.assertEqual(reasons[:3], [
+                    "words.json: 규칙 roots card 의 근거 value 는 그 규칙을 쓴 자리의 화면 기록이 아니다 "
+                    "(23000514 description.VALUE1)",
+                    "words.json: 규칙 hops buddies.accessory 의 근거 damage 는 그 규칙을 쓴 자리의 화면 기록이 아니다 "
+                    "(23000514 description.x)",
+                    "words.json: 규칙 conversions ticksasseconds 의 근거 speed 는 그 규칙을 쓴 자리의 화면 기록이 아니다 "
+                    "(16000061 movementSpeed)"])
+                self.assertEqual([reason.split("규칙 ")[1].split(" 의 근거")[0] for reason in reasons[3:]], expected)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,10 @@
   "speedPercent": {"evidence": {"base": ["ruffs-hypercharge-speed"], "buffy": ["gus-hypercharge-speed"]}},
   "damagePercent": {"evidence": {"base": ["ruffs-hypercharge-damage"], "buffy": ["gus-hypercharge-damage"]}},
   "shieldPercent": {"evidence": {"base": ["ruffs-hypercharge-shield"], "buffy": ["gus-hypercharge-shield"]}},
-  "class:movementSpeed": {"classes": {"2": {"evidence": {"base": ["gus-movement-speed"], "buffy": []}}}},
-  "class:recharge": {"classes": {"2": {"evidence": {"base": ["gus-attack-recharge"], "buffy": []}}}},
-  "class:castingRange": {"classes": {"3": {"evidence": {"base": ["gus-attack-range"], "buffy": []}}}}
+  "class:movementSpeed": {"classes": {"2": {"baseline": {"evidence": {"base": ["gus-movement-speed"], "buffy": []}},
+                                             "between": {"evidence": {"base": [], "buffy": []}}}}},
+  "class:recharge": {"classes": {"2": {"baseline": {"evidence": {"base": ["gus-attack-recharge"], "buffy": []}},
+                                        "between": {"evidence": {"base": [], "buffy": []}}}}},
+  "class:castingRange": {"classes": {"3": {"baseline": {"evidence": {"base": [], "buffy": []}},
+                                            "between": {"evidence": {"base": ["gus-attack-range"], "buffy": []}}}}}
 }
