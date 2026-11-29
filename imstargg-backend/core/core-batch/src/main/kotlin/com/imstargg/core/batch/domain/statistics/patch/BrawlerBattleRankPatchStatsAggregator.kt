@@ -1,5 +1,6 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
+import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
 import com.imstargg.core.batch.domain.statistics.StatsBotBattlePolicy
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.enums.BattleEventModeResultType
@@ -20,7 +21,7 @@ import com.imstargg.core.enums.StatsTierRange
  *   1 미만이면 세지 않는다. 패치 통계 테이블에는 합이 0 인 줄을 두지 않으므로,
  *   순위가 1 미만인 전투만 있는 키는 값이 모두 0 인 줄을 내지 않는다
  * - **티어 구간**: 각 플레이어 본인의 트로피 기준으로 결정
- * - **봇 로비**: 봇 로비 판정에 걸린 전투([StatsBotBattlePolicy])는 전투 단위로 건너뛴다. 티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다
+ * - **봇 로비**(시작일 앞): 봇 로비 판정에 걸린 전투([StatsBotBattlePolicy])는 전투 단위로 건너뛴다. 티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다
  * - **모드**: 솔로·듀오·트리오 쇼다운 유형의 팀 구성인 전투만 집계한다. 모드를 거르지 않던 이전 수집기가 쓴 원본에는
  *   20인 솔로 쇼다운(75)·10팀 듀오 쇼다운(86)이 섞여 있다. 모드 75 는 순위가 1~20 이라 순위 분포(최대 10위)에 담을 수 없고,
  *   순위 10 을 넘는 전투만 빼면 상위 10등만 남아 그 이벤트의 순위 분포가 틀린 값이 되므로 모드 단위로 건너뛴다.
@@ -30,23 +31,41 @@ class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBatt
 
     override fun aggregate(battle: StatsRankBattle) {
         if (StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) == null) return
-        if (StatsBotBattlePolicy.isBotLobby(battle)) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
 
-        for (team in battle.playerTeams()) {
-            for (player in team) {
-                val tierRanges = StatsTierRange.resolveAll(battleType, player.brawler.trophies)
-                for (tierRange in tierRanges) {
-                    val key =
-                        BrawlerEventBattleStatsKey(
-                            tierRange = tierRange,
-                            eventBrawlStarsId = battle.eventBrawlStarsId,
-                            brawlerBrawlStarsId = player.brawler.brawlStarsId,
-                        )
-                    require(battle.battleRank <= MAX_RANK) { "rank(${battle.battleRank})는 최대 $MAX_RANK 이어야 합니다." }
-                    if (battle.battleRank < 1) continue
-                    rankCounts.getOrPut(key) { LongArray(MAX_RANK) }[battle.battleRank - 1]++
-                }
+        if (battle.battleDate < StatsEventModeType.RANK_LOBBY_START_DATE) {
+            if (StatsBotBattlePolicy.isBotLobby(battle)) return
+            for (team in battle.playerTeams()) {
+                countTeam(battle, battleType, team, battle.battleRank)
+            }
+        } else {
+            if (!StatsBotBattlePolicy.appliesTo(battle)) return
+            if (StatsBotBattlePolicy.isBotLobby(battle) || StatsBotBattlePolicy.hasDefaultNamePlayer(battle)) return
+            if (!battle.rankMatchesTeamIndex()) return
+            battle.teams.forEachIndexed { teamIdx, team ->
+                countTeam(battle, battleType, team, teamIdx + 1)
+            }
+        }
+    }
+
+    /** [team] 의 모든 슬롯을 [rank] 위로, 슬롯 본인의 트로피가 드는 티어 구간마다 센다. */
+    private fun countTeam(
+        battle: StatsRankBattle,
+        battleType: BattleType,
+        team: List<StatsBattleTeamPlayer>,
+        rank: Int,
+    ) {
+        for (player in team) {
+            for (tierRange in StatsTierRange.resolveAll(battleType, player.brawler.trophies)) {
+                val key =
+                    BrawlerEventBattleStatsKey(
+                        tierRange = tierRange,
+                        eventBrawlStarsId = battle.eventBrawlStarsId,
+                        brawlerBrawlStarsId = player.brawler.brawlStarsId,
+                    )
+                require(rank <= MAX_RANK) { "rank($rank)는 최대 $MAX_RANK 이어야 합니다." }
+                if (rank < 1) continue
+                rankCounts.getOrPut(key) { LongArray(MAX_RANK) }[rank - 1]++
             }
         }
     }
