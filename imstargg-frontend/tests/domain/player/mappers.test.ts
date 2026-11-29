@@ -121,6 +121,38 @@ describe("toPlayerBrawler 버피 상태 이미지", () => {
     expect(pb.hyperCharge?.item.imageUrl).toBe(`${BASE}/hypercharge/buffy/5.webp`);
   });
 
+  it("가젯과 하이퍼차지 버피만 가지면 스타파워는 지금 그림으로 남는다", () => {
+    const pb = toPlayerBrawler(
+      brawler({
+        buffies: buffies({ gadget: true, hyperCharge: true, starPower: false }),
+        gadgets: [gadget(1, true)],
+        starPowers: [
+          {
+            item: {
+              id: 3,
+              name: { ko: "스타파워" },
+              imageUrl: `${BASE}/starpower/3.webp`,
+              buffyStateImageUrl: `${BASE}/starpower/buffy/3.webp`,
+            },
+            owned: true,
+          },
+        ],
+        hyperCharge: {
+          item: {
+            id: 5,
+            name: { ko: "하이퍼차지" },
+            imageUrl: `${BASE}/hypercharge/5.webp`,
+            buffyStateImageUrl: `${BASE}/hypercharge/buffy/5.webp`,
+          },
+          owned: true,
+        },
+      }),
+    );
+    expect(pb.gadgets[0].item.imageUrl).toBe(`${BASE}/gadget/buffy/1.webp`);
+    expect(pb.hyperCharge?.item.imageUrl).toBe(`${BASE}/hypercharge/buffy/5.webp`);
+    expect(pb.starPowers[0].item.imageUrl).toBe(`${BASE}/starpower/3.webp`);
+  });
+
   it("미보유 아이템도 바꾸고 보유 여부는 그대로다", () => {
     const pb = toPlayerBrawler(
       brawler({
