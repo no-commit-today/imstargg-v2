@@ -6,6 +6,7 @@ from pathlib import Path
 
 import environment
 import sc
+import scene
 
 VERSION, COMMIT = "70.648", "437af4bf141583719a77f4fc83d8763154191484"
 DATA = environment.data_dir(VERSION, COMMIT)
@@ -35,6 +36,18 @@ class LiveDataTest(unittest.TestCase):
             self.assertEqual(sc.check_expected(library, expected), [])
         ui = self.libraries()[0]
         self.assertEqual((ui.counts["banks"], ui.counts["matrices"], ui.counts["colors"]), (38, 2448338, 97249))
+
+    def test_placeholder_matrices(self):
+        ui, buddy = self.libraries()
+        expected = {(ui, "item_icon_no_states"): (1, 0, 0, 1, 0, 0),
+                    (ui, "star_power_icon_no_states"): (0.6992, 0, 0, 0.6992, 0, -3.0),
+                    (ui, "overcharge_icon_no_states"): (1, 0, 0, 1, 0.4, 6.65),
+                    (buddy, "buddy_gadget_icon"): (0.9824, 0, 0, 0.9824, -0.5, 0.5),
+                    (buddy, "buddy_starpower_icon"): (0.7051, 0, 0, 0.7051, -0.65, -1.7),
+                    (buddy, "buddy_hypercharge_icon"): (0.6367, 0, 0, 0.6367, -0.95, -0.95)}
+        for (library, export), matrix in expected.items():
+            for got, want in zip(scene.placeholder_matrix(library, export), matrix):
+                self.assertAlmostEqual(got, want, delta=1e-3)
 
 
 if __name__ == "__main__":
