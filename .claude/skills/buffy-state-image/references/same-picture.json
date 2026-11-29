@@ -1,1 +1,474 @@
-[]
+[
+  {
+    "itemId": 23000089,
+    "picture": "icon_sp_poco_1",
+    "currentSha256": "69485487e5828c4e12a9419ce1a3a2cc0344ba444ccc6312916b36fd978d0158",
+    "diff": 23.26238822189035,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000144,
+    "picture": "icon_sp_poco_2",
+    "currentSha256": "7ee9b854f6262170e478d3bb8e08f6b6517c14f34e88f79d68e1d3d76208833e",
+    "diff": 21.136697686887285,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000198,
+    "picture": "icon_sp_emz_1",
+    "currentSha256": "b5ef441e52c0318d2309eaa371c5252316ee6bce90d5fd5c58c1e03813a55c17",
+    "diff": 15.072418811274503,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000211,
+    "picture": "icon_sp_max_2",
+    "currentSha256": "ddf3603849ee4180ca04f427dcde1847f5c65eb0d0b52ea180a6e2e9a1fc4ed2",
+    "diff": 15.524536132812514,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000246,
+    "picture": "icon_item_ricochet_1",
+    "currentSha256": "3ed5f2107382b9acf412bebd7386fb2a8c68a93f338dec9382b83eb5d9f98500",
+    "diff": 13.3616974475337,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000254,
+    "picture": "icon_item_max_1",
+    "currentSha256": "77a8cdb0e3fd007ef75003068ffc9898ff2ad62bdaa3e01a7610255ab4a1153c",
+    "diff": 13.544845999923389,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000261,
+    "picture": "icon_item_frank_1",
+    "currentSha256": "5fc595cc4b23570518a86667ab6a0c9e59c9418df57ee5e1c5dfef435fd50cf6",
+    "diff": 14.347099513633564,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000264,
+    "picture": "icon_item_elprimo_1",
+    "currentSha256": "51f8f458d459de64caecfb2c39e18d88fa44a62f7f930ea390b2896a8ffceebb",
+    "diff": 12.801971555223645,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000265,
+    "picture": "icon_item_mortis_1",
+    "currentSha256": "4e9e59537798166bb33da73f17d81e2df4eb42f9dd6c64c46cf90f63d4278be6",
+    "diff": 12.777929926853538,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000267,
+    "picture": "icon_item_poco_1",
+    "currentSha256": "80068017cce505e0b3c8a2aabe5b6e0fba7ded10b57f0558bf6d513e5442a995",
+    "diff": 14.119070015701572,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000269,
+    "picture": "icon_item_spawner_1",
+    "currentSha256": "9f537d37006a280110e8af62c2a3d1e4de994d8620b8fa3bc0f44cf35941f7a0",
+    "diff": 13.715834434359682,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000274,
+    "picture": "icon_item_emz_1",
+    "currentSha256": "b7c9a47b2e672a29081b480f01e5a502c4d7a66f0aecb1960c1b35b200bf1a65",
+    "diff": 12.680686322380497,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000276,
+    "picture": "icon_item_leon_1",
+    "currentSha256": "9bbab4c419b39c3fd98472891d1ce9c8c6ad1870a6ce74acaeaa613fecfe7de1",
+    "diff": 13.514337517233455,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000310,
+    "picture": "icon_item_bull_2",
+    "currentSha256": "2ef2169610fbbd9d80470fe1b5a08376e8de0c3bc7df1abde75fe93d01c46de2",
+    "diff": 13.366775093826593,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000314,
+    "picture": "icon_item_nita_2",
+    "currentSha256": "8a3391ecd4449f981c5f4e780c3cd62207bdf301019c5f76e6e19c74a7faf816",
+    "diff": 12.883569814644616,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000319,
+    "picture": "icon_item_colt_2",
+    "currentSha256": "dac00591b63a58ced0e1a0b8fd5cd2e6fd60498a85821f8149737c4573773422",
+    "diff": 12.544494389552685,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000326,
+    "picture": "icon_item_lou_1",
+    "currentSha256": "a05809b616316e63c51f15ad302f931d80d1ef91ff6d16c697a9a972e2f604ec",
+    "diff": 13.39365258310353,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000338,
+    "picture": "icon_sp_edgar_1",
+    "currentSha256": "f84cfd0b1a9f93270514b82d3c731eead01e1b71c7dec276580b8df5535be88a",
+    "diff": 13.821924785539244,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000397,
+    "picture": "icon_sp_griff_1",
+    "currentSha256": "5588d810a976cac2df19e96e6093913953f94f5dda81c9efb945f62fa42e06fb",
+    "diff": 15.824147901348068,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000398,
+    "picture": "icon_sp_griff_2",
+    "currentSha256": "4891523d39e6b59825e1043faeaee236e4d7f0103dbf464849bf88d02707e9eb",
+    "diff": 13.192079551547206,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000408,
+    "picture": "icon_item_leon_2",
+    "currentSha256": "a49aeb7c4b50d5c3d3f7bf52cbe46b1f829e19b7fe165ebfd987ec4590e1ca02",
+    "diff": 12.912027037377463,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000485,
+    "picture": "icon_item_surge_2",
+    "currentSha256": "ad6a94f11add5da9e715177558f9184928f795ab8a0a29d40210ac37500f5eb4",
+    "diff": 13.373304898131128,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000487,
+    "picture": "icon_item_griff_2",
+    "currentSha256": "13661318253092ca220ad939782a1ec41ee8442e5d9981c5300a33a4c02600e4",
+    "diff": 14.146137551700324,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000488,
+    "picture": "icon_item_amber_2",
+    "currentSha256": "3875f0c099c4292a0640995c445ba87d60c907e0a9bd04bd574308e1962b2c4a",
+    "diff": 14.140816243489533,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000615,
+    "picture": "icon_overcharge_spike_1",
+    "currentSha256": "c1fdd01f5aad8dadbff5b2b6e5e7328a3ee58dfed549cb405869f144ced9f35e",
+    "diff": 16.460243614047187,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000616,
+    "picture": "icon_overcharge_bull_1",
+    "currentSha256": "f89e84607fd4d3be43efdfd7f03c9c13f43c30dede517da9236de43dd92b3b81",
+    "diff": 13.871902765012258,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000631,
+    "picture": "icon_overcharge_lou_1",
+    "currentSha256": "affe63d1247493f0d525c908bae359976e69b842e0355493735e64831d4e9c9e",
+    "diff": 15.932074094286163,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000632,
+    "picture": "icon_overcharge_colette_1",
+    "currentSha256": "3e1b44b23e16c3452e5e3462d968cd41384bf3ec519415e886e3f09794657006",
+    "diff": 15.525439213771453,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000650,
+    "picture": "icon_overcharge_crow_1",
+    "currentSha256": "0de341d6a58aa9d0b1285168afd353d65ecc28b45c4591cc72ffd6be7bb5d206",
+    "diff": 16.25231383080577,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000651,
+    "picture": "icon_overcharge_leon_1",
+    "currentSha256": "de8aea1d4192cefa611e7da66a80d77657591f03a1fe275ab2585a225da87e21",
+    "diff": 14.45479066138176,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000654,
+    "picture": "icon_overcharge_edgar_1",
+    "currentSha256": "093b93dc50da356ad0330d87be70877d7a9c00309665b2ae7f2f0c646e3b56f4",
+    "diff": 16.31682631548715,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000679,
+    "picture": "icon_overcharge_elprimo_1",
+    "currentSha256": "e76546f45c3379edb5e784de9f9eb609be8b061a42baf39f74e523d1851ed69d",
+    "diff": 17.170415182674677,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000683,
+    "picture": "icon_overcharge_bibi_1",
+    "currentSha256": "79f50ee894445cca9ec119f1c6d607305d71c081742abd29d0e12e62785776fa",
+    "diff": 15.69583764169732,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000686,
+    "picture": "icon_overcharge_nita_1",
+    "currentSha256": "8568ed237ba67877bd2aaa0c4ac6fd5d746cddca018e537395a9b0fadb7d45ff",
+    "diff": 29.66022063610606,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000688,
+    "picture": "icon_overcharge_brock_1",
+    "currentSha256": "154baf098334e974f6e5f0949e1ba4f0754b3043fa795872fb3960f3349bdbbf",
+    "diff": 25.318754787071136,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000689,
+    "picture": "icon_overcharge_max_1",
+    "currentSha256": "418f6aadaff1070454aed5d8c0db66dfd37b6246133f4d1955e65cdf828ad5c9",
+    "diff": 25.990325329350533,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000756,
+    "picture": "icon_overcharge_gale_1",
+    "currentSha256": "574fe2db1b262758ceba4391745a24e3ea2a97c538607330abf6605c32fff82a",
+    "diff": 17.322138767616448,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000758,
+    "picture": "icon_overcharge_frank_1",
+    "currentSha256": "3e9019fb3a629f7774fb3dfcf8e3e8d853fe3d00f89996fed978277127be12dd",
+    "diff": 21.050126139322906,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000766,
+    "picture": "icon_item_berry_1",
+    "currentSha256": "779ef55c6da760c9583413c66b5d7c0e40352f3e711d69226c75c6926e14d732",
+    "diff": 14.094829723881752,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000767,
+    "picture": "icon_item_berry_2",
+    "currentSha256": "9b71d6aa5c3155274e014c086354f93ee19d2101b701cab734d76301d64fa8b1",
+    "diff": 14.647086588541665,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000776,
+    "picture": "icon_overcharge_rico_1",
+    "currentSha256": "4cec32d31d79a8d901b4da6fe89c2000a39fcf4744ec5022740bbd8f8eddd783",
+    "diff": 17.677684828814375,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000778,
+    "picture": "icon_overcharge_emz_1",
+    "currentSha256": "187fbe614a88f5d4ea27467c466958d461acac0a4329a43c690a53bd9411551e",
+    "diff": 14.842219094669124,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000819,
+    "picture": "icon_overcharge_mortis_1",
+    "currentSha256": "e3ee42b398604bb3fca9e548c5ffeb9a2d73524f8a4f7dad365e0041a2c5c016",
+    "diff": 27.21001527075682,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000822,
+    "picture": "icon_overcharge_poco_1",
+    "currentSha256": "b9857f56004121026812804b0513e2e50c179c8c67805a17144e11ddead1e812",
+    "diff": 26.500638834635488,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000826,
+    "picture": "icon_overcharge_surge_1",
+    "currentSha256": "29bc3a7772c1064c2f075cdd0f165ed126121dd2bd8700d05c4f86de928ff454",
+    "diff": 24.36639954810053,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000834,
+    "picture": "icon_item_shade_1",
+    "currentSha256": "5cc964596bed6304d4adb2187b108d146dce267dc6de49365da7f70a06d6e2ec",
+    "diff": 12.741763126148912,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000835,
+    "picture": "icon_item_shade_2",
+    "currentSha256": "07f337b0cc4663a9cb23aeaa1977faf6d53bab7690469b503b5de9fea98fa19a",
+    "diff": 12.818417777267177,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000854,
+    "picture": "icon_overcharge_8bit_1",
+    "currentSha256": "8690316de4ec3a8503e2bcec8196f8f25ed92596b964806a25af62e601c738cb",
+    "diff": 24.39606407015936,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000891,
+    "picture": "icon_overcharge_berry_1",
+    "currentSha256": "26bbedbb3f9e3586278a339e5889925e6b011eff86d098d8bf0d5f21189bea14",
+    "diff": 23.746115770527002,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000894,
+    "picture": "icon_overcharge_mandy_1",
+    "currentSha256": "55616e5f5afa212fe6e748c356bd03a3fd1d334c3404bcb4295ce8faa38d03fb",
+    "diff": 17.732800292968758,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000896,
+    "picture": "icon_overcharge_bo_1",
+    "currentSha256": "b8bd64b6c28d8c56f2f63fbd4ce4bd7c79bd7e9a44c49e5dc47f47dbfd781bf6",
+    "diff": 16.6604451497396,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000897,
+    "picture": "icon_overcharge_meg_1",
+    "currentSha256": "d897669ae3b00d89ed17f5727874ee295e6899ceaa4e9aad95cd2a0866eaea14",
+    "diff": 17.04882477405026,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000899,
+    "picture": "icon_overcharge_mrp_1",
+    "currentSha256": "1104ad662a5e6d8e89d3bad7cbdac0b8061ce811c6127e669411e39316b4f226",
+    "diff": 21.037937538296593,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000900,
+    "picture": "icon_overcharge_chester_1",
+    "currentSha256": "5b10f0e27ff2ffb2f820363c0c36e9961cf51cb66e23ddd63250212b14c76f83",
+    "diff": 19.380106847426486,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000919,
+    "picture": "icon_overcharge_gus_1",
+    "currentSha256": "289e4d1975601744d85fb47c715bcbdb207eb0fbcaf61f840e4d13b586b84ac2",
+    "diff": 13.991246361825977,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000970,
+    "picture": "icon_overcharge_amber_1",
+    "currentSha256": "83a0c7695ae6a788e85937c1b9ababfc74c1b0dff870e70fca6e81c1a2b83f5a",
+    "diff": 18.229114248238368,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000971,
+    "picture": "icon_overcharge_griff_1",
+    "currentSha256": "277ca32679ffdaa5e0b5e93fe7d5336cad50b3f2c1f546fab92af919090d4dbd",
+    "diff": 21.120313936121295,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23000979,
+    "picture": "icon_overcharge_shade_1",
+    "currentSha256": "e096ac5357300e862f49e4103a1bee7090f30a0ecefb07faa3d1538a3dcc695e",
+    "diff": 29.292660941329626,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  },
+  {
+    "itemId": 23001005,
+    "picture": "icon_overcharge_chuck_1",
+    "currentSha256": "f9c5441992bc6878a06c863cdd5ffc3b3b4b8dd34c4fc178ee7c6ed4b5f66cfd",
+    "diff": 24.538450472962694,
+    "date": "2026-11-30",
+    "note": "2026-11-30 대조표에서 사용자가 같은 그림으로 판정"
+  }
+]

@@ -37,9 +37,10 @@ SHEET = SCRIPTS / "sheet.cjs"
 REQUIRED = ("sc/ui.sc", "sc/buddy.sc", "csv_logic/cards.csv")
 SHEET_ROWS = 30
 MADE, HELD, NOT_MADE = "made", "held", "notMade"
-# Provisional: 255 holds nothing back as differs. Plan Task 7 Step 5 sets the value from the person's judgement of the
-# full 70.648 review sheet.
-DIFF_THRESHOLD = 255.0
+# 사용자 판정 2026-11-30 (70.648, 165 items): b = 13.9212 (Brock 23000079 base compose vs the icon before its replacement),
+# d = 13.00 (smallest "different", CROW 23000286), s = 29.66 (largest "same", NITA 23000686). s >= d, so the threshold is
+# d - 0.5 and the 59 "same" items above it are in references/same-picture.json.
+DIFF_THRESHOLD = 12.5
 
 
 class ItemType(NamedTuple):
@@ -238,7 +239,7 @@ def report_markdown(report) -> str:
     items = report["items"]
     lines = ["# 버피 상태 이미지 합성 보고서", "",
              f"- 게임 버전 {report['gameVersion']}, 커밋 `{report['commit']}`",
-             f"- 차이 한계 {report['diffThreshold']}: 기본 테두리 합성과 지금 아이콘의 차이가 이보다 크면 보류한다", "",
+             f"- 차이 문턱 {report['diffThreshold']}: 기본 테두리 합성과 지금 아이콘의 차이가 이보다 크면 보류한다", "",
              "## 만든 수", "", "| 종류 | 대상 | 만듦 | 보류 | 못 만듦 |", "|---|---|---|---|---|"]
     for item_type in ITEM_TYPES:
         of_type = [entry for entry in items if entry["itemType"] == item_type]
