@@ -52,10 +52,14 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
     fun `티어 구간은 X 본인 trophies 로 정한다`() {
         val counts = aggregate(listOf(statsPlayer(1, 3000), statsPlayer(2, 1000), statsPlayer(3, 2500)))
 
-        assertThat(counts).hasSize(12)
-        assertThat(counts.tiersOf(1, 2)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS", "TROPHY_3000_PLUS")
+        assertThat(counts).hasSize(20)
+        assertThat(
+            counts.tiersOf(1, 2),
+        ).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS", "TROPHY_2500_PLUS", "TROPHY_3000_PLUS")
         assertThat(counts.tiersOf(2, 1)).containsExactly("TROPHY_1000_PLUS")
-        assertThat(counts.tiersOf(3, 2)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS")
+        assertThat(
+            counts.tiersOf(3, 2),
+        ).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS", "TROPHY_2500_PLUS")
     }
 
     @Test
