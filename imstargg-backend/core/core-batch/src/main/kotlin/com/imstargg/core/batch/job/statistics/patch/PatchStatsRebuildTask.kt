@@ -179,27 +179,27 @@ class PatchStatsRebuildTask(
         fun save(lastReadBattleId: Long) {
             val startedAt = System.nanoTime()
             lastBattleAt = listOfNotNull(lastBattleAt, unsavedLastBattleAt).maxOrNull()
-            val counts = aggregator.toCounts()
-            writer.add(
-                table = aggregation.table,
-                brawlStarsPatchId = stagingPatchId,
-                checkpoint =
-                    StatsCheckpointUpdate(
-                        checkpointId = stagingCheckpointId,
-                        version = stagingVersion,
-                        lastReadBattleId = lastReadBattleId,
-                        appliedStartDate = appliedRange.startDate,
-                        appliedEndDate = appliedRange.endDate,
-                        lastBattleAt = lastBattleAt,
-                    ),
-                counts = counts,
-            )
+            val savedRowCount =
+                writer.add(
+                    table = aggregation.table,
+                    brawlStarsPatchId = stagingPatchId,
+                    checkpoint =
+                        StatsCheckpointUpdate(
+                            checkpointId = stagingCheckpointId,
+                            version = stagingVersion,
+                            lastReadBattleId = lastReadBattleId,
+                            appliedStartDate = appliedRange.startDate,
+                            appliedEndDate = appliedRange.endDate,
+                            lastBattleAt = lastBattleAt,
+                        ),
+                    counts = aggregator.toCounts(),
+                )
             stagingVersion++
             saveCount++
-            rowCount += counts.size
+            rowCount += savedRowCount
             log.info {
                 "패치 통계 재집계의 임시 줄을 저장했다. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, " +
-                    "lastReadBattleId=$lastReadBattleId, battleIdCap=$battleIdCap, rowCount=${counts.size}, " +
+                    "lastReadBattleId=$lastReadBattleId, battleIdCap=$battleIdCap, rowCount=$savedRowCount, " +
                     "elapsedMs=${elapsedMsSince(startedAt)}"
             }
             aggregator = aggregation.createAggregator()

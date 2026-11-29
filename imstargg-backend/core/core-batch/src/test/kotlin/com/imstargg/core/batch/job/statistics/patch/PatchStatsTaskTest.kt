@@ -829,7 +829,7 @@ class PatchStatsTaskTest(
                     appliedEndDate = range.endDate,
                     lastBattleAt = savedResults.first().battleAt,
                 ),
-            counts = listOf(PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 1L), listOf(1L, 0L, 0L, 1L, 0L))),
+            counts = sequenceOf(PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 1L), listOf(1L, 0L, 0L, 1L, 0L))),
         )
     }
 

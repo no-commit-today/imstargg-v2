@@ -704,7 +704,7 @@ class PatchStatsRebuildTaskTest(
                     appliedEndDate = range1111.endDate,
                     lastBattleAt = savedResults.first().battleAt,
                 ),
-            counts = foreignCounts,
+            counts = foreignCounts.asSequence(),
         )
     }
 
@@ -795,6 +795,6 @@ class PatchStatsRebuildTaskTest(
 
         override fun aggregate(battle: StatsResultBattle) = delegate.aggregate(battle)
 
-        override fun toCounts(): List<PatchStatsCount> = delegate.toCounts().filter { it.keys[0] == "TROPHY_1000_PLUS" }
+        override fun toCounts(): Sequence<PatchStatsCount> = delegate.toCounts().filter { it.keys[0] == "TROPHY_1000_PLUS" }
     }
 }

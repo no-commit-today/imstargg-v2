@@ -378,6 +378,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 ### 잡 (core-batch)
 
 - `brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsJob`: 패치 기준 통계, 3시간마다, 파라미터 없음(섹션 5.3)
+  - 3인 조합 잡만 최대 힙이 컨테이너 한도의 60% 다(`imstargg-deploy/apps/prod/core-batch/values.yaml`). 나머지 잡은 기본값(25%)이다. 범위 맞추기가 하루치를 한 번에 쥐기 때문이다([설계](../../docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md))
 - `partitionManageJob` (02:00): 파티션 생성·삭제
 
 ## 9. BattleKey 정의

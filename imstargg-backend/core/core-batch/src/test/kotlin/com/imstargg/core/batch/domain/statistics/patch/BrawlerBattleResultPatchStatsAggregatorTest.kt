@@ -58,11 +58,16 @@ class BrawlerBattleResultPatchStatsAggregatorTest {
             ),
         )
 
-        assertThat(sut.toCounts()).containsExactlyInAnyOrder(
+        assertThat(sut.toCounts().toList()).containsExactlyInAnyOrder(
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 1L), listOf(1L, 1L, 0L, 2L, 0L)),
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 2L), listOf(1L, 1L, 0L, 2L, 0L)),
         )
     }
 
-    private fun aggregate(battle: StatsResultBattle) = BrawlerBattleResultPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
+    private fun aggregate(battle: StatsResultBattle) =
+        BrawlerBattleResultPatchStatsAggregator()
+            .also {
+                it.aggregate(battle)
+            }.toCounts()
+            .toList()
 }

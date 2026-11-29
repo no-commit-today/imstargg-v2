@@ -51,8 +51,8 @@ class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBatt
         }
     }
 
-    override fun toCounts(): List<PatchStatsCount> =
-        rankCounts.map { (key, ranks) ->
+    override fun toCounts(): Sequence<PatchStatsCount> =
+        rankCounts.asSequence().map { (key, ranks) ->
             PatchStatsCount(
                 keys = listOf(key.tierRange.name, key.eventBrawlStarsId, key.brawlerBrawlStarsId),
                 counts = ranks.toList() + ranks.sum(),

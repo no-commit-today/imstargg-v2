@@ -67,7 +67,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(listOf(listOf(statsPlayer(1)), listOf(statsPlayer(11), statsPlayer(12)))))
 
-        assertThat(sut.toCounts()).containsExactlyInAnyOrder(
+        assertThat(sut.toCounts().toList()).containsExactlyInAnyOrder(
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 11L, 12L), listOf(0L, 1L, 0L, 1L)),
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 12L, 11L), listOf(0L, 1L, 0L, 1L)),
         )
@@ -87,7 +87,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 1))
         sut.aggregate(statsResultBattle(teams, result = BattleResult.DEFEAT.code, eventBrawlStarsId = 2, battleKey = "other"))
 
-        val counts = sut.toCounts()
+        val counts = sut.toCounts().toList()
         assertThat(counts.map { it.counts }).containsExactly(listOf(1L, 1L, 0L, 2L), listOf(1L, 1L, 0L, 2L))
     }
 
@@ -100,7 +100,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
             statsResultBattle(teams, battleKey = "other", battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant()),
         )
 
-        val counts = sut.toCounts()
+        val counts = sut.toCounts().toList()
         assertThat(counts.map { it.counts }).containsExactly(listOf(2L, 0L, 0L, 2L), listOf(2L, 0L, 0L, 2L))
     }
 
@@ -117,6 +117,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         BrawlerPairBattleResultPatchStatsAggregator()
             .also { it.aggregate(statsResultBattle(listOf(players))) }
             .toCounts()
+            .toList()
 
     private fun List<PatchStatsCount>.tiersOf(
         brawler: Long,
