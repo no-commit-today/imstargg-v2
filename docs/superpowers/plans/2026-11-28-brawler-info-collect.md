@@ -139,7 +139,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 | 토막 | segment | | 문장을 글과 빈칸으로 나눈 한 조각 |
 | 틀 | template | | 빈칸을 그대로 둔 영어 원문 문장 |
 | 특수 공격 | super | ulti | 브롤러의 특수 공격. 초(super)와 표기가 같지만 다른 뜻이다 |
-| 피해량 | damage | | 공격이 주는 피해 |
+| 피해량 | damage | | 공격이 주는 피해. 역할 이름 대미지 딜러의 대미지(damage)와 같은 영문 |
 | 화면 기록 | screen | | 게임 화면으로 본 값의 기록 |
 
 - [ ] **Step 2: 문서의 모양을 적는다.** `references/document.md` 에 이 계획의 "문서의 모양 (판 1)" 절을 그대로 옮기고, 첫 줄에 "브롤러 정보 문서의 모양. 수집 스킬이 만들고, 올리는 도구와 화면이 읽는다."를 둔다.
@@ -277,22 +277,23 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 | 규칙 | 읽는 자리 | 바꾸기 | 근거(base / buffy) |
 |---|---|---|---|
 | `health` | `characters.Hitpoints` | ×2 | gus-health / (없음) |
-| `figure:attack:TID_STAT_DAMAGE` | 일반 공격 카드의 `Skill` → `skills.Damage`. 한 발이고 연사 구간이 없는 스킬에만 computed 다(`NumBulletsInOneAttack == 1` 이고 `ActiveTime < 2 × MsBetweenAttacks`). 아니면 값은 내되 unknown | ×2 | gus-attack-damage |
+| `figure:attack:TID_STAT_DAMAGE` | 일반 공격 카드의 `Skill` → `skills.Damage`. 한 발이고 연사 구간이 없고 공격 방식과 퍼센트 피해가 따로 없는 스킬에만 computed 다(`NumBulletsInOneAttack == 1`, `ActiveTime < 2 × MsBetweenAttacks`, `AttackPattern` 과 `PercentDamage` 가 빈 칸). 아니면 값은 내되 unknown | ×2 | gus-attack-damage |
 | `figure:super:TID_STAT_DAMAGE`, `figure:attack:TID_STAT_SHIELD` | 위·아래와 같은 자리 | ×2 | (없음. 값은 내되 unknown) |
 | `figure:super:TID_STAT_SHIELD` | 특수 공격 카드의 `Skill` → `skills.Projectiles` → `projectiles_logic.ConsumableShield` | ×2 | gus-super-shield |
 | `cooldown:accessory` | 가젯 카드의 `Skill` → `accessories.Cooldown` | ÷20 | ruffs-cover-cooldown / (없음) |
 | `cooldown:skill` | 액세서리의 `Skill` → `skills.BonusSkillCooldown` | ÷1000 | (없음) / gus-knockback-cooldown |
 | `speedPercent`, `damagePercent`, `shieldPercent` | `characters.OverchargeSpeedPercent` 등 | 그대로 | ruffs-hypercharge-* / gus-hypercharge-* |
-| `class:movementSpeed` | `characters.Speed`, `client_globals.MOVEMENT_SPEED_CLASSES` | 단계 낱말 | 단계 2: gus-movement-speed |
-| `class:recharge` | 일반 공격 스킬의 `RechargeTime`, `RELOAD_SPEED_CLASSES` | 단계 낱말 | 단계 2: gus-attack-recharge |
-| `class:castingRange` | 일반 공격 스킬의 `CastingRange`, `RANGE_CLASSES` | 단계 낱말 | 단계 3: gus-attack-range |
+| `class:movementSpeed` | `characters.Speed`, `client_globals.MOVEMENT_SPEED_CLASSES` | 단계 낱말 | 단계 2 의 baseline: gus-movement-speed |
+| `class:recharge` | 일반 공격 스킬의 `RechargeTime`, `RELOAD_SPEED_CLASSES` | 단계 낱말 | 단계 2 의 baseline: gus-attack-recharge |
+| `class:castingRange` | 일반 공격 스킬의 `CastingRange`, `RANGE_CLASSES` | 단계 낱말 | 단계 3 의 between: gus-attack-range |
 
 - 수치 줄은 카드의 `PowerNumberTID`~`PowerNumber4TID` 로 정해진다. 줄 이름은 그 TID 의 언어별 글이다. 규칙이 없는 TID 의 줄은 이름만 싣고 값은 null 이다.
 - 일반 공격의 수치 줄 뒤에 재장전 속도(`TID_HERO_INFO_ATTACK_SPEED`)와 사정거리(`TID_HERO_INFO_ATTACK_RANGE`) 줄을 붙인다. 이동 속도의 줄 이름은 화면이 정한다(문서에는 값만 있다).
-- 단계는 기준값 배열에서 "값이 넘어선 기준의 수"다. 이동 속도와 사정거리는 값보다 작은 기준의 수, 재장전은 값보다 큰 기준의 수다(거스: 750 → 2, 1500 → 2, 28 → 3). 낱말은 `TID_HERO_INFO_SPEED_{n}`(이동 속도·재장전), `TID_HERO_INFO_RANGE_{n}`(사정거리)의 언어별 글이다. 근거는 단계마다 따로다. 근거가 없는 단계에 드는 브롤러의 값은 unknown 이다.
+- 단계는 기준값 배열에서 "값이 넘어선 기준의 수"다. 이동 속도와 사정거리는 값보다 작은 기준의 수, 재장전은 값보다 큰 기준의 수다(거스: 750 → 2, 1500 → 2, 28 → 3). 낱말은 `TID_HERO_INFO_SPEED_{n}`(이동 속도·재장전), `TID_HERO_INFO_RANGE_{n}`(사정거리)의 언어별 글이다. **근거는 (단계, 자리)마다 따로다.** 자리는 `baseline`(값이 기준 가운데 하나와 똑같다)과 `between`(기준 사이나 바깥이다) 둘이다. `figures.json` 의 모양은 `"classes": {"2": {"baseline": {"evidence": {…}}, "between": {"evidence": {…}}}}` 다. 기준은 구간의 경계라기보다 대표값이라(이동 속도는 111명 가운데 108명이 기준과 똑같다), 화면이 확인한 것은 "750 과 같은 값 → 보통", "1500 과 같은 값 → 보통", "27 과 30 사이 → 초장거리" 셋뿐이다. 근거가 없는 (단계, 자리)에 드는 값은 unknown 이다.
+- 수치 판독기가 읽은 값이 0 이하이면 빈 칸과 같이 다룬다(문서에 들어가지 않는다). 코스모의 일반 공격은 `skills.Damage` 가 0 이고 피해가 다른 곳에 있다.
 - 버피가 적용된 재사용 대기는 버피 행의 `Accessory` 가 가리키는 액세서리에서 같은 두 규칙으로 읽는다.
 - 하이퍼차지의 `duration` 을 읽는 규칙은 없다(스펙 4.3). unknown 이다.
-- 수치 줄의 규칙은 (카드 종류, 줄 이름)마다 따로다. 거스의 일반 공격 화면은 특수 공격 카드의 피해량을 받쳐 주지 않는다(스펙 5.3: 값을 읽는 자리가 다르면 따로 확인한다). 70.648 에서 켜진 `Hero` 121행 가운데 일반 공격 피해량이 computed 인 것은 45행이다.
+- 수치 줄의 규칙은 (카드 종류, 줄 이름)마다 따로다. 거스의 일반 공격 화면은 특수 공격 카드의 피해량을 받쳐 주지 않는다(스펙 5.3: 값을 읽는 자리가 다르면 따로 확인한다). 70.648 에서 등록된 브롤러 111명 가운데 일반 공격 피해량이 computed 인 것은 39명이다.
 - `client_globals` 에 기준 행(`MOVEMENT_SPEED_CLASSES` 등)이 없으면 `tables.MissingRow("client_globals", 행 이름)` 으로 멈춘다.
 - 피해량 규칙을 한 발짜리 스킬로 좁힌 까닭: 근거인 거스가 한 발이고, 게임에 `<AMMO> x <DAMAGE>` 로 적는 형식(`TID_HERO_INFO_ATTACK_DAMAGE_MULTIPLIER`)이 따로 있다. 70.648 에서 켜진 브롤러의 일반 공격은 한 발이 84, 빈칸이 11, 여러 발이 26이다. 여러 발과 빈칸은 화면을 볼 때까지 unknown 이다.
 
@@ -379,7 +380,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 
 | type | 언제 | detail |
 |---|---|---|
-| `basis` | 빈칸과 수치 하나마다 하나씩(문서에 들어갔든 아니든) | `of`(`"placeholder"`·`"figure"`), `type`(`"brawler"`·`"attack"`·`"super"`·`"gadget"`·`"starPower"`·`"hyperCharge"`·`"buffy"`), `basis`, `rule`(수치 규칙 id 나 None) |
+| `basis` | 빈칸과 수치 하나마다 하나씩(문서에 들어갔든 아니든) | `of`(`"placeholder"`·`"figure"`), `type`(`"brawler"`·`"attack"`·`"super"`·`"gadget"`·`"starPower"`·`"hyperCharge"`·`"buffy"`), `basis`, `rule`(수치 규칙 id 나 None), `class`·`position`(단계 규칙이면 단계 번호와 자리), `words`(식에서 온 값이면 쓴 낱말: 표·낱말·종류·근거 여부), `computed`(문서에 넣지 않은 계산값) |
 | `unknownPlaceholder` | 빈칸의 값이 null 일 때 | `expression`(식이면), `computed`(계산값이나 None), `words`(쓴 낱말마다 `table`·`word`·`type`·근거가 있는지) |
 | `columnWord` | 문서에 들어간 식이 화면 없이 쓴 열 이름 낱말마다 | `table`, `word` |
 | `meaning` | 뜻 줄을 본 빈칸마다, 그리고 쓰이지 않은 뜻 줄마다 | `entry`(목록의 순번), `status`(`"seen"`·`"changed"`·`"unbound"`·`"unknown"`), `before`·`after`, `unbound`(이유), `expressions`(빈칸이 식으로 옮겨진 문장이면 식마다 `expression`·`computed`·`basis`) |
@@ -428,7 +429,7 @@ Task 1 이 이 절을 `references/document.md` 로 옮긴다. 둘째 계획과 �
 **명령.** `python3 collect.py --version 70.648 --commit <40자> [--brawler <id> …] [--out DIR]`
 - 결과물: `{out}/documents/{brawlStarsId}.json`, `{out}/report.json`, `{out}/report.md`, `{out}/manifest.json`(`{"gameVersion", "commit", "documents": [{"brawlStarsId", "file", "sha256"}]}`). `--out` 이 없으면 `environment.out_dir("{오늘 날짜}-{version}")` 이다.
 - `--brawler` 에 등록되지 않은 id 를 주면 2 로 끝난다. 수동 값을 적을 때의 데이터는 같은 버전의 데이터 폴더에서 찾고(지금 커밋의 것이 먼저다), 없으면 그 수동 값은 풀린다.
-- 종료 코드: 0 성공, 1 문서를 쓰지 않음(같은 버전의 화면 기록과 다른 값이 문서에 있다, `validate` 가 지적한 문서가 있다. 화면 기록의 자리가 null 인 것은 어긋난 것이 아니므로 0 이다), 2 실행할 수 없음(데이터 폴더 없음, `MissingTable`·`MissingColumn`·`MissingRow`, `RegisteredUnavailable`, 규칙 파일을 읽는 함수의 `ValueError`, 규칙 파일의 근거 id 가 `screens.json` 에 없음. 근거 id 는 문서를 만들기 전에 네 규칙 파일의 원문을 `evidence.check` 에 넘겨 본다). 2 로 끝나면 아무것도 쓰지 않는다. 이미 있는 결과 폴더는 건드리지 않는다. 0 과 1 은 쓸 것을 모두 만든 뒤에 앞선 실행의 결과물을 지우고 쓴다. 1 과 2 는 이유를 표준 오류에 한 줄씩 적고 스택 트레이스를 내지 않는다.
+- 종료 코드: 0 성공, 1 문서를 쓰지 않음(같은 버전의 화면 기록과 다른 값이 문서에 있다, `validate` 가 지적한 문서가 있다. 화면 기록의 자리가 null 인 것은 어긋난 것이 아니므로 0 이다), 2 실행할 수 없음(데이터 폴더 없음, `MissingTable`·`MissingColumn`·`MissingRow`, `RegisteredUnavailable`, 규칙 파일을 읽는 함수의 `ValueError`, 규칙 파일과 화면 기록의 다른 오류(빠진 키, 틀린 꼴, 겹친 낱말 규칙, `buffy` 표시가 `part` 의 `buffy.` 접두와 어긋난 화면 기록, 파일 없음), 규칙 파일의 근거 id 가 `screens.json` 에 없음, 근거 화면의 상태(기본·버피)가 근거를 적은 자리와 다름, 근거 화면의 자리가 그 규칙을 쓴 자리가 아님, 전체를 돌렸는데 근거 화면의 대상이 어느 문서에도 없음. 근거 id 와 상태, 뜻 줄·수동 값의 자리는 문서를 만들기 전에 보고, 낱말 규칙과 수치 규칙이 인용한 화면이 그 규칙을 쓴 자리인지는 문서를 만든 뒤 `basis` Note 로 본다). 2 로 끝나면 아무것도 쓰지 않는다. 이미 있는 결과 폴더는 건드리지 않는다. 0 과 1 은 쓸 것을 모두 만든 뒤에 앞선 실행의 결과물을 지우고 쓴다. 1 과 2 는 이유를 표준 오류에 한 줄씩 적고 스택 트레이스를 내지 않는다.
 - 표준 출력은 결과 폴더의 경로와 등급별 수다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.**

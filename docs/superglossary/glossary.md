@@ -206,6 +206,7 @@
 | 원문 | raw |  |  | 가공 전에 받은 그대로의 값 |
 | 원본 | source |  |  | 값이나 문서를 만들 때 읽은 게임 데이터의 행과 규칙. 화면이 아닌 출처(공식 글 등)도 source |
 | 월 | month |  |  | 달 단위 |
+| 위치 | position |  |  | 값이 단계의 기준과 똑같은지(baseline) 기준 사이인지(between). 문서 안의 자리(part)와 구분한다 |
 | 유형 | type |  | kind | 분류 값(판별자) |
 | 이동 속도 | movement speed |  |  | 브롤러가 움직이는 빠르기 |
 | 이른 | early |  |  | 날짜가 앞선 것. earliest 는 최상급(earliestRegistrableDate) |
@@ -263,6 +264,7 @@
 | 총 | total |  |  | 합계. 관리자 화면은 '전체' |
 | 최고 | highest |  |  | 최고 기록. API 필드의 best·max는 원문 유지 |
 | 최근 | recent |  |  | 최근 검색 목록 |
+| 최대 | maximum |  |  | 가장 큰 값(규칙이 낸 수치의 범위). 최소(minimum)와 짝이다 |
 | 최소 | minimum | min |  | 가장 작은 허용값(최소 전투 수) |
 | 추가 | add |  |  | 새로 더함(추가된 줄). added 는 활용형 |
 | 추출 | extract |  |  | 글에서 필요한 부분을 뽑아냄 |

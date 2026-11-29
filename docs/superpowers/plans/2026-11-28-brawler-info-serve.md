@@ -41,7 +41,8 @@
 | `infrastructure/db-core` | `brawlstars/brawler/BrawlerInfoEntity.kt`, `brawlstars/brawler/repository/BrawlerInfoJpaRepository.kt`, `db/migration/V{yyMMdd}__create_brawler_info.sql`, testFixtures `BrawlerInfoEntityFixture.kt` | `schema.sql` |
 | `core/core-admin` | `application/BrawlerInfoService.kt`, `controller/BrawlerInfoController.kt`, `response/BrawlerInfoSummaryResponse.kt`, 테스트 `controller/BrawlerInfoControllerTest.kt` | — |
 | `core/core-api` | `domain/brawlstars/brawler/BrawlerInfo.kt`, `application/brawlstars/BrawlerInfoRepository.kt`, `BrawlerInfoRepositoryWithCache.kt`, `BrawlerInfoService.kt`, 테스트 둘 | `config/CacheNames.kt`, `config/CacheConfig.kt`, `api/controller/v1/BrawlerController.kt` |
-| `imstargg-tools` | `bin/brawler-info-store`, `tests/test_brawler_info_store.py` | `AGENTS.md`, `README.md` |
+| `imstargg-tools` | `bin/brawler-info-store`, `tests/test_brawler_info_store.py` | `AGENTS.md`, `README.md`, `.claude/skills/brawler-info/SKILL.md` |
+| `.claude/skills/brawler-info`(Task 10) | — | `scripts/report.py`, `scripts/evidence.py`, `scripts/expression.py`, 그 시험, `SKILL.md`, `references/rules.md` |
 | `imstargg-frontend` | `src/domain/brawler/info.ts`, `app/brawlers/[id]/_lib/loadBrawlerInfo.ts`, `src/components/ui/popover.tsx`, `src/components/primitives/InfoPopover.tsx`, `app/brawlers/[id]/_components/BrawlerInfoIcons.tsx`, `BrawlerInfoSentence.tsx`, `BrawlerItemInfo.tsx`, `public/assets/icon_info_health.png`, `icon_info_attack.png`, `icon_info_super.png`, `tests/fixtures/brawler-info/16000061.json`, `16000044.json`, 테스트 다섯 | `src/api/types.ts`, `src/api/endpoints/brawler.ts`, `src/domain/brawler/itemOwnership.ts`, `src/components/primitives/ItemSlot.tsx`, `app/brawlers/[id]/page.tsx`, `_components/BrawlerContent.tsx`, `BrawlerHero.tsx`, `BrawlerItems.tsx`, `BrawlerItemCard.tsx`, `tests/unit/app/brawlers/BrawlerDetailPage.test.tsx` |
 | 문서 | `docs/superdomain/adr/{날짜}-brawler-info-stored-as-document.md` | `docs/superdomain/DOMAIN.md`, `.claude/skills/asset-collect/references/source-terms.md`, 설계 문서(계획 링크) |
 
@@ -129,7 +130,7 @@ create unique index if not exists uk_brawler_info__brawler_brawlstars_id on braw
 
 **Files:**
 - Create: `imstargg-tools/bin/brawler-info-store`(실행 권한, 확장자 없음, `#!/usr/bin/env python3`), `imstargg-tools/tests/test_brawler_info_store.py`
-- Modify: `imstargg-tools/AGENTS.md`, `imstargg-tools/README.md`
+- Modify: `imstargg-tools/AGENTS.md`, `imstargg-tools/README.md`, `.claude/skills/brawler-info/SKILL.md`
 
 **Interfaces:**
 - Consumes: Task 2 의 세 주소. 수집 결과 폴더의 `manifest.json`(`{"gameVersion", "commit", "documents": [{"brawlStarsId", "file", "sha256"}]}`)과 `documents/{id}.json`.
@@ -160,7 +161,7 @@ create unique index if not exists uk_brawler_info__brawler_brawlstars_id on braw
 - [ ] **Step 2: 실패를 확인한다.** `python3 -m unittest discover -s imstargg-tools/tests -p "test_brawler_info_store.py"` → 파일 없음으로 FAIL.
 - [ ] **Step 3: 구현한다.** `bin/asset-store` 의 짜임을 따른다(단일 파일, 표준 라이브러리만, `ItemFailure`·`RunAborted`, 시작할 때 대상 주소를 표준 오류에 적는다, `--admin` 끝의 `/` 를 지운다). 코드는 함께 쓰지 않는다.
 - [ ] **Step 4: 통과를 확인한다.** `python3 -m unittest discover -s imstargg-tools/tests` 전체 PASS.
-- [ ] **Step 5: 안내를 고친다.** `AGENTS.md` 에 "브롤러 정보 올리기" 절을 "에셋 저장" 절과 같은 꼴로 더한다: 사용법, 결과 JSON 의 뜻, 지킬 것(어디에 올라가는지 먼저 확인한다, `--dry-run` 결과를 사용자에게 보이고 확인받은 뒤에 뺀다, 관리자를 띄우고 내리는 일은 사용자가 한다, 수집 보고서의 "확인 필요"를 먼저 본다). `README.md` 의 트리에 도구를 더한다.
+- [ ] **Step 5: 안내를 고친다.** `AGENTS.md` 에 "브롤러 정보 올리기" 절을 "에셋 저장" 절과 같은 꼴로 더한다: 사용법, 결과 JSON 의 뜻, 지킬 것(어디에 올라가는지 먼저 확인한다, `--dry-run` 결과를 사용자에게 보이고 확인받은 뒤에 뺀다, 관리자를 띄우고 내리는 일은 사용자가 한다, 수집 보고서 `report.md` 의 맨 위 묶음(어긋난 화면, 견주지 않은 화면 기록, 모양이 틀린 문서, 풀린 뜻 줄·수동 값, 게임 데이터에 없는 것, 이름이 다른 아이템)을 먼저 본다). `README.md` 의 트리에 도구를 더한다. `.claude/skills/brawler-info/SKILL.md` 에 "만든 뒤" 절을 더해 이 도구와 `AGENTS.md` 의 그 절을 가리킨다(`.claude/skills/asset-collect/SKILL.md` 의 "받은 뒤"와 같은 꼴. 올리는 일은 수집 스킬이 하지 않는다는 문장은 그대로 둔다).
 - [ ] **Step 6: 커밋한다.** `feat(tools): 브롤러 정보 문서를 저장된 것과 견줘 달라진 것만 올린다`
 
 ### Task 5: 문서를 받아 화면 모델로 바꾸기 (`imstargg-frontend`)
@@ -312,3 +313,20 @@ export type BrawlerInfo = {
 - [ ] **Step 3: 출처 문서를 고친다.** `source-terms.md` 에 장 "5. 게임의 설명 문장과 정보 화면의 아이콘"을 더한다. 스펙 10장의 다섯 항목을 적는다: 설명 문장을 그대로 싣는 판단과 싣는 양, 확인하지 못한 것(이용약관의 정보 취득 조항과의 관계)과 법률 판단이 아니라는 것, 위키와 다른 사이트의 문장을 가져오지 않는 것은 그대로라는 것, 아이콘 줄에 게임 파일의 그림 셋을 쓰는 판단, 수치·설명에 BrawlAPI 원본 데이터를 쓰지 않는 이유. 1장의 표에 게임 데이터 행의 쓰임을 "이름, 설명 문장, 수치"로 고친다. 읽은 날짜를 적는다.
 - [ ] **Step 4: 설계 문서에 계획을 잇는다.** 머리의 "관련" 아래에 두 계획의 링크를 한 줄로 더한다.
 - [ ] **Step 5: 커밋한다.** `docs: 브롤러 정보의 도메인 정의·결정 기록·출처 판단을 적는다`
+
+### Task 10: 수집 스킬의 남은 다듬기 (`.claude/skills/brawler-info`)
+
+첫째 계획의 마지막 재검토가 Minor 로 남긴 넷이다. 문서에 값이 들어가는 길은 아니다. 다른 태스크와 얽히지 않으므로 먼저 해도 된다.
+
+**Files:**
+- Modify: `.claude/skills/brawler-info/scripts/report.py`, `evidence.py`, `expression.py`, `test_report.py`, `test_evidence.py`(또는 `test_collect.py`), `test_expression.py`, `SKILL.md`, `references/rules.md`
+
+- [ ] **Step 1: 실패하는 테스트를 쓴다.**
+  - `test_report.py`: `"읽는 규칙이 없는 수치 자리의 근거를 적을 곳은 manual-values.json 이다"`(`basis` Note 의 `of` 가 `"figure"` 이고 `rule` 이 None 인 자리의 화면 기록. 지금은 `meanings.json·manual-values.json` 이 나온다. 뜻 줄은 빈칸만 채운다). `VALUE`·이름 꼴 빈칸은 그대로 `meanings.json·manual-values.json` 이다.
+  - `test_expression.py`: `"변환의 by 가 0 이 아닌 수가 아니면 ValueError 다"`(`"20"`, `0`, `True`, `None`).
+  - `test_collect.py`: `"근거 화면의 대상이 게임 데이터에 없어 문서에서 빠졌으면 이유에 그렇게 적는다"`(전체 수집, 등록됐지만 게임 데이터에 없는 아이템의 화면을 규칙이 근거로 든다. 2 로 끝나고 이유 줄이 "대상 id 를 잘못 적었거나, 등록됐지만 게임 데이터에 없어 문서에서 빠졌다"를 알려 준다).
+- [ ] **Step 2: 실패를 확인한다.** `(cd .claude/skills/brawler-info/scripts && python3 -B -W error -m unittest test_report test_expression test_collect)` → FAIL.
+- [ ] **Step 3: 구현한다.** `report.py` 의 "근거를 적을 곳"은 Note 의 `of` 로 수치 자리와 빈칸을 가른다. `expression.py` 는 낱말 규칙을 읽을 때 `by` 의 꼴을 본다(`bool` 은 수로 치지 않는다). `evidence.py` 의 이유 줄을 고친다.
+- [ ] **Step 4: 안내를 고친다.** `references/rules.md` 의 화면 기록 키 표와 `SKILL.md` 의 "새 화면을 받았을 때" 1단계가 `buffy` 를 "버피가 적용된 계정의 화면이면 `true`"라고 적은 것을, 같은 절의 불변식대로 고친다: `buffy` 는 그 값의 자리가 버피 상태의 자리(`buffy.` 로 시작)인지이고, 버피가 적용된 계정에서 찍었어도 기본 자리(`health`, `cooldown`, `description.<빈칸>`)의 값은 `false` 다. 예외는 하이퍼차지의 세 퍼센트 자리다. `rules.md` 의 "대상이 만든 문서에 없다" 설명에 등록됐지만 게임 데이터에 없는 경우를 더한다. `report.py` 의 docstring 과 `SKILL.md` 의 "근거를 적을 곳" 설명을 Step 3 에 맞춘다.
+- [ ] **Step 5: 통과를 확인한다.** `(cd .claude/skills/brawler-info/scripts && python3 -B -W error -m unittest)` 전체 PASS. 실데이터 전체 수집(`python3 -B collect.py --version 70.648 --commit 437af4bf141583719a77f4fc83d8763154191484 --out <스크래치>`)이 종료 0 이고 표준 출력이 `seen 6 · computed 836 · unknown 1513` 그대로이며, 예시 문서 둘이 바이트 그대로다.
+- [ ] **Step 6: 커밋한다.** `fix(skills): 근거를 적을 곳과 변환 규칙의 꼴, 화면 기록 안내를 바로잡는다`
