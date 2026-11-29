@@ -125,9 +125,13 @@ test('loadAtlas keeps the stored premultiplied bytes', async () => {
 test('loadAtlas keeps the stored bytes of a PNG that carries an ICC profile', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-icc-'));
   const file = path.join(dir, 'tex.png');
-  const stored = Buffer.from([200, 40, 10, 255, 20, 90, 230, 255, 128, 0, 0, 128, 7, 100, 60, 255]);
-  await sharp(stored, { raw: { width: 4, height: 1, channels: 4 } }).withIccProfile('p3').png().toFile(file);
+  const source = Buffer.from([200, 40, 10, 255, 20, 90, 230, 255, 128, 0, 0, 128, 7, 100, 60, 255]);
+  await sharp(source, { raw: { width: 4, height: 1, channels: 4 } }).withIccProfile('p3').png().toFile(file);
   assert.equal((await sharp(file).metadata()).hasProfile, true);
+  // The bytes in the file, whatever the writer did to them; a plain read converts them with the profile.
+  const stored = await sharp(file, { ignoreIcc: true }).ensureAlpha().raw().toBuffer();
+  const converted = await sharp(file).ensureAlpha().raw().toBuffer();
+  assert.notDeepEqual([...converted], [...stored]);
   const atlas = await loadAtlas(file);
   assert.deepEqual([...atlas.data], [...stored]);
 });
