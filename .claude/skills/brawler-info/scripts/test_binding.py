@@ -249,6 +249,27 @@ class BindingTest(unittest.TestCase):
                     binding.load_manual_values(path)
                 self.assertIn("buffy", str(caught.exception))
 
+    def test_a_meaning_line_or_manual_value_line_without_a_key_it_needs_stops_the_load(self):
+        """뜻 줄과 수동 값 줄에 있어야 할 키가 빠지면 어느 줄의 어느 키인지 적고 읽을 때 막는다"""
+        for name, load, line, keys in [
+                ("meanings.json", binding.load_meanings, meaning(),
+                 ("target", "buffy", "placeholder", "expression", "template", "gameVersion", "value", "evidence")),
+                ("manual-values.json", binding.load_manual_values, manual(),
+                 ("target", "buffy", "part", "value", "gameVersion", "template", "column", "evidence"))]:
+            path = Path(self.tmp.name) / name
+            for key in keys:
+                with self.subTest(name, key=key):
+                    path.write_text(json.dumps([line, {k: v for k, v in line.items() if k != key}]),
+                                    encoding="utf-8")
+                    with self.assertRaises(ValueError) as caught:
+                        load(path)
+                    self.assertIn(f"line 2", str(caught.exception))
+                    self.assertIn(key, str(caught.exception))
+            with self.subTest(name, line="not a dict"):
+                path.write_text(json.dumps([line, ["not", "a", "line"]]), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load(path)
+
     def test_a_row_of_the_item_table_is_a_linked_row(self):
         """아이템 표의 행도 이어진 행이다"""
         rows = binding.linked_rows(self.card(self.before, "Dog_abi"), self.before[0])

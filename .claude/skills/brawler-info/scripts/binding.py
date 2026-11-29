@@ -15,6 +15,9 @@ SOURCE_META_TYPES = ("2", "3")
 # MetaType of an attack or super card -> the sentence part of the brawler its description fills.
 SKILL_SENTENCE_PARTS = {"2": "attack.description", "3": "super.description"}
 DESCRIPTION_SUFFIX = "_DESC"
+# The keys the code reads from every meaning line and manual value line; "source" is read only when evidence is empty.
+MEANING_KEYS = ("target", "buffy", "placeholder", "expression", "template", "gameVersion", "value", "evidence")
+MANUAL_VALUE_KEYS = ("target", "buffy", "part", "value", "gameVersion", "template", "column", "evidence")
 
 
 class Resolved(NamedTuple):
@@ -70,11 +73,25 @@ def resolve_meaning(entry, card, buddy, tables, texts, words):
     return Resolved(outcome.value, "computed", None, [f"{entry['expression']} {entry['value']} → {outcome.value}"])
 
 
+def with_keys(entries, keys, path):
+    """The lines of a file, each a dict with every key the code reads; a line that is not stops the load, naming the
+    line (from 1) and the keys it lacks."""
+    if not isinstance(entries, list):
+        raise ValueError(f"{path} is not a list of lines")
+    for number, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict):
+            raise ValueError(f"line {number} of {path} is not an object")
+        lacking = [key for key in keys if key not in entry]
+        if lacking:
+            raise ValueError(f"line {number} of {path} lacks {', '.join(lacking)}")
+    return entries
+
+
 def load_meanings(path):
     """The meaning lines of a file. A meaning is seen on the screen of its card only, so a line whose evidence is
     not a non-empty list of screen record ids stops the load."""
     with open(path, encoding="utf-8") as file:
-        entries = json.load(file)
+        entries = with_keys(json.load(file), MEANING_KEYS, path)
     for entry in entries:
         ids = entry["evidence"]
         if not isinstance(ids, list) or not ids or not all(isinstance(id, str) for id in ids):
@@ -88,7 +105,7 @@ def load_manual_values(path):
     is empty names its source instead, and a line with neither stops the load. Its buffy says whether its part is
     one of the buffy state (buffy.…)."""
     with open(path, encoding="utf-8") as file:
-        entries = json.load(file)
+        entries = with_keys(json.load(file), MANUAL_VALUE_KEYS, path)
     for entry in entries:
         ids = entry["evidence"]
         if not isinstance(ids, list) or not all(isinstance(id, str) for id in ids):

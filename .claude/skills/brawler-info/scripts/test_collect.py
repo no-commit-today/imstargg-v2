@@ -238,7 +238,8 @@ class CollectTest(unittest.TestCase):
         code, _, stderr = self.run_collect()
         self.assertEqual((code, stderr), (0, ""))
         self.assertIn({"screen": "dog-cover-buffy", "target": DOG_COVER, "part": "buffy.description.buddy.value",
-                       "seen": 4, "computed": None, "gameVersion": VERSION},
+                       "seen": 4, "computed": None, "gameVersion": VERSION, "rule": None, "class": None,
+                       "position": None, "words": []},
                       self.read("report.json")["screens"]["unfilled"])
 
     def test_a_document_that_validate_points_at_ends_with_1_and_leaves_no_documents_folder(self):
@@ -387,7 +388,7 @@ class CollectTest(unittest.TestCase):
                     screen("dog-bark", target, part, 2)), files["meanings.json"].append(line)))
                 self.assertEqual(self.run_collect()[0], code)
 
-    def test_the_committed_meanings_and_manual_values_cite_records_of_their_state_and_place(self):
+    def test_a_meaning_line_that_cites_a_record_of_its_state_and_place_passes(self):
         """화면 기록의 상태·대상·자리가 맞는 줄은 통과한다"""
         meaning = {"target": DOG_UNIQUE, "buffy": False, "placeholder": "VALUE1", "expression": "card.value",
                    "template": STAR_SENTENCE, "gameVersion": VERSION, "value": 30, "evidence": ["dog-bite-now"]}

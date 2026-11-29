@@ -42,8 +42,15 @@ class Words:
 
     def __init__(self, rules):
         for group in ("roots", "hops", "aliases", "conversions"):
+            seen = set()
             for rule in rules.get(group, []):
                 evidence_of(group, rule)
+                key = (rule["table"], rule["word"].lower()) if group in ("hops", "aliases") else rule["word"].lower()
+                if key in seen:
+                    name = ".".join(key) if isinstance(key, tuple) else key
+                    raise ValueError(f"The {group} rule {name} is written twice; the later line would hide the "
+                                     f"evidence of the first")
+                seen.add(key)
         self.roots = {}
         for root in rules.get("roots", []):
             if root["row"] not in ROW_ROOTS:

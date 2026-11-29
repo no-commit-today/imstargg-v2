@@ -191,26 +191,35 @@ def document_targets(documents):
 
 
 def held_back(notes):
-    """(target, part) -> the value computed at each place, from its basis note; a class word is its Korean word, as a
-    screen record writes it."""
-    values = {}
-    for note in of_type(notes, "basis"):
-        value = note.detail["computed"]
-        values[(note.target, note.part)] = value.get("ko") if isinstance(value, dict) else value
-    return values
+    """(target, part) -> the detail of the basis note of each place."""
+    return {(note.target, note.part): note.detail for note in of_type(notes, "basis")}
+
+
+def compared(value):
+    """A computed value as a screen record writes it: a class word is its Korean word."""
+    return value.get("ko") if isinstance(value, dict) else value
+
+
+def evidence_place(detail):
+    """Where the evidence of a place is written: the figure rule of a figure (with the class number and position of a
+    class rule), or the words an expression used."""
+    return {"rule": detail.get("rule"), "class": detail.get("class"), "position": detail.get("position"),
+            "words": detail.get("words", [])}
 
 
 def screens(notes, documents, records, full):
     """The screen records the documents left unfilled, differ from, or (on a full run) never compared with; a record
     unfilled is a candidate for evidence when the value computed at its place, held back from the document, is the
     value seen. A figure place is compared as a placeholder is."""
-    computed = held_back(notes)
+    bases = held_back(notes)
     result = {"candidates": [], "unfilled": [], "mismatched": [], "stale": [], "unused": []}
     for note in of_type(notes, "screenUnfilled"):
-        value = computed.get((note.target, note.part))
+        detail = bases.get((note.target, note.part), {})
+        value = compared(detail.get("computed"))
         record = records.get(note.detail["screen"], {})
         entry = {"screen": note.detail["screen"], "target": note.target, "part": note.part,
-                 "seen": note.detail["seen"], "computed": value, "gameVersion": record.get("gameVersion")}
+                 "seen": note.detail["seen"], "computed": value, "gameVersion": record.get("gameVersion"),
+                 **evidence_place(detail)}
         result["candidates" if value is not None and value == note.detail["seen"] else "unfilled"].append(entry)
     for type_, key in (("screenMismatch", "mismatched"), ("screenStale", "stale")):
         result[key] = [{"screen": note.detail["screen"], **at(note, "seen", "document")}
@@ -359,6 +368,18 @@ def word_text(word):
     return ".".join(part for part in (word["table"], word["word"]) if part) + f" ({word['type']})"
 
 
+def where_to_write(entry):
+    """The rule file and the rule a screen record's evidence goes to: the figure rule (with classes.<number>.<position>
+    of a class rule), the words of the expression that lack evidence, or the meaning lines and manual values."""
+    if entry["rule"] is not None:
+        place = f" classes.{entry['class']}.{entry['position']}" if entry["class"] is not None else ""
+        return f"figures.json {entry['rule']}{place}"
+    lacking_words = [word for word in entry["words"] if word["type"] != "column" and not word["evidence"]]
+    if lacking_words:
+        return "words.json " + ", ".join(map(word_text, lacking_words))
+    return "meanings.json·manual-values.json"
+
+
 def labeled(names):
     """The target id followed by its registered name: Korean, else English, else the id alone."""
     def label(target):
@@ -416,14 +437,10 @@ def markdown(report):
                      ", ".join(map(word_text, row["words"])), row["placeholderCount"],
                      ", ".join(f"{value['part']} = {shown(value['computed'])}" for value in row["values"]))
                     for row in report["screensToTake"]])
-    lines += table("근거가 될 수 있는 화면 기록", ["기록", "대상", "자리", "화면", "계산값", "버전"],
-                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"],
-                     entry["gameVersion"])
-                    for entry in screens_["candidates"]])
-    lines += table("채워지지 않은 화면 기록", ["기록", "대상", "자리", "화면", "계산값", "버전"],
-                   [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"],
-                     entry["gameVersion"])
-                    for entry in screens_["unfilled"]])
+    for key, heading in (("candidates", "근거가 될 수 있는 화면 기록"), ("unfilled", "채워지지 않은 화면 기록")):
+        lines += table(heading, ["기록", "대상", "자리", "화면", "계산값", "버전", "근거를 적을 곳"],
+                       [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["computed"],
+                         entry["gameVersion"], where_to_write(entry)) for entry in screens_[key]])
     lines += table("다시 볼 화면 기록", ["기록", "대상", "자리", "화면", "문서"],
                    [(entry["screen"], label(entry["target"]), entry["part"], entry["seen"], entry["document"])
                     for entry in screens_["stale"]])
@@ -436,7 +453,7 @@ def markdown(report):
     lines += table("기본 문장의 값과 버피 문장의 식", ["대상", "자리", "식", "계산값"],
                    [(label(entry["target"]), entry["part"], entry["expression"], entry["computed"])
                     for entry in report["valuePairs"]])
-    lines += table("수치 규칙", ["규칙", *BASES, "계산한 수의 최소", "계산한 수의 최대"],
+    lines += table("수치 규칙", ["규칙", *(f"{basis} 대상 수" for basis in BASES), "계산한 수의 최소", "계산한 수의 최대"],
                    [(rule, *(by_basis.get(basis, 0) for basis in BASES),
                      *("" if by_basis[key] is None else by_basis[key] for key in ("minimum", "maximum")))
                     for rule, by_basis in report["figureRules"].items()])

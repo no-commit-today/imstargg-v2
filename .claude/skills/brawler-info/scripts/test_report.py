@@ -39,8 +39,13 @@ def unknown(target, part, expression, computed, words):
                                                      "reason": "No evidence"})
 
 
-def basis(target, part, of, type_, basis_, rule=None, computed=None):
-    return Note("basis", target, part, {"of": of, "type": type_, "basis": basis_, "rule": rule, "computed": computed})
+def basis(target, part, of, type_, basis_, rule=None, computed=None, words=None, class_=None, position=None):
+    detail = {"of": of, "type": type_, "basis": basis_, "rule": rule, "computed": computed}
+    if of == "placeholder":
+        detail["words"] = words or []
+    else:
+        detail.update({"class": class_, "position": position})
+    return Note("basis", target, part, detail)
 
 
 def manual_entry(**changes):
@@ -251,34 +256,54 @@ class ReportTest(unittest.TestCase):
                  screen_note("screenUnfilled", "d", DOG, "health", 6000, None),
                  screen_note("screenUnfilled", "e", DOG, "movementSpeed", "보통", None),
                  screen_note("screenUnfilled", "f", CAT, "movementSpeed", "보통", None),
-                 basis(DOG_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=12),
+                 screen_note("screenUnfilled", "g", DOG, "speedPercent", 20, None),
+                 basis(DOG_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=12,
+                       words=[CARD, ACCESSORY, COOLDOWN]),
                  unknown(DOG_GADGET, cooldown, "card.accessory.cooldown", 12, [CARD, ACCESSORY, COOLDOWN]),
-                 basis(CAT_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=16),
+                 basis(CAT_GADGET, cooldown, "placeholder", "gadget", "unknown", computed=16,
+                       words=[CARD, ACCESSORY, COOLDOWN]),
                  unknown(CAT_GADGET, cooldown, "card.accessory.cooldown", 16, [CARD, ACCESSORY, COOLDOWN]),
                  basis(DOG, "attack.figures.TID_STAT_HEAL", "figure", "attack", "unknown"),
                  basis(DOG, "health", "figure", "brawler", "unknown", "health", 6000),
                  basis(DOG, "movementSpeed", "figure", "brawler", "unknown", "class:movementSpeed",
-                       {"ko": "보통", "en": "NORMAL"}),
+                       {"ko": "보통", "en": "NORMAL"}, class_=2, position="between"),
                  basis(CAT, "movementSpeed", "figure", "brawler", "unknown", "class:movementSpeed",
-                       {"ko": "빠름", "en": "FAST"})]
+                       {"ko": "빠름", "en": "FAST"}, class_=3, position="baseline")]
         records = {"a": record("a", DOG_GADGET, cooldown, 12, "69.9"), "b": record("b", CAT_GADGET, cooldown, 15),
                    "c": record("c", DOG, "attack.figures.TID_STAT_HEAL", 1600), "d": record("d", DOG, "health", 6000),
-                   "e": record("e", DOG, "movementSpeed", "보통"), "f": record("f", CAT, "movementSpeed", "보통")}
+                   "e": record("e", DOG, "movementSpeed", "보통"), "f": record("f", CAT, "movementSpeed", "보통"),
+                   "g": record("g", DOG, "speedPercent", 20)}
         built = self.build(notes, screens=records)
         screens = built["screens"]
+        words = [CARD, ACCESSORY, COOLDOWN]
+        no_rule = {"rule": None, "class": None, "position": None, "words": []}
         self.assertEqual(screens["candidates"], [
-            {"screen": "a", "target": DOG_GADGET, "part": cooldown, "seen": 12, "computed": 12, "gameVersion": "69.9"},
-            {"screen": "d", "target": DOG, "part": "health", "seen": 6000, "computed": 6000, "gameVersion": VERSION},
+            {"screen": "a", "target": DOG_GADGET, "part": cooldown, "seen": 12, "computed": 12, "gameVersion": "69.9",
+             **no_rule, "words": words},
+            {"screen": "d", "target": DOG, "part": "health", "seen": 6000, "computed": 6000, "gameVersion": VERSION,
+             **no_rule, "rule": "health"},
             {"screen": "e", "target": DOG, "part": "movementSpeed", "seen": "보통", "computed": "보통",
-             "gameVersion": VERSION}])
+             "gameVersion": VERSION, "rule": "class:movementSpeed", "class": 2, "position": "between", "words": []}])
         self.assertEqual(screens["unfilled"], [
-            {"screen": "b", "target": CAT_GADGET, "part": cooldown, "seen": 15, "computed": 16, "gameVersion": VERSION},
+            {"screen": "b", "target": CAT_GADGET, "part": cooldown, "seen": 15, "computed": 16, "gameVersion": VERSION,
+             **no_rule, "words": words},
             {"screen": "c", "target": DOG, "part": "attack.figures.TID_STAT_HEAL", "seen": 1600, "computed": None,
-             "gameVersion": VERSION},
+             "gameVersion": VERSION, **no_rule},
             {"screen": "f", "target": CAT, "part": "movementSpeed", "seen": "보통", "computed": "빠름",
-             "gameVersion": VERSION}])
+             "gameVersion": VERSION, "rule": "class:movementSpeed", "class": 3, "position": "baseline", "words": []},
+            {"screen": "g", "target": DOG, "part": "speedPercent", "seen": 20, "computed": None,
+             "gameVersion": VERSION, **no_rule}])
         markdown = report.markdown(built)
-        self.assertIn("| a | 23000010 숨기 | description.card.accessory.cooldown | 12 | 12 | 69.9 |", markdown)
+        self.assertIn("| 기록 | 대상 | 자리 | 화면 | 계산값 | 버전 | 근거를 적을 곳 |", markdown)
+        self.assertIn("| e | 16000000 개 | movementSpeed | 보통 | 보통 | 70.1 | "
+                      "figures.json class:movementSpeed classes.2.between |", markdown)
+        self.assertIn("| d | 16000000 개 | health | 6000 | 6000 | 70.1 | figures.json health |", markdown)
+        self.assertIn("| b | 23000020 할퀴기 | description.card.accessory.cooldown | 15 | 16 | 70.1 | "
+                      "words.json cards.accessory (hop) |", markdown)
+        self.assertIn("| c | 16000000 개 | attack.figures.TID_STAT_HEAL | 1600 | ? | 70.1 | "
+                      "meanings.json·manual-values.json |", markdown)
+        self.assertIn("| a | 23000010 숨기 | description.card.accessory.cooldown | 12 | 12 | 69.9 | "
+                      "words.json cards.accessory (hop) |", markdown)
 
     def test_a_screen_record_whose_target_is_in_no_document_is_unused(self):
         """대상이 어느 문서에도 없는 화면 기록은 쓰이지 않은 것으로 나온다"""
@@ -322,7 +347,8 @@ class ReportTest(unittest.TestCase):
             "class:movementSpeed": {"seen": 0, "computed": 1, "unknown": 0, "minimum": None, "maximum": None},
             damage: {"seen": 0, "computed": 1, "unknown": 2, "minimum": 2160, "maximum": 4000}})
         markdown = report.markdown(built)
-        self.assertIn("| 규칙 | seen | computed | unknown | 계산한 수의 최소 | 계산한 수의 최대 |", markdown)
+        self.assertIn("| 규칙 | seen 대상 수 | computed 대상 수 | unknown 대상 수 | 계산한 수의 최소 | 계산한 수의 최대 |",
+                      markdown)
         self.assertIn(f"| {damage} | 0 | 1 | 2 | 2160 | 4000 |", markdown)
         self.assertIn("| class:movementSpeed | 0 | 1 | 0 |  |  |", markdown)
 

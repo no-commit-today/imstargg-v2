@@ -178,6 +178,20 @@ class ExpressionTest(unittest.TestCase):
         self.assertEqual(outcome.basis, "unknown")
         self.assertIsNone(evaluate("areaeffect[Nothing].damage", self.card, None, self.tables, words).value)
 
+    def test_a_word_rule_written_twice_stops_the_load(self):
+        """같은 낱말(뿌리·변환)이나 같은 (표, 낱말)(건너감·다른 이름)을 두 번 적은 규칙은 받지 않는다"""
+        for key in RULES:
+            with self.subTest(key):
+                rules = copy.deepcopy(RULES)
+                twice = {**rules[key][0], "word": rules[key][0]["word"].upper(), "evidence": ["t"]}
+                rules[key].append(twice)
+                with self.assertRaises(ValueError) as caught:
+                    Words(rules)
+                self.assertIn("twice", str(caught.exception))
+        other_table = copy.deepcopy(RULES)
+        other_table["hops"].append({**RULES["hops"][0], "table": "buddies"})
+        self.assertIn(("buddies", "accessory"), Words(other_table).hops)
+
     def test_a_rule_whose_evidence_is_not_a_list_of_ids_stops_the_load(self):
         """낱말 규칙의 근거가 id 의 목록이 아니면 받지 않는다"""
         for key in RULES:
