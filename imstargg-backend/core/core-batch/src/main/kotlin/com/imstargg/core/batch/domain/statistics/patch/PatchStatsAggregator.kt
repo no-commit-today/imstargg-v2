@@ -13,5 +13,10 @@ package com.imstargg.core.batch.domain.statistics.patch
 interface PatchStatsAggregator<TBattle> {
     fun aggregate(battle: TBattle)
 
-    fun toCounts(): List<PatchStatsCount>
+    /**
+     * 키마다 한 줄. 훑을 때 한 줄씩 만들어 주고 목록으로 모아 두지 않는다
+     * (3인 조합 하루치는 100만 줄을 넘어, 목록으로 만들면 집계 맵의 1.6배를 더 쥔다).
+     * 다 훑기 전에 [aggregate] 를 부르지 않는다.
+     */
+    fun toCounts(): Sequence<PatchStatsCount>
 }

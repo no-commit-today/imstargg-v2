@@ -31,6 +31,8 @@ private val log = KotlinLogging.logger {}
  * 끝을 줄이면 새 끝 날짜의 다음 날 0시(KST)를 넘지 않게 내린다. 더하면 더한 전투의 가장 늦은 일시와 견줘 큰 값을 둔다.
  *
  * 읽기는 트랜잭션 밖에서 하고, 쓰기는 [PatchStatsWriter] 가 날마다 자기 트랜잭션을 연다. 예외는 잡지 않는다.
+ * 하루를 다 읽은 뒤 집계기를 쥔 채 쓰기를 부른다. 쥐는 것은 그날의 집계 맵 하나이고, 키 수에 비례하며 상한이 없다
+ * (`docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md`).
  * 하루를 다시 읽어 빼거나 더할 때마다 읽은 전투 수, 쓴 줄 수, 걸린 시간(읽기와 쓰기)을 로그로 남긴다.
  */
 @Component
@@ -144,7 +146,7 @@ class PatchStatsRangeAligner(
                         appliedEndDate = appliedEndDate,
                         lastBattleAt = lastBattleAt,
                     ),
-                counts = read.counts.asSequence(),
+                counts = read.counts,
             )
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         state.applied(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt)
@@ -167,7 +169,7 @@ class PatchStatsRangeAligner(
                 brawlStarsPatchId = state.brawlStarsPatchId,
                 checkpointId = state.checkpointId,
                 version = state.version,
-                counts = read.counts.asSequence(),
+                counts = read.counts,
             )
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         log.info {
@@ -197,7 +199,7 @@ class PatchStatsRangeAligner(
                         appliedEndDate = appliedEndDate,
                         lastBattleAt = lastBattleAt,
                     ),
-                counts = read.counts.asSequence(),
+                counts = read.counts,
             )
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
         state.applied(appliedStartDate = appliedStartDate, appliedEndDate = appliedEndDate, lastBattleAt = lastBattleAt)
@@ -249,7 +251,8 @@ class PatchStatsRangeAligner(
     }
 
     private class DayRead(
-        val counts: List<PatchStatsCount>,
+        /** 집계기가 주는 값. 집계기를 쥐고 있어, 쓰기가 다 훑을 때까지 집계 맵이 살아 있다. */
+        val counts: Sequence<PatchStatsCount>,
         val lastBattleAt: Instant?,
         /** 다시 읽은 전투 수. 로그에만 쓴다. */
         val battleCount: Long,

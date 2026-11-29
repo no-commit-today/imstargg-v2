@@ -253,7 +253,7 @@ class PatchStatsTask(
                             appliedEndDate = dateRange.endDate,
                             lastBattleAt = lastBattleAt,
                         ),
-                    counts = aggregator.toCounts().asSequence(),
+                    counts = aggregator.toCounts(),
                 )
             val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
             version++

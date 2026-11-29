@@ -13,7 +13,9 @@ class ResultCountAccumulator<K> {
         counts.getOrPut(key) { ResultCount() }.add(result)
     }
 
-    fun <R> map(transform: (K, ResultCountEmbedded) -> R): List<R> = counts.map { (key, count) -> transform(key, count.toEmbedded()) }
+    /** 키마다 transform 한 값. 훑을 때 하나씩 만들어 준다. */
+    fun <R> map(transform: (K, ResultCountEmbedded) -> R): Sequence<R> =
+        counts.asSequence().map { (key, count) -> transform(key, count.toEmbedded()) }
 
     fun forEach(consumer: (K, ResultCountEmbedded) -> Unit) {
         counts.forEach { (key, count) ->

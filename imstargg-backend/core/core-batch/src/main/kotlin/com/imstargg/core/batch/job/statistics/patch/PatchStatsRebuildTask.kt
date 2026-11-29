@@ -192,7 +192,7 @@ class PatchStatsRebuildTask(
                             appliedEndDate = appliedRange.endDate,
                             lastBattleAt = lastBattleAt,
                         ),
-                    counts = aggregator.toCounts().asSequence(),
+                    counts = aggregator.toCounts(),
                 )
             stagingVersion++
             saveCount++

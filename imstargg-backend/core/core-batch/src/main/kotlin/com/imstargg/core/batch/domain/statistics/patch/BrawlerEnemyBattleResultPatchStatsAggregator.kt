@@ -58,7 +58,7 @@ class BrawlerEnemyBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsR
         }
     }
 
-    override fun toCounts(): List<PatchStatsCount> =
+    override fun toCounts(): Sequence<PatchStatsCount> =
         resultCounts.map { key, resultCount ->
             PatchStatsCount(
                 keys = listOf(key.tierRange.name, key.brawlerBrawlStarsId, key.enemyBrawlerBrawlStarsId),

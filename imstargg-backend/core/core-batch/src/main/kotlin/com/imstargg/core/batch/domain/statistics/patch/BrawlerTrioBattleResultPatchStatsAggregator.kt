@@ -81,7 +81,7 @@ class BrawlerTrioBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
         }
     }
 
-    override fun toCounts(): List<PatchStatsCount> =
+    override fun toCounts(): Sequence<PatchStatsCount> =
         resultCounts.map { key, resultCount ->
             PatchStatsCount(
                 keys =
