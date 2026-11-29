@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.domain.brawler
+package com.imstargg.core.batch.domain.operation
 
 /**
  * DB 에 등록된 브롤러/하위 항목의 ID 집합.

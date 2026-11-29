@@ -1,4 +1,4 @@
-package com.imstargg.core.batch.domain.brawler
+package com.imstargg.core.batch.domain.operation
 
 enum class BrawlerItemType(
     val label: String,
