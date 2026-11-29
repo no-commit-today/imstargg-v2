@@ -57,12 +57,13 @@
 
 ## operation — 운영
 - 역할: 운영자가 서비스를 운영하는 데 필요한 확인·알림 기능을 모은다.
-- 기능: 피드백 제출·확인·일일 요약, 브롤러·아이템·모드·이벤트의 신규·삭제·미등록·불일치 감지 알림
+- 기능: 피드백 제출·확인·일일 요약, 브롤러·아이템·모드·이벤트의 신규·삭제·미등록·불일치 감지 알림, 게임 데이터 공개 리포의 새 게임 버전 알림
 - 분류: supporting
 - 하위 도메인:
   - feedback — 사용자 피드백과 그 일일 요약
-  - detection — 게임 데이터와 등록된 데이터의 차이 감지 알림
-- 패키지: `operation`(core-api, core-admin, core-batch, db-core, core-enum)
+  - detection — 게임 데이터와 등록된 데이터의 차이 감지 알림, 게임 데이터 공개 리포의 새 게임 버전 알림
+- 패키지: `operation`(core-api, core-admin, core-batch, db-core, core-enum), core-batch의 `support.github`
+- 외부: 게임 데이터 공개 리포(GitHub) — 커밋과 최상위 폴더 목록을 읽는다
 - 규칙:
   - 운영을 위해 다른 도메인을 읽기만 하고, 다른 도메인은 operation에 의존하지 않는다.
   - 게임 데이터의 변화는 알리기만 하고 고치지 않는다.
