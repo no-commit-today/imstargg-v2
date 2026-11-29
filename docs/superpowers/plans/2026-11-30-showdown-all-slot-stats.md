@@ -22,7 +22,7 @@
 - 명령은 `imstargg-backend` 에서 돌린다. 테스트는 `env -u SPRING_PROFILES_ACTIVE -u BRAWLSTARS_API_KEYS ./gradlew …` 로 돌린다(로컬 셸의 활성 프로필이 클라이언트 설정 테스트를 깨뜨린다). 같은 워크트리에서 Gradle 을 둘 동시에 돌리지 않는다.
 - 커밋 전에 바꾼 모듈마다 `./gradlew :<모듈>:ktlintFormat` 을 돌리고, 따로 `./gradlew :<모듈>:ktlintCheck` 를 돌린다. 형식 정리 뒤 `git diff --stat` 에 무관한 파일이 없는지 본다.
 - 새 테스트 클래스에 `@Tag("context")` 를 달지 않는다(`CoreBatchContextTest`·`CoreWorkerContextTest` 가 이미 단다). 파일당 클래스 하나다.
-- 커밋 메시지 끝에 `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` 를 그대로 붙인다. push 하지 않는다.
+- 커밋 메시지 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 를 그대로 붙인다. push 하지 않는다.
 - 이름은 용어 사전(`docs/superglossary/glossary.md`)을 따른다. 아래 인터페이스의 이름을 그대로 쓴다.
 
 ## Review Focus
