@@ -347,14 +347,25 @@ describe("BrawlerStatsPanel", () => {
   });
 
   it("통계가 다시 쌓이지 않은 구간은 줄 없는 응답이 와도 준비 안내 대신 빈 표 문구를 보인다", async () => {
-    useStatsHandlers({ empty: true });
+    const responses = gate();
+    useStatsHandlers({ empty: true, until: responses.opened });
     renderPanel();
     expect(await screen.findByText("쉘리")).toBeInTheDocument();
+    // 처음엔 3인·상대 표만 비어 있다
+    expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
 
     await pickTier(/트로피 2,500\+/);
 
-    expect(await screen.findAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(3);
+    // 응답이 오기 전엔 앞 구간의 표가 남고, 준비 안내로 바뀌지 않는다
     await waitForStatsRequests(3);
+    expect(screen.getByText("쉘리")).toBeInTheDocument();
+    expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
+
+    responses.open();
+
+    await waitFor(() => expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(3));
+    expect(screen.queryByText("쉘리")).not.toBeInTheDocument();
     expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_2500_PLUS 2026-11-11"));
     expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
     expect(new URLSearchParams(window.location.search).get("tier")).toBe("TROPHY_2500_PLUS");
