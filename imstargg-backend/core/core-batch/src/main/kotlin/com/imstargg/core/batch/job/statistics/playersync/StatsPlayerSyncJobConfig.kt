@@ -14,12 +14,9 @@ import org.springframework.batch.core.configuration.annotation.StepScope
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
 import org.springframework.batch.core.job.parameters.DefaultJobParametersValidator
-import org.springframework.batch.core.job.parameters.RunIdIncrementer
 import org.springframework.batch.core.repository.JobRepository
 import org.springframework.batch.core.step.Step
 import org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder
-import org.springframework.batch.core.step.builder.StepBuilder
-import org.springframework.batch.infrastructure.repeat.RepeatStatus
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
@@ -30,14 +27,11 @@ class StatsPlayerSyncJobConfig(
     private val txManager: PlatformTransactionManager,
     private val entityManagerFactory: EntityManagerFactory,
     private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
-    private val statsPlayerSyncFromRankingTask: StatsPlayerSyncFromRankingTask,
     private val assembler: StatsBattleAssembler,
 ) {
     companion object {
         const val JOB_NAME = "statsPlayerSyncJob"
-        const val RANKING_JOB_NAME = "statsPlayerSyncFromRankingJob"
         const val DATE_PARAMETER_NAME = "statsPlayerSyncJobDateJobParameter"
-        const val RANKING_STEP_NAME = "statsPlayerSyncFromRankingStep"
         const val RANK_BATTLE_STEP_NAME = "statsPlayerSyncFromRankBattleStep"
         const val RESULT_BATTLE_STEP_NAME = "statsPlayerSyncFromResultBattleStep"
         private const val CHUNK_SIZE = 1000
@@ -57,22 +51,6 @@ class StatsPlayerSyncJobConfig(
                 ),
             ).start(statsPlayerSyncFromRankBattleStep())
             .next(statsPlayerSyncFromResultBattleStep())
-            .build()
-
-    @Bean(RANKING_JOB_NAME)
-    fun statsPlayerSyncFromRankingJob(): Job =
-        JobBuilder(RANKING_JOB_NAME, jobRepository)
-            .incrementer(RunIdIncrementer())
-            .start(statsPlayerSyncFromRankingStep())
-            .build()
-
-    @Bean(RANKING_STEP_NAME)
-    fun statsPlayerSyncFromRankingStep(): Step =
-        StepBuilder(RANKING_STEP_NAME, jobRepository)
-            .tasklet({ _, _ ->
-                statsPlayerSyncFromRankingTask.sync()
-                RepeatStatus.FINISHED
-            })
             .build()
 
     @Bean(RANK_BATTLE_STEP_NAME)

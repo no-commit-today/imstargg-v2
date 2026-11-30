@@ -108,10 +108,6 @@ jobs:
     schedule: "0 0 * * *" # 09:00 KST
     args:
       - "java -jar /app/application.jar --job.name=statsPlayerSyncJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
-  - name: stats-player-sync-from-ranking
-    schedule: "0 0 * * *" # 09:00 KST
-    args:
-      - "java -jar /app/application.jar --job.name=statsPlayerSyncFromRankingJob"
   - name: feedback-daily-digest
     schedule: "0 0 * * *" # 09:00 KST
     args:
