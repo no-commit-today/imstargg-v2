@@ -1,9 +1,9 @@
 # 도메인 중심 구조 설계 (목표 구조)
 
-- 작성일: 2026-11-13
+- 작성일: 2026-11-13 (2026-11-23 에 develop `7c07aa13` 기준으로 다시 검토했다)
 - 대상: `imstargg-backend` 의 패키지·계층 구조와 그것을 지키는 규칙
 - 상태: 목표 구조다. 구현 전이고 설계 검토 중이다. 지금 따를 규칙은 `imstargg-backend/AGENTS.md` 에 있고, 이 문서의 규칙은 단계가 병합될 때 그 문서로 들어간다(§10)
-- 기준 커밋: develop `c9c2e60f`
+- 기준 커밋: develop `7c07aa13`
 - 본보기: noguesstoday 의 `noguesstoday-backend/docs/architecture.md`. 다른 점은 §11 에 모았다
 - 관련: [1단계 문서](2026-11-13-core-domain-module-design.md), `docs/superdomain/DOMAIN.md`, `imstargg-backend/AGENTS.md`
 
@@ -12,8 +12,9 @@
 지금 백엔드의 패키지는 계층이 먼저다. `com.imstargg.core.{api,application,domain,…}` 아래에 도메인이 온다. 그래서 한 도메인의 코드가 계층과 앱 모듈마다 흩어져 있다.
 
 - 도메인 사이의 방향(DOMAIN.md 관계 표)을 검사할 수단이 없다. 모듈이 앱 기준이라 Gradle 의존으로는 도메인 경계가 잡히지 않는다.
-- core-api 의 `application` 패키지에는 Service 13개와, DB·캐시·큐에 닿는 클래스 20개가 함께 있다.
+- core-api 의 `application` 패키지에는 Service 14개와, DB·캐시·큐에 닿는 클래스 24개가 함께 있다.
 - 여러 도메인의 결과를 합쳐 응답을 만드는 코드가 `QueryComposer` 2개, 컨트롤러 2개, 관리자 컨트롤러 1개에 나뉘어 있다.
+- 배치의 집계·판정 로직은 core-batch 의 `domain` 에 있다. 39개 가운데 29개는 db-core 도 외부 라이브러리도 쓰지 않는 순수 코드인데, 다른 앱이 쓸 수 없는 자리에 있다.
 
 대화에서 정한 것은 네 가지다.
 
@@ -55,7 +56,7 @@ Gradle 모듈은 1단계가 끝난 모습 그대로다. 모듈이 경계를 지�
 | `brawlstars` `statistics` `renewal` `operation` | 도메인 | 예 |
 | `front` | 화면에 맞춰 여러 도메인의 결과를 합쳐 응답을 만드는 코드(§6) | 아니오 |
 | `support` | 어느 도메인에도 속하지 않고 여러 도메인이 함께 쓰는 코드(§2.3) | 아니오 |
-| `apps` | 실행 앱을 조립하는 코드. 설정, 예외 처리기, 헬스 체크 | 아니오 |
+| `apps` | 실행 앱을 구성하는 코드. 설정, 예외 처리기, 헬스 체크 | 아니오 |
 | `infrastructure` `client` | 지금 그대로 | 아니오 |
 
 ```text
@@ -87,7 +88,7 @@ com.imstargg
 
 | 패키지 | 내용 | 지금 있는 것 |
 |---|---|---|
-| `support.domain` | 순수 타입. core-domain 에 있다 | 페이지 값 타입 3개(`OffsetLimit`, `Page`, `Slice`), 코드를 가진 enum 의 인터페이스 `EnumCodeType` |
+| `support.domain` | 순수 타입. core-domain 에 있다 | 페이지 값 타입 3개(`OffsetLimit`, `Page`, `Slice`), 코드를 가진 enum 의 인터페이스 `EnumCodeType`, 한국 시간대 상수와 날짜 변환(지금은 db-core 루트) |
 | `support.api` | core-api 의 여러 도메인이 쓰는 코드 | 목록·페이지 응답 봉투, 오류 어휘(`CoreException` 등), 페이지 변환 확장 함수 |
 | `support.batch` | core-batch 의 여러 도메인이 쓰는 코드 | 알림 발송, 잡 파라미터, QueryDSL·트랜잭션 보조 |
 | `support.admin` `support.worker` | 위와 같다 | 이미지 저장, 멀티파트 변환 등 |
@@ -100,21 +101,23 @@ com.imstargg
 
 | 지금 | 파일 수 | 목표 |
 |---|---|---|
-| `core.enums` | 30 | 주인 도메인의 `{d}.domain`(brawlstars 19, statistics 7, renewal 2, operation 1). `EnumCodeType` 은 `support.domain` |
-| `core.domain.{d}` | 63 | `{d}.domain` |
+| `core.enums` | 30 | 주인 도메인의 `{d}.domain`(brawlstars 21, statistics 5, renewal 2, operation 1). `EnumCodeType` 은 `support.domain` |
+| `core.domain.{d}` | 60 | `{d}.domain` |
 | `core.domain` 루트 | 3 | `support.domain` |
-| core-api `core.application.{d}` 의 Service | 13 | `{d}.api.application` |
-| core-api `core.application.{d}` 의 Repository·캐시 래퍼·메시지 발행 | 20 | `{d}.api.implement` |
-| core-api `core.infrastructure` | 6 | 도메인 것 3개는 `{d}.api.implement`, 페이지 변환 3개는 `support.api` |
-| core-api `core.api.controller.v1` 의 컨트롤러·요청·응답 | 53 | 한 도메인만 쓰면 `{d}.api.controller`, 둘 이상을 쓰면 `front.api.controller` |
+| core-api `core.application.{d}` 의 Service | 14 | `{d}.api.application` |
+| core-api `core.application.{d}` 의 Repository·캐시 래퍼·메시지 발행 | 24 | `{d}.api.implement` |
+| core-api `core.infrastructure` | 5 | 도메인 것 2개는 `{d}.api.implement`, 페이지 변환 3개는 `support.api` |
+| core-api `core.api.controller.v1` 의 컨트롤러·요청·응답 | 52 | 한 도메인만 쓰면 `{d}.api.controller`, 둘 이상을 쓰면 `front.api.controller` |
 | core-api `core.api.query` | 2 | `front.api.application` |
-| core-api 의 공용 요청·응답 타입, `core.error`, `core.api.error`, `core.config`, 헬스 체크 | 21 | 조립만 하는 것은 `apps.api`, 도메인 코드가 import 하는 것(캐시 이름, 오류 어휘 등)은 `support.api` |
+| core-api 의 공용 요청·응답 타입, `core.error`, `core.api.error`, `core.config`, 헬스 체크 | 21 | 앱 구성만 하는 것은 `apps.api`, 도메인 코드가 import 하는 것(캐시 이름, 오류 어휘 등)은 `support.api` |
 | core-worker `consumer`·`schedule`·`application`·`domain` | 28 | `{d}.worker.{consumer,schedule,application,implement}` |
-| core-batch `job`·`domain`·`support` | 109 | `{d}.batch.{job,implement}`, `support.batch` |
-| core-admin `controller`·`request`·`response`·`application` | 65 | `{d}.admin.{controller,application}`, `front.admin`, `support.admin` |
-| core-worker·core-batch·core-admin 의 `config` | 12 | 조립만 하는 것은 `apps.{앱}`, 도메인 코드가 import 하는 설정 값은 그 도메인이나 `support.{역할}` |
+| core-batch `job`·`support` | 67 | `{d}.batch.{job,implement}`, `support.batch` |
+| core-batch `domain` | 39 | 순수한 27개는 core-domain 의 `{d}.domain`, 나머지 12개는 `{d}.batch.implement`(§4.2) |
+| db-core 루트의 한국 날짜 파일 | 1 | `support.domain`(§4.2) |
+| core-admin `controller`·`request`·`response`·`application` | 70 | `{d}.admin.{controller,application}`, `front.admin`, `support.admin` |
+| core-worker·core-batch·core-admin 의 `config` | 12 | 앱 구성만 하는 것은 `apps.{앱}`, 도메인 코드가 import 하는 설정 값은 그 도메인이나 `support.{역할}` |
 
-enum 30개에 주인 도메인을 매기고 import 하는 파일 284개와 대조했다. 경로와 DOMAIN.md 의 `패키지:` 줄로 도메인이 정해지는 217개에서 관계 표와 반대 방향인 import 는 없었다. 나머지 67개(컨트롤러·응답·관리자 루트처럼 파일마다 도메인을 정해야 하는 것)는 2단계 문서에서 대응표를 만들며 확인한다.
+enum 30개에 주인 도메인을 매기고 import 하는 파일 284개와 대조했다. 경로와 DOMAIN.md 의 `패키지:` 줄로 도메인이 정해지는 214개에서 관계 표와 반대 방향인 import 는 없었다. 나머지 70개(컨트롤러·응답·관리자 루트처럼 파일마다 도메인을 정해야 하는 것)는 2단계 문서에서 대응표를 만들며 확인한다.
 
 ## 3. 역할별 계층
 
@@ -122,7 +125,7 @@ enum 30개에 주인 도메인을 매기고 import 하는 파일 284개와 대�
 |---|---|---|---|
 | `api` | `controller` | Service | Repository, 캐시 래퍼, 엔티티 변환, 메시지 발행, 다른 도메인의 Service 호출 |
 | `worker` | `consumer`, `schedule` | Service | 반영·실행 컴포넌트, 엔티티 위에 만든 작업 모델, 외부 API 호출 |
-| `batch` | `job` | 지금은 없다 | 집계기, 정책, 감시, 알림 메시지 |
+| `batch` | `job` | 지금은 없다 | 엔티티를 만드는 집계 보조, 알림 메시지, 외부 라이브러리로 읽는 코드 |
 | `admin` | `controller` | Service | 두지 않는다 |
 
 - **application**: Service 가 있는 자리다. 유스케이스의 흐름을 적는다.
@@ -135,7 +138,7 @@ enum 30개에 주인 도메인을 매기고 import 하는 파일 284개와 대�
 - **요청·응답 타입**: `controller` 의 하위 패키지에 둔다. application 과 implement 는 응답 타입을 모른다. 예외는 front 하나다(§6).
 - 역할과 계층은 필요한 것만 만든다. 인터페이스로 나누지 않고 구체 클래스를 쓴다.
 
-core-api 는 지금 코드가 이미 이 모양이다. Service 13개 가운데 db-core 나 JPA 를 import 하는 것이 없고, Service 가 다른 Service 를 부르는 곳도 없다.
+core-api 는 지금 코드가 이미 이 모양이다. Service 14개 가운데 db-core 나 JPA 를 import 하는 것이 없고, Service 가 다른 Service 를 부르는 곳도 없다.
 
 ## 4. 도메인 객체의 자리
 
@@ -148,14 +151,47 @@ core-api 는 지금 코드가 이미 이 모양이다. Service 13개 가운데 d
 
 1 ~ 3 은 1단계 문서 §2.1 과 같고 패키지 이름만 바뀐다. 옮기는 것과 합치는 것이 다르다는 점도 같다(1단계 문서 §2.3).
 
-### 4.2 아직 앱에 남는 순수 파일
+### 4.2 워커·배치의 `domain` 이 가는 곳
 
-core-worker 의 `domain`(4개)과 core-batch 의 `domain`(36개)은 2단계에서 implement 로 간다. 그러면 규칙 3 은 성립하지만 규칙 1 은 아직 성립하지 않는다.
+2단계에서 앱의 `domain` 패키지를 없앤다. 그 안의 파일은 하나의 기준으로 갈린다. **db-core, 외부 클라이언트, 외부 라이브러리에 직접 또는 다른 파일을 거쳐 기대면 implement 로 가고, 기대지 않으면 core-domain 으로 간다.**
 
-- db-core 나 brawlstars-client 를 import 하는 파일은 17개다(워커 3, 배치 14). 이 파일들은 implement 가 제자리다.
-- 나머지 23개(워커 1, 배치 22)는 둘 다 import 하지 않는다. 같은 패키지의 엔티티 기반 타입을 쓰는지는 파일마다 봐야 한다. 순수한 것은 규칙 1 에 따라 core-domain 으로 가야 한다.
+| | 전체 | core-domain | implement |
+|---|---|---|---|
+| core-batch `domain` | 39 | 27 | 12 |
+| core-worker `domain` | 4 | 0 | 4 |
 
-2단계는 파일이 Gradle 모듈을 넘지 않는 단계라서 23개를 implement 에 두고, 아키텍처 테스트에 목록으로 적는다. 4단계에서 파일마다 core-domain 으로 옮기거나 엔티티 기반 코드의 일부로 판정하고, 목록이 비면 지운다. 옮기려면 이름과 자리를 정해야 한다. 워커의 `Battle` 은 core-domain 의 `Battle` 과 이름이 겹친다.
+db-core 루트의 한국 날짜 파일(한국 시간대 상수와 날짜 변환 함수)도 함께 옮긴다. 표준 라이브러리만 쓰는 파일이고 네 앱과 db-core 가 쓴다. 이 파일이 `support.domain` 으로 가면 경쟁전 시즌 캐시가 db-core 에서 풀려 27개에 든다. 옮기지 않으면 26개가 넘어가고 13개가 남는다. 이 상수는 #89 에서 시간대 정의를 한 곳으로 모은 것이고, 옮겨도 정의는 한 곳이다.
+
+배치에 남는 12개는 다음과 같다.
+
+- 직접 기대는 것 5개: db-core 를 쓰는 4개(결과 수 누적기, 보유 통계 누적기와 그 결과, 뉴스 알림 메시지), JSON 라이브러리를 쓰는 1개(뉴스 본문 추출).
+- 거쳐서 기대는 것 4개: 결과형 집계기 4개가 결과 수 누적기를 쓴다.
+- 모듈 밖에 열지 않은(`internal`) 키 3개: 보유 통계 누적기만 쓴다.
+
+파일 단위로 가르면 하위 패키지 넷이 두 모듈로 나뉜다.
+
+| 하위 패키지 | core-domain | implement |
+|---|---|---|
+| `brawler`(브롤러 변경 감지) | 6 | 0 |
+| `operation`(피드백 요약) | 2 | 0 |
+| `battle`(경쟁전 시즌 캐시) | 1 | 0 |
+| `statistics` 루트(통계 전투, 봇 판정·감시, 키) | 10 | 1 |
+| `statistics.patch`(패치 통계 집계) | 5 | 4 |
+| `statistics.ownership`(보유 통계) | 1 | 5 |
+| `news`(공식 뉴스) | 2 | 2 |
+
+`statistics.patch` 는 집계기 인터페이스와 순위형 집계기가 넘어가고 결과형 집계기 4개가 남는다. 같은 일을 하는 다섯이 두 모듈에 갈리는 모양이다.
+
+**준비 변경 하나를 2단계 앞에 하면 갈리는 곳이 줄어든다.** 결과 수 누적기가 엔티티의 임베디드 타입 대신 순수 타입을 내게 하는 것이다. 누적기는 import 한 줄과 메서드 두 개의 시그니처로만 엔티티에 묶여 있고, core-batch 의 운영 코드에서 그 임베디드 타입을 이름으로 쓰는 곳은 누적기 파일뿐이다. 풀면 누적기와 결과형 집계기 4개가 함께 넘어가 `statistics` 루트와 `statistics.patch` 가 통째로 core-domain 에 간다. 4단계의 항목이고 2단계와 따로 할 수 있다. 변경의 크기는 그 항목의 문서에서 확인한다.
+
+준비 변경을 하면 32개가 넘어가고 7개가 남는다. 갈리는 하위 패키지는 `statistics.ownership` 과 `news` 둘이고, 남는 쪽은 엔티티를 직접 만들거나 알림·JSON 라이브러리를 쓰는 코드다.
+
+확인한 것과 남는 것은 다음과 같다.
+
+- 2026-11-23 에 27개와 한국 날짜 파일을 패키지 이름 그대로 core-domain 으로 임시로 옮겨 전 모듈의 운영·테스트 코드를 컴파일했다. 통과했고 되돌렸다. 컴파일만 확인했고 테스트는 돌리지 않았다.
+- 배치 `domain` 의 클래스 46개 가운데 core-domain 의 클래스와 이름이 겹치는 것은 없다.
+- 옮기는 파일의 테스트를 어디에 둘지는 2단계 문서에서 정한다. 통계 전투의 테스트 픽스처를 옮기는 클래스의 테스트 4개와 배치에 남는 테스트 10개가 함께 쓰는데, 픽스처 함수가 `internal` 이라 모듈을 넘어 쓸 수 없다. 테스트를 core-batch 에 그대로 두는 방법과 픽스처를 core-domain 의 testFixtures 로 여는 방법이 있다.
+- 워커의 4개는 모두 implement 로 간다. 3개는 엔티티와 외부 응답을 직접 다룬다. 전투 모델 파일 1개는 외부 의존이 없지만 그 안의 `Battle`·`BattleEvent` 가 core-domain 의 클래스와 이름이 겹친다. 이 파일이 규칙 1 의 유일한 예외이고 4단계에서 이름을 정해 옮긴다.
 
 ## 5. 도메인 사이
 
@@ -213,7 +249,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 ```
 
 - **front 의 application 만 응답 타입을 import 하고 돌려준다.** 자기 응답 타입과 다른 도메인의 응답 타입(예: 브롤러 응답)을 모두 쓸 수 있다. 도메인 객체나 DTO 를 따로 만들지 않는다.
-- **다른 도메인의 Service 는 front 의 implement 에서만 부른다.** Service 는 다른 Service 를 부르지 않는다는 규칙을 front 에도 그대로 둔다. implement 는 원본 도메인의 Service 마다 하나로 묶는다. 지금 컴포저 2개가 부르는 메서드는 15개다(통계 13, 플레이어 브롤러 통계 1, 브롤러 1). 전적·이벤트 컨트롤러가 부르는 것은 3단계 문서에서 센다.
+- **다른 도메인의 Service 는 front 의 implement 에서만 부른다.** Service 는 다른 Service 를 부르지 않는다는 규칙을 front 에도 그대로 둔다. implement 는 원본 도메인의 Service 마다 하나로 묶는다. 지금 컴포저 2개가 부르는 메서드는 14개다(통계 12, 플레이어 브롤러 통계 1, 브롤러 1). 전적·이벤트 컨트롤러가 부르는 것은 3단계 문서에서 센다.
 - **front 에는 `domain` 패키지가 없고 계산을 두지 않는다.** 계산은 주인 도메인의 객체가 한다. 지금 컴포저에 있는 역할별 합산은 statistics 로 옮긴다.
 - **front 는 db-core 를 직접 읽지 않는다.** 데이터는 다른 도메인의 Service 로만 받는다.
 - **아무도 front 를 import 하지 않는다.**
@@ -238,7 +274,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 | 워커의 전투 생성 코드가 statistics 쪽에 있는 전투 키를 쓴다 | 방향. DOMAIN.md 어긋남 2 | 4 |
 | 배치에서 brawlstars 의 이벤트 동기화 쪽 파일 3개가 statistics 의 엔티티를 읽는다 | 방향. DOMAIN.md 어긋남 3 | 4 |
 | front 로 간 컴포저 2개와 컨트롤러 3개가 다른 도메인의 Service 를 직접 부른다 | front 의 implement 에서만 | 3 |
-| 앱에 남는 순수 파일 23개(§4.2) | 순수 도메인 객체는 core-domain | 4 |
+| 워커의 전투 모델 파일 1개가 외부 의존 없이 implement 에 남는다(§4.2). 테스트로 고정되지 않아 사람이 관리한다 | 순수 도메인 객체는 core-domain | 4 |
 
 ## 8. 경계를 지키는 테스트
 
@@ -268,7 +304,6 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 | 응답 타입 | application 과 implement 는 `controller` 를 import 하지 않는다. `front` 의 application 은 예외다 | 2 |
 | front | 도메인·support 는 front 를 import 하지 않는다. front 는 db-core 를 import 하지 않고 `domain` 패키지를 두지 않는다 | 2 |
 | apps | 도메인·front·support 는 `apps` 를 import 하지 않는다 | 2 |
-| 앱에 남는 순수 파일 | implement 에 있으면서 db-core·외부 클라이언트·Spring 을 import 하지 않는 파일은 목록에 있는 것뿐이다(§4.2). 목록은 2단계 문서에서 뽑는다 | 2. 4에서 지운다 |
 
 ### 8.3 알려진 위반을 고정하는 방법
 
@@ -286,16 +321,16 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 | 3 | front 를 §6.3 의 모양으로 만든다. core-api 가 먼저고 core-admin 이 뒤다 | 바뀐다 | 따로 쓴다 |
 | 4 | 알려진 위반을 풀고 흩어진 규칙을 모은다. 항목마다 따로 한다 | 바뀐다 | 항목마다 쓴다 |
 
-3과 4는 서로 기다리지 않는다.
+3과 4는 서로 기다리지 않는다. 4단계의 항목 가운데 §4.2 의 준비 변경(결과 수 누적기)은 2단계 앞에 하길 권한다.
 
 ### 9.1 2단계의 성격
 
 - **옮기기만 한다.** 고치는 줄은 `package` 줄과 `import` 줄이다. 같은 패키지에 있던 파일이 다른 패키지로 갈라지면 import 줄이 새로 생긴다.
-- **파일은 Gradle 모듈을 넘지 않는다.** 모듈을 넘는 이동은 1단계가 유일하다.
+- **모듈을 넘는 파일은 두 묶음뿐이다.** core-batch 의 순수 도메인 파일과 db-core 루트의 한국 날짜 파일이 core-domain 으로 간다(§4.2). 그 밖의 파일은 자기 모듈 안에서 움직인다.
 - **규칙 위반은 고치지 않고 고정한다**(§7, §8.3).
-- **예외가 하나 있다.** Redis 통계 캐시는 값과 함께 클래스 이름을 저장한다. 패키지가 바뀌면 저장된 이름이 맞지 않으므로 Redis 에 저장하는 통계 조회 8개의 캐시 키 버전을 올린다.
-- 대상은 다섯 모듈(core-domain 과 네 앱)의 Kotlin 파일 577개다(운영 429, 테스트 148). 루트 패키지의 Application·테스트 베이스 클래스만 빠진다. db-core 와 redis-core 도 enum 의 import 줄이 바뀐다(66개).
-- 이름이 겹쳐 옮기지 못하는 파일은 없다. enum 과 도메인 클래스 사이, 각 앱 모듈의 운영 코드 안에 같은 이름의 파일이 없다.
+- **예외가 하나 있다.** Redis 통계 캐시는 값과 함께 클래스 이름을 저장한다. 패키지가 바뀌면 저장된 이름이 맞지 않으므로 Redis 에 저장하는 통계 조회 6개의 캐시 키 버전을 올린다.
+- 대상은 다섯 모듈(core-domain 과 네 앱)의 Kotlin 파일 601개다(운영 431, 테스트 170). 루트 패키지의 Application·테스트 베이스 클래스만 빠진다. db-core 와 redis-core 도 enum 의 import 줄이 바뀐다(65개).
+- 이름이 겹쳐 옮기지 못하는 파일은 워커의 전투 모델 하나다(§4.2). enum 과 도메인 클래스 사이, 각 앱 모듈의 운영 코드 안에는 같은 이름의 파일이 없다.
 - 바뀌는 패키지 이름을 문자열로 쓰는 곳은 관리자의 이미지 정리 로거 하나이고, 이 이름은 그대로 둔다.
 
 2단계 문서에서 정할 것은 다음과 같다.
@@ -303,22 +338,24 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 - 파일별 대응표. 컨트롤러·응답·관리자 루트·배치 `support` 처럼 파일마다 도메인을 정해야 하는 것이 들어간다.
 - 실행 앱 모듈 네 개를 Modulith 가 읽게 하는 방법.
 - 로거 이름이 바뀌어 영향을 받는 로그 알림과 대시보드.
-- 진행 중인 브랜치와의 충돌. 다른 워크트리가 17개 있다. 한 번에 할지 모듈별로 나눌지도 여기서 정한다.
+- 진행 중인 브랜치와의 충돌. 다른 워크트리가 19개 있다. 한 번에 할지 모듈별로 나눌지도 여기서 정한다.
 
 ### 9.2 3단계에서 하는 일
 
 - 컴포저 2개를 front 의 Service 로 바꾸고 implement 를 둔다.
 - 전적·이벤트 컨트롤러가 합치던 일을 front 의 Service 로 옮긴다. 관리자의 이벤트 모드 컨트롤러도 같은 모양으로 바꾼다.
 - 역할별 합산을 statistics 의 도메인 객체로 옮긴다.
-- 테스트를 쓴다. 지금 컴포저를 직접 검증하는 테스트가 없다. 통계 컨트롤러 테스트는 컴포저를 모킹하고 파라미터 검증만 본다.
+- 테스트를 맞춘다. 통계 컴포저는 Spring 컨텍스트를 띄우는 테스트가 있다. 플레이어 통계 컴포저는 직접 검증하는 테스트가 없고, 컨트롤러 테스트가 컴포저를 모킹한다.
 - 새 클래스 이름은 3단계 문서에서 용어 사전과 대조해 정한다. `front` 를 사전에 등록한다.
 
 ### 9.3 4단계의 항목
 
 - §7 의 알려진 위반.
+- 결과 수 누적기가 순수 타입을 내게 한다(§4.2. 2단계 앞에 하길 권한다).
+- 보유 통계 누적기와 뉴스 쪽에 남은 파일을 순수한 부분과 엔티티를 만드는 부분으로 나눌지 정한다.
 - 갱신 상태 전이를 순수 모델 하나로 모은다. 지금은 core-domain 의 모델, db-core 의 엔티티, enum 세 곳에 있다.
 - 통계 수집 필터를 워커의 저장 컴포넌트에서 떼어 순수 정책으로 만든다.
-- 한국 시간대 상수를 db-core 에서 core-domain 으로 옮긴다. 네 앱과 db-core 가 쓴다.
+- 워커의 전투 모델의 이름을 정해 core-domain 으로 옮긴다.
 - DOMAIN.md '알려진 어긋남'의 4번과 5번은 방향을 정하지 않았다. 그때 정한다.
 - 알려진 위반이 모두 풀리면 `verify()` 를 켠다.
 
@@ -351,19 +388,22 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 
 ## 12. 비용과 위험
 
-- **2단계가 크다.** 파일 577개의 경로가 바뀐다. 진행 중인 브랜치는 git 의 이름 변경 추적으로 대부분 병합되지만, 옛 경로에 새 파일을 더한 브랜치는 손으로 옮겨야 한다. main 핫픽스의 backmerge 도 같다.
+- **2단계가 크다.** 파일 601개의 경로가 바뀐다. 진행 중인 브랜치는 git 의 이름 변경 추적으로 대부분 병합되지만, 옛 경로에 새 파일을 더한 브랜치는 손으로 옮겨야 한다. main 핫픽스의 backmerge 도 같다.
+- **배치 로직을 고치면 세 앱의 버전이 함께 오른다.** 배치의 집계·판정 로직이 core-domain 으로 가면, 릴리즈 스킬은 그 변경을 core-api·core-worker 에도 적용한다. 1단계에서 받아들인 것은 core-api 의 도메인 모델에 대해서였다. 2026-11-13 부터 열흘 동안 배치의 `domain` 을 고친 커밋은 14개로, core-api 의 `domain`(9개)이나 core-enum(8개)보다 많다. 버전이 함께 오르는 횟수가 그만큼 는다.
 - **통계 캐시가 한 번 비워진다.** 캐시 키 버전을 올리면 배포 직후 통계 조회가 DB 로 간다. 만료가 30분인 캐시라 평소에도 30분마다 다시 채워진다. 배포 직후에 한꺼번에 비는 점만 다르다.
 - **로거 이름이 바뀐다.** 로거 이름으로 건 알림이나 대시보드가 있으면 함께 고쳐야 한다. 2단계 문서에서 확인한다.
-- **front 의 implement 는 넘겨주기만 한다.** 메서드 15개가 그대로 위임이다. Service 가 다른 Service 를 부르지 않는다는 규칙을 예외 없이 지키는 값이다.
+- **front 의 implement 는 넘겨주기만 한다.** 메서드 14개가 그대로 위임이다. Service 가 다른 Service 를 부르지 않는다는 규칙을 예외 없이 지키는 값이다.
 - **워커의 위반을 푸는 일은 설계가 필요하다.** 갱신 실행은 한 클래스가 세 도메인을 다룬다. 4단계에서 항목마다 설계한다.
-- **이름이 겹친다.** `Player`, `Club`, `Battle` 이 core-domain 과 워커에 있다. 패키지가 달라 컴파일에는 문제가 없다.
+- **이름이 겹친다.** `Player`, `Club`, `Battle`, `BattleEvent` 가 core-domain 과 워커에 있다. 패키지가 달라 컴파일에는 문제가 없다.
 
 ## 13. 버린 안
 
 - **front 에 합친 결과를 담는 타입을 따로 둔다.** application 이 응답 타입을 모르게 할 수 있지만 엔드포인트마다 타입이 셋(도메인 결과, 합친 결과, 응답)이 된다. front 에는 도메인 객체라 할 것이 없어 버렸다.
 - **패키지만 먼저 옮기고 implement 는 나중에 나눈다.** 같은 파일이 두 번 움직인다.
 - **Gradle 모듈까지 도메인 × 역할로 나눈다.** 경계를 컴파일러가 지켜 주지만 모듈이 스무 개 가까이 된다. 모듈을 나누지 않기로 정했다.
-- **워커·배치의 `domain` 패키지를 예외로 남긴다.** 40개가 모두 한 번 더 움직여야 하고 "앱에 `domain` 패키지가 없다"가 성립하지 않는다. implement 로 옮기면 17개는 제자리에 가고 23개만 목록으로 남는다.
+- **워커·배치의 `domain` 패키지를 예외로 남긴다.** 43개가 모두 한 번 더 움직여야 하고 "앱에 `domain` 패키지가 없다"가 성립하지 않는다.
+- **배치의 `domain` 을 통째로 implement 에 두고 순수한 파일을 목록으로 관리한다.** 2026-11-13 의 안이다. 그때는 배치 36개 가운데 14개가 db-core 를 썼다. 지금은 39개 가운데 29개가 순수해서 목록이 예외가 아니라 다수가 되고, implement 가 "외부 요소와 닿는 자리"라는 뜻을 잃는다.
+- **하위 패키지 단위로 옮긴다.** 안의 파일이 모두 순수한 하위 패키지만 core-domain 으로 보내는 안이다. 같은 일을 하는 파일이 갈리지 않는다. 대신 준비 변경 없이는 `brawler`·`operation`·`battle` 의 9개만 넘어가 순수한 파일 18개가 implement 에 남는다. 준비 변경을 하면 29개가 넘어가고 순수한 파일 3개(`statistics.ownership` 1, `news` 2)가 남는데, 이 3개는 규칙 1 의 예외로 계속 관리해야 한다.
 - **관리자 컨트롤러와 배치 잡을 지금처럼 예외로 둔다.** 관리자는 api 와 같은 규칙(front)을 쓰는 편이 규칙이 하나다. 배치는 방향이 이미 관계 표와 같아 예외가 필요 없다.
 - **공용 코드에 새 최상위 패키지를 만든다.** `support` 가 이미 도메인이 아닌 공용 코드의 자리다.
 - **Application 클래스를 `apps` 로 옮긴다.** 컴포넌트 스캔 기준을 따로 적어야 해서 2단계가 package·import 줄만 바꾼다는 성격이 흐려진다.
@@ -373,7 +413,13 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 대화에서 정하지 않고 이 문서를 쓰며 정한 것이다.
 
 1. **front 의 범위**(§6.2, §6.4): 전적·이벤트 컨트롤러 2개와 관리자의 이벤트 모드 컨트롤러도 front 로 간다. 배치 잡은 front 가 아니고, "Job 구성은 의존으로 세지 않는다"는 예외를 없앤다.
-2. **도메인에 속하지 않는 코드의 자리**(§2.3): 순수 타입 4개와 앱의 공용 코드를 `support` 아래에 둔다.
-3. **앱에 남는 순수 파일 23개**(§4.2): 2단계에서는 implement 에 두고 목록으로 고정한다. core-domain 으로 옮기는 일은 4단계다.
+2. **도메인에 속하지 않는 코드의 자리**(§2.3): 순수 타입(페이지 값 타입 3개, `EnumCodeType`, 한국 날짜 파일)과 앱의 공용 코드를 `support` 아래에 둔다.
+3. **배치의 순수 도메인 파일을 옮기는 방법**(§4.2): 고를 수 있는 안은 셋이다.
+   - 파일 단위(추천): 순수한 파일은 2단계에서 core-domain 으로 간다. 준비 변경(결과 수 누적기)을 먼저 하면 32개가 넘어가고 7개가 남는다. 하지 않으면 27개가 넘어가고 12개가 남으며 패치 통계 집계기가 두 모듈로 갈린다.
+   - 하위 패키지 단위: 준비 변경 없이는 9개, 하면 29개가 넘어가고 순수한 파일 3개가 앱에 남는다(§13).
+   - 통째로 implement: 순수한 29개를 목록으로 관리한다(§13).
+
+   어느 안이든 배치 로직을 고칠 때 세 앱의 버전이 함께 오르는 비용이 따른다(§12).
 4. **공개 패키지**(§5.3): 다른 도메인이 부르는 Service 는 `{d}.{역할}.application` 이다.
 5. **Application 클래스의 자리**(§2.2): 루트 패키지에 그대로 둔다.
+6. **한국 날짜 파일을 2단계에서 옮긴다**(§4.2): 2026-11-13 판에서는 4단계의 항목이었다. 표준 라이브러리만 쓰는 파일이라 2단계의 옮기기에 넣었다. 넣지 않으면 3번의 숫자가 하나씩 달라진다(27 → 26).
