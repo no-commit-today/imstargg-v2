@@ -6,9 +6,11 @@ import com.imstargg.core.admin.response.UnregisteredImagesResponse
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
+import org.springframework.web.server.ResponseStatusException
 
 @Service
 class ImageService(
@@ -25,6 +27,12 @@ class ImageService(
         brawlStarsId: Long,
         update: ImageUpdate,
     ) {
+        if (type == BrawlStarsImageType.BATTLE_EVENT_MAP) {
+            imageTargetReader.requireBattleEvent(brawlStarsId)
+        }
+        if (type == BrawlStarsImageType.BRAWLER_PRESTIGE_ICON) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "브롤러 프레스티지 아이콘 등록은 중단되었습니다.")
+        }
         val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
         imageStorageService.upload(
             key = storedName,

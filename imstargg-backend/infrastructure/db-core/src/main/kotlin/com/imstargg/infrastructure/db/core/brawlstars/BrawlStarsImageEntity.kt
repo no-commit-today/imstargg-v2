@@ -40,14 +40,19 @@ class BrawlStarsImageEntity(
         ): String =
             when (type) {
                 BrawlStarsImageType.BRAWLER_PORTRAIT -> "brawler/portrait/$brawlStarsId.$ext"
+                BrawlStarsImageType.BRAWLER_PRESTIGE_ICON -> error("브롤러 프레스티지 아이콘은 기존 등록만 조회할 수 있습니다.")
                 BrawlStarsImageType.STARPOWER -> "starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.GADGET -> "gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.GEAR -> "gear/$brawlStarsId.$ext"
                 BrawlStarsImageType.HYPERCHARGE -> "hypercharge/$brawlStarsId.$ext"
                 BrawlStarsImageType.BATTLE_EVENT_MODE_ICON -> "event/mode/icon/$brawlStarsId.$ext"
+                BrawlStarsImageType.BATTLE_EVENT_MAP -> "event/map/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_GADGET -> "brawler/buffy_gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_STAR_POWER -> "brawler/buffy_starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE -> "brawler/buffy_hypercharge/$brawlStarsId.$ext"
+                BrawlStarsImageType.GADGET_BUFFY_STATE -> "gadget/buffy/$brawlStarsId.$ext"
+                BrawlStarsImageType.STAR_POWER_BUFFY_STATE -> "starpower/buffy/$brawlStarsId.$ext"
+                BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE -> "hypercharge/buffy/$brawlStarsId.$ext"
                 BrawlStarsImageType.PLAYER_ICON -> "player/icon/$brawlStarsId.$ext"
                 BrawlStarsImageType.CLUB_BADGE -> "club/badge/$brawlStarsId.$ext"
             }

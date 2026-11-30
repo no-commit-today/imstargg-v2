@@ -54,11 +54,17 @@ class BattleRepository(
                 .groupBy { it.battle.id!! }
 
         val brawlers = brawlerRepositoryWithCache.findBrawlers()
+        val eventIds =
+            battleSlice.content
+                .mapNotNull { it.event?.brawlStarsId }
+                .filter { it > 0 }
+                .map(::BrawlStarsId)
+        val eventsById = battleEventRepositoryWithCache.findAllByIds(eventIds)
 
         return Slice(
             content =
                 battleSlice.content.map { battle ->
-                    toBattle(battle, teamPlayersByBattleId[battle.id] ?: emptyList(), brawlers)
+                    toBattle(battle, teamPlayersByBattleId[battle.id] ?: emptyList(), brawlers, eventsById)
                 },
             hasNext = battleSlice.hasNext(),
         )
@@ -68,11 +74,12 @@ class BattleRepository(
         entity: BattleEntity,
         teamPlayers: List<BattleTeamPlayerEntity>,
         brawlers: Brawlers,
+        eventsById: Map<BrawlStarsId, BattleEvent>,
     ): Battle {
         val battleType = entity.type?.let { EnumCodeType.findByCode<BattleType>(it) }
         return Battle(
             battleTime = entity.battleAt,
-            event = findEvent(entity.event?.brawlStarsId),
+            event = entity.event?.brawlStarsId?.let { eventsById[BrawlStarsId(it)] },
             mode = entity.mode?.let { EnumCodeType.findByCode<BattleMode>(it) } ?: BattleMode.UNKNOWN,
             type = battleType,
             result = entity.result?.let { EnumCodeType.findByCode<BattleResult>(it) },
@@ -82,11 +89,6 @@ class BattleRepository(
             trophyChange = entity.trophyChange,
             teams = toTeams(battleType, teamPlayers, brawlers),
         )
-    }
-
-    private fun findEvent(brawlStarsId: Long?): BattleEvent? {
-        if (brawlStarsId == null || brawlStarsId <= 0) return null
-        return battleEventRepositoryWithCache.find(BrawlStarsId(brawlStarsId))
     }
 
     private fun toTeams(

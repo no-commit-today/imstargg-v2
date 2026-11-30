@@ -13,7 +13,7 @@ class BrawlerEnemyBattleResultPatchStatsAggregatorTest {
         val sut = BrawlerEnemyBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(listOf(listOf(statsPlayer(1)), listOf(statsPlayer(2)))))
 
-        assertThat(sut.toCounts()).containsExactlyInAnyOrder(
+        assertThat(sut.toCounts().toList()).containsExactlyInAnyOrder(
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 2L), listOf(1L, 0L, 0L, 1L)),
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 2L, 1L), listOf(0L, 1L, 0L, 1L)),
         )
@@ -26,9 +26,14 @@ class BrawlerEnemyBattleResultPatchStatsAggregatorTest {
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 1))
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 2, battleKey = "other"))
 
-        assertThat(sut.toCounts()).hasSize(2)
-        assertThat(sut.toCounts().single { it.keys[1] == 1L && it.keys[2] == 2L }.counts)
-            .containsExactly(2L, 0L, 0L, 2L)
+        assertThat(sut.toCounts().toList()).hasSize(2)
+        assertThat(
+            sut
+                .toCounts()
+                .toList()
+                .single { it.keys[1] == 1L && it.keys[2] == 2L }
+                .counts,
+        ).containsExactly(2L, 0L, 0L, 2L)
     }
 
     @Test
@@ -36,9 +41,9 @@ class BrawlerEnemyBattleResultPatchStatsAggregatorTest {
         val sut = BrawlerEnemyBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(listOf(listOf(statsPlayer(1, 2500)), listOf(statsPlayer(2, 1000)))))
 
-        val counts = sut.toCounts()
+        val counts = sut.toCounts().toList()
         assertThat(counts.filter { it.keys[1] == 1L }.map { it.keys[0] })
-            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS")
+            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS", "TROPHY_2500_PLUS")
         assertThat(counts.filter { it.keys[1] == 2L }.map { it.keys[0] }).containsExactly("TROPHY_1000_PLUS")
     }
 
@@ -56,6 +61,12 @@ class BrawlerEnemyBattleResultPatchStatsAggregatorTest {
             ),
         )
 
-        assertThat(sut.toCounts().single { it.keys[1] == 1L }.counts).containsExactly(1L, 0L, 1L, 2L)
+        assertThat(
+            sut
+                .toCounts()
+                .toList()
+                .single { it.keys[1] == 1L }
+                .counts,
+        ).containsExactly(1L, 0L, 1L, 2L)
     }
 }

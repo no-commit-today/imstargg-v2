@@ -95,6 +95,27 @@ class StatisticsPatchesTest {
     }
 
     @Test
+    fun `음수 번호의 체크포인트는 무시한다`() {
+        // given: 음수 번호는 재집계가 쌓다 만 임시 체크포인트다
+        val patchDates = mapOf(2L to LocalDate.of(2026, 11, 11))
+        val checkpoints =
+            listOf(
+                checkpoint(2L, StatsType.BRAWLER_BATTLE_RESULT, "2026-11-20T05:00:00Z"),
+                checkpoint(2L, StatsType.BRAWLER_BATTLE_RANK, "2026-11-20T04:00:00Z"),
+                checkpoint(2L, StatsType.BRAWLER_ENEMY_BATTLE_RESULT, "2026-11-20T03:00:00Z"),
+                checkpoint(2L, StatsType.BRAWLER_PAIR_BATTLE_RESULT, "2026-11-20T06:00:00Z"),
+                checkpoint(2L, StatsType.BRAWLER_TRIO_BATTLE_RESULT, "2026-11-20T07:00:00Z"),
+            ) + StatsType.entries.map { StatisticsPatchCheckpoint(-2L, it, null) }
+
+        // when
+        val result = StatisticsPatches.create(patchDates, checkpoints)
+
+        // then
+        assertThat(result.patches.map { it.id }).containsExactly(2L)
+        assertThat(result.patches.single().lastBattleAt).isEqualTo(Instant.parse("2026-11-20T03:00:00Z"))
+    }
+
+    @Test
     fun `패치가 없으면 목록이 비어 있다`() {
         // when
         val result = StatisticsPatches.create(emptyMap(), emptyList())

@@ -27,9 +27,9 @@ class BattleEventService(
      */
     fun getRankedEvents(seasonId: Int? = null): List<BattleEvent> {
         val season = resolveRankedSeason(seasonId)
-        return battleEventRepositoryWithCache
-            .findAllRankedEventBrawlStarsIds(season.id)
-            .mapNotNull { battleEventRepositoryWithCache.find(it) }
+        val ids = battleEventRepositoryWithCache.findAllRankedEventBrawlStarsIds(season.id)
+        val eventsById = battleEventRepositoryWithCache.findAllByIds(ids)
+        return ids.mapNotNull(eventsById::get)
     }
 
     private fun resolveRankedSeason(seasonId: Int?): RankedSeason.V2 {

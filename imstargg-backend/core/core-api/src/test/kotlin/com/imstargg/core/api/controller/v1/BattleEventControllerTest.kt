@@ -55,6 +55,7 @@ class BattleEventControllerTest(
                     ),
                 mapName = Messages.newDefault("Hard Rock Mine"),
                 brawlStarsMapName = "Hard Rock Mine",
+                mapImageUrl = null,
             )
 
         // when // then
@@ -64,6 +65,7 @@ class BattleEventControllerTest(
                 status { isOk() }
                 content {
                     string(containsString("\"resultType\":null"))
+                    string(containsString("\"mapImageUrl\":null"))
                     string(not(containsString("\"color\"")))
                 }
             }
@@ -78,6 +80,7 @@ class BattleEventControllerTest(
                 mode = null,
                 mapName = Messages(emptyMap()),
                 brawlStarsMapName = "Hard Rock Mine",
+                mapImageUrl = null,
             )
 
         // when // then
@@ -108,6 +111,7 @@ class BattleEventControllerTest(
                                 ),
                             mapName = Messages.newDefault("Super Beach"),
                             brawlStarsMapName = "Super Beach",
+                            mapImageUrl = "https://cdn.example.com/event/map/super-beach.webp",
                         ),
                     startTime = Instant.parse("2025-08-01T00:00:00Z"),
                     endTime = Instant.parse("2025-08-02T00:00:00Z"),
@@ -119,6 +123,7 @@ class BattleEventControllerTest(
             .get("/v1/events/rotation")
             .andExpect {
                 status { isOk() }
+                jsonPath("$.content[0].event.mapImageUrl") { value("https://cdn.example.com/event/map/super-beach.webp") }
                 content {
                     string(containsString("\"resultType\":\"RESULT\""))
                 }

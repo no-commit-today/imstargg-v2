@@ -30,7 +30,7 @@ class PatchStatsBotBattleExclusionTest {
 
         val aggregator = BrawlerBattleResultPatchStatsAggregator()
         aggregator.aggregate(threeVsThree(listOf(1000, 1000, 2500), listOf(1550, 1560, 1570)))
-        assertThat(aggregator.toCounts().map { it.keys[0] }).contains("TROPHY_2000_PLUS")
+        assertThat(aggregator.toCounts().toList().map { it.keys[0] }).contains("TROPHY_2000_PLUS")
     }
 
     @Test
@@ -49,7 +49,7 @@ class PatchStatsBotBattleExclusionTest {
             ),
         )
 
-        assertThat(sut.toCounts()).isEmpty()
+        assertThat(sut.toCounts().toList()).isEmpty()
     }
 
     private fun countSizes(battle: StatsResultBattle): List<Int> =
@@ -60,6 +60,6 @@ class PatchStatsBotBattleExclusionTest {
             BrawlerTrioBattleResultPatchStatsAggregator(),
         ).map {
             it.aggregate(battle)
-            it.toCounts().size
+            it.toCounts().toList().size
         }
 }

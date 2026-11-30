@@ -1,0 +1,34 @@
+{
+  "5d84a93ecfd3b61710cb1f44a198dd0544a8839e98e03523c91d3140138fc812": {
+    "gameVersion": "70.648",
+    "file": "sc/ui.sc",
+    "version": 6,
+    "counts": {
+      "shapes": 10329,
+      "movies": 15379,
+      "exports": 4263,
+      "textFields": 3382,
+      "textures": 10,
+      "banks": 38,
+      "matrices": 2448338,
+      "colors": 97249
+    },
+    "modifiers": {"1208": 38, "1209": 39, "1210": 40}
+  },
+  "9f54d2067fe07aa6e724b8e8f3c7821b32b24bf4f730b505be48e2094297a9da": {
+    "gameVersion": "70.648",
+    "file": "sc/buddy.sc",
+    "version": 5,
+    "counts": {
+      "shapes": 1317,
+      "movies": 2056,
+      "exports": 369,
+      "textFields": 765,
+      "textures": 3,
+      "banks": 2,
+      "matrices": 117204,
+      "colors": 4777
+    },
+    "modifiers": {"289": 38, "290": 39, "291": 40}
+  }
+}

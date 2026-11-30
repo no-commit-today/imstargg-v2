@@ -1,0 +1,639 @@
+{
+  "brawlStarsId": 16000061,
+  "documentVersion": 1,
+  "gameVersion": "70.648",
+  "level": 11,
+  "description": {
+    "segments": {
+      "ko": [
+        {
+          "text": "이상하고 오싹한 것들을 좋아하는 거스는 생김새 때문에 종종 유령으로 오해를 받지만, 그 누구보다 순수한 아이랍니다!"
+        }
+      ],
+      "en": [
+        {
+          "text": "Gus looks so much like a ghost child that he's often mistaken for one. Perhaps fittingly, he's an enthusiast of all things Supernatural, since he's too innocent to be scared."
+        }
+      ]
+    },
+    "values": {}
+  },
+  "health": 6600,
+  "movementSpeed": {
+    "ko": "보통",
+    "en": "NORMAL"
+  },
+  "attack": {
+    "name": {
+      "ko": "오싹한 풍선",
+      "en": "LOONY BALLOONS"
+    },
+    "description": {
+      "segments": {
+        "ko": [
+          {
+            "text": "적에게 풍선을 던집니다. 이 공격이 여러 번 적중하면 유령이 나타나며, 거스나 팀원이 유령을 수집하면 소량의 HP를 회복합니다."
+          }
+        ],
+        "en": [
+          {
+            "text": "Gus shoots balloons at enemies. After several hits, a spirit will drop. Collected spirits will restore some health to Gus or his teammates."
+          }
+        ]
+      },
+      "values": {}
+    },
+    "figures": [
+      {
+        "name": {
+          "ko": "피해량",
+          "en": "Damage"
+        },
+        "value": 2160
+      },
+      {
+        "name": {
+          "ko": "치유량",
+          "en": "Heal"
+        },
+        "value": 1600
+      },
+      {
+        "name": {
+          "ko": "재장전 속도",
+          "en": "Reload speed"
+        },
+        "value": {
+          "ko": "보통",
+          "en": "NORMAL"
+        }
+      },
+      {
+        "name": {
+          "ko": "사정거리",
+          "en": "Range"
+        },
+        "value": {
+          "ko": "초장거리",
+          "en": "VERY LONG"
+        }
+      }
+    ]
+  },
+  "super": {
+    "name": {
+      "ko": "스푸키",
+      "en": "SPOOKY BOY"
+    },
+    "description": {
+      "segments": {
+        "ko": [
+          {
+            "text": "풍선으로 만든 절친 스푸키로 자신이나 팀원 한 명 주위에 보호막을 만들어 주변의 적을 밀어냅니다."
+          }
+        ],
+        "en": [
+          {
+            "text": "Gus uses Spooky (a balloon creation and also his best friend), to create a shield around himself or one of his teammates and pushes nearby enemies back"
+          }
+        ]
+      },
+      "values": {}
+    },
+    "figures": [
+      {
+        "name": {
+          "ko": "보호막",
+          "en": "Shield"
+        },
+        "value": 5200
+      }
+    ]
+  },
+  "gadgets": [
+    {
+      "brawlStarsId": 23000513,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "수집되지 않은 유령을 모두 터뜨려 주변의 적에게 "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "의 피해를 줍니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Explode all uncollected spirits, dealing "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": " damage to nearby enemies."
+            }
+          ]
+        },
+        "values": {
+          "VALUE1": null
+        }
+      },
+      "cooldown": 16,
+      "buffy": {
+        "description": {
+          "segments": {
+            "ko": [
+              {
+                "text": "수집되지 않은 유령을 모두 터뜨려 주변의 적에게 "
+              },
+              {
+                "placeholder": "card.accessory.areaeffect.damage.scaleweapondamagelevel.scaletolevel",
+                "emphasis": true
+              },
+              {
+                "text": "의 피해를 주고 탄환 1개를 잃게 만듭니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Explode all uncollected spirits, dealing "
+              },
+              {
+                "placeholder": "card.accessory.areaeffect.damage.scaleweapondamagelevel.scaletolevel",
+                "emphasis": true
+              },
+              {
+                "text": " damage to nearby enemies and making them lose 1 ammo."
+              }
+            ]
+          },
+          "values": {
+            "card.accessory.areaeffect.damage.scaleweapondamagelevel.scaletolevel": null
+          }
+        },
+        "difference": {
+          "segments": {
+            "ko": [
+              {
+                "text": "주변의 적이 탄환 1개를 잃습니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Nearby enemies lose 1 ammo."
+              }
+            ]
+          },
+          "values": {}
+        },
+        "cooldown": null
+      }
+    },
+    {
+      "brawlStarsId": 23000514,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "유령을 던져 적을 뒤로 밀어내고 "
+            },
+            {
+              "placeholder": "card.accessory.skill.damage.scaletolevel",
+              "emphasis": true
+            },
+            {
+              "text": "의 피해를 입힙니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Gus throws a spirit, knocking back enemies and dealing "
+            },
+            {
+              "placeholder": "card.accessory.skill.damage.scaletolevel",
+              "emphasis": true
+            },
+            {
+              "text": " damage."
+            }
+          ]
+        },
+        "values": {
+          "card.accessory.skill.damage.scaletolevel": 520
+        }
+      },
+      "cooldown": null,
+      "buffy": {
+        "description": {
+          "segments": {
+            "ko": [
+              {
+                "text": "유령을 던져 적을 뒤로 밀어내고 "
+              },
+              {
+                "placeholder": "card.accessory.skill.damage.scaletolevel",
+                "emphasis": true
+              },
+              {
+                "text": "의 피해를 입힙니다. 적을 타격할 때마다 유령이 생성됩니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Gus throws a spirit, knocking enemies back and dealing "
+              },
+              {
+                "placeholder": "card.accessory.skill.damage.scaletolevel",
+                "emphasis": true
+              },
+              {
+                "text": " damage, creating a spirit for each enemy hit."
+              }
+            ]
+          },
+          "values": {
+            "card.accessory.skill.damage.scaletolevel": 520
+          }
+        },
+        "difference": {
+          "segments": {
+            "ko": [
+              {
+                "text": "적을 타격할 때마다 유령이 생성됩니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Create a spirit for each enemy hit."
+              }
+            ]
+          },
+          "values": {}
+        },
+        "cooldown": 26
+      }
+    }
+  ],
+  "starPowers": [
+    {
+      "brawlStarsId": 23000511,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "유령에서 얻는 회복치가 "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": " 증가합니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Healing gained from spirits is increased by "
+            },
+            {
+              "placeholder": "VALUE1",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        "values": {
+          "VALUE1": null
+        }
+      },
+      "buffy": {
+        "description": {
+          "segments": {
+            "ko": [
+              {
+                "text": "유령에서 얻는 회복량이 "
+              },
+              {
+                "placeholder": "card.value1",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " 증가하며, 유령이 가장 가까운 아군에게 이동합니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Healing gained from spirits is increased by "
+              },
+              {
+                "placeholder": "card.value1",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": ", and spirits move toward the nearest ally."
+              }
+            ]
+          },
+          "values": {
+            "card.value1": 50
+          }
+        },
+        "difference": {
+          "segments": {
+            "ko": [
+              {
+                "text": "유령이 가장 가까운 아군에게 이동합니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Spirits move toward the nearest ally."
+              }
+            ]
+          },
+          "values": {}
+        }
+      }
+    },
+    {
+      "brawlStarsId": 23000512,
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "스푸키가 팀원이 입히는 피해량을 "
+            },
+            {
+              "placeholder": "card.trait.statuseffect.duration.ticksasseconds",
+              "emphasis": true
+            },
+            {
+              "text": "초 동안 "
+            },
+            {
+              "placeholder": "card.trait.statuseffect.damageboostpercent",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": " 증가시킵니다."
+            }
+          ],
+          "en": [
+            {
+              "text": "Spooky increases the damage of a teammate by "
+            },
+            {
+              "placeholder": "card.trait.statuseffect.damageboostpercent",
+              "emphasis": true
+            },
+            {
+              "text": "%",
+              "emphasis": true
+            },
+            {
+              "text": " for "
+            },
+            {
+              "placeholder": "card.trait.statuseffect.duration.ticksasseconds",
+              "emphasis": true
+            },
+            {
+              "text": " seconds."
+            }
+          ]
+        },
+        "values": {
+          "card.trait.statuseffect.duration.ticksasseconds": null,
+          "card.trait.statuseffect.damageboostpercent": null
+        }
+      },
+      "buffy": {
+        "description": {
+          "segments": {
+            "ko": [
+              {
+                "text": "스푸키가 팀원이 입히는 피해량을 "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.duration.ticksasseconds",
+                "emphasis": true
+              },
+              {
+                "text": "초 동안 "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.damageboostpercent",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " 증가시킵니다. 또한 "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.duration.ticksasseconds",
+                "emphasis": true
+              },
+              {
+                "text": "초간 팀원의 이동 속도를 "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.speedboostpercent",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " 높입니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Spooky increases the damage of a teammate by "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.damageboostpercent",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " for "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.duration.ticksasseconds",
+                "emphasis": true
+              },
+              {
+                "text": " sec, and gives them a "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.speedboostpercent",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " speed boost for "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.duration.ticksasseconds",
+                "emphasis": true
+              },
+              {
+                "text": " sec."
+              }
+            ]
+          },
+          "values": {
+            "buddy.trait.statuseffect.duration.ticksasseconds": null,
+            "buddy.trait.statuseffect.damageboostpercent": null,
+            "buddy.trait.statuseffect.speedboostpercent": null
+          }
+        },
+        "difference": {
+          "segments": {
+            "ko": [
+              {
+                "placeholder": "buddy.trait.statuseffect.duration.ticksasseconds",
+                "emphasis": true
+              },
+              {
+                "text": "초간 팀원의 이동 속도를 "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.speedboostpercent",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " 높입니다."
+              }
+            ],
+            "en": [
+              {
+                "text": "Spooky also gives a teammate a "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.speedboostpercent",
+                "emphasis": true
+              },
+              {
+                "text": "%",
+                "emphasis": true
+              },
+              {
+                "text": " speed boost for "
+              },
+              {
+                "placeholder": "buddy.trait.statuseffect.duration.ticksasseconds",
+                "emphasis": true
+              },
+              {
+                "text": " sec."
+              }
+            ]
+          },
+          "values": {
+            "buddy.trait.statuseffect.duration.ticksasseconds": null,
+            "buddy.trait.statuseffect.speedboostpercent": null
+          }
+        }
+      }
+    }
+  ],
+  "hyperCharge": {
+    "brawlStarsId": 23000919,
+    "description": {
+      "segments": {
+        "ko": [
+          {
+            "text": "적중하면 거스의 특수 공격이 사방으로 유령을 떨어뜨려 적에게 피해를 입히고 팀원을 치유합니다!"
+          }
+        ],
+        "en": [
+          {
+            "text": "On impact, Gus' Super will drop spirits in all directions that deal damage to enemies and heal teammates!"
+          }
+        ]
+      },
+      "values": {}
+    },
+    "duration": null,
+    "speedPercent": 20,
+    "damagePercent": 5,
+    "shieldPercent": 5,
+    "buffy": {
+      "description": {
+        "segments": {
+          "ko": [
+            {
+              "text": "적중하면 거스의 특수 공격이 사방으로 유령을 떨어뜨려 적에게 피해를 입히고 팀원을 치유합니다! 일반 공격이 더 커지고 벽을 관통할 수 있게 됩니다!"
+            }
+          ],
+          "en": [
+            {
+              "text": "On impact, Gus' Super will drop spirits in all directions that deal damage to enemies and heal teammates! Main attacks become larger and can go through walls!"
+            }
+          ]
+        },
+        "values": {}
+      },
+      "difference": {
+        "segments": {
+          "ko": [
+            {
+              "text": "일반 공격이 더 커지고 벽을 관통할 수 있게 됩니다!"
+            }
+          ],
+          "en": [
+            {
+              "text": "Gus' main attack becomes larger, and can go through walls!"
+            }
+          ]
+        },
+        "values": {}
+      },
+      "duration": 7
+    }
+  }
+}

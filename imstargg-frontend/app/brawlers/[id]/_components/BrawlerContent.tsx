@@ -1,5 +1,6 @@
 "use client";
 
+import type { BrawlerInfo } from "@/domain/brawler/info";
 import type { BrawlerWithItems } from "@/domain/brawler/types";
 import type { ItemOwnership } from "@/domain/statistics/types";
 import { useBrawler } from "@/hooks/queries/useBrawler";
@@ -11,15 +12,16 @@ import { BrawlerRankingTab } from "./BrawlerRankingTab";
 type Props = {
   initialDetail: BrawlerWithItems;
   initialOwnership: ItemOwnership;
+  info: BrawlerInfo | null;
 };
 
-export function BrawlerContent({ initialDetail, initialOwnership }: Props) {
+export function BrawlerContent({ initialDetail, initialOwnership, info }: Props) {
   const { data: detail = initialDetail } = useBrawler(initialDetail.brawler.id, {
     initialData: initialDetail,
   });
   return (
     <section className="py-6 space-y-5">
-      <BrawlerHero brawler={detail.brawler} />
+      <BrawlerHero brawler={detail.brawler} info={info} />
       <Tabs defaultValue="overview" className="w-full">
         <TabsList
           variant="line"
@@ -43,6 +45,7 @@ export function BrawlerContent({ initialDetail, initialOwnership }: Props) {
             items={detail.items}
             brawlerId={detail.brawler.id}
             initialOwnership={initialOwnership}
+            info={info}
           />
         </TabsContent>
         <TabsContent value="ranking">

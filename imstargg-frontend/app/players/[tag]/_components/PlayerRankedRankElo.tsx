@@ -26,7 +26,7 @@ export function PlayerRankedRankElo({
       {value.rank !== null ? (
         <>
           <span className="flex items-center gap-1.5 text-sm font-semibold text-[#14161B]">
-            <RankedRankIcon rank={value.rank} size={20} />
+            <RankedRankIcon rank={value.rank} size={20} decorative />
             <span>{rankedRankLabel(value.rank)}</span>
           </span>
           <span className={ELO_CLASS}>{formatNumber(value.elo)}</span>

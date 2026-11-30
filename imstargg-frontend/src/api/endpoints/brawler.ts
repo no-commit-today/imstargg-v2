@@ -1,5 +1,10 @@
 import { apiFetch, type FetchOpts } from "@/api/client";
-import type { BrawlerResponse, BrawlerWithItemsResponse, ListResponse } from "@/api/types";
+import type {
+  BrawlerInfoResponse,
+  BrawlerResponse,
+  BrawlerWithItemsResponse,
+  ListResponse,
+} from "@/api/types";
 
 export const brawlerApi = {
   list: (opts?: FetchOpts) =>
@@ -7,4 +12,7 @@ export const brawlerApi = {
 
   get: (id: number | string, opts?: FetchOpts) =>
     apiFetch<BrawlerWithItemsResponse>(`/v1/brawlers/${id}`, opts),
+
+  info: (id: number | string, opts?: FetchOpts) =>
+    apiFetch<BrawlerInfoResponse>(`/v1/brawlers/${id}/info`, opts),
 };

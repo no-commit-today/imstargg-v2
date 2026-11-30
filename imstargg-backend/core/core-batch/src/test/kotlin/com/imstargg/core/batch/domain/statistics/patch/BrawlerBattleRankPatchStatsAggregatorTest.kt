@@ -18,7 +18,9 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
 
         assertThat(counts.map { Triple(it.keys[0], it.keys[1], it.keys[2]) }).containsExactlyInAnyOrder(
             Triple("TROPHY_1000_PLUS", 1L, 1L),
+            Triple("TROPHY_1500_PLUS", 1L, 1L),
             Triple("TROPHY_1000_PLUS", 1L, 2L),
+            Triple("TROPHY_1500_PLUS", 1L, 2L),
             Triple("TROPHY_2000_PLUS", 1L, 2L),
         )
         assertThat(counts).allSatisfy {
@@ -39,7 +41,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
         sut.aggregate(statsRankBattle(teams = (101..120).map { listOf(statsPlayer(it)) }, battleRank = 19, eventModeBrawlStarsId = 75))
         sut.aggregate(showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + List(9) { listOf(2100) }))
 
-        assertThat(sut.toCounts().map { it.keys[2] }).containsOnly(1L)
+        assertThat(sut.toCounts().toList().map { it.keys[2] }).containsOnly(1L)
     }
 
     @Test
@@ -78,8 +80,10 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
             ),
         )
 
-        assertThat(sut.toCounts().single { it.keys[2] == 1L }.counts)
-            .containsExactly(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 2L)
+        val rows = sut.toCounts().toList().filter { it.keys[2] == 1L }
+        assertThat(rows).hasSize(2)
+        assertThat(rows.map { it.keys[0] }).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS")
+        rows.forEach { assertThat(it.counts).containsExactly(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 2L) }
     }
 
     @Test
@@ -99,11 +103,14 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
         val sut = BrawlerBattleRankPatchStatsAggregator()
         sut.aggregate(showdown(StatsEventModeType.SOLO_SHOWDOWN, teams, battleRank = 0))
         sut.aggregate(showdown(StatsEventModeType.SOLO_SHOWDOWN, teams, battleRank = 2, battleKey = "other"))
-        assertThat(sut.toCounts().single { it.keys[2] == 1L }.counts)
-            .containsExactly(0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L)
+        val rows = sut.toCounts().toList().filter { it.keys[2] == 1L }
+        assertThat(rows).hasSize(2)
+        assertThat(rows.map { it.keys[0] }).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS")
+        rows.forEach { assertThat(it.counts).containsExactly(0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L) }
     }
 
-    private fun aggregate(battle: StatsRankBattle) = BrawlerBattleRankPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
+    private fun aggregate(battle: StatsRankBattle) =
+        BrawlerBattleRankPatchStatsAggregator().also { it.aggregate(battle) }.toCounts().toList()
 
     private fun duo(
         vararg others: List<Int>,

@@ -185,7 +185,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 - **키 (카운터)**: 방향이 있는 `(X, 상대)` 다. (X,Y)와 (Y,X) 두 줄이 승↔패로 보완된다. CHECK 는 `brawler <> enemy_brawler` 다.
 - **티어**: 셋 다 X 본인의 trophies 로 티어 구간을 정한다. 짝과 상대의 trophies 는 보지 않는다. 한 전투는 X 의 trophies 가 드는 티어 구간마다 한 번씩 들어간다. 그래서 상위 티어에서는 같은 2인·3인 조합이라도 줄(X)마다 값이 다르다. 2026-11-16 전에는 2인·3인을 조합당 한 줄로 쌓고 멤버 중 가장 낮은 trophies 로 티어를 정했는데, 전체 조합 순위를 없애 조합은 브롤러 상세에서 그 브롤러의 것만 보이므로 "X 의 플레이어가 그 티어일 때"로 바꿨다.
 - **한 줄의 뜻**: 2인은 "(패치, 티어 구간)에서 X 가 이 짝과 한 팀이었던 전투의 승·패·무", 3인은 "X 가 이 짝 둘과 한 팀이었던 전투의 승·패·무", 카운터는 "X 가 이 상대를 만난 전투의 승·패·무"다. 승·패는 X 의 팀 기준이다(적 팀은 결과를 뒤집어 센다).
-- **줄 수**: 3대3 한 판은 티어 구간 하나에 2인 12줄, 3인 6줄, 카운터 18줄을 만든다. 패치 하나의 키 공간 상한(브롤러 111 × 티어 구간 6)은 카운터·2인 73,260, 3인 약 399만이다.
+- **줄 수**: 3대3 한 판은 티어 구간 하나에 2인 12줄, 3인 6줄, 카운터 18줄을 만든다. 패치 하나의 키 공간 상한(브롤러 111 × 티어 구간 8)은 카운터·2인 97,680(111 × 110 × 8), 3인 약 532만(111 × 5,995 × 8)이다.
 - **픽률 분모** (core-api): X 자기 줄 전부에서 낸다. 표본 하한을 적용하기 전의 줄이고, 1인 통계 테이블에 기대지 않는다.
 
   | 통계 | 분모 | 픽률 |
@@ -378,6 +378,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 ### 잡 (core-batch)
 
 - `brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsJob`: 패치 기준 통계, 3시간마다, 파라미터 없음(섹션 5.3)
+  - 3인 조합 잡만 최대 힙이 컨테이너 한도의 60% 다(`imstargg-deploy/apps/prod/core-batch/values.yaml`). 나머지 잡은 기본값(25%)이다. 범위 맞추기가 하루치를 한 번에 쥐기 때문이다([설계](../../docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md))
 - `partitionManageJob` (02:00): 파티션 생성·삭제
 
 ## 9. BattleKey 정의

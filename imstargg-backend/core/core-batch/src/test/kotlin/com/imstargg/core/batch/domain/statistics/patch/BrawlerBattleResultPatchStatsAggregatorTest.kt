@@ -24,7 +24,7 @@ class BrawlerBattleResultPatchStatsAggregatorTest {
         val counts = aggregate(statsResultBattle(listOf(listOf(statsPlayer(1, 2500)), listOf(statsPlayer(2, 1000)))))
 
         assertThat(counts.filter { it.keys[2] == 1L }.map { it.keys[0] })
-            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_2000_PLUS")
+            .containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS", "TROPHY_2500_PLUS")
         assertThat(counts.filter { it.keys[2] == 2L }.map { it.keys[0] }).containsExactly("TROPHY_1000_PLUS")
     }
 
@@ -58,11 +58,16 @@ class BrawlerBattleResultPatchStatsAggregatorTest {
             ),
         )
 
-        assertThat(sut.toCounts()).containsExactlyInAnyOrder(
+        assertThat(sut.toCounts().toList()).containsExactlyInAnyOrder(
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 1L), listOf(1L, 1L, 0L, 2L, 0L)),
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 1L, 2L), listOf(1L, 1L, 0L, 2L, 0L)),
         )
     }
 
-    private fun aggregate(battle: StatsResultBattle) = BrawlerBattleResultPatchStatsAggregator().also { it.aggregate(battle) }.toCounts()
+    private fun aggregate(battle: StatsResultBattle) =
+        BrawlerBattleResultPatchStatsAggregator()
+            .also {
+                it.aggregate(battle)
+            }.toCounts()
+            .toList()
 }
