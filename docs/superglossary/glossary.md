@@ -15,6 +15,7 @@
 | API | application programming interface | api |  | 표준 약어 |
 | URL | uniform resource locator | url |  | 표준 약어 |
 | 가산 | bonus |  |  | 점수에 더하는 값(티어 점수의 인기 가산) |
+| 가운데 그림 | picture |  |  | 아이템 아이콘에서 테두리 안의 그림 자리(`icon_ph`)에 놓이는 게임 파일의 그림(`icon_item_*`, `icon_sp_*`, `icon_overcharge_*`) |
 | 가젯 | gadget |  |  | 브롤러 아이템. 전투 중 쓰는 능력 |
 | 가족 친화 | family friendly |  |  | 클럽 설정 값(isFamilyFriendly → family_friendly) |
 | 가중치 | weight |  |  | 점수 산정 가중치 |
@@ -63,6 +64,7 @@
 | 대상 | target |  |  | 판정·집계·처리 대상 |
 | 대시보드 | dashboard |  |  | 관리자 첫 화면 요약 |
 | 대조 | check |  |  | 규칙이 가리키는 근거 id 가 화면 기록에 있는지 맞춰 봄. 운영자의 확인(check)과 같은 영문 |
+| 대조표 | review sheet |  |  | 사람이 눈으로 견주도록 그림을 나란히 놓은 한 장 |
 | 데이터 전송 객체 | data transfer object | dto |  | 표준 약어 |
 | 동기화 | synchronization | sync |  | 브롤스타즈 API의 자원·이벤트를 DB와 맞추는 일 |
 | 듀오 | duo |  |  | 2명 단위(듀오 쇼다운) |
@@ -111,6 +113,7 @@
 | 밴 | ban |  |  | 경쟁전에서 고르지 못하게 막은 브롤러(bannedBrawler → banned_brawler). banned 는 활용형 |
 | 버전 | version |  |  | 쓸 때마다 올리는 수정 번호, 글의 판(versions) |
 | 버피 | buffy |  | buffys | 가젯·스타파워·하이퍼차지 강화 아이템. 복수형 buffies |
+| 버피 상태 이미지 | buffy state image |  |  | 아이템이 버피 상태일 때의 아이콘 이미지(버피 테두리 + 가운데 그림). 키는 아이템 id 다. 버피 카드의 그림(버피의 이미지, 키는 브롤러 id)과 다르다 |
 | 버피 행 | buddy |  |  | 게임 데이터 `buddies` 표의 행. 게임 데이터의 표기를 따른다. 우리 개념은 버피(buffy) |
 | 번호 | number |  |  | 회차·순번 값(시즌 번호 등) |
 | 범위 | scope |  |  | 한 번의 실행이 다룬 대상(등록된 브롤러 가운데 만든 문서). 값의 구간(range)과 구분한다 |
@@ -124,7 +127,7 @@
 | 본문 | body |  |  | 글의 본문 |
 | 봇 | bot |  |  | 매치메이킹 봇 |
 | 부 | vice |  |  | 부회장(VICE_PRESIDENT)의 부 |
-| 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다 |
+| 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다. 무비클립에서는 자식을 담은 무비클립이고, 행렬과 색 변환을 부모부터 곱한다 |
 | 분류 | classify |  |  | 제목으로 글의 유형을 정함. classifier 는 활용형 |
 | 불만족 | dissatisfied |  |  | 만족도 값(DISSATISFIED·VERY_DISSATISFIED) |
 | 브롤러 | brawler |  |  | 플레이어블 캐릭터 |
@@ -183,7 +186,7 @@
 | 신화 | mythic |  |  | 희귀도·기어 등급·경쟁전 랭크 값 MYTHIC |
 | 실패 | fail |  |  | 처리 실패 |
 | 실행 | execute |  |  | 처리 시작(갱신 실행) |
-| 아이콘 | icon |  |  | 플레이어 프로필·모드 아이콘 |
+| 아이콘 | icon |  |  | 플레이어 프로필·모드 아이콘, 아이템 아이콘(테두리 안에 가운데 그림을 놓은 그림) |
 | 아이템 | item |  |  | 가젯·기어 등 브롤러 아이템 총칭. 목록의 한 줄(items)에도 쓴다 |
 | 알림 | alert |  |  | 운영 알림(디스코드) |
 | 어긋남 | mismatch |  |  | 맞아야 할 둘이 다름(화면 기록과 문서의 값, 언어 사이의 빈칸 구성) |
@@ -257,7 +260,7 @@
 | 진행 | progress |  |  | 진행 중 여부(갱신 진행) |
 | 집계 | aggregate |  |  | 전투를 통계로 모아 셈 |
 | 짝 | pair |  |  | 조합 통계에서 기준 브롤러(X)와 한 팀이었던 다른 브롤러(pair_brawler). 3인은 짝 둘(pair_brawler1·2). 2인 조합(pair)과 표기가 같고 뜻이 다르다 |
-| 차이 | diff |  |  | 두 본문·스냅샷의 줄 단위 차이 |
+| 차이 | diff |  |  | 두 본문·스냅샷의 줄 단위 차이, 두 그림의 화소 차이 |
 | 창 | window |  |  | 판정용 값 범위. 브라우저 window와 같은 영문 |
 | 채움 | fill |  |  | 문서의 자리에 값을 넣음. unfilled 는 활용형 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |
@@ -284,6 +287,8 @@
 | 키 | key |  |  | 중복 판별·조회용 자연 키 |
 | 태그 | tag |  |  | 게임이 부여한 플레이어·클럽 고유 코드(#…) |
 | 탱커 | tank |  |  | 브롤러 역할 값 TANK |
+| 테두리 | border |  |  | 아이템 아이콘의 바깥 모양. 게임 파일의 테두리 무비클립(`item_icon_no_states`, `buddy_gadget_icon` 등). 기본 테두리와 버피 테두리가 있다 |
+| 텍스처 | texture |  |  | 게임 파일의 그림판(KTX). 모양이 그 좌표를 가리킨다 |
 | 토너먼트 | tournament |  |  | 전투 유형 TOURNAMENT |
 | 토막 | segment |  |  | 문장을 글과 빈칸으로 나눈 한 조각 |
 | 통계 | statistics | stats | stat | 집계 지표. 식별자는 대부분 축약 stats, 패키지·API 경로는 statistics |
@@ -303,11 +308,12 @@
 | 평균 | average |  | avg | 평균값 |
 | 포인트 | point |  |  | 경험치 포인트. 복수형 points |
 | 포화 | saturation |  |  | 커질수록 상한에 붙어 더 늘지 않음 |
-| 폴더 | folder |  |  | Git 저장소의 디렉터리. 게임 데이터 공개 리포의 최상위 게임 버전 폴더(70.648) |
+| 폴더 | folder |  |  | Git 저장소의 디렉터리. 게임 데이터 공개 리포의 최상위 게임 버전 폴더(70.648). 결과물 폴더와 저장 경로의 폴더(`gadget/buffy`)도 이 말이다 |
 | 표 | table |  |  | 게임 데이터의 CSV 파일 하나를 읽은 것. DB 테이블과 같은 영문 |
 | 표본 | sample |  |  | 판정에 쓴 전투 수 |
 | 풀기 | evaluate |  |  | 식을 낱말 규칙대로 따라가 값을 냄 |
 | 프레스티지 | prestige |  |  | 브롤러 트로피 누적 단계 |
+| 프레임 | frame |  |  | 게임 파일 무비클립의 한 장면. 테두리(border)와 구분한다 |
 | 플레이어 | player |  |  | 게임 계정 |
 | 피드백 | feedback |  |  | 사용자 의견 |
 | 피해량 | damage |  |  | 공격이 주는 피해. 역할 이름 대미지 딜러의 대미지(damage)와 같은 영문 |
@@ -316,8 +322,11 @@
 | 필요 없음 | redundant |  |  | 규칙이 같은 값을 내어 없어도 되는 수동 값 |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
+| 합성 | compose |  |  | 테두리와 가운데 그림을 게임이 놓는 자리 그대로 겹쳐 한 장으로 그림 |
 | 항목 | entry |  |  | 규칙 파일 목록의 한 건(뜻 줄, 수동 값). 글의 줄(line)과 구분한다 |
+| 해독 | decode |  |  | 게임 파일(SC)을 읽어 모양·무비클립·행렬·텍스처로 푸는 일 |
 | 행 | row |  |  | 테이블의 한 줄을 그대로 담은 값(엔티티가 아닌 JDBC 읽기·쓰기 단위) |
+| 행렬 | matrix |  |  | 자식을 놓는 2×3 변환 `[a, b, c, d, tx, ty]` |
 | 현재 | current |  |  | 지금 시점의 값(currentWinStreak·현재 경쟁전 랭크). 최고·역대와 구분한다 |
 | 화면 기록 | screen |  |  | 게임 화면으로 본 값의 기록 |
 | 확인 | check |  |  | 운영자가 피드백을 봤는지. 관리자 화면은 '체크' |

@@ -178,6 +178,7 @@ class BrawlerRepository(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
             imageUrl = images[BrawlStarsImageType.GADGET to entity.brawlStarsId]?.toImageUrl(),
+            buffyStateImageUrl = images[BrawlStarsImageType.GADGET_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
     private fun toGear(
@@ -201,6 +202,7 @@ class BrawlerRepository(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
             imageUrl = images[BrawlStarsImageType.STARPOWER to entity.brawlStarsId]?.toImageUrl(),
+            buffyStateImageUrl = images[BrawlStarsImageType.STAR_POWER_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
     private fun toHyperCharge(
@@ -212,6 +214,7 @@ class BrawlerRepository(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
             imageUrl = images[BrawlStarsImageType.HYPERCHARGE to entity.brawlStarsId]?.toImageUrl(),
+            buffyStateImageUrl = images[BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
     private fun BrawlStarsImageEntity.toImageUrl(): String = "${cloudFrontProperties.baseUrl}/$storedName"
@@ -226,6 +229,9 @@ class BrawlerRepository(
                 BrawlStarsImageType.BUFFY_GADGET,
                 BrawlStarsImageType.BUFFY_STAR_POWER,
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE,
+                BrawlStarsImageType.GADGET_BUFFY_STATE,
+                BrawlStarsImageType.STAR_POWER_BUFFY_STATE,
+                BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE,
             )
     }
 }

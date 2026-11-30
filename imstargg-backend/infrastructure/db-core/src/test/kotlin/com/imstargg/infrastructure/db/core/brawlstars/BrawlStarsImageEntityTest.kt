@@ -39,4 +39,29 @@ class BrawlStarsImageEntityTest {
 
         assertThat(storedName).isEqualTo("gadget/23000255.webp")
     }
+
+    @Test
+    fun `버피 상태 이미지의 키는 아이템 경로 아래 buffy 에 아이템 id 와 확장자로 만든다`() {
+        assertThat(
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.GADGET_BUFFY_STATE,
+                brawlStarsId = 23000513L,
+                ext = "webp",
+            ),
+        ).isEqualTo("gadget/buffy/23000513.webp")
+        assertThat(
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.STAR_POWER_BUFFY_STATE,
+                brawlStarsId = 23000511L,
+                ext = "webp",
+            ),
+        ).isEqualTo("starpower/buffy/23000511.webp")
+        assertThat(
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE,
+                brawlStarsId = 23000919L,
+                ext = "webp",
+            ),
+        ).isEqualTo("hypercharge/buffy/23000919.webp")
+    }
 }

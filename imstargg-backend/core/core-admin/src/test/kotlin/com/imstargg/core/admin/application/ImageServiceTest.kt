@@ -45,6 +45,15 @@ class ImageServiceTest
         }
 
         @Test
+        fun `버피 상태 이미지는 아이템 id 의 buffy 키로 저장하고 행을 만든다`() {
+            sut.updateImage(BrawlStarsImageType.GADGET_BUFFY_STATE, 23000513L, image("webp"))
+
+            verify(exactly = 1) { imageStorageService.upload("gadget/buffy/23000513.webp", any(), "image/webp") }
+            val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.GADGET_BUFFY_STATE, 23000513L)
+            assertThat(row?.storedName).isEqualTo("gadget/buffy/23000513.webp")
+        }
+
+        @Test
         fun `같은 id 를 다시 올리면 행이 하나로 남는다`() {
             sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
             sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))

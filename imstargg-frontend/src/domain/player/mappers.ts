@@ -18,16 +18,21 @@ import type {
 } from "@/domain/player/types";
 import { toBrawler, toBrawlerItem } from "@/domain/brawler/mappers";
 
-type AnyItemDto =
-  | GadgetResponse
-  | GearResponse
-  | StarPowerResponse
-  | HyperChargeResponse;
+type BuffyItemDto = GadgetResponse | StarPowerResponse | HyperChargeResponse;
 
 function toOwnedItem(
-  dto: PlayerBrawlerItemResponse<AnyItemDto>,
+  dto: PlayerBrawlerItemResponse<BuffyItemDto>,
+  buffyOwned: boolean,
 ): PlayerBrawlerOwnedItem {
-  return { item: toBrawlerItem(dto.item), owned: dto.owned };
+  const item = toBrawlerItem(dto.item);
+  const buffyStateImageUrl = dto.item.buffyStateImageUrl;
+  return {
+    item:
+      buffyOwned && buffyStateImageUrl
+        ? { ...item, imageUrl: buffyStateImageUrl }
+        : item,
+    owned: dto.owned,
+  };
 }
 
 function toOwnedGearItem(
@@ -102,10 +107,14 @@ export function toPlayerBrawler(dto: PlayerBrawlerResponse): PlayerBrawler {
     trophies: dto.trophies,
     highestTrophies: dto.highestTrophies,
     prestigeLevel: dto.prestigeLevel,
-    gadgets: dto.gadgets.map(toOwnedItem),
+    gadgets: dto.gadgets.map((g) => toOwnedItem(g, dto.buffies?.gadget.owned ?? false)),
     gears: dto.gears.map(toOwnedGearItem),
-    starPowers: dto.starPowers.map(toOwnedItem),
-    hyperCharge: dto.hyperCharge ? toOwnedItem(dto.hyperCharge) : null,
+    starPowers: dto.starPowers.map((s) =>
+      toOwnedItem(s, dto.buffies?.starPower.owned ?? false),
+    ),
+    hyperCharge: dto.hyperCharge
+      ? toOwnedItem(dto.hyperCharge, dto.buffies?.hyperCharge.owned ?? false)
+      : null,
     buffies: dto.buffies
       ? {
           gadget: toOwnedBuffy(dto.buffies.gadget),

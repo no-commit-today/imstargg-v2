@@ -2,20 +2,28 @@ package com.imstargg.core.application.brawlstars
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.core.config.CacheNames
+import com.imstargg.core.config.CloudFrontProperties
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
 import com.imstargg.core.enums.GearRarity
 import com.imstargg.core.error.CoreException
 import com.imstargg.core.error.ErrorType
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerGearEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.GadgetEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.GearEntity
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.HyperChargeEntity
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.StarPowerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerGearJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.GadgetJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.GearJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.HyperChargeJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.StarPowerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
@@ -31,6 +39,10 @@ class BrawlerServiceTest(
     private val gearJpaRepository: GearJpaRepository,
     private val brawlerGearJpaRepository: BrawlerGearJpaRepository,
     private val gadgetJpaRepository: GadgetJpaRepository,
+    private val starPowerJpaRepository: StarPowerJpaRepository,
+    private val hyperChargeJpaRepository: HyperChargeJpaRepository,
+    private val brawlStarsImageJpaRepository: BrawlStarsImageJpaRepository,
+    private val cloudFrontProperties: CloudFrontProperties,
     private val cacheManager: CacheManager,
 ) : CoreApiContextTest() {
     @BeforeEach
@@ -123,6 +135,47 @@ class BrawlerServiceTest(
         // then
         assertThat(result.items.gears).extracting<Long> { it.id.value }.containsExactly(62_000_000L)
         assertThat(result.items.gadgets).extracting<Long> { it.id.value }.containsExactly(23_000_255L)
+    }
+
+    @Test
+    fun `getBrawlerWithItems 는 아이템마다 그 유형의 버피 상태 이미지 주소를 싣고 없으면 null 이다`() {
+        // given
+        brawlerJpaRepository.save(brawler(id = 16_000_061L))
+        gadgetJpaRepository.save(GadgetEntity(brawlStarsId = 23_000_513L, brawlerBrawlStarsId = 16_000_061L))
+        gadgetJpaRepository.save(GadgetEntity(brawlStarsId = 23_000_514L, brawlerBrawlStarsId = 16_000_061L))
+        starPowerJpaRepository.save(StarPowerEntity(brawlStarsId = 23_000_511L, brawlerBrawlStarsId = 16_000_061L))
+        hyperChargeJpaRepository.save(HyperChargeEntity(brawlStarsId = 23_000_919L, brawlerBrawlStarsId = 16_000_061L))
+        saveImage(BrawlStarsImageType.GADGET, 23_000_513L)
+        saveImage(BrawlStarsImageType.GADGET_BUFFY_STATE, 23_000_513L)
+        saveImage(BrawlStarsImageType.GADGET, 23_000_514L)
+        saveImage(BrawlStarsImageType.GADGET_BUFFY_STATE, 23_000_511L)
+        saveImage(BrawlStarsImageType.STAR_POWER_BUFFY_STATE, 23_000_511L)
+        saveImage(BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE, 23_000_919L)
+
+        // when
+        val items = sut.getBrawlerWithItems(BrawlStarsId(16_000_061L)).items
+
+        // then
+        val base = cloudFrontProperties.baseUrl
+        val gadget513 = items.gadgets.first { it.id.value == 23_000_513L }
+        assertThat(gadget513.buffyStateImageUrl).isEqualTo("$base/gadget/buffy/23000513.webp")
+        assertThat(gadget513.imageUrl).isEqualTo("$base/gadget/23000513.webp")
+        assertThat(items.gadgets.first { it.id.value == 23_000_514L }.buffyStateImageUrl).isNull()
+        assertThat(items.starPowers.single().buffyStateImageUrl).isEqualTo("$base/starpower/buffy/23000511.webp")
+        assertThat(items.hyperCharge?.buffyStateImageUrl).isEqualTo("$base/hypercharge/buffy/23000919.webp")
+    }
+
+    private fun saveImage(
+        type: BrawlStarsImageType,
+        brawlStarsId: Long,
+    ) {
+        brawlStarsImageJpaRepository.save(
+            BrawlStarsImageEntity(
+                type = type,
+                brawlStarsId = brawlStarsId,
+                storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = "webp"),
+            ),
+        )
     }
 
     private fun brawler(id: Long) =
