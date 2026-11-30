@@ -1,6 +1,6 @@
 # 도메인 중심 구조 설계 (목표 구조)
 
-- 작성일: 2026-11-13 (2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다)
+- 작성일: 2026-11-13 (2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다. 2026-12-01 에 renewal 을 player 도메인으로 넓히고 방향을 brawlstars → player 로 둔 결정을 반영했다)
 - 대상: `imstargg-backend` 의 패키지·계층 구조와 그것을 지키는 규칙
 - 상태: 목표 구조다. 구현 전이고 설계 검토 중이다. 지금 따를 규칙은 `imstargg-backend/AGENTS.md` 에 있고, 이 문서의 규칙은 단계가 병합될 때 그 문서로 들어간다(§10). 확인받은 것과 아직 확인받지 않은 것은 §14 에 있다
 - 기준 커밋: develop `0a665686`
@@ -33,7 +33,7 @@
 com.imstargg.{도메인}.{역할}.{계층}[.{하위}]
 ```
 
-- **도메인**: `brawlstars`, `statistics`, `renewal`, `operation`. DOMAIN.md 의 도메인 이름과 같다.
+- **도메인**: `brawlstars`, `player`, `statistics`, `operation`. DOMAIN.md 의 도메인 이름과 같다.
 - **역할**: 코드가 들어 있는 모듈을 가리킨다.
 
   | 역할 | 모듈 |
@@ -53,7 +53,7 @@ Gradle 모듈은 1단계가 끝난 모습 그대로다. 모듈이 경계를 지�
 
 | 최상위 패키지 | 내용 | 도메인인가 |
 |---|---|---|
-| `brawlstars` `statistics` `renewal` `operation` | 도메인 | 예 |
+| `brawlstars` `player` `statistics` `operation` | 도메인 | 예 |
 | `front` | 화면에 맞춰 여러 도메인의 결과를 합쳐 응답을 만드는 코드(§6) | 아니오 |
 | `support` | 어느 도메인에도 속하지 않고 여러 도메인이 함께 쓰는 코드(§2.3) | 아니오 |
 | `apps` | 실행 앱을 구성하는 코드. 설정, 예외 처리기, 헬스 체크 | 아니오 |
@@ -67,7 +67,7 @@ com.imstargg
 │   ├── admin.{controller, application}             core-admin
 │   ├── worker.{schedule, application, implement}   core-worker
 │   └── batch.{job, implement}                      core-batch
-├── statistics · renewal · operation                같은 모양. 필요한 역할과 계층만 둔다
+├── player · statistics · operation                 같은 모양. 필요한 역할과 계층만 둔다
 ├── front
 │   ├── api.{controller, application, implement}    core-api
 │   └── admin.{controller, application, implement}  core-admin
@@ -93,7 +93,7 @@ com.imstargg
 | `support.batch` | core-batch 의 여러 도메인이 쓰는 코드 | 알림 발송, 잡 파라미터, QueryDSL·트랜잭션 보조 |
 | `support.admin` `support.worker` | 위와 같다 | 이미지 저장, 멀티파트 변환 등 |
 
-`support` 는 도메인을 import 하지 않는다. 지금 core-batch 의 `support` 패키지에는 도메인 코드도 섞여 있다(공식 블로그 읽기는 brawlstars, core-api 호출은 renewal, 게임 데이터 공개 리포 읽기는 operation). 이런 파일은 주인 도메인으로 간다.
+`support` 는 도메인을 import 하지 않는다. 지금 core-batch 의 `support` 패키지에는 도메인 코드도 섞여 있다(공식 블로그 읽기와 사전 갱신의 core-api 호출은 brawlstars, 게임 데이터 공개 리포 읽기는 operation). 이런 파일은 주인 도메인으로 간다.
 
 ### 2.4 지금 패키지가 가는 곳
 
@@ -101,8 +101,8 @@ com.imstargg
 
 | 지금 | 파일 수 | 목표 |
 |---|---|---|
-| `core.enums` | 30 | 주인 도메인의 `{d}.domain`(brawlstars 21, statistics 5, renewal 2, operation 1). `EnumCodeType` 은 `support.domain` |
-| `core.domain.{d}` | 61 | `{d}.domain` |
+| `core.enums` | 30 | 주인 도메인의 `{d}.domain`(brawlstars 21, statistics 5, player 2, operation 1). `EnumCodeType` 은 `support.domain` |
+| `core.domain.{d}` | 61 | `{d}.domain`. 지금의 `renewal` 은 `player.domain` 으로 간다 |
 | `core.domain` 루트 | 3 | `support.domain` |
 | core-api `core.application.{d}` 의 Service | 15 | `{d}.api.application` |
 | core-api `core.application.{d}` 의 Repository·캐시 래퍼·메시지 발행 | 26 | `{d}.api.implement` |
@@ -118,6 +118,8 @@ com.imstargg
 | core-worker·core-batch·core-admin 의 `config` | 12 | 앱 구성만 하는 것은 `apps.{앱}`, 도메인 코드가 import 하는 설정 값은 그 도메인이나 `support.{역할}` |
 
 enum 30개에 주인 도메인을 매기고 import 하는 파일 297개와 대조했다. 경로와 DOMAIN.md 의 `패키지:` 줄로 도메인이 정해지는 224개에서 관계 표와 반대 방향인 import 는 없었다. 나머지 73개(컨트롤러·응답·관리자 루트처럼 파일마다 도메인을 정해야 하는 것)는 2단계 문서에서 대응표를 만들며 확인한다.
+
+위 대조는 관계가 `renewal → brawlstars` 이던 때의 것이다. 2026-12-01 에 관계가 `brawlstars → player` 로 뒤집혔다. enum 에는 반대 방향이 없다. player 의 enum 은 갱신 상태와 유형 둘이고, 갱신 코드는 brawlstars 의 enum 을 쓰지 않는다. 타입에는 있다. core-api 의 갱신 코드 파일 5개가 brawlstars 의 태그 타입을 쓴다(§7).
 
 ## 3. 역할별 계층
 
@@ -196,7 +198,7 @@ db-core 루트의 한국 날짜 파일(한국 시간대 상수와 날짜 변환 
 
 ### 5.1 방향
 
-DOMAIN.md 관계 표를 따른다. 지금은 넷이다. `renewal → brawlstars`, `statistics → brawlstars`, `operation → brawlstars`, `operation → statistics`. operation 은 다른 도메인을 읽기만 하고, 다른 도메인은 operation 에 의존하지 않는다.
+DOMAIN.md 관계 표를 따른다. 지금은 넷이다. `brawlstars → player`, `statistics → brawlstars`, `operation → brawlstars`, `operation → statistics`. brawlstars 는 외부(공식 API)와 맞닿은 도메인이라 가장 바깥에 두고, player 는 brawlstars 를 모른다. 갱신은 player 가 접수하고 brawlstars 가 메시지를 받아 실행한 뒤 갱신 상태를 바꾼다. operation 은 다른 도메인을 읽기만 하고, 다른 도메인은 operation 에 의존하지 않는다.
 
 ### 5.2 접근하는 방법
 
@@ -256,9 +258,9 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 
 ### 6.4 배치 잡은 front 가 아니다
 
-배치 잡은 결과를 쓰는 도메인의 `{d}.batch.job` 에 둔다. 다른 도메인의 데이터를 읽는 것은 §5.2 를 따른다.
+배치 잡은 결과를 쓰는 도메인의 `{d}.batch.job` 에 둔다. 다른 도메인의 데이터를 읽는 것은 §5.2 를 따른다. 랭킹 플레이어의 사전 갱신 잡은 랭킹을 읽어 갱신을 요청하는 brawlstars 의 잡이다. 직접 쓰는 테이블이 없고, player 에 두면 player 가 brawlstars 의 랭킹을 읽게 된다. 지금 패키지는 `job.renewal` 이다.
 
-지금 DOMAIN.md 는 "core-batch 의 Job 구성"을 의존으로 세지 않는다. 이 예외를 없앤다. 잡이 다른 도메인을 읽는 방향을 세어 보면 statistics → brawlstars, renewal → brawlstars, operation → brawlstars·statistics 로 관계 표와 같다. 반대 방향은 brawlstars 의 이벤트 동기화 파일 2개뿐이고, 이미 DOMAIN.md '알려진 어긋남'에 있다.
+지금 DOMAIN.md 는 "core-batch 의 Job 구성"을 의존으로 세지 않는다. 이 예외를 없앤다. 잡이 다른 도메인을 읽는 방향을 세어 보면 statistics → brawlstars, brawlstars → player, operation → brawlstars·statistics 로 관계 표와 같다. 반대 방향은 brawlstars 의 이벤트 동기화 파일 2개뿐이고, 이미 DOMAIN.md '알려진 어긋남'에 있다.
 
 ## 7. 지금 코드에서 규칙과 어긋나는 곳
 
@@ -266,8 +268,8 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 
 | 어긋나는 곳 | 어긋나는 규칙 | 푸는 단계 |
 |---|---|---|
-| core-api 의 갱신 Service 가 brawlstars 의 Repository 3개를 주입받는다 | 다른 도메인의 implement 는 쓸 수 없다 | 4 |
-| 워커의 갱신 실행 Service 2개가 brawlstars 의 반영·점검 확인 컴포넌트를 직접 부르고, 플레이어 쪽은 통계 수집도 부른다 | 다른 도메인은 Service 로, implement 에서만. renewal → statistics 는 관계 표에 없다(DOMAIN.md 어긋남 1) | 4 |
+| core-api 의 갱신 Service(player)가 brawlstars 의 Repository 3개를 주입받고(삭제 여부·점검 확인), 갱신 코드 파일 5개가 brawlstars 의 태그 타입을 쓴다 | 방향. player → brawlstars 는 관계 표와 반대다(DOMAIN.md 어긋남 6). 다른 도메인의 implement 는 쓸 수 없다 | 4 |
+| 워커의 갱신 실행 Service 2개(brawlstars)가 player 의 갱신 조회·상태 변경 컴포넌트를 직접 부르고, 플레이어 쪽은 통계 수집도 부른다 | 다른 도메인은 Service 로, implement 에서만. brawlstars → statistics 는 관계 표와 반대다(DOMAIN.md 어긋남 1) | 4 |
 | 워커의 플레이어 반영 컴포넌트가 statistics 의 캐시를 지운다 | 방향. DOMAIN.md 어긋남 1 | 4 |
 | 워커의 통계 수집 Service 가 brawlstars 의 점검 확인 컴포넌트를 직접 부른다 | 다른 도메인은 Service 로, implement 에서만 | 4 |
 | 워커의 전투 생성 코드가 statistics 쪽에 있는 전투 키를 쓴다 | 방향. DOMAIN.md 어긋남 2 | 4 |
@@ -355,7 +357,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 - 갱신 상태 전이를 순수 모델 하나로 모은다. 지금은 core-domain 의 모델, db-core 의 엔티티, enum 세 곳에 있다.
 - 통계 수집 필터를 워커의 저장 컴포넌트에서 떼어 순수 정책으로 만든다.
 - 워커의 전투 모델의 이름을 정해 core-domain 으로 옮긴다.
-- DOMAIN.md '알려진 어긋남'의 4번과 5번은 방향을 정하지 않았다. 그때 정한다.
+- DOMAIN.md '알려진 어긋남' 가운데 목표가 '정하지 않음'인 셋(공식 API 직접 호출, frontend 의 타입 사용, player 의 갱신 접수가 brawlstars 를 부르는 것)은 그때 정한다.
 - 알려진 위반이 모두 풀리면 `verify()` 를 켠다.
 
 ## 10. 규칙이 문서에 들어가는 때
@@ -403,6 +405,9 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 - **워커·배치의 `domain` 패키지를 예외로 남긴다.** 47개가 모두 한 번 더 움직여야 하고 "앱에 `domain` 패키지가 없다"가 성립하지 않는다.
 - **배치의 `domain` 을 통째로 implement 에 두고 순수한 파일을 목록으로 관리한다.** 2026-11-13 의 안이다. 그때는 배치 36개 가운데 14개가 db-core 를 썼다. 지금은 43개 가운데 33개가 순수해서 목록이 예외가 아니라 다수가 되고, implement 가 "외부 요소와 닿는 자리"라는 뜻을 잃는다.
 - **하위 패키지 단위로 옮긴다.** 안의 파일이 모두 순수한 하위 패키지만 core-domain 으로 보내는 안이다. 같은 일을 하는 파일이 갈리지 않는다. 대신 준비 변경 없이는 `battle` 의 1개만 넘어가 순수한 파일 29개가 implement 에 남는다. 준비 변경을 하면 21개가 넘어가고 순수한 파일 14개(`operation` 11, `news` 2, `statistics.ownership` 1)가 남는데, 이 14개는 규칙 1 의 예외로 계속 관리해야 한다.
+- **renewal 이라는 이름을 그대로 둔다.** 갱신 하나로 좁게 잡은 이름이다. 플레이어에 관한 우리 기능이 더해질 자리라 player 로 넓힌다.
+- **player 에 플레이어·클럽 프로필과 전적까지 옮긴다.** 그 데이터는 공식 API 의 모양을 따른다. 옮기면 외부와 맞닿은 데이터가 우리 도메인에 들어오고 player 가 brawlstars 에 의존하게 된다.
+- **공식 API 연동만 맡는 도메인을 따로 둔다.** 외부와 맞닿는 도메인은 brawlstars 다. 갱신 실행이 brawlstars 의 일이라 player 는 공식 API 를 부르지 않는다.
 - **관리자 컨트롤러와 배치 잡을 지금처럼 예외로 둔다.** 관리자는 api 와 같은 규칙(front)을 쓰는 편이 규칙이 하나다. 배치는 방향이 이미 관계 표와 같아 예외가 필요 없다.
 - **공용 코드에 새 최상위 패키지를 만든다.** `support` 가 이미 도메인이 아닌 공용 코드의 자리다.
 - **Application 클래스를 `apps` 로 옮긴다.** 컴포넌트 스캔 기준을 따로 적어야 해서 2단계가 package·import 줄만 바꾼다는 성격이 흐려진다.
@@ -411,9 +416,11 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 
 대화에서 정하지 않고 이 문서를 쓰며 정한 것이다.
 
-확인받은 것은 하나다.
+확인받은 것은 셋이다.
 
 - **배치의 순수 도메인 파일은 파일 단위로 옮긴다**(§4.2, 2026-11-23). 하위 패키지 단위로 옮기는 안과 통째로 implement 에 두는 안은 버렸다(§13). 같은 일을 하는 파일이 두 모듈로 갈리는 것과, 배치 로직을 고칠 때 세 앱의 버전이 함께 오르는 것(§12)을 받아들인다.
+- **renewal 을 player 도메인으로 넓히고 방향을 `brawlstars → player` 로 둔다**(§5.1, 2026-12-01). player 에는 지금 갱신 요청과 그 상태만 있다. 플레이어·클럽 프로필, 보유 브롤러, 전적, 갱신 실행, 새로고침은 brawlstars 에 그대로 둔다. brawlstars 는 외부와 맞닿은 도메인이라 가장 바깥에 두고 다른 도메인이 되도록 참조하지 않게 한다. 메시지 수신과 랭킹 플레이어 사전 갱신 잡은 brawlstars 의 것이다. core-api 의 갱신 접수는 지금 반대 방향으로 brawlstars 를 부른다(§7).
+- **공식 API 는 brawlstars 가 맡는다**(2026-12-01). 연동만 맡는 도메인은 두지 않는다(§13).
 
 아직 확인받지 않은 것은 다음과 같다.
 
@@ -424,4 +431,5 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 5. **한국 날짜 파일을 2단계에서 옮긴다**(§4.2): 2026-11-13 판에서는 4단계의 항목이었다. 표준 라이브러리만 쓰는 파일이라 2단계의 옮기기에 넣었다. 넣지 않으면 넘어가는 배치 파일이 하나 준다(30 → 29).
 6. **준비 변경을 2단계 앞에 한다**(§4.2, §9): 결과 수 누적기가 순수 타입을 내게 하는 변경이다. 하면 35개가 넘어가고 8개가 남는다. 하지 않으면 30개가 넘어가고 13개가 남으며 패치 통계 집계기가 두 모듈로 갈린다.
 7. **전투 통계의 이름에서 patch 를 뺀다**(2026-11-30 에 나온 질문): 배치의 `job.statistics.patch`·`domain.statistics.patch` 패키지, 그 안의 클래스 이름, 잡 이름에 붙은 Patch 다. 테이블·엔티티·통계 유형 enum 에는 이미 없다. 빼기로 하면 package·import 줄만 바꾸는 변경이 아니라서 2단계에 싣지 않고 그 앞의 준비 변경으로 한다. 그러면 §4.2 의 `statistics.patch` 가 다른 이름으로 core-domain 에 들어간다.
-8. **renewal 을 player 도메인으로 넓힌다**(2026-11-30 에 나온 질문): brawlstars 의 플레이어·클럽·전적과 renewal 을 한 도메인으로 묶는 안이다. 도메인 목록과 관계 표(§2.1, §5.1)가 바뀌고, §7 의 갱신 관련 위반 셋이 도메인 안의 일이 된다. 공식 API 를 어느 도메인이 맡는지를 함께 정해야 한다. 2단계의 파일별 대응표를 만들기 전에 정한다. 정하면 DOMAIN.md 를 먼저 고친다.
+8. **태그 타입의 주인**(player 를 정하며 나온 질문): 플레이어·클럽 태그 타입이 지금 brawlstars 에 있고 player 와 statistics 가 쓴다. player 가 brawlstars 를 모르게 하려면 이 타입이 갈 곳을 정해야 한다. 2단계의 파일별 대응표를 만들기 전에 정한다.
+9. **brawlstars 를 참조하지 않게 하는 범위**: statistics → brawlstars 와 operation → brawlstars 는 그대로 두었다. 같은 원칙을 이 둘에도 넓힐지는 정하지 않았다.
