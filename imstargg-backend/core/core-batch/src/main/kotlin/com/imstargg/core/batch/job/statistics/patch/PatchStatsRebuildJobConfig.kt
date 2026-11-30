@@ -4,7 +4,6 @@ import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
-import jakarta.persistence.EntityManager
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -19,6 +18,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.env.Environment
+import org.springframework.transaction.PlatformTransactionManager
 import java.time.LocalDate
 
 private val log = KotlinLogging.logger {}
@@ -54,9 +54,9 @@ private val log = KotlinLogging.logger {}
  * 선택 키 목록 밖의 키를 경고 로그로만 남기므로, 필수 키는 그것으로 보고 모르는 키는 따로 거절한다.
  * `run.id` 는 Spring Batch 의 실행 구분 키로, 같은 인자로 다시 돌릴 때 붙일 수 있게 받는다.
  *
- * 스텝에 트랜잭션 매니저를 넘기지 않는다. 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다.
- * 그래도 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있어, 체크포인트를 다시 읽을 때의 새 값은
- * [PatchStatsRebuildTask] 가 읽기 앞에서 영속성 컨텍스트를 비워 얻는다. 실패 알림은 `JobFailureAlertListener` 가 보낸다.
+ * 스텝에 트랜잭션 매니저를 넘기지 않는다. 넘기면 몇 시간 쌓는 동안 트랜잭션 하나가 연결을 쥔다. 쓰기는 [PatchStatsWriter] 가
+ * 저장마다, 패치·체크포인트 읽기는 [PatchStatsRebuildTask] 가 읽을 때마다 자기 트랜잭션을 열고 닫는다. 그래서 쌓는 동안 쉬며 쥐는 연결이
+ * 없어 운영 DB 의 `idle_session_timeout` 을 끄지 않고 돌린다. 실패 알림은 `JobFailureAlertListener` 가 보낸다.
  */
 @Configuration
 class PatchStatsRebuildJobConfig(
@@ -77,13 +77,13 @@ class PatchStatsRebuildJobConfig(
     fun patchStatsRebuildTask(
         patchJpaRepository: BrawlStarsPatchJpaRepository,
         checkpointJpaRepository: StatsCheckpointJpaRepository,
-        entityManager: EntityManager,
+        txManager: PlatformTransactionManager,
         writer: PatchStatsWriter,
     ): PatchStatsRebuildTask =
         PatchStatsRebuildTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
-            entityManager = entityManager,
+            txManager = txManager,
             writer = writer,
             checkpointBattleCount = PatchStatsConstants.CHECKPOINT_BATTLE_COUNT,
             swapAttemptCountCap = PatchStatsConstants.SWAP_ATTEMPT_COUNT_CAP,
