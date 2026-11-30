@@ -106,33 +106,44 @@ jobs:
       - "java -jar /app/application.jar --job.name=brawlerTrioBattleResultPatchStatsJob"
   # ── 임시(2026-11-30): 릴리스 2026.11.6 의 패치 11-11 재집계를 클러스터에서 한 번만 돌린다 ──
   # 로컬 실행이 맥의 네트워크 변경으로 두 번 끊겨 옮겼다. 일정은 오늘 날짜에만 맞는다(UTC).
+  # 첫 묶음(patch-stats-rebuild-*)은 운영 DB 의 idle_session_timeout(40분)에 걸렸다. 스텝의 JPA 가 처음 잡은 연결을
+  # 쌓는 동안 쓰지 않고 쥐고 있다가 교체 직전에 다시 읽을 때 끊긴다. 이 묶음은 연결 초기 SQL 로 이 잡의 연결에서만 그 제한을 끈다.
+  # application_name 을 바꿔 초기 SQL 이 적용됐는지 pg_stat_activity 로 볼 수 있게 한다.
   # 네 잡이 모두 끝난 것을 확인한 뒤 이 묶음을 지운다. 도는 중에 지우면 ArgoCD prune 이 실행 중인 파드까지 지운다.
-  - name: patch-stats-rebuild-result
-    schedule: "45 9 30 11 *" # 2026-11-30 18:45 KST
+  - name: patch-stats-rebuild2-result
+    schedule: "25 11 30 11 *" # 2026-11-30 20:25 KST
     env:
       - name: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=60"
+      - name: STORAGE_DATASOURCE_CORE_CONNECTIONINITSQL
+        value: "SET idle_session_timeout = 0; SET application_name = 'imstargg-core-batch-rebuild'"
     args:
       - "java -jar /app/application.jar --job.name=patchStatsRebuildJob patchDate=2026-11-11 statsType=BRAWLER_BATTLE_RESULT"
-  - name: patch-stats-rebuild-trio
-    schedule: "45 9 30 11 *" # 2026-11-30 18:45 KST
+  - name: patch-stats-rebuild2-trio
+    schedule: "25 11 30 11 *" # 2026-11-30 20:25 KST
     env:
       - name: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=60"
+      - name: STORAGE_DATASOURCE_CORE_CONNECTIONINITSQL
+        value: "SET idle_session_timeout = 0; SET application_name = 'imstargg-core-batch-rebuild'"
     args:
       - "java -jar /app/application.jar --job.name=patchStatsRebuildJob patchDate=2026-11-11 statsType=BRAWLER_TRIO_BATTLE_RESULT"
-  - name: patch-stats-rebuild-enemy
-    schedule: "0 11 30 11 *" # 2026-11-30 20:00 KST
+  - name: patch-stats-rebuild2-enemy
+    schedule: "25 12 30 11 *" # 2026-11-30 21:25 KST
     env:
       - name: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=60"
+      - name: STORAGE_DATASOURCE_CORE_CONNECTIONINITSQL
+        value: "SET idle_session_timeout = 0; SET application_name = 'imstargg-core-batch-rebuild'"
     args:
       - "java -jar /app/application.jar --job.name=patchStatsRebuildJob patchDate=2026-11-11 statsType=BRAWLER_ENEMY_BATTLE_RESULT"
-  - name: patch-stats-rebuild-pair
-    schedule: "0 11 30 11 *" # 2026-11-30 20:00 KST
+  - name: patch-stats-rebuild2-pair
+    schedule: "25 12 30 11 *" # 2026-11-30 21:25 KST
     env:
       - name: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=60"
+      - name: STORAGE_DATASOURCE_CORE_CONNECTIONINITSQL
+        value: "SET idle_session_timeout = 0; SET application_name = 'imstargg-core-batch-rebuild'"
     args:
       - "java -jar /app/application.jar --job.name=patchStatsRebuildJob patchDate=2026-11-11 statsType=BRAWLER_PAIR_BATTLE_RESULT"
   # ── 임시 끝 ──
