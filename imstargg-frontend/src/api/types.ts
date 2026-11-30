@@ -320,7 +320,8 @@ export interface ClubRankingResponse {
 
 // === Statistics ===
 export type StatsTierRangeDto =
-  | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS"
+  | "TROPHY_1000_PLUS" | "TROPHY_1500_PLUS" | "TROPHY_2000_PLUS"
+  | "TROPHY_2500_PLUS" | "TROPHY_3000_PLUS"
   | "RANKED_MYTHIC_PLUS" | "RANKED_LEGENDARY_PLUS" | "RANKED_MASTERS_PLUS";
 
 export interface StatisticsPatchResponse {

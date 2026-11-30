@@ -234,6 +234,23 @@ describe("EventStatsPanel (결과형)", () => {
     expect(statsBusy("TROPHY_1000_PLUS 2026-11-03")).toBe("false");
   });
 
+  it("통계가 다시 쌓이지 않은 구간은 줄 없는 응답이 와도 준비 안내 대신 빈 표 문구를 보인다", async () => {
+    server.use(
+      http.get("*/v1/statistics/brawler/result", ({ request }) => {
+        statsUrls.push(new URL(request.url));
+        return HttpResponse.json({ totalBattleCount: 0, items: [] });
+      }),
+    );
+    renderResultPanel();
+    expect(await screen.findByText("데미안")).toBeInTheDocument();
+
+    await pick("티어 범위 선택", /트로피 2,500\+/);
+
+    expect(await screen.findByText(EMPTY_TABLE_NOTICE)).toBeInTheDocument();
+    expect(statsUrls.map(filterOf)).toEqual(["TROPHY_2500_PLUS 2026-11-11"]);
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
+  });
+
   it("미리 받은 통계가 없으면 응답 전까지 준비 안내를 보이고, 응답이 오면 표를 보인다", async () => {
     // 프리렌더 HTML(마운트 전)에도 준비 안내가 들어간다
     const html = renderToString(
