@@ -64,7 +64,7 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
             }
             val opponents = battle.enemyTeams().flatten()
             flaggedOpponentSlots += opponents.size
-            defaultNameSlots += opponents.count { it.name == DEFAULT_PLAYER_NAME }
+            defaultNameSlots += opponents.count { it.name == StatsBotBattlePolicy.DEFAULT_PLAYER_NAME }
         }
         if (ownInRange) {
             ownRangeCount++
@@ -124,9 +124,6 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
         private const val ABOVE_LIMIT_WIN_RATE = "2000 이상 구간 승률"
         private const val FLAGGED_SHARE = "걸리는 비중"
         private const val DEFAULT_NAME_RATE = "기본 이름 비율"
-
-        /** 봇의 기본 표기. 브롤러 이름이 아니라 플레이어 이름(`name`)이다. 2026년에 표기가 두 번 바뀌었으므로 판정에 쓰지 않고 감시에만 쓴다. */
-        private const val DEFAULT_PLAYER_NAME = "Brawler"
 
         /** 걸린 전투 승률 경고 문턱(미만). 기준선은 스펙 §3.3 의 92.7 ~ 95.0% 다. 이보다 낮으면 규칙이 실제 전투를 지우고 있다. */
         private const val FLAGGED_WIN_RATE_WARN_BELOW = 0.90

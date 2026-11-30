@@ -8,6 +8,7 @@ import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.worker.domain.Battle
 import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerStats
+import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
@@ -18,6 +19,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEn
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.toKoreaLocalDate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -114,9 +116,23 @@ class StatsBattleAggregateApplier(
         return findStatsEventModeType(battle)?.resultType == BattleEventModeResultType.RESULT
     }
 
+    /**
+     * 순위형 통계 전투의 키. 전투 날짜(KST)가 [StatsEventModeType.RANK_LOBBY_START_DATE] 이상이면
+     * 로비의 모든 팀 태그로 만든 키라서, 어느 팀의 수집자가 넘겨도 로비 하나가 한 줄이 된다.
+     * 그 앞은 수집자 팀의 태그로 만든 기존 키(`Battle.battleKey`)를 쓴다.
+     *
+     * 전적의 키(`Battle.battleKey`)는 바꾸지 않는다. 그 키는 전적 저장의 새 전투 판별에도 쓰인다.
+     */
+    private fun rankBattleKey(battle: Battle): String =
+        if (battle.battleAt.toKoreaLocalDate() >= StatsEventModeType.RANK_LOBBY_START_DATE) {
+            BattleKeyEmbedded.create(battle.battleAt, battle.teams.flatten().map { it.brawlStarsTag }).value
+        } else {
+            battle.battleKey
+        }
+
     private fun toStatsRankBattle(battle: Battle) =
         StatsRankBattleEntity(
-            battleKey = battle.battleKey,
+            battleKey = rankBattleKey(battle),
             battleAt = battle.battleAt,
             eventBrawlStarsId = battle.event!!.brawlStarsId!!,
             eventModeBrawlStarsId = battle.event.modeBrawlStarsId!!,

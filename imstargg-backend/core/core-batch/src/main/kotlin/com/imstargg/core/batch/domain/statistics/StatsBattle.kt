@@ -88,7 +88,13 @@ class StatsRankBattle(
         playerBrawlStarsTag = playerBrawlStarsTag,
         trophyChange = trophyChange,
         teams = teams,
-    )
+    ) {
+    /** 수집자 태그가 든 팀이 정확히 하나이고, 그 팀의 순번 + 1 이 [battleRank] 와 같다. */
+    fun rankMatchesTeamIndex(): Boolean {
+        val collectorTeamIndexes = teams.indices.filter { index -> teams[index].any { it.brawlStarsTag == playerBrawlStarsTag } }
+        return collectorTeamIndexes.size == 1 && collectorTeamIndexes.single() + 1 == battleRank
+    }
+}
 
 data class StatsBattleTeamPlayer(
     val brawlStarsTag: String,
