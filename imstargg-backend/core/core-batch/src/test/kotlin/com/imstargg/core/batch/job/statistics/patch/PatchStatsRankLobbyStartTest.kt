@@ -21,6 +21,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -34,6 +35,7 @@ class PatchStatsRankLobbyStartTest(
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val entityManager: EntityManager,
+    private val txManager: PlatformTransactionManager,
     private val writer: PatchStatsWriter,
     private val rangeAligner: PatchStatsRangeAligner,
     assembler: StatsBattleAssembler,
@@ -130,7 +132,7 @@ class PatchStatsRankLobbyStartTest(
         PatchStatsRebuildTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
-            entityManager = entityManager,
+            txManager = txManager,
             writer = writer,
             checkpointBattleCount = 4,
             swapAttemptCountCap = 5,

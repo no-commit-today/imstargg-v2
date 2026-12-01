@@ -7,7 +7,9 @@ import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStar
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
-import jakarta.persistence.EntityManager
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -58,24 +60,31 @@ private val log = KotlinLogging.logger {}
  * 이어 쌓으면 두 규칙이 섞인다. 도중에 죽으면 그때까지 쌓은 시간을 버린다.
  *
  * 집계 규칙은 [PatchStatsAggregation] 의 집계기에 있다. 읽고 저장하는 흐름은 [PatchStatsTask] 와 따로 두되 값을 정하는 규칙은
- * 집계기 하나라 둘이 어긋나지 않는다. 읽기는 트랜잭션 밖에서 하고 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다.
+ * 집계기 하나라 둘이 어긋나지 않는다. 원본 읽기는 리더가 트랜잭션 밖에서 하고, 패치·체크포인트 읽기는 [read] 가 읽을 때마다
+ * 자기 트랜잭션을 연다. 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다.
  * 예외는 잡지 않는다. 남은 임시 줄은 화면과 평소 잡이 보지 않고, 같은 대상의 다음 재집계가 치운다.
  */
 class PatchStatsRebuildTask(
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
-    private val entityManager: EntityManager,
+    txManager: PlatformTransactionManager,
     private val writer: PatchStatsWriter,
     private val checkpointBattleCount: Long,
     private val swapAttemptCountCap: Int,
     private val swapAttemptInterval: Duration,
 ) {
+    private val readTransactionTemplate =
+        TransactionTemplate(txManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+            isReadOnly = true
+        }
+
     /** 다시 쌓아 바꿨으면 true, 진짜 체크포인트가 없어 건너뛰었으면 false. 그 밖의 경우는 예외다. */
     fun <TBattle : StatsBattle> execute(
         aggregation: PatchStatsAggregation<TBattle>,
         patchDate: LocalDate,
     ): Boolean {
-        val patches = patchJpaRepository.findAll()
+        val patches = read { patchJpaRepository.findAll() }
         val patch = requireNotNull(patches.find { it.patchDate == patchDate }) { "패치일의 패치가 없다. patchDate=$patchDate" }
         val brawlStarsPatchId = patch.id!!
         val dateRange = PatchDateRange.resolveAll(patches.associate { it.id!! to it.patchDate }).getValue(brawlStarsPatchId)
@@ -310,21 +319,26 @@ class PatchStatsRebuildTask(
         }
     }
 
-    /**
-     * 체크포인트 줄(진짜·임시)은 모두 여기서 읽는다. 읽기 직전에 영속성 컨텍스트를 비운다.
-     *
-     * 잡의 스텝 안에서는 스텝에 트랜잭션 매니저가 없어도 영속성 컨텍스트가 스텝 내내 살아 있다. 비우지 않으면 다른 프로세스
-     * (다른 파드의 평소 잡)가 고친 줄을 다시 읽어도 처음 읽은 인스턴스가 옛 값 그대로 와서, 교체의 다시 시도가 매번 옛 수정 번호로
-     * 실패한다(2026-11-29 프로브로 확인). 스텝 밖에서 부르는 테스트로는 보이지 않아 잡 테스트(`PatchStatsRebuildJobConfigTest`)가 고정한다.
-     * 이 태스크는 엔티티를 고쳐 저장하지 않으므로(쓰기는 [PatchStatsWriter] 의 SQL) 비워서 잃는 변경이 없다.
-     */
+    /** 체크포인트 줄(진짜·임시)은 모두 여기서 읽는다. */
     private fun findCheckpoint(
         statsType: StatsType,
         patchId: Long,
-    ): StatsCheckpointEntity? {
-        entityManager.clear()
-        return checkpointJpaRepository.findAllByStatsType(statsType).find { it.brawlStarsPatchId == patchId }
-    }
+    ): StatsCheckpointEntity? = read { checkpointJpaRepository.findAllByStatsType(statsType).find { it.brawlStarsPatchId == patchId } }
+
+    /**
+     * 패치·체크포인트 읽기는 모두 이 읽기 전용 트랜잭션에서 한다. 트랜잭션마다 새 EntityManager 가 연결을 잡고, 끝나면 둘 다 닫혀
+     * 연결이 풀로 돌아간다.
+     *
+     * 잡의 스텝 안에서 트랜잭션 없이 읽으면 연결을 스텝 내내 쥔다. 스텝은 트랜잭션 매니저를 넘기지 않아도 Resourceless 트랜잭션의
+     * 동기화를 켜 두어, 공유 EntityManager 가 스텝(태스클릿 한 번)이 끝날 때 닫히는 EntityManager 하나에 묶인다. Spring 은 Hibernate 를
+     * 처음 쓸 때 연결을 잡아 닫을 때 놓는 방식으로 두므로, 그 연결은 쌓는 몇 시간 동안 쉬다가 운영 DB 의 `idle_session_timeout`(40분)에
+     * 끊기고 교체 앞의 체크포인트 읽기가 실패했다(2026-11-30 결과형, 1시간 16분). 리포지토리의 선언한 조회 메서드(`findAllByStatsType`)는
+     * 자기 트랜잭션을 열지 않아 그 EntityManager 를 탄다.
+     *
+     * 트랜잭션마다 영속성 컨텍스트도 새것이라, 다른 프로세스(다른 파드의 평소 잡)가 고친 줄을 다시 읽으면 새 값이 온다. 교체의 다시 시도가
+     * 여기에 기댄다. 둘 다 스텝 밖에서 부르는 테스트로는 보이지 않아 잡 테스트(`PatchStatsRebuildJobConfigTest`)가 고정한다.
+     */
+    private fun <T> read(action: () -> T): T = readTransactionTemplate.execute { action() }
 
     private fun elapsedMsSince(startedAt: Long): Long = (System.nanoTime() - startedAt) / 1_000_000
 }
