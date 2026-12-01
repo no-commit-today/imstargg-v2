@@ -1,5 +1,7 @@
 package com.imstargg.core.enums
 
+import java.time.LocalDate
+
 /**
  * 통계 수집 유형. 모드 → 유형 대응은 DB `stats_event_mode` 에 있고, 관리자 화면에서 정한다.
  * 유형별 규칙(결과형/순위형, 팀 수, 팀당 인원)만 이 enum 이 단일 출처로 갖는다.
@@ -45,6 +47,17 @@ enum class StatsEventModeType(
     fun matches(teamSizes: List<Int>): Boolean = teamSizes.size == teamCount && teamSizes.all { it == teamSize }
 
     companion object {
+        /**
+         * 순위형 전투를 로비 단위로 다루기 시작하는 날짜(KST 전투 날짜).
+         * 이 날짜 이상인 순위형 전투는 로비 하나를 한 줄로 저장하고(core-worker) 로비의 모든 슬롯을 집계한다(core-batch).
+         * 두 앱이 함께 보므로 설정값이 아니라 상수다.
+         *
+         * 운영 반영이 끝나는 날의 이틀 뒤 이후여야 하고, 한번 지난 뒤에는 옮기지 않는다.
+         * 옮기면 겹치는 날짜에 두 키 방식이 섞인다.
+         * 설계: `docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md`
+         */
+        val RANK_LOBBY_START_DATE: LocalDate = LocalDate.of(2026, 12, 10)
+
         /**
          * 결과형 1게임당 슬롯 수.
          * 결과형 유형이 모두 2×3 이라는 전제에서 나온다(StatsEventModeTypeTest 가 고정).

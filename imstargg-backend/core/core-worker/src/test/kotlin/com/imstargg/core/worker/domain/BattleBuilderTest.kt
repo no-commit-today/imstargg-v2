@@ -8,6 +8,8 @@ import com.imstargg.client.brawlstars.response.BattleResultPlayerResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
 import com.imstargg.client.brawlstars.response.BattleResultResponse
 import com.imstargg.client.brawlstars.response.EventResponse
+import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
@@ -728,6 +730,52 @@ class BattleBuilderTest {
 
         // then
         val expected = BattleKeyEmbedded.create(battleTime.toInstant(), listOf(collectedPlayerTag, "#B")).value
+        assertThat(result.battleKey).isEqualTo(expected)
+    }
+
+    @Test
+    fun `rank 응답은 시작일 이후에도 자기 팀 태그만으로 키를 생성한다`() {
+        // given
+        val startBattleTime = StatsEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toOffsetDateTime()
+        val collectedPlayerTag = "#A"
+        val battleResponse =
+            BattleResponse(
+                battleTime = startBattleTime,
+                event = createEventResponse(BattleEvent.DUO_SHOWDOWN),
+                battle =
+                    BattleResultResponse(
+                        mode = "duoShowdown",
+                        type = "ranked",
+                        result = null,
+                        duration = 117,
+                        rank = 2,
+                        trophyChange = 8,
+                        starPlayer = null,
+                        teams =
+                            listOf(
+                                listOf(
+                                    createPlayerResponse(collectedPlayerTag, "a", createBrawlerResponse(Brawler.GALE)),
+                                    createPlayerResponse("#B", "b", createBrawlerResponse(Brawler.GENE)),
+                                ),
+                                listOf(
+                                    createPlayerResponse("#C", "c", createBrawlerResponse(Brawler.BULL)),
+                                    createPlayerResponse("#D", "d", createBrawlerResponse(Brawler.BYRON)),
+                                ),
+                                listOf(
+                                    createPlayerResponse("#E", "e", createBrawlerResponse(Brawler.SHADE)),
+                                    createPlayerResponse("#F", "f", createBrawlerResponse(Brawler.COLT)),
+                                ),
+                            ),
+                        players = null,
+                    ),
+            )
+
+        // when
+        val sut = BattleBuilder(collectedPlayerTag, battleResponse)
+        val result = sut.build()
+
+        // then
+        val expected = BattleKeyEmbedded.create(startBattleTime.toInstant(), listOf(collectedPlayerTag, "#B")).value
         assertThat(result.battleKey).isEqualTo(expected)
     }
 

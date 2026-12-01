@@ -1,6 +1,8 @@
 export const STATS_TIER_RANGES = [
   "TROPHY_1000_PLUS",
+  "TROPHY_1500_PLUS",
   "TROPHY_2000_PLUS",
+  "TROPHY_2500_PLUS",
   "TROPHY_3000_PLUS",
   "RANKED_MYTHIC_PLUS",
   "RANKED_LEGENDARY_PLUS",
@@ -18,7 +20,9 @@ export type BrawlerTrophyRange = (typeof BRAWLER_TROPHY_RANGES)[number];
 
 export const TIER_RANGE_LABELS: Record<StatsTierRange, string> = {
   TROPHY_1000_PLUS: "트로피 1,000+",
+  TROPHY_1500_PLUS: "트로피 1,500+",
   TROPHY_2000_PLUS: "트로피 2,000+",
+  TROPHY_2500_PLUS: "트로피 2,500+",
   TROPHY_3000_PLUS: "트로피 3,000+",
   RANKED_MYTHIC_PLUS: "신화+",
   RANKED_LEGENDARY_PLUS: "전설+",
@@ -37,7 +41,9 @@ export const TROPHY_RANGE_LABELS: Record<BrawlerTrophyRange, string> = {
  */
 export const TIER_RANGE_ICONS: Record<StatsTierRange, string> = {
   TROPHY_1000_PLUS: "/assets/icon_trophy.webp",
+  TROPHY_1500_PLUS: "/assets/icon_trophy.webp",
   TROPHY_2000_PLUS: "/assets/icon_trophy.webp",
+  TROPHY_2500_PLUS: "/assets/icon_trophy.webp",
   TROPHY_3000_PLUS: "/assets/icon_trophy.webp",
   RANKED_MYTHIC_PLUS: "/assets/icon_rank_sticker_mythic.webp",
   RANKED_LEGENDARY_PLUS: "/assets/icon_rank_sticker_legendary.webp",

@@ -127,7 +127,7 @@ internal fun threeVsThree(
         battleAt = battleAt,
     )
 
-/** 쇼다운. teamTrophies 의 첫 팀이 수집자 팀이고 그 첫 팀원이 수집자(#TAG1)다. 슬롯 인덱스는 1 부터 팀 순서대로. 모드 ID 는 유형의 시드 값이다. */
+/** 쇼다운. teamTrophies 의 첫 팀이 수집자 팀이고 그 첫 팀원이 수집자(#TAG1)다. 슬롯 인덱스는 1 부터 팀 순서대로, [playerNames] 의 키가 그 인덱스다. 모드 ID 는 유형의 시드 값이다. */
 internal fun showdown(
     modeType: StatsEventModeType,
     teamTrophies: List<List<Int>>,
@@ -135,9 +135,16 @@ internal fun showdown(
     type: String = BattleType.RANKED.code,
     battleKey: String = BATTLE_KEY,
     battleAt: Instant = BATTLE_AT,
+    playerNames: Map<Int, String> = emptyMap(),
 ): StatsRankBattle {
     var index = 0
-    val teams = teamTrophies.map { team -> team.map { trophies -> statsPlayer(++index, trophies) } }
+    val teams =
+        teamTrophies.map { team ->
+            team.map { trophies ->
+                index++
+                statsPlayer(index, trophies, name = playerNames[index] ?: "Player$index")
+            }
+        }
     return statsRankBattle(
         teams = teams,
         battleRank = battleRank,

@@ -8,19 +8,25 @@ import org.junit.jupiter.api.Test
 class StatsBotLobbyMonitorTest {
     private val monitor = StatsBotLobbyMonitor()
 
-    private fun botDuo(rank: Int) =
-        showdown(
-            StatsEventModeType.DUO_SHOWDOWN,
-            listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
-            battleRank = rank,
-        )
+    private fun botDuo(
+        rank: Int,
+        names: Map<Int, String> = emptyMap(),
+    ) = showdown(
+        StatsEventModeType.DUO_SHOWDOWN,
+        listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
+        battleRank = rank,
+        playerNames = names,
+    )
 
-    private fun realDuo(rank: Int) =
-        showdown(
-            StatsEventModeType.DUO_SHOWDOWN,
-            listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1200, 1210), listOf(1400, 1410), listOf(1600, 1610)),
-            battleRank = rank,
-        )
+    private fun realDuo(
+        rank: Int,
+        names: Map<Int, String> = emptyMap(),
+    ) = showdown(
+        StatsEventModeType.DUO_SHOWDOWN,
+        listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1200, 1210), listOf(1400, 1410), listOf(1600, 1610)),
+        battleRank = rank,
+        playerNames = names,
+    )
 
     private fun botSolo(rank: Int) =
         showdown(
@@ -43,6 +49,34 @@ class StatsBotLobbyMonitorTest {
     }
 
     @Test
+    fun `기본 이름 비율은 몰림 규칙에 걸린 로비의 수집자 팀 밖 2000 미만 슬롯에서 센다`() {
+        // 슬롯 1·2 는 수집자 팀, 9·10 은 2000 이상이라 분모는 슬롯 3 ~ 8 이다
+        monitor.record(
+            showdown(
+                StatsEventModeType.DUO_SHOWDOWN,
+                listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(2100, 2110)),
+                playerNames = mapOf(2 to "Brawler", 3 to "Brawler", 9 to "Brawler"),
+            ),
+        )
+
+        assertThat(metric("듀오 기본 이름 비율")).extracting("count", "total").containsExactly(1L, 6L)
+    }
+
+    @Test
+    fun `기본 이름으로만 걸린 비중은 몰림 규칙에 걸리지 않은 로비에서 센다`() {
+        listOf(realDuo(1, mapOf(3 to "Brawler")), realDuo(1), botDuo(1, mapOf(3 to "Brawler"))).forEach { monitor.record(it) }
+
+        assertThat(metric("듀오 기본 이름으로만 걸린 비중")).extracting("count", "total").containsExactly(1L, 2L)
+    }
+
+    @Test
+    fun `순위 불일치 비율은 적용 범위 안의 로비에서 센다`() {
+        listOf(realDuo(1), realDuo(3), botDuo(2)).forEach { monitor.record(it) }
+
+        assertThat(metric("듀오 순위 불일치 비율")).extracting("count", "total").containsExactly(2L, 3L)
+    }
+
+    @Test
     fun `적용 범위 밖 전투는 세지 않는다`() {
         monitor.record(
             showdown(
@@ -57,25 +91,39 @@ class StatsBotLobbyMonitorTest {
     }
 
     @Test
-    fun `지표는 솔로 듀오 트리오 순으로 모드마다 세 개이고 문턱은 스펙 값이다`() {
+    fun `지표는 솔로 듀오 트리오 순으로 모드마다 여섯 개이고 문턱은 스펙 값이다`() {
         assertThat(monitor.metrics().map { it.name }).containsExactly(
             "솔로 걸린 전투 1위 비율",
             "솔로 남은 전투 1위 비율",
             "솔로 걸리는 비중",
+            "솔로 기본 이름 비율",
+            "솔로 기본 이름으로만 걸린 비중",
+            "솔로 순위 불일치 비율",
             "듀오 걸린 전투 1위 비율",
             "듀오 남은 전투 1위 비율",
             "듀오 걸리는 비중",
+            "듀오 기본 이름 비율",
+            "듀오 기본 이름으로만 걸린 비중",
+            "듀오 순위 불일치 비율",
             "트리오 걸린 전투 1위 비율",
             "트리오 남은 전투 1위 비율",
             "트리오 걸리는 비중",
+            "트리오 기본 이름 비율",
+            "트리오 기본 이름으로만 걸린 비중",
+            "트리오 순위 불일치 비율",
         )
         assertThat(metric("솔로 걸린 전투 1위 비율")).extracting("warnBelow", "minSample").containsExactly(0.50, 1000L)
         assertThat(metric("듀오 걸린 전투 1위 비율")).extracting("warnBelow", "minSample").containsExactly(0.70, 500L)
         assertThat(metric("트리오 걸린 전투 1위 비율")).extracting("warnBelow", "minSample").containsExactly(0.70, 300L)
-        assertThat(metric("솔로 남은 전투 1위 비율")).extracting("warnAbove", "minSample").containsExactly(0.125, 3000L)
-        assertThat(metric("듀오 남은 전투 1위 비율")).extracting("warnAbove", "minSample").containsExactly(0.24, 1000L)
+        assertThat(metric("솔로 남은 전투 1위 비율")).extracting("warnAbove", "minSample").containsExactly(0.125, 2000L)
+        assertThat(metric("듀오 남은 전투 1위 비율")).extracting("warnAbove", "minSample").containsExactly(0.24, 700L)
         assertThat(metric("트리오 남은 전투 1위 비율")).extracting("warnAbove", "minSample").containsExactly(0.31, 1000L)
         assertThat(metric("솔로 걸리는 비중")).extracting("warnBelow", "warnAbove").containsExactly(null, null)
+        listOf("솔로", "듀오", "트리오").forEach { label ->
+            assertThat(metric("$label 기본 이름 비율")).extracting("warnBelow", "minSample").containsExactly(0.50, 1000L)
+            assertThat(metric("$label 기본 이름으로만 걸린 비중")).extracting("warnBelow", "warnAbove").containsExactly(null, null)
+            assertThat(metric("$label 순위 불일치 비율")).extracting("warnAbove", "minSample").containsExactly(0.01, 300L)
+        }
     }
 
     @Test
