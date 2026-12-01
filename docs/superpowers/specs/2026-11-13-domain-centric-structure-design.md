@@ -1,6 +1,6 @@
 # 도메인 중심 구조 설계 (목표 구조)
 
-- 작성일: 2026-11-13 (2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다. 2026-12-01 에 renewal 을 player 도메인으로 넓히고 방향을 brawlstars → player 로 둔 결정을 반영했다)
+- 작성일: 2026-11-13 (2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다. 2026-12-01 에 renewal 을 player 도메인으로 넓히고 방향을 brawlstars → player 로 둔 결정과, statistics·operation 이 brawlstars 를 바라보게 둔 결정을 반영했다)
 - 대상: `imstargg-backend` 의 패키지·계층 구조와 그것을 지키는 규칙
 - 상태: 목표 구조다. 구현 전이고 설계 검토 중이다. 지금 따를 규칙은 `imstargg-backend/AGENTS.md` 에 있고, 이 문서의 규칙은 단계가 병합될 때 그 문서로 들어간다(§10). 확인받은 것과 아직 확인받지 않은 것은 §14 에 있다
 - 기준 커밋: develop `0a665686`
@@ -198,7 +198,7 @@ db-core 루트의 한국 날짜 파일(한국 시간대 상수와 날짜 변환 
 
 ### 5.1 방향
 
-DOMAIN.md 관계 표를 따른다. 지금은 넷이다. `brawlstars → player`, `statistics → brawlstars`, `operation → brawlstars`, `operation → statistics`. brawlstars 는 외부(공식 API)와 맞닿은 도메인이라 가장 바깥에 두고, player 는 brawlstars 를 모른다. 갱신은 player 가 접수하고 brawlstars 가 메시지를 받아 실행한 뒤 갱신 상태를 바꾼다. operation 은 다른 도메인을 읽기만 하고, 다른 도메인은 operation 에 의존하지 않는다.
+DOMAIN.md 관계 표를 따른다. 지금은 넷이다. `brawlstars → player`, `statistics → brawlstars`, `operation → brawlstars`, `operation → statistics`. brawlstars 는 외부(공식 API)와 맞닿은 도메인이라 최대한 바깥에 둔다. 다른 도메인이 아예 바라보지 않게 하는 것은 아니어서 statistics 와 operation 은 brawlstars 를 바라본다. player 는 brawlstars 를 모른다. 갱신은 player 가 접수하고 brawlstars 가 메시지를 받아 실행한 뒤 갱신 상태를 바꾼다. operation 은 다른 도메인을 읽기만 하고, 다른 도메인은 operation 에 의존하지 않는다.
 
 ### 5.2 접근하는 방법
 
@@ -416,11 +416,12 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 
 대화에서 정하지 않고 이 문서를 쓰며 정한 것이다.
 
-확인받은 것은 셋이다.
+확인받은 것은 넷이다.
 
 - **배치의 순수 도메인 파일은 파일 단위로 옮긴다**(§4.2, 2026-11-23). 하위 패키지 단위로 옮기는 안과 통째로 implement 에 두는 안은 버렸다(§13). 같은 일을 하는 파일이 두 모듈로 갈리는 것과, 배치 로직을 고칠 때 세 앱의 버전이 함께 오르는 것(§12)을 받아들인다.
-- **renewal 을 player 도메인으로 넓히고 방향을 `brawlstars → player` 로 둔다**(§5.1, 2026-12-01). player 에는 지금 갱신 요청과 그 상태만 있다. 플레이어·클럽 프로필, 보유 브롤러, 전적, 갱신 실행, 새로고침은 brawlstars 에 그대로 둔다. brawlstars 는 외부와 맞닿은 도메인이라 가장 바깥에 두고 다른 도메인이 되도록 참조하지 않게 한다. 메시지 수신과 랭킹 플레이어 사전 갱신 잡은 brawlstars 의 것이다. core-api 의 갱신 접수는 지금 반대 방향으로 brawlstars 를 부른다(§7).
+- **renewal 을 player 도메인으로 넓히고 방향을 `brawlstars → player` 로 둔다**(§5.1, 2026-12-01). player 에는 지금 갱신 요청과 그 상태만 있다. 플레이어·클럽 프로필, 보유 브롤러, 전적, 갱신 실행, 새로고침은 brawlstars 에 그대로 둔다. brawlstars 는 외부와 맞닿은 도메인이라 최대한 바깥에 둔다. 메시지 수신과 랭킹 플레이어 사전 갱신 잡은 brawlstars 의 것이다. core-api 의 갱신 접수는 지금 반대 방향으로 brawlstars 를 부른다(§7).
 - **공식 API 는 brawlstars 가 맡는다**(2026-12-01). 연동만 맡는 도메인은 두지 않는다(§13).
+- **statistics 와 operation 은 brawlstars 를 바라본다**(§5.1, 2026-12-01). 외부와 맞닿은 도메인을 다른 도메인이 아예 바라보지 않게 하는 것이 아니라 최대한 바깥에 두는 것이다. `statistics → brawlstars` 와 `operation → brawlstars` 는 그대로 둔다.
 
 아직 확인받지 않은 것은 다음과 같다.
 
@@ -432,4 +433,3 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 6. **준비 변경을 2단계 앞에 한다**(§4.2, §9): 결과 수 누적기가 순수 타입을 내게 하는 변경이다. 하면 35개가 넘어가고 8개가 남는다. 하지 않으면 30개가 넘어가고 13개가 남으며 패치 통계 집계기가 두 모듈로 갈린다.
 7. **전투 통계의 이름에서 patch 를 뺀다**(2026-11-30 에 나온 질문): 배치의 `job.statistics.patch`·`domain.statistics.patch` 패키지, 그 안의 클래스 이름, 잡 이름에 붙은 Patch 다. 테이블·엔티티·통계 유형 enum 에는 이미 없다. 빼기로 하면 package·import 줄만 바꾸는 변경이 아니라서 2단계에 싣지 않고 그 앞의 준비 변경으로 한다. 그러면 §4.2 의 `statistics.patch` 가 다른 이름으로 core-domain 에 들어간다.
 8. **태그 타입의 주인**(player 를 정하며 나온 질문): 플레이어·클럽 태그 타입이 지금 brawlstars 에 있고 player 와 statistics 가 쓴다. player 가 brawlstars 를 모르게 하려면 이 타입이 갈 곳을 정해야 한다. 2단계의 파일별 대응표를 만들기 전에 정한다.
-9. **brawlstars 를 참조하지 않게 하는 범위**: statistics → brawlstars 와 operation → brawlstars 는 그대로 두었다. 같은 원칙을 이 둘에도 넓힐지는 정하지 않았다.
