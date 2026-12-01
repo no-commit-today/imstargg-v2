@@ -1,6 +1,6 @@
 # 도메인 중심 구조 설계 (목표 구조)
 
-- 작성일: 2026-11-13 (2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다. 2026-12-01 에 renewal 을 player 도메인으로 넓히고 방향을 brawlstars → player 로 둔 결정과, statistics·operation 이 brawlstars 를 바라보게 둔 결정을 반영했다)
+- 작성일: 2026-11-13 (2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다. 2026-12-01 에 renewal 을 player 도메인으로 넓히고 방향을 brawlstars → player 로 둔 결정과, statistics·operation 이 brawlstars 를 바라보게 둔 결정을 반영했다. 2026-12-02 에 front 를 프론트 서버로 보는 결정을 반영했다)
 - 대상: `imstargg-backend` 의 패키지·계층 구조와 그것을 지키는 규칙
 - 상태: 목표 구조다. 구현 전이고 설계 검토 중이다. 지금 따를 규칙은 `imstargg-backend/AGENTS.md` 에 있고, 이 문서의 규칙은 단계가 병합될 때 그 문서로 들어간다(§10). 확인받은 것과 아직 확인받지 않은 것은 §14 에 있다
 - 기준 커밋: develop `0a665686`
@@ -21,7 +21,7 @@
 1. 순수 도메인 객체는 core-domain 모듈 한 곳에 둔다.
 2. 패키지를 도메인 먼저로 바꾼다. Gradle 모듈은 나누지 않는다.
 3. noguesstoday 처럼 `implement` 계층을 둔다.
-4. 여러 도메인을 합쳐 응답을 만드는 자리로 `front` 를 둔다. front 의 application 만 응답 타입을 바로 돌려준다.
+4. 여러 도메인을 합쳐 응답을 만드는 자리로 `front` 를 둔다. front 는 프론트 서버다. 다른 도메인의 Repository 를 직접 참조하고, front 의 application 만 응답 타입을 바로 돌려준다.
 
 이 문서는 네 가지가 모두 들어간 끝 모습과 거기까지 가는 단계를 적는다. 단계마다 설계 문서를 따로 쓰고, 그 문서들은 이 문서를 따른다.
 
@@ -54,7 +54,7 @@ Gradle 모듈은 1단계가 끝난 모습 그대로다. 모듈이 경계를 지�
 | 최상위 패키지 | 내용 | 도메인인가 |
 |---|---|---|
 | `brawlstars` `player` `statistics` `operation` | 도메인 | 예 |
-| `front` | 화면에 맞춰 여러 도메인의 결과를 합쳐 응답을 만드는 코드(§6) | 아니오 |
+| `front` | 프론트 서버. 여러 도메인의 정보를 화면에 맞게 만들어 내주는 코드(§6) | 아니오 |
 | `support` | 어느 도메인에도 속하지 않고 여러 도메인이 함께 쓰는 코드(§2.3) | 아니오 |
 | `apps` | 실행 앱을 구성하는 코드. 설정, 예외 처리기, 헬스 체크 | 아니오 |
 | `infrastructure` `client` | 지금 그대로 | 아니오 |
@@ -69,8 +69,8 @@ com.imstargg
 │   └── batch.{job, implement}                      core-batch
 ├── player · statistics · operation                 같은 모양. 필요한 역할과 계층만 둔다
 ├── front
-│   ├── api.{controller, application, implement}    core-api
-│   └── admin.{controller, application, implement}  core-admin
+│   ├── api.{controller, application}               core-api
+│   └── admin.{controller, application}             core-admin
 ├── support
 │   ├── domain                                      core-domain
 │   ├── api · admin · worker · batch                각 앱 모듈
@@ -213,6 +213,8 @@ DOMAIN.md 관계 표를 따른다. 지금은 넷이다. `brawlstars → player`,
 
 앱 모듈이 역할 기준이라 다른 역할의 Service 는 클래스패스에 없다. core-api 의 코드는 다른 도메인의 `api.application` 만 부를 수 있다.
 
+front 는 도메인이 아니어서 이 표를 따르지 않는다. 다른 도메인의 Repository 를 바로 쓴다(§6.3).
+
 ### 5.3 공개 패키지
 
 다른 도메인이 볼 수 있는 패키지는 둘이다.
@@ -226,11 +228,11 @@ DOMAIN.md 관계 표를 따른다. 지금은 넷이다. `brawlstars → player`,
 
 ### 6.1 무엇인가
 
-화면(사용자 프론트엔드, 관리자 프론트엔드)에 맞춰 여러 도메인의 결과를 합쳐 응답을 만드는 자리다. 도메인이 아니다. 고유한 개념과 규칙이 없기 때문이다. DOMAIN.md 에는 도메인으로 더하지 않고 '의존으로 세지 않는 코드'의 자리로 적는다.
+프론트 서버다. 화면(사용자 프론트엔드, 관리자 프론트엔드)에 딱 맞게 여러 도메인의 정보를 만들어 내준다. 도메인이 아니다. 고유한 개념과 규칙이 없기 때문이다. 그래서 도메인 사이의 접근 규칙(§5.2)을 따르지 않고 다른 도메인의 Repository 를 직접 참조한다(§6.3). DOMAIN.md 에는 도메인으로 더하지 않고 '의존으로 세지 않는 코드'의 자리로 적는다.
 
 ### 6.2 무엇이 들어가나
 
-**두 도메인 이상의 Service 를 쓰는 엔드포인트**가 들어간다. 한 도메인만 쓰는 엔드포인트는 그 도메인의 `controller` 에 둔다.
+**두 도메인 이상을 합쳐 응답하는 엔드포인트**가 들어간다. 한 도메인만 쓰는 엔드포인트는 그 도메인의 `controller` 에 둔다.
 
 지금 해당하는 것은 다음과 같다.
 
@@ -245,16 +247,19 @@ front 의 역할은 `api` 와 `admin` 둘이다. 배치는 §6.4 를 따른다.
 ### 6.3 계층과 규칙
 
 ```text
-front.api.controller  →  front.api.application  →  front.api.implement  →  다른 도메인의 Service
-   (응답 타입도 여기)        (Service. 응답을 돌려준다)   (읽기 컴포넌트)
+front.api.controller  →  front.api.application  →  다른 도메인의 implement
+   (응답 타입도 여기)        (Service. 응답을 돌려준다)   (Repository, 캐시 래퍼)
 ```
 
+- **front 의 Service 는 다른 도메인의 Repository 를 바로 쓴다.** 도메인은 다른 도메인을 Service 로만 부르지만(§5.2) front 는 그 규칙을 따르지 않는다. 다른 도메인의 `{d}.api.implement` 에 있는 Repository 와 캐시 래퍼를 주입받는다.
+- **front 에는 implement 를 두지 않는다.** 두면 넘겨주기만 하는 계층이 된다.
+- **front 는 읽기만 한다.** 다른 도메인의 데이터를 바꾸는 일은 그 도메인의 Service 가 한다.
+- **front 의 Service 도 다른 Service 를 부르지 않는다.** §3 의 규칙 그대로다. 그래서 지금 도메인의 Service 에 있는 조회 흐름이 front 로 온다. 컴포저 2개가 부르는 Service 메서드는 14개인데(통계 12, 플레이어 브롤러 통계 1, 브롤러 1), 12개는 Repository 로 넘겨주기만 하고 2개에 흐름이 있다(최근 패치 고르기, 패치가 없을 때의 오류). 전적·이벤트 컨트롤러가 부르는 메서드는 6개이고 4개에 흐름이 있다(플레이어 확인, 이벤트가 없을 때의 오류, 경쟁전 시즌 고르기, 맵 이름 검색). 3단계 문서에서 다시 센다.
 - **front 의 application 만 응답 타입을 import 하고 돌려준다.** 자기 응답 타입과 다른 도메인의 응답 타입(예: 브롤러 응답)을 모두 쓸 수 있다. 도메인 객체나 DTO 를 따로 만들지 않는다.
-- **다른 도메인의 Service 는 front 의 implement 에서만 부른다.** Service 는 다른 Service 를 부르지 않는다는 규칙을 front 에도 그대로 둔다. implement 는 원본 도메인의 Service 마다 하나로 묶는다. 지금 컴포저 2개가 부르는 메서드는 14개다(통계 12, 플레이어 브롤러 통계 1, 브롤러 1). 전적·이벤트 컨트롤러가 부르는 것은 3단계 문서에서 센다.
 - **front 에는 `domain` 패키지가 없고 계산을 두지 않는다.** 계산은 주인 도메인의 객체가 한다. 지금 컴포저에 있는 역할별 합산은 statistics 로 옮긴다.
-- **front 는 db-core 를 직접 읽지 않는다.** 데이터는 다른 도메인의 Service 로만 받는다.
+- **front 는 db-core 를 직접 읽지 않는다.** 데이터는 다른 도메인의 Repository 로 받는다.
 - **아무도 front 를 import 하지 않는다.**
-- **`front.admin` 도 같은 세 계층이다.** 관리자의 도메인 코드에는 implement 가 없지만(§3), front 에는 다른 도메인의 Service 를 부르는 자리가 필요하다.
+- **`front.admin` 의 모양은 정하지 않았다.** 관리자의 도메인 코드에는 implement 가 없어(§3) 바로 쓸 Repository 가 없다. 관리자의 Service 는 db-core 를 직접 읽는다. front 가 db-core 를 직접 읽는지(§14)에 달려 있다.
 
 ### 6.4 배치 잡은 front 가 아니다
 
@@ -274,7 +279,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 | 워커의 통계 수집 Service 가 brawlstars 의 점검 확인 컴포넌트를 직접 부른다 | 다른 도메인은 Service 로, implement 에서만 | 4 |
 | 워커의 전투 생성 코드가 statistics 쪽에 있는 전투 키를 쓴다 | 방향. DOMAIN.md 어긋남 2 | 4 |
 | 배치에서 brawlstars 의 이벤트 동기화 파일 2개가 statistics 의 엔티티를 읽는다 | 방향. DOMAIN.md 어긋남 3 | 4 |
-| front 로 간 컴포저 2개와 컨트롤러 3개가 다른 도메인의 Service 를 직접 부른다 | front 의 implement 에서만 | 3 |
+| front 로 간 컴포저 2개와 컨트롤러 3개가 다른 도메인의 Service 를 부른다 | front 에서는 Service 가 다른 도메인의 Repository 를 바로 쓰고 다른 Service 를 부르지 않는다(§6.3) | 3 |
 | 워커의 전투 모델 파일 1개가 외부 의존 없이 implement 에 남는다(§4.2). 테스트로 고정되지 않아 사람이 관리한다 | 순수 도메인 객체는 core-domain | 4 |
 
 ## 8. 경계를 지키는 테스트
@@ -303,7 +308,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 | 다른 도메인의 Service | 다른 도메인의 `application` 은 implement 에서만 import 한다 | 2 |
 | 데이터의 주인 | `{x}` 의 코드는 db-core·redis-core 의 `{x}` 패키지와, 관계 표에 '데이터 읽기'가 있는 도메인의 패키지만 import 한다 | 2 |
 | 응답 타입 | application 과 implement 는 `controller` 를 import 하지 않는다. `front` 의 application 은 예외다 | 2 |
-| front | 도메인·support 는 front 를 import 하지 않는다. front 는 db-core 를 import 하지 않고 `domain` 패키지를 두지 않는다 | 2 |
+| front | 도메인·support 는 front 를 import 하지 않는다. front 는 db-core 를 import 하지 않고 `domain`·`implement` 패키지를 두지 않는다. front 의 application 은 다른 도메인의 `implement` 를 import 할 수 있다 | 2 |
 | apps | 도메인·front·support 는 `apps` 를 import 하지 않는다 | 2 |
 
 ### 8.3 알려진 위반을 고정하는 방법
@@ -343,8 +348,9 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 
 ### 9.2 3단계에서 하는 일
 
-- 컴포저 2개를 front 의 Service 로 바꾸고 implement 를 둔다.
-- 전적·이벤트 컨트롤러가 합치던 일을 front 의 Service 로 옮긴다. 관리자의 이벤트 모드 컨트롤러도 같은 모양으로 바꾼다.
+- 컴포저 2개를 front 의 Service 로 바꾸고, 다른 도메인의 Service 대신 Repository 를 바로 쓰게 한다.
+- 전적·이벤트 컨트롤러가 합치던 일을 front 의 Service 로 옮긴다. 관리자의 이벤트 모드 컨트롤러는 `front.admin` 의 모양을 정한 뒤에 바꾼다(§6.3).
+- 부르는 곳이 없어진 도메인의 Service 는 지운다. 지금 세면 api 역할의 Service 15개 가운데 8개다(statistics 의 6개 전부, brawlstars 의 전적·이벤트 2개). statistics 의 api 역할에는 implement 만 남는다. 3단계 문서에서 다시 센다.
 - 역할별 합산을 statistics 의 도메인 객체로 옮긴다.
 - 테스트를 맞춘다. 통계 컴포저는 Spring 컨텍스트를 띄우는 테스트가 있다. 플레이어 통계 컴포저는 직접 검증하는 테스트가 없고, 컨트롤러 테스트가 컴포저를 모킹한다.
 - 새 클래스 이름은 3단계 문서에서 용어 사전과 대조해 정한다. `front` 를 사전에 등록한다.
@@ -382,7 +388,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 | 모듈 | 도메인 × 역할마다 모듈 | 앱 모듈 그대로. 패키지로만 나눈다 | 모듈을 나누지 않기로 정했다 |
 | 순수 도메인 모듈 | 도메인마다 `{d}-domain` | core-domain 하나 | 1단계 문서 §8 |
 | 다른 도메인이 부르는 Service | 전용 모듈의 `{d}.application`. 역할 모듈의 Service 는 비공개 | `{d}.{역할}.application` | 전용 모듈이 없다 |
-| 여러 도메인을 합치는 코드 | 컨트롤러 계층의 하위 패키지 | `front`. application 이 응답을 돌려준다 | 합친 결과를 담을 타입을 따로 만들지 않으려는 것 |
+| 여러 도메인을 합치는 코드 | 컨트롤러 계층의 하위 패키지 | `front`. Service 가 다른 도메인의 Repository 를 바로 쓰고 응답을 돌려준다 | front 를 프론트 서버로 본다. 합친 결과를 담을 타입도 따로 만들지 않는다 |
 | JPA 를 어디서나 쓰는 역할 | 배치 | 관리자·워커·배치 | 지금 코드가 그렇다 |
 | 실행 앱 | `apps` 아래 별도 모듈 | 앱 모듈 안의 `apps.{앱}` 패키지 | 모듈을 나누지 않는다 |
 | 공용 코드 | `support` 아래 모듈 | `support.{역할}` 패키지. 일부는 지금의 support 모듈 | 모듈을 나누지 않는다 |
@@ -393,12 +399,13 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 - **배치 로직을 고치면 세 앱의 버전이 함께 오른다.** 배치의 집계·판정 로직이 core-domain 으로 가면, 릴리즈 스킬은 그 변경을 core-api·core-worker 에도 적용한다. 1단계에서 받아들인 것은 core-api 의 도메인 모델에 대해서였다. 2026-11-13 부터 열흘 동안 배치의 `domain` 을 고친 커밋은 14개로, core-api 의 `domain`(9개)이나 core-enum(8개)보다 많다. 버전이 함께 오르는 횟수가 그만큼 는다.
 - **통계 캐시가 한 번 비워진다.** 캐시 키 버전을 올리면 배포 직후 통계 조회가 DB 로 간다. 만료가 30분인 캐시라 평소에도 30분마다 다시 채워진다. 배포 직후에 한꺼번에 비는 점만 다르다.
 - **로거 이름이 바뀐다.** 로거 이름으로 건 알림이나 대시보드가 있으면 함께 고쳐야 한다. 2단계 문서에서 확인한다.
-- **front 의 implement 는 넘겨주기만 한다.** 메서드 14개가 그대로 위임이다. Service 가 다른 Service 를 부르지 않는다는 규칙을 예외 없이 지키는 값이다.
+- **조회의 흐름이 front 로 온다.** front 의 Service 는 다른 도메인의 Repository 를 바로 쓰고 다른 Service 를 부르지 않는다. 그래서 지금 도메인의 Service 에 있는 조회 흐름 6개(§6.3)가 front 에 놓이고, api 역할의 Service 8개가 없어져 statistics 의 api 역할에는 Service 가 남지 않는다(§9.2). 같은 흐름이 한 도메인만 쓰는 엔드포인트에도 필요해지면 두 곳에 적게 된다.
 - **워커의 위반을 푸는 일은 설계가 필요하다.** 갱신 실행은 한 클래스가 세 도메인을 다룬다. 4단계에서 항목마다 설계한다.
 - **이름이 겹친다.** `Player`, `Club`, `Battle`, `BattleEvent` 가 core-domain 과 워커에 있다. 패키지가 달라 컴파일에는 문제가 없다.
 
 ## 13. 버린 안
 
+- **front 도 다른 도메인을 Service 로만 부른다.** 2026-12-01 까지의 안이다. front 의 implement 가 넘겨주기만 하는 계층이 된다(메서드 14개). front 는 프론트 서버라서 도메인과 달리 다른 도메인의 Repository 를 직접 참조할 수 있다.
 - **front 에 합친 결과를 담는 타입을 따로 둔다.** application 이 응답 타입을 모르게 할 수 있지만 엔드포인트마다 타입이 셋(도메인 결과, 합친 결과, 응답)이 된다. front 에는 도메인 객체라 할 것이 없어 버렸다.
 - **패키지만 먼저 옮기고 implement 는 나중에 나눈다.** 같은 파일이 두 번 움직인다.
 - **Gradle 모듈까지 도메인 × 역할로 나눈다.** 경계를 컴파일러가 지켜 주지만 모듈이 스무 개 가까이 된다. 모듈을 나누지 않기로 정했다.
@@ -425,7 +432,7 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 - **front 에는 두 도메인 이상을 합쳐 응답하는 엔드포인트만 둔다**(§6.2, §6.4, 2026-12-01). 통계 컨트롤러 2개, 전적·이벤트 컨트롤러 2개, 관리자의 이벤트 모드 컨트롤러가 간다. 배치 잡은 front 가 아니고, "Job 구성은 의존으로 세지 않는다"는 예외를 없앤다.
 - **어느 도메인에도 속하지 않는 코드는 모두 `support` 아래에 둔다**(§2.3, 2026-12-02). 순수 타입(페이지 값 타입 3개, `EnumCodeType`, 한국 날짜 파일)은 `support.domain` 에, 앱의 공용 코드는 `support.{역할}` 에 둔다. support 는 도메인을 import 하지 않는다. 배치의 support 에 섞인 도메인 코드는 주인 도메인으로 간다.
 - **다른 도메인에 여는 패키지는 `{d}.domain` 과 `{d}.{역할}.application` 둘이다**(§5.3, 2026-12-02). 다른 도메인이 부르는 Service 를 위한 패키지를 따로 만들지 않는다.
-- **front 는 프론트 서버다**(§6, 2026-12-02). 여러 정보를 화면에 딱 맞게 만들어 내주는 자리다. 도메인과 달리 다른 도메인의 Repository 같은 것을 직접 참조할 수 있다. §6.3 과 거기에 달린 §7·§8.2·§9.2·§12 는 아직 이 말 이전의 규칙(다른 도메인은 Service 로만, front 의 implement 에서만)이다. front 의 계층(아래 6)을 정한 뒤 고친다.
+- **front 는 프론트 서버다**(§6, 2026-12-02). 여러 정보를 화면에 딱 맞게 만들어 내주는 자리다. 도메인과 달리 다른 도메인의 Repository 같은 것을 직접 참조할 수 있다. front 의 Service 가 다른 도메인의 Repository 를 바로 쓰고, 넘겨주기만 하는 front 의 implement 는 두지 않는다(§6.3).
 
 아직 확인받지 않은 것은 다음과 같다.
 
@@ -434,5 +441,6 @@ front.api.controller  →  front.api.application  →  front.api.implement  → 
 3. **준비 변경을 2단계 앞에 한다**(§4.2, §9): 결과 수 누적기가 순수 타입을 내게 하는 변경이다. 하면 35개가 넘어가고 8개가 남는다. 하지 않으면 30개가 넘어가고 13개가 남으며 패치 통계 집계기가 두 모듈로 갈린다.
 4. **전투 통계의 이름에서 patch 를 뺀다**(2026-11-30 에 나온 질문): 배치의 `job.statistics.patch`·`domain.statistics.patch` 패키지, 그 안의 클래스 이름, 잡 이름에 붙은 Patch 다. 테이블·엔티티·통계 유형 enum 에는 이미 없다. 빼기로 하면 package·import 줄만 바꾸는 변경이 아니라서 2단계에 싣지 않고 그 앞의 준비 변경으로 한다. 그러면 §4.2 의 `statistics.patch` 가 다른 이름으로 core-domain 에 들어간다.
 5. **태그 타입의 주인**(player 를 정하며 나온 질문): 플레이어·클럽 태그 타입이 지금 brawlstars 에 있고 player 와 statistics 가 쓴다. player 가 brawlstars 를 모르게 하려면 이 타입이 갈 곳을 정해야 한다. 2단계의 파일별 대응표를 만들기 전에 정한다.
-6. **front 의 계층**(front 를 프론트 서버로 보며 나온 질문): front 의 Service 가 다른 도메인의 Repository 를 바로 쓰는지, front 의 implement 를 거치는지다. 바로 쓰면 넘겨주기만 하는 front 의 implement(§12)가 없어진다. §6.3 과 §7·§8.2·§9.2·§12 가 이 답에 달려 있다.
-7. **front 가 db-core 를 직접 읽는가**: 지금 문서는 읽지 않는다고 적는다(§6.3). 2026-12-02 의 말에는 이것이 없어 그대로 두었다.
+6. **front 의 Service 는 다른 도메인의 Service 를 부르지 않는다**(§6.3): §3 의 규칙을 front 에도 그대로 둔 것이다. 그래서 조회 흐름 6개가 front 로 오고 api 역할의 Service 8개가 없어진다(§12). 부르게 하면 흐름과 Service 는 도메인에 남고, "Service 는 다른 Service 를 부르지 않는다"에 예외가 하나 생긴다.
+7. **front 가 db-core 를 직접 읽는가**(§6.3): 지금 문서는 읽지 않는다고 적는다. 2026-12-02 의 말에는 이것이 없어 그대로 두었다. `front.admin` 의 모양이 여기에 달려 있다. 관리자의 도메인 코드에는 Repository 가 없기 때문이다.
+8. **front 는 읽기만 한다**(§6.3): 말에는 없고 이 문서를 쓰며 채웠다.
