@@ -6,3 +6,8 @@ allowBuilds:
   msw: false
   sharp: false
   unrs-resolver: false
+
+# next 15.5.x 가 postcss 를 8.4.31 로 고정해 보안 수정판(8.5.18 이상)을 받지 못한다.
+# Next 16 으로 올리면 지운다(16.4.6 은 8.5.23 을 쓴다).
+overrides:
+  next>postcss: ^8.5.18
