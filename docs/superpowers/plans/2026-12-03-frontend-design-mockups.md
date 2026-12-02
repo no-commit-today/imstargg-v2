@@ -1,0 +1,528 @@
+# 프런트 개편 디자인(화면 시안) Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 와이어프레임 V65 의 화면을 디자인 시스템 V14 로 칠한 데스크탑·모바일 시안을 새 Design 캔버스에 그리고 사람 승인을 받는다.
+
+**Architecture:** 디자인 시스템에 브롤러 핀 모양을 먼저 더해 다시 게시한다. 새 Design 캔버스에 디자인 시스템을 설치하고, 공통 조각 보드(헤더·하단·상단 바·하단 탭)를 `<dc-import>` 로 불러오는 화면 보드를 단계별로 그린다. 단계마다 원본 검사 도구와 렌더 확인을 거쳐 사람 승인을 받는다.
+
+**Tech Stack:** Design 타입 아티팩트(`.dc.html`, `canvas.json`), claude-artifacts 도구(`create_from_type`·`publish_files`·`copy_file`·`upload_asset`·`edit_version`), 디자인 시스템 원본 도구(`uv run python3`, `node`), Node 내장 테스트(`node --test`), 내장 브라우저 창(렌더 확인).
+
+**Spec:** `docs/superpowers/specs/2026-12-03-frontend-design-mockups-design.md`
+
+## Global Constraints
+
+- 보드의 색·글자·간격·모서리·그림자·크기는 `var(--토큰)`, 글자 스타일 클래스(`title-1`…`metric-sm`), `isg-` 클래스에서만 온다. 토큰이 없는 레이아웃 기하(그리드 열 비율, 최소 열 폭)만 숫자로 둔다.
+- 화면에 설명·범례·조작 안내 문장을 두지 않는다. 열 제목·지표 이름·값·필터 값·상태 문구만 둔다.
+- 1024 아래(모바일 보드)에서 누를 수 있는 것은 44px(`touch-min`) 이상이다.
+- 모바일 버튼은 글자 폭이고, 가로 스크롤이 없다.
+- 노랑은 로고·P1 띠(`isg-kpi`)·S 티어(`isg-tier--s`)에만 쓴다. 보드 원본은 `--brand`·`--p1-*`·`--tier-s-*` 를 직접 쓰지 않는다.
+- 노하우(티어 산정·집계 기준·데이터 처리)를 싣지 않는다. '30회 이상' 캡션, '표본 부족' 범례를 두지 않는다.
+- CDN 그림은 이름표 자리표시이고, 프런트 에셋(`imstargg-frontend/public/assets`, develop `a8874728`)은 실제 그림이다(spec 4장).
+- 핀은 행에 덧붙는 브롤러 묶음에만, 행·화면의 주인 브롤러는 초상이다(spec 5장).
+- 문구와 예시 숫자는 와이어프레임 보드와 와이어프레임 `docs/SPEC.md` 6장 그대로다.
+- 이모지 금지, 아이콘은 lucide 선 아이콘(인라인 SVG, `stroke="currentColor"`).
+- 커밋 시각은 평일 09~18시(KST) 밖이다. 아침으로 옮길 때는 08시 이전이고, 미래 시각은 쓰지 않는다. push·PR 은 하지 않는다.
+- 아티팩트 게시는 한 번에 하나씩이고, 매번 직전 결과의 판(`base_version`)을 쓴다.
+
+## Review Focus
+
+- 다크 보드: 밝은 보드를 불러와 `theme="dark"` 만 넘겼을 때, 헤더 띠 밖의 모든 면(바탕·카드·표·셀렉트 목록)이 다크 값으로 바뀌어야 한다. 흰 면이 남으면 실패다. Task 8 의 렌더 확인이 두 테마를 대조한다.
+- 360 폭 모바일: 셀렉트 세 개, 긴 브롤러 이름('엘 프리모'), 핀 + 이름 펼친 행이 가로 스크롤 없이 접히거나 말줄임으로 끝나야 한다. Task 8 이 360 폭을 잰다.
+- 공통 조각 값: 헤더의 현재 메뉴와 하단 탭의 현재 칸이 화면마다 맞게 켜져야 한다(브롤러 목록은 '브롤러'). Task 5 의 조각 시험 보드와 Task 8 렌더 확인이 본다.
+- 자리표시와 실제 그림의 구분: 24·36px 초상(희귀도 + 첫 글자)과 핀(바탕 없는 점선 + 첫 글자)이 한 행에서 한눈에 다르게 보여야 한다. Task 6·7 의 원본 검사가 클래스를, Task 8 이 모양을 본다.
+- 캔버스 편집 뒤 재게시: 사람이 캔버스에서 보드를 손으로 고친 뒤에는 게시가 거절된다. 이때 그 파일을 다시 읽고 고친 뒤 다시 보낸다(Design 타입 Revising 4). 작업 사본을 덮어쓰지 않는다.
+
+---
+
+## 파일 구조
+
+| 경로 | 책임 |
+|---|---|
+| `…/worktrees/wireframe-design-system-56d370/design-system/css/BrawlerAvatar.css` | 핀 모양 CSS(원본) |
+| `…/design-system/previews/BrawlerAvatar.html` | 핀 견본(원본) |
+| `…/design-system/project/components/BrawlerAvatar/README.md` | 핀 규칙 |
+| `…/design-system/project/README.md` | 브랜드 북의 얼굴 규칙 한 줄 |
+| `design-mockups/tools/check-boards.mjs` | 보드 원본 검사기(커밋하지 않음) |
+| `design-mockups/tools/check-boards.test.mjs` | 검사기 시험(fixtures 포함, 커밋하지 않음) |
+| `design-mockups/project/canvas.json` | 캔버스 index |
+| `design-mockups/project/ds/imstargg/tokens.css` | 직접 만든 CSS 변수·글자 스타일·글꼴 |
+| `design-mockups/project/layout.css` | 보드 공용 레이아웃 클래스(토큰만) |
+| `design-mockups/project/docs/DECISIONS.md` | 디자인 단계 결정 기록 |
+| `design-mockups/project/{HeaderDesktop,FooterDesktop,TopBarMobile,TabBarMobile,FooterMobile}.dc.html` | 공통 조각 |
+| `design-mockups/project/{Main,HomeMobile,MetaDesktop,MetaMobile,MetaDesktopDark,MetaMobileDark}.dc.html` | 1단계 화면 |
+
+- `design-mockups/` 는 이 워크트리(`cranky-fermat-f398d3`) 안의 작업 사본이고 커밋하지 않는다. `.gitignore` 에 넣지 않고 `git status` 에 남겨 둔다.
+- 원본의 집은 디자인 캔버스 아티팩트다.
+- 와이어프레임 파일(읽기 전용 사본)은 스크래치의 `artifact-files/eb3f100c-…/project/` 에 있다. 지워졌으면 `read_file` 로 다시 받는다.
+
+## 1단계에 홈 보드를 더하는 까닭 (사람 확인 필요)
+
+Design 타입은 첫 보드 이름이 `Main.dc.html`(입구)이어야 한다. 보드 파일 이름을 와이어프레임과 같게 하므로(spec 11장 10번) `Main` 은 홈 데스크탑이다. 그래서 홈 두 장(`Main`·`HomeMobile`)을 2단계에서 1단계로 당긴다. 홈은 로고와 검색창뿐이라 보드 수만 늘고, 2단계는 5화면이 된다.
+
+---
+
+### Task 1: 디자인 시스템 — 브롤러 핀 모양
+
+**Files:**
+- Modify: `design-system/css/BrawlerAvatar.css`(원본 워크트리 `/Users/choyoungrae/Projects/imstargg-v2/.claude/worktrees/wireframe-design-system-56d370`)
+- Modify: `design-system/previews/BrawlerAvatar.html`
+- Modify: `design-system/project/components/BrawlerAvatar/README.md`
+- Modify: `design-system/project/README.md`('시각 기초' 의 브롤러 얼굴 줄)
+- Generated: `design-system/project/components/bundle.css`, `design-system/project/components/BrawlerAvatar/preview.html`(도구가 만든다)
+
+**Interfaces:**
+- Produces: 클래스 `isg-avatar--pin`. `isg-avatar` 와 크기 수식어(`--24` 또는 기본 36)와 함께 쓴다.
+  - 그림이 있을 때: `<span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" alt="불"></span>`
+  - 그림이 없을 때: `<span class="isg-avatar isg-avatar--24 isg-avatar--pin" role="img" aria-label="불"><span class="isg-avatar__initial" aria-hidden="true">불</span></span>`
+  - 묶음은 기존 `isg-avatar-group` 이다.
+
+- [ ] **Step 1: 견본에 핀 절을 더한다**
+
+  `previews/BrawlerAvatar.html` 에 `<section>` 하나를 더한다. 이름표는 `<p class="pv-label">핀 · 24 · 36</p>` 이다.
+
+  넣을 칸:
+  - 24·36 크기의 핀(그림 있음): `img` 는 기존 견본의 사람 모양 data SVG 를 쓴다. `data-rarity` 는 달지 않는다.
+  - 24·36 크기의 핀(그림 없음): 첫 글자 '불'.
+  - 핀 셋 묶음: `isg-avatar-group` 에 24 핀 셋.
+
+- [ ] **Step 2: 검사가 실패하는지 본다**
+
+  Run: `cd /Users/choyoungrae/Projects/imstargg-v2/.claude/worktrees/wireframe-design-system-56d370 && node design-system/tools/check.js BrawlerAvatar`
+
+  Expected: 아직 `.isg-avatar--pin` 규칙이 없어 핀이 `surface-sunken` 바탕 칸으로 그려진다. `--shots` 로 찍어 이를 확인한다(`node design-system/tools/check.js BrawlerAvatar --shots`, 결과 그림은 `design-system/out/`).
+
+- [ ] **Step 3: `css/BrawlerAvatar.css` 에 `.isg-avatar--pin` 을 더한다**
+
+  값:
+  - `background: transparent; border-radius: 0; box-shadow: none;`
+  - 안의 `.isg-avatar__img` 는 `object-fit: contain`
+  - 그림이 없을 때 첫 글자 `color: var(--ink-2)`, 칸에 `box-shadow: inset 0 0 0 1px var(--line); border-radius: 50%`
+    - 이 둘은 `.isg-avatar--pin:not(:has(> .isg-avatar__img))` 처럼 그림이 없을 때만 건다.
+    - `:has` 를 피하려면 그림 없는 칸에 `data-empty` 속성을 달고 그 속성으로 건다. 어느 쪽인지는 구현자가 고르고 README 에 적는다.
+  - `data-rarity` 와 함께 쓰여도 바탕이 투명하도록, 핀 규칙을 희귀도 규칙보다 뒤에 둔다.
+
+- [ ] **Step 4: README 를 고친다**
+
+  `project/components/BrawlerAvatar/README.md` 에 '핀' 절을 더한다(명사형 짧은 문장, 기존 문체).
+  - 쓰는 곳: 행에 덧붙는 브롤러 묶음(상대하기 어려운·함께하면 좋은·전투 행의 팀원·상대·밴).
+  - 쓰지 않는 곳: 행·화면의 주인 브롤러는 초상이다.
+  - 마크업: Interfaces 의 두 모양.
+  - 바탕과 모서리가 없고, 그림은 비율 그대로 들어간다.
+  - 그림이 없으면 `line` 원 테두리 안에 첫 글자(`ink-2`)다.
+  - 크기는 `avatar-24`·`avatar-36` 이다.
+
+  `project/README.md` 의 "브롤러 얼굴은 `avatar-24`·`avatar-36`·`avatar-64` 크기에 희귀도 배경을 깐다." 다음 줄에 "행에 덧붙는 브롤러 묶음은 바탕 없는 핀이다(BrawlerAvatar)." 를 더한다.
+
+- [ ] **Step 5: 검사를 모두 돌린다**
+
+  Run: `node design-system/tools/check.js`
+
+  Expected: 모든 줄이 `OK` 이다(앞 판 27/27 과 같은 수). 두 테마 × 360·768·1024·1440 에서 대비·오버플로가 통과한다.
+
+  Run: `node design-system/tools/check.js BrawlerAvatar --shots`
+
+  Expected: 그림에서 핀 칸에 바탕이 없고, 그림 없는 핀은 원 테두리와 첫 글자로 보인다.
+
+- [ ] **Step 6: 원본 브랜치에 커밋한다**
+
+  ```bash
+  cd /Users/choyoungrae/Projects/imstargg-v2/.claude/worktrees/wireframe-design-system-56d370
+  git add design-system/css/BrawlerAvatar.css design-system/previews/BrawlerAvatar.html design-system/project/components/BrawlerAvatar design-system/project/components/bundle.css design-system/project/README.md
+  GIT_AUTHOR_DATE="<09시 이전 또는 18시 이후, 미래가 아닌 시각>" GIT_COMMITTER_DATE="<같은 시각>" git commit -m "feat(design-system): 행에 덧붙는 브롤러 묶음용 핀 모양을 더한다" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  ```
+
+  - `git status` 에서 `design-system/out/` 같은 생성물이 따라오지 않았는지 본다.
+  - 이 브랜치가 원래 추적하던 파일만 넣는다.
+
+### Task 2: 디자인 시스템 다시 게시 + 와이어프레임 결정 기록 27장
+
+**Files:**
+- Publish: 디자인 시스템 아티팩트 `4wMga6Go8Je8TauVVWrJmy`(slug `1fe25350-ac8f-4fe6-9487-ef0b6f83ed8c`)의 `project/components/bundle.css`, `project/components/BrawlerAvatar/README.md`, `project/components/BrawlerAvatar/preview.html`, `project/README.md`. 그다음 `project/design-system.json`.
+- Modify: 와이어프레임 아티팩트 `W3raa2XcFSk67p2Zb18cxs`(slug `eb3f100c-79f6-4a0a-a876-6cb6c40da86c`)의 `project/docs/DECISIONS.md`
+
+**Interfaces:**
+- Consumes: Task 1 의 원본 파일
+- Produces: 디자인 시스템 새 판 id(`V15`), Task 4 가 `designSystems` 기록과 `copy_file` 에 쓴다.
+
+- [ ] **Step 1: 게시 직전 상태를 읽는다**
+
+  `list_files` 로 디자인 시스템의 현재 판과 sha256 을 받는다.
+  - 판이 `1796253238-d600` 이 아니면 누군가 고친 것이다. 바뀐 파일을 `read_file` 로 받아 원본과 대조하고, 다르면 사람에게 묻는다.
+
+- [ ] **Step 2: 바뀐 파일 넷을 보낸다**
+
+  `publish_files` 로 보낸다.
+  - `slug`: `1fe25350-ac8f-4fe6-9487-ef0b6f83ed8c`
+  - `base_version`: Step 1 의 판
+  - `mode`: `patch`
+  - `files`: 각 `as` 에 `project/…` 경로, `path` 에 원본 워크트리의 절대 경로를 준다.
+
+  Expected: 새 판 id 를 받는다.
+
+- [ ] **Step 3: index 를 마지막에 보낸다**
+
+  `read_file` 로 `project/design-system.json` 을 다시 읽고, `lastChange` 만 바꾼다.
+  - `{"by":"Claude","at":"<지금 ISO-8601>","via":"Claude Code","note":"사람 결정: 행에 덧붙는 브롤러 묶음용 핀 모양(BrawlerAvatar)"}`
+
+  원본 `design-system/project/design-system.json` 에도 같게 써서 보낸다(Step 2 의 판).
+  - 원본의 이 파일 변경은 Task 1 커밋에 넣지 않았으므로 여기서 별도 커밋한다. 시각 규칙은 같다.
+
+- [ ] **Step 4: 와이어프레임 결정 기록에 27장을 더한다**
+
+  `edit_version` 으로 고친다.
+  - `slug`: `eb3f100c-…`
+  - `path`: `project/docs/DECISIONS.md`
+  - `base_version`: `list_files` 의 현재 판
+  - 고치는 자리: 파일 끝(26장 '버린 안' 줄 뒤)
+
+  ```markdown
+  ## 27. 디자인 단계 결정: 브롤러 핀 (2026-12-03)
+  - 사람 결정: 행이나 화면의 주인 브롤러는 초상(희귀도 바탕), 행에 덧붙는 브롤러 묶음은 핀(바탕 없음)이다. 핀 자리: 브롤러 표의 상대하기 어려운 3명, 이벤트 상세의 함께하면 좋은 3명, 플레이어 배틀 행의 팀원·상대·밴(모바일 펼친 행은 핀 + 이름). 초상 자리: 표 행 브롤러, 상세 머리, 2인·3인 조합 짝, 랭킹·검색·플레이어 브롤러 탭.
+  - 까닭: 초상은 가로로 긴 그림이라 24px 정사각에서 작아지고, 핀은 정사각에 얼굴이 차서 알아보기 쉽다. 희귀도 칸이 빠져 브롤러 표 한 화면의 색 칸이 42개쯤 준다.
+  - 디자인 시스템 V15: BrawlerAvatar 에 핀 모양(`isg-avatar--pin`, 크기 24·36, 그림이 없으면 원 테두리 안 첫 글자)을 더했다.
+  - 데이터: 핀은 develop 이 저장한다(#150, 유형 BRAWLER_PIN). 공개 API 응답에는 아직 핀 주소가 없다(새 API, C).
+  ```
+
+### Task 3: 보드 원본 검사기
+
+**Files:**
+- Create: `design-mockups/tools/check-boards.mjs`
+- Create: `design-mockups/tools/check-boards.test.mjs`
+- Create: `design-mockups/tools/fixtures/` (시험용 `.dc.html`·`.css`)
+
+**Interfaces:**
+- Produces: CLI `node design-mockups/tools/check-boards.mjs <project 폴더> [파일 …]`
+  - 파일마다 `OK <파일>` 또는 `FAIL <파일>: <규칙 id> <줄>:<세부>` 를 출력한다. 실패가 하나라도 있으면 종료 코드 1이다.
+  - 함수 `checkSource(fileName: string, text: string): Array<{rule: string, line: number, detail: string}>` 를 내보낸다.
+
+검사 규칙. 대상은 `project/` 의 `*.dc.html`(단 `ds/` 아래 제외)과 `layout.css` 이다.
+
+| id | 실패 조건 |
+|---|---|
+| `color` | `#[0-9a-fA-F]{3,8}\b`, `rgb(`, `rgba(`, `hsl(` 가 `style` 속성·`<style>`·css 에 있다(인라인 SVG 의 `stroke="currentColor"`·`fill="none"` 은 통과) |
+| `type` | `font-size`·`font-weight`·`line-height` 선언이 있거나, `font-family` 값이 `var(--font-sans)` 가 아니다(글자 스타일 클래스만 쓴다) |
+| `space` | `margin`·`padding`·`gap`·`row-gap`·`column-gap`·`inset`·`top`·`right`·`bottom`·`left` 의 값에 `var(--…)` 아닌 0 이 아닌 길이가 있다 |
+| `shape` | `border-radius`·`box-shadow` 값이 `var(--…)`·`0`·`none` 이 아니다 |
+| `yellow` | `--brand`·`--p1-`·`--tier-s-` 를 쓴다 |
+| `copy` | 화면 글자에 `30회`·`표본`·`산정`·`집계 기준`·`봇 전투`·`보정` 이 있거나, 이모지(`[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]`)가 있다(`<script>` 안의 메모 주석은 제외) |
+| `tag` | `<iframe`·`<object`·`<embed`, `innerHTML`, `appendChild` 가 있다 |
+| `media` | `@media` 가 있다 |
+| `url` | `http://`·`https://` 가 있다(`http://www.w3.org/2000/svg` 제외) |
+| `frame` | `.dc.html` 에 `<script src="./support.js"></script>` 줄, `data-dc-script`, `class Component extends DCLogic` 중 하나가 없다. 또는 `<head>` 에 `ds/imstargg/tokens.css` → `ds/imstargg/components/bundle.css` → `layout.css` 링크가 이 순서로 없다 |
+| `shapeattr` | 이름이 `Mobile` 을 품은 파일에서 `isg-header`·`isg-tabbar`·`isg-table`·`isg-roles`·`isg-kpi` 루트에 `data-shape="mobile"` 이 없다. `Desktop`·`Main` 파일은 `data-shape="desktop"`. 조각 보드도 같다 |
+
+- [ ] **Step 1: 실패하는 시험을 쓴다**
+
+  `check-boards.test.mjs` 에 `node:test` 로 쓴다.
+  - `test('통과하는 보드')`: `fixtures/good-Mobile.dc.html` 은 `checkSource` 결과가 `[]` 다. 이 보드는 규칙을 다 지키는 작은 보드로, `isg-table data-shape="mobile"` 과 `var(--space-16)` 을 쓴다.
+  - 규칙마다 하나씩 `test('<id>')`: 위반 한 줄을 넣은 문자열을 `checkSource('XMobile.dc.html', text)` 에 넣으면 결과의 `rule` 에 그 id 가 있다.
+    - `color`: `style="color:#fff"`
+    - `type`: `style="font-size:14px"`
+    - `space`: `style="gap:12px"`
+    - `shape`: `style="border-radius:6px"`
+    - `yellow`: `var(--p1-bg)`
+    - `copy`: `<p>전투 30회 이상</p>`
+    - `tag`: `<iframe>`
+    - `media`: `@media (min-width:1px){}`
+    - `url`: `https://x.y`
+    - `frame`: `support.js` 줄이 없음
+    - `shapeattr`: `<table class="isg-table">`
+  - `test('허용')`
+    - `style="gap:var(--space-8)"`, `style="margin:0"`, `<svg … stroke="currentColor">` 는 통과한다.
+    - `<script>` 안의 `// 전투 30회` 주석은 `copy` 로 잡지 않는다.
+
+- [ ] **Step 2: 시험이 실패하는지 본다**
+
+  Run: `node --test design-mockups/tools/check-boards.test.mjs`
+
+  Expected: FAIL. `check-boards.mjs` 가 없어서다.
+
+- [ ] **Step 3: `checkSource` 와 CLI 를 구현한다**
+
+  - 정규식으로 줄 번호를 단다.
+  - `style="…"` 값, `<style>…</style>`, `.css` 전체를 선언 단위로 나눠 `type`·`space`·`shape` 를 본다.
+
+- [ ] **Step 4: 시험이 통과하는지 본다**
+
+  Run: `node --test design-mockups/tools/check-boards.test.mjs`
+
+  Expected: 모든 시험 PASS.
+
+### Task 4: 캔버스 만들기와 디자인 시스템 설치
+
+**Files:**
+- Create (artifact): Design 타입 새 아티팩트 `imstargg 디자인`
+- Create: `design-mockups/project/canvas.json`, `design-mockups/project/ds/imstargg/tokens.css`, `design-mockups/project/layout.css`, `design-mockups/project/docs/DECISIONS.md`
+- Copy (server): `project/ds/imstargg/tokens.json`, `project/ds/imstargg/components/bundle.css`, `project/ds/imstargg/fonts/PretendardVariable-subset.woff2`(디자인 시스템에서)
+- Upload: `imstargg-frontend/public/assets/logo.webp`(develop `a8874728` 판, `git show origin/develop:imstargg-frontend/public/assets/logo.webp` 로 꺼낸 파일)
+
+**Interfaces:**
+- Consumes: Task 2 의 디자인 시스템 판
+- Produces:
+  - 캔버스 `slug`·`url`·판
+  - 로고 주소 `/_blob/<id>`(Task 5 헤더)
+  - `layout.css` 클래스: `l-page`(바탕 `var(--canvas)`, 글자 `var(--ink)`, 글꼴 `var(--font-sans)`, 세로 flex, `min-height: 100%`), `l-main-desktop`(가운데 `max-width: var(--content-max)`, 좌우 `var(--gutter-desktop)`), `l-main-mobile`(좌우 `var(--gutter-mobile)`), `l-stack-<n>`(세로 flex, `gap: var(--space-<n>)`, n ∈ 4·8·12·16·24·32), `l-row-<n>`(가로 flex, `flex-wrap: wrap`, `align-items: center`, `gap: var(--space-<n>)`), `l-spacer`(`flex: 1`)
+  - 이 이름은 Task 5–7 이 그대로 쓴다.
+
+- [ ] **Step 1: Design 타입을 찾고 캔버스를 만든다**
+
+  - `guide` 에 `intent: "design"` 을 준다.
+  - `list_types` 의 Design(canvas) 타입 slug 로 `create_from_type` 을 부르고, `title` 은 `imstargg 디자인` 이다.
+
+  Expected: 캔버스의 slug·url·판을 받는다.
+
+- [ ] **Step 2: `tokens.css` 를 만든다**
+
+  ```bash
+  cd /Users/choyoungrae/Projects/imstargg-v2/.claude/worktrees/wireframe-design-system-56d370 && uv run -q python3 -I design-system/tools/tokens.py check
+  ```
+
+  - 만들어진 `design-system/out/tokens.css` 를 `design-mockups/project/ds/imstargg/tokens.css` 로 복사한다.
+  - 마지막 `@font-face` 의 `url("../project/fonts/PretendardVariable-subset.woff2")` 를 `url("fonts/PretendardVariable-subset.woff2")` 로 바꾼다.
+  - 1행 주석을 `/* ImStarGG — generated from tokens.json (V15), 디자인 캔버스용 */` 으로 둔다.
+
+- [ ] **Step 3: `layout.css` 와 `docs/DECISIONS.md` 를 쓴다**
+
+  - `layout.css` 는 Interfaces 의 클래스만 둔다.
+  - `DECISIONS.md` 의 1장은 "설계 확정(2026-12-03)"이다. spec 경로와 11장 결정 표를 요약하고, 홈을 1단계로 당긴 까닭을 적는다.
+
+- [ ] **Step 4: 로고를 올린다**
+
+  `upload_asset` 으로 `logo.webp` 를 올린다.
+
+  Expected: `/_blob/<id>` 를 받는다.
+
+- [ ] **Step 5: 디자인 시스템 파일을 복사한다**
+
+  `copy_file` 로 세 파일을 한 번에 복사한다.
+  - `from_slug`: `1fe25350-…`
+  - `from_path`·`as`:
+
+    | from_path | as |
+    |---|---|
+    | `project/tokens.json` | `project/ds/imstargg/tokens.json` |
+    | `project/components/bundle.css` | `project/ds/imstargg/components/bundle.css` |
+    | `project/fonts/PretendardVariable-subset.woff2` | `project/ds/imstargg/fonts/PretendardVariable-subset.woff2` |
+
+  글꼴이 거절되면 둘 중 하나로 처리한다.
+  - `read_file` 로 받은 바이트를 `upload_asset` 하고, `tokens.css` 의 `url(...)` 을 `/_blob/<id>` 로 바꾼다.
+  - 그것도 거절되면 사람에게 알리고 시스템 글꼴로 둔다.
+
+- [ ] **Step 6: index·`tokens.css`·`layout.css`·결정 기록을 보낸다**
+
+  `publish_files`(patch)로 넷을 보낸다. 이 단계의 `canvas.json` 은 아래처럼 둔다.
+  - `boards`·`order`: 비운다(보드는 Task 5부터 더한다).
+  - `notes`: 줄 제목 셋 — '공통 조각', '홈 — 로고와 검색창만', '브롤러 — 티어 리스트'(`kind: title1`).
+  - `designSystems`: `[{"title":"ImStarGG","namespace":"imstargg","artifact":"https://claude.ai/artifact/4wMga6Go8Je8TauVVWrJmy","version":"<Task 2 판>","copiedAt":"<지금>"}]`
+  - `launch`: `{"view":"canvas"}`
+  - `createdOnFiles`: `{"v":1,"at":"<지금>"}`
+
+### Task 5: 공통 조각 보드 다섯 + 조각 시험
+
+**Files:**
+- Create: `design-mockups/project/HeaderDesktop.dc.html`, `FooterDesktop.dc.html`, `TopBarMobile.dc.html`, `TabBarMobile.dc.html`, `FooterMobile.dc.html`
+
+**Interfaces:**
+- Consumes: 로고 `/_blob/<id>`, `layout.css`
+- Produces: `<dc-import>` props. 화면 보드는 이 이름 그대로 쓴다.
+  - `HeaderDesktop`: `current` = `brawlers|events|ranking|me|none`(기본 `none`), `hero-search` = `{{true}}|{{false}}`(홈은 true. 헤더에서 검색 칸을 뺀다)
+  - `TopBarMobile`: `mode` = `root|sub`(기본 `root`), `title`(문자열, `sub` 일 때)
+  - `TabBarMobile`: `current` = `home|brawlers|events|ranking|me|none`
+  - `FooterDesktop`·`FooterMobile`: props 없음
+  - 높이(`hint-size`): HeaderDesktop `100%,64px`, TopBarMobile `100%,56px`, TabBarMobile `100%,64px`, 두 Footer 는 실제 높이를 보드 `$preview` 와 같게 둔다.
+
+마크업은 디자인 시스템 컴포넌트 README 그대로다.
+- **헤더**: AppHeader 의 데스크탑 막대.
+  - 메뉴는 브롤러 · 이벤트 · 랭킹. 링크는 `MetaDesktop.dc.html`·`MapsDesktop.dc.html`·`RankingDesktop.dc.html` 이다.
+  - 통합 검색 placeholder 는 `플레이어 · 클럽 #태그 · 이름, 브롤러, 맵`(와이어프레임 SPEC 2장)이다. 디자인 시스템 SearchField README 의 "통합 검색"과 다르다. 와이어프레임 문구를 쓰고 결정 기록에 적는다.
+  - [내 전적]은 `PlayerDesktop.dc.html` 로 간다.
+- **하단 탭**: BottomTabBar 다섯 칸. 링크는 `HomeMobile`·`MetaMobile`·`MapsMobile`·`RankingMobile`·`PlayerMobile` 이다.
+- **하단 조각 둘**: 와이어프레임 `AboutDesktop`·`AboutMobile` 의 하단과 같은 내용이다(소개·이용약관·개인정보처리방침·의견 보내기 링크, 팬 콘텐츠 고지).
+  - 모바일 링크 높이는 44px 이상이다.
+  - 문구는 와이어프레임 그대로 옮긴다.
+
+- [ ] **Step 1: 다섯 파일을 쓴다**
+
+  - 각 파일에는 `$preview`(데스크탑 1440 폭, 모바일 390 폭)와, 보드가 혼자 그려지도록 Task 3 `frame` 규칙의 head 링크를 둔다.
+  - 루트에 `data-theme` 을 달지 않는다(부르는 쪽 변수를 이어받는다).
+  - helmet 은 `body{margin:0}` 만 둔다.
+
+- [ ] **Step 2: 원본 검사**
+
+  Run: `node design-mockups/tools/check-boards.mjs design-mockups/project HeaderDesktop.dc.html FooterDesktop.dc.html TopBarMobile.dc.html TabBarMobile.dc.html FooterMobile.dc.html`
+
+  Expected: 다섯 줄 모두 `OK`.
+
+- [ ] **Step 3: 게시한다**
+
+  `publish_files`(patch)로 다섯 파일과 `canvas.json` 을 보낸다.
+  - `canvas.json` 은 보내기 직전에 다시 읽고 `boards`·`order` 만 바꾼다.
+  - 위치는 '공통 조각' 줄이다. 가로로 80px 사이를 두고, 데스크탑 조각은 w 1440, 모바일 조각은 w 390 이다.
+
+### Task 6: 홈 데스크탑과 브롤러 목록 데스크탑
+
+**Files:**
+- Create: `design-mockups/project/Main.dc.html`, `design-mockups/project/MetaDesktop.dc.html`
+- Read: 와이어프레임 `Main.dc.html`, `MetaDesktop.dc.html`, 캔버스 메모 `noteMain`·`noteMetaDesktop`
+
+**Interfaces:**
+- Consumes: Task 5 props, `layout.css` 클래스
+- Produces: 두 보드 모두 `data-props` 에 `{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":H}}` 를 두고, 루트를 `<div class="l-page" data-theme="{{theme}}">` 로 연다. `renderVals()` 는 `theme: this.props.theme ?? 'light'` 를 돌려준다. Task 8 의 다크 보드가 이 prop 을 쓴다.
+
+화면 조립(와이어프레임 순서 그대로):
+
+- **`Main`**: 헤더(`current="none"`, `hero-search="{{true}}"`) → 가운데 로고 + 큰 SearchField(헤더 띠 위가 아니므로 기본 SearchField) → 하단.
+  - 숨긴 h1 `브롤스타즈 전적 · 브롤러 통계`(`isg-sr`)를 둔다.
+  - 로고는 흰 글자라 `header-bg` 띠 위에만 놓는다. 히어로 로고 자리에 `header-bg` 둥근 판(`radius-12`, 안쪽 `space-16`)을 깔고 그 위에 로고를 얹는다.
+  - 이 판은 디자인 시스템 README 의 "밝은 바탕용 로고가 없다" 규칙을 지키는 방법이다. 결정 기록에 적는다.
+- **`MetaDesktop`**: 헤더(`current="brawlers"`) → 제목 줄 → 필터 줄 → 표 → 하단.
+  - 제목 줄: `h1.title-1` '브롤러' + `small ink-2` 한 줄 `1,284,302전투 · 최근 업데이트: 2시간 전`.
+  - 필터 줄(`l-row-12`):
+    - Select 둘: `트로피 1,000+`(sr 이름 `티어 구간`), `11월 11일 패치`(sr `패치`)
+    - FilterChip 역할 줄: 전체 · 탱커 · 대미지 딜러 · 어쌔신 · 저격수 · 투척수 · 컨트롤러 · 서포터, 하나만 고름, '전체' 켜짐
+    - `l-spacer`
+    - 이름 검색 SearchField(placeholder `브롤러 이름`, aria-label `브롤러 이름 검색`)
+  - 표: DataTable `data-shape="desktop"`.
+    - 열: 순위(`isg-col-rank`) · 브롤러 · 티어(`isg-col-tier`) · 승률(`isg-col-num`, 정렬 머리 아님) · 픽률(`isg-col-num`) · 전투(`isg-col-count`) · 상대하기 어려운(`isg-col-wide`).
+    - 기본 정렬은 순위다. 정렬 머리는 승률·픽률·전투에 두고, `aria-sort` 는 없다.
+    - 브롤러 칸: `isg-table__who` 에 초상 36(희귀도 + 첫 글자, `aria-label="콜트 초상"`), 이름, 작은 줄 역할.
+    - 행 링크: `BrawlerDesktop.dc.html`.
+    - 상대 칸: `isg-avatar-group` 에 핀 24 셋(`isg-avatar--pin`, 자리표시 = 점선 원 + 첫 글자, `title`·`aria-label`=`불 핀`). 이름은 쓰지 않는다.
+    - 행 데이터: 와이어프레임 `MetaDesktop` 의 14행(순위·이름·역할·티어·승률·픽률·전투·상대 셋) 그대로. 변동(move)과 delta 는 쓰지 않는다.
+    - 희귀도: 게임 데이터(`/Users/choyoungrae/Projects/imstargg-v2/.assets/brawler-info-data/70.648-437af4b/csv_logic/` 의 브롤러 카드 희귀도)나 운영 관리 화면에서 확인해 적는다. 못 찾은 브롤러는 결정 기록에 적고 `rare` 로 둔다.
+  - 자리표시 핀은 그림이 없는 핀 모양(Task 1)을 그대로 쓴다. 점선이 필요하면 보드의 `layout.css` 에 `.ph-pin`(`outline: 1px dashed var(--line-control)`) 하나를 더한다.
+  - P1 띠는 이 화면에 없다(와이어프레임과 같다).
+
+- [ ] **Step 1: 두 파일을 쓴다**
+
+- [ ] **Step 2: 원본 검사**
+
+  Run: `node design-mockups/tools/check-boards.mjs design-mockups/project Main.dc.html MetaDesktop.dc.html`
+
+  Expected: `OK` 두 줄.
+
+- [ ] **Step 3: 게시한다**
+
+  두 파일과 `canvas.json` 을 보낸다(보내기 직전에 다시 읽음).
+  - `Main` 은 `order` 맨 앞이다.
+  - 둘 다 `expand: "fill"` 이다.
+  - 보드 메모(줄 오른쪽, w 460)에는 와이어프레임과 달라진 점과 디자인 판단만 적는다. Main: 로고 판. MetaDesktop: 상대 핀·자리표시.
+
+### Task 7: 홈 모바일과 브롤러 목록 모바일
+
+**Files:**
+- Create: `design-mockups/project/HomeMobile.dc.html`, `design-mockups/project/MetaMobile.dc.html`
+- Read: 와이어프레임 `HomeMobile`·`MetaMobile`, 메모 `noteHomeMobile`·`noteMetaMobile`
+
+**Interfaces:**
+- Consumes: Task 5 props, `layout.css`, Task 6 의 theme prop 모양(같게 둔다)
+- Produces: Task 6 과 같은 `theme` prop, `$preview` 폭 390
+
+화면 조립:
+
+- **`HomeMobile`**: 상단 바 없음(와이어프레임처럼 로고와 검색창만) → 로고 판 + SearchField(16px 입력) → 하단 탭(`current="home"`).
+  - 보드 높이는 844 다.
+- **`MetaMobile`**: 상단 바(`mode="root"`) → 제목 `h1.title-2` '브롤러' + `small` 한 줄 → 셀렉트 줄 → 표 → 하단 → 하단 탭(`current="brawlers"`).
+  - 셀렉트 줄: Select 셋(`트로피 1,000+`, `11월 11일 패치`, `전체 역할`)이다. 글자 폭이고, 넘치면 다음 줄로 간다. 세 번째에 `data-align="end"` 를 단다.
+  - 표: DataTable `data-shape="mobile"`.
+    - 열: 순위 · 브롤러(작은 줄 `대미지 딜러` + `isg-table__sub-mobile` 로 ` · 픽 9.4%`) · 티어 · 승률.
+    - 행마다 `isg-table__expand` 가 있다.
+  - 첫 행(콜트)은 펼친 상태로 그린다(`aria-expanded="true"`, 펼침 행 `hidden` 없음). 펼침 행 안의 차례:
+    1. 숨은 열 값 `isg-table__dl`: 픽률 9.4% · 전투 120,640
+    2. 상대 핀 셋 + 이름(`불, 대릴, 엘 프리모`, 핀 24 묶음 옆에 쉼표로 잇는다)
+    3. 글자 링크 `콜트 상세 보기`(`chevron-right`, `BrawlerMobile.dc.html`)
+  - 나머지 13행은 접힌 상태다.
+
+- [ ] **Step 1: 두 파일을 쓴다**
+
+- [ ] **Step 2: 원본 검사**
+
+  Run: `node design-mockups/tools/check-boards.mjs design-mockups/project HomeMobile.dc.html MetaMobile.dc.html`
+
+  Expected: `OK` 두 줄.
+
+- [ ] **Step 3: 게시한다**
+
+  두 파일과 `canvas.json` 을 보낸다. 모바일 보드는 데스크탑 오른쪽(x = 1520)이고 `expand: "fill"` 이다.
+
+### Task 8: 다크 보드 둘, 시범 확인, 사람 검토
+
+**Files:**
+- Create: `design-mockups/project/MetaDesktopDark.dc.html`, `design-mockups/project/MetaMobileDark.dc.html`
+- Modify: `design-mockups/project/docs/DECISIONS.md`(시범에서 정한 것)
+
+**Interfaces:**
+- Consumes: Task 6·7 의 `theme` prop
+
+- [ ] **Step 1: 다크 보드 둘을 쓴다**
+
+  - 본문은 `<dc-import name="MetaDesktop" theme="dark" hint-size="100%,<MetaDesktop 높이>px"></dc-import>` 하나다. 모바일도 같은 꼴이다.
+  - head 링크는 같다.
+  - 보드 `title` 은 '브롤러 — 데스크탑 · 다크' 꼴이다.
+
+- [ ] **Step 2: 원본 검사를 모두 돌린다**
+
+  Run: `node design-mockups/tools/check-boards.mjs design-mockups/project`
+
+  Expected: 모든 줄 `OK`.
+
+- [ ] **Step 3: 게시한다**
+
+  두 파일과 `canvas.json`(다크 보드는 같은 줄의 모바일 오른쪽)을 보낸다.
+
+- [ ] **Step 4: 렌더 확인**
+
+  - 내장 브라우저 창에서 캔버스 `url` 을 열고, 각 보드를 `#artboard-<이름>` 전체 창 보기로 연다.
+    - 사람이 claude.ai 에 로그인되어 있지 않으면 로그인을 부탁한다.
+  - `resize_window` 로 1440·1024(데스크탑 보드, 다크 포함)와 390·360(모바일 보드, 다크 포함)에서 `screenshot` 한다.
+  - 확인 항목(spec 2장, Review Focus):
+    - 가로 스크롤이 없다.
+    - 모바일 누름 대상이 44px 이상이다(헤더 아이콘·셀렉트·펼침 행·하단 탭·하단 링크).
+    - 노랑이 로고와 S 티어에만 있다.
+    - 다크에서 흰 면이 남지 않는다.
+    - 헤더 '브롤러'와 하단 탭 '브롤러'가 켜져 있다.
+    - 초상과 핀 자리표시가 구분된다.
+    - 1024 폭에서 데스크탑 표의 상대 열이 보이고 넘치지 않는다.
+    - 글꼴이 Pretendard 다(숫자 자리가 맞는다).
+  - iframe 안을 `javascript_tool` 로 잴 수 있으면 `scrollWidth > clientWidth` 와 44px 미만 요소를 숫자로 확인한다. 막히면 스크린샷 판단만 한다.
+  - Expected: 모든 항목 통과. 실패는 고쳐 다시 게시하고 이 Step 을 되풀이한다.
+    - 조각 불러오기가 깨지면(값이 안 넘어감, 테마가 안 바뀜) 고치지 말고 사람에게 B(보드마다 완결)로 바꿀지 묻는다(spec 8장).
+
+- [ ] **Step 5: 결정 기록과 사람 검토**
+
+  - 시범에서 정한 것을 `DECISIONS.md` 에 적고 게시한다: 자리표시 모양, 핀 24 크기가 충분한지, 로고 판, placeholder 문구.
+  - 사람에게 캔버스 링크와 확인 결과를 넘기고 승인을 받는다.
+  - 승인 전에는 Task 9 를 시작하지 않는다.
+
+### Task 9–14: 2단계 — 핵심 5화면 (시범 승인 뒤 세부를 다시 쓴다)
+
+- 화면 하나가 태스크 하나이고, 보드는 데스크탑·모바일 두 장이다(밝은 테마만).
+  - 9 브롤러 상세
+  - 10 이벤트 목록
+  - 11 이벤트 상세
+  - 12 플레이어 배틀
+  - 13 플레이어 브롤러
+- 14 는 2단계 렌더 확인과 사람 검토다.
+- 각 태스크의 차례는 Task 6·7 과 같다: 와이어프레임 보드와 메모 읽기 → 두 파일 쓰기 → 원본 검사 → 게시 → 메모.
+- 그림
+  - 실제 그림으로 올릴 프런트 에셋: 역할 아이콘 7(12·13), 경쟁전 랭크·트로피·프레스티지(12·13), 빈 아이템 칸·정보 아이콘(9·13), 고정 클럽 그림(12).
+  - 역할 아이콘 SVG 는 검은 채움이다. 그래서 `mask-image` 로 `currentColor` 를 입힌다. 규칙은 `layout.css` 에 둔다.
+- 핀 자리: 11 함께하면 좋은 3명, 12 팀원·상대·밴.
+- 1단계 승인에서 바뀐 규칙을 반영해 이 절을 태스크 단위로 다시 쓴 뒤 시작한다.
+
+### Task 15–23: 3단계 — 나머지 8화면 (2단계 승인 뒤 세부를 다시 쓴다)
+
+- 화면 하나가 태스크 하나다.
+  - 15 랭킹
+  - 16 클럽
+  - 17 통합 검색
+  - 18 404
+  - 19 플레이어·클럽 없음
+  - 20 오류
+  - 21 소개
+  - 22 이용약관
+- 23 은 3단계 렌더 확인, 최종 사람 승인, 마무리다. 마무리에서 하는 일:
+  - 디자인 캔버스 결정 기록을 정리한다.
+  - 메모 `[[project_frontend_redesign_design]]` 를 남긴다.
+  - 공유 노트 폴더에 인수 노트를 쓴다.
