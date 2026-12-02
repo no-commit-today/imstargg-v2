@@ -27,6 +27,15 @@
   - 그림이 없으면 플레이어는 이름 첫 글자, 클럽은 고정 클럽 그림이다. 미리보기는 `shield` 아이콘으로 자리를 표시한다.
 - 셋을 나란히 둘 때는 `<span class="isg-avatar-group">` 으로 묶고, 옆에 이름을 쉼표로 이어 쓴다.
 
+## 핀
+
+- 행에 덧붙는 브롤러 묶음은 초상 대신 핀이다: 브롤러 표의 상대하기 어려운 브롤러, 이벤트 상세의 함께하면 좋은 브롤러, 전투 행의 팀원·상대·밴.
+- 행이나 화면의 주인 브롤러(표 행, 상세 머리, 조합의 짝, 랭킹·검색 결과)는 초상이다.
+- 마크업은 `<span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" alt="불"></span>` 다. 크기는 `avatar-24`(묶음)와 `avatar-36`(수식어 없음) 둘이다. `data-rarity` 는 달지 않는다.
+- 바탕과 모서리가 없고, 그림은 칸 안에 비율 그대로(contain) 든다.
+- 그림이 없으면 `img` 대신 `<span class="isg-avatar__initial" aria-hidden="true">불</span>` 을 넣고 루트에 `role="img" aria-label="불"` 을 단다. `line` 원 테두리 안에 첫 글자(`ink-2`)가 보인다. 그림이 빠졌는지는 `:has(> .isg-avatar__img)` 로 가린다.
+- 셋을 나란히 둘 때도 `isg-avatar-group` 이다.
+
 ## 규칙
 
 - 크기는 `avatar-24`(묶음·검색 결과), `avatar-36`(표 행), `avatar-64`(상세 머리) 셋이다. 모서리는 각각 `radius-4`·`radius-6`·`radius-8` 이다.
