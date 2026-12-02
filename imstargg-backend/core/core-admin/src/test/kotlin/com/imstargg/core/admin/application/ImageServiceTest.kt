@@ -185,6 +185,30 @@ class ImageServiceTest
             assertThat(result.unregisteredBrawlStarsIds).containsExactly(8000001L, 8000003L)
         }
 
+        @Test
+        fun `브롤러 핀의 미등록은 삭제 표시된 브롤러를 포함한 전체 브롤러에서 등록된 것을 뺀 것이다`() {
+            targets.brawler(16000000L)
+            targets.brawler(16000001L)
+            targets.brawler(16000002L, deleted = true)
+            register(BrawlStarsImageType.BRAWLER_PIN, 16000001L)
+            register(BrawlStarsImageType.BRAWLER_PORTRAIT, 16000000L)
+
+            val result = sut.findUnregistered(BrawlStarsImageType.BRAWLER_PIN)
+
+            assertThat(result.targetCount).isEqualTo(3)
+            assertThat(result.registeredCount).isEqualTo(1)
+            assertThat(result.unregisteredBrawlStarsIds).containsExactly(16000000L, 16000002L)
+        }
+
+        @Test
+        fun `브롤러 핀을 올리면 brawler pin 키로 저장하고 행을 만든다`() {
+            sut.updateImage(BrawlStarsImageType.BRAWLER_PIN, 16000094L, image("webp"))
+
+            verify(exactly = 1) { imageStorageService.upload("brawler/pin/16000094.webp", any(), "image/webp") }
+            val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.BRAWLER_PIN, 16000094L)
+            assertThat(row?.storedName).isEqualTo("brawler/pin/16000094.webp")
+        }
+
         private fun register(
             type: BrawlStarsImageType,
             brawlStarsId: Long,
