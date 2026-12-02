@@ -29,6 +29,24 @@ class BrawlStarsImageEntityTest {
     }
 
     @Test
+    fun `브롤러 핀의 키는 brawler pin 아래에 브롤러 id 와 확장자로 만든다`() {
+        assertThat(
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.BRAWLER_PIN,
+                brawlStarsId = 16000094L,
+                ext = "webp",
+            ),
+        ).isEqualTo("brawler/pin/16000094.webp")
+        assertThat(
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.BRAWLER_PIN,
+                brawlStarsId = 16000074L,
+                ext = "png",
+            ),
+        ).isEqualTo("brawler/pin/16000074.png")
+    }
+
+    @Test
     fun `기존 유형의 키는 그대로다`() {
         val storedName =
             BrawlStarsImageEntity.storedName(
