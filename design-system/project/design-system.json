@@ -56,8 +56,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-02T08:11:21Z",
+  "at": "2026-12-03T01:40:26Z",
   "via": "Claude Code",
-  "note": "사람 결정: 게임 모드 색(mode-*·on-mode-* 9개 + mode-other), ModeLabel(띠·작은 칸), 이벤트 카드 맨 위 모드 띠"
+  "note": "사람 결정: 행에 덧붙는 브롤러 묶음용 핀 모양(BrawlerAvatar isg-avatar--pin)"
  }
 }
