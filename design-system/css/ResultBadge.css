@@ -1,0 +1,22 @@
+.isg-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 48px;
+  height: 24px;
+  padding: 0 var(--space-8);
+  border: 1px solid transparent;
+  border-radius: var(--radius-6);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.isg-result--win { background: var(--win-bg); color: var(--win-ink); }
+.isg-result--loss { background: var(--loss-bg); color: var(--loss-ink); }
+.isg-result--draw { border: 1px dashed var(--draw-line); color: var(--ink-2); }
+/* 순위형: 결과 수식어가 없으면 중립 테두리 */
+.isg-result--rank { min-width: 36px; border-color: var(--line-control); color: var(--ink); }
+.isg-result--rank.isg-result--win { border-color: transparent; color: var(--win-ink); }
+.isg-result--rank.isg-result--loss { border-color: transparent; color: var(--loss-ink); }

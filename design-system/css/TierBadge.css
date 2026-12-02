@@ -1,0 +1,18 @@
+.isg-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-6);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+}
+.isg-tier--s { background: var(--tier-s-bg); color: var(--tier-s-ink); }
+.isg-tier--a { background: var(--tier-a-bg); color: var(--tier-a-ink); }
+.isg-tier--b { background: var(--tier-b-bg); color: var(--tier-b-ink); }
+.isg-tier--c { background: var(--tier-c-bg); color: var(--tier-c-ink); }
+.isg-tier--d { border: 1px dashed var(--tier-d-line); color: var(--tier-d-ink); }
+.isg-tier--sm { width: 20px; height: 20px; border-radius: var(--radius-4); font-size: 12px; }

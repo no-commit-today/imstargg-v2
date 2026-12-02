@@ -1,0 +1,59 @@
+<!-- @dsCard group="기초" height=800 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select</title>
+<style>
+  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-8); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-room-long { min-height: 440px; }
+  .pv-room-short { min-height: 160px; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">닫힘</p>
+    <div class="pv-row">
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">트로피 1,000+</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">역할 </span><span class="isg-select__value">전체 역할</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+  </section>
+  <section class="pv-room-long">
+    <p class="pv-label">열림</p>
+    <div class="pv-row">
+      <div class="isg-select-wrap">
+        <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="tier-list" aria-activedescendant="tier-2"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">트로피 1,000+</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="isg-menu isg-float" role="listbox" id="tier-list" aria-label="티어 구간">
+          <li class="isg-menu__opt" role="option" id="tier-1" aria-selected="true"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>트로피 1,000+</li>
+          <li class="isg-menu__opt" role="option" id="tier-2" aria-selected="false" data-active><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>트로피 1,500+</li>
+          <li class="isg-menu__opt" role="option" id="tier-3" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>트로피 2,000+</li>
+          <li class="isg-menu__opt" role="option" id="tier-4" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>트로피 2,500+</li>
+          <li class="isg-menu__opt" role="option" id="tier-5" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>트로피 3,000+</li>
+          <li class="isg-menu__opt" role="option" id="tier-6" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>신화+</li>
+          <li class="isg-menu__opt" role="option" id="tier-7" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>전설+</li>
+          <li class="isg-menu__opt" role="option" id="tier-8" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>마스터+</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="pv-room-short">
+    <p class="pv-label">열림 · 오른쪽 끝</p>
+    <div class="pv-row">
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">트로피 1,000+</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="isg-select-wrap" data-align="end">
+        <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="patch-list"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="isg-menu isg-float" role="listbox" id="patch-list" aria-label="패치">
+          <li class="isg-menu__opt" role="option" aria-selected="true"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>11월 11일 패치</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>11월 3일 패치</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

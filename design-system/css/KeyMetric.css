@@ -1,0 +1,20 @@
+.isg-kpi {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--p1-bg);
+}
+.isg-kpi__label { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink-2); }
+.isg-kpi__value { margin: 0; font-size: 24px; line-height: 28px; font-weight: 700; color: var(--p1-ink); }
+.isg-kpi__sub { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+/* 1024 이상(breakpoint-desktop): 큰 숫자 metric-lg, 안쪽 space-20 */
+@media (min-width: 1024px) {
+  .isg-kpi:not([data-shape="mobile"]) { padding: var(--space-20); }
+  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__value { font-size: 32px; line-height: 36px; }
+}
+.isg-kpi[data-shape="desktop"] { padding: var(--space-20); }
+.isg-kpi[data-shape="desktop"] .isg-kpi__value { font-size: 32px; line-height: 36px; }
+.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }

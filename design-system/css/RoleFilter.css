@@ -1,0 +1,46 @@
+.isg-roles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+/* 1024 이상(breakpoint-desktop)은 8칸 한 줄 */
+@media (min-width: 1024px) {
+  .isg-roles:not([data-shape="mobile"]) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+.isg-roles[data-shape="desktop"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+
+.isg-roles__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.isg-roles__cell:hover { background: var(--surface-hover); }
+.isg-roles__icon { width: 24px; height: 24px; margin-bottom: var(--space-2); }
+.isg-roles__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.isg-roles__wr { font-size: 16px; line-height: 20px; font-weight: 700; }
+.isg-roles__n { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.isg-roles__cell[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.isg-roles__cell[aria-checked="true"] .isg-roles__name,
+.isg-roles__cell[aria-checked="true"] .isg-roles__n { color: var(--on-ink); }

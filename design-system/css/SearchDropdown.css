@@ -1,0 +1,39 @@
+.isg-searchdrop { width: 100%; max-width: 480px; max-height: 70vh; overflow-y: auto; padding: var(--space-6) 0; }
+.isg-searchdrop__group + .isg-searchdrop__group { border-top: 1px solid var(--line); margin-top: var(--space-6); padding-top: var(--space-6); }
+.isg-searchdrop__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--space-4) 0 var(--space-16);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.isg-searchdrop__title-h { margin: 0; font: inherit; }
+.isg-searchdrop__count { margin-left: var(--space-4); font-weight: 400; color: var(--ink-3); }
+.isg-searchdrop__list { margin: 0; padding: 0; list-style: none; }
+.isg-searchdrop__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+  padding: var(--space-6) var(--space-16);
+  color: var(--ink);
+  text-decoration: none;
+}
+.isg-searchdrop__row:hover,
+.isg-searchdrop__row[data-active] { background: var(--surface-hover); }
+/* 입력에 포커스가 남은 채 화살표로 고른 줄: Enter 가 열 대상 */
+.isg-searchdrop__row[data-active] { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.isg-searchdrop__row:focus-visible { outline-offset: -2px; }
+.isg-searchdrop__main { display: grid; flex: 1 1 auto; min-width: 0; }
+.isg-searchdrop__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-searchdrop__title mark { background: none; color: inherit; font-weight: 700; }
+.isg-searchdrop__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+.isg-searchdrop__end { display: flex; flex: none; align-items: center; gap: var(--space-8); font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.isg-searchdrop__end .isg-icon { width: 16px; height: 16px; color: var(--ink-3); }
+.isg-searchdrop__go { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--ink); }
+.isg-searchdrop__empty { margin: 0; padding: var(--space-8) var(--space-16) var(--space-12); font-size: 13px; line-height: 18px; color: var(--ink-3); }

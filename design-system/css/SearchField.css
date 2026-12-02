@@ -1,0 +1,48 @@
+.isg-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 0 0 var(--space-12);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-8);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+}
+.isg-search:has(.isg-search__input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.isg-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px 미만이면 iOS 가 입력할 때 화면을 확대한다 */
+  outline: none;
+  appearance: none;
+}
+.isg-search__input::placeholder { color: var(--ink-3); opacity: 1; }
+.isg-search__input::-webkit-search-cancel-button { display: none; }
+.isg-search__clear {
+  flex: none;
+  width: var(--control-h);
+  height: calc(var(--control-h) - 2px);
+  border-radius: 0 calc(var(--radius-8) - 1px) calc(var(--radius-8) - 1px) 0;
+}
+.isg-search__input:placeholder-shown ~ .isg-search__clear { display: none; }
+
+/* 헤더 띠 위 */
+.isg-search--onheader {
+  background: var(--header-field);
+  border-color: var(--header-line);
+  color: var(--header-ink-2);
+}
+.isg-search--onheader .isg-search__input { color: var(--header-ink); }
+.isg-search--onheader .isg-search__input::placeholder { color: var(--header-ink-2); }
+.isg-search--onheader:has(.isg-search__input:focus-visible) { outline-color: var(--focus-ring-inverse); }
+.isg-search--onheader .isg-search__clear { color: var(--header-ink-2); }
+.isg-search--onheader .isg-search__clear:hover { background: var(--header-bg); color: var(--header-ink); }
+.isg-search--onheader :focus-visible { outline-color: var(--focus-ring-inverse); }

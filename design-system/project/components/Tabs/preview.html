@@ -1,0 +1,32 @@
+<!-- @dsCard group="기초" height=170 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs</title>
+<style>
+  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">플레이어</p>
+    <nav class="isg-tabs" aria-label="플레이어 화면">
+      <a class="isg-tabs__tab" href="#battles" aria-current="page">배틀</a>
+      <a class="isg-tabs__tab" href="#brawlers">브롤러 <span class="isg-tabs__count">107/108</span></a>
+    </nav>
+  </section>
+  <section>
+    <p class="pv-label">랭킹</p>
+    <nav class="isg-tabs" aria-label="랭킹 종류">
+      <a class="isg-tabs__tab" href="#players">플레이어</a>
+      <a class="isg-tabs__tab" href="#clubs" aria-current="page">클럽</a>
+      <a class="isg-tabs__tab" href="#brawlers">브롤러별</a>
+    </nav>
+  </section>
+</div>
+</body>
+</html>

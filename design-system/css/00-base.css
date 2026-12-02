@@ -1,0 +1,37 @@
+/* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
+html {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body { margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 포커스: 2px 실선을 2px 띄워 두른다. 헤더 띠 위는 각 컴포넌트가 focus-ring-inverse 로 바꾼다. */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* 아이콘: lucide 20px, 선 2px, 글자색을 따른다 */
+.isg-icon { width: 20px; height: 20px; flex: none; stroke: currentColor; }
+.isg-icon--sm { width: 16px; height: 16px; }
+
+/* 떠 있는 면: 드롭다운·셀렉트 목록·정보 창 */
+.isg-float {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  box-shadow: var(--shadow-float);
+}
+
+.isg-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.isg-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+@keyframes isg-spin { to { transform: rotate(360deg); } }

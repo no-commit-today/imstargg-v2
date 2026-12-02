@@ -1,0 +1,27 @@
+<!-- @dsCard group="데이터 표시" height=330 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyMetric</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-mobile { max-width: 390px; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section class="pv-mobile">
+    <p class="pv-label">모바일 · metric-md</p>
+    <div class="isg-kpi-group"><div class="isg-kpi" data-shape="mobile"><p class="isg-kpi__label">콜트 승률</p><p class="isg-kpi__value">55.8%</p><p class="isg-kpi__sub">120,640전투</p></div><div class="isg-kpi" data-shape="mobile"><p class="isg-kpi__label">최근 25전투 승률</p><p class="isg-kpi__value">60%</p><p class="isg-kpi__sub">15승 10패</p></div></div>
+  </section>
+  <section>
+    <p class="pv-label">데스크탑 · metric-lg</p>
+    <div class="isg-kpi-group"><div class="isg-kpi" data-shape="desktop"><p class="isg-kpi__label">콜트 승률</p><p class="isg-kpi__value">55.8%</p><p class="isg-kpi__sub">120,640전투</p></div><div class="isg-kpi" data-shape="desktop"><p class="isg-kpi__label">최근 25전투 승률</p><p class="isg-kpi__value">60%</p><p class="isg-kpi__sub">15승 10패</p></div></div>
+  </section>
+</div>
+</body>
+</html>

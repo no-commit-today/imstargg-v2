@@ -1,0 +1,52 @@
+/* 모드 색은 data-mode 로 고른다. 색을 정하지 않은 모드는 mode-other */
+.isg-mode { --mode-bg: var(--mode-other); --mode-fg: var(--on-mode-other); }
+.isg-mode[data-mode="gem-grab"] { --mode-bg: var(--mode-gem-grab); --mode-fg: var(--on-mode-gem-grab); }
+.isg-mode[data-mode="heist"] { --mode-bg: var(--mode-heist); --mode-fg: var(--on-mode-heist); }
+.isg-mode[data-mode="bounty"] { --mode-bg: var(--mode-bounty); --mode-fg: var(--on-mode-bounty); }
+.isg-mode[data-mode="brawl-ball"] { --mode-bg: var(--mode-brawl-ball); --mode-fg: var(--on-mode-brawl-ball); }
+.isg-mode[data-mode="showdown"] { --mode-bg: var(--mode-showdown); --mode-fg: var(--on-mode-showdown); }
+.isg-mode[data-mode="hot-zone"] { --mode-bg: var(--mode-hot-zone); --mode-fg: var(--on-mode-hot-zone); }
+.isg-mode[data-mode="knockout"] { --mode-bg: var(--mode-knockout); --mode-fg: var(--on-mode-knockout); }
+.isg-mode[data-mode="brawl-hockey"] { --mode-bg: var(--mode-brawl-hockey); --mode-fg: var(--on-mode-brawl-hockey); }
+.isg-mode[data-mode="clean-out"] { --mode-bg: var(--mode-clean-out); --mode-fg: var(--on-mode-clean-out); }
+
+/* 띠: 모드 색 위에 모드 그림과 이름. 이벤트 카드 위, 이벤트 상세 머리 */
+.isg-mode--band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  min-height: 32px;
+  padding: var(--space-6) var(--space-12) var(--space-6) var(--space-8);
+  background: var(--mode-bg);
+  color: var(--mode-fg);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.isg-mode--band > img { flex: none; width: 20px; height: 20px; }
+.isg-mode--band > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 작은 칸: 모드 색 칸 안에 모드 그림, 이름은 면 위 글자. 표·목록 행 */
+.isg-mode--tile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+.isg-mode--tile > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-mode__tile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-6);
+  background: var(--mode-bg);
+}
+.isg-mode__tile > img { width: 18px; height: 18px; }

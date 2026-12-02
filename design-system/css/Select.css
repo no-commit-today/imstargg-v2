@@ -1,0 +1,54 @@
+.isg-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-12) 0 var(--space-16);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.isg-select:hover { background: var(--surface-hover); }
+.isg-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-select .isg-icon { color: var(--ink-2); transition: transform 0.15s; }
+.isg-select[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
+
+/* 트리거와 목록을 묶는 틀: 목록은 트리거 바로 아래에 뜬다 */
+.isg-select-wrap { position: relative; display: inline-flex; max-width: 100%; }
+.isg-select-wrap > .isg-menu { position: absolute; top: calc(100% + var(--space-4)); left: 0; z-index: 10; }
+/* 왼쪽에 맞추면 내용 오른쪽 끝을 넘을 때: 트리거 오른쪽 끝에 맞춘다 */
+.isg-select-wrap[data-align="end"] > .isg-menu { left: auto; right: 0; }
+
+/* 열린 목록: isg-float 와 함께 쓴다 */
+.isg-menu {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-6);
+  min-width: max(200px, 100%);
+  max-height: 360px;
+  overflow-y: auto;
+}
+.isg-menu__opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-h);
+  padding: 0 var(--space-12) 0 var(--space-8);
+  border-radius: var(--radius-6);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.isg-menu__opt:hover,
+.isg-menu__opt[data-active] { background: var(--surface-hover); }
+/* aria-activedescendant 로 고른 줄: 포커스가 트리거에 남으므로 링으로 위치를 보인다 */
+.isg-menu__opt[data-active] { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.isg-menu__opt .isg-icon { visibility: hidden; }
+.isg-menu__opt[aria-selected="true"] { font-weight: 600; }
+.isg-menu__opt[aria-selected="true"] .isg-icon { visibility: visible; }

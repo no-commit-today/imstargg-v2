@@ -1,0 +1,21 @@
+.isg-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+}
+.isg-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: 52px;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+}
+.isg-card__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.isg-card__body { padding: 0 var(--space-16) var(--space-16); }
+.isg-card--fold > summary { list-style: none; cursor: pointer; border-radius: calc(var(--radius-12) - 1px); }
+.isg-card--fold > summary::-webkit-details-marker { display: none; }
+.isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform 0.15s; }
+.isg-card--fold[open] > summary .isg-icon { transform: rotate(180deg); }
+.isg-card--fold > summary:hover { background: var(--surface-hover); }

@@ -1,0 +1,122 @@
+.isg-table-wrap {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+}
+.isg-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.isg-table th {
+  height: var(--control-h);
+  padding: 0 var(--space-8);
+  background: var(--surface-sunken);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.isg-table td {
+  height: var(--row-h-mobile);
+  padding: 0 var(--space-8);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.isg-table tbody tr:last-child td { border-bottom: 0; }
+.isg-table th:first-child, .isg-table td:first-child { padding-left: var(--space-12); }
+.isg-table th:last-child, .isg-table td:last-child { padding-right: var(--space-12); }
+.isg-table .isg-num { text-align: right; white-space: nowrap; }
+.isg-col-rank { width: 44px; }
+.isg-col-tier { width: 52px; }
+.isg-col-num { width: 72px; }
+.isg-col-count { width: 96px; }
+.isg-col-wide { width: 96px; }
+.isg-table__rank { color: var(--ink-2); }
+
+/* 정렬 머리 */
+.isg-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.isg-table__sort:focus-visible { outline-offset: -2px; }
+.isg-table__sort .isg-icon { visibility: hidden; }
+.isg-table th[aria-sort] { color: var(--ink); }
+.isg-table th[aria-sort] .isg-table__sort .isg-icon { visibility: visible; }
+.isg-table th[aria-sort="ascending"] .isg-table__sort .isg-icon { transform: rotate(180deg); }
+.isg-table th.isg-num .isg-table__sort { flex-direction: row-reverse; }
+
+/* 이름 칸: 얼굴 + 이름 + 작은 줄. 링크(데스크탑)·펼침 버튼(모바일)은 행 전체를 덮는 겹이다 */
+.isg-table__row { position: relative; }
+.isg-table__row:hover td { background: var(--surface-hover); }
+.isg-table__who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.isg-table__link,
+.isg-table__expand {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.isg-table__link:focus-visible,
+.isg-table__expand:focus-visible { outline-offset: -2px; }
+.isg-table__name { display: grid; min-width: 0; }
+.isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+.isg-table__strong { font-size: 16px; line-height: 20px; font-weight: 700; }
+
+/* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
+.isg-table__row[data-dim] td,
+.isg-table__row[data-dim] .isg-table__sub { color: var(--ink-3); }
+.isg-table__empty { color: var(--ink-3); }
+
+/* 바쁨: 새 응답 전까지 앞 표를 흐리게 */
+.isg-table[aria-busy="true"] tbody { opacity: 0.5; }
+
+/* 모바일 펼침 행 */
+.isg-table__detail td { height: auto; padding: var(--space-4) var(--space-12) var(--space-16); background: var(--surface); }
+.isg-table__row:has(.isg-table__expand[aria-expanded="true"]) td { border-bottom-color: transparent; }
+.isg-table__more { position: relative; z-index: 1; }
+.isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0 0 var(--space-8); }
+.isg-table__dl dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); }
+.isg-table__dl dd { margin: 0; font-weight: 600; }
+
+/* 모바일 모양: 넓은 열·링크 숨김, 펼침 버튼 보임 */
+.isg-table .isg-col-wide { display: none; }
+.isg-table__link { display: none; }
+/* 1024 이상(breakpoint-desktop): 행 전체 링크, 넓은 열 보임, 펼침 없음 */
+@media (min-width: 1024px) {
+  .isg-table:not([data-shape="mobile"]) .isg-col-wide { display: table-cell; }
+  .isg-table:not([data-shape="mobile"]) td { height: var(--row-h-desktop); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__link { display: block; }
+  .isg-table:not([data-shape="mobile"]) .isg-table__expand,
+  .isg-table:not([data-shape="mobile"]) .isg-table__detail,
+  .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
+}
+.isg-table[data-shape="desktop"] .isg-col-wide { display: table-cell; }
+.isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
+.isg-table[data-shape="desktop"] .isg-table__link { display: block; }
+.isg-table[data-shape="desktop"] .isg-table__expand,
+.isg-table[data-shape="desktop"] .isg-table__detail,
+.isg-table[data-shape="desktop"] .isg-table__sub-mobile { display: none; }
+/* 모든 폭에서 행 전체 링크: 숨는 열이 없는 표(랭킹, 클럽 멤버) */
+.isg-table--rowlink .isg-table__link { display: block; }
+.isg-table--rowlink .isg-table__expand,
+.isg-table--rowlink .isg-table__detail { display: none; }

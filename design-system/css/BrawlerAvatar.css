@@ -1,0 +1,83 @@
+.isg-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  width: var(--avatar-36);
+  height: var(--avatar-36);
+  border-radius: var(--radius-6);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 700;
+}
+.isg-avatar--24 { width: var(--avatar-24); height: var(--avatar-24); border-radius: var(--radius-4); font-size: 12px; }
+.isg-avatar--64 { width: var(--avatar-64); height: var(--avatar-64); border-radius: var(--radius-8); font-size: 24px; }
+.isg-avatar__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.isg-avatar__initial { position: relative; }
+.isg-avatar[data-rarity="starting"] { background: var(--rarity-starting); color: var(--on-rarity-starting); }
+.isg-avatar[data-rarity="rare"] { background: var(--rarity-rare); color: var(--on-rarity-rare); }
+.isg-avatar[data-rarity="super-rare"] { background: var(--rarity-super-rare); color: var(--on-rarity-super-rare); }
+.isg-avatar[data-rarity="epic"] { background: var(--rarity-epic); color: var(--on-rarity-epic); }
+.isg-avatar[data-rarity="mythic"] { background: var(--rarity-mythic); color: var(--on-rarity-mythic); }
+.isg-avatar[data-rarity="legendary"] { background: var(--rarity-legendary); color: var(--on-rarity-legendary); }
+.isg-avatar[data-rarity="ultra"] { background: var(--rarity-ultra-00); color: var(--on-rarity-ultra); }
+.isg-avatar > .isg-ultra { position: absolute; inset: 0; }
+.isg-avatar[data-rarity="ultra"] .isg-avatar__initial {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--rarity-ultra-00);
+}
+/* 플레이어 아이콘 · 클럽 배지 자리 */
+.isg-avatar--neutral { background: var(--surface-sunken); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.isg-avatar-group { display: inline-flex; gap: var(--space-2); }
+
+/* 울트라 전설: 칸마다 색이 바뀌는 물결. 칸 <i style="--c:열;--r:행"> 은 소비하는 쪽이 반복해 넣는다.
+   오른쪽 칸은 0.1초 늦고 아래 칸은 0.1초 빠르다. background-color 만 움직인다. */
+.isg-ultra {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  grid-template-rows: repeat(var(--rows, 3), 1fr);
+  overflow: hidden;
+}
+.isg-ultra > i {
+  display: block;
+  background-color: var(--rarity-ultra-00);
+  animation: isg-ultra 2s linear infinite;
+  animation-delay: calc(-0.7s - (var(--r) - var(--c)) * 0.1s);
+}
+@keyframes isg-ultra {
+  0% { background-color: var(--rarity-ultra-00); }
+  5% { background-color: var(--rarity-ultra-01); }
+  10% { background-color: var(--rarity-ultra-02); }
+  12.5% { background-color: var(--rarity-ultra-03); }
+  15% { background-color: var(--rarity-ultra-04); }
+  17.5% { background-color: var(--rarity-ultra-05); }
+  20% { background-color: var(--rarity-ultra-06); }
+  22.5% { background-color: var(--rarity-ultra-07); }
+  25% { background-color: var(--rarity-ultra-08); }
+  27.5% { background-color: var(--rarity-ultra-09); }
+  31% { background-color: var(--rarity-ultra-10); }
+  35% { background-color: var(--rarity-ultra-11); }
+  39% { background-color: var(--rarity-ultra-10); }
+  42.5% { background-color: var(--rarity-ultra-09); }
+  45% { background-color: var(--rarity-ultra-08); }
+  47.5% { background-color: var(--rarity-ultra-07); }
+  50% { background-color: var(--rarity-ultra-06); }
+  52.5% { background-color: var(--rarity-ultra-05); }
+  55% { background-color: var(--rarity-ultra-04); }
+  57.5% { background-color: var(--rarity-ultra-03); }
+  60% { background-color: var(--rarity-ultra-02); }
+  63% { background-color: var(--rarity-ultra-01); }
+  67.5% { background-color: var(--rarity-ultra-00); }
+  100% { background-color: var(--rarity-ultra-00); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isg-ultra > i { animation-play-state: paused; }
+}

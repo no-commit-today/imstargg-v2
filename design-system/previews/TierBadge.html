@@ -1,0 +1,39 @@
+<!-- @dsCard group="데이터 표시" height=170 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TierBadge</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-tier { display: inline-flex; align-items: center; gap: var(--space-8); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">S–D</p>
+    <div class="pv-row">
+      <span class="pv-tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span>콜트</span>
+      <span class="pv-tier"><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span>파이퍼</span>
+      <span class="pv-tier"><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span>맨디</span>
+      <span class="pv-tier"><span class="isg-tier isg-tier--c" role="img" aria-label="티어 C">C</span>모티스</span>
+      <span class="pv-tier"><span class="isg-tier isg-tier--d" role="img" aria-label="티어 D">D</span>비비</span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">작게 · 검색 결과 안</p>
+    <div class="pv-row">
+      <span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span>
+      <span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span>
+      <span class="isg-tier isg-tier--b isg-tier--sm" role="img" aria-label="티어 B">B</span>
+      <span class="isg-tier isg-tier--c isg-tier--sm" role="img" aria-label="티어 C">C</span>
+      <span class="isg-tier isg-tier--d isg-tier--sm" role="img" aria-label="티어 D">D</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

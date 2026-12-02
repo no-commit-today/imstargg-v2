@@ -1,0 +1,29 @@
+<!-- @dsCard group="데이터 표시" height=150 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResultBadge</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">결과형 · 순위형</p>
+    <div class="pv-row">
+      <span class="isg-result isg-result--win">승리</span>
+      <span class="isg-result isg-result--loss">패배</span>
+      <span class="isg-result isg-result--draw">무승부</span>
+      <span class="isg-result isg-result--rank isg-result--win">#1</span>
+      <span class="isg-result isg-result--rank">#2</span>
+      <span class="isg-result isg-result--rank isg-result--loss">#8</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

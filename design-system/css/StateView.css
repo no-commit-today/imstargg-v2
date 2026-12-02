@@ -1,0 +1,14 @@
+.isg-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-12);
+  padding: var(--space-40) var(--space-16);
+  text-align: center;
+}
+.isg-state > .isg-icon { width: 24px; height: 24px; color: var(--ink-3); }
+.isg-state[data-kind="error"] > .isg-icon { color: var(--down); }
+.isg-state__msg { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
+
+/* 불러오는 중: 움직이지 않는 덩어리 */
+.isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--surface-hover); }
+.isg-skeleton--avatar { width: var(--avatar-36); height: var(--avatar-36); border-radius: var(--radius-6); }

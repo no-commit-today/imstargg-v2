@@ -1,0 +1,6 @@
+{
+  "logo.webp": {"name": "logo.webp", "blob": "cbe632254bff92e1f0b13d4d7c71c81b", "size": 39916, "type": "image/webp"},
+  "logo-full.webp": {"name": "logo-full.webp", "blob": "f9ca8911bb4c3b556111b36614b8c362", "size": 110850, "type": "image/webp"},
+  "imstargg-logo.png": {"name": "imstargg-logo.png", "blob": "89c585045e10db165fc7374485c32df0", "size": 187893, "type": "image/png"},
+  "imstargg-favicon.svg": {"name": "imstargg-favicon.svg", "blob": "cdac10a1cbac8d80dfe881f349d84412", "size": 4338, "type": "image/svg+xml"}
+}

@@ -1,0 +1,55 @@
+.isg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  height: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0 var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.isg-btn--primary { background: var(--ink); color: var(--on-ink); }
+.isg-btn--primary:hover { background: var(--ink-2); }
+.isg-btn--secondary { background: var(--surface); border-color: var(--line-control); }
+.isg-btn--secondary:hover,
+.isg-btn--text:hover,
+.isg-btn--icon:hover { background: var(--surface-hover); }
+.isg-btn--text { padding: 0 var(--space-12); color: var(--ink-2); }
+.isg-btn--text:hover { color: var(--ink); }
+.isg-btn--icon { width: var(--control-h); padding: 0; color: var(--ink-2); }
+.isg-btn--icon:hover { color: var(--ink); }
+.isg-btn--icon[aria-pressed="true"] { color: var(--ink); }
+.isg-btn--icon[aria-pressed="true"] .isg-icon { fill: currentColor; }
+
+/* 데스크탑(1024 이상)의 조밀한 곳만 */
+.isg-btn--dense {
+  height: var(--control-h-dense);
+  min-width: var(--control-h-dense);
+  padding: 0 var(--space-12);
+  font-size: 13px;
+  line-height: 18px;
+}
+.isg-btn--icon.isg-btn--dense { width: var(--control-h-dense); padding: 0; }
+
+.isg-btn[disabled] {
+  cursor: not-allowed;
+  background: var(--surface-hover);
+  border-color: transparent;
+  color: var(--ink-3);
+}
+.isg-btn[aria-busy="true"] { cursor: progress; }
+.isg-btn[aria-busy="true"] .isg-icon { animation: isg-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .isg-btn[aria-busy="true"] .isg-icon { animation: none; }
+}

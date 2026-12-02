@@ -1,0 +1,45 @@
+.isg-header { background: var(--header-bg); color: var(--header-ink); }
+.isg-header :focus-visible { outline-color: var(--focus-ring-inverse); }
+.isg-header__bar { display: flex; align-items: center; gap: var(--space-4); height: 56px; margin: 0 auto; padding: 0 var(--space-4) 0 var(--space-16); }
+.isg-header__logo { display: inline-flex; align-items: center; min-height: var(--touch-min); }
+.isg-header__logo > img { display: block; width: auto; height: 24px; }
+.isg-header__spacer { flex: 1 1 auto; }
+.isg-header .isg-btn--icon { color: var(--header-ink-2); }
+.isg-header .isg-btn--icon:hover { background: var(--header-field); color: var(--header-ink); }
+.isg-header__title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; font-weight: 600; }
+.isg-header--sub .isg-header__bar { padding-left: var(--space-4); }
+
+/* 데스크탑 막대 */
+.isg-header__desktop { display: none; gap: var(--space-24); height: 64px; max-width: var(--content-max); padding: 0 var(--gutter-desktop); }
+.isg-header__nav { display: flex; align-self: stretch; gap: var(--space-4); }
+.isg-header__nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-12);
+  color: var(--header-ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.isg-header__nav-link:focus-visible { outline-offset: -2px; }
+.isg-header__nav-link:hover,
+.isg-header__nav-link[aria-current="page"] { color: var(--header-ink); }
+.isg-header__nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--header-ink);
+}
+.isg-header__search { flex: 1 1 auto; max-width: 400px; margin-left: auto; }
+.isg-header__me { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--touch-min); color: var(--header-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+/* 1024 이상(breakpoint-desktop): 데스크탑 막대 */
+@media (min-width: 1024px) {
+  .isg-header:not([data-shape="mobile"]) .isg-header__desktop { display: flex; }
+  .isg-header:not([data-shape="mobile"]) .isg-header__mobile { display: none; }
+}
+.isg-header[data-shape="desktop"] .isg-header__desktop { display: flex; }
+.isg-header[data-shape="desktop"] .isg-header__mobile { display: none; }

@@ -1,0 +1,20 @@
+.isg-chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.isg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--control-h);
+  max-width: 100%;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.isg-chip:hover { background: var(--surface-hover); color: var(--ink); }
+.isg-chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }

@@ -1,0 +1,24 @@
+<!-- @dsCard group="화면 부품" height=140 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BottomTabBar</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-mobile { max-width: 390px; }
+  .pv-static { position: static; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section class="pv-mobile">
+    <p class="pv-label">모바일 하단 탭 바 · 홈 선택</p>
+    <nav class="isg-tabbar pv-static" aria-label="주 메뉴" data-shape="mobile" data-only="mobile"><a class="isg-tabbar__item" href="#home" aria-current="page"><svg data-icon="house"></svg>홈</a><a class="isg-tabbar__item" href="#brawlers"><svg data-icon="chart-column"></svg>브롤러</a><a class="isg-tabbar__item" href="#events"><svg data-icon="calendar-days"></svg>이벤트</a><a class="isg-tabbar__item" href="#ranking"><svg data-icon="trophy"></svg>랭킹</a><a class="isg-tabbar__item" href="#me"><svg data-icon="user"></svg>내 전적</a></nav>
+  </section>
+</div>
+</body>
+</html>
