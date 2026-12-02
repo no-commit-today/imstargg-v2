@@ -28,6 +28,7 @@ class StoredNameTest(unittest.TestCase):
             ("eventMap", 15001048, "png"): "event/map/15001048.png",
             ("playerIcon", 28000000, "png"): "player/icon/28000000.png",
             ("clubBadge", 8000000, "png"): "club/badge/8000000.png",
+            ("brawlerPin", 16000094, "webp"): "brawler/pin/16000094.webp",
         }
         for (kind, brawl_stars_id, extension), expected in cases.items():
             self.assertEqual(asset.stored_name(kind, brawl_stars_id, extension), expected)
@@ -74,6 +75,12 @@ class BrawlifyUrlTest(unittest.TestCase):
             "https://cdn.brawlify.com/gadgets/regular/23001498.png",
         )
 
+    def test_brawler_pin_uses_emoji_folder(self):
+        self.assertEqual(
+            asset.brawlify_url("brawlerPin", 16000074),
+            "https://cdn.brawlify.com/brawlers/emoji/16000074.png",
+        )
+
     def test_hyper_charge_has_no_folder(self):
         with self.assertRaises(asset.Failure):
             asset.brawlify_url("hyperCharge", 23001473)
@@ -105,6 +112,15 @@ class LookupBrawlerTest(unittest.TestCase):
             "localization/kr": {},
             "csv_logic/characters": {
                 "0": {"id": 16000000, "Name": "Vince", "Type": "Hero", "TID": "TID_VINCE", "IconExportName": "hero_icon_vince"},
+                "1": {"id": 16000001, "Name": "Geisha", "Type": "Hero", "TID": "TID_KAZE", "IconExportName": "hero_icon_kaze"},
+                "2": {"id": 16000002, "Name": "Newbie", "Type": "Hero", "TID": "TID_NEWBIE", "IconExportName": "hero_icon_newbie"},
+            },
+            "csv_logic/emotes": {
+                "0": {"id": 52000300, "Name": "emoji_vince", "IconExportName": "emoji_vince", "Character": "Vince", "EmoteType": "DEFAULT"},
+                "1": {"id": 52000301, "Name": "emoji_vince_happy", "IconExportName": "emoji_vince_happy", "Character": "Vince", "EmoteType": "HAPPY"},
+                "2": {"id": 52000302, "Name": "emoji_vince_skin", "IconExportName": "emoji_vince_skin", "Character": "Vince", "EmoteType": "DEFAULT", "Skin": "VinceSkin"},
+                "3": {"id": 52000400, "Name": "emoji_kaze_geisha", "IconExportName": "emoji_kaze_geisha", "Character": "Geisha", "EmoteType": "DEFAULT"},
+                "4": {"id": 52000399, "Name": "emoji_kaze_assassin", "IconExportName": "emoji_kaze_assassin", "Character": "Geisha", "EmoteType": "DEFAULT"},
             },
             "csv_logic/cards": {
                 "0": {"id": 23001452, "Name": "vince_gadget", "MetaType": 5, "Target": "Vince"},
@@ -118,6 +134,18 @@ class LookupBrawlerTest(unittest.TestCase):
         ids = {item["kind"]: (item["brawlStarsId"], item["cardId"]) for item in found["items"]}
         self.assertEqual(ids["gadget"], (23001452, 23001452))
         self.assertEqual(ids["buffyGadget"], (16000000, 23009001))
+
+    def test_default_pins_skip_skin_and_emotion_rows(self):
+        found = asset.lookup_brawler(self.game_data(), "16000000")
+        self.assertEqual(found["defaultPins"], ["emoji_vince"])
+
+    def test_brawler_with_two_default_pins_lists_both(self):
+        found = asset.lookup_brawler(self.game_data(), "16000001")
+        self.assertEqual(found["defaultPins"], ["emoji_kaze_assassin", "emoji_kaze_geisha"])
+
+    def test_brawler_without_default_pin_rows_has_empty_list(self):
+        found = asset.lookup_brawler(self.game_data(), "16000002")
+        self.assertEqual(found["defaultPins"], [])
 
 
 class FetchLocalFileTest(unittest.TestCase):
@@ -217,6 +245,10 @@ class KindTest(unittest.TestCase):
     def test_icon_and_badge_have_image_types(self):
         self.assertEqual(asset.KINDS["playerIcon"].image_type, "PLAYER_ICON")
         self.assertEqual(asset.KINDS["clubBadge"].image_type, "CLUB_BADGE")
+
+    def test_brawler_pin_has_image_type_and_no_message_type(self):
+        self.assertEqual(asset.KINDS["brawlerPin"].image_type, "BRAWLER_PIN")
+        self.assertIsNone(asset.KINDS["brawlerPin"].message_type)
 
     def test_club_badge_is_fetched_from_brawlify(self):
         self.assertEqual(

@@ -82,7 +82,7 @@
 스크립트는 화면이 쓰는 검색 주소(`/api/assets/search/324`)를 부른다. 로그인이 필요 없다.
 
 - 브롤러의 것은 `--brawler` 로 거른다. 값은 팬 키트의 표기다(`Vince`, `Thunder Frogs`, `8-Bit`). 틀리면 스크립트가 비슷한 값을 알려 준다.
-- 유형은 `--type` 으로 거른다. 자주 쓰는 값: `Brawler Portraits`, `Gadgets`, `Star Powers`, `Hypercharge`, `Gears`, `Buffies`, `Player Icons`, `Icons & Buttons`.
+- 유형은 `--type` 으로 거른다. 자주 쓰는 값: `Brawler Portraits`, `Gadgets`, `Star Powers`, `Hypercharge`, `Gears`, `Buffies`, `Player Icons`, `Pins`, `Icons & Buttons`.
 - 필터에 걸리지 않으면 `--q` 로 제목을 찾는다. 새로 올라온 파일은 필터 값이 비어 있을 때가 있다.
 - 모드 아이콘과 기어는 브롤러 필터에 걸리지 않는다. 게임 CSV 의 `iconExportName` 에서 앞머리(`event_icon_`, `icon_gear_`)를 뗀 낱말로 `--q` 를 쓴다(`event_icon_hide_seek` → `--q hide_seek`). 안 나오면 영어 이름에서 가장 덜 흔한 낱말로 찾는다. 세 번 찾아 안 나오면 팬 키트에 없다고 본다.
 
@@ -97,6 +97,7 @@
 | 스타파워 | `starpower_vince_1`, `sp_wendy_1`, `icon_sp_thunder frogs_1_1` |
 | 하이퍼차지 | `icon_oc_vince`, `hc_wendy`, `icon_overcharge_thunder frogs_1_1` |
 | 모드 아이콘 | `event_icon_cooking`, `icon_game_mode_dodge_ball`, `icon_hide_seek`, `game_mode_uno_icon` |
+| 기본 핀 | `edgar_pin`, `emoji_vince`, `angelo_default_pin`, `kit_base_pin`, `hank_lilt_pin`, 이름만 `doug` |
 
 - **초상화가 여럿이면** 가로로 긴 것을 고른다. 운영 중인 초상화가 그 비율이다(1280×730 안팎). 정사각형 `FULL` 과 `clean` 은 다른 용도다. 후보를 모두 표에 올리고 고른 이유를 적는다.
 - **모드 아이콘·기어의 후보**는 제목에 게임 아이콘 이름의 낱말이 들어 있으면 그것으로 정한다. 영어 이름의 낱말로만 찾은 후보는 Brawlify 의 같은 id 그림과 견준다(아래 3번의 방법). 견주지 못했으면 id 로 받는 Brawlify 것을 `image` 로 하고, 팬 키트 후보를 "확인 필요"에 적는다.
@@ -104,6 +105,14 @@
   1. 게임 CSV 의 `iconExportName` 끝 번호가 제목의 번호와 같으면 그 id 다(`icon_item_vince_1` ↔ `gadget_vince_1`).
   2. 스타파워는 `iconExportName` 이 없다. id 가 작은 것이 1번이라고 보되 "확인 필요"에 적는다.
   3. 게임 CSV 에 없으면 Brawlify 의 같은 id 이미지(`brawlify gadget <id>`)와 그림을 견준다. 두 그림을 임시 폴더에 받아 열어 본다(팬 키트 것은 `previewUrl`). 확인 전에 받아도 되는 것은 이 미리보기뿐이다. 결과물 폴더에 두지 않고, 견준 뒤 지우고, 받았다고 보고한다. 그림을 볼 수 없으면 견주지 않고 "확인 필요"에 적는다.
+- **기본 핀 고르기** (2026-12-02 사용자 결정 반영)
+  1. `lookup brawler <id>` 의 `defaultPins` 가 기본 핀의 게임 이름이다(게임 CSV `emotes` 에서 `EmoteType` 이 `DEFAULT` 이고 스킨이 없는 행). 팬 키트 제목은 그 이름이나 그 낱말을 담는다(`emoji_lilt` → `hank_lilt_pin`, `emoji_naji`). 내부 이름이 영어 이름과 다른 브롤러가 있다(HANK `lilt`, CHARLIE `charlotte`, SAM `bronson`).
+  2. 감정 접미사(`_happy`, `_sad`, `_gg`, `_angry`, `_thanks`, `_phew`, `_clap`, `_facepalm`, `_thumbsup`, `_special`), `emoji_box_*`, 스킨 이름이 붙은 것(`mico_grouch_pin`), `{브롤러}@4x`(네온 아이콘)는 기본 핀이 아니다.
+  3. `defaultPins` 가 둘이면 사용자에게 묻는다. KAZE 는 게이샤 `emoji_kaze_geisha` 로 정했다(Brawlify 는 닌자라 KAZE 는 Brawlify 로 받지 않는다).
+  4. 같은 제목이 둘이면(JESSIE, BROCK) 둘 다 표에 올리고 고른 이유를 적는다.
+  5. 팬 키트에 없으면 `brawlify brawlerPin <id>` 로 받는다. 2026-12-02 기준 팬 키트에 없는 것은 DAMIAN·CHARLIE·SAM·STU 다.
+  6. `defaultPins` 가 비었으면(게임 CSV 에 아직 없는 브롤러) 팬 키트에서 `emoji_{이름}` 을 찾고 "확인 필요"에 적는다.
+  7. 크기는 받은 그대로 둔다. 줄이지 않는다.
 
 ### 4.3 받기
 
@@ -145,6 +154,7 @@
 | 브롤러 | `brawlers/portraits` | 800 이하 |
 | 플레이어 아이콘 | `profile-icons/regular` | 200×200 |
 | 클럽 배지 | `club-badges/regular` | 294×330 안팎 |
+| 브롤러 기본 핀 | `brawlers/emoji` | 260~400 |
 
 - 하이퍼차지와 버피는 폴더가 없다.
 - `gadgets/borderless`, `star-powers/borderless` 는 쓰지 않는다. 새 항목이 올라오지 않는다.
@@ -243,6 +253,7 @@
 | `eventMap` | `event/map/{이벤트 id}` | 수집한 참고 PNG는 유형 없음. 자체 제작 맵의 관리자 유형은 `BATTLE_EVENT_MAP` | 없음 |
 | `playerIcon` | `player/icon/{id}` | `PLAYER_ICON` | 없음 |
 | `clubBadge` | `club/badge/{id}` | `CLUB_BADGE` | 없음 |
+| `brawlerPin` | `brawler/pin/{브롤러 id}` | `BRAWLER_PIN` | 없음 |
 
 `manifest.json` 은 항목마다 이름과 그 출처, 이미지의 파일 경로·유형·출처 주소·크기·형식·해시, "확인 필요" 목록을 담는다. `failed` 에는 `--resume` 으로 받다가 받지 못한 항목(종류, id, 주소, 이유)이 들어간다.
 

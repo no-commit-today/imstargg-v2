@@ -59,6 +59,7 @@ class Kind(NamedTuple):
 
 KINDS = {
     "brawler": Kind("brawler/portrait/{id}", "BRAWLER_PORTRAIT", "BRAWLER_NAME"),
+    "brawlerPin": Kind("brawler/pin/{id}", "BRAWLER_PIN", None),
     "gadget": Kind("gadget/{id}", "GADGET", "GADGET_NAME"),
     "starPower": Kind("starpower/{id}", "STARPOWER", "STARPOWER_NAME"),
     "hyperCharge": Kind("hypercharge/{id}", "HYPERCHARGE", "HYPERCHARGE_NAME"),
@@ -84,6 +85,7 @@ KIND_BY_CARD_META_TYPE = {
 
 BRAWLIFY_PATHS = {
     "brawler": "brawlers/portraits/{id}.png",
+    "brawlerPin": "brawlers/emoji/{id}.png",
     "gadget": "gadgets/regular/{id}.png",
     "starPower": "star-powers/regular/{id}.png",
     "gear": "gears/regular/{id}.png",
@@ -218,6 +220,14 @@ def lookup_brawler(game: GameData, query: str) -> dict:
                 "lockedInGameData": bool(card.get("LockedForChronos")),
             }
         )
+    default_pins = sorted(
+        (
+            emote
+            for emote in game.table("csv_logic/emotes").values()
+            if emote.get("Character") == row["Name"] and emote.get("EmoteType") == "DEFAULT" and not emote.get("Skin")
+        ),
+        key=lambda emote: emote["id"],
+    )
     return {
         "found": True,
         "kind": "brawler",
@@ -228,6 +238,7 @@ def lookup_brawler(game: GameData, query: str) -> dict:
         "fankitKeyword": row["IconExportName"].replace("hero_icon_", ""),
         "lockedInGameData": bool(row.get("LockedForChronos")),
         "items": items,
+        "defaultPins": [emote.get("IconExportName") for emote in default_pins],
         "alsoMatched": [other["id"] for other in matches[1:]],
         **game.meta(),
     }
