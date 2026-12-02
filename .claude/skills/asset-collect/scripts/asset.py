@@ -602,6 +602,11 @@ def brawlify_checked(kind: str, brawl_stars_id: int) -> BrawlifyCheck:
 
 
 def plan(args) -> dict:
+    if args.kind == "brawlerPin":
+        raise Failure(
+            "브롤러 핀은 묶음 계획으로 받지 않는다. 팬 키트가 1순위이고 KAZE 는 Brawlify 와 다른 핀을 쓴다. "
+            "references/sources.md 4.2 의 '기본 핀 고르기'로 찾아 계획 파일을 쓴다."
+        )
     require_brawlify_folder(args.kind)
     slug = normalized_slug(args.slug)
     has_range = args.first is not None or args.last is not None

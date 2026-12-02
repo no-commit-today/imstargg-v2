@@ -111,8 +111,9 @@
   3. `defaultPins` 가 둘이면 사용자에게 묻는다. KAZE 는 게이샤 `emoji_kaze_geisha` 로 정했다(Brawlify 는 닌자라 KAZE 는 Brawlify 로 받지 않는다).
   4. 같은 제목이 둘이면(JESSIE, BROCK) 둘 다 표에 올리고 고른 이유를 적는다.
   5. 팬 키트에 없으면 `brawlify brawlerPin <id>` 로 받는다. 2026-12-02 기준 팬 키트에 없는 것은 DAMIAN·CHARLIE·SAM·STU 다.
-  6. `defaultPins` 가 비었으면(게임 CSV 에 아직 없는 브롤러) 팬 키트에서 `emoji_{이름}` 을 찾고 "확인 필요"에 적는다.
+  6. `lookup brawler` 가 `found: false` 를 내거나(게임 CSV 에 아직 없는 브롤러) `defaultPins` 가 비었으면, 팬 키트에서 `emoji_{이름}` 을 찾고 "확인 필요"에 적는다.
   7. 크기는 받은 그대로 둔다. 줄이지 않는다.
+  8. `plan brawlerPin` 으로 묶어 받지 않는다(스크립트가 막는다). 팬 키트 후보와 Brawlify 로 받을 것을 계획 파일에 직접 적는다.
 
 ### 4.3 받기
 

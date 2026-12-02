@@ -393,6 +393,15 @@ class PlanTest(unittest.TestCase):
             with self.assertRaises(asset.Failure):
                 self.run_plan(parent, kind="hyperCharge", ids=[23000000])
 
+    def test_brawler_pin_is_not_planned_in_bulk(self):
+        with tempfile.TemporaryDirectory() as parent:
+            with mock.patch.object(asset, "brawlify_checked") as checked:
+                with self.assertRaises(asset.Failure) as raised:
+                    self.run_plan(parent, kind="brawlerPin", ids=[16000074])
+            checked.assert_not_called()
+            self.assertIn("팬 키트", str(raised.exception))
+            self.assertFalse(os.path.exists(os.path.join(parent, "plan.json")))
+
     def test_slug_is_normalized_like_fetch_and_names_the_default_plan_file(self):
         with tempfile.TemporaryDirectory() as parent:
             with mock.patch.object(asset, "brawlify", side_effect=fake_brawlify(set())):
