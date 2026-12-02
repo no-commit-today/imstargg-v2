@@ -1,6 +1,7 @@
 package com.imstargg.core.admin.application
 
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubMemberJpaRepository
@@ -23,6 +24,7 @@ class ImageTargetReader(
     private val brawlerRankingItemJpaRepository: BrawlerRankingItemJpaRepository,
     private val clubJpaRepository: ClubJpaRepository,
     private val clubRankingItemJpaRepository: ClubRankingItemJpaRepository,
+    private val brawlerJpaRepository: BrawlerJpaRepository,
 ) {
     fun requireBattleEvent(brawlStarsId: Long) {
         if (!battleEventJpaRepository.existsByBrawlStarsId(brawlStarsId)) {
@@ -45,11 +47,17 @@ class ImageTargetReader(
                         clubRankingItemJpaRepository.findDistinctBadgeBrawlStarsIds()
                 ).toSet()
             BrawlStarsImageType.BATTLE_EVENT_MAP -> battleEventJpaRepository.findAll().mapTo(mutableSetOf()) { it.brawlStarsId }
+            BrawlStarsImageType.BRAWLER_PIN -> brawlerJpaRepository.findAll().mapTo(mutableSetOf()) { it.brawlStarsId }
             else -> throw IllegalArgumentException("등록 대상을 읽을 수 없는 유형입니다: $type")
         }
 
     companion object {
         val TARGET_TYPES: Set<BrawlStarsImageType> =
-            setOf(BrawlStarsImageType.PLAYER_ICON, BrawlStarsImageType.CLUB_BADGE, BrawlStarsImageType.BATTLE_EVENT_MAP)
+            setOf(
+                BrawlStarsImageType.PLAYER_ICON,
+                BrawlStarsImageType.CLUB_BADGE,
+                BrawlStarsImageType.BATTLE_EVENT_MAP,
+                BrawlStarsImageType.BRAWLER_PIN,
+            )
     }
 }
