@@ -3,7 +3,7 @@
 - 작성일: 2026-11-13
 - 대상: `imstargg-backend` 의 모듈 구조. `core:core-enum`, `core:core-api` 의 `domain` 패키지, 빌드·배포·릴리즈 설정, 구조 문서
 - 상태: 설계 검토 중. 구현 전이다. 규칙(§2.1)은 대화에서 정했고, 버전 동작과 병합 시점(§6)은 2026-11-13 에 확인받았다. 2026-11-23 과 2026-11-30 에 그날의 develop 기준으로 다시 검토했다
-- 2026-12-03: 이 단계는 하지 않는다. 순수 도메인 객체를 그것을 쓰는 앱 모듈 안에 두기로 했다([목표 구조 문서](2026-11-13-domain-centric-structure-design.md) §14 맨 위). 아래는 그 전의 설계다
+- 2026-12-03: 이 단계는 하지 않는다. 순수 도메인 객체를 그것을 쓰는 앱 모듈 안에 두기로 했다([목표 구조 문서](2026-11-13-domain-centric-structure-design.md) §4, §14.1). 아래는 그 전의 설계다
 - 기준 커밋: develop `0a665686`
 - 전체 그림: [도메인 중심 구조 설계](2026-11-13-domain-centric-structure-design.md)(아래에서 '목표 구조 문서'). 이 문서는 그 문서의 1단계다
 - 관련: `docs/superdomain/DOMAIN.md`, `imstargg-backend/AGENTS.md` 의 "Bounded Context & 도메인 모델"
