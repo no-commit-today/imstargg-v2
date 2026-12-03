@@ -29,17 +29,17 @@
 - 하지 않는 것: 갱신 요청·실행과 상태 관리 (→ renewal), 통계 수집·집계 (→ statistics), 등록 데이터와 게임의 차이 감지 알림 (→ operation)
 
 ## renewal — 갱신
-- 역할: 플레이어·클럽 갱신 요청을 받아 접수부터 완료까지의 상태를 관리한다.
+- 역할: 플레이어·클럽 갱신을 접수하고 실행해 완료까지의 상태를 관리한다.
 - 기능: 갱신 요청, 갱신 상태 조회, 갱신 실행, 랭킹 노출 플레이어 사전 갱신
 - 분류: supporting
-- 패키지: `renewal`(core-api의 domain·application, db-core, core-worker의 application, core-batch의 job), core-worker의 `consumer`와 `application.player`·`application.club` 안의 갱신 실행, aws-sqs
+- 패키지: `renewal`(core-api의 domain·application, db-core, core-worker의 application, core-batch의 job), core-api의 `infrastructure.sqs`, core-worker의 `consumer`와 `application.player`·`application.club` 안의 갱신 실행, aws-sqs
 - 개념: 갱신(유형은 플레이어·클럽. 상태는 요청됨 → 실행 대기 → 실행 중 → 완료·대상 없음·실패)
 - 규칙:
   - 진행 중인 갱신은 요청하고 10초가 지나야 다시 요청할 수 있다. 끝난 갱신은 바로 다시 요청할 수 있다.
   - 삭제된 플레이어·클럽의 갱신과 API 점검 중의 갱신은 받지 않는다.
   - 갱신 접수 창구는 하나다. 배치의 사전 갱신도 같은 창구로 요청한다.
   - 한 갱신은 한 워커만 실행한다.
-  - 공식 API에 없는 대상은 '대상 없음'으로, 점검이나 오류는 '실패'로 끝내고 자동으로 다시 시도하지 않는다. 전투 기록만 볼 수 없으면 전투 0건으로 완료한다.
+  - 반영할 때 대상이 사라졌으면 '대상 없음'으로, 반영하지 못하면 '실패'로 끝내고 자동으로 다시 시도하지 않는다. 전투 기록만 볼 수 없으면 전투 0건으로 완료한다.
 - 하지 않는 것: 플레이어·클럽 데이터 반영 (→ brawlstars), 플레이어 프로필 주기 새로고침 (→ brawlstars), 통계 수집 (→ statistics)
 
 ## statistics — 통계
@@ -87,5 +87,6 @@
 - brawlstars와 renewal이 statistics를 직접 부른다(전적 반영 뒤 통계 캐시 삭제, 갱신 뒤 통계 수집). → brawlstars가 '새 전적 반영' 이벤트를 내고 statistics가 받는다.
 - 전투 키를 만드는 코드가 statistics 쪽에 있다. → brawlstars로 옮긴다.
 - 이벤트 동기화 배치의 brawlstars 코드가 통계 전투를 직접 읽어 경쟁전 맵 목록을 만든다. → 배치 Job이 필요한 값만 넘긴다. 수집되지 않은 경쟁전 맵이 목록에서 빠지는 것은 허용한다.
-- renewal의 갱신 실행, statistics의 전투 수집, operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → 정하지 않음
+- renewal의 갱신 실행이 공식 API를 직접 부르고 그 응답으로 상태를 정한다. → brawlstars에 반영을 맡기고 결과만 받는다.
+- statistics의 전투 수집, operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → 정하지 않음
 - frontend의 브롤러 코드가 statistics의 타입을 가져다 쓴다. → 정하지 않음
