@@ -1164,6 +1164,73 @@
         "use": "loveswamp_water_tile_c4_1"
       },
       "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "SuperHockey",
+      "fingerprint": "ce9c756b72cecd81",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_football_red",
+          "brawl_ball_goal_football_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "meta_c",
+      "group": "SuperHockey",
+      "fingerprint": "8481df8a3c12c420",
+      "decision": {
+        "draw": "none",
+        "key": "c"
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "SuperHockey",
+      "fingerprint": "1b3ffe1979b0008a",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "superhockey_puck",
+      "group": "SuperHockey",
+      "fingerprint": "f3657d57d08e8686",
+      "decision": {
+        "name": "icon_hud_brawl_ball_airhockey",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "unknown_metadata",
+      "group": "15001240",
+      "fingerprint": "351c15769868c5a3",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2026-12-03"
     }
   ]
 }

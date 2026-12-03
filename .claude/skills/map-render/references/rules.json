@@ -443,7 +443,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절에 행 없음. objects 조사: 8개 맵에 c=0/1 이 1,869칸씩, 뜻·표시 여부 모름",
+      "basis": "3절에 행 없음. objects 조사: 8개 맵에 c=0/1 이 1,869칸씩, 뜻·표시 여부 모름. SuperHockey 는 골 앞 7×4 칸에 c=0/1(2026-12-03 Born Slippy)",
       "resolveBy": "PaintBall 화면 1장",
       "names": [],
       "alternative": null
@@ -522,8 +522,8 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 6·7 안 그림 H 의 범위는 BB5v5·3대3 BB·하키. VolleyBrawl·PaintBall·Deathmatch5v5 는 범위 밖",
-      "resolveBy": "VolleyBrawl·PaintBall 화면",
+      "basis": "3절 6·7 안 그림 H 의 범위는 BB5v5·3대3 BB·하키. VolleyBrawl·PaintBall·Deathmatch5v5·SuperHockey 는 범위 밖(SuperHockey 는 하키와 6·7 자리가 같으나 화면 없음)",
+      "resolveBy": "VolleyBrawl·PaintBall·SuperHockey 화면",
       "names": [],
       "alternative": null
     },
@@ -579,6 +579,28 @@
       "candidate": "테마 Goal1 (120,40)·Goal2 (120,600)",
       "basis": "3절 골대 모름 열: 기본 골대의 화면. 그림 이름은 테마 열(fromData)이고 3대3 골대 12종이 같은 기준점(등록점 오른쪽 88~91)이라 위치는 football 규칙을 따를 가능성이 큼",
       "resolveBy": "Default 계열 BB 화면 1장",
+      "names": [],
+      "alternative": null
+    },
+    "goal_mode_unscreened": {
+      "label": "화면 없는 골 모드의 골대(SuperHockey)",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "AirHockey 와 같이 테마 Goal1 (120,40)·Goal2 (120,600)",
+      "basis": "SuperHockey 는 game_mode_variations 에서 AirHockey 와 TeamCount·TeamSize·골 효과가 같고 6·7 자리도 같다. 운반물만 AirDisc→ChargePuck 로 다르다. 슈퍼 하키 화면 없음",
+      "resolveBy": "SuperHockey 화면 1장",
+      "names": [],
+      "alternative": null
+    },
+    "superhockey_puck": {
+      "label": "SuperHockey '8' 의 퍽 그림",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "테마 Ball 열",
+      "basis": "AirHockey 와 같은 테마 Ball 열 규칙. 운반물이 ChargePuck 이라 게임 미리보기 그림이 다를 수 있음. 슈퍼 하키 화면 없음",
+      "resolveBy": "SuperHockey 화면 1장",
       "names": [],
       "alternative": null
     },
@@ -720,7 +742,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 CTF·아레나·인베이전 등 모름: 그림 이름·위치. '(' ArenaConnector, 쇼다운 밖 '4', 대형 쇼다운 '4'·'5'·'6'·'7'(5·7 은 PreviewIcon=powerup_barrel 이나 위치 모름), Invasion·Extraction·BombHeist 'g', Takedown·Extraction·TreasureHunt·BombHeist '8', RoboRumble '5', Arena '<>+-89!?'",
+      "basis": "3절 CTF·아레나·인베이전 등 모름: 그림 이름·위치. '(' ArenaConnector, 쇼다운 밖 '4', 대형 쇼다운 '4'·'5'·'6'·'7'(5·7 은 PreviewIcon=powerup_barrel 이나 위치 모름), Invasion·Extraction·BombHeist 'g', Takedown·Extraction·TreasureHunt·BombHeist '8', RoboRumble '5', Arena '<>+-89!?', SuperHockey 'g'(골 앞 두 칸, MetaData id 0·1)",
       "resolveBy": "모드마다 화면 1장",
       "names": [],
       "alternative": null

@@ -44,8 +44,8 @@ TERRAIN_CAUSES = frozenset({
 # Causes the object, metadata and frame rules can record.
 OBJECT_CAUSES = frozenset({
     "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone",
-    "heist_safe", "paintball_ball", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
-    "goal_art_unscreened", "goal_pos_ambiguous", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
+    "heist_safe", "paintball_ball", "superhockey_puck", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
+    "goal_art_unscreened", "goal_pos_ambiguous", "goal_mode_unscreened", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
     "springboard", "healing", "meta_t", "meta_c", "unknown_symbol", "unknown_metadata", "multiframe", "order_obj_tile",
 })
 
@@ -79,7 +79,7 @@ FFA_MODES = frozenset({"Takedown", "Extraction", "DeathmatchFFA", "LoadedShowdow
                        "LargeShowdownDuo"})
 PVE_MODES = frozenset({"BigGame", "BossFight", "RoboRumble"})
 LARGE_SHOWDOWN_MODES = frozenset({"LargeShowdown", "LargeShowdownDuo"})
-UNSCREENED_RESPAWN_MODES = frozenset({"VolleyBrawl", "PaintBall", "Deathmatch5v5"})
+UNSCREENED_RESPAWN_MODES = frozenset({"VolleyBrawl", "PaintBall", "Deathmatch5v5", "SuperHockey"})
 MODE_MARKERS = frozenset("g5<>+-9!?(")
 
 NEXT_CELL = (20, 20)  # teleports, springboards and healing pads are 2x2 art on the next cell
@@ -117,6 +117,7 @@ OBJECTIVES = {
     "BrawlBall": Objective(BALL, BRAWL_BALL, (0, 0), None),
     "BrawlBall5v5": Objective(BALL, BRAWL_BALL, (0, 0), None),
     "AirHockey": Objective(BALL, BRAWL_BALL, (0, 0), None),
+    "SuperHockey": Objective(BALL, BRAWL_BALL, (0, 0), "superhockey_puck"),
     "KingOfHill": Objective(None, "icon_hotzone", (10, -2), "hotzone"),
     "Heist": Objective(SAFE, "heist_safe", (10, 10), "heist_safe"),
     "PaintBall": Objective(BALL, None, (0, 0), "paintball_ball"),
@@ -128,7 +129,8 @@ CENTRE_BALL_5V5 = (BRAWL_BALL, 590, 590)
 GOALS_3V3 = ((GOAL1, 120, 40), (GOAL2, 120, 600))
 GOAL_SIZE_3V3 = (21, 33)  # the only grid the 3v3 positions were measured on
 GOALS_5V5 = ((GOAL2, 260, 420), (GOAL1, 920, 420))
-GOAL_SPOTS = {"BrawlBall": GOALS_3V3, "AirHockey": GOALS_3V3, "BrawlBall5v5": GOALS_5V5}
+GOAL_SPOTS = {"BrawlBall": GOALS_3V3, "AirHockey": GOALS_3V3, "SuperHockey": GOALS_3V3, "BrawlBall5v5": GOALS_5V5}
+UNSCREENED_GOAL_MODES = frozenset({"SuperHockey"})  # goals drawn as AirHockey without a screen of their own
 BASKET_SIZE = (21, 33)
 BASKET_COURT = (("basketball_line_blue", 0, 330), ("basketball_hoop_blue", 20, 330), ("icon_hud_basketball", 200, 330),
                 ("basketball_hoop_red", 400, 330), ("basketball_line_red", 420, 330))
@@ -957,10 +959,10 @@ class _Builder:
         return None
 
     def respawn(self, x, y, code):
-        if self.mode in GOAL_SPOTS:
-            return []
         if self.mode in UNSCREENED_RESPAWN_MODES:
             return self.not_drawn("respawn67_unscreened", x, y, code)
+        if self.mode in GOAL_SPOTS:
+            return []
         if self.mode in SHOWDOWN_LETTER:
             return self.not_drawn("sd6", x, y, code)
         if self.mode in LARGE_SHOWDOWN_MODES:
@@ -1028,6 +1030,10 @@ class _Builder:
                 for tx, ty in at:
                     self.hit("goal_art_unscreened", {"names": [names[GOAL1], names[GOAL2]], "at": at},
                              (min(tx // 20, self.w - 1), min(ty // 20, self.h - 1)), group=f"{names[GOAL1]}/{names[GOAL2]}")
+        if self.mode in UNSCREENED_GOAL_MODES:
+            for tx, ty in at:
+                self.hit("goal_mode_unscreened", {"names": [names[GOAL1], names[GOAL2]], "at": at},
+                         (min(tx // 20, self.w - 1), min(ty // 20, self.h - 1)))
         if not usual:
             for cell in [cell for cell in respawns if cell not in self.ob] or [None]:
                 self.hit("goal_pos_ambiguous", {"at": at}, cell)

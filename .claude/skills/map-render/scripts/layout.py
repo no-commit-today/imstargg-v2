@@ -42,7 +42,7 @@ KNOWN_MODES = frozenset({
     "AirHockey", "Arena", "BasketBrawl", "BigGame", "BombHeist", "BossFight", "Bounty", "BrawlBall", "BrawlBall5v5", "CTF",
     "Deathmatch", "Deathmatch5v5", "DeathmatchFFA", "DuoShowdown", "Extraction", "GemGrab", "GemGrab5v5", "Heist",
     "Invasion", "KillConfirmed", "KingOfHill", "Knockout", "Knockout5v5", "LargeShowdown", "LargeShowdownDuo",
-    "LoadedShowdown", "PaintBall", "Payload", "RoboRumble", "Showdown", "TagTeam", "Takedown", "TreasureHunt",
+    "LoadedShowdown", "PaintBall", "Payload", "RoboRumble", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt",
     "TrioShowdown", "VolleyBrawl"})
 MARKER_MODES = frozenset({"Invasion", "BombHeist"})  # whose 'g' markers carry an id in the metadata
 

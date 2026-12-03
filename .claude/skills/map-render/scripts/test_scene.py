@@ -803,6 +803,24 @@ class ObjectiveTest(unittest.TestCase):
                                        names=OBJECT_NAMES | {"icon_hud_brawl_ball_airhockey"})
                 self.assertEqual(placed(result, ("object",)), [(name, [60, 80])])
 
+    def test_super_hockey_draws_as_air_hockey_but_asks_for_each_unscreened_part(self):
+        puck = theme(ball="icon_hud_brawl_ball_airhockey", goal1="brawl_ball_goal_football_red",
+                     goal2="brawl_ball_goal_football_blue")
+        names = OBJECT_NAMES | {"icon_hud_brawl_ball_airhockey", "brawl_ball_goal_football_red",
+                                "brawl_ball_goal_football_blue"}
+        result = build_objects(grid_with("8", 3, 4), mode="SuperHockey", themes=[puck], names=names)
+        self.assertEqual(placed(result, ("object",)), [("icon_hud_brawl_ball_airhockey", [60, 80])])
+        self.assertEqual(sorted(name for name, _ in placed(result, ("goal",))),
+                         ["brawl_ball_goal_football_blue", "brawl_ball_goal_football_red"])
+        self.assertEqual(hit(result, "superhockey_puck")["decision"],
+                         {"name": "icon_hud_brawl_ball_airhockey", "offset": [0, 0]})
+        self.assertIn("goal_mode_unscreened", causes(result))
+        self.assertNotIn("goal_art_unscreened", causes(result))
+        respawns = build_objects(grid_with("6", 3, 4), mode="SuperHockey", themes=[puck], names=names)
+        self.assertIn("respawn67_unscreened", causes(respawns))
+        self.assertNotIn("goal_mode_unscreened", causes(build_objects(grid_with("8", 3, 4), mode="AirHockey",
+                                                                       themes=[puck], names=names)))
+
     def test_empty_theme_columns_use_the_default_art(self):
         bare = theme(hole="", ball="", safe="")
         for mode, name in (("GemGrab", "spawn_hole"), ("BrawlBall", "icon_hud_brawl_ball"), ("Heist", "heist_safe")):
@@ -1780,6 +1798,7 @@ class HitsAndIndexTest(unittest.TestCase):
             dict(rows=["8."], mode="PaintBall", metadata={"data": [{"x": 1, "y": 0, "c": 1, "t": 1, "zz": 1}]}),
             dict(rows=["8"], mode="CTF"), dict(rows=["8bb"], mode="Payload"), dict(rows=["346"], mode="TrioShowdown"),
             dict(rows=["14"], mode="Takedown"), dict(rows=["12"], mode="BossFight"),
+            dict(rows=["86"], mode="SuperHockey"),
         ]
         emitted = set()
         for kw in samples:
