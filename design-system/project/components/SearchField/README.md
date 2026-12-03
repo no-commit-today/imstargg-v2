@@ -10,7 +10,8 @@
   - 지우기 버튼 `<button class="isg-search__clear isg-btn isg-btn--icon" aria-label="지우기">` (`x` 아이콘)
 - 지우기 버튼은 입력이 비면 숨는다.
 - 자리표시 글은 칸 이름이다: "통합 검색". 조작 안내 문장을 넣지 않는다.
-- 헤더 띠 위에서는 `isg-search--onheader` 를 더한다. 바탕은 `header-field`, 테두리는 `header-line`, 글자는 `header-ink`, 자리표시 글은 `header-ink-2`, 포커스는 `focus-ring-inverse` 다.
+- 칸은 테두리 없이 `--control-bg` 로 채우고 모서리는 `radius-12` 다. 자리표시 글과 아이콘은 `ink-3` 다.
+- 헤더 위에서는 `isg-search--onheader` 를 더한다. 바탕은 `header-field`, 글자는 `header-ink`, 자리표시 글은 `header-ink-2`, 포커스는 `focus-ring-inverse` 다.
 
 ## 규칙
 

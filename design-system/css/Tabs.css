@@ -1,7 +1,8 @@
+/* 밑줄·아래 선 없이 지금 탭을 진하고 굵은 글자로 보인다(색만으로 가르지 않는다).
+   굵은 이름의 폭을 이름 칸(.isg-tabs__name)에 미리 잡아 두어 굵기가 바뀌어도 탭 폭이 흔들리지 않는다 */
 .isg-tabs {
   display: flex;
   gap: var(--space-4);
-  border-bottom: 1px solid var(--line);
 }
 .isg-tabs__tab {
   position: relative;
@@ -13,24 +14,20 @@
   min-width: 0;
   height: var(--control-h);
   padding: 0 var(--space-4);
-  color: var(--ink-2);
-  font-weight: 600;
+  color: var(--ink-3);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.15s;
 }
-.isg-tabs__tab:hover { color: var(--ink); }
-.isg-tabs__tab[aria-current="page"] { color: var(--ink); }
-.isg-tabs__tab[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: var(--space-12);
-  right: var(--space-12);
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--ink);
-}
+@media (hover: hover) { .isg-tabs__tab:hover { color: var(--ink); } }
+.isg-tabs__tab:active { color: var(--ink); }
+.isg-tabs__tab[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.isg-tabs__name { display: inline-flex; flex-direction: column; align-items: center; }
+.isg-tabs__name::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
+.isg-tabs__tab:focus-visible { outline-offset: -2px; }
 .isg-tabs__count { color: var(--ink-3); font-size: 12px; line-height: 16px; font-weight: 400; }
 /* 1024 미만은 탭을 같은 폭으로 나누고 개수를 이름 아래 줄에 둔다(360 폭에서 넘치지 않게).
    1024 이상(breakpoint-desktop)은 글자 폭 탭, 개수는 이름 옆 */

@@ -5,16 +5,17 @@
   min-width: 0;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-16); /* 1024 이상은 12 */
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.15s;
+  transition: background-color 0.15s;
 }
-.isg-event:hover { border-color: var(--line-control); }
+@media (hover: hover) { .isg-event:hover { background: var(--surface-hover); } }
+.isg-event:active { background: var(--surface-hover); }
+@media (min-width: 1024px) { .isg-event { border-radius: var(--radius-12); } }
 .isg-event > .isg-mode--band { flex: none; }
-.isg-event__map { position: relative; flex: 1 1 auto; min-height: 0; background: var(--surface-sunken); }
+.isg-event__map { position: relative; flex: 1 1 auto; min-height: 0; background: var(--fill); }
 .isg-event__map > img { position: absolute; inset: var(--space-8); width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
 .isg-event__left {
   position: absolute;

@@ -1,9 +1,9 @@
+/* 채운 트랙 위에 칸을 둔다. 칸 사이 선 없음, 고른 칸은 잉크색으로 채운다 */
 .isg-seg {
   display: inline-flex;
   max-width: 100%;
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-8);
-  background: var(--surface);
+  border-radius: var(--radius-12);
+  background: var(--control-bg);
 }
 .isg-seg__opt {
   position: relative;
@@ -15,6 +15,7 @@
   min-width: var(--control-h);
   padding: 0 var(--space-16);
   border: 0;
+  border-radius: var(--radius-12);
   background: transparent;
   color: var(--ink-2);
   font: inherit;
@@ -23,10 +24,8 @@
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
-.isg-seg__opt + .isg-seg__opt { border-left: 1px solid var(--line); }
-.isg-seg__opt:first-child { border-radius: calc(var(--radius-8) - 1px) 0 0 calc(var(--radius-8) - 1px); }
-.isg-seg__opt:last-child { border-radius: 0 calc(var(--radius-8) - 1px) calc(var(--radius-8) - 1px) 0; }
-.isg-seg__opt:hover { background: var(--surface-hover); color: var(--ink); }
+@media (hover: hover) { .isg-seg__opt:hover { background: var(--fill-hover); color: var(--ink); } }
+.isg-seg__opt:active { background: var(--fill-hover); color: var(--ink); }
 .isg-seg__opt[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .isg-seg__opt:focus-visible { z-index: 1; outline-offset: -4px; }
 .isg-seg__opt[aria-checked="true"]:focus-visible { outline-color: var(--on-ink); }

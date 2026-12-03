@@ -11,4 +11,7 @@
 
 /* 불러오는 중: 움직이지 않는 덩어리 */
 .isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--line); }
+/* 300ms 안에 끝나는 응답에서 번쩍이지 않게 덩어리는 300ms 뒤에 보인다. 자리는 처음부터 잡는다 */
+.isg-skeleton { animation: isg-skeleton-wait 0s linear 300ms backwards; }
+@keyframes isg-skeleton-wait { from { visibility: hidden; } }
 .isg-skeleton--avatar { width: var(--avatar-36); height: var(--avatar-36); border-radius: var(--radius-6); }

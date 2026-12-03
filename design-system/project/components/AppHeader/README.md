@@ -7,7 +7,7 @@
 - 틀은 `<header class="isg-header">` 이고 안에 두 막대를 둔다.
 - 데스크탑 막대 `<div class="isg-header__bar isg-header__desktop">` 에 넣는 것:
   - 로고 링크 `.isg-header__logo`: 흰 글자 워드마크 `logo.webp`, 높이 24px, `alt="ImStarGG"`
-  - 메뉴 `nav.isg-header__nav`: `a.isg-header__nav-link` 로 브롤러 · 이벤트 · 랭킹. 현재 메뉴에 `aria-current="page"`.
+  - 메뉴 `nav.isg-header__nav`: `a.isg-header__nav-link` 로 브롤러 · 이벤트 · 랭킹. 이름은 `<span class="isg-header__nav-label" data-label="브롤러">브롤러</span>` 로 감싼다(굵은 글자 폭을 미리 잡는다). 현재 메뉴에 `aria-current="page"`.
   - 통합 검색: `SearchField` 에 `isg-search--onheader isg-header__search`
 - 모바일 막대 `<div class="isg-header__bar isg-header__mobile">` 에 넣는 것:
   - 첫 화면은 로고, `.isg-header__spacer`, 검색 아이콘 버튼이다.
@@ -21,7 +21,7 @@
 
 ## 규칙
 
-- 바탕은 두 테마 모두 `header-bg` 띠다. 흰 글자 로고가 밝은 테마에서도 보이게 한다.
-- 글자는 `header-ink` 다. 꺼진 메뉴와 아이콘은 `header-ink-2` 다. 현재 메뉴는 `header-ink` 3px 밑줄이다.
+- 바탕은 `header-bg` 다. 어두운 테마는 페이지 바탕과 같은 색이고, 밝은 테마는 흰 글자 로고를 얹는 어두운 띠다(어두운 글자 로고가 없다). 아래 선은 긋지 않는다.
+- 글자는 `header-ink` 다. 꺼진 메뉴와 아이콘은 `header-ink-2` 다. 지금 메뉴는 `header-ink` 굵은 글자(700), 나머지는 보통 글자(500)다. 밑줄은 없다.
 - 헤더 안 포커스는 모두 `focus-ring-inverse` 다.
 - 노란 장식이나 그림자를 더하지 않는다.

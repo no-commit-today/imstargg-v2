@@ -12,7 +12,7 @@
 
 ## 모양
 
-- 1024 미만은 숫자 `metric-md`(24px)와 안쪽 `space-16` 이다. 1024 이상은 `metric-lg`(32px)와 `space-20` 이다.
+- 1024 미만은 숫자 `metric-md`(24px), 안쪽 `space-16`, 모서리 `radius-16` 이다. 1024 이상은 `metric-lg`(32px), `space-20`, `radius-12` 다.
 - 루트에 `data-shape="mobile|desktop"` 을 달면 그 모양으로 고정된다.
 
 ## 규칙

@@ -8,6 +8,7 @@ html {
   background: var(--canvas);
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; /* 누름은 각 컴포넌트의 :active 로 보인다 */
 }
 body { margin: 0; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -19,9 +20,18 @@ body { margin: 0; }
 .isg-icon { width: 20px; height: 20px; flex: none; stroke: currentColor; }
 .isg-icon--sm { width: 16px; height: 16px; }
 
+/* 컨트롤 채움은 놓인 면을 따른다: 바탕 위는 fill-on-canvas, 면(카드·표·떠 있는 창·isg-surface) 안은 fill.
+   사용자 정의 속성은 선언한 요소에서 var() 를 풀어 물려주므로, 테마를 단 요소마다 다시 선언해 그 테마의 값으로 푼다.
+   면 규칙이 뒤에 와야 테마와 면을 함께 단 요소에서 면이 이긴다 */
+html, [data-theme] { --control-bg: var(--fill-on-canvas); }
+.isg-card, .isg-table-wrap, .isg-float, .isg-surface { --control-bg: var(--fill); }
+.isg-surface { background: var(--surface); }
+
 /* 떠 있는 면: 드롭다운·셀렉트 목록·정보 창 */
+/* 어두운 테마의 떠 있는 면은 카드보다 밝아 surface-hover 가 묻힌다: 안에서는 호버를 fill-hover 로 바꾼다 */
 .isg-float {
-  background: var(--surface);
+  --surface-hover: var(--fill-hover);
+  background: var(--surface-float);
   border: 1px solid var(--line);
   border-radius: var(--radius-12);
   box-shadow: var(--shadow-float);

@@ -1,0 +1,30 @@
+<!-- @dsCard group="시험" height=320 -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>안쪽 요소의 테마</title>
+<style>
+  .pv { display: grid; gap: var(--space-12); padding: var(--space-16); }
+  .pv-theme { display: grid; gap: var(--space-12); padding: var(--space-16); background: var(--canvas); color: var(--ink); }
+  .pv-row { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+</style></head>
+<body>
+<!-- check.js 는 html 에 두 테마를 차례로 단다. 안쪽 판은 html 과 다른 테마일 때 컨트롤 채움이 그 판의 테마로 풀려야 한다 -->
+<div class="pv">
+  <div class="pv-theme" data-theme="dark">
+    <div class="pv-row">
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-select__value">트로피 1,000+</span></button>
+      <button class="isg-chip" type="button" role="radio" aria-checked="false">트로피전</button>
+      <button class="isg-btn isg-btn--secondary" type="button">더 보기</button>
+    </div>
+    <div class="isg-card"><div class="isg-card__body" style="padding-top: var(--space-16)"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-select__value">11월 11일 패치</span></button></div></div>
+  </div>
+  <div class="pv-theme" data-theme="light">
+    <div class="pv-row">
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-select__value">트로피 1,000+</span></button>
+      <button class="isg-chip" type="button" role="radio" aria-checked="false">트로피전</button>
+      <button class="isg-btn isg-btn--secondary" type="button">더 보기</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

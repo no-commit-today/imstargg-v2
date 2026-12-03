@@ -13,7 +13,7 @@
   - 얼굴·아이콘(`BrawlerAvatar` 36px, 플레이어·클럽은 `isg-avatar--neutral`, 이벤트는 `ModeLabel` 작은 칸 `isg-mode--tile`). 이름이 옆에 있으므로 얼굴·칸은 `aria-hidden` 이다.
   - `.isg-searchdrop__main`: `.isg-searchdrop__title`(이름, 일치하는 부분은 `<mark>`)과 `.isg-searchdrop__sub`(태그 · 랭크 · 멤버 수)
   - `.isg-searchdrop__end`: 트로피(`trophy` 아이콘 + 숫자) 또는 티어 배지(`isg-tier--sm`) + 승률
-- 입력에 포커스를 둔 채 화살표로 고른 행(Enter 로 열 행)에는 `data-active` 를 단다(`surface-hover` 바탕 + 안쪽 2px `focus-ring`). Tab 으로 행에 가면 행 자신의 포커스 링이 보인다.
+- 입력에 포커스를 둔 채 화살표로 고른 행(Enter 로 열 행)에는 `data-active` 를 단다(호버 바탕 + 안쪽 2px `focus-ring`. 떠 있는 창 안의 호버는 `fill-hover` 다). Tab 으로 행에 가면 행 자신의 포커스 링이 보인다.
 - 목록 안 맨 앞에 `<p class="isg-sr" aria-live="polite">` 를 두고, 고른 행이 바뀔 때마다 "콜트러버, 플레이어 1/2"처럼 이름 · 묶음 · 순번을 넣는다. 포커스가 입력에 남아 있어 화면 낭독기는 이 알림으로만 고른 행을 안다.
 - 결과가 없는 묶음은 `<p class="isg-searchdrop__empty">'콜트'가 들어간 이벤트가 없어요</p>` 로 쓴다.
 - 태그(#…)를 넣으면 맨 위 플레이어 행 끝에 `.isg-searchdrop__go` "불러오기"(`chevron-right`)를 둔다.

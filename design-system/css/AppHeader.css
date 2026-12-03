@@ -5,7 +5,8 @@
 .isg-header__logo > img { display: block; width: auto; height: 24px; }
 .isg-header__spacer { flex: 1 1 auto; }
 .isg-header .isg-btn--icon { color: var(--header-ink-2); }
-.isg-header .isg-btn--icon:hover { background: var(--header-field); color: var(--header-ink); }
+@media (hover: hover) { .isg-header .isg-btn--icon:hover { background: var(--header-field); color: var(--header-ink); } }
+.isg-header .isg-btn--icon:active { background: var(--header-field); color: var(--header-ink); }
 .isg-header__title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; font-weight: 600; }
 .isg-header--sub .isg-header__bar { padding-left: var(--space-4); }
 /* 1024 미만 검색 화면: 뒤로 버튼과 검색 칸이 막대를 채운다 */
@@ -21,22 +22,16 @@
   align-items: center;
   padding: 0 var(--space-12);
   color: var(--header-ink-2);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 .isg-header__nav-link:focus-visible { outline-offset: -2px; }
-.isg-header__nav-link:hover,
-.isg-header__nav-link[aria-current="page"] { color: var(--header-ink); }
-.isg-header__nav-link[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: var(--space-12);
-  right: var(--space-12);
-  bottom: 0;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--header-ink);
-}
+@media (hover: hover) { .isg-header__nav-link:hover { color: var(--header-ink); } }
+.isg-header__nav-link:active { color: var(--header-ink); }
+/* 지금 메뉴는 진하고 굵은 글자. 굵은 이름의 폭을 미리 잡아 메뉴가 흔들리지 않게 한다 */
+.isg-header__nav-link[aria-current="page"] { color: var(--header-ink); font-weight: 700; }
+.isg-header__nav-label { display: inline-flex; flex-direction: column; align-items: center; }
+.isg-header__nav-label::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
 .isg-header__search { flex: 1 1 auto; max-width: 400px; margin-left: auto; }
 /* 1024 이상(breakpoint-desktop): 데스크탑 막대 */
 @media (min-width: 1024px) {

@@ -5,11 +5,11 @@
 ## 언제 쓰나
 
 - 역할마다 승률·전투 수를 함께 보일 때만 쓴다(플레이어의 브롤러 화면).
-- 역할로 거르기만 할 때는 1024 이상에서 `FilterChip` 역할 줄, 1024 미만에서 `Select` 를 쓴다.
+- 역할로 거르기만 할 때는 모든 폭에서 `Select` 를 쓴다.
 
 ## 넣는 것
 
-- `<div class="isg-roles" role="radiogroup" aria-label="역할">` 안에 칸 8개를 둔다. 순서는 역할 순서 하나로 정해 둔다: 전체 · 탱커 · 대미지 딜러 · 어쌔신 · 저격수 · 투척수 · 컨트롤러 · 서포터(`FilterChip` 역할 줄, `Select` 와 같다).
+- `<div class="isg-roles" role="radiogroup" aria-label="역할">` 안에 칸 8개를 둔다. 순서는 역할 순서 하나로 정해 둔다: 전체 · 탱커 · 대미지 딜러 · 어쌔신 · 저격수 · 투척수 · 컨트롤러 · 서포터(`Select` 의 역할 목록과 같다).
 - 칸은 `<button class="isg-roles__cell" role="radio" aria-checked>` 이고, 안에 다음을 넣는다:
   - `<img class="isg-roles__icon" alt="">`: 게임의 역할 그림 24px. 전체 칸에는 없다.
   - `.isg-roles__name`: 역할 이름(`label` 스타일).
@@ -23,6 +23,7 @@
 
 ## 상태
 
+- 칸은 테두리 없이 `--control-bg` 로 채우고 모서리는 `radius-12` 다. 호버하면 `fill-hover` 다.
 - 고른 칸은 `ink` 채움이고 안의 글자는 모두 `on-ink` 다. 칸은 하나만 고른다(화살표 키로 옮긴다).
 - 승률에 색을 넣지 않는다. 역할에도 색이 없다.
 - 게임 그림을 불러오지 못하면(onError) `img` 를 빼고 자리만 남긴다. 깨진 그림 표시를 남기지 않는다.

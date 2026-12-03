@@ -2,8 +2,7 @@
   min-width: 0;
   overflow: hidden;
   overflow: clip; /* hidden 은 스크롤 상자를 만들어 머리줄이 화면에 붙지 못한다 */
-  border: 1px solid var(--line);
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-16); /* 1024 이상은 12 */
   background: var(--surface);
 }
 .isg-table {
@@ -12,16 +11,15 @@
   table-layout: fixed;
 }
 /* 머리줄은 화면 위에 붙는다. 붙어 있는 머리 띠가 있으면 화면이 --table-sticky-top 에 그 높이를 준다.
-   겹친 테두리는 붙지 않으므로 아래 선은 그림자로 긋는다 */
+   머리 띠·행 사이 선 없이 면 하나에 둔다(바쁨 띠만 그림자로 긋는다) */
 .isg-table th {
   position: sticky;
   top: var(--table-sticky-top, 0px);
   z-index: 3;
   height: var(--control-h);
   padding: 0 var(--space-8);
-  background: var(--surface-sunken);
-  box-shadow: inset 0 -1px 0 var(--line);
-  color: var(--ink-2);
+  background: var(--surface);
+  color: var(--ink-3);
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -31,16 +29,19 @@
 .isg-table td {
   height: var(--row-h-mobile);
   padding: 0 var(--space-8);
-  border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
-.isg-table tbody tr:last-child td { border-bottom: 0; }
 .isg-table th:first-child, .isg-table td:first-child { padding-left: var(--space-12); }
 .isg-table th:last-child, .isg-table td:last-child { padding-right: var(--space-12); }
 .isg-table .isg-num { text-align: right; white-space: nowrap; }
 .isg-col-rank { width: 44px; }
-.isg-col-tier { width: 52px; }
-.isg-col-num { width: 72px; }
+/* 1024 미만은 승률·픽률이 모두 열이라 숫자 열을 좁히고 숫자 칸 좌우를 4px 로 둔다(360 폭에서 이름 칸 자리).
+   1024 이상은 아래 미디어 쿼리에서 52px·72px·8px 로 돌아간다 */
+.isg-col-tier { width: 44px; }
+.isg-col-num { width: 56px; }
+.isg-table th.isg-num, .isg-table td.isg-num { padding-left: var(--space-4); }
+.isg-table th.isg-num:not(:last-child), .isg-table td.isg-num:not(:last-child) { padding-right: var(--space-4); }
+.isg-table th.isg-col-tier { padding-left: var(--space-2); padding-right: var(--space-2); } /* '티어' + 정렬 화살표가 44px 에 들도록 */
 .isg-col-count { width: 96px; }
 .isg-col-wide { width: 96px; }
 .isg-col-toggle { width: 44px; }
@@ -70,7 +71,8 @@
 
 /* 행: 모든 폭에서 행 전체를 덮는 링크가 상세로 간다 */
 .isg-table__row { position: relative; }
-.isg-table__row:hover td { background: var(--surface-hover); }
+@media (hover: hover) { .isg-table__row:hover td { background: var(--surface-hover); } }
+.isg-table__row:active td { background: var(--surface-hover); }
 .isg-table__who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .isg-table__link {
   position: absolute;
@@ -106,7 +108,12 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.isg-table__pin:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .isg-table__pin:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
+.isg-table__pin:active { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* 핀만(데스크탑 묶음 열): 이름은 화면에 쓰지 않고 aria-label 과 title(툴팁)로만 둔다 */
+.isg-table__pins--bare { gap: var(--space-6); }
+@media (hover: hover) { .isg-table__pins--bare .isg-table__pin:hover { background: var(--fill-hover); } }
+.isg-table__pins--bare .isg-table__pin:active { background: var(--fill-hover); }
 
 /* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
 .isg-table__row[data-dim] td,
@@ -132,13 +139,13 @@
   color: var(--ink-2);
   cursor: pointer;
 }
-.isg-table__toggle:hover { color: var(--ink); }
+@media (hover: hover) { .isg-table__toggle:hover { color: var(--ink); } }
+.isg-table__toggle:active { color: var(--ink); }
 .isg-table__toggle:focus-visible { outline-offset: -2px; }
 .isg-table__toggle[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 
 /* 펼침 행 */
 .isg-table__detail td { height: auto; padding: var(--space-4) var(--space-12) var(--space-16); background: var(--surface); }
-.isg-table__row:has(.isg-table__toggle[aria-expanded="true"]) td { border-bottom-color: transparent; }
 .isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0; }
 .isg-table__dl dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); }
 .isg-table__dl dd { margin: 0; font-weight: 600; }
@@ -151,17 +158,33 @@
 .isg-table .isg-col-desktop { display: none; }
 /* 1024 이상(breakpoint-desktop): 숨은 열 보임, 이름 열 상한, 펼침 없음 */
 @media (min-width: 1024px) {
+  .isg-table-wrap:not(:has(> .isg-table[data-shape="mobile"])) { border-radius: var(--radius-12); }
   .isg-table:not([data-shape="mobile"]) .isg-col-wide,
   .isg-table:not([data-shape="mobile"]) .isg-col-desktop { display: table-cell; }
   .isg-table:not([data-shape="mobile"]) .isg-col-name { width: 240px; }
+  .isg-table:not([data-shape="mobile"]) .isg-col-tier { width: 52px; }
+  .isg-table:not([data-shape="mobile"]) th.isg-col-tier { padding-left: var(--space-8); padding-right: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) .isg-col-num { width: 72px; }
+  .isg-table:not([data-shape="mobile"]) th.isg-num,
+  .isg-table:not([data-shape="mobile"]) td.isg-num { padding-left: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) th.isg-num:not(:last-child),
+  .isg-table:not([data-shape="mobile"]) td.isg-num:not(:last-child) { padding-right: var(--space-8); }
   .isg-table:not([data-shape="mobile"]) td { height: var(--row-h-desktop); }
   .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
 }
+.isg-table-wrap:has(> .isg-table[data-shape="desktop"]) { border-radius: var(--radius-12); }
 .isg-table[data-shape="desktop"] .isg-col-wide,
 .isg-table[data-shape="desktop"] .isg-col-desktop { display: table-cell; }
 .isg-table[data-shape="desktop"] .isg-col-name { width: 240px; }
+.isg-table[data-shape="desktop"] .isg-col-tier { width: 52px; }
+.isg-table[data-shape="desktop"] th.isg-col-tier { padding-left: var(--space-8); padding-right: var(--space-8); }
+.isg-table[data-shape="desktop"] .isg-col-num { width: 72px; }
+.isg-table[data-shape="desktop"] th.isg-num,
+.isg-table[data-shape="desktop"] td.isg-num { padding-left: var(--space-8); }
+.isg-table[data-shape="desktop"] th.isg-num:not(:last-child),
+.isg-table[data-shape="desktop"] td.isg-num:not(:last-child) { padding-right: var(--space-8); }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
 .isg-table[data-shape="desktop"] .isg-col-toggle,
 .isg-table[data-shape="desktop"] .isg-table__detail,

@@ -23,23 +23,13 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: 56px;
-  color: var(--ink-2);
+  color: var(--ink-3);
   font-size: 12px;
   line-height: 16px;
   text-decoration: none;
 }
-.isg-tabbar__item:hover { color: var(--ink); }
+@media (hover: hover) { .isg-tabbar__item:hover { color: var(--ink); } }
+.isg-tabbar__item:active { color: var(--ink); }
+/* 지금 칸: 진한 글자. 나머지는 흐린 글자(ink-3). 위 가장자리 띠는 두지 않는다 */
 .isg-tabbar__item[aria-current="page"] { color: var(--ink); font-weight: 600; }
-/* 현재 칸: 헤더·탭의 ink 3px 밑줄과 짝인 위 가장자리 띠. 글자색 차이만으로는 약하다 */
-.isg-tabbar__item[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--space-32);
-  height: 3px;
-  border-radius: 0 0 2px 2px;
-  background: var(--ink);
-  transform: translateX(-50%);
-}
 .isg-tabbar__item:focus-visible { outline-offset: -2px; }

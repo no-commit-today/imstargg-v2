@@ -24,8 +24,9 @@
   color: var(--ink);
   text-decoration: none;
 }
-.isg-searchdrop__row:hover,
 .isg-searchdrop__row[data-active] { background: var(--surface-hover); }
+@media (hover: hover) { .isg-searchdrop__row:hover { background: var(--surface-hover); } }
+.isg-searchdrop__row:active { background: var(--surface-hover); }
 /* 입력에 포커스가 남은 채 화살표로 고른 줄: Enter 가 열 대상 */
 .isg-searchdrop__row[data-active] { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .isg-searchdrop__row:focus-visible { outline-offset: -2px; }

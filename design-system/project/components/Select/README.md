@@ -1,13 +1,14 @@
 # Select
 
-현재 값을 보이고 눌러서 목록에서 하나를 고르는 칸이다. 모든 폭의 필터 줄(티어 구간, 패치, 이벤트, 모드, 시즌, 정렬, 국가, 모바일의 역할)에 쓴다. 데스크탑 역할 줄은 `FilterChip` 이고, 역할마다 숫자를 함께 보일 때는 `RoleFilter` 다. 역할 목록의 순서는 `FilterChip` 과 같다.
+현재 값을 보이고 눌러서 목록에서 하나를 고르는 칸이다. 모든 폭의 필터 줄(티어 구간, 패치, 역할, 이벤트, 모드, 시즌, 정렬, 국가)에 쓴다. 역할도 모든 폭에서 셀렉트다(칩 줄을 두지 않는다). 역할마다 숫자를 함께 보일 때는 `RoleFilter` 다. 역할 목록의 순서는 전체 · 탱커 · 대미지 딜러 · 어쌔신 · 저격수 · 투척수 · 컨트롤러 · 서포터다.
 
 ## 넣는 것
 
 - 틀 `<div class="isg-select-wrap">` 안에 트리거와 목록을 둔다. 목록은 트리거 바로 아래(4px)에 뜬다.
 - 트리거: `<button class="isg-select" aria-haspopup="listbox" aria-expanded>` 안에 `<span class="isg-sr">이름</span>`, `<span class="isg-select__value">현재 값</span>`, `chevron-down` 아이콘을 넣는다. 열리면 아이콘이 돈다.
 - 목록: `<ul class="isg-menu isg-float" role="listbox" aria-label="이름">` 안에 `<li class="isg-menu__opt" role="option" aria-selected>`. 각 줄 앞의 `check` 아이콘(`isg-icon isg-icon--sm`)은 고른 줄에서만 보인다. 목록 폭은 트리거 폭과 200px 중 큰 쪽이다.
-- 키보드는 트리거에 포커스를 둔 채 `aria-activedescendant` 로 줄을 가리킨다. 그래서 줄마다 `id` 를 주고, 가리킨 줄에는 `data-active` 를 단다(`surface-hover` 바탕 + 안쪽 2px `focus-ring`).
+- 트리거는 테두리 없이 `--control-bg` 로 채우고 모서리는 `radius-12` 다. 호버하면 `fill-hover` 다. 열린 목록은 `surface-float` 면이다.
+- 키보드는 트리거에 포커스를 둔 채 `aria-activedescendant` 로 줄을 가리킨다. 그래서 줄마다 `id` 를 주고, 가리킨 줄에는 `data-active` 를 단다(`fill-hover` 바탕 + 안쪽 2px `focus-ring`).
 
 ## 언제 쓰나
 

@@ -18,16 +18,17 @@
   min-width: 0;
   min-height: var(--touch-min);
   padding: var(--space-8) var(--space-4);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-8);
-  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--control-bg);
   color: var(--ink);
   font: inherit;
   text-align: center;
   cursor: pointer;
   transition: background-color 0.15s;
 }
-.isg-roles__cell:hover { background: var(--surface-hover); }
+@media (hover: hover) { .isg-roles__cell:hover { background: var(--fill-hover); } }
+.isg-roles__cell:active { background: var(--fill-hover); }
 .isg-roles__icon { width: 24px; height: 24px; margin-bottom: var(--space-2); }
 .isg-roles__name {
   max-width: 100%;
@@ -41,6 +42,6 @@
 }
 .isg-roles__wr { font-size: 16px; line-height: 20px; font-weight: 700; }
 .isg-roles__n { font-size: 12px; line-height: 16px; color: var(--ink-3); }
-.isg-roles__cell[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.isg-roles__cell[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .isg-roles__cell[aria-checked="true"] .isg-roles__name,
 .isg-roles__cell[aria-checked="true"] .isg-roles__n { color: var(--on-ink); }
