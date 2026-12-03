@@ -129,7 +129,7 @@ ImStarGG 는 브롤스타즈 전적·통계 서비스다. 화면의 주인공은
 - 테마는 `<html data-theme="light">`(기본)와 `data-theme="dark"` 두 값이다.
 - 컴포넌트는 `components/bundle.css` 의 `isg-` 클래스다. React 묶음은 없다.
 - 상태는 ARIA 속성으로 건다: `aria-pressed`, `aria-checked`, `aria-selected`, `aria-current`, `aria-expanded`, `aria-sort`, `aria-busy`, `disabled`.
-- 고르는 묶음(유형, 역할)은 하나만 고르는 `radiogroup` + `radio`(`aria-checked`)다. `aria-pressed` 는 켜고 끄는 버튼 하나(즐겨찾기)에만 쓰고, 켜지면 아이콘을 채운다.
+- 고르는 묶음(유형, 역할)은 하나만 고르는 `radiogroup` + `radio`(`aria-checked`)다. `aria-pressed` 는 켜고 끄는 버튼에만 쓰고, 켜지면 아이콘을 채운다.
 - 게임 그림을 불러오지 못하면 `img` 를 빼고 첫 글자나 빈 자리를 보인다. 깨진 그림 표시를 남기지 않는다.
 - 1024 경계에서 모양이 바뀌는 컴포넌트는 뷰포트를 따른다. 컴포넌트 루트에 `data-shape="mobile"` 또는 `data-shape="desktop"` 을 달면 그 모양으로 고정된다(시안의 고정 폭 판, 미리보기 용).
 - 대비 계산 결과는 "대비" 절에 있다.

@@ -1,11 +1,11 @@
 # BottomTabBar
 
-모바일 화면 아래에 고정된 주 메뉴다. 홈 · 브롤러 · 이벤트 · 랭킹 · 내 전적 다섯 칸이다.
+모바일 화면 아래에 고정된 주 메뉴다. 홈 · 브롤러 · 이벤트 · 랭킹 네 칸이다. 칸은 같은 폭으로 나눈다.
 
 ## 넣는 것
 
 - 틀은 `<nav class="isg-tabbar" aria-label="주 메뉴">` 이다.
-- 칸은 `<a class="isg-tabbar__item" href>` 이고, 아이콘과 이름을 넣는다. 아이콘은 `house` · `chart-column` · `calendar-days` · `trophy` · `user` 다.
+- 칸은 `<a class="isg-tabbar__item" href>` 이고, 아이콘과 이름을 넣는다. 아이콘은 `house` · `chart-column` · `calendar-days` · `trophy` 다.
 - 현재 칸에는 `aria-current="page"` 를 단다.
 
 ## 규칙

@@ -1,6 +1,6 @@
 # AppHeader
 
-모든 화면 위의 헤더다. 데스크탑은 로고 · 메뉴 · 통합 검색 · 내 전적을 담은 막대이고, 모바일은 로고와 검색 버튼만 둔 상단 바다.
+모든 화면 위의 헤더다. 데스크탑은 로고 · 메뉴 · 통합 검색을 담은 막대이고, 모바일은 로고와 검색 버튼만 둔 상단 바다.
 
 ## 넣는 것
 
@@ -9,7 +9,6 @@
   - 로고 링크 `.isg-header__logo`: 흰 글자 워드마크 `logo.webp`, 높이 24px, `alt="ImStarGG"`
   - 메뉴 `nav.isg-header__nav`: `a.isg-header__nav-link` 로 브롤러 · 이벤트 · 랭킹. 현재 메뉴에 `aria-current="page"`.
   - 통합 검색: `SearchField` 에 `isg-search--onheader isg-header__search`
-  - 내 전적 링크 `.isg-header__me`: 중립 아바타 24px + "내 전적"
 - 모바일 막대 `<div class="isg-header__bar isg-header__mobile">` 에 넣는 것:
   - 첫 화면은 로고, `.isg-header__spacer`, 검색 아이콘 버튼이다.
   - 하위 화면은 `isg-header--sub` 를 더하고, 뒤로 버튼(`chevron-left`), 제목 `.isg-header__title`, 검색 아이콘 버튼을 둔다.

@@ -5,8 +5,8 @@
 ## 넣는 것
 
 - `<button class="isg-btn isg-btn--primary|--secondary|--text|--icon" type="button">`. 글자는 동사 하나다: "전적 갱신", "다시 시도", "더 보기", "적용하기", "초기화".
-- 글자 앞에 아이콘을 둘 수 있다: lucide 20px, `class="isg-icon"`. 미리보기는 `refresh-cw`, `copy`, `star`, `arrow-down-up`, `loader-circle` 을 쓴다.
-- 아이콘 버튼은 글자 없이 `aria-label` 을 반드시 단다("태그 복사", "즐겨찾기", "정렬 방향 바꾸기"). 켜고 끄는 버튼(즐겨찾기)은 `aria-pressed` 를 단다.
+- 글자 앞에 아이콘을 둘 수 있다: lucide 20px, `class="isg-icon"`. 미리보기는 `refresh-cw`, `copy`, `arrow-down-up`, `loader-circle` 을 쓴다.
+- 아이콘 버튼은 글자 없이 `aria-label` 을 반드시 단다("태그 복사", "정렬 방향 바꾸기"). 켜고 끄는 버튼은 `aria-pressed` 를 단다.
 - 링크로 이동하는 버튼 모양은 `<a class="isg-btn …" href>` 로 쓴다.
 
 ## 언제 쓰나

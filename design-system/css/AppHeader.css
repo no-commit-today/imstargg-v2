@@ -35,7 +35,6 @@
   background: var(--header-ink);
 }
 .isg-header__search { flex: 1 1 auto; max-width: 400px; margin-left: auto; }
-.isg-header__me { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--touch-min); color: var(--header-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
 /* 1024 이상(breakpoint-desktop): 데스크탑 막대 */
 @media (min-width: 1024px) {
   .isg-header:not([data-shape="mobile"]) .isg-header__desktop { display: flex; }
