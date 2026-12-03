@@ -98,8 +98,9 @@ function frameDoc(comp, src, theme, natural) {
   if (natural) s = s.replace(/\sdata-shape="(?:mobile|desktop)"/g, '');
   s = s.replace(/\/_blob\/([0-9a-f]{32})/g, (all, id) => blobMap[id] || all);
   const base = 'file://' + path.join(PROJECT, 'components', comp.startsWith('tests/') ? 'Button' : comp) + '/';
+  // 문자 집합 선언은 문서 앞 1024 바이트 안에 있어야 한다. 아래 CSS 가 원래 <meta charset> 을 뒤로 밀어내므로 먼저 둔다
   const inject =
-    `<base href="${base}">` +
+    `<meta charset="utf-8"><base href="${base}">` +
     `<script>window.__errs=[];addEventListener('error',function(e){if(e instanceof ErrorEvent)__errs.push(String(e.message))},true);</script>` +
     `<style>${tokensCss}\n${bundleCss}</style>`;
   s = s.replace(/<head>/i, `<head>${inject}`);
