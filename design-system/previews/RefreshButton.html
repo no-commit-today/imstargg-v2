@@ -23,22 +23,22 @@
   <section>
     <p class="pv-label">진행 중</p>
     <div class="isg-refresh" data-state="running">
-      <button class="isg-btn isg-btn--primary" type="button" disabled aria-busy="true"><svg data-icon="loader-circle"></svg>갱신 중…</button>
-      <div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 진행 중…</p></div>
+      <button class="isg-btn isg-btn--primary" type="button" aria-disabled="true" aria-busy="true"><svg data-icon="loader-circle"></svg>갱신 중…</button>
+      <div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div>
     </div>
   </section>
   <section>
     <p class="pv-label">지연</p>
     <div class="isg-refresh" data-state="delayed">
-      <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>전적 갱신</button>
-      <div class="isg-refresh__info"><p class="isg-refresh__meta"><svg data-icon="circle-alert"></svg>갱신이 지연되고 있어요 — 다시 시도해 주세요</p></div>
+      <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>다시 시도</button>
+      <div class="isg-refresh__info"><p class="isg-refresh__meta"><svg data-icon="circle-alert"></svg>갱신이 지연되고 있어요</p></div>
     </div>
   </section>
   <section>
     <p class="pv-label">실패</p>
     <div class="isg-refresh" data-state="failed">
       <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>다시 시도</button>
-      <div class="isg-refresh__info"><p class="isg-refresh__meta"><svg data-icon="circle-alert"></svg>갱신 실패 — 잠시 후 다시 시도해 주세요</p><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div>
+      <div class="isg-refresh__info"><p class="isg-refresh__meta"><svg data-icon="circle-alert"></svg>갱신하지 못했어요</p><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div>
     </div>
   </section>
   <section>

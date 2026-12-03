@@ -6,7 +6,7 @@
 
 - `<span class="isg-avatar isg-avatar--24|64" data-rarity="…">` 다. 수식어가 없으면 36px 이다.
 - 안에는 `<img class="isg-avatar__img" alt="브롤러 이름">` 를 넣는다.
-- 그림 주소가 없으면 `<span class="isg-avatar__initial" aria-hidden="true">첫 글자</span>` 만 넣고, 루트에 `role="img" aria-label="이름"` 을 단다.
+- 그림 주소가 없으면 `<span class="isg-avatar__initial" aria-hidden="true">첫 글자</span>` 만 넣고, 루트에 `role="img" aria-label="이름"` 을 단다. 첫 글자는 `badge`(36px 얼굴 14px, 24px 얼굴 12px, 64px 얼굴 24px)다.
 - 그림 주소가 있어도 첫 글자를 `img` 아래에 먼저 깐다. 그림을 불러오지 못하면(onError) `img` 를 빼서 첫 글자가 드러나게 한다. 깨진 그림 표시를 남기지 않는다. 클럽 배지는 실패하면 고정 클럽 그림으로 바꾼다.
 - `data-rarity` 값은 서비스의 희귀도와 이렇게 맞춘다:
 
@@ -41,5 +41,5 @@
 - 크기는 `avatar-24`(묶음·검색 결과), `avatar-36`(표 행), `avatar-64`(상세 머리) 셋이다. 모서리는 각각 `radius-4`·`radius-6`·`radius-8` 이다.
 - 첫 글자는 `on-rarity-*` 색이다. 울트라의 첫 글자는 `rarity-ultra-00` 원판 위에 둔다.
 - 울트라 칸은 `background-color` 만 움직이고, 크기·위치를 바꾸거나 `will-change` 를 쓰지 않는다. 한 화면에 울트라가 여럿이어도 레이아웃을 다시 계산하지 않는다.
-- 움직임을 줄이면 칸이 멈추고 대각선 무지개 한 순간이 남는다.
+- 울트라 칸은 4초(두 바퀴) 돈 뒤 대각선 무지개 한 순간에서 멈춘다. 움직임을 줄이면 처음부터 그 순간에 멈춰 있다.
 - 게임 그림을 시스템에 싣지 않는다. 미리보기의 사람 모양은 자리표시다.

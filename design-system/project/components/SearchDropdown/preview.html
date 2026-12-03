@@ -9,6 +9,7 @@
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
   .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-mobile { max-width: 390px; }
 </style>
 </head>
 <body>
@@ -17,17 +18,18 @@
     <p class="pv-label">입력 전</p>
     <div class="isg-searchdrop isg-float" role="region" aria-label="통합 검색">
       <section class="isg-searchdrop__group" aria-labelledby="sd-g2">
-        <div class="isg-searchdrop__head"><h3 class="isg-searchdrop__title-h" id="sd-g2">최근 검색</h3><button class="isg-btn isg-btn--text" type="button">지우기</button></div>
+        <div class="isg-searchdrop__head"><h3 class="isg-searchdrop__title-h" id="sd-g2">최근 검색</h3><button class="isg-btn isg-btn--text" type="button">모두 지우기</button></div>
         <ul class="isg-searchdrop__list">
-          <li><a class="isg-searchdrop__row" href="#"><span class="isg-avatar isg-avatar--neutral" role="img" aria-label="HelloWorld"><span class="isg-avatar__initial" aria-hidden="true">H</span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">HelloWorld</span><span class="isg-searchdrop__sub">#88J8Q9RPV</span></span><span class="isg-searchdrop__end"></span></a></li>
-          <li><a class="isg-searchdrop__row" href="#"><span class="isg-avatar isg-avatar--neutral" role="img" aria-label="하이스트"><span class="isg-avatar__initial" aria-hidden="true">하</span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">하이스트 · 100경</span><span class="isg-searchdrop__sub">이벤트</span></span><span class="isg-searchdrop__end"></span></a></li>
+          <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">H</span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">HelloWorld</span><span class="isg-searchdrop__sub">#88J8Q9RPV</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="HelloWorld 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>
+          <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#"><span class="isg-mode isg-mode--tile" data-mode="heist" aria-hidden="true"><span class="isg-mode__tile" aria-hidden="true"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""></span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">하이스트 · 100경</span><span class="isg-searchdrop__sub">이벤트</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="하이스트 · 100경 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>
         </ul>
       </section>
     </div>
   </section>
   <section>
     <p class="pv-label">콜트 입력</p>
-    <div class="isg-searchdrop isg-float" role="region" aria-label="콜트 검색 결과">
+    <div class="isg-searchdrop isg-float" role="region" aria-label="콜트 검색 결과" id="sd-results">
+      <p class="isg-sr" aria-live="polite">콜트러버, 플레이어 1/2</p>
       <section class="isg-searchdrop__group" aria-labelledby="sd-g3">
         <div class="isg-searchdrop__head"><h3 class="isg-searchdrop__title-h" id="sd-g3">플레이어<span class="isg-searchdrop__count">2명</span></h3></div>
         <ul class="isg-searchdrop__list">
@@ -66,6 +68,18 @@
         <div class="isg-searchdrop__head"><h3 class="isg-searchdrop__title-h" id="sd-g8">클럽</h3></div>
         <ul class="isg-searchdrop__list">
           <li><a class="isg-searchdrop__row" href="#"><span class="isg-avatar isg-avatar--neutral" role="img" aria-label="콜트 연구회"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">콜트 연구회</span><span class="isg-searchdrop__sub">#2PQ9L8YV · 멤버 27/30</span></span><span class="isg-searchdrop__end"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg>812,450</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">1024 미만 · 검색 화면 목록(헤더 아래 전체 폭)</p>
+    <div class="isg-searchdrop isg-searchdrop--page" role="region" aria-label="통합 검색">
+      <section class="isg-searchdrop__group" aria-labelledby="sd-p2">
+        <div class="isg-searchdrop__head"><h3 class="isg-searchdrop__title-h" id="sd-p2">최근 검색</h3><button class="isg-btn isg-btn--text" type="button">모두 지우기</button></div>
+        <ul class="isg-searchdrop__list">
+          <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">H</span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">HelloWorld</span><span class="isg-searchdrop__sub">#88J8Q9RPV</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="HelloWorld 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>
+          <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#"><span class="isg-mode isg-mode--tile" data-mode="heist" aria-hidden="true"><span class="isg-mode__tile" aria-hidden="true"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""></span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">하이스트 · 100경</span><span class="isg-searchdrop__sub">이벤트</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="하이스트 · 100경 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>
         </ul>
       </section>
     </div>

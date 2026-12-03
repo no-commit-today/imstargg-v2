@@ -109,7 +109,7 @@ function frameDoc(comp, src, theme, natural) {
 
 // 프레임 안에서 도는 검사 (host 페이지에 문자열로 들어간다)
 const AUDIT = String(function audit(win, doc, meta) {
-  const R = { overflow: [], blank: false, errs: (win.__errs || []).slice(), contrast: [], unchecked: [], focus: [], focusWarn: [], touch: [], shape: [], motion: [], clip: [], aria: [], state: [], img: [], height: 0 };
+  const R = { overflow: [], blank: false, errs: (win.__errs || []).slice(), contrast: [], unchecked: [], focus: [], focusWarn: [], touch: [], shape: [], motion: [], clip: [], num: [], aria: [], state: [], img: [], height: 0 };
   const cs = (el, p) => win.getComputedStyle(el, p);
   const desc = (el) => {
     const cls = (el.getAttribute('class') || '').split(/\s+/).filter(Boolean).slice(0, 2).join('.');
@@ -267,6 +267,18 @@ const AUDIT = String(function audit(win, doc, meta) {
     if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) R.clip.push(`${desc(el)}: 내용 ${el.scrollWidth} > 칸 ${el.clientWidth}`);
   }
   R.clip = R.clip.slice(0, 8);
+  // 숫자는 잘리지 않는다: 작은 줄에 덧붙인 숫자가 잘리는 조상(넘침 숨김) 밖으로 나가면 실패. 말줄임은 글자 쪽만 한다
+  for (const el of body.querySelectorAll('.isg-table__sub-num, .isg-table__sub-mobile')) {
+    if (!visible(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    for (let p = el.parentElement; p && p !== body; p = p.parentElement) {
+      if (cs(p).overflowX === 'visible') continue;
+      const pr = p.getBoundingClientRect();
+      if (r.right > pr.right + 0.5 || r.left < pr.left - 0.5) R.num.push(`${desc(el)}: ${desc(p)} 밖 ${Math.round(r.right - pr.right)}px`);
+      break;
+    }
+  }
   // ARIA 구조
   for (const lb of body.querySelectorAll('[role="listbox"]'))
     for (const d of lb.querySelectorAll('a,button,input,select,textarea,h1,h2,h3,h4,h5,h6,section,p')) {
@@ -371,16 +383,17 @@ function renderCheck(comp, src) {
 function shots(comp, src, heights) {
   const dir = path.join(OUT, 'shots');
   fs.mkdirSync(dir, { recursive: true });
+  const name = comp.replace(/\//g, '-'); // tests/BrokenImage → tests-BrokenImage (out 아래에 하위 폴더를 만들지 않는다)
   for (const theme of THEMES)
     for (const width of widthsFor(comp)) {
       const h = Math.min(Math.max(heights[`${theme}.${width}`] || 600, 200), 3000);
-      const page = path.join(OUT, 'host', `${comp}.shot.${theme}.${width}.html`);
+      const page = path.join(OUT, 'host', `${name}.shot.${theme}.${width}.html`);
       const html = frameDoc(comp, src, theme, false);
       fs.writeFileSync(
         page,
         `<!doctype html><html><body style="margin:0;background:#808080"><iframe id="f" width="${width}" height="${h}" style="border:0;display:block"></iframe><script>document.getElementById('f').srcdoc=${JSON.stringify(html).replace(/<\/script/gi, '<\\/script')};</script></body></html>`
       );
-      chrome([`--user-data-dir=${path.join(OUT, 'prof', comp + '-shot')}`, `--window-size=${Math.max(width, 500)},${h}`, `--screenshot=${path.join(dir, `${comp}.${theme}.${width}.png`)}`, 'file://' + page]);
+      chrome([`--user-data-dir=${path.join(OUT, 'prof', name + '-shot')}`, `--window-size=${Math.max(width, 500)},${h}`, `--screenshot=${path.join(dir, `${name}.${theme}.${width}.png`)}`, 'file://' + page]);
     }
 }
 
@@ -402,7 +415,7 @@ for (const comp of targets) {
       const tag = `[${r.pass} ${r.theme || ''} ${r.width || ''}]`;
       if (r.crash) { problems.push(`렌더 실패 ${tag}`); detail.push(`${tag} ${r.crash}`); continue; }
       if (r.pass === 'normal') heights[`${r.theme}.${r.width}`] = r.height;
-      const cats = [['overflow', '넘침'], ['errs', '스크립트 오류'], ['contrast', '대비'], ['focus', '포커스'], ['touch', '터치 크기'], ['shape', '모양'], ['motion', '움직임'], ['clip', '잘림'], ['aria', 'ARIA'], ['state', '상태 표시'], ['img', '그림']];
+      const cats = [['overflow', '넘침'], ['errs', '스크립트 오류'], ['contrast', '대비'], ['focus', '포커스'], ['touch', '터치 크기'], ['shape', '모양'], ['motion', '움직임'], ['clip', '잘림'], ['num', '숫자 잘림'], ['aria', 'ARIA'], ['state', '상태 표시'], ['img', '그림']];
       for (const [k, label] of cats) if (r[k] && r[k].length) { problems.push(`${label} ${tag}`); r[k].slice(0, 6).forEach((x) => detail.push(`${tag} ${label}: ${x}`)); }
       if (r.blank) problems.push(`빈 화면 ${tag}`);
     }

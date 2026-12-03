@@ -36,6 +36,7 @@
 .isg-event__name {
   display: -webkit-box;
   overflow: hidden;
+  min-height: 44px; /* 두 줄 자리를 늘 잡아 한 줄 이름 카드와 맵 크기를 맞춘다 */
   font-weight: 600;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

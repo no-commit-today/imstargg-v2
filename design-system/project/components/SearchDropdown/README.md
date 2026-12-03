@@ -8,12 +8,13 @@
 - 묶음은 `<section class="isg-searchdrop__group" aria-labelledby>` 이다.
   - 머리 `<div class="isg-searchdrop__head">` 안의 `<h3 class="isg-searchdrop__title-h" id>` 에 묶음 이름과 `<span class="isg-searchdrop__count">2명</span>` 을 쓴다.
   - 행은 `<ul class="isg-searchdrop__list">` 안의 `<li>` 에 넣는다.
-  - 최근 검색 머리에는 오른쪽에 "지우기" 글자 버튼을 둔다.
+  - 최근 검색 머리에는 오른쪽에 "모두 지우기" 글자 버튼을 둔다. 최근 검색 줄은 `<li class="isg-searchdrop__item">` 안에 행 링크와 그 줄만 지우는 아이콘 버튼 `<button class="isg-searchdrop__remove isg-btn isg-btn--icon" aria-label="이름 지우기">`(`x`)을 나란히 둔다.
 - 행은 `<a class="isg-searchdrop__row" href>` 이다. 안에 넣는 것:
-  - 얼굴·아이콘(`BrawlerAvatar` 36px, 플레이어·클럽은 `isg-avatar--neutral`)
+  - 얼굴·아이콘(`BrawlerAvatar` 36px, 플레이어·클럽은 `isg-avatar--neutral`, 이벤트는 `ModeLabel` 작은 칸 `isg-mode--tile`). 이름이 옆에 있으므로 얼굴·칸은 `aria-hidden` 이다.
   - `.isg-searchdrop__main`: `.isg-searchdrop__title`(이름, 일치하는 부분은 `<mark>`)과 `.isg-searchdrop__sub`(태그 · 랭크 · 멤버 수)
   - `.isg-searchdrop__end`: 트로피(`trophy` 아이콘 + 숫자) 또는 티어 배지(`isg-tier--sm`) + 승률
 - 입력에 포커스를 둔 채 화살표로 고른 행(Enter 로 열 행)에는 `data-active` 를 단다(`surface-hover` 바탕 + 안쪽 2px `focus-ring`). Tab 으로 행에 가면 행 자신의 포커스 링이 보인다.
+- 목록 안 맨 앞에 `<p class="isg-sr" aria-live="polite">` 를 두고, 고른 행이 바뀔 때마다 "콜트러버, 플레이어 1/2"처럼 이름 · 묶음 · 순번을 넣는다. 포커스가 입력에 남아 있어 화면 낭독기는 이 알림으로만 고른 행을 안다.
 - 결과가 없는 묶음은 `<p class="isg-searchdrop__empty">'콜트'가 들어간 이벤트가 없어요</p>` 로 쓴다.
 - 태그(#…)를 넣으면 맨 위 플레이어 행 끝에 `.isg-searchdrop__go` "불러오기"(`chevron-right`)를 둔다.
 
@@ -22,5 +23,6 @@
 - 묶음 순서는 플레이어, 클럽, 브롤러, 이벤트다.
 - 일치하는 부분은 굵게만 보인다. 노란 형광 배경을 쓰지 않는다.
 - 긴 이름(최대 15자)과 작은 줄은 말줄임으로 끝낸다.
-- 목록 폭은 검색 칸과 같고 480px 을 넘지 않는다. 높이는 화면의 70% 까지이고, 넘치면 목록 안에서만 스크롤한다.
+- 1024 이상에서는 `isg-float` 로 띄운다. 목록 폭은 검색 칸과 같고 480px 을 넘지 않는다. 높이는 화면의 70% 까지이고, 넘치면 목록 안에서만 스크롤한다.
+- 1024 미만에서는 `isg-float` 없이 `isg-searchdrop--page` 를 더해 헤더 아래 전체 폭에 깐다. 높이 제한이 없고 화면이 스크롤한다.
 - 행 높이는 56px 이상이다.

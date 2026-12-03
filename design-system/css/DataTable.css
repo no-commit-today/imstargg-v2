@@ -1,6 +1,7 @@
 .isg-table-wrap {
   min-width: 0;
   overflow: hidden;
+  overflow: clip; /* hidden 은 스크롤 상자를 만들어 머리줄이 화면에 붙지 못한다 */
   border: 1px solid var(--line);
   border-radius: var(--radius-12);
   background: var(--surface);
@@ -10,11 +11,16 @@
   border-collapse: collapse;
   table-layout: fixed;
 }
+/* 머리줄은 화면 위에 붙는다. 붙어 있는 머리 띠가 있으면 화면이 --table-sticky-top 에 그 높이를 준다.
+   겹친 테두리는 붙지 않으므로 아래 선은 그림자로 긋는다 */
 .isg-table th {
+  position: sticky;
+  top: var(--table-sticky-top, 0px);
+  z-index: 3;
   height: var(--control-h);
   padding: 0 var(--space-8);
   background: var(--surface-sunken);
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 var(--line);
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
@@ -37,9 +43,10 @@
 .isg-col-num { width: 72px; }
 .isg-col-count { width: 96px; }
 .isg-col-wide { width: 96px; }
+.isg-col-toggle { width: 44px; }
 .isg-table__rank { color: var(--ink-2); }
 
-/* 정렬 머리 */
+/* 정렬 머리: 쉬는 열은 위아래 화살표(ink-3), 정렬 중인 열은 방향 화살표(ink) */
 .isg-table__sort {
   display: inline-flex;
   align-items: center;
@@ -53,70 +60,109 @@
   cursor: pointer;
 }
 .isg-table__sort:focus-visible { outline-offset: -2px; }
-.isg-table__sort .isg-icon { visibility: hidden; }
+.isg-table__sort-idle { color: var(--ink-3); }
+.isg-table__sort-on { display: none; }
 .isg-table th[aria-sort] { color: var(--ink); }
-.isg-table th[aria-sort] .isg-table__sort .isg-icon { visibility: visible; }
-.isg-table th[aria-sort="ascending"] .isg-table__sort .isg-icon { transform: rotate(180deg); }
+.isg-table th[aria-sort] .isg-table__sort-idle { display: none; }
+.isg-table th[aria-sort] .isg-table__sort-on { display: block; }
+.isg-table th[aria-sort="ascending"] .isg-table__sort-on { transform: rotate(180deg); }
 .isg-table th.isg-num .isg-table__sort { flex-direction: row-reverse; }
 
-/* 이름 칸: 얼굴 + 이름 + 작은 줄. 링크(데스크탑)·펼침 버튼(모바일)은 행 전체를 덮는 겹이다 */
+/* 행: 모든 폭에서 행 전체를 덮는 링크가 상세로 간다 */
 .isg-table__row { position: relative; }
 .isg-table__row:hover td { background: var(--surface-hover); }
 .isg-table__who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
-.isg-table__link,
-.isg-table__expand {
+.isg-table__link {
   position: absolute;
   inset: 0;
   z-index: 1;
   display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
-.isg-table__link:focus-visible,
-.isg-table__expand:focus-visible { outline-offset: -2px; }
+.isg-table__link:focus-visible { outline-offset: -2px; }
+/* 행 안의 다른 대상(펼침 단추, 핀 링크)은 행 링크 위에 둔다 */
+.isg-table__row :is(a, button):not(.isg-table__link) { position: relative; z-index: 2; }
 .isg-table__name { display: grid; min-width: 0; }
 .isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+/* 숫자를 덧붙인 작은 줄: 좁으면 글자만 말줄임하고 숫자는 남긴다 */
+.isg-table__sub:has(> .isg-table__sub-num) { display: flex; gap: var(--space-4); }
+.isg-table__sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.isg-table__sub-num { flex: none; }
 .isg-table__strong { font-size: 16px; line-height: 20px; font-weight: 700; }
+
+/* 브롤러 묶음 칸(예: 상대하기 어려운 브롤러): 핀 + 이름 링크 */
+/* 데스크탑에서는 남는 폭을 가진 열에 한 줄로, 펼침 행에서는 줄을 바꾼다. 넘침을 숨기면 핀의 포커스 링이 잘린다 */
+.isg-table__pins { display: flex; gap: var(--space-12); min-width: 0; }
+.isg-table__pin {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--avatar-24);
+  border-radius: var(--radius-4);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.isg-table__pin:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
 .isg-table__row[data-dim] td,
 .isg-table__row[data-dim] .isg-table__sub { color: var(--ink-3); }
 .isg-table__empty { color: var(--ink-3); }
 
-/* 바쁨: 새 응답 전까지 앞 표를 흐리게 */
-.isg-table[aria-busy="true"] tbody { opacity: 0.5; }
+/* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다 */
+.isg-table[aria-busy="true"] th { box-shadow: inset 0 -2px 0 var(--ink); }
+.isg-table[aria-busy="true"] td,
+.isg-table[aria-busy="true"] .isg-table__rank { color: var(--ink-3); }
 
-/* 모바일 펼침 행 */
+/* 펼침 단추(1024 미만): 오른쪽 끝 열, 행 링크 위 */
+.isg-table th.isg-col-toggle, .isg-table td.isg-col-toggle { padding: 0; }
+.isg-table__toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.isg-table__toggle:hover { color: var(--ink); }
+.isg-table__toggle:focus-visible { outline-offset: -2px; }
+.isg-table__toggle[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
+
+/* 펼침 행 */
 .isg-table__detail td { height: auto; padding: var(--space-4) var(--space-12) var(--space-16); background: var(--surface); }
-.isg-table__row:has(.isg-table__expand[aria-expanded="true"]) td { border-bottom-color: transparent; }
-.isg-table__more { position: relative; z-index: 1; }
-.isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0 0 var(--space-8); }
+.isg-table__row:has(.isg-table__toggle[aria-expanded="true"]) td { border-bottom-color: transparent; }
+.isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0; }
 .isg-table__dl dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); }
 .isg-table__dl dd { margin: 0; font-weight: 600; }
+.isg-table__dl-full { grid-column: 1 / -1; }
+.isg-table__detail .isg-table__pins { flex-wrap: wrap; gap: 0 var(--space-16); }
+.isg-table__detail .isg-table__pin { min-height: 44px; font-weight: 400; }
 
-/* 모바일 모양: 넓은 열·링크 숨김, 펼침 버튼 보임 */
-.isg-table .isg-col-wide { display: none; }
-.isg-table__link { display: none; }
-/* 1024 이상(breakpoint-desktop): 행 전체 링크, 넓은 열 보임, 펼침 없음 */
+/* 모바일 모양: 넓은 열·데스크탑 열 숨김, 펼침 단추 열 보임 */
+.isg-table .isg-col-wide,
+.isg-table .isg-col-desktop { display: none; }
+/* 1024 이상(breakpoint-desktop): 숨은 열 보임, 이름 열 상한, 펼침 없음 */
 @media (min-width: 1024px) {
-  .isg-table:not([data-shape="mobile"]) .isg-col-wide { display: table-cell; }
+  .isg-table:not([data-shape="mobile"]) .isg-col-wide,
+  .isg-table:not([data-shape="mobile"]) .isg-col-desktop { display: table-cell; }
+  .isg-table:not([data-shape="mobile"]) .isg-col-name { width: 240px; }
   .isg-table:not([data-shape="mobile"]) td { height: var(--row-h-desktop); }
-  .isg-table:not([data-shape="mobile"]) .isg-table__link { display: block; }
-  .isg-table:not([data-shape="mobile"]) .isg-table__expand,
+  .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
 }
-.isg-table[data-shape="desktop"] .isg-col-wide { display: table-cell; }
+.isg-table[data-shape="desktop"] .isg-col-wide,
+.isg-table[data-shape="desktop"] .isg-col-desktop { display: table-cell; }
+.isg-table[data-shape="desktop"] .isg-col-name { width: 240px; }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
-.isg-table[data-shape="desktop"] .isg-table__link { display: block; }
-.isg-table[data-shape="desktop"] .isg-table__expand,
+.isg-table[data-shape="desktop"] .isg-col-toggle,
 .isg-table[data-shape="desktop"] .isg-table__detail,
 .isg-table[data-shape="desktop"] .isg-table__sub-mobile { display: none; }
-/* 모든 폭에서 행 전체 링크: 숨는 열이 없는 표(랭킹, 클럽 멤버) */
-.isg-table--rowlink .isg-table__link { display: block; }
-.isg-table--rowlink .isg-table__expand,
-.isg-table--rowlink .isg-table__detail { display: none; }

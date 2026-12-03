@@ -10,5 +10,5 @@
 .isg-state__msg { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
 
 /* 불러오는 중: 움직이지 않는 덩어리 */
-.isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--surface-hover); }
+.isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--line); }
 .isg-skeleton--avatar { width: var(--avatar-36); height: var(--avatar-36); border-radius: var(--radius-6); }

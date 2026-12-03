@@ -5,7 +5,7 @@
 ## 넣는 것
 
 - `<div class="isg-state" data-kind="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg">`, 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
-- 아이콘은 `circle-alert`(실패, `down` 색), `inbox`(비어 있음), `loader-circle`(준비 중), `user`(플레이어 없음)를 쓴다.
+- 아이콘은 상태마다 다르다: `circle-alert`(실패, `down` 색), `inbox`(기록 없음), `search-x`(필터 결과 없음), `chart-no-axes-column`(데이터 부족), `hourglass`(준비 중), `ban`(미지원 모드), `user`(플레이어 없음). 준비 중에 돌지 않는 로딩 아이콘을 쓰지 않는다(멈춘 것처럼 보인다).
 - 문구는 서비스 문구 그대로 쓴다:
 
 | 자리 | 문구 | 버튼 |
@@ -13,14 +13,15 @@
 | 전투 목록 실패 | 전투 기록을 불러오지 못했어요 | 다시 시도 |
 | 전투 기록 없음 | 최근 전투 기록이 없어요 | — |
 | 유형 필터 결과 0 | 이 유형의 전투가 없어요 | 전체 보기 |
-| 통계 표 빈 결과 | 해당 조건에 통계 데이터가 없습니다. | 조건 바꾸기 |
+| 통계 표 빈 결과 | 해당 조건에 통계 데이터가 없습니다. | 초기화 |
 | 조합·상대 표 | 데이터가 부족합니다. | — |
 | 통계 준비 중 | 통계를 준비하고 있습니다 | — |
 | 통계 미지원 모드 | 이 모드는 통계를 제공하지 않습니다 | — |
 | 플레이어 없음 | 플레이어 기록이 아직 없어요 | 불러오기 (주 버튼) |
 
-- 불러오는 중에는 `<span class="isg-skeleton">` 덩어리로 표 자리의 모양을 흉내 낸다. 얼굴 자리는 `isg-skeleton--avatar` 다. 덩어리를 감싼 상자에 `aria-busy="true"` 를 단다.
-- 필터를 바꾸는 중에는 앞 표에 `aria-busy="true"` 를 달아 흐리게 둔다(`DataTable`).
+- 불러오는 중에는 `<span class="isg-skeleton">` 덩어리(`line`)로 표 자리의 모양을 흉내 낸다. 얼굴 자리는 `isg-skeleton--avatar` 다. 덩어리를 감싼 상자에 `aria-busy="true"` 를 단다.
+- 필터를 바꾸는 중에는 앞 표에 `aria-busy="true"` 를 단다(`DataTable`: 글자 `ink-3`, 머리줄 아래 2px 띠).
+- '전체 보기'는 유형 필터를 전체로, '초기화'는 통계 필터(티어 구간·패치 등)를 기본값으로 되돌린다.
 
 ## 규칙
 

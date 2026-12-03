@@ -8,7 +8,7 @@
   - `.isg-kpi__label`: 지표 이름. 짧은 명사구다.
   - `.isg-kpi__value`: 큰 숫자.
   - `.isg-kpi__sub`: 작은 줄. 전투 수나 승패 수다.
-- 둘을 나란히 둘 때는 `<div class="isg-kpi-group">` 으로 묶는다. 좁으면 아래로 내려간다.
+- 둘을 나란히 둘 때는 `<div class="isg-kpi-group">` 으로 묶는다. 좁으면 아래로 내려간다. 한 칸은 320px 을 넘지 않고, 남는 폭은 오른쪽에 둔다.
 
 ## 모양
 

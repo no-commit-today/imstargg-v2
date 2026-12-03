@@ -6,7 +6,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--radius-6);
-  font-size: 14px;
+  font-size: 14px; /* badge */
   line-height: 1;
   font-weight: 700;
 }

@@ -6,10 +6,13 @@
 .isg-tabs__tab {
   position: relative;
   display: inline-flex;
+  flex: 1 1 0;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-6);
+  justify-content: center;
+  min-width: 0;
   height: var(--control-h);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-4);
   color: var(--ink-2);
   font-weight: 600;
   text-decoration: none;
@@ -28,4 +31,12 @@
   border-radius: 3px 3px 0 0;
   background: var(--ink);
 }
-.isg-tabs__count { color: var(--ink-3); font-weight: 400; }
+.isg-tabs__count { color: var(--ink-3); font-size: 12px; line-height: 16px; font-weight: 400; }
+/* 1024 미만은 탭을 같은 폭으로 나누고 개수를 이름 아래 줄에 둔다(360 폭에서 넘치지 않게).
+   1024 이상(breakpoint-desktop)은 글자 폭 탭, 개수는 이름 옆 */
+@media (min-width: 1024px) {
+  .isg-tabs:not([data-shape="mobile"]) .isg-tabs__tab { flex: none; flex-direction: row; gap: var(--space-6); padding: 0 var(--space-12); }
+  .isg-tabs:not([data-shape="mobile"]) .isg-tabs__count { font-size: inherit; line-height: inherit; }
+}
+.isg-tabs[data-shape="desktop"] .isg-tabs__tab { flex: none; flex-direction: row; gap: var(--space-6); padding: 0 var(--space-12); }
+.isg-tabs[data-shape="desktop"] .isg-tabs__count { font-size: inherit; line-height: inherit; }

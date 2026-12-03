@@ -17,4 +17,5 @@
 }
 .isg-kpi[data-shape="desktop"] { padding: var(--space-20); }
 .isg-kpi[data-shape="desktop"] .isg-kpi__value { font-size: 32px; line-height: 36px; }
-.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
+/* 넓은 화면에서 띠가 끝없이 늘면 숫자보다 노란 면이 커진다: 한 칸은 320px 까지 */
+.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); gap: var(--space-8); }

@@ -36,9 +36,12 @@
 | `tier-s-ink` | `tier-s-bg` | 11.27 | 4.5 | 티어 S |
 | `tier-a-ink` | `tier-a-bg` | 8.76 | 4.5 | 티어 A |
 | `tier-b-ink` | `tier-b-bg` | 6.75 | 4.5 | 티어 B |
-| `tier-c-ink` | `tier-c-bg` | 14.18 | 4.5 | 티어 C |
+| `tier-c-ink` | `tier-c-bg` | 12.65 | 4.5 | 티어 C |
 | `tier-d-ink` | `surface` | 7.97 | 4.5 | 티어 D |
 | `tier-d-ink` | `surface-sunken` | 7.43 | 4.5 | 티어 D |
+| `tier-s-bg` | `tier-a-bg` | 2.02 | 1.6 | 티어 단계 명도 S·A |
+| `tier-a-bg` | `tier-b-bg` | 3.33 | 1.6 | 티어 단계 명도 A·B |
+| `tier-b-bg` | `tier-c-bg` | 1.87 | 1.6 | 티어 단계 명도 B·C |
 | `on-rarity-starting` | `rarity-starting` | 11.14 | 4.5 | 기본 희귀도 위 글자 |
 | `on-rarity-rare` | `rarity-rare` | 9.70 | 4.5 | 희귀 위 글자 |
 | `on-rarity-super-rare` | `rarity-super-rare` | 5.64 | 4.5 | 초희귀 위 글자 |
@@ -55,7 +58,8 @@
 | `on-mode-knockout` | `mode-knockout` | 6.94 | 4.5 | 녹아웃 띠 위 글자 |
 | `on-mode-brawl-hockey` | `mode-brawl-hockey` | 12.20 | 4.5 | 브롤 하키 띠 위 글자 |
 | `on-mode-clean-out` | `mode-clean-out` | 5.10 | 4.5 | 클린 아웃 띠 위 글자 |
-| `on-mode-other` | `mode-other` | 16.56 | 4.5 | 색 없는 모드 띠 위 글자 |
+| `on-mode-other` | `mode-other` | 11.23 | 4.5 | 색 없는 모드 띠 위 글자 |
+| `mode-other` | `surface` | 1.58 | 1.5 | 색 없는 모드 띠가 면과 갈림 |
 | `line-control` | `canvas` | 3.12 | 3 | 컨트롤 테두리 |
 | `line-control` | `surface` | 3.46 | 3 | 컨트롤 테두리 |
 | `line-control` | `surface-sunken` | 3.23 | 3 | 컨트롤 테두리 |
@@ -103,11 +107,14 @@
 | `down` | `surface` | 8.93 | 4.5 | 내림 글자 |
 | `down` | `surface-sunken` | 8.29 | 4.5 | 내림 글자 |
 | `tier-s-ink` | `tier-s-bg` | 11.27 | 4.5 | 티어 S |
-| `tier-a-ink` | `tier-a-bg` | 11.23 | 4.5 | 티어 A |
+| `tier-a-ink` | `tier-a-bg` | 6.75 | 4.5 | 티어 A |
 | `tier-b-ink` | `tier-b-bg` | 4.63 | 4.5 | 티어 B |
 | `tier-c-ink` | `tier-c-bg` | 11.40 | 4.5 | 티어 C |
 | `tier-d-ink` | `surface` | 9.02 | 4.5 | 티어 D |
 | `tier-d-ink` | `surface-sunken` | 8.37 | 4.5 | 티어 D |
+| `tier-s-bg` | `tier-a-bg` | 1.66 | 1.6 | 티어 단계 명도 S·A |
+| `tier-a-bg` | `tier-b-bg` | 1.76 | 1.6 | 티어 단계 명도 A·B |
+| `tier-b-bg` | `tier-c-bg` | 2.85 | 1.6 | 티어 단계 명도 B·C |
 | `on-rarity-starting` | `rarity-starting` | 11.14 | 4.5 | 기본 희귀도 위 글자 |
 | `on-rarity-rare` | `rarity-rare` | 9.70 | 4.5 | 희귀 위 글자 |
 | `on-rarity-super-rare` | `rarity-super-rare` | 5.64 | 4.5 | 초희귀 위 글자 |
@@ -124,7 +131,8 @@
 | `on-mode-knockout` | `mode-knockout` | 6.94 | 4.5 | 녹아웃 띠 위 글자 |
 | `on-mode-brawl-hockey` | `mode-brawl-hockey` | 12.20 | 4.5 | 브롤 하키 띠 위 글자 |
 | `on-mode-clean-out` | `mode-clean-out` | 5.10 | 4.5 | 클린 아웃 띠 위 글자 |
-| `on-mode-other` | `mode-other` | 14.06 | 4.5 | 색 없는 모드 띠 위 글자 |
+| `on-mode-other` | `mode-other` | 7.54 | 4.5 | 색 없는 모드 띠 위 글자 |
+| `mode-other` | `surface` | 2.00 | 1.5 | 색 없는 모드 띠가 면과 갈림 |
 | `line-control` | `canvas` | 4.10 | 3 | 컨트롤 테두리 |
 | `line-control` | `surface` | 3.79 | 3 | 컨트롤 테두리 |
 | `line-control` | `surface-sunken` | 3.52 | 3 | 컨트롤 테두리 |

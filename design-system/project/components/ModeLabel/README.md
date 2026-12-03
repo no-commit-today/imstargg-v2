@@ -7,7 +7,7 @@
 - 띠: `<span class="isg-mode isg-mode--band" data-mode="…">` 안에 모드 그림 `<img alt="">`(20px)와 `<span>모드 이름</span>`.
 - 작은 칸: `<span class="isg-mode isg-mode--tile" data-mode="…">` 안에 `<span class="isg-mode__tile" aria-hidden="true">`(모드 그림 18px)와 `<span>모드 이름</span>`.
 - `data-mode` 값: `gem-grab`(젬 그랩) · `heist`(하이스트) · `bounty`(바운티) · `brawl-ball`(브롤 볼) · `showdown`(솔로·듀오·트리오 쇼다운) · `hot-zone`(핫 존) · `knockout`(녹아웃) · `brawl-hockey`(브롤 하키) · `clean-out`(클린 아웃). 5대5·2대2 같은 같은 모드의 다른 판도 같은 값이다.
-- 그 밖의 모드(농구·아레나·기간 한정 모드)는 `data-mode` 를 달지 않는다. `mode-other`(`surface-sunken`) 바탕에 `ink` 글자가 된다.
+- 그 밖의 모드(농구·아레나·기간 한정 모드)는 `data-mode` 를 달지 않는다. `mode-other`(중립 회색, 면 위에서 띠가 보인다) 바탕에 `ink` 글자가 된다.
 
 ## 언제 쓰나
 
@@ -19,5 +19,5 @@
 
 - 띠 글자는 `on-mode-*` 다. 젬 그랩만 흰 글자, 핫 존은 검정, 나머지는 `#16181d` 다. 모두 4.5:1 이상이다.
 - 게임의 색이라 두 테마에서 같다. 브롤 하키와 클린 아웃은 게임 데이터(70.648)와 지금 게임 화면이 달라 화면에서 잰 색이다.
-- 모드 이름은 한 줄이고 넘치면 말줄임으로 끝낸다.
+- 모드 이름은 `small-strong`(13/18 · 600)이고, 한 줄이며 넘치면 말줄임으로 끝낸다.
 - 게임 그림을 불러오지 못하면(onError) `img` 를 빼고 이름만 남긴다. 깨진 그림 표시를 남기지 않는다.

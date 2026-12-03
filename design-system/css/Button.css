@@ -32,15 +32,17 @@
 .isg-btn--icon[aria-pressed="true"] { color: var(--ink); }
 .isg-btn--icon[aria-pressed="true"] .isg-icon { fill: currentColor; }
 
-/* 데스크탑(1024 이상)의 조밀한 곳만 */
-.isg-btn--dense {
-  height: var(--control-h-dense);
-  min-width: var(--control-h-dense);
-  padding: 0 var(--space-12);
-  font-size: 13px;
-  line-height: 18px;
+/* 데스크탑(1024 이상)의 조밀한 곳만. 1024 미만에서는 44px 그대로다(누름 대상) */
+@media (min-width: 1024px) {
+  .isg-btn--dense {
+    height: var(--control-h-dense);
+    min-width: var(--control-h-dense);
+    padding: 0 var(--space-12);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .isg-btn--icon.isg-btn--dense { width: var(--control-h-dense); padding: 0; }
 }
-.isg-btn--icon.isg-btn--dense { width: var(--control-h-dense); padding: 0; }
 
 .isg-btn[disabled] {
   cursor: not-allowed;

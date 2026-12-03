@@ -73,15 +73,17 @@ body { margin: 0; }
 .isg-btn--icon[aria-pressed="true"] { color: var(--ink); }
 .isg-btn--icon[aria-pressed="true"] .isg-icon { fill: currentColor; }
 
-/* 데스크탑(1024 이상)의 조밀한 곳만 */
-.isg-btn--dense {
-  height: var(--control-h-dense);
-  min-width: var(--control-h-dense);
-  padding: 0 var(--space-12);
-  font-size: 13px;
-  line-height: 18px;
+/* 데스크탑(1024 이상)의 조밀한 곳만. 1024 미만에서는 44px 그대로다(누름 대상) */
+@media (min-width: 1024px) {
+  .isg-btn--dense {
+    height: var(--control-h-dense);
+    min-width: var(--control-h-dense);
+    padding: 0 var(--space-12);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .isg-btn--icon.isg-btn--dense { width: var(--control-h-dense); padding: 0; }
 }
-.isg-btn--icon.isg-btn--dense { width: var(--control-h-dense); padding: 0; }
 
 .isg-btn[disabled] {
   cursor: not-allowed;
@@ -266,10 +268,13 @@ body { margin: 0; }
 .isg-tabs__tab {
   position: relative;
   display: inline-flex;
+  flex: 1 1 0;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-6);
+  justify-content: center;
+  min-width: 0;
   height: var(--control-h);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-4);
   color: var(--ink-2);
   font-weight: 600;
   text-decoration: none;
@@ -288,7 +293,15 @@ body { margin: 0; }
   border-radius: 3px 3px 0 0;
   background: var(--ink);
 }
-.isg-tabs__count { color: var(--ink-3); font-weight: 400; }
+.isg-tabs__count { color: var(--ink-3); font-size: 12px; line-height: 16px; font-weight: 400; }
+/* 1024 미만은 탭을 같은 폭으로 나누고 개수를 이름 아래 줄에 둔다(360 폭에서 넘치지 않게).
+   1024 이상(breakpoint-desktop)은 글자 폭 탭, 개수는 이름 옆 */
+@media (min-width: 1024px) {
+  .isg-tabs:not([data-shape="mobile"]) .isg-tabs__tab { flex: none; flex-direction: row; gap: var(--space-6); padding: 0 var(--space-12); }
+  .isg-tabs:not([data-shape="mobile"]) .isg-tabs__count { font-size: inherit; line-height: inherit; }
+}
+.isg-tabs[data-shape="desktop"] .isg-tabs__tab { flex: none; flex-direction: row; gap: var(--space-6); padding: 0 var(--space-12); }
+.isg-tabs[data-shape="desktop"] .isg-tabs__count { font-size: inherit; line-height: inherit; }
 
 /* ── RoleFilter ── */
 .isg-roles {
@@ -311,7 +324,7 @@ body { margin: 0; }
   min-width: 0;
   min-height: var(--touch-min);
   padding: var(--space-8) var(--space-4);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-8);
   background: var(--surface);
   color: var(--ink);
@@ -342,6 +355,7 @@ body { margin: 0; }
 .isg-table-wrap {
   min-width: 0;
   overflow: hidden;
+  overflow: clip; /* hidden 은 스크롤 상자를 만들어 머리줄이 화면에 붙지 못한다 */
   border: 1px solid var(--line);
   border-radius: var(--radius-12);
   background: var(--surface);
@@ -351,11 +365,16 @@ body { margin: 0; }
   border-collapse: collapse;
   table-layout: fixed;
 }
+/* 머리줄은 화면 위에 붙는다. 붙어 있는 머리 띠가 있으면 화면이 --table-sticky-top 에 그 높이를 준다.
+   겹친 테두리는 붙지 않으므로 아래 선은 그림자로 긋는다 */
 .isg-table th {
+  position: sticky;
+  top: var(--table-sticky-top, 0px);
+  z-index: 3;
   height: var(--control-h);
   padding: 0 var(--space-8);
   background: var(--surface-sunken);
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 var(--line);
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
@@ -378,9 +397,10 @@ body { margin: 0; }
 .isg-col-num { width: 72px; }
 .isg-col-count { width: 96px; }
 .isg-col-wide { width: 96px; }
+.isg-col-toggle { width: 44px; }
 .isg-table__rank { color: var(--ink-2); }
 
-/* 정렬 머리 */
+/* 정렬 머리: 쉬는 열은 위아래 화살표(ink-3), 정렬 중인 열은 방향 화살표(ink) */
 .isg-table__sort {
   display: inline-flex;
   align-items: center;
@@ -394,73 +414,112 @@ body { margin: 0; }
   cursor: pointer;
 }
 .isg-table__sort:focus-visible { outline-offset: -2px; }
-.isg-table__sort .isg-icon { visibility: hidden; }
+.isg-table__sort-idle { color: var(--ink-3); }
+.isg-table__sort-on { display: none; }
 .isg-table th[aria-sort] { color: var(--ink); }
-.isg-table th[aria-sort] .isg-table__sort .isg-icon { visibility: visible; }
-.isg-table th[aria-sort="ascending"] .isg-table__sort .isg-icon { transform: rotate(180deg); }
+.isg-table th[aria-sort] .isg-table__sort-idle { display: none; }
+.isg-table th[aria-sort] .isg-table__sort-on { display: block; }
+.isg-table th[aria-sort="ascending"] .isg-table__sort-on { transform: rotate(180deg); }
 .isg-table th.isg-num .isg-table__sort { flex-direction: row-reverse; }
 
-/* 이름 칸: 얼굴 + 이름 + 작은 줄. 링크(데스크탑)·펼침 버튼(모바일)은 행 전체를 덮는 겹이다 */
+/* 행: 모든 폭에서 행 전체를 덮는 링크가 상세로 간다 */
 .isg-table__row { position: relative; }
 .isg-table__row:hover td { background: var(--surface-hover); }
 .isg-table__who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
-.isg-table__link,
-.isg-table__expand {
+.isg-table__link {
   position: absolute;
   inset: 0;
   z-index: 1;
   display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
-.isg-table__link:focus-visible,
-.isg-table__expand:focus-visible { outline-offset: -2px; }
+.isg-table__link:focus-visible { outline-offset: -2px; }
+/* 행 안의 다른 대상(펼침 단추, 핀 링크)은 행 링크 위에 둔다 */
+.isg-table__row :is(a, button):not(.isg-table__link) { position: relative; z-index: 2; }
 .isg-table__name { display: grid; min-width: 0; }
 .isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+/* 숫자를 덧붙인 작은 줄: 좁으면 글자만 말줄임하고 숫자는 남긴다 */
+.isg-table__sub:has(> .isg-table__sub-num) { display: flex; gap: var(--space-4); }
+.isg-table__sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.isg-table__sub-num { flex: none; }
 .isg-table__strong { font-size: 16px; line-height: 20px; font-weight: 700; }
+
+/* 브롤러 묶음 칸(예: 상대하기 어려운 브롤러): 핀 + 이름 링크 */
+/* 데스크탑에서는 남는 폭을 가진 열에 한 줄로, 펼침 행에서는 줄을 바꾼다. 넘침을 숨기면 핀의 포커스 링이 잘린다 */
+.isg-table__pins { display: flex; gap: var(--space-12); min-width: 0; }
+.isg-table__pin {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--avatar-24);
+  border-radius: var(--radius-4);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.isg-table__pin:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
 .isg-table__row[data-dim] td,
 .isg-table__row[data-dim] .isg-table__sub { color: var(--ink-3); }
 .isg-table__empty { color: var(--ink-3); }
 
-/* 바쁨: 새 응답 전까지 앞 표를 흐리게 */
-.isg-table[aria-busy="true"] tbody { opacity: 0.5; }
+/* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다 */
+.isg-table[aria-busy="true"] th { box-shadow: inset 0 -2px 0 var(--ink); }
+.isg-table[aria-busy="true"] td,
+.isg-table[aria-busy="true"] .isg-table__rank { color: var(--ink-3); }
 
-/* 모바일 펼침 행 */
+/* 펼침 단추(1024 미만): 오른쪽 끝 열, 행 링크 위 */
+.isg-table th.isg-col-toggle, .isg-table td.isg-col-toggle { padding: 0; }
+.isg-table__toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.isg-table__toggle:hover { color: var(--ink); }
+.isg-table__toggle:focus-visible { outline-offset: -2px; }
+.isg-table__toggle[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
+
+/* 펼침 행 */
 .isg-table__detail td { height: auto; padding: var(--space-4) var(--space-12) var(--space-16); background: var(--surface); }
-.isg-table__row:has(.isg-table__expand[aria-expanded="true"]) td { border-bottom-color: transparent; }
-.isg-table__more { position: relative; z-index: 1; }
-.isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0 0 var(--space-8); }
+.isg-table__row:has(.isg-table__toggle[aria-expanded="true"]) td { border-bottom-color: transparent; }
+.isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0; }
 .isg-table__dl dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); }
 .isg-table__dl dd { margin: 0; font-weight: 600; }
+.isg-table__dl-full { grid-column: 1 / -1; }
+.isg-table__detail .isg-table__pins { flex-wrap: wrap; gap: 0 var(--space-16); }
+.isg-table__detail .isg-table__pin { min-height: 44px; font-weight: 400; }
 
-/* 모바일 모양: 넓은 열·링크 숨김, 펼침 버튼 보임 */
-.isg-table .isg-col-wide { display: none; }
-.isg-table__link { display: none; }
-/* 1024 이상(breakpoint-desktop): 행 전체 링크, 넓은 열 보임, 펼침 없음 */
+/* 모바일 모양: 넓은 열·데스크탑 열 숨김, 펼침 단추 열 보임 */
+.isg-table .isg-col-wide,
+.isg-table .isg-col-desktop { display: none; }
+/* 1024 이상(breakpoint-desktop): 숨은 열 보임, 이름 열 상한, 펼침 없음 */
 @media (min-width: 1024px) {
-  .isg-table:not([data-shape="mobile"]) .isg-col-wide { display: table-cell; }
+  .isg-table:not([data-shape="mobile"]) .isg-col-wide,
+  .isg-table:not([data-shape="mobile"]) .isg-col-desktop { display: table-cell; }
+  .isg-table:not([data-shape="mobile"]) .isg-col-name { width: 240px; }
   .isg-table:not([data-shape="mobile"]) td { height: var(--row-h-desktop); }
-  .isg-table:not([data-shape="mobile"]) .isg-table__link { display: block; }
-  .isg-table:not([data-shape="mobile"]) .isg-table__expand,
+  .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
 }
-.isg-table[data-shape="desktop"] .isg-col-wide { display: table-cell; }
+.isg-table[data-shape="desktop"] .isg-col-wide,
+.isg-table[data-shape="desktop"] .isg-col-desktop { display: table-cell; }
+.isg-table[data-shape="desktop"] .isg-col-name { width: 240px; }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
-.isg-table[data-shape="desktop"] .isg-table__link { display: block; }
-.isg-table[data-shape="desktop"] .isg-table__expand,
+.isg-table[data-shape="desktop"] .isg-col-toggle,
 .isg-table[data-shape="desktop"] .isg-table__detail,
 .isg-table[data-shape="desktop"] .isg-table__sub-mobile { display: none; }
-/* 모든 폭에서 행 전체 링크: 숨는 열이 없는 표(랭킹, 클럽 멤버) */
-.isg-table--rowlink .isg-table__link { display: block; }
-.isg-table--rowlink .isg-table__expand,
-.isg-table--rowlink .isg-table__detail { display: none; }
 
 /* ── TierBadge ── */
 .isg-tier {
@@ -471,7 +530,7 @@ body { margin: 0; }
   width: 28px;
   height: 28px;
   border-radius: var(--radius-6);
-  font-size: 14px;
+  font-size: 14px; /* badge */
   line-height: 1;
   font-weight: 700;
 }
@@ -542,7 +601,8 @@ body { margin: 0; }
 }
 .isg-kpi[data-shape="desktop"] { padding: var(--space-20); }
 .isg-kpi[data-shape="desktop"] .isg-kpi__value { font-size: 32px; line-height: 36px; }
-.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
+/* 넓은 화면에서 띠가 끝없이 늘면 숫자보다 노란 면이 커진다: 한 칸은 320px 까지 */
+.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); gap: var(--space-8); }
 
 /* ── Card ── */
 .isg-card {
@@ -580,7 +640,7 @@ body { margin: 0; }
   border-radius: var(--radius-6);
   background: var(--surface-sunken);
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 14px; /* badge */
   line-height: 1;
   font-weight: 700;
 }
@@ -615,7 +675,9 @@ body { margin: 0; }
 .isg-avatar.isg-avatar--pin:not(:has(> .isg-avatar__img)) { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); }
 
 /* 울트라 전설: 칸마다 색이 바뀌는 물결. 칸 <i style="--c:열;--r:행"> 은 소비하는 쪽이 반복해 넣는다.
-   오른쪽 칸은 0.1초 늦고 아래 칸은 0.1초 빠르다. background-color 만 움직인다. */
+   오른쪽 칸은 0.1초 늦고 아래 칸은 0.1초 빠르다. background-color 만 움직인다.
+   모든 칸이 4초(두 바퀴)에 함께 멈추도록 반복 횟수를 칸마다 맞춘다: (4초 − 늦춤) ÷ 2초.
+   4초는 주기의 배수라 멈춘 모습이 움직임을 줄였을 때의 대각선 한 순간과 같다. 5초 넘게 저절로 움직이지 않는다 */
 .isg-ultra {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), 1fr);
@@ -625,8 +687,9 @@ body { margin: 0; }
 .isg-ultra > i {
   display: block;
   background-color: var(--rarity-ultra-00);
-  animation: isg-ultra 2s linear infinite;
+  animation: isg-ultra 2s linear both;
   animation-delay: calc(-0.7s - (var(--r) - var(--c)) * 0.1s);
+  animation-iteration-count: calc(2.35 + (var(--r) - var(--c)) * 0.05);
 }
 @keyframes isg-ultra {
   0% { background-color: var(--rarity-ultra-00); }
@@ -743,6 +806,9 @@ body { margin: 0; }
 
 /* ── ItemSlots ── */
 .isg-items { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* 줄 전체가 정보 창을 여는 버튼. 칸 하나하나는 작아 누를 수 없다 */
+.isg-items-btn { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-4); margin: 0 calc(-1 * var(--space-4)); border: 0; border-radius: var(--radius-6); background: none; color: inherit; cursor: pointer; }
+.isg-items-btn:hover { background: var(--surface-hover); }
 .isg-items__sep { flex: none; width: var(--space-6); }
 .isg-item {
   position: relative;
@@ -762,9 +828,9 @@ body { margin: 0; }
 .isg-item[data-owned="false"] > img { opacity: 0.35; }
 /* 버피가 붙은 아이템: 2px 잉크 테두리 */
 .isg-item[data-buffy] { border: 2px solid var(--ink); }
-/* 표 행 안: 16px */
-.isg-items--sm .isg-item { width: 16px; height: 16px; }
-.isg-items--sm .isg-item[data-kind="buffy"] { width: 12px; height: 12px; }
+/* 표 행 안: 20px. 16px 에서는 보유/미보유 점선과 그림이 읽히지 않는다 */
+.isg-items--sm .isg-item { width: 20px; height: 20px; }
+.isg-items--sm .isg-item[data-kind="buffy"] { width: 14px; height: 14px; }
 .isg-items--sm .isg-items__sep { width: var(--space-4); }
 
 /* ── Delta ── */
@@ -826,6 +892,12 @@ body { margin: 0; }
 .isg-searchdrop__end { display: flex; flex: none; align-items: center; gap: var(--space-8); font-size: 13px; line-height: 18px; color: var(--ink-2); }
 .isg-searchdrop__end .isg-icon { width: 16px; height: 16px; color: var(--ink-3); }
 .isg-searchdrop__go { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--ink); }
+/* 최근 검색 줄: 링크 옆에 그 줄만 지우는 아이콘 버튼 */
+.isg-searchdrop__item { display: flex; align-items: center; }
+.isg-searchdrop__item > .isg-searchdrop__row { flex: 1 1 auto; min-width: 0; }
+.isg-searchdrop__remove { flex: none; margin-right: var(--space-4); }
+/* 1024 미만 검색 화면: 헤더 아래 전체 폭에 깔리는 목록. isg-float 를 쓰지 않는다 */
+.isg-searchdrop--page { max-width: none; max-height: none; overflow: visible; background: var(--surface); }
 .isg-searchdrop__empty { margin: 0; padding: var(--space-8) var(--space-16) var(--space-12); font-size: 13px; line-height: 18px; color: var(--ink-3); }
 
 /* ── BrawlerInfoPopover ── */
@@ -893,6 +965,7 @@ body { margin: 0; }
 .isg-event__name {
   display: -webkit-box;
   overflow: hidden;
+  min-height: 44px; /* 두 줄 자리를 늘 잡아 한 줄 이름 카드와 맵 크기를 맞춘다 */
   font-weight: 600;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -911,7 +984,7 @@ body { margin: 0; }
 .isg-state__msg { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
 
 /* 불러오는 중: 움직이지 않는 덩어리 */
-.isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--surface-hover); }
+.isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--line); }
 .isg-skeleton--avatar { width: var(--avatar-36); height: var(--avatar-36); border-radius: var(--radius-6); }
 
 /* ── AppHeader ── */
@@ -925,6 +998,9 @@ body { margin: 0; }
 .isg-header .isg-btn--icon:hover { background: var(--header-field); color: var(--header-ink); }
 .isg-header__title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; font-weight: 600; }
 .isg-header--sub .isg-header__bar { padding-left: var(--space-4); }
+/* 1024 미만 검색 화면: 뒤로 버튼과 검색 칸이 막대를 채운다 */
+.isg-header--search .isg-header__mobile { padding: 0 var(--space-12) 0 var(--space-4); }
+.isg-header--search .isg-header__mobile .isg-search { flex: 1 1 auto; min-width: 0; }
 
 /* 데스크탑 막대 */
 .isg-header__desktop { display: none; gap: var(--space-24); height: 64px; max-width: var(--content-max); padding: 0 var(--gutter-desktop); }
@@ -979,6 +1055,7 @@ body { margin: 0; }
   .isg-tabbar:not([data-shape="mobile"]) { display: none; }
 }
 .isg-tabbar__item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -992,4 +1069,16 @@ body { margin: 0; }
 }
 .isg-tabbar__item:hover { color: var(--ink); }
 .isg-tabbar__item[aria-current="page"] { color: var(--ink); font-weight: 600; }
+/* 현재 칸: 헤더·탭의 ink 3px 밑줄과 짝인 위 가장자리 띠. 글자색 차이만으로는 약하다 */
+.isg-tabbar__item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--space-32);
+  height: 3px;
+  border-radius: 0 0 2px 2px;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
 .isg-tabbar__item:focus-visible { outline-offset: -2px; }

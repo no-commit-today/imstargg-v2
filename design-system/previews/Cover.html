@@ -7,41 +7,37 @@
 <style>
   html, body { margin: 0; height: 100%; }
   body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
-  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
-  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
-  .art svg { display: block; width: 480px; height: 288px; }
-  .brand { fill: var(--brand); }
-  .deep { fill: var(--ink); }
-  .tint { fill: var(--p1-bg); }
-  .win { fill: var(--win-bg); }
-  .blk { rx: var(--radius-12); }
-  .chip { rx: var(--radius-6); }
-  .cut { fill: var(--canvas); rx: var(--radius-4); }
-  .words { position: absolute; left: var(--space-32); bottom: var(--space-32); max-width: 440px; }
-  .name { margin: 0; font-size: 88px; line-height: 0.92; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-  .tag { margin: var(--space-12) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  /* 표지도 숫자가 주인공이다: 오른쪽에 시스템의 실제 견본(P1 띠, 표 행, 결과 띠)을 둔다. 이름은 로고처럼 보이지 않게 작게 */
+  .cover { position: relative; display: grid; grid-template-columns: 352px 1fr; gap: var(--space-32); box-sizing: border-box; width: 960px; height: 288px; padding: var(--space-32); overflow: hidden; }
+  .words { align-self: end; }
+  .name { margin: 0; font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+  .tag { margin: var(--space-8) 0 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
+  .sample { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: var(--space-12); align-content: end; min-width: 0; }
+  .sample .isg-table-wrap { align-self: start; }
+  .strip { grid-column: 1 / -1; display: grid; gap: var(--space-6); }
+  .strip .isg-strip__sum { margin: 0; }
 </style>
 </head>
 <body>
 <div class="cover">
-  <div class="art" aria-hidden="true">
-    <svg viewBox="0 0 480 288" width="480" height="288">
-      <!--
-        blocks      brand 200×236 (가장 큼, 위로 넘침) · ink 148×312 (위·오른쪽·아래로 넘침, 어두운 테마에서도 바탕과 갈리게 header-bg 대신 ink) · p1-bg 112×88 (옅은 색) · win-bg 56×32 한 번 (상태 색이라 작게) — 960×288 의 약 30%
-        arrangement 노란 큰 덩어리 하나에 위성 둘, 오른쪽 잉크 띠는 끝을 넘어간다. 아래 끝은 y=224 한 줄, 사이는 space-16
-        pattern     정밀·조밀한 UI 행: 잉크 띠를 canvas 로 오려 낸 16px 칸, space-24 간격, (열 − 행) mod 5 ∈ {0,1} 인 칸만 — 울트라 전설 칸의 물결과 같은 대각선
-        scales      간격 space-16 · space-24 · space-32, 모서리 radius-12(덩어리) · radius-6(작은 덩어리) · radius-4(칸)
-      -->
-      <rect class="brand blk" x="0" y="-12" width="200" height="236"/>
-      <rect class="win chip" x="216" y="88" width="56" height="32"/>
-      <rect class="tint blk" x="216" y="136" width="112" height="88"/>
-      <rect class="deep blk" x="344" y="-12" width="148" height="312"/>
-      <rect class="cut" x="360" y="16" width="16" height="16"/><rect class="cut" x="384" y="16" width="16" height="16"/><rect class="cut" x="384" y="40" width="16" height="16"/><rect class="cut" x="408" y="40" width="16" height="16"/><rect class="cut" x="408" y="64" width="16" height="16"/><rect class="cut" x="432" y="64" width="16" height="16"/><rect class="cut" x="432" y="88" width="16" height="16"/><rect class="cut" x="456" y="88" width="16" height="16"/><rect class="cut" x="360" y="112" width="16" height="16"/><rect class="cut" x="456" y="112" width="16" height="16"/><rect class="cut" x="360" y="136" width="16" height="16"/><rect class="cut" x="384" y="136" width="16" height="16"/><rect class="cut" x="384" y="160" width="16" height="16"/><rect class="cut" x="408" y="160" width="16" height="16"/><rect class="cut" x="408" y="184" width="16" height="16"/><rect class="cut" x="432" y="184" width="16" height="16"/><rect class="cut" x="432" y="208" width="16" height="16"/><rect class="cut" x="456" y="208" width="16" height="16"/><rect class="cut" x="360" y="232" width="16" height="16"/><rect class="cut" x="456" y="232" width="16" height="16"/><rect class="cut" x="360" y="256" width="16" height="16"/><rect class="cut" x="384" y="256" width="16" height="16"/>
-    </svg>
-  </div>
   <div class="words">
     <h1 class="name">ImStarGG</h1>
     <p class="tag">화면의 주인공은 숫자다.</p>
+  </div>
+  <div class="sample" aria-hidden="true">
+    <div class="isg-kpi" data-shape="desktop"><p class="isg-kpi__label">콜트 승률</p><p class="isg-kpi__value">55.8%</p><p class="isg-kpi__sub">120,640전투</p></div>
+    <div class="isg-table-wrap">
+      <table class="isg-table" data-shape="desktop">
+        <tbody>
+          <tr class="isg-table__row"><td><div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial">콜</span></span><div class="isg-table__name"><span class="isg-table__title">콜트</span></div></div></td><td class="isg-col-tier"><span class="isg-tier isg-tier--s">S</span></td><td class="isg-col-num isg-num"><span class="isg-table__strong">55.8%</span></td></tr>
+          <tr class="isg-table__row"><td><div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial">파</span></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span></div></div></td><td class="isg-col-tier"><span class="isg-tier isg-tier--s">S</span></td><td class="isg-col-num isg-num"><span class="isg-table__strong">54.9%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="strip">
+      <p class="isg-strip__sum">최근 25전투 · <strong>15승 10패</strong> · 60%</p>
+      <div class="isg-strip"><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i></div>
+    </div>
   </div>
 </div>
 </body>
