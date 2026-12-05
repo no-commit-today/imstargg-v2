@@ -1231,6 +1231,16 @@
         "key": "id"
       },
       "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "unknown_metadata",
+      "group": "15001295",
+      "fingerprint": "d03f9f7697df5a65",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2026-12-05"
     }
   ]
 }
