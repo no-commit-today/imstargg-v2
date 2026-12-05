@@ -90,5 +90,5 @@
 - 전투 키를 만드는 코드가 statistics 쪽에 있다. → brawlstars로 옮긴다.
 - 이벤트 동기화 배치의 brawlstars 코드가 통계 전투를 직접 읽어 경쟁전 맵 목록을 만든다. → 배치 Job이 필요한 값만 넘긴다. 수집되지 않은 경쟁전 맵이 목록에서 빠지는 것은 허용한다.
 - renewal의 갱신 실행이 공식 API를 직접 부르고 그 응답으로 상태를 정한다. → brawlstars에 반영을 맡기고 결과만 받는다.
-- statistics의 전투 수집, operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → 정하지 않음
+- statistics의 전투 수집, operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → statistics는 brawlstars가 받아 준 전투를 받아 쓰고, operation은 brawlstars가 받아 둔 게임의 브롤러·모드 목록을 읽는다.
 - frontend의 브롤러 코드가 statistics의 타입을 가져다 쓴다. → 정하지 않음
