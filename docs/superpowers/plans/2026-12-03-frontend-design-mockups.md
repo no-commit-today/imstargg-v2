@@ -35,6 +35,11 @@
 - 2단계 행 링크 위 요소: 핀·펼침 단추·`title` 아이콘(역할, 데이터 부족, 전체 대비)이 행 링크(z-index 1) 위에 있어야 눌리고 툴팁이 뜬다. 툴팁은 스크린샷에 잡히지 않을 수 있으므로, 마크업에서 그 요소가 `a`·`button`·`.l-role`·`.l-hint` 인지 본다. 표가 있는 모든 태스크의 원본 확인이 본다.
 - 2단계 그림 없는 칸: 번호를 못 찾은 맵·브롤러·아이템 칸은 디자인 시스템의 '그림 없음' 모양이어야 한다. 깨진 그림 아이콘이 보이면 실패다.
 - 2단계 노랑: 플레이어 배틀의 P1 띠(KeyMetric)와 브롤러 상세의 지표 띠 밖에서 노랑이 쓰이면 실패다. KeyMetric 은 화면당 1~2곳이다.
+- 3단계 이름: 랭킹·클럽·검색 보드에 실제 플레이어·클럽 이름이 나오면 실패다. 와이어프레임 예시 이름이어야 하고, 브롤러·맵·모드 이름은 서비스 표기여야 한다. Task 16~18 의 원본 확인이 본다.
+- 3단계 소개의 노하우: 검사기 금지어 통과는 바닥일 뿐이다. 소개 본문에 develop #147 의 네 절을 넘는 집계·데이터 처리·출처 설명이 있으면 실패다. Task 22 가 본다.
+- 3단계 상태 화면의 버튼: 404·없음·오류 화면의 버튼은 모바일에서 글자 폭이고 44px 이상이어야 한다. 태그 찾는 법을 여는 버튼은 플레이어·클럽에 맞는 종류로 열려야 한다. Task 19~21 이 본다.
+- 3단계 검색 결과 360: 플레이어·클럽·브롤러·맵 묶음이 가로 넘침 없이 말줄임으로 끝나야 한다. 브롤러 결과의 주인은 초상이다. Task 18 이 잰다.
+- 3단계 공통 조각 값: 검색 화면 때문에 헤더·상단 바에 값을 더하면, 그 조각을 쓰는 1·2단계 보드가 그대로여야 한다. Task 18 과 24 의 렌더가 본다.
 - 캔버스 편집 뒤 재게시: 사람이 캔버스에서 보드를 손으로 고친 뒤에는 게시가 거절된다. 이때 그 파일을 다시 읽고 고친 뒤 다시 보낸다(Design 타입 Revising 4). 작업 사본을 덮어쓰지 않는다.
 
 ---
@@ -705,18 +710,193 @@ Design 타입은 첫 보드 이름이 `Main.dc.html`(입구)이어야 한다. �
   - 이 세션의 판단(전체 대비 자리, 결과 배지, 처치·피해 아이콘 등)을 목록으로 적는다.
 - [ ] **Step 4: 사람에게 캔버스 링크와 확인 결과를 넘기고 승인을 받는다.** 승인 전에는 Task 16 을 시작하지 않는다.
 
-### Task 16–24: 3단계 — 나머지 8화면 (2단계 승인 뒤 세부를 다시 쓴다)
+### 3단계 공통 (Task 16~24, 2026-12-06 다시 씀)
 
-- 화면 하나가 태스크 하나다.
-  - 16 랭킹
-  - 17 클럽
-  - 18 통합 검색
-  - 19 404
-  - 20 플레이어·클럽 없음
-  - 21 오류
-  - 22 소개
-  - 23 이용약관
-- 24 는 3단계 렌더 확인, 최종 사람 승인, 마무리다. 마무리에서 하는 일:
-  - 디자인 캔버스 결정 기록을 정리한다.
-  - 메모 `[[project_frontend_redesign_design]]` 를 남긴다.
+2단계 승인(결정 기록 38장) 뒤 다시 썼다. 사람 지시는 "이제 남은 작업은 끝까지 진행해줘. 한번에 검토할게." 다. 그래서 태스크마다 사람에게 묻지 않고, Task 24 에서 한 번에 검토받는다. 각 태스크는 이 절과 2단계 공통을 함께 읽는다.
+
+**입력**
+
+- 디자인 시스템: 태스크를 시작할 때 판을 대조한다(2단계 공통과 같다). 2026-12-06 기준 판은 `1796531976-132a` 다.
+  - 요청 8·9 를 반영한 새 판이 오면, 그 태스크의 첫 단계로 설치한다.
+  - 반영된 시안 임시 규칙을 지운다.
+  - 영향받는 2단계 보드를 다시 렌더한다.
+- 와이어프레임: 읽기 전용 사본 `design-mockups/ref/wireframe-3/`(판 `1796534090-8852`). 2단계 사본(`ref/wireframe/`)은 그대로 둔다.
+- 화면 요약: `design-mockups/notes/stage3-{ranking-club,search,states-pages}.md`. 구역 차례, 문구, 디자인 시스템 대응, 어긋남, 필요한 그림이 들어 있다.
+
+**2단계에서 이어지는 규칙**: 2단계 공통의 규칙과 결정 기록 12~38장이다. 특히 다음을 지킨다.
+
+- 그림은 실제 그림이다(10장 사람 답). 실제 플레이어·클럽 이름은 쓰지 않고 와이어프레임 예시 이름을 쓴다. 브롤러·맵·모드는 서비스 표기다.
+- 상태 문구는 디자인 시스템 StateView 표의 서비스 문구다.
+- 게임 결 글자는 브롤러 이름·모드 띠에만 쓴다.
+- 소개에서는 노하우 금지가 '와이어프레임 문구 그대로'보다 앞선다. develop #147 의 네 절(ImStarGG란? · 제공 기능 · 면책 안내 · 문의)을 따른다.
+
+**사람 질문 대신 판단**
+
+- 태스크 안에서 갈리는 곳은 와이어프레임과 디자인 시스템 쪽을 기본으로 고른다.
+  - 진행 기록에 `Ruling:` 으로 적는다.
+  - 태스크마다 결정 기록 한 장에 모은다.
+  - Task 24 의 검토 묶음 장에서 다시 모은다.
+- 멈추는 것은 넷이다.
+  - 되돌릴 수 없는 일
+  - 보안에 닿는 일
+  - `cdn.imstargg.com`·`api.imstargg.com` 밖에서 내려받는 일
+  - 디자인 시스템 워크트리를 고치는 일(디자인 시스템 세션에 요청한다)
+
+**생성기 묶음**
+
+| 생성기 | 태스크 | 보드 |
+|---|---|---|
+| `tools/ranking_boards.py` | 16 | RankingDesktop · RankingMobile |
+| `tools/club_boards.py` | 17 | ClubDesktop · ClubMobile |
+| `tools/search_boards.py` | 18 | SearchDesktop · SearchMobile |
+| `tools/state_boards.py` | 19 · 20 · 21 | NotFound · PlayerNotFound · Error, 데스크탑 · 모바일 |
+| `tools/page_boards.py` | 22 · 23 | About · Terms, 데스크탑 · 모바일 |
+
+**태스크마다의 차례**: 2단계 공통의 1~7 그대로이고, 다음을 더한다.
+
+- 게시할 때마다 `read_comments` 로 캔버스 스레드를 본다. 2단계에서 알림을 놓친 적이 있다.
+- 진행 기록 줄은 게시와 같은 호출에 붙인다.
+- 공통 조각에 값을 더하면, 그 조각을 불러오는 모든 보드를 다시 렌더한다.
+- 스크린샷은 0.3~0.5 배율로 찍는다.
+
+**실행 순서**: 16 → 17 → 18 → 19 → 20 → 21 → 22 → 23 → 24.
+
+### Task 16: 랭킹 (RankingDesktop · RankingMobile)
+
+**Files:**
+- Create: `design-mockups/tools/ranking_boards.py` → `project/RankingDesktop.dc.html`, `RankingMobile.dc.html`
+- Read: `notes/stage3-ranking-club.md` 1·2·4·5장, `tools/brawler_boards.py` 의 `ranking_card()`
+
+**Interfaces:**
+- Consumes: `tools/stage3_common.py`(head · tail · page_desktop · page_mobile · select · icon)
+- Produces: 플레이어 아이콘 자산(`asset_map.json` 의 `player`). Task 17 · 18 이 쓴다.
+
+- [ ] **Step 1: 그림 준비**: 플레이어 아이콘. 서비스 랭킹 응답(`notes/api-2026-12-06/stage3/players-KR.json`)의 `iconId` 가운데 아직 없는 번호를 골라 `cdn.imstargg.com/player/icon/<번호>.png` 에서 받는다. 이름 · 태그는 쓰지 않는다.
+- [ ] **Step 2: 두 보드를 쓴다**
+  - 헤더 `current="ranking"`, 하단 탭 `current="ranking"`, 모바일 상단 바 로고형 + `FooterMobile`.
+  - 플레이어 탭만 그린다(클럽 · 브롤러별 탭은 링크만). 탭은 DS Tabs 다.
+  - 국가는 FilterBar 안 Select 하나다(값 '한국', 이름 `isg-sr`).
+  - 표는 `ranking_card()` 꼴의 네 열(순위 · 변동 · 플레이어 · 트로피)이다. 모든 폭에서 네 열이고 펼침은 없다(DataTable README '숨는 열이 없는 표'). 변동 null 은 '신규'(`ink-2`)다.
+  - 20행은 와이어프레임 예시 이름이다. 끝에 보조 버튼 '더 보기'(글자 폭).
+  - 데스크탑은 960 묶음이고, 모바일 h1 은 `isg-sr` 다.
+- [ ] **Step 3: 검사·게시·렌더·기록**(공통 차례 4~7)
+  - 원본 확인: 보드에 랭킹 응답의 실제 이름이 없다(`grep`).
+
+### Task 17: 클럽 (ClubDesktop · ClubMobile)
+
+**Files:**
+- Create: `design-mockups/tools/club_boards.py` → `project/ClubDesktop.dc.html`, `ClubMobile.dc.html`
+- Read: `notes/stage3-ranking-club.md` 3·4·5장, `tools/player_boards.py`(프로필 카드 · P1 · 갱신), `tools/brawler_boards.py` 의 `crumbs()`
+
+**Interfaces:**
+- Consumes: Task 16 의 플레이어 아이콘 자산
+- Produces: 클럽 배지 자산(`asset_map.json` 의 `club`). Task 18 이 쓴다.
+
+- [ ] **Step 1: 그림 준비**: 클럽 배지(`cdn.imstargg.com/club/badge/<번호>.png`). 번호는 클럽 랭킹 응답의 `badgeId` 에서 고른다.
+- [ ] **Step 2: 두 보드를 쓴다**
+  - 헤더 · 하단 탭은 '랭킹'이다. 모바일 상단 바는 하위형(`title="브롤 연구소"`)이고 `FooterMobile` 을 둔다.
+  - 데스크탑 경로는 `crumbs()` 꼴이다. 머리는 플레이어 프로필 카드 꼴이다.
+    - 배지는 64 칸에 `contain` 이다.
+    - 유형 칩은 `.l-tag` 다.
+    - 소개는 두 줄 말줄임 + 글자 버튼 '소개 더 보기'다.
+    - 갱신 버튼 글자는 '갱신'이다.
+  - P1 넷(총 트로피 · 멤버 · 평균 트로피 · 필요 트로피). 총 트로피에 트로피 그림을 둔다.
+  - 멤버 표 열: 순위(1024 미만 숨김) · 멤버 · 역할(글자) · 트로피(정렬 머리, 내림차순). 펼침은 없고, 보조 버튼 '더 보기'를 둔다.
+  - 트로피 분포는 카드 안 막대 줄로 조립한다(노랑 없음). 필요 트로피 선은 점선이다.
+  - 모바일
+    - 정렬 셀렉트는 빼고 표 머리로 정렬한다.
+    - 세그먼트 '멤버' · '트로피 분포'를 둔다(조절 `view`: members · dist).
+    - 클럽 소개는 접는 카드다.
+- [ ] **Step 3: 검사·게시·렌더·기록**(공통 차례 4~7)
+
+### Task 18: 통합 검색 (SearchDesktop · SearchMobile)
+
+**Files:**
+- Modify: `design-mockups/project/HeaderDesktop.dc.html`(prop `query`), `TopBarMobile.dc.html`(mode `search` + prop `query`)
+- Create: `design-mockups/tools/search_boards.py` → `project/SearchDesktop.dc.html`, `SearchMobile.dc.html`
+- Read: `notes/stage3-search.md` 전부
+
+**Interfaces:**
+- Consumes: Task 16 · 17 의 아이콘 · 배지 자산
+- Produces: 조각 값 `HeaderDesktop query`, `TopBarMobile mode="search" query`. 기본값이면 지금 모양 그대로다.
+
+- [ ] **Step 1: 조각을 고친다.** TopBarMobile 의 renderVals 를 root · sub · search 셋으로 나눈다. 안내 문구는 '#태그 또는 이름'이다. 그 뒤 조각을 쓰는 1 · 2단계 보드 몇 장을 렌더해 그대로인지 본다.
+- [ ] **Step 2: 그림 준비**: 랭크 그림 셋(legendary_3 · mythic_1 · diamond_2, 프런트 에셋)을 올린다.
+- [ ] **Step 3: 두 보드를 쓴다**
+  - 조절 `state`: result(기본, '콜트') · none('콜트123456') · tag('#2PQ9L8YV').
+  - 묶음 차례는 브롤러 → 플레이어 → 클럽이다. 이벤트 묶음은 그리지 않는다.
+  - 브롤러 행: 콜트 초상 · 역할 아이콘 · S · 55.8%(브롤러 목록 값).
+  - 플레이어 행
+    - 열: 플레이어 · 클럽 · 랭크(데스크탑만) · 트로피.
+    - 이름의 맞는 부분은 `<mark><b>` 다. 바탕은 지운다.
+  - 클럽 행: 배지 · 이름 · 태그 · 멤버 · 트로피.
+  - 결과 없음: StateView `no-result` 와 `'콜트123456' 검색 결과가 없습니다.`
+  - tag 상태의 모르는 태그 행은 `user` 아이콘 칸 · 태그 · '불러오기' › 이고, PlayerNotFound 보드로 잇는다.
+  - 태그 찾는 법 글자 버튼: 데스크탑은 h1 줄 끝, 모바일은 첫 묶음 위다.
+  - 하단 탭은 `none` 이고 모바일 하단을 둔다.
+- [ ] **Step 4: 검사·게시·렌더·기록**(공통 차례 4~7)
+
+### Task 19 · 20 · 21: 404 · 플레이어·클럽 없음 · 오류 (생성기 하나)
+
+**Files:**
+- Create: `design-mockups/tools/state_boards.py` → `project/{NotFound,PlayerNotFound,Error}{Desktop,Mobile}.dc.html`
+- Read: `notes/stage3-states-pages.md` 1~4 · 7장, `project/TagGuide.dc.html`
+
+- [ ] **Step 1: 쪽 상태 틀을 조립한다**
+  - 가운데 세로 묶음(그림 → 제목 h1 → 버튼 줄)이다.
+  - 제목은 `title-1` · `title-2` 다.
+  - 헤더 · 하단 탭은 `none`, 모바일 상단 바는 로고형이고, 여섯 모바일 보드 모두 `FooterMobile` 을 둔다.
+- [ ] **Step 2: 404**
+  - 큰 '404' 는 `metric-lg` `ink-3`(`aria-hidden`)다. 제목은 '페이지를 찾을 수 없어요', 주 버튼은 '홈으로'다.
+  - 조절 `kind`: page · brawler('브롤러를 찾을 수 없어요' + [브롤러 목록]) · event('이벤트를 찾을 수 없어요' + [이벤트 목록]).
+- [ ] **Step 3: 플레이어·클럽 없음**
+  - 조절
+    - `kind`: player · club
+    - `state`: ready · running · failed · missing
+    - `guide`: closed · open
+  - 기본값은 데스크탑 ready, 모바일 missing 이다.
+  - 문구는 notes 3.2 표다.
+  - 그림은 `user` · `users` 아이콘이다.
+  - 태그 찾는 법은 버튼 줄 아래 한 줄이다. open 이면 보드 안에 TagGuide 대화상자를 그린다(kind 를 따른다).
+- [ ] **Step 4: 오류**
+  - 그림은 `circle-alert`(`down`)다. 제목은 '문제가 발생했어요', 버튼은 주 '다시 시도' · 보조 '홈으로'다.
+  - 둘째 문장은 DS StateView 규칙대로 뺀다.
+- [ ] **Step 5: 검사·게시·렌더·기록**(공통 차례 4~7). 세 태스크를 한 번에 게시하고, 진행 기록은 태스크마다 한 줄씩 남긴다.
+
+### Task 22 · 23: 소개 · 이용약관 (생성기 하나)
+
+**Files:**
+- Create: `design-mockups/tools/page_boards.py` → `project/{About,Terms}{Desktop,Mobile}.dc.html`
+- Read: `notes/stage3-states-pages.md` 5 · 6장, `git show origin/develop:imstargg-frontend/app/{about,terms}/page.tsx`
+
+- [ ] **Step 1: 소개**
+  - 절은 develop 차례다: ImStarGG란? · 제공 기능 · 면책 안내 · 문의.
+  - 본문은 develop 글 그대로다(제목 아래 부연은 뺀다).
+  - 제공 기능: 화면 링크 다섯(와이어프레임 이름) + develop 설명 한 줄. 데스크탑은 카드 격자, 모바일은 카드 하나 안의 줄이다.
+  - 문의의 '의견 보내기'는 보조 버튼이다(`aria-haspopup="dialog"`).
+  - 노하우 확인: 네 절 밖의 집계 · 데이터 처리 · 출처 설명이 없다.
+- [ ] **Step 2: 이용약관**
+  - h1 + '최종 업데이트: 2026년 6월 17일' + 일곱 절(develop 글 그대로)이다.
+  - 데스크탑은 왼쪽 목차를 조립한다(막대 없이 글자 굵기, 첫 절 `aria-current="location"`). 모바일에는 목차가 없다.
+- [ ] **Step 3: 검사·게시·렌더·기록**(공통 차례 4~7)
+
+### Task 24: 3단계 렌더 확인 · 최종 검토 · 마무리
+
+- [ ] **Step 1: 전체 원본 검사**(공통 차례 4)와 `impeccable detect`(새 16보드)
+- [ ] **Step 2: 렌더 확인**
+  - 새 16보드를 1440 · 1024 / 390 · 360 에서 본다.
+  - 다크 임시판으로 한 번 보고, 기본값으로 되돌린다.
+  - Review Focus 3단계 항목을 하나씩 대조한다.
+- [ ] **Step 3: 캔버스 메모 정리**: 모든 보드 메모를 결정 기록 35~마지막 장과 대조한다.
+- [ ] **Step 4: 새 눈 검토**
+  - 가장 능한 모델의 검토자 하나에게 맡긴다. 넘길 것:
+    - 로컬 `design-mockups/project/`
+    - 계획 · 설계
+    - Review Focus
+    - 진행 기록의 `Ruling:` 줄
+  - Critical · Important 는 한 번에 고친다.
+- [ ] **Step 5: 결정 기록 검토 묶음 장**
+  - 3단계의 판단(`Ruling:`)을 모아 사람이 한 번에 볼 수 있게 적는다.
+  - 메모 `project_frontend_redesign_design` 을 남긴다.
   - 공유 노트 폴더에 인수 노트를 쓴다.
+- [ ] **Step 6: 사람에게 캔버스 판과 링크를 넘기고 3단계 승인을 받는다.**
