@@ -1040,21 +1040,21 @@ class MarkerTest(unittest.TestCase):
 
     def test_solo_and_pve_spawns(self):
         for mode, x in (("DeathmatchFFA", 0), ("Takedown", 0), ("Extraction", 0), ("LoadedShowdown", 0),
-                        ("LargeShowdown", 0), ("LargeShowdownDuo", 1)):
+                        ("LoadedDuoShowdown", 1), ("LargeShowdown", 0), ("LargeShowdownDuo", 1)):
             with self.subTest(mode):
                 result = build_objects(["123"], mode=mode)
                 self.assertEqual(placed(result), [("icon_hud_spawn_neutral", [20 * x, 0])])
                 found = hit(result, "spawn_ffa", mode)
                 self.assertEqual(found["decision"],
                                  {"name": "icon_hud_spawn_neutral", "offset": [0, 0], "codes": [str(x + 1)]})
-                if mode == "LoadedShowdown":  # the only solo mode whose '3' is a known spawn letter
+                if mode in ("LoadedShowdown", "LoadedDuoShowdown"):  # the modes whose '3' is a known spawn letter
                     self.assertEqual((causes(result), found["cells"]), ({"spawn_ffa"}, [[0, 0], [1, 0], [2, 0]]))
                     continue
                 self.assertEqual((causes(result), found["cells"]), ({"spawn_ffa", "unknown_symbol"}, [[0, 0], [1, 0]]))
                 unknown = hit(result, "unknown_symbol")
                 self.assertEqual((unknown["group"], unknown["decision"], unknown["cells"]),
                                  (f"{mode}:3", {"code": "3", "mode": mode, "draw": "none"}, [[2, 0]]))
-        for mode in ("BigGame", "BossFight", "RoboRumble"):
+        for mode in ("BigGame", "BossFight", "RoboRumble", "CoopCooking", "MechaVan"):
             with self.subTest(mode):
                 result = build_objects(["12"], mode=mode)
                 self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0])])
@@ -1062,6 +1062,23 @@ class MarkerTest(unittest.TestCase):
                 self.assertEqual((found["decision"], found["cells"]), ({"draw": "none", "codes": ["2"]}, [[0, 0], [1, 0]]))
                 self.assertEqual(causes(result), {"spawn_pve"})
         self.assertNotIn("spawn_ffa", causes(build_objects(["..."], mode="DeathmatchFFA")))
+
+    def test_hide_and_seek_spawns_are_team_and_enemy_and_ask_for_approval(self):
+        result = build_objects(["1.12"], mode="HunterSurvivor")
+        self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0]), ("icon_hud_spawn_team", [40, 0]),
+                                          ("icon_hud_spawn_enemy", [60, 0])])
+        found = hit(result, "spawn_hunter", "HunterSurvivor")
+        self.assertEqual((found["decision"], found["cells"]),
+                         ({"1": "icon_hud_spawn_team", "2": "icon_hud_spawn_enemy", "offset": [0, 0]},
+                          [[0, 0], [2, 0], [3, 0]]))
+        self.assertEqual(causes(result), {"spawn_hunter"})
+
+    def test_loaded_duo_showdown_leaves_out_its_boxes_and_respawns_as_mode_objects(self):
+        result = build_objects(["246"], mode="LoadedDuoShowdown")
+        self.assertEqual(placed(result), [("icon_hud_spawn_neutral", [0, 0])])
+        self.assertEqual({tuple(h["decision"]["codes"]): h["cells"] for h in result["hits"] if h["cause"] == "mode_obj"},
+                         {("4",): [[1, 0]], ("6",): [[2, 0]]})
+        self.assertEqual(causes(result), {"spawn_ffa", "mode_obj"})
 
     def test_a_mode_outside_the_spawn_rules_records_its_letters(self):
         result = build_objects(["12"], mode="GunGame")
@@ -1176,6 +1193,91 @@ class MarkerTest(unittest.TestCase):
                                      ({"metadata": "ignored", "key": "zz"}, [[1, 0]]),
                                      ({"metadata": "ignored", "reason": "Invalid metadata coordinates"}, [])])
         self.assertIn("meta_t", causes(result))
+
+
+WOK_NAMES = OBJECT_NAMES | {"icon_cooking_wok_blue", "icon_cooking_wok_red"}
+MECHAVAN_NAMES = OBJECT_NAMES | {f"mechavan_track_{part}" for part in ("straight", "corner", "start", "end", "cart")}
+
+
+class CookingTest(unittest.TestCase):
+    IDS = {"data": [{"x": 0, "y": 1, "id": 0}, {"x": 4, "y": 1, "id": 1}]}
+
+    def test_each_8_is_the_wok_its_metadata_id_picks(self):
+        # The art named red draws a blue wok: id 0, on the side of the blue '1' rings, takes it.
+        result = build_objects(["1...2", "8...8"], mode="Cooking", names=WOK_NAMES, metadata=self.IDS)
+        self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0]), ("icon_hud_spawn_enemy", [80, 0]),
+                                          ("icon_cooking_wok_red", [10, 30]), ("icon_cooking_wok_blue", [90, 30])])
+        found = hit(result, "cooking_wok", "Cooking")
+        self.assertEqual((found["decision"], found["cells"]), (
+            {"byMetadataId": {"0": "icon_cooking_wok_red", "1": "icon_cooking_wok_blue"}, "offset": [10, 10]},
+            [[0, 1], [4, 1]]))
+        self.assertEqual(causes(result), {"cooking_wok"})  # the id is the wok's, not unknown metadata
+
+    def test_the_alternative_goes_by_the_names_of_the_woks(self):
+        result = build_objects(["1...2", "8...8"], mode="Cooking", names=WOK_NAMES, metadata=self.IDS,
+                               alternative="cooking_wok")
+        self.assertEqual(placed(result, ("object",))[2:], [("icon_cooking_wok_blue", [10, 30]),
+                                                           ("icon_cooking_wok_red", [90, 30])])
+        self.assertEqual(hit(result, "cooking_wok")["decision"]["byMetadataId"],
+                         {"0": "icon_cooking_wok_red", "1": "icon_cooking_wok_blue"})  # the hits stay the candidate's
+
+    def test_coop_cooking_draws_its_one_wok_the_same_way(self):
+        result = build_objects(["1.8"], mode="CoopCooking", names=WOK_NAMES,
+                               metadata={"data": [{"x": 2, "y": 0, "id": 0}]})
+        self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0]), ("icon_cooking_wok_red", [50, 10])])
+        self.assertEqual(hit(result, "cooking_wok", "CoopCooking")["decision"],
+                         hit(build_objects(["1...2", "8...8"], mode="Cooking", names=WOK_NAMES, metadata=self.IDS),
+                             "cooking_wok")["decision"])
+        self.assertEqual(causes(result), {"cooking_wok", "spawn_pve"})
+
+    def test_an_8_without_a_known_id_is_not_drawn(self):
+        for metadata in (None, {"data": [{"x": 0, "y": 0, "id": 2}]}):
+            with self.subTest(metadata=metadata):
+                result = build_objects(["8.1"], mode="Cooking", names=WOK_NAMES, metadata=metadata)
+                self.assertEqual(placed(result), [("icon_hud_spawn_team", [40, 0])])
+                found = hit(result, "cooking_wok")
+                self.assertEqual(found["decision"]["draw"], "none")
+                self.assertEqual(found["decision"]["markerId"], metadata and 2)
+
+    def test_the_ingredient_markers_are_mode_objects(self):
+        result = build_objects(["g"], mode="Cooking", names=WOK_NAMES)
+        self.assertEqual(hit(result, "mode_obj", "Cooking")["decision"], {"draw": "none", "codes": ["g"]})
+
+
+class MechaVanTest(unittest.TestCase):
+    # One track from the start beside the '8' (2, 0) to its end (4, 3).
+    ROWS = ["1.8..",
+            "..b..",
+            "..bb.",
+            "...bb",
+            "2...."]
+
+    def test_the_track_runs_from_the_start_beside_the_8_to_its_end(self):
+        result = build_objects(self.ROWS, mode="MechaVan", names=MECHAVAN_NAMES)
+        items = {(i["x"], i["y"]): (i["name"], i["m"]) for i in result["items"] if i["kind"] == "track"}
+        self.assertEqual(items, {
+            (2, 1): ("mechavan_track_start", [0, 1, -1, 0, 60, 20]),        # neighbour south
+            (2, 2): ("mechavan_track_corner", [0, 1, -1, 0, 60, 40]),       # up and right
+            (3, 2): ("mechavan_track_corner", [0, -1, 1, 0, 60, 60]),       # left and down
+            (3, 3): ("mechavan_track_corner", [0, 1, -1, 0, 80, 60]),       # up and right
+            (4, 3): ("mechavan_track_end", [-1, 0, 0, -1, 100, 80]),        # neighbour west
+        })
+        self.assertEqual(placed(result, ("object",)), [("icon_hud_spawn_team", [0, 0]), ("mechavan_track_cart", [40, 0])])
+        found = hit(result, "mechavan_track", "MechaVan")
+        self.assertEqual(found["cells"], [[2, 0], [2, 1], [2, 2], [3, 2], [3, 3], [4, 3]])
+        self.assertEqual(found["decision"]["start"], "mechavan_track_start")
+        self.assertEqual(causes(result), {"mechavan_track", "spawn_pve"})
+        self.assertNotIn("default_track_straight", {i["name"] for i in result["items"]})
+
+    def test_a_track_that_is_not_one_path_with_its_8_is_not_drawn(self):
+        cases = {("..8", "bb.", "...", "bb."): "not one track", ("8b.", "bbb", ".b."): "not one path",
+                 ("bbb", "...", "1.."): "not exactly one '8' at its ends", ("8bb8",): "not exactly one '8' at its ends"}
+        for rows, reason in cases.items():
+            with self.subTest(rows=rows):
+                result = build_objects(list(rows), mode="MechaVan", names=MECHAVAN_NAMES)
+                self.assertEqual([i for i in result["items"] if i["kind"] == "track" or i["code"] == "8"], [])
+                self.assertEqual({(h["decision"]["draw"], h["decision"]["track"]) for h in result["hits"]
+                                  if h["cause"] == "mechavan_track"}, {("none", reason)})
 
 
 class PayloadTest(unittest.TestCase):
@@ -1798,7 +1900,8 @@ class HitsAndIndexTest(unittest.TestCase):
             dict(rows=["8."], mode="PaintBall", metadata={"data": [{"x": 1, "y": 0, "c": 1, "t": 1, "zz": 1}]}),
             dict(rows=["8"], mode="CTF"), dict(rows=["8bb"], mode="Payload"), dict(rows=["346"], mode="TrioShowdown"),
             dict(rows=["14"], mode="Takedown"), dict(rows=["12"], mode="BossFight"),
-            dict(rows=["86"], mode="SuperHockey"),
+            dict(rows=["86"], mode="SuperHockey"), dict(rows=["8"], mode="Cooking"), dict(rows=["8b"], mode="MechaVan"),
+            dict(rows=["12"], mode="HunterSurvivor"),
         ]
         emitted = set()
         for kw in samples:

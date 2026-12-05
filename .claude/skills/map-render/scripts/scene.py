@@ -30,7 +30,7 @@ OCEAN = [31, 151, 223]
 FRAMES = {"bouncer_tile_mid_1": 6, "iceisland_fragile_mid_1": 5, "snowtel_fragile_mid_1": 3}
 SCENE_ALTERNATIVES = frozenset({"water_edge_lr", "fence_edge_tb", "fence_edge_isolated", "fence_mid_vs_bot",
                                 "J_enclosed", "order_same_row", "order_obj_tile", "teleport_de", "no8:GemGrab",
-                                "no8:Bounty", "no8:BrawlBall"})
+                                "no8:Bounty", "no8:BrawlBall", "cooking_wok"})
 # Causes the terrain rules can record.
 TERRAIN_CAUSES = frozenset({
     "fallback:N", "fallback:T", "fallback:B", "fallback:a", "fallback:Y", "fallback:C", "fallback:YC-tropical",
@@ -44,7 +44,7 @@ TERRAIN_CAUSES = frozenset({
 # Causes the object, metadata and frame rules can record.
 OBJECT_CAUSES = frozenset({
     "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone",
-    "heist_safe", "paintball_ball", "superhockey_puck", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
+    "heist_safe", "paintball_ball", "superhockey_puck", "cooking_wok", "mechavan_track", "spawn_hunter", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
     "goal_art_unscreened", "goal_pos_ambiguous", "goal_mode_unscreened", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
     "springboard", "healing", "meta_t", "meta_c", "unknown_symbol", "unknown_metadata", "multiframe", "order_obj_tile",
 })
@@ -75,12 +75,15 @@ SAME = {"outside": "same"}
 
 SPAWN_TEAM, SPAWN_ENEMY, SPAWN_NEUTRAL = "icon_hud_spawn_team", "icon_hud_spawn_enemy", "icon_hud_spawn_neutral"
 SHOWDOWN_LETTER = {"Showdown": "1", "DuoShowdown": "2", "TrioShowdown": "3"}
-FFA_MODES = frozenset({"Takedown", "Extraction", "DeathmatchFFA", "LoadedShowdown", "LargeShowdown",
-                       "LargeShowdownDuo"})
-PVE_MODES = frozenset({"BigGame", "BossFight", "RoboRumble"})
+FFA_MODES = frozenset({"Takedown", "Extraction", "DeathmatchFFA", "LoadedShowdown", "LoadedDuoShowdown",
+                       "LargeShowdown", "LargeShowdownDuo"})
+LOADED_SHOWDOWN_MODES = frozenset({"LoadedShowdown", "LoadedDuoShowdown"})  # whose maps hold the solo, duo and trio '3's
+PVE_MODES = frozenset({"BigGame", "BossFight", "RoboRumble", "CoopCooking", "MechaVan"})
 LARGE_SHOWDOWN_MODES = frozenset({"LargeShowdown", "LargeShowdownDuo"})
 UNSCREENED_RESPAWN_MODES = frozenset({"VolleyBrawl", "PaintBall", "Deathmatch5v5", "SuperHockey"})
 MODE_MARKERS = frozenset("g5<>+-9!?(")
+TRACK_MODES = frozenset({"Payload", "MechaVan"})  # whose 'b' track and '8' cart are one plan, not terrain
+COOKING_MODES = frozenset({"Cooking", "CoopCooking"})
 
 NEXT_CELL = (20, 20)  # teleports, springboards and healing pads are 2x2 art on the next cell
 TELEPORTS = dict(zip("cdef", ("teleport_1", "teleport_2", "teleport_3", "teleport_4")))
@@ -143,6 +146,20 @@ CART = {team: f"payload_track_cart_{team}" for team in ("blue", "red")}
 PAYLOAD = {"track": {team: [f"payload_track_{shape}_{team}" for shape in TRACK_TURNS] for team in ("blue", "red")},
            "endCap": END_CAP, "endCapTurn0": "neighbour east", "cart": CART, "cartOffset": [0, 0],
            "team": "per track: blue when the '8' at its end is nearer a '1', red when nearer a '2' (Manhattan)"}
+MECHAVAN_TRACK = {shape: f"mechavan_track_{shape}" for shape in TRACK_TURNS}
+# The one decision of every MechaVan map, as PAYLOAD: one track and no team colour.
+MECHAVAN = {"track": list(MECHAVAN_TRACK.values()), "start": "mechavan_track_start", "end": "mechavan_track_end",
+            "endTurn0": "neighbour east", "startAt": "the end beside the '8'", "cart": "mechavan_track_cart",
+            "cartOffset": [0, 0], "cartTurn": 0}
+NOT_ONE_TRACK = "not one track"
+# Cooking: the '8' with metadata id 0 is on the '1' side and id 1 on the '2' side in every 70.648 map. The art named
+# blue draws a red wok and the one named red a blue wok, so the candidate gives each side the wok of its ring's colour
+# (as a Brawl Ball goal has the colour of the team beside it) and the alternative goes by the names.
+WOKS = {0: "icon_cooking_wok_red", 1: "icon_cooking_wok_blue"}
+WOKS_BY_NAME = {0: "icon_cooking_wok_blue", 1: "icon_cooking_wok_red"}
+WOK_OFFSET = (10, 10)  # the wok is drawn around its origin
+COOKING = {"byMetadataId": {str(key): name for key, name in WOKS.items()}, "offset": list(WOK_OFFSET)}
+HUNTER = {"1": SPAWN_TEAM, "2": SPAWN_ENEMY, "offset": [0, 0]}
 NOT_ONE_PATH, NOT_ONE_8, TIED_8, STRAY_8 = (
     "not one path", "not exactly one '8' at its ends", "its '8' is as near to '1' as to '2'", "no track end beside it")
 METADATA_CAUSES = {"t": "meta_t", "c": "meta_c"}
@@ -483,6 +500,7 @@ class _Builder:
         self.island = self.theme_row.get("Island", "").lower() == "true"
         self.ob = {(o["x"], o["y"]) for o in layout["objects"] if o["kind"] == "out-of-bounds"}
         self.enclosed_j = self._enclosed_j()
+        self.marker_ids = {(o["x"], o["y"]): o.get("markerId") for o in layout["objects"] if o["kind"] == "marker"}
         self.others = []  # (x, y, code) of cells the terrain rules do not own, row by row
         self.object_items, self.goal_items = [], []
         self.left_out = []  # objects the active alternative does not draw
@@ -499,7 +517,7 @@ class _Builder:
         return self.palette[self.zone_of(x, y)]["theme"]
 
     def owns(self, code):
-        return code in TERRAIN and code != "(" and not (code == "b" and self.mode == "Payload")
+        return code in TERRAIN and code != "(" and not (code == "b" and self.mode in TRACK_MODES)
 
     def _enclosed_j(self):
         rows, w, h = self.rows, self.w, self.h
@@ -872,7 +890,8 @@ class _Builder:
         """Place what the terrain rules left over. Only E is drawn on an out-of-bounds cell, so no marker there is
         drawn or recorded."""
         markers = [marker for marker in self.others if marker[:2] not in self.ob]
-        self.payload = self.payload_plan(markers) if self.mode == "Payload" else {}
+        self.payload = (self.payload_plan(markers) if self.mode == "Payload"
+                        else self.mechavan_plan(markers) if self.mode == "MechaVan" else {})
         for x, y, code in markers:
             if code == "b":
                 cells[x, y] = self.payload_item(x, y, code)
@@ -944,10 +963,13 @@ class _Builder:
             self.hit("spawn_pve", {"draw": "none", "codes": ["2"]}, (x, y))
             return self.object(x, y, code, SPAWN_TEAM) if code == "1" else []
         cause, letter = None, SHOWDOWN_LETTER.get(self.mode)
+        if self.mode == "HunterSurvivor" and code in HUNTER:
+            self.hit("spawn_hunter", HUNTER, (x, y))
+            return self.object(x, y, code, HUNTER[code])
         if self.mode == "TrioShowdown":
             cause = "spawn_trio"
         elif self.mode in FFA_MODES:
-            if code == "3" and self.mode != "LoadedShowdown":
+            if code == "3" and self.mode not in LOADED_SHOWDOWN_MODES:
                 return None  # no rule knows a '3' in the other solo modes; unknown_symbol blocks the map
             cause, letter = "spawn_ffa", self.team_size
         if letter is not None:
@@ -961,6 +983,8 @@ class _Builder:
     def respawn(self, x, y, code):
         if self.mode in UNSCREENED_RESPAWN_MODES:
             return self.not_drawn("respawn67_unscreened", x, y, code)
+        if self.mode == "LoadedDuoShowdown":
+            return self.not_drawn("mode_obj", x, y, code)
         if self.mode in GOAL_SPOTS:
             return []
         if self.mode in SHOWDOWN_LETTER:
@@ -972,8 +996,10 @@ class _Builder:
     def objective(self, x, y, code):
         rule = OBJECTIVES.get(self.mode)
         if rule is None:
-            if self.mode == "Payload":
+            if self.mode in TRACK_MODES:
                 return self.payload_item(x, y, code)
+            if self.mode in COOKING_MODES:
+                return self.wok(x, y, code)
             return self.not_drawn("ctf" if self.mode == "CTF" else "mode_obj", x, y, code)
         name = rule.art(self.theme_row)
         if rule.cause:
@@ -982,6 +1008,15 @@ class _Builder:
                 decision["frame"] = FRAMES.get(name, 0)
             self.hit(rule.cause, decision, (x, y))
         return self.object(x, y, code, name, rule.offset, rule.column)
+
+    def wok(self, x, y, code):
+        """The team's wok on a Cooking '8', by the metadata id that the layout gave the marker."""
+        name = (WOKS_BY_NAME if self.alternative == "cooking_wok" else WOKS).get(self.marker_ids.get((x, y)))
+        if name is None:
+            self.hit("cooking_wok", {"draw": "none", "codes": [code], "markerId": self.marker_ids.get((x, y))}, (x, y))
+            return []
+        self.hit("cooking_wok", COOKING, (x, y))
+        return self.object(x, y, code, name, WOK_OFFSET)
 
     def mode_objects(self):
         """What a mode places without a marker of its own: the middle of the map, the court and the goals."""
@@ -1094,12 +1129,43 @@ class _Builder:
             parts.append(sorted(part))
         return parts
 
+    def mechavan_plan(self, markers):
+        """cell of every 'b' and '8' -> (name, turn, reason), as payload_plan for the one track of a MechaVan map: the
+        end beside the '8' is the start, the other end the end, and the '8' holds the cart."""
+        track, eights = ([(x, y) for x, y, code in markers if code == wanted] for wanted in "b8")
+
+        def near(cell, cells):
+            return [n for n in ((cell[0] + dx, cell[1] + dy) for dx, dy in CAP_TURN) if n in cells]
+
+        parts = self.payload_parts(set(track), near)
+        part = parts[0] if len(parts) == 1 else []
+        ends = [cell for cell in part if len(near(cell, part)) == 1]
+        carts = [cell for cell in eights if near(cell, ends)]
+        if len(parts) != 1 or len(ends) != 2 or any(len(near(cell, part)) > 2 for cell in part):
+            reason = NOT_ONE_TRACK if len(parts) != 1 else NOT_ONE_PATH
+        elif len(eights) != 1 or len(carts) != 1 or len(near(carts[0], ends)) != 1:
+            reason = NOT_ONE_8
+        else:
+            plan, start = {}, near(carts[0], ends)[0]
+            for x, y in part:
+                ways = [(nx - x, ny - y) for nx, ny in near((x, y), part)]
+                if len(ways) == 1:
+                    plan[x, y] = MECHAVAN["start" if (x, y) == start else "end"], CAP_TURN[ways[0]], None
+                else:
+                    shape, turn = track_shape(*(way in ways for way in ((0, -1), (0, 1), (-1, 0), (1, 0))))
+                    plan[x, y] = MECHAVAN_TRACK[shape], turn, None
+            plan[carts[0]] = MECHAVAN["cart"], MECHAVAN["cartTurn"], None
+            return plan
+        return {cell: (None, 0, reason) for cell in track + eights}
+
     def payload_item(self, x, y, code):
+        """A 'b' or '8' cell of the Payload or MechaVan plan."""
+        cause, decision = ("payload", PAYLOAD) if self.mode == "Payload" else ("mechavan_track", MECHAVAN)
         name, turn, reason = self.payload[x, y]
         if reason is not None:
-            self.hit("payload", {"draw": "none", "codes": [code], "track": reason}, (x, y))
+            self.hit(cause, {"draw": "none", "codes": [code], "track": reason}, (x, y))
             return []
-        self.hit("payload", PAYLOAD, (x, y))
+        self.hit(cause, decision, (x, y))
         if code == "8":
             return self.object(x, y, code, name)
         return self.item(x, y, code, name, None, "track", moved(turn, 20 * x, 20 * y))

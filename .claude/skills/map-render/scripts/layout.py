@@ -40,11 +40,12 @@ TILE_VALUES = {"StatusEffect": {"S": "SnowTileSlow", "w": "TileSpeedUp", "z": "T
 # The modes whose maps were reviewed; any other mode stops its maps (unknown-mode).
 KNOWN_MODES = frozenset({
     "AirHockey", "Arena", "BasketBrawl", "BigGame", "BombHeist", "BossFight", "Bounty", "BrawlBall", "BrawlBall5v5", "CTF",
-    "Deathmatch", "Deathmatch5v5", "DeathmatchFFA", "DuoShowdown", "Extraction", "GemGrab", "GemGrab5v5", "Heist",
-    "Invasion", "KillConfirmed", "KingOfHill", "Knockout", "Knockout5v5", "LargeShowdown", "LargeShowdownDuo",
-    "LoadedShowdown", "PaintBall", "Payload", "RoboRumble", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt",
-    "TrioShowdown", "VolleyBrawl"})
-MARKER_MODES = frozenset({"Invasion", "BombHeist"})  # whose 'g' markers carry an id in the metadata
+    "Cooking", "CoopCooking", "Deathmatch", "Deathmatch5v5", "DeathmatchFFA", "DuoShowdown", "Extraction", "GemGrab",
+    "GemGrab5v5", "Heist", "HunterSurvivor", "Invasion", "KillConfirmed", "KingOfHill", "Knockout", "Knockout5v5",
+    "LargeShowdown", "LargeShowdownDuo", "LoadedDuoShowdown", "LoadedShowdown", "MechaVan", "PaintBall", "Payload",
+    "RoboRumble", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt", "TrioShowdown", "VolleyBrawl"})
+# The modes whose markers carry an id in the metadata, and the code of those markers.
+MARKER_CODES = {"Invasion": "g", "BombHeist": "g", "Cooking": "8", "CoopCooking": "8"}
 
 # The columns the layout and scene rules read: a table without one stops instead of drawing from blanks.
 LOCATION_COLUMNS = ("Name", "Map", "LocationTheme", "GameModeVariation", "Disabled", "TID",
@@ -177,7 +178,7 @@ class GameData:
                 if char in self.changed_terrain:
                     result["issues"].append({"kind": "changed-tile", "reason": self.changed_terrain[char],
                                              "code": char, "x": x, "y": y})
-                elif char == "g" and mode in MARKER_MODES:  # the metadata may give it an id
+                elif char == MARKER_CODES.get(mode):  # the metadata may give it an id
                     result["objects"].append({"x": x, "y": y, "code": char, "kind": "marker"})
 
         self.add_metadata(result)
@@ -217,8 +218,7 @@ class GameData:
                     if key == "ob" and type(value) == bool:
                         if value:
                             layout["objects"].append({"x": x, "y": y, "kind": "out-of-bounds"})
-                    elif (key == "id" and layout["mode"] in {"Invasion", "BombHeist"} and type(value) == int
-                          and layout["rows"][y][x] == "g" and (x, y) in markers):
+                    elif key == "id" and type(value) == int and (x, y) in markers:
                         markers[x, y]["markerId"] = value
                     elif key == "c" and layout["mode"] == "PaintBall" and type(value) == int and value in (0, 1):
                         # The raw team regions include walls and water. Their initial painted cells are unverified.
