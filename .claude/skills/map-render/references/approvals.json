@@ -1295,6 +1295,122 @@
         ]
       },
       "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "cooking_wok",
+      "group": "Cooking",
+      "fingerprint": "b0620e6a82bfdffc",
+      "decision": {
+        "byMetadataId": {
+          "0": "icon_cooking_wok_red",
+          "1": "icon_cooking_wok_blue"
+        },
+        "offset": [
+          10,
+          10
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Cooking",
+      "fingerprint": "c9ceeb19c3bf91cf",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mechavan_track",
+      "group": "MechaVan",
+      "fingerprint": "9e9743552952f1fd",
+      "decision": {
+        "track": [
+          "mechavan_track_straight",
+          "mechavan_track_corner"
+        ],
+        "start": "mechavan_track_start",
+        "end": "mechavan_track_end",
+        "endTurn0": "neighbour east",
+        "startAt": "the end beside the '8'",
+        "cart": "mechavan_track_cart",
+        "cartOffset": [
+          0,
+          0
+        ],
+        "cartTurn": 0
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "cooking_wok",
+      "group": "CoopCooking",
+      "fingerprint": "1360d66ce26811b4",
+      "decision": {
+        "byMetadataId": {
+          "0": "icon_cooking_wok_red",
+          "1": "icon_cooking_wok_blue"
+        },
+        "offset": [
+          10,
+          10
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "CoopCooking",
+      "fingerprint": "ed04c11db3e8c692",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LoadedDuoShowdown",
+      "fingerprint": "0885e445c6be1a0e",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "6"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LoadedDuoShowdown",
+      "fingerprint": "bde78157e15f4bcd",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "spawn_hunter",
+      "group": "HunterSurvivor",
+      "fingerprint": "2ede21dfb5c51864",
+      "decision": {
+        "1": "icon_hud_spawn_team",
+        "2": "icon_hud_spawn_enemy",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-12-05"
     }
   ]
 }
