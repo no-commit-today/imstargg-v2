@@ -221,7 +221,7 @@ core-api 는 지금 코드가 이미 이 모양이다. Service 15개 가운데 d
 
 ### 5.1 방향
 
-DOMAIN.md 관계 표를 따른다. 넷이다. `renewal → brawlstars`, `statistics → brawlstars`, `operation → brawlstars`, `operation → statistics`. brawlstars 는 외부(공식 API)와 맞닿은 도메인이고, 나머지 세 도메인이 기대는 도메인이다. 공식 API 는 brawlstars 가 맡는다. 갱신은 renewal 이 접수하고 실행한다. 실행할 때 플레이어·클럽·전적의 반영을 brawlstars 에 맡기고, 삭제 여부와 API 점검을 brawlstars 에 묻는다. operation 은 다른 도메인을 읽기만 하고, 다른 도메인은 operation 에 의존하지 않는다.
+DOMAIN.md 관계 표를 따른다. 다섯이다. `renewal → brawlstars`, `renewal → statistics`, `statistics → brawlstars`, `operation → brawlstars`, `operation → statistics`. brawlstars 는 외부(공식 API)와 맞닿은 도메인이고, 나머지 세 도메인이 기대는 도메인이다. 공식 API 는 brawlstars 가 맡는다. 갱신은 renewal 이 접수하고 실행한다. 실행할 때 플레이어·클럽·전적의 반영을 brawlstars 에 맡기고, 삭제 여부와 API 점검을 brawlstars 에 묻는다. 갱신으로 새 전적이 반영되면 그 전투의 통계 수집과 플레이어 브롤러 통계의 반영을 statistics 에 맡긴다(2026-12-05). operation 은 다른 도메인을 읽기만 하고, 다른 도메인은 operation 에 의존하지 않는다.
 
 2026-12-01 에는 renewal 을 player 도메인으로 넓히고 방향을 `brawlstars → player` 로 두었다. 2026-12-03 에 되돌렸다(§13). 그때 확인받은 "외부와 밀접한 도메인은 최대한 바깥에 둔다"는 문장은 규칙에서 내렸다(2026-12-05). 세 도메인이 모두 brawlstars 를 바라보게 되어 관계 표에 적용되는 줄이 없다. 외부의 영향은 공식 API 를 brawlstars 만 맡는 것으로 줄인다.
 
@@ -296,8 +296,8 @@ front 는 지금 두지 않는다. 앱 화면을 설계할 때 정한다(2026-12
 | core-api 의 갱신 Service(renewal)가 brawlstars 의 Repository 3개를 직접 주입받는다(삭제 여부·점검 확인) | 다른 도메인은 Service 로, implement 에서만. 방향은 관계 표와 같다 |
 | 워커의 갱신 실행 Service 2개(renewal)가 brawlstars 의 점검 확인·반영 컴포넌트를 직접 부른다 | 다른 도메인은 Service 로, implement 에서만. 방향은 관계 표와 같다 |
 | 워커의 갱신 실행 Service 2개(renewal)가 공식 API 를 직접 부르고 그 응답으로 갱신 상태를 정한다 | 공식 API 는 brawlstars 가 맡는다. brawlstars 에 반영을 맡기고 결과만 받게 한다 |
-| 워커의 플레이어 갱신 실행 Service(renewal)가 statistics 의 통계 수집을 부른다 | 방향. renewal → statistics 는 관계 표에 없다(DOMAIN.md 어긋남 1) |
-| 워커의 플레이어 반영 컴포넌트가 statistics 의 캐시를 지운다 | 방향. DOMAIN.md 어긋남 1. 쓰기의 주인(§8.4)에도 걸린다 |
+| 워커의 플레이어 갱신 실행 Service(renewal)가 statistics 의 통계 수집 컴포넌트를 직접 부른다 | 다른 도메인은 Service 로, implement 에서만. 방향은 관계 표와 같다(2026-12-05 에 `renewal → statistics` 를 두었다) |
+| 워커의 플레이어 반영 컴포넌트가 statistics 의 캐시를 지운다 | 방향. DOMAIN.md 어긋남 1. 쓰기의 주인(§8.4)에도 걸린다. renewal 의 갱신 실행이 반영 뒤에 statistics 에 맡기게 한다 |
 | 워커의 통계 수집 Service 가 brawlstars 의 점검 확인 컴포넌트를 직접 부른다 | 다른 도메인은 Service 로, implement 에서만 |
 | 워커의 전투 생성 코드가 statistics 쪽에 있는 전투 키를 쓴다 | 방향. DOMAIN.md 어긋남 2 |
 | 배치에서 brawlstars 의 이벤트 동기화 파일 2개가 statistics 의 엔티티를 읽는다 | 방향. DOMAIN.md 어긋남 3 |
@@ -460,6 +460,7 @@ front 는 단계가 아니다. 앱 화면을 설계할 때 정한다(§6). 응�
 - **한국 날짜 파일을 core-enum 으로 옮긴다.** enum 도 도메인의 값도 아닌 파일이 들어가, core-enum 이 함께 쓰는 것을 모으는 자리로 넓어진다. 2026-12-05 에 먼저 권했다가 후보를 넓혀 바꿨다.
 - **core-enum 의 이름을 넓힌다**(`shared`, `common`, `constants`). 이름과 어긋나는 것은 시즌 계산 2개뿐이다. 패키지까지 바꾸면 import 429줄, 299개 파일이 바뀌고 그중 65개가 db-core·redis-core 다(`54831a97`). 넓은 이름은 도메인 객체나 잡의 조정 값 같은 상수가 모이는 자리가 되기 쉽다. `constants` 는 시즌을 담지 못하고, 배치에서 이미 잡의 조정 값을 가리키는 이름이다.
 - **시즌 계산 2개를 core-enum 에서 뺀다.** 경쟁전 시즌은 api 와 배치가 함께 써서, 앱마다 두면 날짜 계산이 두 벌이 된다.
+- **새 전적이 반영된 뒤의 통계 수집과 통계 캐시 삭제를 brawlstars 의 '새 전적 반영' 이벤트로 푼다.** 2026-12-05 까지 DOMAIN.md 에 적어 둔 목표다. `renewal → statistics` 관계를 두면서 내렸다. 전적을 저장하는 곳이 갱신 실행 한 곳뿐이라(`54831a97`) 갱신 실행이 둘 다 맡길 수 있고, 이벤트를 만들 필요가 없다. 갱신 말고 전적을 저장하는 경로가 생기면 그 경로도 statistics 에 알려야 한다.
 - **"외부와 밀접한 도메인은 최대한 바깥에 둔다"를 원칙으로 남긴다.** 적용되는 줄이 없는 원칙이라, 이 문장만 보고 방향을 다시 뒤집자는 근거로 쓰일 수 있다. 문장이 지키려던 것은 공식 API 를 brawlstars 만 맡는다는 규칙이 지킨다.
 - **다른 도메인의 데이터를 주인 도메인이 연 조회로만 읽는다.** 통계만 쓰는 조회와 통계의 거르는 조건이 brawlstars 쪽에 놓인다. 커서로 읽는 배치 잡은 함수 하나를 부르는 모양으로 바꾸기 어렵다. 한 DB 를 쓰는 동안은 테이블 모양에 기대는 것이 조회를 옮겨도 남는다. 쓰기는 검사로 막는다(§8.4).
 - **다른 도메인에 쓰지 못하게 하는 검사를 저장소·캐시 저장소의 쓰기 호출에만 둔다.** 읽어 온 엔티티의 변경 메서드를 부르면 `save` 없이 저장되어 이 검사를 지나간다.
@@ -501,6 +502,7 @@ front 를 둘 때의 모양에 대해 버린 것은 다음과 같다(§6).
 - **front 는 지금 두지 않고, 앱 화면을 설계할 때 정한다**(§6, 2026-12-03). 2026-12-01 의 범위와 2026-12-02 의 "프론트 서버"는 front 를 둘 때의 정의로 남긴다.
 - **`core` 는 앱 패키지에서만 뺀다**(§2.1, 2026-12-05). 묶음 폴더 `core/`, 모듈 이름(`core-api` 등), 배포에 쓰는 이름, `db-core`·`redis-core` 는 그대로 둔다(§13).
 - **한국 날짜 파일은 `support` 아래 새 모듈로 옮긴다**(§4.3, 2026-12-05). `domain` 패키지는 이 모듈을 import 할 수 있다(§4.1). 모듈은 `support:datetime`, 패키지는 `com.imstargg.support.datetime` 이다. 이동 단계 앞의 준비 변경으로 먼저 만든다(§9).
+- **`renewal → statistics` 관계를 둔다**(§5.1, 2026-12-05). 갱신으로 새 전적이 반영되면 그 전투의 통계 수집과 플레이어 브롤러 통계의 반영을 statistics 에 맡긴다. 통계 캐시 삭제도 갱신 실행이 맡기는 것을 목표로 한다. '새 전적 반영' 이벤트는 두지 않는다(§13). DOMAIN.md 의 관계 표와 알려진 어긋남을 같은 날 고쳤다.
 - **다른 도메인에 쓰지 못하게 하는 검사를 네 경로 모두에 둔다**(§8.4, 2026-12-05). 저장소·캐시 저장소의 쓰기 메서드, 읽어 온 엔티티의 변경 메서드, QueryDSL 의 update·delete, 문자열 SQL 이다. 검사하는 방법은 이동 단계 문서에서 돌려 확인한다.
 - **다른 도메인의 데이터는 관계 표의 방향 안에서 직접 읽는다**(§5.2, 2026-12-05). 읽기만 한다. 주인 도메인이 조회를 여는 안은 고르지 않았다(§13).
 - **core-enum 은 모듈과 `core.enums` 패키지의 이름을 그대로 둔다**(2026-12-05). 운영 파일 30개 가운데 enum 이 아닌 것은 4개이고, 그중 enum 에 딸리지 않은 것은 시즌 계산 2개다. 이 둘은 지금 자리에 둔다(§13).
@@ -521,8 +523,7 @@ front 를 둘 때의 모양에 대해 버린 것은 다음과 같다(§6).
 
 ### 14.3 정하지 않은 것
 
-1. **갱신 뒤의 통계 수집을 `renewal → statistics` 관계로 두는가**(§7): 지금은 관계 표에 없는 방향이라 어긋남이다. 갱신을 여러 일을 시키는 흐름으로 보면 관계로 둘 수도 있다.
-2. **전투 통계의 이름에서 patch 를 빼는가**(2026-11-30 에 나온 질문): 배치의 `job.statistics.patch`·`domain.statistics.patch` 패키지, 그 안의 클래스 이름, 잡 이름에 붙은 Patch 다. 테이블·엔티티·통계 유형 enum 에는 이미 없다. 빼기로 하면 package·import 줄만 바꾸는 변경이 아니라서 이동 단계에 싣지 않고 그 앞의 준비 변경으로 한다.
+1. **전투 통계의 이름에서 patch 를 빼는가**(2026-11-30 에 나온 질문): 배치의 `job.statistics.patch`·`domain.statistics.patch` 패키지, 그 안의 클래스 이름, 잡 이름에 붙은 Patch 다. 테이블·엔티티·통계 유형 enum 에는 이미 없다. 빼기로 하면 package·import 줄만 바꾸는 변경이 아니라서 이동 단계에 싣지 않고 그 앞의 준비 변경으로 한다.
 
 ### 14.4 front 를 둘 때 정할 것
 
