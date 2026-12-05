@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { playerApi } from "@/api/endpoints/player";
 import { PlayerSearchInput } from "@/components/shared/PlayerSearchInput";
+import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { PlayerSearchResults } from "@/components/shared/SearchResults";
 import { RenewalCard } from "@/components/shared/RenewalCard";
 import { buildMetadata } from "@/lib/seo";
@@ -40,7 +41,10 @@ export default async function Page({
           이름 또는 #태그로 검색하세요.
         </p>
       </div>
-      <PlayerSearchInput defaultValue={q} />
+      <div className="space-y-2">
+        <PlayerSearchInput defaultValue={q} />
+        <TagGuideDialog kind="player" />
+      </div>
       <div style={{ marginTop: 20 }}>
         {q && <PlayerSearchResults query={q} initial={initial} />}
       </div>

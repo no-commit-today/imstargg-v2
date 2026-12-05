@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { PlayerSearchInput } from "@/components/shared/PlayerSearchInput";
+import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 
 export default function HomeScreen() {
   return (
@@ -86,9 +87,7 @@ export default function HomeScreen() {
           <PlayerSearchInput />
         </div>
 
-        <p style={{ color: "var(--color-neutral-500)", fontSize: 12 }}>
-          게임 내 프로필에서 태그를 확인할 수 있어요
-        </p>
+        <TagGuideDialog kind="player" />
       </div>
     </div>
   );
