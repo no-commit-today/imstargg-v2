@@ -10,7 +10,7 @@
   - 행은 `<ul class="isg-searchdrop__list">` 안의 `<li>` 에 넣는다.
   - 최근 검색 머리에는 오른쪽에 "모두 지우기" 글자 버튼을 둔다. 최근 검색 줄은 `<li class="isg-searchdrop__item">` 안에 행 링크와 그 줄만 지우는 아이콘 버튼 `<button class="isg-searchdrop__remove isg-btn isg-btn--icon" aria-label="이름 지우기">`(`x`)을 나란히 둔다.
 - 행은 `<a class="isg-searchdrop__row" href>` 이다. 안에 넣는 것:
-  - 얼굴·아이콘(`BrawlerAvatar` 36px, 플레이어·클럽은 `isg-avatar--neutral`, 이벤트는 `ModeLabel` 작은 칸 `isg-mode--tile`). 이름이 옆에 있으므로 얼굴·칸은 `aria-hidden` 이다.
+  - 얼굴·아이콘(`BrawlerAvatar` 기본 크기, 플레이어·클럽은 `isg-avatar--neutral`, 이벤트는 `ModeLabel` 작은 칸 `isg-mode--tile`). 이름이 옆에 있으므로 얼굴·칸은 `aria-hidden` 이다.
   - `.isg-searchdrop__main`: `.isg-searchdrop__title`(이름, 일치하는 부분은 `<mark>`)과 `.isg-searchdrop__sub`(태그 · 랭크 · 멤버 수)
   - `.isg-searchdrop__end`: 트로피(`trophy` 아이콘 + 숫자) 또는 티어 배지(`isg-tier--sm`) + 승률
 - 입력에 포커스를 둔 채 화살표로 고른 행(Enter 로 열 행)에는 `data-active` 를 단다(호버 바탕 + 안쪽 2px `focus-ring`. 떠 있는 창 안의 호버는 `fill-hover` 다). Tab 으로 행에 가면 행 자신의 포커스 링이 보인다.

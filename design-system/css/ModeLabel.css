@@ -20,8 +20,8 @@
   padding: var(--space-6) var(--space-12) var(--space-6) var(--space-8);
   background: var(--mode-bg);
   color: var(--mode-fg);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
   font-weight: 600;
 }
 .isg-mode--band > img { flex: none; width: 20px; height: 20px; }
@@ -34,8 +34,9 @@
   gap: var(--space-6);
   min-width: 0;
   max-width: 100%;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
   color: var(--ink-2);
 }
 .isg-mode--tile > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

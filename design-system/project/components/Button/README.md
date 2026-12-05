@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- `<button class="isg-btn isg-btn--primary|--secondary|--text|--icon" type="button">`. 글자는 동사 하나다: "전적 갱신", "다시 시도", "더 보기", "적용하기", "초기화".
+- `<button class="isg-btn isg-btn--primary|--secondary|--text|--icon" type="button">`. 글자는 동사 하나다: "전적 갱신", "다시 시도", "더 보기", "초기화".
 - 글자 앞에 아이콘을 둘 수 있다: lucide 20px, `class="isg-icon"`. 미리보기는 `refresh-cw`, `copy`, `arrow-down-up`, `loader-circle` 을 쓴다.
 - 아이콘 버튼은 글자 없이 `aria-label` 을 반드시 단다("태그 복사", "정렬 방향 바꾸기"). 켜고 끄는 버튼은 `aria-pressed` 를 단다.
 - 링크로 이동하는 버튼 모양은 `<a class="isg-btn …" href>` 로 쓴다.
@@ -20,6 +20,8 @@
 
 - 모서리는 `radius-12`, 조밀한 버튼은 `radius-8` 이다.
 - 호버: 주 버튼은 `ink-2` 채움, 보조 버튼은 `fill-hover`, 글자·아이콘 버튼은 `surface-hover` 바탕.
+- 누름: 눌린 동안 바탕이 호버와 같아지고 0.97 배로 살짝 줄어든다(0.1초). 비활성 버튼과 움직임 줄이기를 켠 기기에서는 줄어들지 않는다.
+- 글자는 1024 미만 14/20, 이상 15/22 다(굵기 600).
 - 비활성: `disabled` 를 달면 `surface-hover` 바탕에 `ink-3` 글자가 된다. 투명도로 흐리게 하지 않는다.
 - 진행 중: `aria-busy="true"` 와 `aria-disabled="true"` 를 함께 단다. 채움은 그대로 두고 아이콘만 돈다(비활성 회색으로 바꾸면 멈춘 것처럼 보인다). 누름은 화면이 막는다. 움직임을 줄이면 아이콘이 멈춘다.
 - 켜짐: 켜고 끄는 아이콘 버튼은 `aria-pressed="true"` 이면 아이콘을 채운다(`fill: currentColor`). 색만으로 켜짐을 보이지 않는다.

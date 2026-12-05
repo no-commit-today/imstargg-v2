@@ -13,6 +13,7 @@
 | `ink` | `surface-hover` | 15.55 | 4.5 | 본문 글자 |
 | `ink` | `surface-float` | 17.75 | 4.5 | 본문 글자 |
 | `ink` | `fill-hover` | 15.11 | 4.5 | 본문 글자 |
+| `ink` | `fill-on-float` | 16.10 | 4.5 | 본문 글자 |
 | `ink-2` | `canvas` | 7.18 | 4.5 | 보조 글자 |
 | `ink-2` | `surface` | 7.97 | 4.5 | 보조 글자 |
 | `ink-2` | `fill` | 7.23 | 4.5 | 보조 글자 |
@@ -21,6 +22,7 @@
 | `ink-2` | `p1-bg` | 7.16 | 4.5 | 보조 글자 |
 | `ink-2` | `surface-float` | 7.97 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-hover` | 6.78 | 4.5 | 보조 글자 |
+| `ink-2` | `fill-on-float` | 7.23 | 4.5 | 보조 글자 |
 | `ink-3` | `canvas` | 4.81 | 4.5 | 흐린 글자 |
 | `ink-3` | `surface` | 5.34 | 4.5 | 흐린 글자 |
 | `ink-3` | `fill` | 4.84 | 4.5 | 흐린 글자 |
@@ -28,12 +30,13 @@
 | `ink-3` | `surface-hover` | 4.68 | 4.5 | 흐린 글자 |
 | `ink-3` | `surface-float` | 5.34 | 4.5 | 흐린 글자 |
 | `ink-3` | `fill-hover` | 4.54 | 4.5 | 흐린 글자 |
+| `ink-3` | `fill-on-float` | 4.84 | 4.5 | 흐린 글자 |
 | `on-ink` | `ink` | 17.75 | 4.5 | 잉크 채움 위 글자 |
 | `header-ink` | `header-bg` | 17.75 | 4.5 | 헤더 글자 |
 | `header-ink` | `header-field` | 13.25 | 4.5 | 헤더 글자 |
 | `header-ink-2` | `header-bg` | 6.75 | 4.5 | 헤더 보조 글자 |
 | `header-ink-2` | `header-field` | 5.04 | 4.5 | 헤더 보조 글자 |
-| `p1-ink` | `p1-bg` | 15.95 | 3 | P1 큰 숫자 (24px 이상) |
+| `p1-ink` | `p1-bg` | 15.95 | 4.5 | P1 핵심 숫자 (1024 미만 18px) |
 | `win-ink` | `win-bg` | 5.43 | 4.5 | 승 배지 |
 | `loss-ink` | `loss-bg` | 5.59 | 4.5 | 패 배지 |
 | `up` | `canvas` | 4.89 | 4.5 | 오름 글자 |
@@ -80,6 +83,7 @@
 | `focus-ring` | `surface-hover` | 15.55 | 3 | 포커스 표시 |
 | `focus-ring` | `surface-float` | 17.75 | 3 | 포커스 표시 |
 | `focus-ring` | `p1-bg` | 15.95 | 3 | 포커스 표시 |
+| `focus-ring` | `fill-on-float` | 16.10 | 3 | 포커스 표시 |
 | `focus-ring-inverse` | `header-bg` | 17.75 | 3 | 헤더 띠 위 포커스 표시 |
 | `ink` | `surface` | 17.75 | 3 | 선택 채움과 면의 경계 |
 | `win-bg` | `surface` | 5.43 | 3 | 결과 띠 승 칸 |
@@ -99,6 +103,7 @@
 | `ink` | `surface-hover` | 12.24 | 4.5 | 본문 글자 |
 | `ink` | `surface-float` | 11.72 | 4.5 | 본문 글자 |
 | `ink` | `fill-hover` | 9.82 | 4.5 | 본문 글자 |
+| `ink` | `fill-on-float` | 13.72 | 4.5 | 본문 글자 |
 | `ink-2` | `canvas` | 10.15 | 4.5 | 보조 글자 |
 | `ink-2` | `surface` | 9.20 | 4.5 | 보조 글자 |
 | `ink-2` | `fill` | 7.86 | 4.5 | 보조 글자 |
@@ -107,6 +112,7 @@
 | `ink-2` | `p1-bg` | 8.76 | 4.5 | 보조 글자 |
 | `ink-2` | `surface-float` | 7.86 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-hover` | 6.58 | 4.5 | 보조 글자 |
+| `ink-2` | `fill-on-float` | 9.20 | 4.5 | 보조 글자 |
 | `ink-3` | `canvas` | 7.11 | 4.5 | 흐린 글자 |
 | `ink-3` | `surface` | 6.45 | 4.5 | 흐린 글자 |
 | `ink-3` | `fill` | 5.51 | 4.5 | 흐린 글자 |
@@ -114,12 +120,13 @@
 | `ink-3` | `surface-hover` | 5.75 | 4.5 | 흐린 글자 |
 | `ink-3` | `surface-float` | 5.51 | 4.5 | 흐린 글자 |
 | `ink-3` | `fill-hover` | 4.61 | 4.5 | 흐린 글자 |
+| `ink-3` | `fill-on-float` | 6.45 | 4.5 | 흐린 글자 |
 | `on-ink` | `ink` | 15.14 | 4.5 | 잉크 채움 위 글자 |
 | `header-ink` | `header-bg` | 15.14 | 4.5 | 헤더 글자 |
 | `header-ink` | `header-field` | 11.72 | 4.5 | 헤더 글자 |
 | `header-ink-2` | `header-bg` | 6.70 | 4.5 | 헤더 보조 글자 |
 | `header-ink-2` | `header-field` | 5.18 | 4.5 | 헤더 보조 글자 |
-| `p1-ink` | `p1-bg` | 9.78 | 3 | P1 큰 숫자 (24px 이상) |
+| `p1-ink` | `p1-bg` | 9.78 | 4.5 | P1 핵심 숫자 (1024 미만 18px) |
 | `win-ink` | `win-bg` | 6.30 | 4.5 | 승 배지 |
 | `loss-ink` | `loss-bg` | 7.70 | 4.5 | 패 배지 |
 | `up` | `canvas` | 6.30 | 4.5 | 오름 글자 |
@@ -166,6 +173,7 @@
 | `focus-ring` | `surface-hover` | 12.24 | 3 | 포커스 표시 |
 | `focus-ring` | `surface-float` | 11.72 | 3 | 포커스 표시 |
 | `focus-ring` | `p1-bg` | 13.07 | 3 | 포커스 표시 |
+| `focus-ring` | `fill-on-float` | 13.72 | 3 | 포커스 표시 |
 | `focus-ring-inverse` | `header-bg` | 15.14 | 3 | 헤더 띠 위 포커스 표시 |
 | `ink` | `surface` | 13.72 | 3 | 선택 채움과 면의 경계 |
 | `win-bg` | `surface` | 5.71 | 3 | 결과 띠 승 칸 |

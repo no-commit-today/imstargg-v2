@@ -2,8 +2,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-6);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
   font-weight: 600;
   color: var(--ink);
   white-space: nowrap;

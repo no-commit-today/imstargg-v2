@@ -1,21 +1,44 @@
+/* P1 띠의 칸: 노란 면 위에 큰 숫자 하나 */
 .isg-kpi {
   display: grid;
   align-content: start;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-16);
-  border-radius: var(--radius-16);
+  padding: var(--key-pad); /* 1024 미만 12, 이상 20 */
+  border-radius: var(--block-radius);
   background: var(--p1-bg);
 }
-.isg-kpi__label { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink-2); }
-.isg-kpi__value { margin: 0; font-size: 24px; line-height: 28px; font-weight: 700; color: var(--p1-ink); }
-.isg-kpi__sub { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
-/* 1024 이상(breakpoint-desktop): 큰 숫자 metric-lg, 안쪽 space-20 */
-@media (min-width: 1024px) {
-  .isg-kpi:not([data-shape="mobile"]) { padding: var(--space-20); border-radius: var(--radius-12); }
-  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__value { font-size: 32px; line-height: 36px; }
+.isg-kpi__label { margin: 0; font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; color: var(--ink-2); }
+/* 핵심 숫자: 1024 미만 metric-md, 이상 metric-lg */
+.isg-kpi__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--p1-ink); }
+.isg-kpi__sub { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+/* 1024 미만은 폭을 나눠 채운다(360 폭에서 둘이 나란히 선다). 한 칸이 150px 아래로 좁아지면 아래로 내려간다.
+   1024 이상은 띠가 끝없이 늘면 숫자보다 노란 면이 커지므로 한 칸을 320px 까지로 묶고 남는 폭은 오른쪽에 둔다 */
+.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
+@media (min-width: 1024px) { .isg-kpi-group:not([data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); } }
+.isg-kpi-group[data-shape="desktop"] { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
+
+/* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
+   칸은 이름(label)과 값만 가진다. 1024 미만은 보조 줄을 숨긴다 */
+.isg-keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--block-radius);
+  background: var(--surface);
 }
-.isg-kpi[data-shape="desktop"] { padding: var(--space-20); border-radius: var(--radius-12); }
-.isg-kpi[data-shape="desktop"] .isg-kpi__value { font-size: 32px; line-height: 36px; }
-/* 넓은 화면에서 띠가 끝없이 늘면 숫자보다 노란 면이 커진다: 한 칸은 320px 까지 */
-.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); gap: var(--space-8); }
+.isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+.isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.isg-keys__sub { display: none; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 1024px) {
+  .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
+  .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
+  .isg-keys:not([data-shape="mobile"]) .isg-keys__sub { display: block; }
+}
+.isg-keys[data-shape="desktop"] { padding: var(--space-20); }
+.isg-keys[data-shape="desktop"] .isg-keys__label { font-size: 13px; line-height: 18px; }
+.isg-keys[data-shape="desktop"] .isg-keys__sub { display: block; }

@@ -5,8 +5,8 @@
   align-items: center;
   gap: var(--space-4);
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
   color: var(--ink-2);
 }
 .isg-refresh__meta .isg-icon { width: 16px; height: 16px; color: var(--down); }

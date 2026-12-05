@@ -27,11 +27,13 @@
   white-space: nowrap;
 }
 .isg-table td {
-  height: var(--row-h-mobile);
+  height: var(--row-h); /* 1024 미만 48, 이상 56 */
   padding: 0 var(--space-8);
   vertical-align: middle;
 }
 .isg-table th:first-child, .isg-table td:first-child { padding-left: var(--space-12); }
+/* 1024 미만은 순위 열이 숨어 이름 열이 맨 앞이 된다: 펼친 행의 내용과 같은 선(12px)에서 시작한다 */
+.isg-table .isg-col-desktop + th, .isg-table .isg-col-desktop + td { padding-left: var(--space-12); }
 .isg-table th:last-child, .isg-table td:last-child { padding-right: var(--space-12); }
 .isg-table .isg-num { text-align: right; white-space: nowrap; }
 .isg-col-rank { width: 44px; }
@@ -39,9 +41,12 @@
    1024 이상은 아래 미디어 쿼리에서 52px·72px·8px 로 돌아간다 */
 .isg-col-tier { width: 44px; }
 .isg-col-num { width: 56px; }
+.isg-col-num:last-child { width: 64px; } /* 끝 열은 오른쪽 안쪽이 12px 이라 숫자 자리가 줄어든다 */
 .isg-table th.isg-num, .isg-table td.isg-num { padding-left: var(--space-4); }
 .isg-table th.isg-num:not(:last-child), .isg-table td.isg-num:not(:last-child) { padding-right: var(--space-4); }
-.isg-table th.isg-col-tier { padding-left: var(--space-2); padding-right: var(--space-2); } /* '티어' + 정렬 화살표가 44px 에 들도록 */
+.isg-table th.isg-col-tier { padding-left: 0; padding-right: 0; } /* 44px 열을 정렬 버튼이 다 쓴다 */
+.isg-table th.isg-col-tier .isg-table__sort { justify-content: center; }
+.isg-table td:has(> .isg-tier:only-child) { padding-left: 0; padding-right: 0; text-align: center; } /* 배지도 열 가운데: 머리 글자와 같은 축 */
 .isg-col-count { width: 96px; }
 .isg-col-wide { width: 96px; }
 .isg-col-toggle { width: 44px; }
@@ -53,6 +58,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--control-h);
+  min-width: var(--touch-min); /* 1024 미만: 두 글자 머리도 누르는 폭이 44px 이다. 1024 이상은 글자 폭 */
   padding: 0;
   border: 0;
   background: none;
@@ -61,6 +67,7 @@
   cursor: pointer;
 }
 .isg-table__sort:focus-visible { outline-offset: -2px; }
+.isg-table__sort .isg-icon { width: 14px; height: 14px; } /* 12px 열 제목 옆에서 글자보다 커 보이지 않게 */
 .isg-table__sort-idle { color: var(--ink-3); }
 .isg-table__sort-on { display: none; }
 .isg-table th[aria-sort] { color: var(--ink); }
@@ -85,12 +92,13 @@
 .isg-table__row :is(a, button):not(.isg-table__link) { position: relative; z-index: 2; }
 .isg-table__name { display: grid; min-width: 0; }
 .isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
 /* 숫자를 덧붙인 작은 줄: 좁으면 글자만 말줄임하고 숫자는 남긴다 */
 .isg-table__sub:has(> .isg-table__sub-num) { display: flex; gap: var(--space-4); }
 .isg-table__sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .isg-table__sub-num { flex: none; }
-.isg-table__strong { font-size: 16px; line-height: 20px; font-weight: 700; }
+/* 강조 숫자(승률): 1024 미만 metric-xs, 이상 metric-sm. 색 없이 굵기와 좁힌 자간으로만 강조한다 */
+.isg-table__strong { font-size: var(--fs-num); line-height: var(--lh-num); font-weight: 800; letter-spacing: -0.02em; }
 
 /* 브롤러 묶음 칸(예: 상대하기 어려운 브롤러): 핀 + 이름 링크 */
 /* 데스크탑에서는 남는 폭을 가진 열에 한 줄로, 펼침 행에서는 줄을 바꾼다. 넘침을 숨기면 핀의 포커스 링이 잘린다 */
@@ -103,8 +111,8 @@
   min-height: var(--avatar-24);
   border-radius: var(--radius-4);
   color: var(--ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -144,8 +152,10 @@
 .isg-table__toggle:focus-visible { outline-offset: -2px; }
 .isg-table__toggle[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 
-/* 펼침 행 */
+/* 펼침 행: 내용이 위에서 살짝 내려오며 나타난다 */
 .isg-table__detail td { height: auto; padding: var(--space-4) var(--space-12) var(--space-16); background: var(--surface); }
+.isg-table__detail .isg-table__dl { animation: isg-reveal var(--dur-reveal) var(--ease-move); }
+@media (prefers-reduced-motion: reduce) { .isg-table__detail .isg-table__dl { animation: none; } }
 .isg-table__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0; }
 .isg-table__dl dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); }
 .isg-table__dl dd { margin: 0; font-weight: 600; }
@@ -164,15 +174,28 @@
   .isg-table:not([data-shape="mobile"]) .isg-col-name { width: 240px; }
   .isg-table:not([data-shape="mobile"]) .isg-col-tier { width: 52px; }
   .isg-table:not([data-shape="mobile"]) th.isg-col-tier { padding-left: var(--space-8); padding-right: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) th.isg-col-tier .isg-table__sort { justify-content: flex-start; }
+  .isg-table:not([data-shape="mobile"]) td:has(> .isg-tier:only-child) { padding-left: var(--space-8); padding-right: var(--space-8); text-align: left; }
+  .isg-table:not([data-shape="mobile"]) .isg-table__sort { min-width: 0; }
   .isg-table:not([data-shape="mobile"]) .isg-col-num { width: 72px; }
+  .isg-table:not([data-shape="mobile"]) .isg-col-num:last-child { width: 80px; }
   .isg-table:not([data-shape="mobile"]) th.isg-num,
   .isg-table:not([data-shape="mobile"]) td.isg-num { padding-left: var(--space-8); }
   .isg-table:not([data-shape="mobile"]) th.isg-num:not(:last-child),
   .isg-table:not([data-shape="mobile"]) td.isg-num:not(:last-child) { padding-right: var(--space-8); }
-  .isg-table:not([data-shape="mobile"]) td { height: var(--row-h-desktop); }
+  .isg-table:not([data-shape="mobile"]) .isg-col-desktop + th,
+  .isg-table:not([data-shape="mobile"]) .isg-col-desktop + td { padding-left: var(--space-8); }
   .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
+  /* 펴는 표(통계 목록): 고정 폭 열이 왼쪽에 몰려 표의 오른쪽 절반이 비지 않게 열을 표 폭에 비례해 편다.
+     끝의 핀 열은 숫자 열과 떨어져 시작한다 */
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-name { width: 26%; }
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-tier { width: 8%; }
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-num,
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-num:last-child { width: 11%; }
+  .isg-table--spread:not([data-shape="mobile"]) th.isg-col-desktop:last-child,
+  .isg-table--spread:not([data-shape="mobile"]) td.isg-col-desktop:last-child { padding-left: var(--space-32); }
 }
 .isg-table-wrap:has(> .isg-table[data-shape="desktop"]) { border-radius: var(--radius-12); }
 .isg-table[data-shape="desktop"] .isg-col-wide,
@@ -180,12 +203,24 @@
 .isg-table[data-shape="desktop"] .isg-col-name { width: 240px; }
 .isg-table[data-shape="desktop"] .isg-col-tier { width: 52px; }
 .isg-table[data-shape="desktop"] th.isg-col-tier { padding-left: var(--space-8); padding-right: var(--space-8); }
+.isg-table[data-shape="desktop"] th.isg-col-tier .isg-table__sort { justify-content: flex-start; }
+.isg-table[data-shape="desktop"] td:has(> .isg-tier:only-child) { padding-left: var(--space-8); padding-right: var(--space-8); text-align: left; }
+.isg-table[data-shape="desktop"] .isg-table__sort { min-width: 0; }
 .isg-table[data-shape="desktop"] .isg-col-num { width: 72px; }
+.isg-table[data-shape="desktop"] .isg-col-num:last-child { width: 80px; }
+.isg-table[data-shape="desktop"] .isg-col-desktop + th,
+.isg-table[data-shape="desktop"] .isg-col-desktop + td { padding-left: var(--space-8); }
 .isg-table[data-shape="desktop"] th.isg-num,
 .isg-table[data-shape="desktop"] td.isg-num { padding-left: var(--space-8); }
 .isg-table[data-shape="desktop"] th.isg-num:not(:last-child),
 .isg-table[data-shape="desktop"] td.isg-num:not(:last-child) { padding-right: var(--space-8); }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
+.isg-table--spread[data-shape="desktop"] .isg-col-name { width: 26%; }
+.isg-table--spread[data-shape="desktop"] .isg-col-tier { width: 8%; }
+.isg-table--spread[data-shape="desktop"] .isg-col-num,
+.isg-table--spread[data-shape="desktop"] .isg-col-num:last-child { width: 11%; }
+.isg-table--spread[data-shape="desktop"] th.isg-col-desktop:last-child,
+.isg-table--spread[data-shape="desktop"] td.isg-col-desktop:last-child { padding-left: var(--space-32); }
 .isg-table[data-shape="desktop"] .isg-col-toggle,
 .isg-table[data-shape="desktop"] .isg-table__detail,
 .isg-table[data-shape="desktop"] .isg-table__sub-mobile { display: none; }

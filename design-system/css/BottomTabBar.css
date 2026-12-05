@@ -31,5 +31,5 @@
 @media (hover: hover) { .isg-tabbar__item:hover { color: var(--ink); } }
 .isg-tabbar__item:active { color: var(--ink); }
 /* 지금 칸: 진한 글자. 나머지는 흐린 글자(ink-3). 위 가장자리 띠는 두지 않는다 */
-.isg-tabbar__item[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.isg-tabbar__item[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .isg-tabbar__item:focus-visible { outline-offset: -2px; }

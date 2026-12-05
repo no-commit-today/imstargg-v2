@@ -52,15 +52,33 @@ const tokensCss = fs
 const bundleCss = fs.readFileSync(path.join(PROJECT, 'components', 'bundle.css'), 'utf8');
 const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'assets.json'), 'utf8'));
 const blobMap = Object.fromEntries(
-  Object.values(assets).map((a) => [a.blob, 'file://' + path.join(PROJECT, 'assets', 'Logos', a.name)])
+  Object.entries(assets).flatMap(([group, files]) => Object.values(files).map((a) => [a.blob, 'file://' + path.join(PROJECT, 'assets', group, a.name)]))
 );
+// 시험 파일은 build_previews.py 를 거치지 않으므로 견본 그림 자리표시(@portrait/이름, @pin/이름)를 여기서 푼다
+const samples = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'samples.json'), 'utf8'));
+const sampleBlob = (kind, name) => {
+  const b = samples.find((x) => x.name === name);
+  const a = b && assets.Samples[`brawler/${kind}/${b[kind]}`];
+  if (!a) throw new Error(`견본 그림 없음: ${kind}/${name}`);
+  return '/_blob/' + a.blob;
+};
+const sampleImages = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'sample_images.json'), 'utf8'));
+const otherBlob = (kind, key) => {
+  const a = kind === 'role' ? assets.Game[`icon_class_${key}.svg`]
+    : kind === 'game' ? Object.entries(assets.Game).filter(([k]) => k.replace(/\.[^.]+$/, '') === key).map(([, v]) => v)[0]
+    : sampleImages[key] && assets.Samples[sampleImages[key].file];
+  if (!a) throw new Error(`그림 없음: @${kind}/${key}`);
+  return '/_blob/' + a.blob;
+};
+const expandSamples = (src) =>
+  src.replace(/@(portrait|pin)\/([^"']+)/g, (all, kind, name) => sampleBlob(kind, name)).replace(/@(sample|role|game)\/([^"']+)/g, (all, kind, key) => otherBlob(kind, key));
 
 // 2. 정적 검사
 function staticCheck(comp) {
   const errs = [];
   if (comp.startsWith('tests/')) {
     // 게시하지 않는 시험 파일: 렌더 검사만 한다
-    const src = fs.readFileSync(path.join(ROOT, comp + '.html'), 'utf8');
+    const src = expandSamples(fs.readFileSync(path.join(ROOT, comp + '.html'), 'utf8'));
     return { errs, src, height: 120 };
   }
   const dir = path.join(PROJECT, 'components', comp);
@@ -110,7 +128,7 @@ function frameDoc(comp, src, theme, natural) {
 
 // 프레임 안에서 도는 검사 (host 페이지에 문자열로 들어간다)
 const AUDIT = String(function audit(win, doc, meta) {
-  const R = { overflow: [], blank: false, errs: (win.__errs || []).slice(), contrast: [], unchecked: [], focus: [], focusWarn: [], touch: [], shape: [], motion: [], clip: [], num: [], aria: [], state: [], img: [], height: 0 };
+  const R = { overflow: [], blank: false, errs: (win.__errs || []).slice(), contrast: [], unchecked: [], focus: [], focusWarn: [], touch: [], shape: [], motion: [], clip: [], num: [], align: [], type: [], hero: [], aria: [], state: [], img: [], height: 0 };
   const cs = (el, p) => win.getComputedStyle(el, p);
   const desc = (el) => {
     const cls = (el.getAttribute('class') || '').split(/\s+/).filter(Boolean).slice(0, 2).join('.');
@@ -139,7 +157,12 @@ const AUDIT = String(function audit(win, doc, meta) {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
       const s = cs(n);
       if (s.backgroundImage && s.backgroundImage !== 'none') return { unchecked: 'background-image ' + desc(n) };
-      const c = parse(s.backgroundColor);
+      let c = parse(s.backgroundColor);
+      if (!(c && c[3] > 0)) {
+        // 비스듬한 배지·작은 셀렉트처럼 채움을 글자 뒤 ::before(z-index -1)에 깐 요소
+        const b = cs(n, '::before');
+        if (b.content !== 'none' && b.position === 'absolute' && b.zIndex === '-1') c = parse(b.backgroundColor);
+      }
       if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; }
     }
     let base = [255, 255, 255, 1];
@@ -231,7 +254,7 @@ const AUDIT = String(function audit(win, doc, meta) {
       const r = t.getBoundingClientRect();
       const iconOnly = el.classList.contains('isg-btn--icon') || !(el.textContent || '').trim();
       if (r.height < 43.5) R.touch.push(`${desc(el)} 높이 ${r.height.toFixed(1)}`);
-      if (iconOnly && r.width < 43.5) R.touch.push(`${desc(el)} 너비 ${r.width.toFixed(1)}`);
+      if ((iconOnly || el.tagName === 'BUTTON') && r.width < 43.5) R.touch.push(`${desc(el)} 너비 ${r.width.toFixed(1)}`);
     }
   }
   // 모양
@@ -263,6 +286,7 @@ const AUDIT = String(function audit(win, doc, meta) {
     const s = cs(el);
     if (s.display === 'inline' || s.display === 'contents' || !visible(el)) continue;
     if (s.overflowX === 'auto' || s.overflowX === 'scroll' || s.textOverflow === 'ellipsis') continue;
+    if (el.classList.contains('isg-hero__art')) continue; // 초상 창은 그림을 일부러 자른다
     // 트리거 아래로 띄운 목록(절대 위치 isg-float)은 틀 밖으로 나오는 것이 맞다. 넘침은 문서 폭 검사가 본다
     if (Array.from(el.children).some((c) => c.classList.contains('isg-float') && cs(c).position === 'absolute')) continue;
     if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) R.clip.push(`${desc(el)}: 내용 ${el.scrollWidth} > 칸 ${el.clientWidth}`);
@@ -278,6 +302,45 @@ const AUDIT = String(function audit(win, doc, meta) {
       const pr = p.getBoundingClientRect();
       if (r.right > pr.right + 0.5 || r.left < pr.left - 0.5) R.num.push(`${desc(el)}: ${desc(p)} 밖 ${Math.round(r.right - pr.right)}px`);
       break;
+    }
+  }
+  // 강조 숫자는 칸 안쪽 폭에 든다: 넘치면 열 제목과 오른쪽 끝이 어긋나고 옆 열에 붙는다
+  for (const el of body.querySelectorAll('td .isg-table__strong')) {
+    if (!visible(el)) continue;
+    const td = el.closest('td'), s = cs(td);
+    const box = td.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const rg = doc.createRange(); rg.selectNodeContents(el);
+    const w = rg.getBoundingClientRect().width;
+    if (w > box + 0.5) R.num.push(`${desc(el)}: 숫자 ${w.toFixed(1)} > 칸 안쪽 ${box.toFixed(1)}`);
+  }
+  // 펼친 행의 내용은 그 행의 얼굴과 같은 왼쪽 선에서 시작한다
+  for (const d of body.querySelectorAll('.isg-table__detail')) {
+    if (!visible(d)) continue;
+    const row = d.previousElementSibling, who = row && row.querySelector('.isg-table__who'), dl = d.querySelector('.isg-table__dl');
+    if (!who || !dl || !visible(who)) continue;
+    const a = who.getBoundingClientRect().left, b = dl.getBoundingClientRect().left;
+    if (Math.abs(a - b) > 0.5) R.align.push(`${desc(d)}: 행 ${a.toFixed(1)} ≠ 펼친 내용 ${b.toFixed(1)}`);
+  }
+  // 1024 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭 15px, 24px 배지 13px 은 정한 값)
+  if (meta.width < 1024) for (const el of all) {
+    if (skip(el) || !visible(el) || !el.closest('[class*="isg-"]') || el.closest('[data-shape="desktop"]')) continue;
+    if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const size = parseFloat(cs(el).fontSize);
+    const bad = (size === 13 && !el.closest('.isg-tier')) || (size === 15 && !el.closest('.isg-tabs')) || (size === 16 && el.matches('.isg-table__strong, .isg-roles__wr'));
+    if (bad) R.type.push(`${desc(el)}: ${size}px`);
+  }
+  R.type = R.type.slice(0, 8);
+  // 색 면 머리: 이름과 보조 줄이 비스듬한 가장자리를 넘지 않는다
+  if (meta.pass !== 'natural') for (const h of body.querySelectorAll('.isg-hero')) {
+    const plane = h.querySelector('.isg-hero__plane');
+    if (!plane || !visible(plane)) continue;
+    const pr = plane.getBoundingClientRect(), cut = parseFloat(cs(h).getPropertyValue('--hero-cut')) || 0;
+    for (const t of h.querySelectorAll('.isg-hero__name, .isg-hero__meta')) {
+      const rg = doc.createRange(); rg.selectNodeContents(t);
+      const tr = rg.getBoundingClientRect();
+      if (!tr.width) continue;
+      const edge = pr.right - cut * ((tr.bottom - pr.top) / pr.height);
+      if (tr.right > edge - 4) R.hero.push(`${desc(t)}: 오른쪽 ${tr.right.toFixed(1)} > 면 가장자리 ${edge.toFixed(1)} − 4`);
     }
   }
   // ARIA 구조
@@ -296,16 +359,27 @@ const AUDIT = String(function audit(win, doc, meta) {
   // 상태 표시: 켜진 아이콘 버튼은 모양이 바뀌고, 고른 칸은 잉크로 채운다
   for (const ic of body.querySelectorAll('.isg-btn--icon[aria-pressed="true"] .isg-icon'))
     if (cs(ic).fill === 'none') R.state.push(`${desc(ic.closest('button'))}: 켜짐인데 아이콘 모양이 꺼짐과 같음`);
-  const probe = doc.createElement('i');
-  probe.style.cssText = 'position:absolute;width:0;height:0;background:var(--ink)';
-  body.appendChild(probe);
-  const inkRgb = cs(probe).backgroundColor;
-  probe.remove();
+  // 잉크색은 그 칸이 놓인 테마의 값으로 푼다(안쪽 요소에 단 테마가 바깥과 다를 수 있다)
+  const inkAt = (el) => {
+    const probe = doc.createElement('i');
+    probe.style.cssText = 'position:absolute;width:0;height:0;background:var(--ink)';
+    el.parentElement.appendChild(probe);
+    const c = cs(probe).backgroundColor;
+    probe.remove();
+    return c;
+  };
   for (const el of body.querySelectorAll('.isg-chip[aria-pressed="true"],.isg-chip[aria-checked="true"],.isg-seg__opt[aria-checked="true"],.isg-roles__cell[aria-pressed="true"],.isg-roles__cell[aria-checked="true"]'))
-    if (visible(el) && cs(el).backgroundColor !== inkRgb) R.state.push(`${desc(el)}: 고른 상태인데 잉크 채움 아님`);
+    if (visible(el) && cs(el).backgroundColor !== inkAt(el)) R.state.push(`${desc(el)}: 고른 상태인데 잉크 채움 아님`);
   // 그림 로드 실패가 화면에 남는지
   for (const img of body.querySelectorAll('img'))
     if (visible(img) && img.complete && img.naturalWidth === 0 && img.naturalHeight === 0) R.img.push(`${desc(img)}: 그림 로드 실패가 보임 (${(img.getAttribute('src') || '').slice(0, 40)})`);
+  // 그림이 든 얼굴 칸에서 밑에 깐 첫 글자가 보이는지: 초상은 바탕이 투명하고 칸을 다 덮지 않아 글자·울트라 원판이 옆으로 비친다
+  for (const ini of body.querySelectorAll('.isg-avatar > .isg-avatar__initial')) {
+    const img = ini.parentElement.querySelector(':scope > .isg-avatar__img');
+    if (img && img.complete && img.naturalWidth > 0 && cs(ini).visibility !== 'hidden' && cs(ini).display !== 'none') R.img.push(`${desc(ini.parentElement)}: 그림 밑의 첫 글자가 가려지지 않음`);
+  }
+  // 옆으로 밀리는 필터 줄 안의 입력 칸은 좁은 화면에서 줄 끝과 함께 화면 밖으로 밀린다(360·390 에서 이름 칸이 x=391 에서 시작했다). 이름 거르기 칸은 줄 밖 isg-filters 에 둔다
+  for (const inp of body.querySelectorAll('.isg-filterbar input')) R.shape.push(`${desc(inp)}: 필터 줄 안의 입력 칸`);
   // 움직임
   const cells = Array.from(body.querySelectorAll('.isg-ultra > i'));
   if (cells.length) {
@@ -394,13 +468,25 @@ function shots(comp, src, heights) {
         page,
         `<!doctype html><html><body style="margin:0;background:#808080"><iframe id="f" width="${width}" height="${h}" style="border:0;display:block"></iframe><script>document.getElementById('f').srcdoc=${JSON.stringify(html).replace(/<\/script/gi, '<\\/script')};</script></body></html>`
       );
-      chrome([`--user-data-dir=${path.join(OUT, 'prof', name + '-shot')}`, `--window-size=${Math.max(width, 500)},${h}`, `--screenshot=${path.join(dir, `${name}.${theme}.${width}.png`)}`, 'file://' + page]);
+      // 캡처는 움직임을 끈 채 찍는다: 펼침·자리 바꿈이 중간 프레임으로 찍히지 않게
+      chrome(['--force-prefers-reduced-motion', `--user-data-dir=${path.join(OUT, 'prof', name + '-shot')}`, `--window-size=${Math.max(width, 500)},${h}`, `--screenshot=${path.join(dir, `${name}.${theme}.${width}.png`)}`, 'file://' + page]);
     }
 }
 
 let failed = 0;
 {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  // var() 가 든 선언은 모르는 함수가 있어도 버려지지 않고 값이 비어 앞줄로 돌아가지 않는다. round() 는 @supports 안에서만 쓴다
+  {
+    let css = bundleCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (let i = css.indexOf('@supports'); i !== -1; i = css.indexOf('@supports')) {
+      let j = css.indexOf('{', i), depth = 1;
+      for (j += 1; j < css.length && depth; j++) depth += css[j] === '{' ? 1 : css[j] === '}' ? -1 : 0;
+      css = css.slice(0, i) + css.slice(j);
+    }
+    const n = (css.match(/\bround\(/g) || []).length;
+    if (n) { failed++; console.log(`FAIL global: @supports 밖의 round() ${n}곳 (모르는 브라우저에서 앞줄 값으로 돌아가지 않음) — bundle.css`); }
+  }
   const hits = walk(PROJECT).filter((f) => /\.(md|json|html|css)$/.test(f) && fs.readFileSync(f, 'utf8').includes('표본'));
   if (hits.length) { failed++; console.log(`FAIL global: '표본' 문구 (와이어프레임: 표본 부족은 백엔드가 빼고 화면에 쓰지 않음) — ${hits.map((f) => path.relative(PROJECT, f)).join(', ')}`); }
 }
@@ -416,7 +502,7 @@ for (const comp of targets) {
       const tag = `[${r.pass} ${r.theme || ''} ${r.width || ''}]`;
       if (r.crash) { problems.push(`렌더 실패 ${tag}`); detail.push(`${tag} ${r.crash}`); continue; }
       if (r.pass === 'normal') heights[`${r.theme}.${r.width}`] = r.height;
-      const cats = [['overflow', '넘침'], ['errs', '스크립트 오류'], ['contrast', '대비'], ['focus', '포커스'], ['touch', '터치 크기'], ['shape', '모양'], ['motion', '움직임'], ['clip', '잘림'], ['num', '숫자 잘림'], ['aria', 'ARIA'], ['state', '상태 표시'], ['img', '그림']];
+      const cats = [['overflow', '넘침'], ['errs', '스크립트 오류'], ['contrast', '대비'], ['focus', '포커스'], ['touch', '터치 크기'], ['shape', '모양'], ['motion', '움직임'], ['clip', '잘림'], ['num', '숫자 잘림'], ['align', '줄 맞춤'], ['type', '글자 크기'], ['hero', '색 면 머리'], ['aria', 'ARIA'], ['state', '상태 표시'], ['img', '그림']];
       for (const [k, label] of cats) if (r[k] && r[k].length) { problems.push(`${label} ${tag}`); r[k].slice(0, 6).forEach((x) => detail.push(`${tag} ${label}: ${x}`)); }
       if (r.blank) problems.push(`빈 화면 ${tag}`);
     }

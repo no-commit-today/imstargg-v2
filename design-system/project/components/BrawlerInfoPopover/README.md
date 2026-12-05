@@ -11,11 +11,12 @@
 ## 넣는 것
 
 - 틀은 `<div class="isg-popover isg-float" role="dialog" aria-labelledby>` 이다.
-- 머리 `.isg-popover__head`: `BrawlerAvatar` 36px, `.isg-popover__name`(이름), `.isg-popover__lv`("Lv.11"), 닫기 아이콘 버튼(`x`).
+- 머리 `.isg-popover__head`: `BrawlerAvatar` 기본 크기, `.isg-popover__name`(이름), `.isg-popover__lv`("Lv.11"), 닫기 아이콘 버튼(`x`).
 - 설명 `<p class="isg-popover__desc">`: 게임이 주는 문장 그대로다. 강조 토막과 수치는 `<strong>` 으로 굵게 한다.
 - 수치 `<dl class="isg-popover__stats">`: 이름과 값을 2열로 둔다(체력 5,600 · 이동 속도). 값을 모르면 `<dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd>` 로 쓴다(표의 빈 값과 같은 줄표).
 - 부분 `<section class="isg-popover__part">`: 머리 `.isg-popover__label`("일반 · 특수 공격", "가젯 · 버피") 아래에 항목들을 둔다.
   - 항목 줄 `.isg-popover__item` 에는 게임 그림 24px, `.isg-popover__item-name`, `.isg-popover__meta`("Lv.11", "재사용 대기 7초")를 넣는다.
+  - 공격 줄의 그림은 프런트의 흰 한 가지 잉크 그림(`icon_info_attack.png`·`icon_info_super.png`)이다. `class="isg-mark isg-mark--white"` 를 달아 밝은 테마에서 검게 보이게 한다. 가젯·버피 같은 색 그림에는 달지 않는다.
   - 항목 줄 뒤에 그 설명과 수치를 둔다.
 
 ## 규칙

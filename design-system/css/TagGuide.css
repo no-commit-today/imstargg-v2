@@ -1,0 +1,38 @@
+/* 태그 찾는 법: 고르는 묶음(플레이어 태그 · 클럽 태그) 아래에 번호 붙은 단계를 세로로 둔다.
+   단계는 한 줄 문구와 게임 화면 그림 한 장이다. 그림 안의 노란 테두리는 게임 화면에 그려 넣은 표시다 */
+.isg-guide { display: grid; gap: var(--space-16); }
+.isg-guide__steps { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.isg-guide__step { display: grid; gap: var(--space-8); min-width: 0; }
+.isg-guide__cap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+}
+.isg-guide__num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.isg-guide__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--radius-8);
+  background: var(--fill);
+  object-fit: cover;
+}

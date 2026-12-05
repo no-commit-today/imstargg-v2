@@ -14,7 +14,7 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s, transform var(--dur-press);
 }
 @media (hover: hover) { .isg-chip:hover { background: var(--fill-hover); color: var(--ink); } }
 .isg-chip:active { background: var(--fill-hover); color: var(--ink); }

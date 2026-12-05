@@ -1,6 +1,10 @@
 .isg-header { background: var(--header-bg); color: var(--header-ink); }
 .isg-header :focus-visible { outline-color: var(--focus-ring-inverse); }
-.isg-header__bar { display: flex; align-items: center; gap: var(--space-4); height: 56px; margin: 0 auto; padding: 0 var(--space-4) 0 var(--space-16); }
+/* 1024 미만 상단 바는 48px 이다. 안의 아이콘 버튼은 44px 그대로다 */
+.isg-header__bar { display: flex; align-items: center; gap: var(--space-4); height: 48px; margin: 0 auto; padding: 0 var(--space-4) 0 var(--space-16); }
+/* 44px 버튼이 48px 바를 거의 채워 띄운 링이 바 밖으로 나간다: 1024 미만 바 안에서는 링을 안쪽으로 그린다 */
+.isg-header__mobile :focus-visible,
+.isg-header__mobile .isg-search:has(.isg-search__input:focus-visible) { outline-offset: -2px; }
 .isg-header__logo { display: inline-flex; align-items: center; min-height: var(--touch-min); }
 .isg-header__logo > img { display: block; width: auto; height: 24px; }
 .isg-header__spacer { flex: 1 1 auto; }

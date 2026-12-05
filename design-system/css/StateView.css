@@ -7,11 +7,16 @@
 }
 .isg-state > .isg-icon { width: 24px; height: 24px; color: var(--ink-3); }
 .isg-state[data-kind="error"] > .isg-icon { color: var(--down); }
-.isg-state__msg { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
+.isg-state__msg { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 
 /* 불러오는 중: 움직이지 않는 덩어리 */
 .isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--line); }
 /* 300ms 안에 끝나는 응답에서 번쩍이지 않게 덩어리는 300ms 뒤에 보인다. 자리는 처음부터 잡는다 */
 .isg-skeleton { animation: isg-skeleton-wait 0s linear 300ms backwards; }
 @keyframes isg-skeleton-wait { from { visibility: hidden; } }
-.isg-skeleton--avatar { width: var(--avatar-36); height: var(--avatar-36); border-radius: var(--radius-6); }
+.isg-skeleton--avatar { width: var(--avatar-row); height: var(--avatar-row); border-radius: var(--radius-6); }
+/* 브롤러 초상이 올 자리: 초상 칸과 같은 폭이다(BrawlerAvatar 와 같은 식) */
+.isg-skeleton--portrait { width: calc(var(--avatar-row) * var(--portrait-ratio)); height: var(--avatar-row); border-radius: var(--radius-6); }
+@supports (width: round(1px, 1px)) {
+  .isg-skeleton--portrait { width: round(var(--avatar-row) * var(--portrait-ratio), 1px); }
+}

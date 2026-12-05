@@ -11,13 +11,13 @@
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform var(--dur-press);
 }
 .isg-btn--primary { background: var(--ink); color: var(--on-ink); }
 @media (hover: hover) { .isg-btn--primary:hover { background: var(--ink-2); } }
@@ -56,6 +56,11 @@
   border-color: transparent;
   color: var(--ink-3);
 }
+/* 진행 중(aria-disabled): 누를 수 없으므로 호버·눌림에 색이 바뀌지 않는다 */
+.isg-btn--primary[aria-disabled="true"]:hover, .isg-btn--primary[aria-disabled="true"]:active { background: var(--ink); }
+.isg-btn--secondary[aria-disabled="true"]:hover, .isg-btn--secondary[aria-disabled="true"]:active { background: var(--control-bg); }
+.isg-btn--text[aria-disabled="true"]:hover, .isg-btn--text[aria-disabled="true"]:active,
+.isg-btn--icon[aria-disabled="true"]:hover, .isg-btn--icon[aria-disabled="true"]:active { background: none; color: var(--ink-2); }
 .isg-btn[aria-busy="true"] { cursor: progress; }
 .isg-btn[aria-busy="true"] .isg-icon { animation: isg-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) {

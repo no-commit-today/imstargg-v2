@@ -12,7 +12,7 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s, transform var(--dur-press);
 }
 @media (hover: hover) { .isg-select:hover { background: var(--fill-hover); } }
 .isg-select:active { background: var(--fill-hover); }

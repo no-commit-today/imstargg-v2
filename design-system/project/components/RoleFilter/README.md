@@ -11,9 +11,9 @@
 
 - `<div class="isg-roles" role="radiogroup" aria-label="역할">` 안에 칸 8개를 둔다. 순서는 역할 순서 하나로 정해 둔다: 전체 · 탱커 · 대미지 딜러 · 어쌔신 · 저격수 · 투척수 · 컨트롤러 · 서포터(`Select` 의 역할 목록과 같다).
 - 칸은 `<button class="isg-roles__cell" role="radio" aria-checked>` 이고, 안에 다음을 넣는다:
-  - `<img class="isg-roles__icon" alt="">`: 게임의 역할 그림 24px. 전체 칸에는 없다.
+  - `<img class="isg-roles__icon" alt="">`: 역할 아이콘 24px(Game 자산 묶음의 `icon_class_*.svg`). 전체 칸에는 없다. 검은 한 가지 잉크 그림이라 어두운 테마와 고른 칸에서는 뒤집어 보인다(`--mark-filter`).
   - `.isg-roles__name`: 역할 이름(`label` 스타일).
-  - `.isg-roles__wr`: 승률 숫자(`metric-sm`). 전투가 0이면 "–".
+  - `.isg-roles__wr`: 승률 숫자(1024 미만 `metric-xs`, 이상 `metric-sm`). 전투가 0이면 "–".
   - `.isg-roles__n`: "238전투"(`caption`, `ink-3`).
 
 ## 모양

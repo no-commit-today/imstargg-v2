@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end; /* 아이콘 없는 '전체' 칸도 이름과 승률이 다른 칸과 같은 줄에 선다 */
   gap: var(--space-2);
   min-width: 0;
   min-height: var(--touch-min);
@@ -25,11 +25,13 @@
   font: inherit;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s, transform var(--dur-press);
 }
 @media (hover: hover) { .isg-roles__cell:hover { background: var(--fill-hover); } }
 .isg-roles__cell:active { background: var(--fill-hover); }
-.isg-roles__icon { width: 24px; height: 24px; margin-bottom: var(--space-2); }
+/* 역할 아이콘은 검은 한 가지 잉크 그림이다: 어두운 테마와 고른 칸에서 뒤집어 글자와 같은 명도로 보인다 */
+.isg-roles__icon { width: 24px; height: 24px; margin-bottom: var(--space-2); filter: var(--mark-filter); }
+.isg-roles__cell[aria-checked="true"] .isg-roles__icon { filter: var(--mark-filter-on-ink); }
 .isg-roles__name {
   max-width: 100%;
   overflow: hidden;
@@ -40,7 +42,7 @@
   font-weight: 600;
   color: var(--ink-2);
 }
-.isg-roles__wr { font-size: 16px; line-height: 20px; font-weight: 700; }
+.isg-roles__wr { font-size: var(--fs-num); line-height: var(--lh-num); font-weight: 800; letter-spacing: -0.02em; }
 .isg-roles__n { font-size: 12px; line-height: 16px; color: var(--ink-3); }
 .isg-roles__cell[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .isg-roles__cell[aria-checked="true"] .isg-roles__name,

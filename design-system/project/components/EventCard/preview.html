@@ -9,9 +9,9 @@
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
   .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
-  .pv-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
-  @media (min-width: 768px) { .pv-events { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .pv-events { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* 격자는 화면이 정한다: 1024 미만 3열, 이상은 최소 150px 자동 열(1280 폭에서 7열) */
+  .pv-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+  @media (min-width: 1024px) { .pv-events { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
 </style>
 </head>
 <body>
@@ -20,34 +20,34 @@
     <p class="pv-label">이벤트</p>
     <div class="pv-events">
       <a class="isg-event" href="#event-0">
-        <span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""><span>브롤 볼</span></span>
-        <div class="isg-event__map"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Crect width='80' height='100' rx='4' fill='%23c9ced6'/%3E%3Cpath d='M0 33h80M0 66h80M26 0v100M53 0v100' stroke='%23a9afba' stroke-width='2'/%3E%3C/svg%3E" alt=""><span class="isg-event__left">45분 남음</span></div>
-        <div class="isg-event__info"><span class="isg-event__name">북적북적</span></div>
+        <span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt=""><span>브롤볼</span></span>
+        <div class="isg-event__map"><img src="/_blob/fe1fcb3a16d522e15309d035d73f4619" alt=""><span class="isg-event__left">45분 남음</span></div>
+        <div class="isg-event__info"><span class="isg-event__name">뒷마당 월드컵</span></div>
       </a>
       <a class="isg-event" href="#event-1">
-        <span class="isg-mode isg-mode--band" data-mode="showdown"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""><span>쇼다운</span></span>
-        <div class="isg-event__map"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='4' fill='%23c9ced6'/%3E%3Cpath d='M0 33h100M0 66h100M33 0v100M66 0v100' stroke='%23a9afba' stroke-width='2'/%3E%3C/svg%3E" alt=""><span class="isg-event__left">12시간 남음</span></div>
-        <div class="isg-event__info"><span class="isg-event__name">모 아니면 도</span></div>
+        <span class="isg-mode isg-mode--band" data-mode="showdown"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""><span>솔로 쇼다운</span></span>
+        <div class="isg-event__map"><img src="/_blob/92d849421ec24e23454d449c5f7c48c4" alt=""><span class="isg-event__left">12시간 남음</span></div>
+        <div class="isg-event__info"><span class="isg-event__name">출입 통제 커뮤니티</span></div>
       </a>
       <a class="isg-event" href="#event-2">
-        <span class="isg-mode isg-mode--band"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""><span>바스켓 브롤</span></span>
-        <div class="isg-event__map"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 67'%3E%3Crect width='100' height='67' rx='4' fill='%23c9ced6'/%3E%3Cpath d='M0 22h100M0 44h100M33 0v67M66 0v67' stroke='%23a9afba' stroke-width='2'/%3E%3C/svg%3E" alt=""><span class="isg-event__left">20시간 남음</span></div>
-        <div class="isg-event__info"><span class="isg-event__name">볼 호그</span></div>
+        <span class="isg-mode isg-mode--band"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt=""><span>바스켓 브롤</span></span>
+        <div class="isg-event__map"><img src="/_blob/03fac599e591979857ab94ef6e9975d3" alt=""><span class="isg-event__left">20시간 남음</span></div>
+        <div class="isg-event__info"><span class="isg-event__name">트리플 더블</span></div>
       </a>
       <a class="isg-event" href="#event-3">
-        <span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""><span>핫 존</span></span>
-        <div class="isg-event__map"><span class="isg-event__left">46분 남음</span></div>
-        <div class="isg-event__info"><span class="isg-event__name">곤충 싸움</span></div>
+        <span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""><span>핫존</span></span>
+        <div class="isg-event__map"><img class="isg-event__icon" src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""><span class="isg-event__left">46분 남음</span></div>
+        <div class="isg-event__info"><span class="isg-event__name">되돌아온 협곡의 마지막 결투장</span></div>
       </a>
       <a class="isg-event" href="#event-4">
-        <span class="isg-mode isg-mode--band" data-mode="gem-grab"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""><span>젬 그랩</span></span>
-        <div class="isg-event__map"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Crect width='80' height='100' rx='4' fill='%23c9ced6'/%3E%3Cpath d='M0 33h80M0 66h80M26 0v100M53 0v100' stroke='%23a9afba' stroke-width='2'/%3E%3C/svg%3E" alt=""></div>
-        <div class="isg-event__info"><span class="isg-event__name">암석 광산</span></div>
+        <span class="isg-mode isg-mode--band" data-mode="gem-grab"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""><span>젬그랩</span></span>
+        <div class="isg-event__map"><img src="/_blob/0bd4b3f87cbac58143c76c02f2854acd" alt=""></div>
+        <div class="isg-event__info"><span class="isg-event__name">이중 곡선</span></div>
       </a>
       <a class="isg-event" href="#event-5">
-        <span class="isg-mode isg-mode--band" data-mode="knockout"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3C/svg%3E" alt=""><span>녹아웃</span></span>
-        <div class="isg-event__map"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Crect width='100' height='80' rx='4' fill='%23c9ced6'/%3E%3Cpath d='M0 26h100M0 53h100M33 0v80M66 0v80' stroke='%23a9afba' stroke-width='2'/%3E%3C/svg%3E" alt=""><span class="isg-event__left">9시간 남음</span></div>
-        <div class="isg-event__info"><span class="isg-event__name">되돌아온 협곡의 마지막 결투장</span></div>
+        <span class="isg-mode isg-mode--band" data-mode="knockout"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt=""><span>녹아웃</span></span>
+        <div class="isg-event__map"><img src="/_blob/b9f598745447c2e43f2d4e109790f38c" alt=""><span class="isg-event__left">9시간 남음</span></div>
+        <div class="isg-event__info"><span class="isg-event__name">벨스 락</span></div>
       </a>
     </div>
   </section>

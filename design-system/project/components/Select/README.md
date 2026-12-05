@@ -7,7 +7,8 @@
 - 틀 `<div class="isg-select-wrap">` 안에 트리거와 목록을 둔다. 목록은 트리거 바로 아래(4px)에 뜬다.
 - 트리거: `<button class="isg-select" aria-haspopup="listbox" aria-expanded>` 안에 `<span class="isg-sr">이름</span>`, `<span class="isg-select__value">현재 값</span>`, `chevron-down` 아이콘을 넣는다. 열리면 아이콘이 돈다.
 - 목록: `<ul class="isg-menu isg-float" role="listbox" aria-label="이름">` 안에 `<li class="isg-menu__opt" role="option" aria-selected>`. 각 줄 앞의 `check` 아이콘(`isg-icon isg-icon--sm`)은 고른 줄에서만 보인다. 목록 폭은 트리거 폭과 200px 중 큰 쪽이다.
-- 트리거는 테두리 없이 `--control-bg` 로 채우고 모서리는 `radius-12` 다. 호버하면 `fill-hover` 다. 열린 목록은 `surface-float` 면이다.
+- 트리거는 테두리 없이 `--control-bg` 로 채우고 모서리는 `radius-12` 다. 호버하면 `fill-hover` 다. 눌린 동안 살짝 줄어든다. 열린 목록은 `surface-float` 면이다.
+- 목록 위 필터 줄에서는 `FilterBar` 안에 둔다. 1024 미만에서는 그 안의 트리거가 작게(36px) 보이고, 열린 목록은 줄 밖 맨 위 층에 띄운다.
 - 키보드는 트리거에 포커스를 둔 채 `aria-activedescendant` 로 줄을 가리킨다. 그래서 줄마다 `id` 를 주고, 가리킨 줄에는 `data-active` 를 단다(`fill-hover` 바탕 + 안쪽 2px `focus-ring`).
 
 ## 언제 쓰나
@@ -15,7 +16,7 @@
 - 데스크탑과 모바일이 같은 셀렉트를 쓴다. 모바일에서도 시트를 띄우지 않는다.
 - 고르면 바로 반영한다. "적용하기" 버튼을 두지 않는다.
 - 트리거에는 값만 보인다: "트로피 1,000+", "11월 11일 패치", "전체 역할". "티어 구간:" 같은 이름은 화면에 쓰지 않고 `isg-sr` 로만 준다.
-- 모바일 필터 줄은 셀렉트가 넘치면 다음 줄로 내려간다. 가로로 스크롤하지 않는다. 트리거는 글자 폭이다.
+- 목록 위의 필터 줄은 `FilterBar` 규칙을 따른다(한 줄, 넘치면 그 줄만 옆으로 민다, 순서는 티어 구간 → 역할 → 패치). 트리거는 글자 폭이다.
 
 ## 목록 위치
 

@@ -8,8 +8,8 @@
   padding: 0 var(--space-8);
   border: 1px solid transparent;
   border-radius: var(--radius-6);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
   font-weight: 600;
   white-space: nowrap;
 }

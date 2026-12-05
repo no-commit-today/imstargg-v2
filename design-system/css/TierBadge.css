@@ -1,18 +1,38 @@
+/* 살짝 기운 칸(-8°) 안에 티어 글자 하나. 칸은 글자 뒤 ::before 에 깔아 글자는 곧게 선다.
+   크기는 모양을 따른다: 1024 미만 24px(글자 13px), 이상 28px(글자 14px) */
 .isg-tier {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-6);
-  font-size: 14px; /* badge */
+  width: var(--tier);
+  height: var(--tier);
+  font-size: var(--fs-tier); /* badge */
   line-height: 1;
   font-weight: 700;
 }
-.isg-tier--s { background: var(--tier-s-bg); color: var(--tier-s-ink); }
-.isg-tier--a { background: var(--tier-a-bg); color: var(--tier-a-ink); }
-.isg-tier--b { background: var(--tier-b-bg); color: var(--tier-b-ink); }
-.isg-tier--c { background: var(--tier-c-bg); color: var(--tier-c-ink); }
-.isg-tier--d { border: 1px dashed var(--tier-d-line); color: var(--tier-d-ink); }
-.isg-tier--sm { width: 20px; height: 20px; border-radius: var(--radius-4); font-size: 12px; }
+.isg-tier::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--tier) * 0.0703); /* 기운 칸의 양 끝이 상자 폭 안에 든다: 높이 ÷ 2 × tan 8° */
+  z-index: -1;
+  border-radius: var(--radius-6);
+  transform: skewX(-8deg);
+}
+.isg-tier--s { color: var(--tier-s-ink); }
+.isg-tier--a { color: var(--tier-a-ink); }
+.isg-tier--b { color: var(--tier-b-ink); }
+.isg-tier--c { color: var(--tier-c-ink); }
+.isg-tier--d { color: var(--tier-d-ink); }
+.isg-tier--s::before { background: var(--tier-s-bg); }
+.isg-tier--a::before { background: var(--tier-a-bg); }
+.isg-tier--b::before { background: var(--tier-b-bg); }
+.isg-tier--c::before { background: var(--tier-c-bg); }
+.isg-tier--d::before { border: 1px dashed var(--tier-d-line); }
+.isg-tier--sm { --tier: 20px; --fs-tier: 12px; }
+.isg-tier--sm::before { border-radius: var(--radius-4); }
+/* 큰 칸: 데스크탑 상세 머리 */
+.isg-tier--lg { --tier: 36px; --fs-tier: 18px; }
+.isg-tier--lg::before { border-radius: var(--radius-8); }

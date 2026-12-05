@@ -1,0 +1,83 @@
+/* 브롤러 상세의 머리. 왼쪽은 희귀도 색 면(평면 한 가지 색)이고 오른쪽 끝이 비스듬하다. 면 위에 초상·이름·역할과 희귀도를 둔다.
+   그라데이션·테두리·그림자는 없다. 색 면이 화면의 색을 맡으므로 그 아래 핵심 지표는 면(surface) 띠(isg-keys)로 둔다.
+   1024 미만: 낮은 카드(96px) + 그 아래 지표 띠. 1024 이상: 카드 한 줄(136px), 오른쪽 면에 티어와 지표 */
+.isg-hero {
+  --tone: var(--fill);
+  --on-tone: var(--ink);
+  --hero-h: 96px;
+  --hero-cut: 30px;  /* 비스듬한 가장자리가 위에서 아래로 가며 들어오는 폭 */
+  --hero-art: 124px; /* 초상 창의 폭 */
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.isg-hero[data-rarity="starting"] { --tone: var(--rarity-starting); --on-tone: var(--on-rarity-starting); }
+.isg-hero[data-rarity="rare"] { --tone: var(--rarity-rare); --on-tone: var(--on-rarity-rare); }
+.isg-hero[data-rarity="super-rare"] { --tone: var(--rarity-super-rare); --on-tone: var(--on-rarity-super-rare); }
+.isg-hero[data-rarity="epic"] { --tone: var(--rarity-epic); --on-tone: var(--on-rarity-epic); }
+.isg-hero[data-rarity="mythic"] { --tone: var(--rarity-mythic); --on-tone: var(--on-rarity-mythic); }
+.isg-hero[data-rarity="legendary"] { --tone: var(--rarity-legendary); --on-tone: var(--on-rarity-legendary); }
+/* 울트라 전설: 글자 밑은 물결의 쉬는 색 한 가지, 물결 칸은 초상 창 안에만 둔다 */
+.isg-hero[data-rarity="ultra"] { --tone: var(--rarity-ultra-00); --on-tone: var(--on-rarity-ultra); }
+.isg-hero__card {
+  display: flex;
+  align-items: stretch;
+  height: var(--hero-h);
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: var(--surface);
+}
+.isg-hero__plane {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 calc(var(--hero-cut) + var(--space-8)) 0 var(--hero-art);
+  background: var(--tone);
+  color: var(--on-tone);
+}
+/* 비스듬한 가장자리: 면의 오른쪽 아래를 옆 면(surface) 색 세모로 덮는다. 초상 창은 색 면 색 세모로 덮는다 */
+.isg-hero__plane::after,
+.isg-hero__art::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--hero-cut);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.isg-hero__plane::after { background: var(--surface); }
+.isg-hero__art::after { background: var(--tone); }
+.isg-hero__art { position: absolute; inset: 0 auto 0 0; width: var(--hero-art); overflow: hidden; }
+.isg-hero__art > .isg-ultra { position: absolute; inset: 0; }
+/* 초상은 높이를 채우고 왼쪽 아래에 붙인다. 그림마다 폭이 달라도 얼굴이 있는 왼쪽이 남는다 */
+.isg-hero__art > img { position: absolute; left: 0; bottom: 0; width: auto; max-width: none; height: 100%; }
+.isg-hero__id { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
+.isg-hero__name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+.isg-hero__meta { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); }
+/* 티어: 1024 미만은 카드 오른쪽 면에 배지만, 1024 이상은 지표 앞에 이름과 함께 */
+.isg-hero__tier { flex: none; display: grid; place-items: center; padding: 0 var(--space-16) 0 var(--space-8); }
+.isg-hero__tier-label { display: none; margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-2); }
+
+@media (min-width: 1024px) {
+  .isg-hero:not([data-shape="mobile"]) { --hero-h: 136px; --hero-cut: 44px; --hero-art: 200px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__card { display: contents; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane { flex: 0 0 50%; align-self: stretch; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__tier { display: grid; gap: var(--space-2); justify-items: start; margin-left: auto; padding: 0; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__tier-label { display: block; }
+  .isg-hero:not([data-shape="mobile"]):has(.isg-keys__sub) .isg-hero__tier { padding-bottom: 20px; } /* 보조 줄(18) + 틈(2)만큼 비워 지표와 줄을 맞춘다 */
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__tier .isg-tier { --tier: 36px; --fs-tier: 18px; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__tier .isg-tier::before { border-radius: var(--radius-8); }
+  .isg-hero:not([data-shape="mobile"]) > .isg-keys { flex: none; grid-auto-columns: max-content; gap: var(--space-32); padding: 0; border-radius: 0; background: none; }
+}
+.isg-hero[data-shape="desktop"] { --hero-h: 136px; --hero-cut: 44px; --hero-art: 200px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
+.isg-hero[data-shape="desktop"] .isg-hero__card { display: contents; }
+.isg-hero[data-shape="desktop"] .isg-hero__plane { flex: 0 0 50%; align-self: stretch; }
+.isg-hero[data-shape="desktop"] .isg-hero__tier { display: grid; gap: var(--space-2); justify-items: start; margin-left: auto; padding: 0; }
+.isg-hero[data-shape="desktop"] .isg-hero__tier-label { display: block; }
+.isg-hero[data-shape="desktop"]:has(.isg-keys__sub) .isg-hero__tier { padding-bottom: 20px; }
+.isg-hero[data-shape="desktop"] .isg-hero__tier .isg-tier { --tier: 36px; --fs-tier: 18px; }
+.isg-hero[data-shape="desktop"] .isg-hero__tier .isg-tier::before { border-radius: var(--radius-8); }
+.isg-hero[data-shape="desktop"] > .isg-keys { flex: none; grid-auto-columns: max-content; gap: var(--space-32); padding: 0; border-radius: 0; background: none; }
