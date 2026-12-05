@@ -1241,6 +1241,60 @@
         "key": "id"
       },
       "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001168",
+      "fingerprint": "8dc67bc4151e1173",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001204",
+      "fingerprint": "d04151ed1126ca76",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001313",
+      "fingerprint": "690b041c3f314004",
+      "decision": {
+        "at": [
+          [
+            260,
+            420
+          ],
+          [
+            920,
+            420
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-05"
     }
   ]
 }
