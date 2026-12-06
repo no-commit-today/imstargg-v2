@@ -99,7 +99,7 @@ com.imstargg
 
 - `support` 는 도메인을 import 하지 않는다.
 - 도메인과 `support` 는 `config` 를 import 하지 않는다. `config` 는 도메인과 `support` 를 import 할 수 있다. `api` 의 `config` 도 JPA 와 db-core 는 import 하지 않는다(§3).
-- 지금은 도메인 코드가 `config` 의 파일을 가져다 쓴다. core-api 11개 파일(캐시 이름 8, CloudFront 설정 3), 관리자 4개 파일(CloudFront 설정), worker 2개 파일(스케줄 설정 2개)이다(2026-12-03, `0a665686`). 도메인 코드가 가져다 쓰는 그 설정 파일들은 이동 단계에서 `support` 나 주인 도메인으로 간다. 네 앱의 `config` 가 도메인 코드를 import 하는 곳은 지금 없다.
+- 지금은 도메인 코드가 `config` 의 파일을 가져다 쓴다. core-api 11개 파일(캐시 이름 8, CloudFront 설정 3), 관리자 4개 파일(CloudFront 설정), worker 2개 파일(스케줄 설정 2개)이다(2026-12-03, `0a665686`). 도메인 코드가 가져다 쓰는 그 설정 파일들은 이동 단계에서 `support` 나 주인 도메인으로 간다. 주인 도메인의 어느 계층에 둘지는 파일별 대응표에서 정한다. 관리자의 것은 `implement` 로 정했다(§3). 네 앱의 `config` 가 도메인 코드를 import 하는 곳은 지금 없다.
 - 지금 core-batch 의 `support` 패키지에는 도메인 코드도 섞여 있다(공식 블로그 읽기는 brawlstars, 사전 갱신의 core-api 호출은 renewal, 게임 데이터 공개 리포 읽기는 operation). 이런 파일은 주인 도메인으로 간다.
 - 페이지 값 타입 3개는 core-api 만 쓴다. `EnumCodeType` 은 여러 앱과 db-core 가 써서 core-enum 에 그대로 둔다. 한국 날짜 파일은 새 모듈 `support:datetime` 으로 간다(§4.3).
 
@@ -146,14 +146,14 @@ core-enum 은 옮기지 않는다. 그래서 enum 을 import 하는 줄은 바�
   - implement 는 같은 도메인의 Service 를 부르지 않는다. implement 끼리는 부를 수 있다.
   - 진입 계층은 implement 를 부르지 않는다. 배치는 Service 가 없어 `job` 이 implement 를 직접 부른다.
 - **JPA 와 db-core**: `api` 에서는 implement 만 import 한다. `admin`·`worker`·`batch` 는 `domain` 을 뺀 어디서나 쓸 수 있다. 지금 코드가 그렇고, superdomain 컨벤션도 관리자·워커·배치를 예외로 둔다.
-- **요청·응답 타입**: `controller` 의 하위 패키지에 둔다. application 과 implement 는 응답 타입을 모른다.
+- **요청·응답 타입**: `controller` 의 하위 패키지에 둔다. application 과 implement 는 요청·응답 타입을 모른다.
 - **공식 API 클라이언트**: 워커의 Service 는 직접 부르지 않는다. implement 가 부른다(2026-12-06). 배치에서도 implement 가 부른다. 공식 API 를 부르는 brawlstars 의 태스크 5개가 implement 로 간다.
 - **배치의 `job` 과 implement**: `job` 은 Job 과 Step 을 조립하는 코드다(잡 구성, 태스크릿). 스텝이 실행하는 코드(태스크, Reader, Writer)는 implement 다(2026-12-06). 지금 `job` 패키지의 55개 가운데 잡 구성 18개와 태스크릿 1개가 `job` 에 남고, 태스크 15개·Writer 5개·Reader 4개가 implement 로 간다. 그 밖의 12개는 파일별 대응표에서 가른다(`54831a97`).
 - 도메인과 계층은 필요한 것만 만든다. 인터페이스로 나누지 않고 구체 클래스를 쓴다.
 
 core-api 는 지금 코드가 이미 이 모양이다. Service 15개 가운데 db-core 나 JPA 를 import 하는 것이 없고, Service 가 다른 Service 를 부르는 곳도 없다.
 
-관리자에도 `implement` 와 `domain` 을 둔다(2026-12-06). 관리자의 Service 는 db-core 의 저장소를 직접 쓰지만, `application` 패키지에 Service 가 아닌 파일이 7개 있다(`54831a97`). 이미지 저장 보조 2개는 `admin.support` 로 간다(§2.3). 전용 Repository 2개, 이미지 대상을 읽는 컴포넌트 1개, 엔티티를 이름 표로 바꾸는 보조 함수 1개는 `implement` 로, 순수한 조회 모델 1개는 `domain` 으로 간다. Service 가 아닌 것은 `implement`, 순수하면 `domain` 이라는 api·워커와 같은 규칙이다.
+관리자에도 `implement` 와 `domain` 을 둔다(2026-12-06). 관리자의 Service 는 db-core 의 저장소를 직접 쓰지만, `application` 패키지에 Service 가 아닌 파일이 7개 있다(`54831a97`). 이미지 저장 보조 2개는 `admin.support` 로 간다(§2.3). 전용 Repository 2개, 이미지 대상을 읽는 컴포넌트 1개, 엔티티를 이름 표로 바꾸는 보조 함수 1개는 `implement` 로, 순수한 조회 모델 1개는 `domain` 으로 간다. `config` 에 있는 한 도메인 전용 설정 값(CloudFront 설정)도 그 도메인의 `implement` 로 간다. Service 가 아닌 것은 `implement`, 순수하면 `domain` 이라는 api·워커와 같은 규칙이다.
 
 ## 4. 도메인 객체의 자리
 
@@ -335,7 +335,7 @@ front 는 지금 두지 않는다. 앱 화면을 설계할 때 정한다(2026-12
   - 다른 도메인은 공개 패키지로만 접근한다.
 - Modulith 의 `verify()`(순환과 비공개 패키지 접근을 한 번에 본다)는 해소 단계의 끝에 켠다. `verify()` 는 위반이 하나라도 있으면 실패한다. Modulith 는 위반을 꺼내 걸러 낸 뒤 남은 것만 실패시키는 방법도 준다(`detectViolations()`). 알려진 위반(§7)이 남아 있는 동안은 위반을 꺼내 목록과 대조하는 방식으로 돌린다(§8.3).
 - Modulith 는 `infrastructure` 를 보지 않는다. db-core·redis-core 를 거치는 의존은 Konsist 가 본다.
-- 기본으로 열리는 범위와 위반을 꺼내 거르는 방법은 2026-12-06 에 공식 문서로 확인한 것이다. 이 저장소의 버전 조합(Spring Boot 4.1.2, Kotlin 2.3.21)에서 도는지는 확인하지 않았고, 이동 단계 문서에서 돌려 본다(§8.3).
+- 기본으로 열리는 범위, 테스트 쪽 설정으로 이름 붙인 공개 범위를 정하는 방법, 위반을 꺼내 거르는 방법은 2026-12-06 에 공식 문서로 확인한 것이다. 앱별 패키지 이름으로 읽는 방법은 확인하지 못했다. 이 저장소의 버전 조합(Spring Boot 4.1.2, Kotlin 2.3.21)에서 도는지는 확인하지 않았고, 이동 단계 문서에서 돌려 본다(§8.3).
 
 ### 8.2 도메인 안과 소스 수준: Konsist
 
@@ -384,7 +384,7 @@ front 는 지금 두지 않는다. 앱 화면을 설계할 때 정한다(2026-12
 
 | 단계 | 내용 | 운영 코드가 바뀌는가 | 문서 |
 |---|---|---|---|
-| 이동 | 패키지를 §2 의 모양으로 옮기고 계층을 §3 의 모양으로 나눈다. 경계 검사를 켜고 그때의 어긋남을 고정한다 | package·import 줄과 캐시 키 버전만 | 따로 쓴다 |
+| 이동 | 패키지를 §2 의 모양으로 옮기고 계층을 §3 의 모양으로 나눈다. 경계 검사를 켜고 그때의 어긋남을 고정한다 | package·import 줄, 캐시 키 버전, 주석 세 줄만(§9.1) | 따로 쓴다 |
 | 해소 | 알려진 위반을 풀고 흩어진 규칙을 모은다. 항목마다 따로 한다 | 바뀐다 | 항목마다 쓴다 |
 
 이동 단계 앞에 준비 변경이 하나 있다. `support:datetime` 모듈을 만들고 한국 날짜 파일을 옮긴다(§4.3, 2026-12-05). 전투 통계의 이름에서 patch 를 빼기로 하면 그것도 준비 변경이다(§14.3).
@@ -493,7 +493,7 @@ front 는 단계가 아니다. 앱 화면을 설계할 때 정한다(§6). 응�
 - **경계 검사와 어긋남 해소를 이동 앞에 둔다.** 지금 패키지로는 도메인을 알 수 없는 파일이 83개라(2026-12-03 에 `0a665686` 에서 센 값이다. §2.4) 파일별 대응표 위에 검사를 써야 하고, 옮긴 뒤에는 그것을 버리게 된다.
 - **여러 도메인을 합치는 진입 계층은 방향을 세지 않는다.** 지금 DOMAIN.md 의 모양이다. 관계 표로 판정하지 않는 구역이 남는다.
 - **renewal 을 player 도메인으로 넓히고 방향을 `brawlstars → player` 로 둔다.** 2026-12-01 에 골랐다가 되돌렸다. 갱신은 brawlstars 의 데이터를 갱신하는 기능이라 brawlstars 와 밀접하다. 어떤 기능이 더해질지 모르는 때에 player 로 넓히는 것은 이르다. 세 앱의 갱신 코드도 brawlstars 를 부르는 방향이다(`54831a97`).
-- **renewal 을 brawlstars 의 하위 도메인으로 둔다.** 2026-12-03 에 검토하고 고르지 않았다. 갱신은 여러 일을 차례로 시키는 흐름이고, 갱신 상태의 변경과 brawlstars 데이터의 저장이 한 트랜잭션일 필요가 없다. 갱신 안에 플레이어 통계 같은 일이 더해질 수 있다. brawlstars 는 이미 가장 큰 도메인이다. 고르면 renewal 과 brawlstars 사이의 어긋남 3개(§7)가 일 없이 사라지는데, 그것을 얻지 못한다.
+- **renewal 을 brawlstars 의 하위 도메인으로 둔다.** 2026-12-03 에 검토하고 고르지 않았다. 갱신은 여러 일을 차례로 시키는 흐름이고, 갱신 상태의 변경과 brawlstars 데이터의 저장이 한 트랜잭션일 필요가 없다. 갱신 안에 플레이어 통계 같은 일이 더해질 수 있다. brawlstars 는 이미 가장 큰 도메인이다. 고르면 renewal 과 brawlstars 사이의 어긋남(§7. 그때 센 것은 3개다)이 일 없이 사라지는데, 그것을 얻지 못한다.
 
 2026-12-05 에 버린 것은 다음과 같다.
 
