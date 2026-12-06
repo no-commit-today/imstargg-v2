@@ -1,0 +1,47 @@
+/* 보드 공용 레이아웃. 값은 디자인 시스템 토큰(var(--…))만 쓴다. */
+.l-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.l-main-desktop {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter-desktop);
+  box-sizing: border-box;
+}
+/* 모바일 모양의 내용 폭은 content-max-mobile(720)까지다. 넓은 화면(768 이상)에서는 가운데 선다(디자인 시스템 README).
+   구현 조건: 상한은 768 이상에서만 건다(미디어 쿼리 min-width: 768px, 점검 F37). 그 아래는 화면 폭 그대로다.
+   보드는 미디어 쿼리를 쓰지 않으므로(검사 규칙, 결정 기록 10장) 상한만 둔다. 보드는 390 이하로 그려 720~768 의 차이가 보드에 나타나지 않는다.
+   바탕 띠는 이 묶음을 감싼 요소가 전체 폭으로 깐다. */
+.l-main-mobile {
+  width: 100%;
+  max-width: var(--content-max-mobile);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 var(--gutter-mobile);
+  box-sizing: border-box;
+}
+.l-stack-4, .l-stack-8, .l-stack-12, .l-stack-16, .l-stack-24, .l-stack-32 { display: flex; flex-direction: column; }
+.l-stack-4 { gap: var(--space-4); }
+.l-stack-8 { gap: var(--space-8); }
+.l-stack-12 { gap: var(--space-12); }
+.l-stack-16 { gap: var(--space-16); }
+.l-stack-24 { gap: var(--space-24); }
+.l-stack-32 { gap: var(--space-32); }
+.l-row-4, .l-row-8, .l-row-12, .l-row-16, .l-row-24, .l-row-32 { display: flex; flex-wrap: wrap; align-items: center; }
+.l-row-4 { gap: var(--space-4); }
+.l-row-8 { gap: var(--space-8); }
+.l-row-12 { gap: var(--space-12); }
+.l-row-16 { gap: var(--space-16); }
+.l-row-24 { gap: var(--space-24); }
+.l-row-32 { gap: var(--space-32); }
+.l-spacer { flex: 1; }
+.l-reset { margin: 0; }
+
+/* 시안 자리표시: CDN 그림 자리. 핀은 바탕 없는 점선 원 + 첫 글자(디자인 결정 기록 3장). */
+.isg-avatar.isg-avatar--pin.ph-pin { box-shadow: none; outline: 1px dashed var(--line-control); outline-offset: -1px; }

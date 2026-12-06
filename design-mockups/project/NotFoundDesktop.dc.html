@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>404 — 데스크탑</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 쪽 전체 상태는 디자인 시스템 StateView(isg-state--page)다. 조절에 따라 한 가지만 보인다 */
+[data-kind="player"] .l-k-club, [data-kind="club"] .l-k-player { display: none; }
+[data-state="ready"] .l-s:not(.l-s-ready), [data-state="running"] .l-s:not(.l-s-running),
+[data-state="failed"] .l-s:not(.l-s-failed), [data-state="missing"] .l-s:not(.l-s-missing) { display: none; }
+[data-guide="closed"] .l-guide { display: none; }
+</style>
+</helmet>
+<div class="l-page" data-theme="{{theme}}">
+  <dc-import name="HeaderDesktop" current="none" hint-size="100%,64px"></dc-import>
+  <main class="l-main-desktop " style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">
+    <div class="isg-state isg-state--page" data-kind="not-found" data-shape="desktop">
+      <span class="isg-state__art"><img class="" src="/_blob/b196b914cb6a6110d2f90cba1e669da1" alt="" width="128" height="128"></span>
+      <p class="isg-state__code" aria-hidden="true">404</p>
+      <h1 class="isg-state__title">{{nfTitle}}</h1>
+      <div class="isg-state__actions"><a class="isg-btn isg-btn--primary" href="{{nfHref}}">{{nfButton}}</a></div>
+    </div>
+  </main>
+  <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["page","brawler","event"],"default":"page"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // kind: page 없는 주소 · brawler 없는 브롤러 ID · event 없는 이벤트 ID
+    return { theme: this.props.theme ?? 'light', kind: this.props.kind ?? 'page', nfTitle: ({page: '페이지를 찾을 수 없어요', brawler: '브롤러를 찾을 수 없어요', event: '이벤트를 찾을 수 없어요'})[(this.props.kind ?? 'page')], nfButton: ({page: '홈으로', brawler: '브롤러 목록', event: '이벤트 목록'})[(this.props.kind ?? 'page')], nfHref: ({page: 'Main.dc.html', brawler: 'MetaDesktop.dc.html', event: 'MapsDesktop.dc.html'})[(this.props.kind ?? 'page')] };
+  }
+}
+</script>
+</body>
+</html>
