@@ -10,14 +10,15 @@
 .isg-mode[data-mode="brawl-hockey"] { --mode-bg: var(--mode-brawl-hockey); --mode-fg: var(--on-mode-brawl-hockey); }
 .isg-mode[data-mode="clean-out"] { --mode-bg: var(--mode-clean-out); --mode-fg: var(--on-mode-clean-out); }
 
-/* 띠: 모드 색 위에 모드 그림과 이름. 이벤트 카드 위, 이벤트 상세 머리 */
+/* 띠: 모드 색 위에 모드 그림과 이름. 이벤트 카드 위, 이벤트 상세 머리.
+   첫 span(모드 이름)은 게임 결 글자(00-base)이고, 그 뒤에 붙는 보조 글자는 띠 글자색(on-mode-*)을 따른다 */
 .isg-mode--band {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-4);
   min-width: 0;
   min-height: 32px;
-  padding: var(--space-6) var(--space-12) var(--space-6) var(--space-8);
+  padding: var(--space-6) var(--space-8); /* 1024 미만 3열 카드(폭 약 104px)에서 게임 글꼴의 다섯 글자 이름(솔로 쇼다운)이 들도록 좁게 */
   background: var(--mode-bg);
   color: var(--mode-fg);
   font-size: var(--fs-small);

@@ -59,7 +59,7 @@
 .isg-hero__title { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .isg-hero__title > .isg-btn { flex: none; color: inherit; }
 .isg-hero__title > .isg-btn:focus-visible { outline-color: currentColor; } /* 색 면 위: 링을 면 위 글자색으로 그린다 */
-.isg-hero__name { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+.isg-hero__name { min-width: 0; margin-block: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); } /* 글꼴·색·외곽선은 게임 결 글자(00-base) */
 .isg-hero__meta { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); }
 /* 티어: 1024 이상은 지표 앞에 이름·배지·점수. 1024 미만은 카드에 두지 않는다(이름 자리를 위해, 2026-12-06 사람 결정): 지표 띠 첫 칸이 맡는다 */
 .isg-hero__tier { flex: none; display: none; }

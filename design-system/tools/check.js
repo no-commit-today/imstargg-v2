@@ -196,7 +196,11 @@ const AUDIT = String(function audit(win, doc, meta) {
     const isPh = (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && el.placeholder && !el.value;
     if ((!own && !isPh) || !visible(el)) continue;
     const s = cs(el);
-    const bg = effBg(el);
+    // 외곽선 글자(게임 결 글자): 글자 뒤에 칠한 불투명 외곽선이 바깥으로 1px 이상 보이면 외곽선이 글자의 바탕이다. 채움과 외곽선으로 잰다
+    const sw = parseFloat(s.getPropertyValue('-webkit-text-stroke-width')) || 0;
+    const sc = sw >= 2 && s.getPropertyValue('paint-order').trim().startsWith('stroke') ? parse(s.getPropertyValue('-webkit-text-stroke-color')) : null;
+    const halo = sc && sc[3] === 1 ? sc : null;
+    const bg = halo ? { color: halo } : effBg(el);
     if (bg.unchecked) { R.unchecked.push(`${desc(el)}: ${bg.unchecked}`); continue; }
     const check = (colorStr, label) => {
       const fg = parse(colorStr);
@@ -206,7 +210,7 @@ const AUDIT = String(function audit(win, doc, meta) {
       const size = parseFloat(s.fontSize), weight = parseInt(s.fontWeight, 10);
       const min = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
       const r = ratio(eff, bg.color);
-      if (r < min - 0.005) R.contrast.push(`${label}${desc(el)} ${r.toFixed(2)} < ${min} (${colorStr} on rgb(${bg.color.slice(0, 3).map(Math.round).join(',')}))`);
+      if (r < min - 0.005) R.contrast.push(`${label}${halo ? '외곽선 ' : ''}${desc(el)} ${r.toFixed(2)} < ${min} (${colorStr} on rgb(${bg.color.slice(0, 3).map(Math.round).join(',')}))`);
     };
     if (own) check(s.color, '');
     if (isPh) check(cs(el, '::placeholder').color, 'placeholder ');

@@ -61,17 +61,18 @@
 | `on-rarity-mythic` | `rarity-mythic` | 4.86 | 4.5 | 신화 위 글자 |
 | `on-rarity-legendary` | `rarity-legendary` | 15.09 | 4.5 | 전설 위 글자 |
 | `on-rarity-ultra` | `rarity-ultra-00` | 18.36 | 4.5 | 울트라 첫 글자 |
-| `on-mode-gem-grab` | `mode-gem-grab` | 4.84 | 4.5 | 젬 그랩 띠 위 글자 |
-| `on-mode-heist` | `mode-heist` | 5.35 | 4.5 | 하이스트 띠 위 글자 |
-| `on-mode-bounty` | `mode-bounty` | 9.61 | 4.5 | 바운티 띠 위 글자 |
-| `on-mode-brawl-ball` | `mode-brawl-ball` | 6.95 | 4.5 | 브롤 볼 띠 위 글자 |
-| `on-mode-showdown` | `mode-showdown` | 9.78 | 4.5 | 쇼다운(솔로·듀오·트리오) 띠 위 글자 |
-| `on-mode-hot-zone` | `mode-hot-zone` | 5.00 | 4.5 | 핫 존 띠 위 글자 |
-| `on-mode-knockout` | `mode-knockout` | 6.94 | 4.5 | 녹아웃 띠 위 글자 |
-| `on-mode-brawl-hockey` | `mode-brawl-hockey` | 12.20 | 4.5 | 브롤 하키 띠 위 글자 |
-| `on-mode-clean-out` | `mode-clean-out` | 5.10 | 4.5 | 클린 아웃 띠 위 글자 |
-| `on-mode-other` | `mode-other` | 11.23 | 4.5 | 색 없는 모드 띠 위 글자 |
+| `on-mode-gem-grab` | `mode-gem-grab` | 4.84 | 4.5 | 젬 그랩 면 위 보조 글자 |
+| `on-mode-heist` | `mode-heist` | 5.35 | 4.5 | 하이스트 면 위 보조 글자 |
+| `on-mode-bounty` | `mode-bounty` | 9.61 | 4.5 | 바운티 면 위 보조 글자 |
+| `on-mode-brawl-ball` | `mode-brawl-ball` | 6.95 | 4.5 | 브롤 볼 면 위 보조 글자 |
+| `on-mode-showdown` | `mode-showdown` | 9.78 | 4.5 | 쇼다운(솔로·듀오·트리오) 면 위 보조 글자 |
+| `on-mode-hot-zone` | `mode-hot-zone` | 5.00 | 4.5 | 핫 존 면 위 보조 글자 |
+| `on-mode-knockout` | `mode-knockout` | 6.94 | 4.5 | 녹아웃 면 위 보조 글자 |
+| `on-mode-brawl-hockey` | `mode-brawl-hockey` | 12.20 | 4.5 | 브롤 하키 면 위 보조 글자 |
+| `on-mode-clean-out` | `mode-clean-out` | 5.10 | 4.5 | 클린 아웃 면 위 보조 글자 |
+| `on-mode-other` | `mode-other` | 11.23 | 4.5 | 색 없는 모드 면 위 보조 글자 |
 | `mode-other` | `surface` | 1.58 | 1.5 | 색 없는 모드 띠가 면과 갈림 |
+| `game-ink` | `game-stroke` | 17.75 | 4.5 | 게임 결 글자: 흰 채움과 외곽선(외곽선이 글자의 바탕 구실) |
 | `surface` | `canvas` | 1.11 | 1.08 | 카드 면이 바탕과 갈림(테두리 없음) |
 | `line-control` | `canvas` | 3.12 | 3 | 뜻을 싣는 테두리(점선·아이템 칸·순위 배지) |
 | `line-control` | `surface` | 3.46 | 3 | 뜻을 싣는 테두리(점선·아이템 칸·순위 배지) |
@@ -151,17 +152,18 @@
 | `on-rarity-mythic` | `rarity-mythic` | 4.86 | 4.5 | 신화 위 글자 |
 | `on-rarity-legendary` | `rarity-legendary` | 15.09 | 4.5 | 전설 위 글자 |
 | `on-rarity-ultra` | `rarity-ultra-00` | 18.36 | 4.5 | 울트라 첫 글자 |
-| `on-mode-gem-grab` | `mode-gem-grab` | 4.84 | 4.5 | 젬 그랩 띠 위 글자 |
-| `on-mode-heist` | `mode-heist` | 5.35 | 4.5 | 하이스트 띠 위 글자 |
-| `on-mode-bounty` | `mode-bounty` | 9.61 | 4.5 | 바운티 띠 위 글자 |
-| `on-mode-brawl-ball` | `mode-brawl-ball` | 6.95 | 4.5 | 브롤 볼 띠 위 글자 |
-| `on-mode-showdown` | `mode-showdown` | 9.78 | 4.5 | 쇼다운(솔로·듀오·트리오) 띠 위 글자 |
-| `on-mode-hot-zone` | `mode-hot-zone` | 5.00 | 4.5 | 핫 존 띠 위 글자 |
-| `on-mode-knockout` | `mode-knockout` | 6.94 | 4.5 | 녹아웃 띠 위 글자 |
-| `on-mode-brawl-hockey` | `mode-brawl-hockey` | 12.20 | 4.5 | 브롤 하키 띠 위 글자 |
-| `on-mode-clean-out` | `mode-clean-out` | 5.10 | 4.5 | 클린 아웃 띠 위 글자 |
-| `on-mode-other` | `mode-other` | 7.91 | 4.5 | 색 없는 모드 띠 위 글자 |
+| `on-mode-gem-grab` | `mode-gem-grab` | 4.84 | 4.5 | 젬 그랩 면 위 보조 글자 |
+| `on-mode-heist` | `mode-heist` | 5.35 | 4.5 | 하이스트 면 위 보조 글자 |
+| `on-mode-bounty` | `mode-bounty` | 9.61 | 4.5 | 바운티 면 위 보조 글자 |
+| `on-mode-brawl-ball` | `mode-brawl-ball` | 6.95 | 4.5 | 브롤 볼 면 위 보조 글자 |
+| `on-mode-showdown` | `mode-showdown` | 9.78 | 4.5 | 쇼다운(솔로·듀오·트리오) 면 위 보조 글자 |
+| `on-mode-hot-zone` | `mode-hot-zone` | 5.00 | 4.5 | 핫 존 면 위 보조 글자 |
+| `on-mode-knockout` | `mode-knockout` | 6.94 | 4.5 | 녹아웃 면 위 보조 글자 |
+| `on-mode-brawl-hockey` | `mode-brawl-hockey` | 12.20 | 4.5 | 브롤 하키 면 위 보조 글자 |
+| `on-mode-clean-out` | `mode-clean-out` | 5.10 | 4.5 | 클린 아웃 면 위 보조 글자 |
+| `on-mode-other` | `mode-other` | 7.91 | 4.5 | 색 없는 모드 면 위 보조 글자 |
 | `mode-other` | `surface` | 1.73 | 1.5 | 색 없는 모드 띠가 면과 갈림 |
+| `game-ink` | `game-stroke` | 17.75 | 4.5 | 게임 결 글자: 흰 채움과 외곽선(외곽선이 글자의 바탕 구실) |
 | `surface` | `canvas` | 1.10 | 1.08 | 카드 면이 바탕과 갈림(테두리 없음) |
 | `line-control` | `canvas` | 4.44 | 3 | 뜻을 싣는 테두리(점선·아이템 칸·순위 배지) |
 | `line-control` | `surface` | 4.02 | 3 | 뜻을 싣는 테두리(점선·아이템 칸·순위 배지) |
