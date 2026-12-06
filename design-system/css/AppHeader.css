@@ -13,8 +13,8 @@
 .isg-header .isg-btn--icon:active { background: var(--header-field); color: var(--header-ink); }
 .isg-header__title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; font-weight: 600; }
 .isg-header--sub .isg-header__bar { padding-left: var(--space-4); }
-/* 1024 미만 검색 화면: 뒤로 버튼과 검색 칸이 막대를 채운다 */
-.isg-header--search .isg-header__mobile { padding: 0 var(--space-12) 0 var(--space-4); }
+/* 1024 미만 검색 화면: 뒤로 버튼과 검색 칸이 막대를 채운다. 44px 검색 칸이 48px 바에서 위아래 2px 만 남아 바를 56px 로 둔다(위아래 6px) */
+.isg-header--search .isg-header__mobile { height: 56px; padding: 0 var(--space-12) 0 var(--space-4); }
 .isg-header--search .isg-header__mobile .isg-search { flex: 1 1 auto; min-width: 0; }
 
 /* 데스크탑 막대 */

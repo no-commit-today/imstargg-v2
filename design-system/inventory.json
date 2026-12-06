@@ -12,7 +12,7 @@
     {"name": "DataTable", "group": "데이터 표시"},
     {"name": "TierBadge", "group": "데이터 표시"},
     {"name": "ResultBadge", "group": "데이터 표시"},
-    {"name": "ResultStrip", "group": "데이터 표시"},
+    {"name": "RecentSummary", "group": "데이터 표시"},
     {"name": "BrawlerHero", "group": "데이터 표시"},
     {"name": "KeyMetric", "group": "데이터 표시"},
     {"name": "Card", "group": "데이터 표시"},

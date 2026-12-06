@@ -9,6 +9,26 @@
 .isg-state[data-kind="error"] > .isg-icon { color: var(--down); }
 .isg-state__msg { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 
+/* 쪽 전체 상태: 404 · 플레이어/클럽 없음 · 오류. 쪽 제목(h1)이 있는 가운데 묶음이고, 아이콘 대신 그림 자리를 둔다(사람 댓글 2026-12-06,
+   "팬킷에서 이미지 같은거 가져와서 사용할 수 있을 것 같은데. 거스가 우는 모습?"). 쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
+   차례: 그림 → (404 · 태그) → 제목 → 버튼 줄 → 상태 줄 */
+.isg-state--page { padding: var(--space-48) 0; }
+.isg-state__art { display: grid; place-items: center; width: 128px; height: 128px; border-radius: var(--radius-pill); background: var(--surface); }
+.isg-state__art > img { width: 96px; height: 96px; object-fit: contain; }
+.isg-state__code { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.isg-state__tag { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.isg-state__title { margin: 0; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.isg-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
+.isg-state__status { display: inline-flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--down); }
+@media (min-width: 1024px) {
+  .isg-state--page:not([data-shape="mobile"]) { padding: var(--space-64) 0; }
+  .isg-state--page:not([data-shape="mobile"]) .isg-state__art { width: 168px; height: 168px; }
+  .isg-state--page:not([data-shape="mobile"]) .isg-state__art > img { width: 128px; height: 128px; }
+}
+.isg-state--page[data-shape="desktop"] { padding: var(--space-64) 0; }
+.isg-state--page[data-shape="desktop"] .isg-state__art { width: 168px; height: 168px; }
+.isg-state--page[data-shape="desktop"] .isg-state__art > img { width: 128px; height: 128px; }
+
 /* 불러오는 중: 움직이지 않는 덩어리 */
 .isg-skeleton { display: block; height: 16px; border-radius: var(--radius-4); background: var(--line); }
 /* 300ms 안에 끝나는 응답에서 번쩍이지 않게 덩어리는 300ms 뒤에 보인다. 자리는 처음부터 잡는다 */

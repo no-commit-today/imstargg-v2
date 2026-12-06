@@ -6,6 +6,7 @@
 
 - 트로피는 `<span class="isg-delta isg-delta--up|down|flat">` 에 "+84", "−12", "0" 을 쓴다. 빼기는 U+2212 "−" 다.
 - 순위는 "▲ 2", "▼ 1", "–" 를 쓴다. 기호는 `<span aria-hidden="true">` 로 감추고, 읽어 줄 문장을 `<span class="isg-sr">2계단 오름</span>` 으로 함께 넣는다.
+- 새로 순위에 든 줄은 `isg-delta--flat` 에 "신규"(`aria-hidden`) + `<span class="isg-sr">신규 진입</span>` 이다.
 
 ## 규칙
 

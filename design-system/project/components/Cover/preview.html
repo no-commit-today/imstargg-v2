@@ -7,15 +7,17 @@
 <style>
   html, body { margin: 0; height: 100%; }
   body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
-  /* 표지도 숫자가 주인공이다: 오른쪽에 시스템의 실제 견본(P1 띠, 표 행, 결과 띠)을 둔다. 이름은 로고처럼 보이지 않게 작게 */
+  /* 표지도 숫자가 주인공이다: 오른쪽에 시스템의 실제 견본(P1 띠, 표 행, 결과 색 면의 전투 행)을 둔다. 이름은 로고처럼 보이지 않게 작게 */
   .cover { position: relative; display: grid; grid-template-columns: 352px 1fr; gap: var(--space-32); box-sizing: border-box; width: 960px; height: 288px; padding: var(--space-32); overflow: hidden; }
   .words { align-self: end; }
   .name { margin: 0; font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
   .tag { margin: var(--space-8) 0 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
   .sample { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: var(--space-12); align-content: end; min-width: 0; }
   .sample .isg-table-wrap { align-self: start; }
-  .strip { grid-column: 1 / -1; display: grid; gap: var(--space-6); }
-  .strip .isg-strip__sum { margin: 0; }
+  .results { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+  .results > .isg-result-row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) var(--space-16); font-size: var(--fs-small); line-height: var(--lh-small); }
+  .results .r-mode { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .results .isg-delta { margin-left: auto; }
 </style>
 </head>
 <body>
@@ -34,10 +36,7 @@
         </tbody>
       </table>
     </div>
-    <div class="strip">
-      <p class="isg-strip__sum">최근 25전투 · <strong>15승 10패</strong> · 60%</p>
-      <div class="isg-strip"><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i><i class="isg-strip__cell--win"></i><i class="isg-strip__cell--loss"></i></div>
-    </div>
+    <div class="results"><div class="isg-result-row" data-result="win"><span class="isg-result isg-result--win">승리</span><span class="r-mode">하이스트 · 100경</span><span class="isg-delta isg-delta--up">+8</span></div><div class="isg-result-row" data-result="loss"><span class="isg-result isg-result--loss">패배</span><span class="r-mode">젬 그랩 · 암석 광산</span><span class="isg-delta isg-delta--down">−6</span></div></div>
   </div>
 </div>
 </body>

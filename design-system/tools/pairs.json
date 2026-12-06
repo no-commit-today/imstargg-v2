@@ -6,8 +6,6 @@
   {"fg": "header-ink", "bg": ["header-bg", "header-field"], "min": 4.5, "what": "헤더 글자"},
   {"fg": "header-ink-2", "bg": ["header-bg", "header-field"], "min": 4.5, "what": "헤더 보조 글자"},
   {"fg": "p1-ink", "bg": ["p1-bg"], "min": 4.5, "what": "P1 핵심 숫자 (1024 미만 18px)"},
-  {"fg": "win-ink", "bg": ["win-bg"], "min": 4.5, "what": "승 배지"},
-  {"fg": "loss-ink", "bg": ["loss-bg"], "min": 4.5, "what": "패 배지"},
   {"fg": "up", "bg": ["canvas", "surface", "fill"], "min": 4.5, "what": "오름 글자"},
   {"fg": "down", "bg": ["canvas", "surface", "fill"], "min": 4.5, "what": "내림 글자"},
   {"fg": "tier-s-ink", "bg": ["tier-s-bg"], "min": 4.5, "what": "티어 S"},
@@ -42,9 +40,7 @@
   {"fg": "focus-ring", "bg": ["canvas", "surface", "fill", "fill-on-canvas", "surface-hover", "surface-float", "p1-bg", "fill-on-float"], "min": 3, "what": "포커스 표시"},
   {"fg": "focus-ring-inverse", "bg": ["header-bg"], "min": 3, "what": "헤더 띠 위 포커스 표시"},
   {"fg": "ink", "bg": ["surface"], "min": 3, "what": "선택 채움과 면의 경계"},
-  {"fg": "win-bg", "bg": ["surface"], "min": 3, "what": "결과 띠 승 칸"},
-  {"fg": "loss-ink", "bg": ["surface"], "min": 3, "what": "결과 띠 패 칸 테두리"},
-  {"fg": "draw-line", "bg": ["surface"], "min": 3, "what": "무 점선"},
+  {"fg": "win-bg", "bg": ["surface"], "min": 3, "what": "최근 전투 요약 도넛의 승 호"},
   {"fg": "fill-on-canvas", "bg": ["canvas"], "min": 1.08, "what": "바탕 위 컨트롤 채움이 바탕과 갈림"},
   {"fg": "fill", "bg": ["surface"], "min": 1.08, "what": "면 안 컨트롤 채움이 면과 갈림"}
 ]

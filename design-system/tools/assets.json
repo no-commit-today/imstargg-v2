@@ -103,6 +103,30 @@
    "blob": "a438346f9869d9bf053040b8631218d0",
    "size": 10978,
    "type": "image/webp"
+  },
+  "gus_pin.png": {
+   "name": "gus_pin.png",
+   "blob": "43aef545062fd14551b942bb5c6b5a63",
+   "size": 13544,
+   "type": "image/png"
+  },
+  "gus_sad_pin.png": {
+   "name": "gus_sad_pin.png",
+   "blob": "03b1d5b96afefb2ee97d904a48a28c86",
+   "size": 19226,
+   "type": "image/png"
+  },
+  "gus_phew_pin.png": {
+   "name": "gus_phew_pin.png",
+   "blob": "e8f4ea425fb02c2bcdb537fa314dfd6b",
+   "size": 15245,
+   "type": "image/png"
+  },
+  "gus_facepalm_pin.png": {
+   "name": "gus_facepalm_pin.png",
+   "blob": "cd1442a136fac9b5fcc569082d65a0f2",
+   "size": 24893,
+   "type": "image/png"
   }
  },
  "Samples": {

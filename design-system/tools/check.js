@@ -178,7 +178,16 @@ const AUDIT = String(function audit(win, doc, meta) {
   const opacityOf = (el) => { let o = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(cs(n).opacity); return o; };
   const body = doc.body;
   const clippers = (el) => { const out = []; for (let n = el.parentElement; n && n !== doc.documentElement && n !== body; n = n.parentElement) { const o = cs(n); if (o.overflowX !== 'visible' || o.overflowY !== 'visible') out.push(n); } return out; };
-  const clipperOf = (el, x, y) => clippers(el).find((n) => { const b = n.getBoundingClientRect(); return x < b.left || x > b.right || y < b.top || y > b.bottom; }) || null;
+  // 스크롤 상자가 그쪽으로 더 밀리면(내용이 이어지면) 그 가장자리의 잘림은 지금 스크롤 위치의 우연이라 결함으로 세지 않는다. 더 밀 수 없는 내용 끝의 잘림만 센다
+  const scrollsToward = (n, b, x, y) => {
+    const o = cs(n), sx = /auto|scroll/.test(o.overflowX), sy = /auto|scroll/.test(o.overflowY);
+    if (x > b.right) return sx && n.scrollLeft + n.clientWidth < n.scrollWidth - 0.5;
+    if (x < b.left) return sx && n.scrollLeft > 0.5;
+    if (y > b.bottom) return sy && n.scrollTop + n.clientHeight < n.scrollHeight - 0.5;
+    if (y < b.top) return sy && n.scrollTop > 0.5;
+    return false;
+  };
+  const clipperOf = (el, x, y) => clippers(el).find((n) => { const b = n.getBoundingClientRect(); return (x < b.left || x > b.right || y < b.top || y > b.bottom) && !scrollsToward(n, b, x, y); }) || null;
   const fullyShown = (el) => { const r = el.getBoundingClientRect(); return clippers(el).every((n) => { const b = n.getBoundingClientRect(); return r.left >= b.left - 0.5 && r.right <= b.right + 0.5 && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5; }); };
   const cw = doc.documentElement.clientWidth;
   R.height = Math.ceil(body.getBoundingClientRect().bottom);

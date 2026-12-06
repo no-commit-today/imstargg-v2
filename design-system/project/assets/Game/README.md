@@ -8,4 +8,6 @@
 
 - `tag-guide-player-1.webp`, `tag-guide-player-2.webp`, `tag-guide-club-1.webp`, `tag-guide-club-2.webp`, `tag-guide-club-3.webp` — 태그 찾는 법의 단계 그림 5장(develop 의 `public/assets/tag-guide/`). 누를 곳 주변만 잘라 낸 게임 화면이고 노란 테두리가 그려져 있다. `TagGuide` 가 쓴다.
 
+- `gus_pin.png`, `gus_sad_pin.png`, `gus_phew_pin.png`, `gus_facepalm_pin.png` — 팬 키트 Pins 의 거스 감정 핀 4장(기본 · 우는 · 놀란 · 이마 짚는). 쪽 전체 상태(`StateView` 의 쪽 모양) 그림 자리에 쓴다. 꾸밈 그림이라 `alt=""` 다.
+
 역할 아이콘은 검은 한 가지 잉크로 그린 선 그림이다. 밝은 바탕에는 그대로 두고, 어두운 테마와 잉크로 채운 칸 안에서는 뒤집어 흰 그림으로 쓴다(`--mark-filter`). 색을 입히지 않는다(역할에는 색이 없다). 흰 그림인 정보 아이콘은 `isg-mark isg-mark--white` 로 밝은 테마에서 검게 뒤집는다.

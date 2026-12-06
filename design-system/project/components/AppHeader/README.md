@@ -12,7 +12,7 @@
 - 모바일 막대 `<div class="isg-header__bar isg-header__mobile">` 에 넣는 것:
   - 첫 화면은 로고, `.isg-header__spacer`, 검색 아이콘 버튼이다.
   - 하위 화면은 `isg-header--sub` 를 더하고, 뒤로 버튼(`chevron-left`), 제목 `<p class="isg-header__title">`, 검색 아이콘 버튼을 둔다. 헤더 제목은 h1 이 아니다. 화면의 h1 은 본문 머리(`title-2`)이고, 본문에 보이는 머리가 없는 첫 화면은 h1 을 `isg-sr` 로 둔다.
-  - 검색 아이콘을 누르면 검색 화면이 된다: `isg-header--search` 를 더하고 뒤로 버튼과 `SearchField`(`isg-search--onheader`)가 막대를 채운다. 입력 칸에 바로 포커스가 들어간다. 결과는 헤더 아래 전체 폭의 `SearchDropdown`(`isg-searchdrop--page`)이다. 뒤로를 누르면 앞 화면으로 돌아간다.
+  - 검색 아이콘을 누르면 검색 화면이 된다: `isg-header--search` 를 더하고 뒤로 버튼과 `SearchField`(`isg-search--onheader`)가 막대를 채운다. 입력 칸에 바로 포커스가 들어간다. 결과는 헤더 아래 전체 폭의 `SearchDropdown`(`isg-searchdrop--page`)이다. 뒤로를 누르면 앞 화면으로 돌아간다. 이때 막대는 56px 다(44px 검색 칸 위아래 6px. 48px 바에서는 2px 만 남았다).
 
 ## 모양
 

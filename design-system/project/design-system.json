@@ -67,7 +67,11 @@
     "tag-guide-player-2.webp",
     "tag-guide-club-1.webp",
     "tag-guide-club-2.webp",
-    "tag-guide-club-3.webp"
+    "tag-guide-club-3.webp",
+    "gus_pin.png",
+    "gus_sad_pin.png",
+    "gus_phew_pin.png",
+    "gus_facepalm_pin.png"
    ],
    "files": {
     "icon_class_artillery.svg": {
@@ -147,6 +151,30 @@
      "blob": "a438346f9869d9bf053040b8631218d0",
      "size": 10978,
      "type": "image/webp"
+    },
+    "gus_pin.png": {
+     "name": "gus_pin.png",
+     "blob": "43aef545062fd14551b942bb5c6b5a63",
+     "size": 13544,
+     "type": "image/png"
+    },
+    "gus_sad_pin.png": {
+     "name": "gus_sad_pin.png",
+     "blob": "03b1d5b96afefb2ee97d904a48a28c86",
+     "size": 19226,
+     "type": "image/png"
+    },
+    "gus_phew_pin.png": {
+     "name": "gus_phew_pin.png",
+     "blob": "e8f4ea425fb02c2bcdb537fa314dfd6b",
+     "size": 15245,
+     "type": "image/png"
+    },
+    "gus_facepalm_pin.png": {
+     "name": "gus_facepalm_pin.png",
+     "blob": "cd1442a136fac9b5fcc569082d65a0f2",
+     "size": 24893,
+     "type": "image/png"
     }
    }
   },
@@ -690,8 +718,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-06T05:30:02Z",
+  "at": "2026-12-06T14:34:05Z",
   "via": "Claude Code",
-  "note": "2단계 승인: EventCard 맵 이름을 띠 안 모드 이름 아래(isg-mode__sub)로, 맵 아래 이름 칸 삭제. 모드 띠 1024 미만 28px·그림 16px(--band-*). BrawlerHero 1024 미만은 색을 초상 창과 끝에만, 이름·역할은 카드 면 위. 앞 판: 카드 바탕·버피 그림·순위 배지"
+  "note": "승패 표시 row 확정(사람 결정): ResultBadge 를 면 없는 색 글자(승 up·패 down·순위 ink)와 행 면 isg-result-row[data-result](승 win-bg 10%·패 down 10%·순위 fill)로 바꿈. 쓰지 않는 토큰 win-ink·loss-bg·loss-ink·draw-line 삭제, 표지 결과 줄을 행 두 줄로"
  }
 }

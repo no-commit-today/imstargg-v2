@@ -1,0 +1,44 @@
+/* 최근 전투 요약: 승률 도넛 · 많이 쓴 브롤러 · 역할 막대(사람 지시 "단순히 그래프와 최근 브롤러, 역할을 나타내주는게 낫지 않을까?", 2026-12-06).
+   판마다 결과를 늘어놓는 띠를 대신한다. 카드(isg-card) 안에 둔다.
+   1024 미만: 도넛 | 역할 두 칸(많이 쓴 브롤러는 화면의 다른 자리가 맡는다). 1024 이상: 도넛 | 많이 쓴 브롤러 | 역할 */
+.isg-recent { display: grid; gap: var(--space-12); }
+.isg-recent__title { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-recent__title > strong { font-weight: 600; color: var(--ink); }
+.isg-recent__body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-24); }
+.isg-recent__group { display: grid; gap: var(--space-8); min-width: 0; }
+.isg-recent__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-3); }
+
+/* 승률 도넛: 원 두 개(승 호 win-bg, 패 호 down 을 옅게). 평면 색 두 가지, 가운데에 승률. 뜻은 role=img 의 이름이 전한다 */
+.isg-donut { display: grid; place-items: center; width: 64px; height: 64px; }
+.isg-donut > svg { grid-area: 1 / 1; width: 100%; height: 100%; transform: rotate(-90deg); }
+.isg-donut circle { fill: none; stroke-width: 4; }
+.isg-donut__loss { stroke: color-mix(in srgb, var(--down) 45%, var(--surface)); }
+.isg-donut__win { stroke: var(--win-bg); }
+.isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 많이 쓴 브롤러: 초상 24 · 이름 · 승률 · 승패 */
+.isg-recent__tops { display: grid; gap: var(--space-8); max-width: 320px; margin: 0; padding: 0; list-style: none; }
+.isg-recent__top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 64px; align-items: center; column-gap: var(--space-8); font-size: var(--fs-small); line-height: var(--lh-small); }
+.isg-recent__top > :nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.isg-recent__top > :nth-child(3) { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.isg-recent__top > :nth-child(4) { color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 역할 막대: 일곱 역할을 역할 칸(RoleFilter)의 차례로. 높이는 가장 많은 역할에 맞춘 비율이고, 숫자는 화면 밖 이름과 마우스 올림 이름에 둔다 */
+.isg-rolebars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.isg-rolebar { position: relative; display: grid; justify-items: center; row-gap: var(--space-6); } /* relative: 칸 안 isg-sr(절대 위치)이 옆으로 밀리는 상자 밖 문서 폭을 늘리지 않게 */
+.isg-rolebar__track { display: flex; align-items: flex-end; width: 12px; height: 40px; overflow: hidden; border-radius: var(--radius-pill); background: var(--fill); }
+.isg-rolebar__fill { width: 100%; border-radius: var(--radius-pill); background: var(--ink-3); }
+.isg-rolebar__icon { width: 16px; height: 16px; object-fit: contain; }
+
+@media (min-width: 1024px) {
+  .isg-recent:not([data-shape="mobile"]) .isg-recent__body { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-32); }
+  .isg-recent:not([data-shape="mobile"]) .isg-donut { width: 88px; height: 88px; }
+  .isg-recent:not([data-shape="mobile"]) .isg-donut__pct { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .isg-recent:not([data-shape="mobile"]) .isg-rolebars { grid-template-columns: repeat(7, 28px); column-gap: var(--space-6); }
+  .isg-recent:not([data-shape="mobile"]) .isg-rolebar__track { height: 56px; }
+}
+.isg-recent[data-shape="desktop"] .isg-recent__body { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-32); }
+.isg-recent[data-shape="desktop"] .isg-donut { width: 88px; height: 88px; }
+.isg-recent[data-shape="desktop"] .isg-donut__pct { font-size: var(--fs-body); line-height: var(--lh-body); }
+.isg-recent[data-shape="desktop"] .isg-rolebars { grid-template-columns: repeat(7, 28px); column-gap: var(--space-6); }
+.isg-recent[data-shape="desktop"] .isg-rolebar__track { height: 56px; }

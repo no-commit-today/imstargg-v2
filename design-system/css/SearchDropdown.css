@@ -32,7 +32,10 @@
 .isg-searchdrop__row:focus-visible { outline-offset: -2px; }
 .isg-searchdrop__main { display: grid; flex: 1 1 auto; min-width: 0; }
 .isg-searchdrop__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.isg-searchdrop__title mark { background: none; color: inherit; font-weight: 700; }
+/* 검색어 일치: 일치 글자만 ink · 굵게, 나머지 이름 글자는 ink-2(노란 바탕 없음). 검색 화면의 표 이름(DataTable)에도 같다.
+   표 이름은 이미 굵어 굵기만으로는 일치 부분이 보이지 않는다(외부 검토 2026-12-06) */
+:is(.isg-searchdrop__title, .isg-table__title):has(> mark) { color: var(--ink-2); }
+:is(.isg-searchdrop__title, .isg-table__title) > mark { background: none; color: var(--ink); font-weight: 700; }
 .isg-searchdrop__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
 .isg-searchdrop__end { display: flex; flex: none; align-items: center; gap: var(--space-8); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
 .isg-searchdrop__end .isg-icon { width: 16px; height: 16px; color: var(--ink-3); }

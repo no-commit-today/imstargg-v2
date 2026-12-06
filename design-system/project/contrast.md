@@ -37,8 +37,6 @@
 | `header-ink-2` | `header-bg` | 6.75 | 4.5 | 헤더 보조 글자 |
 | `header-ink-2` | `header-field` | 5.04 | 4.5 | 헤더 보조 글자 |
 | `p1-ink` | `p1-bg` | 15.95 | 4.5 | P1 핵심 숫자 (1024 미만 18px) |
-| `win-ink` | `win-bg` | 5.43 | 4.5 | 승 배지 |
-| `loss-ink` | `loss-bg` | 5.59 | 4.5 | 패 배지 |
 | `up` | `canvas` | 4.89 | 4.5 | 오름 글자 |
 | `up` | `surface` | 5.43 | 4.5 | 오름 글자 |
 | `up` | `fill` | 4.92 | 4.5 | 오름 글자 |
@@ -87,9 +85,7 @@
 | `focus-ring` | `fill-on-float` | 16.10 | 3 | 포커스 표시 |
 | `focus-ring-inverse` | `header-bg` | 17.75 | 3 | 헤더 띠 위 포커스 표시 |
 | `ink` | `surface` | 17.75 | 3 | 선택 채움과 면의 경계 |
-| `win-bg` | `surface` | 5.43 | 3 | 결과 띠 승 칸 |
-| `loss-ink` | `surface` | 6.57 | 3 | 결과 띠 패 칸 테두리 |
-| `draw-line` | `surface` | 3.46 | 3 | 무 점선 |
+| `win-bg` | `surface` | 5.43 | 3 | 최근 전투 요약 도넛의 승 호 |
 | `fill-on-canvas` | `canvas` | 1.11 | 1.08 | 바탕 위 컨트롤 채움이 바탕과 갈림 |
 | `fill` | `surface` | 1.10 | 1.08 | 면 안 컨트롤 채움이 면과 갈림 |
 
@@ -128,8 +124,6 @@
 | `header-ink-2` | `header-bg` | 6.70 | 4.5 | 헤더 보조 글자 |
 | `header-ink-2` | `header-field` | 5.18 | 4.5 | 헤더 보조 글자 |
 | `p1-ink` | `p1-bg` | 9.78 | 4.5 | P1 핵심 숫자 (1024 미만 18px) |
-| `win-ink` | `win-bg` | 6.30 | 4.5 | 승 배지 |
-| `loss-ink` | `loss-bg` | 7.70 | 4.5 | 패 배지 |
 | `up` | `canvas` | 6.30 | 4.5 | 오름 글자 |
 | `up` | `surface` | 5.71 | 4.5 | 오름 글자 |
 | `up` | `fill` | 4.88 | 4.5 | 오름 글자 |
@@ -178,8 +172,6 @@
 | `focus-ring` | `fill-on-float` | 13.72 | 3 | 포커스 표시 |
 | `focus-ring-inverse` | `header-bg` | 15.14 | 3 | 헤더 띠 위 포커스 표시 |
 | `ink` | `surface` | 13.72 | 3 | 선택 채움과 면의 경계 |
-| `win-bg` | `surface` | 5.71 | 3 | 결과 띠 승 칸 |
-| `loss-ink` | `surface` | 8.21 | 3 | 결과 띠 패 칸 테두리 |
-| `draw-line` | `surface` | 4.02 | 3 | 무 점선 |
+| `win-bg` | `surface` | 5.71 | 3 | 최근 전투 요약 도넛의 승 호 |
 | `fill-on-canvas` | `canvas` | 1.29 | 1.08 | 바탕 위 컨트롤 채움이 바탕과 갈림 |
 | `fill` | `surface` | 1.17 | 1.08 | 면 안 컨트롤 채움이 면과 갈림 |
