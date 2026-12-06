@@ -1413,6 +1413,9 @@ html {
    표 이름은 이미 굵어 굵기만으로는 일치 부분이 보이지 않는다(외부 검토 2026-12-06) */
 :is(.isg-searchdrop__title, .isg-table__title):has(> mark) { color: var(--ink-2); }
 :is(.isg-searchdrop__title, .isg-table__title) > mark { background: none; color: var(--ink); font-weight: 700; }
+/* 아래 줄(태그 · 랭크 · 멤버 수)이 맞을 때(#태그 검색의 클럽 행): 일치 글자만 ink · 굵게, 나머지는 ink-3 그대로.
+   표의 mark 는 .isg-table__sub-text 안에 있어 자손 선택자다 */
+:is(.isg-searchdrop__sub, .isg-table__sub) mark { background: none; color: var(--ink); font-weight: 700; }
 .isg-searchdrop__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
 .isg-searchdrop__end { display: flex; flex: none; align-items: center; gap: var(--space-8); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
 .isg-searchdrop__end .isg-icon { width: 16px; height: 16px; color: var(--ink-3); }

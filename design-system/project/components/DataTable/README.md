@@ -20,6 +20,7 @@
     - 브롤러 행의 작은 줄은 역할 아이콘 하나다: `<img class="isg-mark isg-table__role" src="역할 아이콘" alt="탱커" title="탱커">`. 그림은 Game 묶음의 `icon_class_*.svg` 이고 `isg-mark` 가 테마에 맞춰 칠한다. 역할 이름은 화면에 쓰지 않고 마우스를 올리면 보이는 이름과 접근 이름으로 둔다. 아이콘은 행 링크 위에 놓인다.
     - 브롤러가 아닌 행(클럽 등)의 작은 줄은 글자다.
     - 작은 줄에 숫자를 덧붙여야 하는 목록(클럽의 멤버 수 등)은 글자를 `.isg-table__sub-text`, 숫자를 `.isg-table__sub-num` 으로 나눈다(예: "#2YQ8L0CC" + "· 멤버 30/30"). 좁으면 글자만 말줄임하고 숫자는 남는다.
+    - 통합 검색에서 아래 줄의 태그가 맞으면 그 부분을 `.isg-table__sub-text` 안에서 `<mark>` 로 감싼다(`SearchDropdown` 의 일치 규칙과 같다).
     - 모바일에서만 보일 숫자는 `.isg-table__sub-num.isg-table__sub-mobile` 이다.
   - `<a class="isg-table__link" href aria-label="이름">`: 행 전체를 덮는 링크. 모든 폭에서 보인다.
 - 펼침 단추는 행의 마지막 칸 `<td class="isg-col-toggle"><button class="isg-table__toggle" type="button" aria-label="이름 더 보기" aria-expanded aria-controls>chevron-down</button></td>` 다. 펼치면 화살표가 위를 향한다.
