@@ -16,7 +16,7 @@
   - system — 공식 API의 점검 상태와 스펙 변화
   - news — 공식 블로그의 글과 그 변경 이력
   - patch — 운영자가 등록하는 패치일
-- 패키지: `brawlstars`(core-api의 domain·application, db-core), core-worker의 `domain`·`application`(renewal과 갱신 실행 제외), core-batch의 `job.brawlstars`·`job.statistics.playersync`·`domain.news`·`support.blog`, core-admin(operation 제외), `brawlstars-client`. 수집의 저장 코드와 수집 유형은 아직 `statistics` 이름의 패키지에 있다(db-core의 `statistics.battle`, core-api·db-core의 `statistics` 안의 수집 유형). core-api는 조회 모델, core-worker는 동기화 모델이다(이름이 같다)
+- 패키지: `brawlstars`(core-api의 domain·application, db-core), core-worker의 `domain`·`application`(renewal과 갱신 실행 제외), core-batch의 `job.brawlstars`·`job.statistics.playersync`·`domain.news`·`support.blog`, core-admin(operation 제외), `brawlstars-client`, db-core의 `statistics.battle`, core-api·db-core `statistics`의 수집 유형. core-api는 조회 모델, core-worker는 동기화 모델이다(이름이 같다)
 - 개념: 플레이어와 태그, 보유 브롤러, 전적(플레이어별 전투 기록), 수집 전투(여러 플레이어의 전투 기록에서 모아 한 번만 저장한 전투. 결과형·순위형. 전적과 다른 모델이다), 수집 대상 플레이어(전투 기록을 볼 수 없게 되면 수집에서 빠지고 되돌리지 않는다), 수집 유형(모드를 어떤 유형으로 모을지 정한 허용 목록), 전투 키, 클럽, 브롤러와 아이템, 이벤트(맵)·모드·로테이션, 경쟁전 시즌, 랭킹, API 점검, 패치일
 - 외부:
   - 브롤스타즈 공식 API — 플레이어·클럽·전투 기록·브롤러·이벤트 로테이션·랭킹을 받고, 점검 신호와 API 스펙을 본다
@@ -26,7 +26,7 @@
   - 게임에서 빠진 브롤러·아이템·이벤트는 지우지 않고 삭제 표시만 한다. 과거 전투를 보여 줘야 하기 때문이다.
   - 전적은 지우지 않고 보존하고, 같은 전투는 전투 키로 한 번만 저장한다.
   - 수집 필터를 통과한 전투만 수집 전투로 저장한다. 최근 7일, 친선전 제외, 최저 트로피(일반 1000, 경쟁전 신화 1), 수집 유형이 지정된 모드, 수집 유형에 맞는 팀 구성, 한 명이 브롤러 하나를 낸 전투가 조건이다.
-  - 같은 전투는 전투 키로 하나로 모은다. 순위형은 같은 로비의 관측끼리 모은다(시작일 앞의 원본은 같은 팀끼리). 봇 전투도 거르지 않고 저장한다.
+  - 순위형 수집 전투는 같은 로비의 관측끼리 모은다(시작일 앞의 원본은 같은 팀끼리). 봇 전투도 거르지 않고 저장한다.
   - 수집 전투는 45일 보관한다. 보관은 패치일 등록 기한(30일)보다 길어야 한다.
   - 공식 API에서 사라진 플레이어·클럽은 삭제 상태로 바꾸고 되돌리지 않는다.
   - 공식 API가 점검 중이면 점검으로 기록하고, 그동안 새로고침과 수집을 멈춘다.
@@ -44,14 +44,14 @@
   - 갱신 접수 창구는 하나다. 배치의 사전 갱신도 같은 창구로 요청한다.
   - 한 갱신은 한 워커만 실행한다.
   - 반영할 때 대상이 사라졌으면 '대상 없음'으로, 반영하지 못하면 '실패'로 끝내고 자동으로 다시 시도하지 않는다. 전투 기록만 볼 수 없으면 전투 0건으로 완료한다.
-  - 갱신이 완료된 뒤에 새 전적의 수집을 brawlstars에 맡긴다. 맡기지 못해도 갱신은 완료로 남는다.
+  - 갱신 뒤 전적 수집을 맡기지 못해도 갱신은 완료로 남는다.
 - 하지 않는 것: 플레이어·클럽 데이터 반영 (→ brawlstars), 플레이어 프로필 주기 새로고침 (→ brawlstars), 전투 수집 (→ brawlstars)
 
 ## statistics — 통계
 - 역할: brawlstars의 수집 전투와 전적·보유 브롤러로 브롤러·조합·카운터·아이템 보유의 승률·픽률·순위 통계를 정한 규칙대로 집계하고 제공한다.
-- 기능: 패치 기준 누적 집계(1인 승률·1인 순위·상대·2인·3인 조합), 아이템 보유 통계, 봇 전투 제외, 통계 조회, 플레이어 브롤러 통계
+- 기능: 패치 기준 누적 집계(1인 승률·1인 순위·상대·2인·3인 조합), 아이템 보유 통계, 통계 조회, 플레이어 브롤러 통계
 - 분류: core
-- 패키지: `statistics`(core-api의 domain·application, db-core, redis-core, core-batch의 domain·job), core-enum의 통계 규칙. 수집 쪽(db-core의 `statistics.battle`, 수집 유형, 수집 대상 플레이어를 찾는 잡)은 뺀다
+- 패키지: `statistics`(core-api의 domain·application, db-core, redis-core, core-batch의 domain·job. 수집 쪽 제외), core-enum의 통계 규칙
 - 개념: 티어 구간, 봇 전투, 패치, 티어 스코어(1인 통계에만 쓴다), 플레이어 브롤러 통계(한 플레이어의 전적으로 계산한다)
 - 규칙:
   - 봇 전투는 집계에서 뺀다.
@@ -74,7 +74,7 @@
 - 규칙:
   - 운영을 위해 다른 도메인을 읽기만 한다.
   - 게임 데이터의 변화는 알리기만 하고 고치지 않는다.
-  - 미등록 이벤트는 공식 API의 로테이션에 처음 나오면 알리고, 다음 날 아침에도 미등록이면 다시 알린다.
+  - 미등록 이벤트는 수집한 로테이션에 처음 나오면 알리고, 다음 날 아침에도 미등록이면 다시 알린다.
 
 ## 관계
 | 도메인 | 의존 대상 | 방식 | 설명 |
@@ -90,5 +90,5 @@
 - brawlstars가 statistics를 직접 부른다(전적 반영 뒤 통계 캐시 삭제). → renewal의 갱신 실행이 반영 뒤에 statistics에 맡긴다.
 - renewal의 갱신 실행이 공식 API를 직접 부르고 그 응답으로 상태를 정한다. → brawlstars에 반영을 맡기고 결과만 받는다.
 - operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → brawlstars가 받아 둔 게임의 브롤러·모드 목록을 읽는다.
-- 수집 전투·수집 대상 플레이어·수집 유형의 코드와 테이블이 statistics의 이름으로 남아 있다(`stats_*` 테이블, `statistics` 패키지). → 이름을 바꾼다.
+- 수집 전투·수집 대상 플레이어·수집 유형의 코드와 테이블이 statistics의 이름으로 남아 있다. → 이름을 바꾼다.
 - frontend의 브롤러 코드가 statistics의 타입을 가져다 쓴다. → 정하지 않음
