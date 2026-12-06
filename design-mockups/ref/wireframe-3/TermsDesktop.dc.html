@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이용약관 — 데스크탑</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF;color:#1A1C21;font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#1A1C21}a:hover{color:#4B515C}
+.num{font-variant-numeric:tabular-nums}
+.ph{background:#E7E9ED;border:1px dashed #A9AFBA;color:#4B515C;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px}
+.av{width:36px;height:36px;border-radius:8px;background:#E7E9ED;border:1px solid #C9CED6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B515C;flex:none}
+.av.sm{width:24px;height:24px;font-size:11px;border-radius:6px}
+.av.lg{width:64px;height:64px;font-size:20px;border-radius:12px}
+.card{background:#FFFFFF;border:1px solid #D6DAE0;border-radius:12px}
+.key{background:#FFF7D6;border:1px solid #E6C34F;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid #C9CED6;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;color:#1A1C21;text-decoration:none;white-space:nowrap}
+.chip.on{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.tier{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.t-S{background:#1A1C21;color:#FFFFFF}
+.t-A{background:#4B515C;color:#FFFFFF}
+.t-B{background:#A9AFBA;color:#1A1C21}
+.t-C{background:#E7E9ED;color:#1A1C21;border:1px solid #C9CED6}
+.t-D{background:#FFFFFF;color:#4B515C;border:1px dashed #A9AFBA}
+.ann{width:22px;height:22px;border-radius:50%;background:#2453D4;color:#FFFFFF;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:#E7E9ED;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:#4B515C;border-radius:3px}
+.bar>b{position:absolute;left:40%;top:0;bottom:0;width:2px;background:#1A1C21}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #C9CED6;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;color:#1A1C21;text-decoration:none}
+.btn.pri{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.lbl{font-size:12px;color:#656C79}
+.navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;color:#1A1C21;text-decoration:none;border-bottom:3px solid transparent}
+.navlink.on{border-bottom-color:#1A1C21}
+.th{font-size:12px;font-weight:600;color:#4B515C;background:none;border:0;padding:0;font-family:inherit;text-align:left;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.t-none{background:#FFFFFF;color:#656C79;border:1.5px solid #A9AFBA}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; min-height: 1300px">
+
+  <header style="border-bottom: 1px solid #D6DAE0; background: #FFFFFF">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="font-size: 20px; font-weight: 700; letter-spacing: 0.02em; text-decoration: none; display: flex; align-items: center; gap: 8px">
+        <span class="ph" style="width: 28px; height: 28px; border-radius: 6px; font-size: 10px">로고</span>
+        <span>IMSTARGG</span>
+      </a>
+      <nav aria-label="주 메뉴" style="display: flex; gap: 4px">
+        <a class="navlink" href="MetaDesktop.dc.html">브롤러</a>
+        <a class="navlink" href="MapsDesktop.dc.html">이벤트</a>
+        <a class="navlink" href="RankingDesktop.dc.html">랭킹</a>
+      </nav>
+      <div style="flex: 1"></div>
+      <form role="search" style="flex: 0 1 360px; min-width: 200px; display: flex">
+        <label for="gq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합 검색</label>
+        <input id="gq" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" style="width: 100%; min-height: 40px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 999px; font: inherit; font-size: 14px; background: #F4F5F7; color: #1A1C21">
+      </form>
+    </div>
+  </header>
+
+  <main style="width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">이용약관</h1>
+      <div style="display: flex; align-items: center; gap: 8px"><p class="lbl" style="margin: 0; font-size: 13px">최종 업데이트: 2026년 6월 17일</p><span class="ann">1</span></div>
+    </div>
+    <div style="display: grid; grid-template-columns: 200px minmax(0, 720px); gap: 48px; align-items: start">
+      <nav aria-label="목차" style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; flex-direction: column; border-left: 2px solid #E7E9ED">
+          <sc-for list="{{sections}}" as="s" hint-placeholder-count="7">
+            <a href="#{{s.id}}" style="display: flex; align-items: center; min-height: 36px; margin-left: -2px; padding-left: 12px; border-left: 2px solid {{s.bar}}; font-size: 13px; font-weight: {{s.fw}}; color: {{s.color}}; text-decoration: none">{{s.title}}</a>
+          </sc-for>
+        </div>
+        <span class="ann">2</span>
+      </nav>
+      <article style="display: flex; flex-direction: column; gap: 32px; min-width: 0">
+        <sc-for list="{{sections}}" as="s" hint-placeholder-count="7">
+          <section id="{{s.id}}" aria-labelledby="{{s.id}}-t" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <h2 id="{{s.id}}-t" style="margin: 0; font-size: 18px; font-weight: 700">{{s.title}}</h2>
+            </div>
+            <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{s.lines}}" as="l" hint-placeholder-count="3">
+                <span style="display: block; height: 10px; width: {{l.w}}; border-radius: 4px; background: #E7E9ED"></span>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </article>
+    </div>
+  </main>
+
+  <footer style="border-top: 1px solid #D6DAE0; background: #F4F5F7">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between">
+      <nav aria-label="하단 메뉴" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <a href="AboutDesktop.dc.html" style="font-size: 13px">소개</a>
+        <a href="TermsDesktop.dc.html" aria-current="page" style="font-size: 13px">이용약관</a>
+        <a href="#" style="font-size: 13px">개인정보처리방침</a>
+        <a href="#" style="font-size: 13px">의견 보내기</a>
+      </nav>
+      <p class="lbl" style="margin: 0; max-width: 560px">Supercell 팬 콘텐츠 정책 고지 문구 자리</p>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 본문은 자리표시 줄이다. 글은 develop 의 페이지를 그대로 쓴다. 섹션 제목만 develop 과 같다.
+    const s = (id, title, widths, ann, cur) => ({
+      id: id, title: title, lines: widths.map((w) => ({ w: w })), ann: ann, noAnn: !ann,
+      fw: cur ? '700' : '400', color: cur ? '#1A1C21' : '#4B515C', bar: cur ? '#1A1C21' : 'transparent'
+    });
+    return {
+      sections: [
+        s('s1', '서비스 소개', ['100%', '97%', '70%'], false, true),
+        s('s2', '서비스의 제공 및 변경', ['97%', '92%', '99%', '58%'], false, false),
+        s('s3', '데이터의 정확성과 면책', ['92%', '99%', '86%', '95%', '44%'], false, false),
+        s('s4', '저작권 및 팬 콘텐츠 정책', ['99%', '86%', '95%', '70%'], false, false),
+        s('s5', '금지 행위', ['86%', '95%', '100%', '97%', '58%'], false, false),
+        s('s6', '약관의 변경', ['95%', '100%', '44%'], false, false),
+        s('s7', '문의', ['100%', '70%'], false, false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
