@@ -148,11 +148,11 @@ core-enum 은 옮기지 않는다. 그래서 enum 을 import 하는 줄은 바�
   - implement 는 같은 도메인의 Service 를 부르지 않는다. implement 끼리는 부를 수 있다.
   - 진입 계층은 implement 를 부르지 않는다. 배치는 Service 가 없어 `job` 이 implement 를 직접 부른다.
   - application 과 implement 는 진입 계층을 참조하지 않는다.
-- **JPA, db-core, redis-core**: `api` 에서는 implement 만 import 한다. `admin`·`worker`·`batch` 는 JPA 와 db-core 를 `domain` 을 뺀 어디서나 쓸 수 있다. 지금 코드가 그렇고, superdomain 컨벤션도 관리자·워커·배치를 예외로 둔다. superdomain 컨벤션은 이 저장소가 쓰는 superdomain 플러그인의 Kotlin·Spring 코딩 컨벤션이고, 저장소 밖에 있다.
+- **JPA, db-core, redis-core**: `api` 에서는 implement 만 import 한다. `admin`·`worker`·`batch` 는 JPA 와 db-core 를 `domain` 을 뺀 어디서나 쓸 수 있다. redis-core 는 워커에서도 implement 만 import 한다(2026-12-06). 지금 코드가 그렇고, superdomain 컨벤션도 관리자·워커·배치를 예외로 둔다. superdomain 컨벤션은 이 저장소가 쓰는 superdomain 플러그인의 Kotlin·Spring 코딩 컨벤션이고, 저장소 밖에 있다.
 - **요청·응답 타입**: `controller` 의 하위 패키지에 둔다. application 과 implement 는 요청·응답 타입을 모른다.
 - **공식 API 클라이언트**: 워커의 Service 는 직접 부르지 않는다. implement 가 부른다(2026-12-06). 배치에서도 implement 가 부른다. 공식 API 를 부르는 brawlstars 의 태스크 5개가 implement 로 간다.
 - **배치의 `job` 과 implement**: `job` 은 Job 과 Step 을 조립하는 코드다(잡 구성, 태스크릿). 스텝이 실행하는 코드(태스크, Reader, Writer)는 implement 다(2026-12-06). 지금 `job` 패키지의 55개 가운데 도메인의 잡 구성 17개와 태스크릿 1개가 `job` 에 남고, 헬스 체크 잡 구성 1개는 `batch.config` 로 간다(§2.3). 태스크 15개·Writer 5개·Reader 4개가 implement 로 간다. 그 밖의 12개는 파일별 대응표에서 가른다(`54831a97`).
-- 도메인과 계층은 필요한 것만 만든다. 계층을 인터페이스로 나누지 않고 구체 클래스를 쓴다. 인터페이스는 같은 호출에 다른 구현을 실제로 넣는 곳에만 둔다(테스트에서 대역으로 바꾸는 외부 시스템, 구현이 여럿인 전략).
+- 도메인과 계층은 필요한 것만 만든다. 계층을 인터페이스로 나누지 않고 구체 클래스를 쓴다. 인터페이스는 같은 호출에 다른 구현을 실제로 넣는 곳에만 둔다(테스트에서 대역으로 바꾸는 외부 시스템, 구현이 여럿인 전략). 값의 종류를 닫힌 집합으로 나누는 `sealed interface` 는 여기에 들지 않는다.
 
 core-api 는 지금 코드가 이미 이 모양이다. Service 15개 가운데 db-core 나 JPA 를 import 하는 것이 없고, Service 가 다른 Service 를 부르는 곳도 없다.
 
@@ -163,7 +163,7 @@ core-api 는 지금 코드가 이미 이 모양이다. Service 15개 가운데 d
 ### 4.1 규칙
 
 1. **순수 도메인 객체는 그것을 쓰는 앱의 `{앱}.{d}.domain` 에 둔다.** 값 타입, 모델, 정책·계산이 해당한다.
-2. **`domain` 패키지는 순수 Kotlin 이다.** 표준 라이브러리, core-enum, `support:datetime`(§4.3), 같은 앱의 `domain` 패키지만 import 한다. 다른 도메인의 `domain` 은 관계 표의 방향 안에서만 쓴다(§5.2).
+2. **`domain` 패키지는 순수 Kotlin 이다.** Kotlin 과 JDK 의 표준 라이브러리, core-enum, `support:datetime`(§4.3), 같은 앱의 `domain` 패키지만 import 한다. 다른 도메인의 `domain` 은 관계 표의 방향 안에서만 쓴다(§5.2).
 3. **엔티티나 외부 API 응답을 직접 다루는 코드는 그 앱의 `implement` 에 둔다.** 파일을 가르는 기준은 §4.2 에 있다.
 4. **앱 사이에 함께 쓰는 것은 core-enum 뿐이다.** 같은 개념이 두 앱에 필요하면 앱마다 따로 둔다. core-api 의 `Player` 는 조회 모델이고 core-worker 의 `Player` 는 동기화 모델이다. 이름이 같고 패키지로 가른다. 어느 도메인에도 속하지 않는 한국 날짜 파일은 여기에 들지 않고 `support:datetime` 에 둔다(§4.3).
 5. **어느 도메인에도 속하지 않는 순수 타입은 그 앱의 `support` 에 둔다.**
@@ -341,9 +341,9 @@ front 는 지금 두지 않는다. 앱 화면을 설계할 때 정한다(2026-12
 | 검사 | 내용 |
 |---|---|
 | 앱 이름 다음 자리 | 도메인 이름, `support`, `config` 만 온다 |
-| `domain` 의 순수성 | `domain` 패키지는 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 패키지만 import 한다 |
-| JPA 의 자리 | `api` 에서 JPA, db-core, redis-core 는 implement 만 import 한다 |
-| 계층 방향 | Service 는 다른 Service 를, implement 는 같은 도메인의 Service 를, 진입 계층은 implement 를 import 하지 않는다(배치의 `job` 은 뺀다). application 과 implement 는 진입 계층(`controller`, `consumer`, `schedule`, `job`)을 import 하지 않는다 |
+| `domain` 의 순수성 | `domain` 패키지는 Kotlin 과 JDK 의 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 패키지만 import 한다 |
+| JPA 의 자리 | `api` 에서 JPA, db-core, redis-core 는 implement 만 import 한다. 워커에서 redis-core 는 implement 만 import 한다 |
+| 계층 방향 | Service 는 다른 Service 를, implement 는 같은 도메인의 Service 를, 진입 계층은 implement 를 import 하지 않는다(배치의 `job` 은 뺀다). application 과 implement 는 진입 계층(`controller`, `consumer`, `schedule`, `job`)을 import 하지 않는다. Service 는 `{앱}.{도메인}.application` 패키지의 클래스로 판정한다. 이름이나 `@Service` 로 판정하지 않는다. 다른 Service 를 쓰는지는 import 가 아니라 주입받는 타입으로 본다. 같은 패키지의 Service 는 import 없이 쓸 수 있다 |
 | 다른 도메인의 Service | 다른 도메인의 `application` 은 implement 와 여러 도메인을 합치는 진입 계층에서만, 관계 표에 '동기 호출'이 있는 방향으로만 import 한다 |
 | 데이터의 주인 | `{d}` 의 코드는 db-core·redis-core 의 `{d}` 패키지와, 관계 표에 '데이터 읽기'가 있는 도메인의 패키지만 import 한다 |
 | 응답 타입 | 다른 도메인의 `controller` 는 여러 도메인을 합치는 진입 계층만, 응답 타입에 한해 import 한다 |
@@ -593,6 +593,7 @@ front 를 둘 때의 모양에 대해 버린 것은 다음과 같다(§6).
 - **구조를 다시 검토하고 이 문서의 구조를 유지한다**(§2.1, §3, §13, 2026-12-06). 수집 대상 플레이어에 전체 플레이어 데이터를 압축해 두는 계획에서 배치는 등록만 하고, 받아서 채우는 것은 워커다. 같은 일을 두 실행 단위가 하지 않는다.
 - **알려진 위반은 끝에 모두 푼다**(§9.2, 2026-12-06). 이동 때 고정하고 이어서 풀며, 고정 목록이 비면 끝난다. 고정하는 구간을 없애려고 먼저 풀고 옮기는 순서는 고르지 않았다.
 - **수집 대상 플레이어 잡이 statistics 의 전투 조립기와 전투 모델을 쓰는 것은 해소의 다섯째 항목으로 푼다**(§7, §9.2, 2026-12-06). 수집 쪽이 태그를 직접 읽고, 조립기와 모델은 statistics 에 남긴다. 작은 것에 넣는 안은 고르지 않았다. 외부 검토 둘이 따로 찾은 것이다.
+- **워커에서도 redis-core 는 implement 만 import 한다**(§3, §8.2, 2026-12-06). 워커에서 redis-core 를 쓰는 파일은 1개이고 implement 로 갈 컴포넌트다(`54831a97`). 같은 날 검사의 기준 셋도 다듬었다. Service 는 `application` 패키지의 클래스로 판정하고, Service 끼리의 호출은 주입받는 타입으로 보며, `domain` 은 Kotlin 과 JDK 의 표준 라이브러리를 쓸 수 있다. 값의 종류를 나누는 `sealed interface` 는 인터페이스를 두는 곳의 규칙에 들지 않는다.
 
 ### 14.2 이 문서를 쓰며 정한 것
 
