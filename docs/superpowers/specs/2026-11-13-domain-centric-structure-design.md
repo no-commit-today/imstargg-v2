@@ -2,7 +2,7 @@
 
 - 작성일: 2026-11-13. 2026-12-03 에 이 설계가 지금 필요한지를 다시 검토했고, 그날 정한 것에 맞춰 본문을 다시 썼다. 그 전의 판은 git 이력에 있다(마지막 커밋 `b1fcc91b`)
 - 대상: `imstargg-backend` 의 패키지·계층 구조와 그것을 지키는 규칙
-- 상태: 목표 구조다. 구현 전이고 설계 검토 중이다. 지금 따를 규칙은 `imstargg-backend/AGENTS.md` 에 있고, 이 문서의 규칙은 단계가 병합될 때 그 문서로 들어간다(§10). 확인받은 것, 이 문서를 쓰며 정한 것, 정하지 않은 것은 §14 에 있다
+- 상태: 목표 구조다. 2026-12-07 에 설계를 승인받았고 구현 전이다. 지금 따를 규칙은 `imstargg-backend/AGENTS.md` 에 있고, 이 문서의 규칙은 단계가 병합될 때 그 문서로 들어간다(§10). 확인받은 것, 이 문서를 쓰며 정한 것, 정하지 않은 것은 §14 에 있다
 - 기준 커밋: develop `54831a97`(2026-12-03). 숫자 옆에 커밋을 적은 것은 그 커밋에서 센 것이고, 날짜만 적은 것은 그날의 develop 에서 센 것이다. 모두 이동 단계 문서에서 다시 센다
 - 본보기: noguesstoday 의 `noguesstoday-backend/docs/architecture.md`. 다른 점은 §11 에 모았다
 - 관련: `docs/superdomain/DOMAIN.md`, `imstargg-backend/AGENTS.md`. [core-domain 모듈 문서](2026-11-13-core-domain-module-design.md)는 하지 않기로 한 옛 1단계다
