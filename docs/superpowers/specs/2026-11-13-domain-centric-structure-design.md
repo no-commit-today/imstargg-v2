@@ -72,7 +72,6 @@ com.imstargg
 ├── admin                                                 core-admin
 │   ├── brawlstars.{controller, application, implement, domain}
 │   ├── …
-│   ├── support
 │   └── config
 ├── worker                                                core-worker
 │   ├── brawlstars.{schedule, application, implement, domain}   consumer 는 renewal 에 있다
@@ -96,7 +95,7 @@ com.imstargg
 
 | 패키지 | 내용 | 지금 있는 것 |
 |---|---|---|
-| `{앱}.support` | 그 앱의 여러 도메인이 함께 쓰는 코드 | api: 목록·페이지 응답 봉투, 오류 어휘(`CoreException` 등), 페이지 값 타입 3개(`OffsetLimit`, `Page`, `Slice`)와 그 변환, 캐시 이름. batch: 알림 발송, 잡 파라미터, QueryDSL·트랜잭션 보조. admin: 이미지 저장, 멀티파트 변환 |
+| `{앱}.support` | 그 앱의 여러 도메인이 함께 쓰는 코드 | api: 목록·페이지 응답 봉투, 오류 어휘(`CoreException` 등), 페이지 값 타입 3개(`OffsetLimit`, `Page`, `Slice`)와 그 변환, 캐시 이름. batch: 알림 발송, 잡 파라미터, QueryDSL·트랜잭션 보조. 관리자에는 지금 여기에 둘 것이 없다 |
 | `{앱}.config` | 앱을 구성하는 코드 | 설정 클래스, 예외 처리기, 헬스 체크 |
 
 - `support` 는 도메인을 import 하지 않는다.
@@ -124,7 +123,7 @@ com.imstargg
 | core-worker `domain` | 4 | 순수한 1개는 `worker.{d}.domain`, 3개는 `worker.{d}.implement`(§4.2) |
 | core-batch `job`·`support` | 80 | `batch.{d}.{job,implement}`, `batch.support`, `batch.config`(헬스 체크 잡 구성 1개) |
 | core-batch `domain` | 43 | 순수한 것은 `batch.{d}.domain`, 나머지는 `batch.{d}.implement`(§4.2) |
-| core-admin `controller`·`request`·`response`·`application` | 73 | `admin.{d}.{controller,application,implement,domain}`, `admin.support` |
+| core-admin `controller`·`request`·`response`·`application` | 73 | `admin.{d}.{controller,application,implement,domain}` |
 | core-worker·core-batch·core-admin 의 `config` | 12 | `{앱}.config`. 도메인 코드가 import 하는 설정 값은 주인 도메인이나 `{앱}.support` |
 
 지금 패키지만으로 도메인을 알 수 없는 파일이 83개 있다(관리자 50, worker 23, 배치 10. 2026-12-03, `0a665686`). 컨트롤러·응답·관리자 루트·배치 `support`·worker 의 하위 패키지처럼 파일마다 도메인을 정해야 하는 것이다. api 의 컨트롤러 10개와 응답 39개도 패키지에 도메인이 없어 파일마다 정해야 하는데, 이 83개에는 들어 있지 않다(`54831a97`). 이동 단계 문서의 대응표에서 정한다.
@@ -138,7 +137,7 @@ core-enum 은 옮기지 않는다. 그래서 enum 을 import 하는 줄은 바�
 | `api` | `controller` | Service | Repository, 캐시 래퍼, 엔티티 변환, 메시지 발행, 다른 도메인의 Service 호출 | 조회 모델, 통계 계산 |
 | `worker` | `consumer`, `schedule` | Service | 반영·실행 컴포넌트, 엔티티 위에 만든 작업 모델, 외부 API 호출 | 순수한 작업 모델 |
 | `batch` | `job` | 지금은 없다 | 스텝이 실행하는 코드(태스크, Reader, Writer), 엔티티를 만드는 집계 보조, 알림 메시지, 외부 라이브러리로 읽는 코드 | 집계·판정 로직 |
-| `admin` | `controller` | Service | 전용 Repository, 읽기 컴포넌트, 엔티티에 기대는 보조, 한 도메인만 쓰는 설정 값 | 순수한 조회 모델 |
+| `admin` | `controller` | Service | 전용 Repository, 읽기 컴포넌트, 엔티티에 기대는 보조, 한 도메인만 쓰는 설정 값, 이미지 저장 | 순수한 조회 모델, 이미지 입력 값 |
 
 - **application**: Service 가 있는 자리다. 유스케이스의 흐름을 적는다.
 - **implement**: 외부 요소와 닿는 컴포넌트의 자리다. DB, 캐시, 큐, 외부 API, 다른 도메인이 외부 요소다.
@@ -156,7 +155,7 @@ core-enum 은 옮기지 않는다. 그래서 enum 을 import 하는 줄은 바�
 
 core-api 는 지금 코드가 이미 이 모양이다. Service 15개 가운데 db-core 나 JPA 를 import 하는 것이 없고, Service 가 다른 Service 를 부르는 곳도 없다.
 
-관리자에도 `implement` 와 `domain` 을 둔다(2026-12-06). 관리자의 Service 는 db-core 의 저장소를 직접 쓴다. `application` 패키지의 21개 가운데 업무 Service 가 12개, Service 가 아닌 파일이 7개, 이미지 저장 인터페이스와 그 S3 구현이 2개다(`54831a97`). 뒤의 둘은 이름이 Service 로 끝나지만 업무 Service 가 아니다. 이 둘의 자리는 정하지 않았다(§14.3). Service 가 아닌 7개 가운데 이미지 저장 보조 2개는 `admin.support` 로 간다(§2.3). 전용 Repository 2개, 이미지 대상을 읽는 컴포넌트 1개, 엔티티를 이름 표로 바꾸는 보조 함수 1개는 `implement` 로, 순수한 조회 모델 1개는 `domain` 으로 간다. `config` 에 있는 한 도메인 전용 설정 값(CloudFront 설정)도 그 도메인의 `implement` 로 간다. Service 가 아닌 것은 `implement`, 순수하면 `domain` 이라는 api·워커와 같은 규칙이다.
+관리자에도 `implement` 와 `domain` 을 둔다(2026-12-06). 관리자의 Service 는 db-core 의 저장소를 직접 쓴다. `application` 패키지의 21개 가운데 업무 Service 가 12개, Service 가 아닌 파일이 7개, 이미지 저장 인터페이스와 그 S3 구현이 2개다(`54831a97`). 뒤의 둘은 이름이 Service 로 끝나지만 업무 Service 가 아니다. 이미지 저장에 걸린 파일은 brawlstars 로 간다(2026-12-06). 쓰는 곳이 brawlstars 의 Service 넷과 그 컨트롤러뿐이고, 같은 Service 들이 쓰는 CloudFront 설정과 같은 규칙이다. 이미지 저장 인터페이스와 S3 구현, 커밋 뒤에 지우는 저장 보조는 `implement` 로, Service 가 받는 이미지 입력 값은 `domain` 으로, 컨트롤러 쪽의 멀티파트 변환은 `controller` 로 간다. Service 가 아닌 나머지 5개 가운데 전용 Repository 2개, 이미지 대상을 읽는 컴포넌트 1개, 엔티티를 이름 표로 바꾸는 보조 함수 1개는 `implement` 로, 순수한 조회 모델 1개는 `domain` 으로 간다. `config` 에 있는 한 도메인 전용 설정 값(CloudFront 설정)도 그 도메인의 `implement` 로 간다. Service 가 아닌 것은 `implement`, 순수하면 `domain` 이라는 api·워커와 같은 규칙이다.
 
 ## 4. 도메인 객체의 자리
 
@@ -594,6 +593,7 @@ front 를 둘 때의 모양에 대해 버린 것은 다음과 같다(§6).
 - **알려진 위반은 끝에 모두 푼다**(§9.2, 2026-12-06). 이동 때 고정하고 이어서 풀며, 고정 목록이 비면 끝난다. 고정하는 구간을 없애려고 먼저 풀고 옮기는 순서는 고르지 않았다.
 - **수집 대상 플레이어 잡이 statistics 의 전투 조립기와 전투 모델을 쓰는 것은 해소의 다섯째 항목으로 푼다**(§7, §9.2, 2026-12-06). 수집 쪽이 태그를 직접 읽고, 조립기와 모델은 statistics 에 남긴다. 작은 것에 넣는 안은 고르지 않았다. 외부 검토 둘이 따로 찾은 것이다.
 - **워커에서도 redis-core 는 implement 만 import 한다**(§3, §8.2, 2026-12-06). 워커에서 redis-core 를 쓰는 파일은 1개이고 implement 로 갈 컴포넌트다(`54831a97`). 같은 날 검사의 기준 셋도 다듬었다. Service 는 `application` 패키지의 클래스로 판정하고, Service 끼리의 호출은 주입받는 타입으로 보며, `domain` 은 Kotlin 과 JDK 의 표준 라이브러리를 쓸 수 있다. 값의 종류를 나누는 `sealed interface` 는 인터페이스를 두는 곳의 규칙에 들지 않는다.
+- **관리자의 이미지 저장은 brawlstars 로 보낸다**(§3, 2026-12-06). 인터페이스와 S3 구현, 저장 보조는 `implement`, 이미지 입력 값은 `domain`, 멀티파트 변환은 `controller` 다. 쓰는 곳이 brawlstars 뿐이고, 한 도메인만 쓰는 것은 그 도메인으로 보낸다는 규칙을 CloudFront 설정과 같게 적용했다. `admin.support` 에 두는 안은 고르지 않았다. 외부 검토 둘이 갈린 것이다.
 
 ### 14.2 이 문서를 쓰며 정한 것
 
@@ -614,7 +614,6 @@ front 를 둘 때의 모양에 대해 버린 것은 다음과 같다(§6).
 1. **전투 통계의 이름에서 patch 를 빼는가**(2026-11-30 에 나온 질문): 배치의 `job.statistics.patch`·`domain.statistics.patch` 패키지, 그 안의 클래스 이름, 잡 이름에 붙은 Patch 다. 테이블·엔티티·통계 유형 enum 에는 이미 없다. 빼기로 하면 package·import 줄만 바꾸는 변경이 아니라서 이동 단계에 싣지 않고 그 앞의 준비 변경으로 한다.
 2. **문자열 SQL 의 파일 목록이 쓰는 대상의 변화를 막지 못하는 한계를 메우는 방법**(§8.4, 2026-12-06).
 3. **수집 쪽의 영문 이름과, 테이블 이름을 바꾸는 때**(§9, §9.2, 2026-12-06): 영문 이름은 클래스, db-core 의 패키지, 테이블 6개(수집 전투 둘과 그 팀원 행 둘, 수집 대상 플레이어, 수집 유형)에 쓴다(`54831a97`). 개념의 이름과 코드 이름을 바꾸는 때는 정했다(§14.1).
-4. **관리자의 이미지 저장 인터페이스와 S3 구현의 자리**(§3, 2026-12-06): `admin.support` 와 brawlstars 의 `implement` 가운데 정한다. 지금 이 둘을 쓰는 것은 brawlstars 의 Service 넷뿐이다(`54831a97`). 업무 Service 를 무엇으로 판정하는지도 함께 정한다.
 
 ### 14.4 front 를 둘 때 정할 것
 
