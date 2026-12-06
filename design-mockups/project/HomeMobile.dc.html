@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홈 — 모바일</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="l-page" data-theme="{{theme}}">
+  <section aria-labelledby="home-title" style="background: var(--header-bg); padding-top: var(--space-48); padding-bottom: var(--space-48)">
+    <div class="l-main-mobile" style="display: flex; justify-content: center">
+      <img src="/_blob/dfc52c5ddc83cc826541d6cc88afd2a1" alt="ImStarGG" style="display: block; height: 40px; width: auto">
+    </div>
+    <h1 id="home-title" class="isg-sr">브롤스타즈 전적 · 브롤러 통계</h1>
+  </section>
+  <main class="l-main-mobile l-stack-4" style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-48)">
+    <form class="l-row-8" role="search" action="SearchMobile.dc.html" style="width: 100%; flex-wrap: nowrap">
+      <label class="isg-search" style="flex: 1; min-width: 0">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        <input class="isg-search__input" type="search" name="q" placeholder="#태그 또는 이름" aria-label="통합 검색">
+        <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </label>
+      <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+    </form>
+    <button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog" style="align-self: flex-start; margin-left: calc(-1 * var(--space-12))"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>태그 찾는 법</button>
+  </main>
+  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>
+  <dc-import name="TabBarMobile" current="home" hint-size="100%,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

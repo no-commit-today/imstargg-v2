@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>모바일 상단 바</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<sc-if value="{{isRoot}}" hint-placeholder-val="{{true}}">
+  <header class="isg-header" data-shape="mobile" style="font-family: var(--font-sans)">
+    <div class="isg-header__bar isg-header__mobile">
+      <a class="isg-header__logo" href="HomeMobile.dc.html"><img src="/_blob/dfc52c5ddc83cc826541d6cc88afd2a1" alt="ImStarGG"></a>
+      <span class="isg-header__spacer"></span>
+      <a class="isg-btn isg-btn--icon" href="SearchMobile.dc.html" aria-label="통합 검색"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a>
+    </div>
+  </header>
+</sc-if>
+<sc-if value="{{isSub}}" hint-placeholder-val="{{false}}">
+  <header class="isg-header isg-header--sub" data-shape="mobile" style="font-family: var(--font-sans)">
+    <div class="isg-header__bar isg-header__mobile">
+      <button class="isg-btn isg-btn--icon" type="button" aria-label="뒤로"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <p class="isg-header__title">{{title}}</p>
+      <a class="isg-btn isg-btn--icon" href="SearchMobile.dc.html" aria-label="통합 검색"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a>
+    </div>
+  </header>
+</sc-if>
+<!-- search: 통합 검색 결과 화면(3단계 Task 18). 뒤로 + 헤더 위 검색 칸(디자인 시스템 AppHeader 의 검색 화면).
+     뒤로는 들어온 화면으로 간다(브라우저 뒤로와 같다). 주소로 바로 들어와 앞 화면이 없을 때만 홈이다(점검 F15, 결정 기록 66장) -->
+<sc-if value="{{isSearch}}" hint-placeholder-val="{{false}}">
+  <header class="isg-header isg-header--search" data-shape="mobile" style="font-family: var(--font-sans)">
+    <div class="isg-header__bar isg-header__mobile">
+      <button class="isg-btn isg-btn--icon" type="button" aria-label="뒤로"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <label class="isg-search isg-search--onheader"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input class="isg-search__input" type="search" value="{{query}}" placeholder="#태그 또는 이름" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></label>
+    </div>
+  </header>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["root","sub","search"],"default":"root"},"title":{"editor":null,"default":""},"query":{"editor":null,"default":""},"$preview":{"width":390,"height":48}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'root';
+    return { isRoot: mode === 'root', isSub: mode === 'sub', isSearch: mode === 'search', title: this.props.title ?? '', query: this.props.query ?? '' };
+  }
+}
+</script>
+</body>
+</html>
