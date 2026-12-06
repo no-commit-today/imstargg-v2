@@ -91,4 +91,5 @@
 - renewal의 갱신 실행이 공식 API를 직접 부르고 그 응답으로 상태를 정한다. → brawlstars에 반영을 맡기고 결과만 받는다.
 - operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → brawlstars가 받아 둔 게임의 브롤러·모드 목록을 읽는다.
 - 수집 전투·수집 대상 플레이어·수집 유형의 코드와 테이블이 statistics의 이름으로 남아 있다. → 이름을 바꾼다.
+- brawlstars의 수집 대상 플레이어 등록이 statistics의 전투 모델을 가져다 쓴다. → 수집 전투에서 태그를 직접 읽는다.
 - frontend의 브롤러 코드가 statistics의 타입을 가져다 쓴다. → 정하지 않음
