@@ -9,7 +9,9 @@ import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerModeStat
 import com.imstargg.core.worker.domain.BattleTeamPlayerStats
+import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.statistics.StatsEventModeEntity
+import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
@@ -688,7 +690,7 @@ class StatsBattleAggregateApplierTest(
             val battles =
                 listOf(
                     createRankBattle("rank-battle-key-1", battleAt, "#SOLO1"),
-                    createRankBattle("rank-battle-key-2", battleAt, "#SOLO1"),
+                    createRankBattle("rank-battle-key-2", battleAt, "#T0P0", teams = createTeams(teamCount = 10, teamSize = 1)),
                     createResultBattle("result-battle-key-1", battleAt, "#A1"),
                     createResultBattle("result-battle-key-2", battleAt, "#A1"),
                     createResultBattle("result-battle-key-3", battleAt, "#A1"),
@@ -800,6 +802,65 @@ class StatsBattleAggregateApplierTest(
 
             assertThat(statsResultBattleRepository.findAll().map { it.battleKey }).containsExactly("normal-battle-key")
             assertThat(countRows(StatsBattleTeamPlayerTable.RESULT)).isEqualTo(6)
+        }
+    }
+
+    @Nested
+    inner class `apply 순위형 로비 키` {
+        private val startAt: Instant = StatsEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toInstant()
+
+        private fun applierAt(now: Instant) =
+            StatsBattleAggregateApplier(
+                Clock.fixed(now, KOREA_ZONE),
+                statsRankBattleRepository,
+                statsResultBattleRepository,
+                teamPlayerRepository,
+                statsEventModeSnapshot,
+            )
+
+        private fun trioAt(
+            battleKey: String,
+            battleAt: Instant,
+            collectorTag: String,
+            battleRank: Int,
+            teams: List<List<BattleTeamPlayer>>,
+        ) = createRankBattle(battleKey, battleAt, collectorTag, modeBrawlStarsId = 38L, teams = teams, battleRank = battleRank)
+
+        @Test
+        fun `시작일 0시의 같은 로비를 다른 팀의 수집자가 차례로 넘기면 로비 키로 한 줄만 저장한다`() {
+            val teams = createTeams(teamCount = 4, teamSize = 3)
+            val applier = applierAt(startAt.plus(Duration.ofHours(12)))
+
+            applier.apply(listOf(trioAt("team-key-0", startAt, "#T0P0", 1, teams)))
+            applier.apply(listOf(trioAt("team-key-1", startAt, "#T1P0", 2, teams)))
+
+            val saved = statsRankBattleRepository.findAll().single()
+            assertThat(saved.playerBrawlStarsTag).isEqualTo("#T0P0")
+            assertThat(saved.battleRank).isEqualTo(1)
+            assertThat(saved.battleKey).isEqualTo(BattleKeyEmbedded.create(startAt, teams.flatten().map { it.brawlStarsTag }).value)
+            assertThat(countRows(StatsBattleTeamPlayerTable.RANK)).isEqualTo(12)
+        }
+
+        @Test
+        fun `시작일 이후의 같은 로비가 한 묶음에 둘이면 한 줄만 저장한다`() {
+            val teams = createTeams(teamCount = 4, teamSize = 3)
+
+            applierAt(startAt.plus(Duration.ofHours(12)))
+                .apply(listOf(trioAt("team-key-0", startAt, "#T0P0", 1, teams), trioAt("team-key-1", startAt, "#T1P0", 2, teams)))
+
+            assertThat(statsRankBattleRepository.findAll().single().playerBrawlStarsTag).isEqualTo("#T0P0")
+        }
+
+        @Test
+        fun `시작일 0시 1초 전의 같은 로비는 팀 키로 팀마다 저장한다`() {
+            val teams = createTeams(teamCount = 4, teamSize = 3)
+            val battleAt = startAt.minusSeconds(1)
+            val applier = applierAt(startAt.plus(Duration.ofHours(12)))
+
+            applier.apply(listOf(trioAt("team-key-0", battleAt, "#T0P0", 1, teams)))
+            applier.apply(listOf(trioAt("team-key-1", battleAt, "#T1P0", 2, teams)))
+
+            assertThat(statsRankBattleRepository.findAll().map { it.battleKey }).containsExactlyInAnyOrder("team-key-0", "team-key-1")
         }
     }
 

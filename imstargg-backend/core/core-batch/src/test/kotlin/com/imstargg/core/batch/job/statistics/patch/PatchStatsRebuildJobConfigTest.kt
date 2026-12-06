@@ -25,6 +25,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRes
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkSpyBean
+import com.zaxxer.hikari.HikariDataSource
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -62,6 +63,7 @@ class PatchStatsRebuildJobConfigTest(
     private val jobOperator: JobOperator,
     @param:Qualifier(PatchStatsRebuildJobConfig.JOB_NAME) private val sut: Job,
     private val jdbcTemplate: JdbcTemplate,
+    private val dataSource: HikariDataSource,
     resultBattleJpaRepository: StatsResultBattleJpaRepository,
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
@@ -280,6 +282,40 @@ class PatchStatsRebuildJobConfigTest(
         assertNoStaging(patchId)
     }
 
+    /**
+     * 운영 DB 는 쉬는 세션을 `idle_session_timeout`(40분)에 끊고, 쌓기는 몇 시간 걸린다. 태스크가 쌓기 앞에서 잡은 연결을
+     * 쌓는 동안 쥐고 있으면 교체 앞의 체크포인트 읽기가 끊긴 연결에서 실패한다(2026-11-30 결과형, 1시간 16분).
+     * 쌓기를 마친 때(마지막 임시 저장 직후) 쉬는 세션을 끊어 흉내 낸다. 스텝 안에서만 생기는 일이라 잡 경로로 고정한다.
+     */
+    @Test
+    fun `쌓는 동안 쉬던 세션을 DB 가 끊어도 교체한다`() {
+        // given
+        val patchId = savePatch()
+        saveBattles()
+        regularTask().execute(aggregations.brawlerBattleResult)
+        breakStats(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        val battleIdCap = checkpointOf(StatsType.BRAWLER_BATTLE_RESULT, patchId).lastReadBattleId
+        var terminatedCount = 0
+        every { writer.add(any(), any(), any(), any()) } answers {
+            val rowCount = callOriginal()
+            if (StagingPatchId.isStaging(secondArg()) && thirdArg<StatsCheckpointUpdate>().lastReadBattleId == battleIdCap) {
+                terminateIdleSessions()
+                terminatedCount++
+            }
+            rowCount
+        }
+
+        // when
+        val execution = jobOperator.start(sut, jobParameters(statsType = "BRAWLER_BATTLE_RESULT"))
+
+        // then
+        assertThat(terminatedCount).isEqualTo(1)
+        assertThat(execution.allFailureExceptions).isEmpty()
+        assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+        assertRebuiltFromScratch(StatsType.BRAWLER_BATTLE_RESULT, patchId)
+        assertNoStaging(patchId)
+    }
+
     @Test
     fun `한 유형이 실패하면 잡이 실패하고 앞선 유형은 바뀐 채 남는다`() {
         // given
@@ -307,6 +343,22 @@ class PatchStatsRebuildJobConfigTest(
             .forEach { statsType ->
                 assertThat(versionOf(statsType, patchId)).`as`(statsType.name).isEqualTo(before.getValue(statsType).version)
             }
+    }
+
+    /**
+     * 운영 DB 의 `idle_session_timeout` 을 흉내 내, 문장을 실행하지 않는 다른 세션을 모두 끊는다.
+     * 풀에서 쉬는 연결은 운영에서 keepalive 가 살려 두고 꺼낼 때 확인하므로, 풀에서 내보내 새로 잡게 한다.
+     * 그러면 끊겨 남는 것은 풀 밖에서 누가 꺼내 쥔 채 쉬는 연결뿐이다.
+     * 끊을 세션은 풀을 비우기 전에 고른다. 비운 뒤에 고르면 풀이 곧바로 채운 새 연결까지 끊어, 꺼낼 때 확인을 건너뛰는 새 연결이 끊긴 채 나간다.
+     */
+    private fun terminateIdleSessions() {
+        val idleSessionIds =
+            jdbcTemplate.queryForList(
+                "select session_id from information_schema.sessions where session_id <> session_id() and executing_statement is null",
+                Int::class.java,
+            )
+        dataSource.hikariPoolMXBean.softEvictConnections()
+        idleSessionIds.forEach { jdbcTemplate.queryForObject("select abort_session(?)", Boolean::class.java, it) }
     }
 
     private fun jobParameters(statsType: String? = null): JobParameters =

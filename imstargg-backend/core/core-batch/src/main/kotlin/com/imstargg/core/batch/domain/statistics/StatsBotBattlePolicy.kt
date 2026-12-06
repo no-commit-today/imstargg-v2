@@ -37,9 +37,19 @@ import com.imstargg.core.enums.StatsEventModeType
  * - 원본 전투는 그대로 두고 집계 단계에서만 뺀다. 규칙이 추정이라 고친 뒤 다시 집계할 수 있어야 한다.
  * - 로비 단위로 맞추지 않는다. 같은 로비를 다른 수집자가 수집한 행은 경계에서 판정이 갈릴 수 있으나 행 기준 0.2 ~ 0.4% 다.
  *
+ * ## 기본 이름 판정
+ * [hasDefaultNamePlayer] 는 쇼다운 로비에 수집자가 아닌 슬롯 중 플레이어 이름이 [DEFAULT_PLAYER_NAME] 인 것이 있는지 본다. 봇 전투 제외 설계 결정 6 의
+ * "이름을 판정에 쓰지 않는다"를 시작일 이후의 쇼다운 순위 집계에 한해 바꾼다. 3대3 과 시작일 이전 집계는 그대로 이름을 쓰지 않는다.
+ *
  * 전체 설계와 측정은 `docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md` 에 있다.
  */
 object StatsBotBattlePolicy {
+    /**
+     * 봇의 기본 표기. 브롤러 이름이 아니라 플레이어 이름(`name`)이다. 대소문자와 공백을 구분한다.
+     * 2026년에 표기가 두 번 바뀌었으므로 3대3 판정에는 쓰지 않는다. 시작일 이후 쇼다운 순위 집계의 판정([hasDefaultNamePlayer])과 감시에 쓴다.
+     */
+    const val DEFAULT_PLAYER_NAME = "Brawler"
+
     /** 봇 슬롯의 트로피 상한(미만). 공식 규칙의 봇 매치 구간이다. */
     const val BOT_TROPHY_LIMIT = 2000
 
@@ -108,6 +118,15 @@ object StatsBotBattlePolicy {
                 }
             } ?: 0
         return clusteredTeams >= lobby.threshold
+    }
+
+    /**
+     * 쇼다운 로비에 수집자가 아닌 슬롯 중 이름이 [DEFAULT_PLAYER_NAME] 인 것이 있는지. 트로피는 보지 않는다.
+     * 적용 범위 밖이면 `false` 다.
+     */
+    fun hasDefaultNamePlayer(battle: StatsRankBattle): Boolean {
+        if (!appliesTo(battle)) return false
+        return battle.teams.flatten().any { it.brawlStarsTag != battle.playerBrawlStarsTag && it.name == DEFAULT_PLAYER_NAME }
     }
 
     private class ResultTeams(

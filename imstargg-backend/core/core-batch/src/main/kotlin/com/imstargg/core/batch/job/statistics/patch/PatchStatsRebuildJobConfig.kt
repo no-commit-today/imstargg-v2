@@ -4,7 +4,6 @@ import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
-import jakarta.persistence.EntityManager
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -19,6 +18,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.env.Environment
+import org.springframework.transaction.PlatformTransactionManager
 import java.time.LocalDate
 
 private val log = KotlinLogging.logger {}
@@ -38,7 +38,7 @@ private val log = KotlinLogging.logger {}
  * (규칙 버전으로 자동 실행하는 안은 고르지 않았다). 지금의 수동 배치처럼 운영 프로필로 잡 이름과 인자를 주고 돌린다.
  * 다섯 유형이면 몇 시간이 걸리고, 바꾸는 순간과 겹친 평소 잡의 실행이 한 번 실패할 수 있다.
  *
- * 집계 규칙을 바꾸는 배포의 순서:
+ * 집계 규칙을 바꾸는 배포의 순서(전투 날짜로 갈라 이미 쌓인 전투의 규칙을 바꾸지 않는 변경은 다시 채우지 않는다. 쇼다운 전 슬롯 집계가 그 경우다):
  * 1. 새 집계 코드를 담은 core-batch 를 배포한다. 수집 조건을 넓히는 변경이면 core-batch 가 core-worker 보다 먼저다.
  * 2. 곧바로 이 잡을 돌린다. 원본이 남은 패치마다, 다섯 유형 모두다. 1 과 2 사이에는 옛 규칙과 새 규칙의 줄이 섞여 있어,
  *    그 사이 패치가 등록되면 범위 맞추기의 빼기가 실패할 수 있다. 그래서 미루지 않는다.
@@ -54,9 +54,9 @@ private val log = KotlinLogging.logger {}
  * 선택 키 목록 밖의 키를 경고 로그로만 남기므로, 필수 키는 그것으로 보고 모르는 키는 따로 거절한다.
  * `run.id` 는 Spring Batch 의 실행 구분 키로, 같은 인자로 다시 돌릴 때 붙일 수 있게 받는다.
  *
- * 스텝에 트랜잭션 매니저를 넘기지 않는다. 쓰기는 [PatchStatsWriter] 가 저장마다 자기 트랜잭션을 연다.
- * 그래도 스텝 안에서는 영속성 컨텍스트가 스텝 내내 살아 있어, 체크포인트를 다시 읽을 때의 새 값은
- * [PatchStatsRebuildTask] 가 읽기 앞에서 영속성 컨텍스트를 비워 얻는다. 실패 알림은 `JobFailureAlertListener` 가 보낸다.
+ * 스텝에 트랜잭션 매니저를 넘기지 않는다. 넘기면 몇 시간 쌓는 동안 트랜잭션 하나가 연결을 쥔다. 쓰기는 [PatchStatsWriter] 가
+ * 저장마다, 패치·체크포인트 읽기는 [PatchStatsRebuildTask] 가 읽을 때마다 자기 트랜잭션을 열고 닫는다. 그래서 쌓는 동안 쉬며 쥐는 연결이
+ * 없어 운영 DB 의 `idle_session_timeout` 을 끄지 않고 돌린다. 실패 알림은 `JobFailureAlertListener` 가 보낸다.
  */
 @Configuration
 class PatchStatsRebuildJobConfig(
@@ -77,13 +77,13 @@ class PatchStatsRebuildJobConfig(
     fun patchStatsRebuildTask(
         patchJpaRepository: BrawlStarsPatchJpaRepository,
         checkpointJpaRepository: StatsCheckpointJpaRepository,
-        entityManager: EntityManager,
+        txManager: PlatformTransactionManager,
         writer: PatchStatsWriter,
     ): PatchStatsRebuildTask =
         PatchStatsRebuildTask(
             patchJpaRepository = patchJpaRepository,
             checkpointJpaRepository = checkpointJpaRepository,
-            entityManager = entityManager,
+            txManager = txManager,
             writer = writer,
             checkpointBattleCount = PatchStatsConstants.CHECKPOINT_BATTLE_COUNT,
             swapAttemptCountCap = PatchStatsConstants.SWAP_ATTEMPT_COUNT_CAP,

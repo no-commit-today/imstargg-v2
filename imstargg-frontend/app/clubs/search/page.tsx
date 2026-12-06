@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { clubApi } from "@/api/endpoints/club";
 import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
+import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { ClubSearchResults } from "@/components/shared/SearchResults";
 import { RenewalCard } from "@/components/shared/RenewalCard";
 import { buildMetadata } from "@/lib/seo";
@@ -40,7 +41,10 @@ export default async function Page({
           이름 또는 #태그로 검색하세요.
         </p>
       </div>
-      <ClubSearchInput defaultValue={q} />
+      <div className="space-y-2">
+        <ClubSearchInput defaultValue={q} />
+        <TagGuideDialog kind="club" />
+      </div>
       <div style={{ marginTop: 20 }}>
         {q && <ClubSearchResults query={q} initial={initial} />}
       </div>

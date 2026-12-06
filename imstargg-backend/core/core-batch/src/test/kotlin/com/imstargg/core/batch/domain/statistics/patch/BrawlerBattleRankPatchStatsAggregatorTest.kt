@@ -4,10 +4,13 @@ import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsRankBattle
+import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.OffsetDateTime
 
 class BrawlerBattleRankPatchStatsAggregatorTest {
@@ -108,6 +111,82 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
         assertThat(rows.map { it.keys[0] }).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS")
         rows.forEach { assertThat(it.counts).containsExactly(0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L) }
     }
+
+    @Test
+    fun `시작일 이후 봇이 없는 솔로 로비는 열 슬롯을 나열 순서대로 1위부터 10위에 한 번씩 센다`() {
+        assertThat(ranksOf(aggregate(soloAt(startAt)), "TROPHY_2000_PLUS"))
+            .isEqualTo((1..10).associate { it.toLong() to rankCounts(it) })
+    }
+
+    @Test
+    fun `시작일 이후 듀오 로비는 같은 팀의 두 슬롯을 같은 순위로 센다`() {
+        val battle = showdown(StatsEventModeType.DUO_SHOWDOWN, List(5) { listOf(2100, 2100) }, battleAt = startAt)
+
+        assertThat(ranksOf(aggregate(battle), "TROPHY_2000_PLUS"))
+            .isEqualTo((1..10).associate { it.toLong() to rankCounts((it + 1) / 2) })
+    }
+
+    @Test
+    fun `시작일 이후 한 로비의 슬롯은 각자의 트로피 구간에만 든다`() {
+        val counts = aggregate(soloAt(startAt, trophies = listOf(1999, 2000, 3000) + List(7) { 2100 }))
+        val tiersOf = { id: Long -> counts.filter { it.keys[2] == id }.map { it.keys[0] } }
+
+        assertThat(tiersOf(1L)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS")
+        assertThat(tiersOf(2L)).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS")
+        assertThat(tiersOf(3L)).containsExactlyInAnyOrder(
+            "TROPHY_1000_PLUS",
+            "TROPHY_1500_PLUS",
+            "TROPHY_2000_PLUS",
+            "TROPHY_2500_PLUS",
+            "TROPHY_3000_PLUS",
+        )
+    }
+
+    @Test
+    fun `시작일 이후 봇이 있거나 순위가 어긋나거나 범위 밖인 로비는 세지 않는다`() {
+        val botDuo =
+            showdown(
+                StatsEventModeType.DUO_SHOWDOWN,
+                listOf(listOf(1500, 2100), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
+                battleAt = startAt,
+            )
+
+        assertThat(aggregate(botDuo)).isEmpty()
+        assertThat(aggregate(soloAt(startAt, names = mapOf(5 to "Brawler")))).isEmpty()
+        assertThat(aggregate(soloAt(startAt, battleRank = 2))).isEmpty()
+        assertThat(aggregate(soloAt(startAt, type = BattleType.SOLO_RANKED.code))).isEmpty()
+    }
+
+    @Test
+    fun `시작일 0시 1초 전의 전투는 지금처럼 수집자 팀만 센다`() {
+        val counts = aggregate(soloAt(startAt.minusSeconds(1), names = mapOf(5 to "Brawler")))
+
+        assertThat(counts.map { it.keys[2] }).containsOnly(1L)
+    }
+
+    private val startAt: Instant = StatsEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toInstant()
+
+    private fun soloAt(
+        at: Instant,
+        trophies: List<Int> = List(10) { 2100 },
+        battleRank: Int = 1,
+        names: Map<Int, String> = emptyMap(),
+        type: String = BattleType.RANKED.code,
+    ) = showdown(
+        StatsEventModeType.SOLO_SHOWDOWN,
+        trophies.map { listOf(it) },
+        battleRank = battleRank,
+        battleAt = at,
+        playerNames = names,
+        type = type,
+    )
+
+    private fun ranksOf(
+        counts: List<PatchStatsCount>,
+        tier: String,
+    ) = counts.filter { it.keys[0] == tier }.associate { it.keys[2] to it.counts }
+
+    private fun rankCounts(rank: Int) = List(10) { if (it == rank - 1) 1L else 0L } + 1L
 
     private fun aggregate(battle: StatsRankBattle) =
         BrawlerBattleRankPatchStatsAggregator().also { it.aggregate(battle) }.toCounts().toList()

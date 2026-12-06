@@ -1,5 +1,9 @@
 package com.imstargg.core.admin.application
 
+import com.imstargg.core.enums.BrawlerRarity
+import com.imstargg.core.enums.BrawlerRole
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubMemberJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
@@ -20,6 +24,7 @@ import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Comp
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerRankingEntityFixture.Companion.aPlayerRankingEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerRankingItemEntityFixture.Companion.aPlayerRankingItemEntity
 import org.springframework.boot.test.context.TestComponent
+import java.time.Clock
 
 @TestComponent
 class ImageTargetFixture(
@@ -32,7 +37,19 @@ class ImageTargetFixture(
     private val brawlerRankingItemJpaRepository: BrawlerRankingItemJpaRepository,
     private val clubRankingJpaRepository: ClubRankingJpaRepository,
     private val clubRankingItemJpaRepository: ClubRankingItemJpaRepository,
+    private val brawlerJpaRepository: BrawlerJpaRepository,
 ) {
+    fun brawler(
+        brawlStarsId: Long,
+        deleted: Boolean = false,
+    ) {
+        val brawler = BrawlerEntity(brawlStarsId = brawlStarsId, rarity = BrawlerRarity.EPIC, role = BrawlerRole.ASSASSIN)
+        if (deleted) {
+            brawler.delete(Clock.systemUTC())
+        }
+        brawlerJpaRepository.save(brawler)
+    }
+
     fun player(iconId: Long) {
         playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#P$iconId").withIconBrawlStarsId(iconId).build())
     }

@@ -224,6 +224,26 @@ class ImageControllerTest
         }
 
         @Test
+        fun `브롤러 핀의 미등록 조회는 브롤러 전체를 대상으로 한다`() {
+            targets.brawler(16000000L)
+            targets.brawler(16000001L)
+            imageJpaRepository.save(
+                BrawlStarsImageEntity(BrawlStarsImageType.BRAWLER_PIN, 16000001L, "brawler/pin/16000001.webp"),
+            )
+
+            mockMvc
+                .get("/images/unregistered") { param("type", "BRAWLER_PIN") }
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.type") { value("BRAWLER_PIN") }
+                    jsonPath("$.targetCount") { value(2) }
+                    jsonPath("$.registeredCount") { value(1) }
+                    jsonPath("$.unregisteredBrawlStarsIds.length()") { value(1) }
+                    jsonPath("$.unregisteredBrawlStarsIds[0]") { value(16000000) }
+                }
+        }
+
+        @Test
         fun `미등록 조회를 받지 않는 유형은 400 이다`() {
             mockMvc
                 .get("/images/unregistered") { param("type", "GADGET") }

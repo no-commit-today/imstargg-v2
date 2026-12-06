@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { rankingApi } from "@/api/endpoints/ranking";
 import { CACHE_SECONDS } from "@/config/cache";
 import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
+import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { COUNTRY_LABELS, parseCountry } from "@/domain/ranking/country";
 import { toClubRanking } from "@/domain/ranking/mappers";
 import { buildMetadata } from "@/lib/seo";
@@ -43,7 +44,10 @@ export default async function Page({
         <h1 className="font-display text-3xl tracking-[0.02em]">클럽</h1>
         <p className="text-sm text-[#5C6271]">이름 또는 #태그로 검색하세요.</p>
       </header>
-      <ClubSearchInput />
+      <div className="space-y-2">
+        <ClubSearchInput />
+        <TagGuideDialog kind="club" />
+      </div>
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>

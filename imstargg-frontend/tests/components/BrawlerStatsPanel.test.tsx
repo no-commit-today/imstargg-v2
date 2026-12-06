@@ -68,7 +68,7 @@ function gate() {
   return { opened, open };
 }
 
-function useStatsHandlers(options: { status?: number; until?: Promise<void> } = {}) {
+function useStatsHandlers(options: { status?: number; until?: Promise<void>; empty?: boolean } = {}) {
   const record = async (url: string) => {
     const parsed = new URL(url);
     statsUrls.push(parsed);
@@ -79,6 +79,7 @@ function useStatsHandlers(options: { status?: number; until?: Promise<void> } = 
     http.get("*/v1/statistics/brawler/pair/result", async ({ request }) => {
       const url = await record(request.url);
       if (options.status) return new HttpResponse(null, { status: options.status });
+      if (options.empty) return HttpResponse.json({ content: [] });
       // MSW 는 raw DTO 를 반환해야 한다 — BrawlerResponse.name 은
       // string 이 아니라 MessagesResponse(Partial<Record<Language, string>>).
       return HttpResponse.json({
@@ -343,6 +344,31 @@ describe("BrawlerStatsPanel", () => {
     expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
     // 성공한 빈 응답(3인·상대)은 빈 표 문구를 그대로 보인다
     expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
+  });
+
+  it("통계가 다시 쌓이지 않은 구간은 줄 없는 응답이 와도 준비 안내 대신 빈 표 문구를 보인다", async () => {
+    const responses = gate();
+    useStatsHandlers({ empty: true, until: responses.opened });
+    renderPanel();
+    expect(await screen.findByText("쉘리")).toBeInTheDocument();
+    // 처음엔 3인·상대 표만 비어 있다
+    expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
+
+    await pickTier(/트로피 2,500\+/);
+
+    // 응답이 오기 전엔 앞 구간의 표가 남고, 준비 안내로 바뀌지 않는다
+    await waitForStatsRequests(3);
+    expect(screen.getByText("쉘리")).toBeInTheDocument();
+    expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(2);
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
+
+    responses.open();
+
+    await waitFor(() => expect(screen.getAllByText(EMPTY_TABLE_NOTICE)).toHaveLength(3));
+    expect(screen.queryByText("쉘리")).not.toBeInTheDocument();
+    expect(statsUrls.map(filterOf)).toEqual(Array(3).fill("TROPHY_2500_PLUS 2026-11-11"));
+    expect(screen.queryByText(PREPARING_NOTICE)).not.toBeInTheDocument();
+    expect(new URLSearchParams(window.location.search).get("tier")).toBe("TROPHY_2500_PLUS");
   });
 
   it("패치 목록이 비었으면 준비 안내를 보이고 통계를 요청하지 않는다", async () => {

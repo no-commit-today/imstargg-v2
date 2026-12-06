@@ -45,6 +45,7 @@
 | 기록 | history |  |  | 검색 기록(최근 검색과 즐겨찾기 묶음) |
 | 기본 | base |  |  | 버피가 적용되지 않은 아이템의 상태. 버피(buffy)와 짝이다. 기본 브롤러(starting brawler)와 구분한다 |
 | 기본 브롤러 | starting brawler |  |  | 희귀도 값 STARTING_BRAWLER. 화면은 '기본' |
+| 기본 이름 | default name |  |  | 봇 판정에 쓰는 플레이어 이름 Brawler(DEFAULT_PLAYER_NAME). 아이템의 기본(base)과 다르다 |
 | 기어 | gear |  |  | 브롤러 장착 아이템(희귀도 있음) |
 | 기준 | baseline |  |  | 비교·수축의 기준값(예: 기준 승률 0.5) |
 | 기타 | other |  |  | 어느 유형에도 속하지 않음 |
@@ -320,6 +321,7 @@
 | 픽 | pick |  |  | 선택됨(픽률 = 픽 + 비율) |
 | 필요 | required |  |  | 필요 조건(클럽 가입 필요 트로피) |
 | 필요 없음 | redundant |  |  | 규칙이 같은 값을 내어 없어도 되는 수동 값 |
+| 핀 | pin |  |  | 브롤러 얼굴 그림(게임의 이모트). 기본 핀은 스킨·감정 없는 것이다 |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
 | 합성 | compose |  |  | 테두리와 가운데 그림을 게임이 놓는 자리 그대로 겹쳐 한 장으로 그림 |
