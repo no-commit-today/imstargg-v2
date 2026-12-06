@@ -16,7 +16,5 @@
 .isg-result--win { background: var(--win-bg); color: var(--win-ink); }
 .isg-result--loss { background: var(--loss-bg); color: var(--loss-ink); }
 .isg-result--draw { border: 1px dashed var(--draw-line); color: var(--ink-2); }
-/* 순위형: 결과 수식어가 없으면 중립 테두리 */
+/* 순위형: 늘 중립 테두리 + 잉크 글자. 승리·패배 색을 입히지 않는다(승리/패배와 헷갈린다 — 사람 댓글 2026-12-06) */
 .isg-result--rank { min-width: 36px; border-color: var(--line-control); color: var(--ink); }
-.isg-result--rank.isg-result--win { border-color: transparent; color: var(--win-ink); }
-.isg-result--rank.isg-result--loss { border-color: transparent; color: var(--loss-ink); }

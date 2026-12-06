@@ -18,6 +18,7 @@ html, [data-shape="mobile"] {
   --card-head-h: 48px;
   --block-radius: var(--radius-16);
   --key-pad: var(--space-12);
+  --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 1024 미만은 작게(사람 댓글 2026-12-06) */
 }
 @media (min-width: 1024px) {
   html {
@@ -35,6 +36,7 @@ html, [data-shape="mobile"] {
     --card-head-h: 56px;
     --block-radius: var(--radius-12);
     --key-pad: var(--space-20);
+    --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
   }
 }
 [data-shape="desktop"] {
@@ -52,6 +54,7 @@ html, [data-shape="mobile"] {
   --card-head-h: 56px;
   --block-radius: var(--radius-12);
   --key-pad: var(--space-20);
+  --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
 }
 html, [data-shape] { font-size: var(--fs-body); line-height: var(--lh-body); }
 
@@ -104,8 +107,8 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 
 .isg-num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* 게임 결 글자: 게임 글꼴(--font-game) + 흰 채움 + 검은 외곽선 + 아래 그림자. 색 면 위의 이름 둘에만 쓴다:
-   브롤러 머리의 이름과 모드 띠의 모드 이름(2026-12-06 사람 결정). 쪽 제목·표·숫자·플레이어 이름에는 쓰지 않는다.
+/* 게임 결 글자: 게임 글꼴(--font-game) + 흰 채움 + 검은 외곽선 + 아래 그림자. 이름 둘에만 쓴다:
+   브롤러 머리의 이름(놓인 면과 상관없이, 카드 면 위여도)과 모드 띠의 모드 이름(2026-12-06 사람 결정·댓글). 쪽 제목·카드 제목·표·숫자·플레이어 이름에는 쓰지 않는다.
    외곽선은 글자 뒤에 칠해 바깥 절반만 보인다(paint-order). 굵기는 글자 크기에 비례하고, 작은 띠 글자는 2px·1px 로 둔다.
    말줄임 칸이 바깥 외곽선을 자르지 않게 외곽선 반 폭만큼 안쪽을 띄우고 같은 만큼 바깥으로 당긴다(글자 시작 선은 그대로) */
 .isg-hero__name, .isg-mode--band > span:first-of-type {

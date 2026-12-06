@@ -20,6 +20,7 @@ html, [data-shape="mobile"] {
   --card-head-h: 48px;
   --block-radius: var(--radius-16);
   --key-pad: var(--space-12);
+  --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 1024 미만은 작게(사람 댓글 2026-12-06) */
 }
 @media (min-width: 1024px) {
   html {
@@ -37,6 +38,7 @@ html, [data-shape="mobile"] {
     --card-head-h: 56px;
     --block-radius: var(--radius-12);
     --key-pad: var(--space-20);
+    --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
   }
 }
 [data-shape="desktop"] {
@@ -54,6 +56,7 @@ html, [data-shape="mobile"] {
   --card-head-h: 56px;
   --block-radius: var(--radius-12);
   --key-pad: var(--space-20);
+  --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
 }
 html, [data-shape] { font-size: var(--fs-body); line-height: var(--lh-body); }
 
@@ -106,8 +109,8 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 
 .isg-num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* 게임 결 글자: 게임 글꼴(--font-game) + 흰 채움 + 검은 외곽선 + 아래 그림자. 색 면 위의 이름 둘에만 쓴다:
-   브롤러 머리의 이름과 모드 띠의 모드 이름(2026-12-06 사람 결정). 쪽 제목·표·숫자·플레이어 이름에는 쓰지 않는다.
+/* 게임 결 글자: 게임 글꼴(--font-game) + 흰 채움 + 검은 외곽선 + 아래 그림자. 이름 둘에만 쓴다:
+   브롤러 머리의 이름(놓인 면과 상관없이, 카드 면 위여도)과 모드 띠의 모드 이름(2026-12-06 사람 결정·댓글). 쪽 제목·카드 제목·표·숫자·플레이어 이름에는 쓰지 않는다.
    외곽선은 글자 뒤에 칠해 바깥 절반만 보인다(paint-order). 굵기는 글자 크기에 비례하고, 작은 띠 글자는 2px·1px 로 둔다.
    말줄임 칸이 바깥 외곽선을 자르지 않게 외곽선 반 폭만큼 안쪽을 띄우고 같은 만큼 바깥으로 당긴다(글자 시작 선은 그대로) */
 .isg-hero__name, .isg-mode--band > span:first-of-type {
@@ -882,10 +885,8 @@ html {
 .isg-result--win { background: var(--win-bg); color: var(--win-ink); }
 .isg-result--loss { background: var(--loss-bg); color: var(--loss-ink); }
 .isg-result--draw { border: 1px dashed var(--draw-line); color: var(--ink-2); }
-/* 순위형: 결과 수식어가 없으면 중립 테두리 */
+/* 순위형: 늘 중립 테두리 + 잉크 글자. 승리·패배 색을 입히지 않는다(승리/패배와 헷갈린다 — 사람 댓글 2026-12-06) */
 .isg-result--rank { min-width: 36px; border-color: var(--line-control); color: var(--ink); }
-.isg-result--rank.isg-result--win { border-color: transparent; color: var(--win-ink); }
-.isg-result--rank.isg-result--loss { border-color: transparent; color: var(--loss-ink); }
 
 /* ── ResultStrip ── */
 .isg-strip {
@@ -904,9 +905,11 @@ html {
 .isg-strip__sum strong { color: var(--ink); font-weight: 600; }
 
 /* ── BrawlerHero ── */
-/* 브롤러 상세의 머리. 왼쪽은 희귀도 색 면(평면 한 가지 색)이고 오른쪽 끝이 비스듬하다. 면 위에 초상·이름·역할과 희귀도를 둔다.
-   그라데이션·테두리·그림자는 없다. 색 면이 화면의 색을 맡으므로 그 아래 핵심 지표는 면(surface) 띠(isg-keys)로 둔다.
-   1024 미만: 낮은 카드(96px)에 초상·이름만, 티어는 카드 아래 지표 띠의 첫 칸(KeyMetric). 1024 이상: 카드 한 줄(136px), 오른쪽 면에 티어와 지표 */
+/* 브롤러 상세의 머리. 희귀도 색 면(평면 한 가지 색)이 초상을 받치고 끝이 비스듬하다. 그라데이션·테두리·그림자는 없다.
+   색 면이 화면의 색을 맡으므로 그 아래 핵심 지표는 면(surface) 띠(isg-keys)로 둔다.
+   1024 미만: 낮은 카드(96px). 색은 초상 창과 비스듬한 끝에만 두고(한 조각 ::before), 이름·역할·정보 버튼은 카드 면 위다
+   (사람 댓글 "모바일 뷰에서는 이 희귀도 색 배경이 너무 넒게 펼쳐져 있어", 2단계 승인 2026-12-06). 티어는 카드 아래 지표 띠의 첫 칸(KeyMetric).
+   1024 이상: 카드 한 줄(136px). 색 면이 폭의 절반이고 이름·역할이 그 위, 오른쪽 면에 티어와 지표 */
 .isg-hero {
   --tone: var(--fill);
   --on-tone: var(--ink);
@@ -939,13 +942,23 @@ html {
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 0 calc(var(--hero-cut) + var(--space-8)) 0 var(--hero-art);
-  background: var(--tone);
-  color: var(--on-tone);
+  padding: 0 var(--space-12) 0 calc(var(--hero-art) + var(--hero-cut) + var(--space-4));
+  color: var(--ink);
 }
-/* 비스듬한 가장자리: 면의 오른쪽 아래를 옆 면(surface) 색 세모로 덮는다. 초상 창 위에는 덮개를 두지 않는다(초상이 잘리지 않는다) */
-.isg-hero__plane::after {
+/* 1024 미만의 색: 초상 창과 비스듬한 끝을 한 조각으로 칠한다. 둘로 나누면 경계에 1px 틈이 비친다 */
+.isg-hero__plane::before {
   content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--hero-art) + var(--hero-cut));
+  background: var(--tone);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--hero-cut)) 100%, 0 100%);
+}
+/* 1024 이상의 비스듬한 가장자리: 면의 오른쪽 아래를 옆 면(surface) 색 세모로 덮는다. 초상 창 위에는 덮개를 두지 않는다(초상이 잘리지 않는다) */
+.isg-hero__plane::after {
+  content: none;
   position: absolute;
   top: 0;
   right: 0;
@@ -956,8 +969,6 @@ html {
 .isg-hero__plane::after { background: var(--surface); }
 .isg-hero__art { position: absolute; inset: 0 auto 0 0; width: var(--hero-art); overflow: hidden; }
 .isg-hero__art > .isg-ultra { position: absolute; inset: 0; }
-/* 울트라: 물결 칸이 초상 창을 끝까지 채우므로 이름을 창에서 띄운다(다른 희귀도는 초상 오른쪽이 비어 있어 붙여도 된다) */
-.isg-hero[data-rarity="ultra"] .isg-hero__plane { padding-left: calc(var(--hero-art) + var(--space-12)); }
 /* 초상은 높이를 채우고 왼쪽 아래에 붙인다. 그림마다 폭이 달라도 얼굴이 있는 왼쪽이 남는다 */
 .isg-hero__art > img { position: absolute; left: 0; bottom: 0; width: auto; max-width: none; height: 100%; }
 .isg-hero__id { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
@@ -966,7 +977,7 @@ html {
 .isg-hero__title > .isg-btn { flex: none; color: inherit; }
 .isg-hero__title > .isg-btn:focus-visible { outline-color: currentColor; } /* 색 면 위: 링을 면 위 글자색으로 그린다 */
 .isg-hero__name { min-width: 0; margin-block: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); } /* 글꼴·색·외곽선은 게임 결 글자(00-base) */
-.isg-hero__meta { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); }
+.isg-hero__meta { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
 /* 티어: 1024 이상은 지표 앞에 이름·배지·점수. 1024 미만은 카드에 두지 않는다(이름 자리를 위해, 2026-12-06 사람 결정): 지표 띠 첫 칸이 맡는다 */
 .isg-hero__tier { flex: none; display: none; }
 .isg-hero__score { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-2); white-space: nowrap; }
@@ -978,7 +989,12 @@ html {
 @media (min-width: 1024px) {
   .isg-hero:not([data-shape="mobile"]) { --hero-h: 136px; --hero-cut: 44px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__card { display: contents; }
-  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane { flex: 0 1 50%; min-width: calc(var(--hero-art) + 160px); align-self: stretch; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane { flex: 0 1 50%; min-width: calc(var(--hero-art) + 160px); align-self: stretch; padding: 0 calc(var(--hero-cut) + var(--space-8)) 0 var(--hero-art); background: var(--tone); color: var(--on-tone); }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane::before { content: none; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane::after { content: ""; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__meta { color: inherit; }
+  /* 울트라: 물결 칸이 초상 창을 끝까지 채우므로 이름을 창에서 띄운다(다른 희귀도는 초상 오른쪽이 비어 있어 붙여도 된다) */
+  .isg-hero:not([data-shape="mobile"])[data-rarity="ultra"] .isg-hero__plane { padding-left: calc(var(--hero-art) + var(--space-12)); }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__tier { display: grid; gap: var(--space-2); justify-items: start; margin-left: auto; padding: 0; }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__tier-label { display: block; }
   .isg-hero:not([data-shape="mobile"]):has(.isg-keys__sub):not(:has(.isg-hero__score)) .isg-hero__tier { padding-bottom: 20px; } /* 보조 줄(18) + 틈(2)만큼 비워 지표와 줄을 맞춘다. 점수 줄이 있으면 그 줄이 자리를 맡는다 */
@@ -990,7 +1006,11 @@ html {
 }
 .isg-hero[data-shape="desktop"] { --hero-h: 136px; --hero-cut: 44px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
 .isg-hero[data-shape="desktop"] .isg-hero__card { display: contents; }
-.isg-hero[data-shape="desktop"] .isg-hero__plane { flex: 0 1 50%; min-width: calc(var(--hero-art) + 160px); align-self: stretch; }
+.isg-hero[data-shape="desktop"] .isg-hero__plane { flex: 0 1 50%; min-width: calc(var(--hero-art) + 160px); align-self: stretch; padding: 0 calc(var(--hero-cut) + var(--space-8)) 0 var(--hero-art); background: var(--tone); color: var(--on-tone); }
+.isg-hero[data-shape="desktop"] .isg-hero__plane::before { content: none; }
+.isg-hero[data-shape="desktop"] .isg-hero__plane::after { content: ""; }
+.isg-hero[data-shape="desktop"] .isg-hero__meta { color: inherit; }
+.isg-hero[data-shape="desktop"][data-rarity="ultra"] .isg-hero__plane { padding-left: calc(var(--hero-art) + var(--space-12)); }
 .isg-hero[data-shape="desktop"] .isg-hero__tier { display: grid; gap: var(--space-2); justify-items: start; margin-left: auto; padding: 0; }
 .isg-hero[data-shape="desktop"] .isg-hero__tier-label { display: block; }
 .isg-hero[data-shape="desktop"]:has(.isg-keys__sub):not(:has(.isg-hero__score)) .isg-hero__tier { padding-bottom: 20px; }
@@ -1221,23 +1241,29 @@ html {
 .isg-mode[data-mode="brawl-hockey"] { --mode-bg: var(--mode-brawl-hockey); --mode-fg: var(--on-mode-brawl-hockey); }
 .isg-mode[data-mode="clean-out"] { --mode-bg: var(--mode-clean-out); --mode-fg: var(--on-mode-clean-out); }
 
-/* 띠: 모드 색 위에 모드 그림과 이름. 이벤트 카드 위, 이벤트 상세 머리.
-   첫 span(모드 이름)은 게임 결 글자(00-base)이고, 그 뒤에 붙는 보조 글자는 띠 글자색(on-mode-*)을 따른다 */
+/* 띠: 모드 색 위에 모드 그림과 이름. 이벤트 카드 위(이벤트 상세 머리도 같은 카드).
+   첫 span(모드 이름)은 게임 결 글자(00-base)다. 그 아래 둘째 줄 isg-mode__sub(이벤트 카드의 맵 이름)는 띠 글자색(on-mode-*)의 작은 글자다.
+   그림은 두 줄에 걸쳐 가운데에 선다. 크기는 모양별 변수(--band-*): 1024 미만 28px 띠·16px 그림, 이상 32px·20px.
+   여백이 좁은 것은 1024 미만 3열 카드(폭 약 104px)에서 게임 글꼴의 다섯 글자 이름(솔로 쇼다운)이 들게 하려는 것이다 */
 .isg-mode--band {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-4);
+  align-content: center;
+  column-gap: var(--space-4);
   min-width: 0;
-  min-height: 32px;
-  padding: var(--space-6) var(--space-8); /* 1024 미만 3열 카드(폭 약 104px)에서 게임 글꼴의 다섯 글자 이름(솔로 쇼다운)이 들도록 좁게 */
+  min-height: var(--band-h);
+  padding: var(--band-pad);
   background: var(--mode-bg);
   color: var(--mode-fg);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   font-weight: 600;
 }
-.isg-mode--band > img { flex: none; width: 20px; height: 20px; }
+.isg-mode--band > img { width: var(--band-icon); height: var(--band-icon); }
+.isg-mode--band:has(> .isg-mode__sub) > img { grid-row: span 2; }
 .isg-mode--band > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-mode__sub { grid-column: 2; font-size: 12px; line-height: 16px; font-weight: 400; }
 
 /* 작은 칸: 모드 색 칸 안에 모드 그림, 이름은 면 위 글자. 표·목록 행 */
 .isg-mode--tile {
@@ -1287,8 +1313,7 @@ html {
 .isg-item[data-kind="buffy"] { width: 16px; height: 16px; border-radius: 50%; }
 .isg-item[data-owned="false"] { border-style: dashed; background: transparent; }
 .isg-item[data-owned="false"] > img { opacity: 0.35; }
-/* 버피가 붙은 아이템: 2px 잉크 테두리 */
-.isg-item[data-buffy] { border: 2px solid var(--ink); }
+/* 버피가 붙은 아이템은 테두리를 더하지 않는다: 서비스의 버피 상태 그림(테두리가 바뀐 게임 그림)이 칸 그림이다 */
 /* 표 행 안: 20px. 16px 에서는 보유/미보유 점선과 그림이 읽히지 않는다 */
 .isg-items--sm .isg-item { width: 20px; height: 20px; }
 .isg-items--sm .isg-item[data-kind="buffy"] { width: 14px; height: 14px; }
@@ -1501,13 +1526,15 @@ html {
   min-width: 0;
   overflow: hidden;
   border-radius: var(--block-radius); /* 1024 미만 16, 이상 12 */
-  background: var(--surface);
+  /* 바탕은 모드 색을 옅게(모드 색 18% + surface, 사람 답 "모드 색 옅게" 2026-12-06): 띠와 같은 색 계열로 카드가 묶인다.
+     카드 뿌리에 isg-mode + data-mode 를 달아 모드 색을 받는다. 없으면 surface 그대로다 */
+  background: color-mix(in srgb, var(--mode-bg, var(--surface)) 18%, var(--surface));
   color: var(--ink);
   text-decoration: none;
   transition: background-color 0.15s;
 }
-@media (hover: hover) { .isg-event:hover { background: var(--surface-hover); } }
-.isg-event:active { background: var(--surface-hover); }
+@media (hover: hover) { .isg-event:hover { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); } }
+.isg-event:active { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); }
 .isg-event > .isg-mode--band { flex: none; }
 /* 4:5 는 카드가 아니라 맵 틀의 비율이다: 세로 맵과 정사각 맵이 잘리지 않고 같은 크기로 든다. 좁은 격자에서도 틀이 눌리지 않는다 */
 /* 틀에는 바탕·안쪽 여백이 없다: 맵 그림이 틀을 다 쓰고 남는 자리는 카드 면이다(사람 말 "여기 이렇게 빈공간이 많아야 될까?", 2026-12-06) */
@@ -1525,21 +1552,15 @@ html {
   height: 24px;
   padding: 0 var(--space-8);
   border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--ink);
+  /* 맵 그림 위의 어두운 반투명 알약 + 흰 글자(사람 댓글 "회색 반투명에 흰 글씨", 2026-12-06). 흰 맵 위에서도 약 7:1 */
+  background: color-mix(in srgb, var(--header-bg) 72%, transparent);
+  color: var(--header-ink);
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
   white-space: nowrap; /* 칩은 한 줄이다. 꺾이면 24px 알약 밖으로 나간다 */
 }
-.isg-event__info { display: grid; gap: var(--space-2); padding: var(--space-8) var(--space-12) var(--space-12); }
-.isg-event__name {
-  display: -webkit-box;
-  overflow: hidden;
-  font-weight: 600;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
+/* 맵 이름은 띠 안 모드 이름 아래(isg-mode__sub)다. 맵 아래 이름 칸은 두지 않는다(사람 승인 "2단계 승인", 2026-12-06) */
 
 /* ── StateView ── */
 .isg-state {

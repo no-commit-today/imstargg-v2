@@ -71,6 +71,11 @@
   "name": "쾌속 장전기",
   "brawler": "콜트"
  },
+ "item/gadget-1-buffy": {
+  "file": "gadget/buffy/23000273.webp",
+  "name": "쾌속 장전기 · 버피 상태",
+  "brawler": "콜트"
+ },
  "item/gadget-2": {
   "file": "gadget/23000319.webp",
   "name": "실버 불렛",

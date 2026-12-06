@@ -218,6 +218,7 @@
     "event/map/15000115.webp",
     "event/map/15000368.webp",
     "gadget/23000273.webp",
+    "gadget/buffy/23000273.webp",
     "gadget/23000319.webp",
     "starpower/23000077.webp",
     "starpower/23000138.webp",
@@ -614,6 +615,12 @@
      "size": 20934,
      "type": "image/webp"
     },
+    "gadget/buffy/23000273.webp": {
+     "name": "gadget/buffy/23000273.webp",
+     "blob": "74ef0ce8b80ac1f16c76d3334505819a",
+     "size": 32104,
+     "type": "image/webp"
+    },
     "gadget/23000319.webp": {
      "name": "gadget/23000319.webp",
      "blob": "32387f94a91455f23cfa317c29e2bfa0",
@@ -683,8 +690,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-06T04:36:02Z",
+  "at": "2026-12-06T05:30:02Z",
   "via": "Claude Code",
-  "note": "플레이어의 브롤러 목록(사람 결정 \"펼친 행\"·\"셀렉트 + 방향 버튼\"): DataTable 1024 미만 펼친 행(빌드·최고 트로피·승-패-무·프레스티지), FilterBar 정렬 묶음 isg-filters__sort(이름 칸 뒤 맨 끝, 방향 누름 버튼), StateView 통계 없음·실패 문구. 앞 판: 게임 결 글자"
+  "note": "2단계 승인: EventCard 맵 이름을 띠 안 모드 이름 아래(isg-mode__sub)로, 맵 아래 이름 칸 삭제. 모드 띠 1024 미만 28px·그림 16px(--band-*). BrawlerHero 1024 미만은 색을 초상 창과 끝에만, 이름·역할은 카드 면 위. 앞 판: 카드 바탕·버피 그림·순위 배지"
  }
 }

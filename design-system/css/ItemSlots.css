@@ -20,8 +20,7 @@
 .isg-item[data-kind="buffy"] { width: 16px; height: 16px; border-radius: 50%; }
 .isg-item[data-owned="false"] { border-style: dashed; background: transparent; }
 .isg-item[data-owned="false"] > img { opacity: 0.35; }
-/* 버피가 붙은 아이템: 2px 잉크 테두리 */
-.isg-item[data-buffy] { border: 2px solid var(--ink); }
+/* 버피가 붙은 아이템은 테두리를 더하지 않는다: 서비스의 버피 상태 그림(테두리가 바뀐 게임 그림)이 칸 그림이다 */
 /* 표 행 안: 20px. 16px 에서는 보유/미보유 점선과 그림이 읽히지 않는다 */
 .isg-items--sm .isg-item { width: 20px; height: 20px; }
 .isg-items--sm .isg-item[data-kind="buffy"] { width: 14px; height: 14px; }

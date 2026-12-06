@@ -137,9 +137,15 @@ const AUDIT = String(function audit(win, doc, meta) {
   };
   const parse = (c) => {
     const m = /^rgba?\(([^)]+)\)$/.exec(c || '');
-    if (!m) return null;
-    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-    return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    if (m) {
+      const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+    // color-mix(in srgb, …) 의 계산값은 color(srgb r g b / a) 꼴(0–1)이다. 못 읽으면 그 층을 건너뛰어 바탕을 잘못 잰다
+    const s = /^color\(srgb ([^)]+)\)$/.exec(c || '');
+    if (!s) return null;
+    const q = s[1].split(/[ /]+/).filter(Boolean).map(Number);
+    return [q[0] * 255, q[1] * 255, q[2] * 255, q.length > 3 ? q[3] : 1];
   };
   const mix = (top, bot) => [0, 1, 2].map((i) => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
   const lum = (c) => {
@@ -339,11 +345,14 @@ const AUDIT = String(function audit(win, doc, meta) {
     const plane = h.querySelector('.isg-hero__plane');
     if (!plane || !visible(plane)) continue;
     const pr = plane.getBoundingClientRect(), cut = parseFloat(cs(h).getPropertyValue('--hero-cut')) || 0;
+    // 1024 미만은 색이 초상 창과 끝에만 있어(::after 덮개 없음) 오른쪽 끝이 비스듬하지 않다: 면의 오른쪽 안쪽 여백까지가 자리다
+    const slanted = cs(plane, '::after').content !== 'none';
+    const padR = parseFloat(cs(plane).paddingRight) || 0;
     for (const t of h.querySelectorAll('.isg-hero__name, .isg-hero__meta')) {
       const rg = doc.createRange(); rg.selectNodeContents(t);
       const tr = rg.getBoundingClientRect();
       if (!tr.width) continue;
-      const edge = pr.right - cut * ((tr.bottom - pr.top) / pr.height);
+      const edge = slanted ? pr.right - cut * ((tr.bottom - pr.top) / pr.height) : pr.right - padR + 4;
       if (tr.right > edge - 4) R.hero.push(`${desc(t)}: 오른쪽 ${tr.right.toFixed(1)} > 면 가장자리 ${edge.toFixed(1)} − 4`);
     }
   }
