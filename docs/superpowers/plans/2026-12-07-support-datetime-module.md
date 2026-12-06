@@ -53,10 +53,11 @@
 
 `settings.gradle.kts` 의 `include` 목록에서 `"support:http-client",` 바로 앞에 `"support:datetime",` 한 줄을 넣는다.
 
-`support/datetime/build.gradle.kts` 는 주석 한 줄이다.
+`support/datetime/build.gradle.kts` 는 아래 두 줄이다. 주석만 있는 파일이 ktlint 의 빈 파일 검사에 걸리는지 확인하지 못해 선언 한 줄을 둔다.
 
 ```kotlin
-// 서비스의 날짜 경계 — 한국 시간대 상수와 날짜 변환. 표준 라이브러리만 쓰고 의존성을 더하지 않는다
+// 표준 라이브러리만 쓴다. 의존성을 더하지 않는다
+description = "서비스의 날짜 경계 — 한국 시간대 상수와 날짜 변환"
 ```
 
 `Dockerfile` 의 `COPY support/http-client/build.gradle.kts` 줄 바로 앞에 한 줄을 넣는다. 대상 경로의 열은 위아래 줄과 맞춘다.
@@ -149,7 +150,7 @@ grep -cE '^    "[a-z0-9-]+:[a-z0-9-]+"' settings.gradle.kts
 - [ ] **Step 10: 커밋한다.**
 
 ```bash
-git add -A imstargg-backend
+git add -A .
 git commit -m "refactor(backend): 한국 날짜 파일을 support:datetime 모듈로 옮긴다"
 ```
 
@@ -162,6 +163,8 @@ git commit -m "refactor(backend): 한국 날짜 파일을 support:datetime 모�
 
 **Interfaces:**
 - Consumes: Task 1 의 모듈 `support:datetime` 과 다섯 모듈의 의존.
+
+아래 명령은 모두 저장소 루트에서 돌린다. Task 1 과 자리가 다르다.
 
 - [ ] **Step 1: 모듈 트리에 새 모듈을 적는다.** `└── support/` 아래 `├── http-client/` 줄 바로 앞에 한 줄을 넣는다.
 
@@ -177,7 +180,7 @@ git commit -m "refactor(backend): 한국 날짜 파일을 support:datetime 모�
 - `db-core` → `core-enum`, `support:datetime`
 ```
 
-- [ ] **Step 3: 배포 이미지의 builder 단계를 빌드한다.** 저장소 루트에서 돌린다. Docker 가 떠 있지 않으면 건너뛰지 말고 멈춰서 알린다.
+- [ ] **Step 3: 배포 이미지의 builder 단계를 빌드한다.** Docker 가 떠 있지 않으면 건너뛰지 말고 멈춰서 알린다.
 
 ```bash
 docker build --target builder --build-arg GRADLE_MODULE=:core:core-api -t imstargg-datetime-check imstargg-backend
@@ -186,7 +189,7 @@ docker rmi imstargg-datetime-check
 
 기대: 첫 명령이 끝까지 성공한다(의존성 해석과 `bootJar`). 실패하면 `settings.gradle.kts` 와 `Dockerfile` 의 COPY 목록을 다시 대조한다(Task 1 Step 7).
 
-- [ ] **Step 4: develop 의 새 변경을 확인한다.** `git fetch origin develop` 뒤 `git diff --stat HEAD...origin/develop -- imstargg-backend | tail -1` 을 본다. 출력이 있으면(develop 에 새 백엔드 변경이 있으면) 그 변경을 이 브랜치에 받은 다음 Task 1 Step 6 의 치환과 Step 7 의 수 확인, Step 9 의 전체 테스트를 다시 한다. 출력이 없으면 넘어간다.
+- [ ] **Step 4: develop 의 새 변경을 확인한다.** `git fetch origin develop` 뒤 `git diff --stat HEAD...origin/develop -- imstargg-backend | tail -1` 을 본다. 출력이 없으면 넘어간다. 출력이 있으면(develop 에 새 백엔드 변경이 있으면) 멈추고 알린다. develop 을 이 브랜치에 받는 방법은 실행을 맡긴 쪽이 정한다. 받은 뒤에는 Task 1 Step 6 의 치환과 Step 7 의 수 확인, Step 9 의 전체 테스트를 다시 한다.
 
 - [ ] **Step 5: 커밋한다.**
 
