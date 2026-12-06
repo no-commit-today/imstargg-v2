@@ -98,7 +98,7 @@ com.imstargg
 | `{앱}.config` | 앱을 구성하는 코드 | 설정 클래스, 예외 처리기, 헬스 체크 |
 
 - `support` 는 도메인을 import 하지 않는다.
-- 도메인과 `support` 는 `config` 를 import 하지 않는다. `config` 는 도메인과 `support` 를 import 할 수 있다. `api` 의 `config` 도 JPA 와 db-core 는 import 하지 않는다(§3).
+- 도메인과 `support` 는 `config` 를 import 하지 않는다. `config` 는 도메인과 `support` 를 import 할 수 있다. `api` 의 `config` 도 JPA, db-core, redis-core 는 import 하지 않는다(§3).
 - 지금은 도메인 코드가 `config` 의 파일을 가져다 쓴다. core-api 11개 파일(캐시 이름 8, CloudFront 설정 3), 관리자 4개 파일(CloudFront 설정), worker 2개 파일(스케줄 설정 2개)이다(2026-12-03, `0a665686`). 도메인 코드가 가져다 쓰는 그 설정 파일들은 이동 단계에서 `support` 나 주인 도메인으로 간다. 주인 도메인의 어느 계층에 둘지는 파일별 대응표에서 정한다. 관리자의 것은 `implement` 로 정했다(§3). 네 앱의 `config` 가 도메인 코드를 import 하는 곳은 지금 없다.
 - 지금 core-batch 의 `support` 패키지에는 도메인 코드도 섞여 있다(공식 블로그 읽기는 brawlstars, 사전 갱신의 core-api 호출은 renewal, 게임 데이터 공개 리포 읽기는 operation). 이런 파일은 주인 도메인으로 간다.
 - 페이지 값 타입 3개는 core-api 만 쓴다. `EnumCodeType` 은 여러 앱과 db-core 가 써서 core-enum 에 그대로 둔다. 한국 날짜 파일은 새 모듈 `support:datetime` 으로 간다(§4.3).
@@ -145,7 +145,8 @@ core-enum 은 옮기지 않는다. 그래서 enum 을 import 하는 줄은 바�
   - Service 는 다른 Service 를 부르지 않는다.
   - implement 는 같은 도메인의 Service 를 부르지 않는다. implement 끼리는 부를 수 있다.
   - 진입 계층은 implement 를 부르지 않는다. 배치는 Service 가 없어 `job` 이 implement 를 직접 부른다.
-- **JPA 와 db-core**: `api` 에서는 implement 만 import 한다. `admin`·`worker`·`batch` 는 `domain` 을 뺀 어디서나 쓸 수 있다. 지금 코드가 그렇고, superdomain 컨벤션도 관리자·워커·배치를 예외로 둔다.
+  - application 과 implement 는 진입 계층을 참조하지 않는다.
+- **JPA, db-core, redis-core**: `api` 에서는 implement 만 import 한다. `admin`·`worker`·`batch` 는 JPA 와 db-core 를 `domain` 을 뺀 어디서나 쓸 수 있다. 지금 코드가 그렇고, superdomain 컨벤션도 관리자·워커·배치를 예외로 둔다.
 - **요청·응답 타입**: `controller` 의 하위 패키지에 둔다. application 과 implement 는 요청·응답 타입을 모른다.
 - **공식 API 클라이언트**: 워커의 Service 는 직접 부르지 않는다. implement 가 부른다(2026-12-06). 배치에서도 implement 가 부른다. 공식 API 를 부르는 brawlstars 의 태스크 5개가 implement 로 간다.
 - **배치의 `job` 과 implement**: `job` 은 Job 과 Step 을 조립하는 코드다(잡 구성, 태스크릿). 스텝이 실행하는 코드(태스크, Reader, Writer)는 implement 다(2026-12-06). 지금 `job` 패키지의 55개 가운데 잡 구성 18개와 태스크릿 1개가 `job` 에 남고, 태스크 15개·Writer 5개·Reader 4개가 implement 로 간다. 그 밖의 12개는 파일별 대응표에서 가른다(`54831a97`).
@@ -311,8 +312,9 @@ front 는 지금 두지 않는다. 앱 화면을 설계할 때 정한다(2026-12
 | 워커의 brawlstars Service 2개(플레이어 새로고침, 전투 수집)가 공식 API 클라이언트를 직접 부른다 | 워커의 Service 는 공식 API 클라이언트를 직접 부르지 않는다(§3). renewal 의 직접 호출을 풀 때 생기는 컴포넌트를 쓰게 한다(§9.2) |
 | 워커의 스케줄러 1개(수집 유형 다시 읽기)가 Service 가 아닌 컴포넌트를 직접 부른다 | 진입 계층은 implement 를 부르지 않는다(§3) |
 | 배치의 operation 잡 구성 2개(브롤러·모드 감지)가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 직접 만든다 | 다른 도메인의 진입 계층은 쓸 수 없다(§5.2). 공식 API 직접 호출을 풀면 함께 없어진다(§9.2) |
+| 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수(잡 이름)를 쓴다 | application 과 implement 는 진입 계층을 import 하지 않는다(§3, §8.2). 태스크와 Writer 를 implement 로 보내면서 생긴다(2026-12-06) |
 | 관리자의 이미지 컨트롤러가 이미지 대상을 읽는 컴포넌트의 상수를 읽는다 | 진입 계층은 implement 를 import 하지 않는다(§3, §8.2). 관리자에 implement 를 두면서 생긴다(2026-12-06) |
-| 관리자의 Service 12개 가운데 10개가 응답 타입을 import 한다. 그중 4개는 요청 타입도 import 한다 | application 은 `controller` 를 import 하지 않는다(§3, §8.2). 관리자를 예외로 두지 않고 고정한다(2026-12-06) |
+| 관리자의 Service 12개 가운데 10개가 응답 타입을 import 한다. 그중 4개는 요청 타입도 import 한다 | application 은 진입 계층을 import 하지 않는다(§3, §8.2). 관리자를 예외로 두지 않고 고정한다(2026-12-06) |
 
 ## 8. 경계를 지키는 테스트
 
@@ -336,11 +338,11 @@ front 는 지금 두지 않는다. 앱 화면을 설계할 때 정한다(2026-12
 |---|---|
 | 앱 이름 다음 자리 | 도메인 이름, `support`, `config` 만 온다 |
 | `domain` 의 순수성 | `domain` 패키지는 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 패키지만 import 한다 |
-| JPA 의 자리 | `api` 에서 JPA 와 db-core 는 implement 만 import 한다 |
-| 계층 방향 | Service 는 다른 Service 를, implement 는 같은 도메인의 Service 를, 진입 계층은 implement 를 import 하지 않는다(배치의 `job` 은 뺀다) |
+| JPA 의 자리 | `api` 에서 JPA, db-core, redis-core 는 implement 만 import 한다 |
+| 계층 방향 | Service 는 다른 Service 를, implement 는 같은 도메인의 Service 를, 진입 계층은 implement 를 import 하지 않는다(배치의 `job` 은 뺀다). application 과 implement 는 진입 계층(`controller`, `consumer`, `schedule`, `job`)을 import 하지 않는다 |
 | 다른 도메인의 Service | 다른 도메인의 `application` 은 implement 와 여러 도메인을 합치는 진입 계층에서만, 관계 표에 '동기 호출'이 있는 방향으로만 import 한다 |
 | 데이터의 주인 | `{d}` 의 코드는 db-core·redis-core 의 `{d}` 패키지와, 관계 표에 '데이터 읽기'가 있는 도메인의 패키지만 import 한다 |
-| 응답 타입 | application 과 implement 는 `controller` 를 import 하지 않는다. 다른 도메인의 `controller` 는 여러 도메인을 합치는 진입 계층만, 응답 타입에 한해 import 한다 |
+| 응답 타입 | 다른 도메인의 `controller` 는 여러 도메인을 합치는 진입 계층만, 응답 타입에 한해 import 한다 |
 | 공식 API | 공식 API 클라이언트(`brawlstars-client`)는 brawlstars 의 코드만 import 한다. 워커와 배치에서는 brawlstars 의 implement 만 import 한다 |
 | support | `support` 는 도메인을 import 하지 않는다 |
 | config | 도메인과 `support` 는 `config` 를 import 하지 않는다 |
@@ -419,7 +421,7 @@ front 는 단계가 아니다. 앱 화면을 설계할 때 정한다(§6). 응�
   - 캐시 삭제는 새 전적이 커밋된 뒤에 한다. 갱신 완료 전이가 성공했는지와 묶지 않는다. 완료 전이는 버전 충돌로 실패할 수 있고, 그때도 전적은 이미 저장돼 있다.
   - 새 전적의 수집은 갱신 완료 전이가 성공한 뒤에 brawlstars 에 맡긴다.
   - 맡긴 일이 실패해도 갱신 상태가 바뀌면 안 된다. 지금 수집 제출은 실패해도 갱신이 완료로 남는다.
-- 배치의 태스크 3개와 Writer 1개가 잡 구성의 상수(잡 이름)를 쓴다(`54831a97`). 태스크와 Writer 가 implement 로 가면 implement 가 `job` 을 참조하는 모양이 된다. 막는 규칙은 없고, 상수를 옮겨 없앤다.
+- 배치의 태스크 3개와 Writer 1개가 잡 구성의 상수(잡 이름)를 쓴다(`54831a97`). 태스크와 Writer 가 implement 로 가면 implement 가 `job` 을 참조하게 된다. 알려진 위반으로 고정하고(§7) 상수를 옮겨 푼다.
 - 결과 수 누적기가 순수 타입을 내게 한다(§4.2).
 - 보유 통계 누적기와 뉴스 쪽에 남은 파일을 순수한 부분과 엔티티를 만드는 부분으로 나눌지 정한다.
 - 갱신 상태 전이를 순수 모델 하나로 모은다. 지금은 core-api 의 모델, db-core 의 엔티티, enum 세 곳에 있다.
@@ -557,9 +559,10 @@ front 를 둘 때의 모양에 대해 버린 것은 다음과 같다(§6).
 - **공식 API 클라이언트는 brawlstars 의 코드만 import 하게 검사한다**(§8.2, 2026-12-06). 클라이언트를 쓰는 앱 파일 16개 가운데 11개가 brawlstars 이고, 나머지 5개(renewal 2, statistics 1, operation 2)를 알려진 위반으로 고정한다(§7. `54831a97`). 이 수는 그날의 경계로 센 것이다. 수집을 brawlstars 로 옮긴 뒤로는 12개가 brawlstars 이고 나머지가 4개(renewal 2, operation 2)다.
 - **다른 도메인의 공식 API 직접 호출은 brawlstars 가 받아 주는 것으로 푼다**(§7, §9.2, 2026-12-06). operation 의 브롤러·모드 감지는 brawlstars 가 받아 둔 게임의 브롤러·모드 목록을 읽는다. 해소 단계의 항목이다. statistics 의 전투 수집에도 목표를 정했는데(brawlstars 가 받아 준 전투를 받아 쓴다), 같은 날 수집을 brawlstars 로 옮기면서 필요 없어졌다.
 - **다른 도메인의 Service 는 관계 표에 '동기 호출'이 있는 방향에서만 부르게 검사한다**(§5.2, §8.2, 2026-12-06). 부를 수 있는 방향은 `renewal → brawlstars`, `renewal → statistics`, `statistics → brawlstars` 셋이다. operation 은 다른 도메인의 데이터만 읽는다. 지금 걸리는 곳은 없다(`54831a97`). 같은 날의 외부 검토에서 나온 것이다.
+- **application 과 implement 는 진입 계층을 import 하지 않고, `api` 에서 redis-core 는 implement 만 import 한다**(§3, §8.2, 2026-12-06). 문서에 이미 있던 규칙(참조는 한 방향, 캐시는 외부 요소)에 검사를 맞춘 것이다. 앞의 것에 걸리는 곳은 배치의 4개이고 뒤의 것에 걸리는 곳은 없다(`54831a97`). 일관성 점검에서 나온 것이다.
 - **수집 쪽 코드의 이름은 이동 단계 앞의 준비 변경에서 먼저 바꾼다**(§9, 2026-12-06). 클래스 이름과 db-core 의 패키지가 대상이고 DB 는 건드리지 않는다. 테이블 이름은 그 뒤에 따로 바꾼다. db-core 의 수집 패키지를 import 하는 파일은 테스트까지 68개, import 줄은 154줄이다(`54831a97`).
 - **통계 전투의 수집 전체를 brawlstars 로 옮긴다**(2026-12-06). brawlstars 의 하위 도메인으로 가는 것은 넷이다. 통계 전투와 수집 대상 플레이어(저장·보관·파티션), 수집(대상 뽑기, 공식 API 호출, 수집 필터, 전투 키), 통계 수집 유형 등록부(모드 → 유형), 수집 대상 플레이어를 찾는 배치 잡이다. statistics 에는 집계와 조회, 플레이어 브롤러 통계와 그 캐시가 남는다. 수집 필터의 기준값(최저 트로피, 유형별 팀 구성)은 brawlstars 의 수집 규칙이다. 처음에는 statistics 가 정하는 것으로 적었다가, 같은 날 정의 검토가 반대 방향이 생긴다고 지적해 고쳤다. 상수의 자리(core-enum)는 그대로다. `operation → statistics` 관계가 없어져 관계는 넷이 되고, `renewal → statistics` 에는 플레이어 브롤러 통계의 캐시만 남는다. 이유로 든 것은 둘이다. 저장된 것이 브롤스타즈 데이터 그대로이고, 통계만을 위한 것이 아니라 로그에 가깝다. 테이블 이름(`stats_*`)은 바꿔도 된다. 옮겨 온 것의 이름도 같은 날 정했다. 통계 전투는 수집 전투, 통계 수집 유형은 수집 유형으로 부르고, 수집 대상 플레이어는 그대로 둔다. 하위 도메인은 `collection`(수집)이다. DOMAIN.md 와 이 문서의 관련 절은 같은 날 맞췄다. 이름을 바꾸는 일이 남아 있다(§9.2, §14.3).
-- **배치의 태스크·Reader·Writer 는 `implement` 로 간다**(§3, 2026-12-06). `job` 은 Job 과 Step 을 조립하는 코드(잡 구성, 태스크릿)만 담는다. 공식 API 를 부르는 brawlstars 의 태스크 5개가 implement 가 되어, 공식 API 는 implement 가 부른다는 규칙이 워커와 배치에서 같아진다(§8.2). 태스크 3개와 Writer 1개가 잡 구성의 상수를 써서 implement 가 `job` 을 참조하는 곳이 4개 생기고, 해소 단계에서 상수를 옮긴다(§9.2). 같은 날의 외부 검토에서 검토자가 갈린 것이다.
+- **배치의 태스크·Reader·Writer 는 `implement` 로 간다**(§3, 2026-12-06). `job` 은 Job 과 Step 을 조립하는 코드(잡 구성, 태스크릿)만 담는다. 공식 API 를 부르는 brawlstars 의 태스크 5개가 implement 가 되어, 공식 API 는 implement 가 부른다는 규칙이 워커와 배치에서 같아진다(§8.2). 태스크 3개와 Writer 1개가 잡 구성의 상수를 써서 implement 가 `job` 을 참조하는 곳이 4개 생기고, 해소 단계에서 상수를 옮긴다(§9.2). 같은 날 이것을 막는 검사를 더해 알려진 위반으로 고정한다(§7). 같은 날의 외부 검토에서 검토자가 갈린 것이다.
 - **워커의 Service 는 공식 API 클라이언트를 직접 부르지 않는다**(§3, §8.2, 2026-12-06). implement 가 부른다. 워커에서 클라이언트를 주입받는 Service 4개 가운데 3개는 다른 도메인의 것이라 이미 고정했고(§7), brawlstars 의 플레이어 새로고침 Service 1개를 계층 위반으로 더 고정한다(`54831a97`). 같은 날의 외부 검토에서 검토자가 갈린 것이다. 수집을 brawlstars 로 옮긴 뒤로는 다른 도메인의 것이 2개(renewal), brawlstars 의 것이 2개(플레이어 새로고침, 전투 수집)다.
 - **관리자에도 `implement` 와 `domain` 을 둔다**(§3, 2026-12-06). 전용 Repository 2개, 읽기 컴포넌트 1개, 엔티티에 기대는 보조 1개, 한 도메인만 쓰는 설정 값이 `implement` 로, 순수한 조회 모델 1개가 `domain` 으로 간다(`54831a97`). 이미지 컨트롤러가 읽기 컴포넌트의 상수를 읽는 1건이 위반으로 새로 고정된다(§7). "관리자에는 implement 를 두지 않는다"를 바꾼 것이고, 그 근거였던 "관리자에 Repository 가 없다"가 틀렸다. 같은 날의 외부 검토에서 검토자가 갈린 것이다.
 - **관리자의 Service 가 요청·응답 타입을 쓰는 것은 알려진 위반으로 고정한다**(§7, 2026-12-06). 12개 가운데 10개가 해당한다(`54831a97`). 관리자를 예외로 두지 않는다. 고정은 코드를 바꾸지 않고, 고치는 일은 해소 단계의 항목이다. 같은 날의 외부 검토에서 검토자가 갈린 것이다.
