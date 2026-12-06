@@ -732,8 +732,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-07T02:28:00Z",
+  "at": "2026-12-07T07:18:00Z",
   "via": "Claude Code",
-  "note": "모바일 글자 단계(사람 선택 '합의안'): metric-md 22/28, 새 단계 data · data-strong 13/18(전투 결과 · KPI 보조 줄 · 표 보조 줄, 두 모양 같은 값), 도넛 승률 14/20, 글 문단 isg-prose(14·15/22 + keep-all), KeyMetric 값 앞 그림 isg-kpi__icon(16 · 28px)과 Game 묶음 icon_trophy, README 글자 표를 한 표로 고치고 1024 이상 전용 클래스 목록을 규칙으로, KeyMetric 견본의 낡은 '순위' 칸을 티어 · 승률 · 픽률로"
+  "note": "점검 뒤 갈림 아홉의 사람 결정: EventCard 1024 미만 최소 104px 자동 열 · 상세 머리 카드 152 까지, DataTable 1024 미만 감싸개 640 이상이면 숫자 열 96(컨테이너 쿼리) · isg-col-count 80/88 · 96 · spread 균등 %(24 · 7 · 10), 상태 문구 해요체 통일(마침표 없음), 다크 승리 10% · 버피 14 · 머리 사선 30 · 탭 개수 아래 줄 · 태그 그림은 지금대로(사유 적음), SearchDropdown 묶음 머리 제목 단계는 자리에 맞춤"
  }
 }

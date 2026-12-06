@@ -9,7 +9,7 @@
   - `<input class="isg-search__input" type="search" placeholder aria-label>`
   - 지우기 버튼 `<button class="isg-search__clear isg-btn isg-btn--icon" aria-label="지우기">` (`x` 아이콘)
 - 지우기 버튼은 입력이 비면 숨는다.
-- 자리표시 글은 칸 이름이다: "통합 검색". 조작 안내 문장을 넣지 않는다.
+- 자리표시 글은 그 칸에서 찾을 수 있는 것이다. 헤더 통합 검색은 "#태그 · 플레이어 · 클럽 · 브롤러 · 맵", 이름 거르기 칸은 "브롤러 이름" · "맵 이름" 이다. `aria-label` 은 칸 이름("통합 검색")이다. 조작 안내 문장을 넣지 않는다(시안의 승인된 글로 맞춤(외부 검토 2026-12-07)).
 - 칸은 테두리 없이 `--control-bg` 로 채우고 모서리는 `radius-12` 다. 자리표시 글과 아이콘은 `ink-3` 다.
 - 헤더 위에서는 `isg-search--onheader` 를 더한다. 바탕은 `header-field`, 글자는 `header-ink`, 자리표시 글은 `header-ink-2`, 포커스는 `focus-ring-inverse` 다.
 

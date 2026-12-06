@@ -11,7 +11,8 @@
 .isg-kpi__label { margin: 0; font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; color: var(--ink-2); }
 /* 핵심 숫자: 1024 미만 metric-md, 이상 metric-lg */
 .isg-kpi__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--p1-ink); }
-.isg-kpi__sub { margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); }
+/* 작은 줄은 한 줄이다. 접히면 같은 줄의 칸이 모두 높아져 띠가 커진다. 칸보다 길면 말줄임 — 360 두 칸의 안쪽(136px)에 들게 쓴다 */
+.isg-kpi__sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); }
 /* 값 앞 그림(트로피 · 랭크 그림, 꾸밈이라 alt=""): 1024 미만 16px · 간격 4, 이상 28px · 간격 8.
    360 폭 두 칸에서 '1,024,330' 이 그림과 함께 칸 안쪽(136px)에 든다 */
 .isg-kpi__value:has(> .isg-kpi__icon) { display: flex; align-items: center; gap: var(--space-4); }

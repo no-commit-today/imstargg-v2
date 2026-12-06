@@ -11,6 +11,7 @@
 ## 창 안에 넣는 것
 
 - 제목은 "태그 찾는 법" 이다.
+- 단계 그림에 보이는 게임 닉네임 · 태그는 서비스 운영자 본인 계정이라 가리지 않는다(사람 확인 2026-12-07).
 - `<div class="isg-guide">` 안에 순서대로:
   - 고르는 묶음 `SegmentedControl`(`aria-label="태그 종류"`): "플레이어 태그", "클럽 태그".
   - 단계 `<ol class="isg-guide__steps">`. 단계 하나는 `<li class="isg-guide__step">` 이고 문구 `<p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">1</span>문구</p>` 와 그림 `<img class="isg-guide__img" width height alt="그림이 보이는 것">` 이다.

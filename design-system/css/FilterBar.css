@@ -30,8 +30,9 @@
 .isg-filterbar::-webkit-scrollbar { display: none; }
 .isg-filterbar > * { flex: none; }
 /* 줄 안의 셀렉트는 작게 보인다: 채운 알약은 36px(control-h-dense), 누르는 상자는 44px 그대로.
-   채움은 글자 뒤 ::before 에 깔고, 포커스 링은 44px 상자 안쪽에 그려 줄에 잘리지 않게 한다 */
-.isg-filterbar .isg-select {
+   채움은 글자 뒤 ::before 에 깔고, 포커스 링은 44px 상자 안쪽에 그려 줄에 잘리지 않게 한다.
+   카드 머리의 셀렉트(그 카드 목록만 좁힌다, 예: 최근 전투의 모드)도 모든 폭에서 이 작은 모양이다 */
+:is(.isg-filterbar, .isg-card__head) .isg-select {
   position: relative;
   isolation: isolate;
   height: var(--touch-min);
@@ -40,7 +41,7 @@
   border-radius: var(--radius-12);
   background: none;
 }
-.isg-filterbar .isg-select::before {
+:is(.isg-filterbar, .isg-card__head) .isg-select::before {
   content: "";
   position: absolute;
   inset: calc((var(--touch-min) - var(--control-h-dense)) / 2) 0;
@@ -49,11 +50,11 @@
   background: var(--control-bg);
   transition: background-color 0.15s;
 }
-@media (hover: hover) { .isg-filterbar .isg-select:hover { background: none; } .isg-filterbar .isg-select:hover::before { background: var(--fill-hover); } }
-.isg-filterbar .isg-select:active { background: none; }
-.isg-filterbar .isg-select:active::before { background: var(--fill-hover); }
-.isg-filterbar .isg-select:focus-visible { outline-offset: -2px; }
-.isg-filterbar .isg-select .isg-icon { width: 16px; height: 16px; }
+@media (hover: hover) { :is(.isg-filterbar, .isg-card__head) .isg-select:hover { background: none; } :is(.isg-filterbar, .isg-card__head) .isg-select:hover::before { background: var(--fill-hover); } }
+:is(.isg-filterbar, .isg-card__head) .isg-select:active { background: none; }
+:is(.isg-filterbar, .isg-card__head) .isg-select:active::before { background: var(--fill-hover); }
+:is(.isg-filterbar, .isg-card__head) .isg-select:focus-visible { outline-offset: -2px; }
+:is(.isg-filterbar, .isg-card__head) .isg-select .isg-icon { width: 16px; height: 16px; }
 /* 필터 묶음: 필터 줄과 이름 거르기 칸(SearchField)을 함께 둘 때 감싼다. 이름 칸은 옆으로 밀리는 줄에 넣지 않는다
    (넘치는 줄의 끝에 두면 360·390 에서 화면 밖으로 밀려 칸도, 친 글자도 보이지 않는다).
    1024 미만은 줄 아래에 한 줄을 다 쓰고, 1024 이상은 줄 오른쪽 끝에 선다. 차례는 줄 → 이름 칸으로 두 모양이 같다.

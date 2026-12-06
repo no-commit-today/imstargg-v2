@@ -1,4 +1,7 @@
 .isg-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+/* 줄 끝 모양(1024 미만 플레이어 프로필 줄의 오른쪽): 버튼 아래에 문구, 둘 다 오른쪽 맞춤. 버튼 44 + 틈 4 + 문구 16 = 64px 로 64px 얼굴 줄 안에 든다 */
+.isg-refresh--end { flex: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: var(--space-4); text-align: right; }
+.isg-refresh--end .isg-refresh__meta { justify-content: flex-end; }
 .isg-refresh__info { display: grid; gap: var(--space-2); min-width: 0; }
 .isg-refresh__meta {
   display: flex;

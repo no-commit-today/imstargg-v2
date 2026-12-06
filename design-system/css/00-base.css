@@ -20,6 +20,7 @@ html, [data-shape="mobile"] {
   --block-radius: var(--radius-16);
   --key-pad: var(--space-12);
   --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 1024 미만은 작게(사람 댓글 2026-12-06) */
+  --chip-pad: var(--space-12); /* 칩 좌우: 360 에서 배틀 유형 다섯 칩이 한 줄에 든다(사람 선택 '방금 한 판까지', 2026-12-07) */
 }
 @media (min-width: 1024px) {
   html {
@@ -38,6 +39,7 @@ html, [data-shape="mobile"] {
     --block-radius: var(--radius-12);
     --key-pad: var(--space-20);
     --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
+    --chip-pad: var(--space-16);
   }
 }
 [data-shape="desktop"] {
@@ -56,6 +58,7 @@ html, [data-shape="mobile"] {
   --block-radius: var(--radius-12);
   --key-pad: var(--space-20);
   --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
+  --chip-pad: var(--space-16);
 }
 html, [data-shape] { font-size: var(--fs-body); line-height: var(--lh-body); }
 

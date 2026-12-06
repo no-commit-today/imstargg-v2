@@ -1,4 +1,4 @@
-<!-- @dsCard group="화면 부품" height=520 -->
+<!-- @dsCard group="화면 부품" height=640 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -9,6 +9,10 @@
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
   .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-profile { display: flex; align-items: center; gap: var(--space-12); max-width: 390px; }
+  .pv-who { display: grid; flex: 1 1 auto; min-width: 0; }
+  .pv-who > * { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pv-who > :last-child { color: var(--ink-2); }
 </style>
 </head>
 <body>
@@ -39,6 +43,17 @@
     <div class="isg-refresh" data-state="failed">
       <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>다시 시도</button>
       <div class="isg-refresh__info"><p class="isg-refresh__meta"><svg data-icon="circle-alert"></svg>갱신하지 못했어요</p><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">1024 미만 · 프로필 줄 끝(isg-refresh--end)</p>
+    <div class="pv-profile" data-shape="mobile">
+      <span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">H</span></span>
+      <div class="pv-who"><p class="title-2">HelloWorld</p><p class="caption">#88J8Q9RPV · 브롤 연구소</p></div>
+      <div class="isg-refresh isg-refresh--end" data-state="ready">
+        <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>전적 갱신</button>
+        <div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div>
+      </div>
     </div>
   </section>
   <section>

@@ -6,7 +6,7 @@
 
 - 틀은 `<div class="isg-searchdrop isg-float" role="region" aria-label>` 이다. 결과는 링크 목록이다(listbox·option 을 쓰지 않는다. 행이 페이지로 가는 링크이고, 묶음 머리·지우기 버튼·빈 문구가 함께 있기 때문이다).
 - 묶음은 `<section class="isg-searchdrop__group" aria-labelledby>` 이다.
-  - 머리 `<div class="isg-searchdrop__head">` 안의 `<h3 class="isg-searchdrop__title-h" id>` 에 묶음 이름과 `<span class="isg-searchdrop__count">2명</span>` 을 쓴다.
+  - 머리 `<div class="isg-searchdrop__head">` 안의 `<h3 class="isg-searchdrop__title-h" id>` 에 묶음 이름과 `<span class="isg-searchdrop__count">2명</span>` 을 쓴다. 제목 단계는 놓인 자리에 맞춘다. 바로 위 제목이 `h1` 이면(홈 검색 칸 아래, 모바일 검색 화면의 입력 전) `h2`, `h2` 아래면 `h3` 이다. 단계를 건너뛰지 않는다(시안 디자인 검사 2026-12-07). 모양은 `isg-searchdrop__title-h` 가 정해 단계와 상관없이 같다.
   - 행은 `<ul class="isg-searchdrop__list">` 안의 `<li>` 에 넣는다.
   - 최근 검색 머리에는 오른쪽에 "모두 지우기" 글자 버튼을 둔다. 최근 검색 줄은 `<li class="isg-searchdrop__item">` 안에 행 링크와 그 줄만 지우는 아이콘 버튼 `<button class="isg-searchdrop__remove isg-btn isg-btn--icon" aria-label="이름 지우기">`(`x`)을 나란히 둔다.
 - 행은 `<a class="isg-searchdrop__row" href>` 이다. 안에 넣는 것:

@@ -13,6 +13,8 @@
   padding: var(--space-8) var(--space-8) var(--space-4) var(--space-16);
 }
 .isg-card__title { margin: 0; font-size: var(--fs-card-title); line-height: var(--lh-card-title); font-weight: 700; color: var(--ink); }
+/* 머리 오른쪽 셀렉트: 누르는 상자 44px 가 위아래로 4px 씩 머리 안쪽 여백에 걸쳐, 머리 높이(48 · 56)를 늘리지 않는다 */
+.isg-card__head > .isg-select { flex: none; margin-block: calc((var(--control-h-dense) - var(--touch-min)) / 2); }
 .isg-card__body { padding: 0 var(--space-16) var(--space-16); }
 .isg-card--fold > summary { list-style: none; cursor: pointer; border-radius: inherit; }
 .isg-card--fold > summary::-webkit-details-marker { display: none; }
