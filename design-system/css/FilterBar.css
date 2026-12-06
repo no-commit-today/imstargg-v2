@@ -63,6 +63,16 @@
 .isg-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; margin: 0 calc(-1 * var(--gutter-mobile)); }
 .isg-filters > .isg-filterbar { margin: 0; }
 .isg-filters > .isg-search { width: auto; margin: 0 var(--gutter-mobile); }
+/* 정렬 묶음: 표 머리로 정렬할 수 없는 기준(1024 미만에서 숨는 열, 열이 없는 희귀도·최신순)이 있는 목록에만 둔다(플레이어의 브롤러 목록).
+   정렬 셀렉트(기본 크기) + 방향 버튼. 필터 줄 밖, 이름 칸 뒤의 맨 끝이다(차례는 줄 → 이름 칸 → 정렬로 두 모양이 같다).
+   1024 미만은 이름 칸과 한 줄(이름 칸이 남는 폭), 1024 이상은 줄의 오른쪽 끝.
+   방향 버튼은 누름 상태 버튼이다: aria-pressed="true" 가 내림차순이고, 그림은 지금 방향을 보인다 */
+.isg-filters__sort { position: relative; display: flex; align-items: center; gap: var(--space-4); flex: none; } /* relative: 셀렉트 안 isg-sr(절대 위치)이 옆으로 밀리는 상자 밖 문서로 새지 않게 */
+.isg-filters:has(> .isg-filters__sort) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-8); }
+.isg-filters:has(> .isg-filters__sort) > .isg-filterbar { grid-column: 1 / -1; }
+.isg-filters:has(> .isg-filters__sort) > .isg-search { margin-right: 0; }
+.isg-filters > .isg-filters__sort { grid-column: -2; margin-right: var(--gutter-mobile); }
+.isg-filters__dir[aria-pressed="true"] .isg-filters__dir-asc, .isg-filters__dir:not([aria-pressed="true"]) .isg-filters__dir-desc { display: none; }
 
 /* 1024 이상: 넘치지 않는 한 줄. 셀렉트는 기본 크기로 돌아간다 */
 @media (min-width: 1024px) {
@@ -74,6 +84,8 @@
   .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
   .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-filterbar { flex: none; } /* 자리가 모자라면 이름 칸만 줄어든다. 줄이 줄면 셀렉트가 이름 칸 위로 겹친다 */
   .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-search { flex: 0 1 280px; min-width: 0; margin: 0 0 0 auto; }
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-filters__sort { margin: 0 0 0 auto; }
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-search + .isg-filters__sort { margin: 0; }
 }
 @media (min-width: 1024px) and (hover: hover) { .isg-filterbar:not([data-shape="mobile"]) .isg-select:hover { background: var(--fill-hover); } }
 @media (min-width: 1024px) { .isg-filterbar:not([data-shape="mobile"]) .isg-select:active { background: var(--fill-hover); } }
@@ -85,5 +97,7 @@
 .isg-filters:has(> .isg-filterbar[data-shape="desktop"]) { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
 .isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-filterbar { flex: none; }
 .isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-search { flex: 0 1 280px; min-width: 0; margin: 0 0 0 auto; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-filters__sort { margin: 0 0 0 auto; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-search + .isg-filters__sort { margin: 0; }
 @media (hover: hover) { .isg-filterbar[data-shape="desktop"] .isg-select:hover { background: var(--fill-hover); } }
 .isg-filterbar[data-shape="desktop"] .isg-select:active { background: var(--fill-hover); }

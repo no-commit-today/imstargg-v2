@@ -38,7 +38,12 @@
 - 1024 이상에서는 행 높이가 `row-h-desktop`(56px)이다. 숨은 열이 보이고, 펼침 단추와 펼침 행은 쓰지 않는다. 이름 열은 240px 다.
 - `isg-col-name` 을 쓰는 표는 1024 이상에서 폭이 720px 이상인 자리에 둔다. 좁은 자리에는 `data-shape="mobile"` 을 단다.
 - `table` 에 `data-shape="mobile|desktop"` 을 달면 그 모양으로 고정된다. `desktop` 은 1024 이상 화면에서만 단다(핀 링크가 24px 이다).
-- 숨는 열이 없는 표(랭킹, 클럽 멤버, 플레이어의 브롤러 목록)는 펼침 단추 열과 펼침 행을 두지 않는다.
+- 숨는 열이 없는 표(랭킹, 클럽 멤버)는 펼침 단추 열과 펼침 행을 두지 않는다.
+- 플레이어의 브롤러 목록은 1024 미만에서 펼친다(사람 결정 2026-12-06 "펼친 행"):
+  - 열은 브롤러 · 전투(`isg-col-num`) · 승률(`isg-col-num`) · 트로피(`isg-col-count isg-col-desktop`) · 파워(`isg-col-num isg-col-desktop`) · 빌드(`isg-col-desktop`, `ItemSlots` 의 `isg-items--sm`) · 펼침이다. 1024 미만에 보이는 열은 넷이다(펼침 행 `colspan="4"`).
+  - 1024 미만의 작은 줄은 역할 아이콘 뒤에 파워 · 트로피를 `isg-table__sub-num isg-table__sub-mobile` 로 붙인다: `<span aria-hidden="true">P11</span><span class="isg-sr">파워 11</span> · 1,248`. 360 폭에서 '파워 11 · 1,248' 은 잘려 줄였다.
+  - 펼침 행에는 빌드(`isg-table__dl-full`, `ItemSlots` 22px) · 최고 트로피 · 승-패-무 · 프레스티지를 둔다.
+  - 표 머리 정렬과 함께 정렬 묶음(`FilterBar` 의 `isg-filters__sort`)을 둔다. 둘은 같은 값을 보인다: 표 머리를 누르면 셀렉트 값과 방향이 바뀌고, 셀렉트로 고른 기준이 보이는 열이면 그 열 머리에 방향 화살표가 선다. 열이 없거나 숨은 기준(희귀도 · 최신순, 1024 미만의 트로피 · 파워)이면 모든 열 머리가 쉬는 화살표다.
 - 표에는 테두리, 머리 띠, 행 사이 선이 없다. 바탕은 `surface`, 열 제목은 `ink-3` 다. 모서리는 1024 미만 `radius-16`, 이상 `radius-12` 다.
 - 머리줄은 스크롤해도 화면 위에 붙어 있다. 위에 붙어 있는 머리 띠가 있는 화면은 `--table-sticky-top` 에 그 높이를 준다. 화면은 `scroll-padding-top` 에 머리줄 높이(`control-h`)까지 더해, 키보드로 옮긴 행이 머리줄 밑에 숨지 않게 한다.
 
