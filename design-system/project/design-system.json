@@ -63,15 +63,17 @@
     "icon_class_support.svg",
     "icon_class_tank.svg",
     "icon_info_super.png",
+    "icon_trophy.webp",
     "tag-guide-player-1.webp",
     "tag-guide-player-2.webp",
     "tag-guide-club-1.webp",
     "tag-guide-club-2.webp",
     "tag-guide-club-3.webp",
-    "gus_pin.png",
-    "gus_sad_pin.png",
-    "gus_phew_pin.png",
-    "gus_facepalm_pin.png"
+    "edgar_sad_pin.png",
+    "otis_pin.png",
+    "leon_phew_pin.png",
+    "spike_facepalm_pin.png",
+    "crow_phew_pin.png"
    ],
    "files": {
     "icon_class_artillery.svg": {
@@ -152,29 +154,41 @@
      "size": 10978,
      "type": "image/webp"
     },
-    "gus_pin.png": {
-     "name": "gus_pin.png",
-     "blob": "43aef545062fd14551b942bb5c6b5a63",
-     "size": 13544,
+    "edgar_sad_pin.png": {
+     "name": "edgar_sad_pin.png",
+     "blob": "e1fb3e8372d753efe9d5d0be1b7ca98d",
+     "size": 11806,
      "type": "image/png"
     },
-    "gus_sad_pin.png": {
-     "name": "gus_sad_pin.png",
-     "blob": "03b1d5b96afefb2ee97d904a48a28c86",
-     "size": 19226,
+    "otis_pin.png": {
+     "name": "otis_pin.png",
+     "blob": "08365e75818db5583c730f544924e3c3",
+     "size": 14134,
      "type": "image/png"
     },
-    "gus_phew_pin.png": {
-     "name": "gus_phew_pin.png",
-     "blob": "e8f4ea425fb02c2bcdb537fa314dfd6b",
-     "size": 15245,
+    "leon_phew_pin.png": {
+     "name": "leon_phew_pin.png",
+     "blob": "9d59134b87d27b27dd35591ba81aaf1a",
+     "size": 11979,
      "type": "image/png"
     },
-    "gus_facepalm_pin.png": {
-     "name": "gus_facepalm_pin.png",
-     "blob": "cd1442a136fac9b5fcc569082d65a0f2",
-     "size": 24893,
+    "spike_facepalm_pin.png": {
+     "name": "spike_facepalm_pin.png",
+     "blob": "9c86881a73c1d4aa588ea4efe23571b2",
+     "size": 16642,
      "type": "image/png"
+    },
+    "crow_phew_pin.png": {
+     "name": "crow_phew_pin.png",
+     "blob": "448f48fd04bbc86240e146b970008c4c",
+     "size": 10598,
+     "type": "image/png"
+    },
+    "icon_trophy.webp": {
+     "name": "icon_trophy.webp",
+     "blob": "5442c3cdc3cf8f4e946bfaaab266b6db",
+     "size": 2788,
+     "type": "image/webp"
     }
    }
   },
@@ -718,8 +732,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-06T22:56:10Z",
+  "at": "2026-12-07T02:28:00Z",
   "via": "Claude Code",
-  "note": "아래 줄 검색어 일치(시안 요청 11·사람 지시): .isg-searchdrop__sub·.isg-table__sub 안의 mark 도 바탕 없음·ink·굵게, 나머지 아래 줄은 ink-3. 마크업은 <mark>#태그</mark> 하나. 드롭다운 견본 '#태그 입력' 클럽 행을 일치 예시로, README(SearchDropdown·DataTable)에 한 줄씩"
+  "note": "모바일 글자 단계(사람 선택 '합의안'): metric-md 22/28, 새 단계 data · data-strong 13/18(전투 결과 · KPI 보조 줄 · 표 보조 줄, 두 모양 같은 값), 도넛 승률 14/20, 글 문단 isg-prose(14·15/22 + keep-all), KeyMetric 값 앞 그림 isg-kpi__icon(16 · 28px)과 Game 묶음 icon_trophy, README 글자 표를 한 표로 고치고 1024 이상 전용 클래스 목록을 규칙으로, KeyMetric 견본의 낡은 '순위' 칸을 티어 · 승률 · 픽률로"
  }
 }

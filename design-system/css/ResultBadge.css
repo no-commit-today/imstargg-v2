@@ -4,8 +4,8 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: var(--fs-data); /* data-strong: 전투 행의 주 정보라 1024 미만에서도 13px */
+  line-height: var(--lh-data);
   font-weight: 600;
   white-space: nowrap;
 }

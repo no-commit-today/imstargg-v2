@@ -14,7 +14,7 @@
 .isg-donut circle { fill: none; stroke-width: 4; }
 .isg-donut__loss { stroke: color-mix(in srgb, var(--down) 45%, var(--surface)); }
 .isg-donut__win { stroke: var(--win-bg); }
-.isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 700; font-variant-numeric: tabular-nums; }
+.isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; font-variant-numeric: tabular-nums; } /* 1024 미만 14/20, 이상 15/22 */
 
 /* 많이 쓴 브롤러: 초상 24 · 이름 · 승률 · 승패 */
 .isg-recent__tops { display: grid; gap: var(--space-8); max-width: 320px; margin: 0; padding: 0; list-style: none; }
@@ -33,12 +33,10 @@
 @media (min-width: 1024px) {
   .isg-recent:not([data-shape="mobile"]) .isg-recent__body { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-32); }
   .isg-recent:not([data-shape="mobile"]) .isg-donut { width: 88px; height: 88px; }
-  .isg-recent:not([data-shape="mobile"]) .isg-donut__pct { font-size: var(--fs-body); line-height: var(--lh-body); }
   .isg-recent:not([data-shape="mobile"]) .isg-rolebars { grid-template-columns: repeat(7, 28px); column-gap: var(--space-6); }
   .isg-recent:not([data-shape="mobile"]) .isg-rolebar__track { height: 56px; }
 }
 .isg-recent[data-shape="desktop"] .isg-recent__body { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-32); }
 .isg-recent[data-shape="desktop"] .isg-donut { width: 88px; height: 88px; }
-.isg-recent[data-shape="desktop"] .isg-donut__pct { font-size: var(--fs-body); line-height: var(--lh-body); }
 .isg-recent[data-shape="desktop"] .isg-rolebars { grid-template-columns: repeat(7, 28px); column-gap: var(--space-6); }
 .isg-recent[data-shape="desktop"] .isg-rolebar__track { height: 56px; }

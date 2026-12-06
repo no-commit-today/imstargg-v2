@@ -92,7 +92,8 @@
 .isg-table__row :is(a, button):not(.isg-table__link) { position: relative; z-index: 2; }
 .isg-table__name { display: grid; min-width: 0; }
 .isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
+/* 표 보조 줄(이름 아래 숫자 · 태그): data 13/18. 1024 미만 행 48px 안에 이름 20 + 보조 18 이 든다 */
+.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-3); }
 /* 숫자를 덧붙인 작은 줄: 좁으면 글자만 말줄임하고 숫자는 남긴다 */
 .isg-table__sub:has(> .isg-table__sub-num) { display: flex; gap: var(--space-4); }
 .isg-table__sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

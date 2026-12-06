@@ -341,11 +341,13 @@ const AUDIT = String(function audit(win, doc, meta) {
     if (Math.abs(a - b) > 0.5) R.align.push(`${desc(d)}: 행 ${a.toFixed(1)} ≠ 펼친 내용 ${b.toFixed(1)}`);
   }
   // 1024 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭 15px, 24px 배지 13px 은 정한 값)
+  // 13px 은 행의 주 정보를 맡는 data 단계(--fs-data)를 쓰는 자리에서만 맞다(2026-12-07 사람 선택 '합의안')
+  const DATA13 = '.isg-tier, .isg-result, .isg-kpi__sub, .isg-keys__sub, .isg-table__sub, .data, .data-strong';
   if (meta.width < 1024) for (const el of all) {
     if (skip(el) || !visible(el) || !el.closest('[class*="isg-"]') || el.closest('[data-shape="desktop"]')) continue;
     if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const size = parseFloat(cs(el).fontSize);
-    const bad = (size === 13 && !el.closest('.isg-tier')) || (size === 15 && !el.closest('.isg-tabs')) || (size === 16 && el.matches('.isg-table__strong, .isg-roles__wr'));
+    const bad = (size === 13 && !el.closest(DATA13)) || (size === 15 && !el.closest('.isg-tabs')) || (size === 16 && el.matches('.isg-table__strong, .isg-roles__wr'));
     if (bad) R.type.push(`${desc(el)}: ${size}px`);
   }
   R.type = R.type.slice(0, 8);

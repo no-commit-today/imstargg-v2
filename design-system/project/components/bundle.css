@@ -3,12 +3,13 @@
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
 /* 모양별 글자·칸 크기. 1024 미만(모바일 모양)이 기본이고 1024 이상에서 데스크탑 값이 된다.
    data-shape 를 단 요소 안은 그 모양의 값으로 고정된다. 글자 값은 괄호 안 글자 토큰과 같다.
-   1024 미만은 데스크탑보다 크지 않다: 본문 14, 작은 글자 12, 행 48 */
+   1024 미만은 데스크탑보다 크지 않다: 본문 14, 작은 글자 12, 주 정보의 작은 줄 13, 행 48 */
 html, [data-shape="mobile"] {
   --fs-body: 14px; --lh-body: 20px;             /* body-compact */
   --fs-small: 12px; --lh-small: 16px;           /* caption */
+  --fs-data: 13px; --lh-data: 18px;             /* data: 두 모양이 같은 값이라 데스크탑 블록에는 다시 적지 않는다 */
   --fs-num: 14px; --lh-num: 20px;               /* metric-xs */
-  --fs-key: 18px; --lh-key: 24px;               /* metric-md */
+  --fs-key: 22px; --lh-key: 28px;               /* metric-md */
   --fs-key-label: 12px; --lh-key-label: 16px;   /* label */
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
@@ -108,6 +109,10 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 }
 
 .isg-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 글 문단(소개 · 이용약관의 본문): 본문 글자에 줄만 22px 로 띄운다(1024 미만 14/22, 이상 15/22).
+   낱말 가운데서 줄을 바꾸지 않고(keep-all), 한 낱말이 칸보다 길 때만 그 안에서 바꾼다 */
+.isg-prose { font-size: var(--fs-body); line-height: 22px; word-break: keep-all; overflow-wrap: break-word; }
 
 /* 게임 결 글자: 게임 글꼴(--font-game) + 흰 채움 + 검은 외곽선 + 아래 그림자. 이름 둘에만 쓴다:
    브롤러 머리의 이름(놓인 면과 상관없이, 카드 면 위여도)과 모드 띠의 모드 이름(2026-12-06 사람 결정·댓글). 쪽 제목·카드 제목·표·숫자·플레이어 이름에는 쓰지 않는다.
@@ -689,7 +694,8 @@ html {
 .isg-table__row :is(a, button):not(.isg-table__link) { position: relative; z-index: 2; }
 .isg-table__name { display: grid; min-width: 0; }
 .isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
+/* 표 보조 줄(이름 아래 숫자 · 태그): data 13/18. 1024 미만 행 48px 안에 이름 20 + 보조 18 이 든다 */
+.isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-3); }
 /* 숫자를 덧붙인 작은 줄: 좁으면 글자만 말줄임하고 숫자는 남긴다 */
 .isg-table__sub:has(> .isg-table__sub-num) { display: flex; gap: var(--space-4); }
 .isg-table__sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -876,8 +882,8 @@ html {
   display: inline-flex;
   align-items: center;
   flex: none;
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-size: var(--fs-data); /* data-strong: 전투 행의 주 정보라 1024 미만에서도 13px */
+  line-height: var(--lh-data);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -910,7 +916,7 @@ html {
 .isg-donut circle { fill: none; stroke-width: 4; }
 .isg-donut__loss { stroke: color-mix(in srgb, var(--down) 45%, var(--surface)); }
 .isg-donut__win { stroke: var(--win-bg); }
-.isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 700; font-variant-numeric: tabular-nums; }
+.isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; font-variant-numeric: tabular-nums; } /* 1024 미만 14/20, 이상 15/22 */
 
 /* 많이 쓴 브롤러: 초상 24 · 이름 · 승률 · 승패 */
 .isg-recent__tops { display: grid; gap: var(--space-8); max-width: 320px; margin: 0; padding: 0; list-style: none; }
@@ -929,13 +935,11 @@ html {
 @media (min-width: 1024px) {
   .isg-recent:not([data-shape="mobile"]) .isg-recent__body { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-32); }
   .isg-recent:not([data-shape="mobile"]) .isg-donut { width: 88px; height: 88px; }
-  .isg-recent:not([data-shape="mobile"]) .isg-donut__pct { font-size: var(--fs-body); line-height: var(--lh-body); }
   .isg-recent:not([data-shape="mobile"]) .isg-rolebars { grid-template-columns: repeat(7, 28px); column-gap: var(--space-6); }
   .isg-recent:not([data-shape="mobile"]) .isg-rolebar__track { height: 56px; }
 }
 .isg-recent[data-shape="desktop"] .isg-recent__body { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-32); }
 .isg-recent[data-shape="desktop"] .isg-donut { width: 88px; height: 88px; }
-.isg-recent[data-shape="desktop"] .isg-donut__pct { font-size: var(--fs-body); line-height: var(--lh-body); }
 .isg-recent[data-shape="desktop"] .isg-rolebars { grid-template-columns: repeat(7, 28px); column-gap: var(--space-6); }
 .isg-recent[data-shape="desktop"] .isg-rolebar__track { height: 56px; }
 
@@ -1069,12 +1073,22 @@ html {
 .isg-kpi__label { margin: 0; font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; color: var(--ink-2); }
 /* 핵심 숫자: 1024 미만 metric-md, 이상 metric-lg */
 .isg-kpi__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--p1-ink); }
-.isg-kpi__sub { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-kpi__sub { margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); }
+/* 값 앞 그림(트로피 · 랭크 그림, 꾸밈이라 alt=""): 1024 미만 16px · 간격 4, 이상 28px · 간격 8.
+   360 폭 두 칸에서 '1,024,330' 이 그림과 함께 칸 안쪽(136px)에 든다 */
+.isg-kpi__value:has(> .isg-kpi__icon) { display: flex; align-items: center; gap: var(--space-4); }
+.isg-kpi__icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
 /* 1024 미만은 폭을 나눠 채운다(360 폭에서 둘이 나란히 선다). 한 칸이 150px 아래로 좁아지면 아래로 내려간다.
    1024 이상은 띠가 끝없이 늘면 숫자보다 노란 면이 커지므로 한 칸을 320px 까지로 묶고 남는 폭은 오른쪽에 둔다 */
 .isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
-@media (min-width: 1024px) { .isg-kpi-group:not([data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); } }
+@media (min-width: 1024px) {
+  .isg-kpi-group:not([data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
+  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
+  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__icon { width: 28px; height: 28px; }
+}
 .isg-kpi-group[data-shape="desktop"] { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
+.isg-kpi[data-shape="desktop"] .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
+.isg-kpi[data-shape="desktop"] .isg-kpi__icon { width: 28px; height: 28px; }
 
 /* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
    칸은 이름(label)과 값만 가진다. 1024 미만은 보조 줄을 숨긴다 */
@@ -1094,7 +1108,7 @@ html {
 /* 티어 칸(브롤러 상세, 1024 미만): 값 자리에 티어 배지와 점수 */
 .isg-keys__value.isg-keys__tier { display: flex; align-items: center; gap: var(--space-6); }
 .isg-keys__score { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
-.isg-keys__sub { display: none; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
+.isg-keys__sub { display: none; margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); white-space: nowrap; }
 @media (min-width: 1024px) {
   .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
@@ -1620,7 +1634,8 @@ html {
 .isg-state__msg { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 
 /* 쪽 전체 상태: 404 · 플레이어/클럽 없음 · 오류. 쪽 제목(h1)이 있는 가운데 묶음이고, 아이콘 대신 그림 자리를 둔다(사람 댓글 2026-12-06,
-   "팬킷에서 이미지 같은거 가져와서 사용할 수 있을 것 같은데. 거스가 우는 모습?"). 쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
+   "팬킷에서 이미지 같은거 가져와서 사용할 수 있을 것 같은데. 거스가 우는 모습?"). 그림은 화면마다 다른 브롤러의 감정 핀이다(사람 댓글 2026-12-07).
+   쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
    차례: 그림 → (404 · 태그) → 제목 → 버튼 줄 → 상태 줄 */
 .isg-state--page { padding: var(--space-48) 0; }
 .isg-state__art { display: grid; place-items: center; width: 128px; height: 128px; border-radius: var(--radius-pill); background: var(--surface); }
@@ -1629,6 +1644,12 @@ html {
 .isg-state__tag { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .isg-state__title { margin: 0; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .isg-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
+/* 게임에 없는 태그: 입력한 태그를 채운 검색 칸 + 주 버튼 '다시 검색'. 1024 미만은 쪽 폭을 채우고, 이상은 최대 400px */
+.isg-state__search { display: flex; gap: var(--space-8); width: 100%; max-width: 400px; }
+.isg-state__search > .isg-search { flex: 1 1 auto; min-width: 0; }
+.isg-state__search > .isg-btn { flex: none; }
+/* 입력의 기본 최소 폭(size 20 만큼)이 묶음의 최소 폭을 키워 360 에서 넘치지 않게 한다. 폭은 flex 가 나눈다 */
+.isg-state__search .isg-search__input { width: 0; }
 .isg-state__status { display: inline-flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--down); }
 @media (min-width: 1024px) {
   .isg-state--page:not([data-shape="mobile"]) { padding: var(--space-64) 0; }

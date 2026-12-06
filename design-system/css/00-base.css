@@ -1,12 +1,13 @@
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
 /* 모양별 글자·칸 크기. 1024 미만(모바일 모양)이 기본이고 1024 이상에서 데스크탑 값이 된다.
    data-shape 를 단 요소 안은 그 모양의 값으로 고정된다. 글자 값은 괄호 안 글자 토큰과 같다.
-   1024 미만은 데스크탑보다 크지 않다: 본문 14, 작은 글자 12, 행 48 */
+   1024 미만은 데스크탑보다 크지 않다: 본문 14, 작은 글자 12, 주 정보의 작은 줄 13, 행 48 */
 html, [data-shape="mobile"] {
   --fs-body: 14px; --lh-body: 20px;             /* body-compact */
   --fs-small: 12px; --lh-small: 16px;           /* caption */
+  --fs-data: 13px; --lh-data: 18px;             /* data: 두 모양이 같은 값이라 데스크탑 블록에는 다시 적지 않는다 */
   --fs-num: 14px; --lh-num: 20px;               /* metric-xs */
-  --fs-key: 18px; --lh-key: 24px;               /* metric-md */
+  --fs-key: 22px; --lh-key: 28px;               /* metric-md */
   --fs-key-label: 12px; --lh-key-label: 16px;   /* label */
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
@@ -106,6 +107,10 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 }
 
 .isg-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 글 문단(소개 · 이용약관의 본문): 본문 글자에 줄만 22px 로 띄운다(1024 미만 14/22, 이상 15/22).
+   낱말 가운데서 줄을 바꾸지 않고(keep-all), 한 낱말이 칸보다 길 때만 그 안에서 바꾼다 */
+.isg-prose { font-size: var(--fs-body); line-height: 22px; word-break: keep-all; overflow-wrap: break-word; }
 
 /* 게임 결 글자: 게임 글꼴(--font-game) + 흰 채움 + 검은 외곽선 + 아래 그림자. 이름 둘에만 쓴다:
    브롤러 머리의 이름(놓인 면과 상관없이, 카드 면 위여도)과 모드 띠의 모드 이름(2026-12-06 사람 결정·댓글). 쪽 제목·카드 제목·표·숫자·플레이어 이름에는 쓰지 않는다.

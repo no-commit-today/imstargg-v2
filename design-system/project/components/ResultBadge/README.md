@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- 결과 글자: `<span class="isg-result isg-result--win|loss|draw">` 에 "승리"·"패배"·"무승부"를 쓴다. 순위형은 `<span class="isg-result isg-result--rank">#2</span>` 다.
+- 결과 글자: `<span class="isg-result isg-result--win|loss|draw">` 에 "승리"·"패배"·"무승부"를 쓴다. 글자는 두 모양 모두 `data-strong`(13/18 · 600)이다. 전투 행의 주 정보라 1024 미만에서도 12px 로 줄이지 않는다(외부 검토 2026-12-07, 사람이 합의안을 고름). 순위형은 `<span class="isg-result isg-result--rank">#2</span>` 다.
 - 행 면: 전투 한 줄을 감싸는 요소에 `class="isg-result-row" data-result="win|loss|draw|rank"` 를 단다. 면은 모서리 `radius-12` 의 한 가지 색이다.
 - 행의 격자(결과 칸 · 모드 · 내 브롤러 · 수치 · 팀 · 트로피 · 펼침)는 화면이 조립한다. 시안의 자리는 셋이다.
   - 1024 이상: 왼쪽 72px 한 칸의 맨 위가 결과 글자이고, 그 아래가 몇 분 전(`ink-2`) · 소요 시간(`ink-3`)이다.

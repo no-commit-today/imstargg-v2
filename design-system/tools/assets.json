@@ -74,6 +74,12 @@
    "size": 2185,
    "type": "image/png"
   },
+  "icon_trophy.webp": {
+   "name": "icon_trophy.webp",
+   "blob": "5442c3cdc3cf8f4e946bfaaab266b6db",
+   "size": 2788,
+   "type": "image/webp"
+  },
   "tag-guide-player-1.webp": {
    "name": "tag-guide-player-1.webp",
    "blob": "76438d987b45c9d5baacc713883baa86",
@@ -104,28 +110,34 @@
    "size": 10978,
    "type": "image/webp"
   },
-  "gus_pin.png": {
-   "name": "gus_pin.png",
-   "blob": "43aef545062fd14551b942bb5c6b5a63",
-   "size": 13544,
+  "edgar_sad_pin.png": {
+   "name": "edgar_sad_pin.png",
+   "blob": "e1fb3e8372d753efe9d5d0be1b7ca98d",
+   "size": 11806,
    "type": "image/png"
   },
-  "gus_sad_pin.png": {
-   "name": "gus_sad_pin.png",
-   "blob": "03b1d5b96afefb2ee97d904a48a28c86",
-   "size": 19226,
+  "otis_pin.png": {
+   "name": "otis_pin.png",
+   "blob": "08365e75818db5583c730f544924e3c3",
+   "size": 14134,
    "type": "image/png"
   },
-  "gus_phew_pin.png": {
-   "name": "gus_phew_pin.png",
-   "blob": "e8f4ea425fb02c2bcdb537fa314dfd6b",
-   "size": 15245,
+  "leon_phew_pin.png": {
+   "name": "leon_phew_pin.png",
+   "blob": "9d59134b87d27b27dd35591ba81aaf1a",
+   "size": 11979,
    "type": "image/png"
   },
-  "gus_facepalm_pin.png": {
-   "name": "gus_facepalm_pin.png",
-   "blob": "cd1442a136fac9b5fcc569082d65a0f2",
-   "size": 24893,
+  "spike_facepalm_pin.png": {
+   "name": "spike_facepalm_pin.png",
+   "blob": "9c86881a73c1d4aa588ea4efe23571b2",
+   "size": 16642,
+   "type": "image/png"
+  },
+  "crow_phew_pin.png": {
+   "name": "crow_phew_pin.png",
+   "blob": "448f48fd04bbc86240e146b970008c4c",
+   "size": 10598,
    "type": "image/png"
   }
  },
