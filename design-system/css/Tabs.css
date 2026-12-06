@@ -24,7 +24,8 @@
 }
 @media (hover: hover) { .isg-tabs__tab:hover { color: var(--ink); } }
 .isg-tabs__tab:active { color: var(--ink); }
-.isg-tabs__tab[aria-current="page"] { color: var(--ink); font-weight: 700; }
+/* 지금 쪽(page)과 쪽 안 목차의 지금 자리(location)를 같은 모양으로 칠한다 */
+.isg-tabs__tab:is([aria-current="page"], [aria-current="location"]) { color: var(--ink); font-weight: 700; }
 .isg-tabs__name { display: inline-flex; flex-direction: column; align-items: center; }
 .isg-tabs__name::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
 .isg-tabs__tab:focus-visible { outline-offset: -2px; }

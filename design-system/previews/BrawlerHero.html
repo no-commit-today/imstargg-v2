@@ -1,4 +1,4 @@
-<!-- @dsCard group="데이터 표시" height=1180 -->
+<!-- @dsCard group="데이터 표시" height=1700 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -9,125 +9,158 @@
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-phone { display: grid; gap: var(--space-16); max-width: 358px; }
+  .pv-phone .isg-filterbar, .pv-narrow .isg-filterbar { margin: 0; } /* 견본 칸에는 화면 여백이 없어 줄을 여백 밖으로 빼지 않는다 */
   .pv-narrow { display: grid; gap: var(--space-12); max-width: 328px; }
   .pv-scroll { overflow-x: auto; padding: 4px; }
-  .pv-desktop { display: grid; gap: var(--space-16); min-width: 960px; }
+  .pv-desktop { display: grid; gap: var(--space-16); min-width: 976px; }
+  .pv-stack { display: grid; gap: var(--space-12); }
+  .pv-row { display: flex; align-items: center; gap: var(--space-12); }
+  .pv-caption { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
 </style>
 </head>
 <body>
 <div class="pv">
   <section>
-    <p class="pv-label">1024 미만 · 색 면 카드와 지표 띠</p>
+    <p class="pv-label">1024 미만 · 머리 카드(초상 · 이름 · 정보 버튼) → 이벤트 셀렉트 → 지표 띠(티어 · 승률 · 픽률) → 전투 수 줄</p>
     <div class="pv-phone">
+      <div class="pv-stack">
       <section class="isg-hero" data-shape="mobile" data-rarity="rare" aria-label="콜트">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/콜트" alt=""></span>
-            <div class="isg-hero__id"><h1 class="isg-hero__name">콜트</h1><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><h1 class="isg-hero__name">콜트</h1><button class="isg-btn isg-btn--icon" type="button" aria-label="콜트 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">12위</dd></div></dl>
       </section>
+      <div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span><svg data-icon="chevron-down"></svg></button></div>
+      <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score"><span class="isg-sr">점수 </span>92.4</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div></dl>
+      <p class="pv-caption">120,640전투 · 최근 업데이트: 2시간 전</p>
+      </div>
+      <div class="pv-stack">
       <section class="isg-hero" data-shape="mobile" data-rarity="legendary" aria-label="스파이크">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/스파이크" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">스파이크</p><p class="isg-hero__meta">대미지 딜러 · 전설</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">스파이크</p><button class="isg-btn isg-btn--icon" type="button" aria-label="스파이크 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 전설</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">54.1%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">7.2%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">18위</dd></div></dl>
       </section>
+      <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score"><span class="isg-sr">점수 </span>88.1</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">54.1%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">7.2%</dd></div></dl>
+      </div>
+      <div class="pv-stack">
       <section class="isg-hero" data-shape="mobile" data-rarity="ultra" aria-label="카제">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><span class="isg-ultra" aria-hidden="true" style="--cols:6;--rows:5"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:4;--r:0"></i><i style="--c:5;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:4;--r:1"></i><i style="--c:5;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i><i style="--c:4;--r:2"></i><i style="--c:5;--r:2"></i><i style="--c:0;--r:3"></i><i style="--c:1;--r:3"></i><i style="--c:2;--r:3"></i><i style="--c:3;--r:3"></i><i style="--c:4;--r:3"></i><i style="--c:5;--r:3"></i><i style="--c:0;--r:4"></i><i style="--c:1;--r:4"></i><i style="--c:2;--r:4"></i><i style="--c:3;--r:4"></i><i style="--c:4;--r:4"></i><i style="--c:5;--r:4"></i></span><img src="@portrait/카제" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">카제</p><p class="isg-hero__meta">어쌔신 · 울트라 전설</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">카제</p><button class="isg-btn isg-btn--icon" type="button" aria-label="카제 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">어쌔신 · 울트라 전설</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">52.6%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">8.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">14위</dd></div></dl>
       </section>
+      <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span><span class="isg-keys__score"><span class="isg-sr">점수 </span>71.3</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">52.6%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">8.8%</dd></div></dl>
+      </div>
     </div>
   </section>
   <section>
     <p class="pv-label">희귀도 · 긴 이름(360 폭)</p>
     <div class="pv-narrow">
-      <section class="isg-hero" data-shape="mobile" data-rarity="epic" aria-label="래리 & 로리">
+      <section class="isg-hero" data-shape="mobile" data-rarity="epic" aria-label="래리 &amp; 로리">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/래리 & 로리" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">래리 &amp; 로리</p><p class="isg-hero__meta">투척수 · 영웅</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">래리 &amp; 로리</p><button class="isg-btn isg-btn--icon" type="button" aria-label="래리 &amp; 로리 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">투척수 · 영웅</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">50.2%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">2.1%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">58위</dd></div></dl>
       </section>
       <section class="isg-hero" data-shape="mobile" data-rarity="super-rare" aria-label="다이너마이크">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/다이너마이크" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">다이너마이크</p><p class="isg-hero__meta">투척수 · 초희귀</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">다이너마이크</p><button class="isg-btn isg-btn--icon" type="button" aria-label="다이너마이크 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">투척수 · 초희귀</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--c" role="img" aria-label="티어 C">C</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">47.3%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">1.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">63위</dd></div></dl>
       </section>
       <section class="isg-hero" data-shape="mobile" data-rarity="mythic" aria-label="모티스">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/모티스" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">모티스</p><p class="isg-hero__meta">어쌔신 · 신화</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">모티스</p><button class="isg-btn isg-btn--icon" type="button" aria-label="모티스 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">어쌔신 · 신화</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">49.6%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">6.9%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">21위</dd></div></dl>
       </section>
       <section class="isg-hero" data-shape="mobile" data-rarity="starting" aria-label="쉘리">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/쉘리" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">쉘리</p><p class="isg-hero__meta">대미지 딜러 · 기본</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">쉘리</p><button class="isg-btn isg-btn--icon" type="button" aria-label="쉘리 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 기본</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></div>
         </div>
-        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">51.0%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">3.3%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">41위</dd></div></dl>
       </section>
     </div>
   </section>
   <section>
-    <p class="pv-label">1024 이상 · 한 줄, 오른쪽 면에 티어와 지표</p>
+    <p class="pv-label">1024 미만 · 데이터 부족: 지표 띠 자리에 상태 카드</p>
+    <div class="pv-narrow">
+      <section class="isg-hero" data-shape="mobile" data-rarity="rare" aria-label="콜트">
+        <div class="isg-hero__card">
+          <div class="isg-hero__plane">
+            <span class="isg-hero__art"><img src="@portrait/콜트" alt=""></span>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">콜트</p><button class="isg-btn isg-btn--icon" type="button" aria-label="콜트 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div>
+          </div>
+        </div>
+      </section>
+      <div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span><svg data-icon="chevron-down"></svg></button></div>
+      <div class="isg-card"><div class="isg-state" data-kind="insufficient"><svg data-icon="circle-dashed"></svg><p class="isg-state__msg">데이터가 부족합니다.</p></div></div>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">1024 이상 · 오른쪽 면에 티어(점수)와 지표, 아래 줄에 이벤트 셀렉트와 전투 수</p>
     <div class="pv-scroll"><div class="pv-desktop">
+      <div class="pv-stack">
       <section class="isg-hero" data-shape="desktop" data-rarity="rare" aria-label="콜트">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/콜트" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">콜트</p><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">콜트</p><button class="isg-btn isg-btn--icon" type="button" aria-label="콜트 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></div>
+          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><p class="isg-hero__score">티어 점수 92.4</p></div>
         </div>
-        <dl class="isg-keys" data-shape="desktop"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd><dd class="isg-keys__sub">120,640전투</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd><dd class="isg-keys__sub">스타플레이어 12.3%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">12위</dd></div></dl>
+        <dl class="isg-keys" data-shape="desktop"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd><dd class="isg-keys__sub">스타플레이어 18.2%</dd></div></dl>
       </section>
-      <section class="isg-hero" data-shape="desktop" data-rarity="epic" aria-label="래리 & 로리">
+      <div class="pv-row"><div class="isg-filterbar" data-shape="desktop" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span><svg data-icon="chevron-down"></svg></button></div><p class="pv-caption">120,640전투 · 최근 업데이트: 2시간 전</p></div>
+      </div>
+      <section class="isg-hero" data-shape="desktop" data-rarity="epic" aria-label="래리 &amp; 로리">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><img src="@portrait/래리 & 로리" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">래리 &amp; 로리</p><p class="isg-hero__meta">투척수 · 영웅</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">래리 &amp; 로리</p><button class="isg-btn isg-btn--icon" type="button" aria-label="래리 &amp; 로리 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">투척수 · 영웅</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></div>
+          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span><p class="isg-hero__score">티어 점수 55.0</p></div>
         </div>
-        <dl class="isg-keys" data-shape="desktop"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">50.2%</dd><dd class="isg-keys__sub">26,970전투</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">2.1%</dd><dd class="isg-keys__sub">스타플레이어 9.1%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">58위</dd></div></dl>
+        <dl class="isg-keys" data-shape="desktop"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">50.2%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">2.1%</dd><dd class="isg-keys__sub">스타플레이어 9.1%</dd></div></dl>
       </section>
       <section class="isg-hero" data-shape="desktop" data-rarity="ultra" aria-label="카제">
         <div class="isg-hero__card">
           <div class="isg-hero__plane">
             <span class="isg-hero__art"><span class="isg-ultra" aria-hidden="true" style="--cols:6;--rows:5"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:4;--r:0"></i><i style="--c:5;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:4;--r:1"></i><i style="--c:5;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i><i style="--c:4;--r:2"></i><i style="--c:5;--r:2"></i><i style="--c:0;--r:3"></i><i style="--c:1;--r:3"></i><i style="--c:2;--r:3"></i><i style="--c:3;--r:3"></i><i style="--c:4;--r:3"></i><i style="--c:5;--r:3"></i><i style="--c:0;--r:4"></i><i style="--c:1;--r:4"></i><i style="--c:2;--r:4"></i><i style="--c:3;--r:4"></i><i style="--c:4;--r:4"></i><i style="--c:5;--r:4"></i></span><img src="@portrait/카제" alt=""></span>
-            <div class="isg-hero__id"><p class="isg-hero__name">카제</p><p class="isg-hero__meta">어쌔신 · 울트라 전설</p></div>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">카제</p><button class="isg-btn isg-btn--icon" type="button" aria-label="카제 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">어쌔신 · 울트라 전설</p></div>
           </div>
-          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></div>
+          <div class="isg-hero__tier"><span class="isg-hero__tier-label" aria-hidden="true">티어</span><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span><p class="isg-hero__score">티어 점수 71.3</p></div>
         </div>
-        <dl class="isg-keys" data-shape="desktop"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">52.6%</dd><dd class="isg-keys__sub">101,214전투</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">8.8%</dd><dd class="isg-keys__sub">스타플레이어 13.0%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">순위</dt><dd class="isg-keys__value">14위</dd></div></dl>
+        <dl class="isg-keys" data-shape="desktop"><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">52.6%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">8.8%</dd><dd class="isg-keys__sub">스타플레이어 13.0%</dd></div></dl>
+      </section>
+    </div></div>
+  </section>
+  <section>
+    <p class="pv-label">1024 이상 · 데이터 부족: 티어·점수·지표 자리를 상태 한 줄이 대신한다</p>
+    <div class="pv-scroll"><div class="pv-desktop">
+      <section class="isg-hero" data-shape="desktop" data-rarity="rare" aria-label="콜트">
+        <div class="isg-hero__card">
+          <div class="isg-hero__plane">
+            <span class="isg-hero__art"><img src="@portrait/콜트" alt=""></span>
+            <div class="isg-hero__id"><div class="isg-hero__title"><p class="isg-hero__name">콜트</p><button class="isg-btn isg-btn--icon" type="button" aria-label="콜트 정보" aria-haspopup="dialog"><svg data-icon="info"></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div>
+          </div>
+        </div>
+        <div class="isg-hero__state"><svg data-icon="circle-dashed"></svg><p>데이터가 부족합니다.</p></div>
       </section>
     </div></div>
   </section>

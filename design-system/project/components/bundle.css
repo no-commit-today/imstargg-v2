@@ -486,7 +486,8 @@ html {
 }
 @media (hover: hover) { .isg-tabs__tab:hover { color: var(--ink); } }
 .isg-tabs__tab:active { color: var(--ink); }
-.isg-tabs__tab[aria-current="page"] { color: var(--ink); font-weight: 700; }
+/* 지금 쪽(page)과 쪽 안 목차의 지금 자리(location)를 같은 모양으로 칠한다 */
+.isg-tabs__tab:is([aria-current="page"], [aria-current="location"]) { color: var(--ink); font-weight: 700; }
 .isg-tabs__name { display: inline-flex; flex-direction: column; align-items: center; }
 .isg-tabs__name::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
 .isg-tabs__tab:focus-visible { outline-offset: -2px; }
@@ -686,6 +687,10 @@ html {
 .isg-table__row[data-dim] td,
 .isg-table__row[data-dim] .isg-table__sub { color: var(--ink-3); }
 .isg-table__empty { color: var(--ink-3); }
+/* 통계 표의 작은 줄은 역할 아이콘 하나다(isg-mark, alt·title 에 역할 이름). 행 링크 위에 올려 마우스를 올리면 이름이 뜬다 */
+.isg-table__role { display: block; width: auto; height: var(--lh-small); position: relative; z-index: 2; }
+/* 데스크탑 묶음 칸이 비면 '데이터 부족' 아이콘(circle-dashed) 하나. 문구는 title·aria-label. 행 링크 위에 올린다 */
+.isg-table__hint { display: inline-flex; position: relative; z-index: 2; }
 
 /* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다 */
 .isg-table[aria-busy="true"] th { box-shadow: inset 0 -2px 0 var(--ink); }
@@ -867,13 +872,13 @@ html {
 /* ── BrawlerHero ── */
 /* 브롤러 상세의 머리. 왼쪽은 희귀도 색 면(평면 한 가지 색)이고 오른쪽 끝이 비스듬하다. 면 위에 초상·이름·역할과 희귀도를 둔다.
    그라데이션·테두리·그림자는 없다. 색 면이 화면의 색을 맡으므로 그 아래 핵심 지표는 면(surface) 띠(isg-keys)로 둔다.
-   1024 미만: 낮은 카드(96px) + 그 아래 지표 띠. 1024 이상: 카드 한 줄(136px), 오른쪽 면에 티어와 지표 */
+   1024 미만: 낮은 카드(96px)에 초상·이름만, 티어는 카드 아래 지표 띠의 첫 칸(KeyMetric). 1024 이상: 카드 한 줄(136px), 오른쪽 면에 티어와 지표 */
 .isg-hero {
   --tone: var(--fill);
   --on-tone: var(--ink);
   --hero-h: 96px;
   --hero-cut: 30px;  /* 비스듬한 가장자리가 위에서 아래로 가며 들어오는 폭 */
-  --hero-art: 124px; /* 초상 창의 폭 */
+  --hero-art: calc(var(--hero-h) * var(--portrait-ratio)); /* 초상 창의 폭: 그림 비율 그대로라 초상이 다 보인다(96 → 약 156, 136 → 약 220) */
   display: grid;
   gap: var(--space-12);
   min-width: 0;
@@ -904,9 +909,8 @@ html {
   background: var(--tone);
   color: var(--on-tone);
 }
-/* 비스듬한 가장자리: 면의 오른쪽 아래를 옆 면(surface) 색 세모로 덮는다. 초상 창은 색 면 색 세모로 덮는다 */
-.isg-hero__plane::after,
-.isg-hero__art::after {
+/* 비스듬한 가장자리: 면의 오른쪽 아래를 옆 면(surface) 색 세모로 덮는다. 초상 창 위에는 덮개를 두지 않는다(초상이 잘리지 않는다) */
+.isg-hero__plane::after {
   content: "";
   position: absolute;
   top: 0;
@@ -916,35 +920,48 @@ html {
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 .isg-hero__plane::after { background: var(--surface); }
-.isg-hero__art::after { background: var(--tone); }
 .isg-hero__art { position: absolute; inset: 0 auto 0 0; width: var(--hero-art); overflow: hidden; }
 .isg-hero__art > .isg-ultra { position: absolute; inset: 0; }
+/* 울트라: 물결 칸이 초상 창을 끝까지 채우므로 이름을 창에서 띄운다(다른 희귀도는 초상 오른쪽이 비어 있어 붙여도 된다) */
+.isg-hero[data-rarity="ultra"] .isg-hero__plane { padding-left: calc(var(--hero-art) + var(--space-12)); }
 /* 초상은 높이를 채우고 왼쪽 아래에 붙인다. 그림마다 폭이 달라도 얼굴이 있는 왼쪽이 남는다 */
 .isg-hero__art > img { position: absolute; left: 0; bottom: 0; width: auto; max-width: none; height: 100%; }
 .isg-hero__id { position: relative; display: grid; gap: var(--space-2); min-width: 0; }
-.isg-hero__name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+/* 이름 줄: 이름(h1) 옆에 정보 버튼 하나(BrawlerInfoPopover 를 연다). 긴 이름이 줄어들고 버튼은 남는다 */
+.isg-hero__title { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.isg-hero__title > .isg-btn { flex: none; color: inherit; }
+.isg-hero__title > .isg-btn:focus-visible { outline-color: currentColor; } /* 색 면 위: 링을 면 위 글자색으로 그린다 */
+.isg-hero__name { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
 .isg-hero__meta { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); }
-/* 티어: 1024 미만은 카드 오른쪽 면에 배지만, 1024 이상은 지표 앞에 이름과 함께 */
-.isg-hero__tier { flex: none; display: grid; place-items: center; padding: 0 var(--space-16) 0 var(--space-8); }
+/* 티어: 1024 이상은 지표 앞에 이름·배지·점수. 1024 미만은 카드에 두지 않는다(이름 자리를 위해, 2026-12-06 사람 결정): 지표 띠 첫 칸이 맡는다 */
+.isg-hero__tier { flex: none; display: none; }
+.isg-hero__score { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-2); white-space: nowrap; }
+/* 데이터 부족: 티어·점수·지표 자리를 상태 한 줄이 대신한다(1024 이상, 머리 오른쪽 면). 1024 미만은 카드에 티어 면을 두지 않고 카드 아래 StateView 카드를 둔다 */
+.isg-hero__state { display: none; align-items: center; gap: var(--space-8); margin-left: auto; color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); white-space: nowrap; }
+.isg-hero__state > p { margin: 0; }
 .isg-hero__tier-label { display: none; margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-2); }
 
 @media (min-width: 1024px) {
-  .isg-hero:not([data-shape="mobile"]) { --hero-h: 136px; --hero-cut: 44px; --hero-art: 200px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
+  .isg-hero:not([data-shape="mobile"]) { --hero-h: 136px; --hero-cut: 44px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__card { display: contents; }
-  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane { flex: 0 0 50%; align-self: stretch; }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__plane { flex: 0 1 50%; min-width: calc(var(--hero-art) + 160px); align-self: stretch; }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__tier { display: grid; gap: var(--space-2); justify-items: start; margin-left: auto; padding: 0; }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__tier-label { display: block; }
-  .isg-hero:not([data-shape="mobile"]):has(.isg-keys__sub) .isg-hero__tier { padding-bottom: 20px; } /* 보조 줄(18) + 틈(2)만큼 비워 지표와 줄을 맞춘다 */
+  .isg-hero:not([data-shape="mobile"]):has(.isg-keys__sub):not(:has(.isg-hero__score)) .isg-hero__tier { padding-bottom: 20px; } /* 보조 줄(18) + 틈(2)만큼 비워 지표와 줄을 맞춘다. 점수 줄이 있으면 그 줄이 자리를 맡는다 */
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__score { line-height: var(--lh-small); }
+  .isg-hero:not([data-shape="mobile"]) .isg-hero__state { display: flex; }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__tier .isg-tier { --tier: 36px; --fs-tier: 18px; }
   .isg-hero:not([data-shape="mobile"]) .isg-hero__tier .isg-tier::before { border-radius: var(--radius-8); }
   .isg-hero:not([data-shape="mobile"]) > .isg-keys { flex: none; grid-auto-columns: max-content; gap: var(--space-32); padding: 0; border-radius: 0; background: none; }
 }
-.isg-hero[data-shape="desktop"] { --hero-h: 136px; --hero-cut: 44px; --hero-art: 200px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
+.isg-hero[data-shape="desktop"] { --hero-h: 136px; --hero-cut: 44px; display: flex; align-items: center; gap: var(--space-32); height: var(--hero-h); padding-right: var(--space-32); overflow: hidden; border-radius: var(--radius-12); background: var(--surface); }
 .isg-hero[data-shape="desktop"] .isg-hero__card { display: contents; }
-.isg-hero[data-shape="desktop"] .isg-hero__plane { flex: 0 0 50%; align-self: stretch; }
+.isg-hero[data-shape="desktop"] .isg-hero__plane { flex: 0 1 50%; min-width: calc(var(--hero-art) + 160px); align-self: stretch; }
 .isg-hero[data-shape="desktop"] .isg-hero__tier { display: grid; gap: var(--space-2); justify-items: start; margin-left: auto; padding: 0; }
 .isg-hero[data-shape="desktop"] .isg-hero__tier-label { display: block; }
-.isg-hero[data-shape="desktop"]:has(.isg-keys__sub) .isg-hero__tier { padding-bottom: 20px; }
+.isg-hero[data-shape="desktop"]:has(.isg-keys__sub):not(:has(.isg-hero__score)) .isg-hero__tier { padding-bottom: 20px; }
+.isg-hero[data-shape="desktop"] .isg-hero__score { line-height: var(--lh-small); }
+.isg-hero[data-shape="desktop"] .isg-hero__state { display: flex; }
 .isg-hero[data-shape="desktop"] .isg-hero__tier .isg-tier { --tier: 36px; --fs-tier: 18px; }
 .isg-hero[data-shape="desktop"] .isg-hero__tier .isg-tier::before { border-radius: var(--radius-8); }
 .isg-hero[data-shape="desktop"] > .isg-keys { flex: none; grid-auto-columns: max-content; gap: var(--space-32); padding: 0; border-radius: 0; background: none; }
@@ -985,6 +1002,9 @@ html {
 .isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 .isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+/* 티어 칸(브롤러 상세, 1024 미만): 값 자리에 티어 배지와 점수 */
+.isg-keys__value.isg-keys__tier { display: flex; align-items: center; gap: var(--space-6); }
+.isg-keys__score { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .isg-keys__sub { display: none; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
 @media (min-width: 1024px) {
   .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
@@ -1455,8 +1475,9 @@ html {
 .isg-event:active { background: var(--surface-hover); }
 .isg-event > .isg-mode--band { flex: none; }
 /* 4:5 는 카드가 아니라 맵 틀의 비율이다: 세로 맵과 정사각 맵이 잘리지 않고 같은 크기로 든다. 좁은 격자에서도 틀이 눌리지 않는다 */
-.isg-event__map { position: relative; flex: none; aspect-ratio: 4 / 5; background: var(--fill); }
-.isg-event__map > img { position: absolute; inset: var(--space-8); width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+/* 틀에는 바탕·안쪽 여백이 없다: 맵 그림이 틀을 다 쓰고 남는 자리는 카드 면이다(사람 말 "여기 이렇게 빈공간이 많아야 될까?", 2026-12-06) */
+.isg-event__map { position: relative; flex: none; aspect-ratio: 4 / 5; }
+.isg-event__map > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 /* 맵 그림이 없으면 틀 가운데에 모드 아이콘을 둔다 */
 .isg-event__map > .isg-event__icon { position: absolute; inset: auto; top: 50%; left: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); object-fit: contain; }
 .isg-event__left {
@@ -1474,12 +1495,12 @@ html {
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
+  white-space: nowrap; /* 칩은 한 줄이다. 꺾이면 24px 알약 밖으로 나간다 */
 }
 .isg-event__info { display: grid; gap: var(--space-2); padding: var(--space-8) var(--space-12) var(--space-12); }
 .isg-event__name {
   display: -webkit-box;
   overflow: hidden;
-  min-height: calc(var(--lh-body) * 2); /* 두 줄 자리를 늘 잡아 한 줄 이름 카드와 맵 크기를 맞춘다 */
   font-weight: 600;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

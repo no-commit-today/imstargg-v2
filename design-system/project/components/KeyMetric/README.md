@@ -28,4 +28,5 @@
 - 바탕은 `surface`, 숫자는 `ink` 다. 노랑을 쓰지 않는다.
 - `BrawlerHero` 처럼 화면에 색 면이 이미 있을 때 P1 띠 대신 쓴다. 1024 미만은 머리 아래 한 줄 띠이고, 1024 이상은 머리의 오른쪽 면 안에 들어간다.
 - 1024 미만에는 이름과 값만 둔다(값 `metric-md`). 칸이 좁아 긴 보조 값이 들지 않는다. 전투 수와 갱신 시각은 띠 아래 작은 줄에 둔다.
+- 티어 칸(브롤러 상세, 1024 미만): 이름 "티어", 값 자리 `<dd class="isg-keys__value isg-keys__tier">` 에 `TierBadge` 와 점수 `<span class="isg-keys__score"><span class="isg-sr">점수 </span>92.4</span>`. 띠의 첫 칸이고 칸은 셋이다(티어 · 승률 · 픽률). 1024 이상에서는 티어가 머리의 오른쪽 면에 있어 이 칸을 쓰지 않는다.
 - 루트에 `data-shape="mobile|desktop"` 을 달면 그 모양으로 고정된다.

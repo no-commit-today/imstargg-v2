@@ -14,8 +14,9 @@
 .isg-event:active { background: var(--surface-hover); }
 .isg-event > .isg-mode--band { flex: none; }
 /* 4:5 는 카드가 아니라 맵 틀의 비율이다: 세로 맵과 정사각 맵이 잘리지 않고 같은 크기로 든다. 좁은 격자에서도 틀이 눌리지 않는다 */
-.isg-event__map { position: relative; flex: none; aspect-ratio: 4 / 5; background: var(--fill); }
-.isg-event__map > img { position: absolute; inset: var(--space-8); width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+/* 틀에는 바탕·안쪽 여백이 없다: 맵 그림이 틀을 다 쓰고 남는 자리는 카드 면이다(사람 말 "여기 이렇게 빈공간이 많아야 될까?", 2026-12-06) */
+.isg-event__map { position: relative; flex: none; aspect-ratio: 4 / 5; }
+.isg-event__map > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 /* 맵 그림이 없으면 틀 가운데에 모드 아이콘을 둔다 */
 .isg-event__map > .isg-event__icon { position: absolute; inset: auto; top: 50%; left: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); object-fit: contain; }
 .isg-event__left {
@@ -33,12 +34,12 @@
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
+  white-space: nowrap; /* 칩은 한 줄이다. 꺾이면 24px 알약 밖으로 나간다 */
 }
 .isg-event__info { display: grid; gap: var(--space-2); padding: var(--space-8) var(--space-12) var(--space-12); }
 .isg-event__name {
   display: -webkit-box;
   overflow: hidden;
-  min-height: calc(var(--lh-body) * 2); /* 두 줄 자리를 늘 잡아 한 줄 이름 카드와 맵 크기를 맞춘다 */
   font-weight: 600;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

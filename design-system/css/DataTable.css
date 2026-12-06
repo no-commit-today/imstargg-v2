@@ -127,6 +127,10 @@
 .isg-table__row[data-dim] td,
 .isg-table__row[data-dim] .isg-table__sub { color: var(--ink-3); }
 .isg-table__empty { color: var(--ink-3); }
+/* 통계 표의 작은 줄은 역할 아이콘 하나다(isg-mark, alt·title 에 역할 이름). 행 링크 위에 올려 마우스를 올리면 이름이 뜬다 */
+.isg-table__role { display: block; width: auto; height: var(--lh-small); position: relative; z-index: 2; }
+/* 데스크탑 묶음 칸이 비면 '데이터 부족' 아이콘(circle-dashed) 하나. 문구는 title·aria-label. 행 링크 위에 올린다 */
+.isg-table__hint { display: inline-flex; position: relative; z-index: 2; }
 
 /* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다 */
 .isg-table[aria-busy="true"] th { box-shadow: inset 0 -2px 0 var(--ink); }

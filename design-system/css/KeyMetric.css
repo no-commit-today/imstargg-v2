@@ -33,6 +33,9 @@
 .isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 .isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+/* 티어 칸(브롤러 상세, 1024 미만): 값 자리에 티어 배지와 점수 */
+.isg-keys__value.isg-keys__tier { display: flex; align-items: center; gap: var(--space-6); }
+.isg-keys__score { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .isg-keys__sub { display: none; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
 @media (min-width: 1024px) {
   .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }

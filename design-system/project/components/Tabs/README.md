@@ -7,11 +7,12 @@
 - `<nav class="isg-tabs" aria-label="…">` 안에 `<a class="isg-tabs__tab" href>`. 탭마다 주소가 있어 새로 고쳐도 같은 탭이 열린다.
 - 탭 이름은 `<span class="isg-tabs__name" data-label="배틀">배틀</span>` 로 감싼다. `data-label` 에 같은 이름을 적으면 굵은 글자 폭을 미리 잡아 둔다.
 - 현재 탭에는 `aria-current="page"` 를 단다.
+- 한 쪽 안의 목차(브롤러 상세의 개요 · 이기는 법 · 이벤트 · 빌드 · 랭킹)도 같은 모양이다. 링크는 쪽 안 앵커(`href="#matchups"`)이고, 지금 보고 있는 자리에 `aria-current="location"` 을 단다. 모양은 `page` 와 같다. 목차는 1024 이상 다섯 칸, 1024 미만 네 칸이다(랭킹은 1024 미만에서 쪽 맨 아래 접기).
 - 개수 같은 덧붙임은 `<span class="isg-tabs__count">107/108</span>` 으로 넣는다(`ink-3`).
 
 ## 언제 쓰나
 
-- 탭은 2–4개다. 탭 이름은 짧은 명사다.
+- 탭은 2–4개다(쪽 안 목차는 1024 이상에서 5개까지). 탭 이름은 짧은 명사다.
 - 주소가 바뀌지 않는 보기 전환은 `SegmentedControl` 을 쓴다.
 
 ## 상태

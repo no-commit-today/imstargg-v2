@@ -6,17 +6,29 @@
 
 - `<section class="isg-hero" data-rarity="rare" aria-label="콜트">` 안에 순서대로 넣는다:
   - `.isg-hero__card` 안에 색 면 `.isg-hero__plane` 과 티어 `.isg-hero__tier`.
-  - 색 면 안: 초상 창 `<span class="isg-hero__art"><img src="…" alt=""></span>`, 이름 묶음 `.isg-hero__id`(`.isg-hero__name` 은 화면의 `h1`, `.isg-hero__meta` 는 "역할 · 희귀도").
-  - 티어: `.isg-hero__tier-label`("티어")과 `TierBadge`.
-  - 핵심 지표 띠 `<dl class="isg-keys">`(KeyMetric): 승률 · 픽률 · 순위.
+  - 색 면 안: 초상 창 `<span class="isg-hero__art"><img src="…" alt=""></span>`, 이름 묶음 `.isg-hero__id`.
+    - 이름 줄 `.isg-hero__title`: `.isg-hero__name`(화면의 `h1`)과 그 옆 정보 버튼 하나 `<button class="isg-btn isg-btn--icon" aria-label="콜트 정보" aria-haspopup="dialog">`(`info`). 누르면 `BrawlerInfoPopover` 가 열린다. 버튼은 색 면 위 글자색을 따른다.
+    - `.isg-hero__meta`: "역할 · 희귀도".
+  - 티어(1024 이상에서만 보인다): `.isg-hero__tier-label`("티어"), `TierBadge`, 그 아래 `<p class="isg-hero__score">티어 점수 92.4</p>`.
+  - 1024 이상의 핵심 지표 띠 `<dl class="isg-keys">`(KeyMetric): 승률 · 픽률(보조 줄 "스타플레이어 18.2%"). 순위는 두지 않는다(사람 말 "순위는 빼고 싶어.", 2026-12-06. 브롤러 목록 표의 순위 열은 그대로).
 - `data-rarity` 는 `starting|rare|super-rare|epic|mythic|legendary|ultra` 다. 울트라 전설은 초상 창 안에 물결 칸 `<span class="isg-ultra" style="--cols:6;--rows:5">` 을 그림 앞에 넣는다.
 - 초상은 서비스가 가진 초상 그림이다(바탕이 투명하고 얼굴이 왼쪽에 있다). 높이를 채우고 왼쪽 아래에 붙인다. 그림마다 크기가 달라도 된다.
 
+## 쪽에 놓는 차례
+
+- 1024 미만: 머리 카드(초상 · 이름 · 정보 버튼, 티어 면 없음) → 이벤트 셀렉트(`FilterBar`, `aria-label="지표 거르기"`) → 지표 띠 `<dl class="isg-keys" data-shape="mobile">` 티어 · 승률 · 픽률(티어 칸은 KeyMetric 의 티어 칸: 배지와 점수) → 전투 수 · 최근 업데이트(`caption`). 지표 띠는 머리 밖, 셀렉트 아래에 둔다.
+- 1024 이상: 머리 한 줄(오른쪽 면에 티어와 지표) → 그 아래 한 줄에 이벤트 셀렉트와 전투 수 · 최근 업데이트(`small`).
+- 이벤트 셀렉트는 지표에만 걸리므로 지표 바로 옆에 둔다. 쪽 전체에 걸리는 티어 구간 · 패치 셀렉트와는 따로다.
+- 그 아래 쪽 안 목차는 `Tabs` 모양이다: 1024 이상 개요 · 이기는 법 · 이벤트 · 빌드 · 랭킹 다섯 칸, 1024 미만 네 칸(랭킹은 쪽 끝 접기). 지금 자리에 `aria-current="location"`.
+- 데이터 부족(고른 조건에 이 브롤러 통계가 없을 때)은 티어 · 점수 · 지표를 모두 상태 문구로 대신한다. 버튼은 두지 않는다.
+  - 1024 이상: 머리 오른쪽 면에 `<div class="isg-hero__state">` + `circle-dashed` + `<p>데이터가 부족합니다.</p>`. 티어와 지표 띠는 넣지 않는다.
+  - 1024 미만: 머리 카드는 그대로(티어 면이 원래 없다), 지표 띠 자리에 `StateView`(`insufficient`) 카드.
+
 ## 모양
 
-- 1024 미만: 높이 96px 카드(모서리 `radius-16`). 왼쪽 색 면에 초상(창 폭 124px)과 이름(`title-2`), 오른쪽 면에 티어 배지만 둔다. 지표 띠는 카드 아래에 따로 놓인다(값만, 보조 줄 없음).
-- 1024 이상: 높이 136px 한 줄(모서리 `radius-12`). 색 면은 폭의 절반이고 이름은 `title-1` 이다. 오른쪽 면에 티어(이름 + 36px 배지)와 지표(이름 · `metric-lg` · 보조 줄)를 둔다.
-- 색 면의 오른쪽 끝은 비스듬하다. 초상 창도 같은 기울기로 잘린다.
+- 1024 미만: 높이 96px 카드(모서리 `radius-16`). 색 면에 초상(창 폭 약 156px)과 이름(`title-2`)만 둔다. 티어 면이 없어 카드 오른쪽 끝은 비스듬한 색 면이다. 이름 자리는 360 폭에서 약 88px 이라 다이너마이크 · 래리 & 로리 같은 긴 이름은 말줄임된다(390 폭부터 다 보인다).
+- 1024 이상: 높이 136px 한 줄(모서리 `radius-12`). 색 면은 폭의 절반(좁으면 조금 줄어든다)이고 이름은 `title-1` 이다. 초상 창 폭은 약 220px 이다. 오른쪽 면에 티어(이름 + 36px 배지 + 점수)와 지표(이름 · `metric-lg` · 보조 줄)를 둔다.
+- 초상 창 폭은 카드 높이 × 그림 비율(1000/617)이라 초상이 잘리지 않는다. 색 면의 오른쪽 끝은 비스듬하고, 초상 창 위에는 덮개를 두지 않는다. 울트라 전설은 물결이 창을 끝까지 채우므로 이름을 창에서 12px 띄운다.
 - 루트에 `data-shape="mobile|desktop"` 을 달면 그 모양으로 고정된다. 지표 띠에도 같은 값을 단다.
 
 ## 규칙
