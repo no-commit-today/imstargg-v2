@@ -5,18 +5,18 @@ import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import org.springframework.jdbc.core.JdbcTemplate
 import java.sql.Timestamp
 import java.time.Instant
@@ -24,17 +24,17 @@ import java.time.LocalDate
 
 class PatchStatsTestSupport(
     private val jdbcTemplate: JdbcTemplate,
-    private val resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    private val rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    private val rankBattleJpaRepository: CollectionRankBattleJpaRepository,
 ) {
-    private val teamPlayerRepository = StatsBattleTeamPlayerJdbcRepository(jdbcTemplate)
+    private val teamPlayerRepository = CollectionBattleTeamPlayerJdbcRepository(jdbcTemplate)
 
     fun saveResultBattle(
         battle: StatsResultBattle,
         createdAt: Instant,
     ): StatsResultBattle {
         val saved = saveResultHeader(battle, teams = null, createdAt = createdAt)
-        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, rowsOf(saved.id!!, saved.battleDate, battle.teams))
+        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rowsOf(saved.id!!, saved.battleDate, battle.teams))
         return resultBattleOf(battle, saved)
     }
 
@@ -59,7 +59,7 @@ class PatchStatsTestSupport(
         createdAt: Instant,
     ): StatsRankBattle {
         val saved = saveRankHeader(battle, teams = null, createdAt = createdAt)
-        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, rowsOf(saved.id!!, saved.battleDate, battle.teams))
+        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RANK, rowsOf(saved.id!!, saved.battleDate, battle.teams))
         return rankBattleOf(battle, saved)
     }
 
@@ -73,12 +73,12 @@ class PatchStatsTestSupport(
 
     private fun saveResultHeader(
         battle: StatsResultBattle,
-        teams: List<List<StatsBattleEntityTeamPlayer>>?,
+        teams: List<List<CollectionBattleEntityTeamPlayer>>?,
         createdAt: Instant,
-    ): StatsResultBattleEntity {
+    ): CollectionResultBattleEntity {
         val saved =
             resultBattleJpaRepository.saveAndFlush(
-                StatsResultBattleEntity(
+                CollectionResultBattleEntity(
                     battleKey = battle.battleKey,
                     battleAt = battle.battleAt,
                     eventBrawlStarsId = battle.eventBrawlStarsId,
@@ -105,12 +105,12 @@ class PatchStatsTestSupport(
 
     private fun saveRankHeader(
         battle: StatsRankBattle,
-        teams: List<List<StatsBattleEntityTeamPlayer>>?,
+        teams: List<List<CollectionBattleEntityTeamPlayer>>?,
         createdAt: Instant,
-    ): StatsRankBattleEntity {
+    ): CollectionRankBattleEntity {
         val saved =
             rankBattleJpaRepository.saveAndFlush(
-                StatsRankBattleEntity(
+                CollectionRankBattleEntity(
                     battleKey = battle.battleKey,
                     battleAt = battle.battleAt,
                     eventBrawlStarsId = battle.eventBrawlStarsId,
@@ -135,7 +135,7 @@ class PatchStatsTestSupport(
 
     private fun resultBattleOf(
         battle: StatsResultBattle,
-        saved: StatsResultBattleEntity,
+        saved: CollectionResultBattleEntity,
     ): StatsResultBattle =
         StatsResultBattle(
             id = saved.id!!,
@@ -158,7 +158,7 @@ class PatchStatsTestSupport(
 
     private fun rankBattleOf(
         battle: StatsRankBattle,
-        saved: StatsRankBattleEntity,
+        saved: CollectionRankBattleEntity,
     ): StatsRankBattle =
         StatsRankBattle(
             id = saved.id!!,
@@ -181,10 +181,10 @@ class PatchStatsTestSupport(
         battleId: Long,
         battleDate: LocalDate,
         teams: List<List<StatsBattleTeamPlayer>>,
-    ): List<StatsBattleTeamPlayerRow> =
+    ): List<CollectionBattleTeamPlayerRow> =
         teams.flatMapIndexed { teamIdx, team ->
             team.mapIndexed { playerIdx, player ->
-                StatsBattleTeamPlayerRow(
+                CollectionBattleTeamPlayerRow(
                     battleDate = battleDate,
                     battleId = battleId,
                     teamIdx = teamIdx,
@@ -198,35 +198,41 @@ class PatchStatsTestSupport(
                     brawlerTrophyChange = player.brawler.trophyChange,
                     stats =
                         player.stats?.let { stats ->
-                            StatsBattleTeamPlayerEntityStats(
+                            CollectionBattleTeamPlayerEntityStats(
                                 kills = stats.kills,
                                 deaths = stats.deaths,
                                 damageDealt = stats.damageDealt,
                                 healing = stats.healing,
                                 damageTaken = stats.damageTaken,
-                                modeStat = stats.modeStat?.let { StatsBattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+                                modeStat =
+                                    stats.modeStat?.let {
+                                        CollectionBattleTeamPlayerEntityModeStat(
+                                            type = it.type,
+                                            value = it.value,
+                                        )
+                                    },
                             )
                         },
                     bannedBrawler =
                         player.bannedBrawler?.let {
-                            StatsBattleTeamPlayerEntityBannedBrawler(brawlStarsId = it.brawlStarsId, name = it.name)
+                            CollectionBattleTeamPlayerEntityBannedBrawler(brawlStarsId = it.brawlStarsId, name = it.name)
                         },
                 )
             }
         }
 
-    private fun documentOf(teams: List<List<StatsBattleTeamPlayer>>): List<List<StatsBattleEntityTeamPlayer>> =
+    private fun documentOf(teams: List<List<StatsBattleTeamPlayer>>): List<List<CollectionBattleEntityTeamPlayer>> =
         teams.map { team ->
             team.map { player ->
                 check(player.stats == null && player.bannedBrawler == null) {
                     "문서에 담을 수 없는 값이 있다: $player"
                 }
                 check(player.brawler.trophyChange == 0) { "문서에 담을 수 없는 값이 있다: $player" }
-                StatsBattleEntityTeamPlayer(
+                CollectionBattleEntityTeamPlayer(
                     brawlStarsTag = player.brawlStarsTag,
                     name = player.name,
                     brawler =
-                        StatsBattleEntityTeamPlayerBrawler(
+                        CollectionBattleEntityTeamPlayerBrawler(
                             brawlStarsId = player.brawler.brawlStarsId,
                             name = player.brawler.name,
                             power = player.brawler.power,

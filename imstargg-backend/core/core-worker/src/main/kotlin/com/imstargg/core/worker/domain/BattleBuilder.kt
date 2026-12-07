@@ -4,7 +4,7 @@ import com.imstargg.client.brawlstars.response.BattleResponse
 import com.imstargg.client.brawlstars.response.BattleResultBrawlerResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
-import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
 
 class BattleBuilder(
     private val brawlStarsTag: String,

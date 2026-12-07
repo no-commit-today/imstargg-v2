@@ -5,8 +5,8 @@ import com.imstargg.core.batch.domain.statistics.StatsBotBattlePolicy
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.EnumCodeType
-import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsTierRange
 
 /**
@@ -16,7 +16,7 @@ import com.imstargg.core.enums.StatsTierRange
  * 티어 구간 × 이벤트 × 브롤러. 값은 1위부터 10위까지의 횟수와 합계다.
  *
  * ## 집계 규칙
- * 전투 날짜([StatsRankBattle.battleDate])가 [StatsEventModeType.RANK_LOBBY_START_DATE] 앞인지 이상인지로 갈라 센다.
+ * 전투 날짜([StatsRankBattle.battleDate])가 [CollectionEventModeType.RANK_LOBBY_START_DATE] 앞인지 이상인지로 갈라 센다.
  * 같은 원본 줄은 평소 읽기·범위 맞추기·재집계 어디서 읽어도 같은 값을 낸다.
  *
  * ### 시작일 앞
@@ -48,10 +48,10 @@ class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBatt
     private val rankCounts = mutableMapOf<BrawlerEventBattleStatsKey, LongArray>()
 
     override fun aggregate(battle: StatsRankBattle) {
-        if (StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) == null) return
+        if (CollectionEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) == null) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
 
-        if (battle.battleDate < StatsEventModeType.RANK_LOBBY_START_DATE) {
+        if (battle.battleDate < CollectionEventModeType.RANK_LOBBY_START_DATE) {
             if (StatsBotBattlePolicy.isBotLobby(battle)) return
             for (team in battle.playerTeams()) {
                 countTeam(battle, battleType, team, battle.battleRank)

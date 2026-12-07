@@ -14,16 +14,16 @@ import com.imstargg.core.batch.domain.statistics.patch.PatchStatsAggregator
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.enums.BattleResult
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.StatsType
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.support.datetime.KOREA_ZONE
 import com.ninjasquad.springmockk.MockkSpyBean
 import com.zaxxer.hikari.HikariDataSource
 import io.mockk.every
@@ -64,8 +64,8 @@ class PatchStatsRebuildJobConfigTest(
     @param:Qualifier(PatchStatsRebuildJobConfig.JOB_NAME) private val sut: Job,
     private val jdbcTemplate: JdbcTemplate,
     private val dataSource: HikariDataSource,
-    resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val entityManager: EntityManager,
@@ -524,7 +524,7 @@ class PatchStatsRebuildJobConfigTest(
     ) {
         val battle =
             showdown(
-                modeType = StatsEventModeType.SOLO_SHOWDOWN,
+                modeType = CollectionEventModeType.SOLO_SHOWDOWN,
                 teamTrophies = listOf(listOf(trophies)) + List(9) { listOf(2100) },
                 battleRank = battleRank,
                 battleKey = "k${++battleKeySeq}",

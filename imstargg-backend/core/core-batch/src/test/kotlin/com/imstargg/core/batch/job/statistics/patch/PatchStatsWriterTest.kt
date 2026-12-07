@@ -5,9 +5,9 @@ import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
 import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.enums.StatsType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import org.assertj.core.api.Assertions.assertThat
@@ -22,8 +22,8 @@ import java.time.LocalDate
 
 class PatchStatsWriterTest(
     private val jdbcTemplate: JdbcTemplate,
-    resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val writer: PatchStatsWriter,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val cleanUp: CleanUp,

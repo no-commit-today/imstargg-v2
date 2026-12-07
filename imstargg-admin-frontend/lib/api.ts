@@ -7,7 +7,7 @@ import type {
   BattleEvent,
   BattleEventMode,
   Maintenance,
-  StatsEventModeType,
+  CollectionEventModeType,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
@@ -232,8 +232,8 @@ export const updateEventModeMessages = (brawlStarsId: number, messages: Record<s
     body: JSON.stringify({ messages }),
   });
 
-export const updateEventModeStatsType = (brawlStarsId: number, type: StatsEventModeType | null) =>
-  request<void>(`/event-modes/${brawlStarsId}/stats-type`, {
+export const updateEventModeCollectionType = (brawlStarsId: number, type: CollectionEventModeType | null) =>
+  request<void>(`/event-modes/${brawlStarsId}/collection-type`, {
     method: "PUT",
     body: JSON.stringify({ type }),
   });

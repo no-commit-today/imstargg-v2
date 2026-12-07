@@ -2,6 +2,7 @@ package com.imstargg.core.batch.job.statistics.ownership
 
 import com.imstargg.core.batch.domain.statistics.ownership.PlayerBrawlerOwnershipSnapshot
 import com.imstargg.core.enums.PlayerStatus
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionPlayerEntity.Companion.collectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerBrawlerBuffyEntity.Companion.playerBrawlerBuffyEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerBrawlerEntity.Companion.playerBrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerBrawlerGadgetEntity.Companion.playerBrawlerGadgetEntity
@@ -9,7 +10,6 @@ import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerBrawlerGearE
 import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerBrawlerHyperChargeEntity.Companion.playerBrawlerHyperChargeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerBrawlerStarPowerEntity.Companion.playerBrawlerStarPowerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.QPlayerEntity.Companion.playerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsPlayerEntity.Companion.statsPlayerEntity
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.stereotype.Component
@@ -41,18 +41,18 @@ class BrawlerItemOwnershipStatsReader(
             while (true) {
                 em.clear()
 
-                val statsPlayers =
+                val collectionPlayers =
                     queryFactory
-                        .selectFrom(statsPlayerEntity)
-                        .where(statsPlayerEntity.id.gt(lastId))
-                        .orderBy(statsPlayerEntity.id.asc())
+                        .selectFrom(collectionPlayerEntity)
+                        .where(collectionPlayerEntity.id.gt(lastId))
+                        .orderBy(collectionPlayerEntity.id.asc())
                         .limit(PAGE_SIZE)
                         .fetch()
 
-                if (statsPlayers.isEmpty()) break
-                totalRead += statsPlayers.size
-                lastId = statsPlayers.last().id!!
-                val tags = statsPlayers.map { it.brawlStarsTag }
+                if (collectionPlayers.isEmpty()) break
+                totalRead += collectionPlayers.size
+                lastId = collectionPlayers.last().id!!
+                val tags = collectionPlayers.map { it.brawlStarsTag }
 
                 val playerBrawlerRows =
                     queryFactory

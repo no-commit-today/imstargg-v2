@@ -38,7 +38,7 @@ Stats Battle 시스템은 BrawlStars 게임의 배틀 데이터를 수집하고 
 #### `stats_rank_battle`
 - **목적**: 랭크(순위) 결과가 있는 배틀 데이터 저장
 - **파티션 키**: `battle_date` (battleAt의 한국시간 날짜)
-- **중복 방지**: Unique Index `(battle_date, battle_key)` (시작일 앞은 같은 배틀 = 같은 팀 관점 = 1 row, 시작일 이후는 같은 로비 = 1 row). 시작일은 `StatsEventModeType.RANK_LOBBY_START_DATE` 이고 자세한 배틀 키 생성 규칙은 섹션 9 참조.
+- **중복 방지**: Unique Index `(battle_date, battle_key)` (시작일 앞은 같은 배틀 = 같은 팀 관점 = 1 row, 시작일 이후는 같은 로비 = 1 row). 시작일은 `CollectionEventModeType.RANK_LOBBY_START_DATE` 이고 자세한 배틀 키 생성 규칙은 섹션 9 참조.
 - **사용처**: 솔로 쇼다운 등 순위 기반 통계
 
 ## 3. 데이터 흐름
@@ -50,28 +50,28 @@ BrawlStars battlelog API 응답
 BattleBuilder → Battle (core-worker 도메인 모델)
     │
     ▼
-StatsBattleAggregateApplier (core-worker)
+CollectionBattleAggregateApplier (core-worker)
     │
-    ├── 조건 1: 최근 7일 이내 전투만 (StatsBattleAggregateApplier.BATTLE_MAX_AGE_DAYS)
+    ├── 조건 1: 최근 7일 이내 전투만 (CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS)
     ├── 조건 2~8: 수집 대상 조건 (아래 표)
     ├── 조건 9: Unique Index 기반 중복 방지
     │
     ├─────────────────────────────────────────────────┐
     │                                                 │
     ▼                                                 ▼
-StatsResultBattleEntity                    StatsRankBattleEntity
+CollectionResultBattleEntity               CollectionRankBattleEntity
 (배틀 단위 통계)                             (플레이어별 랭크 통계)
 ```
 
 ### 수집 프로세스
 
-원천은 DB 의 전투 테이블이 아니라 battlelog API 응답이다. 갱신 경로(`StatsBattleAggregator.asyncAggregate`)와 축적 스케줄러(`StatsBattleAggregator.aggregate`)가 `Battle` 목록을 `StatsBattleAggregateApplier.apply` 에 넘긴다.
+원천은 DB 의 전투 테이블이 아니라 battlelog API 응답이다. 갱신 경로(`CollectionBattleAggregator.asyncAggregate`)와 축적 스케줄러(`CollectionBattleAggregator.aggregate`)가 `Battle` 목록을 `CollectionBattleAggregateApplier.apply` 에 넘긴다.
 
 1. **수집 대상 판정**: 전투마다 아래 조건을 순서대로 검사하고, 하나라도 어기면 그 전투를 버린다.
 
    | 순서 | 조건 | 비고 |
    |------|------|------|
-   | 1 | 7일 이내 | `StatsBattleAggregateApplier.BATTLE_MAX_AGE_DAYS` |
+   | 1 | 7일 이내 | `CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS` |
    | 2 | 이벤트·맵·mode·type 이 있어야 한다 | 이벤트 ID, 모드 ID, 맵이 모두 있어야 한다 |
    | 3 | 친선전 제외 | `BattleType.FRIENDLY` |
    | 4 | 브롤러 중복 없음 | 전투 전체에서 같은 브롤러가 두 번 나오면 버린다 |
@@ -83,7 +83,7 @@ StatsResultBattleEntity                    StatsRankBattleEntity
    - 6번은 `battle.mode` 문자열을 쓰지 않는다. battlelog 가 하키(45)를 `brawlBall`, 아레나(48)를 `siege` 로 보내는 등 문자열을 믿을 수 없기 때문이다.
    - 듀얼은 `BattleBuilder` 가 같은 태그로 브롤러 3개씩 2×3 으로 펼치므로 7번은 통과한다. 6번에서 걸려 버려진다.
    - 플레이어 한 명이 브롤러 여러 개를 낸 전투(듀얼 펼침)는 유형과 관계없이 거른다. 관리자가 듀얼에 3대3 유형을 매겨도 6·7번을 통과하는데, 펼침은 전적 표시용이고 통계에서는 한 명의 브롤러들이 팀원·상대로 오해되기 때문이다. `BattleBuilder` 가 `Battle.brawlersExpanded` 로 표시한다.
-   - 모드 → 수집 유형은 `stats_event_mode` 테이블, 유형별 팀 구성은 `StatsEventModeType`(core-enum)이 단일 출처다.
+   - 모드 → 수집 유형은 `stats_event_mode` 테이블, 유형별 팀 구성은 `CollectionEventModeType`(core-enum)이 단일 출처다.
    - core-batch `statsPlayerSyncJob`(통계 전투에서 수집 대상 플레이어 발굴)은 모드를 거르지 않고 통계 전투 테이블을 그대로 읽는다. 그래서 허용 목록 적용 뒤 수집된 전투로는 허용 목록 모드에서 본 플레이어만 발굴한다(미지원 모드에서만 보인 플레이어는 이 경로로 들어오지 않는다). 적용 전에 쌓인 행은 파티션 보존 기간 동안 그대로 발굴에 쓰인다.
 2. **중복 체크**: Stats 테이블에서 이미 처리된 `battleKey` 인지 확인한다.
 3. **Stats Battle 저장**: 중복이 아닌 경우 Stats 테이블에 저장한다 (`battleDate`는 `battleAt`에서 자동 계산).
@@ -95,7 +95,7 @@ StatsResultBattleEntity                    StatsRankBattleEntity
 
 | 구분 | 위치 | 기준 | 빠진 전투의 행방 |
 |------|------|------|------------------|
-| 수집 필터 | 워커 (`StatsBattleAggregateApplier`) | 정의에 따른 제외. 위 표의 여덟 조건 | 저장하지 않는다 |
+| 수집 필터 | 워커 (`CollectionBattleAggregateApplier`) | 정의에 따른 제외. 위 표의 여덟 조건 | 저장하지 않는다 |
 | 집계 제외 | 배치 (집계기 다섯 개) | 추정 규칙에 따른 제외. 봇 전투 | 원본에 저장되고 집계에서만 빠진다 |
 
 - 봇 전투는 매치메이킹 봇이 상대인 전투이고, 트로피 분포로 추정하는 규칙(섹션 5.5)으로 판정한다.
@@ -202,7 +202,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 
 매치메이킹 봇이 상대인 전투는 집계에서 뺀다. 트로피 분포로 추정하는 규칙이다. 근거와 결정 이력은 [봇 전투 제외 설계](../../docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md) 의 §3.1 과 부록 C.
 
-**규칙**: `StatsBotBattlePolicy`(core-batch `domain/statistics`)에 상수, 판정 함수 둘(`isBotBattle`, `isBotLobby`), 단계 함수를 둔다. 순수 함수이고 예외를 던지지 않는다. 조건을 하나라도 만족하지 않으면 `false` 다. 모드를 보지 않고 팀 구성(`StatsEventModeType.find`)으로 유형을 정하며 `mode` 문자열도 보지 않는다. 트로피는 팀원의 `brawler.trophies` 다. 이름·태그·파워는 판정에 쓰지 않는다.
+**규칙**: `StatsBotBattlePolicy`(core-batch `domain/statistics`)에 상수, 판정 함수 둘(`isBotBattle`, `isBotLobby`), 단계 함수를 둔다. 순수 함수이고 예외를 던지지 않는다. 조건을 하나라도 만족하지 않으면 `false` 다. 모드를 보지 않고 팀 구성(`CollectionEventModeType.find`)으로 유형을 정하며 `mode` 문자열도 보지 않는다. 트로피는 팀원의 `brawler.trophies` 다. 이름·태그·파워는 판정에 쓰지 않는다.
 
 | 상수 | 값 | 뜻 |
 |------|-----|-----|
@@ -234,7 +234,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 
 수집자 팀은 세지 않고, 수집자 본인의 트로피는 조건에 넣지 않는다. 판정은 행 단위라 같은 로비를 다른 팀의 수집자가 수집한 행은 판정이 다를 수 있다(경계에 걸린 로비에서만, 행 기준 0.2 ~ 0.4%). 로비 단위로 맞추지 않는다.
 
-**쇼다운, 시작일 이후 (`hasDefaultNamePlayer`)**: 쇼다운 순위 집계는 전투 날짜가 시작일(`StatsEventModeType.RANK_LOBBY_START_DATE`) 이상이면 수집자 팀이 아니라 로비의 전 슬롯을 센다. 이때 봇이 있는 로비는 `isBotLobby` 이거나 `hasDefaultNamePlayer` 가 참인 로비다. `hasDefaultNamePlayer` 는 `isBotLobby` 와 같은 적용 범위(1 ~ 3)에서, 수집자 본인의 슬롯을 뺀 슬롯 가운데 플레이어 이름(`name`)이 정확히 `Brawler`(`DEFAULT_PLAYER_NAME`)인 슬롯이 하나 이상이면 참이다. 트로피를 보지 않고 수집자의 팀원도 본다. 이 판정은 위 "이름·태그·파워는 판정에 쓰지 않는다"의 예외로, 시작일 이후의 쇼다운 순위 집계에서만 쓴다([쇼다운 전 슬롯 집계 설계](../../docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md) 결정 4·5).
+**쇼다운, 시작일 이후 (`hasDefaultNamePlayer`)**: 쇼다운 순위 집계는 전투 날짜가 시작일(`CollectionEventModeType.RANK_LOBBY_START_DATE`) 이상이면 수집자 팀이 아니라 로비의 전 슬롯을 센다. 이때 봇이 있는 로비는 `isBotLobby` 이거나 `hasDefaultNamePlayer` 가 참인 로비다. `hasDefaultNamePlayer` 는 `isBotLobby` 와 같은 적용 범위(1 ~ 3)에서, 수집자 본인의 슬롯을 뺀 슬롯 가운데 플레이어 이름(`name`)이 정확히 `Brawler`(`DEFAULT_PLAYER_NAME`)인 슬롯이 하나 이상이면 참이다. 트로피를 보지 않고 수집자의 팀원도 본다. 이 판정은 위 "이름·태그·파워는 판정에 쓰지 않는다"의 예외로, 시작일 이후의 쇼다운 순위 집계에서만 쓴다([쇼다운 전 슬롯 집계 설계](../../docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md) 결정 4·5).
 
 순위 확인(`StatsRankBattle.rankMatchesTeamIndex()`): 수집자 팀의 순번 + 1 이 저장된 `battleRank` 와 같아야 한다. 다르면 그 로비는 세지 않는다. 순위는 팀의 순번 + 1 이다(나열 순서가 순위라는 관측에 기대므로 줄마다 수집자의 값으로 확인한다).
 
@@ -353,8 +353,8 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 ### 엔티티
 
-- `StatsResultBattleEntity`: 결과 기반 통계 배틀 엔티티
-- `StatsRankBattleEntity`: 랭크 기반 통계 배틀 엔티티
+- `CollectionResultBattleEntity`: 결과 기반 통계 배틀 엔티티
+- `CollectionRankBattleEntity`: 랭크 기반 통계 배틀 엔티티
 - `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}StatsEntity`: 패치 기준 통계 다섯 유형(섹션 5.1). 2인·3인은 DB 의 CHECK 와 같은 조건을 생성할 때 확인한다
 - `StatsCheckpointEntity`: 패치 기준 통계의 체크포인트
 
@@ -373,8 +373,8 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 ### 설정
 
-- `StatsBattleAggregateApplier.BATTLE_MAX_AGE_DAYS = 7`: 수집 대상 배틀의 최대 경과 일수
-- `stats_event_mode` 테이블: 통계를 수집하는 모드의 허용 목록과 모드별 수집 유형. `StatsEventModeType`: 유형별 팀 구성
+- `CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS = 7`: 수집 대상 배틀의 최대 경과 일수
+- `stats_event_mode` 테이블: 통계를 수집하는 모드의 허용 목록과 모드별 수집 유형. `CollectionEventModeType`: 유형별 팀 구성
 - `StatsBotBattlePolicy`: 봇 전투 판정 규칙(섹션 5.5). 상수 일곱 개 `BOT_TROPHY_LIMIT = 2000`, `TEAM_AVERAGE_WINDOW_LOWER = -75`, `TEAM_AVERAGE_WINDOW_UPPER = 25`, `CLUSTER_WIDTH = 75`, `SOLO_SHOWDOWN_CLUSTER_THRESHOLD = 5`, `DUO_SHOWDOWN_CLUSTER_THRESHOLD = 2`, `TRIO_SHOWDOWN_CLUSTER_THRESHOLD = 2`
 - `StatsBotBattleMonitor`(3대3), `StatsBotLobbyMonitor`(쇼다운): 봇 감시 누적기. 경고 문턱과 최소 표본은 클래스 상수
 - `PartitionManageJobConfig`: `DAYS_AHEAD = 7`, `RETENTION_DAYS = 45`. 스텝은 일 파티션의 생성(`partitionCreateStep`)과 삭제(`partitionDropStep`) 둘이다
@@ -393,14 +393,14 @@ SELECT drop_old_partitions('2025-01-24', 45);
 ### 생성 규칙
 - `SHA-256(battleAt.toEpochSecond() || sorted(player tags).join(""))` 의 hex.
 - **Result 전투**: 전체 플레이어 태그(모든 팀) 로 key 생성. 같은 배틀이면 어느 수집 주체가 들어와도 같은 key → DB unique `(battle_date, battle_key)` 로 1 row 로 수렴.
-- **Rank 전투, 시작일 앞** (`battle_date` < `StatsEventModeType.RANK_LOBBY_START_DATE`): 수집 주체 플레이어의 **자기 팀 태그만** 으로 key 생성. 같은 팀의 여러 플레이어가 수집 대상이어도 모두 같은 key → 팀 단위로 1 row 로 수렴.
+- **Rank 전투, 시작일 앞** (`battle_date` < `CollectionEventModeType.RANK_LOBBY_START_DATE`): 수집 주체 플레이어의 **자기 팀 태그만** 으로 key 생성. 같은 팀의 여러 플레이어가 수집 대상이어도 모두 같은 key → 팀 단위로 1 row 로 수렴.
 - **Rank 전투, 시작일 이후**: 전체 플레이어 태그(모든 팀) 로 key 생성. 결과형과 같다. 같은 로비를 어느 팀의 수집 주체가 받아도 같은 key → 로비 단위로 1 row 로 수렴.
-- **전적의 키는 그대로다.** 플레이어 전적의 `Battle.battleKey`(`BattleBuilder`)는 순위형이면 자기 팀 태그로 만들며 시작일과 무관하다. 시작일 이후에 바뀌는 것은 통계 전투의 순위형 줄(`StatsBattleAggregateApplier`)의 키뿐이다. 시작일은 `RANK_LOBBY_START_DATE` 하나이고 설정값이 아니다.
+- **전적의 키는 그대로다.** 플레이어 전적의 `Battle.battleKey`(`BattleBuilder`)는 순위형이면 자기 팀 태그로 만들며 시작일과 무관하다. 시작일 이후에 바뀌는 것은 통계 전투의 순위형 줄(`CollectionBattleAggregateApplier`)의 키뿐이다. 시작일은 `RANK_LOBBY_START_DATE` 하나이고 설정값이 아니다.
 
 ### 구현 위치
 - `infrastructure/db-core` 의 `BattleKeyEmbedded`
   - `BattleKeyEmbedded.create(battleTime, playerTags)` — 호출 측이 집계 의도에 맞는 태그 범위를 넘긴다. 결과형은 전체 플레이어 태그, 순위형은 시작일 앞은 자기 팀, 이후는 모든 팀의 태그.
-- 호출부: `core-worker` 의 `BattleBuilder.createBattleKey()` (`battle.rank != null` 여부로 분기. 전적의 키). 통계 전투는 `StatsBattleAggregateApplier` 가 순위형 줄에서 전투 날짜가 시작일 이상이면 모든 팀의 태그로 `BattleKeyEmbedded.create` 를 불러 키를 새로 만들고, 앞이면 `Battle.battleKey` 를 쓴다.
+- 호출부: `core-worker` 의 `BattleBuilder.createBattleKey()` (`battle.rank != null` 여부로 분기. 전적의 키). 통계 전투는 `CollectionBattleAggregateApplier` 가 순위형 줄에서 전투 날짜가 시작일 이상이면 모든 팀의 태그로 `BattleKeyEmbedded.create` 를 불러 키를 새로 만들고, 앞이면 `Battle.battleKey` 를 쓴다.
 
 ### Rank 전투 row 정책
 - **시작일 앞**: 같은 팀 관점의 중복 수집은 merge 된다 (팀 단위 1 row). 서로 다른 팀의 관측은 서로 다른 key 를 가지므로 별도 row 로 저장될 수 있다. 추적 대상 분포상 흔치 않아 용인한다. `playerBrawlStarsTag` 컬럼은 "그 팀의 대표 1명"(먼저 적재되어 unique 에 살아남은 주체) 을 의미한다.

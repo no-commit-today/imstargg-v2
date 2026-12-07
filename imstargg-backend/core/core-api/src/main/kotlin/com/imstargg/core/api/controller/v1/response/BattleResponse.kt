@@ -1,7 +1,7 @@
 package com.imstargg.core.api.controller.v1.response
 
 import com.imstargg.core.domain.brawlstars.battle.Battle
-import com.imstargg.core.domain.statistics.StatsEventModeTypes
+import com.imstargg.core.domain.statistics.CollectionEventModeTypes
 import com.imstargg.core.enums.BattleMode
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
@@ -22,10 +22,10 @@ data class BattleResponse(
     companion object {
         fun of(
             battle: Battle,
-            statsEventModeTypes: StatsEventModeTypes,
+            collectionEventModeTypes: CollectionEventModeTypes,
         ) = BattleResponse(
             battleTime = battle.battleTime,
-            event = battle.event?.let { BattleEventResponse.of(it, statsEventModeTypes) },
+            event = battle.event?.let { BattleEventResponse.of(it, collectionEventModeTypes) },
             mode = battle.mode,
             type = battle.type,
             result = battle.result,

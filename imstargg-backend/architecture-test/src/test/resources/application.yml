@@ -1,0 +1,4 @@
+spring:
+  modulith:
+    # 테스트 전용 모듈 정의 — 운영 코드에 Modulith 애노테이션을 두지 않는다
+    detection-strategy: com.imstargg.architecture.DomainModuleDetectionStrategy

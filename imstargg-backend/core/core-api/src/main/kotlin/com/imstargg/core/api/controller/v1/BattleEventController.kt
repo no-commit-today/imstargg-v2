@@ -4,7 +4,7 @@ import com.imstargg.core.api.controller.ListResponse
 import com.imstargg.core.api.controller.v1.response.BattleEventResponse
 import com.imstargg.core.api.controller.v1.response.RotationBattleEventResponse
 import com.imstargg.core.application.brawlstars.BattleEventService
-import com.imstargg.core.application.statistics.StatsEventModeService
+import com.imstargg.core.application.statistics.CollectionEventModeService
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -15,14 +15,14 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class BattleEventController(
     private val battleEventService: BattleEventService,
-    private val statsEventModeService: StatsEventModeService,
+    private val collectionEventModeService: CollectionEventModeService,
 ) {
     @GetMapping("/v1/events/rotation")
     fun getRotationEvents(): ResponseEntity<ListResponse<RotationBattleEventResponse>> {
         val events = battleEventService.getCurrentRotationEvents()
-        val statsEventModeTypes = statsEventModeService.getTypes()
+        val collectionEventModeTypes = collectionEventModeService.getTypes()
         return ResponseEntity.ok(
-            ListResponse(events.map { RotationBattleEventResponse.of(it, statsEventModeTypes) }),
+            ListResponse(events.map { RotationBattleEventResponse.of(it, collectionEventModeTypes) }),
         )
     }
 
@@ -31,7 +31,7 @@ class BattleEventController(
         @PathVariable id: Long,
     ): ResponseEntity<BattleEventResponse> {
         val event = battleEventService.get(BrawlStarsId(id))
-        return ResponseEntity.ok(BattleEventResponse.of(event, statsEventModeService.getTypes()))
+        return ResponseEntity.ok(BattleEventResponse.of(event, collectionEventModeService.getTypes()))
     }
 
     @GetMapping("/v1/events/ranked")
@@ -39,9 +39,9 @@ class BattleEventController(
         @RequestParam(required = false) seasonId: Int?,
     ): ResponseEntity<ListResponse<BattleEventResponse>> {
         val events = battleEventService.getRankedEvents(seasonId)
-        val statsEventModeTypes = statsEventModeService.getTypes()
+        val collectionEventModeTypes = collectionEventModeService.getTypes()
         return ResponseEntity.ok(
-            ListResponse(events.map { BattleEventResponse.of(it, statsEventModeTypes) }),
+            ListResponse(events.map { BattleEventResponse.of(it, collectionEventModeTypes) }),
         )
     }
 
@@ -50,9 +50,9 @@ class BattleEventController(
         @RequestParam name: String,
     ): ResponseEntity<ListResponse<BattleEventResponse>> {
         val events = battleEventService.search(name)
-        val statsEventModeTypes = statsEventModeService.getTypes()
+        val collectionEventModeTypes = collectionEventModeService.getTypes()
         return ResponseEntity.ok(
-            ListResponse(events.map { BattleEventResponse.of(it, statsEventModeTypes) }),
+            ListResponse(events.map { BattleEventResponse.of(it, collectionEventModeTypes) }),
         )
     }
 }

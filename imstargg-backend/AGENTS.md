@@ -60,6 +60,7 @@ imstargg-backend/
 ├── client/
 │   └── brawlstars-client/    # BrawlStars API 클라이언트 (HTTP Service Client·RestClient)
 └── support/
+    ├── datetime/             # 서비스의 날짜 경계 — 한국 시간대 상수와 날짜 변환 (표준 라이브러리만)
     ├── http-client/          # HTTP 클라이언트 공통 설정 — HC5·타임아웃·재시도 끔·커넥션 풀·호출 로깅
     ├── logging/              # 로깅 — kotlin-logging(api 로 노출)·Micrometer Tracing·Logback
     └── monitoring/           # 모니터링 (Actuator, Prometheus)
@@ -67,11 +68,11 @@ imstargg-backend/
 
 ### Module Dependencies
 
-- `core-api`, `core-worker`, `core-batch` → `core-enum`, `db-core`, `support:logging` (api·worker 는 `redis-core`, `aws-sqs`, `support:monitoring` 추가 의존)
+- `core-api`, `core-worker`, `core-batch` → `core-enum`, `db-core`, `support:logging`, `support:datetime` (api·worker 는 `redis-core`, `aws-sqs`, `support:monitoring` 추가 의존)
 - `core-worker`, `core-batch` → `brawlstars-client` → `support:http-client` — 앱은 `support:http-client` 를 직접 의존하지 않고 `brawlstars-client` 를 거쳐 받는다(core-api 는 둘 다 의존하지 않는다)
-- `core-admin` → `core-enum`, `db-core`, `aws-s3`, `support:logging` (redis-core·monitoring 미의존)
+- `core-admin` → `core-enum`, `db-core`, `aws-s3`, `support:logging`, `support:datetime` (redis-core·monitoring 미의존)
 - `db-core`·`redis-core`·`aws-sqs`·`aws-s3`·`brawlstars-client` → `support:logging`
-- `db-core` → `core-enum`
+- `db-core` → `core-enum`, `support:datetime`
 - `brawlstars-client` → `support:http-client`, `support:logging` (HTTP Service Client·RestClient 기반). 호출 한도는 [client/brawlstars-client/README.md](client/brawlstars-client/README.md)
 - **Docker 이미지**: backend 루트 단일 `Dockerfile`(`ARG GRADLE_MODULE`)이 core-api/worker/batch 를 빌드. 모듈을 추가/삭제하면 Dockerfile 의 의존성 prefetch `COPY .../build.gradle.kts` 목록도 함께 갱신해야 캐싱이 유지됨.
 
@@ -90,7 +91,7 @@ imstargg-backend/
 - **테스트 베이스 클래스**: `CoreApiContextTest`, `BrawlStarsClientDevelopTest` 등 상속하여 사용
 - **JPA Entity**: allOpen 플러그인 적용 (`@Entity`, `@MappedSuperclass`, `@Embeddable`)
 - **엔티티 연관관계**: `@OneToMany` 사용 금지 (자식 컬렉션은 Repository 쿼리로 조회). 같은 도메인 내 자식→부모 참조는 `@ManyToOne(fetch = LAZY)` + `@JoinColumn(foreignKey = ForeignKey(ConstraintMode.NO_CONSTRAINT))` 사용 (DB FK 제약 없음, `optional`은 컬럼 null 여부에 맞춤 — 예: `PlayerBrawlerEntity.player`). 도메인 경계를 넘는 참조는 ID로 참조 (Domain ID Reference 원칙). 호출부가 부모 엔티티 없이 bare ID만 들고 조회해야 하는 경우에 한해 ID 컬럼 참조 허용.
-- **QueryDSL**: KSP 코드 생성 (`infrastructure/db-core`). Q-Class는 로컬 변수에 할당하지 않고 static import된 인스턴스를 직접 사용 (예: `statsResultBattleEntity.battleDate`)
+- **QueryDSL**: KSP 코드 생성 (`infrastructure/db-core`). Q-Class는 로컬 변수에 할당하지 않고 static import된 인스턴스를 직접 사용 (예: `collectionResultBattleEntity.battleDate`)
 - **Application Layer Repository**: `core-api`의 Service는 JPA Repository를 직접 참조하지 않고, `application` 패키지의 Repository 클래스를 통해 접근. 캐시가 필요한 경우 `*WithCache` 래퍼 사용 (예: `EventRepository` → `EventRepositoryWithCache`)
 - **Service ↛ Service 의존 금지**: 같은 application 계층의 Service 끼리 직접 참조하지 않는다. 다른 도메인의 데이터가 필요하면 해당 Repository (`*WithCache` 포함) 를 직접 주입해 사용 — Service 가 다른 Service 의 얇은 위임 메서드를 호출하기 위해 늘어나는 것을 막고, 데이터 접근 책임을 Repository 계층에 일관되게 둔다.
 - **Domain ID Reference**: 도메인 클래스에서 다른 도메인의 객체는 직접 참조하지 않고 ID로 참조

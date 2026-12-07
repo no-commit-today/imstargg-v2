@@ -5,14 +5,14 @@ import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.enums.BattleResult
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.support.datetime.KOREA_ZONE
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import org.assertj.core.api.Assertions.assertThat
@@ -42,8 +42,8 @@ class PatchStatsJobConfigTest(
     private val jobOperator: JobOperator,
     @param:Qualifier(PatchStatsJobConfig.BRAWLER_BATTLE_RESULT_JOB_NAME) private val brawlerBattleResultJob: Job,
     jdbcTemplate: JdbcTemplate,
-    resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     aggregations: PatchStatsAggregations,

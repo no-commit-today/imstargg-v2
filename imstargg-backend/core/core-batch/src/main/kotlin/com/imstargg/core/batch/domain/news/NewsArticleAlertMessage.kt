@@ -2,8 +2,8 @@ package com.imstargg.core.batch.domain.news
 
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.enums.BrawlStarsNewsArticleType
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.brawlstars.news.BrawlStarsNewsArticleEntity
+import com.imstargg.support.datetime.KOREA_ZONE
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 

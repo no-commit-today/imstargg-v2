@@ -4,11 +4,11 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventEntityFixture.Companion.aBattleEventEntity
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventModeEntityFixture.Companion.aBattleEventModeEntity
@@ -30,7 +30,7 @@ class BattleEventRegistrationAlertItemWriterTest(
     private val alertManager = mockk<AlertManager>(relaxUnitFun = true)
 
     private val sut =
-        BattleEventRegistrationAlertItemWriter<StatsRankBattleEntity>(
+        BattleEventRegistrationAlertItemWriter<CollectionRankBattleEntity>(
             alertManager = alertManager,
             battleEventJpaRepository = battleEventJpaRepository,
         )
@@ -215,9 +215,9 @@ class BattleEventRegistrationAlertItemWriterTest(
         type: String = BattleType.SOLO_RANKED.code,
         eventMap: String = MAP_NAME,
         eventModeBrawlStarsId: Long = MODE_ID,
-    ): StatsRankBattleEntity {
+    ): CollectionRankBattleEntity {
         val playerTag = "#TAG1"
-        return StatsRankBattleEntity(
+        return CollectionRankBattleEntity(
             battleKey = battleKey,
             battleAt = battleAt,
             eventBrawlStarsId = eventBrawlStarsId,
@@ -229,11 +229,11 @@ class BattleEventRegistrationAlertItemWriterTest(
             teams =
                 listOf(
                     listOf(
-                        StatsBattleEntityTeamPlayer(
+                        CollectionBattleEntityTeamPlayer(
                             brawlStarsTag = playerTag,
                             name = "Player1",
                             brawler =
-                                StatsBattleEntityTeamPlayerBrawler(
+                                CollectionBattleEntityTeamPlayerBrawler(
                                     brawlStarsId = 16_000_000L,
                                     name = "SHELLY",
                                     power = 11,

@@ -1,7 +1,7 @@
 package com.imstargg.core.api.controller.v1.response
 
 import com.imstargg.core.domain.brawlstars.event.BattleEvent
-import com.imstargg.core.domain.statistics.StatsEventModeTypes
+import com.imstargg.core.domain.statistics.CollectionEventModeTypes
 
 data class BattleEventResponse(
     val id: Long,
@@ -14,10 +14,10 @@ data class BattleEventResponse(
     companion object {
         fun of(
             event: BattleEvent,
-            statsEventModeTypes: StatsEventModeTypes,
+            collectionEventModeTypes: CollectionEventModeTypes,
         ) = BattleEventResponse(
             id = event.id.value,
-            mode = event.mode?.let { BattleEventModeResponse.of(it, statsEventModeTypes) },
+            mode = event.mode?.let { BattleEventModeResponse.of(it, collectionEventModeTypes) },
             mapName = MessagesResponse.of(event.mapName),
             brawlStarsMapName = event.brawlStarsMapName,
             mapImageUrl = event.mapImageUrl,

@@ -3,7 +3,7 @@ package com.imstargg.core.batch.domain.statistics.patch
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -44,7 +44,7 @@ class PatchStatsBotBattleExclusionTest {
         val sut = BrawlerBattleRankPatchStatsAggregator()
         sut.aggregate(
             showdown(
-                StatsEventModeType.DUO_SHOWDOWN,
+                CollectionEventModeType.DUO_SHOWDOWN,
                 listOf(listOf(1500, 2100), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
             ),
         )

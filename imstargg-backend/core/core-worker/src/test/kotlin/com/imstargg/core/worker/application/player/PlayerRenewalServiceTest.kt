@@ -10,16 +10,16 @@ import com.imstargg.client.brawlstars.response.PlayerResponse
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.core.enums.RenewalStatus
 import com.imstargg.core.enums.RenewalType
-import com.imstargg.core.worker.application.stats.StatsBattleAggregator
+import com.imstargg.core.worker.application.stats.CollectionBattleAggregator
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlStarsApiMaintenanceJpaRepository
 import com.imstargg.infrastructure.db.core.renewal.repository.RenewalJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.RenewalEntityFixture.Companion.aRenewalEntity
-import com.imstargg.infrastructure.db.core.test.fixture.StatsPlayerEntityFixture.Companion.aStatsPlayerEntity
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import io.mockk.justRun
@@ -37,12 +37,12 @@ class PlayerRenewalServiceTest(
     private val renewalRepository: RenewalJpaRepository,
     private val playerRepository: PlayerJpaRepository,
     private val battleRepository: BattleJpaRepository,
-    private val statsPlayerRepository: StatsPlayerJpaRepository,
+    private val collectionPlayerRepository: CollectionPlayerJpaRepository,
     private val brawlStarsApiMaintenanceRepository: BrawlStarsApiMaintenanceJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreWorkerContextTest() {
     @MockkBean
-    private lateinit var statsBattleAggregator: StatsBattleAggregator
+    private lateinit var collectionBattleAggregator: CollectionBattleAggregator
 
     @AfterEach
     fun tearDown() {
@@ -60,7 +60,7 @@ class PlayerRenewalServiceTest(
         every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
         every { brawlStarsClient.getPlayerRecentBattles(tag) } returns
             ListResponse(items = emptyList(), paging = null)
-        every { statsBattleAggregator.asyncAggregate(any()) } throws IllegalStateException("제출 실패")
+        every { collectionBattleAggregator.asyncAggregate(any()) } throws IllegalStateException("제출 실패")
 
         // when
         sut.renew(tag)
@@ -81,7 +81,7 @@ class PlayerRenewalServiceTest(
 
         every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
         every { brawlStarsClient.getPlayerRecentBattles(tag) } throws notFound()
-        justRun { statsBattleAggregator.asyncAggregate(any()) }
+        justRun { collectionBattleAggregator.asyncAggregate(any()) }
 
         // when
         sut.renew(tag)
@@ -132,7 +132,7 @@ class PlayerRenewalServiceTest(
 
         every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
         every { brawlStarsClient.getPlayerRecentBattles(tag) } throws notFound()
-        justRun { statsBattleAggregator.asyncAggregate(any()) }
+        justRun { collectionBattleAggregator.asyncAggregate(any()) }
 
         // when
         sut.renew(tag)
@@ -151,7 +151,7 @@ class PlayerRenewalServiceTest(
         // given
         val tag = "#RENEW404"
         playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).build())
-        statsPlayerRepository.save(aStatsPlayerEntity().withBrawlStarsTag(tag).build())
+        collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag(tag).build())
         val renewal = aRenewalEntity().withBrawlStarsTag(tag).build()
         renewal.toPending()
         renewalRepository.save(renewal)
@@ -165,7 +165,7 @@ class PlayerRenewalServiceTest(
         val saved = renewalRepository.findByBrawlStarsTagAndType(tag, RenewalType.PLAYER)!!
         assertThat(saved.status).isEqualTo(RenewalStatus.NOT_FOUND)
         assertThat(playerRepository.findByBrawlStarsTag(tag)!!.status).isEqualTo(PlayerStatus.DELETED)
-        assertThat(statsPlayerRepository.findAllByBrawlStarsTagIn(listOf(tag))).hasSize(1)
+        assertThat(collectionPlayerRepository.findAllByBrawlStarsTagIn(listOf(tag))).hasSize(1)
     }
 
     @Test

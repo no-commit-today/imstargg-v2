@@ -5,15 +5,15 @@ import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
-import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
+import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.support.datetime.KOREA_ZONE
 import io.mockk.mockk
 import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
@@ -30,8 +30,8 @@ import java.time.LocalDate
 class PatchStatsRankLobbyStartTest(
     entityManagerFactory: EntityManagerFactory,
     jdbcTemplate: JdbcTemplate,
-    resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val entityManager: EntityManager,
@@ -49,7 +49,7 @@ class PatchStatsRankLobbyStartTest(
         )
     private val rank = aggregations.brawlerBattleRank
 
-    private val start: LocalDate = StatsEventModeType.RANK_LOBBY_START_DATE
+    private val start: LocalDate = CollectionEventModeType.RANK_LOBBY_START_DATE
     private val startAt: Instant = start.atStartOfDay(KOREA_ZONE).toInstant()
     private val now: Instant = startAt.plus(Duration.ofDays(3)).plus(Duration.ofHours(10))
     private val createdAt: Instant = now.minus(Duration.ofHours(1))
@@ -107,7 +107,7 @@ class PatchStatsRankLobbyStartTest(
     ) {
         val battle =
             showdown(
-                modeType = StatsEventModeType.SOLO_SHOWDOWN,
+                modeType = CollectionEventModeType.SOLO_SHOWDOWN,
                 teamTrophies = List(10) { listOf(2100) },
                 battleKey = "k${++battleKeySeq}",
                 battleAt = at,

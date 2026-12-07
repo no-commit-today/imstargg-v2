@@ -5,15 +5,15 @@ import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventEntityFixture.Companion.aBattleEventEntity
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEventRotationEntityFixture.Companion.aBattleEventRotationEntity
@@ -32,8 +32,8 @@ class UnregisteredRotationEventAlertTaskTest(
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventRotationJpaRepository: BattleEventRotationJpaRepository,
     private val battleEventRotationItemJpaRepository: BattleEventRotationItemJpaRepository,
-    private val statsRankBattleJpaRepository: StatsRankBattleJpaRepository,
-    private val statsResultBattleJpaRepository: StatsResultBattleJpaRepository,
+    private val collectionRankBattleJpaRepository: CollectionRankBattleJpaRepository,
+    private val collectionResultBattleJpaRepository: CollectionResultBattleJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val alertManager = mockk<AlertManager>(relaxUnitFun = true)
@@ -44,8 +44,8 @@ class UnregisteredRotationEventAlertTaskTest(
             battleEventJpaRepository = battleEventJpaRepository,
             battleEventRotationJpaRepository = battleEventRotationJpaRepository,
             battleEventRotationItemJpaRepository = battleEventRotationItemJpaRepository,
-            statsRankBattleJpaRepository = statsRankBattleJpaRepository,
-            statsResultBattleJpaRepository = statsResultBattleJpaRepository,
+            collectionRankBattleJpaRepository = collectionRankBattleJpaRepository,
+            collectionResultBattleJpaRepository = collectionResultBattleJpaRepository,
         )
 
     @AfterEach
@@ -105,7 +105,7 @@ class UnregisteredRotationEventAlertTaskTest(
     fun `같은 날 통계 전투에 나온 이벤트는 전투 단계가 알리므로 알리지 않는다`() {
         // given
         saveRotationWithEvent(collectedAt = at("2026-11-02T12:00+09:00"))
-        statsRankBattleJpaRepository.save(rankBattle(battleAt = at("2026-11-02T13:00+09:00")))
+        collectionRankBattleJpaRepository.save(rankBattle(battleAt = at("2026-11-02T13:00+09:00")))
 
         // when
         sut.alert(DATE)
@@ -118,7 +118,7 @@ class UnregisteredRotationEventAlertTaskTest(
     fun `같은 날 결과형 통계 전투에 나온 이벤트도 알리지 않는다`() {
         // given
         saveRotationWithEvent(collectedAt = at("2026-11-02T12:00+09:00"))
-        statsResultBattleJpaRepository.save(resultBattle(battleAt = at("2026-11-02T13:00+09:00")))
+        collectionResultBattleJpaRepository.save(resultBattle(battleAt = at("2026-11-02T13:00+09:00")))
 
         // when
         sut.alert(DATE)
@@ -131,7 +131,7 @@ class UnregisteredRotationEventAlertTaskTest(
     fun `다른 날 통계 전투에만 나온 이벤트는 로테이션 기준으로 알린다`() {
         // given
         saveRotationWithEvent(collectedAt = at("2026-11-02T12:00+09:00"))
-        statsRankBattleJpaRepository.save(rankBattle(battleAt = at("2026-11-01T13:00+09:00")))
+        collectionRankBattleJpaRepository.save(rankBattle(battleAt = at("2026-11-01T13:00+09:00")))
 
         // when
         sut.alert(DATE)
@@ -233,8 +233,8 @@ class UnregisteredRotationEventAlertTaskTest(
         )
     }
 
-    private fun rankBattle(battleAt: Instant): StatsRankBattleEntity =
-        StatsRankBattleEntity(
+    private fun rankBattle(battleAt: Instant): CollectionRankBattleEntity =
+        CollectionRankBattleEntity(
             battleKey = "battle-1",
             battleAt = battleAt,
             eventBrawlStarsId = EVENT_ID,
@@ -247,8 +247,8 @@ class UnregisteredRotationEventAlertTaskTest(
             battleRank = 1,
         )
 
-    private fun resultBattle(battleAt: Instant): StatsResultBattleEntity =
-        StatsResultBattleEntity(
+    private fun resultBattle(battleAt: Instant): CollectionResultBattleEntity =
+        CollectionResultBattleEntity(
             battleKey = "battle-1",
             battleAt = battleAt,
             eventBrawlStarsId = EVENT_ID,
@@ -262,14 +262,14 @@ class UnregisteredRotationEventAlertTaskTest(
             result = BattleResult.VICTORY.code,
         )
 
-    private fun teams(): List<List<StatsBattleEntityTeamPlayer>> =
+    private fun teams(): List<List<CollectionBattleEntityTeamPlayer>> =
         listOf(
             listOf(
-                StatsBattleEntityTeamPlayer(
+                CollectionBattleEntityTeamPlayer(
                     brawlStarsTag = PLAYER_TAG,
                     name = "Player1",
                     brawler =
-                        StatsBattleEntityTeamPlayerBrawler(
+                        CollectionBattleEntityTeamPlayerBrawler(
                             brawlStarsId = 16_000_000L,
                             name = "SHELLY",
                             power = 11,

@@ -7,6 +7,7 @@ tasks.getByName("bootJar") {
 dependencies {
     implementation(project(":core:core-enum"))
     implementation(project(":support:logging"))
+    implementation(project(":support:datetime"))
     implementation(project(":infrastructure:db-core"))
     implementation(project(":client:brawlstars-client"))
 

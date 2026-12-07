@@ -4,11 +4,11 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.slot
@@ -31,7 +31,7 @@ class BattleEventRegistrationAlertJobTest(
     private val jobOperator: JobOperator,
     @param:Qualifier(BattleEventRegistrationAlertJobConfig.JOB_NAME) private val battleEventRegistrationAlertJob: Job,
     private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
-    private val statsResultBattleJpaRepository: StatsResultBattleJpaRepository,
+    private val collectionResultBattleJpaRepository: CollectionResultBattleJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     @MockkBean(relaxUnitFun = true)
@@ -45,7 +45,7 @@ class BattleEventRegistrationAlertJobTest(
     @Test
     fun `실행 인자로 받은 날짜의 미등록 이벤트를 알리고 경쟁전 이벤트는 저장하지 않는다`() {
         // given
-        statsResultBattleJpaRepository.save(soloRankedResultBattle())
+        collectionResultBattleJpaRepository.save(soloRankedResultBattle())
         val jobParameters =
             JobParametersBuilder()
                 .addString("date", BATTLE_DATE)
@@ -62,9 +62,9 @@ class BattleEventRegistrationAlertJobTest(
         assertThat(battleEventRankedEventJpaRepository.findAllByRankedSeasonId(SEASON_35)).isEmpty()
     }
 
-    private fun soloRankedResultBattle(): StatsResultBattleEntity {
+    private fun soloRankedResultBattle(): CollectionResultBattleEntity {
         val playerTag = "#TAG1"
-        return StatsResultBattleEntity(
+        return CollectionResultBattleEntity(
             battleKey = "battle-1",
             battleAt = OffsetDateTime.parse("${BATTLE_DATE}T12:00:00+09:00").toInstant(),
             eventBrawlStarsId = EVENT_ID,
@@ -76,11 +76,11 @@ class BattleEventRegistrationAlertJobTest(
             teams =
                 listOf(
                     listOf(
-                        StatsBattleEntityTeamPlayer(
+                        CollectionBattleEntityTeamPlayer(
                             brawlStarsTag = playerTag,
                             name = "Player1",
                             brawler =
-                                StatsBattleEntityTeamPlayerBrawler(
+                                CollectionBattleEntityTeamPlayerBrawler(
                                     brawlStarsId = 16_000_000L,
                                     name = "SHELLY",
                                     power = 11,

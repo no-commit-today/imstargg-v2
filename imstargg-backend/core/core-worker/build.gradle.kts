@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":infrastructure:redis-core"))
     implementation(project(":infrastructure:aws-sqs"))
     implementation(project(":support:logging"))
+    implementation(project(":support:datetime"))
     implementation(project(":support:monitoring"))
 
     implementation("org.springframework.boot:spring-boot-starter")

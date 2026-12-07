@@ -5,18 +5,18 @@ import com.imstargg.core.domain.brawlstars.Messages
 import com.imstargg.core.domain.brawlstars.battle.Battle
 import com.imstargg.core.domain.brawlstars.event.BattleEvent
 import com.imstargg.core.domain.brawlstars.event.BattleEventMode
-import com.imstargg.core.domain.statistics.StatsEventModeTypes
+import com.imstargg.core.domain.statistics.CollectionEventModeTypes
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleMode
-import com.imstargg.core.enums.StatsEventModeType.RESULT_3VS3
-import com.imstargg.core.enums.StatsEventModeType.SOLO_SHOWDOWN
+import com.imstargg.core.enums.CollectionEventModeType.RESULT_3VS3
+import com.imstargg.core.enums.CollectionEventModeType.SOLO_SHOWDOWN
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
 class BattleResponseTest {
     private val types =
-        StatsEventModeTypes(
+        CollectionEventModeTypes(
             mapOf(
                 BrawlStarsId(20) to RESULT_3VS3,
                 BrawlStarsId(6) to SOLO_SHOWDOWN,

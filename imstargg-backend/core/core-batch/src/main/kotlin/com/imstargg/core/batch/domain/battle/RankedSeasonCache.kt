@@ -1,7 +1,7 @@
 package com.imstargg.core.batch.domain.battle
 
 import com.imstargg.core.enums.RankedSeason
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
+import com.imstargg.support.datetime.KOREA_ZONE
 import java.time.Instant
 import java.time.OffsetDateTime
 

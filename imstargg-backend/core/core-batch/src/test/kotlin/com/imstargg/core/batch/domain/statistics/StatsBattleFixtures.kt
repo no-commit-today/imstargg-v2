@@ -2,8 +2,8 @@ package com.imstargg.core.batch.domain.statistics
 
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
-import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.toKoreaLocalDate
+import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.support.datetime.toKoreaLocalDate
 import java.time.Instant
 import java.time.OffsetDateTime
 
@@ -13,7 +13,7 @@ private const val EVENT_MAP = "test-map"
 private val BATTLE_AT = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()
 
 /** 태그 "#TAG$index", 브롤러 id = index, 브롤러 이름 "Brawler$index", 파워 11. */
-internal fun statsPlayer(
+internal fun collectionPlayer(
     index: Int,
     trophies: Int = 1000,
     name: String = "Player$index",
@@ -69,7 +69,7 @@ internal fun statsResultBattleWithDuplicateBrawler(
     id: Long,
     teamSize: Int,
 ): StatsResultBattle {
-    val team = (1 until teamSize).map { statsPlayer(it) } + statsPlayer(1, tag = "#TAG$teamSize")
+    val team = (1 until teamSize).map { collectionPlayer(it) } + collectionPlayer(1, tag = "#TAG$teamSize")
     return statsResultBattle(listOf(team), id = id)
 }
 
@@ -116,8 +116,8 @@ internal fun threeVsThree(
     statsResultBattle(
         teams =
             listOf(
-                collectorTeam.mapIndexed { i, trophies -> statsPlayer(1 + i, trophies) },
-                opponents.mapIndexed { i, trophies -> statsPlayer(4 + i, trophies, name = opponentNames[i]) },
+                collectorTeam.mapIndexed { i, trophies -> collectionPlayer(1 + i, trophies) },
+                opponents.mapIndexed { i, trophies -> collectionPlayer(4 + i, trophies, name = opponentNames[i]) },
             ),
         result = result,
         type = type,
@@ -129,7 +129,7 @@ internal fun threeVsThree(
 
 /** 쇼다운. teamTrophies 의 첫 팀이 수집자 팀이고 그 첫 팀원이 수집자(#TAG1)다. 슬롯 인덱스는 1 부터 팀 순서대로, [playerNames] 의 키가 그 인덱스다. 모드 ID 는 유형의 시드 값이다. */
 internal fun showdown(
-    modeType: StatsEventModeType,
+    modeType: CollectionEventModeType,
     teamTrophies: List<List<Int>>,
     battleRank: Int = 1,
     type: String = BattleType.RANKED.code,
@@ -142,7 +142,7 @@ internal fun showdown(
         teamTrophies.map { team ->
             team.map { trophies ->
                 index++
-                statsPlayer(index, trophies, name = playerNames[index] ?: "Player$index")
+                collectionPlayer(index, trophies, name = playerNames[index] ?: "Player$index")
             }
         }
     return statsRankBattle(
@@ -156,10 +156,10 @@ internal fun showdown(
 }
 
 /** 시드의 쇼다운 모드 ID. 수집 모드 목록은 DB 에 있어 배치 코드에는 없으므로 테스트가 값을 직접 안다. */
-private fun showdownModeId(modeType: StatsEventModeType): Long =
+private fun showdownModeId(modeType: CollectionEventModeType): Long =
     when (modeType) {
-        StatsEventModeType.SOLO_SHOWDOWN -> 6L
-        StatsEventModeType.DUO_SHOWDOWN -> 9L
-        StatsEventModeType.TRIO_SHOWDOWN -> 38L
-        StatsEventModeType.RESULT_3VS3 -> error("쇼다운 유형이 아니다: $modeType")
+        CollectionEventModeType.SOLO_SHOWDOWN -> 6L
+        CollectionEventModeType.DUO_SHOWDOWN -> 9L
+        CollectionEventModeType.TRIO_SHOWDOWN -> 38L
+        CollectionEventModeType.RESULT_3VS3 -> error("쇼다운 유형이 아니다: $modeType")
     }

@@ -1,7 +1,7 @@
 package com.imstargg.core.api.controller.v1.response
 
 import com.imstargg.core.domain.brawlstars.event.BattleEventMode
-import com.imstargg.core.domain.statistics.StatsEventModeTypes
+import com.imstargg.core.domain.statistics.CollectionEventModeTypes
 import com.imstargg.core.enums.BattleEventModeResultType
 
 data class BattleEventModeResponse(
@@ -18,12 +18,12 @@ data class BattleEventModeResponse(
          */
         fun of(
             mode: BattleEventMode,
-            statsEventModeTypes: StatsEventModeTypes,
+            collectionEventModeTypes: CollectionEventModeTypes,
         ) = BattleEventModeResponse(
             id = mode.id.value,
             name = MessagesResponse.of(mode.name),
             iconImageUrl = mode.iconImageUrl,
-            resultType = statsEventModeTypes.resultTypeOf(mode.id),
+            resultType = collectionEventModeTypes.resultTypeOf(mode.id),
         )
     }
 }

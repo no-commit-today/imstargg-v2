@@ -2,14 +2,14 @@ package com.imstargg.core.api.controller.v1
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.core.application.brawlstars.BattleEventService
-import com.imstargg.core.application.statistics.StatsEventModeService
+import com.imstargg.core.application.statistics.CollectionEventModeService
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.brawlstars.Messages
 import com.imstargg.core.domain.brawlstars.event.BattleEvent
 import com.imstargg.core.domain.brawlstars.event.BattleEventMode
 import com.imstargg.core.domain.brawlstars.event.RotationBattleEvent
-import com.imstargg.core.domain.statistics.StatsEventModeTypes
-import com.imstargg.core.enums.StatsEventModeType.RESULT_3VS3
+import com.imstargg.core.domain.statistics.CollectionEventModeTypes
+import com.imstargg.core.enums.CollectionEventModeType.RESULT_3VS3
 import com.imstargg.core.error.CoreException
 import com.imstargg.core.error.ErrorType
 import com.ninjasquad.springmockk.MockkBean
@@ -33,12 +33,12 @@ class BattleEventControllerTest(
     private lateinit var battleEventService: BattleEventService
 
     @MockkBean(relaxed = true)
-    private lateinit var statsEventModeService: StatsEventModeService
+    private lateinit var collectionEventModeService: CollectionEventModeService
 
     @BeforeEach
     fun setUp() {
-        every { statsEventModeService.getTypes() } returns
-            StatsEventModeTypes(mapOf(BrawlStarsId(20L) to RESULT_3VS3))
+        every { collectionEventModeService.getTypes() } returns
+            CollectionEventModeTypes(mapOf(BrawlStarsId(20L) to RESULT_3VS3))
     }
 
     @Test

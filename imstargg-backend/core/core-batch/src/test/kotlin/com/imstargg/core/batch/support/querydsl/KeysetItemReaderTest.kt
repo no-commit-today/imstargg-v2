@@ -1,9 +1,9 @@
 package com.imstargg.core.batch.support.querydsl
 
 import com.imstargg.CoreBatchContextTest
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsPlayerEntity.Companion.statsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionPlayerEntity.Companion.collectionPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
@@ -13,7 +13,7 @@ import org.springframework.batch.infrastructure.item.ExecutionContext
 
 class KeysetItemReaderTest(
     private val entityManagerFactory: EntityManagerFactory,
-    private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
+    private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     @AfterEach
@@ -24,7 +24,7 @@ class KeysetItemReaderTest(
     @Test
     fun `키셋으로 전체 행을 id 오름차순으로 읽는다`() {
         // given - 페이지 크기(7)로 나누어떨어지지 않는 25건
-        statsPlayerJpaRepository.saveAll((1..25).map { StatsPlayerEntity(brawlStarsTag = "#TAG$it") })
+        collectionPlayerJpaRepository.saveAll((1..25).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it") })
         val sut = keysetItemReader()
 
         // when
@@ -41,7 +41,7 @@ class KeysetItemReaderTest(
     @Test
     fun `ExecutionContext 로 재시작하면 마지막으로 읽은 항목 다음부터 읽는다`() {
         // given - 20건 저장 후 5건만 읽고 상태 저장
-        statsPlayerJpaRepository.saveAll((1..20).map { StatsPlayerEntity(brawlStarsTag = "#TAG$it") })
+        collectionPlayerJpaRepository.saveAll((1..20).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it") })
         val executionContext = ExecutionContext()
         val first = keysetItemReader()
         first.open(executionContext)
@@ -62,12 +62,12 @@ class KeysetItemReaderTest(
             .doesNotHaveDuplicates()
     }
 
-    private fun keysetItemReader(): KeysetItemReader<StatsPlayerEntity> =
+    private fun keysetItemReader(): KeysetItemReader<CollectionPlayerEntity> =
         KeysetItemReader(
             name = "keysetItemReaderTest",
             entityManagerFactory = entityManagerFactory,
             pageSize = 7,
-            idPath = statsPlayerEntity.id,
+            idPath = collectionPlayerEntity.id,
             idOf = { it.id!! },
-        ) { queryFactory -> queryFactory.selectFrom(statsPlayerEntity) }
+        ) { queryFactory -> queryFactory.selectFrom(collectionPlayerEntity) }
 }

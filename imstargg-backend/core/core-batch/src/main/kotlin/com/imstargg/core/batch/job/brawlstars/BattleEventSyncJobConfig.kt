@@ -2,11 +2,11 @@ package com.imstargg.core.batch.job.brawlstars
 
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.configuration.annotation.StepScope
@@ -63,7 +63,7 @@ class BattleEventSyncJobConfig(
     @Bean(STEP_1_NAME)
     @JobScope
     fun battleEventSyncFromRankBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsRankBattleEntity, StatsRankBattleEntity>(STEP_1_NAME, jobRepository, CHUNK_SIZE)
+        ChunkOrientedStepBuilder<CollectionRankBattleEntity, CollectionRankBattleEntity>(STEP_1_NAME, jobRepository, CHUNK_SIZE)
             .transactionManager(txManager)
             .reader(battleEventSyncRankBattleReader())
             .writer(battleEventSyncFromRankBattleWriter())
@@ -72,7 +72,7 @@ class BattleEventSyncJobConfig(
     @Bean(STEP_2_NAME)
     @JobScope
     fun battleEventSyncFromResultBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsResultBattleEntity, StatsResultBattleEntity>(STEP_2_NAME, jobRepository, CHUNK_SIZE)
+        ChunkOrientedStepBuilder<CollectionResultBattleEntity, CollectionResultBattleEntity>(STEP_2_NAME, jobRepository, CHUNK_SIZE)
             .transactionManager(txManager)
             .reader(battleEventSyncResultBattleReader())
             .writer(battleEventSyncFromResultBattleWriter())
@@ -80,8 +80,8 @@ class BattleEventSyncJobConfig(
 
     @Bean
     @StepScope
-    fun battleEventSyncRankBattleReader(): KeysetItemReader<StatsRankBattleEntity> {
-        val rankBattle = QStatsRankBattleEntity.statsRankBattleEntity
+    fun battleEventSyncRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> {
+        val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
         return KeysetItemReader(
             name = "battleEventSyncRankBattleReader",
             entityManagerFactory = entityManagerFactory,
@@ -97,8 +97,8 @@ class BattleEventSyncJobConfig(
 
     @Bean
     @StepScope
-    fun battleEventSyncResultBattleReader(): KeysetItemReader<StatsResultBattleEntity> {
-        val resultBattle = QStatsResultBattleEntity.statsResultBattleEntity
+    fun battleEventSyncResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> {
+        val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
         return KeysetItemReader(
             name = "battleEventSyncResultBattleReader",
             entityManagerFactory = entityManagerFactory,
@@ -115,14 +115,14 @@ class BattleEventSyncJobConfig(
     @Bean
     @StepScope
     fun battleEventSyncFromRankBattleWriter() =
-        BattleEventSyncItemWriter<StatsRankBattleEntity>(
+        BattleEventSyncItemWriter<CollectionRankBattleEntity>(
             battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 
     @Bean
     @StepScope
     fun battleEventSyncFromResultBattleWriter() =
-        BattleEventSyncItemWriter<StatsResultBattleEntity>(
+        BattleEventSyncItemWriter<CollectionResultBattleEntity>(
             battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 }
