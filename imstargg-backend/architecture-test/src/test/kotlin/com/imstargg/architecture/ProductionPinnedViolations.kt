@@ -63,6 +63,48 @@ val PINNED_CROSS_DOMAIN: Set<Violation> =
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.worker.brawlstars.implement.player.PlayerUpdater",
         ),
+        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
+        Violation(
+            "DIRECTION",
+            "com/imstargg/batch/brawlstars/implement/collection/CollectionPlayerSyncJobItemWriter.kt",
+            "com.imstargg.batch.statistics.domain.StatsBattle",
+        ),
+        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
+        Violation(
+            "DIRECTION",
+            "com/imstargg/batch/brawlstars/implement/collection/CollectionPlayerSyncJobItemWriter.kt",
+            "com.imstargg.batch.statistics.domain.StatsBattleTeamPlayer",
+        ),
+        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
+        Violation(
+            "DIRECTION",
+            "com/imstargg/batch/brawlstars/job/collection/CollectionPlayerSyncJobConfig.kt",
+            "com.imstargg.batch.statistics.domain.StatsRankBattle",
+        ),
+        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
+        Violation(
+            "DIRECTION",
+            "com/imstargg/batch/brawlstars/job/collection/CollectionPlayerSyncJobConfig.kt",
+            "com.imstargg.batch.statistics.domain.StatsResultBattle",
+        ),
+        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
+        Violation(
+            "DIRECTION",
+            "com/imstargg/batch/brawlstars/job/collection/CollectionPlayerSyncJobConfig.kt",
+            "com.imstargg.batch.statistics.implement.StatsBattleAssembler",
+        ),
+        // §7-10: 배치의 operation 잡 구성 2개가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 만든다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/batch/operation/job/BattleEventModeSyncJobConfig.kt",
+            "com.imstargg.batch.brawlstars.job.BrawlStarsApiTasklet",
+        ),
+        // §7-10: 배치의 operation 잡 구성 2개가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 만든다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/batch/operation/job/BrawlerSyncJobConfig.kt",
+            "com.imstargg.batch.brawlstars.job.BrawlStarsApiTasklet",
+        ),
     )
 
 /** 소스 규칙 위반(스펙 §7). */
@@ -302,6 +344,54 @@ val PINNED_SOURCE_RULES: Set<Violation> =
             "com/imstargg/admin/brawlstars/application/ImageService.kt",
             "com.imstargg.admin.brawlstars.controller.response.UnregisteredImagesResponse",
         ),
+        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/batch/operation/implement/task/BattleEventModeSyncTask.kt",
+            "com.imstargg.client.brawlstars.BrawlStarsClient",
+        ),
+        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/batch/operation/implement/task/BattleEventModeSyncTask.kt",
+            "com.imstargg.client.brawlstars.response.EventTypeResponse",
+        ),
+        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/batch/operation/implement/task/BrawlerSyncTask.kt",
+            "com.imstargg.client.brawlstars.BrawlStarsClient",
+        ),
+        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/batch/operation/implement/task/BrawlerSyncTask.kt",
+            "com.imstargg.client.brawlstars.response.BrawlerResponse",
+        ),
+        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/batch/operation/implement/BattleEventRegistrationAlertItemWriter.kt",
+            "com.imstargg.batch.operation.job.BattleEventRegistrationAlertJobConfig",
+        ),
+        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/batch/operation/implement/task/BattleEventRotationAlertTask.kt",
+            "com.imstargg.batch.operation.job.BattleEventRotationAlertJobConfig",
+        ),
+        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/batch/operation/implement/task/GameVersionAlertTask.kt",
+            "com.imstargg.batch.operation.job.GameVersionAlertJobConfig",
+        ),
+        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/batch/operation/implement/task/UnregisteredRotationEventAlertTask.kt",
+            "com.imstargg.batch.operation.job.BattleEventRegistrationAlertJobConfig",
+        ),
     )
 
 /** 쓰기 위반(스펙 §7). */
@@ -319,9 +409,9 @@ val PINNED_WRITE_OWNER: Set<Violation> =
 val PINNED_SQL_WRITE_FILES: Set<Violation> =
     setOf(
         // §8.4: 문자열 SQL 을 쓰는 파일
-        Violation("STRING_SQL", "com/imstargg/core/batch/job/PartitionManageJobConfig.kt", ""),
+        Violation("STRING_SQL", "com/imstargg/batch/brawlstars/job/collection/PartitionManageJobConfig.kt", ""),
         // §8.4: 문자열 SQL 을 쓰는 파일
-        Violation("STRING_SQL", "com/imstargg/core/batch/job/statistics/patch/PatchStatsWriter.kt", ""),
+        Violation("STRING_SQL", "com/imstargg/batch/statistics/implement/patch/PatchStatsWriter.kt", ""),
         // §8.4: 문자열 SQL 을 쓰는 파일
         Violation(
             "STRING_SQL",
