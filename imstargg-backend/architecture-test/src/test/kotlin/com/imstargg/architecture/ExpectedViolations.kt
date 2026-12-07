@@ -69,7 +69,7 @@ val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
         ),
     )
 
-/** 예제 코드가 import 자리 검사에 일으키는 위반 열다섯 건. 표 순서(규칙의 선언 차례)다. */
+/** 예제 코드가 import 자리 검사에 일으키는 위반 스물한 건. 표 순서(규칙의 선언 차례)다. */
 val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
     listOf(
         violation("APP_NEXT_SEGMENT", "batch/misc/ExBatchMisc.kt", "batch.misc"),
@@ -91,4 +91,22 @@ val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
         violation("OFFICIAL_API", "batch/operation/implement/ExDetectTask.kt", "client.brawlstars.ExBrawlStarsClient"),
         violation("DATA_OWNER", "api/operation/implement/ExStatsPeek.kt", "infrastructure.db.core.statistics.ExStatsEntity"),
         violation("DATA_OWNER", "api/renewal/implement/ExRenewalStatsPeek.kt", "infrastructure.db.core.statistics.ExStatsEntity"),
+        violation(
+            "IMPLEMENT_TO_OWN_SERVICE",
+            "api/statistics/implement/ExStatsServiceUser.kt",
+            "api.statistics.application.ExStatisticsService",
+        ),
+        violation("ENTRY_TO_IMPLEMENT", "api/statistics/controller/ExStatsAdminController.kt", "api.statistics.implement.ExStatsQuery"),
+        violation("ENTRY_TO_IMPLEMENT", "worker/brawlstars/schedule/ExReloadScheduler.kt", "worker.brawlstars.implement.ExWorkerApiCaller"),
+        violation("TO_ENTRY_LAYER", "batch/statistics/implement/ExStatsWriter.kt", "batch.statistics.job.ExStatsJobConfig"),
+        violation(
+            "TO_ENTRY_LAYER",
+            "api/brawlstars/application/ExBrawlerResponseMaker.kt",
+            "api.brawlstars.controller.v1.response.ExBrawlerResponse",
+        ),
+        violation(
+            "SERVICE_TO_SERVICE",
+            "api/statistics/application/ExStatsSummaryService.kt",
+            "api.statistics.application.ExStatisticsService",
+        ),
     )

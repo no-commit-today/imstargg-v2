@@ -1,11 +1,14 @@
 package com.imstargg.architecture
 
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import com.tngtech.archunit.core.domain.JavaClass
+import com.tngtech.archunit.core.importer.ClassFileImporter
 
 /**
  * import 와 패키지 자리의 규칙(스펙 §8.2). 선언 차례가 기록 차례다. 한 (출발 파일, 대상)에 여럿이 걸리면 앞선 하나만 적는다.
  *
  * 모두 Konsist 가 읽은 파일의 package 와 import 로 본다. import 이름은 그대로 접두어로 판정한다(와일드카드도 같다).
+ * 다만 [SERVICE_TO_SERVICE] 는 import 가 아니라 ArchUnit 이 읽은 클래스 파일의 생성자 인자로 본다(같은 패키지의 Service 는 import 없이 쓰기 때문이다).
  */
 enum class SourceRule {
     /** 앱 이름 다음 자리에 도메인, `support`, `config` 가 아닌 패키지가 온다. 대상은 어긋난 패키지다 */
@@ -28,6 +31,18 @@ enum class SourceRule {
 
     /** `{d}` 의 코드가 관계 표에 '데이터 읽기'가 없는 다른 도메인의 db-core·redis-core 패키지를 import 한다 */
     DATA_OWNER,
+
+    /** `implement` 가 같은 도메인의 `application` 을 import 한다 */
+    IMPLEMENT_TO_OWN_SERVICE,
+
+    /** `controller`·`consumer`·`schedule` 이 같은 도메인의 `implement` 를 import 한다(`job` 은 뺀다) */
+    ENTRY_TO_IMPLEMENT,
+
+    /** `application`·`implement` 가 같은 도메인의 `controller`·`consumer`·`schedule`·`job` 을 import 한다 */
+    TO_ENTRY_LAYER,
+
+    /** Service(`application` 패키지의 클래스)의 생성자가 같은 앱의 다른 Service 를 인자로 받는다. 대상은 인자 타입의 전체 이름이다 */
+    SERVICE_TO_SERVICE,
 }
 
 private val APP_NEXT_SEGMENTS = DOMAINS + NON_DOMAIN_PACKAGES
@@ -83,13 +98,35 @@ fun sourceRuleViolations(
         }
     check(appFiles.isNotEmpty()) { "$basePackage 아래 앱($APPS)의 파일을 읽지 못했다. sourceRoots=$sourceRoots" }
 
-    return appFiles
-        .flatMap { fileHits(basePackage, it) }
+    return (appFiles.flatMap { fileHits(basePackage, it) } + serviceToServiceHits(basePackage))
         .groupBy { it.source to it.target }
         .values
         .map { sameUse -> sameUse.minBy { SourceRule.valueOf(it.rule).ordinal } }
         .toSet()
 }
+
+private fun serviceToServiceHits(basePackage: String): List<Violation> {
+    val classes = ClassFileImporter().importPackages(basePackage)
+    val services = classes.filter { serviceAppOf(basePackage, it) != null }
+    check(services.isNotEmpty()) { "$basePackage 아래 앱의 application 패키지에서 읽은 클래스가 없다" }
+
+    return services.flatMap { service ->
+        val app = serviceAppOf(basePackage, service)
+        service.constructors
+            .flatMap { it.rawParameterTypes }
+            .filter { param -> serviceAppOf(basePackage, param) == app && param.outermostName() != service.outermostName() }
+            .map { Violation(SourceRule.SERVICE_TO_SERVICE.name, sourceFileOf(service), typeNameOf(it)) }
+    }
+}
+
+/** Service(`{앱}.{도메인}.application` 과 하위 패키지의 클래스)의 앱. Service 가 아니면 `null` */
+private fun serviceAppOf(
+    basePackage: String,
+    type: JavaClass,
+): String? = placeOf(basePackage, type.packageName)?.takeIf { it.layers.firstOrNull() == "application" }?.app
+
+/** 중첩·람다 클래스를 바깥 클래스로 모은 이름. 자기 자신을 받는 인자(캡처 등)를 다른 Service 로 보지 않으려는 것이다. */
+private fun JavaClass.outermostName(): String = name.substringBefore('$')
 
 private fun fileHits(
     basePackage: String,
@@ -124,7 +161,9 @@ internal fun importRulesOf(
     val app = place.app
     val sourceDomain = place.next?.takeIf { it in DOMAINS }
     val inSupport = place.next == "support"
-    val inImplement = sourceDomain != null && place.layers.firstOrNull() == "implement"
+    val firstLayer = place.layers.firstOrNull()
+    val inImplement = sourceDomain != null && firstLayer == "implement"
+    val ownDomainPrefix = "$basePackage.$app.$sourceDomain."
 
     return buildList {
         if (inSupport && DOMAINS.any { importName.startsWith("$basePackage.$app.$it.") }) {
@@ -145,8 +184,24 @@ internal fun importRulesOf(
         if (sourceDomain != null && isOtherDomainData(basePackage, sourceDomain, importName)) {
             add(SourceRule.DATA_OWNER)
         }
+        if (inImplement && importName.startsWith("${ownDomainPrefix}application.")) {
+            add(SourceRule.IMPLEMENT_TO_OWN_SERVICE)
+        }
+        if (sourceDomain != null && firstLayer in ENTRY_LAYERS && importName.startsWith("${ownDomainPrefix}implement.")) {
+            add(SourceRule.ENTRY_TO_IMPLEMENT)
+        }
+        if (sourceDomain != null &&
+            (firstLayer == "application" || inImplement) &&
+            ENTRY_LAYERS_WITH_JOB.any { importName.startsWith("$ownDomainPrefix$it.") }
+        ) {
+            add(SourceRule.TO_ENTRY_LAYER)
+        }
     }
 }
+
+/** 외부에서 들어오는 진입 계층. 배치의 `job` 은 implement 를 쓸 수 있으므로 뺀다 */
+private val ENTRY_LAYERS = setOf("controller", "consumer", "schedule")
+private val ENTRY_LAYERS_WITH_JOB = ENTRY_LAYERS + "job"
 
 private fun isPureImport(
     basePackage: String,

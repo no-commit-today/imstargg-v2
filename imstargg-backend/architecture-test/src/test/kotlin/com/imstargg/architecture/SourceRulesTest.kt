@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 
 class SourceRulesTest {
     @Test
-    fun `예제의 위반은 정확히 열다섯 건이다`() {
+    fun `예제의 위반은 정확히 스물한 건이다`() {
         assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_SOURCE_RULE_VIOLATIONS)
     }
 
@@ -24,6 +24,9 @@ class SourceRulesTest {
                 "ExPage.kt",
                 "ExBrawlerReader.kt",
                 "ExOperationDataReader.kt",
+                "ExStatsJobConfig.kt",
+                "ExStatsTask.kt",
+                "ExBrawlerService.kt",
             ),
         )
     }
@@ -77,6 +80,12 @@ class SourceRulesTest {
             .containsExactly(SourceRule.DATA_OWNER)
         assertThat(importRulesOf(BASE, "$BASE.api.support", "$BASE.api.config", isWildcard = true))
             .containsExactly(SourceRule.TO_CONFIG)
+    }
+
+    @Test
+    fun `계층 방향은 같은 도메인만 본다`() {
+        assertThat(importRulesOf(BASE, "$BASE.api.renewal.controller", "$BASE.api.brawlstars.implement.ExBrawlerRepository")).isEmpty()
+        assertThat(importRulesOf(BASE, "$BASE.batch.statistics.job", "$BASE.batch.statistics.implement.ExStatsTask")).isEmpty()
     }
 
     companion object {
