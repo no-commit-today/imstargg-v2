@@ -4,4 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface ExBrawlerJpaRepository : JpaRepository<ExBrawlerEntity, Long> {
     fun findAllByName(name: String): List<ExBrawlerEntity>
+
+    fun aggregateByName(name: String): Long
 }

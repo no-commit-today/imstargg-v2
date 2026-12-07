@@ -13,5 +13,9 @@ class ExBrawlerEntity(
         this.name = name
     }
 
+    fun toRetired() {
+        name = "retired"
+    }
+
     fun toLabel(): String = "[$id] $name"
 }

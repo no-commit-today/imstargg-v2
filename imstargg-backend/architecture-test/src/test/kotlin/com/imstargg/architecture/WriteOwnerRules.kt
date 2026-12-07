@@ -4,7 +4,13 @@ import com.tngtech.archunit.core.domain.JavaClass
 import com.tngtech.archunit.core.domain.JavaMethodCall
 import com.tngtech.archunit.core.importer.ClassFileImporter
 
-/** 다른 도메인의 저장소·캐시 저장소·엔티티에 쓰는 호출. 읽기와 쓰기는 메서드 이름으로 가른다([isRead]). */
+/**
+ * 다른 도메인의 저장소·캐시 저장소·엔티티에 쓰는 호출(스펙 §8.4).
+ *
+ * - 엔티티: 반환 타입이 `void`(Kotlin `Unit`)인 메서드가 쓰기, 값을 돌려주면 읽기. 이름 목록은 쓰지 않는다
+ * - 캐시 저장소: `redis.core` 아래 모든 타입(이름과 무관). 이름이 `find`·`exists`·`count`·`get` 으로 시작하면 읽기, 그 밖은 쓰기
+ * - 저장소: `db.core` 아래 이름이 `Repository` 로 끝나는 타입. `find`·`exists`·`count`·`get`·`aggregate` 로 시작하면 읽기, 그 밖은 쓰기
+ */
 enum class WriteOwnerRule {
     /** `infrastructure.db.core.{다른 도메인}` 의 저장소에 쓴다 */
     WRITE_REPOSITORY,
@@ -22,9 +28,8 @@ private val ENTITY_ANNOTATIONS =
         "jakarta.persistence.MappedSuperclass",
         "jakarta.persistence.Embeddable",
     )
-private val REPOSITORY_READ_PREFIXES = listOf("find", "exists", "count", "get")
-private val ENTITY_READ_NAMES = setOf("equals", "hashCode", "toString", "copy")
-private val COMPONENT_N = Regex("component\\d+")
+private val CACHE_READ_PREFIXES = listOf("find", "exists", "count", "get")
+private val REPOSITORY_READ_PREFIXES = CACHE_READ_PREFIXES + "aggregate"
 
 /**
  * `"$basePackage.{앱}.{도메인}"` 의 코드가 `"$basePackage.infrastructure.db.core.{다른 도메인}"` 과
@@ -67,20 +72,14 @@ private fun isWrite(
     call: JavaMethodCall,
 ): Boolean =
     when (rule) {
-        WriteOwnerRule.WRITE_ENTITY -> !isEntityRead(call.target.name)
-        else -> owner.simpleName.endsWith("Repository") && !isRepositoryRead(call.target.name)
+        WriteOwnerRule.WRITE_ENTITY -> call.target.rawReturnType.name == "void"
+        WriteOwnerRule.WRITE_CACHE -> !isCacheRead(call.target.name)
+        WriteOwnerRule.WRITE_REPOSITORY -> owner.simpleName.endsWith("Repository") && !isRepositoryRead(call.target.name)
     }
 
-/** 저장소·캐시 저장소: 이름이 `find`, `exists`, `count`, `get` 으로 시작하면 읽기 */
-internal fun isRepositoryRead(method: String): Boolean = REPOSITORY_READ_PREFIXES.any { method.startsWith(it) }
+internal fun isCacheRead(method: String): Boolean = CACHE_READ_PREFIXES.any { method.startsWith(it) }
 
-/** 엔티티: getter(`get…`, `is…`), `to…` 변환, `equals`·`hashCode`·`toString`, `copy`·`component…` 는 읽기 */
-internal fun isEntityRead(method: String): Boolean =
-    method.startsWith("get") ||
-        method.startsWith("is") ||
-        method.startsWith("to") ||
-        method in ENTITY_READ_NAMES ||
-        COMPONENT_N.matches(method)
+internal fun isRepositoryRead(method: String): Boolean = REPOSITORY_READ_PREFIXES.any { method.startsWith(it) }
 
 private fun JavaClass.isEntity(): Boolean = annotations.any { it.rawType.name in ENTITY_ANNOTATIONS }
 

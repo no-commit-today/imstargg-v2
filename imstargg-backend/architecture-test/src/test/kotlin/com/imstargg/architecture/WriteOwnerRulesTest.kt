@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 
 class WriteOwnerRulesTest {
     @Test
-    fun `다른 도메인에 쓰는 호출은 정확히 다섯이다`() {
+    fun `다른 도메인에 쓰는 호출은 정확히 일곱이다`() {
         val source = "com/imstargg/archexample/api/operation/implement/ExOperationDataWriter.kt"
         val infra = "com.imstargg.archexample.infrastructure"
 
@@ -15,6 +15,8 @@ class WriteOwnerRulesTest {
             Violation("WRITE_CACHE", source, "$infra.redis.core.brawlstars.ExBrawlerCacheRepository#evict"),
             Violation("WRITE_ENTITY", source, "$infra.db.core.brawlstars.ExBrawlerEntity#updateName"),
             Violation("WRITE_ENTITY", source, "$infra.db.core.brawlstars.ExBrawlerEntity#setName"),
+            Violation("WRITE_ENTITY", source, "$infra.db.core.brawlstars.ExBrawlerEntity#toRetired"),
+            Violation("WRITE_CACHE", source, "$infra.redis.core.brawlstars.ExBrawlerCacheStore#evict"),
         )
     }
 
