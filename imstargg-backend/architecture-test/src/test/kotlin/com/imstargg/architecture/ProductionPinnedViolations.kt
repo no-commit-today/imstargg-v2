@@ -122,6 +122,186 @@ val PINNED_SOURCE_RULES: Set<Violation> =
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.client.brawlstars.response.BattleResponse",
         ),
+        // §7-12: 관리자의 이미지 컨트롤러가 이미지 대상을 읽는 컴포넌트의 상수를 읽는다
+        Violation(
+            "ENTRY_TO_IMPLEMENT",
+            "com/imstargg/admin/brawlstars/controller/ImageController.kt",
+            "com.imstargg.admin.brawlstars.implement.ImageTargetReader",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsApiSpecService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsApiSpecDetailResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsApiSpecService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsApiSpecListItemResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsNewsArticleService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsNewsArticleDetailResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsNewsArticleService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsNewsArticleListItemResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsNewsArticleService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsNewsArticleVersionResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsPatchService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsPatchListResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/AdminBrawlStarsPatchService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlStarsPatchResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BattleEventService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.BattleEventCreateRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BattleEventService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.BattleEventModeCreateRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BattleEventService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BattleEventModeResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BattleEventService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BattleEventResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlStarsApiMaintenanceService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.MaintenanceRegisterRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlStarsApiMaintenanceService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.MaintenanceResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerInfoService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlerInfoSummaryResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.BrawlerCreateRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.BrawlerSubItemCreateRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.BuffyCreateRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlerDetailResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BrawlerResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.BuffyResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.GadgetResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.GearResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.HyperChargeResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/BrawlerService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.StarPowerResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/DashboardService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.DashboardSummaryResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/GearService.kt",
+            "com.imstargg.admin.brawlstars.controller.request.GearCreateRequest",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/GearService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.GearResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/ImageService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.ImageResponse",
+        ),
+        // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
+        Violation(
+            "TO_ENTRY_LAYER",
+            "com/imstargg/admin/brawlstars/application/ImageService.kt",
+            "com.imstargg.admin.brawlstars.controller.response.UnregisteredImagesResponse",
+        ),
     )
 
 /** 쓰기 위반(스펙 §7). */
