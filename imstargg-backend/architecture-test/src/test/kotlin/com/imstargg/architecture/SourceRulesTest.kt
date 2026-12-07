@@ -66,6 +66,19 @@ class SourceRulesTest {
         assertThat(importRulesOf(BASE, "$BASE.api.operation.implement", "$BASE.infrastructure.db.core.config.ExDbConfig")).isEmpty()
     }
 
+    @Test
+    fun `와일드카드 import 는 패키지 이름으로 판정한다`() {
+        val domain = "$BASE.api.statistics.domain"
+        assertThat(importRulesOf(BASE, domain, "$BASE.api.brawlstars.domain", isWildcard = true)).isEmpty()
+        assertThat(importRulesOf(BASE, domain, "kotlin.collections", isWildcard = true)).isEmpty()
+        assertThat(importRulesOf(BASE, domain, "$BASE.infrastructure.db.core.brawlstars", isWildcard = true))
+            .containsExactly(SourceRule.DOMAIN_PURITY, SourceRule.JPA_LAYER)
+        assertThat(importRulesOf(BASE, "$BASE.api.operation.implement", "$BASE.infrastructure.db.core.statistics", isWildcard = true))
+            .containsExactly(SourceRule.DATA_OWNER)
+        assertThat(importRulesOf(BASE, "$BASE.api.support", "$BASE.api.config", isWildcard = true))
+            .containsExactly(SourceRule.TO_CONFIG)
+    }
+
     companion object {
         private const val BASE = EXAMPLE_BASE_PACKAGE
 

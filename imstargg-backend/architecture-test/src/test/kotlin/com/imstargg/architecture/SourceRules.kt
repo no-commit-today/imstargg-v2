@@ -100,7 +100,7 @@ private fun fileHits(
     val packageHit = appNextSegmentOf(basePackage, sourcePackage)?.let { Violation(SourceRule.APP_NEXT_SEGMENT.name, source, it) }
     val importHits =
         file.imports.flatMap { import ->
-            importRulesOf(basePackage, sourcePackage, import.name).map { Violation(it.name, source, import.name) }
+            importRulesOf(basePackage, sourcePackage, import.name, import.isWildcard).map { Violation(it.name, source, import.name) }
         }
     return listOfNotNull(packageHit) + importHits
 }
@@ -110,12 +110,16 @@ private val DOMAIN_PURITY_PREFIXES = listOf("kotlin.", "java.")
 /**
  * 패키지 [sourcePackage] 의 파일이 import 하나([importName])로 걸리는 import 규칙. 차례를 정리하기 전이라 여럿일 수 있다.
  * [SourceRule.APP_NEXT_SEGMENT] 는 import 가 아니라 패키지로 보므로 여기에 없다([appNextSegmentOf]).
+ *
+ * 와일드카드 import([isWildcard])의 이름은 `.*` 없이 패키지 이름뿐이다. 접두어 판정은 `.` 로 끝나는 접두어를 쓰므로 `.` 를 붙여 본다.
  */
 internal fun importRulesOf(
     basePackage: String,
     sourcePackage: String,
-    importName: String,
+    rawImportName: String,
+    isWildcard: Boolean = false,
 ): List<SourceRule> {
+    val importName = if (isWildcard) "$rawImportName." else rawImportName
     val place = appPlaceOf(basePackage, sourcePackage) ?: return emptyList()
     val app = place.app
     val sourceDomain = place.next?.takeIf { it in DOMAINS }
