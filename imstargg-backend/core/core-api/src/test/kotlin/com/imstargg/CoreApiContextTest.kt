@@ -1,6 +1,6 @@
 package com.imstargg
 
-import com.imstargg.core.application.renewal.RenewalMessageProducer
+import com.imstargg.api.renewal.implement.RenewalMessageProducer
 import com.imstargg.infrastructure.db.core.test.TestJpaConfig
 import com.ninjasquad.springmockk.MockkBean
 import org.junit.jupiter.api.Tag

@@ -1,0 +1,12 @@
+package com.imstargg.api.config
+
+import com.imstargg.support.datetime.KOREA_ZONE
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import java.time.Clock
+
+@Configuration
+class ClockConfig {
+    @Bean
+    fun clock(): Clock = Clock.system(KOREA_ZONE)
+}
