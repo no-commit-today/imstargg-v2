@@ -16,7 +16,7 @@
   - system — 공식 API의 점검 상태와 스펙 변화
   - news — 공식 블로그의 글과 그 변경 이력
   - patch — 운영자가 등록하는 패치일
-- 패키지: `brawlstars`(core-api의 domain·application, db-core), core-worker의 `domain`·`application`(renewal과 갱신 실행 제외), core-batch의 `job.brawlstars`·`job.statistics.playersync`·`domain.news`·`support.blog`, core-admin(operation 제외), `brawlstars-client`, core-api `statistics`의 수집 유형. core-api는 조회 모델, core-worker는 동기화 모델이다(이름이 같다)
+- 패키지: `brawlstars`(core-api, core-admin, core-worker, core-batch, db-core. 수집은 하위 `collection`), `brawlstars-client`. core-api는 조회 모델, core-worker는 동기화 모델이다(이름이 같다)
 - 개념: 플레이어와 태그, 보유 브롤러, 전적(플레이어별 전투 기록), 수집 전투(여러 플레이어의 전투 기록에서 모아 한 번만 저장한 전투. 결과형·순위형. 전적과 다른 모델이다), 수집 대상 플레이어(전투 기록을 볼 수 없게 되면 수집에서 빠지고 되돌리지 않는다), 수집 유형(모드를 어떤 유형으로 모을지 정한 허용 목록), 전투 키, 클럽, 브롤러와 아이템, 이벤트(맵)·모드·로테이션, 경쟁전 시즌, 랭킹, API 점검, 패치일
 - 외부:
   - 브롤스타즈 공식 API — 플레이어·클럽·전투 기록·브롤러·이벤트 로테이션·랭킹을 받고, 점검 신호와 API 스펙을 본다
@@ -36,7 +36,7 @@
 - 역할: 플레이어·클럽 갱신을 접수하고 실행해 완료까지의 상태를 관리한다.
 - 기능: 갱신 요청, 갱신 상태 조회, 갱신 실행, 랭킹 노출 플레이어 사전 갱신
 - 분류: supporting
-- 패키지: `renewal`(core-api의 domain·application, db-core, core-worker의 application, core-batch의 job), core-api의 `infrastructure.sqs`, core-worker의 `consumer`와 `application.player`·`application.club` 안의 갱신 실행, aws-sqs
+- 패키지: `renewal`(core-api, core-worker, core-batch, db-core), aws-sqs
 - 개념: 갱신(유형은 플레이어·클럽. 상태는 요청됨 → 실행 대기 → 실행 중 → 완료·대상 없음·실패)
 - 규칙:
   - 진행 중인 갱신은 요청하고 10초가 지나야 다시 요청할 수 있다. 끝난 갱신은 바로 다시 요청할 수 있다.
@@ -51,7 +51,7 @@
 - 역할: brawlstars의 수집 전투와 전적·보유 브롤러로 브롤러·조합·카운터·아이템 보유의 승률·픽률·순위 통계를 정한 규칙대로 집계하고 제공한다.
 - 기능: 패치 기준 누적 집계(1인 승률·1인 순위·상대·2인·3인 조합), 아이템 보유 통계, 통계 조회, 플레이어 브롤러 통계
 - 분류: core
-- 패키지: `statistics`(core-api의 domain·application, db-core, redis-core, core-batch의 domain·job. 수집 쪽 제외), core-enum의 통계 규칙
+- 패키지: `statistics`(core-api, core-batch, db-core, redis-core), core-enum의 통계 규칙
 - 개념: 티어 구간, 봇 전투, 패치, 티어 스코어(1인 통계에만 쓴다), 플레이어 브롤러 통계(한 플레이어의 전적으로 계산한다)
 - 규칙:
   - 봇 전투는 집계에서 뺀다.
@@ -69,7 +69,7 @@
 - 하위 도메인:
   - feedback — 사용자 피드백과 그 일일 요약
   - detection — 게임 데이터의 변화 감지 알림
-- 패키지: `operation`(core-api, core-admin, core-batch, db-core, core-enum), core-batch의 `support.github`
+- 패키지: `operation`(core-api, core-admin, core-batch, db-core, core-enum)
 - 외부: 게임 데이터 공개 리포(GitHub) — 커밋과 최상위 폴더 목록을 읽는다
 - 규칙:
   - 운영을 위해 다른 도메인을 읽기만 한다.
@@ -84,12 +84,12 @@
 | statistics | brawlstars | ID 참조 · 동기 호출 · 데이터 읽기 | 브롤러·이벤트를 ID로 가리킨다. 수집 전투·전적·보유 브롤러를 읽어 통계의 원천으로 쓰고 패치일로 구간을 나눈다. 통계 응답에 넣을 브롤러 정보를 받는다 |
 | operation | brawlstars | 데이터 읽기 | 등록된 브롤러·아이템·모드·이벤트와 수집한 로테이션을 읽어 게임의 데이터와 견준다. 수집 전투에 나온 이벤트가 등록돼 있는지, 등록된 모드·맵과 같은지 본다 |
 
-- 의존으로 세지 않는 코드: core-api의 `query`와 core-admin의 컨트롤러(여러 도메인을 합쳐 응답을 만든다), core-batch의 Job 구성(한 도메인에서 읽어 다른 도메인에 넘긴다), core-enum(여러 도메인이 함께 읽는 규칙)
+- 의존으로 세지 않는 코드: core-enum(여러 도메인이 함께 읽는 규칙)
 
 ## 알려진 어긋남
 - brawlstars가 statistics를 직접 부른다(전적 반영 뒤 통계 캐시 삭제). → renewal의 갱신 실행이 반영 뒤에 statistics에 맡긴다.
 - renewal의 갱신 실행이 공식 API를 직접 부르고 그 응답으로 상태를 정한다. → brawlstars에 반영을 맡기고 결과만 받는다.
 - operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → brawlstars가 받아 둔 게임의 브롤러·모드 목록을 읽는다.
-- 수집 전투·수집 대상 플레이어·수집 유형의 테이블과 잡 이름, 앱의 패키지가 statistics의 이름으로 남아 있다. → 이름을 바꾼다.
+- 수집 전투·수집 대상 플레이어·수집 유형의 테이블과 잡 이름이 statistics의 이름으로 남아 있다. → 이름을 바꾼다.
 - brawlstars의 수집 대상 플레이어 등록이 statistics의 전투 모델을 가져다 쓴다. → 수집 전투에서 태그를 직접 읽는다.
 - frontend의 브롤러 코드가 statistics의 타입을 가져다 쓴다. → 정하지 않음

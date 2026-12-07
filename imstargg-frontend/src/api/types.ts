@@ -1,4 +1,4 @@
-// 모든 타입은 백엔드 com.imstargg.core.api.controller.v1.response.* DTO와 동일.
+// 모든 타입은 백엔드 com.imstargg.api.{도메인}.controller.response.* DTO와 동일.
 // 백엔드 변경 시 이 파일과 매퍼만 수정한다.
 
 export interface ListResponse<T> {

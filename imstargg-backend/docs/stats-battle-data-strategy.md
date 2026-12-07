@@ -202,7 +202,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 
 매치메이킹 봇이 상대인 전투는 집계에서 뺀다. 트로피 분포로 추정하는 규칙이다. 근거와 결정 이력은 [봇 전투 제외 설계](../../docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md) 의 §3.1 과 부록 C.
 
-**규칙**: `StatsBotBattlePolicy`(core-batch `domain/statistics`)에 상수, 판정 함수 둘(`isBotBattle`, `isBotLobby`), 단계 함수를 둔다. 순수 함수이고 예외를 던지지 않는다. 조건을 하나라도 만족하지 않으면 `false` 다. 모드를 보지 않고 팀 구성(`CollectionEventModeType.find`)으로 유형을 정하며 `mode` 문자열도 보지 않는다. 트로피는 팀원의 `brawler.trophies` 다. 이름·태그·파워는 판정에 쓰지 않는다.
+**규칙**: `StatsBotBattlePolicy`(core-batch `batch.statistics.domain`)에 상수, 판정 함수 둘(`isBotBattle`, `isBotLobby`), 단계 함수를 둔다. 순수 함수이고 예외를 던지지 않는다. 조건을 하나라도 만족하지 않으면 `false` 다. 모드를 보지 않고 팀 구성(`CollectionEventModeType.find`)으로 유형을 정하며 `mode` 문자열도 보지 않는다. 트로피는 팀원의 `brawler.trophies` 다. 이름·태그·파워는 판정에 쓰지 않는다.
 
 | 상수 | 값 | 뜻 |
 |------|-----|-----|
@@ -260,7 +260,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 | `brawlerBattleResultPatchStatsJob` | `StatsBotBattleMonitor` (3대3) |
 | `brawlerBattleRankPatchStatsJob` | `StatsBotLobbyMonitor` (쇼다운) |
 
-- 누적기는 `domain/statistics` 의 순수 클래스다. 잡은 실행마다 누적기 하나를 만들어, 평소 읽기(섹션 5.3 의 5번)에서 읽은 전투마다 `monitor.record(battle)` 과 `aggregator.aggregate(battle)` 을 부른다. 범위 맞추기로 다시 읽는 전투는 넣지 않는다. 누적기는 정책의 판정 함수와 단계 함수만 부르고 범위·창 산식을 다시 쓰지 않는다. 적용 범위를 만족하지 않는 전투는 어느 지표에도 세지 않는다.
+- 누적기는 `batch.statistics.domain` 의 순수 클래스다. 잡은 실행마다 누적기 하나를 만들어, 평소 읽기(섹션 5.3 의 5번)에서 읽은 전투마다 `monitor.record(battle)` 과 `aggregator.aggregate(battle)` 을 부른다. 범위 맞추기로 다시 읽는 전투는 넣지 않는다. 누적기는 정책의 판정 함수와 단계 함수만 부르고 범위·창 산식을 다시 쓰지 않는다. 적용 범위를 만족하지 않는 전투는 어느 지표에도 세지 않는다.
 - 판정은 실행 끝에 한 번이고, 넣은 전투가 없으면 하지 않는다. 한 실행은 직전 실행 뒤에 저장된 전투(평소 약 3시간치)를 본다.
 - 문턱과 최소 표본은 누적기의 상수이고 KDoc 에 기준선을 적는다. 기준선은 설계 문서 부록 C.4 의 아홉 날짜를 2026-11-06 에 파티션 전체로 잰 값이다. 지표와 문턱은 하루치로 판정하던 때의 값 그대로이고, 3시간치로 판정할 때 값이 움직이는 폭은 재지 않았다.
 - 최소 표본에 못 미친 지표는 경고를 판정하지 않고, 요약 로그에 값과 표본 수를 "표본 부족" 으로 남긴다.
@@ -360,7 +360,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 ### 집계 (core-batch)
 
-- `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsAggregator`: 유형별 집계기(`domain/statistics/patch`). 키와 티어 규칙은 섹션 5.4
+- `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsAggregator`: 유형별 집계기(`batch.statistics.implement.patch`, 순위형은 `batch.statistics.domain.patch`). 키와 티어 규칙은 섹션 5.4
 - `PatchDateRange`: 패치의 범위(섹션 5.2)
 - `PatchStatsAggregations`: 다섯 유형의 테이블 이름·키 컬럼·집계기·봇 감시
 - `PatchStatsTask`: 한 번의 실행(섹션 5.3). 범위 맞추기는 `PatchStatsRangeAligner`, 쓰기는 `PatchStatsWriter`

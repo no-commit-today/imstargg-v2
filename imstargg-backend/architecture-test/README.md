@@ -27,7 +27,7 @@
 3. 도메인 사이 규칙 다섯(`CrossDomainRule` 의 차례): Modulith 둘, Konsist 셋. 예제의 위반 열두 건을 정확히 낸다.
    - Modulith 가 클래스 파일의 의존을 `(출발 클래스, 대상 클래스)` 로 준다(`getDirectDependencies`). `DIRECTION`(관계 표에 없는 방향), `NON_PUBLIC`(공개가 아닌 타입 사용). 제네릭 타입 인자로만 쓴 의존도 ArchUnit 1.4.2 에서 설정 없이 잡힌다.
    - Konsist 가 파일의 package·import 를 읽어 `SERVICE_SYNC_CALL`(동기 호출 방식이 없는 방향에서 다른 도메인 `application` 사용), `SERVICE_CALLER`(`implement`·`controller.query` 가 아닌 곳에서 다른 도메인 `application` 사용), `RESPONSE_USER`(`controller` 가 아닌 곳에서 다른 도메인의 응답 사용).
-   - 허용 관계는 `Relations.kt` 에 한 번만 적는다(`DATA_READ` 는 아직 어느 규칙도 보지 않는다. 이동 단계의 '데이터의 주인' 검사, 스펙 §8.2 에서 쓴다): `renewal → brawlstars`(동기 호출·데이터 읽기), `renewal → statistics`(동기 호출), `statistics → brawlstars`(동기 호출·데이터 읽기), `operation → brawlstars`(데이터 읽기).
+   - 허용 관계는 `Relations.kt` 에 한 번만 적는다(`DATA_READ` 는 이동 단계의 `DATA_OWNER` 검사가 쓴다): `renewal → brawlstars`(동기 호출·데이터 읽기), `renewal → statistics`(동기 호출), `statistics → brawlstars`(동기 호출·데이터 읽기), `operation → brawlstars`(데이터 읽기).
    - 출발 파일: 클래스 파일에서는 `패키지 경로/SourceFile 속성`, 파일에서는 `package 지시문 경로/파일 이름`. 중첩·람다·최상위 함수 클래스도 SourceFile 속성 덕에 바깥 파일로 모인다. 속성이 없으면 추측하지 않고 실패한다.
    - 대상: 타입의 전체 이름. Modulith 쪽 `Outer$Inner` 는 import 와 맞추려 `Outer.Inner` 로 바꾼다.
    - **한 (출발 파일, 대상 타입)에는 규칙 하나만 적는다.** 두 도구에서 모은 뒤 `CrossDomainRule` 선언 차례가 가장 앞선 하나만 남긴다(`DIRECTION` → `NON_PUBLIC` → `SERVICE_SYNC_CALL` → `SERVICE_CALLER` → `RESPONSE_USER`). 차례는 이 한 곳에서만 정한다.
@@ -52,6 +52,46 @@
      - 스펙 §8.4 는 셋으로 적었고 잠금 템플릿(`PostgresAdvisoryLockTemplate`)이 빠져 있었다.
 
 고정 목록 비교는 `assertPinned`/`comparePinned` 가 한다. 새 위반(added)과 사라진 항목(vanished)을 양쪽으로 보고, 실패 메시지는 개수와 함께 정렬해 한 줄에 위반 하나씩 적는다. 운영에서 알려진 위반을 이 방식으로 고정한다.
+
+## 이동 단계에서 더한 검사
+
+`SourceRules.kt` 의 `SourceRule` 열두 개. 위반은 `(규칙, 출발 파일, 대상)` 이고, 한 (출발 파일, 대상)에는 선언 차례가 앞선 규칙 하나만 남는다. 앞의 여덟은 import 와 패키지 자리, 뒤의 넷은 계층 방향이다.
+
+| 규칙 | 판정 |
+|---|---|
+| `APP_NEXT_SEGMENT` | 앱 이름 다음 자리에 도메인·`support`·`config` 가 아닌 패키지(또는 앱 바로 아래 파일)가 온다. 대상은 어긋난 패키지 |
+| `DOMAIN_NEXT_SEGMENT` | `{앱}.{도메인}` 바로 아래 파일이거나, 도메인 다음 마디가 그 앱의 계층(`api`·`admin` 은 `controller`·`application`·`implement`·`domain`, `worker` 는 `consumer`·`schedule`·`application`·`implement`·`domain`, `batch` 는 `job`·`implement`·`domain`)이 아니다. 계층 아래 하위 마디는 무엇이든 된다. 대상은 그 파일의 패키지 |
+| `SUPPORT_TO_DOMAIN` | `support` 가 도메인 패키지를 import 한다 |
+| `TO_CONFIG` | 도메인과 `support` 가 `config` 를 import 한다 |
+| `DOMAIN_PURITY` | `domain` 패키지가 Kotlin·JDK 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 밖을 import 한다 |
+| `JPA_LAYER` | `api` 에서 JPA·db-core·redis-core 를, 워커에서 redis-core 를 `implement` 밖에서 import 한다 |
+| `OFFICIAL_API` | 공식 API 클라이언트를 brawlstars 밖에서(워커와 배치는 brawlstars 의 `implement` 밖에서) import 한다 |
+| `DATA_OWNER` | `{d}` 의 코드가 관계 표에 '데이터 읽기'가 없는 다른 도메인의 db-core·redis-core 패키지를 import 한다 |
+| `IMPLEMENT_TO_OWN_SERVICE` | `{앱}.{d}.implement` 와 하위 파일이 `{앱}.{d}.application` 으로 시작하는 import 를 한다(같은 도메인) |
+| `ENTRY_TO_IMPLEMENT` | `{앱}.{d}.{controller\|consumer\|schedule}` 와 하위 파일이 `{앱}.{d}.implement` 로 시작하는 import 를 한다(같은 도메인). 배치의 `job` 은 뺀다 |
+| `TO_ENTRY_LAYER` | `{앱}.{d}.{application\|implement}` 와 하위 파일이 `{앱}.{d}.{controller\|consumer\|schedule\|job}` 으로 시작하는 import 를 한다(같은 도메인) |
+| `SERVICE_TO_SERVICE` | `{앱}.{d}.application` 과 하위 패키지의 클래스가 생성자 인자로 같은 앱의 어느 도메인이든 `application` 과 하위 패키지의 클래스(자기 자신 제외)를 받는다. ArchUnit 이 읽고, 대상은 인자 타입의 전체 이름이다 |
+
+- 계층 방향 앞의 셋은 같은 도메인만 본다. 다른 도메인의 `implement`·진입 계층은 도메인 사이 규칙(`NON_PUBLIC`)이 이미 짚는다.
+- Service 끼리의 의존은 같은 패키지에서 import 없이 쓸 수 있어 import 가 아니라 생성자 인자로 본다. 자기 자신에는 중첩·람다 클래스가 받는 바깥 클래스를 포함한다.
+- 읽은 `application` 클래스가 하나도 없으면 실패한다.
+
+## 운영에 켠 검사
+
+`ProductionArchitectureTest` 의 일곱 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
+
+| 테스트 | 목록 |
+|---|---|
+| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (20) |
+| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (47) |
+| 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
+| SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
+| 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
+| 앱 루트의 파일 자리 | 네 앱의 루트(`core-api`→`api` 등)에서 읽은 Kotlin 파일의 패키지가 `com.imstargg.{앱}` 과 하위이거나, `com.imstargg` 이면서 파일 이름이 `Application.kt` 로 끝나야 한다(`misplacedAppFiles`). 앱 패키지 밖(옛 패키지·다른 앱·루트의 다른 파일)은 소스 규칙이 보지 못해 이 테스트가 본다 |
+| 네 앱 읽힘 | `api`·`admin`·`worker`·`batch` 모듈을 모두 읽고 건너뛴 앱이 없어야 한다 |
+
+- 목록의 줄마다 `// §7-N:` 주석으로 이유를 단다. 번호는 이동 단계 계획 문서(`docs/superpowers/plans/2026-12-07-move-phase.md`)의 "§7 과 규칙의 대응" 표가 정한다(스펙 §7 의 표에는 번호가 없다). SQL 로 쓰는 파일의 목록(`PINNED_SQL_WRITE_FILES`)만 `// §8.4:` 로 스펙 §8.4 를 가리킨다.
+- 목록은 줄어들기만 한다. 위반을 풀면 그 줄을 지우고, 새 위반은 목록에 넣지 않고 코드를 고친다.
 
 ## 모듈을 돌리는 방법
 
@@ -83,5 +123,5 @@ env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test
 - `support`·`config`·`infrastructure` 의 코드는 출발 도메인이 없어 쓰기 검사에서 빠진다(`support` 는 도메인을 import 하지 않는 규칙이 따로 있다). `db.core`·`redis.core` 바로 아래 타입은 도메인 마디가 없다. `redis.core` 의 값 타입 정적 팩터리도 `WRITE_CACHE` 로 잡힐 수 있다.
 - 익명 클래스(이름이 빈 클래스)에서 나온 호출의 출발 파일 도출은 운영 기준으로 확인되지 않았다. 람다·익명 클래스 이름(`Foo$bar$1`)은 대상 이름에서 `Foo.bar.1` 이 된다.
 - SQL 판정은 파일 본문 전체를 보아 주석·문자열 속 `.update(` 등을 오탐할 수 있다. 와일드카드·별칭 import, import 없는 전체 이름은 놓친다.
-- `crossDomainViolations` 는 클래스가 없어 건너뛴 앱을 결과에 담지 않는다. 운영(`com.imstargg`)에서는 네 앱이 모두 읽혔는지 단언해야 한다.
-- `controller.query` 만 다른 도메인의 `application` 을 부를 수 있다. 이동 뒤 `controller.v1.query` 가 되면 걸린다. 이동 단계 대응표에서 응답의 `v1` 과 함께 정한다.
+- `SERVICE_TO_SERVICE` 는 생성자 주입만 본다. 필드 주입·메서드 인자·본문에서 만든 인스턴스는 보지 않는다.
+- import 규칙(`SourceRule`)은 import 없이 전체 이름으로 쓴 참조를 놓친다(Konsist 세 규칙의 한계와 같다).
