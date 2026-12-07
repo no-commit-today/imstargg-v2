@@ -1,5 +1,7 @@
-import type { PlayerBrawlerRoleStatisticsItemResponse, PlayerBrawlerStatisticsItemResponse } from "@/domains/statistics/dto";
-import type { BrawlerRole } from "@/domains/brawler/dto";
+import type {
+  PlayerBrawlerStatisticsItemResponse,
+  PlayerBrawlerStatisticsResponse,
+} from "@/domains/statistics/dto";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawler } from "@/domains/brawler/model";
 
@@ -9,16 +11,14 @@ export interface PlayerBrawlerStatsItem {
   victoryCount: number;
   defeatCount: number;
   drawCount: number;
+  /** 승 ÷ 전체 전투(무승부 포함), 응답 그대로. */
   winRate: number;
 }
 
-export interface PlayerBrawlerRoleStatsItem {
-  role: BrawlerRole;
+/** 플레이어 한 시즌의 브롤러별 통계. 항목 순서는 응답 그대로다(정렬은 화면이 한다). */
+export interface PlayerSeasonStats {
   totalBattleCount: number;
-  victoryCount: number;
-  defeatCount: number;
-  drawCount: number;
-  winRate: number;
+  items: PlayerBrawlerStatsItem[];
 }
 
 export function toPlayerBrawlerStatsItem(
@@ -34,15 +34,6 @@ export function toPlayerBrawlerStatsItem(
   };
 }
 
-export function toPlayerBrawlerRoleStatsItem(
-  dto: PlayerBrawlerRoleStatisticsItemResponse,
-): PlayerBrawlerRoleStatsItem {
-  return {
-    role: dto.role,
-    totalBattleCount: dto.totalBattleCount,
-    victoryCount: dto.victoryCount,
-    defeatCount: dto.defeatCount,
-    drawCount: dto.drawCount,
-    winRate: dto.winRate,
-  };
+export function toPlayerSeasonStats(dto: PlayerBrawlerStatisticsResponse): PlayerSeasonStats {
+  return { totalBattleCount: dto.totalBattleCount, items: dto.items.map(toPlayerBrawlerStatsItem) };
 }

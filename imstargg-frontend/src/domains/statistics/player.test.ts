@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domains/statistics/player";
-import type { PlayerBrawlerStatisticsItemResponse, PlayerBrawlerRoleStatisticsItemResponse } from "@/domains/statistics/dto";
+import { toPlayerBrawlerStatsItem, toPlayerSeasonStats } from "@/domains/statistics/player";
+import type { PlayerBrawlerStatisticsItemResponse } from "@/domains/statistics/dto";
 
 describe("toPlayerBrawlerStatsItem", () => {
   it("brawler 정보와 결과 카운트를 매핑한다", () => {
@@ -39,18 +39,23 @@ describe("toPlayerBrawlerStatsItem", () => {
   });
 });
 
-describe("toPlayerBrawlerRoleStatsItem", () => {
-  it("role 과 결과 카운트를 매핑한다", () => {
-    const dto: PlayerBrawlerRoleStatisticsItemResponse = {
-      role: "TANK",
-      totalBattleCount: 50,
-      victoryCount: 30,
-      defeatCount: 20,
+describe("toPlayerSeasonStats", () => {
+  it("전체 전투 수와 항목을 응답 순서대로 옮긴다(정렬하지 않는다)", () => {
+    const item = (id: number, winRate: number): PlayerBrawlerStatisticsItemResponse => ({
+      brawler: { id, name: { ko: `b${id}` }, rarity: "RARE", role: "TANK", portraitImageUrl: null, pinImageUrl: null },
+      totalBattleCount: 10,
+      victoryCount: 5,
+      defeatCount: 5,
       drawCount: 0,
-      winRate: 0.6,
-    };
-    const result = toPlayerBrawlerRoleStatsItem(dto);
-    expect(result.role).toBe("TANK");
-    expect(result.winRate).toBe(0.6);
+      winRate,
+    });
+    const result = toPlayerSeasonStats({
+      startBattleDate: "2026-11-15",
+      endBattleDate: "2026-12-07",
+      totalBattleCount: 20,
+      items: [item(1, 0.3), item(2, 0.9)],
+    });
+    expect(result.totalBattleCount).toBe(20);
+    expect(result.items.map((i) => i.brawler?.id)).toEqual([1, 2]);
   });
 });

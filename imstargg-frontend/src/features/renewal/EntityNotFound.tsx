@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import { Button, ButtonLink, SearchField, StateView } from "@/ds/components";
 import type { RenewalResponse } from "@/domains/renewal/dto";
-import type { RenewalKind } from "@/domains/renewal/model";
+import { isRenewalActive, type RenewalKind } from "@/domains/renewal/model";
 import { useRenewal } from "@/domains/renewal/queries";
 import { routes } from "@/lib/routes";
 
@@ -30,6 +30,10 @@ export function EntityNotFound({ kind, tag, initial, footer }: EntityNotFoundPro
     initial,
     onCompleted: () => router.refresh(),
   });
+  // 완료(COMPLETED)는 이 화면에서 진행 중(불러오기 · running · delayed)을 본 뒤에만 '불러오는 중' 이다: router.refresh 가
+  // 상세를 가져올 때까지 [불러오기] 로 되돌아가지 않게. 처음부터 완료였는데 프로필이 없으면 다시 불러올 수 있게 ready 로 둔다.
+  const [sawActive, setSawActive] = useState(false);
+  if (!sawActive && (triggering || isRenewalActive(state))) setSawActive(true);
   const name = NAME[kind];
   const home = (
     <ButtonLink variant="secondary" href={routes.home()}>
@@ -45,7 +49,7 @@ export function EntityNotFound({ kind, tag, initial, footer }: EntityNotFoundPro
     );
   }
 
-  const busy = triggering || state.kind === "running" || state.kind === "completed";
+  const busy = triggering || state.kind === "running" || (state.kind === "completed" && sawActive);
   if (!busy && (triggerFailed || state.kind === "failed")) {
     return (
       <StateView

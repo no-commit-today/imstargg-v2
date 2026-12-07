@@ -1,4 +1,4 @@
-import type { BrawlerResponse, BrawlerRole } from "@/domains/brawler/dto";
+import type { BrawlerResponse } from "@/domains/brawler/dto";
 
 // 백엔드 com.imstargg.api.statistics.controller.response.* DTO와 동일.
 
@@ -99,20 +99,4 @@ export interface PlayerBrawlerStatisticsResponse {
   endBattleDate: string;
   totalBattleCount: number;
   items: PlayerBrawlerStatisticsItemResponse[];
-}
-
-export interface PlayerBrawlerRoleStatisticsItemResponse {
-  role: BrawlerRole;
-  totalBattleCount: number;
-  victoryCount: number;
-  defeatCount: number;
-  drawCount: number;
-  winRate: number;
-}
-
-export interface PlayerBrawlerRoleStatisticsResponse {
-  startBattleDate: string;
-  endBattleDate: string;
-  totalBattleCount: number;
-  items: PlayerBrawlerRoleStatisticsItemResponse[];
 }

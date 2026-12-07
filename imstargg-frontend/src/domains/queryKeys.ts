@@ -35,9 +35,6 @@ export const queryKeys = {
     brawlers: (tag: string) => [...queryKeys.player.byTag(tag), "brawlers"] as const,
     seasonStats: (tag: string, type: "trophy" | "ranked", season: string) =>
       [...queryKeys.player.byTag(tag), "season-stats", type, season] as const,
-    // 옛 화면용: 역할별 통계. 플레이어 태스크(5)가 `seasonStats` 와 함께 정리한다.
-    seasonRoleStats: (tag: string, type: "trophy" | "ranked", season: string) =>
-      [...queryKeys.player.byTag(tag), "season-role-stats", type, season] as const,
     renewal: (tag: string) => [...queryKeys.player.byTag(tag), "renewal"] as const,
     search: (q: string, limit: number) => [...queryKeys.player.all, "search", q, limit] as const,
   },

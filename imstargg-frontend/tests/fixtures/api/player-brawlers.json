@@ -133,16 +133,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000000.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000000.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000000.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000000.webp"
+     },
+     "owned": true
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000000.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000000.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -279,16 +288,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000001.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000001.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000001.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000001.webp"
+     },
+     "owned": false
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000001.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000001.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -425,16 +443,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000002.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000002.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000002.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000002.webp"
+     },
+     "owned": true
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000002.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000002.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -571,16 +598,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000003.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000003.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000003.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000003.webp"
+     },
+     "owned": false
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000003.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000003.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -717,16 +753,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000010.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000010.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000010.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000010.webp"
+     },
+     "owned": true
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000010.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000010.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -863,16 +908,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000011.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000011.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000011.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000011.webp"
+     },
+     "owned": false
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000011.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000011.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -1393,16 +1447,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000020.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000020.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000020.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000020.webp"
+     },
+     "owned": true
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000020.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000020.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -1539,16 +1602,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000030.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000030.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000030.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000030.webp"
+     },
+     "owned": true
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000030.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000030.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -1685,16 +1757,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000035.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000035.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000035.webp"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000035.webp"
+     },
+     "owned": false
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000035.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000035.webp"
+     },
+     "owned": false
     }
    }
   },
@@ -1959,16 +2040,25 @@
    },
    "buffies": {
     "gadget": {
-     "type": "GADGET",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000043.webp"
+     "item": {
+      "type": "GADGET",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000043.webp"
+     },
+     "owned": true
     },
     "starPower": {
-     "type": "STAR_POWER",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000043.png"
+     "item": {
+      "type": "STAR_POWER",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000043.png"
+     },
+     "owned": false
     },
     "hyperCharge": {
-     "type": "HYPER_CHARGE",
-     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000043.webp"
+     "item": {
+      "type": "HYPER_CHARGE",
+      "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000043.webp"
+     },
+     "owned": false
     }
    }
   }

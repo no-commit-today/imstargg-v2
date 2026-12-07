@@ -29,6 +29,7 @@ export const SCOPED_ROOTS: string[] = [
   "app/global-error.tsx",
   "app/brawlers",
   "app/events",
+  "app/players/[tag]",
 ];
 
 const ISR_ROUTES = [

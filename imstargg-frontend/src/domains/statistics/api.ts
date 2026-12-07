@@ -9,7 +9,6 @@ import type {
   BrawlerResultStatisticsResponse,
   BrawlerTrioResultStatisticsItemResponse,
   BrawlerTrophyRangeDto,
-  PlayerBrawlerRoleStatisticsResponse,
   PlayerBrawlerStatisticsResponse,
   StatisticsPatchResponse,
   StatsTierRangeDto,
@@ -93,17 +92,13 @@ export const statisticsApi = {
 export type PlayerSeasonType = "trophy" | "ranked";
 
 /** trophy 는 브롤패스 시즌 번호(seasonNumber), ranked 는 경쟁전 시즌 id(seasonId). */
-function playerSeasonPath(tag: string, kind: "brawler" | "brawler-role", type: PlayerSeasonType, season: number) {
-  const base = `/v1/statistics/players/${toUrlPath(tag)}/${kind}`;
+function playerSeasonPath(tag: string, type: PlayerSeasonType, season: number) {
+  const base = `/v1/statistics/players/${toUrlPath(tag)}/brawler`;
   return type === "trophy"
     ? `${base}/ranked?seasonNumber=${season}`
     : `${base}/solo-ranked?seasonId=${season}`;
 }
 
 export function playerSeasonStats(tag: string, type: PlayerSeasonType, season: number, opts?: FetchOpts) {
-  return apiFetch<PlayerBrawlerStatisticsResponse>(playerSeasonPath(tag, "brawler", type, season), opts);
-}
-
-export function playerSeasonRoleStats(tag: string, type: PlayerSeasonType, season: number, opts?: FetchOpts) {
-  return apiFetch<PlayerBrawlerRoleStatisticsResponse>(playerSeasonPath(tag, "brawler-role", type, season), opts);
+  return apiFetch<PlayerBrawlerStatisticsResponse>(playerSeasonPath(tag, type, season), opts);
 }

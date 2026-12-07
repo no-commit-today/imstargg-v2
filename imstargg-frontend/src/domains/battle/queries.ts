@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, useInfiniteQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions } from "@tanstack/react-query";
 import { battleApi } from "@/domains/battle/api";
 import { toBattle, type Battle } from "@/domains/battle/model";
 import { queryKeys } from "@/domains/queryKeys";
@@ -22,22 +22,3 @@ export const battleQueries = {
       staleTime: QUERY_STALE_TIME.SHORT,
     }),
 };
-
-export function usePlayerBattles(
-  tag: string,
-  options?: {
-    /** 서버가 먼저 읽은 첫 쪽(모델) */
-    initialPage?: SliceResponse<Battle>;
-    /** 서버 조회 시각(ms) — 신선도 계산용 */
-    fetchedAt?: number;
-  },
-) {
-  return useInfiniteQuery({
-    ...battleQueries.playerBattles(tag),
-    select: (data) => ({ pages: data.pages.map((p) => p.content), pageParams: data.pageParams }),
-    initialData: options?.initialPage
-      ? { pages: [options.initialPage], pageParams: [0] }
-      : undefined,
-    initialDataUpdatedAt: options?.fetchedAt,
-  });
-}

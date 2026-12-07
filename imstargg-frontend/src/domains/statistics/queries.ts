@@ -1,6 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import {
-  playerSeasonRoleStats,
   playerSeasonStats,
   statisticsApi,
   type BrawlerResultParams,
@@ -25,7 +24,7 @@ import {
   type TrioResultStatsItem,
 } from "@/domains/statistics/model";
 import { isRecentPatchDate, toStatsPatch, type StatsPatch } from "@/domains/statistics/patch";
-import { toPlayerBrawlerRoleStatsItem, toPlayerBrawlerStatsItem } from "@/domains/statistics/player";
+import { toPlayerSeasonStats } from "@/domains/statistics/player";
 import {
   DEFAULT_TIER_RANGE,
   DEFAULT_TROPHY_RANGE,
@@ -108,20 +107,16 @@ export const statisticsQueries = {
       staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
+  /**
+   * 플레이어의 시즌 브롤러 통계(트로피전 = 브롤 패스 시즌 번호, 경쟁전 = 경쟁전 시즌 id). 캐시에는 모델을 둔다:
+   * 서버가 받은 기본 조건(트로피전 · 최신 시즌) 값을 같은 키 · 같은 모양으로 initialData 에 넘긴다. 시즌이 없으면 부르지 않는다.
+   */
   playerSeasonStats: (tag: string, type: PlayerSeasonType, season: number | null) =>
     queryOptions({
       queryKey: queryKeys.player.seasonStats(tag, type, season?.toString() ?? ""),
-      queryFn: ({ signal }) => playerSeasonStats(tag, type, season!, { signal }),
-      select: (dto) => dto.items.map(toPlayerBrawlerStatsItem).sort((a, b) => b.winRate - a.winRate),
+      queryFn: ({ signal }) => playerSeasonStats(tag, type, season!, { signal }).then(toPlayerSeasonStats),
       enabled: season !== null,
-    }),
-  // 옛 화면용 역할별 통계. 키 `player.seasonRoleStats` 와 함께 새 화면 태스크(20)가 정리한다.
-  playerSeasonRoleStats: (tag: string, type: PlayerSeasonType, season: number | null) =>
-    queryOptions({
-      queryKey: queryKeys.player.seasonRoleStats(tag, type, season?.toString() ?? ""),
-      queryFn: ({ signal }) => playerSeasonRoleStats(tag, type, season!, { signal }),
-      select: (dto) => dto.items.map(toPlayerBrawlerRoleStatsItem),
-      enabled: season !== null,
+      staleTime: QUERY_STALE_TIME.SHORT,
     }),
 };
 
@@ -193,30 +188,4 @@ export function useItemOwnership(brawlerId: number, trophy: BrawlerTrophyRange, 
     initialData: trophy === DEFAULT_TROPHY_RANGE ? initial : undefined,
     placeholderData: keepPreviousData,
   });
-}
-
-/** 옛 화면의 전투 종류. RANKED → trophy, SOLO_RANKED → ranked. */
-export type PlayerStatsBattleType = "RANKED" | "SOLO_RANKED";
-
-export interface PlayerSeasonStatsParams {
-  tag: string;
-  battleType: PlayerStatsBattleType;
-  brawlPassSeasonNumber: number | null;
-  rankedSeasonId: number | null;
-}
-
-function resolveSeason({ battleType, brawlPassSeasonNumber, rankedSeasonId }: PlayerSeasonStatsParams) {
-  return battleType === "RANKED"
-    ? { type: "trophy" as const, season: brawlPassSeasonNumber }
-    : { type: "ranked" as const, season: rankedSeasonId };
-}
-
-export function usePlayerBrawlerStatistics(params: PlayerSeasonStatsParams) {
-  const { type, season } = resolveSeason(params);
-  return useQuery(statisticsQueries.playerSeasonStats(params.tag, type, season));
-}
-
-export function usePlayerBrawlerRoleStatistics(params: PlayerSeasonStatsParams) {
-  const { type, season } = resolveSeason(params);
-  return useQuery(statisticsQueries.playerSeasonRoleStats(params.tag, type, season));
 }

@@ -1,6 +1,6 @@
-import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, useInfiniteQuery } from "@tanstack/react-query";
 import { playerApi } from "@/domains/player/api";
-import { toPlayer, toPlayerBrawler, type Player, type PlayerBrawler } from "@/domains/player/model";
+import { toPlayer, toPlayerBrawler, type Player } from "@/domains/player/model";
 import { queryKeys } from "@/domains/queryKeys";
 import { QUERY_STALE_TIME } from "@/lib/cache";
 import type { SliceResponse } from "@/lib/http/types";
@@ -48,14 +48,6 @@ export const playerQueries = {
     });
   },
 };
-
-export function usePlayer(tag: string, options?: { initialData?: Player }) {
-  return useQuery({ ...playerQueries.detail(tag), initialData: options?.initialData });
-}
-
-export function usePlayerBrawlers(tag: string, options?: { initialData?: PlayerBrawler[] }) {
-  return useQuery({ ...playerQueries.brawlers(tag), initialData: options?.initialData });
-}
 
 export function usePlayerSearch(
   q: string,

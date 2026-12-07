@@ -27,6 +27,8 @@ export interface BattlePlayer {
 
 export interface BattleEvent {
   id: number;
+  /** 게임 모드 번호(모드 색 키 `eventModeKey` · 모드별 묶음). 모드가 없는 이벤트는 null. */
+  modeId: number | null;
   modeName: string | null;
   modeIconUrl: string | null;
   mapName: string;
@@ -70,6 +72,7 @@ function toBattlePlayer(dto: BattlePlayerResponse): BattlePlayer {
 function toBattleEvent(dto: BattleEventResponse): BattleEvent {
   return {
     id: dto.id,
+    modeId: dto.mode ? dto.mode.id : null,
     modeName: dto.mode ? pickName(dto.mode.name) : null,
     modeIconUrl: dto.mode ? dto.mode.iconImageUrl : null,
     mapName: pickName(dto.mapName, dto.brawlStarsMapName),

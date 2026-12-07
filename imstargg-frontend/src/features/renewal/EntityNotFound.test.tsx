@@ -76,6 +76,55 @@ describe("EntityNotFound", () => {
     await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
   });
 
+  it("처음부터 완료(COMPLETED)인데 프로필이 아직 없으면 불러오는 중에 멈추지 않고 [불러오기] 다", () => {
+    server.use(http.get(URL_, () => HttpResponse.json(dto())));
+    const { router } = renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={dto()} />);
+    expect(screen.getByRole("heading", { name: "플레이어 기록이 아직 없어요" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "불러오는 중…" })).not.toBeInTheDocument();
+    expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it("처음부터 완료여도 다시 불러오면 running → 완료까지 불러오는 중이고 완료에 refresh 한 번", async () => {
+    const user = userEvent.setup();
+    let phase: "idle" | "running" | "done" = "idle";
+    let gets = 0;
+    server.use(
+      http.get(URL_, () => {
+        if (phase === "running" && ++gets >= 2) phase = "done";
+        if (phase === "running") return HttpResponse.json(RUNNING);
+        return HttpResponse.json(dto());
+      }),
+      http.post(URL_, () => {
+        phase = "running";
+        return HttpResponse.json(RUNNING);
+      }),
+    );
+    const { router } = renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={dto()} />);
+    await user.click(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` }));
+    expect(await screen.findByRole("button", { name: "불러오는 중…" })).toHaveAttribute("aria-disabled", "true");
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    // refresh 를 기다리는 동안 [불러오기] 로 되돌아가지 않는다.
+    expect(screen.getByRole("button", { name: "불러오는 중…" })).toBeInTheDocument();
+  });
+
+  it("불러오기 → running → NOT_FOUND 로 바뀌면 missing 이다(화면이 바뀌어도 훅 차례가 같다)", async () => {
+    const user = userEvent.setup();
+    let posted = false;
+    server.use(
+      http.get(URL_, () =>
+        posted ? HttpResponse.json(dto({ status: "NOT_FOUND", renewedAt: null })) : new HttpResponse(null, { status: 404 }),
+      ),
+      http.post(URL_, () => {
+        posted = true;
+        return HttpResponse.json(RUNNING);
+      }),
+    );
+    renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={null} />);
+    await user.click(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` }));
+    expect(await screen.findByRole("heading", { name: "게임에 없는 플레이어 태그예요" }, { timeout: 5000 })).toBeInTheDocument();
+  });
+
   it("running 의 delayed 는 같은 문구에 [다시 시도] 가 붙는다", () => {
     server.use(http.get(URL_, () => HttpResponse.json(DELAYED)));
     renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={DELAYED} />);

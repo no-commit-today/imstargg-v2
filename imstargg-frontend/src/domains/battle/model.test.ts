@@ -46,6 +46,7 @@ describe("toBattle", () => {
     expect(sut.event?.mapName).toBe("다이아몬드 광산");
     expect(sut.event?.modeName).toBe("젬 그랩");
     expect(sut.event?.modeIconUrl).toBe("x.png");
+    expect(sut.event?.modeId).toBe(baseDto.event!.mode!.id);
   });
 
   it("event.mapName 메시지가 비면 원본 맵 이름을 쓴다", () => {
@@ -65,6 +66,7 @@ describe("toBattle", () => {
     });
     expect(sut.event?.modeName).toBeNull();
     expect(sut.event?.modeIconUrl).toBeNull();
+    expect(sut.event?.modeId).toBeNull();
     expect(sut.event?.mapName).toBe("맵");
   });
 

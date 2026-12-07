@@ -2,12 +2,12 @@ import type { BattleMode } from "@/domains/battle/dto";
 
 const LABELS: Record<BattleMode, string> = {
   KNOCKOUT: "녹아웃",
-  GEM_GRAB: "젬 그랩",
+  GEM_GRAB: "젬그랩",
   HEIST: "하이스트",
-  HOT_ZONE: "핫 존",
+  HOT_ZONE: "핫존",
   SIEGE: "공성전",
   BOUNTY: "현상금 사냥",
-  BRAWL_BALL: "브롤 볼",
+  BRAWL_BALL: "브롤볼",
   DUELS: "듀얼",
   SOLO_SHOWDOWN: "솔로 쇼다운",
   DUO_SHOWDOWN: "듀오 쇼다운",
