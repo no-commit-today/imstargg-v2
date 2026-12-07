@@ -343,5 +343,6 @@ class StatisticsControllerTest(
             rarity = BrawlerRarity.EPIC,
             role = BrawlerRole.TANK,
             portraitImageUrl = null,
+            pinImageUrl = null,
         )
 }
