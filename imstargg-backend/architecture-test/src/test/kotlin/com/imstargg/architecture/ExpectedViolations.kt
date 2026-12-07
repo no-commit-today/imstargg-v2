@@ -69,11 +69,12 @@ val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
         ),
     )
 
-/** 예제 코드가 import 자리 검사에 일으키는 위반 스물한 건. 표 순서(규칙의 선언 차례)다. */
+/** 예제 코드가 import 자리 검사에 일으키는 위반 스물두 건. 표 순서(규칙의 선언 차례)다. */
 val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
     listOf(
         violation("APP_NEXT_SEGMENT", "batch/misc/ExBatchMisc.kt", "batch.misc"),
         violation("APP_NEXT_SEGMENT", "batch/ExBatchRoot.kt", "batch"),
+        violation("DOMAIN_NEXT_SEGMENT", "api/brawlstars/ExBrawlerRoot.kt", "api.brawlstars"),
         violation("SUPPORT_TO_DOMAIN", "api/support/ExSupportPeek.kt", "api.brawlstars.domain.ExBrawler"),
         violation("TO_CONFIG", "api/support/ExSupportPeek.kt", "api.config.ExConfig"),
         violation("TO_CONFIG", "api/brawlstars/implement/ExConfigUser.kt", "api.config.ExConfig"),

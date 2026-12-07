@@ -13,6 +13,9 @@ val PRODUCTION_APP_SOURCE_ROOTS =
         "/core/core-batch/src/main/kotlin/",
     )
 
+/** 앱 루트와 그 앱의 이름 */
+private val PRODUCTION_APP_ROOTS = PRODUCTION_APP_SOURCE_ROOTS.zip(APPS)
+
 val PRODUCTION_SQL_SOURCE_ROOTS = PRODUCTION_APP_SOURCE_ROOTS + "/infrastructure/db-core/src/main/kotlin/"
 
 class ProductionArchitectureTest {
@@ -39,6 +42,16 @@ class ProductionArchitectureTest {
     @Test
     fun `운영의 도메인은 모두 허용 관계가 선언돼 있다`() {
         assertThat(undeclaredDomains(PRODUCTION_BASE_PACKAGE)).isEmpty()
+    }
+
+    @Test
+    fun `운영 앱의 파일은 그 앱의 패키지에 있다`() {
+        PRODUCTION_APP_ROOTS.forEach { (root, app) ->
+            val files = readSourceFiles(listOf(root)).map { it.path to it.packagee?.name }
+            assertThat(files).describedAs(root).isNotEmpty()
+
+            assertThat(misplacedAppFiles(PRODUCTION_BASE_PACKAGE, app, files)).describedAs(root).isEmpty()
+        }
     }
 
     @Test

@@ -14,6 +14,9 @@ enum class SourceRule {
     /** 앱 이름 다음 자리에 도메인, `support`, `config` 가 아닌 패키지가 온다. 대상은 어긋난 패키지다 */
     APP_NEXT_SEGMENT,
 
+    /** 도메인 바로 아래 파일이거나, 도메인 다음 마디가 그 앱의 계층이 아니다. 대상은 그 파일의 패키지다 */
+    DOMAIN_NEXT_SEGMENT,
+
     /** `support` 가 도메인을 import 한다 */
     SUPPORT_TO_DOMAIN,
 
@@ -81,6 +84,28 @@ internal fun appNextSegmentOf(
     }
 }
 
+/** 앱마다 도메인 아래에 올 수 있는 계층(스펙 §3). 계층 다음의 하위 마디는 무엇이든 된다 */
+internal val APP_LAYERS: Map<String, Set<String>> =
+    mapOf(
+        "api" to setOf("controller", "application", "implement", "domain"),
+        "admin" to setOf("controller", "application", "implement", "domain"),
+        "worker" to setOf("consumer", "schedule", "application", "implement", "domain"),
+        "batch" to setOf("job", "implement", "domain"),
+    )
+
+/**
+ * `"$basePackage.{앱}.{도메인}"` 아래 파일의 패키지 [packageName] 에서 도메인 다음 마디가 없거나 그 앱의 계층이 아니면 [packageName], 아니면 `null`.
+ * 도메인 밖(`support`·`config`·앱 바로 아래 등)은 [appNextSegmentOf] 가 본다.
+ */
+internal fun domainNextSegmentOf(
+    basePackage: String,
+    packageName: String,
+): String? {
+    val place = appPlaceOf(basePackage, packageName) ?: return null
+    if (place.next !in DOMAINS) return null
+    return packageName.takeIf { place.layers.firstOrNull() !in APP_LAYERS.getValue(place.app) }
+}
+
 /**
  * `"$basePackage.{앱}"` 아래 파일 가운데 [SourceRule] 에 걸리는 것.
  *
@@ -135,11 +160,12 @@ private fun fileHits(
     val sourcePackage = file.packagee!!.name
     val source = sourceFileOf(file)
     val packageHit = appNextSegmentOf(basePackage, sourcePackage)?.let { Violation(SourceRule.APP_NEXT_SEGMENT.name, source, it) }
+    val domainHit = domainNextSegmentOf(basePackage, sourcePackage)?.let { Violation(SourceRule.DOMAIN_NEXT_SEGMENT.name, source, it) }
     val importHits =
         file.imports.flatMap { import ->
             importRulesOf(basePackage, sourcePackage, import.name, import.isWildcard).map { Violation(it.name, source, import.name) }
         }
-    return listOfNotNull(packageHit) + importHits
+    return listOfNotNull(packageHit, domainHit) + importHits
 }
 
 private val DOMAIN_PURITY_PREFIXES = listOf("kotlin.", "java.")

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 
 class SourceRulesTest {
     @Test
-    fun `예제의 위반은 정확히 스물한 건이다`() {
+    fun `예제의 위반은 정확히 스물두 건이다`() {
         assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_SOURCE_RULE_VIOLATIONS)
     }
 
@@ -63,6 +63,25 @@ class SourceRulesTest {
         }
         assertThat(appNextSegmentOf(BASE, "$BASE.api")).isEqualTo("$BASE.api")
         assertThat(appNextSegmentOf(BASE, "$BASE.api.misc.sub")).isEqualTo("$BASE.api.misc")
+    }
+
+    @Test
+    fun `도메인 다음 자리`() {
+        listOf(
+            "$BASE.api.brawlstars.controller",
+            "$BASE.api.brawlstars.controller.response",
+            "$BASE.worker.renewal.consumer",
+            "$BASE.batch.statistics.job.sub",
+            "$BASE.api.support",
+            "$BASE.core.enums",
+        ).forEach { assertThat(domainNextSegmentOf(BASE, it)).describedAs(it).isNull() }
+        listOf(
+            "$BASE.api.brawlstars",
+            "$BASE.api.statistics.service",
+            "$BASE.batch.statistics.application",
+            "$BASE.api.operation.consumer",
+            "$BASE.worker.renewal.job",
+        ).forEach { assertThat(domainNextSegmentOf(BASE, it)).describedAs(it).isEqualTo(it) }
     }
 
     @Test

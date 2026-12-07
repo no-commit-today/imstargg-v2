@@ -55,11 +55,12 @@
 
 ## 이동 단계에서 더한 검사
 
-`SourceRules.kt` 의 `SourceRule` 열한 개. 위반은 `(규칙, 출발 파일, 대상)` 이고, 한 (출발 파일, 대상)에는 선언 차례가 앞선 규칙 하나만 남는다. 앞의 일곱은 import 와 패키지 자리, 뒤의 넷은 계층 방향이다.
+`SourceRules.kt` 의 `SourceRule` 열두 개. 위반은 `(규칙, 출발 파일, 대상)` 이고, 한 (출발 파일, 대상)에는 선언 차례가 앞선 규칙 하나만 남는다. 앞의 여덟은 import 와 패키지 자리, 뒤의 넷은 계층 방향이다.
 
 | 규칙 | 판정 |
 |---|---|
 | `APP_NEXT_SEGMENT` | 앱 이름 다음 자리에 도메인·`support`·`config` 가 아닌 패키지(또는 앱 바로 아래 파일)가 온다. 대상은 어긋난 패키지 |
+| `DOMAIN_NEXT_SEGMENT` | `{앱}.{도메인}` 바로 아래 파일이거나, 도메인 다음 마디가 그 앱의 계층(`api`·`admin` 은 `controller`·`application`·`implement`·`domain`, `worker` 는 `consumer`·`schedule`·`application`·`implement`·`domain`, `batch` 는 `job`·`implement`·`domain`)이 아니다. 계층 아래 하위 마디는 무엇이든 된다. 대상은 그 파일의 패키지 |
 | `SUPPORT_TO_DOMAIN` | `support` 가 도메인 패키지를 import 한다 |
 | `TO_CONFIG` | 도메인과 `support` 가 `config` 를 import 한다 |
 | `DOMAIN_PURITY` | `domain` 패키지가 Kotlin·JDK 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 밖을 import 한다 |
@@ -77,7 +78,7 @@
 
 ## 운영에 켠 검사
 
-`ProductionArchitectureTest` 의 여섯 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
+`ProductionArchitectureTest` 의 일곱 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
 
 | 테스트 | 목록 |
 |---|---|
@@ -86,6 +87,7 @@
 | 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
 | SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
 | 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
+| 앱 루트의 파일 자리 | 네 앱의 루트(`core-api`→`api` 등)에서 읽은 Kotlin 파일의 패키지가 `com.imstargg.{앱}` 과 하위이거나, `com.imstargg` 이면서 파일 이름이 `Application.kt` 로 끝나야 한다(`misplacedAppFiles`). 앱 패키지 밖(옛 패키지·다른 앱·루트의 다른 파일)은 소스 규칙이 보지 못해 이 테스트가 본다 |
 | 네 앱 읽힘 | `api`·`admin`·`worker`·`batch` 모듈을 모두 읽고 건너뛴 앱이 없어야 한다 |
 
 - 목록의 줄마다 `// §7-N:` 주석으로 이유를 단다. 번호는 이동 단계 설계 문서 §7 의 줄이다.
