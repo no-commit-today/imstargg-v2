@@ -1,0 +1,133 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { LoaderCircle, RefreshCw } from "lucide-react";
+import { Button, ButtonLink, SearchField, StateView } from "@/ds/components";
+import type { RenewalResponse } from "@/domains/renewal/dto";
+import type { RenewalKind } from "@/domains/renewal/model";
+import { useRenewal } from "@/domains/renewal/queries";
+import { routes } from "@/lib/routes";
+
+export interface EntityNotFoundProps {
+  kind: RenewalKind;
+  tag: string;
+  /** 서버가 먼저 읽은 갱신 상태(응답 그대로, 404 는 null). */
+  initial: RenewalResponse | null;
+  /** 버튼 줄 아래 한 줄. '태그 찾는 법' 은 다른 기능이라 화면이 끼워 넣는다. */
+  footer?: ReactNode;
+}
+
+const NAME = { player: "플레이어", club: "클럽" } as const;
+
+/**
+ * 플레이어 · 클럽이 아직 우리 DB 에 없을 때의 쪽 전체 상태(보드 PlayerNotFound*).
+ * 불러오기 → 진행 중 → 완료되면 서버 화면을 다시 그려 상세가 된다.
+ */
+export function EntityNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) {
+  const router = useRouter();
+  const { state, trigger, triggering, triggerFailed } = useRenewal(kind, tag, {
+    initial,
+    onCompleted: () => router.refresh(),
+  });
+  const name = NAME[kind];
+  const home = (
+    <ButtonLink variant="secondary" href={routes.home()}>
+      홈으로
+    </ButtonLink>
+  );
+
+  if (state.kind === "notFound" && !triggering) {
+    return (
+      <StateView kind={`${kind}-missing`} footer={footer} actions={home}>
+        <MissingSearch kind={kind} tag={tag} />
+      </StateView>
+    );
+  }
+
+  const busy = triggering || state.kind === "running" || state.kind === "completed";
+  if (!busy && (triggerFailed || state.kind === "failed")) {
+    return (
+      <StateView
+        kind={`${kind}-load-failed`}
+        tag={tag}
+        footer={footer}
+        actions={
+          <>
+            <Button variant="primary" icon={RefreshCw} onClick={trigger}>
+              다시 시도
+            </Button>
+            {home}
+          </>
+        }
+      />
+    );
+  }
+
+  if (busy || state.kind === "delayed") {
+    return (
+      <StateView
+        kind={`${kind}-loading`}
+        tag={tag}
+        footer={footer}
+        actions={
+          <>
+            {state.kind === "delayed" && !busy ? (
+              <Button variant="primary" icon={RefreshCw} onClick={trigger}>
+                다시 시도
+              </Button>
+            ) : (
+              <Button variant="primary" icon={LoaderCircle} busy>
+                불러오는 중…
+              </Button>
+            )}
+            {home}
+          </>
+        }
+      />
+    );
+  }
+
+  return (
+    <StateView
+      kind={`${kind}-not-loaded`}
+      tag={tag}
+      footer={footer}
+      actions={
+        <>
+          <Button variant="primary" icon={RefreshCw} aria-label={`${tag} ${name} 불러오기`} onClick={trigger}>
+            불러오기
+          </Button>
+          {home}
+        </>
+      }
+    />
+  );
+}
+
+/** 게임에 없는 태그: 태그를 채운 검색 칸 + [다시 검색] 링크. */
+function MissingSearch({ kind, tag }: { kind: RenewalKind; tag: string }) {
+  const router = useRouter();
+  const [value, setValue] = useState(tag);
+  return (
+    <form
+      className="isg-state__search"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        router.push(routes.search(value));
+      }}
+    >
+      <SearchField
+        value={value}
+        onValueChange={setValue}
+        label={`${NAME[kind]} 태그`}
+        placeholder={`${NAME[kind]} 태그`}
+        clearable={false}
+      />
+      <ButtonLink variant="primary" href={routes.search(value)}>
+        다시 검색
+      </ButtonLink>
+    </form>
+  );
+}
