@@ -117,20 +117,20 @@
 | `api/operation/implement/ExStatsPeek.kt` | `infrastructure.db.core.statistics.ExStatsEntity` 를 생성자 인자로 | 위반 `DATA_OWNER`(operation → statistics 는 관계가 없다) |
 | `api/renewal/implement/ExRenewalStatsPeek.kt` | 같은 엔티티를 생성자 인자로 | 위반 `DATA_OWNER`(renewal → statistics 는 '동기 호출'뿐이다) |
 
-기대 위반은 열네 건이다(`APP_NEXT_SEGMENT` 2, `SUPPORT_TO_DOMAIN` 1, `TO_CONFIG` 2, `DOMAIN_PURITY` 2, `JPA_LAYER` 3, `OFFICIAL_API` 3, `DATA_OWNER` 2).
+기대 위반은 열다섯 건이다(`APP_NEXT_SEGMENT` 2, `SUPPORT_TO_DOMAIN` 1, `TO_CONFIG` 2, `DOMAIN_PURITY` 2, `JPA_LAYER` 3, `OFFICIAL_API` 3, `DATA_OWNER` 2).
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** `RelationsTest`:
   - `허용 관계 선언의 도메인은 넷이다`: `assertThat(ALLOWED_RELATIONS.keys).containsExactlyInAnyOrderElementsOf(DOMAINS)`, 모든 대상 도메인이 `DOMAINS` 안에 있다.
   - `선언이 없는 도메인을 짚는다`: `assertThat(undeclaredDomains(EXAMPLE_BASE_PACKAGE)).containsExactly("batch" to "misc")`.
 
   `SourceRulesTest`:
-  - `예제의 위반은 정확히 열네 건이다`: `assertThat(sourceRuleViolations(EXAMPLE_BASE_PACKAGE, listOf("/architecture-test/src/main/kotlin/"))).containsExactlyInAnyOrderElementsOf(EXPECTED_SOURCE_RULE_VIOLATIONS)`.
+  - `예제의 위반은 정확히 열다섯 건이다`: `assertThat(sourceRuleViolations(EXAMPLE_BASE_PACKAGE, listOf("/architecture-test/src/main/kotlin/"))).containsExactlyInAnyOrderElementsOf(EXPECTED_SOURCE_RULE_VIOLATIONS)`.
   - `허용된 파일은 위반이 아니다`: 위반의 출발 파일 이름에 `ExWebConfig.kt`, `ExPureTier.kt`, `ExWorkerCacheWriter.kt`, `ExWorkerDbUser.kt`, `ExWorkerApiCaller.kt`, `ExCollectTask.kt`, `ExPage.kt`, `ExBrawlerReader.kt`, `ExOperationDataReader.kt` 가 없다.
   - `domain 의 허용 접두어`: `importRulesOf(base, "$base.api.statistics.domain", …)` 가 `kotlinx.coroutines.flow.Flow`·`javax.annotation.Nullable`·`$base.worker.brawlstars.domain.ExBrawler`(다른 앱) 에는 `DOMAIN_PURITY` 를, `kotlin.collections.List`·`java.time.Instant`·`$base.core.enums.ExMode`·`$base.api.brawlstars.domain.ExBrawler` 에는 빈 목록을 준다.
   - `앱 이름 다음 자리`: `appNextSegmentOf(base, "$base.api.brawlstars.domain")`·`"$base.api.support"`·`"$base.api.config.sub"`·`"$base.core.enums"` 는 `null`, `"$base.api"` 는 `"$base.api"`, `"$base.api.misc.sub"` 는 `"$base.api.misc"`.
   - `도메인이 아닌 인프라 패키지는 데이터의 주인 검사 밖이다`: `importRulesOf(base, "$base.api.operation.implement", "$base.infrastructure.db.core.config.ExDbConfig")` 는 빈 목록.
 
-  `ExpectedViolations.kt` 에 위 표의 열네 건으로 `EXPECTED_SOURCE_RULE_VIOLATIONS` 를 적는다(기존 `violation(...)` 도우미를 쓴다. `APP_NEXT_SEGMENT` 의 대상은 패키지 이름이라 도우미의 `"$EXAMPLE_BASE_PACKAGE.$target"` 그대로 맞는다).
+  `ExpectedViolations.kt` 에 위 표의 열다섯 건으로 `EXPECTED_SOURCE_RULE_VIOLATIONS` 를 적는다(기존 `violation(...)` 도우미를 쓴다. `APP_NEXT_SEGMENT` 의 대상은 패키지 이름이라 도우미의 `"$EXAMPLE_BASE_PACKAGE.$target"` 그대로 맞는다).
 
 - [ ] **Step 2: 실패를 확인한다.** `env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test` → 새 테스트가 컴파일 오류(선언 없음)로 실패.
 
@@ -182,9 +182,9 @@ git commit -m "test(architecture): 허용 관계 선언과 import 자리 검사�
 | `api/brawlstars/application/ExBrawlerResponseMaker.kt` | `api.brawlstars.controller.v1.response.ExBrawlerResponse` 를 생성자 인자로 | 위반 `TO_ENTRY_LAYER` |
 | `api/statistics/application/ExStatsSummaryService.kt` | 같은 패키지의 `ExStatisticsService` 를 import 없이 생성자 인자로 | 위반 `SERVICE_TO_SERVICE` → `…api.statistics.application.ExStatisticsService` |
 
-기대 위반은 Task 1 의 열네 건에 여섯 건을 더해 스무 건이다. 지금 예제의 `ExBrawlerService`(생성자에 implement 타입을 받는다)는 허용이다.
+기대 위반은 Task 1 의 열다섯 건에 여섯 건을 더해 스물한 건이다. 지금 예제의 `ExBrawlerService`(생성자에 implement 타입을 받는다)는 허용이다.
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다.** `SourceRulesTest` 의 `예제의 위반은 정확히 열네 건이다` 를 `스무 건이다` 로 바꾸고, `EXPECTED_SOURCE_RULE_VIOLATIONS` 에 위 여섯 건을 더한다. 허용 파일 목록에 `ExStatsJobConfig.kt`, `ExStatsTask.kt`, `ExBrawlerService.kt` 를 더한다. 단위 테스트 `계층 방향은 같은 도메인만 본다`: `importRulesOf(base, "$base.api.renewal.controller", "$base.api.brawlstars.implement.ExBrawlerRepository")` 는 빈 목록, `importRulesOf(base, "$base.batch.statistics.job", "$base.batch.statistics.implement.ExStatsTask")` 는 빈 목록.
+- [ ] **Step 1: 실패하는 테스트를 쓴다.** `SourceRulesTest` 의 `예제의 위반은 정확히 열다섯 건이다` 를 `스물한 건이다` 로 바꾸고, `EXPECTED_SOURCE_RULE_VIOLATIONS` 에 위 여섯 건을 더한다. 허용 파일 목록에 `ExStatsJobConfig.kt`, `ExStatsTask.kt`, `ExBrawlerService.kt` 를 더한다. 단위 테스트 `계층 방향은 같은 도메인만 본다`: `importRulesOf(base, "$base.api.renewal.controller", "$base.api.brawlstars.implement.ExBrawlerRepository")` 는 빈 목록, `importRulesOf(base, "$base.batch.statistics.job", "$base.batch.statistics.implement.ExStatsTask")` 는 빈 목록.
 
 - [ ] **Step 2: 실패를 확인한다.** `env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test --tests '*SourceRulesTest'` → 새 규칙과 예제가 없어 실패.
 
