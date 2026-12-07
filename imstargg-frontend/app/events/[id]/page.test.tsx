@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { server } from "../../../tests/setup/msw";
+import { renderWithRouter } from "../../../tests/setup/nextRouter";
+import Page, { dynamicParams, generateMetadata, generateStaticParams, revalidate } from "./page";
+
+const COLT = {
+  id: 16000001,
+  name: { ko: "콜트", en: "COLT" },
+  rarity: "RARE",
+  role: "DAMAGE_DEALER",
+  portraitImageUrl: null,
+  pinImageUrl: null,
+};
+const BALL = {
+  id: 15001330,
+  mode: { id: 5, name: { ko: "브롤볼" }, iconImageUrl: "https://cdn.test/mode/5.webp", resultType: "RESULT" },
+  mapName: { ko: "인기 급증" },
+  brawlStarsMapName: null,
+  mapImageUrl: "https://cdn.test/map/15001330.webp",
+};
+const params = (id: string) => ({ params: Promise.resolve({ id }) });
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/events/15001330");
+  server.use(
+    http.get("*/v1/events/rotation", () => HttpResponse.json({ content: [] })),
+    http.get("*/v1/events/:id", ({ params: p }) =>
+      p.id === "15001330" ? HttpResponse.json(BALL) : new HttpResponse(null, { status: 404 }),
+    ),
+    http.get("*/v1/statistics/patches", () =>
+      HttpResponse.json({ content: [{ patchDate: "2026-11-11", lastBattleAt: "2026-12-05T23:50:26Z" }] }),
+    ),
+    http.get("*/v1/statistics/brawler/result", () =>
+      HttpResponse.json({
+        totalBattleCount: 5000,
+        items: [{ brawler: COLT, battleCount: 1200, pickRate: 0.24, winRate: 0.512, starPlayerRate: 0.1, tierScore: 60, tier: "A" }],
+      }),
+    ),
+  );
+});
+
+describe("/events/[id]", () => {
+  it("ISR 60초 · 빌드 때 그리지 않고 첫 요청 때 만든다", async () => {
+    expect(revalidate).toBe(60);
+    expect(dynamicParams).toBe(true);
+    expect(await generateStaticParams()).toEqual([]);
+  });
+
+  it("하위 화면 헤더(제목 = 맵 이름, 이벤트 메뉴) · h1 · 표", async () => {
+    renderWithRouter(await Page(params("15001330")), { pathname: "/events/15001330" });
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("heading", { level: 1, name: "인기 급증" })).toBeInTheDocument();
+    expect(within(main).getByRole("table", { name: "이벤트 통계" })).toHaveTextContent("51.2%");
+    expect(screen.getAllByRole("link", { name: "이벤트" }).some((a) => a.getAttribute("aria-current") === "page")).toBe(true);
+  });
+
+  it("없는 이벤트 · 숫자가 아닌 id 는 notFound", async () => {
+    await expect(Page(params("99999999"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
+    await expect(Page(params("abc"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
+  });
+
+  it("메타데이터: 맵 · 모드 제목, 없는 이벤트는 noindex", async () => {
+    const found = await generateMetadata(params("15001330"));
+    expect(found.title).toBe("인기 급증 (브롤볼) | ImStarGG");
+    expect(found.alternates?.canonical).toMatch(/\/events\/15001330$/);
+    const missing = await generateMetadata(params("99999999"));
+    expect(missing.robots).toEqual({ index: false, follow: false });
+    const bad = await generateMetadata(params("abc"));
+    expect(bad.robots).toEqual({ index: false, follow: false });
+  });
+});

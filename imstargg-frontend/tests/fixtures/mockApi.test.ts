@@ -181,6 +181,16 @@ describe("픽스처 API", () => {
     expect((await fetch(`${BASE}/v1/events/1`)).status).toBe(404);
   });
 
+  it("로테이션 시각은 서버가 뜬 때로 옮겨 낸다: 모두 아직 열려 있고, 길이 · 차례는 픽스처 그대로", async () => {
+    const rot = (await json(`/v1/events/rotation`)) as { content: { startTime: string; endTime: string }[] };
+    const ends = rot.content.map((r) => Date.parse(r.endTime));
+    expect(Math.min(...ends)).toBeGreaterThan(Date.now());
+    // 픽스처에서 가장 이른 종료는 기준 시각 48분 뒤다(시안의 '48분 남음').
+    expect(Math.min(...ends) - Date.now()).toBeLessThanOrEqual(48 * 60_000);
+    expect(rot.content.map((r) => Date.parse(r.endTime) - Date.parse(r.startTime))).toContain(24 * 3_600_000);
+    expect((await json(`/v1/events/rotation`)).content).toEqual(rot.content);
+  });
+
   it("옛 화면이 부르는 GET 이 모두 200", async () => {
     const t = enc(tags.playerOk);
     const c = enc(tags.clubOk);

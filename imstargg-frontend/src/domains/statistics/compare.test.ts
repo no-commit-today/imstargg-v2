@@ -8,6 +8,11 @@ describe("diffPercentPoint", () => {
     expect(diffPercentPoint(0.45, 0.5)).toBe(-5);
   });
 
+  it("반올림해 0 이 되는 작은 음수 차는 -0 이 아니라 0 이다(화면에 '−0.0%p' 가 나오지 않게)", () => {
+    expect(diffPercentPoint(0.5, 0.5004)).toBe(0);
+    expect(diffPercentPoint(0.5, 0.5)).toBe(0);
+  });
+
   it("전체 승률이 없으면 null", () => {
     expect(diffPercentPoint(0.5, null)).toBeNull();
   });

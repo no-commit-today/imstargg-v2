@@ -30,6 +30,15 @@ const rotation = load("events/rotation.json").content;
 const ranked = load("events/ranked.json").content;
 const events = new Map([...rotation.map((r) => r.event), ...ranked].map((e) => [e.id, e]));
 
+// 로테이션 시각은 픽스처를 받은 때(시안 기준 시각 2026-12-05T23:12Z, 결정 기록 15장)를 이 서버가 뜬 때로 옮겨 낸다.
+// 그대로 내면 모든 이벤트가 이미 끝나 남은 시간 칩이 없다. 옮기는 양은 뜰 때 한 번 정해 같은 실행 안에서는 시각이 고정이다.
+const ROTATION_REFERENCE = Date.parse("2026-12-05T23:12:00Z");
+const rotationShift = Date.now() - ROTATION_REFERENCE;
+const shiftIso = (iso) => new Date(Date.parse(iso) + rotationShift).toISOString();
+const liveRotation = {
+  content: rotation.map((r) => ({ ...r, startTime: shiftIso(r.startTime), endTime: shiftIso(r.endTime) })),
+};
+
 const normTag = (raw) => {
   const t = decodeURIComponent(raw).trim().toUpperCase();
   return t.startsWith("#") ? t : `#${t}`;
@@ -150,7 +159,7 @@ const routes = [
       return { content: brawlers.filter((b) => msg(b.name).some((n) => contains(n, q))) };
     },
   ],
-  ["GET", /^\/v1\/events\/rotation$/, () => load("events/rotation.json")],
+  ["GET", /^\/v1\/events\/rotation$/, () => liveRotation],
   ["GET", /^\/v1\/events\/ranked$/, () => load("events/ranked.json")],
   ["GET", /^\/v1\/events\/(\d+)$/, ([id]) => must(events.get(Number(id)))],
   ["GET", /^\/v1\/event\/search$/, (_m, sp) => eventSearch(sp.get("name") ?? "")],

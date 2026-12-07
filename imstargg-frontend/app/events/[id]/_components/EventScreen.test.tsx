@@ -1,0 +1,355 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { delay, http, HttpResponse } from "msw";
+import type { BrawlerResponse } from "@/domains/brawler/dto";
+import type { BattleEvent } from "@/domains/event/model";
+import { toBrawlerRankStats, toBrawlerResultStatistics } from "@/domains/statistics/model";
+import type { StatsPatch } from "@/domains/statistics/patch";
+import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
+import { server } from "../../../../tests/setup/msw";
+import { renderWithRouter } from "../../../../tests/setup/nextRouter";
+import type { EventPageData } from "../_lib/loadEventPage";
+import { EventScreen } from "./EventScreen";
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+
+function dto(id: number, ko: string, role: BrawlerResponse["role"], rarity: BrawlerResponse["rarity"] = "EPIC"): BrawlerResponse {
+  return { id, name: { ko, en: ko }, rarity, role, portraitImageUrl: `https://cdn.test/portrait/${id}.webp`, pinImageUrl: null };
+}
+const FROG = dto(16000111, "선더 프로그", "ARTILLERY", "LEGENDARY");
+const VINS = dto(16000105, "빈스", "DAMAGE_DEALER", "MYTHIC");
+const COLT = dto(16000001, "콜트", "DAMAGE_DEALER", "RARE");
+const SHELLY = dto(16000000, "쉘리", "DAMAGE_DEALER", "STARTING_BRAWLER");
+const BULL = dto(16000002, "불", "TANK", "RARE");
+
+type Item = { b: BrawlerResponse; tier: string | null; score: number; win: number; pick: number; games: number };
+const result = (total: number, items: Item[]) => ({
+  totalBattleCount: total,
+  items: items.map((i) => ({
+    brawler: i.b,
+    battleCount: i.games,
+    pickRate: i.pick,
+    winRate: i.win,
+    starPlayerRate: 0.1,
+    tierScore: i.score,
+    tier: i.tier,
+  })),
+});
+
+/** 기본 조건(트로피 1,000+ · 최신 패치): 이벤트 · 전체 */
+const EVENT_A = result(290962, [
+  { b: FROG, tier: "S", score: 95, win: 0.716, pick: 0.053, games: 15349 },
+  { b: COLT, tier: null, score: 0, win: 0.9, pick: 0.001, games: 120 },
+  { b: VINS, tier: "S", score: 90, win: 0.664, pick: 0.036, games: 10431 },
+]);
+const OVERALL_A = result(12381058, [
+  { b: VINS, tier: "S", score: 90, win: 0.62, pick: 0.03, games: 300000 },
+  { b: FROG, tier: "S", score: 92, win: 0.676, pick: 0.04, games: 500000 },
+]);
+/** 트로피 2,000+: 다른 조건끼리 이으면 −7.6%p(B − A) 나 +21.6%p(A − B)가 된다. */
+const EVENT_B = result(50000, [{ b: FROG, tier: "A", score: 70, win: 0.6, pick: 0.05, games: 3000 }]);
+const OVERALL_B = result(900000, [{ b: FROG, tier: "A", score: 70, win: 0.5, pick: 0.05, games: 90000 }]);
+
+const PATCHES: StatsPatch[] = [
+  { patchDate: "2026-11-11", lastBattleAt: "2026-12-05T23:50:26Z" },
+  { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T14:59:59Z" },
+];
+
+const mode = (id: number, name: string, resultType: "RESULT" | "RANK" | null) => ({ id, name, iconImageUrl: `https://cdn.test/mode/${id}.webp`, resultType });
+const BALL_EVENT: BattleEvent = { id: 15001330, mode: mode(5, "브롤볼", "RESULT"), mapName: "인기 급증", mapImageUrl: "https://cdn.test/map/15001330.webp" };
+const SOLO_EVENT: BattleEvent = { id: 15000959, mode: mode(6, "솔로 쇼다운", "RANK"), mapName: "플라잉 판타지", mapImageUrl: null };
+const WIPEOUT_EVENT: BattleEvent = { id: 15000920, mode: mode(31, "5대5 클린 아웃", null), mapName: "대형 전투 분지", mapImageUrl: null };
+
+function resultData(over: Partial<EventPageData> = {}, stats?: Partial<{ event: unknown; overall: unknown; patches: StatsPatch[] }>): EventPageData {
+  const now = Date.now();
+  return {
+    event: BALL_EVENT,
+    endTime: new Date(now + 8 * HOUR + 48 * MIN + 30_000).toISOString(),
+    renderedAt: now,
+    stats: {
+      kind: "result",
+      patches: stats?.patches ?? PATCHES,
+      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStatistics(EVENT_A as never),
+      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStatistics(OVERALL_A as never),
+    },
+    ...over,
+  };
+}
+
+const RANK_A = [
+  { brawler: BULL, totalBattleCount: 28770, averageRank: 3.1 },
+  { brawler: SHELLY, totalBattleCount: 41208, averageRank: 2.8 },
+];
+const RANK_B = [{ brawler: BULL, totalBattleCount: 900, averageRank: 2.2 }];
+
+function rankData(): EventPageData {
+  return {
+    event: SOLO_EVENT,
+    endTime: null,
+    renderedAt: Date.now(),
+    stats: { kind: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
+  };
+}
+
+type Reply = { body?: unknown; status?: number; wait?: number };
+
+/** 통계 요청을 모두 센다. 1인 통계는 (이벤트 있음/없음, tierRange)마다, 순위형은 tierRange 마다 응답을 고른다. */
+function useStatsApi(replies: { event?: Record<string, Reply>; overall?: Record<string, Reply>; rank?: Record<string, Reply> } = {}) {
+  const calls: URL[] = [];
+  const answer = async (reply: Reply | undefined) => {
+    const r = reply ?? { status: 404 };
+    if (r.wait) await delay(r.wait);
+    return r.status ? new HttpResponse(null, { status: r.status }) : HttpResponse.json(r.body as never);
+  };
+  server.use(
+    http.get("*/v1/statistics/*", ({ request }) => {
+      const url = new URL(request.url);
+      calls.push(url);
+      const tier = url.searchParams.get("tierRange") ?? "";
+      if (url.pathname.endsWith("/brawler/rank")) return answer(replies.rank?.[tier]);
+      if (url.pathname.endsWith("/brawler/result"))
+        return answer(url.searchParams.has("eventId") ? replies.event?.[tier] : replies.overall?.[tier]);
+      return new HttpResponse(null, { status: 404 });
+    }),
+  );
+  return calls;
+}
+
+const table = () => screen.getByRole("table", { name: "이벤트 통계" });
+const rowNames = () => Array.from(table().querySelectorAll(".isg-table__link")).map((a) => a.getAttribute("aria-label"));
+const firstRow = () => table().querySelector<HTMLElement>("tbody tr.isg-table__row")!;
+
+async function chooseTier(user: ReturnType<typeof userEvent.setup>, label: string) {
+  await user.click(screen.getByRole("button", { name: /티어 구간/ }));
+  await user.click(await screen.findByRole("option", { name: label }));
+}
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/events/15001330");
+  window.localStorage.clear();
+});
+
+describe("EventScreen — 결과형", () => {
+  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 등급 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
+    const calls = useStatsApi();
+    const { container } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+
+    const crumbs = screen.getByRole("navigation", { name: "경로" });
+    expect(within(crumbs).getByRole("link", { name: "이벤트" })).toHaveAttribute("href", "/events");
+    expect(within(crumbs).getByText("인기 급증")).toHaveAttribute("aria-current", "page");
+    expect(crumbs).toHaveClass("max-lg:hidden");
+
+    expect(screen.getByRole("heading", { level: 1, name: "인기 급증" })).toHaveClass("isg-sr");
+    const hero = container.querySelector<HTMLElement>(".isg-event")!;
+    expect(hero.tagName).toBe("DIV");
+    expect(hero).toHaveAttribute("data-mode", "brawl-ball");
+    expect(hero.querySelector(".isg-mode--band")).toHaveTextContent("브롤볼");
+    expect(hero.querySelector(".isg-mode__sub")).toHaveTextContent("인기 급증");
+    expect(hero.querySelector(".isg-event__left")).toHaveTextContent("8시간 남음");
+
+    expect(screen.getByText(/^290,962전투 · 최근 업데이트: /)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "이벤트 통계" })).toBeInTheDocument();
+    expect(rowNames()).toEqual(["선더 프로그", "빈스"]);
+    expect(within(firstRow()).getByText("71.6%")).toBeInTheDocument();
+    const diff = within(firstRow()).getByText("+4.0%p");
+    expect(diff).toHaveClass("isg-table__hint");
+    expect(diff).toHaveAttribute("title", "전체 승률 67.6%");
+
+    // 그리지 않는 것: 이벤트별 짝(함께하면 좋은 브롤러) 열 · 핀
+    expect(screen.queryByText("함께하면 좋은 브롤러")).toBeNull();
+    expect(table().querySelector(".isg-table__pin")).toBeNull();
+    expect(table()).not.toHaveAttribute("aria-busy");
+
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toHaveLength(0);
+  });
+
+  it("1024 미만 펼친 행: 전체 대비 · 전체 승률 · 전투(짝 없음)", async () => {
+    useStatsApi();
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    await user.click(screen.getByRole("button", { name: "선더 프로그 더 보기" }));
+    const detail = table().querySelector<HTMLElement>("tr.isg-table__detail:not([hidden])")!;
+    expect(within(detail).getAllByRole("term").map((t) => t.textContent)).toEqual(["전체 대비", "전체 승률", "전투"]);
+    expect(within(detail).getAllByRole("definition").map((d) => d.textContent)).toEqual(["+4.0%p", "67.6%", "15,349"]);
+  });
+
+  it("티어 전환: 두 통계를 같은 티어로 다시 받고, 받는 동안 앞 표에 aria-busy, 주소에 tier", async () => {
+    const calls = useStatsApi({
+      event: { TROPHY_2000_PLUS: { body: EVENT_B, wait: 100 } },
+      overall: { TROPHY_2000_PLUS: { body: OVERALL_B, wait: 100 } },
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+
+    await chooseTier(user, "트로피 2,000+");
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(rowNames()).toEqual(["선더 프로그", "빈스"]);
+
+    await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
+    expect(table()).not.toHaveAttribute("aria-busy");
+    expect(within(firstRow()).getByText("+10.0%p")).toBeInTheDocument();
+    expect(screen.getByText(/^50,000전투 · 최근 업데이트: /)).toBeInTheDocument();
+    expect(window.location.search).toBe("?tier=TROPHY_2000_PLUS");
+    expect(calls.map((u) => [u.searchParams.has("eventId"), u.searchParams.get("tierRange")]).sort()).toEqual([
+      [false, "TROPHY_2000_PLUS"],
+      [true, "TROPHY_2000_PLUS"],
+    ]);
+  });
+
+  it.each([
+    ["이벤트 통계가 먼저", { event: 0, overall: 300 }],
+    ["전체 통계가 먼저", { event: 300, overall: 0 }],
+  ])("%s 와도 다른 조건끼리 잇지 않는다(둘 다 올 때까지 앞 조건 짝 그대로)", async (_, wait) => {
+    const calls = useStatsApi({
+      event: { TROPHY_2000_PLUS: { body: EVENT_B, wait: wait.event } },
+      overall: { TROPHY_2000_PLUS: { body: OVERALL_B, wait: wait.overall } },
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+
+    await chooseTier(user, "트로피 2,000+");
+    await waitFor(() => expect(calls).toHaveLength(2));
+    await new Promise((r) => setTimeout(r, 120));
+    expect(table()).toHaveAttribute("aria-busy", "true");
+    expect(within(firstRow()).getByText("71.6%")).toBeInTheDocument();
+    expect(within(firstRow()).getByText("+4.0%p")).toBeInTheDocument();
+    expect(screen.queryByText("−7.6%p")).toBeNull();
+    expect(screen.queryByText("+21.6%p")).toBeNull();
+
+    expect(await within(table()).findByText("+10.0%p")).toBeInTheDocument();
+    expect(screen.queryByText("−7.6%p")).toBeNull();
+    expect(screen.queryByText("+21.6%p")).toBeNull();
+  });
+
+  it("앞 값 없이 실패하면 '통계를 불러오지 못했어요' + 다시 시도", async () => {
+    let fail = true;
+    server.use(
+      http.get("*/v1/statistics/brawler/result", ({ request }) => {
+        if (fail) return new HttpResponse(null, { status: 500 });
+        return HttpResponse.json(new URL(request.url).searchParams.has("eventId") ? EVENT_B : OVERALL_B);
+      }),
+    );
+    window.history.replaceState(null, "", "/events/15001330?tier=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
+  });
+
+  it("다른 조건에서 0건이면 '해당 조건에 통계 데이터가 없어요' + 초기화: 기본 조건으로 돌아가고 포커스는 첫 셀렉트", async () => {
+    useStatsApi({
+      event: { TROPHY_3000_PLUS: { body: result(0, []) } },
+      overall: { TROPHY_3000_PLUS: { body: result(0, []) } },
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+
+    await chooseTier(user, "트로피 3,000+");
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+    expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "초기화" }));
+    await waitFor(() => expect(rowNames()).toEqual(["선더 프로그", "빈스"]));
+    expect(window.location.search).toBe("");
+    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveFocus();
+  });
+
+  it("기본 조건인데 등급 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
+    useStatsApi();
+    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStatistics(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
+      pathname: "/events/15001330",
+    });
+    expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("group", { name: "거르기" })).toBeInTheDocument();
+  });
+
+  it("패치가 없으면 '통계를 준비하고 있어요': 필터 · 메타 줄 없음", () => {
+    useStatsApi();
+    renderWithRouter(<EventScreen {...resultData({}, { patches: [], event: null, overall: null })} />, { pathname: "/events/15001330" });
+    expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "거르기" })).toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
+  });
+
+  it("지금 로테이션에 없는 맵은 남은 시간 칩이 없다", () => {
+    useStatsApi();
+    const { container } = renderWithRouter(<EventScreen {...resultData({ endTime: null })} />, { pathname: "/events/15001330" });
+    expect(container.querySelector(".isg-event__left")).toBeNull();
+  });
+
+  it("최근 검색에 이 이벤트가 있으면 받은 값(맵 이름 · 모드 그림 · 모드 이름)으로 덮어쓰고, 없으면 더하지 않는다", async () => {
+    useStatsApi();
+    window.localStorage.setItem(
+      RECENTS_KEY,
+      JSON.stringify([{ kind: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
+    );
+    const { unmount } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    await waitFor(() =>
+      expect(readRecents()[0]).toMatchObject({ name: "인기 급증", imageUrl: "https://cdn.test/mode/5.webp", sub: "브롤볼" }),
+    );
+    unmount();
+
+    window.localStorage.clear();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(readRecents()).toEqual([]);
+  });
+});
+
+describe("EventScreen — 순위형", () => {
+  it("평균 순위(오름차순) · 전투 열, 티어 · 전체 대비 · 펼침 없음, 메타 줄에 전체 전투 수 없음", async () => {
+    const calls = useStatsApi();
+    renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
+
+    expect(rowNames()).toEqual(["쉘리", "불"]);
+    expect(within(firstRow()).getByText("2.8위")).toBeInTheDocument();
+    expect(within(firstRow()).getByText("41,208")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /평균 순위/ })).toHaveAttribute("aria-sort", "ascending");
+    expect(screen.queryByRole("columnheader", { name: /티어/ })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: /전체 대비/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /더 보기$/ })).toBeNull();
+    expect(screen.getByText(/^최근 업데이트: /)).toBeInTheDocument();
+    expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
+
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toHaveLength(0);
+  });
+
+  it("티어 전환: 순위형 통계를 같은 이벤트 · 티어로 다시 받는다", async () => {
+    const calls = useStatsApi({ rank: { TROPHY_2000_PLUS: { body: { content: RANK_B } } } });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
+    await chooseTier(user, "트로피 2,000+");
+    await waitFor(() => expect(rowNames()).toEqual(["불"]));
+    expect(within(firstRow()).getByText("2.2위")).toBeInTheDocument();
+    expect(calls.map((u) => Object.fromEntries(u.searchParams))).toEqual([
+      { eventId: "15000959", tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" },
+    ]);
+  });
+});
+
+describe("EventScreen — 통계 미지원 모드", () => {
+  it("머리 · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 · 메타 줄 없음, 통계 요청 0", async () => {
+    const calls = useStatsApi();
+    const { container } = renderWithRouter(
+      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ kind: "unsupported" }} />,
+      { pathname: "/events/15000920" },
+    );
+    expect(container.querySelector(".isg-event")).toHaveAttribute("data-mode", "clean-out");
+    expect(screen.getByRole("heading", { level: 2, name: "이벤트 통계" })).toBeInTheDocument();
+    expect(screen.getByText("이 모드는 통계를 제공하지 않아요")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "거르기" })).toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toHaveLength(0);
+  });
+});
