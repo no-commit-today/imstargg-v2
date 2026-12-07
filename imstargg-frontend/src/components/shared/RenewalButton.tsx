@@ -12,6 +12,8 @@ const ARIA: Record<RenewalKind, string> = {
 
 export function RenewalButton({ kind, tag }: { kind: RenewalKind; tag: string }) {
   const { state, trigger, triggering } = useRenewal(kind, tag);
+  // 서버 규칙(Renewal.canRenew): 끝난 상태(COMPLETED · NOT_FOUND · FAILED)는 늘 갱신 가능, 진행 중에만 막힌다.
+  // 그래서 비활성은 triggering · running 뿐이다.
   // delayed(진행 중이지만 백엔드가 멈춘 것으로 판정)면 재시도를 허용한다 — 멈춘 갱신의 유일한 UI 복구 경로
   const busy = triggering || state.kind === "running";
   const disabled = busy;
