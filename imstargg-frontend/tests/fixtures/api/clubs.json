@@ -322,6 +322,17 @@
    ]
   },
   {
+   "tag": "#2Q9V8L0P",
+   "name": "빈자리 클럽",
+   "description": "빈자리 클럽 입니다. 같이 즐겁게 해요",
+   "type": "OPEN",
+   "badgeId": 8000000,
+   "badgeImageUrl": null,
+   "requiredTrophies": 0,
+   "trophies": 0,
+   "members": []
+  },
+  {
    "tag": "#L2LCPUVU",
    "name": "클럽만있는곳",
    "description": "클럽만있는곳 입니다. 같이 즐겁게 해요",

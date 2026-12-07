@@ -1,6 +1,8 @@
 import { clubApi } from "@/domains/club/api";
+import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { formatNumber } from "@/lib/format";
-import { NotFoundError } from "@/lib/http/errors";
+import { isNotFound } from "@/lib/http/errors";
+import { normalizeTag } from "@/lib/tag";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/web/og/renderOgCard";
 
 export const alt = "ImStarGG 클럽 카드";
@@ -9,6 +11,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 type Props = { params: Promise<{ tag: string }> };
 
+/** 클럽 동적 OG. 데이터는 여기서 받고 렌더러에는 글자만 넘긴다. 없는 클럽은 없음 화면 제목이다. */
 export default async function Image({ params }: Props) {
   const { tag } = await params;
   try {
@@ -19,12 +22,12 @@ export default async function Image({ params }: Props) {
       tag: dto.tag,
       stats: [
         { label: "트로피", value: formatNumber(dto.trophies) },
-        { label: "멤버", value: `${dto.members.length}/30` },
+        { label: "멤버", value: `${dto.members.length}/${CLUB_MAX_MEMBERS}` },
       ],
     });
   } catch (e) {
-    if (e instanceof NotFoundError) {
-      return renderOgCard({ eyebrow: "CLUB", name: "클럽을 찾을 수 없음", tag, stats: [] });
+    if (isNotFound(e)) {
+      return renderOgCard({ eyebrow: "CLUB", name: "클럽 기록이 아직 없어요", tag: normalizeTag(tag), stats: [] });
     }
     throw e;
   }

@@ -23,12 +23,19 @@ export interface Club {
   members: ClubMember[];
 }
 
+const ROLES: readonly string[] = ["PRESIDENT", "VICE_PRESIDENT", "SENIOR", "MEMBER", "UNKNOWN"] satisfies ClubMemberRole[];
+
+/** 백엔드 enum 에는 NOT_MEMBER 도 있다. 이 화면이 모르는 역할은 UNKNOWN 으로 모은다(정렬 순위 · 글자 표가 비지 않게). */
+function toRole(role: string | null): ClubMemberRole {
+  return role !== null && ROLES.includes(role) ? (role as ClubMemberRole) : "UNKNOWN";
+}
+
 export function toClubMember(dto: ClubMemberResponse): ClubMember {
   return {
     tag: normalizeTag(dto.tag),
     name: dto.name,
     nameColor: dto.nameColor,
-    role: dto.role ?? "UNKNOWN",
+    role: toRole(dto.role),
     trophies: dto.trophies,
     iconId: dto.iconId,
     iconImageUrl: dto.iconImageUrl ?? null,

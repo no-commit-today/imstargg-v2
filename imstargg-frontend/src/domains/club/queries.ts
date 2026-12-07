@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, useInfiniteQuery } from "@tanstack/react-query";
 import { clubApi } from "@/domains/club/api";
 import { toClub, type Club } from "@/domains/club/model";
 import { queryKeys } from "@/domains/queryKeys";
@@ -41,10 +41,6 @@ export const clubQueries = {
     });
   },
 };
-
-export function useClub(tag: string, options?: { initialData?: Club }) {
-  return useQuery({ ...clubQueries.detail(tag), initialData: options?.initialData });
-}
 
 export function useClubSearch(
   q: string,

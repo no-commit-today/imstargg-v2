@@ -24,18 +24,19 @@ export interface TrophyBucket {
   count: number;
 }
 
+/** 구간 경계는 develop 그대로(2만 간격), 이름은 클럽 보드의 글자 꼴('5만+' · '4.5–5만' · '2만 미만'). */
 const BUCKETS: ReadonlyArray<Omit<TrophyBucket, "count">> = [
-  { label: "200K+",    min: 200000, max: null   },
-  { label: "180–200K", min: 180000, max: 200000 },
-  { label: "160–180K", min: 160000, max: 180000 },
-  { label: "140–160K", min: 140000, max: 160000 },
-  { label: "120–140K", min: 120000, max: 140000 },
-  { label: "100–120K", min: 100000, max: 120000 },
-  { label: "80–100K",  min: 80000,  max: 100000 },
-  { label: "60–80K",   min: 60000,  max: 80000  },
-  { label: "40–60K",   min: 40000,  max: 60000  },
-  { label: "20–40K",   min: 20000,  max: 40000  },
-  { label: "<20K",     min: 0,      max: 20000  },
+  { label: "20만+",    min: 200000, max: null   },
+  { label: "18–20만",  min: 180000, max: 200000 },
+  { label: "16–18만",  min: 160000, max: 180000 },
+  { label: "14–16만",  min: 140000, max: 160000 },
+  { label: "12–14만",  min: 120000, max: 140000 },
+  { label: "10–12만",  min: 100000, max: 120000 },
+  { label: "8–10만",   min: 80000,  max: 100000 },
+  { label: "6–8만",    min: 60000,  max: 80000  },
+  { label: "4–6만",    min: 40000,  max: 60000  },
+  { label: "2–4만",    min: 20000,  max: 40000  },
+  { label: "2만 미만", min: 0,      max: 20000  },
 ];
 
 export function trophyDistribution(members: ClubMember[]): TrophyBucket[] {

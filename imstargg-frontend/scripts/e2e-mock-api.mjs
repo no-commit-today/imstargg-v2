@@ -1,6 +1,6 @@
 // 픽스처 API: tests/fixtures/api 의 합성 JSON 을 백엔드 모양 그대로 낸다. Node 내장 http 만 쓴다.
 //   node scripts/e2e-mock-api.mjs [--port 4010]
-//   GET /__control/health · POST /__control/reset(갱신 상태 초기화)
+//   GET /__control/health · POST /__control/reset[?kind=player|club](갱신 상태 초기화)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -297,7 +297,9 @@ const server = http.createServer((req, res) => {
   if (method === "OPTIONS") return send(res, 204);
   if (url.pathname === "/__control/health") return send(res, 200, { ok: true });
   if (url.pathname === "/__control/reset" && method === "POST") {
-    renewals = new Map();
+    // ?kind=player|club 이면 그 종류만 지운다: 플레이어 · 클럽 E2E 가 다른 일꾼에서 서로의 갱신을 지우지 않게.
+    const kind = url.searchParams.get("kind");
+    renewals = kind ? new Map([...renewals].filter(([key]) => !key.startsWith(`${kind}:`))) : new Map();
     return send(res, 200, { ok: true });
   }
   for (const [m, re, handler] of routes) {

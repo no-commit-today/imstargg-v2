@@ -26,6 +26,9 @@ export interface RefreshButtonProps {
 
 type View = "ready" | "running" | "delayed" | "failed" | "none";
 
+/** 기본 버튼 글자. 클럽에는 전적이 없어 '갱신'이다(결정 기록 42장, 와이어프레임 · develop 그대로). */
+const IDLE_LABEL: Record<RenewalKind, string> = { player: "전적 갱신", club: "갱신" };
+
 /** 플레이어 · 클럽 머리의 갱신 버튼과 상태 문구(README RefreshButton). 완료되면 서버 화면을 다시 그린다. */
 export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, end }: RefreshButtonProps) {
   const router = useRouter();
@@ -64,7 +67,7 @@ export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, 
         busy={view === "running"}
         onClick={trigger}
       >
-        {view === "running" ? "갱신 중…" : retry ? "다시 시도" : "전적 갱신"}
+        {view === "running" ? "갱신 중…" : retry ? "다시 시도" : IDLE_LABEL[kind]}
       </Button>
       <div className="isg-refresh__info">
         <p className="isg-refresh__meta" suppressHydrationWarning>

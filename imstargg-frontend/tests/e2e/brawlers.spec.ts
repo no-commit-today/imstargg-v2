@@ -50,6 +50,8 @@ for (const width of WIDTHS.filter((w) => w < 1024)) {
     await open(page, width);
     await page.getByRole("button", { name: /더 보기$/ }).first().click();
     await expect(page.locator("tr.isg-table__detail:not([hidden]) a.isg-table__pin").first()).toBeVisible();
+    // 펼침 움직임(위에서 4px, 0.18초)이 끝난 뒤 잰다: 움직이는 동안 높이가 44 아래(43.99…)로 잡힌다(player.spec 의 settle 과 같다).
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
     const small = await page.evaluate(() => {
       const out: string[] = [];
       for (const el of Array.from(document.querySelectorAll<HTMLElement>('[role=button],a,button,[role=option]'))) {

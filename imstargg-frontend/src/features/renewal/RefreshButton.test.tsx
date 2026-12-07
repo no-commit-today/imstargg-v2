@@ -94,6 +94,13 @@ describe("RefreshButton", () => {
     expect(screen.getByText(/갱신하지 못했어요/)).toBeInTheDocument();
   });
 
+  it("클럽은 전적이 없어 버튼 글자가 '갱신' 이다(결정 기록 42장), 상태 문구는 같다", () => {
+    renderWithRouter(<RefreshButton kind="club" tag={TAG} initial={dto()} />);
+    expect(screen.getByRole("button", { name: "갱신" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "전적 갱신" })).toBeNull();
+    expect(screen.getByText("최근 업데이트: 3분 전")).toBeInTheDocument();
+  });
+
   it("end 는 isg-refresh--end 를 단다", () => {
     renderWithRouter(<RefreshButton kind="club" tag={TAG} initial={null} end />);
     expect(document.querySelector(".isg-refresh")).toHaveClass("isg-refresh--end");

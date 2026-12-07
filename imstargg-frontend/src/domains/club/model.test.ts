@@ -37,6 +37,11 @@ describe("toClubMember", () => {
     expect(m.role).toBe("UNKNOWN");
   });
 
+  it("모르는 역할(백엔드 enum 의 NOT_MEMBER 등)도 UNKNOWN 이다: 정렬 순위 · 글자 표가 비지 않게", () => {
+    const m = toClubMember(dtoMember({ role: "NOT_MEMBER" as ClubMemberResponse["role"] }));
+    expect(m.role).toBe("UNKNOWN");
+  });
+
   it("preserves nullable nameColor", () => {
     const m = toClubMember(dtoMember({ nameColor: null }));
     expect(m.nameColor).toBeNull();

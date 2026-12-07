@@ -30,6 +30,7 @@ export const SCOPED_ROOTS: string[] = [
   "app/brawlers",
   "app/events",
   "app/players/[tag]",
+  "app/clubs/[tag]",
 ];
 
 const ISR_ROUTES = [

@@ -3,11 +3,11 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { BrawlerAvatar, CLUB_FALLBACK_SRC, GameImage, KeyMetric, KeyMetricGroup } from "@/ds/components";
 import { RefreshButton } from "@/features/renewal/RefreshButton";
+import { TagCopyButton } from "@/features/tag-copy/TagCopyButton";
 import { formatNumber } from "@/lib/format";
 import { toProfileView, toRankedKpi, toRecentKpis, type ProfileView, type RankedKpi } from "../_lib/headerView";
 import type { PlayerShell } from "../_lib/loadPlayerShell";
 import { PlayerTabs } from "./PlayerTabs";
-import { TagCopyButton } from "./TagCopyButton";
 
 type Found = Extract<PlayerShell, { kind: "found" }>;
 
