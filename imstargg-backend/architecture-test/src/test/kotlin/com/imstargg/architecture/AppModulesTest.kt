@@ -51,4 +51,70 @@ class AppModulesTest {
         assertTrue(worker.contains(workerBrawler), "worker 의 brawlstars 모듈이 $workerBrawler 를 담지 않는다")
         assertTrue(!api.contains(workerBrawler), "api 의 brawlstars 모듈이 $workerBrawler 를 담는다")
     }
+
+    @Test
+    fun `공개 패키지 규칙`() {
+        val module = "$basePackage.api.brawlstars"
+        val published =
+            listOf(
+                "domain",
+                "domain.sub",
+                "application",
+                "application.sub",
+                "controller.response",
+                "controller.v1.response",
+                "controller.v2.response",
+            )
+        val notPublished =
+            listOf(
+                "implement",
+                "controller",
+                "controller.query",
+                "controller.request",
+                "controller.v1.request",
+                "controller.v1",
+            )
+
+        published.forEach {
+            assertTrue(DomainModuleDetectionStrategy.isPublished(module, "$module.$it"), "$it 는 공개여야 한다")
+        }
+        notPublished.forEach {
+            assertTrue(!DomainModuleDetectionStrategy.isPublished(module, "$module.$it"), "$it 는 공개가 아니어야 한다")
+        }
+    }
+
+    @Test
+    fun `Modulith 의 공개 타입은 규칙대로다`() {
+        val api = appModules(basePackage, "api")
+        val exposed =
+            api
+                .stream()
+                .flatMap { it.namedInterfaces.stream() }
+                .flatMap { it.asJavaClasses() }
+                .map { it.name }
+                .toList()
+                .toSet()
+        val prefix = "$basePackage.api"
+
+        val expectedPublished =
+            listOf(
+                "brawlstars.application.ExBrawlerService",
+                "brawlstars.controller.v1.response.ExBrawlerResponse",
+                "brawlstars.domain.ExBrawler",
+                "statistics.controller.response.ExStatisticsResponse",
+                "statistics.domain.ExTier",
+            )
+        val expectedHidden =
+            listOf(
+                "brawlstars.implement.ExBrawlerRepository",
+                "brawlstars.implement.ExBrawlerCache",
+                "brawlstars.controller.v1.request.ExBrawlerRequest",
+                "statistics.controller.query.ExStatisticsComposer",
+                "statistics.controller.ExStatisticsController",
+            )
+
+        assertTrue(exposed.isNotEmpty(), "공개 타입이 비어 있다")
+        expectedPublished.forEach { assertTrue("$prefix.$it" in exposed, "$it 가 공개가 아니다") }
+        expectedHidden.forEach { assertTrue("$prefix.$it" !in exposed, "$it 가 공개다") }
+    }
 }

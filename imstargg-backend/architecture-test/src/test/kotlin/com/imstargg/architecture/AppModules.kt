@@ -23,7 +23,7 @@ fun appModules(
  * 테스트 전용 모듈 정의. `src/test/resources/application.yml` 의 `spring.modulith.detection-strategy` 로 등록한다.
  *
  * 공개 범위는 `domain`·`application` 과 그 하위, 그리고 `controller` 아래 마지막 마디가 `response` 인 패키지
- * (`controller.response`, `controller.v1.response`)다. `request` 패키지는 공개가 아니다.
+ * (`controller.response`, `controller.v1.response`, `controller.v2.response` 등)다. `request` 패키지는 공개가 아니다.
  */
 class DomainModuleDetectionStrategy : ApplicationModuleDetectionStrategy {
     override fun getModuleBasePackages(rootPackage: JavaPackage): Stream<JavaPackage> =
@@ -55,7 +55,7 @@ class DomainModuleDetectionStrategy : ApplicationModuleDetectionStrategy {
             val segments = packageName.removePrefix("$modulePackage.").split(".")
             return when (segments.first()) {
                 "domain", "application" -> true
-                "controller" -> segments.last() == "response" && (segments.size == 2 || (segments.size == 3 && segments[1] == "v1"))
+                "controller" -> segments.size >= 2 && segments.last() == "response"
                 else -> false
             }
         }
