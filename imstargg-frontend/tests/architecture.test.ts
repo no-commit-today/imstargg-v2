@@ -142,9 +142,12 @@ function externalAllowed(place: Place, spec: string): boolean {
       // react · react-query 는 전용 규칙(domainFiles)이 queries.ts 만 남긴다.
       return ["zod", "react", "@tanstack/react-query"].includes(pkg);
     case "features":
-      return ["react", "react-dom", "@tanstack/react-query"].includes(pkg) || nextish(spec);
+      return (
+        ["react", "react-dom", "@tanstack/react-query", "clsx", "lucide-react"].includes(pkg) ||
+        nextish(spec)
+      );
     case "shell":
-      return ["react", "react-dom"].includes(pkg) || nextish(spec);
+      return ["react", "react-dom", "clsx", "lucide-react"].includes(pkg) || nextish(spec);
     case "app":
       return true;
     default:
@@ -371,23 +374,60 @@ const real = analyze(REPO_ROOT, SCOPED_ROOTS);
 
 describe("검사기 자체 (tests/architecture.fixtures)", () => {
   const r = analyze(FIXTURE_ROOT, ["src/lib", "src/domains", "src/features", "src/shell", "app/brawlers"]);
+  const has = (list: string[], needle: string) => list.some((v) => v.includes(needle));
+  const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext, ...r.domainFiles, ...r.searchParams, ...r.isr, ...r.cycles];
+  const about = (file: string) => all.filter((v) => v.startsWith(file));
 
   it("예시에서 위반을 찾는다", () => {
     expect(r.layer).toContain("src/lib/leak.ts → app/page.tsx: lib 은 lib 만 import 한다");
-    expect(r.layer.join("\n")).toContain("src/lib/impure.ts → react");
-    expect(r.domain.join("\n")).toContain("src/domains/brawler/reverse.ts → src/domains/player/api.ts");
-    expect(r.cycles.join("\n")).toContain("src/lib/cycleA.ts → src/lib/cycleB.ts → src/lib/cycleA.ts");
-    expect(r.useClient.join("\n")).toContain("src/features/x/Client.tsx → src/domains/player/api.ts");
-    expect(r.searchParams.join("\n")).toContain("src/shell/Bad.tsx");
-    expect(r.isr.join("\n")).toContain("app/brawlers/page.tsx");
-    expect(r.domainFiles.join("\n")).toContain("src/domains/brawler/Comp.tsx");
-    expect(r.domainFiles.join("\n")).toContain("src/domains/brawler/hook.ts → @tanstack/react-query");
+    expect(has(r.layer, "src/lib/impure.ts → react")).toBe(true);
+    expect(has(r.domain, "src/domains/brawler/reverse.ts → src/domains/player/api.ts")).toBe(true);
+    expect(has(r.cycles, "src/lib/cycleA.ts → src/lib/cycleB.ts → src/lib/cycleA.ts")).toBe(true);
+    expect(has(r.useClient, "src/features/x/Client.tsx → src/domains/player/api.ts")).toBe(true);
+    expect(has(r.searchParams, "src/shell/Bad.tsx")).toBe(true);
+    expect(has(r.isr, "app/brawlers/page.tsx")).toBe(true);
+    expect(has(r.domainFiles, "src/domains/brawler/Comp.tsx")).toBe(true);
+    expect(has(r.domainFiles, "src/domains/brawler/hook.ts → @tanstack/react-query")).toBe(true);
   });
 
-  it("깨끗한 파일은 건드리지 않는다", () => {
-    const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext];
-    expect(all.filter((v) => v.startsWith("src/domains/player/api.ts"))).toEqual([]);
-    expect(all.filter((v) => v.startsWith("app/page.tsx"))).toEqual([]);
+  it("export … from · 동적 import() · 부수 효과 import 도 위반으로 잡는다", () => {
+    expect(has(r.layer, "src/lib/reexport.ts → app/page.tsx")).toBe(true);
+    expect(has(r.layer, "src/lib/dynamic.ts → app/page.tsx")).toBe(true);
+    expect(has(r.layer, "src/lib/sideeffect.ts → app/page.tsx")).toBe(true);
+  });
+
+  it("lib 의 next 는 rethrow.ts 의 next/navigation 만 허용한다", () => {
+    expect(r.libNext.map((v) => v.split(":")[0])).toEqual(["src/lib/nextBad.ts → next/link"]);
+    expect(about("src/lib/http/rethrow.ts")).toEqual([]);
+  });
+
+  it("shell: domains 값 · api 는 막고 타입만은 허용한다", () => {
+    expect(has(r.layer, "src/shell/ValueDomain.tsx → src/domains/brawler/model.ts")).toBe(true);
+    expect(has(r.layer, "src/shell/ApiType.tsx → src/domains/player/api.ts")).toBe(true);
+    expect(about("src/shell/TypeOk.tsx")).toEqual([]);
+  });
+
+  it("features: 다른 기능은 막고, lucide-react 는 허용 · radix-ui 는 막는다", () => {
+    expect(has(r.layer, "src/features/y/Cross.tsx → src/features/x/Client.tsx")).toBe(true);
+    expect(about("src/features/y/Icons.tsx")).toEqual([]);
+    expect(has(r.layer, "src/features/y/Radix.tsx → radix-ui")).toBe(true);
+  });
+
+  it("app: 다른 최상위 경로의 _components 는 막고 같은 경로(하위 포함)는 허용한다", () => {
+    expect(has(r.layer, "app/brawlers/Cross.tsx → app/rankings/_components/R.tsx")).toBe(true);
+    expect(about("app/brawlers/[id]/Own.tsx")).toEqual([]);
+  });
+
+  it("깨끗한 예시(import type · 같은 층 값 re-export · 허용된 도메인 방향)는 위반이 없다", () => {
+    for (const f of [
+      "src/features/clean/UseClientTypeOnly.tsx",
+      "src/features/clean/TypeReexport.ts",
+      "src/lib/okReexport.ts",
+      "src/lib/okValue.ts",
+      "src/domains/player/usesBrawler.ts",
+      "src/domains/player/api.ts",
+    ])
+      expect(about(f)).toEqual([]);
   });
 });
 

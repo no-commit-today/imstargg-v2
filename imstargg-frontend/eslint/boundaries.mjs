@@ -45,6 +45,8 @@ const REACT = ["react", "react/*", "react-dom", "react-dom/*"];
 const NEXT = ["next", "next/*", "@next/*"];
 const QUERY = ["@tanstack/*"];
 const UI = ["radix-ui", "lucide-react", "next-themes", "sonner", "react-hook-form", "@hookform/*", "zustand"];
+// features · shell 은 lucide-react · clsx 를 쓸 수 있다(그리는 도구). radix-ui 는 ds 만.
+const UI_NO_ICONS = UI.filter((p) => p !== "lucide-react");
 
 /** 층별 금지 패키지(`next/navigation` 같은 한 줄은 `without` 으로 뺀다). */
 const PACKAGES = {
@@ -52,8 +54,8 @@ const PACKAGES = {
   web: [...UI],
   ds: [...QUERY, "next/navigation", "next/image", "@next/*"],
   domains: [...REACT, ...NEXT, ...UI],
-  features: [...UI],
-  shell: [...QUERY, ...UI],
+  features: [...UI_NO_ICONS],
+  shell: [...QUERY, ...UI_NO_ICONS],
 };
 
 const group = (patterns, message) => ({ group: patterns, message });
