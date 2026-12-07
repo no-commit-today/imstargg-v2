@@ -37,16 +37,15 @@ function clientFetchers(qc: QueryClient): SearchFetchers {
 
 /**
  * 드롭다운 미리보기: 입력이 200ms 멈춘 뒤 검색 넷을 묶음마다 5건으로 부른다.
- * 검색어가 비면 undefined(최근 검색을 보인다). 다음 결과가 올 때까지 앞 결과를 그대로 둔다(뒤늦게 온 앞 응답은 버린다).
+ * 지금 칸의 검색어(앞뒤 공백 뺀 값)와 그 디바운스 값이 모두 결과의 검색어와 같을 때만 결과를 돌려준다:
+ * 기다리는 동안(디바운스 · 응답 전)은 undefined 라 앞 검색어의 결과가 새 검색어 아래에 비치지 않는다.
+ * 검색어가 비어도 undefined(최근 검색을 보인다). 뒤늦게 온 앞 응답은 버린다.
  */
 export function useSearchPreview(q: string): SearchView | undefined {
   const qc = useQueryClient();
   const query = q.trim();
   const debounced = useDebouncedValue(query, DEBOUNCE_MS);
   const [view, setView] = useState<SearchView | undefined>(undefined);
-
-  // 검색어를 비우면 앞 결과를 잊는다(다음 검색어에 엉뚱한 결과가 비치지 않게).
-  if (query === "" && view !== undefined) setView(undefined);
 
   useEffect(() => {
     if (debounced === "") return;
@@ -62,5 +61,5 @@ export function useSearchPreview(q: string): SearchView | undefined {
     };
   }, [debounced, qc]);
 
-  return query === "" ? undefined : view;
+  return query !== "" && view?.query === debounced && debounced === query ? view : undefined;
 }

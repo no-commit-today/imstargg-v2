@@ -21,7 +21,7 @@ import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { normalizeTag } from "@/lib/tag";
+import { isTagQuery, normalizeTag } from "@/lib/tag";
 import type { RecentEntry, RecentKind } from "@/web/recentSearchStorage";
 import { recentOf, type RecentInput } from "./recents";
 import type { BrawlerSearchRow, GroupState, SearchView } from "./runSearch";
@@ -235,6 +235,20 @@ export function resultsPanel(view: SearchView, limit: number): SearchPanelModel 
       group("events", view.events, { query: view.query, limit, toRow: (e) => eventRow(e, view.query), count: total }),
     ],
     `${view.query} 검색 결과`,
+  );
+}
+
+/**
+ * 결과를 기다리는 동안(디바운스 · 응답 전): 그 검색어의 묶음 머리만 두고 줄 · 빈 문구 · 수는 두지 않는다.
+ * 앞 검색어의 결과를 비추지 않고, 떠 있는 창이 글자마다 닫혔다 열리지 않게 한다. 알림은 비운다.
+ */
+export function loadingPanel(query: string): SearchPanelModel {
+  const q = query.trim();
+  const keys: GroupKey[] = isTagQuery(q) ? ["players", "clubs"] : ["players", "clubs", "brawlers", "events"];
+  return toModel(
+    keys.map((key) => ({ group: { key, label: LABEL[key], items: [] }, rows: [] })),
+    `${q} 검색 결과`,
+    "",
   );
 }
 

@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
+import { RouterProvider, fakeRouter } from "../../../tests/setup/nextRouter";
 import { RECENTS_KEY, type RecentEntry } from "@/web/recentSearchStorage";
 import { useRecentSearches } from "./recents";
 
@@ -19,6 +20,20 @@ const EVENT = { kind: "event", key: "15000007", name: "옛맵", imageUrl: null, 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } } });
   return createElement(QueryClientProvider, { client }, children);
+}
+
+/** 주소(usePathname)를 바꿀 수 있는 wrapper. QueryClient 는 한 번만 만든다. */
+function routedWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } } });
+  const router = fakeRouter();
+  const state = { pathname: "/brawlers" };
+  const Wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(RouterProvider, { router, pathname: state.pathname }, children),
+    );
+  return { Wrapper, state };
 }
 
 type Status = number | "ok";
@@ -132,6 +147,40 @@ describe("useRecentSearches", () => {
     rerender({ open: true });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(calls).toEqual({ player: 1, club: 1, event: 1, brawlers: 1 });
+  });
+
+  it("한 주소에서는 한 번만, 주소가 바뀌면(헤더가 레이아웃에 남아 있어도) 다음에 열 때 한 번 더 재검증", async () => {
+    seed([PLAYER]);
+    // 실패는 캐시되지 않아 요청 수가 재검증 횟수다
+    const calls = api({ player: 500 });
+    const { Wrapper, state } = routedWrapper();
+    const { rerender } = renderHook(({ open }) => useRecentSearches(open), {
+      wrapper: Wrapper,
+      initialProps: { open: false },
+    });
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+    rerender({ open: true });
+    await waitFor(() => expect(calls.player).toBe(1));
+
+    // 같은 주소에서 닫았다 다시 열기: 부르지 않는다
+    rerender({ open: false });
+    rerender({ open: true });
+    await settle();
+    expect(calls.player).toBe(1);
+
+    // 다른 주소로(클라이언트 이동): 닫힌 동안은 부르지 않고, 열 때 한 번
+    rerender({ open: false });
+    state.pathname = "/events";
+    rerender({ open: false });
+    await settle();
+    expect(calls.player).toBe(1);
+    rerender({ open: true });
+    await waitFor(() => expect(calls.player).toBe(2));
+    rerender({ open: false });
+    rerender({ open: true });
+    await settle();
+    expect(calls.player).toBe(2);
   });
 
   it("404 항목은 지우고, 500 항목은 저장한 값 그대로 둔다", async () => {

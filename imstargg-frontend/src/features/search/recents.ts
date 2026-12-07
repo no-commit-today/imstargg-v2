@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
@@ -155,7 +156,8 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
 
 /**
  * 최근 검색(설계 5절 · 데이터 공백 문서 2절): 저장한 값으로 먼저 그린다.
- * `open` 이 처음 true 가 될 때(이 훅 인스턴스에서 목록을 처음 열 때) 한 번 최신 값을 받아 덮어쓴다.
+ * 주소(pathname)마다 `open` 이 처음 true 가 될 때(그 쪽에서 목록을 처음 열 때) 한 번 최신 값을 받아 덮어쓴다.
+ * 헤더가 레이아웃에 남아 클라이언트 이동에도 이 훅이 살아 있어서, 기억은 인스턴스가 아니라 주소에 묶는다.
  * 서버 · 수화 첫 렌더는 빈 목록이다.
  */
 export function useRecentSearches(open = false): {
@@ -166,13 +168,15 @@ export function useRecentSearches(open = false): {
 } {
   const qc = useQueryClient();
   const entries = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const refreshed = useRef(false);
+  const pathname = usePathname();
+  // 마지막으로 재검증한 주소. 아직 없으면 null(주소가 없는 자리의 pathname null 과 구별한다).
+  const refreshedAt = useRef<{ pathname: string | null } | null>(null);
 
   useEffect(() => {
-    if (!open || refreshed.current) return;
-    refreshed.current = true;
+    if (!open || refreshedAt.current?.pathname === pathname) return;
+    refreshedAt.current = { pathname };
     refresh(qc, getSnapshot());
-  }, [open, qc]);
+  }, [open, pathname, qc]);
 
   const add = useCallback((entry: RecentInput) => {
     addRecent(entry);

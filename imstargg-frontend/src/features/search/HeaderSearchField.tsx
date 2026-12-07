@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { Button, SearchField, useSearchDropdown, type SearchDropdownItem } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import { useRecentSearches } from "./recents";
-import { SearchPanel, recentsPanel, resultsPanel } from "./SearchPanel";
+import { SearchPanel, loadingPanel, recentsPanel, resultsPanel } from "./SearchPanel";
 import { PREVIEW_LIMIT, useSearchPreview } from "./useSearchPreview";
 
 export type HeaderSearchFieldVariant = "header" | "home" | "page";
@@ -122,12 +122,17 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
   if (open && !activated) setActivated(true);
   const view = useSearchPreview(activated ? query : "");
   const recents = useRecentSearches(open && query === "");
-  const panel = query === "" ? recentsPanel(recents.entries, recents) : view ? resultsPanel(view, PREVIEW_LIMIT) : null;
+  const panel =
+    query === ""
+      ? recentsPanel(recents.entries, recents)
+      : view
+        ? resultsPanel(view, PREVIEW_LIMIT)
+        : loadingPanel(query);
 
   const close = () => setFloatOpen(false);
   const nav = useSearchDropdown({
-    groups: panel?.groups ?? [],
-    open: open && panel !== null,
+    groups: panel.groups,
+    open,
     onOpenChange: (next) => {
       if (!page) setFloatOpen(next);
     },
@@ -136,7 +141,7 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
       router.push(href);
     },
     onSelect: (item: SearchDropdownItem) => {
-      const recent = panel?.recentFor.get(item.key);
+      const recent = panel.recentFor.get(item.key);
       if (recent) recents.add(recent);
       close();
     },
@@ -197,13 +202,13 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
     />
   );
 
-  const list = panel ? <SearchPanel dropdown={nav.dropdownProps} model={panel} variant={page ? "page" : "float"} /> : null;
+  const list = <SearchPanel dropdown={nav.dropdownProps} model={panel} variant={page ? "page" : "float"} />;
 
   if (variant === "page") {
     return (
       <>
         {searchField}
-        {slot && open && list ? createPortal(list, slot) : null}
+        {slot && open ? createPortal(list, slot) : null}
       </>
     );
   }

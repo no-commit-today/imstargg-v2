@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
@@ -183,8 +183,15 @@ describe("HeaderSearchField — 헤더", () => {
     await user.type(field(), "콜트");
 
     const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
-    const heads = await within(region).findAllByRole("heading", { level: 2 });
-    expect(heads.map((h) => h.textContent)).toEqual(["플레이어2명", "클럽1개", "브롤러1개", "이벤트7개"]);
+    // 결과 전에는 묶음 머리만(수 없음), 결과가 오면 수가 붙는다
+    await waitFor(() =>
+      expect(within(region).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+        "플레이어2명",
+        "클럽1개",
+        "브롤러1개",
+        "이벤트7개",
+      ]),
+    );
 
     const groups = region.querySelectorAll("section.isg-searchdrop__group");
     const playerRows = within(groups[0] as HTMLElement).getAllByRole("link");
@@ -250,6 +257,42 @@ describe("HeaderSearchField — 헤더", () => {
     expect(clubRow.querySelector(".isg-searchdrop__sub mark")).toHaveTextContent("#2PQ9L8YV");
     expect(within(region).queryByRole("heading", { name: /브롤러/ })).toBeNull();
     expect(within(region).queryByRole("heading", { name: /이벤트/ })).toBeNull();
+  });
+
+  it("앞 검색어(a)의 늦은 응답이 새 검색어(ab) 아래에 비치지 않는다", async () => {
+    const user = userEvent.setup();
+    const requested: string[] = [];
+    server.use(
+      http.get("*/v1/player/search", async ({ request }) => {
+        const q = new URL(request.url).searchParams.get("q")!;
+        requested.push(q);
+        // a: ab 를 친 뒤 · ab 디바운스가 끝나기 전에 온다. ab: 그 뒤로도 한참 걸린다.
+        await delay(q === "a" ? 150 : 300);
+        return HttpResponse.json({ content: [player(q === "a" ? "첫결과" : "둘결과", "#2PQ9L8YV")], hasNext: false });
+      }),
+      http.get("*/v1/club/search", () => HttpResponse.json({ content: [], hasNext: false })),
+      http.get("*/v1/brawler/search", () => HttpResponse.json({ content: [] })),
+      http.get("*/v1/event/search", () => HttpResponse.json({ content: [] })),
+    );
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "a");
+    await waitFor(() => expect(requested).toEqual(["a"]));
+    await user.type(field(), "b");
+    expect(field()).toHaveValue("ab");
+
+    let staleShown = screen.queryByText("첫결과") !== null;
+    const observer = new MutationObserver(() => {
+      if (screen.queryByText("첫결과")) staleShown = true;
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    // 기다리는 동안은 묶음 머리만(앞 결과 줄 없음), 새 결과가 오면 그 줄
+    const region = await screen.findByRole("region", { name: "ab 검색 결과" });
+    expect(within(region).queryAllByRole("link")).toHaveLength(0);
+    expect(await within(region).findByText("둘결과", {}, { timeout: 2000 })).toBeInTheDocument();
+    observer.disconnect();
+    expect(requested).toEqual(["a", "ab"]);
+    expect(staleShown).toBe(false);
   });
 
   it("Esc 로 닫은 뒤 바로 다시 열면(디바운스 안) 결과가 그대로 다시 보인다", async () => {
