@@ -60,3 +60,30 @@ export { ExpandableRow, type ExpandableRowProps } from "./ExpandableRow";
 export { FilterBar, FilterSort, Filters, type FilterBarProps, type FilterSortProps } from "./FilterBar";
 export { SearchField, type SearchFieldProps } from "./SearchField";
 export { Tab, Tabs, type TabProps, type TabsProps } from "./Tabs";
+export { Select, type SelectOption, type SelectProps } from "./Select";
+export {
+  Highlight,
+  SearchDropdown,
+  SearchDropdownGo,
+  useSearchDropdown,
+  type SearchDropdownGroup,
+  type SearchDropdownItem,
+  type SearchDropdownProps,
+  type SearchDropdownState,
+  type UseSearchDropdownOptions,
+} from "./SearchDropdown";
+export {
+  BrawlerInfoDescription,
+  BrawlerInfoItem,
+  BrawlerInfoPart,
+  BrawlerInfoPopover,
+  BrawlerInfoStats,
+  type BrawlerInfoItemProps,
+  type BrawlerInfoPartProps,
+  type BrawlerInfoPopoverProps,
+  type BrawlerInfoStat,
+} from "./BrawlerInfoPopover";
+export { Dialog, type DialogProps } from "./Dialog";
+export { SegmentedControl, type ChoiceOption, type SegmentedControlProps } from "./SegmentedControl";
+export { FilterChips, type FilterChipsProps } from "./FilterChip";
+export { RoleFilter, type RoleFilterCell, type RoleFilterProps } from "./RoleFilter";

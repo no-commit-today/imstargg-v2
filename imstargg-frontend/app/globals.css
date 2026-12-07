@@ -3,3 +3,4 @@
 @import "../src/ds/styles/tokens.css" layer(base);
 @import "../src/ds/styles/theme.css";
 @import "../src/ds/styles/bundle.css" layer(ds);
+@import "../src/ds/styles/radix.css" layer(ds);
