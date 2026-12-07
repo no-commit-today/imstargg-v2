@@ -75,6 +75,22 @@
 - Service 끼리의 의존은 같은 패키지에서 import 없이 쓸 수 있어 import 가 아니라 생성자 인자로 본다. 자기 자신에는 중첩·람다 클래스가 받는 바깥 클래스를 포함한다.
 - 읽은 `application` 클래스가 하나도 없으면 실패한다.
 
+## 운영에 켠 검사
+
+`ProductionArchitectureTest` 의 여섯 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
+
+| 테스트 | 목록 |
+|---|---|
+| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (20) |
+| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (47) |
+| 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
+| SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
+| 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
+| 네 앱 읽힘 | `api`·`admin`·`worker`·`batch` 모듈을 모두 읽고 건너뛴 앱이 없어야 한다 |
+
+- 목록의 줄마다 `// §7-N:` 주석으로 이유를 단다. 번호는 이동 단계 설계 문서 §7 의 줄이다.
+- 목록은 줄어들기만 한다. 위반을 풀면 그 줄을 지우고, 새 위반은 목록에 넣지 않고 코드를 고친다.
+
 ## 모듈을 돌리는 방법
 
 ```bash
@@ -105,7 +121,5 @@ env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test
 - `support`·`config`·`infrastructure` 의 코드는 출발 도메인이 없어 쓰기 검사에서 빠진다(`support` 는 도메인을 import 하지 않는 규칙이 따로 있다). `db.core`·`redis.core` 바로 아래 타입은 도메인 마디가 없다. `redis.core` 의 값 타입 정적 팩터리도 `WRITE_CACHE` 로 잡힐 수 있다.
 - 익명 클래스(이름이 빈 클래스)에서 나온 호출의 출발 파일 도출은 운영 기준으로 확인되지 않았다. 람다·익명 클래스 이름(`Foo$bar$1`)은 대상 이름에서 `Foo.bar.1` 이 된다.
 - SQL 판정은 파일 본문 전체를 보아 주석·문자열 속 `.update(` 등을 오탐할 수 있다. 와일드카드·별칭 import, import 없는 전체 이름은 놓친다.
-- `crossDomainViolations` 는 클래스가 없어 건너뛴 앱을 결과에 담지 않는다. 운영(`com.imstargg`)에서는 네 앱이 모두 읽혔는지 단언해야 한다.
-- `controller.query` 만 다른 도메인의 `application` 을 부를 수 있다. 이동 뒤 `controller.v1.query` 가 되면 걸린다. 이동 단계 대응표에서 응답의 `v1` 과 함께 정한다.
 - `SERVICE_TO_SERVICE` 는 생성자 주입만 본다. 필드 주입·메서드 인자·본문에서 만든 인스턴스는 보지 않는다.
 - import 규칙(`SourceRule`)은 import 없이 전체 이름으로 쓴 참조를 놓친다(Konsist 세 규칙의 한계와 같다).
