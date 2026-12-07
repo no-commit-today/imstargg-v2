@@ -6,6 +6,7 @@ import { QUERY_STALE_TIME } from "@/lib/cache";
 import type { SliceResponse } from "@/lib/http/types";
 
 const SEARCH_PAGE_SIZE = 20;
+const SEARCH_PREVIEW_SIZE = 5;
 
 export const clubQueries = {
   detail: (tag: string) =>
@@ -27,6 +28,18 @@ export const clubQueries = {
         lastPage.hasNext ? lastPageParam + limit : undefined,
       staleTime: QUERY_STALE_TIME.SHORT,
     }),
+  /** 드롭다운 미리보기: 첫 5건 일반 쿼리(키 `search(q, 5)`). 무한 쿼리(`search(q, 20)`)와 키를 나눈다. */
+  searchPreview: (q: string) => {
+    const trimmed = q.trim();
+    return queryOptions({
+      queryKey: queryKeys.club.search(trimmed, SEARCH_PREVIEW_SIZE),
+      queryFn: ({ signal }): Promise<SliceResponse<Club>> =>
+        clubApi
+          .search(trimmed, 0, SEARCH_PREVIEW_SIZE, { signal })
+          .then((r) => ({ ...r, content: r.content.map(toClub) })),
+      staleTime: QUERY_STALE_TIME.SHORT,
+    });
+  },
 };
 
 export function useClub(tag: string, options?: { initialData?: Club }) {

@@ -3,6 +3,7 @@ import {
   playerSeasonRoleStats,
   playerSeasonStats,
   statisticsApi,
+  type BrawlerResultParams,
   type EnemyResultParams,
   type ItemOwnershipParams,
   type PairResultParams,
@@ -51,8 +52,12 @@ export const statisticsQueries = {
       queryFn: ({ signal }) => statisticsApi.patches({ signal }).then((r) => r.content.map(toStatsPatch)),
       staleTime: QUERY_STALE_TIME.SHORT,
     }),
-  brawlerResult: (eventId: number, filter: StatsFilter) => {
-    const params = { eventId, tierRange: filter.tier, patchDate: filter.patchDate };
+  /** 1인 통계. eventId 가 null 이면 전체 이벤트(키 · 요청에 eventId 를 넣지 않는다). */
+  brawlerResult: (eventId: number | null, filter: StatsFilter) => {
+    const params: BrawlerResultParams =
+      eventId === null
+        ? { tierRange: filter.tier, patchDate: filter.patchDate }
+        : { eventId, tierRange: filter.tier, patchDate: filter.patchDate };
     return queryOptions({
       queryKey: queryKeys.statistics.brawlerResult(params),
       queryFn: ({ signal }) => statisticsApi.brawlerResult(params, { signal }).then(toBrawlerResultStatistics),

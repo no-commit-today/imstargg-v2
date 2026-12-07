@@ -1,0 +1,392 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { server } from "../../../tests/setup/msw";
+import { renderWithRouter } from "../../../tests/setup/nextRouter";
+import { RECENTS_KEY } from "@/web/recentSearchStorage";
+import { HeaderSearchField, SearchPageSlot } from "./HeaderSearchField";
+
+// 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY]).
+const player = (name: string, tag: string, trophies = 1000) => ({
+  tag,
+  name,
+  nameColor: null,
+  iconId: 28000000,
+  iconImageUrl: null,
+  trophies,
+  highestTrophies: trophies,
+  expLevel: 100,
+  expPoints: 1,
+  qualifiedFromChampionshipChallenge: false,
+  victories3vs3: 0,
+  victoriesSolo: 0,
+  victoriesDuo: 0,
+  bestRoboRumbleTime: 0,
+  bestTimeAsBigBrawler: 0,
+  totalPrestigeLevel: 0,
+  club: null,
+});
+const club = (name: string, tag: string, members = 2) => ({
+  tag,
+  name,
+  description: "",
+  type: "OPEN",
+  badgeId: 8000000,
+  badgeImageUrl: null,
+  requiredTrophies: 0,
+  trophies: 812440,
+  members: Array.from({ length: members }, (_, i) => ({
+    tag: `#2PQ${i}`,
+    name: `멤버${i}`,
+    nameColor: null,
+    role: "MEMBER",
+    trophies: 1,
+    iconId: 1,
+  })),
+});
+const COLT = { id: 16000001, name: { ko: "콜트" }, rarity: "RARE", role: "DAMAGE_DEALER", portraitImageUrl: null, pinImageUrl: null };
+const gemMap = (id: number, ko: string) => ({
+  id,
+  mode: { id: 0, name: { ko: "젬 그랩" }, iconImageUrl: null, resultType: "RESULT" },
+  mapName: { ko },
+  brawlStarsMapName: null,
+  mapImageUrl: null,
+});
+
+type Reply = unknown[] | number;
+function api(r: { players?: Reply; clubs?: Reply; brawlers?: Reply; events?: Reply } = {}) {
+  const seen = { player: [] as URLSearchParams[], stats: [] as URLSearchParams[] };
+  const reply = (v: Reply | undefined, slice: boolean) =>
+    typeof v === "number"
+      ? new HttpResponse(null, { status: v })
+      : HttpResponse.json(slice ? { content: v ?? [], hasNext: false } : { content: v ?? [] });
+  server.use(
+    http.get("*/v1/player/search", ({ request }) => {
+      seen.player.push(new URL(request.url).searchParams);
+      return reply(r.players, true);
+    }),
+    http.get("*/v1/club/search", () => reply(r.clubs, true)),
+    http.get("*/v1/brawler/search", () => reply(r.brawlers, false)),
+    http.get("*/v1/event/search", () => reply(r.events, false)),
+    http.get("*/v1/statistics/patches", () =>
+      HttpResponse.json({
+        content: [
+          { patchDate: "2026-11-11", lastBattleAt: "2026-12-05T23:50:26Z" },
+          { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T14:59:59Z" },
+        ],
+      }),
+    ),
+    http.get("*/v1/statistics/brawler/result", ({ request }) => {
+      seen.stats.push(new URL(request.url).searchParams);
+      return HttpResponse.json({
+        totalBattleCount: 1000,
+        items: [{ brawler: COLT, battleCount: 5000, pickRate: 0.1, winRate: 0.558, starPlayerRate: 0.2, tierScore: 90, tier: "S" }],
+      });
+    }),
+  );
+  return seen;
+}
+
+const field = () => screen.getByRole("searchbox", { name: "통합 검색" });
+const mobile = (matches: boolean) =>
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        matches,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }) as MediaQueryList,
+  );
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+describe("HeaderSearchField — 홈", () => {
+  it("1024 미만(matchMedia 참)이면 홈 칸 포커스에 /search 로 push 하고 드롭다운을 열지 않는다", async () => {
+    const user = userEvent.setup();
+    const media = mobile(true);
+    const { router } = renderWithRouter(<HeaderSearchField variant="home" />);
+    await user.click(field());
+    expect(media).toHaveBeenCalledWith("(max-width: 1023.98px)");
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith("/search");
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("데스크탑이면 그 자리에서 드롭다운이 열린다(입력 전: 최근 검색)", async () => {
+    const user = userEvent.setup();
+    mobile(false);
+    const { router } = renderWithRouter(<HeaderSearchField variant="home" />);
+    await user.click(field());
+    const region = await screen.findByRole("region", { name: "통합 검색" });
+    expect(region).toHaveClass("isg-searchdrop", "isg-float");
+    expect(within(region).getByRole("heading", { level: 2, name: "최근 검색" })).toBeInTheDocument();
+    expect(within(region).getByText("최근 검색이 없어요")).toHaveClass("isg-searchdrop__empty");
+    expect(within(region).queryByRole("button", { name: "모두 지우기" })).toBeNull();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("form[role=search] 안의 [검색] 제출은 /search?q= 로 간다", async () => {
+    const user = userEvent.setup();
+    api();
+    const { router } = renderWithRouter(<HeaderSearchField variant="home" />);
+    await user.type(field(), "콜트");
+    await user.click(screen.getByRole("button", { name: "검색" }));
+    expect(screen.getByRole("search")).toContainElement(field());
+    expect(router.push).toHaveBeenCalledWith("/search?q=%EC%BD%9C%ED%8A%B8");
+
+    await user.type(field(), "러버{Enter}");
+    expect(router.push).toHaveBeenLastCalledWith("/search?q=%EC%BD%9C%ED%8A%B8%EB%9F%AC%EB%B2%84");
+    expect(router.push).toHaveBeenCalledTimes(2);
+  });
+
+  it("1024 미만에서 빈 칸 제출도 /search 로 간다", async () => {
+    const user = userEvent.setup();
+    mobile(true);
+    const { router } = renderWithRouter(<HeaderSearchField variant="home" />);
+    await user.click(screen.getByRole("button", { name: "검색" }));
+    expect(router.push).toHaveBeenCalledWith("/search");
+  });
+});
+
+describe("HeaderSearchField — 헤더", () => {
+  it("/search 에서는 q 를 입력 칸에 채운다", () => {
+    renderWithRouter(<HeaderSearchField variant="header" />, { pathname: "/search", search: "?q=콜트" });
+    expect(field()).toHaveValue("콜트");
+    expect(field()).toHaveAttribute("aria-keyshortcuts", "/");
+    expect(field().parentElement).toHaveClass("isg-search--onheader", "isg-header__search");
+  });
+
+  it("다른 주소의 q(브롤러 이름 거르기)는 채우지 않는다", () => {
+    renderWithRouter(<HeaderSearchField variant="header" />, { pathname: "/brawlers", search: "?q=콜트" });
+    expect(field()).toHaveValue("");
+  });
+
+  it("입력하면 묶음 넷(플레이어 · 클럽 · 브롤러 · 이벤트)을 5건씩 보이고, 이름이 꼭 맞는 플레이어가 맨 앞, 브롤러 행에 티어 · 승률", async () => {
+    const user = userEvent.setup();
+    const seen = api({
+      players: [player("콜트러버", "#2YQ8LCU9", 28412), player("콜트", "#Y2R8QPL9C", 27360)],
+      clubs: [club("콜트 연구회", "#2PQ9L8YV", 27)],
+      brawlers: [COLT],
+      events: Array.from({ length: 7 }, (_, i) => gemMap(15000000 + i, `콜트 맵 ${i}`)),
+    });
+    renderWithRouter(<HeaderSearchField variant="header" />, { pathname: "/brawlers" });
+    await user.type(field(), "콜트");
+
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    const heads = await within(region).findAllByRole("heading", { level: 2 });
+    expect(heads.map((h) => h.textContent)).toEqual(["플레이어2명", "클럽1개", "브롤러1개", "이벤트7개"]);
+
+    const groups = region.querySelectorAll("section.isg-searchdrop__group");
+    const playerRows = within(groups[0] as HTMLElement).getAllByRole("link");
+    expect(playerRows.map((a) => a.querySelector(".isg-searchdrop__title")!.textContent)).toEqual(["콜트", "콜트러버"]);
+    expect(playerRows[0]).toHaveAttribute("href", "/players/%23Y2R8QPL9C");
+    expect(playerRows[0].querySelector(".isg-searchdrop__title mark")).toHaveTextContent("콜트");
+    expect(playerRows[0].querySelector(".isg-searchdrop__sub")).toHaveTextContent("#Y2R8QPL9C");
+    expect(playerRows[0].querySelector(".isg-searchdrop__end")).toHaveTextContent("27,360");
+    expect(playerRows[0].querySelector(".isg-avatar--neutral")).toHaveAttribute("aria-hidden", "true");
+
+    const clubRow = within(groups[1] as HTMLElement).getByRole("link");
+    expect(clubRow).toHaveAttribute("href", "/clubs/%232PQ9L8YV");
+    expect(clubRow.querySelector(".isg-searchdrop__sub")).toHaveTextContent("#2PQ9L8YV · 멤버 27/30");
+    expect(clubRow.querySelector(".isg-searchdrop__end")).toHaveTextContent("812,440");
+
+    const brawlerRow = within(groups[2] as HTMLElement).getByRole("link");
+    expect(brawlerRow).toHaveAttribute("href", "/brawlers/16000001");
+    expect(brawlerRow.querySelector(".isg-searchdrop__sub")).toHaveTextContent("대미지 딜러");
+    expect(await within(brawlerRow).findByRole("img", { name: "티어 S" })).toHaveClass("isg-tier--sm");
+    expect(brawlerRow.querySelector(".isg-searchdrop__end")).toHaveTextContent("55.8%");
+    expect(brawlerRow.querySelector(".isg-avatar")).toHaveAttribute("data-rarity", "rare");
+
+    const eventRows = within(groups[3] as HTMLElement).getAllByRole("link");
+    expect(eventRows).toHaveLength(5);
+    expect(eventRows[0]).toHaveAttribute("href", "/events/15000000");
+    expect(eventRows[0].querySelector(".isg-searchdrop__sub")).toHaveTextContent("젬 그랩");
+    expect(eventRows[0].querySelector(".isg-mode.isg-mode--tile")).toHaveAttribute("aria-hidden", "true");
+
+    // 미리보기는 5건, 통계는 트로피 1,000+ · 최신 패치 · 전체 이벤트
+    expect(seen.player.at(-1)!.get("limit")).toBe("5");
+    expect(seen.stats).toHaveLength(1);
+    expect(seen.stats[0].get("tierRange")).toBe("TROPHY_1000_PLUS");
+    expect(seen.stats[0].get("patchDate")).toBe("2026-11-11");
+    expect(seen.stats[0].has("eventId")).toBe(false);
+  });
+
+  it("결과가 없는 묶음은 빈 문구, 실패한 묶음은 그 묶음만 오류 문구", async () => {
+    const user = userEvent.setup();
+    api({ players: 500, clubs: [club("콜트 연구회", "#2PQ9L8YV")] });
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트");
+
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    expect(await within(region).findByText("플레이어를 불러오지 못했어요")).toHaveClass("isg-searchdrop__empty");
+    expect(within(region).getByRole("link", { name: /콜트 연구회/ })).toHaveAttribute("href", "/clubs/%232PQ9L8YV");
+    expect(within(region).getByText("'콜트'가 들어간 브롤러가 없어요")).toBeInTheDocument();
+    expect(within(region).getByText("'콜트'가 들어간 이벤트가 없어요")).toBeInTheDocument();
+  });
+
+  it("#태그는 플레이어 · 클럽만, 없는 쪽은 '불러오기' 줄(그 종류 상세로)", async () => {
+    const user = userEvent.setup();
+    api({ players: [], clubs: [club("콜트 연구회", "#2PQ9L8YV", 27)] });
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "#2pq9l8yv");
+
+    const region = await screen.findByRole("region", { name: "#2pq9l8yv 검색 결과" });
+    const load = await within(region).findByRole("link", { name: /불러오기/ });
+    expect(load).toHaveAttribute("href", "/players/%232PQ9L8YV");
+    expect(load.querySelector(".isg-searchdrop__title")).toHaveTextContent("#2PQ9L8YV");
+    expect(load.querySelector(".isg-searchdrop__go")).toHaveTextContent("불러오기");
+    // 클럽 행의 아래 줄 태그를 mark 로
+    const clubRow = within(region).getByRole("link", { name: /콜트 연구회/ });
+    expect(clubRow.querySelector(".isg-searchdrop__sub mark")).toHaveTextContent("#2PQ9L8YV");
+    expect(within(region).queryByRole("heading", { name: /브롤러/ })).toBeNull();
+    expect(within(region).queryByRole("heading", { name: /이벤트/ })).toBeNull();
+  });
+
+  it("Esc 로 닫은 뒤 바로 다시 열면(디바운스 안) 결과가 그대로 다시 보인다", async () => {
+    const user = userEvent.setup();
+    api({ brawlers: [COLT] });
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트");
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    await within(region).findByRole("link", { name: /콜트/ });
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
+    await user.keyboard("{ArrowDown}");
+    const again = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    expect(within(again).getByRole("link", { name: /콜트/ })).toHaveAttribute("href", "/brawlers/16000001");
+  });
+
+  it("주소의 q 로 채운 칸은 포커스 전에는 미리보기를 부르지 않는다", async () => {
+    const seen = api();
+    renderWithRouter(<HeaderSearchField variant="header" />, { pathname: "/search", search: "?q=콜트" });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(seen.player).toHaveLength(0);
+  });
+
+  it("고른 줄 없이 Enter 는 /search?q= 로 간다", async () => {
+    const user = userEvent.setup();
+    api();
+    const { router } = renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트{Enter}");
+    expect(router.push).toHaveBeenCalledWith("/search?q=%EC%BD%9C%ED%8A%B8");
+  });
+
+  it("↓ · Enter 로 줄을 고르면 그 주소로 가고 최근 검색에 더하고 목록을 닫는다", async () => {
+    const user = userEvent.setup();
+    api({ brawlers: [COLT] });
+    const { router } = renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트");
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    await within(region).findByRole("link", { name: /콜트/ });
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(router.push).toHaveBeenCalledWith("/brawlers/16000001");
+    const stored = JSON.parse(localStorage.getItem(RECENTS_KEY)!);
+    expect(stored).toEqual([
+      expect.objectContaining({ kind: "brawler", key: "16000001", name: "콜트", sub: "대미지 딜러" }),
+    ]);
+    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
+  });
+
+  it("입력 전에는 최근 검색: 줄마다 지우기, 머리의 모두 지우기", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(
+      RECENTS_KEY,
+      JSON.stringify([
+        { kind: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: null, sub: "#88J8Q9RPV", addedAt: 2 },
+        { kind: "event", key: "15000007", name: "뜨거운 감자", imageUrl: null, sub: "하이스트", addedAt: 1 },
+      ]),
+    );
+    server.use(
+      http.get("*/v1/players/:tag", () => new HttpResponse(null, { status: 500 })),
+      http.get("*/v1/events/:id", () => new HttpResponse(null, { status: 500 })),
+    );
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.click(field());
+
+    const region = await screen.findByRole("region", { name: "통합 검색" });
+    const rows = within(region).getAllByRole("link");
+    expect(rows.map((r) => r.getAttribute("href"))).toEqual(["/players/%2388J8Q9RPV", "/events/15000007"]);
+    expect(rows[1].querySelector(".isg-searchdrop__sub")).toHaveTextContent("하이스트");
+
+    await user.click(within(region).getByRole("button", { name: "HelloWorld 지우기" }));
+    expect(within(region).getAllByRole("link")).toHaveLength(1);
+    await user.click(within(region).getByRole("button", { name: "모두 지우기" }));
+    expect(within(region).getByText("최근 검색이 없어요")).toBeInTheDocument();
+    expect(localStorage.getItem(RECENTS_KEY)).toBeNull();
+  });
+
+  it("'/' 키로 칸에 포커스가 간다(다른 입력 칸 안의 '/' 는 가로채지 않는다)", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(
+      <>
+        <input aria-label="다른 칸" />
+        <HeaderSearchField variant="header" />
+      </>,
+    );
+    await user.click(screen.getByRole("textbox", { name: "다른 칸" }));
+    await user.keyboard("/");
+    expect(screen.getByRole("textbox", { name: "다른 칸" })).toHaveValue("/");
+    expect(field()).not.toHaveFocus();
+
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard("/");
+    expect(field()).toHaveFocus();
+    expect(field()).toHaveValue("");
+  });
+});
+
+describe("HeaderSearchField — 검색 화면(page)", () => {
+  it("입력 전 최근 검색 목록을 헤더 밖 SearchPageSlot 에 문서 흐름(isg-searchdrop--page)으로 깐다", async () => {
+    renderWithRouter(
+      <>
+        <header data-testid="header">
+          <HeaderSearchField variant="page" />
+        </header>
+        <main data-testid="main">
+          <SearchPageSlot />
+        </main>
+      </>,
+      { pathname: "/search" },
+    );
+    expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
+    expect(field()).toHaveFocus();
+    const region = await screen.findByRole("region", { name: "통합 검색" });
+    expect(region).toHaveClass("isg-searchdrop--page");
+    expect(screen.getByTestId("main")).toContainElement(region);
+    expect(screen.getByTestId("header")).not.toContainElement(region);
+    expect(field()).toHaveAttribute("aria-controls", region.id);
+  });
+
+  it("주소의 q 와 같은 검색어면 목록을 숨기고(서버 결과를 보인다), 다른 검색어를 치면 미리보기를 깐다", async () => {
+    const user = userEvent.setup();
+    api({ brawlers: [COLT] });
+    renderWithRouter(
+      <>
+        <HeaderSearchField variant="page" />
+        <SearchPageSlot />
+      </>,
+      { pathname: "/search", search: "?q=쉘리" },
+    );
+    expect(field()).toHaveValue("쉘리");
+    expect(field()).not.toHaveFocus();
+    expect(screen.queryByRole("region")).toBeNull();
+
+    await user.clear(field());
+    await user.type(field(), "콜트");
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    expect(region).toHaveClass("isg-searchdrop--page");
+    expect(await within(region).findByRole("link", { name: /콜트/ })).toHaveAttribute("href", "/brawlers/16000001");
+  });
+});

@@ -257,6 +257,29 @@ describe("SearchDropdown — 키보드(입력에 포커스를 둔 채)", () => {
     expect(input()).toHaveValue("콜트");
   });
 
+  it("부모가 open=false 로 바로 닫으면 가리킨 줄을 잊는다(다시 열어도 가리킴 없음, ↓ 는 첫 줄부터)", async () => {
+    const user = userEvent.setup();
+    function Controlled({ open }: { open: boolean }) {
+      const nav = useSearchDropdown({ groups: RESULTS, open, onOpenChange: () => {}, onNavigate: () => {} });
+      return (
+        <>
+          <SearchField {...nav.inputProps} value="콜트" onValueChange={() => {}} label="통합 검색" placeholder="#태그" />
+          <SearchDropdown {...nav.dropdownProps} variant="page" label="콜트 검색 결과" />
+        </>
+      );
+    }
+    const { rerender } = render(<Controlled open />);
+    await user.click(input());
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    expect(rows()[1]).toHaveAttribute("data-active");
+
+    rerender(<Controlled open={false} />);
+    rerender(<Controlled open />);
+    expect(rows().some((r) => r.hasAttribute("data-active"))).toBe(false);
+    await user.keyboard("{ArrowDown}");
+    expect(rows()[0]).toHaveAttribute("data-active");
+  });
+
   it("닫힌 채 ↓ 는 연다", async () => {
     const user = userEvent.setup();
     render(<Harness initialOpen={false} />);

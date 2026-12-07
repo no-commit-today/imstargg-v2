@@ -73,6 +73,12 @@ export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSe
   const id = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  // 부모가 open 을 바로 false 로 바꿔 닫아도(줄을 고른 뒤 이동 등) 가리킨 줄을 잊는다.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (!open) setActiveKey(null);
+  }
 
   const flat = flatten(groups);
   // 닫혔거나 결과가 바뀌어 가리킨 줄이 없어지면 가리킴도 없다.

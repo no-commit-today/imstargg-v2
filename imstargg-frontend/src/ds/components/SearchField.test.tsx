@@ -115,6 +115,28 @@ describe("SearchField — 제출", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
+  it("Chrome 한글 IME 순서(한 번 누른 Enter 가 조합 중 keydown → 조합 끝난 keydown 둘로 온다)는 한 번만 제출한다", () => {
+    const onSubmit = vi.fn();
+    render(<Harness initial="콜트" onSubmit={onSubmit} />);
+    const input = screen.getByRole("searchbox");
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.compositionEnd(input);
+    fireEvent.keyDown(input, { key: "Enter", isComposing: false });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith("콜트");
+  });
+
+  it("옛 Safari 순서(compositionend 뒤 조합 아닌 keydown 하나)도 조합을 마친 글자로 한 번 제출한다", () => {
+    const onSubmit = vi.fn();
+    render(<Harness initial="콜트" onSubmit={onSubmit} />);
+    const input = screen.getByRole("searchbox");
+    fireEvent.compositionStart(input);
+    fireEvent.compositionEnd(input);
+    fireEvent.keyDown(input, { key: "Enter", isComposing: false });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith("콜트");
+  });
+
   it("부르는 쪽 onKeyDown 이 먼저 받고, 기본 동작을 막으면(드롭다운의 Enter) 제출하지 않는다", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();

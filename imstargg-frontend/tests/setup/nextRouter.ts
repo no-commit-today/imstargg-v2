@@ -1,7 +1,7 @@
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { vi } from "vitest";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { renderWithProviders } from "./renderWithProviders";
 
 /**
@@ -29,17 +29,27 @@ export function fakeRouter(): FakeRouter {
   } as unknown as FakeRouter;
 }
 
-export function RouterProvider(props: { router: FakeRouter; pathname?: string; children?: ReactNode }) {
+/** `search` 는 주소의 쿼리("?q=콜트" 또는 "q=콜트"). `useSearchParams` 가 읽는다. 없으면 빈 쿼리. */
+export function RouterProvider(props: { router: FakeRouter; pathname?: string; search?: string; children?: ReactNode }) {
   return createElement(
     AppRouterContext.Provider,
     { value: props.router },
-    createElement(PathnameContext.Provider, { value: props.pathname ?? "/" }, props.children),
+    createElement(
+      PathnameContext.Provider,
+      { value: props.pathname ?? "/" },
+      createElement(SearchParamsContext.Provider, { value: new URLSearchParams(props.search ?? "") }, props.children),
+    ),
   );
 }
 
 /** renderWithProviders(QueryClient) + 가짜 라우터. 돌려받는 `router` 의 push · refresh … 가 스파이다. */
-export function renderWithRouter(ui: ReactElement, opts: { pathname?: string; router?: FakeRouter } = {}) {
+export function renderWithRouter(
+  ui: ReactElement,
+  opts: { pathname?: string; search?: string; router?: FakeRouter } = {},
+) {
   const router = opts.router ?? fakeRouter();
-  const view = renderWithProviders(createElement(RouterProvider, { router, pathname: opts.pathname }, ui));
+  const view = renderWithProviders(
+    createElement(RouterProvider, { router, pathname: opts.pathname, search: opts.search }, ui),
+  );
   return { ...view, router };
 }
