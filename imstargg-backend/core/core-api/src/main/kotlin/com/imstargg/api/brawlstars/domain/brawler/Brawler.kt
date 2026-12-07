@@ -11,4 +11,5 @@ data class Brawler(
     val rarity: BrawlerRarity,
     val role: BrawlerRole,
     val portraitImageUrl: String?,
+    val pinImageUrl: String?,
 )
