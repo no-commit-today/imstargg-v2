@@ -32,6 +32,7 @@ const ISR_ROUTES = [
 ];
 
 const SEARCH_PARAMS_HOME = "src/features/search/HeaderSearchField.tsx";
+const WEB_THEME_EXCEPTION = { file: "src/web/providers/ThemeProvider.tsx", pkg: "next-themes" };
 const LIB_NEXT_EXCEPTION = { file: "src/lib/http/rethrow.ts", spec: "next/navigation" };
 
 /** 허용된 도메인 사이 방향. `enums` · `queryKeys` 는 누구나(의존으로 세지 않는다). */
@@ -122,8 +123,10 @@ const isBuiltin = (spec: string) =>
 const nextish = (spec: string) => spec === "next" || spec.startsWith("next/");
 
 /** 층별로 import 해도 되는 외부 패키지. */
-function externalAllowed(place: Place, spec: string): boolean {
+function externalAllowed(place: Place, spec: string, rel?: string): boolean {
   const pkg = pkgOf(spec);
+  // 테마 공급자 한 파일만 next-themes 를 감싼다(web 층의 UI 패키지 금지에서 뺀다).
+  if (rel === WEB_THEME_EXCEPTION.file && pkg === WEB_THEME_EXCEPTION.pkg) return true;
   switch (place.layer) {
     case "lib":
       // next 는 전용 규칙(libNext)이 예외 하나만 남긴다.
@@ -332,7 +335,7 @@ export function analyze(root: string, roots: string[]): Report {
     const from = placeOf(f.rel);
     for (const imp of f.imports) {
       if (imp.external) {
-        if (!externalAllowed(from, imp.spec))
+        if (!externalAllowed(from, imp.spec, f.rel))
           rep.layer.push(`${f.rel} → ${imp.spec}: ${from.layer} 층에서 쓸 수 없는 외부 패키지`);
         if (from.layer === "lib" && nextish(imp.spec) && !(f.rel === LIB_NEXT_EXCEPTION.file && imp.spec === LIB_NEXT_EXCEPTION.spec))
           rep.libNext.push(`${f.rel} → ${imp.spec}: lib 의 next import 는 ${LIB_NEXT_EXCEPTION.file} 의 ${LIB_NEXT_EXCEPTION.spec} 만`);

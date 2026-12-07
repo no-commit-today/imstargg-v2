@@ -91,7 +91,9 @@ export const boundaryBlocks = [
     allowPackages: ["next", "next/*"],
     extraPackages: ["next/image", "next/link", "next/headers", "next/server", "next/og", "next/script", "next/font/*", "@next/*"],
   }),
-  restrict("web"),
+  // web: UI 패키지는 금지, 테마 공급자 한 파일만 next-themes 를 감싼다.
+  restrict("web", { ignores: ["**/*.test.{ts,tsx}", "src/web/providers/ThemeProvider.tsx"] }),
+  restrict("web", { files: ["src/web/providers/ThemeProvider.tsx"], allowPackages: ["next-themes"] }),
   restrict("ds"),
   // domains: react · react-query 는 queries.ts 만.
   restrict("domains", {

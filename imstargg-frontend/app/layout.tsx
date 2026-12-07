@@ -8,7 +8,8 @@ import { QueryProvider } from "@/web/providers/QueryProvider";
 import { env } from "@/lib/env";
 import { buildMetadata } from "@/web/seo";
 import { GoogleAnalyticsScript } from "@/web/analytics/GoogleAnalyticsScript";
-import { bricolage, jetbrainsMono, koBrawl, lilitaOne, pretendard } from "./fonts";
+import { ThemeProvider } from "@/web/providers/ThemeProvider";
+import { koBrawl, pretendard } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -27,19 +28,22 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${koBrawl.variable} ${lilitaOne.variable} ${pretendard.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}
+      className={`${koBrawl.variable} ${pretendard.variable}`}
+      suppressHydrationWarning
     >
       <body>
         <GoogleAnalyticsScript />
-        <QueryProvider>
-          <div className="app">
-            <TopNav />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-            <Toaster richColors position="top-center" />
-            <FeedbackDialogMount />
-          </div>
-        </QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            <div className="app">
+              <TopNav />
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
+              <Toaster richColors position="top-center" />
+              <FeedbackDialogMount />
+            </div>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

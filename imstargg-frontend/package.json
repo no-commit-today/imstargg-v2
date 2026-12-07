@@ -16,6 +16,7 @@
     "start:fixture": "node scripts/with-mock-api.mjs next start -p 3100",
     "test:e2e": "playwright test",
     "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
+    "ds:sync": "node scripts/sync-ds.mjs",
     "knip": "knip"
   },
   "dependencies": {
