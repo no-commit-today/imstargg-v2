@@ -50,14 +50,15 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: Brawler
     <DataTable spread busy={busy} aria-label="브롤러 티어 표">
       <thead>
         <tr>
-          {/*
-            보드의 남는 폭을 갖던 '상대하기 어려운 브롤러' 열(폭 클래스 없음)을 그리지 않아, 고정 표 배치가 남는 폭을
-            유일한 px 열인 순위(44px)에 몰아 준다(1440 에서 481px). 순위도 %로 두어 모든 열이 비율대로 펴지게 한다(spread 의 '균등 %').
-          */}
-          <th className="isg-col-rank isg-col-desktop lg:w-[4%]" scope="col">
+          <th className="isg-col-rank isg-col-desktop" scope="col">
             순위
           </th>
-          <th className="isg-col-name" scope="col">
+          {/*
+            보드의 남는 폭을 갖던 '상대하기 어려운 브롤러' 열(폭 클래스 없음)을 그리지 않는다. 그대로 두면 고정 표 배치가
+            남는 폭을 유일한 px 열인 순위(44px)에 몰아 준다(1440 에서 481px). 숫자 열은 보드 폭 그대로 오른쪽에 모으고,
+            빈 폭은 이름 열이 갖는다(관문 결정 2026-12-08).
+          */}
+          <th className="isg-col-name lg:w-auto" scope="col">
             브롤러
           </th>
           <SortHeader className="isg-col-tier" sortKey="tier" sort={sort} onSort={sortBy}>

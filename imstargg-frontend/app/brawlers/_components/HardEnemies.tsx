@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Skeleton, TablePins } from "@/ds/components";
 import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { hardestEnemies } from "../_lib/brawlerRows";
@@ -8,12 +8,10 @@ import { hardestEnemies } from "../_lib/brawlerRows";
 /**
  * 모바일 펼친 행의 '상대하기 어려운 브롤러'(핀 + 이름 셋). 펼친 행이 처음 그려질 때 마운트되어 상대 통계를 한 번 받고,
  * 접어도 남아 있어 다시 펼칠 때 다시 받지 않는다(ExpandableRow). 같은 티어 · 패치 키다.
+ * 조건이 바뀌면 앞 조건의 상대를 남기지 않는다(keepPreviousData 없음): 새 값이 올 때까지 받는 중 덩어리를 보인다.
  */
 export function HardEnemies({ brawlerId, filter }: { brawlerId: number; filter: StatsFilter }) {
-  const query = useQuery({
-    ...statisticsQueries.enemyResult(brawlerId, filter),
-    placeholderData: keepPreviousData,
-  });
+  const query = useQuery(statisticsQueries.enemyResult(brawlerId, filter));
 
   if (query.isError) return <span className="isg-table__empty">통계를 불러오지 못했어요</span>;
   if (!query.data)

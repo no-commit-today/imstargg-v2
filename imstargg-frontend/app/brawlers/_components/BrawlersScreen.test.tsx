@@ -276,6 +276,38 @@ describe("BrawlersScreen", () => {
     expect(enemyCalls).toHaveLength(1);
   });
 
+  it("펼친 행은 조건을 바꾸면 앞 조건의 상대를 두지 않고 새 조건 값이 올 때까지 받는 중이다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000 } });
+    const item = (e: BrawlerResponse) => ({ brawler: COLT, enemyBrawler: e, battleCount: 800, pickRate: 0.01, winRate: 0.4 });
+    server.use(
+      http.get("*/v1/statistics/brawler/enemy/result", async ({ request }) => {
+        const tier = new URL(request.url).searchParams.get("tierRange");
+        if (tier === "TROPHY_2000_PLUS") {
+          await delay(300);
+          return HttpResponse.json({ content: [item(PAM), item(BIBI), item(FRANK)] });
+        }
+        return HttpResponse.json({ content: [item(BULL), item(FRANK), item(BIBI)] });
+      }),
+    );
+    renderScreen();
+
+    const toggle = screen.getByRole("button", { name: "콜트 더 보기" });
+    await user.click(toggle);
+    const detail = () => document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    const pins = () => within(detail()).queryAllByRole("link").map((a) => a.textContent);
+    await waitFor(() => expect(pins()).toEqual(["불", "프랭크", "비비"]));
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    // 표는 새 행으로 바뀌고(콜트 행은 남는다), 펼친 행의 상대는 새 조건 응답 전까지 비어 있다
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+    expect(pins()).toEqual([]);
+    expect(detail().querySelector('[aria-busy="true"]')).not.toBeNull();
+
+    await waitFor(() => expect(pins()).toEqual(["팸", "비비", "프랭크"]));
+    expect(detail().querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
   it("상대가 없으면 펼친 행에 '데이터가 부족해요'", async () => {
     const user = userEvent.setup();
     useStatsApi({});
