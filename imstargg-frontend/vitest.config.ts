@@ -15,8 +15,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup/vitest.setup.ts"],
     css: false,
-    include: ["tests/**/*.test.{ts,tsx}"],
-    exclude: ["tests/e2e/**"],
+    include: ["src/**/*.test.{ts,tsx}", "app/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    exclude: ["tests/e2e/**", "tests/e2e-prod/**", "node_modules/**"],
     env: {
       NEXT_PUBLIC_API_BASE_URL: "https://core-api.test",
       NEXT_PUBLIC_SITE_URL: "https://imstargg.test",

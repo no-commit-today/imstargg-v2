@@ -1,0 +1,151 @@
+{
+ "startBattleDate": "2026-11-15",
+ "endBattleDate": "2026-12-07",
+ "totalBattleCount": 223,
+ "items": [
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "totalBattleCount": 30,
+   "victoryCount": 14,
+   "defeatCount": 15,
+   "drawCount": 1,
+   "winRate": 0.4666666666666667
+  },
+  {
+   "brawler": {
+    "id": 16000001,
+    "name": {
+     "en": "COLT",
+     "ko": "콜트"
+    },
+    "rarity": "RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+   },
+   "totalBattleCount": 24,
+   "victoryCount": 19,
+   "defeatCount": 3,
+   "drawCount": 2,
+   "winRate": 0.7916666666666666
+  },
+  {
+   "brawler": {
+    "id": 16000002,
+    "name": {
+     "en": "BULL",
+     "ko": "불"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+   },
+   "totalBattleCount": 38,
+   "victoryCount": 14,
+   "defeatCount": 23,
+   "drawCount": 1,
+   "winRate": 0.3684210526315789
+  },
+  {
+   "brawler": {
+    "id": 16000003,
+    "name": {
+     "en": "BROCK",
+     "ko": "브록"
+    },
+    "rarity": "RARE",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+   },
+   "totalBattleCount": 30,
+   "victoryCount": 11,
+   "defeatCount": 18,
+   "drawCount": 1,
+   "winRate": 0.36666666666666664
+  },
+  {
+   "brawler": {
+    "id": 16000010,
+    "name": {
+     "en": "EL PRIMO",
+     "ko": "엘 프리모"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+   },
+   "totalBattleCount": 15,
+   "victoryCount": 6,
+   "defeatCount": 9,
+   "drawCount": 0,
+   "winRate": 0.4
+  },
+  {
+   "brawler": {
+    "id": 16000011,
+    "name": {
+     "en": "MORTIS",
+     "ko": "모티스"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+   },
+   "totalBattleCount": 56,
+   "victoryCount": 24,
+   "defeatCount": 31,
+   "drawCount": 1,
+   "winRate": 0.42857142857142855
+  },
+  {
+   "brawler": {
+    "id": 16000015,
+    "name": {
+     "en": "PIPER",
+     "ko": "파이퍼"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+   },
+   "totalBattleCount": 10,
+   "victoryCount": 8,
+   "defeatCount": 2,
+   "drawCount": 0,
+   "winRate": 0.8
+  },
+  {
+   "brawler": {
+    "id": 16000016,
+    "name": {
+     "en": "PAM",
+     "ko": "팸"
+    },
+    "rarity": "EPIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+   },
+   "totalBattleCount": 20,
+   "victoryCount": 13,
+   "defeatCount": 5,
+   "drawCount": 2,
+   "winRate": 0.65
+  }
+ ]
+}

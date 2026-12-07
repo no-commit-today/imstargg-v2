@@ -1,0 +1,1976 @@
+{
+ "content": [
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "power": 9,
+   "rank": 23,
+   "trophies": 809,
+   "highestTrophies": 954,
+   "prestigeLevel": 2,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000255,
+      "name": {
+       "en": "FAST FORWARD",
+       "ko": "빨리 감기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000255.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000255.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000288,
+      "name": {
+       "en": "CLAY PIGEONS",
+       "ko": "집중 사격"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000288.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000288.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000076,
+      "name": {
+       "en": "SHELL SHOCK",
+       "ko": "쉘 쇼크"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000076.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000076.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000135,
+      "name": {
+       "en": "BAND-AID",
+       "ko": "밴드에이드"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000135.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000135.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000613,
+     "name": {
+      "en": "DOUBLE BARREL",
+      "ko": "더블 배럴"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000613.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000613.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000000.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000000.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000000.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000001,
+    "name": {
+     "en": "COLT",
+     "ko": "콜트"
+    },
+    "rarity": "RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+   },
+   "power": 10,
+   "rank": 16,
+   "trophies": 540,
+   "highestTrophies": 655,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000273,
+      "name": {
+       "en": "SPEEDLOADER",
+       "ko": "쾌속 장전기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000273.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000273.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000319,
+      "name": {
+       "en": "SILVER BULLET",
+       "ko": "실버 불렛"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000319.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000319.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000077,
+      "name": {
+       "en": "SLICK BOOTS",
+       "ko": "스피드 부츠"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000077.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000077.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000138,
+      "name": {
+       "en": "MAGNUM SPECIAL",
+       "ko": "매그넘 스페셜"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000138.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000138.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000614,
+     "name": {
+      "en": "DUAL WIELDING",
+      "ko": "쌍권총"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000614.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000614.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000001.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000001.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000001.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000002,
+    "name": {
+     "en": "BULL",
+     "ko": "불"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+   },
+   "power": 10,
+   "rank": 22,
+   "trophies": 1246,
+   "highestTrophies": 1345,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000272,
+      "name": {
+       "ko": "육즙 가득 미사일",
+       "en": "T-BONE MISSILE"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000272.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000272.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000310,
+      "name": {
+       "en": "STOMPER",
+       "ko": "발 구르기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000310.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000310.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000078,
+      "name": {
+       "en": "BERSERKER",
+       "ko": "버서커"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000078.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000078.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000137,
+      "name": {
+       "ko": "터프가이",
+       "en": "TOUGH GUY"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000137.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000137.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000616,
+     "name": {
+      "en": "JAWS OF STEEL",
+      "ko": "강철 턱"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000616.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000616.webp"
+    },
+    "owned": false
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000002.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000002.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000002.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000003,
+    "name": {
+     "en": "BROCK",
+     "ko": "브록"
+    },
+    "rarity": "RARE",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+   },
+   "power": 10,
+   "rank": 17,
+   "trophies": 1286,
+   "highestTrophies": 1410,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000245,
+      "name": {
+       "en": "ROCKET LACES",
+       "ko": "로켓 스니커즈"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000245.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000245.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000316,
+      "name": {
+       "en": "ROCKET FUEL",
+       "ko": "로켓 연료"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000316.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000316.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000002,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "DAMAGE",
+       "ko": "피해"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000002.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000079,
+      "name": {
+       "en": "MORE ROCKETS!",
+       "ko": "로켓 샤워!"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000079.png",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000079.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000150,
+      "name": {
+       "en": "ROCKET NO. 4",
+       "ko": "로켓 4호기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000150.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000150.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000688,
+     "name": {
+      "en": "ROCKET BARRAGE",
+      "ko": "로켓 포격"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000688.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000688.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000003.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000003.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000003.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000010,
+    "name": {
+     "en": "EL PRIMO",
+     "ko": "엘 프리모"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+   },
+   "power": 11,
+   "rank": 16,
+   "trophies": 901,
+   "highestTrophies": 1093,
+   "prestigeLevel": 1,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000264,
+      "name": {
+       "en": "SUPLEX SUPPLEMENT",
+       "ko": "보충제 수플렉스"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000264.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000264.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000292,
+      "name": {
+       "en": "ASTEROID BELT",
+       "ko": "유성우 벨트"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000292.png",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000292.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000086,
+      "name": {
+       "en": "EL FUEGO",
+       "ko": "엘 푸에고"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000086.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000086.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000140,
+      "name": {
+       "en": "METEOR RUSH",
+       "ko": "유성 러시"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000140.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000140.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000679,
+     "name": {
+      "en": "GRAVITY LEAP",
+      "ko": "그래비티 드롭"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000679.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000679.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000010.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000010.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000010.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000011,
+    "name": {
+     "en": "MORTIS",
+     "ko": "모티스"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+   },
+   "power": 10,
+   "rank": 23,
+   "trophies": 846,
+   "highestTrophies": 919,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000265,
+      "name": {
+       "en": "COMBO SPINNER",
+       "ko": "콤보 스피너"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000265.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000265.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000290,
+      "name": {
+       "ko": "밤의 제왕",
+       "en": "CREATURE OF THE NIGHT"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000290.png",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000290.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000087,
+      "name": {
+       "en": "CREEPY HARVEST",
+       "ko": "영혼 사냥"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000087.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000087.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000154,
+      "name": {
+       "en": "COILED SNAKE",
+       "ko": "전속력 돌진"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000154.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000154.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000819,
+     "name": {
+      "en": "BLOOD BOOMERANG",
+      "ko": "피의 부메랑"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000819.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000819.webp"
+    },
+    "owned": false
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000011.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000011.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000011.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000015,
+    "name": {
+     "en": "PIPER",
+     "ko": "파이퍼"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+   },
+   "power": 9,
+   "rank": 18,
+   "trophies": 689,
+   "highestTrophies": 763,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000268,
+      "name": {
+       "en": "AUTO AIMER",
+       "ko": "자동 조준기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000268.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000291,
+      "name": {
+       "en": "HOMEMADE RECIPE",
+       "ko": "가정용 레시피"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000291.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000091,
+      "name": {
+       "en": "AMBUSH",
+       "ko": "매복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000091.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000152,
+      "name": {
+       "en": "SNAPPY SNIPING",
+       "ko": "재빠른 저격"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000152.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000777,
+     "name": {
+      "en": "BOPPIN'",
+      "ko": "펑펑펑"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000777.webp"
+    },
+    "owned": true
+   },
+   "buffies": null
+  },
+  {
+   "brawler": {
+    "id": 16000016,
+    "name": {
+     "en": "PAM",
+     "ko": "팸"
+    },
+    "rarity": "EPIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+   },
+   "power": 9,
+   "rank": 29,
+   "trophies": 1093,
+   "highestTrophies": 1215,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000257,
+      "name": {
+       "en": "PULSE MODULATOR",
+       "ko": "파동 변조기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000257.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000404,
+      "name": {
+       "en": "SCRAPSUCKER",
+       "ko": "고철 처리기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000404.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000092,
+      "name": {
+       "en": "MAMA'S HUG",
+       "ko": "엄마의 포옹"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000092.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000139,
+      "name": {
+       "en": "MAMA'S SQUEEZE",
+       "ko": "엄마의 폭풍 압박"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000139.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000898,
+     "name": {
+      "en": "MAMA'S LOVE",
+      "ko": "엄마의 사랑"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000898.webp"
+    },
+    "owned": true
+   },
+   "buffies": null
+  },
+  {
+   "brawler": {
+    "id": 16000018,
+    "name": {
+     "en": "DARRYL",
+     "ko": "대릴"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+   },
+   "power": 10,
+   "rank": 26,
+   "trophies": 550,
+   "highestTrophies": 806,
+   "prestigeLevel": 2,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000260,
+      "name": {
+       "en": "RECOILING ROTATOR",
+       "ko": "나선형 회전기"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000260.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000313,
+      "name": {
+       "en": "TAR BARREL",
+       "ko": "타르 통"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000313.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000094,
+      "name": {
+       "en": "STEEL HOOPS",
+       "ko": "강철 후프"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000094.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000157,
+      "name": {
+       "en": "ROLLING RELOAD",
+       "ko": "롤링 리로드"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000157.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000859,
+     "name": {
+      "en": "BARREL O' BULLETS",
+      "ko": "배럴 탄환"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000859.webp"
+    },
+    "owned": false
+   },
+   "buffies": null
+  },
+  {
+   "brawler": {
+    "id": 16000020,
+    "name": {
+     "en": "FRANK",
+     "ko": "프랭크"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+   },
+   "power": 11,
+   "rank": 26,
+   "trophies": 1351,
+   "highestTrophies": 1493,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000261,
+      "name": {
+       "en": "ACTIVE NOISE CANCELING",
+       "ko": "노이즈 캔슬링 헤드폰"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000261.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000261.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000351,
+      "name": {
+       "en": "IRRESISTIBLE ATTRACTION",
+       "ko": "거부할 수 없는 이끌림"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000351.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000351.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000104,
+      "name": {
+       "en": "POWER GRAB",
+       "ko": "파워 그랩"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000104.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000104.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000153,
+      "name": {
+       "en": "SPONGE",
+       "ko": "스펀지"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000153.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000153.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000758,
+     "name": {
+      "en": "SEISMIC SMASH",
+      "ko": "지진 강타"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000758.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000758.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000020.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000020.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000020.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000030,
+    "name": {
+     "en": "EMZ",
+     "ko": "엠즈"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+   },
+   "power": 11,
+   "rank": 19,
+   "trophies": 831,
+   "highestTrophies": 868,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000274,
+      "name": {
+       "en": "FRIENDZONER",
+       "ko": "지독한 향수"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000274.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000274.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000459,
+      "name": {
+       "en": "ACID SPRAY",
+       "ko": "산성 스프레이"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000459.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000459.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000198,
+      "name": {
+       "en": "BAD KARMA",
+       "ko": "나쁜 냄새"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000198.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000198.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000199,
+      "name": {
+       "en": "HYPE",
+       "ko": "후원 감사"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000199.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000199.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000778,
+     "name": {
+      "en": "OVERHYPED HAZE",
+      "ko": "하이퍼 안개"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000778.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000778.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000030.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000030.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000030.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000035,
+    "name": {
+     "en": "GALE",
+     "ko": "게일"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+   },
+   "power": 10,
+   "rank": 32,
+   "trophies": 1258,
+   "highestTrophies": 1350,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000277,
+      "name": {
+       "ko": "바람벽",
+       "en": "NORTH WIND WALL"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000277.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000277.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000407,
+      "name": {
+       "en": "TWISTER",
+       "ko": "토네이도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000407.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000407.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000228,
+      "name": {
+       "en": "BLUSTERY BLOW",
+       "ko": "눈사태 주의"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000228.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000228.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000229,
+      "name": {
+       "en": "FREEZING SNOW",
+       "ko": "눈이 꽁꽁꽁"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000229.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000229.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000756,
+     "name": {
+      "en": "RAGING BLIZZARD",
+      "ko": "격렬한 눈보라"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000756.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000756.webp"
+    },
+    "owned": false
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000035.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000035.webp"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000035.webp"
+    }
+   }
+  },
+  {
+   "brawler": {
+    "id": 16000042,
+    "name": {
+     "en": "BYRON",
+     "ko": "바이런"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+   },
+   "power": 11,
+   "rank": 19,
+   "trophies": 1059,
+   "highestTrophies": 1226,
+   "prestigeLevel": 2,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000333,
+      "name": {
+       "en": "SHOT IN THE ARM",
+       "ko": "활력소"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000333.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000461,
+      "name": {
+       "en": "BOOSTER SHOTS",
+       "ko": "부스터 샷"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000461.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000331,
+      "name": {
+       "en": "MALAISE",
+       "ko": "부작용"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000331.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000332,
+      "name": {
+       "en": "INJECTION",
+       "ko": "관통 주사"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000332.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23001026,
+     "name": {
+      "en": "UNSTABLE CONCOCTION",
+      "ko": "혼란의 혼합물"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23001026.webp"
+    },
+    "owned": true
+   },
+   "buffies": null
+  },
+  {
+   "brawler": {
+    "id": 16000043,
+    "name": {
+     "en": "EDGAR",
+     "ko": "에드거"
+    },
+    "rarity": "EPIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+   },
+   "power": 9,
+   "rank": 27,
+   "trophies": 783,
+   "highestTrophies": 856,
+   "prestigeLevel": 0,
+   "gadgets": [
+    {
+     "item": {
+      "id": 23000340,
+      "name": {
+       "en": "LET'S FLY",
+       "ko": "플라이 하이"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000340.png",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000340.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000403,
+      "name": {
+       "en": "HARDCORE",
+       "ko": "하드코어"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gadget/23000403.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000403.webp"
+     },
+     "owned": true
+    }
+   ],
+   "gears": [
+    {
+     "item": {
+      "id": 62000000,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SPEED",
+       "ko": "속도"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000003,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "VISION",
+       "ko": "시야"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 62000001,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "HEALTH",
+       "ko": "회복"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+     },
+     "owned": false
+    },
+    {
+     "item": {
+      "id": 62000004,
+      "rarity": "SUPER_RARE",
+      "name": {
+       "en": "SHIELD",
+       "ko": "보호막"
+      },
+      "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+     },
+     "owned": true
+    }
+   ],
+   "starPowers": [
+    {
+     "item": {
+      "id": 23000338,
+      "name": {
+       "en": "HARD LANDING",
+       "ko": "하드 랜딩"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000338.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000338.webp"
+     },
+     "owned": true
+    },
+    {
+     "item": {
+      "id": 23000339,
+      "name": {
+       "en": "FISTICUFFS",
+       "ko": "주먹다짐"
+      },
+      "imageUrl": "https://cdn.imstargg.com/starpower/23000339.webp",
+      "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000339.webp"
+     },
+     "owned": true
+    }
+   ],
+   "hyperCharge": {
+    "item": {
+     "id": 23000654,
+     "name": {
+      "en": "OUTBURST",
+      "ko": "극대노"
+     },
+     "imageUrl": "https://cdn.imstargg.com/hypercharge/23000654.webp",
+     "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000654.webp"
+    },
+    "owned": true
+   },
+   "buffies": {
+    "gadget": {
+     "type": "GADGET",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000043.webp"
+    },
+    "starPower": {
+     "type": "STAR_POWER",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000043.png"
+    },
+    "hyperCharge": {
+     "type": "HYPER_CHARGE",
+     "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000043.webp"
+    }
+   }
+  }
+ ]
+}

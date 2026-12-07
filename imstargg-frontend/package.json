@@ -11,7 +11,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:e2e": "playwright test"
+    "mock-api": "node scripts/e2e-mock-api.mjs",
+    "build:fixture": "node scripts/with-mock-api.mjs next build",
+    "start:fixture": "node scripts/with-mock-api.mjs next start -p 3100",
+    "test:e2e": "playwright test",
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
+    "knip": "knip"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -46,6 +51,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.0",
+    "knip": "^6.53.0",
     "msw": "^2.13.6",
     "pretendard": "^1.3.9",
     "tailwindcss": "^4",
