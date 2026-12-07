@@ -43,8 +43,18 @@ function parseEventId(value: string): number | null {
 }
 
 /**
+ * `parseTierRange` · `parseTrophyRange` 는 모르는 값을 전역 기본값으로 돌려준다. 그 결과가 전역 기본값인데
+ * 주소의 글자가 그 값이 아니면 모르는 값이었던 것이라 부르는 쪽의 기본값을 쓴다(옛 티어 이름은 전역 기본값으로 바뀌지 않는다).
+ */
+function parseOr<T extends string>(value: string | undefined, parse: (v: unknown) => T, globalDefault: T, fallback: T): T {
+  if (value === undefined) return fallback;
+  const parsed = parse(value);
+  return parsed === globalDefault && value.trim().toUpperCase() !== globalDefault ? fallback : parsed;
+}
+
+/**
  * 통계 화면의 필터 상태. 주소(`tier` · `patch` · `trophy` · `event`)가 원본이고 기본값은 주소에서 생략한다.
- * 기본 패치는 목록의 첫 항목(최신)이다. 주소의 값이 목록에 없거나 모르는 값이면 기본값으로 읽는다.
+ * 기본 패치는 목록의 첫 항목(최신)이다. 주소의 값이 목록에 없거나 모르는 값이면 부르는 쪽의 기본값(`defaults`)으로 읽는다.
  */
 export function useStatsFilter(
   keys: StatsFilterKeys,
@@ -68,13 +78,14 @@ export function useStatsFilter(
 
   const filter = useMemo<StatsFilter>(() => {
     const result: StatsFilter = {
-      tierRange: keys.tier ? parseTierRange(values.tier) : tierDefault,
+      tierRange: keys.tier ? parseOr(values.tier, parseTierRange, DEFAULT_TIER_RANGE, tierDefault) : tierDefault,
       patchDate: resolvePatchDate(patches, keys.patch ? values.patch : null),
     };
-    if (keys.trophy) result.trophyRange = parseTrophyRange(values.trophy);
+    if (keys.trophy)
+      result.trophyRange = parseOr(values.trophy, parseTrophyRange, DEFAULT_TROPHY_RANGE, trophyDefault);
     if (keys.event) result.eventId = parseEventId(values.event ?? "");
     return result;
-  }, [keys.tier, keys.patch, keys.trophy, keys.event, values, patches, tierDefault]);
+  }, [keys.tier, keys.patch, keys.trophy, keys.event, values, patches, tierDefault, trophyDefault]);
 
   const setFilter = useCallback(
     (change: StatsFilterChange) => {

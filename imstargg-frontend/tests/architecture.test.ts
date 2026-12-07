@@ -27,6 +27,10 @@ export const SCOPED_ROOTS: string[] = [
   "app/not-found.tsx",
   "app/error.tsx",
   "app/global-error.tsx",
+  // `app/brawlers` 를 통째로 넣으면 아직 옛 화면인 `[id]` 까지 따라온다(listFiles 는 하위 폴더까지 본다). 목록 쪽만.
+  "app/brawlers/page.tsx",
+  "app/brawlers/_components",
+  "app/brawlers/_lib",
 ];
 
 const ISR_ROUTES = [

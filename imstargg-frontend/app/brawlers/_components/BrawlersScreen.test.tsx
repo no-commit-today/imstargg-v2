@@ -1,0 +1,375 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { delay, http, HttpResponse } from "msw";
+import type { BrawlerResponse } from "@/domains/brawler/dto";
+import { toBrawler } from "@/domains/brawler/model";
+import { toBrawlerResultStatistics } from "@/domains/statistics/model";
+import type { StatsPatch } from "@/domains/statistics/patch";
+import { server } from "../../../tests/setup/msw";
+import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
+import { BrawlersScreen } from "./BrawlersScreen";
+
+function dto(id: number, ko: string, role: BrawlerResponse["role"], rarity: BrawlerResponse["rarity"] = "EPIC"): BrawlerResponse {
+  return {
+    id,
+    name: { ko, en: ko },
+    rarity,
+    role,
+    portraitImageUrl: `https://cdn.test/portrait/${id}.webp`,
+    pinImageUrl: `https://cdn.test/pin/${id}.webp`,
+  };
+}
+
+const COLT = dto(16000001, "콜트", "DAMAGE_DEALER", "RARE");
+const PAM = dto(16000016, "팸", "SUPPORT");
+const FRANK = dto(16000020, "프랭크", "TANK");
+const BIBI = dto(16000026, "비비", "TANK");
+const BULL = dto(16000002, "불", "TANK");
+
+type Item = { b: BrawlerResponse; tier: string | null; score: number; win: number; pick: number; games: number };
+function stats(total: number, items: Item[]) {
+  return {
+    totalBattleCount: total,
+    items: items.map((i) => ({
+      brawler: i.b,
+      battleCount: i.games,
+      pickRate: i.pick,
+      winRate: i.win,
+      starPlayerRate: 0.1,
+      tierScore: i.score,
+      tier: i.tier,
+    })),
+  };
+}
+
+const DEFAULT_STATS = stats(1284302, [
+  { b: COLT, tier: "S", score: 80, win: 0.558, pick: 0.094, games: 120640 },
+  { b: PAM, tier: "S", score: 78, win: 0.554, pick: 0.079, games: 101452 },
+  { b: FRANK, tier: "A", score: 60, win: 0.551, pick: 0.062, games: 79624 },
+  { b: BULL, tier: null, score: 0, win: 0.6, pick: 0.001, games: 120 },
+  { b: BIBI, tier: "D", score: 10, win: 0.478, pick: 0.024, games: 30814 },
+]);
+/** 트로피 2,000+ */
+const STATS_2000 = stats(500000, [
+  { b: BIBI, tier: "S", score: 90, win: 0.611, pick: 0.05, games: 40000 },
+  { b: COLT, tier: "B", score: 40, win: 0.501, pick: 0.07, games: 35000 },
+]);
+/** 전설+ */
+const STATS_LEGENDARY = stats(90000, [{ b: PAM, tier: "S", score: 70, win: 0.577, pick: 0.11, games: 9000 }]);
+
+const PATCHES: StatsPatch[] = [
+  { patchDate: "2026-11-11", lastBattleAt: "2026-12-05T23:50:26Z" },
+  { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T14:59:59Z" },
+];
+
+const BRAWLERS = [COLT, PAM, FRANK, BIBI, BULL].map(toBrawler);
+
+type StatsReply = { body?: ReturnType<typeof stats>; status?: number; wait?: number };
+
+/** 1인 통계: tierRange 마다 응답을 고른다. 받은 요청을 돌려준다. */
+function useStatsApi(replies: Record<string, StatsReply>) {
+  const calls: URLSearchParams[] = [];
+  server.use(
+    http.get("*/v1/statistics/brawler/result", async ({ request }) => {
+      const sp = new URL(request.url).searchParams;
+      calls.push(sp);
+      const reply = replies[sp.get("tierRange") ?? ""] ?? { status: 404 };
+      if (reply.wait) await delay(reply.wait);
+      return reply.status ? new HttpResponse(null, { status: reply.status }) : HttpResponse.json(reply.body);
+    }),
+  );
+  return calls;
+}
+
+function renderScreen(opts: { patches?: StatsPatch[]; withStats?: boolean } = {}) {
+  const patches = opts.patches ?? PATCHES;
+  const withStats = opts.withStats ?? patches.length > 0;
+  return renderWithProviders(
+    <BrawlersScreen
+      brawlers={BRAWLERS}
+      patches={patches}
+      stats={withStats ? toBrawlerResultStatistics(DEFAULT_STATS as Parameters<typeof toBrawlerResultStatistics>[0]) : null}
+    />,
+  );
+}
+
+const table = () => screen.getByRole("table", { name: "브롤러 티어 표" });
+/** 본 행(펼침 행 빼고)의 브롤러 이름. 행 링크 이름이 브롤러 이름이다. */
+const rowNames = () =>
+  within(table())
+    .getAllByRole("link")
+    .filter((a) => a.classList.contains("isg-table__link"))
+    .map((a) => a.getAttribute("aria-label"));
+
+async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string) {
+  await user.click(screen.getByRole("button", { name }));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
+describe("BrawlersScreen", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/brawlers");
+  });
+
+  it("첫 렌더(서버 값)에 등급 있는 브롤러 행과 승률 · 픽률이 있고 통계를 다시 부르지 않는다", async () => {
+    const calls = useStatsApi({});
+    renderScreen();
+
+    expect(screen.getByRole("heading", { level: 1, name: "브롤러" })).toBeInTheDocument();
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+    const first = within(table()).getAllByRole("row")[1];
+    expect(within(first).getByText("55.8%")).toHaveClass("isg-table__strong");
+    expect(within(first).getByText("9.4%")).toBeInTheDocument();
+    expect(within(first).getByText("120,640")).toBeInTheDocument();
+    expect(within(first).getByRole("img", { name: "티어 S" })).toBeInTheDocument();
+    expect(within(first).getByRole("img", { name: "대미지 딜러" })).toHaveAttribute("title", "대미지 딜러");
+    expect(table()).not.toHaveAttribute("aria-busy");
+    expect(screen.getByText(/^1,284,302전투 · 최근 업데이트: /)).toBeInTheDocument();
+
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toHaveLength(0);
+  });
+
+  it("데스크탑 '상대하기 어려운 브롤러' 묶음 열을 그리지 않는다", () => {
+    useStatsApi({});
+    renderScreen();
+    const heads = within(table()).getAllByRole("columnheader").map((th) => th.textContent);
+    expect(heads).toEqual(["순위", "브롤러", "티어", "승률", "픽률", "전투", "더 보기"]);
+    expect(within(table()).queryByRole("columnheader", { name: "상대하기 어려운 브롤러" })).toBeNull();
+    expect(within(table()).queryByRole("img", { name: "데이터가 부족해요" })).toBeNull();
+  });
+
+  it("필터는 티어 구간 → 역할 → 패치 순서이고 이름 칸이 뒤에 있다", () => {
+    useStatsApi({});
+    renderScreen();
+    const bar = screen.getByRole("group", { name: "거르기" });
+    expect(within(bar).getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "티어 구간 트로피 1,000+",
+      "역할 전체 역할",
+      "패치 11월 11일 패치",
+    ]);
+    expect(screen.getByRole("searchbox", { name: "브롤러 이름 검색" })).toHaveAttribute("placeholder", "브롤러 이름");
+  });
+
+  it("티어를 바꾸면 받는 동안 표에 aria-busy, 받은 뒤 새 행이 서고 주소에 tier 가 남는다", async () => {
+    const user = userEvent.setup();
+    const calls = useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000, wait: 100 } });
+    renderScreen();
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    expect(window.location.search).toBe("?tier=TROPHY_2000_PLUS");
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+    expect(table()).not.toHaveAttribute("aria-busy");
+    expect(screen.getByText(/^500,000전투 · /)).toBeInTheDocument();
+    expect(Object.fromEntries(calls[0])).toEqual({ tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" });
+  });
+
+  it("앞 조건의 늦은 응답이 새 조건 표를 덮지 않는다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({
+      TROPHY_2000_PLUS: { body: STATS_2000, wait: 300 },
+      RANKED_LEGENDARY_PLUS: { body: STATS_LEGENDARY },
+    });
+    renderScreen();
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await pick(user, /티어 구간/, "전설+");
+    await waitFor(() => expect(rowNames()).toEqual(["팸"]));
+
+    await new Promise((r) => setTimeout(r, 400));
+    expect(rowNames()).toEqual(["팸"]);
+    expect(table()).not.toHaveAttribute("aria-busy");
+    expect(window.location.search).toBe("?tier=RANKED_LEGENDARY_PLUS");
+  });
+
+  it("패치를 바꾸면 그 패치로 다시 받는다", async () => {
+    const user = userEvent.setup();
+    const calls = useStatsApi({ TROPHY_1000_PLUS: { body: STATS_LEGENDARY } });
+    renderScreen();
+    await pick(user, /패치/, "11월 3일 패치");
+    await waitFor(() => expect(rowNames()).toEqual(["팸"]));
+    expect(calls.map((c) => c.get("patchDate"))).toEqual(["2026-11-03"]);
+    expect(window.location.search).toBe("?patch=2026-11-03");
+  });
+
+  it("역할 · 이름은 메모리에서 거르고 주소의 role · q 에 남긴다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({});
+    renderScreen();
+
+    await pick(user, /역할/, "탱커");
+    expect(rowNames()).toEqual(["프랭크", "비비"]);
+    expect(window.location.search).toBe("?role=TANK");
+
+    await user.type(screen.getByRole("searchbox", { name: "브롤러 이름 검색" }), "비");
+    expect(rowNames()).toEqual(["비비"]);
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("비");
+
+    await pick(user, /역할/, "전체 역할");
+    expect(window.location.search).toBe(`?q=${encodeURIComponent("비")}`);
+  });
+
+  it("순위는 지금 정렬 · 거른 순서로 다시 매긴다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({});
+    renderScreen();
+    const ranks = () => within(table()).getAllByRole("row").slice(1).map((r) => r.querySelector(".isg-table__rank")?.textContent).filter(Boolean);
+
+    expect(within(table()).getByRole("columnheader", { name: /티어/ })).toHaveAttribute("aria-sort", "descending");
+    await user.click(within(table()).getByRole("button", { name: "승률" }));
+    expect(within(table()).getByRole("columnheader", { name: /승률/ })).toHaveAttribute("aria-sort", "descending");
+    expect(within(table()).getByRole("columnheader", { name: /티어/ })).not.toHaveAttribute("aria-sort");
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+
+    await user.click(within(table()).getByRole("button", { name: "승률" }));
+    expect(within(table()).getByRole("columnheader", { name: /승률/ })).toHaveAttribute("aria-sort", "ascending");
+    expect(rowNames()).toEqual(["비비", "프랭크", "팸", "콜트"]);
+    expect(ranks()).toEqual(["1", "2", "3", "4"]);
+
+    await user.click(within(table()).getByRole("button", { name: "전투" }));
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+  });
+
+  it("행을 처음 펼칠 때 상대 통계를 한 번 받아 어려운 상대 셋을 보이고, 다시 펼쳐도 다시 받지 않는다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({});
+    const enemyCalls: URLSearchParams[] = [];
+    server.use(
+      http.get("*/v1/statistics/brawler/enemy/result", ({ request }) => {
+        enemyCalls.push(new URL(request.url).searchParams);
+        const item = (e: BrawlerResponse, winRate: number) => ({ brawler: COLT, enemyBrawler: e, battleCount: 800, pickRate: 0.01, winRate });
+        return HttpResponse.json({
+          content: [item(BULL, 0.41), item(FRANK, 0.43), item(BIBI, 0.45), item(PAM, 0.47)],
+        });
+      }),
+    );
+    renderScreen();
+
+    expect(enemyCalls).toHaveLength(0);
+    const toggle = screen.getByRole("button", { name: "콜트 더 보기" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    const detail = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    await waitFor(() =>
+      expect(within(detail).getAllByRole("link").map((a) => a.textContent)).toEqual(["불", "프랭크", "비비"]),
+    );
+    expect(within(detail).getByRole("link", { name: "불" })).toHaveAttribute("href", "/brawlers/16000002");
+    expect(within(detail).getByText("상대하기 어려운 브롤러")).toBeInTheDocument();
+    expect(within(detail).getByText("120,640")).toBeInTheDocument();
+    expect(enemyCalls).toHaveLength(1);
+    expect(Object.fromEntries(enemyCalls[0])).toEqual({
+      brawlerId: "16000001",
+      tierRange: "TROPHY_1000_PLUS",
+      patchDate: "2026-11-11",
+    });
+
+    await user.click(toggle);
+    expect(detail).not.toBeVisible();
+    await user.click(toggle);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(enemyCalls).toHaveLength(1);
+  });
+
+  it("상대가 없으면 펼친 행에 '데이터가 부족해요'", async () => {
+    const user = userEvent.setup();
+    useStatsApi({});
+    server.use(http.get("*/v1/statistics/brawler/enemy/result", () => HttpResponse.json({ content: [] })));
+    renderScreen();
+    const toggle = screen.getByRole("button", { name: "팸 더 보기" });
+    await user.click(toggle);
+    const detail = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(await within(detail).findByText("데이터가 부족해요")).toBeInTheDocument();
+  });
+
+  it("이름으로 0건이면 그 이름 문구와 [검색어 지우기]", async () => {
+    const user = userEvent.setup();
+    useStatsApi({});
+    renderScreen();
+    await user.type(screen.getByRole("searchbox", { name: "브롤러 이름 검색" }), "가나다");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByText("‘가나다’와 일치하는 브롤러가 없어요")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "검색어 지우기" }));
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+    expect(window.location.search).toBe("");
+    // 누른 버튼이 사라져도 포커스가 문서 처음으로 빠지지 않는다
+    expect(screen.getByRole("searchbox", { name: "브롤러 이름 검색" })).toHaveFocus();
+  });
+
+  it("조건으로 0건이면 '해당 조건에 통계 데이터가 없어요' 와 [초기화]", async () => {
+    const user = userEvent.setup();
+    useStatsApi({ RANKED_MASTERS_PLUS: { body: stats(10, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.1, games: 3 }]) } });
+    renderScreen();
+    await pick(user, /역할/, "서포터");
+    await pick(user, /티어 구간/, "마스터+");
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "초기화" }));
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+    expect(window.location.search).toBe("");
+    // 손가락 화면에서 자판이 올라오지 않게 이름 칸이 아니라 첫 셀렉트로 포커스를 옮긴다
+    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveFocus();
+  });
+
+  it("패치가 없으면 '통계를 준비하고 있어요' 만 두고 표 · 메타 줄이 없다", () => {
+    useStatsApi({});
+    renderScreen({ patches: [] });
+    expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /패치/ })).toBeNull();
+  });
+
+  it("기본 조건인데 등급 있는 브롤러가 없으면(새 패치 첫날) '통계를 준비하고 있어요' 만 둔다", () => {
+    useStatsApi({});
+    const ungraded = stats(40, [
+      { b: COLT, tier: null, score: 0, win: 0.5, pick: 0.1, games: 20 },
+      { b: PAM, tier: null, score: 0, win: 0.5, pick: 0.1, games: 20 },
+    ]);
+    renderWithProviders(
+      <BrawlersScreen
+        brawlers={BRAWLERS}
+        patches={PATCHES}
+        stats={toBrawlerResultStatistics(ungraded as Parameters<typeof toBrawlerResultStatistics>[0])}
+      />,
+    );
+    expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+  });
+
+  it("받기에 실패하면 '통계를 불러오지 못했어요' 와 [다시 시도]", async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    server.use(
+      http.get("*/v1/statistics/brawler/result", () =>
+        fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(STATS_2000),
+      ),
+    );
+    renderScreen();
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+  });
+
+  it("주소에 조건이 있으면 마운트 뒤 그 조건으로 받는다", async () => {
+    window.history.replaceState(null, "", "/brawlers?tier=TROPHY_2000_PLUS&role=TANK");
+    useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000 } });
+    renderScreen();
+    await waitFor(() => expect(rowNames()).toEqual(["비비"]));
+    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveTextContent("트로피 2,000+");
+    expect(screen.getByRole("button", { name: /역할/ })).toHaveTextContent("탱커");
+  });
+});
