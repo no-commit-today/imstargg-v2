@@ -7,24 +7,24 @@ import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerModeStat
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
-import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityStats
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerRow
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerTable
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsBattleTeamPlayerJdbcRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 
 @Component
 class StatsBattleAssembler(
-    private val teamPlayerRepository: StatsBattleTeamPlayerJdbcRepository,
+    private val teamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
 ) {
-    fun assembleResult(battles: List<StatsResultBattleEntity>): List<StatsResultBattle> {
-        val table = StatsBattleTeamPlayerTable.RESULT
+    fun assembleResult(battles: List<CollectionResultBattleEntity>): List<StatsResultBattle> {
+        val table = CollectionBattleTeamPlayerTable.RESULT
         val rowTeamsById = findRowTeams(table, battles) { it.id!! }
         return battles.map { battle ->
             val id = battle.id!!
@@ -49,8 +49,8 @@ class StatsBattleAssembler(
         }
     }
 
-    fun assembleRank(battles: List<StatsRankBattleEntity>): List<StatsRankBattle> {
-        val table = StatsBattleTeamPlayerTable.RANK
+    fun assembleRank(battles: List<CollectionRankBattleEntity>): List<StatsRankBattle> {
+        val table = CollectionBattleTeamPlayerTable.RANK
         val rowTeamsById = findRowTeams(table, battles) { it.id!! }
         return battles.map { battle ->
             val id = battle.id!!
@@ -74,9 +74,9 @@ class StatsBattleAssembler(
     }
 
     private fun teamsOf(
-        table: StatsBattleTeamPlayerTable,
+        table: CollectionBattleTeamPlayerTable,
         id: Long,
-        document: List<List<StatsBattleEntityTeamPlayer>>?,
+        document: List<List<CollectionBattleEntityTeamPlayer>>?,
         rowTeamsById: Map<Long, List<List<StatsBattleTeamPlayer>>>,
     ): List<List<StatsBattleTeamPlayer>> {
         if (document != null) return document.map { team -> team.map { playerOf(it) } }
@@ -85,8 +85,8 @@ class StatsBattleAssembler(
         }
     }
 
-    private fun <T : BaseStatsBattleEntity> findRowTeams(
-        table: StatsBattleTeamPlayerTable,
+    private fun <T : BaseCollectionBattleEntity> findRowTeams(
+        table: CollectionBattleTeamPlayerTable,
         battles: List<T>,
         idOf: (T) -> Long,
     ): Map<Long, List<List<StatsBattleTeamPlayer>>> {
@@ -133,7 +133,7 @@ class StatsBattleAssembler(
         return teamsById
     }
 
-    private fun playerOf(player: StatsBattleEntityTeamPlayer): StatsBattleTeamPlayer =
+    private fun playerOf(player: CollectionBattleEntityTeamPlayer): StatsBattleTeamPlayer =
         StatsBattleTeamPlayer(
             brawlStarsTag = player.brawlStarsTag,
             name = player.name,
@@ -146,7 +146,7 @@ class StatsBattleAssembler(
                 ),
         )
 
-    private fun playerOf(row: StatsBattleTeamPlayerRow): StatsBattleTeamPlayer =
+    private fun playerOf(row: CollectionBattleTeamPlayerRow): StatsBattleTeamPlayer =
         StatsBattleTeamPlayer(
             brawlStarsTag = row.brawlStarsTag,
             name = row.name,
@@ -162,7 +162,7 @@ class StatsBattleAssembler(
             bannedBrawler = row.bannedBrawler?.toBannedBrawler(),
         )
 
-    private fun StatsBattleTeamPlayerEntityStats.toStats(): StatsBattleTeamPlayerStats =
+    private fun CollectionBattleTeamPlayerEntityStats.toStats(): StatsBattleTeamPlayerStats =
         StatsBattleTeamPlayerStats(
             kills = kills,
             deaths = deaths,
@@ -172,7 +172,7 @@ class StatsBattleAssembler(
             modeStat = modeStat?.let { StatsBattleTeamPlayerModeStat(type = it.type, value = it.value) },
         )
 
-    private fun StatsBattleTeamPlayerEntityBannedBrawler.toBannedBrawler(): StatsBattleTeamPlayerBannedBrawler =
+    private fun CollectionBattleTeamPlayerEntityBannedBrawler.toBannedBrawler(): StatsBattleTeamPlayerBannedBrawler =
         StatsBattleTeamPlayerBannedBrawler(
             brawlStarsId = brawlStarsId,
             name = name,

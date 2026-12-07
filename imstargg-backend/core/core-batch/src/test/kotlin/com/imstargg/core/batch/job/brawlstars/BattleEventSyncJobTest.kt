@@ -3,10 +3,10 @@ package com.imstargg.core.batch.job.brawlstars
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
@@ -40,7 +40,7 @@ class BattleEventSyncJobTest(
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
     private val battleEventRankedEventJpaRepository: BattleEventRankedEventJpaRepository,
-    private val statsResultBattleJpaRepository: StatsResultBattleJpaRepository,
+    private val collectionResultBattleJpaRepository: CollectionResultBattleJpaRepository,
     private val battleEventRotationJpaRepository: BattleEventRotationJpaRepository,
     private val battleEventRotationItemJpaRepository: BattleEventRotationItemJpaRepository,
     private val cleanUp: CleanUp,
@@ -64,7 +64,7 @@ class BattleEventSyncJobTest(
                 .withMapBrawlStarsName(MAP_NAME)
                 .build(),
         )
-        statsResultBattleJpaRepository.save(soloRankedResultBattle())
+        collectionResultBattleJpaRepository.save(soloRankedResultBattle())
         val jobParameters =
             JobParametersBuilder()
                 .addString("date", BATTLE_DATE)
@@ -83,7 +83,7 @@ class BattleEventSyncJobTest(
     @Test
     fun `미등록 이벤트가 있어도 알리지 않는다`() {
         // given
-        statsResultBattleJpaRepository.save(soloRankedResultBattle(UNREGISTERED_BATTLE_DATE))
+        collectionResultBattleJpaRepository.save(soloRankedResultBattle(UNREGISTERED_BATTLE_DATE))
         val rotation =
             battleEventRotationJpaRepository.save(
                 aBattleEventRotationEntity()
@@ -112,9 +112,9 @@ class BattleEventSyncJobTest(
         verify(exactly = 0) { alertManager.alert(any()) }
     }
 
-    private fun soloRankedResultBattle(battleDate: String = BATTLE_DATE): StatsResultBattleEntity {
+    private fun soloRankedResultBattle(battleDate: String = BATTLE_DATE): CollectionResultBattleEntity {
         val playerTag = "#TAG1"
-        return StatsResultBattleEntity(
+        return CollectionResultBattleEntity(
             battleKey = "battle-1",
             battleAt = OffsetDateTime.parse("${battleDate}T12:00:00+09:00").toInstant(),
             eventBrawlStarsId = EVENT_ID,
@@ -126,11 +126,11 @@ class BattleEventSyncJobTest(
             teams =
                 listOf(
                     listOf(
-                        StatsBattleEntityTeamPlayer(
+                        CollectionBattleEntityTeamPlayer(
                             brawlStarsTag = playerTag,
                             name = "Player1",
                             brawler =
-                                StatsBattleEntityTeamPlayerBrawler(
+                                CollectionBattleEntityTeamPlayerBrawler(
                                     brawlStarsId = 16_000_000L,
                                     name = "SHELLY",
                                     power = 11,

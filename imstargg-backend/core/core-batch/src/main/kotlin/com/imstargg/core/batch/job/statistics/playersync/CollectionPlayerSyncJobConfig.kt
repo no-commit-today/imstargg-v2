@@ -3,10 +3,10 @@ package com.imstargg.core.batch.job.statistics.playersync
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
@@ -56,31 +56,31 @@ class CollectionPlayerSyncJobConfig(
     @Bean(RANK_BATTLE_STEP_NAME)
     @JobScope
     fun collectionPlayerSyncFromRankBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsRankBattleEntity, StatsRankBattleEntity>(
+        ChunkOrientedStepBuilder<CollectionRankBattleEntity, CollectionRankBattleEntity>(
             RANK_BATTLE_STEP_NAME,
             jobRepository,
             CHUNK_SIZE,
         ).transactionManager(txManager)
-            .reader(statsRankBattleReader())
-            .writer(statsRankBattlePlayerSyncJobItemWriter())
+            .reader(collectionRankBattleReader())
+            .writer(collectionRankBattlePlayerSyncJobItemWriter())
             .build()
 
     @Bean(RESULT_BATTLE_STEP_NAME)
     @JobScope
     fun collectionPlayerSyncFromResultBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsResultBattleEntity, StatsResultBattleEntity>(
+        ChunkOrientedStepBuilder<CollectionResultBattleEntity, CollectionResultBattleEntity>(
             RESULT_BATTLE_STEP_NAME,
             jobRepository,
             CHUNK_SIZE,
         ).transactionManager(txManager)
-            .reader(statsResultBattleReader())
-            .writer(statsResultBattlePlayerSyncJobItemWriter())
+            .reader(collectionResultBattleReader())
+            .writer(collectionResultBattlePlayerSyncJobItemWriter())
             .build()
 
     @Bean
     @StepScope
-    fun statsRankBattleReader(): KeysetItemReader<StatsRankBattleEntity> {
-        val rankBattle = QStatsRankBattleEntity.statsRankBattleEntity
+    fun collectionRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> {
+        val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
         return KeysetItemReader(
             name = "collectionPlayerSyncRankBattleReader",
             entityManagerFactory = entityManagerFactory,
@@ -96,8 +96,8 @@ class CollectionPlayerSyncJobConfig(
 
     @Bean
     @StepScope
-    fun statsResultBattleReader(): KeysetItemReader<StatsResultBattleEntity> {
-        val resultBattle = QStatsResultBattleEntity.statsResultBattleEntity
+    fun collectionResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> {
+        val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
         return KeysetItemReader(
             name = "collectionPlayerSyncResultBattleReader",
             entityManagerFactory = entityManagerFactory,
@@ -113,11 +113,11 @@ class CollectionPlayerSyncJobConfig(
 
     @Bean
     @StepScope
-    fun statsRankBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<StatsRankBattleEntity>(collectionPlayerJpaRepository, assembler::assembleRank)
+    fun collectionRankBattlePlayerSyncJobItemWriter() =
+        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(collectionPlayerJpaRepository, assembler::assembleRank)
 
     @Bean
     @StepScope
-    fun statsResultBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<StatsResultBattleEntity>(collectionPlayerJpaRepository, assembler::assembleResult)
+    fun collectionResultBattlePlayerSyncJobItemWriter() =
+        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository, assembler::assembleResult)
 }

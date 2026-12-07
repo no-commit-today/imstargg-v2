@@ -3,7 +3,7 @@ package com.imstargg.core.batch.job.statistics.patch
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsResultBattleEntity.Companion.statsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity.Companion.collectionResultBattleEntity
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManagerFactory
 import java.time.Instant
@@ -20,19 +20,19 @@ class StatsResultBattleReader(
     ): Long? =
         entityManagerFactory.createEntityManager().use { em ->
             JPAQueryFactory(em)
-                .select(statsResultBattleEntity.id.max())
-                .from(statsResultBattleEntity)
+                .select(collectionResultBattleEntity.id.max())
+                .from(collectionResultBattleEntity)
                 .where(
-                    statsResultBattleEntity.battleDate.goe(startBattleDate),
-                    statsResultBattleEntity.createdAt.loe(createdAtCap),
+                    collectionResultBattleEntity.battleDate.goe(startBattleDate),
+                    collectionResultBattleEntity.createdAt.loe(createdAtCap),
                 ).fetchOne()
         }
 
     override fun findEarliestBattleDate(): LocalDate? =
         entityManagerFactory.createEntityManager().use { em ->
             JPAQueryFactory(em)
-                .select(statsResultBattleEntity.battleDate.min())
-                .from(statsResultBattleEntity)
+                .select(collectionResultBattleEntity.battleDate.min())
+                .from(collectionResultBattleEntity)
                 .fetchOne()
         }
 
@@ -51,13 +51,13 @@ class StatsResultBattleReader(
 
                 val battles =
                     queryFactory
-                        .selectFrom(statsResultBattleEntity)
+                        .selectFrom(collectionResultBattleEntity)
                         .where(
-                            statsResultBattleEntity.battleDate.goe(dateRange.startDate),
-                            dateRange.endDate?.let { statsResultBattleEntity.battleDate.loe(it) },
-                            statsResultBattleEntity.id.gt(lastId),
-                            statsResultBattleEntity.id.loe(battleIdCap),
-                        ).orderBy(statsResultBattleEntity.id.asc())
+                            collectionResultBattleEntity.battleDate.goe(dateRange.startDate),
+                            dateRange.endDate?.let { collectionResultBattleEntity.battleDate.loe(it) },
+                            collectionResultBattleEntity.id.gt(lastId),
+                            collectionResultBattleEntity.id.loe(battleIdCap),
+                        ).orderBy(collectionResultBattleEntity.id.asc())
                         .limit(pageSize)
                         .fetch()
 

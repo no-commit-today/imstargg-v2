@@ -8,7 +8,7 @@ import com.imstargg.core.worker.application.maintenance.BrawlStarsApiMaintenance
 import com.imstargg.core.worker.application.maintenance.BrawlStarsApiMaintenanceChecker
 import com.imstargg.core.worker.application.renewal.RenewalFinder
 import com.imstargg.core.worker.application.renewal.RenewalProcessor
-import com.imstargg.core.worker.application.stats.StatsBattleAggregator
+import com.imstargg.core.worker.application.stats.CollectionBattleAggregator
 import com.imstargg.core.worker.domain.Battle
 import com.imstargg.core.worker.domain.BattleBuilder
 import com.imstargg.infrastructure.db.core.renewal.RenewalEntity
@@ -27,7 +27,7 @@ class PlayerRenewalService(
     private val renewalProcessor: RenewalProcessor,
     private val playerUpdater: PlayerUpdater,
     private val playerDeactivator: PlayerDeactivator,
-    private val statsBattleAggregator: StatsBattleAggregator,
+    private val collectionBattleAggregator: CollectionBattleAggregator,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
 ) {
@@ -102,7 +102,7 @@ class PlayerRenewalService(
         battles: List<Battle>,
     ) {
         try {
-            statsBattleAggregator.asyncAggregate(battles)
+            collectionBattleAggregator.asyncAggregate(battles)
         } catch (ex: Exception) {
             log.error(ex) { "[플레이어 갱신] 통계 집계 태스크 제출 실패 (renewal 은 COMPLETED 유지) tag=$brawlStarsTag" }
         }

@@ -2,9 +2,9 @@ package com.imstargg.core.batch.job.brawlstars
 
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.enums.BattleType
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
@@ -26,7 +26,7 @@ class BattleEventSyncItemWriterTest(
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val sut =
-        BattleEventSyncItemWriter<StatsRankBattleEntity>(
+        BattleEventSyncItemWriter<CollectionRankBattleEntity>(
             battleEventRankedEventJpaRepository = battleEventRankedEventJpaRepository,
         )
 
@@ -164,9 +164,9 @@ class BattleEventSyncItemWriterTest(
         type: String = BattleType.SOLO_RANKED.code,
         eventMap: String = MAP_NAME,
         eventModeBrawlStarsId: Long = MODE_ID,
-    ): StatsRankBattleEntity {
+    ): CollectionRankBattleEntity {
         val playerTag = "#TAG1"
-        return StatsRankBattleEntity(
+        return CollectionRankBattleEntity(
             battleKey = battleKey,
             battleAt = battleAt,
             eventBrawlStarsId = eventBrawlStarsId,
@@ -178,11 +178,11 @@ class BattleEventSyncItemWriterTest(
             teams =
                 listOf(
                     listOf(
-                        StatsBattleEntityTeamPlayer(
+                        CollectionBattleEntityTeamPlayer(
                             brawlStarsTag = playerTag,
                             name = "Player1",
                             brawler =
-                                StatsBattleEntityTeamPlayerBrawler(
+                                CollectionBattleEntityTeamPlayerBrawler(
                                     brawlStarsId = 16_000_000L,
                                     name = "SHELLY",
                                     power = 11,

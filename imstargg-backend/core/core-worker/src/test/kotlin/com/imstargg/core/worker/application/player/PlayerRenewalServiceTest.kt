@@ -10,7 +10,7 @@ import com.imstargg.client.brawlstars.response.PlayerResponse
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.core.enums.RenewalStatus
 import com.imstargg.core.enums.RenewalType
-import com.imstargg.core.worker.application.stats.StatsBattleAggregator
+import com.imstargg.core.worker.application.stats.CollectionBattleAggregator
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
@@ -42,7 +42,7 @@ class PlayerRenewalServiceTest(
     private val cleanUp: CleanUp,
 ) : CoreWorkerContextTest() {
     @MockkBean
-    private lateinit var statsBattleAggregator: StatsBattleAggregator
+    private lateinit var collectionBattleAggregator: CollectionBattleAggregator
 
     @AfterEach
     fun tearDown() {
@@ -60,7 +60,7 @@ class PlayerRenewalServiceTest(
         every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
         every { brawlStarsClient.getPlayerRecentBattles(tag) } returns
             ListResponse(items = emptyList(), paging = null)
-        every { statsBattleAggregator.asyncAggregate(any()) } throws IllegalStateException("제출 실패")
+        every { collectionBattleAggregator.asyncAggregate(any()) } throws IllegalStateException("제출 실패")
 
         // when
         sut.renew(tag)
@@ -81,7 +81,7 @@ class PlayerRenewalServiceTest(
 
         every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
         every { brawlStarsClient.getPlayerRecentBattles(tag) } throws notFound()
-        justRun { statsBattleAggregator.asyncAggregate(any()) }
+        justRun { collectionBattleAggregator.asyncAggregate(any()) }
 
         // when
         sut.renew(tag)
@@ -132,7 +132,7 @@ class PlayerRenewalServiceTest(
 
         every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
         every { brawlStarsClient.getPlayerRecentBattles(tag) } throws notFound()
-        justRun { statsBattleAggregator.asyncAggregate(any()) }
+        justRun { collectionBattleAggregator.asyncAggregate(any()) }
 
         // when
         sut.renew(tag)

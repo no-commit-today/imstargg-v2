@@ -2,7 +2,7 @@ package com.imstargg.core.batch.job.operation
 
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
-import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -12,7 +12,7 @@ import org.springframework.batch.infrastructure.item.ItemWriter
 private val log = KotlinLogging.logger {}
 
 /** 통계 전투의 이벤트가 등록돼 있는지, 등록된 모드·맵과 같은지 보고 다르면 알린다. 저장하지 않는다. */
-open class BattleEventRegistrationAlertItemWriter<T : BaseStatsBattleEntity>(
+open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity>(
     private val alertManager: AlertManager,
     private val battleEventJpaRepository: BattleEventJpaRepository,
 ) : ItemWriter<T> {
@@ -28,7 +28,7 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseStatsBattleEntity>(
      * 나갔다). 확인 목록에는 경고한 그 이벤트만 넣는다. 같은 청크의 다른 이벤트는 따로 대조해야 하기 때문이다.
      * 일치한 이벤트는 청크 끝까지 대조를 이어가 뒤 전투의 불일치도 잡는다.
      */
-    private fun detectEventChanges(chunk: Chunk<out BaseStatsBattleEntity>) {
+    private fun detectEventChanges(chunk: Chunk<out BaseCollectionBattleEntity>) {
         val uncheckedIds =
             chunk.items
                 .map { it.eventBrawlStarsId }
@@ -59,7 +59,7 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseStatsBattleEntity>(
     }
 
     private fun matches(
-        battle: BaseStatsBattleEntity,
+        battle: BaseCollectionBattleEntity,
         event: BattleEventEntity,
     ): Boolean {
         val mode = event.mode
@@ -68,7 +68,7 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseStatsBattleEntity>(
         return true
     }
 
-    private fun alertUnregisteredEvent(battle: BaseStatsBattleEntity) {
+    private fun alertUnregisteredEvent(battle: BaseCollectionBattleEntity) {
         log.warn {
             "[${BattleEventRegistrationAlertJobConfig.JOB_NAME}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
                 "modeBrawlStarsId=${battle.eventModeBrawlStarsId}, map=${battle.eventMap}"
@@ -89,7 +89,7 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseStatsBattleEntity>(
     }
 
     private fun alertMismatch(
-        battle: BaseStatsBattleEntity,
+        battle: BaseCollectionBattleEntity,
         event: BattleEventEntity,
     ) {
         log.warn { "[${BattleEventRegistrationAlertJobConfig.JOB_NAME}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }

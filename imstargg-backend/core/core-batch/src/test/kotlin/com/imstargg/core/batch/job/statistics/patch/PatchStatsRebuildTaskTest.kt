@@ -15,8 +15,8 @@ import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.StatsType
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
@@ -45,8 +45,8 @@ import java.time.OffsetDateTime
 class PatchStatsRebuildTaskTest(
     entityManagerFactory: EntityManagerFactory,
     private val jdbcTemplate: JdbcTemplate,
-    resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
     private val entityManager: EntityManager,

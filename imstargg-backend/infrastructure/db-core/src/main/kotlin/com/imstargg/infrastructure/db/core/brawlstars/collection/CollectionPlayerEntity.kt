@@ -38,7 +38,7 @@ class CollectionPlayerEntity(
     }
 
     companion object {
-        fun from(teamPlayer: StatsBattleEntityTeamPlayer) =
+        fun from(teamPlayer: CollectionBattleEntityTeamPlayer) =
             CollectionPlayerEntity(
                 brawlStarsTag = teamPlayer.brawlStarsTag,
             )

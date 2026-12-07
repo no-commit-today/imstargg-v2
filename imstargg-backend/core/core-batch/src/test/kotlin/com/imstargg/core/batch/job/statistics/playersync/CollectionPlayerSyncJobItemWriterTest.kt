@@ -8,10 +8,10 @@ import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.job.statistics.patch.PatchStatsTestSupport
 import com.imstargg.core.enums.CollectionPlayerStatus
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import org.assertj.core.api.Assertions.assertThat
@@ -23,8 +23,8 @@ import java.time.Instant
 
 class CollectionPlayerSyncJobItemWriterTest(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
-    private val resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     jdbcTemplate: JdbcTemplate,
     private val assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
@@ -33,7 +33,7 @@ class CollectionPlayerSyncJobItemWriterTest(
     private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
     private var assembleCount = 0
     private val sut =
-        CollectionPlayerSyncJobItemWriter<StatsResultBattleEntity>(collectionPlayerJpaRepository) { battles ->
+        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository) { battles ->
             assembleCount++
             assembler.assembleResult(battles)
         }
@@ -98,7 +98,7 @@ class CollectionPlayerSyncJobItemWriterTest(
         return statsResultBattle(players.chunked(3), battleKey = battleKey)
     }
 
-    private fun headersOf(vararg battles: StatsBattle): List<StatsResultBattleEntity> {
+    private fun headersOf(vararg battles: StatsBattle): List<CollectionResultBattleEntity> {
         val byId = resultBattleJpaRepository.findAllById(battles.map { it.id }).associateBy { it.id }
         return battles.map { byId.getValue(it.id) }
     }

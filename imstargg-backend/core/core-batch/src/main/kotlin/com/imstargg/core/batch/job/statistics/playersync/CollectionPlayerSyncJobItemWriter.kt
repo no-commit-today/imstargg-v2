@@ -1,13 +1,13 @@
 package com.imstargg.core.batch.job.statistics.playersync
 
 import com.imstargg.core.batch.domain.statistics.StatsBattle
-import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.batch.infrastructure.item.ItemWriter
 
-open class CollectionPlayerSyncJobItemWriter<TBattle : BaseStatsBattleEntity>(
+open class CollectionPlayerSyncJobItemWriter<TBattle : BaseCollectionBattleEntity>(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val assemble: (List<TBattle>) -> List<StatsBattle>,
 ) : ItemWriter<TBattle> {

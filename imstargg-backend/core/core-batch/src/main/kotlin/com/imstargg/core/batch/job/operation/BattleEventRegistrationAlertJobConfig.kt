@@ -4,10 +4,10 @@ import com.imstargg.core.batch.job.operation.task.UnregisteredRotationEventAlert
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
@@ -80,7 +80,7 @@ class BattleEventRegistrationAlertJobConfig(
     @Bean(STEP_1_NAME)
     @JobScope
     fun battleEventRegistrationAlertFromRankBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsRankBattleEntity, StatsRankBattleEntity>(STEP_1_NAME, jobRepository, CHUNK_SIZE)
+        ChunkOrientedStepBuilder<CollectionRankBattleEntity, CollectionRankBattleEntity>(STEP_1_NAME, jobRepository, CHUNK_SIZE)
             .transactionManager(txManager)
             .reader(battleEventRegistrationAlertRankBattleReader())
             .writer(battleEventRegistrationAlertFromRankBattleWriter())
@@ -89,7 +89,7 @@ class BattleEventRegistrationAlertJobConfig(
     @Bean(STEP_2_NAME)
     @JobScope
     fun battleEventRegistrationAlertFromResultBattleStep(): Step =
-        ChunkOrientedStepBuilder<StatsResultBattleEntity, StatsResultBattleEntity>(STEP_2_NAME, jobRepository, CHUNK_SIZE)
+        ChunkOrientedStepBuilder<CollectionResultBattleEntity, CollectionResultBattleEntity>(STEP_2_NAME, jobRepository, CHUNK_SIZE)
             .transactionManager(txManager)
             .reader(battleEventRegistrationAlertResultBattleReader())
             .writer(battleEventRegistrationAlertFromResultBattleWriter())
@@ -107,8 +107,8 @@ class BattleEventRegistrationAlertJobConfig(
 
     @Bean
     @StepScope
-    fun battleEventRegistrationAlertRankBattleReader(): KeysetItemReader<StatsRankBattleEntity> {
-        val rankBattle = QStatsRankBattleEntity.statsRankBattleEntity
+    fun battleEventRegistrationAlertRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> {
+        val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
         return KeysetItemReader(
             name = "battleEventRegistrationAlertRankBattleReader",
             entityManagerFactory = entityManagerFactory,
@@ -124,8 +124,8 @@ class BattleEventRegistrationAlertJobConfig(
 
     @Bean
     @StepScope
-    fun battleEventRegistrationAlertResultBattleReader(): KeysetItemReader<StatsResultBattleEntity> {
-        val resultBattle = QStatsResultBattleEntity.statsResultBattleEntity
+    fun battleEventRegistrationAlertResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> {
+        val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
         return KeysetItemReader(
             name = "battleEventRegistrationAlertResultBattleReader",
             entityManagerFactory = entityManagerFactory,
@@ -142,7 +142,7 @@ class BattleEventRegistrationAlertJobConfig(
     @Bean
     @StepScope
     fun battleEventRegistrationAlertFromRankBattleWriter() =
-        BattleEventRegistrationAlertItemWriter<StatsRankBattleEntity>(
+        BattleEventRegistrationAlertItemWriter<CollectionRankBattleEntity>(
             alertManager = alertManager,
             battleEventJpaRepository = battleEventJpaRepository,
         )
@@ -150,7 +150,7 @@ class BattleEventRegistrationAlertJobConfig(
     @Bean
     @StepScope
     fun battleEventRegistrationAlertFromResultBattleWriter() =
-        BattleEventRegistrationAlertItemWriter<StatsResultBattleEntity>(
+        BattleEventRegistrationAlertItemWriter<CollectionResultBattleEntity>(
             alertManager = alertManager,
             battleEventJpaRepository = battleEventJpaRepository,
         )

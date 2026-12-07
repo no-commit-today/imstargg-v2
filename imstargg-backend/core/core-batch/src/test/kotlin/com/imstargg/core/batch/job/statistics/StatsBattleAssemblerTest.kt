@@ -9,18 +9,18 @@ import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityStats
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerRow
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerTable
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsBattleTeamPlayerJdbcRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import io.mockk.every
 import io.mockk.mockk
@@ -37,9 +37,9 @@ import java.time.OffsetDateTime
 
 class StatsBattleAssemblerTest(
     private val assembler: StatsBattleAssembler,
-    private val teamPlayerRepository: StatsBattleTeamPlayerJdbcRepository,
-    private val resultBattleJpaRepository: StatsResultBattleJpaRepository,
-    private val rankBattleJpaRepository: StatsRankBattleJpaRepository,
+    private val teamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
+    private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
+    private val rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val date = LocalDate.of(2026, 11, 5)
@@ -53,15 +53,15 @@ class StatsBattleAssemblerTest(
     fun `팀원 행으로 저장된 결과 전투를 조립한다`() {
         val header = saveResult(key = "k1", teams = null)
         val rows = rowsOf(header.id!!, date, listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3")))
-        val stats = StatsBattleTeamPlayerEntityStats(3, 1, 2500, 0, 1800, StatsBattleTeamPlayerEntityModeStat("goals", 1))
-        val bannedBrawler = StatsBattleTeamPlayerEntityBannedBrawler(16000022, "TICK")
+        val stats = CollectionBattleTeamPlayerEntityStats(3, 1, 2500, 0, 1800, CollectionBattleTeamPlayerEntityModeStat("goals", 1))
+        val bannedBrawler = CollectionBattleTeamPlayerEntityBannedBrawler(16000022, "TICK")
         val saved =
             rows.toMutableList().also {
                 it[4] = rows[4].copy(stats = stats, bannedBrawler = bannedBrawler, brawlerTrophyChange = 5)
                 it[2] = rows[2].copy(stats = stats.copy(modeStat = null))
                 it[3] = rows[3].copy(bannedBrawler = bannedBrawler)
             }
-        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, listOf(5, 2, 0, 4, 1, 3).map { saved[it] })
+        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RESULT, listOf(5, 2, 0, 4, 1, 3).map { saved[it] })
 
         val battle = assembler.assembleResult(listOf(header)).single()
 
@@ -112,7 +112,7 @@ class StatsBattleAssemblerTest(
         val tags = listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3"))
         val document = saveResult(key = "k1", teams = documentOf(tags))
         val rowHeader = saveResult(key = "k2", teams = null)
-        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RESULT, rowsOf(rowHeader.id!!, date, tags))
+        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rowsOf(rowHeader.id!!, date, tags))
 
         val battles = assembler.assembleResult(listOf(document, rowHeader))
 
@@ -132,7 +132,7 @@ class StatsBattleAssemblerTest(
         val doc2 = saveResult(key = "k3", teams = documentOf(listOf(listOf("#EEE1"), listOf("#EEE2"))))
         val rows2 = saveResult(key = "k4", teams = null, battleDate = earlierDate)
         teamPlayerRepository.saveAll(
-            StatsBattleTeamPlayerTable.RESULT,
+            CollectionBattleTeamPlayerTable.RESULT,
             rowsOf(rows1.id!!, laterDate, listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))) +
                 rowsOf(rows2.id!!, earlierDate, listOf(listOf("#CCC1"), listOf("#CCC2"), listOf("#CCC3"))),
         )
@@ -150,7 +150,7 @@ class StatsBattleAssemblerTest(
         )
         val dates = slot<Collection<LocalDate>>()
         verify(exactly = 1) {
-            repository.findAll(StatsBattleTeamPlayerTable.RESULT, capture(dates), rows1.id!!, rows2.id!!)
+            repository.findAll(CollectionBattleTeamPlayerTable.RESULT, capture(dates), rows1.id!!, rows2.id!!)
         }
         assertThat(dates.captured).containsExactlyInAnyOrder(laterDate, earlierDate)
     }
@@ -174,7 +174,7 @@ class StatsBattleAssemblerTest(
         val tags = listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))
         val firstRows = rowsOf(1L, date, tags)
         val secondRows = rowsOf(2L, date, tags)
-        val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()
+        val repository = mockk<CollectionBattleTeamPlayerJdbcRepository>()
         every { repository.findAll(any(), any(), any(), any()) } returns
             listOf(firstRows[0]) + secondRows + firstRows.drop(1)
 
@@ -186,7 +186,7 @@ class StatsBattleAssemblerTest(
 
     @Test
     fun `문서 행만 있으면 팀원 테이블을 조회하지 않는다`() {
-        val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()
+        val repository = mockk<CollectionBattleTeamPlayerJdbcRepository>()
         val mockAssembler = StatsBattleAssembler(repository)
         val result = resultHeader(key = "k1", teams = documentOf(listOf(listOf("#AAA1"), listOf("#BBB1"))))
         ReflectionTestUtils.setField(result, "id", 1L)
@@ -222,10 +222,10 @@ class StatsBattleAssemblerTest(
         val restored = saveResult(key = "k2", teams = documentOf(tags))
         val after = saveResult(key = "k3", teams = null)
         teamPlayerRepository.saveAll(
-            StatsBattleTeamPlayerTable.RESULT,
+            CollectionBattleTeamPlayerTable.RESULT,
             rowsOf(before.id!!, date, tags) +
                 rowsOf(restored.id!!, date, tags).map {
-                    it.copy(stats = StatsBattleTeamPlayerEntityStats(9, 0, 0, 0, 0), brawlerTrophyChange = 7)
+                    it.copy(stats = CollectionBattleTeamPlayerEntityStats(9, 0, 0, 0, 0), brawlerTrophyChange = 7)
                 } +
                 rowsOf(after.id!!, date, tags),
         )
@@ -245,7 +245,7 @@ class StatsBattleAssemblerTest(
     fun `순위 전투도 같은 규칙으로 조립한다`() {
         val tags = (1..4).map { team -> (1..3).map { player -> "#R${team}P$player" } }
         val header = rankBattleJpaRepository.saveAndFlush(rankHeader(key = "k1", teams = null, playerTag = "#R3P1"))
-        teamPlayerRepository.saveAll(StatsBattleTeamPlayerTable.RANK, rowsOf(header.id!!, date, tags).reversed())
+        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RANK, rowsOf(header.id!!, date, tags).reversed())
         val document =
             rankBattleJpaRepository.saveAndFlush(rankHeader(key = "k2", teams = documentOf(tags), playerTag = "#R3P1"))
 
@@ -290,8 +290,8 @@ class StatsBattleAssemblerTest(
         assertThat(battle.enemyTeams()).containsExactly(team1, team3)
     }
 
-    private fun delegatingRepository(): StatsBattleTeamPlayerJdbcRepository {
-        val repository = mockk<StatsBattleTeamPlayerJdbcRepository>()
+    private fun delegatingRepository(): CollectionBattleTeamPlayerJdbcRepository {
+        val repository = mockk<CollectionBattleTeamPlayerJdbcRepository>()
         every { repository.findAll(any(), any(), any(), any()) } answers {
             teamPlayerRepository.findAll(firstArg(), secondArg(), thirdArg(), arg(3))
         }
@@ -300,16 +300,16 @@ class StatsBattleAssemblerTest(
 
     private fun saveResult(
         key: String,
-        teams: List<List<StatsBattleEntityTeamPlayer>>?,
+        teams: List<List<CollectionBattleEntityTeamPlayer>>?,
         battleDate: LocalDate = date,
-    ): StatsResultBattleEntity = resultBattleJpaRepository.saveAndFlush(resultHeader(key, teams, battleDate))
+    ): CollectionResultBattleEntity = resultBattleJpaRepository.saveAndFlush(resultHeader(key, teams, battleDate))
 
     private fun resultHeader(
         key: String,
-        teams: List<List<StatsBattleEntityTeamPlayer>>?,
+        teams: List<List<CollectionBattleEntityTeamPlayer>>?,
         battleDate: LocalDate = date,
-    ): StatsResultBattleEntity =
-        StatsResultBattleEntity(
+    ): CollectionResultBattleEntity =
+        CollectionResultBattleEntity(
             battleKey = key,
             battleAt = noonOf(battleDate),
             eventBrawlStarsId = 1L,
@@ -328,10 +328,10 @@ class StatsBattleAssemblerTest(
 
     private fun rankHeader(
         key: String,
-        teams: List<List<StatsBattleEntityTeamPlayer>>?,
+        teams: List<List<CollectionBattleEntityTeamPlayer>>?,
         playerTag: String = "#AAA1",
-    ): StatsRankBattleEntity =
-        StatsRankBattleEntity(
+    ): CollectionRankBattleEntity =
+        CollectionRankBattleEntity(
             battleKey = key,
             battleAt = noonOf(date),
             eventBrawlStarsId = 1L,
@@ -346,15 +346,15 @@ class StatsBattleAssemblerTest(
             trophyChange = 8,
         )
 
-    private fun documentOf(tags: List<List<String>>): List<List<StatsBattleEntityTeamPlayer>> {
+    private fun documentOf(tags: List<List<String>>): List<List<CollectionBattleEntityTeamPlayer>> {
         var brawlerId = 0L
         return tags.map { team ->
             team.map { tag ->
                 brawlerId++
-                StatsBattleEntityTeamPlayer(
+                CollectionBattleEntityTeamPlayer(
                     brawlStarsTag = tag,
                     name = nameOf(tag),
-                    brawler = StatsBattleEntityTeamPlayerBrawler(brawlerId, "brawler$brawlerId", 11, 1000),
+                    brawler = CollectionBattleEntityTeamPlayerBrawler(brawlerId, "brawler$brawlerId", 11, 1000),
                 )
             }
         }
@@ -364,12 +364,12 @@ class StatsBattleAssemblerTest(
         battleId: Long,
         battleDate: LocalDate,
         tags: List<List<String>>,
-    ): List<StatsBattleTeamPlayerRow> {
+    ): List<CollectionBattleTeamPlayerRow> {
         var brawlerId = 0L
         return tags.flatMapIndexed { teamIdx, team ->
             team.mapIndexed { playerIdx, tag ->
                 brawlerId++
-                StatsBattleTeamPlayerRow(
+                CollectionBattleTeamPlayerRow(
                     battleDate = battleDate,
                     battleId = battleId,
                     teamIdx = teamIdx,

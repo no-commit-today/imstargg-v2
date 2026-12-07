@@ -4,8 +4,8 @@ import com.imstargg.core.batch.job.operation.BattleEventRegistrationAlertItemWri
 import com.imstargg.core.batch.job.operation.BattleEventRegistrationAlertJobConfig
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRotationItemEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationItemJpaRepository
@@ -42,8 +42,8 @@ class UnregisteredRotationEventAlertTask(
     private val battleEventJpaRepository: BattleEventJpaRepository,
     private val battleEventRotationJpaRepository: BattleEventRotationJpaRepository,
     private val battleEventRotationItemJpaRepository: BattleEventRotationItemJpaRepository,
-    private val statsRankBattleJpaRepository: StatsRankBattleJpaRepository,
-    private val statsResultBattleJpaRepository: StatsResultBattleJpaRepository,
+    private val collectionRankBattleJpaRepository: CollectionRankBattleJpaRepository,
+    private val collectionResultBattleJpaRepository: CollectionResultBattleJpaRepository,
 ) {
     /**
      * @param date 로테이션을 수집한 KST 날짜. 이 날 0시 이상, 다음 날 0시 미만에 수집된 로테이션을 본다.
@@ -86,8 +86,8 @@ class UnregisteredRotationEventAlertTask(
         date: LocalDate,
         eventBrawlStarsId: Long,
     ): Boolean =
-        statsRankBattleJpaRepository.existsByBattleDateAndEventBrawlStarsId(date, eventBrawlStarsId) ||
-            statsResultBattleJpaRepository.existsByBattleDateAndEventBrawlStarsId(date, eventBrawlStarsId)
+        collectionRankBattleJpaRepository.existsByBattleDateAndEventBrawlStarsId(date, eventBrawlStarsId) ||
+            collectionResultBattleJpaRepository.existsByBattleDateAndEventBrawlStarsId(date, eventBrawlStarsId)
 
     private fun alertUnregisteredEvent(item: BattleEventRotationItemEntity) {
         log.warn {
