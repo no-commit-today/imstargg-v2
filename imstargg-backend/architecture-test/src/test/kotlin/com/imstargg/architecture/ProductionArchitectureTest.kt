@@ -40,4 +40,12 @@ class ProductionArchitectureTest {
     fun `운영의 도메인은 모두 허용 관계가 선언돼 있다`() {
         assertThat(undeclaredDomains(PRODUCTION_BASE_PACKAGE)).isEmpty()
     }
+
+    @Test
+    fun `운영은 네 앱을 모두 읽는다`() {
+        val read = readApps(PRODUCTION_BASE_PACKAGE)
+
+        assertThat(read.modules.keys).containsExactlyInAnyOrder("api", "admin", "worker", "batch")
+        assertThat(read.skipped).isEmpty()
+    }
 }
