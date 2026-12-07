@@ -14,7 +14,8 @@ include(
     "support:datetime",
     "support:http-client",
     "support:logging",
-    "support:monitoring"
+    "support:monitoring",
+    "architecture-test"
 )
 
 pluginManagement {
