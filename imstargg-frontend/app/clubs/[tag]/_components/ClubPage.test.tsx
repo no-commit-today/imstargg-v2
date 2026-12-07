@@ -183,6 +183,14 @@ describe("ClubPage — 트로피 분포 · 보기 전환", () => {
     expect(items[items.indexOf("필요 트로피 40,000") + 1]).toBe("2–4만4명");
   });
 
+  it("바깥 0명 구간은 그리지 않고, 필요 트로피가 남은 구간보다 낮으면 점선 줄은 맨 아래다", async () => {
+    useApi({ club: { ...CLUB, requiredTrophies: 10000 }, initial: renewal() });
+    await renderPage();
+    const list = screen.getByRole("list", { name: "트로피 구간별 멤버 수" });
+    const items = within(list).getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toEqual(["4–6만13명", "2–4만4명", "필요 트로피 10,000"]);
+  });
+
   it("1024 미만 보기 전환: 트로피 분포를 고르면 멤버 묶음이, 멤버를 고르면 분포 카드가 1024 미만에서 숨는다", async () => {
     const user = userEvent.setup();
     useApi({ club: CLUB, initial: renewal() });

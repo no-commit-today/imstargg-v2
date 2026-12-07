@@ -113,16 +113,22 @@ export interface DistRowView {
 
 export interface DistView {
   rows: DistRowView[];
-  /** 필요 트로피 점선 줄: rows[index] 바로 앞. 필요 트로피가 0 이면 없다. */
+  /** 필요 트로피 점선 줄: rows[index] 바로 앞(index 가 rows 길이면 맨 아래). 필요 트로피가 0 이면 없다. */
   line: { index: number; text: string } | null;
 }
 
 /**
- * 트로피 분포(보드 '트로피 분포', 조립). 구간은 도메인 `trophyDistribution` 그대로(위가 높은 구간).
- * 점선 줄은 필요 트로피 이상인 구간들 바로 아래에 둔다: 경계에 맞으면 보드와 같은 자리, 경계 사이면 그 값을 품은 구간이 줄 아래다.
+ * 트로피 분포(보드 '트로피 분포', 조립). 구간은 도메인 `trophyDistribution` 그대로(위가 높은 구간)이고, 인원이 있는 가장 높은 ·
+ * 가장 낮은 구간 바깥의 0명 구간은 뺀다(조정자 판정 2026-12-08). 사이의 0명 구간은 축이 끊기지 않게 남긴다. 멤버가 없으면 자를
+ * 기준이 없어 모든 구간을 둔다.
+ * 점선 줄은 남은 구간 가운데 필요 트로피 이상인 구간들 바로 아래에 둔다: 경계에 맞으면 보드와 같은 자리, 경계 사이면 그 값을 품은
+ * 구간이 줄 아래다. 남은 구간보다 높으면 맨 위, 낮으면 맨 아래다.
  */
 export function toDistribution(members: readonly ClubMember[], requiredTrophies: number): DistView {
-  const buckets = trophyDistribution([...members]);
+  const all = trophyDistribution([...members]);
+  const first = all.findIndex((b) => b.count > 0);
+  const last = all.findLastIndex((b) => b.count > 0);
+  const buckets = first === -1 ? all : all.slice(first, last + 1);
   const max = Math.max(0, ...buckets.map((b) => b.count));
   const rows = buckets.map((b) => ({
     label: b.label,
