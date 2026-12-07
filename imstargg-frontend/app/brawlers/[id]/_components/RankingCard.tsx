@@ -91,6 +91,8 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
               <NameCell
                 href={r.href}
                 name={r.name}
+                // 목록 행처럼 미리 받지 않는다(조정자 결정 2026-12-08).
+                prefetch={false}
                 avatar={<BrawlerAvatar kind="player" name={r.name} imageUrl={r.iconUrl} decorative />}
                 sub={r.club}
               />

@@ -1,6 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import Link from "next/link";
+import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
+import type { NextRouter } from "next/router";
 import { delay, http, HttpResponse, type JsonBodyType } from "msw";
 import type { BrawlerInfoResponse } from "@/domains/brawler/dto";
 import { toBrawlerWithItems } from "@/domains/brawler/model";
@@ -128,6 +131,7 @@ describe("BrawlerScreen", () => {
   });
   afterEach(() => {
     server.events.removeAllListeners();
+    vi.unstubAllEnvs();
   });
 
   it("첫 렌더(서버 값)에 머리 승률 · 픽률 · 티어, 상성 · 2인 · 3인 표 첫 행이 있고 통계를 다시 부르지 않는다", async () => {
@@ -444,5 +448,36 @@ describe("BrawlerScreen", () => {
     renderWithProviders(<BrawlerScreen {...pageData()} />);
     await new Promise((r) => setTimeout(r, 20));
     expect(readRecents()).toEqual([]);
+  });
+
+  it("상성 · 조합 · 랭킹 행과 '전체 보기' 대화상자 행은 다른 상세를 미리 받지 않는다", async () => {
+    // next/link 의 미리 받기를 실제로 돌린다(src/ds/components/DataTable.prefetch.test.tsx 와 같은 방법): Vitest 의 next/link 는
+    // pages 라우터 Link 라 RouterContext 의 router.prefetch 를 부르고, 화면에 보이는 링크 미리 받기는 운영 빌드에서만 돈다.
+    useApi();
+    const user = userEvent.setup();
+    const prefetch = vi.fn(() => Promise.resolve());
+    const router = { prefetch, locale: undefined, isLocaleDomain: false } as unknown as NextRouter;
+    vi.stubEnv("NODE_ENV", "production");
+    renderWithProviders(
+      <RouterContext.Provider value={router}>
+        {/* 대조: 기본 링크가 미리 받아지면 미리 받기가 돌고 있다 */}
+        <Link href="/control-detail">대조</Link>
+        <BrawlerScreen {...pageData()} />
+      </RouterContext.Provider>,
+    );
+    // 대화상자를 열면 뒤 화면이 접근성 트리에서 빠지므로 랭킹 행을 먼저 본다.
+    expect(within(screen.getByRole("table", { name: "콜트 랭킹" })).getAllByRole("link")[0]).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/players\//),
+    );
+    await user.click(within(screen.getByRole("region", { name: "상대하기 어려운 브롤러" })).getByRole("button", { name: "전체 보기" }));
+    const dialog = await screen.findByRole("dialog", { name: "콜트가 상대하기 어려운 브롤러" });
+    expect(within(dialog).getByRole("link", { name: "미스터 P" })).toHaveAttribute("href", expect.stringMatching(/^\/brawlers\/\d+$/));
+
+    const hrefs = () => prefetch.mock.calls.map((c) => (c as unknown[])[0] as string);
+    await waitFor(() => expect(hrefs()).toContain("/control-detail"));
+    await new Promise((r) => setTimeout(r, 200));
+    // 경로의 '브롤러'(목록) · '전체 랭킹' 같은 다른 링크는 기본 그대로다. 상세 · 플레이어로 가는 행 링크만 끈다.
+    expect(hrefs().filter((h) => /^\/(brawlers\/\d+|players\/)/.test(h))).toEqual([]);
   });
 });

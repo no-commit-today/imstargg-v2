@@ -94,12 +94,16 @@ export function TableRow({ dim, className, ...rest }: TableRowProps) {
   return <tr {...rest} className={clsx("isg-table__row", className)} data-dim={dim ? "" : undefined} />;
 }
 
+/** next/link 의 미리 받기 값. 넘기지 않으면 next/link 기본(화면에 보이면 미리 받기)이다. */
+type RowLinkPrefetch = ComponentPropsWithoutRef<typeof Link>["prefetch"];
+
 /**
  * 행 전체를 덮는 빈 링크 `a.isg-table__link[aria-label]`. 안에 아무것도 넣지 않는다:
  * 행 안의 다른 a · button(펼침 단추 · 핀 · 빌드 칸)은 CSS 가 이 링크 위에 올려 따로 누른다.
+ * 행이 많은 목록은 `prefetch={false}` 로 미리 받기를 끈다(첫 요청 때 만드는 상세를 화면에 보이는 행마다 만들지 않게).
  */
-export function RowLink({ href, label }: { href: string; label: string }) {
-  return <Link className="isg-table__link" href={href} aria-label={label} />;
+export function RowLink({ href, label, prefetch }: { href: string; label: string; prefetch?: RowLinkPrefetch }) {
+  return <Link className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} />;
 }
 
 export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "title"> & {
@@ -113,10 +117,12 @@ export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "t
   title?: ReactNode;
   /** 작은 줄(`isg-table__sub`): 브롤러는 TableRole 하나, 그 밖은 글자 · sub-text · sub-num. */
   sub?: ReactNode;
+  /** 행 링크의 미리 받기(RowLink). 넘기지 않으면 next/link 기본. */
+  prefetch?: RowLinkPrefetch;
 };
 
 /** 이름 칸: `.isg-table__who`(얼굴 · `.isg-table__name` 의 이름 · 작은 줄) 뒤에 행 링크. */
-export function NameCell({ href, name, avatar, title, sub, ...rest }: NameCellProps) {
+export function NameCell({ href, name, avatar, title, sub, prefetch, ...rest }: NameCellProps) {
   return (
     <td {...rest}>
       <div className="isg-table__who">
@@ -126,7 +132,7 @@ export function NameCell({ href, name, avatar, title, sub, ...rest }: NameCellPr
           {sub != null && sub !== false ? <span className="isg-table__sub">{sub}</span> : null}
         </div>
       </div>
-      <RowLink href={href} label={name} />
+      <RowLink href={href} label={name} prefetch={prefetch} />
     </td>
   );
 }
@@ -170,8 +176,9 @@ const PINS_MAX = 3;
  * 브롤러 묶음 칸(예: 상대하기 어려운 브롤러): 링크를 셋까지, 링크마다 그 브롤러 상세로 간다.
  * 펼친 행은 핀 + 이름 글자. `bare`(데스크탑 묶음 열)는 핀만 두고 이름은 aria-label · title 이다.
  * 묶음이 비면 펼친 행은 문구, bare 는 '데이터 부족' 아이콘 하나(문구는 aria-label · title).
+ * `prefetch` 는 핀 링크마다 next/link 에 넘긴다(RowLink 와 같다). 넘기지 않으면 next/link 기본.
  */
-export function TablePins({ pins, bare }: { pins: readonly TablePinItem[]; bare?: boolean }) {
+export function TablePins({ pins, bare, prefetch }: { pins: readonly TablePinItem[]; bare?: boolean; prefetch?: RowLinkPrefetch }) {
   if (pins.length === 0) {
     return bare ? (
       <span className="isg-table__empty isg-table__hint" role="img" aria-label={NOT_ENOUGH} title={NOT_ENOUGH}>
@@ -188,6 +195,7 @@ export function TablePins({ pins, bare }: { pins: readonly TablePinItem[]; bare?
           key={pin.href}
           className="isg-table__pin"
           href={pin.href}
+          prefetch={prefetch}
           aria-label={bare ? pin.name : undefined}
           title={bare ? pin.name : undefined}
         >

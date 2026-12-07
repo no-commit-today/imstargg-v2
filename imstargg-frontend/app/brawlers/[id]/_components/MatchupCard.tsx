@@ -44,7 +44,8 @@ export function MatchupTable({ rows, columns, busy, portraitOnlyMobile, ...label
           return (
             <TableRow key={v.key}>
               {v.href ? (
-                <NameCell href={v.href} name={v.name} avatar={avatars[0]} />
+                // 상세 → 상세 미리 받기도 첫 요청 생성을 일으켜 끈다(조정자 결정 2026-12-08). 대화상자 표도 이 부품이다.
+                <NameCell href={v.href} name={v.name} avatar={avatars[0]} prefetch={false} />
               ) : (
                 <td>
                   <div className="isg-table__who">

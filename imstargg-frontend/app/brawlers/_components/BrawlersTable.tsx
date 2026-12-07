@@ -98,6 +98,8 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: Brawler
               <NameCell
                 href={v.href}
                 name={v.name}
+                // 행이 100줄 넘게 보이는 목록이라 미리 받지 않는다: 상세는 첫 요청 때 만들어 미리 받기마다 쪽 하나를 만든다.
+                prefetch={false}
                 avatar={<BrawlerAvatar name={v.name} rarity={v.rarity} imageUrl={v.portraitUrl} decorative />}
                 sub={<TableRole name={v.roleName} src={v.roleIconUrl} />}
               />

@@ -20,5 +20,6 @@ export function HardEnemies({ brawlerId, filter }: { brawlerId: number; filter: 
         <Skeleton width={144} />
       </span>
     );
-  return <TablePins pins={hardestEnemies(query.data)} />;
+  // 목록 행처럼 미리 받지 않는다: 펼칠 때마다 상세 셋을 첫 요청 생성시키지 않게(조정자 결정 2026-12-08).
+  return <TablePins pins={hardestEnemies(query.data)} prefetch={false} />;
 }
