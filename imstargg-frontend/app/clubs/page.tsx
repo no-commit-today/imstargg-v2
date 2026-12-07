@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { rankingApi } from "@/api/endpoints/ranking";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
 import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { COUNTRY_LABELS, parseCountry } from "@/domain/ranking/country";

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { MessagesResponse } from "@/api/types";
-import { pickName } from "@/domain/i18n";
+import { pickName } from "./i18n";
 
 // 백엔드가 프론트의 Language 보다 먼저 언어를 더한 응답
 const futureLanguageOnly = { ja: "シェリー" } as unknown as MessagesResponse;

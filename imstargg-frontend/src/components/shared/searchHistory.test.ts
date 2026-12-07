@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { addRecent, getRecents, clearRecents, RECENTS_LIMIT } from "@/lib/searchHistory";
+import { addRecent, getRecents, clearRecents, RECENTS_LIMIT } from "@/components/shared/searchHistory";
 
 describe("searchHistory", () => {
   beforeEach(() => {

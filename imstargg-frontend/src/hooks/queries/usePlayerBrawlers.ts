@@ -5,7 +5,7 @@ import { playerApi } from "@/api/endpoints/player";
 import { toPlayerBrawler } from "@/domain/player/mappers";
 import type { PlayerBrawler } from "@/domain/player/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 
 export function usePlayerBrawlers(
   tag: string,

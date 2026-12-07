@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { isValidTag } from "@/lib/tag";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import { toast } from "sonner";
 import { useRenewalSubmit } from "@/hooks/useRenewalSubmit";
 

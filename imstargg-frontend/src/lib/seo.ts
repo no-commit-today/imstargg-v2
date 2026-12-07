@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { env } from "@/config/env";
+import { env } from "@/lib/env";
 
 const SITE = {
   name: "ImStarGG",

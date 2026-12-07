@@ -36,3 +36,15 @@ export function isValidTag(input: string): boolean {
   if (body.length === 0) return false;
   return VALID_BODY.test(body);
 }
+
+const TAG_CHARS = /^[0289CGJLPQRUVY]+$/;
+
+export function isTagQuery(q: string): boolean {
+  return q.trim().startsWith("#");
+}
+
+export function looksLikeBareTag(q: string): boolean {
+  const s = q.trim();
+  if (s.startsWith("#") || s.length < 3) return false;
+  return TAG_CHARS.test(s.toUpperCase());
+}

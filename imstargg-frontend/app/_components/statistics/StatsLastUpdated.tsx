@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatRelativeTime } from "@/lib/relativeTime";
+import { formatRelativeTime } from "@/lib/time";
 
 /**
  * 상대 시간은 서버와 브라우저의 시각이 달라 그대로 그리면 하이드레이션이 어긋난다.

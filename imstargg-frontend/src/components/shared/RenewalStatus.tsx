@@ -1,7 +1,7 @@
 "use client";
 
 import { useRenewal, type RenewalKind } from "@/hooks/useRenewal";
-import { formatRelativeTime } from "@/lib/relativeTime";
+import { formatRelativeTime } from "@/lib/time";
 
 export function RenewalStatus({ kind, tag }: { kind: RenewalKind; tag: string }) {
   const { renewal, renewedAt, progressing, canRenew, triggerFailed } = useRenewal(kind, tag);

@@ -1,5 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
-import { apiFetch, type FetchOpts } from "@/api/client";
+import { apiFetch, type FetchOpts } from "@/lib/http/client";
 import type {
   BattleEventResponse,
   ListResponse,

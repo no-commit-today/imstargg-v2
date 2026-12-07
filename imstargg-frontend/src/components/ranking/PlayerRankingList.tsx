@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import type { PlayerRanking } from "@/domain/ranking/types";
 import Trophy from "@/components/primitives/Trophy";
 import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { env } from "@/config/env";
+import { env } from "@/lib/env";
 import HomeScreen from "./_components/HomeScreen";
 
 export const metadata: Metadata = buildMetadata({

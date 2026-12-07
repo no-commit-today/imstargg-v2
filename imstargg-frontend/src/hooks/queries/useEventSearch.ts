@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { eventApi } from "@/api/endpoints/event";
 import { toBattleEvent } from "@/domain/event/mappers";
 import { queryKeys } from "@/hooks/queries/queryKeys";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 
 export function useEventSearch(name: string) {
   const trimmed = name.trim();

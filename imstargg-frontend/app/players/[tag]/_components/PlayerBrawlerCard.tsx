@@ -7,7 +7,7 @@ import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import BrawlerTrophy from "@/components/primitives/BrawlerTrophy";
 import PowerLevel from "@/components/primitives/PowerLevel";
 import PrestigeBadge from "@/components/primitives/PrestigeBadge";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import { PlayerBrawlerOwnership } from "./PlayerBrawlerOwnership";
 
 export function PlayerBrawlerCard({ pb }: { pb: PlayerBrawler }) {

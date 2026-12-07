@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { renewalApi } from "@/api/endpoints/renewal";
-import { NotFoundError } from "@/api/errors";
+import { NotFoundError } from "@/lib/http/errors";
 import { emptyRenewal } from "@/domain/renewal/empty";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 

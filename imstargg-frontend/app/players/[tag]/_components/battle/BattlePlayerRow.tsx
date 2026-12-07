@@ -5,7 +5,7 @@ import RankedRankIcon from "@/components/primitives/RankedRankIcon";
 import BrawlerTrophy from "@/components/primitives/BrawlerTrophy";
 import StarIcon from "@/components/primitives/StarIcon";
 import { isSameTag } from "@/lib/tag";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import type { BattlePlayer } from "@/domain/battle/types";
 
 interface Props {

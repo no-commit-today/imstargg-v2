@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
+import { siteConfig } from "@/lib/site";
 import { FeedbackFooterLink } from "@/components/layout/FeedbackFooterLink";
 
 export default function SiteFooter() {

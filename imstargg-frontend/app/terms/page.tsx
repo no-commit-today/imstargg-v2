@@ -4,7 +4,7 @@
  * 검토·수정한 뒤 공개해야 합니다.
  */
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
+import { siteConfig } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
 import { LegalSection } from "../_components/LegalSection";
 

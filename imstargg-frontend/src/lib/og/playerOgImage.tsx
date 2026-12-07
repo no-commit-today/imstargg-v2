@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { playerApi } from "@/api/endpoints/player";
-import { NotFoundError } from "@/api/errors";
+import { NotFoundError } from "@/lib/http/errors";
 import { formatNumber } from "@/lib/format";
 import { loadOgFonts } from "@/lib/og/loadOgFonts";
 import { OgCard } from "@/lib/og/OgCard";

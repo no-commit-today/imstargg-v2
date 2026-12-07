@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalizeTag, stripHash, toUrlPath, isValidTag } from "@/lib/tag";
+import { normalizeTag, stripHash, toUrlPath, isValidTag, isTagQuery, looksLikeBareTag } from "@/lib/tag";
 
 describe("normalizeTag", () => {
   it.each([
@@ -38,5 +38,21 @@ describe("isValidTag", () => {
     expect(isValidTag("ABC?")).toBe(false);
     expect(isValidTag("")).toBe(false);
     expect(isValidTag("#")).toBe(false);
+  });
+});
+
+describe("isTagQuery / looksLikeBareTag", () => {
+  it("isTagQuery: 앞뒤 공백 뒤 # 로 시작", () => {
+    expect(isTagQuery(" #2pp")).toBe(true);
+    expect(isTagQuery("2PP")).toBe(false);
+  });
+  it("looksLikeBareTag", () => {
+    expect(looksLikeBareTag("2p")).toBe(false);
+    expect(looksLikeBareTag("2pp")).toBe(true);
+    expect(looksLikeBareTag("2PPX")).toBe(false);
+    expect(looksLikeBareTag("#2PPQ")).toBe(false);
+  });
+  it("normalizeTag 는 인코딩된 # 과 공백을 처리한다", () => {
+    expect(normalizeTag("%232pp ")).toBe("#2PP");
   });
 });

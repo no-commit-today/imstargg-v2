@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { eventApi } from "@/api/endpoints/event";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toBattleEvent } from "@/domain/event/mappers";
 import type { BattleEvent } from "@/domain/event/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";

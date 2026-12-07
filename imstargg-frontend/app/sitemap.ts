@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/config/env";
+import { env } from "@/lib/env";
 import { brawlerApi } from "@/api/endpoints/brawler";
 import { eventApi } from "@/api/endpoints/event";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.NEXT_PUBLIC_SITE_URL;
@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let brawlerEntries: MetadataRoute.Sitemap = [];
   try {
     const list = await brawlerApi.list({
-      next: { revalidate: CACHE_SECONDS.SEO_REFERENCE },
+      next: { revalidate: CACHE_SECONDS.DAY },
     });
     brawlerEntries = list.content.map((b) => ({
       url: `${base}/brawlers/${b.id}`,

@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { playerApi } from "@/api/endpoints/player";
 import { clubApi } from "@/api/endpoints/club";
 import type { PlayerResponse, ClubResponse, SliceResponse } from "@/api/types";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toPlayer } from "@/domain/player/mappers";
 import { toClub } from "@/domain/club/mappers";
 import { queryKeys } from "@/hooks/queries/queryKeys";

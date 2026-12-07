@@ -8,7 +8,7 @@ import type {
   BattleEventMode,
   RotationEvent,
 } from "@/domain/event/types";
-import { pickName } from "@/domain/i18n";
+import { pickName } from "@/lib/i18n";
 
 export function toBattleEventMode(dto: BattleEventModeResponse): BattleEventMode {
   return {

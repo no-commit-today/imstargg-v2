@@ -16,7 +16,7 @@ export class NotFoundError extends ApiError {
   }
 }
 
-class ServerError extends ApiError {
+export class ServerError extends ApiError {
   constructor(status: number, path: string) {
     super(status, path, `Server error ${status}: ${path}`);
     this.name = "ServerError";
@@ -41,4 +41,8 @@ export async function toApiError(res: Response, path: string): Promise<ApiError>
     // ignore
   }
   return new ApiError(res.status, path, detail || `HTTP ${res.status}`);
+}
+
+export function isNotFound(e: unknown): e is NotFoundError {
+  return e instanceof NotFoundError;
 }

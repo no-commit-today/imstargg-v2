@@ -7,7 +7,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatRelativeTime, formatAbsoluteTime } from "@/lib/relativeTime";
+import { formatRelativeTime, formatAbsoluteTime } from "@/lib/time";
 
 export function BattleTime({ iso }: { iso: string }) {
   const [open, setOpen] = useState(false);

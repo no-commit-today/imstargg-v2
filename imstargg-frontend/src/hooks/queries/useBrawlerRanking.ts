@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { rankingApi } from "@/api/endpoints/ranking";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toBrawlerRanking } from "@/domain/ranking/mappers";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 

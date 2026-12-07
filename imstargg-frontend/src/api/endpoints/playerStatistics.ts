@@ -1,4 +1,4 @@
-import { apiFetch, type FetchOpts } from "@/api/client";
+import { apiFetch, type FetchOpts } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
 import type {
   PlayerBrawlerRoleStatisticsResponse,

@@ -4,7 +4,7 @@ import type {
   BattlePlayerBrawlerResponse,
   BattleEventResponse,
 } from "@/api/types";
-import { pickName } from "@/domain/i18n";
+import { pickName } from "@/lib/i18n";
 import { toBrawler } from "@/domain/brawler/mappers";
 import type {
   Battle,

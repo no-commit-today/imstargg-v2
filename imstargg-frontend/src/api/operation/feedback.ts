@@ -1,4 +1,4 @@
-import { apiFetch } from "@/api/client";
+import { apiFetch } from "@/lib/http/client";
 
 export type FeedbackRating =
   | "VERY_SATISFIED"

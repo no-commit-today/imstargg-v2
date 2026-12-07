@@ -11,7 +11,7 @@ import Trophy from "@/components/primitives/Trophy";
 import PlayerPrestigeBadge from "@/components/primitives/PlayerPrestigeBadge";
 import { RenewalButton } from "@/components/shared/RenewalButton";
 import { RenewalStatus } from "@/components/shared/RenewalStatus";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import { PlayerRankedRankElo } from "./PlayerRankedRankElo";
 import { PlayerFameTier } from "./PlayerFameTier";
 

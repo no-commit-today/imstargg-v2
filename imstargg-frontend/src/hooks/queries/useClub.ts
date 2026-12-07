@@ -5,7 +5,7 @@ import { clubApi } from "@/api/endpoints/club";
 import { toClub } from "@/domain/club/mappers";
 import type { Club } from "@/domain/club/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 
 export function useClub(tag: string, options?: { initialData?: Club }) {
   return useQuery({

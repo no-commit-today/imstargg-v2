@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { computeCountdown, formatCountdown } from "@/lib/countdown";
+import { computeCountdown, formatCountdown } from "@/lib/time";
 
 type Props = {
   endTime: string;

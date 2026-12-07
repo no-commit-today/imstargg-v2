@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { eventApi } from "@/api/endpoints/event";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { toBattleEvent, toRotationEvent } from "@/domain/event/mappers";
 import { buildMetadata } from "@/lib/seo";
 import { AdUnit } from "@/components/ads/AdUnit";

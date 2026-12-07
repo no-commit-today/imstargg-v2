@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { battleApi } from "@/api/endpoints/battle";
 import type { BattleResponse, SliceResponse } from "@/api/types";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toBattle } from "@/domain/battle/mappers";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 

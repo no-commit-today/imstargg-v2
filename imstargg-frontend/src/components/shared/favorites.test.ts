@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { getFavorites, isFavorite, toggleFavorite } from "@/lib/favorites";
+import { getFavorites, isFavorite, toggleFavorite } from "@/components/shared/favorites";
 
 describe("favorites", () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { brawlerApi } from "@/api/endpoints/brawler";
 import { statisticsApi } from "@/api/endpoints/statistics";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { toBrawler } from "@/domain/brawler/mappers";
 import { toBrawlerResultStatistics } from "@/domain/statistics/mappers";
 import { parseTierRange, TIER_RANGE_LABELS } from "@/domain/statistics/enums";
@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const tierRange = parseTierRange(sp.tier);
 
   const [brawlersList, patches] = await Promise.all([
-    brawlerApi.list({ next: { revalidate: CACHE_SECONDS.BRAWLER_REFERENCE } }),
+    brawlerApi.list({ next: { revalidate: CACHE_SECONDS.HOUR } }),
     loadStatsPatches(),
   ]);
 

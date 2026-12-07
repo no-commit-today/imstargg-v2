@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { eventApi } from "@/api/endpoints/event";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { toBattleEvent } from "@/domain/event/mappers";
 import { eventMetadataDescription } from "@/domain/event/metadata";
-import { NotFoundError } from "@/api/errors";
+import { NotFoundError } from "@/lib/http/errors";
 import { buildMetadata } from "@/lib/seo";
 import { EventContent } from "./_components/EventContent";
 import { EventStatsSection } from "./_components/EventStatsSection";
@@ -17,8 +17,8 @@ export const revalidate = 60;
 
 export async function generateStaticParams() {
   const [rotation, ranked] = await Promise.all([
-    eventApi.rotation({ next: { revalidate: CACHE_SECONDS.SEO_REFERENCE } }),
-    eventApi.rankedOrEmpty({ next: { revalidate: CACHE_SECONDS.SEO_REFERENCE } }),
+    eventApi.rotation({ next: { revalidate: CACHE_SECONDS.DAY } }),
+    eventApi.rankedOrEmpty({ next: { revalidate: CACHE_SECONDS.DAY } }),
   ]);
   const ids = new Set<string>();
   for (const r of rotation.content) ids.add(String(r.event.id));

@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { statisticsApi } from "@/api/endpoints/statistics";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 import {
   DEFAULT_TROPHY_RANGE,
   type BrawlerTrophyRange,

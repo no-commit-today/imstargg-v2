@@ -3,12 +3,12 @@ import { clubApi } from "@/api/endpoints/club";
 import { renewalApi } from "@/api/endpoints/renewal";
 import { toClub } from "@/domain/club/mappers";
 import { emptyRenewal } from "@/domain/renewal/empty";
-import { NotFoundError } from "@/api/errors";
+import { NotFoundError } from "@/lib/http/errors";
 import { buildMetadata } from "@/lib/seo";
 import { normalizeTag } from "@/lib/tag";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import { formatNumber } from "@/lib/format";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { NotFoundView } from "@/components/shared/NotFoundView";
 import { ClubContent } from "./_components/ClubContent";
 

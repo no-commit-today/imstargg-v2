@@ -6,7 +6,7 @@
  * 함께 갱신해야 합니다.
  */
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
+import { siteConfig } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
 import { LegalSection } from "../_components/LegalSection";
 

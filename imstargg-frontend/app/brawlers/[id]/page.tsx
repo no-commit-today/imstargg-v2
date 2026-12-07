@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { brawlerApi } from "@/api/endpoints/brawler";
 import { statisticsApi } from "@/api/endpoints/statistics";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { toBrawlerWithItems } from "@/domain/brawler/mappers";
 import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domain/brawler/labels";
 import {
@@ -16,7 +16,7 @@ import {
   toTrioResultStatsItem,
 } from "@/domain/statistics/mappers";
 import { resolvePatchDate } from "@/domain/statistics/patch";
-import { NotFoundError } from "@/api/errors";
+import { NotFoundError } from "@/lib/http/errors";
 import type { BrawlerStatsInitial } from "@/hooks/queries/useBrawlerStats";
 import { buildMetadata } from "@/lib/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
@@ -31,14 +31,14 @@ type Params = { params: Promise<{ id: string }> };
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const list = await brawlerApi.list({ next: { revalidate: CACHE_SECONDS.SEO_REFERENCE } });
+  const list = await brawlerApi.list({ next: { revalidate: CACHE_SECONDS.DAY } });
   return list.content.map((b) => ({ id: String(b.id) }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   try {
-    const dto = await brawlerApi.get(id, { next: { revalidate: CACHE_SECONDS.BRAWLER_REFERENCE } });
+    const dto = await brawlerApi.get(id, { next: { revalidate: CACHE_SECONDS.HOUR } });
     const detail = toBrawlerWithItems(dto);
     const { brawler, items } = detail;
     const role = ROLE_LABEL_KO[brawler.role];
@@ -65,7 +65,7 @@ export default async function BrawlerPage({ params }: Params) {
   let detail;
   try {
     const dto = await brawlerApi.get(id, {
-      next: { revalidate: CACHE_SECONDS.BRAWLER_REFERENCE },
+      next: { revalidate: CACHE_SECONDS.HOUR },
     });
     detail = toBrawlerWithItems(dto);
   } catch (e) {

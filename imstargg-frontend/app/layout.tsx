@@ -5,7 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import { FeedbackDialogMount } from "@/components/layout/FeedbackDialogMount";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/providers/QueryProvider";
-import { env } from "@/config/env";
+import { env } from "@/lib/env";
 import { buildMetadata } from "@/lib/seo";
 import { GoogleAnalyticsScript } from "@/components/analytics/GoogleAnalyticsScript";
 import { bricolage, jetbrainsMono, koBrawl, lilitaOne, pretendard } from "./fonts";

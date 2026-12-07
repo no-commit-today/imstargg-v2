@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { ClubMember } from "@/domain/club/types";
 import type { ClubMemberRole } from "@/api/types";
 import { Button } from "@/components/ui/button";
-import { routes } from "@/config/routes";
+import { routes } from "@/lib/routes";
 import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";
 import Trophy from "@/components/primitives/Trophy";
 import { cn } from "@/lib/cn";

@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { statisticsApi } from "@/api/endpoints/statistics";
-import { CACHE_SECONDS } from "@/config/cache";
+import { CACHE_SECONDS } from "@/lib/cache";
 import { DEFAULT_TIER_RANGE } from "@/domain/statistics/enums";
 import {
   toBrawlerRankStats,

@@ -13,7 +13,7 @@ import type {
   BrawlerItems,
   BrawlerWithItems,
 } from "@/domain/brawler/types";
-import { pickName } from "@/domain/i18n";
+import { pickName } from "@/lib/i18n";
 
 type ItemDto =
   | GadgetResponse

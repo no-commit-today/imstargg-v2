@@ -5,7 +5,7 @@ import { playerApi } from "@/api/endpoints/player";
 import { toPlayer } from "@/domain/player/mappers";
 import type { Player } from "@/domain/player/types";
 import { queryKeys } from "@/hooks/queries/queryKeys";
-import { QUERY_STALE_TIME } from "@/config/cache";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 
 export function usePlayer(tag: string, options?: { initialData?: Player }) {
   return useQuery({

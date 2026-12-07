@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/api/client", () => ({ apiFetch: vi.fn() }));
+vi.mock("@/lib/http/client", () => ({ apiFetch: vi.fn() }));
 vi.mock("next/navigation", () => ({ unstable_rethrow: vi.fn() }));
 
 import { unstable_rethrow } from "next/navigation";
-import { apiFetch } from "@/api/client";
+import { apiFetch } from "@/lib/http/client";
 import { eventApi } from "@/api/endpoints/event";
 
 const mockedApiFetch = vi.mocked(apiFetch);

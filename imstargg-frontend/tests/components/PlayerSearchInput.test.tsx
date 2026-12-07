@@ -5,8 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../setup/msw";
 import { PlayerSearchInput } from "@/components/shared/PlayerSearchInput";
-import { addRecent } from "@/lib/searchHistory";
-import { toggleFavorite } from "@/lib/favorites";
+import { addRecent } from "@/components/shared/searchHistory";
+import { toggleFavorite } from "@/components/shared/favorites";
 
 const pushMock = vi.fn();
 

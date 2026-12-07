@@ -1,5 +1,5 @@
 import { normalizeTag } from "@/lib/tag";
-import type { SearchEntry, SearchEntryKind } from "@/lib/searchHistory";
+import type { SearchEntry, SearchEntryKind } from "@/components/shared/searchHistory";
 
 const FAVORITES_KEY = "imstargg.search.favorites.v2";
 const FAVORITES_LIMIT = 50;

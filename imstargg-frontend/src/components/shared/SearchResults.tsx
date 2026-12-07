@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import type { ClubResponse, PlayerResponse, SliceResponse } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import Trophy from "@/components/primitives/Trophy";
-import { routes } from "@/config/routes";
-import { addRecent } from "@/lib/searchHistory";
+import { routes } from "@/lib/routes";
+import { addRecent } from "@/components/shared/searchHistory";
 import { usePlayerSearch, useClubSearch } from "@/hooks/queries/useSearch";
 
 interface ResultItem {

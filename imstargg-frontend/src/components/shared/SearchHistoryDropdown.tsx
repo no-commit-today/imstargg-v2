@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { SearchEntry, SearchEntryKind } from "@/lib/searchHistory";
-import { routes } from "@/config/routes";
+import type { SearchEntry, SearchEntryKind } from "@/components/shared/searchHistory";
+import { routes } from "@/lib/routes";
 
 interface Props {
   recents: SearchEntry[];
