@@ -10,54 +10,7 @@ class CrossDomainRulesTest {
         assertThat(apps.modules.keys).containsExactlyInAnyOrder("api", "worker")
         assertThat(apps.skipped).containsExactlyInAnyOrder("admin", "batch")
 
-        assertThat(violations).containsExactlyInAnyOrder(
-            violation("DIRECTION", "api/brawlstars/implement/ExBackward.kt", "api.statistics.domain.ExTier"),
-            violation(
-                "NON_PUBLIC",
-                "api/operation/implement/ExOperationPeek.kt",
-                "api.brawlstars.implement.ExBrawlerRepository",
-            ),
-            violation(
-                "NON_PUBLIC",
-                "api/operation/implement/ExOperationPeek.kt",
-                "api.brawlstars.implement.ExBrawlerCache",
-            ),
-            violation(
-                "NON_PUBLIC",
-                "api/operation/controller/ExOperationController.kt",
-                "api.brawlstars.controller.v1.request.ExBrawlerRequest",
-            ),
-            violation(
-                "SERVICE_SYNC_CALL",
-                "api/operation/implement/ExOperationReader.kt",
-                "api.brawlstars.application.ExBrawlerService",
-            ),
-            violation(
-                "SERVICE_CALLER",
-                "api/renewal/controller/ExRenewalController.kt",
-                "api.brawlstars.application.ExBrawlerService",
-            ),
-            violation(
-                "RESPONSE_USER",
-                "api/renewal/application/ExRenewalService.kt",
-                "api.statistics.controller.response.ExStatisticsResponse",
-            ),
-            violation(
-                "NON_PUBLIC",
-                "api/operation/application/ExOperationService.kt",
-                "api.brawlstars.implement.ExBrawlerCache",
-            ),
-            violation(
-                "DIRECTION",
-                "api/brawlstars/implement/ExBackwardCaller.kt",
-                "api.statistics.application.ExStatisticsService",
-            ),
-            violation(
-                "SERVICE_SYNC_CALL",
-                "api/operation/controller/ExOperationController.kt",
-                "api.brawlstars.application.ExBrawlerService",
-            ),
-        )
+        assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_EXAMPLE_VIOLATIONS)
 
         val twoRules = violations.groupBy { it.source to it.target }.filterValues { it.size > 1 }
         assertThat(twoRules).describedAs("같은 (출발 파일, 대상 타입)에 규칙이 둘 이상이다").isEmpty()
@@ -119,7 +72,7 @@ class CrossDomainRulesTest {
     }
 
     companion object {
-        private const val BASE_PACKAGE = "com.imstargg.archexample"
+        private const val BASE_PACKAGE = EXAMPLE_BASE_PACKAGE
 
         private fun rules(
             sourcePackage: String,
@@ -129,11 +82,5 @@ class CrossDomainRulesTest {
         private val violations by lazy {
             crossDomainViolations(BASE_PACKAGE, listOf("/architecture-test/src/main/kotlin/"))
         }
-
-        private fun violation(
-            rule: String,
-            file: String,
-            target: String,
-        ) = Violation(rule, "com/imstargg/archexample/$file", "$BASE_PACKAGE.$target")
     }
 }
