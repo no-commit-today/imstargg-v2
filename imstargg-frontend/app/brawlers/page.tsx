@@ -8,13 +8,13 @@ import { toBrawlerResultStatistics } from "@/domain/statistics/mappers";
 import { parseTierRange, TIER_RANGE_LABELS } from "@/domain/statistics/enums";
 import { resolvePatchDate } from "@/domain/statistics/patch";
 import { sortByName } from "@/domain/brawler/filters";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { StatsFilterSelector } from "@app/_components/statistics/StatsFilterSelector";
 import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { BrawlerStatsTable } from "./_components/BrawlerStatsTable";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 
 export const metadata: Metadata = buildMetadata({
   title: "브롤러 메타 | ImStarGG",

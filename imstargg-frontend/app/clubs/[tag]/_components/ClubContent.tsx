@@ -10,8 +10,8 @@ import { sortMembers } from "@/domain/club/members";
 import { ClubHeader } from "./ClubHeader";
 import { ClubMembers } from "./ClubMembers";
 import { ClubTrophyDistribution } from "./ClubTrophyDistribution";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 
 type Props = {
   tag: string;

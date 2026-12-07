@@ -3,7 +3,7 @@
 실행 (imstargg-frontend 디렉토리에서):
     uv run --with fonttools --with brotli python scripts/subset_fonts.py
 
-산출물은 app/fonts/ 에 커밋한다. 원본: src/lib/og/fonts/(KoBrawl — OG 이미지가 런타임에 그대로 읽는다),
+산출물은 app/fonts/ 에 커밋한다. 원본: src/web/og/fonts/(KoBrawl — OG 이미지가 런타임에 그대로 읽는다),
 node_modules/pretendard/(Pretendard — devDependency).
 """
 from pathlib import Path

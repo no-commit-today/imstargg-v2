@@ -15,7 +15,7 @@ import {
 } from "@/components/shared/searchHistory";
 import { getFavorites, isFavorite as readIsFavorite, toggleFavorite } from "@/components/shared/favorites";
 import { SearchHistoryDropdown } from "@/components/shared/SearchHistoryDropdown";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/web/useDebouncedValue";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 import { routes } from "@/lib/routes";
 import { QUERY_STALE_TIME } from "@/lib/cache";

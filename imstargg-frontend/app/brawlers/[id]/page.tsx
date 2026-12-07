@@ -18,13 +18,13 @@ import {
 import { resolvePatchDate } from "@/domain/statistics/patch";
 import { NotFoundError } from "@/lib/http/errors";
 import type { BrawlerStatsInitial } from "@/hooks/queries/useBrawlerStats";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { BrawlerContent } from "./_components/BrawlerContent";
 import { loadBrawlerInfo } from "./_lib/loadBrawlerInfo";
 import { BrawlerStatsPanel } from "./_components/BrawlerStatsPanel";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 
 type Params = { params: Promise<{ id: string }> };
 

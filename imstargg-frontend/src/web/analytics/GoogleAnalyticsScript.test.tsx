@@ -3,7 +3,7 @@ import {
   GOOGLE_ANALYTICS_ID,
   GoogleAnalyticsScript,
   shouldLoadGoogleAnalytics,
-} from "@/components/analytics/GoogleAnalyticsScript";
+} from "@/web/analytics/GoogleAnalyticsScript";
 
 describe("shouldLoadGoogleAnalytics", () => {
   it("loads only in production", () => {

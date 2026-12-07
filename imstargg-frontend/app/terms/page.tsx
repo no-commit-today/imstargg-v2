@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { LegalSection } from "../_components/LegalSection";
 
 export const metadata: Metadata = buildMetadata({

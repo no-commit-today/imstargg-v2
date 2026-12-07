@@ -5,11 +5,11 @@ import { CACHE_SECONDS } from "@/lib/cache";
 import { toBattleEvent } from "@/domain/event/mappers";
 import { eventMetadataDescription } from "@/domain/event/metadata";
 import { NotFoundError } from "@/lib/http/errors";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { EventContent } from "./_components/EventContent";
 import { EventStatsSection } from "./_components/EventStatsSection";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 
 type Params = { params: Promise<{ id: string }> };
 

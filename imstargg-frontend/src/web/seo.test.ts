@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 
 describe("buildMetadata", () => {
   const base = {

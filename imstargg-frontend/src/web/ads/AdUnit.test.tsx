@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { AdUnit } from "@/components/ads/AdUnit";
+import { AdUnit } from "@/web/ads/AdUnit";
 
 describe("AdUnit", () => {
   it("slot 이 비어 있으면 아무것도 렌더링하지 않는다", () => {

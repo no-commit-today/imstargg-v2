@@ -7,7 +7,7 @@ import { CACHE_SECONDS } from "@/lib/cache";
 import { toPlayer, toPlayerBrawler } from "@/domain/player/mappers";
 import { emptyRenewal } from "@/domain/renewal/empty";
 import { NotFoundError } from "@/lib/http/errors";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { normalizeTag } from "@/lib/tag";
 import { routes } from "@/lib/routes";
 import { formatNumber } from "@/lib/format";

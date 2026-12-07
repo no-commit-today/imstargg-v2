@@ -4,7 +4,7 @@ import { renewalApi } from "@/api/endpoints/renewal";
 import { toClub } from "@/domain/club/mappers";
 import { emptyRenewal } from "@/domain/renewal/empty";
 import { NotFoundError } from "@/lib/http/errors";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { normalizeTag } from "@/lib/tag";
 import { routes } from "@/lib/routes";
 import { formatNumber } from "@/lib/format";

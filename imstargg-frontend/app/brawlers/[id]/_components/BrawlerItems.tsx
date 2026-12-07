@@ -14,7 +14,7 @@ import {
 } from "@/domain/statistics/enums";
 import type { ItemOwnership } from "@/domain/statistics/types";
 import { useItemOwnership } from "@/hooks/queries/useItemOwnership";
-import { applySearchShallow } from "@/lib/shallowSearch";
+import { applySearchShallow } from "@/web/shallowSearch";
 import { cn } from "@/lib/cn";
 import { TrophyRangeSelector } from "@app/_components/statistics/TrophyRangeSelector";
 import { BrawlerItemCard } from "./BrawlerItemCard";

@@ -11,7 +11,7 @@ import {
   resolvePatchDate,
   type StatsPatch,
 } from "@/domain/statistics/patch";
-import { applySearchShallow } from "@/lib/shallowSearch";
+import { applySearchShallow } from "@/web/shallowSearch";
 import {
   useBrawlerStats,
   type BrawlerStatsInitial,

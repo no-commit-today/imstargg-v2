@@ -3,7 +3,7 @@ import {
   GOOGLE_ADSENSE_CLIENT,
   GOOGLE_ADSENSE_SCRIPT_SRC,
   shouldLoadGoogleAdsense,
-} from "@/components/ads/GoogleAdsenseScript";
+} from "@/web/ads/GoogleAdsenseScript";
 
 describe("shouldLoadGoogleAdsense", () => {
   it("loads only in production", () => {

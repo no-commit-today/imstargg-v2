@@ -12,8 +12,8 @@ import { PlayerBrawlers } from "./PlayerBrawlers";
 import { PlayerBattles } from "./PlayerBattles";
 import { PlayerStatistics } from "./statistics/PlayerStatistics";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 
 type Props = {
   tag: string;

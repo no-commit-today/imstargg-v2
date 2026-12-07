@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { env } from "@/lib/env";
 import HomeScreen from "./_components/HomeScreen";
 

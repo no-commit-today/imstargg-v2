@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { eventApi } from "@/api/endpoints/event";
 import { CACHE_SECONDS } from "@/lib/cache";
 import { toBattleEvent, toRotationEvent } from "@/domain/event/mappers";
-import { buildMetadata } from "@/lib/seo";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { buildMetadata } from "@/web/seo";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 import EventsListPage from "./_components/EventsListPage";
 
 export const metadata: Metadata = buildMetadata({

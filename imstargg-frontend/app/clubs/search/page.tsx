@@ -4,7 +4,7 @@ import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
 import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { ClubSearchResults } from "@/components/shared/SearchResults";
 import { RenewalCard } from "@/components/shared/RenewalCard";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 
 type SearchParams = Promise<{ q?: string }>;
 

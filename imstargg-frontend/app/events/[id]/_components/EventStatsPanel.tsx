@@ -21,7 +21,7 @@ import {
   useEventResultStats,
 } from "@/hooks/queries/useEventStats";
 import type { StatsFilter } from "@/hooks/queries/useBrawlerStats";
-import { applySearchShallow } from "@/lib/shallowSearch";
+import { applySearchShallow } from "@/web/shallowSearch";
 import { StatsFilterSelectorView } from "@app/_components/statistics/StatsFilterSelector";
 import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { EventResultStatsTable } from "./EventResultStatsTable";

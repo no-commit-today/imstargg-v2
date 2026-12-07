@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { loadOgFonts } from "@/lib/og/loadOgFonts";
+import { loadOgFonts } from "@/web/og/loadOgFonts";
 
 // satori 는 woff2 를 읽지 못한다. TrueType(00 01 00 00)·OpenType CFF("OTTO") 만 받는다.
 function sfntSignature(data: Buffer): string {

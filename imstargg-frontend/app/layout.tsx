@@ -4,10 +4,10 @@ import TopNav from "@/components/layout/TopNav";
 import SiteFooter from "@/components/layout/site-footer";
 import { FeedbackDialogMount } from "@/components/layout/FeedbackDialogMount";
 import { Toaster } from "@/components/ui/sonner";
-import { QueryProvider } from "@/providers/QueryProvider";
+import { QueryProvider } from "@/web/providers/QueryProvider";
 import { env } from "@/lib/env";
-import { buildMetadata } from "@/lib/seo";
-import { GoogleAnalyticsScript } from "@/components/analytics/GoogleAnalyticsScript";
+import { buildMetadata } from "@/web/seo";
+import { GoogleAnalyticsScript } from "@/web/analytics/GoogleAnalyticsScript";
 import { bricolage, jetbrainsMono, koBrawl, lilitaOne, pretendard } from "./fonts";
 
 export const metadata: Metadata = {

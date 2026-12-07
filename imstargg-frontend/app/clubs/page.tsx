@@ -5,11 +5,11 @@ import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
 import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { COUNTRY_LABELS, parseCountry } from "@/domain/ranking/country";
 import { toClubRanking } from "@/domain/ranking/mappers";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/web/seo";
 import { CountrySelect } from "@/components/ranking/CountrySelect";
 import { ClubRankingList } from "@/components/ranking/ClubRankingList";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 
 type SearchParams = Promise<{ country?: string }>;
 
