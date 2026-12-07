@@ -1,3 +1,4 @@
+import type { ComponentPropsWithoutRef } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { GameImage } from "./GameImage";
@@ -13,6 +14,8 @@ export type EventCardProps = {
   mapImageUrl?: string | null;
   /** 남은 시간 칩 글자("45분 남음" — 큰 단위 하나, 서식은 부르는 쪽). 없으면 칩을 넣지 않는다. */
   remaining?: string | null;
+  /** next/link 의 미리 받기. 넘기지 않으면 next/link 기본(화면에 보이면 미리 받기)이다. 카드가 많은 목록은 false. */
+  prefetch?: ComponentPropsWithoutRef<typeof Link>["prefetch"];
   className?: string;
 };
 
@@ -28,10 +31,11 @@ export function EventCard({
   mapName,
   mapImageUrl,
   remaining,
+  prefetch,
   className,
 }: EventCardProps) {
   return (
-    <Link href={href} className={clsx("isg-event", "isg-mode", className)} {...modeAttr(mode)}>
+    <Link href={href} prefetch={prefetch} className={clsx("isg-event", "isg-mode", className)} {...modeAttr(mode)}>
       <ModeLabel variant="band" mode={mode} name={modeName} iconUrl={modeIconUrl} sub={mapName} />
       <div className="isg-event__map">
         {mapImageUrl ? (

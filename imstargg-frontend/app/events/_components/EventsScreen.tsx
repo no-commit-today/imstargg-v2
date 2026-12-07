@@ -46,7 +46,10 @@ function useRefreshAfterEarliestEnd(rotation: readonly RotationEvent[]) {
   }, [rotation, firedFor, router]);
 }
 
-/** 1024 미만 최소 104px · 이상 150px 자동 열(README EventCard). */
+/**
+ * 1024 미만 최소 104px · 이상 150px 자동 열(README EventCard). 카드는 상세를 미리 받지 않는다: 상세는 첫 요청 때 만들어
+ * 화면에 보이는 카드마다 미리 받으면 쪽을 그만큼 만든다(조정자 결정 2026-12-08, 브롤러 행과 같다).
+ */
 function CardGrid({ cards }: { cards: readonly EventCardView[] }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-8 lg:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] lg:gap-12">
@@ -60,6 +63,7 @@ function CardGrid({ cards }: { cards: readonly EventCardView[] }) {
           mapName={c.mapName}
           mapImageUrl={c.mapImageUrl}
           remaining={c.remaining}
+          prefetch={false}
         />
       ))}
     </div>

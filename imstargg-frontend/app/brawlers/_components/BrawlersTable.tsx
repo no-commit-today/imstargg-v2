@@ -17,7 +17,7 @@ import {
 import type { StatsFilter } from "@/domains/statistics/queries";
 import { toRowView, type BrawlerSortKey, type BrawlerStatRow } from "../_lib/brawlerRows";
 import { HardEnemies } from "./HardEnemies";
-import { useRowMove } from "./useRowMove";
+import { useRowMove } from "@/web/useRowMove";
 
 /** 1024 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */
 const MOBILE_COLUMNS = 5;
