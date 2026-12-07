@@ -9,15 +9,15 @@ import com.imstargg.CoreWorkerContextTest
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.client.brawlstars.response.BattleResponse
 import com.imstargg.client.brawlstars.response.ListResponse
+import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.core.enums.PlayerStatus
-import com.imstargg.core.enums.StatsPlayerStatus
 import com.imstargg.core.worker.config.StatsBattleScheduleProperties
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlStarsApiMaintenanceJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
-import com.imstargg.infrastructure.db.core.test.fixture.StatsPlayerEntityFixture.Companion.aStatsPlayerEntity
 import com.ninjasquad.springmockk.MockkBean
 import io.github.resilience4j.ratelimiter.RateLimiter
 import io.github.resilience4j.ratelimiter.RequestNotPermitted
@@ -47,7 +47,7 @@ class StatsBattleAccumulationServiceTest(
     private val sut: StatsBattleAccumulationService,
     private val properties: StatsBattleScheduleProperties,
     private val brawlStarsClient: BrawlStarsClient,
-    private val statsPlayerRepository: StatsPlayerJpaRepository,
+    private val collectionPlayerRepository: CollectionPlayerJpaRepository,
     private val playerRepository: PlayerJpaRepository,
     private val brawlStarsApiMaintenanceRepository: BrawlStarsApiMaintenanceJpaRepository,
     private val cleanUp: CleanUp,
@@ -69,8 +69,8 @@ class StatsBattleAccumulationServiceTest(
         // 서비스는 ID 를 [1, 최대 ID] 에서 뽑으므로 운영처럼 1부터 채운다 — CleanUp 은 ID 를 되돌리지 않아 앞 테스트만큼 밀린다
         jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
         idByTag =
-            statsPlayerRepository
-                .saveAll((1..200).map { aStatsPlayerEntity().withBrawlStarsTag("#P$it").build() })
+            collectionPlayerRepository
+                .saveAll((1..200).map { aCollectionPlayerEntity().withBrawlStarsTag("#P$it").build() })
                 .associate { it.brawlStarsTag to it.id!! }
     }
 
@@ -138,7 +138,9 @@ class StatsBattleAccumulationServiceTest(
 
         // then
         verify(exactly = requestedTags().size - 1) { statsBattleAggregator.aggregate(any()) }
-        assertThat(statsPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status).isEqualTo(StatsPlayerStatus.ACTIVE)
+        assertThat(
+            collectionPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status,
+        ).isEqualTo(CollectionPlayerStatus.ACTIVE)
         assertThat(brawlStarsApiMaintenanceRepository.count()).isEqualTo(0)
         val errors = logAppender.list.filter { it.level == Level.ERROR }
         assertThat(errors).hasSize(1)
@@ -155,7 +157,9 @@ class StatsBattleAccumulationServiceTest(
         sut.accumulate()
 
         // then
-        assertThat(statsPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status).isEqualTo(StatsPlayerStatus.ACTIVE)
+        assertThat(
+            collectionPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status,
+        ).isEqualTo(CollectionPlayerStatus.ACTIVE)
         verify(exactly = requestedTags().size - 1) { statsBattleAggregator.aggregate(any()) }
         val warn = logAppender.list.single { it.level == Level.WARN }
         assertThat(warn.formattedMessage).isEqualTo("[배틀 통계 축적] API 오류 status=403 tag=${failedTag.get()}")
@@ -187,11 +191,11 @@ class StatsBattleAccumulationServiceTest(
         val tags = requestedTags()
         assertThat(tags).isNotEmpty()
         tags.forEach { tag ->
-            assertThat(statsPlayerRepository.findById(idByTag.getValue(tag)).get().status)
-                .isEqualTo(StatsPlayerStatus.BATTLE_LOG_UNAVAILABLE)
+            assertThat(collectionPlayerRepository.findById(idByTag.getValue(tag)).get().status)
+                .isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
             assertThat(playerRepository.findByBrawlStarsTag(tag)!!.status).isEqualTo(PlayerStatus.ACTIVE)
         }
-        assertThat(statsPlayerRepository.count()).isEqualTo(200)
+        assertThat(collectionPlayerRepository.count()).isEqualTo(200)
     }
 
     @Test
@@ -199,8 +203,8 @@ class StatsBattleAccumulationServiceTest(
         // given
         // 10의 배수 태그만 ACTIVE 로 남긴다 — 최대 ID 행(#P200)이 ACTIVE 라 어떤 무작위 ID 로도 ACTIVE 행이 잡힌다
         val activeTags = (10..200 step 10).map { "#P$it" }.toSet()
-        statsPlayerRepository.saveAll(
-            statsPlayerRepository
+        collectionPlayerRepository.saveAll(
+            collectionPlayerRepository
                 .findAll()
                 .filter { it.brawlStarsTag !in activeTags }
                 .onEach { it.markBattleLogUnavailable() },
@@ -232,18 +236,18 @@ class StatsBattleAccumulationServiceTest(
         val notFoundTags = requestedTags() - maintenanceTag.get()
         assertThat(notFoundTags).isNotEmpty()
         notFoundTags.forEach { tag ->
-            assertThat(statsPlayerRepository.findById(idByTag.getValue(tag)).get().status)
-                .isEqualTo(StatsPlayerStatus.BATTLE_LOG_UNAVAILABLE)
+            assertThat(collectionPlayerRepository.findById(idByTag.getValue(tag)).get().status)
+                .isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
         }
-        assertThat(statsPlayerRepository.findById(idByTag.getValue(maintenanceTag.get())).get().status)
-            .isEqualTo(StatsPlayerStatus.ACTIVE)
+        assertThat(collectionPlayerRepository.findById(idByTag.getValue(maintenanceTag.get())).get().status)
+            .isEqualTo(CollectionPlayerStatus.ACTIVE)
         assertThat(brawlStarsApiMaintenanceRepository.count()).isEqualTo(1)
     }
 
     @Test
     fun `뽑을 ACTIVE 플레이어가 없으면 API 를 부르지 않는다`() {
         // given
-        statsPlayerRepository.saveAll(statsPlayerRepository.findAll().onEach { it.markBattleLogUnavailable() })
+        collectionPlayerRepository.saveAll(collectionPlayerRepository.findAll().onEach { it.markBattleLogUnavailable() })
 
         // when
         sut.accumulate()

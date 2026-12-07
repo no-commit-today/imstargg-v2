@@ -7,7 +7,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsRankBattl
 import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.configuration.annotation.StepScope
@@ -22,18 +22,18 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
 
 @Configuration
-class StatsPlayerSyncJobConfig(
+class CollectionPlayerSyncJobConfig(
     private val jobRepository: JobRepository,
     private val txManager: PlatformTransactionManager,
     private val entityManagerFactory: EntityManagerFactory,
-    private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
+    private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val assembler: StatsBattleAssembler,
 ) {
     companion object {
         const val JOB_NAME = "statsPlayerSyncJob"
-        const val DATE_PARAMETER_NAME = "statsPlayerSyncJobDateJobParameter"
-        const val RANK_BATTLE_STEP_NAME = "statsPlayerSyncFromRankBattleStep"
-        const val RESULT_BATTLE_STEP_NAME = "statsPlayerSyncFromResultBattleStep"
+        const val DATE_PARAMETER_NAME = "collectionPlayerSyncJobDateJobParameter"
+        const val RANK_BATTLE_STEP_NAME = "collectionPlayerSyncFromRankBattleStep"
+        const val RESULT_BATTLE_STEP_NAME = "collectionPlayerSyncFromResultBattleStep"
         private const val CHUNK_SIZE = 1000
     }
 
@@ -42,20 +42,20 @@ class StatsPlayerSyncJobConfig(
     fun dateJobParameter() = DateJobParameter()
 
     @Bean(JOB_NAME)
-    fun statsPlayerSyncJob(): Job =
+    fun collectionPlayerSyncJob(): Job =
         JobBuilder(JOB_NAME, jobRepository)
             .validator(
                 DefaultJobParametersValidator(
                     arrayOf(DateJobParameter.KEY),
                     arrayOf(),
                 ),
-            ).start(statsPlayerSyncFromRankBattleStep())
-            .next(statsPlayerSyncFromResultBattleStep())
+            ).start(collectionPlayerSyncFromRankBattleStep())
+            .next(collectionPlayerSyncFromResultBattleStep())
             .build()
 
     @Bean(RANK_BATTLE_STEP_NAME)
     @JobScope
-    fun statsPlayerSyncFromRankBattleStep(): Step =
+    fun collectionPlayerSyncFromRankBattleStep(): Step =
         ChunkOrientedStepBuilder<StatsRankBattleEntity, StatsRankBattleEntity>(
             RANK_BATTLE_STEP_NAME,
             jobRepository,
@@ -67,7 +67,7 @@ class StatsPlayerSyncJobConfig(
 
     @Bean(RESULT_BATTLE_STEP_NAME)
     @JobScope
-    fun statsPlayerSyncFromResultBattleStep(): Step =
+    fun collectionPlayerSyncFromResultBattleStep(): Step =
         ChunkOrientedStepBuilder<StatsResultBattleEntity, StatsResultBattleEntity>(
             RESULT_BATTLE_STEP_NAME,
             jobRepository,
@@ -82,7 +82,7 @@ class StatsPlayerSyncJobConfig(
     fun statsRankBattleReader(): KeysetItemReader<StatsRankBattleEntity> {
         val rankBattle = QStatsRankBattleEntity.statsRankBattleEntity
         return KeysetItemReader(
-            name = "statsPlayerSyncRankBattleReader",
+            name = "collectionPlayerSyncRankBattleReader",
             entityManagerFactory = entityManagerFactory,
             pageSize = CHUNK_SIZE.toLong(),
             idPath = rankBattle.id,
@@ -99,7 +99,7 @@ class StatsPlayerSyncJobConfig(
     fun statsResultBattleReader(): KeysetItemReader<StatsResultBattleEntity> {
         val resultBattle = QStatsResultBattleEntity.statsResultBattleEntity
         return KeysetItemReader(
-            name = "statsPlayerSyncResultBattleReader",
+            name = "collectionPlayerSyncResultBattleReader",
             entityManagerFactory = entityManagerFactory,
             pageSize = CHUNK_SIZE.toLong(),
             idPath = resultBattle.id,
@@ -114,10 +114,10 @@ class StatsPlayerSyncJobConfig(
     @Bean
     @StepScope
     fun statsRankBattlePlayerSyncJobItemWriter() =
-        StatsPlayerSyncJobItemWriter<StatsRankBattleEntity>(statsPlayerJpaRepository, assembler::assembleRank)
+        CollectionPlayerSyncJobItemWriter<StatsRankBattleEntity>(collectionPlayerJpaRepository, assembler::assembleRank)
 
     @Bean
     @StepScope
     fun statsResultBattlePlayerSyncJobItemWriter() =
-        StatsPlayerSyncJobItemWriter<StatsResultBattleEntity>(statsPlayerJpaRepository, assembler::assembleResult)
+        CollectionPlayerSyncJobItemWriter<StatsResultBattleEntity>(collectionPlayerJpaRepository, assembler::assembleResult)
 }

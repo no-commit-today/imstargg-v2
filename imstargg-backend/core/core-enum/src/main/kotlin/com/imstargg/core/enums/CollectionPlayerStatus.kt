@@ -1,6 +1,6 @@
 package com.imstargg.core.enums
 
-enum class StatsPlayerStatus {
+enum class CollectionPlayerStatus {
     ACTIVE,
     BATTLE_LOG_UNAVAILABLE,
 }

@@ -1,8 +1,8 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
+import com.imstargg.core.batch.domain.statistics.collectionPlayer
 import com.imstargg.core.batch.domain.statistics.showdown
-import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsRankBattle
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.StatsEventModeType
@@ -41,7 +41,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
     fun `20인 솔로 쇼다운(모드 75)의 순위 19 전투는 건너뛰고 같은 날짜의 솔로 쇼다운 전투는 집계한다`() {
         val sut = BrawlerBattleRankPatchStatsAggregator()
 
-        sut.aggregate(statsRankBattle(teams = (101..120).map { listOf(statsPlayer(it)) }, battleRank = 19, eventModeBrawlStarsId = 75))
+        sut.aggregate(statsRankBattle(teams = (101..120).map { listOf(collectionPlayer(it)) }, battleRank = 19, eventModeBrawlStarsId = 75))
         sut.aggregate(showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + List(9) { listOf(2100) }))
 
         assertThat(sut.toCounts().toList().map { it.keys[2] }).containsOnly(1L)
@@ -49,7 +49,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
 
     @Test
     fun `10팀 듀오 쇼다운(모드 86) 전투는 집계하지 않는다`() {
-        val tenDuos = (0 until 10).map { t -> listOf(statsPlayer(2 * t + 1), statsPlayer(2 * t + 2)) }
+        val tenDuos = (0 until 10).map { t -> listOf(collectionPlayer(2 * t + 1), collectionPlayer(2 * t + 2)) }
 
         assertThat(aggregate(statsRankBattle(teams = tenDuos, battleRank = 3, eventModeBrawlStarsId = 86))).isEmpty()
     }

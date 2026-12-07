@@ -1,6 +1,6 @@
 package com.imstargg.infrastructure.db.core.brawlstars.collection
 
-import com.imstargg.core.enums.StatsPlayerStatus
+import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.BaseTimeEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -19,7 +19,7 @@ import jakarta.persistence.Table
         Index(name = "uk_stats_player__brawlstars_tag", columnList = "brawlstars_tag", unique = true),
     ],
 )
-class StatsPlayerEntity(
+class CollectionPlayerEntity(
     @Column(name = "brawlstars_tag", length = 45, updatable = false, nullable = false)
     val brawlStarsTag: String,
 ) : BaseTimeEntity() {
@@ -30,16 +30,16 @@ class StatsPlayerEntity(
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 25, nullable = false)
-    var status: StatsPlayerStatus = StatsPlayerStatus.ACTIVE
+    var status: CollectionPlayerStatus = CollectionPlayerStatus.ACTIVE
         protected set
 
     fun markBattleLogUnavailable() {
-        status = StatsPlayerStatus.BATTLE_LOG_UNAVAILABLE
+        status = CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE
     }
 
     companion object {
         fun from(teamPlayer: StatsBattleEntityTeamPlayer) =
-            StatsPlayerEntity(
+            CollectionPlayerEntity(
                 brawlStarsTag = teamPlayer.brawlStarsTag,
             )
     }

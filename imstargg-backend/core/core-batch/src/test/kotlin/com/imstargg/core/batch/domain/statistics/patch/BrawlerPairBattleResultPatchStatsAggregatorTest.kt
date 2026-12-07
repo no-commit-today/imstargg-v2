@@ -1,7 +1,7 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
-import com.imstargg.core.batch.domain.statistics.statsPlayer
+import com.imstargg.core.batch.domain.statistics.collectionPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.batch.domain.statistics.statsResultBattleWithDuplicateBrawler
 import com.imstargg.core.enums.BattleResult
@@ -13,7 +13,7 @@ import java.time.OffsetDateTime
 class BrawlerPairBattleResultPatchStatsAggregatorTest {
     @Test
     fun `2명 팀은 방향이 다른 줄 2개를 만든다`() {
-        val counts = aggregate(listOf(statsPlayer(2), statsPlayer(1)))
+        val counts = aggregate(listOf(collectionPlayer(2), collectionPlayer(1)))
 
         assertThat(counts.map { it.keys }).containsExactlyInAnyOrder(
             listOf("TROPHY_1000_PLUS", 1L, 2L),
@@ -23,7 +23,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `3명 팀은 X 마다 짝 둘, 줄 6개를 만든다`() {
-        val counts = aggregate(listOf(statsPlayer(3), statsPlayer(1), statsPlayer(2)))
+        val counts = aggregate(listOf(collectionPlayer(3), collectionPlayer(1), collectionPlayer(2)))
 
         assertThat(counts.map { it.keys[1] to it.keys[2] }).containsExactlyInAnyOrder(
             1L to 2L,
@@ -37,7 +37,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `5명 팀은 줄 20개를 만든다`() {
-        val counts = aggregate((1..5).map { statsPlayer(it) })
+        val counts = aggregate((1..5).map { collectionPlayer(it) })
 
         assertThat(counts).hasSize(20)
         assertThat(counts.map { it.keys[1] to it.keys[2] }).doesNotHaveDuplicates()
@@ -45,12 +45,12 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `팀원이 1명이면 줄을 만들지 않는다`() {
-        assertThat(aggregate(listOf(statsPlayer(1)))).isEmpty()
+        assertThat(aggregate(listOf(collectionPlayer(1)))).isEmpty()
     }
 
     @Test
     fun `티어 구간은 X 본인 trophies 로 정한다`() {
-        val counts = aggregate(listOf(statsPlayer(1, 3000), statsPlayer(2, 1000), statsPlayer(3, 2500)))
+        val counts = aggregate(listOf(collectionPlayer(1, 3000), collectionPlayer(2, 1000), collectionPlayer(3, 2500)))
 
         assertThat(counts).hasSize(20)
         assertThat(
@@ -65,7 +65,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
     @Test
     fun `적군 팀은 반대 결과로 집계한다`() {
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
-        sut.aggregate(statsResultBattle(listOf(listOf(statsPlayer(1)), listOf(statsPlayer(11), statsPlayer(12)))))
+        sut.aggregate(statsResultBattle(listOf(listOf(collectionPlayer(1)), listOf(collectionPlayer(11), collectionPlayer(12)))))
 
         assertThat(sut.toCounts().toList()).containsExactlyInAnyOrder(
             PatchStatsCount(listOf("TROPHY_1000_PLUS", 11L, 12L), listOf(0L, 1L, 0L, 1L)),
@@ -75,14 +75,14 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `아군 팀은 전투 결과 그대로 집계한다`() {
-        val counts = aggregate(listOf(statsPlayer(1), statsPlayer(2)))
+        val counts = aggregate(listOf(collectionPlayer(1), collectionPlayer(2)))
 
         assertThat(counts.map { it.counts }).containsExactly(listOf(1L, 0L, 0L, 1L), listOf(1L, 0L, 0L, 1L))
     }
 
     @Test
     fun `키에 이벤트가 없어 다른 이벤트 전투가 같은 줄에 합산된다`() {
-        val teams = listOf(listOf(statsPlayer(1), statsPlayer(2)))
+        val teams = listOf(listOf(collectionPlayer(1), collectionPlayer(2)))
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 1))
         sut.aggregate(statsResultBattle(teams, result = BattleResult.DEFEAT.code, eventBrawlStarsId = 2, battleKey = "other"))
@@ -93,7 +93,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `여러 날짜의 전투가 한 키로 합쳐진다`() {
-        val teams = listOf(listOf(statsPlayer(1), statsPlayer(2)))
+        val teams = listOf(listOf(collectionPlayer(1), collectionPlayer(2)))
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()))
         sut.aggregate(

@@ -3,13 +3,13 @@ package com.imstargg.core.worker.application.stats
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.client.brawlstars.response.BattleResponse
 import com.imstargg.client.brawlstars.response.ListResponse
-import com.imstargg.core.enums.StatsPlayerStatus
+import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.core.worker.application.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.core.worker.application.maintenance.BrawlStarsApiMaintenanceChecker
 import com.imstargg.core.worker.config.StatsBattleScheduleProperties
 import com.imstargg.core.worker.domain.BattleBuilder
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.web.client.HttpClientErrorException
@@ -27,10 +27,10 @@ private val log = KotlinLogging.logger {}
 @Service
 class StatsBattleAccumulationService(
     private val properties: StatsBattleScheduleProperties,
-    private val statsPlayerRepository: StatsPlayerJpaRepository,
+    private val collectionPlayerRepository: CollectionPlayerJpaRepository,
     private val brawlStarsClient: BrawlStarsClient,
     private val statsBattleAggregator: StatsBattleAggregator,
-    private val statsPlayerStatusUpdater: StatsPlayerStatusUpdater,
+    private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
 ) {
@@ -43,20 +43,20 @@ class StatsBattleAccumulationService(
             return
         }
 
-        val statsPlayers = findRandomPlayers()
-        if (statsPlayers.isEmpty()) {
+        val collectionPlayers = findRandomPlayers()
+        if (collectionPlayers.isEmpty()) {
             log.debug { "[배틀 통계 축적] 뽑을 플레이어가 없어 건너뜀" }
             return
         }
-        log.debug { "[배틀 통계 축적] ${statsPlayers.size}명 플레이어 처리 시작: ${statsPlayers.map { it.brawlStarsTag }}" }
+        log.debug { "[배틀 통계 축적] ${collectionPlayers.size}명 플레이어 처리 시작: ${collectionPlayers.map { it.brawlStarsTag }}" }
 
         // 요청은 함께 보내고, 결과는 이 스레드에서 플레이어 순서대로 처리해 집계 DB 쓰기를 순차로 한다
-        val results = fetchRecentBattles(statsPlayers.map { it.brawlStarsTag })
+        val results = fetchRecentBattles(collectionPlayers.map { it.brawlStarsTag })
         // 한 틱의 요청이 함께 나가 점검 응답이 여러 개 섞일 수 있다 — 점검은 틱당 한 번만 등록하고,
         // 남은 플레이어는 중단하지 않고 각자의 결과대로 처리한다(다음 틱부터 사전 확인이 호출을 막는다)
         var maintenanceRegistered = false
-        for (statsPlayer in statsPlayers) {
-            val tag = statsPlayer.brawlStarsTag
+        for (collectionPlayer in collectionPlayers) {
+            val tag = collectionPlayer.brawlStarsTag
             try {
                 val result = results.getValue(tag)
                 when (val ex = result.exceptionOrNull()) {
@@ -66,7 +66,7 @@ class StatsBattleAccumulationService(
                     }
                     // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
                     is HttpClientErrorException.NotFound -> {
-                        statsPlayerStatusUpdater.markBattleLogUnavailable(statsPlayer.id!!)
+                        collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
                         log.info { "[배틀 통계 축적] battlelog 없음(404) — 수집 제외 tag=$tag" }
                     }
                     is HttpServerErrorException.ServiceUnavailable -> {
@@ -122,16 +122,16 @@ class StatsBattleAccumulationService(
 
     /**
      * 플레이어마다 무작위 ID 를 따로 뽑는다. stats_player 는 같은 전투의 팀원·상대가 연속 ID 로 적재되므로
-     * (core-batch `StatsPlayerSyncJobItemWriter`), 한 ID 에서 연속 N명을 읽으면 전투 로그가 겹치는 플레이어가
+     * (core-batch `CollectionPlayerSyncJobItemWriter`), 한 ID 에서 연속 N명을 읽으면 전투 로그가 겹치는 플레이어가
      * 묶여 battle_key 중복으로 걸러지고 수집량이 거의 늘지 않는다.
      * battlelog 404 로 표시된(`BATTLE_LOG_UNAVAILABLE`) 행은 뽑지 않는다 — 뽑은 ID 이상에 ACTIVE 행이 없으면 그 추출은 빈다.
      */
-    private fun findRandomPlayers(): List<StatsPlayerEntity> {
-        val maxId = statsPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
+    private fun findRandomPlayers(): List<CollectionPlayerEntity> {
+        val maxId = collectionPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
         return List(properties.playerCount) {
-            statsPlayerRepository.findFirstByIdGreaterThanEqualAndStatusOrderByIdAsc(
+            collectionPlayerRepository.findFirstByIdGreaterThanEqualAndStatusOrderByIdAsc(
                 Random.nextLong(1, maxId + 1),
-                StatsPlayerStatus.ACTIVE,
+                CollectionPlayerStatus.ACTIVE,
             )
         }.filterNotNull()
             .distinctBy { it.id }

@@ -1,7 +1,7 @@
 package com.imstargg.core.batch.domain.statistics.patch
 
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayer
-import com.imstargg.core.batch.domain.statistics.statsPlayer
+import com.imstargg.core.batch.domain.statistics.collectionPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.batch.domain.statistics.statsResultBattleWithDuplicateBrawler
 import org.assertj.core.api.Assertions.assertThat
@@ -12,7 +12,7 @@ import java.time.OffsetDateTime
 class BrawlerTrioBattleResultPatchStatsAggregatorTest {
     @Test
     fun `3명 팀은 X 마다 줄 하나, 줄 3개를 만든다`() {
-        val counts = aggregate(listOf(statsPlayer(3), statsPlayer(1), statsPlayer(2)))
+        val counts = aggregate(listOf(collectionPlayer(3), collectionPlayer(1), collectionPlayer(2)))
 
         assertThat(counts.map { it.keys }).containsExactlyInAnyOrder(
             listOf("TROPHY_1000_PLUS", 1L, 2L, 3L),
@@ -23,7 +23,7 @@ class BrawlerTrioBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `티어 구간은 X 본인 trophies 로 정한다`() {
-        val counts = aggregate(listOf(statsPlayer(1, 3000), statsPlayer(2, 1000), statsPlayer(3, 2500)))
+        val counts = aggregate(listOf(collectionPlayer(1, 3000), collectionPlayer(2, 1000), collectionPlayer(3, 2500)))
 
         assertThat(counts).hasSize(10)
         assertThat(
@@ -39,7 +39,9 @@ class BrawlerTrioBattleResultPatchStatsAggregatorTest {
     fun `적군 팀은 반대 결과로 집계한다`() {
         val sut = BrawlerTrioBattleResultPatchStatsAggregator()
         sut.aggregate(
-            statsResultBattle(listOf(listOf(statsPlayer(1)), listOf(statsPlayer(11), statsPlayer(12), statsPlayer(13)))),
+            statsResultBattle(
+                listOf(listOf(collectionPlayer(1)), listOf(collectionPlayer(11), collectionPlayer(12), collectionPlayer(13))),
+            ),
         )
 
         assertThat(sut.toCounts().toList()).containsExactlyInAnyOrder(
@@ -51,7 +53,7 @@ class BrawlerTrioBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `아군 팀은 전투 결과 그대로 집계한다`() {
-        val counts = aggregate(listOf(statsPlayer(1), statsPlayer(2), statsPlayer(3)))
+        val counts = aggregate(listOf(collectionPlayer(1), collectionPlayer(2), collectionPlayer(3)))
 
         assertThat(counts.map { it.counts }).containsExactly(
             listOf(1L, 0L, 0L, 1L),
@@ -62,13 +64,13 @@ class BrawlerTrioBattleResultPatchStatsAggregatorTest {
 
     @Test
     fun `인원이 3이 아닌 팀은 건너뛴다`() {
-        assertThat(aggregate(listOf(statsPlayer(1), statsPlayer(2)))).isEmpty()
-        assertThat(aggregate((1..4).map { statsPlayer(it) })).isEmpty()
+        assertThat(aggregate(listOf(collectionPlayer(1), collectionPlayer(2)))).isEmpty()
+        assertThat(aggregate((1..4).map { collectionPlayer(it) })).isEmpty()
     }
 
     @Test
     fun `여러 날짜의 전투가 한 키로 합쳐진다`() {
-        val teams = listOf(listOf(statsPlayer(1), statsPlayer(2), statsPlayer(3)))
+        val teams = listOf(listOf(collectionPlayer(1), collectionPlayer(2), collectionPlayer(3)))
         val sut = BrawlerTrioBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()))
         sut.aggregate(

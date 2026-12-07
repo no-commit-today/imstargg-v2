@@ -2,13 +2,13 @@ package com.imstargg.core.batch.job.statistics.playersync
 
 import com.imstargg.core.batch.domain.statistics.StatsBattle
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.batch.infrastructure.item.ItemWriter
 
-open class StatsPlayerSyncJobItemWriter<TBattle : BaseStatsBattleEntity>(
-    private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
+open class CollectionPlayerSyncJobItemWriter<TBattle : BaseStatsBattleEntity>(
+    private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val assemble: (List<TBattle>) -> List<StatsBattle>,
 ) : ItemWriter<TBattle> {
     override fun write(chunk: Chunk<out TBattle>) {
@@ -21,7 +21,7 @@ open class StatsPlayerSyncJobItemWriter<TBattle : BaseStatsBattleEntity>(
         if (allTags.isEmpty()) return
 
         val existingTags =
-            statsPlayerJpaRepository
+            collectionPlayerJpaRepository
                 .findAllByBrawlStarsTagIn(allTags)
                 .map { it.brawlStarsTag }
                 .toSet()
@@ -29,10 +29,10 @@ open class StatsPlayerSyncJobItemWriter<TBattle : BaseStatsBattleEntity>(
         val newPlayers =
             allTags
                 .filter { it !in existingTags }
-                .map { StatsPlayerEntity(brawlStarsTag = it) }
+                .map { CollectionPlayerEntity(brawlStarsTag = it) }
 
         if (newPlayers.isNotEmpty()) {
-            statsPlayerJpaRepository.saveAll(newPlayers)
+            collectionPlayerJpaRepository.saveAll(newPlayers)
         }
     }
 }

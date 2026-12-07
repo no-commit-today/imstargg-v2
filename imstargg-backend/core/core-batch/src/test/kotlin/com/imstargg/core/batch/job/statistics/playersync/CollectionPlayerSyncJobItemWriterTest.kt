@@ -3,17 +3,17 @@ package com.imstargg.core.batch.job.statistics.playersync
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.domain.statistics.StatsBattle
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
-import com.imstargg.core.batch.domain.statistics.statsPlayer
+import com.imstargg.core.batch.domain.statistics.collectionPlayer
 import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.job.statistics.patch.PatchStatsTestSupport
-import com.imstargg.core.enums.StatsPlayerStatus
+import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
-import com.imstargg.infrastructure.db.core.test.fixture.StatsPlayerEntityFixture.Companion.aStatsPlayerEntity
+import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -21,8 +21,8 @@ import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.jdbc.core.JdbcTemplate
 import java.time.Instant
 
-class StatsPlayerSyncJobItemWriterTest(
-    private val statsPlayerJpaRepository: StatsPlayerJpaRepository,
+class CollectionPlayerSyncJobItemWriterTest(
+    private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val resultBattleJpaRepository: StatsResultBattleJpaRepository,
     rankBattleJpaRepository: StatsRankBattleJpaRepository,
     jdbcTemplate: JdbcTemplate,
@@ -33,7 +33,7 @@ class StatsPlayerSyncJobItemWriterTest(
     private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
     private var assembleCount = 0
     private val sut =
-        StatsPlayerSyncJobItemWriter<StatsResultBattleEntity>(statsPlayerJpaRepository) { battles ->
+        CollectionPlayerSyncJobItemWriter<StatsResultBattleEntity>(collectionPlayerJpaRepository) { battles ->
             assembleCount++
             assembler.assembleResult(battles)
         }
@@ -46,10 +46,10 @@ class StatsPlayerSyncJobItemWriterTest(
     @Test
     fun `표시된 태그를 다시 만나도 새로 넣지 않고 상태를 유지한다`() {
         // given
-        statsPlayerJpaRepository.save(
-            aStatsPlayerEntity()
+        collectionPlayerJpaRepository.save(
+            aCollectionPlayerEntity()
                 .withBrawlStarsTag("#A")
-                .withStatus(StatsPlayerStatus.BATTLE_LOG_UNAVAILABLE)
+                .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
                 .build(),
         )
         val battle = support.saveResultBattle(battleOf("k1", listOf("#A", "#B")), createdAt)
@@ -58,13 +58,13 @@ class StatsPlayerSyncJobItemWriterTest(
         sut.write(Chunk(headersOf(battle)))
 
         // then
-        assertThat(statsPlayerJpaRepository.count()).isEqualTo(2)
+        assertThat(collectionPlayerJpaRepository.count()).isEqualTo(2)
         val statusByTag =
-            statsPlayerJpaRepository
+            collectionPlayerJpaRepository
                 .findAllByBrawlStarsTagIn(listOf("#A", "#B"))
                 .associate { it.brawlStarsTag to it.status }
-        assertThat(statusByTag["#A"]).isEqualTo(StatsPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-        assertThat(statusByTag["#B"]).isEqualTo(StatsPlayerStatus.ACTIVE)
+        assertThat(statusByTag["#A"]).isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
+        assertThat(statusByTag["#B"]).isEqualTo(CollectionPlayerStatus.ACTIVE)
     }
 
     @Test
@@ -94,7 +94,7 @@ class StatsPlayerSyncJobItemWriterTest(
         battleKey: String,
         tags: List<String>,
     ): StatsResultBattle {
-        val players = tags.mapIndexed { i, tag -> statsPlayer(i + 1, name = "alpha${i + 1}", tag = tag) }
+        val players = tags.mapIndexed { i, tag -> collectionPlayer(i + 1, name = "alpha${i + 1}", tag = tag) }
         return statsResultBattle(players.chunked(3), battleKey = battleKey)
     }
 
@@ -103,5 +103,5 @@ class StatsPlayerSyncJobItemWriterTest(
         return battles.map { byId.getValue(it.id) }
     }
 
-    private fun registeredTags(): List<String> = statsPlayerJpaRepository.findAll().map { it.brawlStarsTag }
+    private fun registeredTags(): List<String> = collectionPlayerJpaRepository.findAll().map { it.brawlStarsTag }
 }

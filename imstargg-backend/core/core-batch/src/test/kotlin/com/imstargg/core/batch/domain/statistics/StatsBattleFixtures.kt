@@ -13,7 +13,7 @@ private const val EVENT_MAP = "test-map"
 private val BATTLE_AT = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()
 
 /** 태그 "#TAG$index", 브롤러 id = index, 브롤러 이름 "Brawler$index", 파워 11. */
-internal fun statsPlayer(
+internal fun collectionPlayer(
     index: Int,
     trophies: Int = 1000,
     name: String = "Player$index",
@@ -69,7 +69,7 @@ internal fun statsResultBattleWithDuplicateBrawler(
     id: Long,
     teamSize: Int,
 ): StatsResultBattle {
-    val team = (1 until teamSize).map { statsPlayer(it) } + statsPlayer(1, tag = "#TAG$teamSize")
+    val team = (1 until teamSize).map { collectionPlayer(it) } + collectionPlayer(1, tag = "#TAG$teamSize")
     return statsResultBattle(listOf(team), id = id)
 }
 
@@ -116,8 +116,8 @@ internal fun threeVsThree(
     statsResultBattle(
         teams =
             listOf(
-                collectorTeam.mapIndexed { i, trophies -> statsPlayer(1 + i, trophies) },
-                opponents.mapIndexed { i, trophies -> statsPlayer(4 + i, trophies, name = opponentNames[i]) },
+                collectorTeam.mapIndexed { i, trophies -> collectionPlayer(1 + i, trophies) },
+                opponents.mapIndexed { i, trophies -> collectionPlayer(4 + i, trophies, name = opponentNames[i]) },
             ),
         result = result,
         type = type,
@@ -142,7 +142,7 @@ internal fun showdown(
         teamTrophies.map { team ->
             team.map { trophies ->
                 index++
-                statsPlayer(index, trophies, name = playerNames[index] ?: "Player$index")
+                collectionPlayer(index, trophies, name = playerNames[index] ?: "Player$index")
             }
         }
     return statsRankBattle(

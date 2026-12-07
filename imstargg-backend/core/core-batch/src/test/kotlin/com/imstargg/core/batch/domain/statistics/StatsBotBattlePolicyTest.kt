@@ -80,11 +80,12 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `팀이 2×3 이 아니면 false 다`() {
-            val twoByTwo = listOf(listOf(statsPlayer(1), statsPlayer(2)), listOf(statsPlayer(4, 1050), statsPlayer(5, 1050)))
-            val threeTeams = listOf(1, 4, 7).map { first -> (first..first + 2).map { statsPlayer(it) } }
-            val threeVsTwo = listOf((1..3).map { statsPlayer(it) }, listOf(statsPlayer(4), statsPlayer(5)))
+            val twoByTwo =
+                listOf(listOf(collectionPlayer(1), collectionPlayer(2)), listOf(collectionPlayer(4, 1050), collectionPlayer(5, 1050)))
+            val threeTeams = listOf(1, 4, 7).map { first -> (first..first + 2).map { collectionPlayer(it) } }
+            val threeVsTwo = listOf((1..3).map { collectionPlayer(it) }, listOf(collectionPlayer(4), collectionPlayer(5)))
             // 수집자 팀만 2명이다. 합 3000 → 창 925 이상 1025 미만 안에 상대 세 명(1000)이 든다
-            val twoVsThree = listOf(listOf(statsPlayer(1, 1500), statsPlayer(2, 1500)), (4..6).map { statsPlayer(it) })
+            val twoVsThree = listOf(listOf(collectionPlayer(1, 1500), collectionPlayer(2, 1500)), (4..6).map { collectionPlayer(it) })
             listOf(twoByTwo, threeTeams, threeVsTwo, twoVsThree).forEach {
                 assertThat(P.appliesTo(statsResultBattle(it))).isFalse()
                 assertThat(P.isBotBattle(statsResultBattle(it))).isFalse()
@@ -93,12 +94,15 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `수집자 슬롯이 정확히 하나가 아니면 false 다`() {
-            val collectorTeam = (1..3).map { statsPlayer(it) }
-            val opponents = (4..6).map { statsPlayer(it) }
+            val collectorTeam = (1..3).map { collectionPlayer(it) }
+            val opponents = (4..6).map { collectionPlayer(it) }
             val absent = statsResultBattle(listOf(collectorTeam, opponents), playerBrawlStarsTag = "#NOBODY")
-            val twiceInTeam = statsResultBattle(listOf(listOf(statsPlayer(1), statsPlayer(2, tag = "#TAG1"), statsPlayer(3)), opponents))
+            val twiceInTeam =
+                statsResultBattle(listOf(listOf(collectionPlayer(1), collectionPlayer(2, tag = "#TAG1"), collectionPlayer(3)), opponents))
             val inBothTeams =
-                statsResultBattle(listOf(collectorTeam, listOf(statsPlayer(4, tag = "#TAG1"), statsPlayer(5), statsPlayer(6))))
+                statsResultBattle(
+                    listOf(collectorTeam, listOf(collectionPlayer(4, tag = "#TAG1"), collectionPlayer(5), collectionPlayer(6))),
+                )
             listOf(absent, twiceInTeam, inBothTeams).forEach { assertThat(P.isBotBattle(it)).isFalse() }
         }
     }
@@ -188,10 +192,10 @@ class StatsBotBattlePolicyTest {
         @Test
         fun `트로피전 쇼다운의 정해진 팀 구성이 아니면 false 다`() {
             val notRanked = showdown(StatsEventModeType.DUO_SHOWDOWN, listOf(listOf(1500, 1500)) + clustered, type = "soloRanked")
-            val twentySolos = statsRankBattle(teams = (1..20).map { listOf(statsPlayer(it)) }, eventModeBrawlStarsId = 75)
+            val twentySolos = statsRankBattle(teams = (1..20).map { listOf(collectionPlayer(it)) }, eventModeBrawlStarsId = 75)
             val tenDuos =
                 statsRankBattle(
-                    teams = (0 until 10).map { t -> listOf(statsPlayer(2 * t + 1), statsPlayer(2 * t + 2)) },
+                    teams = (0 until 10).map { t -> listOf(collectionPlayer(2 * t + 1), collectionPlayer(2 * t + 2)) },
                     eventModeBrawlStarsId = 86,
                 )
             val nineSolos = showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + (0..7).map { listOf(1000 + it) })
@@ -217,11 +221,11 @@ class StatsBotBattlePolicyTest {
         fun `수집자 태그가 두 팀에 있으면 false 다`() {
             val teams =
                 listOf(
-                    listOf(statsPlayer(1, 1500), statsPlayer(2, 1500)),
-                    listOf(statsPlayer(3, 1000, tag = "#TAG1"), statsPlayer(4, 1010)),
-                    listOf(statsPlayer(5, 1020), statsPlayer(6, 1030)),
-                    listOf(statsPlayer(7, 1040), statsPlayer(8, 1050)),
-                    listOf(statsPlayer(9, 1700), statsPlayer(10, 1710)),
+                    listOf(collectionPlayer(1, 1500), collectionPlayer(2, 1500)),
+                    listOf(collectionPlayer(3, 1000, tag = "#TAG1"), collectionPlayer(4, 1010)),
+                    listOf(collectionPlayer(5, 1020), collectionPlayer(6, 1030)),
+                    listOf(collectionPlayer(7, 1040), collectionPlayer(8, 1050)),
+                    listOf(collectionPlayer(9, 1700), collectionPlayer(10, 1710)),
                 )
             val lobby = statsRankBattle(teams, eventModeBrawlStarsId = 9L)
             assertThat(P.isBotLobby(lobby)).isFalse()
@@ -232,11 +236,11 @@ class StatsBotBattlePolicyTest {
             // playerTeams() 는 한 팀이지만 수집자 슬롯이 둘이다. 상대의 몰린 팀 수는 2 다
             val teams =
                 listOf(
-                    listOf(statsPlayer(1, 1500), statsPlayer(2, 1500, tag = "#TAG1")),
-                    listOf(statsPlayer(3, 1000), statsPlayer(4, 1010)),
-                    listOf(statsPlayer(5, 1020), statsPlayer(6, 1030)),
-                    listOf(statsPlayer(7, 1400), statsPlayer(8, 1410)),
-                    listOf(statsPlayer(9, 1600), statsPlayer(10, 1610)),
+                    listOf(collectionPlayer(1, 1500), collectionPlayer(2, 1500, tag = "#TAG1")),
+                    listOf(collectionPlayer(3, 1000), collectionPlayer(4, 1010)),
+                    listOf(collectionPlayer(5, 1020), collectionPlayer(6, 1030)),
+                    listOf(collectionPlayer(7, 1400), collectionPlayer(8, 1410)),
+                    listOf(collectionPlayer(9, 1600), collectionPlayer(10, 1610)),
                 )
             val lobby = statsRankBattle(teams, eventModeBrawlStarsId = 9L)
             assertThat(P.appliesTo(lobby)).isFalse()

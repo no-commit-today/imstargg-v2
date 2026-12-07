@@ -21,7 +21,7 @@ class StatsRankBattleTest {
     @Test
     fun `수집자가 없거나 두 팀에 있으면 false 다`() {
         assertThat(statsRankBattle(teams = teams, playerBrawlStarsTag = "#NONE").rankMatchesTeamIndex()).isFalse()
-        val twice = teams.toMutableList().also { it[1] = listOf(statsPlayer(1, 2100)) }
+        val twice = teams.toMutableList().also { it[1] = listOf(collectionPlayer(1, 2100)) }
         assertThat(statsRankBattle(teams = twice, battleRank = 1).rankMatchesTeamIndex()).isFalse()
     }
 }
