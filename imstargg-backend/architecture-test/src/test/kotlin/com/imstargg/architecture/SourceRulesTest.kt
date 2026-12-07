@@ -27,6 +27,7 @@ class SourceRulesTest {
                 "ExStatsJobConfig.kt",
                 "ExStatsTask.kt",
                 "ExBrawlerService.kt",
+                "ExBrawlerQueryService.kt",
             ),
         )
     }
