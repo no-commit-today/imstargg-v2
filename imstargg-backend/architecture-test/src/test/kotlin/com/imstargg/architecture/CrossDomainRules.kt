@@ -8,7 +8,8 @@ import com.tngtech.archunit.core.domain.JavaClass
  * 도메인 사이의 규칙. 선언 차례가 기록 차례다. 한 (출발 파일, 대상 타입)에 여럿이 걸리면 앞선 하나만 적는다.
  *
  * - [DIRECTION]·[NON_PUBLIC]: Modulith 가 꺼낸 의존(출발 타입 → 대상 타입)으로 본다
- * - [SERVICE_SYNC_CALL]·[SERVICE_CALLER]·[RESPONSE_USER]: Konsist 가 읽은 파일의 패키지와 import 로 본다
+ * - [SERVICE_SYNC_CALL]·[SERVICE_CALLER]·[RESPONSE_USER]: Konsist 가 읽은 파일의 패키지와 import 로 본다.
+ *   관계 표에 방향이 있을 때만 본다([importRules])
  */
 enum class CrossDomainRule {
     /** 관계 표에 없는 방향으로 다른 도메인의 타입을 쓴다 */
@@ -45,6 +46,9 @@ fun crossDomainViolations(
         apps.modules
             .flatMap { (app, modules) -> modules.stream().map { app to it.identifier.toString() }.toList() }
             .toSet()
+    check(modulithDomains.isNotEmpty()) {
+        "Modulith 가 $basePackage 아래에서 읽은 도메인 모듈이 없다. 읽은 앱: ${apps.modules.keys}, 클래스가 없어 건너뛴 앱: ${apps.skipped}"
+    }
     val konsistDomains = files.mapNotNull { placeOfFile(basePackage, it) }.map { it.app to it.domain }.toSet()
     check(konsistDomains == modulithDomains) {
         "Konsist 가 읽은 (앱, 도메인) $konsistDomains 와 Modulith 가 읽은 모듈 $modulithDomains 이 다르다. " +
@@ -111,26 +115,36 @@ private fun konsistHits(
     files: List<KoFileDeclaration>,
 ): List<Violation> =
     files.flatMap { file ->
-        val sourcePlace = placeOfFile(basePackage, file) ?: return@flatMap emptyList()
-        val source = "${file.packagee!!.name.replace('.', '/')}/${file.nameWithExtension}"
-        file.imports.flatMap imports@{ import ->
-            val targetPackage = if (import.isWildcard) import.name else packageOfImport(import.name)
-            val targetPlace = placeOf(basePackage, targetPackage) ?: return@imports emptyList()
-            if (targetPlace.app != sourcePlace.app || targetPlace.domain == sourcePlace.domain) {
-                return@imports emptyList()
-            }
-            check(!import.isWildcard) { "$source 의 와일드카드 import ${import.name}.* 로는 대상 타입을 알 수 없다" }
-            konsistRules(sourcePlace, targetPlace).map { Violation(it.name, source, import.name) }
+        if (placeOfFile(basePackage, file) == null) return@flatMap emptyList()
+        val sourcePackage = file.packagee!!.name
+        val source = "${sourcePackage.replace('.', '/')}/${file.nameWithExtension}"
+        file.imports.flatMap { import ->
+            importRules(basePackage, sourcePackage, import.name, import.isWildcard)
+                .map { Violation(it.name, source, import.name) }
         }
     }
 
-private fun konsistRules(
-    source: Place,
-    target: Place,
-): List<CrossDomainRule> =
-    buildList {
+/**
+ * 패키지 [sourcePackage] 의 파일이 import 하나([importName])로 걸리는 Konsist 규칙. 차례를 정리하기 전이라 여럿일 수 있다.
+ *
+ * 같은 앱의 다른 도메인을 가리키는 import 만 본다. 관계 표에 그 방향이 없으면 아무것도 내지 않는다.
+ * 방향이 없으면 `DIRECTION` 하나이고 그것은 Modulith 가 짚는다. 방향이 있을 때만 나머지를 본다.
+ */
+internal fun importRules(
+    basePackage: String,
+    sourcePackage: String,
+    importName: String,
+    isWildcard: Boolean = false,
+): List<CrossDomainRule> {
+    val source = placeOf(basePackage, sourcePackage) ?: return emptyList()
+    val target = placeOf(basePackage, if (isWildcard) importName else packageOfImport(importName)) ?: return emptyList()
+    if (target.app != source.app || target.domain == source.domain) return emptyList()
+    check(!isWildcard) { "$sourcePackage 의 와일드카드 import $importName.* 로는 대상 타입을 알 수 없다" }
+    val access = allowedAccess(source.domain, target.domain) ?: return emptyList()
+
+    return buildList {
         val isService = target.layers.firstOrNull() == "application"
-        if (isService && Access.SYNC_CALL !in allowedAccess(source.domain, target.domain).orEmpty()) {
+        if (isService && Access.SYNC_CALL !in access) {
             add(CrossDomainRule.SERVICE_SYNC_CALL)
         }
         if (isService && !source.mayUseOtherService()) {
@@ -140,6 +154,7 @@ private fun konsistRules(
             add(CrossDomainRule.RESPONSE_USER)
         }
     }
+}
 
 /**
  * import 이름에서 패키지를 떼어 낸다. 패키지 마디는 소문자로 시작한다는 Kotlin 관례에 기댄다.
