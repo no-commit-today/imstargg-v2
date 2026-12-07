@@ -101,7 +101,7 @@ internal fun typeNameOf(type: JavaClass): String = type.name.replace('$', '.')
 
 // --- Konsist: 자리 ---
 
-private fun readSourceFiles(sourceRoots: List<String>): List<KoFileDeclaration> {
+internal fun readSourceFiles(sourceRoots: List<String>): List<KoFileDeclaration> {
     require(sourceRoots.isNotEmpty()) { "sourceRoots 가 비어 있다" }
     val projectFiles = Konsist.scopeFromProject().files
     val filesByRoot = sourceRoots.associateWith { root -> projectFiles.filter { it.path.contains(root) } }
