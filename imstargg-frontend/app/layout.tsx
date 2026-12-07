@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import TopNav from "@/components/layout/TopNav";
 import SiteFooter from "@/components/layout/site-footer";
-import { FeedbackDialogMount } from "@/components/layout/FeedbackDialogMount";
+import { FeedbackProvider } from "@/features/feedback/FeedbackProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/web/providers/QueryProvider";
 import { env } from "@/lib/env";
@@ -35,13 +35,14 @@ export default function RootLayout({
         <GoogleAnalyticsScript />
         <ThemeProvider>
           <QueryProvider>
-            <div className="app">
-              <TopNav />
-              <div className="flex-1">{children}</div>
-              <SiteFooter />
-              <Toaster richColors position="top-center" />
-              <FeedbackDialogMount />
-            </div>
+            <FeedbackProvider>
+              <div className="app">
+                <TopNav />
+                <div className="flex-1">{children}</div>
+                <SiteFooter />
+                <Toaster richColors position="top-center" />
+              </div>
+            </FeedbackProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

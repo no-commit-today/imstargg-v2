@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { useFeedbackDialog } from "@/hooks/use-feedback-dialog";
+import { useFeedbackDialog } from "@/features/feedback/useFeedbackDialog";
 
 interface NavItem {
   href: string;
@@ -34,7 +34,7 @@ export default function TopNav() {
     setDrawerOpen(false);
   };
 
-  const { setOpen: setFeedbackOpen } = useFeedbackDialog();
+  const { open: openFeedback } = useFeedbackDialog();
 
   const isActive = (prefix: string) =>
     pathname === prefix || pathname.startsWith(prefix + "/");
@@ -72,7 +72,7 @@ export default function TopNav() {
 
         <button
           type="button"
-          onClick={() => setFeedbackOpen(true)}
+          onClick={openFeedback}
           className="topnav-link topnav-feedback"
           aria-label="의견 보내기"
         >

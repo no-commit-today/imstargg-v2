@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TopNav from "@/components/layout/TopNav";
+import { FeedbackProvider } from "@/features/feedback/FeedbackProvider";
 
 const push = vi.fn();
 let pathname = "/";
@@ -23,7 +24,11 @@ describe("TopNav", () => {
   });
 
   it("renders primary nav links without a search box", () => {
-    render(<TopNav />);
+    render(
+      <FeedbackProvider>
+        <TopNav />
+      </FeedbackProvider>,
+    );
 
     // 헤더에서 검색을 제거했으므로 검색 입력이 없어야 한다
     expect(
@@ -37,7 +42,11 @@ describe("TopNav", () => {
 
   it("opens mobile menu drawer with primary links only (no search)", async () => {
     const user = userEvent.setup();
-    render(<TopNav />);
+    render(
+      <FeedbackProvider>
+        <TopNav />
+      </FeedbackProvider>,
+    );
 
     await user.click(screen.getByRole("button", { name: "모바일 메뉴 열기" }));
 
