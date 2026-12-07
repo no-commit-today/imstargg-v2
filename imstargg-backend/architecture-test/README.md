@@ -22,7 +22,7 @@
 2. 공개 범위 열기: Modulith 의 named interface
    - 다른 도메인이 볼 수 있는 것은 도메인 아래 첫 마디가 `domain`·`application` 인 패키지(하위 포함)와, `controller` 아래에서 마지막 마디가 `response` 인 패키지다. `request` 는 공개가 아니다.
    - 위 패키지를 named interface 로 만들어 Modulith 가 공개로 판정하게 한다. 예제에 공개 표시(애너테이션, `package-info`)를 달지 않는다.
-   - 도메인 루트(`{앱}.{도메인}` 바로 아래)에 둔 타입은 공개가 아니다. Modulith 는 바탕 패키지를 이름 없는 인터페이스로 언제나 노출에 더해 노출로 보지만, `isPublicType` 이 덮는다. 공개 판단은 이 함수 하나로 한다.
+   - 도메인 루트(`{앱}.{도메인}` 바로 아래)에 둔 타입은 공개가 아니다. Modulith 는 바탕 패키지를 이름 없는 인터페이스로 늘 더해 그 타입을 노출로 보지만, `isPublicType` 이 덮는다. 공개 판단은 이 함수 하나로 한다.
    - 응답 패키지의 정의는 `isResponsePackage` 하나이고 공개 판정과 응답 사용 규칙이 같이 쓴다.
 3. 도메인 사이 규칙 다섯(`CrossDomainRule` 의 차례): Modulith 둘, Konsist 셋. 예제의 위반 열두 건을 정확히 낸다.
    - Modulith 가 클래스 파일의 의존을 `(출발 클래스, 대상 클래스)` 로 준다(`getDirectDependencies`). `DIRECTION`(관계 표에 없는 방향), `NON_PUBLIC`(공개가 아닌 타입 사용). 제네릭 타입 인자로만 쓴 의존도 ArchUnit 1.4.2 에서 설정 없이 잡힌다.
