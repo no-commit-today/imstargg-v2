@@ -35,3 +35,28 @@ export {
   type StateViewProps,
 } from "./StateView";
 export { TIERS, TierBadge, type Tier, type TierBadgeProps } from "./TierBadge";
+export {
+  DataTable,
+  DetailItem,
+  DetailList,
+  NameCell,
+  RowLink,
+  SortHeader,
+  TableNoValue,
+  TablePins,
+  TableRole,
+  TableRow,
+  ToggleHeader,
+  nextSortDirection,
+  type DataTableProps,
+  type NameCellProps,
+  type SortDirection,
+  type SortHeaderProps,
+  type TablePinItem,
+  type TableRowProps,
+  type TableSort,
+} from "./DataTable";
+export { ExpandableRow, type ExpandableRowProps } from "./ExpandableRow";
+export { FilterBar, FilterSort, Filters, type FilterBarProps, type FilterSortProps } from "./FilterBar";
+export { SearchField, type SearchFieldProps } from "./SearchField";
+export { Tab, Tabs, type TabProps, type TabsProps } from "./Tabs";
