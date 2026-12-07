@@ -271,7 +271,7 @@ it("404 는 다시 시도하지 않고 NotFoundError", …calls === 1);
 it("POST 는 다시 시도하지 않는다", …);
 it("retry: 0 이면 한 번만", …);
 ```
-  `src/lib/tag.test.ts` 에 더한다: `isTagQuery(" #2pp")` true, `isTagQuery("2PP")` false, `looksLikeBareTag("2pp")` false(2자), `looksLikeBareTag("2ppq")` true, `looksLikeBareTag("2PPX")` false(X), `looksLikeBareTag("#2PPQ")` false. `normalizeTag("%232pp ")` → `"#2PP"`.
+  `src/lib/tag.test.ts` 에 더한다: `isTagQuery(" #2pp")` true, `isTagQuery("2PP")` false, `looksLikeBareTag("2p")` false(2자), `looksLikeBareTag("2pp")` true(3자), `looksLikeBareTag("2PPX")` false(X), `looksLikeBareTag("#2PPQ")` false. `normalizeTag("%232pp ")` → `"#2PP"`.
   `src/lib/time.test.ts`: `formatRemaining("2026-12-10T00:00:00Z", Date.parse("2026-12-08T00:00:00Z"))` → `"2일"`, 5시간 → `"5시간"`, 30초 → `"1분 미만"`, 지남 → `"종료"`.
   `src/lib/env.test.ts`: `parseEnv({})` 는 `NEXT_PUBLIC_API_BASE_URL` 를 담은 오류를 던진다, `parseEnv({ NEXT_PUBLIC_API_BASE_URL: "x" })` 도 던진다, 사이트 주소 기본값 `https://imstargg.com`.
 
