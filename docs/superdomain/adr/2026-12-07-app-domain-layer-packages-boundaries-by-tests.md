@@ -1,9 +1,9 @@
 # 패키지를 앱·도메인·계층 순으로 두고, 도메인 경계는 모듈이 아니라 테스트로 지킨다
 
 - 날짜: 2026-12-07
-- 지금 규칙이 있는 곳: 아직 코드에 반영되지 않았다. 단계가 병합될 때 `imstargg-backend/AGENTS.md` 로 들어가고, 그때까지는 상세의 설계 문서가 기준이다
+- 지금 규칙이 있는 곳: `imstargg-backend/AGENTS.md` 의 Key Patterns(패키지)와 Bounded Context & 도메인 모델, `imstargg-backend/architecture-test/README.md`
 - 정하지 않은 것: front 의 이름과 응답의 단위
-- 상세: [도메인 중심 구조 설계](../../superpowers/specs/2026-11-13-domain-centric-structure-design.md) §2~§4, §6, §8, §9, §13. 도메인 사이의 접근 규칙과 검사의 기준은 이동 단계가 병합될 때 따로 기록한다
+- 상세: [도메인 중심 구조 설계](../../superpowers/specs/2026-11-13-domain-centric-structure-design.md) §2~§4, §6, §8, §9, §13. 도메인 사이의 접근 규칙과 검사의 기준은 [2026-12-07-cross-domain-via-service-read-only-data](2026-12-07-cross-domain-via-service-read-only-data.md)에 있다
 
 ## 1. 패키지는 `com.imstargg.{앱}.{도메인}.{계층}` 이다
 앱은 api, admin, worker, batch 넷이다. Gradle 모듈과 배포에 쓰는 이름은 그대로 둔다. `com.imstargg.{도메인}` 은 쓰지 않고 비워 둔다.
