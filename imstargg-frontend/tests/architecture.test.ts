@@ -1,0 +1,415 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { builtinModules } from "node:module";
+import path from "node:path";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+/**
+ * 층·도메인 경계 검사 (설계 4절). TypeScript Compiler API 로 import · `export … from` ·
+ * 동적 `import()` 를 실제 파일로 풀어(상대 경로 우회도 잡는다) 규칙을 검사한다.
+ *
+ * 화면 태스크는 바꾼 주소를 SCOPED_ROOTS 에 더한다(`app/brawlers` 등). 아직 없는 뿌리는 건너뛰고
+ * 아래에서 `it.skip` 으로 이름을 드러낸다(오타가 눈에 띄게).
+ * `*.test.ts(x)` 는 검사 대상 밖이다(테스트는 QueryClient 래퍼 등으로 규칙 밖을 쓸 수 있다).
+ */
+export const SCOPED_ROOTS: string[] = [
+  "src/lib",
+  "src/web",
+  "src/ds",
+  "src/domains",
+  "src/features",
+  "src/shell",
+];
+
+const ISR_ROUTES = [
+  "app/brawlers/page.tsx",
+  "app/brawlers/[id]/page.tsx",
+  "app/events/page.tsx",
+  "app/events/[id]/page.tsx",
+  "app/rankings/page.tsx",
+  "app/rankings/clubs/page.tsx",
+  "app/rankings/brawlers/page.tsx",
+];
+
+const SEARCH_PARAMS_HOME = "src/features/search/HeaderSearchField.tsx";
+const LIB_NEXT_EXCEPTION = { file: "src/lib/http/rethrow.ts", spec: "next/navigation" };
+
+/** 허용된 도메인 사이 방향. `enums` · `queryKeys` 는 누구나(의존으로 세지 않는다). */
+const DOMAIN_EDGES: Record<string, string[]> = {
+  player: ["brawler"],
+  battle: ["brawler", "event"],
+  statistics: ["brawler"],
+};
+const DOMAIN_COMMON = ["enums", "queryKeys"];
+
+type Import = {
+  spec: string;
+  typeOnly: boolean;
+  /** 해석한 저장소 기준 상대 경로. 외부 패키지면 null. */
+  target: string | null;
+  external: boolean;
+  /** 안쪽 import 인데 파일을 못 찾았다. */
+  unresolved: boolean;
+};
+type FileInfo = {
+  rel: string;
+  imports: Import[];
+  useClient: boolean;
+  idents: Set<string>;
+};
+type Place =
+  | { layer: "lib" | "web" | "ds" | "shell" | "legacy" | "outside" }
+  | { layer: "domains"; domain: string }
+  | { layer: "features"; feature: string }
+  | { layer: "app"; route: string };
+
+export type Report = {
+  layer: string[];
+  domain: string[];
+  cycles: string[];
+  useClient: string[];
+  searchParams: string[];
+  isr: string[];
+  domainFiles: string[];
+  libNext: string[];
+};
+
+const posix = (p: string) => p.split(path.sep).join("/");
+const isTest = (rel: string) => /\.test\.tsx?$/.test(rel);
+
+function listFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    if (name === "node_modules") continue;
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) out.push(...listFiles(full));
+    else if (/\.tsx?$/.test(name) && !name.endsWith(".d.ts")) out.push(full);
+  }
+  return out;
+}
+
+function placeOf(rel: string): Place {
+  const seg = rel.split("/");
+  if (seg[0] === "app") {
+    return { layer: "app", route: seg.length > 2 ? seg[1] : "" };
+  }
+  if (seg[0] !== "src") return { layer: "outside" };
+  switch (seg[1]) {
+    case "lib":
+    case "web":
+    case "ds":
+    case "shell":
+      return { layer: seg[1] };
+    case "domains":
+      return {
+        layer: "domains",
+        domain: seg.length > 3 ? seg[2] : seg[2].replace(/\.tsx?$/, ""),
+      };
+    case "features":
+      return { layer: "features", feature: seg[2] };
+    default:
+      return { layer: "legacy" };
+  }
+}
+
+function pkgOf(spec: string): string {
+  const s = spec.split("/");
+  return spec.startsWith("@") ? s.slice(0, 2).join("/") : s[0];
+}
+const isBuiltin = (spec: string) =>
+  spec.startsWith("node:") || builtinModules.includes(pkgOf(spec));
+
+const nextish = (spec: string) => spec === "next" || spec.startsWith("next/");
+
+/** 층별로 import 해도 되는 외부 패키지. */
+function externalAllowed(place: Place, spec: string): boolean {
+  const pkg = pkgOf(spec);
+  switch (place.layer) {
+    case "lib":
+      // next 는 전용 규칙(libNext)이 예외 하나만 남긴다.
+      return ["clsx", "tailwind-merge", "zod"].includes(pkg) || nextish(spec);
+    case "web":
+      return (
+        ["react", "react-dom", "@tanstack/react-query", "@tanstack/react-query-devtools", "@next/third-parties"].includes(pkg) ||
+        nextish(spec) ||
+        isBuiltin(spec) // og 글꼴을 서버에서 읽는다(node:fs · node:path)
+      );
+    case "ds":
+      return (
+        ["react", "radix-ui", "lucide-react", "clsx"].includes(pkg) || spec === "next/link"
+      );
+    case "domains":
+      // react · react-query 는 전용 규칙(domainFiles)이 queries.ts 만 남긴다.
+      return ["zod", "react", "@tanstack/react-query"].includes(pkg);
+    case "features":
+      return ["react", "react-dom", "@tanstack/react-query"].includes(pkg) || nextish(spec);
+    case "shell":
+      return ["react", "react-dom"].includes(pkg) || nextish(spec);
+    case "app":
+      return true;
+    default:
+      return false;
+  }
+}
+
+function layerRule(from: Place, to: Place, fromRel: string, toRel: string, typeOnly: boolean): string | null {
+  switch (from.layer) {
+    case "lib":
+      return to.layer === "lib" ? null : "lib 은 lib 만 import 한다";
+    case "web":
+      return to.layer === "lib" || to.layer === "web" ? null : "web 은 lib · web 만 import 한다";
+    case "ds":
+      return to.layer === "lib" || to.layer === "ds" ? null : "ds 는 lib · ds 만 import 한다";
+    case "domains":
+      if (to.layer === "lib") return null;
+      if (to.layer === "domains") return null; // 방향은 domainViolations 가 본다
+      return "domains 는 lib · domains 만 import 한다";
+    case "features":
+      if (["lib", "web", "ds", "domains"].includes(to.layer)) return null;
+      if (to.layer === "features")
+        return to.feature === from.feature ? null : "features 는 다른 기능을 import 하지 않는다";
+      return "features 는 lib · web · ds · domains · 같은 기능만 import 한다";
+    case "shell":
+      if (["lib", "web", "ds", "features", "shell"].includes(to.layer)) return null;
+      if (to.layer === "domains") {
+        if (/^src\/domains\/[^/]+\/api(\.tsx?|\/)/.test(toRel)) return "shell 은 domains/*/api 를 import 하지 않는다";
+        return typeOnly ? null : "shell 은 domains 의 타입(import type)만 import 한다";
+      }
+      return "shell 은 lib · web · ds · features · domains(타입)만 import 한다";
+    case "app":
+      if (to.layer === "app") {
+        const own = /(^|\/)(_components|_lib)(\/|$)/.test(toRel);
+        if (own && to.route !== from.route) return "app 은 다른 최상위 경로의 _components · _lib 를 import 하지 않는다";
+        return null;
+      }
+      return to.layer === "outside" ? "app 이 저장소 밖(src · app 밖)을 import 한다" : null;
+    default:
+      return null;
+  }
+}
+
+function analyzeFile(root: string, abs: string, host: ts.ModuleResolutionHost): FileInfo {
+  const rel = posix(path.relative(root, abs));
+  const text = readFileSync(abs, "utf8");
+  const sf = ts.createSourceFile(
+    abs,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    abs.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  const imports: Import[] = [];
+  const idents = new Set<string>();
+
+  const add = (spec: string, typeOnly: boolean) => {
+    let abstarget: string | null = null;
+    if (spec.startsWith(".")) abstarget = path.resolve(path.dirname(abs), spec);
+    else if (spec.startsWith("@/")) abstarget = path.join(root, "src", spec.slice(2));
+    else if (spec.startsWith("@app/")) abstarget = path.join(root, "app", spec.slice(5));
+    if (abstarget === null) {
+      imports.push({ spec, typeOnly, target: null, external: true, unresolved: false });
+      return;
+    }
+    let resolved: string | undefined;
+    if (existsSync(abstarget) && statSync(abstarget).isFile()) resolved = abstarget;
+    else {
+      resolved = ts.resolveModuleName(
+        abstarget,
+        abs,
+        { moduleResolution: ts.ModuleResolutionKind.Bundler, allowJs: true, resolveJsonModule: true },
+        host,
+      ).resolvedModule?.resolvedFileName;
+    }
+    imports.push({
+      spec,
+      typeOnly,
+      target: resolved ? posix(path.relative(root, resolved)) : null,
+      external: false,
+      unresolved: !resolved,
+    });
+  };
+
+  const visit = (node: ts.Node) => {
+    if (ts.isIdentifier(node)) idents.add(node.text);
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      const c = node.importClause;
+      const typeOnly =
+        !!c &&
+        (c.isTypeOnly ||
+          (!c.name &&
+            !!c.namedBindings &&
+            ts.isNamedImports(c.namedBindings) &&
+            c.namedBindings.elements.length > 0 &&
+            c.namedBindings.elements.every((e) => e.isTypeOnly)));
+      add(node.moduleSpecifier.text, typeOnly);
+    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      add(node.moduleSpecifier.text, node.isTypeOnly);
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments[0] &&
+      ts.isStringLiteralLike(node.arguments[0])
+    ) {
+      add(node.arguments[0].text, false);
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteral(node.argument.literal)
+    ) {
+      add(node.argument.literal.text, true);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+
+  let useClient = false;
+  for (const st of sf.statements) {
+    if (ts.isExpressionStatement(st) && ts.isStringLiteral(st.expression)) {
+      if (st.expression.text === "use client") useClient = true;
+    } else break;
+  }
+  return { rel, imports, useClient, idents };
+}
+
+function findCycles(files: Map<string, FileInfo>): string[] {
+  const index = new Map<string, number>();
+  const low = new Map<string, number>();
+  const onStack = new Set<string>();
+  const stack: string[] = [];
+  const out: string[] = [];
+  let i = 0;
+  const strong = (v: string) => {
+    index.set(v, i);
+    low.set(v, i);
+    i += 1;
+    stack.push(v);
+    onStack.add(v);
+    for (const imp of files.get(v)!.imports) {
+      const w = imp.target;
+      if (!w || !files.has(w)) continue;
+      if (!index.has(w)) {
+        strong(w);
+        low.set(v, Math.min(low.get(v)!, low.get(w)!));
+      } else if (onStack.has(w)) low.set(v, Math.min(low.get(v)!, index.get(w)!));
+    }
+    if (low.get(v) === index.get(v)) {
+      const comp: string[] = [];
+      let w: string;
+      do {
+        w = stack.pop()!;
+        onStack.delete(w);
+        comp.push(w);
+      } while (w !== v);
+      const selfLoop = comp.length === 1 && files.get(v)!.imports.some((x) => x.target === v);
+      if (comp.length > 1 || selfLoop) {
+        const sorted = comp.sort();
+        out.push(`${[...sorted, sorted[0]].join(" → ")}: 순환 import`);
+      }
+    }
+  };
+  for (const v of [...files.keys()].sort()) if (!index.has(v)) strong(v);
+  return out;
+}
+
+export function analyze(root: string, roots: string[]): Report {
+  const host = ts.sys;
+  const files = new Map<string, FileInfo>();
+  for (const r of roots) {
+    const dir = path.join(root, r);
+    if (!existsSync(dir)) continue;
+    for (const abs of listFiles(dir)) {
+      const rel = posix(path.relative(root, abs));
+      if (isTest(rel)) continue;
+      files.set(rel, analyzeFile(root, abs, host));
+    }
+  }
+
+  const rep: Report = { layer: [], domain: [], cycles: [], useClient: [], searchParams: [], isr: [], domainFiles: [], libNext: [] };
+  for (const f of [...files.values()].sort((a, b) => a.rel.localeCompare(b.rel))) {
+    const from = placeOf(f.rel);
+    for (const imp of f.imports) {
+      if (imp.external) {
+        if (!externalAllowed(from, imp.spec))
+          rep.layer.push(`${f.rel} → ${imp.spec}: ${from.layer} 층에서 쓸 수 없는 외부 패키지`);
+        if (from.layer === "lib" && nextish(imp.spec) && !(f.rel === LIB_NEXT_EXCEPTION.file && imp.spec === LIB_NEXT_EXCEPTION.spec))
+          rep.libNext.push(`${f.rel} → ${imp.spec}: lib 의 next import 는 ${LIB_NEXT_EXCEPTION.file} 의 ${LIB_NEXT_EXCEPTION.spec} 만`);
+        if (from.layer === "domains" && ["react", "@tanstack/react-query"].includes(pkgOf(imp.spec)) && !/^src\/domains\/[^/]+\/queries\.ts$/.test(f.rel))
+          rep.domainFiles.push(`${f.rel} → ${imp.spec}: react · react-query 는 queries.ts 만`);
+        continue;
+      }
+      if (imp.unresolved || !imp.target) {
+        rep.layer.push(`${f.rel} → ${imp.spec}: 파일을 찾지 못했다`);
+        continue;
+      }
+      const to = placeOf(imp.target);
+      const why = layerRule(from, to, f.rel, imp.target, imp.typeOnly);
+      if (why) rep.layer.push(`${f.rel} → ${imp.target}: ${why}`);
+
+      if (from.layer === "domains" && to.layer === "domains" && from.domain !== to.domain) {
+        const ok = DOMAIN_COMMON.includes(to.domain)
+          ? from.domain !== "enums" && from.domain !== "queryKeys"
+          : (DOMAIN_EDGES[from.domain] ?? []).includes(to.domain);
+        if (!ok) rep.domain.push(`${f.rel} → ${imp.target}: 허용되지 않은 도메인 방향(${from.domain} → ${to.domain})`);
+      }
+      if (f.useClient && !imp.typeOnly && /^src\/domains\/[^/]+\/api(\.tsx?|\/)/.test(imp.target))
+        rep.useClient.push(`${f.rel} → ${imp.target}: "use client" 파일은 domains/*/api 의 값을 import 하지 않는다`);
+    }
+    if (f.idents.has("useSearchParams") && f.rel !== SEARCH_PARAMS_HOME)
+      rep.searchParams.push(`${f.rel} → useSearchParams: ${SEARCH_PARAMS_HOME} 만 쓸 수 있다`);
+    if (ISR_ROUTES.includes(f.rel) && f.idents.has("searchParams"))
+      rep.isr.push(`${f.rel} → searchParams: ISR 주소는 searchParams 를 읽지 않는다`);
+    if (from.layer === "domains" && f.rel.endsWith(".tsx"))
+      rep.domainFiles.push(`${f.rel} → (파일): src/domains 에 .tsx 를 두지 않는다`);
+  }
+  rep.cycles = findCycles(files);
+  return rep;
+}
+
+const REPO_ROOT = path.resolve(__dirname, "..");
+const FIXTURE_ROOT = path.resolve(__dirname, "architecture.fixtures");
+const real = analyze(REPO_ROOT, SCOPED_ROOTS);
+
+describe("검사기 자체 (tests/architecture.fixtures)", () => {
+  const r = analyze(FIXTURE_ROOT, ["src/lib", "src/domains", "src/features", "src/shell", "app/brawlers"]);
+
+  it("예시에서 위반을 찾는다", () => {
+    expect(r.layer).toContain("src/lib/leak.ts → app/page.tsx: lib 은 lib 만 import 한다");
+    expect(r.layer.join("\n")).toContain("src/lib/impure.ts → react");
+    expect(r.domain.join("\n")).toContain("src/domains/brawler/reverse.ts → src/domains/player/api.ts");
+    expect(r.cycles.join("\n")).toContain("src/lib/cycleA.ts → src/lib/cycleB.ts → src/lib/cycleA.ts");
+    expect(r.useClient.join("\n")).toContain("src/features/x/Client.tsx → src/domains/player/api.ts");
+    expect(r.searchParams.join("\n")).toContain("src/shell/Bad.tsx");
+    expect(r.isr.join("\n")).toContain("app/brawlers/page.tsx");
+    expect(r.domainFiles.join("\n")).toContain("src/domains/brawler/Comp.tsx");
+    expect(r.domainFiles.join("\n")).toContain("src/domains/brawler/hook.ts → @tanstack/react-query");
+  });
+
+  it("깨끗한 파일은 건드리지 않는다", () => {
+    const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext];
+    expect(all.filter((v) => v.startsWith("src/domains/player/api.ts"))).toEqual([]);
+    expect(all.filter((v) => v.startsWith("app/page.tsx"))).toEqual([]);
+  });
+});
+
+describe("SCOPED_ROOTS", () => {
+  for (const r of SCOPED_ROOTS) {
+    if (existsSync(path.join(REPO_ROOT, r))) continue;
+    it.skip(`뿌리 ${r} 가 아직 없어 건너뛴다`, () => {});
+  }
+});
+
+describe("경계 규칙 (src 새 층)", () => {
+  it("층 규칙(설계 4절 표)을 지킨다", () => expect(real.layer).toEqual([]));
+  it("도메인 사이는 player→brawler, battle→brawler·event, statistics→brawler 만", () =>
+    expect(real.domain).toEqual([]));
+  it("순환 import 가 없다", () => expect(real.cycles).toEqual([]));
+  it('"use client" 파일은 domains/*/api 의 값을 import 하지 않는다(import type 은 허용)', () =>
+    expect(real.useClient).toEqual([]));
+  it("useSearchParams 는 src/features/search/HeaderSearchField.tsx 만", () =>
+    expect(real.searchParams).toEqual([]));
+  it("ISR 주소 page.tsx 는 searchParams 를 읽지 않는다", () => expect(real.isr).toEqual([]));
+  it("src/domains 에 .tsx 가 없고 react-query 는 queries.ts 만", () =>
+    expect(real.domainFiles).toEqual([]));
+  it("src/lib 의 next import 는 src/lib/http/rethrow.ts 의 next/navigation 만", () =>
+    expect(real.libNext).toEqual([]));
+});
