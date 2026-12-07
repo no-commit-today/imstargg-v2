@@ -6,7 +6,7 @@ export interface OgCardStat {
 export interface OgCardProps {
   eyebrow: string;
   name: string;
-  tag: string;
+  tag?: string;
   stats: OgCardStat[];
 }
 
@@ -54,17 +54,19 @@ export function OgCard({ eyebrow, name, tag, stats }: OgCardProps) {
         >
           {name}
         </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 12,
-            fontFamily: "monospace",
-            fontSize: 32,
-            color: "#FFC60A",
-          }}
-        >
-          {tag}
-        </div>
+        {tag && (
+          <div
+            style={{
+              display: "flex",
+              marginTop: 12,
+              fontFamily: "monospace",
+              fontSize: 32,
+              color: "#FFC60A",
+            }}
+          >
+            {tag}
+          </div>
+        )}
         {stats.length > 0 && (
           <div
             style={{

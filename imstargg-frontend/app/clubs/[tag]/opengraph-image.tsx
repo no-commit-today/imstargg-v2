@@ -2,8 +2,9 @@ import { clubApi } from "@/domains/club/api";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { formatNumber } from "@/lib/format";
 import { isNotFound } from "@/lib/http/errors";
-import { isValidTag, normalizeTag } from "@/lib/tag";
+import { isValidTag } from "@/lib/tag";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/web/og/renderOgCard";
+import { clubOgFallbackText } from "./_lib/clubOgText";
 
 export const alt = "ImStarGG 클럽 카드";
 export const size = OG_SIZE;
@@ -16,7 +17,7 @@ export default async function Image({ params }: Props) {
   const { tag } = await params;
   // 게임 태그 꼴이 아니면 부르지 않는다(백엔드는 영숫자 밖 문자에 500): 쪽과 같은 '게임에 없는 태그' 카드.
   if (!isValidTag(tag)) {
-    return renderOgCard({ eyebrow: "CLUB", name: "게임에 없는 클럽 태그예요", tag: normalizeTag(tag), stats: [] });
+    return renderOgCard({ eyebrow: "CLUB", ...clubOgFallbackText(tag), stats: [] });
   }
   try {
     const dto = await clubApi.get(tag, { next: { revalidate: 60 } });
@@ -31,7 +32,7 @@ export default async function Image({ params }: Props) {
     });
   } catch (e) {
     if (isNotFound(e)) {
-      return renderOgCard({ eyebrow: "CLUB", name: "클럽 기록이 아직 없어요", tag: normalizeTag(tag), stats: [] });
+      return renderOgCard({ eyebrow: "CLUB", ...clubOgFallbackText(tag), stats: [] });
     }
     throw e;
   }
