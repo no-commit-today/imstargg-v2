@@ -31,7 +31,7 @@ import { ImageUploadField } from "@/components/image-upload-field";
 // Select 는 null 값을 담지 못하므로 "수집 안 함" 은 이 값으로 표현하고 저장할 때 null 로 바꾼다.
 const NONE = "NONE";
 
-const STATS_TYPE_ITEMS: Record<string, string> = {
+const COLLECTION_TYPE_ITEMS: Record<string, string> = {
   [NONE]: "수집 안 함",
   ...COLLECTION_EVENT_MODE_TYPE_LABELS,
 };
@@ -138,12 +138,12 @@ export default function EventModeEditPage() {
           <CardContent className="space-y-3">
             <Select
               value={collectionType}
-              items={STATS_TYPE_ITEMS}
+              items={COLLECTION_TYPE_ITEMS}
               onValueChange={(v) => setCollectionType(v ?? NONE)}
             >
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {Object.entries(STATS_TYPE_ITEMS).map(([value, label]) => (
+                {Object.entries(COLLECTION_TYPE_ITEMS).map(([value, label]) => (
                   <SelectItem key={value} value={value}>{label}</SelectItem>
                 ))}
               </SelectContent>
