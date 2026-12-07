@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
-import type { SortOrder } from "@/domain/statistics/sort";
-import { compareBrawlerTier, toggleSortOrder } from "@/domain/statistics/sort";
+import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
+import type { SortOrder } from "@/domains/statistics/sort";
+import { compareBrawlerTier, toggleSortOrder } from "@/domains/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { TierBadge } from "@app/_components/statistics/TierBadge";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import { UngradedTierDescription } from "@app/_components/statistics/UngradedTierDescription";
-import type { StatsTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domains/statistics/tier";
 import {
   CountCell,
   PercentCell,

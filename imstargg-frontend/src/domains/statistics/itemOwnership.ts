@@ -5,7 +5,7 @@ import type {
   BuffyOwnershipItem,
   ItemOwnership,
   ItemOwnershipItem,
-} from "@/domain/statistics/types";
+} from "@/domains/statistics/model";
 
 export type BrawlerDisplayItemKind =
   | "gadget"

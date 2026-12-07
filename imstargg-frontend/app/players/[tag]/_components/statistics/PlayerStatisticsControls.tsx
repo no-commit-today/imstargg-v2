@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { BrawlPassSeason, RankedSeason } from "@/domains/season/model";
-import type { PlayerStatsBattleType } from "@/hooks/queries/usePlayerStatistics";
+import type { PlayerStatsBattleType } from "@/domains/statistics/queries";
 
 const TOGGLE_OPTIONS: { value: PlayerStatsBattleType; label: string }[] = [
   { value: "RANKED", label: "트로피전" },

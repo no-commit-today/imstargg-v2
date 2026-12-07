@@ -1,12 +1,12 @@
 import { unstable_rethrow } from "next/navigation";
-import { statisticsApi } from "@/api/endpoints/statistics";
+import { statisticsApi } from "@/domains/statistics/api";
 import { CACHE_SECONDS } from "@/lib/cache";
-import { DEFAULT_TIER_RANGE } from "@/domain/statistics/enums";
+import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import {
   toBrawlerRankStats,
   toBrawlerResultStatistics,
-} from "@/domain/statistics/mappers";
-import { resolvePatchDate } from "@/domain/statistics/patch";
+} from "@/domains/statistics/model";
+import { resolvePatchDate } from "@/domains/statistics/patch";
 import type { BattleEvent } from "@/domains/event/model";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { EventStatsPanel } from "./EventStatsPanel";

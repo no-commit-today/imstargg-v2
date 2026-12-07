@@ -8,7 +8,7 @@ import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import { BrawlerStatsPanel } from "@app/brawlers/[id]/_components/BrawlerStatsPanel";
 import type { Brawler } from "@/domains/brawler/model";
-import type { StatsPatch } from "@/domain/statistics/patch";
+import type { StatsPatch } from "@/domains/statistics/patch";
 
 beforeAll(() => {
   // Radix Select 가 jsdom 에 없는 Pointer Capture API 를 요구한다

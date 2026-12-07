@@ -1,4 +1,4 @@
-import type { StatisticsPatchResponse } from "@/api/types";
+import type { StatisticsPatchResponse } from "@/domains/statistics/dto";
 
 export interface StatsPatch {
   /** yyyy-MM-dd */

@@ -6,7 +6,7 @@ import {
   type InfoSentence,
   type InfoStarPower,
 } from "@/domains/brawler/info";
-import type { BrawlerDisplayItem } from "@/domain/brawler/itemOwnership";
+import type { BrawlerDisplayItem } from "@/domains/statistics/itemOwnership";
 import type { BrawlerItems } from "@/domains/brawler/model";
 import { InfoPanel } from "./BrawlerInfoIcons";
 import { BrawlerInfoSentence } from "./BrawlerInfoSentence";

@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import type { Brawler } from "@/domains/brawler/model";
-import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
-import type { SortOrder } from "@/domain/statistics/sort";
-import { compareBrawlerTier, toggleSortOrder } from "@/domain/statistics/sort";
+import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
+import type { SortOrder } from "@/domains/statistics/sort";
+import { compareBrawlerTier, toggleSortOrder } from "@/domains/statistics/sort";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import { UngradedTierDescription } from "@app/_components/statistics/UngradedTierDescription";
 import { BrawlerStatsRow } from "./BrawlerStatsRow";

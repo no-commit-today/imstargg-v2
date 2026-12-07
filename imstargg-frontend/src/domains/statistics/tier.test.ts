@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATS_TIERS, TIER_COLOR, parseBrawlerTier } from "@/domain/statistics/tier";
+import { STATS_TIERS, TIER_COLOR, parseBrawlerTier } from "@/domains/statistics/tier";
 
 describe("STATS_TIERS", () => {
   it("S/A/B/C/D 5단계", () => {

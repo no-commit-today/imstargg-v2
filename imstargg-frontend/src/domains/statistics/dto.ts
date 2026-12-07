@@ -1,6 +1,5 @@
 import type { BrawlerResponse, BrawlerRole } from "@/domains/brawler/dto";
 
-// 통계 도메인 DTO. 통계 태스크(6)가 src/domains/statistics 로 옮긴다.
 // 백엔드 com.imstargg.api.statistics.controller.response.* DTO와 동일.
 
 // === Statistics ===

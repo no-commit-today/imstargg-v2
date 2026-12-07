@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { BrawlerStatsTable } from "@app/brawlers/_components/BrawlerStatsTable";
 import type { Brawler } from "@/domains/brawler/model";
-import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
+import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
 
 const legend = /표본 부족: 전투 수가 적어 티어를 매기지 않습니다/;
 

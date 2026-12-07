@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Users } from "lucide-react";
-import type { TrioResultStatsItem } from "@/domain/statistics/types";
+import type { TrioResultStatsItem } from "@/domains/statistics/model";
 import {
   COMBO_SORT_LABELS,
   type ComboStatsSortBy,
@@ -12,7 +12,7 @@ import {
   sortComboStats,
   toggleSortOrder,
   withRank,
-} from "@/domain/statistics/sort";
+} from "@/domains/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import {

@@ -3,13 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Swords } from "lucide-react";
-import type { EnemyResultStatsItem } from "@/domain/statistics/types";
+import type { EnemyResultStatsItem } from "@/domains/statistics/model";
 import {
   type ResultStatsSortBy,
   type SortOrder,
   sortResultStats,
   toggleSortOrder,
-} from "@/domain/statistics/sort";
+} from "@/domains/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import {

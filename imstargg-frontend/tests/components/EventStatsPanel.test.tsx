@@ -7,9 +7,9 @@ import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import { EventStatsPanel } from "@app/events/[id]/_components/EventStatsPanel";
-import type { BrawlerRankStats, BrawlerResultStatistics } from "@/domain/statistics/types";
+import type { BrawlerRankStats, BrawlerResultStatistics } from "@/domains/statistics/model";
 import type { Brawler } from "@/domains/brawler/model";
-import type { StatsPatch } from "@/domain/statistics/patch";
+import type { StatsPatch } from "@/domains/statistics/patch";
 
 beforeAll(() => {
   Object.assign(window.HTMLElement.prototype, {

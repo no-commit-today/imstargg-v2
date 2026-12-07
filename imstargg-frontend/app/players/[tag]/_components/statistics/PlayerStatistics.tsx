@@ -6,7 +6,7 @@ import {
   usePlayerBrawlerStatistics,
   usePlayerBrawlerRoleStatistics,
   type PlayerStatsBattleType,
-} from "@/hooks/queries/usePlayerStatistics";
+} from "@/domains/statistics/queries";
 import { PlayerStatisticsControls } from "./PlayerStatisticsControls";
 import { PlayerBrawlerRoleSummary } from "./PlayerBrawlerRoleSummary";
 import { PlayerBrawlerStatsList } from "./PlayerBrawlerStatsList";

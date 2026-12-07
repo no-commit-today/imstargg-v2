@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { BrawlerRankStats } from "@/domain/statistics/types";
-import type { SortOrder } from "@/domain/statistics/sort";
-import { toggleSortOrder } from "@/domain/statistics/sort";
+import type { BrawlerRankStats } from "@/domains/statistics/model";
+import type { SortOrder } from "@/domains/statistics/sort";
+import { toggleSortOrder } from "@/domains/statistics/sort";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { SortableHeader } from "@app/_components/statistics/SortableHeader";
 import {

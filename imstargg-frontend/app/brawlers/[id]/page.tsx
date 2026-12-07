@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { brawlerApi } from "@/domains/brawler/api";
-import { statisticsApi } from "@/api/endpoints/statistics";
+import { statisticsApi } from "@/domains/statistics/api";
 import { CACHE_SECONDS } from "@/lib/cache";
 import { toBrawlerWithItems } from "@/domains/brawler/model";
 import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domains/brawler/labels";
 import {
   DEFAULT_TIER_RANGE,
   DEFAULT_TROPHY_RANGE,
-} from "@/domain/statistics/enums";
+} from "@/domains/statistics/ranges";
 import {
   toEnemyResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
   toTrioResultStatsItem,
-} from "@/domain/statistics/mappers";
-import { resolvePatchDate } from "@/domain/statistics/patch";
+} from "@/domains/statistics/model";
+import { resolvePatchDate } from "@/domains/statistics/patch";
 import { NotFoundError } from "@/lib/http/errors";
-import type { BrawlerStatsInitial } from "@/hooks/queries/useBrawlerStats";
+import type { BrawlerStatsInitial } from "@/domains/statistics/queries";
 import { buildMetadata } from "@/web/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { BrawlerContent } from "./_components/BrawlerContent";

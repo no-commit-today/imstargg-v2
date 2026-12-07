@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { TrioStatsTable } from "@app/brawlers/[id]/_components/TrioStatsTable";
 import type { Brawler } from "@/domains/brawler/model";
-import type { TrioResultStatsItem } from "@/domain/statistics/types";
+import type { TrioResultStatsItem } from "@/domains/statistics/model";
 
 const self: Brawler = { id: 16000000, name: "브롤러", rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null };
 const shelly: Brawler = { id: 16000001, name: "쉘리", rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null };

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Brawler } from "@/domains/brawler/model";
-import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
+import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import ClassIcon from "@/components/primitives/ClassIcon";
 import { TierBadge } from "@app/_components/statistics/TierBadge";
@@ -8,7 +8,7 @@ import {
   CountCell,
   PercentCell,
 } from "@app/_components/statistics/StatsNumberCell";
-import type { StatsTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domains/statistics/tier";
 
 type Props = {
   rank: number;

@@ -1,4 +1,4 @@
-import type { PlayerBrawlerRoleStatisticsItemResponse, PlayerBrawlerStatisticsItemResponse } from "@/api/types";
+import type { PlayerBrawlerRoleStatisticsItemResponse, PlayerBrawlerStatisticsItemResponse } from "@/domains/statistics/dto";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawler } from "@/domains/brawler/model";

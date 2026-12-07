@@ -6,7 +6,7 @@ import {
   toEnemyResultStatsItem,
   toTrioResultStatsItem,
   toItemOwnership,
-} from "@/domain/statistics/mappers";
+} from "@/domains/statistics/model";
 
 const fakeBrawler = (id: number) => ({
   id,

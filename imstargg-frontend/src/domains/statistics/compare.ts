@@ -1,0 +1,12 @@
+import type { StatsTier } from "@/domains/statistics/tier";
+
+/** 이벤트 승률과 전체 승률의 차이(%p). 소수 한 자리로 반올림하고, 전체 승률이 없으면 null. */
+export function diffPercentPoint(eventRate: number, overallRate: number | null): number | null {
+  if (overallRate === null) return null;
+  return Math.round((eventRate - overallRate) * 1000) / 10;
+}
+
+/** 등급이 없는(표본 부족) 행을 뺀다. */
+export function withoutUngraded<T extends { tier: StatsTier | null }>(rows: T[]): T[] {
+  return rows.filter((row) => row.tier !== null);
+}

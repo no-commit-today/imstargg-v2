@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
-import type { PlayerBrawlerStatisticsItemResponse, PlayerBrawlerRoleStatisticsItemResponse } from "@/api/types";
+import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domains/statistics/player";
+import type { PlayerBrawlerStatisticsItemResponse, PlayerBrawlerRoleStatisticsItemResponse } from "@/domains/statistics/dto";
 
 describe("toPlayerBrawlerStatsItem", () => {
   it("brawler 정보와 결과 카운트를 매핑한다", () => {

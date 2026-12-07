@@ -1,6 +1,6 @@
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import { formatNumber } from "@/lib/format";
-import type { PlayerBrawlerStatsItem } from "@/domain/statistics/player";
+import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
 
 export function PlayerBrawlerStatsList({ items }: { items: PlayerBrawlerStatsItem[] }) {
   if (items.length === 0) {

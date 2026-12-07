@@ -5,18 +5,18 @@ import {
   DEFAULT_TIER_RANGE,
   parseTierRange,
   TIER_RANGE_LABELS,
-} from "@/domain/statistics/enums";
+} from "@/domains/statistics/ranges";
 import {
   isRecentPatchDate,
   resolvePatchDate,
   type StatsPatch,
-} from "@/domain/statistics/patch";
+} from "@/domains/statistics/patch";
 import { applySearchShallow } from "@/web/shallowSearch";
 import {
   useBrawlerStats,
   type BrawlerStatsInitial,
   type StatsFilter,
-} from "@/hooks/queries/useBrawlerStats";
+} from "@/domains/statistics/queries";
 import { StatsFilterSelectorView } from "@app/_components/statistics/StatsFilterSelector";
 import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { PairStatsTable } from "./PairStatsTable";

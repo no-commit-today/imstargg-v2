@@ -6,14 +6,14 @@ import type { BrawlerItems as BrawlerItemsModel } from "@/domains/brawler/model"
 import {
   buildBrawlerItemGroups,
   type BrawlerItemSection,
-} from "@/domain/brawler/itemOwnership";
+} from "@/domains/statistics/itemOwnership";
 import {
   DEFAULT_TROPHY_RANGE,
   parseTrophyRange,
   type BrawlerTrophyRange,
-} from "@/domain/statistics/enums";
-import type { ItemOwnership } from "@/domain/statistics/types";
-import { useItemOwnership } from "@/hooks/queries/useItemOwnership";
+} from "@/domains/statistics/ranges";
+import type { ItemOwnership } from "@/domains/statistics/model";
+import { useItemOwnership } from "@/domains/statistics/queries";
 import { applySearchShallow } from "@/web/shallowSearch";
 import { cn } from "@/lib/cn";
 import { TrophyRangeSelector } from "@app/_components/statistics/TrophyRangeSelector";

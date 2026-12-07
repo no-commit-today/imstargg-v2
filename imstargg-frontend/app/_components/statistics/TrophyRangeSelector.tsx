@@ -6,7 +6,7 @@ import {
   TROPHY_RANGE_LABELS,
   TROPHY_RANGE_ICON,
   type BrawlerTrophyRange,
-} from "@/domain/statistics/enums";
+} from "@/domains/statistics/ranges";
 import {
   Select,
   SelectContent,

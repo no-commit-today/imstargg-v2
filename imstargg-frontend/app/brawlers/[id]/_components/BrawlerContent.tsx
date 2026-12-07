@@ -2,7 +2,7 @@
 
 import type { BrawlerInfo } from "@/domains/brawler/info";
 import type { BrawlerWithItems } from "@/domains/brawler/model";
-import type { ItemOwnership } from "@/domain/statistics/types";
+import type { ItemOwnership } from "@/domains/statistics/model";
 import { useBrawler } from "@/domains/brawler/queries";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrawlerHero } from "./BrawlerHero";

@@ -6,21 +6,21 @@ import {
   DEFAULT_TIER_RANGE,
   parseTierRange,
   TIER_RANGE_LABELS,
-} from "@/domain/statistics/enums";
+} from "@/domains/statistics/ranges";
 import {
   isRecentPatchDate,
   resolvePatchDate,
   type StatsPatch,
-} from "@/domain/statistics/patch";
+} from "@/domains/statistics/patch";
 import type {
   BrawlerRankStats,
   BrawlerResultStatistics,
-} from "@/domain/statistics/types";
+} from "@/domains/statistics/model";
 import {
   useEventRankStats,
   useEventResultStats,
-} from "@/hooks/queries/useEventStats";
-import type { StatsFilter } from "@/hooks/queries/useBrawlerStats";
+} from "@/domains/statistics/queries";
+import type { StatsFilter } from "@/domains/statistics/queries";
 import { applySearchShallow } from "@/web/shallowSearch";
 import { StatsFilterSelectorView } from "@app/_components/statistics/StatsFilterSelector";
 import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";

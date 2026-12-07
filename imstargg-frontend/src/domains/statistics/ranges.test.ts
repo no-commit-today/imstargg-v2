@@ -6,7 +6,7 @@ import {
   TROPHY_RANGE_LABELS,
   parseTierRange,
   parseTrophyRange,
-} from "@/domain/statistics/enums";
+} from "@/domains/statistics/ranges";
 
 describe("STATS_TIER_RANGES", () => {
   it("8개 tier range 를 트로피 숫자 순서로 가진다", () => {

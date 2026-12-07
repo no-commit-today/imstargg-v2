@@ -10,7 +10,7 @@ import {
   sortComboStats,
   sortResultStats,
   withRank,
-} from "@/domain/statistics/sort";
+} from "@/domains/statistics/sort";
 
 describe("parseResultSortBy", () => {
   it("PICK_RATE 를 그대로 반환", () => {

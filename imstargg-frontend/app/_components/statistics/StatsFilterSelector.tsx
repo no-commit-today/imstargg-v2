@@ -8,12 +8,12 @@ import {
   TIER_RANGE_ICONS,
   DEFAULT_TIER_RANGE,
   type StatsTierRange,
-} from "@/domain/statistics/enums";
+} from "@/domains/statistics/ranges";
 import {
   formatPatchLabel,
   isRecentPatchDate,
   type StatsPatch,
-} from "@/domain/statistics/patch";
+} from "@/domains/statistics/patch";
 import {
   Select,
   SelectContent,

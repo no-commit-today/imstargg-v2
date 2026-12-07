@@ -1,51 +1,53 @@
-import { apiFetch, type FetchOpts } from "@/lib/http/client";
-import type { BrawlerEnemyResultStatisticsItemResponse, BrawlerItemOwnershipStatisticsResponse, BrawlerPairResultStatisticsItemResponse, BrawlerRankStatisticsResponse, BrawlerResultStatisticsResponse, BrawlerTrioResultStatisticsItemResponse, BrawlerTrophyRangeDto, StatisticsPatchResponse, StatsTierRangeDto } from "@/api/types";
+import { apiFetch, buildQuery, type FetchOpts } from "@/lib/http/client";
 import type { ListResponse } from "@/lib/http/types";
-
-function buildQuery(params: object): string {
-  const entries = Object.entries(params).filter(
-    ([, v]) => v !== undefined && v !== null,
-  );
-  if (entries.length === 0) return "";
-  const sp = new URLSearchParams();
-  for (const [k, v] of entries) sp.set(k, String(v));
-  return `?${sp.toString()}`;
-}
-
-export interface BrawlerResultParams {
+import { toUrlPath } from "@/lib/tag";
+import type {
+  BrawlerEnemyResultStatisticsItemResponse,
+  BrawlerItemOwnershipStatisticsResponse,
+  BrawlerPairResultStatisticsItemResponse,
+  BrawlerRankStatisticsResponse,
+  BrawlerResultStatisticsResponse,
+  BrawlerTrioResultStatisticsItemResponse,
+  BrawlerTrophyRangeDto,
+  PlayerBrawlerRoleStatisticsResponse,
+  PlayerBrawlerStatisticsResponse,
+  StatisticsPatchResponse,
+  StatsTierRangeDto,
+} from "@/domains/statistics/dto";
+export type BrawlerResultParams = {
   tierRange: StatsTierRangeDto;
   patchDate: string;
   eventId?: number;
-}
+};
 
-export interface BrawlerRankParams {
+export type BrawlerRankParams = {
   eventId: number;
   tierRange: StatsTierRangeDto;
   patchDate: string;
-}
+};
 
-export interface PairResultParams {
+export type PairResultParams = {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
   patchDate: string;
-}
+};
 
-export interface TrioResultParams {
+export type TrioResultParams = {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
   patchDate: string;
-}
+};
 
-export interface EnemyResultParams {
+export type EnemyResultParams = {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
   patchDate: string;
-}
+};
 
-export interface ItemOwnershipParams {
+export type ItemOwnershipParams = {
   brawlerId: number;
   trophyRange: BrawlerTrophyRangeDto;
-}
+};
 
 export const statisticsApi = {
   patches: (opts?: FetchOpts) =>
@@ -87,3 +89,21 @@ export const statisticsApi = {
       opts,
     ),
 };
+
+export type PlayerSeasonType = "trophy" | "ranked";
+
+/** trophy 는 브롤패스 시즌 번호(seasonNumber), ranked 는 경쟁전 시즌 id(seasonId). */
+function playerSeasonPath(tag: string, kind: "brawler" | "brawler-role", type: PlayerSeasonType, season: number) {
+  const base = `/v1/statistics/players/${toUrlPath(tag)}/${kind}`;
+  return type === "trophy"
+    ? `${base}/ranked?seasonNumber=${season}`
+    : `${base}/solo-ranked?seasonId=${season}`;
+}
+
+export function playerSeasonStats(tag: string, type: PlayerSeasonType, season: number, opts?: FetchOpts) {
+  return apiFetch<PlayerBrawlerStatisticsResponse>(playerSeasonPath(tag, "brawler", type, season), opts);
+}
+
+export function playerSeasonRoleStats(tag: string, type: PlayerSeasonType, season: number, opts?: FetchOpts) {
+  return apiFetch<PlayerBrawlerRoleStatisticsResponse>(playerSeasonPath(tag, "brawler-role", type, season), opts);
+}

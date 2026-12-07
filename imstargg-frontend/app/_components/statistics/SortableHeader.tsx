@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
-import type { SortOrder } from "@/domain/statistics/sort";
+import type { SortOrder } from "@/domains/statistics/sort";
 
 type Props<C extends string> = {
   column: C;

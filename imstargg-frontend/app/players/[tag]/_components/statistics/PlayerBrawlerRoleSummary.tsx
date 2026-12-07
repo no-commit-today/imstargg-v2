@@ -1,4 +1,4 @@
-import type { PlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
+import type { PlayerBrawlerRoleStatsItem } from "@/domains/statistics/player";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import { Card } from "@/components/ui/card";
 import ClassIcon from "@/components/primitives/ClassIcon";

@@ -5,7 +5,7 @@ import {
   resolvePatchDate,
   toStatsPatch,
   type StatsPatch,
-} from "@/domain/statistics/patch";
+} from "@/domains/statistics/patch";
 
 const patches: StatsPatch[] = [
   { patchDate: "2026-11-11", lastBattleAt: "2026-11-16T05:00:00Z" },

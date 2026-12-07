@@ -1,4 +1,4 @@
-import { TIER_COLOR, type StatsTier } from "@/domain/statistics/tier";
+import { TIER_COLOR, type StatsTier } from "@/domains/statistics/tier";
 
 const UNGRADED_LABEL = "표본 부족";
 const UNGRADED_COLOR = "#5C6271";

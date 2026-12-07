@@ -1,4 +1,4 @@
-import type { StatsTier } from "@/domain/statistics/tier";
+import type { StatsTier } from "@/domains/statistics/tier";
 
 export const RESULT_SORT_BYS = ["PICK_RATE", "WIN_RATE"] as const;
 export type ResultStatsSortBy = (typeof RESULT_SORT_BYS)[number];

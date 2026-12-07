@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BrawlerItems } from "@/domains/brawler/model";
-import type { ItemOwnership } from "@/domain/statistics/types";
-import { buildBrawlerItemGroups } from "@/domain/brawler/itemOwnership";
+import type { ItemOwnership } from "@/domains/statistics/model";
+import { buildBrawlerItemGroups } from "@/domains/statistics/itemOwnership";
 
 const items: BrawlerItems = {
   gadgets: [
