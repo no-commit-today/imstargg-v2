@@ -15,6 +15,7 @@ class BrawlersTest {
             rarity = BrawlerRarity.RARE,
             role = BrawlerRole.TANK,
             portraitImageUrl = null,
+            pinImageUrl = null,
         )
 
     @Test

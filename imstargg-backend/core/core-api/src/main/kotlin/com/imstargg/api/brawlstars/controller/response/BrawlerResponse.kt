@@ -10,6 +10,7 @@ data class BrawlerResponse(
     val rarity: BrawlerRarity,
     val role: BrawlerRole,
     val portraitImageUrl: String?,
+    val pinImageUrl: String?,
 ) {
     companion object {
         fun of(brawler: Brawler) =
@@ -19,6 +20,7 @@ data class BrawlerResponse(
                 rarity = brawler.rarity,
                 role = brawler.role,
                 portraitImageUrl = brawler.portraitImageUrl,
+                pinImageUrl = brawler.pinImageUrl,
             )
     }
 }

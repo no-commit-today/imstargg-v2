@@ -68,6 +68,30 @@ class BrawlerServiceTest(
     }
 
     @Test
+    fun `getAll 은 브롤러마다 초상과 핀 이미지 주소를 따로 싣고 없으면 null 이다`() {
+        // given
+        brawlerJpaRepository.save(brawler(id = 16_000_000L))
+        brawlerJpaRepository.save(brawler(id = 16_000_001L))
+        brawlerJpaRepository.save(brawler(id = 16_000_002L))
+        saveImage(BrawlStarsImageType.BRAWLER_PORTRAIT, 16_000_000L)
+        saveImage(BrawlStarsImageType.BRAWLER_PIN, 16_000_000L)
+        saveImage(BrawlStarsImageType.BRAWLER_PORTRAIT, 16_000_001L)
+        saveImage(BrawlStarsImageType.BRAWLER_PIN, 16_000_002L)
+
+        // when
+        val result = sut.getAll().associateBy { it.id.value }
+
+        // then
+        val base = cloudFrontProperties.baseUrl
+        assertThat(result.getValue(16_000_000L).portraitImageUrl).isEqualTo("$base/brawler/portrait/16000000.webp")
+        assertThat(result.getValue(16_000_000L).pinImageUrl).isEqualTo("$base/brawler/pin/16000000.webp")
+        assertThat(result.getValue(16_000_001L).portraitImageUrl).isEqualTo("$base/brawler/portrait/16000001.webp")
+        assertThat(result.getValue(16_000_001L).pinImageUrl).isNull()
+        assertThat(result.getValue(16_000_002L).portraitImageUrl).isNull()
+        assertThat(result.getValue(16_000_002L).pinImageUrl).isEqualTo("$base/brawler/pin/16000002.webp")
+    }
+
+    @Test
     fun `get 은 존재하는 id 면 brawler 를 반환하고, 미존재 id 면 NOT_FOUND 예외가 발생한다`() {
         // given
         brawlerJpaRepository.save(brawler(id = 16_000_000L))

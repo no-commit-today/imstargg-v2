@@ -54,10 +54,10 @@ class BrawlerRepository(
             messageJpaRepository
                 .findAllByTypeAndBrawlStarsIdIn(MessageType.BRAWLER_NAME, brawlerIds)
                 .groupBy { it.brawlStarsId }
-        val portraits =
+        val imagesByKey =
             brawlStarsImageJpaRepository
-                .findAllByTypeIn(listOf(BrawlStarsImageType.BRAWLER_PORTRAIT))
-                .associateBy { it.brawlStarsId }
+                .findAllByTypeIn(BRAWLER_IMAGE_TYPES)
+                .associateBy { it.type to it.brawlStarsId }
 
         return brawlerEntities.map { entity ->
             Brawler(
@@ -65,7 +65,8 @@ class BrawlerRepository(
                 name = toMessages(brawlerNames[entity.brawlStarsId]),
                 rarity = entity.rarity,
                 role = entity.role,
-                portraitImageUrl = portraits[entity.brawlStarsId]?.toImageUrl(),
+                portraitImageUrl = imagesByKey[BrawlStarsImageType.BRAWLER_PORTRAIT to entity.brawlStarsId]?.toImageUrl(),
+                pinImageUrl = imagesByKey[BrawlStarsImageType.BRAWLER_PIN to entity.brawlStarsId]?.toImageUrl(),
             )
         }
     }
@@ -220,6 +221,12 @@ class BrawlerRepository(
     private fun BrawlStarsImageEntity.toImageUrl(): String = "${cloudFrontProperties.baseUrl}/$storedName"
 
     companion object {
+        private val BRAWLER_IMAGE_TYPES =
+            listOf(
+                BrawlStarsImageType.BRAWLER_PORTRAIT,
+                BrawlStarsImageType.BRAWLER_PIN,
+            )
+
         private val ITEM_IMAGE_TYPES =
             listOf(
                 BrawlStarsImageType.GADGET,
