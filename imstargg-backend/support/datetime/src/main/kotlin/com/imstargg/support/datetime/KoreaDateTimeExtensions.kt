@@ -1,4 +1,4 @@
-package com.imstargg.infrastructure.db.core
+package com.imstargg.support.datetime
 
 import java.time.Instant
 import java.time.LocalDate

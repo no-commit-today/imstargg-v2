@@ -18,7 +18,6 @@ import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsType
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
@@ -26,6 +25,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRan
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.support.datetime.KOREA_ZONE
 import io.mockk.mockk
 import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory

@@ -11,6 +11,7 @@ allOpen {
 dependencies {
     implementation(project(":core:core-enum"))
     implementation(project(":support:logging"))
+    implementation(project(":support:datetime"))
 
     // JPA
     api("org.springframework.boot:spring-boot-starter-data-jpa")

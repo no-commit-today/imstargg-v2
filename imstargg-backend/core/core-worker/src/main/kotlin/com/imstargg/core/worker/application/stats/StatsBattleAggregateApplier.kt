@@ -19,7 +19,7 @@ import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEn
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
-import com.imstargg.infrastructure.db.core.toKoreaLocalDate
+import com.imstargg.support.datetime.toKoreaLocalDate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock

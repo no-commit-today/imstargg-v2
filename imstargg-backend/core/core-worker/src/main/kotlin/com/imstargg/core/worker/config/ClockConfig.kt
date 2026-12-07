@@ -1,6 +1,6 @@
 package com.imstargg.core.worker.config
 
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
+import com.imstargg.support.datetime.KOREA_ZONE
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.time.Clock

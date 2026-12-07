@@ -3,8 +3,8 @@ package com.imstargg.core.batch.job.statistics.patch
 import com.imstargg.core.batch.domain.statistics.StatsBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
+import com.imstargg.support.datetime.KOREA_ZONE
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 import java.time.Instant

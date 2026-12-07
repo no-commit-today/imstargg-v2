@@ -6,7 +6,7 @@ import com.imstargg.core.batch.domain.statistics.statsPlayer
 import com.imstargg.core.batch.domain.statistics.statsRankBattle
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.KOREA_ZONE
+import com.imstargg.support.datetime.KOREA_ZONE
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

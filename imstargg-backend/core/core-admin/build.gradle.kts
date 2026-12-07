@@ -6,6 +6,7 @@ dependencies {
     implementation(project(":core:core-enum"))
     implementation(project(":infrastructure:db-core"))
     implementation(project(":support:logging"))
+    implementation(project(":support:datetime"))
 
     implementation("org.springframework.boot:spring-boot-starter-web")
 

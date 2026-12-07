@@ -3,7 +3,7 @@ package com.imstargg.core.batch.domain.statistics
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.toKoreaLocalDate
+import com.imstargg.support.datetime.toKoreaLocalDate
 import java.time.Instant
 import java.time.OffsetDateTime
 

@@ -2,7 +2,7 @@ package com.imstargg.infrastructure.db.core.statistics.battle.repository
 
 import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity.Companion.statsRankBattleEntity
 import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.toKoreaLocalDate
+import com.imstargg.support.datetime.toKoreaLocalDate
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManager
 

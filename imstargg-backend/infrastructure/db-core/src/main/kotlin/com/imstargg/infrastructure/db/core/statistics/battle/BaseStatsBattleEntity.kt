@@ -3,7 +3,7 @@ package com.imstargg.infrastructure.db.core.statistics.battle
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.infrastructure.db.core.BaseTimeEntity
-import com.imstargg.infrastructure.db.core.toKoreaLocalDate
+import com.imstargg.support.datetime.toKoreaLocalDate
 import jakarta.persistence.Column
 import jakarta.persistence.MappedSuperclass
 import org.hibernate.annotations.JdbcTypeCode
