@@ -1,10 +1,6 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { brawlerApi } from "@/domains/brawler/api";
-import {
-  toBrawler,
-  toBrawlerWithItems,
-  type BrawlerWithItems,
-} from "@/domains/brawler/model";
+import { toBrawler, toBrawlerWithItems } from "@/domains/brawler/model";
 import { queryKeys } from "@/domains/queryKeys";
 import { QUERY_STALE_TIME } from "@/lib/cache";
 
@@ -39,14 +35,3 @@ export const brawlerQueries = {
     });
   },
 };
-
-export function useBrawler(
-  id: number | string,
-  options?: { initialData?: BrawlerWithItems },
-) {
-  return useQuery({ ...brawlerQueries.detail(id), initialData: options?.initialData });
-}
-
-export function useBrawlerSearch(name: string) {
-  return useQuery(brawlerQueries.search(name));
-}

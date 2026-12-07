@@ -12,7 +12,8 @@ describe("topRankings", () => {
     expect(rows[0]).toEqual({
       key: "#GYQP0JQQ",
       rank: 1,
-      change: null,
+      // 백엔드의 null 은 지난 랭킹에 없던 줄(결정 기록 41) — 랭킹 화면처럼 '신규'.
+      change: "new",
       name: "별빛여우11",
       href: "/players/%23GYQP0JQQ",
       iconUrl: "https://cdn.imstargg.com/player/icon/28000005.webp",

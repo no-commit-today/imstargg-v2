@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { rankingApi } from "@/domains/ranking/api";
 import { toBrawlerRanking, toClubRanking, toPlayerRanking } from "@/domains/ranking/model";
 import { queryKeys } from "@/domains/queryKeys";
@@ -29,7 +29,3 @@ export const rankingQueries = {
       staleTime: QUERY_STALE_TIME.SHORT,
     }),
 };
-
-export function useBrawlerRanking(brawlerId: number, country: string) {
-  return useQuery(rankingQueries.brawlers(brawlerId, country));
-}

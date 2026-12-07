@@ -409,6 +409,10 @@ describe("BrawlerScreen", () => {
     const ranking = screen.getByRole("table", { name: "콜트 랭킹" });
     expect(within(ranking).getAllByRole("row")).toHaveLength(6);
     expect(within(ranking).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "변동", "플레이어", "트로피"]);
+    // 변동 null(지난 랭킹에 없던 줄)은 랭킹 화면처럼 '신규'.
+    const [first, second] = within(ranking).getAllByRole("row").slice(1);
+    expect(within(first).getByText("신규 진입")).toHaveClass("isg-sr");
+    expect(within(second).getByText("1계단 내림")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "전체 랭킹" })).toHaveAttribute("href", "/rankings/brawlers?brawler=16000001");
 
     await pick(user, /국가/, "한국");

@@ -95,7 +95,6 @@ const PAGE = {
 type QueryKind = "brawler-name-empty" | "search-empty";
 export type InlineStateKind = keyof typeof INLINE;
 export type PageStateKind = keyof typeof PAGE;
-export type StateKind = InlineStateKind | PageStateKind;
 
 type InlineProps = {
   /** 문구를 덮는다. */

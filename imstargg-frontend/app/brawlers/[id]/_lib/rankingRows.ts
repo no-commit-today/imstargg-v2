@@ -14,8 +14,8 @@ export const RANKING_TOP = 5;
 export interface RankingRowView {
   key: string;
   rank: number;
-  /** 순위 변동(양수가 오름). null 이면 변동 칸을 비운다(Delta 는 값이 없으면 그리지 않는다). */
-  change: number | null;
+  /** 순위 변동(양수가 오름). 지난 랭킹에 없던 줄은 "new"('신규', 랭킹 화면과 같다). */
+  change: number | "new";
   name: string;
   href: string;
   iconUrl: string | null;
@@ -28,7 +28,9 @@ export function topRankings(list: readonly BrawlerRanking[]): RankingRowView[] {
   return list.slice(0, RANKING_TOP).map((r) => ({
     key: r.player.tag,
     rank: r.rank,
-    change: r.rankChange,
+    // 백엔드는 지난 랭킹에 없던 줄의 변동을 null 로 준다(결정 기록 41). 랭킹 화면(app/rankings/_lib)과 같은 규칙이고,
+    // 다른 최상위 경로의 _lib 는 부르지 않아 한 줄을 둘 둔다.
+    change: r.rankChange ?? "new",
     name: r.player.name,
     href: routes.player(r.player.tag),
     iconUrl: r.player.iconImageUrl,

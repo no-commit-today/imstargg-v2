@@ -8,32 +8,10 @@ import { describe, expect, it } from "vitest";
  * 층·도메인 경계 검사 (설계 4절). TypeScript Compiler API 로 import · `export … from` ·
  * 동적 `import()` 를 실제 파일로 풀어(상대 경로 우회도 잡는다) 규칙을 검사한다.
  *
- * 화면 태스크는 바꾼 주소를 SCOPED_ROOTS 에 더한다(`app/brawlers` 등, 파일 하나도 된다). 아직 없는 뿌리는 건너뛰고
- * 아래에서 `it.skip` 으로 이름을 드러낸다(오타가 눈에 띄게).
+ * `src` · `app` 전체를 본다. `src` 아래 설계 3절의 층이 아닌 폴더의 파일은 그 자체로 위반이다.
  * `*.test.ts(x)` 는 검사 대상 밖이다(테스트는 QueryClient 래퍼 등으로 규칙 밖을 쓸 수 있다).
  */
-export const SCOPED_ROOTS: string[] = [
-  "src/lib",
-  "src/web",
-  "src/ds",
-  "src/domains",
-  "src/features",
-  "src/shell",
-  "app/layout.tsx",
-  "app/page.tsx",
-  "app/about",
-  "app/terms",
-  "app/privacy",
-  "app/not-found.tsx",
-  "app/error.tsx",
-  "app/global-error.tsx",
-  "app/brawlers",
-  "app/events",
-  "app/players/[tag]",
-  "app/clubs/[tag]",
-  "app/rankings",
-  "app/search",
-];
+export const SCOPED_ROOTS: string[] = ["src", "app"];
 
 const ISR_ROUTES = [
   "app/brawlers/page.tsx",
@@ -73,7 +51,7 @@ type FileInfo = {
   idents: Set<string>;
 };
 type Place =
-  | { layer: "lib" | "web" | "ds" | "shell" | "legacy" | "outside" }
+  | { layer: "lib" | "web" | "ds" | "shell" | "unknown" | "outside" }
   | { layer: "domains"; domain: string }
   | { layer: "features"; feature: string }
   | { layer: "app"; route: string };
@@ -123,7 +101,7 @@ function placeOf(rel: string): Place {
     case "features":
       return { layer: "features", feature: seg[2] };
     default:
-      return { layer: "legacy" };
+      return { layer: "unknown" };
   }
 }
 
@@ -144,7 +122,7 @@ function externalAllowed(place: Place, spec: string, rel?: string): boolean {
   switch (place.layer) {
     case "lib":
       // next 는 전용 규칙(libNext)이 예외 하나만 남긴다.
-      return ["clsx", "tailwind-merge", "zod"].includes(pkg) || nextish(spec);
+      return ["clsx"].includes(pkg) || nextish(spec);
     case "web":
       return (
         ["react", "react-dom", "@tanstack/react-query", "@tanstack/react-query-devtools", "@next/third-parties"].includes(pkg) ||
@@ -157,7 +135,7 @@ function externalAllowed(place: Place, spec: string, rel?: string): boolean {
       );
     case "domains":
       // react · react-query 는 전용 규칙(domainFiles)이 queries.ts 만 남긴다.
-      return ["zod", "react", "@tanstack/react-query"].includes(pkg);
+      return ["react", "@tanstack/react-query"].includes(pkg);
     case "features":
       return (
         ["react", "react-dom", "@tanstack/react-query", "clsx", "lucide-react"].includes(pkg) ||
@@ -225,7 +203,6 @@ function analyzeFile(root: string, abs: string, host: ts.ModuleResolutionHost): 
     let abstarget: string | null = null;
     if (spec.startsWith(".")) abstarget = path.resolve(path.dirname(abs), spec);
     else if (spec.startsWith("@/")) abstarget = path.join(root, "src", spec.slice(2));
-    else if (spec.startsWith("@app/")) abstarget = path.join(root, "app", spec.slice(5));
     if (abstarget === null) {
       imports.push({ spec, typeOnly, target: null, external: true, unresolved: false });
       return;
@@ -381,6 +358,8 @@ export function analyze(root: string, roots: string[]): Report {
       rep.isr.push(`${f.rel} → searchParams: ISR 주소는 searchParams 를 읽지 않는다`);
     if (from.layer === "domains" && f.rel.endsWith(".tsx"))
       rep.domainFiles.push(`${f.rel} → (파일): src/domains 에 .tsx 를 두지 않는다`);
+    if (from.layer === "unknown")
+      rep.layer.push(`${f.rel} → (파일): src 아래 층(lib · web · ds · domains · features · shell)이 아닌 자리`);
   }
   rep.cycles = findCycles(files);
   return rep;
@@ -391,7 +370,7 @@ const FIXTURE_ROOT = path.resolve(__dirname, "architecture.fixtures");
 const real = analyze(REPO_ROOT, SCOPED_ROOTS);
 
 describe("검사기 자체 (tests/architecture.fixtures)", () => {
-  const r = analyze(FIXTURE_ROOT, ["src/lib", "src/domains", "src/features", "src/shell", "app/brawlers"]);
+  const r = analyze(FIXTURE_ROOT, ["src", "app"]);
   const has = (list: string[], needle: string) => list.some((v) => v.includes(needle));
   const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext, ...r.domainFiles, ...r.searchParams, ...r.isr, ...r.cycles];
   const about = (file: string) => all.filter((v) => v.startsWith(file));
@@ -406,6 +385,10 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
     expect(has(r.isr, "app/brawlers/page.tsx")).toBe(true);
     expect(has(r.domainFiles, "src/domains/brawler/Comp.tsx")).toBe(true);
     expect(has(r.domainFiles, "src/domains/brawler/hook.ts → @tanstack/react-query")).toBe(true);
+  });
+
+  it("src 아래 층이 아닌 폴더의 파일은 그 자체로 위반이다", () => {
+    expect(has(r.layer, "src/components/Old.ts")).toBe(true);
   });
 
   it("export … from · 동적 import() · 부수 효과 import 도 위반으로 잡는다", () => {
@@ -450,12 +433,11 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
 });
 
 describe("SCOPED_ROOTS", () => {
-  const missing = SCOPED_ROOTS.filter((r) => !existsSync(path.join(REPO_ROOT, r)));
-  for (const r of missing) it.skip(`뿌리 ${r} 가 아직 없어 건너뛴다`, () => {});
-  it("있는 뿌리를 검사한다", () => expect(missing.length).toBeLessThan(SCOPED_ROOTS.length));
+  it("src · app 이 모두 있다", () =>
+    expect(SCOPED_ROOTS.filter((r) => !existsSync(path.join(REPO_ROOT, r)))).toEqual([]));
 });
 
-describe("경계 규칙 (src 새 층)", () => {
+describe("경계 규칙 (src · app 전체)", () => {
   it("층 규칙(설계 4절 표)을 지킨다", () => expect(real.layer).toEqual([]));
   it("도메인 사이는 player→brawler, battle→brawler·event, statistics→brawler 만", () =>
     expect(real.domain).toEqual([]));

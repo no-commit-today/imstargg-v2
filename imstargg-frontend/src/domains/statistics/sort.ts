@@ -9,11 +9,6 @@ export type ComboStatsSortBy = (typeof COMBO_SORT_BYS)[number];
 export const SORT_ORDERS = ["ASC", "DESC"] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];
 
-export const RESULT_SORT_LABELS: Record<ResultStatsSortBy, string> = {
-  PICK_RATE: "픽률",
-  WIN_RATE: "승률",
-};
-
 export const COMBO_SORT_LABELS: Record<ComboStatsSortBy, string> = {
   RANK: "순위",
   WIN_RATE: "승률",
@@ -37,10 +32,6 @@ export function parseResultSortBy(value: unknown): ResultStatsSortBy {
 
 export function parseSortOrder(value: unknown): SortOrder {
   return parseEnum(value, SORT_ORDERS, "DESC");
-}
-
-export function toggleSortOrder(order: SortOrder): SortOrder {
-  return order === "ASC" ? "DESC" : "ASC";
 }
 
 function sortSign(order: SortOrder): number {

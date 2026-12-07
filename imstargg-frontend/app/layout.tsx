@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { FeedbackProvider } from "@/features/feedback/FeedbackProvider";
-// 옛 화면(플레이어 전투 목록 · 갱신 카드)이 아직 sonner 토스트를 부른다. 그 화면이 바뀌면(Task 23) 함께 지운다.
-import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/web/providers/QueryProvider";
 import { env } from "@/lib/env";
 import { buildMetadata } from "@/web/seo";
@@ -46,7 +44,6 @@ export default function RootLayout({
                 <SiteFooter />
               </div>
               <BottomTabBar />
-              <Toaster richColors position="top-center" />
             </FeedbackProvider>
           </QueryProvider>
         </ThemeProvider>

@@ -127,7 +127,14 @@ export interface DistView {
 export function toDistribution(members: readonly ClubMember[], requiredTrophies: number): DistView {
   const all = trophyDistribution([...members]);
   const first = all.findIndex((b) => b.count > 0);
-  const last = all.findLastIndex((b) => b.count > 0);
+  // findLastIndex(ES2023)는 지원 브라우저를 정해 두지 않아 쓰지 않는다.
+  let last = -1;
+  for (let i = all.length - 1; i >= 0; i -= 1) {
+    if (all[i].count > 0) {
+      last = i;
+      break;
+    }
+  }
   const buckets = first === -1 ? all : all.slice(first, last + 1);
   const max = Math.max(0, ...buckets.map((b) => b.count));
   const rows = buckets.map((b) => ({

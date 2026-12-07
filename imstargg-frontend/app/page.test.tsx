@@ -26,6 +26,17 @@ describe("홈", () => {
     expect(container.querySelector(".isg-header__search")).toBeNull();
   });
 
+  it("JSON-LD SearchAction 은 통합 검색 주소를 가리킨다(설계 8절)", () => {
+    const { container } = renderWithRouter(<Page />);
+    const script = container.querySelector('script[type="application/ld+json"]');
+    const jsonLd = JSON.parse(script?.textContent ?? "{}");
+    expect(jsonLd.potentialAction).toEqual({
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: "https://imstargg.test/search?q={search_term_string}" },
+      "query-input": "required name=search_term_string",
+    });
+  });
+
   it("'태그 찾는 법' 을 누르면 대화상자가 열린다", async () => {
     const user = userEvent.setup();
     renderWithRouter(<Page />);

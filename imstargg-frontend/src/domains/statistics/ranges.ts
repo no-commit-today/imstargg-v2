@@ -36,22 +36,6 @@ export const TROPHY_RANGE_LABELS: Record<BrawlerTrophyRange, string> = {
   TROPHY_3000_PLUS: "3,000+",
 };
 
-/**
- * 티어 셀렉터 좌측에 표시할 아이콘 이미지 경로.
- */
-export const TIER_RANGE_ICONS: Record<StatsTierRange, string> = {
-  TROPHY_1000_PLUS: "/assets/icon_trophy.webp",
-  TROPHY_1500_PLUS: "/assets/icon_trophy.webp",
-  TROPHY_2000_PLUS: "/assets/icon_trophy.webp",
-  TROPHY_2500_PLUS: "/assets/icon_trophy.webp",
-  TROPHY_3000_PLUS: "/assets/icon_trophy.webp",
-  RANKED_MYTHIC_PLUS: "/assets/icon_rank_sticker_mythic.webp",
-  RANKED_LEGENDARY_PLUS: "/assets/icon_rank_sticker_legendary.webp",
-  RANKED_MASTERS_PLUS: "/assets/icon_rank_sticker_masters.webp",
-};
-
-export const TROPHY_RANGE_ICON = "/assets/icon_trophy.webp";
-
 export const DEFAULT_TIER_RANGE: StatsTierRange = "TROPHY_1000_PLUS";
 export const DEFAULT_TROPHY_RANGE: BrawlerTrophyRange = "TROPHY_1000_PLUS";
 

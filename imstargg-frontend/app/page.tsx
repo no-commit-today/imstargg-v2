@@ -3,6 +3,7 @@ import Image from "next/image";
 import { CircleQuestionMark } from "lucide-react";
 import { buildMetadata } from "@/web/seo";
 import { env } from "@/lib/env";
+import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
 import { HeaderSearchField } from "@/features/search/HeaderSearchField";
 import { TagGuideDialog } from "@/features/tag-guide/TagGuideDialog";
@@ -24,9 +25,8 @@ const jsonLd = {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      // routes.player encodes "#" → "%23"; SearchAction expects user to type the
-      // tag body without "#", so we prepend the encoded "#" in the template.
-      urlTemplate: `${env.NEXT_PUBLIC_SITE_URL}/players/%23{search_term_string}`,
+      // 통합 검색(설계 8절). 이름이든 태그든 /search 가 갈라 준다.
+      urlTemplate: `${env.NEXT_PUBLIC_SITE_URL}${routes.search()}?q={search_term_string}`,
     },
     "query-input": "required name=search_term_string",
   },

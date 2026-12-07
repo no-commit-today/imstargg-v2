@@ -93,8 +93,3 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
     triggerFailed: last === "error",
   };
 }
-
-/** 태그를 직접 입력해 갱신을 요청하는 폼용. 갱신 상태를 조회하지 않는다. */
-export function useRenewalRequest(kind: RenewalKind) {
-  return useMutation({ mutationFn: (tag: string) => renewalApi.renew(kind, tag) });
-}

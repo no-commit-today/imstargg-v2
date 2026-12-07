@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import {
   playerSeasonStats,
   statisticsApi,
@@ -16,18 +16,11 @@ import {
   toItemOwnership,
   toPairResultStatsItem,
   toTrioResultStatsItem,
-  type BrawlerRankStats,
-  type BrawlerResultStatistics,
-  type EnemyResultStatsItem,
-  type ItemOwnership,
-  type PairResultStatsItem,
-  type TrioResultStatsItem,
 } from "@/domains/statistics/model";
 import { isRecentPatchDate, toStatsPatch, type StatsPatch } from "@/domains/statistics/patch";
 import { toPlayerSeasonStats } from "@/domains/statistics/player";
 import {
   DEFAULT_TIER_RANGE,
-  DEFAULT_TROPHY_RANGE,
   type BrawlerTrophyRange,
   type StatsTierRange,
 } from "@/domains/statistics/ranges";
@@ -119,73 +112,3 @@ export const statisticsQueries = {
       staleTime: QUERY_STALE_TIME.SHORT,
     }),
 };
-
-export interface BrawlerStatsInitial {
-  pair: PairResultStatsItem[];
-  trio: TrioResultStatsItem[];
-  enemy: EnemyResultStatsItem[];
-}
-
-export function useBrawlerStats(
-  brawlerId: number,
-  filter: StatsFilter,
-  patches: StatsPatch[],
-  initial?: BrawlerStatsInitial,
-) {
-  const useInitial = isDefaultStatsFilter(filter, patches) ? initial : undefined;
-  const common = { placeholderData: keepPreviousData } as const;
-  const pair = useQuery({
-    ...statisticsQueries.pairResult(brawlerId, filter),
-    initialData: useInitial?.pair,
-    ...common,
-  });
-  const trio = useQuery({
-    ...statisticsQueries.trioResult(brawlerId, filter),
-    initialData: useInitial?.trio,
-    ...common,
-  });
-  const enemy = useQuery({
-    ...statisticsQueries.enemyResult(brawlerId, filter),
-    initialData: useInitial?.enemy,
-    ...common,
-  });
-  return { pair, trio, enemy };
-}
-
-export function useEventResultStats(
-  eventId: number,
-  filter: StatsFilter,
-  patches: StatsPatch[],
-  initial?: BrawlerResultStatistics,
-  enabled = true,
-) {
-  return useQuery({
-    ...statisticsQueries.brawlerResult(eventId, filter),
-    initialData: isDefaultStatsFilter(filter, patches) ? initial : undefined,
-    enabled,
-    placeholderData: keepPreviousData,
-  });
-}
-
-export function useEventRankStats(
-  eventId: number,
-  filter: StatsFilter,
-  patches: StatsPatch[],
-  initial?: BrawlerRankStats[],
-  enabled = true,
-) {
-  return useQuery({
-    ...statisticsQueries.brawlerRank(eventId, filter),
-    initialData: isDefaultStatsFilter(filter, patches) ? initial : undefined,
-    enabled,
-    placeholderData: keepPreviousData,
-  });
-}
-
-export function useItemOwnership(brawlerId: number, trophy: BrawlerTrophyRange, initial?: ItemOwnership) {
-  return useQuery({
-    ...statisticsQueries.itemOwnership(brawlerId, trophy),
-    initialData: trophy === DEFAULT_TROPHY_RANGE ? initial : undefined,
-    placeholderData: keepPreviousData,
-  });
-}

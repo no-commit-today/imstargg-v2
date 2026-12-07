@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROLE_META } from "@/domains/brawler/labels";
 
-const ROOT = resolve(__dirname, "../../..");
+const ROOT = resolve(__dirname, "../..");
 const SOURCE_DIRS = ["src", "app"];
 const SOURCE_EXTENSIONS = [".ts", ".tsx", ".css"];
 const ASSET_PATH = /\/assets\/[A-Za-z0-9_.\- ]+\.(?:png|webp|svg)/g;

@@ -3,5 +3,3 @@ export const siteConfig = {
   logo: "/assets/logo.webp",
   email: "nocommittoday@gmail.com",
 } as const;
-
-export type SiteConfig = typeof siteConfig;

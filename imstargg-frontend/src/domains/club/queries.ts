@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions, useInfiniteQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { clubApi } from "@/domains/club/api";
 import { toClub, type Club } from "@/domains/club/model";
 import { queryKeys } from "@/domains/queryKeys";
@@ -41,22 +41,3 @@ export const clubQueries = {
     });
   },
 };
-
-export function useClubSearch(
-  q: string,
-  options?: {
-    /** 서버가 먼저 읽은 첫 쪽(모델) */
-    initialPage?: SliceResponse<Club>;
-    /** 서버 조회 시각(ms) — 신선도 계산용 */
-    fetchedAt?: number;
-  },
-) {
-  return useInfiniteQuery({
-    ...clubQueries.search(q),
-    select: (data) => ({ pages: data.pages.map((p) => p.content), pageParams: data.pageParams }),
-    initialData: options?.initialPage
-      ? { pages: [options.initialPage], pageParams: [0] }
-      : undefined,
-    initialDataUpdatedAt: options?.fetchedAt,
-  });
-}

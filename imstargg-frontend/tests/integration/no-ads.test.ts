@@ -26,7 +26,6 @@ function resolveLocal(from: string, spec: string): string | null {
   let base: string;
   if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
   else if (spec.startsWith("@/")) base = path.join(ROOT, "src", spec.slice(2));
-  else if (spec.startsWith("@app/")) base = path.join(ROOT, "app", spec.slice(5));
   else return null;
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts"), path.join(base, "index.tsx")]) {
     if (existsSync(candidate) && statSync(candidate).isFile() && /\.tsx?$/.test(candidate)) return candidate;

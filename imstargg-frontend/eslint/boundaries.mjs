@@ -1,7 +1,7 @@
-// 층별 `no-restricted-imports` 설정을 만든다(설계 4절 표).
+// 층별 `no-restricted-imports` 설정을 만든다(설계 4절 표). `src` 의 여섯 층과 `app` 이 한 블록씩이다.
 // 같은 규칙이 뒤 블록에 덮여 사라지지 않도록 층마다 한 블록에 금지 패턴을 모두 합친다.
-// 별칭(`@/…` · `@app/…`)과 패키지만 본다. 상대 경로 우회와 도메인 사이 방향은
-// tests/architecture.test.ts 가 잡는다.
+// 별칭(`@/…`)과 패키지만 본다. 상대 경로 우회 · 도메인 사이 방향 · 다른 최상위 경로의 `_components` · `_lib` ·
+// 층이 아닌 `src` 폴더는 tests/architecture.test.ts 가 잡는다.
 
 const ALIAS = {
   lib: ["@/lib", "@/lib/**"],
@@ -10,10 +10,16 @@ const ALIAS = {
   domains: ["@/domains", "@/domains/**"],
   features: ["@/features", "@/features/**"],
   shell: ["@/shell", "@/shell/**"],
-  // 아직 옮기지 않은 옛 폴더와 app. 새 층은 이쪽을 부르지 않는다.
+  // 지운 옛 폴더 · 별칭. 어느 층도 다시 부르지 않는다.
   legacy: [
     "@/components",
     "@/components/**",
+    "@/config",
+    "@/config/**",
+    "@/api",
+    "@/api/**",
+    "@/domain",
+    "@/domain/**",
     "@/hooks",
     "@/hooks/**",
     "@/stores",
@@ -30,6 +36,7 @@ const ALLOWED = {
   domains: ["lib", "domains"],
   features: ["lib", "web", "ds", "domains", "features"],
   shell: ["lib", "web", "ds", "features", "domains", "shell"],
+  app: ["lib", "web", "ds", "domains", "features", "shell"],
 };
 
 const FILES = {
@@ -39,12 +46,13 @@ const FILES = {
   domains: ["src/domains/**/*.{ts,tsx}"],
   features: ["src/features/**/*.{ts,tsx}"],
   shell: ["src/shell/**/*.{ts,tsx}"],
+  app: ["app/**/*.{ts,tsx}"],
 };
 
 const REACT = ["react", "react/*", "react-dom", "react-dom/*"];
 const NEXT = ["next", "next/*", "@next/*"];
 const QUERY = ["@tanstack/*"];
-const UI = ["radix-ui", "lucide-react", "next-themes", "sonner", "react-hook-form", "@hookform/*", "zustand"];
+const UI = ["radix-ui", "lucide-react", "next-themes"];
 // features · shell 은 lucide-react · clsx 를 쓸 수 있다(그리는 도구). radix-ui 는 ds 만.
 const UI_NO_ICONS = UI.filter((p) => p !== "lucide-react");
 
@@ -56,6 +64,8 @@ const PACKAGES = {
   domains: [...REACT, ...NEXT, ...UI],
   features: [...UI_NO_ICONS],
   shell: [...QUERY, ...UI_NO_ICONS],
+  // app 은 패키지를 가리지 않는다(설계 4절: src 전체 + 같은 경로).
+  app: [],
 };
 
 const group = (patterns, message) => ({ group: patterns, message });
@@ -106,4 +116,5 @@ export const boundaryBlocks = [
   restrict("shell", {
     extraPatterns: [group(["@/domains/*/api", "@/domains/*/api/**"], "shell 은 domains/*/api 를 import 하지 않습니다")],
   }),
+  restrict("app"),
 ];
