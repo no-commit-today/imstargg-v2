@@ -2,11 +2,12 @@
 
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { usePlayer } from "@/hooks/queries/usePlayer";
-import { usePlayerBrawlers } from "@/hooks/queries/usePlayerBrawlers";
+import { usePlayer } from "@/domains/player/queries";
+import { usePlayerBrawlers } from "@/domains/player/queries";
 import { queryKeys } from "@/domains/queryKeys";
-import type { Player, PlayerBrawler } from "@/domain/player/types";
-import type { BattleResponse, RenewalResponse } from "@/api/types";
+import type { Player, PlayerBrawler } from "@/domains/player/model";
+import type { BattleResponse } from "@/domains/battle/dto";
+import type { RenewalResponse } from "@/domains/renewal/dto";
 import type { SliceResponse } from "@/lib/http/types";
 import { PlayerHero } from "./PlayerHero";
 import { PlayerBrawlers } from "./PlayerBrawlers";

@@ -1,4 +1,4 @@
-import { clubApi } from "@/api/endpoints/club";
+import { clubApi } from "@/domains/club/api";
 import { formatNumber } from "@/lib/format";
 import { NotFoundError } from "@/lib/http/errors";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/web/og/renderOgCard";

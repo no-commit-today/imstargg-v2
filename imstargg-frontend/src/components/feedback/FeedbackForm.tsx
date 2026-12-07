@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { createFeedback, type FeedbackRating } from "@/api/operation/feedback";
+import { createFeedback } from "@/domains/feedback/api";
+import type { FeedbackRating } from "@/domains/feedback/dto";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";

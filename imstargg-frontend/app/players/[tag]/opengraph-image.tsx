@@ -1,4 +1,4 @@
-import { playerApi } from "@/api/endpoints/player";
+import { playerApi } from "@/domains/player/api";
 import { formatNumber } from "@/lib/format";
 import { NotFoundError } from "@/lib/http/errors";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/web/og/renderOgCard";

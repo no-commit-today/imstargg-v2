@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { server } from "../../../setup/msw";
-import { renderWithProviders } from "../../../setup/renderWithProviders";
+import { renderWithProviders } from "../../../setup/renderWithProvidersLegacy";
 import Page from "@app/brawlers/[id]/page";
 
 // Radix Select 가 jsdom 에 없는 Pointer Capture API 를 요구한다

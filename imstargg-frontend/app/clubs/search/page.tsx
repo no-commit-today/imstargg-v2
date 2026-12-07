@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { clubApi } from "@/api/endpoints/club";
+import { clubApi } from "@/domains/club/api";
 import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
 import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { ClubSearchResults } from "@/components/shared/SearchResults";

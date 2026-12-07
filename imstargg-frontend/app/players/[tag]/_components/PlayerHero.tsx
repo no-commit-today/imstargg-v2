@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Player } from "@/domain/player/types";
+import type { Player } from "@/domains/player/model";
 import { formatNumber } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";

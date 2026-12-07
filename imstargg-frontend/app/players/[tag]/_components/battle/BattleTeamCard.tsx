@@ -1,5 +1,5 @@
 import { BattlePlayerRow } from "./BattlePlayerRow";
-import type { BattlePlayer } from "@/domain/battle/types";
+import type { BattlePlayer } from "@/domains/battle/model";
 
 interface Props {
   team: BattlePlayer[];

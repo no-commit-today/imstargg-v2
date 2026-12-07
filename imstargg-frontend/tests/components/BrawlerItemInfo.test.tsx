@@ -5,7 +5,7 @@ import { BrawlerItems } from "@app/brawlers/[id]/_components/BrawlerItems";
 import { toBrawlerInfo, type BrawlerInfo } from "@/domains/brawler/info";
 import type { BrawlerItems as BrawlerItemsModel } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domain/statistics/types";
-import { renderWithProviders } from "../setup/renderWithProviders";
+import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import gus from "../fixtures/brawler-info/16000061.json";
 import ruffs from "../fixtures/brawler-info/16000044.json";
 

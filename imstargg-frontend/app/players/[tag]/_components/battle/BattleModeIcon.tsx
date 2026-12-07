@@ -1,6 +1,6 @@
 import Image from "next/image";
-import type { BattleMode } from "@/api/types";
-import { modeLabel } from "@/domain/battle/modeLabels";
+import type { BattleMode } from "@/domains/battle/dto";
+import { modeLabel } from "@/domains/battle/modeLabels";
 
 interface Props {
   iconUrl: string | null;

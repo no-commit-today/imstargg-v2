@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ClubMember } from "@/domain/club/types";
-import type { ClubMemberRole } from "@/api/types";
+import type { ClubMember } from "@/domains/club/model";
+import type { ClubMemberRole } from "@/domains/club/dto";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";

@@ -3,9 +3,10 @@ import { http, HttpResponse } from "msw";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../setup/msw";
-import { renderWithProviders } from "../setup/renderWithProviders";
+import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import { PlayerSearchResults, ClubSearchResults } from "@/components/shared/SearchResults";
-import type { PlayerResponse, ClubResponse } from "@/api/types";
+import type { PlayerResponse } from "@/domains/player/dto";
+import type { ClubResponse } from "@/domains/club/dto";
 import type { SliceResponse } from "@/lib/http/types";
 
 // PlayerResponse.name / ClubResponse.name 은 MessagesResponse 가 아니라 평문 string

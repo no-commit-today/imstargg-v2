@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import type { Club } from "@/domain/club/types";
-import type { ClubType } from "@/api/types";
+import type { Club } from "@/domains/club/model";
+import type { ClubType } from "@/domains/club/dto";
 import { ClubBadge } from "@/components/primitives/ClubBadge";
 import { RenewalButton } from "@/components/shared/RenewalButton";
 import { RenewalStatus } from "@/components/shared/RenewalStatus";

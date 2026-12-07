@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { COUNTRY_CODES, COUNTRY_META, type Country } from "@/domain/ranking/country";
+import { COUNTRY_CODES, COUNTRY_META, type Country } from "@/domains/ranking/country";
 
 type Props = {
   current: Country;

@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
-import { renderWithProviders } from "../setup/renderWithProviders";
+import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import { BrawlerStatsPanel } from "@app/brawlers/[id]/_components/BrawlerStatsPanel";
 import type { Brawler } from "@/domains/brawler/model";
 import type { StatsPatch } from "@/domain/statistics/patch";

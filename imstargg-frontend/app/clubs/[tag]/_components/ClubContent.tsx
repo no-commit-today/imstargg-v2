@@ -2,11 +2,11 @@
 
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useClub } from "@/hooks/queries/useClub";
+import { useClub } from "@/domains/club/queries";
 import { queryKeys } from "@/domains/queryKeys";
-import type { Club } from "@/domain/club/types";
-import type { RenewalResponse } from "@/api/types";
-import { sortMembers } from "@/domain/club/members";
+import type { Club } from "@/domains/club/model";
+import type { RenewalResponse } from "@/domains/renewal/dto";
+import { sortMembers } from "@/domains/club/members";
 import { ClubHeader } from "./ClubHeader";
 import { ClubMembers } from "./ClubMembers";
 import { ClubTrophyDistribution } from "./ClubTrophyDistribution";

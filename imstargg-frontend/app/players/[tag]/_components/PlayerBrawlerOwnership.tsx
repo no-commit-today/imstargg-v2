@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-  PlayerBrawler,
-  PlayerBrawlerBuffies,
-  PlayerBrawlerOwnedItem,
-} from "@/domain/player/types";
+import type { PlayerBrawler, PlayerBrawlerBuffies, PlayerBrawlerOwnedItem } from "@/domains/player/model";
 import ItemSlot from "@/components/primitives/ItemSlot";
 import type { ItemKind } from "@/domains/brawler/itemPlaceholder";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import type { ClubMember } from "@/domain/club/types";
-import { trophyDistribution } from "@/domain/club/members";
+import type { ClubMember } from "@/domains/club/model";
+import { trophyDistribution } from "@/domains/club/members";
 import { cn } from "@/lib/cn";
 
 export function ClubTrophyDistribution({ members, className }: { members: ClubMember[]; className?: string }) {

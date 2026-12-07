@@ -1,6 +1,6 @@
 import Image from "next/image";
-import type { PlayerFame } from "@/domain/player/types";
-import { fameTierLabel } from "@/domain/player/fameTierLabels";
+import type { PlayerFame } from "@/domains/player/model";
+import { fameTierLabel } from "@/domains/player/fameTierLabels";
 import { formatNumber } from "@/lib/format";
 
 const FAME_CLASS =

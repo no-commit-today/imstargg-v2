@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { routes } from "@/lib/routes";
-import type { PlayerRanking } from "@/domain/ranking/types";
+import type { PlayerRanking } from "@/domains/ranking/model";
 import Trophy from "@/components/primitives/Trophy";
 import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";
 import { RankNumber } from "@/components/ranking/RankNumber";

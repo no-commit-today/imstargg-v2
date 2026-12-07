@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BattleRow } from "./BattleRow";
 import { BattleSkeleton } from "./BattleSkeleton";
-import { usePlayerBattles } from "@/hooks/queries/usePlayerBattles";
-import type { BattleResponse } from "@/api/types";
+import { usePlayerBattles } from "@/domains/battle/queries";
+import { toBattle } from "@/domains/battle/model";
+import type { BattleResponse } from "@/domains/battle/dto";
 import type { SliceResponse } from "@/lib/http/types";
 
 interface Props {
@@ -19,7 +20,13 @@ export function BattleList({ tag, initialBattles, battlesFetchedAt }: Props) {
   const {
     data, isLoading, isError,
     fetchNextPage, hasNextPage, isFetchingNextPage, refetch,
-  } = usePlayerBattles(tag, { initialPage: initialBattles, fetchedAt: battlesFetchedAt });
+  } = usePlayerBattles(tag, {
+    initialPage: initialBattles && {
+      ...initialBattles,
+      content: initialBattles.content.map(toBattle),
+    },
+    fetchedAt: battlesFetchedAt,
+  });
 
   useEffect(() => {
     if (isError) toast.error("배틀 기록을 불러오지 못했어요");

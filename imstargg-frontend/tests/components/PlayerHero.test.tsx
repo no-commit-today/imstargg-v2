@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PlayerHero } from "@app/players/[tag]/_components/PlayerHero";
-import type { Player, PlayerFame, PlayerRanked } from "@/domain/player/types";
-import type { FameTier } from "@/api/types";
+import type { Player, PlayerFame, PlayerRanked } from "@/domains/player/model";
+import type { FameTier } from "@/domains/player/dto";
 
 const player: Player = {
   tag: "#88J8Q9RPV",

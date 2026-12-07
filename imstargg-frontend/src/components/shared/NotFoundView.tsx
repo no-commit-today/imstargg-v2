@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { RenewalButton } from "@/components/shared/RenewalButton";
-import { useRenewal, type RenewalKind } from "@/hooks/useRenewal";
+import { useRenewal } from "@/domains/renewal/queries";
+import type { RenewalKind } from "@/domains/renewal/model";
 
 const LABEL: Record<RenewalKind, { title: string; noun: string }> = {
   player: { title: "플레이어를 찾을 수 없어요", noun: "플레이어" },
@@ -14,13 +14,7 @@ const LABEL: Record<RenewalKind, { title: string; noun: string }> = {
 
 export function NotFoundView({ kind, tag }: { kind: RenewalKind; tag: string }) {
   const router = useRouter();
-  const { renewal, progressing, canRenew } = useRenewal(kind, tag);
-  const prev = useRef(progressing);
-
-  useEffect(() => {
-    if (prev.current && !progressing) router.refresh();
-    prev.current = progressing;
-  }, [progressing, router]);
+  const { state } = useRenewal(kind, tag, { onCompleted: () => router.refresh() });
 
   const { title, noun } = LABEL[kind];
   return (
@@ -36,12 +30,12 @@ export function NotFoundView({ kind, tag }: { kind: RenewalKind; tag: string }) 
           <Link href="/">홈으로</Link>
         </Button>
       </div>
-      {progressing && !canRenew && (
+      {state.kind === "running" && (
         <p className="text-xs text-muted-foreground">
           갱신 중… 완료되면 자동으로 {noun} 페이지로 이동해요.
         </p>
       )}
-      {!progressing && renewal?.status === "FAILED" && (
+      {state.kind === "failed" && (
         <p className="text-xs text-[#FF3A3A]">
           갱신에 실패했어요 — 잠시 후 다시 시도해 주세요.
         </p>

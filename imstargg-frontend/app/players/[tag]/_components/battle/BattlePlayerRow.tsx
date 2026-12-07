@@ -6,7 +6,7 @@ import BrawlerTrophy from "@/components/primitives/BrawlerTrophy";
 import StarIcon from "@/components/primitives/StarIcon";
 import { isSameTag } from "@/lib/tag";
 import { routes } from "@/lib/routes";
-import type { BattlePlayer } from "@/domain/battle/types";
+import type { BattlePlayer } from "@/domains/battle/model";
 
 interface Props {
   player: BattlePlayer;

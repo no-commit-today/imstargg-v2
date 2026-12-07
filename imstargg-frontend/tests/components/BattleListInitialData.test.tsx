@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { screen } from "@testing-library/react";
 import { server } from "../setup/msw";
-import { renderWithProviders } from "../setup/renderWithProviders";
+import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import { BattleList } from "@app/players/[tag]/_components/battle/BattleList";
-import type { BattleResponse } from "@/api/types";
+import type { BattleResponse } from "@/domains/battle/dto";
 import type { SliceResponse } from "@/lib/http/types";
 
 const emptyInitial: SliceResponse<BattleResponse> = { content: [], hasNext: false };

@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { screen, waitFor } from "@testing-library/react";
 import { server } from "../setup/msw";
-import { renderWithProviders } from "../setup/renderWithProviders";
+import { renderWithProviders } from "../setup/renderWithProvidersLegacy";
 import { EventStatsSection } from "@app/events/[id]/_components/EventStatsSection";
 import type { BattleEvent, BattleEventMode } from "@/domains/event/model";
 

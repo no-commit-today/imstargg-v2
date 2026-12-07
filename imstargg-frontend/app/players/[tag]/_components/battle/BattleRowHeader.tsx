@@ -3,10 +3,11 @@ import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import PowerLevel from "@/components/primitives/PowerLevel";
 import { BattleResultBadge } from "./BattleResultBadge";
 import { BattleModeIcon } from "./BattleModeIcon";
-import { modeLabel } from "@/domain/battle/modeLabels";
+import { modeLabel } from "@/domains/battle/modeLabels";
 import { BattleTime } from "./BattleTime";
 import { isSameTag } from "@/lib/tag";
-import type { Battle, BattlePlayer, BattleType } from "@/domain/battle/types";
+import type { Battle, BattlePlayer } from "@/domains/battle/model";
+import type { BattleType } from "@/domains/battle/dto";
 
 interface Props {
   battle: Battle;

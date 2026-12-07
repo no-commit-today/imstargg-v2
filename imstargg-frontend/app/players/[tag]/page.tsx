@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { playerApi } from "@/api/endpoints/player";
-import { renewalApi } from "@/api/endpoints/renewal";
-import { battleApi } from "@/api/endpoints/battle";
-import { BATTLES_PAGE_SIZE } from "@/hooks/queries/usePlayerBattles";
+import { playerApi } from "@/domains/player/api";
+import { renewalApi } from "@/domains/renewal/api";
+import { battleApi } from "@/domains/battle/api";
+import { BATTLES_PAGE_SIZE } from "@/domains/battle/queries";
 import { CACHE_SECONDS } from "@/lib/cache";
-import { toPlayer, toPlayerBrawler } from "@/domain/player/mappers";
-import { emptyRenewal } from "@/domain/renewal/empty";
+import { toPlayer, toPlayerBrawler } from "@/domains/player/model";
 import { NotFoundError } from "@/lib/http/errors";
 import { buildMetadata } from "@/web/seo";
 import { normalizeTag } from "@/lib/tag";
@@ -49,9 +48,9 @@ export default async function PlayerPage({ params }: Params) {
   const [playerResult, brawlersResult, renewalResult, battlesResult] =
     await Promise.allSettled([
       loadPlayer(tag),
-      playerApi.getBrawlers(tag, { next: { revalidate: CACHE_SECONDS.SHORT } }),
-      renewalApi.getPlayer(tag, { next: { revalidate: 0 } }),
-      battleApi.getPlayerBattles(
+      playerApi.brawlers(tag, { next: { revalidate: CACHE_SECONDS.SHORT } }),
+      renewalApi.get("player", tag, { next: { revalidate: 0 } }),
+      battleApi.playerBattles(
         tag,
         { offset: 0, limit: BATTLES_PAGE_SIZE },
         { next: { revalidate: CACHE_SECONDS.SHORT } },
@@ -68,12 +67,8 @@ export default async function PlayerPage({ params }: Params) {
   // player 정상인데 brawlers 실패 → 기존처럼 error.tsx 로
   if (brawlersResult.status === "rejected") throw brawlersResult.reason;
 
-  const renewal =
-    renewalResult.status === "fulfilled"
-      ? renewalResult.value
-      : renewalResult.reason instanceof NotFoundError
-        ? emptyRenewal(tag)
-        : null;
+  // 404 는 api 가 null 로 돌려준다. 그 밖의 실패도 null — 클라이언트가 다시 조회한다.
+  const renewal = renewalResult.status === "fulfilled" ? renewalResult.value : null;
 
   // 배틀 프리페치 실패는 페이지 실패로 승격하지 않는다 — 클라이언트 훅이 자체 페치
   const initialBattles =

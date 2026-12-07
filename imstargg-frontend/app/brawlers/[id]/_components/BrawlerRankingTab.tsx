@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { CountrySelect } from "@/components/ranking/CountrySelect";
 import { BrawlerRankingList } from "@/components/ranking/BrawlerRankingList";
-import { parseCountry } from "@/domain/ranking/country";
-import { useBrawlerRanking } from "@/hooks/queries/useBrawlerRanking";
+import { parseCountry } from "@/domains/ranking/country";
+import { useBrawlerRanking } from "@/domains/ranking/queries";
 
 interface Props {
   brawlerId: number;

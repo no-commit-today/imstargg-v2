@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { playerApi } from "@/api/endpoints/player";
+import { playerApi } from "@/domains/player/api";
 import { PlayerSearchInput } from "@/components/shared/PlayerSearchInput";
 import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { PlayerSearchResults } from "@/components/shared/SearchResults";

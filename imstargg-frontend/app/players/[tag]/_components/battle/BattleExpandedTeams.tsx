@@ -1,6 +1,6 @@
 import { BattleTeamCard } from "./BattleTeamCard";
 import { isSameTag } from "@/lib/tag";
-import type { Battle, BattlePlayer } from "@/domain/battle/types";
+import type { Battle, BattlePlayer } from "@/domains/battle/model";
 
 interface Props {
   battle: Battle;

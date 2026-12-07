@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { BattleRowHeader } from "./BattleRowHeader";
 import { BattleExpandedTeams } from "./BattleExpandedTeams";
-import type { Battle } from "@/domain/battle/types";
+import type { Battle } from "@/domains/battle/model";
 
 interface Props {
   battle: Battle;

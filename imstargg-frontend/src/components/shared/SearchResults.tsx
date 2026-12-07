@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { ClubResponse, PlayerResponse } from "@/api/types";
+import type { ClubResponse } from "@/domains/club/dto";
+import type { PlayerResponse } from "@/domains/player/dto";
 import type { SliceResponse } from "@/lib/http/types";
 import { Button } from "@/components/ui/button";
 import Trophy from "@/components/primitives/Trophy";
 import { routes } from "@/lib/routes";
 import { addRecent } from "@/components/shared/searchHistory";
-import { usePlayerSearch, useClubSearch } from "@/hooks/queries/useSearch";
+import { usePlayerSearch } from "@/domains/player/queries";
+import { useClubSearch } from "@/domains/club/queries";
+import { toPlayer } from "@/domains/player/model";
+import { toClub } from "@/domains/club/model";
 
 interface ResultItem {
   tag: string;
@@ -96,7 +100,7 @@ interface PlayerSearchResultsProps {
 
 export function PlayerSearchResults({ query, initial }: PlayerSearchResultsProps) {
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = usePlayerSearch(query, {
-    initialPage: initial,
+    initialPage: { ...initial, content: initial.content.map(toPlayer) },
   });
   const players = data?.pages.flat() ?? [];
   const items: ResultItem[] = players.map((player) => ({
@@ -136,7 +140,7 @@ interface ClubSearchResultsProps {
 
 export function ClubSearchResults({ query, initial }: ClubSearchResultsProps) {
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useClubSearch(query, {
-    initialPage: initial,
+    initialPage: { ...initial, content: initial.content.map(toClub) },
   });
   const clubs = data?.pages.flat() ?? [];
   const items: ResultItem[] = clubs.map((club) => ({

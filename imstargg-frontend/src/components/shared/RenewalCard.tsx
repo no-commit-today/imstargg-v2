@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { isValidTag } from "@/lib/tag";
 import { routes } from "@/lib/routes";
 import { toast } from "sonner";
-import { useRenewalSubmit } from "@/hooks/useRenewalSubmit";
+import { useRenewalRequest } from "@/domains/renewal/queries";
 
 interface Props {
   kind: "player" | "club";
@@ -16,7 +16,7 @@ interface Props {
 
 export function RenewalCard({ kind, defaultTag = "" }: Props) {
   const router = useRouter();
-  const submit = useRenewalSubmit(kind);
+  const submit = useRenewalRequest(kind);
   const [tag, setTag] = useState(defaultTag);
   const [submitting, setSubmitting] = useState(false);
 

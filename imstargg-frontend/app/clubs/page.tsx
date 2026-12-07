@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { rankingApi } from "@/api/endpoints/ranking";
+import { rankingApi } from "@/domains/ranking/api";
 import { CACHE_SECONDS } from "@/lib/cache";
 import { ClubSearchInput } from "@app/clubs/_components/ClubSearchInput";
 import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
-import { COUNTRY_LABELS, parseCountry } from "@/domain/ranking/country";
-import { toClubRanking } from "@/domain/ranking/mappers";
+import { COUNTRY_LABELS, parseCountry } from "@/domains/ranking/country";
+import { toClubRanking } from "@/domains/ranking/model";
 import { buildMetadata } from "@/web/seo";
 import { CountrySelect } from "@/components/ranking/CountrySelect";
 import { ClubRankingList } from "@/components/ranking/ClubRankingList";

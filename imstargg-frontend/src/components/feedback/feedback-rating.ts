@@ -1,4 +1,4 @@
-import type { FeedbackRating } from "@/api/operation/feedback";
+import type { FeedbackRating } from "@/domains/feedback/dto";
 
 export const FEEDBACK_RATINGS: FeedbackRating[] = [
   "VERY_SATISFIED",

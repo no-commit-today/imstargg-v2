@@ -1,4 +1,4 @@
-import type { Battle } from "@/domain/battle/types";
+import type { Battle } from "@/domains/battle/model";
 
 interface Props {
   battle: Pick<Battle, "result" | "rank" | "resultType">;

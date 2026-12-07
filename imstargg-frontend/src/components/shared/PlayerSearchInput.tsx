@@ -3,7 +3,7 @@
 import { SearchableInput } from "@/components/shared/SearchableInput";
 import type { SearchableInputResult } from "@/components/shared/SearchableInput";
 import { renderSearchResultRow } from "@/components/shared/searchResultRow";
-import { playerApi } from "@/api/endpoints/player";
+import { playerApi } from "@/domains/player/api";
 import { routes } from "@/lib/routes";
 
 const LIVE_LIMIT = 5;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { PlayerBrawler } from "@/domain/player/types";
+import type { PlayerBrawler } from "@/domains/player/model";
 import { Card } from "@/components/ui/card";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import BrawlerTrophy from "@/components/primitives/BrawlerTrophy";

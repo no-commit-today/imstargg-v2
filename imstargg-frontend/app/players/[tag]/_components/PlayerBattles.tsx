@@ -1,6 +1,6 @@
 "use client";
 
-import type { BattleResponse } from "@/api/types";
+import type { BattleResponse } from "@/domains/battle/dto";
 import type { SliceResponse } from "@/lib/http/types";
 import { BattleList } from "./battle/BattleList";
 

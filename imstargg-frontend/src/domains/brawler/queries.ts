@@ -3,7 +3,6 @@ import { brawlerApi } from "@/domains/brawler/api";
 import {
   toBrawler,
   toBrawlerWithItems,
-  type Brawler,
   type BrawlerWithItems,
 } from "@/domains/brawler/model";
 import { queryKeys } from "@/domains/queryKeys";
@@ -51,5 +50,3 @@ export function useBrawler(
 export function useBrawlerSearch(name: string) {
   return useQuery(brawlerQueries.search(name));
 }
-
-export type { Brawler };

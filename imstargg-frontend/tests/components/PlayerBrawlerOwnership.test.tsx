@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { PlayerBrawlerOwnership } from "@/../app/players/[tag]/_components/PlayerBrawlerOwnership";
-import type { PlayerBrawler } from "@/domain/player/types";
+import type { PlayerBrawler } from "@/domains/player/model";
 
 const item = (id: number, name: string, owned: boolean) => ({
   item: { id, name, imageUrl: null, rarity: null },

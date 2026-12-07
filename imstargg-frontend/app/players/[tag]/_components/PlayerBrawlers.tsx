@@ -2,12 +2,8 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import type { PlayerBrawler } from "@/domain/player/types";
-import {
-  sortPlayerBrawlers,
-  type PlayerBrawlerSortKey,
-  type SortDirection,
-} from "@/domain/player/sortPlayerBrawlers";
+import type { PlayerBrawler } from "@/domains/player/model";
+import { sortPlayerBrawlers, type PlayerBrawlerSortKey, type SortDirection } from "@/domains/player/sortPlayerBrawlers";
 import { Button } from "@/components/ui/button";
 import {
   Select,

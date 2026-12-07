@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { clubApi } from "@/api/endpoints/club";
-import { renewalApi } from "@/api/endpoints/renewal";
-import { toClub } from "@/domain/club/mappers";
-import { emptyRenewal } from "@/domain/renewal/empty";
+import { clubApi } from "@/domains/club/api";
+import { renewalApi } from "@/domains/renewal/api";
+import { toClub } from "@/domains/club/model";
 import { NotFoundError } from "@/lib/http/errors";
 import { buildMetadata } from "@/web/seo";
 import { normalizeTag } from "@/lib/tag";
@@ -43,7 +42,7 @@ export default async function ClubPage({ params }: Params) {
   const { tag } = await params;
   const [clubResult, renewalResult] = await Promise.allSettled([
     loadClub(tag),
-    renewalApi.getClub(tag, { next: { revalidate: 0 } }),
+    renewalApi.get("club", tag, { next: { revalidate: 0 } }),
   ]);
 
   if (clubResult.status === "rejected") {
@@ -53,12 +52,8 @@ export default async function ClubPage({ params }: Params) {
     throw clubResult.reason;
   }
 
-  const renewal =
-    renewalResult.status === "fulfilled"
-      ? renewalResult.value
-      : renewalResult.reason instanceof NotFoundError
-        ? emptyRenewal(tag)
-        : null;
+  // 404 는 api 가 null 로 돌려준다. 그 밖의 실패도 null — 클라이언트가 다시 조회한다.
+  const renewal = renewalResult.status === "fulfilled" ? renewalResult.value : null;
 
   return (
     <ClubContent
