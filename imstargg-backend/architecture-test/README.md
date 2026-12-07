@@ -47,7 +47,7 @@
 6. 문자열 SQL: 같은 방법. 예제의 `STRING_SQL` 은 `ExStatsBulkWriter` 한 파일이다. 파일 단위라 대상은 빈 문자열이다.
    - `org.springframework.jdbc` 를 import 하거나, 본문에 `createNativeQuery(`·`prepareStatement(`·`nativeQuery = true` 가 있으면 걸린다.
    - 운영 코드(네 앱 + `db-core` 의 `src/main/kotlin`)에 대 본 결과(테스트로 남기지 않았다): `STRING_SQL` 넷, `QUERYDSL_WRITE` 0.
-     - `PartitionManageJobConfig`, `PatchStatsWriter`, `PostgresAdvisoryLockTemplate`, `StatsBattleTeamPlayerJdbcRepository`
+     - `PartitionManageJobConfig`, `PatchStatsWriter`, `PostgresAdvisoryLockTemplate`, `CollectionBattleTeamPlayerJdbcRepository`
      - 스펙 §8.4 는 셋으로 적었고 잠금 템플릿(`PostgresAdvisoryLockTemplate`)이 빠져 있었다.
 
 고정 목록 비교는 `assertPinned`/`comparePinned` 가 한다. 새 위반(added)과 사라진 항목(vanished)을 양쪽으로 본다. 운영에서 알려진 위반을 이 방식으로 고정한다.
