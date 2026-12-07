@@ -5,9 +5,9 @@ import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.patch.PatchStatsCount
 import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.enums.StatsType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import org.assertj.core.api.Assertions.assertThat

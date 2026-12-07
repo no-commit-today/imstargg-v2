@@ -4,11 +4,11 @@ import com.imstargg.core.batch.job.operation.task.UnregisteredRotationEventAlert
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.batch.support.parameter.DateJobParameter
 import com.imstargg.core.batch.support.querydsl.KeysetItemReader
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.configuration.annotation.StepScope

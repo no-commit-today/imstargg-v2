@@ -5,11 +5,11 @@ import com.imstargg.core.batch.domain.statistics.StatsResultBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.enums.BattleResult
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.support.datetime.KOREA_ZONE

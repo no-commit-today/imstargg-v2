@@ -4,6 +4,8 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.domain.statistics.ownership.PlayerBrawlerOwnershipSnapshot
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.core.enums.PlayerStatus
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerBuffyJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerGadgetJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerGearJpaRepository
@@ -11,8 +13,6 @@ import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBr
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerStarPowerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerBrawlerBuffyEntityFixture.Companion.aPlayerBrawlerBuffyEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerBrawlerEntityFixture.Companion.aPlayerBrawlerEntity

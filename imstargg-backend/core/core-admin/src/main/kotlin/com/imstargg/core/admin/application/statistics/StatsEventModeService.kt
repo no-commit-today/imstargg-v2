@@ -1,9 +1,9 @@
 package com.imstargg.core.admin.application.statistics
 
 import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsEventModeEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.StatsEventModeEntity
-import com.imstargg.infrastructure.db.core.statistics.repository.StatsEventModeJpaRepository
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

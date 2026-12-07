@@ -1,6 +1,6 @@
 package com.imstargg.core.worker.application.stats
 
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 

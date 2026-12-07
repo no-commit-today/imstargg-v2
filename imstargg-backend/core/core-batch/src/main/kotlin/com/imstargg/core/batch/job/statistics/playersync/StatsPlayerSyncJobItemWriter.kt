@@ -1,9 +1,9 @@
 package com.imstargg.core.batch.job.statistics.playersync
 
 import com.imstargg.core.batch.domain.statistics.StatsBattle
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
 import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.batch.infrastructure.item.ItemWriter
 

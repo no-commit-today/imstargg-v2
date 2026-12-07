@@ -1,8 +1,8 @@
 package com.imstargg.core.worker.application.stats
 
 import com.imstargg.CoreWorkerContextTest
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import io.mockk.verify

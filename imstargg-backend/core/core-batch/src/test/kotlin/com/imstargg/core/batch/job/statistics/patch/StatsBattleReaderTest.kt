@@ -8,8 +8,8 @@ import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat

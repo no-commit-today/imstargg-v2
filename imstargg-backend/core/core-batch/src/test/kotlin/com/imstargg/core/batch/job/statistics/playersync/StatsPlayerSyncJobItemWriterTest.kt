@@ -8,10 +8,10 @@ import com.imstargg.core.batch.domain.statistics.statsResultBattle
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.batch.job.statistics.patch.PatchStatsTestSupport
 import com.imstargg.core.enums.StatsPlayerStatus
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.StatsPlayerEntityFixture.Companion.aStatsPlayerEntity
 import org.assertj.core.api.Assertions.assertThat

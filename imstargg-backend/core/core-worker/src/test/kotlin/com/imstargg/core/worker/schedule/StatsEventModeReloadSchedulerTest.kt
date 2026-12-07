@@ -2,8 +2,8 @@ package com.imstargg.core.worker.schedule
 
 import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.worker.application.stats.StatsEventModeSnapshot
-import com.imstargg.infrastructure.db.core.statistics.StatsEventModeEntity
-import com.imstargg.infrastructure.db.core.statistics.repository.StatsEventModeJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsEventModeEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

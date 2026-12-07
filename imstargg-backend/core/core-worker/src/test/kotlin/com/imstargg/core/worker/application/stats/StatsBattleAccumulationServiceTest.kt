@@ -12,9 +12,9 @@ import com.imstargg.client.brawlstars.response.ListResponse
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.core.enums.StatsPlayerStatus
 import com.imstargg.core.worker.config.StatsBattleScheduleProperties
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlStarsApiMaintenanceJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.StatsPlayerEntityFixture.Companion.aStatsPlayerEntity

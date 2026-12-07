@@ -3,7 +3,7 @@ package com.imstargg.core.application.statistics
 import com.imstargg.core.config.CacheNames
 import com.imstargg.core.domain.brawlstars.BrawlStarsId
 import com.imstargg.core.domain.statistics.StatsEventModeTypes
-import com.imstargg.infrastructure.db.core.statistics.repository.StatsEventModeJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional

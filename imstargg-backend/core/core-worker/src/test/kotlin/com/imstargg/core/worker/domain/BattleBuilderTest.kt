@@ -9,7 +9,7 @@ import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
 import com.imstargg.client.brawlstars.response.BattleResultResponse
 import com.imstargg.client.brawlstars.response.EventResponse
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.battle.BattleKeyEmbedded
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
 import com.imstargg.support.datetime.KOREA_ZONE
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType

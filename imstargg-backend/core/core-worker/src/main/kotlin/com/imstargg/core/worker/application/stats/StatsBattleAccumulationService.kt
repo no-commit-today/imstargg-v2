@@ -8,8 +8,8 @@ import com.imstargg.core.worker.application.maintenance.BrawlStarsApiMaintenance
 import com.imstargg.core.worker.application.maintenance.BrawlStarsApiMaintenanceChecker
 import com.imstargg.core.worker.config.StatsBattleScheduleProperties
 import com.imstargg.core.worker.domain.BattleBuilder
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.web.client.HttpClientErrorException

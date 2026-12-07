@@ -1,9 +1,9 @@
 package com.imstargg.core.batch.support.querydsl
 
 import com.imstargg.CoreBatchContextTest
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsPlayerEntity.Companion.statsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsPlayerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsPlayerEntity.Companion.statsPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat

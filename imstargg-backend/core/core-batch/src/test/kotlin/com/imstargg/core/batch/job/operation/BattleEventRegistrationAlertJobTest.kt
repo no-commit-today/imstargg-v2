@@ -4,11 +4,11 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
 import com.imstargg.core.enums.BattleType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayerBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.slot

@@ -1,7 +1,7 @@
 package com.imstargg.core.worker.application.stats
 
 import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.statistics.repository.StatsEventModeJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component

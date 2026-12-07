@@ -3,7 +3,7 @@ package com.imstargg.core.batch.job.statistics.patch
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
-import com.imstargg.infrastructure.db.core.statistics.battle.QStatsRankBattleEntity.Companion.statsRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QStatsRankBattleEntity.Companion.statsRankBattleEntity
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManagerFactory
 import java.time.Instant

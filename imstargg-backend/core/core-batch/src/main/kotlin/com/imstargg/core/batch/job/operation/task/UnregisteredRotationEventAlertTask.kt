@@ -4,12 +4,12 @@ import com.imstargg.core.batch.job.operation.BattleEventRegistrationAlertItemWri
 import com.imstargg.core.batch.job.operation.BattleEventRegistrationAlertJobConfig
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRotationItemEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRotationJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsRankBattleJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsResultBattleJpaRepository
 import com.imstargg.support.datetime.KOREA_ZONE
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component

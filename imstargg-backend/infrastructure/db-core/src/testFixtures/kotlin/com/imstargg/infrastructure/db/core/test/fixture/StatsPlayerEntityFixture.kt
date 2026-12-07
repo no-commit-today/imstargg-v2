@@ -1,7 +1,7 @@
 package com.imstargg.infrastructure.db.core.test.fixture
 
 import com.imstargg.core.enums.StatsPlayerStatus
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsPlayerEntity
 
 class StatsPlayerEntityFixture {
     private var brawlStarsTag: String = "#TEST12345"

@@ -7,15 +7,15 @@ import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerModeStat
 import com.imstargg.core.batch.domain.statistics.StatsBattleTeamPlayerStats
 import com.imstargg.core.batch.domain.statistics.StatsRankBattle
 import com.imstargg.core.batch.domain.statistics.StatsResultBattle
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerEntityStats
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerRow
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsBattleTeamPlayerTable
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsRankBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.StatsResultBattleEntity
-import com.imstargg.infrastructure.db.core.statistics.battle.repository.StatsBattleTeamPlayerJdbcRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleEntityTeamPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityBannedBrawler
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsBattleTeamPlayerJdbcRepository
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 

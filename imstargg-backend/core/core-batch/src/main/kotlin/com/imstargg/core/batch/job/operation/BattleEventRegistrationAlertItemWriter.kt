@@ -2,9 +2,9 @@ package com.imstargg.core.batch.job.operation
 
 import com.imstargg.core.batch.support.alert.AlertCommand
 import com.imstargg.core.batch.support.alert.AlertManager
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.batch.infrastructure.item.ItemWriter

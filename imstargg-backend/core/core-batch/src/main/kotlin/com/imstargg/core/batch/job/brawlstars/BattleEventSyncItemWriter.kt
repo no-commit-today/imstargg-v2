@@ -2,9 +2,9 @@ package com.imstargg.core.batch.job.brawlstars
 
 import com.imstargg.core.batch.domain.battle.RankedSeasonCache
 import com.imstargg.core.enums.BattleType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseStatsBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventRankedEventJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.battle.BaseStatsBattleEntity
 import org.springframework.batch.infrastructure.item.Chunk
 import org.springframework.batch.infrastructure.item.ItemWriter
 
