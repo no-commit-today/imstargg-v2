@@ -1,3 +1,7 @@
 package com.imstargg.archexample.api.operation.application
 
-class ExOperationService
+import com.imstargg.archexample.api.brawlstars.implement.ExBrawlerCache
+
+class ExOperationService {
+    fun caches(): List<ExBrawlerCache> = emptyList()
+}

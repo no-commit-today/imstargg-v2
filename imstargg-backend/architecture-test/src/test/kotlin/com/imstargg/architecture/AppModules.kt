@@ -13,11 +13,51 @@ val APPS = listOf("api", "admin", "worker", "batch")
 /** 앱 바로 아래 패키지 가운데 도메인이 아닌 것 */
 val NON_DOMAIN_PACKAGES = setOf("support", "config")
 
-/** `"$basePackage.$app"` 바로 아래 패키지(`support`·`config` 제외)를 모듈로 읽는다. */
+/**
+ * `"$basePackage.$app"` 바로 아래 패키지(`support`·`config` 제외)를 모듈로 읽는다.
+ *
+ * 그 패키지에 클래스가 없으면 Modulith 가 `IllegalArgumentException` 을 던진다. 앱 넷을 함께 읽을 때는 [readApps] 를 쓴다.
+ */
 fun appModules(
     basePackage: String,
     app: String,
 ): ApplicationModules = ApplicationModules.of("$basePackage.$app")
+
+/** [readApps] 의 결과. [skipped] 는 패키지에 클래스가 없어 건너뛴 앱이다. */
+class ReadApps(
+    val modules: Map<String, ApplicationModules>,
+    val skipped: List<String>,
+)
+
+/**
+ * [APPS] 를 앱마다 [appModules] 로 읽는다. 패키지에 클래스가 없는 앱만 건너뛰고, 읽은 앱이 없으면 실패한다.
+ *
+ * 예제에는 `api`·`worker` 만 있다. 건너뛴 앱은 [ReadApps.skipped] 와 실패 메시지에 남는다.
+ */
+fun readApps(basePackage: String): ReadApps {
+    val modules = linkedMapOf<String, ApplicationModules>()
+    val skipped = mutableListOf<String>()
+    APPS.forEach { app ->
+        val read = appModulesOrNull(basePackage, app)
+        if (read == null) skipped += app else modules[app] = read
+    }
+    check(modules.isNotEmpty()) { "$basePackage 아래에서 읽은 앱이 없다. 클래스가 없어 건너뛴 앱: $skipped" }
+    return ReadApps(modules, skipped)
+}
+
+private fun appModulesOrNull(
+    basePackage: String,
+    app: String,
+): ApplicationModules? =
+    try {
+        appModules(basePackage, app)
+    } catch (e: IllegalArgumentException) {
+        // Modulith 2.1.1 ApplicationModules: Assert.notEmpty(allClasses, "No classes found in packages %s!")
+        if (e.message.orEmpty().startsWith("No classes found in packages")) null else throw e
+    }
+
+/** 도메인 아래 패키지 마디가 응답 타입의 패키지인가: `controller` 아래에서 마지막 마디가 `response` */
+fun isResponsePackage(layers: List<String>): Boolean = layers.size >= 2 && layers.first() == "controller" && layers.last() == "response"
 
 /**
  * 테스트 전용 모듈 정의. `src/test/resources/application.yml` 의 `spring.modulith.detection-strategy` 로 등록한다.
@@ -55,7 +95,7 @@ class DomainModuleDetectionStrategy : ApplicationModuleDetectionStrategy {
             val segments = packageName.removePrefix("$modulePackage.").split(".")
             return when (segments.first()) {
                 "domain", "application" -> true
-                "controller" -> segments.size >= 2 && segments.last() == "response"
+                "controller" -> isResponsePackage(segments)
                 else -> false
             }
         }
