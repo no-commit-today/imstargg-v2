@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.modulith.core.ApplicationModules
 import java.io.File
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class ToolchainTest {
@@ -19,16 +18,21 @@ class ToolchainTest {
                 "com.imstargg.CoreBatchApplication",
             )
 
-        names.forEach { name ->
-            assertNotNull(Class.forName(name), name)
-        }
+        // Class.forName 은 클래스가 없으면 던진다
+        names.forEach { name -> Class.forName(name) }
     }
 
     @Test
     fun `Modulith 가 패키지 이름으로 모듈을 읽는다`() {
         val modules = ApplicationModules.of("com.imstargg.archexample")
 
-        assertNotNull(modules)
+        val names =
+            modules
+                .stream()
+                .map { it.identifier.toString() }
+                .toList()
+                .toSet()
+        assertTrue("api" in names, "Modulith 가 읽은 모듈: $names")
     }
 
     @Test

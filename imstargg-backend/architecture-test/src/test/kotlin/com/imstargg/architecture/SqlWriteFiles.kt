@@ -15,7 +15,7 @@ import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 fun sqlWriteFiles(sourceRoots: List<String>): Set<Violation> =
     readSourceFiles(sourceRoots)
         .flatMap { file ->
-            val source = "${file.packagee!!.name.replace('.', '/')}/${file.nameWithExtension}"
+            val source = sourceFileOf(file)
             sqlWriteRulesOf(file).map { Violation(it, source, "") }
         }.toSet()
 

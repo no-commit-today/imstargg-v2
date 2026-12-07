@@ -1,8 +1,6 @@
 package com.imstargg.architecture
 
-import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
-import com.tngtech.archunit.core.domain.JavaClass
 
 /**
  * 도메인 사이의 규칙. 선언 차례가 기록 차례다. 한 (출발 파일, 대상 타입)에 여럿이 걸리면 앞선 하나만 적는다.
@@ -15,7 +13,7 @@ enum class CrossDomainRule {
     /** 관계 표에 없는 방향으로 다른 도메인의 타입을 쓴다 */
     DIRECTION,
 
-    /** 다른 도메인의 공개 범위 밖 타입(implement, 진입 계층, 요청 타입)을 쓴다 */
+    /** 다른 도메인의 공개 범위 밖 타입(도메인 루트, implement, 진입 계층, 요청 타입)을 쓴다 */
     NON_PUBLIC,
 
     /** '동기 호출'이 없는 방향으로 다른 도메인의 `application` 을 쓴다 */
@@ -76,7 +74,8 @@ private fun modulithHits(apps: ReadApps): List<Violation> =
                     if (allowedAccess(sourceDomain, targetModule.identifier.toString()) == null) {
                         add(Violation(CrossDomainRule.DIRECTION.name, source, target))
                     }
-                    if (!targetModule.isExposed(dependency.targetType)) {
+                    // 도메인 루트의 타입은 Modulith 가 노출로 보지만 공개가 아니다([isPublicType])
+                    if (!isPublicType(targetModule, dependency.targetType)) {
                         add(Violation(CrossDomainRule.NON_PUBLIC.name, source, target))
                     }
                 }
@@ -84,31 +83,7 @@ private fun modulithHits(apps: ReadApps): List<Violation> =
         }
     }
 
-/**
- * 클래스 파일의 SourceFile 속성(파일 이름)과 클래스의 패키지로 출발 파일을 얻는다.
- * 중첩·companion·람다 클래스와 최상위 함수의 `…Kt` 클래스도 SourceFile 속성이 바깥 파일을 가리킨다.
- */
-internal fun sourceFileOf(type: JavaClass): String {
-    val fileName =
-        type.source
-            .flatMap { it.fileName }
-            .orElseThrow { IllegalStateException("${type.name} 의 클래스 파일에 소스 파일 이름이 없다") }
-    return "${type.packageName.replace('.', '/')}/$fileName"
-}
-
-/** 중첩 타입은 import 에 적는 이름(`Outer.Inner`)으로 맞춘다. ArchUnit 의 이름은 `Outer$Inner` 다. */
-internal fun typeNameOf(type: JavaClass): String = type.name.replace('$', '.')
-
-// --- Konsist: 자리 ---
-
-internal fun readSourceFiles(sourceRoots: List<String>): List<KoFileDeclaration> {
-    require(sourceRoots.isNotEmpty()) { "sourceRoots 가 비어 있다" }
-    val projectFiles = Konsist.scopeFromProject().files
-    val filesByRoot = sourceRoots.associateWith { root -> projectFiles.filter { it.path.contains(root) } }
-    val emptyRoots = filesByRoot.filterValues { it.isEmpty() }.keys
-    check(emptyRoots.isEmpty()) { "Konsist 가 이 경로 조각에서 파일을 읽지 못했다: $emptyRoots" }
-    return filesByRoot.values.flatten().distinct()
-}
+// --- Konsist ---
 
 private fun konsistHits(
     basePackage: String,
@@ -117,7 +92,7 @@ private fun konsistHits(
     files.flatMap { file ->
         if (placeOfFile(basePackage, file) == null) return@flatMap emptyList()
         val sourcePackage = file.packagee!!.name
-        val source = "${sourcePackage.replace('.', '/')}/${file.nameWithExtension}"
+        val source = sourceFileOf(file)
         file.imports.flatMap { import ->
             importRules(basePackage, sourcePackage, import.name, import.isWildcard)
                 .map { Violation(it.name, source, import.name) }
@@ -164,31 +139,6 @@ private fun packageOfImport(importName: String): String {
     val segments = importName.split('.')
     val packageSegments = segments.takeWhile { it.firstOrNull()?.isUpperCase() != true }
     return (if (packageSegments.size == segments.size) segments.dropLast(1) else packageSegments).joinToString(".")
-}
-
-// --- 자리 ---
-
-/** `"$basePackage.{앱}.{도메인}.{layers}"` 의 자리. [layers] 는 도메인 아래 패키지 마디다. */
-internal data class Place(
-    val app: String,
-    val domain: String,
-    val layers: List<String>,
-) {
-    /** 다른 도메인의 `application` 을 쓸 수 있는 자리: implement 와 `controller.query`(하위 포함) */
-    fun mayUseOtherService(): Boolean =
-        layers.firstOrNull() == "implement" || (layers.getOrNull(0) == "controller" && layers.getOrNull(1) == "query")
-}
-
-internal fun placeOf(
-    basePackage: String,
-    packageName: String,
-): Place? {
-    if (!packageName.startsWith("$basePackage.")) return null
-    val segments = packageName.removePrefix("$basePackage.").split('.')
-    if (segments.size < 2) return null
-    val (app, domain) = segments
-    if (app !in APPS || domain in NON_DOMAIN_PACKAGES) return null
-    return Place(app, domain, segments.drop(2))
 }
 
 private fun placeOfFile(

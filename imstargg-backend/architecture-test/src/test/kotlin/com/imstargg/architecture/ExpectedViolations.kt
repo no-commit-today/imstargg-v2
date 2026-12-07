@@ -8,7 +8,7 @@ private fun violation(
     target: String,
 ) = Violation(rule, "com/imstargg/archexample/$file", "$EXAMPLE_BASE_PACKAGE.$target")
 
-/** 예제 코드가 일으키는 위반 열 건. 번호는 계획의 표 순서다. */
+/** 예제 코드가 일으키는 위반 열두 건. 앞의 열 건은 계획의 표 순서다. */
 val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
     listOf(
         violation("DIRECTION", "api/brawlstars/implement/ExBackward.kt", "api.statistics.domain.ExTier"),
@@ -56,5 +56,15 @@ val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
             "SERVICE_SYNC_CALL",
             "api/operation/controller/ExOperationController.kt",
             "api.brawlstars.application.ExBrawlerService",
+        ),
+        violation(
+            "NON_PUBLIC",
+            "api/operation/implement/ExOperationRootUser.kt",
+            "api.brawlstars.ExBrawlerRoot",
+        ),
+        violation(
+            "NON_PUBLIC",
+            "api/operation/implement/ExOperationNestedUser.kt",
+            "api.brawlstars.implement.ExBrawlerHolder.Inner",
         ),
     )

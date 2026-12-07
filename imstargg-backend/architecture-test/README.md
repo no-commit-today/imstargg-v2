@@ -22,11 +22,12 @@
 2. 공개 범위 열기: Modulith 의 named interface
    - 다른 도메인이 볼 수 있는 것은 도메인 아래 첫 마디가 `domain`·`application` 인 패키지(하위 포함)와, `controller` 아래에서 마지막 마디가 `response` 인 패키지다. `request` 는 공개가 아니다.
    - 위 패키지를 named interface 로 만들어 Modulith 가 공개로 판정하게 한다. 예제에 공개 표시(애너테이션, `package-info`)를 달지 않는다.
+   - 도메인 루트(`{앱}.{도메인}` 바로 아래)에 둔 타입은 공개가 아니다. Modulith 는 바탕 패키지를 이름 없는 인터페이스로 언제나 노출에 더해 노출로 보지만, `isPublicType` 이 덮는다. 공개 판단은 이 함수 하나로 한다.
    - 응답 패키지의 정의는 `isResponsePackage` 하나이고 공개 판정과 응답 사용 규칙이 같이 쓴다.
-3. 도메인 사이 규칙 다섯(`CrossDomainRule` 의 차례): Modulith 둘, Konsist 셋. 예제의 위반 열 건을 정확히 낸다.
+3. 도메인 사이 규칙 다섯(`CrossDomainRule` 의 차례): Modulith 둘, Konsist 셋. 예제의 위반 열두 건을 정확히 낸다.
    - Modulith 가 클래스 파일의 의존을 `(출발 클래스, 대상 클래스)` 로 준다(`getDirectDependencies`). `DIRECTION`(관계 표에 없는 방향), `NON_PUBLIC`(공개가 아닌 타입 사용). 제네릭 타입 인자로만 쓴 의존도 ArchUnit 1.4.2 에서 설정 없이 잡힌다.
    - Konsist 가 파일의 package·import 를 읽어 `SERVICE_SYNC_CALL`(동기 호출 방식이 없는 방향에서 다른 도메인 `application` 사용), `SERVICE_CALLER`(`implement`·`controller.query` 가 아닌 곳에서 다른 도메인 `application` 사용), `RESPONSE_USER`(`controller` 가 아닌 곳에서 다른 도메인의 응답 사용).
-   - 허용 관계는 `Relations.kt` 에 한 번만 적는다: `renewal → brawlstars`(동기 호출·데이터 읽기), `renewal → statistics`(동기 호출), `statistics → brawlstars`(동기 호출·데이터 읽기), `operation → brawlstars`(데이터 읽기).
+   - 허용 관계는 `Relations.kt` 에 한 번만 적는다(`DATA_READ` 는 아직 어느 규칙도 보지 않는다. 이동 단계의 '데이터의 주인' 검사, 스펙 §8.2 에서 쓴다): `renewal → brawlstars`(동기 호출·데이터 읽기), `renewal → statistics`(동기 호출), `statistics → brawlstars`(동기 호출·데이터 읽기), `operation → brawlstars`(데이터 읽기).
    - 출발 파일: 클래스 파일에서는 `패키지 경로/SourceFile 속성`, 파일에서는 `package 지시문 경로/파일 이름`. 중첩·람다·최상위 함수 클래스도 SourceFile 속성 덕에 바깥 파일로 모인다. 속성이 없으면 추측하지 않고 실패한다.
    - 대상: 타입의 전체 이름. Modulith 쪽 `Outer$Inner` 는 import 와 맞추려 `Outer.Inner` 로 바꾼다.
    - **한 (출발 파일, 대상 타입)에는 규칙 하나만 적는다.** 두 도구에서 모은 뒤 `CrossDomainRule` 선언 차례가 가장 앞선 하나만 남긴다(`DIRECTION` → `NON_PUBLIC` → `SERVICE_SYNC_CALL` → `SERVICE_CALLER` → `RESPONSE_USER`). 차례는 이 한 곳에서만 정한다.
@@ -50,7 +51,7 @@
      - `PartitionManageJobConfig`, `PatchStatsWriter`, `PostgresAdvisoryLockTemplate`, `CollectionBattleTeamPlayerJdbcRepository`
      - 스펙 §8.4 는 셋으로 적었고 잠금 템플릿(`PostgresAdvisoryLockTemplate`)이 빠져 있었다.
 
-고정 목록 비교는 `assertPinned`/`comparePinned` 가 한다. 새 위반(added)과 사라진 항목(vanished)을 양쪽으로 본다. 운영에서 알려진 위반을 이 방식으로 고정한다.
+고정 목록 비교는 `assertPinned`/`comparePinned` 가 한다. 새 위반(added)과 사라진 항목(vanished)을 양쪽으로 보고, 실패 메시지는 개수와 함께 정렬해 한 줄에 위반 하나씩 적는다. 운영에서 알려진 위반을 이 방식으로 고정한다.
 
 ## 모듈을 돌리는 방법
 
@@ -70,16 +71,17 @@ env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test
 - 공개 범위의 응답 패키지: 계획은 `controller.response`·`controller.v1.response` 두 모양을 예로 들었다. 지금은 `controller` 아래에서 마지막 마디가 `response` 인 패키지 전부다.
 - 도메인 사이 규칙의 차례: Konsist 세 규칙(`SERVICE_SYNC_CALL`·`SERVICE_CALLER`·`RESPONSE_USER`)은 관계 표에 그 방향이 있을 때만 판정한다. 방향이 없으면 Modulith 의 `DIRECTION` 하나뿐이다.
 - 읽기·쓰기 판정: 계획의 이름 표를 위 규칙으로 바꿨다. 엔티티는 반환 타입, 캐시 저장소는 `redis.core` 의 타입 전부, 저장소는 `db.core` 의 `Repository` 접미사 타입이다. 이유는 운영의 `to…` 상태 전이(예: `PlayerEntity.toDeleted`)와 통계 캐시 지우기(`PlayerBrawlerStatsCacheStore#evict`, 스펙 §8.4 의 알려진 1곳)를 계획의 이름 표가 놓쳤기 때문이다. 이 때문에 예제의 기대 쓰기가 다섯에서 일곱이 됐다.
+- 응답 패키지의 열기: 스펙 §8.1 은 응답 패키지를 이름을 붙여 따로 연다고 적었지만, 구현은 `domain`·`application` 과 같은 이름 없는 인터페이스로 합친다. 응답을 쓰는 자리는 `RESPONSE_USER` 가 맡아 결과는 같다.
 - 운영 코드에 대 보기(호출·SQL)는 단언 없는 테스트가 되므로 테스트로 남기지 않았다. 결과는 이 문서에 있다.
 
 ## 알려진 한계
 
 - Konsist 세 규칙은 import 만 본다. import 없이 전체 이름으로 쓴 다른 도메인의 `application`·응답 사용은 지나간다(스펙이 정한 방식이다. `DIRECTION`·`NON_PUBLIC` 은 클래스 파일을 읽는 Modulith 가 본다). 다른 도메인을 가리키는 와일드카드 import 는 넘기지 않고 실패한다.
 - import 이름에서 패키지를 떼는 데 패키지 마디가 소문자로 시작한다는 관례에 기댄다.
+- 저장소 판정은 이름이 `Repository` 로 끝나는 타입만 본다. `…JpaRepositoryCustom` 같은 타입으로 선언한 참조로 부르는 쓰기는 빠진다.
 - 쓰기 검사는 호출부에 적힌 타입을 본다. 상위 타입(`JpaRepository` 등)으로 선언한 필드를 통한 호출, 생성자·필드 직접 접근은 잡지 못한다. 값을 돌려주면서 상태를 바꾸는 엔티티 메서드는 읽기로 갈린다(운영에는 없었다).
 - `support`·`config`·`infrastructure` 의 코드는 출발 도메인이 없어 쓰기 검사에서 빠진다(`support` 는 도메인을 import 하지 않는 규칙이 따로 있다). `db.core`·`redis.core` 바로 아래 타입은 도메인 마디가 없다. `redis.core` 의 값 타입 정적 팩터리도 `WRITE_CACHE` 로 잡힐 수 있다.
 - 익명 클래스(이름이 빈 클래스)에서 나온 호출의 출발 파일 도출은 운영 기준으로 확인되지 않았다. 람다·익명 클래스 이름(`Foo$bar$1`)은 대상 이름에서 `Foo.bar.1` 이 된다.
 - SQL 판정은 파일 본문 전체를 보아 주석·문자열 속 `.update(` 등을 오탐할 수 있다. 와일드카드·별칭 import, import 없는 전체 이름은 놓친다.
 - `crossDomainViolations` 는 클래스가 없어 건너뛴 앱을 결과에 담지 않는다. 운영(`com.imstargg`)에서는 네 앱이 모두 읽혔는지 단언해야 한다.
 - `controller.query` 만 다른 도메인의 `application` 을 부를 수 있다. 이동 뒤 `controller.v1.query` 가 되면 걸린다. 이동 단계 대응표에서 응답의 `v1` 과 함께 정한다.
-- `assertPinned` 의 실패 메시지는 한 줄짜리 Set 출력이다. 이동 단계 전에 한 줄에 하나·정렬·개수로 바꾼다.

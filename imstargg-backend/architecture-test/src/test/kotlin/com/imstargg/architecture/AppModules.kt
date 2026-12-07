@@ -1,5 +1,7 @@
 package com.imstargg.architecture
 
+import com.tngtech.archunit.core.domain.JavaClass
+import org.springframework.modulith.core.ApplicationModule
 import org.springframework.modulith.core.ApplicationModuleDetectionStrategy
 import org.springframework.modulith.core.ApplicationModuleInformation
 import org.springframework.modulith.core.ApplicationModules
@@ -60,10 +62,24 @@ private fun appModulesOrNull(
 fun isResponsePackage(layers: List<String>): Boolean = layers.size >= 2 && layers.first() == "controller" && layers.last() == "response"
 
 /**
+ * [type] 이 [module] 의 공개 타입인가: Modulith 가 노출로 보고, 도메인 루트 패키지의 타입이 아니다.
+ *
+ * Modulith 는 도메인 루트의 타입도 이름 없는 인터페이스로 노출로 본다. 규칙은 이를 공개가 아니라고 덮는다.
+ * 공개 판단은 이 함수 하나로 한다(도메인 사이 규칙의 `NON_PUBLIC` 과 공개 타입 테스트가 함께 쓴다).
+ */
+fun isPublicType(
+    module: ApplicationModule,
+    type: JavaClass,
+): Boolean = module.isExposed(type) && type.packageName != module.basePackage.name
+
+/**
  * 테스트 전용 모듈 정의. `src/test/resources/application.yml` 의 `spring.modulith.detection-strategy` 로 등록한다.
  *
  * 공개 범위는 `domain`·`application` 과 그 하위, 그리고 `controller` 아래 마지막 마디가 `response` 인 패키지
  * (`controller.response`, `controller.v1.response`, `controller.v2.response` 등)다. `request` 패키지는 공개가 아니다.
+ *
+ * 도메인 루트(`{앱}.{도메인}` 바로 아래)에 둔 타입은 공개가 아니다. Modulith 는 바탕 패키지를 이름 없는 인터페이스로
+ * 언제나 노출에 더하므로(`NamedInterfaces.Builder.build()`) 이 전략만으로는 막을 수 없고, 공개 판단은 [isPublicType] 이 덮는다.
  */
 class DomainModuleDetectionStrategy : ApplicationModuleDetectionStrategy {
     override fun getModuleBasePackages(rootPackage: JavaPackage): Stream<JavaPackage> =

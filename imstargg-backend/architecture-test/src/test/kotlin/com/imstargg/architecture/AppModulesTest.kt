@@ -89,9 +89,12 @@ class AppModulesTest {
         val exposed =
             api
                 .stream()
-                .flatMap { it.namedInterfaces.stream() }
-                .flatMap { it.asJavaClasses() }
-                .map { it.name }
+                .flatMap { module ->
+                    module.namedInterfaces
+                        .stream()
+                        .flatMap { it.asJavaClasses() }
+                        .filter { isPublicType(module, it) }
+                }.map { it.name }
                 .toList()
                 .toSet()
         val prefix = "$basePackage.api"
@@ -109,6 +112,7 @@ class AppModulesTest {
                 "brawlstars.implement.ExBrawlerRepository",
                 "brawlstars.implement.ExBrawlerCache",
                 "brawlstars.controller.v1.request.ExBrawlerRequest",
+                "brawlstars.ExBrawlerRoot",
                 "statistics.controller.query.ExStatisticsComposer",
                 "statistics.controller.ExStatisticsController",
             )
@@ -116,5 +120,20 @@ class AppModulesTest {
         assertTrue(exposed.isNotEmpty(), "공개 타입이 비어 있다")
         expectedPublished.forEach { assertTrue("$prefix.$it" in exposed, "$it 가 공개가 아니다") }
         expectedHidden.forEach { assertTrue("$prefix.$it" !in exposed, "$it 가 공개다") }
+    }
+
+    @Test
+    fun `도메인 루트의 타입은 Modulith 가 노출로 보지만 공개가 아니다`() {
+        val root = "$basePackage.api.brawlstars.ExBrawlerRoot"
+        val module =
+            appModules(basePackage, "api")
+                .stream()
+                .filter { it.identifier.toString() == "brawlstars" }
+                .findFirst()
+                .orElseThrow()
+        val type = module.getType(root).orElseThrow()
+
+        assertTrue(module.isExposed(type), "Modulith 가 $root 를 노출로 보지 않는다. 덮는 규칙이 더는 필요 없는지 확인한다")
+        assertTrue(!isPublicType(module, type), "$root 가 공개다")
     }
 }
