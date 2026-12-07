@@ -88,7 +88,7 @@ private fun modulithHits(apps: ReadApps): List<Violation> =
  * 클래스 파일의 SourceFile 속성(파일 이름)과 클래스의 패키지로 출발 파일을 얻는다.
  * 중첩·companion·람다 클래스와 최상위 함수의 `…Kt` 클래스도 SourceFile 속성이 바깥 파일을 가리킨다.
  */
-private fun sourceFileOf(type: JavaClass): String {
+internal fun sourceFileOf(type: JavaClass): String {
     val fileName =
         type.source
             .flatMap { it.fileName }
@@ -97,7 +97,7 @@ private fun sourceFileOf(type: JavaClass): String {
 }
 
 /** 중첩 타입은 import 에 적는 이름(`Outer.Inner`)으로 맞춘다. ArchUnit 의 이름은 `Outer$Inner` 다. */
-private fun typeNameOf(type: JavaClass): String = type.name.replace('$', '.')
+internal fun typeNameOf(type: JavaClass): String = type.name.replace('$', '.')
 
 // --- Konsist: 자리 ---
 
