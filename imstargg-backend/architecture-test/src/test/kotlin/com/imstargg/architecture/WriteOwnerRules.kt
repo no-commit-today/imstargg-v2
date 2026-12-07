@@ -85,14 +85,8 @@ private fun JavaClass.isEntity(): Boolean = annotations.any { it.rawType.name in
 
 private fun String.domainSegment(): String = substringBefore('.')
 
-/** `"$basePackage.{앱}.{도메인}…"` 의 도메인. 앱 아래 도메인 패키지가 아니면 null */
+/** `"$basePackage.{앱}.{도메인}…"` 의 도메인. 앱 아래 도메인 패키지가 아니면 null. 자리 규칙은 [placeOf] 하나다. */
 private fun sourceDomainOf(
     basePackage: String,
     type: JavaClass,
-): String? {
-    if (!type.packageName.startsWith("$basePackage.")) return null
-    val segments = type.packageName.removePrefix("$basePackage.").split('.')
-    if (segments.size < 2) return null
-    val (app, domain) = segments
-    return if (app in APPS && domain !in NON_DOMAIN_PACKAGES) domain else null
-}
+): String? = placeOf(basePackage, type.packageName)?.domain

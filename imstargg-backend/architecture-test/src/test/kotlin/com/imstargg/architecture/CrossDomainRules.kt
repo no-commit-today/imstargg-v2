@@ -169,7 +169,7 @@ private fun packageOfImport(importName: String): String {
 // --- 자리 ---
 
 /** `"$basePackage.{앱}.{도메인}.{layers}"` 의 자리. [layers] 는 도메인 아래 패키지 마디다. */
-private data class Place(
+internal data class Place(
     val app: String,
     val domain: String,
     val layers: List<String>,
@@ -179,7 +179,7 @@ private data class Place(
         layers.firstOrNull() == "implement" || (layers.getOrNull(0) == "controller" && layers.getOrNull(1) == "query")
 }
 
-private fun placeOf(
+internal fun placeOf(
     basePackage: String,
     packageName: String,
 ): Place? {
