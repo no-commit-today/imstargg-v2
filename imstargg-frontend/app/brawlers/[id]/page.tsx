@@ -25,6 +25,7 @@ import { loadBrawlerInfo } from "./_lib/loadBrawlerInfo";
 import { BrawlerStatsPanel } from "./_components/BrawlerStatsPanel";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -89,6 +90,8 @@ export default async function BrawlerPage({ params }: Params) {
     : null;
 
   return (
+    <>
+    <SiteHeader current="brawlers" variant="sub" title={detail.brawler.name} />
     <main className="mx-auto w-full max-w-6xl px-4 pb-10">
       <BrawlerContent
         initialDetail={detail}
@@ -102,6 +105,7 @@ export default async function BrawlerPage({ params }: Params) {
       />
       <AdUnit slot={AD_SLOTS.brawlerDetail} className="mt-6" />
     </main>
+    </>
   );
 }
 

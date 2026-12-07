@@ -15,6 +15,7 @@ import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
 import { BrawlerStatsTable } from "./_components/BrawlerStatsTable";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 export const metadata: Metadata = buildMetadata({
   title: "브롤러 메타 | ImStarGG",
@@ -51,6 +52,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const rows = brawlers.map((b) => ({ brawler: b, stats: statsById.get(b.id) ?? null }));
 
   return (
+    <>
+    <SiteHeader current="brawlers" variant="root" />
     <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -68,5 +71,6 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       )}
       <AdUnit slot={AD_SLOTS.brawlerMeta} className="mt-5" />
     </main>
+    </>
   );
 }

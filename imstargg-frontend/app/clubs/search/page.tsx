@@ -5,6 +5,7 @@ import { TagGuideDialog } from "@/components/shared/TagGuideDialog";
 import { ClubSearchResults } from "@/components/shared/SearchResults";
 import { RenewalCard } from "@/components/shared/RenewalCard";
 import { buildMetadata } from "@/web/seo";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 type SearchParams = Promise<{ q?: string }>;
 
@@ -34,6 +35,8 @@ export default async function Page({
   const isTagQuery = q.startsWith("#");
 
   return (
+    <>
+    <SiteHeader current="none" variant="root" />
     <main className="mx-auto w-full max-w-2xl px-4 py-10">
       <div className="mb-6">
         <h1 className="m-0 font-display text-3xl tracking-[0.02em]">클럽 검색</h1>
@@ -50,5 +53,6 @@ export default async function Page({
       </div>
       <RenewalCard kind="club" defaultTag={isTagQuery ? q : ""} />
     </main>
+    </>
   );
 }

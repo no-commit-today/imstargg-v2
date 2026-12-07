@@ -2,7 +2,9 @@ import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { server } from "../../../setup/msw";
-import { renderWithProviders } from "../../../setup/renderWithProvidersLegacy";
+import type { ReactElement } from "react";
+import { renderWithProviders as renderLegacy } from "../../../setup/renderWithProvidersLegacy";
+import { RouterProvider, fakeRouter } from "../../../setup/nextRouter";
 import Page from "@app/brawlers/[id]/page";
 
 // Radix Select 가 jsdom 에 없는 Pointer Capture API 를 요구한다
@@ -16,6 +18,15 @@ beforeAll(() => {
 });
 
 const BRAWLER_ID = "16000000";
+
+// 페이지 머리의 헤더(뒤로 · 검색 칸)가 앱 라우터를 쓴다(Task 16).
+function renderWithProviders(ui: ReactElement) {
+  return renderLegacy(
+    <RouterProvider router={fakeRouter()} pathname={`/brawlers/${BRAWLER_ID}`}>
+      {ui}
+    </RouterProvider>,
+  );
+}
 const PREPARING_NOTICE = "통계를 준비하고 있습니다";
 
 const PATCHES = [

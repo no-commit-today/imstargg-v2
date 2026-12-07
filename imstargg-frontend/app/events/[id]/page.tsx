@@ -10,6 +10,7 @@ import { EventContent } from "./_components/EventContent";
 import { EventStatsSection } from "./_components/EventStatsSection";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -59,10 +60,13 @@ export default async function EventPage({ params }: Params) {
   }
   const event = toBattleEvent(dto);
   return (
+    <>
+    <SiteHeader current="events" variant="sub" title={event.mapName} />
     <main className="mx-auto w-full max-w-7xl px-4 pb-10">
       <EventContent initialEvent={event} />
       <EventStatsSection event={event} />
       <AdUnit slot={AD_SLOTS.eventDetail} className="mt-6" />
     </main>
+    </>
   );
 }

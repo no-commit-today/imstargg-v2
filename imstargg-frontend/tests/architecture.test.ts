@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  * 층·도메인 경계 검사 (설계 4절). TypeScript Compiler API 로 import · `export … from` ·
  * 동적 `import()` 를 실제 파일로 풀어(상대 경로 우회도 잡는다) 규칙을 검사한다.
  *
- * 화면 태스크는 바꾼 주소를 SCOPED_ROOTS 에 더한다(`app/brawlers` 등). 아직 없는 뿌리는 건너뛰고
+ * 화면 태스크는 바꾼 주소를 SCOPED_ROOTS 에 더한다(`app/brawlers` 등, 파일 하나도 된다). 아직 없는 뿌리는 건너뛰고
  * 아래에서 `it.skip` 으로 이름을 드러낸다(오타가 눈에 띄게).
  * `*.test.ts(x)` 는 검사 대상 밖이다(테스트는 QueryClient 래퍼 등으로 규칙 밖을 쓸 수 있다).
  */
@@ -19,6 +19,14 @@ export const SCOPED_ROOTS: string[] = [
   "src/domains",
   "src/features",
   "src/shell",
+  "app/layout.tsx",
+  "app/page.tsx",
+  "app/about",
+  "app/terms",
+  "app/privacy",
+  "app/not-found.tsx",
+  "app/error.tsx",
+  "app/global-error.tsx",
 ];
 
 const ISR_ROUTES = [
@@ -321,9 +329,10 @@ export function analyze(root: string, roots: string[]): Report {
   const host = ts.sys;
   const files = new Map<string, FileInfo>();
   for (const r of roots) {
-    const dir = path.join(root, r);
-    if (!existsSync(dir)) continue;
-    for (const abs of listFiles(dir)) {
+    const entry = path.join(root, r);
+    if (!existsSync(entry)) continue;
+    // 뿌리는 폴더(`app/about`)이거나 파일 하나(`app/page.tsx`)다.
+    for (const abs of statSync(entry).isDirectory() ? listFiles(entry) : [entry]) {
       const rel = posix(path.relative(root, abs));
       if (isTest(rel)) continue;
       files.set(rel, analyzeFile(root, abs, host));
@@ -435,10 +444,9 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
 });
 
 describe("SCOPED_ROOTS", () => {
-  for (const r of SCOPED_ROOTS) {
-    if (existsSync(path.join(REPO_ROOT, r))) continue;
-    it.skip(`뿌리 ${r} 가 아직 없어 건너뛴다`, () => {});
-  }
+  const missing = SCOPED_ROOTS.filter((r) => !existsSync(path.join(REPO_ROOT, r)));
+  for (const r of missing) it.skip(`뿌리 ${r} 가 아직 없어 건너뛴다`, () => {});
+  it("있는 뿌리를 검사한다", () => expect(missing.length).toBeLessThan(SCOPED_ROOTS.length));
 });
 
 describe("경계 규칙 (src 새 층)", () => {

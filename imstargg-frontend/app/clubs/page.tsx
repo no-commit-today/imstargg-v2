@@ -10,6 +10,7 @@ import { CountrySelect } from "@/components/ranking/CountrySelect";
 import { ClubRankingList } from "@/components/ranking/ClubRankingList";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 type SearchParams = Promise<{ country?: string }>;
 
@@ -39,6 +40,8 @@ export default async function Page({
   const rankings = dto.content.map(toClubRanking);
 
   return (
+    <>
+    <SiteHeader current="ranking" variant="root" />
     <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-5">
       <header className="space-y-1">
         <h1 className="font-display text-3xl tracking-[0.02em]">클럽</h1>
@@ -64,5 +67,6 @@ export default async function Page({
       </section>
       <AdUnit slot={AD_SLOTS.clubRanking} />
     </main>
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { buildMetadata } from "@/web/seo";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import EventsListPage from "./_components/EventsListPage";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 export const metadata: Metadata = buildMetadata({
   title: "이벤트 로테이션 | ImStarGG",
@@ -24,6 +25,7 @@ export default async function Page() {
 
   return (
     <>
+      <SiteHeader current="events" variant="root" />
       <EventsListPage
         initialRotation={initialRotation}
         initialRanked={initialRanked}

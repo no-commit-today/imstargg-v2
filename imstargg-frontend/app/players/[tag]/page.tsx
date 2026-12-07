@@ -12,6 +12,7 @@ import { routes } from "@/lib/routes";
 import { formatNumber } from "@/lib/format";
 import { NotFoundView } from "@/components/shared/NotFoundView";
 import { PlayerContent } from "./_components/PlayerContent";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 type Params = { params: Promise<{ tag: string }> };
 
@@ -60,7 +61,12 @@ export default async function PlayerPage({ params }: Params) {
   // player 404 → 갱신 유도 화면 (기존 동작)
   if (playerResult.status === "rejected") {
     if (playerResult.reason instanceof NotFoundError) {
-      return <NotFoundView kind="player" tag={normalizeTag(tag)} />;
+      return (
+        <>
+          <SiteHeader current="none" variant="root" />
+          <NotFoundView kind="player" tag={normalizeTag(tag)} />
+        </>
+      );
     }
     throw playerResult.reason;
   }
@@ -75,6 +81,8 @@ export default async function PlayerPage({ params }: Params) {
     battlesResult.status === "fulfilled" ? battlesResult.value : undefined;
 
   return (
+    <>
+    <SiteHeader current="none" variant="root" />
     <PlayerContent
       tag={normalizeTag(tag)}
       initialPlayer={toPlayer(playerResult.value)}
@@ -84,5 +92,6 @@ export default async function PlayerPage({ params }: Params) {
       // eslint-disable-next-line react-hooks/purity -- 서버 컴포넌트는 요청마다 한 번 렌더되므로 프리페치 시각을 여기서 잰다
       battlesFetchedAt={initialBattles ? Date.now() : undefined}
     />
+    </>
   );
 }

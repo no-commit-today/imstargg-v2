@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import TopNav from "@/components/layout/TopNav";
-import SiteFooter from "@/components/layout/site-footer";
 import { FeedbackProvider } from "@/features/feedback/FeedbackProvider";
+// 옛 화면(플레이어 전투 목록 · 갱신 카드)이 아직 sonner 토스트를 부른다. 그 화면이 바뀌면(Task 23) 함께 지운다.
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/web/providers/QueryProvider";
 import { env } from "@/lib/env";
 import { buildMetadata } from "@/web/seo";
 import { GoogleAnalyticsScript } from "@/web/analytics/GoogleAnalyticsScript";
 import { ThemeProvider } from "@/web/providers/ThemeProvider";
+import { BottomTabBar } from "@/shell/BottomTabBar";
+import { SiteFooter } from "@/shell/SiteFooter";
 import { koBrawl, pretendard } from "./fonts";
 
 export const metadata: Metadata = {
@@ -20,6 +21,10 @@ export const metadata: Metadata = {
   }),
 };
 
+/**
+ * 루트 레이아웃: 하단 · 하단 탭 · 피드백 대화상자만 둔다. 사이트 헤더는 각 페이지가 보드의 모양으로 그린다
+ * (설계 7절 '헤더의 자리'). 페이지는 헤더 + `main`(flex-1) 을 내고, 하단은 쪽 끝에 붙는다.
+ */
 export default function RootLayout({
   children,
 }: {
@@ -36,12 +41,12 @@ export default function RootLayout({
         <ThemeProvider>
           <QueryProvider>
             <FeedbackProvider>
-              <div className="app">
-                <TopNav />
-                <div className="flex-1">{children}</div>
+              <div className="flex min-h-screen flex-col">
+                <div className="flex flex-1 flex-col">{children}</div>
                 <SiteFooter />
-                <Toaster richColors position="top-center" />
               </div>
+              <BottomTabBar />
+              <Toaster richColors position="top-center" />
             </FeedbackProvider>
           </QueryProvider>
         </ThemeProvider>

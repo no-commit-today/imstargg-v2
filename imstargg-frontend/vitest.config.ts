@@ -8,6 +8,8 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       "@app": fileURLToPath(new URL("./app", import.meta.url)),
+      // 빌드 때만 바뀌어 들어가는 프레임워크 경계(실행하면 던진다). tests/setup/nextFontLocal.ts 참고.
+      "next/font/local": fileURLToPath(new URL("./tests/setup/nextFontLocal.ts", import.meta.url)),
     },
   },
   test: {

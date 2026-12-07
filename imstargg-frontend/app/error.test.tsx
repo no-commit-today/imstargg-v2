@@ -1,0 +1,27 @@
+import { describe, expect, it, vi } from "vitest";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderWithRouter } from "../tests/setup/nextRouter";
+import ErrorPage from "./error";
+
+describe("오류", () => {
+  it("'문제가 발생했어요' · 주 버튼 [다시 시도] · 보조 [홈으로], 둘째 문장은 없다", async () => {
+    const reset = vi.fn();
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderWithRouter(<ErrorPage error={new Error("boom")} reset={reset} />);
+
+    const main = screen.getByRole("main");
+    expect(main.querySelector(".isg-state.isg-state--page")).toHaveAttribute("data-kind", "error");
+    expect(within(main).getByRole("heading", { level: 1, name: "문제가 발생했어요" })).toBeInTheDocument();
+    expect(screen.queryByText(/잠시 후 다시 시도해 주세요/)).toBeNull();
+    expect(within(main).getByRole("link", { name: "홈으로" })).toHaveAttribute("href", "/");
+    expect(within(main).getByRole("link", { name: "홈으로" })).toHaveClass("isg-btn--secondary");
+
+    const retry = within(main).getByRole("button", { name: "다시 시도" });
+    expect(retry).toHaveClass("isg-btn--primary");
+    await user.click(retry);
+    expect(reset).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+});

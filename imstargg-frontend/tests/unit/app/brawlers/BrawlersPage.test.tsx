@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "../../../setup/msw";
+// 페이지 머리의 헤더 검색 칸이 QueryClient 를 쓴다(Task 16).
+import { renderWithProviders } from "../../../setup/renderWithProviders";
 import Page from "@app/brawlers/page";
 
 // 실패를 삼키는 catch 가 부르는 unstable_rethrow 는 진짜를 쓴다
@@ -71,7 +73,7 @@ function useHandlers(options: {
 }
 
 async function renderPage(searchParams: Record<string, string> = {}) {
-  render(await Page({ searchParams: Promise.resolve(searchParams) }));
+  renderWithProviders(await Page({ searchParams: Promise.resolve(searchParams) }));
 }
 
 beforeEach(() => {

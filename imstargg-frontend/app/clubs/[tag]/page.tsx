@@ -10,6 +10,7 @@ import { formatNumber } from "@/lib/format";
 import { CACHE_SECONDS } from "@/lib/cache";
 import { NotFoundView } from "@/components/shared/NotFoundView";
 import { ClubContent } from "./_components/ClubContent";
+import { SiteHeader } from "@/shell/SiteHeader";
 
 type Params = { params: Promise<{ tag: string }> };
 
@@ -47,7 +48,12 @@ export default async function ClubPage({ params }: Params) {
 
   if (clubResult.status === "rejected") {
     if (clubResult.reason instanceof NotFoundError) {
-      return <NotFoundView kind="club" tag={normalizeTag(tag)} />;
+      return (
+        <>
+          <SiteHeader current="none" variant="root" />
+          <NotFoundView kind="club" tag={normalizeTag(tag)} />
+        </>
+      );
     }
     throw clubResult.reason;
   }
@@ -55,11 +61,15 @@ export default async function ClubPage({ params }: Params) {
   // 404 는 api 가 null 로 돌려준다. 그 밖의 실패도 null — 클라이언트가 다시 조회한다.
   const renewal = renewalResult.status === "fulfilled" ? renewalResult.value : null;
 
+  const club = toClub(clubResult.value);
   return (
+    <>
+    <SiteHeader current="ranking" variant="sub" title={club.name} />
     <ClubContent
       tag={normalizeTag(tag)}
-      initialClub={toClub(clubResult.value)}
+      initialClub={club}
       initialRenewal={renewal}
     />
+    </>
   );
 }
