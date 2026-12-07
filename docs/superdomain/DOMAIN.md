@@ -16,7 +16,7 @@
   - system — 공식 API의 점검 상태와 스펙 변화
   - news — 공식 블로그의 글과 그 변경 이력
   - patch — 운영자가 등록하는 패치일
-- 패키지: `brawlstars`(core-api의 domain·application, db-core), core-worker의 `domain`·`application`(renewal과 갱신 실행 제외), core-batch의 `job.brawlstars`·`job.statistics.playersync`·`domain.news`·`support.blog`, core-admin(operation 제외), `brawlstars-client`, db-core의 `statistics.battle`, core-api·db-core `statistics`의 수집 유형. core-api는 조회 모델, core-worker는 동기화 모델이다(이름이 같다)
+- 패키지: `brawlstars`(core-api의 domain·application, db-core), core-worker의 `domain`·`application`(renewal과 갱신 실행 제외), core-batch의 `job.brawlstars`·`job.statistics.playersync`·`domain.news`·`support.blog`, core-admin(operation 제외), `brawlstars-client`, core-api `statistics`의 수집 유형. core-api는 조회 모델, core-worker는 동기화 모델이다(이름이 같다)
 - 개념: 플레이어와 태그, 보유 브롤러, 전적(플레이어별 전투 기록), 수집 전투(여러 플레이어의 전투 기록에서 모아 한 번만 저장한 전투. 결과형·순위형. 전적과 다른 모델이다), 수집 대상 플레이어(전투 기록을 볼 수 없게 되면 수집에서 빠지고 되돌리지 않는다), 수집 유형(모드를 어떤 유형으로 모을지 정한 허용 목록), 전투 키, 클럽, 브롤러와 아이템, 이벤트(맵)·모드·로테이션, 경쟁전 시즌, 랭킹, API 점검, 패치일
 - 외부:
   - 브롤스타즈 공식 API — 플레이어·클럽·전투 기록·브롤러·이벤트 로테이션·랭킹을 받고, 점검 신호와 API 스펙을 본다
@@ -90,6 +90,6 @@
 - brawlstars가 statistics를 직접 부른다(전적 반영 뒤 통계 캐시 삭제). → renewal의 갱신 실행이 반영 뒤에 statistics에 맡긴다.
 - renewal의 갱신 실행이 공식 API를 직접 부르고 그 응답으로 상태를 정한다. → brawlstars에 반영을 맡기고 결과만 받는다.
 - operation의 브롤러·모드 감지가 공식 API를 직접 부른다. → brawlstars가 받아 둔 게임의 브롤러·모드 목록을 읽는다.
-- 수집 전투·수집 대상 플레이어·수집 유형의 코드와 테이블이 statistics의 이름으로 남아 있다. → 이름을 바꾼다.
+- 수집 전투·수집 대상 플레이어·수집 유형의 테이블과 잡 이름, 앱의 패키지가 statistics의 이름으로 남아 있다. → 이름을 바꾼다.
 - brawlstars의 수집 대상 플레이어 등록이 statistics의 전투 모델을 가져다 쓴다. → 수집 전투에서 태그를 직접 읽는다.
 - frontend의 브롤러 코드가 statistics의 타입을 가져다 쓴다. → 정하지 않음
