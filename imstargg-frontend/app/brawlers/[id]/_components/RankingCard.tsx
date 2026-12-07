@@ -1,0 +1,120 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  BrawlerAvatar,
+  Button,
+  ButtonLink,
+  DataTable,
+  Delta,
+  FilterBar,
+  FoldCard,
+  NameCell,
+  Skeleton,
+  StateView,
+  Select,
+  TableRow,
+} from "@/ds/components";
+import type { Brawler } from "@/domains/brawler/model";
+import { parseCountry, type Country } from "@/domains/ranking/country";
+import type { BrawlerRanking } from "@/domains/ranking/model";
+import { rankingQueries } from "@/domains/ranking/queries";
+import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
+
+export type RankingCardProps = {
+  brawler: Brawler;
+  /** 글로벌 랭킹 응답 전체(서버 값). 글로벌일 때만 initialData. */
+  initial: BrawlerRanking[];
+};
+
+/**
+ * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 5절).
+ * 국가를 바꾸는 동안 앞 표를 두고 aria-busy.
+ */
+export function RankingCard({ brawler, initial }: RankingCardProps) {
+  const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY);
+  const query = useQuery({
+    ...rankingQueries.brawlers(brawler.id, country),
+    initialData: country === DEFAULT_COUNTRY ? initial : undefined,
+    placeholderData: keepPreviousData,
+  });
+  const rows = useMemo(() => (query.data ? topRankings(query.data) : undefined), [query.data]);
+
+  let body: ReactNode;
+  if (!rows && query.isError) {
+    body = (
+      <StateView
+        kind="season-stats-error"
+        title="랭킹을 불러오지 못했어요"
+        actions={
+          <Button variant="secondary" onClick={() => void query.refetch()}>
+            다시 시도
+          </Button>
+        }
+      />
+    );
+  } else if (!rows) {
+    body = (
+      <div className="flex flex-col gap-12" aria-busy="true">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} width="60%" />
+        ))}
+      </div>
+    );
+  } else if (rows.length === 0) {
+    body = <StateView kind="season-stats-empty" title="랭킹 기록이 없어요" />;
+  } else {
+    body = (
+      <DataTable busy={query.isPlaceholderData} aria-label={`${brawler.name} 랭킹`}>
+        <thead>
+          <tr>
+            <th className="isg-col-rank" scope="col">
+              순위
+            </th>
+            <th className="isg-col-num" scope="col">
+              변동
+            </th>
+            <th scope="col">플레이어</th>
+            <th className="isg-col-num isg-num" scope="col">
+              트로피
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <TableRow key={r.key}>
+              <td className="isg-table__rank isg-col-rank">{r.rank}</td>
+              <td>
+                <Delta kind="rank" value={r.change} />
+              </td>
+              <NameCell
+                href={r.href}
+                name={r.name}
+                avatar={<BrawlerAvatar kind="player" name={r.name} imageUrl={r.iconUrl} decorative />}
+                sub={r.club}
+              />
+              <td className="isg-num">{r.trophies}</td>
+            </TableRow>
+          ))}
+        </tbody>
+      </DataTable>
+    );
+  }
+
+  return (
+    <FoldCard id="ranking" title={`${brawler.name} 랭킹 TOP 5`} headingLevel={2}>
+      <div className="flex flex-col gap-12">
+        <div className="flex items-center justify-between gap-8">
+          <FilterBar label="랭킹 거르기">
+            <Select label="국가" value={country} options={COUNTRY_OPTIONS} onValueChange={(v) => setCountry(parseCountry(v))} />
+          </FilterBar>
+          <ButtonLink variant="text" href={fullRankingHref(brawler.id, country)}>
+            전체 랭킹
+          </ButtonLink>
+        </div>
+        {body}
+      </div>
+    </FoldCard>
+  );
+}

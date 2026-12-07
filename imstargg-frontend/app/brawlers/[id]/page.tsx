@@ -1,135 +1,63 @@
 import type { Metadata } from "next";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { notFound } from "next/navigation";
 import { brawlerApi } from "@/domains/brawler/api";
-import { statisticsApi } from "@/domains/statistics/api";
-import { CACHE_SECONDS } from "@/lib/cache";
-import { toBrawlerWithItems } from "@/domains/brawler/model";
 import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domains/brawler/labels";
-import {
-  DEFAULT_TIER_RANGE,
-  DEFAULT_TROPHY_RANGE,
-} from "@/domains/statistics/ranges";
-import {
-  toEnemyResultStatsItem,
-  toItemOwnership,
-  toPairResultStatsItem,
-  toTrioResultStatsItem,
-} from "@/domains/statistics/model";
-import { resolvePatchDate } from "@/domains/statistics/patch";
-import { NotFoundError } from "@/lib/http/errors";
-import type { BrawlerStatsInitial } from "@/domains/statistics/queries";
-import { buildMetadata } from "@/web/seo";
-import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
-import { BrawlerContent } from "./_components/BrawlerContent";
-import { loadBrawlerInfo } from "./_lib/loadBrawlerInfo";
-import { BrawlerStatsPanel } from "./_components/BrawlerStatsPanel";
-import { AdUnit } from "@/web/ads/AdUnit";
-import { AD_SLOTS } from "@/web/ads/slots";
+import { toBrawler } from "@/domains/brawler/model";
+import { CACHE_SECONDS } from "@/lib/cache";
+import { isNotFound } from "@/lib/http/errors";
+import { routes } from "@/lib/routes";
 import { SiteHeader } from "@/shell/SiteHeader";
+import { buildMetadata } from "@/web/seo";
+import { BrawlerScreen } from "./_components/BrawlerScreen";
+import { loadBrawlerPage } from "./_lib/loadBrawlerPage";
 
 type Params = { params: Promise<{ id: string }> };
 
+/**
+ * ISR 60초, 첫 요청 때 만든다(설계 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
+ * 주소의 조건(event · tier · patch · trophy)은 서버에서 읽지 않고 클라이언트가 읽는다.
+ */
 export const revalidate = 60;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const list = await brawlerApi.list({ next: { revalidate: CACHE_SECONDS.DAY } });
-  return list.content.map((b) => ({ id: String(b.id) }));
+  return [];
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
+  const path = routes.brawler(id);
+  const missing = () =>
+    buildMetadata({ title: "브롤러를 찾을 수 없어요 | ImStarGG", description: "없는 브롤러예요.", path, noindex: true });
+  if (!/^\d+$/.test(id)) return missing();
   try {
-    const dto = await brawlerApi.get(id, { next: { revalidate: CACHE_SECONDS.HOUR } });
-    const detail = toBrawlerWithItems(dto);
-    const { brawler, items } = detail;
-    const role = ROLE_LABEL_KO[brawler.role];
-    const rarity = RARITY_LABEL_KO[brawler.rarity];
-    const hcCount = items.hyperCharge ? 1 : 0;
+    const brawler = toBrawler((await brawlerApi.get(id, { next: { revalidate: CACHE_SECONDS.HOUR } })).brawler);
     return buildMetadata({
       title: `${brawler.name} | ImStarGG`,
-      description: `${brawler.name} — ${role} · ${rarity} · 가젯 ${items.gadgets.length} · 스타파워 ${items.starPowers.length} · 기어 ${items.gears.length} · 하이퍼차지 ${hcCount}.`,
-      path: `/brawlers/${id}`,
+      description: `${brawler.name}(${ROLE_LABEL_KO[brawler.role]} · ${RARITY_LABEL_KO[brawler.rarity]})의 티어 · 승률 · 픽률, 상대하기 어려운 브롤러와 잘 맞는 조합, 빌드 보유율.`,
+      path,
       image: brawler.portraitImageUrl ?? undefined,
     });
-  } catch {
-    return buildMetadata({
-      title: "브롤러를 찾을 수 없음 | ImStarGG",
-      description: "요청하신 브롤러를 찾을 수 없습니다.",
-      path: `/brawlers/${id}`,
-      noindex: true,
-    });
-  }
-}
-
-export default async function BrawlerPage({ params }: Params) {
-  const { id } = await params;
-  let detail;
-  try {
-    const dto = await brawlerApi.get(id, {
-      next: { revalidate: CACHE_SECONDS.HOUR },
-    });
-    detail = toBrawlerWithItems(dto);
   } catch (e) {
-    if (e instanceof NotFoundError) notFound();
+    if (isNotFound(e)) return missing();
     throw e;
   }
-
-  const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
-  const [ownershipDto, patches, info] = await Promise.all([
-    statisticsApi.itemOwnership(
-      { brawlerId: detail.brawler.id, trophyRange: DEFAULT_TROPHY_RANGE },
-      opts,
-    ),
-    loadStatsPatches(),
-    loadBrawlerInfo(detail.brawler.id),
-  ]);
-  // 정적 페이지라 주소를 읽지 않는다 — 가장 최근 패치의 통계를 미리 받는다. 목록이 비면 null.
-  const patchDate = resolvePatchDate(patches, null);
-  const initialStats = patchDate
-    ? await loadInitialStats(detail.brawler.id, patchDate)
-    : null;
-
-  return (
-    <>
-    <SiteHeader current="brawlers" variant="sub" title={detail.brawler.name} />
-    <main className="mx-auto w-full max-w-6xl px-4 pb-10">
-      <BrawlerContent
-        initialDetail={detail}
-        initialOwnership={toItemOwnership(ownershipDto)}
-        info={info}
-      />
-      <BrawlerStatsPanel
-        brawlerId={detail.brawler.id}
-        patches={patches}
-        initial={initialStats}
-      />
-      <AdUnit slot={AD_SLOTS.brawlerDetail} className="mt-6" />
-    </main>
-    </>
-  );
 }
 
-/** 못 받으면 null — 화면이 마운트 뒤에 다시 요청하고, 그것도 실패하면 준비 안내를 보인다. */
-async function loadInitialStats(
-  brawlerId: number,
-  patchDate: string,
-): Promise<BrawlerStatsInitial | null> {
-  const params = { brawlerId, tierRange: DEFAULT_TIER_RANGE, patchDate };
-  const opts = { next: { revalidate: CACHE_SECONDS.SHORT } };
-  // 조회 실패만 null 로 바꾼다. 매퍼는 catch 밖에서 불러 프로그래밍 오류를 감추지 않는다.
-  const dtos = await Promise.all([
-    statisticsApi.pairResult(params, opts),
-    statisticsApi.trioResult(params, opts),
-    statisticsApi.enemyResult(params, opts),
-  ]).catch((e) => {
-    unstable_rethrow(e);
-    return null;
-  });
-  if (!dtos) return null;
-  const [pairDto, trioDto, enemyDto] = dtos;
-  return {
-    pair: pairDto.content.map(toPairResultStatsItem),
-    trio: trioDto.content.map(toTrioResultStatsItem),
-    enemy: enemyDto.content.map(toEnemyResultStatsItem),
-  };
+/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데, 1024 이상 거터 24 · 최대 1280. */
+const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
+
+/** 브롤러 상세(보드 BrawlerDesktop · BrawlerMobile). 기본 조건의 머리 지표 · 상성 · 조합 표가 첫 HTML 에 들어간다. */
+export default async function Page({ params }: Params) {
+  const { id } = await params;
+  const data = await loadBrawlerPage(id);
+  if (!data) notFound();
+  return (
+    <>
+      <SiteHeader current="brawlers" variant="sub" title={data.brawler.name} />
+      <main className={`${CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:pt-24 lg:pb-48`}>
+        <BrawlerScreen {...data} />
+      </main>
+    </>
+  );
 }

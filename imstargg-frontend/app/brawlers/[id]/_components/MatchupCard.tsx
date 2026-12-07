@@ -1,0 +1,162 @@
+"use client";
+
+import { useId, type ReactNode } from "react";
+import clsx from "clsx";
+import { BrawlerAvatar, Button, DataTable, Dialog, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
+import { CARD_ROWS, toMatchupView, type MatchupRow } from "../_lib/matchupRows";
+
+export type MatchupColumns = {
+  /** 첫 열: '상대' 또는 '팀원'. */
+  subject: string;
+  /** 승률 열: 주어를 쓴다 — '콜트 승률'(상대) · '조합 승률'(조합)(DataTable README). */
+  rate: string;
+};
+
+type TableProps = {
+  rows: readonly MatchupRow[];
+  columns: MatchupColumns;
+  busy?: boolean;
+  /** 카드의 3인 표: 1024 미만은 초상만 두고 이름은 화면 밖 글자(시안 결정 기록 32장, 대화상자 표는 이름을 둔다). */
+  portraitOnlyMobile?: boolean;
+} & ({ "aria-labelledby": string } | { "aria-label": string });
+
+/** 상대 · 조합 표(보드 '이기는 법'): 이름 · 승률 · 전투. 한 명 줄은 행 전체가 그 브롤러 상세 링크, 3인 줄은 링크가 없다. */
+export function MatchupTable({ rows, columns, busy, portraitOnlyMobile, ...label }: TableProps) {
+  return (
+    <DataTable busy={busy} {...label}>
+      <thead>
+        <tr>
+          <th scope="col">{columns.subject}</th>
+          <th className="isg-col-num isg-num" scope="col">
+            {columns.rate}
+          </th>
+          <th className="isg-col-count isg-num" scope="col">
+            전투
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => {
+          const v = toMatchupView(row);
+          const avatars = v.members.map((m) => (
+            <BrawlerAvatar key={m.id} name={m.name} rarity={m.rarity} imageUrl={m.portraitUrl} decorative />
+          ));
+          return (
+            <TableRow key={v.key}>
+              {v.href ? (
+                <NameCell href={v.href} name={v.name} avatar={avatars[0]} />
+              ) : (
+                <td>
+                  <div className="isg-table__who">
+                    <span className="isg-avatar-group" title={portraitOnlyMobile ? v.name : undefined}>
+                      {avatars}
+                    </span>
+                    <div className={clsx("isg-table__name", portraitOnlyMobile && "max-lg:sr-only")}>
+                      <span className="isg-table__title">{v.name}</span>
+                    </div>
+                  </div>
+                </td>
+              )}
+              <td className="isg-num">
+                <span className="isg-table__strong">{v.winRate}</span>
+              </td>
+              <td className="isg-num">{v.battles}</td>
+            </TableRow>
+          );
+        })}
+      </tbody>
+    </DataTable>
+  );
+}
+
+/** 카드 자리의 받는 중 덩어리(StateView README '불러오는 중'). */
+function LoadingRows() {
+  return (
+    <div className="flex flex-col gap-12 px-12 pb-16" aria-busy="true">
+      {Array.from({ length: CARD_ROWS }, (_, i) => (
+        <span key={i} className="flex items-center gap-12">
+          <Skeleton shape="portrait" />
+          <Skeleton width="40%" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export type MatchupCardProps = {
+  title: string;
+  /** '전체 보기' 대화상자 제목(예: '콜트가 상대하기 어려운 브롤러'). */
+  dialogTitle: string;
+  columns: MatchupColumns;
+  /** 거르고 정렬한 줄 전부. undefined 면 아직 없다(받는 중 · 실패). */
+  rows: readonly MatchupRow[] | undefined;
+  /** 조건을 바꾸는 중(앞 표를 보이는 동안). */
+  busy: boolean;
+  /** 앞 값 없이 받지 못했을 때 다시 받기. 실패가 아니면 null. */
+  onRetry: (() => void) | null;
+  /** 1024 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
+  hiddenOnMobile: boolean;
+  portraitOnlyMobile?: boolean;
+};
+
+/**
+ * '이기는 법' 카드 하나(보드 `section.isg-card` 머리 + 카드 끝까지 닿는 표). Card 부품은 본문을 `isg-card__body` 로 감싸
+ * 표가 카드 끝까지 닿지 않아 마크업을 직접 쓴다. 카드에는 앞 다섯 줄, '전체 보기' 는 거른 줄 전부를 대화상자로 연다
+ * (다섯 줄 이하면 같은 줄이라 두지 않는다).
+ */
+export function MatchupCard({
+  title,
+  dialogTitle,
+  columns,
+  rows,
+  busy,
+  onRetry,
+  hiddenOnMobile,
+  portraitOnlyMobile,
+}: MatchupCardProps) {
+  const titleId = useId();
+
+  let body: ReactNode;
+  if (rows === undefined && onRetry) {
+    body = (
+      <StateView
+        kind="season-stats-error"
+        actions={
+          <Button variant="secondary" onClick={onRetry}>
+            다시 시도
+          </Button>
+        }
+      />
+    );
+  } else if (rows === undefined) {
+    body = <LoadingRows />;
+  } else if (rows.length === 0) {
+    body = <StateView kind="insufficient" />;
+  } else {
+    body = (
+      <MatchupTable
+        rows={rows.slice(0, CARD_ROWS)}
+        columns={columns}
+        busy={busy}
+        portraitOnlyMobile={portraitOnlyMobile}
+        aria-labelledby={titleId}
+      />
+    );
+  }
+
+  return (
+    <section className={clsx("isg-card", hiddenOnMobile && "max-lg:hidden")} aria-labelledby={titleId}>
+      <header className="isg-card__head">
+        <h3 id={titleId} className="isg-card__title">
+          {title}
+        </h3>
+        {rows && rows.length > CARD_ROWS ? (
+          <Dialog title={dialogTitle} wide flush trigger={<Button variant="text">전체 보기</Button>}>
+            <MatchupTable rows={rows} columns={columns} aria-label={dialogTitle} />
+          </Dialog>
+        ) : null}
+      </header>
+      {body}
+    </section>
+  );
+}
