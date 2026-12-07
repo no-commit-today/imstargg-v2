@@ -6,8 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
  * `/players/[tag]` · `/players/[tag]/brawlers` · 없음 화면 픽스처 빌드 확인(화면 태스크 틀 7). 요청 때 그리는 쪽이라 첫 요청의 HTML 을 본다.
  * 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
  * - 첫 HTML: playerOk 머리 이름 · '최근 N전투 · W승 L패' · 첫 전투 행, 브롤러 탭 표 행, 두 탭의 OG 그림. playerNew 는 [불러오기].
- * - 갱신 전이(픽스처 서버 시나리오, 갱신 상태를 처음으로 돌리고 차례로): 없음 → 불러오기 → 상세, 게임에 없는 태그, 실패, 머리의 갱신 지연.
- * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0(펼친 전투 포함), 1024 미만 누르는 대상 44px 이상.
+ * - 갱신 전이(픽스처 서버 시나리오, 갱신 상태를 처음으로 돌리고 차례로): 없음 → 불러오기 → 상세(두 탭), 게임에 없는 태그 → [다시 검색],
+ *   실패 → [다시 시도], 머리의 갱신 지연 → [다시 시도]. 다른 스펙 파일에 두지 않는다: 같은 목 서버의 플레이어 갱신을 지우는 초기화가
+ *   다른 일꾼에서 겹치면 서로의 전이를 지운다(직렬은 한 파일 안에서만 지켜진다).
+ * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0(펼친 전투 포함), 없음 화면 360 · 390 · 768 · 1024 · 1440, 1024 미만 누르는 대상 44px 이상.
  */
 
 const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
@@ -128,29 +130,52 @@ test.describe("없음 화면과 갱신 전이", () => {
     await expect(page.locator("h1#player-name")).not.toBeEmpty();
   });
 
-  test("playerMissing: 불러오기 → 게임에 없는 태그(태그를 채운 검색 칸 · 다시 검색)", async ({ page }) => {
+  test("playerNew 브롤러 탭: 불러오기 → 보유 브롤러 표로 바뀐다", async ({ page }) => {
+    await open(page, url(TAGS.playerNew, "/brawlers"), 1440);
+    await page.getByRole("button", { name: `${TAGS.playerNew} 플레이어 불러오기` }).click();
+    await expect(page.getByRole("table", { name: "보유 브롤러" })).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(new RegExp(`${url(TAGS.playerNew, "/brawlers")}$`));
+    await expect(page.getByRole("navigation", { name: "플레이어 보기" })).toBeVisible();
+  });
+
+  test("playerMissing: 불러오기 → 게임에 없는 태그(태그를 채운 검색 칸) → [다시 검색] 은 그 태그의 /search", async ({ page }) => {
     await open(page, url(TAGS.playerMissing), 390);
     await page.getByRole("button", { name: `${TAGS.playerMissing} 플레이어 불러오기` }).click();
     await expect(page.getByRole("heading", { name: "게임에 없는 플레이어 태그예요" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("searchbox", { name: "플레이어 태그" })).toHaveValue(TAGS.playerMissing);
     await expect(page.getByRole("link", { name: "다시 검색" })).toHaveAttribute("href", `/search?q=${encodeURIComponent(TAGS.playerMissing)}`);
+    await page.getByRole("link", { name: "다시 검색" }).click();
+    await expect(page).toHaveURL(new RegExp(`/search\\?q=${encodeURIComponent(TAGS.playerMissing)}$`));
+    await expect(page.getByRole("link", { name: `${TAGS.playerMissing} 플레이어 불러오기` })).toBeVisible();
   });
 
-  test("playerFailed: 불러오기 → 불러오지 못했어요 + 다시 시도", async ({ page }) => {
+  /** 이 쪽의 갱신 요청(POST)을 기다린다. */
+  const renewalPost = (page: Page) =>
+    page.waitForRequest((req) => req.method() === "POST" && /\/v1\/players\/[^/]+\/renewal$/.test(new URL(req.url()).pathname));
+
+  test("playerFailed: 불러오기 → 불러오지 못했어요 + [다시 시도] → 갱신을 다시 요청하고 다시 실패 화면", async ({ page }) => {
     await open(page, url(TAGS.playerFailed), 1440);
     await page.getByRole("button", { name: `${TAGS.playerFailed} 플레이어 불러오기` }).click();
+    await expect(page.getByText("불러오지 못했어요")).toBeVisible({ timeout: 15_000 });
+    const retried = renewalPost(page);
+    await page.getByRole("button", { name: "다시 시도" }).click();
+    await retried;
     await expect(page.getByText("불러오지 못했어요")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("button", { name: "다시 시도" })).toBeVisible();
   });
 
-  test("playerDelayed(프로필 있음): 전적 갱신 → 진행 중 → 지연 문구 + [다시 시도]", async ({ page }) => {
+  test("playerDelayed(프로필 있음): 전적 갱신 → 진행 중 → 지연 문구 + [다시 시도] → 갱신을 다시 요청하고 다시 지연 문구", async ({ page }) => {
     await open(page, url(TAGS.playerDelayed), 1440);
     await page.getByRole("button", { name: "전적 갱신" }).click();
+    await expect(page.getByText("갱신이 지연되고 있어요")).toBeVisible({ timeout: 15_000 });
+    const retried = renewalPost(page);
+    await page.getByRole("button", { name: "다시 시도" }).click();
+    await retried;
     await expect(page.getByText("갱신이 지연되고 있어요")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("button", { name: "다시 시도" })).toBeVisible();
   });
 
-  for (const width of [360, 390, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     test(`${width}px: 없음 화면 가로 넘침 0${width < 1024 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
       await open(page, url(TAGS.playerNew), width);
       await expect(page.getByRole("heading", { name: "플레이어 기록이 아직 없어요" })).toBeVisible();

@@ -137,7 +137,7 @@ test.describe("클럽 없음 화면과 갱신 전이", () => {
     await expect(page.getByRole("searchbox", { name: "클럽 태그" })).toHaveValue(TAGS.tagPlayerOnly);
   });
 
-  for (const width of [360, 390, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     test(`${width}px: 없음 화면 가로 넘침 0${width < 1024 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
       await open(page, url(TAGS.clubNew), width);
       await expect(page.getByRole("heading", { name: "클럽 기록이 아직 없어요" })).toBeVisible();
