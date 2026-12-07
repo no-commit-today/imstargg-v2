@@ -18,6 +18,7 @@ const ENTRIES = [
   "app/not-found.tsx",
   "app/error.tsx",
   "app/global-error.tsx",
+  "app/search/page.tsx",
 ];
 const ADS = "src/web/ads/";
 

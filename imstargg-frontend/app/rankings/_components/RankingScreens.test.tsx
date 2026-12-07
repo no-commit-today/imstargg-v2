@@ -1,0 +1,247 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { delay, http, HttpResponse } from "msw";
+import type { Brawler } from "@/domains/brawler/model";
+import {
+  toBrawlerRanking,
+  toClubRanking,
+  toPlayerRanking,
+  type BrawlerRanking,
+  type ClubRanking,
+  type PlayerRanking,
+} from "@/domains/ranking/model";
+import { server } from "../../../tests/setup/msw";
+import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
+import { BrawlerRankingScreen } from "./BrawlerRankingScreen";
+import { ClubRankingScreen } from "./ClubRankingScreen";
+import { PlayerRankingScreen } from "./PlayerRankingScreen";
+
+// 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY] 로 지은 것).
+const CHARS = "0289CGJLPQRUVY";
+const tagOf = (i: number) => `#${CHARS[i % 14]}${CHARS[Math.floor(i / 14) % 14]}PQ9L8`;
+const playerDto = (i: number, prefix = "여우") => ({
+  country: "global",
+  rank: i + 1,
+  player: { tag: tagOf(i), name: `${prefix}${i + 1}`, nameColor: null, iconId: 28000000, iconImageUrl: null, clubName: i === 2 ? "" : `모임${i + 1}` },
+  trophies: 90000 - i * 10,
+  rankChange: i === 0 ? null : i === 1 ? 2 : i === 3 ? -1 : 0,
+});
+const clubDto = (i: number) => ({
+  country: "global",
+  tag: tagOf(i),
+  name: `클럽${i + 1}`,
+  badgeId: 8000000,
+  badgeImageUrl: null,
+  trophies: 3000000 - i * 1000,
+  rank: i + 1,
+  memberCount: 30 - i,
+  rankChange: i === 0 ? 1 : null,
+});
+const players = (n: number, prefix?: string) => Array.from({ length: n }, (_, i) => playerDto(i, prefix));
+const toPlayers = (dtos: ReturnType<typeof playerDto>[]): PlayerRanking[] => dtos.map((d) => toPlayerRanking(d));
+
+const brawler = (id: number, name: string): Brawler => ({ id, name, rarity: "RARE", role: "DAMAGE_DEALER", portraitImageUrl: null, pinImageUrl: null });
+const BRAWLERS = [brawler(16000000, "쉘리"), brawler(16000001, "콜트"), brawler(16000002, "불")];
+
+const rowLinks = (table: HTMLElement) =>
+  within(table)
+    .getAllByRole("link")
+    .filter((a) => a.classList.contains("isg-table__link"));
+const rowNames = (table: HTMLElement) => rowLinks(table).map((a) => a.getAttribute("aria-label"));
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/rankings");
+});
+
+describe("PlayerRankingScreen", () => {
+  it("첫 렌더는 서버 값(글로벌): 표 이름 · 첫 20행 · 변동(신규 · 오름 · 내림 · 없음) · 클럽 없음, 다시 부르지 않는다", async () => {
+    let calls = 0;
+    server.use(
+      http.get("*/v1/ranking/players", () => {
+        calls += 1;
+        return HttpResponse.json({ content: [] });
+      }),
+    );
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    const table = screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    expect(rowNames(table)).toHaveLength(20);
+    expect(rowNames(table)[0]).toBe("여우1");
+    expect(rowLinks(table)[0]).toHaveAttribute("href", `/players/${encodeURIComponent(tagOf(0))}`);
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "변동", "플레이어", "트로피"]);
+
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("신규 진입")).toHaveClass("isg-sr");
+    expect(within(rows[1]).getByText("2계단 오름")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("1계단 내림")).toBeInTheDocument();
+    expect(within(rows[4]).getByText("변동 없음")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("모임1")).toHaveClass("isg-table__sub");
+    expect(within(rows[2]).getByText("클럽 없음")).toHaveClass("isg-table__sub");
+    expect(within(rows[0]).getByText("90,000")).toHaveClass("isg-table__strong");
+
+    // 랭킹 갱신 시각은 응답에 없어 그리지 않는다(데이터 공백 문서).
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
+    expect(table).not.toHaveAttribute("aria-busy");
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toBe(0);
+  });
+
+  it("[더 보기]는 20행씩 더 보이고(받아 둔 목록, 요청 없음) 새로 보인 첫 행으로 포커스를 옮긴다, 끝이면 사라진다", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    const table = screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    expect(rowNames(table)).toHaveLength(40);
+    expect(rowLinks(table)[20]).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    expect(rowNames(table)).toHaveLength(45);
+    expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
+  });
+
+  it("국가를 바꾸면 주소(shallow)에 country, 받는 동안 앞 표를 두고 aria-busy, 받은 뒤 그 국가의 표(보인 줄 수는 처음으로)", async () => {
+    const user = userEvent.setup();
+    const asked: (string | null)[] = [];
+    server.use(
+      http.get("*/v1/ranking/players", async ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get("country"));
+        await delay(150);
+        return HttpResponse.json({ content: players(25, "한국") });
+      }),
+    );
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+
+    await user.click(screen.getByRole("button", { name: /국가/ }));
+    await user.click(screen.getByRole("option", { name: "한국" }));
+    expect(window.location.search).toBe("?country=kr");
+    const busy = screen.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(rowNames(busy)[0]).toBe("여우1");
+
+    await waitFor(() => expect(screen.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).not.toHaveAttribute("aria-busy"));
+    const table = screen.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    expect(rowNames(table)).toHaveLength(20);
+    expect(rowNames(table)[0]).toBe("한국1");
+    expect(asked).toEqual(["kr"]);
+
+    // 글로벌로 되돌리면 주소에서 뺀다(기본값).
+    await user.click(screen.getByRole("button", { name: /국가/ }));
+    await user.click(screen.getByRole("option", { name: "글로벌" }));
+    expect(window.location.search).toBe("");
+    expect(rowNames(screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" }))[0]).toBe("여우1");
+  });
+
+  it("주소에 다른 국가가 있고 받기에 실패하면 표 자리는 오류 상태 + [다시 시도](누르면 다시 받는다)", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/rankings?country=jp");
+    let fail = true;
+    server.use(
+      http.get("*/v1/ranking/players", () =>
+        fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json({ content: players(3, "일본") }),
+      ),
+    );
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    expect(rowNames(await screen.findByRole("table", { name: "일본 플레이어 트로피 랭킹" }))).toEqual(["일본1", "일본2", "일본3"]);
+  });
+
+  it("받는 중(앞 표 없음)은 표 자리의 덩어리(aria-busy), 0건이면 기록 없음 상태", async () => {
+    window.history.replaceState(null, "", "/rankings?country=de");
+    server.use(
+      http.get("*/v1/ranking/players", async () => {
+        await delay(100);
+        return HttpResponse.json({ content: [] });
+      }),
+    );
+    const { container } = renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    expect(container.querySelector(".isg-card[aria-busy='true']")).not.toBeNull();
+    expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
+  });
+});
+
+describe("ClubRankingScreen", () => {
+  it("열은 순위 · 변동 · 클럽 · 트로피, 작은 줄은 태그 + '· 멤버 n/30', 행은 클럽 상세로", () => {
+    window.history.replaceState(null, "", "/rankings/clubs");
+    const rankings: ClubRanking[] = Array.from({ length: 3 }, (_, i) => toClubRanking(clubDto(i)));
+    renderWithProviders(<ClubRankingScreen rankings={rankings} />);
+    const table = screen.getByRole("table", { name: "글로벌 클럽 트로피 랭킹" });
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "변동", "클럽", "트로피"]);
+    expect(rowNames(table)).toEqual(["클럽1", "클럽2", "클럽3"]);
+    expect(rowLinks(table)[0]).toHaveAttribute("href", `/clubs/${encodeURIComponent(tagOf(0))}`);
+    const first = within(table).getAllByRole("row")[1];
+    expect(within(first).getByText(tagOf(0))).toHaveClass("isg-table__sub-text");
+    expect(within(first).getByText("· 멤버 30/30")).toHaveClass("isg-table__sub-num");
+    expect(within(first).getByText("3,000,000")).toHaveClass("isg-table__strong");
+    expect(within(first).getByText("1계단 오름")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
+  });
+});
+
+describe("BrawlerRankingScreen", () => {
+  const initial: BrawlerRanking[] = players(5).map((d) => toBrawlerRanking({ ...d, brawlerId: 16000000 }));
+
+  it("첫 렌더는 목록의 첫 브롤러 · 글로벌(서버 값), 셀렉트는 국가 → 브롤러 차례", async () => {
+    window.history.replaceState(null, "", "/rankings/brawlers");
+    let calls = 0;
+    server.use(
+      http.get("*/v1/ranking/brawlers/:id", () => {
+        calls += 1;
+        return HttpResponse.json({ content: [] });
+      }),
+    );
+    renderWithProviders(<BrawlerRankingScreen brawlers={BRAWLERS} rankings={initial} />);
+    const table = screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" });
+    expect(rowNames(table)).toHaveLength(5);
+    const selects = within(screen.getByRole("group", { name: "거르기" })).getAllByRole("button");
+    expect(selects.map((b) => b.textContent)).toEqual(["국가 글로벌", "브롤러 쉘리"]);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toBe(0);
+  });
+
+  it("브롤러를 바꾸면 주소에 brawler=id, 그 브롤러의 랭킹을 받는다. 첫 브롤러로 돌아오면 주소에서 뺀다", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/rankings/brawlers");
+    const asked: string[] = [];
+    server.use(
+      http.get("*/v1/ranking/brawlers/:id", ({ request, params }) => {
+        asked.push(`${params.id}:${new URL(request.url).searchParams.get("country")}`);
+        return HttpResponse.json({ content: players(2, "콜트장인").map((d) => ({ ...d, brawlerId: Number(params.id) })) });
+      }),
+    );
+    renderWithProviders(<BrawlerRankingScreen brawlers={BRAWLERS} rankings={initial} />);
+    await user.click(screen.getByRole("button", { name: /브롤러/ }));
+    await user.click(screen.getByRole("option", { name: "콜트" }));
+    expect(window.location.search).toBe("?brawler=16000001");
+    await waitFor(() => expect(rowNames(screen.getByRole("table", { name: "글로벌 콜트 트로피 랭킹" }))).toEqual(["콜트장인1", "콜트장인2"]));
+    expect(asked).toEqual(["16000001:global"]);
+
+    await user.click(screen.getByRole("button", { name: /브롤러/ }));
+    await user.click(screen.getByRole("option", { name: "쉘리" }));
+    expect(window.location.search).toBe("");
+    expect(rowNames(screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" }))).toHaveLength(5);
+  });
+
+  it("주소의 brawler · country 를 읽는다(브롤러 상세의 '전체 랭킹' 링크), 모르는 brawler 는 첫 브롤러", async () => {
+    window.history.replaceState(null, "", "/rankings/brawlers?brawler=16000002&country=kr");
+    const asked: string[] = [];
+    server.use(
+      http.get("*/v1/ranking/brawlers/:id", ({ request, params }) => {
+        asked.push(`${params.id}:${new URL(request.url).searchParams.get("country")}`);
+        return HttpResponse.json({ content: players(1, "불꽃").map((d) => ({ ...d, brawlerId: Number(params.id) })) });
+      }),
+    );
+    const view = renderWithProviders(<BrawlerRankingScreen brawlers={BRAWLERS} rankings={initial} />);
+    expect(rowNames(await screen.findByRole("table", { name: "한국 불 트로피 랭킹" }))).toEqual(["불꽃1"]);
+    expect(asked).toEqual(["16000002:kr"]);
+    view.unmount();
+
+    window.history.replaceState(null, "", "/rankings/brawlers?brawler=99");
+    renderWithProviders(<BrawlerRankingScreen brawlers={BRAWLERS} rankings={initial} />);
+    expect(rowNames(screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" }))).toHaveLength(5);
+  });
+});

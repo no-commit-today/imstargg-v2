@@ -24,14 +24,34 @@ export interface HeaderSearchFieldProps {
 }
 
 const MOBILE_QUERY = "(max-width: 1023.98px)";
-// 홈 보드는 데스크탑 · 모바일 문구가 다르지만 속성은 CSS 로 바꿀 수 없어 칸 모양을 따른다(결정 기록).
 const PLACEHOLDER: Record<HeaderSearchFieldVariant, string> = {
   header: "#태그 · 플레이어 · 클럽 · 브롤러 · 맵",
   home: "#태그 · 플레이어 · 클럽 · 브롤러 · 맵",
   page: "#태그 또는 이름",
 };
+/** 1024 미만 홈 칸의 안내 문구(보드 HomeMobile). 1024 이상은 데스크탑 문구(보드 Main). */
+const HOME_MOBILE_PLACEHOLDER = "#태그 또는 이름";
 
 const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+
+function subscribeMobile(onChange: () => void): () => void {
+  const media = window.matchMedia(MOBILE_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const subscribeNothing = () => () => {};
+
+/**
+ * 1024 미만인가(홈 칸의 안내 문구 하나만 바꾼다). 속성 글자는 CSS 로 바꿀 수 없어 마운트 뒤 matchMedia 를 따른다:
+ * 서버 · 수화 첫 렌더는 데스크탑 문구(정적 홈의 첫 HTML), 1024 미만이면 수화 직후 바뀐다. 마크업 모양은 바꾸지 않는다.
+ */
+function useNarrow(enabled: boolean): boolean {
+  return useSyncExternalStore(
+    enabled ? subscribeMobile : subscribeNothing,
+    () => enabled && isMobile(),
+    () => false,
+  );
+}
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -109,6 +129,7 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
   }
   const [floatOpen, setFloatOpen] = useState(false);
   const slot = usePageSlot();
+  const narrowHome = useNarrow(variant === "home");
 
   const query = value.trim();
   const page = variant === "page";
@@ -187,7 +208,7 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
         if (floats()) setFloatOpen(true);
       }}
       label="통합 검색"
-      placeholder={PLACEHOLDER[variant]}
+      placeholder={narrowHome ? HOME_MOBILE_PLACEHOLDER : PLACEHOLDER[variant]}
       // 홈도 칸의 Enter 는 SearchField 가 받는다(한글 조합을 끝내는 Enter 를 거른다). [검색] 버튼은 form 제출.
       onSubmit={submit}
       onHeader={variant !== "home"}

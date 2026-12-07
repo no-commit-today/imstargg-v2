@@ -62,6 +62,4 @@ export const queryKeys = {
     enemyResult: (p: Params) => [...queryKeys.statistics.all, "enemy-result", p] as const,
     itemOwnership: (p: Params) => [...queryKeys.statistics.all, "item-ownership", p] as const,
   },
-  // 옛 SearchableInput 용. 검색 기능 태스크가 이 입력을 바꿀 때 지운다.
-  liveSearch: (kind: string, query: string) => ["live-search", kind, query] as const,
 } as const;

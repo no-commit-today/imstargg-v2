@@ -59,8 +59,11 @@ function listGroup<T>(r: PromiseSettledResult<T[]>): GroupState<T> {
 
 const isOkEmpty = (g: GroupState<unknown>) => g.status === "ok" && g.items.length === 0;
 
-/** 이름이 꼭 맞는(앞뒤 공백 · 대소문자 무시) 플레이어를 맨 앞에, 나머지는 받은 순서 그대로. */
-function exactNameFirst(query: string) {
+/**
+ * 이름이 꼭 맞는(앞뒤 공백 · 대소문자 무시) 플레이어를 맨 앞에, 나머지는 받은 순서 그대로.
+ * 한 번 더 걸어도 같다(`/search` 의 더 보기 목록이 다시 받아 순서가 바뀌어도 같은 차례로 그린다).
+ */
+export function exactNameFirst(query: string) {
   const target = query.toLowerCase();
   return (players: Player[]) => {
     const exact = players.filter((p) => p.name.trim().toLowerCase() === target);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
@@ -147,6 +147,43 @@ describe("HeaderSearchField — 홈", () => {
     await user.type(field(), "러버{Enter}");
     expect(router.push).toHaveBeenLastCalledWith("/search?q=%EC%BD%9C%ED%8A%B8%EB%9F%AC%EB%B2%84");
     expect(router.push).toHaveBeenCalledTimes(2);
+  });
+
+  it("안내 문구는 1024 미만 '#태그 또는 이름'(보드 HomeMobile), 이상은 데스크탑 문구이고 폭이 바뀌면 따라간다", () => {
+    const media = mobile(true);
+    const { unmount } = renderWithRouter(<HeaderSearchField variant="home" />);
+    expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
+    unmount();
+
+    media.mockRestore();
+    let matches = false;
+    const listeners: (() => void)[] = [];
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          get matches() {
+            return matches;
+          },
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: (_type: string, l: () => void) => listeners.push(l),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    renderWithRouter(<HeaderSearchField variant="home" />);
+    expect(field()).toHaveAttribute("placeholder", "#태그 · 플레이어 · 클럽 · 브롤러 · 맵");
+    matches = true;
+    act(() => listeners.forEach((l) => l()));
+    expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
+  });
+
+  it("헤더 칸은 폭과 상관없이 데스크탑 문구다(1024 미만에서는 헤더 칸이 숨는다)", () => {
+    mobile(true);
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    expect(field()).toHaveAttribute("placeholder", "#태그 · 플레이어 · 클럽 · 브롤러 · 맵");
   });
 
   it("1024 미만에서 빈 칸 제출도 /search 로 간다", async () => {

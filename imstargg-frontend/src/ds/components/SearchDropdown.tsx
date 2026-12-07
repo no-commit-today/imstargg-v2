@@ -288,9 +288,11 @@ function Row({
   onSelect?: (item: SearchDropdownItem) => void;
 }) {
   const link = (
+    // 줄은 요청 때 그리는 플레이어 · 클럽 상세로 가는 것이 많아 미리 받지 않는다(목록 링크와 같은 결정).
     <Link
       className="isg-searchdrop__row"
       href={item.href}
+      prefetch={false}
       data-active={active ? "" : undefined}
       onClick={() => onSelect?.(item)}
     >

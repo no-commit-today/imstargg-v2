@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import type { NextRouter } from "next/router";
 import { DataTable, NameCell, TablePins, TableRow } from "./DataTable";
@@ -71,5 +71,25 @@ describe("TablePins — 미리 받기", () => {
     );
     await new Promise((r) => setTimeout(r, 200));
     expect(prefetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("NameCell · RowLink — 누름", () => {
+  it("onLinkClick 은 행 링크를 누를 때 부른다(통합 검색 결과의 최근 검색 더하기)", async () => {
+    const onLinkClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    render(
+      <DataTable aria-label="시험 표">
+        <tbody>
+          <TableRow>
+            <NameCell href="/brawlers/16000003" name="콜트" onLinkClick={onLinkClick} />
+            <td>55.8%</td>
+          </TableRow>
+        </tbody>
+      </DataTable>,
+    );
+    screen.getByRole("link", { name: "콜트" }).click();
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
+    screen.getByText("55.8%").click();
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
   });
 });
