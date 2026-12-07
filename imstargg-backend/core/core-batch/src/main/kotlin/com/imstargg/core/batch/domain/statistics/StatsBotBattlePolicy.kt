@@ -2,8 +2,8 @@ package com.imstargg.core.batch.domain.statistics
 
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.EnumCodeType
-import com.imstargg.core.enums.StatsEventModeType
 
 /**
  * 통계에서 뺄 매치메이킹 봇 전투의 판정 규칙. 집계기는 [isBotBattle]·[isBotLobby] 만 부르고, 감시 누적기는 단계 함수를 함께 쓴다.
@@ -141,7 +141,7 @@ object StatsBotBattlePolicy {
 
     private fun resultTeams(battle: StatsResultBattle): ResultTeams? {
         if (!isTrophyBattle(battle)) return null
-        StatsEventModeType.find(BattleEventModeResultType.RESULT, battle.teams.map { it.size }) ?: return null
+        CollectionEventModeType.find(BattleEventModeResultType.RESULT, battle.teams.map { it.size }) ?: return null
         if (!hasSingleCollectorSlot(battle)) return null
         return ResultTeams(
             collector = battle.playerTeams().single(),
@@ -151,13 +151,13 @@ object StatsBotBattlePolicy {
 
     private fun rankLobby(battle: StatsRankBattle): RankLobby? {
         if (!isTrophyBattle(battle)) return null
-        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return null
+        val type = CollectionEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return null
         val threshold =
             when (type) {
-                StatsEventModeType.SOLO_SHOWDOWN -> SOLO_SHOWDOWN_CLUSTER_THRESHOLD
-                StatsEventModeType.DUO_SHOWDOWN -> DUO_SHOWDOWN_CLUSTER_THRESHOLD
-                StatsEventModeType.TRIO_SHOWDOWN -> TRIO_SHOWDOWN_CLUSTER_THRESHOLD
-                StatsEventModeType.RESULT_3VS3 -> return null
+                CollectionEventModeType.SOLO_SHOWDOWN -> SOLO_SHOWDOWN_CLUSTER_THRESHOLD
+                CollectionEventModeType.DUO_SHOWDOWN -> DUO_SHOWDOWN_CLUSTER_THRESHOLD
+                CollectionEventModeType.TRIO_SHOWDOWN -> TRIO_SHOWDOWN_CLUSTER_THRESHOLD
+                CollectionEventModeType.RESULT_3VS3 -> return null
             }
         if (!hasSingleCollectorSlot(battle)) return null
         return RankLobby(opponentTeams = battle.enemyTeams(), threshold = threshold)

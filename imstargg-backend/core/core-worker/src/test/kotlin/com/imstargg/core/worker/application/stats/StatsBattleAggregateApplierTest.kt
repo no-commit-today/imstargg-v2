@@ -1,7 +1,7 @@
 package com.imstargg.core.worker.application.stats
 
 import com.imstargg.CoreWorkerContextTest
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.worker.domain.Battle
 import com.imstargg.core.worker.domain.BattleEvent
 import com.imstargg.core.worker.domain.BattleTeamPlayer
@@ -10,16 +10,16 @@ import com.imstargg.core.worker.domain.BattleTeamPlayerBrawler
 import com.imstargg.core.worker.domain.BattleTeamPlayerModeStat
 import com.imstargg.core.worker.domain.BattleTeamPlayerStats
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionEventModeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityModeStat
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerEntityStats
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsBattleTeamPlayerTable
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsEventModeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsBattleTeamPlayerJdbcRepository
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -46,8 +46,8 @@ class StatsBattleAggregateApplierTest(
     private val statsRankBattleRepository: StatsRankBattleJpaRepository,
     private val statsResultBattleRepository: StatsResultBattleJpaRepository,
     private val clock: Clock,
-    private val statsEventModeRepository: StatsEventModeJpaRepository,
-    private val statsEventModeSnapshot: StatsEventModeSnapshot,
+    private val collectionEventModeRepository: CollectionEventModeJpaRepository,
+    private val collectionEventModeSnapshot: CollectionEventModeSnapshot,
     private val jdbcTemplate: JdbcTemplate,
 ) : CoreWorkerContextTest() {
     @MockkSpyBean
@@ -55,13 +55,13 @@ class StatsBattleAggregateApplierTest(
 
     @BeforeEach
     fun setUp() {
-        statsEventModeRepository.saveAll(
-            listOf(0L, 2L, 3L, 5L, 17L, 20L, 22L, 45L, 48L).map { StatsEventModeEntity(it, StatsEventModeType.RESULT_3VS3) } +
-                StatsEventModeEntity(6L, StatsEventModeType.SOLO_SHOWDOWN) +
-                StatsEventModeEntity(9L, StatsEventModeType.DUO_SHOWDOWN) +
-                StatsEventModeEntity(38L, StatsEventModeType.TRIO_SHOWDOWN),
+        collectionEventModeRepository.saveAll(
+            listOf(0L, 2L, 3L, 5L, 17L, 20L, 22L, 45L, 48L).map { CollectionEventModeEntity(it, CollectionEventModeType.RESULT_3VS3) } +
+                CollectionEventModeEntity(6L, CollectionEventModeType.SOLO_SHOWDOWN) +
+                CollectionEventModeEntity(9L, CollectionEventModeType.DUO_SHOWDOWN) +
+                CollectionEventModeEntity(38L, CollectionEventModeType.TRIO_SHOWDOWN),
         )
-        statsEventModeSnapshot.reload()
+        collectionEventModeSnapshot.reload()
     }
 
     @AfterEach
@@ -205,8 +205,8 @@ class StatsBattleAggregateApplierTest(
         @Test
         fun `듀얼에 3대3 결과형 유형을 매겨도 펼친 전투는 저장하지 않는다`() {
             // given
-            statsEventModeRepository.save(StatsEventModeEntity(24L, StatsEventModeType.RESULT_3VS3))
-            statsEventModeSnapshot.reload()
+            collectionEventModeRepository.save(CollectionEventModeEntity(24L, CollectionEventModeType.RESULT_3VS3))
+            collectionEventModeSnapshot.reload()
 
             // when
             sut.apply(
@@ -440,8 +440,8 @@ class StatsBattleAggregateApplierTest(
         @Test
         fun `목록에서 지운 모드는 다시 읽은 뒤부터 저장하지 않는다`() {
             // given
-            statsEventModeRepository.delete(statsEventModeRepository.findByEventModeBrawlStarsId(20L)!!)
-            statsEventModeSnapshot.reload()
+            collectionEventModeRepository.delete(collectionEventModeRepository.findByEventModeBrawlStarsId(20L)!!)
+            collectionEventModeSnapshot.reload()
 
             // when
             sut.apply(listOf(createResultBattle("k20", recentBattleAt(), "#A", modeBrawlStarsId = 20L)))
@@ -453,8 +453,8 @@ class StatsBattleAggregateApplierTest(
         @Test
         fun `목록에 더한 모드는 다시 읽은 뒤부터 저장한다`() {
             // given
-            statsEventModeRepository.save(StatsEventModeEntity(25L, StatsEventModeType.RESULT_3VS3))
-            statsEventModeSnapshot.reload()
+            collectionEventModeRepository.save(CollectionEventModeEntity(25L, CollectionEventModeType.RESULT_3VS3))
+            collectionEventModeSnapshot.reload()
 
             // when
             sut.apply(listOf(createResultBattle("k25", recentBattleAt(), "#A", modeBrawlStarsId = 25L)))
@@ -466,7 +466,7 @@ class StatsBattleAggregateApplierTest(
         @Test
         fun `다시 읽기 전에는 이전 목록으로 판정한다`() {
             // given
-            statsEventModeRepository.save(StatsEventModeEntity(25L, StatsEventModeType.RESULT_3VS3))
+            collectionEventModeRepository.save(CollectionEventModeEntity(25L, CollectionEventModeType.RESULT_3VS3))
 
             // when
             sut.apply(listOf(createResultBattle("k25", recentBattleAt(), "#A", modeBrawlStarsId = 25L)))
@@ -478,8 +478,8 @@ class StatsBattleAggregateApplierTest(
         @Test
         fun `유형 구성과 다른 모드에 유형을 매기면 그 모드의 전투만 저장하지 않는다`() {
             // given
-            statsEventModeRepository.save(StatsEventModeEntity(31L, StatsEventModeType.RESULT_3VS3))
-            statsEventModeSnapshot.reload()
+            collectionEventModeRepository.save(CollectionEventModeEntity(31L, CollectionEventModeType.RESULT_3VS3))
+            collectionEventModeSnapshot.reload()
 
             // when
             sut.apply(
@@ -741,7 +741,8 @@ class StatsBattleAggregateApplierTest(
                 calls += "${firstArg<StatsBattleTeamPlayerTable>().name} 팀원 저장"
                 callOriginal()
             }
-            val applier = StatsBattleAggregateApplier(clock, rankRepository, resultRepository, teamPlayerRepository, statsEventModeSnapshot)
+            val applier =
+                StatsBattleAggregateApplier(clock, rankRepository, resultRepository, teamPlayerRepository, collectionEventModeSnapshot)
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
@@ -807,7 +808,7 @@ class StatsBattleAggregateApplierTest(
 
     @Nested
     inner class `apply 순위형 로비 키` {
-        private val startAt: Instant = StatsEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toInstant()
+        private val startAt: Instant = CollectionEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toInstant()
 
         private fun applierAt(now: Instant) =
             StatsBattleAggregateApplier(
@@ -815,7 +816,7 @@ class StatsBattleAggregateApplierTest(
                 statsRankBattleRepository,
                 statsResultBattleRepository,
                 teamPlayerRepository,
-                statsEventModeSnapshot,
+                collectionEventModeSnapshot,
             )
 
         private fun trioAt(

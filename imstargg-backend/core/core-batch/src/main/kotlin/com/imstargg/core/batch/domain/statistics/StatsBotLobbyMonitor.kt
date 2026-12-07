@@ -1,7 +1,7 @@
 package com.imstargg.core.batch.domain.statistics
 
 import com.imstargg.core.enums.BattleEventModeResultType
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 
 /**
  * 쇼다운 봇 로비 규칙이 맞게 돌고 있는지 지켜보는 누적기. 유형(솔로·듀오·트리오)별로 센다.
@@ -38,7 +38,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
     }
 
     private class ModeSpec(
-        val type: StatsEventModeType,
+        val type: CollectionEventModeType,
         val label: String,
         val flaggedWarnBelow: Double,
         val flaggedMinSample: Long,
@@ -48,7 +48,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
 
     override fun record(battle: StatsRankBattle) {
         if (!StatsBotBattlePolicy.appliesTo(battle)) return
-        val type = StatsEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return
+        val type = CollectionEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return
         val tally = tallies[type] ?: return
         val first = battle.battleRank == 1
         if (StatsBotBattlePolicy.isBotLobby(battle)) {
@@ -121,7 +121,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
                 // 걸린 전투 기준선 56.5 ~ 61.8%, 남은 전투 기준선 9.4 ~ 10.8%
                 // 로비 키가 되면 실행당 표본이 약 30% 준다(2026-11-29 설계 3.5)
                 ModeSpec(
-                    type = StatsEventModeType.SOLO_SHOWDOWN,
+                    type = CollectionEventModeType.SOLO_SHOWDOWN,
                     label = "솔로",
                     flaggedWarnBelow = 0.50,
                     flaggedMinSample = 1000,
@@ -130,7 +130,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
                 ),
                 // 걸린 전투 기준선 76.3 ~ 81.2%, 남은 전투 기준선 18.7 ~ 21.6%
                 ModeSpec(
-                    type = StatsEventModeType.DUO_SHOWDOWN,
+                    type = CollectionEventModeType.DUO_SHOWDOWN,
                     label = "듀오",
                     flaggedWarnBelow = 0.70,
                     flaggedMinSample = 500,
@@ -139,7 +139,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
                 ),
                 // 걸린 전투 기준선 76.0 ~ 85.8%, 남은 전투 기준선 23.5 ~ 28.0%
                 ModeSpec(
-                    type = StatsEventModeType.TRIO_SHOWDOWN,
+                    type = CollectionEventModeType.TRIO_SHOWDOWN,
                     label = "트리오",
                     flaggedWarnBelow = 0.70,
                     flaggedMinSample = 300,

@@ -23,7 +23,7 @@ import {
 import { getEventModes, createEventMode, uploadEventModeImage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import { STATS_EVENT_MODE_TYPE_LABELS, type BattleEventMode } from "@/lib/types";
+import { COLLECTION_EVENT_MODE_TYPE_LABELS, type BattleEventMode } from "@/lib/types";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -161,7 +161,7 @@ export default function EventModeListPage() {
               <TableCell>{m.brawlStarsName}</TableCell>
               <TableCell>{m.names.KOREAN || "-"}</TableCell>
               <TableCell>{m.names.ENGLISH || "-"}</TableCell>
-              <TableCell>{m.statsType ? STATS_EVENT_MODE_TYPE_LABELS[m.statsType] : "수집 안 함"}</TableCell>
+              <TableCell>{m.collectionType ? COLLECTION_EVENT_MODE_TYPE_LABELS[m.collectionType] : "수집 안 함"}</TableCell>
               <TableCell><ImageThumbnail url={m.iconImageUrl} alt={m.names.KOREAN || m.brawlStarsName} /></TableCell>
               <TableCell>
                 <Link href={`/event-modes/${m.brawlStarsId}/edit`}>

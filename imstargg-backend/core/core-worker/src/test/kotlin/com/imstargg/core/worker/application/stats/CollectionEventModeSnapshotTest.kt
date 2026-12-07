@@ -1,22 +1,22 @@
 package com.imstargg.core.worker.application.stats
 
-import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.brawlstars.collection.StatsEventModeEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
+import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionEventModeEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionEventModeJpaRepository
 import io.mockk.every
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
-class StatsEventModeSnapshotTest {
-    private val repository = mockk<StatsEventModeJpaRepository>()
-    private val sut = StatsEventModeSnapshot(repository)
+class CollectionEventModeSnapshotTest {
+    private val repository = mockk<CollectionEventModeJpaRepository>()
+    private val sut = CollectionEventModeSnapshot(repository)
 
     private val seeded =
         listOf(
-            StatsEventModeEntity(20L, StatsEventModeType.RESULT_3VS3),
-            StatsEventModeEntity(6L, StatsEventModeType.SOLO_SHOWDOWN),
+            CollectionEventModeEntity(20L, CollectionEventModeType.RESULT_3VS3),
+            CollectionEventModeEntity(6L, CollectionEventModeType.SOLO_SHOWDOWN),
         )
 
     @Test
@@ -28,8 +28,8 @@ class StatsEventModeSnapshotTest {
         sut.reload()
 
         // then
-        assertThat(sut.find(20L)).isEqualTo(StatsEventModeType.RESULT_3VS3)
-        assertThat(sut.find(6L)).isEqualTo(StatsEventModeType.SOLO_SHOWDOWN)
+        assertThat(sut.find(20L)).isEqualTo(CollectionEventModeType.RESULT_3VS3)
+        assertThat(sut.find(6L)).isEqualTo(CollectionEventModeType.SOLO_SHOWDOWN)
         assertThat(sut.find(25L)).isNull()
     }
 
@@ -41,7 +41,7 @@ class StatsEventModeSnapshotTest {
 
         // when & then
         assertThrows<RuntimeException> { sut.reload() }
-        assertThat(sut.find(20L)).isEqualTo(StatsEventModeType.RESULT_3VS3)
+        assertThat(sut.find(20L)).isEqualTo(CollectionEventModeType.RESULT_3VS3)
     }
 
     @Test

@@ -1,17 +1,17 @@
 package com.imstargg.core.domain.statistics
 
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 
 object StatsRate {
     /**
      * 3명 팀에서 X 의 짝 수. X 의 팀 하나는 X 기준 2인 줄 둘로 쌓인다.
-     * 결과형 수집 모드가 모두 2×3 이라는 전제([StatsEventModeType.RESULT_SLOTS_PER_GAME])에서 나온다.
+     * 결과형 수집 모드가 모두 2×3 이라는 전제([CollectionEventModeType.RESULT_SLOTS_PER_GAME])에서 나온다.
      */
     const val PAIRS_PER_BRAWLER = 2
 
     /**
      * 한 게임에서 X 가 만나는 적 수(상대 팀 3명). 카운터 테이블에서 X 의 게임 하나는 X 기준 행 3개로 쌓인다.
-     * 결과형 모드가 모두 2×3 이라는 전제([StatsEventModeType.RESULT_SLOTS_PER_GAME])에서 나온다.
+     * 결과형 모드가 모두 2×3 이라는 전제([CollectionEventModeType.RESULT_SLOTS_PER_GAME])에서 나온다.
      */
     const val ENEMY_SLOTS_PER_GAME = 3
 
@@ -25,7 +25,7 @@ object StatsRate {
 
     /**
      * 결과형 슬롯 합을 게임 수로 환산한다. `슬롯 합 ÷ 6` 이고 정수 나눗셈이라 나머지는 버린다.
-     * 6 은 [StatsEventModeType.RESULT_SLOTS_PER_GAME] 이다.
+     * 6 은 [CollectionEventModeType.RESULT_SLOTS_PER_GAME] 이다.
      *
      * ## 결정 이력
      * - 이전 `GameSlots.totalGameCount` 의 결정을 이어받는다.
@@ -38,7 +38,7 @@ object StatsRate {
      *
      * @param resultSlotSum 조회 범위 안 결과형 통계의 슬롯 합 (victory + defeat + draw)
      */
-    fun resultGameCount(resultSlotSum: Long): Long = resultSlotSum / StatsEventModeType.RESULT_SLOTS_PER_GAME
+    fun resultGameCount(resultSlotSum: Long): Long = resultSlotSum / CollectionEventModeType.RESULT_SLOTS_PER_GAME
 
     /**
      * X 기준 2인 줄 합을 X 의 팀 수로 환산한다. `줄 합 ÷ 2`([PAIRS_PER_BRAWLER]) 이고 정수 나눗셈이라 나머지는 버린다.

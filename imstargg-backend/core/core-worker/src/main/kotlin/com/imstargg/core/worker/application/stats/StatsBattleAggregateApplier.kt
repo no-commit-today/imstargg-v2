@@ -2,8 +2,8 @@ package com.imstargg.core.worker.application.stats
 
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.EnumCodeType
-import com.imstargg.core.enums.StatsEventModeType
 import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.core.worker.domain.Battle
 import com.imstargg.core.worker.domain.BattleTeamPlayerBannedBrawler
@@ -32,7 +32,7 @@ class StatsBattleAggregateApplier(
     private val statsRankBattleRepository: StatsRankBattleJpaRepository,
     private val statsResultBattleRepository: StatsResultBattleJpaRepository,
     private val statsBattleTeamPlayerRepository: StatsBattleTeamPlayerJdbcRepository,
-    private val statsEventModeSnapshot: StatsEventModeSnapshot,
+    private val collectionEventModeSnapshot: CollectionEventModeSnapshot,
 ) {
     @Transactional
     fun apply(battles: List<Battle>) {
@@ -81,7 +81,7 @@ class StatsBattleAggregateApplier(
      *
      * battlelog 는 하키(45)를 `brawlBall`, 아레나(48)를 `siege` 로 보내는 등 문자열을 믿을 수 없다.
      */
-    private fun findStatsEventModeType(battle: Battle): StatsEventModeType? {
+    private fun findCollectionEventModeType(battle: Battle): CollectionEventModeType? {
         if (battle.brawlersExpanded) return null
         val event = battle.event ?: return null
         if (event.brawlStarsId == null || event.modeBrawlStarsId == null || event.map == null) return null
@@ -101,30 +101,30 @@ class StatsBattleAggregateApplier(
             if (minTrophies < StatsTierRange.MIN_TROPHY) return null
         }
 
-        val type = statsEventModeSnapshot.find(event.modeBrawlStarsId) ?: return null
+        val type = collectionEventModeSnapshot.find(event.modeBrawlStarsId) ?: return null
         if (!type.matches(battle.teams.map { it.size })) return null
         return type
     }
 
     private fun canCreateRankBattle(battle: Battle): Boolean {
         if (battle.battleRank == null) return false
-        return findStatsEventModeType(battle)?.resultType == BattleEventModeResultType.RANK
+        return findCollectionEventModeType(battle)?.resultType == BattleEventModeResultType.RANK
     }
 
     private fun canCreateResultBattle(battle: Battle): Boolean {
         if (battle.result == null) return false
-        return findStatsEventModeType(battle)?.resultType == BattleEventModeResultType.RESULT
+        return findCollectionEventModeType(battle)?.resultType == BattleEventModeResultType.RESULT
     }
 
     /**
-     * 순위형 통계 전투의 키. 전투 날짜(KST)가 [StatsEventModeType.RANK_LOBBY_START_DATE] 이상이면
+     * 순위형 통계 전투의 키. 전투 날짜(KST)가 [CollectionEventModeType.RANK_LOBBY_START_DATE] 이상이면
      * 로비의 모든 팀 태그로 만든 키라서, 어느 팀의 수집자가 넘겨도 로비 하나가 한 줄이 된다.
      * 그 앞은 수집자 팀의 태그로 만든 기존 키(`Battle.battleKey`)를 쓴다.
      *
      * 전적의 키(`Battle.battleKey`)는 바꾸지 않는다. 그 키는 전적 저장의 새 전투 판별에도 쓰인다.
      */
     private fun rankBattleKey(battle: Battle): String =
-        if (battle.battleAt.toKoreaLocalDate() >= StatsEventModeType.RANK_LOBBY_START_DATE) {
+        if (battle.battleAt.toKoreaLocalDate() >= CollectionEventModeType.RANK_LOBBY_START_DATE) {
             BattleKeyEmbedded.create(battle.battleAt, battle.teams.flatten().map { it.brawlStarsTag }).value
         } else {
             battle.battleKey

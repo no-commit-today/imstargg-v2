@@ -1,7 +1,7 @@
 package com.imstargg.core.worker.application.stats
 
-import com.imstargg.core.enums.StatsEventModeType
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsEventModeJpaRepository
+import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionEventModeJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
@@ -12,17 +12,17 @@ private val log = KotlinLogging.logger {}
  * 통계로 수집할 모드(`stats_event_mode`)를 메모리에 들고 있는 스냅샷.
  *
  * - 기동할 때 한 번 읽는다. 읽기에 실패하면 기동이 실패한다.
- * - 이후 [StatsEventModeReloadScheduler][com.imstargg.core.worker.schedule.StatsEventModeReloadScheduler] 가
+ * - 이후 [CollectionEventModeReloadScheduler][com.imstargg.core.worker.schedule.CollectionEventModeReloadScheduler] 가
  *   주기적으로 다시 읽는다. 관리자가 바꾼 모드는 최대 한 주기 뒤에 반영된다.
  * - 다시 읽기에 실패하면 예외를 던지고 이전 목록을 그대로 쓴다.
  * - 목록이 비면 아무 전투도 수집하지 않으므로 WARN 을 남긴다.
  */
 @Component
-class StatsEventModeSnapshot(
-    private val statsEventModeJpaRepository: StatsEventModeJpaRepository,
+class CollectionEventModeSnapshot(
+    private val collectionEventModeJpaRepository: CollectionEventModeJpaRepository,
 ) {
     @Volatile
-    private var typesByModeId: Map<Long, StatsEventModeType> = emptyMap()
+    private var typesByModeId: Map<Long, CollectionEventModeType> = emptyMap()
 
     @Volatile
     private var loaded = false
@@ -32,11 +32,11 @@ class StatsEventModeSnapshot(
         reload()
     }
 
-    fun find(eventModeBrawlStarsId: Long): StatsEventModeType? = typesByModeId[eventModeBrawlStarsId]
+    fun find(eventModeBrawlStarsId: Long): CollectionEventModeType? = typesByModeId[eventModeBrawlStarsId]
 
     fun reload() {
         val next =
-            statsEventModeJpaRepository
+            collectionEventModeJpaRepository
                 .findAll()
                 .associate { it.eventModeBrawlStarsId to it.type }
         val previous = typesByModeId

@@ -1,6 +1,6 @@
 package com.imstargg.infrastructure.db.core.brawlstars.collection
 
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.infrastructure.db.core.BaseTimeEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -26,10 +26,10 @@ import jakarta.persistence.Table
         ),
     ],
 )
-class StatsEventModeEntity(
+class CollectionEventModeEntity(
     @Column(name = "event_mode_brawlstars_id", updatable = false, nullable = false)
     val eventModeBrawlStarsId: Long,
-    type: StatsEventModeType,
+    type: CollectionEventModeType,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,10 +38,10 @@ class StatsEventModeEntity(
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", length = 25, nullable = false)
-    var type: StatsEventModeType = type
+    var type: CollectionEventModeType = type
         protected set
 
-    fun updateType(type: StatsEventModeType) {
+    fun updateType(type: CollectionEventModeType) {
         this.type = type
     }
 }

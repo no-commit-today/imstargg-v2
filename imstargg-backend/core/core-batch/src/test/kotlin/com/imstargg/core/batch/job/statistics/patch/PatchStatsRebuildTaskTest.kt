@@ -13,7 +13,7 @@ import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
 import com.imstargg.core.enums.BattleResult
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
@@ -759,7 +759,7 @@ class PatchStatsRebuildTaskTest(
     ): StatsRankBattle {
         val battle =
             showdown(
-                modeType = StatsEventModeType.SOLO_SHOWDOWN,
+                modeType = CollectionEventModeType.SOLO_SHOWDOWN,
                 teamTrophies = listOf(listOf(trophies)) + List(9) { listOf(2100) },
                 battleRank = battleRank,
                 battleKey = "k${++battleKeySeq}",

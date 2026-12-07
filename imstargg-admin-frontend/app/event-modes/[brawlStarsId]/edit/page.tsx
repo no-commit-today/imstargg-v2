@@ -17,13 +17,13 @@ import {
 import {
   getEventModes,
   updateEventModeMessages,
-  updateEventModeStatsType,
+  updateEventModeCollectionType,
   uploadEventModeImage,
 } from "@/lib/api";
 import {
-  STATS_EVENT_MODE_TYPE_LABELS,
+  COLLECTION_EVENT_MODE_TYPE_LABELS,
   type BattleEventMode,
-  type StatsEventModeType,
+  type CollectionEventModeType,
 } from "@/lib/types";
 import { toast } from "sonner";
 import { ImageUploadField } from "@/components/image-upload-field";
@@ -33,7 +33,7 @@ const NONE = "NONE";
 
 const STATS_TYPE_ITEMS: Record<string, string> = {
   [NONE]: "수집 안 함",
-  ...STATS_EVENT_MODE_TYPE_LABELS,
+  ...COLLECTION_EVENT_MODE_TYPE_LABELS,
 };
 
 export default function EventModeEditPage() {
@@ -42,7 +42,7 @@ export default function EventModeEditPage() {
   const [eventMode, setEventMode] = useState<BattleEventMode | null>(null);
   const [ko, setKo] = useState("");
   const [en, setEn] = useState("");
-  const [statsType, setStatsType] = useState<string>(NONE);
+  const [collectionType, setCollectionType] = useState<string>(NONE);
 
   const loadEventMode = useCallback(() => {
     getEventModes().then((modes) => {
@@ -51,7 +51,7 @@ export default function EventModeEditPage() {
         setEventMode(found);
         setKo(found.names.KOREAN || "");
         setEn(found.names.ENGLISH || "");
-        setStatsType(found.statsType ?? NONE);
+        setCollectionType(found.collectionType ?? NONE);
       }
     });
   }, [brawlStarsId]);
@@ -70,11 +70,11 @@ export default function EventModeEditPage() {
     }
   };
 
-  const handleSaveStatsType = async () => {
+  const handleSaveCollectionType = async () => {
     try {
-      await updateEventModeStatsType(
+      await updateEventModeCollectionType(
         brawlStarsId,
-        statsType === NONE ? null : (statsType as StatsEventModeType),
+        collectionType === NONE ? null : (collectionType as CollectionEventModeType),
       );
       toast.success(
         "통계 수집 유형이 저장되었습니다. 수집 서버에는 최대 5분 뒤 반영되고, 켠 모드의 통계는 다음 날 배치 뒤부터 보입니다.",
@@ -137,9 +137,9 @@ export default function EventModeEditPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <Select
-              value={statsType}
+              value={collectionType}
               items={STATS_TYPE_ITEMS}
-              onValueChange={(v) => setStatsType(v ?? NONE)}
+              onValueChange={(v) => setCollectionType(v ?? NONE)}
             >
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -148,7 +148,7 @@ export default function EventModeEditPage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={handleSaveStatsType}>저장</Button>
+            <Button onClick={handleSaveCollectionType}>저장</Button>
           </CardContent>
         </Card>
       </div>

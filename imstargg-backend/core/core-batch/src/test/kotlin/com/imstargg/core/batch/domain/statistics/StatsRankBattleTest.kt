@@ -1,11 +1,11 @@
 package com.imstargg.core.batch.domain.statistics
 
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class StatsRankBattleTest {
-    private val teams = showdown(StatsEventModeType.SOLO_SHOWDOWN, List(10) { listOf(2100) }).teams
+    private val teams = showdown(CollectionEventModeType.SOLO_SHOWDOWN, List(10) { listOf(2100) }).teams
 
     @Test
     fun `수집자 팀의 순번 + 1 이 순위와 같으면 true 다`() {

@@ -6,10 +6,10 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.tuple
 import org.junit.jupiter.api.Test
 
-class StatsEventModeTypeTest {
+class CollectionEventModeTypeTest {
     @Test
     fun `유형과 구성은 넷으로 고정한다`() {
-        assertThat(StatsEventModeType.entries)
+        assertThat(CollectionEventModeType.entries)
             .extracting("resultType", "teamCount", "teamSize")
             .containsExactly(
                 tuple(RESULT, 2, 3),
@@ -21,16 +21,16 @@ class StatsEventModeTypeTest {
 
     @Test
     fun `결과형 유형의 1게임당 슬롯 수는 RESULT_SLOTS_PER_GAME 과 같다`() {
-        assertThat(StatsEventModeType.entries.filter { it.resultType == RESULT })
-            .allSatisfy { assertThat(it.teamCount * it.teamSize).isEqualTo(StatsEventModeType.RESULT_SLOTS_PER_GAME) }
+        assertThat(CollectionEventModeType.entries.filter { it.resultType == RESULT })
+            .allSatisfy { assertThat(it.teamCount * it.teamSize).isEqualTo(CollectionEventModeType.RESULT_SLOTS_PER_GAME) }
     }
 
     @Test
     fun `팀 구성으로 유형을 찾는다`() {
-        assertThat(StatsEventModeType.find(RESULT, listOf(3, 3))).isEqualTo(StatsEventModeType.RESULT_3VS3)
-        assertThat(StatsEventModeType.find(RANK, List(10) { 1 })).isEqualTo(StatsEventModeType.SOLO_SHOWDOWN)
-        assertThat(StatsEventModeType.find(RANK, List(5) { 2 })).isEqualTo(StatsEventModeType.DUO_SHOWDOWN)
-        assertThat(StatsEventModeType.find(RANK, List(4) { 3 })).isEqualTo(StatsEventModeType.TRIO_SHOWDOWN)
+        assertThat(CollectionEventModeType.find(RESULT, listOf(3, 3))).isEqualTo(CollectionEventModeType.RESULT_3VS3)
+        assertThat(CollectionEventModeType.find(RANK, List(10) { 1 })).isEqualTo(CollectionEventModeType.SOLO_SHOWDOWN)
+        assertThat(CollectionEventModeType.find(RANK, List(5) { 2 })).isEqualTo(CollectionEventModeType.DUO_SHOWDOWN)
+        assertThat(CollectionEventModeType.find(RANK, List(4) { 3 })).isEqualTo(CollectionEventModeType.TRIO_SHOWDOWN)
     }
 
     @Test
@@ -46,7 +46,7 @@ class StatsEventModeTypeTest {
             RANK to listOf(3, 3),
             RANK to List(9) { 1 },
         ).forEach { (resultType, teamSizes) ->
-            assertThat(StatsEventModeType.find(resultType, teamSizes)).describedAs("$resultType $teamSizes").isNull()
+            assertThat(CollectionEventModeType.find(resultType, teamSizes)).describedAs("$resultType $teamSizes").isNull()
         }
     }
 }

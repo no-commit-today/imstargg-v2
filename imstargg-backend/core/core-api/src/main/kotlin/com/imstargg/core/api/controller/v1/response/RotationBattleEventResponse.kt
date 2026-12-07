@@ -1,7 +1,7 @@
 package com.imstargg.core.api.controller.v1.response
 
 import com.imstargg.core.domain.brawlstars.event.RotationBattleEvent
-import com.imstargg.core.domain.statistics.StatsEventModeTypes
+import com.imstargg.core.domain.statistics.CollectionEventModeTypes
 import java.time.Instant
 
 data class RotationBattleEventResponse(
@@ -12,9 +12,9 @@ data class RotationBattleEventResponse(
     companion object {
         fun of(
             rotationBattleEvent: RotationBattleEvent,
-            statsEventModeTypes: StatsEventModeTypes,
+            collectionEventModeTypes: CollectionEventModeTypes,
         ) = RotationBattleEventResponse(
-            event = BattleEventResponse.of(rotationBattleEvent.event, statsEventModeTypes),
+            event = BattleEventResponse.of(rotationBattleEvent.event, collectionEventModeTypes),
             startTime = rotationBattleEvent.startTime,
             endTime = rotationBattleEvent.endTime,
         )

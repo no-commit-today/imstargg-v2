@@ -2,7 +2,7 @@ package com.imstargg.core.batch.domain.statistics
 
 import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -109,11 +109,19 @@ class StatsBotBattlePolicyTest {
 
     @Nested
     inner class Showdown {
-        private fun solo(vararg others: Int) = showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + others.map { listOf(it) })
+        private fun solo(vararg others: Int) =
+            showdown(
+                CollectionEventModeType.SOLO_SHOWDOWN,
+                listOf(listOf(1500)) + others.map { listOf(it) },
+            )
 
-        private fun duo(vararg others: List<Int>) = showdown(StatsEventModeType.DUO_SHOWDOWN, listOf(listOf(1500, 1500)) + others)
+        private fun duo(vararg others: List<Int>) = showdown(CollectionEventModeType.DUO_SHOWDOWN, listOf(listOf(1500, 1500)) + others)
 
-        private fun trio(vararg others: List<Int>) = showdown(StatsEventModeType.TRIO_SHOWDOWN, listOf(listOf(1500, 1500, 1500)) + others)
+        private fun trio(vararg others: List<Int>) =
+            showdown(
+                CollectionEventModeType.TRIO_SHOWDOWN,
+                listOf(listOf(1500, 1500, 1500)) + others,
+            )
 
         private val clustered = arrayOf(listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610))
 
@@ -123,7 +131,7 @@ class StatsBotBattlePolicyTest {
         fun `순위형 유형은 모두 판정 범위에 들고 상대 전원이 한 창에 몰리면 봇 로비다`() {
             // 새 순위형 유형을 쇼다운 임계값 when 에 넣지 않으면 그 유형의 봇 로비가 조용히 집계에 남는다
             val lobbies =
-                StatsEventModeType.entries
+                CollectionEventModeType.entries
                     .filter { it.resultType == BattleEventModeResultType.RANK }
                     .associateWith { type -> showdown(type, List(type.teamCount) { List(type.teamSize) { 1000 } }) }
 
@@ -183,7 +191,7 @@ class StatsBotBattlePolicyTest {
         fun `수집자 팀은 세지 않는다`() {
             val lobby =
                 showdown(
-                    StatsEventModeType.DUO_SHOWDOWN,
+                    CollectionEventModeType.DUO_SHOWDOWN,
                     listOf(listOf(1000, 1010), listOf(1020, 1030), listOf(1300, 1310), listOf(1600, 1610), listOf(1900, 1910)),
                 )
             assertThat(P.isBotLobby(lobby)).isFalse()
@@ -191,17 +199,17 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `트로피전 쇼다운의 정해진 팀 구성이 아니면 false 다`() {
-            val notRanked = showdown(StatsEventModeType.DUO_SHOWDOWN, listOf(listOf(1500, 1500)) + clustered, type = "soloRanked")
+            val notRanked = showdown(CollectionEventModeType.DUO_SHOWDOWN, listOf(listOf(1500, 1500)) + clustered, type = "soloRanked")
             val twentySolos = statsRankBattle(teams = (1..20).map { listOf(collectionPlayer(it)) }, eventModeBrawlStarsId = 75)
             val tenDuos =
                 statsRankBattle(
                     teams = (0 until 10).map { t -> listOf(collectionPlayer(2 * t + 1), collectionPlayer(2 * t + 2)) },
                     eventModeBrawlStarsId = 86,
                 )
-            val nineSolos = showdown(StatsEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + (0..7).map { listOf(1000 + it) })
+            val nineSolos = showdown(CollectionEventModeType.SOLO_SHOWDOWN, listOf(listOf(1500)) + (0..7).map { listOf(1000 + it) })
             val shortTeam =
                 showdown(
-                    StatsEventModeType.DUO_SHOWDOWN,
+                    CollectionEventModeType.DUO_SHOWDOWN,
                     listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600)),
                 )
             listOf(notRanked, twentySolos, tenDuos, nineSolos, shortTeam).forEach {
@@ -254,7 +262,7 @@ class StatsBotBattlePolicyTest {
             names: Map<Int, String>,
             type: String = BattleType.RANKED.code,
         ) = showdown(
-            StatsEventModeType.SOLO_SHOWDOWN,
+            CollectionEventModeType.SOLO_SHOWDOWN,
             listOf(listOf(1500)) + (0 until 9).map { listOf(1500 + it * 100) },
             type = type,
             playerNames = names,
@@ -280,7 +288,7 @@ class StatsBotBattlePolicyTest {
         fun `수집자의 팀원이 Brawler 면 true 다`() {
             val duo =
                 showdown(
-                    StatsEventModeType.DUO_SHOWDOWN,
+                    CollectionEventModeType.DUO_SHOWDOWN,
                     listOf(listOf(1500, 1500)) + (0 until 4).map { listOf(1600 + it * 100, 1610 + it * 100) },
                     playerNames = mapOf(2 to "Brawler"),
                 )

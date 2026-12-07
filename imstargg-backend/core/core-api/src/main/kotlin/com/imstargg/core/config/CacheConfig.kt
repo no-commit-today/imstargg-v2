@@ -28,7 +28,7 @@ class CacheConfig : CachingConfigurer {
         CaffeineCacheManager(
             CacheNames.BRAWLER,
             CacheNames.BATTLE_EVENT,
-            CacheNames.STATS_EVENT_MODE,
+            CacheNames.COLLECTION_EVENT_MODE,
             CacheNames.BRAWLSTARS_IMAGE,
             CacheNames.BRAWLER_INFO,
         ).apply {

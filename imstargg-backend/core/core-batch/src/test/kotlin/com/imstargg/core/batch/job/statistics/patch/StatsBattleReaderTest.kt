@@ -7,7 +7,7 @@ import com.imstargg.core.batch.domain.statistics.patch.PatchDateRange
 import com.imstargg.core.batch.domain.statistics.showdown
 import com.imstargg.core.batch.domain.statistics.threeVsThree
 import com.imstargg.core.batch.job.statistics.StatsBattleAssembler
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.StatsResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -321,7 +321,7 @@ class StatsBattleReaderTest(
     ): StatsRankBattle =
         support.saveRankBattle(
             showdown(
-                modeType = StatsEventModeType.SOLO_SHOWDOWN,
+                modeType = CollectionEventModeType.SOLO_SHOWDOWN,
                 teamTrophies = listOf(listOf(1000), listOf(1000)),
                 battleKey = key,
                 battleAt = noonOf(date),

@@ -8,7 +8,7 @@ import com.imstargg.client.brawlstars.response.BattleResultPlayerResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
 import com.imstargg.client.brawlstars.response.BattleResultResponse
 import com.imstargg.client.brawlstars.response.EventResponse
-import com.imstargg.core.enums.StatsEventModeType
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
 import com.imstargg.support.datetime.KOREA_ZONE
 import org.assertj.core.api.Assertions.assertThat
@@ -736,7 +736,7 @@ class BattleBuilderTest {
     @Test
     fun `rank 응답은 시작일 이후에도 자기 팀 태그만으로 키를 생성한다`() {
         // given
-        val startBattleTime = StatsEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toOffsetDateTime()
+        val startBattleTime = CollectionEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toOffsetDateTime()
         val collectedPlayerTag = "#A"
         val battleResponse =
             BattleResponse(

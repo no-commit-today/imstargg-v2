@@ -32,7 +32,7 @@ import java.time.LocalDate
  * @property teamCount 한 게임의 팀 수
  * @property teamSize 팀당 플레이어 수
  */
-enum class StatsEventModeType(
+enum class CollectionEventModeType(
     val resultType: BattleEventModeResultType,
     val teamCount: Int,
     val teamSize: Int,
@@ -60,7 +60,7 @@ enum class StatsEventModeType(
 
         /**
          * 결과형 1게임당 슬롯 수.
-         * 결과형 유형이 모두 2×3 이라는 전제에서 나온다(StatsEventModeTypeTest 가 고정).
+         * 결과형 유형이 모두 2×3 이라는 전제에서 나온다(CollectionEventModeTypeTest 가 고정).
          */
         const val RESULT_SLOTS_PER_GAME = 6
 
@@ -68,6 +68,6 @@ enum class StatsEventModeType(
         fun find(
             resultType: BattleEventModeResultType,
             teamSizes: List<Int>,
-        ): StatsEventModeType? = entries.find { it.resultType == resultType && it.matches(teamSizes) }
+        ): CollectionEventModeType? = entries.find { it.resultType == resultType && it.matches(teamSizes) }
     }
 }
