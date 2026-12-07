@@ -1,0 +1,76 @@
+package com.imstargg.architecture
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+class SourceRulesTest {
+    @Test
+    fun `예제의 위반은 정확히 열다섯 건이다`() {
+        assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_SOURCE_RULE_VIOLATIONS)
+    }
+
+    @Test
+    fun `허용된 파일은 위반이 아니다`() {
+        val sourceFileNames = violations.map { it.source.substringAfterLast('/') }
+
+        assertThat(sourceFileNames).doesNotContainAnyElementsOf(
+            listOf(
+                "ExWebConfig.kt",
+                "ExPureTier.kt",
+                "ExWorkerCacheWriter.kt",
+                "ExWorkerDbUser.kt",
+                "ExWorkerApiCaller.kt",
+                "ExCollectTask.kt",
+                "ExPage.kt",
+                "ExBrawlerReader.kt",
+                "ExOperationDataReader.kt",
+            ),
+        )
+    }
+
+    @Test
+    fun `domain 의 허용 접두어`() {
+        val notAllowed =
+            listOf(
+                "kotlinx.coroutines.flow.Flow",
+                "javax.annotation.Nullable",
+                "$BASE.worker.brawlstars.domain.ExBrawler",
+            )
+        val allowed =
+            listOf(
+                "kotlin.collections.List",
+                "java.time.Instant",
+                "$BASE.core.enums.ExMode",
+                "$BASE.api.brawlstars.domain.ExBrawler",
+            )
+
+        notAllowed.forEach {
+            assertThat(importRulesOf(BASE, "$BASE.api.statistics.domain", it)).describedAs(it).containsExactly(SourceRule.DOMAIN_PURITY)
+        }
+        allowed.forEach {
+            assertThat(importRulesOf(BASE, "$BASE.api.statistics.domain", it)).describedAs(it).isEmpty()
+        }
+    }
+
+    @Test
+    fun `앱 이름 다음 자리`() {
+        listOf("$BASE.api.brawlstars.domain", "$BASE.api.support", "$BASE.api.config.sub", "$BASE.core.enums").forEach {
+            assertThat(appNextSegmentOf(BASE, it)).describedAs(it).isNull()
+        }
+        assertThat(appNextSegmentOf(BASE, "$BASE.api")).isEqualTo("$BASE.api")
+        assertThat(appNextSegmentOf(BASE, "$BASE.api.misc.sub")).isEqualTo("$BASE.api.misc")
+    }
+
+    @Test
+    fun `도메인이 아닌 인프라 패키지는 데이터의 주인 검사 밖이다`() {
+        assertThat(importRulesOf(BASE, "$BASE.api.operation.implement", "$BASE.infrastructure.db.core.config.ExDbConfig")).isEmpty()
+    }
+
+    companion object {
+        private const val BASE = EXAMPLE_BASE_PACKAGE
+
+        private val violations by lazy {
+            sourceRuleViolations(BASE, listOf("/architecture-test/src/main/kotlin/"))
+        }
+    }
+}

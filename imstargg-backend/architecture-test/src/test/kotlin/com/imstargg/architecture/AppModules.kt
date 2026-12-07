@@ -12,6 +12,9 @@ import java.util.stream.Stream
 
 val APPS = listOf("api", "admin", "worker", "batch")
 
+/** 도메인 넷. 앱 바로 아래 패키지 가운데 이 이름만 도메인이다([ALLOWED_RELATIONS] 의 키와 같은 집합) */
+val DOMAINS: List<String> = listOf("brawlstars", "renewal", "statistics", "operation")
+
 /** 앱 바로 아래 패키지 가운데 도메인이 아닌 것 */
 val NON_DOMAIN_PACKAGES = setOf("support", "config")
 
@@ -34,7 +37,7 @@ class ReadApps(
 /**
  * [APPS] 를 앱마다 [appModules] 로 읽는다. 패키지에 클래스가 없는 앱만 건너뛰고, 읽은 앱이 없으면 실패한다.
  *
- * 예제에는 `api`·`worker` 만 있다. 건너뛴 앱은 [ReadApps.skipped] 와 실패 메시지에 남는다.
+ * 예제에는 `api`·`worker`·`batch` 만 있다. 건너뛴 앱은 [ReadApps.skipped] 와 실패 메시지에 남는다.
  */
 fun readApps(basePackage: String): ReadApps {
     val modules = linkedMapOf<String, ApplicationModules>()

@@ -7,8 +7,8 @@ class CrossDomainRulesTest {
     @Test
     fun `예제의 위반은 정확히 열두 건이다`() {
         val apps = readApps(BASE_PACKAGE)
-        assertThat(apps.modules.keys).containsExactlyInAnyOrder("api", "worker")
-        assertThat(apps.skipped).containsExactlyInAnyOrder("admin", "batch")
+        assertThat(apps.modules.keys).containsExactlyInAnyOrder("api", "worker", "batch")
+        assertThat(apps.skipped).containsExactly("admin")
 
         assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_EXAMPLE_VIOLATIONS)
     }

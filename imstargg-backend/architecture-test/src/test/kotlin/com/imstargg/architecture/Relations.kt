@@ -9,6 +9,7 @@ enum class Access { SYNC_CALL, DATA_READ }
  */
 val ALLOWED_RELATIONS: Map<String, Map<String, Set<Access>>> =
     mapOf(
+        "brawlstars" to emptyMap(),
         "renewal" to
             mapOf(
                 "brawlstars" to setOf(Access.SYNC_CALL, Access.DATA_READ),
@@ -17,6 +18,17 @@ val ALLOWED_RELATIONS: Map<String, Map<String, Set<Access>>> =
         "statistics" to mapOf("brawlstars" to setOf(Access.SYNC_CALL, Access.DATA_READ)),
         "operation" to mapOf("brawlstars" to setOf(Access.DATA_READ)),
     )
+
+/**
+ * 코드에 있는 (앱, 도메인 모듈) 가운데 [ALLOWED_RELATIONS] 의 키에 없는 것(스펙 §8.1). 도메인마다 허용 관계가 선언돼 있어야 한다.
+ * 모듈은 [readApps] 가 읽은 앱 바로 아래 패키지(`support`·`config` 제외)다.
+ */
+fun undeclaredDomains(basePackage: String): Set<Pair<String, String>> =
+    readApps(basePackage)
+        .modules
+        .flatMap { (app, modules) -> modules.stream().map { app to it.identifier.toString() }.toList() }
+        .filter { (_, domain) -> domain !in ALLOWED_RELATIONS.keys }
+        .toSet()
 
 /** 관계 표에 있는 방향이면 그 방식, 없는 방향이면 `null` */
 fun allowedAccess(

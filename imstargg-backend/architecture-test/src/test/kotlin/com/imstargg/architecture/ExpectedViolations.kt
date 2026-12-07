@@ -68,3 +68,27 @@ val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
             "api.brawlstars.implement.ExBrawlerHolder.Inner",
         ),
     )
+
+/** 예제 코드가 import 자리 검사에 일으키는 위반 열다섯 건. 표 순서(규칙의 선언 차례)다. */
+val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
+    listOf(
+        violation("APP_NEXT_SEGMENT", "batch/misc/ExBatchMisc.kt", "batch.misc"),
+        violation("APP_NEXT_SEGMENT", "batch/ExBatchRoot.kt", "batch"),
+        violation("SUPPORT_TO_DOMAIN", "api/support/ExSupportPeek.kt", "api.brawlstars.domain.ExBrawler"),
+        violation("TO_CONFIG", "api/support/ExSupportPeek.kt", "api.config.ExConfig"),
+        violation("TO_CONFIG", "api/brawlstars/implement/ExConfigUser.kt", "api.config.ExConfig"),
+        violation("DOMAIN_PURITY", "api/statistics/domain/ExImpureTier.kt", "infrastructure.db.core.brawlstars.ExBrawlerEntity"),
+        violation("DOMAIN_PURITY", "api/statistics/domain/ExImpureTier.kt", "api.support.ExPage"),
+        violation("JPA_LAYER", "api/brawlstars/application/ExBrawlerEntityPeek.kt", "infrastructure.db.core.brawlstars.ExBrawlerEntity"),
+        Violation("JPA_LAYER", "com/imstargg/archexample/api/config/ExJpaConfig.kt", "jakarta.persistence.EntityManager"),
+        violation(
+            "JPA_LAYER",
+            "worker/brawlstars/application/ExWorkerCacheUser.kt",
+            "infrastructure.redis.core.brawlstars.ExBrawlerCacheRepository",
+        ),
+        violation("OFFICIAL_API", "api/operation/implement/ExGameReader.kt", "client.brawlstars.ExBrawlStarsClient"),
+        violation("OFFICIAL_API", "worker/brawlstars/application/ExWorkerRefreshService.kt", "client.brawlstars.ExBrawlStarsClient"),
+        violation("OFFICIAL_API", "batch/operation/implement/ExDetectTask.kt", "client.brawlstars.ExBrawlStarsClient"),
+        violation("DATA_OWNER", "api/operation/implement/ExStatsPeek.kt", "infrastructure.db.core.statistics.ExStatsEntity"),
+        violation("DATA_OWNER", "api/renewal/implement/ExRenewalStatsPeek.kt", "infrastructure.db.core.statistics.ExStatsEntity"),
+    )
