@@ -2,14 +2,14 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EventResultStatsTable } from "@app/events/[id]/_components/EventResultStatsTable";
 import { EventRankStatsTable } from "@app/events/[id]/_components/EventRankStatsTable";
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 
 const brawler: Brawler = {
   id: 16000104,
   name: "데미안",
   rarity: "EPIC",
   role: "TANK",
-  portraitImageUrl: null,
+  portraitImageUrl: null, pinImageUrl: null,
 };
 
 const resultItem = {

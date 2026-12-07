@@ -17,7 +17,7 @@ const fakeBrawler = (id: number) => ({
   gears: [],
   starPowers: [],
   hyperCharge: null,
-  portraitImageUrl: null,
+  portraitImageUrl: null, pinImageUrl: null,
   buffies: null,
 });
 

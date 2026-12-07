@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { playerStatisticsApi } from "@/api/endpoints/playerStatistics";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
 
 export type PlayerStatsBattleType = "RANKED" | "SOLO_RANKED";
@@ -33,7 +33,7 @@ export function usePlayerBrawlerStatistics({
   const seasonId = resolveSeasonId(battleType, brawlPassSeasonNumber, rankedSeasonId);
   const enabled = seasonId !== "";
   return useQuery({
-    queryKey: queryKeys.player.statistics.brawler(tag, battleType, seasonId),
+    queryKey: queryKeys.player.seasonStats(tag, battleType === "RANKED" ? "trophy" : "ranked", seasonId),
     queryFn: ({ signal }) =>
       battleType === "RANKED"
         ? playerStatisticsApi.rankedBrawler(tag, brawlPassSeasonNumber!, { signal })
@@ -52,7 +52,7 @@ export function usePlayerBrawlerRoleStatistics({
   const seasonId = resolveSeasonId(battleType, brawlPassSeasonNumber, rankedSeasonId);
   const enabled = seasonId !== "";
   return useQuery({
-    queryKey: queryKeys.player.statistics.role(tag, battleType, seasonId),
+    queryKey: queryKeys.player.seasonRoleStats(tag, battleType === "RANKED" ? "trophy" : "ranked", seasonId),
     queryFn: ({ signal }) =>
       battleType === "RANKED"
         ? playerStatisticsApi.rankedRole(tag, brawlPassSeasonNumber!, { signal })

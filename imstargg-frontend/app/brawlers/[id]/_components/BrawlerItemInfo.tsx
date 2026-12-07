@@ -5,9 +5,9 @@ import {
   type InfoHyperCharge,
   type InfoSentence,
   type InfoStarPower,
-} from "@/domain/brawler/info";
+} from "@/domains/brawler/info";
 import type { BrawlerDisplayItem } from "@/domain/brawler/itemOwnership";
-import type { BrawlerItems } from "@/domain/brawler/types";
+import type { BrawlerItems } from "@/domains/brawler/model";
 import { InfoPanel } from "./BrawlerInfoIcons";
 import { BrawlerInfoSentence } from "./BrawlerInfoSentence";
 

@@ -4,7 +4,8 @@ import { screen } from "@testing-library/react";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { BattleList } from "@app/players/[tag]/_components/battle/BattleList";
-import type { SliceResponse, BattleResponse } from "@/api/types";
+import type { BattleResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 
 const emptyInitial: SliceResponse<BattleResponse> = { content: [], hasNext: false };
 

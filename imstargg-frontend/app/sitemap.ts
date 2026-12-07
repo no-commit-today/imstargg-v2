@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { env } from "@/lib/env";
-import { brawlerApi } from "@/api/endpoints/brawler";
-import { eventApi } from "@/api/endpoints/event";
+import { brawlerApi } from "@/domains/brawler/api";
+import { eventApi } from "@/domains/event/api";
 import { CACHE_SECONDS } from "@/lib/cache";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

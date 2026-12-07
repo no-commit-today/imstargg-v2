@@ -1,9 +1,6 @@
 import { apiFetch, type FetchOpts } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
-import type {
-  PlayerBrawlerRoleStatisticsResponse,
-  PlayerBrawlerStatisticsResponse,
-} from "@/api/types";
+import type { PlayerBrawlerRoleStatisticsResponse, PlayerBrawlerStatisticsResponse } from "@/api/types";
 
 export const playerStatisticsApi = {
   rankedBrawler: (tag: string, seasonNumber: number, opts?: FetchOpts) =>

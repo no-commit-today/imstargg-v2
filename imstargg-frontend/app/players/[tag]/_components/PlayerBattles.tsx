@@ -1,6 +1,7 @@
 "use client";
 
-import type { BattleResponse, SliceResponse } from "@/api/types";
+import type { BattleResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 import { BattleList } from "./battle/BattleList";
 
 type Props = {

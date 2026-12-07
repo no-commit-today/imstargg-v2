@@ -1,4 +1,4 @@
-import type { InfoSentence } from "@/domain/brawler/info";
+import type { InfoSentence } from "@/domains/brawler/info";
 
 /** 게임 문장 그대로 토막을 이어 그린다. 빈칸의 값과 강조 토막은 본문 색의 굵은 글이다. */
 export function BrawlerInfoSentence({ sentence }: { sentence: InfoSentence }) {

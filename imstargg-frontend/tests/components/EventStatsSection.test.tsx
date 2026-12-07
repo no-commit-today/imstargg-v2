@@ -4,7 +4,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { EventStatsSection } from "@app/events/[id]/_components/EventStatsSection";
-import type { BattleEvent, BattleEventMode } from "@/domain/event/types";
+import type { BattleEvent, BattleEventMode } from "@/domains/event/model";
 
 const UNSUPPORTED_NOTICE = "이 모드는 통계를 제공하지 않습니다";
 const PREPARING_NOTICE = "통계를 준비하고 있습니다";
@@ -57,6 +57,7 @@ const event = (mode: BattleEventMode | null): BattleEvent => ({
   id: 15001021,
   mode,
   mapName: "광산 분쟁",
+  mapImageUrl: null,
 });
 
 const mode = (resultType: BattleEventMode["resultType"]): BattleEventMode => ({

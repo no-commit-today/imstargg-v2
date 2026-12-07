@@ -1,9 +1,9 @@
 "use client";
 
-import type { BrawlerInfo } from "@/domain/brawler/info";
-import type { BrawlerWithItems } from "@/domain/brawler/types";
+import type { BrawlerInfo } from "@/domains/brawler/info";
+import type { BrawlerWithItems } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domain/statistics/types";
-import { useBrawler } from "@/hooks/queries/useBrawler";
+import { useBrawler } from "@/domains/brawler/queries";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrawlerHero } from "./BrawlerHero";
 import { BrawlerItems } from "./BrawlerItems";

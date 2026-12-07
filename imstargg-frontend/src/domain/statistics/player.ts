@@ -1,10 +1,7 @@
-import type {
-  PlayerBrawlerRoleStatisticsItemResponse,
-  PlayerBrawlerStatisticsItemResponse,
-  BrawlerRole,
-} from "@/api/types";
-import type { Brawler } from "@/domain/brawler/types";
-import { toBrawler } from "@/domain/brawler/mappers";
+import type { PlayerBrawlerRoleStatisticsItemResponse, PlayerBrawlerStatisticsItemResponse } from "@/api/types";
+import type { BrawlerRole } from "@/domains/brawler/dto";
+import type { Brawler } from "@/domains/brawler/model";
+import { toBrawler } from "@/domains/brawler/model";
 
 export interface PlayerBrawlerStatsItem {
   brawler: Brawler | null;

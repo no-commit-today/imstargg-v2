@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
-import { brawlerApi } from "@/api/endpoints/brawler";
+import { brawlerApi } from "@/domains/brawler/api";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/lib/cache";
-import { toBrawlerWithItems } from "@/domain/brawler/mappers";
-import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domain/brawler/labels";
+import { toBrawlerWithItems } from "@/domains/brawler/model";
+import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domains/brawler/labels";
 import {
   DEFAULT_TIER_RANGE,
   DEFAULT_TROPHY_RANGE,

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useClub } from "@/hooks/queries/useClub";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 import type { Club } from "@/domain/club/types";
 import type { RenewalResponse } from "@/api/types";
 import { sortMembers } from "@/domain/club/members";

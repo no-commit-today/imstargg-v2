@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { BattleEvent } from "@/domain/event/types";
+import type { BattleEvent } from "@/domains/event/model";
 import { getModeStyle } from "./modeStyles";
 
 export function RankedEventCard({ event }: { event: BattleEvent }) {

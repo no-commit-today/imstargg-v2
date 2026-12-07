@@ -1,5 +1,6 @@
-import type { BattleMode, BattleType, BattleResult, RankedRank } from "@/api/types";
-import type { Brawler } from "@/domain/brawler/types";
+import type { BattleMode, BattleType, BattleResult } from "@/api/types";
+import type { RankedRank } from "@/domains/enums/rankedRank";
+import type { Brawler } from "@/domains/brawler/model";
 
 export type { BattleMode, BattleType, BattleResult, RankedRank };
 

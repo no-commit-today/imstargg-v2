@@ -7,7 +7,7 @@ import {
   toBrawlerResultStatistics,
 } from "@/domain/statistics/mappers";
 import { resolvePatchDate } from "@/domain/statistics/patch";
-import type { BattleEvent } from "@/domain/event/types";
+import type { BattleEvent } from "@/domains/event/model";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { EventStatsPanel } from "./EventStatsPanel";
 

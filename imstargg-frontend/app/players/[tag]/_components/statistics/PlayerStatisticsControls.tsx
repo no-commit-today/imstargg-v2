@@ -7,10 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type {
-  BrawlPassSeasonResponse,
-  RankedSeasonResponse,
-} from "@/api/types";
+import type { BrawlPassSeason, RankedSeason } from "@/domains/season/model";
 import type { PlayerStatsBattleType } from "@/hooks/queries/usePlayerStatistics";
 
 const TOGGLE_OPTIONS: { value: PlayerStatsBattleType; label: string }[] = [
@@ -21,8 +18,8 @@ const TOGGLE_OPTIONS: { value: PlayerStatsBattleType; label: string }[] = [
 interface Props {
   battleType: PlayerStatsBattleType;
   onBattleTypeChange: (v: PlayerStatsBattleType) => void;
-  brawlPassSeasons: BrawlPassSeasonResponse[];
-  rankedSeasons: RankedSeasonResponse[];
+  brawlPassSeasons: BrawlPassSeason[];
+  rankedSeasons: RankedSeason[];
   brawlPassSeasonNumber: number | null;
   rankedSeasonId: number | null;
   onBrawlPassChange: (n: number) => void;

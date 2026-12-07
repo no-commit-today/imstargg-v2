@@ -1,5 +1,5 @@
 import type { RankedRankElo } from "@/domain/player/types";
-import { rankedRankLabel } from "@/domain/battle/rankedRankLabels";
+import { rankedRankLabel } from "@/domains/enums/rankedRank";
 import { formatNumber } from "@/lib/format";
 import RankedRankIcon from "@/components/primitives/RankedRankIcon";
 

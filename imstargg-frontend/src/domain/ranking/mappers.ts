@@ -1,9 +1,4 @@
-import type {
-  BrawlerRankingResponse,
-  ClubRankingResponse,
-  PlayerRankingResponse,
-  RankingPlayerResponse,
-} from "@/api/types";
+import type { BrawlerRankingResponse, ClubRankingResponse, PlayerRankingResponse, RankingPlayerResponse } from "@/api/types";
 import { parseCountry } from "@/domain/ranking/country";
 import type {
   BrawlerRanking,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import ClassIcon from "@/components/primitives/ClassIcon";

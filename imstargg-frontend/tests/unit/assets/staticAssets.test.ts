@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ROLE_META } from "@/domain/brawler/roleMeta";
+import { ROLE_META } from "@/domains/brawler/labels";
 
 const ROOT = resolve(__dirname, "../../..");
 const SOURCE_DIRS = ["src", "app"];

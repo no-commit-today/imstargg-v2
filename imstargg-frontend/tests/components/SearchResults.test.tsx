@@ -5,7 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { PlayerSearchResults, ClubSearchResults } from "@/components/shared/SearchResults";
-import type { PlayerResponse, ClubResponse, SliceResponse } from "@/api/types";
+import type { PlayerResponse, ClubResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 
 // PlayerResponse.name / ClubResponse.name 은 MessagesResponse 가 아니라 평문 string
 // (게임 콘텐츠 엔티티인 브롤러/이벤트와 달리 매퍼가 pickName 을 거치지 않는다).

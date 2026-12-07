@@ -9,7 +9,7 @@ import {
 } from "@/domain/statistics/enums";
 import { toItemOwnership } from "@/domain/statistics/mappers";
 import type { ItemOwnership } from "@/domain/statistics/types";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 
 export function useItemOwnership(
   brawlerId: number,

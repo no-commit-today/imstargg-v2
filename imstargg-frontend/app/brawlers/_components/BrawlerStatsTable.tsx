@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
 import type { SortOrder } from "@/domain/statistics/sort";
 import { compareBrawlerTier, toggleSortOrder } from "@/domain/statistics/sort";

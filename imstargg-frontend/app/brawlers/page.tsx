@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
-import { brawlerApi } from "@/api/endpoints/brawler";
+import { brawlerApi } from "@/domains/brawler/api";
 import { statisticsApi } from "@/api/endpoints/statistics";
 import { CACHE_SECONDS } from "@/lib/cache";
-import { toBrawler } from "@/domain/brawler/mappers";
+import { toBrawler } from "@/domains/brawler/model";
 import { toBrawlerResultStatistics } from "@/domain/statistics/mappers";
 import { parseTierRange, TIER_RANGE_LABELS } from "@/domain/statistics/enums";
 import { resolvePatchDate } from "@/domain/statistics/patch";
-import { sortByName } from "@/domain/brawler/filters";
+import { sortByName } from "@/domains/brawler/filters";
 import { buildMetadata } from "@/web/seo";
 import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
 import { StatsFilterSelector } from "@app/_components/statistics/StatsFilterSelector";

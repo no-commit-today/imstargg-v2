@@ -1,11 +1,7 @@
-import type {
-  BattleResponse,
-  BattlePlayerResponse,
-  BattlePlayerBrawlerResponse,
-  BattleEventResponse,
-} from "@/api/types";
+import type { BattleResponse, BattlePlayerResponse, BattlePlayerBrawlerResponse } from "@/api/types";
+import type { BattleEventResponse } from "@/domains/event/dto";
 import { pickName } from "@/lib/i18n";
-import { toBrawler } from "@/domain/brawler/mappers";
+import { toBrawler } from "@/domains/brawler/model";
 import type {
   Battle,
   BattlePlayer,

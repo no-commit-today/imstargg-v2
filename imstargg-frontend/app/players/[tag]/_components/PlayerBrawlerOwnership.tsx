@@ -6,7 +6,7 @@ import type {
   PlayerBrawlerOwnedItem,
 } from "@/domain/player/types";
 import ItemSlot from "@/components/primitives/ItemSlot";
-import type { ItemKind } from "@/lib/itemPlaceholder";
+import type { ItemKind } from "@/domains/brawler/itemPlaceholder";
 
 const SIZE = {
   item: 20, // gadget / starPower / gear

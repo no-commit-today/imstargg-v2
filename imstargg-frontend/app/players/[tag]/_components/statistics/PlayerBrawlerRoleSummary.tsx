@@ -1,8 +1,8 @@
 import type { PlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
-import type { BrawlerRole } from "@/api/types";
+import type { BrawlerRole } from "@/domains/brawler/dto";
 import { Card } from "@/components/ui/card";
 import ClassIcon from "@/components/primitives/ClassIcon";
-import { ROLE_LABEL_KO } from "@/domain/brawler/labels";
+import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
 
 const ROLE_COLOR: Record<BrawlerRole, string> = {
   DAMAGE_DEALER: "#FF3A3A",

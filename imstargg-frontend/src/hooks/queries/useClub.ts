@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { clubApi } from "@/api/endpoints/club";
 import { toClub } from "@/domain/club/mappers";
 import type { Club } from "@/domain/club/types";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 import { QUERY_STALE_TIME } from "@/lib/cache";
 
 export function useClub(tag: string, options?: { initialData?: Club }) {

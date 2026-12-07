@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { BrawlerStatsPanel } from "@app/brawlers/[id]/_components/BrawlerStatsPanel";
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 import type { StatsPatch } from "@/domain/statistics/patch";
 
 beforeAll(() => {
@@ -37,8 +37,8 @@ const PATCHES: StatsPatch[] = [
   { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T05:00:00Z" },
 ];
 
-const self: Brawler = { id: 16000000, name: "브롤러", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
-const shelly: Brawler = { id: 16000001, name: "쉘리", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
+const self: Brawler = { id: 16000000, name: "브롤러", rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null };
+const shelly: Brawler = { id: 16000001, name: "쉘리", rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null };
 
 const initial = {
   pair: [
@@ -86,7 +86,7 @@ function useStatsHandlers(options: { status?: number; until?: Promise<void>; emp
         content: [
           {
             brawler: { ...self, name: { ko: self.name } },
-            pairBrawler: { id: 16000002, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null },
+            pairBrawler: { id: 16000002, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null },
             battleCount: 42,
             pickRate: 0.1,
             winRate: 0.61,

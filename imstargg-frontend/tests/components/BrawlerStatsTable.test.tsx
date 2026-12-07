@@ -2,13 +2,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { BrawlerStatsTable } from "@app/brawlers/_components/BrawlerStatsTable";
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerResultStatsItem } from "@/domain/statistics/types";
 
 const legend = /표본 부족: 전투 수가 적어 티어를 매기지 않습니다/;
 
 function brawlerOf(id: number, name: string): Brawler {
-  return { id, name, rarity: "RARE", role: "TANK", portraitImageUrl: null };
+  return { id, name, rarity: "RARE", role: "TANK", portraitImageUrl: null, pinImageUrl: null };
 }
 
 function statsOf(

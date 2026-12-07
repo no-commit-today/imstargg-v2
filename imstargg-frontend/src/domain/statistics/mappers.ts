@@ -1,14 +1,6 @@
-import type {
-  BrawlerEnemyResultStatisticsItemResponse,
-  BrawlerItemOwnershipStatisticsResponse,
-  BrawlerPairResultStatisticsItemResponse,
-  BrawlerRankStatisticsResponse,
-  BrawlerResultStatisticsItemResponse,
-  BrawlerResultStatisticsResponse,
-  BrawlerResponse,
-  BrawlerTrioResultStatisticsItemResponse,
-} from "@/api/types";
-import { toBrawler } from "@/domain/brawler/mappers";
+import type { BrawlerEnemyResultStatisticsItemResponse, BrawlerItemOwnershipStatisticsResponse, BrawlerPairResultStatisticsItemResponse, BrawlerRankStatisticsResponse, BrawlerResultStatisticsItemResponse, BrawlerResultStatisticsResponse, BrawlerTrioResultStatisticsItemResponse } from "@/api/types";
+import type { BrawlerResponse } from "@/domains/brawler/dto";
+import { toBrawler } from "@/domains/brawler/model";
 import type {
   BrawlerRankStats,
   BrawlerResultStatsItem,

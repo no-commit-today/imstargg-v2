@@ -1,10 +1,6 @@
 import { apiFetch, type FetchOpts } from "@/lib/http/client";
-import type {
-  BrawlerRankingResponse,
-  ClubRankingResponse,
-  ListResponse,
-  PlayerRankingResponse,
-} from "@/api/types";
+import type { BrawlerRankingResponse, ClubRankingResponse, PlayerRankingResponse } from "@/api/types";
+import type { ListResponse } from "@/lib/http/types";
 
 export const rankingApi = {
   players: (country: string, opts?: FetchOpts) =>

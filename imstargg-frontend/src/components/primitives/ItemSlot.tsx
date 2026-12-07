@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Zap } from "lucide-react";
-import type { GearRarity } from "@/api/types";
-import { basePlaceholder, type ItemKind } from "@/lib/itemPlaceholder";
+import type { GearRarity } from "@/domains/brawler/dto";
+import { basePlaceholder, type ItemKind } from "@/domains/brawler/itemPlaceholder";
 
 interface Props {
   kind: ItemKind;

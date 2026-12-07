@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import type { BrawlerRarity } from "@/api/types";
+import type { BrawlerRarity } from "@/domains/brawler/dto";
 
 const RARITY_BG: Record<BrawlerRarity, string> = {
   STARTING_BRAWLER: "#A1D5F1",

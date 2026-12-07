@@ -1,4 +1,4 @@
-import type { BrawlerRarity } from "@/api/types";
+import type { BrawlerRarity } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "./types";
 
 export type PlayerBrawlerSortKey = "trophies" | "power" | "rarity" | "name" | "id";

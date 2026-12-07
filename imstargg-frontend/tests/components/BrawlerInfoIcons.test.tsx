@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BrawlerHero } from "@app/brawlers/[id]/_components/BrawlerHero";
 import { BrawlerInfoIcons } from "@app/brawlers/[id]/_components/BrawlerInfoIcons";
-import { toBrawlerInfo, type BrawlerInfo } from "@/domain/brawler/info";
-import type { Brawler } from "@/domain/brawler/types";
+import { toBrawlerInfo, type BrawlerInfo } from "@/domains/brawler/info";
+import type { Brawler } from "@/domains/brawler/model";
 import gus from "../fixtures/brawler-info/16000061.json";
 import ruffs from "../fixtures/brawler-info/16000044.json";
 
@@ -36,7 +36,7 @@ const brawler: Brawler = {
   name: "거스",
   rarity: "SUPER_RARE",
   role: "SUPPORT",
-  portraitImageUrl: null,
+  portraitImageUrl: null, pinImageUrl: null,
 };
 
 async function open(label: string) {

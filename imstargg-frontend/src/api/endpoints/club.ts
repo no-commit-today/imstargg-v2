@@ -1,6 +1,7 @@
 import { apiFetch, type FetchOpts } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
-import type { ClubResponse, SliceResponse } from "@/api/types";
+import type { ClubResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 
 export const clubApi = {
   get: (tag: string, opts?: FetchOpts) =>

@@ -1,5 +1,7 @@
-import type { BuffyResponse, FameTier, RankedRank } from "@/api/types";
-import type { Brawler, BrawlerItem } from "@/domain/brawler/types";
+import type { FameTier } from "@/api/types";
+import type { BuffyResponse } from "@/domains/brawler/dto";
+import type { RankedRank } from "@/domains/enums/rankedRank";
+import type { Brawler, BrawlerItem } from "@/domains/brawler/model";
 
 export interface PlayerClub {
   tag: string;

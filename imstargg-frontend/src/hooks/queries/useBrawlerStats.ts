@@ -15,7 +15,7 @@ import type {
   PairResultStatsItem,
   TrioResultStatsItem,
 } from "@/domain/statistics/types";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 
 export interface StatsFilter {
   tier: StatsTierRange;

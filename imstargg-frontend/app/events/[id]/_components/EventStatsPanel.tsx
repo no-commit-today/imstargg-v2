@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { BattleEventModeResultType } from "@/api/types";
+import type { BattleEventModeResultType } from "@/domains/event/dto";
 import {
   DEFAULT_TIER_RANGE,
   parseTierRange,

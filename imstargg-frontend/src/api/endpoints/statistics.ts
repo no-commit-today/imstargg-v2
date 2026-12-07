@@ -1,16 +1,6 @@
 import { apiFetch, type FetchOpts } from "@/lib/http/client";
-import type {
-  BrawlerEnemyResultStatisticsItemResponse,
-  BrawlerItemOwnershipStatisticsResponse,
-  BrawlerPairResultStatisticsItemResponse,
-  BrawlerRankStatisticsResponse,
-  BrawlerResultStatisticsResponse,
-  BrawlerTrioResultStatisticsItemResponse,
-  BrawlerTrophyRangeDto,
-  ListResponse,
-  StatisticsPatchResponse,
-  StatsTierRangeDto,
-} from "@/api/types";
+import type { BrawlerEnemyResultStatisticsItemResponse, BrawlerItemOwnershipStatisticsResponse, BrawlerPairResultStatisticsItemResponse, BrawlerRankStatisticsResponse, BrawlerResultStatisticsResponse, BrawlerTrioResultStatisticsItemResponse, BrawlerTrophyRangeDto, StatisticsPatchResponse, StatsTierRangeDto } from "@/api/types";
+import type { ListResponse } from "@/lib/http/types";
 
 function buildQuery(params: object): string {
   const entries = Object.entries(params).filter(

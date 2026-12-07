@@ -9,7 +9,7 @@ const item = (id: number, name: string, owned: boolean) => ({
 });
 
 const baseBrawler = (overrides: Partial<PlayerBrawler> = {}): PlayerBrawler => ({
-  brawler: { id: 1, name: "Edgar", rarity: "EPIC", role: "ASSASSIN", portraitImageUrl: null },
+  brawler: { id: 1, name: "Edgar", rarity: "EPIC", role: "ASSASSIN", portraitImageUrl: null, pinImageUrl: null },
   power: 11,
   rank: 25,
   trophies: 1234,

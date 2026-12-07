@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useBrawlPassSeasons, useRankedSeasons } from "@/hooks/queries/useSeasons";
+import { useBrawlPassSeasons, useRankedSeasons } from "@/domains/season/queries";
 import {
   usePlayerBrawlerStatistics,
   usePlayerBrawlerRoleStatistics,
@@ -19,11 +19,11 @@ export function PlayerStatistics({ tag }: { tag: string }) {
   const { data: brawlPassSeasonsData } = useBrawlPassSeasons();
   const { data: rankedSeasonsData } = useRankedSeasons();
   const brawlPassSeasons = useMemo(
-    () => brawlPassSeasonsData?.content ?? [],
+    () => brawlPassSeasonsData ?? [],
     [brawlPassSeasonsData],
   );
   const rankedSeasons = useMemo(
-    () => rankedSeasonsData?.content ?? [],
+    () => rankedSeasonsData ?? [],
     [rankedSeasonsData],
   );
 

@@ -1,4 +1,4 @@
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 import type { StatsTier } from "@/domain/statistics/tier";
 
 export interface BrawlerResultStatsItem {

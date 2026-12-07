@@ -1,7 +1,7 @@
 import Image from "next/image";
-import type { BrawlerRole } from "@/api/types";
-import { ROLE_META } from "@/domain/brawler/roleMeta";
-import { ROLE_LABEL_KO } from "@/domain/brawler/labels";
+import type { BrawlerRole } from "@/domains/brawler/dto";
+import { ROLE_META } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
 
 interface Props {
   role: BrawlerRole;

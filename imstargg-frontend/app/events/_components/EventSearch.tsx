@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useEventSearch } from "@/hooks/queries/useEventSearch";
+import { useEventSearch } from "@/domains/event/queries";
 import { EventSearchResults } from "./EventSearchResults";
 
 interface Props {

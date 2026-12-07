@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { BrawlerInfo } from "@/domain/brawler/info";
-import type { BrawlerItems as BrawlerItemsModel } from "@/domain/brawler/types";
+import type { BrawlerInfo } from "@/domains/brawler/info";
+import type { BrawlerItems as BrawlerItemsModel } from "@/domains/brawler/model";
 import {
   buildBrawlerItemGroups,
   type BrawlerItemSection,

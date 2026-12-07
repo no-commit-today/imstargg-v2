@@ -1,8 +1,8 @@
 "use client";
 
-import type { BattleEvent, RotationEvent } from "@/domain/event/types";
-import { useRotationEvents } from "@/hooks/queries/useRotationEvents";
-import { useRankedEvents } from "@/hooks/queries/useRankedEvents";
+import type { BattleEvent, RotationEvent } from "@/domains/event/model";
+import { useRotationEvents } from "@/domains/event/queries";
+import { useRankedEvents } from "@/domains/event/queries";
 import { EventSearch } from "./EventSearch";
 import { RotationSection } from "./RotationSection";
 import { RankedEventSection } from "./RankedEventSection";

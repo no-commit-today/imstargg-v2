@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { BattleRow } from "./BattleRow";
 import { BattleSkeleton } from "./BattleSkeleton";
 import { usePlayerBattles } from "@/hooks/queries/usePlayerBattles";
-import type { BattleResponse, SliceResponse } from "@/api/types";
+import type { BattleResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 
 interface Props {
   tag: string;

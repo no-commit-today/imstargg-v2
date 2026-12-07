@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { eventApi } from "@/api/endpoints/event";
+import { eventApi } from "@/domains/event/api";
 import { CACHE_SECONDS } from "@/lib/cache";
-import { toBattleEvent } from "@/domain/event/mappers";
-import { eventMetadataDescription } from "@/domain/event/metadata";
+import { toBattleEvent } from "@/domains/event/model";
+import { eventMetadataDescription } from "@/domains/event/metadata";
 import { NotFoundError } from "@/lib/http/errors";
 import { buildMetadata } from "@/web/seo";
 import { EventContent } from "./_components/EventContent";

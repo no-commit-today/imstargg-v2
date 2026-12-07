@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { ClubResponse, PlayerResponse, SliceResponse } from "@/api/types";
+import type { ClubResponse, PlayerResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 import { Button } from "@/components/ui/button";
 import Trophy from "@/components/primitives/Trophy";
 import { routes } from "@/lib/routes";

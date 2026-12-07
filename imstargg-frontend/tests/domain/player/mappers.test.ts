@@ -1,14 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { toPlayerBrawler } from "@/domain/player/mappers";
-import { toBrawlerItem } from "@/domain/brawler/mappers";
-import type {
-  GadgetResponse,
-  HyperChargeResponse,
-  PlayerBrawlerBuffiesResponse,
-  PlayerBrawlerItemResponse,
-  PlayerBrawlerResponse,
-  StarPowerResponse,
-} from "@/api/types";
+import { toBrawlerItem } from "@/domains/brawler/model";
+import type { PlayerBrawlerBuffiesResponse, PlayerBrawlerItemResponse, PlayerBrawlerResponse } from "@/api/types";
+import type { GadgetResponse, HyperChargeResponse, StarPowerResponse } from "@/domains/brawler/dto";
 
 const BASE = "https://cdn.test";
 

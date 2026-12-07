@@ -1,6 +1,6 @@
 import Image from "next/image";
-import type { RankedRank } from "@/api/types";
-import { rankedRankLabel } from "@/domain/battle/rankedRankLabels";
+import type { RankedRank } from "@/domains/enums/rankedRank";
+import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
 
 interface Props {
   rank: RankedRank;
@@ -11,7 +11,7 @@ interface Props {
 export default function RankedRankIcon({ rank, size = 18, decorative = false }: Props) {
   return (
     <Image
-      src={`/assets/ranked/${rank.toLowerCase()}.png`}
+      src={rankedRankImagePath(rank)}
       alt={decorative ? "" : rankedRankLabel(rank)}
       width={size}
       height={size}

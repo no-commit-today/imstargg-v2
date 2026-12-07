@@ -3,11 +3,11 @@
 import { useId } from "react";
 import InfoPopover from "@/components/primitives/InfoPopover";
 import ItemSlot from "@/components/primitives/ItemSlot";
-import type { BrawlerInfo } from "@/domain/brawler/info";
+import type { BrawlerInfo } from "@/domains/brawler/info";
 import type { BrawlerDisplayItem } from "@/domain/brawler/itemOwnership";
-import type { BrawlerItems } from "@/domain/brawler/types";
+import type { BrawlerItems } from "@/domains/brawler/model";
 import { cn } from "@/lib/cn";
-import type { ItemKind } from "@/lib/itemPlaceholder";
+import type { ItemKind } from "@/domains/brawler/itemPlaceholder";
 import { BrawlerItemInfo, itemInfo } from "./BrawlerItemInfo";
 
 const CARD = "flex min-h-24 items-center gap-3 rounded-lg border bg-card p-3";

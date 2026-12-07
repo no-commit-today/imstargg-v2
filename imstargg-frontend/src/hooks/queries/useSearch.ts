@@ -1,11 +1,12 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { playerApi } from "@/api/endpoints/player";
 import { clubApi } from "@/api/endpoints/club";
-import type { PlayerResponse, ClubResponse, SliceResponse } from "@/api/types";
+import type { PlayerResponse, ClubResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toPlayer } from "@/domain/player/mappers";
 import { toClub } from "@/domain/club/mappers";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 
 export const SEARCH_PAGE_SIZE = 20;
 
@@ -21,7 +22,7 @@ export function usePlayerSearch(
   options?: SearchOptions<PlayerResponse>,
 ) {
   return useInfiniteQuery({
-    queryKey: queryKeys.player.search(query),
+    queryKey: queryKeys.player.search(query, SEARCH_PAGE_SIZE),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
       playerApi.search(query, pageParam as number, SEARCH_PAGE_SIZE, { signal }),
@@ -44,7 +45,7 @@ export function useClubSearch(
   options?: SearchOptions<ClubResponse>,
 ) {
   return useInfiniteQuery({
-    queryKey: queryKeys.club.search(query),
+    queryKey: queryKeys.club.search(query, SEARCH_PAGE_SIZE),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
       clubApi.search(query, pageParam as number, SEARCH_PAGE_SIZE, { signal }),

@@ -8,7 +8,7 @@ import { server } from "../setup/msw";
 import { renderWithProviders } from "../setup/renderWithProviders";
 import { EventStatsPanel } from "@app/events/[id]/_components/EventStatsPanel";
 import type { BrawlerRankStats, BrawlerResultStatistics } from "@/domain/statistics/types";
-import type { Brawler } from "@/domain/brawler/types";
+import type { Brawler } from "@/domains/brawler/model";
 import type { StatsPatch } from "@/domain/statistics/patch";
 
 beforeAll(() => {
@@ -37,7 +37,7 @@ const PATCHES: StatsPatch[] = [
 ];
 
 // 도메인(매핑 후) Brawler — name 은 평문 string
-const demian: Brawler = { id: 16000104, name: "데미안", rarity: "EPIC", role: "TANK", portraitImageUrl: null };
+const demian: Brawler = { id: 16000104, name: "데미안", rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null };
 
 const initialResult: BrawlerResultStatistics = {
   totalBattleCount: 1000,
@@ -78,7 +78,7 @@ function useResultHandler(until?: Promise<void>) {
         totalBattleCount: 500,
         items: [
           {
-            brawler: { id: 16000001, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null },
+            brawler: { id: 16000001, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null },
             battleCount: 100,
             pickRate: 0.1,
             winRate: 0.55,
@@ -102,7 +102,7 @@ function useRankHandlers() {
       return HttpResponse.json({
         content: [
           {
-            brawler: { id: 16000001, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null },
+            brawler: { id: 16000001, name: { ko: filterOf(url) }, rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null },
             totalBattleCount: 80,
             averageRank: 3.2,
           },

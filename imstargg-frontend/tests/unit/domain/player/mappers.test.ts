@@ -99,7 +99,7 @@ const brawlerDto: PlayerBrawlerResponse = {
     name: { ko: "쉘리", en: "SHELLY" },
     rarity: "STARTING_BRAWLER",
     role: "DAMAGE_DEALER",
-    portraitImageUrl: "https://img/shelly.png",
+    portraitImageUrl: "https://img/shelly.png", pinImageUrl: null,
   },
   power: 11,
   rank: 30,

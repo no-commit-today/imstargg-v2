@@ -12,7 +12,7 @@ import type {
   BrawlerResultStatistics,
 } from "@/domain/statistics/types";
 import type { StatsPatch } from "@/domain/statistics/patch";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 import { isDefaultStatsFilter, type StatsFilter } from "./useBrawlerStats";
 
 export function useEventResultStats(

@@ -10,7 +10,7 @@ import {
 import { renewalApi } from "@/api/endpoints/renewal";
 import { NotFoundError } from "@/lib/http/errors";
 import { emptyRenewal } from "@/domain/renewal/empty";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 
 export type RenewalKind = "player" | "club";
 

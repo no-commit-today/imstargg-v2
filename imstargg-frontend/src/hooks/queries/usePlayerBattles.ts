@@ -1,9 +1,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { battleApi } from "@/api/endpoints/battle";
-import type { BattleResponse, SliceResponse } from "@/api/types";
+import type { BattleResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toBattle } from "@/domain/battle/mappers";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 
 export const BATTLES_PAGE_SIZE = 25;
 

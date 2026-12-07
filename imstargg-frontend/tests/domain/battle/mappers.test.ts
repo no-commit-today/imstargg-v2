@@ -9,6 +9,7 @@ const baseDto: BattleResponse = {
     mode: { id: 10, name: { ko: "젬 그랩", en: "Gem Grab" }, iconImageUrl: "x.png", resultType: "RESULT" },
     mapName: { ko: "다이아몬드 광산", en: "Diamond Mine" },
     brawlStarsMapName: "Diamond Mine",
+    mapImageUrl: null,
   },
   mode: "GEM_GRAB",
   type: "RANKED",
@@ -60,7 +61,7 @@ describe("toBattle", () => {
   it("event.mode 가 null 이면 modeName/modeIconUrl 모두 null", () => {
     const sut = toBattle({
       ...baseDto,
-      event: { id: 1, mode: null, mapName: { ko: "맵", en: "Map" }, brawlStarsMapName: "Map" },
+      event: { id: 1, mode: null, mapName: { ko: "맵", en: "Map" }, brawlStarsMapName: "Map", mapImageUrl: null },
     });
     expect(sut.event?.modeName).toBeNull();
     expect(sut.event?.modeIconUrl).toBeNull();

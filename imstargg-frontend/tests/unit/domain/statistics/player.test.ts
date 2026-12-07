@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { toPlayerBrawlerStatsItem, toPlayerBrawlerRoleStatsItem } from "@/domain/statistics/player";
-import type {
-  PlayerBrawlerStatisticsItemResponse,
-  PlayerBrawlerRoleStatisticsItemResponse,
-} from "@/api/types";
+import type { PlayerBrawlerStatisticsItemResponse, PlayerBrawlerRoleStatisticsItemResponse } from "@/api/types";
 
 describe("toPlayerBrawlerStatsItem", () => {
   it("brawler 정보와 결과 카운트를 매핑한다", () => {
@@ -13,7 +10,7 @@ describe("toPlayerBrawlerStatsItem", () => {
         name: { ko: "샐리", en: "Shelly" },
         rarity: "STARTING_BRAWLER",
         role: "DAMAGE_DEALER",
-        portraitImageUrl: null,
+        portraitImageUrl: null, pinImageUrl: null,
       },
       totalBattleCount: 100,
       victoryCount: 60,

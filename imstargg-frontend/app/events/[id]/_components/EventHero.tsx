@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import type { BattleEvent } from "@/domain/event/types";
+import type { BattleEvent } from "@/domains/event/model";
 
 const RESULT_TYPE_LABEL: Record<"RESULT" | "RANK", string> = {
   RESULT: "결과형 (승/패)",

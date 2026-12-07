@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BrawlerItems } from "@/domain/brawler/types";
+import type { BrawlerItems } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domain/statistics/types";
 import { buildBrawlerItemGroups } from "@/domain/brawler/itemOwnership";
 

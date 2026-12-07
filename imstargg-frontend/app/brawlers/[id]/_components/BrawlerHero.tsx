@@ -1,12 +1,12 @@
 "use client";
 
-import type { BrawlerRarity } from "@/api/types";
-import type { BrawlerInfo } from "@/domain/brawler/info";
-import type { Brawler } from "@/domain/brawler/types";
+import type { BrawlerRarity } from "@/domains/brawler/dto";
+import type { BrawlerInfo } from "@/domains/brawler/info";
+import type { Brawler } from "@/domains/brawler/model";
 import { BrawlerAvatar } from "@/components/primitives/BrawlerAvatar";
 import ClassIcon from "@/components/primitives/ClassIcon";
-import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domain/brawler/labels";
-import { ROLE_META } from "@/domain/brawler/roleMeta";
+import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { ROLE_META } from "@/domains/brawler/labels";
 import { BrawlerInfoIcons } from "./BrawlerInfoIcons";
 
 const RARITY_BG: Record<BrawlerRarity, string> = {

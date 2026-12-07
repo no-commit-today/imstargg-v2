@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { RotationEvent } from "@/domain/event/types";
+import type { RotationEvent } from "@/domains/event/model";
 import { EventCountdown } from "./EventCountdown";
 import { getModeStyle } from "./modeStyles";
 

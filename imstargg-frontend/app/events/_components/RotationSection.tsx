@@ -1,4 +1,4 @@
-import type { RotationEvent } from "@/domain/event/types";
+import type { RotationEvent } from "@/domains/event/model";
 import { RotationCard } from "./RotationCard";
 
 export function RotationSection({ rotation }: { rotation: RotationEvent[] }) {

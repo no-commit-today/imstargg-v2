@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rankingApi } from "@/api/endpoints/ranking";
 import { QUERY_STALE_TIME } from "@/lib/cache";
 import { toBrawlerRanking } from "@/domain/ranking/mappers";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { queryKeys } from "@/domains/queryKeys";
 
 export function useBrawlerRanking(brawlerId: number, country: string) {
   return useQuery({

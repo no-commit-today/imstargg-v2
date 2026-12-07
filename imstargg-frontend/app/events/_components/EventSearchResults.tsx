@@ -1,6 +1,6 @@
 "use client";
 
-import type { BattleEvent } from "@/domain/event/types";
+import type { BattleEvent } from "@/domains/event/model";
 import { RankedEventCard } from "./RankedEventCard";
 
 interface Props {

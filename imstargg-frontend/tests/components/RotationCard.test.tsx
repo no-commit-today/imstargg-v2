@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { RotationCard } from "@app/events/_components/RotationCard";
-import type { RotationEvent } from "@/domain/event/types";
+import type { RotationEvent } from "@/domains/event/model";
 
 const rotation: RotationEvent = {
-  event: { id: 15000026, mode: null, mapName: "골드암 협곡" },
+  event: { id: 15000026, mode: null, mapName: "골드암 협곡", mapImageUrl: null },
   startTime: "2026-07-01T00:00:00Z",
   endTime: "2099-01-01T00:00:00Z",
 };

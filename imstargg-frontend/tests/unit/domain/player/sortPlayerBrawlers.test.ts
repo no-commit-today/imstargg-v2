@@ -10,7 +10,7 @@ function pb(overrides: Partial<PlayerBrawler> & { id?: number }): PlayerBrawler 
       name: `Brawler ${id}`,
       rarity: "RARE",
       role: "DAMAGE_DEALER",
-      portraitImageUrl: null,
+      portraitImageUrl: null, pinImageUrl: null,
     },
     power: 1,
     rank: 1,
@@ -40,16 +40,16 @@ describe("sortPlayerBrawlers", () => {
 
   it("희귀도 순으로 정렬한다", () => {
     const list = [
-      pb({ id: 1, brawler: { id: 1, name: "a", rarity: "LEGENDARY", role: "TANK", portraitImageUrl: null } }),
-      pb({ id: 2, brawler: { id: 2, name: "b", rarity: "RARE", role: "TANK", portraitImageUrl: null } }),
+      pb({ id: 1, brawler: { id: 1, name: "a", rarity: "LEGENDARY", role: "TANK", portraitImageUrl: null, pinImageUrl: null } }),
+      pb({ id: 2, brawler: { id: 2, name: "b", rarity: "RARE", role: "TANK", portraitImageUrl: null, pinImageUrl: null } }),
     ];
     expect(sortPlayerBrawlers(list, "rarity", "desc").map((p) => p.brawler!.id)).toEqual([1, 2]);
   });
 
   it("이름 asc 로 정렬한다", () => {
     const list = [
-      pb({ id: 1, brawler: { id: 1, name: "쉘리", rarity: "RARE", role: "TANK", portraitImageUrl: null } }),
-      pb({ id: 2, brawler: { id: 2, name: "콜트", rarity: "RARE", role: "TANK", portraitImageUrl: null } }),
+      pb({ id: 1, brawler: { id: 1, name: "쉘리", rarity: "RARE", role: "TANK", portraitImageUrl: null, pinImageUrl: null } }),
+      pb({ id: 2, brawler: { id: 2, name: "콜트", rarity: "RARE", role: "TANK", portraitImageUrl: null, pinImageUrl: null } }),
     ];
     expect(sortPlayerBrawlers(list, "name", "asc").map((p) => p.brawler!.id)).toEqual([1, 2]);
   });

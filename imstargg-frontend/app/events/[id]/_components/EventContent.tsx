@@ -1,7 +1,7 @@
 "use client";
 
-import type { BattleEvent } from "@/domain/event/types";
-import { useEvent } from "@/hooks/queries/useEvent";
+import type { BattleEvent } from "@/domains/event/model";
+import { useEvent } from "@/domains/event/queries";
 import { EventHero } from "./EventHero";
 
 export function EventContent({ initialEvent }: { initialEvent: BattleEvent }) {

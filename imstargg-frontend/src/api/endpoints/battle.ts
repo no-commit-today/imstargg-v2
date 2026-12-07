@@ -1,6 +1,7 @@
 import { apiFetch, type FetchOpts } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
-import type { BattleResponse, SliceResponse } from "@/api/types";
+import type { BattleResponse } from "@/api/types";
+import type { SliceResponse } from "@/lib/http/types";
 
 export interface PlayerBattlesParams {
   offset: number;

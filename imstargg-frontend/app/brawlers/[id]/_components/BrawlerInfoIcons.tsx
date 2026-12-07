@@ -2,7 +2,7 @@ import Image from "next/image";
 import { BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import InfoPopover from "@/components/primitives/InfoPopover";
-import type { BrawlerInfo, InfoFigure, InfoSkill } from "@/domain/brawler/info";
+import type { BrawlerInfo, InfoFigure, InfoSkill } from "@/domains/brawler/info";
 import { BrawlerInfoSentence, InfoLevel } from "./BrawlerInfoSentence";
 
 // 전역 button 규칙이 버튼의 배경·테두리·여백을 지우므로 원은 버튼 안의 span 에 그린다

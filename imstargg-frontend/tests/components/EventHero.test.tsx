@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { EventHero } from "@app/events/[id]/_components/EventHero";
-import type { BattleEvent, BattleEventMode } from "@/domain/event/types";
+import type { BattleEvent, BattleEventMode } from "@/domains/event/model";
 
 const event = (resultType: BattleEventMode["resultType"]): BattleEvent => ({
   id: 15000026,
   mode: { id: 0, name: "젬 그랩", iconImageUrl: null, resultType },
   mapName: "광산 분쟁",
+  mapImageUrl: null,
 });
 
 describe("EventHero", () => {

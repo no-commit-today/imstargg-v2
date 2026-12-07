@@ -1,6 +1,6 @@
-import type { BuffyResponse, GearRarity } from "@/api/types";
-import type { BrawlerItem, BrawlerItems } from "@/domain/brawler/types";
-import { buffyTypeLabel } from "@/domain/brawler/buffyTypeLabel";
+import type { BuffyResponse, GearRarity } from "@/domains/brawler/dto";
+import type { BrawlerItem, BrawlerItems } from "@/domains/brawler/model";
+import { buffyTypeLabel } from "@/domains/brawler/buffyTypeLabel";
 import type {
   BuffyOwnershipItem,
   ItemOwnership,

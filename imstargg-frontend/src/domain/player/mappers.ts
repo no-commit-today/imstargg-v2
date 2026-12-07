@@ -1,13 +1,5 @@
-import type {
-  PlayerResponse,
-  PlayerBrawlerResponse,
-  PlayerBrawlerItemResponse,
-  GadgetResponse,
-  GearResponse,
-  StarPowerResponse,
-  HyperChargeResponse,
-  BuffyResponse,
-} from "@/api/types";
+import type { PlayerResponse, PlayerBrawlerResponse, PlayerBrawlerItemResponse } from "@/api/types";
+import type { GadgetResponse, GearResponse, StarPowerResponse, HyperChargeResponse, BuffyResponse } from "@/domains/brawler/dto";
 import type {
   Player,
   PlayerBrawler,
@@ -16,7 +8,7 @@ import type {
   PlayerFame,
   PlayerRanked,
 } from "@/domain/player/types";
-import { toBrawler, toBrawlerItem } from "@/domain/brawler/mappers";
+import { toBrawler, toBrawlerItem } from "@/domains/brawler/model";
 
 type BuffyItemDto = GadgetResponse | StarPowerResponse | HyperChargeResponse;
 
