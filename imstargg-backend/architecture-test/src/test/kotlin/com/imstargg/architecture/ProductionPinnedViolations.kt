@@ -1,0 +1,153 @@
+package com.imstargg.architecture
+
+/** 도메인 사이의 위반(스펙 §7). 줄마다 이유를 주석으로 단다. */
+val PINNED_CROSS_DOMAIN: Set<Violation> =
+    setOf(
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/club/ClubRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.club.ClubDeactivator",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/club/ClubRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.club.ClubUpdater",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/club/ClubRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/club/ClubRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker",
+        ),
+        // §7-7: 워커의 플레이어 갱신 실행 Service 가 brawlstars 의 전투 생성 코드를 만든다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.BattleBuilder",
+        ),
+        // §7-5: 워커의 플레이어 갱신 실행 Service 가 brawlstars 의 수집 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.player.PlayerDeactivator",
+        ),
+        // §7-2: 워커의 갱신 실행 Service 가 brawlstars 의 점검 확인·점검 등록·반영·삭제 표시 컴포넌트를 부른다
+        Violation(
+            "NON_PUBLIC",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.worker.brawlstars.implement.player.PlayerUpdater",
+        ),
+    )
+
+/** 소스 규칙 위반(스펙 §7). */
+val PINNED_SOURCE_RULES: Set<Violation> =
+    setOf(
+        // §7-6: 워커의 플레이어 반영 컴포넌트가 statistics 의 캐시를 지운다
+        Violation(
+            "DATA_OWNER",
+            "com/imstargg/worker/brawlstars/implement/player/PlayerUpdater.kt",
+            "com.imstargg.infrastructure.redis.core.statistics.player.PlayerBrawlerStatsCacheStore",
+        ),
+        // §7-9: 워커의 스케줄러(수집 유형 다시 읽기)가 implement 를 부른다
+        Violation(
+            "ENTRY_TO_IMPLEMENT",
+            "com/imstargg/worker/brawlstars/schedule/collection/CollectionEventModeReloadScheduler.kt",
+            "com.imstargg.worker.brawlstars.implement.collection.CollectionEventModeSnapshot",
+        ),
+        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/brawlstars/application/collection/CollectionBattleAccumulationService.kt",
+            "com.imstargg.client.brawlstars.BrawlStarsClient",
+        ),
+        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/brawlstars/application/collection/CollectionBattleAccumulationService.kt",
+            "com.imstargg.client.brawlstars.response.BattleResponse",
+        ),
+        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/brawlstars/application/collection/CollectionBattleAccumulationService.kt",
+            "com.imstargg.client.brawlstars.response.ListResponse",
+        ),
+        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/brawlstars/application/player/PlayerRefreshService.kt",
+            "com.imstargg.client.brawlstars.BrawlStarsClient",
+        ),
+        // §7-3: 워커의 갱신 실행 Service 가 공식 API 를 직접 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/renewal/application/club/ClubRenewalService.kt",
+            "com.imstargg.client.brawlstars.BrawlStarsClient",
+        ),
+        // §7-3: 워커의 갱신 실행 Service 가 공식 API 를 직접 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.client.brawlstars.BrawlStarsClient",
+        ),
+        // §7-3: 워커의 갱신 실행 Service 가 공식 API 를 직접 부른다
+        Violation(
+            "OFFICIAL_API",
+            "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
+            "com.imstargg.client.brawlstars.response.BattleResponse",
+        ),
+    )
+
+/** 쓰기 위반(스펙 §7). */
+val PINNED_WRITE_OWNER: Set<Violation> =
+    setOf(
+        // §7-6: 워커의 플레이어 반영 컴포넌트가 statistics 의 캐시를 지운다
+        Violation(
+            "WRITE_CACHE",
+            "com/imstargg/worker/brawlstars/implement/player/PlayerUpdater.kt",
+            "com.imstargg.infrastructure.redis.core.statistics.player.PlayerBrawlerStatsCacheStore#evict",
+        ),
+    )
+
+/** 문자열 SQL 로 쓰는 파일(스펙 §8.4). */
+val PINNED_SQL_WRITE_FILES: Set<Violation> =
+    setOf(
+        // §8.4: 문자열 SQL 을 쓰는 파일
+        Violation("STRING_SQL", "com/imstargg/core/batch/job/PartitionManageJobConfig.kt", ""),
+        // §8.4: 문자열 SQL 을 쓰는 파일
+        Violation("STRING_SQL", "com/imstargg/core/batch/job/statistics/patch/PatchStatsWriter.kt", ""),
+        // §8.4: 문자열 SQL 을 쓰는 파일
+        Violation(
+            "STRING_SQL",
+            "com/imstargg/infrastructure/db/core/brawlstars/collection/repository/CollectionBattleTeamPlayerJdbcRepository.kt",
+            "",
+        ),
+        // §8.4: 문자열 SQL 을 쓰는 파일
+        Violation("STRING_SQL", "com/imstargg/infrastructure/db/core/lock/PostgresAdvisoryLockTemplate.kt", ""),
+    )
