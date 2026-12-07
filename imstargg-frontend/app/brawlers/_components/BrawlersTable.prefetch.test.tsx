@@ -69,7 +69,7 @@ describe("BrawlersTable — 행 링크 미리 받기", () => {
     const enemy = (id: number, ko: string) => ({
       brawler: null,
       enemyBrawler: { id, name: { ko, en: ko }, rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null },
-      battleCount: 800,
+      battleCount: 2500,
       pickRate: 0.01,
       winRate: 0.4,
     });

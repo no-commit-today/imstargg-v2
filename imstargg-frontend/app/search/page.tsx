@@ -12,11 +12,20 @@ import { searchHeading } from "./_lib/searchRows";
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
-/** 검색 결과는 색인하지 않는다(설계 8절). */
+/** 제목에 넣는 검색어의 최대 글자 수. 넘으면 자르고 말줄임을 붙인다(h1 은 자르지 않는다). */
+const TITLE_QUERY_MAX = 30;
+
+/** 글자(코드 포인트) 단위로 잘라 이모지 · 겹낱자를 반으로 가르지 않는다. */
+function titleQuery(q: string): string {
+  const chars = Array.from(q);
+  return chars.length > TITLE_QUERY_MAX ? `${chars.slice(0, TITLE_QUERY_MAX).join("")}…` : q;
+}
+
+/** 검색 결과는 색인하지 않는다(설계 8절). 긴 검색어는 제목에서만 자른다. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = searchQueryOf((await searchParams).q);
   return buildMetadata({
-    title: `${searchHeading(q)} | ImStarGG`,
+    title: `${searchHeading(titleQuery(q))} | ImStarGG`,
     description: "브롤스타즈 플레이어 · 클럽 · 브롤러 · 맵을 한 번에 찾아요.",
     path: routes.search(),
     noindex: true,
@@ -43,7 +52,8 @@ export default async function Page({ searchParams }: Props) {
       <main className={`${CONTENT} flex flex-1 flex-col gap-12 pt-8 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
         <SearchPageSlot className="-mx-16 -mt-8 empty:hidden" />
         <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-8">
-          <h1 className="isg-sr title-1 lg:not-sr-only">{searchHeading(q)}</h1>
+          {/* 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다. */}
+          <h1 className="isg-sr title-1 [overflow-wrap:anywhere] lg:not-sr-only">{searchHeading(q)}</h1>
           <div className={clsx("flex justify-end", !q && "max-lg:hidden")}>
             <TagGuideDialog
               trigger={

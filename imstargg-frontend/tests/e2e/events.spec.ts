@@ -176,12 +176,15 @@ test.describe("/events/[id]", () => {
     await expect(page.getByRole("table", { name: "이벤트 통계" })).toBeVisible();
     const rsc: string[] = [];
     const stats: string[] = [];
+    // 티어를 고른 뒤의 요청만 센다: ISR 쪽이 60초보다 오래됐으면 마운트에 기본 조건 통계를 다시 받는다(initialDataUpdatedAt).
+    let picked = false;
     page.on("request", (r) => {
       const url = new URL(r.url());
       if (url.searchParams.has("_rsc") && url.pathname === RESULT_EVENT) rsc.push(r.url());
-      if (url.pathname === "/v1/statistics/brawler/result") stats.push(url.search);
+      if (picked && url.pathname === "/v1/statistics/brawler/result") stats.push(url.search);
     });
     await page.getByRole("button", { name: /티어 구간/ }).click();
+    picked = true;
     await page.getByRole("option", { name: "트로피 2,000+" }).click();
     await expect(page).toHaveURL(/tier=TROPHY_2000_PLUS/);
     await expect(page.getByRole("table", { name: "이벤트 통계" })).not.toHaveAttribute("aria-busy", "true");

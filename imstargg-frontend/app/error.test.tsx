@@ -24,4 +24,16 @@ describe("오류", () => {
     expect(reset).toHaveBeenCalledTimes(1);
     spy.mockRestore();
   });
+
+  it("[다시 시도] 는 서버 값을 다시 받고(router.refresh) 경계를 지운다(reset): reset 만으로는 같은 RSC 결과를 다시 그린다", async () => {
+    const reset = vi.fn();
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = userEvent.setup();
+    const { router } = renderWithRouter(<ErrorPage error={new Error("boom")} reset={reset} />);
+
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
 });

@@ -24,7 +24,8 @@ export function SearchScreen({ view }: { view: SearchView }) {
 
   if (view.empty) {
     return (
-      <div className="isg-card">
+      // 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다.
+      <div className="isg-card [overflow-wrap:anywhere]">
         <StateView kind="search-empty" query={view.query} />
       </div>
     );

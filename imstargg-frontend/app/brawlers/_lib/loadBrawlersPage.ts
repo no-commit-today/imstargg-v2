@@ -16,6 +16,11 @@ export interface BrawlersPageData {
    * 클라이언트의 `statisticsQueries.brawlerResult(null, 기본 조건)` 과 같은 키 · 같은 모양이라 그 쿼리의 initialData 로 넘긴다.
    */
   stats: BrawlerResultStatistics | null;
+  /**
+   * 서버가 그린 시각(ms). ISR 쪽은 만든 뒤 오래 남으므로 '최근 업데이트: n분 전' 의 첫 글자(서버 · 수화)를 이 시각으로 세고,
+   * 통계 쿼리의 `initialDataUpdatedAt` 으로 넘겨 오래된 값은 마운트에 다시 받는다.
+   */
+  renderedAt: number;
 }
 
 /**
@@ -36,5 +41,5 @@ export async function loadBrawlersPage(): Promise<BrawlersPageData> {
     brawlerApi.list({ next: { revalidate: CACHE_SECONDS.HOUR } }),
     patchesAndStats,
   ]);
-  return { brawlers: list.content.map(toBrawler), ...rest };
+  return { brawlers: list.content.map(toBrawler), ...rest, renderedAt: Date.now() };
 }

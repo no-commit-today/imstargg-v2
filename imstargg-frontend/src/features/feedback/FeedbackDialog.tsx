@@ -15,7 +15,11 @@ export type FeedbackDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-/** 닫으면 본문이 내려가 폼 상태(고른 만족도 · 쓴 글 · 결과 문구)가 모두 초기화된다. */
+/**
+ * 닫으면 본문이 내려가 폼 상태(고른 만족도 · 쓴 글 · 결과 문구)가 모두 초기화된다.
+ * 간격 · 글자 · 모서리는 디자인 시스템 값이다(`--spacing: 1px` 라 숫자가 곧 px): 묶음 사이 16(대화상자 안 TagGuide 와 같다),
+ * 칸 안 8(칩 묶음 간격과 같다), 입력 칸은 검색 칸과 같은 모서리 12 · 안쪽 12 · 글자 16px(16 미만이면 iOS 가 확대한다).
+ */
 export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   return (
     <Dialog title="의견 보내기" open={open} onOpenChange={onOpenChange}>
@@ -41,7 +45,7 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-16"
       onSubmit={(e) => {
         e.preventDefault();
         send();
@@ -64,8 +68,8 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
             options={RATING_OPTIONS}
             onValueChange={setRating}
           />
-          <div className="flex flex-col gap-2">
-            <label htmlFor={textareaId} className="text-ink-2 text-sm font-semibold">
+          <div className="flex flex-col gap-8">
+            <label htmlFor={textareaId} className="text-(length:--fs-body) leading-(--lh-body) font-semibold text-ink-2">
               의견
             </label>
             <textarea
@@ -74,9 +78,9 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
               maxLength={FEEDBACK_MAX_LENGTH}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="bg-fill-on-float text-ink w-full resize-y rounded-lg p-3 text-base"
+              className="w-full resize-y rounded-12 bg-fill-on-float p-12 text-[16px] leading-(--lh-body) text-ink"
             />
-            <span className="text-ink-3 self-end text-sm">
+            <span className="self-end text-(length:--fs-small) leading-(--lh-small) text-ink-3">
               {content.length.toLocaleString("en-US")} / {FEEDBACK_MAX_LENGTH.toLocaleString("en-US")}
             </span>
           </div>

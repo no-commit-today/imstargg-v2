@@ -8,6 +8,9 @@ describe("normalizeTag", () => {
     ["%2388J8Q9RPV", "#88J8Q9RPV"],
     ["%2388j8q9rpv", "#88J8Q9RPV"],
     [" #88J8Q9RPV ", "#88J8Q9RPV"],
+    // 주소로 들어온 앞 공백(%20)은 풀고 나서 한 번 더 다듬는다(/players/%20%23ABC).
+    ["%20%2388J8Q9RPV", "#88J8Q9RPV"],
+    ["%2388J8Q9RPV%20", "#88J8Q9RPV"],
   ])("normalizes %s -> %s", (input, expected) => {
     expect(normalizeTag(input)).toBe(expected);
   });
@@ -33,7 +36,18 @@ describe("isValidTag", () => {
     expect(isValidTag("#88J8Q9RPV")).toBe(true);
     expect(isValidTag("88J8Q9RPV")).toBe(true);
   });
+  it("인코딩된 앞뒤 공백은 태그 밖이다", () => {
+    expect(isValidTag("%20%2388J8Q9RPV")).toBe(true);
+  });
+  it("게임 문자 집합(0289CGJLPQRUVY) 밖 영숫자는 잘못된 태그다(O 는 0 이 아니다)", () => {
+    expect(isValidTag("#PO0L")).toBe(false);
+    expect(isValidTag("%23PO0L")).toBe(false);
+    expect(isValidTag("#P00L")).toBe(true);
+  });
   it("rejects invalid characters", () => {
+    expect(isValidTag("abc!")).toBe(false);
+    expect(isValidTag("%23abc%20")).toBe(false);
+    expect(isValidTag("#한글")).toBe(false);
     expect(isValidTag("##ABC")).toBe(false);
     expect(isValidTag("ABC?")).toBe(false);
     expect(isValidTag("")).toBe(false);

@@ -85,4 +85,20 @@ describe("loadClubPage", () => {
     useApi(opts);
     await expect(loadClubPage(TAG)).rejects.toThrow();
   });
+
+  // 주소로 들어온 태그가 게임 태그 꼴이 아니면 부르지 않고 없음(missing, 갱신 상태 null)으로 넘긴다(플레이어와 같다).
+  it.each([
+    ["영숫자 밖 문자", "abc!", "#ABC!"],
+    ["게임 문자 밖 영숫자(O)", "%23PO0L", "#PO0L"],
+  ])("%s(%s)는 API 를 부르지 않고 없음이다", async (_name, raw, tag) => {
+    const calls: string[] = [];
+    server.use(
+      http.all("*", ({ request }) => {
+        calls.push(request.url);
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+    await expect(loadClubPage(raw)).resolves.toEqual({ kind: "missing", tag, renewal: null });
+    expect(calls).toEqual([]);
+  });
 });

@@ -167,4 +167,27 @@ describe("EntityNotFound", () => {
     renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={null} footer={<button type="button">태그 찾는 법</button>} />);
     expect(screen.getByRole("button", { name: "태그 찾는 법" })).toBeInTheDocument();
   });
+
+  // 주소로 들어온 태그가 게임 태그 꼴이 아니면 갱신 상태를 부르지 않고 불러오기도 두지 않는다(누르면 POST 가 간다).
+  it.each([
+    ["player", "#ABC!", "게임에 없는 플레이어 태그예요", "플레이어 태그"],
+    ["club", "#PO0L", "게임에 없는 클럽 태그예요", "클럽 태그"],
+  ] as const)("%s 의 잘못된 태그(%s)는 처음부터 missing: 태그를 채운 검색 칸 + [다시 검색], [불러오기] 없음, 요청 없음", async (kind, tag, title, label) => {
+    const calls: string[] = [];
+    server.use(
+      http.all("*", ({ request }) => {
+        calls.push(`${request.method} ${request.url}`);
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+    renderWithRouter(<EntityNotFound kind={kind} tag={tag} initial={null} footer={<button type="button">태그 찾는 법</button>} />);
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    const search = screen.getByRole("search");
+    expect(within(search).getByRole("searchbox", { name: label })).toHaveValue(tag);
+    expect(within(search).getByRole("link", { name: "다시 검색" })).toHaveAttribute("href", `/search?q=${encodeURIComponent(tag)}`);
+    expect(screen.queryByRole("button", { name: /불러오기/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "태그 찾는 법" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toEqual([]);
+  });
 });

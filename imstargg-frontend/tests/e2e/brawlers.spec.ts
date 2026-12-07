@@ -65,3 +65,30 @@ for (const width of WIDTHS.filter((w) => w < 1024)) {
     expect(small).toEqual([]);
   });
 }
+
+// shallow 주소 훅은 Next 의 이동(history.pushState)도 들어야 한다: 같은 쪽으로 가는 메뉴 링크를 누르면 주소가 기본 조건이 되고
+// 셀렉트 · 표도 기본 조건으로 돌아온다(주소와 화면이 어긋나지 않는다).
+for (const [width, menu] of [
+  [1440, ".isg-header__nav"],
+  [390, ".isg-tabbar"],
+] as const) {
+  test(`${width}px: 티어를 바꾼 뒤 '브롤러' 메뉴(${menu})로 /brawlers 에 오면 주소 · 셀렉트 · 표가 기본 조건이다`, async ({ page }) => {
+    await open(page, width);
+    // 셀렉트를 누르기 전에 수화를 기다린다(rankings.spec 과 같다).
+    await page.waitForFunction(() => {
+      const buttons = Array.from(document.querySelectorAll("main button"));
+      return buttons.length > 0 && buttons.every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps")));
+    });
+    const tier = page.getByRole("button", { name: /^티어 구간/ });
+    await tier.click();
+    await page.getByRole("option", { name: "트로피 2,000+" }).click();
+    await expect(page).toHaveURL(/\/brawlers\?tier=TROPHY_2000_PLUS$/);
+    await expect(tier).toContainText("트로피 2,000+");
+    await expect(page.getByRole("table", { name: "브롤러 티어 표" })).not.toHaveAttribute("aria-busy", "true");
+
+    await page.locator(menu).getByRole("link", { name: "브롤러" }).click();
+    await expect(page).toHaveURL(/\/brawlers$/);
+    await expect(tier).toContainText("트로피 1,000+");
+    await expect(page.getByRole("table", { name: "브롤러 티어 표" })).not.toHaveAttribute("aria-busy", "true");
+  });
+}

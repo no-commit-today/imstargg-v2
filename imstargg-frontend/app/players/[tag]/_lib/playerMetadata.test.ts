@@ -59,4 +59,12 @@ describe("playerMetadata", () => {
     expect(m.title).toBe("플레이어 기록이 아직 없어요 | ImStarGG");
     expect(m.robots).toEqual({ index: false, follow: false });
   });
+
+  it("주소의 잘못된 태그는 부르지 않고 '게임에 없는 플레이어 태그예요' 제목 · 색인 안 함(두 탭)", async () => {
+    for (const tab of ["battles", "brawlers"] as const) {
+      const m = await playerMetadata("abc!", tab);
+      expect(m.title).toBe("게임에 없는 플레이어 태그예요 | ImStarGG");
+      expect(m.robots).toEqual({ index: false, follow: false });
+    }
+  });
 });

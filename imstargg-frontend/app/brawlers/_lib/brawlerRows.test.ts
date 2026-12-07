@@ -5,6 +5,7 @@ import {
   filterBrawlerRows,
   hardestEnemies,
   joinBrawlerRows,
+  MATCHUP_MIN_BATTLES,
   parseRole,
   ROLE_OPTIONS,
   sortBrawlerRows,
@@ -160,12 +161,16 @@ describe("toRowView", () => {
 });
 
 describe("hardestEnemies", () => {
-  const enemy = (e: Brawler | null, winRate: number): EnemyResultStatsItem => ({
+  const enemy = (e: Brawler | null, winRate: number, battleCount = 2500): EnemyResultStatsItem => ({
     brawler: COLT,
     enemyBrawler: e,
-    battleCount: 500,
+    battleCount,
     pickRate: 0.01,
     winRate,
+  });
+
+  it("전투 하한은 상세 '상대하기 어려운 브롤러' 카드와 같은 2,000(데이터 공백 문서 2절, app/brawlers/[id]/_lib/matchupRows 와 같은 값)", () => {
+    expect(MATCHUP_MIN_BATTLES).toBe(2000);
   });
 
   it("응답 순서(어려운 상대 먼저)의 앞 셋을 핀 링크로, 상대가 빠진 줄은 건너뛴다", () => {
@@ -175,6 +180,11 @@ describe("hardestEnemies", () => {
       { href: "/brawlers/16000016", name: "팸", imageUrl: "https://cdn.test/pin/16000016.webp" },
       { href: "/brawlers/16000010", name: "엘 프리모", imageUrl: "https://cdn.test/pin/16000010.webp" },
     ]);
+  });
+
+  it("전투 2,000 미만 줄은 거른다(상세와 같은 규칙): 표본이 적은 상대가 맨 앞에 서지 않는다", () => {
+    const items = [enemy(FRANK, 0.2, 500), enemy(PAM, 0.3, 1999), enemy(EL_PRIMO, 0.35, 2000), enemy(COLT, 0.4)];
+    expect(hardestEnemies(items).map((p) => p.name)).toEqual(["엘 프리모", "콜트"]);
   });
 
   it("없으면 빈 목록", () => {

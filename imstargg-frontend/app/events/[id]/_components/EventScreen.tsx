@@ -1,8 +1,8 @@
 "use client";
 
 import { StateView } from "@/ds/components";
+import { useNow } from "@/web/useNow";
 import { remainingLabel, toEventCard } from "../../_lib/eventCards";
-import { useNow } from "../../_components/useNow";
 import type { EventPageData } from "../_lib/loadEventPage";
 import { EventHero } from "./EventHero";
 import { RankStats } from "./RankStats";
@@ -23,9 +23,9 @@ export function EventScreen({ event, endTime, renderedAt, stats }: EventPageData
       <RecentEventUpdate event={event} />
       <EventHero card={card} />
       {stats.kind === "result" ? (
-        <ResultStats eventId={event.id} patches={stats.patches} event={stats.event} overall={stats.overall} />
+        <ResultStats eventId={event.id} patches={stats.patches} event={stats.event} overall={stats.overall} renderedAt={renderedAt} />
       ) : stats.kind === "rank" ? (
-        <RankStats eventId={event.id} patches={stats.patches} rank={stats.rank} />
+        <RankStats eventId={event.id} patches={stats.patches} rank={stats.rank} renderedAt={renderedAt} />
       ) : (
         <>
           <StatsTitle />

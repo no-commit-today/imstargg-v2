@@ -6,6 +6,8 @@ import { SegmentedControl, type ChoiceOption } from "@/ds/components";
 import type { Brawler } from "@/domains/brawler/model";
 import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import type { EnemyResultStatsItem, PairResultStatsItem, TrioResultStatsItem } from "@/domains/statistics/model";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
 import { withPartner, withSubject } from "../_lib/heroView";
 import { easyMatchups, hardMatchups, pairMatchups, trioMatchups, type MatchupRow } from "../_lib/matchupRows";
 import { MatchupCard } from "./MatchupCard";
@@ -42,7 +44,8 @@ function cardState(query: UseQueryResult<unknown>, rows: MatchupRow[] | undefine
 /**
  * '이기는 법'(보드 BrawlerDesktop · BrawlerMobile `#matchups`). 카드 넷을 늘 그리고, 1024 이상은 2열 격자로 넷 다,
  * 1024 미만은 세그먼트(상대 목록 · 조합 목록)가 고른 카드만 보인다(CSS 로만 가른다). 티어 · 패치를 바꾸는 동안은
- * 앞 표를 두고 aria-busy 다.
+ * 앞 표를 두고 aria-busy 다. 광고는 화면 관례대로 '데이터가 있는' 때만 절 바로 뒤에 둔다: 카드 가운데 표가 하나라도 있을 때다
+ * (모두 받는 중 · 실패 · 데이터가 부족해요면 없다). fragment 로 돌려 광고도 main 의 flex 항목이 된다.
  */
 export function MatchupSection({ brawler, filter, isDefault, initial }: MatchupSectionProps) {
   const titleId = useId();
@@ -74,51 +77,56 @@ export function MatchupSection({ brawler, filter, isDefault, initial }: MatchupS
   const pairs = cardState(pair, pairRows);
   const trios = cardState(trio, trioRows);
 
+  const hasTable = [hardRows, easyRows, pairRows, trioRows].some((rows) => rows !== undefined && rows.length > 0);
+
   const enemyColumns = { subject: "상대", rate: `${brawler.name} 승률` };
   const comboColumns = { subject: "팀원", rate: "조합 승률" };
 
   return (
-    <section id="matchups" className="flex flex-col gap-12" aria-labelledby={titleId}>
-      <h2 id={titleId} className="title-section m-0 lg:text-[20px]/[28px] lg:tracking-[-0.02em]">
-        이기는 법
-      </h2>
-      <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(440px,1fr))] lg:gap-16">
-        <div className="flex flex-col gap-8 lg:contents">
-          <SegmentedControl label="상대 목록" value={enemyPick} options={ENEMY_OPTIONS} onValueChange={setEnemyPick} className="lg:hidden" />
-          <MatchupCard
-            title="상대하기 어려운 브롤러"
-            dialogTitle={`${withSubject(brawler.name)} 상대하기 어려운 브롤러`}
-            columns={enemyColumns}
-            hiddenOnMobile={enemyPick !== "hard"}
-            {...hard}
-          />
-          <MatchupCard
-            title="상대하기 쉬운 브롤러"
-            dialogTitle={`${withSubject(brawler.name)} 상대하기 쉬운 브롤러`}
-            columns={enemyColumns}
-            hiddenOnMobile={enemyPick !== "easy"}
-            {...easy}
-          />
+    <>
+      <section id="matchups" className="flex flex-col gap-12" aria-labelledby={titleId}>
+        <h2 id={titleId} className="title-section m-0 lg:text-[20px]/[28px] lg:tracking-[-0.02em]">
+          이기는 법
+        </h2>
+        <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(440px,1fr))] lg:gap-16">
+          <div className="flex flex-col gap-8 lg:contents">
+            <SegmentedControl label="상대 목록" value={enemyPick} options={ENEMY_OPTIONS} onValueChange={setEnemyPick} className="lg:hidden" />
+            <MatchupCard
+              title="상대하기 어려운 브롤러"
+              dialogTitle={`${withSubject(brawler.name)} 상대하기 어려운 브롤러`}
+              columns={enemyColumns}
+              hiddenOnMobile={enemyPick !== "hard"}
+              {...hard}
+            />
+            <MatchupCard
+              title="상대하기 쉬운 브롤러"
+              dialogTitle={`${withSubject(brawler.name)} 상대하기 쉬운 브롤러`}
+              columns={enemyColumns}
+              hiddenOnMobile={enemyPick !== "easy"}
+              {...easy}
+            />
+          </div>
+          <div className="flex flex-col gap-8 lg:contents">
+            <SegmentedControl label="조합 목록" value={comboPick} options={COMBO_OPTIONS} onValueChange={setComboPick} className="lg:hidden" />
+            <MatchupCard
+              title="함께하면 좋은 브롤러"
+              dialogTitle={`${withPartner(brawler.name)} 함께하면 좋은 브롤러`}
+              columns={comboColumns}
+              hiddenOnMobile={comboPick !== "pair"}
+              {...pairs}
+            />
+            <MatchupCard
+              title="함께하면 좋은 3인 조합"
+              dialogTitle={`${withPartner(brawler.name)} 함께하면 좋은 3인 조합`}
+              columns={comboColumns}
+              hiddenOnMobile={comboPick !== "trio"}
+              portraitOnlyMobile
+              {...trios}
+            />
+          </div>
         </div>
-        <div className="flex flex-col gap-8 lg:contents">
-          <SegmentedControl label="조합 목록" value={comboPick} options={COMBO_OPTIONS} onValueChange={setComboPick} className="lg:hidden" />
-          <MatchupCard
-            title="함께하면 좋은 브롤러"
-            dialogTitle={`${withPartner(brawler.name)} 함께하면 좋은 브롤러`}
-            columns={comboColumns}
-            hiddenOnMobile={comboPick !== "pair"}
-            {...pairs}
-          />
-          <MatchupCard
-            title="함께하면 좋은 3인 조합"
-            dialogTitle={`${withPartner(brawler.name)} 함께하면 좋은 3인 조합`}
-            columns={comboColumns}
-            hiddenOnMobile={comboPick !== "trio"}
-            portraitOnlyMobile
-            {...trios}
-          />
-        </div>
-      </div>
-    </section>
+      </section>
+      {hasTable ? <AdUnit slot={AD_SLOTS.brawlerDetail} /> : null}
+    </>
   );
 }

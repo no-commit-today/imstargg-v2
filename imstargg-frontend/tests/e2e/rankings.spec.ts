@@ -107,6 +107,21 @@ test.describe("국가 · 브롤러 바꾸기", () => {
     expect(rsc).toEqual([]);
   });
 
+  // shallow 주소 훅은 Next 의 이동(history.pushState)도 들어야 한다(brawlers.spec 과 같은 경우).
+  test("/rankings: 국가를 바꾼 뒤 헤더 '랭킹' 메뉴로 /rankings 에 오면 주소 · 셀렉트 · 표가 글로벌이다", async ({ page }) => {
+    await open(page, "/rankings", 1440);
+    const country = page.getByRole("button", { name: /국가/ });
+    await country.click();
+    await page.getByRole("option", { name: "한국" }).click();
+    await expect(page).toHaveURL(/\/rankings\?country=kr$/);
+    await expect(page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).not.toHaveAttribute("aria-busy", "true");
+
+    await page.locator(".isg-header__nav").getByRole("link", { name: "랭킹" }).click();
+    await expect(page).toHaveURL(/\/rankings$/);
+    await expect(country).toContainText("글로벌");
+    await expect(page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" })).toBeVisible();
+  });
+
   test("브롤러 상세의 '전체 랭킹' 주소(?brawler · country)로 바로 들어오면 그 조건의 표", async ({ page }) => {
     await open(page, "/rankings/brawlers?brawler=16000001&country=kr", 390);
     await expect(page.getByRole("table", { name: "한국 콜트 트로피 랭킹" })).not.toHaveAttribute("aria-busy", "true");

@@ -14,17 +14,35 @@ export function mergeSearchParams(
 }
 
 const listeners = new Set<() => void>();
-let popstateBound = false;
+let installed = false;
 
 function notify(): void {
   for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void): () => void {
-  if (!popstateBound && typeof window !== "undefined") {
-    window.addEventListener("popstate", notify);
-    popstateBound = true;
+/**
+ * 주소가 바뀌는 길을 모두 듣는다(처음 구독할 때 한 번): 뒤로 · 앞으로(popstate)와 history.pushState · replaceState.
+ * Next 의 이동(Link · router.push)은 pushState 로 주소만 바꾸고 popstate 를 내지 않아, 같은 쪽으로 가는 링크
+ * (`/brawlers?tier=…` → `/brawlers`)를 누르면 화면이 그대로 남아 주소와 어긋났다. 감쌀 때 그 자리에 있던 함수
+ * (Next 가 이미 감쌌으면 그것)를 this · 인자 그대로 부른다. Next 는 이 호출을 useInsertionEffect 안에서 하므로
+ * 그 자리에서 React 갱신을 일으키지 않게 다음 마이크로태스크에 알린다.
+ */
+function install(): void {
+  if (installed || typeof window === "undefined") return;
+  installed = true;
+  window.addEventListener("popstate", notify);
+  for (const method of ["pushState", "replaceState"] as const) {
+    const original = window.history[method];
+    window.history[method] = function (this: History, ...args: Parameters<History["pushState"]>) {
+      const result = original.apply(this, args);
+      queueMicrotask(notify);
+      return result;
+    };
   }
+}
+
+function subscribe(listener: () => void): () => void {
+  install();
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

@@ -30,6 +30,7 @@ import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json
 import resultEvent from "../../../../tests/fixtures/api/statistics/result-event.json";
 import trioColt from "../../../../tests/fixtures/api/statistics/trio/16000001.json";
 import { server } from "../../../../tests/setup/msw";
+import { hydrateAt } from "../../../../tests/setup/hydrateAt";
 import { renderWithProviders } from "../../../../tests/setup/renderWithProviders";
 import { selectableEvents } from "../_lib/eventOptions";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
@@ -59,6 +60,7 @@ function pageData(over: Partial<BrawlerPageData> = {}): BrawlerPageData {
       rotationEvents.content.map((r) => toRotationEvent(r as any)),
       rankedEvents.content.map((e) => toBattleEvent(e as any)),
     ),
+    renderedAt: Date.now(),
     ...over,
   };
 }
@@ -164,6 +166,31 @@ describe("BrawlerScreen", () => {
 
     await new Promise((r) => setTimeout(r, 50));
     for (const path of STAT_PATHS) expect(api.count(path), path).toBe(0);
+  });
+
+  // ISR 쪽은 만든 뒤 오래 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀐다.
+  it("오래된 ISR HTML 을 수화하면 '최근 업데이트' 가 지금 기준으로 바뀐다(수화 어긋남 없이)", async () => {
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultAll }) });
+    const last = Date.parse(PATCHES[0].lastBattleAt);
+    const serverAt = last + 5 * 60_000;
+    const { container, serverHtml, errors } = await hydrateAt(
+      () => <BrawlerScreen {...pageData({ renderedAt: serverAt })} />,
+      serverAt,
+      last + 2 * 3_600_000,
+    );
+    expect(serverHtml).toContain("최근 업데이트: 5분 전");
+    expect(container).toHaveTextContent("2,851,681전투 · 최근 업데이트: 2시간 전");
+    expect(errors).toEqual([]);
+  });
+
+  it("서버 값이 만든 지 오래됐으면(initialDataUpdatedAt = renderedAt) 머리 지표 통계를 마운트에 한 번 다시 받는다", async () => {
+    const api = useApi({ "/v1/statistics/brawler/result": () => ({ body: resultAll }) });
+    renderWithProviders(<BrawlerScreen {...pageData({ renderedAt: Date.now() - 10 * 60_000 })} />);
+    await waitFor(() => expect(api.count("/v1/statistics/brawler/result")).toBe(1));
+    expect(Object.fromEntries(api.calls["/v1/statistics/brawler/result"][0])).toEqual({
+      tierRange: "TROPHY_1000_PLUS",
+      patchDate: "2026-11-11",
+    });
   });
 
   it("지표 띠(isg-keys)는 머리 안(1024 이상) · 이벤트 셀렉트 아래(1024 미만) 두 자리에 있고 CSS 로 하나를 숨긴다", () => {

@@ -16,7 +16,7 @@ function ClubLink({ club, className }: { club: NonNullable<ProfileView["club"]>;
   return (
     <Link
       href={club.href}
-      // 클럽 상세는 요청 때 그리는 쪽이라 미리 받으면 클럽 로더를 부른다.
+      // 요청을 줄이려 끈다. loading 이 없는 동적 주소(클럽 상세)의 미리 받기는 라우터 상태만 받고 쪽 데이터(클럽 로더)는 부르지 않는다.
       prefetch={false}
       className={`inline-flex min-h-(--touch-min) items-center gap-4 text-ink-2 no-underline ${className ?? ""}`}
     >
@@ -87,7 +87,7 @@ function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {
 export function PlayerHeader({ shell }: { shell: Found }) {
   const v = toProfileView(shell.player);
   const ranked = toRankedKpi(shell.player.ranked);
-  const recent = toRecentKpis(shell.battles.content);
+  const recent = toRecentKpis(shell.battles?.content ?? null);
   const { player } = shell;
 
   return (

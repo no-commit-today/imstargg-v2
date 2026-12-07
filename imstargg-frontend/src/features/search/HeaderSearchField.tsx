@@ -42,8 +42,10 @@ function subscribeMobile(onChange: () => void): () => void {
 const subscribeNothing = () => () => {};
 
 /**
- * 1024 미만인가(홈 칸의 안내 문구 하나만 바꾼다). 속성 글자는 CSS 로 바꿀 수 없어 마운트 뒤 matchMedia 를 따른다:
- * 서버 · 수화 첫 렌더는 데스크탑 문구(정적 홈의 첫 HTML), 1024 미만이면 수화 직후 바뀐다. 마크업 모양은 바꾸지 않는다.
+ * 1024 미만인가. 마운트 뒤 matchMedia 를 따르고 서버 · 수화 첫 렌더는 거짓(데스크탑)이다. 마크업 모양은 바꾸지 않는다.
+ * - home: 칸의 안내 문구 하나만 바꾼다(속성 글자는 CSS 로 바꿀 수 없다). 정적 홈의 첫 HTML 은 데스크탑 문구다.
+ * - page: 검색 화면 칸의 목록(최근 검색 · 미리보기)은 1024 미만에서만 연다. 1024 이상은 목록 자리(SearchPageSlot)가 숨어 있어
+ *   열면 보이지 않는 목록이 최근 검색 재검증 요청만 낸다.
  */
 function useNarrow(enabled: boolean): boolean {
   return useSyncExternalStore(
@@ -129,13 +131,14 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
   }
   const [floatOpen, setFloatOpen] = useState(false);
   const slot = usePageSlot();
-  const narrowHome = useNarrow(variant === "home");
+  const narrow = useNarrow(variant === "home" || variant === "page");
+  const narrowHome = variant === "home" && narrow;
 
   const query = value.trim();
   const page = variant === "page";
-  // page: 자리가 있고, 입력 전(최근 검색)이거나 주소의 q 와 다른 검색어를 칠 때(미리보기)만 깐다.
+  // page: 1024 미만이고 자리가 있고, 입력 전(최근 검색)이거나 주소의 q 와 다른 검색어를 칠 때(미리보기)만 깐다.
   // 주소의 q 그대로면 숨긴다(서버가 그린 결과를 보인다).
-  const open = page ? slot !== null && (query === "" || query !== (urlQuery ?? "").trim()) : floatOpen;
+  const open = page ? narrow && slot !== null && (query === "" || query !== (urlQuery ?? "").trim()) : floatOpen;
 
   // 미리보기는 목록을 한 번 연 뒤부터 부른다: 주소의 q 로 채운 칸은 포커스 전에 부르지 않고,
   // 닫았다 다시 열 때는 앞 결과가 그대로 있다(닫을 때 비우면 디바운스 값이 그대로라 다시 부르지 않는다).

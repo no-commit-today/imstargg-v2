@@ -9,12 +9,11 @@ import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/dom
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
-import { formatRelativeTime } from "@/lib/time";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey } from "../_lib/resultRows";
 import { ResultStatsTable } from "./ResultStatsTable";
-import { LoadingRows, StateCard, StatsFilterRow, StatsTitle } from "./StatsParts";
+import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -34,6 +33,8 @@ export interface ResultStatsProps {
   /** 기본 조건(트로피 1,000+ · 최신 패치)의 이벤트 1인 통계 · 모든 이벤트 1인 통계. 패치가 없으면 null. */
   event: BrawlerResultStatistics | null;
   overall: BrawlerResultStatistics | null;
+  /** 서버가 그린 시각(ms): 메타 줄의 첫 글자와 서버 값의 나이(initialDataUpdatedAt). */
+  renderedAt: number;
 }
 
 /**
@@ -41,7 +42,7 @@ export interface ResultStatsProps {
  * '전체 대비 %p' 는 이 이벤트와 모든 이벤트의 1인 통계를 같은 조건으로 잇는다. 두 쿼리가 따로 오므로 둘 다 새 조건 값이
  * 올 때까지 앞 조건의 짝을 그대로 보이고(aria-busy) 한 번에 바꾼다 — 다른 조건끼리 이은 %p 를 그리지 않는다.
  */
-export function ResultStats({ eventId, patches, event, overall }: ResultStatsProps) {
+export function ResultStats({ eventId, patches, event, overall, renderedAt }: ResultStatsProps) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const [sort, setSort] = useState<TableSort<ResultSortKey>>(DEFAULT_RESULT_SORT);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -53,11 +54,14 @@ export function ResultStats({ eventId, patches, event, overall }: ResultStatsPro
   const eventQuery = useQuery({
     ...statisticsQueries.brawlerResult(eventId, statsFilter),
     initialData: isDefault ? (event ?? undefined) : undefined,
+    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
+    initialDataUpdatedAt: renderedAt,
     enabled: patchDate !== null,
   });
   const overallQuery = useQuery({
     ...statisticsQueries.brawlerResult(null, statsFilter),
     initialData: isDefault ? (overall ?? undefined) : undefined,
+    initialDataUpdatedAt: renderedAt,
     enabled: patchDate !== null,
   });
 
@@ -98,7 +102,7 @@ export function ResultStats({ eventId, patches, event, overall }: ResultStatsPro
   }
 
   let body: ReactNode;
-  let meta: string | null = null;
+  let meta: StatsMeta | null = null;
   if (failed) {
     body = (
       <StateCard>
@@ -134,9 +138,7 @@ export function ResultStats({ eventId, patches, event, overall }: ResultStatsPro
     );
   } else {
     const lastBattleAt = patches.find((p) => p.patchDate === shown.filter.patchDate)?.lastBattleAt;
-    meta = lastBattleAt
-      ? `${formatNumber(shown.event.totalBattleCount)}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt)}`
-      : `${formatNumber(shown.event.totalBattleCount)}전투`;
+    meta = { battles: formatNumber(shown.event.totalBattleCount), lastBattleAt: lastBattleAt ?? null };
     body = (
       <>
         <ResultStatsTable rows={rows} sort={sort} onSort={setSort} busy={busy} />
@@ -147,7 +149,7 @@ export function ResultStats({ eventId, patches, event, overall }: ResultStatsPro
 
   return (
     <>
-      <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} />
+      <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
       <StatsTitle />
       {body}
     </>

@@ -30,7 +30,10 @@ export interface EventPageData {
   event: BattleEvent;
   /** 지금 열린 이벤트(로테이션)면 종료 시각, 아니면 null(남은 시간 칩 없음). */
   endTime: string | null;
-  /** 서버가 그린 시각(ms). 남은 시간 칩의 첫 글자를 이 시각으로 계산한다(목록과 같다). */
+  /**
+   * 서버가 그린 시각(ms). 남은 시간 칩 · '최근 업데이트: n분 전' 의 첫 글자를 이 시각으로 계산하고(목록과 같다),
+   * 통계 쿼리의 `initialDataUpdatedAt` 으로 넘겨 오래된 값은 마운트에 다시 받는다.
+   */
   renderedAt: number;
   stats: EventStats;
 }

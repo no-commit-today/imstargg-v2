@@ -40,8 +40,8 @@ const TYPE_OPTIONS = [
   { value: "ranked", label: "경쟁전" },
 ] as const;
 
-function StateCard({ children }: { children: ReactNode }) {
-  return <div className="isg-card">{children}</div>;
+function StateCard({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className ? `isg-card ${className}` : "isg-card"}>{children}</div>;
 }
 
 export type PlayerBrawlersScreenProps = PlayerBrawlersTabData & {
@@ -170,7 +170,8 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
       </div>
       {roleArea}
       {rows.length === 0 ? (
-        <StateCard>
+        // 끊기지 않는 긴 이름 글자도 칸 안에서 줄을 바꾼다.
+        <StateCard className={trimmed ? "[overflow-wrap:anywhere]" : undefined}>
           {trimmed ? (
             <StateView
               kind="brawler-name-empty"

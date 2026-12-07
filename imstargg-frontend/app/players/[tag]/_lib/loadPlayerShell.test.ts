@@ -109,9 +109,9 @@ describe("loadPlayerShell", () => {
     expect(shell.tag).toBe(TAG);
     expect(shell.player.name).toBe("방랑하는고래");
     expect(shell.renewal?.status).toBe("COMPLETED");
-    expect(shell.battles.content).toHaveLength(1);
-    expect(shell.battles.hasNext).toBe(true);
-    expect(shell.battles.content[0].teams[0][0].brawler.brawler?.name).toBe("쉘리");
+    expect(shell.battles?.content).toHaveLength(1);
+    expect(shell.battles?.hasNext).toBe(true);
+    expect(shell.battles?.content[0].teams[0][0].brawler.brawler?.name).toBe("쉘리");
     expect(shell.owned.map((o) => o.brawler?.id)).toEqual([16000000]);
     expect(shell.brawlerCount).toBe(3);
     const battles = calls.find((u) => u.pathname.endsWith("/battles"))!;
@@ -140,10 +140,20 @@ describe("loadPlayerShell", () => {
     expect(shell.owned).toEqual([]);
   });
 
+  // 전투 첫 쪽만은 카드 안 상태(보드 · DS 'battles-error')라 쪽 전체를 오류로 만들지 않는다: null 로 넘긴다('없음'과 다르다).
+  it.each([400, 500])("전투 첫 쪽 실패(%i)는 던지지 않고 battles: null, 나머지는 그대로다", async (status) => {
+    useApi({ battles: status });
+    const shell = await loadPlayerShell(TAG);
+    if (shell.kind !== "found") throw new Error("found 여야 한다");
+    expect(shell.battles).toBeNull();
+    expect(shell.player.name).toBe("방랑하는고래");
+    expect(shell.owned.map((o) => o.brawler?.id)).toEqual([16000000]);
+    expect(shell.brawlerCount).toBe(3);
+  });
+
   it.each<[string, Opts]>([
     ["프로필", { player: 400 }],
     ["갱신 상태", { renewal: 400 }],
-    ["전투", { battles: 400 }],
     ["보유 브롤러", { owned: 400 }],
     ["브롤러 목록", { list: 400 }],
   ])("%s 실패(404 밖)는 삼키지 않는다", async (_name, opts) => {
@@ -154,5 +164,23 @@ describe("loadPlayerShell", () => {
   it("없는 프로필이어도 갱신 상태 실패(404 밖)는 던진다", async () => {
     useApi({ player: 404, battles: 404, owned: 404, renewal: 400 });
     await expect(loadPlayerShell(TAG)).rejects.toThrow();
+  });
+
+  // 백엔드는 영숫자 밖 문자에 500(재시도까지 네 엔드포인트 × 3번), 게임 문자 밖 영숫자(O)에 404 를 낸다.
+  // 주소로 들어온 태그가 게임 태그 꼴이 아니면 부르지 않고 없음(missing, 갱신 상태 null)으로 넘긴다: 화면이 '게임에 없는 태그'를 그린다.
+  it.each([
+    ["영숫자 밖 문자", "abc!", "#ABC!"],
+    ["인코딩된 공백이 섞인 글", "%23abc%20", "#ABC"],
+    ["게임 문자 밖 영숫자(O)", "%23PO0L", "#PO0L"],
+  ])("%s(%s)는 API 를 부르지 않고 없음이다", async (_name, raw, tag) => {
+    const calls: string[] = [];
+    server.use(
+      http.all("*", ({ request }) => {
+        calls.push(request.url);
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+    await expect(loadPlayerShell(raw)).resolves.toEqual({ kind: "missing", tag, renewal: null });
+    expect(calls).toEqual([]);
   });
 });

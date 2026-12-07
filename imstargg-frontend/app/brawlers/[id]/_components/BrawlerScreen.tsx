@@ -30,9 +30,8 @@ import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { routes } from "@/lib/routes";
 import { formatRelativeTime } from "@/lib/time";
-import { AdUnit } from "@/web/ads/AdUnit";
-import { AD_SLOTS } from "@/web/ads/slots";
 import { useActiveSection } from "@/web/useActiveSection";
+import { useNow } from "@/web/useNow";
 import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
 import { heroMeta, heroMetrics, rarityOf } from "../_lib/heroView";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
@@ -69,12 +68,38 @@ function MobileKeys({ state }: { state: HeroState }) {
 }
 
 /**
+ * 메타 줄('n전투 · 최근 업데이트: n분 전'). 서버 · 수화 첫 그림은 renderedAt(ISR 이 그린 시각) 기준이라 HTML 과 같고,
+ * 붙은 뒤에는 지금 시각으로 바뀐다(30초마다). 시계를 쓰는 가장 작은 자리라 화면 전체를 다시 그리지 않는다.
+ */
+function MetaLine({ battles, lastBattleAt, renderedAt }: { battles: string; lastBattleAt: string; renderedAt: number }) {
+  const now = useNow(renderedAt);
+  return (
+    <p className="text-(length:--fs-small) leading-(--lh-small) text-ink-2">
+      {`${battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`}
+    </p>
+  );
+}
+
+/**
  * 브롤러 상세 화면(보드 BrawlerDesktop · BrawlerMobile)의 본문. 서버가 받은 기본 조건 값을 첫 그림으로 쓰고,
  * 이벤트(머리 지표만) · 티어 구간 · 패치 · 트로피 구간(빌드만)은 주소 + 쿼리로 바꾼다(RSC 요청 없음).
- * 차례: (경로 · 머리 · 이벤트 셀렉트 · 지표 · 메타 줄 · 쪽 필터 · 목차) → 이기는 법 → 광고 → 빌드 → 랭킹.
+ * 차례: (경로 · 머리 · 이벤트 셀렉트 · 지표 · 메타 줄 · 쪽 필터 · 목차) → 이기는 법 → 광고(이기는 법에 표가 있을 때) → 빌드 → 랭킹.
  * 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 지표 띠만 두 자리에 그린다(설계 6절).
  */
-export function BrawlerScreen({ brawler, items, info, patches, stats, enemy, pair, trio, ownership, ranking, events }: BrawlerPageData) {
+export function BrawlerScreen({
+  brawler,
+  items,
+  info,
+  patches,
+  stats,
+  enemy,
+  pair,
+  trio,
+  ownership,
+  ranking,
+  events,
+  renderedAt,
+}: BrawlerPageData) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const eventId = parseEventChoice(events, filter.eventId);
   const patchDate = filter.patchDate;
@@ -89,6 +114,8 @@ export function BrawlerScreen({ brawler, items, info, patches, stats, enemy, pai
   const head = useQuery({
     ...statisticsQueries.brawlerResult(eventId, statsFilter ?? { tier: filter.tierRange, patchDate: "" }),
     initialData: isDefault && eventId === null ? (stats ?? undefined) : undefined,
+    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
+    initialDataUpdatedAt: renderedAt,
     enabled: statsFilter !== null,
   });
   const metrics = useMemo(() => (head.data ? heroMetrics(head.data, brawler.id) : undefined), [head.data, brawler.id]);
@@ -106,10 +133,7 @@ export function BrawlerScreen({ brawler, items, info, patches, stats, enemy, pai
   else heroState = { kind: "ok", metrics };
 
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
-  const meta =
-    heroState.kind === "ok" && lastBattleAt
-      ? `${heroState.metrics.battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt)}`
-      : null;
+  const meta = heroState.kind === "ok" && lastBattleAt ? { battles: heroState.metrics.battles, lastBattleAt } : null;
 
   const eventOptions = useMemo(() => toEventOptions(events), [events]);
   const patchOptions = useMemo(
@@ -173,12 +197,7 @@ export function BrawlerScreen({ brawler, items, info, patches, stats, enemy, pai
               </FilterBar>
             ) : null}
             <MobileKeys state={heroState} />
-            {meta ? (
-              // 상대 시간은 서버(ISR)와 브라우저의 시각이 달라 글자가 어긋날 수 있다.
-              <p className="text-(length:--fs-small) leading-(--lh-small) text-ink-2" suppressHydrationWarning>
-                {meta}
-              </p>
-            ) : null}
+            {meta ? <MetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
           </div>
         </div>
         {statsFilter !== null ? (
@@ -211,7 +230,6 @@ export function BrawlerScreen({ brawler, items, info, patches, stats, enemy, pai
           </div>
         </section>
       )}
-      {statsFilter !== null ? <AdUnit slot={AD_SLOTS.brawlerDetail} /> : null}
       <BuildCard
         brawler={brawler}
         items={items}

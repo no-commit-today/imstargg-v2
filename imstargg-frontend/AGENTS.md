@@ -18,6 +18,7 @@ pnpm test:e2e         # 픽스처로 빌드해 127.0.0.1:3100 에 띄우고 Play
 
 - 작업 중 빌드는 `build:fixture` 로만 한다. 운영 API 로 몰아 부르지 않는다.
 - 포트는 픽스처 API 4010 · E2E 서버 3100. 3000 은 쓰지 않는다.
+- `middleware.ts` 는 `PROXY_API_TARGET` 이 있을 때 `/proxy-api` 요청의 `Origin` 헤더를 지운다(운영 스모크 `test:e2e:prod` 가 기댄다).
 
 ## 층
 

@@ -83,8 +83,11 @@ const query = (u: URL | undefined) => (u ? Object.fromEntries(u.searchParams) : 
 describe("loadBrawlerPage", () => {
   it("브롤러 · 정보 · 패치 · 머리 1인 통계 · 상성 · 2인 · 3인 · 아이템 보유율 · 랭킹 · 이벤트를 받는다", async () => {
     const { find } = useApi();
+    const before = Date.now();
     const data = await loadBrawlerPage("16000001");
     expect(data).not.toBeNull();
+    // 서버가 그린 시각: 메타 줄의 첫 글자 · 머리 지표 쿼리의 initialDataUpdatedAt.
+    expect(data!.renderedAt).toBeGreaterThanOrEqual(before);
 
     expect(data!.brawler).toMatchObject({ id: 16000001, name: "콜트", rarity: "RARE", role: "DAMAGE_DEALER" });
     expect(data!.items.gadgets.map((g) => g.name)).toEqual(["쾌속 장전기"]);

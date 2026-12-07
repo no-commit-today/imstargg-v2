@@ -10,9 +10,9 @@ import { eventQueries } from "@/domains/event/queries";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { useDebouncedValue } from "@/web/useDebouncedValue";
+import { useNow } from "@/web/useNow";
 import { nextRefreshTarget, rotationCards, toEventCard, type EventCardView } from "../_lib/eventCards";
 import type { EventsPageData } from "../_lib/loadEventsPage";
-import { useNow } from "./useNow";
 
 /** 맵 이름 칸: 입력이 이만큼 멈춘 뒤 찾는다. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -117,7 +117,8 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
     );
   } else if (query.data.length === 0) {
     body = (
-      <div className="isg-card">
+      // 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다.
+      <div className="isg-card [overflow-wrap:anywhere]">
         <StateView
           kind="search-empty"
           query={name}

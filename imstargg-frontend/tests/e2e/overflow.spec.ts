@@ -14,6 +14,8 @@ const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.
 const WIDTHS = [360, 768, 1024, 1440];
 const enc = encodeURIComponent;
 const q = (query: string) => `/search?q=${enc(query)}`;
+/** 공백 없는 긴 검색어(80자): 상태 문구 · h1 이 칸 안에서 줄을 바꾼다. */
+const LONG = "x".repeat(80);
 
 type Route = { path: string; status?: number; ready?: string };
 
@@ -44,6 +46,8 @@ const ROUTES: Route[] = [
   { path: q("다") },
   { path: q(TAGS.tagPlayerOnly) },
   { path: q("zzz없음"), ready: "‘zzz없음’ 검색 결과가 없어요" },
+  { path: q(LONG), ready: `‘${LONG}’ 검색 결과가 없어요` },
+  { path: `/brawlers?q=${LONG}`, ready: `‘${LONG}’와 일치하는 브롤러가 없어요` },
   { path: "/no-such-page", status: 404 },
 ];
 

@@ -42,7 +42,10 @@ function useApi(opts: { patches?: unknown[]; brawlersStatus?: number; statsStatu
 describe("loadBrawlersPage", () => {
   it("브롤러 목록 · 패치 · 최신 패치의 트로피 1,000+ 1인 통계를 받는다", async () => {
     const statsUrls = useApi();
+    const before = Date.now();
     const data = await loadBrawlersPage();
+    // 서버가 그린 시각: 메타 줄의 첫 글자 · 통계 쿼리의 initialDataUpdatedAt.
+    expect(data.renderedAt).toBeGreaterThanOrEqual(before);
 
     expect(data.brawlers).toEqual([
       {

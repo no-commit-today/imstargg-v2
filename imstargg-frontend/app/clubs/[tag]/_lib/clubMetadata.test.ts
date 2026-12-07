@@ -42,4 +42,10 @@ describe("clubMetadata", () => {
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.alternates?.canonical).toMatch(/\/clubs\/%23CQRRY22LV$/);
   });
+
+  it("주소의 잘못된 태그는 부르지 않고 '게임에 없는 클럽 태그예요' 제목 · 색인 안 함", async () => {
+    const m = await clubMetadata("%23PO0L");
+    expect(m.title).toBe("게임에 없는 클럽 태그예요 | ImStarGG");
+    expect(m.robots).toEqual({ index: false, follow: false });
+  });
 });

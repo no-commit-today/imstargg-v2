@@ -429,6 +429,7 @@ describe("HeaderSearchField — 헤더", () => {
 
 describe("HeaderSearchField — 검색 화면(page)", () => {
   it("입력 전 최근 검색 목록을 헤더 밖 SearchPageSlot 에 문서 흐름(isg-searchdrop--page)으로 깐다", async () => {
+    mobile(true);
     renderWithRouter(
       <>
         <header data-testid="header">
@@ -451,6 +452,7 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
 
   it("주소의 q 와 같은 검색어면 목록을 숨기고(서버 결과를 보인다), 다른 검색어를 치면 미리보기를 깐다", async () => {
     const user = userEvent.setup();
+    mobile(true);
     api({ brawlers: [COLT] });
     renderWithRouter(
       <>
@@ -468,5 +470,31 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
     const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
     expect(region).toHaveClass("isg-searchdrop--page");
     expect(await within(region).findByRole("link", { name: /콜트/ })).toHaveAttribute("href", "/brawlers/16000001");
+  });
+
+  // 데스크탑 /search 에서 SearchPageSlot 은 lg:hidden 이라 보이지 않는다: page 칸이 열린 것으로 보아 최근 검색 재검증을 내지 않는다.
+  it("1024 이상(matchMedia 거짓)에서는 page 칸이 열리지 않는다: 목록 없음, 최근 검색 재검증 요청 없음", async () => {
+    mobile(false);
+    localStorage.setItem(
+      RECENTS_KEY,
+      JSON.stringify([{ kind: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: null, sub: "#88J8Q9RPV", addedAt: 1 }]),
+    );
+    let revalidated = 0;
+    server.use(
+      http.get("*/v1/players/:tag", () => {
+        revalidated += 1;
+        return HttpResponse.json(player("HelloWorld", "#88J8Q9RPV"));
+      }),
+    );
+    renderWithRouter(
+      <>
+        <HeaderSearchField variant="page" />
+        <SearchPageSlot />
+      </>,
+      { pathname: "/search" },
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(revalidated).toBe(0);
   });
 });

@@ -189,4 +189,36 @@ describe("BattlesTab", () => {
     expect(screen.queryByText(/처치|사망|피해/)).toBeNull();
     expect(screen.queryByText("밴")).toBeNull();
   });
+
+  // 서버가 전투 첫 쪽을 받지 못했으면(battles: null) 카드 안 상태다: 마운트에 다시 부르지 않고 [다시 시도] 로 받는다.
+  it("첫 쪽이 없으면(서버 실패) 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도], 요약 · 모드별 승률 없음, 다시 시도가 받아 그린다", async () => {
+    const user = userEvent.setup();
+    const calls = useMore([{ body: { content: FIRST, hasNext: false } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={null} />);
+    const list = screen.getByRole("region", { name: "최근 전투" });
+    expect(within(list).getByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
+    expect(list.querySelector('.isg-state[data-kind="error"]')).not.toBeNull();
+    expect(screen.queryByRole("region", { name: "최근 25전투 요약" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "모드별 승률" })).toBeNull();
+    expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toHaveLength(0);
+
+    await user.click(within(list).getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(rows()).toHaveLength(4));
+    expect(calls).toHaveLength(1);
+    expect(calls[0].get("offset")).toBe("0");
+    expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
+  });
+
+  it("첫 쪽이 없을 때 [다시 시도] 도 실패하면 같은 상태로 남는다", async () => {
+    const user = userEvent.setup();
+    const calls = useMore([{ status: 500 }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={null} />);
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await waitFor(() => expect(screen.getByRole("button", { name: "다시 시도" })).not.toHaveAttribute("aria-busy", "true"));
+    expect(screen.getByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /팀 상세$/ })).toBeNull();
+  });
 });

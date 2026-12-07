@@ -3,7 +3,8 @@ const VALID_BODY = /^[0289CGJLPQRUVY]+$/;
 function decode(input: string): string {
   let s = input.trim();
   try {
-    if (s.includes("%")) s = decodeURIComponent(s);
+    // 주소로 들어온 공백(%20)은 풀고 나서야 보인다(/players/%20%23ABC): 한 번 더 다듬는다.
+    if (s.includes("%")) s = decodeURIComponent(s).trim();
   } catch {
     // ignore — fall through to validation
   }

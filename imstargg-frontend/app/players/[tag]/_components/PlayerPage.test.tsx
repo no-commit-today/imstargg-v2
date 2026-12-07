@@ -100,6 +100,8 @@ type Scenario = {
   battles?: unknown[];
   /** POST 뒤의 전투 첫 쪽(없으면 battles 그대로) */
   battlesAfter?: unknown[];
+  /** 전투 첫 쪽의 실패 상태 코드 */
+  battlesStatus?: number;
 };
 
 function useApi(s: Scenario) {
@@ -111,6 +113,7 @@ function useApi(s: Scenario) {
     http.get(`${BASE}/battles`, () => {
       battleGets += 1;
       if (!s.found) return new HttpResponse(null, { status: 404 });
+      if (s.battlesStatus) return new HttpResponse(null, { status: s.battlesStatus });
       const list = posted && s.battlesAfter ? s.battlesAfter : (s.battles ?? [battle("VICTORY", 8), battle("DEFEAT", -5), battle("VICTORY", 9)]);
       return HttpResponse.json({ content: list, hasNext: false });
     }),
@@ -226,6 +229,17 @@ describe("PlayerPage — 머리", () => {
     expect(winRate.querySelector(".isg-kpi__value")).toHaveTextContent("–");
     expect(winRate.querySelectorAll(".isg-kpi__sub")).toHaveLength(0);
     expect(screen.getByText("트로피 변동").closest(".isg-kpi")!.querySelector(".isg-kpi__value")).toHaveTextContent("–");
+  });
+
+  it("전투 첫 쪽이 실패하면(500) 쪽은 그대로 그리고 최근 25전투 승률 · 트로피 변동은 '–'", async () => {
+    useApi({ found: true, initial: renewal({}), battlesStatus: 500 });
+    await renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
+    const winRate = screen.getByText("최근 25전투 승률").closest(".isg-kpi")!;
+    expect(winRate.querySelector(".isg-kpi__value")).toHaveTextContent("–");
+    expect(winRate.querySelectorAll(".isg-kpi__sub")).toHaveLength(0);
+    expect(screen.getByText("트로피 변동").closest(".isg-kpi")!.querySelector(".isg-kpi__value")).toHaveTextContent("–");
+    expect(screen.getByText("탭 내용")).toBeInTheDocument();
   });
 
   it("태그 복사: 토스트 없이 아이콘이 바뀌고 aria-live 로 알린다", async () => {

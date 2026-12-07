@@ -18,16 +18,20 @@ const FOOT = "flex justify-center px-16 pt-8 pb-16";
  * 더 보기는 `battleQueries.playerBattles` 무한 쿼리(25개씩). 실패는 토스트 없이 목록 끝의 글자 + [다시 시도](설계 7절).
  * 갱신이 끝나면 useRenewal 이 이 태그의 쿼리를 무효화해 받은 쪽들을 다시 받는다. 카드 머리의 모드 셀렉트는
  * 백엔드에 모드 인자가 없어 두지 않는다(데이터 공백 문서 1절).
+ * 서버가 첫 쪽을 받지 못했으면(firstPage null) initialData 없이 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도](refetch)다.
+ * 서버가 이미 다시 시도했으므로 마운트에 저절로 다시 부르지 않는다(서버 HTML 과 수화 첫 그림이 같다).
  */
-export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceResponse<Battle> }) {
+export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceResponse<Battle> | null }) {
   const titleId = useId();
   const query = useInfiniteQuery({
     ...battleQueries.playerBattles(tag),
-    initialData: { pages: [firstPage], pageParams: [0] },
+    initialData: firstPage ? { pages: [firstPage], pageParams: [0] } : undefined,
+    enabled: firstPage !== null,
   });
   // 몇 분 전은 이 목록을 처음 그린 시각으로 센다(서버와 브라우저 시각이 달라 글자가 어긋날 수 있다 — 행이 suppressHydrationWarning).
   const [now] = useState(() => Date.now());
   const rows = useMemo(() => {
+    if (!query.data) return [];
     const seen = new Map<string, number>();
     return query.data.pages
       .flatMap((p) => p.content)
@@ -90,7 +94,16 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
             최근 전투
           </h2>
         </header>
-        {rows.length === 0 ? (
+        {!query.data ? (
+          <StateView
+            kind="battles-error"
+            actions={
+              <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
+                다시 시도
+              </Button>
+            }
+          />
+        ) : rows.length === 0 ? (
           <StateView kind="battles-empty" />
         ) : (
           <>

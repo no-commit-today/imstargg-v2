@@ -88,8 +88,12 @@ function signed(n: number): string {
   return "0";
 }
 
-/** 머리 지표 둘(최근 25전투 승률 · 트로피 변동). 요약 카드와 같은 `summarizeBattles` 를 쓴다(설계 5절). */
-export function toRecentKpis(battles: readonly Battle[]): RecentKpis {
+/**
+ * 머리 지표 둘(최근 25전투 승률 · 트로피 변동). 요약 카드와 같은 `summarizeBattles` 를 쓴다(설계 5절).
+ * 전투 첫 쪽을 받지 못했으면(null) 둘 다 null('–')이다.
+ */
+export function toRecentKpis(battles: readonly Battle[] | null): RecentKpis {
+  if (battles === null) return { winRate: null, record: null, trophyChange: null };
   const recent = battles.slice(0, SUMMARY_BATTLE_LIMIT);
   const summary = summarizeBattles(recent);
   const decided = summary.wins + summary.losses > 0;

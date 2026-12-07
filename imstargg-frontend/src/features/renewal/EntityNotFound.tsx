@@ -8,6 +8,7 @@ import type { RenewalResponse } from "@/domains/renewal/dto";
 import { isRenewalActive, type RenewalKind } from "@/domains/renewal/model";
 import { useRenewal } from "@/domains/renewal/queries";
 import { routes } from "@/lib/routes";
+import { isValidTag } from "@/lib/tag";
 
 export interface EntityNotFoundProps {
   kind: RenewalKind;
@@ -20,11 +21,30 @@ export interface EntityNotFoundProps {
 
 const NAME = { player: "플레이어", club: "클럽" } as const;
 
+const homeLink = (
+  <ButtonLink variant="secondary" href={routes.home()}>
+    홈으로
+  </ButtonLink>
+);
+
 /**
  * 플레이어 · 클럽이 아직 우리 DB 에 없을 때의 쪽 전체 상태(보드 PlayerNotFound*).
  * 불러오기 → 진행 중 → 완료되면 서버 화면을 다시 그려 상세가 된다.
+ * 태그가 게임 태그 꼴이 아니면(주소로 들어온 `abc!` · `#PO0L`) 처음부터 '게임에 없는 태그'다: 갱신 상태를 부르지 않고
+ * [불러오기] 도 두지 않는다(갱신 훅을 쓰지 않는 자리로 먼저 가른다).
  */
-export function EntityNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) {
+export function EntityNotFound(props: EntityNotFoundProps) {
+  if (!isValidTag(props.tag)) {
+    return (
+      <StateView kind={`${props.kind}-missing`} footer={props.footer} actions={homeLink}>
+        <MissingSearch kind={props.kind} tag={props.tag} />
+      </StateView>
+    );
+  }
+  return <RenewableNotFound {...props} />;
+}
+
+function RenewableNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) {
   const router = useRouter();
   const { state, trigger, triggering, triggerFailed } = useRenewal(kind, tag, {
     initial,
@@ -35,11 +55,7 @@ export function EntityNotFound({ kind, tag, initial, footer }: EntityNotFoundPro
   const [sawActive, setSawActive] = useState(false);
   if (!sawActive && (triggering || isRenewalActive(state))) setSawActive(true);
   const name = NAME[kind];
-  const home = (
-    <ButtonLink variant="secondary" href={routes.home()}>
-      홈으로
-    </ButtonLink>
-  );
+  const home = homeLink;
 
   if (state.kind === "notFound" && !triggering) {
     return (

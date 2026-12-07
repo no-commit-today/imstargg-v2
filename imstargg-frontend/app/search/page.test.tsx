@@ -44,6 +44,14 @@ describe("/search 메타데이터", () => {
     expect(meta.alternates?.canonical).toMatch(/\/search$/);
     expect((await generateMetadata(params())).title).toBe("통합 검색 | ImStarGG");
   });
+
+  it("긴 검색어는 제목에서 30자로 자르고 말줄임(…)을 붙인다, h1 은 그대로", async () => {
+    const long = "x".repeat(80);
+    expect((await generateMetadata(params(long))).title).toBe(`'${"x".repeat(30)}…' 검색 결과 | ImStarGG`);
+    expect((await generateMetadata(params("가".repeat(30)))).title).toBe(`'${"가".repeat(30)}' 검색 결과 | ImStarGG`);
+    // 글자(코드 포인트) 단위로 센다: 이모지를 반으로 가르지 않는다.
+    expect((await generateMetadata(params("😀".repeat(31)))).title).toBe(`'${"😀".repeat(30)}…' 검색 결과 | ImStarGG`);
+  });
 });
 
 describe("/search", () => {

@@ -8,7 +8,8 @@ import { toBrawlerRankStats, toBrawlerResultStatistics } from "@/domains/statist
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
 import { server } from "../../../../tests/setup/msw";
-import { renderWithRouter } from "../../../../tests/setup/nextRouter";
+import { hydrateAt } from "../../../../tests/setup/hydrateAt";
+import { fakeRouter, renderWithRouter, RouterProvider } from "../../../../tests/setup/nextRouter";
 import type { EventPageData } from "../_lib/loadEventPage";
 import { EventScreen } from "./EventScreen";
 
@@ -129,6 +130,50 @@ async function chooseTier(user: ReturnType<typeof userEvent.setup>, label: strin
 beforeEach(() => {
   window.history.replaceState(null, "", "/events/15001330");
   window.localStorage.clear();
+});
+
+// ISR 쪽은 만든 뒤 오래 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀌고,
+// 서버 값의 나이(initialDataUpdatedAt = renderedAt)가 오래됐으면 마운트에 다시 받는다.
+describe("EventScreen — 최근 업데이트(ISR)", () => {
+  const last = Date.parse(PATCHES[0].lastBattleAt);
+  const serverAt = last + 5 * MIN;
+
+  it.each([
+    ["결과형", () => resultData({ renderedAt: serverAt, endTime: null }), "290,962전투 · 최근 업데이트: 2시간 전"],
+    ["순위형", () => ({ ...rankData(), renderedAt: serverAt }), "최근 업데이트: 2시간 전"],
+  ] as const)("%s: 오래된 ISR HTML 을 수화하면 '최근 업데이트' 가 지금 기준으로 바뀐다(수화 어긋남 없이)", async (_kind, data, text) => {
+    useStatsApi({
+      event: { TROPHY_1000_PLUS: { body: EVENT_A } },
+      overall: { TROPHY_1000_PLUS: { body: OVERALL_A } },
+      rank: { TROPHY_1000_PLUS: { body: { content: RANK_A } } },
+    });
+    const { container, serverHtml, errors } = await hydrateAt(
+      () => (
+        <RouterProvider router={fakeRouter()} pathname="/events/15001330">
+          <EventScreen {...data()} />
+        </RouterProvider>
+      ),
+      serverAt,
+      last + 2 * HOUR,
+    );
+    expect(serverHtml).toContain("최근 업데이트: 5분 전");
+    expect(container).toHaveTextContent(text);
+    expect(errors).toEqual([]);
+  });
+
+  it("결과형: 서버 값이 오래됐으면 이벤트 · 전체 1인 통계를 마운트에 한 번씩 다시 받는다", async () => {
+    const calls = useStatsApi({ event: { TROPHY_1000_PLUS: { body: EVENT_A } }, overall: { TROPHY_1000_PLUS: { body: OVERALL_A } } });
+    renderWithRouter(<EventScreen {...resultData({ renderedAt: Date.now() - 10 * MIN })} />, { pathname: "/events/15001330" });
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls.map((u) => u.searchParams.has("eventId")).sort()).toEqual([false, true]);
+  });
+
+  it("순위형: 서버 값이 오래됐으면 순위형 통계를 마운트에 한 번 다시 받는다", async () => {
+    const calls = useStatsApi({ rank: { TROPHY_1000_PLUS: { body: { content: RANK_A } } } });
+    renderWithRouter(<EventScreen {...rankData()} renderedAt={Date.now() - 10 * MIN} />, { pathname: "/events/15000959" });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].pathname).toMatch(/\/brawler\/rank$/);
+  });
 });
 
 describe("EventScreen — 결과형", () => {

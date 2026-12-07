@@ -47,6 +47,11 @@ export interface BrawlerPageData {
   ranking: BrawlerRanking[];
   /** 머리 이벤트 셀렉트의 이벤트(지금 열린 맵 + 경쟁전 맵, 결과형만). */
   events: BattleEvent[];
+  /**
+   * 서버가 그린 시각(ms). ISR 쪽은 만든 뒤 오래 남으므로 '최근 업데이트: n분 전' 의 첫 글자(서버 · 수화)를 이 시각으로 세고,
+   * 머리 지표 쿼리의 `initialDataUpdatedAt` 으로 넘겨 오래된 값은 마운트에 다시 받는다.
+   */
+  renderedAt: number;
 }
 
 /**
@@ -111,5 +116,6 @@ export async function loadBrawlerPage(id: string): Promise<BrawlerPageData | nul
     ownership: toItemOwnership(ownership),
     ranking: ranking.content.map(toBrawlerRanking),
     events: selectableEvents(rotation.content.map(toRotationEvent), ranked.content.map(toBattleEvent)),
+    renderedAt: Date.now(),
   };
 }

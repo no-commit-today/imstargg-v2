@@ -14,6 +14,7 @@ import {
   CARD_ROWS,
   easyMatchups,
   hardMatchups,
+  MATCHUP_MIN_BATTLES,
   pairMatchups,
   toMatchupView,
   trioMatchups,
@@ -103,6 +104,10 @@ describe("거르기 · 정렬 규칙", () => {
     battleCount,
     pickRate: 0.01,
     winRate,
+  });
+
+  it("상대 · 2인 하한은 2,000(목록 모바일 펼친 행 app/brawlers/_lib/brawlerRows 와 같은 값)", () => {
+    expect(MATCHUP_MIN_BATTLES).toBe(2000);
   });
 
   it("상대 · 2인은 전투 2,000 이상만, 상대가 빠진 줄은 뺀다", () => {

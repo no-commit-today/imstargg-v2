@@ -4,7 +4,7 @@ import { toClub, type Club } from "@/domains/club/model";
 import { renewalApi } from "@/domains/renewal/api";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import { isNotFound } from "@/lib/http/errors";
-import { normalizeTag } from "@/lib/tag";
+import { isValidTag, normalizeTag } from "@/lib/tag";
 
 /**
  * 클럽 상세의 첫 데이터. 클럽이 404 면 없음 화면(`missing`)이다.
@@ -19,9 +19,10 @@ const FRESH = { cache: "no-store" } as const;
 
 /**
  * 클럽 · 갱신 상태를 함께 부른다(서로 기대지 않는다). '없음'은 클럽 404 뿐이고, 그 밖의 실패는 삼키지 않는다
- * (재시도는 apiFetch 가 한다).
+ * (재시도는 apiFetch 가 한다). 주소의 태그가 게임 태그 꼴이 아니면 부르지 않고 없음이다(플레이어 로더와 같다).
  */
 const load = cache(async (tag: string): Promise<ClubPageData> => {
+  if (!isValidTag(tag)) return { kind: "missing", tag, renewal: null };
   const [club, renewal] = await Promise.allSettled([clubApi.get(tag, FRESH), renewalApi.get("club", tag, FRESH)]);
   if (renewal.status === "rejected") throw renewal.reason;
   if (club.status === "rejected") {

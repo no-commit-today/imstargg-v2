@@ -104,6 +104,21 @@ test.describe("/clubs/[tag] 첫 HTML", () => {
       expect(res.headers()["content-type"]).toContain("image/png");
     }
   });
+
+  // 주소로 들어온 잘못된 태그는 API 를 부르지 않고 '게임에 없는 태그' 다: 영숫자 밖 문자(백엔드 500) · 게임 문자 밖 영숫자(O, 백엔드 404).
+  for (const [name, target] of [
+    ["영숫자 밖 문자", "/clubs/abc!"],
+    ["게임 문자 밖 영숫자(O)", url("#PO0L")],
+  ]) {
+    test(`${name}(${target}): 200 · '게임에 없는 클럽 태그예요' · [불러오기] 없음 · 색인 안 함`, async ({ request }) => {
+      const res = await request.get(target);
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      expect(html).toContain("게임에 없는 클럽 태그예요");
+      expect(html).not.toContain("클럽 불러오기");
+      expect(html).toContain('<meta name="robots" content="noindex, nofollow"/>');
+    });
+  }
 });
 
 test.describe("클럽 없음 화면과 갱신 전이", () => {

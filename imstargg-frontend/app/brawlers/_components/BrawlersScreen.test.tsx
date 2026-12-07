@@ -7,6 +7,7 @@ import { toBrawler } from "@/domains/brawler/model";
 import { toBrawlerResultStatistics } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { server } from "../../../tests/setup/msw";
+import { hydrateAt } from "../../../tests/setup/hydrateAt";
 import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
 import { BrawlersScreen } from "./BrawlersScreen";
 
@@ -82,16 +83,21 @@ function useStatsApi(replies: Record<string, StatsReply>) {
   return calls;
 }
 
-function renderScreen(opts: { patches?: StatsPatch[]; withStats?: boolean } = {}) {
+function screenUi(opts: { patches?: StatsPatch[]; withStats?: boolean; renderedAt?: number } = {}) {
   const patches = opts.patches ?? PATCHES;
   const withStats = opts.withStats ?? patches.length > 0;
-  return renderWithProviders(
+  return (
     <BrawlersScreen
       brawlers={BRAWLERS}
       patches={patches}
       stats={withStats ? toBrawlerResultStatistics(DEFAULT_STATS as Parameters<typeof toBrawlerResultStatistics>[0]) : null}
-    />,
+      renderedAt={opts.renderedAt ?? Date.now()}
+    />
   );
+}
+
+function renderScreen(opts: { patches?: StatsPatch[]; withStats?: boolean; renderedAt?: number } = {}) {
+  return renderWithProviders(screenUi(opts));
 }
 
 const table = () => screen.getByRole("table", { name: "브롤러 티어 표" });
@@ -110,6 +116,24 @@ async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, opti
 describe("BrawlersScreen", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/brawlers");
+  });
+
+  // ISR 쪽은 만든 뒤 오래 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀐다.
+  it("오래된 ISR HTML 을 수화하면 '최근 업데이트' 가 지금 기준으로 바뀐다(수화 어긋남 없이)", async () => {
+    useStatsApi({ TROPHY_1000_PLUS: { body: DEFAULT_STATS } });
+    const last = Date.parse(PATCHES[0].lastBattleAt);
+    const serverAt = last + 5 * 60_000;
+    const { container, serverHtml, errors } = await hydrateAt(() => screenUi({ renderedAt: serverAt }), serverAt, last + 2 * 3_600_000);
+    expect(serverHtml).toContain("최근 업데이트: 5분 전");
+    expect(container).toHaveTextContent("1,284,302전투 · 최근 업데이트: 2시간 전");
+    expect(errors).toEqual([]);
+  });
+
+  it("서버 값이 만든 지 오래됐으면(initialDataUpdatedAt = renderedAt) 마운트에 통계를 한 번 다시 받는다", async () => {
+    const calls = useStatsApi({ TROPHY_1000_PLUS: { body: DEFAULT_STATS } });
+    renderScreen({ renderedAt: Date.now() - 10 * 60_000 });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(Object.fromEntries(calls[0])).toEqual({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" });
   });
 
   it("첫 렌더(서버 값)에 등급 있는 브롤러 행과 승률 · 픽률이 있고 통계를 다시 부르지 않는다", async () => {
@@ -241,9 +265,10 @@ describe("BrawlersScreen", () => {
     server.use(
       http.get("*/v1/statistics/brawler/enemy/result", ({ request }) => {
         enemyCalls.push(new URL(request.url).searchParams);
-        const item = (e: BrawlerResponse, winRate: number) => ({ brawler: COLT, enemyBrawler: e, battleCount: 800, pickRate: 0.01, winRate });
+        const item = (e: BrawlerResponse, winRate: number, battleCount = 2500) => ({ brawler: COLT, enemyBrawler: e, battleCount, pickRate: 0.01, winRate });
+        // 전투 2,000 미만(팸)은 상세와 같은 하한으로 거른다.
         return HttpResponse.json({
-          content: [item(BULL, 0.41), item(FRANK, 0.43), item(BIBI, 0.45), item(PAM, 0.47)],
+          content: [item(PAM, 0.3, 1999), item(BULL, 0.41), item(FRANK, 0.43), item(BIBI, 0.45), item(PAM, 0.47)],
         });
       }),
     );
@@ -279,7 +304,7 @@ describe("BrawlersScreen", () => {
   it("펼친 행은 조건을 바꾸면 앞 조건의 상대를 두지 않고 새 조건 값이 올 때까지 받는 중이다", async () => {
     const user = userEvent.setup();
     useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000 } });
-    const item = (e: BrawlerResponse) => ({ brawler: COLT, enemyBrawler: e, battleCount: 800, pickRate: 0.01, winRate: 0.4 });
+    const item = (e: BrawlerResponse) => ({ brawler: COLT, enemyBrawler: e, battleCount: 2500, pickRate: 0.01, winRate: 0.4 });
     server.use(
       http.get("*/v1/statistics/brawler/enemy/result", async ({ request }) => {
         const tier = new URL(request.url).searchParams.get("tierRange");
@@ -370,6 +395,7 @@ describe("BrawlersScreen", () => {
         brawlers={BRAWLERS}
         patches={PATCHES}
         stats={toBrawlerResultStatistics(ungraded as Parameters<typeof toBrawlerResultStatistics>[0])}
+        renderedAt={Date.now()}
       />,
     );
     expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
