@@ -3,6 +3,7 @@ package com.imstargg.worker.brawlstars.schedule.collection
 import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionEventModeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionEventModeJpaRepository
+import com.imstargg.worker.brawlstars.application.collection.CollectionEventModeService
 import com.imstargg.worker.brawlstars.implement.collection.CollectionEventModeSnapshot
 import io.mockk.every
 import io.mockk.mockk
@@ -20,7 +21,7 @@ class CollectionEventModeReloadSchedulerTest {
             RuntimeException("db down")
         val snapshot = CollectionEventModeSnapshot(repository)
         snapshot.reload()
-        val sut = CollectionEventModeReloadScheduler(snapshot)
+        val sut = CollectionEventModeReloadScheduler(CollectionEventModeService(snapshot))
 
         // when
         sut.reload()

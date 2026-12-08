@@ -1,6 +1,6 @@
 package com.imstargg.worker.brawlstars.schedule.collection
 
-import com.imstargg.worker.brawlstars.implement.collection.CollectionEventModeSnapshot
+import com.imstargg.worker.brawlstars.application.collection.CollectionEventModeService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.scheduling.annotation.Scheduled
@@ -11,7 +11,7 @@ private val log = KotlinLogging.logger {}
 @Component
 @ConditionalOnProperty(prefix = "app.schedule.collection-event-mode-reload", name = ["enabled"], havingValue = "true")
 class CollectionEventModeReloadScheduler(
-    private val collectionEventModeSnapshot: CollectionEventModeSnapshot,
+    private val collectionEventModeService: CollectionEventModeService,
 ) {
     @Scheduled(
         fixedDelayString = "\${app.schedule.collection-event-mode-reload.interval}",
@@ -19,7 +19,7 @@ class CollectionEventModeReloadScheduler(
     )
     fun reload() {
         try {
-            collectionEventModeSnapshot.reload()
+            collectionEventModeService.reload()
         } catch (e: Exception) {
             log.warn(e) { "통계 수집 모드 다시 읽기 실패, 이전 목록을 유지한다" }
         }

@@ -134,12 +134,6 @@ val PINNED_SOURCE_RULES: Set<Violation> =
             "com/imstargg/worker/brawlstars/implement/player/PlayerUpdater.kt",
             "com.imstargg.infrastructure.redis.core.statistics.player.PlayerBrawlerStatsCacheStore",
         ),
-        // §7-9: 워커의 스케줄러(수집 유형 다시 읽기)가 implement 를 부른다
-        Violation(
-            "ENTRY_TO_IMPLEMENT",
-            "com/imstargg/worker/brawlstars/schedule/collection/CollectionEventModeReloadScheduler.kt",
-            "com.imstargg.worker.brawlstars.implement.collection.CollectionEventModeSnapshot",
-        ),
         // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
         Violation(
             "OFFICIAL_API",
