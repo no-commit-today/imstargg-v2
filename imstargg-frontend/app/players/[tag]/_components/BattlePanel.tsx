@@ -3,8 +3,8 @@ import { BrawlerAvatar, GameImage, ResultBadge } from "@/ds/components";
 import type { BattlePanel as Panel, PanelPlayer, PanelTeam } from "../_lib/battleRows";
 
 /*
- * 펼친 전투(보드 `l-panel`): 결과형은 팀 카드 둘, 순위형(쇼다운)은 순위 카드. 디자인 시스템에 없는 조립이다(결정 기록 26장).
- * 처치 · 사망 · 피해량 열과 밴 줄은 응답에 없어 두지 않는다(데이터 공백 문서 1절).
+ * 펼친 전투(보드 `l-panel`): 결과형은 팀 카드 둘, 순위형(쇼다운)은 순위 카드. 디자인 시스템에 없는 조립이다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 26장).
+ * 처치 · 사망 · 피해량 열과 밴 줄은 응답에 없어 두지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
  * 선수 이름 링크는 덮개(::after)가 줄 · 카드 전체를 누르는 자리로 만든다(보드 `.l-player__link::after`).
  * 한 쪽에 링크가 수십 개라 미리 받지 않는다(플레이어 상세는 요청 때 그리는 쪽이다).
  */

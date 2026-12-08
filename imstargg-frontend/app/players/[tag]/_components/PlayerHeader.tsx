@@ -11,7 +11,7 @@ import { PlayerTabs } from "./PlayerTabs";
 
 type Found = Extract<PlayerShell, { type: "found" }>;
 
-/** 클럽 링크(보드 `l-club`): 클럽 배지가 응답에 없어 고정 클럽 그림이다(설계 7절). 누르는 상자 44px. */
+/** 클럽 링크(보드 `l-club`): 클럽 배지가 응답에 없어 고정 클럽 그림이다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). 누르는 상자 44px. */
 function ClubLink({ club, className }: { club: NonNullable<ProfileView["club"]>; className?: string }) {
   return (
     <Link
@@ -38,7 +38,7 @@ function Value({ children }: { children: string }) {
 
 /**
  * 경쟁전 칸(README KeyMetric 의 `isg-kpi` 마크업). 작은 줄 둘: 엘로 · 최고. 1024 미만은 최고 줄에서 엘로 숫자를 뺀다
- * (결정 기록 64 · 65장 '최고 마스터 III · 프로' / 데스크탑 '최고 마스터 III 9,512 · 프로 11,979'). KeyMetric 은 작은 줄을
+ * (결정 기록 `design-mockups/project/docs/DECISIONS.md` 64 · 65장 '최고 마스터 III · 프로' / 데스크탑 '최고 마스터 III 9,512 · 프로 11,979'). KeyMetric 은 작은 줄을
  * 글자로만 받아 이 칸만 같은 마크업을 직접 쓴다.
  */
 function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {

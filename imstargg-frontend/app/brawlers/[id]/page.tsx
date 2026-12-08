@@ -15,7 +15,7 @@ import { PAGE_CONTENT } from "@/shell/pageContent";
 type Params = { params: Promise<{ id: string }> };
 
 /**
- * ISR 60초, 첫 요청 때 만든다(설계 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
+ * ISR 60초, 첫 요청 때 만든다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
  * 주소의 조건(event · tier · patch · trophy)은 서버에서 읽지 않고 클라이언트가 읽는다.
  */
 export const revalidate = 60;

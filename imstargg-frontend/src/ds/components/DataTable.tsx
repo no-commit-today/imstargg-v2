@@ -6,7 +6,7 @@ import { BrawlerAvatar } from "./BrawlerAvatar";
 import { GameImage } from "./GameImage";
 
 /*
- * README DataTable 의 부품들. 통계 표를 범용 표 하나로 합치지 않는다(설계 6절): 화면이 thead · tbody 와 행을 짜고
+ * README DataTable 의 부품들. 통계 표를 범용 표 하나로 합치지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 6절): 화면이 thead · tbody 와 행을 짜고
  * 여기 부품으로 README 의 마크업 · 클래스 · ARIA 를 낸다. 열 폭은 README 의 열 클래스(isg-col-*)를 className 으로 준다.
  * 정렬할 수 없는 머리는 `<th scope="col">` 글자만 둔다. 펼치는 행은 ExpandableRow(상태가 있어 따로 둔 파일)다.
  */

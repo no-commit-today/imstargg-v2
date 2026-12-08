@@ -7,7 +7,7 @@ import { routes } from "@/lib/routes";
 import type { ClubHeadView } from "../_lib/clubView";
 
 /**
- * 경로(1024 이상)와 머리(보드 ClubDesktop 2·3 · ClubMobile 1·2). 플레이어 프로필 카드 꼴을 다시 쓴 조립이다(결정 기록 42장).
+ * 경로(1024 이상)와 머리(보드 ClubDesktop 2·3 · ClubMobile 1·2). 플레이어 프로필 카드 꼴을 다시 쓴 조립이다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 42장).
  * - 1024 이상: 카드 한 줄(배지 64 · 이름 · 태그 + 복사 + 유형 칩 · 소개 두 줄 · 갱신).
  * - 1024 미만: 카드 면 없이 배지 · 이름 줄 아래 갱신 줄. 소개는 쪽 끝의 접는 카드(ClubScreen)다.
  * 배지 · 이름 칸은 1024 이상에서 `contents` 로 풀려 갱신과 한 줄이 된다. 배지가 없거나 깨지면 고정 클럽 그림이다.

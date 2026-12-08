@@ -4,7 +4,7 @@ import { routes } from "@/lib/routes";
 import type { EventCardView } from "../../_lib/eventCards";
 
 /**
- * 경로(1024 이상)와 머리(보드 MapDesktop · MapMobile, 결정 기록 31장): 목록의 EventCard 를 그대로 쓰고 오른쪽은 여백이다.
+ * 경로(1024 이상)와 머리(보드 MapDesktop · MapMobile, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 31장): 목록의 EventCard 를 그대로 쓰고 오른쪽은 여백이다.
  * 머리 카드는 지금 쪽이라 링크가 아니다(href 없는 EventCard: div, 누르는 바탕 없음).
  * 폭은 목록 격자 한 칸과 같고 152px 까지(README EventCard). 쪽 제목 h1 은 화면 밖 이름이다(경로 · 상단 바에 맵 이름이 보인다).
  */

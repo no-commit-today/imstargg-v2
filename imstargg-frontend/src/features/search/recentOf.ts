@@ -8,7 +8,7 @@ import type { RecentEntry } from "@/web/recentSearchStorage";
 
 export type RecentInput = Omit<RecentEntry, "addedAt">;
 
-// 저장할 보이는 값(데이터 공백 문서 2절): 이름 · 그림 · 보조 글. 랭크처럼 자주 바뀌는 값은 넣지 않는다.
+// 저장할 보이는 값(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절): 이름 · 그림 · 보조 글. 랭크처럼 자주 바뀌는 값은 넣지 않는다.
 export const recentOf = {
   player: (p: Player): RecentInput => {
     const tag = normalizeTag(p.tag);

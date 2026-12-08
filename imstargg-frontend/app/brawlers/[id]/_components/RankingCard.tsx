@@ -32,7 +32,7 @@ export type RankingCardProps = {
 };
 
 /**
- * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 5절).
+ * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  * 국가를 바꾸는 동안 앞 표를 두고 aria-busy.
  */
 export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) {

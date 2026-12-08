@@ -2,7 +2,7 @@ import type { BattleEvent, RotationEvent } from "@/domains/event/model";
 import type { SelectOption } from "@/ds/components";
 
 /**
- * 머리 지표의 이벤트 셀렉트에 둘 이벤트(데이터 공백 문서 2절 · 4절 4): 지금 열린 맵(로테이션) → 경쟁전 맵 차례.
+ * 머리 지표의 이벤트 셀렉트에 둘 이벤트(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절 · 4절 4): 지금 열린 맵(로테이션) → 경쟁전 맵 차례.
  * 두 목록에 같은 이벤트가 있으면 지금 열린 맵 쪽에만 둔다. 머리 지표(티어 · 승률 · 픽률)는 결과형 1인 통계라
  * 결과형 모드의 이벤트만 둔다(순위형 · 통계를 모으지 않는 모드는 고르면 늘 데이터 부족이다).
  */

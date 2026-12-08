@@ -43,7 +43,7 @@ import { RecentBrawlerUpdate } from "./RecentBrawlerUpdate";
 import { serverSnapshot } from "@/web/serverSnapshot";
 import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
 
-/** 주소 키(설계 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
+/** 주소 키(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
 const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as const;
 const FILTER_DEFAULTS = {};
 /** 쪽 안 목차의 절. '잘 맞는 이벤트'(#maps)는 이벤트별 승률 묶음 API 가 없어 그리지 않으므로 목차에도 없다. */

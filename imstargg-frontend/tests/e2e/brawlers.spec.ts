@@ -35,7 +35,7 @@ for (const width of WIDTHS) {
   });
 }
 
-// 결정 기록 F26: 필터 줄 끝 흐림은 실제로 넘칠 때만. 기본 값의 줄은 399px 이라 399 미만(360 · 390)은 넘치고 414 는 넘치지 않는다.
+// 결정 기록 `design-mockups/project/docs/DECISIONS.md` F26: 필터 줄 끝 흐림은 실제로 넘칠 때만. 기본 값의 줄은 399px 이라 399 미만(360 · 390)은 넘치고 414 는 넘치지 않는다.
 test("필터 줄 끝 흐림은 넘칠 때만 붙는다", async ({ page }) => {
   await open(page, 360);
   const bar = page.locator(".isg-filterbar");

@@ -257,7 +257,7 @@ test.describe("/players/[tag] 모양", () => {
     await open(page, OK, 390);
     const row = page.locator("li.isg-result-row").first();
     const box = (await row.boundingBox())!;
-    // 결정 기록 64장: 첫 전투 행 아래가 상단 바 아래 788(= 화면 높이 안). 이 화면은 유형 칩이 없어 그보다 위다.
+    // 결정 기록 `design-mockups/project/docs/DECISIONS.md` 64장: 첫 전투 행 아래가 상단 바 아래 788(= 화면 높이 안). 이 화면은 유형 칩이 없어 그보다 위다.
     expect(box.y + box.height).toBeLessThanOrEqual(900);
   });
 

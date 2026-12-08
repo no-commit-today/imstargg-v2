@@ -20,7 +20,7 @@ export interface HeroMetrics {
 
 /**
  * 1인 통계에서 이 브롤러 줄의 머리 지표. 줄이 없거나 티어가 없으면(표본 부족, 기준값은 서버에만 둔다) null —
- * 머리는 '데이터가 부족해요' 다(데이터 공백 문서 2절).
+ * 머리는 '데이터가 부족해요' 다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절).
  */
 export function heroMetrics(stats: BrawlerResultStats, brawlerId: number): HeroMetrics | null {
   const item = stats.items.find((i) => i.brawler?.id === brawlerId);

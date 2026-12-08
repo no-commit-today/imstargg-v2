@@ -60,7 +60,7 @@ describe("loadClubPage", () => {
     expect(page.club.members.map((m) => m.tag)).toEqual(["#2LYV0CGPJ", "#GYQP0JQQ"]);
     expect(page.renewal?.status).toBe("COMPLETED");
     expect(calls.map((r) => new URL(r.url).pathname).sort()).toEqual([`/v1/clubs/${ENC}`, `/v1/clubs/${ENC}/renewal`]);
-    // 갱신으로 바뀌는 값이라 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 5절).
+    // 갱신으로 바뀌는 값이라 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
     expect(calls.map((r) => r.cache)).toEqual(["no-store", "no-store"]);
   });
 

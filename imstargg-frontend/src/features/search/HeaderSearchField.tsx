@@ -28,7 +28,7 @@ const WIDE_PLACEHOLDER = "#태그 · 플레이어 · 클럽 · 브롤러 · 맵"
 const NARROW_PLACEHOLDER = "#태그 또는 이름";
 
 /**
- * 통합 검색 칸 + 결과 목록(설계 5절). 제출하면 `/search?q=`, 줄을 고르면 그 주소로 가고 최근 검색에 더한다.
+ * 통합 검색 칸 + 결과 목록(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). 제출하면 `/search?q=`, 줄을 고르면 그 주소로 가고 최근 검색에 더한다.
  * 입력 전에는 최근 검색, 입력하면 묶음 넷(묶음마다 5줄)이다.
  *
  * `useSearchParams` 를 쓰는 앱의 유일한 자리다(`/search` 에서만 q 를 칸에 채운다). header · page 는 이 파일 안의

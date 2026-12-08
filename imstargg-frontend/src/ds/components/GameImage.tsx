@@ -39,6 +39,6 @@ export type GameImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "
 export function GameImage({ src: source, alt, loading = "lazy", decoding = "async", ...rest }: GameImageProps) {
   const { src, imgProps } = useImageFallback(source);
   if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- 게임 그림은 onError 로 빼야 해서 네이티브 img(설계 4절 · DS 문서)
+  // eslint-disable-next-line @next/next/no-img-element -- 게임 그림은 onError 로 빼야 해서 네이티브 img(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 4절 · DS 문서)
   return <img {...rest} {...imgProps} loading={loading} decoding={decoding} src={src} alt={alt} />;
 }

@@ -16,7 +16,7 @@ const MENU_ITEM =
 
 /**
  * 모든 화면 끝의 하단(보드 FooterDesktop · FooterMobile 을 한 마크업으로). 1024 미만은 고정된 하단 탭이 가리지 않게
- * 탭 바 높이만큼 아래 여백을 하단이 가진다(시안 결정 기록 F16).
+ * 탭 바 높이만큼 아래 여백을 하단이 가진다(시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` F16).
  */
 export function SiteFooter() {
   return (

@@ -79,7 +79,7 @@ describe("PlayerRankingScreen", () => {
     expect(within(rows[2]).getByText("클럽 없음")).toHaveClass("isg-table__sub");
     expect(within(rows[0]).getByText("90,000")).toHaveClass("isg-table__strong");
 
-    // 랭킹 갱신 시각은 응답에 없어 그리지 않는다(데이터 공백 문서).
+    // 랭킹 갱신 시각은 응답에 없어 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md`).
     expect(screen.queryByText(/최근 업데이트/)).toBeNull();
     expect(table).not.toHaveAttribute("aria-busy");
     await new Promise((r) => setTimeout(r, 50));

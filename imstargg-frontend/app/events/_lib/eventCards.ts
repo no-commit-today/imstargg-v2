@@ -43,7 +43,7 @@ export function toEventCard(event: BattleEvent, remaining: string | null = null)
 }
 
 /**
- * '현재 진행 중' 카드: 끝나는 순서(같으면 받은 순서, 시안 결정 기록 15장)와 남은 시간 칩.
+ * '현재 진행 중' 카드: 끝나는 순서(같으면 받은 순서, 시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 15장)와 남은 시간 칩.
  * 무엇이 지금 열려 있는지는 서버가 정한다: 끝난 이벤트도 빼지 않고 칩만 뺀다(서버 · 브라우저 카드 수가 같게).
  */
 export function rotationCards(rotation: readonly RotationEvent[], now: number): EventCardView[] {

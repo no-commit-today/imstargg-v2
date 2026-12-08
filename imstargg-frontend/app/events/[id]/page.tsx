@@ -15,7 +15,7 @@ import { PAGE_CONTENT } from "@/shell/pageContent";
 type Params = { params: Promise<{ id: string }> };
 
 /**
- * ISR 60초, 첫 요청 때 만든다(설계 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
+ * ISR 60초, 첫 요청 때 만든다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
  * 주소의 조건(tier · patch)은 서버에서 읽지 않고 클라이언트가 읽는다.
  * loading.tsx 를 두지 않는다: 두면 스트리밍이 먼저 200 을 보내 없는 이벤트가 soft 404 가 된다(Task 18 결정).
  */

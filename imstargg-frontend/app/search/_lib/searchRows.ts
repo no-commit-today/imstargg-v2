@@ -14,7 +14,7 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { normalizeTag } from "@/lib/tag";
 
-/** `/search` 결과의 플레이어 · 클럽 첫 쪽(설계 5절). 더 보기도 이 수씩이다(무한 쿼리 `search(q, 20)`). */
+/** `/search` 결과의 플레이어 · 클럽 첫 쪽(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). 더 보기도 이 수씩이다(무한 쿼리 `search(q, 20)`). */
 export const SEARCH_PAGE_SIZE = 20;
 
 /** h1(보드: 검색어가 있으면 `'콜트' 검색 결과`, 없으면 '통합 검색'). 1024 미만은 isg-sr. */

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { TagCopyButton } from "./TagCopyButton";
 
 /*
- * 태그 복사(설계 7절): 토스트 없이 아이콘이 Copy → Check 로 바뀌고 화면 밖 글자가 aria-live 로 알린다. 2초 뒤 되돌린다.
+ * 태그 복사(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절): 토스트 없이 아이콘이 Copy → Check 로 바뀌고 화면 밖 글자가 aria-live 로 알린다. 2초 뒤 되돌린다.
  * 클립보드는 브라우저 경계라 user-event 의 대체 클립보드를 쓰고, 실패는 그 writeText 를 거절시킨다.
  */
 afterEach(() => {

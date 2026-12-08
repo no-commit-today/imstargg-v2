@@ -14,7 +14,7 @@ export type ClubPageData =
   | { type: "missing"; tag: string; renewal: RenewalResponse | null }
   | { type: "found"; tag: string; club: Club; renewal: RenewalResponse | null };
 
-/** 갱신으로 바뀌는 값은 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 5절). */
+/** 갱신으로 바뀌는 값은 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 const FRESH = { cache: "no-store" } as const;
 
 /**

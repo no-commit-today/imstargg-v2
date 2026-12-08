@@ -76,7 +76,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
 }
 
 /**
- * 최근 검색(설계 5절 · 데이터 공백 문서 2절): 저장한 값으로 먼저 그린다.
+ * 최근 검색(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절 · 데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절): 저장한 값으로 먼저 그린다.
  * 주소(pathname)마다 `open` 이 처음 true 가 될 때(그 쪽에서 목록을 처음 열 때) 한 번 최신 값을 받아 덮어쓴다.
  * 헤더가 레이아웃에 남아 클라이언트 이동에도 이 훅이 살아 있어서, 기억은 인스턴스가 아니라 주소에 묶는다.
  * 서버 · 수화 첫 렌더는 빈 목록이다.

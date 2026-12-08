@@ -26,7 +26,7 @@ const jsonLd = {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      // 통합 검색(설계 8절). 이름이든 태그든 /search 가 갈라 준다.
+      // 통합 검색(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 이름이든 태그든 /search 가 갈라 준다.
       urlTemplate: `${env.NEXT_PUBLIC_SITE_URL}${routes.search()}?q={search_term_string}`,
     },
     "query-input": "required name=search_term_string",

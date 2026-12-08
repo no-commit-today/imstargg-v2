@@ -13,7 +13,7 @@ const TYPE_LABEL: Record<ClubType, string | null> = {
   UNKNOWN: null,
 };
 
-/** 역할 글자(칩 없이 글자, 결정 기록 42장). 모르는 역할은 빈 값('–')이다. */
+/** 역할 글자(칩 없이 글자, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 42장). 모르는 역할은 빈 값('–')이다. */
 const ROLE_LABEL: Record<ClubMemberRole, string | null> = {
   PRESIDENT: "회장",
   VICE_PRESIDENT: "부회장",

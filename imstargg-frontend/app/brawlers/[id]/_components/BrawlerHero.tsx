@@ -37,7 +37,7 @@ function Busy() {
 }
 
 /**
- * 브롤러 상세 머리(README BrawlerHero, 보드 BrawlerDesktop · BrawlerMobile `#overview`). 이 화면에서만 쓴다(설계 6절).
+ * 브롤러 상세 머리(README BrawlerHero, 보드 BrawlerDesktop · BrawlerMobile `#overview`). 이 화면에서만 쓴다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 6절).
  * 1024 이상의 지표 띠(승률 · 픽률)는 머리 안에, 1024 미만의 띠(티어 · 승률 · 픽률)는 화면이 이벤트 셀렉트 아래에 따로 그리고
  * CSS 로 하나를 숨긴다(설계 6절의 예외). 1024 미만에는 티어 면 · 상태 문구가 CSS 로 숨는다.
  */

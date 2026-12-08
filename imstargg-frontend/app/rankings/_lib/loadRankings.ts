@@ -51,7 +51,7 @@ export interface BrawlerRankingPageData {
   renderedAt: number;
 }
 
-/** 브롤러 목록 → 첫 브롤러의 글로벌 랭킹(설계 5절 '브롤러 목록의 첫 브롤러'). */
+/** 브롤러 목록 → 첫 브롤러의 글로벌 랭킹(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절 '브롤러 목록의 첫 브롤러'). */
 export async function loadBrawlerRankingPage(): Promise<BrawlerRankingPageData> {
   const list = await brawlerApi.list({ next: { revalidate: CACHE_SECONDS.HOUR } });
   const brawlers = list.content.map(toBrawler);

@@ -55,7 +55,7 @@ const TROPHY_STEPS = [
 ] as const;
 
 /**
- * 트로피 칸의 배지(결정 기록 33장): 프레스티지가 있으면 단계 그림(3까지) 위에 숫자,
+ * 트로피 칸의 배지(결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장): 프레스티지가 있으면 단계 그림(3까지) 위에 숫자,
  * 없으면 250 단위 트로피 단계 그림.
  */
 export function trophyBadge(prestigeLevel: number, trophies: number): { src: string; prestige: number } {

@@ -30,7 +30,7 @@ const rotation = load("events/rotation.json").content;
 const ranked = load("events/ranked.json").content;
 const events = new Map([...rotation.map((r) => r.event), ...ranked].map((e) => [e.id, e]));
 
-// 로테이션 시각은 픽스처를 받은 때(시안 기준 시각 2026-12-05T23:12Z, 결정 기록 15장)를 이 서버가 뜬 때로 옮겨 낸다.
+// 로테이션 시각은 픽스처를 받은 때(시안 기준 시각 2026-12-05T23:12Z, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 15장)를 이 서버가 뜬 때로 옮겨 낸다.
 // 그대로 내면 모든 이벤트가 이미 끝나 남은 시간 칩이 없다. 옮기는 양은 뜰 때 한 번 정해 같은 실행 안에서는 시각이 고정이다.
 const ROTATION_REFERENCE = Date.parse("2026-12-05T23:12:00Z");
 const rotationShift = Date.now() - ROTATION_REFERENCE;

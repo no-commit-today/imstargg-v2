@@ -8,7 +8,7 @@ import { loadPlayerShell, type PlayerShell } from "./loadPlayerShell";
 /**
  * 두 탭의 메타데이터. 같은 요청의 layout · page 와 공통 로더(React cache)를 함께 쓴다. 없는 플레이어(갱신 전)는 색인하지 않는다.
  *
- * 그림은 `[tag]` 자리의 `opengraph-image.tsx` · `twitter-image.tsx` 하나를 두 탭이 같이 쓴다(설계 8절). 배틀 탭은 같은 자리라
+ * 그림은 `[tag]` 자리의 `opengraph-image.tsx` · `twitter-image.tsx` 하나를 두 탭이 같이 쓴다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 배틀 탭은 같은 자리라
  * Next 가 파일 그림을 붙인다(`dynamicOg`). 브롤러 탭은 아래 자리에서 `openGraph` 를 새로 정하면 위 자리의 파일 그림이 빠지므로
  * (2026-12-08 픽스처 빌드에서 확인) 같은 그림 주소를 직접 넣는다. og 는 opengraph-image, 트위터는 twitter-image 다.
  */

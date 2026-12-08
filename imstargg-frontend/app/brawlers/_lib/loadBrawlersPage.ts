@@ -26,7 +26,7 @@ export interface BrawlersPageData {
 /**
  * `/brawlers` 첫 데이터. 브롤러 목록과 (패치 → 통계)를 함께 부른다.
  * 실패를 삼키지 않는다: 서버 GET 은 두 번 다시 시도한 뒤에도 실패하면 던지고, 빌드 · ISR 다시 그리기가 실패해
- * 앞 쪽이 그대로 남는다(설계 5절). 성공한 빈 패치 목록만 '통계 준비 중'이다.
+ * 앞 쪽이 그대로 남는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). 성공한 빈 패치 목록만 '통계 준비 중'이다.
  */
 export async function loadBrawlersPage(): Promise<BrawlersPageData> {
   const short = { next: { revalidate: CACHE_SECONDS.SHORT } };

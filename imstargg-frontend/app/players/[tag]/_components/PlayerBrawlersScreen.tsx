@@ -33,7 +33,7 @@ import {
 import type { PlayerBrawlersTabData } from "../_lib/loadPlayerBrawlersTab";
 import { OwnedBrawlersTable } from "./OwnedBrawlersTable";
 
-/** 주소 키(설계 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
+/** 주소 키(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
 const URL_DEFAULTS = { type: "trophy", season: "" };
 const TYPE_OPTIONS = [
   { value: "trophy", label: "트로피전" },

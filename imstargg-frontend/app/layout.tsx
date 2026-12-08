@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 /**
  * 루트 레이아웃: 하단 · 하단 탭 · 피드백 대화상자만 둔다. 사이트 헤더는 각 페이지가 보드의 모양으로 그린다
- * (설계 7절 '헤더의 자리'). 페이지는 헤더 + `main`(flex-1) 을 내고, 하단은 쪽 끝에 붙는다.
+ * (설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절 '헤더의 자리'). 페이지는 헤더 + `main`(flex-1) 을 내고, 하단은 쪽 끝에 붙는다.
  */
 export default function RootLayout({
   children,

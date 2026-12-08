@@ -6,12 +6,12 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 /**
- * 상대 · 2인 목록에 남기는 전투 수 하한(데이터 공백 문서 2절 '상대 · 짝 목록의 전투 2,000+ 거르기').
+ * 상대 · 2인 목록에 남기는 전투 수 하한(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절 '상대 · 짝 목록의 전투 2,000+ 거르기').
  * 서버는 30판 이상을 승률 차례(상대) · 수축 승률 차례(짝)로 주므로, 표본이 적은 줄이 맨 위에 서지 않게 화면이 거른다.
  * 화면에 이 기준을 풀어 쓰지 않는다(DataTable README '표 안에 산정 방식을 풀어 쓰지 않는다').
  */
 export const MATCHUP_MIN_BATTLES = 2000;
-/** 3인 목록의 전투 수 하한(시안 결정 기록 29장). 3인 조합은 줄마다 전투가 적다. */
+/** 3인 목록의 전투 수 하한(시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 29장). 3인 조합은 줄마다 전투가 적다. */
 export const TRIO_MIN_BATTLES = 300;
 /** 카드에 보이는 줄 수. '전체 보기' 대화상자는 거른 줄 전부다. */
 export const CARD_ROWS = 5;

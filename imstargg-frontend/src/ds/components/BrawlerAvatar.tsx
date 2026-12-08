@@ -43,7 +43,7 @@ export function BrawlerAvatar(props: BrawlerAvatarProps) {
     </span>
   );
   const img = src ? (
-    // eslint-disable-next-line @next/next/no-img-element -- 게임 그림은 onError 로 빼야 해서 네이티브 img(설계 4절 · DS 문서)
+    // eslint-disable-next-line @next/next/no-img-element -- 게임 그림은 onError 로 빼야 해서 네이티브 img(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 4절 · DS 문서)
     <img
       {...imgProps}
       className="isg-avatar__img"

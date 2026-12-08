@@ -11,7 +11,7 @@ import { isSameTag } from "@/lib/tag";
 
 /*
  * 전투 한 줄(보드 PlayerDesktop · PlayerMobile 의 `l-battle`, 디자인 시스템에 없는 조립)의 값.
- * 처치 · 사망 · 피해량과 밴은 응답에 없어 두지 않는다(데이터 공백 문서 1절).
+ * 처치 · 사망 · 피해량과 밴은 응답에 없어 두지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
  */
 
 export type BattleResultView = { type: BattleResult } | { type: "rank"; rank: number };

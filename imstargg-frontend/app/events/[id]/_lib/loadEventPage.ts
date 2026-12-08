@@ -62,7 +62,7 @@ function loadStats(eventId: number, resultType: BattleEventModeResultType | null
 /**
  * `/events/[id]` 첫 데이터. 숫자가 아닌 id · 없는 이벤트(404)는 null(→ notFound).
  * 이벤트를 먼저 받아 404 와 통계 유형을 가른 뒤, 로테이션(남은 시간)과 그 유형의 통계를 함께 부른다.
- * 통계를 모으지 않는 모드는 통계를 하나도 부르지 않는다(패치도). 실패를 삼키지 않는다(설계 5절).
+ * 통계를 모으지 않는 모드는 통계를 하나도 부르지 않는다(패치도). 실패를 삼키지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  */
 export async function loadEventPage(id: string): Promise<EventPageData | null> {
   if (!/^\d+$/.test(id)) return null;

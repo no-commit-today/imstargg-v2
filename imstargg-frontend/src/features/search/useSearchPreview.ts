@@ -12,7 +12,7 @@ import { runSearch, type SearchFetchers, type SearchView } from "./runSearch";
 /** 드롭다운 묶음마다 보이는 줄 수. 플레이어 · 클럽 미리보기 쿼리(`searchPreview`, 키 `search(q, 5)`)와 같다. */
 export const PREVIEW_LIMIT = 5;
 const DEBOUNCE_MS = 200;
-/** 브롤러 행의 티어 · 승률: 트로피 1,000+ · 최신 패치 · 전체 이벤트(설계 5절). */
+/** 브롤러 행의 티어 · 승률: 트로피 1,000+ · 최신 패치 · 전체 이벤트(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 const STATS_TIER: StatsTierRange = "TROPHY_1000_PLUS";
 
 /** 클라이언트 fetchers: 모두 queryClient.fetchQuery(<domain>Queries…) 를 거쳐 캐시 · 중복 제거를 쓴다. */

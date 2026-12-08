@@ -51,7 +51,7 @@ function TrophyBadge({ prestige, trophies }: { prestige: number; trophies: numbe
   );
 }
 
-/** 빌드 칸 줄을 정보 창 버튼으로 감싼다(설계 13절: 플레이어 브롤러 탭 빌드 칸에서 정보 창을 연다). */
+/** 빌드 칸 줄을 정보 창 버튼으로 감싼다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 13절: 플레이어 브롤러 탭 빌드 칸에서 정보 창을 연다). */
 function Build({ row, size }: { row: OwnedRow; size?: "sm" }) {
   const name = row.brawler.name;
   return (
@@ -83,7 +83,7 @@ export interface OwnedBrawlersTableProps {
 /**
  * 보유 브롤러 표(보드 PlayerBrawlersDesktop · PlayerBrawlersMobile, README DataTable spread). 행 전체가 브롤러 상세 링크다.
  * 1024 이상 열: 브롤러 · 전투 · 승률 · 트로피(배지 · 최고) · 파워 · 빌드. 1024 미만은 브롤러 · 전투 · 승률 + 펼침
- * (빌드 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 33장 사람 결정 A). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
+ * (빌드 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 사람 결정 A). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
  * 107줄 남짓이라 행 링크를 미리 받지 않는다.
  */
 export function OwnedBrawlersTable({ rows, hasStats, sort, onSort, busy, labelledBy }: OwnedBrawlersTableProps) {

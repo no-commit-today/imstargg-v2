@@ -29,7 +29,7 @@ export interface RankStatsProps {
 
 /**
  * 순위형 이벤트 통계(쇼다운 등). 평균 순위 · 전투만 있고 티어 · 전체 대비 · 짝이 없다.
- * 메타 줄에는 전투 수를 쓰지 않는다: 응답에 이벤트 전체 전투 수가 없다(브롤러별 수를 더해 만들지 않는다, 데이터 공백 문서 1절).
+ * 메타 줄에는 전투 수를 쓰지 않는다: 응답에 이벤트 전체 전투 수가 없다(브롤러별 수를 더해 만들지 않는다, 데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
  */
 export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);

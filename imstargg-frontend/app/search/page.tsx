@@ -22,7 +22,7 @@ function titleQuery(q: string): string {
   return chars.length > TITLE_QUERY_MAX ? `${chars.slice(0, TITLE_QUERY_MAX).join("")}…` : q;
 }
 
-/** 검색 결과는 색인하지 않는다(설계 8절). 긴 검색어는 제목에서만 자른다. */
+/** 검색 결과는 색인하지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 긴 검색어는 제목에서만 자른다. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = searchQueryOf((await searchParams).q);
   return buildMetadata({

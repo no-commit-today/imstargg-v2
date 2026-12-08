@@ -57,7 +57,7 @@ export interface BrawlerPageData {
 /**
  * `/brawlers/[id]` 첫 데이터. 숫자가 아닌 id · 없는 브롤러(404)는 null(→ notFound).
  * 브롤러를 먼저 받아 404 를 가른 뒤, 나머지를 함께 부른다(다른 호출의 오류가 404 보다 먼저 오지 않게).
- * 실패를 삼키지 않는다: 서버 GET 은 두 번 다시 시도한 뒤에도 실패하면 던지고, ISR 다시 그리기가 실패해 앞 쪽이 남는다(설계 5절).
+ * 실패를 삼키지 않는다: 서버 GET 은 두 번 다시 시도한 뒤에도 실패하면 던지고, ISR 다시 그리기가 실패해 앞 쪽이 남는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  * '없음'은 성공한 빈 응답과 404(정보 문서)뿐이다.
  */
 export async function loadBrawlerPage(id: string): Promise<BrawlerPageData | null> {

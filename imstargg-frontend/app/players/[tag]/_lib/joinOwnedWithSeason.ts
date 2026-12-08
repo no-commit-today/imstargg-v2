@@ -8,8 +8,8 @@ import { formatPercent } from "@/lib/format";
 import { ROLE_ORDER } from "./labels";
 
 /*
- * 플레이어의 브롤러 탭: 보유 브롤러 × 그 시즌 통계(데이터 공백 문서 2절 '보유 × 시즌 통계 조인').
- * 역할 칸도 이 줄들의 합이다(결정 기록 33장 '행의 역할로 더한 값'). 역할별 통계 API 는 부르지 않는다.
+ * 플레이어의 브롤러 탭: 보유 브롤러 × 그 시즌 통계(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절 '보유 × 시즌 통계 조인').
+ * 역할 칸도 이 줄들의 합이다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 '행의 역할로 더한 값'). 역할별 통계 API 는 부르지 않는다.
  */
 
 export interface OwnedRow {
@@ -111,7 +111,7 @@ function compareKey(a: OwnedRow, b: OwnedRow, key: OwnedSortKey): number {
     case "name":
       return a.brawler.name.localeCompare(b.brawler.name, "ko");
     case "latest":
-      // 출시 순 값이 응답에 없어 브롤러 id 순으로 대신한다(설계 5절).
+      // 출시 순 값이 응답에 없어 브롤러 id 순으로 대신한다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
       return a.brawler.id - b.brawler.id;
   }
 }

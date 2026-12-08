@@ -11,7 +11,7 @@ import { routes } from "@/lib/routes";
 import { decidedRate, percentText, ROLE_ORDER } from "./labels";
 
 /*
- * 최근 25전투 요약 카드(README RecentSummary)와 모드별 승률 카드의 값. 모두 전투 첫 쪽에서 계산한다(데이터 공백 문서 2절).
+ * 최근 25전투 요약 카드(README RecentSummary)와 모드별 승률 카드의 값. 모두 전투 첫 쪽에서 계산한다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절).
  * 센 전투(결과나 순위가 있는 전투, `summarizeBattles` 와 같은 기준)만 쓴다: 머리 줄 'N전투' 와 막대 · 줄의 합이 맞게.
  */
 

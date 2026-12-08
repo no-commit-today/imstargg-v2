@@ -16,7 +16,7 @@ type TableProps = {
   rows: readonly MatchupRow[];
   columns: MatchupColumns;
   busy?: boolean;
-  /** 카드의 3인 표: 1024 미만은 초상만 두고 이름은 화면 밖 글자(시안 결정 기록 32장, 대화상자 표는 이름을 둔다). */
+  /** 카드의 3인 표: 1024 미만은 초상만 두고 이름은 화면 밖 글자(시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 32장, 대화상자 표는 이름을 둔다). */
   portraitOnlyMobile?: boolean;
 } & ({ "aria-labelledby": string } | { "aria-label": string });
 

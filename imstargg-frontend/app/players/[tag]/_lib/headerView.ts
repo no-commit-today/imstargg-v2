@@ -16,12 +16,12 @@ export interface ProfileView {
   level: string;
   prestige: string;
   fame: { label: string; points: string; imageUrl: string | null } | null;
-  /** 3v3 · 솔로 · 듀오 승리, 쇼다운 = 솔로 + 듀오(1024 미만 줄, 데이터 공백 문서 2절). */
+  /** 3v3 · 솔로 · 듀오 승리, 쇼다운 = 솔로 + 듀오(1024 미만 줄, 데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절). */
   victories3vs3: string;
   victoriesSolo: string;
   victoriesDuo: string;
   victoriesShowdown: string;
-  /** 클럽 배지는 응답에 없어 화면이 고정 그림을 쓴다(설계 7절). */
+  /** 클럽 배지는 응답에 없어 화면이 고정 그림을 쓴다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). */
   club: { name: string; href: string } | null;
 }
 
@@ -52,7 +52,7 @@ export interface RankedKpi {
   label: string;
   rank: { name: string; iconUrl: string } | null;
   elo: string;
-  /** 시즌 최고 · 역대 최고(랭크가 있는 것만). 1024 미만은 엘로를 빼고 랭크 이름만 보인다(결정 기록 64장). */
+  /** 시즌 최고 · 역대 최고(랭크가 있는 것만). 1024 미만은 엘로를 빼고 랭크 이름만 보인다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 64장). */
   best: { rank: string; elo: string }[];
 }
 
