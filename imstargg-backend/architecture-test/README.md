@@ -82,9 +82,9 @@
 
 | 테스트 | 목록 |
 |---|---|
-| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (13) |
-| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (8) |
-| 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
+| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (0) |
+| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (0) |
+| 쓰기 위반 | `PINNED_WRITE_OWNER` (0) |
 | SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
 | 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
 | 앱 루트의 파일 자리 | 네 앱의 루트(`core-api`→`api` 등)에서 읽은 Kotlin 파일의 패키지가 `com.imstargg.{앱}` 과 하위이거나, `com.imstargg` 이면서 파일 이름이 `Application.kt` 로 끝나야 한다(`misplacedAppFiles`). 앱 패키지 밖(옛 패키지·다른 앱·루트의 다른 파일)은 소스 규칙이 보지 못해 이 테스트가 본다 |
