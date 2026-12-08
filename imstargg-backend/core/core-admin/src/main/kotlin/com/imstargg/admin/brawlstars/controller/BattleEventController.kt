@@ -55,7 +55,11 @@ class BattleEventController(
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        imageService.updateImage(BrawlStarsImageType.BATTLE_EVENT_MAP, brawlStarsId, file.toImageUpdate())
+        imageService.updateImage(
+            type = BrawlStarsImageType.BATTLE_EVENT_MAP,
+            brawlStarsId = brawlStarsId,
+            update = file.toImageUpdate(),
+        )
         return ResponseEntity.ok().build()
     }
 
