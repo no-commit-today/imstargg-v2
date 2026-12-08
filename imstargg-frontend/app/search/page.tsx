@@ -9,6 +9,7 @@ import { buildMetadata } from "@/web/seo";
 import { SearchScreen } from "./_components/SearchScreen";
 import { loadSearchPage, searchQueryOf } from "./_lib/loadSearchPage";
 import { searchHeading } from "./_lib/searchRows";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
@@ -32,9 +33,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   });
 }
 
-/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데(l-main-mobile), 1024 이상 거터 24 · 최대 1280(l-main-desktop). */
-const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
-
 /**
  * 통합 검색(보드 SearchDesktop · SearchMobile). 요청 때 그리고 서버가 `searchParams.q` 를 읽는 유일한 주소다(설계 5절).
  * - 헤더는 검색 모양: 1024 미만은 뒤로 + 검색 칸(입력 전 최근 검색 · 다른 검색어의 미리보기는 본문 첫 자리 `SearchPageSlot` 에
@@ -49,7 +47,7 @@ export default async function Page({ searchParams }: Props) {
   return (
     <>
       <SiteHeader current="none" variant="search" query={q} />
-      <main className={`${CONTENT} flex flex-1 flex-col gap-12 pt-8 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-8 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
         <SearchPageSlot className="-mx-16 -mt-8 empty:hidden" />
         <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-8">
           {/* 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다. */}

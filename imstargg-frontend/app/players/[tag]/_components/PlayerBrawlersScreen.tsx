@@ -142,7 +142,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           value={type}
           options={TYPE_OPTIONS}
           onValueChange={(v) => setParams({ type: v, season: null })}
-          className="max-lg:flex max-lg:w-full max-lg:[&>.isg-seg__opt]:flex-1"
+          fill
         />
         <Filters className="lg:min-w-0 lg:flex-auto">
           <FilterBar>

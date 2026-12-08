@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 import { FeedbackButton } from "./FeedbackButton";
+import { PAGE_CONTENT } from "./pageContent";
 
 const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
 const POLICY_LABEL = "Supercell's Fan Content Policy";
@@ -19,8 +20,8 @@ const MENU_ITEM =
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-surface pt-4 pb-[calc(var(--space-24)_+_var(--space-64)_+_env(safe-area-inset-bottom))] text-ink-2 lg:pt-24 lg:pb-32">
-      <div className="mx-auto flex w-full flex-col gap-8 px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-24 lg:px-24">
+    <footer className="bg-surface pt-4 pb-[calc(var(--space-24)_+_var(--tabbar-h)_+_1px_+_env(safe-area-inset-bottom))] text-ink-2 lg:pt-24 lg:pb-32">
+      <div className={`${PAGE_CONTENT} flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between lg:gap-24`}>
         <nav className="flex flex-wrap items-center gap-x-16 lg:gap-y-16" aria-label="하단 메뉴">
           <Link className={MENU_ITEM} href={routes.about()}>
             소개

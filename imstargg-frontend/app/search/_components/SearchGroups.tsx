@@ -5,6 +5,7 @@ import { ChevronRight, Shield, User } from "lucide-react";
 import {
   BrawlerAvatar,
   Button,
+  Card,
   DataTable,
   GameImage,
   Highlight,
@@ -32,14 +33,9 @@ import { brawlerSearchRow, eventSearchRow } from "../_lib/searchRows";
 export function GroupCard({ group, children }: { group: SearchGroupKey; children: (titleId: string) => ReactNode }) {
   const titleId = useId();
   return (
-    <section className="isg-card" aria-labelledby={titleId}>
-      <header className="isg-card__head">
-        <h2 id={titleId} className="isg-card__title">
-          {SEARCH_GROUP_LABEL[group]}
-        </h2>
-      </header>
+    <Card flush headingLevel={2} titleId={titleId} title={SEARCH_GROUP_LABEL[group]}>
       {children(titleId)}
-    </section>
+    </Card>
   );
 }
 

@@ -88,7 +88,7 @@ export function MatchupSection({ brawler, filter, isDefault, initial, renderedAt
   return (
     <>
       <section id="matchups" className="flex flex-col gap-12" aria-labelledby={titleId}>
-        <h2 id={titleId} className="title-section m-0 lg:text-[20px]/[28px] lg:tracking-[-0.02em]">
+        <h2 id={titleId} className="isg-section-title">
           이기는 법
         </h2>
         <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(440px,1fr))] lg:gap-16">

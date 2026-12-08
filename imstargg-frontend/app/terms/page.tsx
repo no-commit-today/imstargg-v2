@@ -9,6 +9,7 @@ import { siteConfig } from "@/lib/site";
 import { buildMetadata } from "@/web/seo";
 import { SiteHeader } from "@/shell/SiteHeader";
 import { TermsToc } from "./_components/TermsToc";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
   title: "이용약관 | ImStarGG",
@@ -21,8 +22,6 @@ const LAST_UPDATED = "2026년 6월 17일";
 const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
 
 // 보드 TermsDesktop · TermsMobile 의 글자 단계. 1024 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
-/** 쪽 제목: title-2 → title-1(--fs-name). */
-const H1 = "font-bold tracking-[-0.02em] text-(length:--fs-name) leading-(--lh-name)";
 /** 절 제목: title-section → title-3(--fs-card-title). */
 const H2 = "font-bold text-(length:--fs-card-title) leading-(--lh-card-title)";
 /** 글 안 링크: ink + 밑줄(보드 l-inlink). */
@@ -125,9 +124,9 @@ export default function TermsPage() {
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className="mx-auto flex w-full flex-1 flex-col gap-24 px-16 pt-24 pb-32 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:gap-32 lg:px-24 lg:pt-32 lg:pb-48">
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-24 pb-32 lg:gap-32 lg:pt-32 lg:pb-48`}>
         <div className="flex flex-col gap-4">
-          <h1 className={H1}>이용약관</h1>
+          <h1 className="isg-page-title">이용약관</h1>
           <p className="text-ink-2 text-(length:--fs-small) leading-(--lh-small)">최종 업데이트: {LAST_UPDATED}</p>
         </div>
         <div className="lg:grid lg:grid-cols-[200px_minmax(0,720px)] lg:items-start lg:gap-48">

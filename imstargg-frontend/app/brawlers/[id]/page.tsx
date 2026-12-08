@@ -10,6 +10,7 @@ import { SiteHeader } from "@/shell/SiteHeader";
 import { buildMetadata } from "@/web/seo";
 import { BrawlerScreen } from "./_components/BrawlerScreen";
 import { loadBrawlerPage } from "./_lib/loadBrawlerPage";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -44,9 +45,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 }
 
-/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데, 1024 이상 거터 24 · 최대 1280. */
-const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
-
 /** 브롤러 상세(보드 BrawlerDesktop · BrawlerMobile). 기본 조건의 머리 지표 · 상성 · 조합 표가 첫 HTML 에 들어간다. */
 export default async function Page({ params }: Params) {
   const { id } = await params;
@@ -55,7 +53,7 @@ export default async function Page({ params }: Params) {
   return (
     <>
       <SiteHeader current="brawlers" variant="sub" title={data.brawler.name} />
-      <main className={`${CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:pt-24 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:pt-24 lg:pb-48`}>
         <BrawlerScreen {...data} />
       </main>
     </>

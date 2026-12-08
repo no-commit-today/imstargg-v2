@@ -37,21 +37,21 @@ export function ClubHead({ head, renewal }: { head: ClubHeadView; renewal: Renew
         </ol>
       </nav>
       <section
-        className="isg-card flex flex-col gap-12 max-lg:rounded-none max-lg:bg-transparent lg:flex-row lg:items-center lg:gap-20 lg:px-24 lg:py-20"
+        className="isg-card isg-card--desktop flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-20 lg:px-24 lg:py-20"
         aria-labelledby="club-name"
       >
         <div className="flex flex-nowrap items-center gap-12 lg:contents">
           <BrawlerAvatar kind="club" size={64} name={head.name} imageUrl={head.badgeUrl} decorative />
           <div className="flex min-w-0 flex-col gap-4 lg:flex-1">
-            <h1 id="club-name" className="m-0 truncate text-(length:--fs-name) leading-(--lh-name) font-bold tracking-[-0.02em]">
+            <h1 id="club-name" className="isg-page-title truncate">
               {head.name}
             </h1>
             <div className="flex flex-wrap items-center gap-4 text-(length:--fs-small) leading-(--lh-small) text-ink-2 lg:gap-8">
               <span>{head.tag}</span>
               <TagCopyButton tag={head.tag} />
               {head.typeLabel ? (
-                // 보드 `l-tag`: 카드 안은 --control-bg(fill), 1024 미만은 쪽 바탕 위라 fill-on-canvas(외부 검토 2026-12-06).
-                <span className="caption inline-flex h-20 flex-none items-center rounded-6 bg-(--control-bg) px-8 text-ink-2 max-lg:bg-fill-on-canvas">
+                // 카드 안은 --control-bg(fill), 1024 미만은 isg-card--desktop 이 쪽 바탕 위 값(fill-on-canvas)으로 돌린다.
+                <span className="isg-tag">
                   {head.typeLabel}
                 </span>
               ) : null}

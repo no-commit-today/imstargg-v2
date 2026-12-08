@@ -93,12 +93,12 @@ export function PlayerHeader({ shell }: { shell: Found }) {
   return (
     <>
       <section
-        className="isg-card flex flex-nowrap items-center gap-12 max-lg:rounded-none max-lg:bg-transparent lg:gap-20 lg:px-24 lg:py-20"
+        className="isg-card isg-card--desktop flex flex-nowrap items-center gap-12 lg:gap-20 lg:px-24 lg:py-20"
         aria-labelledby="player-name"
       >
         <BrawlerAvatar kind="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <h1 id="player-name" className="m-0 truncate text-(length:--fs-name) leading-(--lh-name) font-bold tracking-[-0.02em]">
+          <h1 id="player-name" className="isg-page-title truncate">
             {v.name}
           </h1>
           <div className="flex min-w-0 flex-nowrap items-center gap-4 text-(length:--fs-small) leading-(--lh-small) text-ink-2 lg:flex-wrap lg:gap-8">
@@ -137,7 +137,7 @@ export function PlayerHeader({ shell }: { shell: Found }) {
             </span>
           </div>
         </div>
-        <div className="flex-none lg:[&_.isg-refresh__meta]:justify-start lg:[&>.isg-refresh]:flex-row lg:[&>.isg-refresh]:flex-wrap lg:[&>.isg-refresh]:items-center lg:[&>.isg-refresh]:gap-x-12 lg:[&>.isg-refresh]:gap-y-8 lg:[&>.isg-refresh]:text-left">
+        <div className="flex-none">
           <RenewalButton kind="player" tag={v.tag} initial={shell.renewal} end />
         </div>
       </section>

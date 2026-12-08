@@ -5,6 +5,18 @@ import { ButtonLink } from "./Button";
 import { Card, FoldCard } from "./Card";
 
 describe("Card", () => {
+  it("flush 면 몸통 감싸개 없이 내용을 머리 바로 아래 두고, 넘긴 titleId 로 이름을 잇는다", () => {
+    const { container } = render(
+      <Card title="최근 전투" flush titleId="t-1">
+        <table aria-labelledby="t-1" />
+      </Card>,
+    );
+    const section = screen.getByRole("region", { name: "최근 전투" });
+    expect(section).toHaveAttribute("aria-labelledby", "t-1");
+    expect(container.querySelector(".isg-card__body")).toBeNull();
+    expect(section.lastElementChild?.tagName.toLowerCase()).toBe("table");
+  });
+
   it("section.isg-card 안에 머리(제목) · 본문을 두고 제목이 구역 이름이다", () => {
     render(
       <Card title="픽률 · 스타플레이어">

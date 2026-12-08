@@ -16,8 +16,6 @@ const DASH = (
   </span>
 );
 
-/** 행 면 위의 작은 표시(보드 `l-tag`): 행 안의 채운 칩은 `--control-bg` 로 채운다(README ResultBadge). */
-export const TAG_CLASS = "label inline-flex h-20 flex-none items-center rounded-6 bg-(--control-bg) px-8 text-ink-2";
 
 function PlayerLink({ p }: { p: PanelPlayer }) {
   return (
@@ -72,7 +70,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
                       {p.power}
                     </span>
                   </span>
-                  {p.star ? <span className={TAG_CLASS}>스타</span> : null}
+                  {p.star ? <span className="isg-tag">스타</span> : null}
                 </span>
               </div>
             </div>

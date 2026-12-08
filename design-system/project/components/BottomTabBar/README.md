@@ -7,6 +7,7 @@
 - 틀은 `<nav class="isg-tabbar" aria-label="주 메뉴">` 이다.
 - 칸은 `<a class="isg-tabbar__item" href>` 이고, 아이콘과 이름을 넣는다. 아이콘은 `house` · `skull` · `map` · `trophy` 다. 게임의 비유(브롤러는 해골, 랭킹은 트로피)와 와이어프레임의 지도 모양(이벤트)을 모양으로만 빌리고, 게임 그림은 넣지 않는다.
 - 현재 칸에는 `aria-current="page"` 를 단다.
+- 칸 높이는 `--tabbar-h`(56px)다. 하단 탭 위에 붙는 창과 하단 여백은 이 값 + 위 선 1px + 아래 안전 영역을 쓴다.
 
 ## 규칙
 

@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { AvatarGroup, BrawlerAvatar, Delta, ModeLabel, ResultBadge, resultRowProps } from "@/ds/components";
 import { formatRelativeTime } from "@/lib/time";
 import type { BattleRowView } from "../_lib/battleRows";
-import { BattlePanelView, TAG_CLASS } from "./BattlePanel";
+import { BattlePanelView } from "./BattlePanel";
 
 /**
  * 1024 이상 전투 행의 격자(보드 `.l-battle__row[data-shape="desktop"]`): 결과 · 시간 | 모드 · 맵 | 내 브롤러 | 팀 | 트로피 | 펼침.
@@ -50,7 +50,7 @@ export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
               <div className="contents lg:flex lg:flex-wrap lg:items-center lg:gap-6">
                 <ModeLabel variant="tile" mode={row.mode.key} name={row.mode.name} iconUrl={row.mode.iconUrl} className="max-lg:hidden" />
                 <span className="body-compact-strong flex-none lg:hidden">{row.mode.name}</span>
-                {row.typeTag ? <span className={`${TAG_CLASS} max-lg:order-1`}>{row.typeTag}</span> : null}
+                {row.typeTag ? <span className="isg-tag max-lg:order-1">{row.typeTag}</span> : null}
               </div>
               {row.mapName ? <span className="caption min-w-0 truncate text-ink-2 lg:pl-30">{row.mapName}</span> : null}
             </div>

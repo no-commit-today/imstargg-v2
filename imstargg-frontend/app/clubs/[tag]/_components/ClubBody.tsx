@@ -31,7 +31,8 @@ export function ClubBody({ club }: { club: Club }) {
         value={view}
         options={VIEW_OPTIONS}
         onValueChange={setView}
-        className="lg:hidden [&>.isg-seg__opt]:flex-1"
+        fill
+        className="lg:hidden"
       />
       <div className="flex flex-col gap-16 lg:flex-row lg:flex-wrap lg:items-start lg:gap-24">
         <ClubMembers members={club.members} className={clsx("lg:flex-[999_1_720px]", view === "dist" && "max-lg:hidden")} />

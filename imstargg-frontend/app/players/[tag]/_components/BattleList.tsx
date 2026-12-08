@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Button, StateView } from "@/ds/components";
+import { Button, Card, StateView } from "@/ds/components";
 import type { Battle } from "@/domains/battle/model";
 import { battleQueries } from "@/domains/battle/queries";
 import type { SliceResponse } from "@/lib/http/types";
@@ -22,7 +22,6 @@ const FOOT = "flex justify-center px-16 pt-8 pb-16";
  * 서버가 이미 다시 시도했으므로 마운트에 저절로 다시 부르지 않는다(서버 HTML 과 수화 첫 그림이 같다).
  */
 export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceResponse<Battle> | null }) {
-  const titleId = useId();
   const query = useInfiniteQuery({
     ...battleQueries.playerBattles(tag),
     initialData: firstPage ? { pages: [firstPage], pageParams: [0] } : undefined,
@@ -88,12 +87,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
 
   return (
     <>
-      <section className="isg-card" aria-labelledby={titleId}>
-        <header className="isg-card__head">
-          <h2 id={titleId} className="isg-card__title">
-            최근 전투
-          </h2>
-        </header>
+      <Card flush headingLevel={2} title="최근 전투">
         {!query.data ? (
           <StateView
             kind="battles-error"
@@ -123,7 +117,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
             {foot}
           </>
         )}
-      </section>
+      </Card>
       {rows.length > 0 ? <AdUnit slot={AD_SLOTS.playerDetail} /> : null}
     </>
   );

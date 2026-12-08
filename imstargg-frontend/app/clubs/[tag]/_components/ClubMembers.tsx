@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   BrawlerAvatar,
+  Card,
   Button,
   DataTable,
   NameCell,
@@ -26,7 +27,6 @@ import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, t
  * 첫 15명 뒤는 [더 보기] 로 편다. 행 링크는 플레이어 상세(요청 때 그린다)라 미리 받지 않는다. 멤버가 없으면 표 자리는 상태 카드다.
  */
 export function ClubMembers({ members, className }: { members: readonly ClubMember[]; className?: string }) {
-  const titleId = useId();
   const [sort, setSort] = useState<TableSort<MemberSortKey>>(DEFAULT_MEMBER_SORT);
   const [expanded, setExpanded] = useState(false);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
@@ -47,19 +47,20 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
   };
 
   return (
-    <section
-      className={clsx("isg-card flex flex-col gap-8 max-lg:rounded-none max-lg:bg-transparent lg:gap-0", className)}
-      aria-labelledby={titleId}
-    >
-      <header className="isg-card__head max-lg:min-h-0 max-lg:p-0">
-        <h2 id={titleId} className="isg-card__title flex items-baseline gap-8">
+    <Card
+      flush
+      headingLevel={2}
+      className={clsx("isg-card--desktop flex flex-col gap-8 lg:gap-0", className)}
+      title={
+        <span className="flex items-baseline gap-8">
           멤버
           <span className="text-(length:--fs-small) leading-(--lh-small) font-normal text-ink-2">{`${members.length}명`}</span>
-        </h2>
-      </header>
+        </span>
+      }
+    >
       <div className="isg-card lg:contents">
         {members.length === 0 ? (
-                    <StateView kind="empty" message="클럽 멤버가 없어요" />
+          <StateView kind="empty" message="클럽 멤버가 없어요" />
         ) : (
           <>
             <DataTable aria-label="클럽 멤버 목록">
@@ -108,6 +109,6 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
           </>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

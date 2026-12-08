@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:70dba763b171157341bec9a556f9842d0a481cdec63f203f2368eb39d01d24d4 */
+/* source: design-system/project/components/bundle.css sha256:4ab0b3b1dd19df5dc6e1b8bc490d2b01fddbc1b206dda7355d3356a45add22bc */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -15,6 +15,7 @@ html, [data-shape="mobile"] {
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
   --fs-name: 20px; --lh-name: 28px;             /* title-2 */
+  --fs-section: 16px; --lh-section: 24px; --ls-section: normal; /* title-section */
   --row-h: var(--row-h-mobile);
   --avatar-row: var(--avatar-32);
   --portrait-ratio: calc(1000 / 617); /* 브롤러 초상 그림의 가로 ÷ 세로 */
@@ -35,6 +36,7 @@ html, [data-shape="mobile"] {
     --fs-card-title: 18px; --lh-card-title: 26px; /* title-3 */
     --fs-tab: 16px; --lh-tab: 24px;
     --fs-name: 28px; --lh-name: 36px;             /* title-1 */
+    --fs-section: 20px; --lh-section: 28px; --ls-section: -0.02em; /* title-2 */
     --row-h: var(--row-h-desktop);
     --avatar-row: var(--avatar-36);
     --tier: 28px; --fs-tier: 14px;
@@ -54,6 +56,7 @@ html, [data-shape="mobile"] {
   --fs-card-title: 18px; --lh-card-title: 26px;
   --fs-tab: 16px; --lh-tab: 24px;
   --fs-name: 28px; --lh-name: 36px;
+  --fs-section: 20px; --lh-section: 28px; --ls-section: -0.02em;
   --row-h: var(--row-h-desktop);
   --avatar-row: var(--avatar-36);
   --tier: 28px; --fs-tier: 14px;
@@ -137,6 +140,23 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
   text-shadow: 0 var(--game-y) 0 var(--game-stroke);
 }
 .isg-mode--band > span:first-of-type { --game-w: 2px; --game-y: 1px; }
+
+/* 반응형 글자: 1024 에서 단계가 바뀌는 제목. 값은 위 모양별 변수에서 온다 */
+/* 쪽 제목(플레이어 · 클럽 이름, 문서 쪽 제목): 1024 미만 title-2, 이상 title-1 */
+.isg-page-title { margin: 0; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+/* 절 제목(브롤러 '이기는 법', 소개 머리글): 1024 미만 title-section, 이상 title-2 */
+.isg-section-title { margin: 0; font-size: var(--fs-section); line-height: var(--lh-section); font-weight: 700; letter-spacing: var(--ls-section); }
+
+/* 작은 표시(전투 행의 유형, 클럽 유형): 놓인 면의 채움(--control-bg) 위 작은 굵은 글자 */
+.isg-tag {
+  display: inline-flex; align-items: center; flex: none;
+  height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6);
+  background: var(--control-bg); color: var(--ink-2);
+  font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600;
+}
+
+/* 하단 탭 칸 높이(위 선 1px · 아래 안전 영역은 따로). 하단 탭 위에 붙는 창 · 하단 여백이 이 값을 쓴다 */
+html { --tabbar-h: 56px; }
 
 .isg-sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -245,6 +265,13 @@ html {
   border-radius: var(--radius-12);
   background: var(--control-bg);
 }
+/* 1024 미만에서 줄 폭을 채우고 칸을 똑같이 나눈다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트) */
+@media (max-width: 1023.98px) {
+  .isg-seg--fill:not([data-shape="desktop"] *) { display: flex; width: 100%; }
+  .isg-seg--fill:not([data-shape="desktop"] *) > .isg-seg__opt { flex: 1 1 0; }
+}
+[data-shape="mobile"] .isg-seg--fill { display: flex; width: 100%; }
+[data-shape="mobile"] .isg-seg--fill > .isg-seg__opt { flex: 1 1 0; }
 .isg-seg__opt {
   position: relative;
   flex: 1 1 auto;
@@ -1162,6 +1189,13 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 /* 머리 오른쪽 셀렉트: 누르는 상자 44px 가 위아래로 4px 씩 머리 안쪽 여백에 걸쳐, 머리 높이(48 · 56)를 늘리지 않는다 */
 .isg-card__head > .isg-select { flex: none; margin-block: calc((var(--control-h-dense) - var(--touch-min)) / 2); }
 .isg-card__body { padding: 0 var(--space-16) var(--space-16); }
+/* 1024 이상에서만 카드(플레이어 · 클럽 머리, 클럽 멤버 묶음): 1024 미만은 면 · 모서리 없이 쪽 바탕 위에 놓이고, 안의 컨트롤 채움도 바탕 위 값으로 돌아간다 */
+@media (max-width: 1023.98px) {
+  .isg-card--desktop:not([data-shape="desktop"] *) { border-radius: 0; background: transparent; --control-bg: var(--fill-on-canvas); }
+  .isg-card--desktop:not([data-shape="desktop"] *) > .isg-card__head { min-height: 0; padding: 0; }
+}
+[data-shape="mobile"] .isg-card--desktop { border-radius: 0; background: transparent; --control-bg: var(--fill-on-canvas); }
+[data-shape="mobile"] .isg-card--desktop > .isg-card__head { min-height: 0; padding: 0; }
 .isg-card--fold > summary { list-style: none; cursor: pointer; border-radius: inherit; }
 .isg-card--fold > summary::-webkit-details-marker { display: none; }
 .isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform 0.15s; }
@@ -1403,9 +1437,14 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 
 /* ── RenewalButton ── */
 .isg-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
-/* 줄 끝 모양(1024 미만 플레이어 프로필 줄의 오른쪽): 버튼 아래에 문구, 둘 다 오른쪽 맞춤. 버튼 44 + 틈 4 + 문구 16 = 64px 로 64px 얼굴 줄 안에 든다 */
-.isg-refresh--end { flex: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: var(--space-4); text-align: right; }
-.isg-refresh--end .isg-refresh__meta { justify-content: flex-end; }
+/* 줄 끝 모양(1024 미만 플레이어 프로필 줄의 오른쪽): 버튼 아래에 문구, 둘 다 오른쪽 맞춤. 버튼 44 + 틈 4 + 문구 16 = 64px 로 64px 얼굴 줄 안에 든다.
+   1024 이상(데스크탑 모양)에서는 기본 모양 그대로다 */
+@media (max-width: 1023.98px) {
+  .isg-refresh--end:not([data-shape="desktop"] *) { flex: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: var(--space-4); text-align: right; }
+  .isg-refresh--end:not([data-shape="desktop"] *) .isg-refresh__meta { justify-content: flex-end; }
+}
+[data-shape="mobile"] .isg-refresh--end { flex: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: var(--space-4); text-align: right; }
+[data-shape="mobile"] .isg-refresh--end .isg-refresh__meta { justify-content: flex-end; }
 .isg-refresh__info { display: grid; gap: var(--space-2); min-width: 0; }
 .isg-refresh__meta {
   display: flex;
@@ -1620,10 +1659,11 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 }
 /* 색을 정하지 않은 모드(data-mode 없음)는 surface 그대로다: 회색(mode-other)을 섞으면 밝은 테마에서 쪽 바탕과 같아져 카드 윤곽이 사라진다 */
 .isg-event.isg-mode:not([data-mode]) { --mode-bg: var(--surface); }
-@media (hover: hover) { .isg-event:hover { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); } }
-.isg-event:active { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); }
-@media (hover: hover) { .isg-event.isg-mode:not([data-mode]):hover { background: var(--surface-hover); } }
-.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover); }
+/* 누르는 바탕은 링크 카드만. 지금 쪽의 카드(이벤트 상세 머리)는 링크가 아닌 div 라 바뀌지 않는다 */
+@media (hover: hover) { a.isg-event:hover { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); } }
+a.isg-event:active { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); }
+@media (hover: hover) { a.isg-event.isg-mode:not([data-mode]):hover { background: var(--surface-hover); } }
+a.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover); }
 .isg-event > .isg-mode--band { flex: none; }
 /* 4:5 는 카드가 아니라 맵 틀의 비율이다: 세로 맵과 정사각 맵이 잘리지 않고 같은 크기로 든다. 좁은 격자에서도 틀이 눌리지 않는다 */
 /* 틀에는 바탕·안쪽 여백이 없다: 맵 그림이 틀을 다 쓰고 남는 자리는 카드 면이다(사람 말 "여기 이렇게 빈공간이 많아야 될까?", 2026-12-06) */
@@ -1775,7 +1815,7 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 56px;
+  min-height: var(--tabbar-h);
   color: var(--ink-3);
   font-size: 12px;
   line-height: 16px;

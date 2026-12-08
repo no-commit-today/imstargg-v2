@@ -208,7 +208,7 @@ export function BrawlerScreen({
         <MatchupSection brawler={brawler} filter={statsFilter} isDefault={isDefault} initial={{ enemy, pair, trio }} renderedAt={renderedAt} />
       ) : (
         <section id="matchups" className="flex flex-col gap-12" aria-labelledby={matchupsTitleId}>
-          <h2 id={matchupsTitleId} className="title-section m-0 lg:text-[20px]/[28px] lg:tracking-[-0.02em]">
+          <h2 id={matchupsTitleId} className="isg-section-title">
             이기는 법
           </h2>
           <div className="isg-card">

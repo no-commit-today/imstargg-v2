@@ -4,7 +4,7 @@ import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BrawlerAvatar, Button, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
+import { BrawlerAvatar, Button, Card, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
 import type { Brawler, BrawlerItems } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domains/statistics/model";
 import { statisticsQueries } from "@/domains/statistics/queries";
@@ -47,7 +47,6 @@ export type BuildCardProps = {
  * 1024 미만 기어는 셋과 '기어 n개 더 보기'(보드 BrawlerMobile), 1024 이상은 모두 보인다.
  */
 export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, initial, renderedAt }: BuildCardProps) {
-  const titleId = useId();
   const groupId = useId();
   const [gearsOpen, setGearsOpen] = useState(false);
   const query = useQuery({
@@ -136,11 +135,12 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
   }
 
   return (
-    <section id="build" className="isg-card" aria-labelledby={titleId}>
-      <header className="isg-card__head">
-        <h2 id={titleId} className="isg-card__title">
-          빌드
-        </h2>
+    <Card
+      id="build"
+      flush
+      headingLevel={2}
+      title="빌드"
+      action={
         <FilterBar label="빌드 거르기">
           <Select
             label="트로피 구간"
@@ -149,8 +149,9 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
             onValueChange={(v) => onTrophyChange(parseTrophyRange(v))}
           />
         </FilterBar>
-      </header>
+      }
+    >
       {body}
-    </section>
+    </Card>
   );
 }
