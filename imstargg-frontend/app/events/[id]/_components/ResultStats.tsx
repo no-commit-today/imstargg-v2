@@ -14,6 +14,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey } from "../_lib/resultRows";
 import { ResultStatsTable } from "./ResultStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
+import { serverSnapshot } from "@/web/serverSnapshot";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -53,15 +54,12 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건의 앞 값은 쿼리가 아니라 아래 짝(shown)이 지킨다.
   const eventQuery = useQuery({
     ...statisticsQueries.brawlerResult(eventId, statsFilter),
-    initialData: isDefault ? (event ?? undefined) : undefined,
-    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
-    initialDataUpdatedAt: renderedAt,
+    ...serverSnapshot(isDefault ? event : null, renderedAt),
     enabled: patchDate !== null,
   });
   const overallQuery = useQuery({
     ...statisticsQueries.brawlerResult(null, statsFilter),
-    initialData: isDefault ? (overall ?? undefined) : undefined,
-    initialDataUpdatedAt: renderedAt,
+    ...serverSnapshot(isDefault ? overall : null, renderedAt),
     enabled: patchDate !== null,
   });
 

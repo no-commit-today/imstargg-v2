@@ -21,22 +21,25 @@ import { parseCountry, type Country } from "@/domains/ranking/country";
 import type { BrawlerRanking } from "@/domains/ranking/model";
 import { rankingQueries } from "@/domains/ranking/queries";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
+import { serverSnapshot } from "@/web/serverSnapshot";
 
 export type RankingCardProps = {
   brawler: Brawler;
   /** 글로벌 랭킹 응답 전체(서버 값). 글로벌일 때만 initialData. */
   initial: BrawlerRanking[];
+  /** 서버 값을 받은 시각(ms, ISR 이 그린 시각). */
+  renderedAt: number;
 };
 
 /**
  * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 5절).
  * 국가를 바꾸는 동안 앞 표를 두고 aria-busy.
  */
-export function RankingCard({ brawler, initial }: RankingCardProps) {
+export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) {
   const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY);
   const query = useQuery({
     ...rankingQueries.brawlers(brawler.id, country),
-    initialData: country === DEFAULT_COUNTRY ? initial : undefined,
+    ...serverSnapshot(country === DEFAULT_COUNTRY ? initial : null, renderedAt),
     placeholderData: keepPreviousData,
   });
   const rows = useMemo(() => (query.data ? topRankings(query.data) : undefined), [query.data]);

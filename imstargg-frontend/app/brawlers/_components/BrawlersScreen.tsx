@@ -24,6 +24,7 @@ import {
 } from "../_lib/brawlerRows";
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
+import { serverSnapshot } from "@/web/serverSnapshot";
 
 const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
@@ -80,9 +81,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const query = useQuery({
     ...statisticsQueries.brawlerResult(null, statsFilter),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
-    initialData: isDefault ? (stats ?? undefined) : undefined,
-    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
-    initialDataUpdatedAt: renderedAt,
+    ...serverSnapshot(isDefault ? stats : null, renderedAt),
     placeholderData: keepPreviousData,
     enabled: patchDate !== null,
   });

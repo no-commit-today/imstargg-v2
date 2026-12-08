@@ -42,6 +42,7 @@ import { BuildCard } from "./BuildCard";
 import { MatchupSection } from "./MatchupSection";
 import { RankingCard } from "./RankingCard";
 import { RecentBrawlerUpdate } from "./RecentBrawlerUpdate";
+import { serverSnapshot } from "@/web/serverSnapshot";
 
 /** 주소 키(설계 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
 const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as const;
@@ -115,9 +116,7 @@ export function BrawlerScreen({
   // 머리 지표는 표가 아니라 앞 조건 값을 두지 않는다(keepPreviousData 없음): 받는 동안 덩어리(aria-busy).
   const head = useQuery({
     ...statisticsQueries.brawlerResult(eventId, statsFilter ?? { tier: filter.tierRange, patchDate: "" }),
-    initialData: isDefault && eventId === null ? (stats ?? undefined) : undefined,
-    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
-    initialDataUpdatedAt: renderedAt,
+    ...serverSnapshot(isDefault && eventId === null ? stats : null, renderedAt),
     enabled: statsFilter !== null,
   });
   const metrics = useMemo(() => (head.data ? heroMetrics(head.data, brawler.id) : undefined), [head.data, brawler.id]);
@@ -221,7 +220,7 @@ export function BrawlerScreen({
         </Tabs>
       </div>
       {statsFilter !== null ? (
-        <MatchupSection brawler={brawler} filter={statsFilter} isDefault={isDefault} initial={{ enemy, pair, trio }} />
+        <MatchupSection brawler={brawler} filter={statsFilter} isDefault={isDefault} initial={{ enemy, pair, trio }} renderedAt={renderedAt} />
       ) : (
         <section id="matchups" className="flex flex-col gap-12" aria-labelledby={matchupsTitleId}>
           <h2 id={matchupsTitleId} className="title-section m-0 lg:text-[20px]/[28px] lg:tracking-[-0.02em]">
@@ -239,8 +238,9 @@ export function BrawlerScreen({
         trophy={trophy}
         onTrophyChange={(t) => setFilter({ trophyRange: t })}
         initial={ownership}
+        renderedAt={renderedAt}
       />
-      <RankingCard brawler={brawler} initial={ranking} />
+      <RankingCard brawler={brawler} initial={ranking} renderedAt={renderedAt} />
     </>
   );
 }
