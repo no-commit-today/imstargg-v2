@@ -8,30 +8,6 @@ val PINNED_CROSS_DOMAIN: Set<Violation> =
 /** 소스 규칙 위반(스펙 §7). */
 val PINNED_SOURCE_RULES: Set<Violation> =
     setOf(
-        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/worker/brawlstars/application/collection/CollectionBattleAccumulationService.kt",
-            "com.imstargg.client.brawlstars.BrawlStarsClient",
-        ),
-        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/worker/brawlstars/application/collection/CollectionBattleAccumulationService.kt",
-            "com.imstargg.client.brawlstars.response.BattleResponse",
-        ),
-        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/worker/brawlstars/application/collection/CollectionBattleAccumulationService.kt",
-            "com.imstargg.client.brawlstars.response.ListResponse",
-        ),
-        // §7-8: 워커의 brawlstars Service 가 공식 API 클라이언트를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/worker/brawlstars/application/player/PlayerRefreshService.kt",
-            "com.imstargg.client.brawlstars.BrawlStarsClient",
-        ),
     )
 
 /** 쓰기 위반(스펙 §7). */

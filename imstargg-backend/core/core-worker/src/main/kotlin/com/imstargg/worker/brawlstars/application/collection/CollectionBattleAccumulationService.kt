@@ -1,12 +1,10 @@
 package com.imstargg.worker.brawlstars.application.collection
 
-import com.imstargg.client.brawlstars.BrawlStarsClient
-import com.imstargg.client.brawlstars.response.BattleResponse
-import com.imstargg.client.brawlstars.response.ListResponse
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
-import com.imstargg.worker.brawlstars.implement.BattleBuilder
+import com.imstargg.worker.brawlstars.domain.Battle
+import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
@@ -30,7 +28,7 @@ private val log = KotlinLogging.logger {}
 class CollectionBattleAccumulationService(
     private val properties: CollectionBattleScheduleProperties,
     private val collectionPlayerRepository: CollectionPlayerJpaRepository,
-    private val brawlStarsClient: BrawlStarsClient,
+    private val battleLogReader: BattleLogReader,
     private val collectionBattleAggregator: CollectionBattleAggregator,
     private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
@@ -62,10 +60,7 @@ class CollectionBattleAccumulationService(
             try {
                 val result = results.getValue(tag)
                 when (val ex = result.exceptionOrNull()) {
-                    null -> {
-                        val battles = result.getOrThrow().items.map { BattleBuilder(tag, it).build() }
-                        collectionBattleAggregator.aggregate(battles)
-                    }
+                    null -> collectionBattleAggregator.aggregate(result.getOrThrow())
                     // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
                     is HttpClientErrorException.NotFound -> {
                         collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
@@ -91,16 +86,16 @@ class CollectionBattleAccumulationService(
     }
 
     /**
-     * 태그마다 가상 스레드에서 battlelog 를 조회한다. 동시에 떠 있는 요청은 서비스 전체에서 [CollectionBattleScheduleProperties.concurrency] 개까지다.
+     * 태그마다 가상 스레드에서 battlelog 를 받아 전투로 만든다. 동시에 떠 있는 요청은 서비스 전체에서 [CollectionBattleScheduleProperties.concurrency] 개까지다.
      *
      * 결과 맵은 입력 순서를 따른다. 태그별 `Exception` 은 [Result.failure] 로 담아 나머지 태그를 막지 않고(예외 타입은
-     * [BrawlStarsClient.getPlayerRecentBattles] 와 같다), `Error` 는 그대로 던진다.
+     * [BattleLogReader.read] 와 같다. 공식 API 의 예외와 전투를 만들지 못한 응답의 예외다), `Error` 는 그대로 던진다.
      * 모든 태그가 끝날 때까지 기다리며 전체 제한 시간은 두지 않는다 — 건별 read-timeout 과 레이트리밋 대기가 상한이다.
      */
-    private fun fetchRecentBattles(tags: List<String>): Map<String, Result<ListResponse<BattleResponse>>> =
+    private fun fetchRecentBattles(tags: List<String>): Map<String, Result<List<Battle>>> =
         Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("collection-battle-", 0).factory()).use { executor ->
             tags
-                .associateWith { tag -> executor.submit(Callable { withRequestPermit { brawlStarsClient.getPlayerRecentBattles(tag) } }) }
+                .associateWith { tag -> executor.submit(Callable { withRequestPermit { battleLogReader.read(tag) } }) }
                 .mapValues { (_, future) ->
                     try {
                         Result.success(future.get())
