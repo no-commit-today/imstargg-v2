@@ -1,0 +1,121 @@
+package com.imstargg.api.statistics.implement
+
+import com.imstargg.api.brawlstars.domain.BrawlStarsId
+import com.imstargg.api.statistics.domain.BrawlerEnemyResultCount
+import com.imstargg.api.statistics.domain.BrawlerEnemyResultStats
+import com.imstargg.api.statistics.domain.BrawlerEventResultCount
+import com.imstargg.api.statistics.domain.BrawlerPairResultCount
+import com.imstargg.api.statistics.domain.BrawlerPairResultStats
+import com.imstargg.api.statistics.domain.BrawlerResultStats
+import com.imstargg.api.statistics.domain.BrawlerTrioResultCount
+import com.imstargg.api.statistics.domain.BrawlerTrioResultStats
+import com.imstargg.api.statistics.domain.ResultCount
+import com.imstargg.api.statistics.implement.jpa.toResultCount
+import com.imstargg.core.enums.StatsTierRange
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleResultStatsJpaRepository
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerEnemyBattleResultStatsJpaRepository
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairBattleResultStatsJpaRepository
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerTrioBattleResultStatsJpaRepository
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+
+/** 패치마다 키별 한 줄이라 줄을 합산하지 않고 도메인 타입으로 옮기기만 한다. */
+@Repository
+@Transactional(readOnly = true)
+class BattleResultStatsRepository(
+    private val battleResultJpaRepository: BrawlerBattleResultStatsJpaRepository,
+    private val enemyBattleResultJpaRepository: BrawlerEnemyBattleResultStatsJpaRepository,
+    private val pairBattleResultJpaRepository: BrawlerPairBattleResultStatsJpaRepository,
+    private val trioBattleResultJpaRepository: BrawlerTrioBattleResultStatsJpaRepository,
+) {
+    fun findBrawlerResultStats(
+        eventId: BrawlStarsId?,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): BrawlerResultStats {
+        val rows: List<BrawlerEventResultCount> =
+            battleResultJpaRepository
+                .findAllByPatch(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                    eventBrawlStarsId = eventId?.value,
+                ).map { projection ->
+                    BrawlerEventResultCount(
+                        eventId = BrawlStarsId(projection.eventBrawlStarsId),
+                        brawlerId = BrawlStarsId(projection.brawlerBrawlStarsId),
+                        resultCount =
+                            ResultCount(
+                                victoryCount = projection.victoryCount,
+                                defeatCount = projection.defeatCount,
+                                drawCount = projection.drawCount,
+                            ),
+                        starPlayerCount = projection.starPlayerCount,
+                    )
+                }
+        return BrawlerResultStats.create(rows = rows)
+    }
+
+    fun findBrawlerPairResultStats(
+        brawlerId: BrawlStarsId,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): BrawlerPairResultStats {
+        val counts: List<BrawlerPairResultCount> =
+            pairBattleResultJpaRepository
+                .findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                    brawlerBrawlStarsId = brawlerId.value,
+                ).map { entity ->
+                    BrawlerPairResultCount(
+                        brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId),
+                        pairBrawlerId = BrawlStarsId(entity.pairBrawlerBrawlStarsId),
+                        resultCount = entity.resultCount.toResultCount(),
+                    )
+                }
+        return BrawlerPairResultStats.create(counts)
+    }
+
+    fun findBrawlerTrioResultStats(
+        brawlerId: BrawlStarsId,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): BrawlerTrioResultStats {
+        val counts: List<BrawlerTrioResultCount> =
+            trioBattleResultJpaRepository
+                .findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                    brawlerBrawlStarsId = brawlerId.value,
+                ).map { entity ->
+                    BrawlerTrioResultCount(
+                        brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId),
+                        pairBrawler1Id = BrawlStarsId(entity.pairBrawler1BrawlStarsId),
+                        pairBrawler2Id = BrawlStarsId(entity.pairBrawler2BrawlStarsId),
+                        resultCount = entity.resultCount.toResultCount(),
+                    )
+                }
+        return BrawlerTrioResultStats.create(counts)
+    }
+
+    fun findBrawlerEnemyResultStats(
+        brawlerId: BrawlStarsId,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): BrawlerEnemyResultStats {
+        val counts: List<BrawlerEnemyResultCount> =
+            enemyBattleResultJpaRepository
+                .findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                    brawlerBrawlStarsId = brawlerId.value,
+                ).map { entity ->
+                    BrawlerEnemyResultCount(
+                        brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId),
+                        enemyBrawlerId = BrawlStarsId(entity.enemyBrawlerBrawlStarsId),
+                        resultCount = entity.resultCount.toResultCount(),
+                    )
+                }
+        return BrawlerEnemyResultStats.create(counts = counts)
+    }
+}

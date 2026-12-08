@@ -32,7 +32,7 @@ object StatsRate {
      *   조합·카운터 환산은 [pairTeamCount]·[enemyGameCount] 참조.
      * - 2026-11 스펙 A 로 "이벤트별 내림 후 합산" 에서 "합산 후 한 번 나누기" 로 바꿨다.
      *   지원하는 결과형 모드가 모두 2×3 이라 이벤트마다 슬롯 수가 달라지지 않기 때문이다.
-     *   합산 후 한 번만 나누는 동작은 `BrawlerResultStatisticsTest` 가 고정한다.
+     *   합산 후 한 번만 나누는 동작은 `BrawlerResultStatsTest` 가 고정한다.
      *
      * @param resultSlotSum 조회 범위 안 결과형 통계의 슬롯 합 (victory + defeat + draw)
      */
@@ -73,8 +73,8 @@ object StatsRate {
      *   전 항목 전투수가 동일 표시됐던 버그가 있었음 — 2026-06-06 정정.
      *
      * Pair/Trio/Enemy 통계 클래스는 구조가 닮았지만 **중복 유지가 의도된 설계**다.
-     * 이 규칙을 고칠 때는 각 사본의 단위 테스트(BrawlerResultStatisticsTest, BrawlerPairResultStatisticsTest,
-     * BrawlerTrioResultStatisticsTest, BrawlerEnemyResultStatisticsTest)를 함께 갱신할 것.
+     * 이 규칙을 고칠 때는 각 사본의 단위 테스트(BrawlerResultStatsTest, BrawlerPairResultStatsTest,
+     * BrawlerTrioResultStatsTest, BrawlerEnemyResultStatsTest)를 함께 갱신할 것.
      */
     fun pickRate(
         battleCount: Long,
