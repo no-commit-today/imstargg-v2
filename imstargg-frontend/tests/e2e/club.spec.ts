@@ -77,7 +77,7 @@ test.describe("/clubs/[tag] 첫 HTML", () => {
     expect(firstRow).toContain('aria-label="용감한토끼28"');
     expect(firstRow).toContain(">60,903<");
     expect(html).toMatch(/>더 보기<\/button>/);
-    expect(html).toMatch(/<h2 [^>]*class="isg-card__title[^"]*"[^>]*>멤버<span [^>]*>25명<\/span><\/h2>/);
+    expect(html).toMatch(/<h2 [^>]*class="isg-card__title[^"]*"[^>]*><span [^>]*>멤버<span [^>]*>25명<\/span><\/span><\/h2>/);
     expect(html).toContain('aria-label="트로피 구간별 멤버 수"');
     // 파일 그림은 Next 가 붙인다. 동적 자리의 '%23' 을 한 번 더 인코딩해(%2523) 내지만 그 주소도 그림을 낸다(Task 20 우려 7과 같다).
     expect(html).toMatch(/property="og:image" content="[^"]*\/clubs\/%(25)?23CQRRY22LV\/opengraph-image/);

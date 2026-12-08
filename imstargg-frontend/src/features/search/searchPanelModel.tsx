@@ -262,7 +262,7 @@ const RECENT_HREF: Record<RecentType, (key: string) => string> = {
 /** 입력 전 최근 검색: 줄마다 지우기, 머리에 "모두 지우기"(0건이면 없음). 고르면 맨 앞으로 다시 더한다. */
 export function recentsPanel(
   entries: RecentEntry[],
-  actions: { remove: (type: RecentType, key: string) => void; clear: () => void },
+  actions: { deleteEntry: (type: RecentType, key: string) => void; clear: () => void },
 ): SearchPanelModel {
   const rows: Row[] = entries.map((e) => ({
     key: `recent:${e.type}:${e.key}`,
@@ -270,7 +270,7 @@ export function recentsPanel(
     name: e.name,
     sub: e.sub ?? undefined,
     media: recentMedia(e),
-    onRemove: () => actions.remove(e.type, e.key),
+    onRemove: () => actions.deleteEntry(e.type, e.key),
     recent: { type: e.type, key: e.key, name: e.name, imageUrl: e.imageUrl, sub: e.sub },
   }));
   return toModel(

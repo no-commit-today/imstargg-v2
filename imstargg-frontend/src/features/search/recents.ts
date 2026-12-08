@@ -84,7 +84,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
 export function useRecentSearches(open = false): {
   entries: RecentEntry[];
   add: (entry: RecentInput) => void;
-  remove: (type: RecentType, key: string) => void;
+  deleteEntry: (type: RecentType, key: string) => void;
   clear: () => void;
 } {
   const qc = useQueryClient();
@@ -103,7 +103,7 @@ export function useRecentSearches(open = false): {
     addRecent(entry);
     emit();
   }, []);
-  const remove = useCallback((type: RecentType, key: string) => {
+  const deleteEntry = useCallback((type: RecentType, key: string) => {
     deleteRecent(type, key);
     emit();
   }, []);
@@ -112,5 +112,5 @@ export function useRecentSearches(open = false): {
     emit();
   }, []);
 
-  return { entries, add, remove, clear };
+  return { entries, add, deleteEntry, clear };
 }

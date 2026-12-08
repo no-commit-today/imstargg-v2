@@ -209,7 +209,7 @@ describe("useRecentSearches", () => {
     act(() => result.current.add(PLAYER));
     expect(names(result.current.entries)).toEqual(["옛이름", "옛콜트"]);
 
-    act(() => result.current.remove("player", "#2PQ9L8YV"));
+    act(() => result.current.deleteEntry("player", "#2PQ9L8YV"));
     expect(names(result.current.entries)).toEqual(["옛콜트"]);
 
     act(() => result.current.clear());

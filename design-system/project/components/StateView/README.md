@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- `<div class="isg-state" data-type="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg">`, 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
+- `<div class="isg-state" data-type="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg" role="status">`(필터를 바꿔 목록 자리가 이 상태가 되면 화면 읽기 프로그램이 알린다), 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
 - 아이콘은 상태마다 다르다: `circle-alert`(실패, `down` 색), `inbox`(기록 없음), `search-x`(필터 결과 없음), `circle-dashed`(데이터 부족, 표 칸·브롤러 상세 머리와 같은 아이콘), `hourglass`(준비 중), `ban`(미지원 모드), `user`(플레이어 없음). 준비 중에 돌지 않는 로딩 아이콘을 쓰지 않는다(멈춘 것처럼 보인다).
 - 문구는 서비스 문구 그대로 쓴다:
 
