@@ -9,6 +9,7 @@ import { ApiSpecDiffView } from "../_components/ApiSpecDiffView";
 import { getApiSpecDetail } from "@/lib/api/brawlstars/api-spec";
 import { useLoad } from "@/hooks/use-load";
 import { LoadFailed } from "@/components/load-failed";
+import { formatKst } from "@/lib/format";
 
 export default function ApiSpecDetailPage() {
   const params = useParams();
@@ -34,14 +35,14 @@ export default function ApiSpecDetailPage() {
       {spec && (
         <>
           <div className="mb-4 text-sm text-neutral-500">
-            <p>수집 시각: {new Date(spec.collectedAt).toLocaleString("ko-KR")}</p>
+            <p>수집 시각: {formatKst(spec.collectedAt)}</p>
             {spec.previousCollectedAt && (
               <p>
                 이전 스냅샷:{" "}
                 <Link href={`/api-specs/${spec.previousId}`} className="underline">
                   #{spec.previousId}
                 </Link>{" "}
-                ({new Date(spec.previousCollectedAt).toLocaleString("ko-KR")})
+                ({formatKst(spec.previousCollectedAt)})
               </p>
             )}
           </div>

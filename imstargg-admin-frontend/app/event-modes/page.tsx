@@ -73,14 +73,16 @@ export default function EventModeListPage() {
       setSubmitting(false);
       return;
     }
+    let imageFailed = false;
     if (imageFile) {
       try {
         await uploadEventModeImage(id, imageFile);
       } catch (e) {
+        imageFailed = true;
         toast.error(failureMessage(e, "등록은 됐지만 아이콘 업로드에 실패했습니다. 편집에서 다시 업로드하세요."));
       }
     }
-    toast.success("이벤트 모드가 등록되었습니다.");
+    if (!imageFailed) toast.success("이벤트 모드가 등록되었습니다.");
     setSubmitting(false);
     setOpen(false);
     resetForm();

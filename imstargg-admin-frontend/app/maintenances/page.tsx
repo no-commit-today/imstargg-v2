@@ -22,6 +22,7 @@ import {
 import { getMaintenances, registerMaintenance, deleteMaintenance, failureMessage } from "@/lib/api";
 import type { Maintenance } from "@/lib/types";
 import { toast } from "sonner";
+import { formatKst } from "@/lib/format";
 import { useLoad } from "@/hooks/use-load";
 import { LoadFailed } from "@/components/load-failed";
 
@@ -112,9 +113,9 @@ export default function MaintenancePage() {
             {maintenances.map((m) => (
               <TableRow key={m.id}>
                 <TableCell>{m.id}</TableCell>
-                <TableCell>{m.startTime}</TableCell>
-                <TableCell>{m.endTime}</TableCell>
-                <TableCell>{m.createdAt || "-"}</TableCell>
+                <TableCell>{formatKst(m.startTime)}</TableCell>
+                <TableCell>{formatKst(m.endTime)}</TableCell>
+                <TableCell>{m.createdAt ? formatKst(m.createdAt) : "-"}</TableCell>
                 <TableCell>
                   <Dialog
                     open={deleteTarget?.id === m.id}

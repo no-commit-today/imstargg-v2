@@ -70,14 +70,16 @@ export default function GearListPage() {
       setSubmitting(false);
       return;
     }
+    let imageFailed = false;
     if (imageFile) {
       try {
         await uploadGearImage(id, imageFile);
       } catch (e) {
+        imageFailed = true;
         toast.error(failureMessage(e, "등록은 됐지만 이미지 업로드에 실패했습니다. 편집에서 다시 업로드하세요."));
       }
     }
-    toast.success("기어가 등록되었습니다.");
+    if (!imageFailed) toast.success("기어가 등록되었습니다.");
     setSubmitting(false);
     setOpen(false);
     resetForm();

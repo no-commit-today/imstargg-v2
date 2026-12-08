@@ -31,12 +31,7 @@ import { useLoad } from "@/hooks/use-load";
 import { LoadFailed } from "@/components/load-failed";
 import Link from "next/link";
 import { toast } from "sonner";
-
-function formatDateTime(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+import { formatKst } from "@/lib/format";
 
 export default function EventListPage() {
   const { data: events, failed, reload: loadEvents } = useLoad(getEvents);
@@ -151,7 +146,7 @@ export default function EventListPage() {
                 <TableCell>{e.mapName || "-"}</TableCell>
                 <TableCell>{e.mapNames.KOREAN || "-"}</TableCell>
                 <TableCell>{e.mapNames.ENGLISH || "-"}</TableCell>
-                <TableCell>{e.createdAt ? formatDateTime(e.createdAt) : "-"}</TableCell>
+                <TableCell>{e.createdAt ? formatKst(e.createdAt) : "-"}</TableCell>
                 <TableCell>
                   <Link href={`/events/${e.brawlStarsId}/edit`}>
                     <Button variant="outline" size="sm">편집</Button>

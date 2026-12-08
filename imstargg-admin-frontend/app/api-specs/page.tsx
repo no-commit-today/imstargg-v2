@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { getApiSpecs } from "@/lib/api/brawlstars/api-spec";
 import { useLoad } from "@/hooks/use-load";
 import { LoadFailed } from "@/components/load-failed";
+import { formatKst } from "@/lib/format";
 
 export default function ApiSpecListPage() {
   const { data: specs, failed, reload } = useLoad(getApiSpecs);
@@ -50,7 +51,7 @@ export default function ApiSpecListPage() {
             {specs.map((spec) => (
               <TableRow key={spec.id}>
                 <TableCell>{spec.id}</TableCell>
-                <TableCell>{new Date(spec.collectedAt).toLocaleString("ko-KR")}</TableCell>
+                <TableCell>{formatKst(spec.collectedAt)}</TableCell>
                 <TableCell>{(spec.sizeBytes / 1024).toFixed(1)} KB</TableCell>
                 <TableCell>{spec.lineCount.toLocaleString()}</TableCell>
                 <TableCell>

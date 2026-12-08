@@ -142,14 +142,16 @@ function SubItemSection({
       setAdding(false);
       return;
     }
+    let imageFailed = false;
     if (addFile) {
       try {
         await onUploadImage(id, addFile);
       } catch (e) {
+        imageFailed = true;
         toast.error(failureMessage(e, "등록됐지만 이미지 업로드에 실패했습니다. 아래 목록에서 다시 업로드하세요."));
       }
     }
-    toast.success("등록되었습니다.");
+    if (!imageFailed) toast.success("등록되었습니다.");
     setAdding(false);
     setAddOpen(false);
     resetAddForm();
@@ -354,14 +356,16 @@ export default function BrawlerDetailPage() {
       return;
     }
     const file = buffyFiles[type];
+    let imageFailed = false;
     if (file) {
       try {
         await uploadBrawlerBuffyImage(brawlStarsId, type, file);
       } catch {
+        imageFailed = true;
         toast.error("등록됐지만 이미지 업로드에 실패했습니다. 이미지를 다시 업로드하세요.");
       }
     }
-    toast.success("버피가 등록되었습니다.");
+    if (!imageFailed) toast.success("버피가 등록되었습니다.");
     setBuffyFiles((prev) => ({ ...prev, [type]: null }));
     loadDetail();
   };

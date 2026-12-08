@@ -17,6 +17,7 @@ import {
 } from "@/lib/types";
 import { FeedbackCheckToggle } from "./FeedbackCheckToggle";
 import { FeedbackContentCell } from "./FeedbackContentCell";
+import { formatKst } from "@/lib/format";
 
 const RATING_EMOJI: Record<FeedbackRating, string> = {
   VERY_SATISFIED: "😄",
@@ -33,12 +34,6 @@ const RATING_BADGE_CLASS: Record<FeedbackRating, string> = {
   DISSATISFIED: "bg-orange-100 text-orange-800 border-transparent",
   VERY_DISSATISFIED: "bg-red-100 text-red-800 border-transparent",
 };
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 interface Props {
   data: FeedbackListResponse;
@@ -67,7 +62,7 @@ export function FeedbackTable({ data }: Props) {
                 {FEEDBACK_RATING_LABELS[row.rating]}
               </Badge>
             </TableCell>
-            <TableCell title={row.submittedAt}>{formatDate(row.submittedAt)}</TableCell>
+            <TableCell title={row.submittedAt}>{formatKst(row.submittedAt)}</TableCell>
             <TableCell>
               <FeedbackContentCell content={row.content} />
             </TableCell>
