@@ -27,28 +27,8 @@ import {
 } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import type { Gear } from "@/lib/types";
+import { BRAWLER_RARITIES, BRAWLER_ROLES, type BrawlerRarity, type BrawlerRole, type Gear } from "@/lib/types";
 import { toast } from "sonner";
-
-const RARITIES = [
-  "STARTING_BRAWLER",
-  "RARE",
-  "SUPER_RARE",
-  "EPIC",
-  "MYTHIC",
-  "LEGENDARY",
-  "ULTRA_LEGENDARY",
-];
-
-const ROLES = [
-  "TANK",
-  "ASSASSIN",
-  "SUPPORT",
-  "CONTROLLER",
-  "DAMAGE_DEALER",
-  "MARKSMAN",
-  "ARTILLERY",
-];
 
 type PendingSubItem = {
   key: number;
@@ -137,7 +117,13 @@ function PendingSubItemsCard({
 export default function BrawlerCreatePage() {
   const router = useRouter();
   const [gears, setGears] = useState<Gear[]>([]);
-  const [form, setForm] = useState({ brawlStarsId: "", rarity: "", role: "", ko: "", en: "" });
+  const [form, setForm] = useState<{
+    brawlStarsId: string;
+    rarity: BrawlerRarity | "";
+    role: BrawlerRole | "";
+    ko: string;
+    en: string;
+  }>({ brawlStarsId: "", rarity: "", role: "", ko: "", en: "" });
   const [selectedGearIds, setSelectedGearIds] = useState<number[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [gadgets, setGadgets] = useState<PendingSubItem[]>([]);
@@ -241,7 +227,7 @@ export default function BrawlerCreatePage() {
                 <Select value={form.rarity} onValueChange={(v) => setForm({ ...form, rarity: v ?? "" })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {RARITIES.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
+                    {BRAWLER_RARITIES.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
@@ -250,7 +236,7 @@ export default function BrawlerCreatePage() {
                 <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v ?? "" })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {ROLES.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
+                    {BRAWLER_ROLES.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>

@@ -29,16 +29,19 @@ import {
 import { getGears, createGear, uploadGearImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import type { Gear } from "@/lib/types";
+import { GEAR_RARITIES, type Gear, type GearRarity } from "@/lib/types";
 import Link from "next/link";
 import { toast } from "sonner";
-
-const GEAR_RARITIES = ["SUPER_RARE", "EPIC", "MYTHIC"];
 
 export default function GearListPage() {
   const [gears, setGears] = useState<Gear[]>([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ brawlStarsId: "", rarity: "", ko: "", en: "" });
+  const [form, setForm] = useState<{
+    brawlStarsId: string;
+    rarity: GearRarity | "";
+    ko: string;
+    en: string;
+  }>({ brawlStarsId: "", rarity: "", ko: "", en: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
 

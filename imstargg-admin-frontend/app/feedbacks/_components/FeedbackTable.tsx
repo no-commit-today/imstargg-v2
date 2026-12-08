@@ -9,17 +9,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { FeedbackItem, FeedbackListResponse, FeedbackRating } from "@/lib/types";
+import {
+  FEEDBACK_RATING_LABELS,
+  type FeedbackItem,
+  type FeedbackListResponse,
+  type FeedbackRating,
+} from "@/lib/types";
 import { FeedbackCheckToggle } from "./FeedbackCheckToggle";
 import { FeedbackContentCell } from "./FeedbackContentCell";
-
-const RATING_LABEL: Record<FeedbackRating, string> = {
-  VERY_SATISFIED: "매우 만족",
-  SATISFIED: "만족",
-  NEUTRAL: "보통",
-  DISSATISFIED: "불만족",
-  VERY_DISSATISFIED: "매우 불만족",
-};
 
 const RATING_EMOJI: Record<FeedbackRating, string> = {
   VERY_SATISFIED: "😄",
@@ -67,7 +64,7 @@ export function FeedbackTable({ data }: Props) {
             <TableCell>
               <Badge className={RATING_BADGE_CLASS[row.rating]}>
                 <span className="mr-1" aria-hidden>{RATING_EMOJI[row.rating]}</span>
-                {RATING_LABEL[row.rating]}
+                {FEEDBACK_RATING_LABELS[row.rating]}
               </Badge>
             </TableCell>
             <TableCell title={row.submittedAt}>{formatDate(row.submittedAt)}</TableCell>

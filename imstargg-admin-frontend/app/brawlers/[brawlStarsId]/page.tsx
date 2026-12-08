@@ -34,7 +34,7 @@ import {
   uploadHyperChargeImage,
   failureMessage,
 } from "@/lib/api";
-import type { BrawlerDetail, BuffyType, Gear, StarPower, Gadget, HyperCharge } from "@/lib/types";
+import type { BrawlerDetail, BuffyType, Gear, StarPower, Gadget, HyperCharge, Language } from "@/lib/types";
 import { toast } from "sonner";
 import { ImageUploadField } from "@/components/image-upload-field";
 import { PendingImageInput } from "@/components/pending-image-input";
@@ -53,7 +53,7 @@ function SubItemRow({
   onReload,
 }: {
   item: StarPower | Gadget | HyperCharge;
-  onSaveMessages: (messages: Record<string, string>) => Promise<void>;
+  onSaveMessages: (messages: Record<Language, string>) => Promise<void>;
   onUploadImage: (file: File) => Promise<void>;
   onReload: () => void;
 }) {
@@ -107,8 +107,8 @@ function SubItemSection({
 }: {
   title: string;
   items: (StarPower | Gadget | HyperCharge)[];
-  onAdd: (brawlStarsId: number, names: Record<string, string>) => Promise<void>;
-  onSaveMessages: (itemBrawlStarsId: number, messages: Record<string, string>) => Promise<void>;
+  onAdd: (brawlStarsId: number, names: Record<Language, string>) => Promise<void>;
+  onSaveMessages: (itemBrawlStarsId: number, messages: Record<Language, string>) => Promise<void>;
   onUploadImage: (itemBrawlStarsId: number, file: File) => Promise<void>;
   onReload: () => void;
 }) {
