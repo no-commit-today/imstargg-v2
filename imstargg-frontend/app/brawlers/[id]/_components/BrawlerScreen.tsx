@@ -31,9 +31,7 @@ import {
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { routes } from "@/lib/routes";
-import { formatRelativeTime } from "@/lib/time";
 import { useActiveSection } from "@/web/useActiveSection";
-import { useNow } from "@/web/useNow";
 import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
 import { heroMeta, heroMetrics } from "../_lib/heroView";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
@@ -43,6 +41,7 @@ import { MatchupSection } from "./MatchupSection";
 import { RankingCard } from "./RankingCard";
 import { RecentBrawlerUpdate } from "./RecentBrawlerUpdate";
 import { serverSnapshot } from "@/web/serverSnapshot";
+import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
 
 /** 주소 키(설계 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
 const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as const;
@@ -68,19 +67,6 @@ function MobileKeys({ state }: { state: HeroState }) {
   if (state.kind === "error") view = <StateView kind="season-stats-error" actions={state.retry} />;
   else view = <StateView kind={state.kind} />;
   return <div className="isg-card lg:hidden">{view}</div>;
-}
-
-/**
- * 메타 줄('n전투 · 최근 업데이트: n분 전'). 서버 · 수화 첫 그림은 renderedAt(ISR 이 그린 시각) 기준이라 HTML 과 같고,
- * 붙은 뒤에는 지금 시각으로 바뀐다(30초마다). 시계를 쓰는 가장 작은 자리라 화면 전체를 다시 그리지 않는다.
- */
-function MetaLine({ battles, lastBattleAt, renderedAt }: { battles: string; lastBattleAt: string; renderedAt: number }) {
-  const now = useNow(renderedAt);
-  return (
-    <p className="text-(length:--fs-small) leading-(--lh-small) text-ink-2">
-      {`${battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`}
-    </p>
-  );
 }
 
 /**
@@ -197,7 +183,7 @@ export function BrawlerScreen({
               </FilterBar>
             ) : null}
             <MobileKeys state={heroState} />
-            {meta ? <MetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
+            {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
           </div>
         </div>
         {statsFilter !== null ? (

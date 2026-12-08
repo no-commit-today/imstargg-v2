@@ -8,11 +8,9 @@ import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
-import { formatRelativeTime } from "@/lib/time";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { useShallowSearchParams } from "@/web/shallowSearch";
-import { useNow } from "@/web/useNow";
 import {
   DEFAULT_BRAWLER_SORT,
   filterBrawlerRows,
@@ -25,6 +23,7 @@ import {
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
 import { serverSnapshot } from "@/web/serverSnapshot";
+import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
 
 const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
@@ -47,19 +46,6 @@ function LoadingRows() {
         </span>
       ))}
     </div>
-  );
-}
-
-/**
- * 메타 줄('n전투 · 최근 업데이트: n분 전'). 서버 · 수화 첫 그림은 renderedAt(ISR 이 그린 시각) 기준이라 HTML 과 같고,
- * 붙은 뒤에는 지금 시각으로 바뀐다(30초마다). 시계를 쓰는 가장 작은 자리라 표는 다시 그리지 않는다.
- */
-function MetaLine({ battles, lastBattleAt, renderedAt }: { battles: string; lastBattleAt: string; renderedAt: number }) {
-  const now = useNow(renderedAt);
-  return (
-    <p className="text-(length:--fs-small) leading-(--lh-small) text-ink-2 max-lg:self-end">
-      {`${battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`}
-    </p>
   );
 }
 
@@ -174,7 +160,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     <>
       <div className="contents lg:flex lg:flex-col lg:gap-4">
         <h1 className="isg-sr title-1 lg:not-sr-only">브롤러</h1>
-        {meta ? <MetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
+        {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-lg:self-end" /> : null}
       </div>
       <Filters className="max-lg:-order-1">
         <StatsFilterBar

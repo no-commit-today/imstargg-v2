@@ -59,8 +59,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
       </header>
       <div className="isg-card lg:contents">
         {members.length === 0 ? (
-          // DS StateView 표에 클럽 멤버 줄이 없어 기록 없음(inbox · empty)에 문구만 덮는다.
-          <StateView kind="battles-empty" title="클럽 멤버가 없어요" />
+                    <StateView kind="empty" message="클럽 멤버가 없어요" />
         ) : (
           <>
             <DataTable aria-label="클럽 멤버 목록">

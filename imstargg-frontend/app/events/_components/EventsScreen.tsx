@@ -105,8 +105,8 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
     body = (
       <div className="isg-card">
         <StateView
-          kind="season-stats-error"
-          title="이벤트를 불러오지 못했어요"
+          kind="failed"
+          message="이벤트를 불러오지 못했어요"
           actions={
             <Button variant="secondary" onClick={() => void query.refetch()}>
               다시 시도
@@ -184,7 +184,7 @@ export function EventsScreen({ rotation, ranked, renderedAt }: EventsPageData) {
             <CardGrid cards={rotationList} />
           ) : (
             <div className="isg-card">
-              <StateView kind="season-stats-empty" title="진행 중인 이벤트가 없어요" />
+              <StateView kind="empty" message="진행 중인 이벤트가 없어요" />
             </div>
           )}
         </EventSection>

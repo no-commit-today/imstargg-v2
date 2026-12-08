@@ -54,10 +54,27 @@ describe("StateView — 목록 · 표 자리(isg-state)", () => {
     expect(screen.getByText("‘콜트’ 검색 결과가 없어요")).toHaveClass("isg-state__msg");
   });
 
-  it("title 로 문구를 덮는다", () => {
-    render(<StateView kind="battles-empty" title="클럽 멤버가 없어요" />);
-    expect(screen.getByText("클럽 멤버가 없어요")).toHaveClass("isg-state__msg");
+  it("message 로 기본 문구를 덮는다", () => {
+    render(<StateView kind="battles-empty" message="오늘 전투가 없어요" />);
+    expect(screen.getByText("오늘 전투가 없어요")).toHaveClass("isg-state__msg");
     expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
+  });
+
+  it("일반 종류(failed · empty · no-result)는 아이콘 · data-kind 만 정하고 문구는 받는다", () => {
+    const { container } = render(
+      <>
+        <StateView kind="failed" message="랭킹을 불러오지 못했어요" />
+        <StateView kind="empty" message="클럽 멤버가 없어요" />
+        <StateView kind="no-result" message="맞는 이벤트가 없어요" />
+      </>,
+    );
+    expect([...container.querySelectorAll(".isg-state")].map((el) => el.getAttribute("data-kind"))).toEqual([
+      "error",
+      "empty",
+      "no-result",
+    ]);
+    expect(screen.getByText("랭킹을 불러오지 못했어요")).toHaveClass("isg-state__msg");
+    expect(screen.getByText("클럽 멤버가 없어요")).toBeInTheDocument();
   });
 });
 

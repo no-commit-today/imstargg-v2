@@ -48,8 +48,8 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
   if (!rows && query.isError) {
     body = (
       <StateView
-        kind="season-stats-error"
-        title="랭킹을 불러오지 못했어요"
+        kind="failed"
+        message="랭킹을 불러오지 못했어요"
         actions={
           <Button variant="secondary" onClick={() => void query.refetch()}>
             다시 시도
@@ -66,7 +66,7 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
       </div>
     );
   } else if (rows.length === 0) {
-    body = <StateView kind="season-stats-empty" title="랭킹 기록이 없어요" />;
+    body = <StateView kind="empty" message="랭킹 기록이 없어요" />;
   } else {
     body = (
       <DataTable busy={query.isPlaceholderData} aria-label={`${brawler.name} 랭킹`}>

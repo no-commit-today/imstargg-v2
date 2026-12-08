@@ -15,7 +15,17 @@ type InlineState = {
   message: string | ((query: string) => string);
 };
 
-/** 목록 · 표 자리 상태(README 표의 행). 문구는 해요체 · 마침표 없음. */
+/**
+ * 목록 · 표 자리 상태(README 표의 행). 문구는 해요체 · 마침표 없음.
+ * 일반 종류(`failed` · `empty` · `no-result`)는 아이콘 · `data-kind` 만 정하고 문구는 부르는 쪽이 준다(`message`).
+ * 나머지는 그 위의 기본 문구를 가진 종류다.
+ */
+const GENERIC = {
+  failed: { dataKind: "error", icon: CircleAlert },
+  empty: { dataKind: "empty", icon: Inbox },
+  "no-result": { dataKind: "no-result", icon: SearchX },
+} satisfies Record<string, Omit<InlineState, "message">>;
+
 const INLINE = {
   "battles-error": { dataKind: "error", icon: CircleAlert, message: "전투 기록을 불러오지 못했어요" },
   "battles-empty": { dataKind: "empty", icon: Inbox, message: "최근 전투 기록이 없어요" },
@@ -90,12 +100,12 @@ const PAGE = {
 } satisfies Record<string, PageState>;
 
 type QueryKind = "brawler-name-empty" | "search-empty";
-export type InlineStateKind = keyof typeof INLINE;
+type GenericKind = keyof typeof GENERIC;
 export type PageStateKind = keyof typeof PAGE;
 
 type InlineProps = {
-  /** 문구를 덮는다. */
-  title?: string;
+  /** 문구를 덮는다(일반 종류는 반드시 준다). */
+  message?: string;
   /** 할 일이 있을 때만 버튼 하나(README 표의 버튼 글자 · 모양은 부르는 쪽이 고른다). */
   actions?: ReactNode;
   className?: string;
@@ -117,7 +127,8 @@ type PageProps = {
 };
 
 export type StateViewProps =
-  | ({ kind: Exclude<InlineStateKind, QueryKind> } & InlineProps)
+  | ({ kind: GenericKind; message: string } & Omit<InlineProps, "message">)
+  | ({ kind: Exclude<keyof typeof INLINE, QueryKind> } & InlineProps)
   | ({ kind: QueryKind; query: string } & InlineProps)
   | ({ kind: PageStateKind } & PageProps);
 
@@ -131,11 +142,12 @@ function isPage(props: StateViewProps): props is { kind: PageStateKind } & PageP
  */
 export function StateView(props: StateViewProps) {
   if (isPage(props)) return <PageStateView {...props} />;
-  const state: InlineState = INLINE[props.kind];
+  const state: Omit<InlineState, "message"> & { message?: InlineState["message"] } =
+    props.kind in GENERIC ? GENERIC[props.kind as GenericKind] : INLINE[props.kind as keyof typeof INLINE];
   const Icon = state.icon;
+  const fallback = state.message;
   const message =
-    props.title ??
-    (typeof state.message === "function" ? state.message("query" in props ? props.query : "") : state.message);
+    props.message ?? (typeof fallback === "function" ? fallback("query" in props ? props.query : "") : (fallback ?? ""));
   return (
     <div className={clsx("isg-state", props.className)} data-kind={state.dataKind}>
       <Icon className="isg-icon" aria-hidden="true" />

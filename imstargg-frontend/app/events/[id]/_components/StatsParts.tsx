@@ -4,9 +4,8 @@ import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ds/components";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
+import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
 import type { StatsFilterChange, StatsFilterState } from "@/features/stats-filter/useStatsFilter";
-import { formatRelativeTime } from "@/lib/time";
-import { useNow } from "@/web/useNow";
 
 /** 표 제목의 id(표는 `aria-labelledby` 로 이 제목을 이름으로 쓴다). 한 쪽에 하나다. */
 export const STATS_TITLE_ID = "stats-title";
@@ -24,19 +23,6 @@ export function StatsTitle() {
 export interface StatsMeta {
   battles: string | null;
   lastBattleAt: string | null;
-}
-
-/**
- * 메타 줄('n전투 · 최근 업데이트: n분 전'). 서버 · 수화 첫 그림은 renderedAt(ISR 이 그린 시각) 기준이라 HTML 과 같고,
- * 붙은 뒤에는 지금 시각으로 바뀐다(30초마다). 시계를 쓰는 가장 작은 자리라 표는 다시 그리지 않는다.
- */
-function MetaLine({ meta, renderedAt }: { meta: StatsMeta; renderedAt: number }) {
-  const now = useNow(renderedAt);
-  const parts = [
-    meta.battles === null ? null : `${meta.battles}전투`,
-    meta.lastBattleAt === null ? null : `최근 업데이트: ${formatRelativeTime(meta.lastBattleAt, now)}`,
-  ].filter((p): p is string => p !== null);
-  return <p className="m-0 text-(length:--fs-small) leading-(--lh-small) text-ink-2 max-lg:self-end">{parts.join(" · ")}</p>;
 }
 
 /**
@@ -61,7 +47,9 @@ export function StatsFilterRow({
   return (
     <div className="flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-12">
       <StatsFilterBar filter={filter} onChange={onChange} patches={patches} tierRef={tierRef} />
-      {meta && (meta.battles !== null || meta.lastBattleAt !== null) ? <MetaLine meta={meta} renderedAt={renderedAt} /> : null}
+      {meta ? (
+        <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-lg:self-end" />
+      ) : null}
     </div>
   );
 }
