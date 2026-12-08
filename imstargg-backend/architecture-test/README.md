@@ -83,7 +83,7 @@
 | 테스트 | 목록 |
 |---|---|
 | 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (20) |
-| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (47) |
+| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (41) |
 | 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
 | SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
 | 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
