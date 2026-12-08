@@ -11,8 +11,8 @@ import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJp
 import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlStarsApiMaintenanceJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
+import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import com.imstargg.worker.brawlstars.implement.PlayerRefreshScheduleProperties
-import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import com.imstargg.worker.brawlstars.implement.player.PlayerDeleter
 import com.imstargg.worker.brawlstars.implement.player.PlayerSyncer
@@ -41,7 +41,7 @@ class PlayerRefreshServiceTest(
     private val playerSyncer: PlayerSyncer,
     private val playerDeleter: PlayerDeleter,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
-    private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
+    private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
     private val cleanUp: CleanUp,
 ) : CoreWorkerContextTest() {
     // 서비스 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다
@@ -152,7 +152,7 @@ class PlayerRefreshServiceTest(
             playerSyncer = playerSyncer,
             playerDeleter = playerDeleter,
             brawlStarsApiMaintenanceChecker = brawlStarsApiMaintenanceChecker,
-            brawlStarsApiMaintenanceAutoRegistrar = brawlStarsApiMaintenanceAutoRegistrar,
+            brawlStarsApiFailureClassifier = brawlStarsApiFailureClassifier,
             random = randomReturning(drawnIds),
         )
 

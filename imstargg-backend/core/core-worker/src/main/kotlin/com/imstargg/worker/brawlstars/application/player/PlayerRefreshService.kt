@@ -3,17 +3,14 @@ package com.imstargg.worker.brawlstars.application.player
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
+import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailure
+import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import com.imstargg.worker.brawlstars.implement.PlayerRefreshScheduleProperties
-import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import com.imstargg.worker.brawlstars.implement.player.PlayerDeleter
 import com.imstargg.worker.brawlstars.implement.player.PlayerSyncer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
-import org.springframework.web.client.HttpClientErrorException
-import org.springframework.web.client.HttpServerErrorException
-import org.springframework.web.client.ResourceAccessException
-import org.springframework.web.client.RestClientResponseException
 import kotlin.random.Random
 
 private val log = KotlinLogging.logger {}
@@ -25,7 +22,7 @@ class PlayerRefreshService(
     private val playerSyncer: PlayerSyncer,
     private val playerDeleter: PlayerDeleter,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
-    private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
+    private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
     private val random: Random,
 ) {
     fun refresh() {
@@ -38,21 +35,24 @@ class PlayerRefreshService(
         log.debug { "[플레이어 새로고침] ${players.size}명 플레이어 처리 시작: ${players.map { it.brawlStarsTag }}" }
 
         for (player in players) {
+            val tag = player.brawlStarsTag
             try {
-                playerSyncer.syncProfile(player.brawlStarsTag)
-            } catch (ex: HttpClientErrorException.NotFound) {
-                log.warn { "[플레이어 새로고침] 플레이어 삭제됨 tag=${player.brawlStarsTag}" }
-                playerDeleter.markDeleted(player.brawlStarsTag)
-            } catch (ex: HttpServerErrorException.ServiceUnavailable) {
-                log.warn(ex) { "[플레이어 새로고침] API 점검 중 감지 tag=${player.brawlStarsTag}" }
-                brawlStarsApiMaintenanceAutoRegistrar.register()
-                break
-            } catch (ex: RestClientResponseException) {
-                log.warn(ex) { "[플레이어 새로고침] API 오류 status=${ex.statusCode.value()} tag=${player.brawlStarsTag}" }
-            } catch (ex: ResourceAccessException) {
-                log.warn(ex) { "[플레이어 새로고침] API 통신 실패 tag=${player.brawlStarsTag}" }
+                playerSyncer.syncProfile(tag)
             } catch (ex: Exception) {
-                log.error(ex) { "[플레이어 새로고침] 처리 실패 tag=${player.brawlStarsTag}" }
+                when (val failure = brawlStarsApiFailureClassifier.classify(ex)) {
+                    is BrawlStarsApiFailure.NotFound -> {
+                        log.warn { "[플레이어 새로고침] 플레이어 삭제됨 tag=$tag" }
+                        playerDeleter.markDeleted(tag)
+                    }
+                    is BrawlStarsApiFailure.UnderMaintenance -> {
+                        log.warn(ex) { "[플레이어 새로고침] API 점검 중 감지 tag=$tag" }
+                        break
+                    }
+                    is BrawlStarsApiFailure.ResponseError ->
+                        log.warn(ex) { "[플레이어 새로고침] API 오류 status=${failure.exception.statusCode.value()} tag=$tag" }
+                    is BrawlStarsApiFailure.CommunicationError -> log.warn(ex) { "[플레이어 새로고침] API 통신 실패 tag=$tag" }
+                    null -> log.error(ex) { "[플레이어 새로고침] 처리 실패 tag=$tag" }
+                }
             }
         }
 

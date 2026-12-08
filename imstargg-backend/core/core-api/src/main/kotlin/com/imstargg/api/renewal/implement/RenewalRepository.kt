@@ -67,12 +67,7 @@ class RenewalRepository(
                             throw CoreException(ErrorType.RENEWAL_ALREADY_IN_PROGRESS, "tag=$tag, type=$type")
                         }
                         val requested = current.request(requestedAt)
-                        entity.update(
-                            status = requested.status,
-                            requestedAt = requested.requestedAt,
-                            executedAt = requested.executedAt,
-                            completedAt = requested.completedAt,
-                        )
+                        entity.request(requested.requestedAt)
                         requested
                     }
                 },
