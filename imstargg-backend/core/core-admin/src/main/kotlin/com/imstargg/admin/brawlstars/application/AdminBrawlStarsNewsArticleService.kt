@@ -1,8 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsNewsArticleDetailResponse
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsNewsArticleListItemResponse
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsNewsArticleVersionResponse
+import com.imstargg.admin.brawlstars.domain.AdminBrawlStarsNewsArticleSummary
 import com.imstargg.admin.brawlstars.implement.AdminBrawlStarsNewsArticleRepository
 import com.imstargg.core.enums.BrawlStarsNewsArticleType
 import com.imstargg.infrastructure.db.core.brawlstars.news.BrawlStarsNewsArticleEntity
@@ -19,21 +17,16 @@ class AdminBrawlStarsNewsArticleService(
     private val brawlStarsNewsArticleJpaRepository: BrawlStarsNewsArticleJpaRepository,
     private val adminBrawlStarsNewsArticleRepository: AdminBrawlStarsNewsArticleRepository,
 ) {
-    fun findAll(): List<BrawlStarsNewsArticleListItemResponse> =
-        adminBrawlStarsNewsArticleRepository
-            .findLastVersions()
-            .map(BrawlStarsNewsArticleListItemResponse::of)
+    fun findAll(): List<AdminBrawlStarsNewsArticleSummary> = adminBrawlStarsNewsArticleRepository.findLastVersions()
 
-    fun getDetail(id: Long): BrawlStarsNewsArticleDetailResponse {
+    fun getDetail(id: Long): BrawlStarsNewsArticleDetail {
         val entity = getEntity(id)
         val previous = brawlStarsNewsArticleJpaRepository.findPrevious(entity.link, beforeId = id)
-        return BrawlStarsNewsArticleDetailResponse.of(entity = entity, previous = previous)
+        return BrawlStarsNewsArticleDetail(entity = entity, previous = previous)
     }
 
-    fun findVersions(id: Long): List<BrawlStarsNewsArticleVersionResponse> =
-        adminBrawlStarsNewsArticleRepository
-            .findVersions(getEntity(id).link.articleKey)
-            .map(BrawlStarsNewsArticleVersionResponse::of)
+    fun findVersions(id: Long): List<AdminBrawlStarsNewsArticleSummary> =
+        adminBrawlStarsNewsArticleRepository.findVersions(getEntity(id).link.articleKey)
 
     /** 같은 주소 키의 모든 판에 적용한다. 유형은 글의 성질이라 판마다 다르면 안 된다. */
     @Transactional

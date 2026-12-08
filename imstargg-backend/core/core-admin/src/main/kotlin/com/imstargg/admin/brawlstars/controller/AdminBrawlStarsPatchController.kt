@@ -19,12 +19,22 @@ class AdminBrawlStarsPatchController(
     private val service: AdminBrawlStarsPatchService,
 ) {
     @GetMapping("/patches")
-    fun list(): ResponseEntity<BrawlStarsPatchListResponse> = ResponseEntity.ok(service.findAll())
+    fun list(): ResponseEntity<BrawlStarsPatchListResponse> {
+        val list = service.findAll()
+        return ResponseEntity.ok(
+            BrawlStarsPatchListResponse(
+                today = list.today,
+                earliestRegistrableDate = list.earliestRegistrableDate,
+                patches = list.patches.map(BrawlStarsPatchResponse::of),
+            ),
+        )
+    }
 
     @PostMapping("/patches")
     fun register(
         @RequestBody request: BrawlStarsPatchRegisterRequest,
-    ): ResponseEntity<BrawlStarsPatchResponse> = ResponseEntity.ok(service.register(patchDate = request.patchDate, memo = request.memo))
+    ): ResponseEntity<BrawlStarsPatchResponse> =
+        ResponseEntity.ok(BrawlStarsPatchResponse.of(service.register(patchDate = request.patchDate, memo = request.memo)))
 
     @PutMapping("/patches/{id}")
     fun update(

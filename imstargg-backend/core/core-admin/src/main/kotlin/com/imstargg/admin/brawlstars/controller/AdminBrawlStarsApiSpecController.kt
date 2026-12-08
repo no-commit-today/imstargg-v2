@@ -13,10 +13,16 @@ class AdminBrawlStarsApiSpecController(
     private val service: AdminBrawlStarsApiSpecService,
 ) {
     @GetMapping("/api-specs")
-    fun list(): ResponseEntity<List<BrawlStarsApiSpecListItemResponse>> = ResponseEntity.ok(service.findAll())
+    fun list(): ResponseEntity<List<BrawlStarsApiSpecListItemResponse>> =
+        ResponseEntity.ok(service.findAll().map(BrawlStarsApiSpecListItemResponse::of))
 
     @GetMapping("/api-specs/{id}")
     fun detail(
         @PathVariable id: Long,
-    ): ResponseEntity<BrawlStarsApiSpecDetailResponse> = ResponseEntity.ok(service.getDetail(id))
+    ): ResponseEntity<BrawlStarsApiSpecDetailResponse> =
+        ResponseEntity.ok(
+            service.getDetail(id).let {
+                BrawlStarsApiSpecDetailResponse.of(entity = it.entity, previous = it.previous)
+            },
+        )
 }

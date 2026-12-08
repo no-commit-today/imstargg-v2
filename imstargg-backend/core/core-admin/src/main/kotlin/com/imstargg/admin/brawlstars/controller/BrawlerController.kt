@@ -26,7 +26,7 @@ class BrawlerController(
     private val brawlerService: BrawlerService,
 ) {
     @GetMapping("/brawlers")
-    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerService.findAll())
+    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerService.findAll().map(BrawlerResponse::from))
 
     @GetMapping("/brawlers/{brawlStarsId}")
     fun getDetail(
@@ -35,14 +35,20 @@ class BrawlerController(
         val brawler =
             brawlerService.findDetail(brawlStarsId)
                 ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(brawler)
+        return ResponseEntity.ok(BrawlerDetailResponse.from(brawler))
     }
 
     @PostMapping("/brawlers")
     fun create(
         @RequestBody request: BrawlerCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createBrawler(request)
+        brawlerService.createBrawler(
+            brawlStarsId = request.brawlStarsId,
+            rarity = request.rarity,
+            role = request.role,
+            names = request.names,
+            gearBrawlStarsIds = request.gearBrawlStarsIds,
+        )
         return ResponseEntity.ok().build()
     }
 
@@ -69,7 +75,7 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BuffyCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createBuffy(brawlStarsId, request)
+        brawlerService.createBuffy(brawlStarsId, request.type)
         return ResponseEntity.ok().build()
     }
 
@@ -106,7 +112,7 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BrawlerSubItemCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createStarPower(brawlStarsId, request)
+        brawlerService.createStarPower(brawlStarsId, request.brawlStarsId, request.names)
         return ResponseEntity.ok().build()
     }
 
@@ -135,7 +141,7 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BrawlerSubItemCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createGadget(brawlStarsId, request)
+        brawlerService.createGadget(brawlStarsId, request.brawlStarsId, request.names)
         return ResponseEntity.ok().build()
     }
 
@@ -164,7 +170,7 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BrawlerSubItemCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createHyperCharge(brawlStarsId, request)
+        brawlerService.createHyperCharge(brawlStarsId, request.brawlStarsId, request.names)
         return ResponseEntity.ok().build()
     }
 

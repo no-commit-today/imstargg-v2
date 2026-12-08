@@ -1,8 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.CoreAdminContextTest
-import com.imstargg.admin.brawlstars.controller.request.BrawlerCreateRequest
-import com.imstargg.admin.brawlstars.controller.request.BrawlerSubItemCreateRequest
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
 import com.imstargg.core.enums.Language
@@ -39,18 +37,14 @@ class BrawlerServiceTest
 
         @Test
         fun `브롤러 등록 시 이름과 기어가 함께 저장된다`() {
-            // given
-            val request =
-                BrawlerCreateRequest(
-                    brawlStarsId = 16000000L,
-                    rarity = BrawlerRarity.MYTHIC,
-                    role = BrawlerRole.DAMAGE_DEALER,
-                    names = mapOf(Language.KOREAN to "셸리", Language.ENGLISH to "Shelly"),
-                    gearBrawlStarsIds = setOf(62000000L, 62000001L),
-                )
-
             // when
-            sut.createBrawler(request)
+            sut.createBrawler(
+                brawlStarsId = 16000000L,
+                rarity = BrawlerRarity.MYTHIC,
+                role = BrawlerRole.DAMAGE_DEALER,
+                names = mapOf(Language.KOREAN to "셸리", Language.ENGLISH to "Shelly"),
+                gearBrawlStarsIds = setOf(62000000L, 62000001L),
+            )
 
             // then
             assertThat(brawlerJpaRepository.findByBrawlStarsId(16000000L)).isNotNull
@@ -69,15 +63,12 @@ class BrawlerServiceTest
 
         @Test
         fun `스타파워 등록 시 이름이 함께 저장된다`() {
-            // given
-            val request =
-                BrawlerSubItemCreateRequest(
-                    brawlStarsId = 23000100L,
-                    names = mapOf(Language.KOREAN to "조개 충격", Language.ENGLISH to "Shell Shock"),
-                )
-
             // when
-            sut.createStarPower(brawlerBrawlStarsId = 16000000L, request = request)
+            sut.createStarPower(
+                brawlerBrawlStarsId = 16000000L,
+                brawlStarsId = 23000100L,
+                names = mapOf(Language.KOREAN to "조개 충격", Language.ENGLISH to "Shell Shock"),
+            )
 
             // then
             assertThat(starPowerJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(16000000L)).hasSize(1)
@@ -93,21 +84,17 @@ class BrawlerServiceTest
 
         @Test
         fun `가젯과 하이퍼차지 등록 시 이름이 함께 저장된다`() {
-            // given
-            val gadgetRequest =
-                BrawlerSubItemCreateRequest(
-                    brawlStarsId = 23000200L,
-                    names = mapOf(Language.KOREAN to "빠른 장전"),
-                )
-            val hyperChargeRequest =
-                BrawlerSubItemCreateRequest(
-                    brawlStarsId = 23000300L,
-                    names = mapOf(Language.ENGLISH to "Supercharged"),
-                )
-
             // when
-            sut.createGadget(brawlerBrawlStarsId = 16000000L, request = gadgetRequest)
-            sut.createHyperCharge(brawlerBrawlStarsId = 16000000L, request = hyperChargeRequest)
+            sut.createGadget(
+                brawlerBrawlStarsId = 16000000L,
+                brawlStarsId = 23000200L,
+                names = mapOf(Language.KOREAN to "빠른 장전"),
+            )
+            sut.createHyperCharge(
+                brawlerBrawlStarsId = 16000000L,
+                brawlStarsId = 23000300L,
+                names = mapOf(Language.ENGLISH to "Supercharged"),
+            )
 
             // then
             assertThat(gadgetJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(16000000L)).hasSize(1)
@@ -126,11 +113,8 @@ class BrawlerServiceTest
 
         @Test
         fun `이름 없이 스타파워를 등록하면 메시지가 저장되지 않는다`() {
-            // given
-            val request = BrawlerSubItemCreateRequest(brawlStarsId = 23000400L)
-
             // when
-            sut.createStarPower(brawlerBrawlStarsId = 16000000L, request = request)
+            sut.createStarPower(brawlerBrawlStarsId = 16000000L, brawlStarsId = 23000400L, names = emptyMap())
 
             // then
             assertThat(starPowerJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(16000000L)).hasSize(1)

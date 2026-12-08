@@ -1,6 +1,5 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.response.DashboardSummaryResponse
 import com.imstargg.admin.brawlstars.implement.ImageTargetReader
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
@@ -24,7 +23,7 @@ class DashboardService(
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
     private val imageTargetReader: ImageTargetReader,
 ) {
-    fun getSummary(): DashboardSummaryResponse {
+    fun getSummary(): DashboardSummary {
         val brawlers = brawlerJpaRepository.findAll()
         val gears = gearJpaRepository.findAll()
         val events = battleEventJpaRepository.findAll()
@@ -45,7 +44,7 @@ class DashboardService(
         val playerIconIds = imageTargetReader.findTargetIds(BrawlStarsImageType.PLAYER_ICON)
         val clubBadgeIds = imageTargetReader.findTargetIds(BrawlStarsImageType.CLUB_BADGE)
 
-        return DashboardSummaryResponse(
+        return DashboardSummary(
             brawlerTotal = brawlers.size,
             brawlerWithName = brawlers.count { (MessageType.BRAWLER_NAME to it.brawlStarsId) in existingMessages },
             brawlerWithImage = brawlers.count { (BrawlStarsImageType.BRAWLER_PORTRAIT to it.brawlStarsId) in existingImages },

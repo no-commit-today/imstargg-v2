@@ -31,10 +31,23 @@ class ImageController(
     @GetMapping("/images")
     fun getAll(
         @RequestParam type: BrawlStarsImageType,
-    ): ResponseEntity<List<ImageResponse>> = ResponseEntity.ok(imageService.findAll(type))
+    ): ResponseEntity<List<ImageResponse>> =
+        ResponseEntity.ok(
+            imageService.findAll(type).map { ImageResponse(brawlStarsId = it.brawlStarsId, imageUrl = it.imageUrl) },
+        )
 
     @GetMapping("/images/unregistered")
     fun getUnregistered(
         @RequestParam type: BrawlStarsImageType,
-    ): ResponseEntity<UnregisteredImagesResponse> = ResponseEntity.ok(imageService.findUnregistered(type))
+    ): ResponseEntity<UnregisteredImagesResponse> {
+        val unregistered = imageService.findUnregistered(type)
+        return ResponseEntity.ok(
+            UnregisteredImagesResponse(
+                type = unregistered.type,
+                targetCount = unregistered.targetCount,
+                registeredCount = unregistered.registeredCount,
+                unregisteredBrawlStarsIds = unregistered.unregisteredBrawlStarsIds,
+            ),
+        )
+    }
 }
