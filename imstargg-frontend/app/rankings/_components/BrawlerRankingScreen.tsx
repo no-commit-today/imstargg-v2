@@ -64,7 +64,8 @@ export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageD
         isError={isFailed(query)}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
-        busy={query.isPlaceholderData}
+        // 브롤러 목록이 비면 쿼리가 꺼져 있다: 국가를 바꾸면 앞 값([])이 placeholder 로 남지만 받는 것이 없어 받는 중이 아니다.
+        busy={brawlerId !== null && query.isPlaceholderData}
         label={rankingTableLabel(country, brawler?.name ?? "브롤러")}
         nameHeader="플레이어"
         conditionKey={`${brawlerId}:${country}`}

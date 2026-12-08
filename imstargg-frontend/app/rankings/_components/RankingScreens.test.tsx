@@ -366,6 +366,27 @@ describe("ClubRankingScreen", () => {
 describe("BrawlerRankingScreen", () => {
   const initial: BrawlerRanking[] = players(5).map((d) => toBrawlerRanking({ ...d, brawlerId: 16000000 }));
 
+  it("브롤러 목록이 비면(쿼리 꺼짐) 국가를 바꿔도 받는 중이 아니라 '랭킹 기록이 없어요' 이고 요청하지 않는다", async () => {
+    window.history.replaceState(null, "", "/rankings/brawlers");
+    const user = userEvent.setup();
+    let calls = 0;
+    server.use(
+      http.get("*/v1/ranking/brawlers/:id", () => {
+        calls += 1;
+        return HttpResponse.json({ content: [] });
+      }),
+    );
+    const { container } = renderWithProviders(<BrawlerRankingScreen brawlers={[]} rankings={[]} />);
+    expect(screen.getByText("랭킹 기록이 없어요")).toBeInTheDocument();
+
+    await chooseOption(user, /국가/, "한국");
+    expect(window.location.search).toBe("?country=kr");
+    expect(screen.getByText("랭킹 기록이 없어요")).toBeInTheDocument();
+    expect(container.querySelector("[aria-busy='true']")).toBeNull();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toBe(0);
+  });
+
   it("첫 렌더는 목록의 첫 브롤러 · 글로벌(서버 값), 셀렉트는 국가 → 브롤러 차례", async () => {
     window.history.replaceState(null, "", "/rankings/brawlers");
     let calls = 0;
