@@ -1,5 +1,5 @@
 import type { BrawlerRarity } from "@/domains/brawler/dto";
-import { ROLE_LABEL_KO, ROLE_META } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
@@ -34,7 +34,7 @@ export function brawlerCell(b: Brawler): BrawlerCellView {
     name: b.name,
     rarity: RARITY[b.rarity],
     roleName: ROLE_LABEL_KO[b.role],
-    roleIconUrl: `/assets/${ROLE_META[b.role].icon}`,
+    roleIconUrl: roleIconUrl(b.role),
     portraitUrl: b.portraitImageUrl,
   };
 }

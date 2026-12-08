@@ -17,13 +17,13 @@ import {
   ToggleHeader,
   type TableSort,
 } from "@/ds/components";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useRowMove } from "@/web/useRowMove";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
-import { RARITY, roleIconUrl } from "../_lib/labels";
+import { RARITY } from "../_lib/labels";
 import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 
 /** 1024 미만에서 보이는 열: 브롤러 · 전투 · 승률 · 펼침. */

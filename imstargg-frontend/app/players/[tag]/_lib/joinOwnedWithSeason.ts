@@ -5,7 +5,8 @@ import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
 import type { RoleFilterCell, SelectOption, TableSort } from "@/ds/components";
 import { formatPercent } from "@/lib/format";
-import { roleIconUrl, ROLE_ORDER } from "./labels";
+import { roleIconUrl } from "@/domains/brawler/labels";
+import { ROLE_ORDER } from "./labels";
 
 /*
  * 플레이어의 브롤러 탭: 보유 브롤러 × 그 시즌 통계(데이터 공백 문서 2절 '보유 × 시즌 통계 조인').

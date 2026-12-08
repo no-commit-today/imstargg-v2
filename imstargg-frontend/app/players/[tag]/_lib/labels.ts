@@ -1,5 +1,4 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
-import { ROLE_META } from "@/domains/brawler/labels";
 import type { Rarity } from "@/ds/components";
 
 /** 서비스 희귀도 → 디자인 시스템 `data-rarity`(작은 대응표는 화면 `_lib` 에 둔다). */
@@ -23,10 +22,6 @@ export const ROLE_ORDER: readonly BrawlerRole[] = [
   "CONTROLLER",
   "SUPPORT",
 ];
-
-export function roleIconUrl(role: BrawlerRole): string {
-  return `/assets/${ROLE_META[role].icon}`;
-}
 
 const DASH = "–";
 

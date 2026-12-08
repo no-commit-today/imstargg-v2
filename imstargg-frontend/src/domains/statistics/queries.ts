@@ -25,7 +25,6 @@ import {
   type StatsTierRange,
 } from "@/domains/statistics/ranges";
 import { queryKeys } from "@/domains/queryKeys";
-import { QUERY_STALE_TIME } from "@/lib/cache";
 
 export interface StatsFilter {
   tier: StatsTierRange;
@@ -42,7 +41,6 @@ export const statisticsQueries = {
     queryOptions({
       queryKey: queryKeys.statistics.patches(),
       queryFn: ({ signal }) => statisticsApi.patches({ signal }).then((r) => r.content.map(toStatsPatch)),
-      staleTime: QUERY_STALE_TIME.SHORT,
     }),
   /** 1인 통계. eventId 가 null 이면 전체 이벤트(키 · 요청에 eventId 를 넣지 않는다). */
   brawlerResult: (eventId: number | null, filter: StatsFilter) => {
@@ -53,7 +51,6 @@ export const statisticsQueries = {
     return queryOptions({
       queryKey: queryKeys.statistics.brawlerResult(params),
       queryFn: ({ signal }) => statisticsApi.brawlerResult(params, { signal }).then(toBrawlerResultStatistics),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
   brawlerRank: (eventId: number, filter: StatsFilter) => {
@@ -62,7 +59,6 @@ export const statisticsQueries = {
       queryKey: queryKeys.statistics.brawlerRank(params),
       queryFn: ({ signal }) =>
         statisticsApi.brawlerRank(params, { signal }).then((r) => r.content.map(toBrawlerRankStats)),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
   pairResult: (brawlerId: number, filter: StatsFilter) => {
@@ -71,7 +67,6 @@ export const statisticsQueries = {
       queryKey: queryKeys.statistics.pairResult(params),
       queryFn: ({ signal }) =>
         statisticsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStatsItem)),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
   trioResult: (brawlerId: number, filter: StatsFilter) => {
@@ -80,7 +75,6 @@ export const statisticsQueries = {
       queryKey: queryKeys.statistics.trioResult(params),
       queryFn: ({ signal }) =>
         statisticsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStatsItem)),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
   enemyResult: (brawlerId: number, filter: StatsFilter) => {
@@ -89,7 +83,6 @@ export const statisticsQueries = {
       queryKey: queryKeys.statistics.enemyResult(params),
       queryFn: ({ signal }) =>
         statisticsApi.enemyResult(params, { signal }).then((r) => r.content.map(toEnemyResultStatsItem)),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
   itemOwnership: (brawlerId: number, trophy: BrawlerTrophyRange) => {
@@ -97,7 +90,6 @@ export const statisticsQueries = {
     return queryOptions({
       queryKey: queryKeys.statistics.itemOwnership(params),
       queryFn: ({ signal }) => statisticsApi.itemOwnership(params, { signal }).then(toItemOwnership),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
   /**
@@ -109,6 +101,5 @@ export const statisticsQueries = {
       queryKey: queryKeys.player.seasonStats(tag, type, season?.toString() ?? ""),
       queryFn: ({ signal }) => playerSeasonStats(tag, type, season!, { signal }).then(toPlayerSeasonStats),
       enabled: season !== null,
-      staleTime: QUERY_STALE_TIME.SHORT,
     }),
 };

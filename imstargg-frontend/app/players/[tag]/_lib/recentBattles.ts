@@ -7,7 +7,8 @@ import { battleOutcome, findPlayerInBattle, summarizeBattles, SUMMARY_BATTLE_LIM
 import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
-import { decidedRate, percentText, RARITY, roleIconUrl, ROLE_ORDER } from "./labels";
+import { roleIconUrl } from "@/domains/brawler/labels";
+import { decidedRate, percentText, RARITY, ROLE_ORDER } from "./labels";
 
 /*
  * 최근 25전투 요약 카드(README RecentSummary)와 모드별 승률 카드의 값. 모두 전투 첫 쪽에서 계산한다(데이터 공백 문서 2절).

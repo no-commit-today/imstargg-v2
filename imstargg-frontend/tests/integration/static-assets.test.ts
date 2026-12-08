@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ROLE_META } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 
 const ROOT = resolve(__dirname, "../..");
 const SOURCE_DIRS = ["src", "app"];
@@ -37,9 +37,9 @@ describe("정적 이미지", () => {
   });
 
   it("역할 아이콘이 모두 public 에 있다", () => {
-    const missing = Object.values(ROLE_META)
-      .map((meta) => meta.icon)
-      .filter((icon) => !existsSync(join(ROOT, "public", "assets", icon)));
+    const missing = (Object.keys(ROLE_LABEL_KO) as (keyof typeof ROLE_LABEL_KO)[])
+      .map(roleIconUrl)
+      .filter((url) => !existsSync(join(ROOT, "public", url)));
     expect(missing).toEqual([]);
   });
 

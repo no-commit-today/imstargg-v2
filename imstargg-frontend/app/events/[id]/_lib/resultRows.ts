@@ -60,7 +60,7 @@ export function sortResultRows(rows: readonly ResultStatRow[], sort: TableSort<R
   const compare = (a: ResultStatRow, b: ResultStatRow): number => {
     switch (sort.key) {
       case "tier":
-        return compareBrawlerTier(a, b, sort.direction === "descending" ? "DESC" : "ASC");
+        return compareBrawlerTier(a, b, sign);
       case "winRate":
         return (a.winRate - b.winRate) * sign;
       case "pickRate":

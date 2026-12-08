@@ -1,5 +1,5 @@
 import type { BrawlerRarity } from "@/domains/brawler/dto";
-import { ROLE_LABEL_KO, ROLE_META } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
@@ -106,7 +106,7 @@ export function brawlerSearchRow({ brawler: b, tier, winRate }: BrawlerSearchRow
     rarity: RARITY[b.rarity],
     portraitUrl: b.portraitImageUrl,
     roleName: ROLE_LABEL_KO[b.role],
-    roleIconUrl: `/assets/${ROLE_META[b.role].icon}`,
+    roleIconUrl: roleIconUrl(b.role),
     tier,
     winRate: tier !== null && winRate !== null ? formatPercent(winRate) : null,
   };

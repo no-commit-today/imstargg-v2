@@ -1,6 +1,6 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
 import { filterBrawlers } from "@/domains/brawler/filters";
-import { ROLE_LABEL_KO, ROLE_META } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerResultStatsItem, EnemyResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
@@ -69,7 +69,7 @@ export function sortBrawlerRows(rows: readonly BrawlerStatRow[], sort: TableSort
   const compare = (a: BrawlerStatRow, b: BrawlerStatRow): number => {
     switch (sort.key) {
       case "tier":
-        return compareBrawlerTier(a, b, sort.direction === "descending" ? "DESC" : "ASC");
+        return compareBrawlerTier(a, b, sign);
       case "winRate":
         return (a.winRate - b.winRate) * sign;
       case "pickRate":
@@ -116,7 +116,7 @@ export function toRowView(row: BrawlerStatRow): BrawlerRowView {
     name: b.name,
     rarity: RARITY[b.rarity],
     roleName: ROLE_LABEL_KO[b.role],
-    roleIconUrl: `/assets/${ROLE_META[b.role].icon}`,
+    roleIconUrl: roleIconUrl(b.role),
     portraitUrl: b.portraitImageUrl,
     tier: row.tier,
     winRate: formatPercent(row.winRate),
