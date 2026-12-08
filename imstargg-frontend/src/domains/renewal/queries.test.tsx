@@ -251,6 +251,32 @@ describe("useRenewal", () => {
     expect(currentInterval(queryClient)).toBe(500);
   });
 
+  it("누를 때 취소한 갱신 상태 조회는 POST 가 실패하면 다시 읽는다", async () => {
+    const OLD_DONE = dto();
+    // 누르는 사이 서버에서 바뀐 상태(남의 갱신이 끝남). 취소된 마운트 조회 대신 이것을 다시 읽어야 한다.
+    const NEWER_DONE = dto({ requestedAt: "2026-12-08T02:00:00Z", renewedAt: "2026-12-08T02:00:09Z" });
+    let gets = 0;
+    server.use(
+      http.get(RENEWAL_URL, async () => {
+        gets += 1;
+        if (gets === 1) {
+          await delay(200);
+          return HttpResponse.json(OLD_DONE);
+        }
+        return HttpResponse.json(NEWER_DONE);
+      }),
+      http.post(RENEWAL_URL, () => new HttpResponse(null, { status: 500 })),
+    );
+    const { queryClient, wrapper } = makeWrapper();
+    const { result } = renderHook(() => useRenewal("player", TAG, { initial: OLD_DONE }), { wrapper });
+    // 마운트 때 다시 읽는 조회가 떠난 채로 누른다(누름이 그 조회를 취소한다)
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+    act(() => result.current.trigger());
+    await waitFor(() => expect(result.current.triggerFailed).toBe(true));
+    await waitFor(() => expect(result.current.state).toEqual({ kind: "completed", renewedAt: NEWER_DONE.renewedAt }));
+    expect(gets).toBe(2);
+  });
+
   /** 무효화를 세려고 그 태그의 상세를 구독해 둔다(무효화는 구독 중인 쿼리만 다시 부른다). */
   function useDetailHits() {
     let hits = 0;

@@ -43,8 +43,10 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
 
   // 더 보기를 누른 뒤 단추가 사라지면(끝 · 실패) 포커스를 그 자리의 글자 · [다시 시도]로 옮긴다.
   // 다시 시도가 성공해 [다시 시도] 가 [더 보기]로 바뀌면(포커스가 문서 처음으로 빠짐) [더 보기]로 옮긴다.
-  // 평범한 더 보기 성공은 같은 단추가 남아 있어 옮기지 않는다(받는 동안 다른 곳으로 옮긴 포커스를 빼앗지 않는다).
+  // 평범한 더 보기 성공은 같은 단추가 남아 있어 옮기지 않는다: 받는 동안 다른 곳으로 옮긴 포커스를 빼앗지 않고,
+  // 눌러도 단추에 포커스가 없는 Safari 에서 위에 붙은 전투를 건너 단추까지 스크롤하지 않는다. 그래서 누른 곳이 [다시 시도]일 때만이다.
   const asked = useRef(false);
+  const fromRetry = useRef(false);
   const moreRef = useRef<HTMLButtonElement>(null);
   const retryRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLParagraphElement>(null);
@@ -52,15 +54,18 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
   useEffect(() => {
     if (!asked.current || isFetchingNextPage) return;
     asked.current = false;
+    const retried = fromRetry.current;
+    fromRetry.current = false;
     if (isFetchNextPageError) retryRef.current?.focus();
     else if (!hasNextPage) endRef.current?.focus();
-    else if (document.activeElement === null || document.activeElement === document.body) moreRef.current?.focus();
+    else if (retried && (document.activeElement === null || document.activeElement === document.body)) moreRef.current?.focus();
   }, [isFetchingNextPage, isFetchNextPageError, hasNextPage]);
   // 누른 더 보기(실패 뒤 다시 시도 포함)가 붙인 수. 누를 때 비워야 같은 수가 연달아 붙어도 다시 읽힌다.
   // 붙은 것이 없으면(끝) 알리지 않는다: 포커스가 끝 글자로 가 그 글자가 읽힌다. 갱신으로 다시 받은 것은 누른 것이 아니라 알리지 않는다.
   const [moreStatus, setMoreStatus] = useState("");
   const more = () => {
     asked.current = true;
+    fromRetry.current = isFetchNextPageError;
     setMoreStatus("");
     const before = battleCount(query.data?.pages);
     void query.fetchNextPage().then((result) => {

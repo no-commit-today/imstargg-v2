@@ -90,6 +90,8 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
     mutationFn: () => renewalApi.renew(kind, tag),
     // 누르기 전에 떠난 갱신 상태 조회(마운트 때 · 폴링)를 버린다: POST 뒤에 오면 '진행 중'을 옛 완료로 덮어 완료로 잘못 넘어간다.
     onMutate: () => qc.cancelQueries({ queryKey: queryKeys[kind].renewal(tag) }),
+    // POST 가 실패하면 위에서 취소한 조회의 결과가 없으니 다시 읽는다(실패해도 서버 상태는 그사이 바뀌었을 수 있다).
+    onError: () => void qc.invalidateQueries({ queryKey: queryKeys[kind].renewal(tag) }),
     onSuccess: (data) => {
       qc.setQueryData(queryKeys[kind].renewal(tag), data);
     },

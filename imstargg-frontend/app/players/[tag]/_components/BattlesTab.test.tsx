@@ -158,6 +158,19 @@ describe("BattlesTab", () => {
     expect(row).toHaveFocus();
   });
 
+  it("평범한 더 보기는 눌러도 단추에 포커스가 없는 브라우저(Safari)에서도 성공 뒤 [더 보기]로 포커스를 옮기지 않는다", async () => {
+    const user = userEvent.setup();
+    useMore([{ wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: true } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    // Safari · iOS 는 단추를 눌러도 포커스를 주지 않는다: 포커스가 body 에 있다
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(screen.getByRole("button", { name: "더 보기" })).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("받는 중에는 더 보기가 잠긴다(aria-busy)", async () => {
     const user = userEvent.setup();
     useMore([{ wait: 300, body: { content: [], hasNext: false } }]);
