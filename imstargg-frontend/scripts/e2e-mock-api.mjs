@@ -1,6 +1,6 @@
 // 픽스처 API: tests/fixtures/api 의 합성 JSON 을 백엔드 모양 그대로 낸다. Node 내장 http 만 쓴다.
 //   node scripts/e2e-mock-api.mjs [--port 4010]
-//   GET /__control/health · POST /__control/reset[?kind=player|club](갱신 상태 초기화)
+//   GET /__control/health · POST /__control/reset[?type=player|club](갱신 상태 초기화)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,11 +48,11 @@ const SEED_PLAYER = tags.playerOk;
 const SEED_PLAYER_NAME = players.find((p) => p.tag === SEED_PLAYER).name;
 
 // ---- 갱신 상태(메모리) ----
-// key: `${kind}:${tag}` → { requestedAt }. POST 응답이 진행 중이고, 다음 GET 부터 최종 상태(COMPLETED · NOT_FOUND · FAILED)다.
+// key: `${type}:${tag}` → { requestedAt }. POST 응답이 진행 중이고, 다음 GET 부터 최종 상태(COMPLETED · NOT_FOUND · FAILED)다.
 let renewals = new Map();
 const ALWAYS_COMPLETED = new Set([tags.playerOk, tags.clubOk]);
 
-function renewalOf(kind, tag, key) {
+function renewalOf(type, tag, key) {
   const now = new Date().toISOString();
   const base = { tag, requestedAt: now, executedAt: null, renewedAt: null };
   if (ALWAYS_COMPLETED.has(tag)) {
@@ -67,20 +67,20 @@ function renewalOf(kind, tag, key) {
   }
   if (tag === tags.playerMissing) return done("NOT_FOUND");
   if (tag === tags.playerFailed) return done("FAILED");
-  const known = (kind === "player" ? players : clubs).some((x) => x.tag === tag);
+  const known = (type === "player" ? players : clubs).some((x) => x.tag === tag);
   return done(known ? "COMPLETED" : "NOT_FOUND");
 }
 
-function renewalCompleted(kind, tag) {
+function renewalCompleted(type, tag) {
   if (ALWAYS_COMPLETED.has(tag)) return true;
-  return renewals.has(`${kind}:${tag}`);
+  return renewals.has(`${type}:${tag}`);
 }
 
 // 프로필이 있는가: 색인에 있고, 갱신해야 생기는 태그(playerNew · clubNew)는 완료된 뒤에만
-function exists(kind, tag) {
-  const list = kind === "player" ? players : clubs;
+function exists(type, tag) {
+  const list = type === "player" ? players : clubs;
   if (!list.some((x) => x.tag === tag)) return false;
-  if (tag === tags.playerNew || tag === tags.clubNew) return renewalCompleted(kind, tag);
+  if (tag === tags.playerNew || tag === tags.clubNew) return renewalCompleted(type, tag);
   return true;
 }
 
@@ -98,16 +98,16 @@ const intOf = (v, d) => (v !== null && v !== "" && Number.isFinite(Number(v)) ? 
 const contains = (text, q) => String(text ?? "").toLowerCase().includes(q.toLowerCase());
 const msg = (m) => Object.values(m ?? {});
 
-function searchTags(kind, q) {
+function searchTags(type, q) {
   const tag = normTag(q);
-  return (kind === "player" ? players : clubs).filter((x) => x.tag === tag && exists(kind, x.tag));
+  return (type === "player" ? players : clubs).filter((x) => x.tag === tag && exists(type, x.tag));
 }
 
-function searchByName(kind, q, offset, limit) {
-  const list = kind === "player" ? players : clubs;
+function searchByName(type, q, offset, limit) {
+  const list = type === "player" ? players : clubs;
   const hits = q.trim().startsWith("#")
-    ? searchTags(kind, q.trim())
-    : list.filter((x) => exists(kind, x.tag) && contains(x.name, q.trim()));
+    ? searchTags(type, q.trim())
+    : list.filter((x) => exists(type, x.tag) && contains(x.name, q.trim()));
   return slice(hits, offset, limit);
 }
 
@@ -172,10 +172,10 @@ const routes = [
     (_m, sp) => load(sp.get("eventId") ? "statistics/result-event.json" : "statistics/result-all.json"),
   ],
   ["GET", /^\/v1\/statistics\/brawler\/rank$/, () => load("statistics/rank.json")],
-  ...["pair", "trio", "enemy"].map((kind) => [
+  ...["pair", "trio", "enemy"].map((type) => [
     "GET",
-    new RegExp(`^/v1/statistics/brawler/${kind}/result$`),
-    (_m, sp) => load(`statistics/${kind}/${sp.get("brawlerId")}.json`) ?? load(`statistics/${kind}/${DEFAULT_BRAWLER}.json`),
+    new RegExp(`^/v1/statistics/brawler/${type}/result$`),
+    (_m, sp) => load(`statistics/${type}/${sp.get("brawlerId")}.json`) ?? load(`statistics/${type}/${DEFAULT_BRAWLER}.json`),
   ]),
   [
     "GET",
@@ -257,12 +257,12 @@ const routes = [
     (_m, sp) => searchByName("club", sp.get("q") ?? "", intOf(sp.get("offset"), 0), intOf(sp.get("limit"), 20)),
   ],
   // 갱신 요청 · 피드백
-  ...["player", "club"].map((kind) => [
+  ...["player", "club"].map((type) => [
     "POST",
-    new RegExp(`^/v1/${kind}s/${T}/renewal$`),
+    new RegExp(`^/v1/${type}s/${T}/renewal$`),
     ([raw]) => {
       const tag = normTag(raw);
-      const key = `${kind}:${tag}`;
+      const key = `${type}:${tag}`;
       if (!ALWAYS_COMPLETED.has(tag)) renewals.set(key, { requestedAt: new Date().toISOString() });
       return {
         tag,
@@ -296,9 +296,9 @@ const server = http.createServer((req, res) => {
   if (method === "OPTIONS") return send(res, 204);
   if (url.pathname === "/__control/health") return send(res, 200, { ok: true });
   if (url.pathname === "/__control/reset" && method === "POST") {
-    // ?kind=player|club 이면 그 종류만 지운다: 플레이어 · 클럽 E2E 가 다른 일꾼에서 서로의 갱신을 지우지 않게.
-    const kind = url.searchParams.get("kind");
-    renewals = kind ? new Map([...renewals].filter(([key]) => !key.startsWith(`${kind}:`))) : new Map();
+    // ?type=player|club 이면 그 종류만 지운다: 플레이어 · 클럽 E2E 가 다른 일꾼에서 서로의 갱신을 지우지 않게.
+    const type = url.searchParams.get("type");
+    renewals = type ? new Map([...renewals].filter(([key]) => !key.startsWith(`${type}:`))) : new Map();
     return send(res, 200, { ok: true });
   }
   for (const [m, re, handler] of routes) {

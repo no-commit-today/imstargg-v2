@@ -14,11 +14,11 @@ describe("StateView — 목록 · 표 자리(isg-state)", () => {
     ["insufficient", "insufficient", "lucide-circle-dashed", "데이터가 부족해요"],
     ["preparing", "preparing", "lucide-hourglass", "통계를 준비하고 있어요"],
     ["unsupported", "unsupported", "lucide-ban", "이 모드는 통계를 제공하지 않아요"],
-  ] as const)("%s → data-kind=%s, 아이콘, README 문구", (kind, dataKind, iconClass, message) => {
-    const { container } = render(<StateView kind={kind} />);
+  ] as const)("%s → data-type=%s, 아이콘, README 문구", (type, dataType, iconClass, message) => {
+    const { container } = render(<StateView type={type} />);
     const state = container.querySelector(".isg-state");
     expect(state?.tagName.toLowerCase()).toBe("div");
-    expect(state).toHaveAttribute("data-kind", dataKind);
+    expect(state).toHaveAttribute("data-type", dataType);
     expect(state).not.toHaveClass("isg-state--page");
     const icon = state?.firstElementChild;
     expect(icon?.tagName.toLowerCase()).toBe("svg");
@@ -33,42 +33,42 @@ describe("StateView — 목록 · 표 자리(isg-state)", () => {
 
   it("할 일이 있으면 문구 뒤에 버튼 하나", () => {
     const { container } = render(
-      <StateView kind="battles-error" actions={<button className="isg-btn isg-btn--secondary" type="button">다시 시도</button>} />,
+      <StateView type="battles-error" actions={<button className="isg-btn isg-btn--secondary" type="button">다시 시도</button>} />,
     );
     const state = container.querySelector(".isg-state");
     expect(state?.lastElementChild).toBe(screen.getByRole("button", { name: "다시 시도" }));
   });
 
   it("브롤러 이름 거르기 0건은 받침에 따라 '과' · '와'", () => {
-    const { rerender } = render(<StateView kind="brawler-name-empty" query="팽" />);
+    const { rerender } = render(<StateView type="brawler-name-empty" query="팽" />);
     expect(screen.getByText("‘팽’과 일치하는 브롤러가 없어요")).toHaveClass("isg-state__msg");
-    rerender(<StateView kind="brawler-name-empty" query="엘 프리모" />);
+    rerender(<StateView type="brawler-name-empty" query="엘 프리모" />);
     expect(screen.getByText("‘엘 프리모’와 일치하는 브롤러가 없어요")).toBeInTheDocument();
-    rerender(<StateView kind="brawler-name-empty" query="가나다" />);
+    rerender(<StateView type="brawler-name-empty" query="가나다" />);
     expect(screen.getByText("‘가나다’와 일치하는 브롤러가 없어요")).toBeInTheDocument();
-    expect(document.querySelector(".isg-state")).toHaveAttribute("data-kind", "no-result");
+    expect(document.querySelector(".isg-state")).toHaveAttribute("data-type", "no-result");
   });
 
   it("통합 검색 0건은 검색어를 넣은 문구", () => {
-    render(<StateView kind="search-empty" query="콜트" />);
+    render(<StateView type="search-empty" query="콜트" />);
     expect(screen.getByText("‘콜트’ 검색 결과가 없어요")).toHaveClass("isg-state__msg");
   });
 
   it("message 로 기본 문구를 덮는다", () => {
-    render(<StateView kind="battles-empty" message="오늘 전투가 없어요" />);
+    render(<StateView type="battles-empty" message="오늘 전투가 없어요" />);
     expect(screen.getByText("오늘 전투가 없어요")).toHaveClass("isg-state__msg");
     expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
   });
 
-  it("일반 종류(failed · empty · no-result)는 아이콘 · data-kind 만 정하고 문구는 받는다", () => {
+  it("일반 종류(failed · empty · no-result)는 아이콘 · data-type 만 정하고 문구는 받는다", () => {
     const { container } = render(
       <>
-        <StateView kind="failed" message="랭킹을 불러오지 못했어요" />
-        <StateView kind="empty" message="클럽 멤버가 없어요" />
-        <StateView kind="no-result" message="맞는 이벤트가 없어요" />
+        <StateView type="failed" message="랭킹을 불러오지 못했어요" />
+        <StateView type="empty" message="클럽 멤버가 없어요" />
+        <StateView type="no-result" message="맞는 이벤트가 없어요" />
       </>,
     );
-    expect([...container.querySelectorAll(".isg-state")].map((el) => el.getAttribute("data-kind"))).toEqual([
+    expect([...container.querySelectorAll(".isg-state")].map((el) => el.getAttribute("data-type"))).toEqual([
       "error",
       "empty",
       "no-result",
@@ -82,7 +82,7 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   it("없는 주소는 에드거 핀 · 404 · 제목 · 버튼 줄 차례", () => {
     const { container } = render(
       <StateView
-        kind="not-found"
+        type="not-found"
         actions={
           <ButtonLink variant="primary" href="/">
             홈으로
@@ -91,7 +91,7 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
       />,
     );
     const state = container.querySelector(".isg-state.isg-state--page");
-    expect(state).toHaveAttribute("data-kind", "not-found");
+    expect(state).toHaveAttribute("data-type", "not-found");
     const [art, code, title, actions] = Array.from(state?.children ?? []);
     expect(art).toHaveClass("isg-state__art");
     const pin = art.querySelector(":scope > img");
@@ -110,17 +110,17 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   it.each([
     ["brawler-not-found", "브롤러를 찾을 수 없어요"],
     ["event-not-found", "이벤트를 찾을 수 없어요"],
-  ] as const)("%s 는 404 와 '%s'", (kind, title) => {
-    const { container } = render(<StateView kind={kind} />);
+  ] as const)("%s 는 404 와 '%s'", (type, title) => {
+    const { container } = render(<StateView type={type} />);
     expect(container.querySelector(".isg-state__code")?.textContent).toBe("404");
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(container.querySelector(".isg-state__art img")).toHaveAttribute("src", "/assets/edgar_sad_pin.png");
   });
 
   it("플레이어 기록 없음은 README 문구와 오티스 핀, 태그 줄", () => {
-    const { container } = render(<StateView kind="player-not-loaded" tag="#2PQ9L8YV" />);
+    const { container } = render(<StateView type="player-not-loaded" tag="#2PQ9L8YV" />);
     const state = container.querySelector(".isg-state--page");
-    expect(state).toHaveAttribute("data-kind", "no-record");
+    expect(state).toHaveAttribute("data-type", "no-record");
     expect(container.querySelector(".isg-state__art img")).toHaveAttribute("src", "/assets/otis_pin.png");
     expect(container.querySelector(".isg-state__tag")?.textContent).toBe("#2PQ9L8YV");
     expect(screen.getByRole("heading", { level: 1, name: "플레이어 기록이 아직 없어요" })).toBeInTheDocument();
@@ -129,21 +129,21 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   });
 
   it("불러오는 중은 같은 제목과 오티스 핀", () => {
-    const { container } = render(<StateView kind="club-loading" tag="#2PQ9L8YV" />);
+    const { container } = render(<StateView type="club-loading" tag="#2PQ9L8YV" />);
     expect(container.querySelector(".isg-state__art img")).toHaveAttribute("src", "/assets/otis_pin.png");
     expect(screen.getByRole("heading", { level: 1, name: "클럽 기록이 아직 없어요" })).toBeInTheDocument();
   });
 
   it("제목 바뀜을 알리도록 기록 없음 쪽의 제목은 status 안에 있다", () => {
-    render(<StateView kind="player-not-loaded" tag="#2PQ9L8YV" />);
+    render(<StateView type="player-not-loaded" tag="#2PQ9L8YV" />);
     const status = screen.getByRole("status");
     expect(status).toContainElement(screen.getByRole("heading", { level: 1 }));
   });
 
   it("불러오는 중 → 게임에 없는 태그로 바뀌면 같은 status 요소가 새 제목을 담는다", () => {
-    const { rerender } = render(<StateView kind="player-loading" tag="#2PQ9L8YV" />);
+    const { rerender } = render(<StateView type="player-loading" tag="#2PQ9L8YV" />);
     const status = screen.getByRole("status");
-    rerender(<StateView kind="player-missing" />);
+    rerender(<StateView type="player-missing" />);
     expect(screen.getByRole("status")).toBe(status);
     expect(status).toContainElement(
       screen.getByRole("heading", { level: 1, name: "게임에 없는 플레이어 태그예요" }),
@@ -153,13 +153,13 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   it("불러오기 실패는 레온 핀과 상태 줄 '불러오지 못했어요'(circle-alert 16px)", () => {
     const { container } = render(
       <StateView
-        kind="player-load-failed"
+        type="player-load-failed"
         tag="#2PQ9L8YV"
         actions={<button className="isg-btn isg-btn--primary" type="button">다시 시도</button>}
       />,
     );
     const state = container.querySelector(".isg-state--page");
-    expect(state).toHaveAttribute("data-kind", "error");
+    expect(state).toHaveAttribute("data-type", "error");
     expect(container.querySelector(".isg-state__art img")).toHaveAttribute("src", "/assets/leon_phew_pin.png");
     const statusLine = container.querySelector("p.isg-state__status");
     expect(statusLine).toHaveAttribute("role", "status");
@@ -171,14 +171,14 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   });
 
   it("description 으로 상태 줄 문구를 덮는다", () => {
-    const { container } = render(<StateView kind="club-load-failed" tag="#2PQ9L8YV" description="다시 불러오지 못했어요" />);
+    const { container } = render(<StateView type="club-load-failed" tag="#2PQ9L8YV" description="다시 불러오지 못했어요" />);
     expect(container.querySelector(".isg-state__status")?.textContent).toBe("다시 불러오지 못했어요");
   });
 
   it("게임에 없는 태그는 스파이크 핀, 태그 줄 대신 제목 아래 검색 칸(children), 그다음 버튼 줄", () => {
     const { container } = render(
       <StateView
-        kind="club-missing"
+        type="club-missing"
         actions={
           <ButtonLink variant="secondary" href="/">
             홈으로
@@ -191,7 +191,7 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
       </StateView>,
     );
     const state = container.querySelector(".isg-state--page");
-    expect(state).toHaveAttribute("data-kind", "missing");
+    expect(state).toHaveAttribute("data-type", "missing");
     expect(container.querySelector(".isg-state__art img")).toHaveAttribute("src", "/assets/spike_facepalm_pin.png");
     expect(container.querySelector(".isg-state__tag")).toBeNull();
     const heading = screen.getByRole("heading", { level: 1, name: "게임에 없는 클럽 태그예요" });
@@ -203,7 +203,7 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   it("버튼 줄 아래 한 줄(footer)을 둔다 — 태그 찾는 법", () => {
     const { container } = render(
       <StateView
-        kind="player-load-failed"
+        type="player-load-failed"
         tag="#2PQ9L8YV"
         actions={<button type="button">다시 시도</button>}
         footer={<button className="isg-btn isg-btn--text" type="button">태그 찾는 법</button>}
@@ -217,19 +217,19 @@ describe("StateView — 쪽 전체(isg-state--page)", () => {
   });
 
   it("오류는 크로우 핀과 '문제가 발생했어요'", () => {
-    const { container } = render(<StateView kind="error" />);
-    expect(container.querySelector(".isg-state--page")).toHaveAttribute("data-kind", "error");
+    const { container } = render(<StateView type="error" />);
+    expect(container.querySelector(".isg-state--page")).toHaveAttribute("data-type", "error");
     expect(container.querySelector(".isg-state__art img")).toHaveAttribute("src", "/assets/crow_phew_pin.png");
     expect(screen.getByRole("heading", { level: 1, name: "문제가 발생했어요" })).toBeInTheDocument();
   });
 
   it("title 로 쪽 제목을 덮는다", () => {
-    render(<StateView kind="player-missing" title="게임에 없는 태그예요" />);
+    render(<StateView type="player-missing" title="게임에 없는 태그예요" />);
     expect(screen.getByRole("heading", { level: 1, name: "게임에 없는 태그예요" })).toBeInTheDocument();
   });
 
   it("핀 그림이 깨지면 그림만 빼고 원 자리는 남긴다", () => {
-    const { container } = render(<StateView kind="error" />);
+    const { container } = render(<StateView type="error" />);
     fireEvent.error(container.querySelector(".isg-state__art img")!);
     expect(container.querySelector(".isg-state__art")).not.toBeNull();
     expect(container.querySelector(".isg-state__art img")).toBeNull();

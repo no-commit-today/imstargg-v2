@@ -9,11 +9,11 @@ import type { HeroMetrics } from "../_lib/heroView";
  * 나머지는 티어 · 점수 · 지표 자리를 상태 문구 하나로 대신한다(README BrawlerHero '데이터 부족').
  */
 export type HeroState =
-  | { kind: "ok"; metrics: HeroMetrics }
-  | { kind: "loading" }
-  | { kind: "insufficient" }
-  | { kind: "preparing" }
-  | { kind: "error"; retry: ReactNode };
+  | { type: "ok"; metrics: HeroMetrics }
+  | { type: "loading" }
+  | { type: "insufficient" }
+  | { type: "preparing" }
+  | { type: "error"; retry: ReactNode };
 
 const STATE_TEXT: Record<"insufficient" | "preparing" | "error", { icon: LucideIcon; text: string }> = {
   insufficient: { icon: CircleDashed, text: "데이터가 부족해요" },
@@ -42,9 +42,9 @@ function Busy() {
  * CSS 로 하나를 숨긴다(설계 6절의 예외). 1024 미만에는 티어 면 · 상태 문구가 CSS 로 숨는다.
  */
 export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state }: BrawlerHeroProps) {
-  const metrics = state.kind === "ok" ? state.metrics : null;
-  const showMetrics = state.kind === "ok" || state.kind === "loading";
-  const status = state.kind === "ok" || state.kind === "loading" ? null : STATE_TEXT[state.kind];
+  const metrics = state.type === "ok" ? state.metrics : null;
+  const showMetrics = state.type === "ok" || state.type === "loading";
+  const status = state.type === "ok" || state.type === "loading" ? null : STATE_TEXT[state.type];
   const StatusIcon = status?.icon;
 
   return (
@@ -88,7 +88,7 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
         <div className="isg-hero__state">
           <StatusIcon className="isg-icon" aria-hidden="true" />
           <p>{status.text}</p>
-          {state.kind === "error" ? state.retry : null}
+          {state.type === "error" ? state.retry : null}
         </div>
       ) : null}
     </section>

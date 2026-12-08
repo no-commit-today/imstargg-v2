@@ -30,7 +30,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <SiteHeader current="none" variant="root" />
       <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 lg:pt-32 lg:pb-48`}>
         <StateView
-          kind="error"
+          type="error"
           actions={
             <>
               <Button variant="primary" icon={RefreshCw} onClick={retry}>

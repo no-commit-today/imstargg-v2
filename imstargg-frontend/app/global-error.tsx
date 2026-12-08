@@ -30,7 +30,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       <body>
         <main className={`${PAGE_CONTENT} pt-16 pb-32 lg:pt-32 lg:pb-48`}>
           <StateView
-            kind="error"
+            type="error"
             actions={
               <>
                 <Button variant="primary" icon={RefreshCw} onClick={retry}>

@@ -25,8 +25,8 @@ export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
   const [open, setOpen] = useState(false);
   const [rendered, setRendered] = useState(false);
   const timeAgo = formatRelativeTime(row.battleTime, now);
-  const resultKind = row.result?.kind;
-  const surface = resultKind ? resultRowProps(resultKind) : { className: "isg-result-row" };
+  const resultType = row.result?.type;
+  const surface = resultType ? resultRowProps(resultType) : { className: "isg-result-row" };
 
   return (
     <li {...surface}>
@@ -36,10 +36,10 @@ export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
         <div className="grid min-w-0 gap-4 lg:contents">
           <div className="flex min-w-0 items-center gap-6 lg:contents">
             <div className="contents lg:grid lg:min-w-0 lg:justify-items-start lg:gap-2">
-              {row.result?.kind === "rank" ? (
+              {row.result?.type === "rank" ? (
                 <ResultBadge result="rank" rank={row.result.rank} />
               ) : row.result ? (
-                <ResultBadge result={row.result.kind} />
+                <ResultBadge result={row.result.type} />
               ) : null}
               <span className="caption flex-none text-ink-2 max-lg:order-last max-lg:ml-auto" suppressHydrationWarning>
                 {timeAgo}
@@ -77,19 +77,19 @@ export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
               ) : null}
             </div>
             <div className="contents lg:flex lg:min-w-0 lg:items-center lg:gap-6">
-              {row.lineup?.kind === "versus" ? (
+              {row.lineup?.type === "versus" ? (
                 <span className="contents max-lg:hidden">
                   <span className="isg-sr">우리 팀 </span>
                   <AvatarGroup>
                     {row.lineup.mates.map((p, i) => (
-                      <BrawlerAvatar key={i} kind="pin" size={24} name={p.name} imageUrl={p.imageUrl} title={p.name} />
+                      <BrawlerAvatar key={i} type="pin" size={24} name={p.name} imageUrl={p.imageUrl} title={p.name} />
                     ))}
                   </AvatarGroup>
                   <span className="caption text-ink-3">vs</span>
                   <span className="isg-sr">상대 팀 </span>
                   <AvatarGroup className="min-w-0 overflow-hidden">
                     {row.lineup.opponents.map((p, i) => (
-                      <BrawlerAvatar key={i} kind="pin" size={24} name={p.name} imageUrl={p.imageUrl} title={p.name} />
+                      <BrawlerAvatar key={i} type="pin" size={24} name={p.name} imageUrl={p.imageUrl} title={p.name} />
                     ))}
                   </AvatarGroup>
                 </span>

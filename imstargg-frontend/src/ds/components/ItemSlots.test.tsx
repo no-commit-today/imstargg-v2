@@ -38,7 +38,7 @@ describe("ItemSlots", () => {
     const items = container.querySelector(".isg-items");
     expect(items?.tagName.toLowerCase()).toBe("div");
     const tokens = rowChildren(container).map((el) =>
-      el.classList.contains("isg-items__sep") ? "|" : el.getAttribute("data-kind"),
+      el.classList.contains("isg-items__sep") ? "|" : el.getAttribute("data-type"),
     );
     expect(tokens).toEqual([
       "gadget", "gadget", "|",
@@ -111,7 +111,7 @@ describe("ItemSlots", () => {
       />,
     );
     const tokens = rowChildren(container).map((el) =>
-      el.classList.contains("isg-items__sep") ? "|" : el.getAttribute("data-kind"),
+      el.classList.contains("isg-items__sep") ? "|" : el.getAttribute("data-type"),
     );
     expect(tokens).toEqual(["gadget", "gadget", "|", "starpower", "starpower", "|", "gear", "gear", "gear"]);
   });

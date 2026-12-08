@@ -22,15 +22,15 @@ export function EventScreen({ event, endTime, renderedAt, stats }: EventPageData
     <>
       <RecentEventUpdate event={event} />
       <EventHero card={card} />
-      {stats.kind === "result" ? (
+      {stats.type === "result" ? (
         <ResultStats eventId={event.id} patches={stats.patches} event={stats.event} overall={stats.overall} renderedAt={renderedAt} />
-      ) : stats.kind === "rank" ? (
+      ) : stats.type === "rank" ? (
         <RankStats eventId={event.id} patches={stats.patches} rank={stats.rank} renderedAt={renderedAt} />
       ) : (
         <>
           <StatsTitle />
           <StateCard>
-            <StateView kind="unsupported" />
+            <StateView type="unsupported" />
           </StateCard>
         </>
       )}

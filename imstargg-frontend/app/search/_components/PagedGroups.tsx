@@ -135,7 +135,7 @@ export function PlayerTable({ view, titleId, items, hasMore, onPick }: GroupProp
                   name={v.name}
                   prefetch={false}
                   onLinkClick={() => onPick(recentOf.player(p))}
-                  avatar={<BrawlerAvatar kind="player" name={v.name} imageUrl={v.iconUrl} decorative />}
+                  avatar={<BrawlerAvatar type="player" name={v.name} imageUrl={v.iconUrl} decorative />}
                   title={<Highlight text={v.name} query={nameQuery} />}
                   sub={
                     <>
@@ -206,7 +206,7 @@ export function ClubTable({ view, titleId, items, hasMore, onPick }: GroupProps<
                   name={v.name}
                   prefetch={false}
                   onLinkClick={() => onPick(recentOf.club(c))}
-                  avatar={<BrawlerAvatar kind="club" name={v.name} imageUrl={v.badgeUrl} decorative />}
+                  avatar={<BrawlerAvatar type="club" name={v.name} imageUrl={v.badgeUrl} decorative />}
                   title={<Highlight text={v.name} query={nameQuery} />}
                   sub={
                     <>

@@ -43,7 +43,7 @@ export function GroupCard({ group, children }: { group: SearchGroupKey; children
 export function GroupError({ group, onRetry }: { group: SearchGroupKey; onRetry: () => void }) {
   return (
     <StateView
-      kind="failed"
+      type="failed"
       message={searchGroupFailedText(group)}
       actions={
         <Button variant="secondary" onClick={onRetry}>
@@ -154,8 +154,8 @@ export function EventTable({
  * 아직 모으지 않은 태그 줄(보드 state tag): 얼굴 칸 `user`(플레이어) · `shield`(클럽) + 태그 + 끝 '불러오기 ›'.
  * 행 전체가 그 종류의 상세(거기서 없음 화면 · 불러오기)로 간다. 최근 검색에는 더하지 않는다(아직 이름이 없다).
  */
-export function LoadTable({ titleId, kind, tag }: { titleId: string; kind: "player" | "club"; tag: string }) {
-  const Icon = kind === "player" ? User : Shield;
+export function LoadTable({ titleId, type, tag }: { titleId: string; type: "player" | "club"; tag: string }) {
+  const Icon = type === "player" ? User : Shield;
   return (
     <DataTable aria-labelledby={titleId}>
       <thead>
@@ -169,8 +169,8 @@ export function LoadTable({ titleId, kind, tag }: { titleId: string; kind: "play
       <tbody>
         <TableRow>
           <NameCell
-            href={kind === "player" ? routes.player(tag) : routes.club(tag)}
-            name={`${tag} ${kind === "player" ? "플레이어" : "클럽"} 불러오기`}
+            href={type === "player" ? routes.player(tag) : routes.club(tag)}
+            name={`${tag} ${type === "player" ? "플레이어" : "클럽"} 불러오기`}
             title={tag}
             prefetch={false}
             avatar={

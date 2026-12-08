@@ -13,7 +13,7 @@ import { loadClubPage } from "./loadClubPage";
 export async function clubMetadata(rawTag: string): Promise<Metadata> {
   const page = await loadClubPage(rawTag);
   const path = routes.club(page.tag);
-  if (page.kind === "missing" && !isValidTag(page.tag)) {
+  if (page.type === "missing" && !isValidTag(page.tag)) {
     // 주소의 태그가 게임 태그 꼴이 아니다(로더가 부르지 않았다): 화면과 같은 '게임에 없는 태그'.
     return buildMetadata({
       title: "게임에 없는 클럽 태그예요 | ImStarGG",
@@ -23,7 +23,7 @@ export async function clubMetadata(rawTag: string): Promise<Metadata> {
       dynamicOg: true,
     });
   }
-  if (page.kind === "missing") {
+  if (page.type === "missing") {
     return buildMetadata({
       title: "클럽 기록이 아직 없어요 | ImStarGG",
       description: "아직 불러오지 않은 클럽이에요.",

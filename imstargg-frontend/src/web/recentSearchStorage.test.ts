@@ -12,7 +12,7 @@ import {
 const V2 = "imstargg.search.recents.v2";
 
 function entry(i: number) {
-  return { kind: "player" as const, key: `#P${i}`, name: `n${i}`, imageUrl: null, sub: `#P${i}` };
+  return { type: "player" as const, key: `#P${i}`, name: `n${i}`, imageUrl: null, sub: `#P${i}` };
 }
 
 describe("recentSearchStorage", () => {
@@ -20,25 +20,38 @@ describe("recentSearchStorage", () => {
     window.localStorage.clear();
   });
 
-  it("v2 를 v3 로 한 번 옮기고 v2 를 지운다", () => {
+  it("v3(판별자 kind)를 v4(type)로 한 번 옮기고 v3 를 지운다", () => {
+    window.localStorage.setItem(
+      "imstargg.search.recents.v3",
+      JSON.stringify([
+        { kind: "club", key: "#C1", name: "모임", imageUrl: null, sub: "#C1", addedAt: 7 },
+        { kind: "nope", key: "x", name: "x", imageUrl: null, sub: null, addedAt: 1 },
+      ]),
+    );
+    expect(readRecents()).toEqual([{ type: "club", key: "#C1", name: "모임", imageUrl: null, sub: "#C1", addedAt: 7 }]);
+    expect(window.localStorage.getItem("imstargg.search.recents.v3")).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem(RECENTS_KEY)!)).toHaveLength(1);
+  });
+
+  it("v2 를 v4 로 한 번 옮기고 v2 를 지운다", () => {
     window.localStorage.setItem(
       V2,
       JSON.stringify([{ kind: "player", tag: "2pp", name: "가", trophies: 1, addedAt: 5 }]),
     );
     expect(readRecents()).toEqual([
-      { kind: "player", key: "#2PP", name: "가", imageUrl: null, sub: "#2PP", addedAt: 5 },
+      { type: "player", key: "#2PP", name: "가", imageUrl: null, sub: "#2PP", addedAt: 5 },
     ]);
     expect(window.localStorage.getItem(V2)).toBeNull();
     expect(window.localStorage.getItem(RECENTS_KEY)).not.toBeNull();
     expect(readRecents()).toHaveLength(1);
   });
 
-  it("같은 kind+key 는 하나만, 최신이 앞, 10개까지", () => {
+  it("같은 type+key 는 하나만, 최신이 앞, 10개까지", () => {
     addRecent(entry(1));
-    addRecent({ ...entry(2), kind: "club" });
+    addRecent({ ...entry(2), type: "club" });
     addRecent({ ...entry(1), name: "새 이름" });
     const list = readRecents();
-    expect(list.map((e) => `${e.kind}:${e.key}`)).toEqual(["player:#P1", "club:#P2"]);
+    expect(list.map((e) => `${e.type}:${e.key}`)).toEqual(["player:#P1", "club:#P2"]);
     expect(list[0].name).toBe("새 이름");
     for (let i = 10; i < 25; i++) addRecent(entry(i));
     expect(readRecents()).toHaveLength(RECENTS_LIMIT);
@@ -58,9 +71,9 @@ describe("recentSearchStorage", () => {
 
   it("deleteRecent 는 그 항목만 지운다", () => {
     addRecent(entry(1));
-    addRecent({ ...entry(1), kind: "club" });
+    addRecent({ ...entry(1), type: "club" });
     deleteRecent("player", "#P1");
-    expect(readRecents().map((e) => e.kind)).toEqual(["club"]);
+    expect(readRecents().map((e) => e.type)).toEqual(["club"]);
   });
 
   it("clearRecents 는 모두 지운다", () => {
@@ -76,7 +89,7 @@ describe("recentSearchStorage", () => {
   });
 
   it("즐겨찾기 키는 건드리지 않는다", () => {
-    const fav = JSON.stringify([{ kind: "player", tag: "#A" }]);
+    const fav = JSON.stringify([{ type: "player", tag: "#A" }]);
     window.localStorage.setItem("imstargg.search.favorites.v2", fav);
     addRecent(entry(1));
     clearRecents();

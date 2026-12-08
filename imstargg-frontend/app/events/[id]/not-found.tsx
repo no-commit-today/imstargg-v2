@@ -13,7 +13,7 @@ export default function EventNotFound() {
       <SiteHeader current="none" variant="root" />
       <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 lg:pt-32 lg:pb-48`}>
         <StateView
-          kind="event-not-found"
+          type="event-not-found"
           actions={
             <ButtonLink variant="primary" href={routes.events()}>
               이벤트 목록

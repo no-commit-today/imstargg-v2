@@ -11,8 +11,8 @@ import { isValidTag, normalizeTag } from "@/lib/tag";
  * 갱신 상태는 응답 그대로(404 는 null)라 RenewalButton · EntityNotFound 가 `useRenewal` 의 initialData 로 넘긴다.
  */
 export type ClubPageData =
-  | { kind: "missing"; tag: string; renewal: RenewalResponse | null }
-  | { kind: "found"; tag: string; club: Club; renewal: RenewalResponse | null };
+  | { type: "missing"; tag: string; renewal: RenewalResponse | null }
+  | { type: "found"; tag: string; club: Club; renewal: RenewalResponse | null };
 
 /** 갱신으로 바뀌는 값은 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 5절). */
 const FRESH = { cache: "no-store" } as const;
@@ -22,14 +22,14 @@ const FRESH = { cache: "no-store" } as const;
  * (재시도는 apiFetch 가 한다). 주소의 태그가 게임 태그 꼴이 아니면 부르지 않고 없음이다(플레이어 로더와 같다).
  */
 const load = cache(async (tag: string): Promise<ClubPageData> => {
-  if (!isValidTag(tag)) return { kind: "missing", tag, renewal: null };
+  if (!isValidTag(tag)) return { type: "missing", tag, renewal: null };
   const [club, renewal] = await Promise.allSettled([clubApi.get(tag, FRESH), renewalApi.get("club", tag, FRESH)]);
   if (renewal.status === "rejected") throw renewal.reason;
   if (club.status === "rejected") {
-    if (isNotFound(club.reason)) return { kind: "missing", tag, renewal: renewal.value };
+    if (isNotFound(club.reason)) return { type: "missing", tag, renewal: renewal.value };
     throw club.reason;
   }
-  return { kind: "found", tag, club: toClub(club.value), renewal: renewal.value };
+  return { type: "found", tag, club: toClub(club.value), renewal: renewal.value };
 });
 
 /**

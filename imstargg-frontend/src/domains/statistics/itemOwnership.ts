@@ -7,7 +7,7 @@ import type {
   ItemOwnershipItem,
 } from "@/domains/statistics/model";
 
-export type BrawlerDisplayItemKind =
+export type BrawlerDisplayItemType =
   | "gadget"
   | "starPower"
   | "gear"
@@ -16,7 +16,7 @@ export type BrawlerDisplayItemKind =
 
 export type BrawlerDisplayItem = {
   key: string;
-  kind: BrawlerDisplayItemKind;
+  type: BrawlerDisplayItemType;
   /** 가젯·스타파워·하이퍼차지·기어의 아이템 id */
   id?: number;
   /** 버피 카드의 유형 */
@@ -64,13 +64,13 @@ function isBuffy(value: Buffy | undefined): value is Buffy {
 }
 
 function toDisplayItem(
-  kind: Exclude<BrawlerDisplayItemKind, "buffy">,
+  type: Exclude<BrawlerDisplayItemType, "buffy">,
   item: BrawlerItem,
   ownership: ItemOwnershipItem | undefined,
 ): BrawlerDisplayItem {
   return {
-    key: `${kind}:${item.id}`,
-    kind,
+    key: `${type}:${item.id}`,
+    type,
     id: item.id,
     name: item.name,
     imageUrl: item.imageUrl,
@@ -85,7 +85,7 @@ function toBuffyDisplayItem(
 ): BrawlerDisplayItem {
   return {
     key: `buffy:${buffy.type}`,
-    kind: "buffy",
+    type: "buffy",
     buffyType: buffy.type,
     name: buffyTypeLabel(buffy.type),
     imageUrl: buffy.imageUrl ?? null,

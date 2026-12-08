@@ -70,7 +70,7 @@ function resultData(over: Partial<EventPageData> = {}, stats?: Partial<{ event: 
     endTime: new Date(now + 8 * HOUR + 48 * MIN + 30_000).toISOString(),
     renderedAt: now,
     stats: {
-      kind: "result",
+      type: "result",
       patches: stats?.patches ?? PATCHES,
       event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStatistics(EVENT_A as never),
       overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStatistics(OVERALL_A as never),
@@ -90,7 +90,7 @@ function rankData(): EventPageData {
     event: SOLO_EVENT,
     endTime: null,
     renderedAt: Date.now(),
-    stats: { kind: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
+    stats: { type: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
   };
 }
 
@@ -334,7 +334,7 @@ describe("EventScreen — 결과형", () => {
     useStatsApi();
     window.localStorage.setItem(
       RECENTS_KEY,
-      JSON.stringify([{ kind: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
+      JSON.stringify([{ type: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
     );
     const { unmount } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
     await waitFor(() =>
@@ -385,7 +385,7 @@ describe("EventScreen — 통계 미지원 모드", () => {
   it("머리 · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 · 메타 줄 없음, 통계 요청 0", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(
-      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ kind: "unsupported" }} />,
+      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ type: "unsupported" }} />,
       { pathname: "/events/15000920" },
     );
     expect(container.querySelector(".isg-event")).toHaveAttribute("data-mode", "clean-out");

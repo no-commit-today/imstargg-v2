@@ -59,7 +59,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
       <>
         <StatsTitle />
         <StateCard>
-          <StateView kind="preparing" />
+          <StateView type="preparing" />
         </StateCard>
       </>
     );
@@ -71,7 +71,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
     body = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" onClick={() => void query.refetch()}>
               다시 시도
@@ -86,12 +86,12 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
     body =
       isDefault && !busy ? (
         <StateCard>
-          <StateView kind="insufficient" />
+          <StateView type="insufficient" />
         </StateCard>
       ) : (
         <StateCard>
           <StateView
-            kind="stats-empty"
+            type="stats-empty"
             actions={
               <Button variant="secondary" onClick={reset}>
                 초기화

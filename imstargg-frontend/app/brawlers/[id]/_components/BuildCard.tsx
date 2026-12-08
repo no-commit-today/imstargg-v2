@@ -79,7 +79,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
   if (!groups && query.isError) {
     body = (
       <StateView
-        kind="season-stats-error"
+        type="season-stats-error"
         actions={
           <Button variant="secondary" onClick={() => void query.refetch()}>
             다시 시도

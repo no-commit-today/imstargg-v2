@@ -41,7 +41,7 @@ export function ClubHead({ head, renewal }: { head: ClubHeadView; renewal: Renew
         aria-labelledby="club-name"
       >
         <div className="flex flex-nowrap items-center gap-12 lg:contents">
-          <BrawlerAvatar kind="club" size={64} name={head.name} imageUrl={head.badgeUrl} decorative />
+          <BrawlerAvatar type="club" size={64} name={head.name} imageUrl={head.badgeUrl} decorative />
           <div className="flex min-w-0 flex-col gap-4 lg:flex-1">
             <h1 id="club-name" className="isg-page-title truncate">
               {head.name}
@@ -62,7 +62,7 @@ export function ClubHead({ head, renewal }: { head: ClubHeadView; renewal: Renew
           </div>
         </div>
         <div className="flex-none">
-          <RenewalButton kind="club" tag={head.tag} initial={renewal} />
+          <RenewalButton type="club" tag={head.tag} initial={renewal} />
         </div>
       </section>
     </div>

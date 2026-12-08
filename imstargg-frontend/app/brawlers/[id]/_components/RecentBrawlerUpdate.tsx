@@ -12,7 +12,7 @@ import { updateRecent } from "@/web/recentSearchStorage";
 export function RecentBrawlerUpdate({ brawler }: { brawler: Brawler }) {
   useEffect(() => {
     const entry = recentOf.brawler(brawler);
-    updateRecent(entry.kind, entry.key, { name: entry.name, imageUrl: entry.imageUrl, sub: entry.sub });
+    updateRecent(entry.type, entry.key, { name: entry.name, imageUrl: entry.imageUrl, sub: entry.sub });
   }, [brawler]);
   return null;
 }

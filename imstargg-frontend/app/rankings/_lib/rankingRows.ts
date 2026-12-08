@@ -21,7 +21,7 @@ export interface RankingRowView {
   name: string;
   href: string;
   /** 얼굴 칸: 플레이어 아이콘 · 클럽 배지(둘 다 중립 바탕 정사각). */
-  kind: "player" | "club";
+  type: "player" | "club";
   imageUrl: string | null;
   /** 작은 줄 글자: 플레이어는 클럽 이름(없으면 '클럽 없음'), 클럽은 태그. */
   sub: string;
@@ -41,7 +41,7 @@ export function playerRankingRow(r: PlayerRanking | BrawlerRanking): RankingRowV
     change: changeOf(r.rankChange),
     name: r.player.name,
     href: routes.player(r.player.tag),
-    kind: "player",
+    type: "player",
     imageUrl: r.player.iconImageUrl,
     sub: club === "" ? "클럽 없음" : r.player.clubName,
     subNum: null,
@@ -56,7 +56,7 @@ export function clubRankingRow(r: ClubRanking): RankingRowView {
     change: changeOf(r.rankChange),
     name: r.name,
     href: routes.club(r.tag),
-    kind: "club",
+    type: "club",
     imageUrl: r.badgeImageUrl,
     sub: r.tag,
     subNum: `· 멤버 ${r.memberCount}/${CLUB_MAX_MEMBERS}`,

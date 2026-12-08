@@ -59,9 +59,9 @@ type Reply = { body?: Record<string, unknown>; status?: number; wait?: number };
 function useStats(replies: Record<string, Reply>) {
   const calls: string[] = [];
   server.use(
-    http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, async ({ request, params }) => {
+    http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, async ({ request, params }) => {
       const sp = new URL(request.url).searchParams;
-      const key = `${params.kind}:${sp.get("seasonNumber") ?? sp.get("seasonId")}`;
+      const key = `${params.type}:${sp.get("seasonNumber") ?? sp.get("seasonId")}`;
       calls.push(key);
       const r = replies[key] ?? { status: 404 };
       if (r.wait) await delay(r.wait);
@@ -185,7 +185,7 @@ describe("PlayerBrawlersScreen", () => {
     const user = userEvent.setup();
     let fail = true;
     server.use(
-      http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, () =>
+      http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, () =>
         fail ? new HttpResponse(null, { status: 400 }) : HttpResponse.json(RANKED_11),
       ),
     );

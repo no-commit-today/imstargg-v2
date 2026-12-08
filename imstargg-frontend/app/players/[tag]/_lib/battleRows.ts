@@ -17,7 +17,7 @@ import { isSameTag } from "@/lib/tag";
 
 type TeamResult = "win" | "loss" | "draw";
 
-export type BattleResultView = { kind: TeamResult } | { kind: "rank"; rank: number };
+export type BattleResultView = { type: TeamResult } | { type: "rank"; rank: number };
 
 export interface PinView {
   name: string;
@@ -48,9 +48,9 @@ export interface PanelTeam {
 
 export type BattlePanel =
   /** 결과형: 우리 팀 · 상대 팀 카드. 경쟁전이면 트로피 열 대신 랭크 열. */
-  | { kind: "versus"; ranked: boolean; teams: PanelTeam[] }
+  | { type: "versus"; ranked: boolean; teams: PanelTeam[] }
   /** 순위형(쇼다운): 순위 카드(팀 차례가 순위다). */
-  | { kind: "rank"; cards: { rank: number; me: boolean; players: PanelPlayer[] }[] };
+  | { type: "rank"; cards: { rank: number; me: boolean; players: PanelPlayer[] }[] };
 
 export interface BattleRowView {
   battleTime: string;
@@ -63,7 +63,7 @@ export interface BattleRowView {
   duration: string | null;
   me: { name: string; rarity: Rarity | null; portraitUrl: string | null; power: string; powerLabel: string } | null;
   /** 접힌 줄의 팀 칸: 결과형은 팀원 · 상대 핀, 순위형은 '솔로 · 10명' 같은 글자. 팀이 없으면 null. */
-  lineup: { kind: "versus"; mates: PinView[]; opponents: PinView[] } | { kind: "count"; label: string } | null;
+  lineup: { type: "versus"; mates: PinView[]; opponents: PinView[] } | { type: "count"; label: string } | null;
   /** 내 트로피 변동. 경쟁전 · 친선처럼 트로피가 걸리지 않은 전투는 null('–'). */
   trophyChange: number | null;
   panel: BattlePanel | null;
@@ -134,9 +134,9 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
   let panel: BattlePanel | null = null;
   if (teams.length > 0) {
     if (ranked) {
-      lineup = { kind: "count", label: countLabel(teams) };
+      lineup = { type: "count", label: countLabel(teams) };
       panel = {
-        kind: "rank",
+        type: "rank",
         cards: teams.map((team, i) => ({
           rank: i + 1,
           me: team.some((p) => isSameTag(p.tag, tag)),
@@ -147,12 +147,12 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
       const mine = teams[myTeamIndex];
       const others = teams.filter((_, i) => i !== myTeamIndex).flat();
       lineup = {
-        kind: "versus",
+        type: "versus",
         mates: mine.filter((p) => !isSameTag(p.tag, tag)).map(pin),
         opponents: others.map(pin),
       };
       panel = {
-        kind: "versus",
+        type: "versus",
         ranked: battle.type === "SOLO_RANKED",
         teams: [
           { label: "우리 팀", result, players: mine.map((p, j) => panelPlayer(p, battle, tag, j)) },
@@ -164,7 +164,7 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
 
   return {
     battleTime: battle.battleTime,
-    result: ranked ? { kind: "rank", rank: battle.rank! } : result ? { kind: result } : null,
+    result: ranked ? { type: "rank", rank: battle.rank! } : result ? { type: result } : null,
     mode: {
       name: battle.event?.modeName ?? modeLabel(battle.mode),
       key: eventModeKey(battle.event?.modeId),

@@ -32,10 +32,10 @@ export const GEAR_ROWS_MOBILE = 3;
 function toRow(item: BrawlerDisplayItem): BuildRow {
   return {
     key: item.key,
-    name: item.kind === "buffy" ? `${item.name} 버피` : item.name,
+    name: item.type === "buffy" ? `${item.name} 버피` : item.name,
     imageUrl: item.imageUrl,
     rate: item.ownership ? formatPercent(item.ownership.rate) : null,
-    info: item.kind !== "gear",
+    info: item.type !== "gear",
   };
 }
 

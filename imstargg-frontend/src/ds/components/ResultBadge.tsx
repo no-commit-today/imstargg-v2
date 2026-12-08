@@ -1,6 +1,6 @@
 import clsx from "clsx";
 
-export type BattleResultKind = "win" | "loss" | "draw" | "rank";
+export type BattleResultType = "win" | "loss" | "draw" | "rank";
 
 const RESULT_TEXT = { win: "승리", loss: "패배", draw: "무승부" } as const;
 
@@ -16,6 +16,6 @@ export function ResultBadge(props: ResultBadgeProps) {
 }
 
 /** 전투 한 줄을 감싸는 요소의 행 면(`isg-result-row` + `data-result`). 행의 격자는 화면이 짠다. */
-export function resultRowProps(result: BattleResultKind, className?: string) {
+export function resultRowProps(result: BattleResultType, className?: string) {
   return { className: clsx("isg-result-row", className), "data-result": result };
 }

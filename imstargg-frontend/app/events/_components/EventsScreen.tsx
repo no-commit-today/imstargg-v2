@@ -105,7 +105,7 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
     body = (
       <div className="isg-card">
         <StateView
-          kind="failed"
+          type="failed"
           message="이벤트를 불러오지 못했어요"
           actions={
             <Button variant="secondary" onClick={() => void query.refetch()}>
@@ -120,7 +120,7 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
       // 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다.
       <div className="isg-card [overflow-wrap:anywhere]">
         <StateView
-          kind="search-empty"
+          type="search-empty"
           query={name}
           actions={
             <Button variant="secondary" onClick={onClear}>
@@ -184,7 +184,7 @@ export function EventsScreen({ rotation, ranked, renderedAt }: EventsPageData) {
             <CardGrid cards={rotationList} />
           ) : (
             <div className="isg-card">
-              <StateView kind="empty" message="진행 중인 이벤트가 없어요" />
+              <StateView type="empty" message="진행 중인 이벤트가 없어요" />
             </div>
           )}
         </EventSection>

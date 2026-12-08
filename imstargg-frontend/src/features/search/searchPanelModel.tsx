@@ -20,7 +20,7 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { hasFinalConsonant } from "@/lib/korean";
 import { routes } from "@/lib/routes";
 import { isTagQuery, normalizeTag } from "@/lib/tag";
-import type { RecentEntry, RecentKind } from "@/web/recentSearchStorage";
+import type { RecentEntry, RecentType } from "@/web/recentSearchStorage";
 import { SEARCH_GROUP_LABEL, searchGroupFailedText, type SearchGroupKey } from "./groupText";
 import { recentOf, type RecentInput } from "./recentOf";
 import type { BrawlerSearchRow, GroupState, SearchView } from "./runSearch";
@@ -64,8 +64,8 @@ function ModeTile({ iconUrl }: { iconUrl: string | null }) {
 }
 
 /** 아직 모으지 않은 태그 줄의 얼굴 칸(플레이어 `user` · 클럽 `shield`). */
-function UnknownTile({ kind }: { kind: "player" | "club" }) {
-  const Icon = kind === "player" ? User : Shield;
+function UnknownTile({ type }: { type: "player" | "club" }) {
+  const Icon = type === "player" ? User : Shield;
   return (
     <span className="isg-avatar isg-avatar--neutral" aria-hidden="true">
       <Icon className="isg-icon" aria-hidden="true" />
@@ -85,7 +85,7 @@ function playerRow(p: Player, nameQuery: string, tagQuery: string): Row {
     name: p.name,
     title: <Highlight text={p.name} query={nameQuery} />,
     sub: <Highlight text={sub} query={tagQuery} />,
-    media: <BrawlerAvatar kind="player" name={p.name} imageUrl={p.iconImageUrl} decorative aria-hidden="true" />,
+    media: <BrawlerAvatar type="player" name={p.name} imageUrl={p.iconImageUrl} decorative aria-hidden="true" />,
     end: trophies(p.trophies),
     recent: recentOf.player(p),
   };
@@ -100,7 +100,7 @@ function clubRow(c: Club, nameQuery: string, tagQuery: string): Row {
     name: c.name,
     title: <Highlight text={c.name} query={nameQuery} />,
     sub: <Highlight text={sub} query={tagQuery} />,
-    media: <BrawlerAvatar kind="club" name={c.name} imageUrl={c.badgeImageUrl} decorative aria-hidden="true" />,
+    media: <BrawlerAvatar type="club" name={c.name} imageUrl={c.badgeImageUrl} decorative aria-hidden="true" />,
     end: trophies(c.trophies),
     recent: recentOf.club(c),
   };
@@ -139,12 +139,12 @@ function eventRow(e: BattleEvent, query: string): Row {
   };
 }
 
-function loadRow(kind: "player" | "club", tag: string): Row {
+function loadRow(type: "player" | "club", tag: string): Row {
   return {
-    key: `load-${kind}:${tag}`,
-    href: kind === "player" ? routes.player(tag) : routes.club(tag),
+    key: `load-${type}:${tag}`,
+    href: type === "player" ? routes.player(tag) : routes.club(tag),
     name: tag,
-    media: <UnknownTile kind={kind} />,
+    media: <UnknownTile type={type} />,
     end: <SearchDropdownGo />,
   };
 }
@@ -239,11 +239,11 @@ export function loadingPanel(query: string): SearchPanelModel {
 }
 
 function recentMedia(e: RecentEntry): ReactNode {
-  switch (e.kind) {
+  switch (e.type) {
     case "player":
-      return <BrawlerAvatar kind="player" name={e.name} imageUrl={e.imageUrl} decorative aria-hidden="true" />;
+      return <BrawlerAvatar type="player" name={e.name} imageUrl={e.imageUrl} decorative aria-hidden="true" />;
     case "club":
-      return <BrawlerAvatar kind="club" name={e.name} imageUrl={e.imageUrl} decorative aria-hidden="true" />;
+      return <BrawlerAvatar type="club" name={e.name} imageUrl={e.imageUrl} decorative aria-hidden="true" />;
     case "brawler":
       // 저장 값에 희귀도가 없어 희귀도 바탕은 비운다
       return <BrawlerAvatar name={e.name} imageUrl={e.imageUrl} rarity={null} decorative aria-hidden="true" />;
@@ -252,7 +252,7 @@ function recentMedia(e: RecentEntry): ReactNode {
   }
 }
 
-const RECENT_HREF: Record<RecentKind, (key: string) => string> = {
+const RECENT_HREF: Record<RecentType, (key: string) => string> = {
   player: routes.player,
   club: routes.club,
   brawler: routes.brawler,
@@ -262,16 +262,16 @@ const RECENT_HREF: Record<RecentKind, (key: string) => string> = {
 /** 입력 전 최근 검색: 줄마다 지우기, 머리에 "모두 지우기"(0건이면 없음). 고르면 맨 앞으로 다시 더한다. */
 export function recentsPanel(
   entries: RecentEntry[],
-  actions: { remove: (kind: RecentKind, key: string) => void; clear: () => void },
+  actions: { remove: (type: RecentType, key: string) => void; clear: () => void },
 ): SearchPanelModel {
   const rows: Row[] = entries.map((e) => ({
-    key: `recent:${e.kind}:${e.key}`,
-    href: RECENT_HREF[e.kind](e.key),
+    key: `recent:${e.type}:${e.key}`,
+    href: RECENT_HREF[e.type](e.key),
     name: e.name,
     sub: e.sub ?? undefined,
     media: recentMedia(e),
-    onRemove: () => actions.remove(e.kind, e.key),
-    recent: { kind: e.kind, key: e.key, name: e.name, imageUrl: e.imageUrl, sub: e.sub },
+    onRemove: () => actions.remove(e.type, e.key),
+    recent: { type: e.type, key: e.key, name: e.name, imageUrl: e.imageUrl, sub: e.sub },
   }));
   return toModel(
     [

@@ -22,7 +22,7 @@ export async function playerMetadata(rawTag: string, tab: "battles" | "brawlers"
 function tabMetadata(shell: PlayerShell, tab: "battles" | "brawlers"): Metadata {
   const path = tab === "battles" ? routes.player(shell.tag) : routes.playerBrawlers(shell.tag);
   const image = tab === "battles" ? { dynamicOg: true } : { image: `${routes.player(shell.tag)}/opengraph-image` };
-  if (shell.kind === "missing" && !isValidTag(shell.tag)) {
+  if (shell.type === "missing" && !isValidTag(shell.tag)) {
     // 주소의 태그가 게임 태그 꼴이 아니다(로더가 부르지 않았다): 화면과 같은 '게임에 없는 태그'.
     return buildMetadata({
       title: "게임에 없는 플레이어 태그예요 | ImStarGG",
@@ -32,7 +32,7 @@ function tabMetadata(shell: PlayerShell, tab: "battles" | "brawlers"): Metadata 
       ...image,
     });
   }
-  if (shell.kind === "missing") {
+  if (shell.type === "missing") {
     return buildMetadata({
       title: "플레이어 기록이 아직 없어요 | ImStarGG",
       description: "아직 불러오지 않은 플레이어예요.",

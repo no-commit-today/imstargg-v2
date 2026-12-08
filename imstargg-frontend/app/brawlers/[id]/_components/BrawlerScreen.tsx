@@ -52,8 +52,8 @@ const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({ va
 
 /** 1024 미만의 지표 띠(티어 · 승률 · 픽률) 또는 그 자리의 상태 카드. 1024 이상은 머리 안의 띠가 맡아 CSS 로 숨긴다. */
 function MobileKeys({ state }: { state: HeroState }) {
-  if (state.kind === "ok" || state.kind === "loading") {
-    const m = state.kind === "ok" ? state.metrics : null;
+  if (state.type === "ok" || state.type === "loading") {
+    const m = state.type === "ok" ? state.metrics : null;
     const busy = <Skeleton width={48} />;
     return (
       <dl className="isg-keys lg:hidden" aria-busy={m ? undefined : true}>
@@ -64,8 +64,8 @@ function MobileKeys({ state }: { state: HeroState }) {
     );
   }
   let view: ReactNode;
-  if (state.kind === "error") view = <StateView kind="season-stats-error" actions={state.retry} />;
-  else view = <StateView kind={state.kind} />;
+  if (state.type === "error") view = <StateView type="season-stats-error" actions={state.retry} />;
+  else view = <StateView type={state.type} />;
   return <div className="isg-card lg:hidden">{view}</div>;
 }
 
@@ -112,14 +112,14 @@ export function BrawlerScreen({
     </Button>
   );
   let heroState: HeroState;
-  if (statsFilter === null) heroState = { kind: "preparing" };
-  else if (metrics === undefined && head.isError) heroState = { kind: "error", retry };
-  else if (metrics === undefined) heroState = { kind: "loading" };
-  else if (metrics === null) heroState = { kind: "insufficient" };
-  else heroState = { kind: "ok", metrics };
+  if (statsFilter === null) heroState = { type: "preparing" };
+  else if (metrics === undefined && head.isError) heroState = { type: "error", retry };
+  else if (metrics === undefined) heroState = { type: "loading" };
+  else if (metrics === null) heroState = { type: "insufficient" };
+  else heroState = { type: "ok", metrics };
 
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
-  const meta = heroState.kind === "ok" && lastBattleAt ? { battles: heroState.metrics.battles, lastBattleAt } : null;
+  const meta = heroState.type === "ok" && lastBattleAt ? { battles: heroState.metrics.battles, lastBattleAt } : null;
 
   const eventOptions = useMemo(() => toEventOptions(events), [events]);
   const patchOptions = useMemo(
@@ -212,7 +212,7 @@ export function BrawlerScreen({
             이기는 법
           </h2>
           <div className="isg-card">
-            <StateView kind="preparing" />
+            <StateView type="preparing" />
           </div>
         </section>
       )}

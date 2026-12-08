@@ -13,14 +13,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /**
- * 클럽 상세(보드 ClubDesktop · ClubMobile) · 없음 화면(PlayerNotFound* kind=club). 요청 때 그린다: 클럽 · 갱신 상태가 `no-store` 라
+ * 클럽 상세(보드 ClubDesktop · ClubMobile) · 없음 화면(PlayerNotFound* type=club). 요청 때 그린다: 클럽 · 갱신 상태가 `no-store` 라
  * 자연히 동적이다. loading.tsx 를 두지 않는다(먼저 흘린 200 뒤의 없음 화면이 soft 404 가 되지 않게, 첫 HTML 에 멤버 행이 든다).
  * 헤더는 보드값: 상세는 랭킹 메뉴 + 하위 상단 바(제목 = 클럽 이름), 없음 화면은 켜진 메뉴 없음 + 로고 상단 바.
  */
 export default async function Page({ params }: Params) {
   const { tag } = await params;
   const page = await loadClubPage(tag);
-  if (page.kind === "missing") {
+  if (page.type === "missing") {
     return (
       <>
         <SiteHeader current="none" variant="root" />

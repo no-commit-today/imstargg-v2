@@ -17,9 +17,9 @@ import { isValidTag, normalizeTag } from "@/lib/tag";
  * 갱신 상태는 응답 그대로(404 는 null)라 RenewalButton · EntityNotFound 가 `useRenewal` 의 initialData 로 넘긴다.
  */
 export type PlayerShell =
-  | { kind: "missing"; tag: string; renewal: RenewalResponse | null }
+  | { type: "missing"; tag: string; renewal: RenewalResponse | null }
   | {
-      kind: "found";
+      type: "found";
       tag: string;
       player: Player;
       renewal: RenewalResponse | null;
@@ -56,7 +56,7 @@ function orEmptyOrNull<T>(result: PromiseSettledResult<T>, empty: T): T | null {
  * 갱신 상태가 null 이라 없음 화면(EntityNotFound)이 태그를 보고 '게임에 없는 태그'를 그린다.
  */
 const loadShell = cache(async (tag: string): Promise<PlayerShell> => {
-  if (!isValidTag(tag)) return { kind: "missing", tag, renewal: null };
+  if (!isValidTag(tag)) return { type: "missing", tag, renewal: null };
   const [player, renewal, battles, owned, brawlers] = await Promise.allSettled([
     playerApi.get(tag, FRESH),
     renewalApi.get("player", tag, FRESH),
@@ -66,13 +66,13 @@ const loadShell = cache(async (tag: string): Promise<PlayerShell> => {
   ]);
   if (renewal.status === "rejected") throw renewal.reason;
   if (player.status === "rejected") {
-    if (isNotFound(player.reason)) return { kind: "missing", tag, renewal: renewal.value };
+    if (isNotFound(player.reason)) return { type: "missing", tag, renewal: renewal.value };
     throw player.reason;
   }
   const page = orEmptyOrNull(battles, { content: [], hasNext: false });
   if (brawlers.status === "rejected") throw brawlers.reason;
   return {
-    kind: "found",
+    type: "found",
     tag,
     player: toPlayer(player.value),
     renewal: renewal.value,

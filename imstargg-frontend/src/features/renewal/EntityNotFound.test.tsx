@@ -28,7 +28,7 @@ const DELAYED = dto({ status: "PENDING", progressing: true, canRenew: true, rene
 
 describe("EntityNotFound", () => {
   it("404 는 missing 이 아니라 ready 다: 불러오기와 홈으로", () => {
-    renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={null} />);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} />);
     expect(screen.getByRole("heading", { name: "플레이어 기록이 아직 없어요" })).toBeInTheDocument();
     expect(screen.getByText(TAG)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` })).toBeEnabled();
@@ -45,7 +45,7 @@ describe("EntityNotFound", () => {
       }),
       http.get(CLUB_URL, () => (posted ? HttpResponse.json(RUNNING) : new HttpResponse(null, { status: 404 }))),
     );
-    renderWithRouter(<EntityNotFound kind="club" tag={TAG} initial={null} />);
+    renderWithRouter(<EntityNotFound type="club" tag={TAG} initial={null} />);
     expect(screen.getByRole("heading", { name: "클럽 기록이 아직 없어요" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: `${TAG} 클럽 불러오기` }));
     await waitFor(() => expect(posted).toBe(true));
@@ -68,7 +68,7 @@ describe("EntityNotFound", () => {
       }),
       http.get("*/v1/players/%2388J8Q9RPV", () => HttpResponse.json({})),
     );
-    const { router } = renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={null} />);
+    const { router } = renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} />);
     await user.click(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` }));
     const busy = await screen.findByRole("button", { name: "불러오는 중…" });
     expect(busy).toHaveAttribute("aria-disabled", "true");
@@ -77,7 +77,7 @@ describe("EntityNotFound", () => {
 
   it("처음부터 완료(COMPLETED)인데 프로필이 아직 없으면 불러오는 중에 멈추지 않고 [불러오기] 다", () => {
     server.use(http.get(URL_, () => HttpResponse.json(dto())));
-    const { router } = renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={dto()} />);
+    const { router } = renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={dto()} />);
     expect(screen.getByRole("heading", { name: "플레이어 기록이 아직 없어요" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "불러오는 중…" })).not.toBeInTheDocument();
@@ -99,7 +99,7 @@ describe("EntityNotFound", () => {
         return HttpResponse.json(RUNNING);
       }),
     );
-    const { router } = renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={dto()} />);
+    const { router } = renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={dto()} />);
     await user.click(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` }));
     expect(await screen.findByRole("button", { name: "불러오는 중…" })).toHaveAttribute("aria-disabled", "true");
     await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
@@ -119,20 +119,20 @@ describe("EntityNotFound", () => {
         return HttpResponse.json(RUNNING);
       }),
     );
-    renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={null} />);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} />);
     await user.click(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` }));
     expect(await screen.findByRole("heading", { name: "게임에 없는 플레이어 태그예요" }, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it("running 의 delayed 는 같은 문구에 [다시 시도] 가 붙는다", () => {
     server.use(http.get(URL_, () => HttpResponse.json(DELAYED)));
-    renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={DELAYED} />);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={DELAYED} />);
     expect(screen.getByRole("heading", { name: "플레이어 기록이 아직 없어요" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
   });
 
   it("failed 는 불러오지 못했어요 + 다시 시도", () => {
-    renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={dto({ status: "FAILED", renewedAt: null })} />);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={dto({ status: "FAILED", renewedAt: null })} />);
     expect(screen.getByText("불러오지 못했어요")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
   });
@@ -140,7 +140,7 @@ describe("EntityNotFound", () => {
   it("200 · NOT_FOUND 는 missing: 태그를 채운 검색 칸과 [다시 검색] 링크(/search?q=%23…)", async () => {
     const user = userEvent.setup();
     renderWithRouter(
-      <EntityNotFound kind="player" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />,
+      <EntityNotFound type="player" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />,
     );
     expect(screen.getByRole("heading", { name: "게임에 없는 플레이어 태그예요" })).toBeInTheDocument();
     const search = screen.getByRole("search");
@@ -156,14 +156,14 @@ describe("EntityNotFound", () => {
   it("Enter 로도 검색으로 간다", async () => {
     const user = userEvent.setup();
     const { router } = renderWithRouter(
-      <EntityNotFound kind="club" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />,
+      <EntityNotFound type="club" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />,
     );
     await user.type(screen.getByRole("searchbox", { name: "클럽 태그" }), "{Enter}");
     expect(router.push).toHaveBeenCalledWith("/search?q=%2388J8Q9RPV");
   });
 
   it("footer 를 버튼 줄 아래에 둔다", () => {
-    renderWithRouter(<EntityNotFound kind="player" tag={TAG} initial={null} footer={<button type="button">태그 찾는 법</button>} />);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} footer={<button type="button">태그 찾는 법</button>} />);
     expect(screen.getByRole("button", { name: "태그 찾는 법" })).toBeInTheDocument();
   });
 
@@ -171,7 +171,7 @@ describe("EntityNotFound", () => {
   it.each([
     ["player", "#ABC!", "게임에 없는 플레이어 태그예요", "플레이어 태그"],
     ["club", "#PO0L", "게임에 없는 클럽 태그예요", "클럽 태그"],
-  ] as const)("%s 의 잘못된 태그(%s)는 처음부터 missing: 태그를 채운 검색 칸 + [다시 검색], [불러오기] 없음, 요청 없음", async (kind, tag, title, label) => {
+  ] as const)("%s 의 잘못된 태그(%s)는 처음부터 missing: 태그를 채운 검색 칸 + [다시 검색], [불러오기] 없음, 요청 없음", async (type, tag, title, label) => {
     const calls: string[] = [];
     server.use(
       http.all("*", ({ request }) => {
@@ -179,7 +179,7 @@ describe("EntityNotFound", () => {
         return new HttpResponse(null, { status: 500 });
       }),
     );
-    renderWithRouter(<EntityNotFound kind={kind} tag={tag} initial={null} footer={<button type="button">태그 찾는 법</button>} />);
+    renderWithRouter(<EntityNotFound type={type} tag={tag} initial={null} footer={<button type="button">태그 찾는 법</button>} />);
     expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     const search = screen.getByRole("search");
     expect(within(search).getByRole("searchbox", { name: label })).toHaveValue(tag);

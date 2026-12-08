@@ -12,10 +12,10 @@ import { useRecentSearches } from "./recents";
 const seed = (entries: Omit<RecentEntry, "addedAt">[]) =>
   localStorage.setItem(RECENTS_KEY, JSON.stringify(entries.map((e, i) => ({ ...e, addedAt: 1000 - i }))));
 
-const PLAYER = { kind: "player", key: "#2PQ9L8YV", name: "옛이름", imageUrl: null, sub: "#2PQ9L8YV" } as const;
-const CLUB = { kind: "club", key: "#9PJ0VGR2", name: "옛클럽", imageUrl: null, sub: "#9PJ0VGR2" } as const;
-const BRAWLER = { kind: "brawler", key: "16000001", name: "옛콜트", imageUrl: null, sub: "대미지 딜러" } as const;
-const EVENT = { kind: "event", key: "15000007", name: "옛맵", imageUrl: null, sub: "젬 그랩" } as const;
+const PLAYER = { type: "player", key: "#2PQ9L8YV", name: "옛이름", imageUrl: null, sub: "#2PQ9L8YV" } as const;
+const CLUB = { type: "club", key: "#9PJ0VGR2", name: "옛클럽", imageUrl: null, sub: "#9PJ0VGR2" } as const;
+const BRAWLER = { type: "brawler", key: "16000001", name: "옛콜트", imageUrl: null, sub: "대미지 딜러" } as const;
+const EVENT = { type: "event", key: "15000007", name: "옛맵", imageUrl: null, sub: "젬 그랩" } as const;
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } } });

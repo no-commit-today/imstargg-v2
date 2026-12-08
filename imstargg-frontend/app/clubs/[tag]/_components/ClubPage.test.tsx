@@ -9,7 +9,7 @@ import { renderWithRouter } from "../../../../tests/setup/nextRouter";
 import { ClubPage } from "./ClubPage";
 
 /*
- * 클럽 상세(보드 ClubDesktop · ClubMobile)와 없음 화면(PlayerNotFound* kind=club)의 화면 시험(MSW).
+ * 클럽 상세(보드 ClubDesktop · ClubMobile)와 없음 화면(PlayerNotFound* type=club)의 화면 시험(MSW).
  * jsdom 은 CSS 를 몰라 1024 경계로 숨는 두 벌(소개 줄 · 접는 카드)이 함께 보인다.
  */
 
@@ -164,7 +164,7 @@ describe("ClubPage — 멤버 표", () => {
     expect(average.querySelector(".isg-kpi__value")).toHaveTextContent("–");
     expect(within(kpis).getByText("멤버").closest(".isg-kpi")).toHaveTextContent("0/30");
     expect(screen.getByText("빈자리 30")).toBeInTheDocument();
-    expect(screen.getByText("클럽 멤버가 없어요").closest(".isg-state")).toHaveAttribute("data-kind", "empty");
+    expect(screen.getByText("클럽 멤버가 없어요").closest(".isg-state")).toHaveAttribute("data-type", "empty");
     expect(screen.queryByRole("table", { name: "클럽 멤버 목록" })).toBeNull();
     expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
   });
@@ -209,11 +209,11 @@ describe("ClubPage — 트로피 분포 · 보기 전환", () => {
 
 describe("ClubPage — 최근 검색", () => {
   it("최근 검색에 이 클럽이 있으면 이 화면의 이름 · 배지로 덮어쓴다(보조 글은 그대로)", async () => {
-    addRecent({ kind: "club", key: TAG, name: "옛 이름", imageUrl: null, sub: TAG });
+    addRecent({ type: "club", key: TAG, name: "옛 이름", imageUrl: null, sub: TAG });
     useApi({ club: CLUB, initial: renewal() });
     await renderPage();
     await waitFor(() =>
-      expect(readRecents()[0]).toMatchObject({ kind: "club", key: TAG, name: "푸른 하늘 모임", imageUrl: CLUB.badgeImageUrl, sub: TAG }),
+      expect(readRecents()[0]).toMatchObject({ type: "club", key: TAG, name: "푸른 하늘 모임", imageUrl: CLUB.badgeImageUrl, sub: TAG }),
     );
   });
 });

@@ -53,14 +53,14 @@ export function RankingTable({ label, nameHeader, rows, busy }: RankingTableProp
             <TableRow key={r.key}>
               <td className="isg-table__rank isg-col-rank">{r.rank}</td>
               <td>
-                <Delta kind="rank" value={r.change} />
+                <Delta type="rank" value={r.change} />
               </td>
               <NameCell
                 linkRef={linkRef(i)}
                 href={r.href}
                 name={r.name}
                 prefetch={false}
-                avatar={<BrawlerAvatar kind={r.kind} name={r.name} imageUrl={r.imageUrl} decorative />}
+                avatar={<BrawlerAvatar type={r.type} name={r.name} imageUrl={r.imageUrl} decorative />}
                 sub={
                   r.subNum === null ? (
                     r.sub

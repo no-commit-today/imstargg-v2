@@ -12,14 +12,14 @@ export type RecentInput = Omit<RecentEntry, "addedAt">;
 export const recentOf = {
   player: (p: Player): RecentInput => {
     const tag = normalizeTag(p.tag);
-    return { kind: "player", key: tag, name: p.name, imageUrl: p.iconImageUrl, sub: tag };
+    return { type: "player", key: tag, name: p.name, imageUrl: p.iconImageUrl, sub: tag };
   },
   club: (c: Club): RecentInput => {
     const tag = normalizeTag(c.tag);
-    return { kind: "club", key: tag, name: c.name, imageUrl: c.badgeImageUrl, sub: tag };
+    return { type: "club", key: tag, name: c.name, imageUrl: c.badgeImageUrl, sub: tag };
   },
   brawler: (b: Brawler): RecentInput => ({
-    kind: "brawler",
+    type: "brawler",
     key: String(b.id),
     name: b.name,
     imageUrl: b.portraitImageUrl,
@@ -27,7 +27,7 @@ export const recentOf = {
   }),
   /** 그림은 모드 그림(목록 줄의 모드 칸), 보조 글은 모드 이름. */
   event: (e: BattleEvent): RecentInput => ({
-    kind: "event",
+    type: "event",
     key: String(e.id),
     name: e.mapName,
     imageUrl: e.mode?.iconImageUrl ?? null,

@@ -94,7 +94,7 @@ describe("BrawlerScreen 광고 자리", () => {
 
   it("상성 · 조합 카드가 모두 '데이터가 부족해요' 면 광고가 없다", () => {
     renderWithProviders(<BrawlerScreen {...pageData({ enemy: [], pair: [], trio: [] })} />);
-    expect(document.querySelectorAll('#matchups [data-kind="insufficient"]')).toHaveLength(4);
+    expect(document.querySelectorAll('#matchups [data-type="insufficient"]')).toHaveLength(4);
     expect(ads()).toEqual([]);
   });
 

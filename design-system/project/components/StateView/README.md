@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- `<div class="isg-state" data-kind="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg">`, 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
+- `<div class="isg-state" data-type="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg">`, 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
 - 아이콘은 상태마다 다르다: `circle-alert`(실패, `down` 색), `inbox`(기록 없음), `search-x`(필터 결과 없음), `circle-dashed`(데이터 부족, 표 칸·브롤러 상세 머리와 같은 아이콘), `hourglass`(준비 중), `ban`(미지원 모드), `user`(플레이어 없음). 준비 중에 돌지 않는 로딩 아이콘을 쓰지 않는다(멈춘 것처럼 보인다).
 - 문구는 서비스 문구 그대로 쓴다:
 
@@ -39,7 +39,7 @@
 
 ## 쪽 전체 상태
 
-- 404 · 플레이어/클럽 없음 · 오류는 쪽 전체가 상태다. `<div class="isg-state isg-state--page" data-kind="…">` 를 쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
+- 404 · 플레이어/클럽 없음 · 오류는 쪽 전체가 상태다. `<div class="isg-state isg-state--page" data-type="…">` 를 쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
 - 차례: 그림 자리 `<span class="isg-state__art"><img src="감정 핀" alt=""></span>` → (404 는 `<p class="isg-state__code" aria-hidden="true">404</p>`, 플레이어·클럽은 `<p class="isg-state__tag">#2PQ9L8YV</p>`) → 제목 `<h1 class="isg-state__title">` → 버튼 줄 `<div class="isg-state__actions">` → 실패면 상태 줄 `<p class="isg-state__status" role="status">`(`circle-alert` 16px + '불러오지 못했어요').
 - 그림 자리는 `surface` 원(1024 미만 128px, 이상 168px) 안의 팬 키트 브롤러 감정 핀(96px · 128px)이다. 글이 뜻을 전하므로 꾸밈 그림(`alt=""`)이다(사람 댓글 "팬킷에서 이미지 같은거 가져와서 사용할 수 있을 것 같은데. 거스가 우는 모습?", 2026-12-06).
   - 화면마다 다른 브롤러다(사람 댓글 "다른 브라우저(브롤러)들의 이미지를 적절하게 섞어서 사용하고 싶어. 에드거나 오티스나 아무튼 사람들이 좋아하는 브롤러들의 이미지를 섞어서 쓰고 싶어.", 2026-12-07). 모두 팬 키트 Pins 의 기본 감정 핀이고 Game 묶음에 있다.

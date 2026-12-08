@@ -9,7 +9,7 @@ import { toProfileView, toRankedKpi, toRecentKpis, type ProfileView, type Ranked
 import type { PlayerShell } from "../_lib/loadPlayerShell";
 import { PlayerTabs } from "./PlayerTabs";
 
-type Found = Extract<PlayerShell, { kind: "found" }>;
+type Found = Extract<PlayerShell, { type: "found" }>;
 
 /** 클럽 링크(보드 `l-club`): 클럽 배지가 응답에 없어 고정 클럽 그림이다(설계 7절). 누르는 상자 44px. */
 function ClubLink({ club, className }: { club: NonNullable<ProfileView["club"]>; className?: string }) {
@@ -96,7 +96,7 @@ export function PlayerHeader({ shell }: { shell: Found }) {
         className="isg-card isg-card--desktop flex flex-nowrap items-center gap-12 lg:gap-20 lg:px-24 lg:py-20"
         aria-labelledby="player-name"
       >
-        <BrawlerAvatar kind="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative />
+        <BrawlerAvatar type="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <h1 id="player-name" className="isg-page-title truncate">
             {v.name}
@@ -138,7 +138,7 @@ export function PlayerHeader({ shell }: { shell: Found }) {
           </div>
         </div>
         <div className="flex-none">
-          <RenewalButton kind="player" tag={v.tag} initial={shell.renewal} end />
+          <RenewalButton type="player" tag={v.tag} initial={shell.renewal} end />
         </div>
       </section>
       <KeyMetricGroup className="lg:grid-cols-4">

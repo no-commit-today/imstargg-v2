@@ -12,7 +12,7 @@ import {
   deleteRecent,
   updateRecent,
   type RecentEntry,
-  type RecentKind,
+  type RecentType,
 } from "@/web/recentSearchStorage";
 import { recentOf, type RecentInput } from "./recentOf";
 import { emit, getServerSnapshot, getSnapshot, subscribe } from "./recentStore";
@@ -24,11 +24,11 @@ type Patch = Pick<RecentEntry, "name" | "imageUrl" | "sub">;
 function patchIfChanged(entry: RecentEntry, next: RecentInput): void {
   if (entry.name === next.name && entry.imageUrl === next.imageUrl && entry.sub === next.sub) return;
   const patch: Patch = { name: next.name, imageUrl: next.imageUrl, sub: next.sub };
-  updateRecent(entry.kind, entry.key, patch);
+  updateRecent(entry.type, entry.key, patch);
 }
 
 function fetchOne(qc: QueryClient, entry: RecentEntry): Promise<RecentInput> | null {
-  switch (entry.kind) {
+  switch (entry.type) {
     case "player":
       return qc.fetchQuery(playerQueries.detail(entry.key)).then(recentOf.player);
     case "club":
@@ -45,7 +45,7 @@ function fetchOne(qc: QueryClient, entry: RecentEntry): Promise<RecentInput> | n
  * 받기에 실패하면 그대로 두고, 404(브롤러는 목록에 없음)면 지운다. 하나 끝날 때마다 알린다.
  */
 function refresh(qc: QueryClient, entries: RecentEntry[]): void {
-  const brawlers = entries.filter((e) => e.kind === "brawler");
+  const brawlers = entries.filter((e) => e.type === "brawler");
   if (brawlers.length > 0) {
     qc.fetchQuery(brawlerQueries.list()).then(
       (list) => {
@@ -53,7 +53,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
         for (const entry of brawlers) {
           const b = byKey.get(entry.key);
           if (b) patchIfChanged(entry, recentOf.brawler(b));
-          else deleteRecent(entry.kind, entry.key);
+          else deleteRecent(entry.type, entry.key);
         }
         emit();
       },
@@ -68,7 +68,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
       },
       (e: unknown) => {
         if (!isNotFound(e)) return;
-        deleteRecent(entry.kind, entry.key);
+        deleteRecent(entry.type, entry.key);
         emit();
       },
     );
@@ -84,7 +84,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
 export function useRecentSearches(open = false): {
   entries: RecentEntry[];
   add: (entry: RecentInput) => void;
-  remove: (kind: RecentKind, key: string) => void;
+  remove: (type: RecentType, key: string) => void;
   clear: () => void;
 } {
   const qc = useQueryClient();
@@ -103,8 +103,8 @@ export function useRecentSearches(open = false): {
     addRecent(entry);
     emit();
   }, []);
-  const remove = useCallback((kind: RecentKind, key: string) => {
-    deleteRecent(kind, key);
+  const remove = useCallback((type: RecentType, key: string) => {
+    deleteRecent(type, key);
     emit();
   }, []);
   const clear = useCallback(() => {

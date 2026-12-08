@@ -58,7 +58,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
             data-me={p.me ? "" : undefined}
           >
             <div className="flex min-w-0 items-center gap-6 lg:gap-8">
-              <BrawlerAvatar kind="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} decorative />
+              <BrawlerAvatar type="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} decorative />
               <div className="grid min-w-0">
                 <PlayerLink p={p} />
                 <span className="flex min-w-0 flex-nowrap items-center gap-4">
@@ -102,7 +102,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
 }
 
 export function BattlePanelView({ panel }: { panel: Panel }) {
-  if (panel.kind === "versus") {
+  if (panel.type === "versus") {
     return (
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-12">
         {panel.teams.map((team) => (
@@ -120,7 +120,7 @@ export function BattlePanelView({ panel }: { panel: Panel }) {
             <div key={p.key} className="relative grid gap-4">
               <div className="flex min-w-0 items-center gap-6">
                 <span className="label min-w-24 flex-none text-ink-2">{i === 0 ? `#${card.rank}` : null}</span>
-                <BrawlerAvatar kind="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} className="flex-none" decorative />
+                <BrawlerAvatar type="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} className="flex-none" decorative />
                 <PlayerLink p={p} />
               </div>
               <div className="flex min-w-0 items-center justify-between gap-6 text-ink-2">

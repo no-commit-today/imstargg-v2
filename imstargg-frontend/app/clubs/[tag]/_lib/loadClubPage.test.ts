@@ -53,8 +53,8 @@ describe("loadClubPage", () => {
   it("클럽 · 갱신 상태를 함께 받는다(주소의 태그는 정규화한다)", async () => {
     const calls = useApi();
     const page = await loadClubPage("%23cqrry22lv");
-    expect(page.kind).toBe("found");
-    if (page.kind !== "found") return;
+    expect(page.type).toBe("found");
+    if (page.type !== "found") return;
     expect(page.tag).toBe(TAG);
     expect(page.club.name).toBe("푸른 하늘 모임");
     expect(page.club.members.map((m) => m.tag)).toEqual(["#2LYV0CGPJ", "#GYQP0JQQ"]);
@@ -66,13 +66,13 @@ describe("loadClubPage", () => {
 
   it("클럽 404 는 없음이다: 갱신 상태(404 면 null)를 넘긴다", async () => {
     useApi({ club: 404, renewal: 404 });
-    expect(await loadClubPage(TAG)).toEqual({ kind: "missing", tag: TAG, renewal: null });
+    expect(await loadClubPage(TAG)).toEqual({ type: "missing", tag: TAG, renewal: null });
   });
 
   it("클럽 404 라도 갱신 상태가 있으면 그대로 넘긴다(진행 중 · 게임에 없음)", async () => {
     useApi({ club: 404 });
     const page = await loadClubPage(TAG);
-    expect(page.kind).toBe("missing");
+    expect(page.type).toBe("missing");
     expect(page.renewal?.status).toBe("COMPLETED");
   });
 
@@ -97,7 +97,7 @@ describe("loadClubPage", () => {
         return new HttpResponse(null, { status: 500 });
       }),
     );
-    await expect(loadClubPage(raw)).resolves.toEqual({ kind: "missing", tag, renewal: null });
+    await expect(loadClubPage(raw)).resolves.toEqual({ type: "missing", tag, renewal: null });
     expect(calls).toEqual([]);
   });
 });

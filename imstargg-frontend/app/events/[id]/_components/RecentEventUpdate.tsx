@@ -13,7 +13,7 @@ import { updateRecent } from "@/web/recentSearchStorage";
 export function RecentEventUpdate({ event }: { event: BattleEvent }) {
   useEffect(() => {
     const entry = recentOf.event(event);
-    updateRecent(entry.kind, entry.key, { name: entry.name, imageUrl: entry.imageUrl, sub: entry.sub });
+    updateRecent(entry.type, entry.key, { name: entry.name, imageUrl: entry.imageUrl, sub: entry.sub });
   }, [event]);
   return null;
 }

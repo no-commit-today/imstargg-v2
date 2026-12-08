@@ -20,11 +20,11 @@ import { isNotFound } from "@/lib/http/errors";
  */
 export type EventStats =
   /** 통계를 모으지 않는 모드(`resultType == null`) 또는 모드가 없는 이벤트: 통계를 부르지 않는다. */
-  | { kind: "unsupported" }
+  | { type: "unsupported" }
   /** 결과형: 이 이벤트 1인 통계 + 같은 조건 모든 이벤트 1인 통계('전체 대비 %p'). */
-  | { kind: "result"; patches: StatsPatch[]; event: BrawlerResultStatistics | null; overall: BrawlerResultStatistics | null }
+  | { type: "result"; patches: StatsPatch[]; event: BrawlerResultStatistics | null; overall: BrawlerResultStatistics | null }
   /** 순위형: 평균 순위. 전체 전투 수는 응답에 없다. */
-  | { kind: "rank"; patches: StatsPatch[]; rank: BrawlerRankStats[] | null };
+  | { type: "rank"; patches: StatsPatch[]; rank: BrawlerRankStats[] | null };
 
 export interface EventPageData {
   event: BattleEvent;
@@ -41,21 +41,21 @@ export interface EventPageData {
 const SHORT = { next: { revalidate: CACHE_SECONDS.SHORT } };
 
 function loadStats(eventId: number, resultType: BattleEventModeResultType | null): Promise<EventStats> {
-  if (resultType === null) return Promise.resolve({ kind: "unsupported" });
+  if (resultType === null) return Promise.resolve({ type: "unsupported" });
   return statisticsApi.patches(SHORT).then(async (res): Promise<EventStats> => {
     const patches = res.content.map(toStatsPatch);
     const latest = patches[0]?.patchDate;
     if (resultType === "RANK") {
-      if (latest === undefined) return { kind: "rank", patches, rank: null };
+      if (latest === undefined) return { type: "rank", patches, rank: null };
       const rank = await statisticsApi.brawlerRank({ eventId, tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT);
-      return { kind: "rank", patches, rank: rank.content.map(toBrawlerRankStats) };
+      return { type: "rank", patches, rank: rank.content.map(toBrawlerRankStats) };
     }
-    if (latest === undefined) return { kind: "result", patches, event: null, overall: null };
+    if (latest === undefined) return { type: "result", patches, event: null, overall: null };
     const [event, overall] = await Promise.all([
       statisticsApi.brawlerResult({ eventId, tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT),
       statisticsApi.brawlerResult({ tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT),
     ]);
-    return { kind: "result", patches, event: toBrawlerResultStatistics(event), overall: toBrawlerResultStatistics(overall) };
+    return { type: "result", patches, event: toBrawlerResultStatistics(event), overall: toBrawlerResultStatistics(overall) };
   });
 }
 

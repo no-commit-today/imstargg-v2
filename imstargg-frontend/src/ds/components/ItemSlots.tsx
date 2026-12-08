@@ -30,9 +30,9 @@ export type ItemSlotsProps = {
   className?: string;
 };
 
-type Kind = "gadget" | "starpower" | "hypercharge" | "gear" | "buffy";
+type SlotType = "gadget" | "starpower" | "hypercharge" | "gear" | "buffy";
 
-const KIND_NAME: Record<Kind, string> = {
+const SLOT_NAME: Record<SlotType, string> = {
   gadget: "가젯",
   starpower: "스타파워",
   hypercharge: "하이퍼차지",
@@ -40,20 +40,20 @@ const KIND_NAME: Record<Kind, string> = {
   buffy: "버피",
 };
 
-type Cell = { kind: Kind; label: string; owned: boolean; src: string | null };
+type Cell = { type: SlotType; label: string; owned: boolean; src: string | null };
 
-function itemCells(kind: Exclude<Kind, "buffy">, slots: readonly ItemSlot[] | undefined): Cell[] {
+function itemCells(type: Exclude<SlotType, "buffy">, slots: readonly ItemSlot[] | undefined): Cell[] {
   // 하이퍼차지는 0–1 칸이라 번호를 붙이지 않는다(README: '하이퍼차지 보유').
-  const numbered = kind !== "hypercharge";
+  const numbered = type !== "hypercharge";
   return (slots ?? []).map((slot, i) => {
     // README: 버피가 붙은 '보유' 칸만 버피 상태 그림과 '· 버피'.
     const buffed = slot.owned && !!slot.buffed;
     return {
-      kind,
+      type,
       owned: slot.owned,
       src: buffed && slot.buffyImageUrl ? slot.buffyImageUrl : slot.imageUrl,
       label:
-        [numbered ? `${KIND_NAME[kind]} ${i + 1}` : KIND_NAME[kind], slot.owned ? "보유" : "미보유"].join(" ") +
+        [numbered ? `${SLOT_NAME[type]} ${i + 1}` : SLOT_NAME[type], slot.owned ? "보유" : "미보유"].join(" ") +
         (buffed ? " · 버피" : ""),
     };
   });
@@ -61,10 +61,10 @@ function itemCells(kind: Exclude<Kind, "buffy">, slots: readonly ItemSlot[] | un
 
 function buffyCells(slots: readonly BuffySlot[] | undefined): Cell[] {
   return (slots ?? []).map((slot) => ({
-    kind: "buffy",
+    type: "buffy",
     owned: slot.owned,
     src: slot.imageUrl,
-    label: `버피 ${KIND_NAME[slot.target]} ${slot.owned ? "보유" : "미보유"}`,
+    label: `버피 ${SLOT_NAME[slot.target]} ${slot.owned ? "보유" : "미보유"}`,
   }));
 }
 
@@ -84,13 +84,13 @@ export function ItemSlots({ gadgets, starPowers, hypercharges, gears, buffies, s
   return (
     <div className={clsx("isg-items", size === "sm" && "isg-items--sm", className)}>
       {groups.map((cells, g) => (
-        <Fragment key={cells[0].kind}>
+        <Fragment key={cells[0].type}>
           {g > 0 ? <span className="isg-items__sep" /> : null}
           {cells.map((cell, i) => (
             <span
               key={i}
               className="isg-item"
-              data-kind={cell.kind}
+              data-type={cell.type}
               data-owned={cell.owned ? "true" : "false"}
               role="img"
               aria-label={cell.label}

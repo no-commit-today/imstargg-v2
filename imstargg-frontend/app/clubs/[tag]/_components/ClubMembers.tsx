@@ -60,7 +60,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
     >
       <div className="isg-card lg:contents">
         {members.length === 0 ? (
-          <StateView kind="empty" message="클럽 멤버가 없어요" />
+          <StateView type="empty" message="클럽 멤버가 없어요" />
         ) : (
           <>
             <DataTable aria-label="클럽 멤버 목록">
@@ -89,7 +89,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
                         href={v.href}
                         name={v.name}
                         prefetch={false}
-                        avatar={<BrawlerAvatar kind="player" name={v.name} imageUrl={v.iconUrl} decorative />}
+                        avatar={<BrawlerAvatar type="player" name={v.name} imageUrl={v.iconUrl} decorative />}
                         sub={v.tag}
                       />
                       <td className="text-ink-2">{v.role ?? <TableNoValue />}</td>

@@ -103,14 +103,14 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   if (preparing) {
     body = (
       <StateCard>
-        <StateView kind="preparing" />
+        <StateView type="preparing" />
       </StateCard>
     );
   } else if (!data && query.isError) {
     body = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" onClick={() => void query.refetch()}>
               다시 시도
@@ -126,7 +126,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
       // 끊기지 않는 긴 이름 글자도 칸 안에서 줄을 바꾼다.
       <StateCard className="[overflow-wrap:anywhere]">
         <StateView
-          kind="brawler-name-empty"
+          type="brawler-name-empty"
           query={name}
           actions={
             <Button variant="secondary" onClick={clearName}>
@@ -138,7 +138,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     ) : (
       <StateCard>
         <StateView
-          kind="stats-empty"
+          type="stats-empty"
           actions={
             <Button variant="secondary" onClick={reset}>
               초기화

@@ -219,7 +219,7 @@ export function TablePins({ pins, bare, prefetch }: { pins: readonly TablePinIte
           aria-label={bare ? pin.name : undefined}
           title={bare ? pin.name : undefined}
         >
-          <BrawlerAvatar kind="pin" size={24} name={pin.name} imageUrl={pin.imageUrl} decorative />
+          <BrawlerAvatar type="pin" size={24} name={pin.name} imageUrl={pin.imageUrl} decorative />
           {bare ? null : pin.name}
         </Link>
       ))}

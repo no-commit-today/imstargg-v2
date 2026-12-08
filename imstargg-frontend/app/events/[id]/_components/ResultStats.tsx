@@ -91,7 +91,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
       <>
         <StatsTitle />
         <StateCard>
-          <StateView kind="preparing" />
+          <StateView type="preparing" />
         </StateCard>
       </>
     );
@@ -103,7 +103,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     body = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" onClick={retry}>
               다시 시도
@@ -118,12 +118,12 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     // 기본 조건이면 되돌릴 것이 없다: 초기화 대신 '데이터가 부족해요'(등급 있는 브롤러가 없다).
     body = isDefaultStatsFilter(shown.filter, patches) ? (
       <StateCard>
-        <StateView kind="insufficient" />
+        <StateView type="insufficient" />
       </StateCard>
     ) : (
       <StateCard>
         <StateView
-          kind="stats-empty"
+          type="stats-empty"
           actions={
             <Button variant="secondary" onClick={reset}>
               초기화

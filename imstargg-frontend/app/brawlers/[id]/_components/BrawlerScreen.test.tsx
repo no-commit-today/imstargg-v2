@@ -362,7 +362,7 @@ describe("BrawlerScreen", () => {
     expect(within(hero()).queryByText("티어")).toBeNull();
     expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
     // 1024 미만: 지표 띠 자리의 StateView 카드
-    expect(container.querySelector('.isg-card.lg\\:hidden [data-kind="insufficient"]')).not.toBeNull();
+    expect(container.querySelector('.isg-card.lg\\:hidden [data-type="insufficient"]')).not.toBeNull();
   });
 
   it("패치가 없으면 통계 준비 중: 지표 · 필터 · 상성 표 없이 상태만, 빌드 · 랭킹은 그대로", () => {
@@ -459,13 +459,13 @@ describe("BrawlerScreen", () => {
     useApi();
     localStorage.setItem(
       RECENTS_KEY,
-      JSON.stringify([{ kind: "brawler", key: "16000001", name: "옛콜트", imageUrl: null, sub: null, addedAt: 1 }]),
+      JSON.stringify([{ type: "brawler", key: "16000001", name: "옛콜트", imageUrl: null, sub: null, addedAt: 1 }]),
     );
     const { unmount } = renderWithProviders(<BrawlerScreen {...pageData()} />);
     await waitFor(() =>
       expect(readRecents()).toEqual([
         {
-          kind: "brawler",
+          type: "brawler",
           key: "16000001",
           name: "콜트",
           imageUrl: "https://cdn.imstargg.com/brawler/portrait/16000001.webp",

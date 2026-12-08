@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- `<div class="isg-items">` 안에 칸 `<span class="isg-item" data-kind="gadget|starpower|hypercharge|gear|buffy" data-owned="true|false" role="img" aria-label="가젯 1 보유">` 를 넣는다. 칸 안에는 서비스가 저장한 게임 그림 `<img alt="">` 를 둔다.
+- `<div class="isg-items">` 안에 칸 `<span class="isg-item" data-type="gadget|starpower|hypercharge|gear|buffy" data-owned="true|false" role="img" aria-label="가젯 1 보유">` 를 넣는다. 칸 안에는 서비스가 저장한 게임 그림 `<img alt="">` 를 둔다.
 - 종류 사이에 `<span class="isg-items__sep">` 를 넣어 띄운다.
 - 버피가 붙은 보유 칸은 서비스의 버피 상태 그림(`buffyStateImageUrl`, 테두리가 버피 색으로 바뀐 게임 그림)을 칸 그림으로 쓴다(사람 답 "버피 상태 그림 (develop)", 2026-12-06). 테두리나 표시를 더하지 않는다. `aria-label` 끝에는 "· 버피"를 붙인다. 버피 상태 그림이 없으면 기본 그림을 쓴다.
 - 칸 수는 가젯 2, 스타파워 2, 하이퍼차지 0–1, 기어 3, 버피 0–3 이다. 그 브롤러에게 없는 종류는 칸을 그리지 않는다.

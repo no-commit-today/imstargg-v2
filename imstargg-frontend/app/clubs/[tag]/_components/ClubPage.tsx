@@ -5,13 +5,13 @@ import { ClubScreen } from "./ClubScreen";
 import { RecentClubUpdate } from "./RecentClubUpdate";
 
 /**
- * 클럽 쪽 몸통(page 의 main 안). 클럽이 있으면 상세, 404 면 없음 화면(보드 PlayerNotFound* kind=club, HTTP 200 — 불러오기를 할 수
+ * 클럽 쪽 몸통(page 의 main 안). 클럽이 있으면 상세, 404 면 없음 화면(보드 PlayerNotFound* type=club, HTTP 200 — 불러오기를 할 수
  * 있는 쪽이다)이다. 없음 화면에는 광고가 없다. 같은 요청의 page · generateMetadata 와 로더(React cache)를 함께 쓴다.
  */
 export async function ClubPage({ tag }: { tag: string }) {
   const page = await loadClubPage(tag);
-  if (page.kind === "missing") {
-    return <EntityNotFound kind="club" tag={page.tag} initial={page.renewal} footer={<TagGuideDialog initialKind="club" />} />;
+  if (page.type === "missing") {
+    return <EntityNotFound type="club" tag={page.tag} initial={page.renewal} footer={<TagGuideDialog initialType="club" />} />;
   }
   return (
     <>

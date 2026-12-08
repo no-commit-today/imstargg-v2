@@ -53,7 +53,7 @@ async function settle(page: Page) {
 
 async function resetClubRenewals() {
   // 클럽 갱신만 지운다: 플레이어 스펙이 다른 일꾼에서 같은 목 서버를 쓴다.
-  const res = await fetch(`${MOCK}/__control/reset?kind=club`, { method: "POST" });
+  const res = await fetch(`${MOCK}/__control/reset?type=club`, { method: "POST" });
   expect(res.status).toBe(200);
 }
 

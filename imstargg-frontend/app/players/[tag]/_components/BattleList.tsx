@@ -90,7 +90,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
       <Card flush headingLevel={2} title="최근 전투">
         {!query.data ? (
           <StateView
-            kind="battles-error"
+            type="battles-error"
             actions={
               <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
                 다시 시도
@@ -98,7 +98,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
             }
           />
         ) : rows.length === 0 ? (
-          <StateView kind="battles-empty" />
+          <StateView type="battles-empty" />
         ) : (
           <>
             <div className={`label grid gap-x-12 px-24 pb-4 text-ink-3 max-lg:hidden ${DESKTOP_COLS}`} aria-hidden="true">

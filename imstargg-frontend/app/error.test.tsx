@@ -12,7 +12,7 @@ describe("오류", () => {
     renderWithRouter(<ErrorPage error={new Error("boom")} reset={reset} />);
 
     const main = screen.getByRole("main");
-    expect(main.querySelector(".isg-state.isg-state--page")).toHaveAttribute("data-kind", "error");
+    expect(main.querySelector(".isg-state.isg-state--page")).toHaveAttribute("data-type", "error");
     expect(within(main).getByRole("heading", { level: 1, name: "문제가 발생했어요" })).toBeInTheDocument();
     expect(screen.queryByText(/잠시 후 다시 시도해 주세요/)).toBeNull();
     expect(within(main).getByRole("link", { name: "홈으로" })).toHaveAttribute("href", "/");

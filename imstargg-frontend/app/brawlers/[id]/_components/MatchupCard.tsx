@@ -121,7 +121,7 @@ export function MatchupCard({
   if (rows === undefined && onRetry) {
     body = (
       <StateView
-        kind="season-stats-error"
+        type="season-stats-error"
         actions={
           <Button variant="secondary" onClick={onRetry}>
             다시 시도
@@ -132,7 +132,7 @@ export function MatchupCard({
   } else if (rows === undefined) {
     body = <LoadingRows />;
   } else if (rows.length === 0) {
-    body = <StateView kind="insufficient" />;
+    body = <StateView type="insufficient" />;
   } else {
     body = (
       <MatchupTable

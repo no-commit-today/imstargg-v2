@@ -104,14 +104,14 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   } else if (statState === "empty") {
     roleArea = (
       <StateCard>
-        <StateView kind="season-stats-empty" />
+        <StateView type="season-stats-empty" />
       </StateCard>
     );
   } else if (statState === "error") {
     roleArea = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" onClick={() => void query.refetch()}>
               다시 시도
@@ -174,7 +174,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
         <StateCard className={trimmed ? "[overflow-wrap:anywhere]" : undefined}>
           {trimmed ? (
             <StateView
-              kind="brawler-name-empty"
+              type="brawler-name-empty"
               query={trimmed}
               actions={
                 <Button variant="secondary" onClick={clearName}>
@@ -184,7 +184,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
             />
           ) : (
             <StateView
-              kind="stats-empty"
+              type="stats-empty"
               actions={
                 <Button variant="secondary" onClick={() => setRole("")}>
                   초기화

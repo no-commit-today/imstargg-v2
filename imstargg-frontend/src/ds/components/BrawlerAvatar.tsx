@@ -20,9 +20,9 @@ type Base = Omit<ComponentPropsWithoutRef<"span">, "children" | "role"> & {
 
 export type BrawlerAvatarProps = Base &
   (
-    | { kind?: "portrait"; rarity: Rarity | null }
+    | { type?: "portrait"; rarity: Rarity | null }
     /** pin: 행에 덧붙는 브롤러 묶음. player · club: 중립 바탕 정사각(`isg-avatar--neutral`). */
-    | { kind: "pin" | "player" | "club"; rarity?: never }
+    | { type: "pin" | "player" | "club"; rarity?: never }
   );
 
 function initialOf(name: string) {
@@ -34,8 +34,8 @@ function initialOf(name: string) {
  * 그림이 없거나 깨지면 img 를 빼서 첫 글자(클럽은 고정 클럽 그림)를 드러내고 루트가 이름표를 단다.
  */
 export function BrawlerAvatar(props: BrawlerAvatarProps) {
-  const { name, imageUrl, size, decorative, kind = "portrait", rarity, className, ...rest } = props;
-  const { src, imgProps } = useImageFallback(imageUrl, kind === "club" ? CLUB_FALLBACK_SRC : null);
+  const { name, imageUrl, size, decorative, type = "portrait", rarity, className, ...rest } = props;
+  const { src, imgProps } = useImageFallback(imageUrl, type === "club" ? CLUB_FALLBACK_SRC : null);
 
   const initial = (
     <span className="isg-avatar__initial" aria-hidden="true">
@@ -55,12 +55,12 @@ export function BrawlerAvatar(props: BrawlerAvatarProps) {
   ) : null;
 
   let children: ReactNode;
-  if (kind === "pin") children = img ?? initial;
-  else if (kind === "club") children = img;
+  if (type === "pin") children = img ?? initial;
+  else if (type === "club") children = img;
   else
     children = (
       <>
-        {kind === "portrait" && rarity === "ultra" ? (
+        {type === "portrait" && rarity === "ultra" ? (
           <UltraCells cols={size === 64 ? 6 : 4} rows={size === 64 ? 5 : 3} />
         ) : null}
         {initial}
@@ -75,11 +75,11 @@ export function BrawlerAvatar(props: BrawlerAvatarProps) {
       className={clsx(
         "isg-avatar",
         size && `isg-avatar--${size}`,
-        kind === "pin" && "isg-avatar--pin",
-        (kind === "player" || kind === "club") && "isg-avatar--neutral",
+        type === "pin" && "isg-avatar--pin",
+        (type === "player" || type === "club") && "isg-avatar--neutral",
         className,
       )}
-      data-rarity={kind === "portrait" && rarity ? rarity : undefined}
+      data-rarity={type === "portrait" && rarity ? rarity : undefined}
       role={labelled ? "img" : undefined}
       aria-label={labelled ? name : rest["aria-label"]}
     >

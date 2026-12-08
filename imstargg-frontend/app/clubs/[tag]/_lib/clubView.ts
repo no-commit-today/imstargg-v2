@@ -29,7 +29,7 @@ export interface ClubHeadView {
   typeLabel: string | null;
   /** 비었으면 소개 줄(데스크탑) · 접는 카드(모바일)를 두지 않는다. */
   description: string | null;
-  /** 없거나 깨지면 BrawlerAvatar kind="club" 이 고정 클럽 그림으로 바꾼다. */
+  /** 없거나 깨지면 BrawlerAvatar type="club" 이 고정 클럽 그림으로 바꾼다. */
   badgeUrl: string | null;
 }
 
