@@ -349,7 +349,7 @@ Service 는 관계 표에 '동기 호출'이 있는 방향에서만 부른다(20
 | 배치의 operation 잡 구성 2개(브롤러·모드 감지)가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 직접 만든다 | 다른 도메인의 진입 계층은 쓸 수 없다(§5.2). 공식 API 직접 호출을 풀면 함께 없어진다(§9.2) |
 | 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수(잡 이름)를 쓴다 | application 과 implement 는 진입 계층을 import 하지 않는다(§3, §8.2). 태스크와 Writer 를 implement 로 보내면서 생긴다(2026-12-06). 해소(2026-12-09, [해소 1번](2026-12-09-resolution-small-three-design.md)) |
 | 관리자의 이미지 컨트롤러가 이미지 대상을 읽는 컴포넌트의 상수를 읽는다 | 진입 계층은 implement 를 import 하지 않는다(§3, §8.2). 관리자에 implement 를 두면서 생긴다(2026-12-06). 해소(2026-12-09, [해소 1번](2026-12-09-resolution-small-three-design.md)) |
-| 관리자의 Service 12개 가운데 10개가 응답 타입을 import 한다. 그중 4개는 요청 타입도 import 한다 | application 은 진입 계층을 import 하지 않는다(§3, §8.2). 관리자를 예외로 두지 않고 고정한다(2026-12-06) |
+| 관리자의 Service 12개 가운데 10개가 응답 타입을 import 한다. 그중 4개는 요청 타입도 import 한다 | application 은 진입 계층을 import 하지 않는다(§3, §8.2). 관리자를 예외로 두지 않고 고정한다(2026-12-06). 해소(2026-12-09, [해소 3번](2026-12-09-resolution-admin-service-boundary-design.md)) |
 | 배치의 패치 집계 정의 파일이 잡 구성의 잡 이름 상수를 쓴다. 이 파일이 implement 로 가면 위반이다. 자리는 파일별 대응표에서 정한다 | application 과 implement 는 진입 계층을 import 하지 않는다(§3, §8.2). 2026-12-06 에 찾은 후보다 |
 | 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다. 잡 구성이 조립기를 주입받고 Writer 가 전투 모델에서 태그를 꺼낸다 | 방향. 관계 표에 `brawlstars → statistics` 가 없다. 수집 쪽이 태그를 직접 읽게 한다(§9.2). 2026-12-06 의 외부 검토에서 찾았다. 해소(2026-12-09, [해소 2번](2026-12-09-resolution-collection-player-tags-design.md)) |
 
@@ -470,7 +470,7 @@ front 는 단계가 아니다. 다시 여는 조건이 확인될 때 그 조회�
 
 1. 작은 것 셋: 워커의 스케줄러가 컴포넌트를 직접 부르는 것, 배치의 태스크와 Writer 가 잡 이름 상수를 쓰는 것, 관리자의 컨트롤러가 implement 의 상수를 읽는 것. 해소(2026-12-09, [해소 1번](2026-12-09-resolution-small-three-design.md)).
 2. 수집 대상 플레이어 잡: 수집 전투에서 태그를 직접 읽고, statistics 의 전투 조립기와 전투 모델을 쓰지 않는다. 지금처럼 문서 행의 팀 정보와 팀원 행 양쪽에서 태그를 읽고, 없는 태그만 등록한다. 해소(2026-12-09, [해소 2번](2026-12-09-resolution-collection-player-tags-design.md))
-3. 관리자의 Service 가 요청·응답 타입을 쓰는 것.
+3. 관리자의 Service 가 요청·응답 타입을 쓰는 것. 해소(2026-12-09, [해소 3번](2026-12-09-resolution-admin-service-boundary-design.md))
 4. 갱신 묶음: api 와 워커의 갱신이 brawlstars 를 Service 로만 부르고, 공식 API 호출과 통계 캐시 삭제의 자리를 옮긴다(§7 의 일곱 줄).
 5. 배치 감지 묶음: brawlstars 가 게임의 브롤러·모드 목록을 받아 두고 operation 이 읽는다(§7 의 두 줄).
 
