@@ -70,7 +70,7 @@ export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, 
         {view === "running" ? "갱신 중…" : retry ? "다시 시도" : IDLE_LABEL[kind]}
       </Button>
       <div className="isg-refresh__info">
-        <p className="isg-refresh__meta" suppressHydrationWarning>
+        <p className="isg-refresh__meta" role="status" suppressHydrationWarning>
           {retry ? <CircleAlert className="isg-icon isg-icon--sm" aria-hidden="true" /> : null}
           {view === "delayed"
             ? "갱신이 지연되고 있어요"

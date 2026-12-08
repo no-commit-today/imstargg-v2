@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Skeleton, TablePins } from "@/ds/components";
+import { Button, Skeleton, TablePins } from "@/ds/components";
 import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { hardestEnemies } from "../_lib/brawlerRows";
 
@@ -13,7 +13,15 @@ import { hardestEnemies } from "../_lib/brawlerRows";
 export function HardEnemies({ brawlerId, filter }: { brawlerId: number; filter: StatsFilter }) {
   const query = useQuery(statisticsQueries.enemyResult(brawlerId, filter));
 
-  if (query.isError) return <span className="isg-table__empty">통계를 불러오지 못했어요</span>;
+  if (query.isError)
+    return (
+      <span className="flex items-center gap-8">
+        <span className="isg-table__empty">통계를 불러오지 못했어요</span>
+        <Button variant="text" dense onClick={() => void query.refetch()}>
+          다시 시도
+        </Button>
+      </span>
+    );
   if (!query.data)
     return (
       <span aria-busy="true">

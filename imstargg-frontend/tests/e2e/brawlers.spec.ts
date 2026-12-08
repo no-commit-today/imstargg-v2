@@ -79,7 +79,7 @@ for (const [width, menu] of [
       const buttons = Array.from(document.querySelectorAll("main button"));
       return buttons.length > 0 && buttons.every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps")));
     });
-    const tier = page.getByRole("button", { name: /^티어 구간/ });
+    const tier = page.getByRole("combobox", { name: /^티어 구간/ });
     await tier.click();
     await page.getByRole("option", { name: "트로피 2,000+" }).click();
     await expect(page).toHaveURL(/\/brawlers\?tier=TROPHY_2000_PLUS$/);

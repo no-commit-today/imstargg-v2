@@ -42,7 +42,8 @@ function keepInView(list: HTMLElement, option: HTMLElement) {
 }
 
 /**
- * 셀렉트(README Select): 틀 `div.isg-select-wrap` 안에 트리거 `button.isg-select` 와 목록 `ul.isg-menu.isg-float[role=listbox]`.
+ * 셀렉트(README Select): 틀 `div.isg-select-wrap` 안에 트리거 `button.isg-select[role=combobox]` 와 목록 `ul.isg-menu.isg-float[role=listbox]`.
+ * 트리거는 APG select-only combobox 다(button 은 `aria-activedescendant` 를 지원하지 않는다). 이름은 라벨 + 지금 값.
  * Radix Select 는 옵션으로 포커스를 옮겨 쓰지 않는다. Radix Popover(포털 · 배치 · 바깥 닫기) 위에 listbox 를 직접 얹고,
  * 포커스는 트리거에 둔 채 `aria-activedescendant` 와 `data-active` 로 줄을 가리킨다(↑ ↓ Home End Enter Space Esc).
  * 목록은 포털로 문서 끝에 떠 FilterBar 의 가로 스크롤 상자에 잘리지 않는다.
@@ -153,7 +154,9 @@ export function Select<V extends string = string>({
             ref={triggerRef}
             className="isg-select"
             type="button"
+            role="combobox"
             disabled={disabled}
+            aria-labelledby={`${baseId}-label ${baseId}-value`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open ? listId : undefined}
@@ -165,8 +168,12 @@ export function Select<V extends string = string>({
               e.preventDefault();
             }}
           >
-            <span className="isg-sr">{label} </span>
-            <span className="isg-select__value">{options[selectedIndex]?.label}</span>
+            <span className="isg-sr" id={`${baseId}-label`}>
+              {label}{" "}
+            </span>
+            <span className="isg-select__value" id={`${baseId}-value`}>
+              {options[selectedIndex]?.label}
+            </span>
             <ChevronDown className="isg-icon" aria-hidden="true" />
           </button>
         </Popover.Trigger>

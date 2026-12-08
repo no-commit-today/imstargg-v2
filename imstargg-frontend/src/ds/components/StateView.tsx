@@ -139,7 +139,10 @@ export function StateView(props: StateViewProps) {
   return (
     <div className={clsx("isg-state", props.className)} data-kind={state.dataKind}>
       <Icon className="isg-icon" aria-hidden="true" />
-      <p className="isg-state__msg">{message}</p>
+      {/* 필터를 바꿔 목록 자리가 이 상태가 되어도 화면 읽기 프로그램이 알 수 있게(WCAG 4.1.3). */}
+      <p className="isg-state__msg" role="status">
+        {message}
+      </p>
       {props.actions}
     </div>
   );

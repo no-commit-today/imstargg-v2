@@ -271,6 +271,6 @@ test.describe("/players/[tag] 모양", () => {
     await expect(page.getByRole("table", { name: "보유 브롤러" })).toBeVisible();
     await page.getByRole("radio", { name: "경쟁전" }).click();
     await expect(page).toHaveURL(/type=ranked/);
-    await expect(page.getByRole("button", { name: /시즌 13/ })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: /시즌 13/ })).toBeVisible();
   });
 });

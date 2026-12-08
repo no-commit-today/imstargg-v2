@@ -109,7 +109,7 @@ const rowNames = () =>
     .map((a) => a.getAttribute("aria-label"));
 
 async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string) {
-  await user.click(screen.getByRole("button", { name }));
+  await user.click(screen.getByRole("combobox", { name }));
   await user.click(await screen.findByRole("option", { name: option }));
 }
 
@@ -168,7 +168,7 @@ describe("BrawlersScreen", () => {
     useStatsApi({});
     renderScreen();
     const bar = screen.getByRole("group", { name: "거르기" });
-    expect(within(bar).getAllByRole("button").map((b) => b.textContent)).toEqual([
+    expect(within(bar).getAllByRole("combobox").map((b) => b.textContent)).toEqual([
       "티어 구간 트로피 1,000+",
       "역할 전체 역할",
       "패치 11월 11일 패치",
@@ -301,6 +301,31 @@ describe("BrawlersScreen", () => {
     expect(enemyCalls).toHaveLength(1);
   });
 
+  it("펼친 행의 상대 통계가 실패하면 [다시 시도] 로 다시 받는다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({});
+    let calls = 0;
+    server.use(
+      http.get("*/v1/statistics/brawler/enemy/result", () => {
+        calls += 1;
+        if (calls === 1) return new HttpResponse(null, { status: 400 });
+        return HttpResponse.json({
+          content: [BULL, FRANK, BIBI].map((e) => ({ brawler: COLT, enemyBrawler: e, battleCount: 2500, pickRate: 0.01, winRate: 0.4 })),
+        });
+      }),
+    );
+    renderScreen();
+
+    const toggle = screen.getByRole("button", { name: "콜트 더 보기" });
+    await user.click(toggle);
+    const detail = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    await user.click(await within(detail).findByRole("button", { name: "다시 시도" }));
+    await waitFor(() =>
+      expect(within(detail).getAllByRole("link").map((a) => a.textContent)).toEqual(["불", "프랭크", "비비"]),
+    );
+    expect(calls).toBe(2);
+  });
+
   it("펼친 행은 조건을 바꾸면 앞 조건의 상대를 두지 않고 새 조건 값이 올 때까지 받는 중이다", async () => {
     const user = userEvent.setup();
     useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000 } });
@@ -372,7 +397,7 @@ describe("BrawlersScreen", () => {
     expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
     expect(window.location.search).toBe("");
     // 손가락 화면에서 자판이 올라오지 않게 이름 칸이 아니라 첫 셀렉트로 포커스를 옮긴다
-    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveFocus();
   });
 
   it("패치가 없으면 '통계를 준비하고 있어요' 만 두고 표 · 메타 줄이 없다", () => {
@@ -381,7 +406,7 @@ describe("BrawlersScreen", () => {
     expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.queryByText(/최근 업데이트/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /패치/ })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /패치/ })).toBeNull();
   });
 
   it("기본 조건인데 등급 있는 브롤러가 없으면(새 패치 첫날) '통계를 준비하고 있어요' 만 둔다", () => {
@@ -427,7 +452,7 @@ describe("BrawlersScreen", () => {
     useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000 } });
     renderScreen();
     await waitFor(() => expect(rowNames()).toEqual(["비비"]));
-    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveTextContent("트로피 2,000+");
-    expect(screen.getByRole("button", { name: /역할/ })).toHaveTextContent("탱커");
+    expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveTextContent("트로피 2,000+");
+    expect(screen.getByRole("combobox", { name: /역할/ })).toHaveTextContent("탱커");
   });
 });

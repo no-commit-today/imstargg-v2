@@ -41,7 +41,7 @@ export function RecentSummary({ view }: { view: RecentSummaryView }) {
                 {view.tops.map((t) => (
                   <li key={t.id}>
                     <Link className="isg-recent__top" href={t.href} prefetch={false}>
-                      <BrawlerAvatar size={24} name={t.name} rarity={t.rarity} imageUrl={t.portraitUrl} />
+                      <BrawlerAvatar size={24} name={t.name} rarity={t.rarity} imageUrl={t.portraitUrl} decorative />
                       <span>{t.name}</span>
                       <span>{t.winRate}</span>
                       <span>{t.record}</span>

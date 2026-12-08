@@ -123,7 +123,7 @@ const rowNames = () => Array.from(table().querySelectorAll(".isg-table__link")).
 const firstRow = () => table().querySelector<HTMLElement>("tbody tr.isg-table__row")!;
 
 async function chooseTier(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(screen.getByRole("button", { name: /티어 구간/ }));
+  await user.click(screen.getByRole("combobox", { name: /티어 구간/ }));
   await user.click(await screen.findByRole("option", { name: label }));
 }
 
@@ -302,7 +302,7 @@ describe("EventScreen — 결과형", () => {
     await user.click(screen.getByRole("button", { name: "초기화" }));
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그", "빈스"]));
     expect(window.location.search).toBe("");
-    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveFocus();
   });
 
   it("기본 조건인데 등급 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {

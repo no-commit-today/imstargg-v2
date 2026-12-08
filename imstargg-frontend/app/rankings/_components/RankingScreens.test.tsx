@@ -111,7 +111,7 @@ describe("PlayerRankingScreen", () => {
     renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
     await user.click(screen.getByRole("button", { name: "더 보기" }));
 
-    await user.click(screen.getByRole("button", { name: /국가/ }));
+    await user.click(screen.getByRole("combobox", { name: /국가/ }));
     await user.click(screen.getByRole("option", { name: "한국" }));
     expect(window.location.search).toBe("?country=kr");
     const busy = screen.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
@@ -125,7 +125,7 @@ describe("PlayerRankingScreen", () => {
     expect(asked).toEqual(["kr"]);
 
     // 글로벌로 되돌리면 주소에서 뺀다(기본값).
-    await user.click(screen.getByRole("button", { name: /국가/ }));
+    await user.click(screen.getByRole("combobox", { name: /국가/ }));
     await user.click(screen.getByRole("option", { name: "글로벌" }));
     expect(window.location.search).toBe("");
     expect(rowNames(screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" }))[0]).toBe("여우1");
@@ -197,7 +197,7 @@ describe("BrawlerRankingScreen", () => {
     renderWithProviders(<BrawlerRankingScreen brawlers={BRAWLERS} rankings={initial} />);
     const table = screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" });
     expect(rowNames(table)).toHaveLength(5);
-    const selects = within(screen.getByRole("group", { name: "거르기" })).getAllByRole("button");
+    const selects = within(screen.getByRole("group", { name: "거르기" })).getAllByRole("combobox");
     expect(selects.map((b) => b.textContent)).toEqual(["국가 글로벌", "브롤러 쉘리"]);
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toBe(0);
@@ -214,13 +214,13 @@ describe("BrawlerRankingScreen", () => {
       }),
     );
     renderWithProviders(<BrawlerRankingScreen brawlers={BRAWLERS} rankings={initial} />);
-    await user.click(screen.getByRole("button", { name: /브롤러/ }));
+    await user.click(screen.getByRole("combobox", { name: /브롤러/ }));
     await user.click(screen.getByRole("option", { name: "콜트" }));
     expect(window.location.search).toBe("?brawler=16000001");
     await waitFor(() => expect(rowNames(screen.getByRole("table", { name: "글로벌 콜트 트로피 랭킹" }))).toEqual(["콜트장인1", "콜트장인2"]));
     expect(asked).toEqual(["16000001:global"]);
 
-    await user.click(screen.getByRole("button", { name: /브롤러/ }));
+    await user.click(screen.getByRole("combobox", { name: /브롤러/ }));
     await user.click(screen.getByRole("option", { name: "쉘리" }));
     expect(window.location.search).toBe("");
     expect(rowNames(screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" }))).toHaveLength(5);

@@ -109,7 +109,7 @@ const STAT_PATHS = [
 ];
 
 async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string) {
-  await user.click(screen.getByRole("button", { name }));
+  await user.click(screen.getByRole("combobox", { name }));
   await user.click(await screen.findByRole("option", { name: option }));
 }
 
@@ -260,7 +260,7 @@ describe("BrawlerScreen", () => {
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
     expect(within(hero()).queryByText("46.2%")).toBeNull();
     expect(api.calls["/v1/statistics/brawler/result"][0].get("eventId")).toBe("15000007");
-    expect(screen.getByRole("button", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
+    expect(screen.getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
   });
 
   it("티어를 바꾸면 표는 받는 동안 aria-busy 이고, 주소에 tier 가 남고 해시를 지킨다", async () => {
