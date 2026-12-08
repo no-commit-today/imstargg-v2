@@ -45,6 +45,7 @@ import java.time.OffsetDateTime
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 
 class PlayerRenewalServiceTest(
     private val sut: PlayerRenewalService,
@@ -116,6 +117,41 @@ class PlayerRenewalServiceTest(
         verify(exactly = 1) { playerBrawlerStatsCacheStore.evict(tag) }
         assertThat(battlesCommittedAtEvict.get()).isEqualTo(1)
         verify(exactly = 1) { collectionBattleAggregator.asyncAggregate(match { it.size == 1 }) }
+    }
+
+    @Test
+    fun `통계 캐시는 완료 전이보다 먼저 응답 태그로 지운다`() {
+        // given - 요청 태그와 공식 API 응답 태그가 다르다
+        val requestTag = "#RENEWORDERREQ"
+        val responseTag = "#RENEWORDERRES"
+        savePendingRenewal(requestTag)
+
+        every { brawlStarsClient.getPlayerInformation(requestTag) } returns createPlayerResponse(responseTag)
+        every { brawlStarsClient.getPlayerRecentBattles(requestTag) } returns
+            ListResponse(items = listOf(createBattleResponse(responseTag)), paging = null)
+        justRun { collectionBattleAggregator.asyncAggregate(any()) }
+        // 프런트는 갱신이 끝나는 즉시 다시 조회하므로, 캐시를 지우는 순간 갱신은 아직 EXECUTING 이어야 한다
+        val statusAtEvict = AtomicReference<RenewalStatus?>(null)
+        every { playerBrawlerStatsCacheStore.evict(any()) } answers {
+            statusAtEvict.set(
+                Executors.newSingleThreadExecutor().use {
+                    it
+                        .submit(
+                            Callable { renewalRepository.findByBrawlStarsTagAndType(requestTag, RenewalType.PLAYER)!!.status },
+                        ).get()
+                },
+            )
+        }
+
+        // when
+        sut.renew(requestTag)
+
+        // then
+        assertThat(statusAtEvict.get()).isEqualTo(RenewalStatus.EXECUTING)
+        val saved = renewalRepository.findByBrawlStarsTagAndType(requestTag, RenewalType.PLAYER)!!
+        assertThat(saved.status).isEqualTo(RenewalStatus.COMPLETED)
+        verify(exactly = 1) { playerBrawlerStatsCacheStore.evict(responseTag) }
+        verify(exactly = 0) { playerBrawlerStatsCacheStore.evict(requestTag) }
     }
 
     @Test
