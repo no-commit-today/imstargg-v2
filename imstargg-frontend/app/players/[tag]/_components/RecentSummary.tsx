@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrawlerAvatar, GameImage } from "@/ds/components";
-import { percentText } from "../_lib/labels";
+import { percentInt, percentText } from "../_lib/labels";
 import type { RecentSummaryView } from "../_lib/recentBattles";
 
 /**
@@ -8,7 +8,7 @@ import type { RecentSummaryView } from "../_lib/recentBattles";
  * 역할 막대. 유형 칩이 없어(백엔드에 유형 인자가 없다) 머리 줄은 늘 '최근 N전투 · W승 L패' 다(N = 센 전투 수).
  */
 export function RecentSummary({ view }: { view: RecentSummaryView }) {
-  const pct = view.winRate === null ? null : Math.round(view.winRate * 100);
+  const pct = percentInt(view.winRate);
   const record = `${view.wins}승 ${view.losses}패`;
   return (
     <section className="isg-card" aria-label="최근 25전투 요약">

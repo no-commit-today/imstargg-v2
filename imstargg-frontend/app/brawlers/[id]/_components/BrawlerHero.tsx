@@ -23,7 +23,7 @@ const STATE_TEXT: Record<"insufficient" | "preparing" | "error", { icon: LucideI
 
 export type BrawlerHeroProps = {
   name: string;
-  rarity: Rarity;
+  rarity: Rarity | null;
   /** '역할 · 희귀도'. */
   meta: string;
   portraitUrl: string | null;

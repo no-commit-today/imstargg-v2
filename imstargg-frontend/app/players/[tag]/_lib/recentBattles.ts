@@ -1,14 +1,14 @@
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { Brawler } from "@/domains/brawler/model";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Battle } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
 import { battleOutcome, findPlayerInBattle, summarizeBattles, SUMMARY_BATTLE_LIMIT, type BattleOutcome } from "@/domains/battle/summary";
 import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
-import { roleIconUrl } from "@/domains/brawler/labels";
-import { decidedRate, percentText, RARITY, ROLE_ORDER } from "./labels";
+import { decidedRate, percentText, ROLE_ORDER } from "./labels";
 
 /*
  * 최근 25전투 요약 카드(README RecentSummary)와 모드별 승률 카드의 값. 모두 전투 첫 쪽에서 계산한다(데이터 공백 문서 2절).
@@ -20,7 +20,7 @@ export interface TopBrawler {
   name: string;
   href: string;
   portraitUrl: string | null;
-  rarity: Rarity;
+  rarity: Rarity | null;
   battles: number;
   winRate: string;
   record: string;
@@ -95,7 +95,7 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
         name: b.name,
         href: routes.brawler(b.id),
         portraitUrl: b.portraitImageUrl,
-        rarity: RARITY[b.rarity],
+        rarity: brawlerRarityKey(b.rarity),
         battles: t.battles,
         winRate: percentText(decidedRate(t.wins, t.losses)),
         record: `${t.wins}승 ${t.losses}패`,

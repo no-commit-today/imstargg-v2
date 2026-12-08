@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawlerResultStatistics } from "@/domains/statistics/model";
 import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json";
-import { heroMeta, heroMetrics, rarityOf, withPartner, withSubject } from "./heroView";
+import { heroMeta, heroMetrics, withPartner, withSubject } from "./heroView";
 
 const stats = toBrawlerResultStatistics(resultAll as Parameters<typeof toBrawlerResultStatistics>[0]);
 
@@ -33,7 +33,7 @@ describe("heroMetrics", () => {
   });
 });
 
-describe("heroMeta · rarityOf", () => {
+describe("heroMeta", () => {
   const colt: Brawler = {
     id: 16000001,
     name: "콜트",
@@ -44,11 +44,6 @@ describe("heroMeta · rarityOf", () => {
   };
   it("'역할 · 희귀도'", () => {
     expect(heroMeta(colt)).toBe("대미지 딜러 · 희귀");
-  });
-  it("희귀도 → data-rarity", () => {
-    expect(rarityOf("RARE")).toBe("rare");
-    expect(rarityOf("STARTING_BRAWLER")).toBe("starting");
-    expect(rarityOf("ULTRA_LEGENDARY")).toBe("ultra");
   });
 });
 

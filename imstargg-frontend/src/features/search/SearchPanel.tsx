@@ -1,3 +1,4 @@
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { ReactNode } from "react";
 import { Shield, Trophy, User } from "lucide-react";
 import {
@@ -7,12 +8,10 @@ import {
   SearchDropdown,
   SearchDropdownGo,
   TierBadge,
-  type Rarity,
   type SearchDropdownGroup,
   type SearchDropdownItem,
   type SearchDropdownState,
 } from "@/ds/components";
-import type { BrawlerRarity } from "@/domains/brawler/dto";
 import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
@@ -20,9 +19,11 @@ import { rankedRankLabel } from "@/domains/enums/rankedRank";
 import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
 import { formatNumber, formatPercent } from "@/lib/format";
+import { hasFinalConsonant } from "@/lib/korean";
 import { routes } from "@/lib/routes";
 import { isTagQuery, normalizeTag } from "@/lib/tag";
 import type { RecentEntry, RecentKind } from "@/web/recentSearchStorage";
+import { SEARCH_GROUP_LABEL, searchGroupFailedText, type SearchGroupKey } from "./groupText";
 import { recentOf, type RecentInput } from "./recents";
 import type { BrawlerSearchRow, GroupState, SearchView } from "./runSearch";
 
@@ -36,24 +37,9 @@ export interface SearchPanelModel {
   summary?: string;
 }
 
-// BrawlerAvatar README 의 희귀도 대응
-const RARITY: Record<BrawlerRarity, Rarity> = {
-  STARTING_BRAWLER: "starting",
-  RARE: "rare",
-  SUPER_RARE: "super-rare",
-  EPIC: "epic",
-  MYTHIC: "mythic",
-  LEGENDARY: "legendary",
-  ULTRA_LEGENDARY: "ultra",
-};
-
 /** 받침이 있으면 '이', 없으면 '가'(숫자는 읽는 소리, 그 밖의 글자는 '가'). */
 function particleIGa(word: string): "이" | "가" {
-  const last = word.trim().slice(-1);
-  const code = last.charCodeAt(0);
-  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0 ? "이" : "가";
-  if (/[0-9]/.test(last)) return "013678".includes(last) ? "이" : "가"; // 영 일 삼 육 칠 팔
-  return "가";
+  return hasFinalConsonant(word) ? "이" : "가";
 }
 
 const trophies = (n: number) => (
@@ -125,7 +111,7 @@ function brawlerRow({ brawler: b, tier, winRate }: BrawlerSearchRow, query: stri
     title: <Highlight text={b.name} query={query} />,
     sub: ROLE_LABEL_KO[b.role],
     media: (
-      <BrawlerAvatar name={b.name} imageUrl={b.portraitImageUrl} rarity={RARITY[b.rarity]} decorative aria-hidden="true" />
+      <BrawlerAvatar name={b.name} imageUrl={b.portraitImageUrl} rarity={brawlerRarityKey(b.rarity)} decorative aria-hidden="true" />
     ),
     end:
       tier !== null && winRate !== null ? (
@@ -160,12 +146,9 @@ function loadRow(kind: "player" | "club", tag: string): Row {
   };
 }
 
-const LABEL = { players: "플레이어", clubs: "클럽", brawlers: "브롤러", events: "이벤트" } as const;
-const OBJECT = { players: "플레이어를", clubs: "클럽을", brawlers: "브롤러를", events: "이벤트를" } as const;
-type GroupKey = keyof typeof LABEL;
 
 function group<T>(
-  key: GroupKey,
+  key: SearchGroupKey,
   state: GroupState<T>,
   opts: {
     query: string;
@@ -179,17 +162,17 @@ function group<T>(
 ): { group: SearchDropdownGroup; rows: Row[] } | null {
   if (state.status === "hidden") return null;
   if (state.status === "error") {
-    return { group: { key, label: LABEL[key], items: [], empty: `${OBJECT[key]} 불러오지 못했어요` }, rows: [] };
+    return { group: { key, label: SEARCH_GROUP_LABEL[key], items: [], empty: searchGroupFailedText(key) }, rows: [] };
   }
   const rows = state.items.slice(0, opts.limit).map(opts.toRow);
   if (rows.length === 0 && opts.whenEmpty) rows.push(opts.whenEmpty);
   return {
     group: {
       key,
-      label: LABEL[key],
+      label: SEARCH_GROUP_LABEL[key],
       count: opts.count?.(state.items, state.hasMore),
       items: rows,
-      empty: `'${opts.query}'${particleIGa(opts.query)} 들어간 ${LABEL[key]}${particleIGa(LABEL[key])} 없어요`,
+      empty: `'${opts.query}'${particleIGa(opts.query)} 들어간 ${SEARCH_GROUP_LABEL[key]}${particleIGa(SEARCH_GROUP_LABEL[key])} 없어요`,
     },
     rows,
   };
@@ -244,9 +227,9 @@ export function resultsPanel(view: SearchView, limit: number): SearchPanelModel 
  */
 export function loadingPanel(query: string): SearchPanelModel {
   const q = query.trim();
-  const keys: GroupKey[] = isTagQuery(q) ? ["players", "clubs"] : ["players", "clubs", "brawlers", "events"];
+  const keys: SearchGroupKey[] = isTagQuery(q) ? ["players", "clubs"] : ["players", "clubs", "brawlers", "events"];
   return toModel(
-    keys.map((key) => ({ group: { key, label: LABEL[key], items: [] }, rows: [] })),
+    keys.map((key) => ({ group: { key, label: SEARCH_GROUP_LABEL[key], items: [] }, rows: [] })),
     `${q} 검색 결과`,
     "",
   );

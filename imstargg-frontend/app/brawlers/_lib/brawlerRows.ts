@@ -1,4 +1,5 @@
-import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+import type { BrawlerRole } from "@/domains/brawler/dto";
 import { filterBrawlers } from "@/domains/brawler/filters";
 import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
@@ -81,23 +82,12 @@ export function sortBrawlerRows(rows: readonly BrawlerStatRow[], sort: TableSort
   return [...rows].sort(compare);
 }
 
-// BrawlerAvatar README 의 희귀도 대응
-const RARITY: Record<BrawlerRarity, Rarity> = {
-  STARTING_BRAWLER: "starting",
-  RARE: "rare",
-  SUPER_RARE: "super-rare",
-  EPIC: "epic",
-  MYTHIC: "mythic",
-  LEGENDARY: "legendary",
-  ULTRA_LEGENDARY: "ultra",
-};
-
 /** 표 한 줄에 쓰는 값(글자 · 주소 · 그림). 응답에 없는 값(데스크탑 '상대하기 어려운 3명' 묶음)은 두지 않는다. */
 export interface BrawlerRowView {
   id: number;
   href: string;
   name: string;
-  rarity: Rarity;
+  rarity: Rarity | null;
   /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
   roleIconUrl: string;
@@ -114,7 +104,7 @@ export function toRowView(row: BrawlerStatRow): BrawlerRowView {
     id: b.id,
     href: routes.brawler(b.id),
     name: b.name,
-    rarity: RARITY[b.rarity],
+    rarity: brawlerRarityKey(b.rarity),
     roleName: ROLE_LABEL_KO[b.role],
     roleIconUrl: roleIconUrl(b.role),
     portraitUrl: b.portraitImageUrl,

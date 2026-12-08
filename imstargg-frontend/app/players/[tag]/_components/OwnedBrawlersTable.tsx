@@ -1,5 +1,7 @@
 "use client";
 
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+
 import { useRef } from "react";
 import {
   BrawlerAvatar,
@@ -23,7 +25,6 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useRowMove } from "@/web/useRowMove";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
-import { RARITY } from "../_lib/labels";
 import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 
 /** 1024 미만에서 보이는 열: 브롤러 · 전투 · 승률 · 펼침. */
@@ -59,7 +60,7 @@ function Build({ row, size }: { row: OwnedRow; size?: "sm" }) {
       name={name}
       items={buildItems(row.owned)}
       revealItems
-      avatar={<BrawlerAvatar name={name} rarity={RARITY[row.brawler.rarity]} imageUrl={row.brawler.portraitImageUrl} decorative />}
+      avatar={<BrawlerAvatar name={name} rarity={brawlerRarityKey(row.brawler.rarity)} imageUrl={row.brawler.portraitImageUrl} decorative />}
       trigger={
         <ItemSlotsButton label={`${name} 빌드 정보`}>
           <ItemSlots size={size} {...buildSlots(row.owned)} />
@@ -147,7 +148,7 @@ export function OwnedBrawlersTable({ rows, hasStats, sort, onSort, busy, labelle
                 href={routes.brawler(b.id)}
                 name={b.name}
                 prefetch={false}
-                avatar={<BrawlerAvatar name={b.name} rarity={RARITY[b.rarity]} imageUrl={b.portraitImageUrl} decorative />}
+                avatar={<BrawlerAvatar name={b.name} rarity={brawlerRarityKey(b.rarity)} imageUrl={b.portraitImageUrl} decorative />}
                 sub={
                   <>
                     <TableRole name={ROLE_LABEL_KO[b.role]} src={roleIconUrl(b.role)} />

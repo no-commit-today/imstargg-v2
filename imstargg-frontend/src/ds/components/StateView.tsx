@@ -1,15 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 import { Ban, CircleAlert, CircleDashed, Hourglass, Inbox, SearchX, type LucideIcon } from "lucide-react";
+import { hasFinalConsonant } from "@/lib/korean";
 import { GameImage } from "./GameImage";
 
 /** 받침이 있으면 '과', 없으면 '와'(README: ‘엘 프리모’와, ‘팽’과). 한글 · 숫자 밖은 '와'. */
 function particleWa(word: string): "과" | "와" {
-  const last = word.trim().slice(-1);
-  const code = last.charCodeAt(0);
-  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0 ? "과" : "와";
-  if (/[0-9]/.test(last)) return "013678".includes(last) ? "과" : "와"; // 영 일 삼 육 칠 팔
-  return "와";
+  return hasFinalConsonant(word) ? "과" : "와";
 }
 
 type InlineState = {

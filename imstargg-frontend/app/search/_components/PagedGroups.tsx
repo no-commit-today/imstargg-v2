@@ -17,7 +17,7 @@ import {
   playerSearchRow,
   type PlayerSearchRowView,
 } from "../_lib/searchRows";
-import { failedText, type GroupKey } from "./SearchGroups";
+import { searchGroupFailedText, type SearchGroupKey } from "@/features/search/groupText";
 
 const FOOT = "flex justify-center px-16 pt-4 pb-12";
 
@@ -26,7 +26,7 @@ const FOOT = "flex justify-center px-16 pt-4 pb-12";
  * 끝이면 아무것도 없다(보드: 다음 쪽이 있을 때만 버튼). 누른 뒤 단추가 사라지면 포커스를 새로 보인 첫 행 · [다시 시도]로 옮긴다.
  */
 function useMoreFoot(
-  group: GroupKey,
+  group: SearchGroupKey,
   query: { hasNextPage: boolean; isFetchingNextPage: boolean; isFetchNextPageError: boolean; fetchNextPage: () => Promise<unknown> },
   count: number,
 ) {
@@ -53,7 +53,7 @@ function useMoreFoot(
     foot = (
       <div className={`${FOOT} flex-col items-center gap-8`}>
         <p className="caption m-0 text-ink-2" role="status">
-          {failedText(group)}
+          {searchGroupFailedText(group)}
         </p>
         <Button ref={retryRef} variant="secondary" onClick={more}>
           다시 시도

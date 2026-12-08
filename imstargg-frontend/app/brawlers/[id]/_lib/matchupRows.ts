@@ -1,9 +1,9 @@
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { Brawler } from "@/domains/brawler/model";
 import type { EnemyResultStatsItem, PairResultStatsItem, TrioResultStatsItem } from "@/domains/statistics/model";
 import type { Rarity } from "@/ds/components";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { rarityOf } from "./heroView";
 
 /**
  * 상대 · 2인 목록에 남기는 전투 수 하한(데이터 공백 문서 2절 '상대 · 짝 목록의 전투 2,000+ 거르기').
@@ -77,7 +77,7 @@ export function trioMatchups(items: readonly TrioResultStatsItem[]): MatchupRow[
 export interface MatchupMemberView {
   id: number;
   name: string;
-  rarity: Rarity;
+  rarity: Rarity | null;
   portraitUrl: string | null;
 }
 
@@ -98,7 +98,7 @@ export function toMatchupView(row: MatchupRow): MatchupRowView {
     key: row.key,
     href: row.members.length === 1 ? routes.brawler(row.members[0].id) : null,
     name: row.members.map((m) => m.name).join(", "),
-    members: row.members.map((m) => ({ id: m.id, name: m.name, rarity: rarityOf(m.rarity), portraitUrl: m.portraitImageUrl })),
+    members: row.members.map((m) => ({ id: m.id, name: m.name, rarity: brawlerRarityKey(m.rarity), portraitUrl: m.portraitImageUrl })),
     winRate: formatPercent(row.winRate),
     battles: formatNumber(row.battleCount),
   };

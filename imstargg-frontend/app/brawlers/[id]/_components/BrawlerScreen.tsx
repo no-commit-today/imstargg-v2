@@ -1,5 +1,7 @@
 "use client";
 
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+
 import { useId, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -33,7 +35,7 @@ import { formatRelativeTime } from "@/lib/time";
 import { useActiveSection } from "@/web/useActiveSection";
 import { useNow } from "@/web/useNow";
 import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
-import { heroMeta, heroMetrics, rarityOf } from "../_lib/heroView";
+import { heroMeta, heroMetrics } from "../_lib/heroView";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
 import { BrawlerHero, type HeroState } from "./BrawlerHero";
 import { BuildCard } from "./BuildCard";
@@ -145,7 +147,7 @@ export function BrawlerScreen({
   const matchupsTitleId = useId();
 
   const avatar = (
-    <BrawlerAvatar name={brawler.name} rarity={rarityOf(brawler.rarity)} imageUrl={brawler.portraitImageUrl} decorative />
+    <BrawlerAvatar name={brawler.name} rarity={brawlerRarityKey(brawler.rarity)} imageUrl={brawler.portraitImageUrl} decorative />
   );
   const infoButton = info ? (
     <BrawlerInfoTrigger
@@ -179,7 +181,7 @@ export function BrawlerScreen({
         <div className="contents lg:flex lg:flex-col lg:gap-12">
           <BrawlerHero
             name={brawler.name}
-            rarity={rarityOf(brawler.rarity)}
+            rarity={brawlerRarityKey(brawler.rarity)}
             meta={heroMeta(brawler)}
             portraitUrl={brawler.portraitImageUrl}
             infoButton={infoButton}

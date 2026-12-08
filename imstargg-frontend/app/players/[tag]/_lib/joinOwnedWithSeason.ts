@@ -1,11 +1,10 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
 import type { RoleFilterCell, SelectOption, TableSort } from "@/ds/components";
 import { formatPercent } from "@/lib/format";
-import { roleIconUrl } from "@/domains/brawler/labels";
 import { ROLE_ORDER } from "./labels";
 
 /*

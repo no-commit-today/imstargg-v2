@@ -20,28 +20,22 @@ import type { BrawlerSearchRow } from "@/features/search/runSearch";
 import type { BattleEvent } from "@/domains/event/model";
 import type { RecentInput } from "@/features/search/recents";
 import { recentOf } from "@/features/search/recents";
+import { SEARCH_GROUP_LABEL, searchGroupFailedText, type SearchGroupKey } from "@/features/search/groupText";
 import { routes } from "@/lib/routes";
 import { brawlerSearchRow, eventSearchRow } from "../_lib/searchRows";
 
-/** 묶음 이름과 실패 문구의 목적어(드롭다운 SearchPanel 과 같은 문구). */
-export const GROUP_LABEL = { brawlers: "브롤러", events: "이벤트", players: "플레이어", clubs: "클럽" } as const;
-const GROUP_OBJECT = { brawlers: "브롤러를", events: "이벤트를", players: "플레이어를", clubs: "클럽을" } as const;
-export type GroupKey = keyof typeof GROUP_LABEL;
-
-/** 실패 문구(묶음 전체 실패 · 더 보기 실패 모두): '플레이어를 불러오지 못했어요'. */
-export const failedText = (key: GroupKey) => `${GROUP_OBJECT[key]} 불러오지 못했어요`;
 
 /**
  * 묶음 카드(보드 SearchDesktop · SearchMobile): `section.isg-card[aria-labelledby] > header.isg-card__head > h2.isg-card__title`,
  * 표는 같은 제목을 이름으로 쓴다(`aria-labelledby`). 카드 안 몸통 감싸개는 두지 않는다(보드).
  */
-export function GroupCard({ group, children }: { group: GroupKey; children: (titleId: string) => ReactNode }) {
+export function GroupCard({ group, children }: { group: SearchGroupKey; children: (titleId: string) => ReactNode }) {
   const titleId = useId();
   return (
     <section className="isg-card" aria-labelledby={titleId}>
       <header className="isg-card__head">
         <h2 id={titleId} className="isg-card__title">
-          {GROUP_LABEL[group]}
+          {SEARCH_GROUP_LABEL[group]}
         </h2>
       </header>
       {children(titleId)}
@@ -50,11 +44,11 @@ export function GroupCard({ group, children }: { group: GroupKey; children: (tit
 }
 
 /** 서버에서 그 묶음만 실패: 그 카드 안에만 오류 문구 + [다시 시도](쪽을 다시 받는다). DS StateView 오류 줄에 문구만 덮는다. */
-export function GroupError({ group, onRetry }: { group: GroupKey; onRetry: () => void }) {
+export function GroupError({ group, onRetry }: { group: SearchGroupKey; onRetry: () => void }) {
   return (
     <StateView
       kind="season-stats-error"
-      title={failedText(group)}
+      title={searchGroupFailedText(group)}
       actions={
         <Button variant="secondary" onClick={onRetry}>
           다시 시도

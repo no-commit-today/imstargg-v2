@@ -1,4 +1,5 @@
-import type { BrawlerRarity } from "@/domains/brawler/dto";
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+import type { SearchGroupKey } from "@/features/search/groupText";
 import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
@@ -73,22 +74,11 @@ export function clubSearchRow(c: Club): ClubSearchRowView {
   };
 }
 
-// BrawlerAvatar README 의 희귀도 대응(화면마다 둔다, 중복 > 추상화)
-const RARITY: Record<BrawlerRarity, Rarity> = {
-  STARTING_BRAWLER: "starting",
-  RARE: "rare",
-  SUPER_RARE: "super-rare",
-  EPIC: "epic",
-  MYTHIC: "mythic",
-  LEGENDARY: "legendary",
-  ULTRA_LEGENDARY: "ultra",
-};
-
 export interface BrawlerSearchRowView {
   key: string;
   name: string;
   href: string;
-  rarity: Rarity;
+  rarity: Rarity | null;
   portraitUrl: string | null;
   /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
@@ -103,7 +93,7 @@ export function brawlerSearchRow({ brawler: b, tier, winRate }: BrawlerSearchRow
     key: String(b.id),
     name: b.name,
     href: routes.brawler(b.id),
-    rarity: RARITY[b.rarity],
+    rarity: brawlerRarityKey(b.rarity),
     portraitUrl: b.portraitImageUrl,
     roleName: ROLE_LABEL_KO[b.role],
     roleIconUrl: roleIconUrl(b.role),
@@ -148,7 +138,6 @@ export function orderedPlayers(view: SearchView, players: Player[]): Player[] {
   return view.mode === "name" ? exactNameFirst(view.query)(players) : players;
 }
 
-export type SearchGroupKey = "brawlers" | "events" | "players" | "clubs";
 
 function shows(state: GroupState<unknown>, loadable = false): boolean {
   if (state.status === "hidden") return false;

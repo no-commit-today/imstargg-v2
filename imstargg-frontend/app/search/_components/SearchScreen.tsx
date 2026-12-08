@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { StateView } from "@/ds/components";
 import { useRecentSearches } from "@/features/search/recents";
 import type { SearchView } from "@/features/search/runSearch";
-import { visibleGroups, type SearchGroupKey } from "../_lib/searchRows";
+import type { SearchGroupKey } from "@/features/search/groupText";
+import { visibleGroups } from "../_lib/searchRows";
 import { ClubTable, PlayerTable } from "./PagedGroups";
 import { BrawlerTable, EventTable, GroupCard, GroupError, LoadTable } from "./SearchGroups";
 

@@ -3,11 +3,9 @@ import {
   playerSeasonStats,
   statisticsApi,
   type BrawlerResultParams,
-  type EnemyResultParams,
   type ItemOwnershipParams,
-  type PairResultParams,
+  type BrawlerCombinationParams,
   type PlayerSeasonType,
-  type TrioResultParams,
 } from "@/domains/statistics/api";
 import {
   toBrawlerRankStats,
@@ -62,7 +60,7 @@ export const statisticsQueries = {
     });
   },
   pairResult: (brawlerId: number, filter: StatsFilter) => {
-    const params: PairResultParams = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
+    const params: BrawlerCombinationParams = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
     return queryOptions({
       queryKey: queryKeys.statistics.pairResult(params),
       queryFn: ({ signal }) =>
@@ -70,7 +68,7 @@ export const statisticsQueries = {
     });
   },
   trioResult: (brawlerId: number, filter: StatsFilter) => {
-    const params: TrioResultParams = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
+    const params: BrawlerCombinationParams = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
     return queryOptions({
       queryKey: queryKeys.statistics.trioResult(params),
       queryFn: ({ signal }) =>
@@ -78,7 +76,7 @@ export const statisticsQueries = {
     });
   },
   enemyResult: (brawlerId: number, filter: StatsFilter) => {
-    const params: EnemyResultParams = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
+    const params: BrawlerCombinationParams = { brawlerId, tierRange: filter.tier, patchDate: filter.patchDate };
     return queryOptions({
       queryKey: queryKeys.statistics.enemyResult(params),
       queryFn: ({ signal }) =>

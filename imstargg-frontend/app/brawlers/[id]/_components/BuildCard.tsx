@@ -1,5 +1,7 @@
 "use client";
 
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BrawlerAvatar, Button, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
@@ -9,7 +11,6 @@ import { statisticsQueries } from "@/domains/statistics/queries";
 import { DEFAULT_TROPHY_RANGE, parseTrophyRange, type BrawlerTrophyRange } from "@/domains/statistics/ranges";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { GEAR_ROWS_MOBILE, TROPHY_OPTIONS, buildGroups, type BuildRow } from "../_lib/buildRows";
-import { rarityOf } from "../_lib/heroView";
 
 /** 빌드 한 줄(보드의 조립 `l-brow`: 그림 36 · 28px + 이름 + 보유율, 누르는 높이 44px). */
 const ROW =
@@ -59,7 +60,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
         name={brawler.name}
         items={items}
         revealItems
-        avatar={<BrawlerAvatar name={brawler.name} rarity={rarityOf(brawler.rarity)} imageUrl={brawler.portraitImageUrl} decorative />}
+        avatar={<BrawlerAvatar name={brawler.name} rarity={brawlerRarityKey(brawler.rarity)} imageUrl={brawler.portraitImageUrl} decorative />}
         trigger={
           <button type="button" className={`${ROW} cursor-pointer hover:bg-surface-hover`}>
             <RowContent row={row} />

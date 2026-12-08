@@ -25,19 +25,8 @@ export type BrawlerRankParams = {
   patchDate: string;
 };
 
-export type PairResultParams = {
-  brawlerId: number;
-  tierRange: StatsTierRangeDto;
-  patchDate: string;
-};
-
-export type TrioResultParams = {
-  brawlerId: number;
-  tierRange: StatsTierRangeDto;
-  patchDate: string;
-};
-
-export type EnemyResultParams = {
+/** 한 브롤러 기준 조합 통계(2인 · 3인 · 상대)의 쿼리 인자. 세 경로가 같은 계약이다. */
+export type BrawlerCombinationParams = {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
   patchDate: string;
@@ -64,19 +53,19 @@ export const statisticsApi = {
       opts,
     ),
 
-  pairResult: (p: PairResultParams, opts?: FetchOpts) =>
+  pairResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerPairResultStatisticsItemResponse>>(
       `/v1/statistics/brawler/pair/result${buildQuery(p)}`,
       opts,
     ),
 
-  trioResult: (p: TrioResultParams, opts?: FetchOpts) =>
+  trioResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerTrioResultStatisticsItemResponse>>(
       `/v1/statistics/brawler/trio/result${buildQuery(p)}`,
       opts,
     ),
 
-  enemyResult: (p: EnemyResultParams, opts?: FetchOpts) =>
+  enemyResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerEnemyResultStatisticsItemResponse>>(
       `/v1/statistics/brawler/enemy/result${buildQuery(p)}`,
       opts,
