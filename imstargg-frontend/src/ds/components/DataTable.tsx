@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, MouseEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, MouseEventHandler, ReactNode, Ref } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { ChevronDown, ChevronsUpDown, CircleDashed } from "lucide-react";
@@ -107,14 +107,19 @@ export function RowLink({
   label,
   prefetch,
   onClick,
+  linkRef,
 }: {
   href: string;
   label: string;
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(예: 통합 검색 결과를 최근 검색에 더하기). 이동은 링크가 한다. */
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 링크 a(새로 보인 행으로 포커스를 옮길 때). */
+  linkRef?: Ref<HTMLAnchorElement>;
 }) {
-  return <Link className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick} />;
+  return (
+    <Link ref={linkRef} className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick} />
+  );
 }
 
 export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "title"> & {
@@ -132,10 +137,12 @@ export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "t
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(RowLink onClick). td 의 onClick 과 가르려고 이름이 다르다. */
   onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 행 링크 a(RowLink linkRef). */
+  linkRef?: Ref<HTMLAnchorElement>;
 };
 
 /** 이름 칸: `.isg-table__who`(얼굴 · `.isg-table__name` 의 이름 · 작은 줄) 뒤에 행 링크. */
-export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick, ...rest }: NameCellProps) {
+export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick, linkRef, ...rest }: NameCellProps) {
   return (
     <td {...rest}>
       <div className="isg-table__who">
@@ -145,7 +152,7 @@ export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick
           {sub != null && sub !== false ? <span className="isg-table__sub">{sub}</span> : null}
         </div>
       </div>
-      <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} />
+      <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} linkRef={linkRef} />
     </td>
   );
 }

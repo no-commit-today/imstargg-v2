@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   BrawlerAvatar,
@@ -14,6 +14,7 @@ import {
   type TableSort,
 } from "@/ds/components";
 import type { ClubMember } from "@/domains/club/model";
+import { useRevealFocus } from "@/web/useRevealFocus";
 import { useRowMove } from "@/web/useRowMove";
 import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";
 
@@ -39,9 +40,11 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
   const shown = expanded ? rows : rows.slice(0, MEMBERS_FIRST_PAGE);
 
   // [더 보기] 는 누르면 사라진다: 포커스를 새로 보인 첫 행(16번째)으로 옮긴다.
-  useEffect(() => {
-    if (expanded) bodyRef.current?.querySelectorAll<HTMLElement>(".isg-table__link")[MEMBERS_FIRST_PAGE]?.focus();
-  }, [expanded]);
+  const { linkRef, revealFrom } = useRevealFocus();
+  const expand = () => {
+    revealFrom(MEMBERS_FIRST_PAGE);
+    setExpanded(true);
+  };
 
   return (
     <section
@@ -82,6 +85,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
                     <TableRow key={v.key} data-row-key={v.key}>
                       <td className="isg-table__rank isg-col-rank isg-col-desktop">{i + 1}</td>
                       <NameCell
+                        linkRef={linkRef(i)}
                         href={v.href}
                         name={v.name}
                         prefetch={false}
@@ -97,7 +101,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
             </DataTable>
             {!expanded && rows.length > MEMBERS_FIRST_PAGE ? (
               <div className="flex justify-center px-16 pt-4 pb-12">
-                <Button variant="secondary" onClick={() => setExpanded(true)}>
+                <Button variant="secondary" onClick={expand}>
                   더 보기
                 </Button>
               </div>

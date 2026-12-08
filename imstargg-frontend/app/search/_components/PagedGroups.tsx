@@ -18,6 +18,7 @@ import {
   type PlayerSearchRowView,
 } from "../_lib/searchRows";
 import { searchGroupFailedText, type SearchGroupKey } from "@/features/search/groupText";
+import { useRevealFocus } from "@/web/useRevealFocus";
 
 const FOOT = "flex justify-center px-16 pt-4 pb-12";
 
@@ -30,21 +31,21 @@ function useMoreFoot(
   query: { hasNextPage: boolean; isFetchingNextPage: boolean; isFetchNextPageError: boolean; fetchNextPage: () => Promise<unknown> },
   count: number,
 ) {
-  const bodyRef = useRef<HTMLTableSectionElement>(null);
   const retryRef = useRef<HTMLButtonElement>(null);
   const askedAt = useRef<number | null>(null);
+  // 새로 보인 첫 행은 받아 그린 뒤에 포커스를 받는다. 실패하면 [다시 시도] 로.
+  const { linkRef, revealFrom } = useRevealFocus();
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
 
   useEffect(() => {
-    const from = askedAt.current;
-    if (from === null || isFetchingNextPage) return;
+    if (askedAt.current === null || isFetchingNextPage) return;
     askedAt.current = null;
     if (isFetchNextPageError) retryRef.current?.focus();
-    else bodyRef.current?.querySelectorAll<HTMLElement>(".isg-table__link")[from]?.focus();
-  }, [isFetchingNextPage, isFetchNextPageError, count]);
+  }, [isFetchingNextPage, isFetchNextPageError]);
 
   const more = () => {
     askedAt.current = count;
+    revealFrom(count);
     void fetchNextPage();
   };
 
@@ -69,7 +70,7 @@ function useMoreFoot(
       </div>
     );
   }
-  return { bodyRef, foot };
+  return { linkRef, foot };
 }
 
 /** 랭크 그림 + 이름(데스크탑 랭크 칸 20px · 1024 미만 작은 줄 16px). 그림은 이름이 옆에 있어 alt="". */
@@ -102,7 +103,7 @@ export function PlayerTable({ view, titleId, items, hasMore, onPick }: GroupProp
     initialData: { pages: [{ content: items, hasNext: hasMore }], pageParams: [0] },
   });
   const players = useMemo(() => orderedPlayers(view, query.data.pages.flatMap((p) => p.content)), [view, query.data]);
-  const { bodyRef, foot } = useMoreFoot("players", query, players.length);
+  const { linkRef, foot } = useMoreFoot("players", query, players.length);
   const nameQuery = view.mode === "name" ? view.query : "";
   const tagQuery = view.mode === "name" ? "" : (view.tag ?? "");
 
@@ -123,12 +124,13 @@ export function PlayerTable({ view, titleId, items, hasMore, onPick }: GroupProp
             </th>
           </tr>
         </thead>
-        <tbody ref={bodyRef}>
-          {players.map((p) => {
+        <tbody>
+          {players.map((p, i) => {
             const v = playerSearchRow(p);
             return (
               <TableRow key={v.key}>
                 <NameCell
+                  linkRef={linkRef(i)}
                   href={v.href}
                   name={v.name}
                   prefetch={false}
@@ -178,7 +180,7 @@ export function ClubTable({ view, titleId, items, hasMore, onPick }: GroupProps<
     initialData: { pages: [{ content: items, hasNext: hasMore }], pageParams: [0] },
   });
   const clubs = useMemo(() => query.data.pages.flatMap((p) => p.content), [query.data]);
-  const { bodyRef, foot } = useMoreFoot("clubs", query, clubs.length);
+  const { linkRef, foot } = useMoreFoot("clubs", query, clubs.length);
   const nameQuery = view.mode === "name" ? view.query : "";
   const tagQuery = view.mode === "name" ? "" : (view.tag ?? "");
 
@@ -193,12 +195,13 @@ export function ClubTable({ view, titleId, items, hasMore, onPick }: GroupProps<
             </th>
           </tr>
         </thead>
-        <tbody ref={bodyRef}>
-          {clubs.map((c) => {
+        <tbody>
+          {clubs.map((c, i) => {
             const v = clubSearchRow(c);
             return (
               <TableRow key={v.key}>
                 <NameCell
+                  linkRef={linkRef(i)}
                   href={v.href}
                   name={v.name}
                   prefetch={false}

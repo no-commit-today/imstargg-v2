@@ -49,18 +49,18 @@ export function StatsFilterRow({
   patches,
   meta,
   renderedAt,
-  rowRef,
+  tierRef,
 }: {
   filter: StatsFilter;
   onChange: (change: StatsFilterChange) => void;
   patches: StatsPatch[];
   meta: StatsMeta | null;
   renderedAt: number;
-  rowRef: RefObject<HTMLDivElement | null>;
+  tierRef: RefObject<HTMLButtonElement | null>;
 }) {
   return (
-    <div ref={rowRef} className="flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-12">
-      <StatsFilterBar filter={filter} onChange={onChange} patches={patches} />
+    <div className="flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-12">
+      <StatsFilterBar filter={filter} onChange={onChange} patches={patches} tierRef={tierRef} />
       {meta && (meta.battles !== null || meta.lastBattleAt !== null) ? <MetaLine meta={meta} renderedAt={renderedAt} /> : null}
     </div>
   );

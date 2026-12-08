@@ -46,7 +46,7 @@ export interface ResultStatsProps {
 export function ResultStats({ eventId, patches, event, overall, renderedAt }: ResultStatsProps) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const [sort, setSort] = useState<TableSort<ResultSortKey>>(DEFAULT_RESULT_SORT);
-  const rowRef = useRef<HTMLDivElement>(null);
+  const tierRef = useRef<HTMLButtonElement>(null);
 
   const patchDate = filter.patchDate;
   const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
@@ -81,7 +81,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   const reset = () => {
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
     // 누른 버튼이 사라지면 포커스가 문서 처음으로 빠진다: 첫 셀렉트(티어 구간)로 옮긴다.
-    rowRef.current?.querySelector<HTMLElement>(".isg-select")?.focus();
+    tierRef.current?.focus();
   };
   const retry = () => {
     if (eventQuery.isError) void eventQuery.refetch();
@@ -147,7 +147,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
 
   return (
     <>
-      <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
+      <StatsFilterRow tierRef={tierRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
       <StatsTitle />
       {body}
     </>

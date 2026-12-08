@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { FilterBar, Select, type SelectOption } from "@/ds/components";
 import {
   BRAWLER_TROPHY_RANGES,
@@ -30,16 +30,19 @@ export type StatsFilterBarProps = {
   roleSlot?: ReactNode;
   /** 역할 뒤 · 패치 앞 자리: 이벤트 셀렉트 등. */
   eventSlot?: ReactNode;
+  /** 첫 셀렉트(티어 구간)의 트리거: 상태 화면의 [초기화] 가 사라질 때 포커스를 여기로 옮긴다. */
+  tierRef?: Ref<HTMLButtonElement>;
 };
 
 /**
  * 통계 필터 한 줄(README FilterBar · Select): 티어 구간 → (역할 · 이벤트) → 패치 → (트로피 구간) 순서의 셀렉트.
  * 고르면 바로 반영한다. 패치 목록이 비어 있으면 패치 셀렉트를 그리지 않는다.
  */
-export function StatsFilterBar({ filter, onChange, patches, trophy, roleSlot, eventSlot }: StatsFilterBarProps) {
+export function StatsFilterBar({ filter, onChange, patches, trophy, roleSlot, eventSlot, tierRef }: StatsFilterBarProps) {
   return (
     <FilterBar>
       <Select
+        ref={tierRef}
         label="티어 구간"
         value={filter.tierRange}
         options={TIER_OPTIONS}

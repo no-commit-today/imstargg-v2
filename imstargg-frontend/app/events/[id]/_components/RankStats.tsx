@@ -34,7 +34,7 @@ export interface RankStatsProps {
 export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const [sort, setSort] = useState<TableSort<RankSortKey>>(DEFAULT_RANK_SORT);
-  const rowRef = useRef<HTMLDivElement>(null);
+  const tierRef = useRef<HTMLButtonElement>(null);
 
   const patchDate = filter.patchDate;
   const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
@@ -52,7 +52,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
 
   const reset = () => {
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
-    rowRef.current?.querySelector<HTMLElement>(".isg-select")?.focus();
+    tierRef.current?.focus();
   };
 
   if (patchDate === null) {
@@ -114,7 +114,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
 
   return (
     <>
-      <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
+      <StatsFilterRow tierRef={tierRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
       <StatsTitle />
       {body}
     </>

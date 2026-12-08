@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { Popover } from "radix-ui";
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
@@ -17,6 +17,8 @@ export type SelectProps<V extends string = string> = {
   /** 자리 클래스. 틀(`isg-select-wrap`)에 더한다. */
   className?: string;
   disabled?: boolean;
+  /** 트리거 button(상태 화면의 버튼이 사라질 때 포커스를 옮길 자리). */
+  ref?: Ref<HTMLButtonElement>;
 };
 
 /** 목록 최소 폭(README: 트리거 폭과 200px 중 큰 쪽). */
@@ -55,11 +57,20 @@ export function Select<V extends string = string>({
   onValueChange,
   className,
   disabled,
+  ref,
 }: SelectProps<V>) {
   const baseId = useId();
   const listId = `${baseId}-list`;
   const optionId = (i: number) => `${baseId}-opt-${i}`;
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const setTrigger = useCallback(
+    (el: HTMLButtonElement | null) => {
+      triggerRef.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
   const [list, setList] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -151,7 +162,7 @@ export function Select<V extends string = string>({
       <div className={clsx("isg-select-wrap", className)} data-align={open && alignEnd ? "end" : undefined}>
         <Popover.Trigger asChild>
           <button
-            ref={triggerRef}
+            ref={setTrigger}
             className="isg-select"
             type="button"
             role="combobox"

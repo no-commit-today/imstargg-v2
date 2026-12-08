@@ -102,6 +102,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
 
   // 상태 화면의 버튼은 누르면 사라진다: 포커스가 문서 처음으로 빠지지 않게 필터 묶음 안으로 옮긴다.
   const nameRef = useRef<HTMLInputElement>(null);
+  const tierRef = useRef<HTMLButtonElement>(null);
   const clearName = () => {
     setList({ q: null });
     nameRef.current?.focus();
@@ -110,7 +111,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
     setList({ role: null });
     // 손가락 화면에서 자판이 올라오지 않게 이름 칸이 아니라 첫 셀렉트(티어 구간)로.
-    nameRef.current?.closest(".isg-filters")?.querySelector<HTMLElement>(".isg-select")?.focus();
+    tierRef.current?.focus();
   };
 
   let body: ReactNode;
@@ -178,6 +179,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
       </div>
       <Filters className="max-lg:-order-1">
         <StatsFilterBar
+          tierRef={tierRef}
           filter={filter}
           onChange={setFilter}
           patches={patches}
