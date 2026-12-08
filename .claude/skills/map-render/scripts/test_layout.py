@@ -77,6 +77,13 @@ class LayoutTest(unittest.TestCase):
                 layout = self.event(self.fixture(["1g2"], [mode], metadata))
                 self.assertEqual(layout["objects"], [{"x": 1, "y": 0, "code": "g", "kind": "marker", "markerId": 7}])
                 self.assertEqual(layout["issues"], [])
+        for mode in ("Cooking", "CoopCooking"):  # their '8' is the marker: the id picks the wok
+            with self.subTest(mode):
+                layout = self.event(self.fixture(["18g"], [mode], metadata))
+                self.assertEqual(layout["objects"], [{"x": 1, "y": 0, "code": "8", "kind": "marker", "markerId": 7}])
+                self.assertEqual(layout["issues"], [])
+        layout = self.event(self.fixture(["1g8"], ["Cooking"], metadata))
+        self.assertEqual([(i["kind"], i["x"], i["y"]) for i in layout["issues"]], [("unknown-metadata", 1, 0)])
         # elsewhere a 'g' is the scene rules' business and its id is metadata nobody reviewed
         layout = self.event(self.fixture(["1g2"], ["Extraction"], metadata))
         self.assertEqual(layout["objects"], [])

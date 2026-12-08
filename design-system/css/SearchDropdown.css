@@ -1,0 +1,52 @@
+.isg-searchdrop { width: 100%; max-width: 480px; max-height: 70vh; overflow-y: auto; padding: var(--space-6) 0; }
+.isg-searchdrop__group + .isg-searchdrop__group { border-top: 1px solid var(--line); margin-top: var(--space-6); padding-top: var(--space-6); }
+.isg-searchdrop__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--space-4) 0 var(--space-16);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.isg-searchdrop__title-h { margin: 0; font: inherit; }
+.isg-searchdrop__count { margin-left: var(--space-4); font-weight: 400; color: var(--ink-3); }
+.isg-searchdrop__list { margin: 0; padding: 0; list-style: none; }
+.isg-searchdrop__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+  padding: var(--space-6) var(--space-16);
+  color: var(--ink);
+  text-decoration: none;
+}
+.isg-searchdrop__row[data-active] { background: var(--surface-hover); }
+@media (hover: hover) { .isg-searchdrop__row:hover { background: var(--surface-hover); } }
+.isg-searchdrop__row:active { background: var(--surface-hover); }
+/* 입력에 포커스가 남은 채 화살표로 고른 줄: Enter 가 열 대상 */
+.isg-searchdrop__row[data-active] { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.isg-searchdrop__row:focus-visible { outline-offset: -2px; }
+.isg-searchdrop__main { display: grid; flex: 1 1 auto; min-width: 0; }
+.isg-searchdrop__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 검색어 일치: 일치 글자만 ink · 굵게, 나머지 이름 글자는 ink-2(노란 바탕 없음). 검색 화면의 표 이름(DataTable)에도 같다.
+   표 이름은 이미 굵어 굵기만으로는 일치 부분이 보이지 않는다(외부 검토 2026-12-06) */
+:is(.isg-searchdrop__title, .isg-table__title):has(> mark) { color: var(--ink-2); }
+:is(.isg-searchdrop__title, .isg-table__title) > mark { background: none; color: var(--ink); font-weight: 700; }
+/* 아래 줄(태그 · 랭크 · 멤버 수)이 맞을 때(#태그 검색의 클럽 행): 일치 글자만 ink · 굵게, 나머지는 ink-3 그대로.
+   표의 mark 는 .isg-table__sub-text 안에 있어 자손 선택자다 */
+:is(.isg-searchdrop__sub, .isg-table__sub) mark { background: none; color: var(--ink); font-weight: 700; }
+.isg-searchdrop__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
+.isg-searchdrop__end { display: flex; flex: none; align-items: center; gap: var(--space-8); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-searchdrop__end .isg-icon { width: 16px; height: 16px; color: var(--ink-3); }
+.isg-searchdrop__go { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--ink); }
+/* 최근 검색 줄: 링크 옆에 그 줄만 지우는 아이콘 버튼 */
+.isg-searchdrop__item { display: flex; align-items: center; }
+.isg-searchdrop__item > .isg-searchdrop__row { flex: 1 1 auto; min-width: 0; }
+.isg-searchdrop__remove { flex: none; margin-right: var(--space-4); }
+/* 1024 미만 검색 화면: 헤더 아래 전체 폭에 깔리는 목록. isg-float 를 쓰지 않는다 */
+.isg-searchdrop--page { max-width: none; max-height: none; overflow: visible; background: var(--surface); }
+.isg-searchdrop__empty { margin: 0; padding: var(--space-8) var(--space-16) var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }

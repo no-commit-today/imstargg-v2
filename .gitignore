@@ -30,3 +30,7 @@ CLAUDE.local.md
 .gstack/
 .mcp.json
 .assets
+
+# 디자인 시스템 견본 그림(서비스 CDN 에서 받는다: design-system/tools/fetch_samples.py)
+design-system/project/assets/Samples/*
+!design-system/project/assets/Samples/README.md

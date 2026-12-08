@@ -8,6 +8,6 @@
   "enabledPlugins": {
     "superdomain@superkit": true,
     "superglossary@superkit": true,
-    "pstack@superkit": true
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true
   }
 }

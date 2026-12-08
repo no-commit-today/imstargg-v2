@@ -1,0 +1,754 @@
+{
+ "content": [
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 1,
+   "player": {
+    "tag": "#GYQP0JQQ",
+    "name": "별빛여우11",
+    "nameColor": null,
+    "iconId": 28000005,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000005.webp",
+    "clubName": "하늘 모임 1"
+   },
+   "trophies": 2400,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 2,
+   "player": {
+    "tag": "#LJR9C289",
+    "name": "빠른여우14",
+    "nameColor": null,
+    "iconId": 28000008,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000008.webp",
+    "clubName": "노을 모임 4"
+   },
+   "trophies": 2391,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 3,
+   "player": {
+    "tag": "#U9L00C2L0",
+    "name": "느린여우17",
+    "nameColor": "#ff9f43",
+    "iconId": 28000011,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000011.webp",
+    "clubName": "하늘 연구소 7"
+   },
+   "trophies": 2382,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 4,
+   "player": {
+    "tag": "#GP0Y0GCPG",
+    "name": "하얀여우20",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000014,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000014.webp",
+    "clubName": "노을 연구소 10"
+   },
+   "trophies": 2373,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 5,
+   "player": {
+    "tag": "#GUJCJYGQV",
+    "name": "별빛토끼23",
+    "nameColor": "#54a0ff",
+    "iconId": 28000017,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000017.webp",
+    "clubName": "하늘 탐험대 13"
+   },
+   "trophies": 2364,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 6,
+   "player": {
+    "tag": "#C008P2L2J",
+    "name": "빠른토끼26",
+    "nameColor": null,
+    "iconId": 28000020,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000020.webp",
+    "clubName": "노을 탐험대 16"
+   },
+   "trophies": 2355,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 7,
+   "player": {
+    "tag": "#CYULG9VJ",
+    "name": "느린토끼29",
+    "nameColor": null,
+    "iconId": 28000023,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000023.webp",
+    "clubName": "하늘 클럽 19"
+   },
+   "trophies": 2346,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 8,
+   "player": {
+    "tag": "#YG0GPYUVC",
+    "name": "하얀토끼32",
+    "nameColor": "#ff9f43",
+    "iconId": 28000026,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000026.webp",
+    "clubName": "노을 클럽 22"
+   },
+   "trophies": 2337,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 9,
+   "player": {
+    "tag": "#9Q89R0RJ",
+    "name": "별빛고래35",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000029,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000029.webp",
+    "clubName": "하늘 동호회 25"
+   },
+   "trophies": 2328,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 10,
+   "player": {
+    "tag": "#9PYQVQ2U8",
+    "name": "빠른고래38",
+    "nameColor": "#54a0ff",
+    "iconId": 28000032,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000032.webp",
+    "clubName": "노을 동호회 28"
+   },
+   "trophies": 2319,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 11,
+   "player": {
+    "tag": "#CGY9G800",
+    "name": "느린고래41",
+    "nameColor": null,
+    "iconId": 28000035,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000035.webp",
+    "clubName": "하늘 모임 1"
+   },
+   "trophies": 2310,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 12,
+   "player": {
+    "tag": "#08CYQV0C2",
+    "name": "하얀고래44",
+    "nameColor": null,
+    "iconId": 28000038,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000038.webp",
+    "clubName": "노을 모임 4"
+   },
+   "trophies": 2301,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 13,
+   "player": {
+    "tag": "#JPGL8YUYV",
+    "name": "별빛다람쥐47",
+    "nameColor": "#ff9f43",
+    "iconId": 28000001,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000001.webp",
+    "clubName": "하늘 연구소 7"
+   },
+   "trophies": 2292,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 14,
+   "player": {
+    "tag": "#UVRL92VL",
+    "name": "빠른다람쥐50",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000004,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000004.webp",
+    "clubName": "노을 연구소 10"
+   },
+   "trophies": 2283,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 15,
+   "player": {
+    "tag": "#GJ08VQ8Q",
+    "name": "느린다람쥐53",
+    "nameColor": "#54a0ff",
+    "iconId": 28000007,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000007.webp",
+    "clubName": "하늘 탐험대 13"
+   },
+   "trophies": 2274,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 16,
+   "player": {
+    "tag": "#Q8UJQLQU",
+    "name": "하얀다람쥐56",
+    "nameColor": null,
+    "iconId": 28000010,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000010.webp",
+    "clubName": "노을 탐험대 16"
+   },
+   "trophies": 2265,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 17,
+   "player": {
+    "tag": "#VPVCCJVV",
+    "name": "별빛부엉이59",
+    "nameColor": null,
+    "iconId": 28000013,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000013.webp",
+    "clubName": "하늘 클럽 19"
+   },
+   "trophies": 2256,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 18,
+   "player": {
+    "tag": "#Y92UUC2L8",
+    "name": "빠른부엉이62",
+    "nameColor": "#ff9f43",
+    "iconId": 28000016,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000016.webp",
+    "clubName": "노을 클럽 22"
+   },
+   "trophies": 2247,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 19,
+   "player": {
+    "tag": "#LQPCPY2PV",
+    "name": "느린부엉이65",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000019,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000019.webp",
+    "clubName": "하늘 동호회 25"
+   },
+   "trophies": 2238,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 20,
+   "player": {
+    "tag": "#90UG8YQY",
+    "name": "하얀부엉이68",
+    "nameColor": "#54a0ff",
+    "iconId": 28000022,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000022.webp",
+    "clubName": "노을 동호회 28"
+   },
+   "trophies": 2229,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 21,
+   "player": {
+    "tag": "#PP02YGVC",
+    "name": "별빛펭귄71",
+    "nameColor": null,
+    "iconId": 28000025,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000025.webp",
+    "clubName": "하늘 모임 1"
+   },
+   "trophies": 2220,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 22,
+   "player": {
+    "tag": "#8RJQVQQ29",
+    "name": "빠른펭귄74",
+    "nameColor": null,
+    "iconId": 28000028,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000028.webp",
+    "clubName": "노을 모임 4"
+   },
+   "trophies": 2211,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 23,
+   "player": {
+    "tag": "#9RVL9RPYV",
+    "name": "느린펭귄77",
+    "nameColor": "#ff9f43",
+    "iconId": 28000031,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000031.webp",
+    "clubName": "하늘 연구소 7"
+   },
+   "trophies": 2202,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 24,
+   "player": {
+    "tag": "#UGLL8LPLY",
+    "name": "하얀펭귄80",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000034,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000034.webp",
+    "clubName": "노을 연구소 10"
+   },
+   "trophies": 2193,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 25,
+   "player": {
+    "tag": "#2V2J02J0Y",
+    "name": "작은여우13",
+    "nameColor": "#54a0ff",
+    "iconId": 28000007,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000007.webp",
+    "clubName": "초원 모임 3"
+   },
+   "trophies": 2184,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 26,
+   "player": {
+    "tag": "#J0Y00CP0",
+    "name": "용감한여우16",
+    "nameColor": null,
+    "iconId": 28000010,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000010.webp",
+    "clubName": "구름 모임 6"
+   },
+   "trophies": 2175,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 27,
+   "player": {
+    "tag": "#YCRQJ99JR",
+    "name": "깊은여우19",
+    "nameColor": null,
+    "iconId": 28000013,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000013.webp",
+    "clubName": "초원 연구소 9"
+   },
+   "trophies": 2166,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 28,
+   "player": {
+    "tag": "#2U0PPYU98",
+    "name": "먼여우22",
+    "nameColor": "#ff9f43",
+    "iconId": 28000016,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000016.webp",
+    "clubName": "구름 연구소 12"
+   },
+   "trophies": 2157,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 29,
+   "player": {
+    "tag": "#Q0CL0J9CG",
+    "name": "작은토끼25",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000019,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000019.webp",
+    "clubName": "초원 탐험대 15"
+   },
+   "trophies": 2148,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 30,
+   "player": {
+    "tag": "#YUQJR2LC",
+    "name": "용감한토끼28",
+    "nameColor": "#54a0ff",
+    "iconId": 28000022,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000022.webp",
+    "clubName": "구름 탐험대 18"
+   },
+   "trophies": 2139,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 31,
+   "player": {
+    "tag": "#2Y8PQPR8R",
+    "name": "깊은토끼31",
+    "nameColor": null,
+    "iconId": 28000025,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000025.webp",
+    "clubName": "초원 클럽 21"
+   },
+   "trophies": 2130,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 32,
+   "player": {
+    "tag": "#L0J8YJP2U",
+    "name": "먼토끼34",
+    "nameColor": null,
+    "iconId": 28000028,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000028.webp",
+    "clubName": "구름 클럽 24"
+   },
+   "trophies": 2121,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 33,
+   "player": {
+    "tag": "#VGCGVY9P",
+    "name": "작은고래37",
+    "nameColor": "#ff9f43",
+    "iconId": 28000031,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000031.webp",
+    "clubName": "초원 동호회 27"
+   },
+   "trophies": 2112,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 34,
+   "player": {
+    "tag": "#CCYR882GP",
+    "name": "용감한고래40",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000034,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000034.webp",
+    "clubName": "구름 동호회 30"
+   },
+   "trophies": 2103,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 35,
+   "player": {
+    "tag": "#9CR0GVJ2",
+    "name": "깊은고래43",
+    "nameColor": "#54a0ff",
+    "iconId": 28000037,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000037.webp",
+    "clubName": "초원 모임 3"
+   },
+   "trophies": 2094,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 36,
+   "player": {
+    "tag": "#C8GVP99C",
+    "name": "먼고래46",
+    "nameColor": null,
+    "iconId": 28000000,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000000.webp",
+    "clubName": "구름 모임 6"
+   },
+   "trophies": 2085,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 37,
+   "player": {
+    "tag": "#20JY82YQ",
+    "name": "작은다람쥐49",
+    "nameColor": null,
+    "iconId": 28000003,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000003.webp",
+    "clubName": "초원 연구소 9"
+   },
+   "trophies": 2076,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 38,
+   "player": {
+    "tag": "#9UQY8PGJ",
+    "name": "용감한다람쥐52",
+    "nameColor": "#ff9f43",
+    "iconId": 28000006,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000006.webp",
+    "clubName": "구름 연구소 12"
+   },
+   "trophies": 2067,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 39,
+   "player": {
+    "tag": "#88LRCJ02",
+    "name": "깊은다람쥐55",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000009,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000009.webp",
+    "clubName": "초원 탐험대 15"
+   },
+   "trophies": 2058,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 40,
+   "player": {
+    "tag": "#YGJQVPY9",
+    "name": "먼다람쥐58",
+    "nameColor": "#54a0ff",
+    "iconId": 28000012,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000012.webp",
+    "clubName": "구름 탐험대 18"
+   },
+   "trophies": 2049,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 41,
+   "player": {
+    "tag": "#99PV9R9G",
+    "name": "작은부엉이61",
+    "nameColor": null,
+    "iconId": 28000015,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000015.webp",
+    "clubName": "초원 클럽 21"
+   },
+   "trophies": 2040,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 42,
+   "player": {
+    "tag": "#0G29JJUY",
+    "name": "용감한부엉이64",
+    "nameColor": null,
+    "iconId": 28000018,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000018.webp",
+    "clubName": "구름 클럽 24"
+   },
+   "trophies": 2031,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 43,
+   "player": {
+    "tag": "#920QV02JU",
+    "name": "깊은부엉이67",
+    "nameColor": "#ff9f43",
+    "iconId": 28000021,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000021.webp",
+    "clubName": "초원 동호회 27"
+   },
+   "trophies": 2022,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 44,
+   "player": {
+    "tag": "#8U0P0GQ02",
+    "name": "먼부엉이70",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000024,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000024.webp",
+    "clubName": "구름 동호회 30"
+   },
+   "trophies": 2013,
+   "rankChange": 1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 45,
+   "player": {
+    "tag": "#9UPU8U2J",
+    "name": "작은펭귄73",
+    "nameColor": "#54a0ff",
+    "iconId": 28000027,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000027.webp",
+    "clubName": "초원 모임 3"
+   },
+   "trophies": 2004,
+   "rankChange": 2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 46,
+   "player": {
+    "tag": "#9J2GQCJRY",
+    "name": "용감한펭귄76",
+    "nameColor": null,
+    "iconId": 28000030,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000030.webp",
+    "clubName": "구름 모임 6"
+   },
+   "trophies": 1995,
+   "rankChange": -2
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 47,
+   "player": {
+    "tag": "#CVUP8C9R",
+    "name": "깊은펭귄79",
+    "nameColor": null,
+    "iconId": 28000033,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000033.webp",
+    "clubName": "초원 연구소 9"
+   },
+   "trophies": 1986,
+   "rankChange": -1
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 48,
+   "player": {
+    "tag": "#29JQGUVQ",
+    "name": "푸른여우12",
+    "nameColor": "#ff9f43",
+    "iconId": 28000006,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000006.webp",
+    "clubName": "바다 모임 2"
+   },
+   "trophies": 1977,
+   "rankChange": 0
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 49,
+   "player": {
+    "tag": "#2YQ9PUQUU",
+    "name": "조용한여우15",
+    "nameColor": "#1dd1a1",
+    "iconId": 28000009,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000009.webp",
+    "clubName": "새벽 모임 5"
+   },
+   "trophies": 1968,
+   "rankChange": null
+  },
+  {
+   "country": "global",
+   "brawlerId": 16000001,
+   "rank": 50,
+   "player": {
+    "tag": "#RCRQJYPR",
+    "name": "밝은여우18",
+    "nameColor": "#54a0ff",
+    "iconId": 28000012,
+    "iconImageUrl": "https://cdn.imstargg.com/player/icon/28000012.webp",
+    "clubName": "바다 연구소 8"
+   },
+   "trophies": 1959,
+   "rankChange": 2
+  }
+ ]
+}

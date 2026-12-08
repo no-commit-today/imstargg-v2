@@ -1,0 +1,80 @@
+package com.imstargg.architecture
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+class CrossDomainRulesTest {
+    @Test
+    fun `예제의 위반은 정확히 열두 건이다`() {
+        val apps = readApps(BASE_PACKAGE)
+        assertThat(apps.modules.keys).containsExactlyInAnyOrder("api", "worker", "batch")
+        assertThat(apps.skipped).containsExactly("admin")
+
+        assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_EXAMPLE_VIOLATIONS)
+    }
+
+    @Test
+    fun `허용된 참조는 위반이 아니다`() {
+        val sourceFileNames = violations.map { it.source.substringAfterLast('/') }
+
+        assertThat(sourceFileNames).doesNotContainAnyElementsOf(
+            listOf(
+                "ExBrawlerReader.kt",
+                "ExStatisticsComposer.kt",
+                "ExStatisticsController.kt",
+                "ExStatisticsResponse.kt",
+                "ExRenewalExecutor.kt",
+                "ExBrawlerService.kt",
+            ),
+        )
+    }
+
+    @Test
+    fun `방향이 없으면 Konsist 규칙은 걸리지 않는다`() {
+        // brawlstars → statistics 는 관계 표에 없다. 이 방향은 Modulith 의 DIRECTION 하나로만 적는다.
+        // 대상 이름이 Modulith 와 갈리는 import(중첩 타입, companion 멤버, 최상위 함수)도 넣었다.
+        val noDirection =
+            listOf(
+                "api.brawlstars.implement" to "api.statistics.application.ExStatisticsService",
+                "api.brawlstars.implement" to "api.statistics.application.ExStatisticsService.Command",
+                "api.brawlstars.implement" to "api.statistics.application.ExStatisticsService.Companion.create",
+                "api.brawlstars.implement" to "api.statistics.application.statisticsOf",
+                "api.brawlstars.controller" to "api.statistics.application.ExStatisticsService",
+                "api.brawlstars.controller" to "api.statistics.controller.response.ExStatisticsResponse",
+                "api.brawlstars.application" to "api.statistics.controller.response.ExStatisticsResponse",
+                "api.brawlstars.application" to "api.statistics.controller.response.toResponse",
+            )
+
+        noDirection.forEach { (sourcePackage, importName) ->
+            assertThat(rules(sourcePackage, importName)).describedAs("$sourcePackage → $importName").isEmpty()
+        }
+    }
+
+    @Test
+    fun `방향이 있으면 Konsist 규칙을 본다`() {
+        assertThat(rules("api.operation.implement", "api.brawlstars.application.ExBrawlerService"))
+            .containsExactly(CrossDomainRule.SERVICE_SYNC_CALL)
+        assertThat(rules("api.operation.controller", "api.brawlstars.application.ExBrawlerService"))
+            .containsExactly(CrossDomainRule.SERVICE_SYNC_CALL, CrossDomainRule.SERVICE_CALLER)
+        assertThat(rules("api.renewal.controller", "api.brawlstars.application.ExBrawlerService"))
+            .containsExactly(CrossDomainRule.SERVICE_CALLER)
+        assertThat(rules("api.renewal.application", "api.statistics.controller.response.ExStatisticsResponse"))
+            .containsExactly(CrossDomainRule.RESPONSE_USER)
+        assertThat(rules("api.renewal.application", "api.statistics.controller.response.toResponse"))
+            .containsExactly(CrossDomainRule.RESPONSE_USER)
+        assertThat(rules("api.statistics.controller.query", "api.brawlstars.application.ExBrawlerService")).isEmpty()
+    }
+
+    companion object {
+        private const val BASE_PACKAGE = EXAMPLE_BASE_PACKAGE
+
+        private fun rules(
+            sourcePackage: String,
+            importName: String,
+        ) = importRules(BASE_PACKAGE, "$BASE_PACKAGE.$sourcePackage", "$BASE_PACKAGE.$importName")
+
+        private val violations by lazy {
+            crossDomainViolations(BASE_PACKAGE, listOf("/architecture-test/src/main/kotlin/"))
+        }
+    }
+}

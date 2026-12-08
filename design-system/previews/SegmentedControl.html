@@ -1,0 +1,24 @@
+<!-- @dsCard group="기초" height=150 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SegmentedControl</title>
+<style>
+  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">유형</p>
+    <div class="isg-seg" role="radiogroup" aria-label="전투 유형">
+      <button class="isg-seg__opt" type="button" role="radio" aria-checked="true">트로피전</button>
+      <button class="isg-seg__opt" type="button" role="radio" aria-checked="false">경쟁전</button>
+    </div>
+  </section>
+</div>
+</body>
+</html>

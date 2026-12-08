@@ -443,7 +443,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절에 행 없음. objects 조사: 8개 맵에 c=0/1 이 1,869칸씩, 뜻·표시 여부 모름",
+      "basis": "3절에 행 없음. objects 조사: 8개 맵에 c=0/1 이 1,869칸씩, 뜻·표시 여부 모름. SuperHockey 는 골 앞 7×4 칸에 c=0/1(2026-12-03 Born Slippy)",
       "resolveBy": "PaintBall 화면 1장",
       "names": [],
       "alternative": null
@@ -477,8 +477,8 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "TeamSize 숫자만 neutral 고리",
-      "basis": "3절 쇼다운 스폰 H 는 솔로·듀오 화면뿐이고 모드마다 고리 문자가 달라짐. Takedown·Extraction·DeathmatchFFA·LoadedShowdown·LargeShowdown(TeamSize 1)·LargeShowdownDuo(TeamSize 2)는 범위 밖",
-      "resolveBy": "모드마다 화면",
+      "basis": "3절 쇼다운 스폰 H 는 솔로·듀오 화면뿐이고 모드마다 고리 문자가 달라짐. Takedown·Extraction·DeathmatchFFA·LoadedShowdown·LargeShowdown(TeamSize 1)·LargeShowdownDuo·LoadedDuoShowdown(TeamSize 2)는 범위 밖. LoadedDuoShowdown 은 듀오 쇼다운과 같은 Survival 격자라 '2' 열 칸이 듀오 고리 자리(화면 없음)",
+      "resolveBy": "모드마다 화면(LoadedDuoShowdown 포함)",
       "names": ["icon_hud_spawn_neutral"],
       "alternative": null
     },
@@ -489,8 +489,8 @@
       "unit": "mode",
       "candidate": "'1'은 팀 고리, '2'는 그리지 않음",
       "alternativeDescription": "'2' 보스 아이콘",
-      "basis": "objects 조사(M, 이름만): BigGame '2'=icon_hud_spawn_big_game, BossFight '2'=icon_hud_spawn_boss_fight. BossFight·RoboRumble 은 TeamCount 1 이라 두 팀 규칙 범위 밖. 보스 아이콘의 위치 근거가 없어 '2' 는 그리지 않음",
-      "resolveBy": "BigGame·BossFight 화면",
+      "basis": "objects 조사(M, 이름만): BigGame '2'=icon_hud_spawn_big_game, BossFight '2'=icon_hud_spawn_boss_fight. BossFight·RoboRumble·CoopCooking·MechaVan 은 TeamCount 1 이라 두 팀 규칙 범위 밖(CoopCooking·MechaVan 은 IsPVE, 화면 없음. MechaVan '2' 는 맵마다 하나, 뜻 모름). 보스 아이콘의 위치 근거가 없어 '2' 는 그리지 않음",
+      "resolveBy": "BigGame·BossFight·CoopCooking·MechaVan 화면",
       "names": ["icon_hud_spawn_team"],
       "alternative": null
     },
@@ -522,8 +522,8 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 6·7 안 그림 H 의 범위는 BB5v5·3대3 BB·하키. VolleyBrawl·PaintBall·Deathmatch5v5 는 범위 밖",
-      "resolveBy": "VolleyBrawl·PaintBall 화면",
+      "basis": "3절 6·7 안 그림 H 의 범위는 BB5v5·3대3 BB·하키. VolleyBrawl·PaintBall·Deathmatch5v5·SuperHockey 는 범위 밖(SuperHockey 는 하키와 6·7 자리가 같으나 화면 없음)",
+      "resolveBy": "VolleyBrawl·PaintBall·SuperHockey 화면",
       "names": [],
       "alternative": null
     },
@@ -580,6 +580,63 @@
       "basis": "3절 골대 모름 열: 기본 골대의 화면. 그림 이름은 테마 열(fromData)이고 3대3 골대 12종이 같은 기준점(등록점 오른쪽 88~91)이라 위치는 football 규칙을 따를 가능성이 큼",
       "resolveBy": "Default 계열 BB 화면 1장",
       "names": [],
+      "alternative": null
+    },
+    "goal_mode_unscreened": {
+      "label": "화면 없는 골 모드의 골대(SuperHockey)",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "AirHockey 와 같이 테마 Goal1 (120,40)·Goal2 (120,600)",
+      "basis": "SuperHockey 는 game_mode_variations 에서 AirHockey 와 TeamCount·TeamSize·골 효과가 같고 6·7 자리도 같다. 운반물만 AirDisc→ChargePuck 로 다르다. 슈퍼 하키 화면 없음",
+      "resolveBy": "SuperHockey 화면 1장",
+      "names": [],
+      "alternative": null
+    },
+    "superhockey_puck": {
+      "label": "SuperHockey '8' 의 퍽 그림",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "테마 Ball 열",
+      "basis": "AirHockey 와 같은 테마 Ball 열 규칙. 운반물이 ChargePuck 이라 게임 미리보기 그림이 다를 수 있음. 슈퍼 하키 화면 없음",
+      "resolveBy": "SuperHockey 화면 1장",
+      "names": [],
+      "alternative": null
+    },
+    "cooking_wok": {
+      "label": "FOOD FIGHT·COMBAT COOKING '8' 의 웍",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "MetaData id 0('1' 쪽)은 파란 웍 그림 icon_cooking_wok_red, id 1('2' 쪽)은 빨간 웍 그림 icon_cooking_wok_blue, 칸 가운데(그림 원점 기준 +10,+10)",
+      "alternativeDescription": "이름대로: id 0 은 icon_cooking_wok_blue(빨간 그림), id 1 은 icon_cooking_wok_red(파란 그림)",
+      "basis": "70.648 Cooking 6행·CoopCooking 4행 모두 '8' 에 MetaData id 가 있고 Cooking 은 id 0 이 '1' 쪽·id 1 이 '2' 쪽(맨해튼 거리 2~3 대 14~25), CoopCooking 은 '8' 하나에 id 0. level.sc 에 icon_cooking_wok_blue·red 가 있고 원점을 가운데로 그림(72px). 그려 보면 이름이 blue 인 그림이 빨갛고 red 인 그림이 파랗다. 후보는 브롤볼 골대(가까운 팀의 색, 확인됨)처럼 스폰 고리 색과 맞춘다. 스폰 '1'·'2' 는 두 팀 규칙(spawn_team)을 그대로 씀. 요리 화면 없음",
+      "resolveBy": "FOOD FIGHT·COMBAT COOKING 화면 1장씩",
+      "names": ["icon_cooking_wok_blue", "icon_cooking_wok_red"],
+      "alternative": {"scene": "cooking_wok"}
+    },
+    "mechavan_track": {
+      "label": "MECHA GUARD 선로 b·밴 '8'",
+      "grade": "unknown",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "선로 한 줄을 mechavan_track_straight/corner 로 이웃에 따라 회전, '8' 옆 끝 칸은 mechavan_track_start, 다른 끝 칸은 mechavan_track_end(0도=동쪽 이웃), '8' 칸에 mechavan_track_cart(회전 없음). mechavan_track_mecha·charging 은 그리지 않음",
+      "basis": "70.648 MechaVan 3행 모두 끊기지 않은 선로 하나와 그 한쪽 끝 옆의 '8' 하나(ModeGameObjectCount 1, MechaVanCart 는 Payload 형). 조각 그림은 페이로드 조각처럼 칸 원점에서 20×20 이고 곧은 조각 0도가 가로, 굽은 조각 0도가 왼쪽·위를 잇는 것을 그려 보고 맞춤. 시작·끝 조각의 방향, 밴의 회전, mecha·charging 의 자리는 근거 없음. 메카 화면 없음",
+      "resolveBy": "MECHA GUARD 화면 1장",
+      "names": ["mechavan_track_straight", "mechavan_track_corner", "mechavan_track_start", "mechavan_track_end", "mechavan_track_cart"],
+      "alternative": null
+    },
+    "spawn_hunter": {
+      "label": "HIDE & SEEK 스폰 표식",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "'1' 은 icon_hud_spawn_team, '2' 는 icon_hud_spawn_enemy",
+      "alternativeDescription": "모두 icon_hud_spawn_neutral",
+      "basis": "HunterSurvivor 는 TeamCount 2·TeamSize 2 이나 AreTeamsDisabledIn·ALL_VS_ALL 이고 70.648 18행 모두 '1' 셋·'2' 하나(숨는 쪽 셋·찾는 쪽 하나로 보임). 두 팀 규칙의 화면 범위 밖. 숨바꼭질 화면 없음",
+      "resolveBy": "HIDE & SEEK 화면 1장",
+      "names": ["icon_hud_spawn_team", "icon_hud_spawn_enemy"],
       "alternative": null
     },
     "goal_5v5": {
@@ -720,7 +777,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 CTF·아레나·인베이전 등 모름: 그림 이름·위치. '(' ArenaConnector, 쇼다운 밖 '4', 대형 쇼다운 '4'·'5'·'6'·'7'(5·7 은 PreviewIcon=powerup_barrel 이나 위치 모름), Invasion·Extraction·BombHeist 'g', Takedown·Extraction·TreasureHunt·BombHeist '8', RoboRumble '5', Arena '<>+-89!?'",
+      "basis": "3절 CTF·아레나·인베이전 등 모름: 그림 이름·위치. '(' ArenaConnector, 쇼다운 밖 '4', 대형 쇼다운 '4'·'5'·'6'·'7'(5·7 은 PreviewIcon=powerup_barrel 이나 위치 모름), Invasion·Extraction·BombHeist 'g', Takedown·Extraction·TreasureHunt·BombHeist '8', RoboRumble '5', Arena '<>+-89!?', SuperHockey 'g'(골 앞 두 칸, MetaData id 0·1), LoadedDuoShowdown '4'(crate_powerup_loaded 그림은 있으나 자리 근거 없음)·'6', Cooking·CoopCooking 'g'(재료가 나오는 칸으로 보이나 그림 없음)",
       "resolveBy": "모드마다 화면 1장",
       "names": [],
       "alternative": null

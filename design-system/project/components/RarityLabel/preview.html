@@ -1,0 +1,30 @@
+<!-- @dsCard group="데이터 표시" height=120 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RarityLabel</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">희귀도 7종</p>
+    <div class="pv-row">
+      <span class="isg-rarity" data-rarity="starting"><span class="isg-rarity__swatch" aria-hidden="true"></span>기본</span>
+      <span class="isg-rarity" data-rarity="rare"><span class="isg-rarity__swatch" aria-hidden="true"></span>희귀</span>
+      <span class="isg-rarity" data-rarity="super-rare"><span class="isg-rarity__swatch" aria-hidden="true"></span>초희귀</span>
+      <span class="isg-rarity" data-rarity="epic"><span class="isg-rarity__swatch" aria-hidden="true"></span>영웅</span>
+      <span class="isg-rarity" data-rarity="mythic"><span class="isg-rarity__swatch" aria-hidden="true"></span>신화</span>
+      <span class="isg-rarity" data-rarity="legendary"><span class="isg-rarity__swatch" aria-hidden="true"></span>전설</span>
+      <span class="isg-rarity" data-rarity="ultra"><span class="isg-rarity__swatch" aria-hidden="true"><span class="isg-ultra" aria-hidden="true" style="--cols:2;--rows:2"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i></span></span>울트라 전설</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

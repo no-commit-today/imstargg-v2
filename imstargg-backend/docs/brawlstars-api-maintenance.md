@@ -24,7 +24,7 @@
 |------|----------|----------------|
 | `PlayerRenewalService.renew()` | O | O |
 | `ClubRenewalService.renew()` | O | O |
-| `StatsBattleAccumulationService.accumulate()` | O | O |
+| `CollectionBattleAccumulationService.accumulate()` | O | O |
 | `PlayerRefreshService.refresh()` | O | O |
 
 - **사전 확인**: `BrawlStarsApiMaintenanceChecker.isUnderMaintenance()` 로 DB 조회. 점검 중이면 API 호출 없이 종료

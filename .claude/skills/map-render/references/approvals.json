@@ -1164,6 +1164,253 @@
         "use": "loveswamp_water_tile_c4_1"
       },
       "approvedOn": "2026-11-26"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "SuperHockey",
+      "fingerprint": "ce9c756b72cecd81",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_football_red",
+          "brawl_ball_goal_football_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "meta_c",
+      "group": "SuperHockey",
+      "fingerprint": "8481df8a3c12c420",
+      "decision": {
+        "draw": "none",
+        "key": "c"
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "SuperHockey",
+      "fingerprint": "1b3ffe1979b0008a",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "superhockey_puck",
+      "group": "SuperHockey",
+      "fingerprint": "f3657d57d08e8686",
+      "decision": {
+        "name": "icon_hud_brawl_ball_airhockey",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "unknown_metadata",
+      "group": "15001240",
+      "fingerprint": "351c15769868c5a3",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2026-12-03"
+    },
+    {
+      "cause": "unknown_metadata",
+      "group": "15001295",
+      "fingerprint": "d03f9f7697df5a65",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001168",
+      "fingerprint": "8dc67bc4151e1173",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001204",
+      "fingerprint": "d04151ed1126ca76",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15001313",
+      "fingerprint": "690b041c3f314004",
+      "decision": {
+        "at": [
+          [
+            260,
+            420
+          ],
+          [
+            920,
+            420
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "cooking_wok",
+      "group": "Cooking",
+      "fingerprint": "b0620e6a82bfdffc",
+      "decision": {
+        "byMetadataId": {
+          "0": "icon_cooking_wok_red",
+          "1": "icon_cooking_wok_blue"
+        },
+        "offset": [
+          10,
+          10
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "Cooking",
+      "fingerprint": "c9ceeb19c3bf91cf",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mechavan_track",
+      "group": "MechaVan",
+      "fingerprint": "9e9743552952f1fd",
+      "decision": {
+        "track": [
+          "mechavan_track_straight",
+          "mechavan_track_corner"
+        ],
+        "start": "mechavan_track_start",
+        "end": "mechavan_track_end",
+        "endTurn0": "neighbour east",
+        "startAt": "the end beside the '8'",
+        "cart": "mechavan_track_cart",
+        "cartOffset": [
+          0,
+          0
+        ],
+        "cartTurn": 0
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "cooking_wok",
+      "group": "CoopCooking",
+      "fingerprint": "1360d66ce26811b4",
+      "decision": {
+        "byMetadataId": {
+          "0": "icon_cooking_wok_red",
+          "1": "icon_cooking_wok_blue"
+        },
+        "offset": [
+          10,
+          10
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "CoopCooking",
+      "fingerprint": "ed04c11db3e8c692",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LoadedDuoShowdown",
+      "fingerprint": "0885e445c6be1a0e",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "6"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "LoadedDuoShowdown",
+      "fingerprint": "bde78157e15f4bcd",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "4"
+        ]
+      },
+      "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "spawn_hunter",
+      "group": "HunterSurvivor",
+      "fingerprint": "2ede21dfb5c51864",
+      "decision": {
+        "1": "icon_hud_spawn_team",
+        "2": "icon_hud_spawn_enemy",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2026-12-05"
     }
   ]
 }

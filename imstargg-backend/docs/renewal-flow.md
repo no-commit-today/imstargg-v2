@@ -52,13 +52,13 @@
   │   ├─ BrawlStars API 호출 (player 정보 + 최근 배틀)
   │   ├─ PlayerUpdater.update() (비관적 락 보호)
   │   ├─ toCompleted() → COMPLETED
-  │   └─ statsBattleAggregator.asyncAggregate() (비동기 — 제출 격리, 실패해도 COMPLETED 유지)
+  │   └─ collectionBattleAggregator.asyncAggregate() (비동기 — 제출 격리, 실패해도 COMPLETED 유지)
   └─ 완료
 ```
 
 통계 집계는 COMPLETED 확정 이후의 부가 작업이며 비동기(`@Async`)로 처리한다 — SQS 리스너 스레드를
 빠르게 반환시키기 위함이다. 집계 로직 내부 예외는 `@Async` 스레드에서 `AsyncExceptionHandler` 가
-로그만 남기고(허용된 드문 유실), 재시도(`StatsBattleRetryableAggregator`, 유니크 충돌·일시 DB 오류
+로그만 남기고(허용된 드문 유실), 재시도(`CollectionBattleRetryableAggregator`, 유니크 충돌·일시 DB 오류
 대상) 소진 후의 실패도 여기서 흡수된다. 유실된 플레이어가 `stats_player` 에 `ACTIVE` 로 있으면 축적 스케줄러가
 7일 내 재수집할 수 있다.
 

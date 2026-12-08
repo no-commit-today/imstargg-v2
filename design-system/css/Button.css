@@ -1,0 +1,68 @@
+.isg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  height: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0 var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform var(--dur-press);
+}
+.isg-btn--primary { background: var(--ink); color: var(--on-ink); }
+@media (hover: hover) { .isg-btn--primary:hover { background: var(--ink-2); } }
+.isg-btn--primary:active { background: var(--ink-2); }
+/* 보조 버튼: 테두리 없이 채운다. 채움은 놓인 면을 따른다(--control-bg) */
+.isg-btn--secondary { background: var(--control-bg); }
+@media (hover: hover) { .isg-btn--secondary:hover { background: var(--fill-hover); } }
+.isg-btn--secondary:active { background: var(--fill-hover); }
+@media (hover: hover) { .isg-btn--text:hover, .isg-btn--icon:hover { background: var(--surface-hover); } }
+.isg-btn--text:active, .isg-btn--icon:active { background: var(--surface-hover); }
+.isg-btn--text { padding: 0 var(--space-12); color: var(--ink-2); }
+@media (hover: hover) { .isg-btn--text:hover { color: var(--ink); } }
+.isg-btn--text:active { color: var(--ink); }
+.isg-btn--icon { width: var(--control-h); padding: 0; color: var(--ink-2); }
+@media (hover: hover) { .isg-btn--icon:hover { color: var(--ink); } }
+.isg-btn--icon:active { color: var(--ink); }
+.isg-btn--icon[aria-pressed="true"] { color: var(--ink); }
+.isg-btn--icon[aria-pressed="true"] .isg-icon { fill: currentColor; }
+
+/* 데스크탑(1024 이상)의 조밀한 곳만. 1024 미만에서는 44px 그대로다(누름 대상) */
+@media (min-width: 1024px) {
+  .isg-btn--dense {
+    height: var(--control-h-dense);
+    min-width: var(--control-h-dense);
+    padding: 0 var(--space-12);
+    border-radius: var(--radius-8);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .isg-btn--icon.isg-btn--dense { width: var(--control-h-dense); padding: 0; }
+}
+
+.isg-btn[disabled] {
+  cursor: not-allowed;
+  background: var(--surface-hover);
+  border-color: transparent;
+  color: var(--ink-3);
+}
+/* 진행 중(aria-disabled): 누를 수 없으므로 호버·눌림에 색이 바뀌지 않는다 */
+.isg-btn--primary[aria-disabled="true"]:hover, .isg-btn--primary[aria-disabled="true"]:active { background: var(--ink); }
+.isg-btn--secondary[aria-disabled="true"]:hover, .isg-btn--secondary[aria-disabled="true"]:active { background: var(--control-bg); }
+.isg-btn--text[aria-disabled="true"]:hover, .isg-btn--text[aria-disabled="true"]:active,
+.isg-btn--icon[aria-disabled="true"]:hover, .isg-btn--icon[aria-disabled="true"]:active { background: none; color: var(--ink-2); }
+.isg-btn[aria-busy="true"] { cursor: progress; }
+.isg-btn[aria-busy="true"] .isg-icon { animation: isg-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .isg-btn[aria-busy="true"] .isg-icon { animation: none; }
+}

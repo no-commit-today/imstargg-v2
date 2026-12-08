@@ -1,0 +1,83 @@
+<!-- @dsCard group="데이터 표시" height=560 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrawlerAvatar</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-fig { display: grid; justify-items: center; gap: var(--space-4); margin: 0; }
+  .pv-fig figcaption { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+  .pv-group { display: inline-flex; align-items: center; gap: var(--space-8); font-size: 13px; line-height: 18px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">희귀도 · 64</p>
+    <div class="pv-row">
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="starting"><img class="isg-avatar__img" src="@portrait/쉘리" alt="쉘리"></span><figcaption>기본</figcaption></figure>
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt="콜트"></span><figcaption>희귀</figcaption></figure>
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt="다이너마이크"></span><figcaption>초희귀</figcaption></figure>
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt="파이퍼"></span><figcaption>영웅</figcaption></figure>
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt="모티스"></span><figcaption>신화</figcaption></figure>
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="legendary"><img class="isg-avatar__img" src="@portrait/스파이크" alt="스파이크"></span><figcaption>전설</figcaption></figure>
+      <figure class="pv-fig"><span class="isg-avatar isg-avatar--64" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true" style="--cols:6;--rows:5"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:4;--r:0"></i><i style="--c:5;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:4;--r:1"></i><i style="--c:5;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i><i style="--c:4;--r:2"></i><i style="--c:5;--r:2"></i><i style="--c:0;--r:3"></i><i style="--c:1;--r:3"></i><i style="--c:2;--r:3"></i><i style="--c:3;--r:3"></i><i style="--c:4;--r:3"></i><i style="--c:5;--r:3"></i><i style="--c:0;--r:4"></i><i style="--c:1;--r:4"></i><i style="--c:2;--r:4"></i><i style="--c:3;--r:4"></i><i style="--c:4;--r:4"></i><i style="--c:5;--r:4"></i></span><img class="isg-avatar__img" src="@portrait/카제" alt="카제"></span><figcaption>울트라 전설</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">크기 24 · 36 · 64</p>
+    <div class="pv-row">
+      <span class="isg-avatar isg-avatar--24" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt="콜트"></span>
+      <span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt="콜트"></span>
+      <span class="isg-avatar isg-avatar--64" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt="콜트"></span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">그림 없을 때</p>
+    <div class="pv-row">
+      <span class="isg-avatar isg-avatar--64" data-rarity="starting" role="img" aria-label="콜트"><span class="isg-avatar__initial" aria-hidden="true">콜</span></span>
+      <span class="isg-avatar isg-avatar--64" data-rarity="epic" role="img" aria-label="콜트"><span class="isg-avatar__initial" aria-hidden="true">콜</span></span>
+      <span class="isg-avatar isg-avatar--64" data-rarity="legendary" role="img" aria-label="콜트"><span class="isg-avatar__initial" aria-hidden="true">콜</span></span>
+      <span class="isg-avatar isg-avatar--64" data-rarity="ultra" role="img" aria-label="콜트"><span class="isg-ultra" aria-hidden="true" style="--cols:6;--rows:5"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:4;--r:0"></i><i style="--c:5;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:4;--r:1"></i><i style="--c:5;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i><i style="--c:4;--r:2"></i><i style="--c:5;--r:2"></i><i style="--c:0;--r:3"></i><i style="--c:1;--r:3"></i><i style="--c:2;--r:3"></i><i style="--c:3;--r:3"></i><i style="--c:4;--r:3"></i><i style="--c:5;--r:3"></i><i style="--c:0;--r:4"></i><i style="--c:1;--r:4"></i><i style="--c:2;--r:4"></i><i style="--c:3;--r:4"></i><i style="--c:4;--r:4"></i><i style="--c:5;--r:4"></i></span><span class="isg-avatar__initial" aria-hidden="true">콜</span></span>
+      <span class="isg-avatar" data-rarity="mythic" role="img" aria-label="콜트"><span class="isg-avatar__initial" aria-hidden="true">콜</span></span>
+      <span class="isg-avatar isg-avatar--24" data-rarity="ultra" role="img" aria-label="콜트"><span class="isg-ultra" aria-hidden="true" style="--cols:4;--rows:3"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i></span><span class="isg-avatar__initial" aria-hidden="true">콜</span></span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">울트라 전설</p>
+    <div class="pv-row">
+      <span class="isg-avatar isg-avatar--64" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true" style="--cols:6;--rows:5"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:4;--r:0"></i><i style="--c:5;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:4;--r:1"></i><i style="--c:5;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i><i style="--c:4;--r:2"></i><i style="--c:5;--r:2"></i><i style="--c:0;--r:3"></i><i style="--c:1;--r:3"></i><i style="--c:2;--r:3"></i><i style="--c:3;--r:3"></i><i style="--c:4;--r:3"></i><i style="--c:5;--r:3"></i><i style="--c:0;--r:4"></i><i style="--c:1;--r:4"></i><i style="--c:2;--r:4"></i><i style="--c:3;--r:4"></i><i style="--c:4;--r:4"></i><i style="--c:5;--r:4"></i></span><img class="isg-avatar__img" src="@portrait/카제" alt="카제"></span>
+      <span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true" style="--cols:4;--rows:3"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i></span><img class="isg-avatar__img" src="@portrait/카제" alt="카제"></span>
+      <span class="isg-avatar isg-avatar--24" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true" style="--cols:4;--rows:3"><i style="--c:0;--r:0"></i><i style="--c:1;--r:0"></i><i style="--c:2;--r:0"></i><i style="--c:3;--r:0"></i><i style="--c:0;--r:1"></i><i style="--c:1;--r:1"></i><i style="--c:2;--r:1"></i><i style="--c:3;--r:1"></i><i style="--c:0;--r:2"></i><i style="--c:1;--r:2"></i><i style="--c:2;--r:2"></i><i style="--c:3;--r:2"></i></span><img class="isg-avatar__img" src="@portrait/카제" alt="카제"></span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">플레이어 아이콘 · 클럽 배지</p>
+    <div class="pv-row">
+      <span class="isg-avatar isg-avatar--neutral" role="img" aria-label="HelloWorld"><span class="isg-avatar__initial" aria-hidden="true">H</span></span>
+      <span class="isg-avatar isg-avatar--neutral" role="img" aria-label="클럽 배지 없음"><svg data-icon="shield"></svg></span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">묶음</p>
+    <div class="pv-row">
+      <span class="pv-group"><span class="isg-avatar-group"><span class="isg-avatar isg-avatar--24" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/불" alt="불"></span><span class="isg-avatar isg-avatar--24" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/대릴" alt="대릴"></span><span class="isg-avatar isg-avatar--24" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt="엘 프리모"></span></span><span>불, 대릴, 엘 프리모</span></span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">핀 · 24 · 36</p>
+    <div class="pv-row">
+      <span class="isg-avatar isg-avatar--pin isg-avatar--24"><img class="isg-avatar__img" src="@pin/불" alt="불"></span>
+      <span class="isg-avatar isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt="불"></span>
+      <span class="isg-avatar isg-avatar--pin isg-avatar--24" role="img" aria-label="불"><span class="isg-avatar__initial" aria-hidden="true">불</span></span>
+      <span class="isg-avatar isg-avatar--pin" role="img" aria-label="불"><span class="isg-avatar__initial" aria-hidden="true">불</span></span>
+      <span class="pv-group"><span class="isg-avatar-group"><span class="isg-avatar isg-avatar--pin isg-avatar--24"><img class="isg-avatar__img" src="@pin/불" alt="불"></span><span class="isg-avatar isg-avatar--pin isg-avatar--24"><img class="isg-avatar__img" src="@pin/대릴" alt="대릴"></span><span class="isg-avatar isg-avatar--pin isg-avatar--24" role="img" aria-label="엘 프리모"><span class="isg-avatar__initial" aria-hidden="true">엘</span></span></span>불, 대릴, 엘 프리모</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -11,9 +11,11 @@ include(
     "infrastructure:aws-sqs",
     "infrastructure:aws-s3",
     "client:brawlstars-client",
+    "support:datetime",
     "support:http-client",
     "support:logging",
-    "support:monitoring"
+    "support:monitoring",
+    "architecture-test"
 )
 
 pluginManagement {

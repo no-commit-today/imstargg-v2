@@ -1,0 +1,27 @@
+.isg-items { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* 줄 전체가 정보 창을 여는 버튼. 칸 하나하나는 작아 누를 수 없다 */
+.isg-items-btn { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-4); margin: 0 calc(-1 * var(--space-4)); border: 0; border-radius: var(--radius-6); background: none; color: inherit; cursor: pointer; }
+@media (hover: hover) { .isg-items-btn:hover { background: var(--surface-hover); } }
+.isg-items-btn:active { background: var(--surface-hover); }
+.isg-items__sep { flex: none; width: var(--space-6); }
+.isg-item {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-4);
+  background: var(--fill);
+}
+.isg-item > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.isg-item[data-kind="hypercharge"] { border-radius: 50%; }
+.isg-item[data-kind="buffy"] { width: 16px; height: 16px; border-radius: 50%; }
+.isg-item[data-owned="false"] { border-style: dashed; background: transparent; }
+.isg-item[data-owned="false"] > img { opacity: 0.35; }
+/* 버피가 붙은 아이템은 테두리를 더하지 않는다: 서비스의 버피 상태 그림(테두리가 바뀐 게임 그림)이 칸 그림이다 */
+/* 표 행 안: 20px. 16px 에서는 보유/미보유 점선과 그림이 읽히지 않는다 */
+.isg-items--sm .isg-item { width: 20px; height: 20px; }
+.isg-items--sm .isg-item[data-kind="buffy"] { width: 14px; height: 14px; }
+.isg-items--sm .isg-items__sep { width: var(--space-4); }

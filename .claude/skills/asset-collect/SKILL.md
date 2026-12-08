@@ -22,6 +22,7 @@ description: 브롤스타즈의 브롤러·가젯·스타파워·하이퍼차지
 | 이벤트(맵) 이름 | 게임 CSV | 해당 없음 | 해당 없음 |
 | 맵 이미지(참고용) | 해당 없음 | 없음 | Brawlify |
 | 플레이어 아이콘·클럽 배지 | 해당 없음 | Brawlify | 없음 |
+| 브롤러 기본 핀 | 해당 없음 | 팬 키트 | Brawlify |
 
 팬 키트에는 이름이 없다. 이름은 게임 CSV 에서 찾는다.
 
@@ -39,6 +40,7 @@ description: 브롤스타즈의 브롤러·가젯·스타파워·하이퍼차지
    - 게임 CSV 에 없으면 `references/sources.md` 6장의 출처에서 찾고 "확인 필요"에 올린다. 거기에도 없으면 비워 둔다.
 3. **이미지 후보를 찾는다.** 출처 표의 순서를 따른다.
    - 브롤러와 그 아이템: `fankit --brawler <팬 키트의 브롤러 이름> [--type <유형>]`.
+   - 브롤러 기본 핀(`brawlerPin`): `lookup brawler <id>` 의 `defaultPins` 로 게임 이름을 정하고, `fankit --brawler <이름> --type Pins` 와 `fankit --q <defaultPins 의 낱말>` 로 찾는다. 세부는 `references/sources.md` 4.2 의 "기본 핀 고르기".
    - 모드 아이콘·기어: `fankit --q <낱말>`. 낱말은 `references/sources.md` 4.2 를 따른다.
    - 맵 이미지: 서비스에 올릴 맵 이미지는 받지 않는다. 서비스의 맵 이미지는 `map-render` 스킬이 게임 데이터로 만들고, 게임 데이터에 없는 맵은 그림 없이 둔다. 이 스킬로는 눈으로 견줄 참고 PNG(`eventMap`)만 받는다. 팬 키트는 건너뛴다.
    - 팬 키트에 없으면 `brawlify <종류> <id>` 로 파일이 있는지 본다. 어디에도 없으면 없다고 보고한다.
@@ -86,6 +88,7 @@ description: 브롤스타즈의 브롤러·가젯·스타파워·하이퍼차지
 | 이미 등록된 것을 새것으로 다룬다 | `registered` 를 먼저 본다 |
 | 모드 id 를 섞는다 | 우리 id 는 공식 `modeId`(83)다. 게임 CSV 와 Brawlify 는 48000083 이다. 스크립트가 바꿔 준다 |
 | 제목이 게임의 아이콘 이름과 같지 않다고 팬 키트에 없다고 한다 | 낱말로 다시 찾는다(`event_icon_hide_seek` → `--q hide_seek`) |
+| 핀 제목에 브롤러 이름이 없다고 팬 키트에 없다고 한다 | `defaultPins` 의 내부 이름으로 다시 찾는다(HANK 는 `emoji_lilt` → `hank_lilt_pin`) |
 | 가젯 1번·2번을 id 순서라고 믿는다 | `references/sources.md` 4.2 의 순서로 맞추고, 못 맞췄으면 "확인 필요"에 적는다 |
 | png 를 webp 로 바꾸거나 크기를 줄인다 | 받은 그대로 둔다. 크기는 올리는 쪽이 정한다 |
 | 위키의 이미지를 받는다 | 받지 않는다. 이유는 `references/source-terms.md` 에 있다 |

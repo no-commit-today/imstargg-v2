@@ -1,0 +1,40 @@
+<!-- @dsCard group="화면 부품" height=760 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrawlerInfoPopover</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv .isg-popover { max-height: none; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">브롤러 정보 창</p>
+    <div class="isg-popover isg-float" role="dialog" aria-labelledby="pop-name">
+      <div class="isg-popover__head"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt="콜트"></span><div class="isg-popover__who"><h2 class="isg-popover__name" id="pop-name">콜트</h2><span class="isg-popover__lv">Lv.11</span></div><button class="isg-btn isg-btn--icon" type="button" aria-label="닫기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+      <p class="isg-popover__desc">게임 설명 문장 자리 <strong>강조 토막</strong> 문장 자리.</p>
+      <dl class="isg-popover__stats"><div><dt>체력</dt><dd>5,600</dd></div><div><dt>이동 속도</dt><dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd></div></dl>
+      <section class="isg-popover__part">
+        <h3 class="isg-popover__label">일반 · 특수 공격</h3>
+        <div class="isg-popover__item"><img class="isg-mark isg-mark--white" src="/_blob/b8979f9f3a0dc115a49062ad12f2851b" alt=""><span class="isg-popover__item-name">특수 공격 이름</span><span class="isg-popover__meta">Lv.11</span></div>
+        <p class="isg-popover__desc">게임 설명 문장 자리 <strong>2,400</strong> 문장 자리.</p>
+        <dl class="isg-popover__stats"><div><dt>수치 이름</dt><dd>2,400</dd></div><div><dt>수치 이름</dt><dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd></div></dl>
+      </section>
+      <section class="isg-popover__part">
+        <h3 class="isg-popover__label">가젯 · 버피</h3>
+        <div class="isg-popover__item"><img src="/_blob/a246b97ed853c97f08cd7faa544119d7" alt=""><span class="isg-popover__item-name">쾌속 장전기</span><span class="isg-popover__meta">재사용 대기 7초</span></div>
+        <p class="isg-popover__desc">게임 설명 문장 자리 <strong>3</strong> 문장 자리.</p>
+        <div class="isg-popover__item"><img src="/_blob/5fb9f95855cd0586d793df2a1adddb0e" alt=""><span class="isg-popover__item-name">버피</span><span class="isg-popover__meta">재사용 대기 5초</span></div>
+        <p class="isg-popover__desc">달라지는 문장 자리 <strong>5</strong> 문장 자리.</p>
+      </section>
+    </div>
+  </section>
+</div>
+</body>
+</html>

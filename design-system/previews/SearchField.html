@@ -1,0 +1,43 @@
+<!-- @dsCard group="기초" height=300 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SearchField</title>
+<style>
+  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-field { max-width: 480px; }
+  .pv-header { max-width: 480px; padding: var(--space-12); border-radius: var(--radius-8); background: var(--header-bg); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section class="pv-field">
+    <p class="pv-label">빈 칸 · 입력됨</p>
+    <label class="isg-search">
+      <svg data-icon="search"></svg>
+      <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색">
+      <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button>
+    </label>
+    <div style="height: var(--space-12)"></div>
+    <label class="isg-search">
+      <svg data-icon="search"></svg>
+      <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" value="콜트">
+      <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button>
+    </label>
+  </section>
+  <section>
+    <p class="pv-label">헤더 띠 위</p>
+    <div class="pv-header">
+      <label class="isg-search isg-search--onheader">
+        <svg data-icon="search"></svg>
+        <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" value="콜트">
+        <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button>
+      </label>
+    </div>
+  </section>
+</div>
+</body>
+</html>

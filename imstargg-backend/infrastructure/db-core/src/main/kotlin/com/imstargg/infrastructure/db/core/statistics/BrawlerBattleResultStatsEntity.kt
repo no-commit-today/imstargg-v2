@@ -21,7 +21,7 @@ import jakarta.persistence.UniqueConstraint
  *
  * ## 셈 규칙
  * 한 배틀의 **양 팀 모든 슬롯**이 센다 — 자기 팀은 본래 결과로, 적군 팀은 반대 결과로.
- * 결과형 지원 모드는 모두 2×3 이라 게임 수 = 슬롯 합 ÷ `StatsEventModeType.RESULT_SLOTS_PER_GAME` 이다.
+ * 결과형 지원 모드는 모두 2×3 이라 게임 수 = 슬롯 합 ÷ `CollectionEventModeType.RESULT_SLOTS_PER_GAME` 이다.
  *
  * 잡이 SQL 로 직접 쓴다.
  */

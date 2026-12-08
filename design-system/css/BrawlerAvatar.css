@@ -1,0 +1,104 @@
+.isg-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  --avatar-size: var(--avatar-row); /* 1024 미만 32, 이상 36 */
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-6);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 14px; /* badge */
+  line-height: 1;
+  font-weight: 700;
+}
+.isg-avatar--24 { --avatar-size: var(--avatar-24); border-radius: var(--radius-4); font-size: 12px; }
+.isg-avatar--64 { --avatar-size: var(--avatar-64); border-radius: var(--radius-8); font-size: 24px; }
+/* 초상은 자르지 않는다: 브롤러 초상 칸은 높이를 그대로 두고 폭을 그림 비율(--portrait-ratio)로 넓힌다.
+   핀과 플레이어·클럽 자리(data-rarity 없음)는 정사각 그대로다 */
+.isg-avatar[data-rarity]:not(.isg-avatar--pin) { width: calc(var(--avatar-size) * var(--portrait-ratio)); }
+/* 폭을 정수 px 로 맞춘다(39·52·58·104). var() 가 든 선언은 모르는 함수가 있어도 버려지지 않으므로
+   같은 규칙에 두 줄로 쓰지 않고 @supports 로 가른다. round() 를 모르면 위의 소수 폭(51.86 등)을 쓴다 */
+@supports (width: round(1px, 1px)) {
+  .isg-avatar[data-rarity]:not(.isg-avatar--pin) { width: round(var(--avatar-size) * var(--portrait-ratio), 1px); }
+}
+/* 그림은 어느 칸에서도 비율 그대로 다 보인다. 남는 자리는 칸의 바탕이다 */
+.isg-avatar__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+/* 초상은 바탕이 투명하고 칸을 다 덮지 않는다: 그림이 든 동안 밑에 깐 첫 글자(울트라의 원판 포함)는 감춘다.
+   그림을 불러오지 못해 img 를 빼면 다시 보인다 */
+.isg-avatar:has(> .isg-avatar__img) > .isg-avatar__initial { visibility: hidden; }
+.isg-avatar__initial { position: relative; }
+.isg-avatar[data-rarity="starting"] { background: var(--rarity-starting); color: var(--on-rarity-starting); }
+.isg-avatar[data-rarity="rare"] { background: var(--rarity-rare); color: var(--on-rarity-rare); }
+.isg-avatar[data-rarity="super-rare"] { background: var(--rarity-super-rare); color: var(--on-rarity-super-rare); }
+.isg-avatar[data-rarity="epic"] { background: var(--rarity-epic); color: var(--on-rarity-epic); }
+.isg-avatar[data-rarity="mythic"] { background: var(--rarity-mythic); color: var(--on-rarity-mythic); }
+.isg-avatar[data-rarity="legendary"] { background: var(--rarity-legendary); color: var(--on-rarity-legendary); }
+.isg-avatar[data-rarity="ultra"] { background: var(--rarity-ultra-00); color: var(--on-rarity-ultra); }
+.isg-avatar > .isg-ultra { position: absolute; inset: 0; }
+.isg-avatar[data-rarity="ultra"] .isg-avatar__initial {
+  display: grid;
+  place-items: center;
+  width: calc(var(--avatar-size) * 0.72); /* 가로로 긴 칸에서도 원이다 */
+  height: calc(var(--avatar-size) * 0.72);
+  border-radius: 50%;
+  background: var(--rarity-ultra-00);
+}
+/* 플레이어 아이콘 · 클럽 배지 자리 */
+.isg-avatar--neutral { background: var(--fill); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.isg-avatar-group { display: inline-flex; gap: var(--space-2); }
+/* 핀: 행에 덧붙는 브롤러 묶음. 바탕·모서리가 없는 정사각 칸이다.
+   희귀도 규칙보다 뒤에 두고 두 클래스로 써서 data-rarity 가 있어도 바탕이 비게 한다.
+   그림(img)이 빠지면 line 원 테두리 안에 첫 글자가 남는다. */
+.isg-avatar.isg-avatar--pin { background: transparent; border-radius: 0; box-shadow: none; color: var(--ink-2); }
+.isg-avatar.isg-avatar--pin:not(:has(> .isg-avatar__img)) { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-control); } /* 그림이 없을 때 원이 면에 묻히지 않게 뜻을 싣는 테두리 색 */
+
+/* 울트라 전설: 칸마다 색이 바뀌는 물결. 칸 <i style="--c:열;--r:행"> 은 소비하는 쪽이 반복해 넣는다.
+   오른쪽 칸은 0.1초 늦고 아래 칸은 0.1초 빠르다. background-color 만 움직인다.
+   모든 칸이 4초(두 바퀴)에 함께 멈추도록 반복 횟수를 칸마다 맞춘다: (4초 − 늦춤) ÷ 2초.
+   4초는 주기의 배수라 멈춘 모습이 움직임을 줄였을 때의 대각선 한 순간과 같다. 5초 넘게 저절로 움직이지 않는다 */
+.isg-ultra {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  grid-template-rows: repeat(var(--rows, 3), 1fr);
+  overflow: hidden;
+}
+.isg-ultra > i {
+  display: block;
+  background-color: var(--rarity-ultra-00);
+  animation: isg-ultra 2s linear both;
+  animation-delay: calc(-0.7s - (var(--r) - var(--c)) * 0.1s);
+  animation-iteration-count: calc(2.35 + (var(--r) - var(--c)) * 0.05);
+}
+@keyframes isg-ultra {
+  0% { background-color: var(--rarity-ultra-00); }
+  5% { background-color: var(--rarity-ultra-01); }
+  10% { background-color: var(--rarity-ultra-02); }
+  12.5% { background-color: var(--rarity-ultra-03); }
+  15% { background-color: var(--rarity-ultra-04); }
+  17.5% { background-color: var(--rarity-ultra-05); }
+  20% { background-color: var(--rarity-ultra-06); }
+  22.5% { background-color: var(--rarity-ultra-07); }
+  25% { background-color: var(--rarity-ultra-08); }
+  27.5% { background-color: var(--rarity-ultra-09); }
+  31% { background-color: var(--rarity-ultra-10); }
+  35% { background-color: var(--rarity-ultra-11); }
+  39% { background-color: var(--rarity-ultra-10); }
+  42.5% { background-color: var(--rarity-ultra-09); }
+  45% { background-color: var(--rarity-ultra-08); }
+  47.5% { background-color: var(--rarity-ultra-07); }
+  50% { background-color: var(--rarity-ultra-06); }
+  52.5% { background-color: var(--rarity-ultra-05); }
+  55% { background-color: var(--rarity-ultra-04); }
+  57.5% { background-color: var(--rarity-ultra-03); }
+  60% { background-color: var(--rarity-ultra-02); }
+  63% { background-color: var(--rarity-ultra-01); }
+  67.5% { background-color: var(--rarity-ultra-00); }
+  100% { background-color: var(--rarity-ultra-00); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isg-ultra > i { animation-play-state: paused; }
+}

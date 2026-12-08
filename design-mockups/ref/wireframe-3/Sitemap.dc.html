@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>정보 구조 (제안)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF;color:#1A1C21;font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#1A1C21}a:hover{color:#4B515C}
+.num{font-variant-numeric:tabular-nums}
+.ph{background:#E7E9ED;border:1px dashed #A9AFBA;color:#4B515C;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px}
+.av{width:36px;height:36px;border-radius:8px;background:#E7E9ED;border:1px solid #C9CED6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B515C;flex:none}
+.av.sm{width:24px;height:24px;font-size:11px;border-radius:6px}
+.av.lg{width:64px;height:64px;font-size:20px;border-radius:12px}
+.card{background:#FFFFFF;border:1px solid #D6DAE0;border-radius:12px}
+.key{background:#FFF7D6;border:1px solid #E6C34F;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid #C9CED6;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;color:#1A1C21;text-decoration:none;white-space:nowrap}
+.chip.on{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.tier{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.t-S{background:#1A1C21;color:#FFFFFF}
+.t-A{background:#4B515C;color:#FFFFFF}
+.t-B{background:#A9AFBA;color:#1A1C21}
+.t-C{background:#E7E9ED;color:#1A1C21;border:1px solid #C9CED6}
+.t-D{background:#FFFFFF;color:#4B515C;border:1px dashed #A9AFBA}
+.ann{width:22px;height:22px;border-radius:50%;background:#2453D4;color:#FFFFFF;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:#E7E9ED;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:#4B515C;border-radius:3px}
+.bar>b{position:absolute;left:40%;top:0;bottom:0;width:2px;background:#1A1C21}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #C9CED6;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;color:#1A1C21;text-decoration:none}
+.btn.pri{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.lbl{font-size:12px;color:#656C79}
+.navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;color:#1A1C21;text-decoration:none;border-bottom:3px solid transparent}
+.navlink.on{border-bottom-color:#1A1C21}
+.th{font-size:12px;font-weight:600;color:#4B515C;background:none;border:0;padding:0;font-family:inherit;text-align:left;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.pg{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:2px solid #1A1C21;border-radius:10px}
+.sec{display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;line-height:1.35}
+.sec .lbl{font-weight:400;line-height:1.35}
+.p3{background:#FFFFFF;border:1px dashed #A9AFBA;color:#4B515C}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:11px;font-weight:600;color:#4B515C;text-decoration:none}
+.tab.on{color:#1A1C21}
+.tab.on svg{stroke-width:2.4}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1350px; padding: 48px; display: flex; flex-direction: column; gap: 24px; background: #FFFFFF">
+
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">정보 구조 (제안)</h1>
+      <p style="margin: 0; font-size: 14px; color: #4B515C">상단 메뉴 기준 6열 · 굵은 테두리 박스는 페이지, 들여 쓴 작은 박스는 그 페이지의 섹션 · 탭</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <span class="lbl">범례</span>
+      <span class="card pg" style="padding: 4px 10px; font-size: 13px; font-weight: 700">페이지</span>
+      <span class="key sec">P1 핵심</span>
+      <span class="card sec">P2 보조</span>
+      <span class="sec p3">P3 접기 · 탭 뒤</span>
+      <span class="lbl">한 번 더 들여 쓰면 하위 페이지</span>
+    </div>
+  </div>
+
+  <section aria-labelledby="c-search" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border: 1px solid #D6DAE0; border-radius: 12px; background: #F4F5F7">
+    <span class="lbl" style="width: 88px">모든 화면 공통</span>
+    <div class="card pg" style="flex-direction: row; align-items: baseline; gap: 10px">
+      <h2 id="c-search" style="margin: 0; font-size: 16px; font-weight: 700">통합 검색</h2>
+      <span class="lbl num">/search</span>
+    </div>
+    <span class="ann">1</span>
+    <span class="lbl" style="margin-left: 8px">결과 탭</span>
+    <span class="key sec">플레이어</span>
+    <span class="card sec">클럽</span>
+    <span class="card sec">브롤러</span>
+    <span class="card sec">이벤트</span>
+    <span class="lbl" style="flex: 1; min-width: 240px; text-align: right">#태그는 플레이어 · 클럽 결과를 함께 보인다 · 진입: 데스크탑 헤더 검색창, 모바일 검색 아이콘, 홈 히어로 · Enter 는 <a href="SearchDesktop.dc.html">결과 화면</a></span>
+  </section>
+
+  <section aria-labelledby="c-status" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border: 1px solid #D6DAE0; border-radius: 12px; background: #F4F5F7">
+    <h2 id="c-status" class="lbl" style="width: 88px; margin: 0; font-weight: 400">상태 화면</h2>
+    <a class="card sec" href="NotFoundDesktop.dc.html" style="text-decoration: none">404</a>
+    <a class="card sec" href="PlayerNotFoundDesktop.dc.html" style="text-decoration: none">플레이어 · 클럽 없음</a>
+    <a class="card sec" href="ErrorDesktop.dc.html" style="text-decoration: none">오류</a>
+    <span class="lbl" style="margin-left: 16px">하단 링크</span>
+    <a class="card sec" href="AboutDesktop.dc.html" style="text-decoration: none">소개</a>
+    <a class="card sec" href="TermsDesktop.dc.html" style="text-decoration: none">이용약관 · 개인정보처리방침</a>
+  </section>
+
+  <div style="display: flex; gap: 16px; align-items: flex-start">
+
+    <section aria-labelledby="c-home" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">진입: 로고</span>
+      <div class="card pg">
+        <h2 id="c-home" style="margin: 0; font-size: 16px; font-weight: 700"><a href="Main.dc.html" style="text-decoration: none">홈 <span aria-hidden="true">›</span></a></h2>
+        <span class="lbl num">/</span>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div class="key sec">히어로 검색<span class="lbl">로고 · 검색창만</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="c-meta" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">진입: 메뉴 · 지금은 ‘브롤러’</span>
+      <div class="card pg">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+          <h2 id="c-meta" style="margin: 0; font-size: 16px; font-weight: 700"><a href="MetaDesktop.dc.html" style="text-decoration: none">브롤러 <span aria-hidden="true">›</span></a></h2>
+          <span class="ann">2</span>
+        </div>
+        <span class="lbl num">/brawlers · 티어 리스트</span>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div class="key sec">티어 표<span class="lbl">상대하기 어려운 3명까지</span></div>
+        <div class="card pg" style="margin-top: 4px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700"><a href="BrawlerDesktop.dc.html" style="text-decoration: none">브롤러 상세 <span aria-hidden="true">›</span></a></h3>
+            <span class="ann">3</span>
+          </div>
+          <span class="lbl num">/brawlers/[id]</span>
+          <span class="lbl">필터 하나: 티어 구간 · 패치 / 이벤트는 핵심 지표 띠 안</span>
+        </div>
+        <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+          <div class="key sec">핵심 지표<span class="lbl">티어 · 승률 · 픽률</span></div>
+          <div class="key sec">이기는 법<span class="lbl">어려운 · 쉬운 상대 · 2인 · 3인 조합</span></div>
+          <div class="card sec">잘 맞는 이벤트<span class="lbl">이벤트별 승률</span></div>
+          <div class="card sec">빌드<span class="lbl">아이템 보유율 · 트로피 구간을 따로 고른다</span></div>
+          <div class="sec p3">랭킹<span class="lbl">이 브롤러 플레이어 순위</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="c-maps" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">진입: 메뉴</span>
+      <div class="card pg">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+          <h2 id="c-maps" style="margin: 0; font-size: 16px; font-weight: 700"><a href="MapsDesktop.dc.html" style="text-decoration: none">이벤트 <span aria-hidden="true">›</span></a></h2>
+          <span class="ann">4</span>
+        </div>
+        <span class="lbl num">/events</span>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div class="card sec">현재 진행 중<span class="lbl">썸네일 · 남은 시간</span></div>
+        <div class="card sec">경쟁전 맵<span class="lbl">이번 시즌 맵 목록</span></div>
+        <div class="card pg" style="margin-top: 4px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700"><a href="MapDesktop.dc.html" style="text-decoration: none">이벤트 상세 <span aria-hidden="true">›</span></a></h3>
+          <span class="lbl num">/events/[id]</span>
+        </div>
+        <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+          <div class="key sec">이벤트 통계<span class="lbl">승률 · 전체 대비 · 픽률 · 함께하면 좋은 · 평균 순위</span></div>
+          <span class="lbl">행을 누르면 브롤러 상세, 모바일은 펼쳐 함께하면 좋은 · 상세 보기(상대 · 조합 목록은 모든 맵 합산)</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="c-rank" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">진입: 메뉴 · 다시 모으는 제안</span>
+      <div class="card pg">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+          <h2 id="c-rank" style="margin: 0; font-size: 16px; font-weight: 700"><a href="RankingDesktop.dc.html" style="text-decoration: none">랭킹 <span aria-hidden="true">›</span></a></h2>
+          <span class="ann">5</span>
+        </div>
+        <span class="lbl num">/rankings</span>
+        <span class="lbl">국가: 글로벌 · 한국 · 중국 · 일본 · 독일 · 미국</span>
+        <span class="lbl">지금은 /players · /clubs · 브롤러 상세 탭에 나뉨</span>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+        <span class="lbl">탭</span>
+        <div class="key sec">플레이어 (기본)<span class="lbl">트로피 순위 · 순위 변동</span></div>
+        <div class="card sec">클럽<span class="lbl">클럽 트로피 순위</span></div>
+        <div class="card sec">브롤러별<span class="lbl">브롤러를 고르면 그 순위</span></div>
+        <span class="lbl">행을 누르면 플레이어 · 클럽 상세</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="c-player" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">진입: 검색</span>
+      <div class="card pg">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+          <h2 id="c-player" style="margin: 0; font-size: 16px; font-weight: 700"><a href="PlayerDesktop.dc.html" style="text-decoration: none">플레이어 상세 <span aria-hidden="true">›</span></a></h2>
+          <span class="ann">6</span>
+        </div>
+        <span class="lbl num">/players/[tag]</span>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div class="card sec">프로필 · 갱신<span class="lbl">레벨 · 명성 · 클럽 · 갱신 상태</span></div>
+        <div class="key sec">핵심 지표<span class="lbl">트로피 · 경쟁전 · 최근 25전투 승률 · 트로피 변동</span></div>
+        <span class="lbl">탭</span>
+        <div class="key sec">배틀 (기본)<span class="lbl">최근 25전투 요약 · 전투 목록</span></div>
+        <div class="card sec">브롤러<span class="lbl">시즌 전투 · 승률 · 역할별 승률 · 빌드</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="c-club" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">진입: 메뉴 없음 · 검색 · 링크</span>
+      <div class="card pg">
+        <h2 id="c-club" style="margin: 0; font-size: 16px; font-weight: 700"><a href="ClubDesktop.dc.html" style="text-decoration: none">클럽 상세 <span aria-hidden="true">›</span></a></h2>
+        <span class="lbl num">/clubs/[tag]</span>
+        <span class="lbl">랭킹 · 검색 · 프로필에서 들어옴</span>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div class="key sec">클럽 핵심 지표<span class="lbl">트로피 · 멤버 수</span></div>
+        <div class="card sec">멤버<span class="lbl">역할 · 트로피 순</span></div>
+        <div class="sec p3">트로피 분포<span class="lbl">사이드로 미룸</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: flex; gap: 16px; align-items: flex-start">
+
+    <div style="flex: 0 0 700px; display: flex; flex-direction: column; gap: 16px">
+      <section aria-labelledby="p-header" class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="p-header" style="margin: 0; font-size: 16px; font-weight: 700">데스크탑 헤더</h2>
+        <div style="min-height: 56px; padding: 0 14px; border: 1px solid #D6DAE0; border-radius: 8px; display: flex; align-items: center; gap: 12px">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700">
+            <span class="ph" style="width: 24px; height: 24px; border-radius: 6px; font-size: 9px">로고</span>
+            <span>IMSTARGG</span>
+          </span>
+          <span style="display: flex; gap: 4px">
+            <a class="navlink" href="MetaDesktop.dc.html">브롤러</a>
+            <a class="navlink" href="MapsDesktop.dc.html">이벤트</a>
+            <a class="navlink" href="RankingDesktop.dc.html">랭킹</a>
+          </span>
+          <span style="flex: 1"></span>
+          <span style="width: 196px; min-height: 36px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 999px; background: #F4F5F7; font-size: 12px; line-height: 34px; color: #656C79; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">#태그 · 플레이어 · 클럽 · 브롤러 · 맵</span>
+        </div>
+        <span class="lbl">홈만 헤더 검색창을 빼고 히어로 검색을 쓴다 · 헤더 피드백 버튼은 뺀다(푸터 의견 보내기는 지금도 있다)</span>
+      </section>
+
+      <section aria-labelledby="p-tabs" class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <h2 id="p-tabs" style="margin: 0; font-size: 16px; font-weight: 700">모바일 하단 탭</h2>
+          <span class="ann">7</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <div aria-hidden="true" style="width: 390px; flex: none; display: flex; padding: 0 4px; border: 1px solid #D6DAE0; border-radius: 8px; background: #FFFFFF">
+            <span class="tab on">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>
+              <span>홈</span>
+            </span>
+            <span class="tab">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.5 17-.5-1-.5 1h1z"></path><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"></path><circle cx="15" cy="12" r="1"></circle><circle cx="9" cy="12" r="1"></circle></svg>
+              <span>브롤러</span>
+            </span>
+            <span class="tab">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>
+              <span>이벤트</span>
+            </span>
+            <span class="tab">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"></path><path d="M12 13v4M8 20h8M8 6H5a3 3 0 003 3M16 6h3a3 3 0 01-3 3"></path></svg>
+              <span>랭킹</span>
+            </span>
+          </div>
+          <p class="lbl" style="margin: 0; flex: 1; min-width: 0; line-height: 1.5">홈 · 브롤러 · 이벤트 · 랭킹. 플레이어 화면은 검색으로 들어가고 켜지는 칸이 없다(결정 기록 28장). 하위 페이지는 부모 탭을 켠다(브롤러 상세 → 브롤러, 이벤트 상세 → 이벤트, 클럽 상세 → 랭킹). 상단 바는 로고 또는 ‹ 뒤로 + 제목, 오른쪽에 검색 아이콘.</p>
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="p-changes" class="card" style="flex: 1 1 0; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <h2 id="p-changes" style="margin: 0; font-size: 16px; font-weight: 700">현재 → 제안</h2>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 12px; padding: 4px 0">
+        <span class="lbl" style="font-weight: 600">현재</span>
+        <span aria-hidden="true"></span>
+        <span class="lbl" style="font-weight: 600">제안</span>
+      </div>
+      <sc-for list="{{changes}}" as="r" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 0; border-top: 1px solid #E7E9ED">
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 13px; line-height: 1.4; color: #4B515C">{{r.now}}</span>
+            <span class="lbl num" style="line-height: 1.35">{{r.nowNote}}</span>
+          </span>
+          <span aria-hidden="true" style="font-size: 13px; color: #656C79">→</span>
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <strong style="font-size: 13px; line-height: 1.4">{{r.next}}</strong>
+            <span class="lbl num" style="line-height: 1.35">{{r.nextNote}}</span>
+          </span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // '현재 → 제안' 표의 행. 현재 메뉴·경로는 지금 프론트의 상단 메뉴와 라우트 기준이다.
+    const ch = (now, nowNote, next, nextNote) => ({ now: now, nowNote: nowNote, next: next, nextNote: nextNote });
+    return {
+      changes: [
+        ch('헤더 메뉴: 브롤러 · 이벤트 · 플레이어 · 클럽', '헤더에 피드백 버튼', '브롤러 · 이벤트 · 랭킹 + 통합 검색', '헤더 피드백 버튼을 뺀다(푸터 의견 보내기는 지금도 있다)'),
+        ch('플레이어 목록 · 클럽 목록 페이지', '/players · /clubs(국가별 랭킹) · 브롤러 상세 랭킹 탭 · /players/search · /clubs/search', '랭킹 탭과 통합 검색으로 합침', '/rankings · /search · 랭킹을 도메인별로 나눈 2026-05 결정을 되돌리는 제안'),
+        ch('모바일 햄버거 드로어', '메뉴를 열어야 이동', '하단 탭 4개', '홈 · 브롤러 · 이벤트 · 랭킹(내 전적은 인증 뒤, 결정 기록 28장)'),
+        ch('브롤러 상세의 필터 세 벌', '아이템(트로피 구간) · 랭킹(국가) · 통계(티어 구간 · 패치)', '페이지 필터 하나', '티어 구간 · 패치를 지표 · 이기는 법에 적용. 맵은 핵심 지표 띠 안에서 고른다, 빌드는 트로피 구간만(API 제약)')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

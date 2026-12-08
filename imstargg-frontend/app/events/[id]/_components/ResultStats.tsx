@@ -1,0 +1,157 @@
+"use client";
+
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Button, StateView, type TableSort } from "@/ds/components";
+import type { BrawlerResultStatistics } from "@/domains/statistics/model";
+import type { StatsPatch } from "@/domains/statistics/patch";
+import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
+import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
+import { formatNumber } from "@/lib/format";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
+import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey } from "../_lib/resultRows";
+import { ResultStatsTable } from "./ResultStatsTable";
+import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
+
+const FILTER_KEYS = { tier: true, patch: true } as const;
+const FILTER_DEFAULTS = {};
+
+/** 지금 보이는 표의 조건과 그 조건의 두 통계(이벤트 · 모든 이벤트). 늘 같은 조건끼리다. */
+interface ShownPair {
+  filter: StatsFilter;
+  event: BrawlerResultStatistics;
+  overall: BrawlerResultStatistics;
+}
+
+const sameFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
+
+export interface ResultStatsProps {
+  eventId: number;
+  patches: StatsPatch[];
+  /** 기본 조건(트로피 1,000+ · 최신 패치)의 이벤트 1인 통계 · 모든 이벤트 1인 통계. 패치가 없으면 null. */
+  event: BrawlerResultStatistics | null;
+  overall: BrawlerResultStatistics | null;
+  /** 서버가 그린 시각(ms): 메타 줄의 첫 글자와 서버 값의 나이(initialDataUpdatedAt). */
+  renderedAt: number;
+}
+
+/**
+ * 결과형 이벤트 통계(필터 줄 · 메타 줄 · 제목 · 표 또는 상태 · 광고). 티어 · 패치는 주소(`tier` · `patch`) + 쿼리로 바꾼다.
+ * '전체 대비 %p' 는 이 이벤트와 모든 이벤트의 1인 통계를 같은 조건으로 잇는다. 두 쿼리가 따로 오므로 둘 다 새 조건 값이
+ * 올 때까지 앞 조건의 짝을 그대로 보이고(aria-busy) 한 번에 바꾼다 — 다른 조건끼리 이은 %p 를 그리지 않는다.
+ */
+export function ResultStats({ eventId, patches, event, overall, renderedAt }: ResultStatsProps) {
+  const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
+  const [sort, setSort] = useState<TableSort<ResultSortKey>>(DEFAULT_RESULT_SORT);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  const patchDate = filter.patchDate;
+  const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
+  const isDefault = patchDate !== null && isDefaultStatsFilter(statsFilter, patches);
+  // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건의 앞 값은 쿼리가 아니라 아래 짝(shown)이 지킨다.
+  const eventQuery = useQuery({
+    ...statisticsQueries.brawlerResult(eventId, statsFilter),
+    initialData: isDefault ? (event ?? undefined) : undefined,
+    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
+    initialDataUpdatedAt: renderedAt,
+    enabled: patchDate !== null,
+  });
+  const overallQuery = useQuery({
+    ...statisticsQueries.brawlerResult(null, statsFilter),
+    initialData: isDefault ? (overall ?? undefined) : undefined,
+    initialDataUpdatedAt: renderedAt,
+    enabled: patchDate !== null,
+  });
+
+  const [shown, setShown] = useState<ShownPair | null>(() =>
+    isDefault && event && overall ? { filter: statsFilter, event, overall } : null,
+  );
+  // 지금 조건의 두 값이 모두 왔을 때만 보이는 짝을 바꾼다(앞 렌더의 값을 기억하는 상태 조정, 렌더 중 한 번).
+  if (eventQuery.data && overallQuery.data && (shown?.event !== eventQuery.data || shown?.overall !== overallQuery.data)) {
+    setShown({ filter: statsFilter, event: eventQuery.data, overall: overallQuery.data });
+  }
+  const busy = shown !== null && !sameFilter(shown.filter, statsFilter);
+  const failed = (eventQuery.isError && !eventQuery.data) || (overallQuery.isError && !overallQuery.data);
+
+  const rows = useMemo(
+    () => (shown ? sortResultRows(joinResultRows(shown.event.items, shown.overall.items), sort) : []),
+    [shown, sort],
+  );
+
+  const reset = () => {
+    if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
+    // 누른 버튼이 사라지면 포커스가 문서 처음으로 빠진다: 첫 셀렉트(티어 구간)로 옮긴다.
+    rowRef.current?.querySelector<HTMLElement>(".isg-select")?.focus();
+  };
+  const retry = () => {
+    if (eventQuery.isError) void eventQuery.refetch();
+    if (overallQuery.isError) void overallQuery.refetch();
+  };
+
+  if (patchDate === null) {
+    return (
+      <>
+        <StatsTitle />
+        <StateCard>
+          <StateView kind="preparing" />
+        </StateCard>
+      </>
+    );
+  }
+
+  let body: ReactNode;
+  let meta: StatsMeta | null = null;
+  if (failed) {
+    body = (
+      <StateCard>
+        <StateView
+          kind="season-stats-error"
+          actions={
+            <Button variant="secondary" onClick={retry}>
+              다시 시도
+            </Button>
+          }
+        />
+      </StateCard>
+    );
+  } else if (!shown) {
+    body = <LoadingRows />;
+  } else if (rows.length === 0) {
+    // 기본 조건이면 되돌릴 것이 없다: 초기화 대신 '데이터가 부족해요'(등급 있는 브롤러가 없다).
+    body = isDefaultStatsFilter(shown.filter, patches) ? (
+      <StateCard>
+        <StateView kind="insufficient" />
+      </StateCard>
+    ) : (
+      <StateCard>
+        <StateView
+          kind="stats-empty"
+          actions={
+            <Button variant="secondary" onClick={reset}>
+              초기화
+            </Button>
+          }
+        />
+      </StateCard>
+    );
+  } else {
+    const lastBattleAt = patches.find((p) => p.patchDate === shown.filter.patchDate)?.lastBattleAt;
+    meta = { battles: formatNumber(shown.event.totalBattleCount), lastBattleAt: lastBattleAt ?? null };
+    body = (
+      <>
+        <ResultStatsTable rows={rows} sort={sort} onSort={setSort} busy={busy} />
+        <AdUnit slot={AD_SLOTS.eventDetail} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
+      <StatsTitle />
+      {body}
+    </>
+  );
+}

@@ -1,0 +1,23 @@
+<!-- @dsCard group="시험" height=120 -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>셀렉트가 많은 필터 묶음</title>
+<style>
+  .pv { padding: var(--space-16); }
+  .pv-scroll { overflow-x: auto; padding: 4px; }
+  .pv-desktop { width: 800px; } /* 시험 파일은 아이콘을 펴지 않아 셀렉트가 좁다: 800px 에서 한 줄에 다 들지 않는다 */
+</style></head>
+<body>
+<!-- 1024 이상 모양에서 셀렉트와 이름 칸이 한 줄에 다 들지 않을 때: 줄어드는 것은 이름 칸뿐이고, 셀렉트가 이름 칸 위로 겹치면 안 된다 -->
+<div class="pv"><div class="pv-scroll"><div class="pv-desktop">
+  <div class="isg-filters"><div class="isg-filterbar" data-shape="desktop" role="group" aria-label="거르기">
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">트로피 1,000+</span></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">역할 </span><span class="isg-select__value">전체 역할</span></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">유형 </span><span class="isg-select__value">트로피전</span></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">맵 </span><span class="isg-select__value">전체 맵</span></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">모드 </span><span class="isg-select__value">솔로 쇼다운</span></button>
+    </div><label class="isg-search"><input class="isg-search__input" type="search" placeholder="브롤러 이름" aria-label="브롤러 이름 거르기"></label></div>
+</div></div></div>
+</body>
+</html>

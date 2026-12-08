@@ -1,0 +1,129 @@
+{
+ "mode/gem-grab": {
+  "file": "event/mode/icon/0.webp",
+  "name": "젬그랩"
+ },
+ "mode/heist": {
+  "file": "event/mode/icon/2.webp",
+  "name": "하이스트"
+ },
+ "mode/bounty": {
+  "file": "event/mode/icon/3.webp",
+  "name": "바운티"
+ },
+ "mode/brawl-ball": {
+  "file": "event/mode/icon/5.webp",
+  "name": "브롤볼"
+ },
+ "mode/showdown": {
+  "file": "event/mode/icon/6.webp",
+  "name": "솔로 쇼다운",
+  "note": "솔로 쇼다운(6)의 아이콘"
+ },
+ "mode/hot-zone": {
+  "file": "event/mode/icon/17.webp",
+  "name": "핫존"
+ },
+ "mode/knockout": {
+  "file": "event/mode/icon/20.webp",
+  "name": "녹아웃"
+ },
+ "mode/brawl-hockey": {
+  "file": "event/mode/icon/45.png",
+  "name": "브롤 하키"
+ },
+ "mode/clean-out": {
+  "file": "event/mode/icon/25.webp",
+  "name": "클린 아웃",
+  "note": "25 = WIPEOUT (db 마이그레이션 V260605). 클린 아웃을 그 한국어 이름으로 봄"
+ },
+ "mode/basket-brawl": {
+  "file": "event/mode/icon/22.webp",
+  "name": "바스켓 브롤"
+ },
+ "map/15000024": {
+  "file": "event/map/15000024.webp",
+  "name": "뒷마당 월드컵",
+  "mode": "brawl-ball"
+ },
+ "map/15001121": {
+  "file": "event/map/15001121.webp",
+  "name": "출입 통제 커뮤니티",
+  "mode": "showdown"
+ },
+ "map/15000390": {
+  "file": "event/map/15000390.webp",
+  "name": "트리플 더블",
+  "mode": "basket-brawl"
+ },
+ "map/15000115": {
+  "file": "event/map/15000115.webp",
+  "name": "이중 곡선",
+  "mode": "gem-grab"
+ },
+ "map/15000368": {
+  "file": "event/map/15000368.webp",
+  "name": "벨스 락",
+  "mode": "knockout"
+ },
+ "item/gadget-1": {
+  "file": "gadget/23000273.webp",
+  "name": "쾌속 장전기",
+  "brawler": "콜트"
+ },
+ "item/gadget-1-buffy": {
+  "file": "gadget/buffy/23000273.webp",
+  "name": "쾌속 장전기 · 버피 상태",
+  "brawler": "콜트"
+ },
+ "item/gadget-2": {
+  "file": "gadget/23000319.webp",
+  "name": "실버 불렛",
+  "brawler": "콜트"
+ },
+ "item/starpower-1": {
+  "file": "starpower/23000077.webp",
+  "name": "스피드 부츠",
+  "brawler": "콜트"
+ },
+ "item/starpower-2": {
+  "file": "starpower/23000138.webp",
+  "name": "매그넘 스페셜",
+  "brawler": "콜트"
+ },
+ "item/hypercharge": {
+  "file": "hypercharge/23000614.webp",
+  "name": "쌍권총",
+  "brawler": "콜트"
+ },
+ "item/gear-1": {
+  "file": "gear/62000000.webp",
+  "name": "속도",
+  "brawler": "콜트"
+ },
+ "item/gear-2": {
+  "file": "gear/62000001.webp",
+  "name": "회복",
+  "brawler": "콜트"
+ },
+ "item/gear-3": {
+  "file": "gear/62000004.webp",
+  "name": "보호막",
+  "brawler": "콜트"
+ },
+ "item/buffy-gadget": {
+  "file": "brawler/buffy_gadget/16000001.webp",
+  "name": "버피 가젯",
+  "brawler": "콜트"
+ },
+ "item/buffy-starpower": {
+  "file": "brawler/buffy_starpower/16000001.webp",
+  "name": "버피 스타파워",
+  "brawler": "콜트"
+ },
+ "item/buffy-hypercharge": {
+  "file": "brawler/buffy_hypercharge/16000001.webp",
+  "name": "버피 하이퍼차지",
+  "brawler": "콜트"
+ }
+}

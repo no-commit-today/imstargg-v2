@@ -1,20 +1,8 @@
 import type { Metadata } from "next";
-import { unstable_rethrow } from "next/navigation";
-import { brawlerApi } from "@/api/endpoints/brawler";
-import { statisticsApi } from "@/api/endpoints/statistics";
-import { CACHE_SECONDS } from "@/config/cache";
-import { toBrawler } from "@/domain/brawler/mappers";
-import { toBrawlerResultStatistics } from "@/domain/statistics/mappers";
-import { parseTierRange, TIER_RANGE_LABELS } from "@/domain/statistics/enums";
-import { resolvePatchDate } from "@/domain/statistics/patch";
-import { sortByName } from "@/domain/brawler/filters";
-import { buildMetadata } from "@/lib/seo";
-import { loadStatsPatches } from "@app/_lib/loadStatsPatches";
-import { StatsFilterSelector } from "@app/_components/statistics/StatsFilterSelector";
-import { StatsPreparing } from "@app/_components/statistics/StatsPreparing";
-import { BrawlerStatsTable } from "./_components/BrawlerStatsTable";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AD_SLOTS } from "@/components/ads/slots";
+import { buildMetadata } from "@/web/seo";
+import { SiteHeader } from "@/shell/SiteHeader";
+import { loadBrawlersPage } from "./_lib/loadBrawlersPage";
+import { BrawlersScreen } from "./_components/BrawlersScreen";
 
 export const metadata: Metadata = buildMetadata({
   title: "브롤러 메타 | ImStarGG",
@@ -22,51 +10,21 @@ export const metadata: Metadata = buildMetadata({
   path: "/brawlers",
 });
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+/** ISR 60초. 주소의 조건(tier · patch · role · q)은 서버에서 읽지 않고 클라이언트가 읽는다(설계 5절). */
+export const revalidate = 60;
 
-export default async function Page({ searchParams }: { searchParams: SearchParams }) {
-  const sp = await searchParams;
-  const tierRange = parseTierRange(sp.tier);
+/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데(l-main-mobile), 1024 이상 거터 24 · 최대 1280(l-main-desktop). */
+const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
 
-  const [brawlersList, patches] = await Promise.all([
-    brawlerApi.list({ next: { revalidate: CACHE_SECONDS.BRAWLER_REFERENCE } }),
-    loadStatsPatches(),
-  ]);
-
-  const patchDate = resolvePatchDate(patches, (Array.isArray(sp.patch) ? sp.patch[0] : sp.patch));
-  const statsDto = patchDate
-    ? await statisticsApi
-        .brawlerResult({ tierRange, patchDate }, { next: { revalidate: CACHE_SECONDS.SHORT } })
-        .catch((e) => {
-          unstable_rethrow(e);
-          return null;
-        })
-    : null;
-
-  const stats = statsDto ? toBrawlerResultStatistics(statsDto) : null;
-  const brawlers = sortByName(brawlersList.content.map(toBrawler));
-  const statsById = new Map(
-    (stats?.items ?? []).filter((s) => s.brawler).map((s) => [s.brawler!.id, s]),
-  );
-  const rows = brawlers.map((b) => ({ brawler: b, stats: statsById.get(b.id) ?? null }));
-
+/** 브롤러 목록(보드 MetaDesktop · MetaMobile). 기본 조건(트로피 1,000+ · 최신 패치)의 표가 첫 HTML 에 들어간다. */
+export default async function Page() {
+  const data = await loadBrawlersPage();
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-5">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl tracking-[0.02em]">브롤러 메타</h1>
-          <p className="mt-1 text-sm text-[#5C6271]">
-            <span className="font-bold text-[#14161B]">{TIER_RANGE_LABELS[tierRange]}</span> 메타
-          </p>
-        </div>
-        {patchDate && <StatsFilterSelector tier={tierRange} patchDate={patchDate} patches={patches} />}
-      </header>
-      {stats ? (
-        <BrawlerStatsTable rows={rows} totalBattleCount={stats.totalBattleCount} />
-      ) : (
-        <StatsPreparing />
-      )}
-      <AdUnit slot={AD_SLOTS.brawlerMeta} className="mt-5" />
-    </main>
+    <>
+      <SiteHeader current="brawlers" variant="root" />
+      <main className={`${CONTENT} flex flex-1 flex-col gap-12 pt-16 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
+        <BrawlersScreen {...data} />
+      </main>
+    </>
   );
 }

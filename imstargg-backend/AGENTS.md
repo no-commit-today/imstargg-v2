@@ -14,6 +14,7 @@ This file provides guidance to coding agents working with code in this repositor
 ./gradlew ktlintFormat                       # 린트 자동 수정
 
 # Test
+env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test   # 구조 검사 — 새 위반은 실패한다, 고정 목록(ProductionPinnedViolations.kt)은 줄어들기만 한다
 ./gradlew test                               # CI용 테스트 (develop 태그 제외)
 ./gradlew unitTest                           # 단위 테스트 (context, develop 태그 제외)
 ./gradlew contextTest                        # Spring Context 통합 테스트
@@ -52,6 +53,7 @@ imstargg-backend/
 │   ├── core-worker/          # 백그라운드 워커 (bootJar 실행 가능)
 │   ├── core-batch/           # 배치 작업 (bootJar 실행 가능)
 │   └── core-enum/            # 공유 Enum (외부 모듈에서 참조)
+├── architecture-test/        # 구조 검사 전용 (배포하지 않음, 네 앱을 테스트 클래스패스에 싣는다)
 ├── infrastructure/
 │   ├── db-core/              # JPA + QueryDSL (PostgreSQL)
 │   ├── redis-core/           # Redis 캐시/세션
@@ -60,6 +62,7 @@ imstargg-backend/
 ├── client/
 │   └── brawlstars-client/    # BrawlStars API 클라이언트 (HTTP Service Client·RestClient)
 └── support/
+    ├── datetime/             # 서비스의 날짜 경계 — 한국 시간대 상수와 날짜 변환 (표준 라이브러리만)
     ├── http-client/          # HTTP 클라이언트 공통 설정 — HC5·타임아웃·재시도 끔·커넥션 풀·호출 로깅
     ├── logging/              # 로깅 — kotlin-logging(api 로 노출)·Micrometer Tracing·Logback
     └── monitoring/           # 모니터링 (Actuator, Prometheus)
@@ -67,12 +70,13 @@ imstargg-backend/
 
 ### Module Dependencies
 
-- `core-api`, `core-worker`, `core-batch` → `core-enum`, `db-core`, `support:logging` (api·worker 는 `redis-core`, `aws-sqs`, `support:monitoring` 추가 의존)
+- `core-api`, `core-worker`, `core-batch` → `core-enum`, `db-core`, `support:logging`, `support:datetime` (api·worker 는 `redis-core`, `aws-sqs`, `support:monitoring` 추가 의존)
 - `core-worker`, `core-batch` → `brawlstars-client` → `support:http-client` — 앱은 `support:http-client` 를 직접 의존하지 않고 `brawlstars-client` 를 거쳐 받는다(core-api 는 둘 다 의존하지 않는다)
-- `core-admin` → `core-enum`, `db-core`, `aws-s3`, `support:logging` (redis-core·monitoring 미의존)
+- `core-admin` → `core-enum`, `db-core`, `aws-s3`, `support:logging`, `support:datetime` (redis-core·monitoring 미의존)
 - `db-core`·`redis-core`·`aws-sqs`·`aws-s3`·`brawlstars-client` → `support:logging`
-- `db-core` → `core-enum`
+- `db-core` → `core-enum`, `support:datetime`
 - `brawlstars-client` → `support:http-client`, `support:logging` (HTTP Service Client·RestClient 기반). 호출 한도는 [client/brawlstars-client/README.md](client/brawlstars-client/README.md)
+- `architecture-test` → `core-api`, `core-admin`, `core-worker`, `core-batch` (테스트 클래스패스에만 싣는다. 어느 모듈도 이 모듈에 의존하지 않는다). 검사의 내용과 고정 목록은 [architecture-test/README.md](architecture-test/README.md)
 - **Docker 이미지**: backend 루트 단일 `Dockerfile`(`ARG GRADLE_MODULE`)이 core-api/worker/batch 를 빌드. 모듈을 추가/삭제하면 Dockerfile 의 의존성 prefetch `COPY .../build.gradle.kts` 목록도 함께 갱신해야 캐싱이 유지됨.
 
 ### Code Organization
@@ -86,23 +90,28 @@ imstargg-backend/
 
 ### Key Patterns
 
-- **패키지**: `com.imstargg.*`
+- **패키지**: `com.imstargg.{앱}.{도메인}.{계층}[.{하위}]`. 앱은 `api`(core-api)·`admin`(core-admin)·`worker`(core-worker)·`batch`(core-batch), 도메인은 `brawlstars`·`renewal`·`statistics`·`operation`. 앱 이름 다음 자리에는 도메인 이름, `support`, `config` 만 온다. 계층은 앱마다 다르다: `api` 는 `controller`/`application`/`implement`/`domain`, `worker` 는 `consumer`·`schedule`/`application`/`implement`/`domain`, `batch` 는 `job`/`implement`/`domain`(application 없음), `admin` 은 `controller`/`application`/`implement`/`domain`. core-api 의 `v1` 은 패키지에 두지 않는다(컨트롤러 `api.{d}.controller`, 응답 `api.{d}.controller.response`. URL 의 `/v1/` 은 그대로). 루트 패키지 `com.imstargg` 에는 각 앱의 Application 클래스와 테스트 베이스 클래스만 남는다. 경계는 `architecture-test` 가 검사한다.
+- **계층의 참조 방향**: 진입 계층 → Service → implement → 외부 요소의 한 방향이고, 어느 계층이든 `domain` 을 쓸 수 있다. 진입 계층(`controller`·`consumer`·`schedule`)은 `implement` 를 쓰지 않는다(배치는 Service 가 없어 `job` 이 `implement` 를 직접 쓴다). `implement` 는 같은 도메인의 Service 를 쓰지 않는다(`implement` 끼리는 된다). `application` 과 `implement` 는 진입 계층을 참조하지 않는다. Service 끼리는 아래 "Service ↛ Service" 항목을 따른다.
+- **`support` 와 `config`**: `{앱}.support` 는 그 앱의 여러 도메인이 함께 쓰는 코드, `{앱}.config` 는 앱을 구성하는 코드다. `support` 는 도메인을 import 하지 않는다. 도메인과 `support` 는 `config` 를 import 하지 않는다(`config` 는 도메인과 `support` 를 import 할 수 있다).
+- **요청·응답 타입**: `controller` 의 하위 패키지에 두고, `application` 과 `implement` 는 요청·응답 타입을 쓰지 않는다.
+- **공식 API 클라이언트**: brawlstars 도메인의 코드만 쓴다. 워커와 배치에서는 brawlstars 의 `implement` 만 쓴다.
 - **테스트 베이스 클래스**: `CoreApiContextTest`, `BrawlStarsClientDevelopTest` 등 상속하여 사용
 - **JPA Entity**: allOpen 플러그인 적용 (`@Entity`, `@MappedSuperclass`, `@Embeddable`)
 - **엔티티 연관관계**: `@OneToMany` 사용 금지 (자식 컬렉션은 Repository 쿼리로 조회). 같은 도메인 내 자식→부모 참조는 `@ManyToOne(fetch = LAZY)` + `@JoinColumn(foreignKey = ForeignKey(ConstraintMode.NO_CONSTRAINT))` 사용 (DB FK 제약 없음, `optional`은 컬럼 null 여부에 맞춤 — 예: `PlayerBrawlerEntity.player`). 도메인 경계를 넘는 참조는 ID로 참조 (Domain ID Reference 원칙). 호출부가 부모 엔티티 없이 bare ID만 들고 조회해야 하는 경우에 한해 ID 컬럼 참조 허용.
-- **QueryDSL**: KSP 코드 생성 (`infrastructure/db-core`). Q-Class는 로컬 변수에 할당하지 않고 static import된 인스턴스를 직접 사용 (예: `statsResultBattleEntity.battleDate`)
-- **Application Layer Repository**: `core-api`의 Service는 JPA Repository를 직접 참조하지 않고, `application` 패키지의 Repository 클래스를 통해 접근. 캐시가 필요한 경우 `*WithCache` 래퍼 사용 (예: `EventRepository` → `EventRepositoryWithCache`)
-- **Service ↛ Service 의존 금지**: 같은 application 계층의 Service 끼리 직접 참조하지 않는다. 다른 도메인의 데이터가 필요하면 해당 Repository (`*WithCache` 포함) 를 직접 주입해 사용 — Service 가 다른 Service 의 얇은 위임 메서드를 호출하기 위해 늘어나는 것을 막고, 데이터 접근 책임을 Repository 계층에 일관되게 둔다.
+- **QueryDSL**: KSP 코드 생성 (`infrastructure/db-core`). Q-Class는 로컬 변수에 할당하지 않고 static import된 인스턴스를 직접 사용 (예: `collectionResultBattleEntity.battleDate`)
+- **implement 계층의 Repository**: Service(`application`)는 JPA Repository 를 직접 참조하지 않고, 같은 도메인의 `implement` 패키지(Repository·`*WithCache`·메시지 발행·외부 호출)를 거친다. 캐시가 필요한 경우 `*WithCache` 래퍼 사용 (예: `EventRepository` → `EventRepositoryWithCache`). `api` 에서 JPA·db-core·redis-core 는 `implement` 만 import 한다. 관리자·워커·배치는 db-core 를 `domain` 밖 어디서나 쓸 수 있고, 워커의 redis-core 는 `implement` 만 import 한다.
+- **Service ↛ Service 의존 금지**: Service 는 다른 Service 를 주입받지 않는다(같은 도메인이어도). 다른 도메인의 기능이 필요하면 자기 `implement` 에서 그 도메인의 Service 로 부른다(관계 표에 '동기 호출'이 있는 방향만). 다른 도메인의 `implement` 와 진입 계층(`controller`·`consumer`·`schedule`·`job`)은 쓰지 않는다(응답 타입은 예외, QueryComposer 항목 참고). 다른 도메인의 데이터는 db-core·redis-core 의 그 도메인 패키지를 '데이터 읽기'가 있는 방향에서 읽기만 하고, 쓰기는 주인 도메인만 한다.
 - **Domain ID Reference**: 도메인 클래스에서 다른 도메인의 객체는 직접 참조하지 않고 ID로 참조
-- **QueryComposer**: `api/query/` 패키지의 `@Component`. 조회 API에서 서로 다른 도메인의 데이터를 조합하여 완성된 Response를 생성하는 읽기 전용 레이어. Controller에서 직접 호출. Repository(`application` 패키지) 를 직접 참조하지 않고 Service 만 의존 — 데이터 접근은 Service 가 책임 (Application Layer Repository 패턴과 일관)
+- **QueryComposer**: `api.statistics.controller.query` 패키지의 `@Component`. 조회 API에서 서로 다른 도메인의 데이터를 조합하여 완성된 Response를 생성하는 읽기 전용 레이어. Controller에서 직접 호출. 다른 도메인의 Service 는 `controller.query`(하위 포함)에서만 쓰고, 다른 도메인의 응답 타입은 `controller`(하위 포함) 어디서나 쓸 수 있다. 모두 관계 표의 방향 안에서만. Repository(`implement` 패키지) 를 직접 참조하지 않고 Service 만 의존 — 데이터 접근은 Service 가 책임 (implement 계층의 Repository 패턴과 일관)
 - **Named arguments**: 인자가 세개 이상인 메서드(혹은 생성자)를 호출할 경우 사용
 - **로깅은 kotlin-logging**: 운영 코드는 파일 최상위의 `private val log = KotlinLogging.logger {}`(로거 이름은 그 파일의 클래스)로 로거를 두고, 메시지는 람다의 문자열 템플릿으로 쓴다 — `log.info { "date=$date 대상 ${targets.size}건" }`, 예외는 `log.warn(ex) { "…" }`. 한글이 바로 붙는 자리는 `${n}건` 처럼 중괄호를 쓰고, 이름을 직접 지정한 로거(`ImageStorageCleanup`)는 이름을 유지한다. slf4j 의 `LoggerFactory`·`Logger` 는 운영 코드에서 import 하지 않는다(테스트는 logback `ListAppender` 를 붙이려고 쓸 수 있다). 로거를 넘겨받는 곳은 `KLogger` 타입이다(`ErrorLogger.of`). `support:logging` 이 kotlin-logging 을 `api` 로 노출하므로 로그를 남기는 모듈은 그 모듈에 의존하고 버전을 따로 적지 않는다(버전은 `gradle.properties` 의 `kotlinLoggingVersion`).
 - **외부 API 클라이언트**: RestClient 예외(`HttpClientErrorException`·`HttpServerErrorException` 의 상태별 하위 타입, `RestClientResponseException`, `ResourceAccessException`, `RestClientException`)를 그대로 올리고(공용 예외 계층 없음) 재시도하지 않는다. 호출부는 하위 타입(`NotFound`·`ServiceUnavailable`)을 `RestClientResponseException` 보다 먼저 잡는다. HTTP 설정(요청 팩토리·타임아웃·커넥션 풀·재시도 끔·호출 로깅)은 `support:http-client` 가 맡는다. 그룹별로 덮을 수 있는 것은 `spring.http.serviceclient.<group>.*` 의 타임아웃(`connect-timeout`·`read-timeout`) 등이고, 요청 팩토리 종류(`spring.http.clients.imperative.factory`)·커넥션 풀·재시도 끔은 `HttpClientConfig` 와 `http-client.yml` 이 앱 전역으로 정한다. 브롤스타즈 그룹의 base-url 은 `app.client.brawlstars.url` 에서 온다.
 
 ### Bounded Context & 도메인 모델
 
-- **core-api `domain`** — 조회(read) 컨텍스트의 도메인 모델. JPA 엔티티와 격리된 불변 모델이며 Spring 프레임워크에 의존하지 않는다 (Pageable/Slice 변환은 `core-api` 의 `infrastructure/jpa` 확장 함수 담당).
-- **core-worker `domain`** — 수집·동기화(write) 컨텍스트의 도메인 모델. BrawlStars API 응답과 DB 상태를 diff·갱신하기 위해 JPA 엔티티를 직접 보유하는 것이 **의도된 설계**다. core-api 모델과 이름이 같아도(예: `Player`) 책임이 다른 별개 bounded context 모델이므로 통합·공유 모듈 추출을 하지 않는다.
+- **순수 도메인 객체의 자리**: 쓰는 앱의 `{앱}.{d}.domain` 에 둔다. `domain` 은 Kotlin·JDK 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 패키지만 import 한다. 앱 사이에 공유하는 것은 core-enum 뿐이다(공유 도메인 모듈 없음).
+- **api `domain`** — 조회(read) 컨텍스트의 도메인 모델. JPA 엔티티와 격리된 불변 모델이며 Spring 프레임워크에 의존하지 않는다 (Pageable/Slice 변환은 `api.support` 의 확장 함수 담당).
+- **worker 의 작업 모델** — 수집·동기화(write) 컨텍스트의 모델. BrawlStars API 응답과 DB 상태를 diff·갱신하기 위해 JPA 엔티티를 직접 보유하는 것이 **의도된 설계**이며, 엔티티를 보유하므로 `domain` 이 아니라 `implement` 에 둔다. core-api 모델과 이름이 같아도(예: `Player`) 책임이 다른 별개 bounded context 모델이므로 통합·공유 모듈 추출을 하지 않는다.
 - **통합·추상화 판정 기준**: 사본 간 불일치가 곧 버그가 되는 비즈니스 규칙(예: 픽률 분모 = 총 게임 수 계산)만 통합한다. 우연히 닮은 코드(예: Pair/Enemy 통계)는 중복을 유지하고 단위 테스트로 각 사본을 고정한다.
 - **통계 로직 위치 규칙**: 조회·매핑은 리포지토리, 계산·집계는 도메인(`create()` 등).
 
@@ -190,7 +199,7 @@ assertThat(result).isEqualTo(expected)
 
 ### Service/Component 테스트 의존성 처리
 의존성 종류별로 처리 방식을 가른다 — stub-and-verify(`every`/`verify`)는 호출 결합도만 검증해 행위 검증이 약하고 프로덕션 동작과 어긋날 위험이 있다.
-- **내부 데이터 계층** (application 패키지의 Repository, JPA wrapper): 실 DB (`CoreApiContextTest` + `CleanUp.all()` + `JpaRepository.save()` 로 데이터 주입)
+- **내부 데이터 계층** (implement 패키지의 Repository, JPA wrapper): 실 DB (`CoreApiContextTest` + `CleanUp.all()` + `JpaRepository.save()` 로 데이터 주입)
 - **외부 시스템** (HTTP client, 외부 API, queue producer 등 side-effect): MockK
 - **시간**: `Clock.fixed(...)` 주입
 

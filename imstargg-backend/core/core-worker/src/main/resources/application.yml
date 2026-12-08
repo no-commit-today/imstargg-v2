@@ -41,7 +41,7 @@ storage:
 
 app:
   schedule:
-    stats-battle:
+    collection-battle:
       enabled: true
       # 600ms 마다 5명 = 초당 약 8.3회 호출. 공용 레이트리미터(prod 초당 30회)를 갱신 요청과 나눠 쓴다
       interval: 600ms
@@ -52,7 +52,7 @@ app:
       enabled: true
       interval: 60s
       player-count: 1
-    stats-event-mode-reload:
+    collection-event-mode-reload:
       enabled: true
       # 관리자가 바꾼 통계 수집 모드가 반영되기까지의 최대 지연. core-api 로컬 캐시 만료(5분)와 같다
       interval: 5m
@@ -65,7 +65,7 @@ spring:
 
 app:
   schedule:
-    stats-battle:
+    collection-battle:
       enabled: false
       interval: 1s
       player-count: 1
@@ -81,7 +81,7 @@ spring:
 
 app:
   schedule:
-    stats-battle:
+    collection-battle:
       enabled: false
     player-refresh:
       enabled: false

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홈 — 데스크탑</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 입력 전 최근 검색(점검 F16): 검색 칸에 포커스가 가면 칸 바로 아래에 뜬다(디자인 시스템 SearchDropdown, isg-float · 폭 480 까지) */
+.l-searchwrap { position: relative; }
+.l-drop { position: absolute; z-index: 5; top: calc(100% + var(--space-4)); left: 0; width: 100%; }
+.l-drop .isg-searchdrop { width: 100%; }
+</style>
+</helmet>
+<div class="l-page" data-theme="{{theme}}">
+  <dc-import name="HeaderDesktop" current="none" home="{{true}}" hint-size="100%,64px"></dc-import>
+  <section aria-labelledby="home-title" style="background: var(--header-bg); padding-top: var(--space-48); padding-bottom: var(--space-64)">
+    <div class="l-main-desktop" style="display: flex; justify-content: center">
+      <img src="/_blob/dfc52c5ddc83cc826541d6cc88afd2a1" alt="ImStarGG" style="display: block; height: 56px; width: auto">
+    </div>
+    <h1 id="home-title" class="isg-sr">브롤스타즈 전적 · 브롤러 통계</h1>
+  </section>
+  <main class="l-main-desktop" style="flex: 1; display: flex; justify-content: center; padding-top: var(--space-32); padding-bottom: var(--space-64)">
+    <div class="l-stack-4" style="width: 100%; max-width: 640px; align-self: flex-start">
+    <div class="l-searchwrap">
+    <form class="l-row-8" role="search" action="SearchDesktop.dc.html" style="width: 100%; flex-wrap: nowrap">
+      <label class="isg-search" style="flex: 1; min-width: 0">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        <input class="isg-search__input" type="search" name="q" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/">
+        <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </label>
+      <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+    </form>
+    <sc-if value="{{dropRecent}}" hint-placeholder-val="{{false}}"><div class="l-drop"><div class="isg-searchdrop isg-float" role="region" aria-label="통합 검색"><section class="isg-searchdrop__group" aria-labelledby="d-recent"><div class="isg-searchdrop__head"><h2 class="isg-searchdrop__title-h" id="d-recent">최근 검색</h2><button class="isg-btn isg-btn--text" type="button">모두 지우기</button></div><ul class="isg-searchdrop__list"><li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="PlayerDesktop.dc.html"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">H</span><img class="isg-avatar__img" src="/_blob/df0caf62285fd8892590ec5fafaca747" alt=""></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">HelloWorld</span><span class="isg-searchdrop__sub">#88J8Q9RPV</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="HelloWorld 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></li><li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="MapDesktop.dc.html"><span class="isg-mode isg-mode--tile" data-mode="heist" aria-hidden="true"><span class="isg-mode__tile" aria-hidden="true"><img src="/_blob/d0745cf6f541328e5accb15b7f8e58d7" alt=""></span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">하이스트 · 뜨거운 감자</span><span class="isg-searchdrop__sub">이벤트</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="하이스트 · 뜨거운 감자 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></li><li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="BrawlerDesktop.dc.html"><span class="isg-avatar" data-rarity="rare" aria-hidden="true"><span class="isg-avatar__initial">콜</span><img class="isg-avatar__img" src="/_blob/bd847ea44a5c4430ff2b78735eba6866" alt=""></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">콜트</span><span class="isg-searchdrop__sub">대미지 딜러</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="콜트 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></li><li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="ClubDesktop.dc.html"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">브</span><img class="isg-avatar__img l-contain" src="/_blob/139f35547d4b066096c03c969a6a0a2c" alt=""></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">브롤 연구소</span><span class="isg-searchdrop__sub">#2PQ9L8YV</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="브롤 연구소 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></li></ul></section></div></div></sc-if>
+    <sc-if value="{{dropEmpty}}" hint-placeholder-val="{{false}}"><div class="l-drop"><div class="isg-searchdrop isg-float" role="region" aria-label="통합 검색"><section class="isg-searchdrop__group" aria-labelledby="d-recent-0"><div class="isg-searchdrop__head"><h2 class="isg-searchdrop__title-h" id="d-recent-0">최근 검색</h2></div><p class="isg-searchdrop__empty">최근 검색이 없어요</p></section></div></div></sc-if>
+    </div>
+    <button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog" style="align-self: flex-start; margin-left: calc(-1 * var(--space-12))"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>태그 찾는 법</button>
+    </div>
+  </main>
+  <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"drop":{"editor":"enum","options":["none","recent","recent-empty"],"default":"none"},"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // drop: 검색 칸 포커스의 입력 전 목록(점검 F16). none 닫힘(기본) · recent 최근 검색 · recent-empty 최근 검색 0건
+    const drop = this.props.drop ?? 'none';
+    return { theme: this.props.theme ?? 'light', dropRecent: drop === 'recent', dropEmpty: drop === 'recent-empty' };
+  }
+}
+</script>
+</body>
+</html>

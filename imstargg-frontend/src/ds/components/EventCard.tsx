@@ -1,0 +1,50 @@
+import type { ComponentPropsWithoutRef } from "react";
+import Link from "next/link";
+import clsx from "clsx";
+import { GameImage } from "./GameImage";
+import { ModeLabel, modeAttr, type ModeKey } from "./ModeLabel";
+
+export type EventCardProps = {
+  href: string;
+  /** 색을 정한 모드의 키. 없으면 회색 띠 · surface 바탕. */
+  mode?: ModeKey | null;
+  modeName: string;
+  modeIconUrl?: string | null;
+  mapName: string;
+  mapImageUrl?: string | null;
+  /** 남은 시간 칩 글자("45분 남음" — 큰 단위 하나, 서식은 부르는 쪽). 없으면 칩을 넣지 않는다. */
+  remaining?: string | null;
+  /** next/link 의 미리 받기. 넘기지 않으면 next/link 기본(화면에 보이면 미리 받기)이다. 카드가 많은 목록은 false. */
+  prefetch?: ComponentPropsWithoutRef<typeof Link>["prefetch"];
+  className?: string;
+};
+
+/**
+ * 지금 열린 이벤트 카드(README EventCard). 카드 전체가 링크이고 띠와 4:5 맵 틀만 있다.
+ * 맵 그림이 없으면 틀 가운데에 모드 아이콘, 깨지면 그림을 빼고 자리만 남긴다.
+ */
+export function EventCard({
+  href,
+  mode,
+  modeName,
+  modeIconUrl,
+  mapName,
+  mapImageUrl,
+  remaining,
+  prefetch,
+  className,
+}: EventCardProps) {
+  return (
+    <Link href={href} prefetch={prefetch} className={clsx("isg-event", "isg-mode", className)} {...modeAttr(mode)}>
+      <ModeLabel variant="band" mode={mode} name={modeName} iconUrl={modeIconUrl} sub={mapName} />
+      <div className="isg-event__map">
+        {mapImageUrl ? (
+          <GameImage src={mapImageUrl} alt="" />
+        ) : (
+          <GameImage className="isg-event__icon" src={modeIconUrl} alt="" />
+        )}
+        {remaining ? <span className="isg-event__left">{remaining}</span> : null}
+      </div>
+    </Link>
+  );
+}

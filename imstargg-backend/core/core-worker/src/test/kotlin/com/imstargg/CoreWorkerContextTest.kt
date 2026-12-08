@@ -1,9 +1,9 @@
 package com.imstargg
 
 import com.imstargg.client.brawlstars.BrawlStarsClient
-import com.imstargg.core.worker.consumer.ClubRenewalMessageConsumer
-import com.imstargg.core.worker.consumer.PlayerRenewalMessageConsumer
 import com.imstargg.infrastructure.db.core.test.TestJpaConfig
+import com.imstargg.worker.renewal.consumer.ClubRenewalMessageConsumer
+import com.imstargg.worker.renewal.consumer.PlayerRenewalMessageConsumer
 import com.ninjasquad.springmockk.MockkBean
 import org.junit.jupiter.api.Tag
 import org.springframework.boot.test.context.SpringBootTest
