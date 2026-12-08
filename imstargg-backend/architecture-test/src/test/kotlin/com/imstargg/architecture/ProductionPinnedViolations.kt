@@ -1,14 +1,10 @@
 package com.imstargg.architecture
 
 /** 도메인 사이의 위반(스펙 §7). 줄마다 이유를 주석으로 단다. */
-val PINNED_CROSS_DOMAIN: Set<Violation> =
-    setOf(
-    )
+val PINNED_CROSS_DOMAIN: Set<Violation> = emptySet()
 
 /** 소스 규칙 위반(스펙 §7). */
-val PINNED_SOURCE_RULES: Set<Violation> =
-    setOf(
-    )
+val PINNED_SOURCE_RULES: Set<Violation> = emptySet()
 
 /** 쓰기 위반(스펙 §7). */
 val PINNED_WRITE_OWNER: Set<Violation> = emptySet()

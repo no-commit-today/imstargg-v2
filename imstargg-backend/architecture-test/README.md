@@ -78,7 +78,7 @@
 
 ## 운영에 켠 검사
 
-`ProductionArchitectureTest` 의 일곱 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
+`ProductionArchitectureTest` 의 여덟 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
 
 | 테스트 | 목록 |
 |---|---|
@@ -89,6 +89,7 @@
 | 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
 | 앱 루트의 파일 자리 | 네 앱의 루트(`core-api`→`api` 등)에서 읽은 Kotlin 파일의 패키지가 `com.imstargg.{앱}` 과 하위이거나, `com.imstargg` 이면서 파일 이름이 `Application.kt` 로 끝나야 한다(`misplacedAppFiles`). 앱 패키지 밖(옛 패키지·다른 앱·루트의 다른 파일)은 소스 규칙이 보지 못해 이 테스트가 본다 |
 | 네 앱 읽힘 | `api`·`admin`·`worker`·`batch` 모듈을 모두 읽고 건너뛴 앱이 없어야 한다 |
+| Modulith `verify()` | 앱마다 `ApplicationModules.verify()` 가 통과해야 한다(순환, 비공개 패키지 접근). 해소 단계의 끝 조건이다(스펙 §9.2) |
 
 - 목록의 줄마다 `// §7-N:` 주석으로 이유를 단다. 번호는 이동 단계 계획 문서(`docs/superpowers/plans/2026-12-07-move-phase.md`)의 "§7 과 규칙의 대응" 표가 정한다(스펙 §7 의 표에는 번호가 없다). SQL 로 쓰는 파일의 목록(`PINNED_SQL_WRITE_FILES`)만 `// §8.4:` 로 스펙 §8.4 를 가리킨다.
 - 목록은 줄어들기만 한다. 위반을 풀면 그 줄을 지우고, 새 위반은 목록에 넣지 않고 코드를 고친다.
