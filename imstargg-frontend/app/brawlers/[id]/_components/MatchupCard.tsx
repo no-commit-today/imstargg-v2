@@ -132,7 +132,8 @@ export function MatchupCard({
         }
       />
     );
-  } else if (rows === undefined) {
+  } else if (rows === undefined || (busy && rows.length === 0)) {
+    // 앞 조건이 0행이어도 받는 동안은 받는 중이다: '데이터가 부족해요' 는 새 결과가 0행으로 확정됐을 때만.
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     body = <StateView kind="insufficient" />;

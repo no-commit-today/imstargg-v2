@@ -29,7 +29,8 @@ export type ButtonProps = NativeButton &
   (TextButton | IconButton) & {
     /**
      * 진행 중: `aria-busy` · `aria-disabled` 를 달고 누름을 넘기지 않는다. 채움은 그대로, 아이콘만 돈다.
-     * 아이콘 없는 버튼은 글자 앞에 `LoaderCircle` 이 생겨 돈다(README Button, 글자는 그대로).
+     * 아이콘 없는 버튼은 글자 앞에 `LoaderCircle`(`isg-btn__busy-icon`)이 생긴다. `--delay-busy` 동안은 자리를 차지하지 않다가
+     * 나타나 돈다(README Button, 글자는 그대로).
      */
     busy?: boolean;
   };
@@ -38,10 +39,14 @@ function classes(variant: Variant, dense: boolean | undefined, className: string
   return clsx("isg-btn", `isg-btn--${variant}`, dense && "isg-btn--dense", className);
 }
 
-function Content({ icon: Icon, children }: { icon?: LucideIcon; children?: ReactNode }) {
+function Content({ icon: Icon, busyIcon, children }: { icon?: LucideIcon; busyIcon?: boolean; children?: ReactNode }) {
   return (
     <>
-      {Icon ? <Icon className="isg-icon" aria-hidden="true" /> : null}
+      {busyIcon ? (
+        <LoaderCircle className="isg-icon isg-btn__busy-icon" aria-hidden="true" />
+      ) : Icon ? (
+        <Icon className="isg-icon" aria-hidden="true" />
+      ) : null}
       {children}
     </>
   );
@@ -73,7 +78,9 @@ export function Button({
       aria-disabled={busy ? true : rest["aria-disabled"]}
       onClick={busy ? undefined : onClick}
     >
-      <Content icon={busy && !icon ? LoaderCircle : icon}>{variant === "icon" ? null : children}</Content>
+      <Content icon={icon} busyIcon={busy && !icon}>
+        {variant === "icon" ? null : children}
+      </Content>
     </button>
   );
 }

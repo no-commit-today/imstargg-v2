@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -212,6 +212,45 @@ describe("useRenewal", () => {
     await waitFor(() => expect(posts).toBe(1));
   });
 
+  it("누르기 전에 떠난 갱신 상태 조회(마운트)가 POST 뒤에 와도 진행 중을 옛 완료로 덮지 않는다", async () => {
+    const OLD_DONE = dto();
+    const MINE_RUNNING = dto({ status: "EXECUTING", progressing: true, canRenew: false, requestedAt: "2026-12-08T01:00:00Z", renewedAt: null });
+    let posted = false;
+    server.use(
+      http.get(RENEWAL_URL, async () => {
+        if (posted) return HttpResponse.json(MINE_RUNNING);
+        await delay(200);
+        return HttpResponse.json(OLD_DONE);
+      }),
+      http.post(RENEWAL_URL, () => {
+        posted = true;
+        return HttpResponse.json(MINE_RUNNING);
+      }),
+    );
+    const onCompleted = vi.fn();
+    const seen: string[] = [];
+    const { queryClient, wrapper } = makeWrapper();
+    const { result } = renderHook(
+      () => {
+        const renewal = useRenewal("player", TAG, { initial: OLD_DONE, onCompleted });
+        seen.push(renewal.state.kind);
+        return renewal;
+      },
+      { wrapper },
+    );
+    // 마운트 때 다시 읽는 조회가 떠난 채로 누른다
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+    act(() => result.current.trigger());
+    await waitFor(() => expect(result.current.state.kind).toBe("running"));
+    const fromRunning = seen.length - 1;
+    // 늦은 조회(옛 완료)가 올 시각이 지나도 한 번도 완료로 바뀌지 않고(완료 알림 · 새로 그리기 없음) 폴링이 이어진다
+    await new Promise((r) => setTimeout(r, 300));
+    expect(seen.slice(fromRunning)).not.toContain("completed");
+    expect(onCompleted).not.toHaveBeenCalled();
+    expect(result.current.state.kind).toBe("running");
+    expect(currentInterval(queryClient)).toBe(500);
+  });
+
   /** 무효화를 세려고 그 태그의 상세를 구독해 둔다(무효화는 구독 중인 쿼리만 다시 부른다). */
   function useDetailHits() {
     let hits = 0;
@@ -403,6 +442,34 @@ describe("useRenewal", () => {
       const { result } = renderHook(() => useRenewal("player", TAG, { initial: MINE_RUNNING, onCompleted }), { wrapper });
       await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1), { timeout: 5000 });
       expect(result.current.state.kind).toBe("completed");
+      expect(result.current.requestCompleted).toBe(false);
+    });
+
+    it.each([
+      ["실패", () => HttpResponse.json(dto({ status: "FAILED", requestedAt: REQUESTED_AT, renewedAt: null })), "failed"],
+      ["게임에 없음", () => HttpResponse.json(dto({ status: "NOT_FOUND", requestedAt: REQUESTED_AT, renewedAt: null })), "notFound"],
+      ["기록 없음(404)", () => new HttpResponse(null, { status: 404 }), "none"],
+    ] as const)("누른 갱신이 %s 으로 끝나면 표식을 버린다: 그 뒤 남의 갱신 완료가 조회돼도 거짓이다", async (_name, end, kind) => {
+      // 내 요청 뒤에 받은 남의 갱신이 끝난 완료(완료 시각 ≥ 내 요청 시각). 화면을 새로 그리지 않은 채 다시 조회된 경우다.
+      const OTHERS_DONE = dto({ requestedAt: "2026-12-08T01:00:20Z", renewedAt: "2026-12-08T01:00:29Z" });
+      let posted = false;
+      server.use(
+        http.get(RENEWAL_URL, () => (posted ? end() : HttpResponse.json(dto()))),
+        http.post(RENEWAL_URL, () => {
+          posted = true;
+          return HttpResponse.json(MINE_RUNNING);
+        }),
+      );
+      const { queryClient, wrapper } = makeWrapper();
+      const { result } = renderHook(() => useRenewal("player", TAG, { initial: dto() }), { wrapper });
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      act(() => result.current.trigger());
+      await waitFor(() => expect(result.current.state.kind).toBe("running"));
+      await waitFor(() => expect(result.current.state.kind).toBe(kind), { timeout: 5000 });
+      act(() => {
+        queryClient.setQueryData(queryKeys.player.renewal(TAG), OTHERS_DONE);
+      });
+      await waitFor(() => expect(result.current.state.kind).toBe("completed"));
       expect(result.current.requestCompleted).toBe(false);
     });
 

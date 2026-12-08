@@ -1,7 +1,7 @@
 "use client";
 
 import "./globals.css";
-import { startTransition, useEffect } from "react";
+import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { Button, StateView } from "@/ds/components";
@@ -18,6 +18,8 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // 다시 받는 동안(전환) [다시 시도] 가 진행 중이다(누름을 겹쳐 받지 않는다).
+  const [retrying, startTransition] = useTransition();
   const retry = () =>
     startTransition(() => {
       router.refresh();
@@ -32,7 +34,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             kind="error"
             actions={
               <>
-                <Button variant="primary" icon={RefreshCw} onClick={retry}>
+                <Button variant="primary" icon={RefreshCw} busy={retrying} onClick={retry}>
                   다시 시도
                 </Button>
                 <a className="isg-btn isg-btn--secondary" href={routes.home()}>

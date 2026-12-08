@@ -542,25 +542,26 @@ describe("HeaderSearchField — 이동 대기", () => {
     expect(field().closest("label")).not.toHaveAttribute("aria-busy");
   });
 
-  it("홈 [검색] 버튼은 대기 동안 busy 이고 다시 눌러도 이동을 더 부르지 않는다", async () => {
+  it("홈 [검색] 버튼은 대기 동안에도 진행 중이 아니고(대기는 검색 칸 앞 아이콘 하나), 다시 눌러도 이동을 더 부르지 않는다", async () => {
     const user = userEvent.setup();
     mobile(false);
     api();
     const { router, finish } = renderWithPendingNavigation(<HeaderSearchField variant="home" />);
     await user.type(field(), "콜트");
     const button = screen.getByRole("button", { name: "검색" });
-    expect(button).not.toHaveAttribute("aria-busy");
     await act(async () => {
       await user.click(button);
     });
-    expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button.querySelector("svg.lucide-loader-circle")).not.toBeNull();
+    expect(field().closest("label")).toHaveAttribute("aria-busy", "true");
+    expect(button).not.toHaveAttribute("aria-busy");
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(button.querySelector("svg")).toBeNull();
     await act(async () => {
       await user.click(button);
     });
     expect(router.push).toHaveBeenCalledTimes(1);
     await finish();
-    expect(button).not.toHaveAttribute("aria-busy");
+    expect(field().closest("label")).not.toHaveAttribute("aria-busy");
   });
 });
 

@@ -400,6 +400,26 @@ describe("BrawlerScreen", () => {
     expect(api.count("/v1/statistics/brawler/item/ownership")).toBe(0);
   });
 
+  it("앞 조건이 0행인 카드는 다른 조건을 받는 동안 '데이터가 부족해요' 가 아니라 받는 중이고, 0행으로 확정되면 그때 빈 화면이다", async () => {
+    const user = userEvent.setup();
+    useApi({
+      "/v1/statistics/brawler/result": () => ({ body: resultAll }),
+      "/v1/statistics/brawler/enemy/result": () => ({ body: enemyColt }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: { content: [] }, wait: 150 }),
+    });
+    renderWithProviders(<BrawlerScreen {...pageData({ trio: [] })} />);
+    const trio = () => screen.getByRole("region", { name: "함께하면 좋은 3인 조합" });
+    const loading = () => trio().querySelector("[aria-busy='true']");
+    expect(within(trio()).getByText("데이터가 부족해요")).toBeInTheDocument();
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(within(trio()).queryByText("데이터가 부족해요")).toBeNull();
+    expect(await within(trio()).findByText("데이터가 부족해요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
+  });
+
   it("상성을 못 받으면(앞 값 없음) 카드에 실패 상태와 다시 시도", async () => {
     window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS");
     const user = userEvent.setup();
@@ -599,6 +619,21 @@ describe("BrawlerScreen", () => {
     expect(api.calls["/v1/ranking/brawlers/16000001"].map((sp) => sp.get("country"))).toEqual(["kr"]);
     expect(window.location.search).toBe("");
     expect(screen.getByRole("link", { name: "전체 랭킹" })).toHaveAttribute("href", "/rankings/brawlers?brawler=16000001&country=kr");
+  });
+
+  it("랭킹 TOP 5: 앞 국가가 0행이면 다른 국가를 받는 동안 '랭킹 기록이 없어요' 가 아니라 받는 중이고, 0행으로 확정되면 그때 빈 화면이다", async () => {
+    const user = userEvent.setup();
+    useApi({ "/v1/ranking/brawlers/16000001": () => ({ body: { content: [] }, wait: 150 }) });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData({ ranking: [] })} />);
+    const card = () => container.querySelector<HTMLElement>("#ranking")!;
+    const loading = () => card().querySelector("[aria-busy='true']");
+    expect(within(card()).getByText("랭킹 기록이 없어요")).toBeInTheDocument();
+
+    await pick(user, /국가/, "한국");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(within(card()).queryByText("랭킹 기록이 없어요")).toBeNull();
+    expect(await within(card()).findByText("랭킹 기록이 없어요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
   });
 
   it("최근 검색에 이 브롤러가 있으면 받은 값으로 덮어쓰고, 없으면 더하지 않는다", async () => {

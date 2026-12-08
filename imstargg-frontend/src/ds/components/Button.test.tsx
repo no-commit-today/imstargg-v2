@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ArrowDownUp, RefreshCw } from "lucide-react";
+import { ArrowDownUp, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button, ButtonLink } from "./Button";
 
 describe("Button", () => {
@@ -93,6 +93,30 @@ describe("Button", () => {
     expect(icons[0]).not.toHaveClass("isg-icon--pending");
     expect(icons[0]).toHaveAttribute("aria-hidden", "true");
     expect(button).toHaveTextContent("다시 시도");
+  });
+
+  it("저절로 생긴 진행 아이콘에만 isg-btn__busy-icon 을 단다(CSS 가 --delay-busy 동안 자리를 비워 둔다)", () => {
+    render(
+      <>
+        <Button variant="secondary" busy>
+          더 보기
+        </Button>
+        <Button variant="primary" icon={LoaderCircle} busy>
+          갱신 중…
+        </Button>
+        <Button variant="primary" icon={RefreshCw} busy>
+          전적 갱신
+        </Button>
+        <ButtonLink variant="secondary" href="/" icon={LoaderCircle}>
+          홈으로
+        </ButtonLink>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "더 보기" }).querySelector("svg")).toHaveClass("isg-btn__busy-icon");
+    // 넘긴 아이콘은 진행 중이어도 바로 보이고 돈다(갱신 버튼 등)
+    expect(screen.getByRole("button", { name: "갱신 중…" }).querySelector("svg")).not.toHaveClass("isg-btn__busy-icon");
+    expect(screen.getByRole("button", { name: "전적 갱신" }).querySelector("svg")).not.toHaveClass("isg-btn__busy-icon");
+    expect(screen.getByRole("link", { name: "홈으로" }).querySelector("svg")).not.toHaveClass("isg-btn__busy-icon");
   });
 
   it("아이콘 없는 버튼이 진행 중이 아니면 아이콘이 없다", () => {

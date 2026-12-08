@@ -5,7 +5,7 @@
 ## 넣는 것
 
 - `<label class="isg-search">` 안에 순서대로 넣는다:
-  - `search` 아이콘. 대기를 보이는 칸(통합 검색)은 `<span class="isg-iconswap">` 으로 감싼다.
+  - `search` 아이콘. 대기를 보이지 않는 칸(이름 거르기)도 늘 `<span class="isg-iconswap">` 으로 감싼다. 대기가 바뀌어도 칸 마크업은 그대로이고 진행 아이콘만 들고 난다.
   - `<input class="isg-search__input" type="search" placeholder aria-label>`
   - 지우기 버튼 `<button class="isg-search__clear isg-btn isg-btn--icon" aria-label="지우기">` (`x` 아이콘)
 - 지우기 버튼은 입력이 비면 숨는다.

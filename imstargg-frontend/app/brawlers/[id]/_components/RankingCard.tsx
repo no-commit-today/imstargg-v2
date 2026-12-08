@@ -56,7 +56,8 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
         }
       />
     );
-  } else if (!rows) {
+  } else if (!rows || (query.isPlaceholderData && rows.length === 0)) {
+    // 앞 국가가 0행이어도 받는 동안은 받는 중이다: '랭킹 기록이 없어요' 는 새 결과가 0행으로 확정됐을 때만.
     body = (
       <div className="flex flex-col gap-12" aria-busy="true">
         {Array.from({ length: 5 }, (_, i) => (

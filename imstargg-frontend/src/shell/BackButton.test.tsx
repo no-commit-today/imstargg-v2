@@ -98,4 +98,19 @@ describe("BackButton", () => {
     await user.click(back());
     expect(router.back).toHaveBeenCalledTimes(2);
   });
+
+  it("뒤로 간 쪽에서 앞으로 와 bfcache 로 되살아나면(pageshow) 다시 누를 수 있다", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window.history, "length", "get").mockReturnValue(3);
+    const { router } = renderWithRouter(<BackButton />, { pathname: "/brawlers/1" });
+    await user.click(back());
+    await user.click(back());
+    expect(router.back).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    await user.click(back());
+    expect(router.back).toHaveBeenCalledTimes(2);
+  });
 });

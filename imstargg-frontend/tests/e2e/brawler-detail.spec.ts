@@ -183,10 +183,15 @@ for (const width of [1440, 390]) {
     await hydrated(page);
     await expect(page.getByText(/전투 · 최근 업데이트: /)).toBeVisible();
     const before = await headHeights(page);
+    // 재는 자리를 못 찾으면 셋이 모두 null 로 같아 통과한다: 비교 전에 메타 줄 · 지표 띠를 찾았는지 본다.
+    expect(before.meta, "메타 줄").not.toBeNull();
+    expect(before.keys, "지표 띠").not.toBeNull();
+    expect(before.keyCells.length, "지표 칸").toBeGreaterThan(0);
 
     const head = await hold(page, (url) => url.pathname === "/v1/statistics/brawler/result" && url.searchParams.has("eventId"));
     await page.getByRole("button", { name: /^이벤트/ }).click();
-    await page.getByRole("option").nth(1).click();
+    // 픽스처 로테이션의 첫 결과형 이벤트
+    await page.getByRole("option", { name: "브롤볼 · 인기 급증" }).click();
     await head.requested;
     // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(1024 이상 머리 안 · 미만 셀렉트 아래) 모두 받는 중이다.
     await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(2);

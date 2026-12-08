@@ -42,8 +42,8 @@ export interface UseRenewalOptions {
   onCompleted?: () => void;
 }
 
-/** 이 훅에서 낸 요청: 그 응답의 요청 시각. 태그가 바뀌면 버린다(scope). */
-type Request = { scope: string; requestedAt: string };
+/** 이 훅에서 낸 요청의 표식: 그 응답의 요청 시각. 태그가 바뀌면 버린다(scope). */
+type RequestMark = { scope: string; requestedAt: string };
 
 /**
  * 갱신 상태가 `request` 로 낸 요청의 완료인가.
@@ -58,7 +58,7 @@ type Request = { scope: string; requestedAt: string };
  *   사이 어긋남은 요청에서 완료까지 걸리는 시간(수 초)보다 작다고 본다(워커 시계가 그보다 뒤처지면 '완료'를 놓친다).
  * - 소수 자릿수가 응답마다 달라("…05Z" · "…05.5Z") 글자로 견주면 순서가 틀리므로 시각으로 바꿔 견준다.
  */
-function isCompletionOf(request: Request | null, scope: string, state: RenewalState): boolean {
+function isCompletionOf(request: RequestMark | null, scope: string, state: RenewalState): boolean {
   if (request === null || request.scope !== scope) return false;
   if (state.kind !== "completed" || state.renewedAt === null) return false;
   return Date.parse(state.renewedAt) >= Date.parse(request.requestedAt);
@@ -82,12 +82,14 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
     onCompletedRef.current = opts.onCompleted;
   });
 
-  // 한 화면에서 이 훅을 여러 컴포넌트가 호출한다(버튼과 상태 캡션 등). mutationKey 로 상태를 공유해야
-  // 버튼에서 낸 요청의 실패를 캡션 쪽 인스턴스도 볼 수 있다.
+  // 요청 상태는 mutationKey 로 뮤테이션 캐시에서 읽는다: 같은 태그면 이 훅의 어느 인스턴스든(다시 마운트돼도) 같은 요청 중 · 실패를 본다.
+  // 지금은 화면마다 한 곳(머리의 RefreshButton 또는 EntityNotFound)에서 부른다.
   const mutationKey = triggerKey(kind, tag);
   const mutation = useMutation({
     mutationKey,
     mutationFn: () => renewalApi.renew(kind, tag),
+    // 누르기 전에 떠난 갱신 상태 조회(마운트 때 · 폴링)를 버린다: POST 뒤에 오면 '진행 중'을 옛 완료로 덮어 완료로 잘못 넘어간다.
+    onMutate: () => qc.cancelQueries({ queryKey: queryKeys[kind].renewal(tag) }),
     onSuccess: (data) => {
       qc.setQueryData(queryKeys[kind].renewal(tag), data);
     },
@@ -120,8 +122,11 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
   }, [active, stateActive, completed, triggerFailed, scope, kind, tag, qc]);
 
   // 이 훅에서 낸 요청. 누를 때 비우고 응답을 받으면 적는다. 태그가 바뀌면 버린다(같은 태그로 돌아와도 처음 들어온 화면이다).
-  const [request, setRequest] = useState<Request | null>(null);
-  if (request !== null && request.scope !== scope) setRequest(null);
+  // 요청 중이 아닐 때 갱신이 실패 · 없음 · 게임에 없음으로 끝나도 버린다: 그 뒤 남의 갱신 완료가 다시 조회되면
+  // (진행 → 완료를 보지 않아 화면을 새로 그리지 않았는데) 완료 시각이 내 요청 뒤라 '갱신했어요'로 읽힌다.
+  const [request, setRequest] = useState<RequestMark | null>(null);
+  const endedWithoutCompletion = state.kind === "failed" || state.kind === "none" || state.kind === "notFound";
+  if (request !== null && (request.scope !== scope || (!triggering && endedWithoutCompletion))) setRequest(null);
 
   return {
     state,

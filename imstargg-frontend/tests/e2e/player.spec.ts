@@ -280,7 +280,14 @@ test.describe("갱신 완료", () => {
   // 완료되면 RefreshButton 이 router.refresh() 로 서버 화면을 다시 받는다. 그 뒤에도 버튼이 다시 붙지 않고 '갱신했어요'가 남아야 한다.
   // 다시 받은 서버 화면이 실제로 붙었는지 보려고 그 RSC 응답의 이름(머리 h1)을 같은 바이트 길이의 다른 이름으로 바꿔 돌려준다.
   test("playerOk: 누른 갱신이 완료되면 '갱신했어요'(data-state=done · 알림 글자)이고, 서버 화면을 다시 받은 뒤에도 남는다", async ({ page }) => {
+    // 마운트 때 다시 읽는 갱신 상태 조회(브라우저 → 목 API). 이 응답이 오기 전에 누르지 않는다: 시험이 경합에 기대지 않게.
+    const mountRenewal = page.waitForResponse(
+      (res) =>
+        res.request().method() === "GET" &&
+        decodeURIComponent(new URL(res.url()).pathname) === `/v1/players/${TAGS.playerOk}/renewal`,
+    );
     await open(page, OK, 1440);
+    await mountRenewal;
     const name = page.locator("h1#player-name");
     await expect(name).toHaveText("방랑하는고래");
     const refresh = page.locator(".isg-refresh");
@@ -329,7 +336,9 @@ test.describe("갱신 완료", () => {
     await expect(refresh).toHaveAttribute("data-state", "done");
     await expect(refresh.locator(".isg-refresh__meta")).toHaveText("갱신했어요");
     await expect(refresh.getByRole("status")).toHaveText("갱신했어요");
-    const states = await page.evaluate(() => (window as unknown as { __refreshStates: string[] }).__refreshStates);
-    expect(states).toEqual(["ready", "running", "done"]);
+    // 상태 기록은 안정된 뒤에 본다(바로 읽으면 마지막 바뀜이 아직 적히지 않았을 수 있다).
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __refreshStates: string[] }).__refreshStates))
+      .toEqual(["ready", "running", "done"]);
   });
 });

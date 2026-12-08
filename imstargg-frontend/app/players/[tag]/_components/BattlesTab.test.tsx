@@ -134,6 +134,30 @@ describe("BattlesTab", () => {
     expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
   });
 
+  it("더 보기 실패 뒤 다시 시도가 성공하고 다음 쪽이 더 있으면 포커스가 사라진 [다시 시도] 자리의 [더 보기]로 간다", async () => {
+    const user = userEvent.setup();
+    useMore([{ status: 400 }, { wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: true } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    const retry = await screen.findByRole("button", { name: "다시 시도" });
+    await waitFor(() => expect(retry).toHaveFocus());
+    await user.click(retry);
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
+    expect(screen.getByRole("button", { name: "더 보기" })).toHaveFocus();
+  });
+
+  it("평범한 더 보기가 성공하면 포커스를 옮기지 않는다(받는 동안 옮긴 포커스를 빼앗지 않는다)", async () => {
+    const user = userEvent.setup();
+    useMore([{ wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: true } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    const row = rows()[0];
+    row.focus();
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(row).toHaveFocus();
+  });
+
   it("받는 중에는 더 보기가 잠긴다(aria-busy)", async () => {
     const user = userEvent.setup();
     useMore([{ wait: 300, body: { content: [], hasNext: false } }]);

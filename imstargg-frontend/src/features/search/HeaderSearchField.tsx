@@ -121,7 +121,8 @@ function WithUrlQuery(props: HeaderSearchFieldProps) {
 
 function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps & { urlQuery: string | null }) {
   const router = useRouter();
-  // 이동은 전환 안에서 한다: 다음 화면이 올 때까지 검색 칸(홈은 [검색] 버튼도)이 진행 중으로 보인다.
+  // 이동은 전환 안에서 한다: 다음 화면이 올 때까지 검색 칸 앞 아이콘이 진행 아이콘이 된다(홈 [검색] 버튼은 진행 중으로 두지 않는다:
+  // 칸 Enter · 줄 고르기에서도 켜져 대기가 둘로 보인다). 같은 목적지로 다시 누름은 go 가 거른다.
   const [navigating, startTransition] = useTransition();
   // 같은 주소로 가는 중의 다시 누름은 무시하고, 다른 주소면 새로 간다(가장 나중에 고른 이동이 이긴다).
   const goingTo = useRef<string | null>(null);
@@ -262,7 +263,7 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
       <div className="w-full">
         <form role="search" className="flex w-full flex-nowrap gap-8" onSubmit={onSubmit}>
           {searchField}
-          <Button variant="primary" type="submit" busy={navigating}>
+          <Button variant="primary" type="submit">
             검색
           </Button>
         </form>

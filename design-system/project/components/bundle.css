@@ -273,8 +273,15 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-btn--icon[aria-disabled="true"]:hover, .isg-btn--icon[aria-disabled="true"]:active { background: none; color: var(--ink-2); }
 .isg-btn[aria-busy="true"] { cursor: progress; }
 .isg-btn[aria-busy="true"] .isg-icon { animation: isg-spin 1s linear infinite; }
+/* 아이콘 없는 버튼이 진행 중에 더하는 진행 아이콘(isg-btn__busy-icon): --delay-busy 동안은 자리를 차지하지 않다가(display) 나타나 돈다.
+   그 안에 풀리면 버튼 폭도 글자 자리도 바뀌지 않는다. 키프레임의 display 를 모르는 브라우저에서는 바로 보인다.
+   원래 아이콘이 있는 버튼(갱신 등)은 그 아이콘이 바로 돈다 */
+@keyframes isg-busy-insert { from { display: none; } }
+.isg-btn[aria-busy="true"] .isg-btn__busy-icon { animation: isg-busy-insert 0s linear var(--delay-busy) backwards, isg-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .isg-btn[aria-busy="true"] .isg-icon { animation: none; }
+  /* 지연 뒤에 나타나되 멈춘 채다 */
+  .isg-btn[aria-busy="true"] .isg-btn__busy-icon { animation: isg-busy-insert 0s linear var(--delay-busy) backwards; }
 }
 
 /* ── SegmentedControl ── */

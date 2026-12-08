@@ -25,13 +25,18 @@ export function BackButton() {
     wentBack.current = false;
   }, [pathname]);
   // 같은 경로로 돌아오는 뒤로(`/search?q=b` → `/search?q=a`)는 경로가 그대로라 브라우저의 popstate 로 푼다
-  // (셸은 useSearchParams 를 쓰지 않는다).
+  // (셸은 useSearchParams 를 쓰지 않는다). 뒤로 간 쪽에서 앞으로 와 bfcache 로 되살아난 쪽은 막은 채 얼어 있으므로
+  // pageshow 로도 푼다.
   useEffect(() => {
     const release = () => {
       wentBack.current = false;
     };
     window.addEventListener("popstate", release);
-    return () => window.removeEventListener("popstate", release);
+    window.addEventListener("pageshow", release);
+    return () => {
+      window.removeEventListener("popstate", release);
+      window.removeEventListener("pageshow", release);
+    };
   }, []);
   return (
     <button
