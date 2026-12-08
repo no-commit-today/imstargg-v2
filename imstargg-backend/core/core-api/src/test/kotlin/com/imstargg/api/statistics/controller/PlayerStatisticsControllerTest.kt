@@ -5,6 +5,7 @@ import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.statistics.controller.query.PlayerStatisticsQueryComposer
 import com.imstargg.api.statistics.controller.response.PlayerBrawlerRoleStatisticsResponse
 import com.imstargg.api.statistics.controller.response.PlayerBrawlerStatisticsResponse
+import com.imstargg.core.enums.BrawlPassSeason
 import com.imstargg.core.enums.RankedSeason
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
@@ -34,6 +35,33 @@ class PlayerStatisticsControllerTest(
     fun setUp() {
         every { clock.instant() } returns Instant.parse("2025-08-01T00:00:00Z")
         every { clock.zone } returns ZoneOffset.UTC
+    }
+
+    @Test
+    fun `랭크 브롤러 통계와 역할 통계는 1 미만이거나 아직 오지 않은 seasonNumber 면 400 이다`() {
+        val future = BrawlPassSeason.current(clock).number + 1
+        listOf("brawler", "brawler-role").forEach { path ->
+            listOf("0", "-1", "$future", "2147483647").forEach { seasonNumber ->
+                mockMvc
+                    .get("/v1/statistics/players/%23TAG/$path/ranked?seasonNumber=$seasonNumber")
+                    .andExpect {
+                        status { isBadRequest() }
+                        jsonPath("$.errorType") { value("INVALID_REQUEST") }
+                    }
+            }
+        }
+    }
+
+    @Test
+    fun `랭크 브롤러 통계는 현재 시즌까지의 seasonNumber 로 해당 시즌을 조회한다`() {
+        val current = BrawlPassSeason.current(clock)
+        every { playerStatisticsQueryComposer.getRankedBrawlerStatistics(BrawlStarsTag("#TAG"), any()) } returns
+            PlayerBrawlerStatisticsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
+
+        mockMvc
+            .get("/v1/statistics/players/{tag}/brawler/ranked?seasonNumber=${current.number}", "#TAG")
+            .andExpect { status { isOk() } }
+        verify { playerStatisticsQueryComposer.getRankedBrawlerStatistics(BrawlStarsTag("#TAG"), match { it.number == current.number }) }
     }
 
     @Test

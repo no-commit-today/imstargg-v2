@@ -26,10 +26,10 @@ class RankedSeasonTest {
     @Test
     fun `id 로 2_0 시즌을 찾는다`() {
         val clock = fixedClock("2026-12-01T12:00:00")
-        val s50 = RankedSeason.findUntilCurrent(50, clock)!!
+        val s50 = RankedSeason.resolve(50, clock)!!
         assertThat(s50.startAt).isEqualTo(kst("2026-10-15T18:00:00"))
         assertThat(s50.endAt).isEqualTo(kst("2026-11-18T18:00:00"))
-        val s51 = RankedSeason.findUntilCurrent(51, clock)!!
+        val s51 = RankedSeason.resolve(51, clock)!!
         assertThat(s51.startAt).isEqualTo(kst("2026-11-19T18:00:00"))
         assertThat(s51.endAt).isEqualTo(kst("2026-12-16T18:00:00"))
     }
@@ -91,20 +91,27 @@ class RankedSeasonTest {
     }
 
     @Test
-    fun `현재 시즌까지의 id 로 시즌을 찾는다`() {
+    fun `id 가 없으면 현재 시즌을 돌려준다`() {
         val clock = fixedClock("2026-11-01T12:00:00")
 
-        assertThat(RankedSeason.findUntilCurrent(31, clock)?.id).isEqualTo(31)
-        assertThat(RankedSeason.findUntilCurrent(50, clock)?.id).isEqualTo(50)
+        assertThat(RankedSeason.resolve(null, clock)?.id).isEqualTo(RankedSeason.current(clock).id)
     }
 
     @Test
-    fun `2_0 이전 id, 현재 시즌 뒤의 id, 범위 밖 id 는 찾지 못한다`() {
+    fun `현재 시즌까지의 id 로 시즌을 찾는다`() {
         val clock = fixedClock("2026-11-01T12:00:00")
 
-        assertThat(RankedSeason.findUntilCurrent(30, clock)).isNull()
-        assertThat(RankedSeason.findUntilCurrent(51, clock)).isNull()
-        assertThat(RankedSeason.findUntilCurrent(Int.MAX_VALUE, clock)).isNull()
+        assertThat(RankedSeason.resolve(31, clock)?.id).isEqualTo(31)
+        assertThat(RankedSeason.resolve(50, clock)?.id).isEqualTo(50)
+    }
+
+    @Test
+    fun `2_0 이전 id, 현재 시즌 뒤의 id, 범위 밖 id 는 null 이다`() {
+        val clock = fixedClock("2026-11-01T12:00:00")
+
+        assertThat(RankedSeason.resolve(30, clock)).isNull()
+        assertThat(RankedSeason.resolve(51, clock)).isNull()
+        assertThat(RankedSeason.resolve(Int.MAX_VALUE, clock)).isNull()
     }
 
     @Test

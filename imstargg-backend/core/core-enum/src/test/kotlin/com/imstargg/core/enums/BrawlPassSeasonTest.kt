@@ -190,33 +190,44 @@ class BrawlPassSeasonTest {
     }
 
     @Nested
-    inner class OfNumber {
+    inner class Resolve {
+        private val clock = fixedClock("2025-04-15T12:00:00+09:00")
+
+        @Test
+        fun `번호가 없으면 현재 시즌을 반환한다`() {
+            // when
+            val result = BrawlPassSeason.resolve(null, clock)
+
+            // then
+            assertThat(result?.number).isEqualTo(37)
+        }
+
         @Test
         fun `번호 1을 주면 첫 시즌을 반환한다`() {
             // when
-            val result = BrawlPassSeason.ofNumber(1)
+            val result = BrawlPassSeason.resolve(1, clock)
 
             // then
-            assertThat(result.number).isEqualTo(1)
-            assertThat(result.startAt).isEqualTo(OffsetDateTime.parse("2022-04-07T18:00:00+09:00"))
+            assertThat(result?.number).isEqualTo(1)
+            assertThat(result?.startAt).isEqualTo(OffsetDateTime.parse("2022-04-07T18:00:00+09:00"))
         }
 
         @Test
-        fun `번호에 해당하는 시즌을 반환한다`() {
+        fun `현재 시즌까지의 번호는 그 시즌을 반환한다`() {
             // when
-            val result = BrawlPassSeason.ofNumber(37)
+            val result = BrawlPassSeason.resolve(37, clock)
 
             // then
-            assertThat(result.number).isEqualTo(37)
-            assertThat(result.startAt).isEqualTo(OffsetDateTime.parse("2025-04-03T18:00:00+09:00"))
+            assertThat(result?.number).isEqualTo(37)
+            assertThat(result?.startAt).isEqualTo(OffsetDateTime.parse("2025-04-03T18:00:00+09:00"))
         }
 
         @Test
-        fun `번호가 1 미만이면 IllegalArgumentException을 던진다`() {
-            // when & then
-            org.assertj.core.api.Assertions
-                .assertThatThrownBy { BrawlPassSeason.ofNumber(0) }
-                .isInstanceOf(IllegalArgumentException::class.java)
+        fun `1 미만, 현재 시즌 뒤, 범위 밖 번호는 null 이다`() {
+            assertThat(BrawlPassSeason.resolve(0, clock)).isNull()
+            assertThat(BrawlPassSeason.resolve(-1, clock)).isNull()
+            assertThat(BrawlPassSeason.resolve(38, clock)).isNull()
+            assertThat(BrawlPassSeason.resolve(Int.MAX_VALUE, clock)).isNull()
         }
     }
 

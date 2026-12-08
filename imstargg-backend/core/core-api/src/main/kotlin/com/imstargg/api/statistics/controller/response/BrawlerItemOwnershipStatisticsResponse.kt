@@ -13,7 +13,7 @@ data class BrawlerItemOwnershipStatisticsItemResponse(
         fun of(rate: BrawlerItemOwnershipRate) =
             BrawlerItemOwnershipStatisticsItemResponse(
                 itemId = rate.itemId.value,
-                ownershipRate = if (rate.totalCount > 0) rate.ownerCount.toDouble() / rate.totalCount else 0.0,
+                ownershipRate = rate.ownershipRate,
                 ownerCount = rate.ownerCount,
                 totalCount = rate.totalCount,
             )
@@ -30,7 +30,7 @@ data class BrawlerBuffyOwnershipStatisticsItemResponse(
         fun of(rate: BrawlerBuffyOwnershipRate) =
             BrawlerBuffyOwnershipStatisticsItemResponse(
                 buffyType = rate.buffyType.name,
-                ownershipRate = if (rate.totalCount > 0) rate.ownerCount.toDouble() / rate.totalCount else 0.0,
+                ownershipRate = rate.ownershipRate,
                 ownerCount = rate.ownerCount,
                 totalCount = rate.totalCount,
             )

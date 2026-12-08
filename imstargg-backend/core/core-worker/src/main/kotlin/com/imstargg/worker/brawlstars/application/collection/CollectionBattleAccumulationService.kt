@@ -33,6 +33,7 @@ class CollectionBattleAccumulationService(
     private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
+    private val random: Random,
 ) {
     // 틱이 주기보다 길어 다음 틱과 겹쳐도 상한을 넘지 않도록 틱마다가 아니라 서비스 전체가 나눠 쓴다
     private val requestPermits = Semaphore(properties.concurrency)
@@ -127,7 +128,7 @@ class CollectionBattleAccumulationService(
         val maxId = collectionPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
         return List(properties.playerCount) {
             collectionPlayerRepository.findFirstByIdGreaterThanEqualAndStatusOrderByIdAsc(
-                Random.nextLong(1, maxId + 1),
+                random.nextLong(1, maxId + 1),
                 CollectionPlayerStatus.ACTIVE,
             )
         }.filterNotNull()

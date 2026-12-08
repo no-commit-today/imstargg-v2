@@ -56,9 +56,13 @@ class RankedSeason private constructor(
             return list
         }
 
-        fun findUntilCurrent(
-            id: Int,
+        /** 요청의 시즌 id 를 시즌으로 바꾼다. id 가 없으면 현재 시즌, 첫 시즌 앞이거나 현재 시즌 뒤면 null 이다. */
+        fun resolve(
+            id: Int?,
             clock: Clock,
-        ): RankedSeason? = all(clock).find { it.id == id }
+        ): RankedSeason? {
+            if (id == null) return current(clock)
+            return all(clock).find { it.id == id }
+        }
     }
 }

@@ -7,7 +7,6 @@ import com.imstargg.api.brawlstars.domain.battle.BattlePlayer
 import com.imstargg.api.brawlstars.domain.battle.BattlePlayerBrawler
 import com.imstargg.api.brawlstars.domain.brawler.Brawlers
 import com.imstargg.api.brawlstars.domain.event.BattleEvent
-import com.imstargg.api.brawlstars.domain.player.Player
 import com.imstargg.api.support.OffsetLimit
 import com.imstargg.api.support.Slice
 import com.imstargg.api.support.jpa.toPageable
@@ -35,11 +34,12 @@ class BattleRepository(
     private val battleEventRepositoryWithCache: BattleEventRepositoryWithCache,
     private val brawlerRepositoryWithCache: BrawlerRepositoryWithCache,
 ) {
+    /** 플레이어가 없으면 null 이다. */
     fun find(
-        player: Player,
+        tag: BrawlStarsTag,
         offsetLimit: OffsetLimit,
-    ): Slice<Battle> {
-        val playerEntity = playerJpaRepository.findByBrawlStarsTag(player.tag.value)!!
+    ): Slice<Battle>? {
+        val playerEntity = playerJpaRepository.findByBrawlStarsTag(tag.value) ?: return null
 
         val battleSlice =
             battleJpaRepository.findSliceByPlayerIdOrderByBattleAtDesc(

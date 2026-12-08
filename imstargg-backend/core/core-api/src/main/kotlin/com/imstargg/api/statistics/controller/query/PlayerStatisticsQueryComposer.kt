@@ -3,7 +3,6 @@ package com.imstargg.api.statistics.controller.query
 import com.imstargg.api.brawlstars.application.BrawlerService
 import com.imstargg.api.brawlstars.controller.response.BrawlerResponse
 import com.imstargg.api.brawlstars.domain.BrawlStarsTag
-import com.imstargg.api.brawlstars.domain.brawler.Brawlers
 import com.imstargg.api.statistics.application.player.PlayerBrawlerStatsService
 import com.imstargg.api.statistics.controller.response.PlayerBrawlerRoleStatisticsItemResponse
 import com.imstargg.api.statistics.controller.response.PlayerBrawlerRoleStatisticsResponse
@@ -81,7 +80,7 @@ class PlayerStatisticsQueryComposer(
                 endAt = endAt,
             )
         val items = stats.items
-        val brawlers = Brawlers(brawlerService.getAll())
+        val brawlers = brawlerService.getBrawlers()
         val responseItems =
             items.map { item ->
                 PlayerBrawlerStatisticsItemResponse(
@@ -115,10 +114,10 @@ class PlayerStatisticsQueryComposer(
                 endAt = endAt,
             )
         val items = stats.items
-        val roleByBrawlerId = brawlerService.getAll().associate { it.id to it.role }
+        val brawlers = brawlerService.getBrawlers()
         val countsByRole: Map<BrawlerRole, ResultCount> =
             items
-                .mapNotNull { item -> roleByBrawlerId[item.brawlerId]?.let { it to item } }
+                .mapNotNull { item -> brawlers.find(item.brawlerId)?.let { it.role to item } }
                 .groupBy({ it.first }, { it.second })
                 .mapValues { (_, sameRoleItems) -> sameRoleItems.sumResultCount() }
         val responseItems =

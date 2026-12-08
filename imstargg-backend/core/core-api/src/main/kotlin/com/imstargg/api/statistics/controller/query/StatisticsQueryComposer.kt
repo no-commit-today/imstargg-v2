@@ -70,8 +70,8 @@ class StatisticsQueryComposer(
             )
         return statistics.items.map { item ->
             BrawlerPairResultStatisticsItemResponse(
-                brawler = brawlers.find(item.brawlerId)?.let { BrawlerResponse.of(it) },
-                pairBrawler = brawlers.find(item.pairBrawlerId)?.let { BrawlerResponse.of(it) },
+                brawler = brawlers.toBrawlerResponse(item.brawlerId),
+                pairBrawler = brawlers.toBrawlerResponse(item.pairBrawlerId),
                 battleCount = item.battleCount,
                 pickRate = item.pickRate,
                 winRate = item.winRate,
@@ -118,8 +118,8 @@ class StatisticsQueryComposer(
             )
         return statistics.items.map { item ->
             BrawlerEnemyResultStatisticsItemResponse(
-                brawler = brawlers.find(item.brawlerId)?.let { BrawlerResponse.of(it) },
-                enemyBrawler = brawlers.find(item.enemyBrawlerId)?.let { BrawlerResponse.of(it) },
+                brawler = brawlers.toBrawlerResponse(item.brawlerId),
+                enemyBrawler = brawlers.toBrawlerResponse(item.enemyBrawlerId),
                 battleCount = item.battleCount,
                 pickRate = item.pickRate,
                 winRate = item.winRate,
@@ -162,7 +162,7 @@ class StatisticsQueryComposer(
         )
     }
 
-    private fun brawlers(): Brawlers = Brawlers(brawlerService.getAll())
+    private fun brawlers(): Brawlers = brawlerService.getBrawlers()
 
     private fun Brawlers.toBrawlerResponse(id: BrawlStarsId): BrawlerResponse? = find(id)?.let { BrawlerResponse.of(it) }
 }

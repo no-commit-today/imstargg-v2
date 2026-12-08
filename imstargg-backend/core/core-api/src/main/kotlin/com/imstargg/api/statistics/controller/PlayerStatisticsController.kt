@@ -25,7 +25,9 @@ class PlayerStatisticsController(
         @PathVariable tag: String,
         @RequestParam(required = false) seasonNumber: Int?,
     ): ResponseEntity<PlayerBrawlerStatisticsResponse> {
-        val season = seasonNumber?.let { BrawlPassSeason.ofNumber(it) } ?: BrawlPassSeason.current(clock)
+        val season =
+            BrawlPassSeason.resolve(seasonNumber, clock)
+                ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonNumber=$seasonNumber")
         val response = playerStatisticsQueryComposer.getRankedBrawlerStatistics(BrawlStarsTag(tag), season)
         return ResponseEntity.ok(response)
     }
@@ -35,7 +37,9 @@ class PlayerStatisticsController(
         @PathVariable tag: String,
         @RequestParam(required = false) seasonId: Int?,
     ): ResponseEntity<PlayerBrawlerStatisticsResponse> {
-        val season = resolveRankedSeason(seasonId)
+        val season =
+            RankedSeason.resolve(seasonId, clock)
+                ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
         val response = playerStatisticsQueryComposer.getSoloRankedBrawlerStatistics(BrawlStarsTag(tag), season)
         return ResponseEntity.ok(response)
     }
@@ -45,7 +49,9 @@ class PlayerStatisticsController(
         @PathVariable tag: String,
         @RequestParam(required = false) seasonNumber: Int?,
     ): ResponseEntity<PlayerBrawlerRoleStatisticsResponse> {
-        val season = seasonNumber?.let { BrawlPassSeason.ofNumber(it) } ?: BrawlPassSeason.current(clock)
+        val season =
+            BrawlPassSeason.resolve(seasonNumber, clock)
+                ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonNumber=$seasonNumber")
         val response = playerStatisticsQueryComposer.getRankedBrawlerRoleStatistics(BrawlStarsTag(tag), season)
         return ResponseEntity.ok(response)
     }
@@ -55,16 +61,10 @@ class PlayerStatisticsController(
         @PathVariable tag: String,
         @RequestParam(required = false) seasonId: Int?,
     ): ResponseEntity<PlayerBrawlerRoleStatisticsResponse> {
-        val season = resolveRankedSeason(seasonId)
+        val season =
+            RankedSeason.resolve(seasonId, clock)
+                ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
         val response = playerStatisticsQueryComposer.getSoloRankedBrawlerRoleStatistics(BrawlStarsTag(tag), season)
         return ResponseEntity.ok(response)
-    }
-
-    private fun resolveRankedSeason(seasonId: Int?): RankedSeason {
-        if (seasonId == null) {
-            return RankedSeason.current(clock)
-        }
-        return RankedSeason.findUntilCurrent(seasonId, clock)
-            ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
     }
 }

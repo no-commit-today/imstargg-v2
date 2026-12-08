@@ -7,12 +7,11 @@ import org.junit.jupiter.api.Test
 
 class BrawlerRankStatisticsTest {
     @Test
-    fun `create 는 같은 브롤러의 count 를 병합해 item 을 만든다`() {
+    fun `create 는 브롤러마다 한 줄의 count 로 item 을 만든다`() {
         // given
         val counts =
             listOf(
-                BrawlerRankCount(BrawlStarsId(10L), RankCount(mapOf(1 to 2L))),
-                BrawlerRankCount(BrawlStarsId(10L), RankCount(mapOf(3 to 1L))),
+                BrawlerRankCount(BrawlStarsId(10L), RankCount(mapOf(1 to 2L, 3 to 1L))),
                 BrawlerRankCount(BrawlStarsId(20L), RankCount(mapOf(2 to 2L))),
             )
 

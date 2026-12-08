@@ -12,17 +12,8 @@ data class BrawlerRankStatistics(
     val items: List<BrawlerRankStatisticsItem>,
 ) {
     companion object {
-        fun create(counts: List<BrawlerRankCount>): BrawlerRankStatistics {
-            val items =
-                counts
-                    .groupBy { it.brawlerId }
-                    .map { (brawlerId, grouped) ->
-                        BrawlerRankCount(
-                            brawlerId = brawlerId,
-                            rankCount = grouped.map { it.rankCount }.reduce(RankCount::merge),
-                        ).toStatisticsItem()
-                    }
-            return BrawlerRankStatistics(items = items)
-        }
+        /** 브롤러마다 한 줄씩 받는다(패치·티어 구간·이벤트·브롤러가 통계 행의 키다). */
+        fun create(counts: List<BrawlerRankCount>): BrawlerRankStatistics =
+            BrawlerRankStatistics(items = counts.map { it.toStatisticsItem() })
     }
 }
