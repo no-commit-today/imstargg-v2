@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AdminLayout } from "../../admin-layout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiSpecDiffView } from "../_components/ApiSpecDiffView";
@@ -35,7 +34,7 @@ export default function ApiSpecDetailPage() {
   }, [load]);
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">API 스펙 스냅샷 #{id}</h2>
         <Link href="/api-specs">
@@ -84,6 +83,6 @@ export default function ApiSpecDetailPage() {
           </Tabs>
         </>
       )}
-    </AdminLayout>
+    </>
   );
 }

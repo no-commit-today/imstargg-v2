@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
-import { AdminLayout } from "../../../admin-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,10 +43,10 @@ export default function GearEditPage() {
     }
   };
 
-  if (!gear) return <AdminLayout><p>로딩 중...</p></AdminLayout>;
+  if (!gear) return <p>로딩 중...</p>;
 
   return (
-    <AdminLayout>
+    <>
       <h2 className="mb-4 text-2xl font-bold">기어 편집 - {brawlStarsId}</h2>
 
       <div className="space-y-6">
@@ -85,6 +84,6 @@ export default function GearEditPage() {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }

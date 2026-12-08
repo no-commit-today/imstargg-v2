@@ -2,7 +2,6 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AdminLayout } from "../admin-layout";
 import { Button } from "@/components/ui/button";
 import { FeedbackFilters } from "./_components/FeedbackFilters";
 import { FeedbackTable } from "./_components/FeedbackTable";
@@ -66,7 +65,7 @@ function FeedbackListContent() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">피드백</h2>
         <FeedbackFilters />
@@ -103,6 +102,6 @@ function FeedbackListContent() {
           </Button>
         </div>
       )}
-    </AdminLayout>
+    </>
   );
 }

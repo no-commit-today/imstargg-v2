@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AdminLayout } from "../admin-layout";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -61,7 +60,7 @@ export default function PatchesPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">패치일</h2>
         {data && (
@@ -145,6 +144,6 @@ export default function PatchesPage() {
           )}
         </>
       )}
-    </AdminLayout>
+    </>
   );
 }

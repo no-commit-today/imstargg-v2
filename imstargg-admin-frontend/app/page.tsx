@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdminLayout } from "./admin-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getDashboardSummary } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
@@ -51,7 +50,7 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <AdminLayout>
+    <>
       <h2 className="mb-4 text-2xl font-bold">대시보드</h2>
       {summary ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -102,6 +101,6 @@ export default function DashboardPage() {
       ) : (
         <p className="text-muted-foreground">로딩 중...</p>
       )}
-    </AdminLayout>
+    </>
   );
 }

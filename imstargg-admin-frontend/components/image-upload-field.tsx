@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -10,9 +10,7 @@ interface ImageUploadFieldProps {
   onUpload: (file: File) => Promise<void>;
   onUploaded?: () => void;
   emptyText?: string;
-  accept?: string;
   successMessage?: string;
-  errorMessage?: string;
   previewClassName?: string;
 }
 
@@ -21,26 +19,20 @@ export function ImageUploadField({
   onUpload,
   onUploaded,
   emptyText = "이미지 없음",
-  accept = "image/*",
   successMessage = "이미지가 업로드되었습니다.",
-  errorMessage = "업로드에 실패했습니다.",
   previewClassName = "max-h-32",
 }: ImageUploadFieldProps) {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [inputKey, setInputKey] = useState(0);
 
+  // 렌더 중 파생 + 바뀌거나 사라질 때 revoke 로 blob 누수 방지(PendingImageInput 과 같은 방식).
+  const previewUrl = useMemo(() => (pendingFile ? URL.createObjectURL(pendingFile) : null), [pendingFile]);
+
   useEffect(() => {
-    if (!pendingFile) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 파일을 비우면 미리보기도 비운다
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(pendingFile);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [pendingFile]);
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const handleSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -61,7 +53,7 @@ export function ImageUploadField({
       resetPending();
       onUploaded?.();
     } catch {
-      toast.error(errorMessage);
+      toast.error("업로드에 실패했습니다.");
     } finally {
       setUploading(false);
     }
@@ -80,7 +72,7 @@ export function ImageUploadField({
       {pendingFile && (
         <p className="text-xs text-muted-foreground">선택됨: {pendingFile.name}</p>
       )}
-      <Input key={inputKey} type="file" accept={accept} onChange={handleSelect} />
+      <Input key={inputKey} type="file" accept="image/*" onChange={handleSelect} />
       {pendingFile && (
         <div className="flex gap-2">
           <Button size="sm" onClick={handleSave} disabled={uploading}>

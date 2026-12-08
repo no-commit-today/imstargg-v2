@@ -8,10 +8,9 @@ import { updateFeedbackCheck } from "@/lib/api/operation/feedback";
 interface Props {
   id: number;
   initialChecked: boolean;
-  onChanged?: (checked: boolean) => void;
 }
 
-export function FeedbackCheckToggle({ id, initialChecked, onChanged }: Props) {
+export function FeedbackCheckToggle({ id, initialChecked }: Props) {
   const [checked, setChecked] = useState(initialChecked);
   const [busy, setBusy] = useState(false);
 
@@ -21,7 +20,6 @@ export function FeedbackCheckToggle({ id, initialChecked, onChanged }: Props) {
     setChecked(next); // optimistic
     try {
       await updateFeedbackCheck(id, next);
-      onChanged?.(next);
     } catch {
       setChecked(prev);
       toast.error("체크 상태 변경에 실패했습니다");

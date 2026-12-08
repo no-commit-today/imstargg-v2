@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdminLayout } from "../admin-layout";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -24,7 +23,7 @@ export default function BrawlerListPage() {
   }, []);
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">브롤러 관리</h2>
         <Link href="/brawlers/new">
@@ -62,6 +61,6 @@ export default function BrawlerListPage() {
           ))}
         </TableBody>
       </Table>
-    </AdminLayout>
+    </>
   );
 }

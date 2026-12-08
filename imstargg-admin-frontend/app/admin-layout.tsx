@@ -17,7 +17,7 @@ const navItems = [
   { href: "/feedbacks", label: "피드백" },
 ];
 
-export function AdminLayout({ children }: { children: React.ReactNode }) {
+export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -44,4 +44,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 overflow-auto p-6">{children}</main>
     </div>
   );
+}
+
+// 루트 레이아웃이 AdminShell 로 한 번 감싼다. 공식 뉴스 두 화면이 operation 으로 옮겨지며
+// 감싸기를 걷어낼 때까지만 남겨 두는 통과용이다(감싸면 사이드바가 두 번 그려진다).
+export function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

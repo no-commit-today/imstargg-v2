@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdminLayout } from "../admin-layout";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -93,7 +92,7 @@ export default function EventModeListPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">이벤트 모드 관리</h2>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -172,6 +171,6 @@ export default function EventModeListPage() {
           ))}
         </TableBody>
       </Table>
-    </AdminLayout>
+    </>
   );
 }

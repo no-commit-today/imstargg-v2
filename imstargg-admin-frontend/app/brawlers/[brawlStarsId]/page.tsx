@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
-import { AdminLayout } from "../../admin-layout";
 import { Button } from "@/components/ui/button";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -238,7 +237,7 @@ export default function BrawlerDetailPage() {
     getGears().then(setGears);
   }, [loadDetail]);
 
-  if (!detail) return <AdminLayout><p>로딩 중...</p></AdminLayout>;
+  if (!detail) return <p>로딩 중...</p>;
 
   const handleSaveMessages = async () => {
     try {
@@ -301,7 +300,7 @@ export default function BrawlerDetailPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <h2 className="mb-4 text-2xl font-bold">브롤러 상세 - {brawlStarsId}</h2>
 
       <div className="max-w-3xl space-y-6">
@@ -439,6 +438,6 @@ export default function BrawlerDetailPage() {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }

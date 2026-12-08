@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AdminLayout } from "../../admin-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -221,7 +220,7 @@ export default function BrawlerCreatePage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <h2 className="mb-4 text-2xl font-bold">브롤러 등록</h2>
       <div className="max-w-2xl space-y-6">
         <Card>
@@ -312,6 +311,6 @@ export default function BrawlerCreatePage() {
           <Button variant="outline" onClick={() => router.push("/brawlers")}>취소</Button>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

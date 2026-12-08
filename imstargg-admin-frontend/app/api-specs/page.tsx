@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AdminLayout } from "../admin-layout";
 import {
   Table,
   TableBody,
@@ -37,7 +36,7 @@ export default function ApiSpecListPage() {
   }, [load]);
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">API 스펙 추적</h2>
       </div>
@@ -83,6 +82,6 @@ export default function ApiSpecListPage() {
           </TableBody>
         </Table>
       )}
-    </AdminLayout>
+    </>
   );
 }
