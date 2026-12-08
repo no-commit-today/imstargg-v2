@@ -1,5 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
+import com.imstargg.admin.brawlstars.domain.BrawlStarsPatchRegistrationWindow
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchRegistrationPolicy
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
@@ -16,12 +17,13 @@ class AdminBrawlStarsPatchService(
     private val brawlStarsPatchJpaRepository: BrawlStarsPatchJpaRepository,
     private val clock: Clock,
 ) {
-    fun findAll(): BrawlStarsPatchList {
+    fun findAll(): List<BrawlStarsPatchEntity> = brawlStarsPatchJpaRepository.findAllByOrderByPatchDateDesc()
+
+    fun getRegistrationWindow(): BrawlStarsPatchRegistrationWindow {
         val today = LocalDate.now(clock)
-        return BrawlStarsPatchList(
+        return BrawlStarsPatchRegistrationWindow(
             today = today,
             earliestRegistrableDate = BrawlStarsPatchRegistrationPolicy.earliestRegistrableDate(today),
-            patches = brawlStarsPatchJpaRepository.findAllByOrderByPatchDateDesc(),
         )
     }
 

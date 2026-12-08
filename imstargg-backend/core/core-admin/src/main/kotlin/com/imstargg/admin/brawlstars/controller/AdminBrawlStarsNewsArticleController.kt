@@ -25,8 +25,8 @@ class AdminBrawlStarsNewsArticleController(
         @PathVariable id: Long,
     ): ResponseEntity<BrawlStarsNewsArticleDetailResponse> =
         ResponseEntity.ok(
-            service.getDetail(id).let {
-                BrawlStarsNewsArticleDetailResponse.of(entity = it.entity, previous = it.previous)
+            service.getDetail(id).let { (entity, previous) ->
+                BrawlStarsNewsArticleDetailResponse.of(entity = entity, previous = previous)
             },
         )
 

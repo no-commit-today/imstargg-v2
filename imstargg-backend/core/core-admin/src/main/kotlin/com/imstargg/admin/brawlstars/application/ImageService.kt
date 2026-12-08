@@ -1,6 +1,8 @@
 package com.imstargg.admin.brawlstars.application
 
+import com.imstargg.admin.brawlstars.domain.Image
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
+import com.imstargg.admin.brawlstars.domain.UnregisteredImages
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorageService
 import com.imstargg.admin.brawlstars.implement.ImageTargetReader
@@ -73,7 +75,6 @@ class ImageService(
         val registeredIds = imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.brawlStarsId }.toSet()
         val unregisteredIds = (targetIds - registeredIds).sorted()
         return UnregisteredImages(
-            type = type,
             targetCount = targetIds.size,
             registeredCount = targetIds.size - unregisteredIds.size,
             unregisteredBrawlStarsIds = unregisteredIds,

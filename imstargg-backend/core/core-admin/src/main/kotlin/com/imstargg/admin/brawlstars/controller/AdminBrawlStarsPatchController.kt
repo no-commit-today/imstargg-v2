@@ -20,12 +20,12 @@ class AdminBrawlStarsPatchController(
 ) {
     @GetMapping("/patches")
     fun list(): ResponseEntity<BrawlStarsPatchListResponse> {
-        val list = service.findAll()
+        val window = service.getRegistrationWindow()
         return ResponseEntity.ok(
             BrawlStarsPatchListResponse(
-                today = list.today,
-                earliestRegistrableDate = list.earliestRegistrableDate,
-                patches = list.patches.map(BrawlStarsPatchResponse::of),
+                today = window.today,
+                earliestRegistrableDate = window.earliestRegistrableDate,
+                patches = service.findAll().map(BrawlStarsPatchResponse::of),
             ),
         )
     }

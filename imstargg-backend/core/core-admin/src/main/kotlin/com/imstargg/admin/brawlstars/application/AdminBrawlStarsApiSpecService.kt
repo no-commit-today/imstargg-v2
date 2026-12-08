@@ -14,12 +14,12 @@ class AdminBrawlStarsApiSpecService(
 ) {
     fun findAll(): List<BrawlStarsApiSpecEntity> = brawlStarsApiSpecJpaRepository.findAllByOrderByCollectedAtDesc()
 
-    fun getDetail(id: Long): BrawlStarsApiSpecDetail {
+    fun getDetail(id: Long): Pair<BrawlStarsApiSpecEntity, BrawlStarsApiSpecEntity?> {
         val entity =
             brawlStarsApiSpecJpaRepository
                 .findById(id)
                 .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "BrawlStarsApiSpec not found: id=$id") }
         val previous = brawlStarsApiSpecJpaRepository.findTopByCollectedAtLessThanOrderByCollectedAtDesc(entity.collectedAt)
-        return BrawlStarsApiSpecDetail(entity = entity, previous = previous)
+        return entity to previous
     }
 }

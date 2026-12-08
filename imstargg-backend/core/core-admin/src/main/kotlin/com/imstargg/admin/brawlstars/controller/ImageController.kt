@@ -43,7 +43,7 @@ class ImageController(
         val unregistered = imageService.findUnregistered(type)
         return ResponseEntity.ok(
             UnregisteredImagesResponse(
-                type = unregistered.type,
+                type = type,
                 targetCount = unregistered.targetCount,
                 registeredCount = unregistered.registeredCount,
                 unregisteredBrawlStarsIds = unregistered.unregisteredBrawlStarsIds,

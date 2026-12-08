@@ -1,5 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
+import com.imstargg.admin.brawlstars.domain.BrawlerInfoSummary
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerInfoEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerInfoJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository

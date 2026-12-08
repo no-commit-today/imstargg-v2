@@ -144,7 +144,6 @@ class ImageServiceTest
 
             val result = sut.findUnregistered(BrawlStarsImageType.PLAYER_ICON)
 
-            assertThat(result.type).isEqualTo(BrawlStarsImageType.PLAYER_ICON)
             assertThat(result.targetCount).isEqualTo(4)
             assertThat(result.registeredCount).isEqualTo(1)
             assertThat(result.unregisteredBrawlStarsIds).containsExactly(28000001L, 28000002L, 28000004L)

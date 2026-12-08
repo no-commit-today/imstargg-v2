@@ -21,8 +21,8 @@ class AdminBrawlStarsApiSpecController(
         @PathVariable id: Long,
     ): ResponseEntity<BrawlStarsApiSpecDetailResponse> =
         ResponseEntity.ok(
-            service.getDetail(id).let {
-                BrawlStarsApiSpecDetailResponse.of(entity = it.entity, previous = it.previous)
+            service.getDetail(id).let { (entity, previous) ->
+                BrawlStarsApiSpecDetailResponse.of(entity = entity, previous = previous)
             },
         )
 }

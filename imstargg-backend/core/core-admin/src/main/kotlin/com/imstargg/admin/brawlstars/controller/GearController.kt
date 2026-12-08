@@ -20,7 +20,7 @@ class GearController(
     private val gearService: GearService,
 ) {
     @GetMapping("/gears")
-    fun getAll(): ResponseEntity<List<GearResponse>> = ResponseEntity.ok(gearService.findAll().map(GearResponse::from))
+    fun getAll(): ResponseEntity<List<GearResponse>> = ResponseEntity.ok(gearService.findAll().map(GearResponse::of))
 
     @PostMapping("/gears")
     fun create(

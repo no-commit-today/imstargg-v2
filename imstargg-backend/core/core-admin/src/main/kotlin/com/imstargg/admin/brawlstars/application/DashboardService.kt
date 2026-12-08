@@ -1,5 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
+import com.imstargg.admin.brawlstars.domain.DashboardSummary
 import com.imstargg.admin.brawlstars.implement.ImageTargetReader
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType

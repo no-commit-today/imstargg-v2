@@ -26,7 +26,7 @@ class BrawlerController(
     private val brawlerService: BrawlerService,
 ) {
     @GetMapping("/brawlers")
-    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerService.findAll().map(BrawlerResponse::from))
+    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerService.findAll().map(BrawlerResponse::of))
 
     @GetMapping("/brawlers/{brawlStarsId}")
     fun getDetail(
@@ -35,7 +35,7 @@ class BrawlerController(
         val brawler =
             brawlerService.findDetail(brawlStarsId)
                 ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(BrawlerDetailResponse.from(brawler))
+        return ResponseEntity.ok(BrawlerDetailResponse.of(brawler))
     }
 
     @PostMapping("/brawlers")
@@ -112,7 +112,11 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BrawlerSubItemCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createStarPower(brawlStarsId, request.brawlStarsId, request.names)
+        brawlerService.createStarPower(
+            brawlerBrawlStarsId = brawlStarsId,
+            brawlStarsId = request.brawlStarsId,
+            names = request.names,
+        )
         return ResponseEntity.ok().build()
     }
 
@@ -141,7 +145,11 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BrawlerSubItemCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createGadget(brawlStarsId, request.brawlStarsId, request.names)
+        brawlerService.createGadget(
+            brawlerBrawlStarsId = brawlStarsId,
+            brawlStarsId = request.brawlStarsId,
+            names = request.names,
+        )
         return ResponseEntity.ok().build()
     }
 
@@ -170,7 +178,11 @@ class BrawlerController(
         @PathVariable brawlStarsId: Long,
         @RequestBody request: BrawlerSubItemCreateRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createHyperCharge(brawlStarsId, request.brawlStarsId, request.names)
+        brawlerService.createHyperCharge(
+            brawlerBrawlStarsId = brawlStarsId,
+            brawlStarsId = request.brawlStarsId,
+            names = request.names,
+        )
         return ResponseEntity.ok().build()
     }
 

@@ -19,10 +19,10 @@ class AdminBrawlStarsNewsArticleService(
 ) {
     fun findAll(): List<AdminBrawlStarsNewsArticleSummary> = adminBrawlStarsNewsArticleRepository.findLastVersions()
 
-    fun getDetail(id: Long): BrawlStarsNewsArticleDetail {
+    fun getDetail(id: Long): Pair<BrawlStarsNewsArticleEntity, BrawlStarsNewsArticleEntity?> {
         val entity = getEntity(id)
         val previous = brawlStarsNewsArticleJpaRepository.findPrevious(entity.link, beforeId = id)
-        return BrawlStarsNewsArticleDetail(entity = entity, previous = previous)
+        return entity to previous
     }
 
     fun findVersions(id: Long): List<AdminBrawlStarsNewsArticleSummary> =

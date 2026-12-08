@@ -150,6 +150,7 @@ class ImageControllerTest
                 .get("/images/unregistered") { param("type", "BATTLE_EVENT_MAP") }
                 .andExpect {
                     status { isOk() }
+                    jsonPath("$.type") { value("BATTLE_EVENT_MAP") }
                     jsonPath("$.targetCount") { value(2) }
                     jsonPath("$.registeredCount") { value(1) }
                     jsonPath("$.unregisteredBrawlStarsIds.length()") { value(1) }

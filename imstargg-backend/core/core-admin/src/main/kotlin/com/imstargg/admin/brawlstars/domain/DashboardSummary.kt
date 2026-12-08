@@ -1,4 +1,4 @@
-package com.imstargg.admin.brawlstars.application
+package com.imstargg.admin.brawlstars.domain
 
 data class DashboardSummary(
     val brawlerTotal: Int,

@@ -1,4 +1,4 @@
-package com.imstargg.admin.brawlstars.application
+package com.imstargg.admin.brawlstars.domain
 
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
