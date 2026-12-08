@@ -75,7 +75,7 @@ test.describe("/players/[tag] 첫 HTML", () => {
     expect(html).toContain("41%");
     const first = html.slice(html.indexOf('<li class="isg-result-row"'));
     const row = first.slice(0, first.indexOf("</li>"));
-    expect(row).toContain('data-result="loss"');
+    expect(row).toContain('data-result="defeat"');
     expect(row).toContain(">브롤볼<");
     expect(row).toContain(">인기 급증<");
     expect(row).toContain(">경쟁전<");

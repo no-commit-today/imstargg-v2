@@ -16,8 +16,8 @@ export interface OwnedRow {
   brawler: Brawler;
   owned: PlayerBrawler;
   battles: number;
-  wins: number;
-  losses: number;
+  victories: number;
+  defeats: number;
   draws: number;
   /** 응답의 승률(승 ÷ 전체 전투). 전투가 없으면 null. */
   winRate: number | null;
@@ -36,8 +36,8 @@ export function joinOwnedWithSeason(owned: readonly PlayerBrawler[], stats: read
       brawler: o.brawler,
       owned: o,
       battles,
-      wins: s?.victoryCount ?? 0,
-      losses: s?.defeatCount ?? 0,
+      victories: s?.victoryCount ?? 0,
+      defeats: s?.defeatCount ?? 0,
       draws: s?.drawCount ?? 0,
       winRate: s && battles > 0 ? s.winRate : null,
     });
@@ -51,8 +51,8 @@ export type RoleValue = BrawlerRole | "";
 export function roleCells(rows: readonly OwnedRow[]): RoleFilterCell<RoleValue>[] {
   const sum = (list: readonly OwnedRow[]) => {
     const battles = list.reduce((n, r) => n + r.battles, 0);
-    const wins = list.reduce((n, r) => n + r.wins, 0);
-    return { battles, winRate: battles === 0 ? null : formatPercent(wins / battles) };
+    const victories = list.reduce((n, r) => n + r.victories, 0);
+    return { battles, winRate: battles === 0 ? null : formatPercent(victories / battles) };
   };
   return [
     { value: "", name: "전체", iconUrl: null, ...sum(rows) },

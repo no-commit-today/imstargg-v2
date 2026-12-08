@@ -29,6 +29,14 @@ const baseDto: BattleResponse = {
 };
 
 describe("toBattle", () => {
+  it("결과를 victory · defeat · draw 로 옮기고 모르는 값 · 없음은 null", () => {
+    expect(toBattle(baseDto).result).toBe("victory");
+    expect(toBattle({ ...baseDto, result: "DEFEAT" }).result).toBe("defeat");
+    expect(toBattle({ ...baseDto, result: "DRAW" }).result).toBe("draw");
+    expect(toBattle({ ...baseDto, result: null }).result).toBeNull();
+    expect(toBattle({ ...baseDto, result: "TIE" as "DRAW" }).result).toBeNull();
+  });
+
   it("rank 가 null 이면 resultType=RESULT", () => {
     const sut = toBattle(baseDto);
     expect(sut.resultType).toBe("RESULT");

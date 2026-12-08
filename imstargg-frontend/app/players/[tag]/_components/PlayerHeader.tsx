@@ -127,13 +127,13 @@ export function PlayerHeader({ shell }: { shell: Found }) {
           </div>
           <div className="small flex min-h-(--lh-small) flex-wrap items-center gap-8 text-ink-2 max-lg:hidden">
             <span>
-              3v3 승리 <Value>{v.wins.trio}</Value>
+              3v3 승리 <Value>{v.victories3vs3}</Value>
             </span>
             <span>
-              솔로 승리 <Value>{v.wins.solo}</Value>
+              솔로 승리 <Value>{v.victoriesSolo}</Value>
             </span>
             <span>
-              듀오 승리 <Value>{v.wins.duo}</Value>
+              듀오 승리 <Value>{v.victoriesDuo}</Value>
             </span>
           </div>
         </div>
@@ -169,10 +169,10 @@ export function PlayerHeader({ shell }: { shell: Found }) {
         </div>
         <div className="flex min-w-0 flex-nowrap items-center gap-8 [&>*]:flex-none">
           <span>
-            3v3 승 <Value>{v.wins.trio}</Value>
+            3v3 승 <Value>{v.victories3vs3}</Value>
           </span>
           <span>
-            쇼다운 승 <Value>{v.wins.showdown}</Value>
+            쇼다운 승 <Value>{v.victoriesShowdown}</Value>
           </span>
           {v.club ? (
             // 누르는 상자 44 는 위아래로 줄 밖에 걸쳐 줄 높이를 캡션 16 그대로 둔다(보드 `.l-gray__line > .l-club`).

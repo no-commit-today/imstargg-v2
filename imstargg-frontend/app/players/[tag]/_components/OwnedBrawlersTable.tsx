@@ -137,7 +137,7 @@ export function OwnedBrawlersTable({ rows, hasStats, sort, onSort, busy, labelle
                     <Build row={row} />
                   </DetailItem>
                   <DetailItem term="최고 트로피">{formatNumber(o.highestTrophies)}</DetailItem>
-                  <DetailItem term="승-패-무">{hasStats ? `${row.wins}-${row.losses}-${row.draws}` : <TableNoValue />}</DetailItem>
+                  <DetailItem term="승-패-무">{hasStats ? `${row.victories}-${row.defeats}-${row.draws}` : <TableNoValue />}</DetailItem>
                   <DetailItem term="프레스티지">
                     {o.prestigeLevel > 0 ? <TrophyBadge prestige={o.prestigeLevel} trophies={o.trophies} /> : "0"}
                   </DetailItem>

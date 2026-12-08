@@ -9,7 +9,7 @@ import type { RecentSummaryView } from "../_lib/recentBattles";
  */
 export function RecentSummary({ view }: { view: RecentSummaryView }) {
   const pct = percentInt(view.winRate);
-  const record = `${view.wins}승 ${view.losses}패`;
+  const record = `${view.victories}승 ${view.defeats}패`;
   return (
     <section className="isg-card" aria-label="최근 25전투 요약">
       <div className="isg-card__body pt-16">
@@ -27,8 +27,8 @@ export function RecentSummary({ view }: { view: RecentSummaryView }) {
               }
             >
               <svg viewBox="0 0 36 36" aria-hidden="true">
-                <circle className="isg-donut__loss" cx="18" cy="18" r="15.915" />
-                <circle className="isg-donut__win" cx="18" cy="18" r="15.915" strokeDasharray={`${pct ?? 0} ${100 - (pct ?? 0)}`} />
+                <circle className="isg-donut__defeat" cx="18" cy="18" r="15.915" />
+                <circle className="isg-donut__victory" cx="18" cy="18" r="15.915" strokeDasharray={`${pct ?? 0} ${100 - (pct ?? 0)}`} />
               </svg>
               <span className="isg-donut__pct" aria-hidden="true">
                 {percentText(view.winRate)}

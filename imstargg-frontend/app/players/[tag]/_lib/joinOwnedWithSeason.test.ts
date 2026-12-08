@@ -56,7 +56,7 @@ const STATS = [stat(COLT, 142, 88, 52, 2), stat(PAM, 81, 47, 33, 1), stat(EMZ, 8
 describe("joinOwnedWithSeason", () => {
   it("보유 브롤러마다 그 시즌 통계를 브롤러 id 로 잇는다(없으면 0전투), 브롤러가 빠진 줄은 뺀다", () => {
     const rows = joinOwnedWithSeason(OWNED, STATS);
-    expect(rows.map((r) => [r.brawler.name, r.battles, r.wins, r.losses, r.draws, r.winRate])).toEqual([
+    expect(rows.map((r) => [r.brawler.name, r.battles, r.victories, r.defeats, r.draws, r.winRate])).toEqual([
       ["불", 0, 0, 0, 0, null],
       ["콜트", 142, 88, 52, 2, 88 / 142],
       ["팸", 81, 47, 33, 1, 47 / 81],

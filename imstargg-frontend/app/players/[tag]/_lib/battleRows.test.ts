@@ -32,7 +32,7 @@ function battle(o: Partial<Battle>): Battle {
     event: { id: 15000007, modeId: 0, modeName: "젬그랩", modeIconUrl: "mode/0", mapName: "암석 광산" },
     mode: "GEM_GRAB",
     type: "RANKED",
-    result: "DEFEAT",
+    result: "defeat",
     duration: 118,
     starPlayerTag: "#CCC",
     rank: null,
@@ -59,7 +59,7 @@ describe("toBattleRow — 결과형", () => {
   const row = toBattleRow(battle({}), ME);
 
   it("결과 · 모드(이벤트 모드 번호의 색 키) · 맵 · 소요 시간 · 트로피 변동", () => {
-    expect(row.result).toEqual({ type: "loss" });
+    expect(row.result).toEqual({ type: "defeat" });
     expect(row.mode).toEqual({ name: "젬그랩", key: "gem-grab", iconUrl: "mode/0" });
     expect(row.mapName).toBe("암석 광산");
     expect(row.duration).toBe("1분 58초");
@@ -87,8 +87,8 @@ describe("toBattleRow — 결과형", () => {
     expect(row.panel?.type).toBe("versus");
     if (row.panel?.type !== "versus") return;
     const [ours, theirs] = row.panel.teams;
-    expect(ours).toMatchObject({ label: "우리 팀", result: "loss" });
-    expect(theirs).toMatchObject({ label: "상대 팀", result: "win" });
+    expect(ours).toMatchObject({ label: "우리 팀", result: "defeat" });
+    expect(theirs).toMatchObject({ label: "상대 팀", result: "victory" });
     expect(row.panel.ranked).toBe(false);
     expect(ours.players.map((x) => [x.name, x.me])).toEqual([
       ["다람쥐", false],
@@ -101,7 +101,7 @@ describe("toBattleRow — 결과형", () => {
   });
 
   it("무승부는 두 팀 모두 무승부, 결과가 없으면 결과 null", () => {
-    const draw = toBattleRow(battle({ result: "DRAW" }), ME);
+    const draw = toBattleRow(battle({ result: "draw" }), ME);
     expect(draw.result).toEqual({ type: "draw" });
     if (draw.panel?.type === "versus") expect(draw.panel.teams.map((t) => t.result)).toEqual(["draw", "draw"]);
     const unknown = toBattleRow(battle({ result: null }), ME);

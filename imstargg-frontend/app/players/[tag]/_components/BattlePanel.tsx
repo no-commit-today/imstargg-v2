@@ -32,7 +32,7 @@ function PlayerLink({ p }: { p: PanelPlayer }) {
 const TEAM_COLS = "grid grid-cols-[minmax(0,1fr)_40px] items-center gap-x-4 lg:grid-cols-[minmax(0,1fr)_40px_52px] lg:gap-x-8";
 
 function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
-  const resultText = team.result === "win" ? "승리" : team.result === "loss" ? "패배" : team.result === "draw" ? "무승부" : null;
+  const resultText = team.result === "victory" ? "승리" : team.result === "defeat" ? "패배" : team.result === "draw" ? "무승부" : null;
   return (
     <section
       className="grid gap-4 rounded-12 bg-surface px-4 py-8 [--control-bg:var(--fill)] lg:p-12"

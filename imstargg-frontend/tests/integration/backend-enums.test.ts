@@ -29,7 +29,7 @@ function tsUnionValues(file: string, name: string): string[] {
 const PAIRS: { kotlin: string; ts: string; name: string; intendedMissing?: string[] }[] = [
   { kotlin: "BattleMode.kt", ts: "src/domains/battle/dto.ts", name: "BattleMode" },
   { kotlin: "BattleType.kt", ts: "src/domains/battle/dto.ts", name: "BattleType" },
-  { kotlin: "BattleResult.kt", ts: "src/domains/battle/dto.ts", name: "BattleResult" },
+  { kotlin: "BattleResult.kt", ts: "src/domains/battle/dto.ts", name: "BattleResultDto" },
   { kotlin: "BattleEventModeResultType.kt", ts: "src/domains/event/dto.ts", name: "BattleEventModeResultType" },
   { kotlin: "BrawlerRarity.kt", ts: "src/domains/brawler/dto.ts", name: "BrawlerRarity" },
   { kotlin: "GearRarity.kt", ts: "src/domains/brawler/dto.ts", name: "GearRarity" },

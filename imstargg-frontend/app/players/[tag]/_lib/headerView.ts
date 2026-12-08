@@ -17,7 +17,10 @@ export interface ProfileView {
   prestige: string;
   fame: { label: string; points: string; imageUrl: string | null } | null;
   /** 3v3 · 솔로 · 듀오 승리, 쇼다운 = 솔로 + 듀오(1024 미만 줄, 데이터 공백 문서 2절). */
-  wins: { trio: string; solo: string; duo: string; showdown: string };
+  victories3vs3: string;
+  victoriesSolo: string;
+  victoriesDuo: string;
+  victoriesShowdown: string;
   /** 클럽 배지는 응답에 없어 화면이 고정 그림을 쓴다(설계 7절). */
   club: { name: string; href: string } | null;
 }
@@ -37,12 +40,10 @@ export function toProfileView(p: Player): ProfileView {
     level: formatNumber(p.expLevel),
     prestige: formatNumber(p.totalPrestigeLevel),
     fame,
-    wins: {
-      trio: formatNumber(p.victories3vs3),
-      solo: formatNumber(p.victoriesSolo),
-      duo: formatNumber(p.victoriesDuo),
-      showdown: formatNumber(p.victoriesSolo + p.victoriesDuo),
-    },
+    victories3vs3: formatNumber(p.victories3vs3),
+    victoriesSolo: formatNumber(p.victoriesSolo),
+    victoriesDuo: formatNumber(p.victoriesDuo),
+    victoriesShowdown: formatNumber(p.victoriesSolo + p.victoriesDuo),
     club: p.club ? { name: p.club.name, href: routes.club(p.club.tag) } : null,
   };
 }
@@ -96,10 +97,10 @@ export function toRecentKpis(battles: readonly Battle[] | null): RecentKpis {
   if (battles === null) return { winRate: null, record: null, trophyChange: null };
   const recent = battles.slice(0, SUMMARY_BATTLE_LIMIT);
   const summary = summarizeBattles(recent);
-  const decided = summary.wins + summary.losses > 0;
+  const decided = summary.victories + summary.defeats > 0;
   return {
     winRate: decided ? percentText(summary.winRate) : null,
-    record: decided ? `${summary.wins}승 ${summary.losses}패` : null,
+    record: decided ? `${summary.victories}승 ${summary.defeats}패` : null,
     trophyChange: recent.length === 0 ? null : signed(recent.reduce((sum, b) => sum + (b.trophyChange ?? 0), 0)),
   };
 }

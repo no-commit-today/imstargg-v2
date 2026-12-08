@@ -95,7 +95,7 @@ describe("BattlesTab", () => {
     expect(within(list).getAllByRole("listitem").filter((li) => li.classList.contains("isg-result-row"))).toHaveLength(4);
     expect(rows()).toHaveLength(4);
     expect(within(list).getAllByText("암석 광산").length).toBeGreaterThan(0);
-    expect(within(list).getAllByText("패배")[0]).toHaveClass("isg-result--loss");
+    expect(within(list).getAllByText("패배")[0]).toHaveClass("isg-result--defeat");
     expect(within(list).getByText("#2")).toHaveClass("isg-result--rank");
     expect(within(list).getAllByText("경쟁전").length).toBeGreaterThan(0);
     expect(within(list).getByText("솔로 · 10명")).toBeInTheDocument();

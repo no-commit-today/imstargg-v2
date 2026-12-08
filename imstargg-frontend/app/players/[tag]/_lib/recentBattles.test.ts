@@ -44,18 +44,18 @@ function battle({ result = null, rank = null, me = [16000001, "콜트", "DAMAGE_
 describe("toRecentSummary", () => {
   it("센 전투(결과 · 순위가 있는 것)로 승패 · 승률 · 많이 쓴 브롤러 셋 · 역할 일곱 칸을 만든다", () => {
     const list = [
-      battle({ result: "VICTORY" }),
-      battle({ result: "VICTORY" }),
-      battle({ result: "DEFEAT" }),
-      battle({ result: "VICTORY", me: [16000016, "팸", "SUPPORT"] }),
-      battle({ result: "DEFEAT", me: [16000016, "팸", "SUPPORT"] }),
-      battle({ result: "DRAW", me: [16000000, "쉘리", "DAMAGE_DEALER"] }),
-      battle({ result: "VICTORY", me: [16000020, "프랭크", "TANK"] }),
+      battle({ result: "victory" }),
+      battle({ result: "victory" }),
+      battle({ result: "defeat" }),
+      battle({ result: "victory", me: [16000016, "팸", "SUPPORT"] }),
+      battle({ result: "defeat", me: [16000016, "팸", "SUPPORT"] }),
+      battle({ result: "draw", me: [16000000, "쉘리", "DAMAGE_DEALER"] }),
+      battle({ result: "victory", me: [16000020, "프랭크", "TANK"] }),
       battle({ result: null, me: [16000030, "엠즈", "CONTROLLER"] }), // 결과가 없는 전투는 세지 않는다
       battle({ rank: 2, teams: 10, me: [16000003, "브록", "MARKSMAN"], modeId: 6, mode: "SOLO_SHOWDOWN" }), // 솔로 10팀 → 4위까지 승
     ];
     const v = toRecentSummary(list, ME)!;
-    expect(v).toMatchObject({ counted: 8, wins: 5, losses: 2 });
+    expect(v).toMatchObject({ counted: 8, victories: 5, defeats: 2 });
     expect(v.winRate).toBeCloseTo(5 / 7);
     expect(v.tops.map((t) => [t.name, t.battles, t.winRate, t.record])).toEqual([
       ["콜트", 3, "67%", "2승 1패"],
@@ -84,16 +84,16 @@ describe("toRecentSummary", () => {
 describe("toModeWinRates", () => {
   it("모드(이벤트 모드 번호, 없으면 전투 모드)마다 전투 수 · 승률, 많은 차례 다섯 줄과 그 외 묶음", () => {
     const list = [
-      battle({ result: "VICTORY", modeId: 2 }),
-      battle({ result: "DEFEAT", modeId: 2 }),
-      battle({ result: "VICTORY", modeId: 2 }),
-      battle({ result: "VICTORY", modeId: 5 }),
-      battle({ result: "VICTORY", modeId: 5 }),
-      battle({ result: "DRAW", modeId: 17 }),
-      battle({ result: "VICTORY", modeId: 20 }),
-      battle({ result: "VICTORY", modeId: 0 }),
-      battle({ result: "DEFEAT", modeId: 45 }),
-      battle({ result: "VICTORY", modeId: null, mode: "BASKET_BRAWL" }),
+      battle({ result: "victory", modeId: 2 }),
+      battle({ result: "defeat", modeId: 2 }),
+      battle({ result: "victory", modeId: 2 }),
+      battle({ result: "victory", modeId: 5 }),
+      battle({ result: "victory", modeId: 5 }),
+      battle({ result: "draw", modeId: 17 }),
+      battle({ result: "victory", modeId: 20 }),
+      battle({ result: "victory", modeId: 0 }),
+      battle({ result: "defeat", modeId: 45 }),
+      battle({ result: "victory", modeId: null, mode: "BASKET_BRAWL" }),
       battle({ result: null, modeId: 3 }), // 세지 않는다
     ];
     const v = toModeWinRates(list)!;
@@ -110,7 +110,7 @@ describe("toModeWinRates", () => {
   });
 
   it("이벤트가 없는 전투는 전투 모드 이름으로 묶고 색 키가 없다", () => {
-    const v = toModeWinRates([battle({ result: "VICTORY", modeId: null, mode: "BRAWL_BALL" })])!;
+    const v = toModeWinRates([battle({ result: "victory", modeId: null, mode: "BRAWL_BALL" })])!;
     expect(v.rows).toEqual([{ key: "BRAWL_BALL", name: "브롤볼", modeKey: null, iconUrl: null, battles: 1, winRate: "100%" }]);
     expect(v.rest).toBeNull();
   });

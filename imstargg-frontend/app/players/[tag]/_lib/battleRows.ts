@@ -1,8 +1,7 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BattleType } from "@/domains/battle/dto";
-import type { Battle, BattlePlayer } from "@/domains/battle/model";
+import type { Battle, BattlePlayer, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
-import { battleOutcome } from "@/domains/battle/summary";
 import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
 import type { Rarity } from "@/ds/components";
@@ -15,9 +14,7 @@ import { isSameTag } from "@/lib/tag";
  * 처치 · 사망 · 피해량과 밴은 응답에 없어 두지 않는다(데이터 공백 문서 1절).
  */
 
-type TeamResult = "win" | "loss" | "draw";
-
-export type BattleResultView = { type: TeamResult } | { type: "rank"; rank: number };
+export type BattleResultView = { type: BattleResult } | { type: "rank"; rank: number };
 
 export interface PinView {
   name: string;
@@ -42,7 +39,7 @@ export interface PanelPlayer {
 
 export interface PanelTeam {
   label: "우리 팀" | "상대 팀";
-  result: TeamResult | null;
+  result: BattleResult | null;
   players: PanelPlayer[];
 }
 
@@ -77,7 +74,7 @@ const TYPE_TAG: Partial<Record<BattleType, string>> = {
   CHAMPIONSHIP_CHALLENGE: "챔피언십",
 };
 
-const OPPOSITE: Record<TeamResult, TeamResult> = { win: "loss", loss: "win", draw: "draw" };
+const OPPOSITE: Record<BattleResult, BattleResult> = { victory: "defeat", defeat: "victory", draw: "draw" };
 
 /** 소요 시간: "2분 31초" · "2분 04초" · "42초". */
 export function formatDuration(seconds: number | null): string | null {
@@ -87,9 +84,8 @@ export function formatDuration(seconds: number | null): string | null {
   return m === 0 ? `${s}초` : `${m}분 ${String(s).padStart(2, "0")}초`;
 }
 
-function teamResult(battle: Battle): TeamResult | null {
-  const outcome = battle.rank === null ? battleOutcome(battle) : null;
-  return outcome ?? null;
+function teamResult(battle: Battle): BattleResult | null {
+  return battle.rank === null ? battle.result : null;
 }
 
 function pin(p: BattlePlayer): PinView {
