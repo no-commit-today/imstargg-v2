@@ -103,5 +103,5 @@ Worker B는 `ObjectOptimisticLockingFailureException`을 catch하고, WARN 로�
 ### 4.3 관련 코드
 
 - `RenewalEntity`: `@Version` 필드
-- `RenewalProcessor` (`worker.renewal.implement`): Player/Club 공통 상태 전이 + 트랜잭션 경계. NOT_FOUND 시 비활성화는 호출부가 deactivate 액션으로 주입
+- `RenewalProcessor` (`worker.renewal.implement`): Player/Club 공통 상태 전이 + 트랜잭션 경계. NOT_FOUND 일 때 대상의 삭제 표시는 brawlstars 의 동기화 Service 가 공식 API 404 를 받았을 때 따로 커밋한다
 - `PlayerRenewalService.renew()` / `ClubRenewalService.renew()`: `executing()` 호출 시 `ObjectOptimisticLockingFailureException` catch (동일 패턴)
