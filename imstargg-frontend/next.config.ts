@@ -14,15 +14,15 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
   /**
-   * 옛 주소는 임시(307)로 넘긴다(설계 8절 · 13절, 확정되면 permanent 로 한 줄 바꾼다). 쿼리는 Next 가 그대로 넘긴다
+   * 옛 주소는 영구(308)로 넘긴다(설계 8절 · 13절. 2026-12-08 운영에서 임시 넘기기를 확인하고 바꿨다). 쿼리는 Next 가 그대로 넘긴다
    * (`/players/search?q=x` → `/search?q=x`). 정확히 그 주소만이라 `/players/[tag]` · `/clubs/[tag]` 는 그대로다.
    */
   async redirects() {
     return [
-      { source: "/players", destination: "/rankings", permanent: false },
-      { source: "/clubs", destination: "/rankings/clubs", permanent: false },
-      { source: "/players/search", destination: "/search", permanent: false },
-      { source: "/clubs/search", destination: "/search", permanent: false },
+      { source: "/players", destination: "/rankings", permanent: true },
+      { source: "/clubs", destination: "/rankings/clubs", permanent: true },
+      { source: "/players/search", destination: "/search", permanent: true },
+      { source: "/clubs/search", destination: "/search", permanent: true },
     ];
   },
   async rewrites() {
