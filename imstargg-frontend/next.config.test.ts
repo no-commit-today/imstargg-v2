@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "./next.config";
 
 describe("next.config", () => {
-  it("옛 주소 넷을 새 주소로 임시(307) 넘긴다(설계 8절, 쿼리는 Next 가 그대로 넘긴다)", async () => {
+  it("옛 주소 넷을 새 주소로 영구(308) 넘긴다(설계 8절, 쿼리는 Next 가 그대로 넘긴다)", async () => {
     expect(await nextConfig.redirects?.()).toEqual(
       expect.arrayContaining([
-        { source: "/players", destination: "/rankings", permanent: false },
-        { source: "/clubs", destination: "/rankings/clubs", permanent: false },
-        { source: "/players/search", destination: "/search", permanent: false },
-        { source: "/clubs/search", destination: "/search", permanent: false },
+        { source: "/players", destination: "/rankings", permanent: true },
+        { source: "/clubs", destination: "/rankings/clubs", permanent: true },
+        { source: "/players/search", destination: "/search", permanent: true },
+        { source: "/clubs/search", destination: "/search", permanent: true },
       ]),
     );
   });

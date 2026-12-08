@@ -1,12 +1,12 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.request.GearCreateRequest
-import com.imstargg.admin.brawlstars.controller.response.GearResponse
+import com.imstargg.admin.brawlstars.domain.Gear
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorageService
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
 import com.imstargg.admin.brawlstars.implement.toNameMap
+import com.imstargg.core.enums.GearRarity
 import com.imstargg.core.enums.Language
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
@@ -28,7 +28,7 @@ class GearService(
     private val imageStorageService: ImageStorageService,
     private val cloudFrontProperties: CloudFrontProperties,
 ) {
-    fun findAll(): List<GearResponse> {
+    fun findAll(): List<Gear> {
         val gears = gearJpaRepository.findAllByDeletedAtIsNull()
         val gearIds = gears.map { it.brawlStarsId }
 
@@ -42,7 +42,7 @@ class GearService(
                 .associateBy { it.brawlStarsId }
 
         return gears.map { gear ->
-            GearResponse(
+            Gear(
                 brawlStarsId = gear.brawlStarsId,
                 names = toNameMap(messagesByBrawlStarsId[gear.brawlStarsId]),
                 rarity = gear.rarity,
@@ -52,9 +52,13 @@ class GearService(
     }
 
     @Transactional
-    fun create(request: GearCreateRequest) {
-        gearJpaRepository.save(GearEntity(request.brawlStarsId, request.rarity))
-        doUpdateMessages(MessageType.GEAR_NAME, request.brawlStarsId, request.names)
+    fun create(
+        brawlStarsId: Long,
+        rarity: GearRarity,
+        names: Map<Language, String>,
+    ) {
+        gearJpaRepository.save(GearEntity(brawlStarsId, rarity))
+        doUpdateMessages(MessageType.GEAR_NAME, brawlStarsId, names)
     }
 
     @Transactional

@@ -19,6 +19,8 @@ class PlayerService(
         playerRepository.find(tag)
             ?: throw CoreException(ErrorType.NOT_FOUND, "tag=$tag")
 
+    fun isDeleted(tag: BrawlStarsTag): Boolean = playerRepository.isDeleted(tag)
+
     fun getPlayerBrawlers(tag: BrawlStarsTag): List<PlayerBrawler> = playerRepository.findAllPlayerBrawler(tag)
 
     fun search(

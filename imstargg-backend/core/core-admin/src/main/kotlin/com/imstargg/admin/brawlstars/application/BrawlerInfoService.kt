@@ -1,6 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.response.BrawlerInfoSummaryResponse
+import com.imstargg.admin.brawlstars.domain.BrawlerInfoSummary
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerInfoEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerInfoJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
@@ -67,9 +67,9 @@ class BrawlerInfoService(
 
     /** 문서가 있는 브롤러의 id 와 문서 판, 게임 버전을 브롤러 id 순으로 돌려준다. */
     @Transactional(readOnly = true)
-    fun findAll(): List<BrawlerInfoSummaryResponse> =
+    fun findAll(): List<BrawlerInfoSummary> =
         brawlerInfoJpaRepository.findAll(Sort.by("brawlerBrawlStarsId")).map {
-            BrawlerInfoSummaryResponse(
+            BrawlerInfoSummary(
                 brawlStarsId = it.brawlerBrawlStarsId,
                 documentVersion = it.documentVersion,
                 gameVersion = it.gameVersion,

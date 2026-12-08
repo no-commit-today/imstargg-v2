@@ -1,7 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.CoreAdminContextTest
-import com.imstargg.admin.brawlstars.controller.request.GearCreateRequest
 import com.imstargg.core.enums.GearRarity
 import com.imstargg.core.enums.Language
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
@@ -28,16 +27,12 @@ class GearServiceTest
 
         @Test
         fun `기어 등록 시 이름이 함께 저장된다`() {
-            // given
-            val request =
-                GearCreateRequest(
-                    brawlStarsId = 62000000L,
-                    rarity = GearRarity.SUPER_RARE,
-                    names = mapOf(Language.KOREAN to "속도", Language.ENGLISH to "Speed"),
-                )
-
             // when
-            sut.create(request)
+            sut.create(
+                brawlStarsId = 62000000L,
+                rarity = GearRarity.SUPER_RARE,
+                names = mapOf(Language.KOREAN to "속도", Language.ENGLISH to "Speed"),
+            )
 
             // then
             assertThat(gearJpaRepository.findAll().map { it.brawlStarsId }).contains(62000000L)

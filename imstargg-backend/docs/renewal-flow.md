@@ -49,10 +49,10 @@
   │   ├─ renewal 조회 → status == PENDING 확인
   │   ├─ 유지보수 중인지 확인
   │   ├─ toExecuting() → EXECUTING (낙관적 락 보호)
-  │   ├─ BrawlStars API 호출 (player 정보 + 최근 배틀)
-  │   ├─ PlayerUpdater.update() (비관적 락 보호)
+  │   ├─ brawlstars 의 동기화 Service 가 공식 API 호출(player 정보 + 최근 배틀)과 반영(PlayerUpdater, 비관적 락 보호)을 맡고 결과(Synced·NotFound·UnderMaintenance)를 돌려줌
+  │   ├─ 새 전투가 있으면 statistics 에 통계 캐시 삭제를 맡김 (실패는 경고 로그만, 갱신 상태는 그대로)
   │   ├─ toCompleted() → COMPLETED
-  │   └─ collectionBattleAggregator.asyncAggregate() (비동기 — 제출 격리, 실패해도 COMPLETED 유지)
+  │   └─ 성공이면 submitCollection → collectionBattleAggregator.asyncAggregate() (비동기 — 제출 실패는 오류 로그만 남기고 COMPLETED 유지)
   └─ 완료
 ```
 
@@ -63,7 +63,7 @@
 7일 내 재수집할 수 있다.
 
 단, 태스크 제출 자체의 실패(executor 큐 포화 시 `TaskRejectedException`, 종료 중 거부)는 호출
-스레드로 동기 전파되므로 `PlayerRenewalService.aggregateStats` 가 error 로그만 남기고 격리한다 —
+스레드로 동기 전파되므로 `PlayerRenewalService.submitCollection` 이 error 로그만 남기고 격리한다 —
 격리하지 않으면 이미 COMPLETED 인 renewal 에 FAILED 전이를 시도해 SQS 재전달로 번진다.
 
 ## 4. 재요청 타임아웃

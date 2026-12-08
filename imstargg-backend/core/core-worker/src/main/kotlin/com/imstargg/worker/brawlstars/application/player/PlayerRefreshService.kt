@@ -1,6 +1,5 @@
 package com.imstargg.worker.brawlstars.application.player
 
-import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
@@ -8,7 +7,7 @@ import com.imstargg.worker.brawlstars.implement.PlayerRefreshScheduleProperties
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import com.imstargg.worker.brawlstars.implement.player.PlayerDeactivator
-import com.imstargg.worker.brawlstars.implement.player.PlayerUpdater
+import com.imstargg.worker.brawlstars.implement.player.PlayerSyncer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
@@ -24,8 +23,7 @@ private val log = KotlinLogging.logger {}
 class PlayerRefreshService(
     private val properties: PlayerRefreshScheduleProperties,
     private val playerRepository: PlayerJpaRepository,
-    private val brawlStarsClient: BrawlStarsClient,
-    private val playerUpdater: PlayerUpdater,
+    private val playerSyncer: PlayerSyncer,
     private val playerDeactivator: PlayerDeactivator,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
@@ -41,8 +39,7 @@ class PlayerRefreshService(
 
         for (player in players) {
             try {
-                val playerResponse = brawlStarsClient.getPlayerInformation(player.brawlStarsTag)
-                playerUpdater.updatePlayer(playerResponse)
+                playerSyncer.syncProfile(player.brawlStarsTag)
             } catch (ex: HttpClientErrorException.NotFound) {
                 log.warn { "[플레이어 갱신] 플레이어 삭제됨 tag=${player.brawlStarsTag}" }
                 playerDeactivator.deactivate(player.brawlStarsTag)

@@ -1,6 +1,5 @@
 package com.imstargg.batch.operation.job
 
-import com.imstargg.batch.brawlstars.job.BrawlStarsApiTasklet
 import com.imstargg.batch.operation.implement.task.BattleEventModeSyncTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -8,6 +7,8 @@ import org.springframework.batch.core.job.parameters.RunIdIncrementer
 import org.springframework.batch.core.repository.JobRepository
 import org.springframework.batch.core.step.Step
 import org.springframework.batch.core.step.builder.StepBuilder
+import org.springframework.batch.core.step.tasklet.Tasklet
+import org.springframework.batch.infrastructure.repeat.RepeatStatus
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -32,8 +33,9 @@ class BattleEventModeSyncJobConfig(
     fun battleEventModeSyncStep(): Step =
         StepBuilder(STEP_NAME, jobRepository)
             .tasklet(
-                BrawlStarsApiTasklet(JOB_NAME) {
+                Tasklet { _, _ ->
                     task.sync()
+                    RepeatStatus.FINISHED
                 },
             ).build()
 }

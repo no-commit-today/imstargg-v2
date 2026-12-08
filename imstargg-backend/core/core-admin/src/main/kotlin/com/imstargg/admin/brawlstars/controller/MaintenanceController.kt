@@ -16,12 +16,17 @@ class MaintenanceController(
     private val maintenanceService: BrawlStarsApiMaintenanceService,
 ) {
     @GetMapping("/maintenances")
-    fun getAll(): ResponseEntity<List<MaintenanceResponse>> = ResponseEntity.ok(maintenanceService.findAll())
+    fun getAll(): ResponseEntity<List<MaintenanceResponse>> = ResponseEntity.ok(maintenanceService.findAll().map(MaintenanceResponse::of))
 
     @PostMapping("/maintenances")
     fun register(
         @RequestBody request: MaintenanceRegisterRequest,
-    ): ResponseEntity<MaintenanceResponse> = ResponseEntity.ok(maintenanceService.register(request))
+    ): ResponseEntity<MaintenanceResponse> =
+        ResponseEntity.ok(
+            MaintenanceResponse.of(
+                maintenanceService.register(startTime = request.startTime, endTime = request.endTime),
+            ),
+        )
 
     @DeleteMapping("/maintenances/{id}")
     fun delete(

@@ -1,8 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.CoreAdminContextTest
-import com.imstargg.admin.brawlstars.controller.request.BattleEventCreateRequest
-import com.imstargg.admin.brawlstars.controller.request.BattleEventModeCreateRequest
 import com.imstargg.core.enums.Language
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
@@ -30,17 +28,13 @@ class BattleEventServiceTest
 
         @Test
         fun `이벤트 등록 시 맵 이름이 함께 저장된다`() {
-            // given
-            val request =
-                BattleEventCreateRequest(
-                    brawlStarsId = 15000000L,
-                    modeId = null,
-                    mapName = "Gem Fort",
-                    mapNames = mapOf(Language.KOREAN to "젬 요새", Language.ENGLISH to "Gem Fort"),
-                )
-
             // when
-            sut.createEvent(request)
+            sut.createEvent(
+                brawlStarsId = 15000000L,
+                modeId = null,
+                mapName = "Gem Fort",
+                mapNames = mapOf(Language.KOREAN to "젬 요새", Language.ENGLISH to "Gem Fort"),
+            )
 
             // then
             assertThat(battleEventJpaRepository.findAll().toList().map { it.brawlStarsId }).contains(15000000L)
@@ -56,16 +50,12 @@ class BattleEventServiceTest
 
         @Test
         fun `이벤트 모드 등록 시 이름이 함께 저장된다`() {
-            // given
-            val request =
-                BattleEventModeCreateRequest(
-                    brawlStarsId = 48000000L,
-                    brawlStarsName = "gemGrab",
-                    names = mapOf(Language.KOREAN to "젬 그랩", Language.ENGLISH to "Gem Grab"),
-                )
-
             // when
-            sut.createMode(request)
+            sut.createMode(
+                brawlStarsId = 48000000L,
+                brawlStarsName = "gemGrab",
+                names = mapOf(Language.KOREAN to "젬 그랩", Language.ENGLISH to "Gem Grab"),
+            )
 
             // then
             assertThat(battleEventModeJpaRepository.findByBrawlStarsId(48000000L)).isNotNull

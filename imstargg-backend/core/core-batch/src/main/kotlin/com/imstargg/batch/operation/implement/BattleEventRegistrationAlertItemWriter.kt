@@ -1,6 +1,5 @@
 package com.imstargg.batch.operation.implement
 
-import com.imstargg.batch.operation.job.BattleEventRegistrationAlertJobConfig
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
@@ -71,14 +70,14 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
 
     private fun alertUnregisteredEvent(battle: BaseCollectionBattleEntity) {
         log.warn {
-            "[${BattleEventRegistrationAlertJobConfig.JOB_NAME}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
+            "[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
                 "modeBrawlStarsId=${battle.eventModeBrawlStarsId}, map=${battle.eventMap}"
         }
         alertManager.alert(
             AlertCommand
                 .builder()
                 .warn()
-                .title("[${BattleEventRegistrationAlertJobConfig.JOB_NAME}] 미등록 배틀 이벤트 감지")
+                .title("[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 미등록 배틀 이벤트 감지")
                 .content(
                     """
                     eventBrawlStarsId=${battle.eventBrawlStarsId},
@@ -93,12 +92,12 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
         battle: BaseCollectionBattleEntity,
         event: BattleEventEntity,
     ) {
-        log.warn { "[${BattleEventRegistrationAlertJobConfig.JOB_NAME}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }
+        log.warn { "[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }
         alertManager.alert(
             AlertCommand
                 .builder()
                 .warn()
-                .title("[${BattleEventRegistrationAlertJobConfig.JOB_NAME}] 배틀 이벤트 불일치")
+                .title("[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 배틀 이벤트 불일치")
                 .content(
                     """
                     등록된 데이터

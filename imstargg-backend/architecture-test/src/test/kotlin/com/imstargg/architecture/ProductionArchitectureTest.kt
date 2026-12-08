@@ -1,6 +1,7 @@
 package com.imstargg.architecture
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatCode
 import org.junit.jupiter.api.Test
 
 const val PRODUCTION_BASE_PACKAGE = "com.imstargg"
@@ -51,6 +52,15 @@ class ProductionArchitectureTest {
             assertThat(files).describedAs(root).isNotEmpty()
 
             assertThat(misplacedAppFiles(PRODUCTION_BASE_PACKAGE, app, files)).describedAs(root).isEmpty()
+        }
+    }
+
+    @Test
+    fun `운영 앱마다 Modulith 의 verify 가 통과한다`() {
+        val read = readApps(PRODUCTION_BASE_PACKAGE)
+
+        read.modules.forEach { (app, modules) ->
+            assertThatCode { modules.verify() }.describedAs(app).doesNotThrowAnyException()
         }
     }
 

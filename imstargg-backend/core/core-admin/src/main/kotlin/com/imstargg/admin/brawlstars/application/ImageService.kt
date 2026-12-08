@@ -1,8 +1,8 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.response.ImageResponse
-import com.imstargg.admin.brawlstars.controller.response.UnregisteredImagesResponse
+import com.imstargg.admin.brawlstars.domain.Image
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
+import com.imstargg.admin.brawlstars.domain.UnregisteredImages
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorageService
 import com.imstargg.admin.brawlstars.implement.ImageTargetReader
@@ -58,18 +58,23 @@ class ImageService(
         }
     }
 
-    fun findAll(type: BrawlStarsImageType): List<ImageResponse> =
+    fun findAll(type: BrawlStarsImageType): List<Image> =
         imageJpaRepository
             .findAllByTypeIn(listOf(type))
             .sortedBy { it.brawlStarsId }
-            .map { ImageResponse(it.brawlStarsId, "${cloudFrontProperties.baseUrl}/${it.storedName}") }
+            .map { Image(it.brawlStarsId, "${cloudFrontProperties.baseUrl}/${it.storedName}") }
 
-    fun findUnregistered(type: BrawlStarsImageType): UnregisteredImagesResponse {
+    fun findUnregistered(type: BrawlStarsImageType): UnregisteredImages {
+        if (type !in ImageTargetReader.TARGET_TYPES) {
+            throw ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "미등록 조회는 ${ImageTargetReader.TARGET_TYPES.joinToString()} 유형만 받습니다.",
+            )
+        }
         val targetIds = imageTargetReader.findTargetIds(type)
         val registeredIds = imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.brawlStarsId }.toSet()
         val unregisteredIds = (targetIds - registeredIds).sorted()
-        return UnregisteredImagesResponse(
-            type = type,
+        return UnregisteredImages(
             targetCount = targetIds.size,
             registeredCount = targetIds.size - unregisteredIds.size,
             unregisteredBrawlStarsIds = unregisteredIds,

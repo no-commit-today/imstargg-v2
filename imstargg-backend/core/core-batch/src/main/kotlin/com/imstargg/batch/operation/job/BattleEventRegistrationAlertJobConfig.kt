@@ -1,5 +1,6 @@
 package com.imstargg.batch.operation.job
 
+import com.imstargg.batch.operation.implement.AlertJobNames
 import com.imstargg.batch.operation.implement.BattleEventRegistrationAlertItemWriter
 import com.imstargg.batch.operation.implement.task.UnregisteredRotationEventAlertTask
 import com.imstargg.batch.support.alert.AlertManager
@@ -49,7 +50,7 @@ class BattleEventRegistrationAlertJobConfig(
     private val unregisteredRotationEventAlertTask: UnregisteredRotationEventAlertTask,
 ) {
     companion object {
-        const val JOB_NAME = "battleEventRegistrationAlertJob"
+        const val JOB_NAME = AlertJobNames.BATTLE_EVENT_REGISTRATION
         const val DATE_PARAMETER_NAME = "battleEventRegistrationAlertJobDateJobParameter"
         const val STEP_1_NAME = "battleEventRegistrationAlertFromRankBattleStep"
         const val STEP_2_NAME = "battleEventRegistrationAlertFromResultBattleStep"
