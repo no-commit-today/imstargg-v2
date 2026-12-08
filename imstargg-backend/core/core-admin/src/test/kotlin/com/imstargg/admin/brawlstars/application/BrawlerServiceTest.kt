@@ -1,9 +1,13 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.CoreAdminContextTest
+import com.imstargg.admin.brawlstars.domain.ImageUpload
+import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
+import com.imstargg.core.enums.BuffyType
 import com.imstargg.core.enums.Language
+import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerGearEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerGearJpaRepository
@@ -11,12 +15,16 @@ import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.Brawler
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.GadgetJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.HyperChargeJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.StarPowerJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.repository.MessageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.ninjasquad.springmockk.MockkBean
+import io.mockk.every
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.transaction.support.TransactionSynchronizationManager
 
 class BrawlerServiceTest
     @Autowired
@@ -28,8 +36,12 @@ class BrawlerServiceTest
         private val gadgetJpaRepository: GadgetJpaRepository,
         private val hyperChargeJpaRepository: HyperChargeJpaRepository,
         private val messageJpaRepository: MessageJpaRepository,
+        private val imageJpaRepository: BrawlStarsImageJpaRepository,
         private val cleanUp: CleanUp,
     ) : CoreAdminContextTest() {
+        @MockkBean(relaxed = true)
+        private lateinit var imageStorage: ImageStorage
+
         @AfterEach
         fun tearDown() {
             cleanUp.all()
@@ -154,4 +166,39 @@ class BrawlerServiceTest
             assertThat(gears).hasSize(1)
             assertThat(gears[0].isDeleted).isFalse()
         }
+
+        @Test
+        fun `이미지를 올리는 동안에는 트랜잭션이 열려 있지 않고 올린 뒤 행을 만든다`() {
+            // given
+            val transactionActiveDuringUpload = mutableListOf<Boolean>()
+            every { imageStorage.upload(any(), any(), any()) } answers {
+                transactionActiveDuringUpload += TransactionSynchronizationManager.isActualTransactionActive()
+            }
+            sut.registerBuffy(brawlerBrawlStarsId = 16000000L, type = BuffyType.GADGET)
+
+            // when
+            sut.uploadBrawlerImage(16000000L, image())
+            sut.uploadBuffyImage(brawlerBrawlStarsId = 16000000L, buffyType = BuffyType.GADGET, upload = image())
+            sut.uploadStarPowerImage(23000100L, image())
+            sut.uploadGadgetImage(23000200L, image())
+            sut.uploadHyperChargeImage(23000300L, image())
+
+            // then
+            assertThat(transactionActiveDuringUpload).containsExactly(false, false, false, false, false)
+            assertThat(imageJpaRepository.findAll().map { it.type to it.storedName })
+                .containsExactlyInAnyOrder(
+                    BrawlStarsImageType.BRAWLER_PORTRAIT to "brawler/portrait/16000000.png",
+                    BrawlStarsImageType.BUFFY_GADGET to "brawler/buffy_gadget/16000000.png",
+                    BrawlStarsImageType.STAR_POWER to "starpower/23000100.png",
+                    BrawlStarsImageType.GADGET to "gadget/23000200.png",
+                    BrawlStarsImageType.HYPER_CHARGE to "hypercharge/23000300.png",
+                )
+        }
+
+        private fun image() =
+            ImageUpload(
+                inputStream = byteArrayOf(1, 2, 3).inputStream(),
+                contentType = "image/png",
+                ext = "png",
+            )
     }

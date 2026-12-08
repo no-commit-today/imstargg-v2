@@ -12,6 +12,7 @@ import io.mockk.every
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -103,6 +104,41 @@ class ImageServiceTest
             sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
 
             assertThat(transactionActiveDuringUpload).isFalse()
+        }
+
+        @Test
+        fun `행을 바꾸다 실패하면 예외를 올리고 옛 행을 남기며 올린 파일은 지우지 않는다`() {
+            // given
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            val tooLongExt = "x".repeat(300)
+
+            // when
+            val thrown = catchThrowable { sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image(tooLongExt)) }
+
+            // then
+            assertThat(thrown).isNotNull()
+            verify(exactly = 1) { imageStorage.upload("player/icon/28000001.$tooLongExt", any(), any()) }
+            verify(exactly = 0) { imageStorage.delete(any()) }
+            val rows = imageJpaRepository.findAll()
+            assertThat(rows.map { it.storedName }).containsExactly("player/icon/28000001.png")
+        }
+
+        @Test
+        fun `올리는 사이 다른 요청이 같은 대상의 행을 커밋해도 유니크 충돌 없이 새 행 하나만 남는다`() {
+            // given
+            every { imageStorage.upload("player/icon/28000001.png", any(), any()) } answers {
+                imageJpaRepository.save(
+                    BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000001L, "player/icon/28000001.webp"),
+                )
+            }
+
+            // when
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+
+            // then
+            val rows = imageJpaRepository.findAll()
+            assertThat(rows.map { it.storedName }).containsExactly("player/icon/28000001.png")
+            verify(exactly = 1) { imageStorage.delete("player/icon/28000001.webp") }
         }
 
         @Test

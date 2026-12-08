@@ -1,5 +1,6 @@
 package com.imstargg.admin.brawlstars.controller
 
+import com.imstargg.admin.brawlstars.application.BrawlerQueryService
 import com.imstargg.admin.brawlstars.application.BrawlerService
 import com.imstargg.admin.brawlstars.controller.request.BrawlerGearsUpdateRequest
 import com.imstargg.admin.brawlstars.controller.request.BrawlerRegisterRequest
@@ -23,17 +24,18 @@ import org.springframework.web.multipart.MultipartFile
 
 @RestController
 class BrawlerController(
+    private val brawlerQueryService: BrawlerQueryService,
     private val brawlerService: BrawlerService,
 ) {
     @GetMapping("/brawlers")
-    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerService.findAll().map(BrawlerResponse::of))
+    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerQueryService.findAll().map(BrawlerResponse::of))
 
     @GetMapping("/brawlers/{brawlStarsId}")
     fun getDetail(
         @PathVariable brawlStarsId: Long,
     ): ResponseEntity<BrawlerDetailResponse> {
         val brawler =
-            brawlerService.findDetail(brawlStarsId)
+            brawlerQueryService.findDetail(brawlStarsId)
                 ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(BrawlerDetailResponse.of(brawler))
     }

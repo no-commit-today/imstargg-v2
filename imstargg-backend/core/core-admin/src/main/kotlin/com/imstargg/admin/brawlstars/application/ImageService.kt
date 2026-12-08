@@ -4,28 +4,21 @@ import com.imstargg.admin.brawlstars.domain.Image
 import com.imstargg.admin.brawlstars.domain.ImageUpload
 import com.imstargg.admin.brawlstars.domain.UnregisteredImages
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
-import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.admin.brawlstars.implement.ImageTargetReader
-import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
-import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
+import com.imstargg.admin.brawlstars.implement.ImageUploader
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import org.springframework.transaction.PlatformTransactionManager
-import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.server.ResponseStatusException
 
 @Service
 class ImageService(
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
-    private val imageStorage: ImageStorage,
+    private val imageUploader: ImageUploader,
     private val imageTargetReader: ImageTargetReader,
     private val cloudFrontProperties: CloudFrontProperties,
-    transactionManager: PlatformTransactionManager,
 ) {
-    private val transactionTemplate = TransactionTemplate(transactionManager)
-
     fun uploadImage(
         type: BrawlStarsImageType,
         brawlStarsId: Long,
@@ -37,25 +30,7 @@ class ImageService(
         if (type == BrawlStarsImageType.BRAWLER_PRESTIGE_ICON) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "브롤러 프레스티지 아이콘 등록은 중단되었습니다.")
         }
-        val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = upload.ext)
-        imageStorage.upload(
-            key = storedName,
-            inputStream = upload.inputStream,
-            contentType = upload.contentType,
-        )
-        val previousStoredName =
-            transactionTemplate.execute {
-                val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
-                imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
-                imageJpaRepository.flush()
-                imageJpaRepository.save(
-                    BrawlStarsImageEntity(type = type, brawlStarsId = brawlStarsId, storedName = storedName),
-                )
-                existing?.storedName
-            }
-        if (previousStoredName != null && previousStoredName != storedName) {
-            imageStorage.deleteAfterCommit(previousStoredName)
-        }
+        imageUploader.upload(type = type, brawlStarsId = brawlStarsId, upload = upload)
     }
 
     fun findAll(type: BrawlStarsImageType): List<Image> =

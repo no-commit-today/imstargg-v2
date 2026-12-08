@@ -1,19 +1,15 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.domain.Brawler
-import com.imstargg.admin.brawlstars.domain.BrawlerDetail
 import com.imstargg.admin.brawlstars.domain.ImageUpload
-import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorage
+import com.imstargg.admin.brawlstars.implement.ImageUploader
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
-import com.imstargg.admin.brawlstars.implement.toMessages
+import com.imstargg.admin.brawlstars.implement.updateMessages
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.core.enums.Language
-import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
-import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerGearEntity
@@ -33,8 +29,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
+/**
+ * 관리자 브롤러 화면의 등록·수정·이미지 업로드. 조회는 [BrawlerQueryService] 가 맡는다.
+ *
+ * 이미지 업로드 메서드는 저장소에 올리는 일을 트랜잭션 밖에서 하도록 트랜잭션을 걸지 않는다([ImageUploader]).
+ */
 @Service
-@Transactional(readOnly = true)
 class BrawlerService(
     private val brawlerJpaRepository: BrawlerJpaRepository,
     private val gadgetJpaRepository: GadgetJpaRepository,
@@ -45,120 +45,9 @@ class BrawlerService(
     private val messageJpaRepository: MessageJpaRepository,
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
     private val imageStorage: ImageStorage,
-    private val cloudFrontProperties: CloudFrontProperties,
+    private val imageUploader: ImageUploader,
     private val clock: Clock,
 ) {
-    fun findAll(): List<Brawler> {
-        val brawlers = brawlerJpaRepository.findAll().toList()
-        val brawlerIds = brawlers.map { it.brawlStarsId }
-        val messagesByBrawlStarsId =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.BRAWLER_NAME, brawlerIds)
-                .groupBy { it.brawlStarsId }
-        val imagesByBrawlStarsId =
-            imageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(BrawlStarsImageType.BRAWLER_PORTRAIT, brawlerIds)
-                .associateBy { it.brawlStarsId }
-
-        return brawlers.map { brawler ->
-            Brawler(
-                brawlStarsId = brawler.brawlStarsId,
-                names = toMessages(messagesByBrawlStarsId[brawler.brawlStarsId]),
-                rarity = brawler.rarity,
-                role = brawler.role,
-                imageUrl = imagesByBrawlStarsId[brawler.brawlStarsId]?.toImageUrl(),
-            )
-        }
-    }
-
-    private fun BrawlStarsImageEntity.toImageUrl(): String = cloudFrontProperties.imageUrl(storedName)
-
-    fun findDetail(brawlStarsId: Long): BrawlerDetail? {
-        val brawler = brawlerJpaRepository.findByBrawlStarsId(brawlStarsId) ?: return null
-
-        val starPowers = starPowerJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(brawlStarsId)
-        val gadgets = gadgetJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(brawlStarsId)
-        val hyperCharges = hyperChargeJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(brawlStarsId)
-        val brawlerGears = brawlerGearJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(brawlStarsId)
-        val buffies = buffyJpaRepository.findAllByBrawlerBrawlStarsId(brawlStarsId)
-
-        val brawlerNameMessages =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.BRAWLER_NAME, listOf(brawlStarsId))
-                .groupBy { it.brawlStarsId }
-        val starPowerNameMessages =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.STAR_POWER_NAME, starPowers.map { it.brawlStarsId })
-                .groupBy { it.brawlStarsId }
-        val gadgetNameMessages =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.GADGET_NAME, gadgets.map { it.brawlStarsId })
-                .groupBy { it.brawlStarsId }
-        val hyperChargeNameMessages =
-            messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPER_CHARGE_NAME, hyperCharges.map { it.brawlStarsId })
-                .groupBy { it.brawlStarsId }
-        val relevantTypes =
-            listOf(
-                BrawlStarsImageType.BRAWLER_PORTRAIT,
-                BrawlStarsImageType.STAR_POWER,
-                BrawlStarsImageType.GADGET,
-                BrawlStarsImageType.HYPER_CHARGE,
-                BrawlStarsImageType.BUFFY_GADGET,
-                BrawlStarsImageType.BUFFY_STAR_POWER,
-                BrawlStarsImageType.BUFFY_HYPER_CHARGE,
-            )
-        val relevantIds =
-            listOf(brawlStarsId) +
-                starPowers.map { it.brawlStarsId } +
-                gadgets.map { it.brawlStarsId } +
-                hyperCharges.map { it.brawlStarsId }
-        val imagesByKey =
-            imageJpaRepository
-                .findAllByTypeInAndBrawlStarsIdIn(relevantTypes, relevantIds)
-                .associateBy { it.type to it.brawlStarsId }
-
-        return BrawlerDetail(
-            brawlStarsId = brawler.brawlStarsId,
-            names = toMessages(brawlerNameMessages[brawlStarsId]),
-            rarity = brawler.rarity,
-            role = brawler.role,
-            imageUrl = imagesByKey[BrawlStarsImageType.BRAWLER_PORTRAIT to brawlStarsId]?.toImageUrl(),
-            buffies =
-                buffies.map { buffy ->
-                    BrawlerDetail.Buffy(
-                        type = buffy.type,
-                        imageUrl = imagesByKey[BrawlStarsImageType.ofBuffy(buffy.type) to brawlStarsId]?.toImageUrl(),
-                    )
-                },
-            starPowers =
-                starPowers.map { sp ->
-                    BrawlerDetail.StarPower(
-                        brawlStarsId = sp.brawlStarsId,
-                        names = toMessages(starPowerNameMessages[sp.brawlStarsId]),
-                        imageUrl = imagesByKey[BrawlStarsImageType.STAR_POWER to sp.brawlStarsId]?.toImageUrl(),
-                    )
-                },
-            gadgets =
-                gadgets.map { gd ->
-                    BrawlerDetail.Gadget(
-                        brawlStarsId = gd.brawlStarsId,
-                        names = toMessages(gadgetNameMessages[gd.brawlStarsId]),
-                        imageUrl = imagesByKey[BrawlStarsImageType.GADGET to gd.brawlStarsId]?.toImageUrl(),
-                    )
-                },
-            hyperCharges =
-                hyperCharges.map { hc ->
-                    BrawlerDetail.HyperCharge(
-                        brawlStarsId = hc.brawlStarsId,
-                        names = toMessages(hyperChargeNameMessages[hc.brawlStarsId]),
-                        imageUrl = imagesByKey[BrawlStarsImageType.HYPER_CHARGE to hc.brawlStarsId]?.toImageUrl(),
-                    )
-                },
-            linkedGearBrawlStarsIds = brawlerGears.map { it.gearBrawlStarsId }.toSet(),
-        )
-    }
-
     @Transactional
     fun registerBrawler(
         brawlStarsId: Long,
@@ -168,7 +57,7 @@ class BrawlerService(
         gearBrawlStarsIds: Set<Long>,
     ) {
         brawlerJpaRepository.save(BrawlerEntity(brawlStarsId, rarity, role))
-        doUpdateMessages(MessageType.BRAWLER_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.BRAWLER_NAME, brawlStarsId = brawlStarsId, messages = messages)
         gearBrawlStarsIds.forEach { gearId ->
             brawlerGearJpaRepository.save(BrawlerGearEntity(brawlStarsId, gearId))
         }
@@ -181,7 +70,7 @@ class BrawlerService(
         messages: Map<Language, String>,
     ) {
         starPowerJpaRepository.save(StarPowerEntity(brawlStarsId, brawlerBrawlStarsId))
-        doUpdateMessages(MessageType.STAR_POWER_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.STAR_POWER_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
     @Transactional
@@ -191,7 +80,7 @@ class BrawlerService(
         messages: Map<Language, String>,
     ) {
         gadgetJpaRepository.save(GadgetEntity(brawlStarsId, brawlerBrawlStarsId))
-        doUpdateMessages(MessageType.GADGET_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.GADGET_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
     @Transactional
@@ -201,7 +90,7 @@ class BrawlerService(
         messages: Map<Language, String>,
     ) {
         hyperChargeJpaRepository.save(HyperChargeEntity(brawlStarsId, brawlerBrawlStarsId))
-        doUpdateMessages(MessageType.HYPER_CHARGE_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.HYPER_CHARGE_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
     @Transactional
@@ -209,7 +98,7 @@ class BrawlerService(
         brawlStarsId: Long,
         messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.BRAWLER_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.BRAWLER_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
     @Transactional
@@ -217,7 +106,7 @@ class BrawlerService(
         brawlStarsId: Long,
         messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.STAR_POWER_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.STAR_POWER_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
     @Transactional
@@ -225,7 +114,7 @@ class BrawlerService(
         brawlStarsId: Long,
         messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.GADGET_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.GADGET_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
     @Transactional
@@ -233,15 +122,14 @@ class BrawlerService(
         brawlStarsId: Long,
         messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.HYPER_CHARGE_NAME, brawlStarsId, messages)
+        messageJpaRepository.updateMessages(type = MessageType.HYPER_CHARGE_NAME, brawlStarsId = brawlStarsId, messages = messages)
     }
 
-    @Transactional
     fun uploadBrawlerImage(
         brawlStarsId: Long,
         upload: ImageUpload,
     ) {
-        doUploadImage(BrawlStarsImageType.BRAWLER_PORTRAIT, brawlStarsId, upload)
+        imageUploader.upload(type = BrawlStarsImageType.BRAWLER_PORTRAIT, brawlStarsId = brawlStarsId, upload = upload)
     }
 
     @Transactional
@@ -255,7 +143,6 @@ class BrawlerService(
         buffyJpaRepository.save(BuffyEntity(brawlerBrawlStarsId, type))
     }
 
-    @Transactional
     fun uploadBuffyImage(
         brawlerBrawlStarsId: Long,
         buffyType: BuffyType,
@@ -264,7 +151,7 @@ class BrawlerService(
         requireNotNull(buffyJpaRepository.findByBrawlerBrawlStarsIdAndType(brawlerBrawlStarsId, buffyType)) {
             "등록되지 않은 버피입니다: brawlerBrawlStarsId=$brawlerBrawlStarsId, type=$buffyType"
         }
-        doUploadImage(BrawlStarsImageType.ofBuffy(buffyType), brawlerBrawlStarsId, upload)
+        imageUploader.upload(type = BrawlStarsImageType.ofBuffy(buffyType), brawlStarsId = brawlerBrawlStarsId, upload = upload)
     }
 
     @Transactional
@@ -281,28 +168,25 @@ class BrawlerService(
         }
     }
 
-    @Transactional
     fun uploadStarPowerImage(
         brawlStarsId: Long,
         upload: ImageUpload,
     ) {
-        doUploadImage(BrawlStarsImageType.STAR_POWER, brawlStarsId, upload)
+        imageUploader.upload(type = BrawlStarsImageType.STAR_POWER, brawlStarsId = brawlStarsId, upload = upload)
     }
 
-    @Transactional
     fun uploadGadgetImage(
         brawlStarsId: Long,
         upload: ImageUpload,
     ) {
-        doUploadImage(BrawlStarsImageType.GADGET, brawlStarsId, upload)
+        imageUploader.upload(type = BrawlStarsImageType.GADGET, brawlStarsId = brawlStarsId, upload = upload)
     }
 
-    @Transactional
     fun uploadHyperChargeImage(
         brawlStarsId: Long,
         upload: ImageUpload,
     ) {
-        doUploadImage(BrawlStarsImageType.HYPER_CHARGE, brawlStarsId, upload)
+        imageUploader.upload(type = BrawlStarsImageType.HYPER_CHARGE, brawlStarsId = brawlStarsId, upload = upload)
     }
 
     /**
@@ -330,34 +214,6 @@ class BrawlerService(
             } else if (existing.isDeleted) {
                 existing.restore()
             }
-        }
-    }
-
-    private fun doUpdateMessages(
-        type: MessageType,
-        brawlStarsId: Long,
-        messages: Map<Language, String>,
-    ) {
-        messageJpaRepository.deleteAllByTypeAndBrawlStarsId(type, brawlStarsId)
-        messageJpaRepository.flush()
-        messages.filter { it.value.isNotBlank() }.forEach { (lang, content) ->
-            messageJpaRepository.save(MessageEntity(type, brawlStarsId, lang, content))
-        }
-    }
-
-    private fun doUploadImage(
-        type: BrawlStarsImageType,
-        brawlStarsId: Long,
-        upload: ImageUpload,
-    ) {
-        val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, upload.ext)
-        val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
-        imageStorage.upload(storedName, upload.inputStream, upload.contentType)
-        imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
-        imageJpaRepository.flush()
-        imageJpaRepository.save(BrawlStarsImageEntity(type, brawlStarsId, storedName))
-        if (existing != null && existing.storedName != storedName) {
-            imageStorage.deleteAfterCommit(existing.storedName)
         }
     }
 }
