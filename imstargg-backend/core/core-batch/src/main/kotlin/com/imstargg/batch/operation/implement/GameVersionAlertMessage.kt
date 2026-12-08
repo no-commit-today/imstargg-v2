@@ -12,8 +12,7 @@ import java.time.format.DateTimeFormatter
  * 스킬의 명령은 싣지 않는다. 명령이 바뀔 때 이 문구가 함께 바뀌어야 하기 때문이다.
  */
 object GameVersionAlertMessage {
-    // domain 은 job 을 가져다 쓰지 않는다. 잡 이름(GameVersionAlertJobConfig.JOB_NAME)과 같은지는 GameVersionAlertMessageTest 가 본다.
-    private const val JOB_NAME = "gameVersionAlertJob"
+    private const val JOB_NAME = AlertJobNames.GAME_VERSION
     private val DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'KST'").withZone(KOREA_ZONE)
 
     fun of(
