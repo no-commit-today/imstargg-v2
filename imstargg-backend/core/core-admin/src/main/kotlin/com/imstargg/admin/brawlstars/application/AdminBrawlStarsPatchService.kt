@@ -1,7 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsPatchListResponse
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsPatchResponse
+import com.imstargg.admin.brawlstars.domain.BrawlStarsPatchRegistrationWindow
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchRegistrationPolicy
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
@@ -18,15 +17,13 @@ class AdminBrawlStarsPatchService(
     private val brawlStarsPatchJpaRepository: BrawlStarsPatchJpaRepository,
     private val clock: Clock,
 ) {
-    fun findAll(): BrawlStarsPatchListResponse {
+    fun findAll(): List<BrawlStarsPatchEntity> = brawlStarsPatchJpaRepository.findAllByOrderByPatchDateDesc()
+
+    fun getRegistrationWindow(): BrawlStarsPatchRegistrationWindow {
         val today = LocalDate.now(clock)
-        return BrawlStarsPatchListResponse(
+        return BrawlStarsPatchRegistrationWindow(
             today = today,
             earliestRegistrableDate = BrawlStarsPatchRegistrationPolicy.earliestRegistrableDate(today),
-            patches =
-                brawlStarsPatchJpaRepository
-                    .findAllByOrderByPatchDateDesc()
-                    .map(BrawlStarsPatchResponse::of),
         )
     }
 
@@ -34,11 +31,10 @@ class AdminBrawlStarsPatchService(
     fun register(
         patchDate: LocalDate,
         memo: String?,
-    ): BrawlStarsPatchResponse {
+    ): BrawlStarsPatchEntity {
         requireRegistrable(patchDate)
         requireNotExists(patchDate)
-        val saved = brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(patchDate, normalizeMemo(memo)))
-        return BrawlStarsPatchResponse.of(saved)
+        return brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(patchDate, normalizeMemo(memo)))
     }
 
     /** 날짜가 그대로면 기한도 중복도 보지 않고 메모만 고친다. */

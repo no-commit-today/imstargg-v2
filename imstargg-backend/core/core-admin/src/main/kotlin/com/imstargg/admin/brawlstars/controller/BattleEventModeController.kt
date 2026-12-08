@@ -25,7 +25,15 @@ class BattleEventModeController(
     fun getAll(): ResponseEntity<List<BattleEventModeResponse>> {
         val types = collectionEventModeService.findAllTypes()
         return ResponseEntity.ok(
-            battleEventService.findAllModes().map { it.copy(collectionType = types[it.brawlStarsId]) },
+            battleEventService.findAllModes().map {
+                BattleEventModeResponse(
+                    brawlStarsId = it.brawlStarsId,
+                    brawlStarsName = it.brawlStarsName,
+                    names = it.names,
+                    iconImageUrl = it.iconImageUrl,
+                    collectionType = types[it.brawlStarsId],
+                )
+            },
         )
     }
 
@@ -33,7 +41,11 @@ class BattleEventModeController(
     fun create(
         @RequestBody request: BattleEventModeCreateRequest,
     ): ResponseEntity<Unit> {
-        battleEventService.createMode(request)
+        battleEventService.createMode(
+            brawlStarsId = request.brawlStarsId,
+            brawlStarsName = request.brawlStarsName,
+            names = request.names,
+        )
         return ResponseEntity.ok().build()
     }
 

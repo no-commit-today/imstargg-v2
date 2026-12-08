@@ -14,7 +14,16 @@ class BrawlerInfoController(
     private val brawlerInfoService: BrawlerInfoService,
 ) {
     @GetMapping("/brawler-infos")
-    fun getAll(): ResponseEntity<List<BrawlerInfoSummaryResponse>> = ResponseEntity.ok(brawlerInfoService.findAll())
+    fun getAll(): ResponseEntity<List<BrawlerInfoSummaryResponse>> =
+        ResponseEntity.ok(
+            brawlerInfoService.findAll().map {
+                BrawlerInfoSummaryResponse(
+                    brawlStarsId = it.brawlStarsId,
+                    documentVersion = it.documentVersion,
+                    gameVersion = it.gameVersion,
+                )
+            },
+        )
 
     @GetMapping("/brawlers/{brawlStarsId}/info")
     fun get(

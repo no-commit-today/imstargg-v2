@@ -20,13 +20,13 @@ class GearController(
     private val gearService: GearService,
 ) {
     @GetMapping("/gears")
-    fun getAll(): ResponseEntity<List<GearResponse>> = ResponseEntity.ok(gearService.findAll())
+    fun getAll(): ResponseEntity<List<GearResponse>> = ResponseEntity.ok(gearService.findAll().map(GearResponse::of))
 
     @PostMapping("/gears")
     fun create(
         @RequestBody request: GearCreateRequest,
     ): ResponseEntity<Unit> {
-        gearService.create(request)
+        gearService.create(brawlStarsId = request.brawlStarsId, rarity = request.rarity, names = request.names)
         return ResponseEntity.ok().build()
     }
 

@@ -23,13 +23,30 @@ class BattleEventController(
     private val imageService: ImageService,
 ) {
     @GetMapping("/events")
-    fun getAll(): ResponseEntity<List<BattleEventResponse>> = ResponseEntity.ok(battleEventService.findAllEvents())
+    fun getAll(): ResponseEntity<List<BattleEventResponse>> =
+        ResponseEntity.ok(
+            battleEventService.findAllEvents().map {
+                BattleEventResponse(
+                    brawlStarsId = it.brawlStarsId,
+                    modeBrawlStarsName = it.modeBrawlStarsName,
+                    mapName = it.mapName,
+                    mapNames = it.mapNames,
+                    mapImageUrl = it.mapImageUrl,
+                    createdAt = it.createdAt,
+                )
+            },
+        )
 
     @PostMapping("/events")
     fun create(
         @RequestBody request: BattleEventCreateRequest,
     ): ResponseEntity<Unit> {
-        battleEventService.createEvent(request)
+        battleEventService.createEvent(
+            brawlStarsId = request.brawlStarsId,
+            modeId = request.modeId,
+            mapName = request.mapName,
+            mapNames = request.mapNames,
+        )
         return ResponseEntity.ok().build()
     }
 

@@ -1,6 +1,5 @@
 package com.imstargg.batch.brawlstars.implement.collection
 
-import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
@@ -9,14 +8,10 @@ import org.springframework.batch.infrastructure.item.ItemWriter
 
 open class CollectionPlayerSyncJobItemWriter<TBattle : BaseCollectionBattleEntity>(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
-    private val assemble: (List<TBattle>) -> List<StatsBattle>,
+    private val tagsOf: (List<TBattle>) -> Collection<String>,
 ) : ItemWriter<TBattle> {
     override fun write(chunk: Chunk<out TBattle>) {
-        val allTags =
-            assemble(chunk.items)
-                .flatMap { it.teams.flatten() }
-                .map { it.brawlStarsTag }
-                .distinct()
+        val allTags = tagsOf(chunk.items).distinct()
 
         if (allTags.isEmpty()) return
 

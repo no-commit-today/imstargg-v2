@@ -1,7 +1,7 @@
 package com.imstargg.batch.operation.implement.task
 
+import com.imstargg.batch.operation.implement.AlertJobNames
 import com.imstargg.batch.operation.implement.BattleEventRegistrationAlertItemWriter
-import com.imstargg.batch.operation.job.BattleEventRegistrationAlertJobConfig
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
@@ -110,6 +110,6 @@ class UnregisteredRotationEventAlertTask(
     }
 
     companion object {
-        private const val JOB_NAME = BattleEventRegistrationAlertJobConfig.JOB_NAME
+        private const val JOB_NAME = AlertJobNames.BATTLE_EVENT_REGISTRATION
     }
 }

@@ -17,17 +17,24 @@ class AdminBrawlStarsNewsArticleController(
     private val service: AdminBrawlStarsNewsArticleService,
 ) {
     @GetMapping("/news-articles")
-    fun list(): ResponseEntity<List<BrawlStarsNewsArticleListItemResponse>> = ResponseEntity.ok(service.findAll())
+    fun list(): ResponseEntity<List<BrawlStarsNewsArticleListItemResponse>> =
+        ResponseEntity.ok(service.findAll().map(BrawlStarsNewsArticleListItemResponse::of))
 
     @GetMapping("/news-articles/{id}")
     fun detail(
         @PathVariable id: Long,
-    ): ResponseEntity<BrawlStarsNewsArticleDetailResponse> = ResponseEntity.ok(service.getDetail(id))
+    ): ResponseEntity<BrawlStarsNewsArticleDetailResponse> =
+        ResponseEntity.ok(
+            service.getDetail(id).let { (entity, previous) ->
+                BrawlStarsNewsArticleDetailResponse.of(entity = entity, previous = previous)
+            },
+        )
 
     @GetMapping("/news-articles/{id}/versions")
     fun versions(
         @PathVariable id: Long,
-    ): ResponseEntity<List<BrawlStarsNewsArticleVersionResponse>> = ResponseEntity.ok(service.findVersions(id))
+    ): ResponseEntity<List<BrawlStarsNewsArticleVersionResponse>> =
+        ResponseEntity.ok(service.findVersions(id).map(BrawlStarsNewsArticleVersionResponse::of))
 
     @PutMapping("/news-articles/{id}/type")
     fun updateType(

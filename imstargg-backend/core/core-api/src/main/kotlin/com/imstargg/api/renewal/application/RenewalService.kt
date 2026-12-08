@@ -1,10 +1,8 @@
 package com.imstargg.api.renewal.application
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsTag
-import com.imstargg.api.brawlstars.implement.BrawlStarsApiMaintenanceRepository
-import com.imstargg.api.brawlstars.implement.ClubRepository
-import com.imstargg.api.brawlstars.implement.PlayerRepository
 import com.imstargg.api.renewal.domain.Renewal
+import com.imstargg.api.renewal.implement.BrawlStarsRequester
 import com.imstargg.api.renewal.implement.RenewalMessageProducer
 import com.imstargg.api.renewal.implement.RenewalRepository
 import com.imstargg.api.support.CoreException
@@ -20,9 +18,7 @@ private val log = KotlinLogging.logger {}
 class RenewalService(
     private val renewalRepository: RenewalRepository,
     private val renewalProducer: RenewalMessageProducer,
-    private val brawlStarsApiMaintenanceRepository: BrawlStarsApiMaintenanceRepository,
-    private val playerRepository: PlayerRepository,
-    private val clubRepository: ClubRepository,
+    private val brawlStarsRequester: BrawlStarsRequester,
     private val clock: Clock,
 ) {
     fun getPlayerRenewal(tag: BrawlStarsTag): Renewal =
@@ -34,7 +30,7 @@ class RenewalService(
             ?: throw CoreException(ErrorType.NOT_FOUND, "tag=$tag")
 
     fun renewPlayer(tag: BrawlStarsTag): Renewal {
-        if (playerRepository.isDeleted(tag)) {
+        if (brawlStarsRequester.isPlayerDeleted(tag)) {
             throw CoreException(ErrorType.PLAYER_DELETED, "tag=$tag")
         }
         return doRenew(tag, RenewalType.PLAYER) {
@@ -43,7 +39,7 @@ class RenewalService(
     }
 
     fun renewClub(tag: BrawlStarsTag): Renewal {
-        if (clubRepository.isDeleted(tag)) {
+        if (brawlStarsRequester.isClubDeleted(tag)) {
             throw CoreException(ErrorType.CLUB_DELETED, "tag=$tag")
         }
         return doRenew(tag, RenewalType.CLUB) {
@@ -56,7 +52,7 @@ class RenewalService(
         type: RenewalType,
         publishAction: () -> Unit,
     ): Renewal {
-        if (brawlStarsApiMaintenanceRepository.isUnderMaintenance()) {
+        if (brawlStarsRequester.isUnderMaintenance()) {
             throw CoreException(ErrorType.BRAWLSTARS_API_UNDER_MAINTENANCE)
         }
 

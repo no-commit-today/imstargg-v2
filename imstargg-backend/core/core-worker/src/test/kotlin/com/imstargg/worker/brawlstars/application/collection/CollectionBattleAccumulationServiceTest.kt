@@ -8,6 +8,8 @@ import ch.qos.logback.core.read.ListAppender
 import com.imstargg.CoreWorkerContextTest
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.client.brawlstars.response.BattleResponse
+import com.imstargg.client.brawlstars.response.BattleResultResponse
+import com.imstargg.client.brawlstars.response.EventResponse
 import com.imstargg.client.brawlstars.response.ListResponse
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.core.enums.PlayerStatus
@@ -37,6 +39,7 @@ import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
 import java.net.SocketTimeoutException
+import java.time.OffsetDateTime
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -147,6 +150,32 @@ class CollectionBattleAccumulationServiceTest(
         assertThat(errors).hasSize(1)
         assertThat(errors.single().formattedMessage).isEqualTo("[배틀 통계 축적] 처리 실패 tag=${failedTag.get()}")
         assertThat((errors.single().throwableProxy as ThrowableProxy).throwable).isInstanceOf(RequestNotPermitted::class.java)
+    }
+
+    @Test
+    fun `전투를 만들 수 없는 응답을 받은 플레이어는 처리 실패로 남기고 나머지 플레이어는 집계한다`() {
+        // given - 팀도 플레이어도 없는 전투는 만들 수 없다
+        val failedTag = AtomicReference<String>()
+        every { brawlStarsClient.getPlayerRecentBattles(any()) } answers {
+            if (failedTag.compareAndSet(null, firstArg())) {
+                ListResponse(listOf(unbuildableBattle()), null)
+            } else {
+                emptyBattles()
+            }
+        }
+
+        // when
+        sut.accumulate()
+
+        // then
+        verify(exactly = requestedTags().size - 1) { collectionBattleAggregator.aggregate(any()) }
+        assertThat(
+            collectionPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status,
+        ).isEqualTo(CollectionPlayerStatus.ACTIVE)
+        val errors = logAppender.list.filter { it.level == Level.ERROR }
+        assertThat(errors).hasSize(1)
+        assertThat(errors.single().formattedMessage).isEqualTo("[배틀 통계 축적] 처리 실패 tag=${failedTag.get()}")
+        assertThat((errors.single().throwableProxy as ThrowableProxy).throwable).isInstanceOf(IllegalArgumentException::class.java)
     }
 
     @Test
@@ -341,6 +370,24 @@ class CollectionBattleAccumulationServiceTest(
     }
 
     private fun emptyBattles(): ListResponse<BattleResponse> = ListResponse(emptyList(), null)
+
+    private fun unbuildableBattle(): BattleResponse =
+        BattleResponse(
+            battleTime = OffsetDateTime.parse("2026-04-01T10:00:00Z"),
+            event = EventResponse(id = 15000001L, mode = "knockout", modeId = 20, map = "Test Map"),
+            battle =
+                BattleResultResponse(
+                    mode = "knockout",
+                    type = "ranked",
+                    result = "victory",
+                    duration = 117,
+                    rank = null,
+                    trophyChange = null,
+                    starPlayer = null,
+                    teams = null,
+                    players = null,
+                ),
+        )
 
     private fun notFound(): HttpClientErrorException =
         HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", HttpHeaders(), ByteArray(0), null)

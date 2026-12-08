@@ -1,9 +1,7 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.request.BattleEventCreateRequest
-import com.imstargg.admin.brawlstars.controller.request.BattleEventModeCreateRequest
-import com.imstargg.admin.brawlstars.controller.response.BattleEventModeResponse
-import com.imstargg.admin.brawlstars.controller.response.BattleEventResponse
+import com.imstargg.admin.brawlstars.domain.BattleEvent
+import com.imstargg.admin.brawlstars.domain.BattleEventMode
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorageService
@@ -33,7 +31,7 @@ class BattleEventService(
     private val imageStorageService: ImageStorageService,
     private val cloudFrontProperties: CloudFrontProperties,
 ) {
-    fun findAllEvents(): List<BattleEventResponse> {
+    fun findAllEvents(): List<BattleEvent> {
         val events = battleEventJpaRepository.findAll().toList()
         val eventIds = events.filter { it.mapName != null }.map { it.brawlStarsId }
         val messagesByBrawlStarsId =
@@ -47,7 +45,7 @@ class BattleEventService(
                 .associateBy { it.brawlStarsId }
 
         return events.map { event ->
-            BattleEventResponse(
+            BattleEvent(
                 brawlStarsId = event.brawlStarsId,
                 modeBrawlStarsName = event.mode?.brawlStarsName,
                 mapName = event.mapName,
@@ -58,7 +56,7 @@ class BattleEventService(
         }
     }
 
-    fun findAllModes(): List<BattleEventModeResponse> {
+    fun findAllModes(): List<BattleEventMode> {
         val modes = battleEventModeJpaRepository.findAll().toList()
         val modeIds = modes.map { it.brawlStarsId }
 
@@ -72,7 +70,7 @@ class BattleEventService(
                 .associateBy { it.brawlStarsId }
 
         return modes.map { mode ->
-            BattleEventModeResponse(
+            BattleEventMode(
                 brawlStarsId = mode.brawlStarsId,
                 brawlStarsName = mode.brawlStarsName,
                 names = toNameMap(messagesByBrawlStarsId[mode.brawlStarsId]),
@@ -82,21 +80,30 @@ class BattleEventService(
     }
 
     @Transactional
-    fun createMode(request: BattleEventModeCreateRequest) {
+    fun createMode(
+        brawlStarsId: Long,
+        brawlStarsName: String,
+        names: Map<Language, String>,
+    ) {
         battleEventModeJpaRepository.save(
             BattleEventModeEntity(
-                brawlStarsId = request.brawlStarsId,
-                brawlStarsName = request.brawlStarsName,
+                brawlStarsId = brawlStarsId,
+                brawlStarsName = brawlStarsName,
             ),
         )
-        doUpdateMessages(MessageType.BATTLE_EVENT_MODE_NAME, request.brawlStarsId, request.names)
+        doUpdateMessages(MessageType.BATTLE_EVENT_MODE_NAME, brawlStarsId, names)
     }
 
     @Transactional
-    fun createEvent(request: BattleEventCreateRequest) {
-        val mode = request.modeId?.let { battleEventModeJpaRepository.findByBrawlStarsId(it) }
-        battleEventJpaRepository.save(BattleEventEntity(request.brawlStarsId, mode, request.mapName))
-        doUpdateMessages(MessageType.BATTLE_EVENT_NAME, request.brawlStarsId, request.mapNames)
+    fun createEvent(
+        brawlStarsId: Long,
+        modeId: Long?,
+        mapName: String?,
+        mapNames: Map<Language, String>,
+    ) {
+        val mode = modeId?.let { battleEventModeJpaRepository.findByBrawlStarsId(it) }
+        battleEventJpaRepository.save(BattleEventEntity(brawlStarsId, mode, mapName))
+        doUpdateMessages(MessageType.BATTLE_EVENT_NAME, brawlStarsId, mapNames)
     }
 
     @Transactional

@@ -1,32 +1,23 @@
 package com.imstargg.worker.renewal.application.club
 
-import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.core.enums.RenewalStatus
 import com.imstargg.core.enums.RenewalType
 import com.imstargg.infrastructure.db.core.renewal.RenewalEntity
-import com.imstargg.worker.brawlstars.implement.club.ClubDeactivator
-import com.imstargg.worker.brawlstars.implement.club.ClubUpdater
-import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
-import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
+import com.imstargg.worker.brawlstars.domain.ClubSyncResult
+import com.imstargg.worker.renewal.implement.BrawlStarsRequester
 import com.imstargg.worker.renewal.implement.RenewalFinder
 import com.imstargg.worker.renewal.implement.RenewalProcessor
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.stereotype.Service
-import org.springframework.web.client.HttpClientErrorException
-import org.springframework.web.client.HttpServerErrorException
 
 private val log = KotlinLogging.logger {}
 
 @Service
 class ClubRenewalService(
-    private val brawlStarsClient: BrawlStarsClient,
     private val renewalFinder: RenewalFinder,
     private val renewalProcessor: RenewalProcessor,
-    private val clubUpdater: ClubUpdater,
-    private val clubDeactivator: ClubDeactivator,
-    private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
-    private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
+    private val brawlStarsRequester: BrawlStarsRequester,
 ) {
     fun renew(brawlStarsTag: String) {
         var renewal = renewalFinder.findByTag(brawlStarsTag, RenewalType.CLUB)
@@ -36,7 +27,7 @@ class ClubRenewalService(
             return
         }
 
-        if (brawlStarsApiMaintenanceChecker.isUnderMaintenance()) {
+        if (brawlStarsRequester.isUnderMaintenance()) {
             updateRenewalStatus(renewal) { renewalProcessor.fail(it) }
             log.info { "[클럽 갱신] API 점검 중 tag=$brawlStarsTag" }
             return
@@ -50,17 +41,11 @@ class ClubRenewalService(
         }
 
         try {
-            val clubResponse = brawlStarsClient.getClub(brawlStarsTag)
-            clubUpdater.update(clubResponse)
-            updateRenewalStatus(renewal) { renewalProcessor.complete(it) }
-        } catch (ex: HttpClientErrorException.NotFound) {
-            updateRenewalStatus(renewal) {
-                renewalProcessor.notFound(it) { clubDeactivator.deactivate(brawlStarsTag) }
+            when (brawlStarsRequester.syncClub(brawlStarsTag)) {
+                ClubSyncResult.Synced -> updateRenewalStatus(renewal) { renewalProcessor.complete(it) }
+                ClubSyncResult.NotFound -> updateRenewalStatus(renewal) { renewalProcessor.notFound(it) }
+                ClubSyncResult.UnderMaintenance -> updateRenewalStatus(renewal) { renewalProcessor.fail(it) }
             }
-        } catch (ex: HttpServerErrorException.ServiceUnavailable) {
-            log.warn(ex) { "[클럽 갱신] ServiceUnavailable tag=$brawlStarsTag" }
-            brawlStarsApiMaintenanceAutoRegistrar.register()
-            updateRenewalStatus(renewal) { renewalProcessor.fail(it) }
         } catch (ex: Exception) {
             log.error(ex) { "[클럽 갱신] 실패 tag=$brawlStarsTag" }
             updateRenewalStatus(renewal) { renewalProcessor.fail(it) }

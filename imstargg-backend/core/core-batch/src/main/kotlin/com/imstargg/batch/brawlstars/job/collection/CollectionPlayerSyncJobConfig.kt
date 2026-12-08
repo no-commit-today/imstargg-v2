@@ -1,7 +1,7 @@
 package com.imstargg.batch.brawlstars.job.collection
 
+import com.imstargg.batch.brawlstars.implement.collection.CollectionBattlePlayerTagReader
 import com.imstargg.batch.brawlstars.implement.collection.CollectionPlayerSyncJobItemWriter
-import com.imstargg.batch.statistics.implement.StatsBattleAssembler
 import com.imstargg.batch.support.parameter.DateJobParameter
 import com.imstargg.batch.support.querydsl.KeysetItemReader
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
@@ -28,7 +28,7 @@ class CollectionPlayerSyncJobConfig(
     private val txManager: PlatformTransactionManager,
     private val entityManagerFactory: EntityManagerFactory,
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
-    private val assembler: StatsBattleAssembler,
+    private val tagReader: CollectionBattlePlayerTagReader,
 ) {
     companion object {
         const val JOB_NAME = "statsPlayerSyncJob"
@@ -115,10 +115,10 @@ class CollectionPlayerSyncJobConfig(
     @Bean
     @StepScope
     fun collectionRankBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(collectionPlayerJpaRepository, assembler::assembleRank)
+        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(collectionPlayerJpaRepository, tagReader::rankTagsOf)
 
     @Bean
     @StepScope
     fun collectionResultBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository, assembler::assembleResult)
+        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository, tagReader::resultTagsOf)
 }

@@ -8,8 +8,10 @@ import com.imstargg.batch.operation.domain.BrawlerSnapshot
 import com.imstargg.batch.operation.domain.StoredBrawlers
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
-import com.imstargg.client.brawlstars.BrawlStarsClient
-import com.imstargg.client.brawlstars.response.BrawlerResponse
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlStarsApiBrawlerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlStarsApiBrawlerItemType
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlStarsApiBrawlerItemJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlStarsApiBrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerGearJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.GadgetJpaRepository
@@ -22,12 +24,14 @@ import tools.jackson.databind.json.JsonMapper
 private val log = KotlinLogging.logger {}
 
 /**
- * 브롤스타즈 API 와 DB 를 비교해 브롤러/하위 항목의 생성·삭제를 감지하고 알림만 발송한다.
+ * brawlstars 가 받아 둔 공식 API 의 마지막 브롤러 목록과 등록된 브롤러를 비교해 브롤러/하위 항목의 생성·삭제를 감지하고 알림만 발송한다.
+ * 저장된 목록이 비어 있으면(첫 수집 전, 또는 API 가 빈 목록을 준 날) 감지하지 않는다 — 등록된 브롤러가 모두 삭제로 알려지는 것을 막는다.
  * DB 반영은 하지 않는다 — 브롤러 등록은 core-admin 에서 관리자가 수동으로 수행한다(이미지·다국어 이름 등 수작업 필요).
  */
 @Component
 class BrawlerSyncTask(
-    private val brawlStarsClient: BrawlStarsClient,
+    private val apiBrawlerJpaRepository: BrawlStarsApiBrawlerJpaRepository,
+    private val apiBrawlerItemJpaRepository: BrawlStarsApiBrawlerItemJpaRepository,
     private val brawlerJpaRepository: BrawlerJpaRepository,
     private val starPowerJpaRepository: StarPowerJpaRepository,
     private val gadgetJpaRepository: GadgetJpaRepository,
@@ -38,11 +42,18 @@ class BrawlerSyncTask(
     private val changeDetector = BrawlerChangeDetector()
 
     fun sync() {
-        log.info { "[$JOB_NAME] 시작" }
-        val apiBrawlers = brawlStarsClient.getBrawlers().items
+        val apiBrawlerEntities = apiBrawlerJpaRepository.findAll()
+        val collectedAt = apiBrawlerEntities.maxOfOrNull { it.collectedAt }
+        log.info { "[$JOB_NAME] 시작 - 저장된 목록 수집 시각=$collectedAt" }
+        if (apiBrawlerEntities.isEmpty()) {
+            log.warn { "[$JOB_NAME] 저장된 브롤러 목록이 비어 있어 감지하지 않는다" }
+            alertEmptyList()
+            return
+        }
+        val apiBrawlers = toApiBrawlers(apiBrawlerEntities)
         val changes =
             changeDetector.detect(
-                apiBrawlers = apiBrawlers.map { it.toSnapshot() },
+                apiBrawlers = apiBrawlers,
                 stored = loadStoredBrawlers(),
             )
 
@@ -53,21 +64,49 @@ class BrawlerSyncTask(
         alertAddedBrawlers(addedBrawlers, apiBrawlers.associateBy { it.id })
         alertRemovedBrawlers(removedBrawlers)
         alertItemChanges(itemChanges)
-        log.info { "[$JOB_NAME] 완료 - 신규: ${addedBrawlers.size}건, 삭제: ${removedBrawlers.size}건, 항목 변경: ${itemChanges.size}건" }
+        log.info {
+            "[$JOB_NAME] 완료 - 저장된 목록 수집 시각=$collectedAt, 신규: ${addedBrawlers.size}건, 삭제: ${removedBrawlers.size}건, 항목 변경: ${itemChanges.size}건"
+        }
     }
 
-    private fun BrawlerResponse.toSnapshot(): BrawlerSnapshot =
-        BrawlerSnapshot(
-            id = id,
-            name = name,
-            items =
-                mapOf(
-                    BrawlerItemType.STAR_POWER to starPowers.map { BrawlerItemRef(id = it.id, name = it.name) }.toSet(),
-                    BrawlerItemType.GADGET to gadgets.map { BrawlerItemRef(id = it.id, name = it.name) }.toSet(),
-                    BrawlerItemType.HYPER_CHARGE to hyperCharges.map { BrawlerItemRef(id = it.id, name = it.name) }.toSet(),
-                    BrawlerItemType.GEAR to gears.map { BrawlerItemRef(id = it.id, name = it.name) }.toSet(),
-                ),
+    private fun alertEmptyList() {
+        alertManager.alert(
+            AlertCommand
+                .builder()
+                .warn()
+                .title("[$JOB_NAME] 저장된 브롤러 목록이 없어 감지를 건너뜀")
+                .content(
+                    "공식 API 목록 수집(brawlStarsApiListSyncJob, CronJob brawlstars-api-list-sync)이 " +
+                        "한 번도 성공하지 못했거나 저장된 목록이 비어 있다. 수집 잡의 실행 이력과 로그를 확인한다.",
+                ).build(),
         )
+    }
+
+    private fun toApiBrawlers(apiBrawlerEntities: List<BrawlStarsApiBrawlerEntity>): List<BrawlerSnapshot> {
+        val itemsByBrawler = apiBrawlerItemJpaRepository.findAll().groupBy { it.brawlerBrawlStarsId }
+        return apiBrawlerEntities.map { brawler ->
+            val items = itemsByBrawler[brawler.brawlStarsId].orEmpty()
+            BrawlerSnapshot(
+                id = brawler.brawlStarsId,
+                name = brawler.name,
+                items =
+                    BrawlerItemType.entries.associateWith { itemType ->
+                        items
+                            .filter { it.type.toItemType() == itemType }
+                            .map { BrawlerItemRef(id = it.brawlStarsId, name = it.name) }
+                            .toSet()
+                    },
+            )
+        }
+    }
+
+    private fun BrawlStarsApiBrawlerItemType.toItemType(): BrawlerItemType =
+        when (this) {
+            BrawlStarsApiBrawlerItemType.STAR_POWER -> BrawlerItemType.STAR_POWER
+            BrawlStarsApiBrawlerItemType.GADGET -> BrawlerItemType.GADGET
+            BrawlStarsApiBrawlerItemType.HYPER_CHARGE -> BrawlerItemType.HYPER_CHARGE
+            BrawlStarsApiBrawlerItemType.GEAR -> BrawlerItemType.GEAR
+        }
 
     /**
      * 삭제(soft-delete)된 행까지 모두 읽어 활성/삭제로 나눈다 — 삭제된 항목도 "이미 알고 있는 항목"이어야
@@ -113,12 +152,12 @@ class BrawlerSyncTask(
 
     private fun alertAddedBrawlers(
         addedBrawlers: List<BrawlerChange.BrawlerAdded>,
-        apiBrawlersById: Map<Long, BrawlerResponse>,
+        apiBrawlersById: Map<Long, BrawlerSnapshot>,
     ) {
         if (addedBrawlers.isEmpty()) return
         val content =
             addedBrawlers.joinToString("\n") { added ->
-                jsonMapper.writeValueAsString(apiBrawlersById.getValue(added.brawlerId))
+                jsonMapper.writeValueAsString(apiBrawlersById.getValue(added.brawlerId).toAlertBody())
             }
         alertManager.alert(
             AlertCommand
@@ -128,6 +167,20 @@ class BrawlerSyncTask(
                 .build(),
         )
     }
+
+    /** 저장된 값으로 만든 알림 본문. 브롤러의 id·name 과 항목 유형별 id·name 목록이다. */
+    private fun BrawlerSnapshot.toAlertBody(): Map<String, Any> =
+        linkedMapOf(
+            "id" to id,
+            "name" to name,
+            "starPowers" to items[BrawlerItemType.STAR_POWER].toBody(),
+            "gadgets" to items[BrawlerItemType.GADGET].toBody(),
+            "hyperCharges" to items[BrawlerItemType.HYPER_CHARGE].toBody(),
+            "gears" to items[BrawlerItemType.GEAR].toBody(),
+        )
+
+    private fun Set<BrawlerItemRef>?.toBody(): List<Map<String, Any>> =
+        orEmpty().sortedBy { it.id }.map { mapOf("id" to it.id, "name" to it.name) }
 
     private fun alertRemovedBrawlers(removedBrawlers: List<BrawlerChange.BrawlerRemoved>) {
         if (removedBrawlers.isEmpty()) return
