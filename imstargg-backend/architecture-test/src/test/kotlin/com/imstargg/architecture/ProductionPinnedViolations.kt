@@ -63,36 +63,6 @@ val PINNED_CROSS_DOMAIN: Set<Violation> =
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.worker.brawlstars.implement.player.PlayerUpdater",
         ),
-        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
-        Violation(
-            "DIRECTION",
-            "com/imstargg/batch/brawlstars/implement/collection/CollectionPlayerSyncJobItemWriter.kt",
-            "com.imstargg.batch.statistics.domain.StatsBattle",
-        ),
-        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
-        Violation(
-            "DIRECTION",
-            "com/imstargg/batch/brawlstars/implement/collection/CollectionPlayerSyncJobItemWriter.kt",
-            "com.imstargg.batch.statistics.domain.StatsBattleTeamPlayer",
-        ),
-        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
-        Violation(
-            "DIRECTION",
-            "com/imstargg/batch/brawlstars/job/collection/CollectionPlayerSyncJobConfig.kt",
-            "com.imstargg.batch.statistics.domain.StatsRankBattle",
-        ),
-        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
-        Violation(
-            "DIRECTION",
-            "com/imstargg/batch/brawlstars/job/collection/CollectionPlayerSyncJobConfig.kt",
-            "com.imstargg.batch.statistics.domain.StatsResultBattle",
-        ),
-        // §7-15: 배치의 수집 대상 플레이어 잡(brawlstars)이 statistics 의 전투 조립기와 전투 모델을 쓴다
-        Violation(
-            "DIRECTION",
-            "com/imstargg/batch/brawlstars/job/collection/CollectionPlayerSyncJobConfig.kt",
-            "com.imstargg.batch.statistics.implement.StatsBattleAssembler",
-        ),
         // §7-10: 배치의 operation 잡 구성 2개가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 만든다
         Violation(
             "NON_PUBLIC",

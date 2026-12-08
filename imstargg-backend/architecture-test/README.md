@@ -82,7 +82,7 @@
 
 | 테스트 | 목록 |
 |---|---|
-| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (20) |
+| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (15) |
 | 소스 규칙 위반 | `PINNED_SOURCE_RULES` (41) |
 | 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
 | SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |

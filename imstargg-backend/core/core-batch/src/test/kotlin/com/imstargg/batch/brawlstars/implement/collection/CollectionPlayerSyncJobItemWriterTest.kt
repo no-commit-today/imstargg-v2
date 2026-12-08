@@ -5,7 +5,6 @@ import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.collectionPlayer
 import com.imstargg.batch.statistics.domain.statsResultBattle
-import com.imstargg.batch.statistics.implement.StatsBattleAssembler
 import com.imstargg.batch.statistics.implement.patch.PatchStatsTestSupport
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
@@ -26,16 +25,16 @@ class CollectionPlayerSyncJobItemWriterTest(
     private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
     rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     jdbcTemplate: JdbcTemplate,
-    private val assembler: StatsBattleAssembler,
+    private val tagReader: CollectionBattlePlayerTagReader,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
     private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
-    private var assembleCount = 0
+    private var tagReadCount = 0
     private val sut =
         CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository) { battles ->
-            assembleCount++
-            assembler.assembleResult(battles)
+            tagReadCount++
+            tagReader.resultTagsOf(battles)
         }
 
     @AfterEach
@@ -87,7 +86,7 @@ class CollectionPlayerSyncJobItemWriterTest(
         sut.write(Chunk(headersOf(document, rows)))
 
         assertThat(registeredTags()).containsExactlyInAnyOrderElementsOf(documentTags + rowTags)
-        assertThat(assembleCount).isEqualTo(1)
+        assertThat(tagReadCount).isEqualTo(1)
     }
 
     private fun battleOf(
