@@ -3,7 +3,10 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 type RetryQuery<T> = Pick<UseQueryResult<T>, "data" | "isPlaceholderData" | "isError" | "errorUpdatedAt" | "refetch">;
 
-/** 사용자가 누른 다시 시도. 결과에 쿼리 키가 없어 그때의 오류 시각으로 그 쿼리를 알아본다(다른 키는 오류 시각이 다르다). */
+/**
+ * 사용자가 누른 다시 시도. 결과에 쿼리 키가 없어 그때의 오류 시각으로 그 쿼리를 알아본다(다른 키는 오류 시각이 다르다).
+ * 한계: 오류 시각은 ms 라, 한 훅에서 두 키가 같은 ms 에 실패하면 다시 시도가 다른 키로 섞일 수 있다(실제로는 매우 드물다).
+ */
 type Asked = { errorUpdatedAt: number };
 
 export type Retry<T> = {

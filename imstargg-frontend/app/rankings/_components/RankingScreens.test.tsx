@@ -379,6 +379,33 @@ describe("PlayerRankingScreen", () => {
     expect(rowLinks(table)[0]).not.toHaveAttribute("tabindex");
   });
 
+  it("[다시 시도] 가 0건으로 성공하면 포커스가 '랭킹 기록이 없어요' 카드로 간다", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/rankings?country=jp");
+    let fail = true;
+    server.use(
+      http.get("*/v1/ranking/players", async () => {
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
+        return HttpResponse.json({ content: [] });
+      }),
+    );
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const empty = (await screen.findByText("랭킹 기록이 없어요")).closest<HTMLElement>(".isg-card");
+    expect(empty).toHaveFocus();
+  });
+
+  it("0건 카드는 처음 그릴 때 tabindex 가 없다(서버 HTML 그대로)", async () => {
+    window.history.replaceState(null, "", "/rankings?country=de");
+    server.use(http.get("*/v1/ranking/players", () => HttpResponse.json({ content: [] })));
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    const empty = (await screen.findByText("랭킹 기록이 없어요")).closest(".isg-card");
+    expect(empty).not.toHaveAttribute("tabindex");
+  });
+
   it("실패만 남은 국가로 돌아오면(글로벌 → 일본 실패 → 한국 → 일본) 저절로 다시 받는 동안 오류 카드가 아니라 앞 표 바쁨이고, 다시 실패하면 그때 오류 카드다", async () => {
     const user = userEvent.setup();
     let jpHits = 0;

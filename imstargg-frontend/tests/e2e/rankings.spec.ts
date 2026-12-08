@@ -185,6 +185,26 @@ test.describe("국가 · 브롤러 바꾸기", () => {
     await expect(links).toHaveCount(20);
     await expect(global).toHaveCount(0);
   });
+
+  // 새 결과로 표를 다시 세우면(key) 앞 표가 지워진다: 그 안에 있던 포커스가 문서 처음으로 빠지지 않고 새 표의 첫 행 링크로 간다.
+  test("/rankings: 국가를 받는 동안 앞 표의 행 링크에 있던 포커스는 새 표의 첫 행 링크로 간다", async ({ page }) => {
+    await open(page, "/rankings", 1440);
+    const kr = await hold(page, (url) => url.pathname === "/v1/ranking/players" && url.searchParams.get("country") === "kr");
+    await page.getByRole("button", { name: /국가/ }).click();
+    await page.getByRole("option", { name: "한국" }).click();
+    await kr.requested;
+    const global = page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    await expect(global).toHaveAttribute("aria-busy", "true");
+    const held = global.locator(".isg-table__link").nth(3);
+    await held.focus();
+    await expect(held).toBeFocused();
+
+    kr.release();
+    const korea = page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    await expect(korea).not.toHaveAttribute("aria-busy", "true");
+    await expect(global).toHaveCount(0);
+    await expect(korea.locator(".isg-table__link").first()).toBeFocused();
+  });
 });
 
 test.describe("랭킹 모양", () => {
