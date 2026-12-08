@@ -1,102 +1,109 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import type { ClubMember } from "@/domain/club/types";
-import type { ClubMemberRole } from "@/api/types";
-import { Button } from "@/components/ui/button";
-import { routes } from "@/config/routes";
-import { PlayerAvatar } from "@/components/primitives/PlayerAvatar";
-import Trophy from "@/components/primitives/Trophy";
-import { cn } from "@/lib/cn";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import clsx from "clsx";
+import {
+  BrawlerAvatar,
+  Button,
+  DataTable,
+  NameCell,
+  SortHeader,
+  StateView,
+  TableNoValue,
+  TableRow,
+  type TableSort,
+} from "@/ds/components";
+import type { ClubMember } from "@/domains/club/model";
+import { useRowMove } from "@/web/useRowMove";
+import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";
 
-const ROLE_INFO: Record<ClubMemberRole, { label: string; color: string } | null> = {
-  PRESIDENT: { label: "회장", color: "#FFC60A" },
-  VICE_PRESIDENT: { label: "부회장", color: "#B83BFF" },
-  SENIOR: { label: "시니어", color: "#2E7CF6" },
-  MEMBER: { label: "멤버", color: "#8A90A0" },
-  UNKNOWN: null,
-};
+/**
+ * 멤버 묶음(보드 ClubDesktop 5 · ClubMobile 6·7). 1024 이상은 카드 머리 '멤버 N명' + 표, 1024 미만은 카드 밖 제목 + 표 카드다:
+ * 바깥 section 이 1024 이상에서만 카드 면이고, 안쪽 카드는 1024 이상에서 `contents` 로 풀린다(제목 글자 단계는 두 모양 모두
+ * `isg-card__title` 이 보드의 title-section · 카드 제목과 같다).
+ * 표: 순위(1024 이상, 지금 정렬의 차례) · 멤버(얼굴 · 이름 · 태그) · 역할(글자) · 트로피. 정렬은 역할 · 트로피 머리, 주소에 남기지 않는다.
+ * 첫 15명 뒤는 [더 보기] 로 편다. 행 링크는 플레이어 상세(요청 때 그린다)라 미리 받지 않는다. 멤버가 없으면 표 자리는 상태 카드다.
+ */
+export function ClubMembers({ members, className }: { members: readonly ClubMember[]; className?: string }) {
+  const titleId = useId();
+  const [sort, setSort] = useState<TableSort<MemberSortKey>>(DEFAULT_MEMBER_SORT);
+  const [expanded, setExpanded] = useState(false);
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const capture = useRowMove(bodyRef, sort);
+  const sortBy = (next: TableSort<MemberSortKey>) => {
+    capture();
+    setSort(next);
+  };
 
-export function ClubMembers({ members, className }: { members: ClubMember[]; className?: string }) {
-  const router = useRouter();
-  const goPlayer = (tag: string) => router.push(routes.player(tag));
+  const rows = useMemo(() => sortMemberRows(members, sort), [members, sort]);
+  const shown = expanded ? rows : rows.slice(0, MEMBERS_FIRST_PAGE);
+
+  // [더 보기] 는 누르면 사라진다: 포커스를 새로 보인 첫 행(16번째)으로 옮긴다.
+  useEffect(() => {
+    if (expanded) bodyRef.current?.querySelectorAll<HTMLElement>(".isg-table__link")[MEMBERS_FIRST_PAGE]?.focus();
+  }, [expanded]);
 
   return (
-    <section className={cn("card", className)}>
-      <header className="card-head">
-        <div className="card-title">멤버 ({members.length})</div>
+    <section
+      className={clsx("isg-card flex flex-col gap-8 max-lg:rounded-none max-lg:bg-transparent lg:gap-0", className)}
+      aria-labelledby={titleId}
+    >
+      <header className="isg-card__head max-lg:min-h-0 max-lg:p-0">
+        <h2 id={titleId} className="isg-card__title flex items-baseline gap-8">
+          멤버
+          <span className="text-(length:--fs-small) leading-(--lh-small) font-normal text-ink-2">{`${members.length}명`}</span>
+        </h2>
       </header>
-      <div role="table" aria-label="클럽 멤버 목록">
-        <div
-          role="row"
-          className="grid grid-cols-[1fr_84px_88px] gap-2 border-b bg-muted/30 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground sm:grid-cols-[40px_1fr_100px_120px_64px] sm:px-4"
-        >
-          <span role="columnheader" className="hidden sm:block">#</span>
-          <span role="columnheader">이름</span>
-          <span role="columnheader">역할</span>
-          <span role="columnheader" className="text-right">트로피</span>
-          <span role="columnheader" className="hidden sm:block" />
-        </div>
-        {members.map((m, i) => {
-          const role = ROLE_INFO[m.role];
-          return (
-            <div
-              key={m.tag}
-              role="row"
-              onClick={() => goPlayer(m.tag)}
-              className="grid cursor-pointer grid-cols-[1fr_84px_88px] items-center gap-2 border-b px-3 py-2 hover:bg-muted/40 sm:grid-cols-[40px_1fr_100px_120px_64px] sm:px-4"
-            >
-              <span className="num hidden text-sm text-muted-foreground sm:block">{i + 1}</span>
-              <div className="flex min-w-0 items-center gap-2.5">
-                {m.iconImageUrl ? (
-                  <PlayerAvatar name={m.name} imageUrl={m.iconImageUrl} size={28} />
-                ) : (
-                  <div
-                    aria-hidden
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-extrabold text-white"
-                    style={{ background: `hsl(${(i * 47) % 360} 60% 55%)` }}
-                  >
-                    {m.name.slice(0, 1)}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-bold">{m.name}</div>
-                  <div className="num truncate text-[10px] text-muted-foreground">{m.tag}</div>
-                </div>
+      <div className="isg-card lg:contents">
+        {members.length === 0 ? (
+          // DS StateView 표에 클럽 멤버 줄이 없어 기록 없음(inbox · empty)에 문구만 덮는다.
+          <StateView kind="battles-empty" title="클럽 멤버가 없어요" />
+        ) : (
+          <>
+            <DataTable aria-label="클럽 멤버 목록">
+              <thead>
+                <tr>
+                  <th className="isg-col-rank isg-col-desktop" scope="col">
+                    순위
+                  </th>
+                  <th scope="col">멤버</th>
+                  <SortHeader className="w-64 lg:w-88" sortKey="role" sort={sort} onSort={sortBy}>
+                    역할
+                  </SortHeader>
+                  <SortHeader className="isg-col-count isg-num" sortKey="trophies" sort={sort} onSort={sortBy}>
+                    트로피
+                  </SortHeader>
+                </tr>
+              </thead>
+              <tbody ref={bodyRef}>
+                {shown.map((member, i) => {
+                  const v = toMemberRow(member);
+                  return (
+                    <TableRow key={v.key} data-row-key={v.key}>
+                      <td className="isg-table__rank isg-col-rank isg-col-desktop">{i + 1}</td>
+                      <NameCell
+                        href={v.href}
+                        name={v.name}
+                        prefetch={false}
+                        avatar={<BrawlerAvatar kind="player" name={v.name} imageUrl={v.iconUrl} decorative />}
+                        sub={v.tag}
+                      />
+                      <td className="text-ink-2">{v.role ?? <TableNoValue />}</td>
+                      <td className="isg-num">{v.trophies}</td>
+                    </TableRow>
+                  );
+                })}
+              </tbody>
+            </DataTable>
+            {!expanded && rows.length > MEMBERS_FIRST_PAGE ? (
+              <div className="flex justify-center px-16 pt-4 pb-12">
+                <Button variant="secondary" onClick={() => setExpanded(true)}>
+                  더 보기
+                </Button>
               </div>
-              {role ? (
-                <span
-                  className="inline-flex w-fit items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold"
-                  style={{ background: role.color + "22", color: role.color }}
-                >
-                  <span
-                    aria-hidden
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: role.color }}
-                  />
-                  {role.label}
-                </span>
-              ) : (
-                <span />
-              )}
-              <span className="num text-right text-sm font-extrabold">
-                <Trophy value={m.trophies} size={14} />
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="hidden sm:inline-flex"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goPlayer(m.tag);
-                }}
-              >
-                전적
-              </Button>
-            </div>
-          );
-        })}
+            ) : null}
+          </>
+        )}
       </div>
     </section>
   );

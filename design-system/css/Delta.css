@@ -1,0 +1,4 @@
+.isg-delta { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.isg-delta--up { color: var(--up); }
+.isg-delta--down { color: var(--down); }
+.isg-delta--flat { color: var(--ink-3); }

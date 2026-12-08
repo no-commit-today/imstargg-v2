@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>브롤러 — 데스크탑 · 다크</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="MetaDesktop" theme="dark" hint-size="100%,1320px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

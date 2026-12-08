@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { EventCard } from "./EventCard";
+
+const MODE_ICON = "https://cdn.test/mode/brawl-ball.png";
+const MAP = "https://cdn.test/maps/backyard-bowl.png";
+
+describe("EventCard", () => {
+  it("카드 전체가 링크(a.isg-event.isg-mode)이고 띠와 같은 data-mode 를 단다", () => {
+    render(
+      <EventCard
+        href="/events/15000001"
+        mode="brawl-ball"
+        modeName="브롤볼"
+        modeIconUrl={MODE_ICON}
+        mapName="뒷마당 월드컵"
+        mapImageUrl={MAP}
+        remaining="45분 남음"
+      />,
+    );
+    const link = screen.getByRole("link", { name: /브롤볼.*뒷마당 월드컵/ });
+    expect(link).toHaveAttribute("href", "/events/15000001");
+    expect(link).toHaveClass("isg-event", "isg-mode");
+    expect(link).toHaveAttribute("data-mode", "brawl-ball");
+
+    const [band, map] = Array.from(link.children);
+    expect(band).toHaveClass("isg-mode", "isg-mode--band");
+    expect(band).toHaveAttribute("data-mode", "brawl-ball");
+    expect(band.querySelector(":scope > img")).toHaveAttribute("src", MODE_ICON);
+    expect(band.querySelector(":scope > span")?.textContent).toBe("브롤볼");
+    expect(band.querySelector(".isg-mode__sub")?.textContent).toBe("뒷마당 월드컵");
+
+    expect(map.tagName.toLowerCase()).toBe("div");
+    expect(map).toHaveClass("isg-event__map");
+    const mapImg = map.querySelector(":scope > img");
+    expect(mapImg).toHaveAttribute("src", MAP);
+    expect(mapImg).toHaveAttribute("alt", "");
+    expect(mapImg).not.toHaveClass("isg-event__icon");
+    const chip = map.querySelector(":scope > .isg-event__left");
+    expect(chip?.tagName.toLowerCase()).toBe("span");
+    expect(chip?.textContent).toBe("45분 남음");
+    expect(link.children).toHaveLength(2);
+  });
+
+  it("남은 시간이 없으면 칩을 넣지 않는다", () => {
+    const { container } = render(
+      <EventCard href="/events/1" mode="gem-grab" modeName="젬그랩" mapName="이중 곡선" mapImageUrl={MAP} />,
+    );
+    expect(container.querySelector(".isg-event__left")).toBeNull();
+  });
+
+  it("맵 그림이 없으면 틀 가운데에 모드 아이콘(isg-event__icon)", () => {
+    const { container } = render(
+      <EventCard
+        href="/events/2"
+        mode="hot-zone"
+        modeName="핫존"
+        modeIconUrl={MODE_ICON}
+        mapName="되돌아온 협곡의 마지막 결투장"
+        mapImageUrl={null}
+        remaining="46분 남음"
+      />,
+    );
+    const icon = container.querySelector(".isg-event__map > img");
+    expect(icon).toHaveClass("isg-event__icon");
+    expect(icon).toHaveAttribute("src", MODE_ICON);
+    expect(icon).toHaveAttribute("alt", "");
+  });
+
+  it("맵 그림이 깨지면 img 를 빼고 자리만 남긴다", () => {
+    const { container } = render(
+      <EventCard href="/events/3" mode="knockout" modeName="녹아웃" modeIconUrl={MODE_ICON} mapName="벨스 락" mapImageUrl={MAP} />,
+    );
+    fireEvent.error(container.querySelector(".isg-event__map > img")!);
+    expect(container.querySelector(".isg-event__map")).not.toBeNull();
+    expect(container.querySelector(".isg-event__map > img")).toBeNull();
+  });
+
+  it("색을 정하지 않은 모드는 뿌리 · 띠 모두 data-mode 없이 isg-mode 만", () => {
+    render(
+      <EventCard href="/events/4" mode={null} modeName="바스켓 브롤" mapName="트리플 더블" mapImageUrl={MAP} />,
+    );
+    const link = screen.getByRole("link", { name: /바스켓 브롤/ });
+    expect(link).toHaveClass("isg-event", "isg-mode");
+    expect(link).not.toHaveAttribute("data-mode");
+    expect(link.querySelector(".isg-mode--band")).not.toHaveAttribute("data-mode");
+  });
+});

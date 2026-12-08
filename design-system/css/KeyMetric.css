@@ -1,0 +1,58 @@
+/* P1 띠의 칸: 노란 면 위에 큰 숫자 하나 */
+.isg-kpi {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--key-pad); /* 1024 미만 12, 이상 20 */
+  border-radius: var(--block-radius);
+  background: var(--p1-bg);
+}
+.isg-kpi__label { margin: 0; font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; color: var(--ink-2); }
+/* 핵심 숫자: 1024 미만 metric-md, 이상 metric-lg */
+.isg-kpi__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--p1-ink); }
+/* 작은 줄은 한 줄이다. 접히면 같은 줄의 칸이 모두 높아져 띠가 커진다. 칸보다 길면 말줄임 — 360 두 칸의 안쪽(136px)에 들게 쓴다 */
+.isg-kpi__sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); }
+/* 값 앞 그림(트로피 · 랭크 그림, 꾸밈이라 alt=""): 1024 미만 16px · 간격 4, 이상 28px · 간격 8.
+   360 폭 두 칸에서 '1,024,330' 이 그림과 함께 칸 안쪽(136px)에 든다 */
+.isg-kpi__value:has(> .isg-kpi__icon) { display: flex; align-items: center; gap: var(--space-4); }
+.isg-kpi__icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
+/* 1024 미만은 폭을 나눠 채운다(360 폭에서 둘이 나란히 선다). 한 칸이 150px 아래로 좁아지면 아래로 내려간다.
+   1024 이상은 띠가 끝없이 늘면 숫자보다 노란 면이 커지므로 한 칸을 320px 까지로 묶고 남는 폭은 오른쪽에 둔다 */
+.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
+@media (min-width: 1024px) {
+  .isg-kpi-group:not([data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
+  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
+  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__icon { width: 28px; height: 28px; }
+}
+.isg-kpi-group[data-shape="desktop"] { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
+.isg-kpi[data-shape="desktop"] .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
+.isg-kpi[data-shape="desktop"] .isg-kpi__icon { width: 28px; height: 28px; }
+
+/* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
+   칸은 이름(label)과 값만 가진다. 1024 미만은 보조 줄을 숨긴다 */
+.isg-keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--block-radius);
+  background: var(--surface);
+}
+.isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+.isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+/* 티어 칸(브롤러 상세, 1024 미만): 값 자리에 티어 배지와 점수 */
+.isg-keys__value.isg-keys__tier { display: flex; align-items: center; gap: var(--space-6); }
+.isg-keys__score { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+.isg-keys__sub { display: none; margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 1024px) {
+  .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
+  .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
+  .isg-keys:not([data-shape="mobile"]) .isg-keys__sub { display: block; }
+}
+.isg-keys[data-shape="desktop"] { padding: var(--space-20); }
+.isg-keys[data-shape="desktop"] .isg-keys__label { font-size: 13px; line-height: 18px; }
+.isg-keys[data-shape="desktop"] .isg-keys__sub { display: block; }

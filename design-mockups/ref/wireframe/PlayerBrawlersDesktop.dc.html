@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>플레이어 상세 · 브롤러 탭 — 데스크탑</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF;color:#1A1C21;font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#1A1C21}a:hover{color:#4B515C}
+.num{font-variant-numeric:tabular-nums}
+.ph{background:#E7E9ED;border:1px dashed #A9AFBA;color:#4B515C;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px}
+.av{width:36px;height:36px;border-radius:8px;background:#E7E9ED;border:1px solid #C9CED6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B515C;flex:none}
+.av.sm{width:24px;height:24px;font-size:11px;border-radius:6px}
+.av.lg{width:64px;height:64px;font-size:20px;border-radius:12px}
+.card{background:#FFFFFF;border:1px solid #D6DAE0;border-radius:12px}
+.key{background:#FFF7D6;border:1px solid #E6C34F;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid #C9CED6;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;color:#1A1C21;text-decoration:none;white-space:nowrap}
+.chip.on{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.tier{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.t-S{background:#1A1C21;color:#FFFFFF}
+.t-A{background:#4B515C;color:#FFFFFF}
+.t-B{background:#A9AFBA;color:#1A1C21}
+.t-C{background:#E7E9ED;color:#1A1C21;border:1px solid #C9CED6}
+.t-D{background:#FFFFFF;color:#4B515C;border:1px dashed #A9AFBA}
+.ann{width:22px;height:22px;border-radius:50%;background:#2453D4;color:#FFFFFF;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:#E7E9ED;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:#4B515C;border-radius:3px}
+.bar>b{position:absolute;left:40%;top:0;bottom:0;width:2px;background:#1A1C21}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #C9CED6;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;color:#1A1C21;text-decoration:none}
+.btn.pri{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.lbl{font-size:12px;color:#656C79}
+.navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;color:#1A1C21;text-decoration:none;border-bottom:3px solid transparent}
+.navlink.on{border-bottom-color:#1A1C21}
+.role{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:6px 12px;border:1px solid #C9CED6;border-radius:10px;background:#FFFFFF;font:inherit;color:#1A1C21;text-align:left;cursor:pointer}
+.role[aria-checked="true"]{background:#1A1C21;border-color:#1A1C21;color:#FFFFFF}
+.role[aria-checked="true"] .lbl,.role[aria-checked="true"] .rn{color:#E7E9ED}
+.rn{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:12px;font-weight:600;color:#4B515C}
+.rn>.rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th{font-size:12px;font-weight:600;color:#4B515C;background:none;border:0;padding:0;font-family:inherit;text-align:left;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.res{display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;font-weight:700}
+.res.w{background:#1A1C21;color:#FFFFFF;border:1px solid #1A1C21}
+.res.l{background:#E7E9ED;color:#1A1C21;border:1px solid #C9CED6}
+.res.d{background:#FFFFFF;color:#4B515C;border:1px dashed #A9AFBA}
+.res.r{background:#4B515C;color:#FFFFFF;border:1px solid #4B515C}
+.slot{width:22px;height:22px;border-radius:5px;background:#E7E9ED;border:1px solid #A9AFBA;flex:none;display:inline-block}
+.slot.no{background:#FFFFFF;border:1px dashed #C9CED6}
+.slot.bf{border:2px solid #1A1C21}
+.slot.hc{border-radius:50%}
+.slot.by{width:16px;height:16px;border-radius:50%}
+.slot.by.no{border-style:dashed}
+.seg{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:#4B515C}
+.seg[aria-checked="true"]{border:1px solid #C9CED6;background:#FFFFFF;font-weight:700;color:#1A1C21}
+.slots-sm .slot{width:16px;height:16px;border-radius:4px}
+.slots-sm .slot.hc{border-radius:50%}
+.slots-sm .slot.by{width:12px;height:12px;border-radius:50%}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column">
+
+  <header style="border-bottom: 1px solid #D6DAE0; background: #FFFFFF">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="font-size: 20px; font-weight: 700; letter-spacing: 0.02em; text-decoration: none; display: flex; align-items: center; gap: 8px">
+        <span class="ph" style="width: 28px; height: 28px; border-radius: 6px; font-size: 10px">로고</span>
+        <span>IMSTARGG</span>
+      </a>
+      <nav aria-label="주 메뉴" style="display: flex; gap: 4px">
+        <a class="navlink" href="MetaDesktop.dc.html">브롤러</a>
+        <a class="navlink" href="MapsDesktop.dc.html">이벤트</a>
+        <a class="navlink" href="RankingDesktop.dc.html">랭킹</a>
+      </nav>
+      <div style="flex: 1"></div>
+      <form role="search" style="flex: 0 1 360px; min-width: 200px; display: flex">
+        <label for="gq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합 검색</label>
+        <input id="gq" type="search" placeholder="플레이어 · 클럽 #태그 · 이름, 브롤러, 맵" style="width: 100%; min-height: 40px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 999px; font: inherit; font-size: 14px; background: #F4F5F7; color: #1A1C21">
+      </form>
+      <a class="btn pri" href="PlayerDesktop.dc.html" aria-current="page">
+        <span class="av sm">H</span>
+        <span>내 전적</span>
+      </a>
+    </div>
+  </header>
+
+  <main style="width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+
+    <section class="card" aria-label="플레이어 프로필" style="padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; align-items: center; gap: 20px">
+        <span class="ph" style="width: 88px; height: 88px; border-radius: 16px; flex: none">아이콘</span>
+        <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; align-items: center; gap: 4px; min-width: 0">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0">HelloWorld</h1>
+            <button type="button" aria-label="즐겨찾기" aria-pressed="false" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 8px; background: none; display: flex; align-items: center; justify-content: center; color: #4B515C">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"></path></svg>
+            </button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap">
+            <span style="display: flex; align-items: center">
+              <span class="num" style="font-size: 14px; color: #4B515C">#88J8Q9RPV</span>
+              <button type="button" aria-label="태그 #88J8Q9RPV 복사" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; display: flex; align-items: center; justify-content: center; color: #4B515C">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"></path></svg>
+              </button>
+            </span>
+            <span aria-hidden="true" style="width: 1px; height: 16px; background: #D6DAE0"></span>
+            <a href="ClubDesktop.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: none">
+              <span class="ph" style="width: 20px; height: 20px; border-radius: 4px; font-size: 8px">클럽</span>
+              <span>브롤 연구소 ›</span>
+            </a>
+            <span aria-hidden="true" style="width: 1px; height: 16px; background: #D6DAE0"></span>
+            <span style="font-size: 14px; color: #4B515C">레벨 <strong class="num" style="color: #1A1C21">212</strong></span>
+            <span class="lbl">프레스티지 합계 <span class="num">3</span></span>
+            <span aria-hidden="true" style="width: 1px; height: 16px; background: #D6DAE0"></span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #4B515C">
+              <span class="ph" aria-hidden="true" style="width: 22px; height: 22px; border-radius: 5px; font-size: 8px; flex: none">명성</span>
+              <span>태양 명성 II</span>
+              <strong class="num" style="color: #1A1C21">66,242</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button class="btn pri" type="button" aria-describedby="renew-state">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>
+            <span>전적 갱신</span>
+          </button>
+        </div>
+        <p id="renew-state" class="lbl" style="margin: 0">최근 업데이트: 3분 전</p>
+      </div>
+    </section>
+
+    <section class="key" aria-label="핵심 지표" style="padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 600; color: #4B515C">트로피</span>
+        <strong class="num" style="font-size: 28px; line-height: 1.2">36,670</strong>
+        <span class="lbl num">최고 37,120</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 600; color: #4B515C">경쟁전 시즌 51</span>
+        <span style="display: flex; align-items: center; gap: 8px">
+          <span class="ph" aria-hidden="true" style="width: 28px; height: 28px; border-radius: 6px; font-size: 9px; flex: none">랭크</span>
+          <strong style="font-size: 28px; line-height: 1.2; white-space: nowrap">마스터 II</strong>
+          <span class="num" style="font-size: 16px; font-weight: 600; color: #4B515C">9,250</span>
+        </span>
+        <span class="lbl num">시즌 최고 마스터 III 9,512</span>
+        <span class="lbl num">역대 최고 프로 11,979</span>
+      </div>
+      <span aria-hidden="true" style="align-self: stretch; width: 1px; background: #E6C34F"></span>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 600; color: #4B515C">최근 25전투 승률</span>
+        <strong class="num" style="font-size: 28px; line-height: 1.2">60%</strong>
+        <span class="lbl num">15승 10패</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 600; color: #4B515C">트로피 변동</span>
+        <strong class="num" style="font-size: 28px; line-height: 1.2">+84</strong>
+        <span class="lbl">최근 25전투</span>
+      </div>
+      <div style="flex: 1"></div>
+      <dl style="margin: 0; display: flex; gap: 20px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <dt class="lbl">3v3 승리</dt>
+          <dd class="num" style="margin: 0; font-size: 14px; font-weight: 600">18,452</dd>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <dt class="lbl">솔로 승리</dt>
+          <dd class="num" style="margin: 0; font-size: 14px; font-weight: 600">1,204</dd>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <dt class="lbl">듀오 승리</dt>
+          <dd class="num" style="margin: 0; font-size: 14px; font-weight: 600">2,318</dd>
+        </div>
+      </dl>
+    </section>
+
+    <nav aria-label="플레이어 정보" style="display: flex; gap: 4px; border-bottom: 1px solid #D6DAE0">
+      <a href="PlayerDesktop.dc.html" style="display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600; color: #4B515C; text-decoration: none">배틀</a>
+      <a href="PlayerBrawlersDesktop.dc.html" aria-current="page" style="display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-bottom: 3px solid #1A1C21; font-size: 15px; font-weight: 700; color: #1A1C21; text-decoration: none">브롤러 <span class="num" style="font-size: 13px; font-weight: 400">107/108</span></a>
+    </nav>
+
+    <div id="pp-brawlers" style="display: flex; flex-direction: column; gap: 16px">
+      <div class="card" style="padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center">
+        <div role="radiogroup" aria-label="전투 유형" style="display: flex; gap: 4px; padding: 4px; background: #F4F5F7; border-radius: 10px">
+          <button class="seg" type="button" role="radio" aria-checked="true">트로피전</button>
+          <button class="seg" type="button" role="radio" aria-checked="false">경쟁전</button>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4B515C">시즌
+          <select style="min-height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1A1C21"><option>시즌 41</option><option>시즌 40</option><option>시즌 39</option></select>
+        </label>
+        <span class="ann">1</span>
+        <div style="flex: 1"></div>
+        <label for="pbq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">브롤러 이름</label>
+        <input id="pbq" type="search" placeholder="브롤러 이름" style="width: 200px; min-height: 44px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 8px; font: inherit; font-size: 14px; color: #1A1C21">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4B515C">정렬
+          <select style="min-height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1A1C21"><option>전투</option><option>승률</option><option>트로피</option><option>파워레벨</option><option>희귀도</option><option>이름</option><option>최신순</option></select>
+        </label>
+        <button type="button" aria-label="내림차순" style="width: 44px; height: 44px; flex: none; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #1A1C21"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></button>
+        <span class="ann">2</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div role="radiogroup" aria-label="역할" style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{roles}}" as="o" hint-placeholder-count="8">
+            <button class="role" type="button" role="radio" aria-checked="{{o.pressed}}" style="min-height: 56px; gap: 2px; padding: 6px 10px">
+              <span class="rn"><sc-if value="{{o.hasIcon}}" hint-placeholder-val="{{true}}"><span class="ph" aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; flex: none"></span></sc-if><span class="rt">{{o.name}}</span></span>
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; white-space: nowrap"><strong class="num" style="font-size: 16px">{{o.win}}</strong><span class="lbl num">{{o.games}}전투</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <span class="ann">3</span>
+      </div>
+
+      <section class="card" aria-label="보유 브롤러" style="overflow: hidden">
+        <div style="display: grid; grid-template-columns: minmax(160px, 1.2fr) 64px 72px 148px 48px minmax(200px, 1fr); gap: 12px; align-items: center; padding: 0 16px; background: #F4F5F7; border-bottom: 1px solid #E7E9ED">
+          <span class="th">브롤러</span>
+          <span class="th" style="justify-content: flex-end">전투 ▾</span>
+          <span class="th" style="justify-content: flex-end">승률<span class="ann">4</span></span>
+          <span class="th" style="justify-content: flex-end">트로피</span>
+          <span class="th" style="justify-content: flex-end">파워</span>
+          <span class="th">빌드<span class="ann">5</span></span>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="16">
+          <a href="BrawlerDesktop.dc.html" style="display: grid; grid-template-columns: minmax(160px, 1.2fr) 64px 72px 148px 48px minmax(200px, 1fr); gap: 12px; align-items: center; padding: 0 16px; min-height: 56px; border-bottom: 1px solid #E7E9ED; text-decoration: none">
+            <span style="display: flex; align-items: center; gap: 10px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0; opacity: {{r.op}}"><span class="av">{{r.initial}}</span>
+              <strong style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</strong></span>
+              <sc-if value="{{r.firstIdle}}" hint-placeholder-val="{{false}}"><span class="ann">6</span></sc-if>
+            </span>
+            <span class="num" style="font-size: 14px; text-align: right; opacity: {{r.op}}">{{r.games}}</span>
+            <strong class="num" style="font-size: 15px; text-align: right; opacity: {{r.op}}">{{r.win}}</strong>
+            <span style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; opacity: {{r.op}}">
+              <span class="ph" role="img" aria-label="{{r.badgeLabel}}" style="width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 700">{{r.badge}}</span>
+              <strong class="num" style="font-size: 14px">{{r.trophies}}</strong>
+              <span class="lbl num">최고 {{r.highest}}</span>
+            </span>
+            <span class="num" style="font-size: 14px; text-align: right; opacity: {{r.op}}">{{r.power}}</span>
+            <span style="opacity: {{r.op}}"><span class="slots-sm" style="display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center"><span style="display: flex; gap: 2px"><sc-for list="{{r.gadgets}}" as="i" hint-placeholder-count="2"><span class="{{i.cls}}" role="img" aria-label="{{i.label}}" title="{{i.label}}"></span></sc-for></span><span style="display: flex; gap: 2px"><sc-for list="{{r.stars}}" as="i" hint-placeholder-count="2"><span class="{{i.cls}}" role="img" aria-label="{{i.label}}" title="{{i.label}}"></span></sc-for></span><sc-if value="{{r.hasHc}}" hint-placeholder-val="{{true}}"><span style="display: flex"><sc-for list="{{r.hcs}}" as="i" hint-placeholder-count="1"><span class="{{i.cls}}" role="img" aria-label="{{i.label}}" title="{{i.label}}"></span></sc-for></span></sc-if><span style="display: flex; gap: 2px"><sc-for list="{{r.gears}}" as="i" hint-placeholder-count="3"><span class="{{i.cls}}" role="img" aria-label="{{i.label}}" title="{{i.label}}"></span></sc-for></span><sc-if value="{{r.hasBuffy}}" hint-placeholder-val="{{false}}"><span style="display: flex; gap: 2px; align-items: center"><sc-for list="{{r.buffies}}" as="i" hint-placeholder-count="3"><span class="{{i.cls}}" role="img" aria-label="{{i.label}}" title="{{i.label}}"></span></sc-for></span></sc-if></span></span>
+          </a>
+        </sc-for>
+      </section>
+
+      <section aria-label="역할 칸 자리의 다른 상태" style="padding: 12px; border: 1px dashed #A9AFBA; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <div class="card" style="flex: 1 1 320px; padding: 16px; text-align: center; font-size: 14px; color: #4B515C">이 시즌 통계 데이터가 없습니다.</div>
+        <div class="card" style="flex: 1 1 320px; padding: 16px; text-align: center; font-size: 14px; color: #4B515C">통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>
+        <span class="ann">7</span>
+      </section>
+    </div>
+  </main>
+
+  <footer style="border-top: 1px solid #D6DAE0; background: #F4F5F7">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between">
+      <nav aria-label="하단 메뉴" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <a href="AboutDesktop.dc.html" style="font-size: 13px">소개</a>
+        <a href="TermsDesktop.dc.html" style="font-size: 13px">이용약관</a>
+        <a href="#" style="font-size: 13px">개인정보처리방침</a>
+        <a href="#" style="font-size: 13px">의견 보내기</a>
+      </nav>
+      <p class="lbl" style="margin: 0; max-width: 560px">Supercell 팬 콘텐츠 정책 고지 문구 자리</p>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1850}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 제안(2026-12-01): 보유 브롤러 하나가 한 행. 두 응답을 프런트에서 잇는다(B). 메타 티어는 넣지 않는다(사람 결정 2026-12-01).
+    //  - 플레이어 응답 brawlers(A): 파워·트로피·최고 트로피·프레스티지·아이템 보유.
+    //  - 플레이어 통계 API 브롤러별(A): 고른 유형·시즌의 전투·승률·승-패-무. develop 통계 탭과 같은 값(통계 탭은 이 탭에 합쳤다, 2026-12-01).
+    // 기본 정렬은 전투 많은 순, 같으면 트로피 높은 순. 이번 시즌 전투가 없는 행은 흐리게 끝에. 보드는 16행만 그렸다.
+    const slot = (kind, n, owned, buffy) => ({
+      cls: 'slot' + (owned ? '' : ' no') + (owned && buffy ? ' bf' : '') + (kind === 'hc' ? ' hc' : ''),
+      label: { g: '가젯', s: '스타파워', r: '기어', hc: '하이퍼차지' }[kind] + ' ' + n + (owned ? ' 보유' : ' 미보유') + (owned && buffy ? ' · 버피' : '')
+    });
+    const KB = { g: '가젯', s: '스타파워', h: '하이퍼차지' };
+    let idleSeen = false;
+    // b(이름, 전투, 승률, 승, 패, 무, 파워, 트로피, 최고, 프레스티지, 가젯, 스타파워, 하이퍼차지(null=없음), 기어, 버피(null=없음, 문자열=가진 유형 g·s·h), 펼침)
+    const b = (name, games, win, w, l, d, power, trophies, highest, prestige, g, s, hc, r, buffy, open) => {
+      const has = (k) => buffy !== null && buffy.indexOf(k) >= 0;
+      const idle = games === 0;
+      const firstIdle = idle && !idleSeen;
+      if (idle) idleSeen = true;
+      return {
+        name: name, initial: name.slice(0, 1),
+        games: games, win: idle ? '–' : win, wld: w + '-' + l + '-' + d, op: idle ? '0.45' : '1', firstIdle: firstIdle,
+        power: power, trophies: trophies, highest: highest,
+        badge: prestige > 0 ? String(prestige) : '', badgeLabel: prestige > 0 ? '프레스티지 ' + prestige : '트로피 단계',
+        gadgets: g.map((o, i) => slot('g', i + 1, o, has('g'))),
+        stars: s.map((o, i) => slot('s', i + 1, o, has('s'))),
+        hasHc: hc !== null, hcs: hc === null ? [] : [slot('hc', '', hc, has('h'))],
+        gears: r.map((o, i) => slot('r', i + 1, o, false)),
+        hasBuffy: buffy !== null,
+        buffies: buffy === null ? [] : ['g', 's', 'h'].map((k) => ({ cls: 'slot by' + (has(k) ? '' : ' no'), label: '버피 ' + KB[k] + (has(k) ? ' 보유' : ' 미보유') })),
+        open: !!open, expanded: open ? 'true' : 'false'
+      };
+    };
+    const Y = true, N = false;
+    // 역할 칸: 플레이어 통계 API 의 역할별 값(A). 순서는 develop 과 같다. 전체는 역할 값을 더한다(B).
+    // 브롤러의 역할은 브롤러 정보의 role(A). 누르면 표에 그 역할 브롤러만 남는다(제안). 값은 아래 행과 맞췄다.
+    const role = (name, win, games, on) => ({ name: name, hasIcon: name !== '전체', win: games ? win : '–', games: games, pressed: on ? 'true' : 'false' });
+    return {
+      roles: [
+        role('전체', '57.7%', 679, true),
+        role('대미지 딜러', '61.3%', 238),
+        role('탱커', '52.4%', 126),
+        role('저격수', '59.8%', 132),
+        role('어쌔신', '45.5%', 33),
+        role('서포터', '57.3%', 110),
+        role('컨트롤러', '57.5%', 40),
+        role('투척수', '', 0)
+      ],
+      rows: [
+        b('콜트', 142, '62.0%', 88, 52, 2, 11, '1,248', '1,310', 2, [Y, Y], [Y, Y], Y, [Y, Y, N], 'gs', false),
+        b('셸리', 96, '60.4%', 58, 37, 1, 11, '1,206', '1,252', 2, [Y, Y], [Y, N], Y, [Y, Y, N], 'g'),
+        b('팸', 81, '58.0%', 47, 33, 1, 11, '1,104', '1,180', 1, [Y, Y], [Y, Y], Y, [Y, Y, Y], null),
+        b('대릴', 74, '54.1%', 40, 34, 0, 11, '1,050', '1,092', 1, [Y, N], [Y, Y], Y, [Y, N, N], null),
+        b('파이퍼', 66, '63.6%', 42, 24, 0, 11, '942', '978', 0, [Y, Y], [Y, N], N, [Y, N, N], null),
+        b('브록', 58, '55.2%', 32, 26, 0, 11, '1,012', '1,066', 1, [Y, Y], [Y, N], N, [Y, Y, N], 's'),
+        b('엘 프리모', 52, '50.0%', 26, 25, 1, 11, '986', '1,004', 0, [Y, Y], [Y, Y], Y, [Y, Y, N], 'gsh'),
+        b('게일', 40, '57.5%', 23, 17, 0, 11, '904', '930', 0, [Y, Y], [Y, Y], Y, [Y, Y, N], null),
+        b('바이런', 29, '55.2%', 16, 13, 0, 11, '774', '812', 0, [Y, Y], [Y, N], N, [Y, N, N], null),
+        b('에드거', 21, '42.9%', 9, 12, 0, 9, '815', '842', 0, [Y, N], [N, N], null, [N, N, N], null),
+        b('모티스', 12, '50.0%', 6, 6, 0, 11, '796', '820', 0, [Y, Y], [Y, Y], Y, [Y, Y, N], null),
+        b('맨디', 8, '62.5%', 5, 3, 0, 10, '852', '880', 0, [Y, N], [N, N], null, [Y, N, N], null),
+        b('불', 0, '', 0, 0, 0, 10, '918', '950', 0, [Y, N], [Y, N], null, [Y, N, N], null),
+        b('스튜', 0, '', 0, 0, 0, 11, '877', '901', 0, [Y, Y], [Y, Y], Y, [Y, Y, N], null),
+        b('프랭크', 0, '', 0, 0, 0, 11, '840', '872', 0, [Y, Y], [Y, N], Y, [Y, Y, N], null),
+        b('에메즈', 0, '', 0, 0, 0, 10, '752', '790', 0, [Y, N], [Y, N], null, [Y, N, N], null)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

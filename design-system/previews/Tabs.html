@@ -1,0 +1,51 @@
+<!-- @dsCard group="기초" height=330 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs</title>
+<style>
+  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">플레이어</p>
+    <nav class="isg-tabs" aria-label="플레이어 화면">
+      <a class="isg-tabs__tab" href="#battles" aria-current="page"><span class="isg-tabs__name" data-label="배틀">배틀</span></a>
+      <a class="isg-tabs__tab" href="#brawlers"><span class="isg-tabs__name" data-label="브롤러">브롤러</span> <span class="isg-tabs__count">107/108</span></a>
+    </nav>
+  </section>
+  <section>
+    <p class="pv-label">랭킹</p>
+    <nav class="isg-tabs" aria-label="랭킹 종류">
+      <a class="isg-tabs__tab" href="#players"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a>
+      <a class="isg-tabs__tab" href="#clubs" aria-current="page"><span class="isg-tabs__name" data-label="클럽">클럽</span></a>
+      <a class="isg-tabs__tab" href="#brawlers"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a>
+    </nav>
+  </section>
+  <section>
+    <p class="pv-label">쪽 안 목차 · 1024 이상 다섯 칸 · 지금 자리는 location</p>
+    <nav class="isg-tabs" data-shape="desktop" aria-label="목차">
+      <a class="isg-tabs__tab" href="#overview"><span class="isg-tabs__name" data-label="개요">개요</span></a>
+      <a class="isg-tabs__tab" href="#matchups" aria-current="location"><span class="isg-tabs__name" data-label="이기는 법">이기는 법</span></a>
+      <a class="isg-tabs__tab" href="#maps"><span class="isg-tabs__name" data-label="이벤트">이벤트</span></a>
+      <a class="isg-tabs__tab" href="#build"><span class="isg-tabs__name" data-label="빌드">빌드</span></a>
+      <a class="isg-tabs__tab" href="#ranking"><span class="isg-tabs__name" data-label="랭킹">랭킹</span></a>
+    </nav>
+  </section>
+  <section>
+    <p class="pv-label">쪽 안 목차 · 1024 미만 네 칸</p>
+    <nav class="isg-tabs" data-shape="mobile" aria-label="목차">
+      <a class="isg-tabs__tab" href="#overview" aria-current="location"><span class="isg-tabs__name" data-label="개요">개요</span></a>
+      <a class="isg-tabs__tab" href="#matchups"><span class="isg-tabs__name" data-label="이기는 법">이기는 법</span></a>
+      <a class="isg-tabs__tab" href="#maps"><span class="isg-tabs__name" data-label="이벤트">이벤트</span></a>
+      <a class="isg-tabs__tab" href="#build"><span class="isg-tabs__name" data-label="빌드">빌드</span></a>
+    </nav>
+  </section>
+</div>
+</body>
+</html>

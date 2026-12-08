@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>태그 찾는 법 — 모바일</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="l-page" data-theme="{{theme}}">
+  <dc-import name="HomeMobile" theme="{{theme}}" hint-size="100%,944px"></dc-import>
+  <div class="isg-scrim">
+    <section class="isg-dialog isg-float" role="dialog" aria-modal="true" aria-labelledby="tag-guide-title">
+      <header class="isg-dialog__head">
+        <h2 class="isg-dialog__title" id="tag-guide-title">태그 찾는 법</h2>
+        <button class="isg-btn isg-btn--icon" type="button" aria-label="닫기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </header>
+      <div class="isg-dialog__body" tabindex="0" role="region" aria-labelledby="tag-guide-title">
+        <div class="isg-guide">
+          <div class="isg-seg" role="radiogroup" aria-label="태그 종류">
+            <button class="isg-seg__opt" type="button" role="radio" aria-checked="{{playerChecked}}">플레이어 태그</button>
+            <button class="isg-seg__opt" type="button" role="radio" aria-checked="{{clubChecked}}">클럽 태그</button>
+          </div>
+          <ol class="isg-guide__steps">
+            <sc-for list="{{steps}}" as="s" hint-placeholder-count="2">
+            <li class="isg-guide__step"><p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">{{s.num}}</span>{{s.cap}}</p><img class="isg-guide__img" src="{{s.src}}" width="{{s.w}}" height="{{s.h}}" alt="{{s.alt}}"></li>
+            </sc-for>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["player","club"],"default":"player"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // kind: player(처음 열리는 쪽) · club(클럽 없음 화면에서 열 때). 문구·그림은 디자인 시스템 TagGuide 표 그대로.
+    const kind = this.props.kind === 'club' ? 'club' : 'player';
+    const player = [
+      { num: '1', cap: '로비 왼쪽 위 프로필을 눌러요', src: '/_blob/5e47be151a83f812712ce364ccafa0a0', w: '800', h: '400', alt: '브롤스타즈 로비 왼쪽 위의 프로필 버튼' },
+      { num: '2', cap: '프로필 사진 아래가 플레이어 태그예요', src: '/_blob/631f8ea0643f38f8f8307270cf13b403', w: '600', h: '300', alt: '프로필 화면의 프로필 사진 아래에 있는 플레이어 태그' }
+    ];
+    const club = [
+      { num: '1', cap: '로비 오른쪽 클럽을 눌러요', src: '/_blob/cfc49c046ed9674ad096c2a9b7ae6f5c', w: '760', h: '380', alt: '브롤스타즈 로비 오른쪽의 클럽 버튼' },
+      { num: '2', cap: '오른쪽 위 인원수를 눌러요', src: '/_blob/148a3d85e8aad7542bca9c485888304b', w: '680', h: '340', alt: '클럽 채팅 화면 오른쪽 위의 인원수 버튼' },
+      { num: '3', cap: '클럽 태그를 확인해요', src: '/_blob/afb591dfb8dc907f71711048330c58ad', w: '600', h: '300', alt: '클럽 정보 화면의 클럽 태그' }
+    ];
+    return {
+      theme: this.props.theme ?? 'light',
+      playerChecked: kind === 'player' ? 'true' : 'false',
+      clubChecked: kind === 'club' ? 'true' : 'false',
+      steps: kind === 'club' ? club : player
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시험 보드</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="l-page" data-theme="{{theme}}" style="gap: var(--space-16); padding: 0 var(--gutter-mobile); margin: 0">
+  <h1 class="title-2">브롤러</h1>
+  <table class="isg-table" data-shape="mobile"><tbody><tr class="isg-table__row"><td>콜트</td></tr></tbody></table>
+  <svg class="isg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 전투 30회 이상 상대만 온다는 메모는 화면 글자가 아니다
+    return { theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

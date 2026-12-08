@@ -1,0 +1,125 @@
+{
+ "brawler": {
+  "id": 16000016,
+  "name": {
+   "en": "PAM",
+   "ko": "팸"
+  },
+  "rarity": "EPIC",
+  "role": "SUPPORT",
+  "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+  "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+ },
+ "items": {
+  "gadgets": [
+   {
+    "id": 23000257,
+    "name": {
+     "en": "PULSE MODULATOR",
+     "ko": "파동 변조기"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gadget/23000257.webp"
+   },
+   {
+    "id": 23000404,
+    "name": {
+     "en": "SCRAPSUCKER",
+     "ko": "고철 처리기"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gadget/23000404.webp"
+   }
+  ],
+  "gears": [
+   {
+    "id": 62000000,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "SPEED",
+     "ko": "속도"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+   },
+   {
+    "id": 62000003,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "VISION",
+     "ko": "시야"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+   },
+   {
+    "id": 62000001,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "HEALTH",
+     "ko": "회복"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+   },
+   {
+    "id": 62000004,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "SHIELD",
+     "ko": "보호막"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+   },
+   {
+    "id": 62000002,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "DAMAGE",
+     "ko": "피해"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000002.webp"
+   },
+   {
+    "id": 62000017,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "GADGET COOLDOWN",
+     "ko": "가젯 재사용 대기 시간"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000017.webp"
+   },
+   {
+    "id": 62000016,
+    "rarity": "MYTHIC",
+    "name": {
+     "en": "SUPER TURRET",
+     "ko": "슈퍼 터렛"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000016.webp"
+   }
+  ],
+  "starPowers": [
+   {
+    "id": 23000092,
+    "name": {
+     "en": "MAMA'S HUG",
+     "ko": "엄마의 포옹"
+    },
+    "imageUrl": "https://cdn.imstargg.com/starpower/23000092.webp"
+   },
+   {
+    "id": 23000139,
+    "name": {
+     "en": "MAMA'S SQUEEZE",
+     "ko": "엄마의 폭풍 압박"
+    },
+    "imageUrl": "https://cdn.imstargg.com/starpower/23000139.webp"
+   }
+  ],
+  "hyperCharge": {
+   "id": 23000898,
+   "name": {
+    "en": "MAMA'S LOVE",
+    "ko": "엄마의 사랑"
+   },
+   "imageUrl": "https://cdn.imstargg.com/hypercharge/23000898.webp"
+  },
+  "buffies": null
+ }
+}

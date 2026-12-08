@@ -1,0 +1,436 @@
+{
+ "content": [
+  {
+   "id": 15000053,
+   "mode": {
+    "id": 2,
+    "name": {
+     "en": "HEIST",
+     "ko": "하이스트"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Hot Potato",
+    "ko": "뜨거운 감자"
+   },
+   "brawlStarsMapName": "Hot Potato",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000053.webp"
+  },
+  {
+   "id": 15000293,
+   "mode": {
+    "id": 17,
+    "name": {
+     "en": "HOT ZONE",
+     "ko": "핫존"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Parallel Plays",
+    "ko": "평행선"
+   },
+   "brawlStarsMapName": "Parallel Plays",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000293.webp"
+  },
+  {
+   "id": 15000115,
+   "mode": {
+    "id": 0,
+    "name": {
+     "en": "GEM GRAB",
+     "ko": "젬그랩"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Double Swoosh",
+    "ko": "이중 곡선"
+   },
+   "brawlStarsMapName": "Double Swoosh",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000115.webp"
+  },
+  {
+   "id": 15000019,
+   "mode": {
+    "id": 2,
+    "name": {
+     "en": "HEIST",
+     "ko": "하이스트"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Safe Zone",
+    "ko": "안전지대"
+   },
+   "brawlStarsMapName": "Safe Zone",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000019.webp"
+  },
+  {
+   "id": 15000083,
+   "mode": {
+    "id": 3,
+    "name": {
+     "en": "BOUNTY",
+     "ko": "바운티"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Dry Season",
+    "ko": "햇빛은 쨍쨍"
+   },
+   "brawlStarsMapName": "Dry Season",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000083.webp"
+  },
+  {
+   "id": 15000007,
+   "mode": {
+    "id": 0,
+    "name": {
+     "en": "GEM GRAB",
+     "ko": "젬그랩"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Hard Rock Mine",
+    "ko": "암석 광산"
+   },
+   "brawlStarsMapName": "Hard Rock Mine",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000007.webp"
+  },
+  {
+   "id": 15000118,
+   "mode": {
+    "id": 5,
+    "name": {
+     "en": "BRAWL BALL",
+     "ko": "브롤볼"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Pinball Dreams",
+    "ko": "핀볼 드림"
+   },
+   "brawlStarsMapName": "Pinball Dreams",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000118.webp"
+  },
+  {
+   "id": 15000292,
+   "mode": {
+    "id": 17,
+    "name": {
+     "en": "HOT ZONE",
+     "ko": "핫존"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Open Business",
+    "ko": "신장개업"
+   },
+   "brawlStarsMapName": "Open Business",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000292.webp"
+  },
+  {
+   "id": 15000025,
+   "mode": {
+    "id": 5,
+    "name": {
+     "en": "BRAWL BALL",
+     "ko": "브롤볼"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Triple Dribble",
+    "ko": "트리플 드리블"
+   },
+   "brawlStarsMapName": "Triple Dribble",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000025.webp"
+  },
+  {
+   "id": 15000300,
+   "mode": {
+    "id": 17,
+    "name": {
+     "en": "HOT ZONE",
+     "ko": "핫존"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Ring of Fire",
+    "ko": "불의 고리"
+   },
+   "brawlStarsMapName": "Ring of Fire",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000300.webp"
+  },
+  {
+   "id": 15000011,
+   "mode": {
+    "id": 0,
+    "name": {
+     "en": "GEM GRAB",
+     "ko": "젬그랩"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Undermine",
+    "ko": "흔들 광산"
+   },
+   "brawlStarsMapName": "Undermine",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000011.webp"
+  },
+  {
+   "id": 15000548,
+   "mode": {
+    "id": 20,
+    "name": {
+     "en": "KNOCKOUT",
+     "ko": "녹아웃"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Out in the Open",
+    "ko": "오픈 필드"
+   },
+   "brawlStarsMapName": "Out in the Open",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000548.webp"
+  },
+  {
+   "id": 15000010,
+   "mode": {
+    "id": 0,
+    "name": {
+     "en": "GEM GRAB",
+     "ko": "젬그랩"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Gem Fort",
+    "ko": "보석 요새"
+   },
+   "brawlStarsMapName": "Gem Fort",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000010.webp"
+  },
+  {
+   "id": 15000082,
+   "mode": {
+    "id": 3,
+    "name": {
+     "en": "BOUNTY",
+     "ko": "바운티"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Layer Cake",
+    "ko": "레이어 케이크"
+   },
+   "brawlStarsMapName": "Layer Cake",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000082.webp"
+  },
+  {
+   "id": 15000440,
+   "mode": {
+    "id": 20,
+    "name": {
+     "en": "KNOCKOUT",
+     "ko": "녹아웃"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Flaring Phoenix",
+    "ko": "타오르는 불사조"
+   },
+   "brawlStarsMapName": "Flaring Phoenix",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000440.webp"
+  },
+  {
+   "id": 15000306,
+   "mode": {
+    "id": 17,
+    "name": {
+     "en": "HOT ZONE",
+     "ko": "핫존"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Dueling Beetles",
+    "ko": "곤충 싸움"
+   },
+   "brawlStarsMapName": "Dueling Beetles",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000306.webp"
+  },
+  {
+   "id": 15000703,
+   "mode": {
+    "id": 20,
+    "name": {
+     "en": "KNOCKOUT",
+     "ko": "녹아웃"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "New Horizons",
+    "ko": "새로운 지평선"
+   },
+   "brawlStarsMapName": "New Horizons",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000703.webp"
+  },
+  {
+   "id": 15000072,
+   "mode": {
+    "id": 2,
+    "name": {
+     "en": "HEIST",
+     "ko": "하이스트"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Bridge Too Far",
+    "ko": "머나먼 다리"
+   },
+   "brawlStarsMapName": "Bridge Too Far",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000072.webp"
+  },
+  {
+   "id": 15000132,
+   "mode": {
+    "id": 5,
+    "name": {
+     "en": "BRAWL BALL",
+     "ko": "브롤볼"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Center Stage",
+    "ko": "센터 스테이지"
+   },
+   "brawlStarsMapName": "Center Stage",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000132.webp"
+  },
+  {
+   "id": 15000022,
+   "mode": {
+    "id": 3,
+    "name": {
+     "en": "BOUNTY",
+     "ko": "바운티"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Hideout",
+    "ko": "은신처"
+   },
+   "brawlStarsMapName": "Hideout",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000022.webp"
+  },
+  {
+   "id": 15000050,
+   "mode": {
+    "id": 5,
+    "name": {
+     "en": "BRAWL BALL",
+     "ko": "브롤볼"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Sneaky Fields",
+    "ko": "스니키 필드"
+   },
+   "brawlStarsMapName": "Sneaky Fields",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000050.webp"
+  },
+  {
+   "id": 15000018,
+   "mode": {
+    "id": 2,
+    "name": {
+     "en": "HEIST",
+     "ko": "하이스트"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Kaboom Canyon",
+    "ko": "우당탕 협곡"
+   },
+   "brawlStarsMapName": "Kaboom Canyon",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000018.webp"
+  },
+  {
+   "id": 15000005,
+   "mode": {
+    "id": 3,
+    "name": {
+     "en": "BOUNTY",
+     "ko": "바운티"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Shooting Star",
+    "ko": "별내림 계곡"
+   },
+   "brawlStarsMapName": "Shooting Star",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000005.webp"
+  },
+  {
+   "id": 15000368,
+   "mode": {
+    "id": 20,
+    "name": {
+     "en": "KNOCKOUT",
+     "ko": "녹아웃"
+    },
+    "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+    "resultType": "RESULT"
+   },
+   "mapName": {
+    "en": "Belle's Rock",
+    "ko": "벨스 락"
+   },
+   "brawlStarsMapName": "Belle's Rock",
+   "mapImageUrl": "https://cdn.imstargg.com/event/map/15000368.webp"
+  }
+ ]
+}

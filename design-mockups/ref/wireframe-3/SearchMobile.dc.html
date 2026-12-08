@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>통합 검색 결과 — 모바일</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF;color:#1A1C21;font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#1A1C21}a:hover{color:#4B515C}
+.num{font-variant-numeric:tabular-nums}
+.ph{background:#E7E9ED;border:1px dashed #A9AFBA;color:#4B515C;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px}
+.av{width:36px;height:36px;border-radius:8px;background:#E7E9ED;border:1px solid #C9CED6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B515C;flex:none}
+.av.sm{width:24px;height:24px;font-size:11px;border-radius:6px}
+.av.lg{width:64px;height:64px;font-size:20px;border-radius:12px}
+.card{background:#FFFFFF;border:1px solid #D6DAE0;border-radius:12px}
+.key{background:#FFF7D6;border:1px solid #E6C34F;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid #C9CED6;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;color:#1A1C21;text-decoration:none;white-space:nowrap}
+.chip.on{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.tier{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.t-S{background:#1A1C21;color:#FFFFFF}
+.t-A{background:#4B515C;color:#FFFFFF}
+.t-B{background:#A9AFBA;color:#1A1C21}
+.t-C{background:#E7E9ED;color:#1A1C21;border:1px solid #C9CED6}
+.t-D{background:#FFFFFF;color:#4B515C;border:1px dashed #A9AFBA}
+.ann{width:22px;height:22px;border-radius:50%;background:#2453D4;color:#FFFFFF;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:#E7E9ED;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:#4B515C;border-radius:3px}
+.bar>b{position:absolute;left:40%;top:0;bottom:0;width:2px;background:#1A1C21}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #C9CED6;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;color:#1A1C21;text-decoration:none}
+.btn.pri{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.lbl{font-size:12px;color:#656C79}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:11px;font-weight:600;color:#4B515C;text-decoration:none}
+.tab.on{color:#1A1C21}
+.tab.on svg{stroke-width:2.4}
+.t-none{background:#FFFFFF;color:#656C79;border:1.5px solid #A9AFBA}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; min-height: 1250px">
+
+  <header style="position: sticky; top: 0; z-index: 2; background: #FFFFFF; border-bottom: 1px solid #D6DAE0">
+    <div style="padding: 6px 12px 6px 4px; min-height: 56px; display: flex; align-items: center; gap: 4px">
+      <a href="HomeMobile.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #1A1C21">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <form role="search" style="flex: 1; min-width: 0; display: flex">
+        <label for="mq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합 검색</label>
+        <input id="mq" type="search" value="콜트" placeholder="플레이어 · 클럽 #태그 · 이름, 브롤러, 맵" style="width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 999px; font: inherit; font-size: 16px; background: #F4F5F7; color: #1A1C21">
+      </form>
+      <span class="ann">1</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+    <section aria-labelledby="sr-b" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 id="sr-b" style="margin: 0; display: flex; align-items: center; font-size: 15px; font-weight: 700">브롤러 <span class="ann" style="margin-left: 4px">2</span></h2>
+      <sc-for list="{{brawlers}}" as="b" hint-placeholder-count="1">
+            <a class="card" href="BrawlerMobile.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-decoration: none">
+              <span class="av" style="width: 48px; height: 48px; font-size: 16px; border-radius: 10px">{{b.initial}}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <strong style="font-size: 16px">{{b.name}}</strong>
+                <span class="lbl">{{b.role}}</span>
+              </span>
+              <span class="tier {{b.tierClass}}">{{b.tier}}</span>
+              <strong class="num" style="font-size: 16px; width: 60px; text-align: right">{{b.win}}</strong>
+              <span aria-hidden="true" style="color: #656C79; font-size: 18px">›</span>
+            </a>
+          </sc-for>
+    </section>
+
+    <section class="card" aria-labelledby="sr-p" style="overflow: hidden">
+      <div style="display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid #D6DAE0">
+        <h2 id="sr-p" style="margin: 0; display: flex; align-items: center; font-size: 15px; font-weight: 700">플레이어 <span class="ann" style="margin-left: 4px">3</span></h2>
+      </div>
+      <sc-for list="{{players}}" as="p" hint-placeholder-count="10">
+            <a href="PlayerMobile.dc.html" style="display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; min-height: 60px; border-bottom: 1px solid #E7E9ED; text-decoration: none">
+              <sc-if value="{{p.hasIcon}}" hint-placeholder-val="{{true}}"><span class="ph" style="width: 36px; height: 36px; font-size: 10px">아이콘</span></sc-if>
+              <sc-if value="{{p.noIcon}}" hint-placeholder-val="{{false}}"><span class="av">{{p.initial}}</span></sc-if>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.pre}}<strong>{{p.hit}}</strong>{{p.post}}</span>
+                <span class="lbl num" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.tag}} · {{p.club}}</span>
+              </span>
+              <span class="num" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 14px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"></path><path d="M12 13v4M8 20h8"></path></svg>{{p.trophies}}</span>
+            </a>
+      </sc-for>
+      <button type="button" style="width: 100%; min-height: 52px; border: 0; background: #F4F5F7; font: inherit; font-size: 14px; font-weight: 600; color: #1A1C21">더 보기</button>
+    </section>
+
+    <section class="card" aria-labelledby="sr-c" style="overflow: hidden">
+      <div style="display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid #D6DAE0">
+        <h2 id="sr-c" style="margin: 0; display: flex; align-items: center; font-size: 15px; font-weight: 700">클럽 <span class="ann" style="margin-left: 4px">4</span></h2>
+      </div>
+      <sc-for list="{{clubs}}" as="c" hint-placeholder-count="3">
+            <a href="ClubMobile.dc.html" style="display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 12px; min-height: 60px; border-bottom: 1px solid #E7E9ED; text-decoration: none">
+              <span class="ph" style="width: 36px; height: 36px; font-size: 10px">배지</span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.pre}}<strong>{{c.hit}}</strong>{{c.post}}</span>
+                <span class="lbl num">{{c.tag}} · 멤버 {{c.members}}</span>
+              </span>
+              <span class="num" style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"></path><path d="M12 13v4M8 20h8"></path></svg>{{c.trophies}}</span>
+            </a>
+      </sc-for>
+    </section>
+  </main>
+
+  <nav aria-label="하단 탭" style="position: sticky; bottom: 0; z-index: 2; background: #FFFFFF; border-top: 1px solid #D6DAE0; display: flex; padding: 0 4px">
+    <a class="tab" href="HomeMobile.dc.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>
+      <span>홈</span>
+    </a>
+    <a class="tab" href="MetaMobile.dc.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.5 17-.5-1-.5 1h1z"></path><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"></path><circle cx="15" cy="12" r="1"></circle><circle cx="9" cy="12" r="1"></circle></svg>
+      <span>브롤러</span>
+    </a>
+    <a class="tab" href="MapsMobile.dc.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>
+      <span>이벤트</span>
+    </a>
+    <a class="tab" href="RankingMobile.dc.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"></path><path d="M12 13v4M8 20h8M8 6H5a3 3 0 003 3M16 6h3a3 3 0 01-3 3"></path></svg>
+      <span>랭킹</span>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 검색어 '콜트'. 플레이어·클럽은 develop 처럼 20개씩(다음이 있으면 더 보기), 보드는 플레이어 10명·클럽 3개만 그렸다.
+    // 브롤러·이벤트는 이름이 맞는 것만 와서 짧다. 결과가 없는 묶음(여기서는 이벤트)은 숨긴다.
+    // 플레이어 행: 아이콘(없으면 첫 글자)·이름(맞는 부분 굵게)·태그·클럽·이번 시즌 경쟁전 랭크(검색 응답, 없으면 비움)·트로피.
+    const p = (pre, hit, post, tag, club, rank, trophies, icon) => ({
+      pre: pre, hit: hit, post: post, tag: tag, club: club || '클럽 없음', rank: rank || '', hasRank: Boolean(rank),
+      trophies: trophies, hasIcon: icon !== false, noIcon: icon === false, initial: (pre + hit).slice(0, 1)
+    });
+    const cl = (pre, hit, post, tag, members, trophies) => ({ pre: pre, hit: hit, post: post, tag: tag, members: members, trophies: trophies });
+    return {
+      brawlers: [{ name: '콜트', initial: '콜', role: '대미지 딜러', tier: 'S', tierClass: 't-S', win: '55.8%' }],
+      players: [
+        p('', '콜트', '장인', '#VP2GQ0LYC', '브롤 연구소', '마스터 II', '42,096'),
+        p('', '콜트', '러버', '#2Q8YLJ0RP', '새벽 원정대', '전설 III', '38,410'),
+        p('불꽃', '콜트', '', '#L0PY2QG8C', '', '', '31,902', false),
+        p('', '콜트', '원툴', '#9GQ2LYP0J', '골든 리그', '신화 I', '29,775'),
+        p('', '콜트', '', '#Y2R8QPL9C', '콜트 연구회', '', '27,360'),
+        p('명사수', '콜트', '', '#QJ0L2Y8PG', '브롤 연구소', '다이아몬드 II', '24,118'),
+        p('', '콜트', '짱', '#P8LQ0YR2J', '', '', '19,452', false),
+        p('', '콜트', '와 쉘리', '#C0YQ8L2PG', '새벽 원정대', '', '15,031'),
+        p('', '콜트', '킹', '#R2PL9QY0C', '', '', '9,880'),
+        p('', '콜트', '123', '#J8Y2QL0PR', '', '', '4,212', false)
+      ],
+      clubs: [
+        cl('', '콜트', ' 연구회', '#2PQ9L8YV', '27/30', '812,440'),
+        cl('', '콜트', ' 사랑', '#8LQY2P0RG', '19/30', '402,115'),
+        cl('우리는 ', '콜트', '', '#Q0YL8P2GC', '8/30', '96,300')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

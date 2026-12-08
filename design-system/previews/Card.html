@@ -1,0 +1,58 @@
+<!-- @dsCard group="데이터 표시" height=520 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0; }
+  .pv-dl dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .pv-dl dd { margin: 0; font-size: var(--fs-num); line-height: var(--lh-num); font-weight: 800; letter-spacing: -0.02em; }
+  .pv-list { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .pv-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-8); align-items: center; min-height: 36px; }
+  .pv-list li > span:first-child { color: var(--ink-3); }
+  .pv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">P2 · 기본 카드</p>
+    <section class="isg-card">
+      <header class="isg-card__head"><h3 class="isg-card__title">픽률 · 스타플레이어</h3><a class="isg-btn isg-btn--text" href="#more">더 보기</a></header>
+      <div class="isg-card__body">
+        <dl class="pv-dl"><div><dt>픽률</dt><dd>9.4%</dd></div><div><dt>스타플레이어</dt><dd>18.2%</dd></div></dl>
+      </div>
+    </section>
+  </section>
+  <section>
+    <p class="pv-label">머리 오른쪽 셀렉트 · 그 카드 목록만 좁힌다</p>
+    <section class="isg-card">
+      <header class="isg-card__head"><h3 class="isg-card__title">최근 전투</h3><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">모드 </span><span class="isg-select__value">전체 모드</span><svg data-icon="chevron-down"></svg></button></header>
+      <div class="isg-card__body">
+        <dl class="pv-dl"><div><dt>승리</dt><dd>하이스트</dd></div><div><dt>패배</dt><dd>젬 그랩</dd></div></dl>
+      </div>
+    </section>
+  </section>
+  <section>
+    <p class="pv-label">P3 · 접는 카드</p>
+    <details class="isg-card isg-card--fold" open>
+      <summary class="isg-card__head"><h3 class="isg-card__title">콜트 랭킹 TOP 5</h3><svg data-icon="chevron-down"></svg></summary>
+      <div class="isg-card__body">
+        <ol class="pv-list">
+          <li><span>1</span><span class="pv-name">HelloWorld</span><span class="isg-num">1,482</span></li>
+          <li><span>2</span><span class="pv-name">콜트장인</span><span class="isg-num">1,455</span></li>
+          <li><span>3</span><span class="pv-name">StarRunner</span><span class="isg-num">1,431</span></li>
+          <li><span>4</span><span class="pv-name">새벽세시</span><span class="isg-num">1,409</span></li>
+          <li><span>5</span><span class="pv-name">Kiwi</span><span class="isg-num">1,396</span></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+</div>
+</body>
+</html>

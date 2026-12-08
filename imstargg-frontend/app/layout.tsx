@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import TopNav from "@/components/layout/TopNav";
-import SiteFooter from "@/components/layout/site-footer";
-import { FeedbackDialogMount } from "@/components/layout/FeedbackDialogMount";
-import { Toaster } from "@/components/ui/sonner";
-import { QueryProvider } from "@/providers/QueryProvider";
-import { env } from "@/config/env";
-import { buildMetadata } from "@/lib/seo";
-import { GoogleAnalyticsScript } from "@/components/analytics/GoogleAnalyticsScript";
-import { bricolage, jetbrainsMono, koBrawl, lilitaOne, pretendard } from "./fonts";
+import { FeedbackProvider } from "@/features/feedback/FeedbackProvider";
+import { QueryProvider } from "@/web/providers/QueryProvider";
+import { env } from "@/lib/env";
+import { buildMetadata } from "@/web/seo";
+import { GoogleAnalyticsScript } from "@/web/analytics/GoogleAnalyticsScript";
+import { ThemeProvider } from "@/web/providers/ThemeProvider";
+import { BottomTabBar } from "@/shell/BottomTabBar";
+import { SiteFooter } from "@/shell/SiteFooter";
+import { koBrawl, pretendard } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   }),
 };
 
+/**
+ * 루트 레이아웃: 하단 · 하단 탭 · 피드백 대화상자만 둔다. 사이트 헤더는 각 페이지가 보드의 모양으로 그린다
+ * (설계 7절 '헤더의 자리'). 페이지는 헤더 + `main`(flex-1) 을 내고, 하단은 쪽 끝에 붙는다.
+ */
 export default function RootLayout({
   children,
 }: {
@@ -27,19 +31,22 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${koBrawl.variable} ${lilitaOne.variable} ${pretendard.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}
+      className={`${koBrawl.variable} ${pretendard.variable}`}
+      suppressHydrationWarning
     >
       <body>
         <GoogleAnalyticsScript />
-        <QueryProvider>
-          <div className="app">
-            <TopNav />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-            <Toaster richColors position="top-center" />
-            <FeedbackDialogMount />
-          </div>
-        </QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            <FeedbackProvider>
+              <div className="flex min-h-screen flex-col">
+                <div className="flex flex-1 flex-col">{children}</div>
+                <SiteFooter />
+              </div>
+              <BottomTabBar />
+            </FeedbackProvider>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

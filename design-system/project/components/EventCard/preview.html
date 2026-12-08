@@ -1,0 +1,50 @@
+<!-- @dsCard group="화면 부품" height=680 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EventCard</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  /* 격자는 화면이 정한다: 1024 미만 3열, 이상은 최소 150px 자동 열(1280 폭에서 7열) */
+  .pv-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+  @media (min-width: 1024px) { .pv-events { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">이벤트</p>
+    <div class="pv-events">
+      <a class="isg-event isg-mode" data-mode="brawl-ball" href="#event-0">
+        <span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt=""><span>브롤볼</span><span class="isg-mode__sub">뒷마당 월드컵</span></span>
+        <div class="isg-event__map"><img src="/_blob/fe1fcb3a16d522e15309d035d73f4619" alt=""><span class="isg-event__left">45분 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="showdown" href="#event-1">
+        <span class="isg-mode isg-mode--band" data-mode="showdown"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""><span>솔로 쇼다운</span><span class="isg-mode__sub">출입 통제 커뮤니티</span></span>
+        <div class="isg-event__map"><img src="/_blob/92d849421ec24e23454d449c5f7c48c4" alt=""><span class="isg-event__left">12시간 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" href="#event-2">
+        <span class="isg-mode isg-mode--band"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt=""><span>바스켓 브롤</span><span class="isg-mode__sub">트리플 더블</span></span>
+        <div class="isg-event__map"><img src="/_blob/03fac599e591979857ab94ef6e9975d3" alt=""><span class="isg-event__left">20시간 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="hot-zone" href="#event-3">
+        <span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""><span>핫존</span><span class="isg-mode__sub">되돌아온 협곡의 마지막 결투장</span></span>
+        <div class="isg-event__map"><img class="isg-event__icon" src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""><span class="isg-event__left">46분 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="gem-grab" href="#event-4">
+        <span class="isg-mode isg-mode--band" data-mode="gem-grab"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""><span>젬그랩</span><span class="isg-mode__sub">이중 곡선</span></span>
+        <div class="isg-event__map"><img src="/_blob/0bd4b3f87cbac58143c76c02f2854acd" alt=""></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="knockout" href="#event-5">
+        <span class="isg-mode isg-mode--band" data-mode="knockout"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt=""><span>녹아웃</span><span class="isg-mode__sub">벨스 락</span></span>
+        <div class="isg-event__map"><img src="/_blob/b9f598745447c2e43f2d4e109790f38c" alt=""><span class="isg-event__left">9시간 남음</span></div>
+        </a>
+    </div>
+  </section>
+</div>
+</body>
+</html>
