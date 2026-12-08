@@ -6,7 +6,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJp
 import com.imstargg.worker.brawlstars.implement.PlayerRefreshScheduleProperties
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
-import com.imstargg.worker.brawlstars.implement.player.PlayerDeactivator
+import com.imstargg.worker.brawlstars.implement.player.PlayerDeleter
 import com.imstargg.worker.brawlstars.implement.player.PlayerSyncer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
@@ -23,7 +23,7 @@ class PlayerRefreshService(
     private val properties: PlayerRefreshScheduleProperties,
     private val playerRepository: PlayerJpaRepository,
     private val playerSyncer: PlayerSyncer,
-    private val playerDeactivator: PlayerDeactivator,
+    private val playerDeleter: PlayerDeleter,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
     private val random: Random,
@@ -42,7 +42,7 @@ class PlayerRefreshService(
                 playerSyncer.syncProfile(player.brawlStarsTag)
             } catch (ex: HttpClientErrorException.NotFound) {
                 log.warn { "[플레이어 새로고침] 플레이어 삭제됨 tag=${player.brawlStarsTag}" }
-                playerDeactivator.deactivate(player.brawlStarsTag)
+                playerDeleter.markDeleted(player.brawlStarsTag)
             } catch (ex: HttpServerErrorException.ServiceUnavailable) {
                 log.warn(ex) { "[플레이어 새로고침] API 점검 중 감지 tag=${player.brawlStarsTag}" }
                 brawlStarsApiMaintenanceAutoRegistrar.register()

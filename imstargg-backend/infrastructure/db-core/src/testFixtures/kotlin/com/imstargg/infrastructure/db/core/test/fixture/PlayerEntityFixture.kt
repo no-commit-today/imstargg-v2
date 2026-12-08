@@ -125,7 +125,7 @@ class PlayerEntityFixture {
                 club = club,
             )
         if (status == PlayerStatus.DELETED) {
-            entity.toDeleted()
+            entity.markDeleted()
         }
         return entity
     }

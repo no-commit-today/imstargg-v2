@@ -172,7 +172,7 @@ class PlayerEntity(
     var status: PlayerStatus = PlayerStatus.ACTIVE
         protected set
 
-    fun toDeleted() {
+    fun markDeleted() {
         status = PlayerStatus.DELETED
     }
 

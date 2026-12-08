@@ -1,7 +1,7 @@
 package com.imstargg.worker.brawlstars.application.club
 
 import com.imstargg.worker.brawlstars.domain.ClubSyncResult
-import com.imstargg.worker.brawlstars.implement.club.ClubDeactivator
+import com.imstargg.worker.brawlstars.implement.club.ClubDeleter
 import com.imstargg.worker.brawlstars.implement.club.ClubSyncer
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -14,7 +14,7 @@ private val log = KotlinLogging.logger {}
 @Service
 class ClubSyncService(
     private val clubSyncer: ClubSyncer,
-    private val clubDeactivator: ClubDeactivator,
+    private val clubDeleter: ClubDeleter,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
 ) {
     /**
@@ -26,7 +26,7 @@ class ClubSyncService(
             clubSyncer.sync(tag)
             ClubSyncResult.Synced
         } catch (ex: HttpClientErrorException.NotFound) {
-            clubDeactivator.deactivate(tag)
+            clubDeleter.markDeleted(tag)
             ClubSyncResult.NotFound
         } catch (ex: HttpServerErrorException.ServiceUnavailable) {
             log.warn(ex) { "[클럽 갱신] ServiceUnavailable tag=$tag" }

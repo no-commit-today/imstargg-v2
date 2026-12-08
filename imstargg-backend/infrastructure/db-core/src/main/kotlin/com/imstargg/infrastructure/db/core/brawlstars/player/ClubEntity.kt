@@ -72,7 +72,7 @@ class ClubEntity(
     var status: ClubStatus = ClubStatus.ACTIVE
         protected set
 
-    fun toDeleted() {
+    fun markDeleted() {
         status = ClubStatus.DELETED
     }
 

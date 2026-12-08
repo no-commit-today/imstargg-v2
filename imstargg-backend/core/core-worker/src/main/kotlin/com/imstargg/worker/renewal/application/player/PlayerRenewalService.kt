@@ -8,7 +8,7 @@ import com.imstargg.worker.brawlstars.domain.PlayerSyncResult
 import com.imstargg.worker.renewal.implement.BrawlStarsRequester
 import com.imstargg.worker.renewal.implement.RenewalFinder
 import com.imstargg.worker.renewal.implement.RenewalProcessor
-import com.imstargg.worker.renewal.implement.StatisticsRequester
+import com.imstargg.worker.renewal.implement.StatsRequester
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.stereotype.Service
@@ -20,7 +20,7 @@ class PlayerRenewalService(
     private val renewalFinder: RenewalFinder,
     private val renewalProcessor: RenewalProcessor,
     private val brawlStarsRequester: BrawlStarsRequester,
-    private val statisticsRequester: StatisticsRequester,
+    private val statsRequester: StatsRequester,
 ) {
     fun renew(brawlStarsTag: String) {
         var renewal = renewalFinder.findByTag(brawlStarsTag, RenewalType.PLAYER)
@@ -76,7 +76,7 @@ class PlayerRenewalService(
      */
     private fun evictPlayerBrawlerStats(brawlStarsTag: String) {
         try {
-            statisticsRequester.evictPlayerBrawlerStats(brawlStarsTag)
+            statsRequester.evictPlayerBrawlerStats(brawlStarsTag)
         } catch (ex: Exception) {
             log.warn(ex) { "[플레이어 갱신] 통계 캐시 삭제 실패 (renewal 은 계속 진행) tag=$brawlStarsTag" }
         }

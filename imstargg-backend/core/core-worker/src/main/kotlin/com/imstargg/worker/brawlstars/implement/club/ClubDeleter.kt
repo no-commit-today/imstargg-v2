@@ -8,13 +8,13 @@ import org.springframework.transaction.annotation.Transactional
 private val log = KotlinLogging.logger {}
 
 @Component
-class ClubDeactivator(
+class ClubDeleter(
     private val clubRepository: ClubJpaRepository,
 ) {
     @Transactional
-    fun deactivate(brawlStarsTag: String) {
+    fun markDeleted(brawlStarsTag: String) {
         val club = clubRepository.findByBrawlStarsTag(brawlStarsTag)
-        club?.toDeleted()
-        log.info { "[클럽 비활성화] tag=$brawlStarsTag" }
+        club?.markDeleted()
+        log.info { "[클럽 삭제] tag=$brawlStarsTag" }
     }
 }

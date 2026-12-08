@@ -14,7 +14,7 @@ import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Comp
 import com.imstargg.worker.brawlstars.implement.PlayerRefreshScheduleProperties
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
-import com.imstargg.worker.brawlstars.implement.player.PlayerDeactivator
+import com.imstargg.worker.brawlstars.implement.player.PlayerDeleter
 import com.imstargg.worker.brawlstars.implement.player.PlayerSyncer
 import io.mockk.every
 import io.mockk.verify
@@ -39,7 +39,7 @@ class PlayerRefreshServiceTest(
     private val playerRepository: PlayerJpaRepository,
     private val brawlStarsApiMaintenanceRepository: BrawlStarsApiMaintenanceJpaRepository,
     private val playerSyncer: PlayerSyncer,
-    private val playerDeactivator: PlayerDeactivator,
+    private val playerDeleter: PlayerDeleter,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
     private val cleanUp: CleanUp,
@@ -80,7 +80,7 @@ class PlayerRefreshServiceTest(
     }
 
     @Test
-    fun `뽑은 ID 가 비활성 플레이어면 다음 ACTIVE 플레이어를 고르고 같은 플레이어는 한 번만 새로고침한다`() {
+    fun `뽑은 ID 가 삭제된 플레이어면 다음 ACTIVE 플레이어를 고르고 같은 플레이어는 한 번만 새로고침한다`() {
         // given
         val active1 = playerRepository.save(aPlayerEntity().withBrawlStarsTag("#ACTIVE1").build())
         val deleted = playerRepository.save(aPlayerEntity().withBrawlStarsTag("#DELETED").withStatus(PlayerStatus.DELETED).build())
@@ -150,7 +150,7 @@ class PlayerRefreshServiceTest(
             properties = PlayerRefreshScheduleProperties(playerCount = playerCount),
             playerRepository = playerRepository,
             playerSyncer = playerSyncer,
-            playerDeactivator = playerDeactivator,
+            playerDeleter = playerDeleter,
             brawlStarsApiMaintenanceChecker = brawlStarsApiMaintenanceChecker,
             brawlStarsApiMaintenanceAutoRegistrar = brawlStarsApiMaintenanceAutoRegistrar,
             random = randomReturning(drawnIds),

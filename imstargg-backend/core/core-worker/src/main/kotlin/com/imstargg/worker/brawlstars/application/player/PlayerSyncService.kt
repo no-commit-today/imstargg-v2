@@ -2,7 +2,7 @@ package com.imstargg.worker.brawlstars.application.player
 
 import com.imstargg.worker.brawlstars.domain.PlayerSyncResult
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
-import com.imstargg.worker.brawlstars.implement.player.PlayerDeactivator
+import com.imstargg.worker.brawlstars.implement.player.PlayerDeleter
 import com.imstargg.worker.brawlstars.implement.player.PlayerSyncer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
@@ -14,7 +14,7 @@ private val log = KotlinLogging.logger {}
 @Service
 class PlayerSyncService(
     private val playerSyncer: PlayerSyncer,
-    private val playerDeactivator: PlayerDeactivator,
+    private val playerDeleter: PlayerDeleter,
     private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
 ) {
     /**
@@ -25,7 +25,7 @@ class PlayerSyncService(
         try {
             PlayerSyncResult.Synced(playerSyncer.sync(tag))
         } catch (ex: HttpClientErrorException.NotFound) {
-            playerDeactivator.deactivate(tag)
+            playerDeleter.markDeleted(tag)
             PlayerSyncResult.NotFound
         } catch (ex: HttpServerErrorException.ServiceUnavailable) {
             log.warn(ex) { "[플레이어 갱신] ServiceUnavailable tag=$tag" }
