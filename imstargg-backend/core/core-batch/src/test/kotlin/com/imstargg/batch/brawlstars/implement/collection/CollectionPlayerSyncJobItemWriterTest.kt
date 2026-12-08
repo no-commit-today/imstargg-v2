@@ -1,13 +1,10 @@
 package com.imstargg.batch.brawlstars.implement.collection
 
 import com.imstargg.CoreBatchContextTest
-import com.imstargg.batch.statistics.domain.StatsBattle
-import com.imstargg.batch.statistics.domain.StatsResultBattle
-import com.imstargg.batch.statistics.domain.collectionPlayer
-import com.imstargg.batch.statistics.domain.statsResultBattle
-import com.imstargg.batch.statistics.implement.patch.PatchStatsTestSupport
+import com.imstargg.batch.brawlstars.implement.collection.CollectionBattleTestSupport.TeamsStorage
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
@@ -17,19 +14,16 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.batch.infrastructure.item.Chunk
-import org.springframework.jdbc.core.JdbcTemplate
-import java.time.Instant
 
 class CollectionPlayerSyncJobItemWriterTest(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
     rankBattleJpaRepository: CollectionRankBattleJpaRepository,
-    jdbcTemplate: JdbcTemplate,
+    teamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
     private val tagReader: CollectionBattlePlayerTagReader,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
+    private val support = CollectionBattleTestSupport(resultBattleJpaRepository, rankBattleJpaRepository, teamPlayerRepository)
     private var tagReadCount = 0
     private val sut =
         CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository) { battles ->
@@ -51,7 +45,7 @@ class CollectionPlayerSyncJobItemWriterTest(
                 .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
                 .build(),
         )
-        val battle = support.saveResultBattle(battleOf("k1", listOf("#A", "#B")), createdAt)
+        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
 
         // when
         sut.write(Chunk(headersOf(battle)))
@@ -69,7 +63,7 @@ class CollectionPlayerSyncJobItemWriterTest(
     @Test
     fun `팀원 행으로 저장된 전투의 태그도 등록한다`() {
         val tags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
-        val battle = support.saveResultBattle(battleOf("k1", tags), createdAt)
+        val battle = support.saveResultBattle("k1", tags.chunked(3), TeamsStorage.ROWS)
 
         sut.write(Chunk(headersOf(battle)))
 
@@ -80,8 +74,8 @@ class CollectionPlayerSyncJobItemWriterTest(
     fun `문서 행과 팀원 행이 섞인 묶음의 태그를 모두 등록한다`() {
         val documentTags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val rowTags = listOf("#CCC1", "#CCC2", "#CCC3", "#DDD1", "#DDD2", "#DDD3")
-        val document = support.saveResultBattleAsDocument(battleOf("k1", documentTags), createdAt)
-        val rows = support.saveResultBattle(battleOf("k2", rowTags), createdAt)
+        val document = support.saveResultBattle("k1", documentTags.chunked(3), TeamsStorage.DOCUMENT)
+        val rows = support.saveResultBattle("k2", rowTags.chunked(3), TeamsStorage.ROWS)
 
         sut.write(Chunk(headersOf(document, rows)))
 
@@ -89,16 +83,8 @@ class CollectionPlayerSyncJobItemWriterTest(
         assertThat(tagReadCount).isEqualTo(1)
     }
 
-    private fun battleOf(
-        battleKey: String,
-        tags: List<String>,
-    ): StatsResultBattle {
-        val players = tags.mapIndexed { i, tag -> collectionPlayer(i + 1, name = "alpha${i + 1}", tag = tag) }
-        return statsResultBattle(players.chunked(3), battleKey = battleKey)
-    }
-
-    private fun headersOf(vararg battles: StatsBattle): List<CollectionResultBattleEntity> {
-        val byId = resultBattleJpaRepository.findAllById(battles.map { it.id }).associateBy { it.id }
+    private fun headersOf(vararg battles: CollectionResultBattleEntity): List<CollectionResultBattleEntity> {
+        val byId = resultBattleJpaRepository.findAllById(battles.map { it.id!! }).associateBy { it.id }
         return battles.map { byId.getValue(it.id) }
     }
 
