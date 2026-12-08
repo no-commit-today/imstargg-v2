@@ -380,30 +380,6 @@ val PINNED_SOURCE_RULES: Set<Violation> =
             "com/imstargg/batch/operation/implement/task/BrawlerSyncTask.kt",
             "com.imstargg.client.brawlstars.response.BrawlerResponse",
         ),
-        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
-        Violation(
-            "TO_ENTRY_LAYER",
-            "com/imstargg/batch/operation/implement/BattleEventRegistrationAlertItemWriter.kt",
-            "com.imstargg.batch.operation.job.BattleEventRegistrationAlertJobConfig",
-        ),
-        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
-        Violation(
-            "TO_ENTRY_LAYER",
-            "com/imstargg/batch/operation/implement/task/BattleEventRotationAlertTask.kt",
-            "com.imstargg.batch.operation.job.BattleEventRotationAlertJobConfig",
-        ),
-        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
-        Violation(
-            "TO_ENTRY_LAYER",
-            "com/imstargg/batch/operation/implement/task/GameVersionAlertTask.kt",
-            "com.imstargg.batch.operation.job.GameVersionAlertJobConfig",
-        ),
-        // §7-11: 배치의 operation 태스크 3개와 Writer 1개가 잡 구성의 상수를 쓴다
-        Violation(
-            "TO_ENTRY_LAYER",
-            "com/imstargg/batch/operation/implement/task/UnregisteredRotationEventAlertTask.kt",
-            "com.imstargg.batch.operation.job.BattleEventRegistrationAlertJobConfig",
-        ),
     )
 
 /** 쓰기 위반(스펙 §7). */
