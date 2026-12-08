@@ -8,6 +8,7 @@ import com.imstargg.batch.operation.domain.BrawlerSnapshot
 import com.imstargg.batch.operation.domain.StoredBrawlers
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlStarsApiBrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlStarsApiBrawlerItemType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlStarsApiBrawlerItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlStarsApiBrawlerJpaRepository
@@ -41,12 +42,15 @@ class BrawlerSyncTask(
     private val changeDetector = BrawlerChangeDetector()
 
     fun sync() {
-        log.info { "[$JOB_NAME] 시작" }
-        val apiBrawlers = loadApiBrawlers()
-        if (apiBrawlers.isEmpty()) {
+        val apiBrawlerEntities = apiBrawlerJpaRepository.findAll()
+        val collectedAt = apiBrawlerEntities.maxOfOrNull { it.collectedAt }
+        log.info { "[$JOB_NAME] 시작 - 저장된 목록 수집 시각=$collectedAt" }
+        if (apiBrawlerEntities.isEmpty()) {
             log.warn { "[$JOB_NAME] 저장된 브롤러 목록이 비어 있어 감지하지 않는다" }
+            alertEmptyList()
             return
         }
+        val apiBrawlers = toApiBrawlers(apiBrawlerEntities)
         val changes =
             changeDetector.detect(
                 apiBrawlers = apiBrawlers,
@@ -60,12 +64,27 @@ class BrawlerSyncTask(
         alertAddedBrawlers(addedBrawlers, apiBrawlers.associateBy { it.id })
         alertRemovedBrawlers(removedBrawlers)
         alertItemChanges(itemChanges)
-        log.info { "[$JOB_NAME] 완료 - 신규: ${addedBrawlers.size}건, 삭제: ${removedBrawlers.size}건, 항목 변경: ${itemChanges.size}건" }
+        log.info {
+            "[$JOB_NAME] 완료 - 저장된 목록 수집 시각=$collectedAt, 신규: ${addedBrawlers.size}건, 삭제: ${removedBrawlers.size}건, 항목 변경: ${itemChanges.size}건"
+        }
     }
 
-    private fun loadApiBrawlers(): List<BrawlerSnapshot> {
+    private fun alertEmptyList() {
+        alertManager.alert(
+            AlertCommand
+                .builder()
+                .warn()
+                .title("[$JOB_NAME] 저장된 브롤러 목록이 없어 감지를 건너뜀")
+                .content(
+                    "공식 API 목록 수집(brawlStarsApiListSyncJob, CronJob brawlstars-api-list-sync)이 " +
+                        "한 번도 성공하지 못했거나 저장된 목록이 비어 있다. 수집 잡의 실행 이력과 로그를 확인한다.",
+                ).build(),
+        )
+    }
+
+    private fun toApiBrawlers(apiBrawlerEntities: List<BrawlStarsApiBrawlerEntity>): List<BrawlerSnapshot> {
         val itemsByBrawler = apiBrawlerItemJpaRepository.findAll().groupBy { it.brawlerBrawlStarsId }
-        return apiBrawlerJpaRepository.findAll().map { brawler ->
+        return apiBrawlerEntities.map { brawler ->
             val items = itemsByBrawler[brawler.brawlStarsId].orEmpty()
             BrawlerSnapshot(
                 id = brawler.brawlStarsId,

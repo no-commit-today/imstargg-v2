@@ -63,7 +63,7 @@ class BattleEventModeSyncTaskTest(
     }
 
     @Test
-    fun `저장된 모드 목록이 비어 있으면 알림을 발송하지 않는다`() {
+    fun `저장된 모드 목록이 비어 있으면 감지 알림 없이 건너뜀 경고 하나만 발송한다`() {
         // given
         battleEventModeJpaRepository.save(BattleEventModeEntity(brawlStarsId = 1, brawlStarsName = "GEM GRAB"))
 
@@ -71,7 +71,10 @@ class BattleEventModeSyncTaskTest(
         sut.sync()
 
         // then
-        verify(exactly = 0) { alertManager.alert(any()) }
+        val alerts = mutableListOf<AlertCommand>()
+        verify(exactly = 1) { alertManager.alert(capture(alerts)) }
+        assertThat(alerts[0].title).contains("저장된 이벤트 모드 목록이 없어 감지를 건너뜀")
+        assertThat(alerts[0].content).contains("brawlstars-api-list-sync")
     }
 
     private fun saveApiMode(

@@ -46,13 +46,13 @@ class DetectionSyncJobTest(
     }
 
     @Test
-    fun `저장된 목록이 비어 있어도 두 잡은 알림 없이 끝난다`() {
+    fun `저장된 목록이 비어 있어도 두 잡은 건너뜀 경고만 하나씩 보내고 끝난다`() {
         val brawlerExecution = jobOperator.start(brawlerSyncJob, JobParameters())
         val modeExecution = jobOperator.start(battleEventModeSyncJob, JobParameters())
 
         assertThat(brawlerExecution.status).isEqualTo(BatchStatus.COMPLETED)
         assertThat(modeExecution.status).isEqualTo(BatchStatus.COMPLETED)
-        verify(exactly = 0) { alertManager.alert(any()) }
+        verify(exactly = 2) { alertManager.alert(any()) }
     }
 
     @Test

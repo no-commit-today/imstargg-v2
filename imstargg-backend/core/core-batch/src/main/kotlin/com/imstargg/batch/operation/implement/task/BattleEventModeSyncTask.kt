@@ -21,10 +21,12 @@ class BattleEventModeSyncTask(
     private val alertManager: AlertManager,
 ) {
     fun sync() {
-        log.info { "[$JOB_NAME] 시작" }
         val gameModes = apiEventModeJpaRepository.findAll()
+        val collectedAt = gameModes.maxOfOrNull { it.collectedAt }
+        log.info { "[$JOB_NAME] 시작 - 저장된 목록 수집 시각=$collectedAt" }
         if (gameModes.isEmpty()) {
             log.warn { "[$JOB_NAME] 저장된 이벤트 모드 목록이 비어 있어 감지하지 않는다" }
+            alertEmptyList()
             return
         }
         val existingIds =
@@ -35,7 +37,20 @@ class BattleEventModeSyncTask(
 
         val newModes = gameModes.filter { it.brawlStarsId !in existingIds }
         alertNewModes(newModes)
-        log.info { "[$JOB_NAME] 완료 - 신규 모드: ${newModes.size}건" }
+        log.info { "[$JOB_NAME] 완료 - 저장된 목록 수집 시각=$collectedAt, 신규 모드: ${newModes.size}건" }
+    }
+
+    private fun alertEmptyList() {
+        alertManager.alert(
+            AlertCommand
+                .builder()
+                .warn()
+                .title("[$JOB_NAME] 저장된 이벤트 모드 목록이 없어 감지를 건너뜀")
+                .content(
+                    "공식 API 목록 수집(brawlStarsApiListSyncJob, CronJob brawlstars-api-list-sync)이 " +
+                        "한 번도 성공하지 못했거나 저장된 목록이 비어 있다. 수집 잡의 실행 이력과 로그를 확인한다.",
+                ).build(),
+        )
     }
 
     private fun alertNewModes(newModes: List<BrawlStarsApiEventModeEntity>) {
