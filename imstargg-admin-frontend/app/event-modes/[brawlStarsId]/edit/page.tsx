@@ -141,7 +141,7 @@ export default function EventModeEditPage() {
           </CardContent>
         </Card>
 
-        <MessagesCard key={eventMode.brawlStarsId} eventMode={eventMode} onSaved={reload} />
+        <MessagesCard key={`messages-${eventMode.brawlStarsId}`} eventMode={eventMode} onSaved={reload} />
 
         <Card>
           <CardHeader><CardTitle>아이콘</CardTitle></CardHeader>
@@ -156,7 +156,7 @@ export default function EventModeEditPage() {
           </CardContent>
         </Card>
 
-        <CollectionTypeCard key={eventMode.brawlStarsId} eventMode={eventMode} onSaved={reload} />
+        <CollectionTypeCard key={`collection-${eventMode.brawlStarsId}`} eventMode={eventMode} onSaved={reload} />
       </div>
     </>
   );

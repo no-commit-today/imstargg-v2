@@ -35,7 +35,7 @@ import { formatKst } from "@/lib/format";
 
 export default function EventListPage() {
   const { data: events, failed, reload: loadEvents } = useLoad(getEvents);
-  const { data: eventModes } = useLoad(getEventModes);
+  const { data: eventModes, failed: eventModesFailed, reload: loadEventModes } = useLoad(getEventModes);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ brawlStarsId: "", modeBrawlStarsId: "", mapName: "", ko: "", en: "" });
   const [submitting, setSubmitting] = useState(false);
@@ -87,6 +87,7 @@ export default function EventListPage() {
               </div>
               <div>
                 <Label>모드 (선택)</Label>
+                {eventModesFailed && !eventModes && <LoadFailed onRetry={loadEventModes} />}
                 <Select value={form.modeBrawlStarsId} onValueChange={(v) => setForm({ ...form, modeBrawlStarsId: v ?? "" })}>
                   <SelectTrigger><SelectValue placeholder="모드 선택" /></SelectTrigger>
                   <SelectContent>

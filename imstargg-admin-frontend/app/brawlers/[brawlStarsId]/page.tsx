@@ -386,10 +386,10 @@ export default function BrawlerDetailPage() {
       <h2 className="mb-4 text-2xl font-bold">브롤러 상세 - {brawlStarsId}</h2>
 
       <div className="max-w-3xl space-y-6">
-        <BasicInfoCard key={detail.brawlStarsId} detail={detail} onReload={loadDetail} />
+        <BasicInfoCard key={`basic-${detail.brawlStarsId}`} detail={detail} onReload={loadDetail} />
 
         <GearLinkCard
-          key={detail.brawlStarsId}
+          key={`gears-${detail.brawlStarsId}`}
           detail={detail}
           gears={gears}
           gearsFailed={gearsFailed}

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex items-center gap-3 text-sm text-destructive">
-      <p>불러오지 못했습니다. core-admin 이 떠 있는지 확인하세요.</p>
+      <p>불러오지 못했습니다.</p>
       <Button variant="outline" size="sm" onClick={onRetry}>
         다시 시도
       </Button>
