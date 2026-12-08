@@ -274,3 +274,62 @@ test.describe("/players/[tag] 모양", () => {
     await expect(page.getByRole("button", { name: /시즌 13/ })).toBeVisible();
   });
 });
+
+test.describe("갱신 완료", () => {
+  // playerOk 는 목 서버에서 늘 완료라 갱신 상태 초기화(위 직렬 묶음)와 상관없다: 요청 응답은 진행 중, 다음 조회는 요청 뒤 시각의 완료다.
+  // 완료되면 RefreshButton 이 router.refresh() 로 서버 화면을 다시 받는다. 그 뒤에도 버튼이 다시 붙지 않고 '갱신했어요'가 남아야 한다.
+  // 다시 받은 서버 화면이 실제로 붙었는지 보려고 그 RSC 응답의 이름(머리 h1)을 같은 바이트 길이의 다른 이름으로 바꿔 돌려준다.
+  test("playerOk: 누른 갱신이 완료되면 '갱신했어요'(data-state=done · 알림 글자)이고, 서버 화면을 다시 받은 뒤에도 남는다", async ({ page }) => {
+    await open(page, OK, 1440);
+    const name = page.locator("h1#player-name");
+    await expect(name).toHaveText("방랑하는고래");
+    const refresh = page.locator(".isg-refresh");
+    await expect(refresh).toHaveAttribute("data-state", "ready");
+    await expect(refresh.getByRole("status")).toHaveText("");
+    // 상태가 바뀔 때마다 적는다. 같은 노드에 표시를 달아 다시 붙지 않았는지도 본다.
+    await refresh.evaluate((el) => {
+      const w = window as unknown as { __refreshStates: (string | null)[] };
+      w.__refreshStates = [el.getAttribute("data-state")];
+      el.setAttribute("data-e2e-node", "kept");
+      new MutationObserver(() => w.__refreshStates.push(el.getAttribute("data-state"))).observe(el, {
+        attributes: true,
+        attributeFilter: ["data-state"],
+      });
+    });
+
+    // 완료 뒤의 router.refresh(): 이 쪽 주소의 RSC 요청(미리 받기 아님).
+    let refreshed = 0;
+    await page.route(
+      () => true,
+      async (route) => {
+        const req = route.request();
+        const sent = req.headers();
+        const isRefresh =
+          decodeURIComponent(new URL(req.url()).pathname) === `/players/${TAGS.playerOk}` && sent["rsc"] === "1" && !sent["next-router-prefetch"];
+        if (!isRefresh) return route.fallback();
+        refreshed += 1;
+        const res = await route.fetch();
+        const body = (await res.text()).replaceAll("방랑하는고래", "새로받은고래");
+        // 돌려줄 본문은 압축을 푼 글자라 압축 · 길이 머리는 뺀다.
+        const headers = Object.fromEntries(
+          Object.entries(res.headers()).filter(([key]) => !["content-encoding", "content-length", "transfer-encoding"].includes(key)),
+        );
+        await route.fulfill({ status: res.status(), headers, body });
+      },
+    );
+    await page.getByRole("button", { name: "전적 갱신" }).click();
+    await expect(refresh).toHaveAttribute("data-state", "done", { timeout: 15_000 });
+    await expect(refresh.locator(".isg-refresh__meta")).toHaveText("갱신했어요");
+    await expect(refresh.getByRole("status")).toHaveText("갱신했어요");
+
+    // 다시 받은 서버 화면이 붙었다(머리 이름이 바뀐 응답의 것).
+    await expect(name).toHaveText("새로받은고래");
+    expect(refreshed).toBeGreaterThan(0);
+    await expect(page.locator('.isg-refresh[data-e2e-node="kept"]')).toHaveCount(1);
+    await expect(refresh).toHaveAttribute("data-state", "done");
+    await expect(refresh.locator(".isg-refresh__meta")).toHaveText("갱신했어요");
+    await expect(refresh.getByRole("status")).toHaveText("갱신했어요");
+    const states = await page.evaluate(() => (window as unknown as { __refreshStates: string[] }).__refreshStates);
+    expect(states).toEqual(["ready", "running", "done"]);
+  });
+});
