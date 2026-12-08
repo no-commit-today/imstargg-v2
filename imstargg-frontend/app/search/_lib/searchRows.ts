@@ -1,6 +1,6 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { SearchGroupKey } from "@/features/search/groupText";
-import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
@@ -82,7 +82,7 @@ export interface BrawlerSearchRowView {
   portraitUrl: string | null;
   /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
-  roleIconUrl: string;
+  roleIconUrl: string | null;
   /** 1인 통계(트로피 1,000+ · 최신 패치)의 티어 · 승률. 통계 실패 · 표본 부족이면 null(그 칸만 빈다). */
   tier: StatsTier | null;
   winRate: string | null;
@@ -95,7 +95,7 @@ export function brawlerSearchRow({ brawler: b, tier, winRate }: BrawlerSearchRow
     href: routes.brawler(b.id),
     rarity: brawlerRarityKey(b.rarity),
     portraitUrl: b.portraitImageUrl,
-    roleName: ROLE_LABEL_KO[b.role],
+    roleName: roleLabel(b.role),
     roleIconUrl: roleIconUrl(b.role),
     tier,
     winRate: tier !== null && winRate !== null ? formatPercent(winRate) : null,

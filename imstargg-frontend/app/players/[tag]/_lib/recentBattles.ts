@@ -1,7 +1,7 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { Brawler } from "@/domains/brawler/model";
-import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Battle } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
 import { battleOutcome, findPlayerInBattle, summarizeBattles, SUMMARY_BATTLE_LIMIT, type BattleOutcome } from "@/domains/battle/summary";
@@ -29,7 +29,7 @@ export interface TopBrawler {
 export interface RoleBar {
   role: BrawlerRole;
   name: string;
-  iconUrl: string;
+  iconUrl: string | null;
   count: number;
   /** 막대 높이(가장 많은 역할 = 100). */
   percent: number;
@@ -113,7 +113,7 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
       const count = roles.get(role) ?? 0;
       return {
         role,
-        name: ROLE_LABEL_KO[role],
+        name: roleLabel(role),
         iconUrl: roleIconUrl(role),
         count,
         percent: max === 0 ? 0 : Math.round((count / max) * 100),

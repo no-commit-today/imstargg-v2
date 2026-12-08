@@ -12,7 +12,7 @@ import {
   type SearchDropdownItem,
   type SearchDropdownState,
 } from "@/ds/components";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { roleLabel } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { rankedRankLabel } from "@/domains/enums/rankedRank";
@@ -109,7 +109,7 @@ function brawlerRow({ brawler: b, tier, winRate }: BrawlerSearchRow, query: stri
     href: routes.brawler(b.id),
     name: b.name,
     title: <Highlight text={b.name} query={query} />,
-    sub: ROLE_LABEL_KO[b.role],
+    sub: roleLabel(b.role),
     media: (
       <BrawlerAvatar name={b.name} imageUrl={b.portraitImageUrl} rarity={brawlerRarityKey(b.rarity)} decorative aria-hidden="true" />
     ),

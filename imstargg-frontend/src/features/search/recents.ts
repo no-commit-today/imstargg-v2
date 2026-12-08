@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import { brawlerQueries } from "@/domains/brawler/queries";
 import type { Club } from "@/domains/club/model";
@@ -40,7 +40,7 @@ export const recentOf = {
     key: String(b.id),
     name: b.name,
     imageUrl: b.portraitImageUrl,
-    sub: ROLE_LABEL_KO[b.role],
+    sub: roleLabel(b.role),
   }),
   /** 그림은 모드 그림(목록 줄의 모드 칸), 보조 글은 모드 이름. */
   event: (e: BattleEvent): RecentInput => ({

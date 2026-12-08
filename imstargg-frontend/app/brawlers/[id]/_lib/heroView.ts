@@ -1,4 +1,4 @@
-import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { rarityLabel, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerResultStatistics } from "@/domains/statistics/model";
 import type { StatsTier } from "@/domains/statistics/tier";
@@ -37,7 +37,7 @@ export function heroMetrics(stats: BrawlerResultStatistics, brawlerId: number): 
 
 /** 머리 보조 줄 '역할 · 희귀도'. */
 export function heroMeta(brawler: Brawler): string {
-  return `${ROLE_LABEL_KO[brawler.role]} · ${RARITY_LABEL_KO[brawler.rarity]}`;
+  return `${roleLabel(brawler.role)} · ${rarityLabel(brawler.rarity)}`;
 }
 
 /** '콜트가' · '팸이'(대화상자 제목 '콜트가 상대하기 어려운 브롤러'). */

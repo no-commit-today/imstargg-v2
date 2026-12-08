@@ -1,5 +1,5 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
-import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
@@ -12,7 +12,7 @@ export interface BrawlerCellView {
   rarity: Rarity | null;
   /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
-  roleIconUrl: string;
+  roleIconUrl: string | null;
   portraitUrl: string | null;
 }
 
@@ -22,7 +22,7 @@ export function brawlerCell(b: Brawler): BrawlerCellView {
     href: routes.brawler(b.id),
     name: b.name,
     rarity: brawlerRarityKey(b.rarity),
-    roleName: ROLE_LABEL_KO[b.role],
+    roleName: roleLabel(b.role),
     roleIconUrl: roleIconUrl(b.role),
     portraitUrl: b.portraitImageUrl,
   };

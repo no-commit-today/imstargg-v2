@@ -1,7 +1,7 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import { filterBrawlers } from "@/domains/brawler/filters";
-import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerResultStatsItem, EnemyResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
@@ -90,7 +90,7 @@ export interface BrawlerRowView {
   rarity: Rarity | null;
   /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
-  roleIconUrl: string;
+  roleIconUrl: string | null;
   portraitUrl: string | null;
   tier: StatsTier;
   winRate: string;
@@ -105,7 +105,7 @@ export function toRowView(row: BrawlerStatRow): BrawlerRowView {
     href: routes.brawler(b.id),
     name: b.name,
     rarity: brawlerRarityKey(b.rarity),
-    roleName: ROLE_LABEL_KO[b.role],
+    roleName: roleLabel(b.role),
     roleIconUrl: roleIconUrl(b.role),
     portraitUrl: b.portraitImageUrl,
     tier: row.tier,
@@ -151,7 +151,7 @@ const ROLE_ORDER: readonly BrawlerRole[] = [
 /** 역할 셀렉트 옵션. 값 "" 이 전체(주소에서 뺀다). */
 export const ROLE_OPTIONS: readonly SelectOption[] = [
   { value: "", label: "전체 역할" },
-  ...ROLE_ORDER.map((role) => ({ value: role, label: ROLE_LABEL_KO[role] })),
+  ...ROLE_ORDER.map((role) => ({ value: role, label: roleLabel(role) })),
 ];
 
 /** 주소의 `role` 값. 모르는 값 · 빈 값은 전체(null). */

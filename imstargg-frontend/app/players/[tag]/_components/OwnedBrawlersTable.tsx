@@ -19,7 +19,7 @@ import {
   ToggleHeader,
   type TableSort,
 } from "@/ds/components";
-import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -151,7 +151,7 @@ export function OwnedBrawlersTable({ rows, hasStats, sort, onSort, busy, labelle
                 avatar={<BrawlerAvatar name={b.name} rarity={brawlerRarityKey(b.rarity)} imageUrl={b.portraitImageUrl} decorative />}
                 sub={
                   <>
-                    <TableRole name={ROLE_LABEL_KO[b.role]} src={roleIconUrl(b.role)} />
+                    <TableRole name={roleLabel(b.role)} src={roleIconUrl(b.role)} />
                     <span className="isg-table__sub-num isg-table__sub-mobile">
                       <span aria-hidden="true">P{o.power}</span>
                       <span className="isg-sr">파워 {o.power}</span> · {formatNumber(o.trophies)}

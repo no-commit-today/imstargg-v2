@@ -1,5 +1,5 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
-import { ROLE_LABEL_KO, roleIconUrl } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
@@ -58,7 +58,7 @@ export function roleCells(rows: readonly OwnedRow[]): RoleFilterCell<RoleValue>[
     { value: "", name: "전체", iconUrl: null, ...sum(rows) },
     ...ROLE_ORDER.map((role) => ({
       value: role,
-      name: ROLE_LABEL_KO[role],
+      name: roleLabel(role),
       iconUrl: roleIconUrl(role),
       ...sum(rows.filter((r) => r.brawler.role === role)),
     })),

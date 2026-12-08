@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { brawlerApi } from "@/domains/brawler/api";
-import { RARITY_LABEL_KO, ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { rarityLabel, roleLabel } from "@/domains/brawler/labels";
 import { toBrawler } from "@/domains/brawler/model";
 import { CACHE_SECONDS } from "@/lib/cache";
 import { isNotFound } from "@/lib/http/errors";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const brawler = toBrawler((await brawlerApi.get(id, { next: { revalidate: CACHE_SECONDS.HOUR } })).brawler);
     return buildMetadata({
       title: `${brawler.name} | ImStarGG`,
-      description: `${brawler.name}(${ROLE_LABEL_KO[brawler.role]} · ${RARITY_LABEL_KO[brawler.rarity]})의 티어 · 승률 · 픽률, 상대하기 어려운 브롤러와 잘 맞는 조합, 빌드 보유율.`,
+      description: `${brawler.name}(${roleLabel(brawler.role)} · ${rarityLabel(brawler.rarity)})의 티어 · 승률 · 픽률, 상대하기 어려운 브롤러와 잘 맞는 조합, 빌드 보유율.`,
       path,
       image: brawler.portraitImageUrl ?? undefined,
     });
