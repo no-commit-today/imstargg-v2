@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:d0ed2b8da69de235b04411253826bcd758ae2f7032a15be59367a8a326125a4b */
+/* source: design-system/project/components/bundle.css sha256:6319a8b643533987830fc255bc904bf8142a6b11a1f6d2053908ba8e7c02d4a3 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -1419,7 +1419,7 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   background: var(--fill);
 }
 .isg-item > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.isg-item[data-type="hypercharge"] { border-radius: 50%; }
+.isg-item[data-type="hyper-charge"] { border-radius: 50%; }
 .isg-item[data-type="buffy"] { width: 16px; height: 16px; border-radius: 50%; }
 .isg-item[data-owned="false"] { border-style: dashed; background: transparent; }
 .isg-item[data-owned="false"] > img { opacity: 0.35; }

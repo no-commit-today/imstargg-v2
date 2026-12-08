@@ -13,7 +13,7 @@ export type ItemSlot = {
 
 export type BuffySlot = {
   /** 버피가 붙는 아이템 종류. */
-  target: "gadget" | "starpower" | "hypercharge";
+  target: "gadget" | "star-power" | "hyper-charge";
   imageUrl: string | null;
   owned: boolean;
 };
@@ -22,7 +22,7 @@ export type ItemSlotsProps = {
   /** 그 브롤러에게 없는 종류는 비우거나 빼면 칸을 그리지 않는다. */
   gadgets?: readonly ItemSlot[];
   starPowers?: readonly ItemSlot[];
-  hypercharges?: readonly ItemSlot[];
+  hyperCharges?: readonly ItemSlot[];
   gears?: readonly ItemSlot[];
   buffies?: readonly BuffySlot[];
   /** 표 행 안의 작은 줄(아이템 20px · 버피 14px). */
@@ -30,12 +30,12 @@ export type ItemSlotsProps = {
   className?: string;
 };
 
-type SlotType = "gadget" | "starpower" | "hypercharge" | "gear" | "buffy";
+type SlotType = "gadget" | "star-power" | "hyper-charge" | "gear" | "buffy";
 
 const SLOT_NAME: Record<SlotType, string> = {
   gadget: "가젯",
-  starpower: "스타파워",
-  hypercharge: "하이퍼차지",
+  "star-power": "스타파워",
+  "hyper-charge": "하이퍼차지",
   gear: "기어",
   buffy: "버피",
 };
@@ -44,7 +44,7 @@ type Cell = { type: SlotType; label: string; owned: boolean; src: string | null 
 
 function itemCells(type: Exclude<SlotType, "buffy">, slots: readonly ItemSlot[] | undefined): Cell[] {
   // 하이퍼차지는 0–1 칸이라 번호를 붙이지 않는다(README: '하이퍼차지 보유').
-  const numbered = type !== "hypercharge";
+  const numbered = type !== "hyper-charge";
   return (slots ?? []).map((slot, i) => {
     // README: 버피가 붙은 '보유' 칸만 버피 상태 그림과 '· 버피'.
     const buffed = slot.owned && !!slot.buffed;
@@ -72,11 +72,11 @@ function buffyCells(slots: readonly BuffySlot[] | undefined): Cell[] {
  * 브롤러 빌드의 칸 줄(README ItemSlots): 가젯 · 스타파워 · 하이퍼차지 · 기어 · 버피 차례,
  * 있는 종류 사이에만 구분을 둔다. 정보 창을 열 때는 `ItemSlotsButton` 으로 감싼다.
  */
-export function ItemSlots({ gadgets, starPowers, hypercharges, gears, buffies, size, className }: ItemSlotsProps) {
+export function ItemSlots({ gadgets, starPowers, hyperCharges, gears, buffies, size, className }: ItemSlotsProps) {
   const groups = [
     itemCells("gadget", gadgets),
-    itemCells("starpower", starPowers),
-    itemCells("hypercharge", hypercharges),
+    itemCells("star-power", starPowers),
+    itemCells("hyper-charge", hyperCharges),
     itemCells("gear", gears),
     buffyCells(buffies),
   ].filter((cells) => cells.length > 0);

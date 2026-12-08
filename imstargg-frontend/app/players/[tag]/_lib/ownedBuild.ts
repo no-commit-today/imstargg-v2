@@ -10,7 +10,7 @@ import type { BuffySlot, ItemSlot } from "@/ds/components";
 export interface BuildSlots {
   gadgets: ItemSlot[];
   starPowers: ItemSlot[];
-  hypercharges: ItemSlot[];
+  hyperCharges: ItemSlot[];
   gears: ItemSlot[];
   buffies: BuffySlot[];
 }
@@ -20,15 +20,15 @@ export function buildSlots(pb: PlayerBrawler): BuildSlots {
   return {
     gadgets: pb.gadgets.map((g) => ({ imageUrl: g.item.imageUrl, owned: g.owned, buffed: b?.gadget.owned ?? false })),
     starPowers: pb.starPowers.map((s) => ({ imageUrl: s.item.imageUrl, owned: s.owned, buffed: b?.starPower.owned ?? false })),
-    hypercharges: pb.hyperCharge
+    hyperCharges: pb.hyperCharge
       ? [{ imageUrl: pb.hyperCharge.item.imageUrl, owned: pb.hyperCharge.owned, buffed: b?.hyperCharge.owned ?? false }]
       : [],
     gears: pb.gears.map((g) => ({ imageUrl: g.item.imageUrl, owned: g.owned })),
     buffies: b
       ? [
           { target: "gadget", imageUrl: b.gadget.item.imageUrl, owned: b.gadget.owned },
-          { target: "starpower", imageUrl: b.starPower.item.imageUrl, owned: b.starPower.owned },
-          { target: "hypercharge", imageUrl: b.hyperCharge.item.imageUrl, owned: b.hyperCharge.owned },
+          { target: "star-power", imageUrl: b.starPower.item.imageUrl, owned: b.starPower.owned },
+          { target: "hyper-charge", imageUrl: b.hyperCharge.item.imageUrl, owned: b.hyperCharge.owned },
         ]
       : [],
   };

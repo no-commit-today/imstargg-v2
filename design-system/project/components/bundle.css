@@ -1418,7 +1418,7 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   background: var(--fill);
 }
 .isg-item > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.isg-item[data-type="hypercharge"] { border-radius: 50%; }
+.isg-item[data-type="hyper-charge"] { border-radius: 50%; }
 .isg-item[data-type="buffy"] { width: 16px; height: 16px; border-radius: 50%; }
 .isg-item[data-owned="false"] { border-style: dashed; background: transparent; }
 .isg-item[data-owned="false"] > img { opacity: 0.35; }

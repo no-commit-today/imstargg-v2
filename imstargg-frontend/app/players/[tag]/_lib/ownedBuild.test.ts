@@ -33,19 +33,19 @@ describe("buildSlots", () => {
         { imageUrl: "img/2", owned: false, buffed: true },
       ],
       starPowers: [{ imageUrl: "img/3", owned: true, buffed: false }],
-      hypercharges: [{ imageUrl: "img/4", owned: true, buffed: true }],
+      hyperCharges: [{ imageUrl: "img/4", owned: true, buffed: true }],
       gears: [{ imageUrl: "img/5", owned: false }],
       buffies: [
         { target: "gadget", imageUrl: "buffy/g", owned: true },
-        { target: "starpower", imageUrl: "buffy/s", owned: false },
-        { target: "hypercharge", imageUrl: "buffy/h", owned: true },
+        { target: "star-power", imageUrl: "buffy/s", owned: false },
+        { target: "hyper-charge", imageUrl: "buffy/h", owned: true },
       ],
     });
   });
 
   it("하이퍼차지 · 버피가 없는 브롤러는 그 칸이 없다", () => {
     const s = buildSlots({ ...COLT, hyperCharge: null, buffies: null });
-    expect(s.hypercharges).toEqual([]);
+    expect(s.hyperCharges).toEqual([]);
     expect(s.buffies).toEqual([]);
     expect(s.gadgets.every((g) => !g.buffed)).toBe(true);
   });

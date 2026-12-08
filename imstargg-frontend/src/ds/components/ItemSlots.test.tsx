@@ -15,7 +15,7 @@ const FULL: ItemSlotsProps = {
     { imageUrl: img("s1"), owned: true },
     { imageUrl: img("s2"), owned: false },
   ],
-  hypercharges: [{ imageUrl: img("h"), owned: true }],
+  hyperCharges: [{ imageUrl: img("h"), owned: true }],
   gears: [
     { imageUrl: img("gear1"), owned: true },
     { imageUrl: img("gear2"), owned: true },
@@ -23,8 +23,8 @@ const FULL: ItemSlotsProps = {
   ],
   buffies: [
     { target: "gadget", imageUrl: img("b-g"), owned: true },
-    { target: "starpower", imageUrl: img("b-s"), owned: false },
-    { target: "hypercharge", imageUrl: img("b-h"), owned: false },
+    { target: "star-power", imageUrl: img("b-s"), owned: false },
+    { target: "hyper-charge", imageUrl: img("b-h"), owned: false },
   ],
 };
 
@@ -42,8 +42,8 @@ describe("ItemSlots", () => {
     );
     expect(tokens).toEqual([
       "gadget", "gadget", "|",
-      "starpower", "starpower", "|",
-      "hypercharge", "|",
+      "star-power", "star-power", "|",
+      "hyper-charge", "|",
       "gear", "gear", "gear", "|",
       "buffy", "buffy", "buffy",
     ]);
@@ -105,7 +105,7 @@ describe("ItemSlots", () => {
       <ItemSlots
         gadgets={FULL.gadgets}
         starPowers={FULL.starPowers}
-        hypercharges={[]}
+        hyperCharges={[]}
         gears={FULL.gears}
         buffies={[]}
       />,
@@ -113,7 +113,7 @@ describe("ItemSlots", () => {
     const tokens = rowChildren(container).map((el) =>
       el.classList.contains("isg-items__sep") ? "|" : el.getAttribute("data-type"),
     );
-    expect(tokens).toEqual(["gadget", "gadget", "|", "starpower", "starpower", "|", "gear", "gear", "gear"]);
+    expect(tokens).toEqual(["gadget", "gadget", "|", "star-power", "star-power", "|", "gear", "gear", "gear"]);
   });
 
   it("작은 줄은 isg-items--sm", () => {
