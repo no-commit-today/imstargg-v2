@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,32 +18,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { deletePatch, getPatches } from "@/lib/api/brawlstars/patch";
-import type { BrawlStarsPatch, BrawlStarsPatchList } from "@/lib/types";
+import type { BrawlStarsPatch } from "@/lib/types";
 import { PatchFormDialog } from "./_components/PatchFormDialog";
 import { toast } from "sonner";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 import { failureMessage } from "@/lib/api";
 
 export default function PatchesPage() {
-  const [data, setData] = useState<BrawlStarsPatchList | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { data, failed, reload: load } = useLoad(getPatches);
   const [deleteTarget, setDeleteTarget] = useState<BrawlStarsPatch | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setData(await getPatches());
-    } catch {
-      toast.error("패치일을 불러오지 못했습니다.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입 시 목록을 불러온다
-    load();
-  }, [load]);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -74,7 +59,8 @@ export default function PatchesPage() {
       </div>
       <p className="mb-4 text-sm text-neutral-500">날짜는 KST 기준입니다</p>
 
-      {loading && <p className="text-sm text-neutral-500">로딩 중...</p>}
+      {failed && <LoadFailed onRetry={load} />}
+      {!data && !failed && <p className="text-sm text-neutral-500">로딩 중...</p>}
 
       {data && (
         <>

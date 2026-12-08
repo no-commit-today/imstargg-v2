@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getDashboardSummary } from "@/lib/api";
-import type { DashboardSummary } from "@/lib/types";
 import Link from "next/link";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 
 function StatCard({
   title,
@@ -43,15 +43,12 @@ function StatCard({
 }
 
 export default function DashboardPage() {
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-
-  useEffect(() => {
-    getDashboardSummary().then(setSummary);
-  }, []);
+  const { data: summary, failed, reload } = useLoad(getDashboardSummary);
 
   return (
     <>
       <h2 className="mb-4 text-2xl font-bold">대시보드</h2>
+      {failed && <LoadFailed onRetry={reload} />}
       {summary ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
@@ -99,7 +96,7 @@ export default function DashboardPage() {
           />
         </div>
       ) : (
-        <p className="text-muted-foreground">로딩 중...</p>
+        !failed && <p className="text-muted-foreground">로딩 중...</p>
       )}
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,7 +27,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getEvents, getEventModes, createEvent, failureMessage } from "@/lib/api";
-import type { BattleEvent, BattleEventMode } from "@/lib/types";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -38,18 +39,11 @@ function formatDateTime(iso: string): string {
 }
 
 export default function EventListPage() {
-  const [events, setEvents] = useState<BattleEvent[]>([]);
-  const [eventModes, setEventModes] = useState<BattleEventMode[]>([]);
+  const { data: events, failed, reload: loadEvents } = useLoad(getEvents);
+  const { data: eventModes } = useLoad(getEventModes);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ brawlStarsId: "", modeId: "", mapName: "", ko: "", en: "" });
   const [submitting, setSubmitting] = useState(false);
-
-  const loadEvents = () => getEvents().then(setEvents);
-
-  useEffect(() => {
-    loadEvents();
-    getEventModes().then(setEventModes);
-  }, []);
 
   const handleCreate = async () => {
     const id = Number(form.brawlStarsId);
@@ -101,7 +95,7 @@ export default function EventListPage() {
                 <Select value={form.modeId} onValueChange={(v) => setForm({ ...form, modeId: v ?? "" })}>
                   <SelectTrigger><SelectValue placeholder="모드 선택" /></SelectTrigger>
                   <SelectContent>
-                    {eventModes.map((m) => (
+                    {(eventModes ?? []).map((m) => (
                       <SelectItem key={m.brawlStarsId} value={String(m.brawlStarsId)}>
                         {m.brawlStarsName} ({m.brawlStarsId})
                       </SelectItem>
@@ -134,36 +128,40 @@ export default function EventListPage() {
         </Dialog>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>BrawlStars ID</TableHead>
-            <TableHead>모드</TableHead>
-            <TableHead>맵 이름</TableHead>
-            <TableHead>맵 이름 (KO)</TableHead>
-            <TableHead>맵 이름 (EN)</TableHead>
-            <TableHead>생성일</TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {events.map((e) => (
-            <TableRow key={e.brawlStarsId}>
-              <TableCell>{e.brawlStarsId}</TableCell>
-              <TableCell>{e.modeBrawlStarsName || "-"}</TableCell>
-              <TableCell>{e.mapName || "-"}</TableCell>
-              <TableCell>{e.mapNames.KOREAN || "-"}</TableCell>
-              <TableCell>{e.mapNames.ENGLISH || "-"}</TableCell>
-              <TableCell>{e.createdAt ? formatDateTime(e.createdAt) : "-"}</TableCell>
-              <TableCell>
-                <Link href={`/events/${e.brawlStarsId}/edit`}>
-                  <Button variant="outline" size="sm">편집</Button>
-                </Link>
-              </TableCell>
+      {failed && <LoadFailed onRetry={loadEvents} />}
+      {!events && !failed && <p className="text-sm text-muted-foreground">로딩 중...</p>}
+      {events && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>BrawlStars ID</TableHead>
+              <TableHead>모드</TableHead>
+              <TableHead>맵 이름</TableHead>
+              <TableHead>맵 이름 (KO)</TableHead>
+              <TableHead>맵 이름 (EN)</TableHead>
+              <TableHead>생성일</TableHead>
+              <TableHead></TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {events.map((e) => (
+              <TableRow key={e.brawlStarsId}>
+                <TableCell>{e.brawlStarsId}</TableCell>
+                <TableCell>{e.modeBrawlStarsName || "-"}</TableCell>
+                <TableCell>{e.mapName || "-"}</TableCell>
+                <TableCell>{e.mapNames.KOREAN || "-"}</TableCell>
+                <TableCell>{e.mapNames.ENGLISH || "-"}</TableCell>
+                <TableCell>{e.createdAt ? formatDateTime(e.createdAt) : "-"}</TableCell>
+                <TableCell>
+                  <Link href={`/events/${e.brawlStarsId}/edit`}>
+                    <Button variant="outline" size="sm">편집</Button>
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ImageThumbnail } from "@/components/image-thumbnail";
@@ -38,6 +38,8 @@ import type { BrawlerDetail, BuffyType, Gear, StarPower, Gadget, HyperCharge, La
 import { toast } from "sonner";
 import { ImageUploadField } from "@/components/image-upload-field";
 import { PendingImageInput } from "@/components/pending-image-input";
+import { LoadFailed } from "@/components/load-failed";
+import { useLoad } from "@/hooks/use-load";
 
 const BUFFY_TYPES: BuffyType[] = ["GADGET", "STAR_POWER", "HYPER_CHARGE"];
 const BUFFY_LABELS: Record<BuffyType, string> = {
@@ -210,45 +212,139 @@ function SubItemSection({
   );
 }
 
+// 아래 두 카드는 처음 받은 값으로 자기 입력을 든다(SubItemRow 와 같은 방식). 다른 카드에서 저장하거나
+// 이미지를 올려 다시 불러와도, 입력만 하고 저장하지 않은 이름·기어 선택이 서버 값으로 돌아가지 않는다.
+
+function BasicInfoCard({ detail, onReload }: { detail: BrawlerDetail; onReload: () => void }) {
+  const [ko, setKo] = useState(detail.names.KOREAN || "");
+  const [en, setEn] = useState(detail.names.ENGLISH || "");
+
+  const handleSaveMessages = async () => {
+    try {
+      await updateBrawlerMessages(detail.brawlStarsId, { KOREAN: ko, ENGLISH: en });
+      toast.success("이름이 저장되었습니다.");
+      onReload();
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader><CardTitle>이름 · 기본정보</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          ID {detail.brawlStarsId} · {detail.rarity} · {detail.role}
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label>이름 (KO)</Label>
+            <Input value={ko} onChange={(e) => setKo(e.target.value)} />
+          </div>
+          <div>
+            <Label>이름 (EN)</Label>
+            <Input value={en} onChange={(e) => setEn(e.target.value)} />
+          </div>
+        </div>
+        <Button onClick={handleSaveMessages}>이름 저장</Button>
+        <div>
+          <Label>메인 이미지</Label>
+          <ImageUploadField
+            currentImageUrl={detail.imageUrl}
+            onUpload={(file) => uploadBrawlerImage(detail.brawlStarsId, file)}
+            onUploaded={onReload}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function GearLinkCard({
+  detail,
+  gears,
+  gearsFailed,
+  onRetryGears,
+  onReload,
+}: {
+  detail: BrawlerDetail;
+  gears: Gear[] | null;
+  gearsFailed: boolean;
+  onRetryGears: () => void;
+  onReload: () => void;
+}) {
+  const [selectedGearIds, setSelectedGearIds] = useState<Set<number>>(
+    () => new Set(detail.linkedGearBrawlStarsIds),
+  );
+
+  const handleSave = async () => {
+    try {
+      await updateBrawlerGears(detail.brawlStarsId, Array.from(selectedGearIds));
+      toast.success("기어 연결이 저장되었습니다.");
+      onReload();
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
+    }
+  };
+
+  const toggleGear = (gearId: number) => {
+    setSelectedGearIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(gearId)) next.delete(gearId);
+      else next.add(gearId);
+      return next;
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between">
+        <CardTitle>기어</CardTitle>
+        <Button size="sm" onClick={handleSave} disabled={!gears}>기어 연결 저장</Button>
+      </CardHeader>
+      <CardContent>
+        {gearsFailed && !gears && <LoadFailed onRetry={onRetryGears} />}
+        <div className="flex flex-wrap gap-3">
+          {(gears ?? []).map((gear) => {
+            const selected = selectedGearIds.has(gear.brawlStarsId);
+            return (
+              <button
+                key={gear.brawlStarsId}
+                type="button"
+                onClick={() => toggleGear(gear.brawlStarsId)}
+                className={`flex w-20 flex-col items-center gap-1 rounded-md border p-2 ${
+                  selected ? "border-primary ring-2 ring-primary" : "border-border"
+                }`}
+              >
+                <ImageThumbnail url={gear.imageUrl} alt={gear.names.KOREAN || String(gear.brawlStarsId)} />
+                <span className="w-full truncate text-center text-xs">
+                  {gear.names.KOREAN || gear.brawlStarsId}
+                </span>
+                <span className="text-[10px] text-muted-foreground">{gear.rarity}</span>
+              </button>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function BrawlerDetailPage() {
   const params = useParams();
   const brawlStarsId = Number(params.brawlStarsId);
-  const [detail, setDetail] = useState<BrawlerDetail | null>(null);
-  const [gears, setGears] = useState<Gear[]>([]);
-  const [ko, setKo] = useState("");
-  const [en, setEn] = useState("");
-  const [selectedGearIds, setSelectedGearIds] = useState<Set<number>>(new Set());
+  const { data: detail, failed, reload: loadDetail } = useLoad(
+    useCallback(() => getBrawlerDetail(brawlStarsId), [brawlStarsId]),
+  );
+  const { data: gears, failed: gearsFailed, reload: loadGears } = useLoad(getGears);
   const [buffyFiles, setBuffyFiles] = useState<Record<BuffyType, File | null>>({
     GADGET: null,
     STAR_POWER: null,
     HYPER_CHARGE: null,
   });
 
-  const loadDetail = useCallback(() => {
-    getBrawlerDetail(brawlStarsId).then((d) => {
-      setDetail(d);
-      setKo(d.names.KOREAN || "");
-      setEn(d.names.ENGLISH || "");
-      setSelectedGearIds(new Set(d.linkedGearBrawlStarsIds));
-    });
-  }, [brawlStarsId]);
-
-  useEffect(() => {
-    loadDetail();
-    getGears().then(setGears);
-  }, [loadDetail]);
-
+  if (failed && !detail) return <LoadFailed onRetry={loadDetail} />;
   if (!detail) return <p>로딩 중...</p>;
-
-  const handleSaveMessages = async () => {
-    try {
-      await updateBrawlerMessages(brawlStarsId, { KOREAN: ko, ENGLISH: en });
-      toast.success("이름이 저장되었습니다.");
-      loadDetail();
-    } catch (e) {
-      toast.error(failureMessage(e, "저장에 실패했습니다."));
-    }
-  };
 
   const handleCreateBuffy = async (type: BuffyType) => {
     try {
@@ -261,8 +357,8 @@ export default function BrawlerDetailPage() {
     if (file) {
       try {
         await uploadBrawlerBuffyImage(brawlStarsId, type, file);
-      } catch (e) {
-        toast.error(failureMessage(e, "등록됐지만 이미지 업로드에 실패했습니다. 이미지를 다시 업로드하세요."));
+      } catch {
+        toast.error("등록됐지만 이미지 업로드에 실패했습니다. 이미지를 다시 업로드하세요.");
       }
     }
     toast.success("버피가 등록되었습니다.");
@@ -281,87 +377,21 @@ export default function BrawlerDetailPage() {
     }
   };
 
-  const handleSaveGears = async () => {
-    try {
-      await updateBrawlerGears(brawlStarsId, Array.from(selectedGearIds));
-      toast.success("기어 연결이 저장되었습니다.");
-      loadDetail();
-    } catch (e) {
-      toast.error(failureMessage(e, "저장에 실패했습니다."));
-    }
-  };
-
-  const toggleGear = (gearId: number) => {
-    setSelectedGearIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(gearId)) next.delete(gearId);
-      else next.add(gearId);
-      return next;
-    });
-  };
-
   return (
     <>
       <h2 className="mb-4 text-2xl font-bold">브롤러 상세 - {brawlStarsId}</h2>
 
       <div className="max-w-3xl space-y-6">
-        <Card>
-          <CardHeader><CardTitle>이름 · 기본정보</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              ID {detail.brawlStarsId} · {detail.rarity} · {detail.role}
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>이름 (KO)</Label>
-                <Input value={ko} onChange={(e) => setKo(e.target.value)} />
-              </div>
-              <div>
-                <Label>이름 (EN)</Label>
-                <Input value={en} onChange={(e) => setEn(e.target.value)} />
-              </div>
-            </div>
-            <Button onClick={handleSaveMessages}>이름 저장</Button>
-            <div>
-              <Label>메인 이미지</Label>
-              <ImageUploadField
-                currentImageUrl={detail.imageUrl}
-                onUpload={(file) => uploadBrawlerImage(brawlStarsId, file)}
-                onUploaded={loadDetail}
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <BasicInfoCard key={detail.brawlStarsId} detail={detail} onReload={loadDetail} />
 
-        <Card>
-          <CardHeader className="flex-row items-center justify-between">
-            <CardTitle>기어</CardTitle>
-            <Button size="sm" onClick={handleSaveGears}>기어 연결 저장</Button>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-3">
-              {gears.map((gear) => {
-                const selected = selectedGearIds.has(gear.brawlStarsId);
-                return (
-                  <button
-                    key={gear.brawlStarsId}
-                    type="button"
-                    onClick={() => toggleGear(gear.brawlStarsId)}
-                    className={`flex w-20 flex-col items-center gap-1 rounded-md border p-2 ${
-                      selected ? "border-primary ring-2 ring-primary" : "border-border"
-                    }`}
-                  >
-                    <ImageThumbnail url={gear.imageUrl} alt={gear.names.KOREAN || String(gear.brawlStarsId)} />
-                    <span className="w-full truncate text-center text-xs">
-                      {gear.names.KOREAN || gear.brawlStarsId}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">{gear.rarity}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+        <GearLinkCard
+          key={detail.brawlStarsId}
+          detail={detail}
+          gears={gears}
+          gearsFailed={gearsFailed}
+          onRetryGears={loadGears}
+          onReload={loadDetail}
+        />
 
         <SubItemSection
           title="가젯"

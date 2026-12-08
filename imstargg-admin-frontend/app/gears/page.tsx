@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,12 +29,14 @@ import {
 import { getGears, createGear, uploadGearImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import { GEAR_RARITIES, type Gear, type GearRarity } from "@/lib/types";
+import { GEAR_RARITIES, type GearRarity } from "@/lib/types";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 import Link from "next/link";
 import { toast } from "sonner";
 
 export default function GearListPage() {
-  const [gears, setGears] = useState<Gear[]>([]);
+  const { data: gears, failed, reload: loadGears } = useLoad(getGears);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<{
     brawlStarsId: string;
@@ -44,12 +46,6 @@ export default function GearListPage() {
   }>({ brawlStarsId: "", rarity: "", ko: "", en: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  const loadGears = () => getGears().then(setGears);
-
-  useEffect(() => {
-    loadGears();
-  }, []);
 
   const resetForm = () => {
     setForm({ brawlStarsId: "", rarity: "", ko: "", en: "" });
@@ -140,34 +136,38 @@ export default function GearListPage() {
         </Dialog>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>BrawlStars ID</TableHead>
-            <TableHead>이름 (KO)</TableHead>
-            <TableHead>이름 (EN)</TableHead>
-            <TableHead>Rarity</TableHead>
-            <TableHead>이미지</TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {gears.map((g) => (
-            <TableRow key={g.brawlStarsId}>
-              <TableCell>{g.brawlStarsId}</TableCell>
-              <TableCell>{g.names.KOREAN || "-"}</TableCell>
-              <TableCell>{g.names.ENGLISH || "-"}</TableCell>
-              <TableCell>{g.rarity}</TableCell>
-              <TableCell><ImageThumbnail url={g.imageUrl} alt={g.names.KOREAN || String(g.brawlStarsId)} /></TableCell>
-              <TableCell>
-                <Link href={`/gears/${g.brawlStarsId}/edit`}>
-                  <Button variant="outline" size="sm">편집</Button>
-                </Link>
-              </TableCell>
+      {failed && <LoadFailed onRetry={loadGears} />}
+      {!gears && !failed && <p className="text-sm text-muted-foreground">로딩 중...</p>}
+      {gears && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>BrawlStars ID</TableHead>
+              <TableHead>이름 (KO)</TableHead>
+              <TableHead>이름 (EN)</TableHead>
+              <TableHead>Rarity</TableHead>
+              <TableHead>이미지</TableHead>
+              <TableHead></TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {gears.map((g) => (
+              <TableRow key={g.brawlStarsId}>
+                <TableCell>{g.brawlStarsId}</TableCell>
+                <TableCell>{g.names.KOREAN || "-"}</TableCell>
+                <TableCell>{g.names.ENGLISH || "-"}</TableCell>
+                <TableCell>{g.rarity}</TableCell>
+                <TableCell><ImageThumbnail url={g.imageUrl} alt={g.names.KOREAN || String(g.brawlStarsId)} /></TableCell>
+                <TableCell>
+                  <Link href={`/gears/${g.brawlStarsId}/edit`}>
+                    <Button variant="outline" size="sm">편집</Button>
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
     </>
   );
 }

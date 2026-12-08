@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,9 @@ import {
 } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import { BRAWLER_RARITIES, BRAWLER_ROLES, type BrawlerRarity, type BrawlerRole, type Gear } from "@/lib/types";
+import { BRAWLER_RARITIES, BRAWLER_ROLES, type BrawlerRarity, type BrawlerRole } from "@/lib/types";
+import { LoadFailed } from "@/components/load-failed";
+import { useLoad } from "@/hooks/use-load";
 import { toast } from "sonner";
 
 type PendingSubItem = {
@@ -116,7 +118,7 @@ function PendingSubItemsCard({
 
 export default function BrawlerCreatePage() {
   const router = useRouter();
-  const [gears, setGears] = useState<Gear[]>([]);
+  const { data: gears, failed: gearsFailed, reload: loadGears } = useLoad(getGears);
   const [form, setForm] = useState<{
     brawlStarsId: string;
     rarity: BrawlerRarity | "";
@@ -130,10 +132,6 @@ export default function BrawlerCreatePage() {
   const [starPowers, setStarPowers] = useState<PendingSubItem[]>([]);
   const [hyperCharges, setHyperCharges] = useState<PendingSubItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    getGears().then(setGears);
-  }, []);
 
   const toggleGear = (id: number) => {
     setSelectedGearIds((prev) =>
@@ -257,8 +255,9 @@ export default function BrawlerCreatePage() {
         <Card>
           <CardHeader><CardTitle>기어 (선택 · 클릭하여 토글)</CardTitle></CardHeader>
           <CardContent>
+            {gearsFailed && !gears && <LoadFailed onRetry={loadGears} />}
             <div className="flex flex-wrap gap-3">
-              {gears.map((g) => {
+              {(gears ?? []).map((g) => {
                 const selected = selectedGearIds.includes(g.brawlStarsId);
                 return (
                   <button

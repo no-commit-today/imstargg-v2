@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Table,
@@ -12,28 +11,11 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { getApiSpecs } from "@/lib/api/brawlstars/api-spec";
-import type { ApiSpecListItem } from "@/lib/types";
-import { toast } from "sonner";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 
 export default function ApiSpecListPage() {
-  const [specs, setSpecs] = useState<ApiSpecListItem[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setSpecs(await getApiSpecs());
-    } catch {
-      toast.error("목록을 불러오지 못했습니다");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입 시 목록을 불러온다
-    load();
-  }, [load]);
+  const { data: specs, failed, reload } = useLoad(getApiSpecs);
 
   return (
     <>
@@ -46,13 +28,14 @@ export default function ApiSpecListPage() {
         저장됩니다.
       </p>
 
-      {loading && <p className="text-sm text-neutral-500">로딩 중...</p>}
+      {failed && <LoadFailed onRetry={reload} />}
+      {!specs && !failed && <p className="text-sm text-neutral-500">로딩 중...</p>}
 
-      {!loading && specs.length === 0 && (
+      {specs && specs.length === 0 && (
         <p className="text-sm text-neutral-500">데이터가 없습니다.</p>
       )}
 
-      {specs.length > 0 && (
+      {specs && specs.length > 0 && (
         <Table>
           <TableHeader>
             <TableRow>
