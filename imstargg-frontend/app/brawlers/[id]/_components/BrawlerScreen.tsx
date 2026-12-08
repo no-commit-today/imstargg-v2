@@ -21,7 +21,7 @@ import {
 } from "@/ds/components";
 import { brawlerQueries } from "@/domains/brawler/queries";
 import { formatPatchLabel } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statisticsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import {
   DEFAULT_TROPHY_RANGE,
   STATS_TIER_RANGES,
@@ -106,8 +106,8 @@ export function BrawlerScreen({
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const eventId = parseEventChoice(events, filter.eventId);
   const patchDate = filter.patchDate;
-  const statsFilter: StatsFilter | null = patchDate === null ? null : { tier: filter.tierRange, patchDate };
-  const isDefault = statsFilter !== null && isDefaultStatsFilter(statsFilter, patches);
+  const statsFilter = toStatsFilter(filter);
+  const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const trophy = filter.trophyRange ?? DEFAULT_TROPHY_RANGE;
 
   // 서버가 받은 정보 문서를 정보 창 쿼리에 넣어 둔다(같은 키 · 같은 모양): 처음 열 때 다시 받지 않는다.
@@ -115,9 +115,8 @@ export function BrawlerScreen({
 
   // 머리 지표는 표가 아니라 앞 조건 값을 두지 않는다(keepPreviousData 없음): 받는 동안 덩어리(aria-busy).
   const head = useQuery({
-    ...statisticsQueries.brawlerResult(eventId, statsFilter ?? { tier: filter.tierRange, patchDate: "" }),
+    ...statisticsQueries.brawlerResult(eventId, statsFilter),
     ...serverSnapshot(isDefault && eventId === null ? stats : null, renderedAt),
-    enabled: statsFilter !== null,
   });
   const metrics = useMemo(() => (head.data ? heroMetrics(head.data, brawler.id) : undefined), [head.data, brawler.id]);
 

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerResultStatistics } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statisticsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
@@ -26,7 +26,7 @@ interface ShownPair {
   overall: BrawlerResultStatistics;
 }
 
-const sameFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
+const sameFilter = (a: StatsFilter, b: StatsFilter | null) => a.tierRange === b?.tierRange && a.patchDate === b.patchDate;
 
 export interface ResultStatsProps {
   eventId: number;
@@ -49,25 +49,23 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   const tierRef = useRef<HTMLButtonElement>(null);
 
   const patchDate = filter.patchDate;
-  const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
-  const isDefault = patchDate !== null && isDefaultStatsFilter(statsFilter, patches);
+  const statsFilter = toStatsFilter(filter);
+  const isDefault = isDefaultStatsFilter(statsFilter, patches);
   // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건의 앞 값은 쿼리가 아니라 아래 짝(shown)이 지킨다.
   const eventQuery = useQuery({
     ...statisticsQueries.brawlerResult(eventId, statsFilter),
     ...serverSnapshot(isDefault ? event : null, renderedAt),
-    enabled: patchDate !== null,
   });
   const overallQuery = useQuery({
     ...statisticsQueries.brawlerResult(null, statsFilter),
     ...serverSnapshot(isDefault ? overall : null, renderedAt),
-    enabled: patchDate !== null,
   });
 
   const [shown, setShown] = useState<ShownPair | null>(() =>
-    isDefault && event && overall ? { filter: statsFilter, event, overall } : null,
+    statsFilter && isDefault && event && overall ? { filter: statsFilter, event, overall } : null,
   );
   // 지금 조건의 두 값이 모두 왔을 때만 보이는 짝을 바꾼다(앞 렌더의 값을 기억하는 상태 조정, 렌더 중 한 번).
-  if (eventQuery.data && overallQuery.data && (shown?.event !== eventQuery.data || shown?.overall !== overallQuery.data)) {
+  if (statsFilter && eventQuery.data && overallQuery.data && (shown?.event !== eventQuery.data || shown?.overall !== overallQuery.data)) {
     setShown({ filter: statsFilter, event: eventQuery.data, overall: overallQuery.data });
   }
   const busy = shown !== null && !sameFilter(shown.filter, statsFilter);

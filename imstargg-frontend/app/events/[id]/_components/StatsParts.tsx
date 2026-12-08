@@ -4,7 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ds/components";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
-import type { StatsFilter, StatsFilterChange } from "@/features/stats-filter/useStatsFilter";
+import type { StatsFilterChange, StatsFilterState } from "@/features/stats-filter/useStatsFilter";
 import { formatRelativeTime } from "@/lib/time";
 import { useNow } from "@/web/useNow";
 
@@ -51,7 +51,7 @@ export function StatsFilterRow({
   renderedAt,
   tierRef,
 }: {
-  filter: StatsFilter;
+  filter: StatsFilterState;
   onChange: (change: StatsFilterChange) => void;
   patches: StatsPatch[];
   meta: StatsMeta | null;

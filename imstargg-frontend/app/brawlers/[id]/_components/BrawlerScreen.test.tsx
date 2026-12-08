@@ -376,6 +376,7 @@ describe("BrawlerScreen", () => {
     expect(screen.queryByRole("table", { name: "상대하기 어려운 브롤러" })).toBeNull();
     expect(screen.getByRole("region", { name: "빌드" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "콜트 랭킹" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
   });
 
   it("빌드: 가젯 → 스타파워 → 하이퍼차지 → 기어 → 버피, 트로피 구간을 바꾸면 보유율만 다시 받는다", async () => {

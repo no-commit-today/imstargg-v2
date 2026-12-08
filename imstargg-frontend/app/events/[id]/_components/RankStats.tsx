@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerRankStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statisticsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { AdUnit } from "@/web/ads/AdUnit";
@@ -37,14 +37,13 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
   const tierRef = useRef<HTMLButtonElement>(null);
 
   const patchDate = filter.patchDate;
-  const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
-  const isDefault = patchDate !== null && isDefaultStatsFilter(statsFilter, patches);
+  const statsFilter = toStatsFilter(filter);
+  const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const query = useQuery({
     ...statisticsQueries.brawlerRank(eventId, statsFilter),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
     ...serverSnapshot(isDefault ? rank : null, renderedAt),
     placeholderData: keepPreviousData,
-    enabled: patchDate !== null,
   });
   const data = query.data;
   const busy = query.isPlaceholderData;

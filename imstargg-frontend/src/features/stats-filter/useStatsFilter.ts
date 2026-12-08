@@ -20,7 +20,8 @@ export type StatsFilterDefaults = {
   trophyRange?: BrawlerTrophyRange;
 };
 
-export type StatsFilter = {
+/** 주소에서 읽은 화면 필터 상태. 요청 조건(`domains/statistics` 의 StatsFilter)은 `toStatsFilter` 로 만든다. */
+export type StatsFilterState = {
   tierRange: StatsTierRange;
   /** 패치 목록이 비어 있으면 null. */
   patchDate: string | null;
@@ -60,7 +61,7 @@ export function useStatsFilter(
   keys: StatsFilterKeys,
   defaults: StatsFilterDefaults,
   patches: StatsPatch[],
-): { filter: StatsFilter; setFilter: (change: StatsFilterChange) => void } {
+): { filter: StatsFilterState; setFilter: (change: StatsFilterChange) => void } {
   const tierDefault = defaults.tierRange ?? DEFAULT_TIER_RANGE;
   const trophyDefault = defaults.trophyRange ?? DEFAULT_TROPHY_RANGE;
   const patchDefault = patches[0]?.patchDate ?? "";
@@ -76,8 +77,8 @@ export function useStatsFilter(
 
   const [values, set] = useShallowSearchParams(shallowDefaults);
 
-  const filter = useMemo<StatsFilter>(() => {
-    const result: StatsFilter = {
+  const filter = useMemo<StatsFilterState>(() => {
+    const result: StatsFilterState = {
       tierRange: keys.tier ? parseOr(values.tier, parseTierRange, DEFAULT_TIER_RANGE, tierDefault) : tierDefault,
       patchDate: resolvePatchDate(patches, keys.patch ? values.patch : null),
     };

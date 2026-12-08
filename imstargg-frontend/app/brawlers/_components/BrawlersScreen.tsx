@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, Filters, SearchField, Select, Skeleton, StateView, type TableSort } from "@/ds/components";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statisticsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
@@ -76,14 +76,13 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const [sort, setSort] = useState<TableSort<BrawlerSortKey>>(DEFAULT_BRAWLER_SORT);
 
   const patchDate = filter.patchDate;
-  const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
-  const isDefault = patchDate !== null && isDefaultStatsFilter(statsFilter, patches);
+  const statsFilter = toStatsFilter(filter);
+  const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const query = useQuery({
     ...statisticsQueries.brawlerResult(null, statsFilter),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
     ...serverSnapshot(isDefault ? stats : null, renderedAt),
     placeholderData: keepPreviousData,
-    enabled: patchDate !== null,
   });
   const data = query.data;
   const busy = query.isPlaceholderData;
@@ -96,7 +95,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
 
   const name = list.q.trim();
   // 패치가 없거나, 기본 조건인데 등급 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
-  const preparing = patchDate === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
+  const preparing = statsFilter === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
   const meta = !preparing && data && lastBattleAt ? { battles: formatNumber(data.totalBattleCount), lastBattleAt } : null;
 

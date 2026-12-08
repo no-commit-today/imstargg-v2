@@ -28,7 +28,7 @@ function clientFetchers(qc: QueryClient): SearchFetchers {
       const patches = await qc.fetchQuery(statisticsQueries.patches());
       if (patches.length === 0) return [];
       const stats = await qc.fetchQuery(
-        statisticsQueries.brawlerResult(null, { tier: STATS_TIER, patchDate: patches[0].patchDate }),
+        statisticsQueries.brawlerResult(null, { tierRange: STATS_TIER, patchDate: patches[0].patchDate }),
       );
       return stats.items;
     },

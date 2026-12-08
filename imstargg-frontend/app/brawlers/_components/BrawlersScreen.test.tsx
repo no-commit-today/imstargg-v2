@@ -400,13 +400,17 @@ describe("BrawlersScreen", () => {
     expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveFocus();
   });
 
-  it("패치가 없으면 '통계를 준비하고 있어요' 만 두고 표 · 메타 줄이 없다", () => {
-    useStatsApi({});
+  it("패치가 없으면 '통계를 준비하고 있어요' 만 두고 표 · 메타 줄 · [다시 시도]가 없고, 통계를 부르지 않는다", async () => {
+    const calls = useStatsApi({});
     renderScreen({ patches: [] });
     expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.queryByText(/최근 업데이트/)).toBeNull();
     expect(screen.queryByRole("combobox", { name: /패치/ })).toBeNull();
+    // 꺼진 쿼리(skipToken)는 refetch 를 듣지 않는다: 그 상태에서 다시 시도 버튼을 그리지 않는다.
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toHaveLength(0);
   });
 
   it("기본 조건인데 등급 있는 브롤러가 없으면(새 패치 첫날) '통계를 준비하고 있어요' 만 둔다", () => {

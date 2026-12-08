@@ -46,7 +46,7 @@ function renderTable(control: string) {
         sort={DEFAULT_BRAWLER_SORT}
         onSort={() => {}}
         busy={false}
-        statsFilter={{ tier: "TROPHY_1000_PLUS", patchDate: "2026-11-11" }}
+        statsFilter={{ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" }}
       />
     </RouterContext.Provider>,
   );

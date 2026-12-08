@@ -11,7 +11,7 @@ import {
   parseTrophyRange,
 } from "@/domains/statistics/ranges";
 import { formatPatchLabel, type StatsPatch } from "@/domains/statistics/patch";
-import type { StatsFilter, StatsFilterChange } from "./useStatsFilter";
+import type { StatsFilterChange, StatsFilterState } from "./useStatsFilter";
 
 const TIER_OPTIONS: SelectOption[] = STATS_TIER_RANGES.map((v) => ({ value: v, label: TIER_RANGE_LABELS[v] }));
 /** 쪽 필터의 '트로피 1,000+' 와 갈리도록 값 글자에 기준을 붙인다(FilterBar README). */
@@ -21,7 +21,7 @@ const TROPHY_OPTIONS: SelectOption[] = BRAWLER_TROPHY_RANGES.map((v) => ({
 }));
 
 export type StatsFilterBarProps = {
-  filter: StatsFilter;
+  filter: StatsFilterState;
   onChange: (change: StatsFilterChange) => void;
   patches: StatsPatch[];
   /** 브롤러 트로피 구간 셀렉트(옵션, 패치 뒤). `filter.trophyRange` 가 있어야 한다. */
