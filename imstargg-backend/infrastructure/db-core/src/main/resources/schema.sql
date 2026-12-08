@@ -738,7 +738,7 @@ create table if not exists hyper_charge
     updated_at            timestamptz  not null default now(),
     deleted_at            timestamptz  null
 );
-create unique index if not exists uk_hypercharge__brawlstarsid on hyper_charge (brawlstars_id);
+create unique index if not exists uk_hyper_charge__brawlstarsid on hyper_charge (brawlstars_id);
 
 -- star_power table
 create table if not exists star_power
@@ -750,7 +750,7 @@ create table if not exists star_power
     updated_at            timestamptz  not null default now(),
     deleted_at            timestamptz  null
 );
-create unique index if not exists uk_starpower__brawlstarsid on star_power (brawlstars_id);
+create unique index if not exists uk_star_power__brawlstarsid on star_power (brawlstars_id);
 
 -- buffy table
 create table if not exists buffy

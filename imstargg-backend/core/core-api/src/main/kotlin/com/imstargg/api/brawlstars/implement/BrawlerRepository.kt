@@ -92,7 +92,7 @@ class BrawlerRepository(
                 .groupBy { it.brawlStarsId }
         val starPowerNames =
             messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.STARPOWER_NAME, starPowerIds)
+                .findAllByTypeAndBrawlStarsIdIn(MessageType.STAR_POWER_NAME, starPowerIds)
                 .groupBy { it.brawlStarsId }
         val gearNames =
             messageJpaRepository
@@ -100,7 +100,7 @@ class BrawlerRepository(
                 .groupBy { it.brawlStarsId }
         val hyperChargeNames =
             messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPERCHARGE_NAME, hyperChargeIds)
+                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPER_CHARGE_NAME, hyperChargeIds)
                 .groupBy { it.brawlStarsId }
 
         val imagesByKey =
@@ -187,7 +187,7 @@ class BrawlerRepository(
         StarPower(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
-            imageUrl = images[BrawlStarsImageType.STARPOWER to entity.brawlStarsId]?.toImageUrl(),
+            imageUrl = images[BrawlStarsImageType.STAR_POWER to entity.brawlStarsId]?.toImageUrl(),
             buffyStateImageUrl = images[BrawlStarsImageType.STAR_POWER_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
@@ -199,7 +199,7 @@ class BrawlerRepository(
         HyperCharge(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
-            imageUrl = images[BrawlStarsImageType.HYPERCHARGE to entity.brawlStarsId]?.toImageUrl(),
+            imageUrl = images[BrawlStarsImageType.HYPER_CHARGE to entity.brawlStarsId]?.toImageUrl(),
             buffyStateImageUrl = images[BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
@@ -216,8 +216,8 @@ class BrawlerRepository(
             listOf(
                 BrawlStarsImageType.GADGET,
                 BrawlStarsImageType.GEAR,
-                BrawlStarsImageType.STARPOWER,
-                BrawlStarsImageType.HYPERCHARGE,
+                BrawlStarsImageType.STAR_POWER,
+                BrawlStarsImageType.HYPER_CHARGE,
                 BrawlStarsImageType.BUFFY_GADGET,
                 BrawlStarsImageType.BUFFY_STAR_POWER,
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE,

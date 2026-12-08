@@ -74,7 +74,7 @@ class BrawlerServiceTest
             assertThat(starPowerJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(16000000L)).hasSize(1)
             val names =
                 messageJpaRepository
-                    .findAllByTypeAndBrawlStarsIdIn(MessageType.STARPOWER_NAME, listOf(23000100L))
+                    .findAllByTypeAndBrawlStarsIdIn(MessageType.STAR_POWER_NAME, listOf(23000100L))
                     .associate { it.lang to it.content }
             assertThat(names)
                 .containsExactlyInAnyOrderEntriesOf(
@@ -106,7 +106,7 @@ class BrawlerServiceTest
             assertThat(gadgetNames).containsExactlyInAnyOrderEntriesOf(mapOf(Language.KOREAN to "빠른 장전"))
             val hyperChargeNames =
                 messageJpaRepository
-                    .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPERCHARGE_NAME, listOf(23000300L))
+                    .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPER_CHARGE_NAME, listOf(23000300L))
                     .associate { it.lang to it.content }
             assertThat(hyperChargeNames).containsExactlyInAnyOrderEntriesOf(mapOf(Language.ENGLISH to "Supercharged"))
         }
@@ -119,7 +119,7 @@ class BrawlerServiceTest
             // then
             assertThat(starPowerJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(16000000L)).hasSize(1)
             assertThat(
-                messageJpaRepository.findAllByTypeAndBrawlStarsIdIn(MessageType.STARPOWER_NAME, listOf(23000400L)),
+                messageJpaRepository.findAllByTypeAndBrawlStarsIdIn(MessageType.STAR_POWER_NAME, listOf(23000400L)),
             ).isEmpty()
         }
 

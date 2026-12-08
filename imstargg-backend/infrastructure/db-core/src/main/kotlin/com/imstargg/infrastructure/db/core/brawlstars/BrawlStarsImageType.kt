@@ -14,10 +14,10 @@ enum class BrawlStarsImageType {
      */
     BRAWLER_PRESTIGE_ICON,
 
-    STARPOWER,
+    STAR_POWER,
     GADGET,
     GEAR,
-    HYPERCHARGE,
+    HYPER_CHARGE,
     BATTLE_EVENT_MODE_ICON,
     BATTLE_EVENT_MAP,
     BUFFY_GADGET,

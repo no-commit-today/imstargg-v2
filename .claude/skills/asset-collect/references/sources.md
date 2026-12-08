@@ -245,8 +245,8 @@
 |---|---|---|---|
 | `brawler` | `brawler/portrait/{id}` | `BRAWLER_PORTRAIT` | `BRAWLER_NAME` |
 | `gadget` | `gadget/{id}` | `GADGET` | `GADGET_NAME` |
-| `starPower` | `starpower/{id}` | `STARPOWER` | `STARPOWER_NAME` |
-| `hyperCharge` | `hypercharge/{id}` | `HYPERCHARGE` | `HYPERCHARGE_NAME` |
+| `starPower` | `starpower/{id}` | `STAR_POWER` | `STAR_POWER_NAME` |
+| `hyperCharge` | `hypercharge/{id}` | `HYPER_CHARGE` | `HYPER_CHARGE_NAME` |
 | `gear` | `gear/{id}` | `GEAR` | `GEAR_NAME` |
 | `eventMode` | `event/mode/icon/{modeId}` | `BATTLE_EVENT_MODE_ICON` | `BATTLE_EVENT_MODE_NAME` |
 | `event` | 이미지 없음 | 없음 | `BATTLE_EVENT_NAME` |

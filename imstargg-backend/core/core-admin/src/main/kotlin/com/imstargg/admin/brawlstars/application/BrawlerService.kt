@@ -88,7 +88,7 @@ class BrawlerService(
                 .groupBy { it.brawlStarsId }
         val starPowerNameMessages =
             messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.STARPOWER_NAME, starPowers.map { it.brawlStarsId })
+                .findAllByTypeAndBrawlStarsIdIn(MessageType.STAR_POWER_NAME, starPowers.map { it.brawlStarsId })
                 .groupBy { it.brawlStarsId }
         val gadgetNameMessages =
             messageJpaRepository
@@ -96,14 +96,14 @@ class BrawlerService(
                 .groupBy { it.brawlStarsId }
         val hyperChargeNameMessages =
             messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPERCHARGE_NAME, hyperCharges.map { it.brawlStarsId })
+                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPER_CHARGE_NAME, hyperCharges.map { it.brawlStarsId })
                 .groupBy { it.brawlStarsId }
         val relevantTypes =
             listOf(
                 BrawlStarsImageType.BRAWLER_PORTRAIT,
-                BrawlStarsImageType.STARPOWER,
+                BrawlStarsImageType.STAR_POWER,
                 BrawlStarsImageType.GADGET,
-                BrawlStarsImageType.HYPERCHARGE,
+                BrawlStarsImageType.HYPER_CHARGE,
                 BrawlStarsImageType.BUFFY_GADGET,
                 BrawlStarsImageType.BUFFY_STAR_POWER,
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE,
@@ -136,7 +136,7 @@ class BrawlerService(
                     BrawlerDetail.StarPower(
                         brawlStarsId = sp.brawlStarsId,
                         names = toMessages(starPowerNameMessages[sp.brawlStarsId]),
-                        imageUrl = imagesByKey[BrawlStarsImageType.STARPOWER to sp.brawlStarsId]?.toImageUrl(),
+                        imageUrl = imagesByKey[BrawlStarsImageType.STAR_POWER to sp.brawlStarsId]?.toImageUrl(),
                     )
                 },
             gadgets =
@@ -152,7 +152,7 @@ class BrawlerService(
                     BrawlerDetail.HyperCharge(
                         brawlStarsId = hc.brawlStarsId,
                         names = toMessages(hyperChargeNameMessages[hc.brawlStarsId]),
-                        imageUrl = imagesByKey[BrawlStarsImageType.HYPERCHARGE to hc.brawlStarsId]?.toImageUrl(),
+                        imageUrl = imagesByKey[BrawlStarsImageType.HYPER_CHARGE to hc.brawlStarsId]?.toImageUrl(),
                     )
                 },
             linkedGearBrawlStarsIds = brawlerGears.map { it.gearBrawlStarsId }.toSet(),
@@ -181,7 +181,7 @@ class BrawlerService(
         messages: Map<Language, String>,
     ) {
         starPowerJpaRepository.save(StarPowerEntity(brawlStarsId, brawlerBrawlStarsId))
-        doUpdateMessages(MessageType.STARPOWER_NAME, brawlStarsId, messages)
+        doUpdateMessages(MessageType.STAR_POWER_NAME, brawlStarsId, messages)
     }
 
     @Transactional
@@ -201,7 +201,7 @@ class BrawlerService(
         messages: Map<Language, String>,
     ) {
         hyperChargeJpaRepository.save(HyperChargeEntity(brawlStarsId, brawlerBrawlStarsId))
-        doUpdateMessages(MessageType.HYPERCHARGE_NAME, brawlStarsId, messages)
+        doUpdateMessages(MessageType.HYPER_CHARGE_NAME, brawlStarsId, messages)
     }
 
     @Transactional
@@ -217,7 +217,7 @@ class BrawlerService(
         brawlStarsId: Long,
         messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.STARPOWER_NAME, brawlStarsId, messages)
+        doUpdateMessages(MessageType.STAR_POWER_NAME, brawlStarsId, messages)
     }
 
     @Transactional
@@ -233,7 +233,7 @@ class BrawlerService(
         brawlStarsId: Long,
         messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.HYPERCHARGE_NAME, brawlStarsId, messages)
+        doUpdateMessages(MessageType.HYPER_CHARGE_NAME, brawlStarsId, messages)
     }
 
     @Transactional
@@ -286,7 +286,7 @@ class BrawlerService(
         brawlStarsId: Long,
         upload: ImageUpload,
     ) {
-        doUploadImage(BrawlStarsImageType.STARPOWER, brawlStarsId, upload)
+        doUploadImage(BrawlStarsImageType.STAR_POWER, brawlStarsId, upload)
     }
 
     @Transactional
@@ -302,7 +302,7 @@ class BrawlerService(
         brawlStarsId: Long,
         upload: ImageUpload,
     ) {
-        doUploadImage(BrawlStarsImageType.HYPERCHARGE, brawlStarsId, upload)
+        doUploadImage(BrawlStarsImageType.HYPER_CHARGE, brawlStarsId, upload)
     }
 
     /**

@@ -13,7 +13,7 @@ import jakarta.persistence.Table
 @Table(
     name = "star_power",
     indexes = [
-        Index(name = "uk_starpower__brawlstarsid", columnList = "brawlstars_id", unique = true),
+        Index(name = "uk_star_power__brawlstarsid", columnList = "brawlstars_id", unique = true),
     ],
 )
 class StarPowerEntity(
