@@ -21,11 +21,39 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     },
   });
   if (!res.ok) {
-    throw new Error(`API error: ${res.status} ${res.statusText}`);
+    throw new ApiError(res.status, await readProblemDetail(res));
   }
   const text = await res.text();
   if (!text) return undefined as T;
   return JSON.parse(text);
+}
+
+/** core-admin 이 problem details 의 `detail` 로 보낸 실패 이유를 담는다. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly detail: string | null,
+  ) {
+    super(detail ?? `API error: ${status}`);
+    this.name = "ApiError";
+  }
+}
+
+async function readProblemDetail(res: Response): Promise<string | null> {
+  try {
+    const body: unknown = JSON.parse(await res.text());
+    if (typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string") {
+      return body.detail;
+    }
+  } catch {
+    // 본문이 비었거나 JSON 이 아니면 이유 없이 상태 코드만 남긴다
+  }
+  return null;
+}
+
+/** 화면 문구 뒤에 서버가 알려 준 실패 이유를 붙인다. */
+export function failureMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError && error.detail ? `${fallback} ${error.detail}` : fallback;
 }
 
 // Dashboard

@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getMaintenances, registerMaintenance, deleteMaintenance } from "@/lib/api";
+import { getMaintenances, registerMaintenance, deleteMaintenance, failureMessage } from "@/lib/api";
 import type { Maintenance } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -49,8 +49,8 @@ export default function MaintenancePage() {
       setOpen(false);
       setForm({ startTime: "", endTime: "" });
       loadMaintenances();
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
     }
   };
 
@@ -61,8 +61,8 @@ export default function MaintenancePage() {
       toast.success("점검이 삭제되었습니다.");
       setDeleteTarget(null);
       loadMaintenances();
-    } catch {
-      toast.error("삭제에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "삭제에 실패했습니다."));
     }
   };
 

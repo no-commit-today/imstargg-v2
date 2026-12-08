@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
+import { failureMessage } from "@/lib/api";
 import { updateFeedbackCheck } from "@/lib/api/operation/feedback";
 
 interface Props {
@@ -20,9 +21,9 @@ export function FeedbackCheckToggle({ id, initialChecked }: Props) {
     setChecked(next); // optimistic
     try {
       await updateFeedbackCheck(id, next);
-    } catch {
+    } catch (e) {
       setChecked(prev);
-      toast.error("체크 상태 변경에 실패했습니다");
+      toast.error(failureMessage(e, "체크 상태 변경에 실패했습니다."));
     } finally {
       setBusy(false);
     }

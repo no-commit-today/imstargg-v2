@@ -21,6 +21,7 @@ import { deletePatch, getPatches } from "@/lib/api/brawlstars/patch";
 import type { BrawlStarsPatch, BrawlStarsPatchList } from "@/lib/types";
 import { PatchFormDialog } from "./_components/PatchFormDialog";
 import { toast } from "sonner";
+import { failureMessage } from "@/lib/api";
 
 export default function PatchesPage() {
   const [data, setData] = useState<BrawlStarsPatchList | null>(null);
@@ -52,8 +53,8 @@ export default function PatchesPage() {
       toast.success("패치일이 삭제되었습니다.");
       setDeleteTarget(null);
       load();
-    } catch {
-      toast.error("삭제에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "삭제에 실패했습니다."));
     } finally {
       setDeletingId(null);
     }

@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getEvents, getEventModes, createEvent } from "@/lib/api";
+import { getEvents, getEventModes, createEvent, failureMessage } from "@/lib/api";
 import type { BattleEvent, BattleEventMode } from "@/lib/types";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -65,8 +65,8 @@ export default function EventListPage() {
         mapName: form.mapName || undefined,
         mapNames: { KOREAN: form.ko, ENGLISH: form.en },
       });
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       setSubmitting(false);
       return;
     }

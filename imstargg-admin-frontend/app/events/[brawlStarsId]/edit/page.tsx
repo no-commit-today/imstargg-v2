@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getEvents, updateEventMessages } from "@/lib/api";
+import { getEvents, updateEventMessages, failureMessage } from "@/lib/api";
 import type { BattleEvent } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -37,8 +37,8 @@ export default function EventEditPage() {
       await updateEventMessages(brawlStarsId, { KOREAN: ko, ENGLISH: en });
       toast.success("맵 이름이 저장되었습니다.");
       loadEvent();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 

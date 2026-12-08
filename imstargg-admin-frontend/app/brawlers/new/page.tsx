@@ -23,6 +23,7 @@ import {
   uploadStarPowerImage,
   createHyperCharge,
   uploadHyperChargeImage,
+  failureMessage,
 } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
@@ -179,8 +180,8 @@ export default function BrawlerCreatePage() {
         names: { KOREAN: form.ko, ENGLISH: form.en },
         gearBrawlStarsIds: selectedGearIds,
       });
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       setSubmitting(false);
       return;
     }

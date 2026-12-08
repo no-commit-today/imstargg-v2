@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { failureMessage } from "@/lib/api";
 
 interface ImageUploadFieldProps {
   currentImageUrl: string | null | undefined;
@@ -52,8 +53,8 @@ export function ImageUploadField({
       toast.success(successMessage);
       resetPending();
       onUploaded?.();
-    } catch {
-      toast.error("업로드에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "업로드에 실패했습니다."));
     } finally {
       setUploading(false);
     }

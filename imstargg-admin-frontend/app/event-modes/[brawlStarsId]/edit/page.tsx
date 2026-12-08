@@ -18,6 +18,7 @@ import {
   updateEventModeMessages,
   updateEventModeCollectionType,
   uploadEventModeImage,
+  failureMessage,
 } from "@/lib/api";
 import {
   COLLECTION_EVENT_MODE_TYPE_LABELS,
@@ -64,8 +65,8 @@ export default function EventModeEditPage() {
       await updateEventModeMessages(brawlStarsId, { KOREAN: ko, ENGLISH: en });
       toast.success("이름이 저장되었습니다.");
       loadEventMode();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 
@@ -79,8 +80,8 @@ export default function EventModeEditPage() {
         "통계 수집 유형이 저장되었습니다. 수집 서버에는 최대 5분 뒤 반영되고, 켠 모드의 통계는 다음 날 배치 뒤부터 보입니다.",
       );
       loadEventMode();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 

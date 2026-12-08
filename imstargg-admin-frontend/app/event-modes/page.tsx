@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getEventModes, createEventMode, uploadEventModeImage } from "@/lib/api";
+import { getEventModes, createEventMode, uploadEventModeImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
 import { COLLECTION_EVENT_MODE_TYPE_LABELS, type BattleEventMode } from "@/lib/types";
@@ -72,16 +72,16 @@ export default function EventModeListPage() {
         brawlStarsName: form.brawlStarsName,
         names: { KOREAN: form.ko, ENGLISH: form.en },
       });
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       setSubmitting(false);
       return;
     }
     if (imageFile) {
       try {
         await uploadEventModeImage(id, imageFile);
-      } catch {
-        toast.error("등록은 됐지만 아이콘 업로드에 실패했습니다. 편집에서 다시 업로드하세요.");
+      } catch (e) {
+        toast.error(failureMessage(e, "등록은 됐지만 아이콘 업로드에 실패했습니다. 편집에서 다시 업로드하세요."));
       }
     }
     toast.success("이벤트 모드가 등록되었습니다.");

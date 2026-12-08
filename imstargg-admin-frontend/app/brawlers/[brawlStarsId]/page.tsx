@@ -32,6 +32,7 @@ import {
   createHyperCharge,
   updateHyperChargeMessages,
   uploadHyperChargeImage,
+  failureMessage,
 } from "@/lib/api";
 import type { BrawlerDetail, BuffyType, Gear, StarPower, Gadget, HyperCharge } from "@/lib/types";
 import { toast } from "sonner";
@@ -64,8 +65,8 @@ function SubItemRow({
       await onSaveMessages({ KOREAN: ko, ENGLISH: en });
       toast.success("이름이 저장되었습니다.");
       onReload();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 
@@ -134,16 +135,16 @@ function SubItemSection({
     setAdding(true);
     try {
       await onAdd(id, { KOREAN: addKo, ENGLISH: addEn });
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       setAdding(false);
       return;
     }
     if (addFile) {
       try {
         await onUploadImage(id, addFile);
-      } catch {
-        toast.error("등록됐지만 이미지 업로드에 실패했습니다. 아래 목록에서 다시 업로드하세요.");
+      } catch (e) {
+        toast.error(failureMessage(e, "등록됐지만 이미지 업로드에 실패했습니다. 아래 목록에서 다시 업로드하세요."));
       }
     }
     toast.success("등록되었습니다.");
@@ -244,24 +245,24 @@ export default function BrawlerDetailPage() {
       await updateBrawlerMessages(brawlStarsId, { KOREAN: ko, ENGLISH: en });
       toast.success("이름이 저장되었습니다.");
       loadDetail();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 
   const handleCreateBuffy = async (type: BuffyType) => {
     try {
       await createBrawlerBuffy(brawlStarsId, type);
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       return;
     }
     const file = buffyFiles[type];
     if (file) {
       try {
         await uploadBrawlerBuffyImage(brawlStarsId, type, file);
-      } catch {
-        toast.error("등록됐지만 이미지 업로드에 실패했습니다. 이미지를 다시 업로드하세요.");
+      } catch (e) {
+        toast.error(failureMessage(e, "등록됐지만 이미지 업로드에 실패했습니다. 이미지를 다시 업로드하세요."));
       }
     }
     toast.success("버피가 등록되었습니다.");
@@ -275,8 +276,8 @@ export default function BrawlerDetailPage() {
       await deleteBrawlerBuffy(brawlStarsId, type);
       toast.success("버피가 삭제되었습니다.");
       loadDetail();
-    } catch {
-      toast.error("삭제에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "삭제에 실패했습니다."));
     }
   };
 
@@ -285,8 +286,8 @@ export default function BrawlerDetailPage() {
       await updateBrawlerGears(brawlStarsId, Array.from(selectedGearIds));
       toast.success("기어 연결이 저장되었습니다.");
       loadDetail();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 

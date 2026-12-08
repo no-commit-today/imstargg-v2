@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getGears, updateGearMessages, uploadGearImage } from "@/lib/api";
+import { getGears, updateGearMessages, uploadGearImage, failureMessage } from "@/lib/api";
 import type { Gear } from "@/lib/types";
 import { toast } from "sonner";
 import { ImageUploadField } from "@/components/image-upload-field";
@@ -38,8 +38,8 @@ export default function GearEditPage() {
       await updateGearMessages(brawlStarsId, { KOREAN: ko, ENGLISH: en });
       toast.success("이름이 저장되었습니다.");
       loadGear();
-    } catch {
-      toast.error("저장에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     }
   };
 
