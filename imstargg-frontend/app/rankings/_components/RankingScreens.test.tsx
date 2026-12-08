@@ -182,6 +182,49 @@ describe("랭킹 셋: 40행까지 펼친 뒤 조건을 바꾸면", () => {
   });
 });
 
+describe("랭킹: 앞 국가가 0행일 때 다른 국가를 받는 동안", () => {
+  it("앞 국가가 0행이면 다른 0행 국가를 받는 동안 '랭킹 기록이 없어요' 가 아니라 받는 중이고, 0행으로 확정되면 그때 빈 화면이다", async () => {
+    window.history.replaceState(null, "", "/rankings?country=de");
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/v1/ranking/players", async ({ request }) => {
+        if (new URL(request.url).searchParams.get("country") === "jp") await delay(150);
+        return HttpResponse.json({ content: [] });
+      }),
+    );
+    const { container } = renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
+
+    await chooseOption(user, /국가/, "일본");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByText("랭킹 기록이 없어요")).toBeNull();
+    expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
+  });
+
+  it("앞 국가가 0행이면 행 있는 국가를 받는 동안 '랭킹 기록이 없어요' 가 아니라 받는 중이고, 확정되면 그 국가의 표다", async () => {
+    window.history.replaceState(null, "", "/rankings?country=de");
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/v1/ranking/players", async ({ request }) => {
+        if (new URL(request.url).searchParams.get("country") !== "kr") return HttpResponse.json({ content: [] });
+        await delay(150);
+        return HttpResponse.json({ content: players(3, "한국") });
+      }),
+    );
+    const { container } = renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
+
+    await chooseOption(user, /국가/, "한국");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByText("랭킹 기록이 없어요")).toBeNull();
+    expect(rowNames(await screen.findByRole("table", { name: "한국 플레이어 트로피 랭킹" }))).toEqual(["한국1", "한국2", "한국3"]);
+    expect(loading()).toBeNull();
+  });
+});
+
 describe("PlayerRankingScreen", () => {
   it("첫 렌더는 서버 값(글로벌): 표 이름 · 첫 20행 · 변동(신규 · 오름 · 내림 · 없음) · 클럽 없음, 다시 부르지 않는다", async () => {
     let calls = 0;

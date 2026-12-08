@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerRankStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { AdUnit } from "@/web/ads/AdUnit";
@@ -17,8 +17,6 @@ import { currentData, isFailed } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
-
-const sameStatsFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
 
 export interface RankStatsProps {
   eventId: number;

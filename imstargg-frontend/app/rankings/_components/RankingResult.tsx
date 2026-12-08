@@ -62,7 +62,8 @@ export function RankingResult({ rows, isError, onRetry, retrying, busy, label, n
       </div>
     );
   }
-  if (!rows) return <LoadingRows />;
+  // 앞 국가가 0행이어도 받는 동안은 받는 중이다: '랭킹 기록이 없어요' 는 새 결과가 0행으로 확정됐을 때만.
+  if (!rows || (busy && rows.length === 0)) return <LoadingRows />;
   if (rows.length === 0) {
     return (
       <div className="isg-card">

@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, Filters, SearchField, Select, Skeleton, StateView, type TableSort } from "@/ds/components";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
@@ -30,8 +30,6 @@ const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
 /** 메모리에서 거르는 조건(주소 `role` · `q`). 빈 값이 기본이라 주소에서 빠진다. */
 const LIST_DEFAULTS = { role: "", q: "" };
-
-const sameStatsFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
 
 /** 상태 화면은 표 자리를 그대로 차지한다(보드: 카드 안 StateView). */
 function StateCard({ children, className }: { children: ReactNode; className?: string }) {
@@ -144,8 +142,9 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
         />
       </StateCard>
     );
-  } else if (!data || (busy && rows.length === 0 && !name)) {
-    // 앞 결과가 0행이어도 받는 동안은 받는 중이다: '초기화' 빈 화면은 새 결과가 0행으로 확정됐을 때만.
+  } else if (!data || (busy && rows.length === 0)) {
+    // 앞 결과가 0행이어도 받는 동안은 받는 중이다: 빈 화면('초기화' · 이름 0건)은 새 결과가 0행으로 확정됐을 때만.
+    // 이름 0건도 조건에 달렸다(등급 없는 브롤러는 빠진다): 새 조건에서는 그 이름이 있을 수 있다.
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     body = name ? (

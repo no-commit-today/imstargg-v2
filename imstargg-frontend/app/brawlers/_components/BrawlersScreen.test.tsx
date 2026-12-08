@@ -292,6 +292,64 @@ describe("BrawlersScreen", () => {
     await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
   });
 
+  it("이름으로 0건이어도(등급 없는 브롤러는 빠진다) 다른 조건을 받는 동안은 그 0건 화면이 아니라 받는 중이다", async () => {
+    const user = userEvent.setup();
+    // 기본 조건에서 불은 등급이 없어 빠지고, 트로피 2,000+ 에서는 등급이 있다
+    const bullGraded = stats(1000, [{ b: BULL, tier: "A", score: 60, win: 0.55, pick: 0.05, games: 900 }]);
+    useStatsApi({ TROPHY_2000_PLUS: { body: bullGraded, wait: 150 } });
+    const { container } = renderScreen();
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    await user.type(screen.getByRole("searchbox", { name: "브롤러 이름 검색" }), "불");
+    expect(screen.getByText("‘불’과 일치하는 브롤러가 없어요")).toBeInTheDocument();
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByText("‘불’과 일치하는 브롤러가 없어요")).toBeNull();
+    await waitFor(() => expect(rowNames()).toEqual(["불"]));
+    expect(loading()).toBeNull();
+  });
+
+  it("실패한 조건을 거쳐도(A → B 실패 · 다시 시도 실패 → C) C 를 받는 동안은 A 의 값과 조건(메타 줄)이 보인다", async () => {
+    const user = userEvent.setup();
+    let bHits = 0;
+    server.use(
+      http.get("*/v1/statistics/brawler/result", async ({ request }) => {
+        const sp = new URL(request.url).searchParams;
+        if (sp.get("tierRange") === "TROPHY_1000_PLUS" && sp.get("patchDate") === "2026-11-03") {
+          bHits += 1;
+          await delay(50);
+          return new HttpResponse(null, { status: 500 });
+        }
+        await delay(150);
+        return HttpResponse.json(STATS_2000);
+      }),
+    );
+    renderScreen();
+    const metaText = () => screen.getByText(/전투 · 최근 업데이트: /).textContent;
+    const before = metaText();
+
+    // B: 11월 3일 패치는 실패하고, 다시 시도해도 실패한다. 그동안 오류 상태가 남고 A 의 표는 보이지 않는다.
+    await pick(user, /패치/, "11월 3일 패치");
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    expect(screen.queryByRole("table")).toBeNull();
+    await waitFor(() => expect(retry).not.toHaveAttribute("aria-busy"));
+    expect(bHits).toBe(2);
+    expect(screen.getByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+
+    // C: 받는 동안 보이는 것은 마지막으로 받은 A 의 행과 A 의 메타 줄(전투 수 · 11월 11일 패치 시각)이다
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+    expect(metaText()).toBe(before);
+
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+    expect(metaText()).toMatch(/^500,000전투 · /);
+    expect(metaText()).not.toBe(before.replace("1,284,302", "500,000"));
+  });
+
   it("패치를 바꾸면 그 패치로 다시 받는다", async () => {
     const user = userEvent.setup();
     const calls = useStatsApi({ TROPHY_1000_PLUS: { body: STATS_LEGENDARY } });

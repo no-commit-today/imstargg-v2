@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerResultStatistics } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
@@ -25,8 +25,6 @@ interface ShownPair {
   event: BrawlerResultStatistics;
   overall: BrawlerResultStatistics;
 }
-
-const sameFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
 
 export interface ResultStatsProps {
   eventId: number;
@@ -73,7 +71,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   if (eventQuery.data && overallQuery.data && (shown?.event !== eventQuery.data || shown?.overall !== overallQuery.data)) {
     setShown({ filter: statsFilter, event: eventQuery.data, overall: overallQuery.data });
   }
-  const busy = shown !== null && !sameFilter(shown.filter, statsFilter);
+  const busy = shown !== null && !sameStatsFilter(shown.filter, statsFilter);
   const failed = (isFailed(eventQuery) && !eventQuery.data) || (isFailed(overallQuery) && !overallQuery.data);
 
   const rows = useMemo(
