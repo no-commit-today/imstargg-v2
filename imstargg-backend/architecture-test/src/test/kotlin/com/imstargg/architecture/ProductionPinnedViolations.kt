@@ -63,24 +63,6 @@ val PINNED_CROSS_DOMAIN: Set<Violation> =
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.worker.brawlstars.implement.player.PlayerUpdater",
         ),
-        // §7-1: core-api 의 갱신 Service 가 brawlstars 의 Repository 3개를 주입받는다
-        Violation(
-            "NON_PUBLIC",
-            "com/imstargg/api/renewal/application/RenewalService.kt",
-            "com.imstargg.api.brawlstars.implement.BrawlStarsApiMaintenanceRepository",
-        ),
-        // §7-1: core-api 의 갱신 Service 가 brawlstars 의 Repository 3개를 주입받는다
-        Violation(
-            "NON_PUBLIC",
-            "com/imstargg/api/renewal/application/RenewalService.kt",
-            "com.imstargg.api.brawlstars.implement.ClubRepository",
-        ),
-        // §7-1: core-api 의 갱신 Service 가 brawlstars 의 Repository 3개를 주입받는다
-        Violation(
-            "NON_PUBLIC",
-            "com/imstargg/api/renewal/application/RenewalService.kt",
-            "com.imstargg.api.brawlstars.implement.PlayerRepository",
-        ),
     )
 
 /** 소스 규칙 위반(스펙 §7). */
