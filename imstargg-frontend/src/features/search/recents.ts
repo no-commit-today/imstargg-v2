@@ -17,7 +17,7 @@ import {
   addRecent,
   clearRecents,
   readRecents,
-  removeRecent,
+  deleteRecent,
   updateRecent,
   type RecentEntry,
   type RecentKind,
@@ -132,7 +132,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
         for (const entry of brawlers) {
           const b = byKey.get(entry.key);
           if (b) patchIfChanged(entry, recentOf.brawler(b));
-          else removeRecent(entry.kind, entry.key);
+          else deleteRecent(entry.kind, entry.key);
         }
         emit();
       },
@@ -147,7 +147,7 @@ function refresh(qc: QueryClient, entries: RecentEntry[]): void {
       },
       (e: unknown) => {
         if (!isNotFound(e)) return;
-        removeRecent(entry.kind, entry.key);
+        deleteRecent(entry.kind, entry.key);
         emit();
       },
     );
@@ -183,7 +183,7 @@ export function useRecentSearches(open = false): {
     emit();
   }, []);
   const remove = useCallback((kind: RecentKind, key: string) => {
-    removeRecent(kind, key);
+    deleteRecent(kind, key);
     emit();
   }, []);
   const clear = useCallback(() => {

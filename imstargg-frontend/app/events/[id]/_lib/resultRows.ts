@@ -52,11 +52,11 @@ export function joinResultRows(
 export type ResultSortKey = "tier" | "winRate" | "pickRate" | "diff" | "battleCount";
 
 /** 처음 정렬: 티어 내림차순(보드의 티어 열 `aria-sort="descending"`, 티어 안은 티어 점수순). */
-export const DEFAULT_RESULT_SORT: TableSort<ResultSortKey> = { key: "tier", direction: "descending" };
+export const DEFAULT_RESULT_SORT: TableSort<ResultSortKey> = { key: "tier", order: "descending" };
 
 /** 정렬한 새 배열. 같은 값끼리는 받은 순서를 지키고, 전체 대비가 없는 행은 방향과 상관없이 끝에 둔다. */
 export function sortResultRows(rows: readonly ResultStatRow[], sort: TableSort<ResultSortKey>): ResultStatRow[] {
-  const sign = sort.direction === "descending" ? -1 : 1;
+  const sign = sort.order === "descending" ? -1 : 1;
   const compare = (a: ResultStatRow, b: ResultStatRow): number => {
     switch (sort.key) {
       case "tier":

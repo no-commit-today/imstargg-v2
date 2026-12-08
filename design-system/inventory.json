@@ -21,7 +21,7 @@
     {"name": "ModeLabel", "group": "데이터 표시"},
     {"name": "ItemSlots", "group": "데이터 표시"},
     {"name": "Delta", "group": "데이터 표시"},
-    {"name": "RefreshButton", "group": "화면 부품"},
+    {"name": "RenewalButton", "group": "화면 부품"},
     {"name": "SearchDropdown", "group": "화면 부품"},
     {"name": "BrawlerInfoPopover", "group": "화면 부품"},
     {"name": "Dialog", "group": "화면 부품"},

@@ -5,7 +5,7 @@ import {
   addRecent,
   clearRecents,
   readRecents,
-  removeRecent,
+  deleteRecent,
   updateRecent,
 } from "@/web/recentSearchStorage";
 
@@ -56,10 +56,10 @@ describe("recentSearchStorage", () => {
     expect(after[1].addedAt).toBe(before[1].addedAt);
   });
 
-  it("removeRecent 는 그 항목만 지운다", () => {
+  it("deleteRecent 는 그 항목만 지운다", () => {
     addRecent(entry(1));
     addRecent({ ...entry(1), kind: "club" });
-    removeRecent("player", "#P1");
+    deleteRecent("player", "#P1");
     expect(readRecents().map((e) => e.kind)).toEqual(["club"]);
   });
 

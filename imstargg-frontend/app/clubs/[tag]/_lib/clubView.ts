@@ -67,7 +67,7 @@ export function toClubKpis(club: Club): ClubKpiView {
 export type MemberSortKey = "role" | "trophies";
 
 /** 보드의 박힌 정렬: 트로피 높은 순(데스크탑 머리 '트로피 ▾'). 주소에 남기지 않는다. */
-export const DEFAULT_MEMBER_SORT: TableSort<MemberSortKey> = { key: "trophies", direction: "descending" };
+export const DEFAULT_MEMBER_SORT: TableSort<MemberSortKey> = { key: "trophies", order: "descending" };
 
 /** 보드: 첫 15명 뒤는 [더 보기] 뒤에 있다(noteClubDesktop 6). */
 export const MEMBERS_FIRST_PAGE = 15;
@@ -79,7 +79,7 @@ export const MEMBERS_FIRST_PAGE = 15;
 export function sortMemberRows(members: readonly ClubMember[], sort: TableSort<MemberSortKey>): ClubMember[] {
   const descending =
     sort.key === "role" ? sortMembers([...members]) : [...members].sort((a, b) => b.trophies - a.trophies);
-  return sort.direction === "descending" ? descending : descending.reverse();
+  return sort.order === "descending" ? descending : descending.reverse();
 }
 
 export interface MemberRowView {

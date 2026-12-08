@@ -156,14 +156,14 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           </FilterBar>
           <SearchField ref={nameRef} label="브롤러 이름 검색" placeholder="브롤러 이름" value={name} onValueChange={setName} />
           <FilterSort
-            direction={sort.direction}
-            onDirectionChange={(direction) => setSort({ key: sort.key, direction })}
+            order={sort.order}
+            onOrderChange={(order) => setSort({ key: sort.key, order })}
           >
             <Select
               label="정렬"
               value={sort.key}
               options={OWNED_SORT_OPTIONS}
-              onValueChange={(key) => setSort({ key, direction: "descending" })}
+              onValueChange={(key) => setSort({ key, order: "descending" })}
             />
           </FilterSort>
         </Filters>

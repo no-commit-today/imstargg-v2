@@ -25,8 +25,8 @@ export interface MatchupRow {
 }
 
 /** 안정 정렬(같은 승률이면 받은 차례). */
-function byWinRate(rows: MatchupRow[], direction: "asc" | "desc"): MatchupRow[] {
-  const sign = direction === "asc" ? 1 : -1;
+function byWinRate(rows: MatchupRow[], order: "asc" | "desc"): MatchupRow[] {
+  const sign = order === "asc" ? 1 : -1;
   return [...rows].sort((a, b) => (a.winRate - b.winRate) * sign);
 }
 

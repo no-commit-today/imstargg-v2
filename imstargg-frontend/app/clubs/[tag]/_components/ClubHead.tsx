@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrawlerAvatar } from "@/ds/components";
 import type { RenewalResponse } from "@/domains/renewal/dto";
-import { RefreshButton } from "@/features/renewal/RefreshButton";
+import { RenewalButton } from "@/features/renewal/RenewalButton";
 import { TagCopyButton } from "@/features/tag-copy/TagCopyButton";
 import { routes } from "@/lib/routes";
 import type { ClubHeadView } from "../_lib/clubView";
@@ -62,7 +62,7 @@ export function ClubHead({ head, renewal }: { head: ClubHeadView; renewal: Renew
           </div>
         </div>
         <div className="flex-none">
-          <RefreshButton kind="club" tag={head.tag} initial={renewal} />
+          <RenewalButton kind="club" tag={head.tag} initial={renewal} />
         </div>
       </section>
     </div>

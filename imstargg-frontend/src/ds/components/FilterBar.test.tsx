@@ -2,7 +2,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { SortDirection } from "./DataTable";
+import type { SortOrder } from "./DataTable";
 import { FilterBar, FilterSort, Filters } from "./FilterBar";
 
 /** jsdom 은 배치를 하지 않아 크기가 0 이다. 줄의 스크롤 값을 직접 정한다. */
@@ -106,14 +106,14 @@ describe("Filters — 줄 · 이름 칸 · 정렬 묶음", () => {
   });
 });
 
-function SortHarness({ onChange }: { onChange: (next: SortDirection) => void }) {
-  const [direction, setDirection] = useState<SortDirection>("descending");
+function SortHarness({ onChange }: { onChange: (next: SortOrder) => void }) {
+  const [order, setOrder] = useState<SortOrder>("descending");
   return (
     <FilterSort
-      direction={direction}
-      onDirectionChange={(next) => {
+      order={order}
+      onOrderChange={(next) => {
         onChange(next);
-        setDirection(next);
+        setOrder(next);
       }}
     >
       <Trigger>전투</Trigger>

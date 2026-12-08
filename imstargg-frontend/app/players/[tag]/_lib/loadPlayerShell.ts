@@ -14,7 +14,7 @@ import { isValidTag, normalizeTag } from "@/lib/tag";
 
 /**
  * 두 탭(배틀 · 브롤러)이 함께 쓰는 첫 데이터. 프로필이 404 면 머리 대신 없음 화면(`missing`)이다.
- * 갱신 상태는 응답 그대로(404 는 null)라 RefreshButton · EntityNotFound 가 `useRenewal` 의 initialData 로 넘긴다.
+ * 갱신 상태는 응답 그대로(404 는 null)라 RenewalButton · EntityNotFound 가 `useRenewal` 의 initialData 로 넘긴다.
  */
 export type PlayerShell =
   | { kind: "missing"; tag: string; renewal: RenewalResponse | null }

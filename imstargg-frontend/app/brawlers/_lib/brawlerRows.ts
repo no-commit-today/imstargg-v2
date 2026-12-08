@@ -62,11 +62,11 @@ export function filterBrawlerRows(rows: readonly BrawlerStatRow[], filter: Brawl
 export type BrawlerSortKey = "tier" | "winRate" | "pickRate" | "battleCount";
 
 /** 처음 정렬: 티어 내림차순(보드의 티어 열 `aria-sort="descending"`). */
-export const DEFAULT_BRAWLER_SORT: TableSort<BrawlerSortKey> = { key: "tier", direction: "descending" };
+export const DEFAULT_BRAWLER_SORT: TableSort<BrawlerSortKey> = { key: "tier", order: "descending" };
 
 /** 정렬한 새 배열. 같은 값끼리는 받은 순서(응답 순서)를 지킨다. */
 export function sortBrawlerRows(rows: readonly BrawlerStatRow[], sort: TableSort<BrawlerSortKey>): BrawlerStatRow[] {
-  const sign = sort.direction === "descending" ? -1 : 1;
+  const sign = sort.order === "descending" ? -1 : 1;
   const compare = (a: BrawlerStatRow, b: BrawlerStatRow): number => {
     switch (sort.key) {
       case "tier":

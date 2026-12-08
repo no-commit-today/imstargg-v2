@@ -11,11 +11,11 @@ import { GameImage } from "./GameImage";
  * 정렬할 수 없는 머리는 `<th scope="col">` 글자만 둔다. 펼치는 행은 ExpandableRow(상태가 있어 따로 둔 파일)다.
  */
 
-export type SortDirection = "descending" | "ascending";
-export type TableSort<K extends string = string> = { key: K; direction: SortDirection };
+export type SortOrder = "descending" | "ascending";
+export type TableSort<K extends string = string> = { key: K; order: SortOrder };
 
 /** README 정렬 순서: 쉬는 열은 내림차순부터, 정렬 중인 열은 오름차순 · 내림차순을 오간다. */
-export function nextSortDirection(current: SortDirection | null): SortDirection {
+export function nextSortOrder(current: SortOrder | null): SortOrder {
   return current === "descending" ? "ascending" : "descending";
 }
 
@@ -48,7 +48,7 @@ export type SortHeaderProps<K extends string> = Omit<
   sortKey: K;
   /** 지금 정렬. 기준이 이 열이 아니면(다른 열 · 열이 없는 기준) 쉬는 화살표다. */
   sort: TableSort<K> | null;
-  /** 누르면 다음 정렬(`nextSortDirection`)을 알린다. 행 순서와 순위는 화면이 다시 매긴다. */
+  /** 누르면 다음 정렬(`nextSortOrder`)을 알린다. 행 순서와 순위는 화면이 다시 매긴다. */
   onSort: (next: TableSort<K>) => void;
   /** 열 제목(짧은 명사). */
   children: ReactNode;
@@ -59,13 +59,13 @@ export type SortHeaderProps<K extends string> = Omit<
  * 쉬는 열에는 aria-sort 를 아예 달지 않는다 — CSS 가 `th[aria-sort]` 를 정렬 중으로 그려 'none' 도 화살표가 선다.
  */
 export function SortHeader<K extends string>({ sortKey, sort, onSort, children, ...rest }: SortHeaderProps<K>) {
-  const direction = sort?.key === sortKey ? sort.direction : null;
+  const order = sort?.key === sortKey ? sort.order : null;
   return (
-    <th {...rest} scope="col" aria-sort={direction ?? undefined}>
+    <th {...rest} scope="col" aria-sort={order ?? undefined}>
       <button
         className="isg-table__sort"
         type="button"
-        onClick={() => onSort({ key: sortKey, direction: nextSortDirection(direction) })}
+        onClick={() => onSort({ key: sortKey, order: nextSortOrder(order) })}
       >
         {children}
         <ChevronsUpDown className="isg-icon isg-icon--sm isg-table__sort-idle" aria-hidden="true" />

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
-import { nextSortDirection, type SortDirection } from "./DataTable";
+import { nextSortOrder, type SortOrder } from "./DataTable";
 
 type Fade = "start" | "end" | "both";
 
@@ -85,8 +85,8 @@ export function Filters({ className, children, ...rest }: ComponentPropsWithoutR
 export type FilterSortProps = {
   /** 정렬 기준 Select(기본 크기, 값 앞에 `<span class="isg-sr">정렬 </span>`). */
   children: ReactNode;
-  direction: SortDirection;
-  onDirectionChange: (next: SortDirection) => void;
+  order: SortOrder;
+  onOrderChange: (next: SortOrder) => void;
   className?: string;
 };
 
@@ -95,8 +95,8 @@ export type FilterSortProps = {
  * 안에 Select 와 방향 버튼. 방향 버튼은 누름 상태 버튼이라 이름은 늘 '내림차순', 눌림(`aria-pressed`)이 내림차순,
  * title 은 지금 방향 낱말이다. 두 그림을 함께 두고 CSS 가 상태에 맞는 하나만 보인다.
  */
-export function FilterSort({ children, direction, onDirectionChange, className }: FilterSortProps) {
-  const descending = direction === "descending";
+export function FilterSort({ children, order, onOrderChange, className }: FilterSortProps) {
+  const descending = order === "descending";
   return (
     <div className={clsx("isg-filters__sort", className)} role="group" aria-label="정렬">
       {children}
@@ -106,7 +106,7 @@ export function FilterSort({ children, direction, onDirectionChange, className }
         aria-label="내림차순"
         aria-pressed={descending}
         title={descending ? "내림차순" : "오름차순"}
-        onClick={() => onDirectionChange(nextSortDirection(direction))}
+        onClick={() => onOrderChange(nextSortOrder(order))}
       >
         <ArrowDownWideNarrow className="isg-icon isg-filters__dir-desc" aria-hidden="true" />
         <ArrowUpNarrowWide className="isg-icon isg-filters__dir-asc" aria-hidden="true" />

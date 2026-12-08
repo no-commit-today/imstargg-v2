@@ -25,11 +25,11 @@ export function toRankRows(items: readonly BrawlerRankStats[]): RankStatRow[] {
 export type RankSortKey = "averageRank" | "battleCount";
 
 /** 처음 정렬: 평균 순위 오름차순(낮을수록 좋다, 보드 `aria-sort="ascending"`). */
-export const DEFAULT_RANK_SORT: TableSort<RankSortKey> = { key: "averageRank", direction: "ascending" };
+export const DEFAULT_RANK_SORT: TableSort<RankSortKey> = { key: "averageRank", order: "ascending" };
 
 /** 정렬한 새 배열. 같은 값끼리는 받은 순서를 지킨다. */
 export function sortRankRows(rows: readonly RankStatRow[], sort: TableSort<RankSortKey>): RankStatRow[] {
-  const sign = sort.direction === "descending" ? -1 : 1;
+  const sign = sort.order === "descending" ? -1 : 1;
   const value = (r: RankStatRow) => (sort.key === "averageRank" ? r.averageRank : r.battleCount);
   return [...rows].sort((a, b) => (value(a) - value(b)) * sign);
 }

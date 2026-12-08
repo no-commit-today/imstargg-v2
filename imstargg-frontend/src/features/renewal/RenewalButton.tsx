@@ -10,7 +10,7 @@ import type { RenewalKind } from "@/domains/renewal/model";
 import { useRenewal } from "@/domains/renewal/queries";
 import { formatRelativeTime } from "@/lib/time";
 
-export interface RefreshButtonProps {
+export interface RenewalButtonProps {
   kind: RenewalKind;
   tag: string;
   /** 서버가 먼저 읽은 갱신 상태(응답 그대로, 404 는 null). */
@@ -29,8 +29,8 @@ type View = "ready" | "running" | "delayed" | "failed" | "none";
 /** 기본 버튼 글자. 클럽에는 전적이 없어 '갱신'이다(결정 기록 42장, 와이어프레임). */
 const IDLE_LABEL: Record<RenewalKind, string> = { player: "전적 갱신", club: "갱신" };
 
-/** 플레이어 · 클럽 머리의 갱신 버튼과 상태 문구(README RefreshButton). 완료되면 서버 화면을 다시 그린다. */
-export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, end }: RefreshButtonProps) {
+/** 플레이어 · 클럽 머리의 갱신 버튼과 상태 문구(README RenewalButton). 완료되면 서버 화면을 다시 그린다. */
+export function RenewalButton({ kind, tag, initial, renewedAt: fallback = null, end }: RenewalButtonProps) {
   const router = useRouter();
   const { state, trigger, triggering, triggerFailed } = useRenewal(kind, tag, {
     initial,

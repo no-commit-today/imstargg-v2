@@ -115,7 +115,7 @@ export function updateRecent(
   );
 }
 
-export function removeRecent(kind: RecentKind, key: string): void {
+export function deleteRecent(kind: RecentKind, key: string): void {
   const ls = storage();
   if (!ls) return;
   write(

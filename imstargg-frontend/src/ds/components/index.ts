@@ -45,7 +45,7 @@ export {
   BrawlerInfoItem,
   BrawlerInfoPart,
   BrawlerInfoPopover,
-  BrawlerInfoStats,
+  BrawlerInfoFigures,
 } from "./BrawlerInfoPopover";
 export { Dialog } from "./Dialog";
 export { SegmentedControl, type ChoiceOption } from "./SegmentedControl";

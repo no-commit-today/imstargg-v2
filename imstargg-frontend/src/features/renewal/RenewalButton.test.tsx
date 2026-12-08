@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import type { RenewalResponse } from "@/domains/renewal/dto";
-import { RefreshButton } from "./RefreshButton";
+import { RenewalButton } from "./RenewalButton";
 
 const TAG = "#88J8Q9RPV";
 const URL_ = "*/v1/players/%2388J8Q9RPV/renewal";
@@ -26,16 +26,16 @@ const RUNNING = dto({ status: "EXECUTING", progressing: true, canRenew: false, r
 const DELAYED = dto({ status: "PENDING", progressing: true, canRenew: true, renewedAt: null });
 const FAILED = dto({ status: "FAILED", renewedAt: null });
 
-describe("RefreshButton", () => {
+describe("RenewalButton", () => {
   it("404(기록 없음)는 기본 버튼과 '최근 업데이트 없음'이다", () => {
-    renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={null} />);
+    renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={null} />);
     expect(screen.getByRole("button", { name: "전적 갱신" })).toBeEnabled();
     expect(screen.getByText("최근 업데이트 없음")).toBeInTheDocument();
     expect(document.querySelector(".isg-refresh")).toHaveAttribute("data-state", "none");
   });
 
   it("완료 상태는 기본 버튼과 최근 업데이트 시각이다", () => {
-    renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={dto()} />);
+    renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={dto()} />);
     expect(screen.getByRole("button", { name: "전적 갱신" })).toBeEnabled();
     expect(screen.getByText("최근 업데이트: 3분 전")).toBeInTheDocument();
     expect(document.querySelector(".isg-refresh")).toHaveAttribute("data-state", "ready");
@@ -56,7 +56,7 @@ describe("RefreshButton", () => {
       }),
       http.get("*/v1/players/%2388J8Q9RPV", () => HttpResponse.json({})),
     );
-    const { router } = renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={dto()} />);
+    const { router } = renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={dto()} />);
     await user.click(screen.getByRole("button", { name: "전적 갱신" }));
     const busy = await screen.findByRole("button", { name: "갱신 중…" });
     expect(busy).toHaveAttribute("aria-disabled", "true");
@@ -67,41 +67,41 @@ describe("RefreshButton", () => {
 
   it("진행 중이어도 canRenew 면 '갱신이 지연되고 있어요' 와 [다시 시도] 다", () => {
     server.use(http.get(URL_, () => HttpResponse.json(DELAYED)));
-    renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={DELAYED} />);
+    renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={DELAYED} />);
     expect(screen.getByText("갱신이 지연되고 있어요")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
     expect(document.querySelector(".isg-refresh")).toHaveAttribute("data-state", "delayed");
   });
 
   it("실패는 실패 문구와 [다시 시도] 다", () => {
-    renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={FAILED} />);
+    renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={FAILED} />);
     expect(screen.getByText("갱신하지 못했어요")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
   });
 
   it("NOT_FOUND 는 기본 버튼이다", () => {
-    renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />);
+    renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />);
     expect(screen.getByRole("button", { name: "전적 갱신" })).toBeEnabled();
   });
 
   it("요청 자체가 실패하면 실패 문구와 [다시 시도] 로 바뀐다", async () => {
     const user = userEvent.setup();
     server.use(http.post(URL_, () => new HttpResponse(null, { status: 500 })));
-    renderWithRouter(<RefreshButton kind="player" tag={TAG} initial={dto()} />);
+    renderWithRouter(<RenewalButton kind="player" tag={TAG} initial={dto()} />);
     await user.click(screen.getByRole("button", { name: "전적 갱신" }));
     expect(await screen.findByRole("button", { name: "다시 시도" })).toBeEnabled();
     expect(screen.getByText(/갱신하지 못했어요/)).toBeInTheDocument();
   });
 
   it("클럽은 전적이 없어 버튼 글자가 '갱신' 이다(결정 기록 42장), 상태 문구는 같다", () => {
-    renderWithRouter(<RefreshButton kind="club" tag={TAG} initial={dto()} />);
+    renderWithRouter(<RenewalButton kind="club" tag={TAG} initial={dto()} />);
     expect(screen.getByRole("button", { name: "갱신" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "전적 갱신" })).toBeNull();
     expect(screen.getByText("최근 업데이트: 3분 전")).toBeInTheDocument();
   });
 
   it("end 는 isg-refresh--end 를 단다", () => {
-    renderWithRouter(<RefreshButton kind="club" tag={TAG} initial={null} end />);
+    renderWithRouter(<RenewalButton kind="club" tag={TAG} initial={null} end />);
     expect(document.querySelector(".isg-refresh")).toHaveClass("isg-refresh--end");
   });
 });

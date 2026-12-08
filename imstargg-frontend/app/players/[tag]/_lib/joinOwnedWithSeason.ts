@@ -73,7 +73,7 @@ export function filterOwnedRows(rows: readonly OwnedRow[], f: { role: BrawlerRol
 
 export type OwnedSortKey = "battles" | "winRate" | "trophies" | "power" | "rarity" | "name" | "latest";
 
-export const DEFAULT_OWNED_SORT: TableSort<OwnedSortKey> = { key: "battles", direction: "descending" };
+export const DEFAULT_OWNED_SORT: TableSort<OwnedSortKey> = { key: "battles", order: "descending" };
 
 /** 정렬 셀렉트(보드 일곱 가지, 결정 기록 33장 사람 결정 B). 표 머리 정렬 버튼도 같은 키를 쓴다. */
 export const OWNED_SORT_OPTIONS: readonly SelectOption<OwnedSortKey>[] = [
@@ -121,7 +121,7 @@ function compareKey(a: OwnedRow, b: OwnedRow, key: OwnedSortKey): number {
  * 같은 값이면 트로피, 그다음 브롤러 id 를 같은 방향으로 본다(기본 '전투 많은 순, 같으면 트로피 높은 순').
  */
 export function sortOwnedRows(rows: readonly OwnedRow[], sort: TableSort<OwnedSortKey>): OwnedRow[] {
-  const sign = sort.direction === "descending" ? -1 : 1;
+  const sign = sort.order === "descending" ? -1 : 1;
   return [...rows].sort((a, b) => {
     const dim = Number(a.battles === 0) - Number(b.battles === 0);
     if (dim !== 0) return dim;
