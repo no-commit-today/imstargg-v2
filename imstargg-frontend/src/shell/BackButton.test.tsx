@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithPendingNavigation } from "../../tests/setup/pendingNavigation";
-import { renderWithRouter } from "../../tests/setup/nextRouter";
+import { RouterProvider, renderWithRouter } from "../../tests/setup/nextRouter";
 import { BackButton } from "./BackButton";
 
 afterEach(() => vi.restoreAllMocks());
@@ -51,5 +51,36 @@ describe("BackButton", () => {
     await finish();
     expect(back().querySelector(".isg-icon--pending")).toBeNull();
     expect(back().querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("뒤로(router.back)는 주소가 바뀌기 전에 다시 눌러도 한 번만 부른다, 주소가 바뀌면 다시 받는다", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window.history, "length", "get").mockReturnValue(3);
+    const { router, rerender } = renderWithRouter(<BackButton />, { pathname: "/a" });
+    await user.click(back());
+    await user.click(back());
+    expect(router.back).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <RouterProvider router={router} pathname="/b">
+        <BackButton />
+      </RouterProvider>,
+    );
+    await user.click(back());
+    expect(router.back).toHaveBeenCalledTimes(2);
+  });
+
+  it("홈으로 가는 대기 중에는 aria-busy · aria-disabled 이고 다시 눌러도 push 를 겹쳐 부르지 않는다", async () => {
+    vi.spyOn(window.history, "length", "get").mockReturnValue(1);
+    const { router, press, finish } = renderWithPendingNavigation(<BackButton />);
+    expect(back()).not.toHaveAttribute("aria-busy");
+    await press(back());
+    expect(back()).toHaveAttribute("aria-busy", "true");
+    expect(back()).toHaveAttribute("aria-disabled", "true");
+    await press(back());
+    expect(router.push).toHaveBeenCalledTimes(1);
+    await finish();
+    expect(back()).not.toHaveAttribute("aria-busy");
+    expect(back()).not.toHaveAttribute("aria-disabled");
   });
 });

@@ -564,6 +564,30 @@ describe("HeaderSearchField — 이동 대기", () => {
   });
 });
 
+describe("HeaderSearchField — 이동 중 다시 제출", () => {
+  it("같은 검색어는 무시하고, 바뀐 검색어면 새로 이동한다(최신 이동이 이긴다)", async () => {
+    const user = userEvent.setup();
+    api();
+    const { router, finish } = renderWithPendingNavigation(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트");
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    expect(router.push).toHaveBeenCalledTimes(1);
+
+    await user.type(field(), "러버");
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    expect(router.push).toHaveBeenCalledTimes(2);
+    expect(router.push).toHaveBeenLastCalledWith("/search?q=%EC%BD%9C%ED%8A%B8%EB%9F%AC%EB%B2%84");
+    await finish();
+  });
+});
+
 describe("HeaderSearchField — 미리보기 대기", () => {
   it("결과를 기다리는 동안 틀이 aria-busy 이고 묶음마다 대기 줄을 그린다(앞 결과 · 빈 문구 없음), 오면 줄로 바뀐다", async () => {
     const user = userEvent.setup();

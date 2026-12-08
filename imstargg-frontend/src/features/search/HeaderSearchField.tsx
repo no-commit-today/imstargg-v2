@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -123,7 +123,13 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
   const router = useRouter();
   // 이동은 전환 안에서 한다: 다음 화면이 올 때까지 검색 칸(홈은 [검색] 버튼도)이 진행 중으로 보인다.
   const [navigating, startTransition] = useTransition();
-  const go = (href: string) => startTransition(() => router.push(href));
+  // 같은 주소로 가는 중의 다시 누름은 무시하고, 다른 주소면 새로 간다(가장 나중에 고른 이동이 이긴다).
+  const goingTo = useRef<string | null>(null);
+  const go = (href: string) => {
+    if (navigating && goingTo.current === href) return;
+    goingTo.current = href;
+    startTransition(() => router.push(href));
+  };
   const start = urlQuery ?? initialQuery ?? "";
   const [value, setValue] = useState(start);
   // 주소의 q 가 바뀌면(새 검색 · 뒤로) 칸을 맞춘다.
@@ -188,8 +194,6 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
   };
 
   const submit = (raw: string) => {
-    // 이동을 기다리는 중의 다시 누름(Enter · [검색])은 같은 이동을 겹쳐 부르지 않는다.
-    if (navigating) return;
     const q = raw.trim();
     // 빈 제출은 1024 미만 홈만 검색 화면으로 간다.
     if (q === "" && !(variant === "home" && isMobile())) return;
