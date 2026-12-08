@@ -21,12 +21,11 @@ import com.imstargg.core.enums.StatsTierRange
  *
  * ## 티어 규칙
  * X 본인 trophies 로 [StatsTierRange.resolveAll] 한다. 짝의 trophies 는 보지 않으므로 상위 티어에서는 X 마다 값이 다르다.
- * 예전에는 조합을 정렬한 한 키로 세고 세 멤버 trophies 의 최솟값으로 티어를 정했다. 전체 조합 순위를 없애 조합은 브롤러 상세에서
- * 그 브롤러의 것만 보이므로, 상위 티어를 "X 의 플레이어가 그 티어일 때"로 바꿨다
+ * 조합은 브롤러 상세에서 그 브롤러의 것만 보이므로, 상위 티어는 "X 의 플레이어가 그 티어일 때"다
  * (`docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md` 결정 4·5·6).
  *
  * ## 줄 수
- * 3대3 한 판은 티어 구간 하나 기준으로 6줄을 만든다(팀마다 X 3명 = 3줄, 두 팀). 예전 규칙에서는 2줄이었다.
+ * 3대3 한 판은 티어 구간 하나 기준으로 6줄을 만든다(팀마다 X 3명 = 3줄, 두 팀).
  *
  * ## 결과 방향
  * 아군 팀은 전투 결과 그대로, 적 팀은 [BattleResult.opposite] 로 집계한다.

@@ -15,7 +15,7 @@ import java.nio.file.Path
  *
  * 프로필 전용 파일(`application-db.yml`)은 `application.yml` 안의 `on-profile` 문서보다 우선한다. 그래서
  * core-batch 가 `application.yml` 의 prod 문서에 둔 `socketTimeout` 은 무시되고 운영 배치의 소켓 읽기 제한이
- * db-core 기본값 3초였다(2026-11-07 부터 카운터·2인 잡이 `SocketTimeoutException` 으로 실패). core-batch 는 그룹 끝의
+ * db-core 기본값 3초가 되어 긴 집계 문장이 `SocketTimeoutException` 으로 실패한다. core-batch 는 그룹 끝의
  * `batch-db` 프로필 파일로 덮는다. 테스트 리소스의 `application.yml` 이 main 의 것을 가리므로, main 의 파일과
  * 의존 모듈의 설정 파일을 한 폴더에 모아 `spring.config.location` 으로 띄운다.
  */

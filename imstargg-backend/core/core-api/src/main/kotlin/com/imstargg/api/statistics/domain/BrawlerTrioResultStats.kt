@@ -15,7 +15,7 @@ data class BrawlerTrioResultStatsItem(
 
 /**
  * 결과형 Trio(아군 3인 조합) 통계 — 브롤러 X 기준 3인 줄 목록.
- * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
+ * 분모·battleCount 의미는 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
  * [BrawlerPairResultStats] 와 규칙이 같은 평행 사본이다 — 통합하지 말 것 (중복 유지 + 테스트 고정).
  * 다른 점은 분모다. X 의 팀 하나는 X 기준 3인 줄 하나로 쌓여 줄 합이 곧 X 의 팀 수다(÷2 하지 않는다).
  */

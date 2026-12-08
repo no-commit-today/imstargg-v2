@@ -293,7 +293,8 @@ class PatchStatsRebuildJobConfigTest(
 
     /**
      * 운영 DB 는 쉬는 세션을 `idle_session_timeout`(40분)에 끊고, 쌓기는 몇 시간 걸린다. 태스크가 쌓기 앞에서 잡은 연결을
-     * 쌓는 동안 쥐고 있으면 교체 앞의 체크포인트 읽기가 끊긴 연결에서 실패한다(2026-11-30 결과형, 1시간 16분).
+     * 쌓는 동안 쥐고 있으면 교체 앞의 체크포인트 읽기가 끊긴 연결에서 실패한다
+     * (`docs/superpowers/specs/2026-11-28-patch-stats-rebuild-design.md` 9장).
      * 쌓기를 마친 때(마지막 임시 저장 직후) 쉬는 세션을 끊어 흉내 낸다. 스텝 안에서만 생기는 일이라 잡 경로로 고정한다.
      */
     @Test

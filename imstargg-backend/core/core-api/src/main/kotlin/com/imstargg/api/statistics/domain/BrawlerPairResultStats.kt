@@ -15,7 +15,7 @@ data class BrawlerPairResultStatsItem(
 
 /**
  * 결과형 Pair(아군 조합) 통계 — 브롤러 X 기준 2인 줄 목록.
- * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
+ * 분모·battleCount 의미는 [StatsRate.pickRate] 가 정본, 하한·상위 N·목록 순서는 [ComboStatsPolicy].
  * [BrawlerTrioResultStats] 와 규칙이 같은 평행 사본이다 — 통합하지 말 것 (중복 유지 + 테스트 고정).
  * Enemy 통계와도 구조가 닮았지만 의미가 다른 별개 모델이다.
  */

@@ -7,7 +7,8 @@ import com.imstargg.core.enums.CollectionEventModeType
  * 쇼다운 봇 로비 규칙이 맞게 돌고 있는지 지켜보는 누적기. 유형(솔로·듀오·트리오)별로 센다.
  * 대상은 [StatsBotBattlePolicy.appliesTo] 를 만족하는 전투뿐이고, 적용 범위 밖 전투는 어느 지표에도 세지 않는다.
  *
- * 지표의 뜻(스펙 §3.3):
+ * 지표의 뜻(`docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md` 3.3,
+ * 기본 이름·순위 불일치 지표는 `docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md` 3.5):
  * - 걸린 전투의 1위 비율이 문턱 미만이면 규칙이 실제 로비를 지우고 있다.
  * - 남은 전투의 1위 비율이 문턱 초과면 규칙이 봇을 놓치고 있다.
  * - 걸리는 비중은 로그만 남긴다. 날짜에 따라 솔로 18%p, 듀오 21%p, 트리오 22%p 까지 움직인다.
@@ -16,7 +17,7 @@ import com.imstargg.core.enums.CollectionEventModeType
  * - 기본 이름으로만 걸린 비중은 몰림 규칙에 걸리지 않은 로비 중 기본 이름 슬롯이 있는 것의 비율이다. 로그만 남긴다.
  * - 순위 불일치 비율은 대상 로비 중 수집자 팀의 순번 + 1 이 순위와 다른 것의 비율이다. 문턱 초과면 팀 순서가 순위가 아니다.
  *
- * 전투 날짜로 가르지 않는다. 대상은 기록된 전투 전부다(2026-11-29 설계 3.5).
+ * 전투 날짜로 가르지 않는다. 대상은 기록된 전투 전부다(`docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md` 3.5).
  *
  * 최소 표본에 못 미친 지표는 경고를 판정하지 않고 요약에 "표본 부족" 으로 남는다.
  * 트리오의 남은 전투는 전투가 적은 날(기준선 아홉 날짜 중 10-28, 10-29) 최소 표본에 못 미쳐 판정을 건너뛴다.
@@ -119,7 +120,7 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
         private val SPECS =
             listOf(
                 // 걸린 전투 기준선 56.5 ~ 61.8%, 남은 전투 기준선 9.4 ~ 10.8%
-                // 로비 키가 되면 실행당 표본이 약 30% 준다(2026-11-29 설계 3.5)
+                // 로비 키가 되면 실행당 표본이 약 30% 준다(같은 문서 3.5)
                 ModeSpec(
                     type = CollectionEventModeType.SOLO_SHOWDOWN,
                     label = "솔로",

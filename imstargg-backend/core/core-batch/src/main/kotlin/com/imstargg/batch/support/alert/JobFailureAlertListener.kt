@@ -21,7 +21,7 @@ private val log = KotlinLogging.logger {}
  *   파라미터는 실행 인자에서 읽는다.
  *
  * 컨텍스트가 뜨기 전의 실패(DB 연결 실패로 기동이 멈춘 경우 등)는 이 빈이 없어 알리지 못한다.
- * 이 장치가 생기기 전에는 실패를 알리는 곳이 없어 운영 잡이 며칠씩 실패해도 몰랐다(2026-11).
+ * 이 리스너가 없으면 실패를 알리는 곳이 없어 운영 잡이 며칠씩 실패해도 모른다.
  */
 @Component
 class JobFailureAlertListener(

@@ -14,7 +14,7 @@ data class BrawlerEnemyResultStatsItem(
 
 /**
  * 결과형 Enemy(상대) 통계 — 브롤러 X 가 만난 상대 Y 목록.
- * 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본, 하한·상위 N 은 [ComboStatsPolicy].
+ * 분모·battleCount 의미는 [StatsRate.pickRate] 가 정본, 하한·상위 N 은 [ComboStatsPolicy].
  * Pair 통계와 구조가 닮았지만 의미가 다른 별개 모델 — 통합하지 말 것 (중복 유지 + 테스트 고정).
  */
 data class BrawlerEnemyResultStats(

@@ -27,10 +27,8 @@ import jakarta.persistence.UniqueConstraint
  * ## 인덱스
  * 유니크가 (패치, 티어 구간, X)로 시작해 "X 의 줄" 조회를 겸하므로 조회 인덱스를 따로 두지 않는다.
  *
- * ## 조합당 한 줄에서 바꾼 이유
- * 예전에는 조합을 `brawler1 < brawler2 < brawler3` 로 정렬한 한 줄로 두고, 티어를 멤버 중 최저 trophies 로 정했으며,
- * 둘째·셋째 자리에도 인덱스를 두었다. 전체 조합 순위를 없애 조합은 브롤러 상세에서 그 브롤러의 것만 보이고, 상위 티어는 X 본인 트로피로 본다.
- * 그래서 X 기준 줄로 바꿨다(`docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md` 결정 4·5·6).
+ * ## X 기준 줄인 이유
+ * 조합은 브롤러 상세에서 그 브롤러의 것만 보이고, 상위 티어는 X 본인 트로피로 본다(`docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md` 결정 4·5·6).
  *
  * 잡이 SQL 로 직접 쓴다.
  */

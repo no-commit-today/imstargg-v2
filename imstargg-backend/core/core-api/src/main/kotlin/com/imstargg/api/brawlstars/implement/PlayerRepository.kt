@@ -167,7 +167,7 @@ class PlayerRepository(
     }
 
     /**
-     * 0 은 받지 못한 값이다. 브론즈 I·엘로 0 은 실제 기록이다(2026-11 경쟁전·명성 표시 스펙, 결정 b).
+     * 0 은 받지 못한 값이다. 브론즈 I·엘로 0 은 실제 기록이다(`docs/superpowers/specs/2026-11-22-player-ranked-fame-display-design.md` 결정 b).
      */
     private fun toRankedRank(rank: PlayerRankedRankEmbeddable): RankedRank? = if (rank.value == 0) null else RankedRank.of(rank.value)
 

@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component
  *
  * 아이템 조회는 player_brawler id 목록(IN, 페이지당 최대 수만 개)이 아니라
  * 플레이어 태그 join(IN 크기 = 페이지 크기 고정) 으로 필터한다.
- * 아이템 5종의 조회 반복은 의도된 명시성이다 (2026-05-22 설계 참조).
+ * 아이템 5종의 조회 반복은 의도된 명시성이다 (`docs/superpowers/specs/2026-05-22-core-batch-stats-flatten-design.md`).
  */
 @Component
 class BrawlerItemOwnershipStatsReader(

@@ -13,7 +13,7 @@ data class BrawlerResultStatsItem(
 )
 
 /**
- * 결과형 통계 - 브롤러 단위. 분모·battleCount 의미와 정정 이력은 [StatsRate.pickRate] 가 정본.
+ * 결과형 통계 - 브롤러 단위. 분모·battleCount 의미는 [StatsRate.pickRate] 가 정본.
  */
 data class BrawlerResultStats(
     val totalBattleCount: Long,

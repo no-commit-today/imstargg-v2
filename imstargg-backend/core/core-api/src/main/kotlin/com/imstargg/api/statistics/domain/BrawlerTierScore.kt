@@ -37,11 +37,8 @@ import kotlin.math.tanh
  * 사전 집계 없이 조회 때 계산한다. 결과는 Redis `statistics` 캐시에 30분 보관되므로,
  * 산식이나 타입을 바꾸면 캐시 키 버전을 올린다.
  *
- * ## 결정 이력
- * 2026-11 스펙 C2 가 픽률을 곱하던 가중을 버리고 가산으로 바꿨고,
- * 티어 경계를 55/52/48/45 에서 60/55/45/40 으로 넓혔고, 표본 하한을 새로 뒀다. 근거 수치는 스펙 부록 C2.
- * 같은 스펙의 2026-11-10 개정이 중앙값을 내는 대상을 티어를 받는 브롤러로 좁혔다(부록 C2.12).
- * 2026-11-29 표본 하한을 300 에서 200 으로 내렸다. 근거는 `docs/superpowers/specs/2026-11-29-stats-grade-floor-trophy-ranges-design.md` 1장.
+ * 산식과 근거 수치는 `docs/superpowers/specs/2026-11-10-brawler-tier-score-design.md` 3장과 부록 C2,
+ * 표본 하한 200 의 근거는 `docs/superpowers/specs/2026-11-29-stats-grade-floor-trophy-ranges-design.md` 1장.
  */
 data class BrawlerTierScore(
     val value: Int,
