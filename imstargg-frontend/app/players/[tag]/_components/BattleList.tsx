@@ -1,35 +1,34 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { Button, StateView } from "@/ds/components";
 import type { Battle } from "@/domains/battle/model";
-import { battleQueries } from "@/domains/battle/queries";
 import type { SliceResponse } from "@/lib/http/types";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { toBattleRow } from "../_lib/battleRows";
+import { usePlayerBattles } from "../_lib/usePlayerBattles";
 import { BattleRow, DESKTOP_COLS } from "./BattleRow";
 
 const FOOT = "flex justify-center px-16 pt-8 pb-16";
 
+const battleCount = (pages: readonly SliceResponse<Battle>[] | undefined) =>
+  pages?.reduce((n, p) => n + p.content.length, 0) ?? 0;
+
 /**
- * '최근 전투' 카드(보드 PlayerDesktop · PlayerMobile). 첫 쪽은 서버 값(같은 키 · 같은 모양이라 initialData)이고,
- * 더 보기는 `battleQueries.playerBattles` 무한 쿼리(25개씩). 실패는 토스트 없이 목록 끝의 글자 + [다시 시도](설계 7절).
+ * '최근 전투' 카드(보드 PlayerDesktop · PlayerMobile). 첫 쪽은 서버 값이고, 더 보기는 `usePlayerBattles` 무한 쿼리(25개씩).
+ * 실패는 토스트 없이 목록 끝의 글자 + [다시 시도](설계 7절). 누른 더 보기가 붙으면 화면 밖 상태 글자가 붙은 수를 한 번 알린다.
  * 갱신이 끝나면 useRenewal 이 이 태그의 쿼리를 무효화해 받은 쪽들을 다시 받는다. 카드 머리의 모드 셀렉트는
  * 백엔드에 모드 인자가 없어 두지 않는다(데이터 공백 문서 1절).
- * 서버가 첫 쪽을 받지 못했으면(firstPage null) initialData 없이 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도](refetch)다.
- * 서버가 이미 다시 시도했으므로 마운트에 저절로 다시 부르지 않는다(서버 HTML 과 수화 첫 그림이 같다).
+ * 서버가 첫 쪽을 받지 못했으면(firstPage null) 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도](refetch)다.
  */
 export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceResponse<Battle> | null }) {
   const titleId = useId();
-  const query = useInfiniteQuery({
-    ...battleQueries.playerBattles(tag),
-    initialData: firstPage ? { pages: [firstPage], pageParams: [0] } : undefined,
-    enabled: firstPage !== null,
-  });
-  // 몇 분 전은 이 목록을 처음 그린 시각으로 센다(서버와 브라우저 시각이 달라 글자가 어긋날 수 있다 — 행이 suppressHydrationWarning).
-  const [now] = useState(() => Date.now());
+  const query = usePlayerBattles(tag, firstPage);
+  // 몇 분 전은 데이터를 받은 시각으로 센다(갱신 · 더 보기로 새로 받으면 다시 잡는다). 캐시에 남은 옛 데이터로 다시 붙으면
+  // 받은 시각이 지나 있어 붙은 시각을 쓴다. 서버와 브라우저 시각이 달라 글자가 어긋날 수 있다 — 행이 suppressHydrationWarning.
+  const [mountedAt] = useState(() => Date.now());
+  const now = Math.max(mountedAt, query.dataUpdatedAt);
   const rows = useMemo(() => {
     if (!query.data) return [];
     const seen = new Map<string, number>();
@@ -53,9 +52,18 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
     if (isFetchNextPageError) retryRef.current?.focus();
     else if (!hasNextPage) endRef.current?.focus();
   }, [isFetchingNextPage, isFetchNextPageError, hasNextPage]);
+  // 누른 더 보기(실패 뒤 다시 시도 포함)가 붙인 수. 누를 때 비워야 같은 수가 연달아 붙어도 다시 읽힌다.
+  // 붙은 것이 없으면(끝) 알리지 않는다: 포커스가 끝 글자로 가 그 글자가 읽힌다. 갱신으로 다시 받은 것은 누른 것이 아니라 알리지 않는다.
+  const [moreStatus, setMoreStatus] = useState("");
   const more = () => {
     asked.current = true;
-    void query.fetchNextPage();
+    setMoreStatus("");
+    const before = battleCount(query.data?.pages);
+    void query.fetchNextPage().then((result) => {
+      if (result.isError) return;
+      const added = battleCount(result.data?.pages) - before;
+      if (added > 0) setMoreStatus(`전투 ${added}개를 더 불러왔어요`);
+    });
   };
 
   let foot;
@@ -123,6 +131,9 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
             {foot}
           </>
         )}
+        <p className="isg-sr" role="status">
+          {moreStatus}
+        </p>
       </section>
       {rows.length > 0 ? <AdUnit slot={AD_SLOTS.playerDetail} /> : null}
     </>
