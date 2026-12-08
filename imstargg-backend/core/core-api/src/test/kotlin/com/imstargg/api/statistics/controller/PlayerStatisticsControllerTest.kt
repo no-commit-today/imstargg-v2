@@ -62,7 +62,7 @@ class PlayerStatisticsControllerTest(
 
     @Test
     fun `경쟁전 브롤러 통계는 유효한 seasonId 로 해당 시즌을 조회한다`() {
-        val season = RankedSeason.V2.all(clock).first()
+        val season = RankedSeason.all(clock).first()
         every { playerStatisticsQueryComposer.getSoloRankedBrawlerStatistics(BrawlStarsTag("#TAG"), any()) } returns
             PlayerBrawlerStatisticsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
 
@@ -74,7 +74,7 @@ class PlayerStatisticsControllerTest(
 
     @Test
     fun `경쟁전 브롤러 통계는 seasonId 가 없으면 현재 시즌을 조회한다`() {
-        val current = RankedSeason.V2.current(clock)
+        val current = RankedSeason.current(clock)
         every { playerStatisticsQueryComposer.getSoloRankedBrawlerStatistics(BrawlStarsTag("#TAG"), any()) } returns
             PlayerBrawlerStatisticsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
 
@@ -86,7 +86,7 @@ class PlayerStatisticsControllerTest(
 
     @Test
     fun `경쟁전 브롤러 역할 통계는 유효한 seasonId 로 해당 시즌을 조회한다`() {
-        val season = RankedSeason.V2.all(clock).first()
+        val season = RankedSeason.all(clock).first()
         every { playerStatisticsQueryComposer.getSoloRankedBrawlerRoleStatistics(BrawlStarsTag("#TAG"), any()) } returns
             PlayerBrawlerRoleStatisticsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
 

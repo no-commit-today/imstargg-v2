@@ -12,10 +12,7 @@ data class BattleEventModeResponse(
     val resultType: BattleEventModeResultType?,
 ) {
     companion object {
-        /**
-         * brawlstars 의 이벤트 모델은 통계를 모른다. 유형은 응답을 합치는 이곳에서 붙인다
-         * (DOMAIN.md: 응답을 합치는 계층은 도메인 사이 의존으로 세지 않는다).
-         */
+        /** 이벤트 모드 모델에는 수집 유형이 없어, 같은 brawlstars 의 [CollectionEventModeTypes] 에서 붙인다. */
         fun of(
             mode: BattleEventMode,
             collectionEventModeTypes: CollectionEventModeTypes,

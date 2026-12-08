@@ -1,7 +1,6 @@
 package com.imstargg.api.brawlstars.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
-import com.imstargg.api.brawlstars.implement.CloudFrontProperties
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import org.springframework.stereotype.Repository

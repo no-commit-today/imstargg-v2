@@ -9,7 +9,7 @@ data class RankedSeasonResponse(
     val endAt: Instant,
 ) {
     companion object {
-        fun of(season: RankedSeason.V2) =
+        fun of(season: RankedSeason) =
             RankedSeasonResponse(
                 id = season.id,
                 startAt = season.startAt.toInstant(),

@@ -38,7 +38,7 @@ class RenewalRepository(
     /**
      * 갱신을 요청 상태로 만들고 그 [Renewal] 을 반환한다. 이미 진행 중이면 [ErrorType.RENEWAL_ALREADY_IN_PROGRESS].
      *
-     * "이미 진행 중" 은 세 경로로 감지되며 모두 이 application 계층에서 CoreException 으로 번역한다:
+     * "이미 진행 중" 은 세 경로로 감지되며 모두 이 implement 계층에서 CoreException 으로 번역한다:
      *  - 논리: 아직 stale 하지 않은 기존 갱신 → [Renewal.canRenew] 검증
      *  - 물리(중복): 동시 최초 요청 경합 → uk_renewal__brawlstarstag_type 위반(DataIntegrityViolationException)
      *  - 물리(낙관락): 동시 재요청 경합 → @Version 충돌(OptimisticLockingFailureException)

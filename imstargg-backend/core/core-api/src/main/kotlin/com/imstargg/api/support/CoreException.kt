@@ -14,16 +14,7 @@ class CoreException : RuntimeException {
         this.errorType = errorType
     }
 
-    constructor(message: String) : this(ErrorType.DEFAULT_ERROR, message)
-
     constructor(errorType: ErrorType, message: String) : super(errorMessage(errorType, message)) {
-        this.errorType = errorType
-    }
-
-    constructor(message: String, cause: Throwable) : this(ErrorType.DEFAULT_ERROR, message, cause)
-
-    constructor(errorType: ErrorType, message: String, cause: Throwable) :
-        super(errorMessage(errorType, message), cause) {
         this.errorType = errorType
     }
 }

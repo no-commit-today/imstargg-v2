@@ -23,6 +23,6 @@ class SeasonController(
     @GetMapping("/v1/seasons/ranked")
     fun ranked(): ResponseEntity<ListResponse<RankedSeasonResponse>> =
         ResponseEntity.ok(
-            ListResponse(RankedSeason.V2.all(clock).map(RankedSeasonResponse::of)),
+            ListResponse(RankedSeason.all(clock).map(RankedSeasonResponse::of)),
         )
 }

@@ -5,7 +5,6 @@ import com.imstargg.api.brawlstars.domain.Message
 import com.imstargg.api.brawlstars.domain.Messages
 import com.imstargg.api.brawlstars.domain.event.BattleEvent
 import com.imstargg.api.brawlstars.domain.event.BattleEventMode
-import com.imstargg.api.brawlstars.implement.CloudFrontProperties
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity

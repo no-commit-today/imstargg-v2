@@ -62,10 +62,7 @@ class BattleEventRegistrationAlertJobConfig(
     @JobScope
     fun dateJobParameter() = DateJobParameter()
 
-    /**
-     * incrementer 를 두지 않는다: 잡에 incrementer 가 있으면 `JobOperator.start` 가 실행 인자를 버리고
-     * run.id 만 넘겨, 필수 파라미터 `date` 검증에서 매번 실패한다.
-     */
+    /** incrementer 를 두지 않는다(`JobParametersIncrementerGuardTest`). */
     @Bean(JOB_NAME)
     fun battleEventRegistrationAlertJob(): Job =
         JobBuilder(JOB_NAME, jobRepository)

@@ -33,11 +33,11 @@ class BattleEventService(
         return ids.mapNotNull(eventsById::get)
     }
 
-    private fun resolveRankedSeason(seasonId: Int?): RankedSeason.V2 {
+    private fun resolveRankedSeason(seasonId: Int?): RankedSeason {
         if (seasonId == null) {
-            return RankedSeason.V2.current(clock)
+            return RankedSeason.current(clock)
         }
-        return RankedSeason.V2.findUntilCurrent(seasonId, clock)
+        return RankedSeason.findUntilCurrent(seasonId, clock)
             ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
     }
 

@@ -1,6 +1,5 @@
 package com.imstargg.batch.statistics.implement.ownership
 
-import com.imstargg.batch.statistics.implement.ownership.BrawlerItemOwnershipStatsAccumulator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 

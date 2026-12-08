@@ -11,7 +11,6 @@ import com.imstargg.api.brawlstars.domain.brawler.Gadget
 import com.imstargg.api.brawlstars.domain.brawler.Gear
 import com.imstargg.api.brawlstars.domain.brawler.HyperCharge
 import com.imstargg.api.brawlstars.domain.brawler.StarPower
-import com.imstargg.api.brawlstars.implement.CloudFrontProperties
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType

@@ -7,6 +7,11 @@ import kotlin.reflect.full.declaredFunctions
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.valueParameters
 
+/**
+ * 통계 `*WithCache` 의 `@Cacheable` 키 규칙을 지킨다.
+ * - 메서드에 파라미터를 더하거나 빼면 key 표현식도 함께 바꾼다(빠지면 첫 테스트가 실패한다).
+ * - 키 형식이나 캐시에 담는 타입의 모양이 바뀌면 그 메서드의 `v{N}:` 를 올린다(스냅샷 테스트가 형식 변경을 알린다).
+ */
 class StatisticsCacheKeyTest {
     private val targets =
         listOf(

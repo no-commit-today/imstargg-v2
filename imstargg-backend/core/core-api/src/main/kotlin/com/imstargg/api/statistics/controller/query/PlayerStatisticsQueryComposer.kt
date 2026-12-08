@@ -36,7 +36,7 @@ class PlayerStatisticsQueryComposer(
 
     fun getSoloRankedBrawlerStatistics(
         playerTag: BrawlStarsTag,
-        season: RankedSeason.V2,
+        season: RankedSeason,
     ): PlayerBrawlerStatisticsResponse =
         buildBrawlerStatistics(
             playerTag = playerTag,
@@ -58,7 +58,7 @@ class PlayerStatisticsQueryComposer(
 
     fun getSoloRankedBrawlerRoleStatistics(
         playerTag: BrawlStarsTag,
-        season: RankedSeason.V2,
+        season: RankedSeason,
     ): PlayerBrawlerRoleStatisticsResponse =
         buildBrawlerRoleStatistics(
             playerTag = playerTag,

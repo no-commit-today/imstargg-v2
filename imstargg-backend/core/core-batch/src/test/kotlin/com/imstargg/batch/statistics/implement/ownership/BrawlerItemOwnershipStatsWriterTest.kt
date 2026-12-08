@@ -1,6 +1,5 @@
 package com.imstargg.batch.statistics.implement.ownership
 
-import com.imstargg.batch.statistics.implement.ownership.BrawlerItemOwnershipStatsResult
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
 import com.imstargg.core.enums.BrawlerTrophyRange
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerBuffyOwnershipStatsJpaRepository

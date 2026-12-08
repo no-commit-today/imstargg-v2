@@ -14,10 +14,6 @@ import com.imstargg.batch.statistics.domain.patch.StatsCheckpointUpdate
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.batch.statistics.implement.StatsBattleAssembler
-import com.imstargg.batch.statistics.implement.patch.BrawlerBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerEnemyBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerPairBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.job.patch.PatchStatsAggregations
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.CollectionEventModeType

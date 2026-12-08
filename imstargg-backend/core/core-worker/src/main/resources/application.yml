@@ -89,12 +89,6 @@ app:
 spring:
   config:
     activate:
-      on-profile: dev
-
----
-spring:
-  config:
-    activate:
       on-profile: prod
 
 # brawlstars-client.yml 의 prod 값(초당 10회, core-batch 와 공용)을 worker 만 덮는다. 제한기는 파드마다 따로 걸리므로

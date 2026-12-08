@@ -28,12 +28,10 @@ object StatsRate {
      * 6 은 [CollectionEventModeType.RESULT_SLOTS_PER_GAME] 이다.
      *
      * ## 결정 이력
-     * - 이전 `GameSlots.totalGameCount` 의 결정을 이어받는다.
-     *   2026-11 스펙 B 부터 조합·카운터 분모는 1인 테이블이 아니라 각 테이블에서 내므로 이 함수는 1인 통계만 쓴다.
+     * - 2026-11 스펙 B 부터 조합·카운터 분모는 1인 테이블이 아니라 각 테이블에서 내므로 이 함수는 1인 통계만 쓴다.
      *   조합·카운터 환산은 [pairTeamCount]·[enemyGameCount] 참조.
      * - 2026-11 스펙 A 로 "이벤트별 내림 후 합산" 에서 "합산 후 한 번 나누기" 로 바꿨다.
      *   지원하는 결과형 모드가 모두 2×3 이라 이벤트마다 슬롯 수가 달라지지 않기 때문이다.
-     *   이전 GameSlots 의 이벤트 단위 내림 테스트(2026-11 스펙 A 에서 삭제)는 이 변경으로 의도적으로 뒤집었다.
      *   합산 후 한 번만 나누는 동작은 `BrawlerResultStatisticsTest` 가 고정한다.
      *
      * @param resultSlotSum 조회 범위 안 결과형 통계의 슬롯 합 (victory + defeat + draw)
