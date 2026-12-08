@@ -40,15 +40,12 @@ class BrawlerListCollectTask(
             return
         }
 
+        val distinctBrawlers = brawlers.distinctBy { it.id }
         val brawlerEntities =
-            brawlers
-                .distinctBy { it.id }
-                .map { BrawlStarsApiBrawlerEntity(brawlStarsId = it.id, name = it.name, collectedAt = now) }
+            distinctBrawlers.map { BrawlStarsApiBrawlerEntity(brawlStarsId = it.id, name = it.name, collectedAt = now) }
         val itemEntities =
-            brawlers
-                .distinctBy {
-                    it.id
-                }.flatMap { it.toItems(now) }
+            distinctBrawlers
+                .flatMap { it.toItems(now) }
                 .distinctBy { Triple(it.brawlerBrawlStarsId, it.type, it.brawlStarsId) }
 
         transactionRunner.run { _, _ ->

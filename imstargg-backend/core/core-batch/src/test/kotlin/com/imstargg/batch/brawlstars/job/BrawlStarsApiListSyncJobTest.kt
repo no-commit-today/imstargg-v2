@@ -36,6 +36,11 @@ class BrawlStarsApiListSyncJobTest(
     }
 
     @Test
+    fun `잡 이름은 운영 CronJob 이 쓰는 이름이다`() {
+        assertThat(job.name).isEqualTo("brawlStarsApiListSyncJob")
+    }
+
+    @Test
     fun `두 스텝이 각각 브롤러 목록과 모드 목록을 저장한다`() {
         // given
         every { brawlStarsClient.getBrawlers() } returns

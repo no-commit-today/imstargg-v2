@@ -16,6 +16,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlSt
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import io.mockk.every
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -122,6 +123,37 @@ class BrawlerListCollectTaskTest(
         sut.collect()
 
         // then
+        assertThat(brawlerRepository.findAll().map { it.brawlStarsId }).containsExactly(16000000)
+        assertThat(itemRepository.findAll().map { it.brawlStarsId }).containsExactly(23000001)
+    }
+
+    @Test
+    fun `저장이 실패하면 기존 표가 그대로 남는다`() {
+        // given
+        brawlerRepository.save(
+            BrawlStarsApiBrawlerEntity(brawlStarsId = 16000000, name = "SHELLY", collectedAt = Instant.parse("2026-12-01T00:00:00Z")),
+        )
+        itemRepository.save(
+            BrawlStarsApiBrawlerItemEntity(
+                brawlerBrawlStarsId = 16000000,
+                type = BrawlStarsApiBrawlerItemType.GADGET,
+                brawlStarsId = 23000001,
+                name = "FAST FORWARD",
+                collectedAt = Instant.parse("2026-12-01T00:00:00Z"),
+            ),
+        )
+        every { brawlStarsClient.getBrawlers() } returns
+            ListResponse(
+                items =
+                    listOf(
+                        brawler(id = 16000001, name = "COLT", gearIds = emptyList())
+                            .copy(gadgets = listOf(AccessoryResponse(id = 23000002, name = "X".repeat(300)))),
+                    ),
+                paging = null,
+            )
+
+        // when & then
+        assertThatThrownBy { sut.collect() }.isInstanceOf(Exception::class.java)
         assertThat(brawlerRepository.findAll().map { it.brawlStarsId }).containsExactly(16000000)
         assertThat(itemRepository.findAll().map { it.brawlStarsId }).containsExactly(23000001)
     }
