@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BrawlerAvatar, Button, Card, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
 import type { Brawler, BrawlerItems } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domains/statistics/model";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import { DEFAULT_TROPHY_RANGE, parseTrophyRange, type BrawlerTrophyRange } from "@/domains/statistics/ranges";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { GEAR_ROWS_MOBILE, TROPHY_OPTIONS, buildGroups, type BuildRow } from "../_lib/buildRows";
@@ -50,7 +50,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
   const groupId = useId();
   const [gearsOpen, setGearsOpen] = useState(false);
   const query = useQuery({
-    ...statisticsQueries.itemOwnership(brawler.id, trophy),
+    ...statsQueries.itemOwnership(brawler.id, trophy),
     ...serverSnapshot(trophy === DEFAULT_TROPHY_RANGE ? initial : null, renderedAt),
   });
   const groups = useMemo(() => (query.data ? buildGroups(items, query.data) : undefined), [items, query.data]);

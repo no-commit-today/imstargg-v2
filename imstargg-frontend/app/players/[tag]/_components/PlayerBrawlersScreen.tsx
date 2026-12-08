@@ -18,7 +18,7 @@ import {
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerSeasonType } from "@/domains/statistics/api";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import { useShallowSearchParams } from "@/web/shallowSearch";
 import {
   DEFAULT_OWNED_SORT,
@@ -64,7 +64,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   const isDefault = stats !== null && type === "trophy" && season === stats.season;
 
   const query = useQuery({
-    ...statisticsQueries.playerSeasonStats(tag, type, season),
+    ...statsQueries.playerSeasonStats(tag, type, season),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
     initialData: isDefault ? stats.value : undefined,
     placeholderData: keepPreviousData,

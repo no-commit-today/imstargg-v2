@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
 import type { BattleEvent } from "@/domains/event/model";
-import { toBrawlerRankStats, toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { toBrawlerRankStats, toBrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
 import { server } from "../../../../tests/setup/msw";
@@ -72,8 +72,8 @@ function resultData(over: Partial<EventPageData> = {}, stats?: Partial<{ event: 
     stats: {
       type: "result",
       patches: stats?.patches ?? PATCHES,
-      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStatistics(EVENT_A as never),
-      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStatistics(OVERALL_A as never),
+      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStats(EVENT_A as never),
+      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStats(OVERALL_A as never),
     },
     ...over,
   };
@@ -307,7 +307,7 @@ describe("EventScreen — 결과형", () => {
 
   it("기본 조건인데 티어 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
     useStatsApi();
-    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStatistics(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
+    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStats(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
       pathname: "/events/15001330",
     });
     expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();

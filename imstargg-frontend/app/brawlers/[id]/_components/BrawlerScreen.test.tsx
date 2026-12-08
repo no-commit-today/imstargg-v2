@@ -10,7 +10,7 @@ import { toBrawlerWithItems } from "@/domains/brawler/model";
 import { toBattleEvent, toRotationEvent } from "@/domains/event/model";
 import { toBrawlerRanking } from "@/domains/ranking/model";
 import {
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   toEnemyResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
@@ -42,7 +42,7 @@ const PATCHES: StatsPatch[] = [
   { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T14:59:59Z" },
 ];
 const detail = toBrawlerWithItems(coltDetail as any);
-const STATS = toBrawlerResultStatistics(resultAll as any);
+const STATS = toBrawlerResultStats(resultAll as any);
 
 function pageData(over: Partial<BrawlerPageData> = {}): BrawlerPageData {
   return {

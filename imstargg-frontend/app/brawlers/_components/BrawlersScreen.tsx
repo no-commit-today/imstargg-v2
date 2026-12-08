@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, Filters, SearchField, Select, Skeleton, StateView, type TableSort } from "@/ds/components";
-import { isDefaultStatsFilter, statisticsQueries, toStatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
@@ -65,7 +65,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const statsFilter = toStatsFilter(filter);
   const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const query = useQuery({
-    ...statisticsQueries.brawlerResult(null, statsFilter),
+    ...statsQueries.brawlerResult(null, statsFilter),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
     ...serverSnapshot(isDefault ? stats : null, renderedAt),
     placeholderData: keepPreviousData,

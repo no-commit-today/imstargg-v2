@@ -1,12 +1,12 @@
 import { eventApi } from "@/domains/event/api";
 import type { BattleEventModeResultType } from "@/domains/event/dto";
 import { toBattleEvent, type BattleEvent } from "@/domains/event/model";
-import { statisticsApi } from "@/domains/statistics/api";
+import { statsApi } from "@/domains/statistics/api";
 import {
   toBrawlerRankStats,
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   type BrawlerRankStats,
-  type BrawlerResultStatistics,
+  type BrawlerResultStats,
 } from "@/domains/statistics/model";
 import { toStatsPatch, type StatsPatch } from "@/domains/statistics/patch";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
@@ -15,14 +15,14 @@ import { isNotFound } from "@/lib/http/errors";
 
 /**
  * 모드의 통계 유형에 따른 첫 통계. 패치가 비어 있으면(통계 준비 중) 통계는 null 이다.
- * 클라이언트의 `statisticsQueries.brawlerResult(eventId | null, 기본 조건)` · `brawlerRank(eventId, 기본 조건)` 과
+ * 클라이언트의 `statsQueries.brawlerResult(eventId | null, 기본 조건)` · `brawlerRank(eventId, 기본 조건)` 과
  * 같은 키 · 같은 모양이라 그 쿼리의 initialData 로 넘긴다.
  */
 export type EventStats =
   /** 통계를 모으지 않는 모드(`resultType == null`) 또는 모드가 없는 이벤트: 통계를 부르지 않는다. */
   | { type: "unsupported" }
   /** 결과형: 이 이벤트 1인 통계 + 같은 조건 모든 이벤트 1인 통계('전체 대비 %p'). */
-  | { type: "result"; patches: StatsPatch[]; event: BrawlerResultStatistics | null; overall: BrawlerResultStatistics | null }
+  | { type: "result"; patches: StatsPatch[]; event: BrawlerResultStats | null; overall: BrawlerResultStats | null }
   /** 순위형: 평균 순위. 전체 전투 수는 응답에 없다. */
   | { type: "rank"; patches: StatsPatch[]; rank: BrawlerRankStats[] | null };
 
@@ -42,20 +42,20 @@ const SHORT = { next: { revalidate: CACHE_SECONDS.SHORT } };
 
 function loadStats(eventId: number, resultType: BattleEventModeResultType | null): Promise<EventStats> {
   if (resultType === null) return Promise.resolve({ type: "unsupported" });
-  return statisticsApi.patches(SHORT).then(async (res): Promise<EventStats> => {
+  return statsApi.patches(SHORT).then(async (res): Promise<EventStats> => {
     const patches = res.content.map(toStatsPatch);
     const latest = patches[0]?.patchDate;
     if (resultType === "RANK") {
       if (latest === undefined) return { type: "rank", patches, rank: null };
-      const rank = await statisticsApi.brawlerRank({ eventId, tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT);
+      const rank = await statsApi.brawlerRank({ eventId, tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT);
       return { type: "rank", patches, rank: rank.content.map(toBrawlerRankStats) };
     }
     if (latest === undefined) return { type: "result", patches, event: null, overall: null };
     const [event, overall] = await Promise.all([
-      statisticsApi.brawlerResult({ eventId, tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT),
-      statisticsApi.brawlerResult({ tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT),
+      statsApi.brawlerResult({ eventId, tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT),
+      statsApi.brawlerResult({ tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, SHORT),
     ]);
-    return { type: "result", patches, event: toBrawlerResultStatistics(event), overall: toBrawlerResultStatistics(overall) };
+    return { type: "result", patches, event: toBrawlerResultStats(event), overall: toBrawlerResultStats(overall) };
   });
 }
 

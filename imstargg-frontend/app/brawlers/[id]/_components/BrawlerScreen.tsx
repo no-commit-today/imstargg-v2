@@ -21,7 +21,7 @@ import {
 } from "@/ds/components";
 import { brawlerQueries } from "@/domains/brawler/queries";
 import { formatPatchLabel } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, toStatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import {
   DEFAULT_TROPHY_RANGE,
   STATS_TIER_RANGES,
@@ -101,7 +101,7 @@ export function BrawlerScreen({
 
   // 머리 지표는 표가 아니라 앞 조건 값을 두지 않는다(keepPreviousData 없음): 받는 동안 덩어리(aria-busy).
   const head = useQuery({
-    ...statisticsQueries.brawlerResult(eventId, statsFilter),
+    ...statsQueries.brawlerResult(eventId, statsFilter),
     ...serverSnapshot(isDefault && eventId === null ? stats : null, renderedAt),
   });
   const metrics = useMemo(() => (head.data ? heroMetrics(head.data, brawler.id) : undefined), [head.data, brawler.id]);

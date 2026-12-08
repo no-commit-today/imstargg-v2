@@ -1,6 +1,6 @@
 import { rarityLabel, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
-import type { BrawlerResultStatistics } from "@/domains/statistics/model";
+import type { BrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsTier } from "@/domains/statistics/tier";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { hasFinalConsonant } from "@/lib/korean";
@@ -22,7 +22,7 @@ export interface HeroMetrics {
  * 1인 통계에서 이 브롤러 줄의 머리 지표. 줄이 없거나 티어가 없으면(표본 부족, 기준값은 서버에만 둔다) null —
  * 머리는 '데이터가 부족해요' 다(데이터 공백 문서 2절).
  */
-export function heroMetrics(stats: BrawlerResultStatistics, brawlerId: number): HeroMetrics | null {
+export function heroMetrics(stats: BrawlerResultStats, brawlerId: number): HeroMetrics | null {
   const item = stats.items.find((i) => i.brawler?.id === brawlerId);
   if (!item || item.tier === null) return null;
   return {

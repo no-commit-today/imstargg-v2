@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { skipToken } from "@tanstack/react-query";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, toStatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 
 const PATCHES: StatsPatch[] = [
   { patchDate: "2026-11-11", lastBattleAt: "2026-11-20T00:00:00Z" },
@@ -30,8 +30,8 @@ describe("isDefaultStatsFilter", () => {
 
 describe("조건이 없는 쿼리", () => {
   it("1인 · 순위 통계와 시즌 통계는 skipToken 으로 부르지 않는다", () => {
-    expect(statisticsQueries.brawlerResult(null, null).queryFn).toBe(skipToken);
-    expect(statisticsQueries.brawlerRank(15000001, null).queryFn).toBe(skipToken);
-    expect(statisticsQueries.playerSeasonStats("#ABC", "trophy", null).queryFn).toBe(skipToken);
+    expect(statsQueries.brawlerResult(null, null).queryFn).toBe(skipToken);
+    expect(statsQueries.brawlerRank(15000001, null).queryFn).toBe(skipToken);
+    expect(statsQueries.playerSeasonStats("#ABC", "trophy", null).queryFn).toBe(skipToken);
   });
 });

@@ -6,8 +6,8 @@ import { eventApi } from "@/domains/event/api";
 import { toBattleEvent } from "@/domains/event/model";
 import { playerApi } from "@/domains/player/api";
 import { toPlayer } from "@/domains/player/model";
-import { statisticsApi } from "@/domains/statistics/api";
-import { toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { statsApi } from "@/domains/statistics/api";
+import { toBrawlerResultStats } from "@/domains/statistics/model";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { runSearch, type SearchFetchers, type SearchView } from "@/features/search/runSearch";
 import { CACHE_SECONDS } from "@/lib/cache";
@@ -34,11 +34,11 @@ function serverFetchers(): SearchFetchers {
     brawlers: (q) => brawlerApi.search(q, fresh).then((r) => r.content.map(toBrawler)),
     events: (q) => eventApi.search(q, fresh).then((r) => r.content.map(toBattleEvent)),
     brawlerStats: async () => {
-      const patches = await statisticsApi.patches(short);
+      const patches = await statsApi.patches(short);
       const latest = patches.content[0]?.patchDate;
       if (latest === undefined) return [];
-      const dto = await statisticsApi.brawlerResult({ tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, short);
-      return toBrawlerResultStatistics(dto).items;
+      const dto = await statsApi.brawlerResult({ tierRange: DEFAULT_TIER_RANGE, patchDate: latest }, short);
+      return toBrawlerResultStats(dto).items;
     },
   };
 }

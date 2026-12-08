@@ -1,7 +1,7 @@
 import { queryOptions, skipToken } from "@tanstack/react-query";
 import {
   playerSeasonStats,
-  statisticsApi,
+  statsApi,
   type BrawlerResultParams,
   type ItemOwnershipParams,
   type BrawlerCombinationParams,
@@ -9,7 +9,7 @@ import {
 } from "@/domains/statistics/api";
 import {
   toBrawlerRankStats,
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   toEnemyResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
@@ -40,11 +40,11 @@ export function isDefaultStatsFilter(filter: StatsFilter | null, patches: StatsP
   return filter !== null && filter.tierRange === DEFAULT_TIER_RANGE && isRecentPatchDate(patches, filter.patchDate);
 }
 
-export const statisticsQueries = {
+export const statsQueries = {
   patches: () =>
     queryOptions({
       queryKey: queryKeys.statistics.patches(),
-      queryFn: ({ signal }) => statisticsApi.patches({ signal }).then((r) => r.content.map(toStatsPatch)),
+      queryFn: ({ signal }) => statsApi.patches({ signal }).then((r) => r.content.map(toStatsPatch)),
     }),
   /**
    * 1인 통계. eventId 가 null 이면 전체 이벤트(키 · 요청에 eventId 를 넣지 않는다).
@@ -62,7 +62,7 @@ export const statisticsQueries = {
       queryFn:
         params === null
           ? skipToken
-          : ({ signal }) => statisticsApi.brawlerResult(params, { signal }).then(toBrawlerResultStatistics),
+          : ({ signal }) => statsApi.brawlerResult(params, { signal }).then(toBrawlerResultStats),
     });
   },
   /** 이벤트의 순위형 통계. 조건이 없으면(null) 부르지 않는다(skipToken). */
@@ -73,7 +73,7 @@ export const statisticsQueries = {
       queryFn:
         params === null
           ? skipToken
-          : ({ signal }) => statisticsApi.brawlerRank(params, { signal }).then((r) => r.content.map(toBrawlerRankStats)),
+          : ({ signal }) => statsApi.brawlerRank(params, { signal }).then((r) => r.content.map(toBrawlerRankStats)),
     });
   },
   pairResult: (brawlerId: number, filter: StatsFilter) => {
@@ -81,7 +81,7 @@ export const statisticsQueries = {
     return queryOptions({
       queryKey: queryKeys.statistics.pairResult(params),
       queryFn: ({ signal }) =>
-        statisticsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStatsItem)),
+        statsApi.pairResult(params, { signal }).then((r) => r.content.map(toPairResultStatsItem)),
     });
   },
   trioResult: (brawlerId: number, filter: StatsFilter) => {
@@ -89,7 +89,7 @@ export const statisticsQueries = {
     return queryOptions({
       queryKey: queryKeys.statistics.trioResult(params),
       queryFn: ({ signal }) =>
-        statisticsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStatsItem)),
+        statsApi.trioResult(params, { signal }).then((r) => r.content.map(toTrioResultStatsItem)),
     });
   },
   enemyResult: (brawlerId: number, filter: StatsFilter) => {
@@ -97,14 +97,14 @@ export const statisticsQueries = {
     return queryOptions({
       queryKey: queryKeys.statistics.enemyResult(params),
       queryFn: ({ signal }) =>
-        statisticsApi.enemyResult(params, { signal }).then((r) => r.content.map(toEnemyResultStatsItem)),
+        statsApi.enemyResult(params, { signal }).then((r) => r.content.map(toEnemyResultStatsItem)),
     });
   },
   itemOwnership: (brawlerId: number, trophy: BrawlerTrophyRange) => {
     const params: ItemOwnershipParams = { brawlerId, trophyRange: trophy };
     return queryOptions({
       queryKey: queryKeys.statistics.itemOwnership(params),
-      queryFn: ({ signal }) => statisticsApi.itemOwnership(params, { signal }).then(toItemOwnership),
+      queryFn: ({ signal }) => statsApi.itemOwnership(params, { signal }).then(toItemOwnership),
     });
   },
   /**

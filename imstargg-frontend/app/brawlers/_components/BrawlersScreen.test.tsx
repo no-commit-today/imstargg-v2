@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
 import { toBrawler } from "@/domains/brawler/model";
-import { toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { toBrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { server } from "../../../tests/setup/msw";
 import { hydrateAt } from "../../../tests/setup/hydrateAt";
@@ -90,7 +90,7 @@ function screenUi(opts: { patches?: StatsPatch[]; withStats?: boolean; renderedA
     <BrawlersScreen
       brawlers={BRAWLERS}
       patches={patches}
-      stats={withStats ? toBrawlerResultStatistics(DEFAULT_STATS as Parameters<typeof toBrawlerResultStatistics>[0]) : null}
+      stats={withStats ? toBrawlerResultStats(DEFAULT_STATS as Parameters<typeof toBrawlerResultStats>[0]) : null}
       renderedAt={opts.renderedAt ?? Date.now()}
     />
   );
@@ -423,7 +423,7 @@ describe("BrawlersScreen", () => {
       <BrawlersScreen
         brawlers={BRAWLERS}
         patches={PATCHES}
-        stats={toBrawlerResultStatistics(untiered as Parameters<typeof toBrawlerResultStatistics>[0])}
+        stats={toBrawlerResultStats(untiered as Parameters<typeof toBrawlerResultStats>[0])}
         renderedAt={Date.now()}
       />,
     );

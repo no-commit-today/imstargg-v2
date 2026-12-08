@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Brawler } from "@/domains/brawler/model";
-import { toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { toBrawlerResultStats } from "@/domains/statistics/model";
 import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json";
 import { heroMeta, heroMetrics, withPartner, withSubject } from "./heroView";
 
-const stats = toBrawlerResultStatistics(resultAll as Parameters<typeof toBrawlerResultStatistics>[0]);
+const stats = toBrawlerResultStats(resultAll as Parameters<typeof toBrawlerResultStats>[0]);
 
 describe("heroMetrics", () => {
   it("이 브롤러 줄의 티어 · 점수 · 승률 · 픽률 · 스타플레이어 · 이 브롤러 전투 수(전체 전투 수가 아니다)", () => {
@@ -25,10 +25,10 @@ describe("heroMetrics", () => {
 
   it("점수의 소수는 그대로 쓴다", () => {
     const colt = resultAll.items.find((i) => i.brawler?.id === 16000001);
-    const one = toBrawlerResultStatistics({
+    const one = toBrawlerResultStats({
       totalBattleCount: 10,
       items: [{ ...colt, tierScore: 92.4, tier: "S" }],
-    } as Parameters<typeof toBrawlerResultStatistics>[0]);
+    } as Parameters<typeof toBrawlerResultStats>[0]);
     expect(heroMetrics(one, 16000001)?.tierScore).toBe("92.4");
   });
 });

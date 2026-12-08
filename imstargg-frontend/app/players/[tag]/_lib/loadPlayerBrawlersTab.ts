@@ -10,7 +10,7 @@ export interface PlayerBrawlersTabData {
   /** 경쟁전 시즌 id, 최신이 앞. */
   rankedSeasons: number[];
   /**
-   * 기본 조건(트로피전 · 최신 브롤 패스 시즌)의 통계. 클라이언트의 `statisticsQueries.playerSeasonStats(tag, "trophy", season)`
+   * 기본 조건(트로피전 · 최신 브롤 패스 시즌)의 통계. 클라이언트의 `statsQueries.playerSeasonStats(tag, "trophy", season)`
    * 과 같은 키 · 같은 모양이라 initialData 로 넘긴다. 시즌이 없으면 null.
    */
   stats: { season: number; value: PlayerSeasonStats } | null;

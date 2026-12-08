@@ -5,7 +5,7 @@ import { toBrawlerWithItems } from "@/domains/brawler/model";
 import { toBattleEvent, toRotationEvent } from "@/domains/event/model";
 import { toBrawlerRanking } from "@/domains/ranking/model";
 import {
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   toEnemyResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
@@ -57,7 +57,7 @@ function pageData(over: Partial<BrawlerPageData> = {}): BrawlerPageData {
     items: detail.items,
     info: brawlerInfo as unknown as BrawlerInfoResponse,
     patches: PATCHES,
-    stats: toBrawlerResultStatistics(resultAll as any),
+    stats: toBrawlerResultStats(resultAll as any),
     enemy: enemyColt.content.map((d) => toEnemyResultStatsItem(d as any)),
     pair: pairColt.content.map((d) => toPairResultStatsItem(d as any)),
     trio: trioColt.content.map((d) => toTrioResultStatsItem(d as any)),

@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { SegmentedControl, type ChoiceOption } from "@/ds/components";
 import type { Brawler } from "@/domains/brawler/model";
-import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { statsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import type { EnemyResultStatsItem, PairResultStatsItem, TrioResultStatsItem } from "@/domains/statistics/model";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
@@ -56,17 +56,17 @@ export function MatchupSection({ brawler, filter, isDefault, initial, renderedAt
   const [comboPick, setComboPick] = useState<ComboPick>("pair");
   const common = { placeholderData: keepPreviousData } as const;
   const enemy = useQuery({
-    ...statisticsQueries.enemyResult(brawler.id, filter),
+    ...statsQueries.enemyResult(brawler.id, filter),
     ...serverSnapshot(isDefault ? initial.enemy : null, renderedAt),
     ...common,
   });
   const pair = useQuery({
-    ...statisticsQueries.pairResult(brawler.id, filter),
+    ...statsQueries.pairResult(brawler.id, filter),
     ...serverSnapshot(isDefault ? initial.pair : null, renderedAt),
     ...common,
   });
   const trio = useQuery({
-    ...statisticsQueries.trioResult(brawler.id, filter),
+    ...statsQueries.trioResult(brawler.id, filter),
     ...serverSnapshot(isDefault ? initial.trio : null, renderedAt),
     ...common,
   });

@@ -4,7 +4,7 @@ import { brawlerQueries } from "@/domains/brawler/queries";
 import { clubQueries } from "@/domains/club/queries";
 import { eventQueries } from "@/domains/event/queries";
 import { playerQueries } from "@/domains/player/queries";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import type { StatsTierRange } from "@/domains/statistics/ranges";
 import { useDebouncedValue } from "@/web/useDebouncedValue";
 import { runSearch, type SearchFetchers, type SearchView } from "./runSearch";
@@ -25,10 +25,10 @@ function clientFetchers(qc: QueryClient): SearchFetchers {
     brawlers: (q) => qc.fetchQuery(brawlerQueries.search(q)),
     events: (q) => qc.fetchQuery(eventQueries.search(q)),
     brawlerStats: async () => {
-      const patches = await qc.fetchQuery(statisticsQueries.patches());
+      const patches = await qc.fetchQuery(statsQueries.patches());
       if (patches.length === 0) return [];
       const stats = await qc.fetchQuery(
-        statisticsQueries.brawlerResult(null, { tierRange: STATS_TIER, patchDate: patches[0].patchDate }),
+        statsQueries.brawlerResult(null, { tierRange: STATS_TIER, patchDate: patches[0].patchDate }),
       );
       return stats.items;
     },

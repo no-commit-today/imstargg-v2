@@ -3,9 +3,9 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
-import type { BrawlerResultStatistics } from "@/domains/statistics/model";
+import type { BrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statisticsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
@@ -22,8 +22,8 @@ const FILTER_DEFAULTS = {};
 /** 지금 보이는 표의 조건과 그 조건의 두 통계(이벤트 · 모든 이벤트). 늘 같은 조건끼리다. */
 interface ShownPair {
   filter: StatsFilter;
-  event: BrawlerResultStatistics;
-  overall: BrawlerResultStatistics;
+  event: BrawlerResultStats;
+  overall: BrawlerResultStats;
 }
 
 const sameFilter = (a: StatsFilter, b: StatsFilter | null) => a.tierRange === b?.tierRange && a.patchDate === b.patchDate;
@@ -32,8 +32,8 @@ export interface ResultStatsProps {
   eventId: number;
   patches: StatsPatch[];
   /** 기본 조건(트로피 1,000+ · 최신 패치)의 이벤트 1인 통계 · 모든 이벤트 1인 통계. 패치가 없으면 null. */
-  event: BrawlerResultStatistics | null;
-  overall: BrawlerResultStatistics | null;
+  event: BrawlerResultStats | null;
+  overall: BrawlerResultStats | null;
   /** 서버가 그린 시각(ms): 메타 줄의 첫 글자와 서버 값의 나이(initialDataUpdatedAt). */
   renderedAt: number;
 }
@@ -53,11 +53,11 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   const isDefault = isDefaultStatsFilter(statsFilter, patches);
   // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건의 앞 값은 쿼리가 아니라 아래 짝(shown)이 지킨다.
   const eventQuery = useQuery({
-    ...statisticsQueries.brawlerResult(eventId, statsFilter),
+    ...statsQueries.brawlerResult(eventId, statsFilter),
     ...serverSnapshot(isDefault ? event : null, renderedAt),
   });
   const overallQuery = useQuery({
-    ...statisticsQueries.brawlerResult(null, statsFilter),
+    ...statsQueries.brawlerResult(null, statsFilter),
     ...serverSnapshot(isDefault ? overall : null, renderedAt),
   });
 
