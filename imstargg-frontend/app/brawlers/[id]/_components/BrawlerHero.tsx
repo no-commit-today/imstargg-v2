@@ -53,7 +53,7 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
         <div className="isg-hero__plane">
           <span className="isg-hero__art">
             {rarity === "ultra" ? <UltraCells cols={6} rows={5} /> : null}
-            <GameImage src={portraitUrl} alt="" />
+            <GameImage src={portraitUrl} alt="" loading="eager" fetchPriority="high" />
           </span>
           <div className="isg-hero__id">
             <div className="isg-hero__title">

@@ -11,6 +11,8 @@ describe("BrawlerAvatar — 초상", () => {
     expect(img.tagName.toLowerCase()).toBe("img");
     expect(img).toHaveClass("isg-avatar__img");
     expect(img).toHaveAttribute("src", COLT);
+    expect(img).toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
     const root = img.parentElement!;
     expect(root.tagName.toLowerCase()).toBe("span");
     expect(root).toHaveClass("isg-avatar");

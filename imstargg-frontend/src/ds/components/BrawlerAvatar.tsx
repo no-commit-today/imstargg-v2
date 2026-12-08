@@ -44,7 +44,14 @@ export function BrawlerAvatar(props: BrawlerAvatarProps) {
   );
   const img = src ? (
     // eslint-disable-next-line @next/next/no-img-element -- 게임 그림은 onError 로 빼야 해서 네이티브 img(설계 4절 · DS 문서)
-    <img {...imgProps} className="isg-avatar__img" src={src} alt={decorative ? "" : name} />
+    <img
+      {...imgProps}
+      className="isg-avatar__img"
+      loading="lazy"
+      decoding="async"
+      src={src}
+      alt={decorative ? "" : name}
+    />
   ) : null;
 
   let children: ReactNode;

@@ -45,7 +45,7 @@ export function EventHero({ card }: { card: EventCardView }) {
             <ModeLabel variant="band" mode={card.mode} name={card.modeName} iconUrl={card.modeIconUrl} sub={card.mapName} />
             <div className="isg-event__map">
               {card.mapImageUrl ? (
-                <GameImage src={card.mapImageUrl} alt="" />
+                <GameImage src={card.mapImageUrl} alt="" loading="eager" fetchPriority="high" />
               ) : (
                 <GameImage className="isg-event__icon" src={card.modeIconUrl} alt="" />
               )}
