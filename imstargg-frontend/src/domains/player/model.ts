@@ -6,7 +6,7 @@ import type {
   StarPowerResponse,
 } from "@/domains/brawler/dto";
 import type { RankedRank } from "@/domains/enums/rankedRank";
-import { toBrawler, toBrawlerItem, type Brawler, type BrawlerItem } from "@/domains/brawler/model";
+import { toBrawler, toBrawlerItem, toBuffy, type Brawler, type BrawlerItem, type Buffy } from "@/domains/brawler/model";
 import type {
   FameTier,
   PlayerBrawlerItemResponse,
@@ -64,7 +64,7 @@ export interface PlayerBrawlerOwnedItem {
 }
 
 export interface PlayerBrawlerOwnedBuffy {
-  item: BuffyResponse;
+  item: Buffy;
   owned: boolean;
 }
 
@@ -117,7 +117,7 @@ function toOwnedGearItem(
 function toOwnedBuffy(
   dto: PlayerBrawlerItemResponse<BuffyResponse>,
 ): PlayerBrawlerOwnedBuffy {
-  return { item: dto.item, owned: dto.owned };
+  return { item: toBuffy(dto.item), owned: dto.owned };
 }
 
 function toRanked(dto: PlayerResponse): PlayerRanked | null {

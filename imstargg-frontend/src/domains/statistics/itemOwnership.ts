@@ -1,5 +1,5 @@
-import type { BuffyResponse, GearRarity } from "@/domains/brawler/dto";
-import type { BrawlerItem, BrawlerItems } from "@/domains/brawler/model";
+import type { GearRarity } from "@/domains/brawler/dto";
+import type { BrawlerItem, BrawlerItems, Buffy } from "@/domains/brawler/model";
 import { buffyTypeLabel } from "@/domains/brawler/buffyTypeLabel";
 import type {
   BuffyOwnershipItem,
@@ -59,7 +59,7 @@ function findByBuffyType(items: BuffyOwnershipItem[], buffyType: string) {
   return items.find((item) => item.buffyType === buffyType);
 }
 
-function isBuffyResponse(value: BuffyResponse | undefined): value is BuffyResponse {
+function isBuffy(value: Buffy | undefined): value is Buffy {
   return Boolean(value && typeof value === "object" && typeof value.type === "string");
 }
 
@@ -80,7 +80,7 @@ function toDisplayItem(
 }
 
 function toBuffyDisplayItem(
-  buffy: BuffyResponse,
+  buffy: Buffy,
   ownership: BuffyOwnershipItem | undefined,
 ): BrawlerDisplayItem {
   return {
@@ -101,7 +101,7 @@ function toBuffyItems(items: BrawlerItems, ownership: ItemOwnership) {
     items.buffies?.starPower,
     items.buffies?.hyperCharge,
   ]
-    .filter(isBuffyResponse)
+    .filter(isBuffy)
     .map((buffy) =>
       toBuffyDisplayItem(buffy, findByBuffyType(ownership.buffies, buffy.type)),
     );
