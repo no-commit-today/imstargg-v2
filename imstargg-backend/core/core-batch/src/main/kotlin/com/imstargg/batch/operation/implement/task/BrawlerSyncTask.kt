@@ -6,6 +6,7 @@ import com.imstargg.batch.operation.domain.BrawlerItemRef
 import com.imstargg.batch.operation.domain.BrawlerItemType
 import com.imstargg.batch.operation.domain.BrawlerSnapshot
 import com.imstargg.batch.operation.domain.StoredBrawlers
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlStarsApiBrawlerEntity
@@ -219,7 +220,7 @@ class BrawlerSyncTask(
     }
 
     companion object {
-        private const val JOB_NAME = "brawlerSyncJob"
+        private const val JOB_NAME = OperationJobNames.BRAWLER_SYNC_JOB
         private val jsonMapper = JsonMapper.builder().build()
     }
 }

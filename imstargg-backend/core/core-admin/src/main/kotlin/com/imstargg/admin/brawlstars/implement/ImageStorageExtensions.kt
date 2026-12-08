@@ -6,7 +6,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 private val log = KotlinLogging.logger("com.imstargg.core.admin.application.ImageStorageCleanup")
 
-fun ImageStorageService.deleteAfterCommit(key: String) {
+fun ImageStorage.deleteAfterCommit(key: String) {
     if (TransactionSynchronizationManager.isSynchronizationActive()) {
         TransactionSynchronizationManager.registerSynchronization(
             object : TransactionSynchronization {

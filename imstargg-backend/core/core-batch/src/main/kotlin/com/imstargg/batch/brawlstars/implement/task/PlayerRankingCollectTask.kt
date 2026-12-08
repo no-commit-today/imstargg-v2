@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.implement.task
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.core.enums.Country
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingEntity
@@ -66,7 +67,7 @@ class PlayerRankingCollectTask(
     }
 
     companion object {
-        private const val STEP_NAME = "playerRankingCollectStep"
+        private const val STEP_NAME = BrawlStarsJobNames.PLAYER_RANKING_COLLECT_STEP
         private const val SNAPSHOT_RETENTION_COUNT = 2
     }
 }

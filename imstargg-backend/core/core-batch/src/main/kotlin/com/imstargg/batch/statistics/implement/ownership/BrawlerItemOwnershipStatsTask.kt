@@ -1,5 +1,6 @@
 package com.imstargg.batch.statistics.implement.ownership
 
+import com.imstargg.batch.statistics.implement.StatsJobNames
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 
@@ -33,6 +34,6 @@ class BrawlerItemOwnershipStatsTask(
     }
 
     companion object {
-        private const val JOB_NAME = "brawlerItemOwnershipStatsJob"
+        private const val JOB_NAME = StatsJobNames.BRAWLER_ITEM_OWNERSHIP_STATS_JOB
     }
 }

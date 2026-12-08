@@ -8,11 +8,9 @@ import com.imstargg.api.support.CoreException
 import com.imstargg.api.support.ErrorType
 import com.imstargg.core.enums.RankedSeason
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
-@Transactional(readOnly = true)
 class BattleEventService(
     private val battleEventRepositoryWithCache: BattleEventRepositoryWithCache,
     private val clock: Clock,

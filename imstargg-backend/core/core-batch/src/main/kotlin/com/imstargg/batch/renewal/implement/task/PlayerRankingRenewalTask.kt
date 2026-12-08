@@ -1,5 +1,6 @@
 package com.imstargg.batch.renewal.implement.task
 
+import com.imstargg.batch.renewal.implement.RenewalJobNames
 import com.imstargg.batch.renewal.implement.coreapi.CoreApiClient
 import com.imstargg.batch.renewal.implement.coreapi.PlayerRenewalResult
 import com.imstargg.core.enums.Country
@@ -82,7 +83,7 @@ class PlayerRankingRenewalTask(
     }
 
     companion object {
-        private const val STEP_NAME = "playerRankingRenewalStep"
+        private const val STEP_NAME = RenewalJobNames.PLAYER_RANKING_RENEWAL_STEP
         private const val CHUNK_SIZE = 1000
         private val FRESH_DURATION: Duration = Duration.ofHours(24)
     }

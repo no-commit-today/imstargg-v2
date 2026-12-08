@@ -1,4 +1,4 @@
-package com.imstargg.infrastructure.db.core.brawlstars.battle.repository
+package com.imstargg.infrastructure.db.core.statistics.repository
 
 data class PlayerBrawlerResultProjection(
     val brawlerBrawlStarsId: Long,

@@ -145,7 +145,7 @@ class PatchStatsWriter(
         brawlStarsPatchId: Long,
         checkpointId: Long,
     ) {
-        val sql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+        val sql = deleteByTierRangeSql(table)
         StatsTierRange.entries.forEach { tierRange ->
             transactionTemplate.executeWithoutResult {
                 jdbcTemplate.update(sql, brawlStarsPatchId, tierRange.name)
@@ -153,7 +153,7 @@ class PatchStatsWriter(
         }
         transactionTemplate.executeWithoutResult {
             jdbcTemplate.update(DELETE_CHECKPOINT_SQL, checkpointId)
-            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", brawlStarsPatchId)
+            jdbcTemplate.update(deleteByPatchSql(table), brawlStarsPatchId)
         }
     }
 
@@ -188,11 +188,11 @@ class PatchStatsWriter(
         require(StagingPatchId.isStaging(stagingPatchId)) { "임시 패치 번호가 아니다. stagingPatchId=$stagingPatchId" }
         transactionTemplate.executeWithoutResult {
             updateCheckpoint(checkpoint)
-            val sql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+            val sql = deleteByTierRangeSql(table)
             StatsTierRange.entries.forEach { tierRange ->
                 jdbcTemplate.update(sql, stagingPatchId, tierRange.name)
             }
-            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", stagingPatchId)
+            jdbcTemplate.update(deleteByPatchSql(table), stagingPatchId)
         }
     }
 
@@ -226,11 +226,11 @@ class PatchStatsWriter(
                 "임시 체크포인트 줄의 수정 번호가 다르다. " +
                     "stagingCheckpointId=$stagingCheckpointId, stagingVersion=$stagingVersion, deleted=$deleted"
             }
-            val deleteSql = "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+            val deleteSql = deleteByTierRangeSql(table)
             StatsTierRange.entries.forEach { tierRange ->
                 jdbcTemplate.update(deleteSql, brawlStarsPatchId, tierRange.name)
             }
-            jdbcTemplate.update("delete from ${table.name} where brawlstars_patch_id = ?", brawlStarsPatchId)
+            jdbcTemplate.update(deleteByPatchSql(table), brawlStarsPatchId)
             val updateSql = "update ${table.name} set brawlstars_patch_id = ? where brawlstars_patch_id = ? and tier_range = ?"
             StatsTierRange.entries.forEach { tierRange ->
                 jdbcTemplate.update(updateSql, brawlStarsPatchId, stagingPatchId, tierRange.name)
@@ -315,6 +315,11 @@ class PatchStatsWriter(
         }
         return rowCount
     }
+
+    private fun deleteByTierRangeSql(table: PatchStatsTable): String =
+        "delete from ${table.name} where brawlstars_patch_id = ? and tier_range = ?"
+
+    private fun deleteByPatchSql(table: PatchStatsTable): String = "delete from ${table.name} where brawlstars_patch_id = ?"
 
     private fun deleteZeroRows(
         table: PatchStatsTable,

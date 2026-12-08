@@ -19,5 +19,5 @@ class BrawlStarsImageRepository(
     private fun findImageUrls(type: BrawlStarsImageType): Map<BrawlStarsId, String> =
         brawlStarsImageJpaRepository
             .findAllByTypeIn(listOf(type))
-            .associate { BrawlStarsId(it.brawlStarsId) to "${cloudFrontProperties.baseUrl}/${it.storedName}" }
+            .associate { BrawlStarsId(it.brawlStarsId) to cloudFrontProperties.imageUrl(it.storedName) }
 }

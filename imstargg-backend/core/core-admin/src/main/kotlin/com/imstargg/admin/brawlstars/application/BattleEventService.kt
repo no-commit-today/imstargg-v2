@@ -4,7 +4,7 @@ import com.imstargg.admin.brawlstars.domain.BattleEvent
 import com.imstargg.admin.brawlstars.domain.BattleEventMode
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
-import com.imstargg.admin.brawlstars.implement.ImageStorageService
+import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
 import com.imstargg.admin.brawlstars.implement.toNameMap
 import com.imstargg.core.enums.Language
@@ -28,7 +28,7 @@ class BattleEventService(
     private val battleEventModeJpaRepository: BattleEventModeJpaRepository,
     private val messageJpaRepository: MessageJpaRepository,
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
-    private val imageStorageService: ImageStorageService,
+    private val imageStorage: ImageStorage,
     private val cloudFrontProperties: CloudFrontProperties,
 ) {
     fun findAllEvents(): List<BattleEvent> {
@@ -50,7 +50,7 @@ class BattleEventService(
                 modeBrawlStarsName = event.mode?.brawlStarsName,
                 mapName = event.mapName,
                 mapNames = if (event.mapName != null) toNameMap(messagesByBrawlStarsId[event.brawlStarsId]) else emptyMap(),
-                mapImageUrl = imagesByBrawlStarsId[event.brawlStarsId]?.let { "${cloudFrontProperties.baseUrl}/${it.storedName}" },
+                mapImageUrl = imagesByBrawlStarsId[event.brawlStarsId]?.let { cloudFrontProperties.imageUrl(it.storedName) },
                 createdAt = event.createdAt,
             )
         }
@@ -74,7 +74,7 @@ class BattleEventService(
                 brawlStarsId = mode.brawlStarsId,
                 brawlStarsName = mode.brawlStarsName,
                 names = toNameMap(messagesByBrawlStarsId[mode.brawlStarsId]),
-                iconImageUrl = imagesByBrawlStarsId[mode.brawlStarsId]?.let { "${cloudFrontProperties.baseUrl}/${it.storedName}" },
+                iconImageUrl = imagesByBrawlStarsId[mode.brawlStarsId]?.let { cloudFrontProperties.imageUrl(it.storedName) },
             )
         }
     }
@@ -149,12 +149,12 @@ class BattleEventService(
     ) {
         val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, update.ext)
         val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
-        imageStorageService.upload(storedName, update.inputStream, update.contentType)
+        imageStorage.upload(storedName, update.inputStream, update.contentType)
         imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
         imageJpaRepository.flush()
         imageJpaRepository.save(BrawlStarsImageEntity(type, brawlStarsId, storedName))
         if (existing != null && existing.storedName != storedName) {
-            imageStorageService.deleteAfterCommit(existing.storedName)
+            imageStorage.deleteAfterCommit(existing.storedName)
         }
     }
 }

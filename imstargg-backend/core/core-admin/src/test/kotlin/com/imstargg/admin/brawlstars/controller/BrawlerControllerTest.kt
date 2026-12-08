@@ -31,17 +31,12 @@ class BrawlerControllerTest
         }
 
         @Test
-        fun `브롤러 상세는 하위 항목과 기어를 응답 필드로 풀어서 준다`() {
+        fun `브롤러 상세는 하위 항목과 연결된 기어를 응답 필드로 풀어서 준다`() {
             // given
             gearService.create(
                 brawlStarsId = 62000000L,
                 rarity = GearRarity.EPIC,
                 names = mapOf(Language.KOREAN to "속도"),
-            )
-            gearService.create(
-                brawlStarsId = 62000001L,
-                rarity = GearRarity.MYTHIC,
-                names = mapOf(Language.KOREAN to "방어"),
             )
             brawlerService.createBrawler(
                 brawlStarsId = 16000000L,
@@ -89,9 +84,6 @@ class BrawlerControllerTest
                     jsonPath("$.buffies[0].type") { value("GADGET") }
                     jsonPath("$.linkedGearBrawlStarsIds.length()") { value(1) }
                     jsonPath("$.linkedGearBrawlStarsIds[0]") { value(62000000) }
-                    jsonPath("$.allGears.length()") { value(2) }
-                    jsonPath("$.allGears[?(@.brawlStarsId==62000001)].rarity") { value("MYTHIC") }
-                    jsonPath("$.allGears[?(@.brawlStarsId==62000001)].names.KOREAN") { value("방어") }
                 }
         }
 

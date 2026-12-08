@@ -4,7 +4,7 @@ import com.imstargg.admin.brawlstars.domain.Image
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
 import com.imstargg.admin.brawlstars.domain.UnregisteredImages
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
-import com.imstargg.admin.brawlstars.implement.ImageStorageService
+import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.admin.brawlstars.implement.ImageTargetReader
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException
 @Service
 class ImageService(
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
-    private val imageStorageService: ImageStorageService,
+    private val imageStorage: ImageStorage,
     private val imageTargetReader: ImageTargetReader,
     private val cloudFrontProperties: CloudFrontProperties,
     transactionManager: PlatformTransactionManager,
@@ -38,7 +38,7 @@ class ImageService(
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "브롤러 프레스티지 아이콘 등록은 중단되었습니다.")
         }
         val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
-        imageStorageService.upload(
+        imageStorage.upload(
             key = storedName,
             inputStream = update.inputStream,
             contentType = update.contentType,
@@ -54,7 +54,7 @@ class ImageService(
                 existing?.storedName
             }
         if (previousStoredName != null && previousStoredName != storedName) {
-            imageStorageService.deleteAfterCommit(previousStoredName)
+            imageStorage.deleteAfterCommit(previousStoredName)
         }
     }
 
@@ -62,7 +62,7 @@ class ImageService(
         imageJpaRepository
             .findAllByTypeIn(listOf(type))
             .sortedBy { it.brawlStarsId }
-            .map { Image(it.brawlStarsId, "${cloudFrontProperties.baseUrl}/${it.storedName}") }
+            .map { Image(it.brawlStarsId, cloudFrontProperties.imageUrl(it.storedName)) }
 
     fun findUnregistered(type: BrawlStarsImageType): UnregisteredImages {
         if (type !in ImageTargetReader.TARGET_TYPES) {

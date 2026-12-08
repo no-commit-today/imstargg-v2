@@ -12,11 +12,7 @@ data class BrawlerResultStatisticsItemResponse(
     val starPlayerRate: Double,
     val tierScore: Int,
     val tier: String?,
-) {
-    /** 구버전 프론트 호환용 (= [battleCount]). 프론트의 battleCount 전환 배포 후 제거 예정. */
-    val totalBattleCount: Long
-        get() = battleCount
-}
+)
 
 data class BrawlerResultStatisticsResponse(
     val totalBattleCount: Long,

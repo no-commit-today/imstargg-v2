@@ -70,14 +70,14 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
 
     private fun alertUnregisteredEvent(battle: BaseCollectionBattleEntity) {
         log.warn {
-            "[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
+            "[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
                 "modeBrawlStarsId=${battle.eventModeBrawlStarsId}, map=${battle.eventMap}"
         }
         alertManager.alert(
             AlertCommand
                 .builder()
                 .warn()
-                .title("[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 미등록 배틀 이벤트 감지")
+                .title("[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 미등록 배틀 이벤트 감지")
                 .content(
                     """
                     eventBrawlStarsId=${battle.eventBrawlStarsId},
@@ -92,12 +92,12 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
         battle: BaseCollectionBattleEntity,
         event: BattleEventEntity,
     ) {
-        log.warn { "[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }
+        log.warn { "[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }
         alertManager.alert(
             AlertCommand
                 .builder()
                 .warn()
-                .title("[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 배틀 이벤트 불일치")
+                .title("[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 배틀 이벤트 불일치")
                 .content(
                     """
                     등록된 데이터

@@ -1,6 +1,6 @@
 package com.imstargg.batch.support.alert
 
-import org.slf4j.LoggerFactory
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.batch.core.BatchStatus
 import org.springframework.boot.batch.autoconfigure.JobExecutionEvent
 import org.springframework.boot.context.event.ApplicationFailedEvent
@@ -8,6 +8,8 @@ import org.springframework.context.event.EventListener
 import org.springframework.core.NestedExceptionUtils
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Component
+
+private val log = KotlinLogging.logger {}
 
 /**
  * 잡이 실패하면 알린다. 잡마다 리스너를 달지 않아도 core-batch 의 모든 잡에 걸린다.
@@ -69,7 +71,7 @@ class JobFailureAlertListener(
         try {
             compose()?.let { alertManager.alert(it) }
         } catch (alertException: Exception) {
-            log.error("잡 실패 알림 전송 실패", alertException)
+            log.error(alertException) { "잡 실패 알림 전송 실패" }
         }
     }
 
@@ -94,6 +96,5 @@ class JobFailureAlertListener(
         private const val JOB_NAME_PROPERTY = "spring.batch.job.name"
         private const val HOSTNAME_PROPERTY = "HOSTNAME"
         private const val UNKNOWN = "알 수 없음"
-        private val log = LoggerFactory.getLogger(JobFailureAlertListener::class.java)
     }
 }

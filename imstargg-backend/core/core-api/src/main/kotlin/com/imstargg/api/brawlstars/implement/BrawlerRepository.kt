@@ -1,8 +1,6 @@
 package com.imstargg.api.brawlstars.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
-import com.imstargg.api.brawlstars.domain.Message
-import com.imstargg.api.brawlstars.domain.Messages
 import com.imstargg.api.brawlstars.domain.brawler.Brawler
 import com.imstargg.api.brawlstars.domain.brawler.BrawlerItems
 import com.imstargg.api.brawlstars.domain.brawler.Buffies
@@ -128,7 +126,7 @@ class BrawlerRepository(
                     buffyEntity.type to
                         Buffy(
                             type = buffyEntity.type,
-                            imageUrl = imagesByKey[buffyEntity.type.toImageType() to brawlerId]?.toImageUrl(),
+                            imageUrl = imagesByKey[BrawlStarsImageType.ofBuffy(buffyEntity.type) to brawlerId]?.toImageUrl(),
                         )
                 }
             val buffies =
@@ -155,18 +153,6 @@ class BrawlerRepository(
                     buffies = buffies,
                 )
         }
-    }
-
-    private fun BuffyType.toImageType(): BrawlStarsImageType =
-        when (this) {
-            BuffyType.GADGET -> BrawlStarsImageType.BUFFY_GADGET
-            BuffyType.STAR_POWER -> BrawlStarsImageType.BUFFY_STAR_POWER
-            BuffyType.HYPER_CHARGE -> BrawlStarsImageType.BUFFY_HYPER_CHARGE
-        }
-
-    private fun toMessages(entities: List<MessageEntity>?): Messages {
-        if (entities.isNullOrEmpty()) return Messages(emptyMap())
-        return Messages.create(entities.map { Message(it.lang, it.content) })
     }
 
     private fun toGadget(
@@ -217,7 +203,7 @@ class BrawlerRepository(
             buffyStateImageUrl = images[BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
-    private fun BrawlStarsImageEntity.toImageUrl(): String = "${cloudFrontProperties.baseUrl}/$storedName"
+    private fun BrawlStarsImageEntity.toImageUrl(): String = cloudFrontProperties.imageUrl(storedName)
 
     companion object {
         private val BRAWLER_IMAGE_TYPES =

@@ -11,7 +11,6 @@ data class RenewalResponse(
     val canRenew: Boolean,
     val requestedAt: Instant,
     val executedAt: Instant?,
-    val completedAt: Instant?,
     val renewedAt: Instant?,
 ) {
     companion object {
@@ -25,7 +24,6 @@ data class RenewalResponse(
             canRenew = renewal.canRenew(now),
             requestedAt = renewal.requestedAt,
             executedAt = renewal.executedAt,
-            completedAt = renewal.completedAt,
             renewedAt = renewal.completedAt,
         )
     }

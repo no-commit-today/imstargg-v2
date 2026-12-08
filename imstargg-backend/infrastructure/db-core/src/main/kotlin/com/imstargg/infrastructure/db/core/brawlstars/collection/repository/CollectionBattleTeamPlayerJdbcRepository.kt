@@ -22,9 +22,10 @@ class CollectionBattleTeamPlayerJdbcRepository(
         rows: List<CollectionBattleTeamPlayerRow>,
     ) {
         if (rows.isEmpty()) return
+        val columns = listOf("battle_date", table.battleIdColumn) + COLUMNS
         val sql =
-            "insert into ${table.tableName} (battle_date, ${table.battleIdColumn}, $COLUMNS) " +
-                "values ($PLACEHOLDERS)"
+            "insert into ${table.tableName} (${columns.joinToString(", ")}) " +
+                "values (${columns.joinToString(", ") { "?" }})"
         jdbcTemplate.batchUpdate(sql, rows, rows.size) { ps, row ->
             var i = 1
             ps.setDate(i++, Date.valueOf(row.battleDate))
@@ -60,7 +61,7 @@ class CollectionBattleTeamPlayerJdbcRepository(
         if (battleDates.isEmpty()) return emptyList()
         val datePlaceholders = battleDates.joinToString(", ") { "?" }
         val sql =
-            "select battle_date, ${table.battleIdColumn}, $COLUMNS from ${table.tableName} " +
+            "select battle_date, ${table.battleIdColumn}, ${COLUMNS.joinToString(", ")} from ${table.tableName} " +
                 "where battle_date in ($datePlaceholders) " +
                 "and ${table.battleIdColumn} between ? and ? " +
                 "order by battle_date, ${table.battleIdColumn}, team_idx, player_idx"
@@ -160,11 +161,26 @@ class CollectionBattleTeamPlayerJdbcRepository(
     ) = if (value == null) setNull(index, Types.VARCHAR) else setString(index, value)
 
     private companion object {
-        const val COLUMNS =
-            "team_idx, player_idx, brawlstars_tag, name, brawler_brawlstars_id, brawler_name, " +
-                "brawler_power, brawler_trophies, brawler_trophy_change, stats_kills, stats_deaths, " +
-                "stats_damage_dealt, stats_healing, stats_damage_taken, stats_mode_stat_type, " +
-                "stats_mode_stat_value, banned_brawler_brawlstars_id, banned_brawler_name"
-        const val PLACEHOLDERS = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?"
+        val COLUMNS =
+            listOf(
+                "team_idx",
+                "player_idx",
+                "brawlstars_tag",
+                "name",
+                "brawler_brawlstars_id",
+                "brawler_name",
+                "brawler_power",
+                "brawler_trophies",
+                "brawler_trophy_change",
+                "stats_kills",
+                "stats_deaths",
+                "stats_damage_dealt",
+                "stats_healing",
+                "stats_damage_taken",
+                "stats_mode_stat_type",
+                "stats_mode_stat_value",
+                "banned_brawler_brawlstars_id",
+                "banned_brawler_name",
+            )
     }
 }

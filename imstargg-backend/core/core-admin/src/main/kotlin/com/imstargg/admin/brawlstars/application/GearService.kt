@@ -3,7 +3,7 @@ package com.imstargg.admin.brawlstars.application
 import com.imstargg.admin.brawlstars.domain.Gear
 import com.imstargg.admin.brawlstars.domain.ImageUpdate
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
-import com.imstargg.admin.brawlstars.implement.ImageStorageService
+import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
 import com.imstargg.admin.brawlstars.implement.toNameMap
 import com.imstargg.core.enums.GearRarity
@@ -25,7 +25,7 @@ class GearService(
     private val gearJpaRepository: GearJpaRepository,
     private val messageJpaRepository: MessageJpaRepository,
     private val imageJpaRepository: BrawlStarsImageJpaRepository,
-    private val imageStorageService: ImageStorageService,
+    private val imageStorage: ImageStorage,
     private val cloudFrontProperties: CloudFrontProperties,
 ) {
     fun findAll(): List<Gear> {
@@ -46,7 +46,7 @@ class GearService(
                 brawlStarsId = gear.brawlStarsId,
                 names = toNameMap(messagesByBrawlStarsId[gear.brawlStarsId]),
                 rarity = gear.rarity,
-                imageUrl = imagesByBrawlStarsId[gear.brawlStarsId]?.let { "${cloudFrontProperties.baseUrl}/${it.storedName}" },
+                imageUrl = imagesByBrawlStarsId[gear.brawlStarsId]?.let { cloudFrontProperties.imageUrl(it.storedName) },
             )
         }
     }
@@ -96,12 +96,12 @@ class GearService(
     ) {
         val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, update.ext)
         val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
-        imageStorageService.upload(storedName, update.inputStream, update.contentType)
+        imageStorage.upload(storedName, update.inputStream, update.contentType)
         imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
         imageJpaRepository.flush()
         imageJpaRepository.save(BrawlStarsImageEntity(type, brawlStarsId, storedName))
         if (existing != null && existing.storedName != storedName) {
-            imageStorageService.deleteAfterCommit(existing.storedName)
+            imageStorage.deleteAfterCommit(existing.storedName)
         }
     }
 }

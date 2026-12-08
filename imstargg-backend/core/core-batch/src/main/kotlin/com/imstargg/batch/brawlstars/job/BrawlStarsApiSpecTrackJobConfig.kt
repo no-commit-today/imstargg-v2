@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.job
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.brawlstars.implement.task.BrawlStarsApiSpecTrackTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -16,7 +17,7 @@ class BrawlStarsApiSpecTrackJobConfig(
     private val task: BrawlStarsApiSpecTrackTask,
 ) {
     companion object {
-        const val JOB_NAME = "brawlStarsApiSpecTrackJob"
+        const val JOB_NAME = BrawlStarsJobNames.BRAWL_STARS_API_SPEC_TRACK_JOB
         const val STEP_NAME = "brawlStarsApiSpecTrackStep"
     }
 

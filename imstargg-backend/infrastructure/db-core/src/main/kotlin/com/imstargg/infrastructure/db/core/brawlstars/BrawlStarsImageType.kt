@@ -1,5 +1,7 @@
 package com.imstargg.infrastructure.db.core.brawlstars
 
+import com.imstargg.core.enums.BuffyType
+
 enum class BrawlStarsImageType {
     BRAWLER_PORTRAIT,
     BRAWLER_PIN,
@@ -26,4 +28,14 @@ enum class BrawlStarsImageType {
     HYPER_CHARGE_BUFFY_STATE,
     PLAYER_ICON,
     CLUB_BADGE,
+    ;
+
+    companion object {
+        fun ofBuffy(type: BuffyType): BrawlStarsImageType =
+            when (type) {
+                BuffyType.GADGET -> BUFFY_GADGET
+                BuffyType.STAR_POWER -> BUFFY_STAR_POWER
+                BuffyType.HYPER_CHARGE -> BUFFY_HYPER_CHARGE
+            }
+    }
 }

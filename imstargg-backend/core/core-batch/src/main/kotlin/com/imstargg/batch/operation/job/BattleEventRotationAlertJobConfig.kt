@@ -1,6 +1,6 @@
 package com.imstargg.batch.operation.job
 
-import com.imstargg.batch.operation.implement.AlertJobNames
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.BattleEventRotationAlertTask
 import com.imstargg.batch.support.parameter.WindowJobParameter
 import org.springframework.batch.core.configuration.annotation.JobScope
@@ -25,7 +25,7 @@ class BattleEventRotationAlertJobConfig(
     private val battleEventRotationAlertTask: BattleEventRotationAlertTask,
 ) {
     companion object {
-        const val JOB_NAME = AlertJobNames.BATTLE_EVENT_ROTATION
+        const val JOB_NAME = OperationJobNames.BATTLE_EVENT_ROTATION_ALERT_JOB
         const val STEP_NAME = "battleEventRotationAlertStep"
         const val WINDOW_PARAMETER_NAME = "battleEventRotationAlertJobWindowJobParameter"
     }

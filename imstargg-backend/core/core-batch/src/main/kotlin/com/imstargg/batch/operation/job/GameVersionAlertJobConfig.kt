@@ -1,6 +1,6 @@
 package com.imstargg.batch.operation.job
 
-import com.imstargg.batch.operation.implement.AlertJobNames
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.GameVersionAlertTask
 import com.imstargg.batch.support.parameter.WindowJobParameter
 import org.springframework.batch.core.configuration.annotation.JobScope
@@ -26,7 +26,7 @@ class GameVersionAlertJobConfig(
     private val gameVersionAlertTask: GameVersionAlertTask,
 ) {
     companion object {
-        const val JOB_NAME = AlertJobNames.GAME_VERSION
+        const val JOB_NAME = OperationJobNames.GAME_VERSION_ALERT_JOB
         const val STEP_NAME = "gameVersionAlertStep"
         const val WINDOW_PARAMETER_NAME = "gameVersionAlertJobWindowJobParameter"
     }

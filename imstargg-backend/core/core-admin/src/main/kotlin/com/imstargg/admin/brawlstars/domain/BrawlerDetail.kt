@@ -16,7 +16,6 @@ data class BrawlerDetail(
     val gadgets: List<Gadget>,
     val hyperCharges: List<HyperCharge>,
     val linkedGearBrawlStarsIds: Set<Long>,
-    val allGears: List<Gear>,
 ) {
     data class Buffy(
         val type: BuffyType,

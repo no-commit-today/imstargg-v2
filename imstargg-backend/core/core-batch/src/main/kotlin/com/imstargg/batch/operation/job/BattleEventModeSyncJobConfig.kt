@@ -1,5 +1,6 @@
 package com.imstargg.batch.operation.job
 
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.BattleEventModeSyncTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -18,7 +19,7 @@ class BattleEventModeSyncJobConfig(
     private val task: BattleEventModeSyncTask,
 ) {
     companion object {
-        const val JOB_NAME = "battleEventModeSyncJob"
+        const val JOB_NAME = OperationJobNames.BATTLE_EVENT_MODE_SYNC_JOB
         const val STEP_NAME = "battleEventModeSyncStep"
     }
 

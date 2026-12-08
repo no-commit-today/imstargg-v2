@@ -1,22 +1,27 @@
-package com.imstargg.infrastructure.db.core.brawlstars.battle.repository
+package com.imstargg.infrastructure.db.core.statistics.repository
 
 import com.imstargg.DbCoreContextTest
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
+import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEntityFixture.Companion.aBattleEntity
 import com.imstargg.infrastructure.db.core.test.fixture.BattleTeamPlayerEntityFixture.Companion.aBattleTeamPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.BattleTeamPlayerEntityFixture.Companion.defaultBrawler
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
+import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 
-class BattleJpaRepositoryCustomImplTest(
-    private val sut: BattleJpaRepository,
+class PlayerBrawlerResultQueryRepositoryTest(
+    entityManager: EntityManager,
+    private val battleJpaRepository: BattleJpaRepository,
     private val playerJpaRepository: PlayerJpaRepository,
     private val battleTeamPlayerJpaRepository: BattleTeamPlayerJpaRepository,
 ) : DbCoreContextTest() {
+    private val sut = PlayerBrawlerResultQueryRepository(entityManager)
     private val startAt = OffsetDateTime.parse("2026-04-01T00:00:00+09:00").toInstant()
     private val endAt = OffsetDateTime.parse("2026-05-01T00:00:00+09:00").toInstant()
 
@@ -43,7 +48,7 @@ class BattleJpaRepositoryCustomImplTest(
         // given
         val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
         val battle =
-            sut.save(
+            battleJpaRepository.save(
                 aBattleEntity()
                     .withPlayer(player)
                     .withBattleAt(OffsetDateTime.parse("2026-04-10T12:00:00+09:00").toInstant())
@@ -125,7 +130,7 @@ class BattleJpaRepositoryCustomImplTest(
         val other = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#OTHER").build())
         saveOwnBattle(me, "2026-04-10T12:00:00+09:00", "ranked", "victory", 16000000L)
         val otherBattle =
-            sut.save(
+            battleJpaRepository.save(
                 aBattleEntity()
                     .withPlayer(other)
                     .withBattleAt(OffsetDateTime.parse("2026-04-11T12:00:00+09:00").toInstant())
@@ -157,7 +162,7 @@ class BattleJpaRepositoryCustomImplTest(
         brawlerId: Long,
     ): BattleEntity {
         val battle =
-            sut.save(
+            battleJpaRepository.save(
                 aBattleEntity()
                     .withPlayer(player)
                     .withBattleAt(OffsetDateTime.parse(at).toInstant())

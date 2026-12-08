@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.implement.task
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.client.brawlstars.BrawlStarsClient
@@ -75,6 +76,6 @@ class BrawlStarsApiSpecTrackTask(
     }
 
     companion object {
-        private const val JOB_NAME = "brawlStarsApiSpecTrackJob"
+        private const val JOB_NAME = BrawlStarsJobNames.BRAWL_STARS_API_SPEC_TRACK_JOB
     }
 }

@@ -1,19 +1,19 @@
 package com.imstargg.admin.brawlstars.implement
 
 import com.imstargg.infrastructure.aws.s3.AwsS3Properties
-import org.springframework.stereotype.Service
+import org.springframework.stereotype.Component
 import software.amazon.awssdk.core.sync.RequestBody
 import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import java.io.InputStream
 
-@Service
-class S3ImageStorageService(
+@Component
+class ImageStorage(
     private val s3Client: S3Client,
     private val properties: AwsS3Properties,
-) : ImageStorageService {
-    override fun upload(
+) {
+    fun upload(
         key: String,
         inputStream: InputStream,
         contentType: String,
@@ -29,7 +29,7 @@ class S3ImageStorageService(
         s3Client.putObject(request, RequestBody.fromBytes(bytes))
     }
 
-    override fun delete(key: String) {
+    fun delete(key: String) {
         val request =
             DeleteObjectRequest
                 .builder()
