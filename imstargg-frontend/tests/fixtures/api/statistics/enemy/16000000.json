@@ -1,0 +1,2920 @@
+{
+ "content": [
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000111,
+    "name": {
+     "en": "THUNDER FROGS",
+     "ko": "선더 프로그"
+    },
+    "rarity": "LEGENDARY",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000111.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000111.webp"
+   },
+   "battleCount": 39660,
+   "pickRate": 0.013779929043441521,
+   "winRate": 0.2768198506140018
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000110,
+    "name": {
+     "en": "VINCE",
+     "ko": "빈스"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000110.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000110.webp"
+   },
+   "battleCount": 40913,
+   "pickRate": 0.014215285853613792,
+   "winRate": 0.3286086913726069
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000069,
+    "name": {
+     "en": "HANK",
+     "ko": "행크"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000069.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000069.webp"
+   },
+   "battleCount": 28682,
+   "pickRate": 0.009965605769641698,
+   "winRate": 0.3550551535164758
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000041,
+    "name": {
+     "en": "LOU",
+     "ko": "루"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000041.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000041.webp"
+   },
+   "battleCount": 86838,
+   "pickRate": 0.030171998947916664,
+   "winRate": 0.3738020657451937
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000090,
+    "name": {
+     "en": "OLLIE",
+     "ko": "올리"
+    },
+    "rarity": "MYTHIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000090.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000090.webp"
+   },
+   "battleCount": 18850,
+   "pickRate": 0.006549461988625131,
+   "winRate": 0.3753934802326202
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000051,
+    "name": {
+     "en": "ASH",
+     "ko": "애쉬"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000051.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000051.webp"
+   },
+   "battleCount": 19109,
+   "pickRate": 0.006639451943800404,
+   "winRate": 0.3794356112456565
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000078,
+    "name": {
+     "en": "MELODIE",
+     "ko": "멜로디"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000078.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000078.webp"
+   },
+   "battleCount": 172799,
+   "pickRate": 0.06003928287386918,
+   "winRate": 0.3896280000931164
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000062,
+    "name": {
+     "en": "BUSTER",
+     "ko": "버스터"
+    },
+    "rarity": "MYTHIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000062.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000062.webp"
+   },
+   "battleCount": 15481,
+   "pickRate": 0.005378897668217806,
+   "winRate": 0.39431026625870713
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000100,
+    "name": {
+     "en": "GIGI",
+     "ko": "지지"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000100.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000100.webp"
+   },
+   "battleCount": 30475,
+   "pickRate": 0.010588586424580947,
+   "winRate": 0.3954362593154389
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000031,
+    "name": {
+     "en": "MR. P",
+     "ko": "미스터 P"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000031.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000031.webp"
+   },
+   "battleCount": 66510,
+   "pickRate": 0.023109003547133022,
+   "winRate": 0.39667059784087816
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000080,
+    "name": {
+     "en": "DRACO",
+     "ko": "드라코"
+    },
+    "rarity": "LEGENDARY",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000080.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000080.webp"
+   },
+   "battleCount": 24015,
+   "pickRate": 0.008344049318664854,
+   "winRate": 0.39902757984743065
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000109,
+    "name": {
+     "en": "COSMO",
+     "ko": "코스모"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000109.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000109.webp"
+   },
+   "battleCount": 3807,
+   "pickRate": 0.001322748105607208,
+   "winRate": 0.40058247286205984
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000104,
+    "name": {
+     "en": "DAMIAN",
+     "ko": "데미안"
+    },
+    "rarity": "LEGENDARY",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000104.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000104.webp"
+   },
+   "battleCount": 20109,
+   "pickRate": 0.0069869035081837,
+   "winRate": 0.40303592004408595
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000105,
+    "name": {
+     "en": "STARR NOVA",
+     "ko": "스타 노바"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000105.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000105.webp"
+   },
+   "battleCount": 61381,
+   "pickRate": 0.021326924473411096,
+   "winRate": 0.4053314097414627
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000057,
+    "name": {
+     "en": "JANET",
+     "ko": "자넷"
+    },
+    "rarity": "MYTHIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000057.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000057.webp"
+   },
+   "battleCount": 18690,
+   "pickRate": 0.006493869738323803,
+   "winRate": 0.40722010006994136
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000035,
+    "name": {
+     "en": "GALE",
+     "ko": "게일"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+   },
+   "battleCount": 105233,
+   "pickRate": 0.03656337047474739,
+   "winRate": 0.40982470993438647
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000024,
+    "name": {
+     "en": "ROSA",
+     "ko": "로사"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000024.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000024.webp"
+   },
+   "battleCount": 15342,
+   "pickRate": 0.005330601900768528,
+   "winRate": 0.40990163934426227
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000084,
+    "name": {
+     "en": "MOE",
+     "ko": "모"
+    },
+    "rarity": "LEGENDARY",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000084.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000084.webp"
+   },
+   "battleCount": 25597,
+   "pickRate": 0.008893717693519229,
+   "winRate": 0.41047363858460084
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000028,
+    "name": {
+     "en": "SANDY",
+     "ko": "샌디"
+    },
+    "rarity": "LEGENDARY",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000028.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000028.webp"
+   },
+   "battleCount": 23876,
+   "pickRate": 0.008295753551215576,
+   "winRate": 0.41299754922673876
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000106,
+    "name": {
+     "en": "BOLT",
+     "ko": "볼트"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000106.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000106.webp"
+   },
+   "battleCount": 17158,
+   "pickRate": 0.005961573941688594,
+   "winRate": 0.4133457987612481
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000083,
+    "name": {
+     "en": "CLANCY",
+     "ko": "클랜시"
+    },
+    "rarity": "LEGENDARY",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000083.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000083.webp"
+   },
+   "battleCount": 74498,
+   "pickRate": 0.02588444664342679,
+   "winRate": 0.41339185326668565
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000101,
+    "name": {
+     "en": "GLOWY",
+     "ko": "글로이"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000101.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000101.webp"
+   },
+   "battleCount": 16562,
+   "pickRate": 0.00575449280931615,
+   "winRate": 0.4141818181818182
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000016,
+    "name": {
+     "en": "PAM",
+     "ko": "팸"
+    },
+    "rarity": "EPIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+   },
+   "battleCount": 10609,
+   "pickRate": 0.0036861136465423877,
+   "winRate": 0.4198632738321306
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000017,
+    "name": {
+     "en": "TARA",
+     "ko": "타라"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000017.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000017.webp"
+   },
+   "battleCount": 53060,
+   "pickRate": 0.01843578000617769,
+   "winRate": 0.4202421915099899
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000103,
+    "name": {
+     "en": "NAJIA",
+     "ko": "나지아"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000103.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000103.webp"
+   },
+   "battleCount": 22892,
+   "pickRate": 0.007953861211862413,
+   "winRate": 0.42025172126474586
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000072,
+    "name": {
+     "en": "PEARL",
+     "ko": "펄"
+    },
+    "rarity": "EPIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000072.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000072.webp"
+   },
+   "battleCount": 27955,
+   "pickRate": 0.009713008482335042,
+   "winRate": 0.42283160967172356
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000027,
+    "name": {
+     "en": "8-BIT",
+     "ko": "8비트"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000027.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000027.webp"
+   },
+   "battleCount": 56161,
+   "pickRate": 0.01951322730733029,
+   "winRate": 0.42299894138122834
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000058,
+    "name": {
+     "en": "BONNIE",
+     "ko": "보니"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000058.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000058.webp"
+   },
+   "battleCount": 15066,
+   "pickRate": 0.005234705268998738,
+   "winRate": 0.42396958783513405
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000074,
+    "name": {
+     "en": "CHARLIE",
+     "ko": "찰리"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000074.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000074.webp"
+   },
+   "battleCount": 11572,
+   "pickRate": 0.004020709503043502,
+   "winRate": 0.4250892313049534
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000059,
+    "name": {
+     "en": "OTIS",
+     "ko": "오티스"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000059.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000059.webp"
+   },
+   "battleCount": 38458,
+   "pickRate": 0.0133622922630528,
+   "winRate": 0.42784670381663337
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000040,
+    "name": {
+     "en": "AMBER",
+     "ko": "앰버"
+    },
+    "rarity": "LEGENDARY",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000040.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000040.webp"
+   },
+   "battleCount": 52792,
+   "pickRate": 0.018342662986922966,
+   "winRate": 0.42896195756069583
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000087,
+    "name": {
+     "en": "JUJU",
+     "ko": "주주"
+    },
+    "rarity": "MYTHIC",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000087.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000087.webp"
+   },
+   "battleCount": 9213,
+   "pickRate": 0.0032010712626633067,
+   "winRate": 0.4291643910431458
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000066,
+    "name": {
+     "en": "R-T",
+     "ko": "R-T"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000066.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000066.webp"
+   },
+   "battleCount": 15922,
+   "pickRate": 0.005532123808110839,
+   "winRate": 0.42947581666244616
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000091,
+    "name": {
+     "en": "LUMI",
+     "ko": "루미"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000091.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000091.webp"
+   },
+   "battleCount": 26435,
+   "pickRate": 0.00918488210447243,
+   "winRate": 0.4299208382729741
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000063,
+    "name": {
+     "en": "CHESTER",
+     "ko": "체스터"
+    },
+    "rarity": "LEGENDARY",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000063.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000063.webp"
+   },
+   "battleCount": 191992,
+   "pickRate": 0.06670792074907778,
+   "winRate": 0.43129425628399776
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000008,
+    "name": {
+     "en": "NITA",
+     "ko": "니타"
+    },
+    "rarity": "RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000008.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000008.webp"
+   },
+   "battleCount": 66594,
+   "pickRate": 0.023138189478541217,
+   "winRate": 0.4320959676079107
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000025,
+    "name": {
+     "en": "CARL",
+     "ko": "칼"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000025.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000025.webp"
+   },
+   "battleCount": 88279,
+   "pickRate": 0.030672676652192993,
+   "winRate": 0.43389613799559346
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000034,
+    "name": {
+     "en": "JACKY",
+     "ko": "재키"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000034.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000034.webp"
+   },
+   "battleCount": 28881,
+   "pickRate": 0.010034748630953973,
+   "winRate": 0.4359861591695502
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000010,
+    "name": {
+     "en": "EL PRIMO",
+     "ko": "엘 프리모"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+   },
+   "battleCount": 165986,
+   "pickRate": 0.05767209536572578,
+   "winRate": 0.4365282615819689
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000026,
+    "name": {
+     "en": "BIBI",
+     "ko": "비비"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000026.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000026.webp"
+   },
+   "battleCount": 327026,
+   "pickRate": 0.11362569529401177,
+   "winRate": 0.4379916348919866
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000053,
+    "name": {
+     "en": "LOLA",
+     "ko": "롤라"
+    },
+    "rarity": "EPIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000053.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000053.webp"
+   },
+   "battleCount": 9290,
+   "pickRate": 0.0032278250331208205,
+   "winRate": 0.4380694143167028
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000092,
+    "name": {
+     "en": "FINX",
+     "ko": "핑크스"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000092.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000092.webp"
+   },
+   "battleCount": 10550,
+   "pickRate": 0.0036656140042437735,
+   "winRate": 0.43839678591926534
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000073,
+    "name": {
+     "en": "CHUCK",
+     "ko": "척"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000073.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000073.webp"
+   },
+   "battleCount": 21137,
+   "pickRate": 0.007344083716369729,
+   "winRate": 0.43891445651658206
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000107,
+    "name": {
+     "en": "NORI",
+     "ko": "노리"
+    },
+    "rarity": "LEGENDARY",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000107.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000107.webp"
+   },
+   "battleCount": 60612,
+   "pickRate": 0.02105973422040034,
+   "winRate": 0.43912351126297977
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000097,
+    "name": {
+     "en": "MINA",
+     "ko": "미나"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000097.png",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000097.webp"
+   },
+   "battleCount": 91422,
+   "pickRate": 0.03176471691904969,
+   "winRate": 0.44000529608420774
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000046,
+    "name": {
+     "en": "BELLE",
+     "ko": "벨"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000046.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000046.webp"
+   },
+   "battleCount": 38088,
+   "pickRate": 0.013233735184230981,
+   "winRate": 0.4401427061310782
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000056,
+    "name": {
+     "en": "EVE",
+     "ko": "이브"
+    },
+    "rarity": "MYTHIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000056.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000056.webp"
+   },
+   "battleCount": 13564,
+   "pickRate": 0.004712833019295028,
+   "winRate": 0.4404973357015986
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000067,
+    "name": {
+     "en": "WILLOW",
+     "ko": "윌로우"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000067.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000067.webp"
+   },
+   "battleCount": 29903,
+   "pickRate": 0.010389844129753701,
+   "winRate": 0.44063449206884914
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000096,
+    "name": {
+     "en": "TRUNK",
+     "ko": "트렁크"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000096.png",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000096.webp"
+   },
+   "battleCount": 11859,
+   "pickRate": 0.004120428102021508,
+   "winRate": 0.44139862513791056
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000047,
+    "name": {
+     "en": "SQUEAK",
+     "ko": "스퀴크"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000047.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000047.webp"
+   },
+   "battleCount": 75193,
+   "pickRate": 0.02612592548067318,
+   "winRate": 0.4415742512006207
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000077,
+    "name": {
+     "en": "LARRY & LAWRIE",
+     "ko": "래리 & 로리"
+    },
+    "rarity": "EPIC",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000077.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000077.webp"
+   },
+   "battleCount": 14933,
+   "pickRate": 0.00518849421093576,
+   "winRate": 0.4417946645109135
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000079,
+    "name": {
+     "en": "ANGELO",
+     "ko": "안젤로"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000079.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000079.webp"
+   },
+   "battleCount": 23073,
+   "pickRate": 0.00801674994501579,
+   "winRate": 0.4418968212610735
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000014,
+    "name": {
+     "en": "BO",
+     "ko": "보"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000014.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000014.webp"
+   },
+   "battleCount": 116791,
+   "pickRate": 0.04057921565588953,
+   "winRate": 0.44197596980245485
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000037,
+    "name": {
+     "en": "SPROUT",
+     "ko": "스프라우트"
+    },
+    "rarity": "MYTHIC",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000037.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000037.webp"
+   },
+   "battleCount": 24203,
+   "pickRate": 0.008409370212768915,
+   "winRate": 0.44306168317655875
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000050,
+    "name": {
+     "en": "GRIFF",
+     "ko": "그리프"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000050.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000050.webp"
+   },
+   "battleCount": 233036,
+   "pickRate": 0.08096872275762577,
+   "winRate": 0.44341755290299345
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000030,
+    "name": {
+     "en": "EMZ",
+     "ko": "엠즈"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+   },
+   "battleCount": 202233,
+   "pickRate": 0.0702661722199271,
+   "winRate": 0.44405166689134873
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000064,
+    "name": {
+     "en": "GRAY",
+     "ko": "그레이"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000064.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000064.webp"
+   },
+   "battleCount": 66638,
+   "pickRate": 0.023153477347374083,
+   "winRate": 0.44577276638137936
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000013,
+    "name": {
+     "en": "POCO",
+     "ko": "포코"
+    },
+    "rarity": "RARE",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000013.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000013.webp"
+   },
+   "battleCount": 100060,
+   "pickRate": 0.034766003532192606,
+   "winRate": 0.4459342386267478
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000089,
+    "name": {
+     "en": "MEEPLE",
+     "ko": "미플"
+    },
+    "rarity": "EPIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000089.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000089.webp"
+   },
+   "battleCount": 19302,
+   "pickRate": 0.0067065100957263805,
+   "winRate": 0.447222512815148
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000093,
+    "name": {
+     "en": "JAE-YONG",
+     "ko": "재용"
+    },
+    "rarity": "LEGENDARY",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000093.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000093.webp"
+   },
+   "battleCount": 5231,
+   "pickRate": 0.0018175191332890216,
+   "winRate": 0.4479367527959892
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000052,
+    "name": {
+     "en": "MEG",
+     "ko": "메그"
+    },
+    "rarity": "LEGENDARY",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000052.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000052.webp"
+   },
+   "battleCount": 20646,
+   "pickRate": 0.00717348499825753,
+   "winRate": 0.4497726939433935
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000061,
+    "name": {
+     "en": "GUS",
+     "ko": "거스"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000061.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000061.webp"
+   },
+   "battleCount": 78420,
+   "pickRate": 0.027247151678938077,
+   "winRate": 0.4512577002053388
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000029,
+    "name": {
+     "en": "BEA",
+     "ko": "비"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000029.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000029.webp"
+   },
+   "battleCount": 86307,
+   "pickRate": 0.029987502167229133,
+   "winRate": 0.451382871595513
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000068,
+    "name": {
+     "en": "MAISIE",
+     "ko": "메이지"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000068.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000068.webp"
+   },
+   "battleCount": 51599,
+   "pickRate": 0.017928153270613693,
+   "winRate": 0.45236555980017634
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000060,
+    "name": {
+     "en": "SAM",
+     "ko": "샘"
+    },
+    "rarity": "EPIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000060.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000060.webp"
+   },
+   "battleCount": 13469,
+   "pickRate": 0.004679825120678615,
+   "winRate": 0.45436211532715864
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000018,
+    "name": {
+     "en": "DARRYL",
+     "ko": "대릴"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+   },
+   "battleCount": 67857,
+   "pickRate": 0.02357702080435732,
+   "winRate": 0.4545791620318873
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000075,
+    "name": {
+     "en": "MICO",
+     "ko": "미코"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000075.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000075.webp"
+   },
+   "battleCount": 35738,
+   "pickRate": 0.012417224007930234,
+   "winRate": 0.45548387096774196
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000098,
+    "name": {
+     "en": "ZIGGY",
+     "ko": "지기"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000098.png",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000098.webp"
+   },
+   "battleCount": 10597,
+   "pickRate": 0.003681944227769788,
+   "winRate": 0.45714557202584566
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000038,
+    "name": {
+     "en": "SURGE",
+     "ko": "서지"
+    },
+    "rarity": "LEGENDARY",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000038.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000038.webp"
+   },
+   "battleCount": 259331,
+   "pickRate": 0.09010496164308456,
+   "winRate": 0.45809703598466417
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000044,
+    "name": {
+     "en": "RUFFS",
+     "ko": "러프스"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000044.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000044.webp"
+   },
+   "battleCount": 12863,
+   "pickRate": 0.004469269472662337,
+   "winRate": 0.46019646365422395
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000039,
+    "name": {
+     "en": "COLETTE",
+     "ko": "콜레트"
+    },
+    "rarity": "EPIC",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000039.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000039.webp"
+   },
+   "battleCount": 127606,
+   "pickRate": 0.04433690432469488,
+   "winRate": 0.4618620945994037
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000007,
+    "name": {
+     "en": "JESSIE",
+     "ko": "제시"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000007.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000007.webp"
+   },
+   "battleCount": 95350,
+   "pickRate": 0.03312950666394728,
+   "winRate": 0.4624241464830352
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000020,
+    "name": {
+     "en": "FRANK",
+     "ko": "프랭크"
+    },
+    "rarity": "EPIC",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+   },
+   "battleCount": 107351,
+   "pickRate": 0.03729927288811122,
+   "winRate": 0.46548003302807384
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000045,
+    "name": {
+     "en": "STU",
+     "ko": "스튜"
+    },
+    "rarity": "EPIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+   },
+   "battleCount": 188065,
+   "pickRate": 0.06534347845574458,
+   "winRate": 0.4660961406223139
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000001,
+    "name": {
+     "en": "COLT",
+     "ko": "콜트"
+    },
+    "rarity": "RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+   },
+   "battleCount": 128138,
+   "pickRate": 0.04452174855694679,
+   "winRate": 0.46620743948041726
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000002,
+    "name": {
+     "en": "BULL",
+     "ko": "불"
+    },
+    "rarity": "RARE",
+    "role": "TANK",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+   },
+   "battleCount": 150376,
+   "pickRate": 0.05224837644570253,
+   "winRate": 0.46645780196680925
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000003,
+    "name": {
+     "en": "BROCK",
+     "ko": "브록"
+    },
+    "rarity": "RARE",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+   },
+   "battleCount": 252722,
+   "pickRate": 0.08780865425407534,
+   "winRate": 0.4671681592039801
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000004,
+    "name": {
+     "en": "RICO",
+     "ko": "리코"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000004.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000004.webp"
+   },
+   "battleCount": 362575,
+   "pickRate": 0.12597725095627357,
+   "winRate": 0.46957829228563075
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000032,
+    "name": {
+     "en": "MAX",
+     "ko": "맥스"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000032.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000032.webp"
+   },
+   "battleCount": 78217,
+   "pickRate": 0.027176619011368267,
+   "winRate": 0.4696388087386645
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000085,
+    "name": {
+     "en": "KENJI",
+     "ko": "켄지"
+    },
+    "rarity": "LEGENDARY",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000085.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000085.webp"
+   },
+   "battleCount": 86800,
+   "pickRate": 0.030158795788470097,
+   "winRate": 0.47163358991004356
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000099,
+    "name": {
+     "en": "PIERCE",
+     "ko": "피어스"
+    },
+    "rarity": "LEGENDARY",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000099.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000099.webp"
+   },
+   "battleCount": 50874,
+   "pickRate": 0.017676250886435804,
+   "winRate": 0.47268257870113395
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000021,
+    "name": {
+     "en": "GENE",
+     "ko": "진"
+    },
+    "rarity": "MYTHIC",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000021.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000021.webp"
+   },
+   "battleCount": 15299,
+   "pickRate": 0.005315661483500047,
+   "winRate": 0.47592775041050905
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000070,
+    "name": {
+     "en": "CORDELIUS",
+     "ko": "코델리우스"
+    },
+    "rarity": "LEGENDARY",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000070.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000070.webp"
+   },
+   "battleCount": 50917,
+   "pickRate": 0.017691191303704286,
+   "winRate": 0.47636680461773034
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000019,
+    "name": {
+     "en": "PENNY",
+     "ko": "페니"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000019.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000019.webp"
+   },
+   "battleCount": 58429,
+   "pickRate": 0.020301247455351605,
+   "winRate": 0.4782032299163252
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000071,
+    "name": {
+     "en": "DOUG",
+     "ko": "더그"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000071.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000071.webp"
+   },
+   "battleCount": 38034,
+   "pickRate": 0.013214972799754282,
+   "winRate": 0.47975028436896544
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000023,
+    "name": {
+     "en": "LEON",
+     "ko": "레온"
+    },
+    "rarity": "LEGENDARY",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000023.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000023.webp"
+   },
+   "battleCount": 103227,
+   "pickRate": 0.0358663826365945,
+   "winRate": 0.4797803441145488
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000049,
+    "name": {
+     "en": "BUZZ",
+     "ko": "버즈"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000049.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000049.webp"
+   },
+   "battleCount": 88078,
+   "pickRate": 0.03060283888775195,
+   "winRate": 0.4800342955130037
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000005,
+    "name": {
+     "en": "SPIKE",
+     "ko": "스파이크"
+    },
+    "rarity": "LEGENDARY",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000005.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000005.webp"
+   },
+   "battleCount": 139271,
+   "pickRate": 0.04838992682322602,
+   "winRate": 0.4803111327175498
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000006,
+    "name": {
+     "en": "BARLEY",
+     "ko": "발리"
+    },
+    "rarity": "RARE",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000006.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000006.webp"
+   },
+   "battleCount": 30280,
+   "pickRate": 0.010520833369526205,
+   "winRate": 0.4804348548821437
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000048,
+    "name": {
+     "en": "GROM",
+     "ko": "그롬"
+    },
+    "rarity": "EPIC",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000048.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000048.webp"
+   },
+   "battleCount": 31465,
+   "pickRate": 0.01093256347332041,
+   "winRate": 0.48097791395378525
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000094,
+    "name": {
+     "en": "KAZE",
+     "ko": "카제"
+    },
+    "rarity": "ULTRA_LEGENDARY",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000094.png",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000094.webp"
+   },
+   "battleCount": 32539,
+   "pickRate": 0.01130572645346807,
+   "winRate": 0.48133370449413876
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000095,
+    "name": {
+     "en": "ALLI",
+     "ko": "알리"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000095.png",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000095.webp"
+   },
+   "battleCount": 13410,
+   "pickRate": 0.00465932547838,
+   "winRate": 0.4843059405198891
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000015,
+    "name": {
+     "en": "PIPER",
+     "ko": "파이퍼"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+   },
+   "battleCount": 235389,
+   "pickRate": 0.08178627628861967,
+   "winRate": 0.4844608117161596
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000065,
+    "name": {
+     "en": "MANDY",
+     "ko": "맨디"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+   },
+   "battleCount": 256056,
+   "pickRate": 0.08896705776972925,
+   "winRate": 0.4847689405847218
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000082,
+    "name": {
+     "en": "BERRY",
+     "ko": "베리"
+    },
+    "rarity": "EPIC",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000082.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000082.webp"
+   },
+   "battleCount": 49193,
+   "pickRate": 0.017092184806707482,
+   "winRate": 0.48614547759759513
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000042,
+    "name": {
+     "en": "BYRON",
+     "ko": "바이런"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+   },
+   "battleCount": 103002,
+   "pickRate": 0.035788206034608264,
+   "winRate": 0.48652503052503054
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000054,
+    "name": {
+     "en": "FANG",
+     "ko": "팽"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000054.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000054.webp"
+   },
+   "battleCount": 197697,
+   "pickRate": 0.06869013192388448,
+   "winRate": 0.4919759354604971
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000043,
+    "name": {
+     "en": "EDGAR",
+     "ko": "에드거"
+    },
+    "rarity": "EPIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+   },
+   "battleCount": 361848,
+   "pickRate": 0.1257246536689669,
+   "winRate": 0.49496209070458524
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000081,
+    "name": {
+     "en": "LILY",
+     "ko": "릴리"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000081.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000081.webp"
+   },
+   "battleCount": 45717,
+   "pickRate": 0.015884443168911147,
+   "winRate": 0.49616710962725413
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000102,
+    "name": {
+     "en": "SIRIUS",
+     "ko": "시리우스"
+    },
+    "rarity": "ULTRA_LEGENDARY",
+    "role": "CONTROLLER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000102.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000102.webp"
+   },
+   "battleCount": 30229,
+   "pickRate": 0.010503113339742657,
+   "winRate": 0.49886930495510473
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000036,
+    "name": {
+     "en": "NANI",
+     "ko": "나니"
+    },
+    "rarity": "EPIC",
+    "role": "MARKSMAN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000036.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000036.webp"
+   },
+   "battleCount": 27590,
+   "pickRate": 0.009586188661335138,
+   "winRate": 0.5060420761447186
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000022,
+    "name": {
+     "en": "TICK",
+     "ko": "틱"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000022.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000022.webp"
+   },
+   "battleCount": 153673,
+   "pickRate": 0.05339392425347426,
+   "winRate": 0.5183137208600627
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000076,
+    "name": {
+     "en": "KIT",
+     "ko": "키트"
+    },
+    "rarity": "LEGENDARY",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000076.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000076.webp"
+   },
+   "battleCount": 64392,
+   "pickRate": 0.0223731011337692,
+   "winRate": 0.5226896788489748
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000012,
+    "name": {
+     "en": "CROW",
+     "ko": "크로우"
+    },
+    "rarity": "LEGENDARY",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000012.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000012.webp"
+   },
+   "battleCount": 130939,
+   "pickRate": 0.0454949603887844,
+   "winRate": 0.5247025827528817
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000086,
+    "name": {
+     "en": "SHADE",
+     "ko": "셰이드"
+    },
+    "rarity": "EPIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000086.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000086.webp"
+   },
+   "battleCount": 43443,
+   "pickRate": 0.01509433831150353,
+   "winRate": 0.5256157749611882
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000011,
+    "name": {
+     "en": "MORTIS",
+     "ko": "모티스"
+    },
+    "rarity": "MYTHIC",
+    "role": "ASSASSIN",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+   },
+   "battleCount": 558223,
+   "pickRate": 0.19395545462473668,
+   "winRate": 0.5293263421409593
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000009,
+    "name": {
+     "en": "DYNAMIKE",
+     "ko": "다이너마이크"
+    },
+    "rarity": "SUPER_RARE",
+    "role": "ARTILLERY",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000009.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000009.webp"
+   },
+   "battleCount": 206149,
+   "pickRate": 0.0716267925460521,
+   "winRate": 0.5318009198391015
+  },
+  {
+   "brawler": {
+    "id": 16000000,
+    "name": {
+     "en": "SHELLY",
+     "ko": "쉘리"
+    },
+    "rarity": "STARTING_BRAWLER",
+    "role": "DAMAGE_DEALER",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+   },
+   "enemyBrawler": {
+    "id": 16000108,
+    "name": {
+     "en": "WENDY",
+     "ko": "웬디"
+    },
+    "rarity": "MYTHIC",
+    "role": "SUPPORT",
+    "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000108.webp",
+    "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000108.webp"
+   },
+   "battleCount": 3311,
+   "pickRate": 0.0011504121296730932,
+   "winRate": 0.5519125683060109
+  }
+ ]
+}

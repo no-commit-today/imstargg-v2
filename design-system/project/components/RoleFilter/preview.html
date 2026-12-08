@@ -1,0 +1,61 @@
+<!-- @dsCard group="기초" height=420 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoleFilter</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-mobile { max-width: 390px; }
+  .pv-scroll { overflow-x: auto; padding: 4px; }
+  .pv-desktop { min-width: 920px; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section class="pv-mobile">
+    <p class="pv-label">모바일 · 4열 두 줄</p>
+    <div class="isg-roles" role="radiogroup" aria-label="역할" data-shape="mobile" data-cols="4,8">
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="true"><span class="isg-roles__name">전체</span><span class="isg-roles__wr">57.7%</span><span class="isg-roles__n">679전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/b1f3ef3787a722e33f5acb789c1e21b6" alt=""><span class="isg-roles__name">탱커</span><span class="isg-roles__wr">52.4%</span><span class="isg-roles__n">126전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/0833142cfa709c9c7c434a0dbf99fbcc" alt=""><span class="isg-roles__name">대미지 딜러</span><span class="isg-roles__wr">61.3%</span><span class="isg-roles__n">238전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/7dcff42b572f555c6c2282571afe633f" alt=""><span class="isg-roles__name">어쌔신</span><span class="isg-roles__wr">45.5%</span><span class="isg-roles__n">33전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/5c185a893a29a301d7b491671eb1fa1a" alt=""><span class="isg-roles__name">저격수</span><span class="isg-roles__wr">59.8%</span><span class="isg-roles__n">132전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/9af9896be39aaec3b82eb46e8d2f177f" alt=""><span class="isg-roles__name">투척수</span><span class="isg-roles__wr">–</span><span class="isg-roles__n">0전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/6456852e25a18f45752a03a6edcf894b" alt=""><span class="isg-roles__name">컨트롤러</span><span class="isg-roles__wr">57.5%</span><span class="isg-roles__n">40전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/4728245669a131c8edcc7e93a174320b" alt=""><span class="isg-roles__name">서포터</span><span class="isg-roles__wr">57.3%</span><span class="isg-roles__n">110전투</span></button>
+    </div>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">역할을 고른 때</p>
+    <div class="isg-roles" role="radiogroup" aria-label="역할" data-shape="mobile" data-cols="4,8">
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><span class="isg-roles__name">전체</span><span class="isg-roles__wr">57.7%</span><span class="isg-roles__n">679전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="true"><img class="isg-roles__icon" src="/_blob/b1f3ef3787a722e33f5acb789c1e21b6" alt=""><span class="isg-roles__name">탱커</span><span class="isg-roles__wr">52.4%</span><span class="isg-roles__n">126전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/0833142cfa709c9c7c434a0dbf99fbcc" alt=""><span class="isg-roles__name">대미지 딜러</span><span class="isg-roles__wr">61.3%</span><span class="isg-roles__n">238전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/7dcff42b572f555c6c2282571afe633f" alt=""><span class="isg-roles__name">어쌔신</span><span class="isg-roles__wr">45.5%</span><span class="isg-roles__n">33전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/5c185a893a29a301d7b491671eb1fa1a" alt=""><span class="isg-roles__name">저격수</span><span class="isg-roles__wr">59.8%</span><span class="isg-roles__n">132전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/9af9896be39aaec3b82eb46e8d2f177f" alt=""><span class="isg-roles__name">투척수</span><span class="isg-roles__wr">–</span><span class="isg-roles__n">0전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/6456852e25a18f45752a03a6edcf894b" alt=""><span class="isg-roles__name">컨트롤러</span><span class="isg-roles__wr">57.5%</span><span class="isg-roles__n">40전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/4728245669a131c8edcc7e93a174320b" alt=""><span class="isg-roles__name">서포터</span><span class="isg-roles__wr">57.3%</span><span class="isg-roles__n">110전투</span></button>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">데스크탑 · 8칸 한 줄</p>
+    <div class="pv-scroll">
+      <div class="isg-roles pv-desktop" role="radiogroup" aria-label="역할" data-shape="desktop" data-cols="4,8">
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="true"><span class="isg-roles__name">전체</span><span class="isg-roles__wr">57.7%</span><span class="isg-roles__n">679전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/b1f3ef3787a722e33f5acb789c1e21b6" alt=""><span class="isg-roles__name">탱커</span><span class="isg-roles__wr">52.4%</span><span class="isg-roles__n">126전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/0833142cfa709c9c7c434a0dbf99fbcc" alt=""><span class="isg-roles__name">대미지 딜러</span><span class="isg-roles__wr">61.3%</span><span class="isg-roles__n">238전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/7dcff42b572f555c6c2282571afe633f" alt=""><span class="isg-roles__name">어쌔신</span><span class="isg-roles__wr">45.5%</span><span class="isg-roles__n">33전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/5c185a893a29a301d7b491671eb1fa1a" alt=""><span class="isg-roles__name">저격수</span><span class="isg-roles__wr">59.8%</span><span class="isg-roles__n">132전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/9af9896be39aaec3b82eb46e8d2f177f" alt=""><span class="isg-roles__name">투척수</span><span class="isg-roles__wr">–</span><span class="isg-roles__n">0전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/6456852e25a18f45752a03a6edcf894b" alt=""><span class="isg-roles__name">컨트롤러</span><span class="isg-roles__wr">57.5%</span><span class="isg-roles__n">40전투</span></button>
+      <button class="isg-roles__cell" type="button" role="radio" aria-checked="false"><img class="isg-roles__icon" src="/_blob/4728245669a131c8edcc7e93a174320b" alt=""><span class="isg-roles__name">서포터</span><span class="isg-roles__wr">57.3%</span><span class="isg-roles__n">110전투</span></button>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

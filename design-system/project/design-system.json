@@ -1,0 +1,739 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T01:55:43Z"
+ },
+ "title": "ImStarGG",
+ "namespace": "ImStarGG",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Game",
+  "Samples"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "logo.webp",
+    "logo-full.webp",
+    "imstargg-logo.png",
+    "imstargg-favicon.svg"
+   ],
+   "files": {
+    "logo.webp": {
+     "name": "logo.webp",
+     "blob": "cbe632254bff92e1f0b13d4d7c71c81b",
+     "size": 39916,
+     "type": "image/webp"
+    },
+    "logo-full.webp": {
+     "name": "logo-full.webp",
+     "blob": "f9ca8911bb4c3b556111b36614b8c362",
+     "size": 110850,
+     "type": "image/webp"
+    },
+    "imstargg-logo.png": {
+     "name": "imstargg-logo.png",
+     "blob": "89c585045e10db165fc7374485c32df0",
+     "size": 187893,
+     "type": "image/png"
+    },
+    "imstargg-favicon.svg": {
+     "name": "imstargg-favicon.svg",
+     "blob": "cdac10a1cbac8d80dfe881f349d84412",
+     "size": 4338,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Game": {
+   "name": "Game",
+   "tile": "s",
+   "order": [
+    "icon_class_artillery.svg",
+    "icon_class_assassin.svg",
+    "icon_class_controller.svg",
+    "icon_class_damage.svg",
+    "icon_class_marksmen.svg",
+    "icon_class_support.svg",
+    "icon_class_tank.svg",
+    "icon_info_super.png",
+    "icon_trophy.webp",
+    "tag-guide-player-1.webp",
+    "tag-guide-player-2.webp",
+    "tag-guide-club-1.webp",
+    "tag-guide-club-2.webp",
+    "tag-guide-club-3.webp",
+    "edgar_sad_pin.png",
+    "otis_pin.png",
+    "leon_phew_pin.png",
+    "spike_facepalm_pin.png",
+    "crow_phew_pin.png"
+   ],
+   "files": {
+    "icon_class_artillery.svg": {
+     "name": "icon_class_artillery.svg",
+     "blob": "9af9896be39aaec3b82eb46e8d2f177f",
+     "size": 1531,
+     "type": "image/svg+xml"
+    },
+    "icon_class_assassin.svg": {
+     "name": "icon_class_assassin.svg",
+     "blob": "7dcff42b572f555c6c2282571afe633f",
+     "size": 1216,
+     "type": "image/svg+xml"
+    },
+    "icon_class_controller.svg": {
+     "name": "icon_class_controller.svg",
+     "blob": "6456852e25a18f45752a03a6edcf894b",
+     "size": 1634,
+     "type": "image/svg+xml"
+    },
+    "icon_class_damage.svg": {
+     "name": "icon_class_damage.svg",
+     "blob": "0833142cfa709c9c7c434a0dbf99fbcc",
+     "size": 2021,
+     "type": "image/svg+xml"
+    },
+    "icon_class_marksmen.svg": {
+     "name": "icon_class_marksmen.svg",
+     "blob": "5c185a893a29a301d7b491671eb1fa1a",
+     "size": 1912,
+     "type": "image/svg+xml"
+    },
+    "icon_class_support.svg": {
+     "name": "icon_class_support.svg",
+     "blob": "4728245669a131c8edcc7e93a174320b",
+     "size": 928,
+     "type": "image/svg+xml"
+    },
+    "icon_class_tank.svg": {
+     "name": "icon_class_tank.svg",
+     "blob": "b1f3ef3787a722e33f5acb789c1e21b6",
+     "size": 1258,
+     "type": "image/svg+xml"
+    },
+    "icon_info_super.png": {
+     "name": "icon_info_super.png",
+     "blob": "b8979f9f3a0dc115a49062ad12f2851b",
+     "size": 2185,
+     "type": "image/png"
+    },
+    "tag-guide-player-1.webp": {
+     "name": "tag-guide-player-1.webp",
+     "blob": "76438d987b45c9d5baacc713883baa86",
+     "size": 26614,
+     "type": "image/webp"
+    },
+    "tag-guide-player-2.webp": {
+     "name": "tag-guide-player-2.webp",
+     "blob": "da5b0046ff7d72ce944de29b97c7b86e",
+     "size": 18488,
+     "type": "image/webp"
+    },
+    "tag-guide-club-1.webp": {
+     "name": "tag-guide-club-1.webp",
+     "blob": "716c3b10a927c6b5fa2ddb3cad3b63cd",
+     "size": 14946,
+     "type": "image/webp"
+    },
+    "tag-guide-club-2.webp": {
+     "name": "tag-guide-club-2.webp",
+     "blob": "35bdde75f736f172b16dde102bbc3933",
+     "size": 5894,
+     "type": "image/webp"
+    },
+    "tag-guide-club-3.webp": {
+     "name": "tag-guide-club-3.webp",
+     "blob": "a438346f9869d9bf053040b8631218d0",
+     "size": 10978,
+     "type": "image/webp"
+    },
+    "edgar_sad_pin.png": {
+     "name": "edgar_sad_pin.png",
+     "blob": "e1fb3e8372d753efe9d5d0be1b7ca98d",
+     "size": 11806,
+     "type": "image/png"
+    },
+    "otis_pin.png": {
+     "name": "otis_pin.png",
+     "blob": "08365e75818db5583c730f544924e3c3",
+     "size": 14134,
+     "type": "image/png"
+    },
+    "leon_phew_pin.png": {
+     "name": "leon_phew_pin.png",
+     "blob": "9d59134b87d27b27dd35591ba81aaf1a",
+     "size": 11979,
+     "type": "image/png"
+    },
+    "spike_facepalm_pin.png": {
+     "name": "spike_facepalm_pin.png",
+     "blob": "9c86881a73c1d4aa588ea4efe23571b2",
+     "size": 16642,
+     "type": "image/png"
+    },
+    "crow_phew_pin.png": {
+     "name": "crow_phew_pin.png",
+     "blob": "448f48fd04bbc86240e146b970008c4c",
+     "size": 10598,
+     "type": "image/png"
+    },
+    "icon_trophy.webp": {
+     "name": "icon_trophy.webp",
+     "blob": "5442c3cdc3cf8f4e946bfaaab266b6db",
+     "size": 2788,
+     "type": "image/webp"
+    }
+   }
+  },
+  "Samples": {
+   "name": "Samples",
+   "tile": "s",
+   "order": [
+    "brawler/portrait/16000000.webp",
+    "brawler/portrait/16000001.webp",
+    "brawler/portrait/16000002.webp",
+    "brawler/portrait/16000003.webp",
+    "brawler/portrait/16000005.webp",
+    "brawler/portrait/16000009.webp",
+    "brawler/portrait/16000010.webp",
+    "brawler/portrait/16000011.webp",
+    "brawler/portrait/16000012.webp",
+    "brawler/portrait/16000015.webp",
+    "brawler/portrait/16000016.webp",
+    "brawler/portrait/16000018.webp",
+    "brawler/portrait/16000020.webp",
+    "brawler/portrait/16000022.webp",
+    "brawler/portrait/16000023.webp",
+    "brawler/portrait/16000025.webp",
+    "brawler/portrait/16000027.webp",
+    "brawler/portrait/16000042.webp",
+    "brawler/portrait/16000043.webp",
+    "brawler/portrait/16000054.webp",
+    "brawler/portrait/16000065.webp",
+    "brawler/portrait/16000076.webp",
+    "brawler/portrait/16000077.webp",
+    "brawler/portrait/16000094.png",
+    "brawler/pin/16000000.webp",
+    "brawler/pin/16000001.webp",
+    "brawler/pin/16000002.webp",
+    "brawler/pin/16000003.webp",
+    "brawler/pin/16000005.webp",
+    "brawler/pin/16000009.webp",
+    "brawler/pin/16000010.webp",
+    "brawler/pin/16000011.webp",
+    "brawler/pin/16000012.webp",
+    "brawler/pin/16000015.webp",
+    "brawler/pin/16000016.webp",
+    "brawler/pin/16000018.webp",
+    "brawler/pin/16000020.webp",
+    "brawler/pin/16000022.webp",
+    "brawler/pin/16000023.webp",
+    "brawler/pin/16000025.webp",
+    "brawler/pin/16000027.webp",
+    "brawler/pin/16000042.webp",
+    "brawler/pin/16000043.webp",
+    "brawler/pin/16000054.webp",
+    "brawler/pin/16000065.webp",
+    "brawler/pin/16000076.webp",
+    "brawler/pin/16000077.webp",
+    "brawler/pin/16000094.webp",
+    "event/mode/icon/0.webp",
+    "event/mode/icon/2.webp",
+    "event/mode/icon/3.webp",
+    "event/mode/icon/5.webp",
+    "event/mode/icon/6.webp",
+    "event/mode/icon/17.webp",
+    "event/mode/icon/20.webp",
+    "event/mode/icon/45.png",
+    "event/mode/icon/25.webp",
+    "event/mode/icon/22.webp",
+    "event/map/15000024.webp",
+    "event/map/15001121.webp",
+    "event/map/15000390.webp",
+    "event/map/15000115.webp",
+    "event/map/15000368.webp",
+    "gadget/23000273.webp",
+    "gadget/buffy/23000273.webp",
+    "gadget/23000319.webp",
+    "starpower/23000077.webp",
+    "starpower/23000138.webp",
+    "hypercharge/23000614.webp",
+    "gear/62000000.webp",
+    "gear/62000001.webp",
+    "gear/62000004.webp",
+    "brawler/buffy_gadget/16000001.webp",
+    "brawler/buffy_starpower/16000001.webp",
+    "brawler/buffy_hypercharge/16000001.webp"
+   ],
+   "files": {
+    "brawler/portrait/16000000.webp": {
+     "name": "brawler/portrait/16000000.webp",
+     "blob": "493b64a2afae108afe990613dcc91124",
+     "size": 23394,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000001.webp": {
+     "name": "brawler/portrait/16000001.webp",
+     "blob": "bab1521c8791ea43ab7a73d8659c20d0",
+     "size": 21024,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000002.webp": {
+     "name": "brawler/portrait/16000002.webp",
+     "blob": "5d099867f4338c6e95dd9fac3982b875",
+     "size": 26296,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000003.webp": {
+     "name": "brawler/portrait/16000003.webp",
+     "blob": "986a17888507830d5d7903f8defd3bed",
+     "size": 32456,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000005.webp": {
+     "name": "brawler/portrait/16000005.webp",
+     "blob": "38ca09a62ac4c735607751fe8507ee56",
+     "size": 23608,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000009.webp": {
+     "name": "brawler/portrait/16000009.webp",
+     "blob": "18b7d015fe71ee817a76b5cfc89e5255",
+     "size": 30522,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000010.webp": {
+     "name": "brawler/portrait/16000010.webp",
+     "blob": "c4570fc51fb0d1ece4ef8e0a2fe70568",
+     "size": 43588,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000011.webp": {
+     "name": "brawler/portrait/16000011.webp",
+     "blob": "990396d484675f14627337e717113b62",
+     "size": 21558,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000012.webp": {
+     "name": "brawler/portrait/16000012.webp",
+     "blob": "9d742028239ddf31edfa156bdab3fcf4",
+     "size": 15564,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000015.webp": {
+     "name": "brawler/portrait/16000015.webp",
+     "blob": "171c546d26dcdbe3b58894be7b2287dd",
+     "size": 24686,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000016.webp": {
+     "name": "brawler/portrait/16000016.webp",
+     "blob": "c48cf5e02d4a271bbea458af948395f0",
+     "size": 24404,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000018.webp": {
+     "name": "brawler/portrait/16000018.webp",
+     "blob": "93e3dc977b6d0193a5f323266f55ecb7",
+     "size": 27714,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000020.webp": {
+     "name": "brawler/portrait/16000020.webp",
+     "blob": "05ede5145b756d839cfbec0d0b9c37ed",
+     "size": 22114,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000022.webp": {
+     "name": "brawler/portrait/16000022.webp",
+     "blob": "7390c1954428ae07ccc2b6f71df5c6e8",
+     "size": 20552,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000023.webp": {
+     "name": "brawler/portrait/16000023.webp",
+     "blob": "bf1dc938512e1e5ac5cbb2c388820c2f",
+     "size": 26210,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000025.webp": {
+     "name": "brawler/portrait/16000025.webp",
+     "blob": "5516dda92bd22ff406fc44c69fc8ec23",
+     "size": 29598,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000027.webp": {
+     "name": "brawler/portrait/16000027.webp",
+     "blob": "e85d26db6e3bdcd9de5ad856761dca0b",
+     "size": 20716,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000042.webp": {
+     "name": "brawler/portrait/16000042.webp",
+     "blob": "66683f46038e16c48cc608c7193007db",
+     "size": 23116,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000043.webp": {
+     "name": "brawler/portrait/16000043.webp",
+     "blob": "77d9cd27d6cc566949aeace4e391478d",
+     "size": 13486,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000054.webp": {
+     "name": "brawler/portrait/16000054.webp",
+     "blob": "8b25e921e1b60c326092c446d0ad6b08",
+     "size": 30056,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000065.webp": {
+     "name": "brawler/portrait/16000065.webp",
+     "blob": "9a59bc3d8a3a56d5d227ce896eb440fe",
+     "size": 61024,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000076.webp": {
+     "name": "brawler/portrait/16000076.webp",
+     "blob": "3bef1d6b988300fcfe8a43564ece54ac",
+     "size": 37344,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000077.webp": {
+     "name": "brawler/portrait/16000077.webp",
+     "blob": "9cda57bf9db0b7c08c9050682613bad1",
+     "size": 46740,
+     "type": "image/webp"
+    },
+    "brawler/portrait/16000094.png": {
+     "name": "brawler/portrait/16000094.png",
+     "blob": "211f5e348873f061b9e033529c4955b6",
+     "size": 572568,
+     "type": "image/png"
+    },
+    "brawler/pin/16000000.webp": {
+     "name": "brawler/pin/16000000.webp",
+     "blob": "7a552f6f7dd16021d7e04a48d16db48f",
+     "size": 11588,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000001.webp": {
+     "name": "brawler/pin/16000001.webp",
+     "blob": "0f4a5a1d905dc4fe60e9c6408addcbe4",
+     "size": 10102,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000002.webp": {
+     "name": "brawler/pin/16000002.webp",
+     "blob": "692faf8e6de83362b58c5b746f74745d",
+     "size": 9706,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000003.webp": {
+     "name": "brawler/pin/16000003.webp",
+     "blob": "1e7d8d3c75dcbb0cc9ff3bad9064bfd0",
+     "size": 9822,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000005.webp": {
+     "name": "brawler/pin/16000005.webp",
+     "blob": "292536c599f86877f286c8e4dfa31741",
+     "size": 5848,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000009.webp": {
+     "name": "brawler/pin/16000009.webp",
+     "blob": "d12fab1111abd012eadc33446d104d71",
+     "size": 8190,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000010.webp": {
+     "name": "brawler/pin/16000010.webp",
+     "blob": "839962e02c6f1696b82febb827d8e858",
+     "size": 10164,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000011.webp": {
+     "name": "brawler/pin/16000011.webp",
+     "blob": "f0dba11341e34f4bb521c661aeffb235",
+     "size": 9994,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000012.webp": {
+     "name": "brawler/pin/16000012.webp",
+     "blob": "1a7547d9999774e4c883acaa0afddfff",
+     "size": 7308,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000015.webp": {
+     "name": "brawler/pin/16000015.webp",
+     "blob": "a9913282381329cae79e76b75cb442b2",
+     "size": 12832,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000016.webp": {
+     "name": "brawler/pin/16000016.webp",
+     "blob": "1e6886856f18e6493d6d681495407a5c",
+     "size": 9950,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000018.webp": {
+     "name": "brawler/pin/16000018.webp",
+     "blob": "47f0da98b2b91c5ecf09d51b5fedc839",
+     "size": 7604,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000020.webp": {
+     "name": "brawler/pin/16000020.webp",
+     "blob": "af3b1daa3dbf142bc68890934273b14d",
+     "size": 7934,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000022.webp": {
+     "name": "brawler/pin/16000022.webp",
+     "blob": "686144c84a204352409c8a57de23c3eb",
+     "size": 10488,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000023.webp": {
+     "name": "brawler/pin/16000023.webp",
+     "blob": "7e05e62b2d0306110418815ecc6e225c",
+     "size": 11104,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000025.webp": {
+     "name": "brawler/pin/16000025.webp",
+     "blob": "786cccd1c3a3f5880d518278d11bb502",
+     "size": 14190,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000027.webp": {
+     "name": "brawler/pin/16000027.webp",
+     "blob": "dd55ffc607d23e6854561552f66b5c37",
+     "size": 5546,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000042.webp": {
+     "name": "brawler/pin/16000042.webp",
+     "blob": "3ec3ef7f146b57b0c745ba43768f80b2",
+     "size": 12286,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000043.webp": {
+     "name": "brawler/pin/16000043.webp",
+     "blob": "94420c83b8001854b3ebe67a7de504a7",
+     "size": 7104,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000054.webp": {
+     "name": "brawler/pin/16000054.webp",
+     "blob": "af0953d89a2b0c131368614f9fe41197",
+     "size": 12432,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000065.webp": {
+     "name": "brawler/pin/16000065.webp",
+     "blob": "0c49f252a7b6ac906462354f0ecb9395",
+     "size": 27046,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000076.webp": {
+     "name": "brawler/pin/16000076.webp",
+     "blob": "777c5ed7bb93a0c55c35b302d3aba17b",
+     "size": 26510,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000077.webp": {
+     "name": "brawler/pin/16000077.webp",
+     "blob": "ac4ea4324206ed99b6622c3eebf532c7",
+     "size": 32812,
+     "type": "image/webp"
+    },
+    "brawler/pin/16000094.webp": {
+     "name": "brawler/pin/16000094.webp",
+     "blob": "5aa71703a1bc97a0850c968443f03bbf",
+     "size": 26084,
+     "type": "image/webp"
+    },
+    "event/mode/icon/0.webp": {
+     "name": "event/mode/icon/0.webp",
+     "blob": "1313ff18b11c0a2e3c8c41c7a08a3f2f",
+     "size": 10326,
+     "type": "image/webp"
+    },
+    "event/mode/icon/2.webp": {
+     "name": "event/mode/icon/2.webp",
+     "blob": "6435e36728b00eb6f12dd6f1c77ca5e9",
+     "size": 4694,
+     "type": "image/webp"
+    },
+    "event/mode/icon/3.webp": {
+     "name": "event/mode/icon/3.webp",
+     "blob": "edcd8c93f380479ad76b008698bf23af",
+     "size": 9884,
+     "type": "image/webp"
+    },
+    "event/mode/icon/5.webp": {
+     "name": "event/mode/icon/5.webp",
+     "blob": "bc68a34c0c2e8d03b55a8a4604909a5e",
+     "size": 8396,
+     "type": "image/webp"
+    },
+    "event/mode/icon/6.webp": {
+     "name": "event/mode/icon/6.webp",
+     "blob": "fae52afeea584c9f4caf1fa69f39b5e4",
+     "size": 11056,
+     "type": "image/webp"
+    },
+    "event/mode/icon/17.webp": {
+     "name": "event/mode/icon/17.webp",
+     "blob": "dabe7e121758262a0a967deb7e28afe7",
+     "size": 2976,
+     "type": "image/webp"
+    },
+    "event/mode/icon/20.webp": {
+     "name": "event/mode/icon/20.webp",
+     "blob": "6d701d32cd4e819d67aeef6d901ea4f5",
+     "size": 3894,
+     "type": "image/webp"
+    },
+    "event/mode/icon/45.png": {
+     "name": "event/mode/icon/45.png",
+     "blob": "a05060091a36ae4022060d9fedb89bad",
+     "size": 6526,
+     "type": "image/png"
+    },
+    "event/mode/icon/25.webp": {
+     "name": "event/mode/icon/25.webp",
+     "blob": "8262be87aaaf702518fe9c5bf2578fe5",
+     "size": 7842,
+     "type": "image/webp"
+    },
+    "event/mode/icon/22.webp": {
+     "name": "event/mode/icon/22.webp",
+     "blob": "187736945aa17abe9260929a43dabe06",
+     "size": 5600,
+     "type": "image/webp"
+    },
+    "event/map/15000024.webp": {
+     "name": "event/map/15000024.webp",
+     "blob": "fe1fcb3a16d522e15309d035d73f4619",
+     "size": 43330,
+     "type": "image/webp"
+    },
+    "event/map/15001121.webp": {
+     "name": "event/map/15001121.webp",
+     "blob": "92d849421ec24e23454d449c5f7c48c4",
+     "size": 174084,
+     "type": "image/webp"
+    },
+    "event/map/15000390.webp": {
+     "name": "event/map/15000390.webp",
+     "blob": "03fac599e591979857ab94ef6e9975d3",
+     "size": 35640,
+     "type": "image/webp"
+    },
+    "event/map/15000115.webp": {
+     "name": "event/map/15000115.webp",
+     "blob": "0bd4b3f87cbac58143c76c02f2854acd",
+     "size": 51318,
+     "type": "image/webp"
+    },
+    "event/map/15000368.webp": {
+     "name": "event/map/15000368.webp",
+     "blob": "b9f598745447c2e43f2d4e109790f38c",
+     "size": 39456,
+     "type": "image/webp"
+    },
+    "gadget/23000273.webp": {
+     "name": "gadget/23000273.webp",
+     "blob": "a246b97ed853c97f08cd7faa544119d7",
+     "size": 20934,
+     "type": "image/webp"
+    },
+    "gadget/buffy/23000273.webp": {
+     "name": "gadget/buffy/23000273.webp",
+     "blob": "74ef0ce8b80ac1f16c76d3334505819a",
+     "size": 32104,
+     "type": "image/webp"
+    },
+    "gadget/23000319.webp": {
+     "name": "gadget/23000319.webp",
+     "blob": "32387f94a91455f23cfa317c29e2bfa0",
+     "size": 20794,
+     "type": "image/webp"
+    },
+    "starpower/23000077.webp": {
+     "name": "starpower/23000077.webp",
+     "blob": "ff2dea6baa80e8a6211358b52abdb6e1",
+     "size": 18124,
+     "type": "image/webp"
+    },
+    "starpower/23000138.webp": {
+     "name": "starpower/23000138.webp",
+     "blob": "9b016bfdb7122f30a08a4acb99ca239a",
+     "size": 18114,
+     "type": "image/webp"
+    },
+    "hypercharge/23000614.webp": {
+     "name": "hypercharge/23000614.webp",
+     "blob": "2153f30ea37d76e88569ffaf4f00168a",
+     "size": 23342,
+     "type": "image/webp"
+    },
+    "gear/62000000.webp": {
+     "name": "gear/62000000.webp",
+     "blob": "669dddf343e938b3b9206946b2ca055b",
+     "size": 4790,
+     "type": "image/webp"
+    },
+    "gear/62000001.webp": {
+     "name": "gear/62000001.webp",
+     "blob": "e3cb82ab391f3a7b5ed5d5c9cdad4550",
+     "size": 4604,
+     "type": "image/webp"
+    },
+    "gear/62000004.webp": {
+     "name": "gear/62000004.webp",
+     "blob": "c614181feb570290d5ba31859800940b",
+     "size": 10208,
+     "type": "image/webp"
+    },
+    "brawler/buffy_gadget/16000001.webp": {
+     "name": "brawler/buffy_gadget/16000001.webp",
+     "blob": "5fb9f95855cd0586d793df2a1adddb0e",
+     "size": 13320,
+     "type": "image/webp"
+    },
+    "brawler/buffy_starpower/16000001.webp": {
+     "name": "brawler/buffy_starpower/16000001.webp",
+     "blob": "4f5a898c6c44e71cb5cc093b774d266e",
+     "size": 14206,
+     "type": "image/webp"
+    },
+    "brawler/buffy_hypercharge/16000001.webp": {
+     "name": "brawler/buffy_hypercharge/16000001.webp",
+     "blob": "557d73a3a5d2b3cca0fd227b3297b102",
+     "size": 12868,
+     "type": "image/webp"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-07T07:18:00Z",
+  "via": "Claude Code",
+  "note": "점검 뒤 갈림 아홉의 사람 결정: EventCard 1024 미만 최소 104px 자동 열 · 상세 머리 카드 152 까지, DataTable 1024 미만 감싸개 640 이상이면 숫자 열 96(컨테이너 쿼리) · isg-col-count 80/88 · 96 · spread 균등 %(24 · 7 · 10), 상태 문구 해요체 통일(마침표 없음), 다크 승리 10% · 버피 14 · 머리 사선 30 · 탭 개수 아래 줄 · 태그 그림은 지금대로(사유 적음), SearchDropdown 묶음 머리 제목 단계는 자리에 맞춤"
+ }
+}

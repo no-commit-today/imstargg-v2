@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>데스크탑 하단</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- 영문 고지는 한 줄 60자까지(max-width: 60ch, 점검 F39: 한 줄 99자였다) -->
+<footer style="font-family: var(--font-sans); color: var(--ink-2); background: var(--surface)">
+  <div class="l-main-desktop l-row-24" style="padding-top: var(--space-24); padding-bottom: var(--space-32); align-items: flex-start; justify-content: space-between">
+    <nav class="l-row-16" aria-label="하단 메뉴">
+      <a class="small" href="AboutDesktop.dc.html" style="color: var(--ink-2)">소개</a>
+      <a class="small" href="TermsDesktop.dc.html" style="color: var(--ink-2)">이용약관</a>
+      <a class="small" href="#" style="color: var(--ink-2)">개인정보처리방침</a>
+      <a class="small" href="#feedback" style="color: var(--ink-2)">의견 보내기</a>
+    </nav>
+    <div class="l-stack-4 caption" style="max-width: 560px; color: var(--ink-3)">
+      <p class="l-reset">ImStarGG는 Supercell과 무관한 비공식 팬 사이트입니다.</p>
+      <p class="l-reset" style="max-width: 60ch">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="#fan-content-policy" style="color: var(--ink-2)">Supercell's Fan Content Policy</a>.</p>
+    </div>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

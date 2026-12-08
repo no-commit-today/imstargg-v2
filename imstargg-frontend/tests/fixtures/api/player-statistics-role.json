@@ -1,0 +1,63 @@
+{
+ "startBattleDate": "2026-11-15",
+ "endBattleDate": "2026-12-07",
+ "totalBattleCount": 217,
+ "items": [
+  {
+   "role": "DAMAGE_DEALER",
+   "totalBattleCount": 11,
+   "victoryCount": 8,
+   "defeatCount": 1,
+   "drawCount": 2,
+   "winRate": 0.7272727272727273
+  },
+  {
+   "role": "TANK",
+   "totalBattleCount": 29,
+   "victoryCount": 18,
+   "defeatCount": 9,
+   "drawCount": 2,
+   "winRate": 0.6206896551724138
+  },
+  {
+   "role": "MARKSMAN",
+   "totalBattleCount": 17,
+   "victoryCount": 6,
+   "defeatCount": 9,
+   "drawCount": 2,
+   "winRate": 0.35294117647058826
+  },
+  {
+   "role": "ASSASSIN",
+   "totalBattleCount": 41,
+   "victoryCount": 21,
+   "defeatCount": 19,
+   "drawCount": 1,
+   "winRate": 0.5121951219512195
+  },
+  {
+   "role": "SUPPORT",
+   "totalBattleCount": 33,
+   "victoryCount": 10,
+   "defeatCount": 21,
+   "drawCount": 2,
+   "winRate": 0.30303030303030304
+  },
+  {
+   "role": "CONTROLLER",
+   "totalBattleCount": 34,
+   "victoryCount": 17,
+   "defeatCount": 16,
+   "drawCount": 1,
+   "winRate": 0.5
+  },
+  {
+   "role": "ARTILLERY",
+   "totalBattleCount": 52,
+   "victoryCount": 36,
+   "defeatCount": 16,
+   "drawCount": 0,
+   "winRate": 0.6923076923076923
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+[
+ {
+  "id": "16000000",
+  "name": "쉘리",
+  "rarity": "starting",
+  "role": "대미지 딜러",
+  "portrait": "16000000.webp",
+  "pin": "16000000.webp"
+ },
+ {
+  "id": "16000001",
+  "name": "콜트",
+  "rarity": "rare",
+  "role": "대미지 딜러",
+  "portrait": "16000001.webp",
+  "pin": "16000001.webp"
+ },
+ {
+  "id": "16000002",
+  "name": "불",
+  "rarity": "rare",
+  "role": "탱커",
+  "portrait": "16000002.webp",
+  "pin": "16000002.webp"
+ },
+ {
+  "id": "16000003",
+  "name": "브록",
+  "rarity": "rare",
+  "role": "저격수",
+  "portrait": "16000003.webp",
+  "pin": "16000003.webp"
+ },
+ {
+  "id": "16000005",
+  "name": "스파이크",
+  "rarity": "legendary",
+  "role": "대미지 딜러",
+  "portrait": "16000005.webp",
+  "pin": "16000005.webp"
+ },
+ {
+  "id": "16000009",
+  "name": "다이너마이크",
+  "rarity": "super-rare",
+  "role": "투척수",
+  "portrait": "16000009.webp",
+  "pin": "16000009.webp"
+ },
+ {
+  "id": "16000010",
+  "name": "엘 프리모",
+  "rarity": "rare",
+  "role": "탱커",
+  "portrait": "16000010.webp",
+  "pin": "16000010.webp"
+ },
+ {
+  "id": "16000011",
+  "name": "모티스",
+  "rarity": "mythic",
+  "role": "어쌔신",
+  "portrait": "16000011.webp",
+  "pin": "16000011.webp"
+ },
+ {
+  "id": "16000012",
+  "name": "크로우",
+  "rarity": "legendary",
+  "role": "어쌔신",
+  "portrait": "16000012.webp",
+  "pin": "16000012.webp"
+ },
+ {
+  "id": "16000015",
+  "name": "파이퍼",
+  "rarity": "epic",
+  "role": "저격수",
+  "portrait": "16000015.webp",
+  "pin": "16000015.webp"
+ },
+ {
+  "id": "16000016",
+  "name": "팸",
+  "rarity": "epic",
+  "role": "서포터",
+  "portrait": "16000016.webp",
+  "pin": "16000016.webp"
+ },
+ {
+  "id": "16000018",
+  "name": "대릴",
+  "rarity": "super-rare",
+  "role": "탱커",
+  "portrait": "16000018.webp",
+  "pin": "16000018.webp"
+ },
+ {
+  "id": "16000020",
+  "name": "프랭크",
+  "rarity": "epic",
+  "role": "탱커",
+  "portrait": "16000020.webp",
+  "pin": "16000020.webp"
+ },
+ {
+  "id": "16000022",
+  "name": "틱",
+  "rarity": "super-rare",
+  "role": "투척수",
+  "portrait": "16000022.webp",
+  "pin": "16000022.webp"
+ },
+ {
+  "id": "16000023",
+  "name": "레온",
+  "rarity": "legendary",
+  "role": "어쌔신",
+  "portrait": "16000023.webp",
+  "pin": "16000023.webp"
+ },
+ {
+  "id": "16000025",
+  "name": "칼",
+  "rarity": "super-rare",
+  "role": "대미지 딜러",
+  "portrait": "16000025.webp",
+  "pin": "16000025.webp"
+ },
+ {
+  "id": "16000027",
+  "name": "8비트",
+  "rarity": "super-rare",
+  "role": "대미지 딜러",
+  "portrait": "16000027.webp",
+  "pin": "16000027.webp"
+ },
+ {
+  "id": "16000042",
+  "name": "바이런",
+  "rarity": "mythic",
+  "role": "서포터",
+  "portrait": "16000042.webp",
+  "pin": "16000042.webp"
+ },
+ {
+  "id": "16000043",
+  "name": "에드거",
+  "rarity": "epic",
+  "role": "어쌔신",
+  "portrait": "16000043.webp",
+  "pin": "16000043.webp"
+ },
+ {
+  "id": "16000054",
+  "name": "팽",
+  "rarity": "mythic",
+  "role": "어쌔신",
+  "portrait": "16000054.webp",
+  "pin": "16000054.webp"
+ },
+ {
+  "id": "16000065",
+  "name": "맨디",
+  "rarity": "epic",
+  "role": "저격수",
+  "portrait": "16000065.webp",
+  "pin": "16000065.webp"
+ },
+ {
+  "id": "16000076",
+  "name": "키트",
+  "rarity": "legendary",
+  "role": "서포터",
+  "portrait": "16000076.webp",
+  "pin": "16000076.webp"
+ },
+ {
+  "id": "16000077",
+  "name": "래리 & 로리",
+  "rarity": "epic",
+  "role": "투척수",
+  "portrait": "16000077.webp",
+  "pin": "16000077.webp"
+ },
+ {
+  "id": "16000094",
+  "name": "카제",
+  "rarity": "ultra",
+  "role": "어쌔신",
+  "portrait": "16000094.png",
+  "pin": "16000094.webp"
+ }
+]

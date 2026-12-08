@@ -1,0 +1,116 @@
+{
+ "brawler": {
+  "id": 16000018,
+  "name": {
+   "en": "DARRYL",
+   "ko": "대릴"
+  },
+  "rarity": "SUPER_RARE",
+  "role": "TANK",
+  "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+  "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+ },
+ "items": {
+  "gadgets": [
+   {
+    "id": 23000260,
+    "name": {
+     "en": "RECOILING ROTATOR",
+     "ko": "나선형 회전기"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gadget/23000260.webp"
+   },
+   {
+    "id": 23000313,
+    "name": {
+     "en": "TAR BARREL",
+     "ko": "타르 통"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gadget/23000313.webp"
+   }
+  ],
+  "gears": [
+   {
+    "id": 62000000,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "SPEED",
+     "ko": "속도"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+   },
+   {
+    "id": 62000003,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "VISION",
+     "ko": "시야"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+   },
+   {
+    "id": 62000001,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "HEALTH",
+     "ko": "회복"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+   },
+   {
+    "id": 62000004,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "SHIELD",
+     "ko": "보호막"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+   },
+   {
+    "id": 62000002,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "DAMAGE",
+     "ko": "피해"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000002.webp"
+   },
+   {
+    "id": 62000017,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "GADGET COOLDOWN",
+     "ko": "가젯 재사용 대기 시간"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000017.webp"
+   }
+  ],
+  "starPowers": [
+   {
+    "id": 23000094,
+    "name": {
+     "en": "STEEL HOOPS",
+     "ko": "강철 후프"
+    },
+    "imageUrl": "https://cdn.imstargg.com/starpower/23000094.webp"
+   },
+   {
+    "id": 23000157,
+    "name": {
+     "en": "ROLLING RELOAD",
+     "ko": "롤링 리로드"
+    },
+    "imageUrl": "https://cdn.imstargg.com/starpower/23000157.webp"
+   }
+  ],
+  "hyperCharge": {
+   "id": 23000859,
+   "name": {
+    "en": "BARREL O' BULLETS",
+    "ko": "배럴 탄환"
+   },
+   "imageUrl": "https://cdn.imstargg.com/hypercharge/23000859.webp"
+  },
+  "buffies": null
+ }
+}

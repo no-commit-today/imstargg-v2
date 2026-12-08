@@ -1,0 +1,134 @@
+{
+ "brawler": {
+  "id": 16000065,
+  "name": {
+   "en": "MANDY",
+   "ko": "맨디"
+  },
+  "rarity": "EPIC",
+  "role": "MARKSMAN",
+  "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+  "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+ },
+ "items": {
+  "gadgets": [
+   {
+    "id": 23000545,
+    "name": {
+     "en": "CARAMELIZE",
+     "ko": "설탕 코팅"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gadget/23000545.webp",
+    "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000545.webp"
+   },
+   {
+    "id": 23000546,
+    "name": {
+     "en": "COOKIE CRUMBS",
+     "ko": "쿠키 부스러기"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gadget/23000546.webp",
+    "buffyStateImageUrl": "https://cdn.imstargg.com/gadget/buffy/23000546.webp"
+   }
+  ],
+  "gears": [
+   {
+    "id": 62000000,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "SPEED",
+     "ko": "속도"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000000.webp"
+   },
+   {
+    "id": 62000003,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "VISION",
+     "ko": "시야"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000003.webp"
+   },
+   {
+    "id": 62000001,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "HEALTH",
+     "ko": "회복"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000001.webp"
+   },
+   {
+    "id": 62000004,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "SHIELD",
+     "ko": "보호막"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000004.webp"
+   },
+   {
+    "id": 62000002,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "DAMAGE",
+     "ko": "피해"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000002.webp"
+   },
+   {
+    "id": 62000017,
+    "rarity": "SUPER_RARE",
+    "name": {
+     "en": "GADGET COOLDOWN",
+     "ko": "가젯 재사용 대기 시간"
+    },
+    "imageUrl": "https://cdn.imstargg.com/gear/62000017.webp"
+   }
+  ],
+  "starPowers": [
+   {
+    "id": 23000543,
+    "name": {
+     "en": "IN MY SIGHTS",
+     "ko": "시야 확보"
+    },
+    "imageUrl": "https://cdn.imstargg.com/starpower/23000543.webp",
+    "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000543.webp"
+   },
+   {
+    "id": 23000544,
+    "name": {
+     "ko": "대왕 사탕",
+     "en": "GOBSTOPPER"
+    },
+    "imageUrl": "https://cdn.imstargg.com/starpower/23000544.webp",
+    "buffyStateImageUrl": "https://cdn.imstargg.com/starpower/buffy/23000544.webp"
+   }
+  ],
+  "hyperCharge": {
+   "id": 23000894,
+   "name": {
+    "en": "SUGAR FOR ALL!",
+    "ko": "모두를 위한 당충전!"
+   },
+   "imageUrl": "https://cdn.imstargg.com/hypercharge/23000894.webp",
+   "buffyStateImageUrl": "https://cdn.imstargg.com/hypercharge/buffy/23000894.webp"
+  },
+  "buffies": {
+   "gadget": {
+    "type": "GADGET",
+    "imageUrl": "https://cdn.imstargg.com/brawler/buffy_gadget/16000065.webp"
+   },
+   "starPower": {
+    "type": "STAR_POWER",
+    "imageUrl": "https://cdn.imstargg.com/brawler/buffy_starpower/16000065.webp"
+   },
+   "hyperCharge": {
+    "type": "HYPER_CHARGE",
+    "imageUrl": "https://cdn.imstargg.com/brawler/buffy_hypercharge/16000065.webp"
+   }
+  }
+ }
+}

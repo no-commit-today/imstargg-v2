@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>플레이어·클럽 없음 — 모바일</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 쪽 전체 상태는 디자인 시스템 StateView(isg-state--page)다. 조절에 따라 한 가지만 보인다 */
+[data-kind="player"] .l-k-club, [data-kind="club"] .l-k-player { display: none; }
+[data-state="ready"] .l-s:not(.l-s-ready), [data-state="running"] .l-s:not(.l-s-running),
+[data-state="failed"] .l-s:not(.l-s-failed), [data-state="missing"] .l-s:not(.l-s-missing) { display: none; }
+[data-guide="closed"] .l-guide { display: none; }
+</style>
+</helmet>
+<div class="l-page" data-theme="{{theme}}" data-board="mobile" data-kind="{{kind}}" data-state="{{state}}" data-guide="{{guide}}">
+  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>
+  <main class="l-main-mobile " style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
+    <div class="isg-state isg-state--page" data-kind="no-record" data-shape="mobile">
+      <span class="isg-state__art"><img class="l-s l-s-ready l-s-running" src="/_blob/ff590a390a7dfe6cac7977a4b9c17c1b" alt="" width="128" height="128"><img class="l-s l-s-failed" src="/_blob/28186d2be722ca8192c36da2814e8242" alt="" width="128" height="128"><img class="l-s l-s-missing" src="/_blob/cadae0ca71c38b96b33ef02944ee981d" alt="" width="128" height="128"></span>
+      <p class="isg-state__tag l-s l-s-ready l-s-running l-s-failed">#2PQ9L8YV</p>
+      <div role="status"><h1 class="isg-state__title">{{pnTitle}}</h1></div>
+      <form class="isg-state__search l-s l-s-missing" role="search" action="#"><label class="isg-search"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input class="isg-search__input" type="search" aria-label="{{tagLabel}}" value="#2PQ9L8YV"></label><button class="isg-btn isg-btn--primary" type="submit">다시 검색</button></form>
+      <div class="isg-state__actions l-s l-s-ready"><button class="isg-btn isg-btn--primary" type="button" aria-label="{{loadLabel}}"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>불러오기</button><a class="isg-btn isg-btn--secondary" href="HomeMobile.dc.html">홈으로</a></div>
+      <div class="isg-state__actions l-s l-s-running"><button class="isg-btn isg-btn--primary" type="button" aria-busy="true" aria-disabled="true"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>불러오는 중…</button><a class="isg-btn isg-btn--secondary" href="HomeMobile.dc.html">홈으로</a></div>
+      <div class="isg-state__actions l-s l-s-failed"><button class="isg-btn isg-btn--primary" type="button"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>다시 시도</button><a class="isg-btn isg-btn--secondary" href="HomeMobile.dc.html">홈으로</a></div>
+      <p class="isg-state__status l-s l-s-failed" role="status"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>불러오지 못했어요</p>
+      <div class="isg-state__actions l-s l-s-missing"><a class="isg-btn isg-btn--secondary" href="HomeMobile.dc.html">홈으로</a></div>
+      <div class="isg-state__actions"><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>태그 찾는 법</button></div>
+    </div>
+      <div class="isg-scrim l-guide">
+        <section class="isg-dialog isg-float" role="dialog" aria-modal="true" aria-labelledby="tag-guide-title">
+          <header class="isg-dialog__head"><h2 class="isg-dialog__title" id="tag-guide-title">태그 찾는 법</h2><button class="isg-btn isg-btn--icon" type="button" aria-label="닫기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></header>
+          <div class="isg-dialog__body" tabindex="0" role="region" aria-labelledby="tag-guide-title"><div class="isg-guide"><div class="isg-seg" role="radiogroup" aria-label="태그 종류"><button class="isg-seg__opt" type="button" role="radio" aria-checked="{{playerChecked}}">플레이어 태그</button><button class="isg-seg__opt" type="button" role="radio" aria-checked="{{clubChecked}}">클럽 태그</button></div><ol class="isg-guide__steps l-k-player"><li class="isg-guide__step"><p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">1</span>로비 왼쪽 위 프로필을 눌러요</p><img class="isg-guide__img" src="/_blob/5e47be151a83f812712ce364ccafa0a0" width="800" height="400" alt="브롤스타즈 로비 왼쪽 위의 프로필 버튼"></li><li class="isg-guide__step"><p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">2</span>프로필 사진 아래가 플레이어 태그예요</p><img class="isg-guide__img" src="/_blob/631f8ea0643f38f8f8307270cf13b403" width="600" height="300" alt="프로필 화면의 프로필 사진 아래에 있는 플레이어 태그"></li></ol><ol class="isg-guide__steps l-k-club"><li class="isg-guide__step"><p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">1</span>로비 오른쪽 클럽을 눌러요</p><img class="isg-guide__img" src="/_blob/cfc49c046ed9674ad096c2a9b7ae6f5c" width="760" height="380" alt="브롤스타즈 로비 오른쪽의 클럽 버튼"></li><li class="isg-guide__step"><p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">2</span>오른쪽 위 인원수를 눌러요</p><img class="isg-guide__img" src="/_blob/148a3d85e8aad7542bca9c485888304b" width="680" height="340" alt="클럽 채팅 화면 오른쪽 위의 인원수 버튼"></li><li class="isg-guide__step"><p class="isg-guide__cap"><span class="isg-guide__num" aria-hidden="true">3</span>클럽 태그를 확인해요</p><img class="isg-guide__img" src="/_blob/afb591dfb8dc907f71711048330c58ad" width="600" height="300" alt="클럽 정보 화면의 클럽 태그"></li></ol></div></div>
+        </section>
+      </div>
+  </main>
+  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>
+  <dc-import name="TabBarMobile" current="none" hint-size="100%,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["player","club"],"default":"player"},"state":{"editor":"enum","options":["ready","running","failed","missing"],"default":"missing"},"guide":{"editor":"enum","options":["closed","open"],"default":"closed"},"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // kind: player 플레이어 · club 클럽
+    // state: ready 아직 모으지 않음 · running 불러오는 중 · failed 갱신 실패 · missing 게임에 없는 태그
+    // guide: 태그 찾는 법 대화상자
+    return { theme: this.props.theme ?? 'light', kind: this.props.kind ?? 'player', state: this.props.state ?? 'missing', guide: this.props.guide ?? 'closed', pnTitle: (this.props.state ?? 'missing') === 'missing' ? ((this.props.kind ?? 'player') === 'club' ? '게임에 없는 클럽 태그예요' : '게임에 없는 플레이어 태그예요') : ((this.props.kind ?? 'player') === 'club' ? '클럽 기록이 아직 없어요' : '플레이어 기록이 아직 없어요'), loadLabel: '#2PQ9L8YV ' + ((this.props.kind ?? 'player') === 'club' ? '클럽' : '플레이어') + ' 불러오기', tagLabel: (this.props.kind ?? 'player') === 'club' ? '클럽 태그' : '플레이어 태그', playerChecked: (this.props.kind ?? 'player') === 'club' ? 'false' : 'true', clubChecked: (this.props.kind ?? 'player') === 'club' ? 'true' : 'false' };
+  }
+}
+</script>
+</body>
+</html>

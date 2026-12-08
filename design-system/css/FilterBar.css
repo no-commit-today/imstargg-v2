@@ -1,0 +1,104 @@
+/* 필터 줄: 셀렉트를 한 줄에 둔다. 1024 미만은 줄을 바꾸지 않고, 넘치면 옆으로 민다.
+   더 밀 수 있는 쪽 가장자리만 흐려 더 있음을 보인다. 좌우 여백(gutter-mobile)만큼 밖으로 뻗으므로 그 여백을 가진 화면 안에 둔다.
+   옆으로 밀리는 것은 이 줄뿐이다(페이지는 가로로 밀리지 않는다) */
+.isg-filterbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0 calc(-1 * var(--gutter-mobile));
+  padding: 0 var(--gutter-mobile);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--gutter-mobile); /* 포커스를 받은 셀렉트가 흐린 가장자리 밑에 서지 않게 */
+  scrollbar-width: none;
+}
+/* 가장자리 흐림은 그쪽으로 더 밀 수 있을 때만 켠다(넘치지 않는 줄의 끝 셀렉트가 잘린 것처럼 보이지 않게).
+   화면이 스크롤 위치를 보고 data-fade 를 준다: start | end | both, 없으면 흐림 없음 */
+.isg-filterbar[data-fade="start"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--gutter-mobile));
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--gutter-mobile));
+}
+.isg-filterbar[data-fade="end"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--gutter-mobile)), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--gutter-mobile)), transparent 100%);
+}
+.isg-filterbar[data-fade="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--gutter-mobile), #000 calc(100% - var(--gutter-mobile)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--gutter-mobile), #000 calc(100% - var(--gutter-mobile)), transparent 100%);
+}
+.isg-filterbar::-webkit-scrollbar { display: none; }
+.isg-filterbar > * { flex: none; }
+/* 줄 안의 셀렉트는 작게 보인다: 채운 알약은 36px(control-h-dense), 누르는 상자는 44px 그대로.
+   채움은 글자 뒤 ::before 에 깔고, 포커스 링은 44px 상자 안쪽에 그려 줄에 잘리지 않게 한다.
+   카드 머리의 셀렉트(그 카드 목록만 좁힌다, 예: 최근 전투의 모드)도 모든 폭에서 이 작은 모양이다 */
+:is(.isg-filterbar, .isg-card__head) .isg-select {
+  position: relative;
+  isolation: isolate;
+  height: var(--touch-min);
+  gap: var(--space-4);
+  padding: 0 var(--space-8) 0 var(--space-12);
+  border-radius: var(--radius-12);
+  background: none;
+}
+:is(.isg-filterbar, .isg-card__head) .isg-select::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--touch-min) - var(--control-h-dense)) / 2) 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--control-bg);
+  transition: background-color 0.15s;
+}
+@media (hover: hover) { :is(.isg-filterbar, .isg-card__head) .isg-select:hover { background: none; } :is(.isg-filterbar, .isg-card__head) .isg-select:hover::before { background: var(--fill-hover); } }
+:is(.isg-filterbar, .isg-card__head) .isg-select:active { background: none; }
+:is(.isg-filterbar, .isg-card__head) .isg-select:active::before { background: var(--fill-hover); }
+:is(.isg-filterbar, .isg-card__head) .isg-select:focus-visible { outline-offset: -2px; }
+:is(.isg-filterbar, .isg-card__head) .isg-select .isg-icon { width: 16px; height: 16px; }
+/* 필터 묶음: 필터 줄과 이름 거르기 칸(SearchField)을 함께 둘 때 감싼다. 이름 칸은 옆으로 밀리는 줄에 넣지 않는다
+   (넘치는 줄의 끝에 두면 360·390 에서 화면 밖으로 밀려 칸도, 친 글자도 보이지 않는다).
+   1024 미만은 줄 아래에 한 줄을 다 쓰고, 1024 이상은 줄 오른쪽 끝에 선다. 차례는 줄 → 이름 칸으로 두 모양이 같다.
+   모양은 안의 필터 줄을 따른다(줄에 data-shape 를 달면 묶음도 그 모양이 된다).
+   간격 4px: 줄의 누르는 상자(44px)가 채운 알약(36px)보다 위아래로 4px 씩 커서 알약과 이름 칸 사이는 8px 로 보인다.
+   1024 미만에서는 묶음이 좌우 여백만큼 밖으로 뻗고, 줄은 묶음을 채우며, 이름 칸은 여백 안쪽에 선다 */
+.isg-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; margin: 0 calc(-1 * var(--gutter-mobile)); }
+.isg-filters > .isg-filterbar { margin: 0; }
+.isg-filters > .isg-search { width: auto; margin: 0 var(--gutter-mobile); }
+/* 정렬 묶음: 표 머리로 정렬할 수 없는 기준(1024 미만에서 숨는 열, 열이 없는 희귀도·최신순)이 있는 목록에만 둔다(플레이어의 브롤러 목록).
+   정렬 셀렉트(기본 크기) + 방향 버튼. 필터 줄 밖, 이름 칸 뒤의 맨 끝이다(차례는 줄 → 이름 칸 → 정렬로 두 모양이 같다).
+   1024 미만은 이름 칸과 한 줄(이름 칸이 남는 폭), 1024 이상은 줄의 오른쪽 끝.
+   방향 버튼은 누름 상태 버튼이다: aria-pressed="true" 가 내림차순이고, 그림은 지금 방향을 보인다 */
+.isg-filters__sort { position: relative; display: flex; align-items: center; gap: var(--space-4); flex: none; } /* relative: 셀렉트 안 isg-sr(절대 위치)이 옆으로 밀리는 상자 밖 문서로 새지 않게 */
+.isg-filters:has(> .isg-filters__sort) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-8); }
+.isg-filters:has(> .isg-filters__sort) > .isg-filterbar { grid-column: 1 / -1; }
+.isg-filters:has(> .isg-filters__sort) > .isg-search { margin-right: 0; }
+.isg-filters > .isg-filters__sort { grid-column: -2; margin-right: var(--gutter-mobile); }
+.isg-filters__dir[aria-pressed="true"] .isg-filters__dir-asc, .isg-filters__dir:not([aria-pressed="true"]) .isg-filters__dir-desc { display: none; }
+
+/* 1024 이상: 넘치지 않는 한 줄. 셀렉트는 기본 크기로 돌아간다 */
+@media (min-width: 1024px) {
+  .isg-filterbar:not([data-shape="mobile"]) { margin: 0; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .isg-filterbar:not([data-shape="mobile"]) .isg-select { height: var(--control-h); gap: var(--space-8); padding: 0 var(--space-12) 0 var(--space-16); background: var(--control-bg); }
+  .isg-filterbar:not([data-shape="mobile"]) .isg-select::before { content: none; }
+  .isg-filterbar:not([data-shape="mobile"]) .isg-select:focus-visible { outline-offset: 2px; }
+  .isg-filterbar:not([data-shape="mobile"]) .isg-select .isg-icon { width: 20px; height: 20px; }
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-filterbar { flex: none; } /* 자리가 모자라면 이름 칸만 줄어든다. 줄이 줄면 셀렉트가 이름 칸 위로 겹친다 */
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-search { flex: 0 1 280px; min-width: 0; margin: 0 0 0 auto; }
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-filters__sort { margin: 0 0 0 auto; }
+  .isg-filters:not(:has(> .isg-filterbar[data-shape="mobile"])) > .isg-search + .isg-filters__sort { margin: 0; }
+}
+@media (min-width: 1024px) and (hover: hover) { .isg-filterbar:not([data-shape="mobile"]) .isg-select:hover { background: var(--fill-hover); } }
+@media (min-width: 1024px) { .isg-filterbar:not([data-shape="mobile"]) .isg-select:active { background: var(--fill-hover); } }
+.isg-filterbar[data-shape="desktop"] { margin: 0; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.isg-filterbar[data-shape="desktop"] .isg-select { height: var(--control-h); gap: var(--space-8); padding: 0 var(--space-12) 0 var(--space-16); background: var(--control-bg); }
+.isg-filterbar[data-shape="desktop"] .isg-select::before { content: none; }
+.isg-filterbar[data-shape="desktop"] .isg-select:focus-visible { outline-offset: 2px; }
+.isg-filterbar[data-shape="desktop"] .isg-select .isg-icon { width: 20px; height: 20px; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-filterbar { flex: none; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-search { flex: 0 1 280px; min-width: 0; margin: 0 0 0 auto; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-filters__sort { margin: 0 0 0 auto; }
+.isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-search + .isg-filters__sort { margin: 0; }
+@media (hover: hover) { .isg-filterbar[data-shape="desktop"] .isg-select:hover { background: var(--fill-hover); } }
+.isg-filterbar[data-shape="desktop"] .isg-select:active { background: var(--fill-hover); }

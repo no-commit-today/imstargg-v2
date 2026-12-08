@@ -1,0 +1,31 @@
+/* 채운 트랙 위에 칸을 둔다. 칸 사이 선 없음, 고른 칸은 잉크색으로 채운다 */
+.isg-seg {
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: var(--radius-12);
+  background: var(--control-bg);
+}
+.isg-seg__opt {
+  position: relative;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform var(--dur-press);
+}
+@media (hover: hover) { .isg-seg__opt:hover { background: var(--fill-hover); color: var(--ink); } }
+.isg-seg__opt:active { background: var(--fill-hover); color: var(--ink); }
+.isg-seg__opt[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
+.isg-seg__opt:focus-visible { z-index: 1; outline-offset: -4px; }
+.isg-seg__opt[aria-checked="true"]:focus-visible { outline-color: var(--on-ink); }

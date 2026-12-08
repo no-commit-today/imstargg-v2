@@ -1,0 +1,27 @@
+.isg-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.isg-rarity__swatch {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-4);
+  background: var(--line);
+}
+.isg-rarity[data-rarity="starting"] .isg-rarity__swatch { background: var(--rarity-starting); }
+.isg-rarity[data-rarity="rare"] .isg-rarity__swatch { background: var(--rarity-rare); }
+.isg-rarity[data-rarity="super-rare"] .isg-rarity__swatch { background: var(--rarity-super-rare); }
+.isg-rarity[data-rarity="epic"] .isg-rarity__swatch { background: var(--rarity-epic); }
+.isg-rarity[data-rarity="mythic"] .isg-rarity__swatch { background: var(--rarity-mythic); }
+.isg-rarity[data-rarity="legendary"] .isg-rarity__swatch { background: var(--rarity-legendary); }
+.isg-rarity[data-rarity="ultra"] .isg-rarity__swatch { background: var(--rarity-ultra-00); }
+.isg-rarity__swatch > .isg-ultra { position: absolute; inset: 0; }

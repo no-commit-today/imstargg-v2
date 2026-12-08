@@ -1,11 +1,13 @@
 """KoBrawl·Pretendard 를 KS X 1001 한글 + Latin 서브셋 WOFF2 로 변환한다.
 
 실행 (imstargg-frontend 디렉토리에서):
-    uv run --with fonttools --with brotli python scripts/subset_fonts.py
+    uv run --with fonttools --with brotli python scripts/subset_fonts.py <PretendardVariable.woff2 경로>
 
-산출물은 app/fonts/ 에 커밋한다. 원본: src/lib/og/fonts/(KoBrawl — OG 이미지가 런타임에 그대로 읽는다),
-node_modules/pretendard/(Pretendard — devDependency).
+산출물은 app/fonts/ 에 커밋한다. 원본: src/web/og/fonts/(KoBrawl — OG 이미지가 런타임에 그대로 읽는다),
+Pretendard 는 패키지 의존성에서 뺐으므로(설계 10절) 원본 경로를 인자로 준다
+(예: 임시 폴더에서 `npm pack pretendard@1.3.9` 를 풀면 package/dist/web/variable/woff2/PretendardVariable.woff2).
 """
+import sys
 from pathlib import Path
 
 from fontTools.subset import Options, Subsetter, load_font, save_font
@@ -60,23 +62,18 @@ def subset(src: Path, dst: Path, *, drop_layout: bool = False) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("사용법: scripts/subset_fonts.py <PretendardVariable.woff2 경로>")
     hangul_count = len(ksx1001_hangul())
     assert hangul_count == 2350, f"KS X 1001 음절 수가 2,350 이 아님: {hangul_count}"
     out = ROOT / "app" / "fonts"
     out.mkdir(parents=True, exist_ok=True)
     subset(
-        ROOT / "src" / "lib" / "og" / "fonts" / "KoBrawl_Gothic40.otf",
+        ROOT / "src" / "web" / "og" / "fonts" / "KoBrawl_Gothic40.otf",
         out / "KoBrawlGothic-subset.woff2",
         drop_layout=True,
     )
     subset(
-        ROOT
-        / "node_modules"
-        / "pretendard"
-        / "dist"
-        / "web"
-        / "variable"
-        / "woff2"
-        / "PretendardVariable.woff2",
+        Path(sys.argv[1]),
         out / "PretendardVariable-subset.woff2",
     )

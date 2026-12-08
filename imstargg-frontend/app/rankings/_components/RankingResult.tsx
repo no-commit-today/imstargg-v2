@@ -1,0 +1,69 @@
+"use client";
+
+import { Button, Skeleton, StateView } from "@/ds/components";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
+import type { RankingRowView } from "../_lib/rankingRows";
+import { RankingTable } from "./RankingTable";
+
+export type RankingResultProps = {
+  /** 지금 조건의 줄. 받기 전(앞 표도 없음)이면 undefined. */
+  rows: readonly RankingRowView[] | undefined;
+  isError: boolean;
+  onRetry: () => void;
+  busy: boolean;
+  label: string;
+  nameHeader: string;
+  /** 조건(국가 · 브롤러)이 바뀌면 표를 새로 세워 처음 20행으로 되돌린다. */
+  conditionKey: string;
+};
+
+/** 앞 표 없이 받는 중(다른 국가 주소로 바로 들어온 경우): 표 자리의 덩어리(StateView README). */
+function LoadingRows() {
+  return (
+    <div className="isg-card flex flex-col gap-12 p-12" aria-busy="true">
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} className="flex items-center gap-12">
+          <Skeleton shape="avatar" />
+          <Skeleton width="40%" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * 랭킹 표 자리의 분기: 실패(앞 표 없음) → 받는 중 → 0건 → 표 + 광고(세 주소 공용 랭킹 자리, 데이터가 있을 때만).
+ * 상태 카드는 보드대로 `div.isg-card > StateView` 다. DS StateView 표에 랭킹 줄이 없어 통계 줄에 문구만 덮는다.
+ */
+export function RankingResult({ rows, isError, onRetry, busy, label, nameHeader, conditionKey }: RankingResultProps) {
+  if (!rows && isError) {
+    return (
+      <div className="isg-card">
+        <StateView
+          kind="season-stats-error"
+          title="랭킹을 불러오지 못했어요"
+          actions={
+            <Button variant="secondary" onClick={onRetry}>
+              다시 시도
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+  if (!rows) return <LoadingRows />;
+  if (rows.length === 0) {
+    return (
+      <div className="isg-card">
+        <StateView kind="season-stats-empty" title="랭킹 기록이 없어요" />
+      </div>
+    );
+  }
+  return (
+    <>
+      <RankingTable key={conditionKey} label={label} nameHeader={nameHeader} rows={rows} busy={busy} />
+      <AdUnit slot={AD_SLOTS.ranking} />
+    </>
+  );
+}

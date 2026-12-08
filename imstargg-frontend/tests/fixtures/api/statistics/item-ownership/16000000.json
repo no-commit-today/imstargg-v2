@@ -1,0 +1,90 @@
+{
+ "gears": [
+  {
+   "itemId": 62000000,
+   "ownershipRate": 0.8043478260869565,
+   "ownerCount": 37,
+   "totalCount": 46
+  },
+  {
+   "itemId": 62000003,
+   "ownershipRate": 0.7391304347826086,
+   "ownerCount": 34,
+   "totalCount": 46
+  },
+  {
+   "itemId": 62000001,
+   "ownershipRate": 0.6521739130434783,
+   "ownerCount": 30,
+   "totalCount": 46
+  },
+  {
+   "itemId": 62000004,
+   "ownershipRate": 0.5869565217391305,
+   "ownerCount": 27,
+   "totalCount": 46
+  },
+  {
+   "itemId": 62000002,
+   "ownershipRate": 0.5217391304347826,
+   "ownerCount": 24,
+   "totalCount": 46
+  },
+  {
+   "itemId": 62000017,
+   "ownershipRate": 0.45652173913043476,
+   "ownerCount": 21,
+   "totalCount": 46
+  }
+ ],
+ "gadgets": [
+  {
+   "itemId": 23000255,
+   "ownershipRate": 0.9782608695652174,
+   "ownerCount": 45,
+   "totalCount": 46
+  },
+  {
+   "itemId": 23000288,
+   "ownershipRate": 0.8913043478260869,
+   "ownerCount": 41,
+   "totalCount": 46
+  }
+ ],
+ "starPowers": [
+  {
+   "itemId": 23000076,
+   "ownershipRate": 0.9565217391304348,
+   "ownerCount": 44,
+   "totalCount": 46
+  },
+  {
+   "itemId": 23000135,
+   "ownershipRate": 0.8695652173913043,
+   "ownerCount": 40,
+   "totalCount": 46
+  }
+ ],
+ "hyperCharges": [
+  {
+   "itemId": 23000613,
+   "ownershipRate": 0.6086956521739131,
+   "ownerCount": 28,
+   "totalCount": 46
+  }
+ ],
+ "buffies": [
+  {
+   "buffyType": "GADGET",
+   "ownershipRate": 0.3,
+   "ownerCount": 14,
+   "totalCount": 46
+  },
+  {
+   "buffyType": "STAR_POWER",
+   "ownershipRate": 0.2,
+   "ownerCount": 9,
+   "totalCount": 46
+  }
+ ]
+}

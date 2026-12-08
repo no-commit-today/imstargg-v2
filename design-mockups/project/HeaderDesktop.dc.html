@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>데스크탑 헤더</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header class="isg-header" data-shape="desktop" style="font-family: var(--font-sans)">
+  <div class="isg-header__bar isg-header__desktop">
+    <sc-if value="{{showLogo}}" hint-placeholder-val="{{true}}">
+      <a class="isg-header__logo" href="Main.dc.html"><img src="/_blob/dfc52c5ddc83cc826541d6cc88afd2a1" alt="ImStarGG"></a>
+    </sc-if>
+    <nav class="isg-header__nav" aria-label="주 메뉴" style="{{navStyle}}">
+      <a class="isg-header__nav-link" href="MetaDesktop.dc.html" aria-current="{{cur.brawlers}}"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a>
+      <a class="isg-header__nav-link" href="MapsDesktop.dc.html" aria-current="{{cur.events}}"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a>
+      <a class="isg-header__nav-link" href="RankingDesktop.dc.html" aria-current="{{cur.ranking}}"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a>
+    </nav>
+    <sc-if value="{{showSearch}}" hint-placeholder-val="{{true}}">
+      <label class="isg-search isg-search--onheader isg-header__search">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/" value="{{query}}">
+        <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </label>
+    </sc-if>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"enum","options":["brawlers","events","ranking","none"],"default":"none"},"home":{"editor":"boolean","default":false},"query":{"editor":null,"default":""},"$preview":{"width":1440,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const current = this.props.current ?? 'none';
+    const page = (k) => (current === k ? 'page' : undefined);
+    // 홈은 히어로에 큰 로고와 검색 칸이 있으므로 헤더에서 둘을 뺀다.
+    const home = this.props.home === true;
+    return {
+      cur: { brawlers: page('brawlers'), events: page('events'), ranking: page('ranking') },
+      showLogo: !home,
+      // 홈은 로고가 없어 첫 메뉴 칸의 안쪽 여백만큼 글자가 안으로 들어간다. 그만큼 당겨 내용 시작선에 맞춘다(외부 검토 2026-12-06)
+      navStyle: home ? 'margin-left: calc(-1 * var(--space-12))' : '',
+      showSearch: !home,
+      query: this.props.query ?? ''
+    };
+  }
+}
+</script>
+</body>
+</html>
