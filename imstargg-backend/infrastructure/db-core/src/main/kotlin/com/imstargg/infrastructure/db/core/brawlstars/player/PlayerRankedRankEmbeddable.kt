@@ -4,7 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 
 @Embeddable
-data class PlayerEntityRankedRank(
+data class PlayerRankedRankEmbeddable(
     @Column(nullable = false)
     val value: Int = 0,
     @Column(nullable = false, length = 45)

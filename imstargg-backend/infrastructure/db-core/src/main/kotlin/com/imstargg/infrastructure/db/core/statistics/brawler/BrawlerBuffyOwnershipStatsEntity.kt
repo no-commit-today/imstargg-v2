@@ -35,7 +35,7 @@ class BrawlerBuffyOwnershipStatsEntity(
     @Column(name = "buffy_type", columnDefinition = "varchar(25)", updatable = false, nullable = false)
     val buffyType: BuffyType,
     @Embedded
-    val ownershipCount: OwnershipCountEmbedded,
+    val ownershipCount: OwnershipCountEmbeddable,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "brawlerBuffyOwnershipStatsSeq")

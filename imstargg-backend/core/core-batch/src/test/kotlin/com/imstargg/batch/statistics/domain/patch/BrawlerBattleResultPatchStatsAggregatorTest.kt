@@ -1,8 +1,7 @@
-package com.imstargg.batch.statistics.implement.patch
+package com.imstargg.batch.statistics.domain.patch
 
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.collectionPlayer
-import com.imstargg.batch.statistics.domain.patch.PatchStatsCount
 import com.imstargg.batch.statistics.domain.statsResultBattle
 import com.imstargg.core.enums.BattleResult
 import org.assertj.core.api.Assertions.assertThat

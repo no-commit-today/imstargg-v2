@@ -7,14 +7,14 @@ import com.imstargg.client.brawlstars.response.SkinResponse
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerBuffyEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntitySkin
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerGadgetEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerGearEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerHyperChargeEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerSkinEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerStarPowerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerClubEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityClub
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerRankedRankEmbeddable
 
 class Player(
     val entity: PlayerEntity,
@@ -59,13 +59,13 @@ class Player(
             fame = response.fame,
             fameTierName = response.fameTierName ?: "",
             rankedSeasonId = response.rankedSeasonId,
-            rankedRank = PlayerEntityRankedRank(response.rankedRank, response.rankedRankName ?: ""),
+            rankedRank = PlayerRankedRankEmbeddable(response.rankedRank, response.rankedRankName ?: ""),
             rankedElo = response.rankedElo,
             highestSeasonRankedRank =
-                PlayerEntityRankedRank(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
+                PlayerRankedRankEmbeddable(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
             highestSeasonRankedElo = response.highestSeasonRankedElo,
             highestAllTimeRankedRank =
-                PlayerEntityRankedRank(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
+                PlayerRankedRankEmbeddable(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
             highestAllTimeRankedElo = response.highestAllTimeRankedElo,
         )
 
@@ -188,13 +188,13 @@ class Player(
                         fame = response.fame,
                         fameTierName = response.fameTierName ?: "",
                         rankedSeasonId = response.rankedSeasonId,
-                        rankedRank = PlayerEntityRankedRank(response.rankedRank, response.rankedRankName ?: ""),
+                        rankedRank = PlayerRankedRankEmbeddable(response.rankedRank, response.rankedRankName ?: ""),
                         rankedElo = response.rankedElo,
                         highestSeasonRankedRank =
-                            PlayerEntityRankedRank(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
+                            PlayerRankedRankEmbeddable(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
                         highestSeasonRankedElo = response.highestSeasonRankedElo,
                         highestAllTimeRankedRank =
-                            PlayerEntityRankedRank(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
+                            PlayerRankedRankEmbeddable(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
                         highestAllTimeRankedElo = response.highestAllTimeRankedElo,
                     ),
             )
@@ -202,14 +202,14 @@ class Player(
 }
 
 // 클럽이 없는 플레이어는 API 가 "club": {} 로 내려준다 — tag·name 이 없는 club 객체는 클럽 없음으로 다룬다
-private fun PlayerClubResponse?.toEntityClub(): PlayerEntityClub? {
+private fun PlayerClubResponse?.toEntityClub(): PlayerClubEmbeddable? {
     if (this == null) return null
     val tag = tag ?: return null
     val name = name ?: return null
-    return PlayerEntityClub(tag, name)
+    return PlayerClubEmbeddable(tag, name)
 }
 
-private fun SkinResponse?.toEntitySkin(): PlayerBrawlerEntitySkin {
-    if (this == null) return PlayerBrawlerEntitySkin()
-    return PlayerBrawlerEntitySkin(id, name ?: "")
+private fun SkinResponse?.toEntitySkin(): PlayerBrawlerSkinEmbeddable {
+    if (this == null) return PlayerBrawlerSkinEmbeddable()
+    return PlayerBrawlerSkinEmbeddable(id, name ?: "")
 }

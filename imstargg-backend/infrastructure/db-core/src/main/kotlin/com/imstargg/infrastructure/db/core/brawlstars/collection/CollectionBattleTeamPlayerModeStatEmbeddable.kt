@@ -4,7 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 
 @Embeddable
-data class CollectionBattleTeamPlayerEntityModeStat(
+data class CollectionBattleTeamPlayerModeStatEmbeddable(
     @Column(name = "stats_mode_stat_type", length = 45, updatable = false)
     val type: String,
     @Column(name = "stats_mode_stat_value", updatable = false)

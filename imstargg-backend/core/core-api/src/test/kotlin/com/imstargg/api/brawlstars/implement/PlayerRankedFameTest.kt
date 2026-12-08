@@ -8,7 +8,7 @@ import com.imstargg.core.enums.FameTier
 import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerRankedRankEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -63,11 +63,11 @@ class PlayerRankedFameTest(
         playerJpaRepository.save(
             aPlayerEntity()
                 .withBrawlStarsTag("#AAA1")
-                .withRankedRank(PlayerEntityRankedRank(value = 0, name = ""))
+                .withRankedRank(PlayerRankedRankEmbeddable(value = 0, name = ""))
                 .withRankedElo(0)
-                .withHighestSeasonRankedRank(PlayerEntityRankedRank(value = 1, name = "BRONZE I"))
+                .withHighestSeasonRankedRank(PlayerRankedRankEmbeddable(value = 1, name = "BRONZE I"))
                 .withHighestSeasonRankedElo(0)
-                .withHighestAllTimeRankedRank(PlayerEntityRankedRank(value = 23, name = "NEW RANK"))
+                .withHighestAllTimeRankedRank(PlayerRankedRankEmbeddable(value = 23, name = "NEW RANK"))
                 .withHighestAllTimeRankedElo(12000)
                 .build(),
         )
@@ -136,11 +136,11 @@ class PlayerRankedFameTest(
                 .withFame(66242)
                 .withFameTierName("SOLAR FAME II")
                 .withRankedSeasonId(51)
-                .withRankedRank(PlayerEntityRankedRank(value = 20, name = "MASTERS II"))
+                .withRankedRank(PlayerRankedRankEmbeddable(value = 20, name = "MASTERS II"))
                 .withRankedElo(9250)
-                .withHighestSeasonRankedRank(PlayerEntityRankedRank(value = 21, name = "MASTERS III"))
+                .withHighestSeasonRankedRank(PlayerRankedRankEmbeddable(value = 21, name = "MASTERS III"))
                 .withHighestSeasonRankedElo(9512)
-                .withHighestAllTimeRankedRank(PlayerEntityRankedRank(value = 22, name = "PRO"))
+                .withHighestAllTimeRankedRank(PlayerRankedRankEmbeddable(value = 22, name = "PRO"))
                 .withHighestAllTimeRankedElo(11979)
                 .build(),
         )

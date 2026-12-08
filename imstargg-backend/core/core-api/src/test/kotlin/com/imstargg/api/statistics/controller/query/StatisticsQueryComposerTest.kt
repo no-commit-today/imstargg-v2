@@ -14,7 +14,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.Brawler
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleResultStatsEntity
-import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbedded
+import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbeddable
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpointJpaRepository
@@ -123,7 +123,7 @@ class StatisticsQueryComposerTest(
                 tierRange = tierRange,
                 eventBrawlStarsId = 15000000L,
                 brawlerBrawlStarsId = brawlerId,
-                resultCount = ResultCountEmbedded.create(victoryCount = 3, defeatCount = 3, drawCount = 0),
+                resultCount = ResultCountEmbeddable.create(victoryCount = 3, defeatCount = 3, drawCount = 0),
                 starPlayerCount = 1,
             ),
         )

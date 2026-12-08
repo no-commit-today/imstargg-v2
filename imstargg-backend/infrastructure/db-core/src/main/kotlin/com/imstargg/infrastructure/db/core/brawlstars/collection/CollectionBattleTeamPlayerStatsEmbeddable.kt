@@ -5,7 +5,7 @@ import jakarta.persistence.Embeddable
 import jakarta.persistence.Embedded
 
 @Embeddable
-data class CollectionBattleTeamPlayerEntityStats(
+data class CollectionBattleTeamPlayerStatsEmbeddable(
     @Column(name = "stats_kills", updatable = false)
     val kills: Int,
     @Column(name = "stats_deaths", updatable = false)
@@ -17,5 +17,5 @@ data class CollectionBattleTeamPlayerEntityStats(
     @Column(name = "stats_damage_taken", updatable = false)
     val damageTaken: Int,
     @Embedded
-    val modeStat: CollectionBattleTeamPlayerEntityModeStat? = null,
+    val modeStat: CollectionBattleTeamPlayerModeStatEmbeddable? = null,
 )

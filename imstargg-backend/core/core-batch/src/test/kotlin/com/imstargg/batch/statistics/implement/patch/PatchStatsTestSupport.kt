@@ -7,10 +7,10 @@ import com.imstargg.batch.statistics.domain.patch.PatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchStatsCount
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerModeStatEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
@@ -198,7 +198,7 @@ class PatchStatsTestSupport(
                     brawlerTrophyChange = player.brawler.trophyChange,
                     stats =
                         player.stats?.let { stats ->
-                            CollectionBattleTeamPlayerEntityStats(
+                            CollectionBattleTeamPlayerStatsEmbeddable(
                                 kills = stats.kills,
                                 deaths = stats.deaths,
                                 damageDealt = stats.damageDealt,
@@ -206,7 +206,7 @@ class PatchStatsTestSupport(
                                 damageTaken = stats.damageTaken,
                                 modeStat =
                                     stats.modeStat?.let {
-                                        CollectionBattleTeamPlayerEntityModeStat(
+                                        CollectionBattleTeamPlayerModeStatEmbeddable(
                                             type = it.type,
                                             value = it.value,
                                         )
@@ -215,7 +215,7 @@ class PatchStatsTestSupport(
                         },
                     bannedBrawler =
                         player.bannedBrawler?.let {
-                            CollectionBattleTeamPlayerEntityBannedBrawler(brawlStarsId = it.brawlStarsId, name = it.name)
+                            CollectionBattleTeamPlayerBannedBrawlerEmbeddable(brawlStarsId = it.brawlStarsId, name = it.name)
                         },
                 )
             }

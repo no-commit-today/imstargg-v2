@@ -5,6 +5,7 @@ import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
 import com.imstargg.batch.statistics.domain.patch.PatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchStatsCount

@@ -33,7 +33,7 @@ class PlayerRankingItemEntity(
     @Column(name = "rank_value", nullable = false, updatable = false)
     val rank: Int,
     @Embedded
-    val player: RankingEntityPlayer,
+    val player: RankingPlayerEmbeddable,
     @Column(name = "trophies", nullable = false, updatable = false)
     val trophies: Int,
 ) : BaseTimeEntity() {

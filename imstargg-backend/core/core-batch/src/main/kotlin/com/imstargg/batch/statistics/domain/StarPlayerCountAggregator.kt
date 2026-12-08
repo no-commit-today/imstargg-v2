@@ -1,6 +1,6 @@
 package com.imstargg.batch.statistics.domain
 
-class StarPlayerCountAccumulator<K> {
+class StarPlayerCountAggregator<K> {
     private val counts = mutableMapOf<K, Long>()
 
     fun add(key: K) {

@@ -7,7 +7,7 @@ import com.imstargg.core.enums.Country
 import com.imstargg.core.enums.RenewalType
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingEntity
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingItemEntity
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.PlayerRankingItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.PlayerRankingJpaRepository
 import com.imstargg.infrastructure.db.core.renewal.RenewalEntity
@@ -56,7 +56,7 @@ class PlayerRankingRenewalTaskTest
                         playerRanking = ranking,
                         rank = index + 1,
                         player =
-                            RankingEntityPlayer(
+                            RankingPlayerEmbeddable(
                                 brawlStarsTag = tag,
                                 name = "name$index",
                                 nameColor = null,

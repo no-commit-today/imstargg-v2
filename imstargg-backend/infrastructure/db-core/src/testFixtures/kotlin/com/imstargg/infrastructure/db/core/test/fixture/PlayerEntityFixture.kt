@@ -1,9 +1,9 @@
 package com.imstargg.infrastructure.db.core.test.fixture
 
 import com.imstargg.core.enums.PlayerStatus
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerClubEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityClub
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerRankedRankEmbeddable
 
 class PlayerEntityFixture {
     private var brawlStarsTag: String = "#TEST12345"
@@ -24,20 +24,20 @@ class PlayerEntityFixture {
     private var fame: Int = 0
     private var fameTierName: String = ""
     private var rankedSeasonId: Int = 0
-    private var rankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank()
+    private var rankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable()
     private var rankedElo: Int = 0
-    private var highestSeasonRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank()
+    private var highestSeasonRankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable()
     private var highestSeasonRankedElo: Int = 0
-    private var highestAllTimeRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank()
+    private var highestAllTimeRankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable()
     private var highestAllTimeRankedElo: Int = 0
-    private var club: PlayerEntityClub? = defaultPlayerEntityClub()
+    private var club: PlayerClubEmbeddable? = defaultPlayerClubEmbeddable()
     private var status: PlayerStatus = PlayerStatus.ACTIVE
 
     companion object {
         fun aPlayerEntity() = PlayerEntityFixture()
 
-        fun defaultPlayerEntityClub() =
-            PlayerEntityClub(
+        fun defaultPlayerClubEmbeddable() =
+            PlayerClubEmbeddable(
                 brawlStarsTag = "#CLUB12345",
                 name = "테스트클럽",
             )
@@ -79,19 +79,19 @@ class PlayerEntityFixture {
 
     fun withRankedSeasonId(value: Int) = apply { rankedSeasonId = value }
 
-    fun withRankedRank(value: PlayerEntityRankedRank) = apply { rankedRank = value }
+    fun withRankedRank(value: PlayerRankedRankEmbeddable) = apply { rankedRank = value }
 
     fun withRankedElo(value: Int) = apply { rankedElo = value }
 
-    fun withHighestSeasonRankedRank(value: PlayerEntityRankedRank) = apply { highestSeasonRankedRank = value }
+    fun withHighestSeasonRankedRank(value: PlayerRankedRankEmbeddable) = apply { highestSeasonRankedRank = value }
 
     fun withHighestSeasonRankedElo(value: Int) = apply { highestSeasonRankedElo = value }
 
-    fun withHighestAllTimeRankedRank(value: PlayerEntityRankedRank) = apply { highestAllTimeRankedRank = value }
+    fun withHighestAllTimeRankedRank(value: PlayerRankedRankEmbeddable) = apply { highestAllTimeRankedRank = value }
 
     fun withHighestAllTimeRankedElo(value: Int) = apply { highestAllTimeRankedElo = value }
 
-    fun withClub(value: PlayerEntityClub?) = apply { club = value }
+    fun withClub(value: PlayerClubEmbeddable?) = apply { club = value }
 
     fun withStatus(value: PlayerStatus) = apply { status = value }
 

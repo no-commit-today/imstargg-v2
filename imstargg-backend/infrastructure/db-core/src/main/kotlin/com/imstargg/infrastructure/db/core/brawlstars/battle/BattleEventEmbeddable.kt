@@ -4,7 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 
 @Embeddable
-data class BattleEntityEvent(
+data class BattleEventEmbeddable(
     @Column(name = "event_brawlstars_id", updatable = false)
     val brawlStarsId: Long?,
     @Column(name = "event_mode", length = 65, updatable = false)

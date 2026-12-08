@@ -1,13 +1,9 @@
-package com.imstargg.batch.statistics.implement.patch
+package com.imstargg.batch.statistics.domain.patch
 
-import com.imstargg.batch.statistics.domain.StarPlayerCountAccumulator
+import com.imstargg.batch.statistics.domain.StarPlayerCountAggregator
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayer
 import com.imstargg.batch.statistics.domain.StatsBotBattlePolicy
 import com.imstargg.batch.statistics.domain.StatsResultBattle
-import com.imstargg.batch.statistics.domain.patch.BrawlerEventBattleStatsKey
-import com.imstargg.batch.statistics.domain.patch.PatchStatsAggregator
-import com.imstargg.batch.statistics.domain.patch.PatchStatsCount
-import com.imstargg.batch.statistics.implement.ResultCountAccumulator
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
@@ -28,8 +24,8 @@ import com.imstargg.core.enums.StatsTierRange
  * - **봇 전투**: 봇 전투([StatsBotBattlePolicy])는 전투 단위로 건너뛴다. 티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다
  */
 class BrawlerBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsResultBattle> {
-    private val resultCounts = ResultCountAccumulator<BrawlerEventBattleStatsKey>()
-    private val starPlayerCounts = StarPlayerCountAccumulator<BrawlerEventBattleStatsKey>()
+    private val resultCounts = ResultCountAggregator<BrawlerEventBattleStatsKey>()
+    private val starPlayerCounts = StarPlayerCountAggregator<BrawlerEventBattleStatsKey>()
 
     override fun aggregate(battle: StatsResultBattle) {
         if (StatsBotBattlePolicy.isBotBattle(battle)) return

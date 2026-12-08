@@ -14,16 +14,16 @@ class BrawlerItemOwnershipStatsTask(
     fun rebuild() {
         log.info { "[$JOB_NAME] 시작" }
 
-        val accumulator = BrawlerItemOwnershipStatsAccumulator()
+        val aggregator = BrawlerItemOwnershipStatsAggregator()
         var totalSnapshots = 0L
         val totalRead =
             reader.read { snapshots ->
-                snapshots.forEach { accumulator.add(it) }
+                snapshots.forEach { aggregator.add(it) }
                 totalSnapshots += snapshots.size
                 log.debug { "[$JOB_NAME] 읽기 진행 - 누적 브롤러: ${totalSnapshots}건" }
             }
 
-        val result = accumulator.toResult()
+        val result = aggregator.toResult()
         writer.write(result)
 
         log.info {

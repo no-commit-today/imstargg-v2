@@ -4,7 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 
 @Embeddable
-data class PlayerEntityClub(
+data class PlayerClubEmbeddable(
     @Column(name = "club_brawlstars_tag", length = 45)
     val brawlStarsTag: String,
     @Column(name = "club_name", length = 105)

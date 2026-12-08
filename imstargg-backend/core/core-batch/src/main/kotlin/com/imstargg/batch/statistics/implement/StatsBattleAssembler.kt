@@ -9,9 +9,9 @@ import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerBannedBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
@@ -162,7 +162,7 @@ class StatsBattleAssembler(
             bannedBrawler = row.bannedBrawler?.toBannedBrawler(),
         )
 
-    private fun CollectionBattleTeamPlayerEntityStats.toStats(): StatsBattleTeamPlayerStats =
+    private fun CollectionBattleTeamPlayerStatsEmbeddable.toStats(): StatsBattleTeamPlayerStats =
         StatsBattleTeamPlayerStats(
             kills = kills,
             deaths = deaths,
@@ -172,7 +172,7 @@ class StatsBattleAssembler(
             modeStat = modeStat?.let { StatsBattleTeamPlayerModeStat(type = it.type, value = it.value) },
         )
 
-    private fun CollectionBattleTeamPlayerEntityBannedBrawler.toBannedBrawler(): StatsBattleTeamPlayerBannedBrawler =
+    private fun CollectionBattleTeamPlayerBannedBrawlerEmbeddable.toBannedBrawler(): StatsBattleTeamPlayerBannedBrawler =
         StatsBattleTeamPlayerBannedBrawler(
             brawlStarsId = brawlStarsId,
             name = name,

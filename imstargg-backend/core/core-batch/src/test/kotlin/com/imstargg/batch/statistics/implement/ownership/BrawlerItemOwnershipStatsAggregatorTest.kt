@@ -6,11 +6,11 @@ import com.imstargg.core.enums.BuffyType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-class BrawlerItemOwnershipStatsAccumulatorTest {
+class BrawlerItemOwnershipStatsAggregatorTest {
     @Test
     fun `브롤러 보유 총수와 아이템 보유수를 trophy range 별로 집계한다`() {
         // given
-        val sut = BrawlerItemOwnershipStatsAccumulator()
+        val sut = BrawlerItemOwnershipStatsAggregator()
 
         // when
         sut.add(

@@ -43,15 +43,15 @@ class PlayerEntity(
     bestRoboRumbleTime: Int,
     bestTimeAsBigBrawler: Int,
     totalPrestigeLevel: Int,
-    club: PlayerEntityClub?,
+    club: PlayerClubEmbeddable?,
     fame: Int = 0,
     fameTierName: String = "",
     rankedSeasonId: Int = 0,
-    rankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank(),
+    rankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable(),
     rankedElo: Int = 0,
-    highestSeasonRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank(),
+    highestSeasonRankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable(),
     highestSeasonRankedElo: Int = 0,
-    highestAllTimeRankedRank: PlayerEntityRankedRank = PlayerEntityRankedRank(),
+    highestAllTimeRankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable(),
     highestAllTimeRankedElo: Int = 0,
 ) : BaseTimeEntity() {
     @Id
@@ -132,7 +132,7 @@ class PlayerEntity(
         AttributeOverride(name = "value", column = Column(name = "ranked_rank", nullable = false)),
         AttributeOverride(name = "name", column = Column(name = "ranked_rank_name", nullable = false, length = 45)),
     )
-    var rankedRank: PlayerEntityRankedRank = rankedRank
+    var rankedRank: PlayerRankedRankEmbeddable = rankedRank
         protected set
 
     @Column(name = "ranked_elo", nullable = false)
@@ -144,7 +144,7 @@ class PlayerEntity(
         AttributeOverride(name = "value", column = Column(name = "highest_season_ranked_rank", nullable = false)),
         AttributeOverride(name = "name", column = Column(name = "highest_season_ranked_rank_name", nullable = false, length = 45)),
     )
-    var highestSeasonRankedRank: PlayerEntityRankedRank = highestSeasonRankedRank
+    var highestSeasonRankedRank: PlayerRankedRankEmbeddable = highestSeasonRankedRank
         protected set
 
     @Column(name = "highest_season_ranked_elo", nullable = false)
@@ -156,7 +156,7 @@ class PlayerEntity(
         AttributeOverride(name = "value", column = Column(name = "highest_all_time_ranked_rank", nullable = false)),
         AttributeOverride(name = "name", column = Column(name = "highest_all_time_ranked_rank_name", nullable = false, length = 45)),
     )
-    var highestAllTimeRankedRank: PlayerEntityRankedRank = highestAllTimeRankedRank
+    var highestAllTimeRankedRank: PlayerRankedRankEmbeddable = highestAllTimeRankedRank
         protected set
 
     @Column(name = "highest_all_time_ranked_elo", nullable = false)
@@ -164,7 +164,7 @@ class PlayerEntity(
         protected set
 
     @Embedded
-    var club: PlayerEntityClub? = club
+    var club: PlayerClubEmbeddable? = club
         protected set
 
     @Enumerated(EnumType.STRING)
@@ -191,15 +191,15 @@ class PlayerEntity(
         bestRoboRumbleTime: Int,
         bestTimeAsBigBrawler: Int,
         totalPrestigeLevel: Int,
-        club: PlayerEntityClub?,
+        club: PlayerClubEmbeddable?,
         fame: Int,
         fameTierName: String,
         rankedSeasonId: Int,
-        rankedRank: PlayerEntityRankedRank,
+        rankedRank: PlayerRankedRankEmbeddable,
         rankedElo: Int,
-        highestSeasonRankedRank: PlayerEntityRankedRank,
+        highestSeasonRankedRank: PlayerRankedRankEmbeddable,
         highestSeasonRankedElo: Int,
-        highestAllTimeRankedRank: PlayerEntityRankedRank,
+        highestAllTimeRankedRank: PlayerRankedRankEmbeddable,
         highestAllTimeRankedElo: Int,
     ) {
         this.name = name

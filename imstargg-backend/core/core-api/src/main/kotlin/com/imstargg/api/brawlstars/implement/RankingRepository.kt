@@ -13,7 +13,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.ranking.ClubRankingEntity
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.ClubRankingItemEntity
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingEntity
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingItemEntity
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.BrawlerRankingItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.BrawlerRankingJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.ClubRankingItemJpaRepository
@@ -199,7 +199,7 @@ class RankingRepository(
     )
 
     private fun toRankingPlayer(
-        entity: RankingEntityPlayer,
+        entity: RankingPlayerEmbeddable,
         iconImageUrls: Map<BrawlStarsId, String>,
     ) = RankingPlayer(
         tag = BrawlStarsTag(entity.brawlStarsTag),

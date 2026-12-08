@@ -33,7 +33,7 @@ class BrawlerStarPowerOwnershipStatsEntity(
     @Column(name = "star_power_brawlstars_id", updatable = false, nullable = false)
     val starPowerBrawlStarsId: Long,
     @Embedded
-    val ownershipCount: OwnershipCountEmbedded,
+    val ownershipCount: OwnershipCountEmbeddable,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "brawlerStarPowerOwnershipStatsSeq")

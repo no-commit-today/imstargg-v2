@@ -70,7 +70,7 @@ class PatchStatsEntityTest(
                 tierRange = tierRange,
                 brawlerBrawlStarsId = 10L,
                 enemyBrawlerBrawlStarsId = 10L,
-                resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+                resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
             )
         }.isInstanceOf(IllegalArgumentException::class.java)
     }
@@ -118,7 +118,7 @@ class PatchStatsEntityTest(
             tierRange = tierRange,
             eventBrawlStarsId = 100L,
             brawlerBrawlStarsId = 10L,
-            resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+            resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
             starPlayerCount = 0L,
         )
 
@@ -139,7 +139,7 @@ class PatchStatsEntityTest(
         tierRange = tierRange,
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         pairBrawlerBrawlStarsId = pairBrawlerBrawlStarsId,
-        resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
     )
 
     private fun aTrio(
@@ -152,6 +152,6 @@ class PatchStatsEntityTest(
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         pairBrawler1BrawlStarsId = pairBrawler1BrawlStarsId,
         pairBrawler2BrawlStarsId = pairBrawler2BrawlStarsId,
-        resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
     )
 }

@@ -1,10 +1,10 @@
-package com.imstargg.infrastructure.db.core.brawlstars.collection
+package com.imstargg.infrastructure.db.core.brawlstars.battle
 
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 
 @Embeddable
-data class CollectionBattleTeamPlayerEntityBannedBrawler(
+data class BattleTeamPlayerBannedBrawlerEmbeddable(
     @Column(name = "banned_brawler_brawlstars_id", updatable = false)
     val brawlStarsId: Long,
     @Column(name = "banned_brawler_name", length = 65, updatable = false)

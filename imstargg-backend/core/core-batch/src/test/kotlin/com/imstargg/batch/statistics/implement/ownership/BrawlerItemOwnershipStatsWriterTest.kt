@@ -8,7 +8,7 @@ import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerGearOwnersh
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerGearOwnershipStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerHyperChargeOwnershipStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerStarPowerOwnershipStatsJpaRepository
-import com.imstargg.infrastructure.db.core.statistics.brawler.OwnershipCountEmbedded
+import com.imstargg.infrastructure.db.core.statistics.brawler.OwnershipCountEmbeddable
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -95,6 +95,6 @@ class BrawlerItemOwnershipStatsWriterTest {
             brawlerBrawlStarsId = 16000000,
             trophyRange = BrawlerTrophyRange.TROPHY_500_PLUS,
             gearBrawlStarsId = gearBrawlStarsId,
-            ownershipCount = OwnershipCountEmbedded(ownerCount = 1, totalCount = 1),
+            ownershipCount = OwnershipCountEmbeddable(ownerCount = 1, totalCount = 1),
         )
 }

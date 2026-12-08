@@ -2,12 +2,12 @@ package com.imstargg.worker.brawlstars.implement.player
 
 import com.imstargg.client.brawlstars.response.PlayerResponse
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntityEvent
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEventEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerModeStatEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
@@ -93,7 +93,7 @@ class PlayerUpdater(
                     battleAt = battle.battleAt,
                     event =
                         battle.event?.let {
-                            BattleEntityEvent(
+                            BattleEventEmbeddable(
                                 brawlStarsId = it.brawlStarsId,
                                 modeBrawlStarsName = it.modeBrawlStarsName,
                                 modeBrawlStarsId = it.modeBrawlStarsId,
@@ -123,7 +123,7 @@ class PlayerUpdater(
                             brawlStarsTag = tp.brawlStarsTag,
                             name = tp.name,
                             brawler =
-                                BattleTeamPlayerEntityBrawler(
+                                BattleTeamPlayerBrawlerEmbeddable(
                                     brawlStarsId = tp.brawler.brawlStarsId,
                                     name = tp.brawler.name,
                                     power = tp.brawler.power,
@@ -144,17 +144,17 @@ class PlayerUpdater(
             ?: Player.create(response)
 
     private fun BattleTeamPlayerStats.toEntity() =
-        BattleTeamPlayerEntityStats(
+        BattleTeamPlayerStatsEmbeddable(
             kills = kills,
             deaths = deaths,
             damageDealt = damageDealt,
             healing = healing,
             damageTaken = damageTaken,
-            modeStat = modeStat?.let { BattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+            modeStat = modeStat?.let { BattleTeamPlayerModeStatEmbeddable(type = it.type, value = it.value) },
         )
 
     private fun BattleTeamPlayerBannedBrawler.toEntity() =
-        BattleTeamPlayerEntityBannedBrawler(
+        BattleTeamPlayerBannedBrawlerEmbeddable(
             brawlStarsId = brawlStarsId,
             name = name,
         )

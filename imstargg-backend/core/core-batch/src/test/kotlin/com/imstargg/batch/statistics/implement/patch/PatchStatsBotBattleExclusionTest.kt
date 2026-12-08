@@ -2,6 +2,10 @@ package com.imstargg.batch.statistics.implement.patch
 
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerEnemyBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerPairBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.core.enums.CollectionEventModeType

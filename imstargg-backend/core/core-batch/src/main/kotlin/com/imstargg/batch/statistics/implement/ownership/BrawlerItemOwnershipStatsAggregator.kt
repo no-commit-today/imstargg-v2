@@ -7,9 +7,9 @@ import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerGadgetOwner
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerGearOwnershipStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerHyperChargeOwnershipStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.brawler.BrawlerStarPowerOwnershipStatsEntity
-import com.imstargg.infrastructure.db.core.statistics.brawler.OwnershipCountEmbedded
+import com.imstargg.infrastructure.db.core.statistics.brawler.OwnershipCountEmbeddable
 
-class BrawlerItemOwnershipStatsAccumulator {
+class BrawlerItemOwnershipStatsAggregator {
     private val totalCounts = mutableMapOf<BrawlerTrophyKey, Long>()
     private val gearCounts = mutableMapOf<BrawlerTrophyItemKey, Long>()
     private val gadgetCounts = mutableMapOf<BrawlerTrophyItemKey, Long>()
@@ -147,8 +147,8 @@ class BrawlerItemOwnershipStatsAccumulator {
     private fun ownershipCountOf(
         totalKey: BrawlerTrophyKey,
         ownerCount: Long,
-    ): OwnershipCountEmbedded =
-        OwnershipCountEmbedded(
+    ): OwnershipCountEmbeddable =
+        OwnershipCountEmbeddable(
             ownerCount = ownerCount,
             totalCount = totalCounts[totalKey] ?: error("총계 카운트가 없습니다. key=$totalKey"),
         )

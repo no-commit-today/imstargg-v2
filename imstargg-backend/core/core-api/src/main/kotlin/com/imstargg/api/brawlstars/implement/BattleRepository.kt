@@ -16,8 +16,8 @@ import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBrawler
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.toTeams
@@ -119,7 +119,7 @@ class BattleRepository(
 
     private fun toBattlePlayerBrawler(
         battleType: BattleType?,
-        brawler: BattleTeamPlayerEntityBrawler,
+        brawler: BattleTeamPlayerBrawlerEmbeddable,
         brawlers: Brawlers,
     ): BattlePlayerBrawler {
         val isSoloRanked = battleType == BattleType.SOLO_RANKED

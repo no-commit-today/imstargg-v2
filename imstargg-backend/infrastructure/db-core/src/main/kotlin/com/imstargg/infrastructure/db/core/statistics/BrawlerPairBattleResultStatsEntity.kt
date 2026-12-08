@@ -60,7 +60,7 @@ class BrawlerPairBattleResultStatsEntity(
     @Column(name = "pair_brawler_brawlstars_id", updatable = false, nullable = false)
     val pairBrawlerBrawlStarsId: Long,
     @Embedded
-    val resultCount: ResultCountEmbedded,
+    val resultCount: ResultCountEmbeddable,
 ) : BaseTimeEntity() {
     init {
         require(brawlerBrawlStarsId != pairBrawlerBrawlStarsId) {

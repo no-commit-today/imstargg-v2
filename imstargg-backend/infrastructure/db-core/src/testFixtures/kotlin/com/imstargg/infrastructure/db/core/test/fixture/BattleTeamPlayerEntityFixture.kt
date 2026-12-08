@@ -1,8 +1,8 @@
 package com.imstargg.infrastructure.db.core.test.fixture
 
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBrawler
 
 class BattleTeamPlayerEntityFixture {
     private var battle: BattleEntity = BattleEntityFixture.aBattleEntity().build()
@@ -10,7 +10,7 @@ class BattleTeamPlayerEntityFixture {
     private var playerIdx: Int = 0
     private var brawlStarsTag: String = "#PLAYER1"
     private var name: String = "Player1"
-    private var brawler: BattleTeamPlayerEntityBrawler = defaultBrawler()
+    private var brawler: BattleTeamPlayerBrawlerEmbeddable = defaultBrawler()
 
     companion object {
         fun aBattleTeamPlayerEntity() = BattleTeamPlayerEntityFixture()
@@ -21,7 +21,7 @@ class BattleTeamPlayerEntityFixture {
             power: Int = 11,
             trophies: Int = 750,
             trophyChange: Int? = 8,
-        ) = BattleTeamPlayerEntityBrawler(
+        ) = BattleTeamPlayerBrawlerEmbeddable(
             brawlStarsId = brawlStarsId,
             name = name,
             power = power,
@@ -112,7 +112,7 @@ class BattleTeamPlayerEntityFixture {
 
     fun withName(value: String) = apply { name = value }
 
-    fun withBrawler(value: BattleTeamPlayerEntityBrawler) = apply { brawler = value }
+    fun withBrawler(value: BattleTeamPlayerBrawlerEmbeddable) = apply { brawler = value }
 
     fun build() =
         BattleTeamPlayerEntity(

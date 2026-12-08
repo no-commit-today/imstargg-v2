@@ -7,7 +7,7 @@ import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleResultStatsEn
 import com.imstargg.infrastructure.db.core.statistics.BrawlerEnemyBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerPairBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerTrioBattleResultStatsEntity
-import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbedded
+import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbeddable
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerEnemyBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairBattleResultStatsJpaRepository
@@ -155,7 +155,7 @@ class BattleResultStatisticsRepositoryTest(
                 eventBrawlStarsId = eventId,
                 brawlerBrawlStarsId = brawlerId,
                 resultCount =
-                    ResultCountEmbedded.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
+                    ResultCountEmbeddable.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
                 starPlayerCount = 1,
             ),
         )
@@ -175,7 +175,7 @@ class BattleResultStatisticsRepositoryTest(
                 brawlerBrawlStarsId = brawler,
                 pairBrawlerBrawlStarsId = pairBrawler,
                 resultCount =
-                    ResultCountEmbedded.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
+                    ResultCountEmbeddable.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
             ),
         )
     }
@@ -195,7 +195,7 @@ class BattleResultStatisticsRepositoryTest(
                 pairBrawler1BrawlStarsId = pairBrawler1,
                 pairBrawler2BrawlStarsId = pairBrawler2,
                 resultCount =
-                    ResultCountEmbedded.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
+                    ResultCountEmbeddable.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
             ),
         )
     }
@@ -213,7 +213,7 @@ class BattleResultStatisticsRepositoryTest(
                 brawlerBrawlStarsId = brawler,
                 enemyBrawlerBrawlStarsId = enemy,
                 resultCount =
-                    ResultCountEmbedded.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
+                    ResultCountEmbeddable.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
             ),
         )
     }
