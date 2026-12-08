@@ -10,8 +10,12 @@ class AlertJobNamesTest {
         assertThat(BattleEventRegistrationAlertJobConfig.JOB_NAME).isEqualTo("battleEventRegistrationAlertJob")
         assertThat(BattleEventRotationAlertJobConfig.JOB_NAME).isEqualTo("battleEventRotationAlertJob")
         assertThat(GameVersionAlertJobConfig.JOB_NAME).isEqualTo("gameVersionAlertJob")
-        assertThat(AlertJobNames.BATTLE_EVENT_REGISTRATION).isEqualTo(BattleEventRegistrationAlertJobConfig.JOB_NAME)
-        assertThat(AlertJobNames.BATTLE_EVENT_ROTATION).isEqualTo(BattleEventRotationAlertJobConfig.JOB_NAME)
-        assertThat(AlertJobNames.GAME_VERSION).isEqualTo(GameVersionAlertJobConfig.JOB_NAME)
+    }
+
+    @Test
+    fun `태스크와 Writer 가 쓰는 잡 이름도 운영 CronJob 이 부르는 이름 그대로다`() {
+        assertThat(AlertJobNames.BATTLE_EVENT_REGISTRATION).isEqualTo("battleEventRegistrationAlertJob")
+        assertThat(AlertJobNames.BATTLE_EVENT_ROTATION).isEqualTo("battleEventRotationAlertJob")
+        assertThat(AlertJobNames.GAME_VERSION).isEqualTo("gameVersionAlertJob")
     }
 }
