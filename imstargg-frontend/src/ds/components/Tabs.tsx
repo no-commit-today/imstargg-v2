@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import { LinkPending } from "./LinkPending";
 
 export type TabsProps = Omit<ComponentPropsWithoutRef<"nav">, "aria-label"> & {
   /** 탭 묶음의 이름(nav aria-label). */
@@ -30,7 +31,7 @@ export type TabProps = {
 
 /**
  * 탭 하나 `a.isg-tabs__tab`: 이름 `span.isg-tabs__name[data-label]`, 덧붙임 `span.isg-tabs__count`.
- * 주소가 다른 탭은 next/link, 쪽 안 앵커는 그냥 a 다.
+ * 주소가 다른 탭은 next/link 이고 다음 쪽을 기다리는 동안 대기 표지(`LinkPending`)를 품는다. 쪽 안 앵커는 그냥 a 다(대기 없음).
  */
 export function Tab({ href, label, count, current, className }: TabProps) {
   const content = (
@@ -54,6 +55,7 @@ export function Tab({ href, label, count, current, className }: TabProps) {
   ) : (
     <Link href={href} {...props}>
       {content}
+      <LinkPending />
     </Link>
   );
 }

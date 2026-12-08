@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Popover } from "radix-ui";
 import clsx from "clsx";
 import { ChevronRight, X } from "lucide-react";
+import { Skeleton } from "./StateView";
 
 export type SearchDropdownItem = {
   key: string;
@@ -51,6 +52,11 @@ export type UseSearchDropdownOptions = {
   onNavigate: (href: string) => void;
   /** 줄을 골랐을 때(Enter · 누름). 최근 검색 기록 같은 일을 한다. */
   onSelect?: (item: SearchDropdownItem) => void;
+  /**
+   * 결과를 기다리는 중(입력 직후 · 응답 전). 목록은 묶음 머리와 덩어리 줄만 그리고, ↑ ↓ · Enter 는 줄을 가리키거나 옮기지 않는다
+   * (그리지 않은 앞 결과로 가지 않게). `dropdownProps.busy` 로 목록에 이어진다.
+   */
+  busy?: boolean;
 };
 
 /** 목록 쪽에 넘기는 상태(`useSearchDropdown().dropdownProps`). */
@@ -62,6 +68,8 @@ export type SearchDropdownState = {
   onOpenChange: (open: boolean) => void;
   onSelect?: (item: SearchDropdownItem) => void;
   inputRef: RefObject<HTMLInputElement | null>;
+  /** 결과를 기다리는 중: 틀(`.isg-searchdrop`)에 `aria-busy`, 묶음마다 머리(수 없이)와 덩어리 줄 하나. 훅의 `busy` 로 넘긴다. */
+  busy?: boolean;
 };
 
 /**
@@ -69,7 +77,7 @@ export type SearchDropdownState = {
  * 한글 조합 중의 키는 가로채지 않는다. `inputProps` 는 SearchField 에, `dropdownProps` 는 SearchDropdown 에 펼쳐 넘긴다
  * (검색 칸과 목록이 다른 자리에 있어도 같은 부모에서 이 훅을 쓰면 된다).
  */
-export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSelect }: UseSearchDropdownOptions) {
+export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSelect, busy }: UseSearchDropdownOptions) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -80,7 +88,8 @@ export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSe
     if (!open) setActiveKey(null);
   }
 
-  const flat = flatten(groups);
+  // 기다리는 동안은 줄을 그리지 않으므로 가리킬 줄도 없다.
+  const flat = busy ? [] : flatten(groups);
   // 닫혔거나 결과가 바뀌어 가리킨 줄이 없어지면 가리킴도 없다.
   const activeIndex = open ? flat.findIndex((f) => f.item.key === activeKey) : -1;
 
@@ -140,6 +149,7 @@ export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSe
       onOpenChange: changeOpen,
       onSelect,
       inputRef,
+      busy,
     } satisfies SearchDropdownState,
   };
 }
@@ -162,7 +172,8 @@ export type SearchDropdownProps = SearchDropdownState & {
  * float 는 Radix Popover 로 검색 칸 폭에 맞춰 띄우되 포털 없이 입력 바로 뒤에 두어 Tab 으로 행에 간다.
  */
 export function SearchDropdown(props: SearchDropdownProps) {
-  const { id, open, onOpenChange, inputRef, variant, label, className } = props;
+  const { id, open, onOpenChange, inputRef, variant, label, className, busy } = props;
+  const ariaBusy = busy ? true : undefined;
   const contentRef = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(false);
 
@@ -182,7 +193,13 @@ export function SearchDropdown(props: SearchDropdownProps) {
 
   if (variant === "page") {
     return (
-      <div id={id} className={clsx("isg-searchdrop isg-searchdrop--page", className)} role="region" aria-label={label}>
+      <div
+        id={id}
+        className={clsx("isg-searchdrop isg-searchdrop--page", className)}
+        role="region"
+        aria-label={label}
+        aria-busy={ariaBusy}
+      >
         {body}
       </div>
     );
@@ -228,18 +245,23 @@ export function SearchDropdown(props: SearchDropdownProps) {
           zIndex: 50,
         }}
       >
-        <div className={clsx("isg-searchdrop isg-float", className)}>{body}</div>
+        <div className={clsx("isg-searchdrop isg-float", className)} aria-busy={ariaBusy}>
+          {body}
+        </div>
       </Popover.Content>
     </Popover.Root>
   );
 }
 
-function DropdownBody({ id, groups, activeKey, onSelect, headingLevel = 3, summary }: SearchDropdownProps) {
+function DropdownBody({ id, groups, activeKey, onSelect, headingLevel = 3, summary, busy }: SearchDropdownProps) {
   const flat = flatten(groups);
   const active = flat.find((f) => f.item.key === activeKey);
-  const live = active
-    ? `${active.item.name}, ${active.group.label} ${active.index + 1}/${active.group.items.length}`
-    : (summary ?? `검색 결과 ${flat.length}개`);
+  // 기다리는 동안은 앞 결과의 수를 알리지 않는다(새 결과가 오면 그 수를 알린다).
+  const live = busy
+    ? ""
+    : active
+      ? `${active.item.name}, ${active.group.label} ${active.index + 1}/${active.group.items.length}`
+      : (summary ?? `검색 결과 ${flat.length}개`);
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
@@ -254,7 +276,7 @@ function DropdownBody({ id, groups, activeKey, onSelect, headingLevel = 3, summa
             <div className="isg-searchdrop__head">
               <Heading className="isg-searchdrop__title-h" id={headingId}>
                 {group.label}
-                {group.count != null ? <span className="isg-searchdrop__count">{group.count}</span> : null}
+                {group.count != null && !busy ? <span className="isg-searchdrop__count">{group.count}</span> : null}
               </Heading>
               {group.action ? (
                 <button className="isg-btn isg-btn--text" type="button" onClick={group.action.onClick}>
@@ -262,7 +284,13 @@ function DropdownBody({ id, groups, activeKey, onSelect, headingLevel = 3, summa
                 </button>
               ) : null}
             </div>
-            {group.items.length > 0 ? (
+            {busy ? (
+              // 결과를 기다리는 동안: 앞 검색어의 줄 · 빈 문구 대신 행 한 줄 자리의 덩어리(300ms 뒤에 보인다, StateView).
+              <div className="isg-searchdrop__wait" aria-hidden="true">
+                <Skeleton shape="avatar" />
+                <Skeleton />
+              </div>
+            ) : group.items.length > 0 ? (
               <ul className="isg-searchdrop__list">
                 {group.items.map((item) => (
                   <Row key={item.key} item={item} active={item.key === activeKey} onSelect={onSelect} />

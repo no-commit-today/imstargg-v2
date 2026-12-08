@@ -38,6 +38,7 @@ type HarnessProps = {
   initialOpen?: boolean;
   headingLevel?: 2 | 3;
   summary?: string;
+  busy?: boolean;
 };
 
 function Harness({
@@ -48,10 +49,11 @@ function Harness({
   initialOpen = true,
   headingLevel,
   summary,
+  busy,
 }: HarnessProps) {
   const [q, setQ] = useState("콜트");
   const [open, setOpen] = useState(initialOpen);
-  const nav = useSearchDropdown({ groups, open, onOpenChange: setOpen, onNavigate, onSelect });
+  const nav = useSearchDropdown({ groups, open, onOpenChange: setOpen, onNavigate, onSelect, busy });
   return (
     <div data-testid="host">
       <SearchField
@@ -87,6 +89,7 @@ describe("SearchDropdown — 넣는 것", () => {
     expect(root.tagName.toLowerCase()).toBe("div");
     expect(root).toHaveClass("isg-searchdrop", "isg-float");
     expect(root).not.toHaveClass("isg-searchdrop--page");
+    expect(root).not.toHaveAttribute("aria-busy");
     const live = root.firstElementChild!;
     expect(live.tagName.toLowerCase()).toBe("p");
     expect(live).toHaveClass("isg-sr");
@@ -358,6 +361,71 @@ describe("SearchDropdown — 마우스 · 자리", () => {
     await user.click(input());
     await user.keyboard("{ArrowDown}{Enter}");
     expect(onNavigate).toHaveBeenCalledWith("/players/%232YQ8LCU9");
+  });
+});
+
+describe("SearchDropdown — 결과를 기다리는 중(busy)", () => {
+  /** 틀 `.isg-searchdrop`: float 는 region(Popover 내용) 안의 div, page 는 region 자신. */
+  const drop = () => (region().matches(".isg-searchdrop") ? region() : region().querySelector<HTMLElement>(".isg-searchdrop")!);
+
+  it("float: 틀에 aria-busy=true, 묶음마다 머리 이름만(수 없이) + 덩어리 줄 div.isg-searchdrop__wait 하나, 앞 결과 · 빈 문구 · 알림 없음", () => {
+    render(<Harness busy />);
+    const root = drop();
+    expect(root).toHaveClass("isg-searchdrop", "isg-float");
+    expect(root).toHaveAttribute("aria-busy", "true");
+    // 앞 결과 수를 알리지 않는다
+    expect(root.querySelector("[aria-live]")).toHaveTextContent("");
+
+    const sections = root.querySelectorAll("section.isg-searchdrop__group");
+    expect(sections).toHaveLength(3);
+    sections.forEach((section, i) => {
+      const heading = within(section as HTMLElement).getByRole("heading", { level: 3 });
+      expect(heading.textContent).toBe(["플레이어", "클럽", "브롤러"][i]);
+      expect(heading.querySelector(".isg-searchdrop__count")).toBeNull();
+      expect(section).toHaveAttribute("aria-labelledby", heading.id);
+      const waits = section.querySelectorAll(":scope > .isg-searchdrop__wait");
+      expect(waits).toHaveLength(1);
+      const wait = waits[0];
+      expect(wait.tagName.toLowerCase()).toBe("div");
+      expect(wait).toHaveAttribute("aria-hidden", "true");
+      expect(wait.previousElementSibling).toHaveClass("isg-searchdrop__head");
+      const [avatar, line] = Array.from(wait.children);
+      expect(avatar).toHaveClass("isg-skeleton", "isg-skeleton--avatar");
+      expect(line).toHaveClass("isg-skeleton");
+      expect(line).not.toHaveClass("isg-skeleton--avatar");
+      expect(section.querySelector("ul, .isg-searchdrop__empty")).toBeNull();
+    });
+    expect(within(region()).queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("page 도 틀(region 자신)에 aria-busy=true 와 같은 덩어리 줄", () => {
+    render(<Harness variant="page" busy />);
+    const root = drop();
+    expect(root).toBe(region());
+    expect(root).toHaveClass("isg-searchdrop--page");
+    expect(root).toHaveAttribute("aria-busy", "true");
+    expect(root.querySelectorAll(".isg-searchdrop__wait")).toHaveLength(3);
+  });
+
+  it("기다리는 동안 ↓ 는 그리지 않은 줄을 가리키지 않고 Enter 는 옮기지 않는다", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    render(<Harness busy onNavigate={onNavigate} />);
+    await user.click(input());
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(region().querySelector("[data-active]")).toBeNull();
+    expect(region().querySelector("[aria-live]")).toHaveTextContent("");
+  });
+
+  it("busy 가 풀리면 aria-busy 를 떼고 결과 줄 · 수 · 알림이 돌아온다", () => {
+    const { rerender } = render(<Harness busy />);
+    rerender(<Harness busy={false} />);
+    const root = drop();
+    expect(root).not.toHaveAttribute("aria-busy");
+    expect(root.querySelector(".isg-searchdrop__wait")).toBeNull();
+    expect(rows()).toHaveLength(3);
+    expect(root.querySelector("[aria-live]")).toHaveTextContent("검색 결과 3개");
   });
 });
 

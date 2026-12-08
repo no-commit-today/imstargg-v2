@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import type { LucideIcon } from "lucide-react";
+import { LoaderCircle, type LucideIcon } from "lucide-react";
 
 type Variant = "primary" | "secondary" | "text" | "icon";
 
@@ -27,7 +27,10 @@ type NativeButton = Omit<ComponentPropsWithRef<"button">, "children">;
 
 export type ButtonProps = NativeButton &
   (TextButton | IconButton) & {
-    /** 진행 중: `aria-busy` · `aria-disabled` 를 달고 누름을 넘기지 않는다. 채움은 그대로, 아이콘만 돈다. */
+    /**
+     * 진행 중: `aria-busy` · `aria-disabled` 를 달고 누름을 넘기지 않는다. 채움은 그대로, 아이콘만 돈다.
+     * 아이콘 없는 버튼은 글자 앞에 `LoaderCircle` 이 생겨 돈다(README Button, 글자는 그대로).
+     */
     busy?: boolean;
   };
 
@@ -70,7 +73,7 @@ export function Button({
       aria-disabled={busy ? true : rest["aria-disabled"]}
       onClick={busy ? undefined : onClick}
     >
-      <Content icon={icon}>{variant === "icon" ? null : children}</Content>
+      <Content icon={busy && !icon ? LoaderCircle : icon}>{variant === "icon" ? null : children}</Content>
     </button>
   );
 }
