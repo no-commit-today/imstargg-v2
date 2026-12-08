@@ -54,13 +54,13 @@ const ALWAYS_COMPLETED = new Set([tags.playerOk, tags.clubOk]);
 
 function renewalOf(kind, tag, key) {
   const now = new Date().toISOString();
-  const base = { tag, requestedAt: now, executedAt: null, completedAt: null, renewedAt: null };
+  const base = { tag, requestedAt: now, executedAt: null, renewedAt: null };
   if (ALWAYS_COMPLETED.has(tag)) {
-    return { ...base, status: "COMPLETED", progressing: false, canRenew: true, executedAt: now, completedAt: now, renewedAt: now };
+    return { ...base, status: "COMPLETED", progressing: false, canRenew: true, executedAt: now, renewedAt: now };
   }
   const st = renewals.get(key);
   if (!st) return null;
-  const done = (status) => ({ ...base, requestedAt: st.requestedAt, status, progressing: false, canRenew: true, executedAt: now, completedAt: now, renewedAt: status === "COMPLETED" ? now : null });
+  const done = (status) => ({ ...base, requestedAt: st.requestedAt, status, progressing: false, canRenew: true, executedAt: now, renewedAt: status === "COMPLETED" ? now : null });
   if (tag === tags.playerDelayed) {
     // 계속 진행 중이고 요청 10초가 지난 모양(canRenew)
     return { ...base, requestedAt: st.requestedAt, status: "EXECUTING", progressing: true, canRenew: true, executedAt: now };
@@ -271,7 +271,6 @@ const routes = [
         canRenew: false,
         requestedAt: new Date().toISOString(),
         executedAt: null,
-        completedAt: null,
         renewedAt: null,
       };
     },

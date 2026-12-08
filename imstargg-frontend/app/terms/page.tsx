@@ -119,7 +119,7 @@ const TOC = SECTIONS.map(({ id, title }) => ({ id, title }));
 
 /**
  * 이용약관(보드 TermsDesktop · TermsMobile): h1 + 최종 업데이트 줄, 1024 이상은 왼쪽 목차(200) + 글(최대 720),
- * 미만은 목차 없이 절을 쌓는다. 본문은 develop 글 그대로. 광고 없음.
+ * 미만은 목차 없이 절을 쌓는다. 본문은 개편 전 약관 글 그대로. 광고 없음.
  */
 export default function TermsPage() {
   return (

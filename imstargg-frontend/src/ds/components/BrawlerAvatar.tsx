@@ -6,7 +6,7 @@ import { useImageFallback } from "./GameImage";
 import type { Rarity } from "./RarityLabel";
 import { UltraCells } from "./UltraCells";
 
-/** 클럽 배지가 없거나 깨질 때의 고정 클럽 그림(develop 의 대체 그림). */
+/** 클럽 배지가 없거나 깨질 때의 고정 클럽 그림. */
 export const CLUB_FALLBACK_SRC = "/assets/icon_club_league_masters.webp";
 
 type Base = Omit<ComponentPropsWithoutRef<"span">, "children" | "role"> & {

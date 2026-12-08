@@ -65,7 +65,6 @@ const RENEWAL = {
   canRenew: true,
   requestedAt: "2026-12-08T00:00:00Z",
   executedAt: null,
-  completedAt: null,
   renewedAt: "2026-12-08T00:00:09Z",
 };
 

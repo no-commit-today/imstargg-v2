@@ -120,31 +120,27 @@ function toOwnedBuffy(
   return { item: toBuffy(dto.item), owned: dto.owned };
 }
 
-function toRanked(dto: PlayerResponse): PlayerRanked | null {
-  if (dto.fameTierName === undefined || dto.fameTierName === "") return null;
-  if (dto.rankedSeasonId === undefined) return null;
+/** 명성 이름이 비면 경쟁전 · 명성 정보가 아직 없는 계정이다(둘을 함께 뺀다). */
+function hasFameAndRanked(dto: PlayerResponse): boolean {
+  return dto.fameTierName !== "";
+}
+
+function toRanked(dto: PlayerResponse): PlayerRanked {
   return {
     seasonId: dto.rankedSeasonId,
-    current: { rank: dto.rankedRank ?? null, elo: dto.rankedElo ?? 0 },
-    highestSeason: {
-      rank: dto.highestSeasonRankedRank ?? null,
-      elo: dto.highestSeasonRankedElo ?? 0,
-    },
-    highestAllTime: {
-      rank: dto.highestAllTimeRankedRank ?? null,
-      elo: dto.highestAllTimeRankedElo ?? 0,
-    },
+    current: { rank: dto.rankedRank, elo: dto.rankedElo },
+    highestSeason: { rank: dto.highestSeasonRankedRank, elo: dto.highestSeasonRankedElo },
+    highestAllTime: { rank: dto.highestAllTimeRankedRank, elo: dto.highestAllTimeRankedElo },
   };
 }
 
-function toFame(dto: PlayerResponse): PlayerFame | null {
-  if (dto.fameTierName === undefined || dto.fameTierName === "") return null;
+function toFame(dto: PlayerResponse): PlayerFame {
   return {
-    fame: dto.fame ?? 0,
+    fame: dto.fame,
     tierName: dto.fameTierName,
-    tier: dto.fameTier ?? null,
-    tierLevel: dto.fameTierLevel ?? null,
-    tierImageUrl: dto.fameTierImageUrl ?? null,
+    tier: dto.fameTier,
+    tierLevel: dto.fameTierLevel,
+    tierImageUrl: dto.fameTierImageUrl,
   };
 }
 
@@ -154,7 +150,7 @@ export function toPlayer(dto: PlayerResponse): Player {
     name: dto.name,
     nameColor: dto.nameColor,
     iconId: dto.iconId,
-    iconImageUrl: dto.iconImageUrl ?? null,
+    iconImageUrl: dto.iconImageUrl,
     trophies: dto.trophies,
     highestTrophies: dto.highestTrophies,
     expLevel: dto.expLevel,
@@ -163,8 +159,8 @@ export function toPlayer(dto: PlayerResponse): Player {
     victoriesSolo: dto.victoriesSolo,
     victoriesDuo: dto.victoriesDuo,
     totalPrestigeLevel: dto.totalPrestigeLevel,
-    ranked: toRanked(dto),
-    fame: toFame(dto),
+    ranked: hasFameAndRanked(dto) ? toRanked(dto) : null,
+    fame: hasFameAndRanked(dto) ? toFame(dto) : null,
     club: dto.club ? { tag: dto.club.tag, name: dto.club.name } : null,
   };
 }

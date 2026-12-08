@@ -13,7 +13,6 @@ function dto(overrides: Partial<RenewalResponse>): RenewalResponse {
     canRenew: true,
     requestedAt: R,
     executedAt: null,
-    completedAt: null,
     renewedAt: null,
     ...overrides,
   };

@@ -5,7 +5,7 @@ import type { Club, ClubMember } from "@/domains/club/model";
 import { formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
-/** 유형 칩 글자(develop 그대로). 모르는 유형은 칩을 두지 않는다. */
+/** 유형 칩 글자. 모르는 유형은 칩을 두지 않는다. */
 const TYPE_LABEL: Record<ClubType, string | null> = {
   OPEN: "가입 가능",
   INVITE_ONLY: "가입 신청 필요",

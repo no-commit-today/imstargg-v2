@@ -18,7 +18,6 @@ function dto(o: Partial<RenewalResponse> = {}): RenewalResponse {
     canRenew: true,
     requestedAt: "2026-12-08T00:00:00Z",
     executedAt: null,
-    completedAt: null,
     renewedAt: new Date(Date.now() - 3 * 60_000).toISOString(),
     ...o,
   };
