@@ -18,8 +18,8 @@ import {
 } from "@/ds/components";
 import type { BrawlerSearchRow } from "@/features/search/runSearch";
 import type { BattleEvent } from "@/domains/event/model";
-import type { RecentInput } from "@/features/search/recents";
-import { recentOf } from "@/features/search/recents";
+import type { RecentInput } from "@/features/search/recentOf";
+import { recentOf } from "@/features/search/recentOf";
 import { SEARCH_GROUP_LABEL, searchGroupFailedText, type SearchGroupKey } from "@/features/search/groupText";
 import { routes } from "@/lib/routes";
 import { brawlerSearchRow, eventSearchRow } from "../_lib/searchRows";

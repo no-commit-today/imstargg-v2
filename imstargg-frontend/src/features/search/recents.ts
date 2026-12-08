@@ -1,100 +1,21 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { roleLabel } from "@/domains/brawler/labels";
-import type { Brawler } from "@/domains/brawler/model";
 import { brawlerQueries } from "@/domains/brawler/queries";
-import type { Club } from "@/domains/club/model";
 import { clubQueries } from "@/domains/club/queries";
-import type { BattleEvent } from "@/domains/event/model";
 import { eventQueries } from "@/domains/event/queries";
-import type { Player } from "@/domains/player/model";
 import { playerQueries } from "@/domains/player/queries";
 import { isNotFound } from "@/lib/http/errors";
-import { normalizeTag } from "@/lib/tag";
 import {
-  RECENTS_KEY,
   addRecent,
   clearRecents,
-  readRecents,
   deleteRecent,
   updateRecent,
   type RecentEntry,
   type RecentKind,
 } from "@/web/recentSearchStorage";
-
-export type RecentInput = Omit<RecentEntry, "addedAt">;
-
-// 저장할 보이는 값(데이터 공백 문서 2절): 이름 · 그림 · 보조 글. 랭크처럼 자주 바뀌는 값은 넣지 않는다.
-export const recentOf = {
-  player: (p: Player): RecentInput => {
-    const tag = normalizeTag(p.tag);
-    return { kind: "player", key: tag, name: p.name, imageUrl: p.iconImageUrl, sub: tag };
-  },
-  club: (c: Club): RecentInput => {
-    const tag = normalizeTag(c.tag);
-    return { kind: "club", key: tag, name: c.name, imageUrl: c.badgeImageUrl, sub: tag };
-  },
-  brawler: (b: Brawler): RecentInput => ({
-    kind: "brawler",
-    key: String(b.id),
-    name: b.name,
-    imageUrl: b.portraitImageUrl,
-    sub: roleLabel(b.role),
-  }),
-  /** 그림은 모드 그림(목록 줄의 모드 칸), 보조 글은 모드 이름. */
-  event: (e: BattleEvent): RecentInput => ({
-    kind: "event",
-    key: String(e.id),
-    name: e.mapName,
-    imageUrl: e.mode?.iconImageUrl ?? null,
-    sub: e.mode?.name ?? null,
-  }),
-};
-
-// ── 저장소 구독 ──
-// readRecents() 는 부를 때마다 새 배열이라 저장된 글자가 같으면 앞 배열을 그대로 돌려준다.
-
-const listeners = new Set<() => void>();
-const EMPTY: RecentEntry[] = [];
-let cache: { raw: string | null; entries: RecentEntry[] } | null = null;
-
-function storedRaw(): string | null {
-  try {
-    return window.localStorage.getItem(RECENTS_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function getSnapshot(): RecentEntry[] {
-  const raw = storedRaw();
-  if (cache && cache.raw === raw) return cache.entries;
-  // 처음 읽을 때 v2 를 옮겨 쓰므로 읽은 뒤의 글자로 기억한다.
-  const entries = readRecents();
-  cache = { raw: storedRaw(), entries };
-  return entries;
-}
-
-function getServerSnapshot(): RecentEntry[] {
-  return EMPTY;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === RECENTS_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function emit(): void {
-  for (const listener of listeners) listener();
-}
+import { recentOf, type RecentInput } from "./recentOf";
+import { emit, getServerSnapshot, getSnapshot, subscribe } from "./recentStore";
 
 // ── 열 때 최신 값 받기 ──
 

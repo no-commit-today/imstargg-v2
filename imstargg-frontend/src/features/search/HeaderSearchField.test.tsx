@@ -5,7 +5,8 @@ import { delay, http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
-import { HeaderSearchField, SearchPageSlot } from "./HeaderSearchField";
+import { HeaderSearchField } from "./HeaderSearchField";
+import { SearchPageSlot } from "./SearchPageSlot";
 
 // 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY]).
 const player = (name: string, tag: string, trophies = 1000) => ({

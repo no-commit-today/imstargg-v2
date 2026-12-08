@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { BattleEvent } from "@/domains/event/model";
-import { recentOf } from "@/features/search/recents";
+import { recentOf } from "@/features/search/recentOf";
 import { updateRecent } from "@/web/recentSearchStorage";
 
 /**

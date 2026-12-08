@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import clsx from "clsx";
 import { CircleQuestionMark } from "lucide-react";
-import { SearchPageSlot } from "@/features/search/HeaderSearchField";
+import { SearchPageSlot } from "@/features/search/SearchPageSlot";
 import { TagGuideDialog } from "@/features/tag-guide/TagGuideDialog";
 import { routes } from "@/lib/routes";
 import { SiteHeader } from "@/shell/SiteHeader";

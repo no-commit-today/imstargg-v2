@@ -7,7 +7,7 @@ import type { Club } from "@/domains/club/model";
 import { clubQueries } from "@/domains/club/queries";
 import type { Player } from "@/domains/player/model";
 import { playerQueries } from "@/domains/player/queries";
-import { recentOf, type RecentInput } from "@/features/search/recents";
+import { recentOf, type RecentInput } from "@/features/search/recentOf";
 import type { SearchView } from "@/features/search/runSearch";
 import {
   SEARCH_PAGE_SIZE,
