@@ -1,6 +1,6 @@
 # 해소 5번: 배치 감지 묶음 Implementation Plan
 
-**Goal:** 고정 목록 `PINNED_SOURCE_RULES` 의 §7-4 네 줄과 `PINNED_CROSS_DOMAIN` 의 §7-10 두 줄을 코드를 고쳐 풀고 지운다(41 → 37, 15 → 13). brawlstars 가 공식 API 의 브롤러·모드 목록을 받아 저장하고, operation 의 감지는 그것을 읽는다. 감지 규칙과 알림 제목은 그대로다.
+**Goal:** 고정 목록 `PINNED_SOURCE_RULES` 의 §7-4 네 줄과 `PINNED_CROSS_DOMAIN` 의 §7-10 두 줄을 코드를 고쳐 풀고 지운다(12 → 8, 15 → 13). brawlstars 가 공식 API 의 브롤러·모드 목록을 받아 저장하고, operation 의 감지는 그것을 읽는다. 감지 규칙과 알림 제목은 그대로다.
 
 **Spec:** `docs/superpowers/specs/2026-12-09-resolution-detection-lists-design.md`(이 항목의 설계와 판정), 상위 `docs/superpowers/specs/2026-11-13-domain-centric-structure-design.md` §7, §9.2.
 
