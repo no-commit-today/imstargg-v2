@@ -17,6 +17,7 @@ import {
   type RankingRowView,
 } from "../_lib/rankingRows";
 import { RankingResult } from "./RankingResult";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 const NO_ROWS: RankingRowView[] = [];
 
@@ -41,7 +42,8 @@ export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageD
     placeholderData: keepPreviousData,
     enabled: brawlerId !== null,
   });
-  const rows = useMemo(() => query.data?.map(playerRankingRow), [query.data]);
+  const data = currentData(query);
+  const rows = useMemo(() => data?.map(playerRankingRow), [data]);
 
   return (
     <>
@@ -59,8 +61,9 @@ export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageD
       <RankingResult
         // 브롤러 목록이 비면 고를 브롤러가 없다: 0건 상태.
         rows={brawlerId === null ? NO_ROWS : rows}
-        isError={query.isError}
+        isError={isFailed(query)}
         onRetry={() => void query.refetch()}
+        retrying={query.isFetching}
         busy={query.isPlaceholderData}
         label={rankingTableLabel(country, brawler?.name ?? "브롤러")}
         nameHeader="플레이어"

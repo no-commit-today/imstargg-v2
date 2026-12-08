@@ -32,6 +32,7 @@ import {
 } from "../_lib/joinOwnedWithSeason";
 import type { PlayerBrawlersTabData } from "../_lib/loadPlayerBrawlersTab";
 import { OwnedBrawlersTable } from "./OwnedBrawlersTable";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 /** 주소 키(설계 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
 const URL_DEFAULTS = { type: "trophy", season: "" };
@@ -69,7 +70,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
     initialData: isDefault ? stats.value : undefined,
     placeholderData: keepPreviousData,
   });
-  const data = season === null ? null : query.data;
+  const data = season === null ? null : currentData(query);
   const busy = query.isPlaceholderData;
 
   const [role, setRole] = useState<RoleValue>("");
@@ -82,7 +83,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
       ? "empty"
       : data
         ? "list"
-        : query.isError
+        : isFailed(query)
           ? "error"
           : "loading";
   // 역할 칸이 없는 상태(빈 시즌 · 실패 · 받는 중)에는 역할로 거르지 않는다.
@@ -113,7 +114,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
               다시 시도
             </Button>
           }

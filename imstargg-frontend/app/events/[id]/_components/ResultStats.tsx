@@ -14,6 +14,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey } from "../_lib/resultRows";
 import { ResultStatsTable } from "./ResultStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
+import { isFailed } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -73,7 +74,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     setShown({ filter: statsFilter, event: eventQuery.data, overall: overallQuery.data });
   }
   const busy = shown !== null && !sameFilter(shown.filter, statsFilter);
-  const failed = (eventQuery.isError && !eventQuery.data) || (overallQuery.isError && !overallQuery.data);
+  const failed = (isFailed(eventQuery) && !eventQuery.data) || (isFailed(overallQuery) && !overallQuery.data);
 
   const rows = useMemo(
     () => (shown ? sortResultRows(joinResultRows(shown.event.items, shown.overall.items), sort) : []),
@@ -109,7 +110,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={retry}>
+            <Button variant="secondary" busy={eventQuery.isFetching || overallQuery.isFetching} onClick={retry}>
               다시 시도
             </Button>
           }

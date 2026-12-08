@@ -95,6 +95,8 @@ export type MatchupCardProps = {
   busy: boolean;
   /** 앞 값 없이 받지 못했을 때 다시 받기. 실패가 아니면 null. */
   onRetry: (() => void) | null;
+  /** 다시 받는 중: [다시 시도] 가 진행 중이 된다. */
+  retrying?: boolean;
   /** 1024 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
   hiddenOnMobile: boolean;
   portraitOnlyMobile?: boolean;
@@ -112,6 +114,7 @@ export function MatchupCard({
   rows,
   busy,
   onRetry,
+  retrying,
   hiddenOnMobile,
   portraitOnlyMobile,
 }: MatchupCardProps) {
@@ -123,7 +126,7 @@ export function MatchupCard({
       <StateView
         kind="season-stats-error"
         actions={
-          <Button variant="secondary" onClick={onRetry}>
+          <Button variant="secondary" busy={retrying} onClick={onRetry}>
             다시 시도
           </Button>
         }

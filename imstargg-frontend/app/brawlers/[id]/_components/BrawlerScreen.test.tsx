@@ -298,9 +298,9 @@ describe("BrawlerScreen", () => {
     window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS");
     const user = userEvent.setup();
     let fail = true;
-    useApi({
+    const api = useApi({
       "/v1/statistics/brawler/result": () => ({ body: resultAll }),
-      "/v1/statistics/brawler/enemy/result": () => (fail ? { status: 500 } : { body: enemyColt }),
+      "/v1/statistics/brawler/enemy/result": () => (fail ? { status: 500 } : { body: enemyColt, wait: 100 }),
       "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
       "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
     });
@@ -308,8 +308,49 @@ describe("BrawlerScreen", () => {
     const hardCard = () => screen.getByRole("region", { name: "상대하기 어려운 브롤러" });
     expect(await within(hardCard()).findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     fail = false;
-    await user.click(within(hardCard()).getByRole("button", { name: "다시 시도" }));
+    const retry = within(hardCard()).getByRole("button", { name: "다시 시도" });
+    const before = api.count("/v1/statistics/brawler/enemy/result");
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(rowNames("상대하기 어려운 브롤러")[0]).toBe("선더 프로그"));
+    expect(api.count("/v1/statistics/brawler/enemy/result")).toBe(before + 1);
+  });
+
+  it("머리 지표 · 빌드 · 랭킹 카드의 [다시 시도] 도 받는 동안 진행 중이고 단추가 그 자리에 남는다(다시 눌러도 요청이 겹치지 않는다)", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS&trophy=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    let fail = true;
+    const reply = (body: JsonBodyType) => () => (fail ? { status: 500 } : { body, wait: 100 });
+    const api = useApi({
+      "/v1/statistics/brawler/result": reply(resultAll),
+      "/v1/statistics/brawler/enemy/result": () => ({ body: enemyColt }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
+      "/v1/statistics/brawler/item/ownership": reply(ownershipColt),
+      "/v1/ranking/brawlers/16000001": reply(rankingFixture),
+    });
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    // 랭킹은 국가를 바꾸면 앞 값 없이 받는다
+    await pick(user, /국가/, "한국");
+    const retries = async () => {
+      await waitFor(() => expect(screen.getAllByRole("button", { name: "다시 시도" }).length).toBeGreaterThanOrEqual(3));
+      return screen.getAllByRole("button", { name: "다시 시도" });
+    };
+    const buttons = await retries();
+    const before = STAT_PATHS.map((path) => api.count(path));
+    fail = false;
+    // 같은 쿼리의 단추(머리가 둘 이상)는 하나를 누르면 함께 진행 중이 된다
+    for (const button of buttons) {
+      if (button.getAttribute("aria-busy") !== "true") await user.click(button);
+      await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    }
+    for (const button of buttons) await user.click(button);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull());
+    const after = STAT_PATHS.map((path) => api.count(path));
+    const delta = after.map((n, i) => n - before[i]);
+    // 머리(result) · 빌드(ownership) · 랭킹이 한 번씩, 나머지는 그대로
+    expect(delta).toEqual([1, 0, 0, 0, 1, 1]);
   });
 
   it("'전체 보기' 는 거른 줄 전부를 대화상자로 연다", async () => {

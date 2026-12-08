@@ -13,6 +13,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RANK_SORT, sortRankRows, toRankRows, type RankSortKey } from "../_lib/rankRows";
 import { RankStatsTable } from "./RankStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -47,7 +48,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
     placeholderData: keepPreviousData,
     enabled: patchDate !== null,
   });
-  const data = query.data;
+  const data = currentData(query);
   const busy = query.isPlaceholderData;
   const rows = useMemo(() => (data ? sortRankRows(toRankRows(data), sort) : []), [data, sort]);
 
@@ -69,13 +70,13 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
 
   let body: ReactNode;
   let meta: StatsMeta | null = null;
-  if (!data && query.isError) {
+  if (!data && isFailed(query)) {
     body = (
       <StateCard>
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
               다시 시도
             </Button>
           }

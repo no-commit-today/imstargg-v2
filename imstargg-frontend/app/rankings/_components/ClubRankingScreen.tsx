@@ -9,6 +9,7 @@ import { useShallowSearchParams } from "@/web/shallowSearch";
 import type { ClubRankingPageData } from "../_lib/loadRankings";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, clubRankingRow, rankingTableLabel } from "../_lib/rankingRows";
 import { RankingResult } from "./RankingResult";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 /** 주소 `country`(글로벌이면 뺀다). */
 const DEFAULTS = { country: DEFAULT_COUNTRY };
@@ -25,7 +26,8 @@ export function ClubRankingScreen({ rankings }: ClubRankingPageData) {
     initialData: country === DEFAULT_COUNTRY ? rankings : undefined,
     placeholderData: keepPreviousData,
   });
-  const rows = useMemo(() => query.data?.map(clubRankingRow), [query.data]);
+  const data = currentData(query);
+  const rows = useMemo(() => data?.map(clubRankingRow), [data]);
 
   return (
     <>
@@ -34,8 +36,9 @@ export function ClubRankingScreen({ rankings }: ClubRankingPageData) {
       </FilterBar>
       <RankingResult
         rows={rows}
-        isError={query.isError}
+        isError={isFailed(query)}
         onRetry={() => void query.refetch()}
+        retrying={query.isFetching}
         busy={query.isPlaceholderData}
         label={rankingTableLabel(country, "클럽")}
         nameHeader="클럽"

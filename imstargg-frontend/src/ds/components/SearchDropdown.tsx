@@ -48,7 +48,10 @@ export type UseSearchDropdownOptions = {
   /** 떠 있는 목록이 열렸는지. 문서 흐름 목록(page)은 늘 true 로 둔다. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Enter 로 고른 줄의 주소로 옮긴다(디자인 시스템은 라우터를 모른다). 마우스는 줄 링크가 옮긴다. */
+  /**
+   * 고른 줄의 주소로 옮긴다(디자인 시스템은 라우터를 모른다). Enter 와, 수정 키 없는 왼쪽 누름(링크의 옮김을 막고 이 함수로)이 부른다.
+   * 새 탭 · 새 창으로 여는 누름(Ctrl · Cmd · Shift · 가운데 단추)은 줄 링크가 그대로 한다.
+   */
   onNavigate: (href: string) => void;
   /** 줄을 골랐을 때(Enter · 누름). 최근 검색 기록 같은 일을 한다. */
   onSelect?: (item: SearchDropdownItem) => void;
@@ -67,6 +70,8 @@ export type SearchDropdownState = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect?: (item: SearchDropdownItem) => void;
+  /** 훅의 `onNavigate`: 줄을 평범하게 누르면 링크 대신 이것으로 옮긴다(옮기는 쪽이 전환 · 대기를 쥐도록). 없으면 링크가 옮긴다. */
+  onNavigate?: (href: string) => void;
   inputRef: RefObject<HTMLInputElement | null>;
   /** 결과를 기다리는 중: 틀(`.isg-searchdrop`)에 `aria-busy`, 묶음마다 머리(수 없이)와 덩어리 줄 하나. 훅의 `busy` 로 넘긴다. */
   busy?: boolean;
@@ -148,6 +153,7 @@ export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSe
       open,
       onOpenChange: changeOpen,
       onSelect,
+      onNavigate,
       inputRef,
       busy,
     } satisfies SearchDropdownState,
@@ -253,7 +259,7 @@ export function SearchDropdown(props: SearchDropdownProps) {
   );
 }
 
-function DropdownBody({ id, groups, activeKey, onSelect, headingLevel = 3, summary, busy }: SearchDropdownProps) {
+function DropdownBody({ id, groups, activeKey, onSelect, onNavigate, headingLevel = 3, summary, busy }: SearchDropdownProps) {
   const flat = flatten(groups);
   const active = flat.find((f) => f.item.key === activeKey);
   // 기다리는 동안은 앞 결과의 수를 알리지 않는다(새 결과가 오면 그 수를 알린다).
@@ -293,7 +299,7 @@ function DropdownBody({ id, groups, activeKey, onSelect, headingLevel = 3, summa
             ) : group.items.length > 0 ? (
               <ul className="isg-searchdrop__list">
                 {group.items.map((item) => (
-                  <Row key={item.key} item={item} active={item.key === activeKey} onSelect={onSelect} />
+                  <Row key={item.key} item={item} active={item.key === activeKey} onSelect={onSelect} onNavigate={onNavigate} />
                 ))}
               </ul>
             ) : group.empty ? (
@@ -310,10 +316,12 @@ function Row({
   item,
   active,
   onSelect,
+  onNavigate,
 }: {
   item: SearchDropdownItem;
   active: boolean;
   onSelect?: (item: SearchDropdownItem) => void;
+  onNavigate?: (href: string) => void;
 }) {
   const link = (
     // 줄은 요청 때 그리는 플레이어 · 클럽 상세로 가는 것이 많아 미리 받지 않는다(목록 링크와 같은 결정).
@@ -322,7 +330,14 @@ function Row({
       href={item.href}
       prefetch={false}
       data-active={active ? "" : undefined}
-      onClick={() => onSelect?.(item)}
+      onClick={(e) => {
+        onSelect?.(item);
+        // 평범한 왼쪽 누름은 부모가 옮긴다(Enter 와 같은 길). 새 탭으로 여는 누름은 링크에 맡긴다.
+        if (onNavigate && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          onNavigate(item.href);
+        }
+      }}
     >
       {item.media}
       <span className="isg-searchdrop__main">

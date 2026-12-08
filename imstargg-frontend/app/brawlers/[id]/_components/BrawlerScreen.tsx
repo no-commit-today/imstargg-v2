@@ -40,6 +40,7 @@ import { BuildCard } from "./BuildCard";
 import { MatchupSection } from "./MatchupSection";
 import { RankingCard } from "./RankingCard";
 import { RecentBrawlerUpdate } from "./RecentBrawlerUpdate";
+import { isFailed } from "@/web/queryFailed";
 
 /** 주소 키(설계 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
 const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as const;
@@ -121,13 +122,13 @@ export function BrawlerScreen({
   const metrics = useMemo(() => (head.data ? heroMetrics(head.data, brawler.id) : undefined), [head.data, brawler.id]);
 
   const retry = (
-    <Button variant="secondary" onClick={() => void head.refetch()}>
+    <Button variant="secondary" busy={head.isFetching} onClick={() => void head.refetch()}>
       다시 시도
     </Button>
   );
   let heroState: HeroState;
   if (statsFilter === null) heroState = { kind: "preparing" };
-  else if (metrics === undefined && head.isError) heroState = { kind: "error", retry };
+  else if (metrics === undefined && isFailed(head)) heroState = { kind: "error", retry };
   else if (metrics === undefined) heroState = { kind: "loading" };
   else if (metrics === null) heroState = { kind: "insufficient" };
   else heroState = { kind: "ok", metrics };

@@ -271,9 +271,12 @@ describe("EventScreen — 결과형", () => {
 
   it("앞 값 없이 실패하면 '통계를 불러오지 못했어요' + 다시 시도", async () => {
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get("*/v1/statistics/brawler/result", ({ request }) => {
+      http.get("*/v1/statistics/brawler/result", async ({ request }) => {
+        hits += 1;
         if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
         return HttpResponse.json(new URL(request.url).searchParams.has("eventId") ? EVENT_B : OVERALL_B);
       }),
     );
@@ -284,8 +287,14 @@ describe("EventScreen — 결과형", () => {
     expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     fail = false;
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
+    // 이벤트 · 전체 두 쿼리가 한 번씩만 다시 받는다
+    expect(hits).toBe(failedHits + 2);
   });
 
   it("다른 조건에서 0건이면 '해당 조건에 통계 데이터가 없어요' + 초기화: 기본 조건으로 돌아가고 포커스는 첫 셀렉트", async () => {
@@ -378,6 +387,33 @@ describe("EventScreen — 순위형", () => {
     expect(calls.map((u) => Object.fromEntries(u.searchParams))).toEqual([
       { eventId: "15000959", tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" },
     ]);
+  });
+});
+
+describe("EventScreen — 순위형 실패", () => {
+  it("앞 값 없이 실패하면 오류 상태 + [다시 시도], 받는 동안 단추가 남아 진행 중이고 다시 눌러도 요청이 겹치지 않는다", async () => {
+    let fail = true;
+    let hits = 0;
+    server.use(
+      http.get("*/v1/statistics/brawler/rank", async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
+        return HttpResponse.json({ content: RANK_B });
+      }),
+    );
+    window.history.replaceState(null, "", "/events/15000959?tier=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    fail = false;
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
+    await waitFor(() => expect(rowNames()).toEqual(["불"]));
+    expect(hits).toBe(failedHits + 1);
   });
 });
 

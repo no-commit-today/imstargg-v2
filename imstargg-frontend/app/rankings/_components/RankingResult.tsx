@@ -11,6 +11,8 @@ export type RankingResultProps = {
   rows: readonly RankingRowView[] | undefined;
   isError: boolean;
   onRetry: () => void;
+  /** 다시 받는 중(다시 시도를 누른 뒤): 단추가 진행 중이 되어 다시 눌러도 요청이 겹치지 않는다. */
+  retrying: boolean;
   busy: boolean;
   label: string;
   nameHeader: string;
@@ -36,7 +38,7 @@ function LoadingRows() {
  * 랭킹 표 자리의 분기: 실패(앞 표 없음) → 받는 중 → 0건 → 표 + 광고(세 주소 공용 랭킹 자리, 데이터가 있을 때만).
  * 상태 카드는 보드대로 `div.isg-card > StateView` 다. DS StateView 표에 랭킹 줄이 없어 통계 줄에 문구만 덮는다.
  */
-export function RankingResult({ rows, isError, onRetry, busy, label, nameHeader, conditionKey }: RankingResultProps) {
+export function RankingResult({ rows, isError, onRetry, retrying, busy, label, nameHeader, conditionKey }: RankingResultProps) {
   if (!rows && isError) {
     return (
       <div className="isg-card">
@@ -44,7 +46,7 @@ export function RankingResult({ rows, isError, onRetry, busy, label, nameHeader,
           kind="season-stats-error"
           title="랭킹을 불러오지 못했어요"
           actions={
-            <Button variant="secondary" onClick={onRetry}>
+            <Button variant="secondary" busy={retrying} onClick={onRetry}>
               다시 시도
             </Button>
           }

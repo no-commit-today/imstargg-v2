@@ -24,6 +24,7 @@ import {
 } from "../_lib/brawlerRows";
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
@@ -86,7 +87,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     placeholderData: keepPreviousData,
     enabled: patchDate !== null,
   });
-  const data = query.data;
+  const data = currentData(query);
   const busy = query.isPlaceholderData;
 
   const allRows = useMemo(() => (data ? joinBrawlerRows(brawlers, data.items) : []), [brawlers, data]);
@@ -121,13 +122,13 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
         <StateView kind="preparing" />
       </StateCard>
     );
-  } else if (!data && query.isError) {
+  } else if (!data && isFailed(query)) {
     body = (
       <StateCard>
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
               다시 시도
             </Button>
           }

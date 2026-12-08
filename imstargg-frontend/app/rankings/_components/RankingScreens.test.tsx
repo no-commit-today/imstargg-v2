@@ -135,17 +135,26 @@ describe("PlayerRankingScreen", () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "/rankings?country=jp");
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get("*/v1/ranking/players", () =>
-        fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json({ content: players(3, "일본") }),
-      ),
+      http.get("*/v1/ranking/players", async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
+        return HttpResponse.json({ content: players(3, "일본") });
+      }),
     );
     renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
     expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     fail = false;
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     expect(rowNames(await screen.findByRole("table", { name: "일본 플레이어 트로피 랭킹" }))).toEqual(["일본1", "일본2", "일본3"]);
+    expect(hits).toBe(failedHits + 1);
   });
 
   it("받는 중(앞 표 없음)은 표 자리의 덩어리(aria-busy), 0건이면 기록 없음 상태", async () => {

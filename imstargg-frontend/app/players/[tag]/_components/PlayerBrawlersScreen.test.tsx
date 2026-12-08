@@ -184,19 +184,28 @@ describe("PlayerBrawlersScreen", () => {
   it("실패: '통계를 불러오지 못했어요' + [다시 시도], 표의 전투 · 승률은 –", async () => {
     const user = userEvent.setup();
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, () =>
-        fail ? new HttpResponse(null, { status: 400 }) : HttpResponse.json(RANKED_11),
-      ),
+      http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 400 });
+        await delay(100);
+        return HttpResponse.json(RANKED_11);
+      }),
     );
     renderScreen();
     await user.click(screen.getByRole("radio", { name: "경쟁전" }));
     expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     expect(within(table()).queryByText("62.0%")).toBeNull();
     fail = false;
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(screen.queryByText("통계를 불러오지 못했어요")).toBeNull());
     expect(rowNames()[0]).toBe("불");
+    expect(hits).toBe(failedHits + 1);
   });
 
   it("빌드 칸은 정보 창 버튼, 1024 미만 펼친 행에 빌드 · 최고 트로피 · 승-패-무 · 프레스티지", async () => {

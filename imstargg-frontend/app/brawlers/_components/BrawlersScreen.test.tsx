@@ -407,10 +407,14 @@ describe("BrawlersScreen", () => {
   it("받기에 실패하면 '통계를 불러오지 못했어요' 와 [다시 시도]", async () => {
     const user = userEvent.setup();
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get("*/v1/statistics/brawler/result", () =>
-        fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(STATS_2000),
-      ),
+      http.get("*/v1/statistics/brawler/result", async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
+        return HttpResponse.json(STATS_2000);
+      }),
     );
     renderScreen();
     await pick(user, /티어 구간/, "트로피 2,000+");
@@ -418,8 +422,15 @@ describe("BrawlersScreen", () => {
     expect(screen.queryByRole("table")).toBeNull();
 
     fail = false;
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    expect(retry).not.toHaveAttribute("aria-busy");
+    await user.click(retry);
+    // 다시 받는 동안 진행 중이고, 다시 눌러도 요청이 겹치지 않는다
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+    expect(hits).toBe(failedHits + 1);
   });
 
   it("주소에 조건이 있으면 마운트 뒤 그 조건으로 받는다", async () => {

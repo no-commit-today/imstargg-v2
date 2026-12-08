@@ -118,13 +118,18 @@ describe("BattlesTab", () => {
 
   it("더 보기 실패는 토스트 없이 목록 끝의 글자 + [다시 시도], 다시 시도가 붙인다", async () => {
     const user = userEvent.setup();
-    useMore([{ status: 400 }, { body: { content: [versus(40, "VICTORY")], hasNext: false } }]);
+    const calls = useMore([{ status: 400 }, { wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: false } }]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
     await user.click(screen.getByRole("button", { name: "더 보기" }));
     expect(await screen.findByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
     expect(rows()).toHaveLength(4);
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    // 다시 받는 동안 진행 중이고, 다시 눌러도 요청이 겹치지 않는다
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    await user.click(retry);
     await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(calls).toHaveLength(2);
     expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
   });
 
@@ -193,7 +198,7 @@ describe("BattlesTab", () => {
   // 서버가 전투 첫 쪽을 받지 못했으면(battles: null) 카드 안 상태다: 마운트에 다시 부르지 않고 [다시 시도] 로 받는다.
   it("첫 쪽이 없으면(서버 실패) 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도], 요약 · 모드별 승률 없음, 다시 시도가 받아 그린다", async () => {
     const user = userEvent.setup();
-    const calls = useMore([{ body: { content: FIRST, hasNext: false } }]);
+    const calls = useMore([{ wait: 100, body: { content: FIRST, hasNext: false } }]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={null} />);
     const list = screen.getByRole("region", { name: "최근 전투" });
     expect(within(list).getByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
@@ -204,7 +209,10 @@ describe("BattlesTab", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toHaveLength(0);
 
-    await user.click(within(list).getByRole("button", { name: "다시 시도" }));
+    const retry = within(list).getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    await user.click(retry);
     await waitFor(() => expect(rows()).toHaveLength(4));
     expect(calls).toHaveLength(1);
     expect(calls[0].get("offset")).toBe("0");

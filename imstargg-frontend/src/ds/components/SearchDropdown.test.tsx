@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SearchField } from "./SearchField";
 import {
@@ -333,6 +333,19 @@ describe("SearchDropdown — 마우스 · 자리", () => {
     row.addEventListener("click", (e) => e.preventDefault());
     row.click();
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ key: "p1" }));
+  });
+
+  it("행을 평범하게 누르면 링크 대신 onNavigate 로 옮기고, 새 탭으로 여는 누름(Ctrl)은 링크에 맡긴다", () => {
+    const onNavigate = vi.fn();
+    render(<Harness onNavigate={onNavigate} />);
+    const row = rows()[0];
+    const notPrevented = fireEvent.click(row); // false 면 링크의 옮김을 막았다
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledWith(row.getAttribute("href"));
+    expect(notPrevented).toBe(false);
+
+    fireEvent.click(row, { ctrlKey: true });
+    expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 
   it("float 는 검색 칸 폭 · 맨 위 층으로 뜨고, 입력 바로 뒤 문서 순서에 둔다(Tab 으로 행에 간다)", () => {

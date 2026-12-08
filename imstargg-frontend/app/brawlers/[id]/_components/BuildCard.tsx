@@ -10,6 +10,7 @@ import { DEFAULT_TROPHY_RANGE, parseTrophyRange, type BrawlerTrophyRange } from 
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { GEAR_ROWS_MOBILE, TROPHY_OPTIONS, buildGroups, type BuildRow } from "../_lib/buildRows";
 import { rarityOf } from "../_lib/heroView";
+import { isFailed } from "@/web/queryFailed";
 
 /** 빌드 한 줄(보드의 조립 `l-brow`: 그림 36 · 28px + 이름 + 보유율, 누르는 높이 44px). */
 const ROW =
@@ -73,12 +74,12 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
     );
 
   let body: ReactNode;
-  if (!groups && query.isError) {
+  if (!groups && isFailed(query)) {
     body = (
       <StateView
         kind="season-stats-error"
         actions={
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
             다시 시도
           </Button>
         }

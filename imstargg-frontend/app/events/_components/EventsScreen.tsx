@@ -13,6 +13,7 @@ import { useDebouncedValue } from "@/web/useDebouncedValue";
 import { useNow } from "@/web/useNow";
 import { nextRefreshTarget, rotationCards, toEventCard, type EventCardView } from "../_lib/eventCards";
 import type { EventsPageData } from "../_lib/loadEventsPage";
+import { isFailed } from "@/web/queryFailed";
 
 /** 맵 이름 칸: 입력이 이만큼 멈춘 뒤 찾는다. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -93,7 +94,8 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
 
   let body: ReactNode;
   let count: number | undefined;
-  if (!settled || query.isPending) {
+  const failed = isFailed(query);
+  if (!settled || (query.isPending && !failed)) {
     body = (
       <div className="isg-card flex flex-col gap-12 p-12" aria-busy="true">
         {Array.from({ length: 3 }, (_, i) => (
@@ -101,14 +103,14 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
         ))}
       </div>
     );
-  } else if (query.isError) {
+  } else if (failed || query.data === undefined) {
     body = (
       <div className="isg-card">
         <StateView
           kind="season-stats-error"
           title="이벤트를 불러오지 못했어요"
           actions={
-            <Button variant="secondary" onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
               다시 시도
             </Button>
           }

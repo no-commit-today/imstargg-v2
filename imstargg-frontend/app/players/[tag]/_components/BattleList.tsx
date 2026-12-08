@@ -65,7 +65,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
         <p className="caption m-0 text-ink-2" role="status">
           전투 기록을 불러오지 못했어요
         </p>
-        <Button ref={retryRef} variant="secondary" onClick={more}>
+        <Button ref={retryRef} variant="secondary" busy={isFetchingNextPage} onClick={more}>
           다시 시도
         </Button>
       </div>

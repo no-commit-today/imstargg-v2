@@ -11,6 +11,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { withPartner, withSubject } from "../_lib/heroView";
 import { easyMatchups, hardMatchups, pairMatchups, trioMatchups, type MatchupRow } from "../_lib/matchupRows";
 import { MatchupCard } from "./MatchupCard";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 type EnemyPick = "hard" | "easy";
 type ComboPick = "pair" | "trio";
@@ -37,7 +38,8 @@ function cardState(query: UseQueryResult<unknown>, rows: MatchupRow[] | undefine
   return {
     rows,
     busy: query.isPlaceholderData,
-    onRetry: rows === undefined && query.isError ? () => void query.refetch() : null,
+    onRetry: rows === undefined && isFailed(query) ? () => void query.refetch() : null,
+    retrying: query.isFetching,
   };
 }
 
@@ -68,10 +70,13 @@ export function MatchupSection({ brawler, filter, isDefault, initial }: MatchupS
     ...common,
   });
 
-  const hardRows = useMemo(() => enemy.data && hardMatchups(enemy.data), [enemy.data]);
-  const easyRows = useMemo(() => enemy.data && easyMatchups(enemy.data), [enemy.data]);
-  const pairRows = useMemo(() => pair.data && pairMatchups(pair.data), [pair.data]);
-  const trioRows = useMemo(() => trio.data && trioMatchups(trio.data), [trio.data]);
+  const enemyData = currentData(enemy);
+  const pairData = currentData(pair);
+  const trioData = currentData(trio);
+  const hardRows = useMemo(() => enemyData && hardMatchups(enemyData), [enemyData]);
+  const easyRows = useMemo(() => enemyData && easyMatchups(enemyData), [enemyData]);
+  const pairRows = useMemo(() => pairData && pairMatchups(pairData), [pairData]);
+  const trioRows = useMemo(() => trioData && trioMatchups(trioData), [trioData]);
   const hard = cardState(enemy, hardRows);
   const easy = cardState(enemy, easyRows);
   const pairs = cardState(pair, pairRows);

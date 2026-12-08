@@ -21,6 +21,7 @@ import { parseCountry, type Country } from "@/domains/ranking/country";
 import type { BrawlerRanking } from "@/domains/ranking/model";
 import { rankingQueries } from "@/domains/ranking/queries";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
+import { currentData, isFailed } from "@/web/queryFailed";
 
 export type RankingCardProps = {
   brawler: Brawler;
@@ -39,16 +40,17 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
     initialData: country === DEFAULT_COUNTRY ? initial : undefined,
     placeholderData: keepPreviousData,
   });
-  const rows = useMemo(() => (query.data ? topRankings(query.data) : undefined), [query.data]);
+  const data = currentData(query);
+  const rows = useMemo(() => (data ? topRankings(data) : undefined), [data]);
 
   let body: ReactNode;
-  if (!rows && query.isError) {
+  if (!rows && isFailed(query)) {
     body = (
       <StateView
         kind="season-stats-error"
         title="랭킹을 불러오지 못했어요"
         actions={
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
             다시 시도
           </Button>
         }

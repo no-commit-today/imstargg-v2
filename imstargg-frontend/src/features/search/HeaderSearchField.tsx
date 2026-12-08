@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -121,6 +121,9 @@ function WithUrlQuery(props: HeaderSearchFieldProps) {
 
 function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps & { urlQuery: string | null }) {
   const router = useRouter();
+  // 이동은 전환 안에서 한다: 다음 화면이 올 때까지 검색 칸(홈은 [검색] 버튼도)이 진행 중으로 보인다.
+  const [navigating, startTransition] = useTransition();
+  const go = (href: string) => startTransition(() => router.push(href));
   const start = urlQuery ?? initialQuery ?? "";
   const [value, setValue] = useState(start);
   // 주소의 q 가 바뀌면(새 검색 · 뒤로) 칸을 맞춘다.
@@ -154,15 +157,18 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
         : loadingPanel(query);
 
   const close = () => setFloatOpen(false);
+  // 미리보기를 기다리는 중: 입력이 있고 이 검색어의 결과가 아직 없다(디바운스 · 응답 전). 최근 검색은 기다림이 아니다.
+  const waiting = query !== "" && !view;
   const nav = useSearchDropdown({
     groups: panel.groups,
     open,
+    busy: waiting,
     onOpenChange: (next) => {
       if (!page) setFloatOpen(next);
     },
     onNavigate: (href) => {
       close();
-      router.push(href);
+      go(href);
     },
     onSelect: (item: SearchDropdownItem) => {
       const recent = panel.recentFor.get(item.key);
@@ -175,18 +181,20 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
 
   const activate = () => {
     if (variant === "home" && isMobile()) {
-      router.push(routes.search(query || undefined));
+      go(routes.search(query || undefined));
       return;
     }
     if (floats()) setFloatOpen(true);
   };
 
   const submit = (raw: string) => {
+    // 이동을 기다리는 중의 다시 누름(Enter · [검색])은 같은 이동을 겹쳐 부르지 않는다.
+    if (navigating) return;
     const q = raw.trim();
     // 빈 제출은 1024 미만 홈만 검색 화면으로 간다.
     if (q === "" && !(variant === "home" && isMobile())) return;
     close();
-    router.push(routes.search(q || undefined));
+    go(routes.search(q || undefined));
   };
 
   // '/' 키로 칸에 포커스(데스크탑 헤더 · 홈, SearchField README). 다른 입력 칸 안의 '/' 는 가로채지 않는다.
@@ -211,6 +219,7 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
         if (floats()) setFloatOpen(true);
       }}
       label="통합 검색"
+      busy={navigating}
       placeholder={narrowHome ? HOME_MOBILE_PLACEHOLDER : PLACEHOLDER[variant]}
       // 홈도 칸의 Enter 는 SearchField 가 받는다(한글 조합을 끝내는 Enter 를 거른다). [검색] 버튼은 form 제출.
       onSubmit={submit}
@@ -246,7 +255,7 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
       <div className="w-full">
         <form role="search" className="flex w-full flex-nowrap gap-8" onSubmit={onSubmit}>
           {searchField}
-          <Button variant="primary" type="submit">
+          <Button variant="primary" type="submit" busy={navigating}>
             검색
           </Button>
         </form>
