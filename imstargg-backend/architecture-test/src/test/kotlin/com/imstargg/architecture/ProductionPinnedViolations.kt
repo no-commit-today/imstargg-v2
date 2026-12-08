@@ -63,18 +63,6 @@ val PINNED_CROSS_DOMAIN: Set<Violation> =
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.worker.brawlstars.implement.player.PlayerUpdater",
         ),
-        // §7-10: 배치의 operation 잡 구성 2개가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 만든다
-        Violation(
-            "NON_PUBLIC",
-            "com/imstargg/batch/operation/job/BattleEventModeSyncJobConfig.kt",
-            "com.imstargg.batch.brawlstars.job.BrawlStarsApiTasklet",
-        ),
-        // §7-10: 배치의 operation 잡 구성 2개가 brawlstars 의 `job` 에 있는 공식 API 태스크릿을 만든다
-        Violation(
-            "NON_PUBLIC",
-            "com/imstargg/batch/operation/job/BrawlerSyncJobConfig.kt",
-            "com.imstargg.batch.brawlstars.job.BrawlStarsApiTasklet",
-        ),
         // §7-1: core-api 의 갱신 Service 가 brawlstars 의 Repository 3개를 주입받는다
         Violation(
             "NON_PUBLIC",
@@ -145,30 +133,6 @@ val PINNED_SOURCE_RULES: Set<Violation> =
             "OFFICIAL_API",
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.client.brawlstars.response.BattleResponse",
-        ),
-        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/batch/operation/implement/task/BattleEventModeSyncTask.kt",
-            "com.imstargg.client.brawlstars.BrawlStarsClient",
-        ),
-        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/batch/operation/implement/task/BattleEventModeSyncTask.kt",
-            "com.imstargg.client.brawlstars.response.EventTypeResponse",
-        ),
-        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/batch/operation/implement/task/BrawlerSyncTask.kt",
-            "com.imstargg.client.brawlstars.BrawlStarsClient",
-        ),
-        // §7-4: 배치의 브롤러·모드 감지 태스크 2개(operation)가 공식 API 를 부른다
-        Violation(
-            "OFFICIAL_API",
-            "com/imstargg/batch/operation/implement/task/BrawlerSyncTask.kt",
-            "com.imstargg.client.brawlstars.response.BrawlerResponse",
         ),
     )
 
