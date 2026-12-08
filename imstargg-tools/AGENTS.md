@@ -13,6 +13,16 @@
 - `.secrets/` 파일을 Git에 강제 추가하지 않는다. 예시에는 가짜 값만 사용한다.
 - Claude Code의 Read/Edit 거부 규칙은 `.claude/settings.json`에 있다. 거부된 파일을 셸·Python 등 다른 경로로 읽으려 하지 않는다. 이 규칙은 모든 하위 프로세스의 읽기를 막는 샌드박스 차단과는 다르다.
 
+## 도구를 고친 뒤
+
+`bin/asset-store`·`bin/brawler-info-store` 를 고쳤으면 저장소 루트에서 테스트를 돌린다(표준 라이브러리만 쓴다, 20초쯤 걸린다):
+
+```sh
+python3 -B -m unittest discover -s imstargg-tools/tests
+```
+
+동작을 바꿨으면 `tests/` 에 그 경우를 더하고, 결과 JSON·종료 코드가 바뀌면 이 문서의 설명도 함께 고친다.
+
 ## PostgreSQL 사용
 
 저장소 루트 기준:
@@ -22,6 +32,7 @@
 ./imstargg-tools/bin/db live -c 'SELECT * FROM information_schema.tables LIMIT 20;'
 ```
 
+- 접속정보는 스크립트 옆의 `imstargg-tools/.secrets/` 에서 찾는다. `.secrets/` 는 Git 에서 빠져 메인 체크아웃에만 있으므로, 워크트리에서는 메인 체크아웃의 `bin/db` 를 부른다(예: `"$(git rev-parse --path-format=absolute --git-common-dir)/../imstargg-tools/bin/db" live -c 'SELECT 1;'`).
 - 사용 가능한 서비스는 `live`(운영 DB) 하나다. 다른 서비스가 필요하면 사용자에게 묻고, 파일을 열어 이름을 찾지 않는다.
 - 운영 DB이므로 인덱스를 타지 않는 대량 스캔·장시간 쿼리를 피한다. 큰 테이블은 조건과 LIMIT를 먼저 확인하고 필요하면 `EXPLAIN`으로 계획을 본다.
 - 기본 작업은 조회다. 필요한 컬럼과 LIMIT를 사용하고 대량 출력·민감 데이터 조회를 피한다.
@@ -52,7 +63,7 @@
 - **크기를 정하지 않은 유형은 적지 않는다.** 초상화·가젯·스타파워·하이퍼차지·기어·버피의 팬 키트 원본은 운영 중인 이미지보다 크다. 사용자가 그 유형을 올리라고 하기 전에는 `--type` 에 넣지 않는다. 플레이어 아이콘(`PLAYER_ICON`), 클럽 배지(`CLUB_BADGE`), 브롤러 기본 핀(`BRAWLER_PIN`)은 받은 그대로 올린다.
 - **버피 상태 이미지 유형은 받은 그대로 올린다.** `GADGET_BUFFY_STATE`·`STAR_POWER_BUFFY_STATE`·`HYPER_CHARGE_BUFFY_STATE` 는 버피 상태 이미지 스킬(`.claude/skills/buffy-state-image`)이 크기를 정해 만든 것이다. 결과물 폴더는 `.assets/{날짜}-buffy-state-{버전}/` 이고, 보류한 이미지는 `manifest.json` 에 없어 올라가지 않는다.
 - **`--overwrite` 는 사용자가 덮어쓰라고 한 때만 쓴다.** 확장자가 달라지면 옛 파일이 지워지고, 사이트가 새 주소를 내려 주기까지 그 이미지가 깨져 보이거나 옛 그림으로 보일 수 있다(옛 파일이 CDN 에 남아 있는 곳). 확장자가 같으면 같은 주소의 파일이 바뀌므로, CDN 과 브라우저의 캐시가 끝날 때까지 옛 그림이 보일 수 있다. 덮어쓰기를 묻기 전에 아래의 걸리는 시간을 함께 알린다.
-- **사이트가 새 주소를 내려 주기까지 걸리는 시간은 화면마다 다르다.** 공개 API 의 서버 캐시 5분 위에 프런트의 데이터 캐시(`imstargg-frontend/src/config/cache.ts`)가 더해진다. 브롤러 목록·상세 화면(초상화, 가젯, 스타파워, 하이퍼차지, 기어, 버피)은 1시간(`BRAWLER_REFERENCE`)이라 1시간 남짓 걸린다. 플레이어·클럽·이벤트 화면은 1분(`SHORT`)이라 몇 분 안에 바뀐다.
+- **사이트가 새 주소를 내려 주기까지 걸리는 시간은 데이터마다 다르다.** 공개 API 의 서버 캐시 5분 위에 프런트의 캐시가 더해진다(`imstargg-frontend/src/lib/cache.ts` — 서버 데이터 캐시 `CACHE_SECONDS`, 브라우저 쿼리 `QUERY_STALE_TIME`). 브롤러 기준정보(초상화, 가젯, 스타파워, 하이퍼차지, 기어, 버피)는 브롤러·플레이어·이벤트 어느 화면에서든 브롤러 목록·상세를 서버 `CACHE_SECONDS.HOUR`, 브라우저 `QUERY_STALE_TIME.HOUR` 로 들고 있어 1시간 남짓 걸린다. 플레이어 아이콘·클럽 배지는 플레이어·클럽 응답에 실려 오고 그 응답은 프런트가 캐시하지 않으므로(`no-store`) 몇 분 안에 바뀐다.
 - 올린 뒤에는 `GET <관리자>/images/unregistered?type=PLAYER_ICON`(또는 `CLUB_BADGE`, `BRAWLER_PIN`)으로 남은 미등록 id 를 본다.
 - 관리자를 띄우거나 내리는 일, 운영 프로필의 접속정보를 다루는 일은 사용자가 한다.
 

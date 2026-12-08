@@ -14,7 +14,7 @@ imstargg-tools/
 ├── bin/db                         # 에이전트 실행 명령(PostgreSQL)
 ├── bin/asset-store                # 수집 결과물의 이미지를 관리자 API 로 올린다(Python 3, 표준 라이브러리)
 ├── bin/brawler-info-store         # 브롤러 정보 문서를 저장된 것과 견줘 달라진 것만 관리자 API 로 올린다(Python 3, 표준 라이브러리)
-├── tests/                         # bin/asset-store, bin/brawler-info-store 의 테스트
+├── tests/                         # bin/asset-store, bin/brawler-info-store 의 테스트(실행법은 AGENTS.md)
 ├── secrets.example/               # 커밋되는 예시(가짜 값), .secrets/와 같은 파일 이름
 │   ├── pg_service.conf
 │   └── pgpass
