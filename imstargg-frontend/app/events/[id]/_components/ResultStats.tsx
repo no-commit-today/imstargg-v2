@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerResultStatistics } from "@/domains/statistics/model";
@@ -14,7 +14,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey } from "../_lib/resultRows";
 import { ResultStatsTable } from "./ResultStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
-import { isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -64,6 +64,9 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     enabled: patchDate !== null,
   });
 
+  const eventRetry = useRetry(eventQuery);
+  const overallRetry = useRetry(overallQuery);
+
   const [shown, setShown] = useState<ShownPair | null>(() =>
     isDefault && event && overall ? { filter: statsFilter, event, overall } : null,
   );
@@ -72,7 +75,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     setShown({ filter: statsFilter, event: eventQuery.data, overall: overallQuery.data });
   }
   const busy = shown !== null && !sameStatsFilter(shown.filter, statsFilter);
-  const failed = (isFailed(eventQuery) && !eventQuery.data) || (isFailed(overallQuery) && !overallQuery.data);
+  const failed = eventRetry.failed || overallRetry.failed;
 
   const rows = useMemo(
     () => (shown ? sortResultRows(joinResultRows(shown.event.items, shown.overall.items), sort) : []),
@@ -84,10 +87,21 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     // 누른 버튼이 사라지면 포커스가 문서 처음으로 빠진다: 첫 셀렉트(티어 구간)로 옮긴다.
     rowRef.current?.querySelector<HTMLElement>(".isg-select")?.focus();
   };
+  // 단추 하나가 두 쿼리를 맡는다: 실패한 쪽만 다시 받는다(useRetry 의 retry 는 실패한 쿼리만 받는다).
   const retry = () => {
-    if (eventQuery.isError) void eventQuery.refetch();
-    if (overallQuery.isError) void overallQuery.refetch();
+    eventRetry.retry();
+    overallRetry.retry();
   };
+  // 성공 뒤 포커스: 두 쿼리 모두 같은 제목을 쓴다. 오류 카드가 남아 있으면(다른 쪽이 아직 실패 · 다시 시도 중) 단추에 포커스가 있어 옮기지 않는다.
+  const { focusRef: eventFocusRef } = eventRetry;
+  const { focusRef: overallFocusRef } = overallRetry;
+  const titleRef = useCallback(
+    (el: HTMLElement | null) => {
+      eventFocusRef(el);
+      overallFocusRef(el);
+    },
+    [eventFocusRef, overallFocusRef],
+  );
 
   if (patchDate === null) {
     return (
@@ -108,7 +122,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" busy={eventQuery.isFetching || overallQuery.isFetching} onClick={retry}>
+            <Button variant="secondary" busy={eventRetry.retrying || overallRetry.retrying} onClick={retry}>
               다시 시도
             </Button>
           }
@@ -150,7 +164,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   return (
     <>
       <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
-      <StatsTitle />
+      <StatsTitle titleRef={titleRef} />
       {body}
     </>
   );

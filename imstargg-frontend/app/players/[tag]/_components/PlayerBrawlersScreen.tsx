@@ -33,7 +33,7 @@ import {
 } from "../_lib/joinOwnedWithSeason";
 import type { PlayerBrawlersTabData } from "../_lib/loadPlayerBrawlersTab";
 import { OwnedBrawlersTable } from "./OwnedBrawlersTable";
-import { currentData, isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 /** 주소 키(설계 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
 const URL_DEFAULTS = { type: "trophy", season: "" };
@@ -71,7 +71,8 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
     initialData: isDefault ? stats.value : undefined,
     placeholderData: keepPreviousData,
   });
-  const data = season === null ? null : currentData(query);
+  const { data: seasonData, failed, retrying, retry, focusRef } = useRetry(query);
+  const data = season === null ? null : seasonData;
   const busy = query.isPlaceholderData;
 
   const [role, setRole] = useState<RoleValue>("");
@@ -89,7 +90,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           : "empty"
         : data
           ? "list"
-          : isFailed(query)
+          : failed
             ? "error"
             : "loading";
   // 역할 칸이 없는 상태(빈 시즌 · 실패 · 받는 중)에는 역할로 거르지 않는다.
@@ -129,7 +130,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={retrying} onClick={retry}>
               다시 시도
             </Button>
           }
@@ -149,7 +150,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   const trimmed = name.trim();
   return (
     <section className="flex flex-col gap-12 lg:gap-16" aria-labelledby={titleId}>
-      <h2 id={titleId} className="isg-sr">
+      <h2 id={titleId} ref={focusRef} className="isg-sr">
         보유 브롤러
       </h2>
       <div className="flex flex-col gap-12 lg:flex-row lg:items-center">

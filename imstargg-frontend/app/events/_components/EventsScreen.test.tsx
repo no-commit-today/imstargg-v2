@@ -283,6 +283,8 @@ describe("EventsScreen", () => {
       const results = screen.getByRole("region", { name: "검색 결과" });
       await waitFor(() => expect(cardsIn(results)).toHaveLength(1));
       expect(hits).toBe(failedHits + 1);
+      // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+      expect(within(results).getByRole("heading", { name: "검색 결과" })).toHaveFocus();
     });
 
     it("실패 → 성공 뒤의 다시 받기(창 포커스 · stale) 동안에는 결과가 남고 오류 카드가 번쩍이지 않는다", async () => {

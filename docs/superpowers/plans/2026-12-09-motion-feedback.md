@@ -287,3 +287,33 @@
   - 실행: `cd imstargg-frontend && /opt/homebrew/bin/pnpm typecheck && /opt/homebrew/bin/pnpm lint && /opt/homebrew/bin/pnpm knip && /opt/homebrew/bin/pnpm test:run && /opt/homebrew/bin/pnpm build:fixture && /opt/homebrew/bin/pnpm test:e2e --retries=0`
   - Expected: 모두 통과
 - [ ] **Step 3:** `node design-system/tools/check.js` 와 `pnpm ds:sync --check` 를 마지막으로 한 번 더 돌린다. Expected: 통과 · 차이 0.
+
+### Task 7: 미룬 후속 넷 (최종 리뷰에서 미룬 것, 사람 지시 "미룬 후속 넷도 이어서")
+
+**Files:**
+- Modify
+  - 공통: `imstargg-frontend/src/web/queryFailed.ts`(+ test)
+  - 이것을 쓰는 화면: `app/players/[tag]/_components/PlayerBrawlersScreen.tsx`, `app/rankings/_components/{PlayerRankingScreen,ClubRankingScreen,BrawlerRankingScreen,RankingResult,RankingTable}.tsx`, `app/brawlers/_components/BrawlersScreen.tsx`, `app/brawlers/[id]/_components/{BrawlerScreen,RankingCard,MatchupSection,MatchupCard,BuildCard}.tsx`, `app/events/_components/EventsScreen.tsx`, `app/events/[id]/_components/{RankStats,ResultStats}.tsx`
+  - DS: `design-system/css/RoleFilter.css`(+ README 한 줄, 빌드 · check.js · `ds:sync`)
+  - 각 테스트
+
+**Interfaces:**
+- Produces: `src/web/queryFailed.ts` 의 훅 `useRetry(query)`
+  - 돌려주는 것: `{ failed, retrying, retry, data, focusRef }`. 이름은 구현자가 다듬어도 되지만 한 곳에서 정한다.
+  - `retrying`: 사용자가 [다시 시도]를 눌러 시작한 받기가 끝날 때까지만 참이다.
+  - `failed`: (실패했고 진짜 값이 없음) 또는 `retrying`. 캐시의 `errorUpdateCount` 를 읽지 않는다.
+  - `data`: 다시 시도하는 동안 앞 조건의 값을 숨긴 값이다.
+  - `focusRef`: 사용자가 누른 다시 시도가 성공했고 포커스가 `<body>` 로 빠져 있으면, 붙인 요소(카드 · 절 제목, `tabIndex={-1}`)로 포커스를 옮긴다.
+
+- [ ] **Step 1: 실패하는 시험을 쓴다.**
+  - 실패했던 조건으로 돌아오기: A → B 실패 → C → B(캐시에 오류만 남은 키)로 돌아오면, 저절로 다시 받는 동안 오류 카드가 아니다. 받는 중(앞 표 바쁨 또는 덩어리)이고, 그 받기가 다시 실패하면 그때 오류 카드다. 대표 화면 둘(브롤러 목록 · 랭킹)과 훅 단위 시험이다.
+  - 다시 시도 동안: 지금처럼 오류 카드와 진행 중 [다시 시도]가 그 자리에 남는다(기존 시험이 계속 통과).
+  - 성공 뒤 포커스: [다시 시도]를 눌러 성공하면 포커스가 그 카드 · 절의 제목으로 간다. 받는 동안 다른 곳으로 옮긴 포커스는 빼앗지 않는다.
+  - 역할 칸: 다시 받는 중에 역할을 바꿔도, 풀린 칸의 승률 · 전투 수는 한 프레임도 바탕과 같은 색이 되지 않는다.
+    - 들어가는 흐림만 `--delay-busy` 지연이고, 칸이 풀리는 순간의 색은 바로 정해진다.
+    - CSS 만으로 한다. 예: 흐림을 전환 대신 지연 애니메이션(`to { color: var(--ink-3) }`, fill both)으로 두어, 지연 동안에는 바탕에 맞는 기본 색이 바로 보이게 한다.
+    - 확인은 미리보기 프로브(실제 시각)로 프레임을 재서 보고서에 적는다.
+  - 랭킹 표 다시 세우기 포커스: 받는 동안 포커스가 앞 표 안(행 링크 · [더 보기])에 있었으면, 새 결과로 표를 다시 세울 때 새 표의 제목(또는 첫 행 링크)으로 옮긴다. 표 밖에 있던 포커스는 건드리지 않는다.
+- [ ] **Step 2: 실패를 본다.**
+- [ ] **Step 3: 구현한다.** 화면마다 `isFailed` · `currentData` 를 `useRetry` 로 바꾼다. 쓰는 곳이 없어지면 옛 함수를 지운다(knip 0).
+- [ ] **Step 4: 검사한다.** 실행: `typecheck && lint && knip && test:run`, DS 를 바꿨으면 `check.js` · `ds:sync --check`, 마지막에 `build:fixture && test:e2e --retries=0`. Expected: 모두 통과.

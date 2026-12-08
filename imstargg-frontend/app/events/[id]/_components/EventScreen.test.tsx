@@ -295,6 +295,8 @@ describe("EventScreen — 결과형", () => {
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
     // 이벤트 · 전체 두 쿼리가 한 번씩만 다시 받는다
     expect(hits).toBe(failedHits + 2);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+    expect(screen.getByRole("heading", { name: "이벤트 통계" })).toHaveFocus();
   });
 
   it("다른 조건에서 0건이면 '해당 조건에 통계 데이터가 없어요' + 초기화: 기본 조건으로 돌아가고 포커스는 첫 셀렉트", async () => {
@@ -508,6 +510,7 @@ describe("EventScreen — 순위형 실패", () => {
     await user.click(retry);
     await waitFor(() => expect(rowNames()).toEqual(["불"]));
     expect(hits).toBe(failedHits + 1);
+    expect(screen.getByRole("heading", { name: "이벤트 통계" })).toHaveFocus();
   });
 });
 

@@ -97,6 +97,8 @@ export type MatchupCardProps = {
   onRetry: (() => void) | null;
   /** 다시 받는 중: [다시 시도] 가 진행 중이 된다. */
   retrying?: boolean;
+  /** 카드 제목(h3)을 받는 자리: 다시 시도가 성공해 단추가 사라지면 부르는 쪽이 여기로 포커스를 옮긴다. */
+  titleRef?: (el: HTMLElement | null) => void;
   /** 1024 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
   hiddenOnMobile: boolean;
   portraitOnlyMobile?: boolean;
@@ -115,6 +117,7 @@ export function MatchupCard({
   busy,
   onRetry,
   retrying,
+  titleRef,
   hiddenOnMobile,
   portraitOnlyMobile,
 }: MatchupCardProps) {
@@ -152,7 +155,7 @@ export function MatchupCard({
   return (
     <section className={clsx("isg-card", hiddenOnMobile && "max-lg:hidden")} aria-labelledby={titleId}>
       <header className="isg-card__head">
-        <h3 id={titleId} className="isg-card__title">
+        <h3 id={titleId} ref={titleRef} className="isg-card__title">
           {title}
         </h3>
         {rows && rows.length > CARD_ROWS ? (

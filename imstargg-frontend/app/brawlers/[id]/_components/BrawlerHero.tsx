@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { CircleAlert, CircleDashed, Hourglass, type LucideIcon } from "lucide-react";
 import { GameImage, Skeleton, TierBadge, type Rarity } from "@/ds/components";
 import { UltraCells } from "@/ds/components/UltraCells";
@@ -31,6 +31,8 @@ export type BrawlerHeroProps = {
   /** 이름 옆 정보 버튼(BrawlerInfoTrigger). 정보 문서가 없으면 null. */
   infoButton: ReactNode;
   state: HeroState;
+  /** 이름 제목(h1)을 받는 자리: 머리 지표의 다시 시도가 성공해 단추가 사라지면 화면이 여기로 포커스를 옮긴다. */
+  titleRef?: Ref<HTMLHeadingElement>;
 };
 
 /**
@@ -50,7 +52,7 @@ export function LineSkeleton({ width, now }: { width: number; now: boolean }) {
  * 1024 이상의 지표 띠(승률 · 픽률)는 머리 안에, 1024 미만의 띠(티어 · 승률 · 픽률)는 화면이 이벤트 셀렉트 아래에 따로 그리고
  * CSS 로 하나를 숨긴다(설계 6절의 예외). 1024 미만에는 티어 면 · 상태 문구가 CSS 로 숨는다.
  */
-export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state }: BrawlerHeroProps) {
+export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state, titleRef }: BrawlerHeroProps) {
   const metrics = state.kind === "ok" ? state.metrics : null;
   const showMetrics = state.kind === "ok" || state.kind === "loading";
   const now = state.kind === "loading" && state.now;
@@ -67,7 +69,9 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
           </span>
           <div className="isg-hero__id">
             <div className="isg-hero__title">
-              <h1 className="isg-hero__name">{name}</h1>
+              <h1 ref={titleRef} className="isg-hero__name">
+                {name}
+              </h1>
               {infoButton}
             </div>
             <p className="isg-hero__meta">{meta}</p>

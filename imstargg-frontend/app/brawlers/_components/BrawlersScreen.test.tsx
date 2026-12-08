@@ -350,6 +350,41 @@ describe("BrawlersScreen", () => {
     expect(metaText()).not.toBe(before.replace("1,284,302", "500,000"));
   });
 
+  it("실패만 남은 조건으로 돌아오면(A → B 실패 → C → B) 저절로 다시 받는 동안 오류 카드가 아니라 앞 표 바쁨이고, 다시 실패하면 그때 오류 카드다", async () => {
+    const user = userEvent.setup();
+    let bHits = 0;
+    server.use(
+      http.get("*/v1/statistics/brawler/result", async ({ request }) => {
+        if (new URL(request.url).searchParams.get("tierRange") === "TROPHY_2000_PLUS") {
+          bHits += 1;
+          await delay(150);
+          return new HttpResponse(null, { status: 500 });
+        }
+        await delay(50);
+        return HttpResponse.json(STATS_LEGENDARY);
+      }),
+    );
+    // 떠난 조건의 쿼리가 캐시에 남는다(운영 기본 gcTime 처럼)
+    renderWithProviders(screenUi(), { gcTime: 60_000 });
+    // B: 트로피 2,000+ 실패
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    // C: 전설+
+    await pick(user, /티어 구간/, "전설+");
+    await waitFor(() => expect(rowNames()).toEqual(["팸"]));
+
+    // B 로 돌아오면 실패만 남은 키를 저절로 다시 받는다: 그동안은 C 의 표가 바쁨이다
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(bHits).toBe(2));
+    expect(screen.queryByText("통계를 불러오지 못했어요")).toBeNull();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
+    expect(table()).toHaveAttribute("aria-busy", "true");
+    expect(rowNames()).toEqual(["팸"]);
+    // 그 받기가 실패하면 그때 오류 카드다
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
   it("패치를 바꾸면 그 패치로 다시 받는다", async () => {
     const user = userEvent.setup();
     const calls = useStatsApi({ TROPHY_1000_PLUS: { body: STATS_LEGENDARY } });
@@ -571,6 +606,29 @@ describe("BrawlersScreen", () => {
     await user.click(retry);
     await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
     expect(hits).toBe(failedHits + 1);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+    expect(screen.getByRole("heading", { name: "브롤러" })).toHaveFocus();
+  });
+
+  it("[다시 시도] 를 누른 뒤 받는 동안 다른 곳으로 옮긴 포커스는 성공 뒤에도 그대로다", async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    server.use(
+      http.get("*/v1/statistics/brawler/result", async () => {
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(150);
+        return HttpResponse.json(STATS_2000);
+      }),
+    );
+    renderScreen();
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const field = screen.getByRole("searchbox", { name: "브롤러 이름 검색" });
+    await user.click(field);
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+    expect(field).toHaveFocus();
   });
 
   it("주소에 조건이 있으면 마운트 뒤 그 조건으로 받는다", async () => {

@@ -17,7 +17,7 @@ import {
   type RankingRowView,
 } from "../_lib/rankingRows";
 import { RankingResult } from "./RankingResult";
-import { currentData, isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 const NO_ROWS: RankingRowView[] = [];
 
@@ -42,7 +42,8 @@ export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageD
     placeholderData: keepPreviousData,
     enabled: brawlerId !== null,
   });
-  const data = currentData(query);
+  const retry = useRetry(query);
+  const data = retry.data;
   const rows = useMemo(() => data?.map(playerRankingRow), [data]);
 
   return (
@@ -61,9 +62,7 @@ export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageD
       <RankingResult
         // 브롤러 목록이 비면 고를 브롤러가 없다: 0건 상태.
         rows={brawlerId === null ? NO_ROWS : rows}
-        isError={isFailed(query)}
-        onRetry={() => void query.refetch()}
-        retrying={query.isFetching}
+        retry={retry}
         // 브롤러 목록이 비면 쿼리가 꺼져 있다: 국가를 바꾸면 앞 값([])이 placeholder 로 남지만 받는 것이 없어 받는 중이 아니다.
         busy={brawlerId !== null && query.isPlaceholderData}
         label={rankingTableLabel(country, brawler?.name ?? "브롤러")}

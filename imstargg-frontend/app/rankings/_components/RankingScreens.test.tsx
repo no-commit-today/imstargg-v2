@@ -182,6 +182,52 @@ describe("랭킹 셋: 40행까지 펼친 뒤 조건을 바꾸면", () => {
   });
 });
 
+describe("랭킹: 새 결과로 표를 다시 세울 때의 포커스", () => {
+  const slowKorea = () =>
+    server.use(
+      http.get("*/v1/ranking/players", async () => {
+        await delay(150);
+        return HttpResponse.json({ content: players(45, "한국") });
+      }),
+    );
+
+  it("받는 동안 포커스가 앞 표의 행 링크에 있었으면 새 표의 첫 행 링크로 옮긴다", async () => {
+    const user = userEvent.setup();
+    slowKorea();
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    await chooseOption(user, /국가/, "한국");
+    const busy = screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    rowLinks(busy)[3].focus();
+
+    const table = await screen.findByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    expect(rowLinks(table)[0]).toHaveFocus();
+  });
+
+  it("받는 동안 포커스가 앞 표의 [더 보기]에 있었으면 새 표의 첫 행 링크로 옮긴다", async () => {
+    const user = userEvent.setup();
+    slowKorea();
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    await chooseOption(user, /국가/, "한국");
+    screen.getByRole("button", { name: "더 보기" }).focus();
+
+    const table = await screen.findByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    expect(rowLinks(table)[0]).toHaveFocus();
+  });
+
+  it("포커스가 표 밖(국가 셀렉트)에 있으면 표를 다시 세워도 그대로다", async () => {
+    const user = userEvent.setup();
+    slowKorea();
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    await chooseOption(user, /국가/, "한국");
+    const select = screen.getByRole("button", { name: /국가/ });
+    select.focus();
+
+    await screen.findByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    expect(select).toHaveFocus();
+  });
+});
+
 describe("랭킹: 앞 국가가 0행일 때 다른 국가를 받는 동안", () => {
   it("앞 국가가 0행이면 다른 0행 국가를 받는 동안 '랭킹 기록이 없어요' 가 아니라 받는 중이고, 0행으로 확정되면 그때 빈 화면이다", async () => {
     window.history.replaceState(null, "", "/rankings?country=de");
@@ -325,8 +371,44 @@ describe("PlayerRankingScreen", () => {
     await user.click(retry);
     await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
     await user.click(retry);
-    expect(rowNames(await screen.findByRole("table", { name: "일본 플레이어 트로피 랭킹" }))).toEqual(["일본1", "일본2", "일본3"]);
+    const table = await screen.findByRole("table", { name: "일본 플레이어 트로피 랭킹" });
+    expect(rowNames(table)).toEqual(["일본1", "일본2", "일본3"]);
     expect(hits).toBe(failedHits + 1);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 새 표의 첫 행으로 간다(링크에 tabindex 를 달지 않는다)
+    expect(rowLinks(table)[0]).toHaveFocus();
+    expect(rowLinks(table)[0]).not.toHaveAttribute("tabindex");
+  });
+
+  it("실패만 남은 국가로 돌아오면(글로벌 → 일본 실패 → 한국 → 일본) 저절로 다시 받는 동안 오류 카드가 아니라 앞 표 바쁨이고, 다시 실패하면 그때 오류 카드다", async () => {
+    const user = userEvent.setup();
+    let jpHits = 0;
+    server.use(
+      http.get("*/v1/ranking/players", async ({ request }) => {
+        if (new URL(request.url).searchParams.get("country") === "jp") {
+          jpHits += 1;
+          await delay(150);
+          return new HttpResponse(null, { status: 500 });
+        }
+        await delay(50);
+        return HttpResponse.json({ content: players(3, "한국") });
+      }),
+    );
+    // 떠난 조건의 쿼리가 캐시에 남는다(운영 기본 gcTime 처럼)
+    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />, { gcTime: 60_000 });
+    await chooseOption(user, /국가/, "일본");
+    expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
+    await chooseOption(user, /국가/, "한국");
+    expect(rowNames(await screen.findByRole("table", { name: "한국 플레이어 트로피 랭킹" }))).toEqual(["한국1", "한국2", "한국3"]);
+
+    await chooseOption(user, /국가/, "일본");
+    await waitFor(() => expect(jpHits).toBe(2));
+    expect(screen.queryByText("랭킹을 불러오지 못했어요")).toBeNull();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
+    const busy = screen.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(rowNames(busy)).toEqual(["한국1", "한국2", "한국3"]);
+    expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("받는 중(앞 표 없음)은 표 자리의 덩어리(aria-busy), 0건이면 기록 없음 상태", async () => {

@@ -441,6 +441,60 @@ describe("BrawlerScreen", () => {
     await user.click(retry);
     await waitFor(() => expect(rowNames("상대하기 어려운 브롤러")[0]).toBe("선더 프로그"));
     expect(api.count("/v1/statistics/brawler/enemy/result")).toBe(before + 1);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 그 카드의 제목으로 간다
+    expect(within(hardCard()).getByRole("heading", { name: "상대하기 어려운 브롤러" })).toHaveFocus();
+  });
+
+  it("상대 두 카드는 한 쿼리라도 [다시 시도] 를 누른 카드(쉬운 상대)의 제목으로 포커스가 간다", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    let fail = true;
+    useApi({
+      "/v1/statistics/brawler/result": () => ({ body: resultAll }),
+      "/v1/statistics/brawler/enemy/result": () => (fail ? { status: 500 } : { body: enemyColt, wait: 100 }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
+    });
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    const easyCard = () => screen.getByRole("region", { name: "상대하기 쉬운 브롤러" });
+    expect(await within(easyCard()).findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    fail = false;
+    await user.click(within(easyCard()).getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(within(easyCard()).queryByRole("button", { name: "다시 시도" })).toBeNull());
+    expect(within(easyCard()).getByRole("heading", { name: "상대하기 쉬운 브롤러" })).toHaveFocus();
+  });
+
+  it.each([
+    ["머리 지표", "/v1/statistics/brawler/result", () => screen.getByRole("heading", { level: 1, name: "콜트" })],
+    ["빌드", "/v1/statistics/brawler/item/ownership", () => screen.getByRole("heading", { name: "빌드" })],
+    ["랭킹 카드", "/v1/ranking/brawlers/16000001", () => screen.getByText("콜트 랭킹 TOP 5").closest("summary")!],
+  ] as const)("%s 의 [다시 시도] 가 성공하면 포커스가 그 카드 · 절의 제목으로 간다", async (_name, path, target) => {
+    window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS&trophy=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    let fail = true;
+    const ok: Record<string, JsonBodyType> = {
+      "/v1/statistics/brawler/result": resultAll,
+      "/v1/statistics/brawler/enemy/result": enemyColt,
+      "/v1/statistics/brawler/pair/result": pairColt,
+      "/v1/statistics/brawler/trio/result": trioColt,
+      "/v1/statistics/brawler/item/ownership": ownershipColt,
+      "/v1/ranking/brawlers/16000001": rankingFixture,
+    };
+    useApi(
+      Object.fromEntries(
+        Object.entries(ok).map(([p, body]) => [p, () => (p === path && fail ? { status: 500 } : { body, wait: p === path ? 100 : 0 })]),
+      ),
+    );
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    // 랭킹은 국가를 바꾸면 앞 값 없이 받는다
+    if (path === "/v1/ranking/brawlers/16000001") await pick(user, /국가/, "한국");
+    const retry = (await screen.findAllByRole("button", { name: "다시 시도" }))[0];
+    fail = false;
+    await user.click(retry);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull());
+    expect(target()).toHaveFocus();
+    // 접는 카드의 summary 는 원래 포커스할 수 있어 tabindex 를 달지 않는다(탭 차례에서 빠지지 않게)
+    if (target().tagName === "SUMMARY") expect(target()).not.toHaveAttribute("tabindex");
   });
 
   it("머리 지표 · 빌드 · 랭킹 카드의 [다시 시도] 도 받는 동안 진행 중이고 단추가 그 자리에 남는다(다시 눌러도 요청이 겹치지 않는다)", async () => {

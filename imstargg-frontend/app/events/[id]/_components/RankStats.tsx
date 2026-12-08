@@ -13,7 +13,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RANK_SORT, sortRankRows, toRankRows, type RankSortKey } from "../_lib/rankRows";
 import { RankStatsTable } from "./RankStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
-import { currentData, isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -48,7 +48,8 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
     placeholderData: keepPreviousData,
     enabled: patchDate !== null,
   });
-  const data = currentData(query);
+  const retry = useRetry(query);
+  const data = retry.data;
   const busy = query.isPlaceholderData;
   const rows = useMemo(() => (data ? sortRankRows(toRankRows(data), sort) : []), [data, sort]);
 
@@ -77,13 +78,13 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
 
   let body: ReactNode;
   let meta: StatsMeta | null = null;
-  if (!data && isFailed(query)) {
+  if (!data && retry.failed) {
     body = (
       <StateCard>
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={retry.retrying} onClick={retry.retry}>
               다시 시도
             </Button>
           }
@@ -125,7 +126,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
   return (
     <>
       <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
-      <StatsTitle />
+      <StatsTitle titleRef={retry.focusRef} />
       {body}
     </>
   );

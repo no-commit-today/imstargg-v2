@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:ddf9b1bcf14cb423dcb67cfd66465adb954a6b0c2260e187e9301a57cfd38a7b */
+/* source: design-system/project/components/bundle.css sha256:1897342a7a1cb3e63666271708f15edc2ff72f035c2da185c3de4d909314c753 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -662,14 +662,15 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-roles__cell[aria-checked="true"] .isg-roles__name,
 .isg-roles__cell[aria-checked="true"] .isg-roles__n { color: var(--on-ink); }
 /* 다시 받는 중(aria-busy): 고르지 않은 칸의 승률 · 전투 수를 ink-3 로 둔다(표와 같이 --delay-busy 뒤에 0.15초, 풀리면 바로).
+   전환이 아니라 지연 애니메이션이다: 지연 동안은 그 칸의 기본 색이 그대로라, 받는 중에 고름을 바꿔도 풀린 칸의 글자는
+   바로 고르지 않은 칸의 색이 된다(전환이면 지연 동안 on-ink 가 남아 밝아진 바탕에 묻힌다).
    고른 칸은 on-ink 그대로라 대비가 무너지지 않는다. 움직임 줄이기에서는 지연 뒤 바로 바뀐다 */
-.isg-roles__wr, .isg-roles__n { transition: color 0s; }
+@keyframes isg-roles-busy { to { color: var(--ink-3); } }
 .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) {
-  color: var(--ink-3);
-  transition: color var(--dur-state) ease-out var(--delay-busy);
+  animation: isg-roles-busy var(--dur-state) ease-out var(--delay-busy) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) { transition-duration: 0s; }
+  .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) { animation-duration: 0s; }
 }
 
 /* ── DataTable ── */

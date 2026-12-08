@@ -240,6 +240,8 @@ describe("PlayerBrawlersScreen", () => {
     await waitFor(() => expect(screen.queryByText("통계를 불러오지 못했어요")).toBeNull());
     expect(rowNames()[0]).toBe("불");
     expect(hits).toBe(failedHits + 1);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+    expect(screen.getByRole("heading", { name: "보유 브롤러" })).toHaveFocus();
   });
 
   it("빌드 칸은 정보 창 버튼, 1024 미만 펼친 행에 빌드 · 최고 트로피 · 승-패-무 · 프레스티지", async () => {

@@ -13,7 +13,7 @@ import { useDebouncedValue } from "@/web/useDebouncedValue";
 import { useNow } from "@/web/useNow";
 import { nextRefreshTarget, rotationCards, toEventCard, type EventCardView } from "../_lib/eventCards";
 import type { EventsPageData } from "../_lib/loadEventsPage";
-import { isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 /** 맵 이름 칸: 입력이 이만큼 멈춘 뒤 찾는다. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -71,12 +71,26 @@ function CardGrid({ cards }: { cards: readonly EventCardView[] }) {
   );
 }
 
-/** 묶음(보드: h2 + 개수, 그 아래 카드 격자). */
-function EventSection({ id, title, count, className, children }: { id: string; title: string; count?: number; className?: string; children: ReactNode }) {
+/** 묶음(보드: h2 + 개수, 그 아래 카드 격자). `titleRef` 는 다시 시도가 성공한 뒤 포커스를 받는 제목 자리다. */
+function EventSection({
+  id,
+  title,
+  count,
+  className,
+  titleRef,
+  children,
+}: {
+  id: string;
+  title: string;
+  count?: number;
+  className?: string;
+  titleRef?: (el: HTMLElement | null) => void;
+  children: ReactNode;
+}) {
   return (
     <section className={clsx("flex flex-col gap-12", className)} aria-labelledby={id}>
       <div className="flex items-baseline gap-8">
-        <h2 id={id} className={TITLE}>
+        <h2 id={id} ref={titleRef} className={TITLE}>
           {title}
         </h2>
         {count !== undefined ? <span className={COUNT}>{count}개</span> : null}
@@ -94,7 +108,8 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
 
   let body: ReactNode;
   let count: number | undefined;
-  const failed = isFailed(query);
+  const retry = useRetry(query);
+  const failed = retry.failed;
   if (!settled || (query.isPending && !failed)) {
     body = (
       <div className="isg-card flex flex-col gap-12 p-12" aria-busy="true">
@@ -110,7 +125,7 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
           kind="season-stats-error"
           title="이벤트를 불러오지 못했어요"
           actions={
-            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={retry.retrying} onClick={retry.retry}>
               다시 시도
             </Button>
           }
@@ -138,7 +153,7 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
   }
 
   return (
-    <EventSection id="search-results" title="검색 결과" count={count} className="max-lg:hidden">
+    <EventSection id="search-results" title="검색 결과" count={count} className="max-lg:hidden" titleRef={retry.focusRef}>
       {body}
     </EventSection>
   );

@@ -24,7 +24,7 @@ import {
 } from "../_lib/brawlerRows";
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
-import { currentData, isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
@@ -87,7 +87,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     placeholderData: keepPreviousData,
     enabled: patchDate !== null,
   });
-  const data = currentData(query);
+  const { data, failed, retrying, retry, focusRef } = useRetry(query);
   const busy = query.isPlaceholderData;
 
   // 보이는 데이터의 조건. 앞 표를 두고 받는 동안(placeholder)은 마지막으로 받은 조건이고, 화면 글자(메타 줄 · 펼친 행의 상대)는
@@ -129,13 +129,13 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
         <StateView kind="preparing" />
       </StateCard>
     );
-  } else if (!data && isFailed(query)) {
+  } else if (!data && failed) {
     body = (
       <StateCard>
         <StateView
           kind="season-stats-error"
           actions={
-            <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={retrying} onClick={retry}>
               다시 시도
             </Button>
           }
@@ -184,7 +184,10 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   return (
     <>
       <div className="contents lg:flex lg:flex-col lg:gap-4">
-        <h1 className="isg-sr title-1 lg:not-sr-only">브롤러</h1>
+        {/* 다시 시도가 성공해 단추가 사라지면 포커스가 여기로 온다 */}
+        <h1 ref={focusRef} className="isg-sr title-1 lg:not-sr-only">
+          브롤러
+        </h1>
         {meta ? <MetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
       </div>
       <Filters className="max-lg:-order-1">

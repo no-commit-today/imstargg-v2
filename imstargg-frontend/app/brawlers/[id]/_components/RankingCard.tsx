@@ -21,7 +21,7 @@ import { parseCountry, type Country } from "@/domains/ranking/country";
 import type { BrawlerRanking } from "@/domains/ranking/model";
 import { rankingQueries } from "@/domains/ranking/queries";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
-import { currentData, isFailed } from "@/web/queryFailed";
+import { useRetry } from "@/web/queryFailed";
 
 export type RankingCardProps = {
   brawler: Brawler;
@@ -40,17 +40,18 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
     initialData: country === DEFAULT_COUNTRY ? initial : undefined,
     placeholderData: keepPreviousData,
   });
-  const data = currentData(query);
+  const retry = useRetry(query);
+  const data = retry.data;
   const rows = useMemo(() => (data ? topRankings(data) : undefined), [data]);
 
   let body: ReactNode;
-  if (!rows && isFailed(query)) {
+  if (!rows && retry.failed) {
     body = (
       <StateView
         kind="season-stats-error"
         title="랭킹을 불러오지 못했어요"
         actions={
-          <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
+          <Button variant="secondary" busy={retry.retrying} onClick={retry.retry}>
             다시 시도
           </Button>
         }
@@ -108,7 +109,7 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
   }
 
   return (
-    <FoldCard id="ranking" title={`${brawler.name} 랭킹 TOP 5`} headingLevel={2}>
+    <FoldCard id="ranking" title={`${brawler.name} 랭킹 TOP 5`} headingLevel={2} summaryRef={retry.focusRef}>
       <div className="flex flex-col gap-12">
         <div className="flex items-center justify-between gap-8">
           <FilterBar label="랭킹 거르기">
