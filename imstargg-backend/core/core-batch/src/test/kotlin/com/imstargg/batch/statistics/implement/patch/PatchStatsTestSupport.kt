@@ -136,46 +136,12 @@ class PatchStatsTestSupport(
     private fun resultBattleOf(
         battle: StatsResultBattle,
         saved: CollectionResultBattleEntity,
-    ): StatsResultBattle =
-        StatsResultBattle(
-            id = saved.id!!,
-            battleKey = battle.battleKey,
-            battleAt = battle.battleAt,
-            battleDate = saved.battleDate,
-            eventBrawlStarsId = battle.eventBrawlStarsId,
-            eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
-            eventMap = battle.eventMap,
-            eventMode = battle.eventMode,
-            mode = battle.mode,
-            type = battle.type,
-            playerBrawlStarsTag = battle.playerBrawlStarsTag,
-            trophyChange = battle.trophyChange,
-            teams = battle.teams,
-            result = battle.result,
-            starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
-            duration = battle.duration,
-        )
+    ): StatsResultBattle = battle.copy(header = battle.header.copy(id = saved.id!!, battleDate = saved.battleDate))
 
     private fun rankBattleOf(
         battle: StatsRankBattle,
         saved: CollectionRankBattleEntity,
-    ): StatsRankBattle =
-        StatsRankBattle(
-            id = saved.id!!,
-            battleKey = battle.battleKey,
-            battleAt = battle.battleAt,
-            battleDate = saved.battleDate,
-            eventBrawlStarsId = battle.eventBrawlStarsId,
-            eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
-            eventMap = battle.eventMap,
-            eventMode = battle.eventMode,
-            mode = battle.mode,
-            type = battle.type,
-            playerBrawlStarsTag = battle.playerBrawlStarsTag,
-            trophyChange = battle.trophyChange,
-            teams = battle.teams,
-            battleRank = battle.battleRank,
-        )
+    ): StatsRankBattle = battle.copy(header = battle.header.copy(id = saved.id!!, battleDate = saved.battleDate))
 
     private fun rowsOf(
         battleId: Long,

@@ -3,6 +3,7 @@ package com.imstargg.batch.statistics.implement.patch
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
 import com.imstargg.batch.statistics.implement.StatsBattleAssembler
+import com.imstargg.batch.support.querydsl.forEachKeysetPage
 import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity.Companion.collectionRankBattleEntity
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManagerFactory
@@ -43,28 +44,22 @@ class StatsRankBattleReader(
         consume: (List<StatsRankBattle>) -> Unit,
     ) {
         entityManagerFactory.createEntityManager().use { em ->
-            val queryFactory = JPAQueryFactory(em)
-            var lastId = afterBattleId
-
-            while (true) {
-                em.clear()
-
-                val battles =
+            forEachKeysetPage(
+                entityManager = em,
+                pageSize = pageSize,
+                idPath = collectionRankBattleEntity.id,
+                idOf = { it.id!! },
+                afterId = afterBattleId,
+                idCap = battleIdCap,
+                baseQuery = { queryFactory ->
                     queryFactory
                         .selectFrom(collectionRankBattleEntity)
                         .where(
                             collectionRankBattleEntity.battleDate.goe(dateRange.startDate),
                             dateRange.endDate?.let { collectionRankBattleEntity.battleDate.loe(it) },
-                            collectionRankBattleEntity.id.gt(lastId),
-                            collectionRankBattleEntity.id.loe(battleIdCap),
-                        ).orderBy(collectionRankBattleEntity.id.asc())
-                        .limit(pageSize)
-                        .fetch()
-
-                if (battles.isEmpty()) break
-                lastId = battles.last().id!!
-                consume(assembler.assembleRank(battles))
-            }
+                        )
+                },
+            ) { battles -> consume(assembler.assembleRank(battles)) }
         }
     }
 }

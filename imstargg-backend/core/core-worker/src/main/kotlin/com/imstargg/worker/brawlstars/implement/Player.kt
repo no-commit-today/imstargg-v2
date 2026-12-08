@@ -40,34 +40,7 @@ class Player(
     val buffies: List<PlayerBrawlerBuffyEntity> get() = _buffies
 
     fun update(response: PlayerResponse) {
-        entity.update(
-            name = response.name,
-            nameColor = response.nameColor,
-            iconBrawlStarsId = response.icon.id,
-            trophies = response.trophies,
-            highestTrophies = response.highestTrophies,
-            expLevel = response.expLevel,
-            expPoints = response.expPoints,
-            qualifiedFromChampionshipChallenge = response.isQualifiedFromChampionshipChallenge,
-            victories3vs3 = response.victories3vs3,
-            victoriesSolo = response.victoriesSolo,
-            victoriesDuo = response.victoriesDuo,
-            bestRoboRumbleTime = response.bestRoboRumbleTime,
-            bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
-            totalPrestigeLevel = response.totalPrestigeLevel,
-            club = response.club.toEntityClub(),
-            fame = response.fame,
-            fameTierName = response.fameTierName ?: "",
-            rankedSeasonId = response.rankedSeasonId,
-            rankedRank = PlayerRankedRankEmbeddable(response.rankedRank, response.rankedRankName ?: ""),
-            rankedElo = response.rankedElo,
-            highestSeasonRankedRank =
-                PlayerRankedRankEmbeddable(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
-            highestSeasonRankedElo = response.highestSeasonRankedElo,
-            highestAllTimeRankedRank =
-                PlayerRankedRankEmbeddable(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
-            highestAllTimeRankedElo = response.highestAllTimeRankedElo,
-        )
+        entity.updateProfile(response)
 
         val existingBrawlers = _brawlers.associateBy { it.brawlerBrawlStarsId }
         val gearIdsByBrawlerId = _gears.groupBy({ it.playerBrawler.id!! }, { it.gearBrawlStarsId })
@@ -165,40 +138,61 @@ class Player(
     }
 
     companion object {
+        // 프로필 값은 updateProfile 한 곳에서만 옮긴다 — 생성자의 필수 인자는 곧 덮어쓸 자리 값이다
         fun create(response: PlayerResponse): Player =
             Player(
                 entity =
                     PlayerEntity(
                         brawlStarsTag = response.tag,
-                        name = response.name,
-                        nameColor = response.nameColor,
-                        iconBrawlStarsId = response.icon.id,
-                        trophies = response.trophies,
-                        highestTrophies = response.highestTrophies,
-                        expLevel = response.expLevel,
-                        expPoints = response.expPoints,
-                        qualifiedFromChampionshipChallenge = response.isQualifiedFromChampionshipChallenge,
-                        victories3vs3 = response.victories3vs3,
-                        victoriesSolo = response.victoriesSolo,
-                        victoriesDuo = response.victoriesDuo,
-                        bestRoboRumbleTime = response.bestRoboRumbleTime,
-                        bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
-                        totalPrestigeLevel = response.totalPrestigeLevel,
-                        club = response.club.toEntityClub(),
-                        fame = response.fame,
-                        fameTierName = response.fameTierName ?: "",
-                        rankedSeasonId = response.rankedSeasonId,
-                        rankedRank = PlayerRankedRankEmbeddable(response.rankedRank, response.rankedRankName ?: ""),
-                        rankedElo = response.rankedElo,
-                        highestSeasonRankedRank =
-                            PlayerRankedRankEmbeddable(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
-                        highestSeasonRankedElo = response.highestSeasonRankedElo,
-                        highestAllTimeRankedRank =
-                            PlayerRankedRankEmbeddable(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
-                        highestAllTimeRankedElo = response.highestAllTimeRankedElo,
-                    ),
+                        name = "",
+                        nameColor = null,
+                        iconBrawlStarsId = 0,
+                        trophies = 0,
+                        highestTrophies = 0,
+                        expLevel = 0,
+                        expPoints = 0,
+                        qualifiedFromChampionshipChallenge = false,
+                        victories3vs3 = 0,
+                        victoriesSolo = 0,
+                        victoriesDuo = 0,
+                        bestRoboRumbleTime = 0,
+                        bestTimeAsBigBrawler = 0,
+                        totalPrestigeLevel = 0,
+                        club = null,
+                    ).apply { updateProfile(response) },
             )
     }
+}
+
+private fun PlayerEntity.updateProfile(response: PlayerResponse) {
+    update(
+        name = response.name,
+        nameColor = response.nameColor,
+        iconBrawlStarsId = response.icon.id,
+        trophies = response.trophies,
+        highestTrophies = response.highestTrophies,
+        expLevel = response.expLevel,
+        expPoints = response.expPoints,
+        qualifiedFromChampionshipChallenge = response.isQualifiedFromChampionshipChallenge,
+        victories3vs3 = response.victories3vs3,
+        victoriesSolo = response.victoriesSolo,
+        victoriesDuo = response.victoriesDuo,
+        bestRoboRumbleTime = response.bestRoboRumbleTime,
+        bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
+        totalPrestigeLevel = response.totalPrestigeLevel,
+        club = response.club.toEntityClub(),
+        fame = response.fame,
+        fameTierName = response.fameTierName ?: "",
+        rankedSeasonId = response.rankedSeasonId,
+        rankedRank = PlayerRankedRankEmbeddable(response.rankedRank, response.rankedRankName ?: ""),
+        rankedElo = response.rankedElo,
+        highestSeasonRankedRank =
+            PlayerRankedRankEmbeddable(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
+        highestSeasonRankedElo = response.highestSeasonRankedElo,
+        highestAllTimeRankedRank =
+            PlayerRankedRankEmbeddable(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
+        highestAllTimeRankedElo = response.highestAllTimeRankedElo,
+    )
 }
 
 // 클럽이 없는 플레이어는 API 가 "club": {} 로 내려준다 — tag·name 이 없는 club 객체는 클럽 없음으로 다룬다

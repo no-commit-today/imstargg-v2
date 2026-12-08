@@ -3,6 +3,7 @@ package com.imstargg.batch.statistics.implement.patch
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
 import com.imstargg.batch.statistics.implement.StatsBattleAssembler
+import com.imstargg.batch.support.querydsl.forEachKeysetPage
 import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity.Companion.collectionResultBattleEntity
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManagerFactory
@@ -43,28 +44,22 @@ class StatsResultBattleReader(
         consume: (List<StatsResultBattle>) -> Unit,
     ) {
         entityManagerFactory.createEntityManager().use { em ->
-            val queryFactory = JPAQueryFactory(em)
-            var lastId = afterBattleId
-
-            while (true) {
-                em.clear()
-
-                val battles =
+            forEachKeysetPage(
+                entityManager = em,
+                pageSize = pageSize,
+                idPath = collectionResultBattleEntity.id,
+                idOf = { it.id!! },
+                afterId = afterBattleId,
+                idCap = battleIdCap,
+                baseQuery = { queryFactory ->
                     queryFactory
                         .selectFrom(collectionResultBattleEntity)
                         .where(
                             collectionResultBattleEntity.battleDate.goe(dateRange.startDate),
                             dateRange.endDate?.let { collectionResultBattleEntity.battleDate.loe(it) },
-                            collectionResultBattleEntity.id.gt(lastId),
-                            collectionResultBattleEntity.id.loe(battleIdCap),
-                        ).orderBy(collectionResultBattleEntity.id.asc())
-                        .limit(pageSize)
-                        .fetch()
-
-                if (battles.isEmpty()) break
-                lastId = battles.last().id!!
-                consume(assembler.assembleResult(battles))
-            }
+                        )
+                },
+            ) { battles -> consume(assembler.assembleResult(battles)) }
         }
     }
 }

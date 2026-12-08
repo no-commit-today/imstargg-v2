@@ -1,6 +1,7 @@
 package com.imstargg.batch.statistics.implement
 
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.batch.statistics.domain.StatsBattleHeader
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayer
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayerBannedBrawler
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayerBrawler
@@ -268,18 +269,21 @@ class StatsBattleAssemblerTest(
         val team3 = listOf(expectedPlayer("#CCC1", 5), expectedPlayer("#CCC2", 6))
         val battle =
             StatsResultBattle(
-                id = 1L,
-                battleKey = "k1",
-                battleAt = noonOf(date),
-                battleDate = date,
-                eventBrawlStarsId = 1L,
-                eventModeBrawlStarsId = 0L,
-                eventMap = "test-map",
-                eventMode = "gemGrab",
-                mode = "gemGrab",
-                type = BattleType.RANKED.code,
-                playerBrawlStarsTag = "#BBB2",
-                trophyChange = 0,
+                header =
+                    StatsBattleHeader(
+                        id = 1L,
+                        battleKey = "k1",
+                        battleAt = noonOf(date),
+                        battleDate = date,
+                        eventBrawlStarsId = 1L,
+                        eventModeBrawlStarsId = 0L,
+                        eventMap = "test-map",
+                        eventMode = "gemGrab",
+                        mode = "gemGrab",
+                        type = BattleType.RANKED.code,
+                        playerBrawlStarsTag = "#BBB2",
+                        trophyChange = 0,
+                    ),
                 teams = listOf(team1, team2, team3),
                 result = BattleResult.VICTORY.code,
                 starPlayerBrawlStarsTag = null,

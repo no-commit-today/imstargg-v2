@@ -1,5 +1,6 @@
 package com.imstargg.batch.statistics.implement
 
+import com.imstargg.batch.statistics.domain.StatsBattleHeader
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayer
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayerBannedBrawler
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayerBrawler
@@ -29,18 +30,7 @@ class StatsBattleAssembler(
         return battles.map { battle ->
             val id = battle.id!!
             StatsResultBattle(
-                id = id,
-                battleKey = battle.battleKey,
-                battleAt = battle.battleAt,
-                battleDate = battle.battleDate,
-                eventBrawlStarsId = battle.eventBrawlStarsId,
-                eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
-                eventMap = battle.eventMap,
-                eventMode = battle.eventMode,
-                mode = battle.mode,
-                type = battle.type,
-                playerBrawlStarsTag = battle.playerBrawlStarsTag,
-                trophyChange = battle.trophyChange,
+                header = headerOf(id, battle),
                 teams = teamsOf(table, id, battle.teams, rowTeamsById),
                 result = battle.result,
                 starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
@@ -55,23 +45,31 @@ class StatsBattleAssembler(
         return battles.map { battle ->
             val id = battle.id!!
             StatsRankBattle(
-                id = id,
-                battleKey = battle.battleKey,
-                battleAt = battle.battleAt,
-                battleDate = battle.battleDate,
-                eventBrawlStarsId = battle.eventBrawlStarsId,
-                eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
-                eventMap = battle.eventMap,
-                eventMode = battle.eventMode,
-                mode = battle.mode,
-                type = battle.type,
-                playerBrawlStarsTag = battle.playerBrawlStarsTag,
-                trophyChange = battle.trophyChange,
+                header = headerOf(id, battle),
                 teams = teamsOf(table, id, battle.teams, rowTeamsById),
                 battleRank = battle.battleRank,
             )
         }
     }
+
+    private fun headerOf(
+        id: Long,
+        battle: BaseCollectionBattleEntity,
+    ): StatsBattleHeader =
+        StatsBattleHeader(
+            id = id,
+            battleKey = battle.battleKey,
+            battleAt = battle.battleAt,
+            battleDate = battle.battleDate,
+            eventBrawlStarsId = battle.eventBrawlStarsId,
+            eventModeBrawlStarsId = battle.eventModeBrawlStarsId,
+            eventMap = battle.eventMap,
+            eventMode = battle.eventMode,
+            mode = battle.mode,
+            type = battle.type,
+            playerBrawlStarsTag = battle.playerBrawlStarsTag,
+            trophyChange = battle.trophyChange,
+        )
 
     private fun teamsOf(
         table: CollectionBattleTeamPlayerTable,
