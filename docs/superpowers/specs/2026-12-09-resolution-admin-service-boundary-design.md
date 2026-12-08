@@ -12,11 +12,13 @@
 ## 설계 (2026-12-09 조정자 결정)
 
 1. **요청**: Service 는 요청 타입을 받지 않는다. 컨트롤러가 요청을 풀어 값(원시 값, enum, 이름 맵)으로 넘긴다. 인자가 셋 이상이면 이름 붙은 인자로 부른다.
-2. **응답**: Service 는 응답 타입을 돌려주지 않는다. 엔티티나 엔티티 목록을 돌려주고, 여러 조각을 합친 응답이면 같은 `application` 패키지에 응답 이름에서 `Response` 를 뗀 데이터 클래스를 둔다(`BrawlerDetail`, `DashboardSummary`, `UnregisteredImages`, `BrawlStarsPatchList` 따위). 용어 사전이 결과를 전투 결과에 예약했으므로 `Result` 는 쓰지 않는다. 컨트롤러가 응답 타입의 팩토리(`of`, `from`)나 생성자로 응답을 만든다.
+2. **응답**: Service 는 응답 타입을 돌려주지 않는다. 엔티티나 엔티티 목록을 돌려주고, 여러 조각을 합친 응답이면 `domain` 에 응답 이름에서 `Response` 를 뗀 데이터 클래스를 둔다(`BrawlerDetail`, `DashboardSummary`, `UnregisteredImages` 따위). `application` 에는 Service 만 둔다(§3). `domain` 은 db-core 를 import 하지 못하므로 엔티티를 담아야 하는 조합은 데이터 클래스로 만들지 않고, Service 가 엔티티(또는 엔티티의 쌍)를 직접 돌려주거나 메서드를 나눠 부르게 한다. 용어 사전이 결과를 전투 결과에 예약했으므로 `Result` 는 쓰지 않는다. 컨트롤러가 응답 타입의 팩토리(`of`)나 생성자로 응답을 만든다.
 3. **지연 로딩**: open-in-view 가 꺼져 있어, 지연 연관을 읽는 변환은 Service 의 트랜잭션 안에서 끝나야 한다. 이런 경우에는 엔티티가 아니라 값만 담은 데이터 클래스를 돌려준다. 이미지 주소나 이름 맵처럼 저장소 조회와 설정이 필요한 값도 Service 안에서 만들어 값으로 돌려준다.
 4. **그대로 두는 것**: 검증과 예외(`ResponseStatusException`, `require`)는 Service 에 지금 그대로 둔다.
 
-새 데이터 클래스: `Brawler`, `BrawlerDetail`(중첩 `Buffy`, `StarPower`, `Gadget`, `HyperCharge`), `BrawlerInfoSummary`, `Gear`, `BattleEvent`, `BattleEventMode`, `Image`, `UnregisteredImages`, `DashboardSummary`, `BrawlStarsPatchList`, `BrawlStarsApiSpecDetail`, `BrawlStarsNewsArticleDetail`. 서로 닮은 중첩 클래스(`StarPower`, `Gadget`, `HyperCharge`)는 합치지 않는다. 엔티티만 돌려줘도 되는 곳(점검, 패치 등록, API 명세 목록, 소식 목록)은 새 클래스를 만들지 않는다.
+`domain` 에 둔 데이터 클래스: `Brawler`, `BrawlerDetail`(중첩 `Buffy`, `StarPower`, `Gadget`, `HyperCharge`), `BrawlerInfoSummary`, `Gear`, `BattleEvent`, `BattleEventMode`, `Image`, `UnregisteredImages`(요청의 `type` 은 담지 않고 컨트롤러가 응답에 채운다), `DashboardSummary`, `BrawlStarsPatchRegistrationWindow`(오늘과 가장 이른 등록일). 서로 닮은 중첩 클래스(`StarPower`, `Gadget`, `HyperCharge`)는 합치지 않는다.
+
+엔티티를 그대로 돌려주는 곳: 점검 목록·등록, 패치 목록과 등록, API 명세 목록, API 명세 상세와 소식 상세(엔티티와 이전 판의 쌍). 소식 목록은 엔티티가 아니라 기존 `domain` 의 `AdminBrawlStarsNewsArticleSummary` 목록을 돌려준다.
 
 ## 고려한 길
 
@@ -28,5 +30,5 @@
 
 ## 짓는 이에게 남기는 것
 
-- 테스트: 기존 컨트롤러 테스트(실제 컨텍스트)와 Service 테스트가 안전망이다. Service 테스트는 새 시그니처로 맞추고 단언은 그대로 둔다.
+- 테스트: Service 테스트는 새 시그니처로 맞추고 단언은 그대로 둔다. 컨트롤러 변환은 HTTP 테스트(MockMvc)가 있는 곳만 안전망이 있다. 패치, 모드, 이미지, 소식, API 명세, 브롤러 정보, 브롤러 상세, 점검 등록이 그렇다. 브롤러 목록, 기어, 대시보드, 이벤트 목록·등록, 브롤러 하위 항목 등록의 컨트롤러 변환에는 HTTP 테스트가 없고 Service 테스트와 컴파일이 지킨다.
 - 소스 규칙 수는 `architecture-test/README.md` 의 표에도 적는다(41 → 12).

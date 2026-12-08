@@ -30,4 +30,6 @@
 
 - `CollectionBattlePlayerTagReaderTest`: 문서만, 행만, 섞인 묶음, 랭크, 문서도 행도 없는 전투.
 - `CollectionPlayerSyncJobItemWriterTest`: 기존 사례를 새 생성자에 맞췄고, 섞인 묶음에서 태그 읽기가 한 번 불리는 것을 본다.
-- 아키텍처 테스트: `PINNED_CROSS_DOMAIN` 이 20 에서 15 로 줄었다. `PINNED_SOURCE_RULES` 는 47 그대로다.
+- `CollectionBattlePlayerTagReaderTest` 는 팀원 행 조회가 묶음당 한 번인지(날짜가 둘이어도), 문서만 있는 묶음은 조회하지 않는지, 문서도 행도 없는 전투가 그 전투의 번호와 테이블 이름으로 실패하는지, 문서와 행이 함께 있으면 문서의 태그만 읽는지도 고정한다.
+- 아키텍처 테스트: 이 항목에서 줄어든 것은 `PINNED_CROSS_DOMAIN` 20 → 15 뿐이다. `PINNED_SOURCE_RULES` 는 이 항목이 건드리지 않았고 해소 3번 뒤 12 다.
+- 조립기가 하던 팀·팀원 순서 점검 둘은 가져오지 않았다. 태그를 모으는 일은 순서에 기대지 않기 때문이다.
