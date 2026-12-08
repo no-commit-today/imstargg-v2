@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getEventModes, createEventMode, uploadEventModeImage, failureMessage } from "@/lib/api";
+import { getEventModes, registerEventMode, uploadEventModeImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
 import { COLLECTION_EVENT_MODE_TYPE_LABELS } from "@/lib/types";
@@ -55,7 +55,7 @@ export default function EventModeListPage() {
     setImageFile(null);
   };
 
-  const handleCreate = async () => {
+  const handleRegister = async () => {
     const id = Number(form.brawlStarsId);
     if (!id || !form.brawlStarsName) {
       toast.error("ID와 이름(brawlStarsName)을 입력해주세요.");
@@ -63,10 +63,10 @@ export default function EventModeListPage() {
     }
     setSubmitting(true);
     try {
-      await createEventMode({
+      await registerEventMode({
         brawlStarsId: id,
         brawlStarsName: form.brawlStarsName,
-        names: { KOREAN: form.ko, ENGLISH: form.en },
+        messages: { KOREAN: form.ko, ENGLISH: form.en },
       });
     } catch (e) {
       toast.error(failureMessage(e, "등록에 실패했습니다."));
@@ -131,7 +131,7 @@ export default function EventModeListPage() {
                 <Label>아이콘 (선택)</Label>
                 <PendingImageInput file={imageFile} onChange={setImageFile} />
               </div>
-              <Button onClick={handleCreate} className="w-full" disabled={submitting}>
+              <Button onClick={handleRegister} className="w-full" disabled={submitting}>
                 {submitting ? "등록 중..." : "등록"}
               </Button>
             </div>

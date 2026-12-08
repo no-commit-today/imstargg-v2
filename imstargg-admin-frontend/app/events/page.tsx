@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getEvents, getEventModes, createEvent, failureMessage } from "@/lib/api";
+import { getEvents, getEventModes, registerEvent, failureMessage } from "@/lib/api";
 import { useLoad } from "@/hooks/use-load";
 import { LoadFailed } from "@/components/load-failed";
 import Link from "next/link";
@@ -37,10 +37,10 @@ export default function EventListPage() {
   const { data: events, failed, reload: loadEvents } = useLoad(getEvents);
   const { data: eventModes } = useLoad(getEventModes);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ brawlStarsId: "", modeId: "", mapName: "", ko: "", en: "" });
+  const [form, setForm] = useState({ brawlStarsId: "", modeBrawlStarsId: "", mapName: "", ko: "", en: "" });
   const [submitting, setSubmitting] = useState(false);
 
-  const handleCreate = async () => {
+  const handleRegister = async () => {
     const id = Number(form.brawlStarsId);
     if (!id) {
       toast.error("BrawlStars ID를 입력해주세요.");
@@ -48,9 +48,9 @@ export default function EventListPage() {
     }
     setSubmitting(true);
     try {
-      await createEvent({
+      await registerEvent({
         brawlStarsId: id,
-        modeId: form.modeId ? Number(form.modeId) : undefined,
+        modeBrawlStarsId: form.modeBrawlStarsId ? Number(form.modeBrawlStarsId) : undefined,
         mapName: form.mapName || undefined,
         mapNames: { KOREAN: form.ko, ENGLISH: form.en },
       });
@@ -62,7 +62,7 @@ export default function EventListPage() {
     toast.success("이벤트가 등록되었습니다.");
     setSubmitting(false);
     setOpen(false);
-    setForm({ brawlStarsId: "", modeId: "", mapName: "", ko: "", en: "" });
+    setForm({ brawlStarsId: "", modeBrawlStarsId: "", mapName: "", ko: "", en: "" });
     loadEvents();
   };
 
@@ -87,7 +87,7 @@ export default function EventListPage() {
               </div>
               <div>
                 <Label>모드 (선택)</Label>
-                <Select value={form.modeId} onValueChange={(v) => setForm({ ...form, modeId: v ?? "" })}>
+                <Select value={form.modeBrawlStarsId} onValueChange={(v) => setForm({ ...form, modeBrawlStarsId: v ?? "" })}>
                   <SelectTrigger><SelectValue placeholder="모드 선택" /></SelectTrigger>
                   <SelectContent>
                     {(eventModes ?? []).map((m) => (
@@ -115,7 +115,7 @@ export default function EventListPage() {
                   <Input value={form.en} onChange={(e) => setForm({ ...form, en: e.target.value })} />
                 </div>
               </div>
-              <Button onClick={handleCreate} className="w-full" disabled={submitting}>
+              <Button onClick={handleRegister} className="w-full" disabled={submitting}>
                 {submitting ? "등록 중..." : "등록"}
               </Button>
             </div>

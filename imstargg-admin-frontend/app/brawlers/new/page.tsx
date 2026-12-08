@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/select";
 import {
   getGears,
-  createBrawler,
+  registerBrawler,
   uploadBrawlerImage,
-  createGadget,
+  registerGadget,
   uploadGadgetImage,
-  createStarPower,
+  registerStarPower,
   uploadStarPowerImage,
-  createHyperCharge,
+  registerHyperCharge,
   uploadHyperChargeImage,
   failureMessage,
 } from "@/lib/api";
@@ -116,7 +116,7 @@ function PendingSubItemsCard({
   );
 }
 
-export default function BrawlerCreatePage() {
+export default function BrawlerRegisterPage() {
   const router = useRouter();
   const { data: gears, failed: gearsFailed, reload: loadGears } = useLoad(getGears);
   const [form, setForm] = useState<{
@@ -140,12 +140,12 @@ export default function BrawlerCreatePage() {
   };
 
   const subItemGroups = [
-    { label: "가젯", items: gadgets, create: createGadget, upload: uploadGadgetImage },
-    { label: "스타파워", items: starPowers, create: createStarPower, upload: uploadStarPowerImage },
-    { label: "하이퍼차지", items: hyperCharges, create: createHyperCharge, upload: uploadHyperChargeImage },
+    { label: "가젯", items: gadgets, register: registerGadget, upload: uploadGadgetImage },
+    { label: "스타파워", items: starPowers, register: registerStarPower, upload: uploadStarPowerImage },
+    { label: "하이퍼차지", items: hyperCharges, register: registerHyperCharge, upload: uploadHyperChargeImage },
   ];
 
-  const handleCreate = async () => {
+  const handleRegister = async () => {
     const id = Number(form.brawlStarsId);
     if (!id || !form.rarity || !form.role) {
       toast.error("ID, rarity, role을 입력해주세요.");
@@ -157,11 +157,11 @@ export default function BrawlerCreatePage() {
     }
     setSubmitting(true);
     try {
-      await createBrawler({
+      await registerBrawler({
         brawlStarsId: id,
         rarity: form.rarity,
         role: form.role,
-        names: { KOREAN: form.ko, ENGLISH: form.en },
+        messages: { KOREAN: form.ko, ENGLISH: form.en },
         gearBrawlStarsIds: selectedGearIds,
       });
     } catch (e) {
@@ -181,7 +181,7 @@ export default function BrawlerCreatePage() {
       for (const item of group.items) {
         const itemId = Number(item.brawlStarsId);
         try {
-          await group.create(id, itemId, { KOREAN: item.ko, ENGLISH: item.en });
+          await group.register(id, itemId, { KOREAN: item.ko, ENGLISH: item.en });
         } catch {
           failed.push(`${group.label} ${itemId} 등록`);
           continue;
@@ -291,7 +291,7 @@ export default function BrawlerCreatePage() {
         </Card>
 
         <div className="flex gap-2">
-          <Button onClick={handleCreate} disabled={submitting}>
+          <Button onClick={handleRegister} disabled={submitting}>
             {submitting ? "등록 중..." : "등록"}
           </Button>
           <Button variant="outline" onClick={() => router.push("/brawlers")}>취소</Button>

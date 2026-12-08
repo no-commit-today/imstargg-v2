@@ -69,11 +69,11 @@ export const getBrawlers = () => request<BrawlerListItem[]>("/brawlers");
 export const getBrawlerDetail = (brawlStarsId: number) =>
   request<BrawlerDetail>(`/brawlers/${brawlStarsId}`);
 
-export const createBrawler = (data: {
+export const registerBrawler = (data: {
   brawlStarsId: number;
   rarity: BrawlerRarity;
   role: BrawlerRole;
-  names: Record<Language, string>;
+  messages: Record<Language, string>;
   gearBrawlStarsIds: number[];
 }) => request<void>("/brawlers", { method: "POST", body: JSON.stringify(data) });
 
@@ -89,7 +89,7 @@ export const uploadBrawlerImage = (brawlStarsId: number, file: File) => {
   return request<void>(`/brawlers/${brawlStarsId}/image`, { method: "PUT", body: formData });
 };
 
-export const createBrawlerBuffy = (brawlStarsId: number, type: BuffyType) =>
+export const registerBrawlerBuffy = (brawlStarsId: number, type: BuffyType) =>
   request<void>(`/brawlers/${brawlStarsId}/buffies`, {
     method: "POST",
     body: JSON.stringify({ type }),
@@ -113,14 +113,14 @@ export const updateBrawlerGears = (brawlStarsId: number, gearBrawlStarsIds: numb
     body: JSON.stringify({ gearBrawlStarsIds }),
   });
 
-export const createStarPower = (
+export const registerStarPower = (
   brawlerBrawlStarsId: number,
   brawlStarsId: number,
-  names: Record<Language, string>,
+  messages: Record<Language, string>,
 ) =>
   request<void>(`/brawlers/${brawlerBrawlStarsId}/star-powers`, {
     method: "POST",
-    body: JSON.stringify({ brawlStarsId, names }),
+    body: JSON.stringify({ brawlStarsId, messages }),
   });
 
 export const updateStarPowerMessages = (
@@ -146,14 +146,14 @@ export const uploadStarPowerImage = (
   );
 };
 
-export const createGadget = (
+export const registerGadget = (
   brawlerBrawlStarsId: number,
   brawlStarsId: number,
-  names: Record<Language, string>,
+  messages: Record<Language, string>,
 ) =>
   request<void>(`/brawlers/${brawlerBrawlStarsId}/gadgets`, {
     method: "POST",
-    body: JSON.stringify({ brawlStarsId, names }),
+    body: JSON.stringify({ brawlStarsId, messages }),
   });
 
 export const updateGadgetMessages = (
@@ -179,14 +179,14 @@ export const uploadGadgetImage = (
   );
 };
 
-export const createHyperCharge = (
+export const registerHyperCharge = (
   brawlerBrawlStarsId: number,
   brawlStarsId: number,
-  names: Record<Language, string>,
+  messages: Record<Language, string>,
 ) =>
   request<void>(`/brawlers/${brawlerBrawlStarsId}/hyper-charges`, {
     method: "POST",
-    body: JSON.stringify({ brawlStarsId, names }),
+    body: JSON.stringify({ brawlStarsId, messages }),
   });
 
 export const updateHyperChargeMessages = (
@@ -215,10 +215,10 @@ export const uploadHyperChargeImage = (
 // Gear
 export const getGears = () => request<Gear[]>("/gears");
 
-export const createGear = (data: {
+export const registerGear = (data: {
   brawlStarsId: number;
   rarity: GearRarity;
-  names: Record<Language, string>;
+  messages: Record<Language, string>;
 }) => request<void>("/gears", { method: "POST", body: JSON.stringify(data) });
 
 export const updateGearMessages = (brawlStarsId: number, messages: Record<Language, string>) =>
@@ -236,9 +236,9 @@ export const uploadGearImage = (brawlStarsId: number, file: File) => {
 // Event
 export const getEvents = () => request<BattleEvent[]>("/events");
 
-export const createEvent = (data: {
+export const registerEvent = (data: {
   brawlStarsId: number;
-  modeId?: number;
+  modeBrawlStarsId?: number;
   mapName?: string;
   mapNames: Record<Language, string>;
 }) => request<void>("/events", { method: "POST", body: JSON.stringify(data) });
@@ -252,10 +252,10 @@ export const updateEventMessages = (brawlStarsId: number, messages: Record<Langu
 // Event Mode
 export const getEventModes = () => request<BattleEventMode[]>("/event-modes");
 
-export const createEventMode = (data: {
+export const registerEventMode = (data: {
   brawlStarsId: number;
   brawlStarsName: string;
-  names: Record<Language, string>;
+  messages: Record<Language, string>;
 }) => request<void>("/event-modes", { method: "POST", body: JSON.stringify(data) });
 
 export const updateEventModeMessages = (brawlStarsId: number, messages: Record<Language, string>) =>

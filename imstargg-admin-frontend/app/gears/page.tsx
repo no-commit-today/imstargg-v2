@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getGears, createGear, uploadGearImage, failureMessage } from "@/lib/api";
+import { getGears, registerGear, uploadGearImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
 import { GEAR_RARITIES, type GearRarity } from "@/lib/types";
@@ -52,7 +52,7 @@ export default function GearListPage() {
     setImageFile(null);
   };
 
-  const handleCreate = async () => {
+  const handleRegister = async () => {
     const id = Number(form.brawlStarsId);
     if (!id || !form.rarity) {
       toast.error("ID와 rarity를 입력해주세요.");
@@ -60,10 +60,10 @@ export default function GearListPage() {
     }
     setSubmitting(true);
     try {
-      await createGear({
+      await registerGear({
         brawlStarsId: id,
         rarity: form.rarity,
-        names: { KOREAN: form.ko, ENGLISH: form.en },
+        messages: { KOREAN: form.ko, ENGLISH: form.en },
       });
     } catch (e) {
       toast.error(failureMessage(e, "등록에 실패했습니다."));
@@ -130,7 +130,7 @@ export default function GearListPage() {
                 <Label>이미지 (선택)</Label>
                 <PendingImageInput file={imageFile} onChange={setImageFile} />
               </div>
-              <Button onClick={handleCreate} className="w-full" disabled={submitting}>
+              <Button onClick={handleRegister} className="w-full" disabled={submitting}>
                 {submitting ? "등록 중..." : "등록"}
               </Button>
             </div>

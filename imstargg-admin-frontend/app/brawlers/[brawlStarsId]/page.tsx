@@ -19,17 +19,17 @@ import {
   getGears,
   updateBrawlerMessages,
   uploadBrawlerImage,
-  createBrawlerBuffy,
+  registerBrawlerBuffy,
   uploadBrawlerBuffyImage,
   deleteBrawlerBuffy,
   updateBrawlerGears,
-  createStarPower,
+  registerStarPower,
   updateStarPowerMessages,
   uploadStarPowerImage,
-  createGadget,
+  registerGadget,
   updateGadgetMessages,
   uploadGadgetImage,
-  createHyperCharge,
+  registerHyperCharge,
   updateHyperChargeMessages,
   uploadHyperChargeImage,
   failureMessage,
@@ -109,7 +109,7 @@ function SubItemSection({
 }: {
   title: string;
   items: (StarPower | Gadget | HyperCharge)[];
-  onAdd: (brawlStarsId: number, names: Record<Language, string>) => Promise<void>;
+  onAdd: (brawlStarsId: number, messages: Record<Language, string>) => Promise<void>;
   onSaveMessages: (itemBrawlStarsId: number, messages: Record<Language, string>) => Promise<void>;
   onUploadImage: (itemBrawlStarsId: number, file: File) => Promise<void>;
   onReload: () => void;
@@ -204,7 +204,7 @@ function SubItemSection({
           <SubItemRow
             key={item.brawlStarsId}
             item={item}
-            onSaveMessages={(msgs) => onSaveMessages(item.brawlStarsId, msgs)}
+            onSaveMessages={(messages) => onSaveMessages(item.brawlStarsId, messages)}
             onUploadImage={(file) => onUploadImage(item.brawlStarsId, file)}
             onReload={onReload}
           />
@@ -348,9 +348,9 @@ export default function BrawlerDetailPage() {
   if (failed && !detail) return <LoadFailed onRetry={loadDetail} />;
   if (!detail) return <p>로딩 중...</p>;
 
-  const handleCreateBuffy = async (type: BuffyType) => {
+  const handleRegisterBuffy = async (type: BuffyType) => {
     try {
-      await createBrawlerBuffy(brawlStarsId, type);
+      await registerBrawlerBuffy(brawlStarsId, type);
     } catch (e) {
       toast.error(failureMessage(e, "등록에 실패했습니다."));
       return;
@@ -400,10 +400,10 @@ export default function BrawlerDetailPage() {
         <SubItemSection
           title="가젯"
           items={detail.gadgets}
-          onAdd={async (id, names) => {
-            await createGadget(brawlStarsId, id, names);
+          onAdd={async (id, messages) => {
+            await registerGadget(brawlStarsId, id, messages);
           }}
-          onSaveMessages={(itemId, msgs) => updateGadgetMessages(brawlStarsId, itemId, msgs)}
+          onSaveMessages={(itemId, messages) => updateGadgetMessages(brawlStarsId, itemId, messages)}
           onUploadImage={(itemId, file) => uploadGadgetImage(brawlStarsId, itemId, file)}
           onReload={loadDetail}
         />
@@ -411,10 +411,10 @@ export default function BrawlerDetailPage() {
         <SubItemSection
           title="스타파워"
           items={detail.starPowers}
-          onAdd={async (id, names) => {
-            await createStarPower(brawlStarsId, id, names);
+          onAdd={async (id, messages) => {
+            await registerStarPower(brawlStarsId, id, messages);
           }}
-          onSaveMessages={(itemId, msgs) => updateStarPowerMessages(brawlStarsId, itemId, msgs)}
+          onSaveMessages={(itemId, messages) => updateStarPowerMessages(brawlStarsId, itemId, messages)}
           onUploadImage={(itemId, file) => uploadStarPowerImage(brawlStarsId, itemId, file)}
           onReload={loadDetail}
         />
@@ -422,10 +422,10 @@ export default function BrawlerDetailPage() {
         <SubItemSection
           title="하이퍼차지"
           items={detail.hyperCharges}
-          onAdd={async (id, names) => {
-            await createHyperCharge(brawlStarsId, id, names);
+          onAdd={async (id, messages) => {
+            await registerHyperCharge(brawlStarsId, id, messages);
           }}
-          onSaveMessages={(itemId, msgs) => updateHyperChargeMessages(brawlStarsId, itemId, msgs)}
+          onSaveMessages={(itemId, messages) => updateHyperChargeMessages(brawlStarsId, itemId, messages)}
           onUploadImage={(itemId, file) => uploadHyperChargeImage(brawlStarsId, itemId, file)}
           onReload={loadDetail}
         />
@@ -462,7 +462,7 @@ export default function BrawlerDetailPage() {
                         삭제
                       </Button>
                     ) : (
-                      <Button size="sm" onClick={() => handleCreateBuffy(type)}>
+                      <Button size="sm" onClick={() => handleRegisterBuffy(type)}>
                         등록
                       </Button>
                     )}
