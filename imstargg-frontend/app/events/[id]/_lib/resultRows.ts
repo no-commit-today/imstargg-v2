@@ -7,7 +7,7 @@ import type { TableSort } from "@/ds/components";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { brawlerCell, type BrawlerCellView } from "./brawlerCell";
 
-/** 결과형 표 한 줄: 등급 있는 이벤트 1인 통계 × 같은 조건 모든 이벤트의 승률. */
+/** 결과형 표 한 줄: 티어 있는 이벤트 1인 통계 × 같은 조건 모든 이벤트의 승률. */
 export interface ResultStatRow {
   brawler: Brawler;
   tier: StatsTier;
@@ -22,8 +22,8 @@ export interface ResultStatRow {
 }
 
 /**
- * 이벤트 1인 통계를 응답 순서대로 전체 승률에 잇는다. 등급이 없는 행(표본 부족, 기준값은 서버에만 있다)과
- * 브롤러가 빠진 행은 뺀다. 전체 쪽은 등급이 없어도 승률은 있으니 잇는다.
+ * 이벤트 1인 통계를 응답 순서대로 전체 승률에 잇는다. 티어가 없는 행(표본 부족, 기준값은 서버에만 있다)과
+ * 브롤러가 빠진 행은 뺀다. 전체 쪽은 티어가 없어도 승률은 있으니 잇는다.
  */
 export function joinResultRows(
   eventItems: readonly BrawlerResultStatsItem[],

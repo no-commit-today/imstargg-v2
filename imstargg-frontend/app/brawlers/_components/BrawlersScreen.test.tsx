@@ -136,7 +136,7 @@ describe("BrawlersScreen", () => {
     expect(Object.fromEntries(calls[0])).toEqual({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" });
   });
 
-  it("첫 렌더(서버 값)에 등급 있는 브롤러 행과 승률 · 픽률이 있고 통계를 다시 부르지 않는다", async () => {
+  it("첫 렌더(서버 값)에 티어 있는 브롤러 행과 승률 · 픽률이 있고 통계를 다시 부르지 않는다", async () => {
     const calls = useStatsApi({});
     renderScreen();
 
@@ -413,9 +413,9 @@ describe("BrawlersScreen", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("기본 조건인데 등급 있는 브롤러가 없으면(새 패치 첫날) '통계를 준비하고 있어요' 만 둔다", () => {
+  it("기본 조건인데 티어 있는 브롤러가 없으면(새 패치 첫날) '통계를 준비하고 있어요' 만 둔다", () => {
     useStatsApi({});
-    const ungraded = stats(40, [
+    const untiered = stats(40, [
       { b: COLT, tier: null, score: 0, win: 0.5, pick: 0.1, games: 20 },
       { b: PAM, tier: null, score: 0, win: 0.5, pick: 0.1, games: 20 },
     ]);
@@ -423,7 +423,7 @@ describe("BrawlersScreen", () => {
       <BrawlersScreen
         brawlers={BRAWLERS}
         patches={PATCHES}
-        stats={toBrawlerResultStatistics(ungraded as Parameters<typeof toBrawlerResultStatistics>[0])}
+        stats={toBrawlerResultStatistics(untiered as Parameters<typeof toBrawlerResultStatistics>[0])}
         renderedAt={Date.now()}
       />,
     );

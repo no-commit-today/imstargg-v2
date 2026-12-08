@@ -8,7 +8,7 @@ describe("STATS_TIERS", () => {
 });
 
 describe("parseBrawlerTier", () => {
-  it("S~D 는 그 등급이다", () => {
+  it("S~D 는 그 티어가다", () => {
     expect(parseBrawlerTier("S")).toBe("S");
     expect(parseBrawlerTier("D")).toBe("D");
   });

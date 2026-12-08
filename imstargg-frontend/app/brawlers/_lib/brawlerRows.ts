@@ -10,7 +10,7 @@ import type { Rarity, SelectOption, TableSort, TablePinItem } from "@/ds/compone
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
-/** 표 한 줄: 등급 있는 1인 통계 × 브롤러 기준정보. 정렬 · 거르기는 이 값으로 한다. */
+/** 표 한 줄: 티어 있는 1인 통계 × 브롤러 기준정보. 정렬 · 거르기는 이 값으로 한다. */
 export interface BrawlerStatRow {
   brawler: Brawler;
   tier: StatsTier;
@@ -21,7 +21,7 @@ export interface BrawlerStatRow {
 }
 
 /**
- * 1인 통계를 응답 순서대로 브롤러에 잇는다. 등급이 없는 행(표본 부족, 기준값은 서버에만 있다)과 브롤러가 빠진 행은 뺀다.
+ * 1인 통계를 응답 순서대로 브롤러에 잇는다. 티어가 없는 행(표본 부족, 기준값은 서버에만 있다)과 브롤러가 빠진 행은 뺀다.
  * 브롤러는 목록(기준정보)의 값을 쓰고, 목록에 아직 없으면 통계에 실린 값을 쓴다.
  */
 export function joinBrawlerRows(brawlers: readonly Brawler[], items: readonly BrawlerResultStatsItem[]): BrawlerStatRow[] {

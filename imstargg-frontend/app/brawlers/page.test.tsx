@@ -44,12 +44,12 @@ describe("/brawlers", () => {
     expect(revalidate).toBe(60);
   });
 
-  it("헤더(브롤러 메뉴) · h1 · 등급 있는 행만 든 표를 그린다", async () => {
+  it("헤더(브롤러 메뉴) · h1 · 티어 있는 행만 든 표를 그린다", async () => {
     renderWithRouter(await Page(), { pathname: "/brawlers" });
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "브롤러" })).toBeInTheDocument();
     const table = within(main).getByRole("table", { name: "브롤러 티어 표" });
-    // 행 링크(행 전체를 덮는 빈 링크)의 이름이 브롤러 이름이다. 등급 없는 '나' 는 빠진다.
+    // 행 링크(행 전체를 덮는 빈 링크)의 이름이 브롤러 이름이다. 티어 없는 '나' 는 빠진다.
     const rowLinks = within(table)
       .getAllByRole("link")
       .filter((a) => a.classList.contains("isg-table__link"));

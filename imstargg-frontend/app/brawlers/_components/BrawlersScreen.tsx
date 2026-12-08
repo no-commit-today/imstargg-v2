@@ -80,7 +80,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   );
 
   const name = list.q.trim();
-  // 패치가 없거나, 기본 조건인데 등급 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
+  // 패치가 없거나, 기본 조건인데 티어 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
   const preparing = statsFilter === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
   const meta = !preparing && data && lastBattleAt ? { battles: formatNumber(data.totalBattleCount), lastBattleAt } : null;

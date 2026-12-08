@@ -9,10 +9,10 @@ describe("compareBrawlerTier", () => {
   const sortedIds = (sign: 1 | -1) =>
     [low, b, null, high, s].sort((x, y) => compareBrawlerTier(x, y, sign)).map((x) => x?.id ?? "none");
 
-  it("내림차순이면 등급 있는 행이 점수순으로 먼저 오고 등급 없는 행이 뒤에 온다", () => {
+  it("내림차순이면 티어 있는 행이 점수순으로 먼저 오고 티어 없는 행이 뒤에 온다", () => {
     expect(sortedIds(-1)).toEqual(["s", "b", "high", "low", "none"]);
   });
-  it("오름차순에서도 등급 없는 행은 아래다", () => {
+  it("오름차순에서도 티어 없는 행은 아래다", () => {
     expect(sortedIds(1)).toEqual(["b", "s", "none", "low", "high"]);
   });
 });

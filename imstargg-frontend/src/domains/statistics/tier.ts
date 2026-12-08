@@ -1,7 +1,7 @@
 export const STATS_TIERS = ["S", "A", "B", "C", "D"] as const;
 export type StatsTier = (typeof STATS_TIERS)[number];
 
-/** 1인 브롤러 통계의 등급. 표본 부족(등급 없음)은 D 로 뭉개지 않고 null 로 남긴다. */
+/** 1인 브롤러 통계의 티어. 표본 부족(티어 없음)은 D 로 뭉개지 않고 null 로 남긴다. */
 export function parseBrawlerTier(value: unknown): StatsTier | null {
   if (typeof value !== "string") return null;
   const normalized = value.trim().toUpperCase();

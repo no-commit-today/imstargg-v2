@@ -35,7 +35,7 @@ const item = (b: Brawler | null, tier: StatsTier | null, score: number, win: num
 });
 
 describe("joinResultRows", () => {
-  it("이벤트 통계 순서대로 전체 승률을 잇고 차이(%p)를 낸다. 등급 없는 행 · 브롤러 없는 행은 뺀다", () => {
+  it("이벤트 통계 순서대로 전체 승률을 잇고 차이(%p)를 낸다. 티어 없는 행 · 브롤러 없는 행은 뺀다", () => {
     const rows = joinResultRows(
       [
         item(FROG, "S", 95, 0.716, 0.053, 15349),
@@ -53,7 +53,7 @@ describe("joinResultRows", () => {
     ]);
   });
 
-  it("전체 통계의 등급이 없어도(표본 부족) 승률은 잇는다", () => {
+  it("전체 통계의 티어가 없어도(표본 부족) 승률은 잇는다", () => {
     const rows = joinResultRows([item(COLT, "A", 60, 0.55)], [item(COLT, null, 0, 0.5)]);
     expect(rows[0].overallWinRate).toBe(0.5);
     expect(rows[0].diff).toBe(5);

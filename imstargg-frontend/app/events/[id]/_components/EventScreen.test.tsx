@@ -177,7 +177,7 @@ describe("EventScreen — 최근 업데이트(ISR)", () => {
 });
 
 describe("EventScreen — 결과형", () => {
-  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 등급 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
+  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 티어 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
 
@@ -305,7 +305,7 @@ describe("EventScreen — 결과형", () => {
     expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveFocus();
   });
 
-  it("기본 조건인데 등급 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
+  it("기본 조건인데 티어 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
     useStatsApi();
     renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStatistics(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
       pathname: "/events/15001330",

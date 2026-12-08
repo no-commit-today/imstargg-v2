@@ -62,7 +62,7 @@ describe("toBrawlerResultStatistics", () => {
     expect(result.items[0].brawler).toBeNull();
   });
 
-  it("tier 가 null 이면 등급 없음(null)으로 매핑한다", () => {
+  it("tier 가 null 이면 티어 없음(null)으로 매핑한다", () => {
     const result = toBrawlerResultStatistics({
       totalBattleCount: 0,
       items: [
@@ -80,7 +80,7 @@ describe("toBrawlerResultStatistics", () => {
     expect(result.items[0].tier).toBeNull();
   });
 
-  it("알 수 없는 tier 는 등급 없음(null)으로 매핑한다", () => {
+  it("알 수 없는 tier 는 티어 없음(null)으로 매핑한다", () => {
     const result = toBrawlerResultStatistics({
       totalBattleCount: 0,
       items: [

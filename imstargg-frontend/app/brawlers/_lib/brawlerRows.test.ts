@@ -35,7 +35,7 @@ const FRANK = brawler(16000020, "프랭크", "TANK");
 const EL_PRIMO = brawler(16000010, "엘 프리모", "TANK");
 
 describe("joinBrawlerRows", () => {
-  it("등급 있는 통계 행만 응답 순서대로 남기고, 브롤러는 목록의 값으로 잇는다", () => {
+  it("티어 있는 통계 행만 응답 순서대로 남기고, 브롤러는 목록의 값으로 잇는다", () => {
     const listColt = { ...COLT, name: "콜트(목록)" };
     const rows = joinBrawlerRows(
       [listColt, PAM, FRANK],

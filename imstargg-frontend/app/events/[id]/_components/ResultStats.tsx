@@ -115,7 +115,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   } else if (!shown) {
     body = <LoadingRows />;
   } else if (rows.length === 0) {
-    // 기본 조건이면 되돌릴 것이 없다: 초기화 대신 '데이터가 부족해요'(등급 있는 브롤러가 없다).
+    // 기본 조건이면 되돌릴 것이 없다: 초기화 대신 '데이터가 부족해요'(티어 있는 브롤러가 없다).
     body = isDefaultStatsFilter(shown.filter, patches) ? (
       <StateCard>
         <StateView type="insufficient" />
