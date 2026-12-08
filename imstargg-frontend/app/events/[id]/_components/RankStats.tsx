@@ -18,6 +18,8 @@ import { currentData, isFailed } from "@/web/queryFailed";
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
 
+const sameStatsFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
+
 export interface RankStatsProps {
   eventId: number;
   patches: StatsPatch[];
@@ -52,6 +54,13 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
   const busy = query.isPlaceholderData;
   const rows = useMemo(() => (data ? sortRankRows(toRankRows(data), sort) : []), [data, sort]);
 
+  // 보이는 데이터의 조건. 앞 표를 두고 받는 동안(placeholder)은 마지막으로 받은 조건이고, 메타 줄은 요청 중인 조건이 아니라
+  // 이것으로 그린다(표와 같은 조건). 앞 렌더의 값을 기억하는 상태 조정이라 렌더 중에 바꾼다(ResultStats 와 같은 방식).
+  const [shownFilter, setShownFilter] = useState(statsFilter);
+  if (query.data !== undefined && !query.isPlaceholderData && !sameStatsFilter(shownFilter, statsFilter)) {
+    setShownFilter(statsFilter);
+  }
+
   const reset = () => {
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
     rowRef.current?.querySelector<HTMLElement>(".isg-select")?.focus();
@@ -83,11 +92,12 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
         />
       </StateCard>
     );
-  } else if (!data) {
+  } else if (!data || (busy && rows.length === 0)) {
+    // 앞 결과가 0행이어도 받는 동안은 받는 중이다: 빈 화면은 새 결과가 0행으로 확정됐을 때만.
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     body =
-      isDefault && !busy ? (
+      isDefault ? (
         <StateCard>
           <StateView kind="insufficient" />
         </StateCard>
@@ -104,7 +114,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
         </StateCard>
       );
   } else {
-    const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
+    const lastBattleAt = patches.find((p) => p.patchDate === shownFilter.patchDate)?.lastBattleAt;
     meta = lastBattleAt ? { battles: null, lastBattleAt } : null;
     body = (
       <>

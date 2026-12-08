@@ -5,7 +5,7 @@ import { BrawlerAvatar, Button, DataTable, Delta, NameCell, TableRow } from "@/d
 import { RANKING_PAGE, type RankingRowView } from "../_lib/rankingRows";
 
 export type RankingTableProps = {
-  /** 표 이름(보드 '한국 플레이어 트로피 랭킹'). */
+  /** 표 이름(보드 '한국 플레이어 트로피 랭킹'). 보이는 줄의 조건이다(받는 동안은 앞 조건). */
   label: string;
   /** 이름 열 머리: '플레이어' · '클럽'. */
   nameHeader: string;
@@ -17,7 +17,8 @@ export type RankingTableProps = {
 /**
  * 랭킹 표 카드(보드 RankingDesktop · RankingMobile): 순위 · 변동 · 이름(얼굴 · 작은 줄) · 트로피, 모든 폭에 네 열이고 펼침이 없다
  * (DataTable '숨는 열이 없는 표'). 처음 20행, [더 보기] 로 20행씩 더 보인다(받아 둔 목록이라 요청이 없다).
- * 행 링크는 요청 때 그리는 플레이어 · 클럽 상세라 미리 받지 않는다. 조건이 바뀌면 부르는 쪽이 key 로 처음 20행으로 되돌린다.
+ * 행 링크는 요청 때 그리는 플레이어 · 클럽 상세라 미리 받지 않는다. 새 조건의 줄이 오면 부르는 쪽이 key 로 처음 20행으로 되돌린다
+ * (받는 동안은 앞 표 그대로라 펼친 행 수가 남는다).
  */
 export function RankingTable({ label, nameHeader, rows, busy }: RankingTableProps) {
   const [visible, setVisible] = useState(RANKING_PAGE);

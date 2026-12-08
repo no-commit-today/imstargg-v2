@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Skeleton, StateView } from "@/ds/components";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
@@ -13,10 +14,12 @@ export type RankingResultProps = {
   onRetry: () => void;
   /** 다시 받는 중(다시 시도를 누른 뒤): 단추가 진행 중이 되어 다시 눌러도 요청이 겹치지 않는다. */
   retrying: boolean;
+  /** 앞 표를 두고 다른 조건을 받는 중(`rows` 는 앞 조건의 줄이다). */
   busy: boolean;
+  /** 지금(요청 중인) 조건의 표 이름. 표에는 보이는 줄의 조건 이름을 단다. */
   label: string;
   nameHeader: string;
-  /** 조건(국가 · 브롤러)이 바뀌면 표를 새로 세워 처음 20행으로 되돌린다. */
+  /** 지금 조건(국가 · 브롤러)의 열쇠. 보이는 줄의 조건이 바뀌면 표를 새로 세워 처음 20행으로 되돌린다. */
   conditionKey: string;
 };
 
@@ -39,6 +42,11 @@ function LoadingRows() {
  * 상태 카드는 보드대로 `div.isg-card > StateView` 다. DS StateView 표에 랭킹 줄이 없어 통계 줄에 문구만 덮는다.
  */
 export function RankingResult({ rows, isError, onRetry, retrying, busy, label, nameHeader, conditionKey }: RankingResultProps) {
+  // 보이는 줄의 조건(표 이름 · 표를 다시 세울 열쇠). 앞 표를 두고 받는 동안은 앞 조건이라 펼친 행 수와 앞 이름이 남고,
+  // 새 줄이 온 렌더에서 함께 바뀌어 새 이름 · 처음 20행으로 한 번에 선다. 앞 렌더의 값을 기억하는 상태 조정이라 렌더 중에 바꾼다.
+  const [shown, setShown] = useState({ label, conditionKey });
+  if (rows && !busy && (shown.label !== label || shown.conditionKey !== conditionKey)) setShown({ label, conditionKey });
+
   if (!rows && isError) {
     return (
       <div className="isg-card">
@@ -64,7 +72,7 @@ export function RankingResult({ rows, isError, onRetry, retrying, busy, label, n
   }
   return (
     <>
-      <RankingTable key={conditionKey} label={label} nameHeader={nameHeader} rows={rows} busy={busy} />
+      <RankingTable key={shown.conditionKey} label={shown.label} nameHeader={nameHeader} rows={rows} busy={busy} />
       <AdUnit slot={AD_SLOTS.ranking} />
     </>
   );

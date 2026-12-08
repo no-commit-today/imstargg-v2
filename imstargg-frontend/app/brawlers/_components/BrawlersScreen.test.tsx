@@ -210,6 +210,88 @@ describe("BrawlersScreen", () => {
     expect(window.location.search).toBe("?tier=RANKED_LEGENDARY_PLUS");
   });
 
+  it("패치를 바꾸면 받는 동안 메타 줄은 보이는 표(앞 패치)의 전투 수 · 최근 업데이트이고, 새 표와 함께 바뀐다", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/v1/statistics/brawler/result", async () => {
+        await delay(150);
+        return HttpResponse.json(STATS_LEGENDARY);
+      }),
+    );
+    renderScreen();
+    const metaText = () => screen.getByText(/전투 · 최근 업데이트: /).textContent;
+    const before = metaText();
+    expect(before).toMatch(/^1,284,302전투 · /);
+
+    await pick(user, /패치/, "11월 3일 패치");
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(metaText()).toBe(before);
+
+    await waitFor(() => expect(rowNames()).toEqual(["팸"]));
+    expect(metaText()).toMatch(/^90,000전투 · /);
+    // 최근 업데이트도 새 패치(11월 3일)의 마지막 전투 시각으로 바뀐다
+    expect(metaText()).not.toBe(before.replace("1,284,302", "90,000"));
+  });
+
+  it("받는 동안 펼친 행의 상대는 보이는 표의 조건(앞 조건) 그대로이고, 새 표가 서면 새 조건으로 받는다", async () => {
+    const user = userEvent.setup();
+    useStatsApi({ TROPHY_2000_PLUS: { body: STATS_2000, wait: 200 } });
+    const enemyTiers: (string | null)[] = [];
+    const item = (e: BrawlerResponse) => ({ brawler: COLT, enemyBrawler: e, battleCount: 2500, pickRate: 0.01, winRate: 0.4 });
+    server.use(
+      http.get("*/v1/statistics/brawler/enemy/result", ({ request }) => {
+        const tier = new URL(request.url).searchParams.get("tierRange");
+        enemyTiers.push(tier);
+        return HttpResponse.json({
+          content: tier === "TROPHY_2000_PLUS" ? [item(PAM), item(BIBI), item(FRANK)] : [item(BULL), item(FRANK), item(BIBI)],
+        });
+      }),
+    );
+    renderScreen();
+    const toggle = screen.getByRole("button", { name: "콜트 더 보기" });
+    await user.click(toggle);
+    const detail = () => document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    const pins = () => within(detail()).queryAllByRole("link").map((a) => a.textContent);
+    await waitFor(() => expect(pins()).toEqual(["불", "프랭크", "비비"]));
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(pins()).toEqual(["불", "프랭크", "비비"]);
+    expect(enemyTiers).toEqual(["TROPHY_1000_PLUS"]);
+
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+    await waitFor(() => expect(pins()).toEqual(["팸", "비비", "프랭크"]));
+    expect(enemyTiers).toEqual(["TROPHY_1000_PLUS", "TROPHY_2000_PLUS"]);
+  });
+
+  it("앞 결과가 0행이면 받는 동안 '초기화' 빈 화면이 아니라 받는 중이고, 새 결과가 0행으로 확정되면 그때 빈 화면이다", async () => {
+    window.history.replaceState(null, "", "/brawlers?tier=RANKED_MASTERS_PLUS");
+    const user = userEvent.setup();
+    const ungraded = stats(10, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.1, games: 3 }]);
+    useStatsApi({
+      RANKED_MASTERS_PLUS: { body: ungraded },
+      RANKED_LEGENDARY_PLUS: { body: ungraded, wait: 150 },
+      TROPHY_2000_PLUS: { body: STATS_2000, wait: 150 },
+    });
+    const { container } = renderScreen();
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+
+    // 0행 → 0행: 받는 동안은 받는 중, 확정되면 빈 화면
+    await pick(user, /티어 구간/, "전설+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByText("해당 조건에 통계 데이터가 없어요")).toBeNull();
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
+
+    // 0행 → 행 있음: 받는 동안은 받는 중, 확정되면 표
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+  });
+
   it("패치를 바꾸면 그 패치로 다시 받는다", async () => {
     const user = userEvent.setup();
     const calls = useStatsApi({ TROPHY_1000_PLUS: { body: STATS_LEGENDARY } });

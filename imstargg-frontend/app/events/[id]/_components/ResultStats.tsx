@@ -117,7 +117,8 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
         />
       </StateCard>
     );
-  } else if (!shown) {
+  } else if (!shown || (busy && rows.length === 0)) {
+    // 앞 조건 결과가 0행이어도 받는 동안은 받는 중이다: 빈 화면은 새 결과가 0행으로 확정됐을 때만(RankStats 와 같은 규칙).
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     // 기본 조건이면 되돌릴 것이 없다: 초기화 대신 '데이터가 부족해요'(등급 있는 브롤러가 없다).

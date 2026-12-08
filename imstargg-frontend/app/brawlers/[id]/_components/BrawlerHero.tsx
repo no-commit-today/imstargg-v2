@@ -7,10 +7,11 @@ import type { HeroMetrics } from "../_lib/heroView";
 /**
  * 머리 지표의 상태. ok 는 지표, loading 은 조건을 바꾼 뒤 받는 중(앞 조건 값을 두지 않는다),
  * 나머지는 티어 · 점수 · 지표 자리를 상태 문구 하나로 대신한다(README BrawlerHero '데이터 부족').
+ * loading 의 `now` 는 값을 보이던 머리를 다시 받는 중이다: 덩어리를 300ms 기다리지 않고 바로 보인다(DS 결정 D).
  */
 export type HeroState =
   | { kind: "ok"; metrics: HeroMetrics }
-  | { kind: "loading" }
+  | { kind: "loading"; now: boolean }
   | { kind: "insufficient" }
   | { kind: "preparing" }
   | { kind: "error"; retry: ReactNode };
@@ -32,8 +33,16 @@ export type BrawlerHeroProps = {
   state: HeroState;
 };
 
-function Busy() {
-  return <Skeleton width={64} />;
+/**
+ * 받는 중 글 줄 자리(지표 값 · 보조 줄 · 점수 줄 · 메타 줄). 덩어리는 높이 16px 블록이라 그대로 두면 그 줄이 줄어든다:
+ * 감싼 줄의 줄 높이(1lh)를 그대로 잡고 가운데에 덩어리를 둔다. 값이 와도 줄 높이가 같아 머리가 출렁이지 않는다.
+ */
+export function LineSkeleton({ width, now }: { width: number; now: boolean }) {
+  return (
+    <span className="flex h-[1lh] items-center">
+      <Skeleton width={width} now={now} />
+    </span>
+  );
 }
 
 /**
@@ -44,6 +53,7 @@ function Busy() {
 export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state }: BrawlerHeroProps) {
   const metrics = state.kind === "ok" ? state.metrics : null;
   const showMetrics = state.kind === "ok" || state.kind === "loading";
+  const now = state.kind === "loading" && state.now;
   const status = state.kind === "ok" || state.kind === "loading" ? null : STATE_TEXT[state.kind];
   const StatusIcon = status?.icon;
 
@@ -63,24 +73,35 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
             <p className="isg-hero__meta">{meta}</p>
           </div>
         </div>
+        {/* 받는 중에도 값일 때와 같은 줄(이름 · 배지 · 점수)을 두어 티어 칸 높이가 그대로다 */}
         {showMetrics ? (
           <div className="isg-hero__tier" aria-busy={metrics ? undefined : true}>
             <p className="isg-hero__tier-label">티어</p>
-            {metrics ? <TierBadge tier={metrics.tier} /> : <Skeleton width={36} />}
-            {metrics ? <p className="isg-hero__score">티어 점수 {metrics.tierScore}</p> : null}
+            {metrics ? (
+              <TierBadge tier={metrics.tier} />
+            ) : (
+              // 1024 이상 머리의 배지(36px) 자리
+              <span className="flex h-36 items-center">
+                <Skeleton width={36} now={now} />
+              </span>
+            )}
+            <p className="isg-hero__score">{metrics ? <>티어 점수 {metrics.tierScore}</> : <LineSkeleton width={72} now={now} />}</p>
           </div>
         ) : null}
       </div>
+      {/* 받는 중에도 보조 줄을 두어 지표 띠 높이와 티어 칸의 맞춤(:has(.isg-keys__sub))이 값일 때와 같다 */}
       {showMetrics ? (
         <dl className="isg-keys max-lg:hidden" aria-busy={metrics ? undefined : true}>
           <div className="isg-keys__cell">
             <dt className="isg-keys__label">승률</dt>
-            <dd className="isg-keys__value">{metrics ? metrics.winRate : <Busy />}</dd>
+            <dd className="isg-keys__value">{metrics ? metrics.winRate : <LineSkeleton width={64} now={now} />}</dd>
           </div>
           <div className="isg-keys__cell">
             <dt className="isg-keys__label">픽률</dt>
-            <dd className="isg-keys__value">{metrics ? metrics.pickRate : <Busy />}</dd>
-            {metrics ? <dd className="isg-keys__sub">스타플레이어 {metrics.starPlayerRate}</dd> : null}
+            <dd className="isg-keys__value">{metrics ? metrics.pickRate : <LineSkeleton width={64} now={now} />}</dd>
+            <dd className="isg-keys__sub">
+              {metrics ? <>스타플레이어 {metrics.starPlayerRate}</> : <LineSkeleton width={96} now={now} />}
+            </dd>
           </div>
         </dl>
       ) : null}

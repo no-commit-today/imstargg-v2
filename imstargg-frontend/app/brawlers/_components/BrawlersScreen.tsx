@@ -31,6 +31,8 @@ const STATS_DEFAULTS = {};
 /** 메모리에서 거르는 조건(주소 `role` · `q`). 빈 값이 기본이라 주소에서 빠진다. */
 const LIST_DEFAULTS = { role: "", q: "" };
 
+const sameStatsFilter = (a: StatsFilter, b: StatsFilter) => a.tier === b.tier && a.patchDate === b.patchDate;
+
 /** 상태 화면은 표 자리를 그대로 차지한다(보드: 카드 안 StateView). */
 function StateCard({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={className ? `isg-card ${className}` : "isg-card"}>{children}</div>;
@@ -90,6 +92,13 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const data = currentData(query);
   const busy = query.isPlaceholderData;
 
+  // 보이는 데이터의 조건. 앞 표를 두고 받는 동안(placeholder)은 마지막으로 받은 조건이고, 화면 글자(메타 줄 · 펼친 행의 상대)는
+  // 요청 중인 조건이 아니라 이것으로 그린다. 앞 렌더의 값을 기억하는 상태 조정이라 렌더 중에 바꾼다(ResultStats 와 같은 방식).
+  const [shownFilter, setShownFilter] = useState(statsFilter);
+  if (query.data !== undefined && !query.isPlaceholderData && !sameStatsFilter(shownFilter, statsFilter)) {
+    setShownFilter(statsFilter);
+  }
+
   const allRows = useMemo(() => (data ? joinBrawlerRows(brawlers, data.items) : []), [brawlers, data]);
   const rows = useMemo(
     () => sortBrawlerRows(filterBrawlerRows(allRows, { role, query: list.q }), sort),
@@ -99,7 +108,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const name = list.q.trim();
   // 패치가 없거나, 기본 조건인데 등급 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
   const preparing = patchDate === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
-  const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
+  const lastBattleAt = patches.find((p) => p.patchDate === shownFilter.patchDate)?.lastBattleAt;
   const meta = !preparing && data && lastBattleAt ? { battles: formatNumber(data.totalBattleCount), lastBattleAt } : null;
 
   // 상태 화면의 버튼은 누르면 사라진다: 포커스가 문서 처음으로 빠지지 않게 필터 묶음 안으로 옮긴다.
@@ -135,7 +144,8 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
         />
       </StateCard>
     );
-  } else if (!data) {
+  } else if (!data || (busy && rows.length === 0 && !name)) {
+    // 앞 결과가 0행이어도 받는 동안은 받는 중이다: '초기화' 빈 화면은 새 결과가 0행으로 확정됐을 때만.
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     body = name ? (
@@ -166,7 +176,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   } else {
     body = (
       <>
-        <BrawlersTable rows={rows} sort={sort} onSort={setSort} busy={busy} statsFilter={statsFilter} />
+        <BrawlersTable rows={rows} sort={sort} onSort={setSort} busy={busy} statsFilter={shownFilter} />
         <AdUnit slot={AD_SLOTS.brawlerMeta} />
       </>
     );

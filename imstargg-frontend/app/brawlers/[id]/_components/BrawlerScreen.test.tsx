@@ -114,6 +114,30 @@ async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, opti
 }
 
 const hero = () => screen.getByRole("region", { name: "콜트" });
+/** 머리 지표의 세 자리: 머리(1024 이상 티어 칸 · 지표 띠), 1024 미만 지표 띠, 그 띠 바로 뒤의 메타 줄. */
+function headParts(container: HTMLElement) {
+  const mobile = container.querySelector<HTMLElement>("dl.isg-keys.lg\\:hidden")!;
+  return { hero: hero(), mobile, meta: mobile.nextElementSibling as HTMLElement };
+}
+/**
+ * 높이를 정하는 줄 구성: 티어 칸의 줄(이름 · 배지 · 점수), 지표 칸마다의 줄(이름 · 값 · 보조 줄), 메타 줄의 태그 · 클래스(글자 크기 · 줄 높이).
+ * jsdom 은 배치를 하지 않아 높이 자체는 잴 수 없다: 같은 줄이 같은 클래스로 있는지를 본다.
+ */
+function headShape(container: HTMLElement) {
+  const { hero: h, mobile, meta } = headParts(container);
+  const tierRow = (c: Element) =>
+    c.classList.contains("isg-hero__tier-label") ? "이름" : c.classList.contains("isg-hero__score") ? "점수" : "배지";
+  const cells = (dl: Element) =>
+    Array.from(dl.querySelectorAll(".isg-keys__cell")).map((cell) =>
+      Array.from(cell.children).map((c) => (c.classList.contains("isg-keys__sub") ? "보조" : c.tagName.toLowerCase())),
+    );
+  return {
+    tier: Array.from(h.querySelector(".isg-hero__tier")?.children ?? []).map(tierRow),
+    desktop: cells(h.querySelector("dl.isg-keys")!),
+    mobile: cells(mobile),
+    meta: { tag: meta?.tagName, className: meta?.className, text: meta?.textContent ?? "" },
+  };
+}
 /** 카드 표의 행 이름(행 링크 이름, 3인은 이름 칸 글자). */
 const rowNames = (tableName: string) =>
   within(screen.getByRole("table", { name: tableName }))
@@ -261,6 +285,88 @@ describe("BrawlerScreen", () => {
     expect(within(hero()).queryByText("46.2%")).toBeNull();
     expect(api.calls["/v1/statistics/brawler/result"][0].get("eventId")).toBe("15000007");
     expect(screen.getByRole("button", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
+  });
+
+  it("처음 진입(앞 값 없음)에 받는 동안의 머리 덩어리는 지금처럼 300ms 지연이다(isg-skeleton--now 없음)", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 100 }) });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+    const head = headParts(container);
+    expect(head.hero.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(head.mobile.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".isg-skeleton--now")).toHaveLength(0);
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+  });
+
+  it("값을 본 뒤 캐시 없는 조건으로 바꾸면 머리 · 1024 미만 띠 · 메타 줄이 곧바로 지연 없는 덩어리이고, 칸 구성은 값일 때와 같으며 앞 숫자는 없다", async () => {
+    const user = userEvent.setup();
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+    const withValues = headShape(container);
+    expect(withValues.meta.text).toMatch(/^2,851,681전투 · /);
+    expect(container.querySelectorAll(".isg-skeleton")).toHaveLength(0);
+
+    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+    const loading = headShape(container);
+    // 칸 구성(티어 칸 · 지표 · 보조 줄 · 메타 줄)이 같아 높이가 그대로다
+    expect({ ...loading, meta: { ...loading.meta, text: "" } }).toEqual({ ...withValues, meta: { ...withValues.meta, text: "" } });
+    // 모든 덩어리가 지연 없이 바로 보인다
+    const head = headParts(container);
+    for (const part of [head.hero, head.mobile, head.meta]) {
+      const blocks = Array.from(part.querySelectorAll(".isg-skeleton"));
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const b of blocks) expect(b).toHaveClass("isg-skeleton--now");
+    }
+    // 앞 조건(모든 이벤트) 숫자는 남기지 않는다
+    expect(loading.meta.text).toBe("");
+    expect(within(hero()).queryByText("46.2%")).toBeNull();
+    expect(within(head.mobile).queryByText("46.2%")).toBeNull();
+    expect(screen.queryByText(/2,851,681/)).toBeNull();
+
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+    expect(headShape(container).meta.text).toMatch(/^98,552전투 · /);
+    expect(container.querySelectorAll(".isg-skeleton")).toHaveLength(0);
+  });
+
+  it("데이터 부족을 보이던 머리를 다시 받을 때는 지연 그대로다(받는 중이 아닌 마지막 머리가 값일 때만 지연 없는 덩어리)", async () => {
+    const user = userEvent.setup();
+    const insufficient = {
+      ...resultEvent,
+      items: resultEvent.items.map((i) => (i.brawler.id === 16000001 ? { ...i, tier: null } : i)),
+    };
+    useApi({
+      "/v1/statistics/brawler/result": (sp) =>
+        sp.get("eventId") === "15000007" ? { body: insufficient } : { body: resultEvent, wait: 150 },
+    });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+    // 값 → 데이터 부족 → 다른 이벤트로 다시 받기
+    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    expect(await within(hero()).findByText("데이터가 부족해요")).toBeInTheDocument();
+    await pick(user, /^이벤트/, "핫존 · 침몰한 항구");
+    await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+    expect(headParts(container).hero.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".isg-skeleton--now")).toHaveLength(0);
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+  });
+
+  // 주소에 다른 조건을 붙여 바로 들어오면 서버 HTML(기본 조건 값)을 본 뒤 수화하며 그 조건으로 바꾼다: 값을 보이던 머리를 다시 받는 경우다.
+  it("주소에 다른 이벤트가 있는 채로 ISR HTML 을 수화하면 서버 HTML 에는 덩어리가 없고, 수화 뒤 받는 동안은 지연 없는 덩어리다", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
+    const at = Date.now();
+    const { container, serverHtml, errors } = await hydrateAt(() => <BrawlerScreen {...pageData({ renderedAt: at })} />, at, at);
+    expect(serverHtml).not.toContain("isg-skeleton");
+    expect(serverHtml).toContain("46.2%");
+    await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+    const head = headParts(container);
+    for (const part of [head.hero, head.mobile, head.meta]) {
+      const blocks = Array.from(part.querySelectorAll(".isg-skeleton"));
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const b of blocks) expect(b).toHaveClass("isg-skeleton--now");
+    }
+    expect(errors).toEqual([]);
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
   });
 
   it("티어를 바꾸면 표는 받는 동안 aria-busy 이고, 주소에 tier 가 남고 해시를 지킨다", async () => {
