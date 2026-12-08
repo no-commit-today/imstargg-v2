@@ -809,6 +809,44 @@ create table if not exists brawlstars_api_spec
     updated_at             timestamptz not null default now()
 );
 
+-- brawlstars_api_brawler table
+create table if not exists brawlstars_api_brawler
+(
+    brawlstars_api_brawler_id bigint generated always as identity primary key,
+    brawlstars_id             bigint       not null,
+    name                      varchar(255) not null,
+    collected_at              timestamptz  not null,
+    created_at                timestamptz  not null default now(),
+    updated_at                timestamptz  not null default now()
+);
+create unique index if not exists uk_brawlstars_api_brawler__brawlstars_id on brawlstars_api_brawler (brawlstars_id);
+
+-- brawlstars_api_brawler_item table
+create table if not exists brawlstars_api_brawler_item
+(
+    brawlstars_api_brawler_item_id bigint generated always as identity primary key,
+    brawler_brawlstars_id          bigint       not null,
+    type                           varchar(30)  not null,
+    brawlstars_id                  bigint       not null,
+    name                           varchar(255) not null,
+    collected_at                   timestamptz  not null,
+    created_at                     timestamptz  not null default now(),
+    updated_at                     timestamptz  not null default now()
+);
+create unique index if not exists uk_brawlstars_api_brawler_item__brawler_type_id on brawlstars_api_brawler_item (brawler_brawlstars_id, type, brawlstars_id);
+
+-- brawlstars_api_event_mode table
+create table if not exists brawlstars_api_event_mode
+(
+    brawlstars_api_event_mode_id bigint generated always as identity primary key,
+    brawlstars_id                bigint       not null,
+    name                         varchar(255) null,
+    collected_at                 timestamptz  not null,
+    created_at                   timestamptz  not null default now(),
+    updated_at                   timestamptz  not null default now()
+);
+create unique index if not exists uk_brawlstars_api_event_mode__brawlstars_id on brawlstars_api_event_mode (brawlstars_id);
+
 -- brawlstars_news_article table
 create table if not exists brawlstars_news_article
 (
