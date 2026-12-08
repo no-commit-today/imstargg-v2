@@ -24,6 +24,15 @@ export function BackButton() {
   useEffect(() => {
     wentBack.current = false;
   }, [pathname]);
+  // 같은 경로로 돌아오는 뒤로(`/search?q=b` → `/search?q=a`)는 경로가 그대로라 브라우저의 popstate 로 푼다
+  // (셸은 useSearchParams 를 쓰지 않는다).
+  useEffect(() => {
+    const release = () => {
+      wentBack.current = false;
+    };
+    window.addEventListener("popstate", release);
+    return () => window.removeEventListener("popstate", release);
+  }, []);
   return (
     <button
       className="isg-btn isg-btn--icon"

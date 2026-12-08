@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithPendingNavigation } from "../../tests/setup/pendingNavigation";
 import { RouterProvider, renderWithRouter } from "../../tests/setup/nextRouter";
@@ -82,5 +82,20 @@ describe("BackButton", () => {
     await finish();
     expect(back()).not.toHaveAttribute("aria-busy");
     expect(back()).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("같은 경로로 돌아온 뒤로(주소의 쿼리만 바뀜)도 popstate 가 오면 다시 누를 수 있다", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window.history, "length", "get").mockReturnValue(3);
+    const { router } = renderWithRouter(<BackButton />, { pathname: "/search" });
+    await user.click(back());
+    await user.click(back());
+    expect(router.back).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await user.click(back());
+    expect(router.back).toHaveBeenCalledTimes(2);
   });
 });

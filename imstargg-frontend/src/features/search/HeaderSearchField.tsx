@@ -125,6 +125,9 @@ function SearchBox({ variant, initialQuery, urlQuery }: HeaderSearchFieldProps &
   const [navigating, startTransition] = useTransition();
   // 같은 주소로 가는 중의 다시 누름은 무시하고, 다른 주소면 새로 간다(가장 나중에 고른 이동이 이긴다).
   const goingTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (!navigating) goingTo.current = null;
+  }, [navigating]);
   const go = (href: string) => {
     if (navigating && goingTo.current === href) return;
     goingTo.current = href;
