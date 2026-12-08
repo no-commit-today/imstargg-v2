@@ -47,3 +47,13 @@
 .isg-roles__cell[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .isg-roles__cell[aria-checked="true"] .isg-roles__name,
 .isg-roles__cell[aria-checked="true"] .isg-roles__n { color: var(--on-ink); }
+/* 다시 받는 중(aria-busy): 고르지 않은 칸의 승률 · 전투 수를 ink-3 로 둔다(표와 같이 --delay-busy 뒤에 0.15초, 풀리면 바로).
+   고른 칸은 on-ink 그대로라 대비가 무너지지 않는다. 움직임 줄이기에서는 지연 뒤 바로 바뀐다 */
+.isg-roles__wr, .isg-roles__n { transition: color 0s; }
+.isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) {
+  color: var(--ink-3);
+  transition: color var(--dur-state) ease-out var(--delay-busy);
+}
+@media (prefers-reduced-motion: reduce) {
+  .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) { transition-duration: 0s; }
+}
