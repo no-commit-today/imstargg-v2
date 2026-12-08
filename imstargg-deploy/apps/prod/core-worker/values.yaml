@@ -6,7 +6,7 @@ deployment:
   replicaCount: 2
   image:
     repository: 347351797221.dkr.ecr.ap-northeast-2.amazonaws.com/imstargg/core-worker
-    tag: "1.3.1-1dc99cc"
+    tag: "1.3.2-64ac7c6"
     pullPolicy: Always
   env:
     - name: SPRING_PROFILES_ACTIVE
