@@ -2,11 +2,11 @@ package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.admin.brawlstars.domain.BattleEvent
 import com.imstargg.admin.brawlstars.domain.BattleEventMode
-import com.imstargg.admin.brawlstars.domain.ImageUpdate
+import com.imstargg.admin.brawlstars.domain.ImageUpload
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
-import com.imstargg.admin.brawlstars.implement.toNameMap
+import com.imstargg.admin.brawlstars.implement.toMessages
 import com.imstargg.core.enums.Language
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
@@ -49,7 +49,7 @@ class BattleEventService(
                 brawlStarsId = event.brawlStarsId,
                 modeBrawlStarsName = event.mode?.brawlStarsName,
                 mapName = event.mapName,
-                mapNames = if (event.mapName != null) toNameMap(messagesByBrawlStarsId[event.brawlStarsId]) else emptyMap(),
+                mapNames = if (event.mapName != null) toMessages(messagesByBrawlStarsId[event.brawlStarsId]) else emptyMap(),
                 mapImageUrl = imagesByBrawlStarsId[event.brawlStarsId]?.let { cloudFrontProperties.imageUrl(it.storedName) },
                 createdAt = event.createdAt,
             )
@@ -73,17 +73,17 @@ class BattleEventService(
             BattleEventMode(
                 brawlStarsId = mode.brawlStarsId,
                 brawlStarsName = mode.brawlStarsName,
-                names = toNameMap(messagesByBrawlStarsId[mode.brawlStarsId]),
+                names = toMessages(messagesByBrawlStarsId[mode.brawlStarsId]),
                 iconImageUrl = imagesByBrawlStarsId[mode.brawlStarsId]?.let { cloudFrontProperties.imageUrl(it.storedName) },
             )
         }
     }
 
     @Transactional
-    fun createMode(
+    fun registerMode(
         brawlStarsId: Long,
         brawlStarsName: String,
-        names: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
         battleEventModeJpaRepository.save(
             BattleEventModeEntity(
@@ -91,17 +91,17 @@ class BattleEventService(
                 brawlStarsName = brawlStarsName,
             ),
         )
-        doUpdateMessages(MessageType.BATTLE_EVENT_MODE_NAME, brawlStarsId, names)
+        doUpdateMessages(MessageType.BATTLE_EVENT_MODE_NAME, brawlStarsId, messages)
     }
 
     @Transactional
-    fun createEvent(
+    fun registerEvent(
         brawlStarsId: Long,
-        modeId: Long?,
+        modeBrawlStarsId: Long?,
         mapName: String?,
         mapNames: Map<Language, String>,
     ) {
-        val mode = modeId?.let { battleEventModeJpaRepository.findByBrawlStarsId(it) }
+        val mode = modeBrawlStarsId?.let { battleEventModeJpaRepository.findByBrawlStarsId(it) }
         battleEventJpaRepository.save(BattleEventEntity(brawlStarsId, mode, mapName))
         doUpdateMessages(MessageType.BATTLE_EVENT_NAME, brawlStarsId, mapNames)
     }
@@ -109,47 +109,47 @@ class BattleEventService(
     @Transactional
     fun updateModeMessages(
         brawlStarsId: Long,
-        langMap: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.BATTLE_EVENT_MODE_NAME, brawlStarsId, langMap)
+        doUpdateMessages(MessageType.BATTLE_EVENT_MODE_NAME, brawlStarsId, messages)
     }
 
     @Transactional
     fun updateEventMessages(
         brawlStarsId: Long,
-        langMap: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.BATTLE_EVENT_NAME, brawlStarsId, langMap)
+        doUpdateMessages(MessageType.BATTLE_EVENT_NAME, brawlStarsId, messages)
     }
 
     @Transactional
-    fun updateModeImage(
+    fun uploadModeImage(
         brawlStarsId: Long,
-        update: ImageUpdate,
+        upload: ImageUpload,
     ) {
-        doUpdateImage(BrawlStarsImageType.BATTLE_EVENT_MODE_ICON, brawlStarsId, update)
+        doUploadImage(BrawlStarsImageType.BATTLE_EVENT_MODE_ICON, brawlStarsId, upload)
     }
 
     private fun doUpdateMessages(
         type: MessageType,
         brawlStarsId: Long,
-        langMap: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
         messageJpaRepository.deleteAllByTypeAndBrawlStarsId(type, brawlStarsId)
         messageJpaRepository.flush()
-        langMap.filter { it.value.isNotBlank() }.forEach { (lang, content) ->
+        messages.filter { it.value.isNotBlank() }.forEach { (lang, content) ->
             messageJpaRepository.save(MessageEntity(type, brawlStarsId, lang, content))
         }
     }
 
-    private fun doUpdateImage(
+    private fun doUploadImage(
         type: BrawlStarsImageType,
         brawlStarsId: Long,
-        update: ImageUpdate,
+        upload: ImageUpload,
     ) {
-        val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, update.ext)
+        val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, upload.ext)
         val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
-        imageStorage.upload(storedName, update.inputStream, update.contentType)
+        imageStorage.upload(storedName, upload.inputStream, upload.contentType)
         imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
         imageJpaRepository.flush()
         imageJpaRepository.save(BrawlStarsImageEntity(type, brawlStarsId, storedName))

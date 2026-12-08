@@ -2,8 +2,8 @@ package com.imstargg.admin.brawlstars.controller.request
 
 import com.imstargg.core.enums.Language
 
-data class BattleEventModeCreateRequest(
+data class BattleEventModeRegisterRequest(
     val brawlStarsId: Long,
     val brawlStarsName: String,
-    val names: Map<Language, String> = emptyMap(),
+    val messages: Map<Language, String> = emptyMap(),
 )

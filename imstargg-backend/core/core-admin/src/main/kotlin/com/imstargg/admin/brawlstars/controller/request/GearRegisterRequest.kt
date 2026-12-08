@@ -3,8 +3,8 @@ package com.imstargg.admin.brawlstars.controller.request
 import com.imstargg.core.enums.GearRarity
 import com.imstargg.core.enums.Language
 
-data class GearCreateRequest(
+data class GearRegisterRequest(
     val brawlStarsId: Long,
     val rarity: GearRarity,
-    val names: Map<Language, String> = emptyMap(),
+    val messages: Map<Language, String> = emptyMap(),
 )

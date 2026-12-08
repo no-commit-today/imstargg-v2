@@ -2,7 +2,7 @@ package com.imstargg.admin.brawlstars.controller.request
 
 import com.imstargg.core.enums.Language
 
-data class BrawlerSubItemCreateRequest(
+data class BrawlerSubItemRegisterRequest(
     val brawlStarsId: Long,
-    val names: Map<Language, String> = emptyMap(),
+    val messages: Map<Language, String> = emptyMap(),
 )

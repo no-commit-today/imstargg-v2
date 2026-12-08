@@ -59,14 +59,14 @@ class BrawlerSyncTask(
             )
 
         val addedBrawlers = changes.filterIsInstance<BrawlerChange.BrawlerAdded>()
-        val removedBrawlers = changes.filterIsInstance<BrawlerChange.BrawlerRemoved>()
-        val itemChanges = changes - addedBrawlers.toSet() - removedBrawlers.toSet()
+        val deletedBrawlers = changes.filterIsInstance<BrawlerChange.BrawlerDeleted>()
+        val itemChanges = changes - addedBrawlers.toSet() - deletedBrawlers.toSet()
 
         alertAddedBrawlers(addedBrawlers, apiBrawlers.associateBy { it.id })
-        alertRemovedBrawlers(removedBrawlers)
+        alertDeletedBrawlers(deletedBrawlers)
         alertItemChanges(itemChanges)
         log.info {
-            "[$JOB_NAME] 완료 - 저장된 목록 수집 시각=$collectedAt, 신규: ${addedBrawlers.size}건, 삭제: ${removedBrawlers.size}건, 항목 변경: ${itemChanges.size}건"
+            "[$JOB_NAME] 완료 - 저장된 목록 수집 시각=$collectedAt, 신규: ${addedBrawlers.size}건, 삭제: ${deletedBrawlers.size}건, 항목 변경: ${itemChanges.size}건"
         }
     }
 
@@ -183,9 +183,9 @@ class BrawlerSyncTask(
     private fun Set<BrawlerItemRef>?.toBody(): List<Map<String, Any>> =
         orEmpty().sortedBy { it.id }.map { mapOf("id" to it.id, "name" to it.name) }
 
-    private fun alertRemovedBrawlers(removedBrawlers: List<BrawlerChange.BrawlerRemoved>) {
-        if (removedBrawlers.isEmpty()) return
-        val content = removedBrawlers.joinToString("\n") { "brawlStarsId=${it.brawlerId}" }
+    private fun alertDeletedBrawlers(deletedBrawlers: List<BrawlerChange.BrawlerDeleted>) {
+        if (deletedBrawlers.isEmpty()) return
+        val content = deletedBrawlers.joinToString("\n") { "brawlStarsId=${it.brawlerId}" }
         alertManager.alert(
             AlertCommand
                 .builder()
@@ -203,10 +203,10 @@ class BrawlerSyncTask(
                     is BrawlerChange.ItemAdded ->
                         "${change.brawlerName}(${change.brawlerId}) ${change.itemType.label} 추가 " +
                             "${change.itemName}(brawlStarsId=${change.itemId})"
-                    is BrawlerChange.ItemRemoved ->
+                    is BrawlerChange.ItemDeleted ->
                         "${change.brawlerName}(${change.brawlerId}) ${change.itemType.label} 제거 " +
                             "brawlStarsId=${change.itemId}"
-                    is BrawlerChange.BrawlerAdded, is BrawlerChange.BrawlerRemoved ->
+                    is BrawlerChange.BrawlerAdded, is BrawlerChange.BrawlerDeleted ->
                         error("브롤러 단위 변경은 항목 변경 알림 대상이 아닙니다: $change")
                 }
             }

@@ -14,7 +14,7 @@ sealed interface BrawlerChange {
     ) : BrawlerChange
 
     /** DB 는 브롤러 이름을 보존하지 않으므로 ID 만 갖는다. */
-    data class BrawlerRemoved(
+    data class BrawlerDeleted(
         val brawlerId: Long,
     ) : BrawlerChange
 
@@ -26,8 +26,8 @@ sealed interface BrawlerChange {
         val itemName: String,
     ) : BrawlerChange
 
-    /** 제거된 항목은 API 에 더 이상 없으므로 항목 이름을 알 수 없다. */
-    data class ItemRemoved(
+    /** 삭제된 항목은 API 에 더 이상 없으므로 항목 이름을 알 수 없다. */
+    data class ItemDeleted(
         val brawlerId: Long,
         val brawlerName: String,
         val itemType: BrawlerItemType,

@@ -23,21 +23,21 @@ class Player(
     starPowers: List<PlayerBrawlerStarPowerEntity> = emptyList(),
     gadgets: List<PlayerBrawlerGadgetEntity> = emptyList(),
     hyperCharges: List<PlayerBrawlerHyperChargeEntity> = emptyList(),
-    buffys: List<PlayerBrawlerBuffyEntity> = emptyList(),
+    buffies: List<PlayerBrawlerBuffyEntity> = emptyList(),
 ) {
     private val _brawlers: MutableList<PlayerBrawlerEntity> = brawlers.toMutableList()
     private val _gears: MutableList<PlayerBrawlerGearEntity> = gears.toMutableList()
     private val _starPowers: MutableList<PlayerBrawlerStarPowerEntity> = starPowers.toMutableList()
     private val _gadgets: MutableList<PlayerBrawlerGadgetEntity> = gadgets.toMutableList()
     private val _hyperCharges: MutableList<PlayerBrawlerHyperChargeEntity> = hyperCharges.toMutableList()
-    private val _buffys: MutableList<PlayerBrawlerBuffyEntity> = buffys.toMutableList()
+    private val _buffies: MutableList<PlayerBrawlerBuffyEntity> = buffies.toMutableList()
 
     val brawlers: List<PlayerBrawlerEntity> get() = _brawlers
     val gears: List<PlayerBrawlerGearEntity> get() = _gears
     val starPowers: List<PlayerBrawlerStarPowerEntity> get() = _starPowers
     val gadgets: List<PlayerBrawlerGadgetEntity> get() = _gadgets
     val hyperCharges: List<PlayerBrawlerHyperChargeEntity> get() = _hyperCharges
-    val buffys: List<PlayerBrawlerBuffyEntity> get() = _buffys
+    val buffies: List<PlayerBrawlerBuffyEntity> get() = _buffies
 
     fun update(response: PlayerResponse) {
         entity.update(
@@ -74,7 +74,7 @@ class Player(
         val starPowerIdsByBrawlerId = _starPowers.groupBy({ it.playerBrawler.id!! }, { it.starPowerBrawlStarsId })
         val gadgetIdsByBrawlerId = _gadgets.groupBy({ it.playerBrawler.id!! }, { it.gadgetBrawlStarsId })
         val hyperChargeIdsByBrawlerId = _hyperCharges.groupBy({ it.playerBrawler.id!! }, { it.hyperChargeBrawlStarsId })
-        val buffyTypesByBrawlerId = _buffys.groupBy({ it.playerBrawler.id!! }, { it.buffyType })
+        val buffyTypesByBrawlerId = _buffies.groupBy({ it.playerBrawler.id!! }, { it.buffyType })
 
         for (brawlerResponse in response.brawlers) {
             val existing = existingBrawlers[brawlerResponse.id]
@@ -161,7 +161,7 @@ class Player(
         activeBuffies
             .asSequence()
             .filter { it !in existingBuffyTypes }
-            .mapTo(_buffys) { PlayerBrawlerBuffyEntity(brawler, it) }
+            .mapTo(_buffies) { PlayerBrawlerBuffyEntity(brawler, it) }
     }
 
     companion object {

@@ -29,9 +29,9 @@ class BattleEventServiceTest
         @Test
         fun `이벤트 등록 시 맵 이름이 함께 저장된다`() {
             // when
-            sut.createEvent(
+            sut.registerEvent(
                 brawlStarsId = 15000000L,
-                modeId = null,
+                modeBrawlStarsId = null,
                 mapName = "Gem Fort",
                 mapNames = mapOf(Language.KOREAN to "젬 요새", Language.ENGLISH to "Gem Fort"),
             )
@@ -51,10 +51,10 @@ class BattleEventServiceTest
         @Test
         fun `이벤트 모드 등록 시 이름이 함께 저장된다`() {
             // when
-            sut.createMode(
+            sut.registerMode(
                 brawlStarsId = 48000000L,
                 brawlStarsName = "gemGrab",
-                names = mapOf(Language.KOREAN to "젬 그랩", Language.ENGLISH to "Gem Grab"),
+                messages = mapOf(Language.KOREAN to "젬 그랩", Language.ENGLISH to "Gem Grab"),
             )
 
             // then

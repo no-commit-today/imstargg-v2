@@ -38,11 +38,11 @@ class BrawlerServiceTest
         @Test
         fun `브롤러 등록 시 이름과 기어가 함께 저장된다`() {
             // when
-            sut.createBrawler(
+            sut.registerBrawler(
                 brawlStarsId = 16000000L,
                 rarity = BrawlerRarity.MYTHIC,
                 role = BrawlerRole.DAMAGE_DEALER,
-                names = mapOf(Language.KOREAN to "셸리", Language.ENGLISH to "Shelly"),
+                messages = mapOf(Language.KOREAN to "셸리", Language.ENGLISH to "Shelly"),
                 gearBrawlStarsIds = setOf(62000000L, 62000001L),
             )
 
@@ -64,10 +64,10 @@ class BrawlerServiceTest
         @Test
         fun `스타파워 등록 시 이름이 함께 저장된다`() {
             // when
-            sut.createStarPower(
+            sut.registerStarPower(
                 brawlerBrawlStarsId = 16000000L,
                 brawlStarsId = 23000100L,
-                names = mapOf(Language.KOREAN to "조개 충격", Language.ENGLISH to "Shell Shock"),
+                messages = mapOf(Language.KOREAN to "조개 충격", Language.ENGLISH to "Shell Shock"),
             )
 
             // then
@@ -85,15 +85,15 @@ class BrawlerServiceTest
         @Test
         fun `가젯과 하이퍼차지 등록 시 이름이 함께 저장된다`() {
             // when
-            sut.createGadget(
+            sut.registerGadget(
                 brawlerBrawlStarsId = 16000000L,
                 brawlStarsId = 23000200L,
-                names = mapOf(Language.KOREAN to "빠른 장전"),
+                messages = mapOf(Language.KOREAN to "빠른 장전"),
             )
-            sut.createHyperCharge(
+            sut.registerHyperCharge(
                 brawlerBrawlStarsId = 16000000L,
                 brawlStarsId = 23000300L,
-                names = mapOf(Language.ENGLISH to "Supercharged"),
+                messages = mapOf(Language.ENGLISH to "Supercharged"),
             )
 
             // then
@@ -114,7 +114,7 @@ class BrawlerServiceTest
         @Test
         fun `이름 없이 스타파워를 등록하면 메시지가 저장되지 않는다`() {
             // when
-            sut.createStarPower(brawlerBrawlStarsId = 16000000L, brawlStarsId = 23000400L, names = emptyMap())
+            sut.registerStarPower(brawlerBrawlStarsId = 16000000L, brawlStarsId = 23000400L, messages = emptyMap())
 
             // then
             assertThat(starPowerJpaRepository.findAllByBrawlerBrawlStarsIdAndDeletedAtIsNull(16000000L)).hasSize(1)

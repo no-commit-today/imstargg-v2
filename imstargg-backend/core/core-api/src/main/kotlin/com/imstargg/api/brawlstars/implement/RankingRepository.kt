@@ -35,20 +35,20 @@ class RankingRepository(
     private val brawlStarsImageRepositoryWithCache: BrawlStarsImageRepositoryWithCache,
 ) {
     fun findPlayerRankings(country: Country): List<PlayerRanking> {
-        val latestRanking =
+        val lastRanking =
             playerRankingJpaRepository
                 .findTopByCountryOrderByCollectedAtDesc(country)
                 ?: return emptyList()
 
-        val latestItems =
+        val lastItems =
             playerRankingItemJpaRepository
-                .findAllByPlayerRanking(latestRanking)
+                .findAllByPlayerRanking(lastRanking)
 
         val previousRanking =
             playerRankingJpaRepository
                 .findTopByCountryAndCollectedAtLessThanOrderByCollectedAtDesc(
                     country,
-                    latestRanking.collectedAt,
+                    lastRanking.collectedAt,
                 )
 
         val previousRankMap =
@@ -59,9 +59,9 @@ class RankingRepository(
             } ?: emptyMap()
 
         val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
-        return latestItems.map { item ->
+        return lastItems.map { item ->
             toPlayerRanking(
-                entity = latestRanking,
+                entity = lastRanking,
                 item = item,
                 previousRankMap = previousRankMap,
                 iconImageUrls = iconImageUrls,
@@ -73,23 +73,23 @@ class RankingRepository(
         country: Country,
         brawlerId: BrawlStarsId,
     ): List<BrawlerRanking> {
-        val latestRanking =
+        val lastRanking =
             brawlerRankingJpaRepository
                 .findTopByCountryAndBrawlerBrawlStarsIdOrderByCollectedAtDesc(
                     country,
                     brawlerId.value,
                 ) ?: return emptyList()
 
-        val latestItems =
+        val lastItems =
             brawlerRankingItemJpaRepository
-                .findAllByBrawlerRanking(latestRanking)
+                .findAllByBrawlerRanking(lastRanking)
 
         val previousRanking =
             brawlerRankingJpaRepository
                 .findTopByCountryAndBrawlerBrawlStarsIdAndCollectedAtLessThanOrderByCollectedAtDesc(
                     country,
                     brawlerId.value,
-                    latestRanking.collectedAt,
+                    lastRanking.collectedAt,
                 )
 
         val previousRankMap =
@@ -100,9 +100,9 @@ class RankingRepository(
             } ?: emptyMap()
 
         val iconImageUrls = brawlStarsImageRepositoryWithCache.findPlayerIconImageUrls()
-        return latestItems.map { item ->
+        return lastItems.map { item ->
             toBrawlerRanking(
-                entity = latestRanking,
+                entity = lastRanking,
                 item = item,
                 previousRankMap = previousRankMap,
                 iconImageUrls = iconImageUrls,
@@ -111,20 +111,20 @@ class RankingRepository(
     }
 
     fun findClubRankings(country: Country): List<ClubRanking> {
-        val latestRanking =
+        val lastRanking =
             clubRankingJpaRepository
                 .findTopByCountryOrderByCollectedAtDesc(country)
                 ?: return emptyList()
 
-        val latestItems =
+        val lastItems =
             clubRankingItemJpaRepository
-                .findAllByClubRanking(latestRanking)
+                .findAllByClubRanking(lastRanking)
 
         val previousRanking =
             clubRankingJpaRepository
                 .findTopByCountryAndCollectedAtLessThanOrderByCollectedAtDesc(
                     country,
-                    latestRanking.collectedAt,
+                    lastRanking.collectedAt,
                 )
 
         val previousRankMap =
@@ -135,9 +135,9 @@ class RankingRepository(
             } ?: emptyMap()
 
         val badgeImageUrls = brawlStarsImageRepositoryWithCache.findClubBadgeImageUrls()
-        return latestItems.map { item ->
+        return lastItems.map { item ->
             toClubRanking(
-                entity = latestRanking,
+                entity = lastRanking,
                 item = item,
                 previousRankMap = previousRankMap,
                 badgeImageUrls = badgeImageUrls,

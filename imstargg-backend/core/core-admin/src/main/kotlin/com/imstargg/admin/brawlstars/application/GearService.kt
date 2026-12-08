@@ -1,11 +1,11 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.admin.brawlstars.domain.Gear
-import com.imstargg.admin.brawlstars.domain.ImageUpdate
+import com.imstargg.admin.brawlstars.domain.ImageUpload
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.admin.brawlstars.implement.deleteAfterCommit
-import com.imstargg.admin.brawlstars.implement.toNameMap
+import com.imstargg.admin.brawlstars.implement.toMessages
 import com.imstargg.core.enums.GearRarity
 import com.imstargg.core.enums.Language
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
@@ -44,7 +44,7 @@ class GearService(
         return gears.map { gear ->
             Gear(
                 brawlStarsId = gear.brawlStarsId,
-                names = toNameMap(messagesByBrawlStarsId[gear.brawlStarsId]),
+                names = toMessages(messagesByBrawlStarsId[gear.brawlStarsId]),
                 rarity = gear.rarity,
                 imageUrl = imagesByBrawlStarsId[gear.brawlStarsId]?.let { cloudFrontProperties.imageUrl(it.storedName) },
             )
@@ -52,51 +52,51 @@ class GearService(
     }
 
     @Transactional
-    fun create(
+    fun registerGear(
         brawlStarsId: Long,
         rarity: GearRarity,
-        names: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
         gearJpaRepository.save(GearEntity(brawlStarsId, rarity))
-        doUpdateMessages(MessageType.GEAR_NAME, brawlStarsId, names)
+        doUpdateMessages(MessageType.GEAR_NAME, brawlStarsId, messages)
     }
 
     @Transactional
     fun updateGearMessages(
         brawlStarsId: Long,
-        langMap: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
-        doUpdateMessages(MessageType.GEAR_NAME, brawlStarsId, langMap)
+        doUpdateMessages(MessageType.GEAR_NAME, brawlStarsId, messages)
     }
 
     @Transactional
-    fun updateGearImage(
+    fun uploadGearImage(
         brawlStarsId: Long,
-        update: ImageUpdate,
+        upload: ImageUpload,
     ) {
-        doUpdateImage(BrawlStarsImageType.GEAR, brawlStarsId, update)
+        doUploadImage(BrawlStarsImageType.GEAR, brawlStarsId, upload)
     }
 
     private fun doUpdateMessages(
         type: MessageType,
         brawlStarsId: Long,
-        langMap: Map<Language, String>,
+        messages: Map<Language, String>,
     ) {
         messageJpaRepository.deleteAllByTypeAndBrawlStarsId(type, brawlStarsId)
         messageJpaRepository.flush()
-        langMap.filter { it.value.isNotBlank() }.forEach { (lang, content) ->
+        messages.filter { it.value.isNotBlank() }.forEach { (lang, content) ->
             messageJpaRepository.save(MessageEntity(type, brawlStarsId, lang, content))
         }
     }
 
-    private fun doUpdateImage(
+    private fun doUploadImage(
         type: BrawlStarsImageType,
         brawlStarsId: Long,
-        update: ImageUpdate,
+        upload: ImageUpload,
     ) {
-        val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, update.ext)
+        val storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, upload.ext)
         val existing = imageJpaRepository.findByTypeAndBrawlStarsId(type, brawlStarsId)
-        imageStorage.upload(storedName, update.inputStream, update.contentType)
+        imageStorage.upload(storedName, upload.inputStream, upload.contentType)
         imageJpaRepository.deleteByTypeAndBrawlStarsId(type, brawlStarsId)
         imageJpaRepository.flush()
         imageJpaRepository.save(BrawlStarsImageEntity(type, brawlStarsId, storedName))

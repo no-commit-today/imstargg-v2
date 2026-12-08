@@ -20,9 +20,9 @@ class BrawlerChangeDetector {
             apiBrawlers
                 .filter { it.id !in stored.brawlerIds && it.id !in stored.deletedBrawlerIds }
                 .map { BrawlerChange.BrawlerAdded(brawlerId = it.id, brawlerName = it.name) }
-        val removedBrawlers =
+        val deletedBrawlers =
             (stored.brawlerIds - apiIds)
-                .map { BrawlerChange.BrawlerRemoved(brawlerId = it) }
+                .map { BrawlerChange.BrawlerDeleted(brawlerId = it) }
         val itemChanges =
             apiBrawlers
                 .filter { it.id in stored.brawlerIds }
@@ -34,7 +34,7 @@ class BrawlerChangeDetector {
                     )
                 }
 
-        return addedBrawlers + removedBrawlers + itemChanges
+        return addedBrawlers + deletedBrawlers + itemChanges
     }
 
     private fun detectItemChanges(
@@ -60,16 +60,16 @@ class BrawlerChangeDetector {
                             itemName = it.name,
                         )
                     }
-            val removedItems =
+            val deletedItems =
                 (dbItemIds - apiItemIds)
                     .map {
-                        BrawlerChange.ItemRemoved(
+                        BrawlerChange.ItemDeleted(
                             brawlerId = brawler.id,
                             brawlerName = brawler.name,
                             itemType = itemType,
                             itemId = it,
                         )
                     }
-            addedItems + removedItems
+            addedItems + deletedItems
         }
 }

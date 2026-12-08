@@ -1,7 +1,7 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.CoreAdminContextTest
-import com.imstargg.admin.brawlstars.domain.ImageUpdate
+import com.imstargg.admin.brawlstars.domain.ImageUpload
 import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
@@ -41,7 +41,7 @@ class ImageServiceTest
 
         @Test
         fun `올리면 유형의 키로 저장하고 행을 만든다`() {
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
 
             verify(exactly = 1) { imageStorage.upload("player/icon/28000001.png", any(), "image/png") }
             val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.PLAYER_ICON, 28000001L)
@@ -50,7 +50,7 @@ class ImageServiceTest
 
         @Test
         fun `버피 상태 이미지는 아이템 id 의 buffy 키로 저장하고 행을 만든다`() {
-            sut.updateImage(BrawlStarsImageType.GADGET_BUFFY_STATE, 23000513L, image("webp"))
+            sut.uploadImage(BrawlStarsImageType.GADGET_BUFFY_STATE, 23000513L, image("webp"))
 
             verify(exactly = 1) { imageStorage.upload("gadget/buffy/23000513.webp", any(), "image/webp") }
             val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.GADGET_BUFFY_STATE, 23000513L)
@@ -59,17 +59,17 @@ class ImageServiceTest
 
         @Test
         fun `같은 id 를 다시 올리면 행이 하나로 남는다`() {
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
 
             assertThat(imageJpaRepository.findAll()).hasSize(1)
         }
 
         @Test
         fun `확장자가 바뀌면 옛 파일을 지운다`() {
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
 
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("webp"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("webp"))
 
             verify(exactly = 1) { imageStorage.delete("player/icon/28000001.png") }
             val rows = imageJpaRepository.findAll()
@@ -78,8 +78,8 @@ class ImageServiceTest
 
         @Test
         fun `확장자가 같으면 지우지 않는다`() {
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
 
             verify(exactly = 0) { imageStorage.delete(any()) }
         }
@@ -88,7 +88,7 @@ class ImageServiceTest
         fun `스토리지가 실패하면 행을 만들지 않는다`() {
             every { imageStorage.upload(any(), any(), any()) } throws IllegalStateException("storage down")
 
-            assertThatThrownBy { sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png")) }
+            assertThatThrownBy { sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png")) }
                 .isInstanceOf(IllegalStateException::class.java)
             assertThat(imageJpaRepository.findAll()).isEmpty()
         }
@@ -100,17 +100,17 @@ class ImageServiceTest
                 transactionActiveDuringUpload = TransactionSynchronizationManager.isActualTransactionActive()
             }
 
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
 
             assertThat(transactionActiveDuringUpload).isFalse()
         }
 
         @Test
         fun `옛 파일 지우기가 실패해도 등록은 성공한다`() {
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("png"))
             every { imageStorage.delete(any()) } throws IllegalStateException("storage down")
 
-            sut.updateImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("webp"))
+            sut.uploadImage(BrawlStarsImageType.PLAYER_ICON, 28000001L, image("webp"))
 
             val rows = imageJpaRepository.findAll()
             assertThat(rows.map { it.storedName }).containsExactly("player/icon/28000001.webp")
@@ -214,7 +214,7 @@ class ImageServiceTest
 
         @Test
         fun `브롤러 핀을 올리면 brawler pin 키로 저장하고 행을 만든다`() {
-            sut.updateImage(BrawlStarsImageType.BRAWLER_PIN, 16000094L, image("webp"))
+            sut.uploadImage(BrawlStarsImageType.BRAWLER_PIN, 16000094L, image("webp"))
 
             verify(exactly = 1) { imageStorage.upload("brawler/pin/16000094.webp", any(), "image/webp") }
             val row = imageJpaRepository.findByTypeAndBrawlStarsId(BrawlStarsImageType.BRAWLER_PIN, 16000094L)
@@ -235,7 +235,7 @@ class ImageServiceTest
         }
 
         private fun image(ext: String) =
-            ImageUpdate(
+            ImageUpload(
                 inputStream = byteArrayOf(1, 2, 3).inputStream(),
                 contentType = "image/$ext",
                 ext = ext,

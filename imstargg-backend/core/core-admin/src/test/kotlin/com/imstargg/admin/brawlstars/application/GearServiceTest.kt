@@ -28,10 +28,10 @@ class GearServiceTest
         @Test
         fun `기어 등록 시 이름이 함께 저장된다`() {
             // when
-            sut.create(
+            sut.registerGear(
                 brawlStarsId = 62000000L,
                 rarity = GearRarity.SUPER_RARE,
-                names = mapOf(Language.KOREAN to "속도", Language.ENGLISH to "Speed"),
+                messages = mapOf(Language.KOREAN to "속도", Language.ENGLISH to "Speed"),
             )
 
             // then

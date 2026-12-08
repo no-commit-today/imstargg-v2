@@ -1,7 +1,7 @@
 package com.imstargg.admin.brawlstars.application
 
 import com.imstargg.admin.brawlstars.domain.Image
-import com.imstargg.admin.brawlstars.domain.ImageUpdate
+import com.imstargg.admin.brawlstars.domain.ImageUpload
 import com.imstargg.admin.brawlstars.domain.UnregisteredImages
 import com.imstargg.admin.brawlstars.implement.CloudFrontProperties
 import com.imstargg.admin.brawlstars.implement.ImageStorage
@@ -26,10 +26,10 @@ class ImageService(
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
-    fun updateImage(
+    fun uploadImage(
         type: BrawlStarsImageType,
         brawlStarsId: Long,
-        update: ImageUpdate,
+        upload: ImageUpload,
     ) {
         if (type == BrawlStarsImageType.BATTLE_EVENT_MAP) {
             imageTargetReader.requireBattleEvent(brawlStarsId)
@@ -37,11 +37,11 @@ class ImageService(
         if (type == BrawlStarsImageType.BRAWLER_PRESTIGE_ICON) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "브롤러 프레스티지 아이콘 등록은 중단되었습니다.")
         }
-        val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = update.ext)
+        val storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = upload.ext)
         imageStorage.upload(
             key = storedName,
-            inputStream = update.inputStream,
-            contentType = update.contentType,
+            inputStream = upload.inputStream,
+            contentType = upload.contentType,
         )
         val previousStoredName =
             transactionTemplate.execute {
