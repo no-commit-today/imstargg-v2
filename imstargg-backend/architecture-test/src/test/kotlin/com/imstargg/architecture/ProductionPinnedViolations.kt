@@ -176,12 +176,6 @@ val PINNED_SOURCE_RULES: Set<Violation> =
             "com/imstargg/worker/renewal/application/player/PlayerRenewalService.kt",
             "com.imstargg.client.brawlstars.response.BattleResponse",
         ),
-        // §7-12: 관리자의 이미지 컨트롤러가 이미지 대상을 읽는 컴포넌트의 상수를 읽는다
-        Violation(
-            "ENTRY_TO_IMPLEMENT",
-            "com/imstargg/admin/brawlstars/controller/ImageController.kt",
-            "com.imstargg.admin.brawlstars.implement.ImageTargetReader",
-        ),
         // §7-13: 관리자의 Service 가 응답·요청 타입을 import 한다
         Violation(
             "TO_ENTRY_LAYER",

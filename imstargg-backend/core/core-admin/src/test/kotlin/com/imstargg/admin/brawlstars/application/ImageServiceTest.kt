@@ -17,7 +17,9 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.springframework.http.HttpStatus
 import org.springframework.transaction.support.TransactionSynchronizationManager
+import org.springframework.web.server.ResponseStatusException
 
 @AutoConfigureMockMvc
 @Import(ImageTargetFixture::class)
@@ -200,6 +202,15 @@ class ImageServiceTest
             assertThat(result.targetCount).isEqualTo(3)
             assertThat(result.registeredCount).isEqualTo(1)
             assertThat(result.unregisteredBrawlStarsIds).containsExactly(16000000L, 16000002L)
+        }
+
+        @Test
+        fun `미등록 조회는 등록 대상이 아닌 유형이면 400 으로 거절한다`() {
+            assertThatThrownBy { sut.findUnregistered(BrawlStarsImageType.GADGET) }
+                .isInstanceOfSatisfying(ResponseStatusException::class.java) {
+                    assertThat(it.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+                    assertThat(it.reason).startsWith("미등록 조회는 ").endsWith(" 유형만 받습니다.")
+                }
         }
 
         @Test

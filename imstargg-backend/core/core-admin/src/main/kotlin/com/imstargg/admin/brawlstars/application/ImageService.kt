@@ -65,6 +65,12 @@ class ImageService(
             .map { ImageResponse(it.brawlStarsId, "${cloudFrontProperties.baseUrl}/${it.storedName}") }
 
     fun findUnregistered(type: BrawlStarsImageType): UnregisteredImagesResponse {
+        if (type !in ImageTargetReader.TARGET_TYPES) {
+            throw ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "미등록 조회는 ${ImageTargetReader.TARGET_TYPES.joinToString()} 유형만 받습니다.",
+            )
+        }
         val targetIds = imageTargetReader.findTargetIds(type)
         val registeredIds = imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.brawlStarsId }.toSet()
         val unregisteredIds = (targetIds - registeredIds).sorted()
