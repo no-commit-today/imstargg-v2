@@ -17,6 +17,9 @@
 @media (hover: hover) { .isg-select:hover { background: var(--fill-hover); } }
 .isg-select:active { background: var(--fill-hover); }
 .isg-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 값 · 줄 앞의 게임 그림(티어 구간의 트로피 · 랭크 등, 선택). 비율이 제각각인 그림도 같은 칸에 맞춰 글자 줄을 맞춘다.
+   isg-icon 이 아니다: 고르지 않은 줄의 isg-icon 은 숨는다(check). */
+.isg-select__img, .isg-menu__img { flex: none; width: 20px; height: 20px; object-fit: contain; }
 .isg-select .isg-icon { color: var(--ink-2); transition: transform var(--dur-state); } /* 목록은 움직임 없이 바로 뜨고 꺾쇠만 돈다 */
 .isg-select[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 

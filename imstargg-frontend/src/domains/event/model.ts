@@ -4,6 +4,7 @@ import type {
   BattleEventResponse,
   RotationBattleEventResponse,
 } from "@/domains/event/dto";
+import { toEventModeKey, type EventModeKey } from "@/domains/event/modeKey";
 import { pickName } from "@/lib/i18n";
 
 export interface BattleEventMode {
@@ -12,6 +13,8 @@ export interface BattleEventMode {
   iconImageUrl: string | null;
   /** 통계 수집 유형. 통계를 모으지 않는 모드는 본래 결과형이어도 null. */
   resultType: BattleEventModeResultType | null;
+  /** 모드 색 키. 색을 정하지 않은 모드는 null(회색 띠). */
+  colorKey: EventModeKey | null;
 }
 
 export interface BattleEvent {
@@ -33,6 +36,7 @@ export function toBattleEventMode(dto: BattleEventModeResponse): BattleEventMode
     name: pickName(dto.name),
     iconImageUrl: dto.iconImageUrl,
     resultType: dto.resultType ?? null,
+    colorKey: toEventModeKey(dto.colorKey),
   };
 }
 

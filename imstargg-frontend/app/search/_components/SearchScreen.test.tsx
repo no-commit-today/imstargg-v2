@@ -66,7 +66,7 @@ const club = (i: number, name = `콜트 연구회${i}`): Club => ({
   members: Array.from({ length: 27 }, (_, m) => ({ tag: `#2P${m}`, name: `m${m}`, nameColor: null, role: "MEMBER" as const, trophies: 1, iconId: 1, iconImageUrl: null })),
 });
 const COLT: Brawler = { id: 16000001, name: "콜트", rarity: "RARE", role: "DAMAGE_DEALER", portraitImageUrl: null, pinImageUrl: null };
-const HEIST: BattleEvent = { id: 15000001, mode: { id: 2, name: "하이스트", iconImageUrl: null, resultType: "RESULT" }, mapName: "콜트 금고", mapImageUrl: null };
+const HEIST: BattleEvent = { id: 15000001, mode: { id: 2, name: "하이스트", iconImageUrl: null, resultType: "RESULT", colorKey: "heist" }, mapName: "콜트 금고", mapImageUrl: null };
 
 const nameView = (over: Partial<SearchView> = {}): SearchView => ({
   query: "콜트",

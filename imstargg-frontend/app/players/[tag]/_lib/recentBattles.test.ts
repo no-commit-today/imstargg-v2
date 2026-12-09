@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { Battle, BattlePlayer } from "@/domains/battle/model";
 import { toModeWinRates, toRecentSummary } from "./recentBattles";
+import type { EventModeKey } from "@/domains/event/modeKey";
 
 const ME = "#2LYV0CGPJ";
 
@@ -19,6 +20,8 @@ function player(tag: string, brawlerId: number, name: string, role: BrawlerRole 
   };
 }
 
+const COLOR: Partial<Record<number, EventModeKey>> = { 0: "gem-grab", 2: "heist", 6: "showdown" };
+
 type B = { result?: Battle["result"]; rank?: number | null; me?: [number, string, BrawlerRole]; modeId?: number | null; mode?: Battle["mode"]; teams?: number };
 
 function battle({ result = null, rank = null, me = [16000001, "콜트", "DAMAGE_DEALER"], modeId = 2, mode = "HEIST", teams = 2 }: B): Battle {
@@ -28,7 +31,7 @@ function battle({ result = null, rank = null, me = [16000001, "콜트", "DAMAGE_
     event:
       modeId === null
         ? null
-        : { id: 1, modeId, modeName: modeId === 2 ? "하이스트" : `모드${modeId}`, modeIconUrl: `m/${modeId}`, mapName: "맵" },
+        : { id: 1, modeId, modeColorKey: COLOR[modeId] ?? null, modeName: modeId === 2 ? "하이스트" : `모드${modeId}`, modeIconUrl: `m/${modeId}`, mapName: "맵" },
     mode,
     type: "RANKED",
     result,

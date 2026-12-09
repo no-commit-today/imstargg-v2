@@ -24,6 +24,7 @@ import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/sta
 import {
   DEFAULT_TROPHY_RANGE,
   STATS_TIER_RANGES,
+  TIER_RANGE_ICONS,
   TIER_RANGE_LABELS,
   parseTierRange,
 } from "@/domains/statistics/ranges";
@@ -48,7 +49,11 @@ const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as co
 const FILTER_DEFAULTS = {};
 /** 쪽 안 목차의 절. '잘 맞는 이벤트'(#maps)는 이벤트별 승률 묶음 API 가 없어 그리지 않으므로 목차에도 없다. */
 const TOC_IDS = ["overview", "matchups", "build", "ranking"] as const;
-const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({ value: v, label: TIER_RANGE_LABELS[v] }));
+const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({
+  value: v,
+  label: TIER_RANGE_LABELS[v],
+  iconUrl: TIER_RANGE_ICONS[v],
+}));
 
 /**
  * 1024 미만의 지표 띠(티어 · 승률 · 픽률) 또는 그 자리의 상태 카드. 1024 이상은 머리 안의 띠가 맡아 CSS 로 숨긴다.

@@ -5,7 +5,7 @@ import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Battle, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
 import { countedBattleResult, findPlayerInBattle, summarizeBattles, SUMMARY_BATTLE_LIMIT } from "@/domains/battle/summary";
-import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
+import type { EventModeKey } from "@/domains/event/modeKey";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import { decidedRate, percentText, ROLE_ORDER } from "./labels";
@@ -144,7 +144,7 @@ const MODE_ROWS = 5;
 export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | null {
   const counted = countedBattles(battles);
   if (counted.length === 0) return null;
-  const modes = new Map<string, Tally & { name: string; modeId: number | null; iconUrl: string | null }>();
+  const modes = new Map<string, Tally & { name: string; modeKey: EventModeKey | null; iconUrl: string | null }>();
   for (const { battle, result } of counted) {
     const modeId = battle.event?.modeId ?? null;
     const key = modeId !== null ? String(modeId) : battle.mode;
@@ -154,7 +154,7 @@ export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | n
         victories: 0,
         defeats: 0,
         name: battle.event?.modeName ?? modeLabel(battle.mode),
-        modeId,
+        modeKey: battle.event?.modeColorKey ?? null,
         iconUrl: battle.event?.modeIconUrl ?? null,
       });
     }
@@ -166,7 +166,7 @@ export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | n
     rows: sorted.slice(0, MODE_ROWS).map(([key, m]) => ({
       key,
       name: m.name,
-      modeKey: eventModeKey(m.modeId),
+      modeKey: m.modeKey,
       iconUrl: m.iconUrl,
       battles: m.battles,
       winRate: percentText(decidedRate(m.victories, m.defeats)),

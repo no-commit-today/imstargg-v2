@@ -48,16 +48,25 @@ const result = (total: number, win: number) => ({
 });
 const RANK = { content: [{ brawler: COLT, totalBattleCount: 2137, averageRank: 3.9 }] };
 
-type Opts = { eventStatus?: number; rotationStatus?: number; patches?: unknown[]; statsStatus?: number };
+/** 이번 시즌 경쟁전 맵 목록: 인기 급증(브롤볼) · 뜨거운 감자(하이스트). */
+const RANKED = { content: [EVENTS["15001330"], EVENTS["15000053"]] };
+
+type Opts = { eventStatus?: number; rotationStatus?: number; rankedStatus?: number; patches?: unknown[]; statsStatus?: number };
 
 /** 받은 통계 요청(패치 포함)의 주소를 돌려준다. */
 function useApi(opts: Opts = {}) {
   const stats: URL[] = [];
   const eventCalls: string[] = [];
+  const rankedCalls: string[] = [];
   server.use(
     http.get("*/v1/events/rotation", () =>
       opts.rotationStatus ? new HttpResponse(null, { status: opts.rotationStatus }) : HttpResponse.json(ROTATION),
     ),
+    // ':id' 보다 앞에 둔다(뒤에 두면 ':id' 가 ranked 를 먼저 잡는다).
+    http.get("*/v1/events/ranked", ({ request }) => {
+      rankedCalls.push(request.url);
+      return opts.rankedStatus ? new HttpResponse(null, { status: opts.rankedStatus }) : HttpResponse.json(RANKED);
+    }),
     http.get("*/v1/events/:id", ({ params }) => {
       eventCalls.push(String(params.id));
       if (opts.eventStatus) return new HttpResponse(null, { status: opts.eventStatus });
@@ -73,23 +82,25 @@ function useApi(opts: Opts = {}) {
       return HttpResponse.json(url.searchParams.has("eventId") ? result(290962, 0.581) : result(12381058, 0.558));
     }),
   );
-  return { stats, eventCalls };
+  return { stats, eventCalls, rankedCalls };
 }
 
 const paths = (urls: URL[]) => urls.map((u) => u.pathname.replace(/^.*\/v1\/statistics/, ""));
 
 describe("loadEventPage", () => {
   it("숫자가 아닌 id 는 부르지 않고 null", async () => {
-    const { stats, eventCalls } = useApi();
+    const { stats, eventCalls, rankedCalls } = useApi();
     expect(await loadEventPage("abc")).toBeNull();
     expect(eventCalls).toEqual([]);
     expect(stats).toEqual([]);
+    expect(rankedCalls).toEqual([]);
   });
 
   it("없는 이벤트(404)는 null, 통계를 부르지 않는다", async () => {
-    const { stats } = useApi();
+    const { stats, rankedCalls } = useApi();
     expect(await loadEventPage("99999999")).toBeNull();
     expect(stats).toEqual([]);
+    expect(rankedCalls).toEqual([]);
   });
 
   it("결과형: 이벤트 · 로테이션 종료 시각 · 패치 · 이벤트 1인 통계 + 전체 1인 통계(최신 패치 · 트로피 1,000+)", async () => {
@@ -166,5 +177,19 @@ describe("loadEventPage", () => {
     await expect(loadEventPage("15001330")).rejects.toThrow();
     useApi({ statsStatus: 503 });
     await expect(loadEventPage("15001330")).rejects.toThrow();
+  });
+
+  it("이번 시즌 경쟁전 맵 목록에 있으면 ranked 참, 없으면 거짓", async () => {
+    useApi();
+    expect((await loadEventPage("15001330"))?.ranked).toBe(true);
+    expect((await loadEventPage("15000959"))?.ranked).toBe(false);
+  });
+
+  it("경쟁전 맵 목록이 실패해도 쪽 데이터는 돌려주고 ranked 는 거짓", async () => {
+    useApi({ rankedStatus: 500 });
+    const data = await loadEventPage("15001330");
+    expect(data?.event.mapName).toBe("인기 급증");
+    expect(data?.endTime).toBe("2026-12-06T08:00:00Z");
+    expect(data?.ranked).toBe(false);
   });
 });

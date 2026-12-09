@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
 import { nextRefreshTarget, remainingLabel, rotationCards, toEventCard } from "./eventCards";
+import type { EventModeKey } from "@/domains/event/modeKey";
 
 /** 시안의 남은 시간 기준 시각(결정 기록 `design-mockups/project/docs/DECISIONS.md` 15장, 한국 12-06 08:12). */
 const NOW = Date.parse("2026-12-05T23:12:00Z");
 
+const COLOR: Partial<Record<number, EventModeKey>> = { 0: "gem-grab", 3: "bounty", 5: "brawl-ball", 31: "clean-out", 35: "knockout" };
 const ev = (id: number, map: string, modeId: number | null, modeName = "모드"): BattleEvent => ({
   id,
-  mode: modeId === null ? null : { id: modeId, name: modeName, iconImageUrl: `https://cdn.test/mode/${modeId}.webp`, resultType: "RESULT" },
+  mode: modeId === null ? null : { id: modeId, name: modeName, iconImageUrl: `https://cdn.test/mode/${modeId}.webp`, resultType: "RESULT", colorKey: COLOR[modeId] ?? null },
   mapName: map,
   mapImageUrl: `https://cdn.test/map/${id}.webp`,
 });

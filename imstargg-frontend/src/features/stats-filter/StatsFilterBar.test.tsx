@@ -81,4 +81,17 @@ describe("StatsFilterBar", () => {
     await pick(user, /트로피 구간/, "브롤러 2,000+");
     expect(window.location.search).toBe("?trophy=TROPHY_2000_PLUS");
   });
+
+  it("티어 구간 셀렉트는 트리거와 목록 줄에 구간 그림, 트로피 구간 셀렉트에는 그림이 없다", async () => {
+    const user = userEvent.setup();
+    render(<Harness trophy />);
+    const tier = screen.getByRole("combobox", { name: /^티어 구간/ });
+    expect(tier.querySelector("img.isg-select__img")).toHaveAttribute("src", "/assets/icon_trophy.webp");
+    expect(screen.getByRole("combobox", { name: /^트로피 구간/ }).querySelector("img")).toBeNull();
+    await user.click(tier);
+    expect(screen.getByRole("option", { name: "마스터+" }).querySelector("img.isg-menu__img")).toHaveAttribute(
+      "src",
+      "/assets/ranked_masters_1.png",
+    );
+  });
 });

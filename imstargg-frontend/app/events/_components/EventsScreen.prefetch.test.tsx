@@ -19,7 +19,7 @@ afterEach(() => {
 
 const ev = (id: number, map: string): BattleEvent => ({
   id,
-  mode: { id: 5, name: "브롤볼", iconImageUrl: null, resultType: "RESULT" },
+  mode: { id: 5, name: "브롤볼", iconImageUrl: null, resultType: "RESULT", colorKey: "brawl-ball" },
   mapName: map,
   mapImageUrl: null,
 });

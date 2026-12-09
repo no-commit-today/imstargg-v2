@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   STATS_TIER_RANGES,
   BRAWLER_TROPHY_RANGES,
+  TIER_RANGE_ICONS,
   TIER_RANGE_LABELS,
   TROPHY_RANGE_LABELS,
   parseTierRange,
@@ -79,5 +80,20 @@ describe("parseTrophyRange", () => {
   });
   it("알 수 없는 값은 TROPHY_1000_PLUS 로 fallback", () => {
     expect(parseTrophyRange("FOO")).toBe("TROPHY_1000_PLUS");
+  });
+});
+
+describe("TIER_RANGE_ICONS", () => {
+  it("티어 구간 여덟 모두 그림이 있고, 트로피는 트로피 · 경쟁전은 각 등급 I 단계 그림(디자인 시스템 Game 자산 사본)", () => {
+    expect(STATS_TIER_RANGES.map((r) => TIER_RANGE_ICONS[r])).toEqual([
+      "/assets/icon_trophy.webp",
+      "/assets/icon_trophy.webp",
+      "/assets/icon_trophy.webp",
+      "/assets/icon_trophy.webp",
+      "/assets/icon_trophy.webp",
+      "/assets/ranked_mythic_1.png",
+      "/assets/ranked_legendary_1.png",
+      "/assets/ranked_masters_1.png",
+    ]);
   });
 });

@@ -4,7 +4,7 @@ import type { BattleEvent, BattleEventMode } from "@/domains/event/model";
 
 const event = (mode: Pick<BattleEventMode, "name" | "resultType">): BattleEvent => ({
   id: 15000001,
-  mode: { id: 0, iconImageUrl: null, ...mode },
+  mode: { id: 0, iconImageUrl: null, colorKey: null, ...mode },
   mapName: "광산 분쟁",
   mapImageUrl: null,
 });

@@ -4,8 +4,14 @@ import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEve
 import { Popover } from "radix-ui";
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
+import { GameImage } from "./GameImage";
 
-export type SelectOption<V extends string = string> = { value: V; label: string };
+export type SelectOption<V extends string = string> = {
+  value: V;
+  label: string;
+  /** 값 · 줄 앞의 게임 그림 주소(README Select: 티어 구간의 트로피 · 랭크 그림). 꾸밈이라 이름은 글자가 맡는다. */
+  iconUrl?: string;
+};
 
 export type SelectProps<V extends string = string> = {
   /** 고르는 것의 이름(트리거의 `isg-sr` 와 목록 aria-label, 예: "티어 구간"). 화면에는 쓰지 않는다. */
@@ -182,6 +188,9 @@ export function Select<V extends string = string>({
             <span className="isg-sr" id={`${baseId}-label`}>
               {label}{" "}
             </span>
+            {options[selectedIndex]?.iconUrl ? (
+              <GameImage className="isg-select__img" src={options[selectedIndex].iconUrl} alt="" loading="eager" />
+            ) : null}
             <span className="isg-select__value" id={`${baseId}-value`}>
               {options[selectedIndex]?.label}
             </span>
@@ -224,6 +233,7 @@ export function Select<V extends string = string>({
                   onClick={() => choose(i)}
                 >
                   <Check className="isg-icon isg-icon--sm" aria-hidden="true" />
+                  {option.iconUrl ? <GameImage className="isg-menu__img" src={option.iconUrl} alt="" /> : null}
                   {option.label}
                 </li>
               ))}
