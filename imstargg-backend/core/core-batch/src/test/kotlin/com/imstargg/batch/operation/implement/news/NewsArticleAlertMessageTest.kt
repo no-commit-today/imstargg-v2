@@ -2,7 +2,7 @@ package com.imstargg.batch.operation.implement.news
 
 import com.imstargg.core.enums.operation.BrawlStarsNewsArticleType
 import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleEntity
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -18,7 +18,7 @@ class NewsArticleAlertMessageTest {
         type: BrawlStarsNewsArticleType = BrawlStarsNewsArticleType.RELEASE_NOTE,
         content: String = "본문",
     ) = BrawlStarsNewsArticleEntity(
-        link = BrawlStarsNewsArticleLink.of(path),
+        link = BrawlStarsNewsArticleLinkEmbeddable.of(path),
         title = title,
         publishedAt = Instant.parse(publishedAt),
         type = type,

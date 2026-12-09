@@ -1,5 +1,6 @@
 package com.imstargg.batch.operation.job
 
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.BrawlStarsNewsCollectTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -26,8 +27,8 @@ class BrawlStarsNewsCollectJobConfig(
     private val task: BrawlStarsNewsCollectTask,
 ) {
     companion object {
-        const val JOB_NAME = "brawlStarsNewsCollectJob"
-        const val STEP_NAME = "brawlStarsNewsCollectStep"
+        const val JOB_NAME = OperationJobNames.BRAWL_STARS_NEWS_COLLECT_JOB
+        const val STEP_NAME = OperationJobNames.BRAWL_STARS_NEWS_COLLECT_STEP
     }
 
     @Bean(JOB_NAME)

@@ -9,7 +9,7 @@ import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.core.enums.operation.BrawlStarsNewsArticleType
 import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleEntity
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import com.imstargg.infrastructure.db.core.operation.news.repository.BrawlStarsNewsArticleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkBean
@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
+import kotlin.random.Random
 
 class BrawlStarsNewsCollectTaskTest(
     private val sut: BrawlStarsNewsCollectTask,
@@ -45,7 +46,7 @@ class BrawlStarsNewsCollectTaskTest(
     fun setUp() {
         every { alertManager.alert(capture(alerts)) } just runs
         every { blogClient.getRawBody(any()) } answers {
-            val url = firstArg<BrawlStarsNewsArticleLink>().linkUrl
+            val url = firstArg<BrawlStarsNewsArticleLinkEmbeddable>().linkUrl
             check(url !in failingUrls) { "본문을 받지 못했다 - $url" }
             rawBodies.getValue(url)
         }
@@ -306,9 +307,10 @@ class BrawlStarsNewsCollectTaskTest(
     }
 
     @Test
-    fun `요청 간격이 있어도 수집은 끝까지 간다`() {
-        // given
-        val task = taskWithInterval(min = 1, max = 1)
+    fun `요청 간격이 있으면 첫 요청을 뺀 요청마다 최소·최대 사이에서 쉴 시간을 뽑고 수집은 끝까지 간다`() {
+        // given - 목록 3쪽과 본문 3건, 요청 6번
+        val drawnRanges = mutableListOf<Pair<Long, Long>>()
+        val task = taskWithInterval(min = 1, max = 2, random = randomReturningFrom(drawnRanges))
         serve(listOf(doc("a", days = 3)), listOf(doc("b", days = 1)), listOf(doc("c", days = 2)))
 
         // when
@@ -316,6 +318,7 @@ class BrawlStarsNewsCollectTaskTest(
 
         // then
         assertThat(repository.count()).isEqualTo(3)
+        assertThat(drawnRanges).hasSize(5).containsOnly(1L to 3L)
     }
 
     @Test
@@ -326,14 +329,27 @@ class BrawlStarsNewsCollectTaskTest(
     private fun taskWithInterval(
         min: Long,
         max: Long,
+        random: Random = randomReturningFrom(mutableListOf()),
     ) = BrawlStarsNewsCollectTask(
         clock = clock,
         blogClient = blogClient,
         repository = repository,
         alertManager = alertManager,
+        random = random,
         requestIntervalMinMillis = min,
         requestIntervalMaxMillis = max,
     )
+
+    /** `nextLong(from, until)` 마다 범위를 [drawnRanges] 에 적고 `from` 을 돌려준다. 다른 호출은 쓰지 않으므로 막는다. */
+    private fun randomReturningFrom(drawnRanges: MutableList<Pair<Long, Long>>): Random =
+        object : Random() {
+            override fun nextBits(bitCount: Int): Int = throw UnsupportedOperationException()
+
+            override fun nextLong(
+                from: Long,
+                until: Long,
+            ): Long = from.also { drawnRanges += from to until }
+        }
 
     private data class Doc(
         val slug: String,
@@ -341,7 +357,7 @@ class BrawlStarsNewsCollectTaskTest(
         val publishedAt: Instant,
         val lines: List<String>,
     ) {
-        val link: BrawlStarsNewsArticleLink = BrawlStarsNewsArticleLink.of("/en/games/brawlstars/blog/news/$slug")
+        val link: BrawlStarsNewsArticleLinkEmbeddable = BrawlStarsNewsArticleLinkEmbeddable.of("/en/games/brawlstars/blog/news/$slug")
 
         val rawBody: String =
             lines.joinToString(

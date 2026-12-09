@@ -833,6 +833,25 @@ class CollectionBattleAggregateApplierTest(
             // then
             assertThat(collectionResultBattleRepository.count()).isEqualTo(1)
         }
+
+        @Test
+        fun `친선전은 트로피가 충분해도 저장하지 않는다`() {
+            // given
+            val battle =
+                createResultBattle(
+                    battleKey = "friendly-battle-key",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#A1",
+                    teams = createTeam3v3(lastPlayerTrophies = 1000),
+                    type = "friendly",
+                )
+
+            // when
+            sut.apply(listOf(battle))
+
+            // then
+            assertThat(collectionResultBattleRepository.count()).isZero()
+        }
     }
 
     @Nested

@@ -1,6 +1,7 @@
 package com.imstargg.batch.operation.implement.task
 
 import com.imstargg.batch.operation.domain.news.NewsArticleTypeClassifier
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.blog.BrawlStarsBlogArticleSummary
 import com.imstargg.batch.operation.implement.blog.BrawlStarsBlogClient
 import com.imstargg.batch.operation.implement.news.NewsArticleAlertMessage
@@ -15,7 +16,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.Instant
-import java.util.concurrent.ThreadLocalRandom
+import kotlin.random.Random
 
 private val log = KotlinLogging.logger {}
 
@@ -39,6 +40,7 @@ class BrawlStarsNewsCollectTask(
     private val blogClient: BrawlStarsBlogClient,
     private val repository: BrawlStarsNewsArticleJpaRepository,
     private val alertManager: AlertManager,
+    private val random: Random,
     @Value("\${app.brawlstars-news.request-interval-min-millis:100}")
     private val requestIntervalMinMillis: Long,
     @Value("\${app.brawlstars-news.request-interval-max-millis:1000}")
@@ -172,14 +174,14 @@ class BrawlStarsNewsCollectTask(
 
     /** 최소·최대(양끝 포함) 사이의 무작위 시간만큼 쉰다. 0 이면 쉬지 않는다. */
     private fun sleepRandomInterval() {
-        val millis = ThreadLocalRandom.current().nextLong(requestIntervalMinMillis, requestIntervalMaxMillis + 1)
+        val millis = random.nextLong(requestIntervalMinMillis, requestIntervalMaxMillis + 1)
         if (millis > 0) {
             Thread.sleep(millis)
         }
     }
 
     companion object {
-        private const val STEP_NAME = "brawlStarsNewsCollectStep"
+        private const val STEP_NAME = OperationJobNames.BRAWL_STARS_NEWS_COLLECT_STEP
         private const val LIST_PAGE_COUNT = 3
     }
 }

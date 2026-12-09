@@ -187,7 +187,7 @@ class PatchStatsBotMonitorTest(
         val battle =
             threeVsThree(
                 collectorTeam = List(3) { 1500 },
-                opponents = List(3) { 2100 },
+                enemies = List(3) { 2100 },
                 battleKey = "k${++battleKeySeq}",
                 battleAt = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant(),
             )

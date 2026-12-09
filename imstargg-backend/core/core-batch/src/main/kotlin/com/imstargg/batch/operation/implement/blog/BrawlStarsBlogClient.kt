@@ -1,6 +1,6 @@
 package com.imstargg.batch.operation.implement.blog
 
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import tools.jackson.databind.JsonNode
@@ -59,7 +59,7 @@ class BrawlStarsBlogClient(
      * 없는 글도 `__NEXT_DATA__` 가 있는 페이지로 응답하므로 `page` 값이 글 경로인지 본다.
      * 사이트를 옮기면 앞부분이 바뀌므로(`/en/games/brawlstars/blog/…` → `/brawlstars/[locale]/blog/…`) 끝부분만 본다.
      */
-    fun getRawBody(link: BrawlStarsNewsArticleLink): String {
+    fun getRawBody(link: BrawlStarsNewsArticleLinkEmbeddable): String {
         val url = link.linkUrl + "/"
         val nextData = readNextData(url)
         val pageName = nextData.path("page").asString("")
@@ -88,7 +88,7 @@ class BrawlStarsBlogClient(
                 ?: throw BrawlStarsBlogPageException("목록의 글에 게시일이 없거나 해석되지 않는다 - $url, linkUrl: $linkUrl, publishDate: $publishDate")
         return BrawlStarsBlogArticleSummary(
             title = title,
-            link = BrawlStarsNewsArticleLink.of(toCurrentPath(linkUrl)),
+            link = BrawlStarsNewsArticleLinkEmbeddable.of(toCurrentPath(linkUrl)),
             publishedAt = publishedAt,
         )
     }
@@ -132,7 +132,7 @@ class BrawlStarsBlogClient(
     companion object {
         private const val BLOG_PATH = "/brawlstars/en/blog/"
         private const val OLD_BLOG_PATH = "/en/games/brawlstars/blog/"
-        private const val BLOG_URL = BrawlStarsNewsArticleLink.SITE_URL + BLOG_PATH
+        private const val BLOG_URL = BrawlStarsNewsArticleLinkEmbeddable.SITE_URL + BLOG_PATH
         private const val ARTICLE_PAGE_SUFFIX = "/blog/[category]/[title]"
         private val NEXT_DATA_PATTERN =
             Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)

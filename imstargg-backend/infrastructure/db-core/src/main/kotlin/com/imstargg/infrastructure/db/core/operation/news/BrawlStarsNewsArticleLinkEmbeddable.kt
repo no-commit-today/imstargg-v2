@@ -12,7 +12,7 @@ import jakarta.persistence.Embeddable
  * 연도처럼 네 자리 숫자는 떼지 않는다.
  */
 @Embeddable
-data class BrawlStarsNewsArticleLink(
+data class BrawlStarsNewsArticleLinkEmbeddable(
     @Column(name = "link_url", updatable = false, nullable = false, length = 500)
     val linkUrl: String,
     @Column(name = "article_key", updatable = false, nullable = false, length = 255)
@@ -24,10 +24,10 @@ data class BrawlStarsNewsArticleLink(
         private val VERSION_SUFFIX = Regex("-\\d{1,2}$")
 
         /** 글 경로(`/brawlstars/en/blog/{분류}/{슬러그}`, 끝 슬래시는 있어도 된다)로 만든다. */
-        fun of(path: String): BrawlStarsNewsArticleLink {
+        fun of(path: String): BrawlStarsNewsArticleLinkEmbeddable {
             val trimmed = path.trimEnd('/')
             val slug = trimmed.substringAfterLast('/')
-            return BrawlStarsNewsArticleLink(
+            return BrawlStarsNewsArticleLinkEmbeddable(
                 linkUrl = SITE_URL + trimmed,
                 articleKey = slug.replace(VERSION_SUFFIX, ""),
             )

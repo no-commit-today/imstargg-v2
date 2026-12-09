@@ -490,7 +490,7 @@ class PatchStatsRangeAlignTest(
         val battle =
             threeVsThree(
                 collectorTeam = collectorTeam,
-                opponents = List(3) { 2100 },
+                enemies = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",
                 battleAt = battleAt,

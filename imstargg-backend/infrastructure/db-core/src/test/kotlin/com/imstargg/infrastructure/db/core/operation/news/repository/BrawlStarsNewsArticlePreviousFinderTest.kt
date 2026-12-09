@@ -3,7 +3,7 @@ package com.imstargg.infrastructure.db.core.operation.news.repository
 import com.imstargg.DbCoreContextTest
 import com.imstargg.core.enums.operation.BrawlStarsNewsArticleType
 import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleEntity
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -11,7 +11,7 @@ import java.time.Instant
 class BrawlStarsNewsArticlePreviousFinderTest(
     private val repository: BrawlStarsNewsArticleJpaRepository,
 ) : DbCoreContextTest() {
-    private fun link(slug: String) = BrawlStarsNewsArticleLink.of("/en/games/brawlstars/blog/game-updates/$slug")
+    private fun link(slug: String) = BrawlStarsNewsArticleLinkEmbeddable.of("/en/games/brawlstars/blog/game-updates/$slug")
 
     private fun save(slug: String) =
         repository.saveAndFlush(

@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
-class BrawlStarsNewsArticleLinkTest {
+class BrawlStarsNewsArticleLinkEmbeddableTest {
     @Test
     fun `목록의 경로에 사이트 주소를 붙이고 끝 슬래시를 뗀다`() {
-        val link = BrawlStarsNewsArticleLink.of("/en/games/brawlstars/blog/game-updates/release-notes-november-2026/")
+        val link = BrawlStarsNewsArticleLinkEmbeddable.of("/en/games/brawlstars/blog/game-updates/release-notes-november-2026/")
 
         assertThat(link.linkUrl)
             .isEqualTo("https://supercell.com/en/games/brawlstars/blog/game-updates/release-notes-november-2026")
@@ -28,7 +28,7 @@ class BrawlStarsNewsArticleLinkTest {
         slug: String,
         key: String,
     ) {
-        assertThat(BrawlStarsNewsArticleLink.of("/en/games/brawlstars/blog/game-updates/$slug").articleKey)
+        assertThat(BrawlStarsNewsArticleLinkEmbeddable.of("/en/games/brawlstars/blog/game-updates/$slug").articleKey)
             .isEqualTo(key)
     }
 }

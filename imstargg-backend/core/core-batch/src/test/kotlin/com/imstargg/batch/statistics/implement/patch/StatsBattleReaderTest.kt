@@ -143,7 +143,7 @@ class StatsBattleReaderTest(
                 val battle =
                     threeVsThree(
                         collectorTeam = List(3) { 1000 + i },
-                        opponents = List(3) { 1100 + i },
+                        enemies = List(3) { 1100 + i },
                         battleKey = "k$i",
                         battleAt = noonOf(date),
                     )
@@ -307,7 +307,7 @@ class StatsBattleReaderTest(
         support.saveResultBattle(
             threeVsThree(
                 collectorTeam = listOf(1000, 1000, 1000),
-                opponents = listOf(1000, 1000, 1000),
+                enemies = listOf(1000, 1000, 1000),
                 battleKey = key,
                 battleAt = noonOf(date),
             ),

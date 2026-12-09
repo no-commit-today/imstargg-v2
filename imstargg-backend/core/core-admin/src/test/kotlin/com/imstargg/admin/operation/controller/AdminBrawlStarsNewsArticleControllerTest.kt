@@ -3,7 +3,7 @@ package com.imstargg.admin.operation.controller
 import com.imstargg.CoreAdminContextTest
 import com.imstargg.core.enums.operation.BrawlStarsNewsArticleType
 import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleEntity
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import com.imstargg.infrastructure.db.core.operation.news.repository.BrawlStarsNewsArticleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import org.assertj.core.api.Assertions.assertThat
@@ -39,7 +39,7 @@ class AdminBrawlStarsNewsArticleControllerTest
         ): BrawlStarsNewsArticleEntity =
             articleJpaRepository.save(
                 BrawlStarsNewsArticleEntity(
-                    link = BrawlStarsNewsArticleLink.of("/en/games/brawlstars/blog/release-notes/$slug"),
+                    link = BrawlStarsNewsArticleLinkEmbeddable.of("/en/games/brawlstars/blog/release-notes/$slug"),
                     title = "제목 $slug",
                     publishedAt = publishedAt,
                     type = type,

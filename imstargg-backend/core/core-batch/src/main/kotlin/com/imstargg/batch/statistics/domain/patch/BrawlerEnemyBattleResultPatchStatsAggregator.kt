@@ -23,7 +23,7 @@ class BrawlerEnemyBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsR
     private val resultCounts = ResultCountAggregator<BrawlerEnemyBattleStatsKey>()
 
     override fun aggregate(battle: StatsResultBattle) {
-        if (StatsBotBattlePolicy.isBotBattle(battle)) return
+        if (StatsBotBattlePolicy.resultTeams(battle)?.isBotBattle() == true) return
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
         val battleResult = EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
 

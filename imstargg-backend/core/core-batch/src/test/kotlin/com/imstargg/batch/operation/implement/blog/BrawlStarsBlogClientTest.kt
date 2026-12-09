@@ -1,6 +1,6 @@
 package com.imstargg.batch.operation.implement.blog
 
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -24,7 +24,7 @@ class BrawlStarsBlogClientTest {
     private val sut = BrawlStarsBlogClient(builder)
 
     private val link =
-        BrawlStarsNewsArticleLink.of(
+        BrawlStarsNewsArticleLinkEmbeddable.of(
             "/brawlstars/en/blog/game-updates/release-notes-november-2026",
         )
 

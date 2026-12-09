@@ -1,11 +1,10 @@
 package com.imstargg.batch.statistics.domain
 
-import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.CollectionEventModeType
 
 /**
  * 쇼다운 봇 로비 규칙이 맞게 돌고 있는지 지켜보는 누적기. 유형(솔로·듀오·트리오)별로 센다.
- * 대상은 [StatsBotBattlePolicy.appliesTo] 를 만족하는 전투뿐이고, 적용 범위 밖 전투는 어느 지표에도 세지 않는다.
+ * 대상은 [StatsBotBattlePolicy.rankLobby] 가 파싱한 전투뿐이고, 적용 범위 밖(`null`) 전투는 어느 지표에도 세지 않는다.
  *
  * 지표의 뜻(`docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md` 3.3,
  * 기본 이름·순위 불일치 지표는 `docs/superpowers/specs/2026-11-29-showdown-all-slot-stats-design.md` 3.5):
@@ -48,21 +47,20 @@ class StatsBotLobbyMonitor : StatsBotMonitor<StatsRankBattle> {
     )
 
     override fun record(battle: StatsRankBattle) {
-        if (!StatsBotBattlePolicy.appliesTo(battle)) return
-        val type = CollectionEventModeType.find(BattleEventModeResultType.RANK, battle.teams.map { it.size }) ?: return
-        val tally = tallies[type] ?: return
+        val lobby = StatsBotBattlePolicy.rankLobby(battle) ?: return
+        val tally = tallies[lobby.type] ?: return
         val first = battle.battleRank == 1
-        if (StatsBotBattlePolicy.isBotLobby(battle)) {
+        if (lobby.isBotLobby()) {
             tally.flagged++
             if (first) tally.flaggedFirst++
-            battle.enemyTeams().flatten().filter { it.brawler.trophies < StatsBotBattlePolicy.BOT_TROPHY_LIMIT }.forEach {
+            lobby.enemyTeams.flatten().filter { it.brawler.trophies < StatsBotBattlePolicy.BOT_TROPHY_LIMIT }.forEach {
                 tally.botLobbyNonCollectorSlots++
                 if (it.name == StatsBotBattlePolicy.DEFAULT_PLAYER_NAME) tally.botLobbyDefaultNameSlots++
             }
         } else {
             tally.remaining++
             if (first) tally.remainingFirst++
-            if (StatsBotBattlePolicy.hasDefaultNamePlayer(battle)) tally.defaultNameOnlyLobbies++
+            if (lobby.hasDefaultNamePlayer()) tally.defaultNameOnlyLobbies++
         }
         if (!battle.rankMatchesTeamIndex()) tally.rankMismatches++
     }

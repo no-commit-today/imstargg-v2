@@ -8,7 +8,7 @@ import com.imstargg.batch.operation.implement.news.NewsArticleContentExtractor
 import com.imstargg.batch.operation.implement.task.BrawlStarsNewsCollectTask
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleEntity
-import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLink
+import com.imstargg.infrastructure.db.core.operation.news.BrawlStarsNewsArticleLinkEmbeddable
 import com.imstargg.infrastructure.db.core.operation.news.repository.BrawlStarsNewsArticleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.ninjasquad.springmockk.MockkBean
@@ -67,7 +67,7 @@ class BrawlStarsNewsCollectStepTest(
         every { blogClient.getArticleSummaries(2) } returns emptyList()
         every { blogClient.getArticleSummaries(3) } returns emptyList()
         every { blogClient.getRawBody(any()) } answers {
-            rawBodies.getValue(firstArg<BrawlStarsNewsArticleLink>().linkUrl)
+            rawBodies.getValue(firstArg<BrawlStarsNewsArticleLinkEmbeddable>().linkUrl)
         }
         every { alertManager.alert(any()) } throws IllegalStateException("Discord 알림 전송 실패")
 
@@ -87,7 +87,7 @@ class BrawlStarsNewsCollectStepTest(
     ) {
         val title: String = "제목 $slug"
 
-        val link: BrawlStarsNewsArticleLink = BrawlStarsNewsArticleLink.of("/en/games/brawlstars/blog/news/$slug")
+        val link: BrawlStarsNewsArticleLinkEmbeddable = BrawlStarsNewsArticleLinkEmbeddable.of("/en/games/brawlstars/blog/news/$slug")
 
         val rawBody: String =
             """[{"__typename":"TextBlock","title":"","text":{"json":{"nodeType":"document","data":{},"content":[""" +

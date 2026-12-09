@@ -10,4 +10,6 @@ object OperationJobNames {
     const val GAME_VERSION_ALERT_JOB = "gameVersionAlertJob"
     const val BRAWLER_SYNC_JOB = "brawlerSyncJob"
     const val BATTLE_EVENT_MODE_SYNC_JOB = "battleEventModeSyncJob"
+    const val BRAWL_STARS_NEWS_COLLECT_JOB = "brawlStarsNewsCollectJob"
+    const val BRAWL_STARS_NEWS_COLLECT_STEP = "brawlStarsNewsCollectStep"
 }

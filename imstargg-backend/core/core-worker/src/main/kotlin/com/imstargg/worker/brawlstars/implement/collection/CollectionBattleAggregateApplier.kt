@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 
 @Component
@@ -35,11 +36,12 @@ class CollectionBattleAggregateApplier(
 ) {
     @Transactional
     fun apply(battles: List<Battle>) {
-        val aggregatableBattles = battles.filter { canAggregate(it) }
+        val now = clock.instant()
+        val targetBattles = battles.mapNotNull { toCollectionTargetBattle(it, now) }
 
         val rankBattles =
-            aggregatableBattles
-                .filter { canCreateRankBattle(it) }
+            targetBattles
+                .filterIsInstance<CollectionTargetBattle.Rank>()
                 .map { it to toStatsRankBattle(it) }
                 .distinctBy { (_, entity) -> entity.battleKey }
         val existingRankBattleKeys =
@@ -48,12 +50,12 @@ class CollectionBattleAggregateApplier(
         collectionRankBattleRepository.saveAll(newRankBattles.map { (_, entity) -> entity })
         collectionBattleTeamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RANK,
-            newRankBattles.flatMap { (battle, entity) -> toTeamPlayerRows(battle, entity.battleDate, checkNotNull(entity.id)) },
+            newRankBattles.flatMap { (target, entity) -> toTeamPlayerRows(target.battle, entity.battleDate, checkNotNull(entity.id)) },
         )
 
         val resultBattles =
-            aggregatableBattles
-                .filter { canCreateResultBattle(it) }
+            targetBattles
+                .filterIsInstance<CollectionTargetBattle.Result>()
                 .map { it to toStatsResultBattle(it) }
                 .distinctBy { (_, entity) -> entity.battleKey }
         val existingResultBattleKeys =
@@ -62,31 +64,34 @@ class CollectionBattleAggregateApplier(
         collectionResultBattleRepository.saveAll(newResultBattles.map { (_, entity) -> entity })
         collectionBattleTeamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RESULT,
-            newResultBattles.flatMap { (battle, entity) -> toTeamPlayerRows(battle, entity.battleDate, checkNotNull(entity.id)) },
+            newResultBattles.flatMap { (target, entity) -> toTeamPlayerRows(target.battle, entity.battleDate, checkNotNull(entity.id)) },
         )
     }
 
-    private fun canAggregate(battle: Battle): Boolean {
-        val now = clock.instant()
-        return battle.battleAt.isAfter(now.minus(Duration.ofDays(BATTLE_MAX_AGE_DAYS)))
-    }
-
     /**
-     * 통계로 수집할 수 있는 전투면 그 모드의 유형을 돌려주고, 아니면 null 을 돌려준다.
+     * 수집 필터. 통계로 수집할 전투면 수집에 쓰는 값을 non-null 로 담아 돌려주고, 아니면 null 을 돌려준다.
+     * 수집 조건은 모두 여기서만 판정한다.
      *
      * 모드는 `battle.mode` 문자열이 아니라 `modeBrawlStarsId` 로만 판정한다.
+     * battlelog 는 하키(45)를 `brawlBall`, 아레나(48)를 `siege` 로 보내는 등 문자열을 믿을 수 없다.
      * 플레이어 한 명이 브롤러 여러 개를 낸 전투(듀얼 펼침)는 유형과 관계없이 거른다.
      * 펼침은 전적 표시용이고, 통계에서는 한 명의 브롤러들이 팀원으로 오해된다.
-     *
-     * battlelog 는 하키(45)를 `brawlBall`, 아레나(48)를 `siege` 로 보내는 등 문자열을 믿을 수 없다.
+     * 친선전(FRIENDLY)은 통계 대상이 아니다.
      */
-    private fun findCollectionEventModeType(battle: Battle): CollectionEventModeType? {
+    private fun toCollectionTargetBattle(
+        battle: Battle,
+        now: Instant,
+    ): CollectionTargetBattle? {
+        if (!battle.battleAt.isAfter(now.minus(Duration.ofDays(BATTLE_MAX_AGE_DAYS)))) return null
         if (battle.brawlersExpanded) return null
         val event = battle.event ?: return null
-        if (event.brawlStarsId == null || event.modeBrawlStarsId == null || event.map == null) return null
-        if (battle.mode == null || battle.type == null) return null
+        val eventBrawlStarsId = event.brawlStarsId ?: return null
+        val eventModeBrawlStarsId = event.modeBrawlStarsId ?: return null
+        val eventMap = event.map ?: return null
+        val mode = battle.mode ?: return null
+        val type = battle.type ?: return null
 
-        val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return null
+        val battleType = EnumCodeType.findByCode<BattleType>(type) ?: return null
         if (battleType == BattleType.FRIENDLY) return null
 
         val allPlayers = battle.teams.flatten()
@@ -100,19 +105,19 @@ class CollectionBattleAggregateApplier(
             if (minTrophies < CollectionEventModeType.MIN_TROPHY) return null
         }
 
-        val type = collectionEventModeSnapshot.find(event.modeBrawlStarsId) ?: return null
-        if (!type.matches(battle.teams.map { it.size })) return null
-        return type
-    }
+        val eventModeType = collectionEventModeSnapshot.find(eventModeBrawlStarsId) ?: return null
+        if (!eventModeType.matches(battle.teams.map { it.size })) return null
 
-    private fun canCreateRankBattle(battle: Battle): Boolean {
-        if (battle.battleRank == null) return false
-        return findCollectionEventModeType(battle)?.resultType == BattleEventModeResultType.RANK
-    }
-
-    private fun canCreateResultBattle(battle: Battle): Boolean {
-        if (battle.result == null) return false
-        return findCollectionEventModeType(battle)?.resultType == BattleEventModeResultType.RESULT
+        return when (eventModeType.resultType) {
+            BattleEventModeResultType.RANK ->
+                battle.battleRank?.let { battleRank ->
+                    CollectionTargetBattle.Rank(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, battleRank)
+                }
+            BattleEventModeResultType.RESULT ->
+                battle.result?.let { result ->
+                    CollectionTargetBattle.Result(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, result)
+                }
+        }
     }
 
     /**
@@ -129,38 +134,38 @@ class CollectionBattleAggregateApplier(
             battle.battleKey
         }
 
-    private fun toStatsRankBattle(battle: Battle) =
+    private fun toStatsRankBattle(target: CollectionTargetBattle.Rank) =
         CollectionRankBattleEntity(
-            battleKey = rankBattleKey(battle),
-            battleAt = battle.battleAt,
-            eventBrawlStarsId = battle.event!!.brawlStarsId!!,
-            eventModeBrawlStarsId = battle.event.modeBrawlStarsId!!,
-            eventMap = battle.event.map!!,
-            mode = battle.mode!!,
-            type = battle.type!!,
-            playerBrawlStarsTag = battle.playerBrawlStarsTag,
-            battleRank = battle.battleRank!!,
+            battleKey = rankBattleKey(target.battle),
+            battleAt = target.battle.battleAt,
+            eventBrawlStarsId = target.eventBrawlStarsId,
+            eventModeBrawlStarsId = target.eventModeBrawlStarsId,
+            eventMap = target.eventMap,
+            mode = target.mode,
+            type = target.type,
+            playerBrawlStarsTag = target.battle.playerBrawlStarsTag,
+            battleRank = target.battleRank,
             teams = null,
-            eventMode = battle.event.modeBrawlStarsName ?: "",
-            trophyChange = battle.trophyChange ?: 0,
+            eventMode = target.battle.event?.modeBrawlStarsName ?: "",
+            trophyChange = target.battle.trophyChange ?: 0,
         )
 
-    private fun toStatsResultBattle(battle: Battle) =
+    private fun toStatsResultBattle(target: CollectionTargetBattle.Result) =
         CollectionResultBattleEntity(
-            battleKey = battle.battleKey,
-            battleAt = battle.battleAt,
-            eventBrawlStarsId = battle.event!!.brawlStarsId!!,
-            eventModeBrawlStarsId = battle.event.modeBrawlStarsId!!,
-            eventMap = battle.event.map!!,
-            mode = battle.mode!!,
-            type = battle.type!!,
-            starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
-            playerBrawlStarsTag = battle.playerBrawlStarsTag,
-            result = battle.result!!,
+            battleKey = target.battle.battleKey,
+            battleAt = target.battle.battleAt,
+            eventBrawlStarsId = target.eventBrawlStarsId,
+            eventModeBrawlStarsId = target.eventModeBrawlStarsId,
+            eventMap = target.eventMap,
+            mode = target.mode,
+            type = target.type,
+            starPlayerBrawlStarsTag = target.battle.starPlayerBrawlStarsTag,
+            playerBrawlStarsTag = target.battle.playerBrawlStarsTag,
+            result = target.result,
             teams = null,
-            eventMode = battle.event.modeBrawlStarsName ?: "",
-            trophyChange = battle.trophyChange ?: 0,
-            duration = battle.duration ?: 0,
+            eventMode = target.battle.event?.modeBrawlStarsName ?: "",
+            trophyChange = target.battle.trophyChange ?: 0,
+            duration = target.battle.duration ?: 0,
         )
 
     private fun toTeamPlayerRows(

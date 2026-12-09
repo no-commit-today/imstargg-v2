@@ -748,7 +748,7 @@ class PatchStatsRebuildTaskTest(
         val battle =
             threeVsThree(
                 collectorTeam = List(3) { trophies },
-                opponents = List(3) { 2100 },
+                enemies = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",
                 battleAt = noonOf(date),
