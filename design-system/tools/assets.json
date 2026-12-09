@@ -139,6 +139,30 @@
    "blob": "448f48fd04bbc86240e146b970008c4c",
    "size": 10598,
    "type": "image/png"
+  },
+  "ranked_mythic_1.png": {
+   "name": "ranked_mythic_1.png",
+   "blob": "92379ede90e82a264f91d6044e57039c",
+   "size": 15896,
+   "type": "image/png"
+  },
+  "ranked_legendary_1.png": {
+   "name": "ranked_legendary_1.png",
+   "blob": "af17dc070b7d65cae1ec4c25f3ddb607",
+   "size": 17167,
+   "type": "image/png"
+  },
+  "ranked_masters_1.png": {
+   "name": "ranked_masters_1.png",
+   "blob": "71d29178ebd7e44a77abc43360b6ab95",
+   "size": 16088,
+   "type": "image/png"
+  },
+  "icon_ranked_front.png": {
+   "name": "icon_ranked_front.png",
+   "blob": "f94f612f24ff712a51b5aab924b4783c",
+   "size": 12118,
+   "type": "image/png"
   }
  },
  "Samples": {
