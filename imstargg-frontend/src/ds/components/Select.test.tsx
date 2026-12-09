@@ -281,3 +281,52 @@ describe("Select — 목록 위치", () => {
     expect(trigger().parentElement).not.toHaveAttribute("data-align");
   });
 });
+
+describe("Select — 그림", () => {
+  const WITH_ICONS: SelectOption[] = [
+    { value: "TROPHY_1000_PLUS", label: "트로피 1,000+", iconUrl: "/assets/icon_trophy.webp" },
+    { value: "RANKED_MYTHIC_PLUS", label: "신화+", iconUrl: "/assets/ranked/mythic_1.png" },
+    { value: "PLAIN", label: "그림 없음" },
+  ];
+  const renderIcons = (value: string) =>
+    render(<Select label="티어 구간" value={value} options={WITH_ICONS} onValueChange={() => {}} />);
+
+  it("iconUrl 이 있으면 트리거 값 앞에 img.isg-select__img(alt 빈), 이름은 이름 + 값 글자 그대로", () => {
+    renderIcons("TROPHY_1000_PLUS");
+    expect(trigger()).toHaveAccessibleName(/^티어 구간\s*트로피 1,000\+$/);
+    const img = trigger().querySelector("img.isg-select__img")!;
+    expect(img).toHaveAttribute("src", "/assets/icon_trophy.webp");
+    expect(img).toHaveAttribute("alt", "");
+    expect(img.nextElementSibling).toHaveClass("isg-select__value");
+  });
+
+  it("열면 그림 있는 줄마다 check 뒤 · 글자 앞에 img.isg-menu__img, isg-icon 클래스가 아니다(고르지 않은 줄에도 있다)", async () => {
+    const user = userEvent.setup();
+    renderIcons("TROPHY_1000_PLUS");
+    await user.click(trigger());
+    const options = screen.getAllByRole("option");
+    expect(options[1]).toHaveAttribute("aria-selected", "false");
+    const [check, img] = Array.from(options[1].children);
+    expect(check.tagName.toLowerCase()).toBe("svg");
+    expect(img).toHaveClass("isg-menu__img");
+    expect(img).not.toHaveClass("isg-icon");
+    expect(img).toHaveAttribute("src", "/assets/ranked/mythic_1.png");
+    expect(img).toHaveAttribute("alt", "");
+    expect(options[1]).toHaveTextContent(/^신화\+$/);
+  });
+
+  it("iconUrl 이 없는 줄 · 값에는 img 가 없다", async () => {
+    const user = userEvent.setup();
+    renderIcons("PLAIN");
+    expect(trigger().querySelector("img")).toBeNull();
+    await user.click(trigger());
+    expect(screen.getAllByRole("option")[2].querySelector("img")).toBeNull();
+  });
+
+  it("그림이 깨지면 img 를 빼고 글자는 남는다", () => {
+    renderIcons("TROPHY_1000_PLUS");
+    fireEvent.error(trigger().querySelector("img.isg-select__img")!);
+    expect(trigger().querySelector("img")).toBeNull();
+    expect(trigger()).toHaveAccessibleName(/^티어 구간\s*트로피 1,000\+$/);
+  });
+});
