@@ -183,7 +183,7 @@ test.describe("/events/[id]", () => {
       if (url.searchParams.has("_rsc") && url.pathname === RESULT_EVENT) rsc.push(r.url());
       if (picked && url.pathname === "/v1/statistics/brawler/result") stats.push(url.search);
     });
-    await page.getByRole("button", { name: /티어 구간/ }).click();
+    await page.getByRole("combobox", { name: /티어 구간/ }).click();
     picked = true;
     await page.getByRole("option", { name: "트로피 2,000+" }).click();
     await expect(page).toHaveURL(/tier=TROPHY_2000_PLUS/);

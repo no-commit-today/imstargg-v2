@@ -31,7 +31,6 @@ export const brawlerQueries = {
       queryFn: ({ signal }) =>
         brawlerApi.search(trimmed, { signal }).then((r) => r.content.map(toBrawler)),
       enabled: trimmed.length > 0,
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
 };

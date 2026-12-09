@@ -2,13 +2,13 @@ import type { BrawlerResponse } from "@/domains/brawler/dto";
 
 // 백엔드 com.imstargg.api.statistics.controller.response.* DTO와 동일.
 
-// === Statistics ===
+// === Stats ===
 export type StatsTierRangeDto =
   | "TROPHY_1000_PLUS" | "TROPHY_1500_PLUS" | "TROPHY_2000_PLUS"
   | "TROPHY_2500_PLUS" | "TROPHY_3000_PLUS"
   | "RANKED_MYTHIC_PLUS" | "RANKED_LEGENDARY_PLUS" | "RANKED_MASTERS_PLUS";
 
-export interface StatisticsPatchResponse {
+export interface StatsPatchResponse {
   /** yyyy-MM-dd */
   patchDate: string;
   lastBattleAt: string;
@@ -17,7 +17,7 @@ export interface StatisticsPatchResponse {
 export type BrawlerTrophyRangeDto =
   | "TROPHY_500_PLUS" | "TROPHY_1000_PLUS" | "TROPHY_2000_PLUS" | "TROPHY_3000_PLUS";
 
-export interface BrawlerResultStatisticsItemResponse {
+export interface BrawlerResultStatsItemResponse {
   brawler: BrawlerResponse | null;
   battleCount: number;
   pickRate: number;
@@ -27,18 +27,18 @@ export interface BrawlerResultStatisticsItemResponse {
   tier: string | null; // "S" | "A" | "B" | "C" | "D", 표본 부족이면 null
 }
 
-export interface BrawlerResultStatisticsResponse {
+export interface BrawlerResultStatsResponse {
   totalBattleCount: number;
-  items: BrawlerResultStatisticsItemResponse[];
+  items: BrawlerResultStatsItemResponse[];
 }
 
-export interface BrawlerRankStatisticsResponse {
+export interface BrawlerRankStatsResponse {
   brawler: BrawlerResponse | null;
   totalBattleCount: number;
   averageRank: number;
 }
 
-export interface BrawlerPairResultStatisticsItemResponse {
+export interface BrawlerPairResultStatsItemResponse {
   brawler: BrawlerResponse | null;
   pairBrawler: BrawlerResponse | null;
   battleCount: number;
@@ -46,7 +46,7 @@ export interface BrawlerPairResultStatisticsItemResponse {
   winRate: number;
 }
 
-export interface BrawlerTrioResultStatisticsItemResponse {
+export interface BrawlerTrioResultStatsItemResponse {
   brawler: BrawlerResponse | null;
   pairBrawlers: (BrawlerResponse | null)[];
   battleCount: number;
@@ -54,7 +54,7 @@ export interface BrawlerTrioResultStatisticsItemResponse {
   winRate: number;
 }
 
-export interface BrawlerEnemyResultStatisticsItemResponse {
+export interface BrawlerEnemyResultStatsItemResponse {
   brawler: BrawlerResponse | null;
   enemyBrawler: BrawlerResponse | null;
   battleCount: number;
@@ -62,30 +62,30 @@ export interface BrawlerEnemyResultStatisticsItemResponse {
   winRate: number;
 }
 
-export interface BrawlerItemOwnershipStatisticsItemResponse {
+export interface BrawlerItemOwnershipStatsItemResponse {
   itemId: number;
   ownershipRate: number;
   ownerCount: number;
   totalCount: number;
 }
 
-export interface BrawlerBuffyOwnershipStatisticsItemResponse {
+export interface BrawlerBuffyOwnershipStatsItemResponse {
   buffyType: string;
   ownershipRate: number;
   ownerCount: number;
   totalCount: number;
 }
 
-export interface BrawlerItemOwnershipStatisticsResponse {
-  gears: BrawlerItemOwnershipStatisticsItemResponse[];
-  gadgets: BrawlerItemOwnershipStatisticsItemResponse[];
-  starPowers: BrawlerItemOwnershipStatisticsItemResponse[];
-  hyperCharges: BrawlerItemOwnershipStatisticsItemResponse[];
-  buffies: BrawlerBuffyOwnershipStatisticsItemResponse[];
+export interface BrawlerItemOwnershipStatsResponse {
+  gears: BrawlerItemOwnershipStatsItemResponse[];
+  gadgets: BrawlerItemOwnershipStatsItemResponse[];
+  starPowers: BrawlerItemOwnershipStatsItemResponse[];
+  hyperCharges: BrawlerItemOwnershipStatsItemResponse[];
+  buffies: BrawlerBuffyOwnershipStatsItemResponse[];
 }
 
-// === Player Statistics ===
-export interface PlayerBrawlerStatisticsItemResponse {
+// === Player Stats ===
+export interface PlayerBrawlerStatsItemResponse {
   brawler: BrawlerResponse | null;
   totalBattleCount: number;
   victoryCount: number;
@@ -94,9 +94,9 @@ export interface PlayerBrawlerStatisticsItemResponse {
   winRate: number;
 }
 
-export interface PlayerBrawlerStatisticsResponse {
+export interface PlayerBrawlerStatsResponse {
   startBattleDate: string;
   endBattleDate: string;
   totalBattleCount: number;
-  items: PlayerBrawlerStatisticsItemResponse[];
+  items: PlayerBrawlerStatsItemResponse[];
 }

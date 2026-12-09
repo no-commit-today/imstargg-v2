@@ -2,16 +2,16 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { BrawlerAvatar, CLUB_FALLBACK_SRC, GameImage, KeyMetric, KeyMetricGroup } from "@/ds/components";
-import { RefreshButton } from "@/features/renewal/RefreshButton";
+import { RenewalButton } from "@/features/renewal/RenewalButton";
 import { TagCopyButton } from "@/features/tag-copy/TagCopyButton";
 import { formatNumber } from "@/lib/format";
 import { toProfileView, toRankedKpi, toRecentKpis, type ProfileView, type RankedKpi } from "../_lib/headerView";
 import type { PlayerShell } from "../_lib/loadPlayerShell";
 import { PlayerTabs } from "./PlayerTabs";
 
-type Found = Extract<PlayerShell, { kind: "found" }>;
+type Found = Extract<PlayerShell, { type: "found" }>;
 
-/** 클럽 링크(보드 `l-club`): 클럽 배지가 응답에 없어 고정 클럽 그림이다(설계 7절). 누르는 상자 44px. */
+/** 클럽 링크(보드 `l-club`): 클럽 배지가 응답에 없어 고정 클럽 그림이다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). 누르는 상자 44px. */
 function ClubLink({ club, className }: { club: NonNullable<ProfileView["club"]>; className?: string }) {
   return (
     <Link
@@ -38,7 +38,7 @@ function Value({ children }: { children: string }) {
 
 /**
  * 경쟁전 칸(README KeyMetric 의 `isg-kpi` 마크업). 작은 줄 둘: 엘로 · 최고. 1024 미만은 최고 줄에서 엘로 숫자를 뺀다
- * (결정 기록 64 · 65장 '최고 마스터 III · 프로' / 데스크탑 '최고 마스터 III 9,512 · 프로 11,979'). KeyMetric 은 작은 줄을
+ * (결정 기록 `design-mockups/project/docs/DECISIONS.md` 64 · 65장 '최고 마스터 III · 프로' / 데스크탑 '최고 마스터 III 9,512 · 프로 11,979'). KeyMetric 은 작은 줄을
  * 글자로만 받아 이 칸만 같은 마크업을 직접 쓴다.
  */
 function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {
@@ -93,12 +93,12 @@ export function PlayerHeader({ shell }: { shell: Found }) {
   return (
     <>
       <section
-        className="isg-card flex flex-nowrap items-center gap-12 max-lg:rounded-none max-lg:bg-transparent lg:gap-20 lg:px-24 lg:py-20"
+        className="isg-card isg-card--desktop flex flex-nowrap items-center gap-12 lg:gap-20 lg:px-24 lg:py-20"
         aria-labelledby="player-name"
       >
-        <BrawlerAvatar kind="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative />
+        <BrawlerAvatar type="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <h1 id="player-name" className="m-0 truncate text-(length:--fs-name) leading-(--lh-name) font-bold tracking-[-0.02em]">
+          <h1 id="player-name" className="isg-page-title truncate">
             {v.name}
           </h1>
           <div className="flex min-w-0 flex-nowrap items-center gap-4 text-(length:--fs-small) leading-(--lh-small) text-ink-2 lg:flex-wrap lg:gap-8">
@@ -127,18 +127,18 @@ export function PlayerHeader({ shell }: { shell: Found }) {
           </div>
           <div className="small flex min-h-(--lh-small) flex-wrap items-center gap-8 text-ink-2 max-lg:hidden">
             <span>
-              3v3 승리 <Value>{v.wins.trio}</Value>
+              3v3 승리 <Value>{v.victories3vs3}</Value>
             </span>
             <span>
-              솔로 승리 <Value>{v.wins.solo}</Value>
+              솔로 승리 <Value>{v.victoriesSolo}</Value>
             </span>
             <span>
-              듀오 승리 <Value>{v.wins.duo}</Value>
+              듀오 승리 <Value>{v.victoriesDuo}</Value>
             </span>
           </div>
         </div>
-        <div className="flex-none lg:[&_.isg-refresh__meta]:justify-start lg:[&>.isg-refresh]:flex-row lg:[&>.isg-refresh]:flex-wrap lg:[&>.isg-refresh]:items-center lg:[&>.isg-refresh]:gap-x-12 lg:[&>.isg-refresh]:gap-y-8 lg:[&>.isg-refresh]:text-left">
-          <RefreshButton kind="player" tag={v.tag} initial={shell.renewal} end />
+        <div className="flex-none">
+          <RenewalButton type="player" tag={v.tag} initial={shell.renewal} end />
         </div>
       </section>
       <KeyMetricGroup className="lg:grid-cols-4">
@@ -169,10 +169,10 @@ export function PlayerHeader({ shell }: { shell: Found }) {
         </div>
         <div className="flex min-w-0 flex-nowrap items-center gap-8 [&>*]:flex-none">
           <span>
-            3v3 승 <Value>{v.wins.trio}</Value>
+            3v3 승 <Value>{v.victories3vs3}</Value>
           </span>
           <span>
-            쇼다운 승 <Value>{v.wins.showdown}</Value>
+            쇼다운 승 <Value>{v.victoriesShowdown}</Value>
           </span>
           {v.club ? (
             // 누르는 상자 44 는 위아래로 줄 밖에 걸쳐 줄 높이를 캡션 16 그대로 둔다(보드 `.l-gray__line > .l-club`).

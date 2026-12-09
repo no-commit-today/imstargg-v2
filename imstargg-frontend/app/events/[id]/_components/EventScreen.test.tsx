@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
 import type { BattleEvent } from "@/domains/event/model";
-import { toBrawlerRankStats, toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { toBrawlerRankStats, toBrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
 import { server } from "../../../../tests/setup/msw";
@@ -70,10 +70,10 @@ function resultData(over: Partial<EventPageData> = {}, stats?: Partial<{ event: 
     endTime: new Date(now + 8 * HOUR + 48 * MIN + 30_000).toISOString(),
     renderedAt: now,
     stats: {
-      kind: "result",
+      type: "result",
       patches: stats?.patches ?? PATCHES,
-      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStatistics(EVENT_A as never),
-      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStatistics(OVERALL_A as never),
+      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStats(EVENT_A as never),
+      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStats(OVERALL_A as never),
     },
     ...over,
   };
@@ -90,7 +90,7 @@ function rankData(): EventPageData {
     event: SOLO_EVENT,
     endTime: null,
     renderedAt: Date.now(),
-    stats: { kind: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
+    stats: { type: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
   };
 }
 
@@ -123,7 +123,7 @@ const rowNames = () => Array.from(table().querySelectorAll(".isg-table__link")).
 const firstRow = () => table().querySelector<HTMLElement>("tbody tr.isg-table__row")!;
 
 async function chooseTier(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(screen.getByRole("button", { name: /티어 구간/ }));
+  await user.click(screen.getByRole("combobox", { name: /티어 구간/ }));
   await user.click(await screen.findByRole("option", { name: label }));
 }
 
@@ -177,7 +177,7 @@ describe("EventScreen — 최근 업데이트(ISR)", () => {
 });
 
 describe("EventScreen — 결과형", () => {
-  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 등급 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
+  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 티어 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
 
@@ -302,12 +302,12 @@ describe("EventScreen — 결과형", () => {
     await user.click(screen.getByRole("button", { name: "초기화" }));
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그", "빈스"]));
     expect(window.location.search).toBe("");
-    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveFocus();
   });
 
-  it("기본 조건인데 등급 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
+  it("기본 조건인데 티어 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
     useStatsApi();
-    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStatistics(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
+    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStats(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
       pathname: "/events/15001330",
     });
     expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();
@@ -334,7 +334,7 @@ describe("EventScreen — 결과형", () => {
     useStatsApi();
     window.localStorage.setItem(
       RECENTS_KEY,
-      JSON.stringify([{ kind: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
+      JSON.stringify([{ type: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
     );
     const { unmount } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
     await waitFor(() =>
@@ -385,7 +385,7 @@ describe("EventScreen — 통계 미지원 모드", () => {
   it("머리 · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 · 메타 줄 없음, 통계 요청 0", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(
-      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ kind: "unsupported" }} />,
+      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ type: "unsupported" }} />,
       { pathname: "/events/15000920" },
     );
     expect(container.querySelector(".isg-event")).toHaveAttribute("data-mode", "clean-out");

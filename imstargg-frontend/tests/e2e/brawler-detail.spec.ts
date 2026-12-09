@@ -108,13 +108,13 @@ test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만
   await open(page, 1440);
 
   const headStats = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/result\?.*eventId=/.test(req.url()));
-  await page.getByRole("button", { name: /^이벤트/ }).click();
+  await page.getByRole("combobox", { name: /^이벤트/ }).click();
   await page.getByRole("option").nth(1).click();
   await headStats;
   await expect(page).toHaveURL(/\?event=\d+$/);
 
   const enemy = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/enemy\/result\?.*TROPHY_2000_PLUS/.test(req.url()));
-  await page.getByRole("button", { name: /^티어 구간/ }).click();
+  await page.getByRole("combobox", { name: /^티어 구간/ }).click();
   await page.getByRole("option", { name: "트로피 2,000+" }).click();
   await enemy;
   await expect(page).toHaveURL(/tier=TROPHY_2000_PLUS/);

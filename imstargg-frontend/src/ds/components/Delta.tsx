@@ -6,9 +6,9 @@ const DASH = "–";
 
 export type DeltaProps =
   /** 트로피 등 양: "+84" · "−12" · "0". */
-  | { kind?: "trophy"; value: number | null; className?: string }
+  | { type?: "trophy"; value: number | null; className?: string }
   /** 순위: 양수가 오름. "new" 는 새로 든 줄. */
-  | { kind: "rank"; value: number | "new" | null; className?: string };
+  | { type: "rank"; value: number | "new" | null; className?: string };
 
 type Direction = "up" | "down" | "flat";
 
@@ -38,7 +38,7 @@ function countText(value: number): string {
 export function Delta(props: DeltaProps) {
   if (props.value === null) return null;
 
-  if (props.kind === "rank") {
+  if (props.type === "rank") {
     const { dir, mark, spoken } = rankParts(props.value);
     return (
       <span className={clsx("isg-delta", `isg-delta--${dir}`, props.className)}>

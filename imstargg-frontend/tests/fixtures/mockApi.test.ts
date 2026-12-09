@@ -89,17 +89,17 @@ describe("픽스처 API", () => {
     expect((await fetch(`${BASE}/v1/clubs/${enc(tags.clubNew)}`)).status).toBe(200);
   });
 
-  it("reset?kind= 는 그 종류의 갱신 상태만 지운다(플레이어 · 클럽 E2E 가 서로 다른 일꾼에서 돌아도 엇갈리지 않게)", async () => {
+  it("reset?type= 는 그 종류의 갱신 상태만 지운다(플레이어 · 클럽 E2E 가 서로 다른 일꾼에서 돌아도 엇갈리지 않게)", async () => {
     await fetch(`${BASE}/__control/reset`, { method: "POST" });
     await fetch(`${BASE}/v1/players/${enc(tags.playerNew)}/renewal`, { method: "POST" });
     await fetch(`${BASE}/v1/clubs/${enc(tags.clubNew)}/renewal`, { method: "POST" });
 
-    expect((await fetch(`${BASE}/__control/reset?kind=player`, { method: "POST" })).status).toBe(200);
+    expect((await fetch(`${BASE}/__control/reset?type=player`, { method: "POST" })).status).toBe(200);
     expect((await fetch(`${BASE}/v1/players/${enc(tags.playerNew)}`)).status).toBe(404);
     expect((await fetch(`${BASE}/v1/clubs/${enc(tags.clubNew)}`)).status).toBe(200);
 
     await fetch(`${BASE}/v1/players/${enc(tags.playerNew)}/renewal`, { method: "POST" });
-    expect((await fetch(`${BASE}/__control/reset?kind=club`, { method: "POST" })).status).toBe(200);
+    expect((await fetch(`${BASE}/__control/reset?type=club`, { method: "POST" })).status).toBe(200);
     expect((await fetch(`${BASE}/v1/clubs/${enc(tags.clubNew)}`)).status).toBe(404);
     expect((await fetch(`${BASE}/v1/players/${enc(tags.playerNew)}`)).status).toBe(200);
   });

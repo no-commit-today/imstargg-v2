@@ -3,6 +3,7 @@ import { SiteHeader } from "@/shell/SiteHeader";
 import { buildMetadata } from "@/web/seo";
 import { EventsScreen } from "./_components/EventsScreen";
 import { loadEventsPage } from "./_lib/loadEventsPage";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
   title: "이벤트 로테이션 | ImStarGG",
@@ -10,11 +11,8 @@ export const metadata: Metadata = buildMetadata({
   path: "/events",
 });
 
-/** ISR 60초. 가장 이른 종료 시각 뒤 화면이 서버 목록을 다시 받는다(설계 5절). */
+/** ISR 60초. 가장 이른 종료 시각 뒤 화면이 서버 목록을 다시 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 export const revalidate = 60;
-
-/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데(l-main-mobile), 1024 이상 거터 24 · 최대 1280(l-main-desktop). */
-const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
 
 /** 이벤트 목록(보드 MapsDesktop · MapsMobile). 로테이션 · 경쟁전 맵 카드가 첫 HTML 에 들어간다. */
 export default async function Page() {
@@ -22,7 +20,7 @@ export default async function Page() {
   return (
     <>
       <SiteHeader current="events" variant="root" />
-      <main className={`${CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:gap-32 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:gap-32 lg:pt-32 lg:pb-48`}>
         <EventsScreen {...data} />
       </main>
     </>

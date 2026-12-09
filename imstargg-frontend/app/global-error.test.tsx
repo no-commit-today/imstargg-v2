@@ -12,7 +12,7 @@ describe("global-error (루트 레이아웃까지 실패)", () => {
       createElement(RouterProvider, { router: fakeRouter() }, <GlobalError error={new Error("boom")} reset={() => {}} />),
     );
     expect(html).toMatch(/^<html lang="ko"/);
-    expect(html).toContain('data-kind="error"');
+    expect(html).toContain('data-type="error"');
     expect(html).toContain('<h1 class="isg-state__title">문제가 발생했어요</h1>');
     expect(html).toContain("다시 시도");
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>홈으로<\/a>|<a[^>]*class="isg-btn isg-btn--secondary"[^>]*>홈으로/);

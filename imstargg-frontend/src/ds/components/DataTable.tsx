@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, MouseEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, MouseEventHandler, ReactNode, Ref } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { ChevronDown, ChevronsUpDown, CircleDashed } from "lucide-react";
@@ -6,16 +6,16 @@ import { BrawlerAvatar } from "./BrawlerAvatar";
 import { GameImage } from "./GameImage";
 
 /*
- * README DataTable 의 부품들. 통계 표를 범용 표 하나로 합치지 않는다(설계 6절): 화면이 thead · tbody 와 행을 짜고
+ * README DataTable 의 부품들. 통계 표를 범용 표 하나로 합치지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 6절): 화면이 thead · tbody 와 행을 짜고
  * 여기 부품으로 README 의 마크업 · 클래스 · ARIA 를 낸다. 열 폭은 README 의 열 클래스(isg-col-*)를 className 으로 준다.
  * 정렬할 수 없는 머리는 `<th scope="col">` 글자만 둔다. 펼치는 행은 ExpandableRow(상태가 있어 따로 둔 파일)다.
  */
 
-export type SortDirection = "descending" | "ascending";
-export type TableSort<K extends string = string> = { key: K; direction: SortDirection };
+export type SortOrder = "descending" | "ascending";
+export type TableSort<K extends string = string> = { key: K; order: SortOrder };
 
 /** README 정렬 순서: 쉬는 열은 내림차순부터, 정렬 중인 열은 오름차순 · 내림차순을 오간다. */
-export function nextSortDirection(current: SortDirection | null): SortDirection {
+export function nextSortOrder(current: SortOrder | null): SortOrder {
   return current === "descending" ? "ascending" : "descending";
 }
 
@@ -48,7 +48,7 @@ export type SortHeaderProps<K extends string> = Omit<
   sortKey: K;
   /** 지금 정렬. 기준이 이 열이 아니면(다른 열 · 열이 없는 기준) 쉬는 화살표다. */
   sort: TableSort<K> | null;
-  /** 누르면 다음 정렬(`nextSortDirection`)을 알린다. 행 순서와 순위는 화면이 다시 매긴다. */
+  /** 누르면 다음 정렬(`nextSortOrder`)을 알린다. 행 순서와 순위는 화면이 다시 매긴다. */
   onSort: (next: TableSort<K>) => void;
   /** 열 제목(짧은 명사). */
   children: ReactNode;
@@ -59,13 +59,13 @@ export type SortHeaderProps<K extends string> = Omit<
  * 쉬는 열에는 aria-sort 를 아예 달지 않는다 — CSS 가 `th[aria-sort]` 를 정렬 중으로 그려 'none' 도 화살표가 선다.
  */
 export function SortHeader<K extends string>({ sortKey, sort, onSort, children, ...rest }: SortHeaderProps<K>) {
-  const direction = sort?.key === sortKey ? sort.direction : null;
+  const order = sort?.key === sortKey ? sort.order : null;
   return (
-    <th {...rest} scope="col" aria-sort={direction ?? undefined}>
+    <th {...rest} scope="col" aria-sort={order ?? undefined}>
       <button
         className="isg-table__sort"
         type="button"
-        onClick={() => onSort({ key: sortKey, direction: nextSortDirection(direction) })}
+        onClick={() => onSort({ key: sortKey, order: nextSortOrder(order) })}
       >
         {children}
         <ChevronsUpDown className="isg-icon isg-icon--sm isg-table__sort-idle" aria-hidden="true" />
@@ -107,14 +107,19 @@ export function RowLink({
   label,
   prefetch,
   onClick,
+  linkRef,
 }: {
   href: string;
   label: string;
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(예: 통합 검색 결과를 최근 검색에 더하기). 이동은 링크가 한다. */
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 링크 a(새로 보인 행으로 포커스를 옮길 때). */
+  linkRef?: Ref<HTMLAnchorElement>;
 }) {
-  return <Link className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick} />;
+  return (
+    <Link ref={linkRef} className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick} />
+  );
 }
 
 export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "title"> & {
@@ -132,10 +137,12 @@ export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "t
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(RowLink onClick). td 의 onClick 과 가르려고 이름이 다르다. */
   onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 행 링크 a(RowLink linkRef). */
+  linkRef?: Ref<HTMLAnchorElement>;
 };
 
 /** 이름 칸: `.isg-table__who`(얼굴 · `.isg-table__name` 의 이름 · 작은 줄) 뒤에 행 링크. */
-export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick, ...rest }: NameCellProps) {
+export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick, linkRef, ...rest }: NameCellProps) {
   return (
     <td {...rest}>
       <div className="isg-table__who">
@@ -145,7 +152,7 @@ export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick
           {sub != null && sub !== false ? <span className="isg-table__sub">{sub}</span> : null}
         </div>
       </div>
-      <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} />
+      <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} linkRef={linkRef} />
     </td>
   );
 }
@@ -212,7 +219,7 @@ export function TablePins({ pins, bare, prefetch }: { pins: readonly TablePinIte
           aria-label={bare ? pin.name : undefined}
           title={bare ? pin.name : undefined}
         >
-          <BrawlerAvatar kind="pin" size={24} name={pin.name} imageUrl={pin.imageUrl} decorative />
+          <BrawlerAvatar type="pin" size={24} name={pin.name} imageUrl={pin.imageUrl} decorative />
           {bare ? null : pin.name}
         </Link>
       ))}

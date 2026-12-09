@@ -31,7 +31,7 @@ function useApi(opts: Opts = {}) {
       opts.seasonStatus ? new HttpResponse(null, { status: opts.seasonStatus }) : HttpResponse.json(opts.brawlPass ?? BRAWL_PASS),
     ),
     http.get("*/v1/seasons/ranked", () => HttpResponse.json(opts.ranked ?? RANKED)),
-    http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, ({ request }) => {
+    http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, ({ request }) => {
       stats.push(new URL(request.url));
       return opts.statsStatus ? new HttpResponse(null, { status: opts.statsStatus }) : HttpResponse.json(STATS);
     }),

@@ -32,7 +32,7 @@ function battle(o: Partial<Battle>): Battle {
     event: { id: 15000007, modeId: 0, modeName: "젬그랩", modeIconUrl: "mode/0", mapName: "암석 광산" },
     mode: "GEM_GRAB",
     type: "RANKED",
-    result: "DEFEAT",
+    result: "defeat",
     duration: 118,
     starPlayerTag: "#CCC",
     rank: null,
@@ -59,7 +59,7 @@ describe("toBattleRow — 결과형", () => {
   const row = toBattleRow(battle({}), ME);
 
   it("결과 · 모드(이벤트 모드 번호의 색 키) · 맵 · 소요 시간 · 트로피 변동", () => {
-    expect(row.result).toEqual({ kind: "loss" });
+    expect(row.result).toEqual({ type: "defeat" });
     expect(row.mode).toEqual({ name: "젬그랩", key: "gem-grab", iconUrl: "mode/0" });
     expect(row.mapName).toBe("암석 광산");
     expect(row.duration).toBe("1분 58초");
@@ -70,7 +70,7 @@ describe("toBattleRow — 결과형", () => {
   it("내 브롤러는 태그(대소문자 · # 정규화)로 찾고, 팀 칸은 내 팀(나 빼고) vs 다른 팀", () => {
     expect(row.me).toEqual({ name: "팸", rarity: "epic", portraitUrl: "portrait/16000016", power: "P10", powerLabel: "파워 10" });
     expect(row.lineup).toEqual({
-      kind: "versus",
+      type: "versus",
       mates: [
         { name: "게일", imageUrl: "pin/16000035" },
         { name: "샌디", imageUrl: "pin/16000040" },
@@ -84,11 +84,11 @@ describe("toBattleRow — 결과형", () => {
   });
 
   it("펼친 패널: 우리 팀(결과) · 상대 팀(반대 결과), 내 줄 · 스타 · 트로피(없으면 null), 플레이어 주소", () => {
-    expect(row.panel?.kind).toBe("versus");
-    if (row.panel?.kind !== "versus") return;
+    expect(row.panel?.type).toBe("versus");
+    if (row.panel?.type !== "versus") return;
     const [ours, theirs] = row.panel.teams;
-    expect(ours).toMatchObject({ label: "우리 팀", result: "loss" });
-    expect(theirs).toMatchObject({ label: "상대 팀", result: "win" });
+    expect(ours).toMatchObject({ label: "우리 팀", result: "defeat" });
+    expect(theirs).toMatchObject({ label: "상대 팀", result: "victory" });
     expect(row.panel.ranked).toBe(false);
     expect(ours.players.map((x) => [x.name, x.me])).toEqual([
       ["다람쥐", false],
@@ -101,12 +101,12 @@ describe("toBattleRow — 결과형", () => {
   });
 
   it("무승부는 두 팀 모두 무승부, 결과가 없으면 결과 null", () => {
-    const draw = toBattleRow(battle({ result: "DRAW" }), ME);
-    expect(draw.result).toEqual({ kind: "draw" });
-    if (draw.panel?.kind === "versus") expect(draw.panel.teams.map((t) => t.result)).toEqual(["draw", "draw"]);
+    const draw = toBattleRow(battle({ result: "draw" }), ME);
+    expect(draw.result).toEqual({ type: "draw" });
+    if (draw.panel?.type === "versus") expect(draw.panel.teams.map((t) => t.result)).toEqual(["draw", "draw"]);
     const unknown = toBattleRow(battle({ result: null }), ME);
     expect(unknown.result).toBeNull();
-    if (unknown.panel?.kind === "versus") expect(unknown.panel.teams.map((t) => t.result)).toEqual([null, null]);
+    if (unknown.panel?.type === "versus") expect(unknown.panel.teams.map((t) => t.result)).toEqual([null, null]);
   });
 
   it("경쟁전(SOLO_RANKED)은 유형 표시 '경쟁전' 과 트로피 대신 랭크 그림", () => {
@@ -120,7 +120,7 @@ describe("toBattleRow — 결과형", () => {
     );
     expect(ranked.typeTag).toBe("경쟁전");
     expect(ranked.trophyChange).toBeNull();
-    if (ranked.panel?.kind !== "versus") throw new Error("versus");
+    if (ranked.panel?.type !== "versus") throw new Error("versus");
     expect(ranked.panel.ranked).toBe(true);
     expect(ranked.panel.teams[0].players[0].rank).toEqual({ name: "마스터 II", iconUrl: "/assets/ranked/masters_2.png" });
     expect(ranked.panel.teams[1].players[0].rank).toBeNull();
@@ -158,10 +158,10 @@ describe("toBattleRow — 순위형(쇼다운)", () => {
 
   it("결과는 순위, 팀 칸은 '솔로 · 10명', 패널은 순위 카드(팀 차례가 순위)", () => {
     const r = toBattleRow(solo, ME);
-    expect(r.result).toEqual({ kind: "rank", rank: 2 });
+    expect(r.result).toEqual({ type: "rank", rank: 2 });
     expect(r.mode.key).toBe("showdown");
-    expect(r.lineup).toEqual({ kind: "count", label: "솔로 · 10명" });
-    if (r.panel?.kind !== "rank") throw new Error("rank");
+    expect(r.lineup).toEqual({ type: "count", label: "솔로 · 10명" });
+    if (r.panel?.type !== "rank") throw new Error("rank");
     expect(r.panel.cards.map((c) => [c.rank, c.me, c.players.map((x) => x.name)])).toEqual([
       [1, false, ["Kairos"]],
       [2, true, ["방랑하는고래"]],
@@ -181,8 +181,8 @@ describe("toBattleRow — 순위형(쇼다운)", () => {
       battle({ mode: "DUO_SHOWDOWN", result: null, rank: 1, teams: [[ME_P, MATE1], [OPP1, OPP2], [OPP3, MATE2], [p("#F1", "f1", [1, "a"]), p("#F2", "f2", [2, "b"])], [p("#F3", "f3", [3, "c"]), p("#F4", "f4", [4, "d"])]], resultType: "RANK" }),
       ME,
     );
-    expect(duo.lineup).toEqual({ kind: "count", label: "듀오 · 5팀" });
-    if (duo.panel?.kind !== "rank") throw new Error("rank");
+    expect(duo.lineup).toEqual({ type: "count", label: "듀오 · 5팀" });
+    if (duo.panel?.type !== "rank") throw new Error("rank");
     expect(duo.panel.cards[0]).toMatchObject({ rank: 1, me: true });
     expect(duo.panel.cards[0].players.map((x) => x.name)).toEqual(["방랑하는고래", "다람쥐"]);
   });

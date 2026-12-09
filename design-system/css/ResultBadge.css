@@ -9,8 +9,8 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.isg-result--win { color: var(--up); }
-.isg-result--loss { color: var(--down); }
+.isg-result--victory { color: var(--up); }
+.isg-result--defeat { color: var(--down); }
 /* 무승부·순위형: 잉크 글자. 순위형은 서비스가 승·패로 치더라도 승리·패배 색을 입히지 않는다(승리/패배와 헷갈린다 — 사람 댓글 2026-12-06) */
 .isg-result--draw, .isg-result--rank { color: var(--ink); }
 
@@ -18,5 +18,5 @@
    승리 win-bg 10% · 패배 down 10%(surface 에 섞음), 무승부·순위형 fill.
    면 위에 채운 칩·컨트롤은 surface 로 채운다: fill 로 채우면 순위 행(fill)에 묻힌다 */
 .isg-result-row { --control-bg: var(--surface); border-radius: var(--radius-12); background: var(--fill); }
-.isg-result-row[data-result="win"] { background: color-mix(in srgb, var(--win-bg) 10%, var(--surface)); }
-.isg-result-row[data-result="loss"] { background: color-mix(in srgb, var(--down) 10%, var(--surface)); }
+.isg-result-row[data-result="victory"] { background: color-mix(in srgb, var(--win-bg) 10%, var(--surface)); }
+.isg-result-row[data-result="defeat"] { background: color-mix(in srgb, var(--down) 10%, var(--surface)); }

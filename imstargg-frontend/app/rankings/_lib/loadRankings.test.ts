@@ -73,7 +73,7 @@ describe("loadBrawlerRankingPage", () => {
 
   it("브롤러 목록이 비면 랭킹을 부르지 않고 빈 목록", async () => {
     server.use(http.get("*/v1/brawlers", () => HttpResponse.json({ content: [] })));
-    expect(await loadBrawlerRankingPage()).toEqual({ brawlers: [], rankings: [] });
+    expect(await loadBrawlerRankingPage()).toEqual({ brawlers: [], rankings: [], renderedAt: expect.any(Number) });
   });
 
   it("랭킹 실패를 삼키지 않는다", async () => {

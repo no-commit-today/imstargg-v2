@@ -7,7 +7,7 @@ import {
   BrawlerInfoItem,
   BrawlerInfoPart,
   BrawlerInfoPopover,
-  BrawlerInfoStats,
+  BrawlerInfoFigures,
   Skeleton,
 } from "@/ds/components";
 import { brawlerQueries } from "@/domains/brawler/queries";
@@ -184,7 +184,7 @@ function InfoBody({ info, items, reveal }: { info: BrawlerInfo; items: BrawlerIt
           <Sentence sentence={info.description} />
         </BrawlerInfoDescription>
       ) : null}
-      <BrawlerInfoStats
+      <BrawlerInfoFigures
         items={[
           { label: "체력", value: formatFigure(info.health) },
           { label: "이동 속도", value: formatFigure(info.movementSpeed) },
@@ -201,7 +201,7 @@ function InfoBody({ info, items, reveal }: { info: BrawlerInfo; items: BrawlerIt
                 </BrawlerInfoDescription>
               ) : null}
               {skill && skill.figures.length > 0 ? (
-                <BrawlerInfoStats items={skill.figures.map((f) => ({ label: f.name, value: figureValue(f.value) }))} />
+                <BrawlerInfoFigures items={skill.figures.map((f) => ({ label: f.name, value: figureValue(f.value) }))} />
               ) : null}
             </Fragment>
           ))}

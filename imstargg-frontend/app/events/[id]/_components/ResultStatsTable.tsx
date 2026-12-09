@@ -34,7 +34,7 @@ export interface ResultStatsTableProps {
 /**
  * 결과형 이벤트 통계 표(보드 MapDesktop · MapMobile, README DataTable spread). 행 전체가 브롤러 상세 링크이고(미리 받지 않는다),
  * 1024 미만은 펼침 단추로 전체 대비 · 전체 승률 · 전투를 연다. '함께하면 좋은 브롤러' 열은 이벤트별 짝 API 가 없어
- * 그리지 않는다(데이터 공백 문서 1절, 모든 이벤트 짝으로 대신 채우지 않는다).
+ * 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절, 모든 이벤트 짝으로 대신 채우지 않는다).
  */
 export function ResultStatsTable({ rows, sort, onSort, busy }: ResultStatsTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
@@ -110,7 +110,7 @@ export function ResultStatsTable({ rows, sort, onSort, busy }: ResultStatsTableP
               <td className="isg-num">{v.pickRate}</td>
               <td className="isg-col-wide isg-num">
                 {v.diff ? (
-                  // 전체 승률은 마우스를 올리면 보이는 이름(isg-table__hint 는 행 링크 위에 놓인다, 결정 기록 36장)
+                  // 전체 승률은 마우스를 올리면 보이는 이름(isg-table__hint 는 행 링크 위에 놓인다, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 36장)
                   <span className="isg-table__hint text-ink-2" title={v.overallWinRate ? `전체 승률 ${v.overallWinRate}` : undefined}>
                     {v.diff}
                   </span>

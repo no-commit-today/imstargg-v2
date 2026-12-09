@@ -45,9 +45,9 @@ describe("Delta — 순위", () => {
   it("양수에 ▲, 음수에 ▼, 0 에 화살표 없음(–). 기호는 숨기고 읽을 문장을 둔다", () => {
     const { container } = render(
       <>
-        <Delta kind="rank" value={2} />
-        <Delta kind="rank" value={-1} />
-        <Delta kind="rank" value={0} />
+        <Delta type="rank" value={2} />
+        <Delta type="rank" value={-1} />
+        <Delta type="rank" value={0} />
       </>,
     );
     const [up, down, flat] = Array.from(container.querySelectorAll(".isg-delta"));
@@ -69,7 +69,7 @@ describe("Delta — 순위", () => {
   });
 
   it("새로 든 줄은 flat 에 '신규' + '신규 진입'", () => {
-    const { container } = render(<Delta kind="rank" value="new" />);
+    const { container } = render(<Delta type="rank" value="new" />);
     const delta = container.querySelector(".isg-delta");
     expect(delta).toHaveClass("isg-delta--flat");
     expect(delta?.querySelector('[aria-hidden="true"]')?.textContent).toBe("신규");
@@ -77,7 +77,7 @@ describe("Delta — 순위", () => {
   });
 
   it("순위 값이 없으면 아무것도 그리지 않는다", () => {
-    const { container } = render(<Delta kind="rank" value={null} />);
+    const { container } = render(<Delta type="rank" value={null} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

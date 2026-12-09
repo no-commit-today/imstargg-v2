@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { BrawlerAvatar, Button, DataTable, Delta, NameCell, TableRow } from "@/ds/components";
+import { useRevealFocus } from "@/web/useRevealFocus";
 import { RANKING_PAGE, type RankingRowView } from "../_lib/rankingRows";
 
 export type RankingTableProps = {
@@ -21,20 +22,12 @@ export type RankingTableProps = {
  */
 export function RankingTable({ label, nameHeader, rows, busy }: RankingTableProps) {
   const [visible, setVisible] = useState(RANKING_PAGE);
-  const bodyRef = useRef<HTMLTableSectionElement>(null);
-  const revealedFrom = useRef<number | null>(null);
+  // [더 보기] 를 누른 뒤에는 새로 보인 첫 행으로 포커스를 옮긴다(단추가 끝에서 사라져도 포커스가 문서 처음으로 빠지지 않게).
+  const { linkRef, revealFrom } = useRevealFocus();
   const shown = rows.slice(0, visible);
 
-  // [더 보기] 를 누른 뒤에는 새로 보인 첫 행으로 포커스를 옮긴다(단추가 끝에서 사라져도 포커스가 문서 처음으로 빠지지 않게).
-  useEffect(() => {
-    const from = revealedFrom.current;
-    if (from === null) return;
-    revealedFrom.current = null;
-    bodyRef.current?.querySelectorAll<HTMLElement>(".isg-table__link")[from]?.focus();
-  }, [visible]);
-
   const more = () => {
-    revealedFrom.current = visible;
+    revealFrom(visible);
     setVisible(visible + RANKING_PAGE);
   };
 
@@ -55,18 +48,19 @@ export function RankingTable({ label, nameHeader, rows, busy }: RankingTableProp
             </th>
           </tr>
         </thead>
-        <tbody ref={bodyRef}>
-          {shown.map((r) => (
+        <tbody>
+          {shown.map((r, i) => (
             <TableRow key={r.key}>
               <td className="isg-table__rank isg-col-rank">{r.rank}</td>
               <td>
-                <Delta kind="rank" value={r.change} />
+                <Delta type="rank" value={r.change} />
               </td>
               <NameCell
+                linkRef={linkRef(i)}
                 href={r.href}
                 name={r.name}
                 prefetch={false}
-                avatar={<BrawlerAvatar kind={r.kind} name={r.name} imageUrl={r.imageUrl} decorative />}
+                avatar={<BrawlerAvatar type={r.type} name={r.name} imageUrl={r.imageUrl} decorative />}
                 sub={
                   r.subNum === null ? (
                     r.sub

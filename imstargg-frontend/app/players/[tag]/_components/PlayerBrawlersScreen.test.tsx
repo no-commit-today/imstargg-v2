@@ -59,9 +59,9 @@ type Reply = { body?: Record<string, unknown>; status?: number; wait?: number };
 function useStats(replies: Record<string, Reply>) {
   const calls: string[] = [];
   server.use(
-    http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, async ({ request, params }) => {
+    http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, async ({ request, params }) => {
       const sp = new URL(request.url).searchParams;
-      const key = `${params.kind}:${sp.get("seasonNumber") ?? sp.get("seasonId")}`;
+      const key = `${params.type}:${sp.get("seasonNumber") ?? sp.get("seasonId")}`;
       calls.push(key);
       const r = replies[key] ?? { status: 404 };
       if (r.wait) await delay(r.wait);
@@ -106,7 +106,7 @@ describe("PlayerBrawlersScreen", () => {
     expect(within(table()).getByText("최고 1,298")).toBeInTheDocument();
     expect(within(table()).getByRole("img", { name: "프레스티지 2" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "트로피전" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("button", { name: /시즌 31/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /시즌 31/ })).toBeInTheDocument();
     expect(calls).toHaveLength(0);
   });
 
@@ -120,14 +120,14 @@ describe("PlayerBrawlersScreen", () => {
     await waitFor(() => expect(table()).not.toHaveAttribute("aria-busy"));
     expect(calls).toEqual(["solo-ranked:11"]);
     expect(rowNames()).toEqual(["불", "콜트", "팸", "프랭크"]);
-    expect(screen.getByRole("button", { name: /시즌 11/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /시즌 11/ })).toBeInTheDocument();
   });
 
   it("시즌을 고르면 주소 season · 그 시즌 통계", async () => {
     const user = userEvent.setup();
     const calls = useStats({ "ranked:30": { body: TROPHY_30 } });
     renderScreen();
-    await user.click(screen.getByRole("button", { name: /시즌 31/ }));
+    await user.click(screen.getByRole("combobox", { name: /시즌 31/ }));
     await user.click(screen.getByRole("option", { name: "시즌 30" }));
     expect(window.location.search).toBe("?season=30");
     await waitFor(() => expect(rowNames()[0]).toBe("프랭크"));
@@ -162,7 +162,7 @@ describe("PlayerBrawlersScreen", () => {
     useStats({});
     renderScreen();
     const sortGroup = screen.getByRole("group", { name: "정렬" });
-    await user.click(within(sortGroup).getByRole("button", { name: /정렬/ }));
+    await user.click(within(sortGroup).getByRole("combobox", { name: /정렬/ }));
     await user.click(screen.getByRole("option", { name: "트로피" }));
     expect(rowNames()).toEqual(["콜트", "팸", "불", "프랭크"]);
     await user.click(within(sortGroup).getByRole("button", { name: "내림차순" }));
@@ -185,7 +185,7 @@ describe("PlayerBrawlersScreen", () => {
     const user = userEvent.setup();
     let fail = true;
     server.use(
-      http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, () =>
+      http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, () =>
         fail ? new HttpResponse(null, { status: 400 }) : HttpResponse.json(RANKED_11),
       ),
     );

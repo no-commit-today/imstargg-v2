@@ -65,7 +65,6 @@ const RENEWAL = {
   canRenew: true,
   requestedAt: "2026-12-08T00:00:00Z",
   executedAt: null,
-  completedAt: null,
   renewedAt: "2026-12-08T00:00:09Z",
 };
 
@@ -104,8 +103,8 @@ describe("loadPlayerShell", () => {
   it("프로필 · 갱신 상태 · 전투 첫 쪽(25) · 보유 브롤러 · 브롤러 수를 한 번에 받는다", async () => {
     const calls = useApi();
     const shell = await loadPlayerShell("%232lyv0cgpj");
-    expect(shell.kind).toBe("found");
-    if (shell.kind !== "found") return;
+    expect(shell.type).toBe("found");
+    if (shell.type !== "found") return;
     expect(shell.tag).toBe(TAG);
     expect(shell.player.name).toBe("방랑하는고래");
     expect(shell.renewal?.status).toBe("COMPLETED");
@@ -122,20 +121,20 @@ describe("loadPlayerShell", () => {
   it("프로필 404 는 없음이다: 함께 404 인 전투 · 보유 브롤러 때문에 던지지 않고 갱신 상태를 넘긴다", async () => {
     useApi({ player: 404, battles: 404, owned: 404, renewal: 404 });
     const shell = await loadPlayerShell(TAG);
-    expect(shell).toEqual({ kind: "missing", tag: TAG, renewal: null });
+    expect(shell).toEqual({ type: "missing", tag: TAG, renewal: null });
   });
 
   it("프로필 404 라도 갱신 상태가 있으면 그대로 넘긴다(진행 중 · 게임에 없음)", async () => {
     useApi({ player: 404, battles: 404, owned: 404 });
     const shell = await loadPlayerShell(TAG);
-    expect(shell.kind).toBe("missing");
+    expect(shell.type).toBe("missing");
     expect(shell.renewal?.status).toBe("COMPLETED");
   });
 
   it("프로필이 있으면 전투 · 보유 브롤러의 404 는 빈 목록이다", async () => {
     useApi({ battles: 404, owned: 404 });
     const shell = await loadPlayerShell(TAG);
-    if (shell.kind !== "found") throw new Error("found 여야 한다");
+    if (shell.type !== "found") throw new Error("found 여야 한다");
     expect(shell.battles).toEqual({ content: [], hasNext: false });
     expect(shell.owned).toEqual([]);
   });
@@ -144,7 +143,7 @@ describe("loadPlayerShell", () => {
   it.each([400, 500])("전투 첫 쪽 실패(%i)는 던지지 않고 battles: null, 나머지는 그대로다", async (status) => {
     useApi({ battles: status });
     const shell = await loadPlayerShell(TAG);
-    if (shell.kind !== "found") throw new Error("found 여야 한다");
+    if (shell.type !== "found") throw new Error("found 여야 한다");
     expect(shell.battles).toBeNull();
     expect(shell.player.name).toBe("방랑하는고래");
     expect(shell.owned.map((o) => o.brawler?.id)).toEqual([16000000]);
@@ -180,7 +179,7 @@ describe("loadPlayerShell", () => {
         return new HttpResponse(null, { status: 500 });
       }),
     );
-    await expect(loadPlayerShell(raw)).resolves.toEqual({ kind: "missing", tag, renewal: null });
+    await expect(loadPlayerShell(raw)).resolves.toEqual({ type: "missing", tag, renewal: null });
     expect(calls).toEqual([]);
   });
 });

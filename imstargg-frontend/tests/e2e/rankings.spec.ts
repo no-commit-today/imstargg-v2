@@ -80,7 +80,7 @@ test.describe("국가 · 브롤러 바꾸기", () => {
       if (url.pathname === "/rankings" && (url.searchParams.has("_rsc") || req.headers()["rsc"] === "1")) rsc.push(req.url());
       if (url.pathname.startsWith("/v1/ranking/")) api.push(`${url.pathname}${url.search}`);
     });
-    await page.getByRole("button", { name: /국가/ }).click();
+    await page.getByRole("combobox", { name: /국가/ }).click();
     await page.getByRole("option", { name: "한국" }).click();
     await expect(page).toHaveURL(/\/rankings\?country=kr$/);
     const table = page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
@@ -99,7 +99,7 @@ test.describe("국가 · 브롤러 바꾸기", () => {
       if (url.pathname === "/rankings/brawlers" && (url.searchParams.has("_rsc") || req.headers()["rsc"] === "1")) rsc.push(req.url());
       if (url.pathname.startsWith("/v1/ranking/")) api.push(`${url.pathname}${url.search}`);
     });
-    await page.getByRole("button", { name: /^브롤러/ }).click();
+    await page.getByRole("combobox", { name: /^브롤러/ }).click();
     await page.getByRole("option", { name: "콜트", exact: true }).click();
     await expect(page).toHaveURL(/\/rankings\/brawlers\?brawler=16000001$/);
     await expect(page.getByRole("table", { name: "글로벌 콜트 트로피 랭킹" })).not.toHaveAttribute("aria-busy", "true");
@@ -110,7 +110,7 @@ test.describe("국가 · 브롤러 바꾸기", () => {
   // shallow 주소 훅은 Next 의 이동(history.pushState)도 들어야 한다(brawlers.spec 과 같은 경우).
   test("/rankings: 국가를 바꾼 뒤 헤더 '랭킹' 메뉴로 /rankings 에 오면 주소 · 셀렉트 · 표가 글로벌이다", async ({ page }) => {
     await open(page, "/rankings", 1440);
-    const country = page.getByRole("button", { name: /국가/ });
+    const country = page.getByRole("combobox", { name: /국가/ });
     await country.click();
     await page.getByRole("option", { name: "한국" }).click();
     await expect(page).toHaveURL(/\/rankings\?country=kr$/);
@@ -125,7 +125,7 @@ test.describe("국가 · 브롤러 바꾸기", () => {
   test("브롤러 상세의 '전체 랭킹' 주소(?brawler · country)로 바로 들어오면 그 조건의 표", async ({ page }) => {
     await open(page, "/rankings/brawlers?brawler=16000001&country=kr", 390);
     await expect(page.getByRole("table", { name: "한국 콜트 트로피 랭킹" })).not.toHaveAttribute("aria-busy", "true");
-    await expect(page.getByRole("button", { name: /^브롤러/ })).toContainText("콜트");
+    await expect(page.getByRole("combobox", { name: /^브롤러/ })).toContainText("콜트");
   });
 
   test("[더 보기]는 20행씩(받아 둔 50행: 20 → 40 → 50)", async ({ page }) => {

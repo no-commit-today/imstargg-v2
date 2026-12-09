@@ -3,7 +3,7 @@ import type {
   BattlePlayerBrawlerResponse,
   BattlePlayerResponse,
   BattleResponse,
-  BattleResult,
+  BattleResultDto,
   BattleType,
 } from "@/domains/battle/dto";
 import type { BattleEventResponse } from "@/domains/event/dto";
@@ -33,6 +33,11 @@ export interface BattleEvent {
   modeIconUrl: string | null;
   mapName: string;
 }
+
+/** 전투 결과(응답의 VICTORY · DEFEAT · DRAW 를 소문자로). 프런트의 결과 타입은 이것 하나다. */
+export type BattleResult = "victory" | "defeat" | "draw";
+
+const RESULT_BY_DTO: Record<BattleResultDto, BattleResult> = { VICTORY: "victory", DEFEAT: "defeat", DRAW: "draw" };
 
 export type BattleResultType = "RESULT" | "RANK";
 
@@ -85,7 +90,7 @@ export function toBattle(dto: BattleResponse): Battle {
     event: dto.event ? toBattleEvent(dto.event) : null,
     mode: dto.mode,
     type: dto.type,
-    result: dto.result,
+    result: dto.result === null ? null : (RESULT_BY_DTO[dto.result] ?? null),
     duration: dto.duration,
     starPlayerTag: dto.starPlayerTag,
     rank: dto.rank,

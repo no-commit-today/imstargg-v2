@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import clsx from "clsx";
-import { BrawlerAvatar, Button, DataTable, Dialog, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
+import { BrawlerAvatar, Button, Card, DataTable, Dialog, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
 import { CARD_ROWS, toMatchupView, type MatchupRow } from "../_lib/matchupRows";
 
 export type MatchupColumns = {
@@ -16,7 +16,7 @@ type TableProps = {
   rows: readonly MatchupRow[];
   columns: MatchupColumns;
   busy?: boolean;
-  /** 카드의 3인 표: 1024 미만은 초상만 두고 이름은 화면 밖 글자(시안 결정 기록 32장, 대화상자 표는 이름을 둔다). */
+  /** 카드의 3인 표: 1024 미만은 초상만 두고 이름은 화면 밖 글자(시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 32장, 대화상자 표는 이름을 둔다). */
   portraitOnlyMobile?: boolean;
 } & ({ "aria-labelledby": string } | { "aria-label": string });
 
@@ -121,7 +121,7 @@ export function MatchupCard({
   if (rows === undefined && onRetry) {
     body = (
       <StateView
-        kind="season-stats-error"
+        type="season-stats-error"
         actions={
           <Button variant="secondary" onClick={onRetry}>
             다시 시도
@@ -132,7 +132,7 @@ export function MatchupCard({
   } else if (rows === undefined) {
     body = <LoadingRows />;
   } else if (rows.length === 0) {
-    body = <StateView kind="insufficient" />;
+    body = <StateView type="insufficient" />;
   } else {
     body = (
       <MatchupTable
@@ -146,18 +146,20 @@ export function MatchupCard({
   }
 
   return (
-    <section className={clsx("isg-card", hiddenOnMobile && "max-lg:hidden")} aria-labelledby={titleId}>
-      <header className="isg-card__head">
-        <h3 id={titleId} className="isg-card__title">
-          {title}
-        </h3>
-        {rows && rows.length > CARD_ROWS ? (
+    <Card
+      flush
+      titleId={titleId}
+      title={title}
+      className={clsx(hiddenOnMobile && "max-lg:hidden")}
+      action={
+        rows && rows.length > CARD_ROWS ? (
           <Dialog title={dialogTitle} wide flush trigger={<Button variant="text">전체 보기</Button>}>
             <MatchupTable rows={rows} columns={columns} aria-label={dialogTitle} />
           </Dialog>
-        ) : null}
-      </header>
+        ) : null
+      }
+    >
       {body}
-    </section>
+    </Card>
   );
 }

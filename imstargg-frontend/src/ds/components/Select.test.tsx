@@ -29,7 +29,7 @@ function Harness({ initial = "1000", onValueChange }: { initial?: string; onValu
   );
 }
 
-const trigger = () => screen.getByRole("button", { name: /티어 구간/ });
+const trigger = () => screen.getByRole("combobox", { name: /티어 구간/ });
 
 afterEach(() => {
   vi.restoreAllMocks();

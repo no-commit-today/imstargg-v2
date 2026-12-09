@@ -8,7 +8,7 @@ import type {
 } from "@/domains/brawler/dto";
 import type { RankedRank } from "@/domains/enums/rankedRank";
 
-// 백엔드 com.imstargg.api.player.controller.response.* DTO 와 동일.
+// 백엔드 core-api com.imstargg.api.brawlstars.controller.response 의 응답과 같은 모양.
 export type FameTier =
   | "GLOBAL" | "LUNAR" | "MARTIAN" | "SATURNIAN"
   | "SOLAR" | "METEORIC" | "ALIEN" | "STARR_FORCE";
@@ -23,7 +23,7 @@ export interface PlayerResponse {
   name: string;
   nameColor: string | null;
   iconId: number;
-  iconImageUrl?: string | null;
+  iconImageUrl: string | null;
   trophies: number;
   highestTrophies: number;
   expLevel: number;
@@ -35,19 +35,18 @@ export interface PlayerResponse {
   bestRoboRumbleTime: number;
   bestTimeAsBigBrawler: number;
   totalPrestigeLevel: number;
-  // 아래 새 필드는 프론트·백엔드가 따로 배포되므로 모두 선택이다.
-  fame?: number;
-  fameTierName?: string;
-  fameTier?: FameTier | null;
-  fameTierLevel?: number | null;
-  fameTierImageUrl?: string | null;
-  rankedSeasonId?: number;
-  rankedRank?: RankedRank | null;
-  rankedElo?: number;
-  highestSeasonRankedRank?: RankedRank | null;
-  highestSeasonRankedElo?: number;
-  highestAllTimeRankedRank?: RankedRank | null;
-  highestAllTimeRankedElo?: number;
+  fame: number;
+  fameTierName: string;
+  fameTier: FameTier | null;
+  fameTierLevel: number | null;
+  fameTierImageUrl: string | null;
+  rankedSeasonId: number;
+  rankedRank: RankedRank | null;
+  rankedElo: number;
+  highestSeasonRankedRank: RankedRank | null;
+  highestSeasonRankedElo: number;
+  highestAllTimeRankedRank: RankedRank | null;
+  highestAllTimeRankedElo: number;
   club: PlayerClubResponse | null;
 }
 

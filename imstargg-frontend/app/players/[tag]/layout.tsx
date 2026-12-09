@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/shell/SiteHeader";
 import { PlayerPage } from "./_components/PlayerPage";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 type Props = { params: Promise<{ tag: string }>; children: ReactNode };
-
-/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데, 1024 이상 거터 24 · 최대 1280. */
-const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
 
 /**
  * 플레이어 두 탭(`/players/[tag]` 배틀 · `/players/[tag]/brawlers` 브롤러)의 틀: 헤더(보드값 root · 켜진 메뉴 없음) +
@@ -17,7 +15,7 @@ export default async function Layout({ params, children }: Props) {
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className={`${CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
         <PlayerPage tag={tag}>{children}</PlayerPage>
       </main>
     </>

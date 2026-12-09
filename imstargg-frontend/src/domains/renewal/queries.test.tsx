@@ -21,7 +21,6 @@ function dto(overrides: Partial<RenewalResponse> = {}): RenewalResponse {
     canRenew: true,
     requestedAt: "2026-12-08T00:00:00Z",
     executedAt: null,
-    completedAt: null,
     renewedAt: "2026-12-08T00:00:09Z",
     ...overrides,
   };
@@ -52,7 +51,7 @@ describe("useRenewal", () => {
     server.use(http.get(RENEWAL_URL, () => new HttpResponse(null, { status: 404 })));
     const { wrapper } = makeWrapper();
     const { result } = renderHook(() => useRenewal("player", TAG, { initial: null }), { wrapper });
-    await waitFor(() => expect(result.current.state).toEqual({ kind: "none" }));
+    await waitFor(() => expect(result.current.state).toEqual({ type: "none" }));
   });
 
   it("initial 로 첫 렌더부터 상태를 안다", () => {
@@ -61,7 +60,7 @@ describe("useRenewal", () => {
     const { result } = renderHook(() => useRenewal("player", TAG, { initial: RUNNING }), {
       wrapper,
     });
-    expect(result.current.state.kind).toBe("running");
+    expect(result.current.state.type).toBe("running");
   });
 
   it("요청 → 실행 중 → 완료: onCompleted 한 번, 그 태그의 쿼리만 다시 불린다", async () => {
@@ -115,11 +114,11 @@ describe("useRenewal", () => {
 
     await waitFor(() => expect(detailHits).toBe(1));
     expect(otherHits).toBe(1);
-    await waitFor(() => expect(result.current.state.kind).toBe("none"));
+    await waitFor(() => expect(result.current.state.type).toBe("none"));
 
     act(() => result.current.trigger());
-    await waitFor(() => expect(result.current.state.kind).toBe("running"));
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"), { timeout: 5000 });
+    await waitFor(() => expect(result.current.state.type).toBe("running"));
+    await waitFor(() => expect(result.current.state.type).toBe("completed"), { timeout: 5000 });
 
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(detailHits).toBe(2));
@@ -142,8 +141,8 @@ describe("useRenewal", () => {
       () => useRenewal("player", TAG, { initial: RUNNING, onCompleted }),
       { wrapper },
     );
-    expect(result.current.state.kind).toBe("running");
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"), { timeout: 5000 });
+    expect(result.current.state.type).toBe("running");
+    await waitFor(() => expect(result.current.state.type).toBe("completed"), { timeout: 5000 });
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1));
     // 무효화로 한 번 더 조회될 때까지 기다린 뒤에도 그대로
     await waitFor(() => expect(gets).toBeGreaterThanOrEqual(4));
@@ -156,7 +155,7 @@ describe("useRenewal", () => {
     ["notFound", dto({ status: "NOT_FOUND", renewedAt: null }), "notFound"],
   ] as const)(
     "initial 이 %s 이면 onCompleted 는 불리지 않고 폴링하지 않는다",
-    async (_name, initial, kind) => {
+    async (_name, initial, type) => {
       let gets = 0;
       server.use(
         http.get(RENEWAL_URL, () => {
@@ -169,7 +168,7 @@ describe("useRenewal", () => {
       const { result } = renderHook(() => useRenewal("player", TAG, { initial, onCompleted }), {
         wrapper,
       });
-      expect(result.current.state.kind).toBe(kind);
+      expect(result.current.state.type).toBe(type);
       // 마운트 때 한 번 다시 읽는 조회가 끝나길 기다린다
       await waitFor(() => expect(gets).toBe(1));
       await waitFor(() => expect(queryClient.isFetching()).toBe(0));
@@ -186,7 +185,7 @@ describe("useRenewal", () => {
       wrapper,
     });
     expect(currentInterval(queryClient)).toBe(500);
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"));
+    await waitFor(() => expect(result.current.state.type).toBe("completed"));
     expect(currentInterval(queryClient)).toBe(false);
     act(() => {
       queryClient.setQueryData(queryKeys.player.renewal(TAG), DELAYED);
@@ -207,7 +206,7 @@ describe("useRenewal", () => {
     const { result } = renderHook(() => useRenewal("player", TAG, { initial: DELAYED }), {
       wrapper,
     });
-    expect(result.current.state.kind).toBe("delayed");
+    expect(result.current.state.type).toBe("delayed");
     act(() => result.current.trigger());
     await waitFor(() => expect(posts).toBe(1));
   });

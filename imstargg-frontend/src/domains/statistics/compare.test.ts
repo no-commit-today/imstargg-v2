@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffPercentPoint, withoutUngraded } from "@/domains/statistics/compare";
+import { diffPercentPoint, withTier } from "@/domains/statistics/compare";
 import type { StatsTier } from "@/domains/statistics/tier";
 
 describe("diffPercentPoint", () => {
@@ -18,13 +18,13 @@ describe("diffPercentPoint", () => {
   });
 });
 
-describe("withoutUngraded", () => {
+describe("withTier", () => {
   it("tier 가 null 인 행만 뺀다", () => {
     const rows: { id: number; tier: StatsTier | null }[] = [
       { id: 1, tier: "S" },
       { id: 2, tier: null },
       { id: 3, tier: "D" },
     ];
-    expect(withoutUngraded(rows).map((r) => r.id)).toEqual([1, 3]);
+    expect(withTier(rows).map((r) => r.id)).toEqual([1, 3]);
   });
 });

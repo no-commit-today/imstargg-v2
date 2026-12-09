@@ -142,7 +142,7 @@ describe("loadBrawlerPage", () => {
     expect(data?.ranking).toHaveLength(1);
   });
 
-  // 서버 GET 은 다시 시도한 뒤에도 실패하면 던진다: ISR 다시 그리기가 실패해 앞 쪽이 그대로 남는다(설계 5절).
+  // 서버 GET 은 다시 시도한 뒤에도 실패하면 던진다: ISR 다시 그리기가 실패해 앞 쪽이 그대로 남는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
   it("브롤러가 5xx 면 던진다", async () => {
     useApi({ detailStatus: 500 });
     await expect(loadBrawlerPage("16000001")).rejects.toThrow();

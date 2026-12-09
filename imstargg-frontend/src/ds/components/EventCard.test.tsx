@@ -6,6 +6,20 @@ const MODE_ICON = "https://cdn.test/mode/brawl-ball.png";
 const MAP = "https://cdn.test/maps/backyard-bowl.png";
 
 describe("EventCard", () => {
+  it("href 가 없으면 링크가 아닌 div.isg-event(지금 쪽의 머리), priority 면 맵 그림을 먼저 받는다", () => {
+    const { container } = render(
+      <EventCard mode="brawl-ball" modeName="브롤 볼" mapName="뒷마당 볼" mapImageUrl={MAP} modeIconUrl={MODE_ICON} priority />,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+    const root = container.firstElementChild!;
+    expect(root.tagName.toLowerCase()).toBe("div");
+    expect(root).toHaveClass("isg-event", "isg-mode");
+    expect(root).toHaveAttribute("data-mode", "brawl-ball");
+    const map = root.querySelector(".isg-event__map img")!;
+    expect(map).toHaveAttribute("loading", "eager");
+    expect(map).toHaveAttribute("fetchpriority", "high");
+  });
+
   it("카드 전체가 링크(a.isg-event.isg-mode)이고 띠와 같은 data-mode 를 단다", () => {
     render(
       <EventCard

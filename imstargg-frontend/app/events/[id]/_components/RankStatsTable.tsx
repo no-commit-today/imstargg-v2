@@ -14,7 +14,7 @@ export interface RankStatsTableProps {
 }
 
 /**
- * 순위형 이벤트 통계 표(보드 MapDesktop · MapMobile kind=rank, 결정 기록 66장 F7): 순위(1024 이상) · 브롤러 · 평균 순위 · 전투.
+ * 순위형 이벤트 통계 표(보드 MapDesktop · MapMobile type=rank, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 66장 F7): 순위(1024 이상) · 브롤러 · 평균 순위 · 전투.
  * 숨는 열이 없어 펼침이 없고 행이 링크다(미리 받지 않는다). 열이 넷이라 1440 에서 이름과 숫자가 멀어지지 않게 800 까지다.
  */
 export function RankStatsTable({ rows, sort, onSort, busy }: RankStatsTableProps) {

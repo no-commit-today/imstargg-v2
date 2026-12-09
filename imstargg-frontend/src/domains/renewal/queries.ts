@@ -12,7 +12,7 @@ import { renewalApi } from "@/domains/renewal/api";
 import {
   isRenewalActive,
   toRenewalState,
-  type RenewalKind,
+  type RenewalType,
   type RenewalState,
 } from "@/domains/renewal/model";
 
@@ -20,16 +20,16 @@ const POLL_INTERVAL_MS = 500;
 
 export const renewalQueries = {
   /** 캐시에는 응답 그대로(null = 404)를 둔다. 상태는 읽는 쪽에서 toRenewalState 로 만든다. */
-  get: (kind: RenewalKind, tag: string) =>
+  get: (type: RenewalType, tag: string) =>
     queryOptions({
-      queryKey: queryKeys[kind].renewal(tag),
-      queryFn: ({ signal }) => renewalApi.get(kind, tag, { signal, cache: "no-store" }),
+      queryKey: queryKeys[type].renewal(tag),
+      queryFn: ({ signal }) => renewalApi.get(type, tag, { signal, cache: "no-store" }),
       staleTime: 0,
     }),
 };
 
-function triggerKey(kind: RenewalKind, tag: string) {
-  return [...queryKeys[kind].renewal(tag), "trigger"] as const;
+function triggerKey(type: RenewalType, tag: string) {
+  return [...queryKeys[type].renewal(tag), "trigger"] as const;
 }
 
 export interface UseRenewalOptions {
@@ -39,11 +39,11 @@ export interface UseRenewalOptions {
   onCompleted?: () => void;
 }
 
-export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptions = {}) {
+export function useRenewal(type: RenewalType, tag: string, opts: UseRenewalOptions = {}) {
   const qc = useQueryClient();
 
   const query = useQuery({
-    ...renewalQueries.get(kind, tag),
+    ...renewalQueries.get(type, tag),
     initialData: opts.initial,
     refetchInterval: (q) =>
       isRenewalActive(toRenewalState(q.state.data ?? null)) ? POLL_INTERVAL_MS : false,
@@ -58,26 +58,26 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
 
   // 진행 중이던 갱신이 끝나면 그 태그의 쿼리를 무효화하고 알린다.
   // 갱신 상태 쿼리도 같은 태그 아래라 한 번 더 조회되지만, 상태 종류가 바뀔 때만 보므로 다시 울리지 않는다.
-  const prev = useRef({ scope: `${kind}:${tag}`, active: isRenewalActive(state) });
+  const prev = useRef({ scope: `${type}:${tag}`, active: isRenewalActive(state) });
   const active = isRenewalActive(state);
   useEffect(() => {
-    const scope = `${kind}:${tag}`;
+    const scope = `${type}:${tag}`;
     const wasActive = prev.current.scope === scope && prev.current.active;
     prev.current = { scope, active };
     if (wasActive && !active) {
-      void qc.invalidateQueries({ queryKey: queryKeys[kind].byTag(tag) });
+      void qc.invalidateQueries({ queryKey: queryKeys[type].byTag(tag) });
       onCompletedRef.current?.();
     }
-  }, [active, kind, tag, qc]);
+  }, [active, type, tag, qc]);
 
   // 한 화면에서 이 훅을 여러 컴포넌트가 호출한다(버튼과 상태 캡션 등). mutationKey 로 상태를 공유해야
   // 버튼에서 낸 요청의 실패를 캡션 쪽 인스턴스도 볼 수 있다.
-  const mutationKey = triggerKey(kind, tag);
+  const mutationKey = triggerKey(type, tag);
   const mutation = useMutation({
     mutationKey,
-    mutationFn: () => renewalApi.renew(kind, tag),
+    mutationFn: () => renewalApi.renew(type, tag),
     onSuccess: (data) => {
-      qc.setQueryData(queryKeys[kind].renewal(tag), data);
+      qc.setQueryData(queryKeys[type].renewal(tag), data);
     },
   });
   const statuses = useMutationState({

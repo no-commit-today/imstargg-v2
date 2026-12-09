@@ -41,8 +41,8 @@ export function RankingResult({ rows, isError, onRetry, busy, label, nameHeader,
     return (
       <div className="isg-card">
         <StateView
-          kind="season-stats-error"
-          title="랭킹을 불러오지 못했어요"
+          type="failed"
+          message="랭킹을 불러오지 못했어요"
           actions={
             <Button variant="secondary" onClick={onRetry}>
               다시 시도
@@ -56,7 +56,7 @@ export function RankingResult({ rows, isError, onRetry, busy, label, nameHeader,
   if (rows.length === 0) {
     return (
       <div className="isg-card">
-        <StateView kind="season-stats-empty" title="랭킹 기록이 없어요" />
+        <StateView type="empty" message="랭킹 기록이 없어요" />
       </div>
     );
   }

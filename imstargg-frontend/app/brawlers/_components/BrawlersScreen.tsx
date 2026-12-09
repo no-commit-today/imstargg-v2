@@ -3,16 +3,14 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, Filters, SearchField, Select, Skeleton, StateView, type TableSort } from "@/ds/components";
-import { isDefaultStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
-import { formatRelativeTime } from "@/lib/time";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { useShallowSearchParams } from "@/web/shallowSearch";
-import { useNow } from "@/web/useNow";
 import {
   DEFAULT_BRAWLER_SORT,
   filterBrawlerRows,
@@ -24,6 +22,8 @@ import {
 } from "../_lib/brawlerRows";
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
+import { serverSnapshot } from "@/web/serverSnapshot";
+import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
 
 const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
@@ -50,19 +50,6 @@ function LoadingRows() {
 }
 
 /**
- * 메타 줄('n전투 · 최근 업데이트: n분 전'). 서버 · 수화 첫 그림은 renderedAt(ISR 이 그린 시각) 기준이라 HTML 과 같고,
- * 붙은 뒤에는 지금 시각으로 바뀐다(30초마다). 시계를 쓰는 가장 작은 자리라 표는 다시 그리지 않는다.
- */
-function MetaLine({ battles, lastBattleAt, renderedAt }: { battles: string; lastBattleAt: string; renderedAt: number }) {
-  const now = useNow(renderedAt);
-  return (
-    <p className="text-(length:--fs-small) leading-(--lh-small) text-ink-2 max-lg:self-end">
-      {`${battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`}
-    </p>
-  );
-}
-
-/**
  * 브롤러 목록 화면(보드 MetaDesktop · MetaMobile)의 본문. 서버가 받은 기본 조건 통계를 첫 그림으로 쓰고,
  * 티어 · 패치는 주소(`tier` · `patch`) + 쿼리로, 역할 · 이름 · 정렬은 메모리에서 바꾼다.
  * 차례: (h1 · 메타 줄) → 필터 묶음 → 표 또는 상태 → 광고. 1024 미만은 h1 이 isg-sr 이고 메타 줄이 필터 아래 오른쪽이다:
@@ -75,16 +62,13 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const [sort, setSort] = useState<TableSort<BrawlerSortKey>>(DEFAULT_BRAWLER_SORT);
 
   const patchDate = filter.patchDate;
-  const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
-  const isDefault = patchDate !== null && isDefaultStatsFilter(statsFilter, patches);
+  const statsFilter = toStatsFilter(filter);
+  const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const query = useQuery({
-    ...statisticsQueries.brawlerResult(null, statsFilter),
+    ...statsQueries.brawlerResult(null, statsFilter),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
-    initialData: isDefault ? (stats ?? undefined) : undefined,
-    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
-    initialDataUpdatedAt: renderedAt,
+    ...serverSnapshot(isDefault ? stats : null, renderedAt),
     placeholderData: keepPreviousData,
-    enabled: patchDate !== null,
   });
   const data = query.data;
   const busy = query.isPlaceholderData;
@@ -96,13 +80,14 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   );
 
   const name = list.q.trim();
-  // 패치가 없거나, 기본 조건인데 등급 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
-  const preparing = patchDate === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
+  // 패치가 없거나, 기본 조건인데 티어 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
+  const preparing = statsFilter === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
   const meta = !preparing && data && lastBattleAt ? { battles: formatNumber(data.totalBattleCount), lastBattleAt } : null;
 
   // 상태 화면의 버튼은 누르면 사라진다: 포커스가 문서 처음으로 빠지지 않게 필터 묶음 안으로 옮긴다.
   const nameRef = useRef<HTMLInputElement>(null);
+  const tierRef = useRef<HTMLButtonElement>(null);
   const clearName = () => {
     setList({ q: null });
     nameRef.current?.focus();
@@ -111,21 +96,21 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
     setList({ role: null });
     // 손가락 화면에서 자판이 올라오지 않게 이름 칸이 아니라 첫 셀렉트(티어 구간)로.
-    nameRef.current?.closest(".isg-filters")?.querySelector<HTMLElement>(".isg-select")?.focus();
+    tierRef.current?.focus();
   };
 
   let body: ReactNode;
   if (preparing) {
     body = (
       <StateCard>
-        <StateView kind="preparing" />
+        <StateView type="preparing" />
       </StateCard>
     );
   } else if (!data && query.isError) {
     body = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" onClick={() => void query.refetch()}>
               다시 시도
@@ -141,7 +126,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
       // 끊기지 않는 긴 이름 글자도 칸 안에서 줄을 바꾼다.
       <StateCard className="[overflow-wrap:anywhere]">
         <StateView
-          kind="brawler-name-empty"
+          type="brawler-name-empty"
           query={name}
           actions={
             <Button variant="secondary" onClick={clearName}>
@@ -153,7 +138,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     ) : (
       <StateCard>
         <StateView
-          kind="stats-empty"
+          type="stats-empty"
           actions={
             <Button variant="secondary" onClick={reset}>
               초기화
@@ -175,10 +160,11 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     <>
       <div className="contents lg:flex lg:flex-col lg:gap-4">
         <h1 className="isg-sr title-1 lg:not-sr-only">브롤러</h1>
-        {meta ? <MetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
+        {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-lg:self-end" /> : null}
       </div>
       <Filters className="max-lg:-order-1">
         <StatsFilterBar
+          tierRef={tierRef}
           filter={filter}
           onChange={setFilter}
           patches={patches}

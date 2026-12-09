@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StatsFilterBar } from "./StatsFilterBar";
 import { useStatsFilter } from "./useStatsFilter";
@@ -28,7 +28,7 @@ function Harness({ trophy }: { trophy?: boolean }) {
 }
 
 async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string) {
-  await user.click(screen.getByRole("button", { name }));
+  await user.click(screen.getByRole("combobox", { name }));
   await user.click(await screen.findByRole("option", { name: option }));
 }
 
@@ -40,9 +40,8 @@ describe("StatsFilterBar", () => {
   it("티어 구간 → 역할 → 패치 순서로 보인다", () => {
     render(<Harness />);
     const bar = screen.getByRole("group", { name: "거르기" });
-    const labels = within(bar)
-      .getAllByRole("button")
-      .map((b) => b.textContent);
+    // 셀렉트(combobox)와 역할 버튼을 문서 차례대로
+    const labels = Array.from(bar.querySelectorAll("button")).map((b) => b.textContent);
     expect(labels).toEqual(["티어 구간 트로피 1,000+", "전체 역할", "패치 11월 11일 패치"]);
   });
 
@@ -72,7 +71,7 @@ describe("StatsFilterBar", () => {
     window.history.replaceState(null, "", "/brawlers?tier=TROPHY_2000_PLUS&patch=1999-01-01");
     render(<Harness />);
     const state = await screen.findByTestId("state");
-    await screen.findByRole("button", { name: /트로피 2,000\+/ });
+    await screen.findByRole("combobox", { name: /트로피 2,000\+/ });
     expect(JSON.parse(state.textContent!)).toMatchObject({ tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" });
   });
 

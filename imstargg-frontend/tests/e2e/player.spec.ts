@@ -60,7 +60,7 @@ async function settle(page: Page) {
 
 async function resetRenewals() {
   // 플레이어 갱신만 지운다: 클럽 스펙이 다른 일꾼에서 같은 목 서버를 쓴다.
-  const res = await fetch(`${MOCK}/__control/reset?kind=player`, { method: "POST" });
+  const res = await fetch(`${MOCK}/__control/reset?type=player`, { method: "POST" });
   expect(res.status).toBe(200);
 }
 
@@ -75,7 +75,7 @@ test.describe("/players/[tag] 첫 HTML", () => {
     expect(html).toContain("41%");
     const first = html.slice(html.indexOf('<li class="isg-result-row"'));
     const row = first.slice(0, first.indexOf("</li>"));
-    expect(row).toContain('data-result="loss"');
+    expect(row).toContain('data-result="defeat"');
     expect(row).toContain(">브롤볼<");
     expect(row).toContain(">인기 급증<");
     expect(row).toContain(">경쟁전<");
@@ -257,7 +257,7 @@ test.describe("/players/[tag] 모양", () => {
     await open(page, OK, 390);
     const row = page.locator("li.isg-result-row").first();
     const box = (await row.boundingBox())!;
-    // 결정 기록 64장: 첫 전투 행 아래가 상단 바 아래 788(= 화면 높이 안). 이 화면은 유형 칩이 없어 그보다 위다.
+    // 결정 기록 `design-mockups/project/docs/DECISIONS.md` 64장: 첫 전투 행 아래가 상단 바 아래 788(= 화면 높이 안). 이 화면은 유형 칩이 없어 그보다 위다.
     expect(box.y + box.height).toBeLessThanOrEqual(900);
   });
 
@@ -271,6 +271,6 @@ test.describe("/players/[tag] 모양", () => {
     await expect(page.getByRole("table", { name: "보유 브롤러" })).toBeVisible();
     await page.getByRole("radio", { name: "경쟁전" }).click();
     await expect(page).toHaveURL(/type=ranked/);
-    await expect(page.getByRole("button", { name: /시즌 13/ })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: /시즌 13/ })).toBeVisible();
   });
 });

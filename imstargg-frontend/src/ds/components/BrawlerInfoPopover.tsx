@@ -88,26 +88,26 @@ export function BrawlerInfoDescription({ children }: { children: ReactNode }) {
   return <p className="isg-popover__desc">{children}</p>;
 }
 
-export type BrawlerInfoStat = {
+export type BrawlerInfoFigure = {
   label: string;
   /** null 이면 모르는 값: 표의 빈 값과 같은 줄표 + `알 수 없음`. */
   value: ReactNode | null;
 };
 
 /** 수치 `dl.isg-popover__stats`: 이름과 값을 2열로 둔다. */
-export function BrawlerInfoStats({ items }: { items: readonly BrawlerInfoStat[] }) {
+export function BrawlerInfoFigures({ items }: { items: readonly BrawlerInfoFigure[] }) {
   return (
     <dl className="isg-popover__stats">
-      {items.map((stat, i) => (
+      {items.map((figure, i) => (
         <div key={i}>
-          <dt>{stat.label}</dt>
-          {stat.value == null ? (
+          <dt>{figure.label}</dt>
+          {figure.value == null ? (
             <dd className="isg-popover__unknown">
               <span aria-hidden="true">–</span>
               <span className="isg-sr">알 수 없음</span>
             </dd>
           ) : (
-            <dd>{stat.value}</dd>
+            <dd>{figure.value}</dd>
           )}
         </div>
       ))}

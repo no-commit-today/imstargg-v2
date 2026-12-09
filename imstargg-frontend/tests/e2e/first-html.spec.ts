@@ -64,13 +64,13 @@ test("브롤러 상세: 패치 · 트로피 구간을 바꾸면 주소만 바뀌
   });
 
   const patchStats = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/enemy\/result\?.*patchDate=2026-11-03/.test(req.url()));
-  await page.getByRole("button", { name: /^패치/ }).click();
+  await page.getByRole("combobox", { name: /^패치/ }).click();
   await page.getByRole("option", { name: "11월 3일 패치" }).click();
   await patchStats;
   await expect(page).toHaveURL(/[?&]patch=2026-11-03(&|$)/);
 
   const ownership = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/item\/ownership\?.*TROPHY_2000_PLUS/.test(req.url()));
-  await page.getByRole("button", { name: /^트로피 구간/ }).click();
+  await page.getByRole("combobox", { name: /^트로피 구간/ }).click();
   await page.getByRole("option", { name: "브롤러 2,000+" }).click();
   await ownership;
   await expect(page).toHaveURL(/[?&]trophy=TROPHY_2000_PLUS(&|$)/);

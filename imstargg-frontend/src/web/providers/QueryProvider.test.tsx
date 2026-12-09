@@ -25,7 +25,7 @@ function useEvent(reply: () => Response) {
 }
 
 /**
- * 클라이언트 쿼리의 다시 시도(설계 5절): 4xx(404 포함)는 다시 시도해도 같은 답이라 바로 실패로 그린다.
+ * 클라이언트 쿼리의 다시 시도(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 4xx(404 포함)는 다시 시도해도 같은 답이라 바로 실패로 그린다.
  * 5xx · 네트워크 오류만 한 번 더 시도한다(기본 다시 시도 간격 1초).
  */
 describe("QueryProvider 다시 시도", () => {

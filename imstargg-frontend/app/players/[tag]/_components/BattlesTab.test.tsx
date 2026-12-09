@@ -95,7 +95,7 @@ describe("BattlesTab", () => {
     expect(within(list).getAllByRole("listitem").filter((li) => li.classList.contains("isg-result-row"))).toHaveLength(4);
     expect(rows()).toHaveLength(4);
     expect(within(list).getAllByText("암석 광산").length).toBeGreaterThan(0);
-    expect(within(list).getAllByText("패배")[0]).toHaveClass("isg-result--loss");
+    expect(within(list).getAllByText("패배")[0]).toHaveClass("isg-result--defeat");
     expect(within(list).getByText("#2")).toHaveClass("isg-result--rank");
     expect(within(list).getAllByText("경쟁전").length).toBeGreaterThan(0);
     expect(within(list).getByText("솔로 · 10명")).toBeInTheDocument();
@@ -197,7 +197,7 @@ describe("BattlesTab", () => {
     renderWithProviders(<BattlesTab tag={TAG} firstPage={null} />);
     const list = screen.getByRole("region", { name: "최근 전투" });
     expect(within(list).getByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
-    expect(list.querySelector('.isg-state[data-kind="error"]')).not.toBeNull();
+    expect(list.querySelector('.isg-state[data-type="error"]')).not.toBeNull();
     expect(screen.queryByRole("region", { name: "최근 25전투 요약" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "모드별 승률" })).toBeNull();
     expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();

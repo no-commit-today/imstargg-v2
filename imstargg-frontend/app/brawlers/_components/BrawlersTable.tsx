@@ -36,7 +36,7 @@ export interface BrawlersTableProps {
 /**
  * 브롤러 티어 표(보드 MetaDesktop · MetaMobile, README DataTable spread). 행 전체가 상세 링크이고,
  * 1024 미만은 펼침 단추로 전투 · 상대하기 어려운 브롤러를 연다. 데스크탑 '상대하기 어려운 브롤러' 묶음 열은
- * 모든 브롤러를 한 번에 주는 API 가 없어 그리지 않는다(설계 5절).
+ * 모든 브롤러를 한 번에 주는 API 가 없어 그리지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  */
 export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: BrawlersTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null);

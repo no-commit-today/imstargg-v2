@@ -2,7 +2,6 @@ import { infiniteQueryOptions } from "@tanstack/react-query";
 import { battleApi } from "@/domains/battle/api";
 import { toBattle, type Battle } from "@/domains/battle/model";
 import { queryKeys } from "@/domains/queryKeys";
-import { QUERY_STALE_TIME } from "@/lib/cache";
 import type { SliceResponse } from "@/lib/http/types";
 
 export const BATTLES_PAGE_SIZE = 25;
@@ -19,6 +18,5 @@ export const battleQueries = {
           .then((r) => ({ ...r, content: r.content.map(toBattle) })),
       getNextPageParam: (lastPage, _pages, lastPageParam) =>
         lastPage.hasNext ? lastPageParam + BATTLES_PAGE_SIZE : undefined,
-      staleTime: QUERY_STALE_TIME.SHORT,
     }),
 };

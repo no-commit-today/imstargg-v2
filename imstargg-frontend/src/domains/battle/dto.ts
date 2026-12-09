@@ -13,7 +13,7 @@ export type BattleType =
   | "RANKED" | "SOLO_RANKED" | "FRIENDLY" | "CHALLENGE"
   | "TOURNAMENT" | "CHAMPIONSHIP_CHALLENGE";
 
-export type BattleResult = "VICTORY" | "DEFEAT" | "DRAW";
+export type BattleResultDto = "VICTORY" | "DEFEAT" | "DRAW";
 
 export interface BattlePlayerBrawlerResponse {
   brawler: BrawlerResponse | null;
@@ -34,7 +34,7 @@ export interface BattleResponse {
   event: BattleEventResponse | null;
   mode: BattleMode;
   type: BattleType | null;
-  result: BattleResult | null;
+  result: BattleResultDto | null;
   duration: number | null;
   starPlayerTag: string | null;
   rank: number | null;

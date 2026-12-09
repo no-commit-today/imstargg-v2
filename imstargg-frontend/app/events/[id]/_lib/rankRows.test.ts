@@ -30,12 +30,12 @@ describe("sortRankRows", () => {
   const rows = toRankRows([stat(BULL, 3.1, 28770), stat(EDGAR, 3.2, 35912), stat(SHELLY, 2.8, 41208)]);
 
   it("처음 정렬은 평균 순위 오름차순(낮을수록 좋다)", () => {
-    expect(DEFAULT_RANK_SORT).toEqual({ key: "averageRank", direction: "ascending" });
+    expect(DEFAULT_RANK_SORT).toEqual({ key: "averageRank", order: "ascending" });
     expect(sortRankRows(rows, DEFAULT_RANK_SORT).map((r) => r.brawler.name)).toEqual(["쉘리", "불", "에드거"]);
   });
 
   it("전투로도 정렬한다(새 배열)", () => {
-    expect(sortRankRows(rows, { key: "battleCount", direction: "descending" }).map((r) => r.brawler.name)).toEqual(["쉘리", "에드거", "불"]);
+    expect(sortRankRows(rows, { key: "battleCount", order: "descending" }).map((r) => r.brawler.name)).toEqual(["쉘리", "에드거", "불"]);
     expect(rows.map((r) => r.brawler.name)).toEqual(["불", "에드거", "쉘리"]);
   });
 });

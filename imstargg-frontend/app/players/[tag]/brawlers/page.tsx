@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function Page({ params }: Params) {
   const { tag } = await params;
   const shell = await loadPlayerShell(tag);
-  if (shell.kind === "missing") return null;
+  if (shell.type === "missing") return null;
   const data = await loadPlayerBrawlersTab(shell.tag);
   return <PlayerBrawlersScreen tag={shell.tag} owned={shell.owned} {...data} />;
 }

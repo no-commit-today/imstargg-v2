@@ -10,7 +10,7 @@ export function diffPercentPoint(eventRate: number, overallRate: number | null):
   return diff === 0 ? 0 : diff;
 }
 
-/** 등급이 없는(표본 부족) 행을 뺀다. */
-export function withoutUngraded<T extends { tier: StatsTier | null }>(rows: T[]): T[] {
+/** 티어가 없는(표본 부족) 행을 뺀다. */
+export function withTier<T extends { tier: StatsTier | null }>(rows: T[]): T[] {
   return rows.filter((row) => row.tier !== null);
 }

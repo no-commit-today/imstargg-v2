@@ -57,7 +57,7 @@ describe("buildBrawlerItemGroups", () => {
 
     expect(gadget).toMatchObject({
       key: "gadget:11",
-      kind: "gadget",
+      type: "gadget",
       name: "Gadget A",
       imageUrl: "/gadget-a.webp",
       ownership: { rate: 0.42, ownerCount: 42, totalCount: 100 },
@@ -76,7 +76,7 @@ describe("buildBrawlerItemGroups", () => {
 
     expect(gear).toMatchObject({
       key: "gear:21",
-      kind: "gear",
+      type: "gear",
       name: "Gear A",
       gearRarity: "EPIC",
     });
@@ -100,7 +100,7 @@ describe("buildBrawlerItemGroups", () => {
 
     expect(buffy).toMatchObject({
       key: "buffy:STAR_POWER",
-      kind: "buffy",
+      type: "buffy",
       name: "스타파워",
       imageUrl: "/buffy-star-power.webp",
       ownership: { rate: 0.12, ownerCount: 12, totalCount: 100 },
@@ -164,7 +164,7 @@ describe("buildBrawlerItemGroups", () => {
     expect(groups[2].sections[1].items).toEqual([
       expect.objectContaining({
         key: "buffy:STAR_POWER",
-        kind: "buffy",
+        type: "buffy",
         name: "스타파워",
       }),
     ]);
