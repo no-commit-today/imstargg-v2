@@ -181,14 +181,16 @@ export type SkeletonProps = {
   /** portrait: 브롤러 초상 칸 폭. avatar: 핀 · 플레이어 아이콘 · 클럽 배지 정사각. 없으면 글 줄 덩어리. */
   shape?: "portrait" | "avatar";
   width?: CSSProperties["width"];
+  /** 지연 없는 덩어리(`isg-skeleton--now`): 이미 값이 있던 머리 지표를 조건을 바꿔 다시 받을 때만(DS 결정 D). */
+  now?: boolean;
   className?: string;
 };
 
 /** 불러오는 중의 `line` 덩어리(300ms 뒤에 보인다, CSS). 감싼 상자에 `aria-busy="true"` 는 화면이 단다. */
-export function Skeleton({ shape, width, className }: SkeletonProps) {
+export function Skeleton({ shape, width, now, className }: SkeletonProps) {
   return (
     <span
-      className={clsx("isg-skeleton", shape && `isg-skeleton--${shape}`, className)}
+      className={clsx("isg-skeleton", shape && `isg-skeleton--${shape}`, now && "isg-skeleton--now", className)}
       style={width === undefined ? undefined : { width }}
     />
   );

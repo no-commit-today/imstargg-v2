@@ -41,6 +41,8 @@
 /* 300ms 안에 끝나는 응답에서 번쩍이지 않게 덩어리는 300ms 뒤에 보인다. 자리는 처음부터 잡는다 */
 .isg-skeleton { animation: isg-skeleton-wait 0s linear 300ms backwards; }
 @keyframes isg-skeleton-wait { from { visibility: hidden; } }
+/* 지연 없는 덩어리: 이미 값이 있던 머리 지표를 다시 받을 때만 쓴다. 숫자 → 빈칸 → 덩어리 → 숫자로 끊기지 않게 바로 자리를 채운다 */
+.isg-skeleton--now { animation: none; }
 .isg-skeleton--avatar { width: var(--avatar-row); height: var(--avatar-row); border-radius: var(--radius-6); }
 /* 브롤러 초상이 올 자리: 초상 칸과 같은 폭이다(BrawlerAvatar 와 같은 식) */
 .isg-skeleton--portrait { width: calc(var(--avatar-row) * var(--portrait-ratio)); height: var(--avatar-row); border-radius: var(--radius-6); }

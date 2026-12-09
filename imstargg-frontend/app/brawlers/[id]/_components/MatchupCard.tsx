@@ -95,6 +95,10 @@ export type MatchupCardProps = {
   busy: boolean;
   /** 앞 값 없이 받지 못했을 때 다시 받기. 실패가 아니면 null. */
   onRetry: (() => void) | null;
+  /** 다시 받는 중: [다시 시도] 가 진행 중이 된다. */
+  retrying?: boolean;
+  /** 카드 제목(h3)을 받는 자리: 다시 시도가 성공해 단추가 사라지면 부르는 쪽이 여기로 포커스를 옮긴다. */
+  titleRef?: (el: HTMLElement | null) => void;
   /** 1024 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
   hiddenOnMobile: boolean;
   portraitOnlyMobile?: boolean;
@@ -112,6 +116,8 @@ export function MatchupCard({
   rows,
   busy,
   onRetry,
+  retrying,
+  titleRef,
   hiddenOnMobile,
   portraitOnlyMobile,
 }: MatchupCardProps) {
@@ -123,13 +129,14 @@ export function MatchupCard({
       <StateView
         kind="season-stats-error"
         actions={
-          <Button variant="secondary" onClick={onRetry}>
+          <Button variant="secondary" busy={retrying} onClick={onRetry}>
             다시 시도
           </Button>
         }
       />
     );
-  } else if (rows === undefined) {
+  } else if (rows === undefined || (busy && rows.length === 0)) {
+    // 앞 조건이 0행이어도 받는 동안은 받는 중이다: '데이터가 부족해요' 는 새 결과가 0행으로 확정됐을 때만.
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     body = <StateView kind="insufficient" />;
@@ -148,7 +155,7 @@ export function MatchupCard({
   return (
     <section className={clsx("isg-card", hiddenOnMobile && "max-lg:hidden")} aria-labelledby={titleId}>
       <header className="isg-card__head">
-        <h3 id={titleId} className="isg-card__title">
+        <h3 id={titleId} ref={titleRef} className="isg-card__title">
           {title}
         </h3>
         {rows && rows.length > CARD_ROWS ? (

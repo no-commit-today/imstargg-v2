@@ -55,7 +55,7 @@ function useMoreFoot(
         <p className="caption m-0 text-ink-2" role="status">
           {failedText(group)}
         </p>
-        <Button ref={retryRef} variant="secondary" onClick={more}>
+        <Button ref={retryRef} variant="secondary" busy={isFetchingNextPage} onClick={more}>
           다시 시도
         </Button>
       </div>

@@ -234,4 +234,17 @@ describe("Skeleton", () => {
     expect(line.className).toBe("isg-skeleton");
     expect(line).toHaveStyle({ width: "60%" });
   });
+
+  it("now 면 300ms 지연 없는 덩어리 isg-skeleton--now(이미 값이 있던 머리 지표를 다시 받을 때)", () => {
+    const { container } = render(
+      <div aria-busy="true">
+        <Skeleton now width="3em" />
+        <Skeleton />
+      </div>,
+    );
+    const [now, plain] = Array.from(container.querySelectorAll("span.isg-skeleton"));
+    expect(now).toHaveClass("isg-skeleton", "isg-skeleton--now");
+    expect(now).toHaveStyle({ width: "3em" });
+    expect(plain).not.toHaveClass("isg-skeleton--now");
+  });
 });

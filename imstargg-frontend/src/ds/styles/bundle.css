@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:3c592201257a4b1ff2ca99dd37f773649fa1edfe38fc8ad384171624b985a877 */
+/* source: design-system/project/components/bundle.css sha256:1897342a7a1cb3e63666271708f15edc2ff72f035c2da185c3de4d909314c753 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -77,6 +77,14 @@ html {
 body { margin: 0; }
 *, *::before, *::after { box-sizing: border-box; }
 
+/* 스크롤 여백: 키보드로 옮긴 포커스와 앵커가 화면에 붙은 것 밑에 숨지 않는다.
+   위에 붙는 것은 표 머리줄(control-h)과, 화면이 --table-sticky-top 으로 알리는 머리 띠다(헤더는 붙지 않는다). 머리 띠 높이는 html 에서 읽는다.
+   1024 미만은 아래에 붙은 하단 탭(칸 56 + 위 선 1 + 홈 표시줄)만큼 아래도 띄운다 */
+html:has(.isg-table) { scroll-padding-top: calc(var(--table-sticky-top, 0px) + var(--control-h)); }
+@media (max-width: 1023.98px) {
+  html { scroll-padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+}
+
 /* 포커스: 2px 실선을 2px 띄워 두른다. 헤더 띠 위는 각 컴포넌트가 focus-ring-inverse 로 바꾼다. */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -146,25 +154,58 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 @keyframes isg-spin { to { transform: rotate(360deg); } }
 
 /* 움직임: 누름, 펼침, 자리 바꿈 셋뿐이다. 숫자는 처음부터 확정값으로 보인다(올라가는 동안 틀린 값이 읽힌다). 시간과 가속은 여기 한 곳에 둔다(tokens.json 에는 움직임 묶음이 없다).
-   움직임 줄이기를 켠 기기에서는 모두 끈다 */
+   움직임 줄이기를 켠 기기에서는 회전 · 이동 · 펼침을 끈다. 대기 · 완료의 정적 표시와 --delay-busy 지연은 남긴다 */
 html {
   --press-scale: 0.97;
   --dur-press: 0.1s;
+  --dur-state: 0.15s;   /* 상태가 바뀔 때의 색 전환, 꺾쇠 · 정렬 화살표 회전 */
   --dur-reveal: 0.18s;
   --dur-move: 0.24s;
+  --delay-busy: 0.15s;  /* 대기 표시는 이만큼 늦게 들어간다(풀릴 때는 늦추지 않는다). 그 안에 끝나는 응답 · 이동에서는 아무것도 바뀌어 보이지 않는다 */
   --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* 누름: 채운 컨트롤은 눌린 동안 살짝 줄어든다. 행·탭·링크는 바탕만 바뀐다 */
 .isg-btn:active, .isg-chip:active, .isg-select:active, .isg-seg__opt:active, .isg-roles__cell:active { transform: scale(var(--press-scale)); }
 .isg-btn[disabled]:active, .isg-btn[aria-disabled="true"]:active { transform: none; }
-/* 펼침: 새로 보이는 내용이 위에서 살짝 내려오며 나타난다 */
-@keyframes isg-reveal { from { opacity: 0; transform: translateY(-4px); } }
+/* 펼침: 새로 보이는 내용이 4px 떨어진 자리에서 다가오며 나타난다. 기본은 위에서 내려온다(--reveal-y: -4px).
+   아래에서 올라오는 것(1024 미만 하단 정보 창)은 --reveal-y: 4px 를 준다. 닫힐 때는 바로 사라진다 */
+@keyframes isg-reveal { from { opacity: 0; transform: translateY(var(--reveal-y, -4px)); } }
+.isg-reveal { animation: isg-reveal var(--dur-reveal) var(--ease-move); }
 /* 자리 바꿈: 정렬이 바뀌면 행이 새 자리로 미끄러진다. 화면이 옛 자리와의 차이를 --move-y 로 준 뒤 지운다 */
 .isg-move { transform: translateY(var(--move-y, 0)); }
 .isg-move--go { transform: none; transition: transform var(--dur-move) var(--ease-move); }
+
+/* 대기: 누른 것이 끝나기를 기다리는 동안의 표시. 들어갈 때만 --delay-busy 늦추고 풀릴 때는 늦추지 않는다.
+   저절로 움직이는 것은 진행 아이콘의 회전(isg-spin)뿐이고 나머지(눌린 바탕 · ink-3 글자 · 2px 띠)는 정적이다.
+   이미 있던 요소의 대기 모양은 각 컴포넌트가 transition-delay 로 늦춘다. 대기와 함께 새로 생기는 요소(진행 아이콘 · 배지)는
+   전환할 앞 모습이 없어 아래 isg-busy-wait 로 늦춘다(스켈레톤의 300ms 와 같은 방식) */
+@keyframes isg-busy-wait { from { visibility: hidden; } }
+/* 링크 대기 표지: 다음 쪽을 기다리는 링크 안에 화면이 넣는 빈 표지 <span class="isg-pending" aria-hidden="true">.
+   품은 행 · 탭 · 메뉴 · 카드가 :has(.isg-pending) 로 대기 모양이 된다. 표지 자신은 자리를 차지하지 않는다(이벤트 카드만 배지로 그린다, EventCard) */
+.isg-pending { display: none; }
+/* 진행 아이콘(loader-circle): 대기 동안 isg-icon isg-icon--pending 으로 둔다. --delay-busy 동안 보이지 않다가 나타나 돈다(아이콘을 바꾸는 자리는 아래 isg-iconswap).
+   진행 중 버튼 안에서도 같다(버튼의 회전 규칙보다 앞서도록 html 로 한 단계 높인다).
+   회전은 아이콘 안의 그림이 맡는다(가운데 = 24 칸 viewBox 의 가운데). 아이콘 상자는 20px 그대로라 겹친 칸(isg-iconswap) 밖으로 넘치지 않는다 */
+.isg-icon--pending,
+html .isg-btn[aria-busy="true"] .isg-icon--pending { animation: isg-busy-wait 0s linear var(--delay-busy) backwards; }
+.isg-icon--pending > * { transform-box: view-box; transform-origin: center; animation: isg-spin 1s linear infinite; }
+/* 아이콘 교체(isg-iconswap): 원래 아이콘 자리를 진행 아이콘으로 바꾸는 곳(하단 탭 · 검색 칸 앞 · 뒤로 버튼)은 두 아이콘을 한 칸에 겹친다.
+   <span class="isg-iconswap"><svg class="isg-icon">원래</svg>{대기 중일 때만 <svg class="isg-icon isg-icon--pending">}</span>
+   진행 아이콘이 들어와도 원래 아이콘은 --delay-busy 가 지난 뒤에야 숨는다(진행 아이콘이 나타나는 순간). 그 안에 풀리면 원래 아이콘이 그대로 보이고 빈칸이 없다.
+   진행 아이콘이 빠지면 원래 아이콘이 바로 돌아온다. 진행 중 버튼 안이어도 원래 아이콘은 돌지 않는다 */
+.isg-iconswap { display: inline-grid; flex: none; }
+.isg-iconswap > * { grid-area: 1 / 1; }
+.isg-iconswap:has(> .isg-icon--pending) > :not(.isg-icon--pending) { visibility: hidden; transition: visibility 0s var(--delay-busy); }
+html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .isg-btn:active, .isg-chip:active, .isg-select:active, .isg-seg__opt:active, .isg-roles__cell:active { transform: none; }
   .isg-move, .isg-move--go { transform: none; transition: none; }
+  .isg-reveal { animation: none; }
+  /* 진행 아이콘은 멈춘 채 보인다. 지연(아이콘 자신의 isg-busy-wait)과 아이콘 교체는 남긴다 */
+  .isg-icon--pending > * { animation: none; }
+  /* 꺾쇠 · 정렬 화살표의 회전: 컴포넌트 CSS 가 이 파일 뒤에 오므로 html 로 한 단계 높인다 */
+  html :is(.isg-card--fold > summary .isg-icon, .isg-select .isg-icon, .isg-table__toggle .isg-icon, .isg-table__sort-on) { transition: none; }
 }
 
 /* ── Button ── */
@@ -233,8 +274,15 @@ html {
 .isg-btn--icon[aria-disabled="true"]:hover, .isg-btn--icon[aria-disabled="true"]:active { background: none; color: var(--ink-2); }
 .isg-btn[aria-busy="true"] { cursor: progress; }
 .isg-btn[aria-busy="true"] .isg-icon { animation: isg-spin 1s linear infinite; }
+/* 아이콘 없는 버튼이 진행 중에 더하는 진행 아이콘(isg-btn__busy-icon): --delay-busy 동안은 자리를 차지하지 않다가(display) 나타나 돈다.
+   그 안에 풀리면 버튼 폭도 글자 자리도 바뀌지 않는다. 키프레임의 display 를 모르는 브라우저에서는 바로 보인다.
+   원래 아이콘이 있는 버튼(갱신 등)은 그 아이콘이 바로 돈다 */
+@keyframes isg-busy-insert { from { display: none; } }
+.isg-btn[aria-busy="true"] .isg-btn__busy-icon { animation: isg-busy-insert 0s linear var(--delay-busy) backwards, isg-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .isg-btn[aria-busy="true"] .isg-icon { animation: none; }
+  /* 지연 뒤에 나타나되 멈춘 채다 */
+  .isg-btn[aria-busy="true"] .isg-btn__busy-icon { animation: isg-busy-insert 0s linear var(--delay-busy) backwards; }
 }
 
 /* ── SegmentedControl ── */
@@ -290,7 +338,7 @@ html {
 @media (hover: hover) { .isg-select:hover { background: var(--fill-hover); } }
 .isg-select:active { background: var(--fill-hover); }
 .isg-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.isg-select .isg-icon { color: var(--ink-2); transition: transform 0.15s; }
+.isg-select .isg-icon { color: var(--ink-2); transition: transform var(--dur-state); } /* 목록은 움직임 없이 바로 뜨고 꺾쇠만 돈다 */
 .isg-select[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 
 /* 트리거와 목록을 묶는 틀: 목록은 트리거 바로 아래에 뜬다 */
@@ -483,6 +531,9 @@ html {
 .isg-search--onheader .isg-search__clear:active { background: var(--header-bg); color: var(--header-ink); }
 .isg-search--onheader :focus-visible { outline-color: var(--focus-ring-inverse); }
 
+/* 다음 쪽을 기다리는 동안(검색 보내기 · 결과 고르기): 칸에 aria-busy 를 달고, 화면이 앞 아이콘 칸(isg-iconswap) 안의 search 아이콘 뒤에
+   진행 아이콘(isg-icon isg-icon--pending)을 더한다. --delay-busy 뒤에 search 아이콘과 바뀐다(00-base). 입력은 그대로 받는다(칸을 막지 않는다) */
+
 /* ── FilterChip ── */
 .isg-chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .isg-chip {
@@ -529,12 +580,19 @@ html {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s;
+  transition: color var(--dur-state);
 }
 @media (hover: hover) { .isg-tabs__tab:hover { color: var(--ink); } }
 .isg-tabs__tab:active { color: var(--ink); }
 /* 지금 쪽(page)과 쪽 안 목차의 지금 자리(location)를 같은 모양으로 칠한다 */
 .isg-tabs__tab:is([aria-current="page"], [aria-current="location"]) { color: var(--ink); font-weight: 700; }
+/* 쪽 이동 대기(탭 링크 안의 isg-pending): 지금 탭과 같은 색에 아래 정적 2px 띠. 굵기는 그대로 두어 굵은 폭 예약이 흔들리지 않는다.
+   --delay-busy 뒤에 들어가고 띠는 표지가 빠지면 바로 사라진다 */
+.isg-tabs__tab:has(.isg-pending) {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 currentColor;
+  transition: color var(--dur-state) ease-out var(--delay-busy), box-shadow 0s var(--delay-busy);
+}
 .isg-tabs__name { display: inline-flex; flex-direction: column; align-items: center; }
 .isg-tabs__name::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
 .isg-tabs__tab:focus-visible { outline-offset: -2px; }
@@ -603,6 +661,17 @@ html {
 .isg-roles__cell[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .isg-roles__cell[aria-checked="true"] .isg-roles__name,
 .isg-roles__cell[aria-checked="true"] .isg-roles__n { color: var(--on-ink); }
+/* 다시 받는 중(aria-busy): 고르지 않은 칸의 승률 · 전투 수를 ink-3 로 둔다(표와 같이 --delay-busy 뒤에 0.15초, 풀리면 바로).
+   전환이 아니라 지연 애니메이션이다: 지연 동안은 그 칸의 기본 색이 그대로라, 받는 중에 고름을 바꿔도 풀린 칸의 글자는
+   바로 고르지 않은 칸의 색이 된다(전환이면 지연 동안 on-ink 가 남아 밝아진 바탕에 묻힌다).
+   고른 칸은 on-ink 그대로라 대비가 무너지지 않는다. 움직임 줄이기에서는 지연 뒤 바로 바뀐다 */
+@keyframes isg-roles-busy { to { color: var(--ink-3); } }
+.isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) {
+  animation: isg-roles-busy var(--dur-state) ease-out var(--delay-busy) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) { animation-duration: 0s; }
+}
 
 /* ── DataTable ── */
 .isg-table-wrap {
@@ -618,7 +687,7 @@ html {
   table-layout: fixed;
 }
 /* 머리줄은 화면 위에 붙는다. 붙어 있는 머리 띠가 있으면 화면이 --table-sticky-top 에 그 높이를 준다.
-   머리 띠·행 사이 선 없이 면 하나에 둔다(바쁨 띠만 그림자로 긋는다) */
+   머리 띠·행 사이 선 없이 면 하나에 둔다(바쁨 띠만 그림자로 긋는다). 쉬는 동안의 띠는 투명이라 바쁨 띠가 색만 바뀌며 들어온다 */
 .isg-table th {
   position: sticky;
   top: var(--table-sticky-top, 0px);
@@ -632,12 +701,15 @@ html {
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
 }
 .isg-table td {
   height: var(--row-h); /* 1024 미만 48, 이상 56 */
   padding: 0 var(--space-8);
   vertical-align: middle;
 }
+/* 대기(바쁨 · 행 대기)가 풀리면 글자는 바로 돌아간다. 늦춤은 들어가는 쪽 규칙에만 둔다 */
+.isg-table td, .isg-table__rank { transition: color 0s; }
 .isg-table th:first-child, .isg-table td:first-child { padding-left: var(--space-12); }
 /* 1024 미만은 순위 열이 숨어 이름 열이 맨 앞이 된다: 펼친 행의 내용과 같은 선(12px)에서 시작한다 */
 .isg-table .isg-col-desktop + th, .isg-table .isg-col-desktop + td { padding-left: var(--space-12); }
@@ -678,7 +750,7 @@ html {
 .isg-table__sort:focus-visible { outline-offset: -2px; }
 .isg-table__sort .isg-icon { width: 14px; height: 14px; } /* 12px 열 제목 옆에서 글자보다 커 보이지 않게 */
 .isg-table__sort-idle { color: var(--ink-3); }
-.isg-table__sort-on { display: none; }
+.isg-table__sort-on { display: none; transition: transform var(--dur-state); } /* 정렬 방향이 바뀌면 화살표가 0.15초에 돈다 */
 .isg-table th[aria-sort] { color: var(--ink); }
 .isg-table th[aria-sort] .isg-table__sort-idle { display: none; }
 .isg-table th[aria-sort] .isg-table__sort-on { display: block; }
@@ -689,6 +761,15 @@ html {
 .isg-table__row { position: relative; }
 @media (hover: hover) { .isg-table__row:hover td { background: var(--surface-hover); } }
 .isg-table__row:active td { background: var(--surface-hover); }
+/* 쪽 이동 대기: 행 링크 안에 화면이 isg-pending 표지를 넣으면 눌린 바탕을 두고 글자를 ink-3 로 둔다(띠는 없다).
+   --delay-busy 뒤에 들어가고 표지가 빠지면 바로 돌아간다. 커서는 행을 덮는 링크에 준다.
+   바쁜 표(아래 aria-busy) 안에서도 바탕 지연이 지켜지게 .isg-table 을 앞에 붙여 바쁨 규칙(순위 칸 포함)보다 앞선다 */
+.isg-table .isg-table__row:has(.isg-pending) td {
+  background: var(--surface-hover);
+  color: var(--ink-3);
+  transition: background-color 0s var(--delay-busy), color 0s var(--delay-busy);
+}
+.isg-table__link:has(.isg-pending) { cursor: progress; }
 .isg-table__who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .isg-table__link {
   position: absolute;
@@ -744,10 +825,23 @@ html {
 /* 데스크탑 묶음 칸이 비면 '데이터 부족' 아이콘(circle-dashed) 하나. 문구는 title·aria-label. 행 링크 위에 올린다 */
 .isg-table__hint { display: inline-flex; position: relative; z-index: 2; }
 
-/* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다 */
-.isg-table[aria-busy="true"] th { box-shadow: inset 0 -2px 0 var(--ink); }
+/* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다.
+   띠와 글자는 --delay-busy 뒤에 0.15초 동안 바뀌고(빠른 응답에서 번쩍이지 않는다), 풀리면 바로 돌아간다.
+   움직임 줄이기에서는 지연 뒤 바로 바뀐다(지속 시간만 0) */
+.isg-table[aria-busy="true"] th {
+  box-shadow: inset 0 -2px 0 var(--ink);
+  transition: box-shadow var(--dur-state) ease-out var(--delay-busy);
+}
 .isg-table[aria-busy="true"] td,
-.isg-table[aria-busy="true"] .isg-table__rank { color: var(--ink-3); }
+.isg-table[aria-busy="true"] .isg-table__rank {
+  color: var(--ink-3);
+  transition: color var(--dur-state) ease-out var(--delay-busy);
+}
+@media (prefers-reduced-motion: reduce) {
+  .isg-table[aria-busy="true"] th,
+  .isg-table[aria-busy="true"] td,
+  .isg-table[aria-busy="true"] .isg-table__rank { transition-duration: 0s; }
+}
 
 /* 펼침 단추(1024 미만): 오른쪽 끝 열, 행 링크 위 */
 .isg-table th.isg-col-toggle, .isg-table td.isg-col-toggle { padding: 0; }
@@ -766,6 +860,8 @@ html {
 @media (hover: hover) { .isg-table__toggle:hover { color: var(--ink); } }
 .isg-table__toggle:active { color: var(--ink); }
 .isg-table__toggle:focus-visible { outline-offset: -2px; }
+/* 펼치면 꺾쇠가 0.15초에 돌아 위를 향한다 */
+.isg-table__toggle .isg-icon { transition: transform var(--dur-state); }
 .isg-table__toggle[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 
 /* 펼침 행: 내용이 위에서 살짝 내려오며 나타난다 */
@@ -1164,8 +1260,11 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 .isg-card__body { padding: 0 var(--space-16) var(--space-16); }
 .isg-card--fold > summary { list-style: none; cursor: pointer; border-radius: inherit; }
 .isg-card--fold > summary::-webkit-details-marker { display: none; }
-.isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform 0.15s; }
+.isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform var(--dur-state); }
 .isg-card--fold[open] > summary .isg-icon { transform: rotate(180deg); }
+/* 열면 본문이 위에서 4px 내려오며 나타난다(펼침). 닫힐 때는 바로 사라진다 */
+.isg-card--fold[open] > .isg-card__body { animation: isg-reveal var(--dur-reveal) var(--ease-move); }
+@media (prefers-reduced-motion: reduce) { .isg-card--fold[open] > .isg-card__body { animation: none; } }
 @media (hover: hover) { .isg-card--fold > summary:hover { background: var(--surface-hover); } }
 .isg-card--fold > summary:active { background: var(--surface-hover); }
 
@@ -1471,6 +1570,11 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 /* 1024 미만 검색 화면: 헤더 아래 전체 폭에 깔리는 목록. isg-float 를 쓰지 않는다 */
 .isg-searchdrop--page { max-width: none; max-height: none; overflow: visible; background: var(--surface); }
 .isg-searchdrop__empty { margin: 0; padding: var(--space-8) var(--space-16) var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
+/* 결과를 기다리는 동안(틀에 aria-busy): 묶음 머리 아래에 행 한 줄 자리(56px)를 덩어리 줄로 채운다. 앞 검색어의 결과는 비추지 않는다.
+   덩어리(isg-skeleton)는 300ms 뒤에 보여 빠른 응답에서 번쩍이지 않는다. 자리는 처음부터 잡아 창 높이가 글자마다 줄었다 늘지 않는다.
+   열림 움직임은 없다(1024 이상도 바로 뜬다) */
+.isg-searchdrop__wait { display: flex; align-items: center; gap: var(--space-12); min-height: 56px; padding: var(--space-6) var(--space-16); }
+.isg-searchdrop__wait > .isg-skeleton:not(.isg-skeleton--avatar) { flex: 0 1 45%; }
 
 /* ── BrawlerInfoPopover ── */
 .isg-popover {
@@ -1480,7 +1584,11 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   overflow-y: auto;
   padding: var(--space-16);
 }
-@media (max-width: 1023.98px) { .isg-popover { width: calc(100% - 32px); } }
+/* 1024 미만은 하단 탭 위에 붙어 연다: 아래에서 4px 올라오며 나타난다(펼침). 1024 이상은 누른 자리 아래에 바로 연다. 닫힐 때는 바로 사라진다 */
+@media (max-width: 1023.98px) {
+  .isg-popover { width: calc(100% - 32px); --reveal-y: 4px; animation: isg-reveal var(--dur-reveal) var(--ease-move); }
+}
+@media (prefers-reduced-motion: reduce) { .isg-popover { animation: none; } }
 .isg-popover__head { display: flex; align-items: center; gap: var(--space-12); margin: calc(var(--space-8) * -1) calc(var(--space-8) * -1) var(--space-12) 0; }
 .isg-popover__who { display: grid; flex: 1 1 auto; min-width: 0; }
 .isg-popover__name { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
@@ -1651,6 +1759,42 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 }
 /* 맵 이름은 띠 안 모드 이름 아래(isg-mode__sub)다. 맵 아래 이름 칸은 두지 않는다(사람 승인 "2단계 승인", 2026-12-06) */
 
+/* 쪽 이동 대기: 카드 링크 안에 화면이 isg-pending 표지를 넣으면(권장 자리는 맵 틀 뒤, 카드의 바로 아래 자식) 눌린 바탕(26%)을 두고,
+   남은 시간 칩의 반대쪽 모서리(맵 오른쪽 아래)에 칩과 같은 어두운 반투명 배지 위로 16px 진행 아이콘을 둔다.
+   바탕은 --delay-busy 뒤에 바뀌고, 배지는 표지와 함께 생겨 --delay-busy 동안 보이지 않다가 나타난다. 표지가 빠지면 둘 다 바로 돌아간다.
+   배지와 아이콘은 표지가 그린다(아이콘 loader-circle 을 마스크로 칠한다). 표지가 맵 틀 안이든 카드 바로 아래든 같은 오른쪽 아래에 선다
+   (띠에는 자리를 잡는 상자가 없어 카드 기준이 된다). 움직임 줄이기에서는 아이콘이 멈춘 채 보인다 */
+.isg-event:has(.isg-pending) {
+  background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface));
+  cursor: progress;
+  transition: background-color 0s var(--delay-busy);
+}
+.isg-event.isg-mode:not([data-mode]):has(.isg-pending) { background: var(--surface-hover); }
+.isg-event .isg-pending {
+  position: absolute;
+  right: var(--space-8);
+  bottom: var(--space-8);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--header-bg) 72%, transparent);
+  color: var(--header-ink);
+  animation: isg-busy-wait 0s linear var(--delay-busy) backwards;
+}
+.isg-event .isg-pending::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: isg-spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .isg-event .isg-pending::before { animation: none; } }
+
 /* ── StateView ── */
 .isg-state {
   display: grid;
@@ -1695,6 +1839,8 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 /* 300ms 안에 끝나는 응답에서 번쩍이지 않게 덩어리는 300ms 뒤에 보인다. 자리는 처음부터 잡는다 */
 .isg-skeleton { animation: isg-skeleton-wait 0s linear 300ms backwards; }
 @keyframes isg-skeleton-wait { from { visibility: hidden; } }
+/* 지연 없는 덩어리: 이미 값이 있던 머리 지표를 다시 받을 때만 쓴다. 숫자 → 빈칸 → 덩어리 → 숫자로 끊기지 않게 바로 자리를 채운다 */
+.isg-skeleton--now { animation: none; }
 .isg-skeleton--avatar { width: var(--avatar-row); height: var(--avatar-row); border-radius: var(--radius-6); }
 /* 브롤러 초상이 올 자리: 초상 칸과 같은 폭이다(BrawlerAvatar 와 같은 식) */
 .isg-skeleton--portrait { width: calc(var(--avatar-row) * var(--portrait-ratio)); height: var(--avatar-row); border-radius: var(--radius-6); }
@@ -1733,12 +1879,19 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   color: var(--header-ink-2);
   font-weight: 500;
   text-decoration: none;
+  transition: color var(--dur-state);
 }
 .isg-header__nav-link:focus-visible { outline-offset: -2px; }
 @media (hover: hover) { .isg-header__nav-link:hover { color: var(--header-ink); } }
 .isg-header__nav-link:active { color: var(--header-ink); }
 /* 지금 메뉴는 진하고 굵은 글자. 굵은 이름의 폭을 미리 잡아 메뉴가 흔들리지 않게 한다 */
 .isg-header__nav-link[aria-current="page"] { color: var(--header-ink); font-weight: 700; }
+/* 쪽 이동 대기(메뉴 링크 안의 isg-pending): 지금 메뉴와 같은 색에 아래 정적 2px 띠. 굵기는 그대로다(페이지 탭과 같다) */
+.isg-header__nav-link:has(.isg-pending) {
+  color: var(--header-ink);
+  box-shadow: inset 0 -2px 0 currentColor;
+  transition: color var(--dur-state) ease-out var(--delay-busy), box-shadow 0s var(--delay-busy);
+}
 .isg-header__nav-label { display: inline-flex; flex-direction: column; align-items: center; }
 .isg-header__nav-label::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
 .isg-header__search { flex: 1 1 auto; max-width: 400px; margin-left: auto; }
@@ -1780,9 +1933,17 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   font-size: 12px;
   line-height: 16px;
   text-decoration: none;
+  transition: color var(--dur-state); /* 누른 바탕은 바로 바뀐다(행 · 링크와 같다) */
 }
 @media (hover: hover) { .isg-tabbar__item:hover { color: var(--ink); } }
-.isg-tabbar__item:active { color: var(--ink); }
+.isg-tabbar__item:active { color: var(--ink); background: var(--surface-hover); }
+/* 쪽 이동 대기(칸 링크 안의 isg-pending): 눌린 바탕과 진한 글자를 두고, 아이콘 칸(isg-iconswap)에 진행 아이콘(isg-icon--pending)이 겹친다.
+   --delay-busy 뒤에 들어간다. 위 가장자리 띠는 두지 않는다 */
+.isg-tabbar__item:has(.isg-pending) {
+  color: var(--ink);
+  background: var(--surface-hover);
+  transition: color 0s var(--delay-busy), background-color 0s var(--delay-busy);
+}
 /* 지금 칸: 진한 글자. 나머지는 흐린 글자(ink-3). 위 가장자리 띠는 두지 않는다 */
 .isg-tabbar__item[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .isg-tabbar__item:focus-visible { outline-offset: -2px; }

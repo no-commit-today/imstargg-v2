@@ -1,8 +1,8 @@
 package com.imstargg.batch.statistics.domain
 
 import com.imstargg.core.enums.BattleResult
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.EnumCodeType
-import com.imstargg.core.enums.StatsTierRange
 
 /**
  * 3대3 봇 전투 규칙이 맞게 돌고 있는지 지켜보는 누적기. 집계하면서 같은 전투로 지표를 센다.
@@ -54,7 +54,9 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
                 ?.brawler
                 ?.trophies
         val ownInRange =
-            ownTrophies != null && ownTrophies >= StatsTierRange.MIN_TROPHY && ownTrophies < StatsBotBattlePolicy.BOT_TROPHY_LIMIT
+            ownTrophies != null &&
+                ownTrophies >= CollectionEventModeType.MIN_TROPHY &&
+                ownTrophies < StatsBotBattlePolicy.BOT_TROPHY_LIMIT
 
         if (flagged) {
             flaggedCount++

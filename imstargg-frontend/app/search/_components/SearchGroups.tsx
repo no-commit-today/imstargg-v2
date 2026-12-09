@@ -50,13 +50,13 @@ export function GroupCard({ group, children }: { group: GroupKey; children: (tit
 }
 
 /** 서버에서 그 묶음만 실패: 그 카드 안에만 오류 문구 + [다시 시도](쪽을 다시 받는다). DS StateView 오류 줄에 문구만 덮는다. */
-export function GroupError({ group, onRetry }: { group: GroupKey; onRetry: () => void }) {
+export function GroupError({ group, onRetry, retrying }: { group: GroupKey; onRetry: () => void; retrying?: boolean }) {
   return (
     <StateView
       kind="season-stats-error"
       title={failedText(group)}
       actions={
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" busy={retrying} onClick={onRetry}>
           다시 시도
         </Button>
       }

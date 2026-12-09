@@ -64,6 +64,18 @@ enum class CollectionEventModeType(
          */
         const val RESULT_SLOTS_PER_GAME = 6
 
+        /**
+         * 수집 전투의 최소 트로피(포함). 경쟁전이 아닌 전투는 모든 플레이어의 브롤러 트로피가 이 값 이상이어야 수집한다.
+         * 통계 티어 구간의 가장 낮은 트로피 구간(`StatsTierRange.TROPHY_1000_PLUS`)이 이 값에서 시작한다.
+         */
+        const val MIN_TROPHY = 1000
+
+        /**
+         * 경쟁전 수집 전투의 최소 랭크(포함). 경쟁전 전투는 모든 플레이어의 랭크가 이 값 이상이어야 수집한다.
+         * 통계 티어 구간의 가장 낮은 경쟁전 구간(`StatsTierRange.RANKED_MYTHIC_PLUS`)이 이 값에서 시작한다.
+         */
+        val MIN_RANKED_RANK = RankedRank.MYTHIC_1
+
         /** 팀 구성에 맞는 유형을 찾는다. 어느 유형에도 맞지 않으면 null. */
         fun find(
             resultType: BattleEventModeResultType,

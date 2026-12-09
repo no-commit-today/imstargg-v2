@@ -82,4 +82,14 @@ describe("FoldCard", () => {
     );
     expect(screen.getByRole("heading", { name: "상세 수치" }).closest("details")).toHaveAttribute("open");
   });
+
+  it("summaryRef 는 머리(summary)에 붙는다: 화면이 카드 제목 줄로 포커스를 옮길 자리", () => {
+    let summary: HTMLElement | null = null;
+    render(
+      <FoldCard title="콜트 랭킹 TOP 5" summaryRef={(el) => void (summary = el)}>
+        내용
+      </FoldCard>,
+    );
+    expect(summary).toBe(screen.getByRole("heading", { name: "콜트 랭킹 TOP 5" }).closest("summary"));
+  });
 });

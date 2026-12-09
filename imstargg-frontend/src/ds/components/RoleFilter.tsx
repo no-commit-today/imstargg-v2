@@ -25,6 +25,8 @@ export type RoleFilterProps<V extends string = string> = {
   /** 묶음 이름. 기본 '역할'. */
   label?: string;
   className?: string;
+  /** 다시 받는 중(시즌 등 조건을 바꿔 같은 통계를 받는 동안): `aria-busy`. 고르지 않은 칸의 숫자가 ink-3(CSS). */
+  busy?: boolean;
 };
 
 /**
@@ -38,11 +40,13 @@ export function RoleFilter<V extends string = string>({
   onValueChange,
   label = "역할",
   className,
+  busy,
 }: RoleFilterProps<V>) {
   return (
     <RadioGroup.Root
       className={clsx("isg-roles", className)}
       aria-label={label}
+      aria-busy={busy ? true : undefined}
       value={value}
       onValueChange={(next) => onValueChange(next as V)}
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
@@ -11,7 +11,6 @@ import {
   KeyCell,
   KeyTierCell,
   Select,
-  Skeleton,
   StateView,
   Tab,
   Tabs,
@@ -35,11 +34,12 @@ import { useNow } from "@/web/useNow";
 import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
 import { heroMeta, heroMetrics, rarityOf } from "../_lib/heroView";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
-import { BrawlerHero, type HeroState } from "./BrawlerHero";
+import { BrawlerHero, LineSkeleton, type HeroState } from "./BrawlerHero";
 import { BuildCard } from "./BuildCard";
 import { MatchupSection } from "./MatchupSection";
 import { RankingCard } from "./RankingCard";
 import { RecentBrawlerUpdate } from "./RecentBrawlerUpdate";
+import { useRetry } from "@/web/queryFailed";
 
 /** 주소 키(설계 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
 const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as const;
@@ -48,11 +48,14 @@ const FILTER_DEFAULTS = {};
 const TOC_IDS = ["overview", "matchups", "build", "ranking"] as const;
 const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({ value: v, label: TIER_RANGE_LABELS[v] }));
 
-/** 1024 미만의 지표 띠(티어 · 승률 · 픽률) 또는 그 자리의 상태 카드. 1024 이상은 머리 안의 띠가 맡아 CSS 로 숨긴다. */
+/**
+ * 1024 미만의 지표 띠(티어 · 승률 · 픽률) 또는 그 자리의 상태 카드. 1024 이상은 머리 안의 띠가 맡아 CSS 로 숨긴다.
+ * 받는 중의 덩어리는 값 줄의 줄 높이를 그대로 잡아 띠 높이가 값일 때와 같다.
+ */
 function MobileKeys({ state }: { state: HeroState }) {
   if (state.kind === "ok" || state.kind === "loading") {
     const m = state.kind === "ok" ? state.metrics : null;
-    const busy = <Skeleton width={48} />;
+    const busy = <LineSkeleton width={48} now={state.kind === "loading" && state.now} />;
     return (
       <dl className="isg-keys lg:hidden" aria-busy={m ? undefined : true}>
         {m ? <KeyTierCell tier={m.tier} points={m.tierScore} /> : <KeyCell label="티어" value={busy} />}
@@ -73,9 +76,16 @@ function MobileKeys({ state }: { state: HeroState }) {
  */
 function MetaLine({ battles, lastBattleAt, renderedAt }: { battles: string; lastBattleAt: string; renderedAt: number }) {
   const now = useNow(renderedAt);
+  return <p className={META_LINE}>{`${battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`}</p>;
+}
+
+const META_LINE = "text-(length:--fs-small) leading-(--lh-small) text-ink-2";
+
+/** 머리 지표를 받는 동안 메타 줄 자리: 같은 글자 크기 · 줄 높이의 덩어리 한 줄(앞 조건의 전투 수는 두지 않는다). */
+function MetaLineSkeleton({ now }: { now: boolean }) {
   return (
-    <p className="text-(length:--fs-small) leading-(--lh-small) text-ink-2">
-      {`${battles}전투 · 최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`}
+    <p className={META_LINE} aria-hidden="true">
+      <LineSkeleton width={160} now={now} />
     </p>
   );
 }
@@ -118,22 +128,37 @@ export function BrawlerScreen({
     initialDataUpdatedAt: renderedAt,
     enabled: statsFilter !== null,
   });
-  const metrics = useMemo(() => (head.data ? heroMetrics(head.data, brawler.id) : undefined), [head.data, brawler.id]);
+  const headRetry = useRetry(head);
+  const metrics = useMemo(
+    () => (headRetry.data ? heroMetrics(headRetry.data, brawler.id) : undefined),
+    [headRetry.data, brawler.id],
+  );
 
+  // 1024 이상은 머리 안, 미만은 지표 띠 자리에 같은 단추를 둔다. 성공 뒤 포커스는 두 모양 모두 보이는 이름 제목(h1)으로 간다.
   const retry = (
-    <Button variant="secondary" onClick={() => void head.refetch()}>
+    <Button variant="secondary" busy={headRetry.retrying} onClick={headRetry.retry}>
       다시 시도
     </Button>
   );
+  const failed = metrics === undefined && headRetry.failed;
+  const loading = statsFilter !== null && metrics === undefined && !failed;
+  // 받는 중이 아닌 마지막 머리가 값(지표)을 보였는가. 그 머리를 다른 조건으로 다시 받을 때만 덩어리를 300ms 기다리지 않는다
+  // (DS 결정 D: 숫자 → 빈칸 → 덩어리 → 숫자로 끊기지 않게). 처음 진입(앞 값 없음)은 지연 그대로다. 렌더 중 상태 조정.
+  const showsValues = metrics !== undefined && metrics !== null;
+  const [hadValues, setHadValues] = useState(showsValues);
+  if (!loading && hadValues !== showsValues) setHadValues(showsValues);
+
   let heroState: HeroState;
   if (statsFilter === null) heroState = { kind: "preparing" };
-  else if (metrics === undefined && head.isError) heroState = { kind: "error", retry };
-  else if (metrics === undefined) heroState = { kind: "loading" };
+  else if (failed) heroState = { kind: "error", retry };
+  else if (metrics === undefined) heroState = { kind: "loading", now: hadValues };
   else if (metrics === null) heroState = { kind: "insufficient" };
   else heroState = { kind: "ok", metrics };
 
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
   const meta = heroState.kind === "ok" && lastBattleAt ? { battles: heroState.metrics.battles, lastBattleAt } : null;
+  // 받는 동안에도 메타 줄 자리를 두어 높이가 그대로다.
+  const metaSkeleton = heroState.kind === "loading" && lastBattleAt ? heroState : null;
 
   const eventOptions = useMemo(() => toEventOptions(events), [events]);
   const patchOptions = useMemo(
@@ -184,6 +209,7 @@ export function BrawlerScreen({
             portraitUrl={brawler.portraitImageUrl}
             infoButton={infoButton}
             state={heroState}
+            titleRef={headRetry.focusRef}
           />
           <div className="contents lg:flex lg:items-center lg:gap-12">
             {statsFilter !== null ? (
@@ -198,6 +224,7 @@ export function BrawlerScreen({
             ) : null}
             <MobileKeys state={heroState} />
             {meta ? <MetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
+            {metaSkeleton ? <MetaLineSkeleton now={metaSkeleton.now} /> : null}
           </div>
         </div>
         {statsFilter !== null ? (

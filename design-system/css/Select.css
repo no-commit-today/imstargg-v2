@@ -17,7 +17,7 @@
 @media (hover: hover) { .isg-select:hover { background: var(--fill-hover); } }
 .isg-select:active { background: var(--fill-hover); }
 .isg-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.isg-select .isg-icon { color: var(--ink-2); transition: transform 0.15s; }
+.isg-select .isg-icon { color: var(--ink-2); transition: transform var(--dur-state); } /* 목록은 움직임 없이 바로 뜨고 꺾쇠만 돈다 */
 .isg-select[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 
 /* 트리거와 목록을 묶는 틀: 목록은 트리거 바로 아래에 뜬다 */
