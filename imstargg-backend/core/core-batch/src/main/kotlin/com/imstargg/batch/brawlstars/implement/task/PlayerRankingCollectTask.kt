@@ -1,10 +1,11 @@
 package com.imstargg.batch.brawlstars.implement.task
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.core.enums.Country
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingEntity
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.PlayerRankingItemEntity
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.PlayerRankingItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.PlayerRankingJpaRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -35,7 +36,7 @@ class PlayerRankingCollectTask(
                         playerRanking = ranking,
                         rank = resp.rank,
                         player =
-                            RankingEntityPlayer(
+                            RankingPlayerEmbeddable(
                                 brawlStarsTag = resp.tag,
                                 name = resp.name,
                                 nameColor = resp.nameColor,
@@ -66,7 +67,7 @@ class PlayerRankingCollectTask(
     }
 
     companion object {
-        private const val STEP_NAME = "playerRankingCollectStep"
+        private const val STEP_NAME = BrawlStarsJobNames.PLAYER_RANKING_COLLECT_STEP
         private const val SNAPSHOT_RETENTION_COUNT = 2
     }
 }

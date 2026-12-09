@@ -170,7 +170,7 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `팀원 트로피 폭이 75 이상인 팀은 자기 창에서도 세지 않는다`() {
-            // 스펙 §5 의 예: 몰린 팀 수 1
+            // `docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md` 5장의 예: 몰린 팀 수 1
             assertThat(P.isBotLobby(duo(listOf(1000, 1100), listOf(1010, 1050), listOf(1500, 1700), listOf(2100, 2200)))).isFalse()
         }
 

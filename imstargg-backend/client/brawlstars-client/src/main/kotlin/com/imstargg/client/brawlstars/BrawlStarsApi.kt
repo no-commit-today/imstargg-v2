@@ -2,7 +2,6 @@ package com.imstargg.client.brawlstars
 
 import com.imstargg.client.brawlstars.response.BattleResponse
 import com.imstargg.client.brawlstars.response.BrawlerResponse
-import com.imstargg.client.brawlstars.response.ClubMemberResponse
 import com.imstargg.client.brawlstars.response.ClubRankingResponse
 import com.imstargg.client.brawlstars.response.ClubResponse
 import com.imstargg.client.brawlstars.response.EventTypeResponse
@@ -37,16 +36,6 @@ internal interface BrawlStarsApi {
     fun getPlayerInformation(
         @PathVariable playerTag: String,
     ): PlayerResponse
-
-    /**
-     * List club members.
-     *
-     * @param clubTag Tag of the club.
-     */
-    @GetExchange("/v1/clubs/{clubTag}/members")
-    fun getListClubMembers(
-        @PathVariable clubTag: String,
-    ): ListResponse<ClubMemberResponse>
 
     /**
      * Get information about a single clan by club tag.
@@ -99,14 +88,6 @@ internal interface BrawlStarsApi {
      */
     @GetExchange("/v1/brawlers")
     fun getListOfAvailableBrawlers(): ListResponse<BrawlerResponse>
-
-    /**
-     * Get information about a brawler.
-     */
-    @GetExchange("/v1/brawlers/{brawlerId}")
-    fun getInformationAboutABrawler(
-        @PathVariable brawlerId: Long,
-    ): BrawlerResponse
 
     /**
      * Get event rotation for ongoing events.

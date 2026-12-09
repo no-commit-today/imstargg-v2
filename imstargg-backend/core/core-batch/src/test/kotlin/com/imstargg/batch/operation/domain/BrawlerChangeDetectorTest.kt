@@ -33,7 +33,7 @@ class BrawlerChangeDetectorTest {
     }
 
     @Test
-    fun `삭제된 브롤러는 BrawlerRemoved 로만 감지하고 항목 변경은 방출하지 않는다`() {
+    fun `삭제된 브롤러는 BrawlerDeleted 로만 감지하고 항목 변경은 방출하지 않는다`() {
         // given
         val stored =
             StoredBrawlers(
@@ -49,7 +49,7 @@ class BrawlerChangeDetectorTest {
 
         // then
         assertThat(result).containsExactly(
-            BrawlerChange.BrawlerRemoved(brawlerId = 16000000),
+            BrawlerChange.BrawlerDeleted(brawlerId = 16000000),
         )
     }
 
@@ -147,7 +147,7 @@ class BrawlerChangeDetectorTest {
 
         // then
         assertThat(result).containsExactly(
-            BrawlerChange.ItemRemoved(
+            BrawlerChange.ItemDeleted(
                 brawlerId = 16000000,
                 brawlerName = "Shelly",
                 itemType = BrawlerItemType.GEAR,
@@ -195,7 +195,7 @@ class BrawlerChangeDetectorTest {
                 itemId = 1,
                 itemName = "New Star Power",
             ),
-            BrawlerChange.ItemRemoved(
+            BrawlerChange.ItemDeleted(
                 brawlerId = 16000000,
                 brawlerName = "Shelly",
                 itemType = BrawlerItemType.STAR_POWER,

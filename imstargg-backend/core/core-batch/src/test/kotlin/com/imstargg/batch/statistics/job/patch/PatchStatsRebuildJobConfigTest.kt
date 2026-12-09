@@ -5,6 +5,10 @@ import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerEnemyBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerPairBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
 import com.imstargg.batch.statistics.domain.patch.PatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchStatsTable
@@ -12,10 +16,6 @@ import com.imstargg.batch.statistics.domain.patch.StagingPatchId
 import com.imstargg.batch.statistics.domain.patch.StatsCheckpointUpdate
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
-import com.imstargg.batch.statistics.implement.patch.BrawlerBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerEnemyBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerPairBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.implement.patch.PatchStatsAggregation
 import com.imstargg.batch.statistics.implement.patch.PatchStatsRangeAligner
 import com.imstargg.batch.statistics.implement.patch.PatchStatsRebuildTask
@@ -293,7 +293,8 @@ class PatchStatsRebuildJobConfigTest(
 
     /**
      * 운영 DB 는 쉬는 세션을 `idle_session_timeout`(40분)에 끊고, 쌓기는 몇 시간 걸린다. 태스크가 쌓기 앞에서 잡은 연결을
-     * 쌓는 동안 쥐고 있으면 교체 앞의 체크포인트 읽기가 끊긴 연결에서 실패한다(2026-11-30 결과형, 1시간 16분).
+     * 쌓는 동안 쥐고 있으면 교체 앞의 체크포인트 읽기가 끊긴 연결에서 실패한다
+     * (`docs/superpowers/specs/2026-11-28-patch-stats-rebuild-design.md` 9장).
      * 쌓기를 마친 때(마지막 임시 저장 직후) 쉬는 세션을 끊어 흉내 낸다. 스텝 안에서만 생기는 일이라 잡 경로로 고정한다.
      */
     @Test

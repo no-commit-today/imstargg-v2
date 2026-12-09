@@ -14,46 +14,41 @@ class RenewalEntityTest {
     private val fixedClock = Clock.fixed(Instant.parse("2025-01-17T10:00:00Z"), ZoneId.of("UTC"))
 
     @Nested
-    inner class Update {
+    inner class Request {
         @Test
-        fun `전달된 상태와 시각들로 필드를 덮어쓴다`() {
+        fun `끝난 갱신을 REQUESTED 로 되돌리고 실행·완료 시각을 지운다`() {
             // given
             val sut = aRenewalEntity().build()
+            sut.toPending()
+            sut.toExecuting(fixedClock)
+            sut.toCompleted(fixedClock)
             val requestedAt = Instant.parse("2025-01-18T10:00:00Z")
-            val executedAt = Instant.parse("2025-01-18T10:00:05Z")
-            val completedAt = Instant.parse("2025-01-18T10:00:10Z")
 
             // when
-            sut.update(
-                status = RenewalStatus.EXECUTING,
-                requestedAt = requestedAt,
-                executedAt = executedAt,
-                completedAt = completedAt,
-            )
+            sut.request(requestedAt)
 
             // then
-            assertThat(sut.status).isEqualTo(RenewalStatus.EXECUTING)
+            assertThat(sut.status).isEqualTo(RenewalStatus.REQUESTED)
             assertThat(sut.requestedAt).isEqualTo(requestedAt)
-            assertThat(sut.executedAt).isEqualTo(executedAt)
-            assertThat(sut.completedAt).isEqualTo(completedAt)
+            assertThat(sut.executedAt).isNull()
+            assertThat(sut.completedAt).isNull()
         }
 
         @Test
-        fun `null 시각을 전달하면 null 로 덮어쓴다`() {
-            // given
+        fun `진행 중인 갱신도 REQUESTED 로 되돌린다`() {
+            // given - 시간 규칙은 core-api 의 도메인이 먼저 판단한다
             val sut = aRenewalEntity().build()
+            sut.toPending()
+            sut.toExecuting(fixedClock)
+            val requestedAt = Instant.parse("2025-01-18T10:00:00Z")
 
             // when
-            sut.update(
-                status = RenewalStatus.REQUESTED,
-                requestedAt = Instant.parse("2025-01-18T10:00:00Z"),
-                executedAt = null,
-                completedAt = null,
-            )
+            sut.request(requestedAt)
 
             // then
+            assertThat(sut.status).isEqualTo(RenewalStatus.REQUESTED)
+            assertThat(sut.requestedAt).isEqualTo(requestedAt)
             assertThat(sut.executedAt).isNull()
-            assertThat(sut.completedAt).isNull()
         }
     }
 

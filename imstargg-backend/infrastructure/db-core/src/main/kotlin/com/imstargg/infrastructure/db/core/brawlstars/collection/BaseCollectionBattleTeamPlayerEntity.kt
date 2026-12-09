@@ -32,7 +32,7 @@ abstract class BaseCollectionBattleTeamPlayerEntity(
     @Column(name = "brawler_trophy_change", updatable = false, nullable = false)
     val brawlerTrophyChange: Int = 0,
     @Embedded
-    val stats: CollectionBattleTeamPlayerEntityStats? = null,
+    val stats: CollectionBattleTeamPlayerStatsEmbeddable? = null,
     @Embedded
-    val bannedBrawler: CollectionBattleTeamPlayerEntityBannedBrawler? = null,
+    val bannedBrawler: CollectionBattleTeamPlayerBannedBrawlerEmbeddable? = null,
 )

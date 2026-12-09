@@ -220,6 +220,30 @@ class PlayerRenewalServiceTest(
     }
 
     @Test
+    fun `완료 전이가 버전 충돌이 아닌 DB 오류로 실패하면 FAILED 로 끝내고 수집을 맡기지 않는다`() {
+        // given - 완료 커밋만 제약 위반으로 실패시킨다
+        val tag = "#RENEWCOMPLETEERR"
+        savePendingRenewal(tag)
+
+        every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
+        every { brawlStarsClient.getPlayerRecentBattles(tag) } returns
+            ListResponse(items = emptyList(), paging = null)
+        jdbcTemplate.execute("alter table renewal add constraint ck_test_renewal_not_completed check (status <> 'COMPLETED')")
+
+        // when
+        try {
+            sut.renew(tag)
+        } finally {
+            jdbcTemplate.execute("alter table renewal drop constraint ck_test_renewal_not_completed")
+        }
+
+        // then
+        val saved = renewalRepository.findByBrawlStarsTagAndType(tag, RenewalType.PLAYER)!!
+        assertThat(saved.status).isEqualTo(RenewalStatus.FAILED)
+        verify(exactly = 0) { collectionBattleAggregator.asyncAggregate(any()) }
+    }
+
+    @Test
     fun `API 점검 중이면 공식 API 를 부르지 않고 FAILED 로 끝낸다`() {
         // given
         val tag = "#RENEWMNT"

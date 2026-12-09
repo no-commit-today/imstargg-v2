@@ -13,16 +13,6 @@ app:
 
 ---
 spring:
-  config.activate.on-profile: local
-
----
-spring:
-  config.activate.on-profile:
-    - local-dev
-    - dev
-
----
-spring:
   config.activate.on-profile:
     - prod
 

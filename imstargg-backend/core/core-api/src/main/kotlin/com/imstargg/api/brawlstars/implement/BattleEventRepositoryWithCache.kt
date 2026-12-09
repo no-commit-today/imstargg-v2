@@ -10,6 +10,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEve
 import org.springframework.cache.CacheManager
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 
 @Repository
 class BattleEventRepositoryWithCache(
@@ -47,6 +48,7 @@ class BattleEventRepositoryWithCache(
         return eventsById
     }
 
+    @Transactional(readOnly = true)
     fun findAllCurrentRotationEvents(): List<RotationBattleEvent> {
         val latestRotation =
             battleEventRotationJpaRepository.findTopByOrderByCollectedAtDesc()

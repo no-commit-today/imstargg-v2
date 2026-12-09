@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.job
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.brawlstars.implement.task.BrawlerListCollectTask
 import com.imstargg.batch.brawlstars.implement.task.EventModeListCollectTask
 import org.springframework.batch.core.job.Job
@@ -19,7 +20,7 @@ class BrawlStarsApiListSyncJobConfig(
     private val eventModeListCollectTask: EventModeListCollectTask,
 ) {
     companion object {
-        const val JOB_NAME = "brawlStarsApiListSyncJob"
+        const val JOB_NAME = BrawlStarsJobNames.BRAWL_STARS_API_LIST_SYNC_JOB
         const val BRAWLER_STEP_NAME = "brawlerListCollectStep"
         const val EVENT_MODE_STEP_NAME = "eventModeListCollectStep"
     }

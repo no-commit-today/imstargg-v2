@@ -13,8 +13,10 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
 
 @AutoConfigureMockMvc
 class BrawlerControllerTest
@@ -31,41 +33,36 @@ class BrawlerControllerTest
         }
 
         @Test
-        fun `브롤러 상세는 하위 항목과 기어를 응답 필드로 풀어서 준다`() {
+        fun `브롤러 상세는 하위 항목과 연결된 기어를 응답 필드로 풀어서 준다`() {
             // given
-            gearService.create(
+            gearService.registerGear(
                 brawlStarsId = 62000000L,
                 rarity = GearRarity.EPIC,
-                names = mapOf(Language.KOREAN to "속도"),
+                messages = mapOf(Language.KOREAN to "속도"),
             )
-            gearService.create(
-                brawlStarsId = 62000001L,
-                rarity = GearRarity.MYTHIC,
-                names = mapOf(Language.KOREAN to "방어"),
-            )
-            brawlerService.createBrawler(
+            brawlerService.registerBrawler(
                 brawlStarsId = 16000000L,
                 rarity = BrawlerRarity.MYTHIC,
                 role = BrawlerRole.DAMAGE_DEALER,
-                names = mapOf(Language.KOREAN to "셸리", Language.ENGLISH to "Shelly"),
+                messages = mapOf(Language.KOREAN to "셸리", Language.ENGLISH to "Shelly"),
                 gearBrawlStarsIds = setOf(62000000L),
             )
-            brawlerService.createStarPower(
+            brawlerService.registerStarPower(
                 brawlerBrawlStarsId = 16000000L,
                 brawlStarsId = 23000100L,
-                names = mapOf(Language.KOREAN to "조개 충격"),
+                messages = mapOf(Language.KOREAN to "조개 충격"),
             )
-            brawlerService.createGadget(
+            brawlerService.registerGadget(
                 brawlerBrawlStarsId = 16000000L,
                 brawlStarsId = 23000200L,
-                names = mapOf(Language.KOREAN to "빠른 사격"),
+                messages = mapOf(Language.KOREAN to "빠른 사격"),
             )
-            brawlerService.createHyperCharge(
+            brawlerService.registerHyperCharge(
                 brawlerBrawlStarsId = 16000000L,
                 brawlStarsId = 23000300L,
-                names = mapOf(Language.KOREAN to "초강력"),
+                messages = mapOf(Language.KOREAN to "초강력"),
             )
-            brawlerService.createBuffy(brawlerBrawlStarsId = 16000000L, type = BuffyType.GADGET)
+            brawlerService.registerBuffy(brawlerBrawlStarsId = 16000000L, type = BuffyType.GADGET)
 
             // when & then
             mockMvc
@@ -89,9 +86,6 @@ class BrawlerControllerTest
                     jsonPath("$.buffies[0].type") { value("GADGET") }
                     jsonPath("$.linkedGearBrawlStarsIds.length()") { value(1) }
                     jsonPath("$.linkedGearBrawlStarsIds[0]") { value(62000000) }
-                    jsonPath("$.allGears.length()") { value(2) }
-                    jsonPath("$.allGears[?(@.brawlStarsId==62000001)].rarity") { value("MYTHIC") }
-                    jsonPath("$.allGears[?(@.brawlStarsId==62000001)].names.KOREAN") { value("방어") }
                 }
         }
 
@@ -100,5 +94,34 @@ class BrawlerControllerTest
             mockMvc
                 .get("/brawlers/16999999")
                 .andExpect { status { isNotFound() } }
+        }
+
+        @Test
+        fun `브롤러와 하위 아이템 등록 요청은 messages 로 이름을 받는다`() {
+            // when
+            mockMvc
+                .post("/brawlers") {
+                    contentType = MediaType.APPLICATION_JSON
+                    content =
+                        """{"brawlStarsId":16000000,"rarity":"MYTHIC","role":"DAMAGE_DEALER","messages":{"KOREAN":"셸리"}}"""
+                }.andExpect { status { isOk() } }
+            listOf("star-powers" to 23000100, "gadgets" to 23000200, "hyper-charges" to 23000300).forEach { (path, id) ->
+                mockMvc
+                    .post("/brawlers/16000000/$path") {
+                        contentType = MediaType.APPLICATION_JSON
+                        content = """{"brawlStarsId":$id,"messages":{"KOREAN":"$path"}}"""
+                    }.andExpect { status { isOk() } }
+            }
+
+            // then
+            mockMvc
+                .get("/brawlers/16000000")
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.names.KOREAN") { value("셸리") }
+                    jsonPath("$.starPowers[0].names.KOREAN") { value("star-powers") }
+                    jsonPath("$.gadgets[0].names.KOREAN") { value("gadgets") }
+                    jsonPath("$.hyperCharges[0].names.KOREAN") { value("hyper-charges") }
+                }
         }
     }

@@ -1,5 +1,6 @@
 package com.imstargg.batch.operation.job
 
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.BrawlerSyncTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -18,7 +19,7 @@ class BrawlerSyncJobConfig(
     private val task: BrawlerSyncTask,
 ) {
     companion object {
-        const val JOB_NAME = "brawlerSyncJob"
+        const val JOB_NAME = OperationJobNames.BRAWLER_SYNC_JOB
         const val STEP_NAME = "brawlerSyncStep"
     }
 

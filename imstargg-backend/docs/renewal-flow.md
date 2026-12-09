@@ -8,10 +8,10 @@
 (신규) → REQUESTED → PENDING → EXECUTING → COMPLETED
                                           → NOT_FOUND
                                           → FAILED
-       ← ─ ─ ─ ─  reRequest()  ─ ─ ─ ─ ─←
+       ← ─ ─ ─ ─  request()  ─ ─ ─ ─ ─ ─←
 ```
 
-`reRequest()`는 모든 상태에서 호출 가능하며, `REQUESTED`로 리셋합니다.
+`RenewalEntity.request()`는 모든 상태에서 호출 가능하며, `REQUESTED`로 리셋하고 실행·완료 시각을 지웁니다.
 단, 도메인 레이어(`Renewal.canRenew()`)에서 시간 기반으로 재요청 가능 여부를 제어합니다.
 
 ## 2. 상태 전환 규칙
@@ -25,7 +25,7 @@
 | `EXECUTING` → `COMPLETED`     | core-worker     | battlelog 404 — 전투 0건으로 완료 |
 | `EXECUTING` → `NOT_FOUND`     | core-worker     | `/players` 404(클럽은 `/clubs` 404) |
 | `EXECUTING` → `FAILED`        | core-worker     | 예외 발생               |
-| `*` → `REQUESTED`             | core-api        | `reRequest()` 재요청    |
+| `*` → `REQUESTED`             | core-api        | `request()` 재요청      |
 
 ## 3. 전체 흐름
 
@@ -36,7 +36,7 @@
 [core-api] POST /v1/players/{tag}/renewal
   ├─ 유지보수 중인지 확인
   ├─ 기존 renewal 조회 → canRenew(now) 확인
-  ├─ RenewalEntity 생성 또는 reRequest() → REQUESTED
+  ├─ RenewalEntity 생성 또는 request() → REQUESTED
   ├─ SQS 메시지 발행 (PlayerRenewalMessage)
   └─ toPending() → PENDING
        │
@@ -45,13 +45,13 @@
        │
        ▼
 [core-worker] PlayerRenewalMessageConsumer
-  ├─ PlayerRenewalService.renew(tag)
+  ├─ PlayerRenewalService.renew(tag) → RenewalExecutor.execute (플레이어·클럽 공통 뼈대)
   │   ├─ renewal 조회 → status == PENDING 확인
   │   ├─ 유지보수 중인지 확인
   │   ├─ toExecuting() → EXECUTING (낙관적 락 보호)
   │   ├─ brawlstars 의 동기화 Service 가 공식 API 호출(player 정보 + 최근 배틀)과 반영(PlayerUpdater, 비관적 락 보호)을 맡고 결과(Synced·NotFound·UnderMaintenance)를 돌려줌
   │   ├─ 새 전투가 있으면 statistics 에 통계 캐시 삭제를 맡김 (실패는 경고 로그만, 갱신 상태는 그대로)
-  │   ├─ toCompleted() → COMPLETED
+  │   ├─ toCompleted() → COMPLETED (버전 충돌이 아닌 오류로 실패하면 다시 읽어, 그 사이 바뀌지 않았을 때 FAILED)
   │   └─ 성공이면 submitCollection → collectionBattleAggregator.asyncAggregate() (비동기 — 제출 실패는 오류 로그만 남기고 COMPLETED 유지)
   └─ 완료
 ```
@@ -64,7 +64,7 @@
 
 단, 태스크 제출 자체의 실패(executor 큐 포화 시 `TaskRejectedException`, 종료 중 거부)는 호출
 스레드로 동기 전파되므로 `PlayerRenewalService.submitCollection` 이 error 로그만 남기고 격리한다 —
-격리하지 않으면 이미 COMPLETED 인 renewal 에 FAILED 전이를 시도해 SQS 재전달로 번진다.
+격리하지 않으면 이미 COMPLETED 인 갱신의 메시지 처리가 실패로 끝나 SQS 재전달로 번진다.
 
 ## 4. 재요청 타임아웃
 
@@ -75,7 +75,7 @@
 | 미완료 (`REQUESTED`, `PENDING`, `EXECUTING`) | `requestedAt`으로부터 10초 경과 후 |
 | 완료 (`COMPLETED`, `NOT_FOUND`, `FAILED`)    | 즉시 가능                          |
 
-워커 크래시 등으로 renewal이 미완료 상태에 고착되더라도, 10초 후 클라이언트가 재요청하면 `reRequest()`로 리셋되어 새로운 갱신 사이클이 시작됩니다.
+워커 크래시 등으로 renewal이 미완료 상태에 고착되더라도, 10초 후 클라이언트가 재요청하면 `request()`로 리셋되어 새로운 갱신 사이클이 시작됩니다.
 
 ## 5. 동시성 보호
 

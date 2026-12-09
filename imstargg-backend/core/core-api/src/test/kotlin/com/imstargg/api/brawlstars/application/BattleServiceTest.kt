@@ -15,7 +15,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJp
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.BattleEntityFixture.Companion.aBattleEntity
-import com.imstargg.infrastructure.db.core.test.fixture.BattleEntityFixture.Companion.defaultBattleEntityEvent
+import com.imstargg.infrastructure.db.core.test.fixture.BattleEntityFixture.Companion.defaultBattleEventEmbeddable
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
@@ -61,7 +61,7 @@ class BattleServiceTest(
         eventJpaRepository.save(BattleEventEntity(brawlStarsId = eventId, mode = null, mapName = "Hard Rock Mine"))
         imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, eventId, "event/map/hard-rock-mine.webp"))
         battleJpaRepository.save(
-            aBattleEntity().withPlayer(player).withEvent(defaultBattleEntityEvent().copy(brawlStarsId = eventId)).build(),
+            aBattleEntity().withPlayer(player).withEvent(defaultBattleEventEmbeddable().copy(brawlStarsId = eventId)).build(),
         )
 
         // when

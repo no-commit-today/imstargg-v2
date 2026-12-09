@@ -13,7 +13,7 @@ import jakarta.persistence.Table
 @Table(
     name = "hyper_charge",
     indexes = [
-        Index(name = "uk_hypercharge__brawlstarsid", columnList = "brawlstars_id", unique = true),
+        Index(name = "uk_hyper_charge__brawlstarsid", columnList = "brawlstars_id", unique = true),
     ],
 )
 class HyperChargeEntity(

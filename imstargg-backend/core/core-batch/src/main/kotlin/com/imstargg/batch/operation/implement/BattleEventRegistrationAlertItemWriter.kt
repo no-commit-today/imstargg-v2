@@ -24,8 +24,7 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
 
     /**
      * 이벤트마다 경고는 한 번만 보낸다. 경고한 이벤트는 그 자리에서 확인한 것으로 두어 같은 청크의 뒤 전투에서 다시
-     * 경고하지 않는다(예전에는 루프가 끝난 뒤에야 확인 목록에 넣어, 한 청크에 같은 이벤트 전투가 N판이면 경고도 N건이
-     * 나갔다). 확인 목록에는 경고한 그 이벤트만 넣는다. 같은 청크의 다른 이벤트는 따로 대조해야 하기 때문이다.
+     * 경고하지 않는다(루프가 끝난 뒤에 넣으면 한 청크에 같은 이벤트 전투가 N판일 때 경고도 N건이 나간다). 확인 목록에는 경고한 그 이벤트만 넣는다. 같은 청크의 다른 이벤트는 따로 대조해야 하기 때문이다.
      * 일치한 이벤트는 청크 끝까지 대조를 이어가 뒤 전투의 불일치도 잡는다.
      */
     private fun detectEventChanges(chunk: Chunk<out BaseCollectionBattleEntity>) {
@@ -70,14 +69,14 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
 
     private fun alertUnregisteredEvent(battle: BaseCollectionBattleEntity) {
         log.warn {
-            "[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
+            "[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 미등록 배틀 이벤트 eventBrawlStarsId=${battle.eventBrawlStarsId}, " +
                 "modeBrawlStarsId=${battle.eventModeBrawlStarsId}, map=${battle.eventMap}"
         }
         alertManager.alert(
             AlertCommand
                 .builder()
                 .warn()
-                .title("[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 미등록 배틀 이벤트 감지")
+                .title("[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 미등록 배틀 이벤트 감지")
                 .content(
                     """
                     eventBrawlStarsId=${battle.eventBrawlStarsId},
@@ -92,12 +91,12 @@ open class BattleEventRegistrationAlertItemWriter<T : BaseCollectionBattleEntity
         battle: BaseCollectionBattleEntity,
         event: BattleEventEntity,
     ) {
-        log.warn { "[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }
+        log.warn { "[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 배틀 이벤트 불일치 eventBrawlStarsId=${event.brawlStarsId}" }
         alertManager.alert(
             AlertCommand
                 .builder()
                 .warn()
-                .title("[${AlertJobNames.BATTLE_EVENT_REGISTRATION}] 배틀 이벤트 불일치")
+                .title("[${OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB}] 배틀 이벤트 불일치")
                 .content(
                     """
                     등록된 데이터

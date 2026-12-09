@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.implement.task
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.infrastructure.db.core.brawlstars.event.BrawlStarsApiEventModeEntity
@@ -44,6 +45,6 @@ class EventModeListCollectTask(
     }
 
     companion object {
-        private const val JOB_NAME = "brawlStarsApiListSyncJob"
+        private const val JOB_NAME = BrawlStarsJobNames.BRAWL_STARS_API_LIST_SYNC_JOB
     }
 }

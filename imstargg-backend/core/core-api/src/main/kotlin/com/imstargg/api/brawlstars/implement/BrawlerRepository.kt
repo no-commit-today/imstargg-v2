@@ -1,8 +1,6 @@
 package com.imstargg.api.brawlstars.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
-import com.imstargg.api.brawlstars.domain.Message
-import com.imstargg.api.brawlstars.domain.Messages
 import com.imstargg.api.brawlstars.domain.brawler.Brawler
 import com.imstargg.api.brawlstars.domain.brawler.BrawlerItems
 import com.imstargg.api.brawlstars.domain.brawler.Buffies
@@ -11,12 +9,12 @@ import com.imstargg.api.brawlstars.domain.brawler.Gadget
 import com.imstargg.api.brawlstars.domain.brawler.Gear
 import com.imstargg.api.brawlstars.domain.brawler.HyperCharge
 import com.imstargg.api.brawlstars.domain.brawler.StarPower
-import com.imstargg.api.brawlstars.implement.CloudFrontProperties
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
+import com.imstargg.infrastructure.db.core.brawlstars.brawler.BuffyEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.GadgetEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.GearEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.HyperChargeEntity
@@ -95,7 +93,7 @@ class BrawlerRepository(
                 .groupBy { it.brawlStarsId }
         val starPowerNames =
             messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.STARPOWER_NAME, starPowerIds)
+                .findAllByTypeAndBrawlStarsIdIn(MessageType.STAR_POWER_NAME, starPowerIds)
                 .groupBy { it.brawlStarsId }
         val gearNames =
             messageJpaRepository
@@ -103,7 +101,7 @@ class BrawlerRepository(
                 .groupBy { it.brawlStarsId }
         val hyperChargeNames =
             messageJpaRepository
-                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPERCHARGE_NAME, hyperChargeIds)
+                .findAllByTypeAndBrawlStarsIdIn(MessageType.HYPER_CHARGE_NAME, hyperChargeIds)
                 .groupBy { it.brawlStarsId }
 
         val imagesByKey =
@@ -123,22 +121,6 @@ class BrawlerRepository(
 
         return brawlerEntities.associate { brawlerEntity ->
             val brawlerId = brawlerEntity.brawlStarsId
-
-            val buffiesByType =
-                (buffiesByBrawlerId[brawlerId] ?: emptyList()).associate { buffyEntity ->
-                    buffyEntity.type to
-                        Buffy(
-                            type = buffyEntity.type,
-                            imageUrl = imagesByKey[buffyEntity.type.toImageType() to brawlerId]?.toImageUrl(),
-                        )
-                }
-            val buffies =
-                buffiesByType[BuffyType.GADGET]?.let { gadget ->
-                    val starPower = buffiesByType[BuffyType.STAR_POWER] ?: return@let null
-                    val hyperCharge = buffiesByType[BuffyType.HYPER_CHARGE] ?: return@let null
-                    Buffies(gadget = gadget, starPower = starPower, hyperCharge = hyperCharge)
-                }
-
             BrawlStarsId(brawlerId) to
                 BrawlerItems(
                     gadgets =
@@ -153,21 +135,34 @@ class BrawlerRepository(
                         (hyperChargesByBrawlerId[brawlerId] ?: emptyList())
                             .firstOrNull()
                             ?.let { toHyperCharge(it, hyperChargeNames, imagesByKey) },
-                    buffies = buffies,
+                    buffies =
+                        toBuffies(
+                            brawlerId = brawlerId,
+                            entities = buffiesByBrawlerId[brawlerId] ?: emptyList(),
+                            images = imagesByKey,
+                        ),
                 )
         }
     }
 
-    private fun BuffyType.toImageType(): BrawlStarsImageType =
-        when (this) {
-            BuffyType.GADGET -> BrawlStarsImageType.BUFFY_GADGET
-            BuffyType.STAR_POWER -> BrawlStarsImageType.BUFFY_STAR_POWER
-            BuffyType.HYPER_CHARGE -> BrawlStarsImageType.BUFFY_HYPER_CHARGE
-        }
-
-    private fun toMessages(entities: List<MessageEntity>?): Messages {
-        if (entities.isNullOrEmpty()) return Messages(emptyMap())
-        return Messages.create(entities.map { Message(it.lang, it.content) })
+    /** 세 종류가 모두 있어야 버피로 담는다. 하나라도 없으면 null. */
+    private fun toBuffies(
+        brawlerId: Long,
+        entities: List<BuffyEntity>,
+        images: Map<Pair<BrawlStarsImageType, Long>, BrawlStarsImageEntity>,
+    ): Buffies? {
+        val buffiesByType =
+            entities.associate { buffyEntity ->
+                buffyEntity.type to
+                    Buffy(
+                        type = buffyEntity.type,
+                        imageUrl = images[BrawlStarsImageType.ofBuffy(buffyEntity.type) to brawlerId]?.toImageUrl(),
+                    )
+            }
+        val gadget = buffiesByType[BuffyType.GADGET] ?: return null
+        val starPower = buffiesByType[BuffyType.STAR_POWER] ?: return null
+        val hyperCharge = buffiesByType[BuffyType.HYPER_CHARGE] ?: return null
+        return Buffies(gadget = gadget, starPower = starPower, hyperCharge = hyperCharge)
     }
 
     private fun toGadget(
@@ -202,7 +197,7 @@ class BrawlerRepository(
         StarPower(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
-            imageUrl = images[BrawlStarsImageType.STARPOWER to entity.brawlStarsId]?.toImageUrl(),
+            imageUrl = images[BrawlStarsImageType.STAR_POWER to entity.brawlStarsId]?.toImageUrl(),
             buffyStateImageUrl = images[BrawlStarsImageType.STAR_POWER_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
@@ -214,11 +209,11 @@ class BrawlerRepository(
         HyperCharge(
             id = BrawlStarsId(entity.brawlStarsId),
             name = toMessages(names[entity.brawlStarsId]),
-            imageUrl = images[BrawlStarsImageType.HYPERCHARGE to entity.brawlStarsId]?.toImageUrl(),
+            imageUrl = images[BrawlStarsImageType.HYPER_CHARGE to entity.brawlStarsId]?.toImageUrl(),
             buffyStateImageUrl = images[BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE to entity.brawlStarsId]?.toImageUrl(),
         )
 
-    private fun BrawlStarsImageEntity.toImageUrl(): String = "${cloudFrontProperties.baseUrl}/$storedName"
+    private fun BrawlStarsImageEntity.toImageUrl(): String = cloudFrontProperties.imageUrl(storedName)
 
     companion object {
         private val BRAWLER_IMAGE_TYPES =
@@ -231,8 +226,8 @@ class BrawlerRepository(
             listOf(
                 BrawlStarsImageType.GADGET,
                 BrawlStarsImageType.GEAR,
-                BrawlStarsImageType.STARPOWER,
-                BrawlStarsImageType.HYPERCHARGE,
+                BrawlStarsImageType.STAR_POWER,
+                BrawlStarsImageType.HYPER_CHARGE,
                 BrawlStarsImageType.BUFFY_GADGET,
                 BrawlStarsImageType.BUFFY_STAR_POWER,
                 BrawlStarsImageType.BUFFY_HYPER_CHARGE,

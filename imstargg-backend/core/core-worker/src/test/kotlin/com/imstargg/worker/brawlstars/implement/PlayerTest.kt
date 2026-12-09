@@ -2,9 +2,13 @@ package com.imstargg.worker.brawlstars.implement
 
 import com.imstargg.client.brawlstars.response.BrawlerBuffiesResponse
 import com.imstargg.client.brawlstars.response.BrawlerStatResponse
+import com.imstargg.client.brawlstars.response.PlayerClubResponse
 import com.imstargg.client.brawlstars.response.PlayerIconResponse
 import com.imstargg.client.brawlstars.response.PlayerResponse
 import com.imstargg.client.brawlstars.response.SkinResponse
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerClubEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerRankedRankEmbeddable
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -41,6 +45,68 @@ class PlayerTest {
         assertThat(entity.highestAllTimeRankedRank.value).isEqualTo(22)
         assertThat(entity.highestAllTimeRankedRank.name).isEqualTo("PRO")
         assertThat(entity.highestAllTimeRankedElo).isEqualTo(3900)
+    }
+
+    @Test
+    fun `새로 만든 플레이어와 갱신한 플레이어의 프로필 값이 같다`() {
+        val response =
+            createResponse(
+                fame = 1234,
+                fameTierName = "STARR FORCE FAME I",
+                rankedSeasonId = 7,
+                rankedRank = 23,
+                rankedRankName = "NEW RANK",
+                rankedElo = 3100,
+                highestSeasonRankedRank = 19,
+                highestSeasonRankedRankName = "LEGENDARY III",
+                highestSeasonRankedElo = 3300,
+                highestAllTimeRankedRank = 22,
+                highestAllTimeRankedRankName = "PRO",
+                highestAllTimeRankedElo = 3900,
+            ).copy(
+                nameColor = "0xffff0000",
+                bestRoboRumbleTime = 7,
+                bestTimeAsBigBrawler = 8,
+                totalPrestigeLevel = 9,
+                isQualifiedFromChampionshipChallenge = false,
+                club = PlayerClubResponse(tag = "#CLUB", name = "Club"),
+            )
+        val existing =
+            Player(
+                entity =
+                    PlayerEntity(
+                        brawlStarsTag = response.tag,
+                        name = "old",
+                        nameColor = "0xff000000",
+                        iconBrawlStarsId = 99,
+                        trophies = 1,
+                        highestTrophies = 2,
+                        expLevel = 3,
+                        expPoints = 4,
+                        qualifiedFromChampionshipChallenge = true,
+                        victories3vs3 = 5,
+                        victoriesSolo = 6,
+                        victoriesDuo = 7,
+                        bestRoboRumbleTime = 8,
+                        bestTimeAsBigBrawler = 9,
+                        totalPrestigeLevel = 10,
+                        club = PlayerClubEmbeddable("#OLD", "Old"),
+                        fame = 11,
+                        fameTierName = "OLD",
+                        rankedSeasonId = 12,
+                        rankedRank = PlayerRankedRankEmbeddable(13, "OLD"),
+                        rankedElo = 14,
+                        highestSeasonRankedRank = PlayerRankedRankEmbeddable(15, "OLD"),
+                        highestSeasonRankedElo = 16,
+                        highestAllTimeRankedRank = PlayerRankedRankEmbeddable(17, "OLD"),
+                        highestAllTimeRankedElo = 18,
+                    ),
+            )
+
+        existing.update(response)
+        val created = Player.create(response)
+
+        assertThat(created.entity).usingRecursiveComparison().isEqualTo(existing.entity)
     }
 
     @Test

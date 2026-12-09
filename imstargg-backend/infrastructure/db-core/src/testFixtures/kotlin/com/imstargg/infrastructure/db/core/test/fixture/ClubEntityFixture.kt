@@ -45,7 +45,7 @@ class ClubEntityFixture {
                 trophies = trophies,
             )
         if (status == ClubStatus.DELETED) {
-            entity.toDeleted()
+            entity.markDeleted()
         }
         return entity
     }

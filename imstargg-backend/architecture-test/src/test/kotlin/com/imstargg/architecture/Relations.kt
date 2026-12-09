@@ -20,7 +20,7 @@ val ALLOWED_RELATIONS: Map<String, Map<String, Set<Access>>> =
     )
 
 /**
- * 코드에 있는 (앱, 도메인 모듈) 가운데 [ALLOWED_RELATIONS] 의 키에 없는 것(스펙 §8.1). 도메인마다 허용 관계가 선언돼 있어야 한다.
+ * 코드에 있는 (앱, 도메인 모듈) 가운데 [ALLOWED_RELATIONS] 의 키에 없는 것(`docs/superpowers/specs/2026-11-13-domain-centric-structure-design.md` §8.1). 도메인마다 허용 관계가 선언돼 있어야 한다.
  * 모듈은 [readApps] 가 읽은 앱 바로 아래 패키지(`support`·`config` 제외)다.
  */
 fun undeclaredDomains(basePackage: String): Set<Pair<String, String>> =

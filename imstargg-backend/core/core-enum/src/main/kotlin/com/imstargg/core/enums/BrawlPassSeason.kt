@@ -50,8 +50,14 @@ class BrawlPassSeason(
             return list
         }
 
-        fun ofNumber(number: Int): BrawlPassSeason {
-            require(number >= 1) { "number must be >= 1: $number" }
+        /** 요청의 시즌 번호를 시즌으로 바꾼다. 번호가 없으면 현재 시즌, 1 미만이거나 현재 시즌 뒤면 null 이다. */
+        fun resolve(
+            number: Int?,
+            clock: Clock,
+        ): BrawlPassSeason? {
+            val current = current(clock)
+            if (number == null) return current
+            if (number !in 1..current.number) return null
             var season = createFirst()
             while (season.number < number) {
                 season = season.next()

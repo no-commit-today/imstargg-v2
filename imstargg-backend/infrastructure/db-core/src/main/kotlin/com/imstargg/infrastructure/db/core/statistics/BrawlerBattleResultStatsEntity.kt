@@ -51,7 +51,7 @@ class BrawlerBattleResultStatsEntity(
     @Column(name = "brawler_brawlstars_id", updatable = false, nullable = false)
     val brawlerBrawlStarsId: Long,
     @Embedded
-    val resultCount: ResultCountEmbedded,
+    val resultCount: ResultCountEmbeddable,
     @Column(name = "star_player_count", nullable = false)
     val starPlayerCount: Long,
 ) : BaseTimeEntity() {

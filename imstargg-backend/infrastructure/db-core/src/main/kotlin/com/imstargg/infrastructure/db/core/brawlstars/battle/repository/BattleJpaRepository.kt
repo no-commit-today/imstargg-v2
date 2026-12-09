@@ -6,9 +6,7 @@ import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.JpaRepository
 import java.time.Instant
 
-interface BattleJpaRepository :
-    JpaRepository<BattleEntity, Long>,
-    BattleJpaRepositoryCustom {
+interface BattleJpaRepository : JpaRepository<BattleEntity, Long> {
     fun findTopByPlayerIdOrderByBattleAtDesc(playerId: Long): BattleEntity?
 
     fun findSliceByPlayerIdOrderByBattleAtDesc(
