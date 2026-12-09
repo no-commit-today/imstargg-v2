@@ -54,7 +54,7 @@ export function EventHero({ card, live, ranked }: EventHeroProps) {
           />
         </div>
         {live || ranked ? (
-          <ul className="col-[2/-1] m-0 flex list-none flex-col items-start gap-8 self-start p-0">
+          <ul role="list" className="col-[2/-1] m-0 flex list-none flex-col items-start gap-8 self-start p-0">
             {live ? (
               <li>
                 <span className="isg-tag">

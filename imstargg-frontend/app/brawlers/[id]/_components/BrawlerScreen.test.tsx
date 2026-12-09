@@ -192,7 +192,6 @@ describe("BrawlerScreen", () => {
     for (const path of STAT_PATHS) expect(api.count(path), path).toBe(0);
   });
 
-  // ISR 쪽은 만든 뒤 오래 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀐다.
   it("티어 구간 트리거에 구간 그림(트로피), 브롤러 트로피 구간 트리거에는 그림이 없다", () => {
     useApi();
     renderWithProviders(<BrawlerScreen {...pageData()} />);
@@ -203,6 +202,7 @@ describe("BrawlerScreen", () => {
     expect(screen.getByRole("combobox", { name: /^트로피 구간/ }).querySelector("img")).toBeNull();
   });
 
+  // ISR 쪽은 만든 뒤 오래 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀐다.
   it("오래된 ISR HTML 을 수화하면 '최근 업데이트' 가 지금 기준으로 바뀐다(수화 어긋남 없이)", async () => {
     useApi({ "/v1/statistics/brawler/result": () => ({ body: resultAll }) });
     const last = Date.parse(PATCHES[0].lastBattleAt);

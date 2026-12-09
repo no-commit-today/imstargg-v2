@@ -549,6 +549,30 @@ describe("EventScreen — 상태 칩", () => {
     expect(chipList(container)?.querySelectorAll("span.isg-tag")).toHaveLength(2);
   });
 
+  it("칩 묶음은 role=list 를 단다(list-style 을 지운 ul 은 Safari VoiceOver 가 목록으로 읽지 않는다)", () => {
+    const { container } = renderWithRouter(<EventScreen {...resultData({ ranked: true })} />, at);
+    expect(chipList(container)).toHaveAttribute("role", "list");
+  });
+
+  it("오래된 ISR HTML 을 로테이션이 끝난 뒤 수화하면 '현재 진행 중'이 남은 시간 칩과 함께 빠진다(수화 어긋남 없이)", async () => {
+    useStatsApi({ event: { TROPHY_1000_PLUS: { body: EVENT_A } }, overall: { TROPHY_1000_PLUS: { body: OVERALL_A } } });
+    const serverAt = Date.now();
+    const data = resultData({ renderedAt: serverAt, endTime: new Date(serverAt + HOUR).toISOString(), ranked: true });
+    const { container, serverHtml, errors } = await hydrateAt(
+      () => (
+        <RouterProvider router={fakeRouter()} pathname="/events/15001330">
+          <EventScreen {...data} />
+        </RouterProvider>
+      ),
+      serverAt,
+      serverAt + 2 * HOUR,
+    );
+    expect(serverHtml).toContain("현재 진행 중");
+    expect(chips(container)).toEqual(["경쟁전 맵"]);
+    expect(container.querySelector(".isg-event__left")).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
   it("로테이션만이면 '현재 진행 중' 하나", () => {
     const { container } = renderWithRouter(<EventScreen {...resultData()} />, at);
     expect(chips(container)).toEqual(["현재 진행 중"]);
