@@ -29,6 +29,23 @@ export const TIER_RANGE_LABELS: Record<StatsTierRange, string> = {
   RANKED_MASTERS_PLUS: "마스터+",
 };
 
+const TROPHY_ICON = "/assets/icon_trophy.webp";
+
+/**
+ * 티어 구간 셀렉트의 값 · 줄 앞 그림(디자인 시스템 Select README). 트로피 구간은 트로피, 경쟁전 구간은 그 등급 I 단계 랭크 그림('+' 는 그 단계부터 위).
+ * 그림은 디자인 시스템 Game 자산의 사본(`pnpm ds:sync` 가 public/assets 로 들인다)이다.
+ */
+export const TIER_RANGE_ICONS: Record<StatsTierRange, string> = {
+  TROPHY_1000_PLUS: TROPHY_ICON,
+  TROPHY_1500_PLUS: TROPHY_ICON,
+  TROPHY_2000_PLUS: TROPHY_ICON,
+  TROPHY_2500_PLUS: TROPHY_ICON,
+  TROPHY_3000_PLUS: TROPHY_ICON,
+  RANKED_MYTHIC_PLUS: "/assets/ranked_mythic_1.png",
+  RANKED_LEGENDARY_PLUS: "/assets/ranked_legendary_1.png",
+  RANKED_MASTERS_PLUS: "/assets/ranked_masters_1.png",
+};
+
 export const TROPHY_RANGE_LABELS: Record<BrawlerTrophyRange, string> = {
   TROPHY_500_PLUS: "500+",
   TROPHY_1000_PLUS: "1,000+",

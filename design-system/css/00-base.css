@@ -159,6 +159,9 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
   background: var(--control-bg); color: var(--ink-2);
   font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600;
 }
+/* 작은 표시 맨 앞의 게임 그림(선택, 이벤트 상세 머리의 상태 칩): 16px 칸, 글자와 4px */
+.isg-tag:has(> .isg-tag__img) { gap: var(--space-4); }
+.isg-tag__img { flex: none; width: 16px; height: 16px; object-fit: contain; }
 
 /* 하단 탭 칸 높이(위 선 1px · 아래 안전 영역은 따로). 하단 탭 위에 붙는 창 · 하단 여백이 이 값을 쓴다 */
 html { --tabbar-h: 56px; }

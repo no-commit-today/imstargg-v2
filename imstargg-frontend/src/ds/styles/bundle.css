@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:6365f7e137efc621dbffb901b496ae2931b69a3d4b8e2cc19ad94c15049673dc */
+/* source: design-system/project/components/bundle.css sha256:8382ee88823e0200df3b79227825a2cbc46815a80b8f1a247c9acb749e1522a7 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -162,6 +162,9 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
   background: var(--control-bg); color: var(--ink-2);
   font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600;
 }
+/* 작은 표시 맨 앞의 게임 그림(선택, 이벤트 상세 머리의 상태 칩): 16px 칸, 글자와 4px */
+.isg-tag:has(> .isg-tag__img) { gap: var(--space-4); }
+.isg-tag__img { flex: none; width: 16px; height: 16px; object-fit: contain; }
 
 /* 하단 탭 칸 높이(위 선 1px · 아래 안전 영역은 따로). 하단 탭 위에 붙는 창 · 하단 여백이 이 값을 쓴다 */
 html { --tabbar-h: 56px; }
@@ -365,6 +368,9 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 @media (hover: hover) { .isg-select:hover { background: var(--fill-hover); } }
 .isg-select:active { background: var(--fill-hover); }
 .isg-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 값 · 줄 앞의 게임 그림(티어 구간의 트로피 · 랭크 등, 선택). 비율이 제각각인 그림도 같은 칸에 맞춰 글자 줄을 맞춘다.
+   isg-icon 이 아니다: 고르지 않은 줄의 isg-icon 은 숨는다(check). */
+.isg-select__img, .isg-menu__img { flex: none; width: 20px; height: 20px; object-fit: contain; }
 .isg-select .isg-icon { color: var(--ink-2); transition: transform var(--dur-state); } /* 목록은 움직임 없이 바로 뜨고 꺾쇠만 돈다 */
 .isg-select[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
 
