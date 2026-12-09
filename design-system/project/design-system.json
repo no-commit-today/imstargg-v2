@@ -732,8 +732,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-08T22:59:58Z",
+  "at": "2026-12-09T11:23:08Z",
   "via": "Claude Code",
-  "note": "움직임 · 대기 피드백(사람 승인 'DS 변경까지 모두'): 대기 표시는 0.15초(--delay-busy) 뒤에 보이고 바로 풀림, 링크 대기 표지 isg-pending · 아이콘 교체 isg-iconswap, 아이콘 없는 진행 중 버튼의 자동 아이콘도 지연 뒤 끼워 넣음, 펼침을 1024 미만 하단 정보 창 · 전투 팀 상세 · 접는 카드 본문으로 넓힘(대화상자 · 셀렉트 · 검색은 그대로 즉시), 갱신 버튼 완료 상태 '갱신했어요', 머리 지표 재조회 즉시 자리 표시 isg-skeleton--now, 검색 대기 줄 isg-searchdrop__wait, 표 꺾쇠 · 정렬 화살표 0.15초 회전, 움직임 줄이기 빈틈, html 스크롤 여백, 역할 칸 받는 중 흐림은 지연 애니메이션(고름을 바꿔도 풀린 칸 숫자가 사라지지 않음)"
+  "note": "프런트 리팩터링(#169) 반영: 부품 이름 RefreshButton → RenewalButton, 마크업 속성 data-kind → data-type(StateView · ItemSlots)과 ItemSlots 값 star-power · hyper-charge, 전투 결과 isg-result--victory · --defeat · data-result=victory|defeat|draw|rank 와 isg-donut__victory · __defeat, 새 클래스 · 변수 isg-card--desktop · isg-seg--fill · isg-tag · isg-page-title · isg-section-title · --tabbar-h, isg-refresh--end 는 1024 미만 한정, a.isg-event 만 누르는 바탕, Select 트리거 combobox · StateView 문구 role=status, README 부품 API 이름(type · message · order · BrawlerInfoFigure · Card flush · titleId · EventCard href 선택 · priority · SegmentedControl fill · linkRef)"
  }
 }
