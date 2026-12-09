@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { registerPatch, updatePatch } from "@/lib/api/brawlstars/patch";
 import type { BrawlStarsPatch } from "@/lib/types";
 import { toast } from "sonner";
+import { failureMessage } from "@/lib/api";
 
 interface PatchFormDialogProps {
   /** 없으면 등록, 있으면 그 패치일의 수정이다. */
@@ -71,8 +72,8 @@ export function PatchFormDialog({
       }
       setOpen(false);
       onSaved();
-    } catch {
-      toast.error("저장에 실패했습니다. 같은 날짜가 이미 등록돼 있는지 확인해 주세요.");
+    } catch (e) {
+      toast.error(failureMessage(e, "저장에 실패했습니다."));
     } finally {
       setSaving(false);
     }

@@ -8,26 +8,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FEEDBACK_RATING_LABELS, FEEDBACK_RATINGS } from "@/lib/types";
 
 const ALL = "ALL";
 
-const RATINGS = [
-  ALL,
-  "VERY_SATISFIED",
-  "SATISFIED",
-  "NEUTRAL",
-  "DISSATISFIED",
-  "VERY_DISSATISFIED",
-] as const;
+const RATINGS = [ALL, ...FEEDBACK_RATINGS] as const;
 const CHECKED_OPTIONS = [ALL, "false", "true"] as const;
 
-const RATING_LABELS: Record<string, string> = {
+const RATING_LABELS: Record<(typeof RATINGS)[number], string> = {
   [ALL]: "만족도 (전체)",
-  VERY_SATISFIED: "매우 만족",
-  SATISFIED: "만족",
-  NEUTRAL: "보통",
-  DISSATISFIED: "불만족",
-  VERY_DISSATISFIED: "매우 불만족",
+  ...FEEDBACK_RATING_LABELS,
 };
 
 const CHECKED_LABELS: Record<string, string> = {
