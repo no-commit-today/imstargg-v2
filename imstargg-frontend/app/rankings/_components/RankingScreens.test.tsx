@@ -73,6 +73,15 @@ function recordTables() {
   };
 }
 
+/** 시험이 여는 문: `opened` 는 `open()` 을 부를 때까지 기다린다. */
+function opening() {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open };
+}
+
 async function chooseOption(user: ReturnType<typeof userEvent.setup>, select: RegExp, option: string) {
   await user.click(screen.getByRole("button", { name: select }));
   await user.click(screen.getByRole("option", { name: option }));
@@ -111,22 +120,27 @@ describe("랭킹 셋: 40행까지 펼친 뒤 조건을 바꾸면", () => {
 
   it("플레이어: 국가를 연달아 바꾸면 받는 동안 앞 표 그대로, 마지막 조건의 표만 서고 앞 조건의 늦은 응답은 덮지 않는다", async () => {
     const user = userEvent.setup();
+    // 응답 시점은 시험이 연다(시간으로 정하면 누름이 느린 CI 에서 한국 응답이 일본을 고르기 전에 와 버린다).
+    const gate = { kr: opening(), jp: opening() };
     server.use(
       http.get("*/v1/ranking/players", async ({ request }) => {
-        const country = new URL(request.url).searchParams.get("country");
-        await delay(country === "kr" ? 300 : 100);
+        const country = new URL(request.url).searchParams.get("country") === "kr" ? "kr" : "jp";
+        await gate[country].opened;
         return HttpResponse.json({ content: players(45, country === "kr" ? "한국" : "일본") });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
+    const { queryClient } = renderWithProviders(<PlayerRankingScreen rankings={toPlayers(players(45))} />);
     await user.click(screen.getByRole("button", { name: "더 보기" }));
     const rec = recordTables();
 
     await chooseOption(user, /국가/, "한국");
     await chooseOption(user, /국가/, "일본");
     expect(rowNames(screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" }))).toHaveLength(40);
+    gate.jp.open();
     await waitFor(() => expect(screen.getByRole("table", { name: "일본 플레이어 트로피 랭킹" })).not.toHaveAttribute("aria-busy"));
-    await new Promise((r) => setTimeout(r, 400));
+    gate.kr.open();
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await new Promise((r) => setTimeout(r, 50));
     rec.stop();
     expect(rec.seen).toEqual(["글로벌 플레이어 트로피 랭킹 · 40행 · 여우1", "일본 플레이어 트로피 랭킹 · 20행 · 일본1"]);
   });
