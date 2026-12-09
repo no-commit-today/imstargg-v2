@@ -24,7 +24,11 @@ class ImageController(
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        imageService.updateImage(type, brawlStarsId, file.toImageUpdate())
+        imageService.updateImage(
+            type = type,
+            brawlStarsId = brawlStarsId,
+            update = file.toImageUpdate(),
+        )
         return ResponseEntity.ok().build()
     }
 

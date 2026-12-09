@@ -85,7 +85,11 @@ class BrawlerController(
         @PathVariable buffyType: BuffyType,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        brawlerService.updateBuffyImage(brawlStarsId, buffyType, file.toImageUpdate())
+        brawlerService.updateBuffyImage(
+            brawlerBrawlStarsId = brawlStarsId,
+            buffyType = buffyType,
+            update = file.toImageUpdate(),
+        )
         return ResponseEntity.ok().build()
     }
 
