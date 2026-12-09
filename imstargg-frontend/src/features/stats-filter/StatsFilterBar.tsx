@@ -5,6 +5,7 @@ import { FilterBar, Select, type SelectOption } from "@/ds/components";
 import {
   BRAWLER_TROPHY_RANGES,
   STATS_TIER_RANGES,
+  TIER_RANGE_ICONS,
   TIER_RANGE_LABELS,
   TROPHY_RANGE_LABELS,
   parseTierRange,
@@ -13,7 +14,11 @@ import {
 import { formatPatchLabel, type StatsPatch } from "@/domains/statistics/patch";
 import type { StatsFilterChange, StatsFilterState } from "./useStatsFilter";
 
-const TIER_OPTIONS: SelectOption[] = STATS_TIER_RANGES.map((v) => ({ value: v, label: TIER_RANGE_LABELS[v] }));
+const TIER_OPTIONS: SelectOption[] = STATS_TIER_RANGES.map((v) => ({
+  value: v,
+  label: TIER_RANGE_LABELS[v],
+  iconUrl: TIER_RANGE_ICONS[v],
+}));
 /** 쪽 필터의 '트로피 1,000+' 와 갈리도록 값 글자에 기준을 붙인다(FilterBar README). */
 const TROPHY_OPTIONS: SelectOption[] = BRAWLER_TROPHY_RANGES.map((v) => ({
   value: v,
