@@ -22,7 +22,7 @@ import java.time.Instant
 @Entity
 @Table(name = "brawlstars_news_article")
 class BrawlStarsNewsArticleEntity(
-    link: BrawlStarsNewsArticleLink,
+    link: BrawlStarsNewsArticleLinkEmbeddable,
     title: String,
     publishedAt: Instant,
     type: BrawlStarsNewsArticleType,
@@ -35,7 +35,7 @@ class BrawlStarsNewsArticleEntity(
     val id: Long? = null
 
     @Embedded
-    val link: BrawlStarsNewsArticleLink = link
+    val link: BrawlStarsNewsArticleLinkEmbeddable = link
 
     @Column(name = "title", updatable = false, nullable = false, length = 255)
     val title: String = title
