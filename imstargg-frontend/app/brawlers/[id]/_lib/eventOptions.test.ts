@@ -7,6 +7,7 @@ const mode = (id: number, name: string, resultType: BattleEventMode["resultType"
   name,
   iconImageUrl: null,
   resultType,
+  colorKey: null,
 });
 const GEM = mode(1, "젬그랩", "RESULT");
 const SOLO = mode(2, "솔로 쇼다운", "RANK");

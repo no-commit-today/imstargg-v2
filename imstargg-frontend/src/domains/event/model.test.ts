@@ -11,6 +11,7 @@ const dtoMode = (overrides: Partial<BattleEventModeResponse> = {}): BattleEventM
   name: { ko: "젬 그랩", en: "Gem Grab" },
   iconImageUrl: "https://cdn/gem.png",
   resultType: "RESULT",
+  colorKey: "gem-grab",
   ...overrides,
 });
 
@@ -31,7 +32,13 @@ describe("toBattleEventMode", () => {
       name: "젬 그랩",
       iconImageUrl: "https://cdn/gem.png",
       resultType: "RESULT",
+      colorKey: "gem-grab",
     });
+  });
+
+  it("색을 정하지 않은 모드(colorKey null) · 모르는 키는 colorKey 를 null 로 매핑한다", () => {
+    expect(toBattleEventMode(dtoMode({ colorKey: null })).colorKey).toBeNull();
+    expect(toBattleEventMode(dtoMode({ colorKey: "basketball" })).colorKey).toBeNull();
   });
 
   it("통계를 모으지 않는 모드(resultType null)는 resultType 을 null 로 매핑한다", () => {

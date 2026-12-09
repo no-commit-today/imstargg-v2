@@ -4,7 +4,7 @@ import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
-import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
+import type { EventModeKey } from "@/domains/event/modeKey";
 import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
 import type { StatsTier } from "@/domains/statistics/tier";
@@ -121,7 +121,7 @@ export function eventSearchRow(e: BattleEvent): EventSearchRowView {
     href: routes.event(e.id),
     modeName: e.mode?.name ?? null,
     modeIconUrl: e.mode?.iconImageUrl ?? null,
-    modeKey: eventModeKey(e.mode?.id),
+    modeKey: e.mode?.colorKey ?? null,
   };
 }
 

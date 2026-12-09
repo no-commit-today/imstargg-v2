@@ -83,7 +83,7 @@ describe("통합 검색 결과 줄 미리 받기", () => {
       events: {
         status: "ok",
         hasMore: false,
-        items: [{ id: 15000001, mode: { id: 2, name: "하이스트", iconImageUrl: null, resultType: "RESULT" }, mapName: "콜트 금고", mapImageUrl: null }],
+        items: [{ id: 15000001, mode: { id: 2, name: "하이스트", iconImageUrl: null, resultType: "RESULT", colorKey: "heist" }, mapName: "콜트 금고", mapImageUrl: null }],
       },
     };
     const prefetch = renderProd(<SearchScreen view={view} />, "/control-name");

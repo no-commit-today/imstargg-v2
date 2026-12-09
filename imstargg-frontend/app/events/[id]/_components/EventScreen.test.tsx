@@ -12,6 +12,7 @@ import { hydrateAt } from "../../../../tests/setup/hydrateAt";
 import { fakeRouter, renderWithRouter, RouterProvider } from "../../../../tests/setup/nextRouter";
 import type { EventPageData } from "../_lib/loadEventPage";
 import { EventScreen } from "./EventScreen";
+import type { EventModeKey } from "@/domains/event/modeKey";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -58,7 +59,8 @@ const PATCHES: StatsPatch[] = [
   { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T14:59:59Z" },
 ];
 
-const mode = (id: number, name: string, resultType: "RESULT" | "RANK" | null) => ({ id, name, iconImageUrl: `https://cdn.test/mode/${id}.webp`, resultType });
+const COLOR: Partial<Record<number, EventModeKey>> = { 5: "brawl-ball", 6: "showdown", 31: "clean-out" };
+const mode = (id: number, name: string, resultType: "RESULT" | "RANK" | null) => ({ id, name, iconImageUrl: `https://cdn.test/mode/${id}.webp`, resultType, colorKey: COLOR[id] ?? null });
 const BALL_EVENT: BattleEvent = { id: 15001330, mode: mode(5, "브롤볼", "RESULT"), mapName: "인기 급증", mapImageUrl: "https://cdn.test/map/15001330.webp" };
 const SOLO_EVENT: BattleEvent = { id: 15000959, mode: mode(6, "솔로 쇼다운", "RANK"), mapName: "플라잉 판타지", mapImageUrl: null };
 const WIPEOUT_EVENT: BattleEvent = { id: 15000920, mode: mode(31, "5대5 클린 아웃", null), mapName: "대형 전투 분지", mapImageUrl: null };

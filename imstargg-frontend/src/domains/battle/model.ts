@@ -9,6 +9,7 @@ import type {
 import type { BattleEventResponse } from "@/domains/event/dto";
 import type { RankedRank } from "@/domains/enums/rankedRank";
 import { toBrawler, type Brawler } from "@/domains/brawler/model";
+import { toEventModeKey, type EventModeKey } from "@/domains/event/modeKey";
 import { pickName } from "@/lib/i18n";
 
 export interface BattlePlayerBrawler {
@@ -27,8 +28,10 @@ export interface BattlePlayer {
 
 export interface BattleEvent {
   id: number;
-  /** 게임 모드 번호(모드 색 키 `eventModeKey` · 모드별 묶음). 모드가 없는 이벤트는 null. */
+  /** 게임 모드 번호(모드별 묶음). 모드가 없는 이벤트는 null. */
   modeId: number | null;
+  /** 모드 색 키. 색을 정하지 않은 모드 · 모드가 없는 이벤트는 null. */
+  modeColorKey: EventModeKey | null;
   modeName: string | null;
   modeIconUrl: string | null;
   mapName: string;
@@ -78,6 +81,7 @@ function toBattleEvent(dto: BattleEventResponse): BattleEvent {
   return {
     id: dto.id,
     modeId: dto.mode ? dto.mode.id : null,
+    modeColorKey: dto.mode ? toEventModeKey(dto.mode.colorKey) : null,
     modeName: dto.mode ? pickName(dto.mode.name) : null,
     modeIconUrl: dto.mode ? dto.mode.iconImageUrl : null,
     mapName: pickName(dto.mapName, dto.brawlStarsMapName),

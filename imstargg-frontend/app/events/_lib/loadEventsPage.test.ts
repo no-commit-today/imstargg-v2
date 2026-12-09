@@ -3,11 +3,12 @@ import { http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
 import { loadEventsPage } from "./loadEventsPage";
 
-const mode = (id: number, ko: string, resultType: "RESULT" | "RANK" | null) => ({
+const mode = (id: number, ko: string, resultType: "RESULT" | "RANK" | null, colorKey: string | null = null) => ({
   id,
   name: { ko, en: ko },
   iconImageUrl: `https://cdn.test/mode/${id}.webp`,
   resultType,
+  colorKey,
 });
 const event = (id: number, map: string, m: ReturnType<typeof mode> | null) => ({
   id,
@@ -16,7 +17,7 @@ const event = (id: number, map: string, m: ReturnType<typeof mode> | null) => ({
   brawlStarsMapName: null,
   mapImageUrl: `https://cdn.test/map/${id}.webp`,
 });
-const BALL = mode(5, "브롤볼", "RESULT");
+const BALL = mode(5, "브롤볼", "RESULT", "brawl-ball");
 const HEIST = mode(2, "하이스트", "RESULT");
 const ROTATION = {
   content: [
@@ -48,7 +49,7 @@ describe("loadEventsPage", () => {
       {
         event: {
           id: 15001330,
-          mode: { id: 5, name: "브롤볼", iconImageUrl: "https://cdn.test/mode/5.webp", resultType: "RESULT" },
+          mode: { id: 5, name: "브롤볼", iconImageUrl: "https://cdn.test/mode/5.webp", resultType: "RESULT", colorKey: "brawl-ball" },
           mapName: "인기 급증",
           mapImageUrl: "https://cdn.test/map/15001330.webp",
         },

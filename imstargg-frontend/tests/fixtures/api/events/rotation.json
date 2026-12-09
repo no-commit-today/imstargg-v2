@@ -10,7 +10,8 @@
       "ko": "브롤볼"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
     },
     "mapName": {
      "en": "In Demand",
@@ -32,7 +33,8 @@
       "ko": "솔로 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -54,7 +56,8 @@
       "ko": "젬그랩"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
     },
     "mapName": {
      "en": "Hard Rock Mine",
@@ -76,7 +79,8 @@
       "ko": "핫존"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
     },
     "mapName": {
      "en": "Sunken harbor",
@@ -98,7 +102,8 @@
       "ko": "듀오 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/9.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -120,7 +125,8 @@
       "ko": "녹아웃"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "knockout"
     },
     "mapName": {
      "en": "Out in the Open",
@@ -142,7 +148,8 @@
       "ko": "바운티"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "bounty"
     },
     "mapName": {
      "en": "Layer Cake",
@@ -164,7 +171,8 @@
       "ko": "브롤 하키"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/45.png",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "brawl-hockey"
     },
     "mapName": {
      "en": "Cabin Fever",
@@ -186,7 +194,8 @@
       "ko": "트리오 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/38.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -208,7 +217,8 @@
       "ko": "브롤 아레나"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/48.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": null
     },
     "mapName": {
      "en": "Knockout Grounds",
@@ -230,7 +240,8 @@
       "ko": "5대5 클린 아웃"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/31.webp",
-     "resultType": null
+     "resultType": null,
+     "colorKey": "clean-out"
     },
     "mapName": {
      "en": "Big Battle Basin",
@@ -252,7 +263,8 @@
       "ko": "바스켓 브롤"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/22.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": null
     },
     "mapName": {
      "en": "Turnover",
@@ -274,7 +286,8 @@
       "ko": "5대5 녹아웃"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/35.webp",
-     "resultType": null
+     "resultType": null,
+     "colorKey": "knockout"
     },
     "mapName": {
      "en": "Journey of a Thousand Steps",
