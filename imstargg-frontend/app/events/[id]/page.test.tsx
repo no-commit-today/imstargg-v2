@@ -26,6 +26,7 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/events/15001330");
   server.use(
     http.get("*/v1/events/rotation", () => HttpResponse.json({ content: [] })),
+    http.get("*/v1/events/ranked", () => HttpResponse.json({ content: [] })),
     http.get("*/v1/events/:id", ({ params: p }) =>
       p.id === "15001330" ? HttpResponse.json(BALL) : new HttpResponse(null, { status: 404 }),
     ),

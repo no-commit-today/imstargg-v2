@@ -1,14 +1,23 @@
 import Link from "next/link";
-import { EventCard } from "@/ds/components";
+import { EventCard, GameImage } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import type { EventCardView } from "../../_lib/eventCards";
 
+export type EventHeroProps = {
+  card: EventCardView;
+  /** 지금 로테이션에 있어 트로피 구간 통계가 쌓이는지. 카드의 남은 시간 칩과 같은 신호다. */
+  live: boolean;
+  /** 이번 시즌 경쟁전 맵이라 경쟁전 구간 통계가 쌓이는지. */
+  ranked: boolean;
+};
+
 /**
- * 경로(1024 이상)와 머리(보드 MapDesktop · MapMobile, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 31장): 목록의 EventCard 를 그대로 쓰고 오른쪽은 여백이다.
+ * 경로(1024 이상)와 머리(보드 MapDesktop · MapMobile, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 31 · 68장): 목록의 EventCard 를 그대로 쓰고,
+ * 오른쪽에 이 맵의 통계가 지금 쌓이는지를 상태 칩으로 보인다(README EventCard '이벤트 상세 머리'). 칩이 없으면 오른쪽은 빈다.
  * 머리 카드는 지금 쪽이라 링크가 아니다(href 없는 EventCard: div, 누르는 바탕 없음).
  * 폭은 목록 격자 한 칸과 같고 152px 까지(README EventCard). 쪽 제목 h1 은 화면 밖 이름이다(경로 · 상단 바에 맵 이름이 보인다).
  */
-export function EventHero({ card }: { card: EventCardView }) {
+export function EventHero({ card, live, ranked }: EventHeroProps) {
   return (
     <div className="contents lg:flex lg:flex-col lg:gap-16">
       <nav aria-label="경로" className="max-lg:hidden">
@@ -44,6 +53,26 @@ export function EventHero({ card }: { card: EventCardView }) {
             priority
           />
         </div>
+        {live || ranked ? (
+          <ul className="col-[2/-1] m-0 flex list-none flex-col items-start gap-8 self-start p-0">
+            {live ? (
+              <li>
+                <span className="isg-tag">
+                  <GameImage className="isg-tag__img" src="/assets/icon_trophy.webp" alt="" loading="eager" />
+                  현재 진행 중
+                </span>
+              </li>
+            ) : null}
+            {ranked ? (
+              <li>
+                <span className="isg-tag">
+                  <GameImage className="isg-tag__img" src="/assets/icon_ranked_front.png" alt="" loading="eager" />
+                  경쟁전 맵
+                </span>
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
       </section>
     </div>
   );

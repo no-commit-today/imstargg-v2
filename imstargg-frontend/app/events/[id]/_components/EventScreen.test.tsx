@@ -71,6 +71,7 @@ function resultData(over: Partial<EventPageData> = {}, stats?: Partial<{ event: 
     event: BALL_EVENT,
     endTime: new Date(now + 8 * HOUR + 48 * MIN + 30_000).toISOString(),
     renderedAt: now,
+    ranked: false,
     stats: {
       type: "result",
       patches: stats?.patches ?? PATCHES,
@@ -92,6 +93,7 @@ function rankData(): EventPageData {
     event: SOLO_EVENT,
     endTime: null,
     renderedAt: Date.now(),
+    ranked: false,
     stats: { type: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
   };
 }
@@ -520,7 +522,7 @@ describe("EventScreen — 통계 미지원 모드", () => {
   it("머리 · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 · 메타 줄 없음, 통계 요청 0", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(
-      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ type: "unsupported" }} />,
+      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} ranked={false} stats={{ type: "unsupported" }} />,
       { pathname: "/events/15000920" },
     );
     expect(container.querySelector(".isg-event")).toHaveAttribute("data-mode", "clean-out");
@@ -531,5 +533,58 @@ describe("EventScreen — 통계 미지원 모드", () => {
     expect(screen.queryByRole("table")).toBeNull();
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("EventScreen — 상태 칩", () => {
+  const chipList = (c: HTMLElement) => c.querySelector('section[aria-labelledby="map-title"] ul');
+  const chips = (c: HTMLElement) => Array.from(chipList(c)?.querySelectorAll("li") ?? []).map((li) => li.textContent);
+  const srcs = (c: HTMLElement) => Array.from(chipList(c)?.querySelectorAll("img.isg-tag__img") ?? []).map((i) => i.getAttribute("src"));
+  const at = { pathname: "/events/15001330" };
+
+  it("로테이션 · 경쟁전 맵이면 칩 둘: '현재 진행 중'(트로피) → '경쟁전 맵'(경쟁전 상징)", () => {
+    const { container } = renderWithRouter(<EventScreen {...resultData({ ranked: true })} />, at);
+    expect(chips(container)).toEqual(["현재 진행 중", "경쟁전 맵"]);
+    expect(srcs(container)).toEqual(["/assets/icon_trophy.webp", "/assets/icon_ranked_front.png"]);
+    expect(chipList(container)?.querySelectorAll("span.isg-tag")).toHaveLength(2);
+  });
+
+  it("로테이션만이면 '현재 진행 중' 하나", () => {
+    const { container } = renderWithRouter(<EventScreen {...resultData()} />, at);
+    expect(chips(container)).toEqual(["현재 진행 중"]);
+  });
+
+  it("경쟁전 맵만이면 '경쟁전 맵' 하나", () => {
+    const { container } = renderWithRouter(<EventScreen {...resultData({ endTime: null, ranked: true })} />, at);
+    expect(chips(container)).toEqual(["경쟁전 맵"]);
+  });
+
+  it("둘 다 아니면 칩 묶음이 없다", () => {
+    const { container } = renderWithRouter(<EventScreen {...resultData({ endTime: null })} />, at);
+    expect(chipList(container)).toBeNull();
+  });
+
+  it("그린 뒤 로테이션이 끝났으면 남은 시간 칩과 '현재 진행 중'이 함께 없다", () => {
+    const renderedAt = Date.now() - 2 * HOUR;
+    const endTime = new Date(renderedAt + HOUR).toISOString();
+    const { container } = renderWithRouter(<EventScreen {...resultData({ renderedAt, endTime, ranked: true })} />, at);
+    expect(container.querySelector(".isg-event__left")).toBeNull();
+    expect(chips(container)).toEqual(["경쟁전 맵"]);
+  });
+
+  it("통계를 모으지 않는 모드는 로테이션 · 경쟁전이어도 칩이 없다", () => {
+    const now = Date.now();
+    const { container } = renderWithRouter(
+      <EventScreen
+        event={WIPEOUT_EVENT}
+        endTime={new Date(now + 8 * HOUR + 30 * MIN).toISOString()}
+        renderedAt={now}
+        ranked
+        stats={{ type: "unsupported" }}
+      />,
+      { pathname: "/events/15000920" },
+    );
+    expect(container.querySelector(".isg-event__left")).toHaveTextContent("8시간 남음");
+    expect(chipList(container)).toBeNull();
   });
 });

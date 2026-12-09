@@ -35,6 +35,8 @@ export interface EventPageData {
    * 통계 쿼리의 `initialDataUpdatedAt` 으로 넘겨 오래된 값은 마운트에 다시 받는다.
    */
   renderedAt: number;
+  /** 이번 시즌 경쟁전 맵(`/v1/events/ranked`)인지. 목록을 받지 못하면 false(경쟁전 칩만 빠진다). */
+  ranked: boolean;
   stats: EventStats;
 }
 
@@ -61,7 +63,8 @@ function loadStats(eventId: number, resultType: BattleEventModeResultType | null
 
 /**
  * `/events/[id]` 첫 데이터. 숫자가 아닌 id · 없는 이벤트(404)는 null(→ notFound).
- * 이벤트를 먼저 받아 404 와 통계 유형을 가른 뒤, 로테이션(남은 시간)과 그 유형의 통계를 함께 부른다.
+ * 이벤트를 먼저 받아 404 와 통계 유형을 가른 뒤, 로테이션(남은 시간) · 경쟁전 맵(상태 칩)과 그 유형의 통계를 함께 부른다.
+ * 경쟁전 맵 목록은 실패해도 쪽을 그린다(`rankedOrEmpty`, 목록 화면과 같은 HOUR 캐시).
  * 통계를 모으지 않는 모드는 통계를 하나도 부르지 않는다(패치도). 실패를 삼키지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  */
 export async function loadEventPage(id: string): Promise<EventPageData | null> {
@@ -73,14 +76,16 @@ export async function loadEventPage(id: string): Promise<EventPageData | null> {
     if (isNotFound(e)) return null;
     throw e;
   }
-  const [rotation, stats] = await Promise.all([
+  const [rotation, ranked, stats] = await Promise.all([
     eventApi.rotation(SHORT),
+    eventApi.rankedOrEmpty({ next: { revalidate: CACHE_SECONDS.HOUR } }),
     loadStats(event.id, event.mode?.resultType ?? null),
   ]);
   return {
     event,
     endTime: rotation.content.find((r) => r.event.id === event.id)?.endTime ?? null,
     renderedAt: Date.now(),
+    ranked: ranked.content.some((e) => e.id === event.id),
     stats,
   };
 }
