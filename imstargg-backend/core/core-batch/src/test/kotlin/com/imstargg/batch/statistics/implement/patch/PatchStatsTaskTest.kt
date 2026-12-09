@@ -192,7 +192,7 @@ class PatchStatsTaskTest(
             support.saveResultBattleWithoutRows(
                 threeVsThree(
                     collectorTeam = List(3) { 1500 },
-                    opponents = List(3) { 2100 },
+                    enemies = List(3) { 2100 },
                     battleKey = "k${++battleKeySeq}",
                     battleAt = noonOf(LocalDate.of(2026, 11, 14)),
                 ),
@@ -861,7 +861,7 @@ class PatchStatsTaskTest(
         val battle =
             threeVsThree(
                 collectorTeam = collectorTeam,
-                opponents = List(3) { 2100 },
+                enemies = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",
                 battleAt = battleAt,

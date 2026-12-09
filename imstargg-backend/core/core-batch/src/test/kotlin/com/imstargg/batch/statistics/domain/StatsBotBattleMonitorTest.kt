@@ -9,7 +9,7 @@ class StatsBotBattleMonitorTest {
     private fun bot(
         result: String = "victory",
         names: List<String> = listOf("Brawler", "Brawler", "Kim"),
-    ) = threeVsThree(listOf(1000, 1100, 1200), listOf(1050, 1080, 1090), result = result, opponentNames = names)
+    ) = threeVsThree(listOf(1000, 1100, 1200), listOf(1050, 1080, 1090), result = result, enemyNames = names)
 
     private fun real(result: String = "victory") = threeVsThree(listOf(1000, 1100, 1200), listOf(1150, 1180, 1190), result = result)
 

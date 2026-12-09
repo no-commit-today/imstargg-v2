@@ -6,9 +6,9 @@ import com.imstargg.core.enums.EnumCodeType
 
 /**
  * 3대3 봇 전투 규칙이 맞게 돌고 있는지 지켜보는 누적기. 집계하면서 같은 전투로 지표를 센다.
- * 대상은 [StatsBotBattlePolicy.appliesTo] 를 만족하는 전투뿐이고, 적용 범위 밖 전투는 어느 지표에도 세지 않는다.
+ * 대상은 [StatsBotBattlePolicy.resultTeams] 가 파싱한 전투뿐이고, 적용 범위 밖(`null`) 전투는 어느 지표에도 세지 않는다.
  *
- * 지표의 뜻(스펙 §3.3):
+ * 지표의 뜻(`docs/superpowers/specs/2026-11-06-stats-bot-battle-exclusion-design.md` 3.3):
  * - 걸린 전투 승률이 문턱 미만이면 규칙이 실제 전투를 지우고 있다.
  * - 남은 전투 승률이 문턱 초과면 규칙이 봇을 놓치고 있다.
  * - 2000 이상 구간 승률이 문턱 초과면 2000 위에 봇이 생겼다.
@@ -23,7 +23,7 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
     var targetCount: Long = 0
         private set
 
-    /** [targetCount] 중 [StatsBotBattlePolicy.isBotBattle] 인 전투 수. */
+    /** [targetCount] 중 [StatsBotBattlePolicy.ResultTeams.isBotBattle] 인 전투 수. */
     var flaggedCount: Long = 0
         private set
 
@@ -36,20 +36,18 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
     private var ownRangeCount = 0L
     private var ownRangeFlagged = 0L
     private var defaultNameSlots = 0L
-    private var flaggedOpponentSlots = 0L
+    private var flaggedEnemySlots = 0L
 
     override fun record(battle: StatsResultBattle) {
-        if (!StatsBotBattlePolicy.appliesTo(battle)) return
+        val teams = StatsBotBattlePolicy.resultTeams(battle) ?: return
         targetCount++
 
         val result = EnumCodeType.findByCode<BattleResult>(battle.result)
         val decided = result == BattleResult.VICTORY || result == BattleResult.DEFEAT
         val win = result == BattleResult.VICTORY
-        val flagged = StatsBotBattlePolicy.isBotBattle(battle)
+        val flagged = teams.isBotBattle()
         val ownTrophies =
-            battle
-                .playerTeams()
-                .flatten()
+            teams.collector
                 .firstOrNull { it.brawlStarsTag == battle.playerBrawlStarsTag }
                 ?.brawler
                 ?.trophies
@@ -64,9 +62,8 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
                 flaggedDecided++
                 if (win) flaggedWins++
             }
-            val opponents = battle.enemyTeams().flatten()
-            flaggedOpponentSlots += opponents.size
-            defaultNameSlots += opponents.count { it.name == StatsBotBattlePolicy.DEFAULT_PLAYER_NAME }
+            flaggedEnemySlots += teams.enemies.size
+            defaultNameSlots += teams.enemies.count { it.name == StatsBotBattlePolicy.DEFAULT_PLAYER_NAME }
         }
         if (ownInRange) {
             ownRangeCount++
@@ -77,10 +74,7 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
                 if (win) remainingWins++
             }
         }
-        if (decided &&
-            StatsBotBattlePolicy.opponentsInTeamAverageWindow(battle) &&
-            !StatsBotBattlePolicy.opponentsBelowBotLimit(battle)
-        ) {
+        if (decided && teams.enemiesInTeamAverageWindow() && !teams.enemiesBelowBotLimit()) {
             aboveLimitDecided++
             if (win) aboveLimitWins++
         }
@@ -111,7 +105,7 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
                 minSample = ABOVE_LIMIT_WIN_RATE_MIN_SAMPLE,
             ),
             StatsBotMonitorMetric(name = FLAGGED_SHARE, count = ownRangeFlagged, total = ownRangeCount),
-            StatsBotMonitorMetric(name = DEFAULT_NAME_RATE, count = defaultNameSlots, total = flaggedOpponentSlots),
+            StatsBotMonitorMetric(name = DEFAULT_NAME_RATE, count = defaultNameSlots, total = flaggedEnemySlots),
         )
 
     /** 요약 로그용 한 줄. 본인 1000~1999 전투 수와 그중 걸린 수는 걸리는 비중 지표의 표본과 분자다. */
@@ -127,7 +121,7 @@ class StatsBotBattleMonitor : StatsBotMonitor<StatsResultBattle> {
         private const val FLAGGED_SHARE = "걸리는 비중"
         private const val DEFAULT_NAME_RATE = "기본 이름 비율"
 
-        /** 걸린 전투 승률 경고 문턱(미만). 기준선은 스펙 §3.3 의 92.7 ~ 95.0% 다. 이보다 낮으면 규칙이 실제 전투를 지우고 있다. */
+        /** 걸린 전투 승률 경고 문턱(미만). 기준선은 위 설계 문서 3.3 의 92.7 ~ 95.0% 다. 이보다 낮으면 규칙이 실제 전투를 지우고 있다. */
         private const val FLAGGED_WIN_RATE_WARN_BELOW = 0.90
 
         /** 걸린 전투 승률을 판정하는 최소 결정전 수. */
