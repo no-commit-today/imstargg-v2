@@ -11,8 +11,8 @@ import { RecentPlayerUpdate } from "./RecentPlayerUpdate";
  */
 export async function PlayerPage({ tag, children }: { tag: string; children: ReactNode }) {
   const shell = await loadPlayerShell(tag);
-  if (shell.kind === "missing") {
-    return <EntityNotFound kind="player" tag={shell.tag} initial={shell.renewal} footer={<TagGuideDialog />} />;
+  if (shell.type === "missing") {
+    return <EntityNotFound type="player" tag={shell.tag} initial={shell.renewal} footer={<TagGuideDialog />} />;
   }
   return (
     <>

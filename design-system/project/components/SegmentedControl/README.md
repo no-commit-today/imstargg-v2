@@ -6,6 +6,7 @@
 
 - `<div class="isg-seg" role="radiogroup" aria-label="…">` 안에 `<button class="isg-seg__opt" role="radio" aria-checked="true|false">`.
 - 각 칸의 글자는 짧은 명사 하나다.
+- 1024 미만에서 줄 폭을 채우고 칸을 똑같이 나누려면 `isg-seg--fill` 을 더한다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트).
 
 ## 언제 쓰나
 

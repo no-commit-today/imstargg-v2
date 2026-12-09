@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Brawler } from "@/domains/brawler/model";
-import { toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { toBrawlerResultStats } from "@/domains/statistics/model";
 import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json";
-import { heroMeta, heroMetrics, rarityOf, withPartner, withSubject } from "./heroView";
+import { heroMeta, heroMetrics, withPartner, withSubject } from "./heroView";
 
-const stats = toBrawlerResultStatistics(resultAll as Parameters<typeof toBrawlerResultStatistics>[0]);
+const stats = toBrawlerResultStats(resultAll as Parameters<typeof toBrawlerResultStats>[0]);
 
 describe("heroMetrics", () => {
   it("이 브롤러 줄의 티어 · 점수 · 승률 · 픽률 · 스타플레이어 · 이 브롤러 전투 수(전체 전투 수가 아니다)", () => {
@@ -25,15 +25,15 @@ describe("heroMetrics", () => {
 
   it("점수의 소수는 그대로 쓴다", () => {
     const colt = resultAll.items.find((i) => i.brawler?.id === 16000001);
-    const one = toBrawlerResultStatistics({
+    const one = toBrawlerResultStats({
       totalBattleCount: 10,
       items: [{ ...colt, tierScore: 92.4, tier: "S" }],
-    } as Parameters<typeof toBrawlerResultStatistics>[0]);
+    } as Parameters<typeof toBrawlerResultStats>[0]);
     expect(heroMetrics(one, 16000001)?.tierScore).toBe("92.4");
   });
 });
 
-describe("heroMeta · rarityOf", () => {
+describe("heroMeta", () => {
   const colt: Brawler = {
     id: 16000001,
     name: "콜트",
@@ -44,11 +44,6 @@ describe("heroMeta · rarityOf", () => {
   };
   it("'역할 · 희귀도'", () => {
     expect(heroMeta(colt)).toBe("대미지 딜러 · 희귀");
-  });
-  it("희귀도 → data-rarity", () => {
-    expect(rarityOf("RARE")).toBe("rare");
-    expect(rarityOf("STARTING_BRAWLER")).toBe("starting");
-    expect(rarityOf("ULTRA_LEGENDARY")).toBe("ultra");
   });
 });
 

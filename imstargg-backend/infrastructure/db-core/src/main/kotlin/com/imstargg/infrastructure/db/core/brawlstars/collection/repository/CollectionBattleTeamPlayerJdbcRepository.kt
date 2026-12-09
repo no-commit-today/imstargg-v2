@@ -1,9 +1,9 @@
 package com.imstargg.infrastructure.db.core.brawlstars.collection.repository
 
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerModeStatEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -22,9 +22,10 @@ class CollectionBattleTeamPlayerJdbcRepository(
         rows: List<CollectionBattleTeamPlayerRow>,
     ) {
         if (rows.isEmpty()) return
+        val columns = listOf("battle_date", table.battleIdColumn) + COLUMNS
         val sql =
-            "insert into ${table.tableName} (battle_date, ${table.battleIdColumn}, $COLUMNS) " +
-                "values ($PLACEHOLDERS)"
+            "insert into ${table.tableName} (${columns.joinToString(", ")}) " +
+                "values (${columns.joinToString(", ") { "?" }})"
         jdbcTemplate.batchUpdate(sql, rows, rows.size) { ps, row ->
             var i = 1
             ps.setDate(i++, Date.valueOf(row.battleDate))
@@ -60,7 +61,7 @@ class CollectionBattleTeamPlayerJdbcRepository(
         if (battleDates.isEmpty()) return emptyList()
         val datePlaceholders = battleDates.joinToString(", ") { "?" }
         val sql =
-            "select battle_date, ${table.battleIdColumn}, $COLUMNS from ${table.tableName} " +
+            "select battle_date, ${table.battleIdColumn}, ${COLUMNS.joinToString(", ")} from ${table.tableName} " +
                 "where battle_date in ($datePlaceholders) " +
                 "and ${table.battleIdColumn} between ? and ? " +
                 "order by battle_date, ${table.battleIdColumn}, team_idx, player_idx"
@@ -94,7 +95,7 @@ class CollectionBattleTeamPlayerJdbcRepository(
     private fun statsOf(
         rs: ResultSet,
         location: () -> String,
-    ): CollectionBattleTeamPlayerEntityStats? {
+    ): CollectionBattleTeamPlayerStatsEmbeddable? {
         val kills = rs.getIntOrNull("stats_kills")
         val deaths = rs.getIntOrNull("stats_deaths")
         val damageDealt = rs.getIntOrNull("stats_damage_dealt")
@@ -108,7 +109,7 @@ class CollectionBattleTeamPlayerJdbcRepository(
         if (kills == null || deaths == null || damageDealt == null || healing == null || damageTaken == null) {
             error("stats 컬럼이 일부만 null 입니다. ${location()}")
         }
-        return CollectionBattleTeamPlayerEntityStats(
+        return CollectionBattleTeamPlayerStatsEmbeddable(
             kills = kills,
             deaths = deaths,
             damageDealt = damageDealt,
@@ -121,23 +122,23 @@ class CollectionBattleTeamPlayerJdbcRepository(
     private fun modeStatOf(
         rs: ResultSet,
         location: () -> String,
-    ): CollectionBattleTeamPlayerEntityModeStat? {
+    ): CollectionBattleTeamPlayerModeStatEmbeddable? {
         val type = rs.getString("stats_mode_stat_type")
         val value = rs.getIntOrNull("stats_mode_stat_value")
         if (type == null && value == null) return null
         if (type == null || value == null) error("stats.modeStat 컬럼이 일부만 null 입니다. ${location()}")
-        return CollectionBattleTeamPlayerEntityModeStat(type = type, value = value)
+        return CollectionBattleTeamPlayerModeStatEmbeddable(type = type, value = value)
     }
 
     private fun bannedBrawlerOf(
         rs: ResultSet,
         location: () -> String,
-    ): CollectionBattleTeamPlayerEntityBannedBrawler? {
+    ): CollectionBattleTeamPlayerBannedBrawlerEmbeddable? {
         val brawlStarsId = rs.getLongOrNull("banned_brawler_brawlstars_id")
         val name = rs.getString("banned_brawler_name")
         if (brawlStarsId == null && name == null) return null
         if (brawlStarsId == null || name == null) error("bannedBrawler 컬럼이 일부만 null 입니다. ${location()}")
-        return CollectionBattleTeamPlayerEntityBannedBrawler(brawlStarsId = brawlStarsId, name = name)
+        return CollectionBattleTeamPlayerBannedBrawlerEmbeddable(brawlStarsId = brawlStarsId, name = name)
     }
 
     private fun ResultSet.getIntOrNull(column: String): Int? = getInt(column).takeUnless { wasNull() }
@@ -160,11 +161,26 @@ class CollectionBattleTeamPlayerJdbcRepository(
     ) = if (value == null) setNull(index, Types.VARCHAR) else setString(index, value)
 
     private companion object {
-        const val COLUMNS =
-            "team_idx, player_idx, brawlstars_tag, name, brawler_brawlstars_id, brawler_name, " +
-                "brawler_power, brawler_trophies, brawler_trophy_change, stats_kills, stats_deaths, " +
-                "stats_damage_dealt, stats_healing, stats_damage_taken, stats_mode_stat_type, " +
-                "stats_mode_stat_value, banned_brawler_brawlstars_id, banned_brawler_name"
-        const val PLACEHOLDERS = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?"
+        val COLUMNS =
+            listOf(
+                "team_idx",
+                "player_idx",
+                "brawlstars_tag",
+                "name",
+                "brawler_brawlstars_id",
+                "brawler_name",
+                "brawler_power",
+                "brawler_trophies",
+                "brawler_trophy_change",
+                "stats_kills",
+                "stats_deaths",
+                "stats_damage_dealt",
+                "stats_healing",
+                "stats_damage_taken",
+                "stats_mode_stat_type",
+                "stats_mode_stat_value",
+                "banned_brawler_brawlstars_id",
+                "banned_brawler_name",
+            )
     }
 }

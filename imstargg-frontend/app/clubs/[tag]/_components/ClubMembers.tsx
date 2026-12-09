@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   BrawlerAvatar,
+  Card,
   Button,
   DataTable,
   NameCell,
@@ -14,6 +15,7 @@ import {
   type TableSort,
 } from "@/ds/components";
 import type { ClubMember } from "@/domains/club/model";
+import { useRevealFocus } from "@/web/useRevealFocus";
 import { useRowMove } from "@/web/useRowMove";
 import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";
 
@@ -25,7 +27,6 @@ import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, t
  * 첫 15명 뒤는 [더 보기] 로 편다. 행 링크는 플레이어 상세(요청 때 그린다)라 미리 받지 않는다. 멤버가 없으면 표 자리는 상태 카드다.
  */
 export function ClubMembers({ members, className }: { members: readonly ClubMember[]; className?: string }) {
-  const titleId = useId();
   const [sort, setSort] = useState<TableSort<MemberSortKey>>(DEFAULT_MEMBER_SORT);
   const [expanded, setExpanded] = useState(false);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
@@ -39,25 +40,27 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
   const shown = expanded ? rows : rows.slice(0, MEMBERS_FIRST_PAGE);
 
   // [더 보기] 는 누르면 사라진다: 포커스를 새로 보인 첫 행(16번째)으로 옮긴다.
-  useEffect(() => {
-    if (expanded) bodyRef.current?.querySelectorAll<HTMLElement>(".isg-table__link")[MEMBERS_FIRST_PAGE]?.focus();
-  }, [expanded]);
+  const { linkRef, revealFrom } = useRevealFocus();
+  const expand = () => {
+    revealFrom(MEMBERS_FIRST_PAGE);
+    setExpanded(true);
+  };
 
   return (
-    <section
-      className={clsx("isg-card flex flex-col gap-8 max-lg:rounded-none max-lg:bg-transparent lg:gap-0", className)}
-      aria-labelledby={titleId}
-    >
-      <header className="isg-card__head max-lg:min-h-0 max-lg:p-0">
-        <h2 id={titleId} className="isg-card__title flex items-baseline gap-8">
+    <Card
+      flush
+      headingLevel={2}
+      className={clsx("isg-card--desktop flex flex-col gap-8 lg:gap-0", className)}
+      title={
+        <span className="flex items-baseline gap-8">
           멤버
           <span className="text-(length:--fs-small) leading-(--lh-small) font-normal text-ink-2">{`${members.length}명`}</span>
-        </h2>
-      </header>
+        </span>
+      }
+    >
       <div className="isg-card lg:contents">
         {members.length === 0 ? (
-          // DS StateView 표에 클럽 멤버 줄이 없어 기록 없음(inbox · empty)에 문구만 덮는다.
-          <StateView kind="battles-empty" title="클럽 멤버가 없어요" />
+          <StateView type="empty" message="클럽 멤버가 없어요" />
         ) : (
           <>
             <DataTable aria-label="클럽 멤버 목록">
@@ -82,10 +85,11 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
                     <TableRow key={v.key} data-row-key={v.key}>
                       <td className="isg-table__rank isg-col-rank isg-col-desktop">{i + 1}</td>
                       <NameCell
+                        linkRef={linkRef(i)}
                         href={v.href}
                         name={v.name}
                         prefetch={false}
-                        avatar={<BrawlerAvatar kind="player" name={v.name} imageUrl={v.iconUrl} decorative />}
+                        avatar={<BrawlerAvatar type="player" name={v.name} imageUrl={v.iconUrl} decorative />}
                         sub={v.tag}
                       />
                       <td className="text-ink-2">{v.role ?? <TableNoValue />}</td>
@@ -97,7 +101,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
             </DataTable>
             {!expanded && rows.length > MEMBERS_FIRST_PAGE ? (
               <div className="flex justify-center px-16 pt-4 pb-12">
-                <Button variant="secondary" onClick={() => setExpanded(true)}>
+                <Button variant="secondary" onClick={expand}>
                   더 보기
                 </Button>
               </div>
@@ -105,6 +109,6 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
           </>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

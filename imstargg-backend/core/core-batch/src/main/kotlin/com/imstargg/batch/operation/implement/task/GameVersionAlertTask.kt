@@ -2,8 +2,8 @@ package com.imstargg.batch.operation.implement.task
 
 import com.imstargg.batch.operation.domain.GameVersionAlertWindow
 import com.imstargg.batch.operation.domain.GameVersionDetector
-import com.imstargg.batch.operation.implement.AlertJobNames
 import com.imstargg.batch.operation.implement.GameVersionAlertMessage
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.github.GitHubClient
 import com.imstargg.batch.operation.implement.github.GitHubCommit
 import com.imstargg.batch.support.alert.AlertManager
@@ -87,7 +87,7 @@ class GameVersionAlertTask(
     }
 
     companion object {
-        private const val JOB_NAME = AlertJobNames.GAME_VERSION
+        private const val JOB_NAME = OperationJobNames.GAME_VERSION_ALERT_JOB
         private const val REPOSITORY = "tailsjs/brawl-stars-assets"
         private const val BRANCH = "master"
 

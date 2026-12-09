@@ -5,7 +5,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * 층·도메인 경계 검사 (설계 4절). TypeScript Compiler API 로 import · `export … from` ·
+ * 층·도메인 경계 검사 (설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 4절). TypeScript Compiler API 로 import · `export … from` ·
  * 동적 `import()` 를 실제 파일로 풀어(상대 경로 우회도 잡는다) 규칙을 검사한다.
  *
  * `src` · `app` 전체를 본다. `src` 아래 설계 3절의 층이 아닌 폴더의 파일은 그 자체로 위반이다.

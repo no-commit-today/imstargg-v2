@@ -20,12 +20,19 @@
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s;
+  transition: color var(--dur-state);
 }
 @media (hover: hover) { .isg-tabs__tab:hover { color: var(--ink); } }
 .isg-tabs__tab:active { color: var(--ink); }
 /* 지금 쪽(page)과 쪽 안 목차의 지금 자리(location)를 같은 모양으로 칠한다 */
 .isg-tabs__tab:is([aria-current="page"], [aria-current="location"]) { color: var(--ink); font-weight: 700; }
+/* 쪽 이동 대기(탭 링크 안의 isg-pending): 지금 탭과 같은 색에 아래 정적 2px 띠. 굵기는 그대로 두어 굵은 폭 예약이 흔들리지 않는다.
+   --delay-busy 뒤에 들어가고 띠는 표지가 빠지면 바로 사라진다 */
+.isg-tabs__tab:has(.isg-pending) {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 currentColor;
+  transition: color var(--dur-state) ease-out var(--delay-busy), box-shadow 0s var(--delay-busy);
+}
 .isg-tabs__name { display: inline-flex; flex-direction: column; align-items: center; }
 .isg-tabs__name::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
 .isg-tabs__tab:focus-visible { outline-offset: -2px; }

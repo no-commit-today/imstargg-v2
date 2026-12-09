@@ -5,14 +5,14 @@ import { eventApi } from "@/domains/event/api";
 import { toBattleEvent, toRotationEvent, type BattleEvent } from "@/domains/event/model";
 import { rankingApi } from "@/domains/ranking/api";
 import { toBrawlerRanking, type BrawlerRanking } from "@/domains/ranking/model";
-import { statisticsApi } from "@/domains/statistics/api";
+import { statsApi } from "@/domains/statistics/api";
 import {
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   toEnemyResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
   toTrioResultStatsItem,
-  type BrawlerResultStatistics,
+  type BrawlerResultStats,
   type EnemyResultStatsItem,
   type ItemOwnership,
   type PairResultStatsItem,
@@ -36,7 +36,7 @@ export interface BrawlerPageData {
   /** 고를 수 있는 패치(최신순). 비어 있으면 통계 준비 중이고 아래 넷은 null. */
   patches: StatsPatch[];
   /** 기본 조건(트로피 1,000+ · 최신 패치 · 모든 이벤트)의 1인 통계 응답 전체(`/brawlers` 와 같은 키 · 같은 모양). */
-  stats: BrawlerResultStatistics | null;
+  stats: BrawlerResultStats | null;
   /** 기본 조건(트로피 1,000+ · 최신 패치)의 상성 · 2인 · 3인 응답 전체. 이벤트와 상관없다(API 에 이벤트가 없다). */
   enemy: EnemyResultStatsItem[] | null;
   pair: PairResultStatsItem[] | null;
@@ -57,7 +57,7 @@ export interface BrawlerPageData {
 /**
  * `/brawlers/[id]` 첫 데이터. 숫자가 아닌 id · 없는 브롤러(404)는 null(→ notFound).
  * 브롤러를 먼저 받아 404 를 가른 뒤, 나머지를 함께 부른다(다른 호출의 오류가 404 보다 먼저 오지 않게).
- * 실패를 삼키지 않는다: 서버 GET 은 두 번 다시 시도한 뒤에도 실패하면 던지고, ISR 다시 그리기가 실패해 앞 쪽이 남는다(설계 5절).
+ * 실패를 삼키지 않는다: 서버 GET 은 두 번 다시 시도한 뒤에도 실패하면 던지고, ISR 다시 그리기가 실패해 앞 쪽이 남는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  * '없음'은 성공한 빈 응답과 404(정보 문서)뿐이다.
  */
 export async function loadBrawlerPage(id: string): Promise<BrawlerPageData | null> {
@@ -78,21 +78,21 @@ export async function loadBrawlerPage(id: string): Promise<BrawlerPageData | nul
     if (isNotFound(e)) return null;
     throw e;
   });
-  const stats = statisticsApi.patches(short).then(async (res) => {
+  const stats = statsApi.patches(short).then(async (res) => {
     const patches = res.content.map(toStatsPatch);
     const latest = patches[0]?.patchDate;
     if (latest === undefined) return { patches, stats: null, enemy: null, pair: null, trio: null };
     const params = { tierRange: DEFAULT_TIER_RANGE, patchDate: latest };
     const combo = { brawlerId, ...params };
     const [result, enemy, pair, trio] = await Promise.all([
-      statisticsApi.brawlerResult(params, short),
-      statisticsApi.enemyResult(combo, short),
-      statisticsApi.pairResult(combo, short),
-      statisticsApi.trioResult(combo, short),
+      statsApi.brawlerResult(params, short),
+      statsApi.enemyResult(combo, short),
+      statsApi.pairResult(combo, short),
+      statsApi.trioResult(combo, short),
     ]);
     return {
       patches,
-      stats: toBrawlerResultStatistics(result),
+      stats: toBrawlerResultStats(result),
       enemy: enemy.content.map(toEnemyResultStatsItem),
       pair: pair.content.map(toPairResultStatsItem),
       trio: trio.content.map(toTrioResultStatsItem),
@@ -102,7 +102,7 @@ export async function loadBrawlerPage(id: string): Promise<BrawlerPageData | nul
   const [infoDoc, statsPart, ownership, ranking, rotation, ranked] = await Promise.all([
     info,
     stats,
-    statisticsApi.itemOwnership({ brawlerId, trophyRange: DEFAULT_TROPHY_RANGE }, short),
+    statsApi.itemOwnership({ brawlerId, trophyRange: DEFAULT_TROPHY_RANGE }, short),
     rankingApi.brawlers(brawlerId, DEFAULT_COUNTRY, short),
     eventApi.rotation(short),
     eventApi.ranked(hour),

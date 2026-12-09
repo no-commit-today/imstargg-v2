@@ -15,6 +15,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
 
 @AutoConfigureMockMvc
@@ -87,5 +88,23 @@ class BattleEventModeControllerTest
                 }.andExpect { status { isBadRequest() } }
             assertThat(collectionEventModeJpaRepository.findByEventModeBrawlStarsId(20L)?.type)
                 .isEqualTo(CollectionEventModeType.RESULT_3VS3)
+        }
+
+        @Test
+        fun `모드 등록 요청은 messages 로 이름을 받는다`() {
+            // when
+            mockMvc
+                .post("/event-modes") {
+                    contentType = MediaType.APPLICATION_JSON
+                    content = """{"brawlStarsId":48000000,"brawlStarsName":"gemGrab","messages":{"KOREAN":"젬 그랩"}}"""
+                }.andExpect { status { isOk() } }
+
+            // then
+            mockMvc
+                .get("/event-modes")
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$[0].names.KOREAN") { value("젬 그랩") }
+                }
         }
     }

@@ -33,7 +33,7 @@ class PlayerRepository(
             starPowers = playerBrawlerStarPowerJpaRepository.findAllByPlayerBrawlerIn(brawlers),
             gadgets = playerBrawlerGadgetJpaRepository.findAllByPlayerBrawlerIn(brawlers),
             hyperCharges = playerBrawlerHyperChargeJpaRepository.findAllByPlayerBrawlerIn(brawlers),
-            buffys = playerBrawlerBuffyJpaRepository.findAllByPlayerBrawlerIn(brawlers),
+            buffies = playerBrawlerBuffyJpaRepository.findAllByPlayerBrawlerIn(brawlers),
         )
     }
 
@@ -44,7 +44,7 @@ class PlayerRepository(
         playerBrawlerStarPowerJpaRepository.saveAll(player.starPowers)
         playerBrawlerGadgetJpaRepository.saveAll(player.gadgets)
         playerBrawlerHyperChargeJpaRepository.saveAll(player.hyperCharges)
-        playerBrawlerBuffyJpaRepository.saveAll(player.buffys)
+        playerBrawlerBuffyJpaRepository.saveAll(player.buffies)
         return player
     }
 }

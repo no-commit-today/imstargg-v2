@@ -1,15 +1,18 @@
 "use client";
 
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BrawlerAvatar, Button, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
+import { BrawlerAvatar, Button, Card, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
 import type { Brawler, BrawlerItems } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domains/statistics/model";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import { DEFAULT_TROPHY_RANGE, parseTrophyRange, type BrawlerTrophyRange } from "@/domains/statistics/ranges";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { GEAR_ROWS_MOBILE, TROPHY_OPTIONS, buildGroups, type BuildRow } from "../_lib/buildRows";
-import { rarityOf } from "../_lib/heroView";
+import { serverSnapshot } from "@/web/serverSnapshot";
+import { useRetry } from "@/web/queryFailed";
 
 /** 빌드 한 줄(보드의 조립 `l-brow`: 그림 36 · 28px + 이름 + 보유율, 누르는 높이 44px). */
 const ROW =
@@ -35,6 +38,8 @@ export type BuildCardProps = {
   onTrophyChange: (trophy: BrawlerTrophyRange) => void;
   /** 브롤러 트로피 1,000+ 의 보유율(서버 값). 그 구간일 때만 initialData. */
   initial: ItemOwnership;
+  /** 서버 값을 받은 시각(ms, ISR 이 그린 시각). */
+  renderedAt: number;
 };
 
 /**
@@ -42,15 +47,15 @@ export type BuildCardProps = {
  * 구간을 바꾸면 앞 구간 보유율을 두지 않고 받는 중이다(표가 아니라 keepPreviousData 를 쓰지 않는다).
  * 1024 미만 기어는 셋과 '기어 n개 더 보기'(보드 BrawlerMobile), 1024 이상은 모두 보인다.
  */
-export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, initial }: BuildCardProps) {
-  const titleId = useId();
+export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, initial, renderedAt }: BuildCardProps) {
   const groupId = useId();
   const [gearsOpen, setGearsOpen] = useState(false);
   const query = useQuery({
-    ...statisticsQueries.itemOwnership(brawler.id, trophy),
-    initialData: trophy === DEFAULT_TROPHY_RANGE ? initial : undefined,
+    ...statsQueries.itemOwnership(brawler.id, trophy),
+    ...serverSnapshot(trophy === DEFAULT_TROPHY_RANGE ? initial : null, renderedAt),
   });
-  const groups = useMemo(() => (query.data ? buildGroups(items, query.data) : undefined), [items, query.data]);
+  const { data, failed, retrying, retry, focusRef } = useRetry(query);
+  const groups = useMemo(() => (data ? buildGroups(items, data) : undefined), [items, data]);
 
   const rowOf = (row: BuildRow): ReactNode =>
     hasInfo && row.info ? (
@@ -59,7 +64,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
         name={brawler.name}
         items={items}
         revealItems
-        avatar={<BrawlerAvatar name={brawler.name} rarity={rarityOf(brawler.rarity)} imageUrl={brawler.portraitImageUrl} decorative />}
+        avatar={<BrawlerAvatar name={brawler.name} rarity={brawlerRarityKey(brawler.rarity)} imageUrl={brawler.portraitImageUrl} decorative />}
         trigger={
           <button type="button" className={`${ROW} cursor-pointer hover:bg-surface-hover`}>
             <RowContent row={row} />
@@ -73,12 +78,12 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
     );
 
   let body: ReactNode;
-  if (!groups && query.isError) {
+  if (!groups && failed) {
     body = (
       <StateView
-        kind="season-stats-error"
+        type="season-stats-error"
         actions={
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button variant="secondary" busy={retrying} onClick={retry}>
             다시 시도
           </Button>
         }
@@ -132,11 +137,13 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
   }
 
   return (
-    <section id="build" className="isg-card" aria-labelledby={titleId}>
-      <header className="isg-card__head">
-        <h2 id={titleId} className="isg-card__title">
-          빌드
-        </h2>
+    <Card
+      id="build"
+      flush
+      headingLevel={2}
+      title="빌드"
+      titleRef={focusRef}
+      action={
         <FilterBar label="빌드 거르기">
           <Select
             label="트로피 구간"
@@ -145,8 +152,9 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
             onValueChange={(v) => onTrophyChange(parseTrophyRange(v))}
           />
         </FilterBar>
-      </header>
+      }
+    >
       {body}
-    </section>
+    </Card>
   );
 }

@@ -1,7 +1,7 @@
 package com.imstargg.infrastructure.db.core.test.fixture
 
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntityEvent
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEventEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
 import java.time.Instant
@@ -9,7 +9,7 @@ import java.time.Instant
 class BattleEntityFixture {
     private var battleKey: String = "battle-key-12345"
     private var battleAt: Instant = Instant.now()
-    private var event: BattleEntityEvent? = defaultBattleEntityEvent()
+    private var event: BattleEventEmbeddable? = defaultBattleEventEmbeddable()
     private var mode: String? = "gemGrab"
     private var type: String? = "ranked"
     private var result: String? = "victory"
@@ -22,8 +22,8 @@ class BattleEntityFixture {
     companion object {
         fun aBattleEntity() = BattleEntityFixture()
 
-        fun defaultBattleEntityEvent() =
-            BattleEntityEvent(
+        fun defaultBattleEventEmbeddable() =
+            BattleEventEmbeddable(
                 brawlStarsId = 15000001L,
                 modeBrawlStarsName = "gemGrab",
                 modeBrawlStarsId = 1L,
@@ -35,7 +35,7 @@ class BattleEntityFixture {
 
     fun withBattleAt(value: Instant) = apply { battleAt = value }
 
-    fun withEvent(value: BattleEntityEvent?) = apply { event = value }
+    fun withEvent(value: BattleEventEmbeddable?) = apply { event = value }
 
     fun withMode(value: String?) = apply { mode = value }
 

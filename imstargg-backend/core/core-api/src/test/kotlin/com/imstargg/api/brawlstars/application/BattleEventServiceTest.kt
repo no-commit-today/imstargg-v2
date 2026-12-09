@@ -326,7 +326,7 @@ class BattleEventServiceTest(
     }
 
     @Test
-    fun `getRankedEvents 는 V1 시즌의 seasonId 면 INVALID_REQUEST 예외가 발생한다`() {
+    fun `getRankedEvents 는 2_0 이전 시즌의 seasonId 면 INVALID_REQUEST 예외가 발생한다`() {
         // when
         val ex =
             catchThrowableOfType(CoreException::class.java) {

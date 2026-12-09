@@ -3,7 +3,7 @@ package com.imstargg.infrastructure.db.core.test.fixture
 import com.imstargg.core.enums.Country
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.BrawlerRankingEntity
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.BrawlerRankingItemEntity
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import java.time.Instant
 
 class BrawlerRankingEntityFixture {
@@ -32,14 +32,14 @@ class BrawlerRankingEntityFixture {
 class BrawlerRankingItemEntityFixture {
     private var brawlerRanking: BrawlerRankingEntity? = null
     private var rank: Int = 1
-    private var player: RankingEntityPlayer = defaultRankingEntityPlayer()
+    private var player: RankingPlayerEmbeddable = defaultRankingPlayerEmbeddable()
     private var trophies: Int = 1500
 
     companion object {
         fun aBrawlerRankingItemEntity() = BrawlerRankingItemEntityFixture()
 
-        fun defaultRankingEntityPlayer() =
-            RankingEntityPlayer(
+        fun defaultRankingPlayerEmbeddable() =
+            RankingPlayerEmbeddable(
                 brawlStarsTag = "#TEST12345",
                 name = "테스트플레이어",
                 nameColor = "0xffffffff",
@@ -52,7 +52,7 @@ class BrawlerRankingItemEntityFixture {
 
     fun withRank(value: Int) = apply { rank = value }
 
-    fun withPlayer(value: RankingEntityPlayer) = apply { player = value }
+    fun withPlayer(value: RankingPlayerEmbeddable) = apply { player = value }
 
     fun withTrophies(value: Int) = apply { trophies = value }
 

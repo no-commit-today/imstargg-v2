@@ -2,7 +2,7 @@ package com.imstargg.api.brawlstars.application
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.core.enums.Country
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.PlayerRankingItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.PlayerRankingJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -64,7 +64,7 @@ class RankingServiceTest(
     }
 
     private fun rankingPlayer(tag: String) =
-        RankingEntityPlayer(
+        RankingPlayerEmbeddable(
             brawlStarsTag = tag,
             name = "플레이어$tag",
             nameColor = "0xffffffff",

@@ -5,6 +5,18 @@ import { ButtonLink } from "./Button";
 import { Card, FoldCard } from "./Card";
 
 describe("Card", () => {
+  it("flush 면 몸통 감싸개 없이 내용을 머리 바로 아래 두고, 넘긴 titleId 로 이름을 잇는다", () => {
+    const { container } = render(
+      <Card title="최근 전투" flush titleId="t-1">
+        <table aria-labelledby="t-1" />
+      </Card>,
+    );
+    const section = screen.getByRole("region", { name: "최근 전투" });
+    expect(section).toHaveAttribute("aria-labelledby", "t-1");
+    expect(container.querySelector(".isg-card__body")).toBeNull();
+    expect(section.lastElementChild?.tagName.toLowerCase()).toBe("table");
+  });
+
   it("section.isg-card 안에 머리(제목) · 본문을 두고 제목이 구역 이름이다", () => {
     render(
       <Card title="픽률 · 스타플레이어">
@@ -81,5 +93,15 @@ describe("FoldCard", () => {
       </FoldCard>,
     );
     expect(screen.getByRole("heading", { name: "상세 수치" }).closest("details")).toHaveAttribute("open");
+  });
+
+  it("summaryRef 는 머리(summary)에 붙는다: 화면이 카드 제목 줄로 포커스를 옮길 자리", () => {
+    let summary: HTMLElement | null = null;
+    render(
+      <FoldCard title="콜트 랭킹 TOP 5" summaryRef={(el) => void (summary = el)}>
+        내용
+      </FoldCard>,
+    );
+    expect(summary).toBe(screen.getByRole("heading", { name: "콜트 랭킹 TOP 5" }).closest("summary"));
   });
 });

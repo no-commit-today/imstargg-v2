@@ -53,13 +53,25 @@ class PatchStatsRangeAligner(
                 "applied=${PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)}, dateRange=$dateRange, today=$today"
         }
         val state = AlignState(checkpoint = checkpoint, patchDate = patchDate)
+        if (shrinkEnd(aggregation = aggregation, state = state, dateRange = dateRange, today = today)) return
+        if (shrinkStart(aggregation = aggregation, state = state, dateRange = dateRange, today = today)) return
+        growStart(aggregation = aggregation, state = state, dateRange = dateRange)
+        growEnd(aggregation = aggregation, state = state, dateRange = dateRange, today = today)
+        log.info { "적용한 범위를 맞췄다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, dateRange=$dateRange" }
+    }
 
-        // 1. 끝 줄이기
+    /** 1. 끝 줄이기. 남은 마지막 하루까지 빼서 체크포인트 줄을 지웠으면 true. */
+    private fun <TBattle : StatsBattle> shrinkEnd(
+        aggregation: PatchStatsAggregation<TBattle>,
+        state: AlignState,
+        dateRange: PatchDateRange,
+        today: LocalDate,
+    ): Boolean {
         while (!dateRange.contains(state.lastDay(today))) {
             val day = state.lastDay(today)
             if (state.isLastDay(today)) {
                 subtractLast(aggregation = aggregation, state = state, day = day)
-                return
+                return true
             }
             val newEndDate = day.minusDays(1)
             val ceiling = newEndDate.plusDays(1).atStartOfDay(KOREA_ZONE).toInstant()
@@ -72,13 +84,21 @@ class PatchStatsRangeAligner(
                 lastBattleAt = state.lastBattleAt?.let { minOf(it, ceiling) },
             )
         }
+        return false
+    }
 
-        // 2. 앞 줄이기
+    /** 2. 앞 줄이기. 남은 마지막 하루까지 빼서 체크포인트 줄을 지웠으면 true. */
+    private fun <TBattle : StatsBattle> shrinkStart(
+        aggregation: PatchStatsAggregation<TBattle>,
+        state: AlignState,
+        dateRange: PatchDateRange,
+        today: LocalDate,
+    ): Boolean {
         while (!dateRange.contains(state.startDate)) {
             val day = state.startDate
             if (state.isLastDay(today)) {
                 subtractLast(aggregation = aggregation, state = state, day = day)
-                return
+                return true
             }
             subtract(
                 aggregation = aggregation,
@@ -89,14 +109,28 @@ class PatchStatsRangeAligner(
                 lastBattleAt = state.lastBattleAt,
             )
         }
+        return false
+    }
 
-        // 3. 앞 늘리기
+    /** 3. 앞 늘리기. */
+    private fun <TBattle : StatsBattle> growStart(
+        aggregation: PatchStatsAggregation<TBattle>,
+        state: AlignState,
+        dateRange: PatchDateRange,
+    ) {
         while (state.startDate > dateRange.startDate) {
             val day = state.startDate.minusDays(1)
             add(aggregation = aggregation, state = state, day = day, appliedStartDate = day, appliedEndDate = state.endDate)
         }
+    }
 
-        // 4. 끝 늘리기
+    /** 4. 끝 늘리기. */
+    private fun <TBattle : StatsBattle> growEnd(
+        aggregation: PatchStatsAggregation<TBattle>,
+        state: AlignState,
+        dateRange: PatchDateRange,
+        today: LocalDate,
+    ) {
         val endDate = dateRange.endDate
         if (endDate != null) {
             while (state.lastDay(today) < endDate) {
@@ -124,7 +158,6 @@ class PatchStatsRangeAligner(
                 changeEndDate(aggregation = aggregation, state = state, appliedEndDate = null)
             }
         }
-        log.info { "적용한 범위를 맞췄다. statsType=${aggregation.statsType}, patchId=${checkpoint.brawlStarsPatchId}, dateRange=$dateRange" }
     }
 
     private fun <TBattle : StatsBattle> subtract(

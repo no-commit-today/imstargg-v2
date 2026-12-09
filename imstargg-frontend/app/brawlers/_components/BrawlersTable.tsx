@@ -29,14 +29,14 @@ export interface BrawlersTableProps {
   onSort: (next: TableSort<BrawlerSortKey>) => void;
   /** 조건을 바꾸는 중(앞 표를 보이는 동안). */
   busy: boolean;
-  /** 펼친 행의 상대 통계 조건(표와 같은 티어 · 패치). */
+  /** 펼친 행의 상대 통계 조건: 보이는 행의 티어 · 패치(받는 동안은 요청 중인 조건이 아니라 앞 조건). */
   statsFilter: StatsFilter;
 }
 
 /**
  * 브롤러 티어 표(보드 MetaDesktop · MetaMobile, README DataTable spread). 행 전체가 상세 링크이고,
  * 1024 미만은 펼침 단추로 전투 · 상대하기 어려운 브롤러를 연다. 데스크탑 '상대하기 어려운 브롤러' 묶음 열은
- * 모든 브롤러를 한 번에 주는 API 가 없어 그리지 않는다(설계 5절).
+ * 모든 브롤러를 한 번에 주는 API 가 없어 그리지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  */
 export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: BrawlersTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null);

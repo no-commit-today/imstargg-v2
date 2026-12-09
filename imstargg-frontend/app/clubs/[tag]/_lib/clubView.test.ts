@@ -81,22 +81,22 @@ describe("sortMemberRows", () => {
   const tags = (list: ClubMember[]) => list.map((m) => m.tag);
 
   it("기본은 트로피 높은 순(보드 '트로피 ▾')", () => {
-    expect(DEFAULT_MEMBER_SORT).toEqual({ key: "trophies", direction: "descending" });
+    expect(DEFAULT_MEMBER_SORT).toEqual({ key: "trophies", order: "descending" });
     expect(tags(sortMemberRows(ms, DEFAULT_MEMBER_SORT))).toEqual(["#C", "#E", "#A", "#D", "#B"]);
   });
 
   it("역할 내림차순은 회장 → 부회장 → 시니어 → 멤버 → 모름, 같으면 트로피 높은 순", () => {
-    expect(tags(sortMemberRows(ms, { key: "role", direction: "descending" }))).toEqual(["#B", "#C", "#E", "#A", "#D"]);
+    expect(tags(sortMemberRows(ms, { key: "role", order: "descending" }))).toEqual(["#B", "#C", "#E", "#A", "#D"]);
   });
 
   it("오름차순은 내림차순의 차례를 뒤집는다", () => {
-    expect(tags(sortMemberRows(ms, { key: "trophies", direction: "ascending" }))).toEqual(["#B", "#D", "#A", "#E", "#C"]);
-    expect(tags(sortMemberRows(ms, { key: "role", direction: "ascending" }))).toEqual(["#D", "#A", "#E", "#C", "#B"]);
+    expect(tags(sortMemberRows(ms, { key: "trophies", order: "ascending" }))).toEqual(["#B", "#D", "#A", "#E", "#C"]);
+    expect(tags(sortMemberRows(ms, { key: "role", order: "ascending" }))).toEqual(["#D", "#A", "#E", "#C", "#B"]);
   });
 
   it("받은 배열을 바꾸지 않는다", () => {
     const before = tags(ms);
-    sortMemberRows(ms, { key: "role", direction: "ascending" });
+    sortMemberRows(ms, { key: "role", order: "ascending" });
     expect(tags(ms)).toEqual(before);
   });
 });

@@ -1,11 +1,11 @@
 import type {
-  BrawlerEnemyResultStatisticsItemResponse,
-  BrawlerItemOwnershipStatisticsResponse,
-  BrawlerPairResultStatisticsItemResponse,
-  BrawlerRankStatisticsResponse,
-  BrawlerResultStatisticsItemResponse,
-  BrawlerResultStatisticsResponse,
-  BrawlerTrioResultStatisticsItemResponse,
+  BrawlerEnemyResultStatsItemResponse,
+  BrawlerItemOwnershipStatsResponse,
+  BrawlerPairResultStatsItemResponse,
+  BrawlerRankStatsResponse,
+  BrawlerResultStatsItemResponse,
+  BrawlerResultStatsResponse,
+  BrawlerTrioResultStatsItemResponse,
 } from "@/domains/statistics/dto";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
 import { toBrawler, type Brawler } from "@/domains/brawler/model";
@@ -21,7 +21,7 @@ export interface BrawlerResultStatsItem {
   tier: StatsTier | null;
 }
 
-export interface BrawlerResultStatistics {
+export interface BrawlerResultStats {
   totalBattleCount: number;
   items: BrawlerResultStatsItem[];
 }
@@ -78,7 +78,7 @@ export interface ItemOwnership {
   buffies: BuffyOwnershipItem[];
 }
 
-function toBrawlerResultStatsItem(dto: BrawlerResultStatisticsItemResponse): BrawlerResultStatsItem {
+function toBrawlerResultStatsItem(dto: BrawlerResultStatsItemResponse): BrawlerResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     battleCount: dto.battleCount,
@@ -90,16 +90,16 @@ function toBrawlerResultStatsItem(dto: BrawlerResultStatisticsItemResponse): Bra
   };
 }
 
-export function toBrawlerResultStatistics(
-  dto: BrawlerResultStatisticsResponse,
-): BrawlerResultStatistics {
+export function toBrawlerResultStats(
+  dto: BrawlerResultStatsResponse,
+): BrawlerResultStats {
   return {
     totalBattleCount: dto.totalBattleCount,
     items: dto.items.map(toBrawlerResultStatsItem),
   };
 }
 
-export function toBrawlerRankStats(dto: BrawlerRankStatisticsResponse): BrawlerRankStats {
+export function toBrawlerRankStats(dto: BrawlerRankStatsResponse): BrawlerRankStats {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
     totalBattleCount: dto.totalBattleCount,
@@ -108,7 +108,7 @@ export function toBrawlerRankStats(dto: BrawlerRankStatisticsResponse): BrawlerR
 }
 
 export function toPairResultStatsItem(
-  dto: BrawlerPairResultStatisticsItemResponse,
+  dto: BrawlerPairResultStatsItemResponse,
 ): PairResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
@@ -124,7 +124,7 @@ function toBrawlers(dtos: (BrawlerResponse | null)[]) {
 }
 
 export function toTrioResultStatsItem(
-  dto: BrawlerTrioResultStatisticsItemResponse,
+  dto: BrawlerTrioResultStatsItemResponse,
 ): TrioResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
@@ -136,7 +136,7 @@ export function toTrioResultStatsItem(
 }
 
 export function toEnemyResultStatsItem(
-  dto: BrawlerEnemyResultStatisticsItemResponse,
+  dto: BrawlerEnemyResultStatsItemResponse,
 ): EnemyResultStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
@@ -148,7 +148,7 @@ export function toEnemyResultStatsItem(
 }
 
 export function toItemOwnership(
-  dto: BrawlerItemOwnershipStatisticsResponse,
+  dto: BrawlerItemOwnershipStatsResponse,
 ): ItemOwnership {
   return {
     gears: dto.gears,

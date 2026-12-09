@@ -1,12 +1,13 @@
 "use client";
 
 import "./globals.css";
-import { startTransition, useEffect } from "react";
+import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { Button, StateView } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import { koBrawl, pretendard } from "./fonts";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 /**
  * 루트 레이아웃까지 실패했을 때. 레이아웃을 바꿔 그리므로 html · body · 전역 CSS · 글꼴을 스스로 싣고,
@@ -18,6 +19,8 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // 다시 받는 동안(전환) [다시 시도] 가 진행 중이다(누름을 겹쳐 받지 않는다).
+  const [retrying, startTransition] = useTransition();
   const retry = () =>
     startTransition(() => {
       router.refresh();
@@ -27,12 +30,12 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang="ko" className={`${koBrawl.variable} ${pretendard.variable}`}>
       <body>
-        <main className="mx-auto w-full px-16 pt-16 pb-32 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24 lg:pt-32 lg:pb-48">
+        <main className={`${PAGE_CONTENT} pt-16 pb-32 lg:pt-32 lg:pb-48`}>
           <StateView
-            kind="error"
+            type="error"
             actions={
               <>
-                <Button variant="primary" icon={RefreshCw} onClick={retry}>
+                <Button variant="primary" icon={RefreshCw} busy={retrying} onClick={retry}>
                   다시 시도
                 </Button>
                 <a className="isg-btn isg-btn--secondary" href={routes.home()}>

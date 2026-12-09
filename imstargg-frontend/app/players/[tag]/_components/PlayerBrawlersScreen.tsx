@@ -18,8 +18,9 @@ import {
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerSeasonType } from "@/domains/statistics/api";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import { useShallowSearchParams } from "@/web/shallowSearch";
+import { useRowMove } from "@/web/useRowMove";
 import {
   DEFAULT_OWNED_SORT,
   filterOwnedRows,
@@ -32,8 +33,9 @@ import {
 } from "../_lib/joinOwnedWithSeason";
 import type { PlayerBrawlersTabData } from "../_lib/loadPlayerBrawlersTab";
 import { OwnedBrawlersTable } from "./OwnedBrawlersTable";
+import { useRetry } from "@/web/queryFailed";
 
-/** 주소 키(설계 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
+/** 주소 키(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
 const URL_DEFAULTS = { type: "trophy", season: "" };
 const TYPE_OPTIONS = [
   { value: "trophy", label: "트로피전" },
@@ -64,12 +66,13 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   const isDefault = stats !== null && type === "trophy" && season === stats.season;
 
   const query = useQuery({
-    ...statisticsQueries.playerSeasonStats(tag, type, season),
+    ...statsQueries.playerSeasonStats(tag, type, season),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
     initialData: isDefault ? stats.value : undefined,
     placeholderData: keepPreviousData,
   });
-  const data = season === null ? null : query.data;
+  const { data: seasonData, failed, retrying, retry, focusRef } = useRetry(query);
+  const data = season === null ? null : seasonData;
   const busy = query.isPlaceholderData;
 
   const [role, setRole] = useState<RoleValue>("");
@@ -77,14 +80,19 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   const [sort, setSort] = useState<TableSort<OwnedSortKey>>(DEFAULT_OWNED_SORT);
 
   const all = useMemo(() => joinOwnedWithSeason(owned, data?.items ?? null), [owned, data]);
+  // 앞 시즌이 빈 시즌이어도 다른 시즌을 받는 동안은 받는 중이다: 빈 상태는 새 결과가 빈 시즌으로 확정됐을 때만.
   const statState: "list" | "empty" | "error" | "loading" =
-    season === null || (data && data.items.length === 0)
+    season === null
       ? "empty"
-      : data
-        ? "list"
-        : query.isError
-          ? "error"
-          : "loading";
+      : data && data.items.length === 0
+        ? busy
+          ? "loading"
+          : "empty"
+        : data
+          ? "list"
+          : failed
+            ? "error"
+            : "loading";
   // 역할 칸이 없는 상태(빈 시즌 · 실패 · 받는 중)에는 역할로 거르지 않는다.
   const activeRole: BrawlerRole | null = statState === "list" && role !== "" ? role : null;
   const rows = useMemo(
@@ -98,22 +106,31 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
     nameRef.current?.focus();
   };
 
+  // 정렬은 표 머리 · 정렬 셀렉트 · 방향 버튼 어디서 바꿔도 바꾸기 전에 행 자리를 잰다: 행이 새 자리로 미끄러진다(DataTable FLIP).
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const capture = useRowMove(bodyRef, sort);
+  const sortBy = (next: TableSort<OwnedSortKey>) => {
+    capture();
+    setSort(next);
+  };
+
   let roleArea: ReactNode;
   if (statState === "list") {
-    roleArea = <RoleFilter cells={roleCells(all)} value={role} onValueChange={setRole} />;
+    // 역할 칸도 앞 조건 값으로 그린 것이라 표와 함께 받는 중이다.
+    roleArea = <RoleFilter cells={roleCells(all)} value={role} onValueChange={setRole} busy={busy} />;
   } else if (statState === "empty") {
     roleArea = (
       <StateCard>
-        <StateView kind="season-stats-empty" />
+        <StateView type="season-stats-empty" />
       </StateCard>
     );
   } else if (statState === "error") {
     roleArea = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={retrying} onClick={retry}>
               다시 시도
             </Button>
           }
@@ -133,7 +150,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   const trimmed = name.trim();
   return (
     <section className="flex flex-col gap-12 lg:gap-16" aria-labelledby={titleId}>
-      <h2 id={titleId} className="isg-sr">
+      <h2 id={titleId} ref={focusRef} className="isg-sr">
         보유 브롤러
       </h2>
       <div className="flex flex-col gap-12 lg:flex-row lg:items-center">
@@ -142,7 +159,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           value={type}
           options={TYPE_OPTIONS}
           onValueChange={(v) => setParams({ type: v, season: null })}
-          className="max-lg:flex max-lg:w-full max-lg:[&>.isg-seg__opt]:flex-1"
+          fill
         />
         <Filters className="lg:min-w-0 lg:flex-auto">
           <FilterBar>
@@ -156,14 +173,14 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           </FilterBar>
           <SearchField ref={nameRef} label="브롤러 이름 검색" placeholder="브롤러 이름" value={name} onValueChange={setName} />
           <FilterSort
-            direction={sort.direction}
-            onDirectionChange={(direction) => setSort({ key: sort.key, direction })}
+            order={sort.order}
+            onOrderChange={(order) => sortBy({ key: sort.key, order })}
           >
             <Select
               label="정렬"
               value={sort.key}
               options={OWNED_SORT_OPTIONS}
-              onValueChange={(key) => setSort({ key, direction: "descending" })}
+              onValueChange={(key) => sortBy({ key, order: "descending" })}
             />
           </FilterSort>
         </Filters>
@@ -174,7 +191,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
         <StateCard className={trimmed ? "[overflow-wrap:anywhere]" : undefined}>
           {trimmed ? (
             <StateView
-              kind="brawler-name-empty"
+              type="brawler-name-empty"
               query={trimmed}
               actions={
                 <Button variant="secondary" onClick={clearName}>
@@ -184,7 +201,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
             />
           ) : (
             <StateView
-              kind="stats-empty"
+              type="stats-empty"
               actions={
                 <Button variant="secondary" onClick={() => setRole("")}>
                   초기화
@@ -195,10 +212,11 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
         </StateCard>
       ) : (
         <OwnedBrawlersTable
+          bodyRef={bodyRef}
           rows={rows}
           hasStats={data != null}
           sort={sort}
-          onSort={setSort}
+          onSort={sortBy}
           busy={busy || statState === "loading"}
           labelledBy={titleId}
         />

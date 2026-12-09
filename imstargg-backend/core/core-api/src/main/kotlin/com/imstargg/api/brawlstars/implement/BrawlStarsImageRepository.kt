@@ -1,7 +1,6 @@
 package com.imstargg.api.brawlstars.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
-import com.imstargg.api.brawlstars.implement.CloudFrontProperties
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.repository.BrawlStarsImageJpaRepository
 import org.springframework.stereotype.Repository
@@ -20,5 +19,5 @@ class BrawlStarsImageRepository(
     private fun findImageUrls(type: BrawlStarsImageType): Map<BrawlStarsId, String> =
         brawlStarsImageJpaRepository
             .findAllByTypeIn(listOf(type))
-            .associate { BrawlStarsId(it.brawlStarsId) to "${cloudFrontProperties.baseUrl}/${it.storedName}" }
+            .associate { BrawlStarsId(it.brawlStarsId) to cloudFrontProperties.imageUrl(it.storedName) }
 }

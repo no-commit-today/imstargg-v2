@@ -1,5 +1,6 @@
 package com.imstargg.batch.operation.implement.task
 
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.infrastructure.db.core.brawlstars.event.BrawlStarsApiEventModeEntity
@@ -66,6 +67,6 @@ class BattleEventModeSyncTask(
     }
 
     companion object {
-        private const val JOB_NAME = "battleEventModeSyncJob"
+        private const val JOB_NAME = OperationJobNames.BATTLE_EVENT_MODE_SYNC_JOB
     }
 }

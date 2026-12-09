@@ -27,7 +27,7 @@ function Rows({ view }: { view: ModeWinRatesView }) {
 
 /**
  * 모드별 승률(보드 데스크탑 사이드 카드 · 모바일 접는 카드 `isg-card--fold`). 두 모양의 마크업이 달라(section · details)
- * 두 벌을 두고 CSS 로 하나를 숨긴다. 줄은 링크가 아니라 조립한 행이다(결정 기록 26장).
+ * 두 벌을 두고 CSS 로 하나를 숨긴다. 줄은 링크가 아니라 조립한 행이다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 26장).
  */
 export function ModeWinRates({ view }: { view: ModeWinRatesView }) {
   return (

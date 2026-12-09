@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import type { BattleResponse } from "@/domains/battle/dto";
 import { toBattle } from "@/domains/battle/model";
+import { hydrateAt } from "../../../../tests/setup/hydrateAt";
 import { server } from "../../../../tests/setup/msw";
 import { renderWithProviders } from "../../../../tests/setup/renderWithProviders";
 import { BattlesTab } from "./BattlesTab";
@@ -95,7 +96,7 @@ describe("BattlesTab", () => {
     expect(within(list).getAllByRole("listitem").filter((li) => li.classList.contains("isg-result-row"))).toHaveLength(4);
     expect(rows()).toHaveLength(4);
     expect(within(list).getAllByText("암석 광산").length).toBeGreaterThan(0);
-    expect(within(list).getAllByText("패배")[0]).toHaveClass("isg-result--loss");
+    expect(within(list).getAllByText("패배")[0]).toHaveClass("isg-result--defeat");
     expect(within(list).getByText("#2")).toHaveClass("isg-result--rank");
     expect(within(list).getAllByText("경쟁전").length).toBeGreaterThan(0);
     expect(within(list).getByText("솔로 · 10명")).toBeInTheDocument();
@@ -118,14 +119,56 @@ describe("BattlesTab", () => {
 
   it("더 보기 실패는 토스트 없이 목록 끝의 글자 + [다시 시도], 다시 시도가 붙인다", async () => {
     const user = userEvent.setup();
-    useMore([{ status: 400 }, { body: { content: [versus(40, "VICTORY")], hasNext: false } }]);
+    const calls = useMore([{ status: 400 }, { wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: false } }]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
     await user.click(screen.getByRole("button", { name: "더 보기" }));
     expect(await screen.findByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
     expect(rows()).toHaveLength(4);
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    // 다시 받는 동안 진행 중이고, 다시 눌러도 요청이 겹치지 않는다
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    await user.click(retry);
     await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(calls).toHaveLength(2);
     expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
+  });
+
+  it("더 보기 실패 뒤 다시 시도가 성공하고 다음 쪽이 더 있으면 포커스가 사라진 [다시 시도] 자리의 [더 보기]로 간다", async () => {
+    const user = userEvent.setup();
+    useMore([{ status: 400 }, { wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: true } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    const retry = await screen.findByRole("button", { name: "다시 시도" });
+    await waitFor(() => expect(retry).toHaveFocus());
+    await user.click(retry);
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
+    expect(screen.getByRole("button", { name: "더 보기" })).toHaveFocus();
+  });
+
+  it("평범한 더 보기가 성공하면 포커스를 옮기지 않는다(받는 동안 옮긴 포커스를 빼앗지 않는다)", async () => {
+    const user = userEvent.setup();
+    useMore([{ wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: true } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    const row = rows()[0];
+    row.focus();
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(row).toHaveFocus();
+  });
+
+  it("평범한 더 보기는 눌러도 단추에 포커스가 없는 브라우저(Safari)에서도 성공 뒤 [더 보기]로 포커스를 옮기지 않는다", async () => {
+    const user = userEvent.setup();
+    useMore([{ wait: 100, body: { content: [versus(40, "VICTORY")], hasNext: true } }]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+    await user.click(screen.getByRole("button", { name: "더 보기" }));
+    // Safari · iOS 는 단추를 눌러도 포커스를 주지 않는다: 포커스가 body 에 있다
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(screen.getByRole("button", { name: "더 보기" })).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("받는 중에는 더 보기가 잠긴다(aria-busy)", async () => {
@@ -193,22 +236,30 @@ describe("BattlesTab", () => {
   // 서버가 전투 첫 쪽을 받지 못했으면(battles: null) 카드 안 상태다: 마운트에 다시 부르지 않고 [다시 시도] 로 받는다.
   it("첫 쪽이 없으면(서버 실패) 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도], 요약 · 모드별 승률 없음, 다시 시도가 받아 그린다", async () => {
     const user = userEvent.setup();
-    const calls = useMore([{ body: { content: FIRST, hasNext: false } }]);
+    const calls = useMore([{ wait: 100, body: { content: FIRST, hasNext: false } }]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={null} />);
     const list = screen.getByRole("region", { name: "최근 전투" });
     expect(within(list).getByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
-    expect(list.querySelector('.isg-state[data-kind="error"]')).not.toBeNull();
+    expect(list.querySelector('.isg-state[data-type="error"]')).not.toBeNull();
     expect(screen.queryByRole("region", { name: "최근 25전투 요약" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "모드별 승률" })).toBeNull();
     expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toHaveLength(0);
 
-    await user.click(within(list).getByRole("button", { name: "다시 시도" }));
+    const retry = within(list).getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    await user.click(retry);
     await waitFor(() => expect(rows()).toHaveLength(4));
     expect(calls).toHaveLength(1);
     expect(calls[0].get("offset")).toBe("0");
     expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
+    // 다시 시도가 받은 첫 쪽으로 요약 · 모드별 승률도 그린다(서버 첫 쪽이 있을 때와 같은 글자)
+    const summary = screen.getByRole("region", { name: "최근 25전투 요약" });
+    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패");
+    expect(within(summary).getByRole("img", { name: "최근 4전투 승률 75%, 3승 1패" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: "모드별 승률" })).toHaveLength(2);
   });
 
   it("첫 쪽이 없을 때 [다시 시도] 도 실패하면 같은 상태로 남는다", async () => {
@@ -220,5 +271,109 @@ describe("BattlesTab", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "다시 시도" })).not.toHaveAttribute("aria-busy", "true"));
     expect(screen.getByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /팀 상세$/ })).toBeNull();
+    expect(screen.queryByRole("region", { name: "최근 25전투 요약" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "모드별 승률" })).toBeNull();
+  });
+
+  it("서버 HTML 과 수화 첫 그림이 같다: 요약 · 모드별 승률이 서버 HTML 에 있고 알림 글자는 비어 있다", async () => {
+    useMore([]);
+    const at = Date.UTC(2026, 11, 7, 23, 5);
+    const { container, serverHtml, errors } = await hydrateAt(() => <BattlesTab tag={TAG} firstPage={page(FIRST, true)} />, at, at);
+    expect(serverHtml).toContain("최근 4전투 · ");
+    expect(serverHtml).toContain("모드별 승률");
+    expect(errors).toEqual([]);
+    expect(container.innerHTML).toBe(serverHtml);
+    expect(container.querySelector(".isg-sr[role='status']")).toBeEmptyDOMElement();
+  });
+
+  it("새 데이터를 받으면 'n분 전' 의 기준 시각을 다시 잡는다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      // 첫 쪽의 맨 앞 전투가 23:00 이다. 23:05 에 그리고, 23:15 에 다시 받은 쪽에는 23:14 전투가 앞에 붙는다.
+      const at = (h: number, m: number) => Date.UTC(2026, 11, 7, h, m);
+      vi.setSystemTime(at(23, 5));
+      useMore([{ body: { content: [versus(-14, "VICTORY"), ...FIRST], hasNext: false } }]);
+      const { queryClient } = renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, false)} />);
+      expect(screen.getByRole("button", { name: "젬그랩 5분 전 팀 상세" })).toBeInTheDocument();
+
+      vi.setSystemTime(at(23, 15));
+      await act(() => queryClient.invalidateQueries());
+      expect(await screen.findByRole("button", { name: "젬그랩 1분 전 팀 상세" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "젬그랩 15분 전 팀 상세" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "젬그랩 방금 전 팀 상세" })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("팀 상세 패널의 안쪽 상자가 펼침 움직임(isg-reveal)을 단다: 열 때마다 보이는 상자라 열림마다 다시 재생된다", async () => {
+    const user = userEvent.setup();
+    useMore([]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, false)} />);
+    const toggle = rows()[0];
+    const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(panel).not.toHaveClass("isg-reveal");
+    await user.click(toggle);
+    const inner = panel.firstElementChild;
+    expect(inner).toHaveClass("isg-reveal");
+    expect(within(inner as HTMLElement).getByRole("region", { name: "우리 팀 패배" })).toBeInTheDocument();
+    // 접으면 패널만 숨고 안쪽은 남는다(다시 열면 hidden 이 풀리며 움직임이 다시 돈다)
+    await user.click(toggle);
+    expect(panel).toHaveAttribute("hidden");
+    expect(panel.firstElementChild).toBe(inner);
+  });
+
+  describe("더 보기 알림(화면 밖 상태 글자)", () => {
+    const moreStatus = () => screen.getByRole("region", { name: "최근 전투" }).querySelector(".isg-sr[role='status']");
+
+    it("누른 더 보기가 성공하면 '전투 n개를 더 불러왔어요'(n = 붙은 수)를 알리고, 다시 누를 때 비운다", async () => {
+      const user = userEvent.setup();
+      useMore([
+        { body: { content: [versus(40, "VICTORY"), versus(41, "DEFEAT")], hasNext: true } },
+        { wait: 200, body: { content: [versus(42, "VICTORY")], hasNext: false } },
+      ]);
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+      const status = moreStatus();
+      expect(status).toBeEmptyDOMElement();
+
+      await user.click(screen.getByRole("button", { name: "더 보기" }));
+      await waitFor(() => expect(status).toHaveTextContent("전투 2개를 더 불러왔어요"));
+      expect(rows()).toHaveLength(6);
+
+      await user.click(screen.getByRole("button", { name: "더 보기" }));
+      expect(status).toBeEmptyDOMElement();
+      await waitFor(() => expect(status).toHaveTextContent("전투 1개를 더 불러왔어요"));
+      expect(rows()).toHaveLength(7);
+      // 끝 글자로 바뀌어도 같은 자리에 남는다
+      expect(moreStatus()).toBe(status);
+    });
+
+    it("실패하면 알리지 않고, 다시 시도가 성공하면 알린다", async () => {
+      const user = userEvent.setup();
+      useMore([{ status: 400 }, { body: { content: [versus(40, "VICTORY")], hasNext: false } }]);
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+      await user.click(screen.getByRole("button", { name: "더 보기" }));
+      expect(await screen.findByText("전투 기록을 불러오지 못했어요")).toBeInTheDocument();
+      expect(moreStatus()).toBeEmptyDOMElement();
+      await user.click(screen.getByRole("button", { name: "다시 시도" }));
+      await waitFor(() => expect(moreStatus()).toHaveTextContent("전투 1개를 더 불러왔어요"));
+    });
+
+    it("붙은 전투가 없으면 알리지 않는다(끝 글자로 포커스가 간다)", async () => {
+      const user = userEvent.setup();
+      useMore([{ body: { content: [], hasNext: false } }]);
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+      await user.click(screen.getByRole("button", { name: "더 보기" }));
+      await waitFor(() => expect(screen.getByText("더 이상 기록이 없어요")).toHaveFocus());
+      expect(moreStatus()).toBeEmptyDOMElement();
+    });
+
+    it("갱신 등으로 다시 받은 것은 알리지 않는다", async () => {
+      useMore([{ body: { content: [versus(-5, "VICTORY"), ...FIRST], hasNext: false } }]);
+      const { queryClient } = renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
+      await act(() => queryClient.invalidateQueries());
+      await waitFor(() => expect(rows()).toHaveLength(5));
+      expect(moreStatus()).toBeEmptyDOMElement();
+    });
   });
 });

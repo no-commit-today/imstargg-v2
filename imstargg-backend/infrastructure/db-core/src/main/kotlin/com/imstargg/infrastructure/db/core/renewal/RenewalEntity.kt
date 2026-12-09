@@ -58,19 +58,14 @@ class RenewalEntity(
     val version: Long = 0
 
     /**
-     * 도메인이 계산한 요청-측 상태를 그대로 반영한다 (요청/재요청). 상태 전이 규칙은 도메인이 소유하며
-     * 이 메서드는 필드 동기화만 한다. 모듈 경계상(db-core ↛ core-api) 도메인 객체 대신 필드를 받는다.
+     * 요청(재요청) 전이. 어느 상태에서든 REQUESTED 로 되돌리고 실행·완료 시각을 지운다. 재요청을 받아도 되는지(시간 규칙)는
+     * core-api 의 도메인이 먼저 판단한다 — 모듈 경계상(db-core ↛ core-api) 그 규칙을 여기 두지 않는다.
      */
-    fun update(
-        status: RenewalStatus,
-        requestedAt: Instant,
-        executedAt: Instant?,
-        completedAt: Instant?,
-    ) {
-        this.status = status
+    fun request(requestedAt: Instant) {
+        status = RenewalStatus.REQUESTED
         this.requestedAt = requestedAt
-        this.executedAt = executedAt
-        this.completedAt = completedAt
+        executedAt = null
+        completedAt = null
     }
 
     fun toPending() {

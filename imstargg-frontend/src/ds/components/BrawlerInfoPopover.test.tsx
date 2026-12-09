@@ -7,7 +7,7 @@ import {
   BrawlerInfoItem,
   BrawlerInfoPart,
   BrawlerInfoPopover,
-  BrawlerInfoStats,
+  BrawlerInfoFigures,
 } from "./BrawlerInfoPopover";
 import { ItemSlots, ItemSlotsButton } from "./ItemSlots";
 
@@ -29,7 +29,7 @@ function Harness({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
         <BrawlerInfoDescription>
           게임 설명 <strong>강조</strong> 문장
         </BrawlerInfoDescription>
-        <BrawlerInfoStats
+        <BrawlerInfoFigures
           items={[
             { label: "체력", value: "5,600" },
             { label: "이동 속도", value: null },

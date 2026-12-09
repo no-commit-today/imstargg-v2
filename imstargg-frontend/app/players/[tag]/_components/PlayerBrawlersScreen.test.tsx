@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
@@ -59,9 +59,9 @@ type Reply = { body?: Record<string, unknown>; status?: number; wait?: number };
 function useStats(replies: Record<string, Reply>) {
   const calls: string[] = [];
   server.use(
-    http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, async ({ request, params }) => {
+    http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, async ({ request, params }) => {
       const sp = new URL(request.url).searchParams;
-      const key = `${params.kind}:${sp.get("seasonNumber") ?? sp.get("seasonId")}`;
+      const key = `${params.type}:${sp.get("seasonNumber") ?? sp.get("seasonId")}`;
       calls.push(key);
       const r = replies[key] ?? { status: 404 };
       if (r.wait) await delay(r.wait);
@@ -106,7 +106,7 @@ describe("PlayerBrawlersScreen", () => {
     expect(within(table()).getByText("최고 1,298")).toBeInTheDocument();
     expect(within(table()).getByRole("img", { name: "프레스티지 2" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "트로피전" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("button", { name: /시즌 31/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /시즌 31/ })).toBeInTheDocument();
     expect(calls).toHaveLength(0);
   });
 
@@ -120,14 +120,31 @@ describe("PlayerBrawlersScreen", () => {
     await waitFor(() => expect(table()).not.toHaveAttribute("aria-busy"));
     expect(calls).toEqual(["solo-ranked:11"]);
     expect(rowNames()).toEqual(["불", "콜트", "팸", "프랭크"]);
-    expect(screen.getByRole("button", { name: /시즌 11/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /시즌 11/ })).toBeInTheDocument();
+  });
+
+  it("유형 · 시즌을 바꾸는 동안 앞 값으로 그린 역할 칸도 aria-busy 이고, 받은 뒤 풀린다", async () => {
+    const user = userEvent.setup();
+    useStats({ "solo-ranked:11": { body: RANKED_11, wait: 150 }, "solo-ranked:10": { body: RANKED_11, wait: 150 } });
+    renderScreen();
+    const roles = () => screen.getByRole("radiogroup", { name: "역할" });
+    expect(roles()).not.toHaveAttribute("aria-busy");
+
+    await user.click(screen.getByRole("radio", { name: "경쟁전" }));
+    await waitFor(() => expect(roles()).toHaveAttribute("aria-busy", "true"));
+    await waitFor(() => expect(roles()).not.toHaveAttribute("aria-busy"));
+
+    await user.click(screen.getByRole("combobox", { name: /시즌 11/ }));
+    await user.click(screen.getByRole("option", { name: "시즌 10" }));
+    await waitFor(() => expect(roles()).toHaveAttribute("aria-busy", "true"));
+    await waitFor(() => expect(roles()).not.toHaveAttribute("aria-busy"));
   });
 
   it("시즌을 고르면 주소 season · 그 시즌 통계", async () => {
     const user = userEvent.setup();
     const calls = useStats({ "ranked:30": { body: TROPHY_30 } });
     renderScreen();
-    await user.click(screen.getByRole("button", { name: /시즌 31/ }));
+    await user.click(screen.getByRole("combobox", { name: /시즌 31/ }));
     await user.click(screen.getByRole("option", { name: "시즌 30" }));
     expect(window.location.search).toBe("?season=30");
     await waitFor(() => expect(rowNames()[0]).toBe("프랭크"));
@@ -162,7 +179,7 @@ describe("PlayerBrawlersScreen", () => {
     useStats({});
     renderScreen();
     const sortGroup = screen.getByRole("group", { name: "정렬" });
-    await user.click(within(sortGroup).getByRole("button", { name: /정렬/ }));
+    await user.click(within(sortGroup).getByRole("combobox", { name: /정렬/ }));
     await user.click(screen.getByRole("option", { name: "트로피" }));
     expect(rowNames()).toEqual(["콜트", "팸", "불", "프랭크"]);
     await user.click(within(sortGroup).getByRole("button", { name: "내림차순" }));
@@ -181,22 +198,50 @@ describe("PlayerBrawlersScreen", () => {
     expect(rowNames()).toEqual(["콜트", "팸", "불", "프랭크"]);
   });
 
+  it("앞 시즌이 빈 시즌이면 다른 시즌을 받는 동안 그 빈 상태를 남기지 않고 받는 중이다", async () => {
+    const user = userEvent.setup();
+    useStats({ "ranked:30": { body: TROPHY_30, wait: 150 } });
+    const { container } = renderScreen({ ...TROPHY_31, totalBattleCount: 0, items: [] });
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    expect(screen.getByText("이 시즌 통계 데이터가 없어요")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("combobox", { name: /시즌 31/ }));
+    await user.click(screen.getByRole("option", { name: "시즌 30" }));
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByText("이 시즌 통계 데이터가 없어요")).toBeNull();
+
+    await waitFor(() => expect(screen.getByRole("radiogroup", { name: "역할" })).toBeInTheDocument());
+    expect(loading()).toBeNull();
+    expect(rowNames()[0]).toBe("프랭크");
+  });
+
   it("실패: '통계를 불러오지 못했어요' + [다시 시도], 표의 전투 · 승률은 –", async () => {
     const user = userEvent.setup();
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get(`*/v1/statistics/players/${ENC}/brawler/:kind`, () =>
-        fail ? new HttpResponse(null, { status: 400 }) : HttpResponse.json(RANKED_11),
-      ),
+      http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 400 });
+        await delay(100);
+        return HttpResponse.json(RANKED_11);
+      }),
     );
     renderScreen();
     await user.click(screen.getByRole("radio", { name: "경쟁전" }));
     expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     expect(within(table()).queryByText("62.0%")).toBeNull();
     fail = false;
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(screen.queryByText("통계를 불러오지 못했어요")).toBeNull());
     expect(rowNames()[0]).toBe("불");
+    expect(hits).toBe(failedHits + 1);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+    expect(screen.getByRole("heading", { name: "보유 브롤러" })).toHaveFocus();
   });
 
   it("빌드 칸은 정보 창 버튼, 1024 미만 펼친 행에 빌드 · 최고 트로피 · 승-패-무 · 프레스티지", async () => {
@@ -209,5 +254,48 @@ describe("PlayerBrawlersScreen", () => {
     expect(within(detail).getByText("88-52-2")).toBeInTheDocument();
     expect(within(detail).getByText("1,298")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "콜트 빌드 정보" })).toHaveLength(2);
+  });
+});
+
+/*
+ * 정렬 움직임(FLIP): jsdom 은 배치를 하지 않아 offsetTop 이 늘 0 이다. 행 자리를 형제 차례 × 48px 로 두어
+ * 정렬 전에 자리를 쟀는지(capture)를 행의 isg-move 로 본다(useRowMove.test 와 같은 가짜).
+ */
+describe("PlayerBrawlersScreen — 정렬 움직임", () => {
+  let restore: (() => void) | null = null;
+  beforeEach(() => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+    Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.parentElement ? Array.from(this.parentElement.children).indexOf(this) * 48 : 0;
+      },
+    });
+    restore = () => {
+      if (original) Object.defineProperty(HTMLElement.prototype, "offsetTop", original);
+    };
+  });
+  afterEach(() => restore?.());
+
+  const moving = () => Array.from(document.querySelectorAll<HTMLElement>("tbody tr.isg-table__row.isg-move")).map((r) => r.dataset.rowKey);
+
+  it("방향 버튼으로 정렬을 바꿔도 자리를 먼저 재어 행이 새 자리로 미끄러진다", async () => {
+    const user = userEvent.setup();
+    useStats({});
+    renderScreen();
+    expect(rowNames()).toEqual(["콜트", "팸", "불", "프랭크"]);
+    await user.click(within(screen.getByRole("group", { name: "정렬" })).getByRole("button", { name: "내림차순" }));
+    expect(rowNames()).not.toEqual(["콜트", "팸", "불", "프랭크"]);
+    expect(moving().length).toBeGreaterThan(0);
+  });
+
+  it("정렬 셀렉트로 기준을 바꿔도 자리를 먼저 재어 행이 새 자리로 미끄러진다", async () => {
+    const user = userEvent.setup();
+    useStats({});
+    renderScreen();
+    await user.click(within(screen.getByRole("group", { name: "정렬" })).getByRole("combobox", { name: /정렬/ }));
+    await user.click(screen.getByRole("option", { name: "이름" }));
+    expect(rowNames()).not.toEqual(["콜트", "팸", "불", "프랭크"]);
+    expect(moving().length).toBeGreaterThan(0);
   });
 });

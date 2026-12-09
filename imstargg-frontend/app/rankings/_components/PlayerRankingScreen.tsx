@@ -9,6 +9,8 @@ import { useShallowSearchParams } from "@/web/shallowSearch";
 import type { PlayerRankingPageData } from "../_lib/loadRankings";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, playerRankingRow, rankingTableLabel } from "../_lib/rankingRows";
 import { RankingResult } from "./RankingResult";
+import { serverSnapshot } from "@/web/serverSnapshot";
+import { useRetry } from "@/web/queryFailed";
 
 /** 주소 `country`(글로벌이면 뺀다). */
 const DEFAULTS = { country: DEFAULT_COUNTRY };
@@ -17,15 +19,17 @@ const DEFAULTS = { country: DEFAULT_COUNTRY };
  * 플레이어 랭킹(`/rankings`, 보드 RankingDesktop · RankingMobile)의 거르기 줄과 표. 국가는 주소(shallow) + 쿼리로 바꾸고,
  * 서버 값(글로벌)은 같은 키일 때만 첫 데이터다. 바꾸는 동안은 앞 표를 두고 aria-busy.
  */
-export function PlayerRankingScreen({ rankings }: PlayerRankingPageData) {
+export function PlayerRankingScreen({ rankings, renderedAt }: PlayerRankingPageData) {
   const [params, setParams] = useShallowSearchParams(DEFAULTS);
   const country = parseCountry(params.country);
   const query = useQuery({
     ...rankingQueries.players(country),
-    initialData: country === DEFAULT_COUNTRY ? rankings : undefined,
+    ...serverSnapshot(country === DEFAULT_COUNTRY ? rankings : null, renderedAt),
     placeholderData: keepPreviousData,
   });
-  const rows = useMemo(() => query.data?.map(playerRankingRow), [query.data]);
+  const retry = useRetry(query);
+  const data = retry.data;
+  const rows = useMemo(() => data?.map(playerRankingRow), [data]);
 
   return (
     <>
@@ -34,8 +38,7 @@ export function PlayerRankingScreen({ rankings }: PlayerRankingPageData) {
       </FilterBar>
       <RankingResult
         rows={rows}
-        isError={query.isError}
-        onRetry={() => void query.refetch()}
+        retry={retry}
         busy={query.isPlaceholderData}
         label={rankingTableLabel(country, "플레이어")}
         nameHeader="플레이어"

@@ -62,7 +62,7 @@ describe("/rankings · /rankings/clubs · /rankings/brawlers", () => {
     expectFrame("플레이어");
     const table = screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
     expect(within(table).getByRole("link", { name: "별빛여우" })).toHaveAttribute("href", "/players/%232PQ9L8YV");
-    expect(screen.getByRole("button", { name: /국가/ })).toHaveTextContent("글로벌");
+    expect(screen.getByRole("combobox", { name: /국가/ })).toHaveTextContent("글로벌");
   });
 
   it("클럽: 첫 순위 행", async () => {

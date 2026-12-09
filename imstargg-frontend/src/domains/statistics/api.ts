@@ -2,15 +2,15 @@ import { apiFetch, buildQuery, type FetchOpts } from "@/lib/http/client";
 import type { ListResponse } from "@/lib/http/types";
 import { toUrlPath } from "@/lib/tag";
 import type {
-  BrawlerEnemyResultStatisticsItemResponse,
-  BrawlerItemOwnershipStatisticsResponse,
-  BrawlerPairResultStatisticsItemResponse,
-  BrawlerRankStatisticsResponse,
-  BrawlerResultStatisticsResponse,
-  BrawlerTrioResultStatisticsItemResponse,
+  BrawlerEnemyResultStatsItemResponse,
+  BrawlerItemOwnershipStatsResponse,
+  BrawlerPairResultStatsItemResponse,
+  BrawlerRankStatsResponse,
+  BrawlerResultStatsResponse,
+  BrawlerTrioResultStatsItemResponse,
   BrawlerTrophyRangeDto,
-  PlayerBrawlerStatisticsResponse,
-  StatisticsPatchResponse,
+  PlayerBrawlerStatsResponse,
+  StatsPatchResponse,
   StatsTierRangeDto,
 } from "@/domains/statistics/dto";
 export type BrawlerResultParams = {
@@ -25,19 +25,8 @@ export type BrawlerRankParams = {
   patchDate: string;
 };
 
-export type PairResultParams = {
-  brawlerId: number;
-  tierRange: StatsTierRangeDto;
-  patchDate: string;
-};
-
-export type TrioResultParams = {
-  brawlerId: number;
-  tierRange: StatsTierRangeDto;
-  patchDate: string;
-};
-
-export type EnemyResultParams = {
+/** 한 브롤러 기준 조합 통계(2인 · 3인 · 상대)의 쿼리 인자. 세 경로가 같은 계약이다. */
+export type BrawlerCombinationParams = {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
   patchDate: string;
@@ -48,42 +37,42 @@ export type ItemOwnershipParams = {
   trophyRange: BrawlerTrophyRangeDto;
 };
 
-export const statisticsApi = {
+export const statsApi = {
   patches: (opts?: FetchOpts) =>
-    apiFetch<ListResponse<StatisticsPatchResponse>>("/v1/statistics/patches", opts),
+    apiFetch<ListResponse<StatsPatchResponse>>("/v1/statistics/patches", opts),
 
   brawlerResult: (p: BrawlerResultParams, opts?: FetchOpts) =>
-    apiFetch<BrawlerResultStatisticsResponse>(
+    apiFetch<BrawlerResultStatsResponse>(
       `/v1/statistics/brawler/result${buildQuery(p)}`,
       opts,
     ),
 
   brawlerRank: (p: BrawlerRankParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<BrawlerRankStatisticsResponse>>(
+    apiFetch<ListResponse<BrawlerRankStatsResponse>>(
       `/v1/statistics/brawler/rank${buildQuery(p)}`,
       opts,
     ),
 
-  pairResult: (p: PairResultParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<BrawlerPairResultStatisticsItemResponse>>(
+  pairResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
+    apiFetch<ListResponse<BrawlerPairResultStatsItemResponse>>(
       `/v1/statistics/brawler/pair/result${buildQuery(p)}`,
       opts,
     ),
 
-  trioResult: (p: TrioResultParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<BrawlerTrioResultStatisticsItemResponse>>(
+  trioResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
+    apiFetch<ListResponse<BrawlerTrioResultStatsItemResponse>>(
       `/v1/statistics/brawler/trio/result${buildQuery(p)}`,
       opts,
     ),
 
-  enemyResult: (p: EnemyResultParams, opts?: FetchOpts) =>
-    apiFetch<ListResponse<BrawlerEnemyResultStatisticsItemResponse>>(
+  enemyResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
+    apiFetch<ListResponse<BrawlerEnemyResultStatsItemResponse>>(
       `/v1/statistics/brawler/enemy/result${buildQuery(p)}`,
       opts,
     ),
 
   itemOwnership: (p: ItemOwnershipParams, opts?: FetchOpts) =>
-    apiFetch<BrawlerItemOwnershipStatisticsResponse>(
+    apiFetch<BrawlerItemOwnershipStatsResponse>(
       `/v1/statistics/brawler/item/ownership${buildQuery(p)}`,
       opts,
     ),
@@ -100,5 +89,5 @@ function playerSeasonPath(tag: string, type: PlayerSeasonType, season: number) {
 }
 
 export function playerSeasonStats(tag: string, type: PlayerSeasonType, season: number, opts?: FetchOpts) {
-  return apiFetch<PlayerBrawlerStatisticsResponse>(playerSeasonPath(tag, type, season), opts);
+  return apiFetch<PlayerBrawlerStatsResponse>(playerSeasonPath(tag, type, season), opts);
 }

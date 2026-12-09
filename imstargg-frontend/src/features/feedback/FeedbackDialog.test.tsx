@@ -59,6 +59,9 @@ describe("FeedbackDialog", () => {
     await user.type(within(dialog).getByRole("textbox", { name: "의견" }), "좋아요");
     expect(send).toBeEnabled();
     expect(within(dialog).getByText("3 / 2,000")).toBeInTheDocument();
+    const textbox = within(dialog).getByRole("textbox", { name: "의견" });
+    expect(textbox).toBeRequired();
+    expect(textbox).toHaveAccessibleDescription("3 / 2,000");
   });
 
   it("공백뿐인 본문은 보낼 수 없다", async () => {

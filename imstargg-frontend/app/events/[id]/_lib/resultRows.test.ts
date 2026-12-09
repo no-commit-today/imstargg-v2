@@ -35,7 +35,7 @@ const item = (b: Brawler | null, tier: StatsTier | null, score: number, win: num
 });
 
 describe("joinResultRows", () => {
-  it("이벤트 통계 순서대로 전체 승률을 잇고 차이(%p)를 낸다. 등급 없는 행 · 브롤러 없는 행은 뺀다", () => {
+  it("이벤트 통계 순서대로 전체 승률을 잇고 차이(%p)를 낸다. 티어 없는 행 · 브롤러 없는 행은 뺀다", () => {
     const rows = joinResultRows(
       [
         item(FROG, "S", 95, 0.716, 0.053, 15349),
@@ -53,7 +53,7 @@ describe("joinResultRows", () => {
     ]);
   });
 
-  it("전체 통계의 등급이 없어도(표본 부족) 승률은 잇는다", () => {
+  it("전체 통계의 티어가 없어도(표본 부족) 승률은 잇는다", () => {
     const rows = joinResultRows([item(COLT, "A", 60, 0.55)], [item(COLT, null, 0, 0.5)]);
     expect(rows[0].overallWinRate).toBe(0.5);
     expect(rows[0].diff).toBe(5);
@@ -80,19 +80,19 @@ describe("sortResultRows", () => {
   );
 
   it("처음 정렬은 티어 내림차순(티어 점수)", () => {
-    expect(DEFAULT_RESULT_SORT).toEqual({ key: "tier", direction: "descending" });
+    expect(DEFAULT_RESULT_SORT).toEqual({ key: "tier", order: "descending" });
     expect(sortResultRows(rows, DEFAULT_RESULT_SORT).map((r) => r.brawler.name)).toEqual(["선더 프로그", "빈스", "팸"]);
   });
 
   it("전체 대비는 차이가 없는 행(전체 승률 없음)을 방향과 상관없이 끝에 둔다", () => {
-    expect(sortResultRows(rows, { key: "diff", direction: "descending" }).map((r) => r.brawler.name)).toEqual(["빈스", "선더 프로그", "팸"]);
-    expect(sortResultRows(rows, { key: "diff", direction: "ascending" }).map((r) => r.brawler.name)).toEqual(["선더 프로그", "빈스", "팸"]);
+    expect(sortResultRows(rows, { key: "diff", order: "descending" }).map((r) => r.brawler.name)).toEqual(["빈스", "선더 프로그", "팸"]);
+    expect(sortResultRows(rows, { key: "diff", order: "ascending" }).map((r) => r.brawler.name)).toEqual(["선더 프로그", "빈스", "팸"]);
   });
 
   it("승률 · 픽률 · 전투로 정렬한 새 배열", () => {
-    expect(sortResultRows(rows, { key: "pickRate", direction: "descending" }).map((r) => r.brawler.name)).toEqual(["팸", "선더 프로그", "빈스"]);
-    expect(sortResultRows(rows, { key: "battleCount", direction: "ascending" }).map((r) => r.brawler.name)).toEqual(["빈스", "선더 프로그", "팸"]);
-    expect(sortResultRows(rows, { key: "winRate", direction: "ascending" }).map((r) => r.brawler.name)).toEqual(["팸", "빈스", "선더 프로그"]);
+    expect(sortResultRows(rows, { key: "pickRate", order: "descending" }).map((r) => r.brawler.name)).toEqual(["팸", "선더 프로그", "빈스"]);
+    expect(sortResultRows(rows, { key: "battleCount", order: "ascending" }).map((r) => r.brawler.name)).toEqual(["빈스", "선더 프로그", "팸"]);
+    expect(sortResultRows(rows, { key: "winRate", order: "ascending" }).map((r) => r.brawler.name)).toEqual(["팸", "빈스", "선더 프로그"]);
     expect(rows.map((r) => r.brawler.name)).toEqual(["선더 프로그", "빈스", "팸"]);
   });
 });

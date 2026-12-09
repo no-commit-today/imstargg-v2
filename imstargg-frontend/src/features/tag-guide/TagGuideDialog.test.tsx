@@ -27,9 +27,9 @@ describe("TagGuideDialog", () => {
     expect(within(dialog).getAllByRole("img")).toHaveLength(3);
   });
 
-  it("initialKind 가 club 이면 클럽 태그부터 연다", async () => {
+  it("initialType 가 club 이면 클럽 태그부터 연다", async () => {
     const user = userEvent.setup();
-    render(<TagGuideDialog initialKind="club" />);
+    render(<TagGuideDialog initialType="club" />);
     await user.click(screen.getByRole("button", { name: "태그 찾는 법" }));
     expect(await screen.findByRole("radio", { name: "클럽 태그" })).toBeChecked();
   });

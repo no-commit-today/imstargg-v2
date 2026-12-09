@@ -4,7 +4,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 /**
- * 사례는 게임 데이터 공개 리포의 최근 커밋 16개에 판정을 돌려 본 결과(설계 3.2)를 줄인 것이다.
+ * 사례는 게임 데이터 공개 리포의 최근 커밋 16개에 판정을 돌려 본 결과(`docs/superpowers/specs/2026-11-30-brawler-info-update-automation-design.md` 3.2)를 줄인 것이다.
  */
 class GameVersionDetectorTest {
     @Test

@@ -8,6 +8,7 @@ import { siteConfig } from "@/lib/site";
 import { HeaderSearchField } from "@/features/search/HeaderSearchField";
 import { TagGuideDialog } from "@/features/tag-guide/TagGuideDialog";
 import { SiteHeader } from "@/shell/SiteHeader";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
   title: "ImStarGG — 브롤스타즈 전적 · 통계 · 메타 검색",
@@ -25,15 +26,12 @@ const jsonLd = {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      // 통합 검색(설계 8절). 이름이든 태그든 /search 가 갈라 준다.
+      // 통합 검색(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 이름이든 태그든 /search 가 갈라 준다.
       urlTemplate: `${env.NEXT_PUBLIC_SITE_URL}${routes.search()}?q={search_term_string}`,
     },
     "query-input": "required name=search_term_string",
   },
 };
-
-/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데(layout.css l-main-mobile), 1024 이상 거터 24 · 최대 1280(l-main-desktop). */
-const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
 
 /**
  * 홈(보드 Main · HomeMobile): 헤더 띠를 키운 히어로에 큰 로고, 그 아래 통합 검색 칸 + [검색] 과 '태그 찾는 법' 만 둔다.
@@ -45,7 +43,7 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader current="home" variant="home" />
       <section aria-labelledby="home-title" className="bg-header-bg pt-48 pb-48 lg:pb-64">
-        <div className={`${CONTENT} flex justify-center`}>
+        <div className={`${PAGE_CONTENT} flex justify-center`}>
           <Image
             src={siteConfig.logo}
             alt={siteConfig.name}
@@ -60,7 +58,7 @@ export default function Page() {
           브롤스타즈 전적 · 브롤러 통계
         </h1>
       </section>
-      <main className={`${CONTENT} flex-1 pt-24 pb-48 lg:flex lg:justify-center lg:pt-32 lg:pb-64`}>
+      <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-48 lg:flex lg:justify-center lg:pt-32 lg:pb-64`}>
         <div className="flex w-full flex-col gap-4 lg:max-w-640 lg:self-start">
           <HeaderSearchField variant="home" />
           <TagGuideDialog

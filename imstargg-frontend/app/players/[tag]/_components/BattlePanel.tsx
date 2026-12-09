@@ -3,8 +3,8 @@ import { BrawlerAvatar, GameImage, ResultBadge } from "@/ds/components";
 import type { BattlePanel as Panel, PanelPlayer, PanelTeam } from "../_lib/battleRows";
 
 /*
- * 펼친 전투(보드 `l-panel`): 결과형은 팀 카드 둘, 순위형(쇼다운)은 순위 카드. 디자인 시스템에 없는 조립이다(결정 기록 26장).
- * 처치 · 사망 · 피해량 열과 밴 줄은 응답에 없어 두지 않는다(데이터 공백 문서 1절).
+ * 펼친 전투(보드 `l-panel`): 결과형은 팀 카드 둘, 순위형(쇼다운)은 순위 카드. 디자인 시스템에 없는 조립이다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 26장).
+ * 처치 · 사망 · 피해량 열과 밴 줄은 응답에 없어 두지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
  * 선수 이름 링크는 덮개(::after)가 줄 · 카드 전체를 누르는 자리로 만든다(보드 `.l-player__link::after`).
  * 한 쪽에 링크가 수십 개라 미리 받지 않는다(플레이어 상세는 요청 때 그리는 쪽이다).
  */
@@ -16,8 +16,6 @@ const DASH = (
   </span>
 );
 
-/** 행 면 위의 작은 표시(보드 `l-tag`): 행 안의 채운 칩은 `--control-bg` 로 채운다(README ResultBadge). */
-export const TAG_CLASS = "label inline-flex h-20 flex-none items-center rounded-6 bg-(--control-bg) px-8 text-ink-2";
 
 function PlayerLink({ p }: { p: PanelPlayer }) {
   return (
@@ -34,7 +32,7 @@ function PlayerLink({ p }: { p: PanelPlayer }) {
 const TEAM_COLS = "grid grid-cols-[minmax(0,1fr)_40px] items-center gap-x-4 lg:grid-cols-[minmax(0,1fr)_40px_52px] lg:gap-x-8";
 
 function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
-  const resultText = team.result === "win" ? "승리" : team.result === "loss" ? "패배" : team.result === "draw" ? "무승부" : null;
+  const resultText = team.result === "victory" ? "승리" : team.result === "defeat" ? "패배" : team.result === "draw" ? "무승부" : null;
   return (
     <section
       className="grid gap-4 rounded-12 bg-surface px-4 py-8 [--control-bg:var(--fill)] lg:p-12"
@@ -60,7 +58,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
             data-me={p.me ? "" : undefined}
           >
             <div className="flex min-w-0 items-center gap-6 lg:gap-8">
-              <BrawlerAvatar kind="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} />
+              <BrawlerAvatar type="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} decorative />
               <div className="grid min-w-0">
                 <PlayerLink p={p} />
                 <span className="flex min-w-0 flex-nowrap items-center gap-4">
@@ -72,7 +70,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
                       {p.power}
                     </span>
                   </span>
-                  {p.star ? <span className={TAG_CLASS}>스타</span> : null}
+                  {p.star ? <span className="isg-tag">스타</span> : null}
                 </span>
               </div>
             </div>
@@ -104,7 +102,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
 }
 
 export function BattlePanelView({ panel }: { panel: Panel }) {
-  if (panel.kind === "versus") {
+  if (panel.type === "versus") {
     return (
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-12">
         {panel.teams.map((team) => (
@@ -122,7 +120,7 @@ export function BattlePanelView({ panel }: { panel: Panel }) {
             <div key={p.key} className="relative grid gap-4">
               <div className="flex min-w-0 items-center gap-6">
                 <span className="label min-w-24 flex-none text-ink-2">{i === 0 ? `#${card.rank}` : null}</span>
-                <BrawlerAvatar kind="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} className="flex-none" />
+                <BrawlerAvatar type="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} className="flex-none" decorative />
                 <PlayerLink p={p} />
               </div>
               <div className="flex min-w-0 items-center justify-between gap-6 text-ink-2">

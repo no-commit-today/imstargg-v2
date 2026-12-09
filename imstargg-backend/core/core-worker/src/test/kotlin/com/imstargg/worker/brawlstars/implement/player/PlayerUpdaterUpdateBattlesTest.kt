@@ -5,9 +5,9 @@ import com.imstargg.client.brawlstars.response.BrawlerStatResponse
 import com.imstargg.client.brawlstars.response.PlayerClubResponse
 import com.imstargg.client.brawlstars.response.PlayerIconResponse
 import com.imstargg.client.brawlstars.response.PlayerResponse
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerModeStatEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
@@ -251,9 +251,9 @@ class PlayerUpdaterUpdateBattlesTest(
 
         val saved = battleTeamPlayerRepository.findAll().single()
         assertThat(saved.stats).isEqualTo(
-            BattleTeamPlayerEntityStats(3, 2, 25438, 1200, 18021, BattleTeamPlayerEntityModeStat("goals", 1)),
+            BattleTeamPlayerStatsEmbeddable(3, 2, 25438, 1200, 18021, BattleTeamPlayerModeStatEmbeddable("goals", 1)),
         )
-        assertThat(saved.bannedBrawler).isEqualTo(BattleTeamPlayerEntityBannedBrawler(16000022L, "TICK"))
+        assertThat(saved.bannedBrawler).isEqualTo(BattleTeamPlayerBannedBrawlerEmbeddable(16000022L, "TICK"))
     }
 
     @Test
@@ -306,10 +306,10 @@ class PlayerUpdaterUpdateBattlesTest(
         sut.update(createPlayerResponse(tag), battles)
 
         val teamPlayers = battleTeamPlayerRepository.findAll().associateBy { it.brawlStarsTag }
-        assertThat(teamPlayers.getValue("#AAA1").stats).isEqualTo(BattleTeamPlayerEntityStats(1, 2, 3, 4, 5))
+        assertThat(teamPlayers.getValue("#AAA1").stats).isEqualTo(BattleTeamPlayerStatsEmbeddable(1, 2, 3, 4, 5))
         assertThat(teamPlayers.getValue("#AAA1").bannedBrawler).isNull()
         assertThat(teamPlayers.getValue("#AAA2").stats).isNull()
-        assertThat(teamPlayers.getValue("#AAA2").bannedBrawler).isEqualTo(BattleTeamPlayerEntityBannedBrawler(16000022L, ""))
+        assertThat(teamPlayers.getValue("#AAA2").bannedBrawler).isEqualTo(BattleTeamPlayerBannedBrawlerEmbeddable(16000022L, ""))
     }
 
     private fun createTeams() =

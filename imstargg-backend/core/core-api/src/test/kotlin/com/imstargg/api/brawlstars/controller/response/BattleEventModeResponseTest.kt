@@ -1,5 +1,6 @@
 package com.imstargg.api.brawlstars.controller.response
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.brawlstars.domain.Messages
 import com.imstargg.api.brawlstars.domain.collection.CollectionEventModeTypes
@@ -33,6 +34,21 @@ class BattleEventModeResponseTest {
         val response = BattleEventModeResponse.of(mode(25), types)
 
         assertThat(response.resultType).isNull()
+    }
+
+    @Test
+    fun `모드 색 키를 colorKey 로 직렬화한다`() {
+        val json = ObjectMapper().readTree(ObjectMapper().writeValueAsString(BattleEventModeResponse.of(mode(20), types)))
+
+        assertThat(json.get("colorKey").asText()).isEqualTo("knockout")
+    }
+
+    @Test
+    fun `색을 정하지 않은 모드는 colorKey 가 null 이다`() {
+        val json = ObjectMapper().readTree(ObjectMapper().writeValueAsString(BattleEventModeResponse.of(mode(1), types)))
+
+        assertThat(json.has("colorKey")).isTrue()
+        assertThat(json.get("colorKey").isNull).isTrue()
     }
 
     private fun mode(id: Long) =

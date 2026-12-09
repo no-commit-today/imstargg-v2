@@ -1,11 +1,8 @@
 package com.imstargg.api.brawlstars.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
-import com.imstargg.api.brawlstars.domain.Message
-import com.imstargg.api.brawlstars.domain.Messages
 import com.imstargg.api.brawlstars.domain.event.BattleEvent
 import com.imstargg.api.brawlstars.domain.event.BattleEventMode
-import com.imstargg.api.brawlstars.implement.CloudFrontProperties
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity
@@ -89,10 +86,5 @@ class BattleEventRepository(
         return messageJpaRepository.findAllByTypeAndBrawlStarsIdIn(type, ids).groupBy { it.brawlStarsId }
     }
 
-    private fun toMessages(entities: List<MessageEntity>?): Messages {
-        if (entities.isNullOrEmpty()) return Messages(emptyMap())
-        return Messages.create(entities.map { Message(it.lang, it.content) })
-    }
-
-    private fun BrawlStarsImageEntity.toImageUrl(): String = "${cloudFrontProperties.baseUrl}/$storedName"
+    private fun BrawlStarsImageEntity.toImageUrl(): String = cloudFrontProperties.imageUrl(storedName)
 }

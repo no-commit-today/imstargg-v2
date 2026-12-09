@@ -1,4 +1,4 @@
-import type { StatisticsPatchResponse } from "@/domains/statistics/dto";
+import type { StatsPatchResponse } from "@/domains/statistics/dto";
 
 export interface StatsPatch {
   /** yyyy-MM-dd */
@@ -27,6 +27,6 @@ export function formatPatchLabel(patchDate: string): string {
   return `${Number(month)}월 ${Number(day)}일 패치`;
 }
 
-export function toStatsPatch(dto: StatisticsPatchResponse): StatsPatch {
+export function toStatsPatch(dto: StatsPatchResponse): StatsPatch {
   return { patchDate: dto.patchDate, lastBattleAt: dto.lastBattleAt };
 }

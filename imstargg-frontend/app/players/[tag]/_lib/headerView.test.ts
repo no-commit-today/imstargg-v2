@@ -54,7 +54,10 @@ describe("toProfileView", () => {
       level: "352",
       prestige: "35",
       fame: { label: "태양 명성 II", points: "66,242", imageUrl: "https://cdn.test/fame.webp" },
-      wins: { trio: "14,830", solo: "1,843", duo: "841", showdown: "2,684" },
+      victories3vs3: "14,830",
+      victoriesSolo: "1,843",
+      victoriesDuo: "841",
+      victoriesShowdown: "2,684",
       club: { name: "푸른 하늘 모임", href: "/clubs/%23CQRRY22LV" },
     });
   });
@@ -100,10 +103,10 @@ describe("toRankedKpi", () => {
 describe("toRecentKpis", () => {
   it("최근 25전투 승률(승 ÷ (승 + 패), 정수 %) · 승패 · 트로피 변동 합", () => {
     const list = [
-      battle({ result: "VICTORY", trophyChange: 8 }),
-      battle({ result: "VICTORY", trophyChange: 9 }),
-      battle({ result: "DEFEAT", trophyChange: -6 }),
-      battle({ result: "DRAW", trophyChange: 0 }),
+      battle({ result: "victory", trophyChange: 8 }),
+      battle({ result: "victory", trophyChange: 9 }),
+      battle({ result: "defeat", trophyChange: -6 }),
+      battle({ result: "draw", trophyChange: 0 }),
       battle({ result: null, trophyChange: null }),
     ];
     expect(toRecentKpis(list)).toEqual({ winRate: "67%", record: "2승 1패", trophyChange: "+11" });
@@ -111,15 +114,15 @@ describe("toRecentKpis", () => {
 
   it("26번째 전투부터는 세지 않는다", () => {
     const list = [
-      ...Array.from({ length: 25 }, () => battle({ result: "DEFEAT", trophyChange: -1 })),
-      battle({ result: "VICTORY", trophyChange: 100 }),
+      ...Array.from({ length: 25 }, () => battle({ result: "defeat", trophyChange: -1 })),
+      battle({ result: "victory", trophyChange: 100 }),
     ];
     expect(toRecentKpis(list)).toEqual({ winRate: "0%", record: "0승 25패", trophyChange: "−25" });
   });
 
   it("전투가 없거나 승 + 패가 0 이면 승률 · 승패는 null('–'), 트로피 변동은 전투가 없을 때만 null", () => {
     expect(toRecentKpis([])).toEqual({ winRate: null, record: null, trophyChange: null });
-    expect(toRecentKpis([battle({ result: "DRAW", trophyChange: 0 })])).toEqual({
+    expect(toRecentKpis([battle({ result: "draw", trophyChange: 0 })])).toEqual({
       winRate: null,
       record: null,
       trophyChange: "0",

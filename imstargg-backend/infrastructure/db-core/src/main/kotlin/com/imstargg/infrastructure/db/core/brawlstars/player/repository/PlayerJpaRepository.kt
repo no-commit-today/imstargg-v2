@@ -17,11 +17,10 @@ interface PlayerJpaRepository : JpaRepository<PlayerEntity, Long> {
 
     fun findTopByStatusOrderByIdDesc(status: PlayerStatus): PlayerEntity?
 
-    fun findAllByStatusAndIdGreaterThanEqualOrderByIdAsc(
+    fun findFirstByStatusAndIdGreaterThanEqualOrderByIdAsc(
         status: PlayerStatus,
         id: Long,
-        pageable: Pageable,
-    ): List<PlayerEntity>
+    ): PlayerEntity?
 
     fun findAllByBrawlStarsTagStartingWithOrderByTrophiesDescBrawlStarsTagAsc(
         brawlStarsTag: String,

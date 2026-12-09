@@ -1,23 +1,23 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
 import type { RoleFilterCell, SelectOption, TableSort } from "@/ds/components";
 import { formatPercent } from "@/lib/format";
-import { roleIconUrl, ROLE_ORDER } from "./labels";
+import { ROLE_ORDER } from "./labels";
 
 /*
- * 플레이어의 브롤러 탭: 보유 브롤러 × 그 시즌 통계(데이터 공백 문서 2절 '보유 × 시즌 통계 조인').
- * 역할 칸도 이 줄들의 합이다(결정 기록 33장 '행의 역할로 더한 값'). 역할별 통계 API 는 부르지 않는다.
+ * 플레이어의 브롤러 탭: 보유 브롤러 × 그 시즌 통계(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절 '보유 × 시즌 통계 조인').
+ * 역할 칸도 이 줄들의 합이다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 '행의 역할로 더한 값'). 역할별 통계 API 는 부르지 않는다.
  */
 
 export interface OwnedRow {
   brawler: Brawler;
   owned: PlayerBrawler;
   battles: number;
-  wins: number;
-  losses: number;
+  victories: number;
+  defeats: number;
   draws: number;
   /** 응답의 승률(승 ÷ 전체 전투). 전투가 없으면 null. */
   winRate: number | null;
@@ -36,8 +36,8 @@ export function joinOwnedWithSeason(owned: readonly PlayerBrawler[], stats: read
       brawler: o.brawler,
       owned: o,
       battles,
-      wins: s?.victoryCount ?? 0,
-      losses: s?.defeatCount ?? 0,
+      victories: s?.victoryCount ?? 0,
+      defeats: s?.defeatCount ?? 0,
       draws: s?.drawCount ?? 0,
       winRate: s && battles > 0 ? s.winRate : null,
     });
@@ -51,14 +51,14 @@ export type RoleValue = BrawlerRole | "";
 export function roleCells(rows: readonly OwnedRow[]): RoleFilterCell<RoleValue>[] {
   const sum = (list: readonly OwnedRow[]) => {
     const battles = list.reduce((n, r) => n + r.battles, 0);
-    const wins = list.reduce((n, r) => n + r.wins, 0);
-    return { battles, winRate: battles === 0 ? null : formatPercent(wins / battles) };
+    const victories = list.reduce((n, r) => n + r.victories, 0);
+    return { battles, winRate: battles === 0 ? null : formatPercent(victories / battles) };
   };
   return [
     { value: "", name: "전체", iconUrl: null, ...sum(rows) },
     ...ROLE_ORDER.map((role) => ({
       value: role,
-      name: ROLE_LABEL_KO[role],
+      name: roleLabel(role),
       iconUrl: roleIconUrl(role),
       ...sum(rows.filter((r) => r.brawler.role === role)),
     })),
@@ -73,7 +73,7 @@ export function filterOwnedRows(rows: readonly OwnedRow[], f: { role: BrawlerRol
 
 export type OwnedSortKey = "battles" | "winRate" | "trophies" | "power" | "rarity" | "name" | "latest";
 
-export const DEFAULT_OWNED_SORT: TableSort<OwnedSortKey> = { key: "battles", direction: "descending" };
+export const DEFAULT_OWNED_SORT: TableSort<OwnedSortKey> = { key: "battles", order: "descending" };
 
 /** 정렬 셀렉트(보드 일곱 가지, 결정 기록 33장 사람 결정 B). 표 머리 정렬 버튼도 같은 키를 쓴다. */
 export const OWNED_SORT_OPTIONS: readonly SelectOption<OwnedSortKey>[] = [
@@ -111,7 +111,7 @@ function compareKey(a: OwnedRow, b: OwnedRow, key: OwnedSortKey): number {
     case "name":
       return a.brawler.name.localeCompare(b.brawler.name, "ko");
     case "latest":
-      // 출시 순 값이 응답에 없어 브롤러 id 순으로 대신한다(설계 5절).
+      // 출시 순 값이 응답에 없어 브롤러 id 순으로 대신한다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
       return a.brawler.id - b.brawler.id;
   }
 }
@@ -121,7 +121,7 @@ function compareKey(a: OwnedRow, b: OwnedRow, key: OwnedSortKey): number {
  * 같은 값이면 트로피, 그다음 브롤러 id 를 같은 방향으로 본다(기본 '전투 많은 순, 같으면 트로피 높은 순').
  */
 export function sortOwnedRows(rows: readonly OwnedRow[], sort: TableSort<OwnedSortKey>): OwnedRow[] {
-  const sign = sort.direction === "descending" ? -1 : 1;
+  const sign = sort.order === "descending" ? -1 : 1;
   return [...rows].sort((a, b) => {
     const dim = Number(a.battles === 0) - Number(b.battles === 0);
     if (dim !== 0) return dim;

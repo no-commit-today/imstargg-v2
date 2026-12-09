@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AdminLayout } from "../admin-layout";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,15 +19,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getEventModes, createEventMode, uploadEventModeImage } from "@/lib/api";
+import { getEventModes, registerEventMode, uploadEventModeImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import { COLLECTION_EVENT_MODE_TYPE_LABELS, type BattleEventMode } from "@/lib/types";
+import { COLLECTION_EVENT_MODE_TYPE_LABELS } from "@/lib/types";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 import Link from "next/link";
 import { toast } from "sonner";
 
 export default function EventModeListPage() {
-  const [eventModes, setEventModes] = useState<BattleEventMode[]>([]);
+  const { data: eventModes, failed, reload: loadEventModes } = useLoad(getEventModes);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<{
     brawlStarsId: string;
@@ -44,12 +45,6 @@ export default function EventModeListPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadEventModes = () => getEventModes().then(setEventModes);
-
-  useEffect(() => {
-    loadEventModes();
-  }, []);
-
   const resetForm = () => {
     setForm({
       brawlStarsId: "",
@@ -60,7 +55,7 @@ export default function EventModeListPage() {
     setImageFile(null);
   };
 
-  const handleCreate = async () => {
+  const handleRegister = async () => {
     const id = Number(form.brawlStarsId);
     if (!id || !form.brawlStarsName) {
       toast.error("ID와 이름(brawlStarsName)을 입력해주세요.");
@@ -68,24 +63,26 @@ export default function EventModeListPage() {
     }
     setSubmitting(true);
     try {
-      await createEventMode({
+      await registerEventMode({
         brawlStarsId: id,
         brawlStarsName: form.brawlStarsName,
-        names: { KOREAN: form.ko, ENGLISH: form.en },
+        messages: { KOREAN: form.ko, ENGLISH: form.en },
       });
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       setSubmitting(false);
       return;
     }
+    let imageFailed = false;
     if (imageFile) {
       try {
         await uploadEventModeImage(id, imageFile);
-      } catch {
-        toast.error("등록은 됐지만 아이콘 업로드에 실패했습니다. 편집에서 다시 업로드하세요.");
+      } catch (e) {
+        imageFailed = true;
+        toast.error(failureMessage(e, "등록은 됐지만 아이콘 업로드에 실패했습니다. 편집에서 다시 업로드하세요."));
       }
     }
-    toast.success("이벤트 모드가 등록되었습니다.");
+    if (!imageFailed) toast.success("이벤트 모드가 등록되었습니다.");
     setSubmitting(false);
     setOpen(false);
     resetForm();
@@ -93,7 +90,7 @@ export default function EventModeListPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">이벤트 모드 관리</h2>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -134,7 +131,7 @@ export default function EventModeListPage() {
                 <Label>아이콘 (선택)</Label>
                 <PendingImageInput file={imageFile} onChange={setImageFile} />
               </div>
-              <Button onClick={handleCreate} className="w-full" disabled={submitting}>
+              <Button onClick={handleRegister} className="w-full" disabled={submitting}>
                 {submitting ? "등록 중..." : "등록"}
               </Button>
             </div>
@@ -142,36 +139,40 @@ export default function EventModeListPage() {
         </Dialog>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>BrawlStars ID</TableHead>
-            <TableHead>BrawlStars Name</TableHead>
-            <TableHead>이름 (KO)</TableHead>
-            <TableHead>이름 (EN)</TableHead>
-            <TableHead>통계 수집</TableHead>
-            <TableHead>아이콘</TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {eventModes.map((m) => (
-            <TableRow key={m.brawlStarsId}>
-              <TableCell>{m.brawlStarsId}</TableCell>
-              <TableCell>{m.brawlStarsName}</TableCell>
-              <TableCell>{m.names.KOREAN || "-"}</TableCell>
-              <TableCell>{m.names.ENGLISH || "-"}</TableCell>
-              <TableCell>{m.collectionType ? COLLECTION_EVENT_MODE_TYPE_LABELS[m.collectionType] : "수집 안 함"}</TableCell>
-              <TableCell><ImageThumbnail url={m.iconImageUrl} alt={m.names.KOREAN || m.brawlStarsName} /></TableCell>
-              <TableCell>
-                <Link href={`/event-modes/${m.brawlStarsId}/edit`}>
-                  <Button variant="outline" size="sm">편집</Button>
-                </Link>
-              </TableCell>
+      {failed && <LoadFailed onRetry={loadEventModes} />}
+      {!eventModes && !failed && <p className="text-sm text-muted-foreground">로딩 중...</p>}
+      {eventModes && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>BrawlStars ID</TableHead>
+              <TableHead>BrawlStars Name</TableHead>
+              <TableHead>이름 (KO)</TableHead>
+              <TableHead>이름 (EN)</TableHead>
+              <TableHead>통계 수집</TableHead>
+              <TableHead>아이콘</TableHead>
+              <TableHead></TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </AdminLayout>
+          </TableHeader>
+          <TableBody>
+            {eventModes.map((m) => (
+              <TableRow key={m.brawlStarsId}>
+                <TableCell>{m.brawlStarsId}</TableCell>
+                <TableCell>{m.brawlStarsName}</TableCell>
+                <TableCell>{m.names.KOREAN || "-"}</TableCell>
+                <TableCell>{m.names.ENGLISH || "-"}</TableCell>
+                <TableCell>{m.collectionType ? COLLECTION_EVENT_MODE_TYPE_LABELS[m.collectionType] : "수집 안 함"}</TableCell>
+                <TableCell><ImageThumbnail url={m.iconImageUrl} alt={m.names.KOREAN || m.brawlStarsName} /></TableCell>
+                <TableCell>
+                  <Link href={`/event-modes/${m.brawlStarsId}/edit`}>
+                    <Button variant="outline" size="sm">편집</Button>
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </>
   );
 }

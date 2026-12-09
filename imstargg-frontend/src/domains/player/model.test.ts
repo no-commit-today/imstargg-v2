@@ -7,6 +7,7 @@ const dto: PlayerResponse = {
   name: "Hero",
   nameColor: "0xff",
   iconId: 28000000,
+  iconImageUrl: null,
   trophies: 60000,
   highestTrophies: 65000,
   expLevel: 300,
@@ -18,6 +19,18 @@ const dto: PlayerResponse = {
   bestRoboRumbleTime: 0,
   bestTimeAsBigBrawler: 0,
   totalPrestigeLevel: 50,
+  fame: 0,
+  fameTierName: "",
+  fameTier: null,
+  fameTierLevel: null,
+  fameTierImageUrl: null,
+  rankedSeasonId: 51,
+  rankedRank: null,
+  rankedElo: 0,
+  highestSeasonRankedRank: null,
+  highestSeasonRankedElo: 0,
+  highestAllTimeRankedRank: null,
+  highestAllTimeRankedElo: 0,
   club: { tag: "#2U8CVLQQ9", name: "MyClub" },
 };
 
@@ -49,19 +62,13 @@ describe("toPlayer", () => {
     highestAllTimeRankedElo: 11979,
   };
 
-  it("새 필드가 없으면 ranked 와 fame 이 null 이다", () => {
-    const p = toPlayer(dto);
-    expect(p.ranked).toBeNull();
-    expect(p.fame).toBeNull();
-  });
-
   it("명성 원문 이름이 빈 문자열이면 ranked 와 fame 이 null 이다", () => {
     const p = toPlayer({ ...rankedFameDto, fameTierName: "" });
     expect(p.ranked).toBeNull();
     expect(p.fame).toBeNull();
   });
 
-  it("새 필드를 ranked 와 fame 으로 옮긴다", () => {
+  it("명성 · 경쟁전 필드를 ranked 와 fame 으로 옮긴다", () => {
     const p = toPlayer(rankedFameDto);
     expect(p.ranked).toEqual({
       seasonId: 51,
@@ -170,10 +177,5 @@ describe("toPlayer 의 아이콘 주소", () => {
 
   it("null 이면 null 이다", () => {
     expect(toPlayer({ ...dto, iconImageUrl: null }).iconImageUrl).toBeNull();
-  });
-
-  it("옛 백엔드처럼 필드가 없으면 null 로 받는다", () => {
-    expect("iconImageUrl" in dto).toBe(false);
-    expect(toPlayer(dto).iconImageUrl).toBeNull();
   });
 });

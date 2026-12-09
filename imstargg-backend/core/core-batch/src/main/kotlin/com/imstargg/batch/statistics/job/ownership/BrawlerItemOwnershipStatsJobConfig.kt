@@ -1,5 +1,6 @@
 package com.imstargg.batch.statistics.job.ownership
 
+import com.imstargg.batch.statistics.implement.StatsJobNames
 import com.imstargg.batch.statistics.implement.ownership.BrawlerItemOwnershipStatsTask
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.job.Job
@@ -17,7 +18,7 @@ class BrawlerItemOwnershipStatsJobConfig(
     private val task: BrawlerItemOwnershipStatsTask,
 ) {
     companion object {
-        const val JOB_NAME = "brawlerItemOwnershipStatsJob"
+        const val JOB_NAME = StatsJobNames.BRAWLER_ITEM_OWNERSHIP_STATS_JOB
         private const val STEP_NAME = "brawlerItemOwnershipStatsStep"
     }
 

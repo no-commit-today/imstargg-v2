@@ -2,10 +2,11 @@ import { act, type ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QUERY_STALE_TIME } from "@/lib/cache";
 import { onTestFinished, vi } from "vitest";
 
 function client() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } } });
+  return new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: QUERY_STALE_TIME.SHORT } } });
 }
 
 /**

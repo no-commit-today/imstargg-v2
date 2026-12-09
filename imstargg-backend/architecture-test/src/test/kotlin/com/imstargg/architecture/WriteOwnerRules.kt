@@ -5,7 +5,7 @@ import com.tngtech.archunit.core.domain.JavaMethodCall
 import com.tngtech.archunit.core.importer.ClassFileImporter
 
 /**
- * 다른 도메인의 저장소·캐시 저장소·엔티티에 쓰는 호출(스펙 §8.4).
+ * 다른 도메인의 저장소·캐시 저장소·엔티티에 쓰는 호출(`docs/superpowers/specs/2026-11-13-domain-centric-structure-design.md` §8.4).
  *
  * - 엔티티: 반환 타입이 `void`(Kotlin `Unit`)인 메서드가 쓰기, 값을 돌려주면 읽기. 이름 목록은 쓰지 않는다
  * - 캐시 저장소: `redis.core` 아래 모든 타입(이름과 무관). 이름이 `find`·`exists`·`count`·`get` 으로 시작하면 읽기, 그 밖은 쓰기

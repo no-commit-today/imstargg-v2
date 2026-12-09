@@ -1,13 +1,7 @@
 package com.imstargg.batch.brawlstars.implement.collection
 
 import com.imstargg.CoreBatchContextTest
-import com.imstargg.batch.statistics.domain.StatsBattle
-import com.imstargg.batch.statistics.domain.StatsRankBattle
-import com.imstargg.batch.statistics.domain.StatsResultBattle
-import com.imstargg.batch.statistics.domain.collectionPlayer
-import com.imstargg.batch.statistics.domain.statsRankBattle
-import com.imstargg.batch.statistics.domain.statsResultBattle
-import com.imstargg.batch.statistics.implement.patch.PatchStatsTestSupport
+import com.imstargg.batch.brawlstars.implement.collection.CollectionBattleTestSupport.TeamsStorage
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
@@ -21,7 +15,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
-import org.springframework.jdbc.core.JdbcTemplate
 import java.time.Instant
 
 class CollectionBattlePlayerTagReaderTest(
@@ -29,11 +22,9 @@ class CollectionBattlePlayerTagReaderTest(
     private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
     private val rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val teamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
-    jdbcTemplate: JdbcTemplate,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
+    private val support = CollectionBattleTestSupport(resultBattleJpaRepository, rankBattleJpaRepository, teamPlayerRepository)
 
     @AfterEach
     fun tearDown() {
@@ -43,7 +34,7 @@ class CollectionBattlePlayerTagReaderTest(
     @Test
     fun `문서로 저장된 전투의 태그를 읽는다`() {
         val tags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
-        val battle = support.saveResultBattleAsDocument(resultBattleOf("k1", tags), createdAt)
+        val battle = saveResultBattle("k1", tags, TeamsStorage.DOCUMENT)
 
         assertThat(sut.resultTagsOf(resultHeadersOf(battle))).containsExactlyInAnyOrderElementsOf(tags)
     }
@@ -51,7 +42,7 @@ class CollectionBattlePlayerTagReaderTest(
     @Test
     fun `팀원 행으로 저장된 전투의 태그를 읽는다`() {
         val tags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
-        val battle = support.saveResultBattle(resultBattleOf("k1", tags), createdAt)
+        val battle = saveResultBattle("k1", tags, TeamsStorage.ROWS)
 
         assertThat(sut.resultTagsOf(resultHeadersOf(battle))).containsExactlyInAnyOrderElementsOf(tags)
     }
@@ -60,8 +51,8 @@ class CollectionBattlePlayerTagReaderTest(
     fun `문서 행과 팀원 행이 섞인 묶음의 태그를 모두 읽는다`() {
         val documentTags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val rowTags = listOf("#CCC1", "#CCC2", "#CCC3", "#DDD1", "#DDD2", "#DDD3")
-        val document = support.saveResultBattleAsDocument(resultBattleOf("k1", documentTags), createdAt)
-        val rows = support.saveResultBattle(resultBattleOf("k2", rowTags), createdAt)
+        val document = saveResultBattle("k1", documentTags, TeamsStorage.DOCUMENT)
+        val rows = saveResultBattle("k2", rowTags, TeamsStorage.ROWS)
 
         assertThat(sut.resultTagsOf(resultHeadersOf(document, rows)))
             .containsExactlyInAnyOrderElementsOf(documentTags + rowTags)
@@ -71,10 +62,10 @@ class CollectionBattlePlayerTagReaderTest(
     fun `랭크 전투도 문서와 팀원 행에서 태그를 읽는다`() {
         val documentTags = (1..6).map { "#DOC$it" }
         val rowTags = (1..6).map { "#ROW$it" }
-        val document = support.saveRankBattleAsDocument(rankBattleOf("k1", documentTags), createdAt)
-        val rows = support.saveRankBattle(rankBattleOf("k2", rowTags), createdAt)
+        val document = support.saveRankBattle("k1", documentTags.chunked(2), TeamsStorage.DOCUMENT)
+        val rows = support.saveRankBattle("k2", rowTags.chunked(2), TeamsStorage.ROWS)
 
-        val headers = rankBattleJpaRepository.findAllById(listOf(document.id, rows.id))
+        val headers = rankBattleJpaRepository.findAllById(listOf(document.id!!, rows.id!!))
 
         assertThat(sut.rankTagsOf(headers))
             .containsExactlyInAnyOrderElementsOf(documentTags + rowTags)
@@ -82,11 +73,7 @@ class CollectionBattlePlayerTagReaderTest(
 
     @Test
     fun `문서도 팀원 행도 없는 전투는 실패한다`() {
-        val battle =
-            support.saveResultBattleWithoutRows(
-                resultBattleOf("k1", listOf("#A1", "#A2", "#A3", "#B1", "#B2", "#B3")),
-                createdAt,
-            )
+        val battle = saveResultBattle("k1", listOf("#A1", "#A2", "#A3", "#B1", "#B2", "#B3"), TeamsStorage.NONE)
 
         assertThatThrownBy { sut.resultTagsOf(resultHeadersOf(battle)) }
             .isInstanceOf(IllegalStateException::class.java)
@@ -95,16 +82,8 @@ class CollectionBattlePlayerTagReaderTest(
 
     @Test
     fun `팀원 행으로만 저장된 전투는 날짜가 달라도 묶음당 한 번만 조회한다`() {
-        val first =
-            support.saveResultBattle(
-                resultBattleOf("k1", tagsOf("A"), battleAt = Instant.parse("2026-11-08T03:00:00Z")),
-                createdAt,
-            )
-        val second =
-            support.saveResultBattle(
-                resultBattleOf("k2", tagsOf("B"), battleAt = Instant.parse("2026-11-09T03:00:00Z")),
-                createdAt,
-            )
+        val first = saveResultBattle("k1", tagsOf("A"), TeamsStorage.ROWS, battleAt = Instant.parse("2026-11-08T03:00:00Z"))
+        val second = saveResultBattle("k2", tagsOf("B"), TeamsStorage.ROWS, battleAt = Instant.parse("2026-11-09T03:00:00Z"))
         val spied = spyk(teamPlayerRepository)
         val reader = CollectionBattlePlayerTagReader(spied)
         val headers = resultHeadersOf(first, second)
@@ -117,8 +96,8 @@ class CollectionBattlePlayerTagReaderTest(
             spied.findAll(
                 table = CollectionBattleTeamPlayerTable.RESULT,
                 battleDates = setOf(headers[0].battleDate, headers[1].battleDate),
-                fromBattleId = minOf(first.id, second.id),
-                toBattleId = maxOf(first.id, second.id),
+                fromBattleId = minOf(first.id!!, second.id!!),
+                toBattleId = maxOf(first.id!!, second.id!!),
             )
         }
         assertThat(headers[0].battleDate).isNotEqualTo(headers[1].battleDate)
@@ -126,8 +105,8 @@ class CollectionBattlePlayerTagReaderTest(
 
     @Test
     fun `문서로만 저장된 묶음은 팀원 행을 조회하지 않는다`() {
-        val first = support.saveResultBattleAsDocument(resultBattleOf("k1", tagsOf("A")), createdAt)
-        val second = support.saveResultBattleAsDocument(resultBattleOf("k2", tagsOf("B")), createdAt)
+        val first = saveResultBattle("k1", tagsOf("A"), TeamsStorage.DOCUMENT)
+        val second = saveResultBattle("k2", tagsOf("B"), TeamsStorage.DOCUMENT)
         val spied = spyk(teamPlayerRepository)
         val reader = CollectionBattlePlayerTagReader(spied)
 
@@ -139,8 +118,8 @@ class CollectionBattlePlayerTagReaderTest(
 
     @Test
     fun `묶음 안에서 문서도 팀원 행도 없는 전투는 그 전투의 번호와 테이블 이름으로 실패한다`() {
-        val withRows = support.saveResultBattle(resultBattleOf("k1", tagsOf("A")), createdAt)
-        val empty = support.saveResultBattleWithoutRows(resultBattleOf("k2", tagsOf("B")), createdAt)
+        val withRows = saveResultBattle("k1", tagsOf("A"), TeamsStorage.ROWS)
+        val empty = saveResultBattle("k2", tagsOf("B"), TeamsStorage.NONE)
 
         assertThatThrownBy { sut.resultTagsOf(resultHeadersOf(withRows, empty)) }
             .isInstanceOf(IllegalStateException::class.java)
@@ -151,14 +130,14 @@ class CollectionBattlePlayerTagReaderTest(
     @Test
     fun `문서와 팀원 행이 모두 있는 전투는 문서의 태그만 읽는다`() {
         val documentTags = tagsOf("DOC")
-        val battle = support.saveResultBattleAsDocument(resultBattleOf("k1", documentTags), createdAt)
+        val battle = saveResultBattle("k1", documentTags, TeamsStorage.DOCUMENT)
         val header = resultHeadersOf(battle).single()
         teamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RESULT,
             listOf(
                 CollectionBattleTeamPlayerRow(
                     battleDate = header.battleDate,
-                    battleId = battle.id,
+                    battleId = battle.id!!,
                     teamIdx = 0,
                     playerIdx = 0,
                     brawlStarsTag = "#ROWONLY",
@@ -179,25 +158,16 @@ class CollectionBattlePlayerTagReaderTest(
 
     private fun tagsOf(prefix: String): List<String> = (1..6).map { "#$prefix$it" }
 
-    private fun resultBattleOf(
+    /** 3 대 3 결과 전투. */
+    private fun saveResultBattle(
         battleKey: String,
         tags: List<String>,
+        storage: TeamsStorage,
         battleAt: Instant = Instant.parse("2026-11-01T03:00:00Z"),
-    ): StatsResultBattle {
-        val players = tags.mapIndexed { i, tag -> collectionPlayer(i + 1, name = "alpha${i + 1}", tag = tag) }
-        return statsResultBattle(players.chunked(3), battleKey = battleKey, battleAt = battleAt)
-    }
+    ): CollectionResultBattleEntity = support.saveResultBattle(battleKey, tags.chunked(3), storage, battleAt)
 
-    private fun rankBattleOf(
-        battleKey: String,
-        tags: List<String>,
-    ): StatsRankBattle {
-        val players = tags.mapIndexed { i, tag -> collectionPlayer(i + 1, name = "alpha${i + 1}", tag = tag) }
-        return statsRankBattle(players.chunked(2), battleKey = battleKey)
-    }
-
-    private fun resultHeadersOf(vararg battles: StatsBattle): List<CollectionResultBattleEntity> {
-        val byId = resultBattleJpaRepository.findAllById(battles.map { it.id }).associateBy { it.id }
+    private fun resultHeadersOf(vararg battles: CollectionResultBattleEntity): List<CollectionResultBattleEntity> {
+        val byId = resultBattleJpaRepository.findAllById(battles.map { it.id!! }).associateBy { it.id }
         return battles.map { byId.getValue(it.id) }
     }
 }

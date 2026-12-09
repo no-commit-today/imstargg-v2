@@ -14,6 +14,6 @@ data class CollectionBattleTeamPlayerRow(
     val brawlerPower: Int,
     val brawlerTrophies: Int,
     val brawlerTrophyChange: Int = 0,
-    val stats: CollectionBattleTeamPlayerEntityStats? = null,
-    val bannedBrawler: CollectionBattleTeamPlayerEntityBannedBrawler? = null,
+    val stats: CollectionBattleTeamPlayerStatsEmbeddable? = null,
+    val bannedBrawler: CollectionBattleTeamPlayerBannedBrawlerEmbeddable? = null,
 )

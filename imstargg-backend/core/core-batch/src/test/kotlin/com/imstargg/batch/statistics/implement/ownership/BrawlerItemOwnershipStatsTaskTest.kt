@@ -1,7 +1,6 @@
 package com.imstargg.batch.statistics.implement.ownership
 
 import com.imstargg.batch.statistics.domain.ownership.PlayerBrawlerOwnershipSnapshot
-import com.imstargg.batch.statistics.implement.ownership.BrawlerItemOwnershipStatsResult
 import com.imstargg.core.enums.BuffyType
 import io.mockk.Runs
 import io.mockk.every

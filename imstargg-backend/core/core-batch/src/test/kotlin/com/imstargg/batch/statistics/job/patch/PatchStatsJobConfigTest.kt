@@ -177,7 +177,7 @@ class PatchStatsJobConfigTest(
         val battle =
             threeVsThree(
                 collectorTeam = List(3) { trophies },
-                opponents = List(3) { 2100 },
+                enemies = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",
                 battleAt = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant(),

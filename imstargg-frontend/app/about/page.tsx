@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/site";
 import { buildMetadata } from "@/web/seo";
 import { FeedbackButton } from "@/shell/FeedbackButton";
 import { SiteHeader } from "@/shell/SiteHeader";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
   title: "소개 | ImStarGG",
@@ -14,8 +15,6 @@ export const metadata: Metadata = buildMetadata({
 const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
 
 // 보드 AboutDesktop · AboutMobile 의 글자 단계. 1024 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
-/** 쪽 제목: title-2 → title-1(--fs-name). */
-const H1 = "font-bold tracking-[-0.02em] text-(length:--fs-name) leading-(--lh-name)";
 /** 절 제목: title-section → title-3(--fs-card-title). */
 const H2 = "font-bold text-(length:--fs-card-title) leading-(--lh-card-title)";
 /** 글 안 링크: ink + 밑줄(보드 l-inlink). */
@@ -26,12 +25,11 @@ export default function AboutPage() {
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className="mx-auto w-full flex-1 px-16 pt-24 pb-32 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24 lg:pt-32 lg:pb-48">
+      <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-32 lg:pt-32 lg:pb-48`}>
         <article className="flex w-full max-w-720 flex-col gap-24 lg:gap-32">
-          <h1 className={H1}>소개</h1>
+          <h1 className="isg-page-title">소개</h1>
           <div className="flex flex-col gap-12">
-            {/* 머리글 한 줄: title-section → title-2 */}
-            <p className="title-section lg:text-[20px] lg:leading-[28px] lg:tracking-[-0.02em]">
+            <p className="isg-section-title">
               다음 판, 조금 더 이기고 싶다면
             </p>
             <p className="isg-prose">

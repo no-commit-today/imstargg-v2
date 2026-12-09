@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
 import type { BattleEvent } from "@/domains/event/model";
-import { toBrawlerRankStats, toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { toBrawlerRankStats, toBrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
 import { server } from "../../../../tests/setup/msw";
@@ -70,10 +70,10 @@ function resultData(over: Partial<EventPageData> = {}, stats?: Partial<{ event: 
     endTime: new Date(now + 8 * HOUR + 48 * MIN + 30_000).toISOString(),
     renderedAt: now,
     stats: {
-      kind: "result",
+      type: "result",
       patches: stats?.patches ?? PATCHES,
-      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStatistics(EVENT_A as never),
-      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStatistics(OVERALL_A as never),
+      event: stats && "event" in stats ? (stats.event as never) : toBrawlerResultStats(EVENT_A as never),
+      overall: stats && "overall" in stats ? (stats.overall as never) : toBrawlerResultStats(OVERALL_A as never),
     },
     ...over,
   };
@@ -90,7 +90,7 @@ function rankData(): EventPageData {
     event: SOLO_EVENT,
     endTime: null,
     renderedAt: Date.now(),
-    stats: { kind: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
+    stats: { type: "rank", patches: PATCHES, rank: RANK_A.map((r) => toBrawlerRankStats(r as never)) },
   };
 }
 
@@ -123,7 +123,7 @@ const rowNames = () => Array.from(table().querySelectorAll(".isg-table__link")).
 const firstRow = () => table().querySelector<HTMLElement>("tbody tr.isg-table__row")!;
 
 async function chooseTier(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(screen.getByRole("button", { name: /티어 구간/ }));
+  await user.click(screen.getByRole("combobox", { name: /티어 구간/ }));
   await user.click(await screen.findByRole("option", { name: label }));
 }
 
@@ -177,7 +177,7 @@ describe("EventScreen — 최근 업데이트(ISR)", () => {
 });
 
 describe("EventScreen — 결과형", () => {
-  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 등급 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
+  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 티어 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
 
@@ -271,9 +271,12 @@ describe("EventScreen — 결과형", () => {
 
   it("앞 값 없이 실패하면 '통계를 불러오지 못했어요' + 다시 시도", async () => {
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get("*/v1/statistics/brawler/result", ({ request }) => {
+      http.get("*/v1/statistics/brawler/result", async ({ request }) => {
+        hits += 1;
         if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
         return HttpResponse.json(new URL(request.url).searchParams.has("eventId") ? EVENT_B : OVERALL_B);
       }),
     );
@@ -284,8 +287,16 @@ describe("EventScreen — 결과형", () => {
     expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     fail = false;
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
+    // 이벤트 · 전체 두 쿼리가 한 번씩만 다시 받는다
+    expect(hits).toBe(failedHits + 2);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+    expect(screen.getByRole("heading", { name: "이벤트 통계" })).toHaveFocus();
   });
 
   it("다른 조건에서 0건이면 '해당 조건에 통계 데이터가 없어요' + 초기화: 기본 조건으로 돌아가고 포커스는 첫 셀렉트", async () => {
@@ -302,12 +313,46 @@ describe("EventScreen — 결과형", () => {
     await user.click(screen.getByRole("button", { name: "초기화" }));
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그", "빈스"]));
     expect(window.location.search).toBe("");
-    expect(screen.getByRole("button", { name: /티어 구간/ })).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: /티어 구간/ })).toHaveFocus();
   });
 
-  it("기본 조건인데 등급 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
+  it("앞 조건 결과가 0행이면 받는 동안 그 빈 화면이 아니라 받는 중이고, 확정되면 새 결과를 그린다", async () => {
+    window.history.replaceState(null, "", "/events/15001330?tier=TROPHY_3000_PLUS");
+    useStatsApi({
+      event: {
+        TROPHY_3000_PLUS: { body: result(0, []) },
+        RANKED_LEGENDARY_PLUS: { body: result(0, []), wait: 150 },
+        TROPHY_2000_PLUS: { body: EVENT_B, wait: 150 },
+      },
+      overall: {
+        TROPHY_3000_PLUS: { body: result(0, []) },
+        RANKED_LEGENDARY_PLUS: { body: result(0, []), wait: 150 },
+        TROPHY_2000_PLUS: { body: OVERALL_B, wait: 150 },
+      },
+    });
+    const user = userEvent.setup();
+    const { container } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+
+    // 0행 → 0행: 받는 동안은 받는 중, 확정되면 빈 화면
+    await chooseTier(user, "전설+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByText("해당 조건에 통계 데이터가 없어요")).toBeNull();
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
+
+    // 0행 → 행 있음: 받는 동안은 받는 중, 확정되면 표
+    await chooseTier(user, "트로피 2,000+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
+  });
+
+  it("기본 조건인데 티어 있는 행이 없으면 '데이터가 부족해요'(되돌릴 것이 없어 초기화 없음)", () => {
     useStatsApi();
-    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStatistics(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
+    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStats(result(150, [{ b: COLT, tier: null, score: 0, win: 0.5, pick: 0.01, games: 150 }]) as never) })} />, {
       pathname: "/events/15001330",
     });
     expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();
@@ -334,7 +379,7 @@ describe("EventScreen — 결과형", () => {
     useStatsApi();
     window.localStorage.setItem(
       RECENTS_KEY,
-      JSON.stringify([{ kind: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
+      JSON.stringify([{ type: "event", key: "15001330", name: "옛 이름", imageUrl: null, sub: null, addedAt: 1 }]),
     );
     const { unmount } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
     await waitFor(() =>
@@ -381,11 +426,99 @@ describe("EventScreen — 순위형", () => {
   });
 });
 
+describe("EventScreen — 순위형 다시 받는 중", () => {
+  /** 순위형 통계: patchDate · tierRange 마다 응답을 고른다. */
+  function useRankApi(replies: Record<string, Reply>) {
+    const asked: string[] = [];
+    server.use(
+      http.get("*/v1/statistics/brawler/rank", async ({ request }) => {
+        const sp = new URL(request.url).searchParams;
+        const key = `${sp.get("patchDate")}:${sp.get("tierRange")}`;
+        asked.push(key);
+        const r = replies[key] ?? { status: 404 };
+        if (r.wait) await delay(r.wait);
+        return r.status ? new HttpResponse(null, { status: r.status }) : HttpResponse.json(r.body as never);
+      }),
+    );
+    return asked;
+  }
+
+  it("패치를 바꾸면 받는 동안 표와 메타 줄(최근 업데이트)이 같은 앞 조건이고, 새 표와 함께 바뀐다", async () => {
+    useRankApi({ "2026-11-03:TROPHY_1000_PLUS": { body: { content: RANK_B }, wait: 150 } });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
+    const metaText = () => screen.getByText(/^최근 업데이트: /).textContent;
+    const before = metaText();
+
+    await user.click(screen.getByRole("combobox", { name: /패치/ }));
+    await user.click(await screen.findByRole("option", { name: "11월 3일 패치" }));
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(rowNames()).toEqual(["쉘리", "불"]);
+    expect(metaText()).toBe(before);
+
+    await waitFor(() => expect(rowNames()).toEqual(["불"]));
+    expect(table()).not.toHaveAttribute("aria-busy");
+    expect(metaText()).not.toBe(before);
+  });
+
+  it("앞 결과가 0행이면 받는 동안 '초기화' 빈 화면이 아니라 받는 중이고, 확정되면 새 결과를 그린다", async () => {
+    window.history.replaceState(null, "", "/events/15000959?tier=TROPHY_2000_PLUS");
+    useRankApi({
+      "2026-11-11:TROPHY_2000_PLUS": { body: { content: [] } },
+      "2026-11-11:RANKED_LEGENDARY_PLUS": { body: { content: [] }, wait: 150 },
+      "2026-11-11:TROPHY_3000_PLUS": { body: { content: RANK_B }, wait: 150 },
+    });
+    const user = userEvent.setup();
+    const { container } = renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
+    const loading = () => container.querySelector(".isg-card[aria-busy='true']");
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+
+    await chooseTier(user, "전설+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
+
+    await chooseTier(user, "트로피 3,000+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    await waitFor(() => expect(rowNames()).toEqual(["불"]));
+  });
+});
+
+describe("EventScreen — 순위형 실패", () => {
+  it("앞 값 없이 실패하면 오류 상태 + [다시 시도], 받는 동안 단추가 남아 진행 중이고 다시 눌러도 요청이 겹치지 않는다", async () => {
+    let fail = true;
+    let hits = 0;
+    server.use(
+      http.get("*/v1/statistics/brawler/rank", async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
+        return HttpResponse.json({ content: RANK_B });
+      }),
+    );
+    window.history.replaceState(null, "", "/events/15000959?tier=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    fail = false;
+    const failedHits = hits;
+    const retry = screen.getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
+    await waitFor(() => expect(rowNames()).toEqual(["불"]));
+    expect(hits).toBe(failedHits + 1);
+    expect(screen.getByRole("heading", { name: "이벤트 통계" })).toHaveFocus();
+  });
+});
+
 describe("EventScreen — 통계 미지원 모드", () => {
   it("머리 · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 · 메타 줄 없음, 통계 요청 0", async () => {
     const calls = useStatsApi();
     const { container } = renderWithRouter(
-      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ kind: "unsupported" }} />,
+      <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} stats={{ type: "unsupported" }} />,
       { pathname: "/events/15000920" },
     );
     expect(container.querySelector(".isg-event")).toHaveAttribute("data-mode", "clean-out");

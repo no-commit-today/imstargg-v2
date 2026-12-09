@@ -9,6 +9,7 @@ import type { Player } from "@/domains/player/model";
 import type { SearchView } from "@/features/search/runSearch";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
 import { server } from "../../../tests/setup/msw";
+import { renderWithPendingNavigation } from "../../../tests/setup/pendingNavigation";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import { SearchScreen } from "./SearchScreen";
 
@@ -164,6 +165,20 @@ describe("SearchScreen — 이름 검색", () => {
     expect(rowLinks(section("플레이어"))).toHaveLength(2);
   });
 
+  it("[다시 시도] 는 쪽을 다시 받는 동안 진행 중이고, 다시 눌러도 refresh 를 겹쳐 부르지 않는다", async () => {
+    const { router, press, finish } = renderWithPendingNavigation(<SearchScreen view={nameView({ clubs: { status: "error" } })} />);
+    router.refresh.mockImplementation(router.push.getMockImplementation()!);
+    const clubs = section("클럽");
+    const retry = within(clubs).getByRole("button", { name: "다시 시도" });
+    expect(retry).not.toHaveAttribute("aria-busy");
+    await press(retry);
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    await press(retry);
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+    await finish();
+    expect(retry).not.toHaveAttribute("aria-busy");
+  });
+
   it("[더 보기]는 같은 검색어의 다음 20건(offset 20)을 받아 붙이고 새로 보인 첫 행으로 포커스, 끝이면 사라진다", async () => {
     const user = userEvent.setup();
     const asked: string[] = [];
@@ -190,10 +205,14 @@ describe("SearchScreen — 이름 검색", () => {
   it("더 보기 실패는 목록 끝의 글자 + [다시 시도](토스트 없음), 다시 시도가 성공하면 붙인다", async () => {
     const user = userEvent.setup();
     let fail = true;
+    let hits = 0;
     server.use(
-      http.get("*/v1/club/search", () =>
-        fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json({ content: [], hasNext: false }),
-      ),
+      http.get("*/v1/club/search", async () => {
+        hits += 1;
+        if (fail) return new HttpResponse(null, { status: 500 });
+        await delay(100);
+        return HttpResponse.json({ content: [], hasNext: false });
+      }),
     );
     renderWithRouter(<SearchScreen view={nameView({ clubs: { status: "ok", items: [club(0)], hasMore: true } })} />);
     const clubs = section("클럽");
@@ -201,8 +220,13 @@ describe("SearchScreen — 이름 검색", () => {
     expect(await within(clubs).findByText("클럽을 불러오지 못했어요")).toBeInTheDocument();
     await waitFor(() => expect(within(clubs).getByRole("button", { name: "다시 시도" })).toHaveFocus());
     fail = false;
-    await user.click(within(clubs).getByRole("button", { name: "다시 시도" }));
+    const failedHits = hits;
+    const retry = within(clubs).getByRole("button", { name: "다시 시도" });
+    await user.click(retry);
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    await user.click(retry);
     await waitFor(() => expect(within(clubs).queryByText("클럽을 불러오지 못했어요")).toBeNull());
+    expect(hits).toBe(failedHits + 1);
     expect(within(clubs).queryByRole("button", { name: "더 보기" })).toBeNull();
     expect(rowLinks(clubs)).toHaveLength(1);
   });
@@ -215,8 +239,8 @@ describe("SearchScreen — 이름 검색", () => {
     const brawler = rowLinks(section("브롤러"))[0];
     brawler.addEventListener("click", (e) => e.preventDefault());
     brawler.click();
-    const stored = JSON.parse(localStorage.getItem(RECENTS_KEY) ?? "[]") as { kind: string; key: string; name: string; sub: string }[];
-    expect(stored.map((e) => [e.kind, e.key, e.name, e.sub])).toEqual([
+    const stored = JSON.parse(localStorage.getItem(RECENTS_KEY) ?? "[]") as { type: string; key: string; name: string; sub: string }[];
+    expect(stored.map((e) => [e.type, e.key, e.name, e.sub])).toEqual([
       ["brawler", "16000001", "콜트", "대미지 딜러"],
       ["player", tagOf(0), "콜트", tagOf(0)],
     ]);

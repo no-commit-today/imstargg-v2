@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrawlerAvatar } from "./BrawlerAvatar";
@@ -14,13 +14,24 @@ import {
   TableRole,
   TableRow,
   ToggleHeader,
-  nextSortDirection,
+  nextSortOrder,
   type TableSort,
 } from "./DataTable";
 import { ItemSlots, ItemSlotsButton } from "./ItemSlots";
 
 const COLT = "https://cdn.test/brawlers/colt.png";
 const ROLE_ICON = "/assets/icon_class_damage.svg";
+
+/* Vitest 의 pages 라우터 Link 는 대기가 없다: 프레임워크 경계인 useLinkStatus 만 바꿔 쪽 이동 대기를 본다(LinkPending.test). */
+const linkStatus = vi.hoisted(() => ({ pending: false }));
+vi.mock("next/link", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/link")>()),
+  useLinkStatus: () => linkStatus,
+}));
+
+beforeEach(() => {
+  linkStatus.pending = false;
+});
 
 /** tr · td 부품은 표 안에서만 그린다(밖에 두면 React 가 DOM 중첩 경고를 낸다). */
 function inBody(rows: ReactNode) {
@@ -62,11 +73,11 @@ describe("DataTable — 감싸개", () => {
   });
 });
 
-describe("nextSortDirection — README 순서", () => {
+describe("nextSortOrder — README 순서", () => {
   it("쉬는 열은 내림차순부터, 그 뒤로 오름차순 · 내림차순을 오간다", () => {
-    expect(nextSortDirection(null)).toBe("descending");
-    expect(nextSortDirection("descending")).toBe("ascending");
-    expect(nextSortDirection("ascending")).toBe("descending");
+    expect(nextSortOrder(null)).toBe("descending");
+    expect(nextSortOrder("descending")).toBe("ascending");
+    expect(nextSortOrder("ascending")).toBe("descending");
   });
 });
 
@@ -103,7 +114,7 @@ function SortHarness({ initial, onSort }: { initial: TableSort<Key>; onSort: (ne
 
 describe("SortHeader — 정렬 머리", () => {
   it("th[scope=col] 안의 button.isg-table__sort: 글자 + 쉬는 화살표 · 방향 화살표(읽히지 않음)", () => {
-    render(<SortHarness initial={{ key: "tier", direction: "descending" }} onSort={() => {}} />);
+    render(<SortHarness initial={{ key: "tier", order: "descending" }} onSort={() => {}} />);
     const button = screen.getByRole("button", { name: "승률" });
     expect(button).toHaveClass("isg-table__sort");
     expect(button).toHaveAttribute("type", "button");
@@ -119,7 +130,7 @@ describe("SortHeader — 정렬 머리", () => {
   });
 
   it("정렬 중인 열만 aria-sort, 쉬는 열은 속성 자체가 없다('none' 도 CSS 에서 정렬 중으로 보인다)", () => {
-    render(<SortHarness initial={{ key: "tier", direction: "descending" }} onSort={() => {}} />);
+    render(<SortHarness initial={{ key: "tier", order: "descending" }} onSort={() => {}} />);
     expect(screen.getByRole("columnheader", { name: "티어" })).toHaveAttribute("aria-sort", "descending");
     expect(screen.getByRole("columnheader", { name: "승률" })).not.toHaveAttribute("aria-sort");
     expect(screen.getByRole("columnheader", { name: "픽률" })).not.toHaveAttribute("aria-sort");
@@ -131,21 +142,21 @@ describe("SortHeader — 정렬 머리", () => {
   it("누르면 onSort 로 다음 방향을 알리고 aria-sort 가 내림차순 → 오름차순 → 내림차순으로 돈다", async () => {
     const user = userEvent.setup();
     const onSort = vi.fn();
-    render(<SortHarness initial={{ key: "tier", direction: "descending" }} onSort={onSort} />);
+    render(<SortHarness initial={{ key: "tier", order: "descending" }} onSort={onSort} />);
     const win = screen.getByRole("columnheader", { name: "승률" });
     const tier = screen.getByRole("columnheader", { name: "티어" });
 
     await user.click(within(win).getByRole("button"));
-    expect(onSort).toHaveBeenLastCalledWith({ key: "winRate", direction: "descending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "winRate", order: "descending" });
     expect(win).toHaveAttribute("aria-sort", "descending");
     expect(tier).not.toHaveAttribute("aria-sort");
 
     await user.click(within(win).getByRole("button"));
-    expect(onSort).toHaveBeenLastCalledWith({ key: "winRate", direction: "ascending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "winRate", order: "ascending" });
     expect(win).toHaveAttribute("aria-sort", "ascending");
 
     await user.click(within(win).getByRole("button"));
-    expect(onSort).toHaveBeenLastCalledWith({ key: "winRate", direction: "descending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "winRate", order: "descending" });
     expect(win).toHaveAttribute("aria-sort", "descending");
     expect(onSort).toHaveBeenCalledTimes(3);
   });
@@ -153,20 +164,20 @@ describe("SortHeader — 정렬 머리", () => {
   it("오름차순으로 정렬된 열을 누르면 내림차순, 다른 열로 옮기면 그 열은 다시 내림차순부터", async () => {
     const user = userEvent.setup();
     const onSort = vi.fn();
-    render(<SortHarness initial={{ key: "tier", direction: "ascending" }} onSort={onSort} />);
+    render(<SortHarness initial={{ key: "tier", order: "ascending" }} onSort={onSort} />);
     await user.click(screen.getByRole("button", { name: "티어" }));
-    expect(onSort).toHaveBeenLastCalledWith({ key: "tier", direction: "descending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "tier", order: "descending" });
     await user.click(screen.getByRole("button", { name: "티어" }));
-    expect(onSort).toHaveBeenLastCalledWith({ key: "tier", direction: "ascending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "tier", order: "ascending" });
     await user.click(screen.getByRole("button", { name: "픽률" }));
-    expect(onSort).toHaveBeenLastCalledWith({ key: "pickRate", direction: "descending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "pickRate", order: "descending" });
     expect(screen.getByRole("columnheader", { name: "티어" })).not.toHaveAttribute("aria-sort");
   });
 
   it("키보드: Tab 으로 정렬 버튼에 닿고 Enter · Space 로 정렬한다", async () => {
     const user = userEvent.setup();
     const onSort = vi.fn();
-    render(<SortHarness initial={{ key: "tier", direction: "descending" }} onSort={onSort} />);
+    render(<SortHarness initial={{ key: "tier", order: "descending" }} onSort={onSort} />);
     await user.tab();
     expect(screen.getByRole("button", { name: "티어" })).toHaveFocus();
     await user.tab();
@@ -174,14 +185,14 @@ describe("SortHeader — 정렬 머리", () => {
     const pick = screen.getByRole("button", { name: "픽률" });
     expect(pick).toHaveFocus();
     await user.keyboard("{Enter}");
-    expect(onSort).toHaveBeenLastCalledWith({ key: "pickRate", direction: "descending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "pickRate", order: "descending" });
     await user.keyboard(" ");
-    expect(onSort).toHaveBeenLastCalledWith({ key: "pickRate", direction: "ascending" });
+    expect(onSort).toHaveBeenLastCalledWith({ key: "pickRate", order: "ascending" });
     expect(screen.getByRole("columnheader", { name: "픽률" })).toHaveAttribute("aria-sort", "ascending");
   });
 
   it("열이 없는 기준(희귀도 등)으로 정렬 중이면 모든 머리가 쉬는 화살표다", () => {
-    render(<SortHarness initial={{ key: "rarity", direction: "descending" }} onSort={() => {}} />);
+    render(<SortHarness initial={{ key: "rarity", order: "descending" }} onSort={() => {}} />);
     for (const name of ["티어", "승률", "픽률"]) {
       expect(screen.getByRole("columnheader", { name })).not.toHaveAttribute("aria-sort");
     }
@@ -256,6 +267,28 @@ describe("TableRow · NameCell — 행 전체 링크", () => {
     expect(link).toHaveClass("isg-table__link");
     expect(link).toHaveAttribute("href", "/brawlers/16000001");
     expect(link.childNodes).toHaveLength(0);
+  });
+
+  it("쪽 이동 대기 중이면 행 링크 안에 빈 표지 span.isg-pending[aria-hidden] 하나, 링크 이름 · 누를 영역은 그대로", () => {
+    linkStatus.pending = true;
+    render(
+      inBody(
+        <TableRow>
+          <NameCell href="/brawlers/16000001" name="콜트" />
+          <td className="isg-num">142</td>
+        </TableRow>,
+      ),
+    );
+    const link = screen.getByRole("link", { name: "콜트" });
+    expect(link).toHaveClass("isg-table__link");
+    expect(link.children).toHaveLength(1);
+    const marker = link.firstElementChild!;
+    expect(marker.tagName.toLowerCase()).toBe("span");
+    expect(marker).toHaveClass("isg-pending");
+    expect(marker).toHaveAttribute("aria-hidden", "true");
+    expect(link.textContent).toBe("");
+    // 표지는 행 링크 안에만 있다(행의 다른 칸에는 없다)
+    expect(screen.getByRole("row").querySelectorAll(".isg-pending")).toHaveLength(1);
   });
 
   it("작은 줄이 없으면 isg-table__sub 를 그리지 않고, 이름 글자는 일치 표시(mark)로 바꿀 수 있다", () => {

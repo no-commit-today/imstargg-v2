@@ -34,6 +34,4 @@ class BrawlStarsApiMaintenanceEntity(
     @Column(name = "end_time", nullable = false)
     var endTime: Instant = endTime
         protected set
-
-    fun isActive(now: Instant): Boolean = !now.isBefore(startTime) && !now.isAfter(endTime)
 }

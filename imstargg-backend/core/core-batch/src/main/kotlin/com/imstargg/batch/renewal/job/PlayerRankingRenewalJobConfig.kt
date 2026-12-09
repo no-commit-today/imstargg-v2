@@ -1,5 +1,6 @@
 package com.imstargg.batch.renewal.job
 
+import com.imstargg.batch.renewal.implement.RenewalJobNames
 import com.imstargg.batch.renewal.implement.task.PlayerRankingRenewalTask
 import com.imstargg.batch.support.parameter.DateJobParameter
 import org.springframework.batch.core.job.Job
@@ -29,7 +30,7 @@ class PlayerRankingRenewalJobConfig(
     companion object {
         const val JOB_NAME = "playerRankingRenewalJob"
         const val DATE_PARAMETER_NAME = DateJobParameter.KEY
-        private const val STEP_NAME = "playerRankingRenewalStep"
+        private const val STEP_NAME = RenewalJobNames.PLAYER_RANKING_RENEWAL_STEP
     }
 
     @Bean(JOB_NAME)

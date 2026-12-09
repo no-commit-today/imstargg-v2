@@ -3,7 +3,7 @@ package com.imstargg.admin.brawlstars.controller
 import com.imstargg.admin.brawlstars.application.ImageService
 import com.imstargg.admin.brawlstars.controller.response.ImageResponse
 import com.imstargg.admin.brawlstars.controller.response.UnregisteredImagesResponse
-import com.imstargg.admin.brawlstars.controller.support.toImageUpdate
+import com.imstargg.admin.brawlstars.controller.support.toImageUpload
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -19,12 +19,16 @@ class ImageController(
     private val imageService: ImageService,
 ) {
     @PutMapping("/images/{type}/{brawlStarsId}")
-    fun updateImage(
+    fun uploadImage(
         @PathVariable type: BrawlStarsImageType,
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        imageService.updateImage(type, brawlStarsId, file.toImageUpdate())
+        imageService.uploadImage(
+            type = type,
+            brawlStarsId = brawlStarsId,
+            upload = file.toImageUpload(),
+        )
         return ResponseEntity.ok().build()
     }
 

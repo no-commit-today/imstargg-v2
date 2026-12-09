@@ -1,6 +1,5 @@
 package com.imstargg.api.config
 
-import com.imstargg.api.config.ErrorLogger
 import com.imstargg.api.support.CoreException
 import com.imstargg.api.support.ErrorType
 import io.github.oshai.kotlinlogging.KotlinLogging

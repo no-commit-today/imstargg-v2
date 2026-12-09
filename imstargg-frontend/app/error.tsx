@@ -1,11 +1,12 @@
 "use client";
 
-import { startTransition, useEffect } from "react";
+import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { Button, ButtonLink, StateView } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import { SiteHeader } from "@/shell/SiteHeader";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 /**
  * 화면을 그리다 실패했을 때(보드 ErrorDesktop · ErrorMobile): 쪽 전체 상태 '문제가 발생했어요' +
@@ -18,6 +19,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // 다시 받는 동안(전환) [다시 시도] 가 진행 중이다(누름을 겹쳐 받지 않는다).
+  const [retrying, startTransition] = useTransition();
   const retry = () =>
     startTransition(() => {
       router.refresh();
@@ -27,12 +30,12 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className="mx-auto w-full flex-1 px-16 pt-16 pb-32 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24 lg:pt-32 lg:pb-48">
+      <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 lg:pt-32 lg:pb-48`}>
         <StateView
-          kind="error"
+          type="error"
           actions={
             <>
-              <Button variant="primary" icon={RefreshCw} onClick={retry}>
+              <Button variant="primary" icon={RefreshCw} busy={retrying} onClick={retry}>
                 다시 시도
               </Button>
               <ButtonLink variant="secondary" href={routes.home()}>

@@ -5,6 +5,7 @@ import { ChevronRight, Shield, User } from "lucide-react";
 import {
   BrawlerAvatar,
   Button,
+  Card,
   DataTable,
   GameImage,
   Highlight,
@@ -18,45 +19,34 @@ import {
 } from "@/ds/components";
 import type { BrawlerSearchRow } from "@/features/search/runSearch";
 import type { BattleEvent } from "@/domains/event/model";
-import type { RecentInput } from "@/features/search/recents";
-import { recentOf } from "@/features/search/recents";
+import type { RecentInput } from "@/features/search/recentOf";
+import { recentOf } from "@/features/search/recentOf";
+import { SEARCH_GROUP_LABEL, searchGroupFailedText, type SearchGroupKey } from "@/features/search/groupText";
 import { routes } from "@/lib/routes";
 import { brawlerSearchRow, eventSearchRow } from "../_lib/searchRows";
 
-/** 묶음 이름과 실패 문구의 목적어(드롭다운 SearchPanel 과 같은 문구). */
-export const GROUP_LABEL = { brawlers: "브롤러", events: "이벤트", players: "플레이어", clubs: "클럽" } as const;
-const GROUP_OBJECT = { brawlers: "브롤러를", events: "이벤트를", players: "플레이어를", clubs: "클럽을" } as const;
-export type GroupKey = keyof typeof GROUP_LABEL;
-
-/** 실패 문구(묶음 전체 실패 · 더 보기 실패 모두): '플레이어를 불러오지 못했어요'. */
-export const failedText = (key: GroupKey) => `${GROUP_OBJECT[key]} 불러오지 못했어요`;
 
 /**
  * 묶음 카드(보드 SearchDesktop · SearchMobile): `section.isg-card[aria-labelledby] > header.isg-card__head > h2.isg-card__title`,
  * 표는 같은 제목을 이름으로 쓴다(`aria-labelledby`). 카드 안 몸통 감싸개는 두지 않는다(보드).
  */
-export function GroupCard({ group, children }: { group: GroupKey; children: (titleId: string) => ReactNode }) {
+export function GroupCard({ group, children }: { group: SearchGroupKey; children: (titleId: string) => ReactNode }) {
   const titleId = useId();
   return (
-    <section className="isg-card" aria-labelledby={titleId}>
-      <header className="isg-card__head">
-        <h2 id={titleId} className="isg-card__title">
-          {GROUP_LABEL[group]}
-        </h2>
-      </header>
+    <Card flush headingLevel={2} titleId={titleId} title={SEARCH_GROUP_LABEL[group]}>
       {children(titleId)}
-    </section>
+    </Card>
   );
 }
 
-/** 서버에서 그 묶음만 실패: 그 카드 안에만 오류 문구 + [다시 시도](쪽을 다시 받는다). DS StateView 오류 줄에 문구만 덮는다. */
-export function GroupError({ group, onRetry }: { group: GroupKey; onRetry: () => void }) {
+/** 서버에서 그 묶음만 실패: 그 카드 안에만 오류 문구 + [다시 시도](쪽을 다시 받는다). DS StateView 일반 실패 줄에 문구를 준다. */
+export function GroupError({ group, onRetry, retrying }: { group: SearchGroupKey; onRetry: () => void; retrying?: boolean }) {
   return (
     <StateView
-      kind="season-stats-error"
-      title={failedText(group)}
+      type="failed"
+      message={searchGroupFailedText(group)}
       actions={
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" busy={retrying} onClick={onRetry}>
           다시 시도
         </Button>
       }
@@ -164,8 +154,8 @@ export function EventTable({
  * 아직 모으지 않은 태그 줄(보드 state tag): 얼굴 칸 `user`(플레이어) · `shield`(클럽) + 태그 + 끝 '불러오기 ›'.
  * 행 전체가 그 종류의 상세(거기서 없음 화면 · 불러오기)로 간다. 최근 검색에는 더하지 않는다(아직 이름이 없다).
  */
-export function LoadTable({ titleId, kind, tag }: { titleId: string; kind: "player" | "club"; tag: string }) {
-  const Icon = kind === "player" ? User : Shield;
+export function LoadTable({ titleId, type, tag }: { titleId: string; type: "player" | "club"; tag: string }) {
+  const Icon = type === "player" ? User : Shield;
   return (
     <DataTable aria-labelledby={titleId}>
       <thead>
@@ -179,8 +169,8 @@ export function LoadTable({ titleId, kind, tag }: { titleId: string; kind: "play
       <tbody>
         <TableRow>
           <NameCell
-            href={kind === "player" ? routes.player(tag) : routes.club(tag)}
-            name={`${tag} ${kind === "player" ? "플레이어" : "클럽"} 불러오기`}
+            href={type === "player" ? routes.player(tag) : routes.club(tag)}
+            name={`${tag} ${type === "player" ? "플레이어" : "클럽"} 불러오기`}
             title={tag}
             prefetch={false}
             avatar={

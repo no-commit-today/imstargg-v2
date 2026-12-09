@@ -21,14 +21,14 @@ import com.imstargg.core.enums.StatsTierRange
  *
  * ### 시작일 앞
  * - **아군 팀(playerTeam)만** 집계하고 순위는 전투의 순위(`battleRank`)다 (순위형 배틀에는 적군 개념이 없음)
- * - **봇 로비**: 봇 로비 판정에 걸린 전투([StatsBotBattlePolicy.isBotLobby])는 전투 단위로 건너뛴다.
+ * - **봇 로비**: 봇 로비 판정에 걸린 전투([StatsBotBattlePolicy.RankLobby.isBotLobby])는 전투 단위로 건너뛴다.
  *   티어 구간을 정하기 전이라 어느 티어 줄에도 들지 않는다
  *
  * ### 시작일 이상
  * 아래 중 하나라도 걸리면 그 로비는 세지 않는다.
  * - 팀 구성이 순위형 수집 유형(아래 **모드**)과 맞지 않는다
- * - 쇼다운 판정의 적용 범위 밖이다([StatsBotBattlePolicy.appliesTo])
- * - 봇 로비이거나([StatsBotBattlePolicy.isBotLobby]) 기본 이름 슬롯이 있다([StatsBotBattlePolicy.hasDefaultNamePlayer])
+ * - 쇼다운 판정의 적용 범위 밖이다([StatsBotBattlePolicy.rankLobby] 가 `null`)
+ * - 봇 로비이거나([StatsBotBattlePolicy.RankLobby.isBotLobby]) 기본 이름 슬롯이 있다([StatsBotBattlePolicy.RankLobby.hasDefaultNamePlayer])
  * - 수집자 팀의 순번 + 1 이 전투의 순위와 다르다([StatsRankBattle.rankMatchesTeamIndex])
  *
  * 통과하면 **모든 팀의 모든 슬롯**을 그 팀의 순번 + 1 위로 센다. 같은 팀의 슬롯은 같은 순위다.
@@ -52,13 +52,13 @@ class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBatt
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
 
         if (battle.battleDate < CollectionEventModeType.RANK_LOBBY_START_DATE) {
-            if (StatsBotBattlePolicy.isBotLobby(battle)) return
+            if (StatsBotBattlePolicy.rankLobby(battle)?.isBotLobby() == true) return
             for (team in battle.playerTeams()) {
                 countTeam(battle, battleType, team, battle.battleRank)
             }
         } else {
-            if (!StatsBotBattlePolicy.appliesTo(battle)) return
-            if (StatsBotBattlePolicy.isBotLobby(battle) || StatsBotBattlePolicy.hasDefaultNamePlayer(battle)) return
+            val lobby = StatsBotBattlePolicy.rankLobby(battle) ?: return
+            if (lobby.isBotLobby() || lobby.hasDefaultNamePlayer()) return
             if (!battle.rankMatchesTeamIndex()) return
             battle.teams.forEachIndexed { teamIdx, team ->
                 countTeam(battle, battleType, team, teamIdx + 1)

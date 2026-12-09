@@ -5,7 +5,7 @@ import com.tngtech.archunit.core.domain.JavaClass
 import com.tngtech.archunit.core.importer.ClassFileImporter
 
 /**
- * import 와 패키지 자리의 규칙(스펙 §8.2). 선언 차례가 기록 차례다. 한 (출발 파일, 대상)에 여럿이 걸리면 앞선 하나만 적는다.
+ * import 와 패키지 자리의 규칙(`docs/superpowers/specs/2026-11-13-domain-centric-structure-design.md` §8.2). 선언 차례가 기록 차례다. 한 (출발 파일, 대상)에 여럿이 걸리면 앞선 하나만 적는다.
  *
  * 모두 Konsist 가 읽은 파일의 package 와 import 로 본다. import 이름은 그대로 접두어로 판정한다(와일드카드도 같다).
  * 다만 [SERVICE_TO_SERVICE] 는 import 가 아니라 ArchUnit 이 읽은 클래스 파일의 생성자 인자로 본다(같은 패키지의 Service 는 import 없이 쓰기 때문이다).

@@ -4,8 +4,8 @@ import { ResultBadge, resultRowProps } from "./ResultBadge";
 
 describe("ResultBadge", () => {
   it.each([
-    ["win", "승리"],
-    ["loss", "패배"],
+    ["victory", "승리"],
+    ["defeat", "패배"],
     ["draw", "무승부"],
   ] as const)("%s 는 isg-result--%s 에 '%s'", (result, text) => {
     render(<ResultBadge result={result} />);
@@ -18,14 +18,14 @@ describe("ResultBadge", () => {
     render(<ResultBadge result="rank" rank={2} />);
     const badge = screen.getByText("#2");
     expect(badge).toHaveClass("isg-result", "isg-result--rank");
-    expect(badge).not.toHaveClass("isg-result--win");
-    expect(badge).not.toHaveClass("isg-result--loss");
+    expect(badge).not.toHaveClass("isg-result--victory");
+    expect(badge).not.toHaveClass("isg-result--defeat");
   });
 });
 
 describe("resultRowProps", () => {
   it("전투 한 줄에 isg-result-row 와 data-result 를 준다", () => {
-    expect(resultRowProps("loss")).toEqual({ className: "isg-result-row", "data-result": "loss" });
+    expect(resultRowProps("defeat")).toEqual({ className: "isg-result-row", "data-result": "defeat" });
     expect(resultRowProps("rank", "grid gap-8")).toEqual({
       className: "isg-result-row grid gap-8",
       "data-result": "rank",
@@ -35,13 +35,13 @@ describe("resultRowProps", () => {
   it("행 요소에 펼쳐 쓴다", () => {
     const { container } = render(
       <ol>
-        <li {...resultRowProps("win")}>
-          <ResultBadge result="win" />
+        <li {...resultRowProps("victory")}>
+          <ResultBadge result="victory" />
         </li>
       </ol>,
     );
     const row = container.querySelector("li");
     expect(row).toHaveClass("isg-result-row");
-    expect(row).toHaveAttribute("data-result", "win");
+    expect(row).toHaveAttribute("data-result", "victory");
   });
 });

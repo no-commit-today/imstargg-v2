@@ -9,6 +9,5 @@ export interface RenewalResponse {
   canRenew: boolean;
   requestedAt: string;
   executedAt: string | null;
-  completedAt: string | null;
   renewedAt: string | null;
 }
