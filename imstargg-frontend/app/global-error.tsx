@@ -7,6 +7,7 @@ import { RefreshCw } from "lucide-react";
 import { Button, StateView } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import { koBrawl, pretendard } from "./fonts";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 /**
  * 루트 레이아웃까지 실패했을 때. 레이아웃을 바꿔 그리므로 html · body · 전역 CSS · 글꼴을 스스로 싣고,
@@ -29,9 +30,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang="ko" className={`${koBrawl.variable} ${pretendard.variable}`}>
       <body>
-        <main className="mx-auto w-full px-16 pt-16 pb-32 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24 lg:pt-32 lg:pb-48">
+        <main className={`${PAGE_CONTENT} pt-16 pb-32 lg:pt-32 lg:pb-48`}>
           <StateView
-            kind="error"
+            type="error"
             actions={
               <>
                 <Button variant="primary" icon={RefreshCw} busy={retrying} onClick={retry}>

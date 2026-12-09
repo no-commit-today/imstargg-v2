@@ -54,21 +54,23 @@ export function useRowMove(bodyRef: RefObject<HTMLTableSectionElement | null>, t
     const prev = before.current;
     before.current = null;
     if (!body || !prev || reducedMotion()) return;
-    const moved: HTMLElement[] = [];
+    // 먼저 모든 행의 자리를 다 읽고, 그다음 한꺼번에 쓴다(읽기 · 쓰기를 섞으면 행마다 다시 배치를 강제한다).
+    const shifts: [HTMLElement, number][] = [];
     for (const row of rowsOf(body)) {
       const top = prev.get(row.dataset.rowKey!);
       if (top === undefined) continue;
       const dy = top - row.offsetTop;
       if (dy === 0) continue;
       const detail = openDetailOf(row);
-      for (const el of detail ? [row, detail] : [row]) {
-        el.classList.remove("isg-move--go");
-        el.style.setProperty("--move-y", `${dy}px`);
-        el.classList.add("isg-move");
-        moved.push(el);
-      }
+      for (const el of detail ? [row, detail] : [row]) shifts.push([el, dy]);
     }
-    if (moved.length === 0) return;
+    if (shifts.length === 0) return;
+    for (const [el, dy] of shifts) {
+      el.classList.remove("isg-move--go");
+      el.style.setProperty("--move-y", `${dy}px`);
+      el.classList.add("isg-move");
+    }
+    const moved = shifts.map(([el]) => el);
     let second = 0;
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() => moved.forEach((r) => r.classList.add("isg-move--go")));

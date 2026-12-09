@@ -10,7 +10,7 @@ const ANNOUNCE: Record<Copied, string> = { idle: "", done: "태그를 복사했�
 
 /**
  * 태그 복사 아이콘 버튼(README Button `isg-btn--icon`, 보드 aria "태그 #… 복사"). 토스트 없이 아이콘이 바뀌고
- * 화면 밖 글자가 `aria-live` 로 알린다(설계 7절). 실패는 CircleAlert(하락 색)다. 2초 뒤 아이콘을 되돌린다.
+ * 화면 밖 글자가 `aria-live` 로 알린다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). 실패는 CircleAlert(하락 색)다. 2초 뒤 아이콘을 되돌린다.
  */
 export function TagCopyButton({ tag }: { tag: string }) {
   // 시도 번호: 가장 나중에 누른 시도의 결과만 보인다(늦게 끝난 앞 시도가 덮지 않는다). 표시마다 번호가 달라 2초를 다시 센다.

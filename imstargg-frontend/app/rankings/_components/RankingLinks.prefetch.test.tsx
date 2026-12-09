@@ -42,7 +42,7 @@ const hrefs = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map((c) => (c as
 
 describe("랭킹 행 링크 미리 받기", () => {
   it("플레이어 랭킹 행(플레이어 상세)을 미리 받지 않는다", async () => {
-    const prefetch = renderProd(<PlayerRankingScreen rankings={[toPlayerRanking(PLAYER_ROW)]} />, "/control-players");
+    const prefetch = renderProd(<PlayerRankingScreen renderedAt={Date.now()} rankings={[toPlayerRanking(PLAYER_ROW)]} />, "/control-players");
     expect(screen.getByRole("link", { name: "별빛여우" })).toHaveAttribute("href", "/players/%232PQ9L8YV");
     await waitFor(() => expect(hrefs(prefetch)).toContain("/control-players"));
     await new Promise((r) => setTimeout(r, 200));
@@ -50,7 +50,7 @@ describe("랭킹 행 링크 미리 받기", () => {
   });
 
   it("클럽 랭킹 행(클럽 상세)을 미리 받지 않는다", async () => {
-    const prefetch = renderProd(<ClubRankingScreen rankings={[toClubRanking(CLUB_ROW)]} />, "/control-clubs");
+    const prefetch = renderProd(<ClubRankingScreen renderedAt={Date.now()} rankings={[toClubRanking(CLUB_ROW)]} />, "/control-clubs");
     expect(screen.getByRole("link", { name: "하늘 모임" })).toHaveAttribute("href", "/clubs/%23Q0YL8P2GC");
     await waitFor(() => expect(hrefs(prefetch)).toContain("/control-clubs"));
     await new Promise((r) => setTimeout(r, 200));
@@ -62,6 +62,7 @@ describe("랭킹 행 링크 미리 받기", () => {
     const prefetch = renderProd(
       // next/link 는 한 번 미리 받은 주소를 다시 받지 않아(모듈 단위 기억) 앞 테스트와 다른 태그를 쓴다.
       <BrawlerRankingScreen
+        renderedAt={Date.now()}
         brawlers={brawlers}
         rankings={[toBrawlerRanking({ ...PLAYER_ROW, player: { ...player, tag: "#Y2R8QPL9C" }, brawlerId: 16000000 })]}
       />,

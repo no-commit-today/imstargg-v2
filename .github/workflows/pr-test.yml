@@ -29,6 +29,7 @@ jobs:
               - '.github/workflows/pr-test.yml'
             frontend:
               - 'imstargg-frontend/**'
+              - 'imstargg-backend/core/core-enum/**'
               - '.github/workflows/pr-test.yml'
 
   backend-test:

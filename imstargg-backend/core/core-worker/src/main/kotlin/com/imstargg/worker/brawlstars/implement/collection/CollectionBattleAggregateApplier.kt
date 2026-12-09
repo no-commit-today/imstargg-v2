@@ -5,10 +5,10 @@ import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerModeStatEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
@@ -189,17 +189,17 @@ class CollectionBattleAggregateApplier(
         }
 
     private fun BattleTeamPlayerStats.toRow() =
-        CollectionBattleTeamPlayerEntityStats(
+        CollectionBattleTeamPlayerStatsEmbeddable(
             kills = kills,
             deaths = deaths,
             damageDealt = damageDealt,
             healing = healing,
             damageTaken = damageTaken,
-            modeStat = modeStat?.let { CollectionBattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+            modeStat = modeStat?.let { CollectionBattleTeamPlayerModeStatEmbeddable(type = it.type, value = it.value) },
         )
 
     private fun BattleTeamPlayerBannedBrawler.toRow() =
-        CollectionBattleTeamPlayerEntityBannedBrawler(
+        CollectionBattleTeamPlayerBannedBrawlerEmbeddable(
             brawlStarsId = brawlStarsId,
             name = name,
         )

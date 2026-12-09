@@ -5,7 +5,7 @@ import { buildQuery } from "@/lib/http/client";
 import { formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
-/** 첫 HTML 에 들어가는 랭킹 국가. 국가는 주소에 남기지 않는 로컬 상태라 서버는 글로벌만 받는다(설계 5절). */
+/** 첫 HTML 에 들어가는 랭킹 국가. 국가는 주소에 남기지 않는 로컬 상태라 서버는 글로벌만 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 export const DEFAULT_COUNTRY: Country = "global";
 
 /** 접는 카드 '콜트 랭킹 TOP 5' 의 줄 수. 응답은 더 길다. */
@@ -28,7 +28,7 @@ export function topRankings(list: readonly BrawlerRanking[]): RankingRowView[] {
   return list.slice(0, RANKING_TOP).map((r) => ({
     key: r.player.tag,
     rank: r.rank,
-    // 백엔드는 지난 랭킹에 없던 줄의 변동을 null 로 준다(결정 기록 41). 랭킹 화면(app/rankings/_lib)과 같은 규칙이고,
+    // 백엔드는 지난 랭킹에 없던 줄의 변동을 null 로 준다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 41). 랭킹 화면(app/rankings/_lib)과 같은 규칙이고,
     // 다른 최상위 경로의 _lib 는 부르지 않아 한 줄을 둘 둔다.
     change: r.rankChange ?? "new",
     name: r.player.name,

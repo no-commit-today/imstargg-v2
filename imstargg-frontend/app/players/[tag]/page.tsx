@@ -17,6 +17,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function Page({ params }: Params) {
   const { tag } = await params;
   const shell = await loadPlayerShell(tag);
-  if (shell.kind === "missing") return null;
+  if (shell.type === "missing") return null;
   return <BattlesTab tag={shell.tag} firstPage={shell.battles} />;
 }

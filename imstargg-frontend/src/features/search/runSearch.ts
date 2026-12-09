@@ -102,7 +102,7 @@ async function tagSearch(query: string, mode: "tag" | "bareTag", f: SearchFetche
 }
 
 /**
- * 통합 검색(백엔드 없이, 설계 5절): 넷을 `allSettled` 로 불러 한 묶음이 실패해도 나머지를 보인다.
+ * 통합 검색(백엔드 없이, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 넷을 `allSettled` 로 불러 한 묶음이 실패해도 나머지를 보인다.
  * - `#` 로 시작하면 태그 검색: 플레이어 · 클럽만 부르고 브롤러 · 이벤트는 숨긴다.
  * - `#` 없는 검색어가 넷 모두 성공 · 0건이고 태그 꼴(3자 이상 게임 태그 문자)이면 `#` 를 붙여 플레이어 · 클럽을 다시 찾는다.
  * - `limit` 은 플레이어 · 클럽 요청에만 쓴다. 브롤러 · 이벤트는 받은 목록 그대로(자르기는 그리는 쪽).

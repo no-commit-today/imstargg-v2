@@ -6,8 +6,8 @@ data class BrawlerRankCount(
     val brawlerId: BrawlStarsId,
     val rankCount: RankCount,
 ) {
-    fun toStatisticsItem() =
-        BrawlerRankStatisticsItem(
+    fun toStatsItem() =
+        BrawlerRankStatsItem(
             brawlerId = brawlerId,
             totalBattleCount = rankCount.totalCount,
             averageRank = rankCount.averageRank,

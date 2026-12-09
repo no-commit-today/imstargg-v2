@@ -1,6 +1,6 @@
 import type {
-  PlayerBrawlerStatisticsItemResponse,
-  PlayerBrawlerStatisticsResponse,
+  PlayerBrawlerStatsItemResponse,
+  PlayerBrawlerStatsResponse,
 } from "@/domains/statistics/dto";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawler } from "@/domains/brawler/model";
@@ -22,7 +22,7 @@ export interface PlayerSeasonStats {
 }
 
 export function toPlayerBrawlerStatsItem(
-  dto: PlayerBrawlerStatisticsItemResponse,
+  dto: PlayerBrawlerStatsItemResponse,
 ): PlayerBrawlerStatsItem {
   return {
     brawler: dto.brawler ? toBrawler(dto.brawler) : null,
@@ -34,6 +34,6 @@ export function toPlayerBrawlerStatsItem(
   };
 }
 
-export function toPlayerSeasonStats(dto: PlayerBrawlerStatisticsResponse): PlayerSeasonStats {
+export function toPlayerSeasonStats(dto: PlayerBrawlerStatsResponse): PlayerSeasonStats {
   return { totalBattleCount: dto.totalBattleCount, items: dto.items.map(toPlayerBrawlerStatsItem) };
 }

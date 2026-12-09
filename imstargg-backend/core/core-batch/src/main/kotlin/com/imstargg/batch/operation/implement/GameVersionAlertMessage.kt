@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
  * 스킬의 명령은 싣지 않는다. 명령이 바뀔 때 이 문구가 함께 바뀌어야 하기 때문이다.
  */
 object GameVersionAlertMessage {
-    private const val JOB_NAME = AlertJobNames.GAME_VERSION
+    private const val JOB_NAME = OperationJobNames.GAME_VERSION_ALERT_JOB
     private val DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'KST'").withZone(KOREA_ZONE)
 
     fun of(

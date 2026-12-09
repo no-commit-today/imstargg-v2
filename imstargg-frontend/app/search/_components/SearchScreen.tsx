@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { StateView } from "@/ds/components";
 import { useRecentSearches } from "@/features/search/recents";
 import type { SearchView } from "@/features/search/runSearch";
-import { visibleGroups, type SearchGroupKey } from "../_lib/searchRows";
+import type { SearchGroupKey } from "@/features/search/groupText";
+import { visibleGroups } from "../_lib/searchRows";
 import { ClubTable, PlayerTable } from "./PagedGroups";
 import { BrawlerTable, EventTable, GroupCard, GroupError, LoadTable } from "./SearchGroups";
 
@@ -28,7 +29,7 @@ export function SearchScreen({ view }: { view: SearchView }) {
     return (
       // 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다.
       <div className="isg-card [overflow-wrap:anywhere]">
-        <StateView kind="search-empty" query={view.query} />
+        <StateView type="search-empty" query={view.query} />
       </div>
     );
   }
@@ -45,11 +46,11 @@ export function SearchScreen({ view }: { view: SearchView }) {
           if (key === "events" && view.events.status === "ok")
             return <EventTable titleId={titleId} events={view.events.items} query={view.query} onPick={add} />;
           if (key === "players" && view.players.status === "ok") {
-            if (view.players.items.length === 0 && view.tag) return <LoadTable titleId={titleId} kind="player" tag={view.tag} />;
+            if (view.players.items.length === 0 && view.tag) return <LoadTable titleId={titleId} type="player" tag={view.tag} />;
             return <PlayerTable view={view} titleId={titleId} items={view.players.items} hasMore={view.players.hasMore} onPick={add} />;
           }
           if (key === "clubs" && view.clubs.status === "ok") {
-            if (view.clubs.items.length === 0 && view.tag) return <LoadTable titleId={titleId} kind="club" tag={view.tag} />;
+            if (view.clubs.items.length === 0 && view.tag) return <LoadTable titleId={titleId} type="club" tag={view.tag} />;
             return <ClubTable view={view} titleId={titleId} items={view.clubs.items} hasMore={view.clubs.hasMore} onPick={add} />;
           }
           return null;

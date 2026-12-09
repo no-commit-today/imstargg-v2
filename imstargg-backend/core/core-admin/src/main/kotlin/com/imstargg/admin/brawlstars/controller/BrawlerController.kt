@@ -1,14 +1,15 @@
 package com.imstargg.admin.brawlstars.controller
 
+import com.imstargg.admin.brawlstars.application.BrawlerQueryService
 import com.imstargg.admin.brawlstars.application.BrawlerService
-import com.imstargg.admin.brawlstars.controller.request.BrawlerCreateRequest
 import com.imstargg.admin.brawlstars.controller.request.BrawlerGearsUpdateRequest
-import com.imstargg.admin.brawlstars.controller.request.BrawlerSubItemCreateRequest
-import com.imstargg.admin.brawlstars.controller.request.BuffyCreateRequest
+import com.imstargg.admin.brawlstars.controller.request.BrawlerRegisterRequest
+import com.imstargg.admin.brawlstars.controller.request.BrawlerSubItemRegisterRequest
+import com.imstargg.admin.brawlstars.controller.request.BuffyRegisterRequest
 import com.imstargg.admin.brawlstars.controller.request.MessagesUpdateRequest
 import com.imstargg.admin.brawlstars.controller.response.BrawlerDetailResponse
 import com.imstargg.admin.brawlstars.controller.response.BrawlerResponse
-import com.imstargg.admin.brawlstars.controller.support.toImageUpdate
+import com.imstargg.admin.brawlstars.controller.support.toImageUpload
 import com.imstargg.core.enums.BuffyType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -23,30 +24,31 @@ import org.springframework.web.multipart.MultipartFile
 
 @RestController
 class BrawlerController(
+    private val brawlerQueryService: BrawlerQueryService,
     private val brawlerService: BrawlerService,
 ) {
     @GetMapping("/brawlers")
-    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerService.findAll().map(BrawlerResponse::of))
+    fun getAll(): ResponseEntity<List<BrawlerResponse>> = ResponseEntity.ok(brawlerQueryService.findAll().map(BrawlerResponse::of))
 
     @GetMapping("/brawlers/{brawlStarsId}")
     fun getDetail(
         @PathVariable brawlStarsId: Long,
     ): ResponseEntity<BrawlerDetailResponse> {
         val brawler =
-            brawlerService.findDetail(brawlStarsId)
+            brawlerQueryService.findDetail(brawlStarsId)
                 ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(BrawlerDetailResponse.of(brawler))
     }
 
     @PostMapping("/brawlers")
-    fun create(
-        @RequestBody request: BrawlerCreateRequest,
+    fun register(
+        @RequestBody request: BrawlerRegisterRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createBrawler(
+        brawlerService.registerBrawler(
             brawlStarsId = request.brawlStarsId,
             rarity = request.rarity,
             role = request.role,
-            names = request.names,
+            messages = request.messages,
             gearBrawlStarsIds = request.gearBrawlStarsIds,
         )
         return ResponseEntity.ok().build()
@@ -62,33 +64,33 @@ class BrawlerController(
     }
 
     @PutMapping("/brawlers/{brawlStarsId}/image")
-    fun updateImage(
+    fun uploadImage(
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        brawlerService.updateBrawlerImage(brawlStarsId, file.toImageUpdate())
+        brawlerService.uploadBrawlerImage(brawlStarsId, file.toImageUpload())
         return ResponseEntity.ok().build()
     }
 
     @PostMapping("/brawlers/{brawlStarsId}/buffies")
-    fun createBuffy(
+    fun registerBuffy(
         @PathVariable brawlStarsId: Long,
-        @RequestBody request: BuffyCreateRequest,
+        @RequestBody request: BuffyRegisterRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createBuffy(brawlStarsId, request.type)
+        brawlerService.registerBuffy(brawlStarsId, request.type)
         return ResponseEntity.ok().build()
     }
 
     @PutMapping("/brawlers/{brawlStarsId}/buffies/{buffyType}/image")
-    fun updateBuffyImage(
+    fun uploadBuffyImage(
         @PathVariable brawlStarsId: Long,
         @PathVariable buffyType: BuffyType,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        brawlerService.updateBuffyImage(
+        brawlerService.uploadBuffyImage(
             brawlerBrawlStarsId = brawlStarsId,
             buffyType = buffyType,
-            update = file.toImageUpdate(),
+            upload = file.toImageUpload(),
         )
         return ResponseEntity.ok().build()
     }
@@ -112,14 +114,14 @@ class BrawlerController(
     }
 
     @PostMapping("/brawlers/{brawlStarsId}/star-powers")
-    fun createStarPower(
+    fun registerStarPower(
         @PathVariable brawlStarsId: Long,
-        @RequestBody request: BrawlerSubItemCreateRequest,
+        @RequestBody request: BrawlerSubItemRegisterRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createStarPower(
+        brawlerService.registerStarPower(
             brawlerBrawlStarsId = brawlStarsId,
             brawlStarsId = request.brawlStarsId,
-            names = request.names,
+            messages = request.messages,
         )
         return ResponseEntity.ok().build()
     }
@@ -135,24 +137,24 @@ class BrawlerController(
     }
 
     @PutMapping("/brawlers/{brawlStarsId}/star-powers/{starPowerBrawlStarsId}/image")
-    fun updateStarPowerImage(
+    fun uploadStarPowerImage(
         @PathVariable brawlStarsId: Long,
         @PathVariable starPowerBrawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        brawlerService.updateStarPowerImage(starPowerBrawlStarsId, file.toImageUpdate())
+        brawlerService.uploadStarPowerImage(starPowerBrawlStarsId, file.toImageUpload())
         return ResponseEntity.ok().build()
     }
 
     @PostMapping("/brawlers/{brawlStarsId}/gadgets")
-    fun createGadget(
+    fun registerGadget(
         @PathVariable brawlStarsId: Long,
-        @RequestBody request: BrawlerSubItemCreateRequest,
+        @RequestBody request: BrawlerSubItemRegisterRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createGadget(
+        brawlerService.registerGadget(
             brawlerBrawlStarsId = brawlStarsId,
             brawlStarsId = request.brawlStarsId,
-            names = request.names,
+            messages = request.messages,
         )
         return ResponseEntity.ok().build()
     }
@@ -168,24 +170,24 @@ class BrawlerController(
     }
 
     @PutMapping("/brawlers/{brawlStarsId}/gadgets/{gadgetBrawlStarsId}/image")
-    fun updateGadgetImage(
+    fun uploadGadgetImage(
         @PathVariable brawlStarsId: Long,
         @PathVariable gadgetBrawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        brawlerService.updateGadgetImage(gadgetBrawlStarsId, file.toImageUpdate())
+        brawlerService.uploadGadgetImage(gadgetBrawlStarsId, file.toImageUpload())
         return ResponseEntity.ok().build()
     }
 
     @PostMapping("/brawlers/{brawlStarsId}/hyper-charges")
-    fun createHyperCharge(
+    fun registerHyperCharge(
         @PathVariable brawlStarsId: Long,
-        @RequestBody request: BrawlerSubItemCreateRequest,
+        @RequestBody request: BrawlerSubItemRegisterRequest,
     ): ResponseEntity<Unit> {
-        brawlerService.createHyperCharge(
+        brawlerService.registerHyperCharge(
             brawlerBrawlStarsId = brawlStarsId,
             brawlStarsId = request.brawlStarsId,
-            names = request.names,
+            messages = request.messages,
         )
         return ResponseEntity.ok().build()
     }
@@ -201,12 +203,12 @@ class BrawlerController(
     }
 
     @PutMapping("/brawlers/{brawlStarsId}/hyper-charges/{hyperChargeBrawlStarsId}/image")
-    fun updateHyperChargeImage(
+    fun uploadHyperChargeImage(
         @PathVariable brawlStarsId: Long,
         @PathVariable hyperChargeBrawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        brawlerService.updateHyperChargeImage(hyperChargeBrawlStarsId, file.toImageUpdate())
+        brawlerService.uploadHyperChargeImage(hyperChargeBrawlStarsId, file.toImageUpload())
         return ResponseEntity.ok().build()
     }
 }

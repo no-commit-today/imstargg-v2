@@ -1,6 +1,7 @@
 package com.imstargg.batch.statistics.implement
 
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.batch.statistics.domain.StatsBattleHeader
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayer
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayerBannedBrawler
 import com.imstargg.batch.statistics.domain.StatsBattleTeamPlayerBrawler
@@ -11,10 +12,10 @@ import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayer
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleEntityTeamPlayerBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerModeStatEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
@@ -53,8 +54,8 @@ class StatsBattleAssemblerTest(
     fun `팀원 행으로 저장된 결과 전투를 조립한다`() {
         val header = saveResult(key = "k1", teams = null)
         val rows = rowsOf(header.id!!, date, listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3")))
-        val stats = CollectionBattleTeamPlayerEntityStats(3, 1, 2500, 0, 1800, CollectionBattleTeamPlayerEntityModeStat("goals", 1))
-        val bannedBrawler = CollectionBattleTeamPlayerEntityBannedBrawler(16000022, "TICK")
+        val stats = CollectionBattleTeamPlayerStatsEmbeddable(3, 1, 2500, 0, 1800, CollectionBattleTeamPlayerModeStatEmbeddable("goals", 1))
+        val bannedBrawler = CollectionBattleTeamPlayerBannedBrawlerEmbeddable(16000022, "TICK")
         val saved =
             rows.toMutableList().also {
                 it[4] = rows[4].copy(stats = stats, bannedBrawler = bannedBrawler, brawlerTrophyChange = 5)
@@ -225,7 +226,7 @@ class StatsBattleAssemblerTest(
             CollectionBattleTeamPlayerTable.RESULT,
             rowsOf(before.id!!, date, tags) +
                 rowsOf(restored.id!!, date, tags).map {
-                    it.copy(stats = CollectionBattleTeamPlayerEntityStats(9, 0, 0, 0, 0), brawlerTrophyChange = 7)
+                    it.copy(stats = CollectionBattleTeamPlayerStatsEmbeddable(9, 0, 0, 0, 0), brawlerTrophyChange = 7)
                 } +
                 rowsOf(after.id!!, date, tags),
         )
@@ -268,18 +269,21 @@ class StatsBattleAssemblerTest(
         val team3 = listOf(expectedPlayer("#CCC1", 5), expectedPlayer("#CCC2", 6))
         val battle =
             StatsResultBattle(
-                id = 1L,
-                battleKey = "k1",
-                battleAt = noonOf(date),
-                battleDate = date,
-                eventBrawlStarsId = 1L,
-                eventModeBrawlStarsId = 0L,
-                eventMap = "test-map",
-                eventMode = "gemGrab",
-                mode = "gemGrab",
-                type = BattleType.RANKED.code,
-                playerBrawlStarsTag = "#BBB2",
-                trophyChange = 0,
+                header =
+                    StatsBattleHeader(
+                        id = 1L,
+                        battleKey = "k1",
+                        battleAt = noonOf(date),
+                        battleDate = date,
+                        eventBrawlStarsId = 1L,
+                        eventModeBrawlStarsId = 0L,
+                        eventMap = "test-map",
+                        eventMode = "gemGrab",
+                        mode = "gemGrab",
+                        type = BattleType.RANKED.code,
+                        playerBrawlStarsTag = "#BBB2",
+                        trophyChange = 0,
+                    ),
                 teams = listOf(team1, team2, team3),
                 result = BattleResult.VICTORY.code,
                 starPlayerBrawlStarsTag = null,

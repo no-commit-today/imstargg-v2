@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- `<div class="isg-state" data-kind="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg">`, 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
+- `<div class="isg-state" data-type="error|empty|no-result|insufficient|preparing|unsupported">` 안에 아이콘, `<p class="isg-state__msg" role="status">`(필터를 바꿔 목록 자리가 이 상태가 되면 화면 읽기 프로그램이 알린다), 그리고 할 일이 있을 때만 버튼 하나를 넣는다.
 - 아이콘은 상태마다 다르다: `circle-alert`(실패, `down` 색), `inbox`(기록 없음), `search-x`(필터 결과 없음), `circle-dashed`(데이터 부족, 표 칸·브롤러 상세 머리와 같은 아이콘), `hourglass`(준비 중), `ban`(미지원 모드), `user`(플레이어 없음). 준비 중에 돌지 않는 로딩 아이콘을 쓰지 않는다(멈춘 것처럼 보인다).
 - 문구는 서비스 문구 그대로 쓴다:
 
@@ -36,11 +36,11 @@
 - '전체 보기'는 유형 필터를 전체로, '초기화'는 통계 필터(티어 구간·패치 등)를 기본값으로 되돌린다. '검색어 지우기'는 이름 칸만 비운다(다른 필터는 그대로).
 - 브롤러 이름 칸에 글자가 있는데 0건이면 원인은 이름이다: 이름 거르기 문구와 '검색어 지우기'를 쓴다. 이름 칸이 비어 있을 때만 '해당 조건에 통계 데이터가 없어요' · '초기화'다(외부 검토 2026-12-07, 사람이 고치기로 고름).
 - 이름 거르기 결과 0 의 조사는 끝 글자에 받침이 있으면 '과', 없으면 '와'다(‘엘 프리모’와, ‘팽’과).
-- 플레이어·클럽 '불러오기'가 실패하면 상태 줄은 '불러오지 못했어요'다('갱신하지 못했어요'는 `RefreshButton` 의 갱신 실패에만 쓴다).
+- 플레이어·클럽 '불러오기'가 실패하면 상태 줄은 '불러오지 못했어요'다('갱신하지 못했어요'는 `RenewalButton` 의 갱신 실패에만 쓴다).
 
 ## 쪽 전체 상태
 
-- 404 · 플레이어/클럽 없음 · 오류는 쪽 전체가 상태다. `<div class="isg-state isg-state--page" data-kind="…">` 를 쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
+- 404 · 플레이어/클럽 없음 · 오류는 쪽 전체가 상태다. `<div class="isg-state isg-state--page" data-type="…">` 를 쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
 - 차례: 그림 자리 `<span class="isg-state__art"><img src="감정 핀" alt=""></span>` → (404 는 `<p class="isg-state__code" aria-hidden="true">404</p>`, 플레이어·클럽은 `<p class="isg-state__tag">#2PQ9L8YV</p>`) → 제목 `<h1 class="isg-state__title">` → 버튼 줄 `<div class="isg-state__actions">` → 실패면 상태 줄 `<p class="isg-state__status" role="status">`(`circle-alert` 16px + '불러오지 못했어요').
 - 그림 자리는 `surface` 원(1024 미만 128px, 이상 168px) 안의 팬 키트 브롤러 감정 핀(96px · 128px)이다. 글이 뜻을 전하므로 꾸밈 그림(`alt=""`)이다(사람 댓글 "팬킷에서 이미지 같은거 가져와서 사용할 수 있을 것 같은데. 거스가 우는 모습?", 2026-12-06).
   - 화면마다 다른 브롤러다(사람 댓글 "다른 브라우저(브롤러)들의 이미지를 적절하게 섞어서 사용하고 싶어. 에드거나 오티스나 아무튼 사람들이 좋아하는 브롤러들의 이미지를 섞어서 쓰고 싶어.", 2026-12-07). 모두 팬 키트 Pins 의 기본 감정 핀이고 Game 묶음에 있다.

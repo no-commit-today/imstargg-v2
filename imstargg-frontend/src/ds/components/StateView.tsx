@@ -1,40 +1,47 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 import { Ban, CircleAlert, CircleDashed, Hourglass, Inbox, SearchX, type LucideIcon } from "lucide-react";
+import { hasFinalConsonant } from "@/lib/korean";
 import { GameImage } from "./GameImage";
 
 /** 받침이 있으면 '과', 없으면 '와'(README: ‘엘 프리모’와, ‘팽’과). 한글 · 숫자 밖은 '와'. */
 function particleWa(word: string): "과" | "와" {
-  const last = word.trim().slice(-1);
-  const code = last.charCodeAt(0);
-  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0 ? "과" : "와";
-  if (/[0-9]/.test(last)) return "013678".includes(last) ? "과" : "와"; // 영 일 삼 육 칠 팔
-  return "와";
+  return hasFinalConsonant(word) ? "과" : "와";
 }
 
 type InlineState = {
-  dataKind: "error" | "empty" | "no-result" | "insufficient" | "preparing" | "unsupported";
+  dataType: "error" | "empty" | "no-result" | "insufficient" | "preparing" | "unsupported";
   icon: LucideIcon;
   message: string | ((query: string) => string);
 };
 
-/** 목록 · 표 자리 상태(README 표의 행). 문구는 해요체 · 마침표 없음. */
+/**
+ * 목록 · 표 자리 상태(README 표의 행). 문구는 해요체 · 마침표 없음.
+ * 일반 종류(`failed` · `empty` · `no-result`)는 아이콘 · `data-type` 만 정하고 문구는 부르는 쪽이 준다(`message`).
+ * 나머지는 그 위의 기본 문구를 가진 종류다.
+ */
+const GENERIC = {
+  failed: { dataType: "error", icon: CircleAlert },
+  empty: { dataType: "empty", icon: Inbox },
+  "no-result": { dataType: "no-result", icon: SearchX },
+} satisfies Record<string, Omit<InlineState, "message">>;
+
 const INLINE = {
-  "battles-error": { dataKind: "error", icon: CircleAlert, message: "전투 기록을 불러오지 못했어요" },
-  "battles-empty": { dataKind: "empty", icon: Inbox, message: "최근 전투 기록이 없어요" },
-  "battles-type-empty": { dataKind: "no-result", icon: SearchX, message: "이 유형의 전투가 없어요" },
-  "stats-empty": { dataKind: "no-result", icon: SearchX, message: "해당 조건에 통계 데이터가 없어요" },
+  "battles-error": { dataType: "error", icon: CircleAlert, message: "전투 기록을 불러오지 못했어요" },
+  "battles-empty": { dataType: "empty", icon: Inbox, message: "최근 전투 기록이 없어요" },
+  "battles-type-empty": { dataType: "no-result", icon: SearchX, message: "이 유형의 전투가 없어요" },
+  "stats-empty": { dataType: "no-result", icon: SearchX, message: "해당 조건에 통계 데이터가 없어요" },
   "brawler-name-empty": {
-    dataKind: "no-result",
+    dataType: "no-result",
     icon: SearchX,
     message: (q) => `‘${q}’${particleWa(q)} 일치하는 브롤러가 없어요`,
   },
-  "search-empty": { dataKind: "no-result", icon: SearchX, message: (q) => `‘${q}’ 검색 결과가 없어요` },
-  "season-stats-empty": { dataKind: "empty", icon: Inbox, message: "이 시즌 통계 데이터가 없어요" },
-  "season-stats-error": { dataKind: "error", icon: CircleAlert, message: "통계를 불러오지 못했어요" },
-  insufficient: { dataKind: "insufficient", icon: CircleDashed, message: "데이터가 부족해요" },
-  preparing: { dataKind: "preparing", icon: Hourglass, message: "통계를 준비하고 있어요" },
-  unsupported: { dataKind: "unsupported", icon: Ban, message: "이 모드는 통계를 제공하지 않아요" },
+  "search-empty": { dataType: "no-result", icon: SearchX, message: (q) => `‘${q}’ 검색 결과가 없어요` },
+  "season-stats-empty": { dataType: "empty", icon: Inbox, message: "이 시즌 통계 데이터가 없어요" },
+  "season-stats-error": { dataType: "error", icon: CircleAlert, message: "통계를 불러오지 못했어요" },
+  insufficient: { dataType: "insufficient", icon: CircleDashed, message: "데이터가 부족해요" },
+  preparing: { dataType: "preparing", icon: Hourglass, message: "통계를 준비하고 있어요" },
+  unsupported: { dataType: "unsupported", icon: Ban, message: "이 모드는 통계를 제공하지 않아요" },
 } satisfies Record<string, InlineState>;
 
 const PIN = {
@@ -46,7 +53,7 @@ const PIN = {
 } as const;
 
 type PageState = {
-  dataKind: "not-found" | "no-record" | "error" | "missing";
+  dataType: "not-found" | "no-record" | "error" | "missing";
   pin: string;
   title: string;
   /** 404 코드 줄. */
@@ -64,15 +71,15 @@ type PageState = {
 
 /** 쪽 전체 상태(README '쪽 전체 상태'). 한 화면에는 늘 같은 핀이다. */
 const PAGE = {
-  "not-found": { dataKind: "not-found", pin: PIN.sad, title: "페이지를 찾을 수 없어요", code: true },
-  "brawler-not-found": { dataKind: "not-found", pin: PIN.sad, title: "브롤러를 찾을 수 없어요", code: true },
-  "event-not-found": { dataKind: "not-found", pin: PIN.sad, title: "이벤트를 찾을 수 없어요", code: true },
-  "player-not-loaded": { dataKind: "no-record", pin: PIN.idle, title: "플레이어 기록이 아직 없어요", tag: true, live: true },
-  "club-not-loaded": { dataKind: "no-record", pin: PIN.idle, title: "클럽 기록이 아직 없어요", tag: true, live: true },
-  "player-loading": { dataKind: "no-record", pin: PIN.idle, title: "플레이어 기록이 아직 없어요", tag: true, live: true },
-  "club-loading": { dataKind: "no-record", pin: PIN.idle, title: "클럽 기록이 아직 없어요", tag: true, live: true },
+  "not-found": { dataType: "not-found", pin: PIN.sad, title: "페이지를 찾을 수 없어요", code: true },
+  "brawler-not-found": { dataType: "not-found", pin: PIN.sad, title: "브롤러를 찾을 수 없어요", code: true },
+  "event-not-found": { dataType: "not-found", pin: PIN.sad, title: "이벤트를 찾을 수 없어요", code: true },
+  "player-not-loaded": { dataType: "no-record", pin: PIN.idle, title: "플레이어 기록이 아직 없어요", tag: true, live: true },
+  "club-not-loaded": { dataType: "no-record", pin: PIN.idle, title: "클럽 기록이 아직 없어요", tag: true, live: true },
+  "player-loading": { dataType: "no-record", pin: PIN.idle, title: "플레이어 기록이 아직 없어요", tag: true, live: true },
+  "club-loading": { dataType: "no-record", pin: PIN.idle, title: "클럽 기록이 아직 없어요", tag: true, live: true },
   "player-load-failed": {
-    dataKind: "error",
+    dataType: "error",
     pin: PIN.phew,
     title: "플레이어 기록이 아직 없어요",
     tag: true,
@@ -80,25 +87,25 @@ const PAGE = {
     status: "불러오지 못했어요",
   },
   "club-load-failed": {
-    dataKind: "error",
+    dataType: "error",
     pin: PIN.phew,
     title: "클럽 기록이 아직 없어요",
     tag: true,
     live: true,
     status: "불러오지 못했어요",
   },
-  "player-missing": { dataKind: "missing", pin: PIN.facepalm, title: "게임에 없는 플레이어 태그예요", live: true },
-  "club-missing": { dataKind: "missing", pin: PIN.facepalm, title: "게임에 없는 클럽 태그예요", live: true },
-  error: { dataKind: "error", pin: PIN.error, title: "문제가 발생했어요" },
+  "player-missing": { dataType: "missing", pin: PIN.facepalm, title: "게임에 없는 플레이어 태그예요", live: true },
+  "club-missing": { dataType: "missing", pin: PIN.facepalm, title: "게임에 없는 클럽 태그예요", live: true },
+  error: { dataType: "error", pin: PIN.error, title: "문제가 발생했어요" },
 } satisfies Record<string, PageState>;
 
-type QueryKind = "brawler-name-empty" | "search-empty";
-export type InlineStateKind = keyof typeof INLINE;
-export type PageStateKind = keyof typeof PAGE;
+type QueryType = "brawler-name-empty" | "search-empty";
+type GenericType = keyof typeof GENERIC;
+export type PageStateType = keyof typeof PAGE;
 
 type InlineProps = {
-  /** 문구를 덮는다. */
-  title?: string;
+  /** 문구를 덮는다(일반 종류는 반드시 준다). */
+  message?: string;
   /** 할 일이 있을 때만 버튼 하나(README 표의 버튼 글자 · 모양은 부르는 쪽이 고른다). */
   actions?: ReactNode;
   className?: string;
@@ -120,40 +127,45 @@ type PageProps = {
 };
 
 export type StateViewProps =
-  | ({ kind: Exclude<InlineStateKind, QueryKind> } & InlineProps)
-  | ({ kind: QueryKind; query: string } & InlineProps)
-  | ({ kind: PageStateKind } & PageProps);
+  | ({ type: GenericType; message: string } & Omit<InlineProps, "message">)
+  | ({ type: Exclude<keyof typeof INLINE, QueryType> } & InlineProps)
+  | ({ type: QueryType; query: string } & InlineProps)
+  | ({ type: PageStateType } & PageProps);
 
-function isPage(props: StateViewProps): props is { kind: PageStateKind } & PageProps {
-  return props.kind in PAGE;
+function isPage(props: StateViewProps): props is { type: PageStateType } & PageProps {
+  return props.type in PAGE;
 }
 
 /**
  * 목록 · 표 자리를 그대로 차지하고 지금 상태를 한 줄로 알리는 화면(README StateView).
- * `kind` 가 README 상태 표의 행이다: 문구 · 아이콘 · 핀 · `data-kind` 를 정한다.
+ * `type` 가 README 상태 표의 행이다: 문구 · 아이콘 · 핀 · `data-type` 를 정한다.
  */
 export function StateView(props: StateViewProps) {
   if (isPage(props)) return <PageStateView {...props} />;
-  const state: InlineState = INLINE[props.kind];
+  const state: Omit<InlineState, "message"> & { message?: InlineState["message"] } =
+    props.type in GENERIC ? GENERIC[props.type as GenericType] : INLINE[props.type as keyof typeof INLINE];
   const Icon = state.icon;
+  const fallback = state.message;
   const message =
-    props.title ??
-    (typeof state.message === "function" ? state.message("query" in props ? props.query : "") : state.message);
+    props.message ?? (typeof fallback === "function" ? fallback("query" in props ? props.query : "") : (fallback ?? ""));
   return (
-    <div className={clsx("isg-state", props.className)} data-kind={state.dataKind}>
+    <div className={clsx("isg-state", props.className)} data-type={state.dataType}>
       <Icon className="isg-icon" aria-hidden="true" />
-      <p className="isg-state__msg">{message}</p>
+      {/* 필터를 바꿔 목록 자리가 이 상태가 되어도 화면 읽기 프로그램이 알 수 있게(WCAG 4.1.3). */}
+      <p className="isg-state__msg" role="status">
+        {message}
+      </p>
       {props.actions}
     </div>
   );
 }
 
-function PageStateView({ kind, title, description, tag, actions, children, footer, className }: { kind: PageStateKind } & PageProps) {
-  const state: PageState = PAGE[kind];
+function PageStateView({ type, title, description, tag, actions, children, footer, className }: { type: PageStateType } & PageProps) {
+  const state: PageState = PAGE[type];
   const heading = <h1 className="isg-state__title">{title ?? state.title}</h1>;
   const status = description ?? state.status;
   return (
-    <div className={clsx("isg-state", "isg-state--page", className)} data-kind={state.dataKind}>
+    <div className={clsx("isg-state", "isg-state--page", className)} data-type={state.dataType}>
       <span className="isg-state__art">
         <GameImage src={state.pin} alt="" />
       </span>
@@ -181,7 +193,7 @@ export type SkeletonProps = {
   /** portrait: 브롤러 초상 칸 폭. avatar: 핀 · 플레이어 아이콘 · 클럽 배지 정사각. 없으면 글 줄 덩어리. */
   shape?: "portrait" | "avatar";
   width?: CSSProperties["width"];
-  /** 지연 없는 덩어리(`isg-skeleton--now`): 이미 값이 있던 머리 지표를 조건을 바꿔 다시 받을 때만(DS 결정 D). */
+  /** 지연 없는 덩어리(`isg-skeleton--now`): 이미 값이 있던 머리 지표를 조건을 바꿔 다시 받을 때만(DS 결정 D `design-system/project/components/StateView/README.md`). */
   now?: boolean;
   className?: string;
 };

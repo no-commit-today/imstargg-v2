@@ -10,7 +10,7 @@ import { toBrawlerWithItems } from "@/domains/brawler/model";
 import { toBattleEvent, toRotationEvent } from "@/domains/event/model";
 import { toBrawlerRanking } from "@/domains/ranking/model";
 import {
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   toEnemyResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
@@ -42,7 +42,7 @@ const PATCHES: StatsPatch[] = [
   { patchDate: "2026-11-03", lastBattleAt: "2026-11-10T14:59:59Z" },
 ];
 const detail = toBrawlerWithItems(coltDetail as any);
-const STATS = toBrawlerResultStatistics(resultAll as any);
+const STATS = toBrawlerResultStats(resultAll as any);
 
 function pageData(over: Partial<BrawlerPageData> = {}): BrawlerPageData {
   return {
@@ -109,7 +109,7 @@ const STAT_PATHS = [
 ];
 
 async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string) {
-  await user.click(screen.getByRole("button", { name }));
+  await user.click(screen.getByRole("combobox", { name }));
   await user.click(await screen.findByRole("option", { name: option }));
 }
 
@@ -284,7 +284,7 @@ describe("BrawlerScreen", () => {
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
     expect(within(hero()).queryByText("46.2%")).toBeNull();
     expect(api.calls["/v1/statistics/brawler/result"][0].get("eventId")).toBe("15000007");
-    expect(screen.getByRole("button", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
+    expect(screen.getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
   });
 
   it("처음 진입(앞 값 없음)에 받는 동안의 머리 덩어리는 지금처럼 300ms 지연이다(isg-skeleton--now 없음)", async () => {
@@ -583,7 +583,7 @@ describe("BrawlerScreen", () => {
     expect(within(hero()).queryByText("티어")).toBeNull();
     expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
     // 1024 미만: 지표 띠 자리의 StateView 카드
-    expect(container.querySelector('.isg-card.lg\\:hidden [data-kind="insufficient"]')).not.toBeNull();
+    expect(container.querySelector('.isg-card.lg\\:hidden [data-type="insufficient"]')).not.toBeNull();
   });
 
   it("패치가 없으면 통계 준비 중: 지표 · 필터 · 상성 표 없이 상태만, 빌드 · 랭킹은 그대로", () => {
@@ -597,6 +597,7 @@ describe("BrawlerScreen", () => {
     expect(screen.queryByRole("table", { name: "상대하기 어려운 브롤러" })).toBeNull();
     expect(screen.getByRole("region", { name: "빌드" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "콜트 랭킹" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
   });
 
   it("빌드: 가젯 → 스타파워 → 하이퍼차지 → 기어 → 버피, 트로피 구간을 바꾸면 보유율만 다시 받는다", async () => {
@@ -694,13 +695,13 @@ describe("BrawlerScreen", () => {
     useApi();
     localStorage.setItem(
       RECENTS_KEY,
-      JSON.stringify([{ kind: "brawler", key: "16000001", name: "옛콜트", imageUrl: null, sub: null, addedAt: 1 }]),
+      JSON.stringify([{ type: "brawler", key: "16000001", name: "옛콜트", imageUrl: null, sub: null, addedAt: 1 }]),
     );
     const { unmount } = renderWithProviders(<BrawlerScreen {...pageData()} />);
     await waitFor(() =>
       expect(readRecents()).toEqual([
         {
-          kind: "brawler",
+          type: "brawler",
           key: "16000001",
           name: "콜트",
           imageUrl: "https://cdn.imstargg.com/brawler/portrait/16000001.webp",

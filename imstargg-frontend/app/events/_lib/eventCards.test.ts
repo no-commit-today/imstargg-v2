@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
 import { nextRefreshTarget, remainingLabel, rotationCards, toEventCard } from "./eventCards";
 
-/** 시안의 남은 시간 기준 시각(결정 기록 15장, 한국 12-06 08:12). */
+/** 시안의 남은 시간 기준 시각(결정 기록 `design-mockups/project/docs/DECISIONS.md` 15장, 한국 12-06 08:12). */
 const NOW = Date.parse("2026-12-05T23:12:00Z");
 
 const ev = (id: number, map: string, modeId: number | null, modeName = "모드"): BattleEvent => ({

@@ -32,6 +32,20 @@ describe("GameImage", () => {
     expect(container.children).toHaveLength(1);
   });
 
+  it("기본은 lazy · async 로 받고, 첫 화면 그림은 eager · high 로 연다", () => {
+    const { container } = render(
+      <>
+        <GameImage src="https://cdn.test/a.png" alt="" />
+        <GameImage src="https://cdn.test/hero.png" alt="" loading="eager" fetchPriority="high" />
+      </>,
+    );
+    const [lazy, hero] = container.querySelectorAll("img");
+    expect(lazy).toHaveAttribute("loading", "lazy");
+    expect(lazy).toHaveAttribute("decoding", "async");
+    expect(hero).toHaveAttribute("loading", "eager");
+    expect(hero).toHaveAttribute("fetchpriority", "high");
+  });
+
   it("주소가 없거나 빈 문자열이면 아무것도 그리지 않는다", () => {
     const { container } = render(
       <>
@@ -50,7 +64,7 @@ describe("GameImage", () => {
     expect(sets).toEqual(["https://cdn.test/broken.png"]);
   });
 
-  it("잘 불러온 그림 · 아직 불러오는 그림은 다시 넣지 않는다", () => {
+  it("잘 불러온 그림 · 아직 불러오는 그림(받기를 미룬 lazy 그림 포함: complete 가 false)은 다시 넣지 않는다", () => {
     stubImageState(true, 64);
     const loaded = trackConnectedSrcSets();
     render(<GameImage src="https://cdn.test/ok.png" alt="" />);

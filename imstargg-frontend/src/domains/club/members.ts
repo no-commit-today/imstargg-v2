@@ -24,7 +24,7 @@ export interface TrophyBucket {
   count: number;
 }
 
-/** 구간 경계는 develop 그대로(2만 간격), 이름은 클럽 보드의 글자 꼴('5만+' · '4.5–5만' · '2만 미만'). */
+/** 구간 경계는 2만 간격, 이름은 클럽 보드의 글자 꼴('5만+' · '4.5–5만' · '2만 미만'). */
 const BUCKETS: ReadonlyArray<Omit<TrophyBucket, "count">> = [
   { label: "20만+",    min: 200000, max: null   },
   { label: "18–20만",  min: 180000, max: 200000 },

@@ -10,7 +10,7 @@ export interface PlayerBrawlersTabData {
   /** 경쟁전 시즌 id, 최신이 앞. */
   rankedSeasons: number[];
   /**
-   * 기본 조건(트로피전 · 최신 브롤 패스 시즌)의 통계. 클라이언트의 `statisticsQueries.playerSeasonStats(tag, "trophy", season)`
+   * 기본 조건(트로피전 · 최신 브롤 패스 시즌)의 통계. 클라이언트의 `statsQueries.playerSeasonStats(tag, "trophy", season)`
    * 과 같은 키 · 같은 모양이라 initialData 로 넘긴다. 시즌이 없으면 null.
    */
   stats: { season: number; value: PlayerSeasonStats } | null;
@@ -19,7 +19,7 @@ export interface PlayerBrawlersTabData {
 const EMPTY: PlayerSeasonStats = { totalBattleCount: 0, items: [] };
 
 /**
- * 브롤러 탭의 첫 데이터: 시즌 목록 → 시즌 통계 두 단계(설계 5절). 시즌 목록은 기준정보(1시간), 통계는 60초.
+ * 브롤러 탭의 첫 데이터: 시즌 목록 → 시즌 통계 두 단계(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). 시즌 목록은 기준정보(1시간), 통계는 60초.
  * 경쟁전 시즌 목록도 함께 받아 유형을 바꿀 때 셀렉트가 바로 선다. 통계 404 는 빈 통계, 그 밖의 실패는 던진다.
  */
 export async function loadPlayerBrawlersTab(tag: string): Promise<PlayerBrawlersTabData> {

@@ -9,8 +9,8 @@ import { eventApi } from "@/domains/event/api";
 import { toBattleEvent } from "@/domains/event/model";
 import { playerApi } from "@/domains/player/api";
 import { toPlayer } from "@/domains/player/model";
-import { statisticsApi } from "@/domains/statistics/api";
-import { toBrawlerResultStatistics } from "@/domains/statistics/model";
+import { statsApi } from "@/domains/statistics/api";
+import { toBrawlerResultStats } from "@/domains/statistics/model";
 import { runSearch, type SearchFetchers } from "./runSearch";
 
 // 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY]).
@@ -69,10 +69,10 @@ const fetchers: SearchFetchers = {
   brawlers: (q) => brawlerApi.search(q).then((r) => r.content.map(toBrawler)),
   events: (q) => eventApi.search(q).then((r) => r.content.map(toBattleEvent)),
   brawlerStats: async () => {
-    const patches = await statisticsApi.patches();
+    const patches = await statsApi.patches();
     const patchDate = patches.content[0].patchDate;
-    const stats = await statisticsApi.brawlerResult({ tierRange: "TROPHY_1000_PLUS", patchDate });
-    return toBrawlerResultStatistics(stats).items;
+    const stats = await statsApi.brawlerResult({ tierRange: "TROPHY_1000_PLUS", patchDate });
+    return toBrawlerResultStats(stats).items;
   },
 };
 

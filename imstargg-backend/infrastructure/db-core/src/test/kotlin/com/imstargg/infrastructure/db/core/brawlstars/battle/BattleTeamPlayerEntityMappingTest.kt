@@ -88,8 +88,8 @@ class BattleTeamPlayerEntityMappingTest(
     }
 
     private fun persistTeamPlayer(
-        stats: BattleTeamPlayerEntityStats?,
-        bannedBrawler: BattleTeamPlayerEntityBannedBrawler?,
+        stats: BattleTeamPlayerStatsEmbeddable?,
+        bannedBrawler: BattleTeamPlayerBannedBrawlerEmbeddable?,
         clear: Boolean = true,
     ): BattleTeamPlayerEntity {
         val teamPlayer =
@@ -111,14 +111,14 @@ class BattleTeamPlayerEntityMappingTest(
 
     companion object {
         private val STATS =
-            BattleTeamPlayerEntityStats(
+            BattleTeamPlayerStatsEmbeddable(
                 kills = 3,
                 deaths = 2,
                 damageDealt = 25438,
                 healing = 1200,
                 damageTaken = 18021,
-                modeStat = BattleTeamPlayerEntityModeStat(type = "goals", value = 1),
+                modeStat = BattleTeamPlayerModeStatEmbeddable(type = "goals", value = 1),
             )
-        private val BANNED_BRAWLER = BattleTeamPlayerEntityBannedBrawler(brawlStarsId = 16000022L, name = "TICK")
+        private val BANNED_BRAWLER = BattleTeamPlayerBannedBrawlerEmbeddable(brawlStarsId = 16000022L, name = "TICK")
     }
 }

@@ -19,7 +19,7 @@ import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerRankedRankEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerBuffyJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerGadgetJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerGearJpaRepository
@@ -167,9 +167,9 @@ class PlayerRepository(
     }
 
     /**
-     * 0 은 받지 못한 값이다. 브론즈 I·엘로 0 은 실제 기록이다(2026-11 경쟁전·명성 표시 스펙, 결정 b).
+     * 0 은 받지 못한 값이다. 브론즈 I·엘로 0 은 실제 기록이다(`docs/superpowers/specs/2026-11-22-player-ranked-fame-display-design.md` 결정 b).
      */
-    private fun toRankedRank(rank: PlayerEntityRankedRank): RankedRank? = if (rank.value == 0) null else RankedRank.of(rank.value)
+    private fun toRankedRank(rank: PlayerRankedRankEmbeddable): RankedRank? = if (rank.value == 0) null else RankedRank.of(rank.value)
 
     private fun toPlayerBrawler(
         entity: PlayerBrawlerEntity,

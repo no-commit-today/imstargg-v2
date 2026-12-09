@@ -8,6 +8,7 @@ export { ItemSlots, ItemSlotsButton, type BuffySlot, type ItemSlot } from "./Ite
 export { KeyCell, KeyMetric, KeyMetricGroup, KeyTierCell } from "./KeyMetric";
 export { LinkPending, LinkPendingIcon } from "./LinkPending";
 export { MODE_KEYS, ModeLabel, modeAttr } from "./ModeLabel";
+export { RARITIES } from "./RarityLabel";
 export type { Rarity } from "./RarityLabel";
 export { ResultBadge, resultRowProps } from "./ResultBadge";
 export { Skeleton, StateView } from "./StateView";
@@ -45,7 +46,7 @@ export {
   BrawlerInfoItem,
   BrawlerInfoPart,
   BrawlerInfoPopover,
-  BrawlerInfoStats,
+  BrawlerInfoFigures,
 } from "./BrawlerInfoPopover";
 export { Dialog } from "./Dialog";
 export { SegmentedControl, type ChoiceOption } from "./SegmentedControl";

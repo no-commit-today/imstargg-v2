@@ -2,7 +2,6 @@ package com.imstargg.api.support
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.application.PlayerService
-import com.imstargg.api.support.Slice
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import org.junit.jupiter.api.BeforeEach

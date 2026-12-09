@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import { Button, ButtonLink, SearchField, StateView } from "@/ds/components";
 import type { RenewalResponse } from "@/domains/renewal/dto";
-import { isRenewalActive, type RenewalKind } from "@/domains/renewal/model";
+import { isRenewalActive, type RenewalType } from "@/domains/renewal/model";
 import { useRenewal } from "@/domains/renewal/queries";
 import { routes } from "@/lib/routes";
 import { isValidTag } from "@/lib/tag";
 
 export interface EntityNotFoundProps {
-  kind: RenewalKind;
+  type: RenewalType;
   tag: string;
   /** 서버가 먼저 읽은 갱신 상태(응답 그대로, 404 는 null). */
   initial: RenewalResponse | null;
@@ -36,17 +36,17 @@ const homeLink = (
 export function EntityNotFound(props: EntityNotFoundProps) {
   if (!isValidTag(props.tag)) {
     return (
-      <StateView kind={`${props.kind}-missing`} footer={props.footer} actions={homeLink}>
-        <MissingSearch kind={props.kind} tag={props.tag} />
+      <StateView type={`${props.type}-missing`} footer={props.footer} actions={homeLink}>
+        <MissingSearch type={props.type} tag={props.tag} />
       </StateView>
     );
   }
   return <RenewableNotFound {...props} />;
 }
 
-function RenewableNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) {
+function RenewableNotFound({ type, tag, initial, footer }: EntityNotFoundProps) {
   const router = useRouter();
-  const { state, trigger, triggering, triggerFailed } = useRenewal(kind, tag, {
+  const { state, trigger, triggering, triggerFailed } = useRenewal(type, tag, {
     initial,
     onCompleted: () => router.refresh(),
   });
@@ -54,22 +54,22 @@ function RenewableNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) 
   // 상세를 가져올 때까지 [불러오기] 로 되돌아가지 않게. 처음부터 완료였는데 프로필이 없으면 다시 불러올 수 있게 ready 로 둔다.
   const [sawActive, setSawActive] = useState(false);
   if (!sawActive && (triggering || isRenewalActive(state))) setSawActive(true);
-  const name = NAME[kind];
+  const name = NAME[type];
   const home = homeLink;
 
-  if (state.kind === "notFound" && !triggering) {
+  if (state.type === "notFound" && !triggering) {
     return (
-      <StateView kind={`${kind}-missing`} footer={footer} actions={home}>
-        <MissingSearch kind={kind} tag={tag} />
+      <StateView type={`${type}-missing`} footer={footer} actions={home}>
+        <MissingSearch type={type} tag={tag} />
       </StateView>
     );
   }
 
-  const busy = triggering || state.kind === "running" || (state.kind === "completed" && sawActive);
-  if (!busy && (triggerFailed || state.kind === "failed")) {
+  const busy = triggering || state.type === "running" || (state.type === "completed" && sawActive);
+  if (!busy && (triggerFailed || state.type === "failed")) {
     return (
       <StateView
-        kind={`${kind}-load-failed`}
+        type={`${type}-load-failed`}
         tag={tag}
         footer={footer}
         actions={
@@ -84,15 +84,15 @@ function RenewableNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) 
     );
   }
 
-  if (busy || state.kind === "delayed") {
+  if (busy || state.type === "delayed") {
     return (
       <StateView
-        kind={`${kind}-loading`}
+        type={`${type}-loading`}
         tag={tag}
         footer={footer}
         actions={
           <>
-            {state.kind === "delayed" && !busy ? (
+            {state.type === "delayed" && !busy ? (
               <Button variant="primary" icon={RefreshCw} onClick={trigger}>
                 다시 시도
               </Button>
@@ -110,7 +110,7 @@ function RenewableNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) 
 
   return (
     <StateView
-      kind={`${kind}-not-loaded`}
+      type={`${type}-not-loaded`}
       tag={tag}
       footer={footer}
       actions={
@@ -126,7 +126,7 @@ function RenewableNotFound({ kind, tag, initial, footer }: EntityNotFoundProps) 
 }
 
 /** 게임에 없는 태그: 태그를 채운 검색 칸 + [다시 검색] 링크. */
-function MissingSearch({ kind, tag }: { kind: RenewalKind; tag: string }) {
+function MissingSearch({ type, tag }: { type: RenewalType; tag: string }) {
   const router = useRouter();
   const [value, setValue] = useState(tag);
   return (
@@ -141,8 +141,8 @@ function MissingSearch({ kind, tag }: { kind: RenewalKind; tag: string }) {
       <SearchField
         value={value}
         onValueChange={setValue}
-        label={`${NAME[kind]} 태그`}
-        placeholder={`${NAME[kind]} 태그`}
+        label={`${NAME[type]} 태그`}
+        placeholder={`${NAME[type]} 태그`}
         clearable={false}
       />
       <ButtonLink variant="primary" href={routes.search(value)}>

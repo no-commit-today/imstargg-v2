@@ -7,7 +7,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.Brawler
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubMemberJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.BrawlerRankingItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.BrawlerRankingJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.ClubRankingItemJpaRepository
@@ -101,7 +101,7 @@ class ImageTargetFixture(
     }
 
     private fun rankingPlayer(iconId: Long) =
-        RankingEntityPlayer(
+        RankingPlayerEmbeddable(
             brawlStarsTag = "#R$iconId",
             name = "alpha",
             nameColor = null,

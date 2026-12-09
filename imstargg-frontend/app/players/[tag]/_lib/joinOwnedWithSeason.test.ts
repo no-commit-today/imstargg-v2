@@ -56,7 +56,7 @@ const STATS = [stat(COLT, 142, 88, 52, 2), stat(PAM, 81, 47, 33, 1), stat(EMZ, 8
 describe("joinOwnedWithSeason", () => {
   it("보유 브롤러마다 그 시즌 통계를 브롤러 id 로 잇는다(없으면 0전투), 브롤러가 빠진 줄은 뺀다", () => {
     const rows = joinOwnedWithSeason(OWNED, STATS);
-    expect(rows.map((r) => [r.brawler.name, r.battles, r.wins, r.losses, r.draws, r.winRate])).toEqual([
+    expect(rows.map((r) => [r.brawler.name, r.battles, r.victories, r.defeats, r.draws, r.winRate])).toEqual([
       ["불", 0, 0, 0, 0, null],
       ["콜트", 142, 88, 52, 2, 88 / 142],
       ["팸", 81, 47, 33, 1, 47 / 81],
@@ -103,21 +103,21 @@ describe("sortOwnedRows", () => {
   const names = (list: OwnedRow[]) => list.map((r) => r.brawler.name);
 
   it("기본은 전투 많은 순, 같으면 트로피 높은 순. 전투 0 인 줄은 늘 끝(그 안에서도 같은 규칙)", () => {
-    expect(DEFAULT_OWNED_SORT).toEqual({ key: "battles", direction: "descending" });
+    expect(DEFAULT_OWNED_SORT).toEqual({ key: "battles", order: "descending" });
     expect(names(sortOwnedRows(rows, DEFAULT_OWNED_SORT))).toEqual(["콜트", "팸", "엠즈", "불", "프랭크"]);
   });
 
   it("오름차순이어도 전투 0 인 줄은 끝", () => {
-    expect(names(sortOwnedRows(rows, { key: "battles", direction: "ascending" }))).toEqual(["엠즈", "팸", "콜트", "프랭크", "불"]);
+    expect(names(sortOwnedRows(rows, { key: "battles", order: "ascending" }))).toEqual(["엠즈", "팸", "콜트", "프랭크", "불"]);
   });
 
   it("승률 · 트로피 · 파워 · 희귀도 · 이름 · 최신순(브롤러 id 내림차순)", () => {
-    expect(names(sortOwnedRows(rows, { key: "winRate", direction: "descending" }))).toEqual(["콜트", "팸", "엠즈", "불", "프랭크"]);
-    expect(names(sortOwnedRows(rows, { key: "trophies", direction: "descending" }))).toEqual(["콜트", "팸", "엠즈", "불", "프랭크"]);
-    expect(names(sortOwnedRows(rows, { key: "power", direction: "descending" }))).toEqual(["콜트", "엠즈", "팸", "프랭크", "불"]);
-    expect(names(sortOwnedRows(rows, { key: "rarity", direction: "descending" }))).toEqual(["팸", "엠즈", "콜트", "프랭크", "불"]);
-    expect(names(sortOwnedRows(rows, { key: "name", direction: "ascending" }))).toEqual(["엠즈", "콜트", "팸", "불", "프랭크"]);
-    expect(names(sortOwnedRows(rows, { key: "latest", direction: "descending" }))).toEqual(["엠즈", "팸", "콜트", "프랭크", "불"]);
+    expect(names(sortOwnedRows(rows, { key: "winRate", order: "descending" }))).toEqual(["콜트", "팸", "엠즈", "불", "프랭크"]);
+    expect(names(sortOwnedRows(rows, { key: "trophies", order: "descending" }))).toEqual(["콜트", "팸", "엠즈", "불", "프랭크"]);
+    expect(names(sortOwnedRows(rows, { key: "power", order: "descending" }))).toEqual(["콜트", "엠즈", "팸", "프랭크", "불"]);
+    expect(names(sortOwnedRows(rows, { key: "rarity", order: "descending" }))).toEqual(["팸", "엠즈", "콜트", "프랭크", "불"]);
+    expect(names(sortOwnedRows(rows, { key: "name", order: "ascending" }))).toEqual(["엠즈", "콜트", "팸", "불", "프랭크"]);
+    expect(names(sortOwnedRows(rows, { key: "latest", order: "descending" }))).toEqual(["엠즈", "팸", "콜트", "프랭크", "불"]);
   });
 
   it("새 배열을 돌려준다", () => {

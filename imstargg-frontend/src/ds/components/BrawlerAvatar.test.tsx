@@ -11,6 +11,8 @@ describe("BrawlerAvatar — 초상", () => {
     expect(img.tagName.toLowerCase()).toBe("img");
     expect(img).toHaveClass("isg-avatar__img");
     expect(img).toHaveAttribute("src", COLT);
+    expect(img).toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
     const root = img.parentElement!;
     expect(root.tagName.toLowerCase()).toBe("span");
     expect(root).toHaveClass("isg-avatar");
@@ -109,7 +111,7 @@ describe("BrawlerAvatar — 초상", () => {
   });
 
   it("첫 글자는 글자 하나(이모지 이름도 깨지지 않는다)", () => {
-    const { container } = render(<BrawlerAvatar kind="player" name="🐯호랑이" imageUrl={null} />);
+    const { container } = render(<BrawlerAvatar type="player" name="🐯호랑이" imageUrl={null} />);
     expect(container.querySelector(".isg-avatar__initial")?.textContent).toBe("🐯");
   });
 
@@ -125,7 +127,7 @@ describe("BrawlerAvatar — 초상", () => {
 
 describe("BrawlerAvatar — 핀", () => {
   it("isg-avatar--pin 에 data-rarity 없이 그림만 둔다", () => {
-    render(<BrawlerAvatar kind="pin" name="불" imageUrl={COLT} size={24} />);
+    render(<BrawlerAvatar type="pin" name="불" imageUrl={COLT} size={24} />);
     const img = screen.getByRole("img", { name: "불" });
     const root = img.parentElement!;
     expect(root).toHaveClass("isg-avatar", "isg-avatar--24", "isg-avatar--pin");
@@ -134,7 +136,7 @@ describe("BrawlerAvatar — 핀", () => {
   });
 
   it("그림이 없거나 깨지면 첫 글자와 루트 이름표", () => {
-    const { container } = render(<BrawlerAvatar kind="pin" name="엘 프리모" imageUrl={COLT} />);
+    const { container } = render(<BrawlerAvatar type="pin" name="엘 프리모" imageUrl={COLT} />);
     fireEvent.error(container.querySelector("img")!);
     const root = screen.getByRole("img", { name: "엘 프리모" });
     expect(root).toHaveClass("isg-avatar--pin");
@@ -145,7 +147,7 @@ describe("BrawlerAvatar — 핀", () => {
 
 describe("BrawlerAvatar — 플레이어 · 클럽", () => {
   it("플레이어 아이콘은 isg-avatar--neutral 이고 data-rarity 가 없다", () => {
-    render(<BrawlerAvatar kind="player" name="HelloWorld" imageUrl={null} />);
+    render(<BrawlerAvatar type="player" name="HelloWorld" imageUrl={null} />);
     const root = screen.getByRole("img", { name: "HelloWorld" });
     expect(root).toHaveClass("isg-avatar", "isg-avatar--neutral");
     expect(root).not.toHaveAttribute("data-rarity");
@@ -153,7 +155,7 @@ describe("BrawlerAvatar — 플레이어 · 클럽", () => {
   });
 
   it("클럽 배지가 없으면 고정 클럽 그림이다", () => {
-    render(<BrawlerAvatar kind="club" name="별빛클럽" imageUrl={null} />);
+    render(<BrawlerAvatar type="club" name="별빛클럽" imageUrl={null} />);
     const img = screen.getByRole("img", { name: "별빛클럽" });
     expect(img).toHaveAttribute("src", CLUB_FALLBACK_SRC);
     expect(img.parentElement).toHaveClass("isg-avatar--neutral");
@@ -162,7 +164,7 @@ describe("BrawlerAvatar — 플레이어 · 클럽", () => {
 
   it("클럽 배지가 깨지면 고정 클럽 그림으로 바꾸고, 그것도 깨지면 그림을 뺀다", () => {
     const { container } = render(
-      <BrawlerAvatar kind="club" name="별빛클럽" imageUrl="https://cdn.test/club/badge.png" />,
+      <BrawlerAvatar type="club" name="별빛클럽" imageUrl="https://cdn.test/club/badge.png" />,
     );
     fireEvent.error(container.querySelector("img")!);
     expect(container.querySelector("img")).toHaveAttribute("src", CLUB_FALLBACK_SRC);
@@ -176,8 +178,8 @@ describe("AvatarGroup", () => {
   it("셋을 isg-avatar-group 으로 묶는다", () => {
     const { container } = render(
       <AvatarGroup>
-        <BrawlerAvatar kind="pin" name="불" imageUrl={COLT} size={24} />
-        <BrawlerAvatar kind="pin" name="대릴" imageUrl={COLT} size={24} />
+        <BrawlerAvatar type="pin" name="불" imageUrl={COLT} size={24} />
+        <BrawlerAvatar type="pin" name="대릴" imageUrl={COLT} size={24} />
       </AvatarGroup>,
     );
     const group = container.querySelector("span.isg-avatar-group");

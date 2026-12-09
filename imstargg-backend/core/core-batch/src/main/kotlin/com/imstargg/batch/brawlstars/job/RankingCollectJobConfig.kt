@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.job
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.brawlstars.implement.task.BrawlerRankingCollectTask
 import com.imstargg.batch.brawlstars.implement.task.ClubRankingCollectTask
 import com.imstargg.batch.brawlstars.implement.task.PlayerRankingCollectTask
@@ -37,9 +38,9 @@ class RankingCollectJobConfig(
     companion object {
         const val JOB_NAME = "rankingCollectJob"
         const val WINDOW_PARAMETER_NAME = "window"
-        private const val CLUB_STEP_NAME = "clubRankingCollectStep"
-        private const val PLAYER_STEP_NAME = "playerRankingCollectStep"
-        private const val BRAWLER_STEP_NAME = "brawlerRankingCollectStep"
+        private const val CLUB_STEP_NAME = BrawlStarsJobNames.CLUB_RANKING_COLLECT_STEP
+        private const val PLAYER_STEP_NAME = BrawlStarsJobNames.PLAYER_RANKING_COLLECT_STEP
+        private const val BRAWLER_STEP_NAME = BrawlStarsJobNames.BRAWLER_RANKING_COLLECT_STEP
     }
 
     @Bean(JOB_NAME)

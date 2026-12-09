@@ -16,6 +16,13 @@
 /* 머리 오른쪽 셀렉트: 누르는 상자 44px 가 위아래로 4px 씩 머리 안쪽 여백에 걸쳐, 머리 높이(48 · 56)를 늘리지 않는다 */
 .isg-card__head > .isg-select { flex: none; margin-block: calc((var(--control-h-dense) - var(--touch-min)) / 2); }
 .isg-card__body { padding: 0 var(--space-16) var(--space-16); }
+/* 1024 이상에서만 카드(플레이어 · 클럽 머리, 클럽 멤버 묶음): 1024 미만은 면 · 모서리 없이 쪽 바탕 위에 놓이고, 안의 컨트롤 채움도 바탕 위 값으로 돌아간다 */
+@media (max-width: 1023.98px) {
+  .isg-card--desktop:not([data-shape="desktop"] *) { border-radius: 0; background: transparent; --control-bg: var(--fill-on-canvas); }
+  .isg-card--desktop:not([data-shape="desktop"] *) > .isg-card__head { min-height: 0; padding: 0; }
+}
+[data-shape="mobile"] .isg-card--desktop { border-radius: 0; background: transparent; --control-bg: var(--fill-on-canvas); }
+[data-shape="mobile"] .isg-card--desktop > .isg-card__head { min-height: 0; padding: 0; }
 .isg-card--fold > summary { list-style: none; cursor: pointer; border-radius: inherit; }
 .isg-card--fold > summary::-webkit-details-marker { display: none; }
 .isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform var(--dur-state); }

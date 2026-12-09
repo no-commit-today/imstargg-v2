@@ -4,13 +4,14 @@ import { useId, useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { SegmentedControl, type ChoiceOption } from "@/ds/components";
 import type { Brawler } from "@/domains/brawler/model";
-import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { statsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import type { EnemyResultStatsItem, PairResultStatsItem, TrioResultStatsItem } from "@/domains/statistics/model";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { withPartner, withSubject } from "../_lib/heroView";
 import { easyMatchups, hardMatchups, pairMatchups, trioMatchups, type MatchupRow } from "../_lib/matchupRows";
 import { MatchupCard } from "./MatchupCard";
+import { serverSnapshot } from "@/web/serverSnapshot";
 import { useRetry, type Retry } from "@/web/queryFailed";
 
 type EnemyPick = "hard" | "easy";
@@ -31,6 +32,8 @@ export type MatchupSectionProps = {
   /** 기본 조건(트로피 1,000+ · 최신 패치)인가: 그때만 서버 값을 initialData 로 쓴다. */
   isDefault: boolean;
   initial: { enemy: EnemyResultStatsItem[] | null; pair: PairResultStatsItem[] | null; trio: TrioResultStatsItem[] | null };
+  /** 서버 값을 받은 시각(ms, ISR 이 그린 시각). */
+  renderedAt: number;
 };
 
 /**
@@ -53,24 +56,24 @@ function cardState(busy: boolean, retry: Retry<unknown>, rows: MatchupRow[] | un
  * 앞 표를 두고 aria-busy 다. 광고는 화면 관례대로 '데이터가 있는' 때만 절 바로 뒤에 둔다: 카드 가운데 표가 하나라도 있을 때다
  * (모두 받는 중 · 실패 · 데이터가 부족해요면 없다). fragment 로 돌려 광고도 main 의 flex 항목이 된다.
  */
-export function MatchupSection({ brawler, filter, isDefault, initial }: MatchupSectionProps) {
+export function MatchupSection({ brawler, filter, isDefault, initial, renderedAt }: MatchupSectionProps) {
   const titleId = useId();
   const [enemyPick, setEnemyPick] = useState<EnemyPick>("hard");
   const [comboPick, setComboPick] = useState<ComboPick>("pair");
   const common = { placeholderData: keepPreviousData } as const;
   const enemy = useQuery({
-    ...statisticsQueries.enemyResult(brawler.id, filter),
-    initialData: isDefault ? (initial.enemy ?? undefined) : undefined,
+    ...statsQueries.enemyResult(brawler.id, filter),
+    ...serverSnapshot(isDefault ? initial.enemy : null, renderedAt),
     ...common,
   });
   const pair = useQuery({
-    ...statisticsQueries.pairResult(brawler.id, filter),
-    initialData: isDefault ? (initial.pair ?? undefined) : undefined,
+    ...statsQueries.pairResult(brawler.id, filter),
+    ...serverSnapshot(isDefault ? initial.pair : null, renderedAt),
     ...common,
   });
   const trio = useQuery({
-    ...statisticsQueries.trioResult(brawler.id, filter),
-    initialData: isDefault ? (initial.trio ?? undefined) : undefined,
+    ...statsQueries.trioResult(brawler.id, filter),
+    ...serverSnapshot(isDefault ? initial.trio : null, renderedAt),
     ...common,
   });
 
@@ -112,7 +115,7 @@ export function MatchupSection({ brawler, filter, isDefault, initial }: MatchupS
   return (
     <>
       <section id="matchups" className="flex flex-col gap-12" aria-labelledby={titleId}>
-        <h2 id={titleId} className="title-section m-0 lg:text-[20px]/[28px] lg:tracking-[-0.02em]">
+        <h2 id={titleId} className="isg-section-title">
           이기는 법
         </h2>
         <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(440px,1fr))] lg:gap-16">

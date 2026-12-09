@@ -14,7 +14,7 @@ export interface SiteHeaderProps {
 }
 
 /**
- * 사이트 헤더. 루트 레이아웃이 아니라 각 페이지가 보드의 모양으로 그린다(설계 7절 '헤더의 자리'):
+ * 사이트 헤더. 루트 레이아웃이 아니라 각 페이지가 보드의 모양으로 그린다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절 '헤더의 자리'):
  * 홈은 home, 목록 · 문서 · 404 · 오류는 root, 상세 · 클럽은 sub(제목), `/search` 는 search.
  */
 export function SiteHeader({ current, variant, title, query }: SiteHeaderProps) {

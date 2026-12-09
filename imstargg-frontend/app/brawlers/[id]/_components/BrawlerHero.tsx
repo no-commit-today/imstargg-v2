@@ -7,14 +7,14 @@ import type { HeroMetrics } from "../_lib/heroView";
 /**
  * 머리 지표의 상태. ok 는 지표, loading 은 조건을 바꾼 뒤 받는 중(앞 조건 값을 두지 않는다),
  * 나머지는 티어 · 점수 · 지표 자리를 상태 문구 하나로 대신한다(README BrawlerHero '데이터 부족').
- * loading 의 `now` 는 값을 보이던 머리를 다시 받는 중이다: 덩어리를 300ms 기다리지 않고 바로 보인다(DS 결정 D).
+ * loading 의 `now` 는 값을 보이던 머리를 다시 받는 중이다: 덩어리를 300ms 기다리지 않고 바로 보인다(DS 결정 D `design-system/project/components/StateView/README.md`).
  */
 export type HeroState =
-  | { kind: "ok"; metrics: HeroMetrics }
-  | { kind: "loading"; now: boolean }
-  | { kind: "insufficient" }
-  | { kind: "preparing" }
-  | { kind: "error"; retry: ReactNode };
+  | { type: "ok"; metrics: HeroMetrics }
+  | { type: "loading"; now: boolean }
+  | { type: "insufficient" }
+  | { type: "preparing" }
+  | { type: "error"; retry: ReactNode };
 
 const STATE_TEXT: Record<"insufficient" | "preparing" | "error", { icon: LucideIcon; text: string }> = {
   insufficient: { icon: CircleDashed, text: "데이터가 부족해요" },
@@ -24,7 +24,7 @@ const STATE_TEXT: Record<"insufficient" | "preparing" | "error", { icon: LucideI
 
 export type BrawlerHeroProps = {
   name: string;
-  rarity: Rarity;
+  rarity: Rarity | null;
   /** '역할 · 희귀도'. */
   meta: string;
   portraitUrl: string | null;
@@ -48,15 +48,15 @@ export function LineSkeleton({ width, now }: { width: number; now: boolean }) {
 }
 
 /**
- * 브롤러 상세 머리(README BrawlerHero, 보드 BrawlerDesktop · BrawlerMobile `#overview`). 이 화면에서만 쓴다(설계 6절).
+ * 브롤러 상세 머리(README BrawlerHero, 보드 BrawlerDesktop · BrawlerMobile `#overview`). 이 화면에서만 쓴다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 6절).
  * 1024 이상의 지표 띠(승률 · 픽률)는 머리 안에, 1024 미만의 띠(티어 · 승률 · 픽률)는 화면이 이벤트 셀렉트 아래에 따로 그리고
  * CSS 로 하나를 숨긴다(설계 6절의 예외). 1024 미만에는 티어 면 · 상태 문구가 CSS 로 숨는다.
  */
 export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state, titleRef }: BrawlerHeroProps) {
-  const metrics = state.kind === "ok" ? state.metrics : null;
-  const showMetrics = state.kind === "ok" || state.kind === "loading";
-  const now = state.kind === "loading" && state.now;
-  const status = state.kind === "ok" || state.kind === "loading" ? null : STATE_TEXT[state.kind];
+  const metrics = state.type === "ok" ? state.metrics : null;
+  const showMetrics = state.type === "ok" || state.type === "loading";
+  const now = state.type === "loading" && state.now;
+  const status = state.type === "ok" || state.type === "loading" ? null : STATE_TEXT[state.type];
   const StatusIcon = status?.icon;
 
   return (
@@ -65,7 +65,7 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
         <div className="isg-hero__plane">
           <span className="isg-hero__art">
             {rarity === "ultra" ? <UltraCells cols={6} rows={5} /> : null}
-            <GameImage src={portraitUrl} alt="" />
+            <GameImage src={portraitUrl} alt="" loading="eager" fetchPriority="high" />
           </span>
           <div className="isg-hero__id">
             <div className="isg-hero__title">
@@ -113,7 +113,7 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
         <div className="isg-hero__state">
           <StatusIcon className="isg-icon" aria-hidden="true" />
           <p>{status.text}</p>
-          {state.kind === "error" ? state.retry : null}
+          {state.type === "error" ? state.retry : null}
         </div>
       ) : null}
     </section>

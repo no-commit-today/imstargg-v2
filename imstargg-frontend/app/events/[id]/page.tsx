@@ -10,11 +10,12 @@ import { SiteHeader } from "@/shell/SiteHeader";
 import { buildMetadata } from "@/web/seo";
 import { EventScreen } from "./_components/EventScreen";
 import { loadEventPage } from "./_lib/loadEventPage";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 type Params = { params: Promise<{ id: string }> };
 
 /**
- * ISR 60초, 첫 요청 때 만든다(설계 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
+ * ISR 60초, 첫 요청 때 만든다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 빌드는 상세 쪽을 미리 그리지 않아 운영 API 를 몰아 부르지 않는다.
  * 주소의 조건(tier · patch)은 서버에서 읽지 않고 클라이언트가 읽는다.
  * loading.tsx 를 두지 않는다: 두면 스트리밍이 먼저 200 을 보내 없는 이벤트가 soft 404 가 된다(Task 18 결정).
  */
@@ -46,9 +47,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 }
 
-/** 내용 폭: 1024 미만 거터 16 · 768 이상 최대 720 가운데, 1024 이상 거터 24 · 최대 1280. */
-const CONTENT = "mx-auto w-full px-16 md:max-w-(--content-max-mobile) lg:max-w-(--content-max) lg:px-24";
-
 /** 이벤트 상세(보드 MapDesktop · MapMobile). 기본 조건의 표가 첫 요청 뒤 HTML 에 들어간다. */
 export default async function Page({ params }: Params) {
   const { id } = await params;
@@ -57,7 +55,7 @@ export default async function Page({ params }: Params) {
   return (
     <>
       <SiteHeader current="events" variant="sub" title={data.event.mapName} />
-      <main className={`${CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-24 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-24 lg:pb-48`}>
         <EventScreen {...data} />
       </main>
     </>

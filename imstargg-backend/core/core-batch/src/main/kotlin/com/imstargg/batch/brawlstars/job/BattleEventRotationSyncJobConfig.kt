@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.job
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.brawlstars.implement.task.BattleEventRotationSyncTask
 import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.builder.JobBuilder
@@ -16,7 +17,7 @@ class BattleEventRotationSyncJobConfig(
     private val task: BattleEventRotationSyncTask,
 ) {
     companion object {
-        const val JOB_NAME = "battleEventRotationSyncJob"
+        const val JOB_NAME = BrawlStarsJobNames.BATTLE_EVENT_ROTATION_SYNC_JOB
         const val STEP_NAME = "battleEventRotationSyncStep"
     }
 

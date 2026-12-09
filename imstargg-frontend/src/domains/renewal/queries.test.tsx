@@ -21,7 +21,6 @@ function dto(overrides: Partial<RenewalResponse> = {}): RenewalResponse {
     canRenew: true,
     requestedAt: "2026-12-08T00:00:00Z",
     executedAt: null,
-    completedAt: null,
     renewedAt: "2026-12-08T00:00:09Z",
     ...overrides,
   };
@@ -52,7 +51,7 @@ describe("useRenewal", () => {
     server.use(http.get(RENEWAL_URL, () => new HttpResponse(null, { status: 404 })));
     const { wrapper } = makeWrapper();
     const { result } = renderHook(() => useRenewal("player", TAG, { initial: null }), { wrapper });
-    await waitFor(() => expect(result.current.state).toEqual({ kind: "none" }));
+    await waitFor(() => expect(result.current.state).toEqual({ type: "none" }));
   });
 
   it("initial 로 첫 렌더부터 상태를 안다", () => {
@@ -61,7 +60,7 @@ describe("useRenewal", () => {
     const { result } = renderHook(() => useRenewal("player", TAG, { initial: RUNNING }), {
       wrapper,
     });
-    expect(result.current.state.kind).toBe("running");
+    expect(result.current.state.type).toBe("running");
   });
 
   it("요청 → 실행 중 → 완료: onCompleted 한 번, 그 태그의 쿼리만 다시 불린다", async () => {
@@ -115,11 +114,11 @@ describe("useRenewal", () => {
 
     await waitFor(() => expect(detailHits).toBe(1));
     expect(otherHits).toBe(1);
-    await waitFor(() => expect(result.current.state.kind).toBe("none"));
+    await waitFor(() => expect(result.current.state.type).toBe("none"));
 
     act(() => result.current.trigger());
-    await waitFor(() => expect(result.current.state.kind).toBe("running"));
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"), { timeout: 5000 });
+    await waitFor(() => expect(result.current.state.type).toBe("running"));
+    await waitFor(() => expect(result.current.state.type).toBe("completed"), { timeout: 5000 });
 
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(detailHits).toBe(2));
@@ -142,8 +141,8 @@ describe("useRenewal", () => {
       () => useRenewal("player", TAG, { initial: RUNNING, onCompleted }),
       { wrapper },
     );
-    expect(result.current.state.kind).toBe("running");
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"), { timeout: 5000 });
+    expect(result.current.state.type).toBe("running");
+    await waitFor(() => expect(result.current.state.type).toBe("completed"), { timeout: 5000 });
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1));
     // 무효화로 한 번 더 조회될 때까지 기다린 뒤에도 그대로
     await waitFor(() => expect(gets).toBeGreaterThanOrEqual(4));
@@ -156,7 +155,7 @@ describe("useRenewal", () => {
     ["notFound", dto({ status: "NOT_FOUND", renewedAt: null }), "notFound"],
   ] as const)(
     "initial 이 %s 이면 onCompleted 는 불리지 않고 폴링하지 않는다",
-    async (_name, initial, kind) => {
+    async (_name, initial, type) => {
       let gets = 0;
       server.use(
         http.get(RENEWAL_URL, () => {
@@ -169,7 +168,7 @@ describe("useRenewal", () => {
       const { result } = renderHook(() => useRenewal("player", TAG, { initial, onCompleted }), {
         wrapper,
       });
-      expect(result.current.state.kind).toBe(kind);
+      expect(result.current.state.type).toBe(type);
       // 마운트 때 한 번 다시 읽는 조회가 끝나길 기다린다
       await waitFor(() => expect(gets).toBe(1));
       await waitFor(() => expect(queryClient.isFetching()).toBe(0));
@@ -186,7 +185,7 @@ describe("useRenewal", () => {
       wrapper,
     });
     expect(currentInterval(queryClient)).toBe(500);
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"));
+    await waitFor(() => expect(result.current.state.type).toBe("completed"));
     expect(currentInterval(queryClient)).toBe(false);
     act(() => {
       queryClient.setQueryData(queryKeys.player.renewal(TAG), DELAYED);
@@ -207,7 +206,7 @@ describe("useRenewal", () => {
     const { result } = renderHook(() => useRenewal("player", TAG, { initial: DELAYED }), {
       wrapper,
     });
-    expect(result.current.state.kind).toBe("delayed");
+    expect(result.current.state.type).toBe("delayed");
     act(() => result.current.trigger());
     await waitFor(() => expect(posts).toBe(1));
   });
@@ -233,7 +232,7 @@ describe("useRenewal", () => {
     const { result } = renderHook(
       () => {
         const renewal = useRenewal("player", TAG, { initial: OLD_DONE, onCompleted });
-        seen.push(renewal.state.kind);
+        seen.push(renewal.state.type);
         return renewal;
       },
       { wrapper },
@@ -241,13 +240,13 @@ describe("useRenewal", () => {
     // 마운트 때 다시 읽는 조회가 떠난 채로 누른다
     await waitFor(() => expect(queryClient.isFetching()).toBe(1));
     act(() => result.current.trigger());
-    await waitFor(() => expect(result.current.state.kind).toBe("running"));
+    await waitFor(() => expect(result.current.state.type).toBe("running"));
     const fromRunning = seen.length - 1;
     // 늦은 조회(옛 완료)가 올 시각이 지나도 한 번도 완료로 바뀌지 않고(완료 알림 · 새로 그리기 없음) 폴링이 이어진다
     await new Promise((r) => setTimeout(r, 300));
     expect(seen.slice(fromRunning)).not.toContain("completed");
     expect(onCompleted).not.toHaveBeenCalled();
-    expect(result.current.state.kind).toBe("running");
+    expect(result.current.state.type).toBe("running");
     expect(currentInterval(queryClient)).toBe(500);
   });
 
@@ -273,7 +272,7 @@ describe("useRenewal", () => {
     await waitFor(() => expect(queryClient.isFetching()).toBe(1));
     act(() => result.current.trigger());
     await waitFor(() => expect(result.current.triggerFailed).toBe(true));
-    await waitFor(() => expect(result.current.state).toEqual({ kind: "completed", renewedAt: NEWER_DONE.renewedAt }));
+    await waitFor(() => expect(result.current.state).toEqual({ type: "completed", renewedAt: NEWER_DONE.renewedAt }));
     expect(gets).toBe(2);
   });
 
@@ -298,7 +297,7 @@ describe("useRenewal", () => {
   it.each([
     ["failed", () => HttpResponse.json(dto({ status: "FAILED", renewedAt: null })), "failed"],
     ["none(404)", () => new HttpResponse(null, { status: 404 }), "none"],
-  ] as const)("진행 → %s 는 완료가 아니다: 무효화 · onCompleted 가 없다", async (_name, reply, kind) => {
+  ] as const)("진행 → %s 는 완료가 아니다: 무효화 · onCompleted 가 없다", async (_name, reply, type) => {
     server.use(http.get(RENEWAL_URL, reply));
     const detail = useDetailHits();
     const onCompleted = vi.fn();
@@ -311,7 +310,7 @@ describe("useRenewal", () => {
       { wrapper },
     );
     await waitFor(() => expect(detail.hits()).toBe(1));
-    await waitFor(() => expect(result.current.state.kind).toBe(kind));
+    await waitFor(() => expect(result.current.state.type).toBe(type));
     await new Promise((r) => setTimeout(r, 100));
     expect(onCompleted).not.toHaveBeenCalled();
     expect(detail.hits()).toBe(1);
@@ -400,7 +399,7 @@ describe("useRenewal", () => {
     act(() => result.current.trigger());
     await waitFor(() => expect(result.current.triggerFailed).toBe(true));
     expect(onCompleted).not.toHaveBeenCalled();
-    await waitFor(() => expect(result.current.state.kind).toBe("completed"), { timeout: 5000 });
+    await waitFor(() => expect(result.current.state.type).toBe("completed"), { timeout: 5000 });
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(detail.hits()).toBe(2));
   });
@@ -439,7 +438,7 @@ describe("useRenewal", () => {
       expect(result.current.requestCompleted).toBe(false);
 
       act(() => result.current.trigger());
-      await waitFor(() => expect(result.current.state.kind).toBe("running"));
+      await waitFor(() => expect(result.current.state.type).toBe("running"));
       expect(result.current.requestCompleted).toBe(false);
       await waitFor(() => expect(result.current.requestCompleted).toBe(true), { timeout: 5000 });
     });
@@ -450,7 +449,7 @@ describe("useRenewal", () => {
       const { result } = renderHook(() => useRenewal("player", TAG, { initial: dto() }), { wrapper });
       await waitFor(() => expect(queryClient.isFetching()).toBe(0));
       act(() => result.current.trigger());
-      await waitFor(() => expect(result.current.state).toEqual({ kind: "completed", renewedAt: EARLIER_DONE.renewedAt }), {
+      await waitFor(() => expect(result.current.state).toEqual({ type: "completed", renewedAt: EARLIER_DONE.renewedAt }), {
         timeout: 5000,
       });
       await waitFor(() => expect(queryClient.isFetching()).toBe(0));
@@ -467,7 +466,7 @@ describe("useRenewal", () => {
       const { wrapper } = makeWrapper();
       const { result } = renderHook(() => useRenewal("player", TAG, { initial: MINE_RUNNING, onCompleted }), { wrapper });
       await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1), { timeout: 5000 });
-      expect(result.current.state.kind).toBe("completed");
+      expect(result.current.state.type).toBe("completed");
       expect(result.current.requestCompleted).toBe(false);
     });
 
@@ -475,7 +474,7 @@ describe("useRenewal", () => {
       ["실패", () => HttpResponse.json(dto({ status: "FAILED", requestedAt: REQUESTED_AT, renewedAt: null })), "failed"],
       ["게임에 없음", () => HttpResponse.json(dto({ status: "NOT_FOUND", requestedAt: REQUESTED_AT, renewedAt: null })), "notFound"],
       ["기록 없음(404)", () => new HttpResponse(null, { status: 404 }), "none"],
-    ] as const)("누른 갱신이 %s 으로 끝나면 표식을 버린다: 그 뒤 남의 갱신 완료가 조회돼도 거짓이다", async (_name, end, kind) => {
+    ] as const)("누른 갱신이 %s 으로 끝나면 표식을 버린다: 그 뒤 남의 갱신 완료가 조회돼도 거짓이다", async (_name, end, type) => {
       // 내 요청 뒤에 받은 남의 갱신이 끝난 완료(완료 시각 ≥ 내 요청 시각). 화면을 새로 그리지 않은 채 다시 조회된 경우다.
       const OTHERS_DONE = dto({ requestedAt: "2026-12-08T01:00:20Z", renewedAt: "2026-12-08T01:00:29Z" });
       let posted = false;
@@ -490,12 +489,12 @@ describe("useRenewal", () => {
       const { result } = renderHook(() => useRenewal("player", TAG, { initial: dto() }), { wrapper });
       await waitFor(() => expect(queryClient.isFetching()).toBe(0));
       act(() => result.current.trigger());
-      await waitFor(() => expect(result.current.state.kind).toBe("running"));
-      await waitFor(() => expect(result.current.state.kind).toBe(kind), { timeout: 5000 });
+      await waitFor(() => expect(result.current.state.type).toBe("running"));
+      await waitFor(() => expect(result.current.state.type).toBe(type), { timeout: 5000 });
       act(() => {
         queryClient.setQueryData(queryKeys.player.renewal(TAG), OTHERS_DONE);
       });
-      await waitFor(() => expect(result.current.state.kind).toBe("completed"));
+      await waitFor(() => expect(result.current.state.type).toBe("completed"));
       expect(result.current.requestCompleted).toBe(false);
     });
 
@@ -526,7 +525,7 @@ describe("useRenewal", () => {
       rerender({ tag: OTHER });
       expect(result.current.requestCompleted).toBe(false);
       rerender({ tag: TAG });
-      expect(result.current.state.kind).toBe("completed");
+      expect(result.current.state.type).toBe("completed");
       expect(result.current.requestCompleted).toBe(false);
     });
   });

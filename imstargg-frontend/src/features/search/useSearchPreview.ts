@@ -4,7 +4,7 @@ import { brawlerQueries } from "@/domains/brawler/queries";
 import { clubQueries } from "@/domains/club/queries";
 import { eventQueries } from "@/domains/event/queries";
 import { playerQueries } from "@/domains/player/queries";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import type { StatsTierRange } from "@/domains/statistics/ranges";
 import { useDebouncedValue } from "@/web/useDebouncedValue";
 import { runSearch, type SearchFetchers, type SearchView } from "./runSearch";
@@ -12,7 +12,7 @@ import { runSearch, type SearchFetchers, type SearchView } from "./runSearch";
 /** 드롭다운 묶음마다 보이는 줄 수. 플레이어 · 클럽 미리보기 쿼리(`searchPreview`, 키 `search(q, 5)`)와 같다. */
 export const PREVIEW_LIMIT = 5;
 const DEBOUNCE_MS = 200;
-/** 브롤러 행의 티어 · 승률: 트로피 1,000+ · 최신 패치 · 전체 이벤트(설계 5절). */
+/** 브롤러 행의 티어 · 승률: 트로피 1,000+ · 최신 패치 · 전체 이벤트(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 const STATS_TIER: StatsTierRange = "TROPHY_1000_PLUS";
 
 /** 클라이언트 fetchers: 모두 queryClient.fetchQuery(<domain>Queries…) 를 거쳐 캐시 · 중복 제거를 쓴다. */
@@ -25,10 +25,10 @@ function clientFetchers(qc: QueryClient): SearchFetchers {
     brawlers: (q) => qc.fetchQuery(brawlerQueries.search(q)),
     events: (q) => qc.fetchQuery(eventQueries.search(q)),
     brawlerStats: async () => {
-      const patches = await qc.fetchQuery(statisticsQueries.patches());
+      const patches = await qc.fetchQuery(statsQueries.patches());
       if (patches.length === 0) return [];
       const stats = await qc.fetchQuery(
-        statisticsQueries.brawlerResult(null, { tier: STATS_TIER, patchDate: patches[0].patchDate }),
+        statsQueries.brawlerResult(null, { tierRange: STATS_TIER, patchDate: patches[0].patchDate }),
       );
       return stats.items;
     },

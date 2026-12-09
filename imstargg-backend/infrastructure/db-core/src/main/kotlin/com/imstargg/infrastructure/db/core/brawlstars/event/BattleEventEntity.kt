@@ -17,7 +17,7 @@ import jakarta.persistence.Table
 /**
  * 삭제(soft-delete)된 이벤트도 core-api 조회에서 거르지 않는다 —
  * 과거 전투·통계가 이벤트를 ID 로 참조해 맵 이름·모드를 표시해야 하기 때문이다.
- * 현재 삭제 표시를 읽는 곳은 없다(`BattleEventSyncItemWriter` 는 미등록·불일치만 감지).
+ * 현재 삭제 표시를 읽는 곳은 없다(`BattleEventRegistrationAlertItemWriter` 는 미등록·불일치만 감지).
  */
 @Entity
 @Table(

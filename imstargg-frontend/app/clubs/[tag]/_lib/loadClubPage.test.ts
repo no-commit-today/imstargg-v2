@@ -27,7 +27,6 @@ const RENEWAL = {
   canRenew: true,
   requestedAt: "2026-12-08T00:00:00Z",
   executedAt: null,
-  completedAt: null,
   renewedAt: "2026-12-08T00:00:09Z",
 };
 
@@ -54,26 +53,26 @@ describe("loadClubPage", () => {
   it("클럽 · 갱신 상태를 함께 받는다(주소의 태그는 정규화한다)", async () => {
     const calls = useApi();
     const page = await loadClubPage("%23cqrry22lv");
-    expect(page.kind).toBe("found");
-    if (page.kind !== "found") return;
+    expect(page.type).toBe("found");
+    if (page.type !== "found") return;
     expect(page.tag).toBe(TAG);
     expect(page.club.name).toBe("푸른 하늘 모임");
     expect(page.club.members.map((m) => m.tag)).toEqual(["#2LYV0CGPJ", "#GYQP0JQQ"]);
     expect(page.renewal?.status).toBe("COMPLETED");
     expect(calls.map((r) => new URL(r.url).pathname).sort()).toEqual([`/v1/clubs/${ENC}`, `/v1/clubs/${ENC}/renewal`]);
-    // 갱신으로 바뀌는 값이라 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 5절).
+    // 갱신으로 바뀌는 값이라 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
     expect(calls.map((r) => r.cache)).toEqual(["no-store", "no-store"]);
   });
 
   it("클럽 404 는 없음이다: 갱신 상태(404 면 null)를 넘긴다", async () => {
     useApi({ club: 404, renewal: 404 });
-    expect(await loadClubPage(TAG)).toEqual({ kind: "missing", tag: TAG, renewal: null });
+    expect(await loadClubPage(TAG)).toEqual({ type: "missing", tag: TAG, renewal: null });
   });
 
   it("클럽 404 라도 갱신 상태가 있으면 그대로 넘긴다(진행 중 · 게임에 없음)", async () => {
     useApi({ club: 404 });
     const page = await loadClubPage(TAG);
-    expect(page.kind).toBe("missing");
+    expect(page.type).toBe("missing");
     expect(page.renewal?.status).toBe("COMPLETED");
   });
 
@@ -98,7 +97,7 @@ describe("loadClubPage", () => {
         return new HttpResponse(null, { status: 500 });
       }),
     );
-    await expect(loadClubPage(raw)).resolves.toEqual({ kind: "missing", tag, renewal: null });
+    await expect(loadClubPage(raw)).resolves.toEqual({ type: "missing", tag, renewal: null });
     expect(calls).toEqual([]);
   });
 });

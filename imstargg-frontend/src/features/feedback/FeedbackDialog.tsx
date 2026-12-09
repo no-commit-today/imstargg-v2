@@ -74,13 +74,15 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
             </label>
             <textarea
               id={textareaId}
+              required
+              aria-describedby={`${textareaId}-count`}
               rows={6}
               maxLength={FEEDBACK_MAX_LENGTH}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               className="w-full resize-y rounded-12 bg-fill-on-float p-12 text-[16px] leading-(--lh-body) text-ink"
             />
-            <span className="self-end text-(length:--fs-small) leading-(--lh-small) text-ink-3">
+            <span id={`${textareaId}-count`} className="self-end text-(length:--fs-small) leading-(--lh-small) text-ink-3">
               {content.length.toLocaleString("en-US")} / {FEEDBACK_MAX_LENGTH.toLocaleString("en-US")}
             </span>
           </div>

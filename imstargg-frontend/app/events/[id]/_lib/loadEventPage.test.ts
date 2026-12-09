@@ -101,8 +101,8 @@ describe("loadEventPage", () => {
     expect(data?.event.mode?.resultType).toBe("RESULT");
     expect(data?.endTime).toBe("2026-12-06T08:00:00Z");
     expect(data?.renderedAt).toBeGreaterThanOrEqual(before);
-    expect(data?.stats.kind).toBe("result");
-    if (data?.stats.kind !== "result") return;
+    expect(data?.stats.type).toBe("result");
+    if (data?.stats.type !== "result") return;
     expect(data.stats.patches).toEqual(PATCHES);
     expect(data.stats.event?.totalBattleCount).toBe(290962);
     expect(data.stats.overall?.totalBattleCount).toBe(12381058);
@@ -121,8 +121,8 @@ describe("loadEventPage", () => {
   it("순위형: 순위형 통계만 부른다(결과형 통계 없음)", async () => {
     const { stats } = useApi();
     const data = await loadEventPage("15000959");
-    expect(data?.stats.kind).toBe("rank");
-    if (data?.stats.kind !== "rank") return;
+    expect(data?.stats.type).toBe("rank");
+    if (data?.stats.type !== "rank") return;
     expect(data.stats.rank?.map((r) => [r.brawler?.name, r.averageRank, r.totalBattleCount])).toEqual([["콜트", 3.9, 2137]]);
     const rank = stats.filter((u) => u.pathname.endsWith("/brawler/rank"));
     expect(rank.map((u) => Object.fromEntries(u.searchParams))).toEqual([
@@ -134,7 +134,7 @@ describe("loadEventPage", () => {
   it("resultType 이 null(통계를 모으지 않는 모드)이면 통계 요청이 0회(패치도 부르지 않는다)", async () => {
     const { stats } = useApi();
     const data = await loadEventPage("15000920");
-    expect(data?.stats).toEqual({ kind: "unsupported" });
+    expect(data?.stats).toEqual({ type: "unsupported" });
     expect(data?.endTime).toBe("2026-12-06T12:00:00Z");
     expect(stats).toEqual([]);
   });
@@ -142,7 +142,7 @@ describe("loadEventPage", () => {
   it("모드가 없는 이벤트도 미지원이고 통계 요청이 0회", async () => {
     const { stats } = useApi();
     const data = await loadEventPage("15000001");
-    expect(data?.stats).toEqual({ kind: "unsupported" });
+    expect(data?.stats).toEqual({ type: "unsupported" });
     expect(stats).toEqual([]);
   });
 
@@ -155,7 +155,7 @@ describe("loadEventPage", () => {
   it("패치가 없으면 통계를 부르지 않고 null(통계 준비 중)", async () => {
     const { stats } = useApi({ patches: [] });
     const data = await loadEventPage("15001330");
-    expect(data?.stats).toEqual({ kind: "result", patches: [], event: null, overall: null });
+    expect(data?.stats).toEqual({ type: "result", patches: [], event: null, overall: null });
     expect(paths(stats)).toEqual(["/patches"]);
   });
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Skeleton, TablePins } from "@/ds/components";
-import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { Button, Skeleton, TablePins } from "@/ds/components";
+import { statsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { hardestEnemies } from "../_lib/brawlerRows";
 
 /**
@@ -11,9 +11,17 @@ import { hardestEnemies } from "../_lib/brawlerRows";
  * 조건이 바뀌면 앞 조건의 상대를 남기지 않는다(keepPreviousData 없음): 새 값이 올 때까지 받는 중 덩어리를 보인다.
  */
 export function HardEnemies({ brawlerId, filter }: { brawlerId: number; filter: StatsFilter }) {
-  const query = useQuery(statisticsQueries.enemyResult(brawlerId, filter));
+  const query = useQuery(statsQueries.enemyResult(brawlerId, filter));
 
-  if (query.isError) return <span className="isg-table__empty">통계를 불러오지 못했어요</span>;
+  if (query.isError)
+    return (
+      <span className="flex items-center gap-8">
+        <span className="isg-table__empty">통계를 불러오지 못했어요</span>
+        <Button variant="text" dense onClick={() => void query.refetch()}>
+          다시 시도
+        </Button>
+      </span>
+    );
   if (!query.data)
     return (
       <span aria-busy="true">

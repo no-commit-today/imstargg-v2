@@ -1,6 +1,6 @@
 package com.imstargg.batch.operation.job
 
-import com.imstargg.batch.operation.implement.AlertJobNames
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.BattleEventRotationAlertTask
 import com.imstargg.batch.support.parameter.WindowJobParameter
 import org.springframework.batch.core.configuration.annotation.JobScope
@@ -25,7 +25,7 @@ class BattleEventRotationAlertJobConfig(
     private val battleEventRotationAlertTask: BattleEventRotationAlertTask,
 ) {
     companion object {
-        const val JOB_NAME = AlertJobNames.BATTLE_EVENT_ROTATION
+        const val JOB_NAME = OperationJobNames.BATTLE_EVENT_ROTATION_ALERT_JOB
         const val STEP_NAME = "battleEventRotationAlertStep"
         const val WINDOW_PARAMETER_NAME = "battleEventRotationAlertJobWindowJobParameter"
     }
@@ -35,8 +35,7 @@ class BattleEventRotationAlertJobConfig(
     fun windowJobParameter() = WindowJobParameter()
 
     /**
-     * incrementer 를 두지 않는다: 잡에 incrementer 가 있으면 `JobOperator.start` 가 실행 인자를 버리고
-     * run.id 만 넘겨, 필수 파라미터 `window` 검증에서 매번 실패한다. 실행 인자가 인스턴스를 정하므로 같은 시각의
+     * incrementer 를 두지 않는다(`JobParametersIncrementerGuardTest`). 실행 인자가 인스턴스를 정하므로 같은 시각의
      * 재시도는 같은 인스턴스이고, 끝난 인스턴스는 다시 돌지 않는다.
      */
     @Bean(JOB_NAME)

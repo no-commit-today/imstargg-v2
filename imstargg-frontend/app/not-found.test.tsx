@@ -8,7 +8,7 @@ describe("404", () => {
     const { container } = renderWithRouter(<NotFound />);
     const main = screen.getByRole("main");
     const state = main.querySelector(".isg-state.isg-state--page");
-    expect(state).toHaveAttribute("data-kind", "not-found");
+    expect(state).toHaveAttribute("data-type", "not-found");
     expect(within(main).getByRole("heading", { level: 1, name: "페이지를 찾을 수 없어요" })).toBeInTheDocument();
     expect(within(main).getByText("404")).toHaveAttribute("aria-hidden", "true");
     const home = within(main).getByRole("link", { name: "홈으로" });

@@ -13,7 +13,6 @@ function dto(overrides: Partial<RenewalResponse>): RenewalResponse {
     canRenew: true,
     requestedAt: R,
     executedAt: null,
-    completedAt: null,
     renewedAt: null,
     ...overrides,
   };
@@ -21,32 +20,32 @@ function dto(overrides: Partial<RenewalResponse>): RenewalResponse {
 
 describe("toRenewalState", () => {
   it.each([
-    [null, { kind: "none" }],
+    [null, { type: "none" }],
     [
       dto({ status: "EXECUTING", progressing: true, canRenew: false }),
-      { kind: "running", requestedAt: R },
+      { type: "running", requestedAt: R },
     ],
     [
       dto({ status: "EXECUTING", progressing: true, canRenew: true }),
-      { kind: "delayed", requestedAt: R },
+      { type: "delayed", requestedAt: R },
     ],
     [
       dto({ status: "PENDING", progressing: true, canRenew: true }),
-      { kind: "delayed", requestedAt: R },
+      { type: "delayed", requestedAt: R },
     ],
     [
       dto({ status: "COMPLETED", progressing: false, renewedAt: T }),
-      { kind: "completed", renewedAt: T },
+      { type: "completed", renewedAt: T },
     ],
-    [dto({ status: "NOT_FOUND", progressing: false }), { kind: "notFound" }],
-    [dto({ status: "FAILED", progressing: false }), { kind: "failed" }],
+    [dto({ status: "NOT_FOUND", progressing: false }), { type: "notFound" }],
+    [dto({ status: "FAILED", progressing: false }), { type: "failed" }],
   ])("%o → %o", (input, expected) => {
     expect(toRenewalState(input)).toEqual(expected);
   });
 
   it("진행 중이 아닌데 상태가 아직 끝나지 않았으면 none 으로 본다", () => {
     expect(toRenewalState(dto({ status: "PENDING", progressing: false }))).toEqual({
-      kind: "none",
+      type: "none",
     });
   });
 });

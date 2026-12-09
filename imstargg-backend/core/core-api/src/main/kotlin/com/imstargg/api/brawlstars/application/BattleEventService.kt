@@ -8,11 +8,9 @@ import com.imstargg.api.support.CoreException
 import com.imstargg.api.support.ErrorType
 import com.imstargg.core.enums.RankedSeason
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
-@Transactional(readOnly = true)
 class BattleEventService(
     private val battleEventRepositoryWithCache: BattleEventRepositoryWithCache,
     private val clock: Clock,
@@ -27,18 +25,12 @@ class BattleEventService(
      * 경쟁전 이벤트는 시즌마다 맵 풀이 달라지므로 시즌 단위로 조회한다.
      */
     fun getRankedEvents(seasonId: Int? = null): List<BattleEvent> {
-        val season = resolveRankedSeason(seasonId)
+        val season =
+            RankedSeason.resolve(seasonId, clock)
+                ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
         val ids = battleEventRepositoryWithCache.findAllRankedEventBrawlStarsIds(season.id)
         val eventsById = battleEventRepositoryWithCache.findAllByIds(ids)
         return ids.mapNotNull(eventsById::get)
-    }
-
-    private fun resolveRankedSeason(seasonId: Int?): RankedSeason.V2 {
-        if (seasonId == null) {
-            return RankedSeason.V2.current(clock)
-        }
-        return RankedSeason.V2.findUntilCurrent(seasonId, clock)
-            ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
     }
 
     /**

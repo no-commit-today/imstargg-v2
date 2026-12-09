@@ -21,23 +21,26 @@ import { parseCountry, type Country } from "@/domains/ranking/country";
 import type { BrawlerRanking } from "@/domains/ranking/model";
 import { rankingQueries } from "@/domains/ranking/queries";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
+import { serverSnapshot } from "@/web/serverSnapshot";
 import { useRetry } from "@/web/queryFailed";
 
 export type RankingCardProps = {
   brawler: Brawler;
   /** 글로벌 랭킹 응답 전체(서버 값). 글로벌일 때만 initialData. */
   initial: BrawlerRanking[];
+  /** 서버 값을 받은 시각(ms, ISR 이 그린 시각). */
+  renderedAt: number;
 };
 
 /**
- * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 5절).
+ * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  * 국가를 바꾸는 동안 앞 표를 두고 aria-busy.
  */
-export function RankingCard({ brawler, initial }: RankingCardProps) {
+export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) {
   const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY);
   const query = useQuery({
     ...rankingQueries.brawlers(brawler.id, country),
-    initialData: country === DEFAULT_COUNTRY ? initial : undefined,
+    ...serverSnapshot(country === DEFAULT_COUNTRY ? initial : null, renderedAt),
     placeholderData: keepPreviousData,
   });
   const retry = useRetry(query);
@@ -48,8 +51,8 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
   if (!rows && retry.failed) {
     body = (
       <StateView
-        kind="season-stats-error"
-        title="랭킹을 불러오지 못했어요"
+        type="failed"
+        message="랭킹을 불러오지 못했어요"
         actions={
           <Button variant="secondary" busy={retry.retrying} onClick={retry.retry}>
             다시 시도
@@ -67,7 +70,7 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
       </div>
     );
   } else if (rows.length === 0) {
-    body = <StateView kind="season-stats-empty" title="랭킹 기록이 없어요" />;
+    body = <StateView type="empty" message="랭킹 기록이 없어요" />;
   } else {
     body = (
       <DataTable busy={query.isPlaceholderData} aria-label={`${brawler.name} 랭킹`}>
@@ -90,14 +93,14 @@ export function RankingCard({ brawler, initial }: RankingCardProps) {
             <TableRow key={r.key}>
               <td className="isg-table__rank isg-col-rank">{r.rank}</td>
               <td>
-                <Delta kind="rank" value={r.change} />
+                <Delta type="rank" value={r.change} />
               </td>
               <NameCell
                 href={r.href}
                 name={r.name}
                 // 목록 행처럼 미리 받지 않는다(조정자 결정 2026-12-08).
                 prefetch={false}
-                avatar={<BrawlerAvatar kind="player" name={r.name} imageUrl={r.iconUrl} decorative />}
+                avatar={<BrawlerAvatar type="player" name={r.name} imageUrl={r.iconUrl} decorative />}
                 sub={r.club}
               />
               <td className="isg-num">{r.trophies}</td>

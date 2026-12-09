@@ -26,7 +26,6 @@ class CollectionBattleServiceTest {
 
         // then
         verify(exactly = 1) { collectionBattleAggregator.asyncAggregate(battles) }
-        verify(exactly = 0) { collectionBattleAggregator.aggregate(any()) }
     }
 
     @Test

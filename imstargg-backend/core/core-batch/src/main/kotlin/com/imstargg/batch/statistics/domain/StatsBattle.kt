@@ -3,21 +3,23 @@ package com.imstargg.batch.statistics.domain
 import java.time.Instant
 import java.time.LocalDate
 
-sealed class StatsBattle(
-    val id: Long,
-    val battleKey: String,
-    val battleAt: Instant,
-    val battleDate: LocalDate,
-    val eventBrawlStarsId: Long,
-    val eventModeBrawlStarsId: Long,
-    val eventMap: String,
-    val eventMode: String,
-    val mode: String,
-    val type: String,
-    val playerBrawlStarsTag: String,
-    val trophyChange: Int,
-    val teams: List<List<StatsBattleTeamPlayer>>,
-) {
+sealed class StatsBattle {
+    abstract val header: StatsBattleHeader
+    abstract val teams: List<List<StatsBattleTeamPlayer>>
+
+    val id: Long get() = header.id
+    val battleKey: String get() = header.battleKey
+    val battleAt: Instant get() = header.battleAt
+    val battleDate: LocalDate get() = header.battleDate
+    val eventBrawlStarsId: Long get() = header.eventBrawlStarsId
+    val eventModeBrawlStarsId: Long get() = header.eventModeBrawlStarsId
+    val eventMap: String get() = header.eventMap
+    val eventMode: String get() = header.eventMode
+    val mode: String get() = header.mode
+    val type: String get() = header.type
+    val playerBrawlStarsTag: String get() = header.playerBrawlStarsTag
+    val trophyChange: Int get() = header.trophyChange
+
     /**
      * 일반적으로 player team 은 1개일 것.
      */
@@ -26,69 +28,19 @@ sealed class StatsBattle(
     fun enemyTeams(): List<List<StatsBattleTeamPlayer>> = teams.filter { team -> team.none { it.brawlStarsTag == playerBrawlStarsTag } }
 }
 
-class StatsResultBattle(
-    id: Long,
-    battleKey: String,
-    battleAt: Instant,
-    battleDate: LocalDate,
-    eventBrawlStarsId: Long,
-    eventModeBrawlStarsId: Long,
-    eventMap: String,
-    eventMode: String,
-    mode: String,
-    type: String,
-    playerBrawlStarsTag: String,
-    trophyChange: Int,
-    teams: List<List<StatsBattleTeamPlayer>>,
+data class StatsResultBattle(
+    override val header: StatsBattleHeader,
+    override val teams: List<List<StatsBattleTeamPlayer>>,
     val result: String,
     val starPlayerBrawlStarsTag: String?,
     val duration: Int,
-) : StatsBattle(
-        id = id,
-        battleKey = battleKey,
-        battleAt = battleAt,
-        battleDate = battleDate,
-        eventBrawlStarsId = eventBrawlStarsId,
-        eventModeBrawlStarsId = eventModeBrawlStarsId,
-        eventMap = eventMap,
-        eventMode = eventMode,
-        mode = mode,
-        type = type,
-        playerBrawlStarsTag = playerBrawlStarsTag,
-        trophyChange = trophyChange,
-        teams = teams,
-    )
+) : StatsBattle()
 
-class StatsRankBattle(
-    id: Long,
-    battleKey: String,
-    battleAt: Instant,
-    battleDate: LocalDate,
-    eventBrawlStarsId: Long,
-    eventModeBrawlStarsId: Long,
-    eventMap: String,
-    eventMode: String,
-    mode: String,
-    type: String,
-    playerBrawlStarsTag: String,
-    trophyChange: Int,
-    teams: List<List<StatsBattleTeamPlayer>>,
+data class StatsRankBattle(
+    override val header: StatsBattleHeader,
+    override val teams: List<List<StatsBattleTeamPlayer>>,
     val battleRank: Int,
-) : StatsBattle(
-        id = id,
-        battleKey = battleKey,
-        battleAt = battleAt,
-        battleDate = battleDate,
-        eventBrawlStarsId = eventBrawlStarsId,
-        eventModeBrawlStarsId = eventModeBrawlStarsId,
-        eventMap = eventMap,
-        eventMode = eventMode,
-        mode = mode,
-        type = type,
-        playerBrawlStarsTag = playerBrawlStarsTag,
-        trophyChange = trophyChange,
-        teams = teams,
-    ) {
+) : StatsBattle() {
     /** 수집자 태그가 든 팀이 정확히 하나이고, 그 팀의 순번 + 1 이 [battleRank] 와 같다. */
     fun rankMatchesTeamIndex(): Boolean {
         val collectorTeamIndexes = teams.indices.filter { index -> teams[index].any { it.brawlStarsTag == playerBrawlStarsTag } }

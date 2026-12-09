@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Button, StateView } from "@/ds/components";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, Card, StateView } from "@/ds/components";
 import type { Battle } from "@/domains/battle/model";
 import type { SliceResponse } from "@/lib/http/types";
 import { AdUnit } from "@/web/ads/AdUnit";
@@ -17,13 +17,13 @@ const battleCount = (pages: readonly SliceResponse<Battle>[] | undefined) =>
 
 /**
  * '최근 전투' 카드(보드 PlayerDesktop · PlayerMobile). 첫 쪽은 서버 값이고, 더 보기는 `usePlayerBattles` 무한 쿼리(25개씩).
- * 실패는 토스트 없이 목록 끝의 글자 + [다시 시도](설계 7절). 누른 더 보기가 붙으면 화면 밖 상태 글자가 붙은 수를 한 번 알린다.
+ * 실패는 토스트 없이 목록 끝의 글자 + [다시 시도](설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절).
+ * 누른 더 보기가 붙으면 화면 밖 상태 글자가 붙은 수를 한 번 알린다.
  * 갱신이 끝나면 useRenewal 이 이 태그의 쿼리를 무효화해 받은 쪽들을 다시 받는다. 카드 머리의 모드 셀렉트는
- * 백엔드에 모드 인자가 없어 두지 않는다(데이터 공백 문서 1절).
+ * 백엔드에 모드 인자가 없어 두지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
  * 서버가 첫 쪽을 받지 못했으면(firstPage null) 카드 안 '전투 기록을 불러오지 못했어요' + [다시 시도](refetch)다.
  */
 export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceResponse<Battle> | null }) {
-  const titleId = useId();
   const query = usePlayerBattles(tag, firstPage);
   // 몇 분 전은 데이터를 받은 시각으로 센다(갱신 · 더 보기로 새로 받으면 다시 잡는다). 캐시에 남은 옛 데이터로 다시 붙으면
   // 받은 시각이 지나 있어 붙은 시각을 쓴다. 서버와 브라우저 시각이 달라 글자가 어긋날 수 있다 — 행이 suppressHydrationWarning.
@@ -105,15 +105,10 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
 
   return (
     <>
-      <section className="isg-card" aria-labelledby={titleId}>
-        <header className="isg-card__head">
-          <h2 id={titleId} className="isg-card__title">
-            최근 전투
-          </h2>
-        </header>
+      <Card flush headingLevel={2} title="최근 전투">
         {!query.data ? (
           <StateView
-            kind="battles-error"
+            type="battles-error"
             actions={
               <Button variant="secondary" busy={query.isFetching} onClick={() => void query.refetch()}>
                 다시 시도
@@ -121,7 +116,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
             }
           />
         ) : rows.length === 0 ? (
-          <StateView kind="battles-empty" />
+          <StateView type="battles-empty" />
         ) : (
           <>
             <div className={`label grid gap-x-12 px-24 pb-4 text-ink-3 max-lg:hidden ${DESKTOP_COLS}`} aria-hidden="true">
@@ -143,7 +138,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
         <p className="isg-sr" role="status">
           {moreStatus}
         </p>
-      </section>
+      </Card>
       {rows.length > 0 ? <AdUnit slot={AD_SLOTS.playerDetail} /> : null}
     </>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+
 import type { RefObject } from "react";
 import {
   BrawlerAvatar,
@@ -17,12 +19,11 @@ import {
   ToggleHeader,
   type TableSort,
 } from "@/ds/components";
-import { ROLE_LABEL_KO } from "@/domains/brawler/labels";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
-import { RARITY, roleIconUrl } from "../_lib/labels";
 import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 
 /** 1024 미만에서 보이는 열: 브롤러 · 전투 · 승률 · 펼침. */
@@ -49,7 +50,7 @@ function TrophyBadge({ prestige, trophies }: { prestige: number; trophies: numbe
   );
 }
 
-/** 빌드 칸 줄을 정보 창 버튼으로 감싼다(설계 13절: 플레이어 브롤러 탭 빌드 칸에서 정보 창을 연다). */
+/** 빌드 칸 줄을 정보 창 버튼으로 감싼다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 13절: 플레이어 브롤러 탭 빌드 칸에서 정보 창을 연다). */
 function Build({ row, size }: { row: OwnedRow; size?: "sm" }) {
   const name = row.brawler.name;
   return (
@@ -58,7 +59,7 @@ function Build({ row, size }: { row: OwnedRow; size?: "sm" }) {
       name={name}
       items={buildItems(row.owned)}
       revealItems
-      avatar={<BrawlerAvatar name={name} rarity={RARITY[row.brawler.rarity]} imageUrl={row.brawler.portraitImageUrl} decorative />}
+      avatar={<BrawlerAvatar name={name} rarity={brawlerRarityKey(row.brawler.rarity)} imageUrl={row.brawler.portraitImageUrl} decorative />}
       trigger={
         <ItemSlotsButton label={`${name} 빌드 정보`}>
           <ItemSlots size={size} {...buildSlots(row.owned)} />
@@ -86,7 +87,7 @@ export interface OwnedBrawlersTableProps {
 /**
  * 보유 브롤러 표(보드 PlayerBrawlersDesktop · PlayerBrawlersMobile, README DataTable spread). 행 전체가 브롤러 상세 링크다.
  * 1024 이상 열: 브롤러 · 전투 · 승률 · 트로피(배지 · 최고) · 파워 · 빌드. 1024 미만은 브롤러 · 전투 · 승률 + 펼침
- * (빌드 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 33장 사람 결정 A). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
+ * (빌드 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 사람 결정 A). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
  * 107줄 남짓이라 행 링크를 미리 받지 않는다.
  */
 export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy, labelledBy }: OwnedBrawlersTableProps) {
@@ -133,7 +134,7 @@ export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy
                     <Build row={row} />
                   </DetailItem>
                   <DetailItem term="최고 트로피">{formatNumber(o.highestTrophies)}</DetailItem>
-                  <DetailItem term="승-패-무">{hasStats ? `${row.wins}-${row.losses}-${row.draws}` : <TableNoValue />}</DetailItem>
+                  <DetailItem term="승-패-무">{hasStats ? `${row.victories}-${row.defeats}-${row.draws}` : <TableNoValue />}</DetailItem>
                   <DetailItem term="프레스티지">
                     {o.prestigeLevel > 0 ? <TrophyBadge prestige={o.prestigeLevel} trophies={o.trophies} /> : "0"}
                   </DetailItem>
@@ -144,10 +145,10 @@ export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy
                 href={routes.brawler(b.id)}
                 name={b.name}
                 prefetch={false}
-                avatar={<BrawlerAvatar name={b.name} rarity={RARITY[b.rarity]} imageUrl={b.portraitImageUrl} decorative />}
+                avatar={<BrawlerAvatar name={b.name} rarity={brawlerRarityKey(b.rarity)} imageUrl={b.portraitImageUrl} decorative />}
                 sub={
                   <>
-                    <TableRole name={ROLE_LABEL_KO[b.role]} src={roleIconUrl(b.role)} />
+                    <TableRole name={roleLabel(b.role)} src={roleIconUrl(b.role)} />
                     <span className="isg-table__sub-num isg-table__sub-mobile">
                       <span aria-hidden="true">P{o.power}</span>
                       <span className="isg-sr">파워 {o.power}</span> · {formatNumber(o.trophies)}

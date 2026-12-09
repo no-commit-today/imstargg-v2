@@ -12,7 +12,7 @@ import { renewalApi } from "@/domains/renewal/api";
 import {
   isRenewalActive,
   toRenewalState,
-  type RenewalKind,
+  type RenewalType,
   type RenewalState,
 } from "@/domains/renewal/model";
 
@@ -20,16 +20,16 @@ const POLL_INTERVAL_MS = 500;
 
 export const renewalQueries = {
   /** 캐시에는 응답 그대로(null = 404)를 둔다. 상태는 읽는 쪽에서 toRenewalState 로 만든다. */
-  get: (kind: RenewalKind, tag: string) =>
+  get: (type: RenewalType, tag: string) =>
     queryOptions({
-      queryKey: queryKeys[kind].renewal(tag),
-      queryFn: ({ signal }) => renewalApi.get(kind, tag, { signal, cache: "no-store" }),
+      queryKey: queryKeys[type].renewal(tag),
+      queryFn: ({ signal }) => renewalApi.get(type, tag, { signal, cache: "no-store" }),
       staleTime: 0,
     }),
 };
 
-function triggerKey(kind: RenewalKind, tag: string) {
-  return [...queryKeys[kind].renewal(tag), "trigger"] as const;
+function triggerKey(type: RenewalType, tag: string) {
+  return [...queryKeys[type].renewal(tag), "trigger"] as const;
 }
 
 export interface UseRenewalOptions {
@@ -49,7 +49,7 @@ type RequestMark = { scope: string; requestedAt: string };
  * 갱신 상태가 `request` 로 낸 요청의 완료인가.
  * 갱신 기록은 태그마다 한 줄이라 응답에 요청을 가리는 번호가 없다. 그래서 응답의 두 시각으로 가린다.
  * - 서버는 요청을 받을 때(앞 갱신이 끝났거나 멈췄을 때만 받는다) requestedAt 을 새로 찍고 완료 시각을 비우며,
- *   끝날 때 완료 시각(completedAt = renewedAt)을 찍는다. 그러니 완료 시각이 내 요청 시각 이후인 완료는 내 요청이
+ *   끝날 때 완료 시각(renewedAt)을 찍는다. 그러니 완료 시각이 내 요청 시각 이후인 완료는 내 요청이
  *   끝난 것이거나 그 뒤에 받은 더 새 갱신이 끝난 것이다 — 어느 쪽이든 내가 바란 새 데이터다.
  * - 내 요청 앞에 끝난 옛 완료(요청 전에 떠난 조회가 늦게 온 경우)는 완료 시각이 요청 시각보다 앞이라 걸러진다.
  * - 요청 시각이 같은지로 가리지 않는다: 다른 탭 · 사용자가 내 요청이 멈춘 뒤 다시 요청하면 requestedAt 이 바뀌고,
@@ -60,16 +60,16 @@ type RequestMark = { scope: string; requestedAt: string };
  */
 function isCompletionOf(request: RequestMark | null, scope: string, state: RenewalState): boolean {
   if (request === null || request.scope !== scope) return false;
-  if (state.kind !== "completed" || state.renewedAt === null) return false;
+  if (state.type !== "completed" || state.renewedAt === null) return false;
   return Date.parse(state.renewedAt) >= Date.parse(request.requestedAt);
 }
 
-export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptions = {}) {
+export function useRenewal(type: RenewalType, tag: string, opts: UseRenewalOptions = {}) {
   const qc = useQueryClient();
-  const scope = `${kind}:${tag}`;
+  const scope = `${type}:${tag}`;
 
   const query = useQuery({
-    ...renewalQueries.get(kind, tag),
+    ...renewalQueries.get(type, tag),
     initialData: opts.initial,
     refetchInterval: (q) =>
       isRenewalActive(toRenewalState(q.state.data ?? null)) ? POLL_INTERVAL_MS : false,
@@ -83,17 +83,17 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
   });
 
   // 요청 상태는 mutationKey 로 뮤테이션 캐시에서 읽는다: 같은 태그면 이 훅의 어느 인스턴스든(다시 마운트돼도) 같은 요청 중 · 실패를 본다.
-  // 지금은 화면마다 한 곳(머리의 RefreshButton 또는 EntityNotFound)에서 부른다.
-  const mutationKey = triggerKey(kind, tag);
+  // 지금은 화면마다 한 곳(머리의 RenewalButton 또는 EntityNotFound)에서 부른다.
+  const mutationKey = triggerKey(type, tag);
   const mutation = useMutation({
     mutationKey,
-    mutationFn: () => renewalApi.renew(kind, tag),
+    mutationFn: () => renewalApi.renew(type, tag),
     // 누르기 전에 떠난 갱신 상태 조회(마운트 때 · 폴링)를 버린다: POST 뒤에 오면 '진행 중'을 옛 완료로 덮어 완료로 잘못 넘어간다.
-    onMutate: () => qc.cancelQueries({ queryKey: queryKeys[kind].renewal(tag) }),
+    onMutate: () => qc.cancelQueries({ queryKey: queryKeys[type].renewal(tag) }),
     // POST 가 실패하면 위에서 취소한 조회의 결과가 없으니 다시 읽는다(실패해도 서버 상태는 그사이 바뀌었을 수 있다).
-    onError: () => void qc.invalidateQueries({ queryKey: queryKeys[kind].renewal(tag) }),
+    onError: () => void qc.invalidateQueries({ queryKey: queryKeys[type].renewal(tag) }),
     onSuccess: (data) => {
-      qc.setQueryData(queryKeys[kind].renewal(tag), data);
+      qc.setQueryData(queryKeys[type].renewal(tag), data);
     },
   });
   const statuses = useMutationState({
@@ -111,23 +111,23 @@ export function useRenewal(kind: RenewalKind, tag: string, opts: UseRenewalOptio
   // 갱신 상태 쿼리도 같은 태그 아래라 한 번 더 조회되지만, 진행 여부가 바뀔 때만 보므로 다시 울리지 않는다.
   const stateActive = isRenewalActive(state);
   const active = stateActive || triggering;
-  const completed = state.kind === "completed";
+  const completed = state.type === "completed";
   const prev = useRef({ scope, active, stateActive });
   useEffect(() => {
     const was = prev.current.scope === scope ? prev.current : null;
     prev.current = { scope, active, stateActive };
     const failedRequestOnly = !was?.stateActive && triggerFailed;
     if (was?.active && !active && completed && !failedRequestOnly) {
-      void qc.invalidateQueries({ queryKey: queryKeys[kind].byTag(tag) });
+      void qc.invalidateQueries({ queryKey: queryKeys[type].byTag(tag) });
       onCompletedRef.current?.();
     }
-  }, [active, stateActive, completed, triggerFailed, scope, kind, tag, qc]);
+  }, [active, stateActive, completed, triggerFailed, scope, type, tag, qc]);
 
   // 이 훅에서 낸 요청. 누를 때 비우고 응답을 받으면 적는다. 태그가 바뀌면 버린다(같은 태그로 돌아와도 처음 들어온 화면이다).
   // 요청 중이 아닐 때 갱신이 실패 · 없음 · 게임에 없음으로 끝나도 버린다: 그 뒤 남의 갱신 완료가 다시 조회되면
   // (진행 → 완료를 보지 않아 화면을 새로 그리지 않았는데) 완료 시각이 내 요청 뒤라 '갱신했어요'로 읽힌다.
   const [request, setRequest] = useState<RequestMark | null>(null);
-  const endedWithoutCompletion = state.kind === "failed" || state.kind === "none" || state.kind === "notFound";
+  const endedWithoutCompletion = state.type === "failed" || state.type === "none" || state.type === "notFound";
   if (request !== null && (request.scope !== scope || (!triggering && endedWithoutCompletion))) setRequest(null);
 
   return {

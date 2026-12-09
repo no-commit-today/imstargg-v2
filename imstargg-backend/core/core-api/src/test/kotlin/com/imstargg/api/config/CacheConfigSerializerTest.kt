@@ -1,22 +1,22 @@
 package com.imstargg.api.config
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
-import com.imstargg.api.statistics.domain.BrawlerEnemyResultStatistics
-import com.imstargg.api.statistics.domain.BrawlerEnemyResultStatisticsItem
-import com.imstargg.api.statistics.domain.BrawlerPairResultStatistics
-import com.imstargg.api.statistics.domain.BrawlerPairResultStatisticsItem
+import com.imstargg.api.statistics.domain.BrawlerEnemyResultStats
+import com.imstargg.api.statistics.domain.BrawlerEnemyResultStatsItem
+import com.imstargg.api.statistics.domain.BrawlerPairResultStats
+import com.imstargg.api.statistics.domain.BrawlerPairResultStatsItem
 import com.imstargg.api.statistics.domain.BrawlerRankCount
 import com.imstargg.api.statistics.domain.BrawlerResultCount
-import com.imstargg.api.statistics.domain.BrawlerResultStatistics
-import com.imstargg.api.statistics.domain.BrawlerResultStatisticsItem
+import com.imstargg.api.statistics.domain.BrawlerResultStats
+import com.imstargg.api.statistics.domain.BrawlerResultStatsItem
 import com.imstargg.api.statistics.domain.BrawlerTierScore
-import com.imstargg.api.statistics.domain.BrawlerTrioResultStatistics
-import com.imstargg.api.statistics.domain.BrawlerTrioResultStatisticsItem
+import com.imstargg.api.statistics.domain.BrawlerTrioResultStats
+import com.imstargg.api.statistics.domain.BrawlerTrioResultStatsItem
 import com.imstargg.api.statistics.domain.RankCount
 import com.imstargg.api.statistics.domain.ResultCount
-import com.imstargg.api.statistics.domain.StatisticsPatch
-import com.imstargg.api.statistics.domain.StatisticsPatches
-import com.imstargg.api.statistics.domain.TierGrade
+import com.imstargg.api.statistics.domain.StatsPatch
+import com.imstargg.api.statistics.domain.StatsPatches
+import com.imstargg.api.statistics.domain.StatsTier
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer
@@ -91,7 +91,7 @@ class CacheConfigSerializerTest {
     @Test
     fun `빈 items 리스트를 가진 통계 객체 직렬화 라운드트립`() {
         // given
-        val original = BrawlerResultStatistics(totalBattleCount = 0L, items = emptyList())
+        val original = BrawlerResultStats(totalBattleCount = 0L, items = emptyList())
 
         // when
         val bytes = sut.serialize(original)
@@ -102,28 +102,28 @@ class CacheConfigSerializerTest {
     }
 
     @Test
-    fun `BrawlerResultStatistics 직렬화 라운드트립 - 등급이 있는 항목과 없는 항목`() {
+    fun `BrawlerResultStats 직렬화 라운드트립 - 티어가 있는 항목과 없는 항목`() {
         // given
         val original =
-            BrawlerResultStatistics(
+            BrawlerResultStats(
                 totalBattleCount = 1_200L,
                 items =
                     listOf(
-                        BrawlerResultStatisticsItem(
+                        BrawlerResultStatsItem(
                             brawlerId = BrawlStarsId(16_000_000L),
                             battleCount = 480L,
                             pickRate = 0.4,
                             winRate = 0.55,
                             starPlayerRate = 0.18,
-                            tierScore = BrawlerTierScore(value = 56, grade = TierGrade.A),
+                            tierScore = BrawlerTierScore(value = 56, tier = StatsTier.A),
                         ),
-                        BrawlerResultStatisticsItem(
+                        BrawlerResultStatsItem(
                             brawlerId = BrawlStarsId(16_000_001L),
                             battleCount = 90L,
                             pickRate = 0.1,
                             winRate = 0.7,
                             starPlayerRate = 0.2,
-                            tierScore = BrawlerTierScore(value = 66, grade = null),
+                            tierScore = BrawlerTierScore(value = 66, tier = null),
                         ),
                     ),
             )
@@ -137,13 +137,13 @@ class CacheConfigSerializerTest {
     }
 
     @Test
-    fun `BrawlerPairResultStatistics 직렬화 라운드트립`() {
+    fun `BrawlerPairResultStats 직렬화 라운드트립`() {
         // given
         val original =
-            BrawlerPairResultStatistics(
+            BrawlerPairResultStats(
                 items =
                     listOf(
-                        BrawlerPairResultStatisticsItem(
+                        BrawlerPairResultStatsItem(
                             brawlerId = BrawlStarsId(16_000_000L),
                             pairBrawlerId = BrawlStarsId(16_000_001L),
                             battleCount = 120L,
@@ -162,13 +162,13 @@ class CacheConfigSerializerTest {
     }
 
     @Test
-    fun `BrawlerEnemyResultStatistics 직렬화 라운드트립`() {
+    fun `BrawlerEnemyResultStats 직렬화 라운드트립`() {
         // given
         val original =
-            BrawlerEnemyResultStatistics(
+            BrawlerEnemyResultStats(
                 items =
                     listOf(
-                        BrawlerEnemyResultStatisticsItem(
+                        BrawlerEnemyResultStatsItem(
                             brawlerId = BrawlStarsId(16_000_000L),
                             enemyBrawlerId = BrawlStarsId(16_000_001L),
                             battleCount = 90L,
@@ -187,13 +187,13 @@ class CacheConfigSerializerTest {
     }
 
     @Test
-    fun `BrawlerTrioResultStatistics 직렬화 라운드트립`() {
+    fun `BrawlerTrioResultStats 직렬화 라운드트립`() {
         // given - pairBrawlerIds 는 value class(BrawlStarsId) 목록이다
         val original =
-            BrawlerTrioResultStatistics(
+            BrawlerTrioResultStats(
                 items =
                     listOf(
-                        BrawlerTrioResultStatisticsItem(
+                        BrawlerTrioResultStatsItem(
                             brawlerId = BrawlStarsId(16_000_000L),
                             pairBrawlerIds = listOf(BrawlStarsId(16_000_001L), BrawlStarsId(16_000_002L)),
                             battleCount = 60L,
@@ -215,9 +215,9 @@ class CacheConfigSerializerTest {
     fun `패치 목록이 캐시 직렬화를 왕복한다`() {
         // given
         val original =
-            StatisticsPatches(
+            StatsPatches(
                 listOf(
-                    StatisticsPatch(
+                    StatsPatch(
                         id = 2,
                         patchDate = LocalDate.of(2026, 11, 11),
                         lastBattleAt = Instant.parse("2026-11-20T00:10:00Z"),

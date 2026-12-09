@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.implement.task
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.support.alert.AlertCommand
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.client.brawlstars.BrawlStarsClient
@@ -21,6 +22,10 @@ private val log = KotlinLogging.logger {}
  *   원문 형태면 알림 없이 정규화본으로 1회 이관 저장한다 (이후 어드민 diff 가
  *   항상 정규화본끼리 비교되도록).
  * - 다르면 새 스냅샷을 저장하고, 최초 수집이 아닌 경우 변경 알림을 보낸다.
+ *
+ * 이관 분기를 지울 조건: 최신 스냅샷이 정규화본이면(정규화 도입 2026-07 뒤 잡이 한 번이라도 돌았으면) 원문 스냅샷 때문에 이
+ * 분기를 타는 일은 없다. 다만 [YamlCanonicalizer] 의 출력 모양이 바뀌면 이 분기가 옛 정규화본을 알림 없이 새 모양으로 다시
+ * 저장하므로, 그런 변경을 이 분기에 맡기지 않기로 정한 뒤 지운다.
  */
 @Component
 class BrawlStarsApiSpecTrackTask(
@@ -71,6 +76,6 @@ class BrawlStarsApiSpecTrackTask(
     }
 
     companion object {
-        private const val JOB_NAME = "brawlStarsApiSpecTrackJob"
+        private const val JOB_NAME = BrawlStarsJobNames.BRAWL_STARS_API_SPEC_TRACK_JOB
     }
 }

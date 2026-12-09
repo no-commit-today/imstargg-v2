@@ -1,9 +1,9 @@
 import { normalizeTag } from "@/lib/tag";
 
-export type RecentKind = "player" | "club" | "brawler" | "event";
+export type RecentType = "player" | "club" | "brawler" | "event";
 
 export interface RecentEntry {
-  kind: RecentKind;
+  type: RecentType;
   /** player · club 은 normalizeTag 결과("#ABC"), brawler · event 는 String(id) */
   key: string;
   name: string;
@@ -13,11 +13,14 @@ export interface RecentEntry {
   addedAt: number;
 }
 
-export const RECENTS_KEY = "imstargg.search.recents.v3";
+export const RECENTS_KEY = "imstargg.search.recents.v4";
 export const RECENTS_LIMIT = 10;
+/** v3: v4 와 같은 모양이고 판별자 이름만 `kind` 였다. */
+const LEGACY_V3_KEY = "imstargg.search.recents.v3";
+/** v2: 플레이어 · 클럽만, `kind` · `tag`. */
 const LEGACY_V2_KEY = "imstargg.search.recents.v2";
 
-const KINDS: readonly RecentKind[] = ["player", "club", "brawler", "event"];
+const TYPES: readonly RecentType[] = ["player", "club", "brawler", "event"];
 
 function storage(): Storage | null {
   if (typeof window === "undefined") return null;
@@ -32,7 +35,7 @@ function isEntry(e: unknown): e is RecentEntry {
   if (e == null || typeof e !== "object") return false;
   const r = e as Record<string, unknown>;
   return (
-    KINDS.includes(r.kind as RecentKind) &&
+    TYPES.includes(r.type as RecentType) &&
     typeof r.key === "string" &&
     typeof r.name === "string" &&
     (r.imageUrl === null || typeof r.imageUrl === "string") &&
@@ -62,6 +65,20 @@ function write(ls: Storage, entries: RecentEntry[]): void {
   }
 }
 
+function migrateV3(ls: Storage): RecentEntry[] | null {
+  const old = parseArray(ls, LEGACY_V3_KEY);
+  if (old == null) return null;
+  const migrated = old
+    .map((e) => {
+      if (e == null || typeof e !== "object") return null;
+      const { kind, ...rest } = e as Record<string, unknown>;
+      return { ...rest, type: kind };
+    })
+    .filter(isEntry);
+  ls.removeItem(LEGACY_V3_KEY);
+  return migrated;
+}
+
 function migrateV2(ls: Storage): RecentEntry[] {
   const old = parseArray(ls, LEGACY_V2_KEY);
   if (old == null) return [];
@@ -76,7 +93,7 @@ function migrateV2(ls: Storage): RecentEntry[] {
       typeof r.addedAt === "number"
     ) {
       const tag = normalizeTag(r.tag);
-      migrated.push({ kind: r.kind, key: tag, name: r.name, imageUrl: null, sub: tag, addedAt: r.addedAt });
+      migrated.push({ type: r.kind, key: tag, name: r.name, imageUrl: null, sub: tag, addedAt: r.addedAt });
     }
   }
   ls.removeItem(LEGACY_V2_KEY);
@@ -88,7 +105,7 @@ export function readRecents(): RecentEntry[] {
   if (!ls) return [];
   const current = parseArray(ls, RECENTS_KEY);
   if (current != null) return current.filter(isEntry);
-  const migrated = migrateV2(ls);
+  const migrated = migrateV3(ls) ?? migrateV2(ls);
   if (migrated.length > 0) write(ls, migrated);
   return migrated;
 }
@@ -96,31 +113,31 @@ export function readRecents(): RecentEntry[] {
 export function addRecent(e: Omit<RecentEntry, "addedAt">): void {
   const ls = storage();
   if (!ls) return;
-  const rest = readRecents().filter((r) => !(r.kind === e.kind && r.key === e.key));
+  const rest = readRecents().filter((r) => !(r.type === e.type && r.key === e.key));
   write(ls, [{ ...e, addedAt: Date.now() }, ...rest].slice(0, RECENTS_LIMIT));
 }
 
 export function updateRecent(
-  kind: RecentKind,
+  type: RecentType,
   key: string,
   patch: Partial<Pick<RecentEntry, "name" | "imageUrl" | "sub">>,
 ): void {
   const ls = storage();
   if (!ls) return;
   const list = readRecents();
-  if (!list.some((r) => r.kind === kind && r.key === key)) return;
+  if (!list.some((r) => r.type === type && r.key === key)) return;
   write(
     ls,
-    list.map((r) => (r.kind === kind && r.key === key ? { ...r, ...patch } : r)),
+    list.map((r) => (r.type === type && r.key === key ? { ...r, ...patch } : r)),
   );
 }
 
-export function removeRecent(kind: RecentKind, key: string): void {
+export function deleteRecent(type: RecentType, key: string): void {
   const ls = storage();
   if (!ls) return;
   write(
     ls,
-    readRecents().filter((r) => !(r.kind === kind && r.key === key)),
+    readRecents().filter((r) => !(r.type === type && r.key === key)),
   );
 }
 

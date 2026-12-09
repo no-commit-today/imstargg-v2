@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { toPlayerBrawlerStatsItem, toPlayerSeasonStats } from "@/domains/statistics/player";
-import type { PlayerBrawlerStatisticsItemResponse } from "@/domains/statistics/dto";
+import type { PlayerBrawlerStatsItemResponse } from "@/domains/statistics/dto";
 
 describe("toPlayerBrawlerStatsItem", () => {
   it("brawler 정보와 결과 카운트를 매핑한다", () => {
-    const dto: PlayerBrawlerStatisticsItemResponse = {
+    const dto: PlayerBrawlerStatsItemResponse = {
       brawler: {
         id: 1,
         name: { ko: "샐리", en: "Shelly" },
@@ -26,7 +26,7 @@ describe("toPlayerBrawlerStatsItem", () => {
   });
 
   it("brawler 가 null 이면 brawler 도 null", () => {
-    const dto: PlayerBrawlerStatisticsItemResponse = {
+    const dto: PlayerBrawlerStatsItemResponse = {
       brawler: null,
       totalBattleCount: 10,
       victoryCount: 5,
@@ -41,7 +41,7 @@ describe("toPlayerBrawlerStatsItem", () => {
 
 describe("toPlayerSeasonStats", () => {
   it("전체 전투 수와 항목을 응답 순서대로 옮긴다(정렬하지 않는다)", () => {
-    const item = (id: number, winRate: number): PlayerBrawlerStatisticsItemResponse => ({
+    const item = (id: number, winRate: number): PlayerBrawlerStatsItemResponse => ({
       brawler: { id, name: { ko: `b${id}` }, rarity: "RARE", role: "TANK", portraitImageUrl: null, pinImageUrl: null },
       totalBattleCount: 10,
       victoryCount: 5,

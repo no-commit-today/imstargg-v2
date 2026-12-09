@@ -12,6 +12,7 @@ html, [data-shape="mobile"] {
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
   --fs-name: 20px; --lh-name: 28px;             /* title-2 */
+  --fs-section: 16px; --lh-section: 24px; --ls-section: normal; /* title-section */
   --row-h: var(--row-h-mobile);
   --avatar-row: var(--avatar-32);
   --portrait-ratio: calc(1000 / 617); /* 브롤러 초상 그림의 가로 ÷ 세로 */
@@ -32,6 +33,7 @@ html, [data-shape="mobile"] {
     --fs-card-title: 18px; --lh-card-title: 26px; /* title-3 */
     --fs-tab: 16px; --lh-tab: 24px;
     --fs-name: 28px; --lh-name: 36px;             /* title-1 */
+    --fs-section: 20px; --lh-section: 28px; --ls-section: -0.02em; /* title-2 */
     --row-h: var(--row-h-desktop);
     --avatar-row: var(--avatar-36);
     --tier: 28px; --fs-tier: 14px;
@@ -51,6 +53,7 @@ html, [data-shape="mobile"] {
   --fs-card-title: 18px; --lh-card-title: 26px;
   --fs-tab: 16px; --lh-tab: 24px;
   --fs-name: 28px; --lh-name: 36px;
+  --fs-section: 20px; --lh-section: 28px; --ls-section: -0.02em;
   --row-h: var(--row-h-desktop);
   --avatar-row: var(--avatar-36);
   --tier: 28px; --fs-tier: 14px;
@@ -142,6 +145,23 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
   text-shadow: 0 var(--game-y) 0 var(--game-stroke);
 }
 .isg-mode--band > span:first-of-type { --game-w: 2px; --game-y: 1px; }
+
+/* 반응형 글자: 1024 에서 단계가 바뀌는 제목. 값은 위 모양별 변수에서 온다 */
+/* 쪽 제목(플레이어 · 클럽 이름, 문서 쪽 제목): 1024 미만 title-2, 이상 title-1 */
+.isg-page-title { margin: 0; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+/* 절 제목(브롤러 '이기는 법', 소개 머리글): 1024 미만 title-section, 이상 title-2 */
+.isg-section-title { margin: 0; font-size: var(--fs-section); line-height: var(--lh-section); font-weight: 700; letter-spacing: var(--ls-section); }
+
+/* 작은 표시(전투 행의 유형, 클럽 유형): 놓인 면의 채움(--control-bg) 위 작은 굵은 글자 */
+.isg-tag {
+  display: inline-flex; align-items: center; flex: none;
+  height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6);
+  background: var(--control-bg); color: var(--ink-2);
+  font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600;
+}
+
+/* 하단 탭 칸 높이(위 선 1px · 아래 안전 영역은 따로). 하단 탭 위에 붙는 창 · 하단 여백이 이 값을 쓴다 */
+html { --tabbar-h: 56px; }
 
 .isg-sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

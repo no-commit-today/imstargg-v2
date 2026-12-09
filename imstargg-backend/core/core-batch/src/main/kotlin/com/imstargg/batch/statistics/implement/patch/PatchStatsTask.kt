@@ -206,9 +206,12 @@ class PatchStatsTask(
      *
      * 잡의 스텝 안에서는 스텝에 트랜잭션 매니저가 없어도 영속성 컨텍스트가 스텝 내내 살아 있다. 비우지 않으면 범위 맞추기가
      * SQL 로 고친 줄을 다시 읽어도 처음 읽은 인스턴스가 옛 범위 그대로 와서, 맞춘 뒤의 범위 확인이 실행을 실패시킨다
-     * (패치를 등록·삭제하거나 패치일을 고친 뒤의 첫 실행, 2026-11-29 확인). 스텝 밖에서 부르는 테스트로는 보이지 않아
+     * (패치를 등록·삭제하거나 패치일을 고친 뒤의 첫 실행). 스텝 밖에서 부르는 테스트로는 보이지 않아
      * 잡 테스트(`PatchStatsJobConfigTest`)가 고정한다. 이 태스크는 엔티티를 고쳐 저장하지 않으므로
      * (쓰기는 [PatchStatsWriter] 의 SQL) 비워서 잃는 변경이 없다.
+     *
+     * 재집계([PatchStatsRebuildTask])는 같은 뿌리를 다르게 푼다. 몇 시간 쌓은 뒤에 체크포인트를 다시 읽어, 스텝 내내 쥔 연결이
+     * 그 사이 끊기는 문제까지 있어서 읽기마다 새 읽기 전용 트랜잭션을 연다. 이 태스크는 비우기로 둔다.
      */
     private fun findCheckpoints(statsType: StatsType): List<StatsCheckpointEntity> {
         entityManager.clear()
@@ -218,8 +221,12 @@ class PatchStatsTask(
     /**
      * 읽은 전투 수를 준다. 읽지 않았으면 0. 읽은 전투는 모두 monitor 에 넣는다. patchDate 는 로그에만 쓴다.
      *
-     * 재집계([PatchStatsRebuildTask])가 같은 읽고 저장하는 흐름을 따로 둔다. 두 흐름이 같은 결과를 내는 것은
-     * `PatchStatsRebuildTaskTest` 의 첫 테스트가 고정하므로, 한쪽을 바꾸면 다른 쪽도 같이 바꾼다.
+     * 커밋 경계: [checkpointBattleCount] 건마다 [PatchStatsWriter.add] 한 번이 진짜 패치 번호의 통계 줄 더하기와 체크포인트 올리기를
+     * 한 트랜잭션으로 커밋한다. 도중에 실패하면 마지막으로 커밋한 체크포인트에서 다음 실행이 잇는다.
+     *
+     * 재집계([PatchStatsRebuildTask])는 닮은 루프를 따로 둔다. 쓰는 줄(임시 패치 번호)과 커밋·다시 실행의 경계가 달라 합치지 않는다.
+     * 같아야 하는 값은 [PatchStatsAggregation] 의 집계기 하나가 정하고, 두 흐름이 같은 통계를 내는 것은
+     * `PatchStatsRebuildTaskTest` 의 `같은 규칙으로 재집계하면 통계와 체크포인트 자리가 그대로다` 가 지킨다.
      */
     private fun <TBattle : StatsBattle> readNewBattles(
         aggregation: PatchStatsAggregation<TBattle>,

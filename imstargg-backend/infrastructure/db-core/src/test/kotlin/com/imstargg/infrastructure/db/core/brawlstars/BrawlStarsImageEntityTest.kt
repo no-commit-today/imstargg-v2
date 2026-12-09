@@ -1,6 +1,7 @@
 package com.imstargg.infrastructure.db.core.brawlstars
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 
 class BrawlStarsImageEntityTest {
@@ -81,5 +82,39 @@ class BrawlStarsImageEntityTest {
                 ext = "webp",
             ),
         ).isEqualTo("hypercharge/buffy/23000919.webp")
+    }
+
+    @Test
+    fun `모든 유형의 저장 키는 유형 이름과 상관없이 정해진 경로다`() {
+        // given
+        val expected =
+            mapOf(
+                BrawlStarsImageType.BRAWLER_PORTRAIT to "brawler/portrait/1.webp",
+                BrawlStarsImageType.BRAWLER_PIN to "brawler/pin/1.webp",
+                BrawlStarsImageType.STAR_POWER to "starpower/1.webp",
+                BrawlStarsImageType.GADGET to "gadget/1.webp",
+                BrawlStarsImageType.GEAR to "gear/1.webp",
+                BrawlStarsImageType.HYPER_CHARGE to "hypercharge/1.webp",
+                BrawlStarsImageType.BATTLE_EVENT_MODE_ICON to "event/mode/icon/1.webp",
+                BrawlStarsImageType.BATTLE_EVENT_MAP to "event/map/1.webp",
+                BrawlStarsImageType.BUFFY_GADGET to "brawler/buffy_gadget/1.webp",
+                BrawlStarsImageType.BUFFY_STAR_POWER to "brawler/buffy_starpower/1.webp",
+                BrawlStarsImageType.BUFFY_HYPER_CHARGE to "brawler/buffy_hypercharge/1.webp",
+                BrawlStarsImageType.GADGET_BUFFY_STATE to "gadget/buffy/1.webp",
+                BrawlStarsImageType.STAR_POWER_BUFFY_STATE to "starpower/buffy/1.webp",
+                BrawlStarsImageType.HYPER_CHARGE_BUFFY_STATE to "hypercharge/buffy/1.webp",
+                BrawlStarsImageType.PLAYER_ICON to "player/icon/1.webp",
+                BrawlStarsImageType.CLUB_BADGE to "club/badge/1.webp",
+            )
+
+        // when
+        val result =
+            (BrawlStarsImageType.entries - BrawlStarsImageType.BRAWLER_PRESTIGE_ICON)
+                .associateWith { BrawlStarsImageEntity.storedName(it, 1L, "webp") }
+
+        // then
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(expected)
+        assertThatThrownBy { BrawlStarsImageEntity.storedName(BrawlStarsImageType.BRAWLER_PRESTIGE_ICON, 1L, "webp") }
+            .isInstanceOf(IllegalStateException::class.java)
     }
 }

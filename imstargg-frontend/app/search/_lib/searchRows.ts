@@ -1,5 +1,6 @@
-import type { BrawlerRarity } from "@/domains/brawler/dto";
-import { ROLE_LABEL_KO, ROLE_META } from "@/domains/brawler/labels";
+import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+import type { SearchGroupKey } from "@/features/search/groupText";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Club } from "@/domains/club/model";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
@@ -13,7 +14,7 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { normalizeTag } from "@/lib/tag";
 
-/** `/search` 결과의 플레이어 · 클럽 첫 쪽(설계 5절). 더 보기도 이 수씩이다(무한 쿼리 `search(q, 20)`). */
+/** `/search` 결과의 플레이어 · 클럽 첫 쪽(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). 더 보기도 이 수씩이다(무한 쿼리 `search(q, 20)`). */
 export const SEARCH_PAGE_SIZE = 20;
 
 /** h1(보드: 검색어가 있으면 `'콜트' 검색 결과`, 없으면 '통합 검색'). 1024 미만은 isg-sr. */
@@ -73,26 +74,15 @@ export function clubSearchRow(c: Club): ClubSearchRowView {
   };
 }
 
-// BrawlerAvatar README 의 희귀도 대응(화면마다 둔다, 중복 > 추상화)
-const RARITY: Record<BrawlerRarity, Rarity> = {
-  STARTING_BRAWLER: "starting",
-  RARE: "rare",
-  SUPER_RARE: "super-rare",
-  EPIC: "epic",
-  MYTHIC: "mythic",
-  LEGENDARY: "legendary",
-  ULTRA_LEGENDARY: "ultra",
-};
-
 export interface BrawlerSearchRowView {
   key: string;
   name: string;
   href: string;
-  rarity: Rarity;
+  rarity: Rarity | null;
   portraitUrl: string | null;
   /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
-  roleIconUrl: string;
+  roleIconUrl: string | null;
   /** 1인 통계(트로피 1,000+ · 최신 패치)의 티어 · 승률. 통계 실패 · 표본 부족이면 null(그 칸만 빈다). */
   tier: StatsTier | null;
   winRate: string | null;
@@ -103,10 +93,10 @@ export function brawlerSearchRow({ brawler: b, tier, winRate }: BrawlerSearchRow
     key: String(b.id),
     name: b.name,
     href: routes.brawler(b.id),
-    rarity: RARITY[b.rarity],
+    rarity: brawlerRarityKey(b.rarity),
     portraitUrl: b.portraitImageUrl,
-    roleName: ROLE_LABEL_KO[b.role],
-    roleIconUrl: `/assets/${ROLE_META[b.role].icon}`,
+    roleName: roleLabel(b.role),
+    roleIconUrl: roleIconUrl(b.role),
     tier,
     winRate: tier !== null && winRate !== null ? formatPercent(winRate) : null,
   };
@@ -148,7 +138,6 @@ export function orderedPlayers(view: SearchView, players: Player[]): Player[] {
   return view.mode === "name" ? exactNameFirst(view.query)(players) : players;
 }
 
-export type SearchGroupKey = "brawlers" | "events" | "players" | "clubs";
 
 function shows(state: GroupState<unknown>, loadable = false): boolean {
   if (state.status === "hidden") return false;

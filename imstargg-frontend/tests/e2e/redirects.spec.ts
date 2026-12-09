@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 /**
- * 옛 주소 넷(설계 8절 · 13절)은 새 주소로 영구(308) 넘기고 쿼리를 그대로 넘긴다(next.config 의 permanent: true). 넘기기를 따라가지 않고(`maxRedirects: 0`)
+ * 옛 주소 넷(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절 · 13절)은 새 주소로 영구(308) 넘기고 쿼리를 그대로 넘긴다(next.config 의 permanent: true). 넘기기를 따라가지 않고(`maxRedirects: 0`)
  * 상태와 Location 을 본다. Location 은 상대 주소일 수 있어 사이트 주소에 맞춰 풀어 경로 · 쿼리를 따로 비교한다.
  */
 

@@ -35,7 +35,7 @@ const FRANK = brawler(16000020, "프랭크", "TANK");
 const EL_PRIMO = brawler(16000010, "엘 프리모", "TANK");
 
 describe("joinBrawlerRows", () => {
-  it("등급 있는 통계 행만 응답 순서대로 남기고, 브롤러는 목록의 값으로 잇는다", () => {
+  it("티어 있는 통계 행만 응답 순서대로 남기고, 브롤러는 목록의 값으로 잇는다", () => {
     const listColt = { ...COLT, name: "콜트(목록)" };
     const rows = joinBrawlerRows(
       [listColt, PAM, FRANK],
@@ -92,7 +92,7 @@ describe("sortBrawlerRows", () => {
 
   it("티어 내림차순은 티어 점수가 큰 것부터, 같은 점수는 응답 순서를 지킨다", () => {
     const shuffled = [ROWS[3], ROWS[1], ROWS[2], ROWS[0]];
-    expect(names(sortBrawlerRows(shuffled, { key: "tier", direction: "descending" }))).toEqual([
+    expect(names(sortBrawlerRows(shuffled, { key: "tier", order: "descending" }))).toEqual([
       "팸",
       "콜트",
       "프랭크",
@@ -101,7 +101,7 @@ describe("sortBrawlerRows", () => {
   });
 
   it("티어 오름차순", () => {
-    expect(names(sortBrawlerRows(ROWS, { key: "tier", direction: "ascending" }))).toEqual([
+    expect(names(sortBrawlerRows(ROWS, { key: "tier", order: "ascending" }))).toEqual([
       "엘 프리모",
       "프랭크",
       "콜트",
@@ -110,19 +110,19 @@ describe("sortBrawlerRows", () => {
   });
 
   it("승률 · 픽률 · 전투로 정렬한다", () => {
-    expect(names(sortBrawlerRows(ROWS, { key: "winRate", direction: "ascending" }))).toEqual([
+    expect(names(sortBrawlerRows(ROWS, { key: "winRate", order: "ascending" }))).toEqual([
       "엘 프리모",
       "프랭크",
       "팸",
       "콜트",
     ]);
-    expect(names(sortBrawlerRows(ROWS, { key: "pickRate", direction: "descending" }))).toEqual([
+    expect(names(sortBrawlerRows(ROWS, { key: "pickRate", order: "descending" }))).toEqual([
       "엘 프리모",
       "콜트",
       "팸",
       "프랭크",
     ]);
-    expect(names(sortBrawlerRows(ROWS, { key: "battleCount", direction: "descending" }))).toEqual([
+    expect(names(sortBrawlerRows(ROWS, { key: "battleCount", order: "descending" }))).toEqual([
       "콜트",
       "팸",
       "프랭크",
@@ -132,7 +132,7 @@ describe("sortBrawlerRows", () => {
 
   it("받은 배열을 바꾸지 않는다", () => {
     const copy = [...ROWS];
-    sortBrawlerRows(ROWS, { key: "winRate", direction: "ascending" });
+    sortBrawlerRows(ROWS, { key: "winRate", order: "ascending" });
     expect(ROWS).toEqual(copy);
   });
 });

@@ -5,7 +5,7 @@ import type { Club, ClubMember } from "@/domains/club/model";
 import { formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
-/** 유형 칩 글자(develop 그대로). 모르는 유형은 칩을 두지 않는다. */
+/** 유형 칩 글자. 모르는 유형은 칩을 두지 않는다. */
 const TYPE_LABEL: Record<ClubType, string | null> = {
   OPEN: "가입 가능",
   INVITE_ONLY: "가입 신청 필요",
@@ -13,7 +13,7 @@ const TYPE_LABEL: Record<ClubType, string | null> = {
   UNKNOWN: null,
 };
 
-/** 역할 글자(칩 없이 글자, 결정 기록 42장). 모르는 역할은 빈 값('–')이다. */
+/** 역할 글자(칩 없이 글자, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 42장). 모르는 역할은 빈 값('–')이다. */
 const ROLE_LABEL: Record<ClubMemberRole, string | null> = {
   PRESIDENT: "회장",
   VICE_PRESIDENT: "부회장",
@@ -29,7 +29,7 @@ export interface ClubHeadView {
   typeLabel: string | null;
   /** 비었으면 소개 줄(데스크탑) · 접는 카드(모바일)를 두지 않는다. */
   description: string | null;
-  /** 없거나 깨지면 BrawlerAvatar kind="club" 이 고정 클럽 그림으로 바꾼다. */
+  /** 없거나 깨지면 BrawlerAvatar type="club" 이 고정 클럽 그림으로 바꾼다. */
   badgeUrl: string | null;
 }
 
@@ -67,7 +67,7 @@ export function toClubKpis(club: Club): ClubKpiView {
 export type MemberSortKey = "role" | "trophies";
 
 /** 보드의 박힌 정렬: 트로피 높은 순(데스크탑 머리 '트로피 ▾'). 주소에 남기지 않는다. */
-export const DEFAULT_MEMBER_SORT: TableSort<MemberSortKey> = { key: "trophies", direction: "descending" };
+export const DEFAULT_MEMBER_SORT: TableSort<MemberSortKey> = { key: "trophies", order: "descending" };
 
 /** 보드: 첫 15명 뒤는 [더 보기] 뒤에 있다(noteClubDesktop 6). */
 export const MEMBERS_FIRST_PAGE = 15;
@@ -79,7 +79,7 @@ export const MEMBERS_FIRST_PAGE = 15;
 export function sortMemberRows(members: readonly ClubMember[], sort: TableSort<MemberSortKey>): ClubMember[] {
   const descending =
     sort.key === "role" ? sortMembers([...members]) : [...members].sort((a, b) => b.trophies - a.trophies);
-  return sort.direction === "descending" ? descending : descending.reverse();
+  return sort.order === "descending" ? descending : descending.reverse();
 }
 
 export interface MemberRowView {

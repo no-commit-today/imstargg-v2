@@ -1,41 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AdminLayout } from "../../admin-layout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiSpecDiffView } from "../_components/ApiSpecDiffView";
 import { getApiSpecDetail } from "@/lib/api/brawlstars/api-spec";
-import type { ApiSpecDetail } from "@/lib/types";
-import { toast } from "sonner";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
+import { formatKst } from "@/lib/format";
 
 export default function ApiSpecDetailPage() {
   const params = useParams();
   const id = Number(params?.id);
-  const [spec, setSpec] = useState<ApiSpecDetail | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const load = useCallback(async () => {
-    if (!Number.isFinite(id)) return;
-    setLoading(true);
-    try {
-      setSpec(await getApiSpecDetail(id));
-    } catch {
-      toast.error("스냅샷을 불러오지 못했습니다");
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 진입·id 변경 시 스냅샷을 불러온다
-    load();
-  }, [load]);
+  const { data: spec, failed, reload } = useLoad(
+    useCallback(() => getApiSpecDetail(id), [id]),
+  );
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">API 스펙 스냅샷 #{id}</h2>
         <Link href="/api-specs">
@@ -45,19 +29,20 @@ export default function ApiSpecDetailPage() {
         </Link>
       </div>
 
-      {loading && <p className="text-sm text-neutral-500">로딩 중...</p>}
+      {failed && <LoadFailed onRetry={reload} />}
+      {!spec && !failed && <p className="text-sm text-neutral-500">로딩 중...</p>}
 
       {spec && (
         <>
           <div className="mb-4 text-sm text-neutral-500">
-            <p>수집 시각: {new Date(spec.collectedAt).toLocaleString("ko-KR")}</p>
+            <p>수집 시각: {formatKst(spec.collectedAt)}</p>
             {spec.previousCollectedAt && (
               <p>
                 이전 스냅샷:{" "}
                 <Link href={`/api-specs/${spec.previousId}`} className="underline">
                   #{spec.previousId}
                 </Link>{" "}
-                ({new Date(spec.previousCollectedAt).toLocaleString("ko-KR")})
+                ({formatKst(spec.previousCollectedAt)})
               </p>
             )}
           </div>
@@ -84,6 +69,6 @@ export default function ApiSpecDetailPage() {
           </Tabs>
         </>
       )}
-    </AdminLayout>
+    </>
   );
 }

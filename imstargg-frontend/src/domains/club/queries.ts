@@ -2,7 +2,6 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { clubApi } from "@/domains/club/api";
 import { toClub, type Club } from "@/domains/club/model";
 import { queryKeys } from "@/domains/queryKeys";
-import { QUERY_STALE_TIME } from "@/lib/cache";
 import type { SliceResponse } from "@/lib/http/types";
 
 const SEARCH_PAGE_SIZE = 20;
@@ -13,7 +12,6 @@ export const clubQueries = {
     queryOptions({
       queryKey: queryKeys.club.detail(tag),
       queryFn: ({ signal }) => clubApi.get(tag, { signal }).then(toClub),
-      staleTime: QUERY_STALE_TIME.SHORT,
     }),
   /** 무한 쿼리(쪽 = offset). 한 키를 두 모양으로 쓰지 않으므로 limit 20 만 이 모양이다. */
   search: (q: string, limit: number = SEARCH_PAGE_SIZE) =>
@@ -26,7 +24,6 @@ export const clubQueries = {
           .then((r) => ({ ...r, content: r.content.map(toClub) })),
       getNextPageParam: (lastPage, _pages, lastPageParam) =>
         lastPage.hasNext ? lastPageParam + limit : undefined,
-      staleTime: QUERY_STALE_TIME.SHORT,
     }),
   /** 드롭다운 미리보기: 첫 5건 일반 쿼리(키 `search(q, 5)`). 무한 쿼리(`search(q, 20)`)와 키를 나눈다. */
   searchPreview: (q: string) => {
@@ -37,7 +34,6 @@ export const clubQueries = {
         clubApi
           .search(trimmed, 0, SEARCH_PREVIEW_SIZE, { signal })
           .then((r) => ({ ...r, content: r.content.map(toClub) })),
-      staleTime: QUERY_STALE_TIME.SHORT,
     });
   },
 };

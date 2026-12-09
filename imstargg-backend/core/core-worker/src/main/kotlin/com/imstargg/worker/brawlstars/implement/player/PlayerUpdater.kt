@@ -2,12 +2,12 @@ package com.imstargg.worker.brawlstars.implement.player
 
 import com.imstargg.client.brawlstars.response.PlayerResponse
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntityEvent
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEventEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerModeStatEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
@@ -30,9 +30,8 @@ class PlayerUpdater(
     private val battleTeamPlayerJpaRepository: BattleTeamPlayerJpaRepository,
 ) {
     /**
-     * 신규 플레이어 동시 INSERT race(유니크 충돌) 는 1회 재시도로 흡수한다. 재시도 어드바이스는
-     * 항상 트랜잭션 어드바이스 바깥에 적용되어 재시도마다 새 트랜잭션이 열리고,
-     * 재시도 시점에는 row 가 존재해 SELECT FOR UPDATE 가 정상 동작한다.
+     * 신규 플레이어 동시 INSERT race(유니크 충돌) 는 1회 재시도로 흡수한다. 재시도는 새 트랜잭션에서 돌고(`RetryConfig`),
+     * 그때는 row 가 존재해 SELECT FOR UPDATE 가 정상 동작한다.
      *
      * 새 전투가 있을 때의 통계 캐시 삭제는 여기서 하지 않는다. 갱신 실행이 이 트랜잭션의 커밋 뒤에 statistics 에 맡긴다.
      */
@@ -94,7 +93,7 @@ class PlayerUpdater(
                     battleAt = battle.battleAt,
                     event =
                         battle.event?.let {
-                            BattleEntityEvent(
+                            BattleEventEmbeddable(
                                 brawlStarsId = it.brawlStarsId,
                                 modeBrawlStarsName = it.modeBrawlStarsName,
                                 modeBrawlStarsId = it.modeBrawlStarsId,
@@ -124,7 +123,7 @@ class PlayerUpdater(
                             brawlStarsTag = tp.brawlStarsTag,
                             name = tp.name,
                             brawler =
-                                BattleTeamPlayerEntityBrawler(
+                                BattleTeamPlayerBrawlerEmbeddable(
                                     brawlStarsId = tp.brawler.brawlStarsId,
                                     name = tp.brawler.name,
                                     power = tp.brawler.power,
@@ -145,17 +144,17 @@ class PlayerUpdater(
             ?: Player.create(response)
 
     private fun BattleTeamPlayerStats.toEntity() =
-        BattleTeamPlayerEntityStats(
+        BattleTeamPlayerStatsEmbeddable(
             kills = kills,
             deaths = deaths,
             damageDealt = damageDealt,
             healing = healing,
             damageTaken = damageTaken,
-            modeStat = modeStat?.let { BattleTeamPlayerEntityModeStat(type = it.type, value = it.value) },
+            modeStat = modeStat?.let { BattleTeamPlayerModeStatEmbeddable(type = it.type, value = it.value) },
         )
 
     private fun BattleTeamPlayerBannedBrawler.toEntity() =
-        BattleTeamPlayerEntityBannedBrawler(
+        BattleTeamPlayerBannedBrawlerEmbeddable(
             brawlStarsId = brawlStarsId,
             name = name,
         )

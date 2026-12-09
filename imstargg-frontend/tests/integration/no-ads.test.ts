@@ -4,7 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * 광고는 데이터가 있는 화면에만 둔다(설계 7절). 홈 · 문서 · 404 · 오류와 모든 화면을 감싸는 루트 레이아웃은
+ * 광고는 데이터가 있는 화면에만 둔다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). 홈 · 문서 · 404 · 오류와 모든 화면을 감싸는 루트 레이아웃은
  * 광고 부품(`src/web/ads`)을 직접이든 거쳐서든 import 하지 않는다.
  * 슬롯 값이 모두 빈 글자라 렌더 결과로는 광고가 있는지 가릴 수 없어 import 그래프로 본다.
  */

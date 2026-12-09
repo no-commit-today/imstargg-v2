@@ -16,7 +16,6 @@ data class BrawlerDetailResponse(
     val gadgets: List<GadgetResponse>,
     val hyperCharges: List<HyperChargeResponse>,
     val linkedGearBrawlStarsIds: Set<Long>,
-    val allGears: List<GearResponse>,
 ) {
     companion object {
         fun of(detail: BrawlerDetail): BrawlerDetailResponse =
@@ -40,7 +39,6 @@ data class BrawlerDetailResponse(
                         HyperChargeResponse(brawlStarsId = it.brawlStarsId, names = it.names, imageUrl = it.imageUrl)
                     },
                 linkedGearBrawlStarsIds = detail.linkedGearBrawlStarsIds,
-                allGears = detail.allGears.map(GearResponse::of),
             )
     }
 }

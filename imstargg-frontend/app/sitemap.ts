@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     eventEntries = [];
   }
 
-  // 랭킹은 새 주소 셋(옛 /players · /clubs 는 넘기는 주소), 통합 검색은 noindex 라 싣지 않는다(설계 8절).
+  // 랭킹은 새 주소 셋(옛 /players · /clubs 는 넘기는 주소), 통합 검색은 noindex 라 싣지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절).
   return [
     { url: `${base}${routes.home()}`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: `${base}${routes.rankings()}`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },

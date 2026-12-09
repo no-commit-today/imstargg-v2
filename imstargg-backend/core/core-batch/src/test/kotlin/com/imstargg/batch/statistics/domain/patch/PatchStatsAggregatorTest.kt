@@ -2,10 +2,6 @@ package com.imstargg.batch.statistics.domain.patch
 
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
-import com.imstargg.batch.statistics.implement.patch.BrawlerBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerEnemyBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerPairBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.core.enums.CollectionEventModeType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

@@ -2,10 +2,10 @@ package com.imstargg.admin.brawlstars.controller
 
 import com.imstargg.admin.brawlstars.application.BattleEventService
 import com.imstargg.admin.brawlstars.application.ImageService
-import com.imstargg.admin.brawlstars.controller.request.BattleEventCreateRequest
+import com.imstargg.admin.brawlstars.controller.request.BattleEventRegisterRequest
 import com.imstargg.admin.brawlstars.controller.request.MessagesUpdateRequest
 import com.imstargg.admin.brawlstars.controller.response.BattleEventResponse
-import com.imstargg.admin.brawlstars.controller.support.toImageUpdate
+import com.imstargg.admin.brawlstars.controller.support.toImageUpload
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -38,12 +38,12 @@ class BattleEventController(
         )
 
     @PostMapping("/events")
-    fun create(
-        @RequestBody request: BattleEventCreateRequest,
+    fun register(
+        @RequestBody request: BattleEventRegisterRequest,
     ): ResponseEntity<Unit> {
-        battleEventService.createEvent(
+        battleEventService.registerEvent(
             brawlStarsId = request.brawlStarsId,
-            modeId = request.modeId,
+            modeBrawlStarsId = request.modeBrawlStarsId,
             mapName = request.mapName,
             mapNames = request.mapNames,
         )
@@ -51,14 +51,14 @@ class BattleEventController(
     }
 
     @PutMapping("/events/{brawlStarsId}/image")
-    fun updateImage(
+    fun uploadImage(
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        imageService.updateImage(
+        imageService.uploadImage(
             type = BrawlStarsImageType.BATTLE_EVENT_MAP,
             brawlStarsId = brawlStarsId,
-            update = file.toImageUpdate(),
+            upload = file.toImageUpload(),
         )
         return ResponseEntity.ok().build()
     }

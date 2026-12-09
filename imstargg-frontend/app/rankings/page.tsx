@@ -5,7 +5,7 @@ import { PlayerRankingScreen } from "./_components/PlayerRankingScreen";
 import { RankingFrame } from "./_components/RankingFrame";
 import { loadPlayerRankingPage } from "./_lib/loadRankings";
 
-/** canonical 은 국가 없는 주소(국가는 주소의 shallow 조건이라 쪽은 하나다, 설계 8절). */
+/** canonical 은 국가 없는 주소(국가는 주소의 shallow 조건이라 쪽은 하나다, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). */
 export const metadata: Metadata = buildMetadata({
   title: "플레이어 랭킹 | ImStarGG",
   description: "브롤스타즈 플레이어 트로피 랭킹을 국가별로 확인하세요.",

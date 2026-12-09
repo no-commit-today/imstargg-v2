@@ -5,11 +5,11 @@ import com.imstargg.batch.statistics.domain.StatsBotLobbyMonitor
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerEnemyBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerPairBattleResultPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchStatsTable
-import com.imstargg.batch.statistics.implement.patch.BrawlerBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerEnemyBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerPairBattleResultPatchStatsAggregator
-import com.imstargg.batch.statistics.implement.patch.BrawlerTrioBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.implement.patch.PatchStatsAggregation
 import com.imstargg.batch.statistics.implement.patch.StatsBattleReader
 import com.imstargg.core.enums.StatsType

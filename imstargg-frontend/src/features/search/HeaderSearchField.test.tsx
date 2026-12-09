@@ -6,7 +6,8 @@ import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import { renderWithPendingNavigation } from "../../../tests/setup/pendingNavigation";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
-import { HeaderSearchField, SearchPageSlot } from "./HeaderSearchField";
+import { HeaderSearchField } from "./HeaderSearchField";
+import { SearchPageSlot } from "./SearchPageSlot";
 
 // 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY]).
 const player = (name: string, tag: string, trophies = 1000) => ({
@@ -383,7 +384,7 @@ describe("HeaderSearchField — 헤더", () => {
     expect(router.push).toHaveBeenCalledWith("/brawlers/16000001");
     const stored = JSON.parse(localStorage.getItem(RECENTS_KEY)!);
     expect(stored).toEqual([
-      expect.objectContaining({ kind: "brawler", key: "16000001", name: "콜트", sub: "대미지 딜러" }),
+      expect.objectContaining({ type: "brawler", key: "16000001", name: "콜트", sub: "대미지 딜러" }),
     ]);
     await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
   });
@@ -393,8 +394,8 @@ describe("HeaderSearchField — 헤더", () => {
     localStorage.setItem(
       RECENTS_KEY,
       JSON.stringify([
-        { kind: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: null, sub: "#88J8Q9RPV", addedAt: 2 },
-        { kind: "event", key: "15000007", name: "뜨거운 감자", imageUrl: null, sub: "하이스트", addedAt: 1 },
+        { type: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: null, sub: "#88J8Q9RPV", addedAt: 2 },
+        { type: "event", key: "15000007", name: "뜨거운 감자", imageUrl: null, sub: "하이스트", addedAt: 1 },
       ]),
     );
     server.use(
@@ -486,7 +487,7 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
     mobile(false);
     localStorage.setItem(
       RECENTS_KEY,
-      JSON.stringify([{ kind: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: null, sub: "#88J8Q9RPV", addedAt: 1 }]),
+      JSON.stringify([{ type: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: null, sub: "#88J8Q9RPV", addedAt: 1 }]),
     );
     let revalidated = 0;
     server.use(

@@ -2,12 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * `/brawlers` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
- * - 첫 HTML: 등급 있는 브롤러 행 수(픽스처 result-all.json 의 tier 있는 107행)와 첫 행 승률 · 픽률.
+ * - 첫 HTML: 티어 있는 브롤러 행 수(픽스처 result-all.json 의 tier 있는 107행)와 첫 행 승률 · 픽률.
  * - 360 · 390 · 768 · 1023 · 1024 · 1440 에서 가로 넘침 0, 1024 미만에서 누르는 대상 높이 44px 이상.
  */
 
 const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
-const GRADED_ROWS = 107;
+const TIERED_ROWS = 107;
 
 async function open(page: Page, width: number) {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
@@ -45,9 +45,9 @@ async function hold(page: Page, match: (url: URL, headers: Record<string, string
   return { requested, release };
 }
 
-test("첫 HTML 에 등급 있는 브롤러 행과 첫 행 승률 · 픽률이 있다", async ({ request }) => {
+test("첫 HTML 에 티어 있는 브롤러 행과 첫 행 승률 · 픽률이 있다", async ({ request }) => {
   const html = await (await request.get("/brawlers")).text();
-  expect(html.match(/class="isg-table__link"/g)?.length).toBe(GRADED_ROWS);
+  expect(html.match(/class="isg-table__link"/g)?.length).toBe(TIERED_ROWS);
   // 첫 행: 선더 프로그(16000111) 승률 0.6763… · 픽률 0.0229…
   const first = html.slice(html.indexOf('class="isg-table__row"'), html.indexOf('class="isg-table__detail"'));
   expect(first).toContain('aria-label="선더 프로그"');
@@ -64,7 +64,7 @@ for (const width of WIDTHS) {
   });
 }
 
-// 결정 기록 F26: 필터 줄 끝 흐림은 실제로 넘칠 때만. 기본 값의 줄은 399px 이라 399 미만(360 · 390)은 넘치고 414 는 넘치지 않는다.
+// 결정 기록 `design-mockups/project/docs/DECISIONS.md` F26: 필터 줄 끝 흐림은 실제로 넘칠 때만. 기본 값의 줄은 399px 이라 399 미만(360 · 390)은 넘치고 414 는 넘치지 않는다.
 test("필터 줄 끝 흐림은 넘칠 때만 붙는다", async ({ page }) => {
   await open(page, 360);
   const bar = page.locator(".isg-filterbar");
@@ -108,7 +108,7 @@ for (const [width, menu] of [
       const buttons = Array.from(document.querySelectorAll("main button"));
       return buttons.length > 0 && buttons.every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps")));
     });
-    const tier = page.getByRole("button", { name: /^티어 구간/ });
+    const tier = page.getByRole("combobox", { name: /^티어 구간/ });
     await tier.click();
     await page.getByRole("option", { name: "트로피 2,000+" }).click();
     await expect(page).toHaveURL(/\/brawlers\?tier=TROPHY_2000_PLUS$/);
@@ -133,7 +133,7 @@ test("패치를 바꾸면 받는 동안 메타 줄은 앞 조건의 것이고, �
   const before = (await meta.textContent())!;
 
   const patch = await hold(page, (url) => url.pathname === "/v1/statistics/brawler/result" && url.searchParams.get("patchDate") === "2026-11-03");
-  await page.getByRole("button", { name: /^패치/ }).click();
+  await page.getByRole("combobox", { name: /^패치/ }).click();
   await page.getByRole("option", { name: "11월 3일 패치" }).click();
   await patch.requested;
   await expect(page).toHaveURL(/patch=2026-11-03/);

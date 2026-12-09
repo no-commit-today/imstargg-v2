@@ -3,7 +3,7 @@ package com.imstargg.api.brawlstars.implement
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.core.enums.Country
-import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingEntityPlayer
+import com.imstargg.infrastructure.db.core.brawlstars.ranking.RankingPlayerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.BrawlerRankingItemJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.BrawlerRankingJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.ranking.repository.ClubRankingItemJpaRepository
@@ -678,7 +678,7 @@ class RankingRepositoryTest(
     }
 
     private fun createPlayer(tag: String) =
-        RankingEntityPlayer(
+        RankingPlayerEmbeddable(
             brawlStarsTag = tag,
             name = "플레이어$tag",
             nameColor = "0xffffffff",

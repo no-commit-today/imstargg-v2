@@ -65,8 +65,8 @@ export function RankingResult({
     return (
       <div className="isg-card">
         <StateView
-          kind="season-stats-error"
-          title="랭킹을 불러오지 못했어요"
+          type="failed"
+          message="랭킹을 불러오지 못했어요"
           actions={
             <Button variant="secondary" busy={retrying} onClick={retry}>
               다시 시도
@@ -82,7 +82,7 @@ export function RankingResult({
     // 다시 시도가 0건으로 성공해도 포커스가 문서 처음으로 빠지지 않게 이 카드가 포커스 자리다(훅이 옮길 때만 tabindex 를 단다).
     return (
       <div ref={focusRef} className="isg-card">
-        <StateView kind="season-stats-empty" title="랭킹 기록이 없어요" />
+        <StateView type="empty" message="랭킹 기록이 없어요" />
       </div>
     );
   }

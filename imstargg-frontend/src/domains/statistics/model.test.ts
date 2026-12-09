@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  toBrawlerResultStatistics,
+  toBrawlerResultStats,
   toBrawlerRankStats,
   toPairResultStatsItem,
   toEnemyResultStatsItem,
@@ -21,9 +21,9 @@ const fakeBrawler = (id: number) => ({
   buffies: null,
 });
 
-describe("toBrawlerResultStatistics", () => {
+describe("toBrawlerResultStats", () => {
   it("DTO 를 도메인으로 매핑한다", () => {
-    const result = toBrawlerResultStatistics({
+    const result = toBrawlerResultStats({
       totalBattleCount: 1000,
       items: [
         {
@@ -45,7 +45,7 @@ describe("toBrawlerResultStatistics", () => {
   });
 
   it("brawler 가 null 이어도 처리한다", () => {
-    const result = toBrawlerResultStatistics({
+    const result = toBrawlerResultStats({
       totalBattleCount: 0,
       items: [
         {
@@ -62,8 +62,8 @@ describe("toBrawlerResultStatistics", () => {
     expect(result.items[0].brawler).toBeNull();
   });
 
-  it("tier 가 null 이면 등급 없음(null)으로 매핑한다", () => {
-    const result = toBrawlerResultStatistics({
+  it("tier 가 null 이면 티어 없음(null)으로 매핑한다", () => {
+    const result = toBrawlerResultStats({
       totalBattleCount: 0,
       items: [
         {
@@ -80,8 +80,8 @@ describe("toBrawlerResultStatistics", () => {
     expect(result.items[0].tier).toBeNull();
   });
 
-  it("알 수 없는 tier 는 등급 없음(null)으로 매핑한다", () => {
-    const result = toBrawlerResultStatistics({
+  it("알 수 없는 tier 는 티어 없음(null)으로 매핑한다", () => {
+    const result = toBrawlerResultStats({
       totalBattleCount: 0,
       items: [
         {

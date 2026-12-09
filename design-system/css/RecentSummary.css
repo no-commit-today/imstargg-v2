@@ -12,8 +12,8 @@
 .isg-donut { display: grid; place-items: center; width: 64px; height: 64px; }
 .isg-donut > svg { grid-area: 1 / 1; width: 100%; height: 100%; transform: rotate(-90deg); }
 .isg-donut circle { fill: none; stroke-width: 4; }
-.isg-donut__loss { stroke: color-mix(in srgb, var(--down) 45%, var(--surface)); }
-.isg-donut__win { stroke: var(--win-bg); }
+.isg-donut__defeat { stroke: color-mix(in srgb, var(--down) 45%, var(--surface)); }
+.isg-donut__victory { stroke: var(--win-bg); }
 .isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; font-variant-numeric: tabular-nums; } /* 1024 미만 14/20, 이상 15/22 */
 
 /* 많이 쓴 브롤러: 초상 24 · 이름 · 승률 · 승패 */

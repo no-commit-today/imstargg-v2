@@ -17,6 +17,7 @@ import {
   type RankingRowView,
 } from "../_lib/rankingRows";
 import { RankingResult } from "./RankingResult";
+import { serverSnapshot } from "@/web/serverSnapshot";
 import { useRetry } from "@/web/queryFailed";
 
 const NO_ROWS: RankingRowView[] = [];
@@ -28,7 +29,7 @@ const DEFAULTS = { country: DEFAULT_COUNTRY, brawler: "" };
  * 브롤러별 랭킹(`/rankings/brawlers`). 셀렉트는 국가 → 브롤러 차례(조사 4.1-2). 서버 값은 목록의 첫 브롤러 · 글로벌이고
  * 같은 키일 때만 첫 데이터다. 브롤러 상세의 '전체 랭킹' 링크가 `brawler` · `country` 를 붙여 이 주소로 온다.
  */
-export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageData) {
+export function BrawlerRankingScreen({ brawlers, rankings, renderedAt }: BrawlerRankingPageData) {
   const [params, setParams] = useShallowSearchParams(DEFAULTS);
   const country = parseCountry(params.country);
   const brawlerId = pickBrawlerId(brawlers, params.brawler);
@@ -38,7 +39,7 @@ export function BrawlerRankingScreen({ brawlers, rankings }: BrawlerRankingPageD
 
   const query = useQuery({
     ...rankingQueries.brawlers(brawlerId ?? 0, country),
-    initialData: country === DEFAULT_COUNTRY && brawlerId === firstId ? rankings : undefined,
+    ...serverSnapshot(country === DEFAULT_COUNTRY && brawlerId === firstId ? rankings : null, renderedAt),
     placeholderData: keepPreviousData,
     enabled: brawlerId !== null,
   });

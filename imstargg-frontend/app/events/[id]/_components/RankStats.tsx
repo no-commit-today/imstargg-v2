@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerRankStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, sameStatsFilter, statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { AdUnit } from "@/web/ads/AdUnit";
@@ -13,6 +13,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RANK_SORT, sortRankRows, toRankRows, type RankSortKey } from "../_lib/rankRows";
 import { RankStatsTable } from "./RankStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
+import { serverSnapshot } from "@/web/serverSnapshot";
 import { useRetry } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
@@ -29,24 +30,21 @@ export interface RankStatsProps {
 
 /**
  * 순위형 이벤트 통계(쇼다운 등). 평균 순위 · 전투만 있고 티어 · 전체 대비 · 짝이 없다.
- * 메타 줄에는 전투 수를 쓰지 않는다: 응답에 이벤트 전체 전투 수가 없다(브롤러별 수를 더해 만들지 않는다, 데이터 공백 문서 1절).
+ * 메타 줄에는 전투 수를 쓰지 않는다: 응답에 이벤트 전체 전투 수가 없다(브롤러별 수를 더해 만들지 않는다, 데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
  */
 export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const [sort, setSort] = useState<TableSort<RankSortKey>>(DEFAULT_RANK_SORT);
-  const rowRef = useRef<HTMLDivElement>(null);
+  const tierRef = useRef<HTMLButtonElement>(null);
 
   const patchDate = filter.patchDate;
-  const statsFilter: StatsFilter = { tier: filter.tierRange, patchDate: patchDate ?? "" };
-  const isDefault = patchDate !== null && isDefaultStatsFilter(statsFilter, patches);
+  const statsFilter = toStatsFilter(filter);
+  const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const query = useQuery({
-    ...statisticsQueries.brawlerRank(eventId, statsFilter),
+    ...statsQueries.brawlerRank(eventId, statsFilter),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
-    initialData: isDefault ? (rank ?? undefined) : undefined,
-    // ISR 쪽이 만든 뒤 오래 남았으면 서버 값도 오래됐다: 그 나이로 세어 마운트에 다시 받는다.
-    initialDataUpdatedAt: renderedAt,
+    ...serverSnapshot(isDefault ? rank : null, renderedAt),
     placeholderData: keepPreviousData,
-    enabled: patchDate !== null,
   });
   const retry = useRetry(query);
   const data = retry.data;
@@ -62,7 +60,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
 
   const reset = () => {
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
-    rowRef.current?.querySelector<HTMLElement>(".isg-select")?.focus();
+    tierRef.current?.focus();
   };
 
   if (patchDate === null) {
@@ -70,7 +68,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
       <>
         <StatsTitle />
         <StateCard>
-          <StateView kind="preparing" />
+          <StateView type="preparing" />
         </StateCard>
       </>
     );
@@ -82,7 +80,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
     body = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" busy={retry.retrying} onClick={retry.retry}>
               다시 시도
@@ -98,12 +96,12 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
     body =
       isDefault ? (
         <StateCard>
-          <StateView kind="insufficient" />
+          <StateView type="insufficient" />
         </StateCard>
       ) : (
         <StateCard>
           <StateView
-            kind="stats-empty"
+            type="stats-empty"
             actions={
               <Button variant="secondary" onClick={reset}>
                 초기화
@@ -113,7 +111,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
         </StateCard>
       );
   } else {
-    const lastBattleAt = patches.find((p) => p.patchDate === shownFilter.patchDate)?.lastBattleAt;
+    const lastBattleAt = patches.find((p) => p.patchDate === shownFilter?.patchDate)?.lastBattleAt;
     meta = lastBattleAt ? { battles: null, lastBattleAt } : null;
     body = (
       <>
@@ -125,7 +123,7 @@ export function RankStats({ eventId, patches, rank, renderedAt }: RankStatsProps
 
   return (
     <>
-      <StatsFilterRow rowRef={rowRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
+      <StatsFilterRow tierRef={tierRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
       <StatsTitle titleRef={retry.focusRef} />
       {body}
     </>

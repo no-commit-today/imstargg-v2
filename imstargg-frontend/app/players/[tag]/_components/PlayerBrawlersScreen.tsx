@@ -18,7 +18,7 @@ import {
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerSeasonType } from "@/domains/statistics/api";
-import { statisticsQueries } from "@/domains/statistics/queries";
+import { statsQueries } from "@/domains/statistics/queries";
 import { useShallowSearchParams } from "@/web/shallowSearch";
 import { useRowMove } from "@/web/useRowMove";
 import {
@@ -35,7 +35,7 @@ import type { PlayerBrawlersTabData } from "../_lib/loadPlayerBrawlersTab";
 import { OwnedBrawlersTable } from "./OwnedBrawlersTable";
 import { useRetry } from "@/web/queryFailed";
 
-/** 주소 키(설계 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
+/** 주소 키(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): 유형 `type`(trophy · ranked) · 시즌 `season`. 빈 시즌은 그 유형의 최신 시즌이라 주소에서 빠진다. */
 const URL_DEFAULTS = { type: "trophy", season: "" };
 const TYPE_OPTIONS = [
   { value: "trophy", label: "트로피전" },
@@ -66,7 +66,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   const isDefault = stats !== null && type === "trophy" && season === stats.season;
 
   const query = useQuery({
-    ...statisticsQueries.playerSeasonStats(tag, type, season),
+    ...statsQueries.playerSeasonStats(tag, type, season),
     // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건으로 바꾸는 동안은 앞 표를 두고 aria-busy.
     initialData: isDefault ? stats.value : undefined,
     placeholderData: keepPreviousData,
@@ -121,14 +121,14 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
   } else if (statState === "empty") {
     roleArea = (
       <StateCard>
-        <StateView kind="season-stats-empty" />
+        <StateView type="season-stats-empty" />
       </StateCard>
     );
   } else if (statState === "error") {
     roleArea = (
       <StateCard>
         <StateView
-          kind="season-stats-error"
+          type="season-stats-error"
           actions={
             <Button variant="secondary" busy={retrying} onClick={retry}>
               다시 시도
@@ -159,7 +159,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           value={type}
           options={TYPE_OPTIONS}
           onValueChange={(v) => setParams({ type: v, season: null })}
-          className="max-lg:flex max-lg:w-full max-lg:[&>.isg-seg__opt]:flex-1"
+          fill
         />
         <Filters className="lg:min-w-0 lg:flex-auto">
           <FilterBar>
@@ -173,14 +173,14 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           </FilterBar>
           <SearchField ref={nameRef} label="브롤러 이름 검색" placeholder="브롤러 이름" value={name} onValueChange={setName} />
           <FilterSort
-            direction={sort.direction}
-            onDirectionChange={(direction) => sortBy({ key: sort.key, direction })}
+            order={sort.order}
+            onOrderChange={(order) => sortBy({ key: sort.key, order })}
           >
             <Select
               label="정렬"
               value={sort.key}
               options={OWNED_SORT_OPTIONS}
-              onValueChange={(key) => sortBy({ key, direction: "descending" })}
+              onValueChange={(key) => sortBy({ key, order: "descending" })}
             />
           </FilterSort>
         </Filters>
@@ -191,7 +191,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
         <StateCard className={trimmed ? "[overflow-wrap:anywhere]" : undefined}>
           {trimmed ? (
             <StateView
-              kind="brawler-name-empty"
+              type="brawler-name-empty"
               query={trimmed}
               actions={
                 <Button variant="secondary" onClick={clearName}>
@@ -201,7 +201,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
             />
           ) : (
             <StateView
-              kind="stats-empty"
+              type="stats-empty"
               actions={
                 <Button variant="secondary" onClick={() => setRole("")}>
                   초기화

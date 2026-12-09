@@ -4,7 +4,9 @@ import type {
   BrawlerResponse,
   BrawlerItemsResponse,
   BrawlerWithItemsResponse,
+  BuffiesResponse,
   BuffyResponse,
+  BuffyType,
   GadgetResponse,
   GearRarity,
   GearResponse,
@@ -20,10 +22,15 @@ export interface BrawlerItem {
   rarity: GearRarity | null;
 }
 
+export interface Buffy {
+  type: BuffyType;
+  imageUrl: string | null;
+}
+
 export interface Buffies {
-  gadget: BuffyResponse;
-  starPower: BuffyResponse;
-  hyperCharge: BuffyResponse;
+  gadget: Buffy;
+  starPower: Buffy;
+  hyperCharge: Buffy;
 }
 
 export interface Brawler {
@@ -63,6 +70,14 @@ export function toBrawlerItem(dto: ItemDto): BrawlerItem {
   };
 }
 
+export function toBuffy(dto: BuffyResponse): Buffy {
+  return { type: dto.type, imageUrl: dto.imageUrl };
+}
+
+function toBuffies(dto: BuffiesResponse): Buffies {
+  return { gadget: toBuffy(dto.gadget), starPower: toBuffy(dto.starPower), hyperCharge: toBuffy(dto.hyperCharge) };
+}
+
 export function toBrawler(dto: BrawlerResponse): Brawler {
   return {
     id: dto.id,
@@ -80,7 +95,7 @@ export function toBrawlerItems(dto: BrawlerItemsResponse): BrawlerItems {
     gears: dto.gears.map((g) => ({ ...toBrawlerItem(g), rarity: g.rarity })),
     starPowers: dto.starPowers.map(toBrawlerItem),
     hyperCharge: dto.hyperCharge ? toBrawlerItem(dto.hyperCharge) : null,
-    buffies: dto.buffies,
+    buffies: dto.buffies ? toBuffies(dto.buffies) : null,
   };
 }
 

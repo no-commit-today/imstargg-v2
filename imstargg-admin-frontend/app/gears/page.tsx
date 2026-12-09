@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AdminLayout } from "../admin-layout";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,34 +26,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getGears, createGear, uploadGearImage } from "@/lib/api";
+import { getGears, registerGear, uploadGearImage, failureMessage } from "@/lib/api";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { PendingImageInput } from "@/components/pending-image-input";
-import type { Gear } from "@/lib/types";
+import { GEAR_RARITIES, type GearRarity } from "@/lib/types";
+import { useLoad } from "@/hooks/use-load";
+import { LoadFailed } from "@/components/load-failed";
 import Link from "next/link";
 import { toast } from "sonner";
 
-const GEAR_RARITIES = ["SUPER_RARE", "EPIC", "MYTHIC"];
-
 export default function GearListPage() {
-  const [gears, setGears] = useState<Gear[]>([]);
+  const { data: gears, failed, reload: loadGears } = useLoad(getGears);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ brawlStarsId: "", rarity: "", ko: "", en: "" });
+  const [form, setForm] = useState<{
+    brawlStarsId: string;
+    rarity: GearRarity | "";
+    ko: string;
+    en: string;
+  }>({ brawlStarsId: "", rarity: "", ko: "", en: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  const loadGears = () => getGears().then(setGears);
-
-  useEffect(() => {
-    loadGears();
-  }, []);
 
   const resetForm = () => {
     setForm({ brawlStarsId: "", rarity: "", ko: "", en: "" });
     setImageFile(null);
   };
 
-  const handleCreate = async () => {
+  const handleRegister = async () => {
     const id = Number(form.brawlStarsId);
     if (!id || !form.rarity) {
       toast.error("ID와 rarity를 입력해주세요.");
@@ -62,24 +60,26 @@ export default function GearListPage() {
     }
     setSubmitting(true);
     try {
-      await createGear({
+      await registerGear({
         brawlStarsId: id,
         rarity: form.rarity,
-        names: { KOREAN: form.ko, ENGLISH: form.en },
+        messages: { KOREAN: form.ko, ENGLISH: form.en },
       });
-    } catch {
-      toast.error("등록에 실패했습니다.");
+    } catch (e) {
+      toast.error(failureMessage(e, "등록에 실패했습니다."));
       setSubmitting(false);
       return;
     }
+    let imageFailed = false;
     if (imageFile) {
       try {
         await uploadGearImage(id, imageFile);
-      } catch {
-        toast.error("등록은 됐지만 이미지 업로드에 실패했습니다. 편집에서 다시 업로드하세요.");
+      } catch (e) {
+        imageFailed = true;
+        toast.error(failureMessage(e, "등록은 됐지만 이미지 업로드에 실패했습니다. 편집에서 다시 업로드하세요."));
       }
     }
-    toast.success("기어가 등록되었습니다.");
+    if (!imageFailed) toast.success("기어가 등록되었습니다.");
     setSubmitting(false);
     setOpen(false);
     resetForm();
@@ -87,7 +87,7 @@ export default function GearListPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-bold">기어 관리</h2>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -130,7 +130,7 @@ export default function GearListPage() {
                 <Label>이미지 (선택)</Label>
                 <PendingImageInput file={imageFile} onChange={setImageFile} />
               </div>
-              <Button onClick={handleCreate} className="w-full" disabled={submitting}>
+              <Button onClick={handleRegister} className="w-full" disabled={submitting}>
                 {submitting ? "등록 중..." : "등록"}
               </Button>
             </div>
@@ -138,34 +138,38 @@ export default function GearListPage() {
         </Dialog>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>BrawlStars ID</TableHead>
-            <TableHead>이름 (KO)</TableHead>
-            <TableHead>이름 (EN)</TableHead>
-            <TableHead>Rarity</TableHead>
-            <TableHead>이미지</TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {gears.map((g) => (
-            <TableRow key={g.brawlStarsId}>
-              <TableCell>{g.brawlStarsId}</TableCell>
-              <TableCell>{g.names.KOREAN || "-"}</TableCell>
-              <TableCell>{g.names.ENGLISH || "-"}</TableCell>
-              <TableCell>{g.rarity}</TableCell>
-              <TableCell><ImageThumbnail url={g.imageUrl} alt={g.names.KOREAN || String(g.brawlStarsId)} /></TableCell>
-              <TableCell>
-                <Link href={`/gears/${g.brawlStarsId}/edit`}>
-                  <Button variant="outline" size="sm">편집</Button>
-                </Link>
-              </TableCell>
+      {failed && <LoadFailed onRetry={loadGears} />}
+      {!gears && !failed && <p className="text-sm text-muted-foreground">로딩 중...</p>}
+      {gears && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>BrawlStars ID</TableHead>
+              <TableHead>이름 (KO)</TableHead>
+              <TableHead>이름 (EN)</TableHead>
+              <TableHead>Rarity</TableHead>
+              <TableHead>이미지</TableHead>
+              <TableHead></TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </AdminLayout>
+          </TableHeader>
+          <TableBody>
+            {gears.map((g) => (
+              <TableRow key={g.brawlStarsId}>
+                <TableCell>{g.brawlStarsId}</TableCell>
+                <TableCell>{g.names.KOREAN || "-"}</TableCell>
+                <TableCell>{g.names.ENGLISH || "-"}</TableCell>
+                <TableCell>{g.rarity}</TableCell>
+                <TableCell><ImageThumbnail url={g.imageUrl} alt={g.names.KOREAN || String(g.brawlStarsId)} /></TableCell>
+                <TableCell>
+                  <Link href={`/gears/${g.brawlStarsId}/edit`}>
+                    <Button variant="outline" size="sm">편집</Button>
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </>
   );
 }
