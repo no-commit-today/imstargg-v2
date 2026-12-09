@@ -114,6 +114,30 @@ async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, opti
 }
 
 const hero = () => screen.getByRole("region", { name: "콜트" });
+/** 머리 지표의 세 자리: 머리(1024 이상 티어 칸 · 지표 띠), 1024 미만 지표 띠, 그 띠 바로 뒤의 메타 줄. */
+function headParts(container: HTMLElement) {
+  const mobile = container.querySelector<HTMLElement>("dl.isg-keys.lg\\:hidden")!;
+  return { hero: hero(), mobile, meta: mobile.nextElementSibling as HTMLElement };
+}
+/**
+ * 높이를 정하는 줄 구성: 티어 칸의 줄(이름 · 배지 · 점수), 지표 칸마다의 줄(이름 · 값 · 보조 줄), 메타 줄의 태그 · 클래스(글자 크기 · 줄 높이).
+ * jsdom 은 배치를 하지 않아 높이 자체는 잴 수 없다: 같은 줄이 같은 클래스로 있는지를 본다.
+ */
+function headShape(container: HTMLElement) {
+  const { hero: h, mobile, meta } = headParts(container);
+  const tierRow = (c: Element) =>
+    c.classList.contains("isg-hero__tier-label") ? "이름" : c.classList.contains("isg-hero__score") ? "점수" : "배지";
+  const cells = (dl: Element) =>
+    Array.from(dl.querySelectorAll(".isg-keys__cell")).map((cell) =>
+      Array.from(cell.children).map((c) => (c.classList.contains("isg-keys__sub") ? "보조" : c.tagName.toLowerCase())),
+    );
+  return {
+    tier: Array.from(h.querySelector(".isg-hero__tier")?.children ?? []).map(tierRow),
+    desktop: cells(h.querySelector("dl.isg-keys")!),
+    mobile: cells(mobile),
+    meta: { tag: meta?.tagName, className: meta?.className, text: meta?.textContent ?? "" },
+  };
+}
 /** 카드 표의 행 이름(행 링크 이름, 3인은 이름 칸 글자). */
 const rowNames = (tableName: string) =>
   within(screen.getByRole("table", { name: tableName }))
@@ -263,6 +287,88 @@ describe("BrawlerScreen", () => {
     expect(screen.getByRole("button", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
   });
 
+  it("처음 진입(앞 값 없음)에 받는 동안의 머리 덩어리는 지금처럼 300ms 지연이다(isg-skeleton--now 없음)", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 100 }) });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+    const head = headParts(container);
+    expect(head.hero.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(head.mobile.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".isg-skeleton--now")).toHaveLength(0);
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+  });
+
+  it("값을 본 뒤 캐시 없는 조건으로 바꾸면 머리 · 1024 미만 띠 · 메타 줄이 곧바로 지연 없는 덩어리이고, 칸 구성은 값일 때와 같으며 앞 숫자는 없다", async () => {
+    const user = userEvent.setup();
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+    const withValues = headShape(container);
+    expect(withValues.meta.text).toMatch(/^2,851,681전투 · /);
+    expect(container.querySelectorAll(".isg-skeleton")).toHaveLength(0);
+
+    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+    const loading = headShape(container);
+    // 칸 구성(티어 칸 · 지표 · 보조 줄 · 메타 줄)이 같아 높이가 그대로다
+    expect({ ...loading, meta: { ...loading.meta, text: "" } }).toEqual({ ...withValues, meta: { ...withValues.meta, text: "" } });
+    // 모든 덩어리가 지연 없이 바로 보인다
+    const head = headParts(container);
+    for (const part of [head.hero, head.mobile, head.meta]) {
+      const blocks = Array.from(part.querySelectorAll(".isg-skeleton"));
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const b of blocks) expect(b).toHaveClass("isg-skeleton--now");
+    }
+    // 앞 조건(모든 이벤트) 숫자는 남기지 않는다
+    expect(loading.meta.text).toBe("");
+    expect(within(hero()).queryByText("46.2%")).toBeNull();
+    expect(within(head.mobile).queryByText("46.2%")).toBeNull();
+    expect(screen.queryByText(/2,851,681/)).toBeNull();
+
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+    expect(headShape(container).meta.text).toMatch(/^98,552전투 · /);
+    expect(container.querySelectorAll(".isg-skeleton")).toHaveLength(0);
+  });
+
+  it("데이터 부족을 보이던 머리를 다시 받을 때는 지연 그대로다(받는 중이 아닌 마지막 머리가 값일 때만 지연 없는 덩어리)", async () => {
+    const user = userEvent.setup();
+    const insufficient = {
+      ...resultEvent,
+      items: resultEvent.items.map((i) => (i.brawler.id === 16000001 ? { ...i, tier: null } : i)),
+    };
+    useApi({
+      "/v1/statistics/brawler/result": (sp) =>
+        sp.get("eventId") === "15000007" ? { body: insufficient } : { body: resultEvent, wait: 150 },
+    });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+    // 값 → 데이터 부족 → 다른 이벤트로 다시 받기
+    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    expect(await within(hero()).findByText("데이터가 부족해요")).toBeInTheDocument();
+    await pick(user, /^이벤트/, "핫존 · 침몰한 항구");
+    await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+    expect(headParts(container).hero.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".isg-skeleton--now")).toHaveLength(0);
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+  });
+
+  // 주소에 다른 조건을 붙여 바로 들어오면 서버 HTML(기본 조건 값)을 본 뒤 수화하며 그 조건으로 바꾼다: 값을 보이던 머리를 다시 받는 경우다.
+  it("주소에 다른 이벤트가 있는 채로 ISR HTML 을 수화하면 서버 HTML 에는 덩어리가 없고, 수화 뒤 받는 동안은 지연 없는 덩어리다", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
+    const at = Date.now();
+    const { container, serverHtml, errors } = await hydrateAt(() => <BrawlerScreen {...pageData({ renderedAt: at })} />, at, at);
+    expect(serverHtml).not.toContain("isg-skeleton");
+    expect(serverHtml).toContain("46.2%");
+    await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+    const head = headParts(container);
+    for (const part of [head.hero, head.mobile, head.meta]) {
+      const blocks = Array.from(part.querySelectorAll(".isg-skeleton"));
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const b of blocks) expect(b).toHaveClass("isg-skeleton--now");
+    }
+    expect(errors).toEqual([]);
+    await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
+  });
+
   it("티어를 바꾸면 표는 받는 동안 aria-busy 이고, 주소에 tier 가 남고 해시를 지킨다", async () => {
     window.history.replaceState(null, "", "/brawlers/16000001#build");
     const user = userEvent.setup();
@@ -294,13 +400,33 @@ describe("BrawlerScreen", () => {
     expect(api.count("/v1/statistics/brawler/item/ownership")).toBe(0);
   });
 
+  it("앞 조건이 0행인 카드는 다른 조건을 받는 동안 '데이터가 부족해요' 가 아니라 받는 중이고, 0행으로 확정되면 그때 빈 화면이다", async () => {
+    const user = userEvent.setup();
+    useApi({
+      "/v1/statistics/brawler/result": () => ({ body: resultAll }),
+      "/v1/statistics/brawler/enemy/result": () => ({ body: enemyColt }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: { content: [] }, wait: 150 }),
+    });
+    renderWithProviders(<BrawlerScreen {...pageData({ trio: [] })} />);
+    const trio = () => screen.getByRole("region", { name: "함께하면 좋은 3인 조합" });
+    const loading = () => trio().querySelector("[aria-busy='true']");
+    expect(within(trio()).getByText("데이터가 부족해요")).toBeInTheDocument();
+
+    await pick(user, /티어 구간/, "트로피 2,000+");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(within(trio()).queryByText("데이터가 부족해요")).toBeNull();
+    expect(await within(trio()).findByText("데이터가 부족해요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
+  });
+
   it("상성을 못 받으면(앞 값 없음) 카드에 실패 상태와 다시 시도", async () => {
     window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS");
     const user = userEvent.setup();
     let fail = true;
-    useApi({
+    const api = useApi({
       "/v1/statistics/brawler/result": () => ({ body: resultAll }),
-      "/v1/statistics/brawler/enemy/result": () => (fail ? { status: 500 } : { body: enemyColt }),
+      "/v1/statistics/brawler/enemy/result": () => (fail ? { status: 500 } : { body: enemyColt, wait: 100 }),
       "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
       "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
     });
@@ -308,8 +434,103 @@ describe("BrawlerScreen", () => {
     const hardCard = () => screen.getByRole("region", { name: "상대하기 어려운 브롤러" });
     expect(await within(hardCard()).findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     fail = false;
-    await user.click(within(hardCard()).getByRole("button", { name: "다시 시도" }));
+    const retry = within(hardCard()).getByRole("button", { name: "다시 시도" });
+    const before = api.count("/v1/statistics/brawler/enemy/result");
+    await user.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+    await user.click(retry);
     await waitFor(() => expect(rowNames("상대하기 어려운 브롤러")[0]).toBe("선더 프로그"));
+    expect(api.count("/v1/statistics/brawler/enemy/result")).toBe(before + 1);
+    // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 그 카드의 제목으로 간다
+    expect(within(hardCard()).getByRole("heading", { name: "상대하기 어려운 브롤러" })).toHaveFocus();
+  });
+
+  it("상대 두 카드는 한 쿼리라도 [다시 시도] 를 누른 카드(쉬운 상대)의 제목으로 포커스가 간다", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    let fail = true;
+    useApi({
+      "/v1/statistics/brawler/result": () => ({ body: resultAll }),
+      "/v1/statistics/brawler/enemy/result": () => (fail ? { status: 500 } : { body: enemyColt, wait: 100 }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
+    });
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    const easyCard = () => screen.getByRole("region", { name: "상대하기 쉬운 브롤러" });
+    expect(await within(easyCard()).findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    fail = false;
+    await user.click(within(easyCard()).getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(within(easyCard()).queryByRole("button", { name: "다시 시도" })).toBeNull());
+    expect(within(easyCard()).getByRole("heading", { name: "상대하기 쉬운 브롤러" })).toHaveFocus();
+  });
+
+  it.each([
+    ["머리 지표", "/v1/statistics/brawler/result", () => screen.getByRole("heading", { level: 1, name: "콜트" })],
+    ["빌드", "/v1/statistics/brawler/item/ownership", () => screen.getByRole("heading", { name: "빌드" })],
+    ["랭킹 카드", "/v1/ranking/brawlers/16000001", () => screen.getByText("콜트 랭킹 TOP 5").closest("summary")!],
+  ] as const)("%s 의 [다시 시도] 가 성공하면 포커스가 그 카드 · 절의 제목으로 간다", async (_name, path, target) => {
+    window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS&trophy=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    let fail = true;
+    const ok: Record<string, JsonBodyType> = {
+      "/v1/statistics/brawler/result": resultAll,
+      "/v1/statistics/brawler/enemy/result": enemyColt,
+      "/v1/statistics/brawler/pair/result": pairColt,
+      "/v1/statistics/brawler/trio/result": trioColt,
+      "/v1/statistics/brawler/item/ownership": ownershipColt,
+      "/v1/ranking/brawlers/16000001": rankingFixture,
+    };
+    useApi(
+      Object.fromEntries(
+        Object.entries(ok).map(([p, body]) => [p, () => (p === path && fail ? { status: 500 } : { body, wait: p === path ? 100 : 0 })]),
+      ),
+    );
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    // 랭킹은 국가를 바꾸면 앞 값 없이 받는다
+    if (path === "/v1/ranking/brawlers/16000001") await pick(user, /국가/, "한국");
+    const retry = (await screen.findAllByRole("button", { name: "다시 시도" }))[0];
+    fail = false;
+    await user.click(retry);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull());
+    expect(target()).toHaveFocus();
+    // 접는 카드의 summary 는 원래 포커스할 수 있어 tabindex 를 달지 않는다(탭 차례에서 빠지지 않게)
+    if (target().tagName === "SUMMARY") expect(target()).not.toHaveAttribute("tabindex");
+  });
+
+  it("머리 지표 · 빌드 · 랭킹 카드의 [다시 시도] 도 받는 동안 진행 중이고 단추가 그 자리에 남는다(다시 눌러도 요청이 겹치지 않는다)", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS&trophy=TROPHY_2000_PLUS");
+    const user = userEvent.setup();
+    let fail = true;
+    const reply = (body: JsonBodyType) => () => (fail ? { status: 500 } : { body, wait: 100 });
+    const api = useApi({
+      "/v1/statistics/brawler/result": reply(resultAll),
+      "/v1/statistics/brawler/enemy/result": () => ({ body: enemyColt }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: pairColt }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
+      "/v1/statistics/brawler/item/ownership": reply(ownershipColt),
+      "/v1/ranking/brawlers/16000001": reply(rankingFixture),
+    });
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    // 랭킹은 국가를 바꾸면 앞 값 없이 받는다
+    await pick(user, /국가/, "한국");
+    const retries = async () => {
+      await waitFor(() => expect(screen.getAllByRole("button", { name: "다시 시도" }).length).toBeGreaterThanOrEqual(3));
+      return screen.getAllByRole("button", { name: "다시 시도" });
+    };
+    const buttons = await retries();
+    const before = STAT_PATHS.map((path) => api.count(path));
+    fail = false;
+    // 같은 쿼리의 단추(머리가 둘 이상)는 하나를 누르면 함께 진행 중이 된다
+    for (const button of buttons) {
+      if (button.getAttribute("aria-busy") !== "true") await user.click(button);
+      await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    }
+    for (const button of buttons) await user.click(button);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull());
+    const after = STAT_PATHS.map((path) => api.count(path));
+    const delta = after.map((n, i) => n - before[i]);
+    // 머리(result) · 빌드(ownership) · 랭킹이 한 번씩, 나머지는 그대로
+    expect(delta).toEqual([1, 0, 0, 0, 1, 1]);
   });
 
   it("'전체 보기' 는 거른 줄 전부를 대화상자로 연다", async () => {
@@ -452,6 +673,21 @@ describe("BrawlerScreen", () => {
     expect(api.calls["/v1/ranking/brawlers/16000001"].map((sp) => sp.get("country"))).toEqual(["kr"]);
     expect(window.location.search).toBe("");
     expect(screen.getByRole("link", { name: "전체 랭킹" })).toHaveAttribute("href", "/rankings/brawlers?brawler=16000001&country=kr");
+  });
+
+  it("랭킹 TOP 5: 앞 국가가 0행이면 다른 국가를 받는 동안 '랭킹 기록이 없어요' 가 아니라 받는 중이고, 0행으로 확정되면 그때 빈 화면이다", async () => {
+    const user = userEvent.setup();
+    useApi({ "/v1/ranking/brawlers/16000001": () => ({ body: { content: [] }, wait: 150 }) });
+    const { container } = renderWithProviders(<BrawlerScreen {...pageData({ ranking: [] })} />);
+    const card = () => container.querySelector<HTMLElement>("#ranking")!;
+    const loading = () => card().querySelector("[aria-busy='true']");
+    expect(within(card()).getByText("랭킹 기록이 없어요")).toBeInTheDocument();
+
+    await pick(user, /국가/, "한국");
+    await waitFor(() => expect(loading()).not.toBeNull());
+    expect(within(card()).queryByText("랭킹 기록이 없어요")).toBeNull();
+    expect(await within(card()).findByText("랭킹 기록이 없어요")).toBeInTheDocument();
+    expect(loading()).toBeNull();
   });
 
   it("최근 검색에 이 브롤러가 있으면 받은 값으로 덮어쓰고, 없으면 더하지 않는다", async () => {

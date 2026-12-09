@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 /**
- * 옛 주소 넷(설계 8절 · 13절)은 새 주소로 임시(307) 넘기고 쿼리를 그대로 넘긴다. 넘기기를 따라가지 않고(`maxRedirects: 0`)
+ * 옛 주소 넷(설계 8절 · 13절)은 새 주소로 영구(308) 넘기고 쿼리를 그대로 넘긴다(next.config 의 permanent: true). 넘기기를 따라가지 않고(`maxRedirects: 0`)
  * 상태와 Location 을 본다. Location 은 상대 주소일 수 있어 사이트 주소에 맞춰 풀어 경로 · 쿼리를 따로 비교한다.
  */
 
@@ -19,9 +19,9 @@ const OLD = [
 const locationOf = (headers: Record<string, string>) => new URL(headers["location"] ?? "", BASE);
 
 for (const { from, to } of OLD) {
-  test(`${from} → 307 ${to}`, async ({ request }) => {
+  test(`${from} → 308 ${to}`, async ({ request }) => {
     const res = await request.get(from, { maxRedirects: 0 });
-    expect(res.status()).toBe(307);
+    expect(res.status()).toBe(308);
     const location = locationOf(res.headers());
     expect(location.pathname).toBe(to);
     expect(location.search).toBe("");
@@ -38,7 +38,7 @@ test("쿼리를 그대로 넘긴다: /players/search?q=x → /search?q=x, #태�
   ];
   for (const c of cases) {
     const res = await request.get(c.from, { maxRedirects: 0 });
-    expect(res.status(), c.from).toBe(307);
+    expect(res.status(), c.from).toBe(308);
     const location = locationOf(res.headers());
     expect(location.pathname, c.from).toBe(c.to);
     expect(location.searchParams.get(c.key), c.from).toBe(c.value);

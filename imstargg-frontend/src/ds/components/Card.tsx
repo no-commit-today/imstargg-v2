@@ -1,4 +1,4 @@
-import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useId, type ComponentPropsWithoutRef, type ReactNode, type Ref } from "react";
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 
@@ -42,14 +42,16 @@ export type FoldCardProps = Omit<ComponentPropsWithoutRef<"details">, "title" | 
   title: ReactNode;
   headingLevel?: HeadingLevel;
   defaultOpen?: boolean;
+  /** 머리(summary, 제목 줄). 화면이 카드 제목으로 포커스를 옮길 자리다(예: 다시 시도가 성공한 뒤). */
+  summaryRef?: Ref<HTMLElement>;
   children: ReactNode;
 };
 
 /** P3 접는 카드: details · summary 라 상태가 없다. */
-export function FoldCard({ title, headingLevel = 3, defaultOpen, children, className, ...rest }: FoldCardProps) {
+export function FoldCard({ title, headingLevel = 3, defaultOpen, summaryRef, children, className, ...rest }: FoldCardProps) {
   return (
     <details {...rest} open={defaultOpen} className={clsx("isg-card", "isg-card--fold", className)}>
-      <summary className="isg-card__head">
+      <summary ref={summaryRef} className="isg-card__head">
         <Title level={headingLevel}>{title}</Title>
         <ChevronDown className="isg-icon" aria-hidden="true" />
       </summary>

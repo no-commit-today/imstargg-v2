@@ -18,7 +18,7 @@ export const DESKTOP_COLS = "lg:grid-cols-[72px_minmax(150px,1.3fr)_128px_minmax
  * 전투 한 줄(보드 `l-battle`, ResultBadge README 의 행 면 `isg-result-row`). 마크업은 하나이고 1024 경계에서 CSS 로만 자리를 바꾼다:
  * 1024 미만은 두 줄(결과 · 모드 · 맵 · 유형 · 몇 분 전 / 내 브롤러 · 파워 · 트로피 · 쇼다운 인원) + 펼침,
  * 이상은 감싸개를 `contents` 로 풀어 칸마다 격자의 열이 된다. 두 모양의 글자가 다른 곳(모드 그림 칸 · 브롤러 이름 · 팀 핀)만
- * 한쪽에서 숨긴다. 펼친 내용은 처음 펼칠 때 그리고 접어도 남긴다.
+ * 한쪽에서 숨긴다. 펼친 내용은 처음 펼칠 때 그리고 접어도 남긴다. 열 때마다 위에서 4px 펼침 움직임(`isg-reveal`)이다.
  */
 export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
   const panelId = useId();
@@ -130,7 +130,12 @@ export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
       </div>
       {row.panel ? (
         <div id={panelId} className="mx-8 mb-8 lg:mx-16 lg:mb-12 lg:px-12 lg:pb-12" hidden={!open}>
-          {rendered ? <BattlePanelView panel={row.panel} /> : null}
+          {/* 펼침 움직임은 안쪽 상자에 단다: 패널이 hidden 에서 풀릴 때마다 다시 보여 열림마다 재생되고, 닫힘은 즉시다. */}
+          {rendered ? (
+            <div className="isg-reveal">
+              <BattlePanelView panel={row.panel} />
+            </div>
+          ) : null}
         </div>
       ) : null}
     </li>

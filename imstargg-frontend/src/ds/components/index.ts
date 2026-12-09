@@ -6,6 +6,7 @@ export { EventCard } from "./EventCard";
 export { GameImage } from "./GameImage";
 export { ItemSlots, ItemSlotsButton, type BuffySlot, type ItemSlot } from "./ItemSlots";
 export { KeyCell, KeyMetric, KeyMetricGroup, KeyTierCell } from "./KeyMetric";
+export { LinkPending, LinkPendingIcon } from "./LinkPending";
 export { MODE_KEYS, ModeLabel, modeAttr } from "./ModeLabel";
 export type { Rarity } from "./RarityLabel";
 export { ResultBadge, resultRowProps } from "./ResultBadge";

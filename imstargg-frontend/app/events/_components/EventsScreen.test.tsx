@@ -59,7 +59,7 @@ function renderScreen(data: EventsPageData) {
     </QueryClientProvider>
   );
   const view = render(<EventsScreen {...data} />, { wrapper });
-  return { ...view, router };
+  return { ...view, router, queryClient };
 }
 
 type SearchReply = { body?: BattleEvent[] | unknown[]; status?: number; wait?: number };
@@ -261,19 +261,55 @@ describe("EventsScreen", () => {
 
     it("검색이 실패하면 다시 시도", async () => {
       let fail = true;
+      let hits = 0;
       server.use(
-        http.get("*/v1/event/search", () =>
-          fail ? new HttpResponse(null, { status: 500 }) : HttpResponse.json({ content: [dto(HEIST)] }),
-        ),
+        http.get("*/v1/event/search", async () => {
+          hits += 1;
+          if (fail) return new HttpResponse(null, { status: 500 });
+          await delay(100);
+          return HttpResponse.json({ content: [dto(HEIST)] });
+        }),
       );
       const user = userEvent.setup();
       renderScreen(pageData(Date.now()));
       await user.type(screen.getByRole("searchbox", { name: "맵 이름 검색" }), "감자");
       expect(await screen.findByText("이벤트를 불러오지 못했어요")).toBeInTheDocument();
       fail = false;
+      const failedHits = hits;
+      const retry = screen.getByRole("button", { name: "다시 시도" });
+      await user.click(retry);
+      await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
+      await user.click(retry);
+      const results = screen.getByRole("region", { name: "검색 결과" });
+      await waitFor(() => expect(cardsIn(results)).toHaveLength(1));
+      expect(hits).toBe(failedHits + 1);
+      // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 절의 제목으로 간다
+      expect(within(results).getByRole("heading", { name: "검색 결과" })).toHaveFocus();
+    });
+
+    it("실패 → 성공 뒤의 다시 받기(창 포커스 · stale) 동안에는 결과가 남고 오류 카드가 번쩍이지 않는다", async () => {
+      let fail = true;
+      server.use(
+        http.get("*/v1/event/search", async () => {
+          if (fail) return new HttpResponse(null, { status: 500 });
+          await delay(150);
+          return HttpResponse.json({ content: [dto(HEIST)] });
+        }),
+      );
+      const user = userEvent.setup();
+      const { queryClient } = renderScreen(pageData(Date.now()));
+      await user.type(screen.getByRole("searchbox", { name: "맵 이름 검색" }), "감자");
+      expect(await screen.findByText("이벤트를 불러오지 못했어요")).toBeInTheDocument();
+      fail = false;
       await user.click(screen.getByRole("button", { name: "다시 시도" }));
       const results = screen.getByRole("region", { name: "검색 결과" });
       await waitFor(() => expect(cardsIn(results)).toHaveLength(1));
+
+      const refetching = queryClient.refetchQueries({ type: "active" });
+      await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+      expect(screen.queryByText("이벤트를 불러오지 못했어요")).toBeNull();
+      expect(cardsIn(screen.getByRole("region", { name: "검색 결과" }))).toHaveLength(1);
+      await refetching;
     });
   });
 });

@@ -24,15 +24,22 @@ export interface RefreshButtonProps {
   end?: boolean;
 }
 
-type View = "ready" | "running" | "delayed" | "failed" | "none";
+type View = "ready" | "running" | "done" | "delayed" | "failed" | "none";
 
 /** 기본 버튼 글자. 클럽에는 전적이 없어 '갱신'이다(결정 기록 42장, 와이어프레임 · develop 그대로). */
 const IDLE_LABEL: Record<RenewalKind, string> = { player: "전적 갱신", club: "갱신" };
 
-/** 플레이어 · 클럽 머리의 갱신 버튼과 상태 문구(README RefreshButton). 완료되면 서버 화면을 다시 그린다. */
+const DONE_TEXT = "갱신했어요";
+
+/**
+ * 플레이어 · 클럽 머리의 갱신 버튼과 상태 문구(README RefreshButton). 완료되면 서버 화면을 다시 그린다.
+ * 이 화면에서 누른 갱신이 완료되면 '완료'(`data-state="done"`)다: 버튼은 기본 그대로이고 문구가 '갱신했어요'다.
+ * 처음부터 완료로 들어온 화면 · 서버 렌더 때 진행 중이던 갱신의 완료는 '가능'(최근 업데이트)이다. 다시 누르거나 태그가 바뀌면 지운다.
+ * 화면 낭독기에는 늘 있는 화면 밖 상태 글자가 한 번 알린다(보이는 문구는 알림 자리가 아니라 두 번 읽히지 않는다).
+ */
 export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, end }: RefreshButtonProps) {
   const router = useRouter();
-  const { state, trigger, triggering, triggerFailed } = useRenewal(kind, tag, {
+  const { state, trigger, triggering, triggerFailed, requestCompleted } = useRenewal(kind, tag, {
     initial,
     onCompleted: () => router.refresh(),
   });
@@ -52,9 +59,11 @@ export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, 
           ? "delayed"
           : state.kind === "failed"
             ? "failed"
-            : lastAt
-              ? "ready"
-              : "none";
+            : requestCompleted
+              ? "done"
+              : lastAt
+                ? "ready"
+                : "none";
 
   const time = lastAt ? `최근 업데이트: ${formatRelativeTime(lastAt)}` : "최근 업데이트 없음";
   const retry = view === "delayed" || view === "failed";
@@ -72,15 +81,20 @@ export function RefreshButton({ kind, tag, initial, renewedAt: fallback = null, 
       <div className="isg-refresh__info">
         <p className="isg-refresh__meta" suppressHydrationWarning>
           {retry ? <CircleAlert className="isg-icon isg-icon--sm" aria-hidden="true" /> : null}
-          {view === "delayed"
-            ? "갱신이 지연되고 있어요"
-            : view === "failed"
-              ? lastAt
-                ? `갱신하지 못했어요 · ${time}`
-                : "갱신하지 못했어요"
-              : time}
+          {view === "done"
+            ? DONE_TEXT
+            : view === "delayed"
+              ? "갱신이 지연되고 있어요"
+              : view === "failed"
+                ? lastAt
+                  ? `갱신하지 못했어요 · ${time}`
+                  : "갱신하지 못했어요"
+                : time}
         </p>
       </div>
+      <span className="isg-sr" role="status">
+        {view === "done" ? DONE_TEXT : ""}
+      </span>
     </div>
   );
 }

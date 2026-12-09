@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { GameImage } from "./GameImage";
+import { LinkPending } from "./LinkPending";
 import { ModeLabel, modeAttr, type ModeKey } from "./ModeLabel";
 
 export type EventCardProps = {
@@ -22,6 +23,7 @@ export type EventCardProps = {
 /**
  * 지금 열린 이벤트 카드(README EventCard). 카드 전체가 링크이고 띠와 4:5 맵 틀만 있다.
  * 맵 그림이 없으면 틀 가운데에 모드 아이콘, 깨지면 그림을 빼고 자리만 남긴다.
+ * 다음 쪽을 기다리는 동안 맵 틀 뒤(카드 바로 아래 자식)에 대기 표지(`LinkPending`)를 두고, 배지는 CSS 가 그린다.
  */
 export function EventCard({
   href,
@@ -45,6 +47,7 @@ export function EventCard({
         )}
         {remaining ? <span className="isg-event__left">{remaining}</span> : null}
       </div>
+      <LinkPending />
     </Link>
   );
 }

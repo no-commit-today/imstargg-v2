@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
+import { renderWithPendingNavigation } from "../../../tests/setup/pendingNavigation";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
 import { HeaderSearchField, SearchPageSlot } from "./HeaderSearchField";
 
@@ -89,8 +90,16 @@ function api(r: { players?: Reply; clubs?: Reply; brawlers?: Reply; events?: Rep
 }
 
 const field = () => screen.getByRole("searchbox", { name: "통합 검색" });
+// setup 의 matchMedia 는 vi.fn 이라 vi.spyOn 이 그 구현을 바꾸고 restoreAllMocks 가 되돌리지 못해 뒤 시험으로 샌다:
+// 통째로 바꾸고 afterEach 에서 원래 함수로 되돌린다.
+const originalMatchMedia = window.matchMedia;
+const stubMatchMedia = (impl: (query: string) => MediaQueryList) => {
+  const media = vi.fn(impl);
+  window.matchMedia = media;
+  return media;
+};
 const mobile = (matches: boolean) =>
-  vi.spyOn(window, "matchMedia").mockImplementation(
+  stubMatchMedia(
     (query: string) =>
       ({
         matches,
@@ -106,6 +115,7 @@ const mobile = (matches: boolean) =>
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
+  window.matchMedia = originalMatchMedia;
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -150,15 +160,14 @@ describe("HeaderSearchField — 홈", () => {
   });
 
   it("안내 문구는 1024 미만 '#태그 또는 이름'(보드 HomeMobile), 이상은 데스크탑 문구이고 폭이 바뀌면 따라간다", () => {
-    const media = mobile(true);
+    mobile(true);
     const { unmount } = renderWithRouter(<HeaderSearchField variant="home" />);
     expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
     unmount();
 
-    media.mockRestore();
     let matches = false;
     const listeners: (() => void)[] = [];
-    vi.spyOn(window, "matchMedia").mockImplementation(
+    stubMatchMedia(
       (query: string) =>
         ({
           get matches() {
@@ -496,5 +505,125 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole("region")).toBeNull();
     expect(revalidated).toBe(0);
+  });
+});
+
+describe("HeaderSearchField — 이동 대기", () => {
+  it("제출은 전환 안에서 push 하고, 대기 동안 검색 칸이 aria-busy 이며(입력은 그대로) 끝나면 풀린다", async () => {
+    const user = userEvent.setup();
+    api();
+    const { router, finish } = renderWithPendingNavigation(<HeaderSearchField variant="header" />);
+    expect(field().closest("label")).not.toHaveAttribute("aria-busy");
+    await user.type(field(), "콜트");
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    expect(router.push).toHaveBeenCalledWith("/search?q=%EC%BD%9C%ED%8A%B8");
+    expect(field().closest("label")).toHaveAttribute("aria-busy", "true");
+    expect(field()).toBeEnabled();
+    await finish();
+    expect(field().closest("label")).not.toHaveAttribute("aria-busy");
+  });
+
+  it("드롭다운 줄을 누르면 드롭다운은 닫히고, 대기는 검색 칸이 이어받는다", async () => {
+    const user = userEvent.setup();
+    api({ brawlers: [COLT] });
+    const { router, finish } = renderWithPendingNavigation(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트");
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    const row = await within(region).findByRole("link", { name: /콜트/ });
+    await act(async () => {
+      await user.click(row);
+    });
+    expect(router.push).toHaveBeenCalledWith("/brawlers/16000001");
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(field().closest("label")).toHaveAttribute("aria-busy", "true");
+    await finish();
+    expect(field().closest("label")).not.toHaveAttribute("aria-busy");
+  });
+
+  it("홈 [검색] 버튼은 대기 동안에도 진행 중이 아니고(대기는 검색 칸 앞 아이콘 하나), 다시 눌러도 이동을 더 부르지 않는다", async () => {
+    const user = userEvent.setup();
+    mobile(false);
+    api();
+    const { router, finish } = renderWithPendingNavigation(<HeaderSearchField variant="home" />);
+    await user.type(field(), "콜트");
+    const button = screen.getByRole("button", { name: "검색" });
+    await act(async () => {
+      await user.click(button);
+    });
+    expect(field().closest("label")).toHaveAttribute("aria-busy", "true");
+    expect(button).not.toHaveAttribute("aria-busy");
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(button.querySelector("svg")).toBeNull();
+    await act(async () => {
+      await user.click(button);
+    });
+    expect(router.push).toHaveBeenCalledTimes(1);
+    await finish();
+    expect(field().closest("label")).not.toHaveAttribute("aria-busy");
+  });
+});
+
+describe("HeaderSearchField — 이동 중 다시 제출", () => {
+  it("같은 검색어는 무시하고, 바뀐 검색어면 새로 이동한다(최신 이동이 이긴다)", async () => {
+    const user = userEvent.setup();
+    api();
+    const { router, finish } = renderWithPendingNavigation(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜트");
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    expect(router.push).toHaveBeenCalledTimes(1);
+
+    await user.type(field(), "러버");
+    await act(async () => {
+      await user.keyboard("{Enter}");
+    });
+    expect(router.push).toHaveBeenCalledTimes(2);
+    expect(router.push).toHaveBeenLastCalledWith("/search?q=%EC%BD%9C%ED%8A%B8%EB%9F%AC%EB%B2%84");
+    await finish();
+  });
+});
+
+describe("HeaderSearchField — 미리보기 대기", () => {
+  it("결과를 기다리는 동안 틀이 aria-busy 이고 묶음마다 대기 줄을 그린다(앞 결과 · 빈 문구 없음), 오면 줄로 바뀐다", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/v1/player/search", async () => {
+        await delay(300);
+        return HttpResponse.json({ content: [player("콜트팬", "#2PQ9L8YV")], hasNext: false });
+      }),
+      http.get("*/v1/club/search", () => HttpResponse.json({ content: [], hasNext: false })),
+      http.get("*/v1/brawler/search", () => HttpResponse.json({ content: [] })),
+      http.get("*/v1/event/search", () => HttpResponse.json({ content: [] })),
+    );
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.type(field(), "콜");
+    const region = await screen.findByRole("region", { name: "콜 검색 결과" });
+    expect(region).toHaveClass("isg-searchdrop");
+    expect(region).toHaveAttribute("aria-busy", "true");
+    expect(region.querySelectorAll(".isg-searchdrop__wait").length).toBe(4);
+    expect(within(region).queryAllByRole("link")).toHaveLength(0);
+    expect(region.querySelector(".isg-searchdrop__empty")).toBeNull();
+    // 기다리는 동안 ↓ Enter 는 그리지 않은 줄을 고르지 않는다
+    await user.keyboard("{ArrowDown}");
+    expect(field()).not.toHaveAttribute("aria-activedescendant");
+
+    expect(await within(region).findByRole("link", { name: /콜트팬/ }, { timeout: 2000 })).toBeInTheDocument();
+    await waitFor(() => expect(region).not.toHaveAttribute("aria-busy"));
+    expect(region.querySelector(".isg-searchdrop__wait")).toBeNull();
+  });
+
+  it("입력 전 최근 검색은 기다림이 아니다(busy 없음)", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<HeaderSearchField variant="header" />);
+    await user.click(field());
+    const region = await screen.findByRole("region", { name: "통합 검색" });
+    expect(region).not.toHaveAttribute("aria-busy");
+    expect(region.querySelector(".isg-searchdrop__wait")).toBeNull();
   });
 });

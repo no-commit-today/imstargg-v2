@@ -3,9 +3,25 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 const ROW = "tr.isg-table__row[data-row-key]";
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 function rowsOf(body: HTMLTableSectionElement): HTMLElement[] {
   return Array.from(body.querySelectorAll<HTMLElement>(ROW));
+}
+
+/** 움직임 줄이기를 켠 기기인가. 부를 때마다 읽는다(설정은 언제든 바뀐다). */
+function reducedMotion(): boolean {
+  return window.matchMedia(REDUCED_MOTION).matches;
+}
+
+/**
+ * 본 행 바로 뒤의 보이는 상세 행 `tr.isg-table__detail`. 본 행과 같은 거리를 함께 움직인다.
+ * 접힌(hidden) 행과 1024 이상에서 CSS 가 숨긴 행은 뺀다: 숨은 행에는 transitionend 가 오지 않아 클래스가 남는다.
+ */
+function openDetailOf(row: HTMLElement): HTMLElement | null {
+  const next = row.nextElementSibling;
+  if (!(next instanceof HTMLElement) || !next.matches("tr.isg-table__detail")) return null;
+  return getComputedStyle(next).display === "none" ? null : next;
 }
 
 function settle(row: HTMLElement) {
@@ -16,32 +32,41 @@ function settle(row: HTMLElement) {
 /**
  * DataTable '맞춤과 움직임': 정렬이 바뀌면 행이 새 자리로 0.24초에 미끄러진다(FLIP).
  * 정렬을 바꾸기 직전에 돌려받은 `capture()` 로 행 자리를 재 두면, `trigger`(정렬)가 바뀐 그림 뒤에 옛 자리와의 차이를
- * `--move-y` 로 주고 `isg-move`, 다음 프레임에 `isg-move--go` 를 단다. 끝나면 둘을 뗀다. 움직임 줄이기는 DS CSS 가 끈다.
+ * `--move-y` 로 주고 `isg-move`, 다음 프레임에 `isg-move--go` 를 단다. 끝나면 둘을 뗀다.
  * 행은 `tr.isg-table__row[data-row-key]` 다. 자리는 표 안 offsetTop 으로 재 스크롤과 상관없다.
+ * 본 행 바로 뒤의 펼친 상세 행(`tr.isg-table__detail`)은 같은 `--move-y` 로 함께 움직인다.
+ * 움직임 줄이기를 켠 기기에서는 재지도 클래스를 달지도 않는다(바로 새 자리). `capture` 는 밖에서 부른다.
  */
 export function useRowMove(bodyRef: RefObject<HTMLTableSectionElement | null>, trigger: unknown): () => void {
   const before = useRef<Map<string, number> | null>(null);
 
   const capture = useCallback(() => {
     const body = bodyRef.current;
-    if (body) before.current = new Map(rowsOf(body).map((r) => [r.dataset.rowKey!, r.offsetTop]));
+    if (!body || reducedMotion()) {
+      before.current = null;
+      return;
+    }
+    before.current = new Map(rowsOf(body).map((r) => [r.dataset.rowKey!, r.offsetTop]));
   }, [bodyRef]);
 
   useLayoutEffect(() => {
     const body = bodyRef.current;
     const prev = before.current;
     before.current = null;
-    if (!body || !prev) return;
+    if (!body || !prev || reducedMotion()) return;
     const moved: HTMLElement[] = [];
     for (const row of rowsOf(body)) {
       const top = prev.get(row.dataset.rowKey!);
       if (top === undefined) continue;
       const dy = top - row.offsetTop;
       if (dy === 0) continue;
-      row.classList.remove("isg-move--go");
-      row.style.setProperty("--move-y", `${dy}px`);
-      row.classList.add("isg-move");
-      moved.push(row);
+      const detail = openDetailOf(row);
+      for (const el of detail ? [row, detail] : [row]) {
+        el.classList.remove("isg-move--go");
+        el.style.setProperty("--move-y", `${dy}px`);
+        el.classList.add("isg-move");
+        moved.push(el);
+      }
     }
     if (moved.length === 0) return;
     let second = 0;

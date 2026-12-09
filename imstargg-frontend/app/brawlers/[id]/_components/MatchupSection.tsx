@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { SegmentedControl, type ChoiceOption } from "@/ds/components";
 import type { Brawler } from "@/domains/brawler/model";
 import { statisticsQueries, type StatsFilter } from "@/domains/statistics/queries";
@@ -11,6 +11,7 @@ import { AD_SLOTS } from "@/web/ads/slots";
 import { withPartner, withSubject } from "../_lib/heroView";
 import { easyMatchups, hardMatchups, pairMatchups, trioMatchups, type MatchupRow } from "../_lib/matchupRows";
 import { MatchupCard } from "./MatchupCard";
+import { useRetry, type Retry } from "@/web/queryFailed";
 
 type EnemyPick = "hard" | "easy";
 type ComboPick = "pair" | "trio";
@@ -32,12 +33,17 @@ export type MatchupSectionProps = {
   initial: { enemy: EnemyResultStatsItem[] | null; pair: PairResultStatsItem[] | null; trio: TrioResultStatsItem[] | null };
 };
 
-/** 쿼리 하나의 카드 상태: 받는 중(앞 표 위) · 앞 값 없이 실패했을 때 다시 받기. 줄은 부르는 쪽이 데이터로 만든다. */
-function cardState(query: UseQueryResult<unknown>, rows: MatchupRow[] | undefined) {
+/**
+ * 쿼리 하나의 카드 상태: 받는 중(앞 표 위) · 앞 값 없이 실패했을 때 다시 받기 · 성공 뒤 포커스를 받을 카드 제목.
+ * 줄은 부르는 쪽이 데이터로 만든다.
+ */
+function cardState(busy: boolean, retry: Retry<unknown>, rows: MatchupRow[] | undefined) {
   return {
     rows,
-    busy: query.isPlaceholderData,
-    onRetry: rows === undefined && query.isError ? () => void query.refetch() : null,
+    busy,
+    onRetry: rows === undefined && retry.failed ? retry.retry : null,
+    retrying: retry.retrying,
+    titleRef: retry.focusRef,
   };
 }
 
@@ -68,14 +74,35 @@ export function MatchupSection({ brawler, filter, isDefault, initial }: MatchupS
     ...common,
   });
 
-  const hardRows = useMemo(() => enemy.data && hardMatchups(enemy.data), [enemy.data]);
-  const easyRows = useMemo(() => enemy.data && easyMatchups(enemy.data), [enemy.data]);
-  const pairRows = useMemo(() => pair.data && pairMatchups(pair.data), [pair.data]);
-  const trioRows = useMemo(() => trio.data && trioMatchups(trio.data), [trio.data]);
-  const hard = cardState(enemy, hardRows);
-  const easy = cardState(enemy, easyRows);
-  const pairs = cardState(pair, pairRows);
-  const trios = cardState(trio, trioRows);
+  const enemyRetry = useRetry(enemy);
+  const pairRetry = useRetry(pair);
+  const trioRetry = useRetry(trio);
+  const enemyData = enemyRetry.data;
+  const pairData = pairRetry.data;
+  const trioData = trioRetry.data;
+  const hardRows = useMemo(() => enemyData && hardMatchups(enemyData), [enemyData]);
+  const easyRows = useMemo(() => enemyData && easyMatchups(enemyData), [enemyData]);
+  const pairRows = useMemo(() => pairData && pairMatchups(pairData), [pairData]);
+  const trioRows = useMemo(() => trioData && trioMatchups(trioData), [trioData]);
+  // 상대 두 카드는 한 쿼리다: 성공 뒤 포커스는 [다시 시도] 를 누른 카드의 제목으로 간다(1024 미만은 다른 카드가 숨어 있다).
+  const [enemyRetried, setEnemyRetried] = useState<EnemyPick>("hard");
+  const enemyCard = (pick: EnemyPick, rows: MatchupRow[] | undefined) => {
+    const state = cardState(enemy.isPlaceholderData, enemyRetry, rows);
+    return {
+      ...state,
+      onRetry: state.onRetry
+        ? () => {
+            setEnemyRetried(pick);
+            enemyRetry.retry();
+          }
+        : null,
+      titleRef: enemyRetried === pick ? enemyRetry.focusRef : undefined,
+    };
+  };
+  const hard = enemyCard("hard", hardRows);
+  const easy = enemyCard("easy", easyRows);
+  const pairs = cardState(pair.isPlaceholderData, pairRetry, pairRows);
+  const trios = cardState(trio.isPlaceholderData, trioRetry, trioRows);
 
   const hasTable = [hardRows, easyRows, pairRows, trioRows].some((rows) => rows !== undefined && rows.length > 0);
 

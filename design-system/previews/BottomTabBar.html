@@ -1,4 +1,4 @@
-<!-- @dsCard group="화면 부품" height=140 -->
+<!-- @dsCard group="화면 부품" height=257 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -17,7 +17,11 @@
 <div class="pv">
   <section class="pv-mobile">
     <p class="pv-label">모바일 하단 탭 바 · 홈 선택</p>
-    <nav class="isg-tabbar pv-static" aria-label="주 메뉴" data-shape="mobile" data-only="mobile"><a class="isg-tabbar__item" href="#home" aria-current="page"><svg data-icon="house"></svg>홈</a><a class="isg-tabbar__item" href="#brawlers"><svg data-icon="skull"></svg>브롤러</a><a class="isg-tabbar__item" href="#events"><svg data-icon="map"></svg>이벤트</a><a class="isg-tabbar__item" href="#ranking"><svg data-icon="trophy"></svg>랭킹</a></nav>
+    <nav class="isg-tabbar pv-static" aria-label="주 메뉴" data-shape="mobile" data-only="mobile"><a class="isg-tabbar__item" href="#home" aria-current="page"><span class="isg-iconswap"><svg data-icon="house"></svg></span>홈</a><a class="isg-tabbar__item" href="#brawlers"><span class="isg-iconswap"><svg data-icon="skull"></svg></span>브롤러</a><a class="isg-tabbar__item" href="#events"><span class="isg-iconswap"><svg data-icon="map"></svg></span>이벤트</a><a class="isg-tabbar__item" href="#ranking"><span class="isg-iconswap"><svg data-icon="trophy"></svg></span>랭킹</a></nav>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">쪽 이동 대기 · 브롤러 칸(링크 안에 isg-pending, isg-iconswap 에 진행 아이콘이 겹친다)</p>
+    <nav class="isg-tabbar pv-static" aria-label="주 메뉴" data-shape="mobile" data-only="mobile"><a class="isg-tabbar__item" href="#home" aria-current="page"><span class="isg-iconswap"><svg data-icon="house"></svg></span>홈</a><a class="isg-tabbar__item" href="#brawlers"><span class="isg-iconswap"><svg data-icon="skull"></svg><svg data-icon="loader-circle" class="isg-icon--pending"></svg></span>브롤러<span class="isg-pending" aria-hidden="true"></span></a><a class="isg-tabbar__item" href="#events"><span class="isg-iconswap"><svg data-icon="map"></svg></span>이벤트</a><a class="isg-tabbar__item" href="#ranking"><span class="isg-iconswap"><svg data-icon="trophy"></svg></span>랭킹</a></nav>
   </section>
 </div>
 </body>
