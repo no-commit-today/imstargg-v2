@@ -241,6 +241,30 @@ describe("PlayerPage — 머리", () => {
     expect(screen.getByText("탭 내용")).toBeInTheDocument();
   });
 
+  it("전투 첫 쪽이 서버에서 실패했다가 [다시 시도] 로 받으면 머리 최근 지표도 그 데이터로 그린다('–' → 값)", async () => {
+    const user = userEvent.setup();
+    const OPP = { tag: "#OPP", name: "상대", rankedRank: null, brawler: { brawler: SHELLY, power: 10, trophies: 700, trophyChange: null } };
+    const duel = (result: "VICTORY" | "DEFEAT", change: number) => {
+      const b = battle(result, change);
+      return { ...b, teams: [b.teams[0], [OPP]] };
+    };
+    useApi({ found: true, initial: renewal({}), battlesStatus: 500 });
+    await renderPage(<BattlesTab tag={TAG} firstPage={null} />);
+    const kpi = (label: string) => screen.getByText(label).closest(".isg-kpi")!;
+    expect(kpi("최근 25전투 승률").querySelector(".isg-kpi__value")).toHaveTextContent("–");
+    expect(kpi("트로피 변동").querySelector(".isg-kpi__value")).toHaveTextContent("–");
+
+    server.use(
+      http.get(`${BASE}/battles`, () =>
+        HttpResponse.json({ content: [duel("VICTORY", 8), duel("DEFEAT", -5), duel("VICTORY", 9)], hasNext: false }),
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(kpi("최근 25전투 승률")).toHaveTextContent("67%"));
+    expect(kpi("최근 25전투 승률")).toHaveTextContent("2승 1패");
+    expect(kpi("트로피 변동").querySelector(".isg-kpi__value")).toHaveTextContent("+12");
+  });
+
   it("태그 복사: 토스트 없이 아이콘이 바뀌고 aria-live 로 알린다", async () => {
     const user = userEvent.setup();
     useApi({ found: true, initial: renewal({}) });

@@ -45,3 +45,6 @@
 @media (hover: hover) { .isg-search--onheader .isg-search__clear:hover { background: var(--header-bg); color: var(--header-ink); } }
 .isg-search--onheader .isg-search__clear:active { background: var(--header-bg); color: var(--header-ink); }
 .isg-search--onheader :focus-visible { outline-color: var(--focus-ring-inverse); }
+
+/* 다음 쪽을 기다리는 동안(검색 보내기 · 결과 고르기): 칸에 aria-busy 를 달고, 화면이 앞 아이콘 칸(isg-iconswap) 안의 search 아이콘 뒤에
+   진행 아이콘(isg-icon isg-icon--pending)을 더한다. --delay-busy 뒤에 search 아이콘과 바뀐다(00-base). 입력은 그대로 받는다(칸을 막지 않는다) */

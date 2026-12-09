@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrawlerAvatar } from "./BrawlerAvatar";
@@ -21,6 +21,17 @@ import { ItemSlots, ItemSlotsButton } from "./ItemSlots";
 
 const COLT = "https://cdn.test/brawlers/colt.png";
 const ROLE_ICON = "/assets/icon_class_damage.svg";
+
+/* Vitest 의 pages 라우터 Link 는 대기가 없다: 프레임워크 경계인 useLinkStatus 만 바꿔 쪽 이동 대기를 본다(LinkPending.test). */
+const linkStatus = vi.hoisted(() => ({ pending: false }));
+vi.mock("next/link", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/link")>()),
+  useLinkStatus: () => linkStatus,
+}));
+
+beforeEach(() => {
+  linkStatus.pending = false;
+});
 
 /** tr · td 부품은 표 안에서만 그린다(밖에 두면 React 가 DOM 중첩 경고를 낸다). */
 function inBody(rows: ReactNode) {
@@ -256,6 +267,28 @@ describe("TableRow · NameCell — 행 전체 링크", () => {
     expect(link).toHaveClass("isg-table__link");
     expect(link).toHaveAttribute("href", "/brawlers/16000001");
     expect(link.childNodes).toHaveLength(0);
+  });
+
+  it("쪽 이동 대기 중이면 행 링크 안에 빈 표지 span.isg-pending[aria-hidden] 하나, 링크 이름 · 누를 영역은 그대로", () => {
+    linkStatus.pending = true;
+    render(
+      inBody(
+        <TableRow>
+          <NameCell href="/brawlers/16000001" name="콜트" />
+          <td className="isg-num">142</td>
+        </TableRow>,
+      ),
+    );
+    const link = screen.getByRole("link", { name: "콜트" });
+    expect(link).toHaveClass("isg-table__link");
+    expect(link.children).toHaveLength(1);
+    const marker = link.firstElementChild!;
+    expect(marker.tagName.toLowerCase()).toBe("span");
+    expect(marker).toHaveClass("isg-pending");
+    expect(marker).toHaveAttribute("aria-hidden", "true");
+    expect(link.textContent).toBe("");
+    // 표지는 행 링크 안에만 있다(행의 다른 칸에는 없다)
+    expect(screen.getByRole("row").querySelectorAll(".isg-pending")).toHaveLength(1);
   });
 
   it("작은 줄이 없으면 isg-table__sub 를 그리지 않고, 이름 글자는 일치 표시(mark)로 바꿀 수 있다", () => {

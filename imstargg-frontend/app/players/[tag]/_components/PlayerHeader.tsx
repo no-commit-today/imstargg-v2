@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { toProfileView, toRankedKpi, toRecentKpis, type ProfileView, type RankedKpi } from "../_lib/headerView";
 import type { PlayerShell } from "../_lib/loadPlayerShell";
 import { PlayerTabs } from "./PlayerTabs";
+import { RecentBattleKpis } from "./RecentBattleKpis";
 
 type Found = Extract<PlayerShell, { type: "found" }>;
 
@@ -83,11 +84,11 @@ function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {
  * - 1024 미만: 이름 줄(얼굴 · 이름 · 태그 · 전적 갱신 줄 끝) → P1 2×2 → 명성 두 줄(레벨 · 명성 · 프레스티지 / 3v3 · 쇼다운 승 · 클럽) → 탭.
  * 두 모양의 글자가 달라(쇼다운 승 = 솔로 + 듀오, 클럽 자리) 명성 · 승리 줄은 두 벌을 두고 CSS 로 하나를 숨긴다. 전적 갱신은
  * 한 벌(`isg-refresh--end`)을 두고 1024 이상에서 기본 모양으로 되돌린다: 둘이면 갱신 상태를 두 번 조회한다.
+ * P1 의 최근 25전투 두 칸만 클라이언트 칸이다: 서버가 전투 첫 쪽을 받지 못했으면 배틀 탭의 [다시 시도] 가 받은 데이터로 되살아난다.
  */
 export function PlayerHeader({ shell }: { shell: Found }) {
   const v = toProfileView(shell.player);
   const ranked = toRankedKpi(shell.player.ranked);
-  const recent = toRecentKpis(shell.battles?.content ?? null);
   const { player } = shell;
 
   return (
@@ -149,8 +150,7 @@ export function PlayerHeader({ shell }: { shell: Found }) {
           sub={`최고 ${formatNumber(player.highestTrophies)}`}
         />
         <RankedMetric kpi={ranked} />
-        <KeyMetric label="최근 25전투 승률" value={recent.winRate} sub={recent.record ?? undefined} />
-        <KeyMetric label="트로피 변동" value={recent.trophyChange} sub="최근 25전투" />
+        <RecentBattleKpis tag={shell.tag} kpis={shell.battles ? toRecentKpis(shell.battles.content) : null} />
       </KeyMetricGroup>
       <div className="caption flex flex-col gap-4 text-ink-2 lg:hidden">
         <div className="flex min-w-0 flex-nowrap items-center gap-8 [&>*]:flex-none">

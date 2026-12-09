@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, StateView, type TableSort } from "@/ds/components";
 import type { BrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
@@ -15,6 +15,7 @@ import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey
 import { ResultStatsTable } from "./ResultStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
 import { serverSnapshot } from "@/web/serverSnapshot";
+import { useRetry } from "@/web/queryFailed";
 
 const FILTER_KEYS = { tier: true, patch: true } as const;
 const FILTER_DEFAULTS = {};
@@ -25,8 +26,6 @@ interface ShownPair {
   event: BrawlerResultStats;
   overall: BrawlerResultStats;
 }
-
-const sameFilter = (a: StatsFilter, b: StatsFilter | null) => a.tierRange === b?.tierRange && a.patchDate === b.patchDate;
 
 export interface ResultStatsProps {
   eventId: number;
@@ -61,6 +60,9 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     ...serverSnapshot(isDefault ? overall : null, renderedAt),
   });
 
+  const eventRetry = useRetry(eventQuery);
+  const overallRetry = useRetry(overallQuery);
+
   const [shown, setShown] = useState<ShownPair | null>(() =>
     statsFilter && isDefault && event && overall ? { filter: statsFilter, event, overall } : null,
   );
@@ -68,8 +70,8 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   if (statsFilter && eventQuery.data && overallQuery.data && (shown?.event !== eventQuery.data || shown?.overall !== overallQuery.data)) {
     setShown({ filter: statsFilter, event: eventQuery.data, overall: overallQuery.data });
   }
-  const busy = shown !== null && !sameFilter(shown.filter, statsFilter);
-  const failed = (eventQuery.isError && !eventQuery.data) || (overallQuery.isError && !overallQuery.data);
+  const busy = shown !== null && !sameStatsFilter(shown.filter, statsFilter);
+  const failed = eventRetry.failed || overallRetry.failed;
 
   const rows = useMemo(
     () => (shown ? sortResultRows(joinResultRows(shown.event.items, shown.overall.items), sort) : []),
@@ -81,10 +83,21 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     // 누른 버튼이 사라지면 포커스가 문서 처음으로 빠진다: 첫 셀렉트(티어 구간)로 옮긴다.
     tierRef.current?.focus();
   };
+  // 단추 하나가 두 쿼리를 맡는다: 실패한 쪽만 다시 받는다(useRetry 의 retry 는 실패한 쿼리만 받는다).
   const retry = () => {
-    if (eventQuery.isError) void eventQuery.refetch();
-    if (overallQuery.isError) void overallQuery.refetch();
+    eventRetry.retry();
+    overallRetry.retry();
   };
+  // 성공 뒤 포커스: 두 쿼리 모두 같은 제목을 쓴다. 오류 카드가 남아 있으면(다른 쪽이 아직 실패 · 다시 시도 중) 단추에 포커스가 있어 옮기지 않는다.
+  const { focusRef: eventFocusRef } = eventRetry;
+  const { focusRef: overallFocusRef } = overallRetry;
+  const titleRef = useCallback(
+    (el: HTMLElement | null) => {
+      eventFocusRef(el);
+      overallFocusRef(el);
+    },
+    [eventFocusRef, overallFocusRef],
+  );
 
   if (patchDate === null) {
     return (
@@ -105,14 +118,15 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
         <StateView
           type="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={retry}>
+            <Button variant="secondary" busy={eventRetry.retrying || overallRetry.retrying} onClick={retry}>
               다시 시도
             </Button>
           }
         />
       </StateCard>
     );
-  } else if (!shown) {
+  } else if (!shown || (busy && rows.length === 0)) {
+    // 앞 조건 결과가 0행이어도 받는 동안은 받는 중이다: 빈 화면은 새 결과가 0행으로 확정됐을 때만(RankStats 와 같은 규칙).
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     // 기본 조건이면 되돌릴 것이 없다: 초기화 대신 '데이터가 부족해요'(티어 있는 브롤러가 없다).
@@ -146,7 +160,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   return (
     <>
       <StatsFilterRow tierRef={tierRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
-      <StatsTitle />
+      <StatsTitle titleRef={titleRef} />
       {body}
     </>
   );

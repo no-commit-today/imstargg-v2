@@ -1,4 +1,4 @@
-<!-- @dsCard group="화면 부품" height=1800 -->
+<!-- @dsCard group="화면 부품" height=1934 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -13,6 +13,10 @@
   .pv-skels { display: grid; gap: var(--space-16); padding: var(--space-16); }
   .pv-skel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); }
   .pv-skel-lines { display: grid; gap: var(--space-6); }
+  .pv-heads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+  .pv-head { display: grid; align-content: center; gap: var(--space-6); min-height: 56px; }
+  .pv-head-tier { width: var(--tier); height: var(--tier); border-radius: var(--radius-6); }
+  .pv-head-key { width: 72%; height: var(--lh-key); }
 </style>
 </head>
 <body>
@@ -95,6 +99,10 @@
   <section>
     <p class="pv-label">불러오는 중</p>
     <div class="isg-card" aria-busy="true"><div class="pv-skels"><div class="pv-skel"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="pv-skel-lines"><span class="isg-skeleton" style="width: 60%"></span><span class="isg-skeleton" style="width: 36%"></span></span><span class="isg-skeleton" style="width: 48px"></span></div><div class="pv-skel"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="pv-skel-lines"><span class="isg-skeleton" style="width: 60%"></span><span class="isg-skeleton" style="width: 36%"></span></span><span class="isg-skeleton" style="width: 48px"></span></div><div class="pv-skel"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="pv-skel-lines"><span class="isg-skeleton" style="width: 60%"></span><span class="isg-skeleton" style="width: 36%"></span></span><span class="isg-skeleton" style="width: 48px"></span></div></div></div>
+  </section>
+  <section>
+    <p class="pv-label">머리 지표를 다시 받는 중 · 지연 없는 덩어리(isg-skeleton--now)</p>
+    <div class="isg-card" aria-busy="true"><div class="pv-skels"><div class="pv-heads"><span class="pv-head"><span class="isg-skeleton isg-skeleton--now pv-head-tier"></span></span><span class="pv-head"><span class="isg-skeleton isg-skeleton--now pv-head-key"></span><span class="isg-skeleton isg-skeleton--now" style="width: 60%"></span></span><span class="pv-head"><span class="isg-skeleton isg-skeleton--now pv-head-key"></span><span class="isg-skeleton isg-skeleton--now" style="width: 60%"></span></span></div></div></div>
   </section>
   <section>
     <p class="pv-label">필터를 바꾸는 중</p>

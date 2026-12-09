@@ -1,6 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Tab, Tabs } from "./Tabs";
+
+/* Vitest 의 pages 라우터 Link 는 대기가 없다: 프레임워크 경계인 useLinkStatus 만 바꿔 쪽 이동 대기를 본다(LinkPending.test). */
+const linkStatus = vi.hoisted(() => ({ pending: false }));
+vi.mock("next/link", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/link")>()),
+  useLinkStatus: () => linkStatus,
+}));
+
+beforeEach(() => {
+  linkStatus.pending = false;
+});
 
 describe("Tabs — 페이지 탭", () => {
   it("nav.isg-tabs[aria-label] 안에 주소가 있는 a.isg-tabs__tab, 지금 탭만 aria-current=page", () => {
@@ -63,5 +74,30 @@ describe("Tabs — 페이지 탭", () => {
     expect(matchups).toHaveClass("isg-tabs__tab");
     expect(screen.getByRole("link", { name: "개요" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "개요" })).toHaveAttribute("href", "#overview");
+  });
+
+  it("쪽 이동 대기 중이면 주소 탭 링크 안에 빈 표지 span.isg-pending[aria-hidden], 이름 · 개수는 그대로", () => {
+    linkStatus.pending = true;
+    render(
+      <Tabs label="플레이어 보기">
+        <Tab href="/b" label="브롤러" count="107/108" />
+      </Tabs>,
+    );
+    const brawlers = screen.getByRole("link", { name: "브롤러 107/108" });
+    const marker = brawlers.querySelector(":scope > .isg-pending");
+    expect(marker?.tagName.toLowerCase()).toBe("span");
+    expect(marker).toHaveAttribute("aria-hidden", "true");
+    expect(brawlers.querySelector(".isg-tabs__name")?.textContent).toBe("브롤러");
+    expect(brawlers.querySelector(".isg-tabs__count")?.textContent).toBe("107/108");
+  });
+
+  it("쪽 안 목차(앵커)는 쪽을 옮기지 않아 대기 표지가 없다", () => {
+    linkStatus.pending = true;
+    render(
+      <Tabs label="목차">
+        <Tab href="#overview" label="개요" />
+      </Tabs>,
+    );
+    expect(screen.getByRole("link", { name: "개요" }).querySelector(".isg-pending")).toBeNull();
   });
 });

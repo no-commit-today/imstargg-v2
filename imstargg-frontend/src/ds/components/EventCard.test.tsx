@@ -1,6 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { EventCard } from "./EventCard";
+
+/* Vitest 의 pages 라우터 Link 는 대기가 없다: 프레임워크 경계인 useLinkStatus 만 바꿔 쪽 이동 대기를 본다(LinkPending.test). */
+const linkStatus = vi.hoisted(() => ({ pending: false }));
+vi.mock("next/link", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/link")>()),
+  useLinkStatus: () => linkStatus,
+}));
+
+beforeEach(() => {
+  linkStatus.pending = false;
+});
 
 const MODE_ICON = "https://cdn.test/mode/brawl-ball.png";
 const MAP = "https://cdn.test/maps/backyard-bowl.png";
@@ -54,6 +65,29 @@ describe("EventCard", () => {
     expect(chip?.tagName.toLowerCase()).toBe("span");
     expect(chip?.textContent).toBe("45분 남음");
     expect(link.children).toHaveLength(2);
+  });
+
+  it("쪽 이동 대기 중이면 맵 틀 뒤(카드 바로 아래 자식)에 빈 표지 span.isg-pending[aria-hidden]", () => {
+    linkStatus.pending = true;
+    render(
+      <EventCard
+        href="/events/15000001"
+        mode="brawl-ball"
+        modeName="브롤볼"
+        modeIconUrl={MODE_ICON}
+        mapName="뒷마당 월드컵"
+        mapImageUrl={MAP}
+        remaining="45분 남음"
+      />,
+    );
+    const link = screen.getByRole("link", { name: /브롤볼.*뒷마당 월드컵/ });
+    const [band, map, marker] = Array.from(link.children);
+    expect(band).toHaveClass("isg-mode--band");
+    expect(map).toHaveClass("isg-event__map");
+    expect(marker.tagName.toLowerCase()).toBe("span");
+    expect(marker).toHaveClass("isg-pending");
+    expect(marker).toHaveAttribute("aria-hidden", "true");
+    expect(link.querySelectorAll(".isg-pending")).toHaveLength(1);
   });
 
   it("남은 시간이 없으면 칩을 넣지 않는다", () => {

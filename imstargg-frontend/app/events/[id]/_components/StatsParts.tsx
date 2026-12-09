@@ -10,10 +10,13 @@ import type { StatsFilterChange, StatsFilterState } from "@/features/stats-filte
 /** 표 제목의 id(표는 `aria-labelledby` 로 이 제목을 이름으로 쓴다). 한 쪽에 하나다. */
 export const STATS_TITLE_ID = "stats-title";
 
-/** '이벤트 통계' 제목: 1024 미만 title-section, 이상 title-3(보드). */
-export function StatsTitle() {
+/**
+ * '이벤트 통계' 제목: 1024 미만 title-section, 이상 title-3(보드).
+ * `titleRef` 는 다시 시도가 성공해 단추가 사라진 뒤 포커스를 받는 자리다.
+ */
+export function StatsTitle({ titleRef }: { titleRef?: (el: HTMLElement | null) => void } = {}) {
   return (
-    <h2 id={STATS_TITLE_ID} className="m-0 font-bold text-(length:--fs-card-title) leading-(--lh-card-title)">
+    <h2 id={STATS_TITLE_ID} ref={titleRef} className="m-0 font-bold text-(length:--fs-card-title) leading-(--lh-card-title)">
       이벤트 통계
     </h2>
   );
