@@ -1,5 +1,5 @@
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
-import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
+import type { EventModeKey } from "@/domains/event/modeKey";
 import { routes } from "@/lib/routes";
 import { formatRemaining } from "@/lib/time";
 
@@ -33,7 +33,7 @@ export function toEventCard(event: BattleEvent, remaining: string | null = null)
   return {
     id: event.id,
     href: routes.event(event.id),
-    mode: eventModeKey(event.mode?.id),
+    mode: event.mode?.colorKey ?? null,
     modeName: event.mode?.name ?? NO_MODE,
     modeIconUrl: event.mode?.iconImageUrl ?? null,
     mapName: event.mapName,

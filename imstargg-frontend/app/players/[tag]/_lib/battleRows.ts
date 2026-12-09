@@ -2,7 +2,7 @@ import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BattleType } from "@/domains/battle/dto";
 import type { Battle, BattlePlayer, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
-import { eventModeKey, type EventModeKey } from "@/domains/event/modeKey";
+import type { EventModeKey } from "@/domains/event/modeKey";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
 import type { Rarity } from "@/ds/components";
 import { formatNumber } from "@/lib/format";
@@ -163,7 +163,7 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
     result: ranked ? { type: "rank", rank: battle.rank! } : result ? { type: result } : null,
     mode: {
       name: battle.event?.modeName ?? modeLabel(battle.mode),
-      key: eventModeKey(battle.event?.modeId),
+      key: battle.event?.modeColorKey ?? null,
       iconUrl: battle.event?.modeIconUrl ?? null,
     },
     mapName: battle.event?.mapName ?? null,

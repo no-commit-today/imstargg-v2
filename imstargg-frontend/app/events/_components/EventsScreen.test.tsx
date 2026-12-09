@@ -9,13 +9,15 @@ import { server } from "../../../tests/setup/msw";
 import { RouterProvider, fakeRouter } from "../../../tests/setup/nextRouter";
 import type { EventsPageData } from "../_lib/loadEventsPage";
 import { EventsScreen } from "./EventsScreen";
+import type { EventModeKey } from "@/domains/event/modeKey";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
+const COLOR: Partial<Record<number, EventModeKey>> = { 0: "gem-grab", 2: "heist", 5: "brawl-ball", 17: "hot-zone" };
 const ev = (id: number, map: string, modeId: number, modeName: string): BattleEvent => ({
   id,
-  mode: { id: modeId, name: modeName, iconImageUrl: `https://cdn.test/mode/${modeId}.webp`, resultType: "RESULT" },
+  mode: { id: modeId, name: modeName, iconImageUrl: `https://cdn.test/mode/${modeId}.webp`, resultType: "RESULT", colorKey: COLOR[modeId] ?? null },
   mapName: map,
   mapImageUrl: `https://cdn.test/map/${id}.webp`,
 });

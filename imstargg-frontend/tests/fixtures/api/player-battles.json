@@ -11,7 +11,8 @@
       "ko": "브롤볼"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
     },
     "mapName": {
      "en": "In Demand",
@@ -171,7 +172,8 @@
       "ko": "젬그랩"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
     },
     "mapName": {
      "en": "Hard Rock Mine",
@@ -331,7 +333,8 @@
       "ko": "핫존"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
     },
     "mapName": {
      "en": "Sunken harbor",
@@ -491,7 +494,8 @@
       "ko": "녹아웃"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "knockout"
     },
     "mapName": {
      "en": "Out in the Open",
@@ -794,7 +798,8 @@
       "ko": "솔로 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -1054,7 +1059,8 @@
       "ko": "브롤 아레나"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/48.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": null
     },
     "mapName": {
      "en": "Knockout Grounds",
@@ -1214,7 +1220,8 @@
       "ko": "바스켓 브롤"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/22.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": null
     },
     "mapName": {
      "en": "Turnover",
@@ -1374,7 +1381,8 @@
       "ko": "하이스트"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "heist"
     },
     "mapName": {
      "en": "Hot Potato",
@@ -1534,7 +1542,8 @@
       "ko": "핫존"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
     },
     "mapName": {
      "en": "Parallel Plays",
@@ -1837,7 +1846,8 @@
       "ko": "듀오 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/9.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -2087,7 +2097,8 @@
       "ko": "바운티"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "bounty"
     },
     "mapName": {
      "en": "Dry Season",
@@ -2247,7 +2258,8 @@
       "ko": "젬그랩"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
     },
     "mapName": {
      "en": "Hard Rock Mine",
@@ -2407,7 +2419,8 @@
       "ko": "브롤볼"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
     },
     "mapName": {
      "en": "Pinball Dreams",
@@ -2567,7 +2580,8 @@
       "ko": "핫존"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
     },
     "mapName": {
      "en": "Open Business",
@@ -2870,7 +2884,8 @@
       "ko": "솔로 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -3130,7 +3145,8 @@
       "ko": "젬그랩"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
     },
     "mapName": {
      "en": "Undermine",
@@ -3290,7 +3306,8 @@
       "ko": "녹아웃"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "knockout"
     },
     "mapName": {
      "en": "Out in the Open",
@@ -3450,7 +3467,8 @@
       "ko": "젬그랩"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
     },
     "mapName": {
      "en": "Gem Fort",
@@ -3610,7 +3628,8 @@
       "ko": "바운티"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "bounty"
     },
     "mapName": {
      "en": "Layer Cake",
@@ -3913,7 +3932,8 @@
       "ko": "듀오 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/9.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",
@@ -4163,7 +4183,8 @@
       "ko": "녹아웃"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "knockout"
     },
     "mapName": {
      "en": "New Horizons",
@@ -4323,7 +4344,8 @@
       "ko": "하이스트"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "heist"
     },
     "mapName": {
      "en": "Bridge Too Far",
@@ -4483,7 +4505,8 @@
       "ko": "브롤볼"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
     },
     "mapName": {
      "en": "Center Stage",
@@ -4643,7 +4666,8 @@
       "ko": "바운티"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
-     "resultType": "RESULT"
+     "resultType": "RESULT",
+     "colorKey": "bounty"
     },
     "mapName": {
      "en": "Hideout",
@@ -4946,7 +4970,8 @@
       "ko": "솔로 쇼다운"
      },
      "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
-     "resultType": "RANK"
+     "resultType": "RANK",
+     "colorKey": "showdown"
     },
     "mapName": {
      "en": "Flying Fantasies",

@@ -29,7 +29,7 @@ const OPP3 = p("#EEE", "초코칩", [16000030, "엠즈"], { trophies: null });
 function battle(o: Partial<Battle>): Battle {
   return {
     battleTime: "2026-12-07T23:00:00.000Z",
-    event: { id: 15000007, modeId: 0, modeName: "젬그랩", modeIconUrl: "mode/0", mapName: "암석 광산" },
+    event: { id: 15000007, modeId: 0, modeColorKey: "gem-grab", modeName: "젬그랩", modeIconUrl: "mode/0", mapName: "암석 광산" },
     mode: "GEM_GRAB",
     type: "RANKED",
     result: "defeat",
@@ -147,7 +147,7 @@ describe("toBattleRow — 결과형", () => {
 describe("toBattleRow — 순위형(쇼다운)", () => {
   const solo = battle({
     mode: "SOLO_SHOWDOWN",
-    event: { id: 15000959, modeId: 6, modeName: "솔로 쇼다운", modeIconUrl: "mode/6", mapName: "플라잉 판타지" },
+    event: { id: 15000959, modeId: 6, modeColorKey: "showdown", modeName: "솔로 쇼다운", modeIconUrl: "mode/6", mapName: "플라잉 판타지" },
     result: null,
     rank: 2,
     trophyChange: 7,

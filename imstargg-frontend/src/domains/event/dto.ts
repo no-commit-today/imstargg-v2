@@ -8,6 +8,8 @@ export interface BattleEventModeResponse {
   iconImageUrl: string | null;
   /** 통계 수집 유형. 통계를 모으지 않는 모드는 본래 결과형이어도 null. */
   resultType: BattleEventModeResultType | null;
+  /** 모드 색 키(디자인 시스템 `data-mode`). 색을 정하지 않은 모드는 null. */
+  colorKey: string | null;
 }
 
 export interface BattleEventResponse {
