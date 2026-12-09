@@ -2,6 +2,7 @@ package com.imstargg.worker.brawlstars.implement.collection
 
 import com.imstargg.CoreWorkerContextTest
 import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
@@ -768,6 +769,73 @@ class CollectionBattleAggregateApplierTest(
     }
 
     @Nested
+    inner class `apply 최저 트로피` {
+        @Test
+        fun `트로피전은 한 명이라도 1000 미만이면 저장하지 않는다`() {
+            // given
+            val battle =
+                createResultBattle("trophy-999-battle-key", recentBattleAt(), "#A1", teams = createTeam3v3(lastPlayerTrophies = 999))
+
+            // when
+            sut.apply(listOf(battle))
+
+            // then
+            assertThat(collectionResultBattleRepository.count()).isZero()
+        }
+
+        @Test
+        fun `트로피전은 가장 낮은 플레이어가 1000 이면 저장한다`() {
+            // given
+            val battle =
+                createResultBattle("trophy-1000-battle-key", recentBattleAt(), "#A1", teams = createTeam3v3(lastPlayerTrophies = 1000))
+
+            // when
+            sut.apply(listOf(battle))
+
+            // then
+            assertThat(collectionResultBattleRepository.count()).isEqualTo(1)
+        }
+
+        @Test
+        fun `경쟁전은 한 명이라도 신화 1 미만이면 저장하지 않는다`() {
+            // given
+            val battle =
+                createResultBattle(
+                    battleKey = "ranked-diamond-battle-key",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#A1",
+                    teams = createTeam3v3(lastPlayerTrophies = RankedRank.DIAMOND_3.value),
+                    type = "soloRanked",
+                )
+
+            // when
+            sut.apply(listOf(battle))
+
+            // then
+            assertThat(collectionResultBattleRepository.count()).isZero()
+        }
+
+        @Test
+        fun `경쟁전은 가장 낮은 플레이어가 신화 1 이면 저장한다`() {
+            // given
+            val battle =
+                createResultBattle(
+                    battleKey = "ranked-mythic-battle-key",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#A1",
+                    teams = createTeam3v3(lastPlayerTrophies = RankedRank.MYTHIC_1.value),
+                    type = "soloRanked",
+                )
+
+            // when
+            sut.apply(listOf(battle))
+
+            // then
+            assertThat(collectionResultBattleRepository.count()).isEqualTo(1)
+        }
+    }
+
+    @Nested
     inner class `apply 중복 브롤러` {
         @Test
         fun `양 팀에 같은 브롤러가 있는 전투는 저장하지 않는다`() {
@@ -919,6 +987,7 @@ class CollectionBattleAggregateApplierTest(
         brawlersExpanded: Boolean = false,
         trophyChange: Int? = 8,
         duration: Int? = 117,
+        type: String = "ranked",
     ) = Battle(
         battleKey = battleKey,
         battleAt = battleAt,
@@ -930,7 +999,7 @@ class CollectionBattleAggregateApplierTest(
                 map = "Flaring Phoenix",
             ),
         mode = mode,
-        type = "ranked",
+        type = type,
         result = result,
         duration = duration,
         starPlayerBrawlStarsTag = null,
@@ -1002,7 +1071,8 @@ class CollectionBattleAggregateApplierTest(
             )
         }
 
-    private fun createTeam3v3(): List<List<BattleTeamPlayer>> =
+    // lastPlayerTrophies 는 마지막 플레이어(#B6)의 트로피다. 나머지 다섯은 1500 이다
+    private fun createTeam3v3(lastPlayerTrophies: Int = 1500): List<List<BattleTeamPlayer>> =
         listOf(
             (1..3).map { idx ->
                 BattleTeamPlayer(
@@ -1027,7 +1097,7 @@ class CollectionBattleAggregateApplierTest(
                             brawlStarsId = 10000000L + idx,
                             name = "brawler$idx",
                             power = 11,
-                            trophies = 1500,
+                            trophies = if (idx == 6) lastPlayerTrophies else 1500,
                             trophyChange = null,
                         ),
                 )

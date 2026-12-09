@@ -202,6 +202,31 @@ class StatsTierRangeTest {
         }
     }
 
+    @Nested
+    inner class `가장 낮은 구간은 수집 하한에서 시작한다` {
+        @Test
+        fun `트로피 구간은 MIN_TROPHY 부터다`() {
+            // when
+            val below = StatsTierRange.resolveAll(BattleType.RANKED, CollectionEventModeType.MIN_TROPHY - 1)
+            val floor = StatsTierRange.resolveAll(BattleType.RANKED, CollectionEventModeType.MIN_TROPHY)
+
+            // then
+            assertThat(below).isEmpty()
+            assertThat(floor).containsExactly(StatsTierRange.TROPHY_1000_PLUS)
+        }
+
+        @Test
+        fun `경쟁전 구간은 MIN_RANKED_RANK 부터다`() {
+            // when
+            val below = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, CollectionEventModeType.MIN_RANKED_RANK.value - 1)
+            val floor = StatsTierRange.resolveAll(BattleType.SOLO_RANKED, CollectionEventModeType.MIN_RANKED_RANK.value)
+
+            // then
+            assertThat(below).isEmpty()
+            assertThat(floor).containsExactly(StatsTierRange.RANKED_MYTHIC_PLUS)
+        }
+    }
+
     @Test
     fun `entries 의 순서는 트로피 구간 다섯 다음 경쟁전 구간 셋이다`() {
         assertThat(StatsTierRange.entries).containsExactly(
