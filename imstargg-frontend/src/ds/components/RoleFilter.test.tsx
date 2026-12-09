@@ -17,12 +17,13 @@ const CELLS: RoleFilterCell[] = [
   { value: "support", name: "서포터", iconUrl: icon("support"), winRate: "57.3%", battles: 110 },
 ];
 
-function Harness({ onValueChange }: { onValueChange?: (v: string) => void }) {
+function Harness({ onValueChange, busy }: { onValueChange?: (v: string) => void; busy?: boolean }) {
   const [value, setValue] = useState("all");
   return (
     <RoleFilter
       value={value}
       cells={CELLS}
+      busy={busy}
       onValueChange={(next) => {
         onValueChange?.(next);
         setValue(next);
@@ -37,6 +38,7 @@ describe("RoleFilter", () => {
     const group = screen.getByRole("radiogroup", { name: "역할" });
     expect(group).toHaveClass("isg-roles");
     expect(group).not.toHaveAttribute("data-shape");
+    expect(group).not.toHaveAttribute("aria-busy");
     const cells = screen.getAllByRole("radio");
     expect(cells).toHaveLength(8);
     for (const c of cells) {
@@ -45,6 +47,17 @@ describe("RoleFilter", () => {
       expect(c).toHaveAttribute("type", "button");
     }
     expect(cells.map((c) => c.getAttribute("aria-checked"))).toEqual(["true", ...Array(7).fill("false")]);
+  });
+
+  it("다시 받는 중(busy)이면 묶음에 aria-busy=true, 칸은 그대로 고를 수 있다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Harness busy onValueChange={onValueChange} />);
+    const group = screen.getByRole("radiogroup", { name: "역할" });
+    expect(group).toHaveClass("isg-roles");
+    expect(group).toHaveAttribute("aria-busy", "true");
+    await user.click(screen.getByRole("radio", { name: /탱커/ }));
+    expect(onValueChange).toHaveBeenCalledWith("tank");
   });
 
   it("칸 안: 아이콘 img.isg-roles__icon[alt=''](전체 칸은 없음) · 이름 · 승률 · 'N전투'", () => {

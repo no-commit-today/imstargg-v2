@@ -26,6 +26,13 @@ class CollectionEventModeTypeTest {
     }
 
     @Test
+    fun `수집 하한은 트로피 1000 과 경쟁전 신화 1 이다`() {
+        // 통계의 가장 낮은 구간 이름(TROPHY_1000_PLUS, RANKED_MYTHIC_PLUS)이 이 값을 담고 있다. 바꾸면 구간 이름도 함께 바꾼다
+        assertThat(CollectionEventModeType.MIN_TROPHY).isEqualTo(1000)
+        assertThat(CollectionEventModeType.MIN_RANKED_RANK).isEqualTo(RankedRank.MYTHIC_1)
+    }
+
+    @Test
     fun `팀 구성으로 유형을 찾는다`() {
         assertThat(CollectionEventModeType.find(RESULT, listOf(3, 3))).isEqualTo(CollectionEventModeType.RESULT_3VS3)
         assertThat(CollectionEventModeType.find(RANK, List(10) { 1 })).isEqualTo(CollectionEventModeType.SOLO_SHOWDOWN)

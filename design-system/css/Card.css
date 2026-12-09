@@ -25,8 +25,11 @@
 [data-shape="mobile"] .isg-card--desktop > .isg-card__head { min-height: 0; padding: 0; }
 .isg-card--fold > summary { list-style: none; cursor: pointer; border-radius: inherit; }
 .isg-card--fold > summary::-webkit-details-marker { display: none; }
-.isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform 0.15s; }
+.isg-card--fold > summary .isg-icon { margin-right: var(--space-12); color: var(--ink-2); transition: transform var(--dur-state); }
 .isg-card--fold[open] > summary .isg-icon { transform: rotate(180deg); }
+/* 열면 본문이 위에서 4px 내려오며 나타난다(펼침). 닫힐 때는 바로 사라진다 */
+.isg-card--fold[open] > .isg-card__body { animation: isg-reveal var(--dur-reveal) var(--ease-move); }
+@media (prefers-reduced-motion: reduce) { .isg-card--fold[open] > .isg-card__body { animation: none; } }
 @media (hover: hover) { .isg-card--fold > summary:hover { background: var(--surface-hover); } }
 .isg-card--fold > summary:active { background: var(--surface-hover); }
 

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import { Search } from "lucide-react";
+import { LinkPending } from "@/ds/components";
 import { HeaderSearchField } from "@/features/search/HeaderSearchField";
 import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
@@ -76,6 +77,7 @@ export function AppHeader({ current, mobile, home = false, title, query }: AppHe
               <span className="isg-header__nav-label" data-label={m.label}>
                 {m.label}
               </span>
+              <LinkPending />
             </Link>
           ))}
         </nav>

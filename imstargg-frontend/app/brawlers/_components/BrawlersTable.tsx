@@ -29,7 +29,7 @@ export interface BrawlersTableProps {
   onSort: (next: TableSort<BrawlerSortKey>) => void;
   /** 조건을 바꾸는 중(앞 표를 보이는 동안). */
   busy: boolean;
-  /** 펼친 행의 상대 통계 조건(표와 같은 티어 · 패치). */
+  /** 펼친 행의 상대 통계 조건: 보이는 행의 티어 · 패치(받는 동안은 요청 중인 조건이 아니라 앞 조건). */
   statsFilter: StatsFilter;
 }
 

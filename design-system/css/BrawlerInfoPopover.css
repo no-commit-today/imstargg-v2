@@ -5,7 +5,11 @@
   overflow-y: auto;
   padding: var(--space-16);
 }
-@media (max-width: 1023.98px) { .isg-popover { width: calc(100% - 32px); } }
+/* 1024 미만은 하단 탭 위에 붙어 연다: 아래에서 4px 올라오며 나타난다(펼침). 1024 이상은 누른 자리 아래에 바로 연다. 닫힐 때는 바로 사라진다 */
+@media (max-width: 1023.98px) {
+  .isg-popover { width: calc(100% - 32px); --reveal-y: 4px; animation: isg-reveal var(--dur-reveal) var(--ease-move); }
+}
+@media (prefers-reduced-motion: reduce) { .isg-popover { animation: none; } }
 .isg-popover__head { display: flex; align-items: center; gap: var(--space-12); margin: calc(var(--space-8) * -1) calc(var(--space-8) * -1) var(--space-12) 0; }
 .isg-popover__who { display: grid; flex: 1 1 auto; min-width: 0; }
 .isg-popover__name { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }

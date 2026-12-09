@@ -10,6 +10,7 @@ import type { PlayerRankingPageData } from "../_lib/loadRankings";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, playerRankingRow, rankingTableLabel } from "../_lib/rankingRows";
 import { RankingResult } from "./RankingResult";
 import { serverSnapshot } from "@/web/serverSnapshot";
+import { useRetry } from "@/web/queryFailed";
 
 /** 주소 `country`(글로벌이면 뺀다). */
 const DEFAULTS = { country: DEFAULT_COUNTRY };
@@ -26,7 +27,9 @@ export function PlayerRankingScreen({ rankings, renderedAt }: PlayerRankingPageD
     ...serverSnapshot(country === DEFAULT_COUNTRY ? rankings : null, renderedAt),
     placeholderData: keepPreviousData,
   });
-  const rows = useMemo(() => query.data?.map(playerRankingRow), [query.data]);
+  const retry = useRetry(query);
+  const data = retry.data;
+  const rows = useMemo(() => data?.map(playerRankingRow), [data]);
 
   return (
     <>
@@ -35,8 +38,7 @@ export function PlayerRankingScreen({ rankings, renderedAt }: PlayerRankingPageD
       </FilterBar>
       <RankingResult
         rows={rows}
-        isError={query.isError}
-        onRetry={() => void query.refetch()}
+        retry={retry}
         busy={query.isPlaceholderData}
         label={rankingTableLabel(country, "플레이어")}
         nameHeader="플레이어"

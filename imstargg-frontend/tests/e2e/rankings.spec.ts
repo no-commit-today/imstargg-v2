@@ -49,6 +49,27 @@ async function settle(page: Page) {
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
 }
 
+/**
+ * `match` 에 맞는 요청을 붙들어 두었다가 `release()` 때 보낸다: 받는 동안의 화면을 시간에 기대지 않고 본다.
+ * `requested` 는 첫 요청이 붙들렸을 때 풀린다. 맞지 않는 요청은 앞 규칙(밖 요청 막기)으로 넘긴다.
+ */
+async function hold(page: Page, match: (url: URL, headers: Record<string, string>) => boolean) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let hit!: () => void;
+  const requested = new Promise<void>((resolve) => (hit = resolve));
+  await page.route(
+    () => true,
+    async (route) => {
+      if (!match(new URL(route.request().url()), route.request().headers())) return route.fallback();
+      hit();
+      await gate;
+      await route.continue();
+    },
+  );
+  return { requested, release };
+}
+
 test.describe("랭킹 첫 HTML", () => {
   for (const r of ROUTES) {
     test(`${r.path}: 표 이름 · 첫 순위 행 '${r.first}' · 20행 + [더 보기] · 지금 탭 · canonical`, async ({ request }) => {
@@ -138,6 +159,51 @@ test.describe("국가 · 브롤러 바꾸기", () => {
     await page.getByRole("button", { name: "더 보기" }).click();
     await expect(links).toHaveCount(50);
     await expect(page.getByRole("button", { name: "더 보기" })).toHaveCount(0);
+  });
+
+  // 받는 동안은 보이는 데이터의 조건(앞 국가)으로 그린다: 표 이름 · 펼친 40행이 남고, 새 결과가 온 그림에서 새 이름 · 20행으로 함께 바뀐다.
+  test("/rankings: 40행으로 펼친 뒤 국가를 바꾸면 받는 동안 앞 표 이름 · 40행 · aria-busy, 새 결과는 새 표 이름 · 20행", async ({ page }) => {
+    await open(page, "/rankings", 1440);
+    const links = page.locator("table .isg-table__link");
+    await page.getByRole("button", { name: "더 보기" }).click();
+    await expect(links).toHaveCount(40);
+
+    const kr = await hold(page, (url) => url.pathname === "/v1/ranking/players" && url.searchParams.get("country") === "kr");
+    await page.getByRole("combobox", { name: /국가/ }).click();
+    await page.getByRole("option", { name: "한국" }).click();
+    await kr.requested;
+    await expect(page).toHaveURL(/\/rankings\?country=kr$/);
+    const global = page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    await expect(global).toHaveAttribute("aria-busy", "true");
+    await expect(links).toHaveCount(40);
+    await expect(page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).toHaveCount(0);
+
+    kr.release();
+    const korea = page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    await expect(korea).toBeVisible();
+    await expect(korea).not.toHaveAttribute("aria-busy", "true");
+    await expect(links).toHaveCount(20);
+    await expect(global).toHaveCount(0);
+  });
+
+  // 새 결과로 표를 다시 세우면(key) 앞 표가 지워진다: 그 안에 있던 포커스가 문서 처음으로 빠지지 않고 새 표의 첫 행 링크로 간다.
+  test("/rankings: 국가를 받는 동안 앞 표의 행 링크에 있던 포커스는 새 표의 첫 행 링크로 간다", async ({ page }) => {
+    await open(page, "/rankings", 1440);
+    const kr = await hold(page, (url) => url.pathname === "/v1/ranking/players" && url.searchParams.get("country") === "kr");
+    await page.getByRole("combobox", { name: /국가/ }).click();
+    await page.getByRole("option", { name: "한국" }).click();
+    await kr.requested;
+    const global = page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    await expect(global).toHaveAttribute("aria-busy", "true");
+    const held = global.locator(".isg-table__link").nth(3);
+    await held.focus();
+    await expect(held).toBeFocused();
+
+    kr.release();
+    const korea = page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    await expect(korea).not.toHaveAttribute("aria-busy", "true");
+    await expect(global).toHaveCount(0);
+    await expect(korea.locator(".isg-table__link").first()).toBeFocused();
   });
 });
 

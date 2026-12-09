@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, Filters, SearchField, Select, Skeleton, StateView, type TableSort } from "@/ds/components";
-import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
@@ -24,6 +24,7 @@ import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
 import { serverSnapshot } from "@/web/serverSnapshot";
 import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
+import { useRetry } from "@/web/queryFailed";
 
 const STATS_KEYS = { tier: true, patch: true } as const;
 const STATS_DEFAULTS = {};
@@ -61,7 +62,6 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const role = parseRole(list.role);
   const [sort, setSort] = useState<TableSort<BrawlerSortKey>>(DEFAULT_BRAWLER_SORT);
 
-  const patchDate = filter.patchDate;
   const statsFilter = toStatsFilter(filter);
   const isDefault = isDefaultStatsFilter(statsFilter, patches);
   const query = useQuery({
@@ -70,8 +70,15 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
     ...serverSnapshot(isDefault ? stats : null, renderedAt),
     placeholderData: keepPreviousData,
   });
-  const data = query.data;
+  const { data, failed, retrying, retry, focusRef } = useRetry(query);
   const busy = query.isPlaceholderData;
+
+  // 보이는 데이터의 조건. 앞 표를 두고 받는 동안(placeholder)은 마지막으로 받은 조건이고, 화면 글자(메타 줄 · 펼친 행의 상대)는
+  // 요청 중인 조건이 아니라 이것으로 그린다. 앞 렌더의 값을 기억하는 상태 조정이라 렌더 중에 바꾼다(ResultStats 와 같은 방식).
+  const [shownFilter, setShownFilter] = useState(statsFilter);
+  if (query.data !== undefined && !query.isPlaceholderData && !sameStatsFilter(shownFilter, statsFilter)) {
+    setShownFilter(statsFilter);
+  }
 
   const allRows = useMemo(() => (data ? joinBrawlerRows(brawlers, data.items) : []), [brawlers, data]);
   const rows = useMemo(
@@ -82,7 +89,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   const name = list.q.trim();
   // 패치가 없거나, 기본 조건인데 티어 있는 브롤러가 하나도 없으면(새 패치 첫날 등) 준비 중이다.
   const preparing = statsFilter === null || (isDefault && !busy && data !== undefined && allRows.length === 0);
-  const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
+  const lastBattleAt = patches.find((p) => p.patchDate === shownFilter?.patchDate)?.lastBattleAt;
   const meta = !preparing && data && lastBattleAt ? { battles: formatNumber(data.totalBattleCount), lastBattleAt } : null;
 
   // 상태 화면의 버튼은 누르면 사라진다: 포커스가 문서 처음으로 빠지지 않게 필터 묶음 안으로 옮긴다.
@@ -100,26 +107,29 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   };
 
   let body: ReactNode;
-  if (preparing) {
+  // 보이는 조건은 요청 조건이 없을 때(패치 없음)만 비어 있다: 그때는 준비 중이다.
+  if (preparing || shownFilter === null) {
     body = (
       <StateCard>
         <StateView type="preparing" />
       </StateCard>
     );
-  } else if (!data && query.isError) {
+  } else if (!data && failed) {
     body = (
       <StateCard>
         <StateView
           type="season-stats-error"
           actions={
-            <Button variant="secondary" onClick={() => void query.refetch()}>
+            <Button variant="secondary" busy={retrying} onClick={retry}>
               다시 시도
             </Button>
           }
         />
       </StateCard>
     );
-  } else if (!data) {
+  } else if (!data || (busy && rows.length === 0)) {
+    // 앞 결과가 0행이어도 받는 동안은 받는 중이다: 빈 화면('초기화' · 이름 0건)은 새 결과가 0행으로 확정됐을 때만.
+    // 이름 0건도 조건에 달렸다(티어 없는 브롤러는 빠진다): 새 조건에서는 그 이름이 있을 수 있다.
     body = <LoadingRows />;
   } else if (rows.length === 0) {
     body = name ? (
@@ -150,7 +160,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   } else {
     body = (
       <>
-        <BrawlersTable rows={rows} sort={sort} onSort={setSort} busy={busy} statsFilter={statsFilter} />
+        <BrawlersTable rows={rows} sort={sort} onSort={setSort} busy={busy} statsFilter={shownFilter} />
         <AdUnit slot={AD_SLOTS.brawlerMeta} />
       </>
     );
@@ -159,7 +169,10 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   return (
     <>
       <div className="contents lg:flex lg:flex-col lg:gap-4">
-        <h1 className="isg-sr title-1 lg:not-sr-only">브롤러</h1>
+        {/* 다시 시도가 성공해 단추가 사라지면 포커스가 여기로 온다 */}
+        <h1 ref={focusRef} className="isg-sr title-1 lg:not-sr-only">
+          브롤러
+        </h1>
         {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-lg:self-end" /> : null}
       </div>
       <Filters className="max-lg:-order-1">

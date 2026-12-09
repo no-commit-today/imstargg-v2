@@ -35,6 +35,15 @@ export function toStatsFilter(state: { tierRange: StatsTierRange; patchDate: str
   return state.patchDate === null ? null : { tierRange: state.tierRange, patchDate: state.patchDate };
 }
 
+/**
+ * 같은 통계 조건인가(값으로 비교: 렌더마다 새 객체라 `===` 로는 늘 다르다). 화면이 "보이는 데이터의 조건"을 요청 중인 조건과
+ * 견줄 때 쓴다. `StatsFilter` 에 필드가 늘면 여기만 고친다(한 곳이라도 빠지면 보이는 조건이 낡는다).
+ */
+export function sameStatsFilter(a: StatsFilter | null, b: StatsFilter | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.tierRange === b.tierRange && a.patchDate === b.patchDate;
+}
+
 /** 서버가 미리 받아 둔 통계와 같은 필터인가: 기본 티어이고 목록의 첫 패치다. */
 export function isDefaultStatsFilter(filter: StatsFilter | null, patches: StatsPatch[]): boolean {
   return filter !== null && filter.tierRange === DEFAULT_TIER_RANGE && isRecentPatchDate(patches, filter.patchDate);

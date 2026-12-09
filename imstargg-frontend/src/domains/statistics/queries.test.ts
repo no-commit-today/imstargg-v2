@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { skipToken } from "@tanstack/react-query";
 import type { StatsPatch } from "@/domains/statistics/patch";
-import { isDefaultStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
+import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 
 const PATCHES: StatsPatch[] = [
   { patchDate: "2026-11-11", lastBattleAt: "2026-11-20T00:00:00Z" },
@@ -25,6 +25,22 @@ describe("isDefaultStatsFilter", () => {
     expect(isDefaultStatsFilter({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" }, PATCHES)).toBe(true);
     expect(isDefaultStatsFilter({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-10-14" }, PATCHES)).toBe(false);
     expect(isDefaultStatsFilter(null, PATCHES)).toBe(false);
+  });
+});
+
+describe("sameStatsFilter", () => {
+  it("티어 구간 · 패치가 모두 같으면 같은 조건이다(객체가 달라도)", () => {
+    expect(sameStatsFilter({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" }, { tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" })).toBe(true);
+  });
+
+  it("티어 구간이나 패치 하나라도 다르면 다른 조건이다", () => {
+    expect(sameStatsFilter({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" }, { tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" })).toBe(false);
+    expect(sameStatsFilter({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" }, { tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-03" })).toBe(false);
+  });
+
+  it("조건이 없으면 둘 다 없을 때만 같다", () => {
+    expect(sameStatsFilter(null, null)).toBe(true);
+    expect(sameStatsFilter(null, { tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" })).toBe(false);
   });
 });
 

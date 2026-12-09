@@ -77,6 +77,14 @@ html {
 body { margin: 0; }
 *, *::before, *::after { box-sizing: border-box; }
 
+/* 스크롤 여백: 키보드로 옮긴 포커스와 앵커가 화면에 붙은 것 밑에 숨지 않는다.
+   위에 붙는 것은 표 머리줄(control-h)과, 화면이 --table-sticky-top 으로 알리는 머리 띠다(헤더는 붙지 않는다). 머리 띠 높이는 html 에서 읽는다.
+   1024 미만은 아래에 붙은 하단 탭(칸 56 + 위 선 1 + 홈 표시줄)만큼 아래도 띄운다 */
+html:has(.isg-table) { scroll-padding-top: calc(var(--table-sticky-top, 0px) + var(--control-h)); }
+@media (max-width: 1023.98px) {
+  html { scroll-padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+}
+
 /* 포커스: 2px 실선을 2px 띄워 두른다. 헤더 띠 위는 각 컴포넌트가 focus-ring-inverse 로 바꾼다. */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -163,23 +171,56 @@ html { --tabbar-h: 56px; }
 @keyframes isg-spin { to { transform: rotate(360deg); } }
 
 /* 움직임: 누름, 펼침, 자리 바꿈 셋뿐이다. 숫자는 처음부터 확정값으로 보인다(올라가는 동안 틀린 값이 읽힌다). 시간과 가속은 여기 한 곳에 둔다(tokens.json 에는 움직임 묶음이 없다).
-   움직임 줄이기를 켠 기기에서는 모두 끈다 */
+   움직임 줄이기를 켠 기기에서는 회전 · 이동 · 펼침을 끈다. 대기 · 완료의 정적 표시와 --delay-busy 지연은 남긴다 */
 html {
   --press-scale: 0.97;
   --dur-press: 0.1s;
+  --dur-state: 0.15s;   /* 상태가 바뀔 때의 색 전환, 꺾쇠 · 정렬 화살표 회전 */
   --dur-reveal: 0.18s;
   --dur-move: 0.24s;
+  --delay-busy: 0.15s;  /* 대기 표시는 이만큼 늦게 들어간다(풀릴 때는 늦추지 않는다). 그 안에 끝나는 응답 · 이동에서는 아무것도 바뀌어 보이지 않는다 */
   --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* 누름: 채운 컨트롤은 눌린 동안 살짝 줄어든다. 행·탭·링크는 바탕만 바뀐다 */
 .isg-btn:active, .isg-chip:active, .isg-select:active, .isg-seg__opt:active, .isg-roles__cell:active { transform: scale(var(--press-scale)); }
 .isg-btn[disabled]:active, .isg-btn[aria-disabled="true"]:active { transform: none; }
-/* 펼침: 새로 보이는 내용이 위에서 살짝 내려오며 나타난다 */
-@keyframes isg-reveal { from { opacity: 0; transform: translateY(-4px); } }
+/* 펼침: 새로 보이는 내용이 4px 떨어진 자리에서 다가오며 나타난다. 기본은 위에서 내려온다(--reveal-y: -4px).
+   아래에서 올라오는 것(1024 미만 하단 정보 창)은 --reveal-y: 4px 를 준다. 닫힐 때는 바로 사라진다 */
+@keyframes isg-reveal { from { opacity: 0; transform: translateY(var(--reveal-y, -4px)); } }
+.isg-reveal { animation: isg-reveal var(--dur-reveal) var(--ease-move); }
 /* 자리 바꿈: 정렬이 바뀌면 행이 새 자리로 미끄러진다. 화면이 옛 자리와의 차이를 --move-y 로 준 뒤 지운다 */
 .isg-move { transform: translateY(var(--move-y, 0)); }
 .isg-move--go { transform: none; transition: transform var(--dur-move) var(--ease-move); }
+
+/* 대기: 누른 것이 끝나기를 기다리는 동안의 표시. 들어갈 때만 --delay-busy 늦추고 풀릴 때는 늦추지 않는다.
+   저절로 움직이는 것은 진행 아이콘의 회전(isg-spin)뿐이고 나머지(눌린 바탕 · ink-3 글자 · 2px 띠)는 정적이다.
+   이미 있던 요소의 대기 모양은 각 컴포넌트가 transition-delay 로 늦춘다. 대기와 함께 새로 생기는 요소(진행 아이콘 · 배지)는
+   전환할 앞 모습이 없어 아래 isg-busy-wait 로 늦춘다(스켈레톤의 300ms 와 같은 방식) */
+@keyframes isg-busy-wait { from { visibility: hidden; } }
+/* 링크 대기 표지: 다음 쪽을 기다리는 링크 안에 화면이 넣는 빈 표지 <span class="isg-pending" aria-hidden="true">.
+   품은 행 · 탭 · 메뉴 · 카드가 :has(.isg-pending) 로 대기 모양이 된다. 표지 자신은 자리를 차지하지 않는다(이벤트 카드만 배지로 그린다, EventCard) */
+.isg-pending { display: none; }
+/* 진행 아이콘(loader-circle): 대기 동안 isg-icon isg-icon--pending 으로 둔다. --delay-busy 동안 보이지 않다가 나타나 돈다(아이콘을 바꾸는 자리는 아래 isg-iconswap).
+   진행 중 버튼 안에서도 같다(버튼의 회전 규칙보다 앞서도록 html 로 한 단계 높인다).
+   회전은 아이콘 안의 그림이 맡는다(가운데 = 24 칸 viewBox 의 가운데). 아이콘 상자는 20px 그대로라 겹친 칸(isg-iconswap) 밖으로 넘치지 않는다 */
+.isg-icon--pending,
+html .isg-btn[aria-busy="true"] .isg-icon--pending { animation: isg-busy-wait 0s linear var(--delay-busy) backwards; }
+.isg-icon--pending > * { transform-box: view-box; transform-origin: center; animation: isg-spin 1s linear infinite; }
+/* 아이콘 교체(isg-iconswap): 원래 아이콘 자리를 진행 아이콘으로 바꾸는 곳(하단 탭 · 검색 칸 앞 · 뒤로 버튼)은 두 아이콘을 한 칸에 겹친다.
+   <span class="isg-iconswap"><svg class="isg-icon">원래</svg>{대기 중일 때만 <svg class="isg-icon isg-icon--pending">}</span>
+   진행 아이콘이 들어와도 원래 아이콘은 --delay-busy 가 지난 뒤에야 숨는다(진행 아이콘이 나타나는 순간). 그 안에 풀리면 원래 아이콘이 그대로 보이고 빈칸이 없다.
+   진행 아이콘이 빠지면 원래 아이콘이 바로 돌아온다. 진행 중 버튼 안이어도 원래 아이콘은 돌지 않는다 */
+.isg-iconswap { display: inline-grid; flex: none; }
+.isg-iconswap > * { grid-area: 1 / 1; }
+.isg-iconswap:has(> .isg-icon--pending) > :not(.isg-icon--pending) { visibility: hidden; transition: visibility 0s var(--delay-busy); }
+html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .isg-btn:active, .isg-chip:active, .isg-select:active, .isg-seg__opt:active, .isg-roles__cell:active { transform: none; }
   .isg-move, .isg-move--go { transform: none; transition: none; }
+  .isg-reveal { animation: none; }
+  /* 진행 아이콘은 멈춘 채 보인다. 지연(아이콘 자신의 isg-busy-wait)과 아이콘 교체는 남긴다 */
+  .isg-icon--pending > * { animation: none; }
+  /* 꺾쇠 · 정렬 화살표의 회전: 컴포넌트 CSS 가 이 파일 뒤에 오므로 html 로 한 단계 높인다 */
+  html :is(.isg-card--fold > summary .isg-icon, .isg-select .isg-icon, .isg-table__toggle .isg-icon, .isg-table__sort-on) { transition: none; }
 }

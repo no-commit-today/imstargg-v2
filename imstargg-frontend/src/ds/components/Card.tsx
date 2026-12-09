@@ -1,13 +1,23 @@
-import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useId, type ComponentPropsWithoutRef, type ReactNode, type Ref } from "react";
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 
 type HeadingLevel = 2 | 3;
 
-function Title({ level, id, children }: { level: HeadingLevel; id?: string; children: ReactNode }) {
+function Title({
+  level,
+  id,
+  headingRef,
+  children,
+}: {
+  level: HeadingLevel;
+  id?: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+  children: ReactNode;
+}) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <Heading id={id} className="isg-card__title">
+    <Heading id={id} ref={headingRef} className="isg-card__title">
       {children}
     </Heading>
   );
@@ -23,17 +33,29 @@ export type CardProps = Omit<ComponentPropsWithoutRef<"section">, "title"> & {
   flush?: boolean;
   /** 제목 id. 안의 표가 같은 제목을 이름으로 쓸 때(`aria-labelledby`) 넘긴다. 없으면 만든다. */
   titleId?: string;
+  /** 제목 요소. 화면이 카드 제목으로 포커스를 옮길 자리다(예: 다시 시도가 성공한 뒤). */
+  titleRef?: Ref<HTMLHeadingElement>;
   children: ReactNode;
 };
 
 /** P2 정보를 묶는 면(README Card 기본 카드). 제목이 구역 이름이다. */
-export function Card({ title, headingLevel = 3, action, flush, titleId: givenId, children, className, ...rest }: CardProps) {
+export function Card({
+  title,
+  headingLevel = 3,
+  action,
+  flush,
+  titleId: givenId,
+  titleRef,
+  children,
+  className,
+  ...rest
+}: CardProps) {
   const ownId = useId();
   const titleId = givenId ?? ownId;
   return (
     <section aria-labelledby={titleId} {...rest} className={clsx("isg-card", className)}>
       <header className="isg-card__head">
-        <Title level={headingLevel} id={titleId}>
+        <Title level={headingLevel} id={titleId} headingRef={titleRef}>
           {title}
         </Title>
         {action}
@@ -47,14 +69,16 @@ export type FoldCardProps = Omit<ComponentPropsWithoutRef<"details">, "title" | 
   title: ReactNode;
   headingLevel?: HeadingLevel;
   defaultOpen?: boolean;
+  /** 머리(summary, 제목 줄). 화면이 카드 제목으로 포커스를 옮길 자리다(예: 다시 시도가 성공한 뒤). */
+  summaryRef?: Ref<HTMLElement>;
   children: ReactNode;
 };
 
 /** P3 접는 카드: details · summary 라 상태가 없다. */
-export function FoldCard({ title, headingLevel = 3, defaultOpen, children, className, ...rest }: FoldCardProps) {
+export function FoldCard({ title, headingLevel = 3, defaultOpen, summaryRef, children, className, ...rest }: FoldCardProps) {
   return (
     <details {...rest} open={defaultOpen} className={clsx("isg-card", "isg-card--fold", className)}>
-      <summary className="isg-card__head">
+      <summary ref={summaryRef} className="isg-card__head">
         <Title level={headingLevel}>{title}</Title>
         <ChevronDown className="isg-icon" aria-hidden="true" />
       </summary>

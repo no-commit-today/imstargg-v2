@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { ChevronDown, ChevronsUpDown, CircleDashed } from "lucide-react";
 import { BrawlerAvatar } from "./BrawlerAvatar";
 import { GameImage } from "./GameImage";
+import { LinkPending } from "./LinkPending";
 
 /*
  * README DataTable 의 부품들. 통계 표를 범용 표 하나로 합치지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 6절): 화면이 thead · tbody 와 행을 짜고
@@ -98,8 +99,9 @@ export function TableRow({ dim, className, ...rest }: TableRowProps) {
 type RowLinkPrefetch = ComponentPropsWithoutRef<typeof Link>["prefetch"];
 
 /**
- * 행 전체를 덮는 빈 링크 `a.isg-table__link[aria-label]`. 안에 아무것도 넣지 않는다:
+ * 행 전체를 덮는 빈 링크 `a.isg-table__link[aria-label]`. 보이는 내용을 넣지 않는다:
  * 행 안의 다른 a · button(펼침 단추 · 핀 · 빌드 칸)은 CSS 가 이 링크 위에 올려 따로 누른다.
+ * 다음 쪽을 기다리는 동안만 안에 대기 표지(`LinkPending`, 자리 없음 · 읽히지 않음)를 두어 행이 대기 모양이 된다.
  * 행이 많은 목록은 `prefetch={false}` 로 미리 받기를 끈다(첫 요청 때 만드는 상세를 화면에 보이는 행마다 만들지 않게).
  */
 export function RowLink({
@@ -118,7 +120,9 @@ export function RowLink({
   linkRef?: Ref<HTMLAnchorElement>;
 }) {
   return (
-    <Link ref={linkRef} className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick} />
+    <Link ref={linkRef} className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick}>
+      <LinkPending />
+    </Link>
   );
 }
 

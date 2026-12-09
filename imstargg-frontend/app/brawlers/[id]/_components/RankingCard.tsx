@@ -22,6 +22,7 @@ import type { BrawlerRanking } from "@/domains/ranking/model";
 import { rankingQueries } from "@/domains/ranking/queries";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
 import { serverSnapshot } from "@/web/serverSnapshot";
+import { useRetry } from "@/web/queryFailed";
 
 export type RankingCardProps = {
   brawler: Brawler;
@@ -42,22 +43,25 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
     ...serverSnapshot(country === DEFAULT_COUNTRY ? initial : null, renderedAt),
     placeholderData: keepPreviousData,
   });
-  const rows = useMemo(() => (query.data ? topRankings(query.data) : undefined), [query.data]);
+  const retry = useRetry(query);
+  const data = retry.data;
+  const rows = useMemo(() => (data ? topRankings(data) : undefined), [data]);
 
   let body: ReactNode;
-  if (!rows && query.isError) {
+  if (!rows && retry.failed) {
     body = (
       <StateView
         type="failed"
         message="랭킹을 불러오지 못했어요"
         actions={
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button variant="secondary" busy={retry.retrying} onClick={retry.retry}>
             다시 시도
           </Button>
         }
       />
     );
-  } else if (!rows) {
+  } else if (!rows || (query.isPlaceholderData && rows.length === 0)) {
+    // 앞 국가가 0행이어도 받는 동안은 받는 중이다: '랭킹 기록이 없어요' 는 새 결과가 0행으로 확정됐을 때만.
     body = (
       <div className="flex flex-col gap-12" aria-busy="true">
         {Array.from({ length: 5 }, (_, i) => (
@@ -108,7 +112,7 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
   }
 
   return (
-    <FoldCard id="ranking" title={`${brawler.name} 랭킹 TOP 5`} headingLevel={2}>
+    <FoldCard id="ranking" title={`${brawler.name} 랭킹 TOP 5`} headingLevel={2} summaryRef={retry.focusRef}>
       <div className="flex flex-col gap-12">
         <div className="flex items-center justify-between gap-8">
           <FilterBar label="랭킹 거르기">

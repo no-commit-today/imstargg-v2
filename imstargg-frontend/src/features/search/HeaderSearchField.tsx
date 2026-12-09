@@ -76,6 +76,7 @@ function HeaderBox({ start }: BoxProps) {
           setFloatOpen(true);
         }}
         label="통합 검색"
+        busy={box.navigating}
         placeholder={WIDE_PLACEHOLDER}
         onSubmit={(raw) => {
           const q = raw.trim();
@@ -124,6 +125,7 @@ function HomeBox({ start }: BoxProps) {
             openFloat();
           }}
           label="통합 검색"
+          busy={box.navigating}
           placeholder={narrow ? NARROW_PLACEHOLDER : WIDE_PLACEHOLDER}
           // 칸의 Enter 는 SearchField 가 받는다(한글 조합을 끝내는 Enter 를 거른다). [검색] 버튼은 form 제출.
           onSubmit={submit}
@@ -163,6 +165,7 @@ function PageBox({ start, urlQuery }: BoxProps) {
         value={box.value}
         onValueChange={box.setValue}
         label="통합 검색"
+        busy={box.navigating}
         placeholder={NARROW_PLACEHOLDER}
         onSubmit={(raw) => {
           const q = raw.trim();

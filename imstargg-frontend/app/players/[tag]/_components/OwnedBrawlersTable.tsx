@@ -2,7 +2,7 @@
 
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 
-import { useRef } from "react";
+import type { RefObject } from "react";
 import {
   BrawlerAvatar,
   DataTable,
@@ -23,7 +23,6 @@ import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { useRowMove } from "@/web/useRowMove";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
 import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 
@@ -71,6 +70,11 @@ function Build({ row, size }: { row: OwnedRow; size?: "sm" }) {
 }
 
 export interface OwnedBrawlersTableProps {
+  /**
+   * 표 몸통. 정렬 움직임(useRowMove)은 부르는 쪽이 이 ref 로 건다: 정렬은 표 머리 밖(정렬 셀렉트 · 방향 버튼)에서도 바뀌어
+   * 어디서 바꾸든 바꾸기 전에 자리를 재야 한다. `onSort` 는 그 재기를 먼저 하는 함수다.
+   */
+  bodyRef: RefObject<HTMLTableSectionElement | null>;
   rows: readonly OwnedRow[];
   /** 통계가 있는가(없으면 받는 중 · 실패: 전투 · 승률이 '–'). */
   hasStats: boolean;
@@ -86,31 +90,24 @@ export interface OwnedBrawlersTableProps {
  * (빌드 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 사람 결정 A). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
  * 107줄 남짓이라 행 링크를 미리 받지 않는다.
  */
-export function OwnedBrawlersTable({ rows, hasStats, sort, onSort, busy, labelledBy }: OwnedBrawlersTableProps) {
-  const bodyRef = useRef<HTMLTableSectionElement>(null);
-  const capture = useRowMove(bodyRef, sort);
-  const sortBy = (next: TableSort<OwnedSortKey>) => {
-    capture();
-    onSort(next);
-  };
-
+export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy, labelledBy }: OwnedBrawlersTableProps) {
   return (
     <DataTable spread busy={busy} aria-labelledby={labelledBy}>
       <thead>
         <tr>
-          <SortHeader className="isg-col-name" sortKey="name" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-name" sortKey="name" sort={sort} onSort={onSort}>
             브롤러
           </SortHeader>
-          <SortHeader className="isg-col-num isg-num" sortKey="battles" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-num isg-num" sortKey="battles" sort={sort} onSort={onSort}>
             전투
           </SortHeader>
-          <SortHeader className="isg-col-num isg-num" sortKey="winRate" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-num isg-num" sortKey="winRate" sort={sort} onSort={onSort}>
             승률
           </SortHeader>
-          <SortHeader className="isg-col-count isg-num isg-col-desktop" sortKey="trophies" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-count isg-num isg-col-desktop" sortKey="trophies" sort={sort} onSort={onSort}>
             트로피
           </SortHeader>
-          <SortHeader className="isg-col-num isg-num isg-col-desktop" sortKey="power" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-num isg-num isg-col-desktop" sortKey="power" sort={sort} onSort={onSort}>
             파워
           </SortHeader>
           <th className="isg-col-desktop" scope="col">

@@ -1,4 +1,4 @@
-<!-- @dsCard group="기초" height=300 -->
+<!-- @dsCard group="기초" height=516 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -28,12 +28,30 @@
       <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </label>
   </section>
+  <section class="pv-field">
+    <p class="pv-label">다음 쪽을 기다리는 중 · aria-busy, 앞 아이콘 칸(isg-iconswap)에 진행 아이콘이 겹친다</p>
+    <label class="isg-search" aria-busy="true">
+      <span class="isg-iconswap"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><svg class="isg-icon isg-icon--pending" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+      <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" value="콜트">
+      <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </label>
+  </section>
   <section>
     <p class="pv-label">헤더 띠 위</p>
     <div class="pv-header">
       <label class="isg-search isg-search--onheader">
         <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
         <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" value="콜트">
+        <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </label>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">헤더 띠 위 · 다음 쪽을 기다리는 중</p>
+    <div class="pv-header">
+      <label class="isg-search isg-search--onheader" aria-busy="true">
+        <span class="isg-iconswap"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><svg class="isg-icon isg-icon--pending" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+        <input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" value="#2PQ9L8YV">
         <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </label>
     </div>

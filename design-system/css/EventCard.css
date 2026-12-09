@@ -45,3 +45,39 @@ a.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover);
   white-space: nowrap; /* 칩은 한 줄이다. 꺾이면 24px 알약 밖으로 나간다 */
 }
 /* 맵 이름은 띠 안 모드 이름 아래(isg-mode__sub)다. 맵 아래 이름 칸은 두지 않는다(사람 승인 "2단계 승인", 2026-12-06) */
+
+/* 쪽 이동 대기: 카드 링크 안에 화면이 isg-pending 표지를 넣으면(권장 자리는 맵 틀 뒤, 카드의 바로 아래 자식) 눌린 바탕(26%)을 두고,
+   남은 시간 칩의 반대쪽 모서리(맵 오른쪽 아래)에 칩과 같은 어두운 반투명 배지 위로 16px 진행 아이콘을 둔다.
+   바탕은 --delay-busy 뒤에 바뀌고, 배지는 표지와 함께 생겨 --delay-busy 동안 보이지 않다가 나타난다. 표지가 빠지면 둘 다 바로 돌아간다.
+   배지와 아이콘은 표지가 그린다(아이콘 loader-circle 을 마스크로 칠한다). 표지가 맵 틀 안이든 카드 바로 아래든 같은 오른쪽 아래에 선다
+   (띠에는 자리를 잡는 상자가 없어 카드 기준이 된다). 움직임 줄이기에서는 아이콘이 멈춘 채 보인다 */
+.isg-event:has(.isg-pending) {
+  background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface));
+  cursor: progress;
+  transition: background-color 0s var(--delay-busy);
+}
+.isg-event.isg-mode:not([data-mode]):has(.isg-pending) { background: var(--surface-hover); }
+.isg-event .isg-pending {
+  position: absolute;
+  right: var(--space-8);
+  bottom: var(--space-8);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--header-bg) 72%, transparent);
+  color: var(--header-ink);
+  animation: isg-busy-wait 0s linear var(--delay-busy) backwards;
+}
+.isg-event .isg-pending::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: isg-spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .isg-event .isg-pending::before { animation: none; } }

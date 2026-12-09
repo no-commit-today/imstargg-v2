@@ -4,7 +4,6 @@ import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.EnumCodeType
-import com.imstargg.core.enums.StatsTierRange
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
@@ -96,9 +95,9 @@ class CollectionBattleAggregateApplier(
 
         val minTrophies = allPlayers.minOfOrNull { it.brawler.trophies } ?: return null
         if (battleType == BattleType.SOLO_RANKED) {
-            if (minTrophies < StatsTierRange.MIN_RANKED_RANK.value) return null
+            if (minTrophies < CollectionEventModeType.MIN_RANKED_RANK.value) return null
         } else {
-            if (minTrophies < StatsTierRange.MIN_TROPHY) return null
+            if (minTrophies < CollectionEventModeType.MIN_TROPHY) return null
         }
 
         val type = collectionEventModeSnapshot.find(event.modeBrawlStarsId) ?: return null

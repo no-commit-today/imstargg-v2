@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { StateView } from "@/ds/components";
 import { useRecentSearches } from "@/features/search/recents";
@@ -21,7 +21,9 @@ import { BrawlerTable, EventTable, GroupCard, GroupError, LoadTable } from "./Se
 export function SearchScreen({ view }: { view: SearchView }) {
   const router = useRouter();
   const { add } = useRecentSearches();
-  const retry = () => router.refresh();
+  // 쪽을 다시 받는 동안(전환) [다시 시도] 가 진행 중이다.
+  const [retrying, startTransition] = useTransition();
+  const retry = () => startTransition(() => router.refresh());
 
   if (view.empty) {
     return (
@@ -37,7 +39,7 @@ export function SearchScreen({ view }: { view: SearchView }) {
     return (
       <GroupCard key={key} group={key}>
         {(titleId) => {
-          if (state.status === "error") return <GroupError group={key} onRetry={retry} />;
+          if (state.status === "error") return <GroupError group={key} onRetry={retry} retrying={retrying} />;
           if (state.status === "hidden") return null;
           if (key === "brawlers" && view.brawlers.status === "ok")
             return <BrawlerTable titleId={titleId} rows={view.brawlers.items} query={view.query} onPick={add} />;

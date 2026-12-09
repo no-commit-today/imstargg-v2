@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchDropdown, type SearchDropdownItem } from "@/ds/components";
 import { routes } from "@/lib/routes";
@@ -23,6 +23,19 @@ type SearchBoxOptions = {
  */
 export function useSearchBox({ start, isOpen, onOpenChange }: SearchBoxOptions) {
   const router = useRouter();
+  // 이동은 전환 안에서 한다: 다음 화면이 올 때까지 검색 칸 앞 아이콘이 진행 아이콘이 된다(홈 [검색] 버튼은 진행 중으로 두지 않는다:
+  // 칸 Enter · 줄 고르기에서도 켜져 대기가 둘로 보인다).
+  const [navigating, startTransition] = useTransition();
+  // 같은 주소로 가는 중의 다시 누름은 무시하고, 다른 주소면 새로 간다(가장 나중에 고른 이동이 이긴다).
+  const goingTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (!navigating) goingTo.current = null;
+  }, [navigating]);
+  const go = (href: string) => {
+    if (navigating && goingTo.current === href) return;
+    goingTo.current = href;
+    startTransition(() => router.push(href));
+  };
   const [value, setValue] = useState(start);
   const [prevStart, setPrevStart] = useState(start);
   if (prevStart !== start) {
@@ -42,13 +55,16 @@ export function useSearchBox({ start, isOpen, onOpenChange }: SearchBoxOptions) 
     query === "" ? recentsPanel(recents.entries, recents) : view ? resultsPanel(view, PREVIEW_LIMIT) : loadingPanel(query);
 
   const close = () => onOpenChange?.(false);
+  // 미리보기를 기다리는 중: 입력이 있고 이 검색어의 결과가 아직 없다(디바운스 · 응답 전). 최근 검색은 기다림이 아니다.
+  const waiting = query !== "" && !view;
   const nav = useSearchDropdown({
     groups: panel.groups,
     open,
+    busy: waiting,
     onOpenChange: (next) => onOpenChange?.(next),
     onNavigate: (href) => {
       close();
-      router.push(href);
+      go(href);
     },
     onSelect: (item: SearchDropdownItem) => {
       const recent = panel.recentFor.get(item.key);
@@ -60,10 +76,10 @@ export function useSearchBox({ start, isOpen, onOpenChange }: SearchBoxOptions) 
   /** 검색 화면으로 간다(빈 검색어면 q 없이). */
   const goSearch = (q: string) => {
     close();
-    router.push(routes.search(q || undefined));
+    go(routes.search(q || undefined));
   };
 
-  return { value, setValue, query, open, panel, nav, goSearch };
+  return { value, setValue, query, open, panel, nav, goSearch, navigating };
 }
 
 function isEditable(target: EventTarget | null): boolean {

@@ -12,6 +12,7 @@ import { DEFAULT_TROPHY_RANGE, parseTrophyRange, type BrawlerTrophyRange } from 
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { GEAR_ROWS_MOBILE, TROPHY_OPTIONS, buildGroups, type BuildRow } from "../_lib/buildRows";
 import { serverSnapshot } from "@/web/serverSnapshot";
+import { useRetry } from "@/web/queryFailed";
 
 /** 빌드 한 줄(보드의 조립 `l-brow`: 그림 36 · 28px + 이름 + 보유율, 누르는 높이 44px). */
 const ROW =
@@ -53,7 +54,8 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
     ...statsQueries.itemOwnership(brawler.id, trophy),
     ...serverSnapshot(trophy === DEFAULT_TROPHY_RANGE ? initial : null, renderedAt),
   });
-  const groups = useMemo(() => (query.data ? buildGroups(items, query.data) : undefined), [items, query.data]);
+  const { data, failed, retrying, retry, focusRef } = useRetry(query);
+  const groups = useMemo(() => (data ? buildGroups(items, data) : undefined), [items, data]);
 
   const rowOf = (row: BuildRow): ReactNode =>
     hasInfo && row.info ? (
@@ -76,12 +78,12 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
     );
 
   let body: ReactNode;
-  if (!groups && query.isError) {
+  if (!groups && failed) {
     body = (
       <StateView
         type="season-stats-error"
         actions={
-          <Button variant="secondary" onClick={() => void query.refetch()}>
+          <Button variant="secondary" busy={retrying} onClick={retry}>
             다시 시도
           </Button>
         }
@@ -140,6 +142,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
       flush
       headingLevel={2}
       title="빌드"
+      titleRef={focusRef}
       action={
         <FilterBar label="빌드 거르기">
           <Select

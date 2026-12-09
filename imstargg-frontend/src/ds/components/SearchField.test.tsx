@@ -26,7 +26,7 @@ function Harness({ initial = "", onValueChange, ...rest }: HarnessProps) {
 }
 
 describe("SearchField — 넣는 것", () => {
-  it("label.isg-search 안에 search 아이콘 · input.isg-search__input[type=search]", () => {
+  it("label.isg-search 안에 search 아이콘(아이콘 칸 span.isg-iconswap) · input.isg-search__input[type=search]", () => {
     render(<Harness />);
     const input = screen.getByRole("searchbox", { name: "통합 검색" });
     expect(input).toHaveClass("isg-search__input");
@@ -36,11 +36,43 @@ describe("SearchField — 넣는 것", () => {
     expect(root.tagName.toLowerCase()).toBe("label");
     expect(root).toHaveClass("isg-search");
     expect(root).not.toHaveClass("isg-search--onheader");
-    const icon = root.firstElementChild!;
+    expect(root).not.toHaveAttribute("aria-busy");
+    // 대기 때 진행 아이콘이 같은 칸에 겹치도록 앞 아이콘은 늘 isg-iconswap 안에 둔다(README SearchField)
+    const swap = root.firstElementChild!;
+    expect(swap.tagName.toLowerCase()).toBe("span");
+    expect(swap).toHaveClass("isg-iconswap");
+    expect(swap.children).toHaveLength(1);
+    const icon = swap.firstElementChild!;
     expect(icon.tagName.toLowerCase()).toBe("svg");
     expect(icon).toHaveClass("isg-icon", "lucide-search");
     expect(icon).toHaveAttribute("aria-hidden", "true");
-    expect(icon.nextElementSibling).toBe(input);
+    expect(swap.nextElementSibling).toBe(input);
+  });
+
+  it("busy 면 label 에 aria-busy=true, 앞 아이콘 칸에 search 아이콘을 남긴 채 진행 아이콘(isg-icon--pending)을 더한다", () => {
+    render(<Harness initial="콜트" busy />);
+    const input = screen.getByRole("searchbox", { name: "통합 검색" });
+    const root = input.parentElement!;
+    expect(root).toHaveAttribute("aria-busy", "true");
+    const swap = root.firstElementChild!;
+    expect(swap).toHaveClass("isg-iconswap");
+    const [search, loader] = Array.from(swap.children);
+    expect(search).toHaveClass("isg-icon", "lucide-search");
+    expect(search).not.toHaveClass("isg-icon--pending");
+    expect(loader).toHaveClass("isg-icon", "isg-icon--pending", "lucide-loader-circle");
+    expect(loader).toHaveAttribute("aria-hidden", "true");
+    // 입력은 그대로 받는다
+    expect(input).toBeEnabled();
+    expect(input).toHaveValue("콜트");
+  });
+
+  it("busy 가 풀리면 aria-busy 와 진행 아이콘이 바로 빠진다", () => {
+    const { rerender } = render(<Harness busy />);
+    rerender(<Harness busy={false} />);
+    const root = screen.getByRole("searchbox", { name: "통합 검색" }).parentElement!;
+    expect(root).not.toHaveAttribute("aria-busy");
+    expect(root.querySelector(".isg-icon--pending")).toBeNull();
+    expect(root.querySelector(".isg-iconswap > .lucide-search")).not.toBeNull();
   });
 
   it("값이 비면 지우기 버튼이 없다", () => {
