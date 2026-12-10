@@ -20,7 +20,7 @@ description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와
 
 ## 자동화 토글
 
-- **검수 모드 (default)**: 변경 제안 표시 → 사용자 1회 확인 (AskUserQuestion) → 적용
+- **검수 모드 (default)**: 변경 제안 표시 → 사용자에게 한 번 묻고 승인받음 → 적용
 - **무인 모드**: `--auto` 플래그 또는 사용자가 "바로 적용해줘" / "그대로 진행" 같은 표현 사용
 - **breaking change 의심 시**: --auto 무시하고 검수 모드 강제
 
@@ -50,7 +50,7 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
    python3 .claude/skills/release-management/scripts/bump_version.py <app> <kind> --dry-run
    ```
    `changed: false` 인 앱은 표에서 제외 (이미 같거나 큰 종류 SNAPSHOT).
-6. **검수 모드**: 변경될 앱 표 (`current → new`) 를 보여주고 AskUserQuestion 으로 승인
+6. **검수 모드**: 변경될 앱 표 (`current → new`) 를 보여주고 사용자에게 승인받음
 7. **승인되면 실제 적용** — 같은 명령에서 `--dry-run` 빼고 실행
 8. **git stage 까지가 default**. commit/push/PR 은 사용자 명시 요청 시.
 
@@ -58,15 +58,15 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
 
 1. **현재 버전 조회** — SNAPSHOT 인 앱들이 finalize 대상
 2. **모두 finalized 면 종료** ("이미 finalize 된 상태입니다")
-3. **develop → main 변경 history** — `git log main..HEAD --pretty=format:"%h %s"` (또는 `--merges` 로 PR 만)
+3. **develop → main 변경 history** — `git log origin/main..HEAD --pretty=format:"%h %s"` (또는 `--merges` 로 PR 만)
 4. **변경 사항 자연어 정리** — 앱별 그룹화, 사용자 친화 문구
 5. **CalVer 결정** — `ls docs/release/<YYYY>.<MM>.*.md` 의 최대 N + 1
 6. **검수 모드**: 결정된 CalVer + finalize 표 + 노트 초안 (Breaking/마이그레이션/롤백 섹션 포함) → 사용자 검수
 7. **승인되면 실행**:
    - 각 SNAPSHOT 앱 finalize: `python3 .claude/skills/release-management/scripts/finalize_version.py <app>`
    - 노트 파일 생성: `python3 .claude/skills/release-management/scripts/new_release_note.py <calver> --apps '<JSON>' --changed '<JSON>'`
-   - 생성된 노트의 빈 섹션 (변경 사항 본문, Breaking 등) Edit 으로 채움
-   - `docs/release/README.md` 의 인덱스에 한 줄 추가 (Edit, "## 인덱스" 아래 최상단)
+   - 생성된 노트의 빈 섹션 (변경 사항 본문, Breaking 등) 을 채움
+   - `docs/release/README.md` 의 인덱스에 한 줄 추가 ("## 인덱스" 아래 최상단)
 8. commit/push/PR 은 사용자 명시 요청 시.
 
 ## hotfix 모드 워크플로
@@ -85,8 +85,8 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
 
 읽기 전용. 다음을 텍스트로 요약:
 - 각 앱 현재 버전 (current_versions.py)
-- 마지막 릴리즈 (`ls -t docs/release/*.md | head -1`)
-- develop 누적 PR 수 (`git log main..HEAD --merges --oneline | wc -l`)
+- 마지막 릴리즈 (`docs/release/README.md` 의 "## 인덱스" 첫 줄)
+- develop 누적 PR 수 (`git log origin/main..HEAD --merges --oneline | wc -l`)
 - 다음 prepare 시 예상 (SNAPSHOT 앱들의 finalized 후보 + 다음 CalVer)
 
 ## 안전 원칙

@@ -44,7 +44,7 @@
 6. **검수** (default)
    - 변경될 앱들의 `current → new` 표를 사용자에게 표시
    - 변경 없는 앱은 표에서 제외
-   - AskUserQuestion 으로 승인 받기 (옵션: "적용", "수정", "취소")
+   - 사용자에게 승인 받기 (선택지: "적용", "수정", "취소")
 
 7. **승인되면 실제 적용**
    ```bash
@@ -80,7 +80,7 @@
 
 3. **develop → main 의 변경 history 수집**
    ```bash
-   git log main..HEAD --pretty=format:"%h %s"
+   git log origin/main..HEAD --pretty=format:"%h %s"
    ```
    머지 커밋, PR 번호, conventional commits 가 있으면 활용.
 
@@ -111,8 +111,8 @@
      ```bash
      python3 scripts/new_release_note.py <calver> --apps '<JSON>' --changed '<JSON>'
      ```
-     생성된 노트의 빈 칸 (변경 사항 본문, Breaking Changes 등) 을 Edit 으로 채움.
-   - `docs/release/README.md` 의 인덱스에 한 줄 추가 (Edit tool, "## 인덱스" 섹션 아래 최상단에).
+     생성된 노트의 빈 칸 (변경 사항 본문, Breaking Changes 등) 을 채움.
+   - `docs/release/README.md` 의 인덱스에 한 줄 추가 ("## 인덱스" 섹션 아래 최상단에).
 
 8. **git stage 까지가 default**. commit + PR 생성은 사용자 명시 요청 시.
 
@@ -170,8 +170,8 @@
 ### 단계
 
 1. `python3 scripts/current_versions.py` — 각 앱 현재 버전
-2. `ls -t docs/release/*.md | head -1` — 마지막 릴리즈
-3. `git log main..HEAD --merges --oneline` — develop 누적 머지 (또는 PR)
+2. `docs/release/README.md` 의 "## 인덱스" 첫 줄 — 마지막 릴리즈 (prepare 가 맨 위에 더한다)
+3. `git log origin/main..HEAD --merges --oneline` — develop 누적 머지 (또는 PR)
 4. **다음 prepare 시 예상 결과 미리보기**:
    - SNAPSHOT 앱들의 finalized 후보 (X.Y.Z-SNAPSHOT → X.Y.Z)
    - 다음 CalVer 후보 (`YYYY.MM.<N+1>`)
