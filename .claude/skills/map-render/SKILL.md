@@ -261,7 +261,7 @@ node "$S/screens.cjs" regress --screens "$REFS/screens.json" --scenes "$RUNS/scr
 
 ## 8. 업로드와 되돌리기
 
-운영 이미지를 바꾸는 일이다. **사용자가 승인한 id만, 사용자가 시킬 때만** 올린다. 언제 하는지는 리포와 사용자의 작업 시간 규칙을 따른다. 처음 올리기 전에 게임 그림을 쓰는 것이 팬 콘텐츠 정책에 맞는지 사용자가 판단했는지 확인한다([sources.md](references/sources.md)). `core-admin`은 운영 프로필(`prod`)로 떠 있어야 한다. 사본의 이미지 주소가 `https://cdn.imstargg.com/`이 아니면 아무것도 보내지 않는다.
+운영 이미지를 바꾸는 일이다. **사용자가 승인한 id만, 사용자가 시킬 때만** 올린다. 처음 올리기 전에 게임 그림을 쓰는 것이 팬 콘텐츠 정책에 맞는지 사용자가 판단했는지 확인한다([sources.md](references/sources.md)). `core-admin`은 운영 프로필(`prod`)로 떠 있어야 한다. 사본의 이미지 주소가 `https://cdn.imstargg.com/`이 아니면 아무것도 보내지 않는다.
 
 1. 승인한 id를 한 줄에 하나씩 `$RUNS/ids.txt`에 적는다. 갤러리에서 사용자가 뺀 맵은 넣지 않는다. 준비된 id는 다음으로 본다.
 
