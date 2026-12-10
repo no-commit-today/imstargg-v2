@@ -4,13 +4,13 @@
 
 **Goal:** 배치가 한 시간마다 새 스냅샷을 statistics 의 백분위 값 테이블로 옮기고, 창 안의 줄을 통째로 다시 세어 지표 · 브롤러마다의 분포 한 세대를 낸다. 화면과 API 는 바뀌지 않는다.
 
-**Architecture:** core-batch 에 tasklet 잡 하나(`playerPercentileJob`)를 더한다. 옮기기는 스냅샷을 (받은 시각, ID) 키셋으로 읽어 JPA 저장소로 넣거나 고쳐 쓰고, 체크포인트 한 줄을 `@Version` 으로 올린다. 다시 세기는 값 테이블을 엔티티가 아닌 프로젝션으로 쪽마다 읽어 메모리에서 값마다 세고, 세대 한 줄과 분포 약 111줄을 한 트랜잭션으로 쓴다. 판정 규칙과 백분위 계산은 core-enum 에 둔다.
+**Architecture:** core-batch 에 tasklet 잡 하나(`playerPercentileJob`)를 더한다. 옮기기는 스냅샷을 (받은 시각, ID) 키셋으로 읽어 JPA 저장소로 넣거나 고쳐 쓰고, 체크포인트 한 줄을 `@Version` 으로 올린다. 묶음은 모두 JSON 한 열(jsonb)이다. 다시 세기는 값 테이블을 엔티티가 아닌 프로젝션으로 쪽마다 읽어 메모리에서 값마다 세고, 세대 한 줄과 분포 약 111줄을 한 트랜잭션으로 쓴다. 판정 규칙과 백분위 계산은 core-enum 에 둔다.
 
 **Tech Stack:** Kotlin 2.3.21, Spring Boot 4.1.2, Spring Batch 6, Spring Data JPA(Hibernate 7.4) · QueryDSL, JUnit 5 · mockk · springmockk · AssertJ, Gradle 9.9.1, `architecture-test`
 
 **Spec:** `docs/superpowers/specs/2026-12-03-player-percentile-design.md` (3.4~3.6, 3.9 의 "배치가 남기는 것", 3.10, 3.11, 4장, 6장, 8장)
 
-**먼저 있어야 하는 것:** `docs/superpowers/plans/2026-12-10-player-snapshot-sweep.md` 의 Task 1·2(스냅샷 엔티티와 브롤러 코덱). 옮기기가 그것을 읽는다.
+**먼저 있어야 하는 것:** `docs/superpowers/plans/2026-12-10-player-snapshot-sweep.md` 의 Task 1·2(스냅샷 엔티티와 브롤러 묶음의 타입). 옮기기가 그것을 읽는다.
 
 **실행할 브랜치:** 계획 A 의 브랜치(`feature/player-snapshot-sweep`)가 합쳐진 뒤의 끝에서 `feature/player-percentile-distribution` 을 딴다. 계획 A 의 Task 1·2 만 끝나 있어도 이 계획의 Task 1~5 는 시작할 수 있다.
 
@@ -50,13 +50,14 @@
 | 빈 계정 | empty account | `PlayerEmptyAccountPolicy` |
 | 경쟁전 참가 | ranked participation | `RankedParticipationPolicy` |
 | 시즌 기록 · 처음 보인 때 | ranked season · first_seen_at | `PlayerPercentileRankedSeasonEntity`, 테이블 `player_percentile_ranked_season` |
-| 트로피 묶음 | brawler trophies(코덱) | 열 `brawler_trophies`, `PlayerPercentileBrawlerTrophiesCodec` |
+| 트로피 묶음 | brawler trophies | 열 `brawler_trophies`(jsonb, `Map<Long, Int>`) |
+| 분포의 묶음 | counts | 열 `counts`(jsonb, `Map<Int, Long>`) |
 
 ## Global Constraints
 
 - statistics 의 코드는 brawlstars 의 테이블을 **읽기만** 한다. `infrastructure.db.core.brawlstars.*` 의 저장소에서 `find…` 가 아닌 메서드를, 엔티티에서 `void` 메서드를 부르지 않는다. 풀 테이블은 읽지도 않는다.
 - 쓰기는 JPA 저장소로만 한다. `org.springframework.jdbc` import, `createNativeQuery(`, `nativeQuery = true`, QueryDSL update·delete·insert 를 쓰지 않는다. `ProductionPinnedViolations.kt` 에 줄을 더하지 않는다. 재서 모자라면 목록에 더할지를 사용자에게 묻는다(설계 3.11).
-- DB 전용 문장(`on conflict`, `merge`)과 DB 전용 함수 · 타입(배열, JSON 함수)을 쓰지 않는다. 테스트 DB 는 H2 다.
+- DB 전용 문장(`on conflict`, `merge`)과 DB 전용 함수(JSON 함수 포함) · 배열 타입을 쓰지 않는다. 테스트 DB 는 H2 다. jsonb 열은 `@JdbcTypeCode(SqlTypes.JSON)` 으로 매핑해 앱이 객체로 읽고 쓴다(설계 결정 55).
 - 패키지: core-batch 는 `com.imstargg.batch.statistics.{job|implement|domain}.percentile`, db-core 는 `com.imstargg.infrastructure.db.core.statistics.percentile`, core-enum 은 `com.imstargg.core.enums`(하위 패키지 없이). `domain` 은 Kotlin · JDK 표준 라이브러리, core-enum, `support:datetime`, 같은 앱의 `domain` 만 import 한다.
 - 새 테이블 · 열 · 인덱스 이름에 `stats_` 머리글을 쓰지 않는다. 날짜 파티션을 쓰지 않는다.
 - 엔티티는 `BaseTimeEntity` 를 잇고 `@Table(name = …)` 을 둔다. `schema.sql` 의 기본 키 아닌 인덱스는 `@Table` 에도 적는다. DDL 은 `schema.sql` 과 `db/migration/V{yyMMdd}__….sql` 둘 다에 멱등하게 적고, 머리에 `적용 시점` · `영향` · `롤백` · `멱등` 주석을 둔다.
@@ -172,33 +173,24 @@ git commit -m "feat(core-enum): 빈 계정 · 경쟁전 참가 판정과 백분�
 
 ---
 
-### Task 2: db-core — 백분위 값 테이블 · 체크포인트 · 트로피 코덱 · 키셋 조회
+### Task 2: db-core — 백분위 값 테이블 · 체크포인트 · 키셋 조회
 
 **Files:**
 - Create: `imstargg-backend/infrastructure/db-core/src/main/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래
-  `PlayerPercentileValueEntity.kt`, `PlayerPercentileCheckpointEntity.kt`, `PlayerPercentileBrawlerTrophiesCodec.kt`, `PlayerPercentileCountsCodec.kt`, `UnsupportedPlayerPercentileVersionException.kt`, `PlayerPercentileValueRow.kt`
+  `PlayerPercentileValueEntity.kt`, `PlayerPercentileCheckpointEntity.kt`, `PlayerPercentileValueRow.kt`
 - Create: `…/statistics/percentile/repository/` 아래 `PlayerPercentileValueJpaRepository.kt`, `PlayerPercentileValueJpaRepositoryCustom.kt`, `PlayerPercentileValueJpaRepositoryCustomImpl.kt`, `PlayerPercentileCheckpointJpaRepository.kt`
 - Modify: `…/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepository.kt` (Custom 을 잇게)
 - Create: `…/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepositoryCustom.kt`, `CollectionPlayerSnapshotJpaRepositoryCustomImpl.kt`
 - Create: `imstargg-backend/infrastructure/db-core/src/main/resources/db/migration/V261212__create_player_percentile_value.sql` (날짜는 쓰는 날로)
 - Modify: `imstargg-backend/infrastructure/db-core/src/main/resources/schema.sql`
 - Create: `…/db-core/src/testFixtures/kotlin/com/imstargg/infrastructure/db/core/test/fixture/PlayerPercentileValueEntityFixture.kt`
-- Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `PlayerPercentileBrawlerTrophiesCodecTest.kt`, `PlayerPercentileCountsCodecTest.kt`, `repository/PlayerPercentileValueJpaRepositoryTest.kt`, `repository/PlayerPercentileCheckpointJpaRepositoryTest.kt`
+- Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `repository/PlayerPercentileValueJpaRepositoryTest.kt`, `repository/PlayerPercentileCheckpointJpaRepositoryTest.kt`
 - Test: `…/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepositoryCustomTest.kt`
 
 **Interfaces:**
 - Consumes: 계획 A 의 `CollectionPlayerSnapshotEntity`, `CollectionPlayerSnapshotResult`
 - Produces:
   ```kotlin
-  object PlayerPercentileBrawlerTrophiesCodec {
-      const val VERSION: Int = 1
-      fun encode(trophiesByBrawlerId: Map<Long, Int>): ByteArray     // 가진 브롤러만. 가진 채 0 은 0 으로 든다
-      fun decode(bytes: ByteArray): Map<Long, Int>                   // 모르는 판이면 UnsupportedPlayerPercentileVersionException
-  }
-  object PlayerPercentileCountsCodec {            // 분포 한 줄의 "값 → 계정 수". 판 1: 판 바이트, LEB128 로 쌍의 수, 값이 작은 순으로 (앞 값과의 차이, 계정 수)
-      fun encode(countsByValue: SortedMap<Int, Long>): ByteArray
-      fun decode(bytes: ByteArray): SortedMap<Int, Long>
-  }
   @Entity @Table(name = "player_percentile_value",
       indexes = [Index(name = "ix_player_percentile_value__received_at", columnList = "received_at, collection_player_id")])
   class PlayerPercentileValueEntity : BaseTimeEntity(), Persistable<Long> {
@@ -207,7 +199,7 @@ git commit -m "feat(core-enum): 빈 계정 · 경쟁전 참가 판정과 백분�
       var trophies: Int?; var highestTrophies: Int?; var expLevel: Int?; var brawlerCount: Int?
       var victories3vs3: Int?; var victoriesSolo: Int?; var victoriesDuo: Int?
       var rankedSeasonId: Int?; var rankedRank: Int?; var rankedElo: Int?; var highestSeasonRankedElo: Int?
-      var brawlerTrophies: ByteArray?                 // columnDefinition = "bytea", 압축하지 않는다
+      var brawlerTrophies: Map<Long, Int>?            // @JdbcTypeCode(SqlTypes.JSON), 열은 jsonb. 가진 브롤러만 키가 있고 가진 채 0 은 0 이다
       fun update(values: PlayerPercentileValueRow)
       companion object { fun from(values: PlayerPercentileValueRow): PlayerPercentileValueEntity }
   }
@@ -230,9 +222,9 @@ git commit -m "feat(core-enum): 빈 계정 · 경쟁전 참가 판정과 백분�
   }
   ```
 
-트로피 코덱의 바이트 형식(판 1, 압축 없음): 첫 바이트는 판 번호, 이어 가변 길이 정수(LEB128)로 브롤러 수, 그리고 브롤러 ID 가 작은 순으로 (앞 브롤러 ID 와의 차이, 트로피) 쌍이다. 첫 브롤러의 차이는 ID 그 자체다.
+트로피 묶음은 JSON 객체 하나다(`{"16000000": 512, "16000001": 0}`). 갖지 않은 브롤러는 키가 없다.
 
-`findAllRowsAfter` 는 QueryDSL `Projections.constructor(PlayerPercentileValueRow::class.java, …)` 로 낸다. 엔티티를 영속성 컨텍스트에 올리지 않는다.
+`findAllRowsAfter` 는 QueryDSL `Projections.constructor(PlayerPercentileValueRow::class.java, …)` 로 낸다. 엔티티를 영속성 컨텍스트에 올리지 않는다. JSON 열이 프로젝션에서 `Map<Long, Int>` 로 오는지를 Step 1 의 테스트가 본다. 오지 않으면 그 열만 문자열로 받아 저장소 구현 안에서 Jackson 2 로 푼다(`PlayerPercentileValueRow` 의 모양은 그대로 둔다).
 
 DDL (마이그레이션과 `schema.sql` 에 같은 문장):
 
@@ -247,7 +239,7 @@ create table if not exists player_percentile_value
     trophies                  int, highest_trophies int, exp_level int, brawler_count int,
     victories_3vs3            int, victories_solo   int, victories_duo int,
     ranked_season_id          int, ranked_rank      int, ranked_elo    int, highest_season_ranked_elo int,
-    brawler_trophies          bytea,
+    brawler_trophies          jsonb,
     created_at                timestamptz not null default now(),
     updated_at                timestamptz not null default now()
 );
@@ -269,21 +261,11 @@ create table if not exists player_percentile_checkpoint
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
 
 ```kotlin
-class PlayerPercentileBrawlerTrophiesCodecTest {
-    @Test fun `묶었다 풀면 같은 값이다`()
-    @Test fun `가진 채 0 인 브롤러와 갖지 않은 브롤러가 갈린다`()   // {16000000 to 0} 을 풀면 키가 있고 값이 0. 16000001 은 키가 없다
-    @Test fun `브롤러 110개의 묶음은 700바이트를 넘지 않는다`()     // ID 16000000..16000109, 트로피 0..3300
-    @Test fun `모르는 판 번호는 읽지 않고 알린다`()
-    @Test fun `빈 묶음도 묶고 푼다`()
-}
-class PlayerPercentileCountsCodecTest {
-    @Test fun `묶었다 풀면 같은 값이다`()
-    @Test fun `빈 분포도 묶고 푼다`()
-    @Test fun `계정 수가 21억을 넘어도 같은 값이다`()
-    @Test fun `모르는 판 번호는 읽지 않고 알린다`()
-}
 class PlayerPercentileValueJpaRepositoryTest(private val sut: PlayerPercentileValueJpaRepository, …) : DbCoreContextTest() {
     @Test fun `키를 직접 넣은 줄을 저장하고 같은 값으로 읽는다`()
+    @Test fun `브롤러 110개의 트로피를 넣고 같은 값으로 읽는다`()
+    @Test fun `가진 채 0 인 브롤러와 갖지 않은 브롤러가 갈린다`()   // {16000000 to 0} 을 읽으면 키가 있고 값이 0, 16000001 은 키가 없다
+    @Test fun `쪽으로 읽은 줄의 트로피 묶음이 저장한 값과 같다`()    // findAllRowsAfter 의 brawlerTrophies
     @Test fun `받은 시각과 ID 순으로 다음 쪽을 준다`()              // 같은 받은 시각의 줄 셋 + 늦은 줄 둘, limit 2 로 끝까지 → 빠짐 · 겹침 없이 다섯
     @Test fun `시작 시각과 같은 줄도 든다`()                      // findAllRowsAfter(t, 0, …) 에 received_at == t 인 줄이 있다
     @Test fun `쪽으로 읽은 줄은 영속성 컨텍스트에 남지 않는다`()     // 읽은 뒤 entityManager.contains 가 아닌, 세션의 엔티티 수가 0
@@ -308,7 +290,7 @@ class CollectionPlayerSnapshotJpaRepositoryCustomTest(…) : DbCoreContextTest()
 
 ```bash
 git add imstargg-backend/infrastructure/db-core
-git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트, 트로피 코덱을 더한다"
+git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트를 더한다"
 ```
 
 ---
@@ -322,7 +304,7 @@ git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트, 트로
 - Test: `…/core-batch/src/test/kotlin/com/imstargg/batch/statistics/implement/percentile/` 아래 `PlayerPercentileValueMapperTest.kt`, `PlayerPercentileValueSyncerTest.kt`
 
 **Interfaces:**
-- Consumes: Task 2 의 저장소 · 엔티티 · 코덱, 계획 A 의 `CollectionPlayerSnapshotBrawlersCodec`, 지금 있는 `JpaBatchTransactionRunner.run { em, qf -> }`
+- Consumes: Task 2 의 저장소 · 엔티티, 계획 A 의 `CollectionPlayerSnapshotEntity.brawlers`, 지금 있는 `JpaBatchTransactionRunner.run { em, qf -> }`
 - Produces:
   ```kotlin
   @ConfigurationProperties(prefix = "app.statistics.player-percentile")
@@ -332,7 +314,7 @@ git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트, 트로
       val recountPageSize: Long = 5_000, val keepGenerations: Int = 48,
   )
   object PlayerPercentileValueMapper {
-      fun toRow(snapshot: CollectionPlayerSnapshotEntity): PlayerPercentileValueRow   // 브롤러 바이트를 풀어 트로피만 다시 묶는다. brawlerCount 는 푼 브롤러 수
+      fun toRow(snapshot: CollectionPlayerSnapshotEntity): PlayerPercentileValueRow   // 브롤러 묶음에서 브롤러 ID → 트로피만 뽑는다. brawlerCount 는 묶음의 브롤러 수
   }
   @Component class PlayerPercentileValueSyncer(…) {
       fun sync(syncFrom: Instant?, overwrite: Boolean): PlayerPercentileSyncResult
@@ -340,7 +322,7 @@ git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트, 트로
   data class PlayerPercentileSyncResult(
       val readCount: Long, val insertedCount: Long, val updatedCount: Long, val skippedCount: Long,
       val foundCount: Long, val notFoundCount: Long, val emptyAccountCount: Long,
-      val brawlersByteSum: Long, val brawlerCountSum: Long,
+      val brawlerCountSum: Long,
       val previousSyncedReceivedAt: Instant?, val syncedReceivedAt: Instant?, val elapsedMillis: Long,
   )
   ```
@@ -354,7 +336,7 @@ git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트, 트로
    - 줄이 있으면: 값 테이블의 받은 시각이 스냅샷보다 **늦으면** 쓰지 않는다. **같으면** `overwrite` 일 때만 `update(row)` 한다. **이르면** `update(row)` 한다.
    - 쪽이 끝나면 `flush` 뒤 `clear` 한다.
 4. 끝까지 읽은 뒤 체크포인트를 `advance(max(앞 지점, 읽은 줄의 가장 늦은 받은 시각))` 하고 `saveAndFlush` 한다. 읽은 줄이 없어도 한다(겹친 실행을 가르기 위해서다). `syncFrom` 으로 되돌린 실행도 지점을 앞 지점보다 이르게 내리지 않는다.
-5. 버전 충돌(`ObjectOptimisticLockingFailureException`)은 잡지 않고 던진다. 모르는 판(`Unsupported…VersionException`)도 던진다. 둘 다 지점이 나아가지 않는다.
+5. 버전 충돌(`ObjectOptimisticLockingFailureException`)은 잡지 않고 던진다. 스냅샷의 묶음을 해석하지 못해 난 예외도 던진다. 둘 다 지점이 나아가지 않는다.
 
 스냅샷이 `NOT_FOUND` 여도 옮긴다. 프로필이 없으면 값 열은 null 이다.
 
@@ -363,7 +345,7 @@ git commit -m "feat(db-core): 백분위 값 테이블과 체크포인트, 트로
 ```kotlin
 class PlayerPercentileValueMapperTest {
     @Test fun `스냅샷의 값을 같은 이름의 열로 옮긴다`()
-    @Test fun `브롤러 묶음에서 트로피만 다시 묶는다`()              // 풀면 {브롤러 ID → 트로피}, brawlerCount == 브롤러 수
+    @Test fun `브롤러 묶음에서 트로피만 뽑는다`()                  // {브롤러 ID → 트로피}, brawlerCount == 브롤러 수
     @Test fun `가진 채 0 인 브롤러가 0 으로 남는다`()
     @Test fun `값이 없는 스냅샷은 값 없이 결과만 옮긴다`()
 }
@@ -377,7 +359,7 @@ class PlayerPercentileValueSyncerTest(private val sut: PlayerPercentileValueSync
     @Test fun `여러 번 건너뛴 뒤에도 그 사이의 줄을 모두 옮긴다`()
     @Test fun `경계 앞뒤에 두 번 받아진 태그는 마지막 것이 남는다`()
     @Test fun `없는 태그로 바뀐 스냅샷을 옮기면 결과가 바뀐다`()
-    @Test fun `모르는 판의 묶음을 만나면 던지고 지점이 나아가지 않는다`()
+    @Test fun `묶음을 해석하지 못하면 던지고 지점이 나아가지 않는다`()   // 테스트에서만 네이티브 SQL 로 스냅샷 한 줄의 brawlers 를 깨진 모양(배열이 아닌 값)으로 바꾼다
     @Test fun `옮긴 줄이 없어도 체크포인트의 줄은 바뀐다`()          // runCount 가 1 는다
     @Test fun `그 사이 다른 실행이 체크포인트를 올렸으면 실패한다`()   // 스냅샷 저장소를 @SpykBean 으로 두고 첫 findAllAfter 가 불릴 때 새 트랜잭션으로 체크포인트를 advance → ObjectOptimisticLockingFailureException
     @Test fun `되돌려 옮겨도 지점은 뒤로 가지 않는다`()
@@ -410,7 +392,7 @@ git commit -m "feat(core-batch): 플레이어 스냅샷을 백분위 값 테이�
 - Test: `…/batch/statistics/implement/percentile/PlayerPercentileValueReaderTest.kt`
 
 **Interfaces:**
-- Consumes: Task 1 의 판정 규칙, Task 2 의 `findAllRowsAfter` · 트로피 코덱
+- Consumes: Task 1 의 판정 규칙, Task 2 의 `findAllRowsAfter`
 - Produces:
   ```kotlin
   class PlayerPercentileAccount(
@@ -451,7 +433,7 @@ git commit -m "feat(core-batch): 플레이어 스냅샷을 백분위 값 테이�
 - 경쟁전은 **현재 시즌이 정해지기 전에** 센다. (시즌 ID, 시간 칸)마다 "점수가 시작 점수이면서 시즌 최고와 같다"가 아닌 줄을 점수별로, 그런 줄은 미참가 수로 센다. 시즌 ID 0 은 미참가다. `rankedDistribution(seasonId, hours)` 가 그 시즌의 칸을 합친다.
 - 값을 인덱스로 하는 늘어나는 `IntArray` 로 센다. `HashMap<Int, Int>` 에 칸마다 담으면 힙이 모자란다(경쟁전은 168칸 × 시즌 수다).
 
-`PlayerPercentileValueReader.read` 는 `findAllRowsAfter(from, 0, recountPageSize)` 부터 마지막 줄의 (받은 시각, ID)로 넘기며 빈 쪽이 올 때까지 읽는다. 쪽마다 트로피 묶음을 풀어 `PlayerPercentileAccount` 로 넘긴다. null 인 정수 열은 0 으로 넘긴다.
+`PlayerPercentileValueReader.read` 는 `findAllRowsAfter(from, 0, recountPageSize)` 부터 마지막 줄의 (받은 시각, ID)로 넘기며 빈 쪽이 올 때까지 읽는다. 줄마다 `PlayerPercentileAccount` 로 넘긴다(트로피 묶음은 프로젝션이 `Map` 으로 준다. null 이면 빈 `Map`). null 인 정수 열은 0 으로 넘긴다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
 
@@ -506,7 +488,7 @@ git commit -m "feat(core-batch): 백분위 값 테이블을 창으로 읽어 값
 - Create: `imstargg-backend/docs/player-percentile-measure.md`
 
 **Interfaces:**
-- Consumes: Task 2~4 의 실제 코드(코덱, 엔티티, `PlayerPercentileValueSyncer`, `PlayerPercentileValueReader`, `PlayerPercentileCounter`), 계획 A 의 스냅샷 엔티티와 브롤러 코덱
+- Consumes: Task 2~4 의 실제 코드(엔티티, `PlayerPercentileValueSyncer`, `PlayerPercentileValueReader`, `PlayerPercentileCounter`), 계획 A 의 스냅샷 엔티티와 브롤러 묶음의 타입
 - Produces: 잰 값의 표(`player-percentile-measure.md`). 뒤 태스크가 쓰는 코드는 없다.
 
 두 테스트는 `@Tag("develop")` 이라 CI 에서 돌지 않는다. `@SpringBootTest(properties = […])` 로 측정용 PostgreSQL 을 가리킨다: `storage.datasource.core.driver-class-name=org.postgresql.Driver`, `storage.datasource.core.jdbc-url=jdbc:postgresql://localhost:15432/measure`, 사용자 · 비밀번호, `storage.datasource.core.data-source-properties.socketTimeout=600`, `spring.jpa.hibernate.ddl-auto=none`.
@@ -534,8 +516,8 @@ docker run -d --name percentile-measure-pg -e POSTGRES_PASSWORD=measure -e POSTG
 
 - [ ] **Step 3: 시드 테스트를 쓴다** (`PlayerPercentileMeasureSeedDevelopTest`)
 
-- 값 테이블에 **1,099만 줄**을 넣는다. 묶음은 실제 코덱이 낸 바이트다. 계정마다 브롤러 60~110개, 트로피는 `(난수² × 3300)` 이고 9% 는 0, 총 트로피 0~150,000, 경쟁전은 30% 가 시즌 51 · 점수 0~12,000, 나머지는 시즌 0. 3% 는 빈 계정, 2% 는 `NOT_FOUND`. 받은 시각은 Step 4 가 다시 적으므로 아무 값이나 둔다.
-- 스냅샷 테이블에는 가장 늦은 **1.8만 줄**(한 시간치)과 그 앞 한 시간치 1.8만 줄을 넣는다. 브롤러 묶음은 실제 브롤러 코덱이 낸 바이트다(아이템을 채운다).
+- 값 테이블에 **1,099만 줄**을 넣는다. 트로피 묶음은 엔티티가 쓰는 JSON 그대로다. 계정마다 브롤러 60~110개, 트로피는 `(난수² × 3300)` 이고 9% 는 0, 총 트로피 0~150,000, 경쟁전은 30% 가 시즌 51 · 점수 0~12,000, 나머지는 시즌 0. 3% 는 빈 계정, 2% 는 `NOT_FOUND`. 받은 시각은 Step 4 가 다시 적으므로 아무 값이나 둔다.
+- 스냅샷 테이블에는 가장 늦은 **1.8만 줄**(한 시간치)과 그 앞 한 시간치 1.8만 줄을 넣는다. 브롤러 묶음은 아이템까지 채운 JSON 이다(엔티티로 넣는다).
 - 1만 줄씩 `saveAll` · `flush` · `clear` 한다.
 
 - [ ] **Step 4: 고쳐 쓰기 SQL 을 쓴다** (`player-percentile-churn.sql`)
@@ -553,7 +535,7 @@ docker run -d --name percentile-measure-pg -e POSTGRES_PASSWORD=measure -e POSTG
 class PlayerPercentileMeasureDevelopTest(…) {
     @Test fun `옮기기 1만8천 줄 - 모두 고쳐 쓰기`()        // 값 테이블에 이미 있는 ID. sync(syncFrom = 한 시간 전, overwrite = false)
     @Test fun `옮기기 1만8천 줄 - 모두 넣기`()            // 그 ID 의 값 줄을 지운 뒤(테스트에서만)
-    @Test fun `한 세대 - 7일 창 약 300만 줄`()           // reader.read(지금 - 7일) + counter.add + counts() + 세 지표의 분포를 꺼내 PlayerPercentileCountsCodec 으로 묶기(줄 수와 바이트 합도 남긴다)
+    @Test fun `한 세대 - 7일 창 약 300만 줄`()           // reader.read(지금 - 7일) + counter.add + counts() + 세 지표의 분포를 꺼내 Jackson 2 로 JSON 바이트로 적기(줄 수와 바이트 합도 남긴다). JSON 을 푸는 시간이 읽기에 들어 있다
     @Test fun `한 세대 - 창에 풀 전체`()                 // reader.read(EPOCH) (세는 쪽은 7일 창 그대로, 읽는 양만 전체)
     @Test fun `읽는 차례 견줌 - ID 키셋에 받은 시각 조건`()  // 테스트 안의 QueryDSL 조회로 같은 300만 줄을 ID 순으로 읽어 시간과 읽은 쪽 수를 견준다
 }
@@ -571,7 +553,7 @@ env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-batch:developTest --tests '*P
 
 - [ ] **Step 7: 잰 값을 문서에 적는다** (`player-percentile-measure.md`)
 
-잰 날, 기계, PostgreSQL 판, 줄 수, 테이블 · 인덱스 크기, 죽은 줄과 자동 정리가 돌았는지, 그리고 Step 5 의 다섯 줄마다 시간 · SQL 수 · 읽은 쪽 수 · 최대 힙을 표로 적는다. 재지 못한 것(운영의 디스크 속도, 전투 수집이 함께 도는 조건, 세대 줄 약 111개를 DB 에 쓰는 시간 — 묶는 시간과 바이트까지만 쟀다)도 적는다.
+잰 날, 기계, PostgreSQL 판, 줄 수, 테이블 · 인덱스 크기, 죽은 줄과 자동 정리가 돌았는지, 그리고 Step 5 의 다섯 줄마다 시간 · SQL 수 · 읽은 쪽 수 · 최대 힙을 표로 적는다. 재지 못한 것(운영의 디스크 속도, 전투 수집이 함께 도는 조건, 세대 줄 약 111개를 DB 에 쓰는 시간 — JSON 으로 적는 시간과 바이트까지만 쟀다)도 적는다. 값 테이블과 스냅샷 테이블의 한 줄 크기(`pg_column_size` 의 평균과 테이블 크기 ÷ 줄 수)도 함께 적는다. 설계 5장의 크기는 jsonb 로 이 모양을 잰 것이 아니다.
 
 - [ ] **Step 8: 커밋한다**
 
@@ -598,7 +580,7 @@ git commit -m "test(core-batch): 백분위의 옮기기와 다시 세기 비용�
 - Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `repository/PlayerPercentileGenerationJpaRepositoryTest.kt`, `repository/PlayerPercentileRankedSeasonJpaRepositoryTest.kt`
 
 **Interfaces:**
-- Consumes: Task 2 의 `PlayerPercentileCountsCodec`(분포 줄의 `counts` 는 그 코덱이 낸 바이트다)
+- Consumes: 없음(앞 태스크의 타입을 쓰지 않는다)
 - Produces:
   ```kotlin
   @Entity @Table(name = "player_percentile_generation")
@@ -611,7 +593,7 @@ git commit -m "test(core-batch): 백분위의 옮기기와 다시 세기 비용�
   class PlayerPercentileDistributionEntity(
       val generationId: Long, val metric: PlayerPercentileMetric,
       val brawlerBrawlStarsId: Long,              // 브롤러 지표가 아니면 0
-      val denominator: Long, val counts: ByteArray,               // columnDefinition = "bytea"
+      val denominator: Long, val counts: Map<Int, Long>,          // @JdbcTypeCode(SqlTypes.JSON), 열은 jsonb. 값 → 계정 수
   ) : BaseTimeEntity() { val id: Long? }          // SEQUENCE player_percentile_distribution_seq, allocationSize 100
   @Entity @Table(name = "player_percentile_ranked_season")
   class PlayerPercentileRankedSeasonEntity(
@@ -639,7 +621,8 @@ class PlayerPercentileGenerationJpaRepositoryTest(…) : DbCoreContextTest() {
     @Test fun `가장 새 세대는 번호가 가장 큰 것이다`()
     @Test fun `한 세대의 분포 줄을 모두 읽는다`()
     @Test fun `한 세대에 같은 지표와 브롤러를 두 번 넣지 못한다`()      // DataIntegrityViolationException
-    @Test fun `분포의 묶음 1MB 를 넣고 읽는다`()
+    @Test fun `값 15만 가지의 분포를 넣고 같은 값으로 읽는다`()
+    @Test fun `계정 수가 21억을 넘어도 같은 값으로 읽는다`()
 }
 class PlayerPercentileRankedSeasonJpaRepositoryTest(…) : DbCoreContextTest() {
     @Test fun `처음 보인 때가 없는 시즌을 저장하고 읽는다`()
@@ -736,7 +719,7 @@ git commit -m "feat(core-batch): 백분위의 현재 시즌과 경쟁전 창을 
 - Test: `…/batch/statistics/job/percentile/PlayerPercentileJobConfigTest.kt`
 
 **Interfaces:**
-- Consumes: Task 3 의 `PlayerPercentileValueSyncer.sync`, Task 4 의 리더 · 카운터, Task 6 의 엔티티 · 저장소 · 코덱, Task 7 의 `PlayerPercentileGenerationPlanner.plan`
+- Consumes: Task 3 의 `PlayerPercentileValueSyncer.sync`, Task 4 의 리더 · 카운터, Task 6 의 엔티티 · 저장소, Task 7 의 `PlayerPercentileGenerationPlanner.plan`
 - Produces:
   ```kotlin
   @Component class PlayerPercentileRecounter(…) {
@@ -744,7 +727,7 @@ git commit -m "feat(core-batch): 백분위의 현재 시즌과 경쟁전 창을 
   }
   class PlayerPercentileRecountResult(
       val generationId: Long, val counts: PlayerPercentileCounts, val draft: PlayerPercentileGenerationDraft,
-      val distributionBytes: Long, val elapsedMillis: Long,
+      val distributionValueCount: Long, val elapsedMillis: Long,   // 분포 줄들의 값 가짓수 합
   )
   @Component class PlayerPercentileGenerationWriter(…) {
       fun write(draft: PlayerPercentileGenerationDraft): Long            // 세대 번호. 한 트랜잭션
@@ -766,7 +749,7 @@ git commit -m "feat(core-batch): 백분위의 현재 시즌과 경쟁전 창을 
 
 ```kotlin
 class PlayerPercentileGenerationWriterTest(private val sut: PlayerPercentileGenerationWriter, …) : CoreBatchContextTest() {
-    @Test fun `세대 한 줄과 지표마다의 분포 줄을 쓴다`()               // 브롤러 둘이면 분포 4줄, 분모와 풀어 본 계정 수가 초안과 같다
+    @Test fun `세대 한 줄과 지표마다의 분포 줄을 쓴다`()               // 브롤러 둘이면 분포 4줄, 분모와 읽어 본 계정 수가 초안과 같다
     @Test fun `경쟁전이 없으면 경쟁전 줄을 쓰지 않는다`()
     @Test fun `셀 것이 없어도 세대가 난다`()                         // 분모 0 의 총 트로피 한 줄
     @Test fun `처음 본 시즌을 기록한다`()
@@ -781,7 +764,7 @@ class PlayerPercentileJobConfigTest(private val jobOperator: JobOperator, @Quali
     @Test fun `같은 실행이 옮긴 값을 다시 세기가 본다`()               // 1차 실행 뒤 스냅샷의 트로피를 바꿔 다시 받은 것으로 두고 2차 실행 → 새 세대의 분포가 새 값
     @Test fun `순회가 멈춰 기준 시각이 같아도 세대는 실행마다 난다`()    // 스냅샷을 그대로 두고 두 번 → 세대 2, referenceAt 같음
     @Test fun `규칙에 걸리는 줄이 바뀌면 옮기지 않고도 결과가 바뀐다`()  // 값 줄 하나를 빈 계정 값으로 틀고 다시 → 분모가 1 준다
-    @Test fun `옮기기가 실패하면 세대를 내지 않는다`()                 // 모르는 판의 스냅샷 한 줄 → FAILED, 세대 수 그대로, 지점 그대로
+    @Test fun `옮기기가 실패하면 세대를 내지 않는다`()                 // 묶음이 깨진 스냅샷 한 줄(Task 3 의 같은 테스트와 같은 방법) → FAILED, 세대 수 그대로, 지점 그대로
     @Test fun `체크포인트가 그 사이 올라가 있으면 실패하고 세대를 내지 않는다`()   // Task 3 의 같은 테스트와 같은 자리(@SpykBean 의 첫 findAllAfter)에서 끼어든다 → FAILED, 세대 0
     @Test fun `스냅샷이 한 줄도 없으면 세대 없이 끝난다`()             // COMPLETED, 세대 0
     @Test fun `되돌려 덮어쓰는 인자를 받는다`()                      // syncFrom=1970-01-01T00:00:00Z overwrite=true → 틀어 둔 값 줄이 스냅샷 값으로
@@ -834,8 +817,8 @@ git commit -m "feat(core-batch): 플레이어 백분위 잡이 옮기고 다시 
 | 갈래 | 키 |
 |---|---|
 | `옮기기` | `read inserted updated skipped previousCheckpoint checkpoint elapsedMs` |
-| `옮긴 구성` | `found notFound emptyAccount avgBrawlersBytes avgBrawlerCount` |
-| `다시 세기` | `generation referenceAt read elapsedMs trophyDenominator rankedDenominator brawlerCount minBrawlerDenominator maxBrawlerDenominator distributionBytes` |
+| `옮긴 구성` | `found notFound emptyAccount avgBrawlerCount` |
+| `다시 세기` | `generation referenceAt read elapsedMs trophyDenominator rankedDenominator brawlerCount minBrawlerDenominator maxBrawlerDenominator distributionValueCount` |
 | `경쟁전` | `seasonCounts(24시간 안, 시즌 ID 별) participants nonParticipants currentSeason seasonAgeHours windowHours` |
 | `분위수` | `trophyMedian trophyTop10 trophyTop1 rankedMedian rankedTop10 rankedTop1` |
 | `경쟁전 창별` | 창 `1 3 6 12 24 72 168` 마다 `participants` 와 `RANKED_PROBES` 의 반올림 전 백분위 |

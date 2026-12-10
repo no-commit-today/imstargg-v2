@@ -4,13 +4,13 @@
 
 **Goal:** 워커가 수집 대상 플레이어 풀을 한 바퀴씩 돌며 `/players/{tag}` 를 받아, 풀 테이블 옆의 스냅샷 테이블에 계정마다 한 줄로 넣거나 고쳐 쓴다.
 
-**Architecture:** core-worker 의 brawlstars 수집에 스케줄 하나를 더한다. 스케줄 틱은 일을 가상 스레드에 넘기고 바로 돌아온다. 두 파드는 커서 한 줄을 `@Version` 낙관락으로 나눠 가져가고, 받은 프로필은 플레이어 값 열과 앱이 묶어 압축한 브롤러 바이트 한 열로 저장한다. 풀 테이블과 `player` 쪽 테이블은 고치지 않는다.
+**Architecture:** core-worker 의 brawlstars 수집에 스케줄 하나를 더한다. 스케줄 틱은 일을 가상 스레드에 넘기고 바로 돌아온다. 두 파드는 커서 한 줄을 `@Version` 낙관락으로 나눠 가져가고, 받은 프로필은 플레이어 값 열과 브롤러 묶음의 JSON 한 열(jsonb)로 저장한다. 풀 테이블과 `player` 쪽 테이블은 고치지 않는다.
 
 **Tech Stack:** Kotlin 2.3.21, Spring Boot 4.1.2, Spring Data JPA(Hibernate 7.4), JUnit 5 · mockk · springmockk · AssertJ, Gradle 9.9.1, `architecture-test`
 
 **Spec:** `docs/superpowers/specs/2026-12-03-player-percentile-design.md` (3.1~3.3, 3.9 의 "순회가 남기는 것", 3.10, 3.11, 4장, 6장, 8장)
 
-**짝이 되는 계획:** `docs/superpowers/plans/2026-12-10-player-percentile-distribution.md` (statistics 쪽). 그 계획은 이 계획의 Task 1·2 가 만든 스냅샷 엔티티와 브롤러 코덱을 읽는다. 이 계획이 먼저다.
+**짝이 되는 계획:** `docs/superpowers/plans/2026-12-10-player-percentile-distribution.md` (statistics 쪽). 그 계획은 이 계획의 Task 1·2 가 만든 스냅샷 엔티티와 브롤러 묶음의 타입을 읽는다. 이 계획이 먼저다.
 
 **실행할 브랜치:** 설계 문서와 이 계획은 `claude/ranking-system-design-144000` 에만 있다(push 전). 이 브랜치의 끝에서 `feature/player-snapshot-sweep` 을 따서 실행한다. `develop` 에서 새로 따면 설계 문서가 없다.
 
@@ -21,7 +21,7 @@
 - 설계 3.11 의 "전투 수집과 주기 새로고침은 Service 가 클라이언트를 직접 쓰고 있고 고정된 위반"은 이제 없다. 고정 목록에는 SQL 파일 넷만 남았다. 순회가 `implement` 로 공식 API 를 부르는 것은 그대로다.
 - 전투 수집은 dev 와 prod 에 켜져 있다. 순회는 설계대로 **prod 에만** 켠다(dev 의 제한기는 초당 1회다).
 - 리포에 Micrometer 를 쓰는 곳이 없다. 설계 3.9 의 "순회가 남기는 것(로그나 지표)"은 **주기 요약 로그**로 낸다.
-- 리포에 `ByteArray` 열이 없었다. `columnDefinition = "bytea"` 와 키를 직접 넣는 `Persistable` 엔티티가 H2(MODE=PostgreSQL)에서 1.5MB 까지 넣고 읽히는 것을 2026-12-10 에 임시 테스트로 확인했다.
+- 브롤러 묶음은 JSON 한 열(jsonb)이다(설계 결정 55, 2026-12-10 에 사용자가 바이트 대신 골랐다). 리포의 다른 jsonb 열(`BaseCollectionBattleEntity.teams`)과 같은 `@JdbcTypeCode(SqlTypes.JSON)` 매핑이다. 이 리포에서 Hibernate 는 JSON 열을 Jackson 2(`com.fasterxml`)로 읽고 쓴다. 키를 직접 넣는 `Persistable` 엔티티가 H2(MODE=PostgreSQL)에서 되는 것은 2026-12-10 에 임시 테스트로 확인했다.
 - 워커의 파드 수 2 는 `imstargg-deploy/apps/prod/core-worker/values.yaml` 의 `replicaCount: 2` 다.
 
 ## 이름표 (이 계획이 정한 것. Task 1 에서 사전에 먼저 등록한다)
@@ -35,7 +35,7 @@
 | 스냅샷 | snapshot | `CollectionPlayerSnapshotEntity`, 테이블 `collection_player_snapshot` |
 | 받은 시각 | received_at | `receivedAt` |
 | 결과(있음 / 없는 태그) | result | `CollectionPlayerSnapshotResult { FOUND, NOT_FOUND }` |
-| 브롤러 묶음 | brawlers(코덱) | 열 `brawlers`, `CollectionPlayerSnapshotBrawlersCodec` |
+| 브롤러 묶음 | brawlers | 열 `brawlers`(jsonb), `CollectionPlayerSnapshotBrawler` |
 | 새로 받기 | refresh | `CollectionPlayerSnapshotRefresher` |
 
 풀 테이블의 ID 를 담는 키 열은 `collection_player_id` 다(`stats_` 머리글을 쓰지 않는다, 설계 4장).
@@ -44,7 +44,7 @@
 
 - 풀 테이블(`stats_player`)의 엔티티, 지금 있는 조회 셋, 상태 쓰기, 그 테스트를 고치지 않는다. `player` · `player_brawler` 도 쓰지 않는다.
 - 쓰기는 JPA 저장소로만 한다. `org.springframework.jdbc` import, `createNativeQuery(`, `nativeQuery = true`, QueryDSL update·delete·insert 를 쓰지 않는다. `ProductionPinnedViolations.kt` 에 줄을 더하지 않는다.
-- DB 전용 문장(`on conflict`, `merge`)과 DB 전용 함수를 쓰지 않는다. 테스트 DB 는 H2 다.
+- DB 전용 문장(`on conflict`, `merge`)과 DB 전용 함수(JSON 함수 포함)를 쓰지 않는다. 테스트 DB 는 H2 다. jsonb 열은 `@JdbcTypeCode(SqlTypes.JSON)` 으로 매핑해 앱이 객체로 읽고 쓴다.
 - 패키지는 `com.imstargg.worker.brawlstars.{schedule|application|implement|domain}.collection`, db-core 는 `com.imstargg.infrastructure.db.core.brawlstars.collection`. 공식 API 클라이언트는 `implement` 만 쓴다. `schedule` 은 `implement` 를 쓰지 않는다.
 - 엔티티는 `BaseTimeEntity` 를 잇고 `@Table(name = …)` 을 둔다. 바뀌는 열은 `var … protected set`. `schema.sql` 의 기본 키 아닌 인덱스는 `@Table` 에도 적는다.
 - DDL 은 `schema.sql` 과 `db/migration/V{yyMMdd}__….sql` 둘 다에, 멱등하게(`create … if not exists`) 적는다. 마이그레이션 머리에 `적용 시점` · `영향` · `롤백` · `멱등` 주석을 둔다.
@@ -66,34 +66,30 @@
 
 ---
 
-### Task 1: db-core — 용어 등록과 브롤러 코덱
+### Task 1: db-core — 용어 등록과 브롤러 묶음의 타입
 
 **Files:**
 - Modify: `docs/superglossary/glossary.md`
 - Create: `imstargg-backend/infrastructure/db-core/src/main/kotlin/com/imstargg/infrastructure/db/core/brawlstars/collection/CollectionPlayerSnapshotBrawler.kt`
 - Create: `…/brawlstars/collection/CollectionPlayerSnapshotGear.kt`
-- Create: `…/brawlstars/collection/CollectionPlayerSnapshotBrawlersCodec.kt`
-- Create: `…/brawlstars/collection/UnsupportedCollectionPlayerSnapshotVersionException.kt`
-- Test: `imstargg-backend/infrastructure/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/brawlstars/collection/CollectionPlayerSnapshotBrawlersCodecTest.kt`
+- Test: `imstargg-backend/infrastructure/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/brawlstars/collection/CollectionPlayerSnapshotBrawlerJsonTest.kt`
 
 **Interfaces:**
-- Produces:
+- Produces (스냅샷의 `brawlers` 열에 JSON 배열로 들어가는 타입이다. 필드 이름이 곧 JSON 의 키다):
   ```kotlin
+  @JsonIgnoreProperties(ignoreUnknown = true)
   data class CollectionPlayerSnapshotBrawler(
       val brawlerBrawlStarsId: Long, val power: Int, val rank: Int, val trophies: Int, val highestTrophies: Int,
-      val prestigeLevel: Int, val currentWinStreak: Int, val maxWinStreak: Int, val skinBrawlStarsId: Long?,
-      val buffyHyperCharge: Boolean, val buffyGadget: Boolean, val buffyStarPower: Boolean,
-      val gadgetBrawlStarsIds: List<Long>, val starPowerBrawlStarsIds: List<Long>,
-      val hyperChargeBrawlStarsIds: List<Long>, val gears: List<CollectionPlayerSnapshotGear>,
+      val prestigeLevel: Int = 0, val currentWinStreak: Int = 0, val maxWinStreak: Int = 0, val skinBrawlStarsId: Long? = null,
+      val buffyHyperCharge: Boolean = false, val buffyGadget: Boolean = false, val buffyStarPower: Boolean = false,
+      val gadgetBrawlStarsIds: List<Long> = emptyList(), val starPowerBrawlStarsIds: List<Long> = emptyList(),
+      val hyperChargeBrawlStarsIds: List<Long> = emptyList(), val gears: List<CollectionPlayerSnapshotGear> = emptyList(),
   )
+  @JsonIgnoreProperties(ignoreUnknown = true)
   data class CollectionPlayerSnapshotGear(val brawlStarsId: Long, val level: Int)
-  object CollectionPlayerSnapshotBrawlersCodec {
-      const val VERSION: Int = 1
-      fun encode(brawlers: List<CollectionPlayerSnapshotBrawler>): ByteArray
-      fun decode(bytes: ByteArray): List<CollectionPlayerSnapshotBrawler>   // 모르는 판이면 UnsupportedCollectionPlayerSnapshotVersionException
-  }
-  class UnsupportedCollectionPlayerSnapshotVersionException(val version: Int) : RuntimeException
   ```
+
+판 번호를 두지 않는다(설계 3.3). 게임이 값을 더하면 기본값이 있는 필드를 더한다. 읽는 쪽은 모르는 필드를 무시하고 없는 필드를 기본값으로 읽는다. 그래서 워커와 배치의 배포 순서가 필드를 더할 때에는 상관없다.
 
 - [ ] **Step 1: 용어를 사전에 등록한다**
 
@@ -109,48 +105,34 @@
 
 - [ ] **Step 2: 실패하는 테스트를 쓴다**
 
+Hibernate 가 JSON 열에 쓰는 것과 같은 Jackson 2 매퍼(`com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()`)로 본다.
+
 ```kotlin
-class CollectionPlayerSnapshotBrawlersCodecTest {
-    @Test fun `묶었다 풀면 같은 값이다`()            // 브롤러 3개(아이템 섞음) → decode(encode(x)) == x
-    @Test fun `브롤러가 하나이고 아이템이 없어도 같은 값이다`()
-    @Test fun `스킨이 없으면 null 로 돌아온다`()
-    @Test fun `브롤러 110개를 모두 가진 계정도 같은 값이다`()   // 가젯 2·스타 파워 2·기어 6·하이퍼차지 1 씩
-    @Test fun `첫 바이트는 판 번호다`()               // encode(x)[0].toInt() == 1
-    @Test fun `모르는 판 번호는 읽지 않고 알린다`()      // byteArrayOf(9, …) → UnsupportedCollectionPlayerSnapshotVersionException(version = 9)
-    @Test fun `빈 목록도 묶고 푼다`()
+class CollectionPlayerSnapshotBrawlerJsonTest {
+    @Test fun `JSON 으로 적었다 읽으면 같은 값이다`()            // 브롤러 3개(아이템 섞음)
+    @Test fun `모르는 필드가 있어도 읽는다`()                    // {"brawlerBrawlStarsId":…, …, "someNewField": 1} → 읽힌다
+    @Test fun `없는 필드는 기본값으로 읽는다`()                  // 필수 다섯(ID, power, rank, trophies, highestTrophies)만 든 JSON → 연승 0, 스킨 null, 아이템 빈 목록
+    @Test fun `기어도 모르는 필드를 무시한다`()
+    @Test fun `키 이름은 필드 이름 그대로다`()                  // 적은 JSON 에 "brawlerBrawlStarsId", "gadgetBrawlStarsIds", "gears" 가 있다
 }
 ```
 
 - [ ] **Step 3: 실패를 확인한다**
 
-Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*CollectionPlayerSnapshotBrawlersCodecTest*'`
+Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*CollectionPlayerSnapshotBrawlerJsonTest*'`
 Expected: FAIL (컴파일 오류 — 타입이 없다)
 
-- [ ] **Step 4: 코덱을 구현한다**
-
-바이트 형식(판 1). 첫 바이트는 판 번호, 나머지는 `java.util.zip.Deflater`(기본 수준)로 압축한 본문이다. 본문은 `DataOutputStream` 으로 적는다.
-
-```
-short  브롤러 수
-브롤러마다:
-  int id · byte power · short rank · int trophies · int highestTrophies
-  short prestigeLevel · short currentWinStreak · short maxWinStreak
-  int skinId (없으면 0) · byte buffies (1=hyperCharge, 2=gadget, 4=starPower 의 합)
-  byte 가젯 수 + int id…  · byte 스타 파워 수 + int id…  · byte 하이퍼차지 수 + int id…
-  byte 기어 수 + (int id, byte level)…
-```
-
-ID 는 `Long` 으로 받고 `int` 로 적는다(공식 ID 는 16,000,000 대와 23,000,000 대다). 범위를 벗어나면 `require` 로 막는다.
+- [ ] **Step 4: 타입을 구현한다**
 
 - [ ] **Step 5: 통과를 확인한다**
 
-Run: 위와 같음. Expected: PASS (7 tests)
+Run: 위와 같음. Expected: PASS (5 tests)
 
 - [ ] **Step 6: 커밋한다**
 
 ```bash
 git add docs/superglossary/glossary.md imstargg-backend/infrastructure/db-core
-git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 코덱을 더한다"
+git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 묶음 타입을 더한다"
 ```
 
 ---
@@ -171,7 +153,7 @@ git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 코덱을 더�
 - Test: `…/collection/repository/CollectionPlayerSweepCursorJpaRepositoryTest.kt`
 
 **Interfaces:**
-- Consumes: Task 1 의 코덱(바이트는 호출하는 쪽이 만들어 넘긴다. 엔티티는 `ByteArray` 만 안다)
+- Consumes: Task 1 의 `CollectionPlayerSnapshotBrawler`
 - Produces:
   ```kotlin
   enum class CollectionPlayerSnapshotResult { FOUND, NOT_FOUND }
@@ -185,11 +167,11 @@ git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 코덱을 더�
       var receivedAt: Instant; protected set
       var result: CollectionPlayerSnapshotResult; protected set
       var profile: CollectionPlayerSnapshotProfileEmbeddable?; protected set
-      var brawlers: ByteArray?; protected set            // columnDefinition = "bytea"
-      fun updateFound(profile: CollectionPlayerSnapshotProfileEmbeddable, brawlers: ByteArray, receivedAt: Instant)
+      var brawlers: List<CollectionPlayerSnapshotBrawler>?; protected set   // @JdbcTypeCode(SqlTypes.JSON), 열은 jsonb
+      fun updateFound(profile: CollectionPlayerSnapshotProfileEmbeddable, brawlers: List<CollectionPlayerSnapshotBrawler>, receivedAt: Instant)
       fun markNotFound(receivedAt: Instant)              // profile · brawlers 는 그대로 둔다
       companion object {
-          fun found(collectionPlayerId: Long, profile: …, brawlers: ByteArray, receivedAt: Instant): CollectionPlayerSnapshotEntity
+          fun found(collectionPlayerId: Long, profile: …, brawlers: List<CollectionPlayerSnapshotBrawler>, receivedAt: Instant): CollectionPlayerSnapshotEntity
           fun notFound(collectionPlayerId: Long, receivedAt: Instant): CollectionPlayerSnapshotEntity
       }
   }
@@ -212,8 +194,8 @@ git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 코덱을 더�
 
 ```kotlin
 class CollectionPlayerSnapshotJpaRepositoryTest(private val sut: CollectionPlayerSnapshotJpaRepository, private val entityManager: EntityManager) : DbCoreContextTest() {
-    @Test fun `키를 직접 넣은 줄을 저장하고 같은 값으로 읽는다`()      // found(…) 저장 → clear → 프로필 28개 값·brawlers 바이트·receivedAt·result=FOUND
-    @Test fun `브롤러 바이트 3KB 를 넣고 읽는다`()
+    @Test fun `키를 직접 넣은 줄을 저장하고 같은 값으로 읽는다`()      // found(…) 저장 → clear → 프로필 28개 값·brawlers·receivedAt·result=FOUND
+    @Test fun `브롤러 110개의 묶음을 넣고 같은 값으로 읽는다`()        // 가젯 2·스타 파워 2·기어 6·하이퍼차지 1 씩
     @Test fun `다시 받으면 같은 줄을 통째로 고친다`()                // updateFound 뒤 count() == 1, 값이 새 것
     @Test fun `없는 태그로 표시해도 앞서 받은 값이 남는다`()           // markNotFound → result=NOT_FOUND, profile·brawlers 그대로, receivedAt 만 새 값
     @Test fun `처음부터 없는 태그는 값 없이 결과와 받은 시각만 든다`()   // notFound(…) → profile == null, brawlers == null
@@ -245,7 +227,7 @@ create table if not exists collection_player_snapshot
     received_at          timestamptz not null,
     result               varchar(25) not null,
     -- 프로필 열 28개 (위 목록, 모두 null 허용. 타입은 player 테이블과 같게)
-    brawlers             bytea,
+    brawlers             jsonb,
     created_at           timestamptz not null default now(),
     updated_at           timestamptz not null default now()
 );
@@ -407,7 +389,7 @@ git commit -m "feat(core-worker): 순회 커서에서 대상을 나눠 가져간
 - Test: `…/worker/brawlstars/implement/collection/CollectionPlayerSnapshotRefresherTest.kt`
 
 **Interfaces:**
-- Consumes: Task 1 의 코덱, Task 2 의 엔티티 · 저장소, Task 4 의 `CollectionPlayerSweepTarget`, 지금 있는 `BrawlStarsClient.getPlayerInformation(playerTag)` · `BrawlStarsApiFailureClassifier.classify(ex)` · `Clock`
+- Consumes: Task 1 의 `CollectionPlayerSnapshotBrawler`, Task 2 의 엔티티 · 저장소, Task 4 의 `CollectionPlayerSweepTarget`, 지금 있는 `BrawlStarsClient.getPlayerInformation(playerTag)` · `BrawlStarsApiFailureClassifier.classify(ex)` · `Clock`
 - Produces:
   ```kotlin
   data class CollectionPlayerSnapshotWrite(val inserted: Boolean, val previousReceivedAt: Instant?)
@@ -439,7 +421,7 @@ git commit -m "feat(core-worker): 순회 커서에서 대상을 나눠 가져간
 
 ```kotlin
 class CollectionPlayerSnapshotWriterTest(private val sut: CollectionPlayerSnapshotWriter, …) : CoreWorkerContextTest() {
-    @Test fun `줄이 없으면 넣는다`()                          // inserted=true, previousReceivedAt=null. 줄의 값이 응답과 같고 brawlers 를 풀면 응답의 브롤러와 같다
+    @Test fun `줄이 없으면 넣는다`()                          // inserted=true, previousReceivedAt=null. 줄의 값이 응답과 같고 brawlers 가 응답의 브롤러와 같다(아이템은 ID 만)
     @Test fun `줄이 있으면 통째로 고치고 앞선 받은 시각을 돌려준다`()  // inserted=false, previousReceivedAt=앞 값. count()==1
     @Test fun `없는 태그는 결과만 바꾸고 값은 남긴다`()
     @Test fun `처음부터 없는 태그는 값 없는 줄을 넣는다`()
@@ -625,7 +607,7 @@ git commit -m "feat(core-worker): 수집 대상 플레이어 풀을 순회하며
   1. 요약 로그의 키마다의 뜻과, 평소 값(`skippedTicks` · `heldBatches` · `rewrittenWithin7Days` 는 0 에 가깝다).
   2. 커서를 보는 SQL 과 한 바퀴의 길이를 내는 식(풀의 줄 수 ÷ (파드당 초당 수 × 파드 수)).
   3. 속도나 파드 수를 바꾸기 전에 볼 것: 한 바퀴가 7일보다 짧아지면 백분위의 뜻이 바뀐다(설계 7장). `slice-count` 는 바꾸지 않는다.
-  4. 브롤러 코덱의 판을 올릴 때는 읽는 쪽(core-batch)을 워커보다 먼저 올린다.
+  4. 브롤러 묶음에 필드를 더하는 배포는 순서를 가리지 않는다. 필드의 뜻을 바꾸거나 지울 때는 읽는 쪽(core-batch)을 워커보다 먼저 올린다. 묶음의 크기를 보는 SQL(`avg(pg_column_size(brawlers))`)도 적는다.
 
 - [ ] **Step 4: 버전을 올린다**
 
