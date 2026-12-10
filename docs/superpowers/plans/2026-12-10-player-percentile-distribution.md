@@ -10,9 +10,9 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-03-player-percentile-design.md` (3.4~3.6, 3.9 의 "배치가 남기는 것", 3.10, 3.11, 4장, 6장, 8장)
 
-**먼저 있어야 하는 것:** `docs/superpowers/plans/2026-12-10-player-snapshot-sweep.md` 의 Task 1·2(스냅샷 엔티티와 브롤러 묶음의 타입). 옮기기가 그것을 읽는다.
+**먼저 있어야 하는 것:** `docs/superpowers/plans/2026-12-10-player-snapshot-refresh.md` 의 Task 1·2(스냅샷 엔티티와 브롤러 묶음의 타입). 옮기기가 그것을 읽는다.
 
-**실행할 브랜치:** 계획 A 의 브랜치(`feature/player-snapshot-sweep`)가 합쳐진 뒤의 끝에서 `feature/player-percentile-distribution` 을 딴다. 계획 A 의 Task 1·2 만 끝나 있어도 이 계획의 Task 1~5 는 시작할 수 있다.
+**실행할 브랜치:** 계획 A 의 브랜치(`feature/player-snapshot-refresh`)가 합쳐진 뒤의 끝에서 `feature/player-percentile-distribution` 을 딴다. 계획 A 의 Task 1·2 만 끝나 있어도 이 계획의 Task 1~5 는 시작할 수 있다.
 
 ## 관문: Task 5 뒤에 멈춘다
 
@@ -71,7 +71,7 @@
 ## Review Focus
 
 1. 같은 실행의 옮기기가 방금 쓴 줄을 다시 세기가 옛 값으로 읽을 때 — 다시 세기는 프로젝션으로 읽어 옮긴 값을 본다(Task 8 의 잡 테스트).
-2. 순회가 멈춰 기준 시각이 머무는 동안 실행이 이어질 때 — 세대는 실행마다 새 번호로 나고, 기준 시각이 같아도 부딪히지 않는다(Task 6·8).
+2. 스냅샷 수집이 멈춰 기준 시각이 머무는 동안 실행이 이어질 때 — 세대는 실행마다 새 번호로 나고, 기준 시각이 같아도 부딪히지 않는다(Task 6·8).
 3. 수동 실행과 정기 실행이 겹칠 때 — 체크포인트를 늦게 올리려는 쪽이 실패하고 세대를 내지 않는다(Task 3·8).
 4. 스냅샷이 404 로 바뀐 계정 — 값은 남아 있어도 어느 지표에도 세지 않는다(Task 3·4).
 5. 창 안에 줄이 하나도 없거나 분모가 1,000 에 못 미칠 때 — 세대는 나고(분모 0), 백분위는 내지 않는다(Task 1·7).
@@ -522,7 +522,7 @@ docker run -d --name percentile-measure-pg -e POSTGRES_PASSWORD=measure -e POSTG
 
 - [ ] **Step 4: 고쳐 쓰기 SQL 을 쓴다** (`player-percentile-churn.sql`)
 
-순회가 한 바퀴 넘게 돈 것처럼 값 테이블을 4% 씩 32번 고쳐 쓴다. r번째(0~31)는 `collection_player_id % 25 = r % 25` 인 줄의 `trophies` 를 고치고 `received_at` 을 `기준 시각 - (31 - r)일` 안의 고른 시각으로 적는다. 끝나면 7일 창에 마지막 일곱 번의 줄(28%, 약 300만)이 들고, 그 줄이 본체 전체에 흩어져 있다. 스냅샷에 넣은 두 시간치는 그보다 늦은 시각으로 둔다. 문장 사이에 정리 명령을 넣지 않는다. 끝난 뒤 `pg_stat_user_tables` 의 `n_dead_tup`, `last_autovacuum`, `autovacuum_count` 와 `pg_relation_size` · `pg_indexes_size` 를 읽는 문장을 둔다.
+스냅샷 수집이 풀의 줄 수보다 많이 받은 뒤처럼 값 테이블을 4% 씩 32번 고쳐 쓴다. r번째(0~31)는 `collection_player_id % 25 = r % 25` 인 줄의 `trophies` 를 고치고 `received_at` 을 `기준 시각 - (31 - r)일` 안의 고른 시각으로 적는다. 끝나면 7일 창에 마지막 일곱 번의 줄(28%, 약 300만)이 들고, 그 줄이 본체 전체에 흩어져 있다. 스냅샷에 넣은 두 시간치는 그보다 늦은 시각으로 둔다. 문장 사이에 정리 명령을 넣지 않는다. 끝난 뒤 `pg_stat_user_tables` 의 `n_dead_tup`, `last_autovacuum`, `autovacuum_count` 와 `pg_relation_size` · `pg_indexes_size` 를 읽는 문장을 둔다.
 
 **자동 정리가 실제로 돈 뒤에 잰다.** 설계 부록 A.10 의 앞선 측정은 자동 정리가 한 번도 돌지 않은 채였다. 고쳐 쓰기가 끝난 뒤 `autovacuum_count` 가 1 이상이 될 때까지 기다린다(1분마다 읽어 30분까지). 돌았으면 그때의 크기 · 죽은 줄과 함께 Step 5 를 잰다. 30분 안에 돌지 않으면 죽은 줄의 몫과 문턱(`autovacuum_vacuum_scale_factor`)을 적고 "돌지 않은 채 쟀다"고 밝힌 뒤 잰다.
 
@@ -762,7 +762,7 @@ class PlayerPercentileJobConfigTest(private val jobOperator: JobOperator, @Quali
     @Test fun `스냅샷을 옮기고 한 세대를 낸다`()                      // COMPLETED, 값 줄 수 == 스냅샷 줄 수, 세대 1
     @Test fun `기준 시각은 배치의 시계가 아니라 옮긴 지점이다`()         // clock 을 하루 뒤로 두어도 세대의 referenceAt == 가장 늦은 받은 시각
     @Test fun `같은 실행이 옮긴 값을 다시 세기가 본다`()               // 1차 실행 뒤 스냅샷의 트로피를 바꿔 다시 받은 것으로 두고 2차 실행 → 새 세대의 분포가 새 값
-    @Test fun `순회가 멈춰 기준 시각이 같아도 세대는 실행마다 난다`()    // 스냅샷을 그대로 두고 두 번 → 세대 2, referenceAt 같음
+    @Test fun `스냅샷 수집이 멈춰 기준 시각이 같아도 세대는 실행마다 난다`()    // 스냅샷을 그대로 두고 두 번 → 세대 2, referenceAt 같음
     @Test fun `규칙에 걸리는 줄이 바뀌면 옮기지 않고도 결과가 바뀐다`()  // 값 줄 하나를 빈 계정 값으로 틀고 다시 → 분모가 1 준다
     @Test fun `옮기기가 실패하면 세대를 내지 않는다`()                 // 묶음이 깨진 스냅샷 한 줄(Task 3 의 같은 테스트와 같은 방법) → FAILED, 세대 수 그대로, 지점 그대로
     @Test fun `체크포인트가 그 사이 올라가 있으면 실패하고 세대를 내지 않는다`()   // Task 3 의 같은 테스트와 같은 자리(@SpykBean 의 첫 findAllAfter)에서 끼어든다 → FAILED, 세대 0

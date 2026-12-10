@@ -1,25 +1,25 @@
-# 플레이어 스냅샷 순회 (백분위 1단계 · brawlstars 쪽) Implementation Plan
+# 플레이어 스냅샷 수집 (백분위 1단계 · brawlstars 쪽) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 워커가 수집 대상 플레이어 풀을 한 바퀴씩 돌며 `/players/{tag}` 를 받아, 풀 테이블 옆의 스냅샷 테이블에 계정마다 한 줄로 넣거나 고쳐 쓴다.
+**Goal:** 워커가 수집 대상 플레이어 풀에서 계정을 무작위로 골라 `/players/{tag}` 를 받아, 풀 테이블 옆의 스냅샷 테이블에 계정마다 한 줄로 넣거나 고쳐 쓴다.
 
-**Architecture:** core-worker 의 brawlstars 수집에 스케줄 하나를 더한다. 스케줄 틱은 일을 가상 스레드에 넘기고 바로 돌아온다. 두 파드는 커서 한 줄을 `@Version` 낙관락으로 나눠 가져가고, 받은 프로필은 플레이어 값 열과 브롤러 묶음의 JSON 한 열(jsonb)로 저장한다. 풀 테이블과 `player` 쪽 테이블은 고치지 않는다.
+**Architecture:** core-worker 의 brawlstars 수집에 스케줄 하나를 더한다. 스케줄 틱은 일을 가상 스레드에 넘기고 바로 돌아온다. 틱마다 풀에서 후보를 받을 수의 10배 뽑아 스냅샷이 없거나 가장 오래 받지 않은 것부터 받는다. 어디까지 돌았는지를 적지 않고, 두 파드가 서로 맞추는 것이 없다. 받은 프로필은 플레이어 값 열과 브롤러 묶음의 JSON 한 열(jsonb)로 저장한다. 풀 테이블과 `player` 쪽 테이블은 고치지 않는다.
 
 **Tech Stack:** Kotlin 2.3.21, Spring Boot 4.1.2, Spring Data JPA(Hibernate 7.4), JUnit 5 · mockk · springmockk · AssertJ, Gradle 9.9.1, `architecture-test`
 
-**Spec:** `docs/superpowers/specs/2026-12-03-player-percentile-design.md` (3.1~3.3, 3.9 의 "순회가 남기는 것", 3.10, 3.11, 4장, 6장, 8장)
+**Spec:** `docs/superpowers/specs/2026-12-03-player-percentile-design.md` (결정 56, 3.1~3.3, 3.9 의 "순회가 남기는 것", 3.10, 3.11, 4장, 6장, 8장, A.11). 설계 문서의 "순회"가 이 계획의 스냅샷 수집이다. 2026-12-10 에 차례로 도는 대신 무작위로 고르게 바뀌어 코드 이름에는 sweep 을 쓰지 않는다
 
 **짝이 되는 계획:** `docs/superpowers/plans/2026-12-10-player-percentile-distribution.md` (statistics 쪽). 그 계획은 이 계획의 Task 1·2 가 만든 스냅샷 엔티티와 브롤러 묶음의 타입을 읽는다. 이 계획이 먼저다.
 
-**실행할 브랜치:** 설계 문서와 이 계획은 `claude/ranking-system-design-144000` 에만 있다(push 전). 이 브랜치의 끝에서 `feature/player-snapshot-sweep` 을 따서 실행한다. `develop` 에서 새로 따면 설계 문서가 없다.
+**실행할 브랜치:** 설계 문서와 이 계획은 `claude/ranking-system-design-144000` 에만 있다(push 전). 이 브랜치의 끝에서 `feature/player-snapshot-refresh` 을 따서 실행한다. `develop` 에서 새로 따면 설계 문서가 없다.
 
 ## 설계 문서와 달라진 사실
 
 설계 문서의 기준 코드는 `a59df9e0` 이고, 이 계획은 `develop` `c715eb10` 을 합친 코드에 맞췄다.
 
 - 설계 3.11 의 "전투 수집과 주기 새로고침은 Service 가 클라이언트를 직접 쓰고 있고 고정된 위반"은 이제 없다. 고정 목록에는 SQL 파일 넷만 남았다. 순회가 `implement` 로 공식 API 를 부르는 것은 그대로다.
-- 전투 수집은 dev 와 prod 에 켜져 있다. 순회는 설계대로 **prod 에만** 켠다(dev 의 제한기는 초당 1회다).
+- 전투 수집은 dev 와 prod 에 켜져 있다. 스냅샷 수집은 설계대로 **prod 에만** 켠다(dev 의 제한기는 초당 1회다).
 - 리포에 Micrometer 를 쓰는 곳이 없다. 설계 3.9 의 "순회가 남기는 것(로그나 지표)"은 **주기 요약 로그**로 낸다.
 - 브롤러 묶음은 JSON 한 열(jsonb)이다(설계 결정 55, 2026-12-10 에 사용자가 바이트 대신 골랐다). 리포의 다른 jsonb 열(`BaseCollectionBattleEntity.teams`)과 같은 `@JdbcTypeCode(SqlTypes.JSON)` 매핑이다. 이 리포에서 Hibernate 는 JSON 열을 Jackson 2(`com.fasterxml`)로 읽고 쓴다. 키를 직접 넣는 `Persistable` 엔티티가 H2(MODE=PostgreSQL)에서 되는 것은 2026-12-10 에 임시 테스트로 확인했다.
 - 워커의 파드 수 2 는 `imstargg-deploy/apps/prod/core-worker/values.yaml` 의 `replicaCount: 2` 다.
@@ -28,10 +28,8 @@
 
 | 설계 문서의 말 | 영문 | 쓰는 이름 |
 |---|---|---|
-| 순회 | sweep | `CollectionPlayerSweep…`, 설정 `app.schedule.collection-player-sweep` |
-| 바퀴 | cycle | `cycle` |
-| 풀을 나눈 묶음 | slice (조각) | `slice`, `sliceCount` |
-| 자리 표시 | cursor (커서) | `CollectionPlayerSweepCursorEntity`, 테이블 `collection_player_sweep_cursor` |
+| 순회 | (snapshot) refresh | `CollectionPlayerSnapshotRefresh…`, 설정 `app.schedule.collection-player-snapshot-refresh` |
+| 후보 | candidate | `CollectionPlayerSnapshotCandidate` |
 | 스냅샷 | snapshot | `CollectionPlayerSnapshotEntity`, 테이블 `collection_player_snapshot` |
 | 받은 시각 | received_at | `receivedAt` |
 | 결과(있음 / 없는 태그) | result | `CollectionPlayerSnapshotResult { FOUND, NOT_FOUND }` |
@@ -58,11 +56,11 @@
 
 설계가 암시하지만 테스트 없이는 빠지기 쉬운 것 다섯이다. 각 줄의 테스트는 적힌 태스크에 있다.
 
-1. 두 파드가 커서의 첫 줄을 함께 넣거나 같은 버전을 함께 고칠 때 — 한쪽이 다시 읽고 서로 다른 ID 를 가져간다(Task 4).
-2. 한 틱의 조회가 모두 실패할 때(키 거부, 통신 끊김) — 커서가 더 나아가지 않고 같은 태그를 다시 받는다(Task 6).
-3. 틱 도중 503 이 올 때 — 그 태그를 버리지 않고 점검이 끝난 뒤 다시 받는다(Task 6).
-4. 처음 받은 응답이 404 인 태그와, 값이 있던 태그가 404 로 바뀔 때 — 앞의 것은 값 없는 줄, 뒤의 것은 값이 남은 채 결과만 바뀐다(Task 2·5).
-5. "새로 받기"가 끝나지 않고 있을 때 — 스케줄 틱이 바로 돌아오고, 커서를 더 가져가지 않는다(Task 6).
+1. 후보가 받을 수보다 적거나 없을 때(풀이 비었거나 뽑은 ID 가 풀에 없을 때) — 있는 만큼만 받고 던지지 않는다(Task 3).
+2. 한 틱의 조회가 모두 실패할 때(키 거부, 통신 끊김) — 다음 틱은 평소처럼 새로 뽑고, 실패한 태그의 스냅샷은 바뀌지 않아 뒤에 다시 뽑힌다(Task 5).
+3. 두 파드가 같은 계정을 함께 받아 첫 줄을 함께 넣을 때 — 진 쪽은 쓰기 실패로 세고 던지지 않는다(Task 4).
+4. 처음 받은 응답이 404 인 태그와, 값이 있던 태그가 404 로 바뀔 때 — 앞의 것은 값 없는 줄, 뒤의 것은 값이 남은 채 결과만 바뀐다(Task 2·4).
+5. "새로 받기"가 끝나지 않고 있을 때 — 스케줄 틱이 바로 돌아오고, 새로 고르지 않는다(Task 5).
 
 ---
 
@@ -97,11 +95,8 @@
 
 | 한글 | 영문 | 설명 |
 |---|---|---|
-| 순회 | sweep | 수집 대상 플레이어 풀을 차례로 돌며 프로필을 받는 일 |
-| 바퀴 | cycle | 순회가 풀 전체를 한 번 도는 단위 |
-| 조각 | slice | 순회가 풀을 나눈 묶음. ID 를 조각 수로 나눈 나머지가 같은 태그 |
-| 커서 | cursor | 순회가 어디까지 돌았는지 적는 줄. 집계의 체크포인트와 구분한다 |
 | 받음 | receive | 공식 API 에서 응답을 받음(received_at) |
+| 후보 | candidate | 고르기 전에 뽑아 둔 것(스냅샷을 새로 받을 계정의 후보) |
 
 - [ ] **Step 2: 실패하는 테스트를 쓴다**
 
@@ -137,20 +132,18 @@ git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 묶음 타입�
 
 ---
 
-### Task 2: db-core — 스냅샷 · 커서 엔티티와 DDL
+### Task 2: db-core — 스냅샷 엔티티와 DDL
 
 **Files:**
 - Create: `imstargg-backend/core/core-enum/src/main/kotlin/com/imstargg/core/enums/CollectionPlayerSnapshotResult.kt`
 - Create: `…/db/core/brawlstars/collection/CollectionPlayerSnapshotEntity.kt`
 - Create: `…/db/core/brawlstars/collection/CollectionPlayerSnapshotProfileEmbeddable.kt`
-- Create: `…/db/core/brawlstars/collection/CollectionPlayerSweepCursorEntity.kt`
 - Create: `…/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepository.kt`
-- Create: `…/db/core/brawlstars/collection/repository/CollectionPlayerSweepCursorJpaRepository.kt`
+- Create: `…/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotReceivedAt.kt`
 - Create: `imstargg-backend/infrastructure/db-core/src/main/resources/db/migration/V261211__create_collection_player_snapshot.sql` (날짜는 쓰는 날로)
 - Modify: `imstargg-backend/infrastructure/db-core/src/main/resources/schema.sql` (`stats_player` 블록 바로 아래)
 - Create: `imstargg-backend/infrastructure/db-core/src/testFixtures/kotlin/com/imstargg/infrastructure/db/core/test/fixture/CollectionPlayerSnapshotEntityFixture.kt`
 - Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepositoryTest.kt`
-- Test: `…/collection/repository/CollectionPlayerSweepCursorJpaRepositoryTest.kt`
 
 **Interfaces:**
 - Consumes: Task 1 의 `CollectionPlayerSnapshotBrawler`
@@ -175,17 +168,11 @@ git commit -m "feat(db-core): 플레이어 스냅샷의 브롤러 묶음 타입�
           fun notFound(collectionPlayerId: Long, receivedAt: Instant): CollectionPlayerSnapshotEntity
       }
   }
-  interface CollectionPlayerSnapshotJpaRepository : JpaRepository<CollectionPlayerSnapshotEntity, Long>
-
-  @Entity @Table(name = "collection_player_sweep_cursor")
-  class CollectionPlayerSweepCursorEntity(cycle: Long, slice: Int, sliceOffset: Long, cycleMaxId: Long) : BaseTimeEntity(), Persistable<Long> {
-      val cursorId: Long = SINGLETON_ID                  // @Id, 늘 1
-      var cycle: Long; var slice: Int; var sliceOffset: Long; var cycleMaxId: Long   // protected set
-      @Version val version: Long = 0
-      fun moveTo(cycle: Long, slice: Int, sliceOffset: Long, cycleMaxId: Long)
-      companion object { const val SINGLETON_ID: Long = 1L }
+  interface CollectionPlayerSnapshotJpaRepository : JpaRepository<CollectionPlayerSnapshotEntity, Long> {
+      // 키와 받은 시각만 읽는다. 묶음(brawlers)을 읽지 않는다
+      fun findAllByCollectionPlayerIdIn(collectionPlayerIds: Collection<Long>): List<CollectionPlayerSnapshotReceivedAt>
   }
-  interface CollectionPlayerSweepCursorJpaRepository : JpaRepository<CollectionPlayerSweepCursorEntity, Long>
+  interface CollectionPlayerSnapshotReceivedAt { val collectionPlayerId: Long; val receivedAt: Instant }   // 인터페이스 프로젝션
   ```
 
 프로필 열(모두 nullable, `PlayerEntity` 의 열 이름과 타입을 그대로 따른다): `name`, `name_color`, `icon_brawlstars_id`, `trophies`, `highest_trophies`, `exp_level`, `exp_points`, `qualified_from_championship_challenge`, `victories_3vs3`, `victories_solo`, `victories_duo`, `best_robo_rumble_time`, `best_time_as_big_brawler`, `total_prestige_level`, `fame`, `fame_tier_name`, `ranked_season_id`, `ranked_rank`, `ranked_rank_name`, `ranked_elo`, `highest_season_ranked_rank`, `highest_season_ranked_rank_name`, `highest_season_ranked_elo`, `highest_all_time_ranked_rank`, `highest_all_time_ranked_rank_name`, `highest_all_time_ranked_elo`, `club_brawlstars_tag`, `club_name`.
@@ -200,16 +187,14 @@ class CollectionPlayerSnapshotJpaRepositoryTest(private val sut: CollectionPlaye
     @Test fun `없는 태그로 표시해도 앞서 받은 값이 남는다`()           // markNotFound → result=NOT_FOUND, profile·brawlers 그대로, receivedAt 만 새 값
     @Test fun `처음부터 없는 태그는 값 없이 결과와 받은 시각만 든다`()   // notFound(…) → profile == null, brawlers == null
     @Test fun `읽어 온 줄은 새 줄이 아니다`()                       // findById(…).isNew == false
-}
-class CollectionPlayerSweepCursorJpaRepositoryTest(private val sut: CollectionPlayerSweepCursorJpaRepository, …) : DbCoreContextTest() {
-    @Test fun `커서는 한 줄이고 키는 1 이다`()
-    @Test fun `같은 버전을 둘이 고치면 뒤의 것이 실패한다`()            // 두 번 읽어 둘 다 moveTo → 두 번째 saveAndFlush 가 ObjectOptimisticLockingFailureException
+    @Test fun `ID 여럿의 받은 시각을 읽는다`()                      // 셋 가운데 줄이 있는 둘만, 받은 시각이 저장한 값
+    @Test fun `받은 시각만 읽을 때 묶음을 읽지 않는다`()             // Hibernate Statistics 나 SQL 로그로 select 절에 brawlers 가 없는지 본다
 }
 ```
 
 - [ ] **Step 2: 실패를 확인한다**
 
-Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*CollectionPlayerSnapshotJpaRepositoryTest*' --tests '*CollectionPlayerSweepCursorJpaRepositoryTest*'`
+Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*CollectionPlayerSnapshotJpaRepositoryTest*'`
 Expected: FAIL (컴파일 오류)
 
 - [ ] **Step 3: 엔티티 · 저장소 · 픽스처를 구현한다**
@@ -220,7 +205,7 @@ Expected: FAIL (컴파일 오류)
 
 ```sql
 -- collection_player_snapshot table
--- 수집 대상 플레이어의 최신 프로필. 키는 stats_player 의 ID 이고 순회만 쓴다. 지우지 않고 덮어쓴다.
+-- 수집 대상 플레이어의 최신 프로필. 키는 stats_player 의 ID 이고 스냅샷 수집만 쓴다. 지우지 않고 덮어쓴다.
 create table if not exists collection_player_snapshot
 (
     collection_player_id bigint primary key,
@@ -234,21 +219,9 @@ create table if not exists collection_player_snapshot
 create index if not exists ix_collection_player_snapshot__received_at
     on collection_player_snapshot (received_at, collection_player_id);
 
--- collection_player_sweep_cursor table
-create table if not exists collection_player_sweep_cursor
-(
-    collection_player_sweep_cursor_id bigint primary key,
-    cycle        bigint not null,
-    slice        int    not null,
-    slice_offset bigint not null,
-    cycle_max_id bigint not null,
-    version      bigint not null,
-    created_at   timestamptz not null default now(),
-    updated_at   timestamptz not null default now()
-);
 ```
 
-외래 키를 걸지 않는다. 지금 있는 테이블을 고치지 않는다. 마이그레이션 머리의 `영향`: 빈 테이블 둘을 새로 만든다(쓰이고 있는 테이블을 잠그지 않는다). `롤백`: `drop table`.
+외래 키를 걸지 않는다. 지금 있는 테이블을 고치지 않는다. 마이그레이션 머리의 `영향`: 빈 테이블 하나를 새로 만든다(쓰이고 있는 테이블을 잠그지 않는다). `롤백`: `drop table`.
 
 - [ ] **Step 5: 통과를 확인한다**
 
@@ -263,122 +236,80 @@ Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test`. Expected
 
 ```bash
 git add imstargg-backend/core/core-enum imstargg-backend/infrastructure/db-core
-git commit -m "feat(db-core): 플레이어 스냅샷 테이블과 순회 커서를 더한다"
+git commit -m "feat(db-core): 플레이어 스냅샷 테이블을 더한다"
 ```
 
 ---
 
-### Task 3: core-worker — 순회 위치 계산 (순수 도메인)
+### Task 3: core-worker — 후보를 뽑아 고르기
 
 **Files:**
-- Create: `imstargg-backend/core/core-worker/src/main/kotlin/com/imstargg/worker/brawlstars/domain/collection/CollectionPlayerSweepPosition.kt`
-- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSweepClaim.kt`
-- Test: `imstargg-backend/core/core-worker/src/test/kotlin/com/imstargg/worker/brawlstars/domain/collection/CollectionPlayerSweepPositionTest.kt`
+- Create: `imstargg-backend/core/core-worker/src/main/kotlin/com/imstargg/worker/brawlstars/domain/collection/CollectionPlayerSnapshotCandidate.kt`
+- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSnapshotCandidates.kt`
+- Create: `…/worker/brawlstars/implement/collection/CollectionPlayerSnapshotCandidateReader.kt`
+- Test: `imstargg-backend/core/core-worker/src/test/kotlin/com/imstargg/worker/brawlstars/domain/collection/CollectionPlayerSnapshotCandidatesTest.kt`
+- Test: `…/core-worker/src/test/kotlin/com/imstargg/worker/brawlstars/implement/collection/CollectionPlayerSnapshotCandidateReaderTest.kt`
 
 **Interfaces:**
+- Consumes: Task 2 의 `findAllByCollectionPlayerIdIn`, 지금 있는 `CollectionPlayerJpaRepository.findTopByOrderByIdDesc()` · `findAllById(ids)`, 워커의 `kotlin.random.Random` 빈
 - Produces:
   ```kotlin
-  data class CollectionPlayerSweepPosition(val cycle: Long, val slice: Int, val sliceOffset: Long, val cycleMaxId: Long) {
-      fun claim(count: Int, sliceCount: Int, currentMaxId: Long): CollectionPlayerSweepClaim
-      fun progress(sliceCount: Int): Double            // 0.0~1.0, 이번 바퀴에서 지나온 몫
-      companion object { fun start(currentMaxId: Long): CollectionPlayerSweepPosition }  // cycle=1, slice=0, sliceOffset=0
+  data class CollectionPlayerSnapshotCandidate(val collectionPlayerId: Long, val brawlStarsTag: String, val receivedAt: Instant?)   // receivedAt 이 null 이면 아직 받지 않았다
+  object CollectionPlayerSnapshotCandidates {
+      // 스냅샷이 없는 것을 먼저, 그다음 받은 시각이 이른 것부터 count 개. 같으면 ID 가 작은 것부터
+      fun pick(candidates: List<CollectionPlayerSnapshotCandidate>, count: Int): List<CollectionPlayerSnapshotCandidate>
   }
-  data class CollectionPlayerSweepClaim(val ids: List<Long>, val next: CollectionPlayerSweepPosition)
+  @Component class CollectionPlayerSnapshotCandidateReader(…) {
+      fun read(count: Int): List<CollectionPlayerSnapshotCandidate>   // 풀에 없는 ID 는 빠져 count 보다 적을 수 있다
+  }
   ```
 
-규칙(설계 3.2 의 권하는 방법):
-- 한 자리의 ID 는 `slice + sliceOffset × sliceCount` 다. 1 이상 `cycleMaxId` 이하만 쓴다(0 은 건너뛴다).
-- 차례는 조각 0 부터 `sliceCount - 1` 까지, 한 조각 안에서는 `sliceOffset` 이 작은 것부터다.
-- 조각이 끝나면 다음 조각의 `sliceOffset = 0` 으로 넘어가며 같은 `claim` 안에서 이어 가져간다.
-- 마지막 조각까지 끝나면 그 `claim` 은 거기서 멈추고(ID 가 `count` 보다 적을 수 있다), `next` 는 `cycle + 1`, `slice = 0`, `sliceOffset = 0`, `cycleMaxId = currentMaxId` 다.
-- `cycleMaxId` 가 0 이면(풀이 비었다) ID 없이 `next = start(currentMaxId)` 다.
+`read` 의 차례(설계 3.2 의 고르는 방법):
+1. `findTopByOrderByIdDesc()` 로 가장 큰 ID 를 얻는다. 없으면 빈 목록이다.
+2. `random.nextLong(1, maxId + 1)` 을 `count` 번 뽑아 겹친 것을 지운다.
+3. `collectionPlayerJpaRepository.findAllById(ids)` 로 풀의 줄(ID 와 태그)을 읽는다. 상태를 거르지 않는다.
+4. 그 ID 로 `findAllByCollectionPlayerIdIn` 을 불러 받은 시각을 붙인다. 줄이 없으면 null 이다.
+
+풀 테이블에는 쓰지 않는다. 조회는 틱마다 두 번(풀, 스냅샷)에 가장 큰 ID 한 번이다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
 
 ```kotlin
-class CollectionPlayerSweepPositionTest {
-    @Test fun `한 바퀴에 모든 ID 를 한 번씩 가져간다`()        // maxId=23, sliceCount=5, count=4 로 바퀴가 넘어갈 때까지 → ids 를 모으면 1..23 이 한 번씩
-    @Test fun `한 조각의 ID 는 전체에 걸쳐 있다`()            // maxId=100, sliceCount=10, 조각 3 → 3,13,…,93
-    @Test fun `조각 0 은 0 을 건너뛴다`()                   // 첫 claim 의 첫 ID 가 sliceCount
-    @Test fun `조각의 끝을 넘으면 다음 조각에서 이어 가져간다`()
-    @Test fun `바퀴의 끝에서는 남은 것만 주고 다음 바퀴로 넘긴다`()  // next.cycle == 2, next.cycleMaxId == currentMaxId
-    @Test fun `바퀴 중에 늘어난 ID 는 다음 바퀴에 든다`()      // cycleMaxId=10 인 바퀴에서 currentMaxId=15 → 이번 바퀴에 11..15 없음, 다음 바퀴에 있음
-    @Test fun `풀이 비어 있으면 아무것도 가져가지 않는다`()
-    @Test fun `진행률은 지나온 조각의 몫이다`()               // slice=1200, sliceCount=2400 → 0.5
+class CollectionPlayerSnapshotCandidatesTest {
+    @Test fun `스냅샷이 없는 후보를 먼저 고른다`()
+    @Test fun `그다음은 받은 시각이 이른 것부터다`()
+    @Test fun `같으면 ID 가 작은 것부터다`()
+    @Test fun `후보가 모자라면 있는 만큼만 준다`()
+    @Test fun `후보가 없으면 빈 목록이다`()
+}
+class CollectionPlayerSnapshotCandidateReaderTest(…) : CoreWorkerContextTest() {   // Random 은 뽑을 값을 정해 둔 것으로 직접 만든 sut 에 넘긴다(PlayerRefreshServiceTest 의 방식)
+    // 준비: TRUNCATE TABLE stats_player RESTART IDENTITY 뒤 풀에 30줄, 그중 하나는 BATTLE_LOG_UNAVAILABLE. 스냅샷은 셋에만 있다
+    @Test fun `뽑은 ID 의 태그와 받은 시각을 준다`()
+    @Test fun `스냅샷이 없는 후보는 받은 시각이 없다`()
+    @Test fun `상태를 가리지 않는다`()
+    @Test fun `풀에 없는 ID 는 빠진다`()                      // 한 줄을 지운 뒤(테스트에서만) 그 ID 를 뽑게 한다
+    @Test fun `같은 ID 를 두 번 뽑아도 후보는 하나다`()
+    @Test fun `풀이 비어 있으면 빈 목록이다`()
+    @Test fun `풀 테이블의 줄이 바뀌지 않는다`()
 }
 ```
 
-- [ ] **Step 2: 실패를 확인한다**
-
-Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-worker:test --tests '*CollectionPlayerSweepPositionTest*'`. Expected: FAIL (컴파일 오류)
+- [ ] **Step 2: 실패를 확인한다** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-worker:test --tests '*CollectionPlayerSnapshotCandidatesTest*' --tests '*CollectionPlayerSnapshotCandidateReaderTest*'`. Expected: FAIL (컴파일 오류)
 
 - [ ] **Step 3: 구현한다** — `domain` 은 Kotlin · JDK 표준 라이브러리만 import 한다.
 
-- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: PASS (8 tests)
+- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: PASS (12 tests). 이어 `env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test` PASS.
 
 - [ ] **Step 5: 커밋한다**
 
 ```bash
 git add imstargg-backend/core/core-worker
-git commit -m "feat(core-worker): 플레이어 스냅샷 순회의 위치 계산을 더한다"
+git commit -m "feat(core-worker): 스냅샷을 새로 받을 계정의 후보를 뽑아 고른다"
 ```
 
 ---
 
-### Task 4: core-worker — 커서에서 대상 가져가기
-
-**Files:**
-- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSweepTarget.kt`
-- Create: `…/worker/brawlstars/implement/collection/CollectionPlayerSweepClaimer.kt`
-- Test: `…/core-worker/src/test/kotlin/com/imstargg/worker/brawlstars/implement/collection/CollectionPlayerSweepClaimerTest.kt`
-
-**Interfaces:**
-- Consumes: Task 2 의 `CollectionPlayerSweepCursorEntity` · 저장소, Task 3 의 `CollectionPlayerSweepPosition`, 지금 있는 `CollectionPlayerJpaRepository.findTopByOrderByIdDesc()` 와 `findAllById(ids)`
-- Produces:
-  ```kotlin
-  data class CollectionPlayerSweepTarget(val collectionPlayerId: Long, val brawlStarsTag: String)
-  @Component class CollectionPlayerSweepClaimer(…) {
-      fun claim(count: Int, sliceCount: Int): List<CollectionPlayerSweepTarget>   // 비어 있는 ID 는 빠진다
-      fun position(): CollectionPlayerSweepPosition?                              // 요약 로그용. 커서가 없으면 null
-  }
-  ```
-
-지킬 것:
-- 커서를 고치는 트랜잭션은 `claim` 이 돌아오기 **전에 커밋된다**(`TransactionTemplate`). 조회는 그 뒤에 시작한다.
-- 버전 충돌(`OptimisticLockingFailureException`)과 첫 줄을 함께 넣다 생긴 충돌(`DataIntegrityViolationException`)은 **트랜잭션 밖에서** 다시 읽어 다시 한다. 5번까지 하고, 그래도 안 되면 빈 목록을 돌려준다(다음 틱이 다시 한다).
-- 풀 테이블에는 쓰지 않는다. 상태를 거르지 않는다(`BATTLE_LOG_UNAVAILABLE` 도 가져간다).
-
-- [ ] **Step 1: 실패하는 테스트를 쓴다**
-
-```kotlin
-class CollectionPlayerSweepClaimerTest(private val sut: CollectionPlayerSweepClaimer, …) : CoreWorkerContextTest() {
-    // 준비: TRUNCATE TABLE stats_player RESTART IDENTITY 뒤 풀에 30줄, 그중 하나는 BATTLE_LOG_UNAVAILABLE
-    @Test fun `커서가 없으면 만들고 첫 대상을 준다`()
-    @Test fun `이어서 가져가면 겹치지 않는다`()                  // claim(5, 4) 를 바퀴가 넘어갈 때까지 → 30개가 한 번씩
-    @Test fun `상태를 가리지 않는다`()
-    @Test fun `풀에 없는 ID 는 건너뛴다`()                     // 한 줄을 지운 뒤(테스트에서만) → 그 ID 가 대상에 없다
-    @Test fun `가져간 자리는 돌아오기 전에 커밋돼 있다`()          // claim 뒤 다른 트랜잭션에서 읽은 커서가 나아가 있다
-    @Test fun `둘이 함께 가져가면 서로 다른 대상을 받는다`()       // 스레드 둘이 CountDownLatch 로 함께 시작해, 합이 30개가 될 때까지 claim(5, 4) 를 되풀이한다(빈 결과면 다시 부른다) → 겹침 0, 빠짐 0
-    @Test fun `풀 테이블의 줄이 바뀌지 않는다`()                 // 앞뒤의 status · updatedAt 이 같다
-}
-```
-
-- [ ] **Step 2: 실패를 확인한다** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-worker:test --tests '*CollectionPlayerSweepClaimerTest*'`. Expected: FAIL
-
-- [ ] **Step 3: 구현한다**
-
-- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: PASS (7 tests). 이어 `:architecture-test:test` PASS.
-
-- [ ] **Step 5: 커밋한다**
-
-```bash
-git add imstargg-backend/core/core-worker
-git commit -m "feat(core-worker): 순회 커서에서 대상을 나눠 가져간다"
-```
-
----
-
-### Task 5: core-worker — 스냅샷 새로 받기
+### Task 4: core-worker — 스냅샷 새로 받기
 
 **Files:**
 - Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSnapshotRefreshResult.kt`
@@ -389,7 +320,7 @@ git commit -m "feat(core-worker): 순회 커서에서 대상을 나눠 가져간
 - Test: `…/worker/brawlstars/implement/collection/CollectionPlayerSnapshotRefresherTest.kt`
 
 **Interfaces:**
-- Consumes: Task 1 의 `CollectionPlayerSnapshotBrawler`, Task 2 의 엔티티 · 저장소, Task 4 의 `CollectionPlayerSweepTarget`, 지금 있는 `BrawlStarsClient.getPlayerInformation(playerTag)` · `BrawlStarsApiFailureClassifier.classify(ex)` · `Clock`
+- Consumes: Task 1 의 `CollectionPlayerSnapshotBrawler`, Task 2 의 엔티티 · 저장소, Task 3 의 `CollectionPlayerSnapshotCandidate`, 지금 있는 `BrawlStarsClient.getPlayerInformation(playerTag)` · `BrawlStarsApiFailureClassifier.classify(ex)` · `Clock`
 - Produces:
   ```kotlin
   data class CollectionPlayerSnapshotWrite(val inserted: Boolean, val previousReceivedAt: Instant?)
@@ -404,7 +335,7 @@ git commit -m "feat(core-worker): 순회 커서에서 대상을 나눠 가져간
       @Transactional fun writeNotFound(collectionPlayerId: Long, receivedAt: Instant): CollectionPlayerSnapshotWrite
   }
   @Component class CollectionPlayerSnapshotRefresher(…) {
-      fun refresh(target: CollectionPlayerSweepTarget): CollectionPlayerSnapshotRefreshResult   // 예외를 던지지 않는다
+      fun refresh(candidate: CollectionPlayerSnapshotCandidate): CollectionPlayerSnapshotRefreshResult   // 예외를 던지지 않는다
   }
   ```
 
@@ -415,7 +346,7 @@ git commit -m "feat(core-worker): 순회 커서에서 대상을 나눠 가져간
 - `classify(ex)` 가 `NotFound` → `writeNotFound` → `NotFound`
 - `UnderMaintenance` → `UnderMaintenance` (분류기가 점검을 등록한다. 쓰지 않는다)
 - `ResponseError` · `CommunicationError` · `null`(해석 실패, `RequestNotPermitted` 포함) → `log.warn` 뒤 `Failed(writeFailed = false)`
-- 쓰기에서 난 예외 → `log.warn` 뒤 `Failed(writeFailed = true)`. 그 자리에서 다시 쓰지 않는다(다음 바퀴에 받는다).
+- 쓰기에서 난 예외 → `log.warn` 뒤 `Failed(writeFailed = true)`. 그 자리에서 다시 쓰지 않는다(뒤에 다시 뽑힐 때 받는다). 두 파드가 같은 계정의 첫 줄을 함께 넣다 진 쪽도 여기에 든다.
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
 
@@ -434,6 +365,7 @@ class CollectionPlayerSnapshotRefresherTest(private val sut: CollectionPlayerSna
     @Test fun `통신 실패는 실패로 돌려주고 던지지 않는다`()        // ResourceAccessException → Failed(writeFailed=false)
     @Test fun `응답을 해석하지 못해도 실패로 돌려준다`()          // RestClientException("parse")
     @Test fun `제한기에서 밀려도 실패로 돌려준다`()              // RequestNotPermitted
+    @Test fun `쓰기가 던지면 쓰기 실패로 돌려주고 던지지 않는다`()   // 같은 키의 줄을 함께 넣다 진 경우. DataIntegrityViolationException → Failed(writeFailed=true)
     @Test fun `player 와 풀 테이블은 바뀌지 않는다`()            // 같은 태그의 player 줄과 stats_player 줄이 그대로
 }
 ```
@@ -442,7 +374,7 @@ class CollectionPlayerSnapshotRefresherTest(private val sut: CollectionPlayerSna
 
 - [ ] **Step 3: 구현한다**
 
-- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: PASS (12 tests). 이어 `:architecture-test:test` PASS.
+- [ ] **Step 4: 통과를 확인한다** — 같은 명령. Expected: PASS (13 tests). 이어 `:architecture-test:test` PASS.
 
 - [ ] **Step 5: 커밋한다**
 
@@ -453,128 +385,124 @@ git commit -m "feat(core-worker): 수집 대상 플레이어의 스냅샷을 새
 
 ---
 
-### Task 6: core-worker — 순회 서비스 · 스케줄 · 요약 로그
+### Task 5: core-worker — 스냅샷 수집 서비스 · 스케줄 · 요약 로그
 
 **Files:**
-- Create: `…/worker/brawlstars/implement/collection/CollectionPlayerSweepScheduleProperties.kt`
-- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSweepTally.kt`
-- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSweepTallySnapshot.kt`
-- Create: `…/worker/brawlstars/application/collection/CollectionPlayerSweepService.kt`
-- Create: `…/worker/brawlstars/schedule/collection/CollectionPlayerSweepScheduler.kt`
-- Create: `…/worker/config/CollectionPlayerSweepExecutorConfig.kt`
+- Create: `…/worker/brawlstars/implement/collection/CollectionPlayerSnapshotRefreshScheduleProperties.kt`
+- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSnapshotRefreshTally.kt`
+- Create: `…/worker/brawlstars/domain/collection/CollectionPlayerSnapshotRefreshTallySnapshot.kt`
+- Create: `…/worker/brawlstars/application/collection/CollectionPlayerSnapshotRefreshService.kt`
+- Create: `…/worker/brawlstars/schedule/collection/CollectionPlayerSnapshotRefreshScheduler.kt`
+- Create: `…/worker/config/CollectionPlayerSnapshotRefreshExecutorConfig.kt`
 - Modify: `imstargg-backend/core/core-worker/src/main/resources/application.yml` (prod 구역에만)
-- Test: `…/worker/brawlstars/domain/collection/CollectionPlayerSweepTallyTest.kt`
-- Test: `…/worker/brawlstars/application/collection/CollectionPlayerSweepServiceTest.kt`
-- Test: `…/worker/brawlstars/schedule/collection/CollectionPlayerSweepSchedulerTest.kt`
-- Test: `…/worker/config/CollectionPlayerSweepScheduleConfigTest.kt`
+- Test: `…/worker/brawlstars/domain/collection/CollectionPlayerSnapshotRefreshTallyTest.kt`
+- Test: `…/worker/brawlstars/application/collection/CollectionPlayerSnapshotRefreshServiceTest.kt`
+- Test: `…/worker/brawlstars/schedule/collection/CollectionPlayerSnapshotRefreshSchedulerTest.kt`
+- Test: `…/worker/config/CollectionPlayerSnapshotRefreshScheduleConfigTest.kt`
 
 **Interfaces:**
-- Consumes: Task 4 의 `CollectionPlayerSweepClaimer`, Task 5 의 `CollectionPlayerSnapshotRefresher`, 지금 있는 `BrawlStarsApiMaintenanceChecker.isUnderMaintenance()` · `Clock`
+- Consumes: Task 3 의 `CollectionPlayerSnapshotCandidateReader.read` · `CollectionPlayerSnapshotCandidates.pick`, Task 4 의 `CollectionPlayerSnapshotRefresher.refresh`, 지금 있는 `BrawlStarsApiMaintenanceChecker.isUnderMaintenance()` · `Clock`
 - Produces:
   ```kotlin
-  @ConfigurationProperties(prefix = "app.schedule.collection-player-sweep")
-  data class CollectionPlayerSweepScheduleProperties(
+  @ConfigurationProperties(prefix = "app.schedule.collection-player-snapshot-refresh")
+  data class CollectionPlayerSnapshotRefreshScheduleProperties(
       val enabled: Boolean = false, val interval: Duration = Duration.ofSeconds(2), val playerCount: Int = 5,
-      val concurrency: Int = 2, val sliceCount: Int = 2400, val holdProbeAfter: Int = 30,
-      val summaryInterval: Duration = Duration.ofMinutes(5),
-  )   // init: playerCount > 0, concurrency > 0, sliceCount > 0, holdProbeAfter > 0
-  class CollectionPlayerSweepTally {        // 스레드에 안전하다
+      val candidateMultiplier: Int = 10, val concurrency: Int = 2, val summaryInterval: Duration = Duration.ofMinutes(5),
+  )   // init: playerCount > 0, candidateMultiplier > 0, concurrency > 0
+  class CollectionPlayerSnapshotRefreshTally {        // 스레드에 안전하다
       fun record(result: CollectionPlayerSnapshotRefreshResult, now: Instant)
-      fun recordSkippedTick(); fun recordMaintenanceTick(); fun recordHeldBatch()
-      fun drain(): CollectionPlayerSweepTallySnapshot   // 읽고 0 으로 되돌린다
+      fun recordCandidates(candidateCount: Int, unfetchedCount: Int)
+      fun recordSkippedTick(); fun recordMaintenanceTick()
+      fun drain(): CollectionPlayerSnapshotRefreshTallySnapshot   // 읽고 0 으로 되돌린다
   }
-  data class CollectionPlayerSweepTallySnapshot(
+  data class CollectionPlayerSnapshotRefreshTallySnapshot(
       val fetched: Long, val notFound: Long, val underMaintenance: Long, val failed: Long, val writeFailed: Long,
       val inserted: Long, val updated: Long, val rewrittenWithin7Days: Long,
-      val skippedTicks: Long, val maintenanceTicks: Long, val heldBatches: Long,
+      val candidates: Long, val unfetchedCandidates: Long, val skippedTicks: Long, val maintenanceTicks: Long,
   ) { val isEmpty: Boolean }
-  @Service class CollectionPlayerSweepService(…, @Qualifier("collectionPlayerSweepExecutor") executor: Executor) {
-      fun sweep()        // 바로 돌아온다
-      fun logSummary()   // 커서를 읽으므로 이것도 실행기로 넘기고 바로 돌아온다
+  @Service class CollectionPlayerSnapshotRefreshService(…, @Qualifier("collectionPlayerSnapshotRefreshExecutor") executor: Executor) {
+      fun refresh()      // 바로 돌아온다
+      fun logSummary()
   }
   ```
 
-속도: 틱 2초에 5개면 파드당 초당 2.5회, 파드 둘이면 초당 5회다(결정 14). 조각 2,400개면 풀 1,099만에서 한 조각이 약 15분이다. `sliceCount` 는 운영에 나간 뒤 바꾸지 않는다(차례가 달라진다).
+속도: 틱 2초에 5개면 파드당 초당 2.5회, 파드 둘이면 초당 5회다(결정 14). 후보는 틱마다 50개다(받을 수의 10배, 설계 A.11).
 
-`sweep()` 의 차례:
-1. `running.compareAndSet(false, true)` 가 실패하면 `tally.recordSkippedTick()` 뒤 돌아온다. 앞 틱의 일이 아직 돌고 있으면 **커서를 더 가져가지 않는다**(결정 43).
+`refresh()` 의 차례:
+1. `running.compareAndSet(false, true)` 가 실패하면 `tally.recordSkippedTick()` 뒤 돌아온다. 앞 틱의 일이 아직 돌고 있으면 **새로 고르지 않는다**(결정 43).
 2. `executor.execute { try { runBatch() } finally { running.set(false) } }` 뒤 바로 돌아온다. 스케줄 스레드에서는 DB 와 API 를 부르지 않는다.
 
 `runBatch()` 의 차례:
 1. 점검 중이면 `tally.recordMaintenanceTick()` 뒤 끝낸다.
-2. 대상은 `held`(들고 있는 대상)가 있으면 그것, 없으면 `claimer.claim(playerCount, sliceCount)`.
-3. 대상마다 가상 스레드에서 `refresher.refresh(target)` 를 부르고 모두 기다린다. **함께 도는 수는 `Semaphore(concurrency)` 로 2 까지다.** 워커의 DB 연결은 파드당 5개이고(대기 한도 1.1초) 갱신과 전투 수집(동시 3)이 같은 풀을 쓴다. 결과를 `tally.record` 한다.
-4. 다음 틱에 들고 갈 대상을 정한다.
-   - 결과에 `UnderMaintenance` 가 하나라도 있으면: `UnderMaintenance` 와 `Failed` 였던 대상을 든다.
-   - 대상이 있고 결과가 **모두** `Failed` 면: 대상 전부를 들고 `tally.recordHeldBatch()`, `log.warn`.
-   - 그 밖에는 비운다. 하나씩 난 `Failed` 는 다음 바퀴에 받는다.
-5. 든 대상이 `holdProbeAfter`(30번, 틱 2초면 1분) 잇달아 모두 실패하면, 다음 틱은 든 것을 버리고 **새 대상을 가져가 떠본다.** 새 대상도 모두 실패하면 그것을 든다(바깥이 막힌 것이다). 하나라도 받으면 이어 간다(버린 대상만의 문제였다). 버린 대상은 다음 바퀴에 받는다. 그래서 바깥이 막힌 동안 건너뛰는 태그는 분당 `playerCount` 개로 묶이고, 한 태그만의 실패로 순회가 영영 멈추지 않는다. 점검 중이라 건너뛴 틱은 이 수에 넣지 않는다.
+2. `candidateReader.read(playerCount * candidateMultiplier)` 로 후보를 얻고 `tally.recordCandidates(후보 수, 받은 시각이 없는 후보 수)` 한다.
+3. `CollectionPlayerSnapshotCandidates.pick(candidates, playerCount)` 로 받을 것을 고른다.
+4. 고른 것마다 가상 스레드에서 `refresher.refresh(candidate)` 를 부르고 모두 기다린다. **함께 도는 수는 `Semaphore(concurrency)` 로 2 까지다.** 워커의 DB 연결은 파드당 5개이고(대기 한도 1.1초) 갱신과 전투 수집(동시 3)이 같은 풀을 쓴다. 결과를 `tally.record` 한다.
 
-`held` 는 파드의 메모리에만 있다. 파드가 죽으면 그 대상은 다음 바퀴에 받는다(설계 7장이 받아들인 것).
+실패한 태그를 들고 있거나 다시 받지 않는다. 그 태그의 스냅샷은 그대로라 오래 받지 않은 것으로 남고, 뒤에 후보에 들면 받아진다(설계 3.2).
 
 요약 로그(`logSummary`, `summaryInterval` 마다 한 줄, 한 줄에 `key=value`):
 
 ```
-[플레이어 스냅샷 순회] 요약 fetched=… notFound=… underMaintenance=… failed=… writeFailed=… inserted=… updated=… rewrittenWithin7Days=… skippedTicks=… maintenanceTicks=… heldBatches=… cycle=… slice=… progress=0.42
+[플레이어 스냅샷 수집] 요약 fetched=… notFound=… underMaintenance=… failed=… writeFailed=… inserted=… updated=… rewrittenWithin7Days=… candidates=… unfetchedCandidates=… unfetchedShare=0.42 skippedTicks=… maintenanceTicks=…
 ```
 
-`rewrittenWithin7Days` 는 `previousReceivedAt` 이 `now - 7일` 보다 늦은 쓰기의 수다(설계 3.9). 모든 수가 0 이고 커서가 없으면 로그를 남기지 않는다.
+- `unfetchedShare` 는 `unfetchedCandidates ÷ candidates` 다. 고르게 뽑으므로 풀에서 아직 스냅샷이 없는 계정의 몫을 어림한다. 0 에 가까워지면 풀이 다 찬 것이다.
+- `rewrittenWithin7Days` 는 `previousReceivedAt` 이 `now - 7일` 보다 늦은 쓰기의 수다(설계 3.9). 평소에는 0 에 가깝다.
+- 모든 수가 0 이면 로그를 남기지 않는다. `logSummary` 는 DB 를 읽지 않는다.
 
 `application.yml`: 기본 구역에는 넣지 않고(코틀린 기본값 `enabled = false`), **prod 구역에만** 아래를 둔다.
 
 ```yaml
 app:
   schedule:
-    collection-player-sweep:
+    collection-player-snapshot-refresh:
       enabled: true
       interval: 2s
-      player-count: 5      # 파드당 초당 2.5회. 파드 수(2)와 곱한 값으로 한 바퀴의 길이를 먼저 낸다
-      concurrency: 2       # DB 연결(파드당 5)을 갱신 · 전투 수집과 나눠 쓴다
-      slice-count: 2400    # 나간 뒤 바꾸지 않는다
+      player-count: 5            # 파드당 초당 2.5회. 파드 수(2)와 곱한 값으로 한 바퀴의 길이를 먼저 낸다
+      candidate-multiplier: 10   # 후보는 받을 수의 10배. 올리면 풀이 더 빨리 찬다
+      concurrency: 2             # DB 연결(파드당 5)을 갱신 · 전투 수집과 나눠 쓴다
       summary-interval: 5m
 ```
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
 
 ```kotlin
-class CollectionPlayerSweepTallyTest {
+class CollectionPlayerSnapshotRefreshTallyTest {
     @Test fun `결과별로 센다`()
     @Test fun `넣은 것과 고쳐 쓴 것을 가른다`()
     @Test fun `앞선 받은 시각이 7일 안이면 따로 센다`()        // now-6일 → 1, now-8일 → 0, null → 0
     @Test fun `쓰기 실패는 실패와 따로 센다`()
+    @Test fun `후보와 아직 받지 않은 후보를 센다`()
     @Test fun `읽으면 0 으로 돌아간다`()
 }
-class CollectionPlayerSweepServiceTest {   // 스프링 없이 직접 만든다. claimer · refresher · maintenanceChecker 는 mockk
-    @Test fun `틱은 일을 넘기고 바로 돌아온다`()               // refresher 가 CountDownLatch 로 막혀 있어도 sweep() 이 돌아온다
-    @Test fun `앞 틱의 일이 돌고 있으면 커서를 가져가지 않는다`()  // 막힌 동안 sweep() 두 번 더 → claim 은 1번, skippedTicks == 2
-    @Test fun `풀리면 이어서 가져간다`()                     // 래치를 푼 뒤 sweep() → claim 2번째
-    @Test fun `점검 중이면 가져가지 않는다`()
-    @Test fun `모두 실패하면 같은 대상을 다시 받는다`()         // 다음 틱에 claim 을 부르지 않고 같은 target 으로 refresh
-    @Test fun `하나라도 받으면 실패한 것은 넘기고 이어 간다`()    // 다음 틱에 claim 을 부른다
-    @Test fun `다시 받아 풀리면 커서로 돌아간다`()
-    @Test fun `점검으로 받지 못한 대상은 들고 있다가 다시 받는다`() // 결과 [Fetched, UnderMaintenance, Failed] → 다음 틱은 뒤 둘만
-    @Test fun `없는 태그는 실패로 치지 않는다`()               // 모두 NotFound → 들지 않는다
-    @Test fun `한 대상이 계속 실패해도 순회가 이어진다`()        // 대상 하나가 holdProbeAfter 번 실패 → 다음 틱에 claim 을 부르고, 새 대상이 받아지면 든 것이 비어 있다
-    @Test fun `떠본 새 대상도 모두 실패하면 그것을 든다`()
-    @Test fun `함께 도는 새로 받기가 concurrency 를 넘지 않는다`() // refresher 안에서 동시에 든 수의 최댓값 <= 2 (대상 5개)
-    @Test fun `요약도 스케줄 스레드에서 커서를 읽지 않는다`()     // claimer.position() 이 막혀 있어도 logSummary() 가 돌아온다
-    @Test fun `요약 로그에 결과별 수와 자리가 든다`()           // ListAppender 로 한 줄을 잡아 key=value 를 본다
+class CollectionPlayerSnapshotRefreshServiceTest {   // 스프링 없이 직접 만든다. candidateReader · refresher · maintenanceChecker 는 mockk
+    @Test fun `틱은 일을 넘기고 바로 돌아온다`()               // refresher 가 CountDownLatch 로 막혀 있어도 refresh() 가 돌아온다
+    @Test fun `앞 틱의 일이 돌고 있으면 새로 고르지 않는다`()     // 막힌 동안 refresh() 두 번 더 → read 는 1번, skippedTicks == 2
+    @Test fun `풀리면 다시 고른다`()
+    @Test fun `점검 중이면 고르지 않는다`()
+    @Test fun `후보를 받을 수의 10배 뽑는다`()                // read(50)
+    @Test fun `후보 가운데 아직 받지 않은 것과 오래된 것부터 받는다`()
+    @Test fun `후보가 모자라면 있는 만큼만 받는다`()
+    @Test fun `후보가 없으면 아무것도 받지 않는다`()
+    @Test fun `모두 실패해도 다음 틱은 새로 고른다`()          // 실패한 것을 들고 있지 않는다. read 가 다시 불린다
+    @Test fun `함께 도는 새로 받기가 concurrency 를 넘지 않는다`() // refresher 안에서 동시에 든 수의 최댓값 <= 2 (고른 것 5개)
+    @Test fun `요약 로그에 결과별 수와 아직 받지 않은 몫이 든다`()  // ListAppender 로 한 줄을 잡아 key=value 를 본다
     @Test fun `셀 것이 없으면 요약을 남기지 않는다`()
 }
-class CollectionPlayerSweepSchedulerTest {
-    @Test fun `틱마다 서비스의 sweep 을 부른다`()
+class CollectionPlayerSnapshotRefreshSchedulerTest {
+    @Test fun `틱마다 서비스의 refresh 를 부른다`()
     @Test fun `서비스가 던져도 스케줄 밖으로 새지 않는다`()      // try/catch 뒤 log.warn (CollectionEventModeReloadScheduler 와 같은 모양)
 }
-class CollectionPlayerSweepScheduleConfigTest {   // application.yml 을 YamlPropertySourceLoader 로 읽는다
-    @Test fun `순회는 prod 구역에만 켜져 있다`()               // prod 문서: enabled=true, interval=2s, player-count=5, slice-count=2400. 그 밖의 문서에는 키가 없다
+class CollectionPlayerSnapshotRefreshScheduleConfigTest {   // application.yml 을 YamlPropertySourceLoader 로 읽는다
+    @Test fun `스냅샷 수집은 prod 구역에만 켜져 있다`()         // prod 문서: enabled=true, interval=2s, player-count=5, candidate-multiplier=10, concurrency=2. 그 밖의 문서에는 키가 없다
 }
 ```
 
-- [ ] **Step 2: 실패를 확인한다** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-worker:test --tests '*CollectionPlayerSweep*'`. Expected: 새 테스트 FAIL
+- [ ] **Step 2: 실패를 확인한다** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-worker:test --tests '*CollectionPlayerSnapshotRefresh*'`. Expected: 새 테스트 FAIL
 
 - [ ] **Step 3: 구현한다**
 
-스케줄러는 `@ConditionalOnProperty(prefix = "app.schedule.collection-player-sweep", name = ["enabled"], havingValue = "true")` 이고 `@Scheduled(fixedRateString = "\${app.schedule.collection-player-sweep.interval}")` 의 `sweep()` 과 `@Scheduled(fixedRateString = "\${…summary-interval}")` 의 `logSummary()` 둘을 둔다. `collectionPlayerSweepExecutor` 빈은 `Executors.newVirtualThreadPerTaskExecutor()` 다(이름 머리 `collection-player-sweep-`).
+스케줄러는 `@ConditionalOnProperty(prefix = "app.schedule.collection-player-snapshot-refresh", name = ["enabled"], havingValue = "true")` 이고 `@Scheduled(fixedRateString = "\${app.schedule.collection-player-snapshot-refresh.interval}")` 의 `refresh()` 와 `@Scheduled(fixedRateString = "\${…summary-interval}")` 의 `logSummary()` 둘을 둔다. `collectionPlayerSnapshotRefreshExecutor` 빈은 `Executors.newVirtualThreadPerTaskExecutor()` 다.
 
 - [ ] **Step 4: 통과를 확인한다**
 
@@ -586,12 +514,12 @@ Run: `env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test`. Expected
 
 ```bash
 git add imstargg-backend/core/core-worker
-git commit -m "feat(core-worker): 수집 대상 플레이어 풀을 순회하며 스냅샷을 받는다"
+git commit -m "feat(core-worker): 수집 대상 플레이어 풀에서 계정을 골라 스냅샷을 받는다"
 ```
 
 ---
 
-### Task 7: 문서 · 버전 · 전체 검사
+### Task 6: 문서 · 버전 · 전체 검사
 
 **Files:**
 - Modify: `docs/superdomain/DOMAIN.md`
@@ -599,14 +527,14 @@ git commit -m "feat(core-worker): 수집 대상 플레이어 풀을 순회하며
 - Create: `imstargg-backend/docs/collection-player-snapshot.md`
 - Modify: `imstargg-backend/gradle.properties`
 
-- [ ] **Step 1: `DOMAIN.md` 를 고친다** — `superdomain` 의 `domain` 스킬로 한다. brawlstars 의 수집에 "플레이어 스냅샷(수집 대상 플레이어의 최신 프로필)"과 "순회"를 더하고, 규칙에 "스냅샷은 순회만 쓰고, 지우지 않고 덮어쓴다"를 더한다. 클래스 이름은 적지 않는다.
+- [ ] **Step 1: `DOMAIN.md` 를 고친다** — `superdomain` 의 `domain` 스킬로 한다. brawlstars 의 수집에 "플레이어 스냅샷(수집 대상 플레이어의 최신 프로필)"과 그 수집을 더하고, 규칙에 "스냅샷은 스냅샷 수집만 쓰고, 지우지 않고 덮어쓴다"를 더한다. 클래스 이름은 적지 않는다.
 
-- [ ] **Step 2: 결정 기록을 남긴다** — `superdomain` 의 `adr` 스킬로 한다. 설계 문서의 결정 29~32(스냅샷과 순회를 brawlstars 의 수집에 둔다), 35(순회만 쓰고 갱신과 무관), 36(풀 테이블 옆의 테이블), 42(워커에서 돌린다)를 한 기록에 담는다. 결정마다 이유 · 버린 안 · 비용을 설계 문서 2.1~2.3 에서 옮긴다.
+- [ ] **Step 2: 결정 기록을 남긴다** — `superdomain` 의 `adr` 스킬로 한다. 설계 문서의 결정 29~32(스냅샷과 순회를 brawlstars 의 수집에 둔다), 35(순회만 쓰고 갱신과 무관), 36(풀 테이블 옆의 테이블), 42(워커에서 돌린다), 55(묶음은 jsonb), 56(차례로 돌지 않고 무작위로 고른다)을 한 기록에 담는다. 결정마다 이유 · 버린 안 · 비용을 설계 문서 2.1~2.3 에서 옮긴다.
 
 - [ ] **Step 3: 운영 문서를 쓴다** — `collection-player-snapshot.md` 에 넷을 적는다.
-  1. 요약 로그의 키마다의 뜻과, 평소 값(`skippedTicks` · `heldBatches` · `rewrittenWithin7Days` 는 0 에 가깝다).
-  2. 커서를 보는 SQL 과 한 바퀴의 길이를 내는 식(풀의 줄 수 ÷ (파드당 초당 수 × 파드 수)).
-  3. 속도나 파드 수를 바꾸기 전에 볼 것: 한 바퀴가 7일보다 짧아지면 백분위의 뜻이 바뀐다(설계 7장). `slice-count` 는 바꾸지 않는다.
+  1. 요약 로그의 키마다의 뜻과, 평소 값(`skippedTicks` · `rewrittenWithin7Days` 는 0 에 가깝다. `unfetchedShare` 는 배포 뒤 한 달쯤에 걸쳐 0 으로 간다).
+  2. 풀이 얼마나 찼는지 보는 SQL(스냅샷 줄 수 ÷ 풀의 줄 수)과 한 바퀴의 길이를 내는 식(풀의 줄 수 ÷ (파드당 초당 수 × 파드 수)).
+  3. 속도나 파드 수를 바꾸기 전에 볼 것: 한 바퀴가 7일보다 짧아지면 백분위의 뜻이 바뀐다(설계 7장).
   4. 브롤러 묶음에 필드를 더하는 배포는 순서를 가리지 않는다. 필드의 뜻을 바꾸거나 지울 때는 읽는 쪽(core-batch)을 워커보다 먼저 올린다. 묶음의 크기를 보는 SQL(`avg(pg_column_size(brawlers))`)도 적는다.
 
 - [ ] **Step 4: 버전을 올린다**
@@ -623,7 +551,7 @@ Expected: BUILD SUCCESSFUL. `ProductionPinnedViolations.kt` 가 바뀌지 않았
 
 ```bash
 git add docs imstargg-backend
-git commit -m "docs: 플레이어 스냅샷 순회의 도메인 정의 · 결정 기록 · 운영 문서를 더한다"
+git commit -m "docs: 플레이어 스냅샷 수집의 도메인 정의 · 결정 기록 · 운영 문서를 더한다"
 ```
 
 ---
@@ -631,5 +559,5 @@ git commit -m "docs: 플레이어 스냅샷 순회의 도메인 정의 · 결정
 ## 사람 단계 (계획의 태스크가 하지 않는다)
 
 1. 운영 DB 에 마이그레이션(`V…__create_collection_player_snapshot.sql`)을 적용한다. 옛 판의 워커는 새 테이블을 모른 채 그대로 돈다.
-2. core-worker 를 배포한다. 순회가 시작되고, 스냅샷은 한 바퀴(약 25일)에 걸쳐 찬다.
+2. core-worker 를 배포한다. 스냅샷 수집이 시작되고, 25일쯤에 풀의 약 94%, 30일쯤에 99% 가 찬다(모의 실험, 설계 A.11).
 3. 배포 뒤 요약 로그로 본다(설계 4장의 1·7·8): 시간당 약 1.8만 줄이 드는가, `skippedTicks` 가 0 에 가까운가, 수집 전투 저장 수가 전과 같은가, 429 가 없는가.
