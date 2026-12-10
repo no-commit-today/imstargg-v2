@@ -363,7 +363,7 @@ git commit -m "feat(core-worker): 플레이어 스냅샷 순회의 위치 계산
 
 지킬 것:
 - 커서를 고치는 트랜잭션은 `claim` 이 돌아오기 **전에 커밋된다**(`TransactionTemplate`). 조회는 그 뒤에 시작한다.
-- 버전 충돌(`OptimisticLockingFailureException`)과 첫 줄을 함께 넣다 생긴 충돌(`DataIntegrityViolationException`)은 **트랜잭션 밖에서** 다시 읽어 다시 한다. 3번까지 하고, 그래도 안 되면 빈 목록을 돌려준다(다음 틱이 다시 한다).
+- 버전 충돌(`OptimisticLockingFailureException`)과 첫 줄을 함께 넣다 생긴 충돌(`DataIntegrityViolationException`)은 **트랜잭션 밖에서** 다시 읽어 다시 한다. 5번까지 하고, 그래도 안 되면 빈 목록을 돌려준다(다음 틱이 다시 한다).
 - 풀 테이블에는 쓰지 않는다. 상태를 거르지 않는다(`BATTLE_LOG_UNAVAILABLE` 도 가져간다).
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
@@ -376,7 +376,7 @@ class CollectionPlayerSweepClaimerTest(private val sut: CollectionPlayerSweepCla
     @Test fun `상태를 가리지 않는다`()
     @Test fun `풀에 없는 ID 는 건너뛴다`()                     // 한 줄을 지운 뒤(테스트에서만) → 그 ID 가 대상에 없다
     @Test fun `가져간 자리는 돌아오기 전에 커밋돼 있다`()          // claim 뒤 다른 트랜잭션에서 읽은 커서가 나아가 있다
-    @Test fun `둘이 함께 가져가면 서로 다른 대상을 받는다`()       // 스레드 둘이 CountDownLatch 로 함께 claim(5, 4) 를 3번씩 → 합쳐 30개, 겹침 0
+    @Test fun `둘이 함께 가져가면 서로 다른 대상을 받는다`()       // 스레드 둘이 CountDownLatch 로 함께 시작해, 합이 30개가 될 때까지 claim(5, 4) 를 되풀이한다(빈 결과면 다시 부른다) → 겹침 0, 빠짐 0
     @Test fun `풀 테이블의 줄이 바뀌지 않는다`()                 // 앞뒤의 status · updatedAt 이 같다
 }
 ```
@@ -493,8 +493,9 @@ git commit -m "feat(core-worker): 수집 대상 플레이어의 스냅샷을 새
   @ConfigurationProperties(prefix = "app.schedule.collection-player-sweep")
   data class CollectionPlayerSweepScheduleProperties(
       val enabled: Boolean = false, val interval: Duration = Duration.ofSeconds(2), val playerCount: Int = 5,
-      val sliceCount: Int = 2400, val summaryInterval: Duration = Duration.ofMinutes(5),
-  )   // init: playerCount > 0, sliceCount > 0
+      val concurrency: Int = 2, val sliceCount: Int = 2400, val holdProbeAfter: Int = 30,
+      val summaryInterval: Duration = Duration.ofMinutes(5),
+  )   // init: playerCount > 0, concurrency > 0, sliceCount > 0, holdProbeAfter > 0
   class CollectionPlayerSweepTally {        // 스레드에 안전하다
       fun record(result: CollectionPlayerSnapshotRefreshResult, now: Instant)
       fun recordSkippedTick(); fun recordMaintenanceTick(); fun recordHeldBatch()
@@ -507,7 +508,7 @@ git commit -m "feat(core-worker): 수집 대상 플레이어의 스냅샷을 새
   ) { val isEmpty: Boolean }
   @Service class CollectionPlayerSweepService(…, @Qualifier("collectionPlayerSweepExecutor") executor: Executor) {
       fun sweep()        // 바로 돌아온다
-      fun logSummary()
+      fun logSummary()   // 커서를 읽으므로 이것도 실행기로 넘기고 바로 돌아온다
   }
   ```
 
@@ -520,11 +521,12 @@ git commit -m "feat(core-worker): 수집 대상 플레이어의 스냅샷을 새
 `runBatch()` 의 차례:
 1. 점검 중이면 `tally.recordMaintenanceTick()` 뒤 끝낸다.
 2. 대상은 `held`(들고 있는 대상)가 있으면 그것, 없으면 `claimer.claim(playerCount, sliceCount)`.
-3. 대상마다 가상 스레드에서 `refresher.refresh(target)` 를 함께 부르고 모두 기다린다. 결과를 `tally.record` 한다.
+3. 대상마다 가상 스레드에서 `refresher.refresh(target)` 를 부르고 모두 기다린다. **함께 도는 수는 `Semaphore(concurrency)` 로 2 까지다.** 워커의 DB 연결은 파드당 5개이고(대기 한도 1.1초) 갱신과 전투 수집(동시 3)이 같은 풀을 쓴다. 결과를 `tally.record` 한다.
 4. 다음 틱에 들고 갈 대상을 정한다.
    - 결과에 `UnderMaintenance` 가 하나라도 있으면: `UnderMaintenance` 와 `Failed` 였던 대상을 든다.
    - 대상이 있고 결과가 **모두** `Failed` 면: 대상 전부를 들고 `tally.recordHeldBatch()`, `log.warn`.
    - 그 밖에는 비운다. 하나씩 난 `Failed` 는 다음 바퀴에 받는다.
+5. 든 대상이 `holdProbeAfter`(30번, 틱 2초면 1분) 잇달아 모두 실패하면, 다음 틱은 든 것을 버리고 **새 대상을 가져가 떠본다.** 새 대상도 모두 실패하면 그것을 든다(바깥이 막힌 것이다). 하나라도 받으면 이어 간다(버린 대상만의 문제였다). 버린 대상은 다음 바퀴에 받는다. 그래서 바깥이 막힌 동안 건너뛰는 태그는 분당 `playerCount` 개로 묶이고, 한 태그만의 실패로 순회가 영영 멈추지 않는다. 점검 중이라 건너뛴 틱은 이 수에 넣지 않는다.
 
 `held` 는 파드의 메모리에만 있다. 파드가 죽으면 그 대상은 다음 바퀴에 받는다(설계 7장이 받아들인 것).
 
@@ -545,6 +547,7 @@ app:
       enabled: true
       interval: 2s
       player-count: 5      # 파드당 초당 2.5회. 파드 수(2)와 곱한 값으로 한 바퀴의 길이를 먼저 낸다
+      concurrency: 2       # DB 연결(파드당 5)을 갱신 · 전투 수집과 나눠 쓴다
       slice-count: 2400    # 나간 뒤 바꾸지 않는다
       summary-interval: 5m
 ```
@@ -569,6 +572,10 @@ class CollectionPlayerSweepServiceTest {   // 스프링 없이 직접 만든다.
     @Test fun `다시 받아 풀리면 커서로 돌아간다`()
     @Test fun `점검으로 받지 못한 대상은 들고 있다가 다시 받는다`() // 결과 [Fetched, UnderMaintenance, Failed] → 다음 틱은 뒤 둘만
     @Test fun `없는 태그는 실패로 치지 않는다`()               // 모두 NotFound → 들지 않는다
+    @Test fun `한 대상이 계속 실패해도 순회가 이어진다`()        // 대상 하나가 holdProbeAfter 번 실패 → 다음 틱에 claim 을 부르고, 새 대상이 받아지면 든 것이 비어 있다
+    @Test fun `떠본 새 대상도 모두 실패하면 그것을 든다`()
+    @Test fun `함께 도는 새로 받기가 concurrency 를 넘지 않는다`() // refresher 안에서 동시에 든 수의 최댓값 <= 2 (대상 5개)
+    @Test fun `요약도 스케줄 스레드에서 커서를 읽지 않는다`()     // claimer.position() 이 막혀 있어도 logSummary() 가 돌아온다
     @Test fun `요약 로그에 결과별 수와 자리가 든다`()           // ListAppender 로 한 줄을 잡아 key=value 를 본다
     @Test fun `셀 것이 없으면 요약을 남기지 않는다`()
 }

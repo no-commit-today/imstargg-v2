@@ -28,6 +28,7 @@
 - 잡은 `--job.name=<이름>` 으로 띄우고, 잡 인자는 `--` 없이 `key=value` 로 준다. 잡 저장소는 메모리라 같은 잡의 겹침을 Spring Batch 가 막지 않는다. 막는 것은 CronJob 의 `concurrencyPolicy: Forbid` 와 체크포인트의 `@Version` 이다.
 - 잡 실패 알림은 잡마다 등록하지 않는다. 전역 리스너 하나(`JobFailureAlertListener`)가 모든 잡을 본다.
 - 운영 배치에는 `-Xmx` 가 없다. 최대 힙 512MiB 는 메모리 한도 2Gi 의 25% 에서 나온 기본값이고 GC 는 SerialGC 다. 측정은 `-Xmx512m -XX:+UseSerialGC` 로 한다.
+- 스냅샷이 한 줄도 없으면(워커보다 배치가 먼저 나간 때) 잡은 세대 없이 끝난다. 설계 3.5 는 "셀 것이 없어도 세대를 낸다"인데, 이때는 기준 시각으로 삼을 옮긴 지점이 없다. 스냅샷이 한 줄이라도 있으면 분모 0 이어도 세대를 낸다.
 - 통계 잡은 모두 tasklet 이고, 큰 테이블은 `forEachKeysetPage`(ID 키셋, 쪽마다 `em.clear()`)로 읽는다. JDBC 흘려 읽기와 문자열 SQL 은 구조 검사에 걸린다. 그 도구는 ID 로만 넘기므로 이 계획은 (받은 시각, ID) 키셋 조회를 저장소에 따로 둔다.
 
 ## 이름표 (이 계획이 정한 것. Task 1 에서 사전에 먼저 등록한다)
@@ -175,14 +176,14 @@ git commit -m "feat(core-enum): 빈 계정 · 경쟁전 참가 판정과 백분�
 
 **Files:**
 - Create: `imstargg-backend/infrastructure/db-core/src/main/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래
-  `PlayerPercentileValueEntity.kt`, `PlayerPercentileCheckpointEntity.kt`, `PlayerPercentileBrawlerTrophiesCodec.kt`, `UnsupportedPlayerPercentileVersionException.kt`, `PlayerPercentileValueRow.kt`
+  `PlayerPercentileValueEntity.kt`, `PlayerPercentileCheckpointEntity.kt`, `PlayerPercentileBrawlerTrophiesCodec.kt`, `PlayerPercentileCountsCodec.kt`, `UnsupportedPlayerPercentileVersionException.kt`, `PlayerPercentileValueRow.kt`
 - Create: `…/statistics/percentile/repository/` 아래 `PlayerPercentileValueJpaRepository.kt`, `PlayerPercentileValueJpaRepositoryCustom.kt`, `PlayerPercentileValueJpaRepositoryCustomImpl.kt`, `PlayerPercentileCheckpointJpaRepository.kt`
 - Modify: `…/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepository.kt` (Custom 을 잇게)
 - Create: `…/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepositoryCustom.kt`, `CollectionPlayerSnapshotJpaRepositoryCustomImpl.kt`
 - Create: `imstargg-backend/infrastructure/db-core/src/main/resources/db/migration/V261212__create_player_percentile_value.sql` (날짜는 쓰는 날로)
 - Modify: `imstargg-backend/infrastructure/db-core/src/main/resources/schema.sql`
 - Create: `…/db-core/src/testFixtures/kotlin/com/imstargg/infrastructure/db/core/test/fixture/PlayerPercentileValueEntityFixture.kt`
-- Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `PlayerPercentileBrawlerTrophiesCodecTest.kt`, `repository/PlayerPercentileValueJpaRepositoryTest.kt`, `repository/PlayerPercentileCheckpointJpaRepositoryTest.kt`
+- Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `PlayerPercentileBrawlerTrophiesCodecTest.kt`, `PlayerPercentileCountsCodecTest.kt`, `repository/PlayerPercentileValueJpaRepositoryTest.kt`, `repository/PlayerPercentileCheckpointJpaRepositoryTest.kt`
 - Test: `…/db/core/brawlstars/collection/repository/CollectionPlayerSnapshotJpaRepositoryCustomTest.kt`
 
 **Interfaces:**
@@ -193,6 +194,10 @@ git commit -m "feat(core-enum): 빈 계정 · 경쟁전 참가 판정과 백분�
       const val VERSION: Int = 1
       fun encode(trophiesByBrawlerId: Map<Long, Int>): ByteArray     // 가진 브롤러만. 가진 채 0 은 0 으로 든다
       fun decode(bytes: ByteArray): Map<Long, Int>                   // 모르는 판이면 UnsupportedPlayerPercentileVersionException
+  }
+  object PlayerPercentileCountsCodec {            // 분포 한 줄의 "값 → 계정 수". 판 1: 판 바이트, LEB128 로 쌍의 수, 값이 작은 순으로 (앞 값과의 차이, 계정 수)
+      fun encode(countsByValue: SortedMap<Int, Long>): ByteArray
+      fun decode(bytes: ByteArray): SortedMap<Int, Long>
   }
   @Entity @Table(name = "player_percentile_value",
       indexes = [Index(name = "ix_player_percentile_value__received_at", columnList = "received_at, collection_player_id")])
@@ -270,6 +275,12 @@ class PlayerPercentileBrawlerTrophiesCodecTest {
     @Test fun `브롤러 110개의 묶음은 700바이트를 넘지 않는다`()     // ID 16000000..16000109, 트로피 0..3300
     @Test fun `모르는 판 번호는 읽지 않고 알린다`()
     @Test fun `빈 묶음도 묶고 푼다`()
+}
+class PlayerPercentileCountsCodecTest {
+    @Test fun `묶었다 풀면 같은 값이다`()
+    @Test fun `빈 분포도 묶고 푼다`()
+    @Test fun `계정 수가 21억을 넘어도 같은 값이다`()
+    @Test fun `모르는 판 번호는 읽지 않고 알린다`()
 }
 class PlayerPercentileValueJpaRepositoryTest(private val sut: PlayerPercentileValueJpaRepository, …) : DbCoreContextTest() {
     @Test fun `키를 직접 넣은 줄을 저장하고 같은 값으로 읽는다`()
@@ -368,7 +379,7 @@ class PlayerPercentileValueSyncerTest(private val sut: PlayerPercentileValueSync
     @Test fun `없는 태그로 바뀐 스냅샷을 옮기면 결과가 바뀐다`()
     @Test fun `모르는 판의 묶음을 만나면 던지고 지점이 나아가지 않는다`()
     @Test fun `옮긴 줄이 없어도 체크포인트의 줄은 바뀐다`()          // runCount 가 1 는다
-    @Test fun `그 사이 다른 실행이 체크포인트를 올렸으면 실패한다`()   // sync 도중 체크포인트를 따로 올린 뒤 → ObjectOptimisticLockingFailureException
+    @Test fun `그 사이 다른 실행이 체크포인트를 올렸으면 실패한다`()   // 스냅샷 저장소를 @SpykBean 으로 두고 첫 findAllAfter 가 불릴 때 새 트랜잭션으로 체크포인트를 advance → ObjectOptimisticLockingFailureException
     @Test fun `되돌려 옮겨도 지점은 뒤로 가지 않는다`()
     @Test fun `스냅샷 테이블과 풀 테이블은 바뀌지 않는다`()
     @Test fun `결과에 넣은 수 고친 수 건너뛴 수와 구성이 든다`()
@@ -531,6 +542,8 @@ docker run -d --name percentile-measure-pg -e POSTGRES_PASSWORD=measure -e POSTG
 
 순회가 한 바퀴 넘게 돈 것처럼 값 테이블을 4% 씩 32번 고쳐 쓴다. r번째(0~31)는 `collection_player_id % 25 = r % 25` 인 줄의 `trophies` 를 고치고 `received_at` 을 `기준 시각 - (31 - r)일` 안의 고른 시각으로 적는다. 끝나면 7일 창에 마지막 일곱 번의 줄(28%, 약 300만)이 들고, 그 줄이 본체 전체에 흩어져 있다. 스냅샷에 넣은 두 시간치는 그보다 늦은 시각으로 둔다. 문장 사이에 정리 명령을 넣지 않는다. 끝난 뒤 `pg_stat_user_tables` 의 `n_dead_tup`, `last_autovacuum`, `autovacuum_count` 와 `pg_relation_size` · `pg_indexes_size` 를 읽는 문장을 둔다.
 
+**자동 정리가 실제로 돈 뒤에 잰다.** 설계 부록 A.10 의 앞선 측정은 자동 정리가 한 번도 돌지 않은 채였다. 고쳐 쓰기가 끝난 뒤 `autovacuum_count` 가 1 이상이 될 때까지 기다린다(1분마다 읽어 30분까지). 돌았으면 그때의 크기 · 죽은 줄과 함께 Step 5 를 잰다. 30분 안에 돌지 않으면 죽은 줄의 몫과 문턱(`autovacuum_vacuum_scale_factor`)을 적고 "돌지 않은 채 쟀다"고 밝힌 뒤 잰다.
+
 - [ ] **Step 5: 측정 테스트를 쓴다** (`PlayerPercentileMeasureDevelopTest`)
 
 재는 것마다 걸린 시간, 실행 앞뒤의 `pg_stat_database.blks_read` · `blks_hit` 차이, `Runtime` 의 최대 사용 힙(쪽마다 읽어 가장 큰 값)을 `log.info` 로 남긴다. Hibernate 의 `Statistics.prepareStatementCount` 로 SQL 수를 센다.
@@ -540,7 +553,7 @@ docker run -d --name percentile-measure-pg -e POSTGRES_PASSWORD=measure -e POSTG
 class PlayerPercentileMeasureDevelopTest(…) {
     @Test fun `옮기기 1만8천 줄 - 모두 고쳐 쓰기`()        // 값 테이블에 이미 있는 ID. sync(syncFrom = 한 시간 전, overwrite = false)
     @Test fun `옮기기 1만8천 줄 - 모두 넣기`()            // 그 ID 의 값 줄을 지운 뒤(테스트에서만)
-    @Test fun `한 세대 - 7일 창 약 300만 줄`()           // reader.read(지금 - 7일) + counter.add + counts() + 세 지표의 분포 꺼내기
+    @Test fun `한 세대 - 7일 창 약 300만 줄`()           // reader.read(지금 - 7일) + counter.add + counts() + 세 지표의 분포를 꺼내 PlayerPercentileCountsCodec 으로 묶기(줄 수와 바이트 합도 남긴다)
     @Test fun `한 세대 - 창에 풀 전체`()                 // reader.read(EPOCH) (세는 쪽은 7일 창 그대로, 읽는 양만 전체)
     @Test fun `읽는 차례 견줌 - ID 키셋에 받은 시각 조건`()  // 테스트 안의 QueryDSL 조회로 같은 300만 줄을 ID 순으로 읽어 시간과 읽은 쪽 수를 견준다
 }
@@ -558,7 +571,7 @@ env -u SPRING_PROFILES_ACTIVE ./gradlew :core:core-batch:developTest --tests '*P
 
 - [ ] **Step 7: 잰 값을 문서에 적는다** (`player-percentile-measure.md`)
 
-잰 날, 기계, PostgreSQL 판, 줄 수, 테이블 · 인덱스 크기, 죽은 줄과 자동 정리가 돌았는지, 그리고 Step 5 의 다섯 줄마다 시간 · SQL 수 · 읽은 쪽 수 · 최대 힙을 표로 적는다. 재지 못한 것(운영의 디스크 속도, 전투 수집이 함께 도는 조건)도 적는다.
+잰 날, 기계, PostgreSQL 판, 줄 수, 테이블 · 인덱스 크기, 죽은 줄과 자동 정리가 돌았는지, 그리고 Step 5 의 다섯 줄마다 시간 · SQL 수 · 읽은 쪽 수 · 최대 힙을 표로 적는다. 재지 못한 것(운영의 디스크 속도, 전투 수집이 함께 도는 조건, 세대 줄 약 111개를 DB 에 쓰는 시간 — 묶는 시간과 바이트까지만 쟀다)도 적는다.
 
 - [ ] **Step 8: 커밋한다**
 
@@ -578,19 +591,16 @@ git commit -m "test(core-batch): 백분위의 옮기기와 다시 세기 비용�
 ### Task 6: db-core — 세대 · 분포 · 시즌 기록
 
 **Files:**
-- Create: `…/db/core/statistics/percentile/` 아래 `PlayerPercentileGenerationEntity.kt`, `PlayerPercentileDistributionEntity.kt`, `PlayerPercentileRankedSeasonEntity.kt`, `PlayerPercentileCountsCodec.kt`
+- Create: `…/db/core/statistics/percentile/` 아래 `PlayerPercentileGenerationEntity.kt`, `PlayerPercentileDistributionEntity.kt`, `PlayerPercentileRankedSeasonEntity.kt`
 - Create: `…/statistics/percentile/repository/` 아래 `PlayerPercentileGenerationJpaRepository.kt`, `PlayerPercentileDistributionJpaRepository.kt`, `PlayerPercentileRankedSeasonJpaRepository.kt`
 - Create: `…/db/migration/V261213__create_player_percentile_distribution.sql` (날짜는 쓰는 날로)
 - Modify: `…/resources/schema.sql`
-- Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `PlayerPercentileCountsCodecTest.kt`, `repository/PlayerPercentileGenerationJpaRepositoryTest.kt`, `repository/PlayerPercentileRankedSeasonJpaRepositoryTest.kt`
+- Test: `…/db-core/src/test/kotlin/com/imstargg/infrastructure/db/core/statistics/percentile/` 아래 `repository/PlayerPercentileGenerationJpaRepositoryTest.kt`, `repository/PlayerPercentileRankedSeasonJpaRepositoryTest.kt`
 
 **Interfaces:**
+- Consumes: Task 2 의 `PlayerPercentileCountsCodec`(분포 줄의 `counts` 는 그 코덱이 낸 바이트다)
 - Produces:
   ```kotlin
-  object PlayerPercentileCountsCodec {            // 판 1: 판 바이트, LEB128 로 쌍의 수, 값이 작은 순으로 (앞 값과의 차이, 계정 수)
-      fun encode(countsByValue: SortedMap<Int, Long>): ByteArray
-      fun decode(bytes: ByteArray): SortedMap<Int, Long>
-  }
   @Entity @Table(name = "player_percentile_generation")
   class PlayerPercentileGenerationEntity(
       val referenceAt: Instant, val trophyWindowHours: Int,
@@ -624,12 +634,6 @@ git commit -m "test(core-batch): 백분위의 옮기기와 다시 세기 비용�
 - [ ] **Step 1: 실패하는 테스트를 쓴다**
 
 ```kotlin
-class PlayerPercentileCountsCodecTest {
-    @Test fun `묶었다 풀면 같은 값이다`()
-    @Test fun `빈 분포도 묶고 푼다`()
-    @Test fun `계정 수가 21억을 넘어도 같은 값이다`()
-    @Test fun `모르는 판 번호는 읽지 않고 알린다`()
-}
 class PlayerPercentileGenerationJpaRepositoryTest(…) : DbCoreContextTest() {
     @Test fun `기준 시각이 같은 세대를 둘 넣을 수 있다`()
     @Test fun `가장 새 세대는 번호가 가장 큰 것이다`()
@@ -642,7 +646,7 @@ class PlayerPercentileRankedSeasonJpaRepositoryTest(…) : DbCoreContextTest() {
 }
 ```
 
-- [ ] **Step 2: 실패를 확인한다** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*PlayerPercentileCountsCodecTest*' --tests '*PlayerPercentileGenerationJpaRepositoryTest*' --tests '*PlayerPercentileRankedSeasonJpaRepositoryTest*'`. Expected: FAIL
+- [ ] **Step 2: 실패를 확인한다** — `env -u SPRING_PROFILES_ACTIVE ./gradlew :infrastructure:db-core:test --tests '*PlayerPercentileGenerationJpaRepositoryTest*' --tests '*PlayerPercentileRankedSeasonJpaRepositoryTest*'`. Expected: FAIL
 
 - [ ] **Step 3: 엔티티 · 저장소 · DDL 을 구현한다** — 테이블 셋과 시퀀스 하나(`create sequence if not exists player_percentile_distribution_seq increment by 100`)를 마이그레이션과 `schema.sql` 에 같은 문장으로 적는다. 분포의 유일 인덱스 이름은 `uk_player_percentile_distribution__1` 이다. 외래 키를 걸지 않는다.
 
@@ -778,7 +782,7 @@ class PlayerPercentileJobConfigTest(private val jobOperator: JobOperator, @Quali
     @Test fun `순회가 멈춰 기준 시각이 같아도 세대는 실행마다 난다`()    // 스냅샷을 그대로 두고 두 번 → 세대 2, referenceAt 같음
     @Test fun `규칙에 걸리는 줄이 바뀌면 옮기지 않고도 결과가 바뀐다`()  // 값 줄 하나를 빈 계정 값으로 틀고 다시 → 분모가 1 준다
     @Test fun `옮기기가 실패하면 세대를 내지 않는다`()                 // 모르는 판의 스냅샷 한 줄 → FAILED, 세대 수 그대로, 지점 그대로
-    @Test fun `체크포인트가 그 사이 올라가 있으면 실패하고 세대를 내지 않는다`()
+    @Test fun `체크포인트가 그 사이 올라가 있으면 실패하고 세대를 내지 않는다`()   // Task 3 의 같은 테스트와 같은 자리(@SpykBean 의 첫 findAllAfter)에서 끼어든다 → FAILED, 세대 0
     @Test fun `스냅샷이 한 줄도 없으면 세대 없이 끝난다`()             // COMPLETED, 세대 0
     @Test fun `되돌려 덮어쓰는 인자를 받는다`()                      // syncFrom=1970-01-01T00:00:00Z overwrite=true → 틀어 둔 값 줄이 스냅샷 값으로
     @Test fun `모르는 인자는 거부한다`()
