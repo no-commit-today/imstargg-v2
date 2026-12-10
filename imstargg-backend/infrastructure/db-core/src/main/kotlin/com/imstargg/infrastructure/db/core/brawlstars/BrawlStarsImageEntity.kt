@@ -42,10 +42,10 @@ class BrawlStarsImageEntity(
                 BrawlStarsImageType.BRAWLER_PORTRAIT -> "brawler/portrait/$brawlStarsId.$ext"
                 BrawlStarsImageType.BRAWLER_PIN -> "brawler/pin/$brawlStarsId.$ext"
                 BrawlStarsImageType.BRAWLER_PRESTIGE_ICON -> error("브롤러 프레스티지 아이콘은 기존 등록만 조회할 수 있습니다.")
-                BrawlStarsImageType.STARPOWER -> "starpower/$brawlStarsId.$ext"
+                BrawlStarsImageType.STAR_POWER -> "starpower/$brawlStarsId.$ext"
                 BrawlStarsImageType.GADGET -> "gadget/$brawlStarsId.$ext"
                 BrawlStarsImageType.GEAR -> "gear/$brawlStarsId.$ext"
-                BrawlStarsImageType.HYPERCHARGE -> "hypercharge/$brawlStarsId.$ext"
+                BrawlStarsImageType.HYPER_CHARGE -> "hypercharge/$brawlStarsId.$ext"
                 BrawlStarsImageType.BATTLE_EVENT_MODE_ICON -> "event/mode/icon/$brawlStarsId.$ext"
                 BrawlStarsImageType.BATTLE_EVENT_MAP -> "event/map/$brawlStarsId.$ext"
                 BrawlStarsImageType.BUFFY_GADGET -> "brawler/buffy_gadget/$brawlStarsId.$ext"

@@ -1,0 +1,113 @@
+<!-- @dsCard group="화면 부품" height=1934 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StateView</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-12); }
+  .pv-skels { display: grid; gap: var(--space-16); padding: var(--space-16); }
+  .pv-skel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); }
+  .pv-skel-lines { display: grid; gap: var(--space-6); }
+  .pv-heads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+  .pv-head { display: grid; align-content: center; gap: var(--space-6); min-height: 56px; }
+  .pv-head-tier { width: var(--tier); height: var(--tier); border-radius: var(--radius-6); }
+  .pv-head-key { width: 72%; height: var(--lh-key); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">상태 문구</p>
+    <div class="pv-grid">
+      <div class="isg-card"><div class="isg-state" data-type="error">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        <p class="isg-state__msg">전투 기록을 불러오지 못했어요</p>
+        <button class="isg-btn isg-btn--secondary" type="button">다시 시도</button>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="empty">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        <p class="isg-state__msg">최근 전투 기록이 없어요</p>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="no-result">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p class="isg-state__msg">이 유형의 전투가 없어요</p>
+        <button class="isg-btn isg-btn--secondary" type="button">전체 보기</button>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="no-result">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>
+        <button class="isg-btn isg-btn--secondary" type="button">초기화</button>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="insufficient">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></svg>
+        <p class="isg-state__msg">데이터가 부족해요</p>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="preparing">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+        <p class="isg-state__msg">통계를 준비하고 있어요</p>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="unsupported">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>
+        <p class="isg-state__msg">이 모드는 통계를 제공하지 않아요</p>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="empty">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <p class="isg-state__msg">플레이어 기록이 아직 없어요</p>
+        <button class="isg-btn isg-btn--primary" type="button">불러오기</button>
+      </div></div>
+      <div class="isg-card"><div class="isg-state" data-type="no-result">
+        <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p class="isg-state__msg">‘가나다’와 일치하는 브롤러가 없어요</p>
+        <button class="isg-btn isg-btn--secondary" type="button">검색어 지우기</button>
+      </div></div>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">쪽 전체 상태 · 404 · 불러오기 실패 · 게임에 없는 태그 · 오류</p>
+    <div class="pv-grid">
+      <div class="isg-state isg-state--page" data-type="not-found" data-shape="mobile">
+        <span class="isg-state__art"><img src="/_blob/e1fb3e8372d753efe9d5d0be1b7ca98d" alt=""></span>
+        <p class="isg-state__code" aria-hidden="true">404</p>
+        <h1 class="isg-state__title">페이지를 찾을 수 없어요</h1>
+        <div class="isg-state__actions"><a class="isg-btn isg-btn--primary" href="#home">홈으로</a></div>
+      </div>
+      <div class="isg-state isg-state--page" data-type="error" data-shape="mobile">
+        <span class="isg-state__art"><img src="/_blob/9d59134b87d27b27dd35591ba81aaf1a" alt=""></span>
+        <p class="isg-state__tag">#2PQ9L8YV</p>
+        <h1 class="isg-state__title">플레이어 기록이 아직 없어요</h1>
+        <div class="isg-state__actions"><button class="isg-btn isg-btn--primary" type="button"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>다시 시도</button><a class="isg-btn isg-btn--secondary" href="#home">홈으로</a></div>
+        <p class="isg-state__status" role="status"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>불러오지 못했어요</p>
+      </div>
+      <div class="isg-state isg-state--page" data-type="missing" data-shape="mobile">
+        <span class="isg-state__art"><img src="/_blob/9c86881a73c1d4aa588ea4efe23571b2" alt=""></span>
+        <h1 class="isg-state__title">게임에 없는 클럽 태그예요</h1>
+        <form class="isg-state__search" role="search" action="#"><label class="isg-search"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input class="isg-search__input" type="search" aria-label="클럽 태그" value="#2PQ9L8YV"></label><button class="isg-btn isg-btn--primary" type="submit">다시 검색</button></form>
+        <div class="isg-state__actions"><a class="isg-btn isg-btn--secondary" href="#home">홈으로</a></div>
+      </div>
+      <div class="isg-state isg-state--page" data-type="error" data-shape="mobile">
+        <span class="isg-state__art"><img src="/_blob/448f48fd04bbc86240e146b970008c4c" alt=""></span>
+        <h1 class="isg-state__title">문제가 발생했어요</h1>
+        <div class="isg-state__actions"><button class="isg-btn isg-btn--primary" type="button"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>다시 시도</button><a class="isg-btn isg-btn--secondary" href="#home">홈으로</a></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">불러오는 중</p>
+    <div class="isg-card" aria-busy="true"><div class="pv-skels"><div class="pv-skel"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="pv-skel-lines"><span class="isg-skeleton" style="width: 60%"></span><span class="isg-skeleton" style="width: 36%"></span></span><span class="isg-skeleton" style="width: 48px"></span></div><div class="pv-skel"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="pv-skel-lines"><span class="isg-skeleton" style="width: 60%"></span><span class="isg-skeleton" style="width: 36%"></span></span><span class="isg-skeleton" style="width: 48px"></span></div><div class="pv-skel"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="pv-skel-lines"><span class="isg-skeleton" style="width: 60%"></span><span class="isg-skeleton" style="width: 36%"></span></span><span class="isg-skeleton" style="width: 48px"></span></div></div></div>
+  </section>
+  <section>
+    <p class="pv-label">머리 지표를 다시 받는 중 · 지연 없는 덩어리(isg-skeleton--now)</p>
+    <div class="isg-card" aria-busy="true"><div class="pv-skels"><div class="pv-heads"><span class="pv-head"><span class="isg-skeleton isg-skeleton--now pv-head-tier"></span></span><span class="pv-head"><span class="isg-skeleton isg-skeleton--now pv-head-key"></span><span class="isg-skeleton isg-skeleton--now" style="width: 60%"></span></span><span class="pv-head"><span class="isg-skeleton isg-skeleton--now pv-head-key"></span><span class="isg-skeleton isg-skeleton--now" style="width: 60%"></span></span></div></div></div>
+  </section>
+  <section>
+    <p class="pv-label">필터를 바꾸는 중</p>
+      <div class="isg-table-wrap"><table class="isg-table" aria-busy="true"><thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">브롤러</th><th class="isg-col-num isg-num" scope="col">승률</th></tr></thead><tbody><tr class="isg-table__row"><td class="isg-table__rank">1</td><td><div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span></div></div></td><td class="isg-num"><span class="isg-table__strong">55.8%</span></td></tr><tr class="isg-table__row"><td class="isg-table__rank">2</td><td><div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="/_blob/171c546d26dcdbe3b58894be7b2287dd" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span></div></div></td><td class="isg-num"><span class="isg-table__strong">54.9%</span></td></tr></tbody></table></div>
+  </section>
+</div>
+</body>
+</html>

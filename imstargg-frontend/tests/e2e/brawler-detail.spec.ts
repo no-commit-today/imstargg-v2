@@ -1,0 +1,245 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * `/brawlers/[id]` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
+ * - 첫 HTML: 상세는 빌드 때 그리지 않고 첫 요청 때 만든다. 첫 요청이 쪽을 만들고, 그 뒤 요청의 HTML 에
+ *   머리 승률 · 상성 표 첫 행 · 2인 표 첫 행이 있다(콜트 16000001 픽스처).
+ * - 360 · 390 · 768 · 1023 · 1024 · 1440 에서 가로 넘침 0, 1024 미만에서 누르는 대상 높이 44px 이상.
+ * - 이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청(`_rsc`)이 없다(통계만 다시 받는다).
+ */
+
+const PATH = "/brawlers/16000001";
+const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
+
+async function open(page: Page, width: number) {
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(PATH);
+  await expect(page.getByRole("heading", { level: 1, name: "콜트" })).toBeVisible();
+}
+
+/** 셀렉트 · 버튼을 누르기 전에 수화를 기다린다(rankings.spec 과 같다): 쪽 안의 단추가 모두 React 처리기를 받았으면 끝난 것이다. */
+async function hydrated(page: Page) {
+  await page.waitForFunction(() => {
+    const buttons = Array.from(document.querySelectorAll("main button"));
+    return buttons.length > 0 && buttons.every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps")));
+  });
+}
+
+/**
+ * `match` 에 맞는 요청을 붙들어 두었다가 `release()` 때 보낸다(rankings.spec 과 같다): 받는 동안의 화면을 시간에 기대지 않고 본다.
+ * `requested` 는 첫 요청이 붙들렸을 때 풀린다. 맞지 않는 요청은 앞 규칙(밖 요청 막기)으로 넘긴다.
+ */
+async function hold(page: Page, match: (url: URL, headers: Record<string, string>) => boolean) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let hit!: () => void;
+  const requested = new Promise<void>((resolve) => (hit = resolve));
+  await page.route(
+    () => true,
+    async (route) => {
+      if (!match(new URL(route.request().url()), route.request().headers())) return route.fallback();
+      hit();
+      await gate;
+      await route.continue();
+    },
+  );
+  return { requested, release };
+}
+
+/** `marker` 뒤 첫 행(`tr.isg-table__row`)의 HTML. */
+function firstRowAfter(html: string, marker: string): string {
+  const at = html.indexOf(marker);
+  expect(at, marker).toBeGreaterThan(-1);
+  const start = html.indexOf('class="isg-table__row"', at);
+  return html.slice(start, html.indexOf("</tr>", start));
+}
+
+test("첫 요청 뒤 HTML 에 머리 승률 · 상성 표 첫 행 · 2인 표 첫 행이 있다", async ({ request }) => {
+  const first = await request.get(PATH);
+  expect(first.status()).toBe(200);
+  const html = await (await request.get(PATH)).text();
+
+  expect(html).toContain('<h1 class="isg-hero__name">콜트</h1>');
+  // 머리 지표 띠(1024 이상 머리 안 · 1024 미만 셀렉트 아래) 두 자리의 승률
+  expect(html.match(/class="isg-keys__value">46\.2%</g)?.length).toBe(2);
+  expect(html).toContain("2,851,681전투 · 최근 업데이트: ");
+
+  const hard = firstRowAfter(html, ">상대하기 어려운 브롤러</h3>");
+  expect(hard).toContain('aria-label="선더 프로그"');
+  expect(hard).toContain(">27.7%<");
+  const pair = firstRowAfter(html, ">함께하면 좋은 브롤러</h3>");
+  expect(pair).toContain('aria-label="선더 프로그"');
+  expect(pair).toContain(">64.2%<");
+
+  expect(html).not.toContain("잘 맞는 이벤트");
+  expect(html).not.toContain('href="#maps"');
+});
+
+test("없는 브롤러는 404 와 브롤러 없음 화면", async ({ request }) => {
+  const res = await request.get("/brawlers/99999999");
+  expect(res.status()).toBe(404);
+  expect(await res.text()).toContain("브롤러를 찾을 수 없어요");
+});
+
+for (const width of WIDTHS) {
+  test(`${width}px: 가로 넘침이 없다`, async ({ page }) => {
+    await open(page, width);
+    await page.locator("details#ranking > summary").click();
+    await expect(page.getByRole("table", { name: "콜트 랭킹" })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const width of WIDTHS.filter((w) => w < 1024)) {
+  test(`${width}px: 누르는 대상이 44px 이상이다(랭킹 펼침 · 3인 · 기어 더 보기 포함)`, async ({ page }) => {
+    await open(page, width);
+    await page.getByRole("radio", { name: "3인 조합" }).click();
+    await page.getByRole("button", { name: /^기어 \d+개 더 보기$/ }).click();
+    await page.locator("details#ranking > summary").click();
+    await expect(page.getByRole("table", { name: "콜트 랭킹" })).toBeVisible();
+    const small = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>("[role=button],a,button,[role=option],summary"))) {
+        const r = el.getBoundingClientRect();
+        // 보이지 않는 것(숨긴 자리 · isg-sr 1px)은 뺀다.
+        if (r.width <= 1 || r.height <= 1 || getComputedStyle(el).visibility === "hidden") continue;
+        if (r.height < 44) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
+      }
+      return out;
+    });
+    expect(small).toEqual([]);
+  });
+}
+
+test("1023 → 1024: 지표 띠 자리가 바뀌고 세그먼트가 사라진다", async ({ page }) => {
+  await open(page, 1023);
+  const strips = page.locator("dl.isg-keys");
+  await expect(strips).toHaveCount(2);
+  await expect(page.locator("#overview dl.isg-keys")).toBeHidden();
+  await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "상대하기 쉬운 브롤러" })).toBeHidden();
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.locator("#overview dl.isg-keys")).toBeVisible();
+  await expect(page.locator("dl.isg-keys").nth(1)).toBeHidden();
+  await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeHidden();
+  await expect(page.getByRole("region", { name: "상대하기 쉬운 브롤러" })).toBeVisible();
+});
+
+test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만 다시 받는다", async ({ page }) => {
+  const rsc: string[] = [];
+  page.on("request", (req) => {
+    const url = new URL(req.url());
+    if (url.pathname === PATH && (url.searchParams.has("_rsc") || req.headers()["rsc"] === "1")) rsc.push(req.url());
+  });
+  await open(page, 1440);
+
+  const headStats = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/result\?.*eventId=/.test(req.url()));
+  await page.getByRole("combobox", { name: /^이벤트/ }).click();
+  await page.getByRole("option").nth(1).click();
+  await headStats;
+  await expect(page).toHaveURL(/\?event=\d+$/);
+
+  const enemy = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/enemy\/result\?.*TROPHY_2000_PLUS/.test(req.url()));
+  await page.getByRole("combobox", { name: /^티어 구간/ }).click();
+  await page.getByRole("option", { name: "트로피 2,000+" }).click();
+  await enemy;
+  await expect(page).toHaveURL(/tier=TROPHY_2000_PLUS/);
+  await expect(page.getByRole("table", { name: "상대하기 어려운 브롤러" })).not.toHaveAttribute("aria-busy", "true");
+
+  expect(rsc).toEqual([]);
+});
+
+/**
+ * 머리 자리의 높이(px, 소수 둘째 자리). 1024 미만은 감싸개가 display: contents 라 상자가 없어 칸마다 잰다.
+ * - hero: `#overview`(1024 이상은 티어 칸 · 지표 띠를 품는다), tier: 티어 칸, keys: 보이는 지표 띠(1024 이상 머리 안 · 미만 셀렉트 아래),
+ *   keyCells: 보이는 띠의 칸마다, meta: 메타 줄('n전투 · 최근 업데이트'), block: 머리 위에서 다음 묶음(통계 거르기) 위까지.
+ */
+async function headHeights(page: Page) {
+  return page.evaluate(() => {
+    const h = (el: Element | null | undefined) => (el ? Math.round(el.getBoundingClientRect().height * 100) / 100 : null);
+    const shown = (el: Element) => getComputedStyle(el).display !== "none";
+    const hero = document.querySelector("#overview")!;
+    const keys = Array.from(document.querySelectorAll("dl.isg-keys")).find(shown);
+    // 메타 줄과 받는 동안의 자리는 같은 클래스(BrawlerScreen 의 META_LINE)다.
+    const meta = document.querySelector('main p[class="text-(length:--fs-small) leading-(--lh-small) text-ink-2"]');
+    const next = document.querySelector('[role="group"][aria-label="통계 거르기"]')!;
+    return {
+      hero: h(hero),
+      tier: h(hero.querySelector(".isg-hero__tier")),
+      keys: h(keys),
+      keyCells: keys ? Array.from(keys.querySelectorAll(".isg-keys__cell")).map((c) => h(c)) : [],
+      meta: h(meta),
+      block: Math.round((next.getBoundingClientRect().top - hero.getBoundingClientRect().top) * 100) / 100,
+    };
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`${width}px: 값을 본 뒤 이벤트를 바꾸면 받는 동안 · 받은 뒤에도 머리 높이가 그대로다`, async ({ page }) => {
+    await open(page, width);
+    await hydrated(page);
+    await expect(page.getByText(/전투 · 최근 업데이트: /)).toBeVisible();
+    const before = await headHeights(page);
+    // 재는 자리를 못 찾으면 셋이 모두 null 로 같아 통과한다: 비교 전에 메타 줄 · 지표 띠를 찾았는지 본다.
+    expect(before.meta, "메타 줄").not.toBeNull();
+    expect(before.keys, "지표 띠").not.toBeNull();
+    expect(before.keyCells.length, "지표 칸").toBeGreaterThan(0);
+
+    const head = await hold(page, (url) => url.pathname === "/v1/statistics/brawler/result" && url.searchParams.has("eventId"));
+    await page.getByRole("combobox", { name: /^이벤트/ }).click();
+    // 픽스처 로테이션의 첫 결과형 이벤트
+    await page.getByRole("option", { name: "브롤볼 · 인기 급증" }).click();
+    await head.requested;
+    // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(1024 이상 머리 안 · 미만 셀렉트 아래) 모두 받는 중이다.
+    await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(2);
+    await expect(page.locator(".isg-skeleton--now").first()).toBeAttached();
+    const during = await headHeights(page);
+
+    head.release();
+    await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(0);
+    await expect(page.getByText(/전투 · 최근 업데이트: /)).toBeVisible();
+    const after = await headHeights(page);
+    expect(during).toEqual(before);
+    expect(after).toEqual(before);
+  });
+}
+
+// 1024 미만 정보 창은 아래에서 올라오며 열린다(펼침 isg-reveal). 움직임 줄이기에서는 움직임 없이 바로 제자리다.
+// 1024 이상(누른 자리 아래)은 처음부터 열림 움직임이 없다.
+test("정보 창: 390 은 펼침으로 열리고, 움직임 줄이기면 바로 제자리, 1440 은 움직임 없이 열린다", async ({ page }) => {
+  await open(page, 390);
+  await hydrated(page);
+  const trigger = page.getByRole("button", { name: "콜트 정보" });
+  const popover = page.locator(".isg-popover");
+  const motion = () =>
+    popover.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { name: style.animationName, running: el.getAnimations().length, opacity: style.opacity, transform: style.transform };
+    });
+
+  await trigger.click();
+  await expect(popover).toBeVisible();
+  // 움직임은 0.18초라 잴 때 이미 끝났을 수 있다: 이름만 본다.
+  expect((await motion()).name).toBe("isg-reveal");
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await trigger.click();
+  await expect(popover).toBeVisible();
+  expect(await motion()).toEqual({ name: "none", running: 0, opacity: "1", transform: "none" });
+  const opened = (await popover.boundingBox())!;
+  // 아래 탭 위(화면 아래)에 붙은 자리 그대로다.
+  expect(opened.y + opened.height).toBeGreaterThan(900 / 2);
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await trigger.click();
+  await expect(popover).toBeVisible();
+  expect(await motion()).toEqual({ name: "none", running: 0, opacity: "1", transform: "none" });
+});

@@ -1,0 +1,99 @@
+<!-- @dsCard group="화면 부품" height=1600 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EventCard</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  /* 격자는 화면이 정한다: 1024 미만 3열, 이상은 최소 150px 자동 열(1280 폭에서 7열) */
+  .pv-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+  @media (min-width: 1024px) { .pv-events { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
+  /* 이벤트 상세 머리: 카드는 첫 칸(152px 까지), 상태 칩 묶음은 둘째 칸부터 줄 끝까지 */
+  .pv-hero { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-8); }
+  @media (min-width: 1024px) { .pv-hero { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
+  .pv-hero > .isg-event { max-width: 152px; }
+  .pv-hero__chips { grid-column: 2 / -1; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">이벤트</p>
+    <div class="pv-events">
+      <a class="isg-event isg-mode" data-mode="brawl-ball" href="#event-0">
+        <span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="@sample/mode/brawl-ball" alt=""><span>브롤볼</span><span class="isg-mode__sub">뒷마당 월드컵</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000024" alt=""><span class="isg-event__left">45분 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="showdown" href="#event-1">
+        <span class="isg-mode isg-mode--band" data-mode="showdown"><img src="@sample/mode/showdown" alt=""><span>솔로 쇼다운</span><span class="isg-mode__sub">출입 통제 커뮤니티</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15001121" alt=""><span class="isg-event__left">12시간 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" href="#event-2">
+        <span class="isg-mode isg-mode--band"><img src="@sample/mode/basket-brawl" alt=""><span>바스켓 브롤</span><span class="isg-mode__sub">트리플 더블</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000390" alt=""><span class="isg-event__left">20시간 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="hot-zone" href="#event-3">
+        <span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="@sample/mode/hot-zone" alt=""><span>핫존</span><span class="isg-mode__sub">되돌아온 협곡의 마지막 결투장</span></span>
+        <div class="isg-event__map"><img class="isg-event__icon" src="@sample/mode/hot-zone" alt=""><span class="isg-event__left">46분 남음</span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="gem-grab" href="#event-4">
+        <span class="isg-mode isg-mode--band" data-mode="gem-grab"><img src="@sample/mode/gem-grab" alt=""><span>젬그랩</span><span class="isg-mode__sub">이중 곡선</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000115" alt=""></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="knockout" href="#event-5">
+        <span class="isg-mode isg-mode--band" data-mode="knockout"><img src="@sample/mode/knockout" alt=""><span>녹아웃</span><span class="isg-mode__sub">벨스 락</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000368" alt=""><span class="isg-event__left">9시간 남음</span></div>
+        </a>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">쪽 이동 대기 · 카드 링크 안에 isg-pending (카드 바로 아래 · 맵 틀 안 · 맵 그림 없음)</p>
+    <div class="pv-events">
+      <a class="isg-event isg-mode" data-mode="brawl-ball" href="#event-p0">
+        <span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="@sample/mode/brawl-ball" alt=""><span>브롤볼</span><span class="isg-mode__sub">뒷마당 월드컵</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000024" alt=""><span class="isg-event__left">12시간 남음</span></div>
+        <span class="isg-pending" aria-hidden="true"></span>
+        </a>
+      <a class="isg-event isg-mode" href="#event-p1">
+        <span class="isg-mode isg-mode--band"><img src="@sample/mode/basket-brawl" alt=""><span>바스켓 브롤</span><span class="isg-mode__sub">트리플 더블</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000390" alt=""><span class="isg-event__left">20시간 남음</span><span class="isg-pending" aria-hidden="true"></span></div>
+        </a>
+      <a class="isg-event isg-mode" data-mode="hot-zone" href="#event-p2">
+        <span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="@sample/mode/hot-zone" alt=""><span>핫존</span><span class="isg-mode__sub">되돌아온 협곡의 마지막 결투장</span></span>
+        <div class="isg-event__map"><img class="isg-event__icon" src="@sample/mode/hot-zone" alt=""><span class="isg-event__left">46분 남음</span></div>
+        <span class="isg-pending" aria-hidden="true"></span>
+        </a>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">이벤트 상세 머리 · 상태 칩(현재 진행 중 · 경쟁전 맵)</p>
+    <div class="pv-hero">
+      <div class="isg-event isg-mode" data-mode="hot-zone">
+        <span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="@sample/mode/hot-zone" alt=""><span>핫존</span><span class="isg-mode__sub">평행선</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000024" alt=""><span class="isg-event__left">8시간 남음</span></div>
+      </div>
+      <ul class="pv-hero__chips">
+        <li><span class="isg-tag"><img class="isg-tag__img" src="@game/icon_trophy" alt="">현재 진행 중</span></li>
+        <li><span class="isg-tag"><img class="isg-tag__img" src="@game/icon_ranked_front" alt="">경쟁전 맵</span></li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">이벤트 상세 머리 · 경쟁전 맵만(로테이션 밖이라 남은 시간 칩 없음)</p>
+    <div class="pv-hero">
+      <div class="isg-event isg-mode" data-mode="brawl-ball">
+        <span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="@sample/mode/brawl-ball" alt=""><span>브롤볼</span><span class="isg-mode__sub">뒷마당 월드컵</span></span>
+        <div class="isg-event__map"><img src="@sample/map/15000024" alt=""></div>
+      </div>
+      <ul class="pv-hero__chips">
+        <li><span class="isg-tag"><img class="isg-tag__img" src="@game/icon_ranked_front" alt="">경쟁전 맵</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

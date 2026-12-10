@@ -18,11 +18,37 @@ export interface DashboardSummary {
 
 export type Language = "KOREAN" | "ENGLISH";
 
+// 아래 값 목록은 core-enum 의 같은 이름 enum 과 같아야 한다.
+export const BRAWLER_RARITIES = [
+  "STARTING_BRAWLER",
+  "RARE",
+  "SUPER_RARE",
+  "EPIC",
+  "MYTHIC",
+  "LEGENDARY",
+  "ULTRA_LEGENDARY",
+] as const;
+export type BrawlerRarity = (typeof BRAWLER_RARITIES)[number];
+
+export const BRAWLER_ROLES = [
+  "TANK",
+  "ASSASSIN",
+  "SUPPORT",
+  "CONTROLLER",
+  "DAMAGE_DEALER",
+  "MARKSMAN",
+  "ARTILLERY",
+] as const;
+export type BrawlerRole = (typeof BRAWLER_ROLES)[number];
+
+export const GEAR_RARITIES = ["SUPER_RARE", "EPIC", "MYTHIC"] as const;
+export type GearRarity = (typeof GEAR_RARITIES)[number];
+
 export interface BrawlerListItem {
   brawlStarsId: number;
   names: Record<Language, string>;
-  rarity: string;
-  role: string;
+  rarity: BrawlerRarity;
+  role: BrawlerRole;
   imageUrl: string | null;
 }
 
@@ -47,7 +73,7 @@ export interface HyperCharge {
 export interface Gear {
   brawlStarsId: number;
   names: Record<Language, string>;
-  rarity: string;
+  rarity: GearRarity;
   imageUrl: string | null;
 }
 
@@ -61,15 +87,14 @@ export interface Buffy {
 export interface BrawlerDetail {
   brawlStarsId: number;
   names: Record<Language, string>;
-  rarity: string;
-  role: string;
+  rarity: BrawlerRarity;
+  role: BrawlerRole;
   imageUrl: string | null;
   buffies: Buffy[];
   starPowers: StarPower[];
   gadgets: Gadget[];
   hyperCharges: HyperCharge[];
   linkedGearBrawlStarsIds: number[];
-  allGears: Gear[];
 }
 
 export interface BattleEvent {
@@ -77,6 +102,7 @@ export interface BattleEvent {
   modeBrawlStarsName: string | null;
   mapName: string | null;
   mapNames: Record<Language, string>;
+  mapImageUrl: string | null;
   createdAt: string | null;
 }
 
@@ -105,12 +131,22 @@ export interface Maintenance {
   createdAt: string | null;
 }
 
-export type FeedbackRating =
-  | "VERY_SATISFIED"
-  | "SATISFIED"
-  | "NEUTRAL"
-  | "DISSATISFIED"
-  | "VERY_DISSATISFIED";
+export const FEEDBACK_RATINGS = [
+  "VERY_SATISFIED",
+  "SATISFIED",
+  "NEUTRAL",
+  "DISSATISFIED",
+  "VERY_DISSATISFIED",
+] as const;
+export type FeedbackRating = (typeof FEEDBACK_RATINGS)[number];
+
+export const FEEDBACK_RATING_LABELS: Record<FeedbackRating, string> = {
+  VERY_SATISFIED: "매우 만족",
+  SATISFIED: "만족",
+  NEUTRAL: "보통",
+  DISSATISFIED: "불만족",
+  VERY_DISSATISFIED: "매우 불만족",
+};
 
 export interface FeedbackItem {
   id: number;

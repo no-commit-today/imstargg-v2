@@ -33,7 +33,7 @@ class BrawlerHyperChargeOwnershipStatsEntity(
     @Column(name = "hyper_charge_brawlstars_id", updatable = false, nullable = false)
     val hyperChargeBrawlStarsId: Long,
     @Embedded
-    val ownershipCount: OwnershipCountEmbedded,
+    val ownershipCount: OwnershipCountEmbeddable,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "brawlerHyperChargeOwnershipStatsSeq")

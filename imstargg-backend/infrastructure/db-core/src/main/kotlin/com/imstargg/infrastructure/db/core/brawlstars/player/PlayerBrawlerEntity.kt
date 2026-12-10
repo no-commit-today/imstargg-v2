@@ -36,7 +36,7 @@ class PlayerBrawlerEntity(
     prestigeLevel: Int,
     currentWinStreak: Int = 0,
     maxWinStreak: Int = 0,
-    skin: PlayerBrawlerEntitySkin = PlayerBrawlerEntitySkin(),
+    skin: PlayerBrawlerSkinEmbeddable = PlayerBrawlerSkinEmbeddable(),
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "playerBrawlerSeq")
@@ -77,7 +77,7 @@ class PlayerBrawlerEntity(
         protected set
 
     @Embedded
-    var skin: PlayerBrawlerEntitySkin = skin
+    var skin: PlayerBrawlerSkinEmbeddable = skin
         protected set
 
     fun update(
@@ -88,7 +88,7 @@ class PlayerBrawlerEntity(
         prestigeLevel: Int,
         currentWinStreak: Int,
         maxWinStreak: Int,
-        skin: PlayerBrawlerEntitySkin,
+        skin: PlayerBrawlerSkinEmbeddable,
     ) {
         this.power = power
         this.rank = rank

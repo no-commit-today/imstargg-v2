@@ -1,0 +1,5224 @@
+{
+ "content": [
+  {
+   "battleTime": "2026-12-07T23:00:00.000Z",
+   "event": {
+    "id": 15001330,
+    "mode": {
+     "id": 5,
+     "name": {
+      "en": "BRAWL BALL",
+      "ko": "브롤볼"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
+    },
+    "mapName": {
+     "en": "In Demand",
+     "ko": "인기 급증"
+    },
+    "brawlStarsMapName": "In Demand",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001330.webp"
+   },
+   "mode": "GEM_GRAB",
+   "type": "SOLO_RANKED",
+   "result": "DEFEAT",
+   "duration": 133,
+   "starPlayerTag": "#GYQP0JQQ",
+   "rank": null,
+   "trophyChange": -5,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 1126,
+       "trophyChange": -5
+      }
+     },
+     {
+      "tag": "#GYQP0JQQ",
+      "name": "별빛여우11",
+      "rankedRank": "BRONZE_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 517,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#29JQGUVQ",
+      "name": "푸른여우12",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 11,
+       "trophies": 1108,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#GP0Y0GCPG",
+      "name": "하얀여우20",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 10,
+       "trophies": 1065,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#J2L99V8L",
+      "name": "붉은여우21",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 1267,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2U0PPYU98",
+      "name": "먼여우22",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 11,
+       "trophies": 1026,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T22:43:00.000Z",
+   "event": {
+    "id": 15000007,
+    "mode": {
+     "id": 0,
+     "name": {
+      "en": "GEM GRAB",
+      "ko": "젬그랩"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
+    },
+    "mapName": {
+     "en": "Hard Rock Mine",
+     "ko": "암석 광산"
+    },
+    "brawlStarsMapName": "Hard Rock Mine",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000007.webp"
+   },
+   "mode": "BRAWL_BALL",
+   "type": "RANKED",
+   "result": "VICTORY",
+   "duration": 76,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 7,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 11,
+       "trophies": 727,
+       "trophyChange": 7
+      }
+     },
+     {
+      "tag": "#2V2J02J0Y",
+      "name": "작은여우13",
+      "rankedRank": "GOLD_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 11,
+       "trophies": 1337,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#LJR9C289",
+      "name": "빠른여우14",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 1345,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2U0PPYU98",
+      "name": "먼여우22",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 11,
+       "trophies": 880,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#GUJCJYGQV",
+      "name": "별빛토끼23",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 11,
+       "trophies": 845,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#QC8JL2JL2",
+      "name": "푸른토끼24",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 11,
+       "trophies": 732,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T22:26:00.000Z",
+   "event": {
+    "id": 15001383,
+    "mode": {
+     "id": 17,
+     "name": {
+      "en": "HOT ZONE",
+      "ko": "핫존"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
+    },
+    "mapName": {
+     "en": "Sunken harbor",
+     "ko": "침몰한 항구"
+    },
+    "brawlStarsMapName": "Sunken harbor",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001383.webp"
+   },
+   "mode": "HEIST",
+   "type": "RANKED",
+   "result": "DEFEAT",
+   "duration": 98,
+   "starPlayerTag": "#2YQ9PUQUU",
+   "rank": null,
+   "trophyChange": -5,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 10,
+       "trophies": 1063,
+       "trophyChange": -5
+      }
+     },
+     {
+      "tag": "#2YQ9PUQUU",
+      "name": "조용한여우15",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 1352,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#J0Y00CP0",
+      "name": "용감한여우16",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 9,
+       "trophies": 822,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#QC8JL2JL2",
+      "name": "푸른토끼24",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 10,
+       "trophies": 948,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Q0CL0J9CG",
+      "name": "작은토끼25",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 9,
+       "trophies": 1313,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#C008P2L2J",
+      "name": "빠른토끼26",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 11,
+       "trophies": 900,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T22:09:00.000Z",
+   "event": {
+    "id": 15000548,
+    "mode": {
+     "id": 20,
+     "name": {
+      "en": "KNOCKOUT",
+      "ko": "녹아웃"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+     "resultType": "RESULT",
+     "colorKey": "knockout"
+    },
+    "mapName": {
+     "en": "Out in the Open",
+     "ko": "오픈 필드"
+    },
+    "brawlStarsMapName": "Out in the Open",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000548.webp"
+   },
+   "mode": "HOT_ZONE",
+   "type": "RANKED",
+   "result": "DRAW",
+   "duration": 97,
+   "starPlayerTag": "#U9L00C2L0",
+   "rank": null,
+   "trophyChange": 0,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 504,
+       "trophyChange": 0
+      }
+     },
+     {
+      "tag": "#U9L00C2L0",
+      "name": "느린여우17",
+      "rankedRank": "MASTERS_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 9,
+       "trophies": 1378,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#RCRQJYPR",
+      "name": "밝은여우18",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 9,
+       "trophies": 1248,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#C008P2L2J",
+      "name": "빠른토끼26",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 9,
+       "trophies": 1307,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Y2PLV0P88",
+      "name": "조용한토끼27",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 11,
+       "trophies": 1122,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YUQJR2LC",
+      "name": "용감한토끼28",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 9,
+       "trophies": 918,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T21:52:00.000Z",
+   "event": null,
+   "mode": "UNKNOWN",
+   "type": null,
+   "result": null,
+   "duration": null,
+   "starPlayerTag": null,
+   "rank": null,
+   "trophyChange": null,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 626,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2YQ9PUQUU",
+      "name": "조용한여우15",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 9,
+       "trophies": 1383,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#J0Y00CP0",
+      "name": "용감한여우16",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 10,
+       "trophies": 539,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#GP0Y0GCPG",
+      "name": "하얀여우20",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 10,
+       "trophies": 1320,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#J2L99V8L",
+      "name": "붉은여우21",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 10,
+       "trophies": 1244,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2U0PPYU98",
+      "name": "먼여우22",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 11,
+       "trophies": 941,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T21:35:00.000Z",
+   "event": {
+    "id": 15000959,
+    "mode": {
+     "id": 6,
+     "name": {
+      "en": "SOLO SHOWDOWN",
+      "ko": "솔로 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000959.webp"
+   },
+   "mode": "SOLO_SHOWDOWN",
+   "type": "RANKED",
+   "result": null,
+   "duration": 198,
+   "starPlayerTag": null,
+   "rank": 7,
+   "trophyChange": -3,
+   "teams": [
+    [
+     {
+      "tag": "#C008P2L2J",
+      "name": "빠른토끼26",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 11,
+       "trophies": 547,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#Y2PLV0P88",
+      "name": "조용한토끼27",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 9,
+       "trophies": 1187,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YUQJR2LC",
+      "name": "용감한토끼28",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 10,
+       "trophies": 1250,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#CYULG9VJ",
+      "name": "느린토끼29",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 10,
+       "trophies": 569,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#0J9YYG09L",
+      "name": "밝은토끼30",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 9,
+       "trophies": 1227,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2Y8PQPR8R",
+      "name": "깊은토끼31",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 9,
+       "trophies": 905,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 11,
+       "trophies": 958,
+       "trophyChange": -3
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YG0GPYUVC",
+      "name": "하얀토끼32",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 10,
+       "trophies": 927,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#RVJG0URP",
+      "name": "붉은토끼33",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 10,
+       "trophies": 878,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 10,
+       "trophies": 1166,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T21:18:00.000Z",
+   "event": {
+    "id": 15001064,
+    "mode": {
+     "id": 48,
+     "name": {
+      "en": "BRAWL ARENA",
+      "ko": "브롤 아레나"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/48.webp",
+     "resultType": "RESULT",
+     "colorKey": null
+    },
+    "mapName": {
+     "en": "Knockout Grounds",
+     "ko": "녹아웃 그라운드"
+    },
+    "brawlStarsMapName": "Knockout Grounds",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001064.webp"
+   },
+   "mode": "BRAWL_BALL",
+   "type": "RANKED",
+   "result": "VICTORY",
+   "duration": 64,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 9,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 10,
+       "trophies": 713,
+       "trophyChange": 9
+      }
+     },
+     {
+      "tag": "#GUJCJYGQV",
+      "name": "별빛토끼23",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 10,
+       "trophies": 1079,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#QC8JL2JL2",
+      "name": "푸른토끼24",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 9,
+       "trophies": 739,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YG0GPYUVC",
+      "name": "하얀토끼32",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 9,
+       "trophies": 1218,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#RVJG0URP",
+      "name": "붉은토끼33",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 11,
+       "trophies": 1368,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 779,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T21:01:00.000Z",
+   "event": {
+    "id": 15000387,
+    "mode": {
+     "id": 22,
+     "name": {
+      "en": "BASKET BRAWL",
+      "ko": "바스켓 브롤"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/22.webp",
+     "resultType": "RESULT",
+     "colorKey": null
+    },
+    "mapName": {
+     "en": "Turnover",
+     "ko": "역전"
+    },
+    "brawlStarsMapName": "Turnover",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000387.webp"
+   },
+   "mode": "HEIST",
+   "type": "SOLO_RANKED",
+   "result": "VICTORY",
+   "duration": 88,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 6,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 654,
+       "trophyChange": 6
+      }
+     },
+     {
+      "tag": "#Q0CL0J9CG",
+      "name": "작은토끼25",
+      "rankedRank": "MASTERS_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 9,
+       "trophies": 1197,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#C008P2L2J",
+      "name": "빠른토끼26",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 9,
+       "trophies": 952,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 10,
+       "trophies": 817,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9Q89R0RJ",
+      "name": "별빛고래35",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 10,
+       "trophies": 521,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YP8YV8PYP",
+      "name": "푸른고래36",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 10,
+       "trophies": 1053,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T20:44:00.000Z",
+   "event": {
+    "id": 15000053,
+    "mode": {
+     "id": 2,
+     "name": {
+      "en": "HEIST",
+      "ko": "하이스트"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
+     "resultType": "RESULT",
+     "colorKey": "heist"
+    },
+    "mapName": {
+     "en": "Hot Potato",
+     "ko": "뜨거운 감자"
+    },
+    "brawlStarsMapName": "Hot Potato",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000053.webp"
+   },
+   "mode": "HOT_ZONE",
+   "type": "RANKED",
+   "result": "DEFEAT",
+   "duration": 82,
+   "starPlayerTag": "#Y2PLV0P88",
+   "rank": null,
+   "trophyChange": -6,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 10,
+       "trophies": 513,
+       "trophyChange": -6
+      }
+     },
+     {
+      "tag": "#Y2PLV0P88",
+      "name": "조용한토끼27",
+      "rankedRank": "BRONZE_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 11,
+       "trophies": 943,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YUQJR2LC",
+      "name": "용감한토끼28",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 10,
+       "trophies": 1309,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YP8YV8PYP",
+      "name": "푸른고래36",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 1255,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#VGCGVY9P",
+      "name": "작은고래37",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 1237,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9PYQVQ2U8",
+      "name": "빠른고래38",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 11,
+       "trophies": 1041,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T20:27:00.000Z",
+   "event": {
+    "id": 15000293,
+    "mode": {
+     "id": 17,
+     "name": {
+      "en": "HOT ZONE",
+      "ko": "핫존"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
+    },
+    "mapName": {
+     "en": "Parallel Plays",
+     "ko": "평행선"
+    },
+    "brawlStarsMapName": "Parallel Plays",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000293.webp"
+   },
+   "mode": "KNOCKOUT",
+   "type": "RANKED",
+   "result": "DRAW",
+   "duration": 55,
+   "starPlayerTag": "#CYULG9VJ",
+   "rank": null,
+   "trophyChange": 0,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 1134,
+       "trophyChange": 0
+      }
+     },
+     {
+      "tag": "#CYULG9VJ",
+      "name": "느린토끼29",
+      "rankedRank": "GOLD_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 9,
+       "trophies": 571,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#0J9YYG09L",
+      "name": "밝은토끼30",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 712,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#9PYQVQ2U8",
+      "name": "빠른고래38",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 653,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L9JRU2PU",
+      "name": "조용한고래39",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 9,
+       "trophies": 1058,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#CCYR882GP",
+      "name": "용감한고래40",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 11,
+       "trophies": 752,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T20:10:00.000Z",
+   "event": null,
+   "mode": "UNKNOWN",
+   "type": null,
+   "result": null,
+   "duration": null,
+   "starPlayerTag": null,
+   "rank": null,
+   "trophyChange": null,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 10,
+       "trophies": 875,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#J2L99V8L",
+      "name": "붉은여우21",
+      "rankedRank": "GOLD_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 9,
+       "trophies": 824,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2U0PPYU98",
+      "name": "먼여우22",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 10,
+       "trophies": 1342,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#C008P2L2J",
+      "name": "빠른토끼26",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 10,
+       "trophies": 601,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Y2PLV0P88",
+      "name": "조용한토끼27",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 1333,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YUQJR2LC",
+      "name": "용감한토끼28",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 10,
+       "trophies": 903,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T19:53:00.000Z",
+   "event": {
+    "id": 15000960,
+    "mode": {
+     "id": 9,
+     "name": {
+      "en": "DUO SHOWDOWN",
+      "ko": "듀오 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/9.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000960.webp"
+   },
+   "mode": "DUO_SHOWDOWN",
+   "type": "RANKED",
+   "result": null,
+   "duration": 152,
+   "starPlayerTag": null,
+   "rank": 4,
+   "trophyChange": -2,
+   "teams": [
+    [
+     {
+      "tag": "#08CYQV0C2",
+      "name": "하얀고래44",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 9,
+       "trophies": 1170,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#JV0V8QCPG",
+      "name": "붉은고래45",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 11,
+       "trophies": 1005,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#C8GVP99C",
+      "name": "먼고래46",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 9,
+       "trophies": 929,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#JPGL8YUYV",
+      "name": "별빛다람쥐47",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 677,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#L89G89RCR",
+      "name": "푸른다람쥐48",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 11,
+       "trophies": 883,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#20JY82YQ",
+      "name": "작은다람쥐49",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 11,
+       "trophies": 1005,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 948,
+       "trophyChange": -2
+      }
+     },
+     {
+      "tag": "#2U0PPYU98",
+      "name": "먼여우22",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 10,
+       "trophies": 1173,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#UVRL92VL",
+      "name": "빠른다람쥐50",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 10,
+       "trophies": 1330,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#8C29YQRL",
+      "name": "조용한다람쥐51",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 10,
+       "trophies": 802,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T19:36:00.000Z",
+   "event": {
+    "id": 15000083,
+    "mode": {
+     "id": 3,
+     "name": {
+      "en": "BOUNTY",
+      "ko": "바운티"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+     "resultType": "RESULT",
+     "colorKey": "bounty"
+    },
+    "mapName": {
+     "en": "Dry Season",
+     "ko": "햇빛은 쨍쨍"
+    },
+    "brawlStarsMapName": "Dry Season",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000083.webp"
+   },
+   "mode": "HEIST",
+   "type": "RANKED",
+   "result": "DEFEAT",
+   "duration": 44,
+   "starPlayerTag": "#9Q89R0RJ",
+   "rank": null,
+   "trophyChange": -8,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 11,
+       "trophies": 898,
+       "trophyChange": -8
+      }
+     },
+     {
+      "tag": "#9Q89R0RJ",
+      "name": "별빛고래35",
+      "rankedRank": "BRONZE_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 10,
+       "trophies": 1264,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YP8YV8PYP",
+      "name": "푸른고래36",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 9,
+       "trophies": 571,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#08CYQV0C2",
+      "name": "하얀고래44",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 10,
+       "trophies": 1078,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#JV0V8QCPG",
+      "name": "붉은고래45",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 10,
+       "trophies": 643,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#C8GVP99C",
+      "name": "먼고래46",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 9,
+       "trophies": 1396,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T19:19:00.000Z",
+   "event": {
+    "id": 15000007,
+    "mode": {
+     "id": 0,
+     "name": {
+      "en": "GEM GRAB",
+      "ko": "젬그랩"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
+    },
+    "mapName": {
+     "en": "Hard Rock Mine",
+     "ko": "암석 광산"
+    },
+    "brawlStarsMapName": "Hard Rock Mine",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000007.webp"
+   },
+   "mode": "HOT_ZONE",
+   "type": "RANKED",
+   "result": "VICTORY",
+   "duration": 112,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 6,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 11,
+       "trophies": 1044,
+       "trophyChange": 6
+      }
+     },
+     {
+      "tag": "#VGCGVY9P",
+      "name": "작은고래37",
+      "rankedRank": "GOLD_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 852,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9PYQVQ2U8",
+      "name": "빠른고래38",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 10,
+       "trophies": 892,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#C8GVP99C",
+      "name": "먼고래46",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 9,
+       "trophies": 983,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#JPGL8YUYV",
+      "name": "별빛다람쥐47",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 1227,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L89G89RCR",
+      "name": "푸른다람쥐48",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 9,
+       "trophies": 854,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T19:02:00.000Z",
+   "event": {
+    "id": 15000118,
+    "mode": {
+     "id": 5,
+     "name": {
+      "en": "BRAWL BALL",
+      "ko": "브롤볼"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
+    },
+    "mapName": {
+     "en": "Pinball Dreams",
+     "ko": "핀볼 드림"
+    },
+    "brawlStarsMapName": "Pinball Dreams",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000118.webp"
+   },
+   "mode": "KNOCKOUT",
+   "type": "SOLO_RANKED",
+   "result": "DEFEAT",
+   "duration": 92,
+   "starPlayerTag": "#L9JRU2PU",
+   "rank": null,
+   "trophyChange": -7,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 11,
+       "trophies": 605,
+       "trophyChange": -7
+      }
+     },
+     {
+      "tag": "#L9JRU2PU",
+      "name": "조용한고래39",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 9,
+       "trophies": 729,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#CCYR882GP",
+      "name": "용감한고래40",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 9,
+       "trophies": 1131,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#L89G89RCR",
+      "name": "푸른다람쥐48",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 11,
+       "trophies": 742,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#20JY82YQ",
+      "name": "작은다람쥐49",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 9,
+       "trophies": 741,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#UVRL92VL",
+      "name": "빠른다람쥐50",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 9,
+       "trophies": 1095,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T18:45:00.000Z",
+   "event": {
+    "id": 15000292,
+    "mode": {
+     "id": 17,
+     "name": {
+      "en": "HOT ZONE",
+      "ko": "핫존"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
+    },
+    "mapName": {
+     "en": "Open Business",
+     "ko": "신장개업"
+    },
+    "brawlStarsMapName": "Open Business",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000292.webp"
+   },
+   "mode": "GEM_GRAB",
+   "type": "RANKED",
+   "result": "DRAW",
+   "duration": 73,
+   "starPlayerTag": "#CGY9G800",
+   "rank": null,
+   "trophyChange": 0,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 9,
+       "trophies": 1130,
+       "trophyChange": 0
+      }
+     },
+     {
+      "tag": "#CGY9G800",
+      "name": "느린고래41",
+      "rankedRank": "MASTERS_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 10,
+       "trophies": 543,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YQ2CLJUPV",
+      "name": "밝은고래42",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 10,
+       "trophies": 1317,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#UVRL92VL",
+      "name": "빠른다람쥐50",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 1339,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#8C29YQRL",
+      "name": "조용한다람쥐51",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 9,
+       "trophies": 821,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9UQY8PGJ",
+      "name": "용감한다람쥐52",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 1341,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T18:28:00.000Z",
+   "event": null,
+   "mode": "UNKNOWN",
+   "type": null,
+   "result": null,
+   "duration": null,
+   "starPlayerTag": null,
+   "rank": null,
+   "trophyChange": null,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 1340,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Y2PLV0P88",
+      "name": "조용한토끼27",
+      "rankedRank": "BRONZE_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 510,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YUQJR2LC",
+      "name": "용감한토끼28",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 11,
+       "trophies": 508,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YG0GPYUVC",
+      "name": "하얀토끼32",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 10,
+       "trophies": 729,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#RVJG0URP",
+      "name": "붉은토끼33",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 11,
+       "trophies": 959,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 811,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T18:11:00.000Z",
+   "event": {
+    "id": 15000959,
+    "mode": {
+     "id": 6,
+     "name": {
+      "en": "SOLO SHOWDOWN",
+      "ko": "솔로 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000959.webp"
+   },
+   "mode": "SOLO_SHOWDOWN",
+   "type": "RANKED",
+   "result": null,
+   "duration": 168,
+   "starPlayerTag": null,
+   "rank": 4,
+   "trophyChange": 4,
+   "teams": [
+    [
+     {
+      "tag": "#Y92UUC2L8",
+      "name": "빠른부엉이62",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 614,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#UPL0QJCP",
+      "name": "조용한부엉이63",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 9,
+       "trophies": 1106,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#0G29JJUY",
+      "name": "용감한부엉이64",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 10,
+       "trophies": 1127,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 10,
+       "trophies": 1286,
+       "trophyChange": 4
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#LQPCPY2PV",
+      "name": "느린부엉이65",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 11,
+       "trophies": 565,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2LCCY0R2U",
+      "name": "밝은부엉이66",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 811,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#920QV02JU",
+      "name": "깊은부엉이67",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 9,
+       "trophies": 1373,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#90UG8YQY",
+      "name": "하얀부엉이68",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 9,
+       "trophies": 1241,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#8P9V9UYC",
+      "name": "붉은부엉이69",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 889,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#8U0P0GQ02",
+      "name": "먼부엉이70",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 568,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T17:54:00.000Z",
+   "event": {
+    "id": 15000011,
+    "mode": {
+     "id": 0,
+     "name": {
+      "en": "GEM GRAB",
+      "ko": "젬그랩"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
+    },
+    "mapName": {
+     "en": "Undermine",
+     "ko": "흔들 광산"
+    },
+    "brawlStarsMapName": "Undermine",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000011.webp"
+   },
+   "mode": "HOT_ZONE",
+   "type": "RANKED",
+   "result": "VICTORY",
+   "duration": 107,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 9,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 9,
+       "trophies": 595,
+       "trophyChange": 9
+      }
+     },
+     {
+      "tag": "#JPGL8YUYV",
+      "name": "별빛다람쥐47",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 1177,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L89G89RCR",
+      "name": "푸른다람쥐48",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 10,
+       "trophies": 1325,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#Q8UJQLQU",
+      "name": "하얀다람쥐56",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 10,
+       "trophies": 666,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9CV28CJU",
+      "name": "붉은다람쥐57",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 11,
+       "trophies": 1287,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YGJQVPY9",
+      "name": "먼다람쥐58",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 9,
+       "trophies": 769,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T17:37:00.000Z",
+   "event": {
+    "id": 15000548,
+    "mode": {
+     "id": 20,
+     "name": {
+      "en": "KNOCKOUT",
+      "ko": "녹아웃"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+     "resultType": "RESULT",
+     "colorKey": "knockout"
+    },
+    "mapName": {
+     "en": "Out in the Open",
+     "ko": "오픈 필드"
+    },
+    "brawlStarsMapName": "Out in the Open",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000548.webp"
+   },
+   "mode": "KNOCKOUT",
+   "type": "RANKED",
+   "result": "VICTORY",
+   "duration": 62,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 6,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 1222,
+       "trophyChange": 6
+      }
+     },
+     {
+      "tag": "#20JY82YQ",
+      "name": "작은다람쥐49",
+      "rankedRank": "MASTERS_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 9,
+       "trophies": 970,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#UVRL92VL",
+      "name": "빠른다람쥐50",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 583,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YGJQVPY9",
+      "name": "먼다람쥐58",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 9,
+       "trophies": 1294,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#VPVCCJVV",
+      "name": "별빛부엉이59",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 779,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YCU9R890",
+      "name": "푸른부엉이60",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 11,
+       "trophies": 531,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T17:20:00.000Z",
+   "event": {
+    "id": 15000010,
+    "mode": {
+     "id": 0,
+     "name": {
+      "en": "GEM GRAB",
+      "ko": "젬그랩"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
+    },
+    "mapName": {
+     "en": "Gem Fort",
+     "ko": "보석 요새"
+    },
+    "brawlStarsMapName": "Gem Fort",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000010.webp"
+   },
+   "mode": "GEM_GRAB",
+   "type": "RANKED",
+   "result": "DEFEAT",
+   "duration": 57,
+   "starPlayerTag": "#8C29YQRL",
+   "rank": null,
+   "trophyChange": -6,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 876,
+       "trophyChange": -6
+      }
+     },
+     {
+      "tag": "#8C29YQRL",
+      "name": "조용한다람쥐51",
+      "rankedRank": "BRONZE_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 10,
+       "trophies": 619,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9UQY8PGJ",
+      "name": "용감한다람쥐52",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 1258,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YCU9R890",
+      "name": "푸른부엉이60",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 11,
+       "trophies": 667,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#99PV9R9G",
+      "name": "작은부엉이61",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 10,
+       "trophies": 1015,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Y92UUC2L8",
+      "name": "빠른부엉이62",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 780,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T17:03:00.000Z",
+   "event": {
+    "id": 15000082,
+    "mode": {
+     "id": 3,
+     "name": {
+      "en": "BOUNTY",
+      "ko": "바운티"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+     "resultType": "RESULT",
+     "colorKey": "bounty"
+    },
+    "mapName": {
+     "en": "Layer Cake",
+     "ko": "레이어 케이크"
+    },
+    "brawlStarsMapName": "Layer Cake",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000082.webp"
+   },
+   "mode": "BRAWL_BALL",
+   "type": "SOLO_RANKED",
+   "result": "DRAW",
+   "duration": 98,
+   "starPlayerTag": "#GJ08VQ8Q",
+   "rank": null,
+   "trophyChange": 0,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 10,
+       "trophies": 939,
+       "trophyChange": 0
+      }
+     },
+     {
+      "tag": "#GJ08VQ8Q",
+      "name": "느린다람쥐53",
+      "rankedRank": "GOLD_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 766,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Y8R9GY9G",
+      "name": "밝은다람쥐54",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 10,
+       "trophies": 945,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#Y92UUC2L8",
+      "name": "빠른부엉이62",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 1103,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#UPL0QJCP",
+      "name": "조용한부엉이63",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 9,
+       "trophies": 1236,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#0G29JJUY",
+      "name": "용감한부엉이64",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 9,
+       "trophies": 810,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T16:46:00.000Z",
+   "event": null,
+   "mode": "UNKNOWN",
+   "type": null,
+   "result": null,
+   "duration": null,
+   "starPlayerTag": null,
+   "rank": null,
+   "trophyChange": null,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 10,
+       "trophies": 1160,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#RVJG0URP",
+      "name": "붉은토끼33",
+      "rankedRank": "MASTERS_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 10,
+       "trophies": 1349,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 1217,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#9PYQVQ2U8",
+      "name": "빠른고래38",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 957,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L9JRU2PU",
+      "name": "조용한고래39",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 10,
+       "trophies": 1106,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#CCYR882GP",
+      "name": "용감한고래40",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 11,
+       "trophies": 1009,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T16:29:00.000Z",
+   "event": {
+    "id": 15000960,
+    "mode": {
+     "id": 9,
+     "name": {
+      "en": "DUO SHOWDOWN",
+      "ko": "듀오 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/9.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000960.webp"
+   },
+   "mode": "DUO_SHOWDOWN",
+   "type": "RANKED",
+   "result": null,
+   "duration": 196,
+   "starPlayerTag": null,
+   "rank": 4,
+   "trophyChange": -2,
+   "teams": [
+    [
+     {
+      "tag": "#UGLL8LPLY",
+      "name": "하얀펭귄80",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 9,
+       "trophies": 732,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#GYQP0JQQ",
+      "name": "별빛여우11",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 11,
+       "trophies": 845,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#29JQGUVQ",
+      "name": "푸른여우12",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 9,
+       "trophies": 1098,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2V2J02J0Y",
+      "name": "작은여우13",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 11,
+       "trophies": 1132,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#LJR9C289",
+      "name": "빠른여우14",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 10,
+       "trophies": 1029,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2YQ9PUQUU",
+      "name": "조용한여우15",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 903,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 10,
+       "trophies": 923,
+       "trophyChange": -2
+      }
+     },
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 10,
+       "trophies": 1119,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#J0Y00CP0",
+      "name": "용감한여우16",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 10,
+       "trophies": 594,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#U9L00C2L0",
+      "name": "느린여우17",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 9,
+       "trophies": 1176,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T16:12:00.000Z",
+   "event": {
+    "id": 15000703,
+    "mode": {
+     "id": 20,
+     "name": {
+      "en": "KNOCKOUT",
+      "ko": "녹아웃"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+     "resultType": "RESULT",
+     "colorKey": "knockout"
+    },
+    "mapName": {
+     "en": "New Horizons",
+     "ko": "새로운 지평선"
+    },
+    "brawlStarsMapName": "New Horizons",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000703.webp"
+   },
+   "mode": "KNOCKOUT",
+   "type": "RANKED",
+   "result": "DEFEAT",
+   "duration": 101,
+   "starPlayerTag": "#VPVCCJVV",
+   "rank": null,
+   "trophyChange": -7,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 10,
+       "trophies": 841,
+       "trophyChange": -7
+      }
+     },
+     {
+      "tag": "#VPVCCJVV",
+      "name": "별빛부엉이59",
+      "rankedRank": "BRONZE_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 10,
+       "trophies": 1076,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#YCU9R890",
+      "name": "푸른부엉이60",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 9,
+       "trophies": 541,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#90UG8YQY",
+      "name": "하얀부엉이68",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 831,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#8P9V9UYC",
+      "name": "붉은부엉이69",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 11,
+       "trophies": 1336,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#8U0P0GQ02",
+      "name": "먼부엉이70",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 1044,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T15:55:00.000Z",
+   "event": {
+    "id": 15000072,
+    "mode": {
+     "id": 2,
+     "name": {
+      "en": "HEIST",
+      "ko": "하이스트"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/2.webp",
+     "resultType": "RESULT",
+     "colorKey": "heist"
+    },
+    "mapName": {
+     "en": "Bridge Too Far",
+     "ko": "머나먼 다리"
+    },
+    "brawlStarsMapName": "Bridge Too Far",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000072.webp"
+   },
+   "mode": "GEM_GRAB",
+   "type": "RANKED",
+   "result": "VICTORY",
+   "duration": 122,
+   "starPlayerTag": "#2LYV0CGPJ",
+   "rank": null,
+   "trophyChange": 7,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 841,
+       "trophyChange": 7
+      }
+     },
+     {
+      "tag": "#99PV9R9G",
+      "name": "작은부엉이61",
+      "rankedRank": "GOLD_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 11,
+       "trophies": 679,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#Y92UUC2L8",
+      "name": "빠른부엉이62",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 9,
+       "trophies": 855,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#8U0P0GQ02",
+      "name": "먼부엉이70",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 616,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#PP02YGVC",
+      "name": "별빛펭귄71",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 11,
+       "trophies": 733,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#0CR9L80P",
+      "name": "푸른펭귄72",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 11,
+       "trophies": 1156,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T15:38:00.000Z",
+   "event": {
+    "id": 15000132,
+    "mode": {
+     "id": 5,
+     "name": {
+      "en": "BRAWL BALL",
+      "ko": "브롤볼"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
+    },
+    "mapName": {
+     "en": "Center Stage",
+     "ko": "센터 스테이지"
+    },
+    "brawlStarsMapName": "Center Stage",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000132.webp"
+   },
+   "mode": "BRAWL_BALL",
+   "type": "RANKED",
+   "result": "DEFEAT",
+   "duration": 86,
+   "starPlayerTag": "#UPL0QJCP",
+   "rank": null,
+   "trophyChange": -5,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 10,
+       "trophies": 715,
+       "trophyChange": -5
+      }
+     },
+     {
+      "tag": "#UPL0QJCP",
+      "name": "조용한부엉이63",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000010,
+        "name": {
+         "en": "EL PRIMO",
+         "ko": "엘 프리모"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+       },
+       "power": 11,
+       "trophies": 1393,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#0G29JJUY",
+      "name": "용감한부엉이64",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000011,
+        "name": {
+         "en": "MORTIS",
+         "ko": "모티스"
+        },
+        "rarity": "MYTHIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+       },
+       "power": 11,
+       "trophies": 564,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#0CR9L80P",
+      "name": "푸른펭귄72",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 10,
+       "trophies": 936,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9UPU8U2J",
+      "name": "작은펭귄73",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 11,
+       "trophies": 954,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#8RJQVQQ29",
+      "name": "빠른펭귄74",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 10,
+       "trophies": 1363,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T15:21:00.000Z",
+   "event": {
+    "id": 15000022,
+    "mode": {
+     "id": 3,
+     "name": {
+      "en": "BOUNTY",
+      "ko": "바운티"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+     "resultType": "RESULT",
+     "colorKey": "bounty"
+    },
+    "mapName": {
+     "en": "Hideout",
+     "ko": "은신처"
+    },
+    "brawlStarsMapName": "Hideout",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000022.webp"
+   },
+   "mode": "HEIST",
+   "type": "RANKED",
+   "result": "DRAW",
+   "duration": 129,
+   "starPlayerTag": "#LQPCPY2PV",
+   "rank": null,
+   "trophyChange": 0,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 10,
+       "trophies": 1299,
+       "trophyChange": 0
+      }
+     },
+     {
+      "tag": "#LQPCPY2PV",
+      "name": "느린부엉이65",
+      "rankedRank": "MASTERS_3",
+      "brawler": {
+       "brawler": {
+        "id": 16000015,
+        "name": {
+         "en": "PIPER",
+         "ko": "파이퍼"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+       },
+       "power": 10,
+       "trophies": 1073,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#2LCCY0R2U",
+      "name": "밝은부엉이66",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 11,
+       "trophies": 844,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#8RJQVQQ29",
+      "name": "빠른펭귄74",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 9,
+       "trophies": 787,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#UUC9VLYR",
+      "name": "조용한펭귄75",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 9,
+       "trophies": 1063,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#9J2GQCJRY",
+      "name": "용감한펭귄76",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 10,
+       "trophies": 780,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T15:04:00.000Z",
+   "event": null,
+   "mode": "UNKNOWN",
+   "type": null,
+   "result": null,
+   "duration": null,
+   "starPlayerTag": null,
+   "rank": null,
+   "trophyChange": null,
+   "teams": [
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 10,
+       "trophies": 558,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#L9JRU2PU",
+      "name": "조용한고래39",
+      "rankedRank": "MYTHIC_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 11,
+       "trophies": 1025,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#CCYR882GP",
+      "name": "용감한고래40",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 10,
+       "trophies": 579,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#08CYQV0C2",
+      "name": "하얀고래44",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000001,
+        "name": {
+         "en": "COLT",
+         "ko": "콜트"
+        },
+        "rarity": "RARE",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+       },
+       "power": 9,
+       "trophies": 529,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#JV0V8QCPG",
+      "name": "붉은고래45",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 10,
+       "trophies": 1233,
+       "trophyChange": null
+      }
+     },
+     {
+      "tag": "#C8GVP99C",
+      "name": "먼고래46",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000003,
+        "name": {
+         "en": "BROCK",
+         "ko": "브록"
+        },
+        "rarity": "RARE",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+       },
+       "power": 11,
+       "trophies": 1044,
+       "trophyChange": null
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "battleTime": "2026-12-07T14:47:00.000Z",
+   "event": {
+    "id": 15000959,
+    "mode": {
+     "id": 6,
+     "name": {
+      "en": "SOLO SHOWDOWN",
+      "ko": "솔로 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000959.webp"
+   },
+   "mode": "SOLO_SHOWDOWN",
+   "type": "RANKED",
+   "result": null,
+   "duration": 140,
+   "starPlayerTag": null,
+   "rank": 10,
+   "trophyChange": -6,
+   "teams": [
+    [
+     {
+      "tag": "#YUQJR2LC",
+      "name": "용감한토끼28",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000016,
+        "name": {
+         "en": "PAM",
+         "ko": "팸"
+        },
+        "rarity": "EPIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+       },
+       "power": 9,
+       "trophies": 1094,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#CYULG9VJ",
+      "name": "느린토끼29",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 9,
+       "trophies": 656,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#0J9YYG09L",
+      "name": "밝은토끼30",
+      "rankedRank": "SILVER_2",
+      "brawler": {
+       "brawler": {
+        "id": 16000020,
+        "name": {
+         "en": "FRANK",
+         "ko": "프랭크"
+        },
+        "rarity": "EPIC",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+       },
+       "power": 11,
+       "trophies": 1049,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2Y8PQPR8R",
+      "name": "깊은토끼31",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000030,
+        "name": {
+         "en": "EMZ",
+         "ko": "엠즈"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+       },
+       "power": 9,
+       "trophies": 1291,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YG0GPYUVC",
+      "name": "하얀토끼32",
+      "rankedRank": "DIAMOND_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 11,
+       "trophies": 709,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#RVJG0URP",
+      "name": "붉은토끼33",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000042,
+        "name": {
+         "en": "BYRON",
+         "ko": "바이런"
+        },
+        "rarity": "MYTHIC",
+        "role": "SUPPORT",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+       },
+       "power": 10,
+       "trophies": 1037,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#L0J8YJP2U",
+      "name": "먼토끼34",
+      "rankedRank": "LEGENDARY_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 11,
+       "trophies": 762,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#9Q89R0RJ",
+      "name": "별빛고래35",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000045,
+        "name": {
+         "en": "STU",
+         "ko": "스튜"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+       },
+       "power": 9,
+       "trophies": 1388,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#YP8YV8PYP",
+      "name": "푸른고래36",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000065,
+        "name": {
+         "en": "MANDY",
+         "ko": "맨디"
+        },
+        "rarity": "EPIC",
+        "role": "MARKSMAN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+       },
+       "power": 11,
+       "trophies": 1009,
+       "trophyChange": null
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2LYV0CGPJ",
+      "name": "방랑하는고래",
+      "rankedRank": "MASTERS_1",
+      "brawler": {
+       "brawler": {
+        "id": 16000043,
+        "name": {
+         "en": "EDGAR",
+         "ko": "에드거"
+        },
+        "rarity": "EPIC",
+        "role": "ASSASSIN",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+       },
+       "power": 9,
+       "trophies": 1388,
+       "trophyChange": -6
+      }
+     }
+    ]
+   ]
+  }
+ ]
+}

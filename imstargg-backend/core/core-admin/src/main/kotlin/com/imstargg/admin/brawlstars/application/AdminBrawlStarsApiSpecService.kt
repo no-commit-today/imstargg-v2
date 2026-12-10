@@ -1,7 +1,6 @@
 package com.imstargg.admin.brawlstars.application
 
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsApiSpecDetailResponse
-import com.imstargg.admin.brawlstars.controller.response.BrawlStarsApiSpecListItemResponse
+import com.imstargg.infrastructure.db.core.brawlstars.system.BrawlStarsApiSpecEntity
 import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlStarsApiSpecJpaRepository
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -13,17 +12,14 @@ import org.springframework.web.server.ResponseStatusException
 class AdminBrawlStarsApiSpecService(
     private val brawlStarsApiSpecJpaRepository: BrawlStarsApiSpecJpaRepository,
 ) {
-    fun findAll(): List<BrawlStarsApiSpecListItemResponse> =
-        brawlStarsApiSpecJpaRepository
-            .findAllByOrderByCollectedAtDesc()
-            .map(BrawlStarsApiSpecListItemResponse::of)
+    fun findAll(): List<BrawlStarsApiSpecEntity> = brawlStarsApiSpecJpaRepository.findAllByOrderByCollectedAtDesc()
 
-    fun getDetail(id: Long): BrawlStarsApiSpecDetailResponse {
+    fun getDetail(id: Long): Pair<BrawlStarsApiSpecEntity, BrawlStarsApiSpecEntity?> {
         val entity =
             brawlStarsApiSpecJpaRepository
                 .findById(id)
                 .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "BrawlStarsApiSpec not found: id=$id") }
         val previous = brawlStarsApiSpecJpaRepository.findTopByCollectedAtLessThanOrderByCollectedAtDesc(entity.collectedAt)
-        return BrawlStarsApiSpecDetailResponse.of(entity = entity, previous = previous)
+        return entity to previous
     }
 }

@@ -40,7 +40,7 @@
      - 저장소: `db.core` 아래 이름이 `Repository` 로 끝나는 타입. `find`·`exists`·`count`·`get`·`aggregate` 로 시작하면 읽기, 그 밖은 쓰기(`WRITE_REPOSITORY`).
    - 위반은 `(규칙, 출발 파일, 타입#메서드)` 다.
    - 운영 코드에 대 본 결과(던져 버린 프로브, 테스트로 남기지 않았다): 네 앱이 `db.core`·`redis.core` 타입에 부르는 호출 가운데
-     - 엔티티 쓰기: `check`·`uncheck`·`delete`·`restore`·`markBattleLogUnavailable`·`update`·`updateContent`·`updateType`, 그리고 상태 전이 `toCompleted`·`toExecuting`·`toFailed`·`toNotFound`·`toDeleted`·`toPending`(20개 호출 지점). `getXxx`·`rankCounts` 는 읽기로 풀렸다. `@MappedSuperclass`·`@Embeddable` 에는 쓰기 호출이 없었다.
+     - 엔티티 쓰기: `check`·`uncheck`·`delete`·`restore`·`markBattleLogUnavailable`·`update`·`updateContent`·`updateType`, 그리고 상태 전이 `toCompleted`·`toExecuting`·`toFailed`·`toNotFound`·`markDeleted`·`toPending`(20개 호출 지점). `getXxx`·`rankCounts` 는 읽기로 풀렸다. `@MappedSuperclass`·`@Embeddable` 에는 쓰기 호출이 없었다.
      - 저장소 쓰기: `delete`·`deleteById`·`deleteAllByTypeAndBrawlStarsId`·`deleteAllInBatch`·`deleteByBrawlerBrawlStarsIdAndType`·`deleteByTypeAndBrawlStarsId`·`flush`·`save`·`saveAll`·`saveAllAndFlush`. `aggregatePlayerBrawlerResults` 는 읽기로 풀렸다. 오분류로 보이는 것은 없었다.
      - 캐시 쓰기: `PlayerBrawlerStatsCacheStore` 의 `evict`(스펙 §8.4 가 알려 둔 1곳. 출발 클래스 이름이 빈 익명 클래스 호출 포함)와 `put`. `find` 는 읽기. 이름이 `Store` 여도 `redis.core` 라서 잡힌다.
 5. QueryDSL 쓰기: Konsist 로 파일의 import 와 본문을 본다. 예제의 `QUERYDSL_WRITE` 는 `ExStatsEraser` 한 파일이다.
@@ -78,17 +78,18 @@
 
 ## 운영에 켠 검사
 
-`ProductionArchitectureTest` 의 일곱 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
+`ProductionArchitectureTest` 의 여덟 테스트가 운영 코드(`com.imstargg`, 네 앱)에 검사를 건다. 새 위반은 실패하고, 알려진 위반은 `ProductionPinnedViolations.kt` 의 고정 목록과 양쪽으로 대조한다.
 
 | 테스트 | 목록 |
 |---|---|
-| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (20) |
-| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (47) |
-| 쓰기 위반 | `PINNED_WRITE_OWNER` (1) |
+| 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (0) |
+| 소스 규칙 위반 | `PINNED_SOURCE_RULES` (0) |
+| 쓰기 위반 | `PINNED_WRITE_OWNER` (0) |
 | SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
 | 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
 | 앱 루트의 파일 자리 | 네 앱의 루트(`core-api`→`api` 등)에서 읽은 Kotlin 파일의 패키지가 `com.imstargg.{앱}` 과 하위이거나, `com.imstargg` 이면서 파일 이름이 `Application.kt` 로 끝나야 한다(`misplacedAppFiles`). 앱 패키지 밖(옛 패키지·다른 앱·루트의 다른 파일)은 소스 규칙이 보지 못해 이 테스트가 본다 |
 | 네 앱 읽힘 | `api`·`admin`·`worker`·`batch` 모듈을 모두 읽고 건너뛴 앱이 없어야 한다 |
+| Modulith `verify()` | 앱마다 `ApplicationModules.verify()` 가 통과해야 한다(순환, 비공개 패키지 접근). 해소 단계의 끝 조건이다(스펙 §9.2) |
 
 - 목록의 줄마다 `// §7-N:` 주석으로 이유를 단다. 번호는 이동 단계 계획 문서(`docs/superpowers/plans/2026-12-07-move-phase.md`)의 "§7 과 규칙의 대응" 표가 정한다(스펙 §7 의 표에는 번호가 없다). SQL 로 쓰는 파일의 목록(`PINNED_SQL_WRITE_FILES`)만 `// §8.4:` 로 스펙 §8.4 를 가리킨다.
 - 목록은 줄어들기만 한다. 위반을 풀면 그 줄을 지우고, 새 위반은 목록에 넣지 않고 코드를 고친다.
@@ -110,7 +111,7 @@ env -u SPRING_PROFILES_ACTIVE ./gradlew :architecture-test:test
 
 - 공개 범위의 응답 패키지: 계획은 `controller.response`·`controller.v1.response` 두 모양을 예로 들었다. 지금은 `controller` 아래에서 마지막 마디가 `response` 인 패키지 전부다.
 - 도메인 사이 규칙의 차례: Konsist 세 규칙(`SERVICE_SYNC_CALL`·`SERVICE_CALLER`·`RESPONSE_USER`)은 관계 표에 그 방향이 있을 때만 판정한다. 방향이 없으면 Modulith 의 `DIRECTION` 하나뿐이다.
-- 읽기·쓰기 판정: 계획의 이름 표를 위 규칙으로 바꿨다. 엔티티는 반환 타입, 캐시 저장소는 `redis.core` 의 타입 전부, 저장소는 `db.core` 의 `Repository` 접미사 타입이다. 이유는 운영의 `to…` 상태 전이(예: `PlayerEntity.toDeleted`)와 통계 캐시 지우기(`PlayerBrawlerStatsCacheStore#evict`, 스펙 §8.4 의 알려진 1곳)를 계획의 이름 표가 놓쳤기 때문이다. 이 때문에 예제의 기대 쓰기가 다섯에서 일곱이 됐다.
+- 읽기·쓰기 판정: 계획의 이름 표를 위 규칙으로 바꿨다. 엔티티는 반환 타입, 캐시 저장소는 `redis.core` 의 타입 전부, 저장소는 `db.core` 의 `Repository` 접미사 타입이다. 이유는 운영의 상태 전이(예: `PlayerEntity.markDeleted`)와 통계 캐시 지우기(`PlayerBrawlerStatsCacheStore#evict`, 스펙 §8.4 의 알려진 1곳)를 계획의 이름 표가 놓쳤기 때문이다. 이 때문에 예제의 기대 쓰기가 다섯에서 일곱이 됐다.
 - 응답 패키지의 열기: 스펙 §8.1 은 응답 패키지를 이름을 붙여 따로 연다고 적었지만, 구현은 `domain`·`application` 과 같은 이름 없는 인터페이스로 합친다. 응답을 쓰는 자리는 `RESPONSE_USER` 가 맡아 결과는 같다.
 - 운영 코드에 대 보기(호출·SQL)는 단언 없는 테스트가 되므로 테스트로 남기지 않았다. 결과는 이 문서에 있다.
 

@@ -1,0 +1,38 @@
+/* 채운 트랙 위에 칸을 둔다. 칸 사이 선 없음, 고른 칸은 잉크색으로 채운다 */
+.isg-seg {
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: var(--radius-12);
+  background: var(--control-bg);
+}
+/* 1024 미만에서 줄 폭을 채우고 칸을 똑같이 나눈다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트) */
+@media (max-width: 1023.98px) {
+  .isg-seg--fill:not([data-shape="desktop"] *) { display: flex; width: 100%; }
+  .isg-seg--fill:not([data-shape="desktop"] *) > .isg-seg__opt { flex: 1 1 0; }
+}
+[data-shape="mobile"] .isg-seg--fill { display: flex; width: 100%; }
+[data-shape="mobile"] .isg-seg--fill > .isg-seg__opt { flex: 1 1 0; }
+.isg-seg__opt {
+  position: relative;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform var(--dur-press);
+}
+@media (hover: hover) { .isg-seg__opt:hover { background: var(--fill-hover); color: var(--ink); } }
+.isg-seg__opt:active { background: var(--fill-hover); color: var(--ink); }
+.isg-seg__opt[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
+.isg-seg__opt:focus-visible { z-index: 1; outline-offset: -4px; }
+.isg-seg__opt[aria-checked="true"]:focus-visible { outline-color: var(--on-ink); }

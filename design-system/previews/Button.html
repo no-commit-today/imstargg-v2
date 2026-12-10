@@ -1,0 +1,56 @@
+<!-- @dsCard group="기초" height=428 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button</title>
+<style>
+  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  @media (max-width: 1023.98px) { [data-only="desktop"] { display: none; } }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">주 · 보조 · 글자</p>
+    <div class="pv-row">
+      <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>전적 갱신</button>
+      <button class="isg-btn isg-btn--secondary" type="button">더 보기</button>
+      <button class="isg-btn isg-btn--text" type="button">초기화</button>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">아이콘</p>
+    <div class="pv-row">
+      <button class="isg-btn isg-btn--icon" type="button" aria-label="태그 복사"><svg data-icon="copy"></svg></button>
+      <button class="isg-btn isg-btn--icon" type="button" aria-label="정렬 방향 바꾸기"><svg data-icon="arrow-down-up"></svg></button>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">비활성 · 진행 중</p>
+    <div class="pv-row">
+      <button class="isg-btn isg-btn--secondary" type="button" disabled>더 보기</button>
+      <button class="isg-btn isg-btn--primary" type="button" aria-disabled="true" aria-busy="true"><svg data-icon="loader-circle"></svg>갱신 중…</button>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">글자만 있는 버튼의 진행 중 · 0.15초 뒤 앞에 loader-circle 이 생긴다</p>
+    <div class="pv-row">
+      <button class="isg-btn isg-btn--secondary" type="button" aria-disabled="true" aria-busy="true"><svg data-icon="loader-circle" class="isg-btn__busy-icon"></svg>다시 시도</button>
+      <button class="isg-btn isg-btn--secondary" type="button" aria-disabled="true" aria-busy="true"><svg data-icon="loader-circle" class="isg-btn__busy-icon"></svg>더 보기</button>
+    </div>
+  </section>
+  <section data-only="desktop">
+    <p class="pv-label">조밀 · 1024 이상</p>
+    <div class="pv-row">
+      <button class="isg-btn isg-btn--secondary isg-btn--dense" type="button">더 보기</button>
+      <button class="isg-btn isg-btn--text isg-btn--dense" type="button">초기화</button>
+      <button class="isg-btn isg-btn--icon isg-btn--dense" type="button" aria-label="정렬 방향 바꾸기"><svg data-icon="arrow-down-up"></svg></button>
+    </div>
+  </section>
+</div>
+</body>
+</html>

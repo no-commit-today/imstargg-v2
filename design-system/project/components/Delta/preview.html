@@ -1,0 +1,34 @@
+<!-- @dsCard group="데이터 표시" height=150 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">트로피</p>
+    <div class="pv-row">
+      <span class="isg-delta isg-delta--up">+84</span>
+      <span class="isg-delta isg-delta--down">−12</span>
+      <span class="isg-delta isg-delta--flat">0</span>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">순위</p>
+    <div class="pv-row">
+      <span class="isg-delta isg-delta--up"><span aria-hidden="true">▲ 2</span><span class="isg-sr">2계단 오름</span></span>
+      <span class="isg-delta isg-delta--down"><span aria-hidden="true">▼ 1</span><span class="isg-sr">1계단 내림</span></span>
+      <span class="isg-delta isg-delta--flat"><span aria-hidden="true">–</span><span class="isg-sr">변동 없음</span></span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

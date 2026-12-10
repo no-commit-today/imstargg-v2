@@ -1,70 +1,41 @@
 import type { Metadata } from "next";
-import { clubApi } from "@/api/endpoints/club";
-import { renewalApi } from "@/api/endpoints/renewal";
-import { toClub } from "@/domain/club/mappers";
-import { emptyRenewal } from "@/domain/renewal/empty";
-import { NotFoundError } from "@/api/errors";
-import { buildMetadata } from "@/lib/seo";
-import { normalizeTag } from "@/lib/tag";
-import { routes } from "@/config/routes";
-import { formatNumber } from "@/lib/format";
-import { CACHE_SECONDS } from "@/config/cache";
-import { NotFoundView } from "@/components/shared/NotFoundView";
-import { ClubContent } from "./_components/ClubContent";
+import { SiteHeader } from "@/shell/SiteHeader";
+import { ClubPage } from "./_components/ClubPage";
+import { clubMetadata } from "./_lib/clubMetadata";
+import { loadClubPage } from "./_lib/loadClubPage";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 type Params = { params: Promise<{ tag: string }> };
 
-async function loadClub(tag: string) {
-  return clubApi.get(tag, { next: { revalidate: CACHE_SECONDS.SHORT } });
-}
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { tag } = await params;
-  try {
-    const dto = await loadClub(tag);
-    const display = `${dto.name} (${dto.tag})`;
-    return buildMetadata({
-      title: `${display} | ImStarGG`,
-      description: `${display} — 트로피 ${formatNumber(dto.trophies)}, 멤버 ${dto.members.length}/30. 브롤스타즈 클럽 통계.`,
-      path: routes.club(tag),
-      dynamicOg: true,
-    });
-  } catch {
-    return buildMetadata({
-      title: "클럽을 찾을 수 없음 | ImStarGG",
-      description: "요청하신 클럽을 찾을 수 없습니다.",
-      path: routes.club(tag),
-      noindex: true,
-    });
-  }
+  return clubMetadata(tag);
 }
 
-export default async function ClubPage({ params }: Params) {
+/**
+ * 클럽 상세(보드 ClubDesktop · ClubMobile) · 없음 화면(PlayerNotFound* type=club). 요청 때 그린다: 클럽 · 갱신 상태가 `no-store` 라
+ * 자연히 동적이다. loading.tsx 를 두지 않는다(먼저 흘린 200 뒤의 없음 화면이 soft 404 가 되지 않게, 첫 HTML 에 멤버 행이 든다).
+ * 헤더는 보드값: 상세는 랭킹 메뉴 + 하위 상단 바(제목 = 클럽 이름), 없음 화면은 켜진 메뉴 없음 + 로고 상단 바.
+ */
+export default async function Page({ params }: Params) {
   const { tag } = await params;
-  const [clubResult, renewalResult] = await Promise.allSettled([
-    loadClub(tag),
-    renewalApi.getClub(tag, { next: { revalidate: 0 } }),
-  ]);
-
-  if (clubResult.status === "rejected") {
-    if (clubResult.reason instanceof NotFoundError) {
-      return <NotFoundView kind="club" tag={normalizeTag(tag)} />;
-    }
-    throw clubResult.reason;
+  const page = await loadClubPage(tag);
+  if (page.type === "missing") {
+    return (
+      <>
+        <SiteHeader current="none" variant="root" />
+        <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
+          <ClubPage tag={tag} />
+        </main>
+      </>
+    );
   }
-
-  const renewal =
-    renewalResult.status === "fulfilled"
-      ? renewalResult.value
-      : renewalResult.reason instanceof NotFoundError
-        ? emptyRenewal(tag)
-        : null;
-
   return (
-    <ClubContent
-      tag={normalizeTag(tag)}
-      initialClub={toClub(clubResult.value)}
-      initialRenewal={renewal}
-    />
+    <>
+      <SiteHeader current="ranking" variant="sub" title={page.club.name} />
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-24 lg:pb-48`}>
+        <ClubPage tag={tag} />
+      </main>
+    </>
   );
 }

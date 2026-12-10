@@ -1,0 +1,303 @@
+{
+ "content": [
+  {
+   "event": {
+    "id": 15001330,
+    "mode": {
+     "id": 5,
+     "name": {
+      "en": "BRAWL BALL",
+      "ko": "브롤볼"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/5.webp",
+     "resultType": "RESULT",
+     "colorKey": "brawl-ball"
+    },
+    "mapName": {
+     "en": "In Demand",
+     "ko": "인기 급증"
+    },
+    "brawlStarsMapName": "In Demand",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001330.webp"
+   },
+   "startTime": "2026-12-05T08:00:00Z",
+   "endTime": "2026-12-06T08:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000959,
+    "mode": {
+     "id": 6,
+     "name": {
+      "en": "SOLO SHOWDOWN",
+      "ko": "솔로 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/6.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000959.webp"
+   },
+   "startTime": "2026-12-05T20:00:00Z",
+   "endTime": "2026-12-06T20:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000007,
+    "mode": {
+     "id": 0,
+     "name": {
+      "en": "GEM GRAB",
+      "ko": "젬그랩"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/0.webp",
+     "resultType": "RESULT",
+     "colorKey": "gem-grab"
+    },
+    "mapName": {
+     "en": "Hard Rock Mine",
+     "ko": "암석 광산"
+    },
+    "brawlStarsMapName": "Hard Rock Mine",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000007.webp"
+   },
+   "startTime": "2026-12-05T00:00:00Z",
+   "endTime": "2026-12-06T00:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15001383,
+    "mode": {
+     "id": 17,
+     "name": {
+      "en": "HOT ZONE",
+      "ko": "핫존"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/17.webp",
+     "resultType": "RESULT",
+     "colorKey": "hot-zone"
+    },
+    "mapName": {
+     "en": "Sunken harbor",
+     "ko": "침몰한 항구"
+    },
+    "brawlStarsMapName": "Sunken harbor",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001383.webp"
+   },
+   "startTime": "2026-12-05T18:00:00Z",
+   "endTime": "2026-12-06T18:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000960,
+    "mode": {
+     "id": 9,
+     "name": {
+      "en": "DUO SHOWDOWN",
+      "ko": "듀오 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/9.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000960.webp"
+   },
+   "startTime": "2026-12-05T20:00:00Z",
+   "endTime": "2026-12-06T20:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000548,
+    "mode": {
+     "id": 20,
+     "name": {
+      "en": "KNOCKOUT",
+      "ko": "녹아웃"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/20.webp",
+     "resultType": "RESULT",
+     "colorKey": "knockout"
+    },
+    "mapName": {
+     "en": "Out in the Open",
+     "ko": "오픈 필드"
+    },
+    "brawlStarsMapName": "Out in the Open",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000548.webp"
+   },
+   "startTime": "2026-12-05T02:00:00Z",
+   "endTime": "2026-12-06T02:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000082,
+    "mode": {
+     "id": 3,
+     "name": {
+      "en": "BOUNTY",
+      "ko": "바운티"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/3.webp",
+     "resultType": "RESULT",
+     "colorKey": "bounty"
+    },
+    "mapName": {
+     "en": "Layer Cake",
+     "ko": "레이어 케이크"
+    },
+    "brawlStarsMapName": "Layer Cake",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000082.webp"
+   },
+   "startTime": "2026-12-05T16:00:00Z",
+   "endTime": "2026-12-06T16:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15001222,
+    "mode": {
+     "id": 45,
+     "name": {
+      "en": "BRAWL HOCKEY",
+      "ko": "브롤 하키"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/45.png",
+     "resultType": "RESULT",
+     "colorKey": "brawl-hockey"
+    },
+    "mapName": {
+     "en": "Cabin Fever",
+     "ko": "캐빈 피버"
+    },
+    "brawlStarsMapName": "Cabin Fever",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001222.webp"
+   },
+   "startTime": "2026-12-05T10:00:00Z",
+   "endTime": "2026-12-06T10:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000961,
+    "mode": {
+     "id": 38,
+     "name": {
+      "en": "TRIO SHOWDOWN",
+      "ko": "트리오 쇼다운"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/38.webp",
+     "resultType": "RANK",
+     "colorKey": "showdown"
+    },
+    "mapName": {
+     "en": "Flying Fantasies",
+     "ko": "플라잉 판타지"
+    },
+    "brawlStarsMapName": "Flying Fantasies",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000961.webp"
+   },
+   "startTime": "2026-12-05T20:00:00Z",
+   "endTime": "2026-12-06T20:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15001064,
+    "mode": {
+     "id": 48,
+     "name": {
+      "en": "BRAWL ARENA",
+      "ko": "브롤 아레나"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/48.webp",
+     "resultType": "RESULT",
+     "colorKey": null
+    },
+    "mapName": {
+     "en": "Knockout Grounds",
+     "ko": "녹아웃 그라운드"
+    },
+    "brawlStarsMapName": "Knockout Grounds",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001064.webp"
+   },
+   "startTime": "2026-12-05T14:00:00Z",
+   "endTime": "2026-12-06T14:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000920,
+    "mode": {
+     "id": 31,
+     "name": {
+      "en": "WIPEOUT 5V5",
+      "ko": "5대5 클린 아웃"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/31.webp",
+     "resultType": null,
+     "colorKey": "clean-out"
+    },
+    "mapName": {
+     "en": "Big Battle Basin",
+     "ko": "대형 전투 분지"
+    },
+    "brawlStarsMapName": "Big Battle Basin",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000920.webp"
+   },
+   "startTime": "2026-12-05T12:00:00Z",
+   "endTime": "2026-12-06T12:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15000387,
+    "mode": {
+     "id": 22,
+     "name": {
+      "en": "BASKET BRAWL",
+      "ko": "바스켓 브롤"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/22.webp",
+     "resultType": "RESULT",
+     "colorKey": null
+    },
+    "mapName": {
+     "en": "Turnover",
+     "ko": "역전"
+    },
+    "brawlStarsMapName": "Turnover",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15000387.webp"
+   },
+   "startTime": "2026-12-05T04:00:00Z",
+   "endTime": "2026-12-06T04:00:00Z"
+  },
+  {
+   "event": {
+    "id": 15001102,
+    "mode": {
+     "id": 35,
+     "name": {
+      "en": "KNOCKOUT 5V5",
+      "ko": "5대5 녹아웃"
+     },
+     "iconImageUrl": "https://cdn.imstargg.com/event/mode/icon/35.webp",
+     "resultType": null,
+     "colorKey": "knockout"
+    },
+    "mapName": {
+     "en": "Journey of a Thousand Steps",
+     "ko": "수천 걸음의 여정"
+    },
+    "brawlStarsMapName": "Journey of a Thousand Steps",
+    "mapImageUrl": "https://cdn.imstargg.com/event/map/15001102.webp"
+   },
+   "startTime": "2026-12-05T22:00:00Z",
+   "endTime": "2026-12-06T00:00:00Z"
+  }
+ ]
+}

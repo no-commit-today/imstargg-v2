@@ -1,0 +1,43 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ImStarGG</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  /* 표지도 숫자가 주인공이다: 오른쪽에 시스템의 실제 견본(P1 띠, 표 행, 결과 색 면의 전투 행)을 둔다. 이름은 로고처럼 보이지 않게 작게 */
+  .cover { position: relative; display: grid; grid-template-columns: 352px 1fr; gap: var(--space-32); box-sizing: border-box; width: 960px; height: 288px; padding: var(--space-32); overflow: hidden; }
+  .words { align-self: end; }
+  .name { margin: 0; font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+  .tag { margin: var(--space-8) 0 0; font-size: 15px; line-height: 22px; color: var(--ink-2); }
+  .sample { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: var(--space-12); align-content: end; min-width: 0; }
+  .sample .isg-table-wrap { align-self: start; }
+  .results { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+  .results > .isg-result-row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) var(--space-16); font-size: var(--fs-small); line-height: var(--lh-small); }
+  .results .r-mode { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .results .isg-delta { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="words">
+    <h1 class="name">ImStarGG</h1>
+    <p class="tag">화면의 주인공은 숫자다.</p>
+  </div>
+  <div class="sample" aria-hidden="true">
+    <div class="isg-kpi" data-shape="desktop"><p class="isg-kpi__label">콜트 승률</p><p class="isg-kpi__value">55.8%</p><p class="isg-kpi__sub">120,640전투</p></div>
+    <div class="isg-table-wrap">
+      <table class="isg-table" data-shape="desktop">
+        <tbody>
+          <tr class="isg-table__row"><td><div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span></div></div></td><td class="isg-col-tier"><span class="isg-tier isg-tier--s">S</span></td><td class="isg-col-num isg-num"><span class="isg-table__strong">55.8%</span></td></tr>
+          <tr class="isg-table__row"><td><div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span></div></div></td><td class="isg-col-tier"><span class="isg-tier isg-tier--s">S</span></td><td class="isg-col-num isg-num"><span class="isg-table__strong">54.9%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="results"><div class="isg-result-row" data-result="victory"><span class="isg-result isg-result--victory">승리</span><span class="r-mode">하이스트 · 100경</span><span class="isg-delta isg-delta--up">+8</span></div><div class="isg-result-row" data-result="defeat"><span class="isg-result isg-result--defeat">패배</span><span class="r-mode">젬 그랩 · 암석 광산</span><span class="isg-delta isg-delta--down">−6</span></div></div>
+  </div>
+</div>
+</body>
+</html>

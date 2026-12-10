@@ -1,0 +1,63 @@
+/* 대화상자: 화면 가운데 뜨는 창 하나. 뒤 화면은 막(scrim)으로 덮는다.
+   창은 떠 있는 면(isg-float)이다. 높이는 화면을 넘지 않고, 넘치는 내용은 창 안에서만 민다.
+   모든 폭에서 같은 모양이다(아래에서 올라오는 시트를 쓰지 않는다) */
+.isg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-16);
+  background: var(--scrim);
+}
+.isg-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 448px;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  color: var(--ink);
+}
+.isg-dialog--wide { max-width: 640px; } /* 긴 목록(전체 보기) */
+/* 머리: 제목과 닫기. 닫기 버튼이 44px 이라 오른쪽 안쪽은 4px 만 둔다 */
+.isg-dialog__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 56px;
+  padding: 0 var(--space-4) 0 var(--space-16);
+}
+.isg-dialog__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-card-title);
+  line-height: var(--lh-card-title);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.isg-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-16) var(--space-16); /* 위 4px: 안쪽 포커스 링이 첫 내용에 겹치지 않는다 */
+}
+/* 본문이 밀릴 때 키보드 포커스를 받는다: 링은 창에 잘리지 않게 안쪽에 그린다 */
+.isg-dialog__body:focus-visible { outline-offset: -2px; }
+/* 목록을 담을 때는 표가 창의 좌우 끝까지 닿는다 */
+.isg-dialog__body--flush { padding: 0 0 var(--space-8); }
+.isg-dialog__body--flush > .isg-table-wrap { border-radius: 0; background: none; }
+.isg-dialog__body--flush .isg-table th { background: var(--surface-float); }
+@media (min-width: 1024px) {
+  .isg-dialog:not([data-shape="mobile"]) .isg-dialog__head { padding-left: var(--space-20); }
+  .isg-dialog:not([data-shape="mobile"]) .isg-dialog__body:not(.isg-dialog__body--flush) { padding: var(--space-4) var(--space-20) var(--space-20); }
+}
+.isg-dialog[data-shape="desktop"] .isg-dialog__head { padding-left: var(--space-20); }
+.isg-dialog[data-shape="desktop"] .isg-dialog__body:not(.isg-dialog__body--flush) { padding: var(--space-4) var(--space-20) var(--space-20); }

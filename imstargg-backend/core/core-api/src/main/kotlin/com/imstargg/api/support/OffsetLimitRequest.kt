@@ -1,6 +1,5 @@
 package com.imstargg.api.support
 
-import com.imstargg.api.support.OffsetLimit
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 

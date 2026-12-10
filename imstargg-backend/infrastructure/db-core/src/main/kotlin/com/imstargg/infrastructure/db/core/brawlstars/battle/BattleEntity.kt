@@ -31,7 +31,7 @@ class BattleEntity(
     @Column(name = "battle_at", updatable = false, nullable = false)
     val battleAt: Instant,
     @Embedded
-    val event: BattleEntityEvent?,
+    val event: BattleEventEmbeddable?,
     @Column(name = "mode", length = 65, updatable = false)
     val mode: String?,
     @Column(name = "type", length = 65, updatable = false)

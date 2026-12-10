@@ -1,6 +1,7 @@
 package com.imstargg.batch.operation.job
 
 import com.imstargg.batch.operation.implement.BattleEventRegistrationAlertItemWriter
+import com.imstargg.batch.operation.implement.OperationJobNames
 import com.imstargg.batch.operation.implement.task.UnregisteredRotationEventAlertTask
 import com.imstargg.batch.support.alert.AlertManager
 import com.imstargg.batch.support.parameter.DateJobParameter
@@ -49,7 +50,7 @@ class BattleEventRegistrationAlertJobConfig(
     private val unregisteredRotationEventAlertTask: UnregisteredRotationEventAlertTask,
 ) {
     companion object {
-        const val JOB_NAME = "battleEventRegistrationAlertJob"
+        const val JOB_NAME = OperationJobNames.BATTLE_EVENT_REGISTRATION_ALERT_JOB
         const val DATE_PARAMETER_NAME = "battleEventRegistrationAlertJobDateJobParameter"
         const val STEP_1_NAME = "battleEventRegistrationAlertFromRankBattleStep"
         const val STEP_2_NAME = "battleEventRegistrationAlertFromResultBattleStep"
@@ -61,10 +62,7 @@ class BattleEventRegistrationAlertJobConfig(
     @JobScope
     fun dateJobParameter() = DateJobParameter()
 
-    /**
-     * incrementer 를 두지 않는다: 잡에 incrementer 가 있으면 `JobOperator.start` 가 실행 인자를 버리고
-     * run.id 만 넘겨, 필수 파라미터 `date` 검증에서 매번 실패한다.
-     */
+    /** incrementer 를 두지 않는다(`JobParametersIncrementerGuardTest`). */
     @Bean(JOB_NAME)
     fun battleEventRegistrationAlertJob(): Job =
         JobBuilder(JOB_NAME, jobRepository)

@@ -5,6 +5,7 @@ import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
 import com.imstargg.batch.statistics.domain.patch.PatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchStatsCount
@@ -14,7 +15,6 @@ import com.imstargg.batch.statistics.domain.patch.StatsCheckpointUpdate
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.batch.statistics.implement.StatsBattleAssembler
-import com.imstargg.batch.statistics.implement.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.job.patch.PatchStatsAggregations
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.CollectionEventModeType
@@ -748,7 +748,7 @@ class PatchStatsRebuildTaskTest(
         val battle =
             threeVsThree(
                 collectorTeam = List(3) { trophies },
-                opponents = List(3) { 2100 },
+                enemies = List(3) { 2100 },
                 result = result,
                 battleKey = "k${++battleKeySeq}",
                 battleAt = noonOf(date),

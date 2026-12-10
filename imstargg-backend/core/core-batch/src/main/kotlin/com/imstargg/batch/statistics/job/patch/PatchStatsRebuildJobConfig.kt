@@ -50,8 +50,7 @@ private val log = KotlinLogging.logger {}
  * 이 잡은 평소 패치 통계 CronJob 다섯 개가 모두 이 버전 이후의 이미지로 돈 뒤에만 돌린다(옛 이미지로 돌던 실행도 끝나 있어야 한다).
  * 옛 이미지의 평소 잡은 임시 체크포인트를 지워진 패치로 보고 임시 줄을 지운다.
  *
- * incrementer 를 달지 않는다. 필수 인자가 있는 잡에 incrementer 가 있으면 `JobOperator.start` 가 넘긴 인자를 버린다
- * (`JobParametersIncrementerGuardTest`). 잡 저장소가 메모리 기반이고 운영은 실행마다 새 프로세스라 같은 인자로 다시 돌릴 수 있다.
+ * incrementer 를 달지 않는다(`JobParametersIncrementerGuardTest`). 잡 저장소가 메모리 기반이고 운영은 실행마다 새 프로세스라 같은 인자로 다시 돌릴 수 있다.
  * 검증기는 `patchDate`·`statsType`·`run.id` 밖의 키가 있으면 잡을 시작하지 않는다. 키를 잘못 쓰면(`statType=…`)
  * `statsType` 이 빠진 것과 같아 한 유형 대신 다섯 유형을 돌기 때문이다. Spring Batch 6 의 [DefaultJobParametersValidator] 는
  * 선택 키 목록 밖의 키를 경고 로그로만 남기므로, 필수 키는 그것으로 보고 모르는 키는 따로 거절한다.

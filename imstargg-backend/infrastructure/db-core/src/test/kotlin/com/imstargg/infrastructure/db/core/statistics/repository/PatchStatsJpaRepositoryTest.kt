@@ -7,7 +7,7 @@ import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleResultStatsEn
 import com.imstargg.infrastructure.db.core.statistics.BrawlerEnemyBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerPairBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerTrioBattleResultStatsEntity
-import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbedded
+import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbeddable
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -172,7 +172,7 @@ class PatchStatsJpaRepositoryTest(
         tierRange = tierRange,
         eventBrawlStarsId = eventId,
         brawlerBrawlStarsId = brawlerId,
-        resultCount = ResultCountEmbedded.create(3L, 2L, 1L),
+        resultCount = ResultCountEmbeddable.create(3L, 2L, 1L),
         starPlayerCount = 4L,
     )
 
@@ -199,7 +199,7 @@ class PatchStatsJpaRepositoryTest(
         tierRange = tierRange,
         brawlerBrawlStarsId = brawlerId,
         enemyBrawlerBrawlStarsId = enemyId,
-        resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
     )
 
     private fun aPair(
@@ -212,7 +212,7 @@ class PatchStatsJpaRepositoryTest(
         tierRange = tierRange,
         brawlerBrawlStarsId = brawlerId,
         pairBrawlerBrawlStarsId = pairId,
-        resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
     )
 
     private fun aTrio(
@@ -227,6 +227,6 @@ class PatchStatsJpaRepositoryTest(
         brawlerBrawlStarsId = brawlerId,
         pairBrawler1BrawlStarsId = pair1Id,
         pairBrawler2BrawlStarsId = pair2Id,
-        resultCount = ResultCountEmbedded.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
     )
 }

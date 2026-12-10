@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
-import { buildMetadata } from "@/lib/seo";
-import { LegalSection } from "../_components/LegalSection";
+import { siteConfig } from "@/lib/site";
+import { buildMetadata } from "@/web/seo";
+import { FeedbackButton } from "@/shell/FeedbackButton";
+import { SiteHeader } from "@/shell/SiteHeader";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
   title: "소개 | ImStarGG",
@@ -10,87 +12,71 @@ export const metadata: Metadata = buildMetadata({
   path: "/about",
 });
 
+const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
+
+// 보드 AboutDesktop · AboutMobile 의 글자 단계. 1024 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
+/** 절 제목: title-section → title-3(--fs-card-title). */
+const H2 = "font-bold text-(length:--fs-card-title) leading-(--lh-card-title)";
+/** 글 안 링크: ink + 밑줄(보드 l-inlink). */
+const INLINK = "text-ink underline";
+
+/** 소개(보드 AboutDesktop · AboutMobile): 머리글 → 면책 안내 → 문의. 기능 목록 · 노하우는 싣지 않는다. 광고 없음. */
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-display text-3xl tracking-[0.02em]">소개</h1>
-        <p className="text-sm text-[#5C6271]">
-          ImStarGG가 어떤 서비스인지 안내합니다.
-        </p>
-      </header>
-
-      <div className="max-w-3xl space-y-8">
-        <LegalSection title="ImStarGG란?">
-          <p>
-            ImStarGG는 인기 모바일 게임 브롤스타즈(Brawl Stars)의 플레이어 전적과
-            통계를 한국어로 제공하는 비공식 팬 사이트입니다. 게임 내 플레이어
-            태그만 입력하면 최근 전투 기록, 트로피 변화, 브롤러별 성적을 빠르게
-            확인할 수 있습니다. 복잡한 데이터를 정돈된 표와 카드로 정리해, 누구나
-            자신과 친구의 실력을 쉽게 분석하고 비교할 수 있도록 만드는 것을
-            목표로 합니다.
-          </p>
-        </LegalSection>
-
-        <LegalSection title="제공 기능">
-          <ul>
-            <li>
-              <strong>플레이어 전적</strong> — 플레이어 태그 또는 이름으로 검색해
-              최근 전투 결과, 승률, 사용 브롤러, 트로피 추이를 확인할 수
-              있습니다.
-            </li>
-            <li>
-              <strong>클럽 정보</strong> — 클럽을 검색해 소속 멤버와 클럽 전체
-              트로피, 활동 현황을 살펴볼 수 있습니다.
-            </li>
-            <li>
-              <strong>브롤러 메타</strong> — 브롤러 승률·픽률 통계를 제공해 현재
-              강세인 브롤러를 파악할 수 있습니다.
-            </li>
-            <li>
-              <strong>이벤트 로테이션</strong> — 현재 진행 중인 게임 모드와 맵,
-              경쟁전 정보를 정리해 보여줍니다.
-            </li>
-            <li>
-              <strong>랭킹</strong> — 국가별 플레이어·클럽 트로피 랭킹을
-              제공합니다.
-            </li>
-          </ul>
-        </LegalSection>
-
-        <LegalSection title="면책 안내">
-          <p>
-            ImStarGG는 Supercell과 무관한 비공식 팬 사이트이며, Supercell로부터
-            제휴·후원·승인을 받지 않았습니다. 본 사이트의 콘텐츠는 Supercell의{" "}
-            <a
-              href="https://www.supercell.com/fan-content-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              팬 콘텐츠 정책
-            </a>
-            을 따릅니다. 브롤스타즈(Brawl Stars) 및 관련 명칭·이미지의 모든
-            권리는 Supercell에 있습니다.
-          </p>
-          <p className="text-[#5C6271]">
-            This content is not affiliated with, endorsed, sponsored, or
-            specifically approved by Supercell and Supercell is not responsible
-            for it.
-          </p>
-        </LegalSection>
-
-        <LegalSection title="문의">
-          <p>
-            서비스 관련 문의, 오류 제보, 데이터 정정 요청은 아래 이메일로
-            보내주세요. 사이트의 &ldquo;의견 보내기&rdquo; 메뉴로도 의견을 보낼
-            수 있습니다.
-          </p>
-          <p>
-            이메일:{" "}
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
-          </p>
-        </LegalSection>
-      </div>
-    </main>
+    <>
+      <SiteHeader current="none" variant="root" />
+      <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-32 lg:pt-32 lg:pb-48`}>
+        <article className="flex w-full max-w-720 flex-col gap-24 lg:gap-32">
+          <h1 className="isg-page-title">소개</h1>
+          <div className="flex flex-col gap-12">
+            <p className="isg-section-title">
+              다음 판, 조금 더 이기고 싶다면
+            </p>
+            <p className="isg-prose">
+              ImStarGG는 브롤스타즈를 좋아하는 사람이 만든 비공식 팬 사이트예요. 이번 맵에서 잘 나가는 브롤러가
+              누군지, 내 최근 25판은 어땠는지, 친구는 어떤 브롤러로 트로피를 올렸는지 태그 하나로 바로 볼 수 있어요.
+            </p>
+            <p className="isg-prose">
+              공략을 외울 필요는 없어요. 숫자는 ImStarGG가 챙길게요. 여러분은 다음 판만 생각하세요.
+            </p>
+          </div>
+          <section className="flex flex-col gap-12" aria-labelledby="about-disclaimer">
+            <h2 id="about-disclaimer" className={H2}>
+              면책 안내
+            </h2>
+            <p className="isg-prose">
+              ImStarGG는 Supercell과 무관한 비공식 팬 사이트이며, Supercell로부터 제휴·후원·승인을 받지 않았습니다. 본
+              사이트의 콘텐츠는 Supercell의{" "}
+              <a className={INLINK} href={FAN_CONTENT_POLICY} target="_blank" rel="noopener noreferrer">
+                팬 콘텐츠 정책
+              </a>
+              을 따릅니다. 브롤스타즈(Brawl Stars) 및 관련 명칭·이미지의 모든 권리는 Supercell에 있습니다.
+            </p>
+            <p className="isg-prose text-ink-2">
+              This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and
+              Supercell is not responsible for it.
+            </p>
+          </section>
+          <section className="flex flex-col gap-12" aria-labelledby="about-contact">
+            <h2 id="about-contact" className={H2}>
+              문의
+            </h2>
+            <p className="isg-prose">
+              서비스 관련 문의, 오류 제보, 데이터 정정 요청은 아래 이메일로 보내주세요. 사이트의 “의견 보내기”
+              메뉴로도 의견을 보낼 수 있습니다.
+            </p>
+            <p className="isg-prose">
+              이메일:{" "}
+              <a className={INLINK} href={`mailto:${siteConfig.email}`}>
+                {siteConfig.email}
+              </a>
+            </p>
+            <div>
+              <FeedbackButton className="isg-btn isg-btn--secondary">의견 보내기</FeedbackButton>
+            </div>
+          </section>
+        </article>
+      </main>
+    </>
   );
 }

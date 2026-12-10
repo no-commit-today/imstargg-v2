@@ -7,14 +7,14 @@ import com.imstargg.client.brawlstars.response.SkinResponse
 import com.imstargg.core.enums.BuffyType
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerBuffyEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntitySkin
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerGadgetEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerGearEntity
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerHyperChargeEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerSkinEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerStarPowerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerClubEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityClub
-import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntityRankedRank
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerRankedRankEmbeddable
 
 class Player(
     val entity: PlayerEntity,
@@ -23,58 +23,31 @@ class Player(
     starPowers: List<PlayerBrawlerStarPowerEntity> = emptyList(),
     gadgets: List<PlayerBrawlerGadgetEntity> = emptyList(),
     hyperCharges: List<PlayerBrawlerHyperChargeEntity> = emptyList(),
-    buffys: List<PlayerBrawlerBuffyEntity> = emptyList(),
+    buffies: List<PlayerBrawlerBuffyEntity> = emptyList(),
 ) {
     private val _brawlers: MutableList<PlayerBrawlerEntity> = brawlers.toMutableList()
     private val _gears: MutableList<PlayerBrawlerGearEntity> = gears.toMutableList()
     private val _starPowers: MutableList<PlayerBrawlerStarPowerEntity> = starPowers.toMutableList()
     private val _gadgets: MutableList<PlayerBrawlerGadgetEntity> = gadgets.toMutableList()
     private val _hyperCharges: MutableList<PlayerBrawlerHyperChargeEntity> = hyperCharges.toMutableList()
-    private val _buffys: MutableList<PlayerBrawlerBuffyEntity> = buffys.toMutableList()
+    private val _buffies: MutableList<PlayerBrawlerBuffyEntity> = buffies.toMutableList()
 
     val brawlers: List<PlayerBrawlerEntity> get() = _brawlers
     val gears: List<PlayerBrawlerGearEntity> get() = _gears
     val starPowers: List<PlayerBrawlerStarPowerEntity> get() = _starPowers
     val gadgets: List<PlayerBrawlerGadgetEntity> get() = _gadgets
     val hyperCharges: List<PlayerBrawlerHyperChargeEntity> get() = _hyperCharges
-    val buffys: List<PlayerBrawlerBuffyEntity> get() = _buffys
+    val buffies: List<PlayerBrawlerBuffyEntity> get() = _buffies
 
     fun update(response: PlayerResponse) {
-        entity.update(
-            name = response.name,
-            nameColor = response.nameColor,
-            iconBrawlStarsId = response.icon.id,
-            trophies = response.trophies,
-            highestTrophies = response.highestTrophies,
-            expLevel = response.expLevel,
-            expPoints = response.expPoints,
-            qualifiedFromChampionshipChallenge = response.isQualifiedFromChampionshipChallenge,
-            victories3vs3 = response.victories3vs3,
-            victoriesSolo = response.victoriesSolo,
-            victoriesDuo = response.victoriesDuo,
-            bestRoboRumbleTime = response.bestRoboRumbleTime,
-            bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
-            totalPrestigeLevel = response.totalPrestigeLevel,
-            club = response.club.toEntityClub(),
-            fame = response.fame,
-            fameTierName = response.fameTierName ?: "",
-            rankedSeasonId = response.rankedSeasonId,
-            rankedRank = PlayerEntityRankedRank(response.rankedRank, response.rankedRankName ?: ""),
-            rankedElo = response.rankedElo,
-            highestSeasonRankedRank =
-                PlayerEntityRankedRank(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
-            highestSeasonRankedElo = response.highestSeasonRankedElo,
-            highestAllTimeRankedRank =
-                PlayerEntityRankedRank(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
-            highestAllTimeRankedElo = response.highestAllTimeRankedElo,
-        )
+        entity.updateProfile(response)
 
         val existingBrawlers = _brawlers.associateBy { it.brawlerBrawlStarsId }
         val gearIdsByBrawlerId = _gears.groupBy({ it.playerBrawler.id!! }, { it.gearBrawlStarsId })
         val starPowerIdsByBrawlerId = _starPowers.groupBy({ it.playerBrawler.id!! }, { it.starPowerBrawlStarsId })
         val gadgetIdsByBrawlerId = _gadgets.groupBy({ it.playerBrawler.id!! }, { it.gadgetBrawlStarsId })
         val hyperChargeIdsByBrawlerId = _hyperCharges.groupBy({ it.playerBrawler.id!! }, { it.hyperChargeBrawlStarsId })
-        val buffyTypesByBrawlerId = _buffys.groupBy({ it.playerBrawler.id!! }, { it.buffyType })
+        val buffyTypesByBrawlerId = _buffies.groupBy({ it.playerBrawler.id!! }, { it.buffyType })
 
         for (brawlerResponse in response.brawlers) {
             val existing = existingBrawlers[brawlerResponse.id]
@@ -161,55 +134,76 @@ class Player(
         activeBuffies
             .asSequence()
             .filter { it !in existingBuffyTypes }
-            .mapTo(_buffys) { PlayerBrawlerBuffyEntity(brawler, it) }
+            .mapTo(_buffies) { PlayerBrawlerBuffyEntity(brawler, it) }
     }
 
     companion object {
+        // 프로필 값은 updateProfile 한 곳에서만 옮긴다 — 생성자의 필수 인자는 곧 덮어쓸 자리 값이다
         fun create(response: PlayerResponse): Player =
             Player(
                 entity =
                     PlayerEntity(
                         brawlStarsTag = response.tag,
-                        name = response.name,
-                        nameColor = response.nameColor,
-                        iconBrawlStarsId = response.icon.id,
-                        trophies = response.trophies,
-                        highestTrophies = response.highestTrophies,
-                        expLevel = response.expLevel,
-                        expPoints = response.expPoints,
-                        qualifiedFromChampionshipChallenge = response.isQualifiedFromChampionshipChallenge,
-                        victories3vs3 = response.victories3vs3,
-                        victoriesSolo = response.victoriesSolo,
-                        victoriesDuo = response.victoriesDuo,
-                        bestRoboRumbleTime = response.bestRoboRumbleTime,
-                        bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
-                        totalPrestigeLevel = response.totalPrestigeLevel,
-                        club = response.club.toEntityClub(),
-                        fame = response.fame,
-                        fameTierName = response.fameTierName ?: "",
-                        rankedSeasonId = response.rankedSeasonId,
-                        rankedRank = PlayerEntityRankedRank(response.rankedRank, response.rankedRankName ?: ""),
-                        rankedElo = response.rankedElo,
-                        highestSeasonRankedRank =
-                            PlayerEntityRankedRank(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
-                        highestSeasonRankedElo = response.highestSeasonRankedElo,
-                        highestAllTimeRankedRank =
-                            PlayerEntityRankedRank(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
-                        highestAllTimeRankedElo = response.highestAllTimeRankedElo,
-                    ),
+                        name = "",
+                        nameColor = null,
+                        iconBrawlStarsId = 0,
+                        trophies = 0,
+                        highestTrophies = 0,
+                        expLevel = 0,
+                        expPoints = 0,
+                        qualifiedFromChampionshipChallenge = false,
+                        victories3vs3 = 0,
+                        victoriesSolo = 0,
+                        victoriesDuo = 0,
+                        bestRoboRumbleTime = 0,
+                        bestTimeAsBigBrawler = 0,
+                        totalPrestigeLevel = 0,
+                        club = null,
+                    ).apply { updateProfile(response) },
             )
     }
 }
 
+private fun PlayerEntity.updateProfile(response: PlayerResponse) {
+    update(
+        name = response.name,
+        nameColor = response.nameColor,
+        iconBrawlStarsId = response.icon.id,
+        trophies = response.trophies,
+        highestTrophies = response.highestTrophies,
+        expLevel = response.expLevel,
+        expPoints = response.expPoints,
+        qualifiedFromChampionshipChallenge = response.isQualifiedFromChampionshipChallenge,
+        victories3vs3 = response.victories3vs3,
+        victoriesSolo = response.victoriesSolo,
+        victoriesDuo = response.victoriesDuo,
+        bestRoboRumbleTime = response.bestRoboRumbleTime,
+        bestTimeAsBigBrawler = response.bestTimeAsBigBrawler,
+        totalPrestigeLevel = response.totalPrestigeLevel,
+        club = response.club.toEntityClub(),
+        fame = response.fame,
+        fameTierName = response.fameTierName ?: "",
+        rankedSeasonId = response.rankedSeasonId,
+        rankedRank = PlayerRankedRankEmbeddable(response.rankedRank, response.rankedRankName ?: ""),
+        rankedElo = response.rankedElo,
+        highestSeasonRankedRank =
+            PlayerRankedRankEmbeddable(response.highestSeasonRankedRank, response.highestSeasonRankedRankName ?: ""),
+        highestSeasonRankedElo = response.highestSeasonRankedElo,
+        highestAllTimeRankedRank =
+            PlayerRankedRankEmbeddable(response.highestAllTimeRankedRank, response.highestAllTimeRankedRankName ?: ""),
+        highestAllTimeRankedElo = response.highestAllTimeRankedElo,
+    )
+}
+
 // 클럽이 없는 플레이어는 API 가 "club": {} 로 내려준다 — tag·name 이 없는 club 객체는 클럽 없음으로 다룬다
-private fun PlayerClubResponse?.toEntityClub(): PlayerEntityClub? {
+private fun PlayerClubResponse?.toEntityClub(): PlayerClubEmbeddable? {
     if (this == null) return null
     val tag = tag ?: return null
     val name = name ?: return null
-    return PlayerEntityClub(tag, name)
+    return PlayerClubEmbeddable(tag, name)
 }
 
-private fun SkinResponse?.toEntitySkin(): PlayerBrawlerEntitySkin {
-    if (this == null) return PlayerBrawlerEntitySkin()
-    return PlayerBrawlerEntitySkin(id, name ?: "")
+private fun SkinResponse?.toEntitySkin(): PlayerBrawlerSkinEmbeddable {
+    if (this == null) return PlayerBrawlerSkinEmbeddable()
+    return PlayerBrawlerSkinEmbeddable(id, name ?: "")
 }

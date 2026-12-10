@@ -1,0 +1,39 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { clubApi } from "@/domains/club/api";
+import { toClub, type Club } from "@/domains/club/model";
+import { queryKeys } from "@/domains/queryKeys";
+import type { SliceResponse } from "@/lib/http/types";
+
+const SEARCH_PAGE_SIZE = 20;
+const SEARCH_PREVIEW_SIZE = 5;
+
+export const clubQueries = {
+  detail: (tag: string) =>
+    queryOptions({
+      queryKey: queryKeys.club.detail(tag),
+      queryFn: ({ signal }) => clubApi.get(tag, { signal }).then(toClub),
+    }),
+  /** 무한 쿼리(쪽 = offset). 한 키를 두 모양으로 쓰지 않으므로 limit 20 만 이 모양이다. */
+  search: (q: string, limit: number = SEARCH_PAGE_SIZE) =>
+    infiniteQueryOptions({
+      queryKey: queryKeys.club.search(q, limit),
+      initialPageParam: 0,
+      queryFn: ({ pageParam, signal }): Promise<SliceResponse<Club>> =>
+        clubApi
+          .search(q, pageParam, limit, { signal })
+          .then((r) => ({ ...r, content: r.content.map(toClub) })),
+      getNextPageParam: (lastPage, _pages, lastPageParam) =>
+        lastPage.hasNext ? lastPageParam + limit : undefined,
+    }),
+  /** 드롭다운 미리보기: 첫 5건 일반 쿼리(키 `search(q, 5)`). 무한 쿼리(`search(q, 20)`)와 키를 나눈다. */
+  searchPreview: (q: string) => {
+    const trimmed = q.trim();
+    return queryOptions({
+      queryKey: queryKeys.club.search(trimmed, SEARCH_PREVIEW_SIZE),
+      queryFn: ({ signal }): Promise<SliceResponse<Club>> =>
+        clubApi
+          .search(trimmed, 0, SEARCH_PREVIEW_SIZE, { signal })
+          .then((r) => ({ ...r, content: r.content.map(toClub) })),
+    });
+  },
+};

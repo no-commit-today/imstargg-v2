@@ -1,0 +1,59 @@
+.isg-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-12) 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--control-bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, transform var(--dur-press);
+}
+@media (hover: hover) { .isg-select:hover { background: var(--fill-hover); } }
+.isg-select:active { background: var(--fill-hover); }
+.isg-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 값 · 줄 앞의 게임 그림(티어 구간의 트로피 · 랭크 등, 선택). 비율이 제각각인 그림도 같은 칸에 맞춰 글자 줄을 맞춘다.
+   isg-icon 이 아니다: 고르지 않은 줄의 isg-icon 은 숨는다(check). */
+.isg-select__img, .isg-menu__img { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.isg-select .isg-icon { color: var(--ink-2); transition: transform var(--dur-state); } /* 목록은 움직임 없이 바로 뜨고 꺾쇠만 돈다 */
+.isg-select[aria-expanded="true"] .isg-icon { transform: rotate(180deg); }
+
+/* 트리거와 목록을 묶는 틀: 목록은 트리거 바로 아래에 뜬다 */
+.isg-select-wrap { position: relative; display: inline-flex; max-width: 100%; }
+.isg-select-wrap > .isg-menu { position: absolute; top: calc(100% + var(--space-4)); left: 0; z-index: 10; }
+/* 왼쪽에 맞추면 내용 오른쪽 끝을 넘을 때: 트리거 오른쪽 끝에 맞춘다 */
+.isg-select-wrap[data-align="end"] > .isg-menu { left: auto; right: 0; }
+
+/* 열린 목록: isg-float 와 함께 쓴다 */
+.isg-menu {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-6);
+  min-width: max(200px, 100%);
+  max-height: 360px;
+  overflow-y: auto;
+}
+.isg-menu__opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-h);
+  padding: 0 var(--space-12) 0 var(--space-8);
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.isg-menu__opt[data-active] { background: var(--fill-hover); }
+@media (hover: hover) { .isg-menu__opt:hover { background: var(--fill-hover); } }
+.isg-menu__opt:active { background: var(--fill-hover); }
+/* aria-activedescendant 로 고른 줄: 포커스가 트리거에 남으므로 링으로 위치를 보인다 */
+.isg-menu__opt[data-active] { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.isg-menu__opt .isg-icon { visibility: hidden; }
+.isg-menu__opt[aria-selected="true"] { font-weight: 600; }
+.isg-menu__opt[aria-selected="true"] .isg-icon { visibility: visible; }

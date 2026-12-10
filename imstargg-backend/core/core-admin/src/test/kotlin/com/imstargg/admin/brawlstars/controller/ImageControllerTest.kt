@@ -2,7 +2,7 @@ package com.imstargg.admin.brawlstars.controller
 
 import com.imstargg.CoreAdminContextTest
 import com.imstargg.admin.brawlstars.application.ImageTargetFixture
-import com.imstargg.admin.brawlstars.implement.ImageStorageService
+import com.imstargg.admin.brawlstars.implement.ImageStorage
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
 import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageEntity
@@ -46,7 +46,7 @@ class ImageControllerTest
         private val cleanUp: CleanUp,
     ) : CoreAdminContextTest() {
         @MockkBean(relaxed = true)
-        private lateinit var imageStorageService: ImageStorageService
+        private lateinit var imageStorage: ImageStorage
 
         @AfterEach
         fun tearDown() {
@@ -104,7 +104,7 @@ class ImageControllerTest
                     }.andExpect { status { isBadRequest() } }
             }
             mockMvc.get("/images/unregistered?type=$type").andExpect { status { isBadRequest() } }
-            verify(exactly = 0) { imageStorageService.upload(any(), any(), any()) }
+            verify(exactly = 0) { imageStorage.upload(any(), any(), any()) }
             assertThat(imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.storedName }).containsExactly(key)
         }
 
@@ -124,7 +124,7 @@ class ImageControllerTest
 
             // then
             val uploaded = slot<InputStream>()
-            verify { imageStorageService.upload("event/map/15000001.webp", capture(uploaded), "image/webp") }
+            verify { imageStorage.upload("event/map/15000001.webp", capture(uploaded), "image/webp") }
             assertThat(uploaded.captured.readAllBytes()).isEqualTo(webp)
             val url = "http://localhost:4566/imstargg-images-local/event/map/15000001.webp"
             mockMvc.get("/events").andExpect { jsonPath("$[0].mapImageUrl") { value(url) } }
@@ -150,6 +150,7 @@ class ImageControllerTest
                 .get("/images/unregistered") { param("type", "BATTLE_EVENT_MAP") }
                 .andExpect {
                     status { isOk() }
+                    jsonPath("$.type") { value("BATTLE_EVENT_MAP") }
                     jsonPath("$.targetCount") { value(2) }
                     jsonPath("$.registeredCount") { value(1) }
                     jsonPath("$.unregisteredBrawlStarsIds.length()") { value(1) }
@@ -164,7 +165,7 @@ class ImageControllerTest
                 .multipart(HttpMethod.PUT, path) {
                     file(MockMultipartFile("file", "rendered.webp", "image/webp", byteArrayOf(1)))
                 }.andExpect { status { isNotFound() } }
-            verify(exactly = 0) { imageStorageService.upload(any(), any(), any()) }
+            verify(exactly = 0) { imageStorage.upload(any(), any(), any()) }
             assertThat(imageJpaRepository.findAll()).isEmpty()
         }
 

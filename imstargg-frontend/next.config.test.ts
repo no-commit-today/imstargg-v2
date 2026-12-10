@@ -1,0 +1,42 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import nextConfig from "./next.config";
+
+describe("next.config", () => {
+  it("옛 주소 넷을 새 주소로 영구(308) 넘긴다(설계 8절, 쿼리는 Next 가 그대로 넘긴다)", async () => {
+    expect(await nextConfig.redirects?.()).toEqual(
+      expect.arrayContaining([
+        { source: "/players", destination: "/rankings", permanent: true },
+        { source: "/clubs", destination: "/rankings/clubs", permanent: true },
+        { source: "/players/search", destination: "/search", permanent: true },
+        { source: "/clubs/search", destination: "/search", permanent: true },
+      ]),
+    );
+  });
+
+  it("정확히 그 넷만 넘긴다(/players/[tag] · /clubs/[tag] 는 그대로)", async () => {
+    const list = (await nextConfig.redirects?.()) ?? [];
+    expect(list.map((r) => r.source).sort()).toEqual(["/clubs", "/clubs/search", "/players", "/players/search"]);
+  });
+
+  describe("/proxy-api rewrite(설정을 읽을 때의 PROXY_API_TARGET)", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+    const load = async (target: string) => {
+      vi.stubEnv("PROXY_API_TARGET", target);
+      vi.resetModules();
+      return (await import("./next.config")).default;
+    };
+
+    it("값이 없으면 rewrite 가 없다", async () => {
+      expect(await (await load("")).rewrites?.()).toEqual([]);
+    });
+
+    it("값이 있으면 /proxy-api 를 그 주소로 넘긴다", async () => {
+      expect(await (await load("https://api.test")).rewrites?.()).toEqual([
+        { source: "/proxy-api/:path*", destination: "https://api.test/:path*" },
+      ]);
+    });
+  });
+});

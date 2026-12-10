@@ -738,7 +738,7 @@ create table if not exists hyper_charge
     updated_at            timestamptz  not null default now(),
     deleted_at            timestamptz  null
 );
-create unique index if not exists uk_hypercharge__brawlstarsid on hyper_charge (brawlstars_id);
+create unique index if not exists uk_hyper_charge__brawlstarsid on hyper_charge (brawlstars_id);
 
 -- star_power table
 create table if not exists star_power
@@ -750,7 +750,7 @@ create table if not exists star_power
     updated_at            timestamptz  not null default now(),
     deleted_at            timestamptz  null
 );
-create unique index if not exists uk_starpower__brawlstarsid on star_power (brawlstars_id);
+create unique index if not exists uk_star_power__brawlstarsid on star_power (brawlstars_id);
 
 -- buffy table
 create table if not exists buffy
@@ -808,6 +808,44 @@ create table if not exists brawlstars_api_spec
     created_at             timestamptz not null default now(),
     updated_at             timestamptz not null default now()
 );
+
+-- brawlstars_api_brawler table
+create table if not exists brawlstars_api_brawler
+(
+    brawlstars_api_brawler_id bigint generated always as identity primary key,
+    brawlstars_id             bigint       not null,
+    name                      varchar(255) not null,
+    collected_at              timestamptz  not null,
+    created_at                timestamptz  not null default now(),
+    updated_at                timestamptz  not null default now()
+);
+create unique index if not exists uk_brawlstars_api_brawler__brawlstars_id on brawlstars_api_brawler (brawlstars_id);
+
+-- brawlstars_api_brawler_item table
+create table if not exists brawlstars_api_brawler_item
+(
+    brawlstars_api_brawler_item_id bigint generated always as identity primary key,
+    brawler_brawlstars_id          bigint       not null,
+    type                           varchar(30)  not null,
+    brawlstars_id                  bigint       not null,
+    name                           varchar(255) not null,
+    collected_at                   timestamptz  not null,
+    created_at                     timestamptz  not null default now(),
+    updated_at                     timestamptz  not null default now()
+);
+create unique index if not exists uk_brawlstars_api_brawler_item__brawler_type_id on brawlstars_api_brawler_item (brawler_brawlstars_id, type, brawlstars_id);
+
+-- brawlstars_api_event_mode table
+create table if not exists brawlstars_api_event_mode
+(
+    brawlstars_api_event_mode_id bigint generated always as identity primary key,
+    brawlstars_id                bigint       not null,
+    name                         varchar(255) null,
+    collected_at                 timestamptz  not null,
+    created_at                   timestamptz  not null default now(),
+    updated_at                   timestamptz  not null default now()
+);
+create unique index if not exists uk_brawlstars_api_event_mode__brawlstars_id on brawlstars_api_event_mode (brawlstars_id);
 
 -- brawlstars_news_article table
 create table if not exists brawlstars_news_article

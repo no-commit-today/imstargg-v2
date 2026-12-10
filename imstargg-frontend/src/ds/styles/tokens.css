@@ -1,0 +1,233 @@
+/* source: design-system/out/tokens.css sha256:4ba4421e3bb51bb85d4a896d229fcf19bbc7d02762e5a14e96cd12916ee3f46c */
+/* ImStarGG — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #f2f3f5;
+  --surface: #ffffff;
+  --fill: #f2f4f6;
+  --fill-on-canvas: #ffffff;
+  --fill-on-float: #f2f4f6;
+  --fill-hover: #eaedf0;
+  --surface-float: #ffffff;
+  --scrim: rgba(22, 24, 29, 0.5);
+  --surface-hover: #eef0f3;
+  --line: #e3e6ea;
+  --line-control: #848a96;
+  --ink: #16181d;
+  --ink-2: #4b515d;
+  --ink-3: #656b78;
+  --on-ink: #ffffff;
+  --focus-ring: var(--ink);
+  --focus-ring-inverse: var(--header-ink);
+  --header-bg: #16181d;
+  --header-ink: #ffffff;
+  --header-ink-2: #9aa0ab;
+  --header-field: #2b3039;
+  --brand: #ffc60a;
+  --p1-bg: #fff3c4;
+  --p1-ink: var(--ink);
+  --win-bg: #2563d9;
+  --up: #2563d9;
+  --down: #b42318;
+  --tier-s-bg: #16181d;
+  --tier-s-ink: #ffc60a;
+  --tier-a-bg: #454b57;
+  --tier-a-ink: #ffffff;
+  --tier-b-bg: #9aa0ab;
+  --tier-b-ink: #16181d;
+  --tier-c-bg: #d6dae0;
+  --tier-c-ink: #16181d;
+  --tier-d-line: var(--line-control);
+  --tier-d-ink: var(--ink-2);
+  --rarity-starting: #94d6f4;
+  --rarity-rare: #2edd1c;
+  --rarity-super-rare: #1494fc;
+  --rarity-epic: #b414ec;
+  --rarity-mythic: #f44444;
+  --rarity-legendary: #fff11e;
+  --on-rarity-starting: #16181d;
+  --on-rarity-rare: #16181d;
+  --on-rarity-super-rare: #16181d;
+  --on-rarity-epic: #ffffff;
+  --on-rarity-mythic: #16181d;
+  --on-rarity-legendary: #16181d;
+  --rarity-ultra-00: #26003a;
+  --rarity-ultra-01: #540087;
+  --rarity-ultra-02: #890093;
+  --rarity-ultra-03: #bc1786;
+  --rarity-ultra-04: #ee5354;
+  --rarity-ultra-05: #fe8432;
+  --rarity-ultra-06: #feaa19;
+  --rarity-ultra-07: #eada20;
+  --rarity-ultra-08: #bffb36;
+  --rarity-ultra-09: #6dff72;
+  --rarity-ultra-10: #92fecf;
+  --rarity-ultra-11: #cfffea;
+  --on-rarity-ultra: #ffffff;
+  --mode-gem-grab: #9a3df3;
+  --mode-heist: #d65cd3;
+  --mode-bounty: #00cfff;
+  --mode-brawl-ball: #8ca0e0;
+  --mode-showdown: #81d621;
+  --mode-hot-zone: #e33b50;
+  --mode-knockout: #f7831c;
+  --mode-brawl-hockey: #d3d2ff;
+  --mode-clean-out: #fd1cb8;
+  --mode-other: #c9ced6;
+  --on-mode-gem-grab: #ffffff;
+  --on-mode-heist: #16181d;
+  --on-mode-bounty: #16181d;
+  --on-mode-brawl-ball: #16181d;
+  --on-mode-showdown: #16181d;
+  --on-mode-hot-zone: #000000;
+  --on-mode-knockout: #16181d;
+  --on-mode-brawl-hockey: #16181d;
+  --on-mode-clean-out: #16181d;
+  --on-mode-other: var(--ink);
+  --game-ink: #ffffff;
+  --game-stroke: #16181d;
+  --shadow-float: 0 8px 24px rgba(22, 24, 29, 0.14), 0 2px 6px rgba(22, 24, 29, 0.08);
+}
+[data-theme="dark"] {
+  --canvas: #17171c;
+  --surface: #202027;
+  --fill: #2c2c35;
+  --fill-on-canvas: #2c2c35;
+  --fill-on-float: #202027;
+  --fill-hover: #383842;
+  --surface-float: #2c2c35;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --surface-hover: #292930;
+  --line: #33333d;
+  --line-control: #7e7e87;
+  --ink: #ececef;
+  --ink-2: #c3c3c6;
+  --ink-3: #a3a3a9;
+  --on-ink: #17171c;
+  --focus-ring: var(--ink);
+  --focus-ring-inverse: var(--header-ink);
+  --header-bg: #17171c;
+  --header-ink: #ececef;
+  --header-ink-2: #9e9ea4;
+  --header-field: #2c2c35;
+  --brand: #ffc60a;
+  --p1-bg: #2b2410;
+  --p1-ink: #ffc60a;
+  --win-bg: #6699f3;
+  --up: #6699f3;
+  --down: #ff9f97;
+  --tier-s-bg: #ffc60a;
+  --tier-s-ink: #17171c;
+  --tier-a-bg: #9e9ea6;
+  --tier-a-ink: #17171c;
+  --tier-b-bg: #6e6e78;
+  --tier-b-ink: #ffffff;
+  --tier-c-bg: #46464f;
+  --tier-c-ink: #eceef2;
+  --tier-d-line: var(--line-control);
+  --tier-d-ink: var(--ink-2);
+  --rarity-starting: #94d6f4;
+  --rarity-rare: #2edd1c;
+  --rarity-super-rare: #1494fc;
+  --rarity-epic: #b414ec;
+  --rarity-mythic: #f44444;
+  --rarity-legendary: #fff11e;
+  --on-rarity-starting: #16181d;
+  --on-rarity-rare: #16181d;
+  --on-rarity-super-rare: #16181d;
+  --on-rarity-epic: #ffffff;
+  --on-rarity-mythic: #16181d;
+  --on-rarity-legendary: #16181d;
+  --rarity-ultra-00: #26003a;
+  --rarity-ultra-01: #540087;
+  --rarity-ultra-02: #890093;
+  --rarity-ultra-03: #bc1786;
+  --rarity-ultra-04: #ee5354;
+  --rarity-ultra-05: #fe8432;
+  --rarity-ultra-06: #feaa19;
+  --rarity-ultra-07: #eada20;
+  --rarity-ultra-08: #bffb36;
+  --rarity-ultra-09: #6dff72;
+  --rarity-ultra-10: #92fecf;
+  --rarity-ultra-11: #cfffea;
+  --on-rarity-ultra: #ffffff;
+  --mode-gem-grab: #9a3df3;
+  --mode-heist: #d65cd3;
+  --mode-bounty: #00cfff;
+  --mode-brawl-ball: #8ca0e0;
+  --mode-showdown: #81d621;
+  --mode-hot-zone: #e33b50;
+  --mode-knockout: #f7831c;
+  --mode-brawl-hockey: #d3d2ff;
+  --mode-clean-out: #fd1cb8;
+  --mode-other: #46464f;
+  --on-mode-gem-grab: #ffffff;
+  --on-mode-heist: #16181d;
+  --on-mode-bounty: #16181d;
+  --on-mode-brawl-ball: #16181d;
+  --on-mode-showdown: #16181d;
+  --on-mode-hot-zone: #000000;
+  --on-mode-knockout: #16181d;
+  --on-mode-brawl-hockey: #16181d;
+  --on-mode-clean-out: #16181d;
+  --on-mode-other: var(--ink);
+  --game-ink: #ffffff;
+  --game-stroke: #16181d;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+:root {
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-pill: 999px;
+  --control-h: 44px;
+  --control-h-dense: 36px;
+  --row-h-desktop: 56px;
+  --row-h-mobile: 48px;
+  --touch-min: 44px;
+  --avatar-24: 24px;
+  --avatar-32: 32px;
+  --avatar-36: 36px;
+  --avatar-64: 64px;
+  --content-max: 1280px;
+  --content-max-mobile: 720px;
+  --gutter-desktop: 24px;
+  --gutter-mobile: 16px;
+  --breakpoint-desktop: 1024px;
+  --breakpoint-center: 768px;
+  --font-sans: var(--font-pretendard), Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-game: var(--font-kobrawl), "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+.title-1 { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
+.title-2 { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.title-section { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 700; }
+.title-3 { font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 700; }
+.title-4 { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 600; }
+.body-compact { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.body-compact-strong { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
+.small { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.small-strong { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600; }
+.data { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.data-strong { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; }
+.badge { font-family: var(--font-sans); font-size: 14px; line-height: 14px; font-weight: 700; }
+.metric-lg { font-family: var(--font-sans); font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; }
+.metric-md { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
+.metric-sm { font-family: var(--font-sans); font-size: 16px; line-height: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.metric-xs { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 800; letter-spacing: -0.02em; }

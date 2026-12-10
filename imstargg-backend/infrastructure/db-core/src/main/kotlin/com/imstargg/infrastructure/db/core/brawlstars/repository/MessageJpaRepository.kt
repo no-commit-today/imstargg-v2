@@ -5,11 +5,6 @@ import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import org.springframework.data.jpa.repository.JpaRepository
 
 interface MessageJpaRepository : JpaRepository<MessageEntity, Long> {
-    fun findAllByTypeAndBrawlStarsId(
-        type: MessageType,
-        brawlStarsId: Long,
-    ): List<MessageEntity>
-
     fun findAllByTypeAndBrawlStarsIdIn(
         type: MessageType,
         brawlStarsIds: Collection<Long>,

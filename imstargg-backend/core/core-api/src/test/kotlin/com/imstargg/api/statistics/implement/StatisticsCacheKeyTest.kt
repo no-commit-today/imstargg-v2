@@ -7,12 +7,17 @@ import kotlin.reflect.full.declaredFunctions
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.valueParameters
 
+/**
+ * 통계 `*WithCache` 의 `@Cacheable` 키 규칙을 지킨다.
+ * - 메서드에 파라미터를 더하거나 빼면 key 표현식도 함께 바꾼다(빠지면 첫 테스트가 실패한다).
+ * - 키 형식이나 캐시에 담는 타입의 모양이 바뀌면 그 메서드의 `v{N}:` 를 올린다(스냅샷 테스트가 형식 변경을 알린다).
+ */
 class StatisticsCacheKeyTest {
     private val targets =
         listOf(
-            BattleResultStatisticsRepositoryWithCache::class,
-            BattleRankStatisticsRepositoryWithCache::class,
-            StatisticsPatchRepositoryWithCache::class,
+            BattleResultStatsRepositoryWithCache::class,
+            BattleRankStatsRepositoryWithCache::class,
+            StatsPatchRepositoryWithCache::class,
         )
 
     @Test
@@ -47,17 +52,17 @@ class StatisticsCacheKeyTest {
         // then
         assertThat(keys).isEqualTo(
             mapOf(
-                "BattleResultStatisticsRepositoryWithCache.findBrawlerResultStatistics" to
-                    "'v7:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
-                "BattleResultStatisticsRepositoryWithCache.findBrawlerPairResultStatistics" to
-                    "'v5:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
-                "BattleResultStatisticsRepositoryWithCache.findBrawlerEnemyResultStatistics" to
-                    "'v5:brawlerEnemyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
-                "BattleResultStatisticsRepositoryWithCache.findBrawlerTrioResultStatistics" to
-                    "'v3:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
-                "BattleRankStatisticsRepositoryWithCache.findBrawlerRankStatistics" to
-                    "'v3:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
-                "StatisticsPatchRepositoryWithCache.findStatisticsPatches" to "'v2:statisticsPatches'",
+                "BattleResultStatsRepositoryWithCache.findBrawlerResultStats" to
+                    "'v8:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
+                "BattleResultStatsRepositoryWithCache.findBrawlerPairResultStats" to
+                    "'v6:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
+                "BattleResultStatsRepositoryWithCache.findBrawlerEnemyResultStats" to
+                    "'v6:brawlerEnemyResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
+                "BattleResultStatsRepositoryWithCache.findBrawlerTrioResultStats" to
+                    "'v4:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
+                "BattleRankStatsRepositoryWithCache.findBrawlerRankStats" to
+                    "'v4:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
+                "StatsPatchRepositoryWithCache.findStatsPatches" to "'v3:statsPatches'",
             ),
         )
     }

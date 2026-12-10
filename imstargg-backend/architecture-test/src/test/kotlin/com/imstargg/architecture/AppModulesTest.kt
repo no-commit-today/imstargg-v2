@@ -136,4 +136,16 @@ class AppModulesTest {
         assertTrue(module.isExposed(type), "Modulith 가 $root 를 노출로 보지 않는다. 덮는 규칙이 더는 필요 없는지 확인한다")
         assertTrue(!isPublicType(module, type), "$root 가 공개다")
     }
+
+    @Test
+    fun `Modulith 의 verify 는 다른 도메인의 비공개 타입을 쓰면 실패한다`() {
+        // 예제 api 의 operation 이 brawlstars 의 implement 타입을 쓴다(EXPECTED_EXAMPLE_VIOLATIONS 의 NON_PUBLIC)
+        val failure = runCatching { appModules(basePackage, "api").verify() }.exceptionOrNull()
+
+        assertTrue(failure != null, "verify() 가 예제 api 에서 통과했다")
+        assertTrue(
+            failure.message.orEmpty().contains("ExBrawlerRepository"),
+            "verify() 의 실패가 비공개 타입 접근을 짚지 않는다: ${failure.message}",
+        )
+    }
 }

@@ -1,6 +1,6 @@
 {
   "name": "imstargg-frontend",
-  "version": "1.6.0-SNAPSHOT",
+  "version": "1.8.0",
   "packageManager": "pnpm@11.2.2",
   "private": true,
   "scripts": {
@@ -11,26 +11,25 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:e2e": "playwright test"
+    "mock-api": "node scripts/e2e-mock-api.mjs",
+    "build:fixture": "node scripts/with-mock-api.mjs next build",
+    "start:fixture": "node scripts/with-mock-api.mjs next start -p 3100",
+    "test:e2e": "playwright test",
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
+    "ds:sync": "node scripts/sync-ds.mjs",
+    "knip": "knip"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.10.0",
     "@next/third-parties": "15.5.29",
     "@tanstack/react-query": "^5.100.5",
     "@tanstack/react-query-devtools": "^5.100.5",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.11.0",
     "next": "15.5.29",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "react-hook-form": "^7.74.0",
-    "sonner": "^1.7.4",
-    "tailwind-merge": "^3.5.0",
-    "zod": "^3.25.76",
-    "zustand": "^5.0.12"
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",
@@ -46,8 +45,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.0",
+    "knip": "^6.53.0",
     "msw": "^2.13.6",
-    "pretendard": "^1.3.9",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "^7.3.8",

@@ -1,5 +1,6 @@
 package com.imstargg.batch.brawlstars.implement.task
 
+import com.imstargg.batch.brawlstars.implement.BrawlStarsJobNames
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
 import com.imstargg.client.brawlstars.BrawlStarsClient
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRotationEntity
@@ -57,6 +58,6 @@ class BattleEventRotationSyncTask(
     }
 
     companion object {
-        private const val JOB_NAME = "battleEventRotationSyncJob"
+        private const val JOB_NAME = BrawlStarsJobNames.BATTLE_EVENT_ROTATION_SYNC_JOB
     }
 }

@@ -1,0 +1,77 @@
+<!-- @dsCard group="데이터 표시" height=620 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResultBadge</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-phone { max-width: 520px; }
+  .pv-words { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-16); padding: var(--space-16); }
+  /* 아래는 화면에서 조립하는 전투 행의 견본이다(디자인 시스템 규칙은 isg-result · isg-result-row 뿐) */
+  .pv-list { display: grid; gap: var(--space-4); margin: 0; padding: var(--space-8); list-style: none; }
+  .pv-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto 44px; align-items: center; column-gap: var(--space-12); min-height: 68px; padding: var(--space-8) var(--space-4) var(--space-8) var(--space-16); font-size: var(--fs-small); line-height: var(--lh-small); }
+  .pv-meta { display: grid; justify-items: start; gap: var(--space-2); }
+  .pv-cap { font-size: 12px; line-height: 16px; }
+  .pv-mode { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; }
+  .pv-mode > strong { font-weight: 600; }
+  .pv-line { display: flex; align-items: center; gap: var(--space-6); }
+  .pv-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6); background: var(--control-bg); color: var(--ink-2); font-size: 12px; line-height: 16px; font-weight: 600; }
+  .pv-panel { display: grid; gap: var(--space-8); padding: 0 var(--space-8) var(--space-8); }
+  .pv-team { display: grid; gap: var(--space-4); padding: var(--space-12); border-radius: var(--radius-12); background: var(--surface); }
+  .pv-team__head { display: flex; align-items: center; gap: var(--space-8); min-height: 24px; }
+  .pv-team__head > h3 { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
+  .pv-team > p { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section class="pv-phone">
+    <p class="pv-label">결과 글자 · 결과형 · 순위형</p>
+    <div class="isg-card"><div class="pv-words">
+      <span class="isg-result isg-result--victory">승리</span>
+      <span class="isg-result isg-result--defeat">패배</span>
+      <span class="isg-result isg-result--draw">무승부</span>
+      <span class="isg-result isg-result--rank">#1</span>
+      <span class="isg-result isg-result--rank">#2</span>
+      <span class="isg-result isg-result--rank">#8</span>
+    </div></div>
+  </section>
+  <section class="pv-phone">
+    <p class="pv-label">행 면 · 승리 · 패배(펼침, 팀 카드) · 순위형 · 무승부</p>
+    <div class="isg-card"><ol class="pv-list">
+      <li class="isg-result-row" data-result="victory"><div class="pv-row">
+        <div class="pv-meta"><span class="isg-result isg-result--victory">승리</span><span class="pv-cap" style="color: var(--ink-2)">12분 전</span><span class="pv-cap" style="color: var(--ink-3)">2분 31초</span></div>
+        <div class="pv-mode"><strong>하이스트</strong><span class="pv-cap" style="color: var(--ink-2)">100경</span></div>
+        <span class="isg-delta isg-delta--up">+8</span>
+        <button class="isg-table__toggle" type="button" aria-label="하이스트 12분 전 팀 상세" aria-expanded="false"><svg class="isg-icon isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div></li>
+      <li class="isg-result-row" data-result="defeat"><div class="pv-row">
+        <div class="pv-meta"><span class="isg-result isg-result--defeat">패배</span><span class="pv-cap" style="color: var(--ink-2)">18분 전</span><span class="pv-cap" style="color: var(--ink-3)">1분 58초</span></div>
+        <div class="pv-mode"><strong>젬 그랩</strong><span class="pv-cap" style="color: var(--ink-2)">암석 광산</span></div>
+        <span class="isg-delta isg-delta--down">−6</span>
+        <button class="isg-table__toggle" type="button" aria-label="젬 그랩 18분 전 팀 상세" aria-expanded="true" aria-controls="pv-b2"><svg class="isg-icon isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <div class="pv-panel" id="pv-b2">
+        <section class="pv-team" aria-label="우리 팀 패배"><div class="pv-team__head"><h3>우리 팀</h3><span class="isg-result isg-result--defeat">패배</span></div><p>팸 · 대릴 · 브록</p></section>
+        <section class="pv-team" aria-label="상대 팀 승리"><div class="pv-team__head"><h3>상대 팀</h3><span class="isg-result isg-result--victory">승리</span></div><p>프랭크 · 바이런 · 틱</p></section>
+      </div></li>
+      <li class="isg-result-row" data-result="rank"><div class="pv-row">
+        <div class="pv-meta"><span class="isg-result isg-result--rank">#2</span><span class="pv-cap" style="color: var(--ink-2)">35분 전</span><span class="pv-cap" style="color: var(--ink-3)">2분 12초</span></div>
+        <div class="pv-mode"><span class="pv-line"><strong>쇼다운</strong><span class="pv-tag">친선</span></span><span class="pv-cap" style="color: var(--ink-2)">모 아니면 도</span></div>
+        <span class="isg-delta isg-delta--up">+7</span>
+        <button class="isg-table__toggle" type="button" aria-label="쇼다운 35분 전 팀 상세" aria-expanded="false"><svg class="isg-icon isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div></li>
+      <li class="isg-result-row" data-result="draw"><div class="pv-row">
+        <div class="pv-meta"><span class="isg-result isg-result--draw">무승부</span><span class="pv-cap" style="color: var(--ink-2)">1시간 전</span><span class="pv-cap" style="color: var(--ink-3)">2분 30초</span></div>
+        <div class="pv-mode"><strong>브롤 볼</strong><span class="pv-cap" style="color: var(--ink-2)">북적북적</span></div>
+        <span class="isg-delta isg-delta--flat">0</span>
+        <button class="isg-table__toggle" type="button" aria-label="브롤 볼 1시간 전 팀 상세" aria-expanded="false"><svg class="isg-icon isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div></li>
+    </ol></div>
+  </section>
+</div>
+</body>
+</html>

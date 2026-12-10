@@ -48,7 +48,7 @@ Worker B: SELECT → null → INSERT player (race!)
 - `PlayerUpdater` (application): 얇은 `@Transactional` 오케스트레이터. `update` / `updatePlayer` / `updateBattles` 제공
 - `Player` (domain): `PlayerEntity` + brawlers/accessory 엔티티들을 감싸는 쓰기 애그리거트. `create(response)` 팩터리 및 `update(response)` 로직 보유
 - `PlayerRepository` (application): `findWithLockByBrawlStarsTag` + `save`. PlayerEntity, PlayerBrawler, 5종 accessory에 대한 `saveAll` 수행 (dirty checking으로 기존 엔티티는 변경 시에만 UPDATE, 신규는 INSERT)
-- `PlayerRenewalService`: 배틀 빌드 및 `collectionBattleAggregator.asyncAggregate()` 호출 (트랜잭션 바깥, 비동기 — 제출 실패는 `aggregateStats` 에서 격리해 COMPLETED 유지)
+- `PlayerRenewalService`: 갱신 상태 전이를 맡고, 동기화 결과의 새 전투를 `submitCollection` 으로 `collectionBattleAggregator.asyncAggregate()` 에 제출 (트랜잭션 바깥, 비동기 — 제출 실패는 `submitCollection` 에서 격리해 COMPLETED 유지)
 
 ---
 
@@ -103,5 +103,5 @@ Worker B는 `ObjectOptimisticLockingFailureException`을 catch하고, WARN 로�
 ### 4.3 관련 코드
 
 - `RenewalEntity`: `@Version` 필드
-- `RenewalProcessor` (`worker.renewal.implement`): Player/Club 공통 상태 전이 + 트랜잭션 경계. NOT_FOUND 시 비활성화는 호출부가 deactivate 액션으로 주입
-- `PlayerRenewalService.renew()` / `ClubRenewalService.renew()`: `executing()` 호출 시 `ObjectOptimisticLockingFailureException` catch (동일 패턴)
+- `RenewalProcessor` (`worker.renewal.implement`): Player/Club 공통 상태 전이 + 트랜잭션 경계. NOT_FOUND 일 때 대상의 삭제 표시는 brawlstars 의 동기화 Service 가 공식 API 404 를 받았을 때 따로 커밋한다
+- `RenewalExecutor` (`worker.renewal.implement`): Player/Club 공통 실행 뼈대. `executing()` 의 `ObjectOptimisticLockingFailureException` 은 건너뛰고, 끝 상태 전이의 버전 충돌은 경고만 남긴다. 끝 상태 전이가 그 밖의 오류로 실패하면 `RenewalProcessor.failIfUnchanged()` 가 새 트랜잭션에서 다시 읽어, 버전이 그대로이고 아직 진행 중일 때만 FAILED 로 바꾼다(다른 실행의 EXECUTING 을 덮어쓰지 않는다)

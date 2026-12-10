@@ -1,23 +1,18 @@
 package com.imstargg.worker.brawlstars.application.collection
 
-import com.imstargg.client.brawlstars.BrawlStarsClient
-import com.imstargg.client.brawlstars.response.BattleResponse
-import com.imstargg.client.brawlstars.response.ListResponse
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
-import com.imstargg.worker.brawlstars.implement.BattleBuilder
+import com.imstargg.worker.brawlstars.domain.Battle
+import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailure
+import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
+import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
-import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
-import org.springframework.web.client.HttpClientErrorException
-import org.springframework.web.client.HttpServerErrorException
-import org.springframework.web.client.ResourceAccessException
-import org.springframework.web.client.RestClientResponseException
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -30,11 +25,12 @@ private val log = KotlinLogging.logger {}
 class CollectionBattleAccumulationService(
     private val properties: CollectionBattleScheduleProperties,
     private val collectionPlayerRepository: CollectionPlayerJpaRepository,
-    private val brawlStarsClient: BrawlStarsClient,
+    private val battleLogReader: BattleLogReader,
     private val collectionBattleAggregator: CollectionBattleAggregator,
     private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
-    private val brawlStarsApiMaintenanceAutoRegistrar: BrawlStarsApiMaintenanceAutoRegistrar,
+    private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
+    private val random: Random,
 ) {
     // 틱이 주기보다 길어 다음 틱과 겹쳐도 상한을 넘지 않도록 틱마다가 아니라 서비스 전체가 나눠 쓴다
     private val requestPermits = Semaphore(properties.concurrency)
@@ -54,33 +50,35 @@ class CollectionBattleAccumulationService(
 
         // 요청은 함께 보내고, 결과는 이 스레드에서 플레이어 순서대로 처리해 집계 DB 쓰기를 순차로 한다
         val results = fetchRecentBattles(collectionPlayers.map { it.brawlStarsTag })
-        // 한 틱의 요청이 함께 나가 점검 응답이 여러 개 섞일 수 있다 — 점검은 틱당 한 번만 등록하고,
-        // 남은 플레이어는 중단하지 않고 각자의 결과대로 처리한다(다음 틱부터 사전 확인이 호출을 막는다)
-        var maintenanceRegistered = false
+        // 한 틱의 요청이 함께 나가 점검 응답이 여러 개 섞일 수 있다 — 점검 감지 경고는 틱당 한 번만 남기고(등록은 분류가
+        // 하며 이미 활성 점검이 있으면 건너뛴다), 남은 플레이어는 중단하지 않고 각자의 결과대로 처리한다(다음 틱부터
+        // 사전 확인이 호출을 막는다)
+        var maintenanceLogged = false
         for (collectionPlayer in collectionPlayers) {
             val tag = collectionPlayer.brawlStarsTag
             try {
                 val result = results.getValue(tag)
-                when (val ex = result.exceptionOrNull()) {
-                    null -> {
-                        val battles = result.getOrThrow().items.map { BattleBuilder(tag, it).build() }
-                        collectionBattleAggregator.aggregate(battles)
-                    }
+                val ex = result.exceptionOrNull()
+                if (ex == null) {
+                    collectionBattleAggregator.aggregate(result.getOrThrow())
+                    continue
+                }
+                when (val failure = brawlStarsApiFailureClassifier.classify(ex)) {
                     // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
-                    is HttpClientErrorException.NotFound -> {
+                    is BrawlStarsApiFailure.NotFound -> {
                         collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
                         log.info { "[배틀 통계 축적] battlelog 없음(404) — 수집 제외 tag=$tag" }
                     }
-                    is HttpServerErrorException.ServiceUnavailable -> {
-                        if (!maintenanceRegistered) {
-                            maintenanceRegistered = true
+                    is BrawlStarsApiFailure.UnderMaintenance -> {
+                        if (!maintenanceLogged) {
+                            maintenanceLogged = true
                             log.warn(ex) { "[배틀 통계 축적] API 점검 중 감지 tag=$tag" }
-                            brawlStarsApiMaintenanceAutoRegistrar.register()
                         }
                     }
-                    is RestClientResponseException -> log.warn(ex) { "[배틀 통계 축적] API 오류 status=${ex.statusCode.value()} tag=$tag" }
-                    is ResourceAccessException -> log.warn(ex) { "[배틀 통계 축적] API 통신 실패 tag=$tag" }
-                    else -> log.error(ex) { "[배틀 통계 축적] 처리 실패 tag=$tag" }
+                    is BrawlStarsApiFailure.ResponseError ->
+                        log.warn(ex) { "[배틀 통계 축적] API 오류 status=${failure.exception.statusCode.value()} tag=$tag" }
+                    is BrawlStarsApiFailure.CommunicationError -> log.warn(ex) { "[배틀 통계 축적] API 통신 실패 tag=$tag" }
+                    null -> log.error(ex) { "[배틀 통계 축적] 처리 실패 tag=$tag" }
                 }
             } catch (ex: Exception) {
                 log.error(ex) { "[배틀 통계 축적] 처리 실패 tag=$tag" }
@@ -91,16 +89,16 @@ class CollectionBattleAccumulationService(
     }
 
     /**
-     * 태그마다 가상 스레드에서 battlelog 를 조회한다. 동시에 떠 있는 요청은 서비스 전체에서 [CollectionBattleScheduleProperties.concurrency] 개까지다.
+     * 태그마다 가상 스레드에서 battlelog 를 받아 전투로 만든다. 동시에 떠 있는 요청은 서비스 전체에서 [CollectionBattleScheduleProperties.concurrency] 개까지다.
      *
      * 결과 맵은 입력 순서를 따른다. 태그별 `Exception` 은 [Result.failure] 로 담아 나머지 태그를 막지 않고(예외 타입은
-     * [BrawlStarsClient.getPlayerRecentBattles] 와 같다), `Error` 는 그대로 던진다.
+     * [BattleLogReader.read] 와 같다. 공식 API 의 예외와 전투를 만들지 못한 응답의 예외다), `Error` 는 그대로 던진다.
      * 모든 태그가 끝날 때까지 기다리며 전체 제한 시간은 두지 않는다 — 건별 read-timeout 과 레이트리밋 대기가 상한이다.
      */
-    private fun fetchRecentBattles(tags: List<String>): Map<String, Result<ListResponse<BattleResponse>>> =
+    private fun fetchRecentBattles(tags: List<String>): Map<String, Result<List<Battle>>> =
         Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("collection-battle-", 0).factory()).use { executor ->
             tags
-                .associateWith { tag -> executor.submit(Callable { withRequestPermit { brawlStarsClient.getPlayerRecentBattles(tag) } }) }
+                .associateWith { tag -> executor.submit(Callable { withRequestPermit { battleLogReader.read(tag) } }) }
                 .mapValues { (_, future) ->
                     try {
                         Result.success(future.get())
@@ -132,7 +130,7 @@ class CollectionBattleAccumulationService(
         val maxId = collectionPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
         return List(properties.playerCount) {
             collectionPlayerRepository.findFirstByIdGreaterThanEqualAndStatusOrderByIdAsc(
-                Random.nextLong(1, maxId + 1),
+                random.nextLong(1, maxId + 1),
                 CollectionPlayerStatus.ACTIVE,
             )
         }.filterNotNull()

@@ -1,10 +1,10 @@
 package com.imstargg.admin.brawlstars.controller
 
 import com.imstargg.admin.brawlstars.application.GearService
-import com.imstargg.admin.brawlstars.controller.request.GearCreateRequest
+import com.imstargg.admin.brawlstars.controller.request.GearRegisterRequest
 import com.imstargg.admin.brawlstars.controller.request.MessagesUpdateRequest
 import com.imstargg.admin.brawlstars.controller.response.GearResponse
-import com.imstargg.admin.brawlstars.controller.support.toImageUpdate
+import com.imstargg.admin.brawlstars.controller.support.toImageUpload
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -20,13 +20,13 @@ class GearController(
     private val gearService: GearService,
 ) {
     @GetMapping("/gears")
-    fun getAll(): ResponseEntity<List<GearResponse>> = ResponseEntity.ok(gearService.findAll())
+    fun getAll(): ResponseEntity<List<GearResponse>> = ResponseEntity.ok(gearService.findAll().map(GearResponse::of))
 
     @PostMapping("/gears")
-    fun create(
-        @RequestBody request: GearCreateRequest,
+    fun register(
+        @RequestBody request: GearRegisterRequest,
     ): ResponseEntity<Unit> {
-        gearService.create(request)
+        gearService.registerGear(brawlStarsId = request.brawlStarsId, rarity = request.rarity, messages = request.messages)
         return ResponseEntity.ok().build()
     }
 
@@ -40,11 +40,11 @@ class GearController(
     }
 
     @PutMapping("/gears/{brawlStarsId}/image")
-    fun updateImage(
+    fun uploadImage(
         @PathVariable brawlStarsId: Long,
         @RequestPart("file") file: MultipartFile,
     ): ResponseEntity<Unit> {
-        gearService.updateGearImage(brawlStarsId, file.toImageUpdate())
+        gearService.uploadGearImage(brawlStarsId, file.toImageUpload())
         return ResponseEntity.ok().build()
     }
 }

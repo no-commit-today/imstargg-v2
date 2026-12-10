@@ -1,48 +1,79 @@
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
-import type { BattleEvent } from "@/domain/event/types";
+import Link from "next/link";
+import { EventCard, GameImage } from "@/ds/components";
+import { routes } from "@/lib/routes";
+import type { EventCardView } from "../../_lib/eventCards";
 
-const RESULT_TYPE_LABEL: Record<"RESULT" | "RANK", string> = {
-  RESULT: "결과형 (승/패)",
-  RANK: "순위형",
+export type EventHeroProps = {
+  card: EventCardView;
+  /** 지금 로테이션에 있어 트로피 구간 통계가 쌓이는지. 카드의 남은 시간 칩과 같은 신호다. */
+  live: boolean;
+  /** 이번 시즌 경쟁전 맵이라 경쟁전 구간 통계가 쌓이는지. */
+  ranked: boolean;
 };
 
-export function EventHero({ event }: { event: BattleEvent }) {
-  const modeName = event.mode?.name ?? "이벤트";
-  const initial = modeName.slice(0, 1);
+/**
+ * 경로(1024 이상)와 머리(보드 MapDesktop · MapMobile, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 31 · 68장): 목록의 EventCard 를 그대로 쓰고,
+ * 오른쪽에 이 맵의 통계가 지금 쌓이는지를 상태 칩으로 보인다(README EventCard '이벤트 상세 머리'). 칩이 없으면 오른쪽은 빈다.
+ * 머리 카드는 지금 쪽이라 링크가 아니다(href 없는 EventCard: div, 누르는 바탕 없음).
+ * 폭은 목록 격자 한 칸과 같고 152px 까지(README EventCard). 쪽 제목 h1 은 화면 밖 이름이다(경로 · 상단 바에 맵 이름이 보인다).
+ */
+export function EventHero({ card, live, ranked }: EventHeroProps) {
   return (
-    <section className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-      {event.mode?.iconImageUrl ? (
-        <Image
-          src={event.mode.iconImageUrl}
-          alt={modeName}
-          width={96}
-          height={96}
-          className="rounded-lg"
-          style={{ width: 96, height: 96 }}
-          unoptimized
-        />
-      ) : (
-        <div
-          aria-hidden
-          className="flex h-24 w-24 items-center justify-center rounded-lg bg-gradient-to-br from-neutral-700 to-neutral-900 font-display text-4xl font-bold text-white"
-        >
-          {initial}
-        </div>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
-          {modeName}
-        </div>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-[0.02em]">
-          {event.mapName}
+    <div className="contents lg:flex lg:flex-col lg:gap-16">
+      <nav aria-label="경로" className="max-lg:hidden">
+        <ol className="small m-0 flex list-none items-center gap-4 p-0 text-ink-2">
+          <li>
+            <Link href={routes.events()} className="text-ink-2">
+              이벤트
+            </Link>
+          </li>
+          <li aria-hidden="true">›</li>
+          <li>
+            <span aria-current="page" className="text-ink">
+              {card.mapName}
+            </span>
+          </li>
+        </ol>
+      </nav>
+      <section
+        className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-8 lg:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] lg:gap-12"
+        aria-labelledby="map-title"
+      >
+        <h1 id="map-title" className="isg-sr">
+          {card.mapName}
         </h1>
-        {event.mode?.resultType && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant="outline">{RESULT_TYPE_LABEL[event.mode.resultType]}</Badge>
-          </div>
-        )}
-      </div>
-    </section>
+        <div className="max-w-152">
+          <EventCard
+            mode={card.mode}
+            modeName={card.modeName}
+            modeIconUrl={card.modeIconUrl}
+            mapName={card.mapName}
+            mapImageUrl={card.mapImageUrl}
+            remaining={card.remaining}
+            priority
+          />
+        </div>
+        {live || ranked ? (
+          <ul role="list" className="col-[2/-1] m-0 flex list-none flex-col items-start gap-8 self-start p-0">
+            {live ? (
+              <li>
+                <span className="isg-tag">
+                  <GameImage className="isg-tag__img" src="/assets/icon_trophy.webp" alt="" loading="eager" />
+                  현재 진행 중
+                </span>
+              </li>
+            ) : null}
+            {ranked ? (
+              <li>
+                <span className="isg-tag">
+                  <GameImage className="isg-tag__img" src="/assets/icon_ranked_front.png" alt="" loading="eager" />
+                  경쟁전 맵
+                </span>
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+      </section>
+    </div>
   );
 }

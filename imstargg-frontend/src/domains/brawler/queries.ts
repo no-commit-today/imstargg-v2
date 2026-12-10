@@ -1,0 +1,36 @@
+import { queryOptions } from "@tanstack/react-query";
+import { brawlerApi } from "@/domains/brawler/api";
+import { toBrawler, toBrawlerWithItems } from "@/domains/brawler/model";
+import { queryKeys } from "@/domains/queryKeys";
+import { QUERY_STALE_TIME } from "@/lib/cache";
+
+export const brawlerQueries = {
+  list: () =>
+    queryOptions({
+      queryKey: queryKeys.brawler.list(),
+      queryFn: ({ signal }) =>
+        brawlerApi.list({ signal }).then((r) => r.content.map(toBrawler)),
+      staleTime: QUERY_STALE_TIME.HOUR,
+    }),
+  detail: (id: number | string) =>
+    queryOptions({
+      queryKey: queryKeys.brawler.detail(id),
+      queryFn: ({ signal }) => brawlerApi.get(id, { signal }).then(toBrawlerWithItems),
+      staleTime: QUERY_STALE_TIME.HOUR,
+    }),
+  info: (id: number | string) =>
+    queryOptions({
+      queryKey: queryKeys.brawler.info(id),
+      queryFn: ({ signal }) => brawlerApi.info(id, { signal }),
+      staleTime: QUERY_STALE_TIME.HOUR,
+    }),
+  search: (name: string) => {
+    const trimmed = name.trim();
+    return queryOptions({
+      queryKey: queryKeys.brawler.search(trimmed),
+      queryFn: ({ signal }) =>
+        brawlerApi.search(trimmed, { signal }).then((r) => r.content.map(toBrawler)),
+      enabled: trimmed.length > 0,
+    });
+  },
+};

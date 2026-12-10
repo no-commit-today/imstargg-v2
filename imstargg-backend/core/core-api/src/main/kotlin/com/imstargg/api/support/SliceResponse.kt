@@ -1,7 +1,5 @@
 package com.imstargg.api.support
 
-import com.imstargg.api.support.Slice
-
 data class SliceResponse<T>(
     val content: List<T>,
     val hasNext: Boolean,

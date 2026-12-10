@@ -1,0 +1,1203 @@
+{
+ "content": [
+  {
+   "id": 16000000,
+   "name": {
+    "en": "SHELLY",
+    "ko": "쉘리"
+   },
+   "rarity": "STARTING_BRAWLER",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+  },
+  {
+   "id": 16000001,
+   "name": {
+    "en": "COLT",
+    "ko": "콜트"
+   },
+   "rarity": "RARE",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
+  },
+  {
+   "id": 16000002,
+   "name": {
+    "en": "BULL",
+    "ko": "불"
+   },
+   "rarity": "RARE",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+  },
+  {
+   "id": 16000003,
+   "name": {
+    "en": "BROCK",
+    "ko": "브록"
+   },
+   "rarity": "RARE",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000003.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000003.webp"
+  },
+  {
+   "id": 16000004,
+   "name": {
+    "en": "RICO",
+    "ko": "리코"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000004.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000004.webp"
+  },
+  {
+   "id": 16000005,
+   "name": {
+    "en": "SPIKE",
+    "ko": "스파이크"
+   },
+   "rarity": "LEGENDARY",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000005.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000005.webp"
+  },
+  {
+   "id": 16000006,
+   "name": {
+    "en": "BARLEY",
+    "ko": "발리"
+   },
+   "rarity": "RARE",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000006.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000006.webp"
+  },
+  {
+   "id": 16000007,
+   "name": {
+    "en": "JESSIE",
+    "ko": "제시"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000007.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000007.webp"
+  },
+  {
+   "id": 16000008,
+   "name": {
+    "en": "NITA",
+    "ko": "니타"
+   },
+   "rarity": "RARE",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000008.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000008.webp"
+  },
+  {
+   "id": 16000009,
+   "name": {
+    "en": "DYNAMIKE",
+    "ko": "다이너마이크"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000009.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000009.webp"
+  },
+  {
+   "id": 16000010,
+   "name": {
+    "en": "EL PRIMO",
+    "ko": "엘 프리모"
+   },
+   "rarity": "RARE",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000010.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000010.webp"
+  },
+  {
+   "id": 16000011,
+   "name": {
+    "en": "MORTIS",
+    "ko": "모티스"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
+  },
+  {
+   "id": 16000012,
+   "name": {
+    "en": "CROW",
+    "ko": "크로우"
+   },
+   "rarity": "LEGENDARY",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000012.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000012.webp"
+  },
+  {
+   "id": 16000013,
+   "name": {
+    "en": "POCO",
+    "ko": "포코"
+   },
+   "rarity": "RARE",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000013.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000013.webp"
+  },
+  {
+   "id": 16000014,
+   "name": {
+    "en": "BO",
+    "ko": "보"
+   },
+   "rarity": "EPIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000014.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000014.webp"
+  },
+  {
+   "id": 16000015,
+   "name": {
+    "en": "PIPER",
+    "ko": "파이퍼"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000015.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000015.webp"
+  },
+  {
+   "id": 16000016,
+   "name": {
+    "en": "PAM",
+    "ko": "팸"
+   },
+   "rarity": "EPIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
+  },
+  {
+   "id": 16000017,
+   "name": {
+    "en": "TARA",
+    "ko": "타라"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000017.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000017.webp"
+  },
+  {
+   "id": 16000018,
+   "name": {
+    "en": "DARRYL",
+    "ko": "대릴"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+  },
+  {
+   "id": 16000019,
+   "name": {
+    "en": "PENNY",
+    "ko": "페니"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000019.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000019.webp"
+  },
+  {
+   "id": 16000020,
+   "name": {
+    "en": "FRANK",
+    "ko": "프랭크"
+   },
+   "rarity": "EPIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000020.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000020.webp"
+  },
+  {
+   "id": 16000021,
+   "name": {
+    "en": "GENE",
+    "ko": "진"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000021.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000021.webp"
+  },
+  {
+   "id": 16000022,
+   "name": {
+    "en": "TICK",
+    "ko": "틱"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000022.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000022.webp"
+  },
+  {
+   "id": 16000023,
+   "name": {
+    "en": "LEON",
+    "ko": "레온"
+   },
+   "rarity": "LEGENDARY",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000023.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000023.webp"
+  },
+  {
+   "id": 16000024,
+   "name": {
+    "en": "ROSA",
+    "ko": "로사"
+   },
+   "rarity": "RARE",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000024.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000024.webp"
+  },
+  {
+   "id": 16000025,
+   "name": {
+    "en": "CARL",
+    "ko": "칼"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000025.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000025.webp"
+  },
+  {
+   "id": 16000026,
+   "name": {
+    "en": "BIBI",
+    "ko": "비비"
+   },
+   "rarity": "EPIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000026.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000026.webp"
+  },
+  {
+   "id": 16000027,
+   "name": {
+    "en": "8-BIT",
+    "ko": "8비트"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000027.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000027.webp"
+  },
+  {
+   "id": 16000028,
+   "name": {
+    "en": "SANDY",
+    "ko": "샌디"
+   },
+   "rarity": "LEGENDARY",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000028.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000028.webp"
+  },
+  {
+   "id": 16000029,
+   "name": {
+    "en": "BEA",
+    "ko": "비"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000029.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000029.webp"
+  },
+  {
+   "id": 16000030,
+   "name": {
+    "en": "EMZ",
+    "ko": "엠즈"
+   },
+   "rarity": "EPIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
+  },
+  {
+   "id": 16000031,
+   "name": {
+    "en": "MR. P",
+    "ko": "미스터 P"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000031.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000031.webp"
+  },
+  {
+   "id": 16000032,
+   "name": {
+    "en": "MAX",
+    "ko": "맥스"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000032.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000032.webp"
+  },
+  {
+   "id": 16000034,
+   "name": {
+    "en": "JACKY",
+    "ko": "재키"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000034.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000034.webp"
+  },
+  {
+   "id": 16000035,
+   "name": {
+    "en": "GALE",
+    "ko": "게일"
+   },
+   "rarity": "EPIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+  },
+  {
+   "id": 16000036,
+   "name": {
+    "en": "NANI",
+    "ko": "나니"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000036.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000036.webp"
+  },
+  {
+   "id": 16000037,
+   "name": {
+    "en": "SPROUT",
+    "ko": "스프라우트"
+   },
+   "rarity": "MYTHIC",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000037.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000037.webp"
+  },
+  {
+   "id": 16000038,
+   "name": {
+    "en": "SURGE",
+    "ko": "서지"
+   },
+   "rarity": "LEGENDARY",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000038.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000038.webp"
+  },
+  {
+   "id": 16000039,
+   "name": {
+    "en": "COLETTE",
+    "ko": "콜레트"
+   },
+   "rarity": "EPIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000039.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000039.webp"
+  },
+  {
+   "id": 16000040,
+   "name": {
+    "en": "AMBER",
+    "ko": "앰버"
+   },
+   "rarity": "LEGENDARY",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000040.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000040.webp"
+  },
+  {
+   "id": 16000041,
+   "name": {
+    "en": "LOU",
+    "ko": "루"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000041.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000041.webp"
+  },
+  {
+   "id": 16000042,
+   "name": {
+    "en": "BYRON",
+    "ko": "바이런"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000042.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000042.webp"
+  },
+  {
+   "id": 16000043,
+   "name": {
+    "en": "EDGAR",
+    "ko": "에드거"
+   },
+   "rarity": "EPIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000043.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000043.webp"
+  },
+  {
+   "id": 16000044,
+   "name": {
+    "en": "RUFFS",
+    "ko": "러프스"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000044.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000044.webp"
+  },
+  {
+   "id": 16000045,
+   "name": {
+    "en": "STU",
+    "ko": "스튜"
+   },
+   "rarity": "EPIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000045.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000045.webp"
+  },
+  {
+   "id": 16000046,
+   "name": {
+    "en": "BELLE",
+    "ko": "벨"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000046.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000046.webp"
+  },
+  {
+   "id": 16000047,
+   "name": {
+    "en": "SQUEAK",
+    "ko": "스퀴크"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000047.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000047.webp"
+  },
+  {
+   "id": 16000048,
+   "name": {
+    "en": "GROM",
+    "ko": "그롬"
+   },
+   "rarity": "EPIC",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000048.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000048.webp"
+  },
+  {
+   "id": 16000049,
+   "name": {
+    "en": "BUZZ",
+    "ko": "버즈"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000049.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000049.webp"
+  },
+  {
+   "id": 16000050,
+   "name": {
+    "en": "GRIFF",
+    "ko": "그리프"
+   },
+   "rarity": "EPIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000050.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000050.webp"
+  },
+  {
+   "id": 16000051,
+   "name": {
+    "en": "ASH",
+    "ko": "애쉬"
+   },
+   "rarity": "EPIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000051.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000051.webp"
+  },
+  {
+   "id": 16000052,
+   "name": {
+    "en": "MEG",
+    "ko": "메그"
+   },
+   "rarity": "LEGENDARY",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000052.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000052.webp"
+  },
+  {
+   "id": 16000053,
+   "name": {
+    "en": "LOLA",
+    "ko": "롤라"
+   },
+   "rarity": "EPIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000053.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000053.webp"
+  },
+  {
+   "id": 16000054,
+   "name": {
+    "en": "FANG",
+    "ko": "팽"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000054.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000054.webp"
+  },
+  {
+   "id": 16000056,
+   "name": {
+    "en": "EVE",
+    "ko": "이브"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000056.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000056.webp"
+  },
+  {
+   "id": 16000057,
+   "name": {
+    "en": "JANET",
+    "ko": "자넷"
+   },
+   "rarity": "MYTHIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000057.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000057.webp"
+  },
+  {
+   "id": 16000058,
+   "name": {
+    "en": "BONNIE",
+    "ko": "보니"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000058.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000058.webp"
+  },
+  {
+   "id": 16000059,
+   "name": {
+    "en": "OTIS",
+    "ko": "오티스"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000059.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000059.webp"
+  },
+  {
+   "id": 16000060,
+   "name": {
+    "en": "SAM",
+    "ko": "샘"
+   },
+   "rarity": "EPIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000060.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000060.webp"
+  },
+  {
+   "id": 16000061,
+   "name": {
+    "en": "GUS",
+    "ko": "거스"
+   },
+   "rarity": "SUPER_RARE",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000061.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000061.webp"
+  },
+  {
+   "id": 16000062,
+   "name": {
+    "en": "BUSTER",
+    "ko": "버스터"
+   },
+   "rarity": "MYTHIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000062.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000062.webp"
+  },
+  {
+   "id": 16000063,
+   "name": {
+    "en": "CHESTER",
+    "ko": "체스터"
+   },
+   "rarity": "LEGENDARY",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000063.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000063.webp"
+  },
+  {
+   "id": 16000064,
+   "name": {
+    "en": "GRAY",
+    "ko": "그레이"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000064.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000064.webp"
+  },
+  {
+   "id": 16000065,
+   "name": {
+    "en": "MANDY",
+    "ko": "맨디"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000065.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000065.webp"
+  },
+  {
+   "id": 16000066,
+   "name": {
+    "en": "R-T",
+    "ko": "R-T"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000066.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000066.webp"
+  },
+  {
+   "id": 16000067,
+   "name": {
+    "en": "WILLOW",
+    "ko": "윌로우"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000067.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000067.webp"
+  },
+  {
+   "id": 16000068,
+   "name": {
+    "en": "MAISIE",
+    "ko": "메이지"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000068.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000068.webp"
+  },
+  {
+   "id": 16000069,
+   "name": {
+    "en": "HANK",
+    "ko": "행크"
+   },
+   "rarity": "EPIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000069.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000069.webp"
+  },
+  {
+   "id": 16000070,
+   "name": {
+    "en": "CORDELIUS",
+    "ko": "코델리우스"
+   },
+   "rarity": "LEGENDARY",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000070.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000070.webp"
+  },
+  {
+   "id": 16000071,
+   "name": {
+    "en": "DOUG",
+    "ko": "더그"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000071.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000071.webp"
+  },
+  {
+   "id": 16000072,
+   "name": {
+    "en": "PEARL",
+    "ko": "펄"
+   },
+   "rarity": "EPIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000072.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000072.webp"
+  },
+  {
+   "id": 16000073,
+   "name": {
+    "en": "CHUCK",
+    "ko": "척"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000073.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000073.webp"
+  },
+  {
+   "id": 16000074,
+   "name": {
+    "en": "CHARLIE",
+    "ko": "찰리"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000074.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000074.webp"
+  },
+  {
+   "id": 16000075,
+   "name": {
+    "en": "MICO",
+    "ko": "미코"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000075.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000075.webp"
+  },
+  {
+   "id": 16000076,
+   "name": {
+    "en": "KIT",
+    "ko": "키트"
+   },
+   "rarity": "LEGENDARY",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000076.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000076.webp"
+  },
+  {
+   "id": 16000077,
+   "name": {
+    "en": "LARRY & LAWRIE",
+    "ko": "래리 & 로리"
+   },
+   "rarity": "EPIC",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000077.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000077.webp"
+  },
+  {
+   "id": 16000078,
+   "name": {
+    "en": "MELODIE",
+    "ko": "멜로디"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000078.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000078.webp"
+  },
+  {
+   "id": 16000079,
+   "name": {
+    "en": "ANGELO",
+    "ko": "안젤로"
+   },
+   "rarity": "EPIC",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000079.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000079.webp"
+  },
+  {
+   "id": 16000080,
+   "name": {
+    "en": "DRACO",
+    "ko": "드라코"
+   },
+   "rarity": "LEGENDARY",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000080.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000080.webp"
+  },
+  {
+   "id": 16000081,
+   "name": {
+    "en": "LILY",
+    "ko": "릴리"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000081.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000081.webp"
+  },
+  {
+   "id": 16000082,
+   "name": {
+    "en": "BERRY",
+    "ko": "베리"
+   },
+   "rarity": "EPIC",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000082.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000082.webp"
+  },
+  {
+   "id": 16000083,
+   "name": {
+    "en": "CLANCY",
+    "ko": "클랜시"
+   },
+   "rarity": "LEGENDARY",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000083.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000083.webp"
+  },
+  {
+   "id": 16000084,
+   "name": {
+    "en": "MOE",
+    "ko": "모"
+   },
+   "rarity": "LEGENDARY",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000084.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000084.webp"
+  },
+  {
+   "id": 16000085,
+   "name": {
+    "en": "KENJI",
+    "ko": "켄지"
+   },
+   "rarity": "LEGENDARY",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000085.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000085.webp"
+  },
+  {
+   "id": 16000086,
+   "name": {
+    "en": "SHADE",
+    "ko": "셰이드"
+   },
+   "rarity": "EPIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000086.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000086.webp"
+  },
+  {
+   "id": 16000087,
+   "name": {
+    "en": "JUJU",
+    "ko": "주주"
+   },
+   "rarity": "MYTHIC",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000087.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000087.webp"
+  },
+  {
+   "id": 16000089,
+   "name": {
+    "en": "MEEPLE",
+    "ko": "미플"
+   },
+   "rarity": "EPIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000089.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000089.webp"
+  },
+  {
+   "id": 16000090,
+   "name": {
+    "en": "OLLIE",
+    "ko": "올리"
+   },
+   "rarity": "MYTHIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000090.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000090.webp"
+  },
+  {
+   "id": 16000091,
+   "name": {
+    "en": "LUMI",
+    "ko": "루미"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000091.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000091.webp"
+  },
+  {
+   "id": 16000092,
+   "name": {
+    "en": "FINX",
+    "ko": "핑크스"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000092.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000092.webp"
+  },
+  {
+   "id": 16000093,
+   "name": {
+    "en": "JAE-YONG",
+    "ko": "재용"
+   },
+   "rarity": "LEGENDARY",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000093.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000093.webp"
+  },
+  {
+   "id": 16000094,
+   "name": {
+    "en": "KAZE",
+    "ko": "카제"
+   },
+   "rarity": "ULTRA_LEGENDARY",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000094.png",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000094.webp"
+  },
+  {
+   "id": 16000095,
+   "name": {
+    "en": "ALLI",
+    "ko": "알리"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000095.png",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000095.webp"
+  },
+  {
+   "id": 16000096,
+   "name": {
+    "en": "TRUNK",
+    "ko": "트렁크"
+   },
+   "rarity": "EPIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000096.png",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000096.webp"
+  },
+  {
+   "id": 16000097,
+   "name": {
+    "en": "MINA",
+    "ko": "미나"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000097.png",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000097.webp"
+  },
+  {
+   "id": 16000098,
+   "name": {
+    "en": "ZIGGY",
+    "ko": "지기"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000098.png",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000098.webp"
+  },
+  {
+   "id": 16000099,
+   "name": {
+    "en": "PIERCE",
+    "ko": "피어스"
+   },
+   "rarity": "LEGENDARY",
+   "role": "MARKSMAN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000099.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000099.webp"
+  },
+  {
+   "id": 16000100,
+   "name": {
+    "en": "GIGI",
+    "ko": "지지"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000100.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000100.webp"
+  },
+  {
+   "id": 16000101,
+   "name": {
+    "en": "GLOWY",
+    "ko": "글로이"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000101.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000101.webp"
+  },
+  {
+   "id": 16000102,
+   "name": {
+    "en": "SIRIUS",
+    "ko": "시리우스"
+   },
+   "rarity": "ULTRA_LEGENDARY",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000102.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000102.webp"
+  },
+  {
+   "id": 16000103,
+   "name": {
+    "en": "NAJIA",
+    "ko": "나지아"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000103.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000103.webp"
+  },
+  {
+   "id": 16000104,
+   "name": {
+    "en": "DAMIAN",
+    "ko": "데미안"
+   },
+   "rarity": "LEGENDARY",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000104.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000104.webp"
+  },
+  {
+   "id": 16000105,
+   "name": {
+    "en": "STARR NOVA",
+    "ko": "스타 노바"
+   },
+   "rarity": "MYTHIC",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000105.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000105.webp"
+  },
+  {
+   "id": 16000106,
+   "name": {
+    "en": "BOLT",
+    "ko": "볼트"
+   },
+   "rarity": "EPIC",
+   "role": "TANK",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000106.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000106.webp"
+  },
+  {
+   "id": 16000107,
+   "name": {
+    "en": "NORI",
+    "ko": "노리"
+   },
+   "rarity": "LEGENDARY",
+   "role": "ASSASSIN",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000107.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000107.webp"
+  },
+  {
+   "id": 16000108,
+   "name": {
+    "en": "WENDY",
+    "ko": "웬디"
+   },
+   "rarity": "MYTHIC",
+   "role": "SUPPORT",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000108.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000108.webp"
+  },
+  {
+   "id": 16000109,
+   "name": {
+    "en": "COSMO",
+    "ko": "코스모"
+   },
+   "rarity": "MYTHIC",
+   "role": "CONTROLLER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000109.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000109.webp"
+  },
+  {
+   "id": 16000110,
+   "name": {
+    "en": "VINCE",
+    "ko": "빈스"
+   },
+   "rarity": "MYTHIC",
+   "role": "DAMAGE_DEALER",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000110.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000110.webp"
+  },
+  {
+   "id": 16000111,
+   "name": {
+    "en": "THUNDER FROGS",
+    "ko": "선더 프로그"
+   },
+   "rarity": "LEGENDARY",
+   "role": "ARTILLERY",
+   "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000111.webp",
+   "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000111.webp"
+  }
+ ]
+}

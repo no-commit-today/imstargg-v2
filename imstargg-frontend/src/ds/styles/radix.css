@@ -1,0 +1,16 @@
+/* 손으로 쓴 Radix 접착 규칙. 디자인 시스템에서 동기화하는 파일이 아니다(bundle.css 는 고치지 않는다).
+   Radix 가 띄운 창의 배치 상자([data-radix-popper-content-wrapper])는 인라인 position · transform 을 가져
+   안의 창이 화면 기준으로 자리를 잡지 못한다. 디자인 시스템 문서가 정한 자리를 위해 그 상자만 !important 로 덮는다. */
+
+/* BrawlerInfoPopover: 1024 미만에서는 누른 자리가 아니라 화면 아래, 하단 탭 위 16px 에 좌우 16px 로 붙여 연다(README).
+   창 폭(calc(100% - 32px))은 bundle.css 가 정한다. 하단 탭 높이 = 칸(--tabbar-h) + 위 선 1px + 아래 안전 영역 */
+@media (max-width: 1023.98px) {
+  [data-radix-popper-content-wrapper]:has(> .isg-popover) {
+    position: fixed !important;
+    inset: auto 0 calc(var(--tabbar-h) + 1px + env(safe-area-inset-bottom) + var(--space-16)) 0 !important;
+    transform: none !important;
+    min-width: 0 !important;
+    display: flex;
+    justify-content: center;
+  }
+}

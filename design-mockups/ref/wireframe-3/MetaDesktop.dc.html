@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>브롤러 — 데스크탑</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF;color:#1A1C21;font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#1A1C21}a:hover{color:#4B515C}
+.num{font-variant-numeric:tabular-nums}
+.ph{background:#E7E9ED;border:1px dashed #A9AFBA;color:#4B515C;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px}
+.av{width:36px;height:36px;border-radius:8px;background:#E7E9ED;border:1px solid #C9CED6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B515C;flex:none}
+.av.sm{width:24px;height:24px;font-size:11px;border-radius:6px}
+.av.lg{width:64px;height:64px;font-size:20px;border-radius:12px}
+.card{background:#FFFFFF;border:1px solid #D6DAE0;border-radius:12px}
+.key{background:#FFF7D6;border:1px solid #E6C34F;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid #C9CED6;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;color:#1A1C21;text-decoration:none;white-space:nowrap}
+.chip.on{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.tier{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.t-S{background:#1A1C21;color:#FFFFFF}
+.t-A{background:#4B515C;color:#FFFFFF}
+.t-B{background:#A9AFBA;color:#1A1C21}
+.t-C{background:#E7E9ED;color:#1A1C21;border:1px solid #C9CED6}
+.t-D{background:#FFFFFF;color:#4B515C;border:1px dashed #A9AFBA}
+.ann{width:22px;height:22px;border-radius:50%;background:#2453D4;color:#FFFFFF;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:#E7E9ED;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:#4B515C;border-radius:3px}
+.bar>b{position:absolute;left:40%;top:0;bottom:0;width:2px;background:#1A1C21}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #C9CED6;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;color:#1A1C21;text-decoration:none}
+.btn.pri{background:#1A1C21;color:#FFFFFF;border-color:#1A1C21}
+.lbl{font-size:12px;color:#656C79}
+.navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;color:#1A1C21;text-decoration:none;border-bottom:3px solid transparent}
+.navlink.on{border-bottom-color:#1A1C21}
+.th{font-size:12px;font-weight:600;color:#4B515C;background:none;border:0;padding:0;font-family:inherit;text-align:left;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.t-none{background:#FFFFFF;color:#656C79;border:1.5px solid #A9AFBA}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column">
+
+  <header style="border-bottom: 1px solid #D6DAE0; background: #FFFFFF">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="font-size: 20px; font-weight: 700; letter-spacing: 0.02em; text-decoration: none; display: flex; align-items: center; gap: 8px">
+        <span class="ph" style="width: 28px; height: 28px; border-radius: 6px; font-size: 10px">로고</span>
+        <span>IMSTARGG</span>
+      </a>
+      <nav aria-label="주 메뉴" style="display: flex; gap: 4px">
+        <a class="navlink on" href="MetaDesktop.dc.html" aria-current="page">브롤러</a>
+        <a class="navlink" href="MapsDesktop.dc.html">이벤트</a>
+        <a class="navlink" href="RankingDesktop.dc.html">랭킹</a>
+      </nav>
+      <div style="flex: 1"></div>
+      <form role="search" style="flex: 0 1 360px; min-width: 200px; display: flex">
+        <label for="gq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합 검색</label>
+        <input id="gq" type="search" placeholder="플레이어 · 클럽 #태그 · 이름, 브롤러, 맵" style="width: 100%; min-height: 40px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 999px; font: inherit; font-size: 14px; background: #F4F5F7; color: #1A1C21">
+      </form>
+      <a class="btn" href="PlayerDesktop.dc.html">
+        <span class="av sm">H</span>
+        <span>내 전적</span>
+      </a>
+    </div>
+  </header>
+
+  <main style="width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700">브롤러</h1>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <p style="margin: 0; font-size: 14px; color: #4B515C"><span class="num">1,284,302</span>전투 · 최근 업데이트: 2시간 전</p>
+        <span class="ann">1</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <label class="lbl" for="tier">티어 구간</label>
+          <select id="tier" style="min-height: 36px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font: inherit; font-size: 13px; background: #FFFFFF; color: #1A1C21">
+            <option selected="selected">트로피 1,000+</option>
+            <option>트로피 1,500+</option>
+            <option>트로피 2,000+</option>
+            <option>트로피 2,500+</option>
+            <option>트로피 3,000+</option>
+            <option>신화+</option>
+            <option>전설+</option>
+            <option>마스터+</option>
+          </select>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <label class="lbl" for="patch">패치</label>
+          <select id="patch" style="min-height: 36px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font: inherit; font-size: 13px; background: #FFFFFF; color: #1A1C21">
+            <option selected="selected">11월 11일 패치</option>
+            <option>11월 3일 패치</option>
+          </select>
+        </div>
+        <span class="ann">2</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between">
+        <div role="radiogroup" aria-labelledby="role-l" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span id="role-l" class="lbl" style="width: 56px">역할</span>
+          <button class="chip on" type="button" role="radio" aria-checked="true">전체</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">탱커</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">대미지 딜러</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">어쌔신</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">저격수</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">투척수</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">컨트롤러</button>
+          <button class="chip" type="button" role="radio" aria-checked="false">서포터</button>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <label for="bq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">브롤러 이름 검색</label>
+          <input id="bq" type="search" placeholder="브롤러 이름" style="width: 180px; min-height: 36px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 8px; font: inherit; font-size: 13px; color: #1A1C21">
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+      <section class="card" aria-label="브롤러 티어 표" style="flex: 999 1 720px; min-width: 0; overflow: hidden">
+        <div style="overflow-x: auto">
+          <div style="min-width: 720px">
+            <div style="display: grid; grid-template-columns: 64px minmax(160px, 1.4fr) 56px 88px 96px minmax(130px, 1fr) 28px; gap: 12px; align-items: center; padding: 0 16px; border-bottom: 1px solid #E7E9ED; background: #F4F5F7">
+              <span class="th">순위 <span class="ann" style="margin-left: 4px">4</span></span>
+              <span class="th">브롤러</span>
+              <button class="th" type="button">티어 ▾</button>
+              <button class="th" type="button">승률</button>
+              <button class="th" type="button">픽률</button>
+              <span class="th">상대하기 어려운 <span class="ann" style="margin-left: 4px">3</span></span>
+              <span class="th" aria-hidden="true"></span>
+            </div>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="14">
+              <a href="BrawlerDesktop.dc.html" style="display: grid; grid-template-columns: 64px minmax(160px, 1.4fr) 56px 88px 96px minmax(130px, 1fr) 28px; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #E7E9ED; text-decoration: none; min-height: 60px">
+                <strong class="num" style="font-size: 15px">{{r.rank}}</strong>
+                <span style="display: flex; align-items: center; gap: 10px; min-width: 0">
+                  <span class="av">{{r.initial}}</span>
+                  <span style="display: flex; flex-direction: column; min-width: 0">
+                    <strong style="font-size: 15px">{{r.name}}</strong>
+                    <span class="lbl">{{r.role}}</span>
+                  </span>
+                </span>
+                <span class="tier {{r.tierClass}}">{{r.tier}}</span>
+                <span style="display: flex; flex-direction: column; gap: 4px">
+                  <strong class="num" style="font-size: 17px">{{r.win}}</strong>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 2px">
+                  <span class="num" style="font-size: 14px; font-weight: 600">{{r.pick}}</span>
+                  <span class="lbl num">{{r.games}}전투</span>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                  <sc-if value="{{r.hasCounters}}" hint-placeholder-val="{{true}}">
+                    <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                      <span style="display: flex; gap: 4px">
+                        <sc-for list="{{r.counters}}" as="c" hint-placeholder-count="3">
+                          <span style="display: flex">
+                            <span class="av sm" aria-hidden="true" title="{{c.label}}">{{c.initial}}</span>
+                            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{c.label}}</span>
+                          </span>
+                        </sc-for>
+                      </span>
+                    </span>
+                  </sc-if>
+                  <sc-if value="{{r.noCounters}}" hint-placeholder-val="{{false}}">
+                    <span class="lbl">데이터가 부족합니다</span>
+                  </sc-if>
+                </span>
+                <span aria-hidden="true" style="color: #656C79; font-size: 18px">›</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer style="border-top: 1px solid #D6DAE0; background: #F4F5F7">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between">
+      <nav aria-label="하단 메뉴" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <a href="AboutDesktop.dc.html" style="font-size: 13px">소개</a>
+        <a href="TermsDesktop.dc.html" style="font-size: 13px">이용약관</a>
+        <a href="#" style="font-size: 13px">개인정보처리방침</a>
+        <a href="#" style="font-size: 13px">의견 보내기</a>
+      </nav>
+      <p class="lbl" style="margin: 0; max-width: 560px">Supercell 팬 콘텐츠 정책 고지 문구 자리</p>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 상대하기 어려운: [상대 이름, 만났을 때 이 행 브롤러의 승률]. 낮은 순서. 화면에는 얼굴만, 이름은 title·스크린 리더로.
+    const c = (pair) => ({ name: pair[0], initial: pair[0].slice(0, 1), win: pair[1], label: pair[0] });
+    // move 는 화면에 쓰지 않는다(2026-11-27 순위 변동을 뺐다). 상대는 전투 30회 이상인 상대만 오므로 3명이 안 되거나 빌 수 있다.
+    // 전투 200회 미만 브롤러는 백엔드가 빼고 보낸다(사람 결정 2026-11-23). 그래서 모든 행에 티어가 있다.
+    const row = (rank, move, name, role, tier, win, delta, pick, games, counters) => ({
+      rank: rank, move: move, name: name, initial: name.slice(0, 1), role: role,
+      tier: tier || '–', tierClass: tier ? 't-' + tier : 't-none', win: win,
+      pick: pick, games: games, counters: counters.map(c),
+      hasCounters: counters.length > 0, noCounters: counters.length === 0
+    });
+    return {
+      rows: [
+        row(1, '▲ 2', '콜트', '대미지 딜러', 'S', '55.8%', '+5.8%p', '9.4%', '120,640', [['불', '44.1%'], ['대릴', '45.0%'], ['엘 프리모', '46.2%']]),
+        row(2, '–', '팸', '서포터', 'S', '55.4%', '+5.4%p', '7.9%', '101,452', [['콜트', '45.3%'], ['브록', '46.0%'], ['파이퍼', '46.8%']]),
+        row(3, '▲ 1', '프랭크', '탱커', 'S', '55.1%', '+5.1%p', '6.2%', '79,624', [['셸리', '44.6%'], ['불', '45.8%'], ['스파이크', '46.5%']]),
+        row(4, '▼ 2', '게일', '컨트롤러', 'S', '54.9%', '+4.9%p', '5.8%', '74,489', [['모티스', '45.1%'], ['에드거', '45.9%'], ['크로우', '46.7%']]),
+        row(5, '▲ 4', '파이퍼', '저격수', 'A', '54.6%', '+4.6%p', '8.1%', '104,028', [['모티스', '43.8%'], ['레온', '44.9%'], ['에드거', '45.6%']]),
+        row(6, '–', '바이런', '서포터', 'A', '54.2%', '+4.2%p', '5.1%', '65,499', [['크로우', '45.4%'], ['파이퍼', '46.1%'], ['맨디', '46.9%']]),
+        row(7, '▼ 1', '에메즈', '컨트롤러', 'A', '54.0%', '+4.0%p', '4.6%', '59,078', [['모티스', '44.7%'], ['불', '45.5%'], ['대릴', '46.3%']]),
+        row(8, '▲ 3', '스튜', '어쌔신', 'A', '53.8%', '+3.8%p', '4.2%', '53,940', [['셸리', '45.2%'], ['불', '46.0%'], ['게일', '46.6%']]),
+        row(9, '–', '브록', '대미지 딜러', 'A', '53.1%', '+3.1%p', '6.6%', '84,756', [['에드거', '44.3%'], ['모티스', '45.1%'], ['레온', '45.9%']]),
+        row(10, '▼ 3', '맨디', '저격수', 'B', '52.4%', '+2.4%p', '3.9%', '50,087', [['모티스', '43.5%'], ['크로우', '44.8%'], ['스튜', '45.7%']]),
+        row(11, '▲ 1', '셸리', '대미지 딜러', 'B', '51.9%', '+1.9%p', '7.2%', '92,466', [['콜트', '44.0%'], ['파이퍼', '44.9%'], ['브록', '45.8%']]),
+        row(12, '–', '틱', '투척수', 'B', '51.2%', '+1.2%p', '3.3%', '42,375', [['모티스', '42.9%'], ['에드거', '44.2%'], ['레온', '45.0%']]),
+        row(13, '▼ 2', '모티스', '어쌔신', 'C', '49.6%', '−0.4%p', '6.9%', '88,617', [['셸리', '41.8%'], ['불', '43.0%'], ['프랭크', '44.1%']]),
+        row(14, '–', '비비', '탱커', 'D', '47.8%', '−2.2%p', '2.4%', '30,814', [['콜트', '41.5%'], ['파이퍼', '42.7%'], ['틱', '43.6%']])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

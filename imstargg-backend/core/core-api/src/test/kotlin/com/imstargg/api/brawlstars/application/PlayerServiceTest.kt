@@ -1,8 +1,10 @@
 package com.imstargg.api.brawlstars.application
 
 import com.imstargg.CoreApiContextTest
+import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.brawlstars.domain.player.PlayerSearch
 import com.imstargg.api.support.OffsetLimit
+import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
@@ -81,6 +83,42 @@ class PlayerServiceTest(
                 .extracting<String> { it.tag.value }
                 .containsExactlyInAnyOrder("#A", "#B")
             assertThat(result.hasNext).isFalse()
+        }
+    }
+
+    @Nested
+    inner class IsDeleted {
+        @Test
+        fun `DELETED 플레이어면 true 를 반환한다`() {
+            // given
+            playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#PDEL").withStatus(PlayerStatus.DELETED).build())
+
+            // when
+            val result = sut.isDeleted(BrawlStarsTag("#PDEL"))
+
+            // then
+            assertThat(result).isTrue()
+        }
+
+        @Test
+        fun `ACTIVE 플레이어면 false 를 반환한다`() {
+            // given
+            playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#PACT").build())
+
+            // when
+            val result = sut.isDeleted(BrawlStarsTag("#PACT"))
+
+            // then
+            assertThat(result).isFalse()
+        }
+
+        @Test
+        fun `없는 플레이어면 false 를 반환한다`() {
+            // when
+            val result = sut.isDeleted(BrawlStarsTag("#PNONE"))
+
+            // then
+            assertThat(result).isFalse()
         }
     }
 }

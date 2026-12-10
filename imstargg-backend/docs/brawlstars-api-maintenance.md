@@ -22,15 +22,15 @@
 
 | 위치 | 사전 확인 | 503 시 자동 등록 |
 |------|----------|----------------|
-| `PlayerRenewalService.renew()` | O | O |
-| `ClubRenewalService.renew()` | O | O |
+| `PlayerRenewalService.renew()` (`PlayerSyncService`) | O | O |
+| `ClubRenewalService.renew()` (`ClubSyncService`) | O | O |
 | `CollectionBattleAccumulationService.accumulate()` | O | O |
 | `PlayerRefreshService.refresh()` | O | O |
 
 - **사전 확인**: `BrawlStarsApiMaintenanceChecker.isUnderMaintenance()` 로 DB 조회. 점검 중이면 API 호출 없이 종료
-- **503 자동 등록**: DB에 점검 상태가 아직 없을 때 API 호출 중 503 발생 시, `BrawlStarsApiMaintenanceAutoRegistrar.register()` 로 점검 상태 저장 (기본 1시간)
+- **503 자동 등록**: 네 곳 모두 공식 API 예외를 `BrawlStarsApiFailureClassifier` (`worker.brawlstars.implement`)로 가른다(404·503·오류 응답·통신 오류). 503 이면 이 분류가 `BrawlStarsApiMaintenanceAutoRegistrar.register()` 로 점검 상태를 저장하고(기본 1시간, 이미 활성 점검이 있으면 건너뜀), 뒤따르는 동작은 호출부가 고른다
 - 갱신 서비스는 점검 시 FAILED 처리 후 return (throw 시 SQS 재시도 발생하므로)
-- 통계 축적은 한 틱의 요청을 함께(동시에) 보내므로 503 을 받으면 틱당 한 번 점검을 등록하고 다음 틱부터 호출을 막는다. 처리 중단(break)은 플레이어 새로고침에만 해당한다
+- 통계 축적은 한 틱의 요청을 함께(동시에) 보내므로 503 이 여러 건 섞일 수 있다. 결과는 한 스레드에서 차례로 가르므로 첫 503 이 점검을 등록하고 나머지는 활성 점검을 보고 건너뛴다(점검 감지 경고는 틱당 한 번). 다음 틱부터 사전 확인이 호출을 막는다. 처리 중단(break)은 플레이어 새로고침에만 해당한다
 
 ### core-batch — DB 확인 없음, API 직접 호출
 

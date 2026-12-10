@@ -1,10 +1,10 @@
 package com.imstargg.infrastructure.db.core.brawlstars.collection.repository
 
 import com.imstargg.DbCoreContextTest
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityBannedBrawler
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityModeStat
-import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerEntityStats
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerBannedBrawlerEmbeddable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerModeStatEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -21,15 +21,15 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
     private val day = LocalDate.of(2026, 11, 18)
     private val nextDay = LocalDate.of(2026, 11, 19)
     private val stats =
-        CollectionBattleTeamPlayerEntityStats(
+        CollectionBattleTeamPlayerStatsEmbeddable(
             kills = 3,
             deaths = 4,
             damageDealt = 5,
             healing = 6,
             damageTaken = 8,
-            modeStat = CollectionBattleTeamPlayerEntityModeStat(type = "alphaStat", value = 9),
+            modeStat = CollectionBattleTeamPlayerModeStatEmbeddable(type = "alphaStat", value = 9),
         )
-    private val bannedBrawler = CollectionBattleTeamPlayerEntityBannedBrawler(brawlStarsId = 16000002L, name = "alphaBanned")
+    private val bannedBrawler = CollectionBattleTeamPlayerBannedBrawlerEmbeddable(brawlStarsId = 16000002L, name = "alphaBanned")
 
     @Test
     fun `넣은 행을 전투 날짜, 헤더 id, 팀 순번, 팀 안 순번 순으로 읽는다`() {
