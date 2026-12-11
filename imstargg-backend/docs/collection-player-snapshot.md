@@ -11,7 +11,7 @@
 | 키 | 뜻 | 평소 |
 |---|---|---|
 | `fetched` | 프로필을 받아 쓴 수 | 5분에 약 750(파드당 초당 2.5회) |
-| `notFound` | 공식 API 가 없는 태그(404)로 답한 수. 프로필 값 없이 결과와 받은 시각만 적는다. 이 쓰기도 `inserted` / `updated` / `rewrittenWithin7Days` 에 든다 | 적다 |
+| `notFound` | 공식 API 가 없는 태그(404)로 답해 그것을 쓴 수. 처음 받는 태그면 프로필 값 없이 결과와 받은 시각만 넣고, 이미 줄이 있던 태그는 앞서 받은 프로필과 브롤러 묶음을 남긴 채 결과와 받은 시각만 바꾼다. 이 쓰기도 `inserted` / `updated` / `rewrittenWithin7Days` 에 든다 | 적다 |
 | `underMaintenance` | 점검(503)으로 받지 못한 수. 받으면 그 틱의 아직 보내지 않은 후보는 보내지도 세지도 않는다 | 0 |
 | `failed` | 그 밖의 실패(통신, 키 거부, 응답을 해석하지 못함). 뒤에 다시 뽑히면 다시 받는다 | 0 에 가깝다 |
 | `writeFailed` | 받기는 됐으나(404 포함) 쓰기에서 실패한 수. `failed` 와 따로 센다. 실패의 합은 `failed + writeFailed` 다 | 0 |
@@ -23,7 +23,8 @@
 | `maintenanceTicks` | API 점검 중이라 멈춘 틱 수 | 0 |
 
 - `skippedTicks` 가 이어지면 받기가 느려진 것이다(제한기 대기, read-timeout). 전투 수집의 저장 수가 줄었는지 함께 본다.
-- `rewrittenWithin7Days` 가 늘면 한 바퀴가 7일보다 짧아진 것이다(3절).
+  - 스케줄 스레드가 막혀도 오른다. 틱은 전투 수집과 한 스레드를 쓰고 `fixedRate` 라, 스레드가 2초 넘게 막혔다 풀리면 밀린 틱이 연달아 불려 첫 틱 말고는 넘겨진 것으로 세어진다. 받는 양은 줄지 않으므로 `fetched` 가 평소대로면 받기가 느려진 것이 아니다.
+- `rewrittenWithin7Days` 가 늘면 한 바퀴가 7일보다 짧아진 것으로 본다(3절). 무작위로 고르므로 한 바퀴가 길어도 몇은 나온다.
 - 모든 로그는 `[플레이어 스냅샷 수집]` 으로 시작한다.
   - warn: 계정마다의 받기 실패(`받기 실패 tag=…`)와 쓰기 실패(`쓰기 실패 tag=…`), 스케줄러가 틱을 넘기지 못한 것, 요약을 남기지 못한 것. API 장애는 여기에 보이므로 error 만 걸러 보면 놓친다.
   - error: 서비스가 잡은 뜻밖의 예외뿐이다 — 틱 처리 실패(점검 확인이나 후보 읽기가 던짐)와 `새로 받기 실패 tag=…`(새로 받기가 결과 대신 예외를 던짐).
@@ -42,7 +43,9 @@ select (select count(*) from collection_player_snapshot)::numeric
 select min(received_at), max(received_at) from collection_player_snapshot;
 ```
 
-한 바퀴의 길이(일) = 풀의 줄 수 ÷ (파드당 초당 수 × 파드 수) ÷ 86400. 풀 약 1,099만, 파드당 초당 2.5회, 파드 2개면 약 25일이다. 풀이 자라면 길어진다.
+한 바퀴의 길이(일) = 풀의 줄 수 ÷ (파드당 초당 수 × 파드 수) ÷ 86400. 풀 약 1,190만(2026-12-11), 파드당 초당 2.5회, 파드 2개면 약 27.5일이다. 풀이 자라면 길어진다(2026-11-29 부터 12-11 까지 하루 약 17만~18만씩 늘었다).
+
+후보는 풀의 가장 큰 ID 까지에서 뽑고 풀에 없는 ID 는 버린다. 2026-12-11 에 줄 수 ÷ 가장 큰 ID 가 0.866 이라 후보 50개 중 평균 약 43개가 남는다. 요약 로그의 `candidates ÷ (5분의 틱 수 × 50)` 이 같은 값이다.
 
 무작위로 고르므로 한 바퀴만큼 받았을 때 풀의 약 94%, 약 30일에 99% 가 찬다(모의 실험, 운영 값이 아니다).
 
@@ -60,12 +63,28 @@ select min(received_at), max(received_at) from collection_player_snapshot;
 
 - 필드를 더하는 배포는 워커와 배치의 순서를 가리지 않는다. 옛 줄에는 그 필드가 없고 다음 바퀴에 채워진다.
 - 필드의 뜻을 바꾸거나 지우는 배포는 읽는 쪽(core-batch)을 워커보다 먼저 올린다.
-- 묶음의 크기:
+- 크기: 설계의 어림 줄당 4.2~5.9KB 는 본체 · 줄 밖 저장(TOAST) · 인덱스를 모두 합친 크기를 줄 수로 나눈 값이다. 그 값과 견주는 것은 아래 첫 문장이다. 크게 벗어나면 저장 예산(300GB)을 다시 본다. 묶음 한 열의 크기는 둘째 문장으로 따로 본다(표본 1% 만 읽는다).
 
 ```sql
-select avg(pg_column_size(brawlers)) as avg_bytes
-from collection_player_snapshot
+-- 줄당 크기(본체 + 줄 밖 + 인덱스). 줄 수는 통계의 어림이다
+select pg_size_pretty(pg_total_relation_size('collection_player_snapshot')) as total_size,
+       pg_total_relation_size('collection_player_snapshot')
+           / nullif((select reltuples::bigint from pg_class where relname = 'collection_player_snapshot'), 0) as bytes_per_row;
+
+-- 브롤러 묶음 한 열의 크기(표본)
+select avg(pg_column_size(brawlers)) as avg_brawlers_bytes
+from collection_player_snapshot tablesample system (1)
 where brawlers is not null;
 ```
 
-설계의 어림은 줄당 4.2~5.9KB(압축된 크기)다. 크게 벗어나면 저장 예산(300GB)을 다시 본다.
+## 5. 배포와 되돌리기
+
+운영은 스키마를 자동으로 만들지 않는다(`ddl-auto: none`, Flyway 없음).
+
+1. 운영 DB 에 `V261211__create_collection_player_snapshot.sql` 을 적용한다.
+2. 테이블과 받은 시각의 인덱스가 생겼는지 본다(`select indexname from pg_indexes where tablename = 'collection_player_snapshot'`).
+3. 그 뒤에 core-worker 를 배포한다.
+
+- 테이블보다 워커가 먼저 뜨면 틱마다 `틱 처리 실패`(error)가 2초마다 남는다. 전투 수집 · 갱신은 다른 실행기라 늦어지지 않고, 테이블을 만들면 다음 틱부터 저절로 돈다.
+- 끄기: 설정 `app.schedule.collection-player-snapshot-refresh.enabled` 를 `false` 로 둔다(배포 값의 환경 변수 `APP_SCHEDULE_COLLECTIONPLAYERSNAPSHOTREFRESH_ENABLED=false`). 또는 앞 판의 이미지로 되돌린다. 테이블은 그대로 두어도 앞 판에 해가 없다.
+- 테이블을 지우면 받아 둔 스냅샷이 모두 사라지고, 다시 채우는 데 한 바퀴(약 한 달)가 든다.

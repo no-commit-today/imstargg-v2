@@ -10,6 +10,12 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-03-player-percentile-design.md` (결정 56, 3.1~3.3, 3.9 의 "순회가 남기는 것", 3.10, 3.11, 4장, 6장, 8장, A.11). 설계 문서의 "순회"가 이 계획의 스냅샷 수집이다. 2026-12-10 에 차례로 도는 대신 무작위로 고르게 바뀌어 코드 이름에는 sweep 을 쓰지 않는다
 
+**구현 뒤 바뀐 것 (2026-12-11):** 아래 본문은 구현 앞의 계획이고, 구현 뒤 검토로 넷이 바뀌었다. 코드와 설계(3.2 · 3.3, A.11)가 기준이다.
+1. 동률(스냅샷이 없는 것끼리, 받은 시각이 같은 것끼리)은 ID 가 아니라 후보를 섞은 차례로 푼다. ID 로 풀면 배포 직후 몇 주의 표본이 ID 아래쪽으로 몰린다. 후보 읽기는 ID 로 놓은 뒤 섞어서 준다.
+2. 한 틱에서 점검(503)을 받으면 아직 시작하지 않은 후보는 부르지도 세지도 않는다. 이미 돌던 것은 끝까지 센다.
+3. 받은 시각은 응답(404 포함)이 온 뒤에 잰다. 호출 전에 재면 제한기 대기(최대 600초)가 받은 시각과 커밋 사이에 끼어 옮기는 쪽이 줄을 놓칠 수 있다.
+4. 503 에서 점검 등록(DB 쓰기)이 던져도 점검으로 돌려준다. 뽑은 ID 가 모두 풀에 없으면 스냅샷을 조회하지 않는다.
+
 **짝이 되는 계획:** `docs/superpowers/plans/2026-12-10-player-percentile-distribution.md` (statistics 쪽). 그 계획은 이 계획의 Task 1·2 가 만든 스냅샷 엔티티와 브롤러 묶음의 타입을 읽는다. 이 계획이 먼저다.
 
 **실행할 브랜치:** 설계 문서와 이 계획은 `claude/ranking-system-design-144000` 에만 있다(push 전). 이 브랜치의 끝에서 `feature/player-snapshot-refresh` 을 따서 실행한다. `develop` 에서 새로 따면 설계 문서가 없다.
@@ -256,7 +262,7 @@ git commit -m "feat(db-core): 플레이어 스냅샷 테이블을 더한다"
   ```kotlin
   data class CollectionPlayerSnapshotCandidate(val collectionPlayerId: Long, val brawlStarsTag: String, val receivedAt: Instant?)   // receivedAt 이 null 이면 아직 받지 않았다
   object CollectionPlayerSnapshotCandidates {
-      // 스냅샷이 없는 것을 먼저, 그다음 받은 시각이 이른 것부터 count 개. 같으면 ID 가 작은 것부터
+      // 스냅샷이 없는 것을 먼저, 그다음 받은 시각이 이른 것부터 count 개. 같으면 ID 가 작은 것부터(구현 뒤 바뀜: 후보를 섞은 차례 — 머리의 "구현 뒤 바뀐 것" 1)
       fun pick(candidates: List<CollectionPlayerSnapshotCandidate>, count: Int): List<CollectionPlayerSnapshotCandidate>
   }
   @Component class CollectionPlayerSnapshotCandidateReader(…) {
@@ -278,7 +284,7 @@ git commit -m "feat(db-core): 플레이어 스냅샷 테이블을 더한다"
 class CollectionPlayerSnapshotCandidatesTest {
     @Test fun `스냅샷이 없는 후보를 먼저 고른다`()
     @Test fun `그다음은 받은 시각이 이른 것부터다`()
-    @Test fun `같으면 ID 가 작은 것부터다`()
+    @Test fun `같으면 ID 가 작은 것부터다`()          // 구현 뒤 바뀜: 같으면 후보의 차례를 따른다
     @Test fun `후보가 모자라면 있는 만큼만 준다`()
     @Test fun `후보가 없으면 빈 목록이다`()
 }
@@ -344,7 +350,7 @@ git commit -m "feat(core-worker): 스냅샷을 새로 받을 계정의 후보를
 결과 가르기:
 - 200 → `writeFound` → `Fetched`
 - `classify(ex)` 가 `NotFound` → `writeNotFound` → `NotFound`
-- `UnderMaintenance` → `UnderMaintenance` (분류기가 점검을 등록한다. 쓰지 않는다)
+- `UnderMaintenance` → `UnderMaintenance` (분류기가 점검을 등록한다. 쓰지 않는다. 구현 뒤 더함: 등록이 던져도 `UnderMaintenance`)
 - `ResponseError` · `CommunicationError` · `null`(해석 실패, `RequestNotPermitted` 포함) → `log.warn` 뒤 `Failed(writeFailed = false)`
 - 쓰기에서 난 예외 → `log.warn` 뒤 `Failed(writeFailed = true)`. 그 자리에서 다시 쓰지 않는다(뒤에 다시 뽑힐 때 받는다). 두 파드가 같은 계정의 첫 줄을 함께 넣다 진 쪽도 여기에 든다.
 
@@ -436,7 +442,7 @@ git commit -m "feat(core-worker): 수집 대상 플레이어의 스냅샷을 새
 1. 점검 중이면 `tally.recordMaintenanceTick()` 뒤 끝낸다.
 2. `candidateReader.read(playerCount * candidateMultiplier)` 로 후보를 얻고 `tally.recordCandidates(후보 수, 받은 시각이 없는 후보 수)` 한다.
 3. `CollectionPlayerSnapshotCandidates.pick(candidates, playerCount)` 로 받을 것을 고른다.
-4. 고른 것마다 가상 스레드에서 `refresher.refresh(candidate)` 를 부르고 모두 기다린다. **함께 도는 수는 `Semaphore(concurrency)` 로 2 까지다.** 워커의 DB 연결은 파드당 5개이고(대기 한도 1.1초) 갱신과 전투 수집(동시 3)이 같은 풀을 쓴다. 결과를 `tally.record` 한다.
+4. 고른 것마다 가상 스레드에서 `refresher.refresh(candidate)` 를 부르고 모두 기다린다. **함께 도는 수는 `Semaphore(concurrency)` 로 2 까지다.** 워커의 DB 연결은 파드당 5개이고(대기 한도 1.1초) 갱신과 전투 수집(동시 3)이 같은 풀을 쓴다. 결과를 `tally.record` 한다. (구현 뒤 더함: 하나라도 점검을 받으면 아직 시작하지 않은 것은 부르지 않는다)
 
 실패한 태그를 들고 있거나 다시 받지 않는다. 그 태그의 스냅샷은 그대로라 오래 받지 않은 것으로 남고, 뒤에 후보에 들면 받아진다(설계 3.2).
 
