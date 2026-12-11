@@ -1008,3 +1008,39 @@ create table if not exists feedback
 );
 create index if not exists ix_feedback__checked__submittedat
     on feedback (checked, submitted_at desc);
+
+-- player_percentile_value table
+-- 백분위에 쓰는 값. 수집 대상 플레이어마다 한 줄이고 키는 stats_player 의 ID 다. 지우지 않는다.
+create table if not exists player_percentile_value
+(
+    collection_player_id      bigint primary key,
+    received_at               timestamptz not null,
+    result                    varchar(25) not null,
+    trophies                  int,
+    highest_trophies          int,
+    exp_level                 int,
+    brawler_count             int,
+    victories_3vs3            int,
+    victories_solo            int,
+    victories_duo             int,
+    ranked_season_id          int,
+    ranked_rank               int,
+    ranked_elo                int,
+    highest_season_ranked_elo int,
+    brawler_trophies          jsonb,
+    created_at                timestamptz not null default now(),
+    updated_at                timestamptz not null default now()
+);
+create index if not exists ix_player_percentile_value__received_at
+    on player_percentile_value (received_at, collection_player_id);
+
+-- player_percentile_checkpoint table
+create table if not exists player_percentile_checkpoint
+(
+    player_percentile_checkpoint_id bigint primary key,
+    synced_received_at              timestamptz,
+    run_count                       bigint      not null,
+    version                         bigint      not null,
+    created_at                      timestamptz not null default now(),
+    updated_at                      timestamptz not null default now()
+);
