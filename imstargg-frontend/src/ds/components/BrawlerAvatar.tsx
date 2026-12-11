@@ -16,6 +16,8 @@ type Base = Omit<ComponentPropsWithoutRef<"span">, "children" | "role"> & {
   size?: 24 | 64;
   /** 이름이 옆에 보이는 자리(표 · 검색 줄): 그림은 alt="", 첫 글자 판에도 이름표를 달지 않는다. */
   decorative?: boolean;
+  /** 첫 화면의 큰 그림(플레이어 · 클럽 머리): 미루지 않고 먼저 받는다(`loading="eager"` · `fetchPriority="high"`). 기본은 lazy. */
+  priority?: boolean;
 };
 
 export type BrawlerAvatarProps = Base &
@@ -34,7 +36,7 @@ function initialOf(name: string) {
  * 그림이 없거나 깨지면 img 를 빼서 첫 글자(클럽은 고정 클럽 그림)를 드러내고 루트가 이름표를 단다.
  */
 export function BrawlerAvatar(props: BrawlerAvatarProps) {
-  const { name, imageUrl, size, decorative, type = "portrait", rarity, className, ...rest } = props;
+  const { name, imageUrl, size, decorative, priority, type = "portrait", rarity, className, ...rest } = props;
   const { src, imgProps } = useImageFallback(imageUrl, type === "club" ? CLUB_FALLBACK_SRC : null);
 
   const initial = (
@@ -47,7 +49,8 @@ export function BrawlerAvatar(props: BrawlerAvatarProps) {
     <img
       {...imgProps}
       className="isg-avatar__img"
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       src={src}
       alt={decorative ? "" : name}

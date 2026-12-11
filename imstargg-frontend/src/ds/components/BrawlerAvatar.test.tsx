@@ -26,6 +26,13 @@ describe("BrawlerAvatar — 초상", () => {
     expect(Array.from(root.children)).toEqual([initial, img]);
   });
 
+  it("priority 면 미루지 않고 먼저 받는다(첫 화면의 큰 그림)", () => {
+    render(<BrawlerAvatar type="player" size={64} name="플레이어" imageUrl={COLT} decorative priority />);
+    const img = document.querySelector(".isg-avatar__img");
+    expect(img).toHaveAttribute("loading", "eager");
+    expect(img).toHaveAttribute("fetchpriority", "high");
+  });
+
   it("크기 수식어 24 · 64", () => {
     const { container } = render(
       <>

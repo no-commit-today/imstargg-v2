@@ -31,11 +31,14 @@ const MENU: readonly { key: HeaderMenu; label: string; href: string }[] = [
   { key: "ranking", label: "랭킹", href: routes.rankings() },
 ];
 
-/** 흰 글자 워드마크(933×219). 헤더 띠 위에만 둔다. 높이는 DS CSS(24px)가 정한다. */
+/**
+ * 흰 글자 워드마크(933×219). 헤더 띠 위에만 둔다. 높이는 DS CSS(24px)가 정한다.
+ * 늘 첫 화면 맨 위라 미루지 않고 바로 받는다(lazy 면 /rankings 처럼 로고가 가장 큰 그림인 쪽의 LCP 가 늦었다, 2026-12-11 SEO 감사).
+ */
 function Logo() {
   return (
     <Link className="isg-header__logo" href={routes.home()}>
-      <Image src={siteConfig.logo} alt={siteConfig.name} width={933} height={219} unoptimized />
+      <Image src={siteConfig.logo} alt={siteConfig.name} width={933} height={219} unoptimized loading="eager" />
     </Link>
   );
 }

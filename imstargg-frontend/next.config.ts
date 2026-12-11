@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
   /**
+   * ISR 응답의 낡은 판 허용 시간(초). 기본 1년이면 `stale-while-revalidate=31535940` 이 붙어 CDN 이 하루 넘은 판을 내보낼 수 있다
+   * (2026-12-11 SEO 감사: /events 가 age 약 24시간으로 나갔다). 1시간으로 줄여 그보다 오래된 판은 원본에 다시 묻게 한다.
+   * 효과는 가설이다 — 몇 시간 방문 없이 둔 뒤 /events 응답의 age 로 확인한다.
+   */
+  expireTime: 3600,
+  /**
    * 옛 주소는 영구(308)로 넘긴다(설계 8절 · 13절. 2026-12-08 운영에서 임시 넘기기를 확인하고 바꿨다). 쿼리는 Next 가 그대로 넘긴다
    * (`/players/search?q=x` → `/search?q=x`). 정확히 그 주소만이라 `/players/[tag]` · `/clubs/[tag]` 는 그대로다.
    */

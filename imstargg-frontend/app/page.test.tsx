@@ -26,11 +26,12 @@ describe("홈", () => {
     expect(container.querySelector(".isg-header__search")).toBeNull();
   });
 
-  it("JSON-LD SearchAction 은 통합 검색 주소를 가리킨다(설계 8절)", () => {
+  it("JSON-LD: WebSite 의 SearchAction 은 통합 검색 주소를 가리키고(설계 8절), Organization 과 한 그래프다", () => {
     const { container } = renderWithRouter(<Page />);
     const script = container.querySelector('script[type="application/ld+json"]');
-    const jsonLd = JSON.parse(script?.textContent ?? "{}");
-    expect(jsonLd.potentialAction).toEqual({
+    const graph = JSON.parse(script?.textContent ?? "{}")["@graph"] as Record<string, unknown>[];
+    expect(graph.map((n) => n["@type"])).toEqual(["WebSite", "Organization"]);
+    expect(graph[0].potentialAction).toEqual({
       "@type": "SearchAction",
       target: { "@type": "EntryPoint", urlTemplate: "https://imstargg.test/search?q={search_term_string}" },
       "query-input": "required name=search_term_string",

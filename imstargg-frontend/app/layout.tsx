@@ -17,6 +17,11 @@ export const metadata: Metadata = {
     description: "브롤스타즈 플레이어/클럽/브롤러/이벤트 통계와 랭킹.",
     path: "/",
   }),
+  verification: {
+    other: {
+      "naver-site-verification": "4613f6bfa893f470dbe20973860fb727e73d2891",
+    },
+  },
 };
 
 /**

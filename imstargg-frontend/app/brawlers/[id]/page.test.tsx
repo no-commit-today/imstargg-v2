@@ -63,11 +63,20 @@ describe("/brawlers/[id]", () => {
     await expect(Page(params("abc"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
   });
 
-  it("메타데이터: 이름 제목, 없는 브롤러는 noindex", async () => {
+  it("메타데이터: 이름 + 검색어 제목, 머리 지표를 넣은 설명, 없는 브롤러는 noindex", async () => {
     const found = await generateMetadata(params("16000001"));
-    expect(found.title).toBe("콜트 | ImStarGG");
+    expect(found.title).toBe("콜트 티어 · 승률 · 상성 · 조합 | ImStarGG");
+    expect(found.description).toContain("티어 A · 승률 51.2% · 픽률 24.0%");
     expect(found.alternates?.canonical).toMatch(/\/brawlers\/16000001$/);
     const missing = await generateMetadata(params("99999999"));
     expect(missing.robots).toEqual({ index: false, follow: false });
+  });
+
+  it("이동 경로 JSON-LD: 홈 › 브롤러 › 이름(마지막은 canonical 주소)", async () => {
+    const { container } = renderWithRouter(await Page(params("16000001")), { pathname: "/brawlers/16000001" });
+    const script = container.querySelector('script[type="application/ld+json"]');
+    const items = JSON.parse(script?.textContent ?? "{}").itemListElement as { name: string; item: string }[];
+    expect(items.map((i) => i.name)).toEqual(["홈", "브롤러", "콜트"]);
+    expect(items.at(-1)?.item).toBe("https://imstargg.test/brawlers/16000001");
   });
 });

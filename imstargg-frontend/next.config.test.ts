@@ -13,6 +13,10 @@ describe("next.config", () => {
     );
   });
 
+  it("ISR 낡은 판 허용 시간은 1시간(기본 1년이면 CDN 이 하루 넘은 판을 내보낸다)", () => {
+    expect(nextConfig.expireTime).toBe(3600);
+  });
+
   it("정확히 그 넷만 넘긴다(/players/[tag] · /clubs/[tag] 는 그대로)", async () => {
     const list = (await nextConfig.redirects?.()) ?? [];
     expect(list.map((r) => r.source).sort()).toEqual(["/clubs", "/clubs/search", "/players", "/players/search"]);
