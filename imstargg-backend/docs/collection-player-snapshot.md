@@ -14,7 +14,7 @@
 | `notFound` | 공식 API 가 없는 태그(404)로 답한 수. 결과만 적는다 | 적다 |
 | `underMaintenance` | 점검(503)으로 받지 못한 수 | 0 |
 | `failed` | 그 밖의 실패(통신, 키 거부, 응답을 해석하지 못함). 뒤에 다시 뽑히면 다시 받는다 | 0 에 가깝다 |
-| `writeFailed` | 받았으나 쓰기에 실패한 수(`failed` 에도 든다) | 0 |
+| `writeFailed` | 받기는 됐으나 쓰기에서 실패한 수(`failed` 와 따로 센다. 실패의 합은 둘을 더한 값이다) | 0 |
 | `inserted` / `updated` | 스냅샷 줄을 새로 넣은 수 / 고쳐 쓴 수 | 처음엔 `inserted` 가 크고 시간이 지나며 `updated` 로 넘어간다 |
 | `rewrittenWithin7Days` | 고쳐 쓸 때 그 줄의 앞선 받은 시각이 7일 안이던 수 | 0 에 가깝다 |
 | `candidates` / `unfetchedCandidates` | 뽑은 후보 수 / 그 가운데 스냅샷이 없던 수 | |
