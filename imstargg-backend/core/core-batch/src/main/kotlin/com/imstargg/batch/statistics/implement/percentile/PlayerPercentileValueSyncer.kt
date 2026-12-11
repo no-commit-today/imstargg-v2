@@ -75,6 +75,21 @@ class PlayerPercentileValueSyncer(
         )
     }
 
+    /**
+     * 되돌려 옮기는 시작 [syncFrom] 이 지점(지점이 없으면 [Instant.EPOCH])보다 늦으면 [IllegalArgumentException] 을 던진다.
+     * 늦은 시작으로 옮기면 지점과 [syncFrom] 사이의 줄을 건너뛴 채 지점이 나아간다. 체크포인트를 읽기만 하고 줄을 넣지 않는다.
+     */
+    fun validateSyncFrom(syncFrom: Instant) {
+        val syncedReceivedAt =
+            transactionRunner.run { _, _ ->
+                checkpointRepository.findByIdOrNull(PlayerPercentileCheckpointEntity.SINGLETON_ID)?.syncedReceivedAt
+            } ?: Instant.EPOCH
+        require(!syncFrom.isAfter(syncedReceivedAt)) {
+            "되돌려 옮기는 시작(syncFrom)이 지점보다 늦다. 그 사이의 줄을 건너뛰게 된다. " +
+                "syncFrom=$syncFrom, syncedReceivedAt=$syncedReceivedAt"
+        }
+    }
+
     /** 체크포인트를 읽는다. 없으면 지점이 없는 줄을 넣는다. */
     private fun readCheckpoint(): PlayerPercentileCheckpointEntity =
         transactionRunner.run { _, _ ->
