@@ -28,6 +28,7 @@ import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.hibernate.Session
+import org.hibernate.engine.spi.EntityKey
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -53,12 +54,16 @@ class PlayerPercentileValueSyncerTest(
 ) : CoreBatchContextTest() {
     private val baseAt = Instant.parse("2026-12-11T00:00:00Z")
 
-    // 옮기기의 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다
+    // 옮기기의 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다.
+    // 깨진 묶음 테스트의 error 줄과 스택이 테스트 출력에 찍히지 않게 그동안 위 로거로 넘기지 않는다
     private val syncerLogger = LoggerFactory.getLogger(PlayerPercentileValueSyncer::class.java) as Logger
     private val logAppender = ListAppender<ILoggingEvent>()
+    private var previousAdditive = true
 
     @BeforeEach
     fun setUp() {
+        previousAdditive = syncerLogger.isAdditive
+        syncerLogger.isAdditive = false
         logAppender.start()
         syncerLogger.addAppender(logAppender)
     }
@@ -66,6 +71,7 @@ class PlayerPercentileValueSyncerTest(
     @AfterEach
     fun tearDown() {
         syncerLogger.detachAppender(logAppender)
+        syncerLogger.isAdditive = previousAdditive
         cleanUp.all()
     }
 
@@ -362,6 +368,38 @@ class PlayerPercentileValueSyncerTest(
     }
 
     @Test
+    fun `쪽을 쓰는 동안 스냅샷 엔티티를 들고 있지 않는다`() {
+        // given
+        (1L..5L).forEach { saveSnapshot(collectionPlayerId = it, receivedAt = baseAt.plusSeconds(it)) }
+        saveValue(collectionPlayerId = 1L, receivedAt = at(-60), trophies = 1)
+        // 값 저장소를 부를 때마다 그 쪽의 트랜잭션에 든 스냅샷 엔티티 수를 적은 뒤 진짜 저장소에 넘긴다
+        val managedSnapshotCounts = mutableListOf<Int>()
+        val watchingValueRepository = mockk<PlayerPercentileValueJpaRepository>()
+        every { watchingValueRepository.findAllById(any()) } answers {
+            managedSnapshotCounts += managedSnapshotCount()
+            valueRepository.findAllById(firstArg())
+        }
+        every { watchingValueRepository.saveAll(any<Iterable<PlayerPercentileValueEntity>>()) } answers {
+            managedSnapshotCounts += managedSnapshotCount()
+            valueRepository.saveAll(firstArg<Iterable<PlayerPercentileValueEntity>>())
+        }
+        val pagedSut =
+            syncer(
+                valueRepository = watchingValueRepository,
+                properties = PlayerPercentileProperties(syncPageSize = 2),
+            )
+
+        // when
+        val result = pagedSut.sync(syncFrom = null, overwrite = false)
+
+        // then
+        assertThat(result.updatedCount).isEqualTo(1)
+        assertThat(result.insertedCount).isEqualTo(4)
+        // 쪽 셋 × (findAllById, saveAll)
+        assertThat(managedSnapshotCounts).hasSize(6).containsOnly(0)
+    }
+
+    @Test
     fun `스냅샷 테이블과 풀 테이블은 바뀌지 않는다`() {
         // given
         collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#P1").build())
@@ -538,8 +576,17 @@ class PlayerPercentileValueSyncerTest(
             listOf(it.id, it.brawlStarsTag, it.status, it.createdAt, it.updatedAt)
         }
 
+    /** 지금 트랜잭션의 영속성 컨텍스트에 든 스냅샷 엔티티 수. */
+    private fun managedSnapshotCount(): Int =
+        entityManager
+            .unwrap(Session::class.java)
+            .statistics.entityKeys
+            .filterIsInstance<EntityKey>()
+            .count { it.entityName == CollectionPlayerSnapshotEntity::class.java.name }
+
     private fun syncer(
         snapshotRepository: CollectionPlayerSnapshotJpaRepository = this.snapshotRepository,
+        valueRepository: PlayerPercentileValueJpaRepository = this.valueRepository,
         properties: PlayerPercentileProperties = PlayerPercentileProperties(),
     ) = PlayerPercentileValueSyncer(
         snapshotRepository = snapshotRepository,

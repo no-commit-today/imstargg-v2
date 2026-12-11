@@ -1,8 +1,6 @@
 package com.imstargg.batch.statistics.implement.percentile
 
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
-import com.imstargg.core.enums.CollectionPlayerSnapshotResult
-import com.imstargg.core.enums.PlayerEmptyAccountPolicy
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerSnapshotJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileCheckpointEntity
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileValueEntity
@@ -48,7 +46,7 @@ class PlayerPercentileValueSyncer(
         val checkpoint = readCheckpoint()
         val previousSyncedReceivedAt = checkpoint.syncedReceivedAt
         val tally =
-            Tally(
+            PlayerPercentileSyncTally(
                 startReceivedAt = syncFrom ?: previousSyncedReceivedAt?.minus(properties.syncMargin) ?: Instant.EPOCH,
             )
         do {
@@ -87,10 +85,12 @@ class PlayerPercentileValueSyncer(
     /** [tally] 의 시작 키 뒤의 한 쪽을 한 트랜잭션에서 옮기고 읽은 줄 수를 돌려준다. */
     private fun syncPage(
         overwrite: Boolean,
-        tally: Tally,
+        tally: PlayerPercentileSyncTally,
     ): Long =
         transactionRunner.run { entityManager, _ ->
             val rows = readPage(startReceivedAt = tally.startReceivedAt, startCollectionPlayerId = tally.startCollectionPlayerId)
+            // 줄로 바꾼 스냅샷 엔티티를 바로 내린다. 쓰는 동안과 flush 에 브롤러 묶음의 사본이 더티 체크에 들지 않게 한다
+            entityManager.clear()
             if (rows.isNotEmpty()) {
                 writePage(rows = rows, overwrite = overwrite, tally = tally)
                 entityManager.flush()
@@ -122,7 +122,7 @@ class PlayerPercentileValueSyncer(
     private fun writePage(
         rows: List<PlayerPercentileValueRow>,
         overwrite: Boolean,
-        tally: Tally,
+        tally: PlayerPercentileSyncTally,
     ) {
         val currentById = valueRepository.findAllById(rows.map { it.collectionPlayerId }).associateBy { it.collectionPlayerId }
         val newValues = mutableListOf<PlayerPercentileValueEntity>()
@@ -143,65 +143,5 @@ class PlayerPercentileValueSyncer(
             }
         }
         valueRepository.saveAll(newValues)
-    }
-
-    /** 한 번의 옮기기 동안 세어 둔 수와 다음 쪽의 시작 키. */
-    private class Tally(
-        var startReceivedAt: Instant,
-    ) {
-        var startCollectionPlayerId = 0L
-        var lastReceivedAt: Instant? = null
-        var readCount = 0L
-        var insertedCount = 0L
-        var updatedCount = 0L
-        var skippedCount = 0L
-        var foundCount = 0L
-        var notFoundCount = 0L
-        var emptyAccountCount = 0L
-        var brawlerCountSum = 0L
-
-        /** 줄은 (받은 시각, ID) 차례로 오므로 마지막에 읽은 줄이 다음 쪽의 시작 키이고 가장 늦은 받은 시각이다. */
-        fun read(row: PlayerPercentileValueRow) {
-            readCount++
-            startReceivedAt = row.receivedAt
-            startCollectionPlayerId = row.collectionPlayerId
-            lastReceivedAt = row.receivedAt
-        }
-
-        fun inserted(row: PlayerPercentileValueRow) {
-            insertedCount++
-            written(row)
-        }
-
-        fun updated(row: PlayerPercentileValueRow) {
-            updatedCount++
-            written(row)
-        }
-
-        fun skipped() {
-            skippedCount++
-        }
-
-        /** 구성은 쓴 줄에서만 센다. 빈 계정은 있는 계정의 줄에서만 가린다. 값이 없는 열은 다시 세기처럼 0 으로 본다. */
-        private fun written(row: PlayerPercentileValueRow) {
-            when (row.result) {
-                CollectionPlayerSnapshotResult.NOT_FOUND -> notFoundCount++
-                CollectionPlayerSnapshotResult.FOUND -> {
-                    foundCount++
-                    brawlerCountSum += row.brawlerCount ?: 0
-                    val isEmptyAccount =
-                        PlayerEmptyAccountPolicy.isEmpty(
-                            trophies = row.trophies ?: 0,
-                            highestTrophies = row.highestTrophies ?: 0,
-                            expLevel = row.expLevel ?: 0,
-                            brawlerCount = row.brawlerCount ?: 0,
-                            victories3vs3 = row.victories3vs3 ?: 0,
-                            victoriesSolo = row.victoriesSolo ?: 0,
-                            victoriesDuo = row.victoriesDuo ?: 0,
-                        )
-                    if (isEmptyAccount) emptyAccountCount++
-                }
-            }
-        }
     }
 }
