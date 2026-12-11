@@ -13,16 +13,16 @@ import java.time.format.DateTimeParseException
  */
 open class PlayerPercentileJobParameter {
     @set:Value("#{jobParameters['$SYNC_FROM_KEY']}")
-    open var syncFrom: String? = null
+    open var syncFromValue: String? = null
 
     @set:Value("#{jobParameters['$OVERWRITE_KEY']}")
-    open var overwrite: String? = null
+    open var overwriteValue: String? = null
 
     /** 되돌려 옮기는 시작. 없으면 null 이다(지점에서 옮긴다). */
-    open fun syncFromInstant(): Instant? = syncFrom?.let { parseSyncFrom(it) }
+    open fun syncFrom(): Instant? = syncFromValue?.let { parseSyncFrom(it) }
 
     /** 받은 시각이 같은 값 줄도 고쳐 쓰는가. 없으면 false 다. */
-    open fun isOverwrite(): Boolean = overwrite?.let { parseOverwrite(it) } ?: false
+    open fun isOverwrite(): Boolean = overwriteValue?.let { parseOverwrite(it) } ?: false
 
     companion object {
         const val SYNC_FROM_KEY = "syncFrom"

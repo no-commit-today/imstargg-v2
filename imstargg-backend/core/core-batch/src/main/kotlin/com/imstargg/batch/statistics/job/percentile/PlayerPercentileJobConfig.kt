@@ -97,7 +97,7 @@ class PlayerPercentileJobConfig(
         StepBuilder(STEP_NAME, jobRepository)
             .tasklet({ _, _ ->
                 requireNoOptionArgs(environment)
-                task.execute(syncFrom = jobParameter.syncFromInstant(), overwrite = jobParameter.isOverwrite())
+                task.execute(syncFrom = jobParameter.syncFrom(), overwrite = jobParameter.isOverwrite())
                 RepeatStatus.FINISHED
             })
             .build()

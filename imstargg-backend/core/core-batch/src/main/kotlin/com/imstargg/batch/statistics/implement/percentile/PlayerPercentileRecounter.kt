@@ -28,7 +28,7 @@ class PlayerPercentileRecounter(
         val startedAt = System.nanoTime()
         val counter = PlayerPercentileCounter(referenceAt)
         // 트로피 창 설정과 상관없이 가장 긴 창을 읽는다. 창별 견줌에 쓴다. 창 밖의 줄은 카운터가 거른다
-        reader.read(from = referenceAt.minus(LONGEST_WINDOW)) { counter.add(it) }
+        reader.read(from = referenceAt.minus(MAX_WINDOW)) { counter.add(it) }
         val counts = counter.counts()
         val draft =
             PlayerPercentileGenerationPlanner.plan(
@@ -62,6 +62,6 @@ class PlayerPercentileRecounter(
             .sumOf { it.countsByValue.size.toLong() }
 
     companion object {
-        private val LONGEST_WINDOW: Duration = Duration.ofDays(PlayerPercentileCounter.MAX_TROPHY_WINDOW_DAYS.toLong())
+        private val MAX_WINDOW: Duration = Duration.ofDays(PlayerPercentileCounter.MAX_TROPHY_WINDOW_DAYS.toLong())
     }
 }

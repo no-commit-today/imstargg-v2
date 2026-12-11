@@ -218,6 +218,26 @@ class PlayerPercentileGenerationWriterTest(
         assertThat(rankedSeasonRepository.count()).isZero()
     }
 
+    @Test
+    fun `지난 세대를 지우다 실패하면 새 세대도 남지 않는다`() {
+        // given
+        val kept = writer(keepGenerations = 1).write(trophyDraft(referenceAt = at(0)))
+        // 분포 줄은 진짜 저장소로 쓰고, 지울 분포 줄을 읽을 때 실패한다
+        val failingDistributionRepository = mockk<PlayerPercentileDistributionJpaRepository>()
+        every { failingDistributionRepository.saveAll(any<Iterable<PlayerPercentileDistributionEntity>>()) } answers {
+            distributionRepository.saveAll(firstArg<Iterable<PlayerPercentileDistributionEntity>>())
+        }
+        every { failingDistributionRepository.findAllByGenerationIdIn(any()) } throws IllegalStateException("지난 세대를 지우다 실패")
+        val failingSut = writer(distributionRepository = failingDistributionRepository, keepGenerations = 1)
+
+        // when, then
+        assertThatThrownBy { failingSut.write(trophyDraft(referenceAt = at(60))) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessage("지난 세대를 지우다 실패")
+        assertThat(generationRepository.findAll().map { it.id }).containsExactly(kept)
+        assertThat(distributionRepository.count()).isEqualTo(2)
+    }
+
     private fun at(minutes: Long): Instant = baseAt.plus(Duration.ofMinutes(minutes))
 
     private fun distribution(vararg countsByValue: Pair<Int, Long>): PlayerPercentileDistribution =

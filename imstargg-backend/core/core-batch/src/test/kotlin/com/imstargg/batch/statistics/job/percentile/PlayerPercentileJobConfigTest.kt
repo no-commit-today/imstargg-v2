@@ -172,7 +172,7 @@ class PlayerPercentileJobConfigTest(
         saveSnapshot(collectionPlayerId = 1L, receivedAt = at(0))
         saveSnapshot(collectionPlayerId = 2L, receivedAt = at(0))
         jobOperator.start(sut, jobParameters())
-        receiveAgain(collectionPlayerId = 1L, receivedAt = at(60), trophies = 61000)
+        receiveAgain(collectionPlayerId = 1L, receivedAt = at(60), profile = aProfile().copy(trophies = 61000))
 
         // when
         val execution = jobOperator.start(sut, jobParameters())
@@ -197,6 +197,29 @@ class PlayerPercentileJobConfigTest(
         // then
         assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
         assertThat(generationRepository.findAll().map { it.referenceAt }).containsExactly(at(0), at(0))
+    }
+
+    /** 다시 세기가 시즌 기록 전체를 계획에 넘겨야, 기록이 있는 때 새로 본 시즌의 처음 보인 때가 기준 시각으로 적힌다. */
+    @Test
+    fun `시즌 기록이 있으면 새로 본 시즌은 기준 시각에 처음 보인 것으로 적는다`() {
+        // given
+        saveSnapshot(collectionPlayerId = 1L, receivedAt = at(0))
+        saveSnapshot(collectionPlayerId = 2L, receivedAt = at(0))
+        jobOperator.start(sut, jobParameters())
+        val newSeasonId = aProfile().rankedSeasonId!! + 1
+        receiveAgain(collectionPlayerId = 1L, receivedAt = at(60), profile = aProfile().copy(rankedSeasonId = newSeasonId))
+
+        // when
+        val execution = jobOperator.start(sut, jobParameters())
+
+        // then
+        assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+        assertThat(rankedSeasonRepository.findAll().sortedBy { it.rankedSeasonId }.map { listOf(it.rankedSeasonId, it.firstSeenAt) })
+            .containsExactly(listOf(aProfile().rankedSeasonId, null), listOf(newSeasonId, at(60)))
+        val newest = newestGeneration()
+        assertThat(newest.rankedSeasonId).isEqualTo(newSeasonId)
+        // 시즌 나이 0 이라 창은 한 시간이다. 처음 보인 때를 모르면 상한(24시간)이 된다
+        assertThat(newest.rankedWindowHours).isEqualTo(1)
     }
 
     @Test
@@ -439,11 +462,11 @@ class PlayerPercentileJobConfigTest(
     private fun receiveAgain(
         collectionPlayerId: Long,
         receivedAt: Instant,
-        trophies: Int,
+        profile: CollectionPlayerSnapshotProfileEmbeddable,
     ) {
         val snapshot = snapshotRepository.findById(collectionPlayerId).get()
         snapshot.updateFound(
-            profile = aProfile().copy(trophies = trophies),
+            profile = profile,
             brawlers = snapshot.brawlers!!,
             receivedAt = receivedAt,
         )
