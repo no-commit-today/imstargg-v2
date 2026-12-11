@@ -41,7 +41,7 @@ export function ClubHead({ head, renewal }: { head: ClubHeadView; renewal: Renew
         aria-labelledby="club-name"
       >
         <div className="flex flex-nowrap items-center gap-12 lg:contents">
-          <BrawlerAvatar type="club" size={64} name={head.name} imageUrl={head.badgeUrl} decorative />
+          <BrawlerAvatar type="club" size={64} name={head.name} imageUrl={head.badgeUrl} decorative priority />
           <div className="flex min-w-0 flex-col gap-4 lg:flex-1">
             <h1 id="club-name" className="isg-page-title truncate">
               {head.name}

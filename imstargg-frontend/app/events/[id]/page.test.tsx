@@ -62,13 +62,29 @@ describe("/events/[id]", () => {
     await expect(Page(params("abc"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
   });
 
-  it("메타데이터: 맵 · 모드 제목, 없는 이벤트는 noindex", async () => {
+  it("메타데이터: 맵 · 모드 + 검색어 제목, 위쪽 브롤러 설명, 없는 이벤트는 noindex", async () => {
     const found = await generateMetadata(params("15001330"));
-    expect(found.title).toBe("인기 급증 (브롤볼) | ImStarGG");
+    expect(found.title).toBe("인기 급증 (브롤볼) 추천 브롤러 · 티어 · 승률 | ImStarGG");
+    expect(found.description).toBe("브롤스타즈 브롤볼 맵 인기 급증의 추천 브롤러: 콜트. 브롤러별 티어 · 승률 · 픽률.");
+    expect(found.robots).toBeUndefined();
     expect(found.alternates?.canonical).toMatch(/\/events\/15001330$/);
     const missing = await generateMetadata(params("99999999"));
     expect(missing.robots).toEqual({ index: false, follow: false });
     const bad = await generateMetadata(params("abc"));
     expect(bad.robots).toEqual({ index: false, follow: false });
+  });
+
+  it("열려 있지 않고 통계도 없는 지난 맵은 noindex", async () => {
+    server.use(http.get("*/v1/statistics/brawler/result", () => HttpResponse.json({ totalBattleCount: 0, items: [] })));
+    const past = await generateMetadata(params("15001330"));
+    expect(past.robots).toEqual({ index: false, follow: false });
+  });
+
+  it("이동 경로 JSON-LD: 홈 › 이벤트 › 맵 이름(마지막은 canonical 주소)", async () => {
+    const { container } = renderWithRouter(await Page(params("15001330")), { pathname: "/events/15001330" });
+    const script = container.querySelector('script[type="application/ld+json"]');
+    const items = JSON.parse(script?.textContent ?? "{}").itemListElement as { name: string; item: string }[];
+    expect(items.map((i) => i.name)).toEqual(["홈", "이벤트", "인기 급증"]);
+    expect(items.at(-1)?.item).toBe("https://imstargg.test/events/15001330");
   });
 });
