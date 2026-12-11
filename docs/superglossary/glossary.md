@@ -31,6 +31,7 @@
 | 게시 | publish |  |  | 글이 공개됨(publishedAt) |
 | 게임 | game |  |  | 한 판(매치). 플레이어별 전투 기록 battle과 구분한다 |
 | 게임 버전 | game version |  |  | 게임 데이터의 버전(70.648). 한 판(game)과 다른 뜻으로 쓰는 합성어 |
+| 계정 | account |  |  | 백분위를 세는 한 플레이어의 값 한 줄(표본의 단위). 플레이어(player)와 같은 대상이며, 백분위 맥락에서 센 낱낱을 가리킬 때 쓴다 |
 | 결과 | result |  |  | 전투 결과(승·패·무). 결과형 모드(승/패/무로 끝나는 모드)도 result |
 | 경쟁전 | ranked |  | solo rank | 경쟁전의 등급·시즌·점수·맵 풀. 경쟁전 전투의 전투 유형 값은 soloRanked(BattleType.SOLO_RANKED) |
 | 경험치 | experience | exp |  | 플레이어 경험치(expLevel·expPoints) |
@@ -48,6 +49,7 @@
 | 기본 이름 | default name |  |  | 봇 판정에 쓰는 플레이어 이름 Brawler(DEFAULT_PLAYER_NAME). 아이템의 기본(base)과 다르다 |
 | 기어 | gear |  |  | 브롤러 장착 아이템(희귀도 있음) |
 | 기준 | baseline |  |  | 비교·수축의 기준값(예: 기준 승률 0.5) |
+| 기준 시각 | reference |  |  | 분포가 세어진 기준 일시(reference_at). 기준값(baseline)과 구분한다 |
 | 기타 | other |  |  | 어느 유형에도 속하지 않음 |
 | 기한 | deadline |  |  | 정해진 날짜까지의 제한 |
 | 날짜 | date |  |  | 시각 없는 날. 일시(at)와 구분한다 |
@@ -56,6 +58,7 @@
 | 노트 | note |  |  | 릴리스 노트처럼 변경을 적은 글 |
 | 뉴스 | news |  |  | 공식 블로그의 소식 |
 | 다른 이름 | alias |  |  | 식의 낱말이 이름이 다른 열을 가리킴 |
+| 다시 세기 | recount |  |  | 창 안의 줄을 통째로 읽어 분포를 새로 냄. 패치 통계의 재집계(rebuild)와 구분한다 |
 | 다시 읽기 | reload |  |  | 메모리에 든 기준 데이터를 DB 에서 다시 읽음. 새로고침(refresh)과 다르다 |
 | 다이제스트 | digest |  |  | 기간별 묶음 알림(피드백 일일 다이제스트) |
 | 단계 | class |  |  | 이동 속도·재장전·사정거리의 단계(게임 데이터의 `*_CLASSES`). 통계 티어(tier)와 구분한다 |
@@ -66,8 +69,9 @@
 | 대시보드 | dashboard |  |  | 관리자 첫 화면 요약 |
 | 대조 | check |  |  | 규칙이 가리키는 근거 id 가 화면 기록에 있는지 맞춰 봄. 운영자의 확인(check)과 같은 영문 |
 | 대조표 | review sheet |  |  | 사람이 눈으로 견주도록 그림을 나란히 놓은 한 장 |
+| 덮어쓰기 | overwrite |  |  | 같은 키의 값을 새 값으로 바꿔 씀(분포의 세대를 쌓지 않고 한 벌만 남김) |
 | 데이터 전송 객체 | data transfer object | dto |  | 표준 약어 |
-| 동기화 | synchronization | sync |  | 브롤스타즈 API의 자원·이벤트를 DB와 맞추는 일 |
+| 동기화 | synchronization | sync |  | 브롤스타즈 API의 자원·이벤트를 DB와 맞추는 일. 스냅샷을 백분위 값 테이블로 옮기는 일에도 쓴다 |
 | 듀오 | duo |  |  | 2명 단위(듀오 쇼다운) |
 | 등록 | register |  |  | 운영자가 기준정보·운영 데이터를 새로 넣는 유스케이스(브롤러·이벤트·패치일·점검 등록, 관리자 요청 `*RegisterRequest`). registration·registrable 은 활용형. 대상인데 아직 등록되지 않은 것은 미등록(unregistered) |
 | 딜러 | dealer |  |  | 대미지 딜러(DAMAGE_DEALER)의 딜러 |
@@ -109,6 +113,7 @@
 | 문턱 | threshold |  |  | 판정 경계값 |
 | 받음 | receive |  |  | 공식 API 에서 응답을 받음(received_at) |
 | 배지 | badge |  |  | 클럽 배지·프레스티지 배지 |
+| 백분위 | percentile |  |  | 표본 안에서 값이 같거나 높은 계정의 몫(상위 N%). 퍼센트 값(백분율 percent)과 구분한다 |
 | 백분율 | percent |  |  | 퍼센트 값 |
 | 백업 | backup |  |  | 전환 동안 남겨 두는 옛 통계(`_backup` 테이블) |
 | 밴 | ban |  |  | 경쟁전에서 고르지 못하게 막은 브롤러(bannedBrawler → banned_brawler). banned 는 활용형 |
@@ -130,6 +135,7 @@
 | 부 | vice |  |  | 부회장(VICE_PRESIDENT)의 부 |
 | 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다. 무비클립에서는 자식을 담은 무비클립이고, 행렬과 색 변환을 부모부터 곱한다 |
 | 분류 | classify |  |  | 제목으로 글의 유형을 정함. classifier 는 활용형 |
+| 분모 | denominator |  |  | 백분위를 셀 때 나누는 수(표본의 계정 수). 하한 미만이면 백분위를 내지 않는다 |
 | 분포 | distribution |  |  | 값별 개수의 퍼짐(트로피 분포) |
 | 불만족 | dissatisfied |  |  | 만족도 값(DISSATISFIED·VERY_DISSATISFIED) |
 | 브롤러 | brawler |  |  | 플레이어블 캐릭터 |
@@ -139,6 +145,7 @@
 | 비움 | empty |  |  | 문서의 자리에 있던 값이 없어짐(null 이 됨). 채움(fill)의 짝이고 emptied 는 활용형 |
 | 비율 | rate |  |  | 픽률·승률·보유율의 률 |
 | 빅 브롤러 | big brawler |  |  | 빅 게임 모드의 역할(bestTimeAsBigBrawler) |
+| 빈 계정 | empty account |  |  | 만들기만 하고 한 판도 하지 않은 계정. 문서 자리의 비움(empty)과 구분한다 |
 | 빈칸 | placeholder |  |  | 문장에서 수치가 들어갈 자리. 슬롯(slot)과 구분한다 |
 | 빌드 | build |  |  | 브롤러 아이템 구성(가젯·스타파워·기어·하이퍼차지 조합). 문서를 만드는 만들기(build)와 구분한다 |
 | 빼기 | subtract |  |  | 범위에서 빠진 날의 전투를 통계에서 뺌 |
@@ -158,6 +165,7 @@
 | 생성 | create |  |  | 코드 안에서 객체·행을 새로 만듦(팩토리, 내부 행 생성). 운영자가 새로 넣는 유스케이스는 등록(register) |
 | 서포터 | support |  |  | 브롤러 역할 값 SUPPORT |
 | 설명 | description |  |  | 소개 문구 |
+| 세대 | generation |  |  | 한 번의 다시 세기가 낸 분포 한 벌 |
 | 셈 | tally |  |  | 실행 동안 결과별로 세어 둔 수(요약 로그용) |
 | 소요 시간 | duration |  |  | 전투가 걸린 시간(초) |
 | 속도 | speed |  |  | 빠르기 |
@@ -185,6 +193,7 @@
 | 시도 | attempt |  |  | 실패하면 되풀이하는 동작의 한 번(교체 시도) |
 | 시작 | start |  |  | 구간·기간 시작 |
 | 시즌 | season |  |  | 브롤패스·경쟁전 시즌. 경쟁전 시즌의 식별자는 공식 시즌 ID(ranked_season_id) |
+| 시즌 나이 | season age |  |  | 경쟁전 시즌을 처음 본 때부터 기준 시각까지 흐른 시간. 시간 단위로 올려 경쟁전 창의 길이를 정한다 |
 | 식 | expression |  |  | 게임 문장의 빈칸에 적힌 경로식 |
 | 식별자 | identifier | id |  | 데이터를 고유하게 식별하는 값. 내부 PK와 게임 쪽 ID가 함께 있는 계층(DB·워커·배치·관리자 API)은 내부 PK를 {엔티티}_id, 게임 쪽 ID를 {대상}_brawlstars_id·{대상}BrawlStarsId 로 쓴다. 내부 PK를 노출하지 않는 공개 API(core-api)와 프런트는 게임 쪽 ID를 id·{대상}Id 로 쓴다 |
 | 신화 | mythic |  |  | 희귀도·기어 등급·경쟁전 랭크 값 MYTHIC |
@@ -260,18 +269,20 @@
 | 즐겨찾기 | favorite |  |  | 저장한 검색 대상 |
 | 지문 | fingerprint |  |  | 게임 데이터 저장소가 버전마다 두는 파일별 해시 목록(fingerprint.json). 받은 파일을 이것과 맞춰 본다 |
 | 지속 시간 | duration |  |  | 효과가 이어지는 시간(초). 소요 시간(duration)과 표기가 같지만 다른 뜻이다 |
-| 지표 | metric |  |  | 감시 지표, 화면의 핵심 지표(key metric) |
+| 지표 | metric |  |  | 감시 지표, 화면의 핵심 지표(key metric). 백분위를 내는 값의 종류(총 트로피, 경쟁전, 브롤러 트로피)에도 쓴다 |
 | 진행 | progress |  |  | 진행 중 여부(갱신 진행) |
 | 집계 | aggregate |  |  | 전투를 통계로 모아 셈 |
 | 짝 | pair |  |  | 조합 통계에서 기준 브롤러(X)와 한 팀이었던 다른 브롤러(pair_brawler). 3인은 짝 둘(pair_brawler1·2). 2인 조합(pair)과 표기가 같고 뜻이 다르다 |
 | 차이 | diff |  |  | 두 본문·스냅샷의 줄 단위 차이, 두 그림의 화소 차이 |
-| 창 | window |  |  | 판정용 값 범위. 브라우저 window와 같은 영문 |
+| 참가 | participation |  |  | 이번 경쟁전 시즌에 한 판 이상 함 |
+| 창 | window |  |  | 판정용 값 범위. 백분위의 표본을 가르는 받은 시각의 범위에도 쓴다. 브라우저 window와 같은 영문 |
 | 채움 | fill |  |  | 문서의 자리에 값을 넣음. unfilled 는 활용형 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |
 | 챔피언십 | championship |  |  | 챔피언십 챌린지의 챔피언십 |
+| 처음 봄 | first seen |  |  | 값을 처음 본 일시(first_seen_at) |
 | 처치 | kill |  |  | 전투 수치의 처치 수(kills) |
 | 체력 | health |  | hp | 브롤러가 버티는 피해량 |
-| 체크포인트 | checkpoint |  |  | 집계가 원본을 어디까지 읽었는지 적어 두는 자리 |
+| 체크포인트 | checkpoint |  |  | 집계가 원본을 어디까지 읽었는지 적어 두는 자리. 백분위의 옮기기가 스냅샷을 어디까지 옮겼는지에도 쓴다 |
 | 초 | super |  |  | 초희귀(SUPER_RARE)의 초 |
 | 초상화 | portrait |  |  | 브롤러 대표 이미지 |
 | 총 | total |  |  | 합계. 관리자 화면은 '전체' |
