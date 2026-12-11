@@ -438,6 +438,48 @@ create table if not exists stats_player
 );
 create unique index if not exists uk_stats_player__brawlstars_tag on stats_player (brawlstars_tag);
 
+-- collection_player_snapshot table
+-- 수집 대상 플레이어의 최신 프로필. 키는 stats_player 의 ID 이고 스냅샷 수집만 쓴다. 지우지 않고 덮어쓴다.
+create table if not exists collection_player_snapshot
+(
+    collection_player_id                  bigint primary key,
+    received_at                           timestamptz  not null,
+    result                                varchar(25)  not null,
+    name                                  varchar(105) null,
+    name_color                            varchar(45)  null,
+    icon_brawlstars_id                    bigint       null,
+    trophies                              int          null,
+    highest_trophies                      int          null,
+    exp_level                             int          null,
+    exp_points                            int          null,
+    qualified_from_championship_challenge boolean      null,
+    victories_3vs3                        int          null,
+    victories_solo                        int          null,
+    victories_duo                         int          null,
+    best_robo_rumble_time                 int          null,
+    best_time_as_big_brawler              int          null,
+    total_prestige_level                  int          null,
+    fame                                  int          null,
+    fame_tier_name                        varchar(45)  null,
+    ranked_season_id                      int          null,
+    ranked_rank                           int          null,
+    ranked_rank_name                      varchar(45)  null,
+    ranked_elo                            int          null,
+    highest_season_ranked_rank            int          null,
+    highest_season_ranked_rank_name       varchar(45)  null,
+    highest_season_ranked_elo             int          null,
+    highest_all_time_ranked_rank          int          null,
+    highest_all_time_ranked_rank_name     varchar(45)  null,
+    highest_all_time_ranked_elo           int          null,
+    club_brawlstars_tag                   varchar(45)  null,
+    club_name                             varchar(105) null,
+    brawlers                              jsonb        null,
+    created_at                            timestamptz  not null default now(),
+    updated_at                            timestamptz  not null default now()
+);
+create index if not exists ix_collection_player_snapshot__received_at
+    on collection_player_snapshot (received_at, collection_player_id);
+
 create table if not exists stats_event_mode
 (
     stats_event_mode_id      bigint generated always as identity primary key,
