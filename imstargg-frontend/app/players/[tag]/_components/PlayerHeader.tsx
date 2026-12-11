@@ -97,7 +97,7 @@ export function PlayerHeader({ shell }: { shell: Found }) {
         className="isg-card isg-card--desktop flex flex-nowrap items-center gap-12 lg:gap-20 lg:px-24 lg:py-20"
         aria-labelledby="player-name"
       >
-        <BrawlerAvatar type="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative />
+        <BrawlerAvatar type="player" size={64} name={v.name} imageUrl={v.iconUrl} decorative priority />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <h1 id="player-name" className="isg-page-title truncate">
             {v.name}
