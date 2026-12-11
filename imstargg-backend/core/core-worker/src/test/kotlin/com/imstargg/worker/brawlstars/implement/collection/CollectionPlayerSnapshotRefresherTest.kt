@@ -17,6 +17,7 @@ import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshot
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotRefreshResult
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotWrite
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
+import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
 import io.github.resilience4j.ratelimiter.RateLimiter
 import io.github.resilience4j.ratelimiter.RequestNotPermitted
 import io.mockk.every
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.transaction.CannotCreateTransactionException
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
@@ -172,6 +174,35 @@ class CollectionPlayerSnapshotRefresherTest(
         // then
         assertThat(actual).isEqualTo(CollectionPlayerSnapshotRefreshResult.UnderMaintenance)
         assertThat(brawlStarsApiMaintenanceRepository.count()).isEqualTo(1)
+        assertThat(snapshotRepository.count()).isZero()
+    }
+
+    @Test
+    fun `503 에서 점검 등록이 던져도 점검으로 돌려준다`() {
+        // given
+        val registrar = mockk<BrawlStarsApiMaintenanceAutoRegistrar>()
+        every { registrar.register() } throws CannotCreateTransactionException("connection timeout")
+        val refresher =
+            CollectionPlayerSnapshotRefresher(
+                brawlStarsClient = brawlStarsClient,
+                failureClassifier = BrawlStarsApiFailureClassifier(registrar),
+                writer = realWriter(),
+                clock = Clock.fixed(Instant.parse("2026-12-11T03:00:00Z"), ZoneOffset.UTC),
+            )
+        every { brawlStarsClient.getPlayerInformation(tag) } throws
+            HttpServerErrorException.create(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Service Unavailable",
+                HttpHeaders(),
+                ByteArray(0),
+                null,
+            )
+
+        // when
+        val actual = refresher.refresh(candidate)
+
+        // then
+        assertThat(actual).isEqualTo(CollectionPlayerSnapshotRefreshResult.UnderMaintenance)
         assertThat(snapshotRepository.count()).isZero()
     }
 

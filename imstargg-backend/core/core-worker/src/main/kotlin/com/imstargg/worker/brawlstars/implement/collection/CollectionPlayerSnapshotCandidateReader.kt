@@ -21,6 +21,7 @@ class CollectionPlayerSnapshotCandidateReader(
         val maxId = collectionPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
         val ids = (1..count).map { random.nextLong(1, maxId + 1) }.toSet()
         val players = collectionPlayerRepository.findAllById(ids)
+        if (players.isEmpty()) return emptyList()
         val receivedAtById =
             collectionPlayerSnapshotRepository
                 .findAllByCollectionPlayerIdIn(players.map { it.id!! })

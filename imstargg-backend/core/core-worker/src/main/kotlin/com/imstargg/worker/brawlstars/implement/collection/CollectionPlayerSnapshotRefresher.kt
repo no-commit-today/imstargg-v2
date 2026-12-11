@@ -8,6 +8,7 @@ import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailure
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
+import org.springframework.web.client.HttpServerErrorException
 import java.time.Clock
 
 private val log = KotlinLogging.logger {}
@@ -32,7 +33,7 @@ class CollectionPlayerSnapshotRefresher(
             try {
                 brawlStarsClient.getPlayerInformation(tag)
             } catch (ex: Exception) {
-                return when (val failure = failureClassifier.classify(ex)) {
+                return when (val failure = classify(ex)) {
                     is BrawlStarsApiFailure.NotFound -> {
                         val receivedAt = clock.instant()
                         write(tag) { writer.writeNotFound(candidate.collectionPlayerId, receivedAt) }
@@ -59,6 +60,19 @@ class CollectionPlayerSnapshotRefresher(
         }?.let { CollectionPlayerSnapshotRefreshResult.Fetched(it) }
             ?: CollectionPlayerSnapshotRefreshResult.Failed(writeFailed = true)
     }
+
+    /**
+     * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 서비스가
+     * 이 틱의 남은 후보를 멈춘다. 등록은 다음 503 이 다시 한다.
+     */
+    private fun classify(ex: Exception): BrawlStarsApiFailure? =
+        try {
+            failureClassifier.classify(ex)
+        } catch (registerEx: Exception) {
+            if (ex !is HttpServerErrorException.ServiceUnavailable) throw registerEx
+            log.warn(registerEx) { "[플레이어 스냅샷 수집] 점검 등록 실패 — 이 틱은 점검으로 멈춘다" }
+            BrawlStarsApiFailure.UnderMaintenance(ex)
+        }
 
     private fun write(
         tag: String,

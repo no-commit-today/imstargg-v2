@@ -111,6 +111,19 @@ class CollectionPlayerSnapshotCandidateReaderTest(
     }
 
     @Test
+    fun `뽑은 ID 가 모두 풀에 없으면 후보가 없다`() {
+        // given
+        collectionPlayerRepository.deleteAllById(listOf(7L, 8L))
+        val sut = sut(listOf(7L, 8L))
+
+        // when
+        val actual = sut.read(2)
+
+        // then
+        assertThat(actual).isEmpty()
+    }
+
+    @Test
     fun `같은 ID 를 두 번 뽑아도 후보는 하나다`() {
         // given
         val sut = sut(listOf(9L, 9L, 10L))
