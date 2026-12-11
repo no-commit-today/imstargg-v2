@@ -126,7 +126,7 @@ class CollectionPlayerSnapshotRefreshService(
             if (snapshot.candidates == 0L) {
                 "-"
             } else {
-                String.format(Locale.ROOT, "%.2f", snapshot.unfetchedCandidates.toDouble() / snapshot.candidates)
+                "%.2f".format(Locale.ROOT, snapshot.unfetchedCandidates.toDouble() / snapshot.candidates)
             }
         return "[플레이어 스냅샷 수집] 요약" +
             " fetched=${snapshot.fetched}" +
