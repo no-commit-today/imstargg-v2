@@ -44,21 +44,37 @@ class CollectionPlayerSnapshotCandidatesTest {
     }
 
     @Test
-    fun `같으면 ID 가 작은 것부터다`() {
+    fun `받은 시각이 같으면 들어온 차례를 따른다`() {
         // given
         val candidates =
             listOf(
                 candidate(9, base),
-                candidate(7, null),
                 candidate(3, base),
-                candidate(5, null),
+                candidate(7, base),
             )
 
         // when
-        val actual = CollectionPlayerSnapshotCandidates.pick(candidates, 4)
+        val actual = CollectionPlayerSnapshotCandidates.pick(candidates, 3)
 
         // then
-        assertThat(actual.map { it.collectionPlayerId }).containsExactly(5L, 7L, 3L, 9L)
+        assertThat(actual.map { it.collectionPlayerId }).containsExactly(9L, 3L, 7L)
+    }
+
+    @Test
+    fun `스냅샷이 없는 후보끼리는 들어온 차례를 따른다`() {
+        // given
+        val candidates =
+            listOf(
+                candidate(9, null),
+                candidate(1, base),
+                candidate(3, null),
+            )
+
+        // when
+        val actual = CollectionPlayerSnapshotCandidates.pick(candidates, 2)
+
+        // then
+        assertThat(actual.map { it.collectionPlayerId }).containsExactly(9L, 3L)
     }
 
     @Test

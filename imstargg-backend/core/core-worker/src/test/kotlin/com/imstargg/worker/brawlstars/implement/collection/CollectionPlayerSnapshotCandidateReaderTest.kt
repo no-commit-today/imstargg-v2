@@ -123,6 +123,21 @@ class CollectionPlayerSnapshotCandidateReaderTest(
     }
 
     @Test
+    fun `후보는 ID 차례가 아니라 주입한 Random 으로 섞은 차례로 준다`() {
+        // given
+        val swapWithFirst: (Int, Int) -> Int = { from, _ -> from }
+        val sut = sut(listOf(12L, 4L, 20L, 8L), swapWithFirst)
+        val idOrder = listOf(4L, 8L, 12L, 20L)
+
+        // when
+        val actual = sut.read(4).map { it.collectionPlayerId }
+
+        // then
+        assertThat(actual).isEqualTo(idOrder.shuffled(randomReturning(emptyList(), swapWithFirst)))
+        assertThat(actual).isNotEqualTo(idOrder)
+    }
+
+    @Test
     fun `풀이 비어 있으면 빈 목록이다`() {
         // given
         jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
@@ -153,15 +168,23 @@ class CollectionPlayerSnapshotCandidateReaderTest(
             listOf(it.id, it.brawlStarsTag, it.status, it.createdAt, it.updatedAt)
         }
 
-    private fun sut(drawnIds: List<Long>) =
-        CollectionPlayerSnapshotCandidateReader(
-            collectionPlayerRepository = collectionPlayerRepository,
-            collectionPlayerSnapshotRepository = collectionPlayerSnapshotRepository,
-            random = randomReturning(drawnIds),
-        )
+    private fun sut(
+        drawnIds: List<Long>,
+        shuffleIndex: (Int, Int) -> Int = KEEP_ORDER,
+    ) = CollectionPlayerSnapshotCandidateReader(
+        collectionPlayerRepository = collectionPlayerRepository,
+        collectionPlayerSnapshotRepository = collectionPlayerSnapshotRepository,
+        random = randomReturning(drawnIds, shuffleIndex),
+    )
 
-    /** `nextLong(from, until)` 마다 [ids] 를 차례로 돌려준다. 다른 호출은 쓰지 않으므로 막는다. */
-    private fun randomReturning(ids: List<Long>): Random {
+    /**
+     * `nextLong(from, until)` 마다 [ids] 를 차례로 돌려준다(ID 뽑기). `nextInt(from, until)`(섞기)은 [shuffleIndex] 로 답한다 —
+     * 기본값은 `until - 1` 이라 섞어도 차례가 그대로다. 다른 호출은 쓰지 않으므로 막는다.
+     */
+    private fun randomReturning(
+        ids: List<Long>,
+        shuffleIndex: (Int, Int) -> Int = KEEP_ORDER,
+    ): Random {
         val iterator = ids.iterator()
         return object : Random() {
             override fun nextBits(bitCount: Int): Int = throw UnsupportedOperationException()
@@ -170,6 +193,15 @@ class CollectionPlayerSnapshotCandidateReaderTest(
                 from: Long,
                 until: Long,
             ): Long = iterator.next().also { require(it in from until until) { "id=$it 가 [$from, $until) 밖이다" } }
+
+            override fun nextInt(
+                from: Int,
+                until: Int,
+            ): Int = shuffleIndex(from, until).also { require(it in from until until) { "index=$it 가 [$from, $until) 밖이다" } }
         }
+    }
+
+    private companion object {
+        val KEEP_ORDER: (Int, Int) -> Int = { _, until -> until - 1 }
     }
 }

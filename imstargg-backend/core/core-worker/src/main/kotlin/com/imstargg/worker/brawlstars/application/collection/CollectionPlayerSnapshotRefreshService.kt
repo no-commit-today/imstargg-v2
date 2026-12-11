@@ -91,12 +91,26 @@ class CollectionPlayerSnapshotRefreshService(
     /**
      * 고른 것마다 가상 스레드에서 새로 받고 모두 끝날 때까지 기다린다. 함께 도는 수는 [CollectionPlayerSnapshotRefreshScheduleProperties.concurrency]
      * 까지다. 전체 제한 시간은 두지 않는다 — 건별 read-timeout 과 레이트리밋 대기가 상한이고, 그동안의 틱은 넘겨져 요약의 skippedTicks 로 보인다.
+     *
+     * 하나라도 점검(503)을 받으면 이 틱을 멈춘다 — 아직 시작하지 않은 것은 부르지도 세지도 않고, 이미 돌던 것은 끝까지 센다.
+     * 점검은 분류기가 등록했으므로 다음 틱부터는 사전 확인이 막는다.
      */
     private fun refreshAll(picked: List<CollectionPlayerSnapshotCandidate>) {
+        val maintenanceHit = AtomicBoolean(false)
         Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("collection-player-snapshot-", 0).factory()).use { refreshExecutor ->
             picked.forEach { candidate ->
                 refreshExecutor.execute {
-                    val result = withRefreshPermit { refreshOne(candidate) }
+                    // 확인과 표시를 모두 허가 안에서 한다 — 허가를 돌려준 뒤 표시하면 기다리던 다음 것이 표시 전에 들어온다
+                    val result =
+                        withRefreshPermit {
+                            if (maintenanceHit.get()) {
+                                null
+                            } else {
+                                refreshOne(candidate).also {
+                                    if (it is CollectionPlayerSnapshotRefreshResult.UnderMaintenance) maintenanceHit.set(true)
+                                }
+                            }
+                        } ?: return@execute
                     tally.record(result, clock.instant())
                 }
             }

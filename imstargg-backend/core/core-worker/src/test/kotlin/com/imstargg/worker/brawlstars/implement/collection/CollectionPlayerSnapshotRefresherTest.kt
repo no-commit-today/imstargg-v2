@@ -35,7 +35,9 @@ import org.springframework.web.client.RestClientException
 import java.net.SocketTimeoutException
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.concurrent.atomic.AtomicReference
 
 class CollectionPlayerSnapshotRefresherTest(
     private val sut: CollectionPlayerSnapshotRefresher,
@@ -93,6 +95,44 @@ class CollectionPlayerSnapshotRefresherTest(
 
         // then
         assertThat(snapshotRepository.findById(11L).orElseThrow().receivedAt).isEqualTo(fixedAt)
+    }
+
+    @Test
+    fun `받은 시각은 응답이 온 뒤에 잰다`() {
+        // given
+        val beforeCall = Instant.parse("2026-12-11T03:00:00Z")
+        val afterCall = beforeCall.plusSeconds(30)
+        val now = AtomicReference(beforeCall)
+        val refresher = refresherWith(clockReading(now))
+        every { brawlStarsClient.getPlayerInformation(tag) } answers {
+            now.set(afterCall)
+            aResponse()
+        }
+
+        // when
+        refresher.refresh(candidate)
+
+        // then
+        assertThat(snapshotRepository.findById(11L).orElseThrow().receivedAt).isEqualTo(afterCall)
+    }
+
+    @Test
+    fun `404 의 받은 시각도 응답이 온 뒤에 잰다`() {
+        // given
+        val beforeCall = Instant.parse("2026-12-11T03:00:00Z")
+        val afterCall = beforeCall.plusSeconds(30)
+        val now = AtomicReference(beforeCall)
+        val refresher = refresherWith(clockReading(now))
+        every { brawlStarsClient.getPlayerInformation(tag) } answers {
+            now.set(afterCall)
+            throw HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", HttpHeaders(), ByteArray(0), null)
+        }
+
+        // when
+        refresher.refresh(candidate)
+
+        // then
+        assertThat(snapshotRepository.findById(11L).orElseThrow().receivedAt).isEqualTo(afterCall)
     }
 
     @Test
@@ -226,6 +266,24 @@ class CollectionPlayerSnapshotRefresherTest(
         }
 
     private fun realWriter() = CollectionPlayerSnapshotWriter(snapshotRepository)
+
+    private fun refresherWith(clock: Clock) =
+        CollectionPlayerSnapshotRefresher(
+            brawlStarsClient = brawlStarsClient,
+            failureClassifier = failureClassifier,
+            writer = realWriter(),
+            clock = clock,
+        )
+
+    /** [now] 에 정해 둔 시각을 읽는다. 호출 중에 흐르는 시간(제한기 대기, 응답 시간)을 그 값을 바꿔 흉내 낸다. */
+    private fun clockReading(now: AtomicReference<Instant>): Clock =
+        object : Clock() {
+            override fun getZone(): ZoneId = ZoneOffset.UTC
+
+            override fun withZone(zone: ZoneId): Clock = this
+
+            override fun instant(): Instant = now.get()
+        }
 
     private fun aResponse() =
         PlayerResponse(

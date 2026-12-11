@@ -312,6 +312,61 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     }
 
     @Test
+    fun `점검 응답을 받으면 그 틱의 남은 후보는 받지 않는다`() {
+        // given
+        val sut =
+            CollectionPlayerSnapshotRefreshService(
+                properties = CollectionPlayerSnapshotRefreshScheduleProperties(concurrency = 1),
+                candidateReader = candidateReader,
+                refresher = refresher,
+                maintenanceChecker = maintenanceChecker,
+                clock = Clock.fixed(now, ZoneOffset.UTC),
+                executor = executor,
+            )
+        every { candidateReader.read(any()) } returns (1L..3L).map { candidate(it, null) }
+        // 어느 후보가 먼저 허가를 얻는지는 정해져 있지 않으므로, 먼저 불린 것이 점검을 받도록 둔다
+        every { refresher.refresh(any()) } returns CollectionPlayerSnapshotRefreshResult.UnderMaintenance
+
+        // when
+        sut.refresh()
+
+        // then
+        awaitBatch()
+        verify(exactly = 1) { refresher.refresh(any()) }
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" underMaintenance=1 ", " failed=0 ")
+    }
+
+    @Test
+    fun `점검 응답 전에 시작한 새로 받기는 끝까지 센다`() {
+        // given
+        every { candidateReader.read(any()) } returns (1L..2L).map { candidate(it, null) }
+        val calls = AtomicInteger(0)
+        val inFlightEntered = CountDownLatch(1)
+        val maintenanceAnswered = CountDownLatch(1)
+        every { refresher.refresh(any()) } answers {
+            if (calls.incrementAndGet() == 1) {
+                inFlightEntered.countDown()
+                maintenanceAnswered.await(5, TimeUnit.SECONDS)
+                fetched()
+            } else {
+                inFlightEntered.await(5, TimeUnit.SECONDS)
+                maintenanceAnswered.countDown()
+                CollectionPlayerSnapshotRefreshResult.UnderMaintenance
+            }
+        }
+
+        // when
+        sut.refresh()
+
+        // then
+        awaitBatch()
+        verify(exactly = 2) { refresher.refresh(any()) }
+        sut.logSummary()
+        assertThat(summaryLine()).contains("fetched=1 ", " underMaintenance=1 ")
+    }
+
+    @Test
     fun `함께 도는 새로 받기가 concurrency 를 넘지 않는다`() {
         // given
         every { candidateReader.read(any()) } returns (1L..5L).map { candidate(it, null) }
