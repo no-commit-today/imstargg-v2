@@ -56,7 +56,7 @@ class PlayerPercentileValueSyncer(
         } while (pageReadCount == properties.syncPageSize)
 
         // syncFrom 으로 되돌린 실행도 지점을 앞 지점보다 이르게 내리지 않는다
-        val syncedReceivedAt = listOfNotNull(previousSyncedReceivedAt, tally.latestReceivedAt).maxOrNull()
+        val syncedReceivedAt = listOfNotNull(previousSyncedReceivedAt, tally.lastReceivedAt).maxOrNull()
         // 읽은 줄이 없어도 올린다. 겹친 실행이 버전 충돌로 드러나게 하려는 것이다
         transactionRunner.run { _, _ ->
             checkpoint.advance(syncedReceivedAt)
@@ -150,7 +150,7 @@ class PlayerPercentileValueSyncer(
         var startReceivedAt: Instant,
     ) {
         var startCollectionPlayerId = 0L
-        var latestReceivedAt: Instant? = null
+        var lastReceivedAt: Instant? = null
         var readCount = 0L
         var insertedCount = 0L
         var updatedCount = 0L
@@ -165,7 +165,7 @@ class PlayerPercentileValueSyncer(
             readCount++
             startReceivedAt = row.receivedAt
             startCollectionPlayerId = row.collectionPlayerId
-            latestReceivedAt = row.receivedAt
+            lastReceivedAt = row.receivedAt
         }
 
         fun inserted(row: PlayerPercentileValueRow) {
