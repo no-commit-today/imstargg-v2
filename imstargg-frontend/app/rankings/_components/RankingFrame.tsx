@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Tab, Tabs } from "@/ds/components";
 import { routes } from "@/lib/routes";
+import { breadcrumbJsonLd } from "@/web/seo";
+import { JsonLd } from "@/web/JsonLd";
 import { SiteHeader } from "@/shell/SiteHeader";
 import { PAGE_CONTENT } from "@/shell/pageContent";
 
@@ -19,8 +21,13 @@ const TABS: readonly { key: RankingTab; label: string; href: string }[] = [
  * 랭킹 갱신 시각('최근 업데이트')은 응답에 없어 그리지 않는다.
  */
 export function RankingFrame({ current, children }: { current: RankingTab; children: ReactNode }) {
+  const tab = TABS.find((t) => t.key === current)!;
+  // 이동 경로: 홈 › 랭킹(플레이어 탭이 랭킹의 첫 주소) › 클럽 · 브롤러별.
+  const trail = [{ name: "랭킹", path: routes.rankings() }];
+  if (tab.href !== routes.rankings()) trail.push({ name: tab.label, path: tab.href });
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd(trail)} />
       <SiteHeader current="ranking" variant="root" />
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
         <div className="flex w-full flex-col gap-16 lg:max-w-800 lg:gap-24">

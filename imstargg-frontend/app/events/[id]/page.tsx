@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { eventApi } from "@/domains/event/api";
-import { eventMetadataDescription } from "@/domains/event/metadata";
-import { toBattleEvent } from "@/domains/event/model";
-import { CACHE_SECONDS } from "@/lib/cache";
-import { isNotFound } from "@/lib/http/errors";
 import { routes } from "@/lib/routes";
 import { SiteHeader } from "@/shell/SiteHeader";
-import { buildMetadata } from "@/web/seo";
+import { breadcrumbJsonLd, buildMetadata } from "@/web/seo";
+import { JsonLd } from "@/web/JsonLd";
 import { EventScreen } from "./_components/EventScreen";
+import { eventMetadataDescription, eventMetadataTitle, isEventNoindex } from "./_lib/eventMetadata";
 import { loadEventPage } from "./_lib/loadEventPage";
 import { PAGE_CONTENT } from "@/shell/pageContent";
 
@@ -29,22 +26,19 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const path = routes.event(id);
-  const missing = () =>
-    buildMetadata({ title: "이벤트를 찾을 수 없어요 | ImStarGG", description: "없는 이벤트예요.", path, noindex: true });
-  if (!/^\d+$/.test(id)) return missing();
-  try {
-    // 페이지 로더와 같은 주소 · 같은 캐시 옵션이라 한 번만 부른다.
-    const event = toBattleEvent(await eventApi.get(id, { next: { revalidate: CACHE_SECONDS.HOUR } }));
-    return buildMetadata({
-      title: `${event.mapName} (${event.mode?.name ?? "이벤트"}) | ImStarGG`,
-      description: eventMetadataDescription(event),
-      path,
-      image: event.mapImageUrl ?? event.mode?.iconImageUrl ?? undefined,
-    });
-  } catch (e) {
-    if (isNotFound(e)) return missing();
-    throw e;
+  // 쪽과 같은 로더 · 같은 주소 · 같은 캐시 옵션이라 요청은 한 번씩만 간다(Next fetch 메모). 설명 · 색인 여부에 통계가 필요하다.
+  const data = await loadEventPage(id);
+  if (!data) {
+    return buildMetadata({ title: "이벤트를 찾을 수 없어요 | ImStarGG", description: "없는 이벤트예요.", path, noindex: true });
   }
+  const { event, stats } = data;
+  return buildMetadata({
+    title: eventMetadataTitle(event, stats),
+    description: eventMetadataDescription(event, stats),
+    path,
+    image: event.mapImageUrl ?? event.mode?.iconImageUrl ?? undefined,
+    noindex: isEventNoindex(data),
+  });
 }
 
 /** 이벤트 상세(보드 MapDesktop · MapMobile). 기본 조건의 표가 첫 요청 뒤 HTML 에 들어간다. */
@@ -54,6 +48,12 @@ export default async function Page({ params }: Params) {
   if (!data) notFound();
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "이벤트", path: routes.events() },
+          { name: data.event.mapName, path: routes.event(id) },
+        ])}
+      />
       <SiteHeader current="events" variant="sub" title={data.event.mapName} />
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-24 lg:pb-48`}>
         <EventScreen {...data} />

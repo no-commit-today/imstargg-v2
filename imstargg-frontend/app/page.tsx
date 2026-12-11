@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CircleQuestionMark } from "lucide-react";
-import { buildMetadata } from "@/web/seo";
-import { env } from "@/lib/env";
+import { buildMetadata, siteJsonLd } from "@/web/seo";
+import { JsonLd } from "@/web/JsonLd";
 import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
 import { HeaderSearchField } from "@/features/search/HeaderSearchField";
@@ -11,27 +11,14 @@ import { SiteHeader } from "@/shell/SiteHeader";
 import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "ImStarGG — 브롤스타즈 전적 · 통계 · 메타 검색",
+  title: "ImStarGG — 브롤스타즈 전적 검색 · 브롤러 티어 · 통계",
   description:
-    "브롤스타즈 전적 검색, 브롤러 메타 티어, 글로벌·국가별 트로피 랭킹, 이벤트 로테이션 통계까지. 한국어 브롤스타즈 통계 사이트.",
+    "브롤스타즈 전적 검색, 브롤러 티어 · 승률 · 픽률, 이벤트(맵)별 브롤러 통계, 국가별 트로피 랭킹을 한곳에서. 태그 하나로 내 전적을 확인하세요.",
   path: "/",
 });
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "ImStarGG",
-  url: env.NEXT_PUBLIC_SITE_URL,
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      // 통합 검색(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 이름이든 태그든 /search 가 갈라 준다.
-      urlTemplate: `${env.NEXT_PUBLIC_SITE_URL}${routes.search()}?q={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
-};
+// 통합 검색(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 이름이든 태그든 /search 가 갈라 준다.
+const jsonLd = siteJsonLd(`${routes.search()}?q={search_term_string}`);
 
 /**
  * 홈(보드 Main · HomeMobile): 헤더 띠를 키운 히어로에 큰 로고, 그 아래 통합 검색 칸 + [검색] 과 '태그 찾는 법' 만 둔다.
@@ -40,7 +27,7 @@ const jsonLd = {
 export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
       <SiteHeader current="home" variant="home" />
       <section aria-labelledby="home-title" className="bg-header-bg pt-48 pb-48 lg:pb-64">
         <div className={`${PAGE_CONTENT} flex justify-center`}>

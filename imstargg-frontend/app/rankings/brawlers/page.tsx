@@ -6,8 +6,8 @@ import { RankingFrame } from "../_components/RankingFrame";
 import { loadBrawlerRankingPage } from "../_lib/loadRankings";
 
 export const metadata: Metadata = buildMetadata({
-  title: "브롤러별 랭킹 | ImStarGG",
-  description: "브롤스타즈 브롤러별 트로피 랭킹을 국가별로 확인하세요.",
+  title: "브롤스타즈 브롤러별 플레이어 랭킹 | ImStarGG",
+  description: "브롤스타즈 브롤러마다 트로피가 가장 높은 플레이어 랭킹을 국가별로 확인하세요.",
   path: routes.brawlerRankings(),
 });
 

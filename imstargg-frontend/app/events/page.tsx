@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/shell/SiteHeader";
-import { buildMetadata } from "@/web/seo";
+import { routes } from "@/lib/routes";
+import { breadcrumbJsonLd, buildMetadata } from "@/web/seo";
+import { JsonLd } from "@/web/JsonLd";
 import { EventsScreen } from "./_components/EventsScreen";
 import { loadEventsPage } from "./_lib/loadEventsPage";
 import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "이벤트 로테이션 | ImStarGG",
-  description: "현재 진행 중인 이벤트 로테이션과 맵별 전투 통계, 경쟁전 맵 정보를 확인하세요.",
-  path: "/events",
+  title: "브롤스타즈 이벤트 로테이션 · 맵별 추천 브롤러 | ImStarGG",
+  description: "지금 진행 중인 브롤스타즈 이벤트(맵) 로테이션과 경쟁전 맵, 맵별 브롤러 티어 · 승률 · 픽률을 확인하세요.",
+  path: routes.events(),
 });
 
 /** ISR 60초. 가장 이른 종료 시각 뒤 화면이 서버 목록을 다시 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
@@ -19,6 +21,7 @@ export default async function Page() {
   const data = await loadEventsPage();
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "이벤트", path: routes.events() }])} />
       <SiteHeader current="events" variant="root" />
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:gap-32 lg:pt-32 lg:pb-48`}>
         <EventsScreen {...data} />

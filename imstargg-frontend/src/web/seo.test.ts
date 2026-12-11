@@ -1,5 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { buildMetadata } from "@/web/seo";
+import { breadcrumbJsonLd, buildMetadata, serializeJsonLd, siteJsonLd } from "@/web/seo";
+
+const SITE = "https://imstargg.test";
+
+describe("siteJsonLd", () => {
+  it("WebSite 와 Organization 을 한 그래프로 잇고, 검색 주소는 사이트 주소에 붙인다", () => {
+    const graph = siteJsonLd("/search?q={search_term_string}")["@graph"] as Record<string, unknown>[];
+    const [website, organization] = graph;
+    expect(website).toMatchObject({
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      inLanguage: "ko-KR",
+      publisher: { "@id": `${SITE}/#organization` },
+      potentialAction: { target: { urlTemplate: `${SITE}/search?q={search_term_string}` } },
+    });
+    expect(organization).toEqual({
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+      name: "ImStarGG",
+      url: SITE,
+      logo: `${SITE}/assets/logo-full.webp`,
+    });
+  });
+});
+
+describe("breadcrumbJsonLd", () => {
+  it("홈을 앞에 붙여 1, 2, 3 순서를 매기고 경로를 절대 주소로 바꾼다", () => {
+    expect(
+      breadcrumbJsonLd([
+        { name: "브롤러", path: "/brawlers" },
+        { name: "콜트", path: "/brawlers/16000001" },
+      ]),
+    ).toEqual({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "홈", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "브롤러", item: `${SITE}/brawlers` },
+        { "@type": "ListItem", position: 3, name: "콜트", item: `${SITE}/brawlers/16000001` },
+      ],
+    });
+  });
+});
+
+describe("serializeJsonLd", () => {
+  it("값 속 '<' 를 이스케이프해 script 태그를 닫지 못하게 한다", () => {
+    const text = serializeJsonLd({ name: "</script><b>x" });
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text)).toEqual({ name: "</script><b>x" });
+  });
+});
 
 describe("buildMetadata", () => {
   const base = {

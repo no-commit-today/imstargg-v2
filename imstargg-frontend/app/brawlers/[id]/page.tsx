@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { brawlerApi } from "@/domains/brawler/api";
-import { rarityLabel, roleLabel } from "@/domains/brawler/labels";
-import { toBrawler } from "@/domains/brawler/model";
-import { CACHE_SECONDS } from "@/lib/cache";
-import { isNotFound } from "@/lib/http/errors";
 import { routes } from "@/lib/routes";
 import { SiteHeader } from "@/shell/SiteHeader";
-import { buildMetadata } from "@/web/seo";
+import { breadcrumbJsonLd, buildMetadata } from "@/web/seo";
+import { JsonLd } from "@/web/JsonLd";
 import { BrawlerScreen } from "./_components/BrawlerScreen";
+import { brawlerMetadataDescription, brawlerMetadataTitle } from "./_lib/brawlerMetadata";
+import { heroMetrics } from "./_lib/heroView";
 import { loadBrawlerPage } from "./_lib/loadBrawlerPage";
 import { PAGE_CONTENT } from "@/shell/pageContent";
 
@@ -28,21 +26,18 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const path = routes.brawler(id);
-  const missing = () =>
-    buildMetadata({ title: "브롤러를 찾을 수 없어요 | ImStarGG", description: "없는 브롤러예요.", path, noindex: true });
-  if (!/^\d+$/.test(id)) return missing();
-  try {
-    const brawler = toBrawler((await brawlerApi.get(id, { next: { revalidate: CACHE_SECONDS.HOUR } })).brawler);
-    return buildMetadata({
-      title: `${brawler.name} | ImStarGG`,
-      description: `${brawler.name}(${roleLabel(brawler.role)} · ${rarityLabel(brawler.rarity)})의 티어 · 승률 · 픽률, 상대하기 어려운 브롤러와 잘 맞는 조합, 빌드 보유율.`,
-      path,
-      image: brawler.portraitImageUrl ?? undefined,
-    });
-  } catch (e) {
-    if (isNotFound(e)) return missing();
-    throw e;
+  // 쪽과 같은 로더 · 같은 주소 · 같은 캐시 옵션이라 요청은 한 번씩만 간다(Next fetch 메모). 설명에 머리 지표를 넣으려고 통계까지 받는다.
+  const data = await loadBrawlerPage(id);
+  if (!data) {
+    return buildMetadata({ title: "브롤러를 찾을 수 없어요 | ImStarGG", description: "없는 브롤러예요.", path, noindex: true });
   }
+  const { brawler, stats } = data;
+  return buildMetadata({
+    title: brawlerMetadataTitle(brawler),
+    description: brawlerMetadataDescription(brawler, stats ? heroMetrics(stats, brawler.id) : null),
+    path,
+    image: brawler.portraitImageUrl ?? undefined,
+  });
 }
 
 /** 브롤러 상세(보드 BrawlerDesktop · BrawlerMobile). 기본 조건의 머리 지표 · 상성 · 조합 표가 첫 HTML 에 들어간다. */
@@ -52,6 +47,12 @@ export default async function Page({ params }: Params) {
   if (!data) notFound();
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "브롤러", path: routes.brawlers() },
+          { name: data.brawler.name, path: routes.brawler(id) },
+        ])}
+      />
       <SiteHeader current="brawlers" variant="sub" title={data.brawler.name} />
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:pt-24 lg:pb-48`}>
         <BrawlerScreen {...data} />
