@@ -17,10 +17,12 @@ private val log = KotlinLogging.logger {}
 class PlayerPercentileTask(
     private val syncer: PlayerPercentileValueSyncer,
     private val recounter: PlayerPercentileRecounter,
+    private val summaryLogger: PlayerPercentileSummaryLogger,
 ) {
     /**
      * 옮기기가 실패하면 그대로 던진다. 다시 세지 않으므로 앞 세대가 그대로 읽힌다.
-     * 옮긴 스냅샷이 한 줄도 없으면(기준 시각이 없다) 세대를 내지 않는다.
+     * 옮긴 스냅샷이 한 줄도 없으면(기준 시각이 없다) 세대를 내지 않고 요약도 남기지 않는다.
+     * 세대를 냈으면 요약 로그([PlayerPercentileSummary])를 남긴다.
      *
      * @param syncFrom 지점 대신 여기서부터 옮긴다.
      * @param overwrite 받은 시각이 같은 값 줄도 고쳐 쓴다.
@@ -37,6 +39,7 @@ class PlayerPercentileTask(
             return
         }
         val recountResult = recounter.recount(referenceAt)
+        summaryLogger.log(sync = syncResult, recount = recountResult)
         log.info { "[$JOB_NAME] 완료 - generationId=${recountResult.generationId}, referenceAt=$referenceAt" }
     }
 
