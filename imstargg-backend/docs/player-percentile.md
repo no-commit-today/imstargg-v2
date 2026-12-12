@@ -122,7 +122,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
    - 지점보다 늦은 `syncFrom` 은 잡 인자 검사가 거절한다. 그 사이의 줄을 건너뛴 채 지점이 나아가기 때문이다.
    - `overwrite=true` 는 받은 시각이 같은 값 줄도 고쳐 쓴다(옮기는 코드를 고친 뒤나 트로피 묶음의 모양을 바꾼 뒤). 받은 시각이 더 늦은 값 줄은 이때도 덮지 않는다. 빠진 줄만 채울 때는 필요 없다.
 
-4. **끝날 때까지 기다린다.** 도는 동안에도 1의 첫 명령으로 `.spec.suspend` 가 `true` 로 남아 있는지 본다. 끝나면 요약 로그의 `옮기기` · `다시 세기` 줄을 본다(`kubectl -n <네임스페이스> logs job/<이름>-manual-<날짜시각> | grep playerPercentileJob`). 되돌려 옮긴 실행이면 `read` 가 `syncFrom` 뒤의 스냅샷 줄 수이고, `checkpoint` 는 `previousCheckpoint` 보다 이르지 않다.
+4. **끝날 때까지 기다린다.** 도는 동안에도 2의 첫 명령(`get cronjob … -o jsonpath='{.spec.suspend}'`)으로 `.spec.suspend` 가 `true` 로 남아 있는지 본다. `false` 로 바뀌었으면 2의 둘째 명령으로 정기 실행이 떴는지 보고 사용자에게 알린다(아래 ArgoCD 의 셋째 줄). 끝나면 요약 로그의 `옮기기` · `다시 세기` 줄을 본다(`kubectl -n <네임스페이스> logs job/<이름>-manual-<날짜시각> | grep playerPercentileJob`). 되돌려 옮긴 실행이면 `read` 가 `syncFrom` 뒤의 스냅샷 줄 수이고, `checkpoint` 는 `previousCheckpoint` 보다 이르지 않다.
 
 5. **CronJob 을 다시 켠다.** 멈춘 동안 놓친 실행 하나가 바로 뜰 수 있다. 수동 실행이 끝난 뒤라 겹치지 않는다.
 
@@ -134,7 +134,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 
 - 이 리포의 배포 값(`imstargg-deploy/apps/prod/core-batch/values.yaml`)은 `suspend` 를 적지 않는다. 공통 값(`cronjob.*`)과 잡마다의 `name` · `schedule` · `args` · `env` 뿐이다.
 - 차트(nct-chart)의 CronJob 틀과 ArgoCD 의 Application 설정은 이 리포 밖에 있어 보지 못했다(2026-12-12).
-- 그래서 1 뒤와 4 동안 `.spec.suspend` 가 `true` 로 남아 있는지 본다. 3 을 하기 전에 되돌려진 것을 보면 수동 실행을 띄우지 않고 사용자에게 알린다. 도는 동안 되돌려지면 사용자에게 알리고, 끝난 뒤 3절의 SQL 로 빠짐을 본다. 같은 줄을 여러 번 옮겨도 결과가 같으므로 다시 돌리면 된다.
+- 그래서 1 뒤와 4 동안 2의 첫 명령으로 `.spec.suspend` 가 `true` 로 남아 있는지 본다. 3 을 하기 전에 되돌려진 것을 보면 수동 실행을 띄우지 않고 사용자에게 알린다. 도는 동안 되돌려지면 사용자에게 알리고, 끝난 뒤 3절의 SQL 로 빠짐을 본다. 같은 줄을 여러 번 옮겨도 결과가 같으므로 다시 돌리면 된다.
 
 ## 3. 옮기기가 빠뜨리지 않았는지
 
