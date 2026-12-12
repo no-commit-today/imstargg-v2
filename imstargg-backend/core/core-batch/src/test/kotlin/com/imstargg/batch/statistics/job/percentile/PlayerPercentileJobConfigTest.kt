@@ -306,7 +306,9 @@ class PlayerPercentileJobConfigTest(
     fun `되돌려 덮어쓰는 인자를 받는다`() {
         // given
         saveSnapshot(collectionPlayerId = 1L, receivedAt = at(0))
+        saveSnapshot(collectionPlayerId = 2L, receivedAt = at(60))
         jobOperator.start(sut, jobParameters())
+        // 지점(at(60))에서 여유(10분)보다 앞선 줄을 튼다. syncFrom 이 버려지면 평소처럼 at(50) 부터 읽어 이 줄을 되돌리지 못한다
         twistValue(collectionPlayerId = 1L) { it.copy(trophies = 1) }
 
         // when
@@ -315,7 +317,7 @@ class PlayerPercentileJobConfigTest(
         // then
         assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
         assertThat(valueRepository.findById(1L).get().trophies).isEqualTo(aProfile().trophies)
-        assertThat(countsOf(newestGeneration(), PlayerPercentileMetric.TROPHY)).isEqualTo(mapOf(aProfile().trophies to 1L))
+        assertThat(countsOf(newestGeneration(), PlayerPercentileMetric.TROPHY)).isEqualTo(mapOf(aProfile().trophies to 2L))
     }
 
     @Test
