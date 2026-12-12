@@ -91,6 +91,7 @@ class PlayerPercentileMeasureDevelopTest(
         val flow = runOneFlow(testName = "한 흐름 - 7일 창", readFromWindow = true)
 
         // then
+        assertThat(flow.sync.updatedCount).isEqualTo(SNAPSHOT_HOUR_ROWS.toLong())
         val expectedReadCount = count("select count(*) from player_percentile_value where received_at >= ?", flow.readFrom)
         assertThat(flow.readCount).isEqualTo(expectedReadCount)
         assertThat(flow.readCount).isBetween((poolRows * 0.26).toLong(), (poolRows * 0.28).toLong() + SNAPSHOT_HOUR_ROWS)
@@ -178,6 +179,7 @@ class PlayerPercentileMeasureDevelopTest(
         val flow = runOneFlow(testName = "한 흐름 - 창에 풀 전체", readFromWindow = false)
 
         // then
+        assertThat(flow.sync.updatedCount).isEqualTo(SNAPSHOT_HOUR_ROWS.toLong())
         assertThat(flow.readCount).isEqualTo(count("select count(*) from player_percentile_value"))
         assertThat(flow.readCount).isEqualTo(poolRows)
         assertGenerationWritten(flow)
@@ -314,6 +316,7 @@ class PlayerPercentileMeasureDevelopTest(
             )
             summaryLines.forEach { recorder.note("요약 $it") }
             return PlayerPercentileMeasureOneFlow(
+                sync = sync,
                 readFrom = timestamptz(readFrom),
                 readCount = counts.readCount,
                 expectedDistributionRows =

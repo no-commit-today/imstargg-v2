@@ -8,7 +8,8 @@ import java.time.Instant
 
 /**
  * 요약 로그(Task 9)의 대역. Task 9 가 낼 계산을 [PlayerPercentileCounts] 와 [PlayerPercentile.rawOf] 로 해 보고 문자열까지 만든다.
- * 로그로 남기지 않는다. 값과 갈래는 계획의 Task 9 를 따른다.
+ * 만든 줄은 부르는 쪽이 측정 기록에 남긴다(단계의 시간 밖에서). 값과 갈래는 계획의 Task 9 를 따르고, 평균 키는 운영 코드처럼
+ * `averageBrawlerCount` 다.
  */
 object PlayerPercentileMeasureSummary {
     val TROPHY_PROBES = listOf(10_000, 30_000, 50_000, 80_000)
@@ -48,10 +49,10 @@ object PlayerPercentileMeasureSummary {
             "[playerPercentileJob] 옮기기 read=${sync.readCount} inserted=${sync.insertedCount} updated=${sync.updatedCount} " +
             "skipped=${sync.skippedCount} previousCheckpoint=${sync.previousSyncedReceivedAt ?: "-"} " +
             "checkpoint=${sync.syncedReceivedAt ?: "-"} elapsedMs=${sync.elapsedMillis}"
-        val avgBrawlerCount = if (sync.foundCount == 0L) "-" else (sync.brawlerCountSum / sync.foundCount).toString()
+        val averageBrawlerCount = if (sync.foundCount == 0L) "-" else (sync.brawlerCountSum / sync.foundCount).toString()
         lines +=
             "[playerPercentileJob] 옮긴 구성 found=${sync.foundCount} notFound=${sync.notFoundCount} " +
-            "emptyAccount=${sync.emptyAccountCount} avgBrawlerCount=$avgBrawlerCount"
+            "emptyAccount=${sync.emptyAccountCount} averageBrawlerCount=$averageBrawlerCount"
         lines +=
             "[playerPercentileJob] 다시 세기 referenceAt=$referenceAt read=${counts.readCount} trophyDenominator=${trophy.denominator} " +
             "rankedDenominator=${ranked?.denominator ?: "-"} brawlerCount=${brawlerDenominators.size} " +
