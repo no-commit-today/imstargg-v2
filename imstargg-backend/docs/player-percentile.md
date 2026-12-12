@@ -33,17 +33,17 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 - 백분위는 `100 × 같거나 높은 계정 수 ÷ 분모` 를 소수 넷째 자리까지 남기고 그 아래를 버린 값이다. 화면의 표기(반올림, 소수 둘째 자리)가 아니다. 분모가 0 이면 `-` 다.
 - 분위수(`…Median` · `…Top10` · `…Top1`)는 같거나 높은 계정이 분모의 50 · 10 · 1% 이상인 값 가운데 가장 높은 값이다. 몫이 아니라 값(트로피, 점수)이다. 분모가 0 이면 `-` 다.
 - **줄 수.** 세대를 낸 실행은 여덟 줄이다. 현재 시즌이 없으면(기준 시각에서 24시간 안에 시즌 0 이 아닌 줄이 없으면) `경쟁전 창별` 줄이 빠져 일곱 줄이다.
-- **요약이 없는 실행.** 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없으면(워커보다 배치가 먼저 나간 때) 세대를 내지 않고 요약 줄도 남기지 않는다. 그때는 `[playerPercentileJob] 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없다. 세대를 내지 않고 끝낸다` 라는 info 한 줄만 있다. 옮기기가 실패하면 요약 없이 잡이 실패한다(실패 알림이 온다). 앞 세대가 그대로 읽힌다.
-- 실행마다 앞뒤에 `[playerPercentileJob] 시작 - syncFrom=…, overwrite=…` 와 `[playerPercentileJob] 완료 - generationId=…, referenceAt=…` 가 있다.
+- **요약이 없는 실행.** 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없으면(워커보다 배치가 먼저 나간 때) 세대를 내지 않고 요약 줄도 남기지 않는다. 그때는 `시작` 줄과 `[playerPercentileJob] 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없다. 세대를 내지 않고 끝낸다` 라는 info 한 줄만 있다. 옮기기가 실패하면 요약 없이 잡이 실패한다(실패 알림이 온다). 앞 세대가 그대로 읽힌다.
+- 실행마다 앞에 `[playerPercentileJob] 시작 - syncFrom=…, overwrite=…` 가 있다. 뒤의 `[playerPercentileJob] 완료 - generationId=…, referenceAt=…` 는 세대를 낸 실행에만 있다.
 
 ### 1.1 키의 뜻
 
 | 갈래 | 키 | 뜻 | 평소 |
 |---|---|---|---|
-| 옮기기 | `read` | 읽은 스냅샷 줄 수. 지점에서 여유(10분)만큼 거슬러 다시 읽은 줄도 든다. `read = inserted + updated + skipped` 다 | 한 시간치 약 1.8만 + 여유분 약 3,000 |
+| 옮기기 | `read` | 읽은 스냅샷 줄 수. 지점에서 여유(10분)만큼 거슬러 다시 읽은 줄도 든다. `read = inserted + updated + skipped` 다 | 한 시간치 약 1.8만 + 여유분 약 3,000. 19시(UTC) 실행을 건너뛰므로 20시 실행은 두 시간치다(6절) |
 | | `inserted` / `updated` | 값 줄이 없어 넣은 수 / 고쳐 쓴 수 | 처음 한 바퀴(약 25일)는 `inserted` 가 크고 점점 `updated` 로 넘어간다 |
 | | `skipped` | 값 줄의 받은 시각이 스냅샷보다 늦거나, 같고 덮어쓰기가 아니어서 쓰지 않은 수 | 여유 안에서 다시 읽은 수쯤 |
-| | `previousCheckpoint` / `checkpoint` | 옮기기 전 / 뒤의 지점. 처음이면 앞은 `-`. 뒤는 앞보다 이르지 않다(되돌려 옮겨도 내려가지 않는다) | 한 시간쯤 나아간다. 순회가 멈추면(API 점검 등) 머문다 |
+| | `previousCheckpoint` / `checkpoint` | 옮기기 전 / 뒤의 지점. 처음이면 앞은 `-`. 뒤는 앞보다 이르지 않다(되돌려 옮겨도 내려가지 않는다) | 한 시간쯤 나아간다(20시(UTC) 실행은 두 시간쯤). 순회가 멈추면(API 점검 등) 머문다 |
 | | `elapsedMs` | 옮기기에 걸린 시간 | 측정에서 1.8만 줄에 12~18초 |
 | 옮긴 구성 | `found` / `notFound` | 이번에 쓴 줄(넣은 줄 + 고친 줄) 가운데 있는 계정 / 없는 태그. `found + notFound = inserted + updated` 다. 건너뛴 줄은 세지 않는다 | |
 | | `emptyAccount` | `found` 가운데 빈 계정 | |
@@ -57,7 +57,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 | | `brawlerCount` | 분포가 난 브롤러 수(창 안에 센 계정이 있는 브롤러) | |
 | | `minBrawlerDenominator` / `maxBrawlerDenominator` | 브롤러 분모의 가장 작은 / 큰 값 | |
 | | `distributionValueCount` | 세대에 쓴 분포의 값 가짓수 합 | |
-| 경쟁전 | `seasonCounts` | 기준 시각에서 24시간 안의 줄을 시즌 ID 차례로 센 것(`51:1200,0:300`). 시즌 0 포함, 참가 · 미참가 합, 빈 계정과 없는 태그 제외 | 시즌 0 의 수는 초기화 직후에 는다 |
+| 경쟁전 | `seasonCounts` | 기준 시각에서 24시간 안의 줄을 시즌 ID 차례로 센 것(`0:300,51:1200`). 시즌 0 포함, 참가 · 미참가 합, 빈 계정과 없는 태그 제외 | 시즌 0 의 수는 초기화 직후에 는다 |
 | | `participants` / `nonParticipants` | 세대의 경쟁전 분모 / 같은 시즌 · 같은 창의 미참가 수 | |
 | | `currentSeason` / `seasonAgeHours` / `windowHours` | 현재 시즌, 시즌 나이(시간), 고른 창(시간). 현재 시즌이 없으면 `seasonCounts` 밖은 모두 `-`. 처음 보인 때를 모르는 시즌(기록이 하나도 없던 첫 실행에서 본 시즌)은 `seasonAgeHours` 가 `-` 이고 창이 상한이다 | |
 | 분위수 | `trophy…` / `ranked…` | 세대의 총 트로피 · 경쟁전 분포의 분위수 | |
@@ -66,7 +66,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 | 표기 흔들림 | `trophy<값>` / `ranked<점수>` / `maxBrawler<값>` / `minBrawler<값>` | 탐침 `<같거나 높은 계정 수>/<분모>:<백분위>`. 분모가 0 이면 `0/0:-`, 분포가 없으면(현재 시즌이 없거나 브롤러가 없으면) `-` | |
 | | `maxBrawler` / `minBrawler` | 세대의 창에 든 브롤러 가운데 분모가 가장 큰 것 / 작은 것의 브롤러 ID. 분모가 같으면 ID 가 작은 쪽 | 실행마다 바뀔 수 있다 |
 
-- **`generation` 이 남아 있지 않을 수 있다.** 세대는 기준 시각이 늦은 차례(같으면 ID 가 큰 차례)로 48개를 남기고, 남기지 않는 세대는 그 세대를 쓴 트랜잭션 안에서 바로 지운다. 기준 시각이 남긴 세대들보다 이른 실행(수동 실행 등)이 낸 세대는 같은 트랜잭션의 정리에서 곧바로 지워지므로, 그 실행의 `다시 세기` 줄의 `generation=<id>` 는 테이블에 없을 수 있다. 지점은 내려가지 않으므로(`syncFrom` 으로 되돌려도 기준 시각은 앞 지점보다 이르지 않다) 2절의 절차대로 한 실행에서는 생기지 않고, 정기 실행과 겹친 실행에서 생길 수 있다.
+- **`generation` 이 가장 새 세대가 아닐 수 있다.** 세대는 기준 시각이 늦은 차례(같으면 ID 가 큰 차례)로 48개(`keep-generations`)를 남기고, 남기지 않는 세대는 세대를 쓰는 트랜잭션 안에서 지운다. 기준 시각은 내려가지 않으므로(`syncFrom` 으로 되돌려도 앞 지점보다 이르지 않다) 이 실행이 쓴 세대는 남는다. 정기 실행과 겹치면 다른 실행이 더 늦은 기준 시각의 세대를 먼저 써 이 세대가 가장 새 세대가 아닐 수 있다(남기는 수보다 많은 세대가 그 사이에 나면 지워져 없을 수도 있다). 2절의 절차대로 한 실행에서는 생기지 않는다.
 - **평균 키의 이름.** 평균 키는 `averageBrawlerCount` 다. 계획 문서(`docs/superpowers/plans/2026-12-10-player-percentile-distribution.md`)에는 `avgBrawlerCount` 로 적혀 있으나, 용어 사전이 `avg` 를 쓰지 않아 코드에서 바꿨다. 로그를 거를 때는 `averageBrawlerCount` 로 찾는다.
 
 ### 1.2 설계 4장의 확인 항목을 보는 곳
@@ -75,10 +75,10 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 |---|---|
 | 2 풀 구성 | `옮긴 구성` 의 `found` · `notFound` · `emptyAccount` 의 비율을 며칠 동안 견준다. 이번에 쓴 줄만의 비율이다 |
 | 3 빈 계정 규칙 | 수는 `옮긴 구성` 의 `emptyAccount`. 판정된 줄과 경계의 줄(트로피 0 인데 레벨 2 이상 등)은 값 테이블의 판정 열(`trophies`, `highest_trophies`, `exp_level`, `brawler_count`, `victories_*`)로 연다 |
-| 4 경쟁전 참가 규칙 | `경쟁전` 의 `participants` · `nonParticipants` · `seasonCounts`. 랭크마다 미참가로 판정된 줄의 점수가 한 값에 모이는지(랭크 → 시작 점수 표의 짝)는 값 테이블의 `ranked_rank` · `ranked_elo` · `highest_season_ranked_elo` 로 본다 |
+| 4 경쟁전 참가 규칙 | `경쟁전` 의 `participants` · `nonParticipants` · `seasonCounts`. 랭크마다 미참가로 판정된 줄의 점수가 한 값에 모이는지(랭크 → 시작 점수 표의 짝)는 값 테이블의 `ranked_rank` · `ranked_elo` · `highest_season_ranked_elo` 로 본다. 결정 11 의 두 한계 가운데 (a) 시작 점수를 모르는 랭크(마스터 II 이상)에서 점수와 시즌 최고가 같은 줄의 수도 같은 열로 세고, (b) 미참가로 판정된 줄 몇십 개는 전투 기록을 열어 이번 시즌 경쟁전이 있는 몫을 본다 |
 | 6 분포의 상식 확인 | `분위수` 의 `trophyMedian`(총 트로피의 중앙값). 한 값(공식 랭킹 200위의 트로피 등)의 백분위는 4절의 "한 값의 백분위" SQL |
 | 10 경쟁전의 창 | `경쟁전 창별` 의 창마다의 참가자 수와 시작 점수의 백분위. 초기화 뒤 첫 주는 하루 몇 번, 그 밖에는 하루 한 번 본다 |
-| 12 값 테이블과 다시 세기 | `옮기기` 의 `elapsedMs`, `다시 세기` 의 `read` · `elapsedMs` · `distributionValueCount`. 테이블 · 세대의 크기와 분포를 값 그대로 센 것과의 견줌은 4절 |
+| 12 값 테이블과 다시 세기 | `옮기기` 의 `elapsedMs`, `다시 세기` 의 `read` · `elapsedMs` · `distributionValueCount`. 테이블 · 세대의 크기와 분포를 값 그대로 센 것과의 견줌은 4절. 힙(최대 512MiB)은 요약 로그에 없다. 파드 메모리(cAdvisor)와 `OOMKilled` 로 본다 |
 | 13 옮기기의 빠짐 | 3절의 SQL |
 | 14 트로피의 창 | `트로피 창별` 의 창마다의 분모 · 분위수 · 브롤러 분모의 가장 작은 값(하한 1,000 을 넘는가) |
 | 15 표기의 흔들림 | `표기 흔들림` 의 탐침을 이웃한 실행끼리 견준다(아래) |
@@ -121,6 +121,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
    - 받는 키는 `syncFrom` · `overwrite` · `run.id` 뿐이다. 다른 키(오타 포함)가 있으면 잡이 시작하지 않는다. `overwrite` 는 `true` 나 `false` 만 받는다.
    - 지점보다 늦은 `syncFrom` 은 잡 인자 검사가 거절한다. 그 사이의 줄을 건너뛴 채 지점이 나아가기 때문이다.
    - `overwrite=true` 는 받은 시각이 같은 값 줄도 고쳐 쓴다(옮기는 코드를 고친 뒤나 트로피 묶음의 모양을 바꾼 뒤). 받은 시각이 더 늦은 값 줄은 이때도 덮지 않는다. 빠진 줄만 채울 때는 필요 없다.
+   - 만든 yaml 의 `activeDeadlineSeconds` · `backoffLimit` 을 본다. CronJob 의 틀(차트가 정한 값)을 이어받는다. `activeDeadlineSeconds` 가 걸리는 시간(전체 되돌려 옮기기는 2~3시간)보다 짧으면 실행이 끊기므로 늘리거나 지우고, `backoffLimit` 이 0 보다 크면 실패한 실행이 그만큼 다시 뜬다.
 
 4. **끝날 때까지 기다린다.** 도는 동안에도 2의 첫 명령(`get cronjob … -o jsonpath='{.spec.suspend}'`)으로 `.spec.suspend` 가 `true` 로 남아 있는지 본다. `false` 로 바뀌었으면 2의 둘째 명령으로 정기 실행이 떴는지 보고 사용자에게 알린다(아래 ArgoCD 의 셋째 줄). 끝나면 요약 로그의 `옮기기` · `다시 세기` 줄을 본다(`kubectl -n <네임스페이스> logs job/<이름>-manual-<날짜시각> | grep playerPercentileJob`). 되돌려 옮긴 실행이면 `read` 가 `syncFrom` 뒤의 스냅샷 줄 수이고, `checkpoint` 는 `previousCheckpoint` 보다 이르지 않다.
 
@@ -140,7 +141,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 
 설계 4장의 13 이다. 하루 한 번 본다.
 
-대상은 받은 시각이 지점에서 여유(10분)를 뺀 때와 같거나 이른 스냅샷이다. 그보다 늦은 줄은 다음 실행이 옮기므로 평소에도 어긋나 보인다. 두 수가 모두 0 이어야 한다.
+대상은 받은 시각이 지점에서 여유(10분)를 뺀 때와 같거나 이른 스냅샷이다. 그보다 늦은 줄은 다음 실행이 옮기므로 평소에도 어긋나 보인다. 두 수가 모두 0 이어야 한다. 지점이 비어 있으면(첫 실행 전 · 첫 실행 실패) 두 수가 0 으로 나와 빠짐이 없는 것처럼 보이므로, 먼저 `select synced_received_at from player_percentile_checkpoint` 로 지점이 있는지 본다(줄이 없거나 null 이면 비어 있다).
 
 ```sql
 select count(*) filter (where v.collection_player_id is null)  as missing,
@@ -160,7 +161,7 @@ from player_percentile_value v
 where not exists (select 1 from collection_player_snapshot s where s.collection_player_id = v.collection_player_id);
 ```
 
-`missing` 이나 `differs` 가 0 보다 크면 2절의 절차로 빠진 줄을 채운다. `syncFrom` 은 아래가 내는 시각이다.
+`missing` 이나 `differs` 가 0 보다 크면 2절의 절차로 빠진 줄을 채운다. `syncFrom` 은 아래가 내는 시각이다. 지점이 비어 있으면 아래도 null 을 낸다.
 
 ```sql
 select to_char(min(s.received_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as sync_from
@@ -176,7 +177,7 @@ where s.received_at <= (select synced_received_at from player_percentile_checkpo
 
 - 가장 새 세대는 `order by reference_at desc, player_percentile_generation_id desc limit 1` 로 고른다. 창은 `received_at > reference_at - 창 and received_at <= reference_at` 이고, 창의 길이는 세대에 적힌 것(`trophy_window_hours`, `ranked_window_hours`)이다.
 - 세는 계정은 다시 세기와 같다. `result = 'FOUND'` 이고 빈 계정이 아닌 줄이다. 값 열이 비어 있으면 0 으로 읽는다.
-- 실행이 끝난 뒤, 다음 정기 실행(매시 50분)이 옮기기 전에 돌린다. 그 사이에 옮기기가 돌면 창 안의 줄이 바뀌어 수가 조금 다르다. 고른 세대가 마지막 `다시 세기` 줄의 `generation` 인지 먼저 본다.
+- 실행이 끝난 뒤, 다음 정기 실행(19시(UTC)를 뺀 매시 50분)이 옮기기 전에 돌린다. 그 사이에 옮기기가 돌면 창 안의 줄이 바뀌어 수가 조금 다르다. 고른 세대가 마지막 `다시 세기` 줄의 `generation` 인지 먼저 본다.
 - 값 테이블의 창(7일이면 약 300만 줄)을 읽으므로 오래 걸린다. 문장 시간 제한이 걸린 세션에서는 끝나지 않을 수 있다.
 - 세 수가 `stored_denominator = counted_denominator` 이고 `differing_values = 0` 이어야 한다.
 
@@ -215,7 +216,7 @@ select (select generation_id from g) as generation_id,
         where c.account_count is distinct from s.account_count) as differing_values;
 ```
 
-경쟁전(세대의 현재 시즌과 창으로 센다. 세대에 경쟁전이 없으면 `stored_denominator` 가 null 이다). 참가 규칙은 "시즌이 현재 시즌이고, 점수가 그 계정의 랭크의 시작 점수이면서 시즌 최고와 같지 않다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
+경쟁전(세대의 현재 시즌과 창으로 센다. 세대에 경쟁전이 없으면 `stored_denominator` 가 null 이다). 참가 규칙은 "시즌이 현재 시즌이고, (점수가 그 계정의 랭크의 시작 점수이고 시즌 최고도 그 값인 것)이 아니다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
 
 ```sql
 with g as (
@@ -268,8 +269,8 @@ with g as (
     limit 1
 )
 select d.denominator,
-       sum(e.value::bigint) filter (where e.key::int >= :v) as at_or_above,
-       100.0 * sum(e.value::bigint) filter (where e.key::int >= :v) / nullif(d.denominator, 0) as percentile
+       coalesce(sum(e.value::bigint) filter (where e.key::int >= :v), 0) as at_or_above,
+       100.0 * coalesce(sum(e.value::bigint) filter (where e.key::int >= :v), 0) / nullif(d.denominator, 0) as percentile
 from player_percentile_distribution d
 join g on d.player_percentile_generation_id = g.generation_id
 cross join lateral jsonb_each_text(d.counts) e
@@ -277,7 +278,7 @@ where d.metric = 'TROPHY'
 group by d.denominator;
 ```
 
-크기(설계 4장의 12. 측정은 갓 넣은 때 본체 13GB, 한 달 남짓치를 몰아 고쳐 쓴 뒤 본체 19.5GiB 와 인덱스 1.4GiB 였다):
+크기(설계 4장의 12. 측정은 갓 넣은 때 본체 13GiB, 한 달 남짓치를 몰아 고쳐 쓴 뒤 본체 19.5GiB 와 인덱스 1.4GiB 였다):
 
 ```sql
 -- 값 테이블의 본체 · 인덱스 · 죽은 줄 · 자동 정리
@@ -330,12 +331,14 @@ limit :n;
 
 ```yaml
   - name: player-percentile
-    schedule: "50 * * * *" # 매시 50분
+    schedule: "50 0-18,20-23 * * *" # 매시 50분. 19시(UTC)는 DB 호스트 자동 업데이트(19:50)라 건너뛴다
     args:
       - "java -jar /app/application.jar --job.name=playerPercentileJob"
 ```
 
-- 매시 50분이다. 지금 잡들은 0 · 10 · 20 · 30 · 40분에 돌고 200m 배치 파드는 동시에 셋까지만 뜬다.
+- 19시를 뺀 매시 50분이다. 시각은 UTC 다(배포 값은 `timeZone` 을 두지 않고 스케줄을 UTC 로 적는다. 차트의 틀은 보지 못했다). 지금 잡들은 0 · 10 · 20 · 30 · 40분에 돌고 200m 배치 파드는 동시에 셋까지만 뜬다.
+- 19시(UTC, 04시 KST)를 빼는 까닭: 운영 DB 호스트의 자동 업데이트(unattended-upgrade)가 19:50 UTC 에 돌고, 라이브러리가 바뀌면 Postgres 를 다시 띄워 연결이 끊긴다(SQLSTATE 57P01). 배치는 그 시각에 돌지 않게 한다(`docs/release/2026.11.6.md` 의 재집계 절차도 04:50 KST 를 피한다). 하루 한 번 건너뛴 실행의 몫은 다음 실행(20:50)의 옮기기가 따라잡는다. 계획 문서의 `"50 * * * *"` 가 아니라 이 줄을 쓴다. 자동 업데이트의 시각이 그대로인지는 더하기 전에 확인한다.
 - `args` 는 다른 항목처럼 목록이다. 겹침은 공통 값의 `concurrencyPolicy: Forbid` 가 막는다.
 - 힙 옵션(`JAVA_TOOL_OPTIONS`)은 더하지 않는다. 측정은 기본 최대 힙(512MiB)으로 했고 모자라지 않았다.
-- 첫 실행은 워커가 그때까지 받은 스냅샷을 모두 옮긴다(하루 약 43만 줄씩 쌓인 만큼). 며칠치가 쌓여 있으면 오래 걸리므로 첫 실행의 `옮기기` 줄을 본다. 한 시간을 넘기면 다음 정기 실행은 `concurrencyPolicy: Forbid` 로 건너뛴다.
+- 첫 실행은 워커가 그때까지 받은 스냅샷을 모두 옮긴다(하루 약 43만 줄씩 쌓인 만큼). 며칠치가 쌓여 있으면 오래 걸리므로 첫 실행의 `옮기기` 줄을 본다. 쌓인 하루치마다 약 5~7분이다(43만 ÷ 1.8만 × 12~18초, 계산값). 한 시간을 넘기면 다음 정기 실행은 `concurrencyPolicy: Forbid` 로 건너뛰고, 끝날 때까지 세대는 없다.
+- 지점은 옮기기가 끝날 때에만 올라가므로 끊긴 첫 실행(파드 재시작, 노드의 네트워크 재시작, `activeDeadlineSeconds`)은 다음 실행이 처음부터 다시 읽는다(옮긴 줄은 건너뛴다). 며칠 넘게 쌓였으면 첫 따라잡기를 2절의 절차(정기 실행을 멈춘 수동 실행)로 하고, 만든 yaml 의 `activeDeadlineSeconds` · `backoffLimit` 을 본다.

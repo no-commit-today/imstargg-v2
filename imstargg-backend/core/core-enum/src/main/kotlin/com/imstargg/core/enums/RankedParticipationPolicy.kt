@@ -10,6 +10,7 @@ object RankedParticipationPolicy {
     /**
      * 랭크 번호(RankedRank.value) → 그 랭크의 시작 점수.
      * 잠정이다. 탐침에서 본 19개 값을 랭크 1~19 에 차례로 짝지었다. 스냅샷으로 확인한 뒤 고정한다.
+     * 운영 문서 `imstargg-backend/docs/player-percentile.md` 4절의 SQL 이 이 표를 베껴 쓴다. 고치면 함께 고친다.
      */
     val START_ELO_BY_RANK: Map<Int, Int> =
         mapOf(
