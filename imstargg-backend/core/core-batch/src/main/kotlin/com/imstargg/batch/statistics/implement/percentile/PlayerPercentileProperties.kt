@@ -1,5 +1,7 @@
 package com.imstargg.batch.statistics.implement.percentile
 
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter.Companion.MAX_RANKED_WINDOW_HOURS
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter.Companion.MAX_TROPHY_WINDOW_DAYS
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
 
@@ -25,12 +27,16 @@ data class PlayerPercentileProperties(
     val keepGenerations: Int = 48,
 ) {
     init {
-        // 범위 밖이면 다시 세기가 조용히 적게 센다 — 기동에서 실패시킨다
         require(!syncMargin.isNegative) { "syncMargin 은 음수일 수 없다: $syncMargin" }
         require(syncPageSize > 0) { "syncPageSize 는 1 이상이어야 한다: $syncPageSize" }
-        require(trophyWindowDays in 1..7) { "trophyWindowDays 는 1~7 이어야 한다: $trophyWindowDays" }
+        // 창이 범위 밖이면 실행마다 다시 세기가 실패한다 — 기동에서 먼저 실패시킨다
+        require(trophyWindowDays in 1..MAX_TROPHY_WINDOW_DAYS) {
+            "trophyWindowDays 는 1~${MAX_TROPHY_WINDOW_DAYS} 이어야 한다: $trophyWindowDays"
+        }
         require(rankedWindowDivisor >= 1) { "rankedWindowDivisor 는 1 이상이어야 한다: $rankedWindowDivisor" }
-        require(rankedWindowCapHours in 1..168) { "rankedWindowCapHours 는 1~168 이어야 한다: $rankedWindowCapHours" }
+        require(rankedWindowCapHours in 1..MAX_RANKED_WINDOW_HOURS) {
+            "rankedWindowCapHours 는 1~${MAX_RANKED_WINDOW_HOURS} 이어야 한다: $rankedWindowCapHours"
+        }
         require(recountPageSize > 0) { "recountPageSize 는 1 이상이어야 한다: $recountPageSize" }
         require(keepGenerations > 0) { "keepGenerations 는 1 이상이어야 한다: $keepGenerations" }
     }

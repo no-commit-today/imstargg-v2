@@ -16,7 +16,7 @@ import java.time.Instant
  * @property emptyAccountCount 쓴 줄 가운데 있는 계정이면서 빈 계정인 수.
  * @property brawlerCountSum 쓴 줄 가운데 있는 계정의 보유 브롤러 수 합. 평균은 [foundCount] 로 나눈다.
  * @property previousSyncedReceivedAt 옮기기 전의 지점. 처음이면 null.
- * @property syncedReceivedAt 옮긴 뒤의 지점. 앞 지점보다 이르지 않다. 옮긴 스냅샷이 한 줄도 없으면 null.
+ * @property syncedReceivedAt 옮긴 뒤의 지점. 앞 지점보다 이르지 않다. 지점도 없고 이번에 읽은 줄도 없으면 null(옮긴 줄이 없어도 앞 지점이 있으면 그 값).
  * @property elapsedMillis 걸린 시간.
  */
 data class PlayerPercentileSyncResult(
