@@ -1,0 +1,341 @@
+# 플레이어 백분위 잡 운영
+
+core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
+
+1단계에는 조회 API 와 화면이 없다. 운영은 이 문서의 요약 로그와 SQL 로만 본다.
+
+설정은 `app.statistics.player-percentile.*` 이고 기본값이 설계가 고정한 값이다(`core/core-batch/src/main/resources/application.yml`). 창의 길이(`trophy-window-days`, `ranked-window-divisor`, `ranked-window-cap-hours`)는 바꾸면 다음 실행에 반영되고 다시 모을 것이 없다. 남기는 세대는 `keep-generations`(48)개다.
+
+## 1. 요약 로그
+
+세대를 낸 실행마다 갈래 하나에 info 한 줄씩 남긴다. 모두 `[playerPercentileJob] <갈래> key=value …` 이고 키는 한 칸씩 띄운다.
+
+```
+[playerPercentileJob] 옮기기 read=<n> inserted=<n> updated=<n> skipped=<n> previousCheckpoint=<시각|-> checkpoint=<시각|-> elapsedMs=<n>
+[playerPercentileJob] 옮긴 구성 found=<n> notFound=<n> emptyAccount=<n> averageBrawlerCount=<n|->
+[playerPercentileJob] 다시 세기 generation=<세대 ID> referenceAt=<시각> read=<n> elapsedMs=<n> trophyDenominator=<n>
+  rankedDenominator=<n|-> brawlerCount=<n> minBrawlerDenominator=<n|-> maxBrawlerDenominator=<n|-> distributionValueCount=<n>
+[playerPercentileJob] 경쟁전 seasonCounts=<시즌 ID:수,…|-> participants=<n|-> nonParticipants=<n|-> currentSeason=<시즌 ID|->
+  seasonAgeHours=<n|-> windowHours=<n|->
+[playerPercentileJob] 분위수 trophyMedian=<값|-> trophyTop10=<값|-> trophyTop1=<값|-> rankedMedian=<값|-> rankedTop10=<값|-> rankedTop1=<값|->
+[playerPercentileJob] 경쟁전 창별 1h.participants=<n> 1h.ranked3000=<백분위|-> 1h.ranked4500=… 1h.ranked6000=… 1h.ranked7500=…
+  3h.… 6h.… 12h.… 24h.… 72h.… 168h.…(창마다 같은 다섯 키)
+[playerPercentileJob] 트로피 창별 1d.trophyDenominator=<n> 1d.trophyMedian=<값|-> 1d.trophyTop10=<값|-> 1d.trophyTop1=<값|->
+  1d.minBrawlerDenominator=<n|-> 3d.… 7d.…(창마다 같은 다섯 키)
+[playerPercentileJob] 표기 흔들림 trophy10000=<탐침> trophy30000=… trophy50000=… trophy80000=… ranked3000=<탐침|-> ranked4500=…
+  ranked6000=… ranked7500=… maxBrawler=<브롤러 ID|-> minBrawler=<브롤러 ID|-> maxBrawler500=<탐침|-> maxBrawler1000=…
+  maxBrawler1500=… minBrawler500=<탐침|-> minBrawler1000=… minBrawler1500=…
+```
+
+(들여 쓴 줄은 앞 줄에 한 칸으로 이어진다. 실제 로그는 갈래마다 한 줄이다.)
+
+- 값이 없어도 키를 빼지 않고 `-` 로 적는다. 시각은 ISO-8601 UTC(`2026-12-12T01:02:03.456Z`)다.
+- 백분위는 `100 × 같거나 높은 계정 수 ÷ 분모` 를 소수 넷째 자리까지 남기고 그 아래를 버린 값이다. 화면의 표기(반올림, 소수 둘째 자리)가 아니다. 분모가 0 이면 `-` 다.
+- 분위수(`…Median` · `…Top10` · `…Top1`)는 같거나 높은 계정이 분모의 50 · 10 · 1% 이상인 값 가운데 가장 높은 값이다. 몫이 아니라 값(트로피, 점수)이다. 분모가 0 이면 `-` 다.
+- **줄 수.** 세대를 낸 실행은 여덟 줄이다. 현재 시즌이 없으면(기준 시각에서 24시간 안에 시즌 0 이 아닌 줄이 없으면) `경쟁전 창별` 줄이 빠져 일곱 줄이다.
+- **요약이 없는 실행.** 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없으면(워커보다 배치가 먼저 나간 때) 세대를 내지 않고 요약 줄도 남기지 않는다. 그때는 `[playerPercentileJob] 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없다. 세대를 내지 않고 끝낸다` 라는 info 한 줄만 있다. 옮기기가 실패하면 요약 없이 잡이 실패한다(실패 알림이 온다). 앞 세대가 그대로 읽힌다.
+- 실행마다 앞뒤에 `[playerPercentileJob] 시작 - syncFrom=…, overwrite=…` 와 `[playerPercentileJob] 완료 - generationId=…, referenceAt=…` 가 있다.
+
+### 1.1 키의 뜻
+
+| 갈래 | 키 | 뜻 | 평소 |
+|---|---|---|---|
+| 옮기기 | `read` | 읽은 스냅샷 줄 수. 지점에서 여유(10분)만큼 거슬러 다시 읽은 줄도 든다. `read = inserted + updated + skipped` 다 | 한 시간치 약 1.8만 + 여유분 약 3,000 |
+| | `inserted` / `updated` | 값 줄이 없어 넣은 수 / 고쳐 쓴 수 | 처음 한 바퀴(약 25일)는 `inserted` 가 크고 점점 `updated` 로 넘어간다 |
+| | `skipped` | 값 줄의 받은 시각이 스냅샷보다 늦거나, 같고 덮어쓰기가 아니어서 쓰지 않은 수 | 여유 안에서 다시 읽은 수쯤 |
+| | `previousCheckpoint` / `checkpoint` | 옮기기 전 / 뒤의 지점. 처음이면 앞은 `-`. 뒤는 앞보다 이르지 않다(되돌려 옮겨도 내려가지 않는다) | 한 시간쯤 나아간다. 순회가 멈추면(API 점검 등) 머문다 |
+| | `elapsedMs` | 옮기기에 걸린 시간 | 측정에서 1.8만 줄에 12~18초 |
+| 옮긴 구성 | `found` / `notFound` | 이번에 쓴 줄(넣은 줄 + 고친 줄) 가운데 있는 계정 / 없는 태그. `found + notFound = inserted + updated` 다. 건너뛴 줄은 세지 않는다 | |
+| | `emptyAccount` | `found` 가운데 빈 계정 | |
+| | `averageBrawlerCount` | 가진 브롤러 수의 합 ÷ `found` 를 정수로 내린 값. `found` 가 0 이면 `-` | |
+| 다시 세기 | `generation` | 이 실행이 쓴 세대의 ID. 지금 읽히는 세대라는 뜻이 아니다(아래) | |
+| | `referenceAt` | 기준 시각. 이 실행의 `옮기기` 의 `checkpoint` 와 같다. 배치의 시계가 아니다 | |
+| | `read` | 다시 세기가 읽은 값 줄 수. 기준 시각에서 거슬러 7일(가장 긴 창) 안의 줄이고, 설정한 창 밖의 줄과 기준 시각보다 늦은 줄도 든다 | 약 300만 |
+| | `elapsedMs` | 읽기 · 세기 · 세대 쓰기 · 앞 세대 정리에 걸린 시간 | 측정에서 7일 창 330만 줄에 약 271초 |
+| | `trophyDenominator` | 총 트로피의 분모 | |
+| | `rankedDenominator` | 경쟁전의 분모. 현재 시즌이 없으면 `-`. 하한(1,000) 미만이어도 그대로 적는다 | |
+| | `brawlerCount` | 분포가 난 브롤러 수(창 안에 센 계정이 있는 브롤러) | |
+| | `minBrawlerDenominator` / `maxBrawlerDenominator` | 브롤러 분모의 가장 작은 / 큰 값 | |
+| | `distributionValueCount` | 세대에 쓴 분포의 값 가짓수 합 | |
+| 경쟁전 | `seasonCounts` | 기준 시각에서 24시간 안의 줄을 시즌 ID 차례로 센 것(`51:1200,0:300`). 시즌 0 포함, 참가 · 미참가 합, 빈 계정과 없는 태그 제외 | 시즌 0 의 수는 초기화 직후에 는다 |
+| | `participants` / `nonParticipants` | 세대의 경쟁전 분모 / 같은 시즌 · 같은 창의 미참가 수 | |
+| | `currentSeason` / `seasonAgeHours` / `windowHours` | 현재 시즌, 시즌 나이(시간), 고른 창(시간). 현재 시즌이 없으면 `seasonCounts` 밖은 모두 `-`. 처음 보인 때를 모르는 시즌(기록이 하나도 없던 첫 실행에서 본 시즌)은 `seasonAgeHours` 가 `-` 이고 창이 상한이다 | |
+| 분위수 | `trophy…` / `ranked…` | 세대의 총 트로피 · 경쟁전 분포의 분위수 | |
+| 경쟁전 창별 | `<h>h.participants` / `<h>h.ranked<점수>` | 현재 시즌을 창 1 · 3 · 6 · 12 · 24 · 72 · 168시간으로 셌을 때의 참가자 수와 랭크 시작 점수 3000 · 4500 · 6000 · 7500 의 백분위 | |
+| 트로피 창별 | `<d>d.trophyDenominator` / `<d>d.trophy…` / `<d>d.minBrawlerDenominator` | 창 1 · 3 · 7일로 셌을 때의 총 트로피 분모 · 분위수와 브롤러 분모의 가장 작은 값 | |
+| 표기 흔들림 | `trophy<값>` / `ranked<점수>` / `maxBrawler<값>` / `minBrawler<값>` | 탐침 `<같거나 높은 계정 수>/<분모>:<백분위>`. 분모가 0 이면 `0/0:-`, 분포가 없으면(현재 시즌이 없거나 브롤러가 없으면) `-` | |
+| | `maxBrawler` / `minBrawler` | 세대의 창에 든 브롤러 가운데 분모가 가장 큰 것 / 작은 것의 브롤러 ID. 분모가 같으면 ID 가 작은 쪽 | 실행마다 바뀔 수 있다 |
+
+- **`generation` 이 남아 있지 않을 수 있다.** 세대는 기준 시각이 늦은 차례(같으면 ID 가 큰 차례)로 48개를 남기고, 남기지 않는 세대는 그 세대를 쓴 트랜잭션 안에서 바로 지운다. 기준 시각이 남긴 세대들보다 이른 실행(수동 실행 등)이 낸 세대는 같은 트랜잭션의 정리에서 곧바로 지워지므로, 그 실행의 `다시 세기` 줄의 `generation=<id>` 는 테이블에 없을 수 있다. 지점은 내려가지 않으므로(`syncFrom` 으로 되돌려도 기준 시각은 앞 지점보다 이르지 않다) 2절의 절차대로 한 실행에서는 생기지 않는다. 정기 실행과 겹친 실행이나 지점 줄을 손으로 낮춘 뒤의 실행에서 생길 수 있다.
+- **평균 키의 이름.** 평균 키는 `averageBrawlerCount` 다. 계획 문서(`docs/superpowers/plans/2026-12-10-player-percentile-distribution.md`)에는 `avgBrawlerCount` 로 적혀 있으나, 용어 사전이 `avg` 를 쓰지 않아 코드에서 바꿨다. 로그를 거를 때는 `averageBrawlerCount` 로 찾는다.
+
+### 1.2 설계 4장의 확인 항목을 보는 곳
+
+| 확인 | 보는 줄 · SQL |
+|---|---|
+| 2 풀 구성 | `옮긴 구성` 의 `found` · `notFound` · `emptyAccount` 의 비율을 며칠 동안 견준다. 이번에 쓴 줄만의 비율이다 |
+| 3 빈 계정 규칙 | 수는 `옮긴 구성` 의 `emptyAccount`. 판정된 줄과 경계의 줄(트로피 0 인데 레벨 2 이상 등)은 값 테이블의 판정 열(`trophies`, `highest_trophies`, `exp_level`, `brawler_count`, `victories_*`)로 연다 |
+| 4 경쟁전 참가 규칙 | `경쟁전` 의 `participants` · `nonParticipants` · `seasonCounts`. 랭크마다 미참가로 판정된 줄의 점수가 한 값에 모이는지(랭크 → 시작 점수 표의 짝)는 값 테이블의 `ranked_rank` · `ranked_elo` · `highest_season_ranked_elo` 로 본다 |
+| 6 분포의 상식 확인 | `분위수` 의 `trophyMedian`(총 트로피의 중앙값). 한 값(공식 랭킹 200위의 트로피 등)의 백분위는 4절의 "한 값의 백분위" SQL |
+| 10 경쟁전의 창 | `경쟁전 창별` 의 창마다의 참가자 수와 시작 점수의 백분위. 초기화 뒤 첫 주는 하루 몇 번, 그 밖에는 하루 한 번 본다 |
+| 12 값 테이블과 다시 세기 | `옮기기` 의 `elapsedMs`, `다시 세기` 의 `read` · `elapsedMs` · `distributionValueCount`. 테이블 · 세대의 크기와 분포를 값 그대로 센 것과의 견줌은 4절 |
+| 13 옮기기의 빠짐 | 3절의 SQL |
+| 14 트로피의 창 | `트로피 창별` 의 창마다의 분모 · 분위수 · 브롤러 분모의 가장 작은 값(하한 1,000 을 넘는가) |
+| 15 표기의 흔들림 | `표기 흔들림` 의 탐침을 이웃한 실행끼리 견준다(아래) |
+
+**표기 흔들림을 견주는 법.** 이웃한 실행의 같은 키끼리 견주어, 정수 · 소수 한 자리 · 소수 둘째 자리로 적었을 때 표기가 바뀐 몫을 지표마다 낸다.
+
+- 표기마다 탐침의 `<같거나 높은 계정 수>/<분모>` 에서 `100 × 분자 ÷ 분모` 를 그 자리에서 반올림해 다시 낸다. `:` 뒤의 백분위(넷째 자리 아래를 버린 값)를 다시 반올림하지 않는다. 경계가 어긋난다.
+- `maxBrawler…` · `minBrawler…` 는 `maxBrawler` · `minBrawler` 의 브롤러 ID 가 같은 실행끼리만 견준다. 실행마다 다른 브롤러가 골라질 수 있다.
+- 지표마다의 분모(`trophyDenominator` 등)와 함께 본다.
+
+## 2. 수동 실행
+
+**수동 실행은 늘 정기 실행을 멈추고 한다.** 수동 실행과 정기 실행이 겹치면 진 실행이 이미 커밋한 값 줄이 남고(옮기기는 쪽마다 커밋한다), 세는 도중 다른 실행이 줄을 옮겨 한 계정이 두 번 세어지거나 빠지며, 옛 기준 시각의 세대가 나중에 날 수 있다. 지점의 낙관락은 겹침을 끝에서 알릴 뿐 값 줄을 지키지 못한다. 한 시간 넘게 걸리는 전체 되돌려 옮기기는 매시 정기 실행에 늘 진다(전체 되돌려 옮기기는 스냅샷 전체를 묶음까지 읽는다. 측정의 1.8만 줄에 12~18초로 풀 1,190만 줄을 옮기면 2~3시간이다. 계산값).
+
+1. **CronJob 을 멈춘다.** 이름과 네임스페이스는 `kubectl get cronjob -A | grep player-percentile` 로 찾는다(차트가 붙이는 이름을 확인하지 못했다).
+
+   ```bash
+   kubectl -n <네임스페이스> patch cronjob <이름> -p '{"spec":{"suspend":true}}'
+   ```
+
+2. **멈췄는지와 돌고 있는 잡이 없는지 본다.** 아래 첫 명령이 `true` 이고, 둘째 명령에 도는 것이 없어야 한다. 돌고 있으면 끝날 때까지 기다린다.
+
+   ```bash
+   kubectl -n <네임스페이스> get cronjob <이름> -o jsonpath='{.spec.suspend}'
+   kubectl -n <네임스페이스> get jobs,pods | grep player-percentile
+   ```
+
+3. **수동 실행을 띄운다.** CronJob 의 틀로 잡을 만들되, 컨테이너 인자의 명령 끝에 잡 인자를 붙여 적용한다.
+
+   ```bash
+   kubectl -n <네임스페이스> create job <이름>-manual-<날짜시각> --from=cronjob/<이름> --dry-run=client -o yaml > manual.yaml
+   # manual.yaml 의 컨테이너 args 를 고친 뒤
+   kubectl -n <네임스페이스> apply -f manual.yaml
+   ```
+
+   - 배포 값은 컨테이너 `command` 를 `/bin/sh -c` 로, `args` 를 명령 문자열 하나(`java -jar /app/application.jar --job.name=playerPercentileJob`)로 둔다. 만든 yaml 의 `args` 가 그 문자열인지 보고, 그 문자열 끝에 잡 인자를 붙인다.
+     - 전체를 되돌려 덮어쓸 때: `java -jar /app/application.jar --job.name=playerPercentileJob syncFrom=1970-01-01T00:00:00Z overwrite=true`
+     - 빠진 줄만 채울 때: `java -jar /app/application.jar --job.name=playerPercentileJob syncFrom=<빠진 줄의 가장 이른 받은 시각>`. 시각은 3절의 SQL 이 내는 ISO-8601 UTC 다.
+   - 인자는 `--` 없이 준다. `--syncFrom=…` 처럼 주면 잡 인자가 되지 않으므로 잡이 옮기기 전에 실패한다.
+   - 받는 키는 `syncFrom` · `overwrite` · `run.id` 뿐이다. 다른 키(오타 포함)가 있으면 잡이 시작하지 않는다. `overwrite` 는 `true` 나 `false` 만 받는다.
+   - 지점보다 늦은 `syncFrom` 은 잡 인자 검사가 거절한다. 그 사이의 줄을 건너뛴 채 지점이 나아가기 때문이다.
+   - `overwrite=true` 는 받은 시각이 같은 값 줄도 고쳐 쓴다(옮기는 코드를 고친 뒤나 트로피 묶음의 모양을 바꾼 뒤). 받은 시각이 더 늦은 값 줄은 이때도 덮지 않는다. 빠진 줄만 채울 때는 필요 없다.
+
+4. **끝날 때까지 기다린다.** 도는 동안에도 1의 첫 명령으로 `.spec.suspend` 가 `true` 로 남아 있는지 본다. 끝나면 요약 로그의 `옮기기` · `다시 세기` 줄을 본다(`kubectl -n <네임스페이스> logs job/<이름>-manual-<날짜시각> | grep playerPercentileJob`). 되돌려 옮긴 실행이면 `read` 가 `syncFrom` 뒤의 스냅샷 줄 수이고, `checkpoint` 는 `previousCheckpoint` 보다 이르지 않다.
+
+5. **CronJob 을 다시 켠다.** 멈춘 동안 놓친 실행 하나가 바로 뜰 수 있다. 수동 실행이 끝난 뒤라 겹치지 않는다.
+
+   ```bash
+   kubectl -n <네임스페이스> patch cronjob <이름> -p '{"spec":{"suspend":false}}'
+   ```
+
+**ArgoCD 가 `suspend` 를 되돌리는지는 확인하지 못했다.** 배포 값은 ArgoCD 가 `main` 에서 읽어 자동 동기화(selfHeal)하므로, 손으로 바꾼 `suspend` 를 되돌릴 수 있다.
+
+- 이 리포의 배포 값(`imstargg-deploy/apps/prod/core-batch/values.yaml`)은 `suspend` 를 적지 않는다. 공통 값(`cronjob.*`)과 잡마다의 `name` · `schedule` · `args` · `env` 뿐이다.
+- 차트(nct-chart)의 CronJob 틀과 ArgoCD 의 Application 설정은 이 리포 밖에 있다. 로컬의 인프라 리포(`~/Projects/infra`)에도 ArgoCD 와 차트의 파일이 없어 보지 못했다(2026-12-12).
+- 그래서 1 뒤와 4 동안 `.spec.suspend` 가 `true` 로 남아 있는지 본다. 3 을 하기 전에 되돌려진 것을 보면 수동 실행을 띄우지 않고 사용자에게 알린다. 도는 동안 되돌려지면 사용자에게 알리고, 끝난 뒤 3절의 SQL 로 빠짐을 본다. 같은 줄을 여러 번 옮겨도 결과가 같으므로 다시 돌리면 된다.
+
+## 3. 옮기기가 빠뜨리지 않았는지
+
+설계 4장의 13 이다. 하루 한 번 본다.
+
+대상은 받은 시각이 지점에서 여유(10분)를 뺀 때와 같거나 이른 스냅샷이다. 그보다 늦은 줄은 다음 실행이 옮기므로 평소에도 어긋나 보인다. 두 수가 모두 0 이어야 한다.
+
+```sql
+select count(*) filter (where v.collection_player_id is null)  as missing,
+       count(*) filter (where v.received_at <> s.received_at) as differs
+from collection_player_snapshot s
+left join player_percentile_value v on v.collection_player_id = s.collection_player_id
+where s.received_at <= (select synced_received_at from player_percentile_checkpoint) - interval '10 minutes';
+```
+
+스냅샷 테이블 전체를 읽으므로 오래 걸린다. 날마다 볼 때는 `and s.received_at > (select synced_received_at from player_percentile_checkpoint) - interval '1 day'` 를 더해 하루치로 좁혀도 된다.
+
+값 테이블에만 있는 줄(스냅샷이 지워진 줄)은 따로 센다. 스냅샷은 지우지 않으므로 0 이어야 한다.
+
+```sql
+select count(*) as value_only
+from player_percentile_value v
+where not exists (select 1 from collection_player_snapshot s where s.collection_player_id = v.collection_player_id);
+```
+
+`missing` 이나 `differs` 가 0 보다 크면 2절의 절차로 빠진 줄을 채운다. `syncFrom` 은 아래가 내는 시각이다.
+
+```sql
+select to_char(min(s.received_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as sync_from
+from collection_player_snapshot s
+left join player_percentile_value v on v.collection_player_id = s.collection_player_id
+where s.received_at <= (select synced_received_at from player_percentile_checkpoint) - interval '10 minutes'
+  and (v.collection_player_id is null or v.received_at <> s.received_at);
+```
+
+## 4. 분포를 값 테이블과 견주기
+
+설계 4장의 12 다. 한 세대를 골라 총 트로피와 경쟁전 점수를 값 테이블에서 같은 창으로 값 그대로 세어, 분포의 분모 · 값별 계정 수와 같은지 본다. 브롤러 트로피는 묶음 안에 있어 SQL 로 세지 않는다(테스트가 본다).
+
+- 가장 새 세대는 `order by reference_at desc, player_percentile_generation_id desc limit 1` 로 고른다. 창은 `received_at > reference_at - 창 and received_at <= reference_at` 이고, 창의 길이는 세대에 적힌 것(`trophy_window_hours`, `ranked_window_hours`)이다.
+- 세는 계정은 다시 세기와 같다. `result = 'FOUND'` 이고 빈 계정이 아닌 줄이다. 값 열이 비어 있으면 0 으로 읽는다.
+- 실행이 끝난 뒤, 다음 정기 실행(매시 50분)이 옮기기 전에 돌린다. 그 사이에 옮기기가 돌면 창 안의 줄이 바뀌어 수가 조금 다르다. 고른 세대가 마지막 `다시 세기` 줄의 `generation` 인지 먼저 본다.
+- 값 테이블의 창(7일이면 약 300만 줄)을 읽으므로 오래 걸린다. 문장 시간 제한이 걸린 세션에서는 끝나지 않을 수 있다.
+- 세 수가 `stored_denominator = counted_denominator` 이고 `differing_values = 0` 이어야 한다.
+
+총 트로피:
+
+```sql
+with g as (
+    select player_percentile_generation_id as generation_id, reference_at, trophy_window_hours
+    from player_percentile_generation
+    order by reference_at desc, player_percentile_generation_id desc
+    limit 1
+),
+counted as (
+    select coalesce(v.trophies, 0) as value, count(*) as account_count
+    from player_percentile_value v
+    join g on v.received_at > g.reference_at - make_interval(hours => g.trophy_window_hours)
+          and v.received_at <= g.reference_at
+    where v.result = 'FOUND'
+      and not (coalesce(v.trophies, 0) = 0 and coalesce(v.highest_trophies, 0) = 0 and coalesce(v.exp_level, 0) = 1
+               and coalesce(v.brawler_count, 0) = 1 and coalesce(v.victories_3vs3, 0) = 0
+               and coalesce(v.victories_solo, 0) = 0 and coalesce(v.victories_duo, 0) = 0)
+    group by 1
+),
+stored as (
+    select e.key::int as value, e.value::bigint as account_count
+    from player_percentile_distribution d
+    join g on d.player_percentile_generation_id = g.generation_id
+    cross join lateral jsonb_each_text(d.counts) e
+    where d.metric = 'TROPHY'
+)
+select (select generation_id from g) as generation_id,
+       (select d.denominator from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
+        where d.metric = 'TROPHY') as stored_denominator,
+       (select coalesce(sum(account_count), 0) from counted) as counted_denominator,
+       (select count(*) from counted c full join stored s on s.value = c.value
+        where c.account_count is distinct from s.account_count) as differing_values;
+```
+
+경쟁전(세대의 현재 시즌과 창으로 센다. 세대에 경쟁전이 없으면 `stored_denominator` 가 null 이다). 참가 규칙은 "시즌이 현재 시즌이고, 점수가 그 계정의 랭크의 시작 점수이면서 시즌 최고와 같지 않다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
+
+```sql
+with g as (
+    select player_percentile_generation_id as generation_id, reference_at, ranked_season_id, ranked_window_hours
+    from player_percentile_generation
+    order by reference_at desc, player_percentile_generation_id desc
+    limit 1
+),
+start_elo(ranked_rank, elo) as (
+    values (1, 0), (2, 250), (3, 500), (4, 750), (5, 1000), (6, 1250), (7, 1500), (8, 2000), (9, 2500), (10, 3000),
+           (11, 3500), (12, 4000), (13, 4500), (14, 5000), (15, 5500), (16, 6000), (17, 6750), (18, 7500), (19, 8250)
+),
+counted as (
+    select coalesce(v.ranked_elo, 0) as value, count(*) as account_count
+    from player_percentile_value v
+    join g on v.received_at > g.reference_at - make_interval(hours => g.ranked_window_hours)
+          and v.received_at <= g.reference_at
+          and v.ranked_season_id = g.ranked_season_id
+    left join start_elo se on se.ranked_rank = greatest(coalesce(v.ranked_rank, 0), 1)
+    where v.result = 'FOUND'
+      and not (coalesce(v.trophies, 0) = 0 and coalesce(v.highest_trophies, 0) = 0 and coalesce(v.exp_level, 0) = 1
+               and coalesce(v.brawler_count, 0) = 1 and coalesce(v.victories_3vs3, 0) = 0
+               and coalesce(v.victories_solo, 0) = 0 and coalesce(v.victories_duo, 0) = 0)
+      and (se.elo is null
+           or not (coalesce(v.ranked_elo, 0) = se.elo and coalesce(v.highest_season_ranked_elo, 0) = se.elo))
+    group by 1
+),
+stored as (
+    select e.key::int as value, e.value::bigint as account_count
+    from player_percentile_distribution d
+    join g on d.player_percentile_generation_id = g.generation_id
+    cross join lateral jsonb_each_text(d.counts) e
+    where d.metric = 'RANKED'
+)
+select (select generation_id from g) as generation_id,
+       (select d.denominator from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
+        where d.metric = 'RANKED') as stored_denominator,
+       (select coalesce(sum(account_count), 0) from counted) as counted_denominator,
+       (select count(*) from counted c full join stored s on s.value = c.value
+        where c.account_count is distinct from s.account_count) as differing_values;
+```
+
+한 값의 백분위(가장 새 세대의 총 트로피 분포에서. `:v` 에 값을 넣는다. 경쟁전은 `'RANKED'`, 브롤러는 `'BRAWLER_TROPHY'` 와 `d.brawler_brawlstars_id = <브롤러 ID>`):
+
+```sql
+with g as (
+    select player_percentile_generation_id as generation_id
+    from player_percentile_generation
+    order by reference_at desc, player_percentile_generation_id desc
+    limit 1
+)
+select d.denominator,
+       sum(e.value::bigint) filter (where e.key::int >= :v) as at_or_above,
+       100.0 * sum(e.value::bigint) filter (where e.key::int >= :v) / nullif(d.denominator, 0) as percentile
+from player_percentile_distribution d
+join g on d.player_percentile_generation_id = g.generation_id
+cross join lateral jsonb_each_text(d.counts) e
+where d.metric = 'TROPHY'
+group by d.denominator;
+```
+
+크기(설계 4장의 12. 측정은 갓 넣은 때 본체 13GB, 한 달 남짓치를 몰아 고쳐 쓴 뒤 본체 19.5GiB 와 인덱스 1.4GiB 였다):
+
+```sql
+-- 값 테이블의 본체 · 인덱스 · 죽은 줄 · 자동 정리
+select pg_size_pretty(pg_relation_size('player_percentile_value')) as heap,
+       pg_size_pretty(pg_indexes_size('player_percentile_value')) as indexes,
+       n_live_tup, n_dead_tup, last_autovacuum
+from pg_stat_user_tables
+where relname = 'player_percentile_value';
+
+-- 최근 세대의 줄 수와 분포 묶음의 크기
+select g.player_percentile_generation_id, g.reference_at, count(*) as distribution_rows,
+       pg_size_pretty(sum(pg_column_size(d.counts))) as counts_size
+from player_percentile_generation g
+join player_percentile_distribution d on d.player_percentile_generation_id = g.player_percentile_generation_id
+group by g.player_percentile_generation_id, g.reference_at
+order by g.reference_at desc, g.player_percentile_generation_id desc
+limit 3;
+```
+
+## 5. 묶음을 풀지 못해 멈췄을 때
+
+스냅샷의 브롤러 묶음을 풀지 못하면 옮기기가 멈추고 잡이 실패한다. 지점이 나아가지 않으므로 다음 실행도 같은 쪽에서 멈춘다. 그때 옮기기는 그 쪽의 시작 키와 쪽 크기를 error 로그에 남긴다.
+
+```
+[플레이어 백분위] 스냅샷 쪽을 읽지 못했다 receivedAt=<시각>, collectionPlayerId=<ID>, pageSize=<n>
+```
+
+`receivedAt` 을 `:t`, `collectionPlayerId` 를 `:id`, `pageSize` 를 `:n` 에 넣어(시각은 따옴표로 감싼다) 그 쪽을 다시 읽고 묶음의 모양을 본다.
+
+```sql
+select collection_player_id, received_at, result,
+       jsonb_typeof(brawlers) as kind,
+       (select count(*)
+        from jsonb_array_elements(case when jsonb_typeof(brawlers) = 'array' then brawlers else '[]'::jsonb end) e
+        where jsonb_typeof(e) <> 'object'
+           or not (e ? 'brawlerBrawlStarsId' and e ? 'power' and e ? 'rank' and e ? 'trophies' and e ? 'highestTrophies')) as bad_elements
+from collection_player_snapshot
+where received_at >= :t and (received_at > :t or collection_player_id > :id)
+order by received_at, collection_player_id
+limit :n;
+```
+
+- `kind` 가 `array` 도 null 도 아닌 줄과 `bad_elements` 가 0 보다 큰 줄이 깨진 줄이다. 기본값이 없는 필드는 계획 A 의 `CollectionPlayerSnapshotBrawler` 의 다섯(`brawlerBrawlStarsId`, `power`, `rank`, `trophies`, `highestTrophies`)이다.
+- 값의 형이 틀린 것(수 자리에 글자)은 이 SQL 이 잡지 못한다. 찾지 못하면 그 쪽의 줄을 하나씩 열어 본다.
+- 찾은 줄을 어떻게 고칠지는 사용자에게 묻는다.
+
+## 6. 배포 값에 더할 CronJob
+
+`imstargg-deploy/apps/prod/core-batch/values.yaml` 의 `jobs` 에 아래를 더한다. 코드와 같은 커밋 · PR 에 싣지 않는다. 배포 값은 ArgoCD 가 `main` 에서 읽으므로 `main` 에 합쳐지는 순간 CronJob 이 생기고, 새 이미지가 반영되기 전이면 옛 이미지로 떠서(옛 이미지에는 `playerPercentileJob` 이 없다) 실패 알림이 온다. 마이그레이션을 운영 DB 에 적용하고, core-batch 의 새 이미지를 배포해 클러스터 반영을 확인한 뒤 `main` 에 따로 커밋한다.
+
+```yaml
+  - name: player-percentile
+    schedule: "50 * * * *" # 매시 50분
+    args:
+      - "java -jar /app/application.jar --job.name=playerPercentileJob"
+```
+
+- 매시 50분이다. 지금 잡들은 0 · 10 · 20 · 30 · 40분에 돌고 200m 배치 파드는 동시에 셋까지만 뜬다.
+- `args` 는 다른 항목처럼 목록이다. 겹침은 공통 값의 `concurrencyPolicy: Forbid` 가 막는다.
+- 힙 옵션(`JAVA_TOOL_OPTIONS`)은 더하지 않는다. 측정은 기본 최대 힙(512MiB)으로 했고 모자라지 않았다.
+- 첫 실행은 워커가 그때까지 받은 스냅샷을 모두 옮긴다(하루 약 43만 줄씩 쌓인 만큼). 며칠치가 쌓여 있으면 오래 걸리므로 첫 실행의 `옮기기` 줄을 본다. 한 시간을 넘기면 다음 정기 실행은 `concurrencyPolicy: Forbid` 로 건너뛴다.
