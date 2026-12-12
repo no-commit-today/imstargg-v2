@@ -67,7 +67,7 @@ class PlayerPercentileSummaryTest {
             "[playerPercentileJob] 옮기기 read=20 inserted=3 updated=15 skipped=2 " +
                 "previousCheckpoint=2026-12-10T23:00:00Z checkpoint=2026-12-11T00:00:00Z elapsedMs=1500",
             // 1,000 ÷ 17 = 58.8 은 정수로 내린다
-            "[playerPercentileJob] 옮긴 구성 found=17 notFound=1 emptyAccount=2 avgBrawlerCount=58",
+            "[playerPercentileJob] 옮긴 구성 found=17 notFound=1 emptyAccount=2 averageBrawlerCount=58",
             "[playerPercentileJob] 다시 세기 generation=7 referenceAt=2026-12-11T00:00:00Z read=5 elapsedMs=3000 " +
                 "trophyDenominator=5 rankedDenominator=2 brawlerCount=2 minBrawlerDenominator=1 maxBrawlerDenominator=5 " +
                 "distributionValueCount=12",
@@ -135,7 +135,7 @@ class PlayerPercentileSummaryTest {
 
         // then
         assertThat(lineOf(lines = lines, name = "옮긴 구성"))
-            .isEqualTo("[playerPercentileJob] 옮긴 구성 found=0 notFound=3 emptyAccount=0 avgBrawlerCount=-")
+            .isEqualTo("[playerPercentileJob] 옮긴 구성 found=0 notFound=3 emptyAccount=0 averageBrawlerCount=-")
     }
 
     @Test
@@ -150,7 +150,7 @@ class PlayerPercentileSummaryTest {
 
         // then
         assertThat(lineOf(lines = lines, name = "옮긴 구성"))
-            .isEqualTo("[playerPercentileJob] 옮긴 구성 found=2 notFound=3 emptyAccount=1 avgBrawlerCount=50")
+            .isEqualTo("[playerPercentileJob] 옮긴 구성 found=2 notFound=3 emptyAccount=1 averageBrawlerCount=50")
     }
 
     @Test

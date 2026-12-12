@@ -17,7 +17,7 @@ import com.imstargg.core.enums.PlayerPercentile
  *
  * ```
  * [playerPercentileJob] 옮기기 read=<n> inserted=<n> updated=<n> skipped=<n> previousCheckpoint=<시각|-> checkpoint=<시각|-> elapsedMs=<n>
- * [playerPercentileJob] 옮긴 구성 found=<n> notFound=<n> emptyAccount=<n> avgBrawlerCount=<n|->
+ * [playerPercentileJob] 옮긴 구성 found=<n> notFound=<n> emptyAccount=<n> averageBrawlerCount=<n|->
  * [playerPercentileJob] 다시 세기 generation=<세대 ID> referenceAt=<시각> read=<n> elapsedMs=<n> trophyDenominator=<n>
  *   rankedDenominator=<n|-> brawlerCount=<n> minBrawlerDenominator=<n|-> maxBrawlerDenominator=<n|-> distributionValueCount=<n>
  * [playerPercentileJob] 경쟁전 seasonCounts=<시즌 ID:수,…|-> participants=<n|-> nonParticipants=<n|-> currentSeason=<시즌 ID|->
@@ -33,7 +33,7 @@ import com.imstargg.core.enums.PlayerPercentile
  * ```
  * (위의 들여 쓴 줄은 앞 줄에 한 칸으로 이어진다. 실제 로그는 갈래마다 한 줄이다.)
  *
- * - `옮기기` · `옮긴 구성`: [PlayerPercentileSyncResult] 그대로다. `avgBrawlerCount` 는 가진 브롤러 수의 합 ÷ `found` 를 정수로 내린 값이고,
+ * - `옮기기` · `옮긴 구성`: [PlayerPercentileSyncResult] 그대로다. `averageBrawlerCount` 는 가진 브롤러 수의 합 ÷ `found` 를 정수로 내린 값이고,
  *   `found` 가 0 이면 `-` 다. 구성은 실제로 쓴 줄(넣은 줄 + 고친 줄)에서만 센다.
  * - `다시 세기` · `경쟁전` · `분위수` · `표기 흔들림`: 이 실행이 쓴 세대(초안)의 값이다. `generation` 은 이 실행이 쓴 세대의 ID 이고,
  *   지금 읽히는 세대라는 뜻은 아니다. `read` 는 다시 세기가 읽은 줄 수(창 밖 줄 포함)다. 브롤러의 분모는 창 안에 센 계정이 있는 브롤러만 본다.
@@ -101,7 +101,7 @@ object PlayerPercentileSummary {
                     "found" to sync.foundCount,
                     "notFound" to sync.notFoundCount,
                     "emptyAccount" to sync.emptyAccountCount,
-                    "avgBrawlerCount" to averageBrawlerCount,
+                    "averageBrawlerCount" to averageBrawlerCount,
                 ),
         )
     }
