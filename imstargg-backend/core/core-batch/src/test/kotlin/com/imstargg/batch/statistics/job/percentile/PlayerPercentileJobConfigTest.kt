@@ -208,6 +208,26 @@ class PlayerPercentileJobConfigTest(
             .isEqualTo(mapOf(aProfile().trophies to 1L, 61000 to 1L))
     }
 
+    /** 다시 세기가 읽기 시작하는 때(기준 시각에서 거슬러 7일)와 카운터가 거르는 창의 경계가 맞물리는지 본다. */
+    @Test
+    fun `기준 시각에서 꼭 7일 전에 받은 줄은 세지 않고 그 1초 뒤에 받은 줄부터 센다`() {
+        // given
+        val referenceAt = at(0)
+        val sevenDaysBefore = referenceAt.minus(Duration.ofDays(7))
+        saveSnapshot(collectionPlayerId = 1L, receivedAt = sevenDaysBefore)
+        saveSnapshot(collectionPlayerId = 2L, receivedAt = sevenDaysBefore.plusSeconds(1))
+        saveSnapshot(collectionPlayerId = 3L, receivedAt = referenceAt)
+
+        // when
+        val execution = jobOperator.start(sut, jobParameters())
+
+        // then
+        assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+        val newest = newestGeneration()
+        assertThat(newest.referenceAt).isEqualTo(referenceAt)
+        assertThat(denominatorsOf(newest).getValue(PlayerPercentileMetric.TROPHY to 0L)).isEqualTo(2L)
+    }
+
     @Test
     fun `스냅샷 수집이 멈춰 기준 시각이 같아도 세대는 실행마다 난다`() {
         // given
