@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import com.imstargg.CoreBatchContextTest
+import com.imstargg.batch.statistics.implement.percentile.PlayerPercentileSummaryLogger
 import com.imstargg.batch.statistics.implement.percentile.PlayerPercentileValueSyncer
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
 import com.imstargg.core.enums.PlayerPercentileMetric
@@ -86,12 +87,14 @@ class PlayerPercentileJobConfigTest(
 
     private val baseAt = Instant.parse("2026-12-11T00:00:00Z")
 
-    // 옮기기와 스텝의 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다.
-    // 실패하는 실행의 error 줄과 스택이 테스트 출력에 찍히지 않게 그동안 위 로거로 넘기지 않는다
+    // 옮기기 · 스텝 · 요약의 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다.
+    // 실패하는 실행의 error 줄과 스택, 실행마다의 요약 줄이 테스트 출력에 찍히지 않게 그동안 위 로거로 넘기지 않는다
+    private val summaryLogger = LoggerFactory.getLogger(PlayerPercentileSummaryLogger::class.java) as Logger
     private val mutedLoggers =
         listOf(
             LoggerFactory.getLogger(PlayerPercentileValueSyncer::class.java) as Logger,
             LoggerFactory.getLogger(AbstractStep::class.java) as Logger,
+            summaryLogger,
         )
     private val logAppender = ListAppender<ILoggingEvent>()
     private val previousAdditives = mutableMapOf<Logger, Boolean>()
@@ -147,6 +150,26 @@ class PlayerPercentileJobConfigTest(
                 (PlayerPercentileMetric.BRAWLER_TROPHY to 16000001L) to 1L,
             ),
         )
+    }
+
+    @Test
+    fun `실행마다 요약 로그를 남긴다`() {
+        // given
+        saveSnapshot(collectionPlayerId = 1L, receivedAt = at(0))
+
+        // when
+        val execution = jobOperator.start(sut, jobParameters())
+
+        // then
+        assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+        val generationId = generationRepository.findAll().single().id
+        val recountLines =
+            logAppender.list
+                .filter { it.loggerName == summaryLogger.name }
+                .map { it.formattedMessage }
+                .filter { it.startsWith("[playerPercentileJob] 다시 세기 ") }
+        assertThat(recountLines).hasSize(1)
+        assertThat(recountLines.single().split(" ")).contains("generation=$generationId")
     }
 
     @Test
