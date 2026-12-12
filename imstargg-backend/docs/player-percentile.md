@@ -66,7 +66,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 | 표기 흔들림 | `trophy<값>` / `ranked<점수>` / `maxBrawler<값>` / `minBrawler<값>` | 탐침 `<같거나 높은 계정 수>/<분모>:<백분위>`. 분모가 0 이면 `0/0:-`, 분포가 없으면(현재 시즌이 없거나 브롤러가 없으면) `-` | |
 | | `maxBrawler` / `minBrawler` | 세대의 창에 든 브롤러 가운데 분모가 가장 큰 것 / 작은 것의 브롤러 ID. 분모가 같으면 ID 가 작은 쪽 | 실행마다 바뀔 수 있다 |
 
-- **`generation` 이 남아 있지 않을 수 있다.** 세대는 기준 시각이 늦은 차례(같으면 ID 가 큰 차례)로 48개를 남기고, 남기지 않는 세대는 그 세대를 쓴 트랜잭션 안에서 바로 지운다. 기준 시각이 남긴 세대들보다 이른 실행(수동 실행 등)이 낸 세대는 같은 트랜잭션의 정리에서 곧바로 지워지므로, 그 실행의 `다시 세기` 줄의 `generation=<id>` 는 테이블에 없을 수 있다. 지점은 내려가지 않으므로(`syncFrom` 으로 되돌려도 기준 시각은 앞 지점보다 이르지 않다) 2절의 절차대로 한 실행에서는 생기지 않는다. 정기 실행과 겹친 실행이나 지점 줄을 손으로 낮춘 뒤의 실행에서 생길 수 있다.
+- **`generation` 이 남아 있지 않을 수 있다.** 세대는 기준 시각이 늦은 차례(같으면 ID 가 큰 차례)로 48개를 남기고, 남기지 않는 세대는 그 세대를 쓴 트랜잭션 안에서 바로 지운다. 기준 시각이 남긴 세대들보다 이른 실행(수동 실행 등)이 낸 세대는 같은 트랜잭션의 정리에서 곧바로 지워지므로, 그 실행의 `다시 세기` 줄의 `generation=<id>` 는 테이블에 없을 수 있다. 지점은 내려가지 않으므로(`syncFrom` 으로 되돌려도 기준 시각은 앞 지점보다 이르지 않다) 2절의 절차대로 한 실행에서는 생기지 않고, 정기 실행과 겹친 실행에서 생길 수 있다.
 - **평균 키의 이름.** 평균 키는 `averageBrawlerCount` 다. 계획 문서(`docs/superpowers/plans/2026-12-10-player-percentile-distribution.md`)에는 `avgBrawlerCount` 로 적혀 있으나, 용어 사전이 `avg` 를 쓰지 않아 코드에서 바꿨다. 로그를 거를 때는 `averageBrawlerCount` 로 찾는다.
 
 ### 1.2 설계 4장의 확인 항목을 보는 곳
@@ -133,7 +133,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 **ArgoCD 가 `suspend` 를 되돌리는지는 확인하지 못했다.** 배포 값은 ArgoCD 가 `main` 에서 읽어 자동 동기화(selfHeal)하므로, 손으로 바꾼 `suspend` 를 되돌릴 수 있다.
 
 - 이 리포의 배포 값(`imstargg-deploy/apps/prod/core-batch/values.yaml`)은 `suspend` 를 적지 않는다. 공통 값(`cronjob.*`)과 잡마다의 `name` · `schedule` · `args` · `env` 뿐이다.
-- 차트(nct-chart)의 CronJob 틀과 ArgoCD 의 Application 설정은 이 리포 밖에 있다. 로컬의 인프라 리포(`~/Projects/infra`)에도 ArgoCD 와 차트의 파일이 없어 보지 못했다(2026-12-12).
+- 차트(nct-chart)의 CronJob 틀과 ArgoCD 의 Application 설정은 이 리포 밖에 있어 보지 못했다(2026-12-12).
 - 그래서 1 뒤와 4 동안 `.spec.suspend` 가 `true` 로 남아 있는지 본다. 3 을 하기 전에 되돌려진 것을 보면 수동 실행을 띄우지 않고 사용자에게 알린다. 도는 동안 되돌려지면 사용자에게 알리고, 끝난 뒤 3절의 SQL 로 빠짐을 본다. 같은 줄을 여러 번 옮겨도 결과가 같으므로 다시 돌리면 된다.
 
 ## 3. 옮기기가 빠뜨리지 않았는지
