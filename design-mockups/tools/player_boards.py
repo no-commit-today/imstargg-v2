@@ -355,8 +355,13 @@ def player_icon():
 def kpi(shape, label, value, subs, img=None, img_alt=""):
     # 값 앞 그림은 디자인 시스템 isg-kpi__icon(꾸밈, alt="", 1024 미만 16 · 간격 4, 이상 28 · 간격 8, 요청 14)
     pic = '<img class="isg-kpi__icon" src="%s" alt="">' % img if img else ''
+    # 작은 줄은 글자, 또는 (글자, 덧붙일 클래스) — 값이 없으면 줄째 빠지는 백분위 줄에 쓴다
+
+    def sub(s):
+        text, cls = s if isinstance(s, tuple) else (s, "")
+        return '<p class="isg-kpi__sub%s">%s</p>' % (" " + cls if cls else "", text)
     return ('<div class="isg-kpi" data-shape="%s"><p class="isg-kpi__label">%s</p><p class="isg-kpi__value">%s%s</p>%s</div>'
-            % (shape, label, pic, value, "".join('<p class="isg-kpi__sub">%s</p>' % s for s in subs)))
+            % (shape, label, pic, value, "".join(sub(s) for s in subs)))
 
 
 # 최근 25전투에서 나온 값. 목록 상태가 '기록 없음'(empty)이나 '불러오기 실패'(error)이면 값은 –(ink-3), 작은 줄은 빈다
@@ -364,12 +369,23 @@ def kpi(shape, label, value, subs, img=None, img_alt=""):
 RECENT = '<span class="l-has-recent">%s</span><span class="l-no-recent">–</span>'
 
 
+# 백분위(상위 N%, 결정 기록 69장). 값은 플레이어 백분위 API 의 글자 그대로이고 화면은 '상위 ' 와 '%' 만 붙인다.
+# 값이 없으면(조절 '백분위' = none) 줄 · 구절을 두지 않는다. 자리표시도 없다
+PCT_TROPHY = "64.20"
+PCT_RANKED = "0.35"
+
+
 def p1(shape):
+    pct = '<span class="l-has-pct"> · 상위 %s%%</span>' % PCT_RANKED
+    # 1024 미만은 칸이 좁아(360 에서 안쪽 136px) '엘로' 글자를 빼고 잇는다. 값이 없을 때만 '엘로 9,250' 이다
+    elo = "엘로 9,250" + pct if shape == "desktop" else '<span class="l-no-pct">엘로 </span>9,250' + pct
     return ('<div class="isg-kpi-group l-kpi4" data-shape="%s">' % shape
-            + kpi(shape, "트로피", "36,670", ["최고 37,120"], ASSETS["front"]["icon_trophy"])
+            # 트로피 칸: '최고' 줄 앞 작은 줄. 작은 줄은 칸마다 둘까지(디자인 시스템 KeyMetric)
+            + kpi(shape, "트로피", "36,670", [("상위 %s%%" % PCT_TROPHY, "l-has-pct"), "최고 37,120"], ASSETS["front"]["icon_trophy"])
             # 경쟁전 작은 줄은 칸마다 둘(디자인 시스템 KeyMetric). 데스크탑은 칸이 넓어 둘째 줄에 숫자를 붙인다(요청 15 · 16)
-            + kpi(shape, "경쟁전 시즌 51", "마스터 II", ["엘로 9,250", "최고 마스터 III 9,512 · 프로 11,979"] if shape == "desktop"
-                  else ["엘로 9,250", "최고 마스터 III · 프로"], ASSETS["ranked"]["masters_2"])
+            # 백분위는 엘로 줄에 이어 줄 수를 늘리지 않는다
+            + kpi(shape, "경쟁전 시즌 51", "마스터 II", [elo, "최고 마스터 III 9,512 · 프로 11,979"] if shape == "desktop"
+                  else [elo, "최고 마스터 III · 프로"], ASSETS["ranked"]["masters_2"])
             + kpi(shape, "최근 25전투 승률", RECENT % "60%", ["<span class=\"l-has-recent\">15승 10패</span>"])
             + kpi(shape, "트로피 변동", RECENT % "+84", ["<span class=\"l-has-recent\">최근 25전투</span>"])
             + '</div>')
@@ -498,7 +514,7 @@ def gray_mobile():
 
 def desktop():
     profile = profile_desktop()
-    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}">\n'
             '  <dc-import name="HeaderDesktop" current="none" hint-size="100%,64px"></dc-import>\n'
             '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">\n'
             '    ' + profile + '\n'
@@ -516,7 +532,7 @@ def desktop():
 def mobile():
     profile = profile_mobile()
     gray = gray_mobile()
-    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-board="mobile">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}" data-board="mobile">\n'
             '  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
             '    ' + profile + '\n'
@@ -586,6 +602,10 @@ CSS_PROFILE = '''/* 조립 부품(디자인 시스템에 없음, 결정 기록 2
 /* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. 필터 위 P1 은 전체 25전투 그대로(점검 F2).
    모드 셀렉트는 '최근 전투' 카드 머리(요약보다 아래)라 목록만 좁힌다: 요약은 유형 칩만 따른다(요청 15) */
 [data-list="no-result"] .l-filtered { display: none; }
+/* 백분위(조절 '백분위', 결정 기록 69장): 값이 없으면 줄 · 구절 · 항목을 두지 않는다. l-no-pct 는 값이 없을 때만 보이는 것(1024 미만 경쟁전 줄의 '엘로', 표 칸의 –) */
+.l-no-pct { display: none; }
+[data-pct="none"] .l-has-pct { display: none; }
+[data-pct="none"] .l-no-pct { display: inline; }
 '''
 
 CSS_BATTLE = '''/* 두 단(데스크탑): 전투 + 사이드. 1024 에서는 사이드가 아래로 내려간다 */
@@ -678,7 +698,7 @@ HEAD_CLOSE = '''</style>
 HEAD = HEAD_OPEN + CSS_PROFILE + CSS_BATTLE + CSS_RESULT + HEAD_CLOSE
 
 TAIL = '''</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"listState":{"editor":"enum","options":["list","end","error","empty","no-result"],"default":"list"},"$preview":{"width":%d,"height":%d}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"listState":{"editor":"enum","options":["list","end","error","empty","no-result"],"default":"list"},"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},"$preview":{"width":%d,"height":%d}}'>
 class Component extends DCLogic {
   renderVals() {
     // listState: 와이어프레임 데스크탑의 '목록의 다른 상태' 견본(목록 · 목록 끝 · 불러오기 실패 · 기록 없음 · 필터 결과 없음)
@@ -686,7 +706,8 @@ class Component extends DCLogic {
     const listState = this.props.listState ?? 'list';
     const type = listState === 'no-result' ? 'friendly' : 'all';
     const on = (t) => (type === t ? 'true' : 'false');
-    return { theme: this.props.theme ?? 'light', listState: listState,
+    // pctState: 백분위(상위 N%%) 값이 있는 모양(shown)과 없는 모양(none, API 실패 · 값 없음)
+    return { theme: this.props.theme ?? 'light', listState: listState, pctState: this.props.pctState ?? 'shown',
       typeAll: on('all'), typeTrophy: on('trophy'), typeRanked: on('ranked'), typeFriendly: on('friendly'), typeOther: on('other') };
   }
 }
