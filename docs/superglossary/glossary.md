@@ -27,6 +27,7 @@
 | 갱신 | renewal |  |  | 사용자·배치가 요청해 플레이어·클럽 데이터를 다시 받아 오는 일. 수정(update)·새로고침(refresh)과 다르다 |
 | 거슬러 읽기 | lookback |  |  | 기준 날짜에서 며칠 앞의 날짜를 다시 읽음(등록 잡의 d−7, LOOKBACK_DAYS). 기존 관례 PartitionRetentionLookbackTest |
 | 건너감 | hop |  |  | 식의 낱말이 다른 표의 행으로 넘어가는 걸음 |
+| 건너뛰기 | skip |  |  | 할 일을 하지 않고 넘김(앞 틱이 돌고 있어 넘긴 틱 skippedTicks). 식의 걸음 건너감(hop)과 구분한다 |
 | 검사 | validate |  |  | 문서가 정해진 모양인지 봄. validation·invalid 는 활용형 |
 | 검색 | search |  |  | 플레이어·클럽·맵 찾기 |
 | 게시 | publish |  |  | 글이 공개됨(publishedAt) |
