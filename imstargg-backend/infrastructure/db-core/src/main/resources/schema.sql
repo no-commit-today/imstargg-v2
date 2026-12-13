@@ -1008,3 +1008,80 @@ create table if not exists feedback
 );
 create index if not exists ix_feedback__checked__submittedat
     on feedback (checked, submitted_at desc);
+
+-- player_percentile_value table
+-- 백분위에 쓰는 값. 수집 대상 플레이어마다 한 줄이고 키는 stats_player 의 ID 다. 지우지 않는다.
+create table if not exists player_percentile_value
+(
+    collection_player_id      bigint primary key,
+    received_at               timestamptz not null,
+    result                    varchar(25) not null,
+    trophies                  int,
+    highest_trophies          int,
+    exp_level                 int,
+    brawler_count             int,
+    victories_3vs3            int,
+    victories_solo            int,
+    victories_duo             int,
+    ranked_season_id          int,
+    ranked_rank               int,
+    ranked_elo                int,
+    highest_season_ranked_elo int,
+    brawler_trophies          jsonb,
+    created_at                timestamptz not null default now(),
+    updated_at                timestamptz not null default now()
+);
+create index if not exists ix_player_percentile_value__received_at
+    on player_percentile_value (received_at, collection_player_id);
+
+-- player_percentile_checkpoint table
+create table if not exists player_percentile_checkpoint
+(
+    player_percentile_checkpoint_id bigint primary key,
+    synced_received_at              timestamptz,
+    run_count                       bigint      not null,
+    version                         bigint      not null,
+    created_at                      timestamptz not null default now(),
+    updated_at                      timestamptz not null default now()
+);
+
+-- player_percentile_generation table
+-- 백분위 분포의 세대. 한 번의 다시 세기가 낸 한 벌이다. 가장 새 세대는 기준 시각이 가장 늦은 것(같으면 번호가 큰 것)이다.
+create table if not exists player_percentile_generation
+(
+    player_percentile_generation_id bigint generated always as identity primary key,
+    reference_at                    timestamptz not null,
+    trophy_window_hours             int         not null,
+    ranked_season_id                int         null,
+    ranked_window_hours             int         null,
+    created_at                      timestamptz not null default now(),
+    updated_at                      timestamptz not null default now()
+);
+
+-- player_percentile_distribution table
+-- 세대마다 지표 · 브롤러 한 줄. counts 는 값 → 계정 수의 JSON 객체다. 외래 키를 걸지 않는다.
+create sequence if not exists player_percentile_distribution_seq increment by 100;
+create table if not exists player_percentile_distribution
+(
+    player_percentile_distribution_id bigint primary key default nextval('player_percentile_distribution_seq'),
+    player_percentile_generation_id   bigint      not null,
+    metric                            varchar(25) not null,
+    brawler_brawlstars_id             bigint      not null,
+    denominator                       bigint      not null,
+    counts                            jsonb       not null,
+    created_at                        timestamptz not null default now(),
+    updated_at                        timestamptz not null default now()
+);
+create unique index if not exists uk_player_percentile_distribution__1
+    on player_percentile_distribution (player_percentile_generation_id, metric, brawler_brawlstars_id);
+alter sequence player_percentile_distribution_seq owned by player_percentile_distribution.player_percentile_distribution_id;
+
+-- player_percentile_ranked_season table
+-- 경쟁전 시즌이 처음 보인 때. 시즌마다 한 줄이고 고치지 않는다.
+create table if not exists player_percentile_ranked_season
+(
+    ranked_season_id int primary key,
+    first_seen_at    timestamptz null,
+    created_at       timestamptz not null default now(),
+    updated_at       timestamptz not null default now()
+);

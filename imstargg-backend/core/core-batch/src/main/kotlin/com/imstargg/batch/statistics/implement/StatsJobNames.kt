@@ -6,4 +6,5 @@ package com.imstargg.batch.statistics.implement
  */
 object StatsJobNames {
     const val BRAWLER_ITEM_OWNERSHIP_STATS_JOB = "brawlerItemOwnershipStatsJob"
+    const val PLAYER_PERCENTILE_JOB = "playerPercentileJob"
 }
