@@ -218,7 +218,8 @@ describe("PlayerPage — 머리", () => {
     expect(screen.getByText("쇼다운 승")).toBeInTheDocument();
     expect(screen.getByText("경쟁전 시즌 13")).toBeInTheDocument();
     expect(screen.getByText("마스터 II")).toBeInTheDocument();
-    expect(screen.getByText("엘로 9,250")).toBeInTheDocument();
+    // 점수는 값 줄(1024 이상)과 첫 작은 줄(1024 미만)에 한 벌씩 있고 CSS 가 하나만 보인다.
+    expect(screen.getAllByText("9,250")).toHaveLength(2);
     const winRate = screen.getByText("최근 25전투 승률").closest(".isg-kpi")!;
     expect(winRate).toHaveTextContent("67%");
     expect(winRate).toHaveTextContent("2승 1패");
@@ -228,6 +229,38 @@ describe("PlayerPage — 머리", () => {
     expect(within(tabs).getByRole("link", { name: /브롤러/ })).toHaveTextContent("1/2");
     expect(screen.getByText("탭 내용")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "전적 갱신" })).toBeInTheDocument();
+  });
+
+  it("머리에 백분위를 '최고' 줄 앞에 보이고 '엘로' 라는 말은 없다", async () => {
+    useApi({ found: true, initial: renewal({}) });
+    await renderPage();
+    expect(screen.getByText("상위 64.20%")).toBeInTheDocument();
+    expect(screen.getAllByText(/상위 0\.35%/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/엘로/)).toBeNull();
+    const trophy = screen.getByText("상위 64.20%");
+    const best = screen.getByText(/^최고 [\d,]+$/);
+    expect(trophy.closest(".isg-kpi")).toBe(best.closest(".isg-kpi"));
+    expect(trophy.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("백분위가 없으면 '상위' 줄이 없고 자리표시도 없다", async () => {
+    useApi({ found: true, initial: renewal({}), percentile: 404 });
+    await renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
+    expect(screen.queryByText(/상위/)).toBeNull();
+    expect(screen.queryByText(/엘로/)).toBeNull();
+    const subs = (label: string) => [...screen.getByText(label).closest(".isg-kpi")!.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
+    expect(subs("트로피")).toEqual(["최고 59,976"]);
+    expect(subs("경쟁전 시즌 13")).toEqual(["9,250", "최고 마스터 III 9,512 · 프로 11,979"]);
+    expect(screen.getByText("경쟁전 시즌 13").closest(".isg-kpi")).not.toHaveTextContent("–");
+  });
+
+  it("순위표 그림은 꾸밈이다", async () => {
+    useApi({ found: true, initial: renewal({}) });
+    await renderPage();
+    const icons = [...document.querySelectorAll('img[src="/assets/icon_leaderboards.png"]')];
+    expect(icons.length).toBeGreaterThan(0);
+    icons.forEach((img) => expect(img).toHaveAttribute("alt", ""));
   });
 
   it("전투가 없으면 최근 25전투 승률 · 트로피 변동은 '–'", async () => {
