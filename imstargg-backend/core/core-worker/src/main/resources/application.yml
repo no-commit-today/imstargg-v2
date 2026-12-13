@@ -106,6 +106,6 @@ app:
       enabled: true
       interval: 2s
       player-count: 5            # 파드당 초당 2.5회. 파드 수(2)와 곱한 값으로 한 바퀴의 길이를 먼저 낸다
-      candidate-multiplier: 10   # 후보는 받을 수의 10배. 올리면 풀이 더 빨리 찬다
+      candidate-multiplier: 10   # 후보 목표는 받을 수 × 10 × 0.87, 고르는 ID 는 표시 비율로 나눠 늘고 상한은 그 10배. 올리면 풀이 더 빨리 찬다
       concurrency: 2             # DB 연결(파드당 5)을 갱신 · 전투 수집과 나눠 쓴다
       summary-interval: 5m

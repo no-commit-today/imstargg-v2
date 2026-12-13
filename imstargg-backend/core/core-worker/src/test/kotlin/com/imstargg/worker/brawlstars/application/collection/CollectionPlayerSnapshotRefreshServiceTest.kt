@@ -219,7 +219,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     }
 
     @Test
-    fun `뽑는 수는 후보 목표의 10배를 넘지 않는다`() {
+    fun `고르는 ID 는 playerCount 와 candidateMultiplier 를 곱한 수의 10배를 넘지 않는다`() {
         // given
         val idCounts = mutableListOf<Int>()
         every { candidateReader.read(capture(idCounts)) } answers { read(emptyList(), idCount = firstArg()) }
