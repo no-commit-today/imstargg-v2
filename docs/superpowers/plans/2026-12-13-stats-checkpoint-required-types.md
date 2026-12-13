@@ -1,5 +1,7 @@
 # 체크포인트 필수 유형만 읽기 (호환 릴리스) Implementation Plan
 
+> **2026-12-14 바뀜(사용자 결정):** 이 변경을 따로 릴리스하지 않고 밴 통계(#193)와 한 릴리스로 낸다. Task 3 의 넘어가는 조건(옛 core-api 파드 0)은 그 릴리스의 core-api 배포 뒤 · core-batch 배포 앞에 본다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** core-api 가 통계 체크포인트를 필수 다섯 유형만 골라 읽게 해서, 뒤에 통계 유형이 더해지거나 지워져도 패치 목록과 통계 화면이 멈추지 않게 한다.
