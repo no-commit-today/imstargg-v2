@@ -95,6 +95,7 @@
 | 링크 | link |  |  | 글의 주소와 주소 키 |
 | 마스터즈 | masters |  |  | 경쟁전 랭크 값 MASTERS_1~MASTERS_3 (RankedRank) |
 | 마지막 | last |  |  | 가장 나중 것(last_battle_at). 목록의 최근은 recent |
+| 만들 수 없음 | unbuildable |  |  | 공식 API 응답에서 전체 수집 전투를 만들 수 없음(팀·플레이어·브롤러가 없거나 빔, unbuildableBattles) |
 | 만들기 | build |  |  | 원본을 읽어 문서나 보고서를 만듦. built 는 활용형. 행·리소스의 생성(create)과 구분한다 |
 | 만족 | satisfied |  |  | 만족도 값(SATISFIED·VERY_SATISFIED) |
 | 만족도 | rating |  |  | 피드백 만족도 5단계 |
