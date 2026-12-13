@@ -139,7 +139,7 @@ python3 -B "$S/board.py" --data "$DATA" --level "$LEVEL" --theme Hub \
 
 2. 등록 목록의 사본에 그 행들을 더한 `inventory.json`을 만들고 그린다. 처음 볼 때는 `--id`로 그 이벤트만 그려도 된다.
 3. 6절대로 검토한다. 갤러리 맨 앞의 "등록 전 이벤트"에 나온다.
-4. 사용자가 시키면 `core-admin`에 이벤트를 등록한다(관리자 화면의 이벤트 관리에서 해도 된다): `POST /events`, 본문 `{"brawlStarsId": …, "modeId": …, "mapName": "영어 이름", "mapNames": {"KOREAN": "…", "ENGLISH": "…"}}`. 먼저 `GET /event-modes`에 그 모드가 있는지 본다. 없는 모드의 id를 보내면 모드 없는 이벤트로 저장되므로, 모드부터 등록한다. 이미 등록된 id는 다시 만들 수 없고 이름만 `PUT /events/{id}/messages`로 고친다.
+4. 사용자가 시키면 `core-admin`에 이벤트를 등록한다(관리자 화면의 이벤트 관리에서 해도 된다): `POST /events`, 본문 `{"brawlStarsId": …, "modeBrawlStarsId": …, "mapName": "영어 이름", "mapNames": {"KOREAN": "…", "ENGLISH": "…"}}`. 목록의 `modeId` 값을 요청의 `modeBrawlStarsId`에 넣는다. 먼저 `GET /event-modes`에 그 모드가 있는지 본다. 없는 모드의 id를 보내면 모드 없는 이벤트로 저장되므로, 모드부터 등록한다. 등록 직후 `GET /events`에서 해당 이벤트의 `modeBrawlStarsName`이 위 모드의 `brawlStarsName`과 일치하는지 확인한다. 이미 등록된 id는 다시 만들 수 없고 이름만 `PUT /events/{id}/messages`로 고친다.
 5. 8절로 이미지를 올린다. 등록되지 않은 id는 업로드가 거절한다.
 
 게임에 나온 이벤트만 등록하고 올린다.

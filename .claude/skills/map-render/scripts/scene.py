@@ -43,7 +43,7 @@ TERRAIN_CAUSES = frozenset({
 })
 # Causes the object, metadata and frame rules can record.
 OBJECT_CAUSES = frozenset({
-    "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone",
+    "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone", "hotzone_2v2",
     "heist_safe", "paintball_ball", "superhockey_puck", "cooking_wok", "mechavan_track", "spawn_hunter", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
     "goal_art_unscreened", "goal_pos_ambiguous", "goal_mode_unscreened", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
     "springboard", "healing", "meta_t", "meta_c", "unknown_symbol", "unknown_metadata", "multiframe", "order_obj_tile",
@@ -122,6 +122,7 @@ OBJECTIVES = {
     "AirHockey": Objective(BALL, BRAWL_BALL, (0, 0), None),
     "SuperHockey": Objective(BALL, BRAWL_BALL, (0, 0), "superhockey_puck"),
     "KingOfHill": Objective(None, "icon_hotzone", (10, -2), "hotzone"),
+    "KingOfHill2v2": Objective(None, "icon_hotzone", (10, -2), "hotzone_2v2"),
     "Heist": Objective(SAFE, "heist_safe", (10, 10), "heist_safe"),
     "PaintBall": Objective(BALL, None, (0, 0), "paintball_ball"),
 }

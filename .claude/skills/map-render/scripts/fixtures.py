@@ -293,7 +293,7 @@ TEAMS = {"Showdown": (10, 1), "DuoShowdown": (5, 2), "TrioShowdown": (4, 3), "Lo
          "LoadedDuoShowdown": (5, 2), "LargeShowdown": (20, 1), "LargeShowdownDuo": (10, 2), "Takedown": (10, 1),
          "Extraction": (10, 1), "DeathmatchFFA": (10, 1), "GunGame": (10, 1), "BossFight": (1, 3),
          "RoboRumble": (1, 3), "CoopCooking": (1, 3), "MechaVan": (1, 3), "HunterSurvivor": (2, 2), "TagTeam": (2, 1), "Deathmatch5v5": (2, 5), "BrawlBall5v5": (2, 5),
-         "GemGrab5v5": (2, 5), "Knockout5v5": (2, 5)}
+         "GemGrab5v5": (2, 5), "Knockout5v5": (2, 5), "Knockout2v2": (2, 2), "KingOfHill2v2": (2, 2)}
 THEME_COLUMNS = ("Name TileSetPrefix Island MapPreviewBGColorRed MapPreviewBGColorGreen MapPreviewBGColorBlue "
                  "MapPreviewSkyColorRed MapPreviewSkyColorGreen MapPreviewSkyColorBlue "
                  "MapPreviewGemGrabSpawnHoleExportName MapPreviewBallExportName MapPreviewGoal1ExportName "
