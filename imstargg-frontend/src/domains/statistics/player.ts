@@ -1,6 +1,7 @@
 import type {
   PlayerBrawlerStatsItemResponse,
   PlayerBrawlerStatsResponse,
+  PlayerPercentileResponse,
 } from "@/domains/statistics/dto";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawler } from "@/domains/brawler/model";
@@ -36,4 +37,19 @@ export function toPlayerBrawlerStatsItem(
 
 export function toPlayerSeasonStats(dto: PlayerBrawlerStatsResponse): PlayerSeasonStats {
   return { totalBattleCount: dto.totalBattleCount, items: dto.items.map(toPlayerBrawlerStatsItem) };
+}
+
+/** 플레이어 백분위. 값은 응답의 글자 그대로(`"64.20"`), 없으면 null. 브롤러는 번호로 찾는다(값이 있는 브롤러만). */
+export interface PlayerPercentile {
+  trophy: string | null;
+  ranked: string | null;
+  brawlerTrophies: Readonly<Record<number, string>>;
+}
+
+export function toPlayerPercentile(res: PlayerPercentileResponse): PlayerPercentile {
+  return {
+    trophy: res.trophy,
+    ranked: res.ranked,
+    brawlerTrophies: Object.fromEntries(res.brawlers.map((b) => [b.brawlerId, b.trophy])),
+  };
 }

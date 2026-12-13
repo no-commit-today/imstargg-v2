@@ -100,3 +100,16 @@ export interface PlayerBrawlerStatsResponse {
   totalBattleCount: number;
   items: PlayerBrawlerStatsItemResponse[];
 }
+
+/** 백분위는 소수 둘째 자리 글자(`"64.20"`)다. 숫자로 바꾸면 끝 0 을 잃는다. */
+export interface PlayerBrawlerPercentileResponse {
+  brawlerId: number;
+  trophy: string;
+}
+
+/** 값이 없으면 null, brawlers 는 값이 있는 브롤러만(브롤러 ID 오름차순). */
+export interface PlayerPercentileResponse {
+  trophy: string | null;
+  ranked: string | null;
+  brawlers: PlayerBrawlerPercentileResponse[];
+}

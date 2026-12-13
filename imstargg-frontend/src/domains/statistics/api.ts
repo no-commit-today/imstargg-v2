@@ -10,6 +10,7 @@ import type {
   BrawlerTrioResultStatsItemResponse,
   BrawlerTrophyRangeDto,
   PlayerBrawlerStatsResponse,
+  PlayerPercentileResponse,
   StatsPatchResponse,
   StatsTierRangeDto,
 } from "@/domains/statistics/dto";
@@ -74,6 +75,12 @@ export const statsApi = {
   itemOwnership: (p: ItemOwnershipParams, opts?: FetchOpts) =>
     apiFetch<BrawlerItemOwnershipStatsResponse>(
       `/v1/statistics/brawler/item/ownership${buildQuery(p)}`,
+      opts,
+    ),
+
+  playerPercentile: (tag: string, opts?: FetchOpts) =>
+    apiFetch<PlayerPercentileResponse>(
+      `/v1/statistics/players/${toUrlPath(tag)}/percentile`,
       opts,
     ),
 };

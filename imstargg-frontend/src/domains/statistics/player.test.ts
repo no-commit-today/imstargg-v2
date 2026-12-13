@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toPlayerBrawlerStatsItem, toPlayerSeasonStats } from "@/domains/statistics/player";
+import { toPlayerBrawlerStatsItem, toPlayerPercentile, toPlayerSeasonStats } from "@/domains/statistics/player";
 import type { PlayerBrawlerStatsItemResponse } from "@/domains/statistics/dto";
 
 describe("toPlayerBrawlerStatsItem", () => {
@@ -57,5 +57,16 @@ describe("toPlayerSeasonStats", () => {
     });
     expect(result.totalBattleCount).toBe(20);
     expect(result.items.map((i) => i.brawler?.id)).toEqual([1, 2]);
+  });
+});
+
+describe("toPlayerPercentile", () => {
+  it("toPlayerPercentile 은 값을 글자 그대로 두고 브롤러를 번호로 찾게 바꾼다", () => {
+    expect(
+      toPlayerPercentile({ trophy: "64.20", ranked: "0.35", brawlers: [{ brawlerId: 16000000, trophy: "10.00" }, { brawlerId: 16000001, trophy: "4.52" }] }),
+    ).toEqual({ trophy: "64.20", ranked: "0.35", brawlerTrophies: { 16000000: "10.00", 16000001: "4.52" } });
+  });
+  it("toPlayerPercentile 은 값이 없는 응답을 그대로 옮긴다", () => {
+    expect(toPlayerPercentile({ trophy: null, ranked: null, brawlers: [] })).toEqual({ trophy: null, ranked: null, brawlerTrophies: {} });
   });
 });
