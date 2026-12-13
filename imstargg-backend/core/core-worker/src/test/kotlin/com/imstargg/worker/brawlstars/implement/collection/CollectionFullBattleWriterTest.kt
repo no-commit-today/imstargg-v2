@@ -68,7 +68,12 @@ class CollectionFullBattleWriterTest(
     fun `7일이 지난 전투는 저장하지 않는다`() {
         // given
         val now = Instant.parse("2026-12-14T03:00:00Z")
-        val writer = CollectionFullBattleWriter(Clock.fixed(now, KOREA_ZONE), repository, teamPlayerRepository)
+        val writer =
+            CollectionFullBattleWriter(
+                clock = Clock.fixed(now, KOREA_ZONE),
+                repository = repository,
+                teamPlayerRepository = teamPlayerRepository,
+            )
         val sevenDaysAgo = now.minus(Duration.ofDays(7))
 
         // when

@@ -168,7 +168,7 @@ class CollectionBattlePlayerTagReaderTest(
     @Test
     fun `전체 수집 전투의 태그는 플레이어마다 한 번 읽는다`() {
         // given
-        val battle = support.saveFullBattle("k1", listOf(listOf("#DUEL1"), listOf("#DUEL2")), brawlerCount = 3)
+        val battle = support.saveFullBattle(battleKey = "k1", teams = listOf(listOf("#DUEL1"), listOf("#DUEL2")), brawlerCount = 3)
         val spied = spyk(teamPlayerRepository)
         val reader = CollectionBattlePlayerTagReader(spied)
 
@@ -184,15 +184,15 @@ class CollectionBattlePlayerTagReaderTest(
     fun `묶음에 없는 전투의 태그는 읽지 않는다`() {
         // given
         val day = Instant.parse("2026-11-01T03:00:00Z")
-        val first = support.saveFullBattle("k1", listOf(listOf("#FIRST1"), listOf("#FIRST2")), battleAt = day)
-        val notInChunk = support.saveFullBattle("k2", listOf(listOf("#SKIP1"), listOf("#SKIP2")), battleAt = day)
+        val first = support.saveFullBattle(battleKey = "k1", teams = listOf(listOf("#FIRST1"), listOf("#FIRST2")), battleAt = day)
+        val notInChunk = support.saveFullBattle(battleKey = "k2", teams = listOf(listOf("#SKIP1"), listOf("#SKIP2")), battleAt = day)
         val otherDate =
             support.saveFullBattle(
-                "k3",
-                listOf(listOf("#OTHER1"), listOf("#OTHER2")),
+                battleKey = "k3",
+                teams = listOf(listOf("#OTHER1"), listOf("#OTHER2")),
                 battleAt = Instant.parse("2026-11-02T03:00:00Z"),
             )
-        val last = support.saveFullBattle("k4", listOf(listOf("#LAST1"), listOf("#LAST2")), battleAt = day)
+        val last = support.saveFullBattle(battleKey = "k4", teams = listOf(listOf("#LAST1"), listOf("#LAST2")), battleAt = day)
         assertThat(listOf(first.id!!, notInChunk.id!!, otherDate.id!!, last.id!!)).isSorted()
         val spied = spyk(teamPlayerRepository)
         val reader = CollectionBattlePlayerTagReader(spied)
@@ -217,7 +217,7 @@ class CollectionBattlePlayerTagReaderTest(
     fun `팀원 행이 없는 전체 수집 전투는 그 전투의 번호로 실패한다`() {
         // given
         val withRows = support.saveFullBattle("k1", listOf(listOf("#A1"), listOf("#A2")))
-        val empty = support.saveFullBattle("k2", listOf(listOf("#B1"), listOf("#B2")), brawlerCount = 0)
+        val empty = support.saveFullBattle(battleKey = "k2", teams = listOf(listOf("#B1"), listOf("#B2")), brawlerCount = 0)
 
         // when & then
         assertThatThrownBy { sut.fullTagsOf(fullHeadersOf(withRows, empty)) }

@@ -123,7 +123,7 @@ class CollectionPlayerSyncJobConfigTest(
     fun `전체 수집 전투에만 나온 태그는 표시 없이 등록된다`() {
         // given
         val date = LocalDate.of(2026, 11, 24)
-        support.saveFullBattle("full-D", listOf(listOf("#F1"), listOf("#F2")), battleAt = noonOf(date))
+        support.saveFullBattle(battleKey = "full-D", teams = listOf(listOf("#F1"), listOf("#F2")), battleAt = noonOf(date))
 
         // when
         val execution = jobOperator.start(sut, jobParameters(date))
@@ -138,7 +138,7 @@ class CollectionPlayerSyncJobConfigTest(
         // given
         val date = LocalDate.of(2026, 11, 25)
         saveBattles(date, "D")
-        support.saveFullBattle("full-D", listOf(listOf("#DR1"), listOf("#F1")), battleAt = noonOf(date))
+        support.saveFullBattle(battleKey = "full-D", teams = listOf(listOf("#DR1"), listOf("#F1")), battleAt = noonOf(date))
 
         // when
         val execution = jobOperator.start(sut, jobParameters(date))
@@ -158,7 +158,7 @@ class CollectionPlayerSyncJobConfigTest(
         val date = LocalDate.of(2026, 11, 26)
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#M1").withStatsTarget(true).build())
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#U1").withStatsTarget(false).build())
-        support.saveFullBattle("full-D", listOf(listOf("#M1"), listOf("#U1")), battleAt = noonOf(date))
+        support.saveFullBattle(battleKey = "full-D", teams = listOf(listOf("#M1"), listOf("#U1")), battleAt = noonOf(date))
 
         // when
         val execution = jobOperator.start(sut, jobParameters(date))
@@ -174,8 +174,8 @@ class CollectionPlayerSyncJobConfigTest(
     fun `전체 수집 전투의 7일 전 날짜도 읽는다`() {
         // given
         val date = LocalDate.of(2026, 11, 27)
-        support.saveFullBattle("full-L", listOf(listOf("#L1"), listOf("#L2")), battleAt = noonOf(date.minusDays(7)))
-        support.saveFullBattle("full-M", listOf(listOf("#M1"), listOf("#M2")), battleAt = noonOf(date.minusDays(3)))
+        support.saveFullBattle(battleKey = "full-L", teams = listOf(listOf("#L1"), listOf("#L2")), battleAt = noonOf(date.minusDays(7)))
+        support.saveFullBattle(battleKey = "full-M", teams = listOf(listOf("#M1"), listOf("#M2")), battleAt = noonOf(date.minusDays(3)))
 
         // when
         val execution = jobOperator.start(sut, jobParameters(date))
@@ -207,8 +207,12 @@ class CollectionPlayerSyncJobConfigTest(
         val date = LocalDate.of(2026, 11, 22)
         val lookbackDate = date.minusDays(CollectionPlayerSyncJobConfig.LOOKBACK_DAYS)
         saveBattles(date, "D")
-        support.saveFullBattle("full-D", listOf(listOf("#FD1"), listOf("#FD2"), listOf("#FD3")), battleAt = noonOf(date))
-        support.saveFullBattle("full-L", listOf(listOf("#FL1")), battleAt = noonOf(lookbackDate))
+        support.saveFullBattle(
+            battleKey = "full-D",
+            teams = listOf(listOf("#FD1"), listOf("#FD2"), listOf("#FD3")),
+            battleAt = noonOf(date),
+        )
+        support.saveFullBattle(battleKey = "full-L", teams = listOf(listOf("#FL1")), battleAt = noonOf(lookbackDate))
 
         // when
         val execution = jobOperator.start(sut, jobParameters(date))

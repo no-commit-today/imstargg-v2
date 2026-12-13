@@ -100,7 +100,7 @@ spring:
 
 # brawlstars-client.yml 의 prod 값(초당 10회, core-batch 와 공용)을 worker 만 덮는다. 제한기는 파드마다 따로 걸리므로
 # 파드 수 × 이 값이 키 수 × 60(client README 의 키당 한도)을 넘지 않게 둔다. 통계 축적(초당 약 8.3회), 스냅샷 순회
-# (초당 2.5회, 아래 collection-player-snapshot-refresh), 전체 수집(켰을 때 초당 약 0.08회, collection-full-battle)을
+# (초당 2.5회, 아래 collection-player-snapshot-refresh), 전체 수집(켰을 때 파드당 초당 약 0.08회, collection-full-battle)을
 # 뺀 나머지(초당 약 19회)가 갱신 몫이다
 resilience4j.ratelimiter:
   instances:

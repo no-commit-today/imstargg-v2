@@ -216,7 +216,7 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
         )
 
         // when
-        val found = repository.findAllFullBattlePlayerTags(listOf(day), 10L, 20L)
+        val found = repository.findAllFullBattlePlayerTags(battleDates = listOf(day), fromBattleId = 10L, toBattleId = 20L)
 
         // then
         assertThat(found).containsExactlyInAnyOrder(
@@ -303,11 +303,11 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
         repository.saveAllFullBattleTeamPlayers(listOf(aFullBattleRow(battleId = 10L, brawlerIdx = 0)))
 
         // when
-        val found = repository.findAllFullBattlePlayerTags(emptyList(), 0L, 100L)
+        val found = repository.findAllFullBattlePlayerTags(battleDates = emptyList(), fromBattleId = 0L, toBattleId = 100L)
 
         // then
         assertThat(found).isEmpty()
-        assertThat(repository.findAllFullBattlePlayerTags(listOf(day), 0L, 100L)).hasSize(1)
+        assertThat(repository.findAllFullBattlePlayerTags(battleDates = listOf(day), fromBattleId = 0L, toBattleId = 100L)).hasSize(1)
     }
 
     private fun aFullBattleRow(

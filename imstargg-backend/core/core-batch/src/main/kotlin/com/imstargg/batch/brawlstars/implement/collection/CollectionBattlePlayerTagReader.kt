@@ -36,7 +36,11 @@ class CollectionBattlePlayerTagReader(
 
         val tags = LinkedHashSet<String>()
         val foundIds = HashSet<Long>(battleIds.size * 2)
-        for (row in teamPlayerRepository.findAllFullBattlePlayerTags(battleDates, battleIds.min(), battleIds.max())) {
+        for (row in teamPlayerRepository.findAllFullBattlePlayerTags(
+            battleDates = battleDates,
+            fromBattleId = battleIds.min(),
+            toBattleId = battleIds.max(),
+        )) {
             if (row.battleId !in battleIds) continue
             foundIds.add(row.battleId)
             tags.add(row.brawlStarsTag)
