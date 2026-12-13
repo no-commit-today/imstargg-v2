@@ -375,17 +375,26 @@ PCT_TROPHY = "64.20"
 PCT_RANKED = "0.35"
 
 
+def pct_text(value):
+    """'상위 N%' 앞에 순위표 그림(팬 키트 icon_leaderboards, 꾸밈)을 둔다(사람 지시 2026-12-13)."""
+    return '<img class="l-pct-icon" src="%s" alt="">상위 %s%%' % (ASSETS["fankit"]["icon_leaderboards"], value)
+
+
 def p1(shape):
-    pct = '<span class="l-has-pct"> · 상위 %s%%</span>' % PCT_RANKED
-    # 1024 미만은 칸이 좁아(360 에서 안쪽 136px) '엘로' 글자를 빼고 잇는다. 값이 없을 때만 '엘로 9,250' 이다
-    elo = "엘로 9,250" + pct if shape == "desktop" else '<span class="l-no-pct">엘로 </span>9,250' + pct
+    # 경쟁전 점수에는 '엘로' 라는 말을 쓰지 않는다(사람 지시 2026-12-13).
+    # 1024 이상: 점수를 랭크 이름 옆에 작게 둔다. 자리가 모자라면(긴 이름 + 좁은 칸) 점수만 아래 줄로 내려간다.
+    # 1024 미만: 이름만으로 칸이 찬다(360 에서 '다이아몬드 III' 134 / 136px). 점수는 첫 작은 줄 맨 앞이고 그림이 '상위' 와 가른다
+    if shape == "desktop":
+        rank = '<span class="l-kpi-rank"><span class="l-kpi-name">마스터 II</span><span class="l-kpi-score body-strong">9,250</span></span>'
+        subs = [(pct_text(PCT_RANKED), "l-has-pct"), "최고 마스터 III 9,512 · 프로 11,979"]
+    else:
+        rank = "마스터 II"
+        subs = ['9,250<span class="l-has-pct l-pct-after">%s</span>' % pct_text(PCT_RANKED), "최고 마스터 III · 프로"]
     return ('<div class="isg-kpi-group l-kpi4" data-shape="%s">' % shape
             # 트로피 칸: '최고' 줄 앞 작은 줄. 작은 줄은 칸마다 둘까지(디자인 시스템 KeyMetric)
-            + kpi(shape, "트로피", "36,670", [("상위 %s%%" % PCT_TROPHY, "l-has-pct"), "최고 37,120"], ASSETS["front"]["icon_trophy"])
+            + kpi(shape, "트로피", "36,670", [(pct_text(PCT_TROPHY), "l-has-pct"), "최고 37,120"], ASSETS["front"]["icon_trophy"])
             # 경쟁전 작은 줄은 칸마다 둘(디자인 시스템 KeyMetric). 데스크탑은 칸이 넓어 둘째 줄에 숫자를 붙인다(요청 15 · 16)
-            # 백분위는 엘로 줄에 이어 줄 수를 늘리지 않는다
-            + kpi(shape, "경쟁전 시즌 51", "마스터 II", [elo, "최고 마스터 III 9,512 · 프로 11,979"] if shape == "desktop"
-                  else [elo, "최고 마스터 III · 프로"], ASSETS["ranked"]["masters_2"])
+            + kpi(shape, "경쟁전 시즌 51", rank, subs, ASSETS["ranked"]["masters_2"])
             + kpi(shape, "최근 25전투 승률", RECENT % "60%", ["<span class=\"l-has-recent\">15승 10패</span>"])
             + kpi(shape, "트로피 변동", RECENT % "+84", ["<span class=\"l-has-recent\">최근 25전투</span>"])
             + '</div>')
@@ -602,10 +611,18 @@ CSS_PROFILE = '''/* 조립 부품(디자인 시스템에 없음, 결정 기록 2
 /* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. 필터 위 P1 은 전체 25전투 그대로(점검 F2).
    모드 셀렉트는 '최근 전투' 카드 머리(요약보다 아래)라 목록만 좁힌다: 요약은 유형 칩만 따른다(요청 15) */
 [data-list="no-result"] .l-filtered { display: none; }
-/* 백분위(조절 '백분위', 결정 기록 69장): 값이 없으면 줄 · 구절 · 항목을 두지 않는다. l-no-pct 는 값이 없을 때만 보이는 것(1024 미만 경쟁전 줄의 '엘로', 표 칸의 –) */
+/* 백분위(조절 '백분위', 결정 기록 69장): 값이 없으면 줄 · 구절 · 항목을 두지 않는다. l-no-pct 는 값이 없을 때만 보이는 것(표 칸의 –) */
 .l-no-pct { display: none; }
 [data-pct="none"] .l-has-pct { display: none; }
 [data-pct="none"] .l-no-pct { display: inline; }
+/* '상위 N%%' 앞의 순위표 그림(꾸밈). 작은 줄 글자(13px)에 맞춘다. 1024 미만은 12px 이고, 경쟁전 줄에서는 점수 뒤에 서서 점수와 '상위' 를 가른다 */
+.l-pct-icon { width: 14px; height: 14px; margin-right: var(--space-4); vertical-align: -2px; object-fit: contain; }
+[data-shape="mobile"] .l-pct-icon { width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; }
+.l-pct-after > .l-pct-icon { margin-left: var(--space-4); }
+/* 경쟁전 칸의 점수(1024 이상): 랭크 이름 옆 작은 수. 이름은 끊지 않고, 자리가 모자라면 점수만 아래 줄로 내려간다(내려간 줄은 점수 글자 높이) */
+.l-kpi-rank { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); min-width: 0; }
+.l-kpi-name { white-space: nowrap; }
+.l-kpi-score { letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 '''
 
 CSS_BATTLE = '''/* 두 단(데스크탑): 전투 + 사이드. 1024 에서는 사이드가 아래로 내려간다 */
