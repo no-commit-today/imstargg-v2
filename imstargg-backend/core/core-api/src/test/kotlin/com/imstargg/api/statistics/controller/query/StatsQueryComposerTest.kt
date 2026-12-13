@@ -2,13 +2,13 @@ package com.imstargg.api.statistics.controller.query
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
+import com.imstargg.api.statistics.domain.StatsPatches
 import com.imstargg.api.support.CacheNames
 import com.imstargg.api.support.CoreException
 import com.imstargg.api.support.ErrorType
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
 import com.imstargg.core.enums.StatsTierRange
-import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.BrawlerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.brawler.repository.BrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
@@ -98,7 +98,7 @@ class StatsQueryComposerTest(
     private fun saveSelectablePatch(patchDate: LocalDate): BrawlStarsPatchEntity {
         val patch = brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(patchDate, ""))
         statsCheckpointJpaRepository.saveAll(
-            StatsType.entries.map {
+            StatsPatches.REQUIRED_STATS_TYPES.map {
                 StatsCheckpointEntity(
                     statsType = it,
                     brawlStarsPatchId = patch.id!!,
