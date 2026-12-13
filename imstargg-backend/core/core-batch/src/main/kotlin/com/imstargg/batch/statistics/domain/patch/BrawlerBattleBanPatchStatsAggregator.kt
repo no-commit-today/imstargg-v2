@@ -27,6 +27,7 @@ class BrawlerBattleBanPatchStatsAggregator : PatchStatsAggregator<StatsResultBat
 
     override fun aggregate(battle: StatsResultBattle) {
         val battleType = EnumCodeType.findByCode<BattleType>(battle.type) ?: return
+        // 결과를 알 수 없는 전투는 다른 결과형 집계기처럼 건너뛴다(결과는 밴 집계에 쓰지 않는다)
         EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
         if (battleType != BattleType.SOLO_RANKED) return
         if (battle.teams.size != TEAM_COUNT || battle.teams.any { it.size != TEAM_SIZE }) return

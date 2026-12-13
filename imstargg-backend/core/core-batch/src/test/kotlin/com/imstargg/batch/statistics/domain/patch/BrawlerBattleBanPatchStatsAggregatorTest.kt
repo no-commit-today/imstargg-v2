@@ -52,6 +52,11 @@ class BrawlerBattleBanPatchStatsAggregatorTest {
     }
 
     @Test
+    fun `로비 최저 랭크가 신화보다 낮으면 어느 구간에도 들지 않는다`() {
+        assertThat(aggregate(rankedThreeVsThree(listOf(MYTHIC - 1, MASTERS, MASTERS, MASTERS, MASTERS, MASTERS), sixBans))).isEmpty()
+    }
+
+    @Test
     fun `한 팀 안에서 같은 브롤러를 둘이 밴해도 전투는 1, 슬롯은 센 대로다`() {
         val counts = aggregate(rankedThreeVsThree(List(6) { MYTHIC }, listOf(100L, 100L, 101L, 102L, 103L, 104L)))
 

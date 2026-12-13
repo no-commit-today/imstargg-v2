@@ -10,6 +10,7 @@ import com.imstargg.infrastructure.db.core.statistics.repository.StatsCheckpoint
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.support.TransactionTemplate
@@ -26,6 +27,11 @@ class StatsPatchRepositoryTest(
 ) : CoreApiContextTest() {
     @BeforeEach
     fun setUp() {
+        cleanUp.all()
+    }
+
+    @AfterEach
+    fun tearDown() {
         cleanUp.all()
     }
 

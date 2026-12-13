@@ -97,11 +97,13 @@ class PatchStatsRangeAlignTest(
                 )
             }
         }
+        // 브롤러 109 는 11-15 전투에서만 밴된다. 패치 11-11 을 등록하면 앞 패치의 그 키는 (0, 0) 이 되어 지워진다.
+        saveRankedBan(date(15), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(109L, 101L, 102L, 103L, 104L, 105L))
         val banAggregation = aggregations.brawlerBattleBan
         val table = banAggregation.table
         val patch1103 = savePatch(date(3))
         task().execute(banAggregation)
-        assertStats(patch1103, PatchDateRange(date(4), null), banAggregation)
+        assertThat(brawlerIdsOf(assertStats(patch1103, PatchDateRange(date(4), null), banAggregation))).contains("109")
 
         // when
         val patch1111 = savePatch(date(11))
@@ -120,6 +122,8 @@ class PatchStatsRangeAlignTest(
                 ).isNotEmpty
         }
         assertThat(savedResults.filter { it.battleDate == date(11) }).isNotEmpty
+        assertThat(brawlerIdsOf(statsOf(patch1103, banAggregation))).doesNotContain("109")
+        assertThat(brawlerIdsOf(statsOf(patch1111, banAggregation))).contains("109")
     }
 
     @Test
@@ -507,6 +511,9 @@ class PatchStatsRangeAlignTest(
         patchId: Long,
         aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): StatsCheckpointEntity? = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).find { it.brawlStarsPatchId == patchId }
+
+    /** 밴 통계 줄의 키(tier_range, event_brawlstars_id, brawler_brawlstars_id)에서 브롤러 id 만 모은다. */
+    private fun brawlerIdsOf(stats: Map<List<String>, List<Long>>): Set<String> = stats.keys.map { it[2] }.toSet()
 
     private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, "")).id!!
 

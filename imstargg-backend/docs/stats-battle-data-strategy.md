@@ -161,7 +161,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 | `brawlerEnemyBattleResultPatchStatsJob` | `enemy-battle-result-patch-stats` | `20 */3 * * *` |
 | `brawlerPairBattleResultPatchStatsJob` | `pair-battle-result-patch-stats` | `30 */3 * * *` |
 | `brawlerTrioBattleResultPatchStatsJob` | `trio-battle-result-patch-stats` | `40 */3 * * *` |
-| `brawlerBattleBanPatchStatsJob` | `battle-ban-patch-stats` | `5 */3 * * *` |
+| `brawlerBattleBanPatchStatsJob` | `battle-ban-patch-stats` (배포 때 더한다) | `5 */3 * * *` |
 
 - CronJob 은 배포 값(`imstargg-deploy`)에 둔다. 전환 릴리스에서는 앞의 셋을 릴리스 전에, 2인·3인을 새 core-batch 배포 뒤에 넣는다([패치 통계 전환 설계](../../docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md) 4장). 밴도 새 core-batch 이미지가 반영된 뒤에 따로 넣는다. 함께 내면 옛 이미지로 CronJob 이 먼저 생겨 모르는 잡 이름으로 한 번 실패한다([브롤러 밴률 통계 설계](../../docs/superpowers/specs/2026-12-13-brawler-ban-rate-design.md) 10장).
 
@@ -258,7 +258,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 - 규칙 함수는 한 곳이고 호출 지점이 다섯 곳이다. 하나가 빠지면 화면 간 수치가 어긋나므로 테스트로 고정한다.
 - 밴 집계기(`BrawlerBattleBanPatchStatsAggregator`)는 경쟁전만 세므로 봇 판정을 부르지 않는다.
 
-**감시**: 1인 잡 두 개에서만 돈다. 집계하면서 같은 전투로 지표를 세므로 원본을 한 번 더 읽지 않는다. 상대·2인·3인 잡에는 감시가 없다.
+**감시**: 1인 잡 두 개에서만 돈다. 집계하면서 같은 전투로 지표를 세므로 원본을 한 번 더 읽지 않는다. 상대·2인·3인 잡에는 감시가 없다. 밴 잡에도 감시가 없다.
 
 | 잡 | 누적기 |
 |----|--------|
