@@ -798,7 +798,16 @@ git commit -m "feat(core-api): 플레이어 백분위 조회 API 를 더한다"
 
 - [ ] **Step 2: 임시 PostgreSQL 에서 돌린다**
 
-측정용 컨테이너 `percentile-measure-pg`(PostgreSQL 18.3, 포트 15432)가 떠 있다. **이 컨테이너를 지우거나 다시 만들지 않는다.** 그 안에 새 데이터베이스 하나를 만들어(`docker exec percentile-measure-pg psql -U postgres -c "create database api_read_check"`) `infrastructure/db-core/src/main/resources/schema.sql` 을 적용하고, 테스트의 데이터소스를 그 DB 로 돌려 아래 둘을 돌린다. 접속 값을 넘기는 방법은 `docs/player-percentile-measure.md` 의 "다시 재는 법"과 core-api 의 `src/test/resources/application.yml` 이 읽는 키를 따른다(`ddl-auto=validate`).
+측정용 컨테이너 `percentile-measure-pg`(PostgreSQL 18.3, 포트 15432)가 떠 있다. **이 컨테이너를 지우거나 다시 만들지 않는다.** 그 안에 새 데이터베이스 하나를 만들어(`docker exec percentile-measure-pg psql -U postgres -c "create database api_read_check"`) `infrastructure/db-core/src/main/resources/schema.sql` 을 적용하고, 테스트의 데이터소스를 그 DB 로 돌려 아래 둘을 돌린다. 접속 값은 워커의 컨텍스트 테스트를 PostgreSQL 에서 돌릴 때와 같이 JVM 옵션으로 넘긴다(컨테이너의 계정은 `postgres`, 비밀번호는 `docs/player-percentile-measure.md` 의 `docker run` 줄에 있다).
+
+```bash
+export JAVA_TOOL_OPTIONS="-Dstorage.datasource.core.driver-class-name=org.postgresql.Driver \
+  -Dstorage.datasource.core.jdbc-url=jdbc:postgresql://localhost:15432/api_read_check \
+  -Dstorage.datasource.core.username=postgres -Dstorage.datasource.core.password=<비밀번호> \
+  -Dspring.jpa.hibernate.ddl-auto=validate"
+```
+
+테스트 로그의 `Database JDBC URL` 이 postgresql 인지 본다(H2 면 옵션이 먹지 않은 것이다). `CleanUp.all()` 이 테이블을 비우므로 이 임시 DB 에만 쓴다. 끝나면 `unset JAVA_TOOL_OPTIONS` 한다.
 
 - `./gradlew :core:core-api:test --tests "com.imstargg.api.statistics.implement.percentile.*"` → PASS (jsonb 묶음을 PostgreSQL 에서 읽는다)
 - `./gradlew :core:core-api:developTest --tests "*PlayerPercentileGenerationLoadMeasureTest"` → 찍힌 시간과 힙
