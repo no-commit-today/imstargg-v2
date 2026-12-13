@@ -16,13 +16,15 @@ body{margin:0}
 /* 와이어프레임의 960 가운데 묶음을 800 왼쪽 정렬로: 이름과 트로피 사이가 벌어지고, 가운데 묶음은 다른 화면과 시작선이 어긋났다(조사 2.4, 외부 검토 2026-12-06) */
 .l-rank { width: 100%; max-width: 800px; }
 .l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
+/* 제목 앞 순위표 그림(팬 키트 icon_leaderboards, 꾸밈. 사람 지시 2026-12-13, 결정 기록 69장) */
+.l-title-icon { width: 32px; height: 32px; margin-right: var(--space-8); vertical-align: -6px; object-fit: contain; }
 </style>
 </helmet>
 <div class="l-page" data-theme="{{theme}}">
   <dc-import name="HeaderDesktop" current="ranking" hint-size="100%,64px"></dc-import>
   <main class="l-main-desktop l-stack-32" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">
     <div class="l-rank l-stack-24">
-    <div class="l-stack-4"><h1 class="title-1 l-reset">랭킹</h1><p class="small l-reset" style="color: var(--ink-2)">최근 업데이트: 1시간 전</p></div>
+    <div class="l-stack-4"><h1 class="title-1 l-reset"><img class="l-title-icon" src="/_blob/e1b1e73918331f71fcaa48cf540cd271" alt="">랭킹</h1><p class="small l-reset" style="color: var(--ink-2)">최근 업데이트: 1시간 전</p></div>
     <nav class="isg-tabs" data-shape="desktop" aria-label="랭킹 종류"><a class="isg-tabs__tab" href="#" aria-current="page"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a><a class="isg-tabs__tab" href="#"><span class="isg-tabs__name" data-label="클럽">클럽</span></a><a class="isg-tabs__tab" href="#"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a></nav>
     <div class="isg-filterbar" data-shape="desktop" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">한국</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
     <div class="isg-card" data-shape="desktop">
