@@ -1238,8 +1238,9 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 .isg-kpi__name { white-space: nowrap; }
 .isg-kpi__aside { font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 /* 작은 줄의 그림(순위표 그림처럼 줄의 뜻을 돕는 꾸밈, alt=""): 1024 미만 12px, 이상 14px.
-   줄 가운데에 서서 앞의 수와 뒤의 글을 가를 때는 --mid 로 앞도 띄운다('9,250 [그림] 상위 0.35%') */
-.isg-kpi__sub-icon { width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; object-fit: contain; }
+   줄 가운데에 서서 앞의 수와 뒤의 글을 가를 때는 --mid 로 앞도 띄운다('9,250 [그림] 상위 0.35%').
+   글과 같은 줄에 서야 하므로 display 를 적는다: 쓰는 쪽이 그림을 블록으로 초기화해 두면(Tailwind preflight) 그림이 혼자 한 줄을 차지한다 */
+.isg-kpi__sub-icon { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; object-fit: contain; }
 .isg-kpi__sub-icon--mid { margin-left: var(--space-4); }
 /* 1024 미만은 폭을 나눠 채운다(360 폭에서 둘이 나란히 선다). 한 칸이 150px 아래로 좁아지면 아래로 내려간다.
    1024 이상은 띠가 끝없이 늘면 숫자보다 노란 면이 커지므로 한 칸을 320px 까지로 묶고 남는 폭은 오른쪽에 둔다 */
