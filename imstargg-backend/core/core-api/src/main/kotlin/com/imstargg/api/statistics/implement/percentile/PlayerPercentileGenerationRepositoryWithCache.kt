@@ -51,7 +51,7 @@ class PlayerPercentileGenerationRepositoryWithCache(
     private val readLock = ReentrantLock()
 
     /** 실행기에 넘긴 확인이 줄에 있거나 도는 중이다 */
-    private val readPending = AtomicBoolean(false)
+    private val readInProgress = AtomicBoolean(false)
 
     @Volatile
     private var latest: PlayerPercentileGeneration? = null
@@ -64,12 +64,12 @@ class PlayerPercentileGenerationRepositoryWithCache(
      * 확인할 때가 됐으면 확인 하나를 실행기에 넘긴다. 새 세대는 그 확인이 끝난 뒤의 호출부터 보인다.
      */
     fun findLatest(): PlayerPercentileGeneration? {
-        if (isReadDue(clock.instant()) && readPending.compareAndSet(false, true)) {
+        if (isReadDue(clock.instant()) && readInProgress.compareAndSet(false, true)) {
             try {
                 readExecutor.execute(::readLatestIfDue)
             } catch (ex: RejectedExecutionException) {
                 // 실행기가 닫히는 중이다. 다음 호출이 다시 넘길 수 있게 풀어 둔다
-                readPending.set(false)
+                readInProgress.set(false)
             }
         }
         return latest
@@ -106,7 +106,7 @@ class PlayerPercentileGenerationRepositoryWithCache(
             }
         } finally {
             // 마지막 확인을 적은 뒤에 푼다. 먼저 풀면 그 틈의 호출이 확인을 하나 더 넘긴다
-            readPending.set(false)
+            readInProgress.set(false)
         }
     }
 

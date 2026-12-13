@@ -271,6 +271,21 @@ class PlayerPercentileGenerationRepositoryWithCacheTest(
     }
 
     @Test
+    fun `넘겨 둔 확인이 돌기 전에 readLatest 가 읽었으면 그 확인은 번호를 다시 읽지 않는다`() {
+        // given
+        val gen = saveGeneration("2026-12-13T02:00:00Z")
+        sut.findLatest()
+        sut.readLatest()
+
+        // when
+        readExecutor.runAll()
+
+        // then
+        assertThat(sut.findLatest()!!.id).isEqualTo(gen.id)
+        verify(exactly = 1) { repository.findLatestId() }
+    }
+
+    @Test
     fun `기동 러너를 돌리면 세대가 들려 있다`() {
         // given
         val gen = saveGeneration("2026-12-13T02:00:00Z")
