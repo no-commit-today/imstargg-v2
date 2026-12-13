@@ -241,6 +241,7 @@ describe("픽스처 API", () => {
       `/v1/statistics/players/${t}/brawler/solo-ranked?seasonId=10`,
       `/v1/statistics/players/${t}/brawler-role/ranked?seasonNumber=30`,
       `/v1/statistics/players/${t}/brawler-role/solo-ranked?seasonId=10`,
+      `/v1/statistics/players/${t}/percentile`,
       `/v1/clubs/${c}`,
       "/v1/club/search?q=a&offset=0&limit=5",
       `/v1/event/search?name=${enc("젬")}`,
@@ -251,6 +252,30 @@ describe("픽스처 API", () => {
       await res.json();
     }
     expect((await fetch(`${BASE}/v1/nope`)).status).toBe(404);
+  });
+
+  it("플레이어 백분위는 소수 둘째 자리 글자이고, 보유 브롤러 하나가 빠져 있다", async () => {
+    const t = enc(tags.playerOk);
+    const body = (await json(`/v1/statistics/players/${t}/percentile`)) as {
+      trophy: string | null;
+      ranked: string | null;
+      brawlers: { brawlerId: number; trophy: string }[];
+    };
+    expect(body.trophy).toBe("64.20");
+    expect(body.ranked).toBe("0.35");
+
+    const values = body.brawlers.map((b) => b.trophy);
+    for (const v of values) expect(v).toMatch(/^\d{1,3}\.\d{2}$/);
+    expect(values).toContain("10.00");
+
+    const owned = (await json(`/v1/players/${t}/brawlers`)) as { content: { brawler: { id: number } }[] };
+    const ownedIds = owned.content.map((b) => b.brawler.id);
+    const ids = body.brawlers.map((b) => b.brawlerId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.every((id) => ownedIds.includes(id))).toBe(true);
+    expect(ids).toHaveLength(ownedIds.length - 1);
+
+    expect((await fetch(`${BASE}/v1/statistics/players/${enc(tags.tagNeither)}/percentile`)).status).toBe(404);
   });
 
   it("피드백 POST 는 id 를 낸다", async () => {

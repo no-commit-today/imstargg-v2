@@ -240,6 +240,11 @@ const routes = [
     new RegExp(`^/v1/statistics/players/${T}/brawler-role/(ranked|solo-ranked)$`),
     ([raw]) => (must(exists("player", normTag(raw)) || null), load("player-statistics-role.json")),
   ],
+  [
+    "GET",
+    new RegExp(`^/v1/statistics/players/${T}/percentile$`),
+    ([raw]) => (must(exists("player", normTag(raw)) || null), load("player-statistics-percentile.json")),
+  ],
   // 클럽
   [
     "GET",
