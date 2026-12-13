@@ -1421,6 +1421,19 @@
         ]
       },
       "approvedOn": "2026-12-05"
+    },
+    {
+      "cause": "hotzone_2v2",
+      "group": "KingOfHill2v2",
+      "fingerprint": "288f2db984230c9f",
+      "decision": {
+        "name": "icon_hotzone",
+        "offset": [
+          10,
+          -2
+        ]
+      },
+      "approvedOn": "2026-12-13"
     }
   ]
 }
