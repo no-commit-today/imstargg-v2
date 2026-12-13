@@ -430,11 +430,12 @@ create table if not exists stats_result_battle_team_player_default partition of 
 
 create table if not exists stats_player
 (
-    stats_player_id bigint generated always as identity primary key,
-    brawlstars_tag  varchar(45)  not null,
-    status          varchar(25)  not null default 'ACTIVE',
-    created_at      timestamptz  not null default now(),
-    updated_at      timestamptz  not null default now()
+    stats_player_id   bigint generated always as identity primary key,
+    brawlstars_tag    varchar(45)  not null,
+    status            varchar(25)  not null default 'ACTIVE',
+    statistics_target boolean      not null default true,
+    created_at        timestamptz  not null default now(),
+    updated_at        timestamptz  not null default now()
 );
 create unique index if not exists uk_stats_player__brawlstars_tag on stats_player (brawlstars_tag);
 

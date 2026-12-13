@@ -24,7 +24,7 @@ open class CollectionPlayerSyncJobItemWriter<TBattle : BaseCollectionBattleEntit
         val newPlayers =
             allTags
                 .filter { it !in existingTags }
-                .map { CollectionPlayerEntity(brawlStarsTag = it) }
+                .map { CollectionPlayerEntity(brawlStarsTag = it, statsTarget = true) }
 
         if (newPlayers.isNotEmpty()) {
             collectionPlayerJpaRepository.saveAll(newPlayers)
