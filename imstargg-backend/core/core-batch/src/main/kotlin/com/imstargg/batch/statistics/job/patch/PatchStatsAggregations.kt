@@ -4,6 +4,7 @@ import com.imstargg.batch.statistics.domain.StatsBotBattleMonitor
 import com.imstargg.batch.statistics.domain.StatsBotLobbyMonitor
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleBanPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerEnemyBattleResultPatchStatsAggregator
@@ -15,7 +16,7 @@ import com.imstargg.batch.statistics.implement.patch.StatsBattleReader
 import com.imstargg.core.enums.StatsType
 
 /**
- * 다섯 유형의 정의. 테이블 이름과 컬럼 목록은 이름 표 그대로다.
+ * 여섯 유형의 정의. 테이블 이름과 컬럼 목록은 이름 표 그대로다.
  *
  * 키 컬럼의 순서는 집계기가 내는 keys 의 순서이고 유니크 `uk_{t}__1` 의 순서다(맨 앞의 brawlstars_patch_id 는 빼고 적는다).
  */
@@ -99,6 +100,20 @@ class PatchStatsAggregations(
                 ),
             reader = resultBattleReader,
             createAggregator = ::BrawlerTrioBattleResultPatchStatsAggregator,
+        )
+
+    val brawlerBattleBan: PatchStatsAggregation<StatsResultBattle> =
+        PatchStatsAggregation(
+            statsType = StatsType.BRAWLER_BATTLE_BAN,
+            jobName = PatchStatsJobConfig.BRAWLER_BATTLE_BAN_JOB_NAME,
+            table =
+                PatchStatsTable(
+                    name = "brawler_battle_ban_stats",
+                    keyColumns = listOf("tier_range", "event_brawlstars_id", "brawler_brawlstars_id"),
+                    countColumns = listOf("battle_count", "total_count"),
+                ),
+            reader = resultBattleReader,
+            createAggregator = ::BrawlerBattleBanPatchStatsAggregator,
         )
 
     companion object {

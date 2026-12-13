@@ -61,6 +61,7 @@ class PatchStatsJobConfigTest(
             "brawlerEnemyBattleResultPatchStatsJob",
             "brawlerPairBattleResultPatchStatsJob",
             "brawlerTrioBattleResultPatchStatsJob",
+            "brawlerBattleBanPatchStatsJob",
         )
 
     private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
@@ -85,7 +86,7 @@ class PatchStatsJobConfigTest(
     }
 
     @Test
-    fun `패치 통계 잡 다섯 개가 이름표의 이름으로 있다`() {
+    fun `패치 통계 잡 여섯 개가 이름표의 이름으로 있다`() {
         // when
         val jobs = context.getBeansOfType(Job::class.java)
 

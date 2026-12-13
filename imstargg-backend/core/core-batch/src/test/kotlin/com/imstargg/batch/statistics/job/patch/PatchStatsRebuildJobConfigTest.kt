@@ -4,6 +4,7 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleBanPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerEnemyBattleResultPatchStatsAggregator
@@ -14,6 +15,7 @@ import com.imstargg.batch.statistics.domain.patch.PatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchStatsTable
 import com.imstargg.batch.statistics.domain.patch.StagingPatchId
 import com.imstargg.batch.statistics.domain.patch.StatsCheckpointUpdate
+import com.imstargg.batch.statistics.domain.rankedThreeVsThree
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.batch.statistics.implement.patch.PatchStatsAggregation
@@ -24,6 +26,7 @@ import com.imstargg.batch.statistics.implement.patch.PatchStatsTestSupport
 import com.imstargg.batch.statistics.implement.patch.PatchStatsWriter
 import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.core.enums.RankedRank
 import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
@@ -122,7 +125,7 @@ class PatchStatsRebuildJobConfigTest(
     }
 
     @Test
-    fun `유형을 주지 않으면 다섯 유형을 모두 재집계한다`() {
+    fun `유형을 주지 않으면 여섯 유형을 모두 재집계한다`() {
         // given: 평소 잡으로 채운 뒤 통계를 SQL 로 흐트러뜨린다. 재집계가 돌지 않으면 처음부터 집계한 값과 다르다.
         val patchId = savePatch()
         saveBattles()
@@ -183,7 +186,7 @@ class PatchStatsRebuildJobConfigTest(
         assertNoStaging(patchId)
     }
 
-    /** 키를 잘못 쓰면 `statsType` 이 빠진 것과 같아 다섯 유형을 모두 돈다. 시작 앞에서 거절한다. */
+    /** 키를 잘못 쓰면 `statsType` 이 빠진 것과 같아 여섯 유형을 모두 돈다. 시작 앞에서 거절한다. */
     @Test
     fun `모르는 인자 키가 있으면 시작하지 않는다`() {
         // given
@@ -349,10 +352,14 @@ class PatchStatsRebuildJobConfigTest(
         listOf(StatsType.BRAWLER_BATTLE_RESULT, StatsType.BRAWLER_BATTLE_RANK).forEach { statsType ->
             assertThat(versionOf(statsType, patchId)).`as`(statsType.name).isEqualTo(before.getValue(statsType).version + 1)
         }
-        listOf(StatsType.BRAWLER_ENEMY_BATTLE_RESULT, StatsType.BRAWLER_PAIR_BATTLE_RESULT, StatsType.BRAWLER_TRIO_BATTLE_RESULT)
-            .forEach { statsType ->
-                assertThat(versionOf(statsType, patchId)).`as`(statsType.name).isEqualTo(before.getValue(statsType).version)
-            }
+        listOf(
+            StatsType.BRAWLER_ENEMY_BATTLE_RESULT,
+            StatsType.BRAWLER_PAIR_BATTLE_RESULT,
+            StatsType.BRAWLER_TRIO_BATTLE_RESULT,
+            StatsType.BRAWLER_BATTLE_BAN,
+        ).forEach { statsType ->
+            assertThat(versionOf(statsType, patchId)).`as`(statsType.name).isEqualTo(before.getValue(statsType).version)
+        }
     }
 
     /**
@@ -378,7 +385,7 @@ class PatchStatsRebuildJobConfigTest(
             .apply { statsType?.let { addString("statsType", it) } }
             .toJobParameters()
 
-    /** 평소 잡(시각을 고정한 것)으로 다섯 유형을 채우고, 유형마다 통계 줄이 있는지 본다. */
+    /** 평소 잡(시각을 고정한 것)으로 여섯 유형을 채우고, 유형마다 통계 줄이 있는지 본다. */
     private fun fillAllTypes() {
         val task = regularTask()
         task.execute(aggregations.brawlerBattleResult)
@@ -386,11 +393,12 @@ class PatchStatsRebuildJobConfigTest(
         task.execute(aggregations.brawlerEnemyBattleResult)
         task.execute(aggregations.brawlerPairBattleResult)
         task.execute(aggregations.brawlerTrioBattleResult)
+        task.execute(aggregations.brawlerBattleBan)
         val patchId = patchJpaRepository.findAll().single().id!!
         StatsType.entries.forEach { assertThat(statsOf(it, patchId)).`as`(it.name).isNotEmpty }
     }
 
-    /** 체크포인트는 그대로 두고 값만 틀리게 고친다. 다섯 테이블 모두 total_count 가 있다. */
+    /** 체크포인트는 그대로 두고 값만 틀리게 고친다. 여섯 테이블 모두 total_count 가 있다. */
     private fun breakStats(
         statsType: StatsType,
         patchId: Long,
@@ -417,6 +425,8 @@ class PatchStatsRebuildJobConfigTest(
                 assertStats(statsType, BrawlerPairBattleResultPatchStatsAggregator(), savedResults, patchId)
             StatsType.BRAWLER_TRIO_BATTLE_RESULT ->
                 assertStats(statsType, BrawlerTrioBattleResultPatchStatsAggregator(), savedResults, patchId)
+            StatsType.BRAWLER_BATTLE_BAN ->
+                assertStats(statsType, BrawlerBattleBanPatchStatsAggregator(), savedResults, patchId)
         }
     }
 
@@ -455,6 +465,7 @@ class PatchStatsRebuildJobConfigTest(
             StatsType.BRAWLER_ENEMY_BATTLE_RESULT -> aggregations.brawlerEnemyBattleResult.table
             StatsType.BRAWLER_PAIR_BATTLE_RESULT -> aggregations.brawlerPairBattleResult.table
             StatsType.BRAWLER_TRIO_BATTLE_RESULT -> aggregations.brawlerTrioBattleResult.table
+            StatsType.BRAWLER_BATTLE_BAN -> aggregations.brawlerBattleBan.table
         }
 
     private fun checkpointsOf(patchId: Long): Map<StatsType, StatsCheckpointEntity> =
@@ -500,12 +511,16 @@ class PatchStatsRebuildJobConfigTest(
 
     private fun savePatch(): Long = patchJpaRepository.save(BrawlStarsPatchEntity(LocalDate.of(2026, 11, 11), "")).id!!
 
-    /** 패치 11-11 범위에 결과형 넷, 순위형 셋을 둔다. 두 원본 모두 범위의 첫 날(11-12)에 전투가 있어야 재집계가 거절하지 않는다. */
+    /**
+     * 패치 11-11 범위에 결과형 다섯(경쟁전 밴 전투 하나 포함), 순위형 셋을 둔다.
+     * 두 원본 모두 범위의 첫 날(11-12)에 전투가 있어야 재집계가 거절하지 않는다.
+     */
     private fun saveBattles() {
         saveResult(LocalDate.of(2026, 11, 12))
         saveResult(LocalDate.of(2026, 11, 12), trophies = 2500)
         saveResult(LocalDate.of(2026, 11, 13), result = BattleResult.DEFEAT.code)
         saveResult(LocalDate.of(2026, 11, 14), trophies = 3100)
+        saveRankedBan(LocalDate.of(2026, 11, 12))
         saveRank(LocalDate.of(2026, 11, 12), battleRank = 1)
         saveRank(LocalDate.of(2026, 11, 13), battleRank = 3)
         saveRank(LocalDate.of(2026, 11, 14), battleRank = 2, trophies = 2500)
@@ -521,6 +536,17 @@ class PatchStatsRebuildJobConfigTest(
                 collectorTeam = List(3) { trophies },
                 enemies = List(3) { 2100 },
                 result = result,
+                battleKey = "k${++battleKeySeq}",
+                battleAt = noonOf(date),
+            )
+        savedResults.add(support.saveResultBattle(battle, createdAt))
+    }
+
+    private fun saveRankedBan(date: LocalDate) {
+        val battle =
+            rankedThreeVsThree(
+                List(6) { RankedRank.MYTHIC_1.value },
+                listOf(100L, 101L, 102L, 103L, 104L, 105L),
                 battleKey = "k${++battleKeySeq}",
                 battleAt = noonOf(date),
             )
