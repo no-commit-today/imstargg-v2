@@ -57,6 +57,12 @@ app:
       enabled: true
       # 관리자가 바꾼 통계 수집 모드가 반영되기까지의 최대 지연. core-api 로컬 캐시 만료(5분)와 같다
       interval: 5m
+    collection-full-battle:
+      enabled: false
+      # 파드당 12초에 한 명. 파드 둘에 하루 14,400 호출 = 통계 수집(하루 144만)의 1%
+      interval: 12s
+      player-count: 1
+      summary-interval: 5m
 
 ---
 spring:
