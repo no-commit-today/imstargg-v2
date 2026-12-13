@@ -1,12 +1,15 @@
 package com.imstargg.api.brawlstars.application
 
 import com.imstargg.CoreApiContextTest
+import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.brawlstars.domain.player.PlayerSearch
 import com.imstargg.api.support.OffsetLimit
 import com.imstargg.core.enums.PlayerStatus
+import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerBrawlerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.infrastructure.db.core.test.fixture.PlayerBrawlerEntityFixture.Companion.aPlayerBrawlerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -17,6 +20,7 @@ class PlayerServiceTest(
     private val sut: PlayerService,
     private val cleanUp: CleanUp,
     private val playerJpaRepository: PlayerJpaRepository,
+    private val playerBrawlerJpaRepository: PlayerBrawlerJpaRepository,
 ) : CoreApiContextTest() {
     @BeforeEach
     fun setUp() {
@@ -119,6 +123,70 @@ class PlayerServiceTest(
 
             // then
             assertThat(result).isFalse()
+        }
+    }
+
+    @Nested
+    inner class Find {
+        @Test
+        fun `find 는 없는 플레이어에 null 을 돌려준다`() {
+            // when
+            val result = sut.find(BrawlStarsTag("#NONE"))
+
+            // then
+            assertThat(result).isNull()
+        }
+
+        @Test
+        fun `find 는 삭제된 플레이어도 돌려준다`() {
+            // given
+            playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#GONE").withStatus(PlayerStatus.DELETED).build())
+
+            // when
+            val result = sut.find(BrawlStarsTag("#GONE"))
+
+            // then
+            assertThat(result?.tag).isEqualTo(BrawlStarsTag("#GONE"))
+        }
+    }
+
+    @Nested
+    inner class GetPlayerBrawlerTrophies {
+        @Test
+        fun `보유 브롤러의 트로피를 브롤러 ID 로 돌려준다 - 등록되지 않은 브롤러도 든다`() {
+            // given
+            val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
+            playerBrawlerJpaRepository.save(
+                aPlayerBrawlerEntity()
+                    .withPlayer(player)
+                    .withBrawlerBrawlStarsId(16000000L)
+                    .withTrophies(1234)
+                    .build(),
+            )
+            playerBrawlerJpaRepository.save(
+                aPlayerBrawlerEntity()
+                    .withPlayer(player)
+                    .withBrawlerBrawlStarsId(16999999L)
+                    .withTrophies(7)
+                    .build(),
+            )
+
+            // when
+            val result = sut.getPlayerBrawlerTrophies(BrawlStarsTag("#ME"))
+
+            // then
+            assertThat(result).containsExactlyInAnyOrderEntriesOf(
+                mapOf(BrawlStarsId(16000000L) to 1234, BrawlStarsId(16999999L) to 7),
+            )
+        }
+
+        @Test
+        fun `없는 플레이어의 보유 브롤러 트로피는 빈 묶음이다`() {
+            // when
+            val result = sut.getPlayerBrawlerTrophies(BrawlStarsTag("#NONE"))
+
+            // then
+            assertThat(result).isEmpty()
         }
     }
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -101,7 +101,11 @@ type Scenario = {
   battlesAfter?: unknown[];
   /** 전투 첫 쪽의 실패 상태 코드 */
   battlesStatus?: number;
+  /** 백분위의 실패 상태 코드 */
+  percentile?: number;
 };
+
+const PERCENTILE = { trophy: "64.20", ranked: "0.35", brawlers: [{ brawlerId: SHELLY.id, trophy: "10.00" }] };
 
 function useApi(s: Scenario) {
   let posted = false;
@@ -118,6 +122,11 @@ function useApi(s: Scenario) {
     }),
     http.get(`${BASE}/brawlers`, () => (s.found ? HttpResponse.json({ content: [OWNED] }) : new HttpResponse(null, { status: 404 }))),
     http.get("*/v1/brawlers", () => HttpResponse.json({ content: [SHELLY, { ...SHELLY, id: 16000001 }] })),
+    http.get(`*/v1/statistics/players/${ENC}/percentile`, () => {
+      if (!s.found) return new HttpResponse(null, { status: 404 });
+      if (s.percentile) return new HttpResponse(null, { status: s.percentile });
+      return HttpResponse.json(PERCENTILE);
+    }),
     http.get(`${BASE}/renewal`, () => {
       if (!posted) return s.initial ? HttpResponse.json(s.initial) : new HttpResponse(null, { status: 404 });
       const list = s.after ?? [RUNNING];
@@ -197,6 +206,11 @@ describe("PlayerPage — 프로필이 있을 때 갱신", () => {
 });
 
 describe("PlayerPage — 머리", () => {
+  // Vitest 3 부터 이미 spy 인 메서드에 spyOn 하면 같은 spy 를 돌려줘 호출 기록이 이어진다
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("이름 · 태그 · 클럽 · 레벨 · 명성 · 경쟁전 · 최근 25전투 지표 · 탭(보유/전체), 그리고 탭 내용", async () => {
     useApi({ found: true, initial: renewal({}) });
     await renderPage();
@@ -209,7 +223,8 @@ describe("PlayerPage — 머리", () => {
     expect(screen.getByText("쇼다운 승")).toBeInTheDocument();
     expect(screen.getByText("경쟁전 시즌 13")).toBeInTheDocument();
     expect(screen.getByText("마스터 II")).toBeInTheDocument();
-    expect(screen.getByText("엘로 9,250")).toBeInTheDocument();
+    // 점수는 값 줄(1024 이상)과 첫 작은 줄(1024 미만)에 한 벌씩 있고 CSS 가 하나만 보인다.
+    expect(screen.getAllByText("9,250")).toHaveLength(2);
     const winRate = screen.getByText("최근 25전투 승률").closest(".isg-kpi")!;
     expect(winRate).toHaveTextContent("67%");
     expect(winRate).toHaveTextContent("2승 1패");
@@ -219,6 +234,43 @@ describe("PlayerPage — 머리", () => {
     expect(within(tabs).getByRole("link", { name: /브롤러/ })).toHaveTextContent("1/2");
     expect(screen.getByText("탭 내용")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "전적 갱신" })).toBeInTheDocument();
+  });
+
+  it("머리에 백분위를 '최고' 줄 앞에 보이고 '엘로' 라는 말은 없다", async () => {
+    useApi({ found: true, initial: renewal({}) });
+    await renderPage();
+    expect(screen.getByText("상위 64.20%")).toBeInTheDocument();
+    expect(screen.queryByText(/엘로/)).toBeNull();
+    const trophy = screen.getByText("상위 64.20%");
+    const best = screen.getByText(/^최고 [\d,]+$/);
+    expect(trophy.closest(".isg-kpi")).toBe(best.closest(".isg-kpi"));
+    expect(trophy.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 경쟁전 칸: 첫 작은 줄이 (1024 미만의 점수 +) '상위 0.35%' 이고 '최고' 줄이 그 뒤다.
+    const subs = (label: string) => [...screen.getByText(label).closest(".isg-kpi")!.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
+    expect(subs("경쟁전 시즌 13")).toEqual(["9,250상위 0.35%", "최고 마스터 III 9,512 · 프로 11,979"]);
+  });
+
+  it("백분위가 없으면 '상위' 줄이 없고 자리표시도 없다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    useApi({ found: true, initial: renewal({}), percentile: 404 });
+    await renderPage();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("NotFoundError"));
+    expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
+    expect(screen.queryByText(/상위/)).toBeNull();
+    expect(screen.queryByText(/엘로/)).toBeNull();
+    const subs = (label: string) => [...screen.getByText(label).closest(".isg-kpi")!.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
+    expect(subs("트로피")).toEqual(["최고 59,976"]);
+    expect(subs("경쟁전 시즌 13")).toEqual(["9,250", "최고 마스터 III 9,512 · 프로 11,979"]);
+    expect(screen.getByText("경쟁전 시즌 13").closest(".isg-kpi")).not.toHaveTextContent("–");
+  });
+
+  it("순위표 그림은 꾸밈이다", async () => {
+    useApi({ found: true, initial: renewal({}) });
+    await renderPage();
+    const icons = [...document.querySelectorAll('img[src="/assets/icon_leaderboards.png"]')];
+    expect(icons.length).toBeGreaterThan(0);
+    icons.forEach((img) => expect(img).toHaveAttribute("alt", ""));
   });
 
   it("전투가 없으면 최근 25전투 승률 · 트로피 변동은 '–'", async () => {

@@ -128,6 +128,13 @@ class PlayerRepository(
         }
     }
 
+    fun findAllPlayerBrawlerTrophies(tag: BrawlStarsTag): Map<BrawlStarsId, Int> {
+        val playerEntity = playerJpaRepository.findByBrawlStarsTag(tag.value) ?: return emptyMap()
+        return playerBrawlerJpaRepository
+            .findAllByPlayer(playerEntity)
+            .associate { BrawlStarsId(it.brawlerBrawlStarsId) to it.trophies }
+    }
+
     private fun toPlayer(
         entity: PlayerEntity,
         iconImageUrls: Map<BrawlStarsId, String>,

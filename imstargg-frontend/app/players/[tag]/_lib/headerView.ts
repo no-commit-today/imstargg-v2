@@ -51,6 +51,7 @@ export function toProfileView(p: Player): ProfileView {
 export interface RankedKpi {
   label: string;
   rank: { name: string; iconUrl: string } | null;
+  /** 지금 점수의 숫자 글자뿐("9,250"). 화면은 '엘로' 같은 말을 붙이지 않는다(설계 U5). 1024 이상은 랭크 이름 옆, 미만은 첫 작은 줄 맨 앞. */
   elo: string;
   /** 시즌 최고 · 역대 최고(랭크가 있는 것만). 1024 미만은 엘로를 빼고 랭크 이름만 보인다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 64장). */
   best: { rank: string; elo: string }[];
@@ -60,13 +61,13 @@ function rankOf(rank: RankedRank | null) {
   return rank ? { name: rankedRankLabel(rank), iconUrl: rankedRankImagePath(rank) } : null;
 }
 
-/** 경쟁전 칸: 시즌 · 지금 랭크와 엘로, 작은 줄 둘(엘로 · 최고). 경쟁전 기록이 없으면 null. */
+/** 경쟁전 칸: 시즌 · 지금 랭크와 점수 · 최고. 경쟁전 기록이 없으면 null. */
 export function toRankedKpi(r: PlayerRanked | null): RankedKpi | null {
   if (!r) return null;
   return {
     label: `경쟁전 시즌 ${r.seasonId}`,
     rank: rankOf(r.current.rank),
-    elo: `엘로 ${formatNumber(r.current.elo)}`,
+    elo: formatNumber(r.current.elo),
     best: [r.highestSeason, r.highestAllTime]
       .filter((x): x is { rank: RankedRank; elo: number } => x.rank !== null)
       .map((x) => ({ rank: rankedRankLabel(x.rank), elo: formatNumber(x.elo) })),

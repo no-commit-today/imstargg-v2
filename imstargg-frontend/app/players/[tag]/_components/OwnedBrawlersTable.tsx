@@ -82,15 +82,27 @@ export interface OwnedBrawlersTableProps {
   onSort: (next: TableSort<OwnedSortKey>) => void;
   busy: boolean;
   labelledBy: string;
+  /** 브롤러 번호 → 트로피 백분위 글자(`"10.00"`). 값이 없는 브롤러는 키가 없고, 백분위가 없으면 `{}`. 정렬에 넣지 않는다. */
+  trophyPercentiles: Readonly<Record<number, string>>;
 }
 
 /**
  * 보유 브롤러 표(보드 PlayerBrawlersDesktop · PlayerBrawlersMobile, README DataTable spread). 행 전체가 브롤러 상세 링크다.
- * 1024 이상 열: 브롤러 · 전투 · 승률 · 트로피(배지 · 최고) · 파워 · 빌드. 1024 미만은 브롤러 · 전투 · 승률 + 펼침
- * (빌드 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 사람 결정 A). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
+ * 1024 이상 열: 브롤러 · 전투 · 승률 · 트로피(배지 · 최고) · 트로피 상위 · 파워 · 빌드. 1024 미만은 브롤러 · 전투 · 승률 + 펼침
+ * (빌드 · 트로피 상위 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 사람 결정 A).
+ * 트로피 상위는 값이 없으면 데스크탑 칸만 '기록 없음'이고 펼친 내용에는 항목을 두지 않는다(69장). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
  * 107줄 남짓이라 행 링크를 미리 받지 않는다.
  */
-export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy, labelledBy }: OwnedBrawlersTableProps) {
+export function OwnedBrawlersTable({
+  bodyRef,
+  rows,
+  hasStats,
+  sort,
+  onSort,
+  busy,
+  labelledBy,
+  trophyPercentiles,
+}: OwnedBrawlersTableProps) {
   return (
     <DataTable spread busy={busy} aria-labelledby={labelledBy}>
       <thead>
@@ -107,6 +119,9 @@ export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy
           <SortHeader className="isg-col-count isg-num isg-col-desktop" sortKey="trophies" sort={sort} onSort={onSort}>
             트로피
           </SortHeader>
+          <th className="isg-col-num isg-num isg-col-desktop" scope="col">
+            트로피 상위
+          </th>
           <SortHeader className="isg-col-num isg-num isg-col-desktop" sortKey="power" sort={sort} onSort={onSort}>
             파워
           </SortHeader>
@@ -121,6 +136,7 @@ export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy
           const b = row.brawler;
           const o = row.owned;
           const dim = row.battles === 0;
+          const trophyPercentile: string | undefined = trophyPercentiles[b.id];
           return (
             <ExpandableRow
               key={b.id}
@@ -133,6 +149,7 @@ export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy
                   <DetailItem term="빌드" full>
                     <Build row={row} />
                   </DetailItem>
+                  {trophyPercentile !== undefined ? <DetailItem term="트로피 상위">{`${trophyPercentile}%`}</DetailItem> : null}
                   <DetailItem term="최고 트로피">{formatNumber(o.highestTrophies)}</DetailItem>
                   <DetailItem term="승-패-무">{hasStats ? `${row.victories}-${row.defeats}-${row.draws}` : <TableNoValue />}</DetailItem>
                   <DetailItem term="프레스티지">
@@ -169,6 +186,7 @@ export function OwnedBrawlersTable({ bodyRef, rows, hasStats, sort, onSort, busy
                   <span className="caption text-ink-3">최고 {formatNumber(o.highestTrophies)}</span>
                 </div>
               </td>
+              <td className="isg-num isg-col-desktop">{trophyPercentile !== undefined ? `${trophyPercentile}%` : <TableNoValue />}</td>
               <td className="isg-num isg-col-desktop">{o.power}</td>
               <td className="isg-col-desktop">
                 <Build row={row} size="sm" />

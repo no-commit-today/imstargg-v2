@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Tab, Tabs } from "@/ds/components";
+import { GameImage, Tab, Tabs } from "@/ds/components";
 import { routes } from "@/lib/routes";
 import { breadcrumbJsonLd } from "@/web/seo";
 import { JsonLd } from "@/web/JsonLd";
@@ -31,7 +31,10 @@ export function RankingFrame({ current, children }: { current: RankingTab; child
       <SiteHeader current="ranking" variant="root" />
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
         <div className="flex w-full flex-col gap-16 lg:max-w-800 lg:gap-24">
-          <h1 className="isg-sr title-1 lg:not-sr-only">랭킹</h1>
+          <h1 className="isg-sr title-1 lg:not-sr-only">
+            <GameImage className="mr-8 inline-block size-32 object-contain align-[-6px]" src="/assets/icon_leaderboards.png" alt="" />
+            랭킹
+          </h1>
           <Tabs label="랭킹 종류">
             {TABS.map((t) => (
               <Tab key={t.key} href={t.href} label={t.label} current={t.key === current ? "page" : undefined} />

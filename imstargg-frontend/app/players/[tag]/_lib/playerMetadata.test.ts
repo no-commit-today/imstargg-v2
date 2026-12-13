@@ -32,6 +32,9 @@ function useApi(found: boolean) {
     http.get(`*/v1/players/${ENC}/battles`, () => (found ? HttpResponse.json({ content: [], hasNext: false }) : notFound())),
     http.get(`*/v1/players/${ENC}/brawlers`, () => (found ? HttpResponse.json({ content: [] }) : notFound())),
     http.get("*/v1/brawlers", () => HttpResponse.json({ content: [] })),
+    http.get(`*/v1/statistics/players/${ENC}/percentile`, () =>
+      found ? HttpResponse.json({ trophy: null, ranked: null, brawlers: [] }) : notFound(),
+    ),
   );
 }
 

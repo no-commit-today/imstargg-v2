@@ -1,5 +1,6 @@
 package com.imstargg.api.brawlstars.application
 
+import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.brawlstars.domain.player.Player
 import com.imstargg.api.brawlstars.domain.player.PlayerBrawler
@@ -19,9 +20,13 @@ class PlayerService(
         playerRepository.find(tag)
             ?: throw CoreException(ErrorType.NOT_FOUND, "tag=$tag")
 
+    fun find(tag: BrawlStarsTag): Player? = playerRepository.find(tag)
+
     fun isDeleted(tag: BrawlStarsTag): Boolean = playerRepository.isDeleted(tag)
 
     fun getPlayerBrawlers(tag: BrawlStarsTag): List<PlayerBrawler> = playerRepository.findAllPlayerBrawler(tag)
+
+    fun getPlayerBrawlerTrophies(tag: BrawlStarsTag): Map<BrawlStarsId, Int> = playerRepository.findAllPlayerBrawlerTrophies(tag)
 
     fun search(
         search: PlayerSearch,

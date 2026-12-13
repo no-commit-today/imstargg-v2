@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../../tests/setup/msw";
 import { loadPlayerShell } from "./loadPlayerShell";
@@ -68,7 +68,9 @@ const RENEWAL = {
   renewedAt: "2026-12-08T00:00:09Z",
 };
 
-type Opts = { player?: number; renewal?: number; battles?: number; owned?: number; list?: number };
+const PERCENTILE = { trophy: "64.20", ranked: "0.35", brawlers: [{ brawlerId: BRAWLER.id, trophy: "10.00" }] };
+
+type Opts = { player?: number; renewal?: number; battles?: number; owned?: number; list?: number; percentile?: number };
 
 /** 상태 코드를 주면 그 응답, 아니면 정상 값. 받은 요청 주소를 돌려준다. */
 function useApi(opts: Opts = {}) {
@@ -95,11 +97,20 @@ function useApi(opts: Opts = {}) {
       calls.push(new URL(request.url));
       return reply(opts.list, { content: [BRAWLER, { ...BRAWLER, id: 16000001 }, { ...BRAWLER, id: 16000002 }] });
     }),
+    http.get(`*/v1/statistics/players/${ENC}/percentile`, ({ request }) => {
+      calls.push(new URL(request.url));
+      return reply(opts.percentile, PERCENTILE);
+    }),
   );
   return calls;
 }
 
 describe("loadPlayerShell", () => {
+  // Vitest 3 부터 이미 spy 인 메서드에 spyOn 하면 같은 spy 를 돌려줘 호출 기록이 이어진다
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("프로필 · 갱신 상태 · 전투 첫 쪽(25) · 보유 브롤러 · 브롤러 수를 한 번에 받는다", async () => {
     const calls = useApi();
     const shell = await loadPlayerShell("%232lyv0cgpj");
@@ -116,6 +127,33 @@ describe("loadPlayerShell", () => {
     const battles = calls.find((u) => u.pathname.endsWith("/battles"))!;
     expect(battles.searchParams.get("offset")).toBe("0");
     expect(battles.searchParams.get("limit")).toBe("25");
+  });
+
+  it("백분위를 프로필과 함께 받아 글자 그대로 싣고 경고를 남기지 않는다", async () => {
+    const warn = vi.spyOn(console, "warn");
+    const calls = useApi();
+    const shell = await loadPlayerShell(TAG);
+    expect(shell.type).toBe("found");
+    if (shell.type !== "found") return;
+    expect(shell.percentile).toEqual({ trophy: "64.20", ranked: "0.35", brawlerTrophies: { [BRAWLER.id]: "10.00" } });
+    expect(calls.filter((u) => u.pathname.endsWith("/percentile"))).toHaveLength(1);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [404, "NotFoundError"],
+    [500, "ServerError"],
+  ])("백분위가 %d 이어도 프로필은 그대로이고 백분위만 없다: 실패는 경고 한 줄(%s)로 남는다", async (status, errorName) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    useApi({ percentile: status });
+    const shell = await loadPlayerShell(TAG);
+    expect(shell.type).toBe("found");
+    if (shell.type !== "found") return;
+    expect(shell.percentile).toBeNull();
+    expect(shell.player.tag).toBe(TAG);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("백분위"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(errorName));
   });
 
   it("프로필 404 는 없음이다: 함께 404 인 전투 · 보유 브롤러 때문에 던지지 않고 갱신 상태를 넘긴다", async () => {
