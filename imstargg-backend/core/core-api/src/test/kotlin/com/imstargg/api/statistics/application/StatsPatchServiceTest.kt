@@ -1,10 +1,10 @@
 package com.imstargg.api.statistics.application
 
 import com.imstargg.CoreApiContextTest
+import com.imstargg.api.statistics.domain.StatsPatches
 import com.imstargg.api.support.CacheNames
 import com.imstargg.api.support.CoreException
 import com.imstargg.api.support.ErrorType
-import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
 import com.imstargg.infrastructure.db.core.brawlstars.patch.repository.BrawlStarsPatchJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.StatsCheckpointEntity
@@ -64,7 +64,7 @@ class StatsPatchServiceTest(
         dates.forEach { date ->
             val patch = brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(date, ""))
             statsCheckpointJpaRepository.saveAll(
-                StatsType.entries.map {
+                StatsPatches.REQUIRED_STATS_TYPES.map {
                     StatsCheckpointEntity(
                         statsType = it,
                         brawlStarsPatchId = patch.id!!,
