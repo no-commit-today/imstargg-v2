@@ -6,7 +6,7 @@ deployment:
   replicaCount: 2
   image:
     repository: 347351797221.dkr.ecr.ap-northeast-2.amazonaws.com/imstargg/core-api
-    tag: "1.8.0-26a7e9a"
+    tag: "1.8.1-c071b29"
     pullPolicy: Always
   ports:
     - name: http

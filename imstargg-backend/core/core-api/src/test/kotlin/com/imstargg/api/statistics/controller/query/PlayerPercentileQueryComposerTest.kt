@@ -4,6 +4,7 @@ import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.statistics.controller.response.PlayerBrawlerPercentileResponse
 import com.imstargg.api.statistics.controller.response.PlayerPercentileResponse
+import com.imstargg.api.statistics.implement.percentile.PlayerPercentileGenerationRepositoryWithCache
 import com.imstargg.core.enums.PlayerPercentileMetric
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
@@ -30,10 +31,13 @@ class PlayerPercentileQueryComposerTest(
     private val playerBrawlerJpaRepository: PlayerBrawlerJpaRepository,
     private val generationJpaRepository: PlayerPercentileGenerationJpaRepository,
     private val distributionJpaRepository: PlayerPercentileDistributionJpaRepository,
+    private val generationRepositoryWithCache: PlayerPercentileGenerationRepositoryWithCache,
 ) : CoreApiContextTest() {
+    // 홀더는 캐시된 컨텍스트에 걸친 싱글턴이고 요청은 DB 를 읽지 않는다. 지운 뒤와 넣은 뒤에 직접 읽혀 든 세대를 DB 와 맞춘다
     @BeforeEach
     fun setUp() {
         cleanUp.all()
+        generationRepositoryWithCache.readLatest()
     }
 
     @Test
@@ -41,6 +45,7 @@ class PlayerPercentileQueryComposerTest(
         // given
         saveGeneration()
         savePlayerBrawler(savePlayer(), brawlerBrawlStarsId = 16000000L, trophies = 300)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
@@ -55,6 +60,7 @@ class PlayerPercentileQueryComposerTest(
     fun `없는 플레이어는 값 없음이다`() {
         // given
         saveGeneration()
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#NONE"))
@@ -72,6 +78,7 @@ class PlayerPercentileQueryComposerTest(
             brawlerBrawlStarsId = 16000000L,
             trophies = 300,
         )
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
@@ -84,6 +91,7 @@ class PlayerPercentileQueryComposerTest(
     fun `세대가 없으면 값 없음이다`() {
         // given
         savePlayerBrawler(savePlayer(), brawlerBrawlStarsId = 16000000L, trophies = 300)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
@@ -104,6 +112,7 @@ class PlayerPercentileQueryComposerTest(
                     .withHighestSeasonRankedElo(3200),
             )
         savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
@@ -117,6 +126,7 @@ class PlayerPercentileQueryComposerTest(
         // given
         saveGeneration()
         savePlayer()
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
@@ -141,6 +151,7 @@ class PlayerPercentileQueryComposerTest(
         val player = savePlayer()
         savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
         savePlayerBrawler(player, brawlerBrawlStarsId = 16999999L, trophies = 300)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
@@ -168,6 +179,7 @@ class PlayerPercentileQueryComposerTest(
         val twoBrawlers = savePlayer(anEmptyAccount("#BRAWLERS"))
         savePlayerBrawler(twoBrawlers, brawlerBrawlStarsId = 16000000L, trophies = 0)
         savePlayerBrawler(twoBrawlers, brawlerBrawlStarsId = 16000001L, trophies = 0)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val empty = sut.getPercentile(BrawlStarsTag("#EMPTY"))
@@ -201,6 +213,7 @@ class PlayerPercentileQueryComposerTest(
                     .withHighestSeasonRankedElo(3400),
             )
         savePlayerBrawler(played, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val stayedResult = sut.getPercentile(BrawlStarsTag("#STAYED"))
@@ -224,6 +237,7 @@ class PlayerPercentileQueryComposerTest(
                     .withHighestSeasonRankedElo(0),
             )
         savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        generationRepositoryWithCache.readLatest()
 
         // when
         val result = sut.getPercentile(BrawlStarsTag("#ME"))
