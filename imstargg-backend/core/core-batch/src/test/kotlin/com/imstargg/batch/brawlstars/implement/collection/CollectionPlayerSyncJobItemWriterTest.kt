@@ -6,6 +6,7 @@ import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionFullBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
@@ -33,11 +34,18 @@ class CollectionPlayerSyncJobItemWriterTest(
     private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
     rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     teamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
+    fullBattleJpaRepository: CollectionFullBattleJpaRepository,
     private val tagReader: CollectionBattlePlayerTagReader,
     transactionManager: PlatformTransactionManager,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = CollectionBattleTestSupport(resultBattleJpaRepository, rankBattleJpaRepository, teamPlayerRepository)
+    private val support =
+        CollectionBattleTestSupport(
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+            teamPlayerRepository = teamPlayerRepository,
+            fullBattleJpaRepository = fullBattleJpaRepository,
+        )
     private val transactionTemplate = TransactionTemplate(transactionManager)
     private var tagReadCount = 0
 

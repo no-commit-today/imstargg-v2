@@ -4,8 +4,10 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.brawlstars.implement.collection.CollectionBattleTestSupport.TeamsStorage
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionFullBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
+import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionFullBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -22,9 +24,16 @@ class CollectionBattlePlayerTagReaderTest(
     private val resultBattleJpaRepository: CollectionResultBattleJpaRepository,
     private val rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val teamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
+    private val fullBattleJpaRepository: CollectionFullBattleJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = CollectionBattleTestSupport(resultBattleJpaRepository, rankBattleJpaRepository, teamPlayerRepository)
+    private val support =
+        CollectionBattleTestSupport(
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+            teamPlayerRepository = teamPlayerRepository,
+            fullBattleJpaRepository = fullBattleJpaRepository,
+        )
 
     @AfterEach
     fun tearDown() {
@@ -156,7 +165,72 @@ class CollectionBattlePlayerTagReaderTest(
         assertThat(sut.resultTagsOf(listOf(header))).containsExactlyInAnyOrderElementsOf(documentTags)
     }
 
+    @Test
+    fun `전체 수집 전투의 태그는 플레이어마다 한 번 읽는다`() {
+        // given
+        val battle = support.saveFullBattle("k1", listOf(listOf("#DUEL1"), listOf("#DUEL2")), brawlerCount = 3)
+        val spied = spyk(teamPlayerRepository)
+        val reader = CollectionBattlePlayerTagReader(spied)
+
+        // when
+        val tags = reader.fullTagsOf(fullHeadersOf(battle))
+
+        // then
+        assertThat(tags).containsExactly("#DUEL1", "#DUEL2")
+        verify(exactly = 1) { spied.findAllFullBattlePlayerTags(any(), any(), any()) }
+    }
+
+    @Test
+    fun `묶음에 없는 전투의 태그는 읽지 않는다`() {
+        // given
+        val day = Instant.parse("2026-11-01T03:00:00Z")
+        val first = support.saveFullBattle("k1", listOf(listOf("#FIRST1"), listOf("#FIRST2")), battleAt = day)
+        val notInChunk = support.saveFullBattle("k2", listOf(listOf("#SKIP1"), listOf("#SKIP2")), battleAt = day)
+        val otherDate =
+            support.saveFullBattle(
+                "k3",
+                listOf(listOf("#OTHER1"), listOf("#OTHER2")),
+                battleAt = Instant.parse("2026-11-02T03:00:00Z"),
+            )
+        val last = support.saveFullBattle("k4", listOf(listOf("#LAST1"), listOf("#LAST2")), battleAt = day)
+        assertThat(listOf(first.id!!, notInChunk.id!!, otherDate.id!!, last.id!!)).isSorted()
+        val spied = spyk(teamPlayerRepository)
+        val reader = CollectionBattlePlayerTagReader(spied)
+        val headers = fullHeadersOf(first, last)
+
+        // when
+        val tags = reader.fullTagsOf(headers)
+
+        // then
+        // 묶음의 첫 ID 와 마지막 ID 가 범위의 양 끝이고, 양 끝 전투의 태그도 읽는다(between 양 끝 포함)
+        assertThat(tags).containsExactlyInAnyOrder("#FIRST1", "#FIRST2", "#LAST1", "#LAST2")
+        verify(exactly = 1) {
+            spied.findAllFullBattlePlayerTags(
+                battleDates = setOf(headers[0].battleDate),
+                fromBattleId = first.id!!,
+                toBattleId = last.id!!,
+            )
+        }
+    }
+
+    @Test
+    fun `팀원 행이 없는 전체 수집 전투는 그 전투의 번호로 실패한다`() {
+        // given
+        val withRows = support.saveFullBattle("k1", listOf(listOf("#A1"), listOf("#A2")))
+        val empty = support.saveFullBattle("k2", listOf(listOf("#B1"), listOf("#B2")), brawlerCount = 0)
+
+        // when & then
+        assertThatThrownBy { sut.fullTagsOf(fullHeadersOf(withRows, empty)) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("battleId=${empty.id}")
+    }
+
     private fun tagsOf(prefix: String): List<String> = (1..6).map { "#$prefix$it" }
+
+    private fun fullHeadersOf(vararg battles: CollectionFullBattleEntity): List<CollectionFullBattleEntity> {
+        val byId = fullBattleJpaRepository.findAllById(battles.map { it.id!! }).associateBy { it.id }
+        return battles.map { byId.getValue(it.id) }
+    }
 
     /** 3 대 3 결과 전투. */
     private fun saveResultBattle(
