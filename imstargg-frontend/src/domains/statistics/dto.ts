@@ -25,6 +25,7 @@ export interface BrawlerResultStatsItemResponse {
   starPlayerRate: number;
   tierScore: number;
   tier: string | null; // "S" | "A" | "B" | "C" | "D", 표본 부족이면 null
+  banRate?: number | null; // 0.0 ~ 1.0. 밴 전투가 없는 범위면 null
 }
 
 export interface BrawlerResultStatsResponse {

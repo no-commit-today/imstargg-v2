@@ -32,6 +32,7 @@ const item = (b: Brawler | null, tier: StatsTier | null, score: number, win: num
   starPlayerRate: 0.1,
   tierScore: score,
   tier,
+  banRate: null,
 });
 
 describe("joinResultRows", () => {
