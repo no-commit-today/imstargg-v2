@@ -41,7 +41,7 @@
 - 응답에 없는 값은 NULL 이다. 0 이나 빈 문자열로 바꾸지 않는다.
 - 이름: 테이블 `collection_full_battle` · `collection_full_battle_team_player`, ID 열 `collection_full_battle_id`, 시퀀스 `collection_full_battle_seq`(증가 폭 100), 코드의 머리 `CollectionFullBattle`, 설정 `app.schedule.collection-full-battle`. `stats_` 머리를 쓰지 않는다. 새 이름을 짓기 전에 `docs/superglossary/glossary.md` 를 읽는다.
 - 전체 수집의 설정 기본값은 꺼짐이고, 이 계획은 어느 프로필에서도 켜지 않는다.
-- 커밋 메시지는 Conventional Commits, 끝에 `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. `--amend` 하지 않는다.
+- 커밋 메시지는 Conventional Commits, 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. `--amend` 하지 않는다.
 
 ## 이 계획이 정한 것 (설계가 맡겼거나 비워 둔 것)
 
@@ -104,8 +104,8 @@ data class BattleResultLevelResponse(val id: Int? = null, val name: String? = nu
 
 **Files:**
 - Modify: `imstargg-backend/infrastructure/db-core/src/main/resources/schema.sql` (통계 원본 블록 뒤, `stats_player` 앞)
-- Create: `…/resources/db/migration/V261220__create_collection_full_battle.sql` (날짜는 실행하는 날로. 파티션 함수는 Task 3 이 같은 파일에 더한다)
-- Create (모두 `…/db/core/brawlstars/collection/`): `CollectionFullBattleEntity.kt`, `CollectionFullBattleTeamPlayerEntity.kt`, `CollectionFullBattleTeamPlayerEntityKey.kt`, `CollectionFullBattleTeamPlayerRow.kt`, `repository/CollectionFullBattleJpaRepository.kt`, `repository/CollectionFullBattleJpaRepositoryCustom.kt`, `repository/CollectionFullBattleJpaRepositoryCustomImpl.kt`
+- Create: `…/resources/db/migration/V261214__create_collection_full_battle.sql` (계획 A 의 `V261213__…` 뒤. 파티션 함수는 Task 3 이 같은 파일에 더한다)
+- Create (모두 `…/db/core/brawlstars/collection/`): `CollectionFullBattleEntity.kt`, `CollectionFullBattleTeamPlayerEntity.kt`, `CollectionFullBattleTeamPlayerEntityKey.kt`, `CollectionFullBattleTeamPlayerRow.kt`, `repository/CollectionFullBattleJpaRepository.kt`, `repository/CollectionFullBattleJpaRepositoryCustom.kt`, `repository/CollectionFullBattleJpaRepositoryCustomImpl.kt`, `repository/CollectionFullBattlePlayerTag.kt`
 - Modify: `…/repository/CollectionBattleTeamPlayerJdbcRepository.kt`
 - Test: `CollectionFullBattleEntityMappingTest.kt`, `repository/CollectionFullBattleJpaRepositoryCustomTest.kt`, `repository/CollectionBattleTeamPlayerJdbcRepositoryTest.kt`(더함), `CollectionFullBattleTeamPlayerRowTest.kt`
 
@@ -186,7 +186,7 @@ data class CollectionFullBattlePlayerTag(val battleId: Long, val brawlStarsTag: 
 
 **Files:**
 - Modify: `imstargg-backend/infrastructure/db-core/src/main/resources/partition-manage.sql` (끝에 새 함수 둘. 기존 블록은 그대로)
-- Modify: `…/db/migration/V261220__create_collection_full_battle.sql` (새 함수 둘과 첫 파티션 만들기)
+- Modify: `…/db/migration/V261214__create_collection_full_battle.sql` (새 함수 둘과 첫 파티션 만들기)
 - Modify: `imstargg-backend/core/core-batch/src/main/kotlin/com/imstargg/batch/brawlstars/job/collection/PartitionManageJobConfig.kt`
 - Test: `…/db-core/src/test/…/collection/PartitionFunctionSqlTest.kt`, `…/core-batch/src/test/…/job/collection/PartitionManageJobConfigTest.kt`, `PartitionRetentionLookbackTest.kt`
 
@@ -239,7 +239,7 @@ fun `전체 수집 전투의 파티션 함수는 헤더 다음 팀원 줄의 차
 ### Task 4: 응답에서 전투 만들기 (core-worker)
 
 **Files:**
-- Create: `imstargg-backend/core/core-worker/src/main/kotlin/com/imstargg/worker/brawlstars/domain/collection/CollectionFullBattle.kt`
+- Create (domain, 파일마다 클래스 하나): `imstargg-backend/core/core-worker/src/main/kotlin/com/imstargg/worker/brawlstars/domain/collection/CollectionFullBattle.kt`, 같은 폴더의 `CollectionFullBattleTeamPlayer.kt`, `CollectionFullBattleTeamPlayerStats.kt`, `CollectionFullBattleBannedBrawler.kt`, `CollectionFullBattleLog.kt`
 - Create: `…/implement/collection/CollectionFullBattleBuilder.kt`
 - Create: `…/implement/collection/CollectionFullBattleLogReader.kt`
 - Test: `CollectionFullBattleBuilderTest.kt`(단위), `CollectionFullBattleLogReaderTest.kt`(단위)
@@ -478,6 +478,8 @@ class CollectionFullBattleAccumulationService(/* properties, targetReader, logRe
 **Interfaces:**
 - Consumes: 계획 A 의 쓰기(`statsTarget = false`), Task 2 의 `findAllFullBattlePlayerTags`.
 - Produces:
+  - 계획 A 의 리더 함수 `battleReader<T : BaseCollectionBattleEntity>` 는 새 헤더(그 클래스를 잇지 않는다)에 쓰지 못한다. 전체 수집 전투의 리더는 `KeysetItemReader<CollectionFullBattleEntity>` 를 날짜 인자로 만드는 사설 함수를 따로 둔다.
+  - 요약 한 줄에는 표시 여부가 없다. 스텝 이름으로 갈린다(통계 원본 스텝 넷은 표시해서 넣고, 전체 수집 스텝 둘은 표시 없이 넣는다). 운영 문서의 등록 잡 표에 이 대응을 적는다(Task 8).
   - `CollectionBattlePlayerTagReader.fullTagsOf(battles: List<CollectionFullBattleEntity>): Set<String>` — 묶음의 날짜들과 ID 범위로 순번 0 줄의 태그를 읽고, 묶음에 든 전투의 것만 남긴다. 팀원 줄이 하나도 없는 헤더가 있으면 지금의 다른 둘처럼 `check` 로 실패한다.
   - 잡의 스텝은 여섯이고 이 차례다: 계획 A 의 넷(통계 원본 `d`, `d−7`) → `collectionPlayerSyncFromFullBattleStep`(`d`) → `collectionPlayerSyncFromFullBattleLookbackStep`(`d−7`). 통계 원본이 먼저여야 같은 실행에서 둘 다에 있는 태그가 표시된 채 들어간다.
   - 새 두 스텝의 쓰기는 `statsTarget = false` 다: 없는 태그만 표시 없이 넣고 있는 줄은 건드리지 않는다.
@@ -511,6 +513,8 @@ class CollectionFullBattleAccumulationService(/* properties, targetReader, logRe
 **Files:**
 - Create: `imstargg-backend/docs/collection-full-battle.md`
 - Modify: `imstargg-backend/docs/stats-battle-data-strategy.md`(새 문서로 가는 한 문단). 호출 예산은 `core-worker/src/main/resources/application.yml` 의 제한기 주석(통계 축적 · 스냅샷 순회를 뺀 나머지가 갱신 몫이라는 줄)에 초당 0.08회(파드당)를 더한다
+
+- `stats-battle-data-strategy.md` 11.1 의 "이 판에는 표시 없이 넣는 경로가 없다"를 이 계획의 경로(전체 수집 전투의 태그는 표시 없이 들어간다)로 고친다. 11.5 의 등록 잡 표에 스텝 여섯과 표시 여부를 적는다.
 
 **`collection-full-battle.md` 에 꼭 들어갈 것** (설계의 절 번호를 옮겨 적지 말고 내용을 적는다)
 - 무엇이고 무엇이 아닌지: 표본이고 전수가 아니다. 통계 배치는 읽지 않는다. 풀에 있는 플레이어의 전투 기록에서 나오므로 참가자가 많은 전투와 적게 하는 사람의 전투가 더 잘 잡힌다. 봇 전투가 섞여 있다(설계 8장).
@@ -550,7 +554,7 @@ Expected: 셋 다 성공. `ProductionPinnedViolations.kt` 는 그대로다.
 
 ## 배포 (사람이 한다. 이 계획의 태스크가 아니다)
 
-1. 운영 DB 에 `V261220__create_collection_full_battle.sql` 을 적용한다. 기본 파티션이 비었는지 본다.
+1. 운영 DB 에 `V261214__create_collection_full_battle.sql` 을 적용한다. 기본 파티션이 비었는지 본다.
 2. core-worker 와 core-batch 를 릴리스한다. 전체 수집은 꺼져 있다. 다음 날 02시의 파티션 잡이 새 테이블의 파티션을 만드는지 본다.
 3. 1 과 켜는 날 사이가 하루를 넘으면 마이그레이션 끝의 첫 파티션 문장을 다시 돌린다.
 4. 배포 값으로 켠다. 사흘 뒤 운영 문서의 표로 계속할지 정한다. 호출량을 올리는 것은 켠 뒤 8일째의 등록 잡을 확인한 뒤 사용자가 정한다.

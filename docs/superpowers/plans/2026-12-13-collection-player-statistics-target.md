@@ -29,7 +29,7 @@
 - 통계 수집의 필터, 저장, 호출량(`interval` 600ms, `player-count` 5, `concurrency` 3)을 바꾸지 않는다.
 - 스냅샷 수집은 상태(`status`)를 가리지 않는다. 통계 수집은 `ACTIVE` 만 뽑는다. 둘 다 표시된 줄만 쓴다.
 - 통계 수집은 하나뿐인 스케줄 스레드에서 돈다. 뽑기는 **끝이 정해져 있어야 한다**: 한 틱에 후보 읽기는 3번까지다.
-- 커밋 메시지는 Conventional Commits, 끝에 `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. `--amend` 하지 않는다.
+- 커밋 메시지는 Conventional Commits, 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. `--amend` 하지 않는다.
 
 ## 이름표
 
