@@ -52,7 +52,7 @@ class BattleResultStatsRepository(
                         starPlayerCount = projection.starPlayerCount,
                     )
                 }
-        return BrawlerResultStats.create(rows = rows)
+        return BrawlerResultStats.create(rows = rows, banCounts = emptyList())
     }
 
     fun findBrawlerPairResultStats(

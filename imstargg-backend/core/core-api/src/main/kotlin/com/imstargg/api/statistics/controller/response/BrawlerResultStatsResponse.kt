@@ -12,6 +12,7 @@ data class BrawlerResultStatsItemResponse(
     val starPlayerRate: Double,
     val tierScore: Int,
     val tier: String?,
+    val banRate: Double?,
 )
 
 data class BrawlerResultStatsResponse(
@@ -34,6 +35,7 @@ data class BrawlerResultStatsResponse(
                         starPlayerRate = item.starPlayerRate,
                         tierScore = item.tierScore.value,
                         tier = item.tierScore.tier?.name,
+                        banRate = item.banRate,
                     )
                 },
         )
