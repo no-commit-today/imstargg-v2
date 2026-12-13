@@ -18,6 +18,8 @@ import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMainten
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.web.client.HttpServerErrorException
+import java.time.Clock
 import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
@@ -35,13 +37,27 @@ class CollectionBattleAccumulationService(
     private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
+    clock: Clock,
 ) {
     // 틱이 주기보다 길어 다음 틱과 겹쳐도 상한을 넘지 않도록 틱마다가 아니라 서비스 전체가 나눠 쓴다
     private val requestPermits = Semaphore(properties.concurrency)
     private val candidateRate = CollectionPlayerCandidateRate()
-    private val tally = CollectionBattleAccumulationTally()
+    private val tally = CollectionBattleAccumulationTally(clock)
 
+    /**
+     * 한 틱을 돈다. 틱이 던지면(점검 확인 · 뽑기의 DB 오류 등) 실패한 틱으로 세고 오류 로그를 남긴 뒤 삼킨다 — 스케줄러의
+     * 머리 없는 오류 로그만 남고 요약에서 그 구간이 사라지지 않게 한다. `Error` 는 그대로 던진다.
+     */
     fun accumulate() {
+        try {
+            runTick()
+        } catch (ex: Exception) {
+            tally.recordFailedTick()
+            log.error(ex) { "[배틀 통계 축적] 틱 처리 실패" }
+        }
+    }
+
+    private fun runTick() {
         if (brawlStarsApiMaintenanceChecker.isUnderMaintenance()) {
             tally.recordMaintenanceTick()
             log.info { "[배틀 통계 축적] API 점검 중으로 건너뜀" }
@@ -73,7 +89,7 @@ class CollectionBattleAccumulationService(
                     continue
                 }
                 val outcome =
-                    when (val failure = brawlStarsApiFailureClassifier.classify(ex)) {
+                    when (val failure = classify(ex)) {
                         // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
                         is BrawlStarsApiFailure.NotFound -> {
                             collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
@@ -118,7 +134,7 @@ class CollectionBattleAccumulationService(
         log.info { summaryMessage(snapshot) }
     }
 
-    /** 키 이름을 바꾸지 않는다 — 운영의 관문(실제 호출 수, 모자란 틱, 맞은 비율)이 이 키로 계산한다. */
+    /** 키 이름과 차례를 바꾸지 않는다 — 운영의 관문(실제 호출 수, 모자란 틱, 맞은 비율)이 이 키로 계산한다. 새 키는 끝에 더한다. */
     internal fun summaryMessage(snapshot: CollectionBattleAccumulationTallySnapshot): String {
         val targetRate =
             if (snapshot.candidateIds == 0L) {
@@ -140,8 +156,23 @@ class CollectionBattleAccumulationService(
             " candidateIds=${snapshot.candidateIds}" +
             " candidatePlayers=${snapshot.candidatePlayers}" +
             " targetPlayers=${snapshot.targetPlayers}" +
-            " targetRate=$targetRate"
+            " targetRate=$targetRate" +
+            " failedTicks=${snapshot.failedTicks}" +
+            " elapsedMs=${snapshot.elapsedMs}"
     }
+
+    /**
+     * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 실패가 아니라
+     * 점검 응답으로 센다. 등록은 다음 503 이 다시 한다.
+     */
+    private fun classify(ex: Throwable): BrawlStarsApiFailure? =
+        try {
+            brawlStarsApiFailureClassifier.classify(ex)
+        } catch (registerEx: Exception) {
+            if (ex !is HttpServerErrorException.ServiceUnavailable) throw registerEx
+            log.warn(registerEx) { "[배틀 통계 축적] 점검 등록 실패 — 점검 응답으로 센다" }
+            BrawlStarsApiFailure.UnderMaintenance(ex)
+        }
 
     /**
      * 태그마다 가상 스레드에서 battlelog 를 받아 전투로 만든다. 동시에 떠 있는 요청은 서비스 전체에서 [CollectionBattleScheduleProperties.concurrency] 개까지다.

@@ -1,5 +1,8 @@
 package com.imstargg.worker.brawlstars.domain.collection
 
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -8,9 +11,14 @@ import kotlin.concurrent.withLock
  *
  * 수 하나하나를 따로 원자적으로 두면 [drain] 이 읽는 사이에 든 기록이 수마다 다른 요약으로 갈라질 수 있어
  * (예: 고른 ID 는 이번 요약, 맞은 수는 다음 요약) 잠금 하나로 묶는다.
+ *
+ * 창은 셈을 만든 때(또는 앞 요약을 되돌린 때)부터다. [drain] 이 그때부터 지금까지의 실제 경과 시간을 함께 준다.
  */
-class CollectionFullBattleAccumulationTally {
+class CollectionFullBattleAccumulationTally(
+    private val clock: Clock,
+) {
     private val lock = ReentrantLock()
+    private var windowStartedAt: Instant = clock.instant()
 
     private var ticks = 0L
     private var skippedTicks = 0L
@@ -62,7 +70,7 @@ class CollectionFullBattleAccumulationTally {
         lock.withLock { maintenanceTicks++ }
     }
 
-    /** 틱 전체가 던졌다(점검 확인 · 뽑기의 DB 오류 등). 세지 않으면 그 구간이 요약에서 사라진다. */
+    /** 틱 전체가 던졌거나(점검 확인 · 뽑기의 DB 오류 등) 실행기가 틱을 받지 못했다. 세지 않으면 그 구간이 요약에서 사라진다. */
     fun recordFailedTick() {
         lock.withLock { failedTicks++ }
     }
@@ -96,9 +104,13 @@ class CollectionFullBattleAccumulationTally {
         }
     }
 
-    /** 모은 수를 읽고 0 으로 되돌린다. */
+    /**
+     * 모은 수와 창의 경과 시간을 읽고 0 으로 되돌린다. 모은 수가 없으면([CollectionFullBattleAccumulationTallySnapshot.isEmpty])
+     * 창을 되돌리지 않는다 — 요약을 남기지 않은 구간이 다음 요약의 경과 시간에 들게 한다.
+     */
     fun drain(): CollectionFullBattleAccumulationTallySnapshot =
         lock.withLock {
+            val now = clock.instant()
             val snapshot =
                 CollectionFullBattleAccumulationTallySnapshot(
                     ticks = ticks,
@@ -120,7 +132,10 @@ class CollectionFullBattleAccumulationTally {
                     candidateIds = candidateIds,
                     candidatePlayers = candidatePlayers,
                     targetPlayers = targetPlayers,
+                    elapsedMs = Duration.between(windowStartedAt, now).toMillis(),
                 )
+            if (snapshot.isEmpty) return@withLock snapshot
+            windowStartedAt = now
             ticks = 0
             skippedTicks = 0
             maintenanceTicks = 0

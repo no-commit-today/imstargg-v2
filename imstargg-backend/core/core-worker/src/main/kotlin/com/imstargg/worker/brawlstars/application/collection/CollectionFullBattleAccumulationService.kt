@@ -20,6 +20,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.web.client.HttpServerErrorException
+import java.time.Clock
 import java.util.Locale
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
@@ -45,12 +47,13 @@ class CollectionFullBattleAccumulationService(
     private val maintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val failureClassifier: BrawlStarsApiFailureClassifier,
     @param:Qualifier("collectionFullBattleAccumulationExecutor") private val executor: Executor,
+    clock: Clock,
 ) {
     private val running = AtomicBoolean(false)
     private val candidateRate = CollectionPlayerCandidateRate()
-    private val tally = CollectionFullBattleAccumulationTally()
+    private val tally = CollectionFullBattleAccumulationTally(clock)
 
-    /** 바로 돌아온다. 앞 틱이 돌고 있으면 넘긴 틱으로 세고 돌아온다. */
+    /** 바로 돌아온다. 앞 틱이 돌고 있으면 넘긴 틱으로 세고 돌아온다. 실행기가 일을 받지 못하면 실패한 틱으로 세고 던진다. */
     fun accumulate() {
         if (!running.compareAndSet(false, true)) {
             tally.recordSkippedTick()
@@ -70,6 +73,7 @@ class CollectionFullBattleAccumulationService(
         } catch (ex: Throwable) {
             // 넘기지 못했으면(끄는 중의 거절 등) 일이 돌지 않으므로 여기서 되돌린다 — 안 그러면 다음 틱이 모두 넘겨진다
             running.set(false)
+            tally.recordFailedTick()
             throw ex
         }
     }
@@ -81,7 +85,7 @@ class CollectionFullBattleAccumulationService(
         log.info { summaryMessage(snapshot) }
     }
 
-    /** 키 이름과 차례를 바꾸지 않는다 — 운영의 관문이 이 키로 계산한다. */
+    /** 키 이름과 차례를 바꾸지 않는다 — 운영의 관문이 이 키로 계산한다. 새 키는 끝에 더한다. */
     internal fun summaryMessage(snapshot: CollectionFullBattleAccumulationTallySnapshot): String {
         val targetRate =
             if (snapshot.candidateIds == 0L) {
@@ -109,7 +113,8 @@ class CollectionFullBattleAccumulationService(
             " candidateIds=${snapshot.candidateIds}" +
             " candidatePlayers=${snapshot.candidatePlayers}" +
             " targetPlayers=${snapshot.targetPlayers}" +
-            " targetRate=$targetRate"
+            " targetRate=$targetRate" +
+            " elapsedMs=${snapshot.elapsedMs}"
     }
 
     private fun runTick() {
@@ -166,7 +171,7 @@ class CollectionFullBattleAccumulationService(
                     outcome = Outcome.WRITE_FAILED,
                     receivedBattleCount = battleLog.battles.size,
                     unbuildableBattleCount = battleLog.unbuildableCount,
-                    // 재시도하지 않는 DB 오류는 감싸지 않고 그대로 온다
+                    // 한 번도 다시 하지 않은 채 난, 다시 하지 않는 오류는 감싸지 않고 그대로 온다
                     retryCount = (ex as? CollectionFullBattleWriteFailedException)?.retryCount ?: 0,
                 )
                 return Outcome.WRITE_FAILED
@@ -181,14 +186,17 @@ class CollectionFullBattleAccumulationService(
         return Outcome.SUCCEEDED
     }
 
-    /** battlelog 를 받지 못한 까닭을 가른다. 503 이면 분류기가 점검을 등록한다. 404 표시가 던지면 실패로 센다. */
+    /**
+     * battlelog 를 받지 못한 까닭을 가른다. 503 이면 분류기가 점검을 등록한다. 등록이 던져도 503 은 점검으로 센다.
+     * 404 표시가 던지면 실패로 센다.
+     */
     private fun failureOutcome(
         player: CollectionPlayerEntity,
         ex: Exception,
     ): Outcome {
         val tag = player.brawlStarsTag
         return try {
-            when (val failure = failureClassifier.classify(ex)) {
+            when (val failure = classify(ex)) {
                 // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
                 is BrawlStarsApiFailure.NotFound -> {
                     statusUpdater.markBattleLogUnavailable(player.id!!)
@@ -218,4 +226,17 @@ class CollectionFullBattleAccumulationService(
             Outcome.FAILED
         }
     }
+
+    /**
+     * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 이 틱의
+     * 남은 플레이어를 부르지 않는다. 등록은 다음 503 이 다시 한다.
+     */
+    private fun classify(ex: Exception): BrawlStarsApiFailure? =
+        try {
+            failureClassifier.classify(ex)
+        } catch (registerEx: Exception) {
+            if (ex !is HttpServerErrorException.ServiceUnavailable) throw registerEx
+            log.warn(registerEx) { "[전체 전투 수집] 점검 등록 실패 — 이 틱은 점검으로 멈춘다" }
+            BrawlStarsApiFailure.UnderMaintenance(ex)
+        }
 }

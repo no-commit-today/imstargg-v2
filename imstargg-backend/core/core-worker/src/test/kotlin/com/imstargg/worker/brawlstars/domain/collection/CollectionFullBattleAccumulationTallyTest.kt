@@ -3,9 +3,16 @@ package com.imstargg.worker.brawlstars.domain.collection
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleAccumulationTally.Outcome
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.concurrent.atomic.AtomicReference
 
 class CollectionFullBattleAccumulationTallyTest {
-    private val sut = CollectionFullBattleAccumulationTally()
+    private val now = AtomicReference(Instant.parse("2026-12-14T03:00:00Z"))
+    private val sut = CollectionFullBattleAccumulationTally(clockReading(now))
 
     @Test
     fun `틱마다 고른 ID 와 줄이 있던 것과 맞은 것을 더한다`() {
@@ -115,6 +122,7 @@ class CollectionFullBattleAccumulationTallyTest {
                 candidateIds = 0,
                 candidatePlayers = 0,
                 targetPlayers = 0,
+                elapsedMs = 0,
             ),
         )
     }
@@ -139,4 +147,60 @@ class CollectionFullBattleAccumulationTallyTest {
         // then
         assertThat(snapshot.isEmpty).isTrue()
     }
+
+    @Test
+    fun `경과 시간은 셈을 만든 때부터 잰다`() {
+        // given
+        sut.recordMaintenanceTick()
+        now.set(now.get().plus(Duration.ofMillis(300_250)))
+
+        // when
+        val snapshot = sut.drain()
+
+        // then
+        assertThat(snapshot.elapsedMs).isEqualTo(300_250)
+    }
+
+    @Test
+    fun `모은 것을 되돌리면 다음 경과 시간은 그때부터 잰다`() {
+        // given
+        sut.recordMaintenanceTick()
+        now.set(now.get().plusSeconds(300))
+        sut.drain()
+        sut.recordMaintenanceTick()
+        now.set(now.get().plusSeconds(301))
+
+        // when
+        val snapshot = sut.drain()
+
+        // then
+        assertThat(snapshot.elapsedMs).isEqualTo(301_000)
+    }
+
+    @Test
+    fun `모은 것이 없으면 창을 되돌리지 않아 다음 경과 시간이 그 구간을 품는다`() {
+        // given - 모은 것 없이 5분이 지나 읽고, 그 뒤 5분에 하나를 모은다
+        now.set(now.get().plusSeconds(300))
+        val empty = sut.drain()
+        sut.recordMaintenanceTick()
+        now.set(now.get().plusSeconds(300))
+
+        // when
+        val snapshot = sut.drain()
+
+        // then
+        assertThat(empty.isEmpty).isTrue()
+        assertThat(empty.elapsedMs).isEqualTo(300_000)
+        assertThat(snapshot.elapsedMs).isEqualTo(600_000)
+    }
+
+    /** [now] 에 정해 둔 시각을 읽는다. 값을 바꿔 시간이 흐른 것을 흉내 낸다. */
+    private fun clockReading(now: AtomicReference<Instant>): Clock =
+        object : Clock() {
+            override fun getZone(): ZoneId = ZoneOffset.UTC
+
+            override fun withZone(zone: ZoneId): Clock = this
+
+            override fun instant(): Instant = now.get()
+        }
 }

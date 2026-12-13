@@ -34,6 +34,11 @@ import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
 import java.net.SocketTimeoutException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * 통계 수집의 뽑기 조건과 요약의 셈을 고정한다. 컨텍스트 없이 뽑기 · 호출 · 저장을 모두 mockk 로 쥔다.
@@ -47,6 +52,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     private val statusUpdater = mockk<CollectionPlayerStatusUpdater>(relaxUnitFun = true)
     private val maintenanceChecker = mockk<BrawlStarsApiMaintenanceChecker>()
     private val maintenanceAutoRegistrar = mockk<BrawlStarsApiMaintenanceAutoRegistrar>(relaxUnitFun = true)
+    private val now = AtomicReference(Instant.parse("2026-12-14T03:00:00Z"))
 
     private val sut =
         CollectionBattleAccumulationService(
@@ -57,6 +63,7 @@ class CollectionBattleAccumulationServiceTallyTest {
             collectionPlayerStatusUpdater = statusUpdater,
             brawlStarsApiMaintenanceChecker = maintenanceChecker,
             brawlStarsApiFailureClassifier = BrawlStarsApiFailureClassifier(maintenanceAutoRegistrar),
+            clock = clockReading(now),
         )
 
     // 서비스 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다
@@ -209,6 +216,7 @@ class CollectionBattleAccumulationServiceTallyTest {
             )
         sut.accumulate()
         sut.accumulate()
+        now.set(now.get().plusMillis(300_250))
 
         // when
         sut.logSummary()
@@ -218,7 +226,7 @@ class CollectionBattleAccumulationServiceTallyTest {
             "[배틀 통계 축적] 요약" +
                 " ticks=2 firstReadShortageTicks=1 shortageTicks=0 maintenanceTicks=0" +
                 " requests=10 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 insertedBattles=0" +
-                " candidateIds=36 candidatePlayers=30 targetPlayers=17 targetRate=0.47",
+                " candidateIds=36 candidatePlayers=30 targetPlayers=17 targetRate=0.47 failedTicks=0 elapsedMs=300250",
         )
     }
 
@@ -240,6 +248,8 @@ class CollectionBattleAccumulationServiceTallyTest {
                 candidateIds = 0,
                 candidatePlayers = 0,
                 targetPlayers = 0,
+                failedTicks = 2,
+                elapsedMs = 300_000,
             )
 
         // when
@@ -250,7 +260,7 @@ class CollectionBattleAccumulationServiceTallyTest {
             "[배틀 통계 축적] 요약" +
                 " ticks=0 firstReadShortageTicks=0 shortageTicks=0 maintenanceTicks=3" +
                 " requests=0 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 insertedBattles=0" +
-                " candidateIds=0 candidatePlayers=0 targetPlayers=0 targetRate=-",
+                " candidateIds=0 candidatePlayers=0 targetPlayers=0 targetRate=- failedTicks=2 elapsedMs=300000",
         )
     }
 
@@ -282,6 +292,87 @@ class CollectionBattleAccumulationServiceTallyTest {
 
         // then
         assertThat(summaryLines()).isEmpty()
+    }
+
+    @Test
+    fun `503 을 받고 점검 등록이 던져도 점검 응답으로 센다`() {
+        // given
+        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L), readCount = 1)
+        every { battleLogReader.read(any(), any()) } throws
+            HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)
+        every { maintenanceAutoRegistrar.register() } throws QueryTimeoutException("lock timeout")
+
+        // when
+        sut.accumulate()
+
+        // then
+        verify(exactly = 2) { maintenanceAutoRegistrar.register() }
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" requests=2 ", " underMaintenance=2 ", " failed=0 ", " failedTicks=0 ")
+    }
+
+    @Test
+    fun `404 를 받고 상태를 바꾸지 못하면 실패로 센다`() {
+        // given
+        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..1L), readCount = 1)
+        every { battleLogReader.read("#P1", any()) } throws clientError(HttpStatus.NOT_FOUND)
+        every { statusUpdater.markBattleLogUnavailable(1L) } throws QueryTimeoutException("lock timeout")
+
+        // when
+        sut.accumulate()
+
+        // then
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" requests=1 ", " notFound=0 ", " failed=1 ")
+    }
+
+    @Test
+    fun `뽑기가 던지면 실패한 틱으로 세고 오류 로그를 남기며 삼킨다`() {
+        // given
+        every { targetReader.read(any(), any(), any()) } throws QueryTimeoutException("db down") andThen
+            targets(players(1L..1L), readCount = 1)
+        sut.accumulate()
+
+        // when
+        sut.accumulate()
+
+        // then
+        verify(exactly = 1) { battleLogReader.read("#P1", any()) }
+        assertThat(logAppender.list)
+            .filteredOn { it.level == Level.ERROR && it.formattedMessage == "[배틀 통계 축적] 틱 처리 실패" }
+            .hasSize(1)
+        sut.logSummary()
+        assertThat(summaryLine()).contains("ticks=1 ", " requests=1 ", " failedTicks=1 ")
+    }
+
+    @Test
+    fun `점검 확인이 던지면 실패한 틱으로 센다`() {
+        // given
+        every { maintenanceChecker.isUnderMaintenance() } throws QueryTimeoutException("db down")
+
+        // when
+        sut.accumulate()
+
+        // then
+        verify(exactly = 0) { targetReader.read(any(), any(), any()) }
+        sut.logSummary()
+        assertThat(summaryLine()).contains("ticks=0 ", " maintenanceTicks=0 ", " requests=0 ", " failedTicks=1 ")
+    }
+
+    @Test
+    fun `요약을 남기지 않은 구간은 다음 요약의 경과 시간에 든다`() {
+        // given - 모은 것 없이 5분, 그 뒤 한 틱을 돌고 5분
+        now.set(now.get().plusSeconds(300))
+        sut.logSummary()
+        every { maintenanceChecker.isUnderMaintenance() } returns true
+        sut.accumulate()
+        now.set(now.get().plusSeconds(300))
+
+        // when
+        sut.logSummary()
+
+        // then
+        assertThat(summaryLine()).endsWith(" failedTicks=0 elapsedMs=600000")
     }
 
     private fun summaryLines(): List<String> =
@@ -316,4 +407,14 @@ class CollectionBattleAccumulationServiceTallyTest {
 
     private fun clientError(status: HttpStatus): HttpClientErrorException =
         HttpClientErrorException.create(status, status.reasonPhrase, HttpHeaders(), ByteArray(0), null)
+
+    /** [now] 에 정해 둔 시각을 읽는다. 값을 바꿔 시간이 흐른 것을 흉내 낸다. */
+    private fun clockReading(now: AtomicReference<Instant>): Clock =
+        object : Clock() {
+            override fun getZone(): ZoneId = ZoneOffset.UTC
+
+            override fun withZone(zone: ZoneId): Clock = this
+
+            override fun instant(): Instant = now.get()
+        }
 }

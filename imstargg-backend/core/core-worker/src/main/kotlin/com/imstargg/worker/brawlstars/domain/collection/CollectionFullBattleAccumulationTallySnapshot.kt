@@ -1,6 +1,6 @@
 package com.imstargg.worker.brawlstars.domain.collection
 
-/** [CollectionFullBattleAccumulationTally] 를 한 번 읽은 값. */
+/** [CollectionFullBattleAccumulationTally] 를 한 번 읽은 값. [elapsedMs] 는 창의 실제 경과 시간이다. */
 data class CollectionFullBattleAccumulationTallySnapshot(
     val ticks: Long,
     val skippedTicks: Long,
@@ -21,7 +21,9 @@ data class CollectionFullBattleAccumulationTallySnapshot(
     val candidateIds: Long,
     val candidatePlayers: Long,
     val targetPlayers: Long,
+    val elapsedMs: Long,
 ) {
+    /** 모은 수가 없다. [elapsedMs] 는 보지 않는다 — 시간만 흐른 창은 요약을 남기지 않는다. */
     val isEmpty: Boolean
         get() =
             ticks == 0L &&

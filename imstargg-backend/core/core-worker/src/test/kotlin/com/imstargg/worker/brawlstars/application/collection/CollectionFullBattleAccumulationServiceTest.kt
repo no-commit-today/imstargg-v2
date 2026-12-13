@@ -34,14 +34,20 @@ import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.InvalidDataAccessResourceUsageException
+import org.springframework.dao.QueryTimeoutException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * 전체 수집의 한 틱을 컨텍스트 없이 고정한다. 뽑기 · 호출 · 저장은 mockk 로 쥐고, 분류기는 예외를 뜻으로 바꾸기만 하므로
@@ -54,6 +60,7 @@ class CollectionFullBattleAccumulationServiceTest {
     private val statusUpdater = mockk<CollectionPlayerStatusUpdater>(relaxUnitFun = true)
     private val maintenanceChecker = mockk<BrawlStarsApiMaintenanceChecker>()
     private val maintenanceAutoRegistrar = mockk<BrawlStarsApiMaintenanceAutoRegistrar>(relaxUnitFun = true)
+    private val now = AtomicReference(Instant.parse("2026-12-14T03:00:00Z"))
 
     private val immediateExecutor = Executor { it.run() }
 
@@ -113,6 +120,7 @@ class CollectionFullBattleAccumulationServiceTest {
 
         // when
         sut.accumulate()
+        now.set(now.get().plusMillis(300_250))
 
         // then
         verify(exactly = 1) { retryingWriter.write(log.battles) }
@@ -122,7 +130,7 @@ class CollectionFullBattleAccumulationServiceTest {
                 " ticks=1 skippedTicks=0 maintenanceTicks=0 firstReadShortageTicks=0 shortageTicks=0 failedTicks=0" +
                 " requests=1 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 writeFailed=0" +
                 " receivedBattles=3 unbuildableBattles=0 insertedBattles=2 retries=1" +
-                " candidateIds=2 candidatePlayers=2 targetPlayers=1 targetRate=0.50",
+                " candidateIds=2 candidatePlayers=2 targetPlayers=1 targetRate=0.50 elapsedMs=300250",
         )
     }
 
@@ -304,7 +312,7 @@ class CollectionFullBattleAccumulationServiceTest {
         // then
         verify(exactly = 1) { targetReader.read(any(), any(), any()) }
         sut.logSummary()
-        assertThat(summaryLine()).contains("ticks=1 skippedTicks=0 ")
+        assertThat(summaryLine()).contains("ticks=1 skippedTicks=0 ", " failedTicks=1 ")
     }
 
     @Test
@@ -342,6 +350,58 @@ class CollectionFullBattleAccumulationServiceTest {
             .doesNotContain(CollectionBattleAggregator::class.java, CollectionBattleRetryableAggregator::class.java)
     }
 
+    @Test
+    fun `503 을 받고 점검 등록이 던져도 점검으로 세고 남은 플레이어를 부르지 않는다`() {
+        // given
+        val sut = service(playerCount = 2)
+        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { logReader.read("#P1") } throws
+            HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)
+        every { maintenanceAutoRegistrar.register() } throws QueryTimeoutException("lock timeout")
+
+        // when
+        sut.accumulate()
+
+        // then
+        verify(exactly = 1) { maintenanceAutoRegistrar.register() }
+        verify(exactly = 0) { logReader.read("#P2") }
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" requests=1 ", " underMaintenance=1 failed=0 ")
+    }
+
+    @Test
+    fun `404 를 받고 상태를 바꾸지 못하면 실패로 센다`() {
+        // given
+        val sut = service()
+        every { targetReader.read(any(), any(), any()) } returns targets(players(7L..7L))
+        every { logReader.read("#P7") } throws clientError(HttpStatus.NOT_FOUND)
+        every { statusUpdater.markBattleLogUnavailable(7L) } throws QueryTimeoutException("lock timeout")
+
+        // when
+        sut.accumulate()
+
+        // then
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" requests=1 notFound=0 ", " failed=1 ")
+    }
+
+    @Test
+    fun `요약을 남기지 않은 구간은 다음 요약의 경과 시간에 든다`() {
+        // given - 모은 것 없이 5분, 그 뒤 한 틱을 돌고 5분
+        val sut = service()
+        now.set(now.get().plusSeconds(300))
+        sut.logSummary()
+        every { maintenanceChecker.isUnderMaintenance() } returns true
+        sut.accumulate()
+        now.set(now.get().plusSeconds(300))
+
+        // when
+        sut.logSummary()
+
+        // then
+        assertThat(summaryLine()).endsWith(" targetRate=- elapsedMs=600000")
+    }
+
     private fun service(
         playerCount: Int = 1,
         executor: Executor = immediateExecutor,
@@ -354,6 +414,7 @@ class CollectionFullBattleAccumulationServiceTest {
         maintenanceChecker = maintenanceChecker,
         failureClassifier = BrawlStarsApiFailureClassifier(maintenanceAutoRegistrar),
         executor = executor,
+        clock = clockReading(now),
     )
 
     private fun summaryLine(): String =
@@ -393,4 +454,14 @@ class CollectionFullBattleAccumulationServiceTest {
 
     private fun clientError(status: HttpStatus): HttpClientErrorException =
         HttpClientErrorException.create(status, status.reasonPhrase, HttpHeaders(), ByteArray(0), null)
+
+    /** [now] 에 정해 둔 시각을 읽는다. 값을 바꿔 시간이 흐른 것을 흉내 낸다. */
+    private fun clockReading(now: AtomicReference<Instant>): Clock =
+        object : Clock() {
+            override fun getZone(): ZoneId = ZoneOffset.UTC
+
+            override fun withZone(zone: ZoneId): Clock = this
+
+            override fun instant(): Instant = now.get()
+        }
 }
