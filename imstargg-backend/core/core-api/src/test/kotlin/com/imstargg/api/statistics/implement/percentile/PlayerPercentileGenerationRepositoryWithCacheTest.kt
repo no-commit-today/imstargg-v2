@@ -14,6 +14,7 @@ import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
@@ -22,6 +23,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 class PlayerPercentileGenerationRepositoryWithCacheTest(
@@ -35,6 +37,10 @@ class PlayerPercentileGenerationRepositoryWithCacheTest(
     @Volatile
     private var now: Instant = Instant.parse("2026-12-13T04:00:00Z")
 
+    // 함께 온 요청을 돌리는 스레드(붙잡아 두는 하나 + 나머지 여덟). 공용 풀에 맡기면 일꾼이 하나뿐인 기기(CI)에서는
+    // 붙잡아 둔 첫 요청이 그 일꾼을 차지해 나머지가 시작하지 못한다
+    private val executor = Executors.newFixedThreadPool(9)
+
     @BeforeEach
     fun setUp() {
         cleanUp.all()
@@ -47,6 +53,11 @@ class PlayerPercentileGenerationRepositoryWithCacheTest(
                 properties = PlayerPercentileProperties(Duration.ofSeconds(60)),
                 clock = clock,
             )
+    }
+
+    @AfterEach
+    fun tearDown() {
+        executor.shutdownNow()
     }
 
     @Test
@@ -176,9 +187,9 @@ class PlayerPercentileGenerationRepositoryWithCacheTest(
         }
 
         // when
-        val first = CompletableFuture.supplyAsync { sut.findLatest() }
+        val first = CompletableFuture.supplyAsync({ sut.findLatest() }, executor)
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
-        val others = (1..8).map { CompletableFuture.supplyAsync { sut.findLatest() } }
+        val others = (1..8).map { CompletableFuture.supplyAsync({ sut.findLatest() }, executor) }
 
         // then
         // 읽는 중인 요청을 풀기 전에 나머지가 끝난다(기다리지 않는다). 든 세대가 없으므로 null 이다
@@ -204,9 +215,9 @@ class PlayerPercentileGenerationRepositoryWithCacheTest(
         now = now.plusSeconds(60)
 
         // when
-        val first = CompletableFuture.supplyAsync { sut.findLatest() }
+        val first = CompletableFuture.supplyAsync({ sut.findLatest() }, executor)
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
-        val others = (1..8).map { CompletableFuture.supplyAsync { sut.findLatest() } }
+        val others = (1..8).map { CompletableFuture.supplyAsync({ sut.findLatest() }, executor) }
 
         // then
         // 읽는 중인 요청을 풀기 전에 나머지가 끝난다(기다리지 않는다). 앞 세대를 들고 있으므로 앞 세대다
