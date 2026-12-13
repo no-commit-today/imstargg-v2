@@ -98,4 +98,4 @@ where brawlers is not null;
 - 테이블보다 워커가 먼저 뜨면 틱마다 `틱 처리 실패`(error)가 2초마다 남는다. 전투 수집 · 갱신은 다른 실행기라 늦어지지 않고, 테이블을 만들면 다음 틱부터 저절로 돈다.
 - 끄기: 설정 `app.schedule.collection-player-snapshot-refresh.enabled` 를 `false` 로 둔다(배포 값의 환경 변수 `APP_SCHEDULE_COLLECTIONPLAYERSNAPSHOTREFRESH_ENABLED=false`). 또는 앞 판의 이미지로 되돌린다. 테이블은 그대로 두어도 앞 판에 해가 없다.
 - 테이블을 지우면 받아 둔 스냅샷이 모두 사라지고, 다시 채우는 데 한 바퀴(약 한 달)가 든다.
-- 표시된 줄만 받는 판(2026-12-13)은 풀의 표시 열이 있어야 돈다. 배포 차례와 되돌리기는 [통계 대상 표시의 배포](stats-battle-data-strategy.md#116-배포와-되돌리기)를 따른다.
+- 표시 열을 쓰는 판부터는 풀의 표시 열이 있어야 돈다. 배포 차례와 되돌리기는 [통계 대상 표시의 배포](stats-battle-data-strategy.md#116-배포와-되돌리기)를 따른다.
