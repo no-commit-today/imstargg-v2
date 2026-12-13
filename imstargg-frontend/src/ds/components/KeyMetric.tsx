@@ -20,14 +20,18 @@ export type KeyMetricProps = {
   value: string | null;
   /** 값 앞 그림(트로피 · 랭크 그림). 꾸밈 그림이라 alt="" 이다. */
   iconUrl?: string | null;
-  /** 작은 줄. 칸마다 둘까지, 한 줄씩. */
-  sub?: string | readonly string[];
+  /** 작은 줄. 칸마다 둘까지, 한 줄씩. 글자 또는 그림이 든 조각(`isg-kpi__sub-icon` + 글자). */
+  sub?: ReactNode | readonly ReactNode[];
   className?: string;
 };
 
+function isLines(sub: ReactNode | readonly ReactNode[]): sub is readonly ReactNode[] {
+  return Array.isArray(sub);
+}
+
 /** 노란 P1 띠의 칸(`isg-kpi`). */
 export function KeyMetric({ label, value, iconUrl, sub, className }: KeyMetricProps) {
-  const subs = value === null ? [] : (typeof sub === "string" ? [sub] : (sub ?? [])).filter(Boolean);
+  const subs = value === null ? [] : (isLines(sub) ? sub : [sub]).filter(Boolean);
   return (
     <div className={clsx("isg-kpi", className)}>
       <p className="isg-kpi__label">{label}</p>

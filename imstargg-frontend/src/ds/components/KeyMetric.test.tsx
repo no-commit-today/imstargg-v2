@@ -14,10 +14,22 @@ describe("KeyMetric (isg-kpi)", () => {
 
   it("작은 줄은 둘까지 한 줄씩 둔다", () => {
     const { container } = render(
-      <KeyMetric label="경쟁전 시즌 51" value="마스터 II" sub={["엘로 9,250", "최고 마스터 III · 프로"]} />,
+      <KeyMetric label="경쟁전 시즌 51" value="마스터 II" sub={["9,250", "최고 마스터 III · 프로"]} />,
     );
     const subs = Array.from(container.querySelectorAll(".isg-kpi__sub")).map((s) => s.textContent);
-    expect(subs).toEqual(["엘로 9,250", "최고 마스터 III · 프로"]);
+    expect(subs).toEqual(["9,250", "최고 마스터 III · 프로"]);
+  });
+
+  it("작은 줄에 글자가 아닌 것도 받는다", () => {
+    const { container } = render(<KeyMetric label="트로피" value="36,670" sub={[<span key="p">상위 64.20%</span>, "최고 37,120"]} />);
+    const subs = [...container.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
+    expect(subs).toEqual(["상위 64.20%", "최고 37,120"]);
+  });
+
+  it("글자가 아닌 작은 줄 하나도 한 줄로 둔다", () => {
+    const { container } = render(<KeyMetric label="트로피" value="36,670" sub={<span>상위 64.20%</span>} />);
+    const subs = [...container.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
+    expect(subs).toEqual(["상위 64.20%"]);
   });
 
   it("값 앞 그림은 값 안 첫머리의 꾸밈 그림(alt='')이다", () => {

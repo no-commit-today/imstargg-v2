@@ -60,6 +60,11 @@ ROWS = [
 ]
 KEYS = ("name", "games", "w", "l", "d", "power", "trophies", "best", "prestige", "g", "s", "h", "gear", "buffy")
 ROWS = [dict(zip(KEYS, r)) for r in ROWS]
+# 브롤러 트로피의 상위 N%(플레이어 백분위 API 의 글자 그대로, 결정 기록 69장). 낼 수 없는 브롤러는 응답에 없다(예시는 엠즈).
+# 끝의 0 을 채운 값('10.00')을 하나 둔다
+PCT = {"콜트": "4.52", "쉘리": "5.31", "팸": "8.07", "대릴": "10.00", "파이퍼": "16.80", "브록": "12.41", "엘 프리모": "13.95",
+       "게일": "19.33", "바이런": "31.06", "에드거": "26.72", "모티스": "28.90", "맨디": "23.18", "불": "18.47", "스튜": "21.05",
+       "프랭크": "24.36"}
 
 # 역할: 디자인 시스템 순서(RoleFilter · Select). 와이어프레임 보드는 develop 순서였다
 ROLE = {"TANK": ("탱커", "tank"), "DAMAGE_DEALER": ("대미지 딜러", "damage"), "ASSASSIN": ("어쌔신", "assassin"),
@@ -97,6 +102,13 @@ assert [(c[0], c[2], c[3]) for c in ROLE_CELLS] == [
 
 def none():
     return '<span aria-hidden="true">–</span><span class="isg-sr">기록 없음</span>'
+
+
+def pct_cell(r):
+    """데스크탑 표의 '트로피 상위' 칸. 열 머리가 '상위' 를 말하므로 칸은 '4.52%' 만 둔다. 값이 없으면 표의 다른 열처럼 –."""
+    if r["name"] not in PCT:
+        return none()
+    return '<span class="l-has-pct">%s%%</span><span class="l-no-pct">%s</span>' % (PCT[r["name"]], none())
 
 
 def select(sr, value):
@@ -185,6 +197,8 @@ def table_desktop(state):
             '<th class="isg-col-count isg-num" scope="col"%s>%s</th>'
             '<th class="isg-col-num isg-num" scope="col">%s</th>'
             '<th class="isg-col-count isg-num" scope="col"%s>%s</th>'
+            # 트로피 상위(백분위): 정렬에 넣지 않아 머리는 글자다
+            '<th class="isg-col-num isg-num" scope="col">트로피 상위</th>'
             '<th class="isg-col-num isg-num" scope="col">%s</th>'
             '<th class="isg-col-desktop" scope="col">빌드</th></tr></thead>'
             % (sort_button("브롤러"), ' aria-sort="descending"', sort_button("전투"), sort_button("승률"), "", sort_button("트로피"), sort_button("파워")))
@@ -196,9 +210,10 @@ def table_desktop(state):
             '<span class="isg-table__sub">%s</span></div></div><a class="isg-table__link" href="BrawlerDesktop.dc.html" aria-label="%s"></a></td>'
             '<td class="isg-num">%s</td><td class="isg-num">%s</td>'
             '<td class="isg-num"><div class="l-tcell"><span class="l-trophy">%s%s</span><span class="caption l-best">최고 %s</span></div></td>'
+            '<td class="isg-num">%s</td>'
             '<td class="isg-num">%d</td><td class="isg-col-desktop">%s</td></tr>'
             % (" data-dim" if dim else "", face(r["name"]), r["name"], role_icon(r["name"]), r["name"], games, win,
-               badge(r), pb.num(r["trophies"]), pb.num(r["best"]), r["power"], build(r, True)))
+               badge(r), pb.num(r["trophies"]), pb.num(r["best"]), pct_cell(r), r["power"], build(r, True)))
     return ('<div class="isg-table-wrap"><table class="isg-table isg-table--spread" data-shape="desktop" aria-labelledby="d-owned">%s<tbody>%s</tbody></table></div>'
             % (head, "".join(rows)))
 
@@ -222,12 +237,16 @@ def table_mobile(state):
             '<td class="isg-col-toggle"><button class="isg-table__toggle" type="button" aria-label="%s 더 보기" aria-expanded="%s" aria-controls="%s">%s</button></td></tr>'
             '<tr class="isg-table__detail" id="%s"%s><td colspan="4"><dl class="isg-table__dl">'
             '<div class="isg-table__dl-full"><dt>빌드</dt><dd>%s</dd></div>'
+            '%s'
             '<div><dt>최고 트로피</dt><dd>%s</dd></div>'
             '<div><dt>승-패-무</dt><dd>%s</dd></div>'
             '<div><dt>프레스티지</dt><dd>%s</dd></div></dl></td></tr>'
             % (" data-dim" if dim else "", face(r["name"]), r["name"], role_icon(r["name"]), r["power"], r["power"], pb.num(r["trophies"]), r["name"],
                games, win, r["name"], "true" if opened else "false", did, icon(pb.CHEVRON_DOWN),
-               did, "" if opened else " hidden", build(r, False), pb.num(r["best"]), wld, badge(r) if r["prestige"] else "0"))
+               did, "" if opened else " hidden", build(r, False),
+               # 펼친 칸의 항목 '트로피 상위': 값이 있을 때만 둔다(없으면 항목째 없다)
+               '<div class="l-has-pct"><dt>트로피 상위</dt><dd>%s%%</dd></div>' % PCT[r["name"]] if r["name"] in PCT else "",
+               pb.num(r["best"]), wld, badge(r) if r["prestige"] else "0"))
     return ('<div class="isg-table-wrap"><table class="isg-table" data-shape="mobile" aria-labelledby="m-owned">%s<tbody>%s</tbody></table></div>'
             % (head, "".join(rows)))
 
@@ -285,7 +304,7 @@ def filters(shape):
 # ── 보드 ──
 
 def desktop():
-    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}">\n'
             '  <dc-import name="HeaderDesktop" current="none" hint-size="100%,64px"></dc-import>\n'
             '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">\n'
             '    ' + pb.profile_desktop() + '\n'
@@ -302,7 +321,7 @@ def desktop():
 
 
 def mobile():
-    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-board="mobile">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}" data-board="mobile">\n'
             '  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
             '    ' + pb.profile_mobile() + '\n'
@@ -348,7 +367,8 @@ TAIL = '''</x-dc>
 class Component extends DCLogic {
   renderVals() {
     // statState: 와이어프레임 데스크탑의 '역할 칸 자리의 다른 상태' 견본(통계 있음 · 이 시즌 기록 없음 · 불러오기 실패)
-    return { theme: this.props.theme ?? 'light', statState: this.props.statState ?? 'list' };
+    // pctState: 백분위(상위 N%%) 값이 있는 모양(shown)과 없는 모양(none, API 실패 · 값 없음)
+    return { theme: this.props.theme ?? 'light', statState: this.props.statState ?? 'list', pctState: this.props.pctState ?? 'shown' };
   }
 }
 </script>
@@ -356,7 +376,8 @@ class Component extends DCLogic {
 </html>
 '''
 PROPS = ('"theme":{"editor":"enum","options":["light","dark"],"default":"light"},'
-         '"statState":{"editor":"enum","options":["list","empty","error"],"default":"list"},')
+         '"statState":{"editor":"enum","options":["list","empty","error"],"default":"list"},'
+         '"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},')
 
 if __name__ == "__main__":
     for name, fn, title, size, props in (("PlayerBrawlersDesktop", desktop, "플레이어 브롤러 — 데스크탑", (1440, 1900), PROPS),

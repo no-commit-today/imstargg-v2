@@ -1231,6 +1231,17 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
    360 폭 두 칸에서 '1,024,330' 이 그림과 함께 칸 안쪽(136px)에 든다 */
 .isg-kpi__value:has(> .isg-kpi__icon) { display: flex; align-items: center; gap: var(--space-4); }
 .isg-kpi__icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
+/* 값 옆의 작은 수(값에 딸린 수. 예: 경쟁전 랭크 이름 옆의 점수). 1024 이상에서만 쓴다.
+   이름은 끊지 않고, 자리가 모자라면 수만 아래 줄로 내려간다(내려간 줄은 작은 수의 높이라 띠가 22px 만 높아진다).
+   1024 미만은 값만으로 칸이 차서('다이아몬드 III' 134 / 136px) 쓰지 않는다. 그 수는 첫 작은 줄 맨 앞에 둔다 */
+.isg-kpi__pair { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); min-width: 0; }
+.isg-kpi__name { white-space: nowrap; }
+.isg-kpi__aside { font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* 작은 줄의 그림(순위표 그림처럼 줄의 뜻을 돕는 꾸밈, alt=""): 1024 미만 12px, 이상 14px.
+   줄 가운데에 서서 앞의 수와 뒤의 글을 가를 때는 --mid 로 앞도 띄운다('9,250 [그림] 상위 0.35%').
+   글과 같은 줄에 서야 하므로 display 를 적는다: 쓰는 쪽이 그림을 블록으로 초기화해 두면(Tailwind preflight) 그림이 혼자 한 줄을 차지한다 */
+.isg-kpi__sub-icon { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; object-fit: contain; }
+.isg-kpi__sub-icon--mid { margin-left: var(--space-4); }
 /* 1024 미만은 폭을 나눠 채운다(360 폭에서 둘이 나란히 선다). 한 칸이 150px 아래로 좁아지면 아래로 내려간다.
    1024 이상은 띠가 끝없이 늘면 숫자보다 노란 면이 커지므로 한 칸을 320px 까지로 묶고 남는 폭은 오른쪽에 둔다 */
 .isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
@@ -1238,10 +1249,12 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   .isg-kpi-group:not([data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
   .isg-kpi:not([data-shape="mobile"]) .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
   .isg-kpi:not([data-shape="mobile"]) .isg-kpi__icon { width: 28px; height: 28px; }
+  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__sub-icon { width: 14px; height: 14px; margin-right: var(--space-4); vertical-align: -2px; }
 }
 .isg-kpi-group[data-shape="desktop"] { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
 .isg-kpi[data-shape="desktop"] .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
 .isg-kpi[data-shape="desktop"] .isg-kpi__icon { width: 28px; height: 28px; }
+.isg-kpi[data-shape="desktop"] .isg-kpi__sub-icon { width: 14px; height: 14px; margin-right: var(--space-4); vertical-align: -2px; }
 
 /* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
    칸은 이름(label)과 값만 가진다. 1024 미만은 보조 줄을 숨긴다 */

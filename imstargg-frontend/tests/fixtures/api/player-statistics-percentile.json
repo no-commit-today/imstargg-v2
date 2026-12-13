@@ -1,0 +1,19 @@
+{
+ "trophy": "64.20",
+ "ranked": "0.35",
+ "brawlers": [
+  { "brawlerId": 16000000, "trophy": "38.15" },
+  { "brawlerId": 16000001, "trophy": "72.40" },
+  { "brawlerId": 16000002, "trophy": "12.85" },
+  { "brawlerId": 16000003, "trophy": "10.00" },
+  { "brawlerId": 16000010, "trophy": "45.62" },
+  { "brawlerId": 16000011, "trophy": "51.07" },
+  { "brawlerId": 16000015, "trophy": "88.31" },
+  { "brawlerId": 16000016, "trophy": "21.94" },
+  { "brawlerId": 16000018, "trophy": "79.58" },
+  { "brawlerId": 16000020, "trophy": "4.52" },
+  { "brawlerId": 16000030, "trophy": "40.76" },
+  { "brawlerId": 16000035, "trophy": "11.23" },
+  { "brawlerId": 16000042, "trophy": "18.69" }
+ ]
+}

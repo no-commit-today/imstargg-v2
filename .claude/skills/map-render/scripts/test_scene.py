@@ -782,6 +782,21 @@ GOAL_CELLS_5V5 = {(10, 30): "6", (49, 30): "7"}
 
 
 class ObjectiveTest(unittest.TestCase):
+    def test_2v2_knockout_and_hot_zone(self):
+        for mode in ("Knockout2v2", "KingOfHill2v2"):
+            with self.subTest(mode):
+                middle = ".8.8." if mode == "KingOfHill2v2" else "....."
+                result = build_objects(["2...2", middle, "1...1"], mode=mode)
+                self.assertEqual(result["blocked"], [])
+                self.assertEqual([name_at(result, x, y) for x in (0, 4) for y in (0, 2)],
+                                 ["icon_hud_spawn_enemy", "icon_hud_spawn_team"] * 2)
+                if mode == "KingOfHill2v2":
+                    self.assertEqual(hit(result, "hotzone_2v2", mode)["cells"], [[1, 1], [3, 1]])
+                    self.assertEqual([p for p in placed(result) if p[0] == "icon_hotzone"],
+                                     [("icon_hotzone", [30, 18]), ("icon_hotzone", [70, 18])])
+                else:
+                    self.assertEqual(len(placed(result)), 4)
+
     def test_objective_positions(self):
         # The hole and the safe are drawn around their origin, so they move to the middle of what the '8' marks: its
         # cell, or the 2x2 cells of a 5v5 gem mine whose top-left it is ('8's pair as (W-2-x, H-2-y) there).
@@ -1897,6 +1912,7 @@ class HitsAndIndexTest(unittest.TestCase):
             dict(rows=["..."], mode="GemGrab"), dict(rows=["..."], mode="Bounty"), dict(rows=["8"], mode="GemGrab5v5"),
             dict(rows=["6"], mode="BrawlBall", themes=classic, names=OBJECT_NAMES | {"goal_red", "goal_blue"}),
             dict(rows=["."], mode="BrawlBall5v5"), dict(rows=["6"], mode="VolleyBrawl"), dict(rows=["8"], mode="KingOfHill"),
+            dict(rows=["8"], mode="KingOfHill2v2"),
             dict(rows=["8."], mode="PaintBall", metadata={"data": [{"x": 1, "y": 0, "c": 1, "t": 1, "zz": 1}]}),
             dict(rows=["8"], mode="CTF"), dict(rows=["8bb"], mode="Payload"), dict(rows=["346"], mode="TrioShowdown"),
             dict(rows=["14"], mode="Takedown"), dict(rows=["12"], mode="BossFight"),

@@ -7,6 +7,7 @@ import { TagCopyButton } from "@/features/tag-copy/TagCopyButton";
 import { formatNumber } from "@/lib/format";
 import { toProfileView, toRankedKpi, toRecentKpis, type ProfileView, type RankedKpi } from "../_lib/headerView";
 import type { PlayerShell } from "../_lib/loadPlayerShell";
+import { PercentileText } from "./PercentileText";
 import { PlayerTabs } from "./PlayerTabs";
 import { RecentBattleKpis } from "./RecentBattleKpis";
 
@@ -38,20 +39,27 @@ function Value({ children }: { children: string }) {
 }
 
 /**
- * 경쟁전 칸(README KeyMetric 의 `isg-kpi` 마크업). 작은 줄 둘: 엘로 · 최고. 1024 미만은 최고 줄에서 엘로 숫자를 뺀다
- * (결정 기록 `design-mockups/project/docs/DECISIONS.md` 64 · 65장 '최고 마스터 III · 프로' / 데스크탑 '최고 마스터 III 9,512 · 프로 11,979'). KeyMetric 은 작은 줄을
- * 글자로만 받아 이 칸만 같은 마크업을 직접 쓴다.
+ * 경쟁전 칸(README KeyMetric 의 `isg-kpi` 마크업). 점수는 1024 이상에서 값 줄의 랭크 이름 옆(`isg-kpi__aside`), 미만에서 첫 작은 줄
+ * 맨 앞이다. 두 벌을 DOM 에 두고 CSS 가 하나만 보인다(결정 기록 `design-mockups/project/docs/DECISIONS.md` 69장).
+ * - 백분위가 있으면 첫 작은 줄: 1024 미만 '9,250 [그림] 상위 0.35%', 이상 '[그림] 상위 0.35%'.
+ * - 없으면 첫 작은 줄은 1024 미만에만 있는 '9,250' 이다.
+ * - 둘째 작은 줄 '최고': 1024 미만은 엘로 숫자를 뺀다(64 · 65장 '최고 마스터 III · 프로' / 데스크탑 '최고 마스터 III 9,512 · 프로 11,979').
+ * 값 줄에 이름과 점수의 짝을 두고 작은 줄의 그림이 폭마다 달라 KeyMetric 대신 같은 마크업을 직접 쓴다.
+ * 경쟁전 기록이 없거나 지금 랭크가 없으면 값 '–' 이고 작은 줄을 두지 않는다(백분위도 보이지 않는다).
  */
-function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {
+function RankedMetric({ kpi, percentile }: { kpi: RankedKpi | null; percentile: string | null }) {
   const rank = kpi?.rank ?? null;
   return (
     <div className="isg-kpi">
       <p className="isg-kpi__label">{kpi?.label ?? "경쟁전"}</p>
       <p className="isg-kpi__value">
-        {rank ? (
+        {kpi && rank ? (
           <>
             <GameImage className="isg-kpi__icon" src={rank.iconUrl} alt="" />
-            {rank.name}
+            <span className="isg-kpi__pair">
+              <span className="isg-kpi__name">{rank.name}</span>
+              <span className="isg-kpi__aside max-lg:hidden">{kpi.elo}</span>
+            </span>
           </>
         ) : (
           <span className="text-ink-3">–</span>
@@ -59,7 +67,21 @@ function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {
       </p>
       {kpi && rank ? (
         <>
-          <p className="isg-kpi__sub">{kpi.elo}</p>
+          {percentile ? (
+            <p className="isg-kpi__sub">
+              <span className="lg:hidden">{kpi.elo}</span>
+              {/* 1024 미만: 점수 뒤에 서서 가른다. 이상: 줄 맨 앞. 그림을 글자와 한 줄에 세우는 것은 isg-kpi__sub-icon 이 한다 */}
+              <GameImage
+                className="isg-kpi__sub-icon isg-kpi__sub-icon--mid lg:hidden"
+                src="/assets/icon_leaderboards.png"
+                alt=""
+              />
+              <GameImage className="isg-kpi__sub-icon max-lg:hidden" src="/assets/icon_leaderboards.png" alt="" />
+              상위 {percentile}%
+            </p>
+          ) : (
+            <p className="isg-kpi__sub lg:hidden">{kpi.elo}</p>
+          )}
           {kpi.best.length > 0 ? (
             <p className="isg-kpi__sub">
               최고{" "}
@@ -89,7 +111,7 @@ function RankedMetric({ kpi }: { kpi: RankedKpi | null }) {
 export function PlayerHeader({ shell }: { shell: Found }) {
   const v = toProfileView(shell.player);
   const ranked = toRankedKpi(shell.player.ranked);
-  const { player } = shell;
+  const { player, percentile } = shell;
 
   return (
     <>
@@ -147,9 +169,12 @@ export function PlayerHeader({ shell }: { shell: Found }) {
           label="트로피"
           value={formatNumber(player.trophies)}
           iconUrl="/assets/icon_trophy.webp"
-          sub={`최고 ${formatNumber(player.highestTrophies)}`}
+          sub={[
+            percentile?.trophy ? <PercentileText key="percentile" value={percentile.trophy} /> : null,
+            `최고 ${formatNumber(player.highestTrophies)}`,
+          ]}
         />
-        <RankedMetric kpi={ranked} />
+        <RankedMetric kpi={ranked} percentile={percentile?.ranked ?? null} />
         <RecentBattleKpis tag={shell.tag} kpis={shell.battles ? toRecentKpis(shell.battles.content) : null} />
       </KeyMetricGroup>
       <div className="caption flex flex-col gap-4 text-ink-2 lg:hidden">

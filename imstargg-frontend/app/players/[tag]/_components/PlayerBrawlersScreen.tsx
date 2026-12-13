@@ -49,6 +49,8 @@ function StateCard({ children, className }: { children: ReactNode; className?: s
 export type PlayerBrawlersScreenProps = PlayerBrawlersTabData & {
   tag: string;
   owned: readonly PlayerBrawler[];
+  /** 브롤러 번호 → 트로피 백분위 글자(서버가 받은 값, 없으면 `{}`). 통계 조건과 상관없이 표에 그대로 내린다. */
+  trophyPercentiles: Readonly<Record<number, string>>;
 };
 
 /**
@@ -56,7 +58,14 @@ export type PlayerBrawlersScreenProps = PlayerBrawlersTabData & {
  * 서버가 받은 기본 조건(트로피전 · 최신 브롤 패스 시즌) 통계를 같은 키일 때만 첫 값으로 쓰고, 유형 · 시즌은 주소 + 쿼리로,
  * 역할 · 이름 · 정렬은 메모리에서 바꾼다. 조건을 바꾸는 동안 앞 표를 두고 `aria-busy`.
  */
-export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeasons, stats }: PlayerBrawlersScreenProps) {
+export function PlayerBrawlersScreen({
+  tag,
+  owned,
+  brawlPassSeasons,
+  rankedSeasons,
+  stats,
+  trophyPercentiles,
+}: PlayerBrawlersScreenProps) {
   const titleId = useId();
   const [params, setParams] = useShallowSearchParams(URL_DEFAULTS);
   const type: PlayerSeasonType = params.type === "ranked" ? "ranked" : "trophy";
@@ -219,6 +228,7 @@ export function PlayerBrawlersScreen({ tag, owned, brawlPassSeasons, rankedSeaso
           onSort={sortBy}
           busy={busy || statState === "loading"}
           labelledBy={titleId}
+          trophyPercentiles={trophyPercentiles}
         />
       )}
     </section>

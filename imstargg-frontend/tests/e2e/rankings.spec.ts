@@ -84,7 +84,12 @@ test.describe("랭킹 첫 HTML", () => {
       expect(html).toMatch(/>더 보기<\/button>/);
       expect(html).toMatch(new RegExp(`<a class="isg-tabs__tab"[^>]*aria-current="page"[^>]*><span class="isg-tabs__name" data-label="${r.tab}"`));
       expect(html).toContain(`<link rel="canonical" href="https://imstargg.test${r.path}"/>`);
-      expect(html).toMatch(/<h1 class="isg-sr title-1 lg:not-sr-only">랭킹<\/h1>/);
+      // 제목 안은 순위표 그림(꾸밈, alt="") 하나와 '랭킹' 뿐이다. 그림의 속성 차례에는 기대지 않는다.
+      const heading = html.match(/<h1 class="isg-sr title-1 lg:not-sr-only">([\s\S]*?)<\/h1>/)?.[1] ?? "";
+      const img = heading.match(/^(<img\b[^>]*\/>)랭킹$/)?.[1] ?? "";
+      expect(img, heading).not.toBe("");
+      expect(img).toContain(' src="/assets/icon_leaderboards.png"');
+      expect(img).toContain(' alt=""');
       expect(html).not.toContain("최근 업데이트");
       expect(html).not.toContain('name="robots"');
     });

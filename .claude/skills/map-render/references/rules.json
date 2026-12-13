@@ -705,6 +705,17 @@
       "names": ["icon_hotzone"],
       "alternative": null
     },
+    "hotzone_2v2": {
+      "label": "2대2 핫존 원 위치",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "'8'마다 icon_hotzone 을 (x·20+10, y·20−2)에",
+      "basis": "70.648의 KingOfHill2v2 맵 4개에 '8'이 한두 개씩 있다. 일반 핫존과 같은 위치 보정을 적용했다. 2대2 화면은 아직 없다.",
+      "resolveBy": "점령 지점이 두 개인 2대2 핫존의 무손실 화면",
+      "names": ["icon_hotzone"],
+      "alternative": null
+    },
     "heist_safe": {
       "label": "하이스트 금고",
       "grade": "unknown",

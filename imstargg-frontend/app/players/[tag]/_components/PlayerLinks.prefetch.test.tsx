@@ -106,6 +106,7 @@ describe("플레이어 화면의 목록 링크 미리 받기", () => {
         brawlPassSeasons={[31]}
         rankedSeasons={[]}
         stats={{ season: 31, value: toPlayerSeasonStats({ startBattleDate: "a", endBattleDate: "b", totalBattleCount: 0, items: [] }) }}
+        trophyPercentiles={{}}
       />,
       "/control-owned",
     );

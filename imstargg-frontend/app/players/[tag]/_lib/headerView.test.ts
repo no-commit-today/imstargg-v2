@@ -75,11 +75,11 @@ describe("toProfileView", () => {
 });
 
 describe("toRankedKpi", () => {
-  it("시즌 · 지금 랭크(그림) · 엘로 · 시즌 최고와 역대 최고", () => {
+  it("시즌 · 지금 랭크(그림) · 점수(숫자 글자만) · 시즌 최고와 역대 최고", () => {
     expect(toRankedKpi(PLAYER.ranked)).toEqual({
       label: "경쟁전 시즌 13",
       rank: { name: "마스터 II", iconUrl: "/assets/ranked/masters_2.png" },
-      elo: "엘로 9,250",
+      elo: "9,250",
       best: [
         { rank: "마스터 III", elo: "9,512" },
         { rank: "프로", elo: "11,979" },

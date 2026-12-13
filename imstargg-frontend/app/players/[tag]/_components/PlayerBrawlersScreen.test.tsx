@@ -71,7 +71,7 @@ function useStats(replies: Record<string, Reply>) {
   return calls;
 }
 
-function renderScreen(stats: typeof TROPHY_31 | null = TROPHY_31) {
+function renderScreen(stats: typeof TROPHY_31 | null = TROPHY_31, trophyPercentiles: Readonly<Record<number, string>> = {}) {
   return renderWithProviders(
     <PlayerBrawlersScreen
       tag={TAG}
@@ -79,9 +79,13 @@ function renderScreen(stats: typeof TROPHY_31 | null = TROPHY_31) {
       brawlPassSeasons={[31, 30, 29]}
       rankedSeasons={[11, 10]}
       stats={stats ? { season: 31, value: toPlayerSeasonStats(stats) } : null}
+      trophyPercentiles={trophyPercentiles}
     />,
   );
 }
+
+/** 콜트만 트로피 백분위가 있다(팸 · 불 · 프랭크는 키가 없다). */
+const PERCENTILES = { [COLT.id]: "10.00" };
 
 const rowNames = () => Array.from(document.querySelectorAll("tbody .isg-table__link")).map((a) => a.getAttribute("aria-label"));
 const table = () => screen.getByRole("table", { name: "보유 브롤러" });
@@ -254,6 +258,89 @@ describe("PlayerBrawlersScreen", () => {
     expect(within(detail).getByText("88-52-2")).toBeInTheDocument();
     expect(within(detail).getByText("1,298")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "콜트 빌드 정보" })).toHaveLength(2);
+  });
+
+  describe("트로피 상위", () => {
+    const detailOf = (name: string) =>
+      document.getElementById(screen.getByRole("button", { name: `${name} 더 보기` }).getAttribute("aria-controls")!)!;
+
+    it("표에 '트로피 상위' 열이 있고 값은 글자 그대로 % 를 붙인다", () => {
+      useStats({});
+      renderScreen(TROPHY_31, PERCENTILES);
+      expect(screen.getByRole("columnheader", { name: "트로피 상위" })).toBeInTheDocument();
+      const row = screen.getByRole("row", { name: /콜트/ });
+      // 칸 차례: 브롤러 · 전투 · 승률 · 트로피 · 트로피 상위 · 파워 · 빌드 · 펼침
+      expect(within(row).getAllByRole("cell")[4]).toHaveTextContent("10.00%");
+    });
+
+    it("값이 없는 브롤러의 칸은 '기록 없음' 이다", () => {
+      useStats({});
+      renderScreen(TROPHY_31, PERCENTILES);
+      const row = screen.getByRole("row", { name: /팸/ });
+      expect(within(row).getAllByRole("cell")[4]).toHaveTextContent("기록 없음");
+      expect(within(row).getAllByRole("cell")[4]).not.toHaveTextContent("%");
+    });
+
+    it("백분위가 통째로 없으면({}) 모든 줄의 칸이 '기록 없음' 이다", () => {
+      useStats({});
+      renderScreen(TROPHY_31, {});
+      for (const name of ["콜트", "팸", "불", "프랭크"]) {
+        const cell = within(screen.getByRole("row", { name: new RegExp(name) })).getAllByRole("cell")[4];
+        expect(cell).toHaveTextContent("기록 없음");
+        expect(cell).not.toHaveTextContent("%");
+      }
+    });
+
+    it("'트로피 상위' 열 머리는 정렬 버튼이 아니다", () => {
+      useStats({});
+      renderScreen(TROPHY_31, PERCENTILES);
+      const th = screen.getByRole("columnheader", { name: "트로피 상위" });
+      expect(within(th).queryByRole("button")).toBeNull();
+      expect(th).not.toHaveAttribute("aria-sort");
+    });
+
+    it("통계를 불러오지 못해도 '트로피 상위' 는 보인다", async () => {
+      const user = userEvent.setup();
+      server.use(http.get(`*/v1/statistics/players/${ENC}/brawler/:type`, () => new HttpResponse(null, { status: 400 })));
+      renderScreen(TROPHY_31, PERCENTILES);
+      await user.click(screen.getByRole("radio", { name: "경쟁전" }));
+      expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+      const row = screen.getByRole("row", { name: /콜트/ });
+      expect(within(row).getAllByRole("cell")[4]).toHaveTextContent("10.00%");
+    });
+
+    it("통계를 받는 중에도 '트로피 상위' 는 보인다", async () => {
+      useStats({ "ranked:31": { body: TROPHY_31, wait: 200 } });
+      renderScreen(null, PERCENTILES);
+      await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+      const row = screen.getByRole("row", { name: /콜트/ });
+      expect(within(row).getAllByRole("cell")[4]).toHaveTextContent("10.00%");
+    });
+
+    it("펼친 내용에는 값이 있을 때만 '트로피 상위' 항목이 있다", async () => {
+      const user = userEvent.setup();
+      useStats({});
+      renderScreen(TROPHY_31, PERCENTILES);
+
+      await user.click(screen.getByRole("button", { name: "콜트 더 보기" }));
+      const colt = detailOf("콜트");
+      const term = within(colt).getByText("트로피 상위");
+      expect(term.tagName).toBe("DT");
+      expect(term.nextElementSibling).toHaveTextContent("10.00%");
+      // 차례: 빌드 · 트로피 상위 · 최고 트로피
+      expect(Array.from(colt.querySelectorAll("dt")).map((dt) => dt.textContent)).toEqual([
+        "빌드",
+        "트로피 상위",
+        "최고 트로피",
+        "승-패-무",
+        "프레스티지",
+      ]);
+
+      await user.click(screen.getByRole("button", { name: "팸 더 보기" }));
+      const pam = detailOf("팸");
+      expect(within(pam).getByText("최고 트로피")).toBeInTheDocument();
+      expect(within(pam).queryByText("트로피 상위")).toBeNull();
+    });
   });
 });
 
