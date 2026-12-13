@@ -20,7 +20,7 @@ private val log = KotlinLogging.logger {}
 /**
  * 운영 풀 크기의 한 세대(값 가짓수의 합 521,700)를 읽는 시간과, 읽은 세대가 드는 힙을 잰다.
  * 크기는 docs/player-percentile-measure.md 의 잰 값(총 트로피 15만 가지, 경쟁전 1.2만 가지, 브롤러 109줄에 3,300 가지씩)이다.
- * CleanUp.all() 이 테이블을 비우므로 임시 DB 에서만 돌린다(docs/player-percentile.md 7절).
+ * CleanUp.all() 이 테이블을 비우므로 임시 DB 에서만 돌린다(docs/player-percentile.md 7.4).
  */
 @Tag("develop")
 class PlayerPercentileGenerationLoadMeasureTest(

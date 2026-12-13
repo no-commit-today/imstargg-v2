@@ -415,6 +415,8 @@ core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다
 
 운영 풀 크기의 합성 세대 한 벌을 읽는 시간과, 읽은 세대가 드는 힙을 쟀다(2026-12-13, `PlayerPercentileGenerationLoadMeasureTest`, `@Tag("develop")`). 잰 것은 번호로 한 세대의 분포 줄을 모두 읽어 든 모양을 만드는 일(세대를 바꿀 때 하는 읽기)이다.
 
+**이 테스트는 시작할 때 `CleanUp.all()` 로 DB 의 테이블을 모두 비운다.** 다시 잴 때는 새로 만든 임시 DB 에만 붙인다. 운영 DB 나 데이터를 남겨야 하는 DB 에는 절대 붙이지 않는다. 이번 측정은 측정용 컨테이너 안에 빈 DB 를 새로 만들어 `schema.sql` 을 적용하고, 접속 값을 `JAVA_TOOL_OPTIONS` 의 `storage.datasource.core.*` 로 넘겨 `developTest` 로 돌린 뒤 그 DB 를 지웠다.
+
 - **자료**: 세대 하나에 분포 111줄(총 트로피 1줄에 값 150,000가지, 경쟁전 1줄에 12,000가지, 브롤러 109줄에 3,300가지씩), 값 가짓수의 합 521,700, 값마다 계정 수 1, 분모 3,000,000. jsonb 를 글자로 낸 크기(`octet_length(counts::text)` 의 합)는 5,807,490바이트, 테이블에 저장된 크기(`pg_column_size` 의 합)는 1.8MB 다. 크기는 [player-percentile-measure.md](player-percentile-measure.md) 의 잰 값(111줄, 5.7MB, 521,431)에 맞췄다.
 - **환경**: Apple M4 Pro(12코어, 메모리 24GiB) 한 대. PostgreSQL 18.3 은 같은 기계의 Docker 컨테이너이고, 빈 임시 DB 에 `schema.sql` 을 적용하고 `ddl-auto=validate` 로 붙였다. 테스트 JVM 은 Java 25, 최대 힙 512MiB(Gradle 테스트 기본값)다. 운영의 core-api 파드와 운영 DB 에서 잰 것이 아니다.
 - **읽는 시간**: 같은 세대를 다섯 번 이어 읽었다. 두 번 돌렸다.
