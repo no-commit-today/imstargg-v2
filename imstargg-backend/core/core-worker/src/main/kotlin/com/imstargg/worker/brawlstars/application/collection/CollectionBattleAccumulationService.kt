@@ -2,46 +2,53 @@ package com.imstargg.worker.brawlstars.application.collection
 
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.worker.brawlstars.domain.Battle
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTally
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTally.Outcome
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTallySnapshot
+import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerCandidateRate
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailure
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
+import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargetReader
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
-import kotlin.random.Random
 
 private val log = KotlinLogging.logger {}
 
 @Service
 class CollectionBattleAccumulationService(
     private val properties: CollectionBattleScheduleProperties,
-    private val collectionPlayerRepository: CollectionPlayerJpaRepository,
+    private val targetReader: CollectionPlayerTargetReader,
     private val battleLogReader: BattleLogReader,
     private val collectionBattleAggregator: CollectionBattleAggregator,
     private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
-    private val random: Random,
 ) {
     // 틱이 주기보다 길어 다음 틱과 겹쳐도 상한을 넘지 않도록 틱마다가 아니라 서비스 전체가 나눠 쓴다
     private val requestPermits = Semaphore(properties.concurrency)
+    private val candidateRate = CollectionPlayerCandidateRate()
+    private val tally = CollectionBattleAccumulationTally()
 
     fun accumulate() {
         if (brawlStarsApiMaintenanceChecker.isUnderMaintenance()) {
+            tally.recordMaintenanceTick()
             log.info { "[배틀 통계 축적] API 점검 중으로 건너뜀" }
             return
         }
 
-        val collectionPlayers = findRandomPlayers()
+        val collectionPlayers = findTargetPlayers()
         if (collectionPlayers.isEmpty()) {
             log.debug { "[배틀 통계 축적] 뽑을 플레이어가 없어 건너뜀" }
             return
@@ -56,36 +63,84 @@ class CollectionBattleAccumulationService(
         var maintenanceLogged = false
         for (collectionPlayer in collectionPlayers) {
             val tag = collectionPlayer.brawlStarsTag
+            // 플레이어마다 한 번만 센다 — 결과대로 처리를 마친 뒤 세고, 처리 중에 던지면(저장의 재시도 소진 등) 실패로 센다
             try {
                 val result = results.getValue(tag)
                 val ex = result.exceptionOrNull()
                 if (ex == null) {
-                    collectionBattleAggregator.aggregate(result.getOrThrow())
+                    val insertedBattleCount = collectionBattleAggregator.aggregate(result.getOrThrow())
+                    tally.recordRequest(Outcome.SUCCEEDED, insertedBattleCount)
                     continue
                 }
-                when (val failure = brawlStarsApiFailureClassifier.classify(ex)) {
-                    // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
-                    is BrawlStarsApiFailure.NotFound -> {
-                        collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
-                        log.info { "[배틀 통계 축적] battlelog 없음(404) — 수집 제외 tag=$tag" }
-                    }
-                    is BrawlStarsApiFailure.UnderMaintenance -> {
-                        if (!maintenanceLogged) {
-                            maintenanceLogged = true
-                            log.warn(ex) { "[배틀 통계 축적] API 점검 중 감지 tag=$tag" }
+                val outcome =
+                    when (val failure = brawlStarsApiFailureClassifier.classify(ex)) {
+                        // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
+                        is BrawlStarsApiFailure.NotFound -> {
+                            collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
+                            log.info { "[배틀 통계 축적] battlelog 없음(404) — 수집 제외 tag=$tag" }
+                            Outcome.NOT_FOUND
+                        }
+                        is BrawlStarsApiFailure.UnderMaintenance -> {
+                            if (!maintenanceLogged) {
+                                maintenanceLogged = true
+                                log.warn(ex) { "[배틀 통계 축적] API 점검 중 감지 tag=$tag" }
+                            }
+                            Outcome.UNDER_MAINTENANCE
+                        }
+                        is BrawlStarsApiFailure.ResponseError -> {
+                            val status = failure.exception.statusCode.value()
+                            log.warn(ex) { "[배틀 통계 축적] API 오류 status=$status tag=$tag" }
+                            if (status == HttpStatus.TOO_MANY_REQUESTS.value()) Outcome.TOO_MANY_REQUESTS else Outcome.FAILED
+                        }
+                        is BrawlStarsApiFailure.CommunicationError -> {
+                            log.warn(ex) { "[배틀 통계 축적] API 통신 실패 tag=$tag" }
+                            Outcome.FAILED
+                        }
+                        null -> {
+                            log.error(ex) { "[배틀 통계 축적] 처리 실패 tag=$tag" }
+                            Outcome.FAILED
                         }
                     }
-                    is BrawlStarsApiFailure.ResponseError ->
-                        log.warn(ex) { "[배틀 통계 축적] API 오류 status=${failure.exception.statusCode.value()} tag=$tag" }
-                    is BrawlStarsApiFailure.CommunicationError -> log.warn(ex) { "[배틀 통계 축적] API 통신 실패 tag=$tag" }
-                    null -> log.error(ex) { "[배틀 통계 축적] 처리 실패 tag=$tag" }
-                }
+                tally.recordRequest(outcome)
             } catch (ex: Exception) {
                 log.error(ex) { "[배틀 통계 축적] 처리 실패 tag=$tag" }
+                tally.recordRequest(Outcome.FAILED)
             }
         }
 
         log.debug { "[배틀 통계 축적] 처리 완료" }
+    }
+
+    /** 모은 수를 한 줄로 남기고 0 으로 되돌린다. 모은 것이 없으면 남기지 않는다. DB 를 읽지 않으므로 부른 스레드에서 한다. */
+    fun logSummary() {
+        val snapshot = tally.drain()
+        if (snapshot.isEmpty) return
+        log.info { summaryMessage(snapshot) }
+    }
+
+    /** 키 이름을 바꾸지 않는다 — 운영의 관문(실제 호출 수, 모자란 틱, 맞은 비율)이 이 키로 계산한다. */
+    internal fun summaryMessage(snapshot: CollectionBattleAccumulationTallySnapshot): String {
+        val targetRate =
+            if (snapshot.candidateIds == 0L) {
+                "-"
+            } else {
+                "%.2f".format(Locale.ROOT, snapshot.targetPlayers.toDouble() / snapshot.candidateIds)
+            }
+        return "[배틀 통계 축적] 요약" +
+            " ticks=${snapshot.ticks}" +
+            " firstReadShortageTicks=${snapshot.firstReadShortageTicks}" +
+            " shortageTicks=${snapshot.shortageTicks}" +
+            " maintenanceTicks=${snapshot.maintenanceTicks}" +
+            " requests=${snapshot.requests}" +
+            " notFound=${snapshot.notFound}" +
+            " tooManyRequests=${snapshot.tooManyRequests}" +
+            " underMaintenance=${snapshot.underMaintenance}" +
+            " failed=${snapshot.failed}" +
+            " insertedBattles=${snapshot.insertedBattles}" +
+            " candidateIds=${snapshot.candidateIds}" +
+            " candidatePlayers=${snapshot.candidatePlayers}" +
+            " targetPlayers=${snapshot.targetPlayers}" +
+            " targetRate=$targetRate"
     }
 
     /**
@@ -121,19 +176,24 @@ class CollectionBattleAccumulationService(
     }
 
     /**
-     * 플레이어마다 무작위 ID 를 따로 뽑는다. stats_player 는 같은 전투의 팀원·상대가 연속 ID 로 적재되므로
+     * 표시되고 `ACTIVE` 인 플레이어를 [CollectionBattleScheduleProperties.playerCount] 명까지 읽는다. ID 를 무작위로 골라
+     * 정확히 일치하는 줄만 읽으므로 연속 ID 를 읽지 않는다 — stats_player 는 같은 전투의 팀원·상대가 연속 ID 로 적재되므로
      * (core-batch `CollectionPlayerSyncJobItemWriter`), 한 ID 에서 연속 N명을 읽으면 전투 로그가 겹치는 플레이어가
      * 묶여 battle_key 중복으로 걸러지고 수집량이 거의 늘지 않는다.
-     * battlelog 404 로 표시된(`BATTLE_LOG_UNAVAILABLE`) 행은 뽑지 않는다 — 뽑은 ID 이상에 ACTIVE 행이 없으면 그 추출은 빈다.
+     * battlelog 404 로 표시된(`BATTLE_LOG_UNAVAILABLE`) 줄과 표시 없는 줄은 뽑지 않는다. 다시 읽고도 모자라면 모자란 채 돌려준다.
      */
-    private fun findRandomPlayers(): List<CollectionPlayerEntity> {
-        val maxId = collectionPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
-        return List(properties.playerCount) {
-            collectionPlayerRepository.findFirstByIdGreaterThanEqualAndStatusOrderByIdAsc(
-                random.nextLong(1, maxId + 1),
-                CollectionPlayerStatus.ACTIVE,
-            )
-        }.filterNotNull()
-            .distinctBy { it.id }
+    private fun findTargetPlayers(): List<CollectionPlayerEntity> {
+        val targets =
+            targetReader.read(properties.playerCount, candidateRate) {
+                it.statsTarget && it.status == CollectionPlayerStatus.ACTIVE
+            }
+        tally.recordTick(
+            idCount = targets.idCount,
+            candidateCount = targets.candidateCount,
+            targetCount = targets.targetCount,
+            readCount = targets.readCount,
+            shortage = targets.players.size < properties.playerCount,
+        )
+        return targets.players
     }
 }

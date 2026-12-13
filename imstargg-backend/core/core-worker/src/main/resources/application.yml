@@ -48,6 +48,7 @@ app:
       player-count: 5
       # 동시에 보내는 battlelog 요청 수 — 5명을 3개씩 나눠 보내도 응답 약 0.2초면 한 틱(600ms) 안에 끝난다
       concurrency: 3
+      summary-interval: 5m
     player-refresh:
       enabled: true
       interval: 60s
