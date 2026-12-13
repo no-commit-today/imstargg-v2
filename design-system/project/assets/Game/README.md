@@ -17,3 +17,4 @@
 - `edgar_sad_pin.png`, `otis_pin.png`, `leon_phew_pin.png`, `spike_facepalm_pin.png`, `crow_phew_pin.png` — 팬 키트 Pins 의 브롤러 기본 감정 핀 5장(에드거 우는 · 오티스 기본 · 레온 식은땀 · 스파이크 이마 짚는 · 크로우 식은땀). 쪽 전체 상태(`StateView` 의 쪽 모양) 그림 자리에 화면마다 하나씩 쓴다. 꾸밈 그림이라 `alt=""` 다.
 
 역할 아이콘은 검은 한 가지 잉크로 그린 선 그림이다. 밝은 바탕에는 그대로 두고, 어두운 테마와 잉크로 채운 칸 안에서는 뒤집어 흰 그림으로 쓴다(`--mark-filter`). 색을 입히지 않는다(역할에는 색이 없다). 흰 그림인 정보 아이콘은 `isg-mark isg-mark--white` 로 밝은 테마에서 검게 뒤집는다.
+- `icon_leaderboards.png` — 순위표 그림(게임 메뉴의 '순위표', 팬 키트 `icon_leaderboards`, 151×141). 플레이어 P1 띠의 '상위 N%' 작은 줄 앞(`KeyMetric` 의 `isg-kpi__sub-icon`)과 랭킹 화면 제목 앞에 쓴다. 꾸밈 그림이라 `alt=""` 다(사람 지시 2026-12-13, 시안 결정 기록 69장).
