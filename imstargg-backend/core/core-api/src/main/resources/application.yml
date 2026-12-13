@@ -35,6 +35,12 @@ storage:
     core:
       minimum-idle: 10
       maximum-pool-size: 10
+
+app:
+  # 플레이어 백분위 조회. 가장 새 세대의 번호를 이 간격마다 확인하고, 바뀌었을 때만 분포를 다시 읽는다
+  statistics:
+    player-percentile:
+      latest-generation-read-interval: 60s
 ---
 spring:
   config.activate.on-profile: local

@@ -19,7 +19,7 @@
 | 가젯 | gadget |  |  | 브롤러 아이템. 전투 중 쓰는 능력 |
 | 가족 친화 | family friendly |  |  | 클럽 설정 값(isFamilyFriendly → family_friendly) |
 | 가중치 | weight |  |  | 점수 산정 가중치 |
-| 간격 | interval |  |  | 요청 사이에 쉬는 시간(request-interval-min-millis) |
+| 간격 | interval |  |  | 요청 사이에 쉬는 시간(request-interval-min-millis). 가장 새 세대의 번호를 다시 확인하기까지 두는 시간에도 쓴다 |
 | 감시 | monitor |  |  | 지표를 지켜보고 이상을 알림(봇 전투 감시) |
 | 감지 | detect |  |  | 수집이 새 글이나 수정된 글을 알아챔(detectedAt) |
 | 값 | value |  |  | 빈칸이나 수치에 들어가는 수 또는 단계 낱말. 빈칸별 값 묶음은 values |
@@ -246,7 +246,7 @@
 | 일별 | daily |  |  | 하루 단위 집계 |
 | 일시 | datetime | at |  | 날짜와 시각. created_at처럼 _at 접미사로 쓴다. 기존 start_time·end_time 컬럼과 API 필드(battleTime)는 유지 |
 | 일치 | match |  |  | 팀 구성이 유형과 맞음 |
-| 읽기 | read |  |  | 원본을 읽어 온 위치(last_read_battle_id) |
+| 읽기 | read |  |  | 원본을 읽어 온 위치(last_read_battle_id). 조회 쪽이 가장 새 세대를 DB 에서 읽어 오는 일에도 쓴다(latest-generation-read-interval) |
 | 임시 | staging |  |  | 재집계한 값을 바꾸기 전에 두는 자리 |
 | 자리 | part |  |  | 문서 안에서 값이 놓이는 곳의 표기(`description.VALUE1`, `buffy.cooldown`) |
 | 재사용 대기 | cooldown |  |  | 가젯을 다시 쓸 수 있을 때까지의 시간(초) |
@@ -298,7 +298,7 @@
 | 최근 | recent |  |  | 최근 검색 목록 |
 | 최대 | maximum | max |  | 가장 큰 값(규칙이 낸 수치의 범위). 최소(minimum)와 짝이다 |
 | 최소 | minimum | min |  | 가장 작은 허용값(최소 전투 수) |
-| 최신 | latest |  |  | 가장 새로운 판·패치(최신 패치). 시간순 마지막 단건은 마지막(last) |
+| 최신 | latest |  |  | 가장 새로운 판·패치(최신 패치). 시간순 마지막 단건은 마지막(last). 백분위의 가장 새 세대(기준 시각이 가장 늦은 세대)에도 쓴다 |
 | 추가 | add |  |  | 새로 더함(추가된 줄). added 는 활용형 |
 | 추적 | track |  |  | 대상의 변화를 시간순으로 따라감(API 스펙 추적) |
 | 추출 | extract |  |  | 글에서 필요한 부분을 뽑아냄 |

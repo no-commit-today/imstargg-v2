@@ -45,3 +45,7 @@ app:
         club-queue-name: test-club-renewal
     cloudfront:
       baseUrl: http://localhost:4566/imstargg-images-local
+  # 컨텍스트 테스트는 요청마다 가장 새 세대의 번호를 확인한다
+  statistics:
+    player-percentile:
+      latest-generation-read-interval: 0s
