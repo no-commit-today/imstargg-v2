@@ -6,6 +6,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.Coll
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.support.datetime.KOREA_ZONE
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattle
+import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleBannedBrawler
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleTeamPlayer
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleTeamPlayerStats
 import com.ninjasquad.springmockk.MockkSpyBean
@@ -130,7 +131,15 @@ class CollectionFullBattleWriterTest(
                         playerIdx = 0,
                         brawlerIdx = brawlerIdx,
                         brawlerBrawlStarsId = 16000000L + teamIdx * 3 + brawlerIdx,
-                        stats = if (brawlerIdx == 0) aStats() else null,
+                        stats = if (brawlerIdx == 0) aStats(modeStatType = "duelWins", modeStatValue = teamIdx) else null,
+                        bannedBrawler =
+                            if (brawlerIdx ==
+                                0
+                            ) {
+                                CollectionFullBattleBannedBrawler(brawlStarsId = 16000010L, name = null)
+                            } else {
+                                null
+                            },
                     )
                 }
             }
@@ -152,7 +161,8 @@ class CollectionFullBattleWriterTest(
         assertThat(header.hasBrawlerList).isTrue()
         val rows =
             jdbcTemplate.query(
-                "select collection_full_battle_id, battle_date, team_idx, player_idx, brawler_idx, stats_kills " +
+                "select collection_full_battle_id, battle_date, team_idx, player_idx, brawler_idx, stats_kills, " +
+                    "stats_mode_stat_type, stats_mode_stat_value, banned_brawler_brawlstars_id, banned_brawler_name " +
                     "from collection_full_battle_team_player order by team_idx, player_idx, brawler_idx",
             ) { rs, _ ->
                 tuple(
@@ -162,15 +172,19 @@ class CollectionFullBattleWriterTest(
                     rs.getInt("player_idx"),
                     rs.getInt("brawler_idx"),
                     rs.getObject("stats_kills"),
+                    rs.getString("stats_mode_stat_type"),
+                    rs.getObject("stats_mode_stat_value"),
+                    rs.getObject("banned_brawler_brawlstars_id"),
+                    rs.getString("banned_brawler_name"),
                 )
             }
         assertThat(rows).containsExactly(
-            tuple(header.id, header.battleDate, 0, 0, 0, 1),
-            tuple(header.id, header.battleDate, 0, 0, 1, null),
-            tuple(header.id, header.battleDate, 0, 0, 2, null),
-            tuple(header.id, header.battleDate, 1, 0, 0, 1),
-            tuple(header.id, header.battleDate, 1, 0, 1, null),
-            tuple(header.id, header.battleDate, 1, 0, 2, null),
+            tuple(header.id, header.battleDate, 0, 0, 0, 1, "duelWins", 0, 16000010L, null),
+            tuple(header.id, header.battleDate, 0, 0, 1, null, null, null, null, null),
+            tuple(header.id, header.battleDate, 0, 0, 2, null, null, null, null, null),
+            tuple(header.id, header.battleDate, 1, 0, 0, 1, "duelWins", 1, 16000010L, null),
+            tuple(header.id, header.battleDate, 1, 0, 1, null, null, null, null, null),
+            tuple(header.id, header.battleDate, 1, 0, 2, null, null, null, null, null),
         )
     }
 
@@ -279,6 +293,7 @@ class CollectionFullBattleWriterTest(
         brawlerBrawlStarsId: Long,
         brawlerTrophies: Int = 1500,
         stats: CollectionFullBattleTeamPlayerStats? = null,
+        bannedBrawler: CollectionFullBattleBannedBrawler? = null,
     ) = CollectionFullBattleTeamPlayer(
         teamIdx = teamIdx,
         playerIdx = playerIdx,
@@ -291,17 +306,19 @@ class CollectionFullBattleWriterTest(
         brawlerTrophies = brawlerTrophies,
         brawlerTrophyChange = null,
         stats = stats,
-        bannedBrawler = null,
+        bannedBrawler = bannedBrawler,
     )
 
-    private fun aStats() =
-        CollectionFullBattleTeamPlayerStats(
-            kills = 1,
-            deaths = 2,
-            damageDealt = 3000,
-            healing = 400,
-            damageTaken = 5000,
-            modeStatType = null,
-            modeStatValue = null,
-        )
+    private fun aStats(
+        modeStatType: String? = null,
+        modeStatValue: Int? = null,
+    ) = CollectionFullBattleTeamPlayerStats(
+        kills = 1,
+        deaths = 2,
+        damageDealt = 3000,
+        healing = 400,
+        damageTaken = 5000,
+        modeStatType = modeStatType,
+        modeStatValue = modeStatValue,
+    )
 }
