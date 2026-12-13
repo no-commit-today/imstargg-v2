@@ -767,8 +767,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-13T06:21:21Z",
+  "at": "2026-12-13T09:28:22Z",
   "via": "Claude Code",
-  "note": "플레이어 백분위(상위 N%)의 KeyMetric 규칙(시안 결정 기록 69장, 사람 승인 2026-12-13): 값 옆의 작은 수 isg-kpi__pair · isg-kpi__name · isg-kpi__aside(1024 이상, 경쟁전 점수를 랭크 이름 옆에 '엘로' 라는 말 없이. 자리가 모자라면 수만 아래 줄로), 작은 줄의 그림 isg-kpi__sub-icon(12px · 1024 이상 14px, 줄 가운데는 --mid), 백분위 줄은 '최고' 줄 앞이고 값이 없으면 줄을 두지 않는다. Game 자산에 순위표 그림 icon_leaderboards.png(팬 키트). README · 견본 · bundle.css."
+  "note": "KeyMetric 의 작은 줄 그림 isg-kpi__sub-icon 에 display: inline-block 을 적었다(사용자 지시 2026-12-13, 이 판은 아직 사람이 보지 않았다). 쓰는 쪽이 그림을 블록으로 초기화해 두면(Tailwind preflight) 그림이 글과 같은 줄에 서지 않고 혼자 한 줄을 차지했다 — 프런트 구현의 화면 확인에서 찾았다. 미리보기의 모양은 그대로다. README · bundle.css."
  }
 }
