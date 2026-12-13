@@ -519,6 +519,7 @@ select count(*) from (
 | 쓰는 곳 | 고르는 줄 |
 |---|---|
 | 통계 수집(core-worker) | 표시되고 `ACTIVE` 인 줄 |
+| 전체 수집(core-worker, 기본 꺼짐) | `ACTIVE` 인 줄. 표시는 가리지 않는다([collection-full-battle.md](collection-full-battle.md)) |
 | 스냅샷 수집(core-worker) | 표시된 줄. 상태는 가리지 않는다([collection-player-snapshot.md](collection-player-snapshot.md)) |
 | 백분위(core-batch `playerPercentileJob`) | 스냅샷을 따르므로 표시된 플레이어([player-percentile.md](player-percentile.md)) |
 | 아이템 보유 통계(core-batch `brawlerItemOwnershipStatsJob`) | 등록된 플레이어(`player`, `ACTIVE`)에서 시작해 풀에 있고 표시된 태그만 남긴다. 모집단은 "표시된 풀 ∩ 등록된 플레이어" 그대로다. 풀(천만 줄 단위)을 다 돌지 않는다. 완료 로그의 `플레이어` 수는 배포 뒤 풀 줄 수가 아니라 표시된 풀의 등록 플레이어 수다(약 1,200만에서 약 100 으로 떨어진다) |
