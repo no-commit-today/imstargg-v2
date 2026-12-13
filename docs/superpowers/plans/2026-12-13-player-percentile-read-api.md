@@ -487,6 +487,7 @@ class PlayerPercentileGenerationRepositoryWithCache(
 3. 확인은 `findLatestId()` 다. 든 세대의 번호와 같으면 그대로 둔다. 다르면 `find(id)` 로 읽어 통째로 바꾼다. 번호가 null 이면(세대가 없다) 든 것을 비운다.
 4. 확인이나 읽기가 예외를 던지면 `log.warn(ex) { "[플레이어 백분위 조회] 가장 새 세대 읽기 실패" }` 를 남기고 들고 있던 세대로 답한다. 다음 확인은 간격 뒤다(실패한 때를 마지막 확인으로 적는다).
 5. 시각은 `clock.instant()` 로만 본다.
+6. 든 세대가 바뀔 때(처음 읽기, 번호가 바뀜, 세대가 없어 비움)에만 info 한 줄을 남긴다: `[플레이어 백분위 조회] 든 세대를 바꿨다 - generationId=…, previousGenerationId=…, readMs=…`. 읽는 데 걸린 시간은 `System.nanoTime()` 으로 잰다. 설계 결정 2 의 "서버 로그"다. 처음 계획에는 빠져 있었고 브랜치 전체 리뷰에서 더했다.
 
 설정:
 - `src/main/resources/application.yml` 의 공통 문서 `app:` 아래에 더한다.
