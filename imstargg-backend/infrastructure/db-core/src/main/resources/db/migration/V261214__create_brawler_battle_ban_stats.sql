@@ -1,6 +1,6 @@
 -- 패치별 브롤러 밴 통계 테이블. 경쟁전 구간만 있고 잡이 SQL 로 직접 쓴다.
 -- 적용 시점: core-api · core-batch 배포 전.
--- 영향: 빈 테이블 하나를 새로 만든다(쓰이고 있는 테이블을 잠그지 않는다). 옛 앱에 영향 없다.
+-- 영향: 빈 테이블 하나를 새로 만든다. 옛 앱에 영향 없다.
 -- 롤백: drop table if exists brawler_battle_ban_stats;
 -- 멱등: 여러 번 실행해도 같다.
 -- brawler_battle_ban_stats table
