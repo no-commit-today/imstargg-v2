@@ -535,33 +535,35 @@ select count(*) from (
 
 ### 11.3 통계 수집의 요약 로그
 
-`app.schedule.collection-battle.summary-interval`(5m)마다 파드마다 한 줄을 남기고 센 값을 0 으로 되돌린다. 센 것이 없으면 남기지 않는다. 요약도 같은 스케줄 스레드에서 돌아 한 줄의 창이 정확히 5분은 아니다. 여러 줄을 볼 때는 키마다 합해서 본다.
+`app.schedule.collection-battle.summary-interval`(5m)마다 파드마다 한 줄을 남기고 센 값을 0 으로 되돌린다. 센 것이 없으면 남기지 않고 창도 되돌리지 않는다(그 구간은 다음 줄의 `elapsedMs` 에 든다). 요약도 같은 스케줄 스레드에서 돌아 한 줄의 창이 정확히 5분은 아니다. 창의 실제 길이는 `elapsedMs` 다. 여러 줄을 볼 때는 키마다 합해서 본다.
 
 ```
-[배틀 통계 축적] 요약 ticks=<n> firstReadShortageTicks=<n> shortageTicks=<n> maintenanceTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> insertedBattles=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|->
+[배틀 통계 축적] 요약 ticks=<n> firstReadShortageTicks=<n> shortageTicks=<n> maintenanceTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> insertedBattles=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|-> failedTicks=<n> elapsedMs=<n>
 ```
 
 | 키 | 뜻 | 평소(파드 하나, 5분) |
 |---|---|---|
-| `ticks` | 뽑기를 한 틱. 점검으로 쉰 틱은 들지 않는다. 뽑았는데 0명인 틱은 든다. 뽑기(DB)가 던진 틱은 들지 않고 오류 로그로만 남는다(스프링 스케줄러의 error 로그라 `[배틀 통계 축적]` 머리가 없다) | 500(300초 ÷ 600ms) |
+| `ticks` | 뽑기를 한 틱. 점검으로 쉰 틱은 들지 않는다. 뽑았는데 0명인 틱은 든다. 점검 확인이나 뽑기(DB)가 던진 틱은 들지 않고 `failedTicks` 로 센다 | 500(300초 ÷ 600ms) |
 | `firstReadShortageTicks` | 첫 읽기로 차지 않아 다시 읽은 틱. 관문이 아니다. 뽑기가 멀쩡해도 비율이 내려가면 는다(계산: 비율 0.5 에 0.59%, 0.2 에 1.85%) | 0 에 가깝다 |
 | `shortageTicks` | 다시 읽고도 모자란 채 끝난 틱 | 0 |
 | `maintenanceTicks` | 공식 API 점검 중이라 건너뛴 틱 | 0 |
-| `requests` | 보낸 시도의 수. 플레이어마다 한 번이고 성공이 아니면 아래 넷(`notFound` · `tooManyRequests` · `underMaintenance` · `failed`) 가운데 하나에 든다. 제한기가 허가를 주지 않아 실제로 나가지 않은 호출도 `failed` 와 함께 든다(운영 제한기는 오래 기다린 뒤에야 거절해 드물다) | 2,500 |
+| `requests` | 보낸 시도의 수. 플레이어마다 한 번이고 성공이 아니면 아래 넷(`notFound` · `tooManyRequests` · `underMaintenance` · `failed`) 가운데 하나에 든다. 제한기가 허가를 주지 않아 실제로 나가지 않은 호출도 `failed` 와 함께 든다(운영 제한기는 오래 기다린 뒤에야 거절해 드물다). 제한기가 오래 기다린 시간은 `elapsedMs` 에 들어가 관문에 드러난다 | 2,500 |
 | `notFound` | battlelog 404. 그 줄의 상태를 전투 기록 없음으로 바꾼다 | 적다 |
 | `tooManyRequests` | 429 | 0 |
-| `underMaintenance` | 점검(503) | 0 |
+| `underMaintenance` | 점검(503). 점검 등록이 실패해도 여기에 든다 | 0 |
 | `failed` | 그 밖의 응답 오류, 통신 실패, 처리(저장) 중의 예외 | 0 에 가깝다 |
 | `insertedBattles` | 수집 루프가 새로 넣은 통계 원본 전투. 갱신 경로가 넣은 전투는 들지 않는다 | |
 | `candidateIds` | 고른 ID 의 수. 한 읽기 안의 중복은 뺀다. 다시 읽은 것도 더한다 | |
 | `candidatePlayers` | 그 가운데 풀에 줄이 있던 수 | |
 | `targetPlayers` | 그 가운데 조건(표시, `ACTIVE`)에 맞은 수. 필요한 수로 자르기 전이다 | |
 | `targetRate` | `targetPlayers ÷ candidateIds`, 소수 둘째 자리. `candidateIds` 가 0 이면 `-` | 0.85 안팎(2026-12-13 의 풀로 낸 계산값) |
+| `failedTicks` | 틱 전체가 던졌다(점검 확인이나 뽑기의 DB 오류). `[배틀 통계 축적] 틱 처리 실패`(error)와 함께 남는다 | 0 |
+| `elapsedMs` | 앞 요약을 남긴 때부터 이 요약까지의 실제 경과 시간(ms). 첫 줄은 워커가 셈을 시작한 때(뜬 때)부터다. 요약을 남기지 않은 구간도 다음 줄에 든다 | 300,000 안팎 |
 
-키 이름은 바꾸지 않는다. 아래 관문이 이 키로 계산한다.
+키 이름과 차례는 바꾸지 않는다. 새 키는 끝에 더한다. 아래 관문이 이 키로 계산한다.
 
 - 호출 수 = `requests`.
-- 예정 호출 수 = (요약 주기 ÷ `interval` − `maintenanceTicks`) × `player-count`. 점검이 없으면 5분에 2,500 이다. 공식 API 점검 동안의 틱은 분모에서 뺀다(7일에 점검이 105분만 있어도 빼지 않으면 99% 아래로 내려간다). 여러 줄은 줄마다 내서 합한다. 요약이 없는 구간(파드가 없던 때)은 넣지 않는다.
+- 예정 호출 수 = (`elapsedMs` ÷ `interval` − `maintenanceTicks`) × `player-count`. 점검이 없으면 5분(`elapsedMs` 300,000)에 2,500 이다. 공식 API 점검 동안의 틱은 분모에서 뺀다(7일에 점검이 105분만 있어도 빼지 않으면 99% 아래로 내려간다). 실패한 틱(`failedTicks`)은 빼지 않는다. 여러 줄은 줄마다 내서 합한다. 실패한 틱도 세므로 요약이 없는 구간은 파드가 없던 구간뿐이다. 그 구간은 넣지 않는다.
 - 모자란 틱의 몫 = `shortageTicks ÷ ticks`.
 - 적중률 = `targetRate`. 여러 줄은 `Σ targetPlayers ÷ Σ candidateIds` 로 낸다(`targetRate` 는 반올림한 값이다).
 - `firstReadShortageTicks ÷ ticks` 가 1% 를 넘고 읽기 시간이 함께 늘면, ID 대신 순번 열로 뽑는 것을 검토한다(설계 2.4). 1% 를 넘은 것만으로 바꾸지 않는다.
@@ -580,7 +582,19 @@ select count(*) from (
 | 6 | 등록 잡이 40분 안에 끝난다(2026-12-13 설계 때 27.4분). 넘으면 요약의 `tagReadMs` · `existingReadMs` · `writeMs` 가운데 실제로 긴 것부터 고친다(넣기면 묶어 넣기를 계획 B 앞에 한다) | 11.5 의 요약, 잡 시간 |
 | 7 | 표시된 줄의 하루 순증을 적어 둔다. `d−7` 을 다시 읽어 앞 판(하루 약 18만, 2026-12-11)보다 는다. 스냅샷과 백분위의 대상이 그만큼 빨리 자란다 | DB |
 
-5번은 쓰기가 끝난 날짜(`d−7`)의 통계 원본 팀원 태그 가운데 풀에 없거나 표시가 꺼진 것이 0건인지 보는 것이다. 달력으로는 **09시 등록 잡이 끝난 뒤의 `오늘 − 8`** 이다(잡의 `d` 가 어제다). `오늘 − 7` 을 보면 그 날짜를 `d−7` 로 읽을 다음 날 잡이 아직 돌지 않아, 늦게 저장된 전투의 태그가 풀에 없어 거짓으로 실패한다.
+5번은 쓰기가 끝난 날짜(`d−7`)의 통계 원본 팀원 태그 가운데 풀에 없거나 표시가 꺼진 것이 0건인지 보는 것이다. 달력으로는 **09시 등록 잡이 끝난 뒤의 `오늘 − 8`** 이다(잡의 `d` 가 어제다). `오늘 − 7` 을 보면 그 날짜를 `d−7` 로 읽을 다음 날 잡이 아직 돌지 않아, 늦게 저장된 전투의 태그가 풀에 없어 거짓으로 실패한다. 결과형과 순위형 원본을 모두 본다.
+
+```sql
+-- 쓰기가 끝난 날짜의 통계 원본 팀원 태그 가운데 풀에 없는 것과 표시가 꺼진 것(둘 다 0 이어야 한다). :d 는 오늘 − 8
+select count(*) filter (where p.stats_player_id is null) as missing_tags,
+       count(*) filter (where not p.statistics_target) as unmarked_tags
+from (
+    select brawlstars_tag from stats_result_battle_team_player where battle_date = :d
+    union
+    select brawlstars_tag from stats_rank_battle_team_player where battle_date = :d
+) t
+left join stats_player p on p.brawlstars_tag = t.brawlstars_tag;
+```
 
 ### 11.5 등록 잡 (`statsPlayerSyncJob`)
 
@@ -621,6 +635,8 @@ select count(*) from (
 
 전투 헤더를 읽는 시간과 커밋은 셋에 들지 않는다. 스텝 시간에서 셋을 뺀 나머지다.
 
+`inserted` · `marked` 는 flush 뒤 커밋 전에 센다. 실패한 스텝의 요약은 롤백된 줄까지 셀 수 있으니 순증 계산에 쓰지 않는다.
+
 **다시 돌리기**
 
 - 실패 알림을 받으면 **같은 `date` 로 잡 전체를 다시 돌린다.** 여러 번 돌려도 결과가 같다(있는 태그는 넣지 않고, 켜진 표시는 그대로다).
@@ -639,9 +655,12 @@ java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
 
 ### 11.6 배포와 되돌리기
 
-1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다. 잠금을 못 잡으면 배치 시간대를 피해 다시 시도한다.
-2. core-worker 와 core-batch 를 릴리스한다.
-3. 7일 동안 11.4 의 기준을 본다.
+표시(계획 A)와 전체 수집 전투(계획 B)는 한 릴리스로 낸다. 계획 A 만 따로 낸 판은 없다.
 
-- **되돌리기**: 표시만 나간 때(필터 없는 수집을 켜기 전)는 여느 릴리스처럼 이미지를 되돌린다. **표시 열과 기본값(참)은 남긴다.** 옛 등록 잡이 표시 없이 넣는 줄이 기본값으로 표시된 줄이 된다. 그때 풀의 줄은 모두 통계 원본에서 온 태그다.
-- 전체 수집 전투(계획 B)가 나간 뒤의 되돌리기는 [collection-full-battle.md](collection-full-battle.md) 의 되돌리기를 따른다. 한 번이라도 켰다면 이 표시 판보다 앞으로는 되돌리지 않는다.
+1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다. 잠금을 못 잡으면 배치 시간대를 피해 다시 시도한다.
+2. `V261214__create_collection_full_battle.sql` 도 적용한다. 차례와 확인은 [collection-full-battle.md 의 배포 차례](collection-full-battle.md#배포-차례)를 따른다.
+3. core-worker 와 core-batch 를 릴리스한다. 전체 수집은 꺼져 있다.
+4. 전체 수집을 끈 채 7일 동안 11.4 의 기준을 본다. 그동안 등록 잡의 전체 수집 스텝은 빈 테이블을 읽어 표시 없는 줄을 만들지 않는다.
+
+- **되돌리기**: 전체 수집을 **한 번도 켜지 않았다면** 여느 릴리스처럼 이전 이미지(core-worker 1.4.0 · core-batch 1.6.0 등)로 되돌린다. **표시 열과 기본값(참)은 남긴다.** 옛 등록 잡이 표시 없이 넣는 줄이 기본값으로 표시된 줄이 된다. 그때 풀의 줄은 모두 통계 원본에서 온 태그다. 새 테이블도 남긴다(비어 있다).
+- 한 번이라도 켰다면 이전 판으로 되돌리지 않는다. 전체 수집을 끈 상태가 계획 A 판이다. 꼭 내려야 하면 [collection-full-battle.md](collection-full-battle.md) 의 되돌리기를 따른다.

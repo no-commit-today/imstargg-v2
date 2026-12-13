@@ -4,8 +4,9 @@ core-worker 의 스케줄(`app.schedule.collection-full-battle`)이 수집 대�
 
 이 문서에서 판을 이렇게 부른다.
 
-- **계획 A 판**: 통계 대상 표시를 넣은 core-worker · core-batch 판이다. 등록 잡의 스텝이 넷이고 파티션 잡의 스텝이 둘이다. 표시는 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
-- **계획 B 판**: 이 문서의 수집을 넣은 판이다. 등록 잡의 스텝이 여섯이고 파티션 잡의 스텝이 넷이다.
+- **이 판**: 통계 대상 표시(계획 A)와 이 문서의 수집(계획 B)을 함께 넣은 core-worker · core-batch 판이다. 둘은 **한 릴리스로 나간다.** 계획 A 만 따로 낸 이미지는 없다. 등록 잡의 스텝이 여섯이고 파티션 잡의 스텝이 넷이다. 표시는 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
+- **계획 A 판**: 이 판에서 전체 수집을 끈 상태다. 따로 있는 이미지가 아니다. 배포한 뒤 켜기 전 7일 동안 이 상태로 계획 A 의 기준을 잰다.
+- **이전 판**: 이 판 앞의 이미지(core-worker 1.4.0 · core-batch 1.6.0 등)다. 표시를 모른다.
 
 ## 1. 무엇이고 무엇이 아닌가
 
@@ -41,9 +42,9 @@ core-worker 의 스케줄(`app.schedule.collection-full-battle`)이 수집 대�
 
 - NULL 은 응답에 그 값이 없었다는 뜻이다. 0 이나 빈 문자열로 바꾸지 않는다. 그래서 트로피 변화 0 과 트로피 변화 없음이 갈린다. 통계 원본은 트로피 변화 · 경기 시간이 없으면 0 을 넣으므로 두 테이블의 같은 열을 그대로 견주지 않는다.
 - NULL 일 수 있는 헤더 열: `event_map`, `mode`, `type`, `result`, `battle_rank`, `duration`, `trophy_change`, `star_player_brawlstars_tag`, `level_brawlstars_id`, `level_name`. 난이도(`level_*`)는 `lastStand` 처럼 `type` 이 없는 전투에만 왔다.
-- NULL 일 수 있는 팀원 줄 열: `brawler_name`, `brawler_trophy_change`(표본에서는 배열로 온 브롤러에만 왔다), 수치 다섯(묶음째), 모드 수치 둘(`stats_mode_stat_type` · `stats_mode_stat_value`, 묶음째), 밴 둘(묶음째).
+- NULL 일 수 있는 팀원 줄 열: `brawler_name`, `brawler_trophy_change`(표본에서는 배열로 온 브롤러에만 왔다), 수치 다섯(묶음째), 모드 수치 둘(`stats_mode_stat_type` · `stats_mode_stat_value`, 묶음째), 밴 둘(`banned_brawler_brawlstars_id` · `banned_brawler_name`).
   - 모드 수치의 종류가 없거나 빈 문자열이면 종류와 값을 모두 NULL 로 둔다.
-  - 번호가 0 인 밴(빈 객체)은 밴이 없는 것으로 보고 NULL 로 둔다.
+  - 번호가 0 인 밴(빈 객체)은 밴이 없는 것으로 보고 둘 다 NULL 로 둔다. 번호가 있고 이름이 없으면 이름만 NULL 이다. 밴을 셀 때는 번호로 센다.
   - 묶음 안의 값 하나만 빠진 응답은 그 값이 0 으로 들어간다. 응답 클래스가 그렇게 읽는다. 표본 142,911판에는 없었다.
 
 ### 통계 원본과 키로 잇기
@@ -69,12 +70,12 @@ order by players desc;
 - 틱은 전용 실행기에서 돈다. 앞 틱이 돌고 있으면 그 틱은 넘긴다. 뽑은 플레이어는 한 명씩 차례로 부른다.
 - 응답에서 바로 줄을 만든다. 만들 수 없는 전투(팀도 플레이어도 없거나 비었다, 브롤러가 없거나 빈 배열이다)는 **그 전투만** 건너뛰고 센다. 건너뛸 때마다 수집자 태그 · 전투 시각과 예외(메시지에 응답이 실린다)를 warn 로그로 남긴다. 같은 호출의 나머지 전투는 저장한다.
 - 이미 있는 키는 넣지 않는다. 한 호출의 헤더와 팀원 줄은 한 트랜잭션이다. 두 파드가 같은 전투를 함께 넣어 유니크 키에 걸리거나 일시적인 DB 오류가 나면 100ms 뒤 다시 한다. 모두 3번 시도한다(다시 2번). 그래도 실패하면 그 호출의 전투는 버린다. 팀원 줄 없는 헤더는 남지 않는다.
-- 404 는 그 줄의 상태를 전투 기록 없음으로 바꾼다. 503 은 점검을 등록해 모든 수집이 함께 멈춘다([점검](brawlstars-api-maintenance.md)). 429 를 받으면 그 틱의 남은 플레이어를 부르지 않는다. 지금은 한 틱에 한 명이라 남은 호출이 없다.
+- 404 는 그 줄의 상태를 전투 기록 없음으로 바꾼다. 503 은 점검을 등록해 모든 수집이 함께 멈춘다([점검](brawlstars-api-maintenance.md)). 등록이 실패해도 503 은 점검으로 센다. 등록은 다음 503 이 다시 한다. 429 를 받으면 그 틱의 남은 플레이어를 부르지 않는다. 지금은 한 틱에 한 명이라 남은 호출이 없다.
 
-`summary-interval`(5분)마다 파드마다 한 줄을 남기고 센 값을 0 으로 되돌린다. 센 것이 없으면 남기지 않는다.
+`summary-interval`(5분)마다 파드마다 한 줄을 남기고 센 값을 0 으로 되돌린다. 센 것이 없으면 남기지 않고 창도 되돌리지 않는다. 그 구간은 다음 줄의 `elapsedMs` 에 든다.
 
 ```
-[전체 전투 수집] 요약 ticks=<n> skippedTicks=<n> maintenanceTicks=<n> firstReadShortageTicks=<n> shortageTicks=<n> failedTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> writeFailed=<n> receivedBattles=<n> unbuildableBattles=<n> insertedBattles=<n> retries=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|->
+[전체 전투 수집] 요약 ticks=<n> skippedTicks=<n> maintenanceTicks=<n> firstReadShortageTicks=<n> shortageTicks=<n> failedTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> writeFailed=<n> receivedBattles=<n> unbuildableBattles=<n> insertedBattles=<n> retries=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|-> elapsedMs=<n>
 ```
 
 | 키 | 뜻 | 평소(파드 하나, 5분) |
@@ -84,27 +85,28 @@ order by players desc;
 | `maintenanceTicks` | 공식 API 점검 중이라 쉰 틱 | 0 |
 | `firstReadShortageTicks` | 첫 읽기로 차지 않아 다시 읽은 틱 | 0 에 가깝다 |
 | `shortageTicks` | 다시 읽고도 모자란 채 끝난 틱 | 0 |
-| `failedTicks` | 틱 전체가 던졌다(점검 확인이나 뽑기의 DB 오류). `틱 처리 실패`(error)와 함께 남는다 | 0 |
-| `requests` | 보낸 시도. 플레이어마다 한 번이다. 성공이 아니면 아래 다섯(`notFound` · `tooManyRequests` · `underMaintenance` · `failed` · `writeFailed`) 가운데 하나에 든다 | 25 |
+| `failedTicks` | 틱 전체가 던졌다(점검 확인이나 뽑기의 DB 오류). `틱 처리 실패`(error)와 함께 남는다. 실행기가 틱을 받지 못한 것(끄는 중의 거절 등, `틱을 넘기지 못했다` warn)도 든다 | 0 |
+| `requests` | 보낸 시도. 플레이어마다 한 번이다. 성공이 아니면 아래 다섯(`notFound` · `tooManyRequests` · `underMaintenance` · `failed` · `writeFailed`) 가운데 하나에 든다. 제한기가 허가를 주지 않아 실제로 나가지 않은 호출도 `failed` 와 함께 든다(운영 제한기는 오래 기다린 뒤에야 거절해 드물다). 기다린 시간은 `elapsedMs` 에 든다 | 25 |
 | `notFound` | battlelog 404. 그 줄의 상태를 전투 기록 없음으로 바꾼다 | 봇 슬롯 태그가 들어오며 는다 |
 | `tooManyRequests` | 429. 그 틱의 남은 플레이어를 부르지 않는다 | 0 |
-| `underMaintenance` | 503. 점검을 등록하고 그 틱의 남은 플레이어를 부르지 않는다. 다음 틱부터 `maintenanceTicks` 로 센다 | 0 |
+| `underMaintenance` | 503. 점검을 등록하고 그 틱의 남은 플레이어를 부르지 않는다. 등록이 실패해도 여기에 든다. 다음 틱부터 `maintenanceTicks` 로 센다 | 0 |
 | `failed` | 그 밖의 응답 오류, 통신 실패, 응답을 읽지 못함, 404 를 받고 상태를 바꾸지 못함 | 0 에 가깝다 |
 | `writeFailed` | 받았지만 저장하지 못했다. 재시도를 다 쓴 유니크 충돌 · 일시 오류와, 다시 하지 않는 DB 오류다. 그 호출의 전투는 버리고 **남은 플레이어는 계속 부른다** | 0 |
 | `receivedBattles` | 응답에서 **만든** 전투 수(성공과 `writeFailed` 호출). 7일 넘은 전투와 이미 있는 전투도 든다 | `insertedBattles` 보다 큰 것이 정상 |
 | `unbuildableBattles` | 만들 수 없어 건너뛴 전투. 응답의 전투 = `receivedBattles + unbuildableBattles` 다 | 0 |
 | `insertedBattles` | 새로 넣은 헤더 수 | 0 이 아니다 |
-| `retries` | 저장을 다시 한 수. 재시도를 다 쓴 실패는 2 로 든다 | 0 에 가깝다 |
+| `retries` | 저장을 다시 한 수. 저장이 실패한 호출은 그때까지 다시 한 수로 든다(재시도를 다 썼으면 2, 다시 한 뒤 다시 하지 않는 오류가 나면 그때까지의 수) | 0 에 가깝다 |
 | `candidateIds` | 고른 ID 의 수. 다시 읽은 것도 더한다 | |
 | `candidatePlayers` | 그 가운데 풀에 줄이 있던 수 | |
 | `targetPlayers` | 그 가운데 `ACTIVE` 인 수(표시는 가리지 않는다) | |
 | `targetRate` | `targetPlayers ÷ candidateIds`, 소수 둘째 자리. `candidateIds` 가 0 이면 `-` | 0.85 안팎(2026-12-13 의 풀: `ACTIVE` 1,195.7만 ÷ 가장 큰 ID 1,411.9만) |
+| `elapsedMs` | 앞 요약을 남긴 때부터 이 요약까지의 실제 경과 시간(ms). 첫 줄은 워커가 셈을 시작한 때(뜬 때)부터다. 요약을 남기지 않은 구간도 다음 줄에 든다 | 300,000 안팎 |
 
-- 예정된 틱은 로그에 없다. 요약 주기 ÷ `interval` 로 낸다(5분에 25).
-- 키 이름과 차례는 바꾸지 않는다. 5절의 표가 이 키로 계산한다.
+- 예정된 틱은 로그에 없다. `elapsedMs ÷ interval` 로 낸다(5분이면 25).
+- 키 이름과 차례는 바꾸지 않는다. 새 키는 끝에 더한다. 5절의 표가 이 키로 계산한다.
 - 모든 로그는 `[전체 전투 수집]` 으로 시작한다.
   - info: 요약, `battlelog 없음(404) — 수집 제외 tag=…`.
-  - warn: `API 점검 중 감지 tag=…`, `API 오류 status=… tag=…`, `API 통신 실패 tag=…`, `만들 수 없는 전투를 건너뛴다 tag=… battleTime=…`(예외 메시지에 응답이 실린다), `틱을 넘기지 못했다`, `요약을 남기지 못했다`.
+  - warn: `API 점검 중 감지 tag=…`, `점검 등록 실패 — 이 틱은 점검으로 멈춘다`, `API 오류 status=… tag=…`, `API 통신 실패 tag=…`, `만들 수 없는 전투를 건너뛴다 tag=… battleTime=…`(예외 메시지에 응답이 실린다), `틱을 넘기지 못했다`, `요약을 남기지 못했다`.
   - error: `틱 처리 실패`, `저장 실패 tag=…`, `처리 실패 tag=…`.
   - 로그 없음: 넘긴 틱, 점검으로 쉰 틱. 요약의 수로만 보인다.
 
@@ -112,7 +114,7 @@ order by players desc;
 
 ### 켜기 전 확인
 
-1. **계획 A 판이 운영에 있고 그 7일의 기준이 통과했다.** 기준은 [운영 반영 뒤 7일의 기준](stats-battle-data-strategy.md#114-운영-반영-뒤-7일의-기준)이다.
+1. **이 판이 운영에 있고, 전체 수집을 끈 채 잰 7일의 기준이 통과했다.** 기준은 [운영 반영 뒤 7일의 기준](stats-battle-data-strategy.md#114-운영-반영-뒤-7일의-기준)이다. 그 7일 동안 등록 잡의 전체 수집 스텝은 빈 테이블을 읽어 표시 없는 줄을 넣지 않는다.
 2. **새 테이블 둘의 파티션이 `오늘 − 7` 부터 `오늘 + 7` 까지 있다.** 아래 첫 문장이 0줄이어야 한다. 줄이 나오면 마이그레이션 끝의 문장(`select create_collection_full_battle_partitions(…)`)을 다시 돌린다. 있는 파티션은 건너뛴다. 지난 날짜의 파티션이 없으면 그 날짜의 전투가 기본 파티션에 들어가고, 지우는 함수는 기본 파티션을 지우지 않는다.
 3. **기본 파티션이 0줄이다.** 아래 둘째 문장이다.
 
@@ -139,11 +141,12 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 
 ### 배포 차례
 
-1. 운영 DB 에 `V261214__create_collection_full_battle.sql` 을 적용한다. **계획 B 판의 core-batch 가 처음 도는 02:00 파티션 잡보다 먼저** 한다. 늦으면 그 잡의 새 스텝(`collectionFullBattlePartitionCreateStep`)이 함수를 찾지 못해 잡이 실패한다. 앞의 두 스텝(통계 원본)은 이미 끝나 있어 통계 원본은 그대로다. 09:00 등록 잡도 새 테이블이 없으면 다섯째 스텝에서 실패한다.
+1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 과 `V261214__create_collection_full_battle.sql` 을 둘 다 적용한다. V261213 의 주의는 [배포와 되돌리기](stats-battle-data-strategy.md#116-배포와-되돌리기)에 있다. V261214 는 **이 판의 core-batch 가 처음 도는 02:00 파티션 잡보다 먼저** 한다. 늦으면 그 잡의 새 스텝(`collectionFullBattlePartitionCreateStep`)이 함수를 찾지 못해 잡이 실패한다. 앞의 두 스텝(통계 원본)은 이미 끝나 있어 통계 원본은 그대로다. 09:00 등록 잡도 새 테이블이 없으면 다섯째 스텝에서 실패한다.
 2. 위의 켜기 전 확인 2 · 3 을 본다.
 3. core-worker 와 core-batch 를 릴리스한다. 수집은 꺼져 있다. 다음 날 02:00 파티션 잡의 `전체 수집 전투 파티션 생성 완료` 로그를 본다.
-4. 1 과 켜는 날 사이가 하루를 넘으면 켜기 전 확인 2 를 다시 본다.
-5. 켠다(아래).
+4. 전체 수집을 끈 채 7일 동안 계획 A 의 기준을 잰다(켜기 전 확인 1).
+5. 켜기 직전에 켜기 전 확인 2 · 3 을 다시 본다.
+6. 켠다(아래).
 
 ### 켜고 끄기
 
@@ -156,15 +159,15 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 
 사흘 뒤 이 표로 계속할지 정한다.
 
-**먼저 "넣고 있다"를 본다.** `insertedBattles` 가 0 이면 넘긴 틱 0, 표시 없는 플레이어 0건, 기본 파티션 0줄은 아무 뜻이 없다. 요약 로그가 없는 구간은 0 으로 치지 않는다. 파드가 없었거나 꺼져 있던 것이다.
+**먼저 "넣고 있다"를 본다.** `insertedBattles` 가 0 이면 넘긴 틱 0, 표시 없는 플레이어 0건, 기본 파티션 0줄은 아무 뜻이 없다. 요약 로그가 없는 구간은 0 으로 치지 않는다. 실패한 틱도 세므로 켜진 파드는 5분마다 요약을 남긴다. 요약이 없는 구간은 파드가 없었거나 꺼져 있던 것이다.
 
 | 재는 것 | 다음으로 가는 값 | 넘으면 | 보는 곳 |
 |---|---|---|---|
 | 전체 수집이 실제로 넣고 있는가 | `insertedBattles` 가 0 이 아니다. 요약이 빠진 구간이 없다 | 아래의 0건 · 0줄 기준을 믿지 않는다. 원인을 본다 | `[전체 전투 수집] 요약` |
-| 통계 수집의 호출 수와 모자란 틱 | 예정(점검으로 쉰 틱을 뺀다)의 99% 이상. 모자란 틱 0.1% 아래 | 끈다 | `[배틀 통계 축적] 요약` 의 식([통계 수집의 요약 로그](stats-battle-data-strategy.md#113-통계-수집의-요약-로그)) |
+| 통계 수집의 호출 수와 모자란 틱 | 예정 호출 수((`elapsedMs` ÷ `interval` − `maintenanceTicks`) × `player-count`)의 99% 이상. 모자란 틱 0.1% 아래 | 끈다 | `[배틀 통계 축적] 요약` 의 식([통계 수집의 요약 로그](stats-battle-data-strategy.md#113-통계-수집의-요약-로그)) |
 | 통계 수집의 뽑기 적중률 | 적어 둔다. 날마다 내려간다 | 모자란 틱이 생기면 뽑기를 먼저 고친다 | `[배틀 통계 축적] 요약` 의 `Σ targetPlayers ÷ Σ candidateIds` |
-| 429 와 갱신 지연 | 계획 A 의 7일 값과 같다 | 끈다 | 두 요약의 `tooManyRequests` 와, 요약에 세지 않는 갱신 · 스냅샷 수집의 429(워커의 warn 로그). 갱신 지연은 기준선을 잰 방법(갱신 테이블의 요청에서 실행까지의 대기, 워커의 소비 로그)으로 잰다 |
-| 전체 수집의 넘긴 틱 | 예정 틱의 1% 미만 | 원인을 본다(DB 연결, 쓰기 시간) | `skippedTicks ÷ (요약 주기 ÷ interval)` |
+| 429 와 갱신 지연 | 계획 A 의 7일 값과 같다 | 끈다 | 두 요약의 `tooManyRequests` 와, 429 를 따로 세지 않는 갱신 · 스냅샷 수집의 로그. 갱신의 429 는 갱신 실행기의 **error** 로그(`[플레이어 갱신] 실패 tag=…` · `[클럽 갱신] 실패 tag=…`)이고, 스냅샷 수집의 429 는 warn 로그(`[플레이어 스냅샷 수집] 받기 실패 tag=…`)다. 갱신 지연은 기준선을 잰 방법(갱신 테이블의 요청에서 실행까지의 대기, 워커의 소비 로그)으로 잰다 |
+| 전체 수집의 넘긴 틱 | 예정 틱의 1% 미만 | 원인을 본다(DB 연결, 쓰기 시간) | `skippedTicks ÷ (elapsedMs ÷ interval)` |
 | 스냅샷에 든 표시 없는 플레이어 | 0건 | **끄고 원인을 본다.** 실패 조건이다 | 아래 SQL |
 | 새 테이블 둘의 기본 파티션 | 0줄 | 파티션을 만들고 줄을 옮긴다(아래) | 4절의 둘째 SQL |
 | 만들 수 없던 전투 | 0건 | 새 응답 모양이다. warn 로그의 응답으로 그 전투를 읽는 규칙을 고친다 | `unbuildableBattles`, `만들 수 없는 전투를 건너뛴다 tag=… battleTime=…`(warn, 예외 메시지에 응답이 실린다) |
@@ -174,11 +177,12 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 | 백분위 잡 시간 | 계획 A 의 7일 값과 같다 | 원인을 본다 | `[playerPercentileJob]` 의 `elapsedMs`([player-percentile.md](player-percentile.md)) |
 | 통계 원본의 하루 헤더 수 | 같은 요일 값에서 ±10% 안(보조) | 위의 수들과 함께 원인을 본다 | DB |
 | 새 테이블의 하루 크기 | 0.5 ~ 0.7GB 안팎(계산값) | 올릴 때의 용량을 다시 낸다 | 아래 SQL |
-| 풀의 하루 순증(표시 · 표시 없음 따로) | 적어 둔다. 표시 없음은 처음에 하루 약 29만으로 계산했다 | 풀 크기의 어림을 다시 낸다 | `[statsPlayerSyncJob] 요약` 여섯 줄. 표시된 순증 = 스텝 1 ~ 4 의 `inserted` 합 + `marked` 합. 표시 없는 순증 = 스텝 5 · 6 의 `inserted` 합 − 스텝 1 ~ 4 의 `marked` 합(표시를 켠 줄은 표시 없는 줄에서 옮겨 간다) |
+| 풀의 하루 순증(표시 · 표시 없음 따로) | 적어 둔다. 표시 없음은 처음에 하루 약 29만으로 계산했다 | 풀 크기의 어림을 다시 낸다 | `[statsPlayerSyncJob] 요약` 여섯 줄. 표시된 순증 = 스텝 1 ~ 4 의 `inserted` 합 + `marked` 합. 표시 없는 순증 = 스텝 5 · 6 의 `inserted` 합 − 스텝 1 ~ 4 의 `marked` 합(표시를 켠 줄은 표시 없는 줄에서 옮겨 간다). `inserted` · `marked` 는 flush 뒤 커밋 전에 센다. 실패한 스텝의 요약은 롤백된 줄까지 셀 수 있으니 순증 계산에 쓰지 않는다 |
 
 - **스냅샷에 든 표시 없는 플레이어**: 스냅샷 테이블을 풀과 플레이어 ID 로 잇고 표시가 꺼진 줄을 센다. 0 이어야 한다. 백분위 값 테이블도 같은 방법으로 본다.
 - **새 테이블 태그 가운데 풀에 없는 것**: 쓰기가 끝난 날짜(09시 등록 잡이 끝난 뒤의 `오늘 − 8`)의 순번 0 팀원 줄의 태그 가운데 풀에 줄이 없는 것을 센다. 0 이어야 한다. `오늘 − 7` 을 보면 그 날짜를 `d−7` 로 읽을 다음 날 잡이 아직 돌지 않아 거짓으로 실패한다.
 - **기본 파티션에 줄이 있으면**: 그 날짜로 `select create_collection_full_battle_partitions('<날짜>', 0);` 을 돌린다. 파티션을 만들면서 기본 파티션의 그 날짜 줄을 새 파티션으로 옮긴다.
+- **기본 파티션 0줄은 사흘 뒤에도 계속 본다.** 파티션 잡이 8일 넘게 멈췄다 되살아나면 그 사이 날짜의 줄이 기본 파티션에 남고, 지우는 함수는 기본 파티션을 지우지 않는다.
 
 ```sql
 -- 스냅샷 · 백분위 값에 든 표시 없는 플레이어(둘 다 0 이어야 한다)
@@ -226,28 +230,38 @@ order by 1;
 
 1. core-worker 의 배포 값에서 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 빼고 워커를 다시 띄운다.
 2. 두 파드가 모두 바뀐 것을 본다. `[전체 전투 수집] 요약` 이 더 나오지 않는다.
-3. **배치는 계획 B 판 그대로 둔다.** 마지막으로 받은 전투 날짜를 `D` 라 하면, `D` 의 늦은 태그 등록은 `D + 8` 의 09시 잡까지 간다. 새 테이블의 파티션은 `D + 15` 에 지워진다.
+3. **배치는 이 판 그대로 둔다.** 마지막으로 받은 전투 날짜를 `D` 라 하면, `D` 의 늦은 태그 등록은 `D + 8` 의 09시 잡까지 간다. 새 테이블의 파티션은 `D + 15` 에 지워진다.
 
+- 끈 상태가 계획 A 판이다. 내릴 이미지는 따로 없다.
 - 등록된 태그는 표시 없이 풀에 남는다. 통계 수집과 스냅샷 수집은 그 줄을 뽑지 않는다.
-- 워커는 끈 뒤 바로 계획 A 판으로 내려도 된다.
+- 다시 켜기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
 
-### 배치를 계획 A 판으로 내리기
+### 이전 판으로 되돌리기
 
-- **`D + 8` 의 등록이 끝난 뒤에 한다.** 그 전에 내리면 늦은 태그 등록이 사라진다. 계획 A 판의 파티션 잡은 새 테이블의 파티션을 지우지 않으므로 테이블도 저절로 비지 않는다.
-- 급해서 먼저 내렸다면 못 읽은 날짜를 적어 둔다. 계획 B 판으로 돌아왔을 때 그 날짜로 등록 잡을 돌리고, 다음 02:00 파티션 잡이 지난 파티션을 지웠는지 본다. 등록 잡은 돌아온 뒤 첫 02:00 파티션 잡보다 먼저 돌린다. 그 잡이 기한이 지난 파티션을 지운다.
-- 다시 올리기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
+**한 번도 켜지 않았다면** 여느 릴리스처럼 이전 판(core-worker 1.4.0 · core-batch 1.6.0 등)으로 되돌린다. 켜기 전에는 새 테이블이 비어 등록 잡이 표시 없는 줄을 넣지 않았다. 마이그레이션 둘(표시 열과 기본값 참, 새 테이블)은 남긴다. 이전 판의 파티션 잡은 새 테이블의 파티션을 만들지 않는다. 다시 올리기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
 
-### 계획 A 보다 앞으로는 되돌리지 않는다
-
-한 번이라도 켰다면 풀에 표시 없는 줄이 있다. 계획 A 앞의 판은 표시를 모른다. 옛 통계 수집은 그 줄을 뽑아 통계 수집이 준다. 옛 스냅샷 수집과 옛 보유 통계는 풀의 상태도 표시도 보지 않아 그 줄이 스냅샷과 백분위에 들어간다. 스냅샷과 값 테이블은 줄을 지우지 않는다.
+**한 번이라도 켰다면 이전 판으로 되돌리지 않는다.** 풀에 표시 없는 줄이 있다. 이전 판은 표시를 모른다. 옛 통계 수집은 그 줄을 뽑아 통계 수집이 준다. 옛 스냅샷 수집과 옛 보유 통계는 풀의 상태도 표시도 보지 않아 그 줄이 스냅샷과 백분위에 들어간다. 스냅샷과 값 테이블은 줄을 지우지 않는다.
 
 꼭 내려야 하면 이 차례다.
 
 1. 전체 수집을 끈다(위).
-2. **등록 잡을 멈춘다.** CronJob `stats-player-sync` 를 중단하거나 배치를 계획 A 판으로 내린다. 멈추지 않으면 새 테이블에 남은 전투에서 표시 없는 줄이 다시 들어온다.
-3. 표시 없는 줄이 스냅샷 · 백분위 값 테이블에 없음을 확인한다(5절의 첫 SQL). 있으면 여기서 멈춘다. 그 값과 그 뒤에 센 분포를 대조한다.
-4. 표시 없는 줄을 다른 테이블로 옮기고 풀에서 지운다.
-5. 내린다.
+2. **등록 잡의 예약을 멈춘다.** CronJob `stats-player-sync` 를 중단한다. 멈추지 않으면 새 테이블에 남은 전투에서 표시 없는 줄이 다시 들어온다. 이름과 네임스페이스는 `kubectl get cronjob -A | grep stats-player-sync` 로 찾는다.
+
+   ```bash
+   kubectl -n <네임스페이스> patch cronjob <이름> -p '{"spec":{"suspend":true}}'
+   ```
+
+3. **예약이 멈췄는지와 돌고 있는 등록 잡이 없는지 본다.** 정기 실행, 손으로 띄운 실행, 실패 뒤 다시 돌린 실행이 모두 끝나야 한다. 아래 첫 명령이 `true` 이고, 둘째 명령에 도는 것이 없어야 한다. 돌고 있으면 끝날 때까지 기다린다. 손으로 띄운 잡의 이름이 다르면 그 이름으로도 본다.
+
+   ```bash
+   kubectl -n <네임스페이스> get cronjob <이름> -o jsonpath='{.spec.suspend}'
+   kubectl -n <네임스페이스> get jobs,pods | grep stats-player-sync
+   ```
+
+4. 표시 없는 줄이 스냅샷 · 백분위 값 테이블에 없음을 확인한다(5절의 첫 SQL). 있으면 여기서 멈춘다. 그 값과 그 뒤에 센 분포를 대조한다.
+5. 표시 없는 줄을 다른 테이블로 옮기고 풀에서 지운다.
+6. **옛 판을 띄우기 직전에** 풀의 표시 없는 줄이 0건인지 다시 본다(`select count(*) from stats_player where not statistics_target;`). 0 이 아니면 3 으로 돌아간다.
+7. 이전 판으로 내린다. 등록 잡의 예약은 배치가 이전 판으로 바뀐 뒤 다시 켠다.
 
 - 표시 없는 줄의 상태를 "전투 기록 없음"으로 한꺼번에 바꿔 막지 않는다. 옛 스냅샷 수집은 상태를 보지 않아 막지 못하고, 진짜 404 와 가를 수 없게 된다.
 
@@ -255,6 +269,7 @@ order by 1;
 
 - `app.schedule.collection-full-battle.*`(core-worker): `enabled`(기본 `false`), `interval`(12s), `player-count`(1), `summary-interval`(5m). 어느 프로필도 켜지 않는다.
 - 호출은 공용 제한기(운영 파드당 초당 30회)를 통계 수집 · 스냅샷 수집 · 갱신과 나눠 쓴다. 지금 값이면 파드당 초당 약 0.08회다.
+- 호출량을 올릴 때는 제한기와 함께 파드당 DB 연결 풀(최대 5개, core-worker `application.yml` 의 `storage.datasource.core.maximum-pool-size`)도 통계 수집 · 스냅샷 수집 · 갱신과 나눠 쓴다는 것을 본다.
 - `PartitionManageJobConfig.FULL_BATTLE_RETENTION_DAYS = 14`: 끝난 전투 날짜 14일 치와 오늘을 둔다. 등록 잡이 7일 전을 다시 읽으므로 그보다 길어야 한다(가드: `PartitionRetentionLookbackTest`).
 - 파티션 함수 둘(`create_collection_full_battle_partitions`, `drop_old_collection_full_battle_partitions`): `partition-manage.sql` 의 끝과 마이그레이션에 있다. 통계 원본의 함수 둘과 본문이 같고 다루는 테이블만 다르다. 파티션 잡의 스텝 `collectionFullBattlePartitionCreateStep` · `collectionFullBattlePartitionDropStep` 이 부른다.
 - 헤더 ID 는 시퀀스 `collection_full_battle_seq`(증가 폭 100)에서 받는다.
