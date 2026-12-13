@@ -168,7 +168,7 @@ Expected: 모두 PASS. `ktlintFormat` 이 고친 파일이 있으면 함께 커�
 
 코드를 쓰는 태스크가 아니다. 단계마다 사용자 승인을 받는다.
 
-- [ ] **Step 1: 버전을 올린다.** `/release` 스킬의 bump 로 core-api 를 patch 만큼 올린다(`develop` 의 지금 값은 `1.8.0`. 릴리스 2026.12.9 의 main PR #188 이 아직 열려 있으면 그 PR 에 함께 실을지, 그 뒤 릴리스로 낼지를 사용자에게 묻는다. 마감(2026-12-28 02:00 KST)까지 여유가 있어 hotfix 로 내지 않는다).
+- [ ] **Step 1: 버전을 올린다.** `/release` 스킬의 bump 로 core-api 를 patch 만큼 올린다(계획을 쓸 때 `develop` 은 `1.8.0` 이었고 #188 이 열려 있었다. 실제로는 #188 과 릴리스 2026.12.10(1.8.1)이 먼저 나가 2026-12-14 에 `1.8.1 → 1.8.2-SNAPSHOT` 으로 올려 따로 PR #191 로 냈다. 마감(2026-12-28 02:00 KST)까지 여유가 있어 hotfix 로 내지 않는다).
 - [ ] **Step 2: PR 을 연다.** 설계 문서 · 두 계획 문서를 같은 브랜치의 `docs:` 커밋으로 함께 올린다. `develop` 대상 PR 을 열고 `pr-test.yml` 의 backend-test 통과를 본다.
 - [ ] **Step 3: main 릴리스와 core-api 배포.** `/release` 스킬의 prepare → main PR → `Deploy` 워크플로(core-api).
 - [ ] **Step 4: 넘어가는 조건을 확인한다(설계 10장 순서 0).**
