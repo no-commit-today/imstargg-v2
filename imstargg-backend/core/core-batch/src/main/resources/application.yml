@@ -59,6 +59,16 @@ app:
   brawlstars-news:
     request-interval-min-millis: ${BRAWLSTARS_NEWS_REQUEST_INTERVAL_MIN_MILLIS:100}
     request-interval-max-millis: ${BRAWLSTARS_NEWS_REQUEST_INTERVAL_MAX_MILLIS:1000}
+  # 플레이어 백분위 잡(playerPercentileJob). 값은 설계가 고정한 기본값 그대로다. 운영에서 바꿀 자리를 보이려고 적는다
+  statistics:
+    player-percentile:
+      sync-margin: 10m             # 옮기기가 지점에서 거슬러 다시 읽는 여유
+      sync-page-size: 1000         # 옮기기가 한 트랜잭션에서 읽는 스냅샷 줄 수
+      trophy-window-days: 7        # 1~7
+      ranked-window-divisor: 4     # 경쟁전 창 = 시즌 나이(시간) ÷ 이 수, 올림
+      ranked-window-cap-hours: 24  # 1~168
+      recount-page-size: 5000      # 다시 세기가 한 번에 읽는 값 줄 수
+      keep-generations: 48         # 남길 분포 세대 수
 
 server:
   shutdown: graceful
