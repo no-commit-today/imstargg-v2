@@ -84,7 +84,7 @@ CollectionResultBattleEntity               CollectionRankBattleEntity
    - 듀얼은 `BattleBuilder` 가 같은 태그로 브롤러 3개씩 2×3 으로 펼치므로 7번은 통과한다. 6번에서 걸려 버려진다.
    - 플레이어 한 명이 브롤러 여러 개를 낸 전투(듀얼 펼침)는 유형과 관계없이 거른다. 관리자가 듀얼에 3대3 유형을 매겨도 6·7번을 통과하는데, 펼침은 전적 표시용이고 통계에서는 한 명의 브롤러들이 팀원·상대로 오해되기 때문이다. `BattleBuilder` 가 `Battle.brawlersExpanded` 로 표시한다.
    - 모드 → 수집 유형은 `stats_event_mode` 테이블, 유형별 팀 구성은 `CollectionEventModeType`(core-enum)이 단일 출처다.
-   - core-batch `statsPlayerSyncJob`(통계 전투에서 수집 대상 플레이어 발굴)은 모드를 거르지 않고 통계 전투 테이블을 그대로 읽는다. 그래서 허용 목록 적용 뒤 수집된 전투로는 허용 목록 모드에서 본 플레이어만 발굴한다(미지원 모드에서만 보인 플레이어는 이 경로로 들어오지 않는다). 적용 전에 쌓인 행은 파티션 보존 기간 동안 그대로 발굴에 쓰인다.
+   - core-batch `statsPlayerSyncJob`(통계 전투에서 수집 대상 플레이어 발굴, 섹션 11.5)은 인자 날짜와 그 7일 전 날짜를 읽는다. 모드를 거르지 않고 통계 전투 테이블을 그대로 읽는다. 그래서 허용 목록 적용 뒤 수집된 전투로는 허용 목록 모드에서 본 플레이어만 발굴한다(미지원 모드에서만 보인 플레이어는 이 경로로 들어오지 않는다). 적용 전에 쌓인 행은 파티션 보존 기간 동안 그대로 발굴에 쓰인다.
 2. **중복 체크**: Stats 테이블에서 이미 처리된 `battleKey` 인지 확인한다.
 3. **Stats Battle 저장**: 중복이 아닌 경우 Stats 테이블에 저장한다 (`battleDate`는 `battleAt`에서 자동 계산).
 4. **통계 반영**: 패치 기준 통계 잡이 원본을 읽어 통계에 더한다(섹션 5).
@@ -374,6 +374,8 @@ SELECT drop_old_partitions('2025-01-24', 45);
 ### 설정
 
 - `CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS = 7`: 수집 대상 배틀의 최대 경과 일수
+- `app.schedule.collection-battle.*`(core-worker): 통계 수집의 `interval`(600ms), `player-count`(5), `concurrency`(3), 요약 주기 `summary-interval`(5m)(섹션 11.2 · 11.3)
+- `CollectionPlayerSyncJobConfig.LOOKBACK_DAYS = 7`: 등록 잡이 인자 날짜에서 거슬러 다시 읽는 일수(섹션 11.5)
 - `stats_event_mode` 테이블: 통계를 수집하는 모드의 허용 목록과 모드별 수집 유형. `CollectionEventModeType`: 유형별 팀 구성
 - `StatsBotBattlePolicy`: 봇 전투 판정 규칙(섹션 5.5). 상수 일곱 개 `BOT_TROPHY_LIMIT = 2000`, `TEAM_AVERAGE_WINDOW_LOWER = -75`, `TEAM_AVERAGE_WINDOW_UPPER = 25`, `CLUSTER_WIDTH = 75`, `SOLO_SHOWDOWN_CLUSTER_THRESHOLD = 5`, `DUO_SHOWDOWN_CLUSTER_THRESHOLD = 2`, `TRIO_SHOWDOWN_CLUSTER_THRESHOLD = 2`
 - `StatsBotBattleMonitor`(3대3), `StatsBotLobbyMonitor`(쇼다운): 봇 감시 누적기. 경고 문턱과 최소 표본은 클래스 상수
@@ -387,6 +389,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 - `brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsJob`: 패치 기준 통계, 3시간마다, 파라미터 없음(섹션 5.3)
   - 3인 조합 잡만 최대 힙이 컨테이너 한도의 60% 다(`imstargg-deploy/apps/prod/core-batch/values.yaml`). 나머지 잡은 기본값(25%)이다. 범위 맞추기가 하루치를 한 번에 쥐기 때문이다([설계](../../docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md))
 - `partitionManageJob` (02:00): 파티션 생성·삭제
+- `statsPlayerSyncJob` (09:00, `date` = 어제): 통계 원본의 팀원 태그를 수집 대상 플레이어 풀에 표시해서 등록(섹션 11.5)
 
 ## 9. BattleKey 정의
 
@@ -492,3 +495,135 @@ select count(*) from (
 ) duplicated;
 
 ```
+
+## 11. 수집 대상 플레이어와 통계 대상 표시
+
+통계 수집(core-worker)은 수집 대상 플레이어 풀(`stats_player`)에서 플레이어를 뽑아 전투 기록을 받는다. 풀은 등록 잡(`statsPlayerSyncJob`)이 통계 원본의 팀원 태그로 채운다. 설계는 [필터 없는 수집 전투 설계](../../docs/superpowers/specs/2026-12-13-collection-battle-full-design.md)의 3.3, 4.2 ~ 4.5, 5.2, 6.3 이다.
+
+### 11.1 표시
+
+- 풀의 열 `statistics_target`(불리언, 빈 값 없음, 기본값 참)이다. 마이그레이션 `V261213__add_stats_player_statistics_target.sql` 을 적용할 때 있던 줄은 모두 참으로 시작한다.
+- 뜻: "표시를 더할 때 풀에 있었거나, 그 뒤 통계 원본에 든 전투에서 한 번이라도 본 플레이어"다. 지금의 실력이나 활동을 뜻하지 않는다. 표시를 더하기 전의 줄에는 지워진 잡(랭킹 기반 동기화)이 넣은 태그도 있다.
+- **켜기만 한다.** 끄는 규칙은 없다. 브롤러마다 트로피가 따로고 경쟁전 등급은 시즌마다 초기화돼, 한두 번의 전투 기록으로 끄면 활동 중인 상위 플레이어가 빠진다. 오래 쉰 계정도 표시된 채 남는다.
+- 상태(`status`: `ACTIVE` / 전투 기록 없음)와 따로다. 워커의 404 처리는 상태만, 등록 잡의 표시 켜기는 표시만 쓴다(바뀐 열과 수정 시각만 UPDATE 한다). 어느 쪽이 먼저 끝나도 그 줄은 "표시됨 + 전투 기록 없음"이다.
+- 이 판에는 표시 없이 넣는 경로가 없다. 지금은 풀의 모든 줄이 표시돼 있다.
+
+| 쓰는 곳 | 고르는 줄 |
+|---|---|
+| 통계 수집(core-worker) | 표시되고 `ACTIVE` 인 줄 |
+| 스냅샷 수집(core-worker) | 표시된 줄. 상태는 가리지 않는다([collection-player-snapshot.md](collection-player-snapshot.md)) |
+| 백분위(core-batch `playerPercentileJob`) | 스냅샷을 따르므로 표시된 플레이어([player-percentile.md](player-percentile.md)) |
+| 아이템 보유 통계(core-batch `brawlerItemOwnershipStatsJob`) | 등록된 플레이어(`player`, `ACTIVE`)에서 시작해 풀에 있고 표시된 태그만 남긴다. 모집단은 "표시된 풀 ∩ 등록된 플레이어" 그대로다. 풀(천만 줄 단위)을 다 돌지 않는다 |
+
+### 11.2 통계 수집의 뽑기
+
+틱(`interval` 600ms)마다 `player-count`(5)명을 채우려 한다. 필터, 저장, 호출량(`interval`, `player-count`, `concurrency` 3)은 표시 앞과 같다.
+
+- 풀의 가장 큰 ID 까지에서 ID 를 무작위로 골라 **정확히 일치하는 줄**만 읽고, 그 가운데 조건(표시, `ACTIVE`)에 맞는 줄을 쓴다. 표시된 줄이 드문드문 있어도 줄마다 뽑힐 확률이 같다. 앞 판의 "무작위 ID 이상인 첫 줄"은 빈 구간 뒤의 줄이 더 자주 뽑혔다.
+- 고르는 ID 의 수 = `ceil(모자란 수 ÷ 비율 × 2.0)` 이다. 상한은 필요한 수의 40배(200), 하한은 모자란 수다. 비율은 고른 ID 가운데 조건에 맞은 몫의 추정이다(처음 0.85, 하한 0.05, 지수 평활 0.05). 파드가 뜨면 0.85 에서 다시 시작한다.
+- 모자라면 다시 읽는다. **한 틱의 읽기는 3번까지다**(처음 1 + 다시 2). 다시 읽을 때는 추정값과 이 틱에서 본 비율 가운데 작은 쪽을 쓴다. 그래도 모자라면 모자란 채 진행한다. 풀이 비었거나 맞는 줄이 없어도 틱은 끝난다. 통계 수집은 하나뿐인 스케줄 스레드에서 돌아, 끝없이 다시 읽으면 워커의 모든 스케줄이 멈추기 때문이다.
+- DB 왕복: 읽기 한 번이 2번(가장 큰 ID, ID 목록)이라 틱마다 2 ~ 6번이다. 앞 판은 틱마다 6번이었다. 워커와 DB 사이는 인터넷이다.
+
+### 11.3 통계 수집의 요약 로그
+
+`app.schedule.collection-battle.summary-interval`(5m)마다 파드마다 한 줄을 남기고 센 값을 0 으로 되돌린다. 센 것이 없으면 남기지 않는다. 요약도 같은 스케줄 스레드에서 돌아 한 줄의 창이 정확히 5분은 아니다. 여러 줄을 볼 때는 키마다 합해서 본다.
+
+```
+[배틀 통계 축적] 요약 ticks=<n> firstReadShortageTicks=<n> shortageTicks=<n> maintenanceTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> insertedBattles=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|->
+```
+
+| 키 | 뜻 | 평소(파드 하나, 5분) |
+|---|---|---|
+| `ticks` | 뽑기를 한 틱. 점검으로 쉰 틱은 들지 않는다. 뽑았는데 0명인 틱은 든다. 뽑기(DB)가 던진 틱은 들지 않고 오류 로그로만 남는다(스프링 스케줄러의 error 로그라 `[배틀 통계 축적]` 머리가 없다) | 500(300초 ÷ 600ms) |
+| `firstReadShortageTicks` | 첫 읽기로 차지 않아 다시 읽은 틱. 관문이 아니다. 뽑기가 멀쩡해도 비율이 내려가면 는다(계산: 비율 0.5 에 0.59%, 0.2 에 1.85%) | 0 에 가깝다 |
+| `shortageTicks` | 다시 읽고도 모자란 채 끝난 틱 | 0 |
+| `maintenanceTicks` | 공식 API 점검 중이라 건너뛴 틱 | 0 |
+| `requests` | 보낸 시도의 수. 플레이어마다 한 번이고 성공이 아니면 아래 넷(`notFound` · `tooManyRequests` · `underMaintenance` · `failed`) 가운데 하나에 든다. 제한기가 허가를 주지 않아 실제로 나가지 않은 호출도 `failed` 와 함께 든다(운영 제한기는 오래 기다린 뒤에야 거절해 드물다) | 2,500 |
+| `notFound` | battlelog 404. 그 줄의 상태를 전투 기록 없음으로 바꾼다 | 적다 |
+| `tooManyRequests` | 429 | 0 |
+| `underMaintenance` | 점검(503) | 0 |
+| `failed` | 그 밖의 응답 오류, 통신 실패, 처리(저장) 중의 예외 | 0 에 가깝다 |
+| `insertedBattles` | 수집 루프가 새로 넣은 통계 원본 전투. 갱신 경로가 넣은 전투는 들지 않는다 | |
+| `candidateIds` | 고른 ID 의 수. 한 읽기 안의 중복은 뺀다. 다시 읽은 것도 더한다 | |
+| `candidatePlayers` | 그 가운데 풀에 줄이 있던 수 | |
+| `targetPlayers` | 그 가운데 조건(표시, `ACTIVE`)에 맞은 수. 필요한 수로 자르기 전이다 | |
+| `targetRate` | `targetPlayers ÷ candidateIds`, 소수 둘째 자리. `candidateIds` 가 0 이면 `-` | 0.85 안팎(2026-12-13 의 풀로 낸 계산값) |
+
+키 이름은 바꾸지 않는다. 아래 관문이 이 키로 계산한다.
+
+- 호출 수 = `requests`.
+- 예정 호출 수 = (요약 주기 ÷ `interval` − `maintenanceTicks`) × `player-count`. 점검이 없으면 5분에 2,500 이다. 공식 API 점검 동안의 틱은 분모에서 뺀다(7일에 점검이 105분만 있어도 빼지 않으면 99% 아래로 내려간다). 여러 줄은 줄마다 내서 합한다. 요약이 없는 구간(파드가 없던 때)은 넣지 않는다.
+- 모자란 틱의 몫 = `shortageTicks ÷ ticks`.
+- 적중률 = `targetRate`. 여러 줄은 `Σ targetPlayers ÷ Σ candidateIds` 로 낸다(`targetRate` 는 반올림한 값이다).
+- `firstReadShortageTicks ÷ ticks` 가 1% 를 넘고 읽기 시간이 함께 늘면, ID 대신 순번 열로 뽑는 것을 검토한다(설계 2.4). 1% 를 넘은 것만으로 바꾸지 않는다.
+
+### 11.4 운영 반영 뒤 7일의 기준
+
+설계 5.2 의 기준이다. 이 7일의 요약 로그가 필터 없는 수집(계획 B)의 기준선이 된다.
+
+| # | 기준 | 보는 곳 |
+|---|---|---|
+| 1 | 통계 수집의 호출 수가 예정 호출 수의 99% 이상이고, 모자란 틱의 몫이 0.1% 아래다 | 11.3 의 식 |
+| 2 | 적중률이 통계 수집 85% 안팎, 스냅샷 수집 87% 안팎이다. 2026-12-13 의 풀은 1,227.8만 줄, 그 가운데 `ACTIVE` 가 1,195.7만, 가장 큰 ID 가 1,411.9만이다. 모든 줄이 표시돼 있어 표시로는 빠지지 않는다 | `targetRate`, 스냅샷 요약의 `candidates ÷ candidateIds` |
+| 3 | 통계 원본의 하루 헤더 수가 기준선의 같은 요일 값에서 ±10% 안이다. 보조로만 본다. 다 찬 날의 하루치가 평소에도 평균에서 −10% ~ +8% 를 오간다(2026-12-02 ~ 12-09 에 4.0 ~ 4.8GB) | DB |
+| 4 | 아이템 보유 통계의 결과가 같은 시점의 "등록된 플레이어 ∩ 풀" 로 낸 값과 같다 | DB |
+| 5 | 쓰기가 끝난 날짜의 통계 원본 팀원 태그 가운데 풀에 없거나 표시가 꺼진 것이 0건이다 | 사람이 SQL 로 본다(아래) |
+| 6 | 등록 잡이 40분 안에 끝난다(2026-12-13 설계 때 27.4분). 넘으면 요약의 `tagReadMs` · `existingReadMs` · `writeMs` 가운데 실제로 긴 것부터 고친다(넣기면 묶어 넣기를 계획 B 앞에 한다) | 11.5 의 요약, 잡 시간 |
+| 7 | 표시된 줄의 하루 순증을 적어 둔다. `d−7` 을 다시 읽어 앞 판(하루 약 18만, 2026-12-11)보다 는다. 스냅샷과 백분위의 대상이 그만큼 빨리 자란다 | DB |
+
+5번은 쓰기가 끝난 날짜(`d−7`)의 통계 원본 팀원 태그 가운데 풀에 없거나 표시가 꺼진 것이 0건인지 보는 것이다. 달력으로는 **09시 등록 잡이 끝난 뒤의 `오늘 − 8`** 이다(잡의 `d` 가 어제다). `오늘 − 7` 을 보면 그 날짜를 `d−7` 로 읽을 다음 날 잡이 아직 돌지 않아, 늦게 저장된 전투의 태그가 풀에 없어 거짓으로 실패한다.
+
+### 11.5 등록 잡 (`statsPlayerSyncJob`)
+
+- CronJob `stats-player-sync` 가 매일 09:00 KST(`0 0 * * *` UTC)에 `date` = 어제(KST)로 돌린다. CronJob 은 겹쳐 돌지 않는다(`concurrencyPolicy: Forbid`).
+- **`date=Y` 가 `Y` 와 `Y − 7` 을 읽는다.** 워커는 7일 안 전투를 받으므로 `Y − 7` 의 쓰기는 이 실행 때 끝나 있다. 2026-12-05 전투는 결과형의 37.2%, 순위형의 53.4% 가 그날의 잡이 돈 뒤에 저장됐다.
+- 날짜와 테이블마다 스텝이 따로이고 이 차례로 돈다. 앞 스텝이 실패하면 뒤 스텝은 돌지 않는다.
+
+  | 차례 | 스텝 | 읽는 것 |
+  |---|---|---|
+  | 1 | `collectionPlayerSyncFromRankBattleStep` | 순위형 `Y` |
+  | 2 | `collectionPlayerSyncFromResultBattleStep` | 결과형 `Y` |
+  | 3 | `collectionPlayerSyncFromRankBattleLookbackStep` | 순위형 `Y − 7` |
+  | 4 | `collectionPlayerSyncFromResultBattleLookbackStep` | 결과형 `Y − 7` |
+
+- 스텝마다 전투를 1,000개씩 읽어 팀원 태그를 모은다. 풀에 없는 태그는 표시해서 넣고, 있는데 표시가 꺼진 태그는 표시를 켠다. 상태는 건드리지 않는다. 한 건씩 넣는다(풀의 ID 가 IDENTITY 다).
+
+스텝마다 끝에 요약 한 줄을 남긴다.
+
+```
+[statsPlayerSyncJob] 요약 step=<스텝 이름> date=<읽은 전투 날짜> tags=<n> inserted=<n> marked=<n> tagReadMs=<n> existingReadMs=<n> writeMs=<n>
+```
+
+| 키 | 뜻 |
+|---|---|
+| `step` / `date` | 스텝 이름(위 표) / 그 스텝이 읽은 전투 날짜(`Y` 또는 `Y − 7`) |
+| `tags` | 청크마다 중복을 뺀 태그 수의 합. 청크 사이에 같은 태그가 다시 나오면 겹쳐 센다 |
+| `inserted` | 풀에 새로 넣은 줄(표시됨) |
+| `marked` | 표시를 켠 줄. 지금은 모든 줄이 표시돼 있어 0 이다 |
+| `tagReadMs` | 전투에서 팀원 태그를 읽는 데 든 시간(팀원 줄 읽기를 포함한다) |
+| `existingReadMs` | 풀에서 이미 있는 태그를 찾는 데 든 시간 |
+| `writeMs` | 넣기와 표시 켜기를 DB 에 보내는 데 든 시간 |
+
+전투 헤더를 읽는 시간과 커밋은 셋에 들지 않는다. 스텝 시간에서 셋을 뺀 나머지다.
+
+**다시 돌리기**
+
+- 실패 알림을 받으면 **같은 `date` 로 잡 전체를 다시 돌린다.** 여러 번 돌려도 결과가 같다(있는 태그는 넣지 않고, 켜진 표시는 그대로다).
+- 한 날짜만 읽는 인자와, 중복 등록 뒤 다시 읽기는 두지 않는다(설계 9장의 3).
+- 실패한 날짜는 저절로 다시 읽히지 않는다. `Y − 7` 스텝이 실패한 채 지나가면 그 날짜의 늦은 태그를 놓친다. 통계 원본은 45일 남으므로 그 안에 다시 돌린다.
+
+```bash
+java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
+```
+
+- 손으로 돌릴 때는 정기 실행(09:00 KST)과 겹치지 않게 한다. 겹쳐서 같은 태그를 함께 넣으면 한쪽 스텝이 유니크 충돌로 실패한다. 그때는 다시 돌리면 결과가 같다.
+- 배치 파드는 한 번에 셋까지만 뜬다. 이 잡이 길어지면 패치 통계 잡(3시간마다 다섯이 10분 간격)과 매시의 백분위 잡과 자리를 다툰다.
+
+### 11.6 배포와 되돌리기
+
+1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다.
+2. core-worker 와 core-batch 를 릴리스한다.
+3. 7일 동안 11.4 의 기준을 본다.
+
+- **되돌리기**: 표시만 나간 때(필터 없는 수집을 켜기 전)는 여느 릴리스처럼 이미지를 되돌린다. **표시 열과 기본값(참)은 남긴다.** 옛 등록 잡이 표시 없이 넣는 줄이 기본값으로 표시된 줄이 된다. 그때 풀의 줄은 모두 통계 원본에서 온 태그다.
+- 필터 없는 수집(계획 B)이 나간 뒤의 되돌리기는 설계 6.3 을 따른다.
