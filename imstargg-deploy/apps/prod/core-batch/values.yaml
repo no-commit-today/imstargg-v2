@@ -5,7 +5,7 @@ imagePullSecrets:
 cronjob:
   image:
     repository: 347351797221.dkr.ecr.ap-northeast-2.amazonaws.com/imstargg/core-batch
-    tag: "1.5.1-841b8d4"
+    tag: "1.6.0-5a2e287"
     pullPolicy: Always
   command:
     - /bin/sh
@@ -112,6 +112,12 @@ jobs:
     schedule: "0 0 * * *" # 09:00 KST
     args:
       - "java -jar /app/application.jar --job.name=statsPlayerSyncJob date=$(date -u -d '15 hours ago' +%Y-%m-%d)"
+  - name: player-percentile
+    # 매시 50분. 6시(UTC)는 k8s 노드 자동 업데이트(06:20~06:55), 19시(UTC)는 DB 호스트 자동 업데이트(19:50)라 건너뛴다.
+    # 건너뛴 몫은 다음 실행이 따라잡는다(imstargg-backend/docs/player-percentile.md 6절).
+    schedule: "50 0-5,7-18,20-23 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=playerPercentileJob"
   - name: feedback-daily-digest
     schedule: "0 0 * * *" # 09:00 KST
     args:
