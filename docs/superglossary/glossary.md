@@ -106,6 +106,7 @@
 | 모드 | mode |  |  | 게임 모드(젬 그랩 등) |
 | 모드 수치 | mode stat |  |  | 전투 응답이 모드에 따라 주는 값 하나(modeStat: 유형 type 과 값 value). 공식 API 필드 이름을 그대로 쓰는 합성어 예외이며, 통계의 금지 표기 stat 과 다른 뜻이다 |
 | 모디파이어 | modifier |  |  | 이벤트 특수 규칙 |
+| 모자람 | shortage |  |  | 한 틱이 필요한 수의 플레이어를 채우지 못함(shortage ticks). 없음(missing)과 다르다 |
 | 목록 | list |  |  | 여러 건을 한 번에 주는 응답·화면 |
 | 몰림 | cluster |  |  | 봇 팀의 트로피 몰림(봇 판정) |
 | 무승부 | draw |  |  | 승/패/무의 무 |
@@ -183,7 +184,7 @@
 | 수집 | collect |  |  | 외부 API 데이터를 모음. collector·collection은 활용형. 수집 하위 도메인과 그 개념(수집 전투 등)의 이름 머리는 collection |
 | 수축 | shrinkage |  |  | 표본이 적은 값을 기준 쪽으로 당김(수축 승률) |
 | 수치 | figure |  | stat | 브롤러 정보에 보이는 수와 단계 낱말(체력, 피해량 등). 통계(statistics)·전투 수치(stats)와 다르다 |
-| 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서. DB 인덱스와 다른 뜻 |
+| 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서·플레이어 안 브롤러 순서(brawler_idx). DB 인덱스와 다른 뜻 |
 | 순서 | order |  | direction | 정렬 방향(ASC·DESC)과 서열 |
 | 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. 경쟁전 등급은 랭크(rank)이고 ranked 는 경쟁전·트로피전 항목을 따른다 |
 | 스냅샷 | snapshot |  |  | 특정 시점 상태 사본 |
@@ -256,6 +257,7 @@
 | 저장 | store |  |  | 저장소에 파일을 둠 |
 | 적용 | apply |  |  | 값을 만들 때 쓴 기준(applied_start_date). applied는 활용형 |
 | 전설 | legendary |  |  | 희귀도·경쟁전 랭크 값 LEGENDARY |
+| 전체 | full |  |  | 수집 필터를 걸지 않고 받은 전투의 수집(전체 수집 전투 collection full battle). 응답의 값을 빼지 않는다는 뜻이고, 모든 전투를 다 받는 전수가 아니라 표본이다. 통계에 쓰는 수집 전투(결과형 result · 순위형 rank)와 구분한다. 합계(total) · 기간 제한 없는 기록(all time)과 다르다 |
 | 전투 | battle |  |  | 플레이어별 전투 기록. 주석의 '배틀'도 같은 단어 |
 | 전투 기록 | battle log |  |  | 플레이어의 최근 전투 목록(API 경로는 battlelog) |
 | 전투 수치 | stats |  |  | 전투 응답이 팀원마다 주는 값 묶음(kills·deaths·damageDealt·healing·damageTaken·modeStat). 공식 API 필드 이름을 그대로 쓴다. 통계(statistics)의 축약과 표기가 같지만 다른 뜻이다 |
