@@ -258,6 +258,7 @@
 | 있는 | existing |  |  | 이미 저장돼 있는 것(existingTags, existingReadMs) |
 | 자리 | part |  |  | 문서 안에서 값이 놓이는 곳의 표기(`description.VALUE1`, `buffy.cooldown`) |
 | 재사용 대기 | cooldown |  |  | 가젯을 다시 쓸 수 있을 때까지의 시간(초) |
+| 재시도 | retry |  |  | 실패한 일을 잠깐 쉬고 다시 함(전체 수집 전투의 저장이 유니크 충돌·일시 오류일 때, retryCount 는 다시 한 수) |
 | 재장전 | recharge |  | reload | 탄환이 다시 차는 시간. 게임 데이터의 열 이름(`RechargeTime`)을 따른다. 다시 읽기(reload)와 구분한다 |
 | 재집계 | rebuild |  |  | 한 패치의 통계를 원본에서 처음부터 다시 집계해 통째로 바꿈 |
 | 저격수 | marksman |  |  | 브롤러 역할 값 MARKSMAN |
