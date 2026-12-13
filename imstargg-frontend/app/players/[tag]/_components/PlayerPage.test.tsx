@@ -240,12 +240,14 @@ describe("PlayerPage — 머리", () => {
     useApi({ found: true, initial: renewal({}) });
     await renderPage();
     expect(screen.getByText("상위 64.20%")).toBeInTheDocument();
-    expect(screen.getAllByText(/상위 0\.35%/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/엘로/)).toBeNull();
     const trophy = screen.getByText("상위 64.20%");
     const best = screen.getByText(/^최고 [\d,]+$/);
     expect(trophy.closest(".isg-kpi")).toBe(best.closest(".isg-kpi"));
     expect(trophy.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 경쟁전 칸: 첫 작은 줄이 (1024 미만의 점수 +) '상위 0.35%' 이고 '최고' 줄이 그 뒤다.
+    const subs = (label: string) => [...screen.getByText(label).closest(".isg-kpi")!.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
+    expect(subs("경쟁전 시즌 13")).toEqual(["9,250상위 0.35%", "최고 마스터 III 9,512 · 프로 11,979"]);
   });
 
   it("백분위가 없으면 '상위' 줄이 없고 자리표시도 없다", async () => {

@@ -96,6 +96,9 @@ test.describe("/players/[tag] 첫 HTML", () => {
     expect(html).toMatch(/<h1 id="player-name"[^>]*>방랑하는고래<\/h1>/);
     expect(html).toContain('class="isg-roles"');
     expect(html.match(/class="isg-table__link"/g)?.length).toBe(14);
+    // 공통 로더의 백분위가 표까지 내려온다: 픽스처의 브록(16000003) 트로피 상위 "10.00" 이 데스크탑 칸에 글자 그대로.
+    const brock = html.slice(html.indexOf('data-row-key="16000003"'));
+    expect(brock.slice(0, brock.indexOf("</tr>"))).toContain('<td class="isg-num isg-col-desktop">10.00%</td>');
     expect(html).toMatch(/property="og:image" content="[^"]*\/players\/%232LYV0CGPJ\/opengraph-image"/);
     expect(html).toMatch(/name="twitter:image" content="[^"]*\/players\/%232LYV0CGPJ\/twitter-image"/);
   });
