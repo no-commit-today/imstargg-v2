@@ -32,7 +32,7 @@ export function RankingFrame({ current, children }: { current: RankingTab; child
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
         <div className="flex w-full flex-col gap-16 lg:max-w-800 lg:gap-24">
           <h1 className="isg-sr title-1 lg:not-sr-only">
-            <GameImage className="mr-2 inline-block size-8 object-contain align-[-6px]" src="/assets/icon_leaderboards.png" alt="" />
+            <GameImage className="mr-8 inline-block size-32 object-contain align-[-6px]" src="/assets/icon_leaderboards.png" alt="" />
             랭킹
           </h1>
           <Tabs label="랭킹 종류">
