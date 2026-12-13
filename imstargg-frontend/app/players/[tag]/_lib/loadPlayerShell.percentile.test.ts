@@ -83,4 +83,15 @@ describe("loadPlayerShell 의 백분위(서버 환경)", () => {
     const shell = await loadPlayerShell(TAG);
     expect(shell.type === "found" && shell.percentile).toBeNull();
   });
+
+  it("백분위가 JSON 이 아닌 200 이어도 쪽은 그대로이고 백분위만 없다", async () => {
+    server.use(
+      http.get(`*/v1/statistics/players/${ENC}/percentile`, () =>
+        new HttpResponse("<html>gateway</html>", { status: 200, headers: { "Content-Type": "text/html" } }),
+      ),
+    );
+    const shell = await loadPlayerShell(TAG);
+    expect(shell.type).toBe("found");
+    expect(shell.type === "found" && shell.percentile).toBeNull();
+  });
 });
