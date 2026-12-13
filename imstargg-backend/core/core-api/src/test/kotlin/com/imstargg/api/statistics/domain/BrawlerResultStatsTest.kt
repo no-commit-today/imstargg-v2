@@ -150,8 +150,18 @@ class BrawlerResultStatsTest {
         @Test
         fun `밴 줄은 정렬과 티어 점수와 픽률을 바꾸지 않는다`() {
             val without = BrawlerResultStats.create(rows = rowsOfABC, banCounts = emptyList())
-            val with = BrawlerResultStats.create(rows = rowsOfABC, banCounts = listOf(BrawlerBanCount(C, 6L, 6L)))
+            // 밴 전투 1판: 두 슬롯이 C, 네 슬롯이 Z 를 밴했다
+            val with =
+                BrawlerResultStats.create(
+                    rows = rowsOfABC,
+                    banCounts =
+                        listOf(
+                            BrawlerBanCount(C, battleCount = 1L, totalCount = 2L),
+                            BrawlerBanCount(Z, battleCount = 1L, totalCount = 4L),
+                        ),
+                )
 
+            assertThat(with.items.single { it.brawlerId == C }.banRate).isEqualTo(1.0)
             assertThat(with.items.map { it.copy(banRate = null) }).isEqualTo(without.items)
             assertThat(with.totalBattleCount).isEqualTo(without.totalBattleCount)
         }

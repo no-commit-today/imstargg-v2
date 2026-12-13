@@ -3,9 +3,12 @@ package com.imstargg.batch.statistics.job.patch
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
+import com.imstargg.batch.statistics.domain.rankedThreeVsThree
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.batch.statistics.implement.patch.PatchStatsTestSupport
 import com.imstargg.core.enums.BattleResult
+import com.imstargg.core.enums.RankedRank
+import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
@@ -42,12 +45,13 @@ class PatchStatsJobConfigTest(
     private val context: ApplicationContext,
     private val jobOperator: JobOperator,
     @param:Qualifier(PatchStatsJobConfig.BRAWLER_BATTLE_RESULT_JOB_NAME) private val brawlerBattleResultJob: Job,
+    @param:Qualifier(PatchStatsJobConfig.BRAWLER_BATTLE_BAN_JOB_NAME) private val brawlerBattleBanJob: Job,
     jdbcTemplate: JdbcTemplate,
     resultBattleJpaRepository: CollectionResultBattleJpaRepository,
     rankBattleJpaRepository: CollectionRankBattleJpaRepository,
     private val patchJpaRepository: BrawlStarsPatchJpaRepository,
     private val checkpointJpaRepository: StatsCheckpointJpaRepository,
-    aggregations: PatchStatsAggregations,
+    private val aggregations: PatchStatsAggregations,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
     @MockkBean(relaxed = true)
@@ -141,6 +145,36 @@ class PatchStatsJobConfigTest(
         assertThat(checkpointOf(patch1111).lastReadBattleId).isEqualTo(added.id)
     }
 
+    /** 잡 이름만으로는 스텝이 밴 집계를 돌리는지 알 수 없어, 밴 잡을 한 번 돌려 밴 테이블에 쓰는지 본다. */
+    @Test
+    fun `밴 잡은 경쟁전의 밴을 밴 테이블에 쓴다`() {
+        // given
+        (4..19).forEach { day ->
+            saveResult(date(day))
+            saveRankedBan(date(day))
+        }
+        val patch1103 = savePatch(date(3))
+
+        // when
+        val execution = jobOperator.start(brawlerBattleBanJob, jobParameters())
+
+        // then
+        assertThat(execution.status).`as` { execution.allFailureExceptions.toString() }.isEqualTo(BatchStatus.COMPLETED)
+        val ban = aggregations.brawlerBattleBan
+        val checkpoint =
+            checkpointJpaRepository
+                .findAllByStatsType(
+                    StatsType.BRAWLER_BATTLE_BAN,
+                ).single { it.brawlStarsPatchId == patch1103 }
+        val battles = savedResults.filter { it.id <= checkpoint.lastReadBattleId }
+        val actual = support.statsOf(ban.table.name, ban.table.keyColumns, ban.table.countColumns, patch1103)
+        assertThat(actual).isNotEmpty
+        assertThat(actual).isEqualTo(support.expectedOf(ban.createAggregator(), battles))
+        assertThat(
+            support.statsOf(aggregation.table.name, aggregation.table.keyColumns, aggregation.table.countColumns, patch1103),
+        ).isEmpty()
+    }
+
     /** 잡 저장소가 메모리 기반이라 같은 인자로 두 번 시작하면 거부된다. 실행마다 `run.id` 를 더한다. */
     private fun jobParameters(): JobParameters =
         JobParametersBuilder()
@@ -180,6 +214,18 @@ class PatchStatsJobConfigTest(
                 collectorTeam = List(3) { trophies },
                 enemies = List(3) { 2100 },
                 result = result,
+                battleKey = "k${++battleKeySeq}",
+                battleAt = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant(),
+            )
+        return support.saveResultBattle(battle, createdAt).also { savedResults.add(it) }
+    }
+
+    /** 여섯 명 모두 신화이고 여섯 팀원이 모두 밴한 경쟁전. */
+    private fun saveRankedBan(date: LocalDate): StatsResultBattle {
+        val battle =
+            rankedThreeVsThree(
+                ranks = List(6) { RankedRank.MYTHIC_1.value },
+                bans = listOf(100L, 101L, 102L, 103L, 104L, 105L),
                 battleKey = "k${++battleKeySeq}",
                 battleAt = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant(),
             )

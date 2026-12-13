@@ -23,7 +23,7 @@ import java.time.LocalDate
  * 모든 쓰기 트랜잭션이 통계 줄과 체크포인트 줄을 함께 바꾸므로 잡이 어디서 죽어도 이 규칙이 성립한다.
  *
  * ## 값의 뜻
- * - `lastReadBattleId`: 1인 순위는 순위형 원본의 id, 나머지 넷은 결과형 원본의 id.
+ * - `lastReadBattleId`: 1인 순위는 순위형 원본의 id, 나머지 다섯은 결과형 원본의 id.
  * - `appliedEndDate`: 다음 패치가 없으면 비운다(끝 없음).
  * - `lastBattleAt`: 반영된 가장 최근 전투 일시. 반영된 전투가 없으면 비어 있다.
  * - `version`: 수정 번호. 쓸 때마다 1 올린다. `@Version` 이 아니라 잡의 조건부 SQL 이 쓴다.

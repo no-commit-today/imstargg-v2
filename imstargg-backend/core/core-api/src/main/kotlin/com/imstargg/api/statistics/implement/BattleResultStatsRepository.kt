@@ -55,7 +55,10 @@ class BattleResultStatsRepository(
                         starPlayerCount = projection.starPlayerCount,
                     )
                 }
-        return BrawlerResultStats.create(rows = rows, banCounts = findBanCounts(eventId, tierRange, patchId))
+        // 픽 줄이 없으면 항목이 없어 밴률을 붙일 곳도 없다
+        val banCounts =
+            if (rows.isEmpty()) emptyList() else findBanCounts(eventId = eventId, tierRange = tierRange, patchId = patchId)
+        return BrawlerResultStats.create(rows = rows, banCounts = banCounts)
     }
 
     /** 밴은 경쟁전에만 있어 트로피 구간이면 읽지 않는다. 밴률의 분모가 범위의 줄 전부에서 나오므로 브롤러로 거르지 않는다. */

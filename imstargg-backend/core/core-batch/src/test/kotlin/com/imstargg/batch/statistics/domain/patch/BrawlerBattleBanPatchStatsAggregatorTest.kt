@@ -2,6 +2,7 @@ package com.imstargg.batch.statistics.domain.patch
 
 import com.imstargg.batch.statistics.domain.StatsResultBattle
 import com.imstargg.batch.statistics.domain.rankedThreeVsThree
+import com.imstargg.core.enums.BattleResult
 import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.RankedRank
 import org.assertj.core.api.Assertions.assertThat
@@ -100,6 +101,22 @@ class BrawlerBattleBanPatchStatsAggregatorTest {
 
         assertThat(counts.single { it.keys == listOf("RANKED_MYTHIC_PLUS", 1L, 100L) }.counts).containsExactly(2L, 2L)
         assertThat(counts.single { it.keys == listOf("RANKED_MYTHIC_PLUS", 2L, 100L) }.counts).containsExactly(1L, 1L)
+    }
+
+    @Test
+    fun `로비 최저 랭크는 어느 자리에 있어도 여섯 명 중 가장 낮은 값이다`() {
+        val counts = aggregate(rankedThreeVsThree(listOf(MASTERS, MASTERS, MASTERS, MASTERS, MASTERS, MYTHIC), sixBans))
+
+        assertThat(counts.map { it.keys[0] }.distinct()).containsExactly("RANKED_MYTHIC_PLUS")
+    }
+
+    @Test
+    fun `패배와 무승부 전투도 센다`() {
+        listOf(BattleResult.DEFEAT, BattleResult.DRAW).forEach { result ->
+            val counts = aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, result = result.code))
+
+            assertThat(counts.sumOf { it.counts[1] }).isEqualTo(6L)
+        }
     }
 
     private fun aggregate(battle: StatsResultBattle) =
