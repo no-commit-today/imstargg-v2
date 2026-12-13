@@ -57,12 +57,13 @@ class CollectionBattleTestSupport(
         battleKey: String,
         teams: List<List<String>>,
         storage: TeamsStorage,
+        battleAt: Instant = BATTLE_AT,
     ): CollectionRankBattleEntity {
         val saved =
             rankBattleJpaRepository.saveAndFlush(
                 CollectionRankBattleEntity(
                     battleKey = battleKey,
-                    battleAt = BATTLE_AT,
+                    battleAt = battleAt,
                     eventBrawlStarsId = EVENT_BRAWL_STARS_ID,
                     eventModeBrawlStarsId = 6L,
                     eventMap = EVENT_MAP,

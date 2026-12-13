@@ -4,11 +4,15 @@ import com.imstargg.batch.brawlstars.implement.collection.CollectionBattlePlayer
 import com.imstargg.batch.brawlstars.implement.collection.CollectionPlayerSyncJobItemWriter
 import com.imstargg.batch.support.parameter.DateJobParameter
 import com.imstargg.batch.support.querydsl.KeysetItemReader
+import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
+import com.querydsl.core.types.dsl.DatePath
+import com.querydsl.core.types.dsl.EntityPathBase
+import com.querydsl.core.types.dsl.NumberPath
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
 import org.springframework.batch.core.configuration.annotation.StepScope
@@ -21,7 +25,14 @@ import org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
+import java.time.LocalDate
 
+/**
+ * 통계 원본 전투(순위형 · 결과형)의 팀원 태그를 수집 대상 플레이어 풀에 표시해서 등록한다.
+ *
+ * 인자 날짜 `d` 와 [LOOKBACK_DAYS] 일 전 날짜를 날짜마다 따로 된 스텝으로 읽는다: 순위형 `d` → 결과형 `d` → 순위형 `d−7` → 결과형 `d−7`.
+ * 등록은 여러 번 돌려도 결과가 같다. `date=Y` 로 다시 돌리면 `Y` 와 `Y−7` 을 다시 읽는다.
+ */
 @Configuration
 class CollectionPlayerSyncJobConfig(
     private val jobRepository: JobRepository,
@@ -35,8 +46,16 @@ class CollectionPlayerSyncJobConfig(
         const val DATE_PARAMETER_NAME = "collectionPlayerSyncJobDateJobParameter"
         const val RANK_BATTLE_STEP_NAME = "collectionPlayerSyncFromRankBattleStep"
         const val RESULT_BATTLE_STEP_NAME = "collectionPlayerSyncFromResultBattleStep"
+        const val RANK_BATTLE_LOOKBACK_STEP_NAME = "collectionPlayerSyncFromRankBattleLookbackStep"
+        const val RESULT_BATTLE_LOOKBACK_STEP_NAME = "collectionPlayerSyncFromResultBattleLookbackStep"
+
+        /** 인자 날짜에서 거슬러 다시 읽는 날짜까지의 일수. */
+        const val LOOKBACK_DAYS = 7L
         private const val CHUNK_SIZE = 1000
     }
+
+    private val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
+    private val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
 
     @Bean(DATE_PARAMETER_NAME)
     @JobScope
@@ -52,6 +71,8 @@ class CollectionPlayerSyncJobConfig(
                 ),
             ).start(collectionPlayerSyncFromRankBattleStep())
             .next(collectionPlayerSyncFromResultBattleStep())
+            .next(collectionPlayerSyncFromRankBattleLookbackStep())
+            .next(collectionPlayerSyncFromResultBattleLookbackStep())
             .build()
 
     @Bean(RANK_BATTLE_STEP_NAME)
@@ -78,47 +99,130 @@ class CollectionPlayerSyncJobConfig(
             .writer(collectionResultBattlePlayerSyncJobItemWriter())
             .build()
 
-    @Bean
-    @StepScope
-    fun collectionRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> {
-        val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
-        return KeysetItemReader(
-            name = "collectionPlayerSyncRankBattleReader",
-            entityManagerFactory = entityManagerFactory,
-            pageSize = CHUNK_SIZE.toLong(),
-            idPath = rankBattle.id,
-            idOf = { it.id!! },
-        ) { queryFactory ->
-            queryFactory
-                .selectFrom(rankBattle)
-                .where(rankBattle.battleDate.eq(dateJobParameter().date))
-        }
-    }
+    @Bean(RANK_BATTLE_LOOKBACK_STEP_NAME)
+    @JobScope
+    fun collectionPlayerSyncFromRankBattleLookbackStep(): Step =
+        ChunkOrientedStepBuilder<CollectionRankBattleEntity, CollectionRankBattleEntity>(
+            RANK_BATTLE_LOOKBACK_STEP_NAME,
+            jobRepository,
+            CHUNK_SIZE,
+        ).transactionManager(txManager)
+            .reader(collectionRankBattleLookbackReader())
+            .writer(collectionRankBattleLookbackPlayerSyncJobItemWriter())
+            .build()
+
+    @Bean(RESULT_BATTLE_LOOKBACK_STEP_NAME)
+    @JobScope
+    fun collectionPlayerSyncFromResultBattleLookbackStep(): Step =
+        ChunkOrientedStepBuilder<CollectionResultBattleEntity, CollectionResultBattleEntity>(
+            RESULT_BATTLE_LOOKBACK_STEP_NAME,
+            jobRepository,
+            CHUNK_SIZE,
+        ).transactionManager(txManager)
+            .reader(collectionResultBattleLookbackReader())
+            .writer(collectionResultBattleLookbackPlayerSyncJobItemWriter())
+            .build()
 
     @Bean
     @StepScope
-    fun collectionResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> {
-        val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
-        return KeysetItemReader(
-            name = "collectionPlayerSyncResultBattleReader",
-            entityManagerFactory = entityManagerFactory,
-            pageSize = CHUNK_SIZE.toLong(),
-            idPath = resultBattle.id,
-            idOf = { it.id!! },
-        ) { queryFactory ->
-            queryFactory
-                .selectFrom(resultBattle)
-                .where(resultBattle.battleDate.eq(dateJobParameter().date))
-        }
-    }
+    fun collectionRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> =
+        battleReader("collectionPlayerSyncRankBattleReader", rankBattle, rankBattle.id, rankBattle.battleDate, { it.id!! }, date())
+
+    @Bean
+    @StepScope
+    fun collectionResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> =
+        battleReader("collectionPlayerSyncResultBattleReader", resultBattle, resultBattle.id, resultBattle.battleDate, { it.id!! }, date())
+
+    @Bean
+    @StepScope
+    fun collectionRankBattleLookbackReader(): KeysetItemReader<CollectionRankBattleEntity> =
+        battleReader(
+            "collectionPlayerSyncRankBattleLookbackReader",
+            rankBattle,
+            rankBattle.id,
+            rankBattle.battleDate,
+            { it.id!! },
+            lookbackDate(),
+        )
+
+    @Bean
+    @StepScope
+    fun collectionResultBattleLookbackReader(): KeysetItemReader<CollectionResultBattleEntity> =
+        battleReader(
+            "collectionPlayerSyncResultBattleLookbackReader",
+            resultBattle,
+            resultBattle.id,
+            resultBattle.battleDate,
+            { it.id!! },
+            lookbackDate(),
+        )
 
     @Bean
     @StepScope
     fun collectionRankBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(collectionPlayerJpaRepository, tagReader::rankTagsOf)
+        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(
+            collectionPlayerJpaRepository = collectionPlayerJpaRepository,
+            tagsOf = tagReader::rankTagsOf,
+            statsTarget = true,
+            stepLabel = RANK_BATTLE_STEP_NAME,
+            date = date(),
+        )
 
     @Bean
     @StepScope
     fun collectionResultBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(collectionPlayerJpaRepository, tagReader::resultTagsOf)
+        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(
+            collectionPlayerJpaRepository = collectionPlayerJpaRepository,
+            tagsOf = tagReader::resultTagsOf,
+            statsTarget = true,
+            stepLabel = RESULT_BATTLE_STEP_NAME,
+            date = date(),
+        )
+
+    @Bean
+    @StepScope
+    fun collectionRankBattleLookbackPlayerSyncJobItemWriter() =
+        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(
+            collectionPlayerJpaRepository = collectionPlayerJpaRepository,
+            tagsOf = tagReader::rankTagsOf,
+            statsTarget = true,
+            stepLabel = RANK_BATTLE_LOOKBACK_STEP_NAME,
+            date = lookbackDate(),
+        )
+
+    @Bean
+    @StepScope
+    fun collectionResultBattleLookbackPlayerSyncJobItemWriter() =
+        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(
+            collectionPlayerJpaRepository = collectionPlayerJpaRepository,
+            tagsOf = tagReader::resultTagsOf,
+            statsTarget = true,
+            stepLabel = RESULT_BATTLE_LOOKBACK_STEP_NAME,
+            date = lookbackDate(),
+        )
+
+    private fun date(): LocalDate = requireNotNull(dateJobParameter().date) { "${DateJobParameter.KEY} 인자가 없습니다." }
+
+    private fun lookbackDate(): LocalDate = date().minusDays(LOOKBACK_DAYS)
+
+    /** [date] 하루의 전투를 id 차례로 읽는다. */
+    private fun <T : BaseCollectionBattleEntity> battleReader(
+        name: String,
+        battle: EntityPathBase<T>,
+        idPath: NumberPath<Long>,
+        battleDatePath: DatePath<LocalDate>,
+        idOf: (T) -> Long,
+        date: LocalDate,
+    ): KeysetItemReader<T> =
+        KeysetItemReader(
+            name = name,
+            entityManagerFactory = entityManagerFactory,
+            pageSize = CHUNK_SIZE.toLong(),
+            idPath = idPath,
+            idOf = idOf,
+        ) { queryFactory ->
+            queryFactory
+                .selectFrom(battle)
+                .where(battleDatePath.eq(date))
+        }
 }
