@@ -68,7 +68,9 @@ const RENEWAL = {
   renewedAt: "2026-12-08T00:00:09Z",
 };
 
-type Opts = { player?: number; renewal?: number; battles?: number; owned?: number; list?: number };
+const PERCENTILE = { trophy: "64.20", ranked: "0.35", brawlers: [{ brawlerId: BRAWLER.id, trophy: "10.00" }] };
+
+type Opts = { player?: number; renewal?: number; battles?: number; owned?: number; list?: number; percentile?: number };
 
 /** 상태 코드를 주면 그 응답, 아니면 정상 값. 받은 요청 주소를 돌려준다. */
 function useApi(opts: Opts = {}) {
@@ -95,6 +97,10 @@ function useApi(opts: Opts = {}) {
       calls.push(new URL(request.url));
       return reply(opts.list, { content: [BRAWLER, { ...BRAWLER, id: 16000001 }, { ...BRAWLER, id: 16000002 }] });
     }),
+    http.get(`*/v1/statistics/players/${ENC}/percentile`, ({ request }) => {
+      calls.push(new URL(request.url));
+      return reply(opts.percentile, PERCENTILE);
+    }),
   );
   return calls;
 }
@@ -116,6 +122,24 @@ describe("loadPlayerShell", () => {
     const battles = calls.find((u) => u.pathname.endsWith("/battles"))!;
     expect(battles.searchParams.get("offset")).toBe("0");
     expect(battles.searchParams.get("limit")).toBe("25");
+  });
+
+  it("백분위를 프로필과 함께 받아 글자 그대로 싣는다", async () => {
+    const calls = useApi();
+    const shell = await loadPlayerShell(TAG);
+    expect(shell.type).toBe("found");
+    if (shell.type !== "found") return;
+    expect(shell.percentile).toEqual({ trophy: "64.20", ranked: "0.35", brawlerTrophies: { [BRAWLER.id]: "10.00" } });
+    expect(calls.filter((u) => u.pathname.endsWith("/percentile"))).toHaveLength(1);
+  });
+
+  it.each([404, 500])("백분위가 %d 이어도 프로필은 그대로이고 백분위만 없다", async (status) => {
+    useApi({ percentile: status });
+    const shell = await loadPlayerShell(TAG);
+    expect(shell.type).toBe("found");
+    if (shell.type !== "found") return;
+    expect(shell.percentile).toBeNull();
+    expect(shell.player.tag).toBe(TAG);
   });
 
   it("프로필 404 는 없음이다: 함께 404 인 전투 · 보유 브롤러 때문에 던지지 않고 갱신 상태를 넘긴다", async () => {

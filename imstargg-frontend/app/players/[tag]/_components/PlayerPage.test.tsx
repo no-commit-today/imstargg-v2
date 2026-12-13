@@ -101,7 +101,11 @@ type Scenario = {
   battlesAfter?: unknown[];
   /** 전투 첫 쪽의 실패 상태 코드 */
   battlesStatus?: number;
+  /** 백분위의 실패 상태 코드 */
+  percentile?: number;
 };
+
+const PERCENTILE = { trophy: "64.20", ranked: "0.35", brawlers: [{ brawlerId: SHELLY.id, trophy: "10.00" }] };
 
 function useApi(s: Scenario) {
   let posted = false;
@@ -118,6 +122,11 @@ function useApi(s: Scenario) {
     }),
     http.get(`${BASE}/brawlers`, () => (s.found ? HttpResponse.json({ content: [OWNED] }) : new HttpResponse(null, { status: 404 }))),
     http.get("*/v1/brawlers", () => HttpResponse.json({ content: [SHELLY, { ...SHELLY, id: 16000001 }] })),
+    http.get(`*/v1/statistics/players/${ENC}/percentile`, () => {
+      if (!s.found) return new HttpResponse(null, { status: 404 });
+      if (s.percentile) return new HttpResponse(null, { status: s.percentile });
+      return HttpResponse.json(PERCENTILE);
+    }),
     http.get(`${BASE}/renewal`, () => {
       if (!posted) return s.initial ? HttpResponse.json(s.initial) : new HttpResponse(null, { status: 404 });
       const list = s.after ?? [RUNNING];

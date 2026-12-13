@@ -7,6 +7,8 @@ import { playerApi } from "@/domains/player/api";
 import { toPlayer, toPlayerBrawler, type Player, type PlayerBrawler } from "@/domains/player/model";
 import { renewalApi } from "@/domains/renewal/api";
 import type { RenewalResponse } from "@/domains/renewal/dto";
+import { statsApi } from "@/domains/statistics/api";
+import { toPlayerPercentile, type PlayerPercentile } from "@/domains/statistics/player";
 import { CACHE_SECONDS } from "@/lib/cache";
 import { ApiError, isNotFound } from "@/lib/http/errors";
 import type { SliceResponse } from "@/lib/http/types";
@@ -15,6 +17,7 @@ import { isValidTag, normalizeTag } from "@/lib/tag";
 /**
  * 두 탭(배틀 · 브롤러)이 함께 쓰는 첫 데이터. 프로필이 404 면 머리 대신 없음 화면(`missing`)이다.
  * 갱신 상태는 응답 그대로(404 는 null)라 RenewalButton · EntityNotFound 가 `useRenewal` 의 initialData 로 넘긴다.
+ * 백분위는 꾸밈이라 어떤 API 실패 · 시간 초과든 null("백분위 없음")이고 쪽은 그대로다.
  */
 export type PlayerShell =
   | { type: "missing"; tag: string; renewal: RenewalResponse | null }
@@ -31,10 +34,15 @@ export type PlayerShell =
       owned: PlayerBrawler[];
       /** 게임의 모든 브롤러 수(탭 개수 '보유/전체'). */
       brawlerCount: number;
+      /** 트로피 · 경쟁전 · 브롤러별 트로피 백분위(응답의 글자 그대로). API 실패(404 포함) · 시간 초과면 null. */
+      percentile: PlayerPercentile | null;
     };
 
 /** 갱신으로 바뀌는 값은 캐시하지 않는다(완료 뒤 router.refresh 가 옛 값을 받지 않게, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 const FRESH = { cache: "no-store" } as const;
+
+/** 백분위를 기다리는 상한. 넘으면 백분위 없이 답한다(프로필을 붙들지 않는다). */
+export const PERCENTILE_TIMEOUT_MS = 1000;
 
 function orEmpty<T>(result: PromiseSettledResult<T>, empty: T): T {
   if (result.status === "fulfilled") return result.value;
@@ -48,8 +56,16 @@ function orEmptyOrNull<T>(result: PromiseSettledResult<T>, empty: T): T | null {
   return orEmpty(result, empty);
 }
 
+/** 백분위만: API 실패(404 · 5xx · 시간 초과를 포함한 네트워크 오류)는 null. API 오류가 아닌 것(Next 의 제어 신호 등)은 다시 던진다. */
+function orNull<T>(result: PromiseSettledResult<T>): T | null {
+  if (result.status === "fulfilled") return result.value;
+  if (result.reason instanceof ApiError) return null;
+  throw result.reason;
+}
+
 /**
- * 프로필 · 갱신 상태 · 전투 첫 쪽 · 보유 브롤러 · 브롤러 목록을 함께 부른다(서로 기대지 않는다).
+ * 프로필 · 갱신 상태 · 전투 첫 쪽 · 보유 브롤러 · 브롤러 목록 · 백분위를 함께 부른다(서로 기대지 않는다).
+ * 백분위는 다시 시도하지 않고 PERCENTILE_TIMEOUT_MS 를 넘으면 끊는다: 실패 · 시간 초과는 null 이고 프로필이 404 면 버린다.
  * 프로필이 404 면 전투 · 보유 브롤러도 404 라 프로필이 먼저 가른다: 없음이면 갱신 상태만 본다.
  * 그 밖의 실패는 삼키지 않는다(재시도는 apiFetch 가 한다). '없음'은 404 뿐이다. 예외는 전투 첫 쪽 하나: 카드 안 상태라 null 로 넘긴다.
  * 주소의 태그가 게임 태그 꼴이 아니면(영숫자 밖 문자는 백엔드 500, 게임 문자 밖 영숫자는 404) 부르지 않고 없음이다:
@@ -57,12 +73,14 @@ function orEmptyOrNull<T>(result: PromiseSettledResult<T>, empty: T): T | null {
  */
 const loadShell = cache(async (tag: string): Promise<PlayerShell> => {
   if (!isValidTag(tag)) return { type: "missing", tag, renewal: null };
-  const [player, renewal, battles, owned, brawlers] = await Promise.allSettled([
+  const [player, renewal, battles, owned, brawlers, percentile] = await Promise.allSettled([
     playerApi.get(tag, FRESH),
     renewalApi.get("player", tag, FRESH),
     battleApi.playerBattles(tag, { offset: 0, limit: BATTLES_PAGE_SIZE }, FRESH),
     playerApi.brawlers(tag, FRESH),
     brawlerApi.list({ next: { revalidate: CACHE_SECONDS.HOUR } }),
+    // 신호는 부를 때마다 새로 만든다(모듈 수준에 두면 첫 요청 뒤 이미 끊긴 신호다).
+    statsApi.playerPercentile(tag, { ...FRESH, retry: 0, signal: AbortSignal.timeout(PERCENTILE_TIMEOUT_MS) }),
   ]);
   if (renewal.status === "rejected") throw renewal.reason;
   if (player.status === "rejected") {
@@ -71,6 +89,7 @@ const loadShell = cache(async (tag: string): Promise<PlayerShell> => {
   }
   const page = orEmptyOrNull(battles, { content: [], hasNext: false });
   if (brawlers.status === "rejected") throw brawlers.reason;
+  const pct = orNull(percentile);
   return {
     type: "found",
     tag,
@@ -79,6 +98,7 @@ const loadShell = cache(async (tag: string): Promise<PlayerShell> => {
     battles: page && { content: page.content.map(toBattle), hasNext: page.hasNext },
     owned: orEmpty(owned, { content: [] }).content.map(toPlayerBrawler),
     brawlerCount: brawlers.value.content.length,
+    percentile: pct && toPlayerPercentile(pct),
   };
 });
 

@@ -1,0 +1,86 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it } from "vitest";
+import { delay, http, HttpResponse } from "msw";
+import { server } from "../../../../tests/setup/msw";
+import { loadPlayerShell, PERCENTILE_TIMEOUT_MS } from "./loadPlayerShell";
+
+/*
+ * 서버 환경(node)이라 apiFetch 의 기본 재시도(GET 2회)와 중단 신호가 살아 있다(jsdom 은 재시도 0 · 신호를 뗀다).
+ * 백분위만 다르게 답하고 나머지 다섯은 정상 값이다.
+ */
+
+const TAG = "#2LYV0CGPJ";
+const ENC = "%232LYV0CGPJ";
+
+const BRAWLER = {
+  id: 16000000,
+  name: { ko: "쉘리", en: "SHELLY" },
+  rarity: "STARTING_BRAWLER",
+  role: "DAMAGE_DEALER",
+  portraitImageUrl: null,
+  pinImageUrl: null,
+};
+const PLAYER = {
+  tag: TAG,
+  name: "방랑하는고래",
+  nameColor: null,
+  iconId: 28000000,
+  iconImageUrl: null,
+  trophies: 57493,
+  highestTrophies: 59976,
+  expLevel: 352,
+  expPoints: 1,
+  qualifiedFromChampionshipChallenge: false,
+  victories3vs3: 14830,
+  victoriesSolo: 1843,
+  victoriesDuo: 841,
+  bestRoboRumbleTime: 0,
+  bestTimeAsBigBrawler: 0,
+  totalPrestigeLevel: 35,
+  club: null,
+};
+const RENEWAL = {
+  tag: TAG,
+  status: "COMPLETED",
+  progressing: false,
+  canRenew: true,
+  requestedAt: "2026-12-08T00:00:00Z",
+  executedAt: null,
+  renewedAt: "2026-12-08T00:00:09Z",
+};
+
+beforeEach(() => {
+  server.use(
+    http.get(`*/v1/players/${ENC}`, () => HttpResponse.json(PLAYER)),
+    http.get(`*/v1/players/${ENC}/renewal`, () => HttpResponse.json(RENEWAL)),
+    http.get(`*/v1/players/${ENC}/battles`, () => HttpResponse.json({ content: [], hasNext: false })),
+    http.get(`*/v1/players/${ENC}/brawlers`, () => HttpResponse.json({ content: [] })),
+    http.get("*/v1/brawlers", () => HttpResponse.json({ content: [BRAWLER] })),
+  );
+});
+
+describe("loadPlayerShell 의 백분위(서버 환경)", () => {
+  it("백분위가 500 이어도 다시 시도하지 않는다", async () => {
+    let n = 0;
+    server.use(
+      http.get(`*/v1/statistics/players/${ENC}/percentile`, () => {
+        n += 1;
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+    const shell = await loadPlayerShell(TAG);
+    expect(n).toBe(1);
+    expect(shell.type === "found" && shell.percentile).toBeNull();
+  });
+
+  it("백분위가 1초를 넘으면 기다리지 않고 값 없이 답한다", async () => {
+    server.use(
+      http.get(`*/v1/statistics/players/${ENC}/percentile`, async () => {
+        await delay(PERCENTILE_TIMEOUT_MS * 3);
+        return HttpResponse.json({ trophy: "64.20", ranked: null, brawlers: [] });
+      }),
+    );
+    const shell = await loadPlayerShell(TAG);
+    expect(shell.type === "found" && shell.percentile).toBeNull();
+  });
+});
