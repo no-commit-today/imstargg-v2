@@ -82,8 +82,8 @@ class CollectionFullBattleBuilder(
         val brawlers =
             player.brawler?.let { listOf(it) }
                 ?: player.brawlers
-                ?: throw IllegalArgumentException("브롤러 정보가 없습니다. player=$player")
-        require(brawlers.isNotEmpty()) { "브롤러 목록이 비었습니다. player=$player" }
+                ?: throw IllegalArgumentException("브롤러 정보가 없습니다. player=$player battleResponse=$battleResponse")
+        require(brawlers.isNotEmpty()) { "브롤러 목록이 비었습니다. player=$player battleResponse=$battleResponse" }
         return brawlers
     }
 

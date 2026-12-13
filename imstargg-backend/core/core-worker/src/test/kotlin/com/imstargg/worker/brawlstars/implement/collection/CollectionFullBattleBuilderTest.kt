@@ -383,6 +383,28 @@ class CollectionFullBattleBuilderTest {
     }
 
     @Test
+    fun `브롤러가 없거나 빈 배열이라 만들지 못하면 메시지에 플레이어와 전투 응답이 실린다`() {
+        // given - 브롤러를 하나로도 배열로도 받지 못한 플레이어와 빈 배열로 받은 플레이어
+        val responses =
+            listOf(
+                resultResponse(teams = listOf(listOf(listPlayer("#A1", null)), listOf(player("#B1", 2)))),
+                resultResponse(teams = listOf(listOf(listPlayer("#A1", emptyList())), listOf(player("#B1", 2)))),
+            )
+
+        // when
+        val messages =
+            responses.map { response ->
+                catchThrowableOfType(IllegalArgumentException::class.java) { CollectionFullBattleBuilder("#A1", response).build() }
+                    .message
+            }
+
+        // then
+        assertThat(messages).hasSize(2).allSatisfy { message ->
+            assertThat(message).contains("player=BattleResultPlayerResponse(tag=#A1", "battleResponse=BattleResponse(")
+        }
+    }
+
+    @Test
     fun `필터를 통과하는 전투의 값은 지금의 전투 만들기가 읽은 값과 같다`() {
         // given
         val response =

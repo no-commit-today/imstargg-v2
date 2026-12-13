@@ -8,6 +8,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.Test
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.InvalidDataAccessResourceUsageException
 import org.springframework.dao.QueryTimeoutException
 
 class CollectionFullBattleRetryingWriterTest {
@@ -53,6 +54,44 @@ class CollectionFullBattleRetryingWriterTest {
         // when & then
         assertThatThrownBy { sut.write(emptyList()) }
             .isInstanceOf(IllegalStateException::class.java)
+        verify(exactly = 1) { writer.write(any()) }
+    }
+
+    @Test
+    fun `다시 한 뒤에 다시 하지 않는 예외가 나면 그때까지 다시 한 수를 담아 감싼다`() {
+        // given
+        val last = InvalidDataAccessResourceUsageException("bad sql")
+        every { writer.write(any()) } throws DataIntegrityViolationException("duplicate battle key") andThenThrows last
+
+        // when
+        val actual = catchThrowableOfType(CollectionFullBattleWriteFailedException::class.java) { sut.write(emptyList()) }
+
+        // then
+        assertThat(actual.retryCount).isEqualTo(1)
+        assertThat(actual.cause).isSameAs(last)
+        verify(exactly = 2) { writer.write(any()) }
+    }
+
+    @Test
+    fun `기다리다 인터럽트되면 인터럽트 표시를 되살리고 감싸서 던진다`() {
+        // given - 인터럽트 표시가 선 채로 들어가면 첫 쉼에서 InterruptedException 이 난다
+        val first = DataIntegrityViolationException("duplicate battle key")
+        every { writer.write(any()) } throws first
+        Thread.currentThread().interrupt()
+
+        // when
+        val actual =
+            try {
+                catchThrowableOfType(CollectionFullBattleWriteFailedException::class.java) { sut.write(emptyList()) }
+            } finally {
+                // 표시를 읽으며 지운다 — 남기면 같은 스레드의 다음 테스트로 샌다
+                assertThat(Thread.interrupted()).isTrue()
+            }
+
+        // then
+        assertThat(actual.retryCount).isZero()
+        assertThat(actual.cause).isSameAs(first)
+        assertThat(actual.suppressed).singleElement().isInstanceOf(InterruptedException::class.java)
         verify(exactly = 1) { writer.write(any()) }
     }
 }
