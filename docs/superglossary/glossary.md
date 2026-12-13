@@ -34,6 +34,7 @@
 | 게임 | game |  |  | 한 판(매치). 플레이어별 전투 기록 battle과 구분한다 |
 | 게임 버전 | game version |  |  | 게임 데이터의 버전(70.648). 한 판(game)과 다른 뜻으로 쓰는 합성어 |
 | 결과 | result |  |  | 전투 결과(승·패·무). 결과형 모드(승/패/무로 끝나는 모드)도 result |
+| 경과 | elapsed |  |  | 시작에서 지금까지 지난 시간(요약 로그의 elapsedMs, 걸린 시간 elapsedMillis) |
 | 경쟁전 | ranked |  | solo rank | 경쟁전의 등급·시즌·점수·맵 풀. 경쟁전 전투의 전투 유형 값은 soloRanked(BattleType.SOLO_RANKED) |
 | 경험치 | experience | exp |  | 플레이어 경험치(expLevel·expPoints) |
 | 계정 | account |  |  | 백분위를 세는 한 플레이어의 값 한 줄(표본의 단위). 플레이어(player)와 같은 대상이며, 백분위 맥락에서 센 낱낱을 가리킬 때 쓴다 |
