@@ -7,6 +7,7 @@ import ch.qos.logback.core.read.ListAppender
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTallySnapshot
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
@@ -218,6 +219,38 @@ class CollectionBattleAccumulationServiceTallyTest {
                 " ticks=2 firstReadShortageTicks=1 shortageTicks=0 maintenanceTicks=0" +
                 " requests=10 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 insertedBattles=0" +
                 " candidateIds=36 candidatePlayers=30 targetPlayers=17 targetRate=0.47",
+        )
+    }
+
+    @Test
+    fun `요약 한 줄은 키를 정해진 차례로 싣고 고른 ID 가 없으면 비율을 - 로 둔다`() {
+        // given
+        val snapshot =
+            CollectionBattleAccumulationTallySnapshot(
+                ticks = 0,
+                firstReadShortageTicks = 0,
+                shortageTicks = 0,
+                maintenanceTicks = 3,
+                requests = 0,
+                notFound = 0,
+                tooManyRequests = 0,
+                underMaintenance = 0,
+                failed = 0,
+                insertedBattles = 0,
+                candidateIds = 0,
+                candidatePlayers = 0,
+                targetPlayers = 0,
+            )
+
+        // when
+        val actual = sut.summaryMessage(snapshot)
+
+        // then
+        assertThat(actual).isEqualTo(
+            "[배틀 통계 축적] 요약" +
+                " ticks=0 firstReadShortageTicks=0 shortageTicks=0 maintenanceTicks=3" +
+                " requests=0 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 insertedBattles=0" +
+                " candidateIds=0 candidatePlayers=0 targetPlayers=0 targetRate=-",
         )
     }
 
