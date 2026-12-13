@@ -10,6 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
  *   실패 → [다시 시도], 머리의 갱신 지연 → [다시 시도]. 다른 스펙 파일에 두지 않는다: 같은 목 서버의 플레이어 갱신을 지우는 초기화가
  *   다른 일꾼에서 겹치면 서로의 전이를 지운다(직렬은 한 파일 안에서만 지켜진다).
  * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0(펼친 전투 포함), 없음 화면 360 · 390 · 768 · 1024 · 1440, 1024 미만 누르는 대상 44px 이상.
+ * - 360 · 1440 머리의 '상위 N%' 줄이 한 줄(그림이 글자와 같은 줄)이고 경쟁전 점수 · 줄의 그림이 하나씩만 보인다.
  */
 
 const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
@@ -252,6 +253,28 @@ test.describe("/players/[tag] 모양", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     expect(await rowsOf()).toBe(1);
   });
+
+  for (const width of [360, 1440]) {
+    test(`${width}px: 머리의 '상위 N%' 줄은 그림과 글자가 한 줄이고 경쟁전 점수는 하나만 보인다`, async ({ page }) => {
+      await open(page, OK, width);
+      const kpi = (label: RegExp) => page.locator(".isg-kpi-group > .isg-kpi").filter({ has: page.locator(".isg-kpi__label", { hasText: label }) });
+      const height = async (line: ReturnType<Page["locator"]>) => (await line.boundingBox())!.height;
+      for (const [cell, percent] of [
+        [kpi(/^트로피$/), "상위 64.20%"],
+        [kpi(/^경쟁전/), "상위 0.35%"],
+      ] as const) {
+        const line = cell.locator("p", { hasText: percent });
+        await expect(line).toBeVisible();
+        expect(await height(line)).toBe(await height(cell.locator("p", { hasText: /^최고/ })));
+        // 경쟁전 줄은 폭마다 다른 그림 둘을 두고 하나만 보인다(inline-block 이 숨김을 이기지 않는다).
+        expect(await line.locator("img").evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).length)).toBe(1);
+      }
+      const scores = await kpi(/^경쟁전/)
+        .getByText("763", { exact: true })
+        .evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).length);
+      expect(scores).toBe(1);
+    });
+  }
 
   test("390: 첫 화면에 방금 한 판(첫 전투 행)이 든다", async ({ page }) => {
     await open(page, OK, 390);

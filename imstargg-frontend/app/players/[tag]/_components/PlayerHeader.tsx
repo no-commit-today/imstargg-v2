@@ -70,13 +70,13 @@ function RankedMetric({ kpi, percentile }: { kpi: RankedKpi | null; percentile: 
           {percentile ? (
             <p className="isg-kpi__sub">
               <span className="lg:hidden">{kpi.elo}</span>
-              {/* 1024 미만: 점수 뒤에 서서 가른다. 이상: 줄 맨 앞 */}
+              {/* 1024 미만: 점수 뒤에 서서 가른다. 이상: 줄 맨 앞. preflight 의 img block 을 inline-block 으로 되돌려 글자와 한 줄에 세운다 */}
               <GameImage
-                className="isg-kpi__sub-icon isg-kpi__sub-icon--mid lg:hidden"
+                className="isg-kpi__sub-icon isg-kpi__sub-icon--mid inline-block lg:hidden"
                 src="/assets/icon_leaderboards.png"
                 alt=""
               />
-              <GameImage className="isg-kpi__sub-icon max-lg:hidden" src="/assets/icon_leaderboards.png" alt="" />
+              <GameImage className="isg-kpi__sub-icon inline-block max-lg:hidden" src="/assets/icon_leaderboards.png" alt="" />
               상위 {percentile}%
             </p>
           ) : (
