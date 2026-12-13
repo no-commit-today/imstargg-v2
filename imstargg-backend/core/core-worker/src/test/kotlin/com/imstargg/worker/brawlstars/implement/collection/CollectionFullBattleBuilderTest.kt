@@ -17,7 +17,7 @@ import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleBann
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleTeamPlayerStats
 import com.imstargg.worker.brawlstars.implement.BattleBuilder
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.assertj.core.api.Assertions.tuple
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
@@ -245,7 +245,14 @@ class CollectionFullBattleBuilderTest {
                         rank = null,
                         trophyChange = null,
                         starPlayer = null,
-                        teams = listOf(listOf(player("#L1", 1), player("#L2", 2), player("#L3", 3))),
+                        teams =
+                            listOf(
+                                listOf(
+                                    player("#L1", 1, bannedBrawler = BattleResultBannedBrawlerResponse(id = 99, name = null)),
+                                    player("#L2", 2, brawlerName = null),
+                                    player("#L3", 3),
+                                ),
+                            ),
                         players = null,
                         level = BattleResultLevelResponse(id = 2, name = "Hard"),
                     ),
@@ -267,7 +274,11 @@ class CollectionFullBattleBuilderTest {
         assertThat(battle.trophyChange).isNull()
         assertThat(battle.starPlayerBrawlStarsTag).isNull()
         assertThat(battle.levelBrawlStarsId).isEqualTo(2)
+        assertThat(battle.levelName).isEqualTo("Hard")
         assertThat(battle.teamPlayers).hasSize(3)
+        // 밴의 이름과 브롤러 이름도 없으면 빈 문자열이 아니라 null 이다
+        assertThat(battle.teamPlayers[0].bannedBrawler).isEqualTo(CollectionFullBattleBannedBrawler(99, null))
+        assertThat(battle.teamPlayers[1].brawlerName).isNull()
     }
 
     @Test
@@ -341,9 +352,11 @@ class CollectionFullBattleBuilderTest {
         // given
         val response = resultResponse(teams = null, players = null)
 
-        // expect
-        assertThatThrownBy { CollectionFullBattleBuilder("#A1", response).build() }
-            .isInstanceOf(IllegalArgumentException::class.java)
+        // when
+        val thrown = catchThrowableOfType(IllegalArgumentException::class.java) { CollectionFullBattleBuilder("#A1", response).build() }
+
+        // then
+        assertThat(thrown).isNotNull()
     }
 
     @Test
@@ -359,11 +372,14 @@ class CollectionFullBattleBuilderTest {
                 resultResponse(teams = listOf(listOf(listPlayer("#A1", null)), listOf(player("#B1", 2)))),
             )
 
-        // expect
-        assertThat(responses).allSatisfy { response ->
-            assertThatThrownBy { CollectionFullBattleBuilder("#A1", response).build() }
-                .isInstanceOf(IllegalArgumentException::class.java)
-        }
+        // when
+        val thrown =
+            responses.map { response ->
+                catchThrowableOfType(IllegalArgumentException::class.java) { CollectionFullBattleBuilder("#A1", response).build() }
+            }
+
+        // then
+        assertThat(thrown).hasSize(5).doesNotContainNull()
     }
 
     @Test
@@ -552,10 +568,11 @@ class CollectionFullBattleBuilderTest {
         trophyChange: Int? = 8,
         stats: BattleResultPlayerStatsResponse? = null,
         bannedBrawler: BattleResultBannedBrawlerResponse? = null,
+        brawlerName: String? = "BRAWLER$brawlerId",
     ) = BattleResultPlayerResponse(
         tag = tag,
         name = "Name$tag",
-        brawler = brawler(brawlerId, trophyChange),
+        brawler = brawler(brawlerId, trophyChange, brawlerName),
         brawlers = null,
         stats = stats,
         bannedBrawler = bannedBrawler,
@@ -578,7 +595,8 @@ class CollectionFullBattleBuilderTest {
     private fun brawler(
         id: Long,
         trophyChange: Int? = 8,
-    ) = BattleResultBrawlerResponse(id = id, name = "BRAWLER$id", power = 11, trophies = 1000 + id.toInt(), trophyChange = trophyChange)
+        name: String? = "BRAWLER$id",
+    ) = BattleResultBrawlerResponse(id = id, name = name, power = 11, trophies = 1000 + id.toInt(), trophyChange = trophyChange)
 
     private fun stats(modeStat: BattleResultPlayerModeStatResponse? = null) =
         BattleResultPlayerStatsResponse(
