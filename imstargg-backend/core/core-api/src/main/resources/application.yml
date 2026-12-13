@@ -37,7 +37,7 @@ storage:
       maximum-pool-size: 10
 
 app:
-  # 플레이어 백분위 조회. 가장 새 세대의 번호를 이 간격마다 확인하고, 바뀌었을 때만 분포를 다시 읽는다
+  # 플레이어 백분위 조회. 이 간격이 지난 뒤의 요청이 가장 새 세대의 번호 확인을 뒤로 넘기고, 번호가 바뀌었을 때만 분포를 다시 읽는다
   statistics:
     player-percentile:
       latest-generation-read-interval: 60s
