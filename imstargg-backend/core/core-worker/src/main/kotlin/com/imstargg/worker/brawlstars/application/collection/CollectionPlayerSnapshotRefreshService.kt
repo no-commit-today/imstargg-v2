@@ -1,5 +1,6 @@
 package com.imstargg.worker.brawlstars.application.collection
 
+import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerCandidateRate
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotCandidate
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotCandidates
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotRefreshResult
@@ -18,11 +19,15 @@ import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.ceil
 
 private val log = KotlinLogging.logger {}
 
 /**
- * 수집 대상 플레이어 풀에서 계정을 골라 스냅샷을 새로 받는다(순회).
+ * 수집 대상 플레이어 풀에서 표시된 계정을 골라 스냅샷을 새로 받는다(순회). 상태는 가리지 않는다.
+ *
+ * 고르는 ID 의 수는 표시된 줄의 비율([candidateRate])에 맞춘다 — 표시 없는 줄이 늘어도 쓸 수 있는 후보가
+ * 평소의 수(ID `playerCount × candidateMultiplier` 개에 [CANDIDATE_BASELINE_RATE] 를 곱한 수)로 남게 한다.
  *
  * 틱은 일을 [executor] 에 넘기고 바로 돌아온다 — 스케줄 스레드는 전투 수집과 함께 쓰므로 거기서 DB · API 를 부르지 않는다.
  * 앞 틱의 일이 아직 돌고 있으면 그 틱은 새로 고르지 않고 넘긴다. 실패한 계정을 들고 있거나 다시 받지 않는다 —
@@ -39,6 +44,10 @@ class CollectionPlayerSnapshotRefreshService(
 ) {
     private val running = AtomicBoolean(false)
     private val tally = CollectionPlayerSnapshotRefreshTally()
+    private val candidateRate = CollectionPlayerCandidateRate(initial = CANDIDATE_BASELINE_RATE)
+    private val neededCandidateCount =
+        ceil(properties.playerCount * properties.candidateMultiplier * CANDIDATE_BASELINE_RATE).toInt()
+    private val maxIdCount = properties.playerCount * properties.candidateMultiplier * MAX_ID_COUNT_MULTIPLIER
 
     // 일은 한 번에 하나만 돌지만(running), 상한이 틱 구성에 기대지 않도록 서비스 전체가 나눠 쓴다
     private val refreshPermits = Semaphore(properties.concurrency)
@@ -78,8 +87,15 @@ class CollectionPlayerSnapshotRefreshService(
             tally.recordMaintenanceTick()
             return
         }
-        val candidates = candidateReader.read(properties.playerCount * properties.candidateMultiplier)
+        // 한 틱에 한 번만 읽는다 — 모자라면 모자란 채 고르고, 비율이 다음 틱의 고르는 수를 늘린다
+        val read =
+            candidateReader.read(
+                candidateRate.idCountFor(neededCount = neededCandidateCount, margin = 1.0, cap = maxIdCount),
+            )
+        val candidates = read.candidates
+        candidateRate.record(idCount = read.idCount, targetCount = candidates.size)
         tally.recordCandidates(
+            idCount = read.idCount,
             candidateCount = candidates.size,
             unfetchedCount = candidates.count { it.receivedAt == null },
         )
@@ -151,10 +167,19 @@ class CollectionPlayerSnapshotRefreshService(
             " inserted=${snapshot.inserted}" +
             " updated=${snapshot.updated}" +
             " rewrittenWithin7Days=${snapshot.rewrittenWithin7Days}" +
+            " candidateIds=${snapshot.candidateIds}" +
             " candidates=${snapshot.candidates}" +
             " unfetchedCandidates=${snapshot.unfetchedCandidates}" +
             " unfetchedShare=$unfetchedShare" +
             " skippedTicks=${snapshot.skippedTicks}" +
             " maintenanceTicks=${snapshot.maintenanceTicks}"
+    }
+
+    private companion object {
+        /** 2026-12-13 의 풀에서 고른 ID 가운데 줄이 있던 몫(줄 1,227.8만 / 최대 ID 1,411.9만). 비율의 처음 값이기도 하다. */
+        const val CANDIDATE_BASELINE_RATE = 0.87
+
+        /** 한 틱에 고르는 ID 는 `playerCount × candidateMultiplier` 의 이 배수를 넘지 않는다. */
+        const val MAX_ID_COUNT_MULTIPLIER = 10
     }
 }

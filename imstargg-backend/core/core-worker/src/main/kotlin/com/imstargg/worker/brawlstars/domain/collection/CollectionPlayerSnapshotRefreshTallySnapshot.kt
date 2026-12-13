@@ -10,6 +10,7 @@ data class CollectionPlayerSnapshotRefreshTallySnapshot(
     val inserted: Long,
     val updated: Long,
     val rewrittenWithin7Days: Long,
+    val candidateIds: Long,
     val candidates: Long,
     val unfetchedCandidates: Long,
     val skippedTicks: Long,
@@ -25,6 +26,7 @@ data class CollectionPlayerSnapshotRefreshTallySnapshot(
                 inserted == 0L &&
                 updated == 0L &&
                 rewrittenWithin7Days == 0L &&
+                candidateIds == 0L &&
                 candidates == 0L &&
                 unfetchedCandidates == 0L &&
                 skippedTicks == 0L &&
