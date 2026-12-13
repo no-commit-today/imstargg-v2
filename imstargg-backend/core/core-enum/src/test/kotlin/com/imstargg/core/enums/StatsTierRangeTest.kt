@@ -228,6 +228,15 @@ class StatsTierRangeTest {
     }
 
     @Test
+    fun `경쟁전 구간 셋만 경쟁전이다`() {
+        assertThat(StatsTierRange.entries.filter { it.isRanked() }).containsExactly(
+            StatsTierRange.RANKED_MYTHIC_PLUS,
+            StatsTierRange.RANKED_LEGENDARY_PLUS,
+            StatsTierRange.RANKED_MASTERS_PLUS,
+        )
+    }
+
+    @Test
     fun `entries 의 순서는 트로피 구간 다섯 다음 경쟁전 구간 셋이다`() {
         assertThat(StatsTierRange.entries).containsExactly(
             StatsTierRange.TROPHY_1000_PLUS,
