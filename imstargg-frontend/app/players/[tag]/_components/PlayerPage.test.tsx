@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -206,6 +206,11 @@ describe("PlayerPage — 프로필이 있을 때 갱신", () => {
 });
 
 describe("PlayerPage — 머리", () => {
+  // Vitest 3 부터 이미 spy 인 메서드에 spyOn 하면 같은 spy 를 돌려줘 호출 기록이 이어진다
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("이름 · 태그 · 클럽 · 레벨 · 명성 · 경쟁전 · 최근 25전투 지표 · 탭(보유/전체), 그리고 탭 내용", async () => {
     useApi({ found: true, initial: renewal({}) });
     await renderPage();
@@ -244,8 +249,11 @@ describe("PlayerPage — 머리", () => {
   });
 
   it("백분위가 없으면 '상위' 줄이 없고 자리표시도 없다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     useApi({ found: true, initial: renewal({}), percentile: 404 });
     await renderPage();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("NotFoundError"));
     expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
     expect(screen.queryByText(/상위/)).toBeNull();
     expect(screen.queryByText(/엘로/)).toBeNull();
