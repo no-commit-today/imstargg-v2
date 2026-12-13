@@ -163,6 +163,12 @@
    "blob": "f94f612f24ff712a51b5aab924b4783c",
    "size": 12118,
    "type": "image/png"
+  },
+  "icon_leaderboards.png": {
+   "name": "icon_leaderboards.png",
+   "blob": "0cab62bfb3a95a07f5b3165c183e2c54",
+   "size": 9406,
+   "type": "image/png"
   }
  },
  "Samples": {

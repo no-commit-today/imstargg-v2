@@ -92,13 +92,15 @@ def filters(shape):
 CSS = '''/* 와이어프레임의 960 가운데 묶음을 800 왼쪽 정렬로: 이름과 트로피 사이가 벌어지고, 가운데 묶음은 다른 화면과 시작선이 어긋났다(조사 2.4, 외부 검토 2026-12-06) */
 .l-rank { width: 100%; max-width: 800px; }
 .l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
+/* 제목 앞 순위표 그림(팬 키트 icon_leaderboards, 꾸밈. 사람 지시 2026-12-13, 결정 기록 69장) */
+.l-title-icon { width: 32px; height: 32px; margin-right: var(--space-8); vertical-align: -6px; object-fit: contain; }
 '''
 
 
 def desktop():
     main = ('    <div class="l-rank l-stack-24">\n'
-            '    <div class="l-stack-4"><h1 class="title-1 l-reset">랭킹</h1><p class="small l-reset" style="color: var(--ink-2)">%s</p></div>\n'
-            '    %s\n    %s\n%s    </div>\n') % (UPDATED, tabs("desktop"), filters("desktop"), table("desktop"))
+            '    <div class="l-stack-4"><h1 class="title-1 l-reset"><img class="l-title-icon" src="%s" alt="">랭킹</h1><p class="small l-reset" style="color: var(--ink-2)">%s</p></div>\n'
+            '    %s\n    %s\n%s    </div>\n') % (c.ASSETS["fankit"]["icon_leaderboards"], UPDATED, tabs("desktop"), filters("desktop"), table("desktop"))
     return c.head("랭킹 — 데스크탑", CSS) + c.page_desktop("ranking", main) + c.tail((1440, 1800))
 
 
