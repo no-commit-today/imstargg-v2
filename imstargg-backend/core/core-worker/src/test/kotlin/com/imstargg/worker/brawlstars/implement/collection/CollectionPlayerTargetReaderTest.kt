@@ -142,12 +142,14 @@ class CollectionPlayerTargetReaderTest {
         every { candidateReader.read(any()) } returns candidates(idCount = 12, players(1L..8L))
 
         // when
-        val actual = sut.read(neededCount = 5, rate = CollectionPlayerCandidateRate(), isTarget = everyone)
+        val rate = CollectionPlayerCandidateRate()
+        val actual = sut.read(neededCount = 5, rate = rate, isTarget = everyone)
 
         // then
         assertThat(actual.players.map { it.id }).containsExactly(1L, 2L, 3L, 4L, 5L)
         assertThat(actual.targetCount).isEqualTo(8)
         assertThat(actual.readCount).isEqualTo(1)
+        assertThat(rate.value).isCloseTo(0.85 * 0.95 + (8.0 / 12) * 0.05, within(1e-9))
     }
 
     @Test

@@ -513,7 +513,7 @@ select count(*) from (
 | 통계 수집(core-worker) | 표시되고 `ACTIVE` 인 줄 |
 | 스냅샷 수집(core-worker) | 표시된 줄. 상태는 가리지 않는다([collection-player-snapshot.md](collection-player-snapshot.md)) |
 | 백분위(core-batch `playerPercentileJob`) | 스냅샷을 따르므로 표시된 플레이어([player-percentile.md](player-percentile.md)) |
-| 아이템 보유 통계(core-batch `brawlerItemOwnershipStatsJob`) | 등록된 플레이어(`player`, `ACTIVE`)에서 시작해 풀에 있고 표시된 태그만 남긴다. 모집단은 "표시된 풀 ∩ 등록된 플레이어" 그대로다. 풀(천만 줄 단위)을 다 돌지 않는다 |
+| 아이템 보유 통계(core-batch `brawlerItemOwnershipStatsJob`) | 등록된 플레이어(`player`, `ACTIVE`)에서 시작해 풀에 있고 표시된 태그만 남긴다. 모집단은 "표시된 풀 ∩ 등록된 플레이어" 그대로다. 풀(천만 줄 단위)을 다 돌지 않는다. 완료 로그의 `플레이어` 수는 배포 뒤 풀 줄 수가 아니라 표시된 풀의 등록 플레이어 수다(약 1,200만에서 약 100 으로 떨어진다) |
 
 ### 11.2 통계 수집의 뽑기
 
@@ -621,7 +621,7 @@ java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
 
 ### 11.6 배포와 되돌리기
 
-1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다.
+1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다. 잠금을 못 잡으면 배치 시간대를 피해 다시 시도한다.
 2. core-worker 와 core-batch 를 릴리스한다.
 3. 7일 동안 11.4 의 기준을 본다.
 
