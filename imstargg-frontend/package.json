@@ -1,6 +1,6 @@
 {
   "name": "imstargg-frontend",
-  "version": "1.10.0-SNAPSHOT",
+  "version": "1.10.0",
   "packageManager": "pnpm@11.2.2",
   "private": true,
   "scripts": {
