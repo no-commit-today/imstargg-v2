@@ -1,5 +1,9 @@
 package com.imstargg.api.statistics.implement.percentile
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import com.imstargg.CoreApiContextTest
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileGenerationEntity
 import com.imstargg.infrastructure.db.core.statistics.percentile.repository.PlayerPercentileGenerationJpaRepository
@@ -12,6 +16,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -181,6 +186,71 @@ class PlayerPercentileGenerationRepositoryWithCacheTest(
         release.countDown()
         assertThat(first.get(5, TimeUnit.SECONDS)).isNotNull()
         verify(exactly = 1) { repository.find(any()) }
+    }
+
+    @Test
+    fun `든 세대를 바꾸는 동안 함께 온 요청은 기다리지 않고 앞 세대로 답한다`() {
+        // given
+        val gen = saveGeneration("2026-12-13T02:00:00Z")
+        sut.findLatest()
+        val next = saveGeneration("2026-12-13T03:00:00Z")
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        every { repository.find(any()) } answers {
+            entered.countDown()
+            release.await(5, TimeUnit.SECONDS)
+            callOriginal()
+        }
+        now = now.plusSeconds(60)
+
+        // when
+        val first = CompletableFuture.supplyAsync { sut.findLatest() }
+        assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
+        val others = (1..8).map { CompletableFuture.supplyAsync { sut.findLatest() } }
+
+        // then
+        // 읽는 중인 요청을 풀기 전에 나머지가 끝난다(기다리지 않는다). 앞 세대를 들고 있으므로 앞 세대다
+        assertThat(others.map { it.get(2, TimeUnit.SECONDS)!!.id }).containsOnly(gen.id)
+        release.countDown()
+        assertThat(first.get(5, TimeUnit.SECONDS)!!.id).isEqualTo(next.id)
+        assertThat(sut.findLatest()!!.id).isEqualTo(next.id)
+        verify(exactly = 2) { repository.find(any()) }
+    }
+
+    @Test
+    fun `든 세대가 바뀔 때만 새 번호 · 앞 번호 · 읽은 시간을 info 한 줄로 남긴다`() {
+        // given
+        val logger = LoggerFactory.getLogger(PlayerPercentileGenerationRepositoryWithCache::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        val previousLevel = logger.level
+        logger.level = Level.INFO
+        logger.addAppender(appender)
+        try {
+            val gen = saveGeneration("2026-12-13T02:00:00Z")
+
+            // when
+            sut.findLatest() // 처음 든다
+            now = now.plusSeconds(60)
+            sut.findLatest() // 그대로다
+            cleanUp.all()
+            now = now.plusSeconds(60)
+            sut.findLatest() // 세대가 사라져 비운다
+
+            // then
+            val lines = appender.list.filter { it.level == Level.INFO }.map { it.formattedMessage }
+            assertThat(lines).hasSize(2)
+            assertThat(lines[0]).matches(
+                Regex.escape("[플레이어 백분위 조회] 든 세대를 바꿨다 - generationId=${gen.id}, previousGenerationId=없음, readMs=") +
+                    "\\d+",
+            )
+            assertThat(lines[1]).matches(
+                Regex.escape("[플레이어 백분위 조회] 든 세대를 바꿨다 - generationId=없음, previousGenerationId=${gen.id}, readMs=") +
+                    "\\d+",
+            )
+        } finally {
+            logger.detachAppender(appender)
+            logger.level = previousLevel
+        }
     }
 
     @Test

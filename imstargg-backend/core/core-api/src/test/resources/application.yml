@@ -48,4 +48,5 @@ app:
   # 컨텍스트 테스트는 요청마다 가장 새 세대의 번호를 확인한다
   statistics:
     player-percentile:
+      # 홀더는 번호만 견주고, CleanUp.all() 의 TRUNCATE 는 번호를 다시 시작하지 않고 잇는다. 컨텍스트 테스트는 이 둘에 기댄다
       latest-generation-read-interval: 0s

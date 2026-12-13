@@ -5,7 +5,10 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Repository
 import java.time.Clock
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
+
+private val log = KotlinLogging.logger {}
 
 @Repository
 class PlayerPercentileGenerationRepositoryWithCache(
@@ -13,8 +16,6 @@ class PlayerPercentileGenerationRepositoryWithCache(
     private val properties: PlayerPercentileProperties,
     private val clock: Clock,
 ) {
-    private val log = KotlinLogging.logger {}
-
     private val readLock = ReentrantLock()
 
     @Volatile
@@ -46,13 +47,23 @@ class PlayerPercentileGenerationRepositoryWithCache(
     }
 
     private fun readLatest(now: Instant) {
+        val startedAt = System.nanoTime()
+        val previousId = latest?.id
         try {
             val latestId = playerPercentileGenerationRepository.findLatestId()
             if (latestId == null) {
                 latest = null
-            } else if (latestId != latest?.id) {
+            } else if (latestId != previousId) {
                 // 번호와 세대 사이에 세대가 지워졌으면 null 을 든다(세대가 없다)
                 latest = playerPercentileGenerationRepository.find(latestId)
+            }
+            val heldId = latest?.id
+            if (heldId != previousId) {
+                val readMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
+                log.info {
+                    "[플레이어 백분위 조회] 든 세대를 바꿨다 - " +
+                        "generationId=${heldId ?: "없음"}, previousGenerationId=${previousId ?: "없음"}, readMs=$readMs"
+                }
             }
         } catch (ex: Exception) {
             log.warn(ex) { "[플레이어 백분위 조회] 가장 새 세대 읽기 실패" }

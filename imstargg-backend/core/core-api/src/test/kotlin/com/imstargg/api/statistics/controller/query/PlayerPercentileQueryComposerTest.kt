@@ -149,6 +149,100 @@ class PlayerPercentileQueryComposerTest(
         assertThat(result.brawlers.map { it.brawlerId }).contains(16999999L)
     }
 
+    @Test
+    fun `빈 계정은 값 없음이고 판정 값 하나만 달라도 빈 계정이 아니다`() {
+        // given
+        saveGeneration()
+        val variations: List<Pair<String, (PlayerEntityFixture) -> PlayerEntityFixture>> =
+            listOf(
+                "#HIGHEST" to { it.withHighestTrophies(100) },
+                "#LEVEL" to { it.withExpLevel(2) },
+                "#WIN3VS3" to { it.withVictories3vs3(1) },
+                "#WINSOLO" to { it.withVictoriesSolo(1) },
+                "#WINDUO" to { it.withVictoriesDuo(1) },
+            )
+        savePlayerBrawler(savePlayer(anEmptyAccount("#EMPTY")), brawlerBrawlStarsId = 16000000L, trophies = 0)
+        variations.forEach { (tag, change) ->
+            savePlayerBrawler(savePlayer(change(anEmptyAccount(tag))), brawlerBrawlStarsId = 16000000L, trophies = 0)
+        }
+        val twoBrawlers = savePlayer(anEmptyAccount("#BRAWLERS"))
+        savePlayerBrawler(twoBrawlers, brawlerBrawlStarsId = 16000000L, trophies = 0)
+        savePlayerBrawler(twoBrawlers, brawlerBrawlStarsId = 16000001L, trophies = 0)
+
+        // when
+        val empty = sut.getPercentile(BrawlStarsTag("#EMPTY"))
+        val notEmpty = (variations.map { it.first } + "#BRAWLERS").associateWith { sut.getPercentile(BrawlStarsTag(it)) }
+
+        // then
+        assertThat(empty).isEqualTo(PlayerPercentileResponse.EMPTY)
+        // 트로피 0 은 모든 계정이 같거나 높다
+        notEmpty.forEach { (tag, result) -> assertThat(result.trophy).`as`(tag).isEqualTo("100.00") }
+    }
+
+    @Test
+    fun `랭크의 시작 점수에 머문 미참가는 경쟁전 값이 없고 시즌 최고가 다르면 참가다`() {
+        // given
+        saveGeneration()
+        val stayed =
+            savePlayer(
+                aMe()
+                    .withBrawlStarsTag("#STAYED")
+                    .withRankedRank(PlayerRankedRankEmbeddable(value = 10, name = "DIAMOND_1"))
+                    .withRankedElo(3000)
+                    .withHighestSeasonRankedElo(3000),
+            )
+        savePlayerBrawler(stayed, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        val played =
+            savePlayer(
+                aMe()
+                    .withBrawlStarsTag("#PLAYED")
+                    .withRankedRank(PlayerRankedRankEmbeddable(value = 10, name = "DIAMOND_1"))
+                    .withRankedElo(3000)
+                    .withHighestSeasonRankedElo(3400),
+            )
+        savePlayerBrawler(played, brawlerBrawlStarsId = 16000000L, trophies = 300)
+
+        // when
+        val stayedResult = sut.getPercentile(BrawlStarsTag("#STAYED"))
+        val playedResult = sut.getPercentile(BrawlStarsTag("#PLAYED"))
+
+        // then
+        assertThat(stayedResult.ranked).isNull()
+        assertThat(stayedResult.trophy).isEqualTo("60.00")
+        assertThat(playedResult.ranked).isEqualTo("100.00")
+    }
+
+    @Test
+    fun `랭크를 받지 못하고 점수가 0 인 플레이어는 경쟁전 값이 없다`() {
+        // given
+        saveGeneration()
+        val player =
+            savePlayer(
+                aMe()
+                    .withRankedRank(PlayerRankedRankEmbeddable())
+                    .withRankedElo(0)
+                    .withHighestSeasonRankedElo(0),
+            )
+        savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
+
+        // when
+        val result = sut.getPercentile(BrawlStarsTag("#ME"))
+
+        // then
+        assertThat(result.ranked).isNull()
+        assertThat(result.trophy).isEqualTo("60.00")
+    }
+
+    private fun anEmptyAccount(tag: String): PlayerEntityFixture =
+        aPlayerEntity()
+            .withBrawlStarsTag(tag)
+            .withTrophies(0)
+            .withHighestTrophies(0)
+            .withExpLevel(1)
+            .withVictories3vs3(0)
+            .withVictoriesSolo(0)
+            .withVictoriesDuo(0)
+
     private fun aMe(): PlayerEntityFixture =
         aPlayerEntity()
             .withBrawlStarsTag("#ME")

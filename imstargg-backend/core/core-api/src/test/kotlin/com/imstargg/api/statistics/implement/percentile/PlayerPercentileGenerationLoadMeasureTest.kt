@@ -78,17 +78,27 @@ class PlayerPercentileGenerationLoadMeasureTest(
                 ).id!!
         distributionJpaRepository.saveAll(
             listOf(
-                distributionEntity(generationId, PlayerPercentileMetric.TROPHY, 0L, TROPHY_VALUE_COUNT),
-                distributionEntity(generationId, PlayerPercentileMetric.RANKED, 0L, RANKED_VALUE_COUNT),
+                distributionEntity(
+                    generationId = generationId,
+                    metric = PlayerPercentileMetric.TROPHY,
+                    brawlerBrawlStarsId = 0L,
+                    valueCount = TROPHY_VALUE_COUNT,
+                ),
+                distributionEntity(
+                    generationId = generationId,
+                    metric = PlayerPercentileMetric.RANKED,
+                    brawlerBrawlStarsId = 0L,
+                    valueCount = RANKED_VALUE_COUNT,
+                ),
             ),
         )
         (0 until BRAWLER_COUNT).forEach { i ->
             distributionJpaRepository.save(
                 distributionEntity(
-                    generationId,
-                    PlayerPercentileMetric.BRAWLER_TROPHY,
-                    FIRST_BRAWLER_ID + i,
-                    BRAWLER_VALUE_COUNT,
+                    generationId = generationId,
+                    metric = PlayerPercentileMetric.BRAWLER_TROPHY,
+                    brawlerBrawlStarsId = FIRST_BRAWLER_ID + i,
+                    valueCount = BRAWLER_VALUE_COUNT,
                 ),
             )
         }

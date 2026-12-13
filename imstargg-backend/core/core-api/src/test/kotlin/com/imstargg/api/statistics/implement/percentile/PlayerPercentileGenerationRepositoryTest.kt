@@ -58,22 +58,34 @@ class PlayerPercentileGenerationRepositoryTest(
         val other = generationJpaRepository.save(generationEntity(referenceAt = "2026-12-13T01:00:00Z"))
         distributionJpaRepository.saveAll(
             listOf(
-                distributionEntity(gen.id!!, PlayerPercentileMetric.TROPHY, 0L, 1_000, mapOf(0 to 400L, 500 to 600L)),
                 distributionEntity(
-                    gen.id!!,
-                    PlayerPercentileMetric.RANKED,
-                    0L,
-                    1_000,
-                    mapOf(3000 to 700L, 3200 to 300L),
+                    generationId = gen.id!!,
+                    metric = PlayerPercentileMetric.TROPHY,
+                    brawlerBrawlStarsId = 0L,
+                    denominator = 1_000,
+                    counts = mapOf(0 to 400L, 500 to 600L),
                 ),
                 distributionEntity(
-                    gen.id!!,
-                    PlayerPercentileMetric.BRAWLER_TROPHY,
-                    16000000L,
-                    1_000,
-                    mapOf(0 to 500L, 300 to 500L),
+                    generationId = gen.id!!,
+                    metric = PlayerPercentileMetric.RANKED,
+                    brawlerBrawlStarsId = 0L,
+                    denominator = 1_000,
+                    counts = mapOf(3000 to 700L, 3200 to 300L),
                 ),
-                distributionEntity(other.id!!, PlayerPercentileMetric.TROPHY, 0L, 1_000, mapOf(0 to 1_000L)),
+                distributionEntity(
+                    generationId = gen.id!!,
+                    metric = PlayerPercentileMetric.BRAWLER_TROPHY,
+                    brawlerBrawlStarsId = 16000000L,
+                    denominator = 1_000,
+                    counts = mapOf(0 to 500L, 300 to 500L),
+                ),
+                distributionEntity(
+                    generationId = other.id!!,
+                    metric = PlayerPercentileMetric.TROPHY,
+                    brawlerBrawlStarsId = 0L,
+                    denominator = 1_000,
+                    counts = mapOf(0 to 1_000L),
+                ),
             ),
         )
 
