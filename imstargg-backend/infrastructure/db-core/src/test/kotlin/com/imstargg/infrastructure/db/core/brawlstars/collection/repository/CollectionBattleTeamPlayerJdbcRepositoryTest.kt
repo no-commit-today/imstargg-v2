@@ -6,6 +6,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattl
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionFullBattleTeamPlayerRow
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -196,6 +197,140 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
         assertThat(found).isEmpty()
         assertThat(repository.findAll(CollectionBattleTeamPlayerTable.RANK, listOf(day), 0L, 100L)).hasSize(1)
     }
+
+    @Test
+    fun `전체 수집의 팀원 줄을 넣고 순번 0 줄의 태그를 읽는다`() {
+        // given
+        val duelPlayer =
+            (0..2).map { brawlerIdx ->
+                aFullBattleRow(battleId = 12L, teamIdx = 0, brawlerIdx = brawlerIdx, brawlStarsTag = "#DUEL1")
+            }
+        repository.saveAllFullBattleTeamPlayers(
+            duelPlayer +
+                listOf(
+                    aFullBattleRow(battleId = 12L, teamIdx = 1, brawlerIdx = 0, brawlStarsTag = "#DUEL2"),
+                    aFullBattleRow(battleId = 9L, brawlerIdx = 0, brawlStarsTag = "#BEFORE"),
+                    aFullBattleRow(battleId = 21L, brawlerIdx = 0, brawlStarsTag = "#AFTER"),
+                    aFullBattleRow(battleId = 15L, brawlerIdx = 0, brawlStarsTag = "#NEXTDAY", battleDate = nextDay),
+                ),
+        )
+
+        // when
+        val found = repository.findAllFullBattlePlayerTags(listOf(day), 10L, 20L)
+
+        // then
+        assertThat(found).containsExactlyInAnyOrder(
+            CollectionFullBattlePlayerTag(battleId = 12L, brawlStarsTag = "#DUEL1"),
+            CollectionFullBattlePlayerTag(battleId = 12L, brawlStarsTag = "#DUEL2"),
+        )
+        assertThat(jdbcTemplate.queryForObject("select count(*) from collection_full_battle_team_player", Int::class.java))
+            .isEqualTo(7)
+    }
+
+    @Test
+    fun `전체 수집의 팀원 줄은 없는 값을 NULL 로 넣는다`() {
+        // given
+        val row = aFullBattleRow(battleId = 10L, brawlerIdx = 0)
+
+        // when
+        repository.saveAllFullBattleTeamPlayers(listOf(row))
+
+        // then
+        val nullColumns =
+            jdbcTemplate.queryForObject(
+                "select count(*) from collection_full_battle_team_player where brawler_name is null " +
+                    "and brawler_trophy_change is null and stats_kills is null and stats_deaths is null " +
+                    "and stats_damage_dealt is null and stats_healing is null and stats_damage_taken is null " +
+                    "and stats_mode_stat_type is null and stats_mode_stat_value is null " +
+                    "and banned_brawler_brawlstars_id is null and banned_brawler_name is null",
+                Int::class.java,
+            )
+        assertThat(nullColumns).isEqualTo(1)
+    }
+
+    @Test
+    fun `전체 수집의 팀원 줄은 준 값을 그대로 넣는다`() {
+        // given
+        val row =
+            aFullBattleRow(battleId = 10L, teamIdx = 1, playerIdx = 2, brawlerIdx = 0).copy(
+                brawlerName = "alphaBrawler",
+                brawlerTrophyChange = 0,
+                stats = stats,
+                bannedBrawlerBrawlStarsId = 16000002L,
+                bannedBrawlerName = null,
+            )
+
+        // when
+        repository.saveAllFullBattleTeamPlayers(listOf(row))
+
+        // then
+        val saved =
+            jdbcTemplate
+                .queryForMap(
+                    "select battle_date, collection_full_battle_id, team_idx, player_idx, brawler_idx, brawlstars_tag, name, " +
+                        "brawler_brawlstars_id, brawler_name, brawler_power, brawler_trophies, brawler_trophy_change, " +
+                        "stats_kills, stats_deaths, stats_damage_dealt, stats_healing, stats_damage_taken, " +
+                        "stats_mode_stat_type, stats_mode_stat_value, banned_brawler_brawlstars_id, banned_brawler_name " +
+                        "from collection_full_battle_team_player",
+                ).mapKeys { it.key.lowercase() }
+        assertThat(saved["battle_date"].toString()).isEqualTo(day.toString())
+        assertThat(saved).containsEntry("collection_full_battle_id", 10L)
+        assertThat(saved).containsEntry("team_idx", 1)
+        assertThat(saved).containsEntry("player_idx", 2)
+        assertThat(saved).containsEntry("brawler_idx", 0)
+        assertThat(saved).containsEntry("brawlstars_tag", "#AAA1")
+        assertThat(saved).containsEntry("name", "alpha1")
+        assertThat(saved).containsEntry("brawler_brawlstars_id", 16000001L)
+        assertThat(saved).containsEntry("brawler_name", "alphaBrawler")
+        assertThat(saved).containsEntry("brawler_power", 11)
+        assertThat(saved).containsEntry("brawler_trophies", 701)
+        assertThat(saved).containsEntry("brawler_trophy_change", 0)
+        assertThat(saved).containsEntry("stats_kills", 3)
+        assertThat(saved).containsEntry("stats_deaths", 4)
+        assertThat(saved).containsEntry("stats_damage_dealt", 5)
+        assertThat(saved).containsEntry("stats_healing", 6)
+        assertThat(saved).containsEntry("stats_damage_taken", 8)
+        assertThat(saved).containsEntry("stats_mode_stat_type", "alphaStat")
+        assertThat(saved).containsEntry("stats_mode_stat_value", 9)
+        assertThat(saved).containsEntry("banned_brawler_brawlstars_id", 16000002L)
+        assertThat(saved).containsEntry("banned_brawler_name", null)
+    }
+
+    @Test
+    fun `전체 수집의 빈 목록을 넣거나 빈 날짜로 읽으면 아무 일도 없다`() {
+        // given
+        repository.saveAllFullBattleTeamPlayers(emptyList())
+        repository.saveAllFullBattleTeamPlayers(listOf(aFullBattleRow(battleId = 10L, brawlerIdx = 0)))
+
+        // when
+        val found = repository.findAllFullBattlePlayerTags(emptyList(), 0L, 100L)
+
+        // then
+        assertThat(found).isEmpty()
+        assertThat(repository.findAllFullBattlePlayerTags(listOf(day), 0L, 100L)).hasSize(1)
+    }
+
+    private fun aFullBattleRow(
+        battleId: Long,
+        teamIdx: Int = 0,
+        playerIdx: Int = 0,
+        brawlerIdx: Int,
+        brawlStarsTag: String = "#AAA1",
+        battleDate: LocalDate = day,
+    ) = CollectionFullBattleTeamPlayerRow(
+        battleDate = battleDate,
+        battleId = battleId,
+        teamIdx = teamIdx,
+        playerIdx = playerIdx,
+        brawlerIdx = brawlerIdx,
+        brawlStarsTag = brawlStarsTag,
+        name = "alpha1",
+        brawlerBrawlStarsId = 16000001L + brawlerIdx,
+        brawlerName = null,
+        brawlerPower = 11,
+        brawlerTrophies = 701,
+        brawlerTrophyChange = null,
+    )
 
     private fun aRow(
         battleId: Long,

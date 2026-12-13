@@ -428,6 +428,67 @@ create table if not exists stats_result_battle_team_player
 create table if not exists stats_result_battle_team_player_default partition of stats_result_battle_team_player default;
 -- 파티션 관리: partition-manage.sql 참조
 
+-- collection_full_battle table (파티셔닝: battle_date 기준)
+-- 역할: 전체 수집 전투(필터 없이 받은 전투). 헤더는 줄 하나가 전투 하나, 팀원 줄은 줄 하나가 브롤러 하나다.
+-- 응답에 없는 값은 NULL 로 둔다(기본값 없음).
+create sequence if not exists collection_full_battle_seq increment by 100;
+create table if not exists collection_full_battle
+(
+    collection_full_battle_id  bigint        not null default nextval('collection_full_battle_seq'),
+    battle_date                date          not null,
+    battle_key                 varchar(255)  not null,
+    battle_at                  timestamptz   not null,
+    event_brawlstars_id        bigint        not null,
+    event_mode_brawlstars_id   bigint        not null,
+    event_mode                 varchar(65)   not null,
+    event_map                  varchar(65)   null,
+    mode                       varchar(65)   null,
+    type                       varchar(65)   null,
+    result                     varchar(25)   null,
+    battle_rank                int           null,
+    duration                   int           null,
+    trophy_change              int           null,
+    star_player_brawlstars_tag varchar(45)   null,
+    level_brawlstars_id        int           null,
+    level_name                 varchar(65)   null,
+    has_brawler_list           boolean       not null,
+    player_brawlstars_tag      varchar(45)   not null,
+    created_at                 timestamptz   not null default now(),
+    updated_at                 timestamptz   not null default now(),
+    primary key (collection_full_battle_id, battle_date)
+) partition by range (battle_date);
+alter sequence collection_full_battle_seq owned by collection_full_battle.collection_full_battle_id;
+create unique index if not exists uk_collection_full_battle__battle_date_battle_key
+    on collection_full_battle (battle_date, battle_key);
+create table if not exists collection_full_battle_default partition of collection_full_battle default;
+
+create table if not exists collection_full_battle_team_player
+(
+    battle_date                  date         not null,
+    collection_full_battle_id    bigint       not null,
+    team_idx                     int          not null,
+    player_idx                   int          not null,
+    brawler_idx                  int          not null,
+    brawlstars_tag               varchar(45)  not null,
+    name                         varchar(105) not null,
+    brawler_brawlstars_id        bigint       not null,
+    brawler_name                 varchar(65)  null,
+    brawler_power                int          not null,
+    brawler_trophies             int          not null,
+    brawler_trophy_change        int          null,
+    stats_kills                  int          null,
+    stats_deaths                 int          null,
+    stats_damage_dealt           int          null,
+    stats_healing                int          null,
+    stats_damage_taken           int          null,
+    stats_mode_stat_type         varchar(45)  null,
+    stats_mode_stat_value        int          null,
+    banned_brawler_brawlstars_id bigint       null,
+    banned_brawler_name          varchar(65)  null,
+    primary key (battle_date, collection_full_battle_id, team_idx, player_idx, brawler_idx)
+) partition by range (battle_date);
+create table if not exists collection_full_battle_team_player_default partition of collection_full_battle_team_player default;
+
 create table if not exists stats_player
 (
     stats_player_id   bigint generated always as identity primary key,
