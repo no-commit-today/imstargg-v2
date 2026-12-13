@@ -2,7 +2,7 @@
 
 core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
 
-1단계에는 조회 API 와 화면이 없다. 운영은 이 문서의 요약 로그와 SQL 로만 본다.
+1단계에는 조회 API 와 화면이 없다. 잡의 운영은 이 문서의 요약 로그와 SQL 로 본다. 2단계에서 core-api 에 조회 API 를 더했다(7절). 화면은 아직 없다.
 
 설정은 `app.statistics.player-percentile.*` 이고 기본값이 설계가 고정한 값이다(`core/core-batch/src/main/resources/application.yml`). 창의 길이(`trophy-window-days`, `ranked-window-divisor`, `ranked-window-cap-hours`)는 바꾸면 다음 실행에 반영되고 다시 모을 것이 없다. 남기는 세대는 `keep-generations`(48)개다.
 
@@ -345,3 +345,84 @@ limit :n;
 - 힙 옵션(`JAVA_TOOL_OPTIONS`)은 더하지 않는다. 측정은 기본 최대 힙(512MiB)으로 했고 모자라지 않았다.
 - 첫 실행은 워커가 그때까지 받은 스냅샷을 모두 옮긴다(하루 약 43만 줄씩 쌓인 만큼). 며칠치가 쌓여 있으면 오래 걸리므로 첫 실행의 `옮기기` 줄을 본다. 쌓인 하루치마다 약 5~7분이다(43만 ÷ 1.8만 × 12~18초, 계산값). 한 시간을 넘기면 다음 정기 실행은 `concurrencyPolicy: Forbid` 로 건너뛰고, 끝날 때까지 세대는 없다.
 - 지점은 옮기기가 끝날 때에만 올라가므로 끊긴 첫 실행(파드 재시작, 노드의 네트워크 재시작, `activeDeadlineSeconds`)은 다음 실행이 처음부터 다시 읽는다(옮긴 줄은 건너뛴다). 며칠 넘게 쌓였으면 첫 따라잡기를 2절의 절차(정기 실행을 멈춘 수동 실행)로 하고, 만든 yaml 의 `activeDeadlineSeconds` · `backoffLimit` 을 본다.
+
+## 7. 조회 API
+
+core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다. 설계는 `docs/superpowers/specs/2026-12-13-player-percentile-stage-2-design.md` 4.2 ~ 4.4 다.
+
+### 7.1 경로와 응답
+
+`GET /v1/statistics/players/{tag}/percentile`. 인자는 태그뿐이다.
+
+```json
+{
+  "trophy": "8.07",
+  "ranked": null,
+  "brawlers": [
+    { "brawlerId": 16000000, "trophy": "4.52" },
+    { "brawlerId": 16000001, "trophy": "100.00" }
+  ]
+}
+```
+
+- 값은 표기 값(반올림, 소수 둘째 자리)이고 끝의 0 을 채운 문자열이다(`"84.00"`, `"0.01"`, `"100.00"`). 1절의 요약 로그의 백분위(넷째 자리 아래를 버린 값)와 자리 수가 다르다.
+- `trophy` · `ranked` 는 값이 없으면 `null` 이다. `brawlers` 에는 값이 있는 브롤러만 브롤러 ID 차례로 싣는다. 브롤러 ID 는 게임의 브롤러 ID 로, 분포의 `brawler_brawlstars_id` 와 같다.
+- 분모, 창, 기준 시각, 세대 번호, 계정 수는 싣지 않는다. 그 값은 1절의 요약 로그와 4절의 SQL 로 본다.
+- 값이 없어도 200 이다. 태그의 꼴이 틀렸을 때는 같은 자리의 플레이어 통계(`/v1/statistics/players/{tag}/…`)와 같은 상태로 답한다.
+
+값이 없는 경우. 차례대로 본다.
+
+1. 파드가 든 세대가 없다 → 모두 값 없음.
+2. 플레이어가 없거나 삭제된 플레이어다 → 모두 값 없음.
+3. 빈 계정이다 → 모두 값 없음. 판정은 집계와 같은 규칙이고, 브롤러 수는 저장된 보유 브롤러 줄의 수다. 보유 브롤러 줄이 하나도 없는 계정은 빈 계정이 아니어서 총 트로피는 나오고 `brawlers` 만 빈다.
+4. 총 트로피: 분포 줄이 없거나 분모가 하한(1,000) 미만이면 `null`.
+5. 경쟁전: 세대에 현재 시즌이 없거나, 플레이어의 시즌이 세대의 시즌과 다르거나, 랭크의 시작 점수에 머문 미참가이거나, 분포 줄이 없거나 분모가 하한 미만이면 `null`.
+6. 브롤러: 그 브롤러의 분포 줄이 없거나 분모가 하한 미만이면 싣지 않는다.
+
+값은 플레이어 테이블에 저장된 지금 값을 분포에 대어 낸다. 플레이어가 표본에 들었는지는 따지지 않는다. 가장 작은 값은 `"0.01"` 이다(모든 계정보다 높아도 그렇다). 값이 0 이어도 빈 계정이 아니면 `"100.00"` 이다.
+
+### 7.2 core-api 가 세대를 드는 방법
+
+- 파드마다 가장 새 세대(기준 시각이 가장 늦고, 같으면 ID 가 큰 것) 하나의 분포를 앱 안에 든다. 요청마다 분포를 DB 에서 읽지 않는다. 요청마다의 DB 읽기는 플레이어와 보유 브롤러뿐이다.
+- 확인 간격은 `app.statistics.player-percentile.latest-generation-read-interval` 이다(`core/core-api/src/main/resources/application.yml`, 60초). 0 이면 요청마다 확인하고, 음수면 기동하지 않는다.
+- 간격이 지난 뒤 온 요청 하나가 가장 새 세대의 번호만 읽어(한 줄) 든 세대와 견준다. 번호가 다를 때만 그 세대의 분포 줄을 모두 읽어 통째로 바꾼다. 확인과 읽기는 파드 안에서 하나만 돌고, 그동안 온 요청은 들고 있던 세대로 답한다. 따로 도는 타이머는 없다. 요청이 없으면 확인도 없다.
+- 기동 뒤 첫 요청이 첫 읽기를 한다. 그 읽기가 끝나기 전에 함께 온 요청은 값 없음으로 답한다.
+- 파드마다 따로 든다. 새 세대가 나면 길게는 간격만큼 파드끼리 이웃한 세대로 답한다. 그 사이에 새로 고치면 표기가 한 번 오갈 수 있다.
+- 배치가 멈추면 마지막 세대로 계속 답한다. 낡았다고 값을 거두지 않는다. 경쟁전은 시즌이 넘어가면 플레이어의 시즌이 세대의 시즌과 달라져 값이 없어진다.
+- 세대 테이블이 비면 다음 확인에서 든 세대를 놓고 모두 값 없음으로 답한다.
+- 번호나 분포를 읽지 못하면 warn 로그 `[플레이어 백분위 조회] 가장 새 세대 읽기 실패` 를 예외와 함께 남기고, 들고 있던 세대로 계속 답한다. 다음 확인은 간격 뒤다. 기동 뒤 첫 읽기가 실패한 파드는 든 세대가 없으므로 다음 확인까지 모든 요청에 값 없음(200)으로 답한다.
+
+### 7.3 값이 안 보일 때
+
+1. **세대가 있는가.** 1절의 `다시 세기` 요약 줄이 최근에 있는지, `select player_percentile_generation_id, reference_at, ranked_season_id from player_percentile_generation order by reference_at desc, player_percentile_generation_id desc limit 1` 이 줄을 내는지 본다. 막 났으면 간격(60초)이 지나고 요청이 온 뒤에 바뀐다.
+2. **읽기가 실패하는가.** core-api 파드마다 warn 로그 `[플레이어 백분위 조회] 가장 새 세대 읽기 실패` 를 찾는다. 기동 직후에 있었으면 그 파드는 다음 확인까지 값이 없다. 한 파드만 값이 없으면 그 파드의 로그를 본다.
+3. **플레이어가 값 없음의 경우에 드는가.** 플레이어 테이블에서 판정에 드는 열을 본다.
+
+   ```sql
+   select p.status, p.trophies, p.highest_trophies, p.exp_level, p.victories_3vs3, p.victories_solo, p.victories_duo,
+          p.ranked_season_id, p.ranked_rank, p.ranked_elo, p.highest_season_ranked_elo,
+          (select count(*) from player_brawler b where b.player_id = p.player_id) as brawler_count
+   from player p
+   where p.brawlstars_tag = '<태그>';
+   ```
+
+   - 줄이 없으면 없는 플레이어, `status` 가 `DELETED` 면 삭제된 플레이어다.
+   - 빈 계정 판정은 4절의 SQL 의 `not (…)` 조건과 같다(`brawler_count` 는 위의 수).
+   - 경쟁전만 없으면 `ranked_season_id` 가 위 1 의 SQL 이 낸 세대의 `ranked_season_id` 와 같은지, 랭크의 시작 점수(4절의 표)에 점수와 시즌 최고가 함께 머물렀는지 본다.
+4. **분모가 하한 미만인가.** 한 지표 · 한 브롤러만 없으면 4절의 "한 값의 백분위" SQL 로 그 줄의 `denominator` 를 본다. 1,000 미만이면 값이 없다. 브롤러의 줄이 없으면 그 세대의 창에 그 브롤러로 센 계정이 없는 것이다.
+
+### 7.4 읽기 측정
+
+운영 풀 크기의 합성 세대 한 벌을 읽는 시간과, 읽은 세대가 드는 힙을 쟀다(2026-12-13, `PlayerPercentileGenerationLoadMeasureTest`, `@Tag("develop")`). 잰 것은 번호로 한 세대의 분포 줄을 모두 읽어 든 모양을 만드는 일(세대를 바꿀 때 하는 읽기)이다.
+
+- **자료**: 세대 하나에 분포 111줄(총 트로피 1줄에 값 150,000가지, 경쟁전 1줄에 12,000가지, 브롤러 109줄에 3,300가지씩), 값 가짓수의 합 521,700, 값마다 계정 수 1, 분모 3,000,000. jsonb 를 글자로 낸 크기(`octet_length(counts::text)` 의 합)는 5,807,490바이트, 테이블에 저장된 크기(`pg_column_size` 의 합)는 1.8MB 다. 크기는 [player-percentile-measure.md](player-percentile-measure.md) 의 잰 값(111줄, 5.7MB, 521,431)에 맞췄다.
+- **환경**: Apple M4 Pro(12코어, 메모리 24GiB) 한 대. PostgreSQL 18.3 은 같은 기계의 Docker 컨테이너이고, 빈 임시 DB 에 `schema.sql` 을 적용하고 `ddl-auto=validate` 로 붙였다. 테스트 JVM 은 Java 25, 최대 힙 512MiB(Gradle 테스트 기본값)다. 운영의 core-api 파드와 운영 DB 에서 잰 것이 아니다.
+- **읽는 시간**: 같은 세대를 다섯 번 이어 읽었다. 두 번 돌렸다.
+
+  | 실행 | 1번째 | 2번째 | 3번째 | 4번째 | 5번째 |
+  |---|---|---|---|---|---|
+  | 1 | 204ms | 83ms | 82ms | 82ms | 75ms |
+  | 2 | 201ms | 94ms | 83ms | 92ms | 82ms |
+
+  첫 읽기만 두 배 남짓 길다. 이 읽기 경로를 처음 타는 때라고 보지만 까닭을 따로 재지는 않았다.
+- **힙**: 읽은 세대 하나를 든 채 GC 한 뒤와, 놓고 GC 한 뒤의 사용 힙의 차가 7.3MB 다(두 실행 모두). 바꾸는 동안 잠깐 드는 양(두 세대와 읽은 묶음이 함께 있는 때)은 재지 않았다.
