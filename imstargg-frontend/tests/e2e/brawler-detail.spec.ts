@@ -163,8 +163,9 @@ async function headHeights(page: Page) {
     const shown = (el: Element) => getComputedStyle(el).display !== "none";
     const hero = document.querySelector("#overview")!;
     const keys = Array.from(document.querySelectorAll("dl.isg-keys")).find(shown);
-    // 메타 줄과 받는 동안의 자리는 같은 클래스(BrawlerScreen 의 META_LINE)다.
-    const meta = document.querySelector('main p[class="text-(length:--fs-small) leading-(--lh-small) text-ink-2"]');
+    // 메타 줄과 받는 동안의 자리(글자 없는 덩어리 한 줄)는 '지표 거르기' 줄과 같은 감싸개 안의 p 하나다.
+    // 받는 동안에는 글자가 없어 글자로 찾지 못하고, Tailwind 클래스 글자는 배치를 고치면 달라지므로 자리로 찾는다.
+    const meta = document.querySelector('[role="group"][aria-label="지표 거르기"] ~ p');
     const next = document.querySelector('[role="group"][aria-label="통계 거르기"]')!;
     return {
       hero: h(hero),

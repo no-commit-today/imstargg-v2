@@ -41,7 +41,8 @@ TILE_VALUES = {"StatusEffect": {"S": "SnowTileSlow", "w": "TileSpeedUp", "z": "T
 KNOWN_MODES = frozenset({
     "AirHockey", "Arena", "BasketBrawl", "BigGame", "BombHeist", "BossFight", "Bounty", "BrawlBall", "BrawlBall5v5", "CTF",
     "Cooking", "CoopCooking", "Deathmatch", "Deathmatch5v5", "DeathmatchFFA", "DuoShowdown", "Extraction", "GemGrab",
-    "GemGrab5v5", "Heist", "HunterSurvivor", "Invasion", "KillConfirmed", "KingOfHill", "Knockout", "Knockout5v5",
+    "GemGrab5v5", "Heist", "HunterSurvivor", "Invasion", "KillConfirmed", "KingOfHill", "KingOfHill2v2",
+    "Knockout", "Knockout2v2", "Knockout5v5",
     "LargeShowdown", "LargeShowdownDuo", "LoadedDuoShowdown", "LoadedShowdown", "MechaVan", "PaintBall", "Payload",
     "RoboRumble", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt", "TrioShowdown", "VolleyBrawl"})
 # The modes whose markers carry an id in the metadata, and the code of those markers.

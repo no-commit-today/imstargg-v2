@@ -99,7 +99,7 @@ class RulesTest(unittest.TestCase):
         # 7. the new grade for rules with no screen at all
         self.assertEqual({c for c, e in r.items() if e["grade"] == "inferred-no-screen"},
                          {"tile3d:w", "tile3d:z", "tile3d:x", "tile3d:v", "rope_rule", "healing", "blend8", "gem_5v5", "superhockey_puck", "goal_mode_unscreened",
-                          "cooking_wok", "spawn_hunter"})
+                          "cooking_wok", "spawn_hunter", "hotzone_2v2"})
         # 8. colour transform clamping and right clipping are element causes; of the global ones only order_obj_tile
         # still blocks, the lossless screens confirmed the other two
         self.assertEqual((r["ct_clamp"]["tier"], r["clip_right"]["tier"]), ("element", "element"))
