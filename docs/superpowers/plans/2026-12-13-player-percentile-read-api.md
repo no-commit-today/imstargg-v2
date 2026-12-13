@@ -725,7 +725,7 @@ fun `등록되지 않은 브롤러의 보유 줄도 분포가 있으면 싣는�
 
 주석만 있는 테스트는 구현할 때 본문을 채운다(준비 한두 줄과 `isEqualTo(PlayerPercentileResponse.EMPTY)`).
 
-`PlayerPercentileControllerTest`(`@AutoConfigureMockMvc`, 조합기는 `@MockkBean` — `PlayerStatsControllerTest` 와 같은 방식):
+`PlayerPercentileControllerTest`(`@AutoConfigureMockMvc`, 조합기는 `@MockkBean` — `PlayerStatsControllerTest` 와 같은 방식): 경로의 태그는 URI 템플릿으로 넘긴다(글자 그대로 `%23TAG` 를 쓰면 두 번 인코딩된다). 조합기 스텁에 `any()` 를 쓰지 않는다(MockK 가 검증 있는 값 클래스의 무작위 값을 만들지 못한다). 구현 중에 고친 것이다.
 
 ```kotlin
 @Test
@@ -733,7 +733,7 @@ fun `백분위를 200 으로 돌려준다`() {
     every { playerPercentileQueryComposer.getPercentile(BrawlStarsTag("#TAG")) } returns
         PlayerPercentileResponse(trophy = "8.07", ranked = null, brawlers = listOf(PlayerBrawlerPercentileResponse(16000000L, "84.00")))
 
-    mockMvc.get("/v1/statistics/players/%23TAG/percentile").andExpect {
+    mockMvc.get("/v1/statistics/players/{tag}/percentile", "#TAG").andExpect {
         status { isOk() }
         jsonPath("$.trophy") { value("8.07") }
         jsonPath("$.ranked") { value(null) }
@@ -745,8 +745,8 @@ fun `백분위를 200 으로 돌려준다`() {
 
 @Test
 fun `값이 없어도 200 이다`() {
-    every { playerPercentileQueryComposer.getPercentile(any()) } returns PlayerPercentileResponse.EMPTY
-    mockMvc.get("/v1/statistics/players/%23TAG/percentile").andExpect {
+    every { playerPercentileQueryComposer.getPercentile(BrawlStarsTag("#TAG")) } returns PlayerPercentileResponse.EMPTY
+    mockMvc.get("/v1/statistics/players/{tag}/percentile", "#TAG").andExpect {
         status { isOk() }
         jsonPath("$.brawlers.length()") { value(0) }
     }
