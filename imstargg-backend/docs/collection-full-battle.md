@@ -106,7 +106,7 @@ order by players desc;
 - 키 이름과 차례는 바꾸지 않는다. 새 키는 끝에 더한다. 5절의 표가 이 키로 계산한다.
 - 모든 로그는 `[전체 전투 수집]` 으로 시작한다.
   - info: 요약, `battlelog 없음(404) — 수집 제외 tag=…`.
-  - warn: `API 점검 중 감지 tag=…`, `점검 등록 실패 — 이 틱은 점검으로 멈춘다`, `API 오류 status=… tag=…`, `API 통신 실패 tag=…`, `만들 수 없는 전투를 건너뛴다 tag=… battleTime=…`(예외 메시지에 응답이 실린다), `틱을 넘기지 못했다`, `요약을 남기지 못했다`.
+  - warn: `API 점검 중 감지 tag=…`, `점검 등록 실패 — 이 틱은 점검으로 멈춘다`, `인터럽트되어 남은 플레이어를 부르지 않는다`, `API 오류 status=… tag=…`, `API 통신 실패 tag=…`, `만들 수 없는 전투를 건너뛴다 tag=… battleTime=…`(예외 메시지에 응답이 실린다), `틱을 넘기지 못했다`, `요약을 남기지 못했다`.
   - error: `틱 처리 실패`, `저장 실패 tag=…`, `처리 실패 tag=…`.
   - 로그 없음: 넘긴 틱, 점검으로 쉰 틱. 요약의 수로만 보인다.
 
@@ -159,7 +159,9 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 
 사흘 뒤 이 표로 계속할지 정한다.
 
-**먼저 "넣고 있다"를 본다.** `insertedBattles` 가 0 이면 넘긴 틱 0, 표시 없는 플레이어 0건, 기본 파티션 0줄은 아무 뜻이 없다. 요약 로그가 없는 구간은 0 으로 치지 않는다. 실패한 틱도 세므로 켜진 파드는 5분마다 요약을 남긴다. 요약이 없는 구간은 파드가 없었거나 꺼져 있던 것이다.
+**먼저 "넣고 있다"를 본다.** `insertedBattles` 가 0 이면 넘긴 틱 0, 표시 없는 플레이어 0건, 기본 파티션 0줄은 아무 뜻이 없다. 요약 로그가 없는 구간은 0 으로 치지 않는다. 실패한 틱도 세므로 요약이 없는 구간은 파드가 없었거나 꺼져 있던 것이다.
+
+- 첫 요약의 `elapsedMs` 에는 기동 시간이 조금 든다. 스케줄 스레드가 밀리면 요약 줄이 5분마다 나오지 않을 수 있다. 그래서 빠진 구간은 줄 수로 세지 않고, 파드마다 Σ`elapsedMs` 를 그 사이의 벽시계 시간과 견줘 본다.
 
 | 재는 것 | 다음으로 가는 값 | 넘으면 | 보는 곳 |
 |---|---|---|---|
@@ -238,6 +240,8 @@ order by 1;
 
 ### 이전 판으로 되돌리기
 
+먼저 한 번도 켜지 않았는지 본다. 풀의 표시 없는 줄(`select count(*) from stats_player where not statistics_target;`)이 0 이고 `collection_full_battle` 이 비었어야 한다(`select count(*) from collection_full_battle;`). 둘 중 하나라도 0 이 아니면 켠 적이 있는 것으로 보고 아래 "한 번이라도 켰다면"을 따른다.
+
 **한 번도 켜지 않았다면** 여느 릴리스처럼 이전 판(core-worker 1.4.0 · core-batch 1.6.0 등)으로 되돌린다. 켜기 전에는 새 테이블이 비어 등록 잡이 표시 없는 줄을 넣지 않았다. 마이그레이션 둘(표시 열과 기본값 참, 새 테이블)은 남긴다. 이전 판의 파티션 잡은 새 테이블의 파티션을 만들지 않는다. 다시 올리기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
 
 **한 번이라도 켰다면 이전 판으로 되돌리지 않는다.** 풀에 표시 없는 줄이 있다. 이전 판은 표시를 모른다. 옛 통계 수집은 그 줄을 뽑아 통계 수집이 준다. 옛 스냅샷 수집과 옛 보유 통계는 풀의 상태도 표시도 보지 않아 그 줄이 스냅샷과 백분위에 들어간다. 스냅샷과 값 테이블은 줄을 지우지 않는다.
@@ -258,11 +262,20 @@ order by 1;
    kubectl -n <네임스페이스> get jobs,pods | grep stats-player-sync
    ```
 
+   클러스터 밖에서 띄운 실행은 위 명령에 보이지 않는다. 배치는 잡 실행 이력을 DB 에 남기지 않는다(Spring Batch 메타 테이블이 없다). 그래서 DB 에 붙은 배치 연결로 본다. 아래가 0줄이어야 한다. 줄이 있으면 어느 잡인지 그 실행의 로그로 가른다(배치는 잡마다 따로 뜨는 같은 이름의 앱이다).
+
+   ```sql
+   select pid, backend_start, state, left(query, 80) as query
+   from pg_stat_activity
+   where application_name = 'imstargg-core-batch';
+   ```
+
 4. 표시 없는 줄이 스냅샷 · 백분위 값 테이블에 없음을 확인한다(5절의 첫 SQL). 있으면 여기서 멈춘다. 그 값과 그 뒤에 센 분포를 대조한다.
 5. 표시 없는 줄을 다른 테이블로 옮기고 풀에서 지운다.
-6. **옛 판을 띄우기 직전에** 풀의 표시 없는 줄이 0건인지 다시 본다(`select count(*) from stats_player where not statistics_target;`). 0 이 아니면 3 으로 돌아간다.
+6. **옛 판을 띄우기 직전에** 다시 본다. 3의 첫 명령으로 `.spec.suspend` 가 여전히 `true` 인지, 풀의 표시 없는 줄이 0건인지(`select count(*) from stats_player where not statistics_target;`)다. 둘 중 하나라도 어긋나면 2 로 돌아간다.
 7. 이전 판으로 내린다. 등록 잡의 예약은 배치가 이전 판으로 바뀐 뒤 다시 켠다.
 
+- **ArgoCD 가 `suspend` 를 되돌리는지는 확인하지 못했다.** 배포 값은 ArgoCD 가 `main` 에서 읽어 자동 동기화(selfHeal)하므로, 손으로 바꾼 `suspend` 를 되돌릴 수 있다. 이 리포의 배포 값(`imstargg-deploy/apps/prod/core-batch/values.yaml`)은 `suspend` 를 적지 않고, 차트의 CronJob 틀과 ArgoCD 의 Application 설정은 이 리포 밖에 있다([player-percentile.md](player-percentile.md) 2절과 같다). 그래서 2 뒤부터 6 까지 `.spec.suspend` 가 `true` 로 남아 있는지 거듭 본다. 되돌려진 것을 보면 거기서 멈추고 사용자에게 알린다.
 - 표시 없는 줄의 상태를 "전투 기록 없음"으로 한꺼번에 바꿔 막지 않는다. 옛 스냅샷 수집은 상태를 보지 않아 막지 못하고, 진짜 404 와 가를 수 없게 된다.
 
 ## 8. 설정과 코드
