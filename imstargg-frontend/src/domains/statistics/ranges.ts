@@ -10,6 +10,11 @@ export const STATS_TIER_RANGES = [
 ] as const;
 export type StatsTierRange = (typeof STATS_TIER_RANGES)[number];
 
+/** 경쟁전 구간(신화+ · 전설+ · 마스터+). 밴률은 이 구간에만 값이 있다. */
+export function isRankedRange(range: StatsTierRange): boolean {
+  return range.startsWith("RANKED_");
+}
+
 export const BRAWLER_TROPHY_RANGES = [
   "TROPHY_500_PLUS",
   "TROPHY_1000_PLUS",

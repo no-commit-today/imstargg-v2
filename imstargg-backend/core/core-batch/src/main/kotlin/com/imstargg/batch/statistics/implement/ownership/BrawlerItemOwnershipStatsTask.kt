@@ -27,7 +27,7 @@ class BrawlerItemOwnershipStatsTask(
         writer.write(result)
 
         log.info {
-            "[$JOB_NAME] 완료 - 플레이어: ${totalRead}건, 집계: ${result.totalEntityCount}건 " +
+            "[$JOB_NAME] 완료 - 표시된 풀의 등록 플레이어: ${totalRead}명, 집계: ${result.totalEntityCount}건 " +
                 "(기어: ${result.gears.size}, 가젯: ${result.gadgets.size}, 스타파워: ${result.starPowers.size}, " +
                 "하이퍼차지: ${result.hyperCharges.size}, 버피: ${result.buffies.size})"
         }

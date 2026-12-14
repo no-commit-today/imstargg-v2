@@ -935,10 +935,14 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
   /* 펴는 표(통계 목록): 고정 폭 열이 왼쪽에 몰려 표의 오른쪽 절반이 비지 않게 열을 표 폭에 비례해 편다.
      끝의 핀 열은 숫자 열과 떨어져 시작한다 */
-  /* 비율: 이름 24% · 티어 7% · 숫자 · 넓은 열 · 큰 숫자 열 10% — 모든 열이 비율이라 간격이 고르다(사람 결정 2026-12-07 '균등 %') */
+  /* 비율: 이름 24% · 티어 7% · 숫자 · 큰 숫자 열 8.5% · 넓은 열 10% — 모든 열이 비율이라 간격이 고르다(사람 결정 2026-12-07 '균등 %').
+     처음엔 숫자 열이 모두 10% 였다. 2026-12-14 사람 결정으로 숫자 · 큰 숫자 열만 8.5% 로 줄이고 넓은 열은 10% 로 남겼다:
+     보유 브롤러 표에 숫자 열이 늘어 끝의 빌드 칸이 좁아졌다. 그림이 다 찬 줄(기어 일곱 · 버피 셋, 334px)은 10% 에서 1440 에서도 두 줄이었고,
+     이 비율로 1200 부터 한 줄이다(1024~1199 에서는 그런 줄만 두 줄). 넓은 열까지 8.5% 면 1024 에서 100만 이상 전투 수(글자 72px)가 칸 안쪽(67px)을 넘는다 */
   .isg-table--spread:not([data-shape="mobile"]) .isg-col-name { width: 24%; }
   .isg-table--spread:not([data-shape="mobile"]) .isg-col-tier { width: 7%; }
-  .isg-table--spread:not([data-shape="mobile"]) :is(.isg-col-num, .isg-col-num:last-child, .isg-col-wide, .isg-col-count, .isg-col-count:last-child) { width: 10%; }
+  .isg-table--spread:not([data-shape="mobile"]) :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-wide { width: 10%; }
   /* 끝 열: 실제 마지막 칸은 숨은 펼침 열이라 그 앞 칸도 끝 열로 본다 */
   .isg-table--spread:not([data-shape="mobile"]) th.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)),
   .isg-table--spread:not([data-shape="mobile"]) td.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)) { padding-left: var(--space-32); }
@@ -964,7 +968,8 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
 .isg-table--spread[data-shape="desktop"] .isg-col-name { width: 24%; }
 .isg-table--spread[data-shape="desktop"] .isg-col-tier { width: 7%; }
-.isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-wide, .isg-col-count, .isg-col-count:last-child) { width: 10%; }
+.isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
+.isg-table--spread[data-shape="desktop"] .isg-col-wide { width: 10%; }
 .isg-table--spread[data-shape="desktop"] th.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)),
 .isg-table--spread[data-shape="desktop"] td.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)) { padding-left: var(--space-32); }
 .isg-table[data-shape="desktop"] .isg-col-toggle,
@@ -1268,6 +1273,9 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   border-radius: var(--block-radius);
   background: var(--surface);
 }
+/* 칸이 넷 이상이면(브롤러 상세 경쟁전 구간: 티어 · 승률 · 픽률 · 밴률) 1024 미만은 두 칸씩 줄을 바꾼다(2×2).
+   한 줄 넷은 360 에서 칸이 68px 라 22px 값('100.0%' 85px · '50.3%' 71px)이 들지 않았다(운영 화면 실측 2026-12-14, 사람 선택 2×2) */
+.isg-keys:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 .isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
@@ -1279,10 +1287,12 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__sub { display: block; }
+  .isg-keys:not([data-shape="mobile"]):has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
 }
 .isg-keys[data-shape="desktop"] { padding: var(--space-20); }
 .isg-keys[data-shape="desktop"] .isg-keys__label { font-size: 13px; line-height: 18px; }
 .isg-keys[data-shape="desktop"] .isg-keys__sub { display: block; }
+.isg-keys[data-shape="desktop"]:has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
 
 /* ── Card ── */
 /* 테두리 없이 바탕과의 면 차이로 갈린다. 1024 미만은 모서리 16·제목 16/24, 이상은 12·18/26. 안쪽은 16 */

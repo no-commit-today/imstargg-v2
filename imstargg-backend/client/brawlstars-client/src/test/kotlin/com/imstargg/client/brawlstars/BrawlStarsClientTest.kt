@@ -253,6 +253,79 @@ class BrawlStarsClientTest {
         assertThat(player.bannedBrawler).isNull()
     }
 
+    private fun getBattleWithLevel(levelField: String): BattleResultResponse {
+        server
+            .expect(requestTo("http://localhost/v1/players/%23AAA1/battlelog"))
+            .andRespond(
+                withSuccess(
+                    """
+                    {
+                      "items": [
+                        {
+                          "battleTime": "20261102T010203.000Z",
+                          "event": { "id": 0, "mode": "unknown", "modeId": 0, "map": null },
+                          "battle": {
+                            "mode": "lastStand",
+                            "type": "soloRanked",
+                            "result": "victory",
+                            "duration": 120,
+                            $levelField
+                            "players": []
+                          }
+                        }
+                      ],
+                      "paging": { "cursors": {} }
+                    }
+                    """.trimIndent(),
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+        return sut
+            .getPlayerRecentBattles("#AAA1")
+            .items
+            .single()
+            .battle
+    }
+
+    @Test
+    fun `난이도가 있으면 읽는다`() {
+        val battle = getBattleWithLevel(""""level": {"name": "Impossible VI", "id": 10},""")
+
+        assertThat(battle.level!!.id).isEqualTo(10)
+        assertThat(battle.level!!.name).isEqualTo("Impossible VI")
+    }
+
+    @Test
+    fun `난이도가 없으면 null 이다`() {
+        val battle = getBattleWithLevel("")
+
+        assertThat(battle.level).isNull()
+    }
+
+    @Test
+    fun `난이도의 키가 이름 하나만 와도 읽기가 깨지지 않는다`() {
+        val battle = getBattleWithLevel(""""level": {"name": "X"},""")
+
+        assertThat(battle.level!!.id).isNull()
+        assertThat(battle.level!!.name).isEqualTo("X")
+    }
+
+    @Test
+    fun `난이도의 키가 ID 하나만 와도 읽기가 깨지지 않는다`() {
+        val battle = getBattleWithLevel(""""level": {"id": 3},""")
+
+        assertThat(battle.level!!.id).isEqualTo(3)
+        assertThat(battle.level!!.name).isNull()
+    }
+
+    @Test
+    fun `난이도가 빈 객체여도 읽기가 깨지지 않는다`() {
+        val battle = getBattleWithLevel(""""level": {},""")
+
+        assertThat(battle.level!!.id).isNull()
+        assertThat(battle.level!!.name).isNull()
+    }
+
     @Test
     fun `nameColor 가 null 인 플레이어 응답을 디코딩한다`() {
         // given

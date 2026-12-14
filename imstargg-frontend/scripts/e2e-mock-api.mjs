@@ -22,6 +22,15 @@ function load(rel) {
   return cache.get(rel);
 }
 
+/**
+ * 1인 통계에 밴률을 붙인 복사본. 운영 API 처럼 경쟁전 구간이면 값(픽스처는 지어내지 않고 그 항목의 pickRate 를 쓴다), 트로피 구간이면 null.
+ * load 가 파일을 캐시하므로 원본을 고치지 않는다(고치면 다음 요청이 오염된다).
+ */
+function withBanRate(body, tierRange) {
+  const ranked = (tierRange ?? "").startsWith("RANKED_");
+  return { ...body, items: body.items.map((item) => ({ ...item, banRate: ranked ? item.pickRate : null })) };
+}
+
 const tags = load("tags.json");
 const players = load("players.json").content;
 const clubs = load("clubs.json").content;
@@ -169,7 +178,7 @@ const routes = [
   [
     "GET",
     /^\/v1\/statistics\/brawler\/result$/,
-    (_m, sp) => load(sp.get("eventId") ? "statistics/result-event.json" : "statistics/result-all.json"),
+    (_m, sp) => withBanRate(load(sp.get("eventId") ? "statistics/result-event.json" : "statistics/result-all.json"), sp.get("tierRange")),
   ],
   ["GET", /^\/v1\/statistics\/brawler\/rank$/, () => load("statistics/rank.json")],
   ...["pair", "trio", "enemy"].map((type) => [

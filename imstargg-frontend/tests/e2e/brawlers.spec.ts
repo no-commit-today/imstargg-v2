@@ -189,3 +189,30 @@ test("행 링크: 다음 쪽을 기다리는 동안 그 링크 안에만 대기 
   await expect(page.locator("span.isg-pending")).toHaveCount(0);
   await expect(cell).not.toHaveCSS("color", ink3);
 });
+
+// 경쟁전 밴률(설계 docs/superpowers/specs/2026-12-14-brawler-ban-rate-screen-design.md): 픽스처 API 는 경쟁전 구간에만 banRate 를 준다.
+test("1440px: 마스터+ 로 바꾸면 밴률 열이 서고, 트로피 1,000+ 로 돌아오면 사라진다", async ({ page }) => {
+  await open(page, 1440);
+  const table = page.getByRole("table", { name: "브롤러 티어 표" });
+  const header = table.getByRole("columnheader", { name: /밴률/ });
+  await expect(header).toHaveCount(0);
+  await hydrated(page);
+  const tier = page.getByRole("combobox", { name: /^티어 구간/ });
+  await tier.click();
+  await page.getByRole("option", { name: "마스터+" }).click();
+  await expect(header).toBeVisible();
+  await tier.click();
+  await page.getByRole("option", { name: "트로피 1,000+" }).click();
+  await expect(header).toHaveCount(0);
+});
+
+test("390px: 마스터+ 에서 첫 행을 펼치면 첫 항목이 밴률이다", async ({ page }) => {
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/brawlers?tier=RANKED_MASTERS_PLUS");
+  const table = page.getByRole("table", { name: "브롤러 티어 표" });
+  await expect(table).not.toHaveAttribute("aria-busy", "true");
+  await hydrated(page);
+  await table.locator(".isg-table__toggle").first().click();
+  await expect(table.locator(".isg-table__detail:not([hidden]) dt").first()).toHaveText("밴률");
+});

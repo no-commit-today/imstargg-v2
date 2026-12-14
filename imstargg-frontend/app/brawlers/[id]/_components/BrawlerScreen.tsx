@@ -26,6 +26,7 @@ import {
   STATS_TIER_RANGES,
   TIER_RANGE_ICONS,
   TIER_RANGE_LABELS,
+  isRankedRange,
   parseTierRange,
 } from "@/domains/statistics/ranges";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
@@ -68,6 +69,8 @@ function MobileKeys({ state }: { state: HeroState }) {
         {m ? <KeyTierCell tier={m.tier} points={m.tierScore} /> : <KeyCell label="티어" value={busy} />}
         <KeyCell label="승률" value={m ? m.winRate : busy} />
         <KeyCell label="픽률" value={m ? m.pickRate : busy} />
+        {m?.banRate ? <KeyCell label="밴률" value={m.banRate} /> : null}
+        {!m && state.type === "loading" && state.banSlot ? <KeyCell label="밴률" value={busy} /> : null}
       </dl>
     );
   }
@@ -147,7 +150,7 @@ export function BrawlerScreen({
   let heroState: HeroState;
   if (statsFilter === null) heroState = { type: "preparing" };
   else if (failed) heroState = { type: "error", retry };
-  else if (metrics === undefined) heroState = { type: "loading", now: hadValues };
+  else if (metrics === undefined) heroState = { type: "loading", now: hadValues, banSlot: isRankedRange(filter.tierRange) };
   else if (metrics === null) heroState = { type: "insufficient" };
   else heroState = { type: "ok", metrics };
 

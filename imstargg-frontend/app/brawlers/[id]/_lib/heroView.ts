@@ -16,6 +16,8 @@ export interface HeroMetrics {
   starPlayerRate: string;
   /** 이 브롤러의 전투 수(메타 줄 'N전투'). 1인 통계 전체 전투 수가 아니다. */
   battles: string;
+  /** 경쟁전 밴률 '4.1%'. 트로피 구간 · 밴 전투가 없는 범위면 null 이고 칸을 두지 않는다. */
+  banRate: string | null;
 }
 
 /**
@@ -32,6 +34,7 @@ export function heroMetrics(stats: BrawlerResultStats, brawlerId: number): HeroM
     pickRate: formatPercent(item.pickRate),
     starPlayerRate: formatPercent(item.starPlayerRate),
     battles: formatNumber(item.battleCount),
+    banRate: item.banRate === null ? null : formatPercent(item.banRate),
   };
 }
 

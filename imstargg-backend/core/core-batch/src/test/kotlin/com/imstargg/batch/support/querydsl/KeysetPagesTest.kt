@@ -58,7 +58,7 @@ class KeysetPagesTest(
 
     private fun saveCollectionPlayers(count: Int): List<Long> =
         collectionPlayerJpaRepository
-            .saveAll((1..count).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it") })
+            .saveAll((1..count).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it", statsTarget = true) })
             .map { it.id!! }
             .sorted()
 

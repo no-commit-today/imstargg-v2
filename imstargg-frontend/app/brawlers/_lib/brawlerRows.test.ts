@@ -10,6 +10,8 @@ import {
   ROLE_OPTIONS,
   sortBrawlerRows,
   toRowView,
+  visibleBrawlerSort,
+  DEFAULT_BRAWLER_SORT,
   type BrawlerStatRow,
 } from "./brawlerRows";
 
@@ -54,7 +56,13 @@ describe("joinBrawlerRows", () => {
       winRate: 0.558,
       pickRate: 0.094,
       battleCount: 120640,
+      banRate: null,
     });
+  });
+
+  it("밴률을 그대로 옮긴다", () => {
+    const rows = joinBrawlerRows([COLT], [stat(COLT, "S", { banRate: 0.636 })]);
+    expect(rows[0].banRate).toBe(0.636);
   });
 
   it("목록에 없는 브롤러는 통계에 실린 브롤러로 둔다", () => {
@@ -63,10 +71,10 @@ describe("joinBrawlerRows", () => {
 });
 
 const ROWS: BrawlerStatRow[] = [
-  { brawler: COLT, tier: "S", tierScore: 80, winRate: 0.558, pickRate: 0.094, battleCount: 120640 },
-  { brawler: PAM, tier: "S", tierScore: 80, winRate: 0.554, pickRate: 0.079, battleCount: 101452 },
-  { brawler: FRANK, tier: "A", tierScore: 60, winRate: 0.551, pickRate: 0.062, battleCount: 79624 },
-  { brawler: EL_PRIMO, tier: "D", tierScore: 10, winRate: 0.478, pickRate: 0.124, battleCount: 30814 },
+  { brawler: COLT, tier: "S", tierScore: 80, winRate: 0.558, pickRate: 0.094, battleCount: 120640 , banRate: null },
+  { brawler: PAM, tier: "S", tierScore: 80, winRate: 0.554, pickRate: 0.079, battleCount: 101452 , banRate: null },
+  { brawler: FRANK, tier: "A", tierScore: 60, winRate: 0.551, pickRate: 0.062, battleCount: 79624 , banRate: null },
+  { brawler: EL_PRIMO, tier: "D", tierScore: 10, winRate: 0.478, pickRate: 0.124, battleCount: 30814 , banRate: null },
 ];
 
 describe("filterBrawlerRows", () => {
@@ -137,6 +145,30 @@ describe("sortBrawlerRows", () => {
   });
 });
 
+describe("밴률 정렬", () => {
+  const names = (rows: BrawlerStatRow[]) => rows.map((r) => r.brawler.name);
+  const withBan: BrawlerStatRow[] = [
+    { ...ROWS[0], banRate: 0.2 },
+    { ...ROWS[1], banRate: null },
+    { ...ROWS[2], banRate: 0.6 },
+    { ...ROWS[3], banRate: 0.2 },
+  ];
+
+  it("내림차순은 큰 것부터, 같은 값은 받은 순서, 없는 행은 끝", () => {
+    expect(names(sortBrawlerRows(withBan, { key: "banRate", order: "descending" }))).toEqual(["프랭크", "콜트", "엘 프리모", "팸"]);
+  });
+
+  it("오름차순도 없는 행은 끝", () => {
+    expect(names(sortBrawlerRows(withBan, { key: "banRate", order: "ascending" }))).toEqual(["콜트", "엘 프리모", "프랭크", "팸"]);
+  });
+
+  it("밴률 열이 없으면 밴률 정렬은 기본 정렬로 보인다", () => {
+    expect(visibleBrawlerSort({ key: "banRate", order: "ascending" }, false)).toEqual(DEFAULT_BRAWLER_SORT);
+    expect(visibleBrawlerSort({ key: "banRate", order: "ascending" }, true)).toEqual({ key: "banRate", order: "ascending" });
+    expect(visibleBrawlerSort({ key: "winRate", order: "ascending" }, false)).toEqual({ key: "winRate", order: "ascending" });
+  });
+});
+
 describe("toRowView", () => {
   it("표에 쓰는 글자 · 주소 · 그림으로 바꾼다", () => {
     expect(toRowView(ROWS[0])).toEqual({
@@ -151,7 +183,14 @@ describe("toRowView", () => {
       winRate: "55.8%",
       pickRate: "9.4%",
       battles: "120,640",
+      banRate: null,
     });
+  });
+
+  it("밴률 글자는 소수 한 자리 %, 0 은 0.0%, 없으면 null", () => {
+    expect(toRowView({ ...ROWS[0], banRate: 0.636 }).banRate).toBe("63.6%");
+    expect(toRowView({ ...ROWS[0], banRate: 0 }).banRate).toBe("0.0%");
+    expect(toRowView(ROWS[0]).banRate).toBeNull();
   });
 
   it("상대하기 어려운 브롤러 묶음(데스크탑 열)은 뷰모델에 없다", () => {

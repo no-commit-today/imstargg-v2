@@ -40,7 +40,9 @@ pct = lambda r: "%.1f" % (r * 100)  # noqa: E731
 num = lambda n: "{:,}".format(n)  # noqa: E731
 HERO = {"name": "콜트", "meta": "대미지 딜러 · 희귀", "rarity": "rare", "tier": _C["tier"], "score": str(_C["tierScore"]),
         "win": pct(_C["winRate"]) + "%", "pick": pct(_C["pickRate"]) + "%", "star": "스타플레이어 %s%%" % pct(_C["starPlayerRate"]),
-        "battles": num(_C["battleCount"])}
+        "battles": num(_C["battleCount"]),
+        # 밴률은 조절 '구간' ranked 에서만 보인다(결정 기록 70장). 와이어프레임 SPEC 6장의 예시 값(콜트 4.1%), 사본에는 없다
+        "ban": "4.1%"}
 COLT_WIN = float(pct(_C["winRate"]))
 
 
@@ -141,6 +143,7 @@ def keys(shape):
         cells += cell("티어", tier_badge() + '<span class="isg-keys__score">%s점</span>' % HERO["score"],
                       cls="isg-keys__value isg-keys__tier")
     cells += cell("승률", HERO["win"]) + cell("픽률", HERO["pick"], HERO["star"] if shape == "desktop" else None)
+    cells += cell("밴률", HERO["ban"]).replace('class="isg-keys__cell"', 'class="isg-keys__cell l-ban"', 1)
     return '<dl class="isg-keys" data-shape="%s">%s</dl>' % (shape, cells)
 
 
@@ -166,7 +169,7 @@ def event_filter(shape):
 def filters(shape):
     # 쪽 전체에 걸리는 필터 줄: 티어 구간 → 패치(디자인 시스템 FilterBar). 값만 보이고 이름은 isg-sr.
     return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="통계 거르기">%s%s</div>'
-            % (shape, select("티어 구간", "트로피 1,000+"), select("패치", "11월 11일 패치")))
+            % (shape, select("티어 구간", "{{rangeLabel}}"), select("패치", "11월 11일 패치")))
 
 
 def toc(shape):
@@ -354,7 +357,7 @@ def meta_line(cls):
 
 
 def desktop():
-    return ('<div class="l-page" data-theme="{{theme}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}">\n'
             '  <dc-import name="HeaderDesktop" current="brawlers" hint-size="100%,64px"></dc-import>\n'
             '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
             # 머리 → 그 아래 한 줄에 이벤트 셀렉트와 전투 수 · 최근 업데이트(BrawlerHero 1024 이상) → 쪽 필터 줄(티어 구간 · 패치) → 목차
@@ -371,7 +374,7 @@ def desktop():
 
 
 def mobile():
-    return ('<div class="l-page" data-theme="{{theme}}" data-combo="{{combo}}" data-board="mobile">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}" data-combo="{{combo}}" data-board="mobile">\n'
             '  <dc-import name="TopBarMobile" mode="sub" title="콜트" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
             # 머리 카드 → 이벤트 셀렉트 → 지표 띠 → 전투 수 · 최근 업데이트(BrawlerHero 1024 미만) → 쪽 필터 줄(티어 구간 · 패치) → 목차
@@ -389,7 +392,7 @@ def mobile():
 
 def dialog():
     tid = "dlg-title"
-    return ('<div class="l-page" data-theme="{{theme}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}">\n'
             '  <div class="isg-scrim"><section class="isg-dialog isg-dialog--wide isg-float" data-shape="desktop" role="dialog" aria-modal="true" aria-labelledby="%s">'
             '<header class="isg-dialog__head"><h2 class="isg-dialog__title" id="%s">콜트가 상대하기 어려운 브롤러</h2>'
             '<button class="isg-btn isg-btn--icon" type="button" aria-label="닫기">%s</button></header>'
@@ -440,6 +443,10 @@ button.l-brow:hover { background: var(--surface-hover); }
 .l-bimg { width: 36px; height: 36px; object-fit: contain; }
 [data-board="mobile"] .l-bimg { width: 28px; height: 28px; }
 .l-bmore { justify-self: start; margin-left: calc(-1 * var(--space-12)); }
+/* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
+.l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
+/* 1024 미만 지표 띠에 밴률이 들면 2×2(결정 기록 70장, 와이어프레임 51장). 한 줄 넷은 360 칸 68 에 22px 값 '100.0%%' 85 · '50.3%%' 71 이 들지 않았다 */
+.l-page[data-range="ranked"] .isg-keys[data-shape="mobile"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 브롤러 머리 모바일의 색 면(초상 창과 비스듬한 끝만)과 카드 면 위 게임 결 글자는 디자인 시스템 1796535177-27a3 BrawlerHero 다(결정 기록 27 · 35 · 40장) */
 </style>
 </helmet>
@@ -458,11 +465,15 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
+    RANGE = ',"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"}'
+    RV = "range: this.props.range ?? 'trophy', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+'"
     plain = ("", "return { theme: this.props.theme ?? 'light' };")
-    combo = (',"combo":{"editor":"enum","options":["two","three"],"default":"two"}',
+    # range: trophy 트로피 1,000+(기본, 밴률 칸 없음) · ranked 마스터+(밴률 칸, 모바일 띠 2×2, 결정 기록 70장)
+    ranged = (RANGE, "return { theme: this.props.theme ?? 'light', %s };" % RV)
+    combo = (',"combo":{"editor":"enum","options":["two","three"],"default":"two"}' + RANGE,
              "// combo: 모바일 조합 세그먼트에서 3인을 고른 상태(계획 Task 13, 360 측정)\n    "
-             "return { theme: this.props.theme ?? 'light', combo: this.props.combo ?? 'two' };")
-    for name, fn, title, size, props in (("BrawlerDesktop", desktop, "브롤러 상세 — 데스크탑", (1440, 2900), plain),
+             "return { theme: this.props.theme ?? 'light', combo: this.props.combo ?? 'two', " + RV + " };")
+    for name, fn, title, size, props in (("BrawlerDesktop", desktop, "브롤러 상세 — 데스크탑", (1440, 2900), ranged),
                                          ("BrawlerMobile", mobile, "브롤러 상세 — 모바일", (390, 4300), combo),
                                          ("BrawlerMatchupsDialog", dialog, "이기는 법 — 전체 보기", (1440, 900), plain)):
         (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + fn() + TAIL % (props[0], size[0], size[1], props[1]), encoding="utf-8")

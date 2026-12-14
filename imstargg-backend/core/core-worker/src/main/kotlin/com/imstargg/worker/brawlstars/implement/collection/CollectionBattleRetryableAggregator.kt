@@ -18,12 +18,11 @@ import org.springframework.stereotype.Component
 class CollectionBattleRetryableAggregator(
     private val collectionBattleAggregateApplier: CollectionBattleAggregateApplier,
 ) {
+    /** 새로 넣은 헤더 수를 돌려준다([CollectionBattleAggregateApplier.apply]). */
     @Retryable(
         includes = [DataIntegrityViolationException::class, TransientDataAccessException::class],
         maxRetries = 2,
         delay = 100,
     )
-    fun aggregate(battles: List<Battle>) {
-        collectionBattleAggregateApplier.apply(battles)
-    }
+    fun aggregate(battles: List<Battle>): Int = collectionBattleAggregateApplier.apply(battles)
 }

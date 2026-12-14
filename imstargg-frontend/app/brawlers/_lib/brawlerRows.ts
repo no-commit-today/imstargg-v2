@@ -3,6 +3,7 @@ import type { BrawlerRole } from "@/domains/brawler/dto";
 import { filterBrawlers } from "@/domains/brawler/filters";
 import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
+import { compareBanRate } from "@/domains/statistics/banRate";
 import type { BrawlerResultStatsItem, EnemyResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
 import type { StatsTier } from "@/domains/statistics/tier";
@@ -18,6 +19,8 @@ export interface BrawlerStatRow {
   winRate: number;
   pickRate: number;
   battleCount: number;
+  /** 경쟁전 밴률(0~1). 트로피 구간 · 밴 전투가 없는 범위는 null. */
+  banRate: number | null;
 }
 
 /**
@@ -36,6 +39,7 @@ export function joinBrawlerRows(brawlers: readonly Brawler[], items: readonly Br
       winRate: item.winRate,
       pickRate: item.pickRate,
       battleCount: item.battleCount,
+      banRate: item.banRate,
     });
   }
   return rows;
@@ -59,7 +63,7 @@ export function filterBrawlerRows(rows: readonly BrawlerStatRow[], filter: Brawl
   return rows.filter((r) => keep.has(r.brawler.id));
 }
 
-export type BrawlerSortKey = "tier" | "winRate" | "pickRate" | "battleCount";
+export type BrawlerSortKey = "tier" | "winRate" | "pickRate" | "banRate" | "battleCount";
 
 /** 처음 정렬: 티어 내림차순(보드의 티어 열 `aria-sort="descending"`). */
 export const DEFAULT_BRAWLER_SORT: TableSort<BrawlerSortKey> = { key: "tier", order: "descending" };
@@ -75,11 +79,21 @@ export function sortBrawlerRows(rows: readonly BrawlerStatRow[], sort: TableSort
         return (a.winRate - b.winRate) * sign;
       case "pickRate":
         return (a.pickRate - b.pickRate) * sign;
+      case "banRate":
+        return compareBanRate(a.banRate, b.banRate, sign);
       case "battleCount":
         return (a.battleCount - b.battleCount) * sign;
     }
   };
   return [...rows].sort(compare);
+}
+
+/**
+ * 보이는 정렬. 밴률로 정렬한 채 밴률 열이 사라지면(트로피 구간) 기본 정렬로 보인다. 고른 값은 화면 상태에 남겨 두어
+ * 열이 돌아오면 밴률 정렬로 돌아간다(설계 결정 4).
+ */
+export function visibleBrawlerSort(sort: TableSort<BrawlerSortKey>, showBan: boolean): TableSort<BrawlerSortKey> {
+  return !showBan && sort.key === "banRate" ? DEFAULT_BRAWLER_SORT : sort;
 }
 
 /** 표 한 줄에 쓰는 값(글자 · 주소 · 그림). 응답에 없는 값(데스크탑 '상대하기 어려운 3명' 묶음)은 두지 않는다. */
@@ -96,6 +110,8 @@ export interface BrawlerRowView {
   winRate: string;
   pickRate: string;
   battles: string;
+  /** "63.6%". 값이 없으면 null. */
+  banRate: string | null;
 }
 
 export function toRowView(row: BrawlerStatRow): BrawlerRowView {
@@ -112,6 +128,7 @@ export function toRowView(row: BrawlerStatRow): BrawlerRowView {
     winRate: formatPercent(row.winRate),
     pickRate: formatPercent(row.pickRate),
     battles: formatNumber(row.battleCount),
+    banRate: row.banRate === null ? null : formatPercent(row.banRate),
   };
 }
 

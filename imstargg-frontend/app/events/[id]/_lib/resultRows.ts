@@ -1,4 +1,5 @@
 import type { Brawler } from "@/domains/brawler/model";
+import { compareBanRate } from "@/domains/statistics/banRate";
 import { diffPercentPoint } from "@/domains/statistics/compare";
 import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
@@ -19,6 +20,8 @@ export interface ResultStatRow {
   overallWinRate: number | null;
   /** 이벤트 승률 − 전체 승률(%p, 소수 한 자리). 전체 승률이 없으면 null. */
   diff: number | null;
+  /** 이 이벤트의 경쟁전 밴률(0~1). 트로피 구간 · 밴 전투가 없는 범위는 null. 모든 이벤트 통계의 값은 쓰지 않는다. */
+  banRate: number | null;
 }
 
 /**
@@ -44,12 +47,13 @@ export function joinResultRows(
       battleCount: item.battleCount,
       overallWinRate,
       diff: diffPercentPoint(item.winRate, overallWinRate),
+      banRate: item.banRate,
     });
   }
   return rows;
 }
 
-export type ResultSortKey = "tier" | "winRate" | "pickRate" | "diff" | "battleCount";
+export type ResultSortKey = "tier" | "winRate" | "pickRate" | "banRate" | "diff" | "battleCount";
 
 /** 처음 정렬: 티어 내림차순(보드의 티어 열 `aria-sort="descending"`, 티어 안은 티어 점수순). */
 export const DEFAULT_RESULT_SORT: TableSort<ResultSortKey> = { key: "tier", order: "descending" };
@@ -65,6 +69,8 @@ export function sortResultRows(rows: readonly ResultStatRow[], sort: TableSort<R
         return (a.winRate - b.winRate) * sign;
       case "pickRate":
         return (a.pickRate - b.pickRate) * sign;
+      case "banRate":
+        return compareBanRate(a.banRate, b.banRate, sign);
       case "battleCount":
         return (a.battleCount - b.battleCount) * sign;
       case "diff":
@@ -73,6 +79,11 @@ export function sortResultRows(rows: readonly ResultStatRow[], sort: TableSort<R
     }
   };
   return [...rows].sort(compare);
+}
+
+/** 보이는 정렬: 밴률로 정렬한 채 밴률 열이 사라지면 기본 정렬로 보인다(브롤러 목록의 visibleBrawlerSort 와 같은 규칙). */
+export function visibleResultSort(sort: TableSort<ResultSortKey>, showBan: boolean): TableSort<ResultSortKey> {
+  return !showBan && sort.key === "banRate" ? DEFAULT_RESULT_SORT : sort;
 }
 
 const MINUS = "−";
@@ -93,6 +104,8 @@ export interface ResultRowView extends BrawlerCellView {
   /** "67.6%"(전체 대비 칸의 마우스 올림 글자 · 펼친 행). 없으면 null. */
   overallWinRate: string | null;
   battles: string;
+  /** "63.6%". 값이 없으면 null. */
+  banRate: string | null;
 }
 
 export function toResultRowView(row: ResultStatRow): ResultRowView {
@@ -104,5 +117,6 @@ export function toResultRowView(row: ResultStatRow): ResultRowView {
     diff: row.diff === null ? null : formatPercentPoint(row.diff),
     overallWinRate: row.overallWinRate === null ? null : formatPercent(row.overallWinRate),
     battles: formatNumber(row.battleCount),
+    banRate: row.banRate === null ? null : formatPercent(row.banRate),
   };
 }

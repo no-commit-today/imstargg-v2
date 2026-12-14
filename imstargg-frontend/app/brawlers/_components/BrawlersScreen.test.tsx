@@ -28,7 +28,7 @@ const FRANK = dto(16000020, "프랭크", "TANK");
 const BIBI = dto(16000026, "비비", "TANK");
 const BULL = dto(16000002, "불", "TANK");
 
-type Item = { b: BrawlerResponse; tier: string | null; score: number; win: number; pick: number; games: number };
+type Item = { b: BrawlerResponse; tier: string | null; score: number; win: number; pick: number; games: number; ban?: number | null };
 function stats(total: number, items: Item[]) {
   return {
     totalBattleCount: total,
@@ -40,6 +40,7 @@ function stats(total: number, items: Item[]) {
       starPlayerRate: 0.1,
       tierScore: i.score,
       tier: i.tier,
+      banRate: i.ban ?? null,
     })),
   };
 }
@@ -57,6 +58,12 @@ const STATS_2000 = stats(500000, [
   { b: COLT, tier: "B", score: 40, win: 0.501, pick: 0.07, games: 35000 },
 ]);
 /** 전설+ */
+/** 마스터+: 경쟁전 구간이라 밴률이 있다 */
+const STATS_MASTERS = stats(258872, [
+  { b: COLT, tier: "S", score: 80, win: 0.53, pick: 0.193, games: 50000, ban: 0.636 },
+  { b: FRANK, tier: "A", score: 60, win: 0.52, pick: 0.1, games: 30000, ban: 0.02 },
+  { b: BIBI, tier: "B", score: 40, win: 0.5, pick: 0.05, games: 20000, ban: 0.3 },
+]);
 const STATS_LEGENDARY = stats(90000, [{ b: PAM, tier: "S", score: 70, win: 0.577, pick: 0.11, games: 9000 }]);
 
 const PATCHES: StatsPatch[] = [
@@ -431,6 +438,67 @@ describe("BrawlersScreen", () => {
 
     await user.click(within(table()).getByRole("button", { name: "전투" }));
     expect(rowNames()).toEqual(["콜트", "팸", "프랭크", "비비"]);
+  });
+
+  describe("경쟁전 밴률", () => {
+    const header = () => within(table()).queryByRole("columnheader", { name: /밴률/ });
+    const firstTerm = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+      await user.click(within(table()).getByRole("button", { name: `${name} 더 보기` }));
+      const detail = table().querySelector(".isg-table__detail:not([hidden]) dl");
+      return detail?.querySelector("dt")?.textContent;
+    };
+
+    it("밴률이 없는 응답(트로피 구간)이면 열도 펼친 항목도 없다", async () => {
+      const user = userEvent.setup();
+      useStatsApi({});
+      renderScreen();
+      expect(header()).toBeNull();
+      expect(await firstTerm(user, "콜트")).not.toBe("밴률");
+      expect(within(table()).queryByText("–")).toBeNull();
+    });
+
+    it("밴률이 있는 응답이면 픽률 뒤 열과 칸 글자, 펼친 행의 첫 항목이 밴률이다", async () => {
+      const user = userEvent.setup();
+      useStatsApi({ RANKED_MASTERS_PLUS: { body: STATS_MASTERS } });
+      renderScreen();
+      await pick(user, /티어 구간/, "마스터+");
+      await waitFor(() => expect(rowNames()).toEqual(["콜트", "프랭크", "비비"]));
+      const names = within(table()).getAllByRole("columnheader").map((h) => h.textContent?.trim());
+      expect(names.indexOf("밴률")).toBe(names.indexOf("픽률") + 1);
+      expect(within(table()).getByText("63.6%")).toBeInTheDocument();
+      expect(await firstTerm(user, "콜트")).toBe("밴률");
+    });
+
+    it("역할로 걸러 행이 줄어도 밴률 열이 남는다", async () => {
+      const user = userEvent.setup();
+      useStatsApi({ RANKED_MASTERS_PLUS: { body: STATS_MASTERS } });
+      renderScreen();
+      await pick(user, /티어 구간/, "마스터+");
+      await waitFor(() => expect(header()).not.toBeNull());
+      await pick(user, /역할/, "탱커");
+      expect(rowNames()).toEqual(["프랭크", "비비"]);
+      expect(header()).not.toBeNull();
+    });
+
+    it("밴률로 정렬한 채 트로피 구간으로 바꾸면 티어 정렬로 보이고, 돌아오면 밴률 정렬이다", async () => {
+      const user = userEvent.setup();
+      useStatsApi({ RANKED_MASTERS_PLUS: { body: STATS_MASTERS }, TROPHY_2000_PLUS: { body: STATS_2000 } });
+      renderScreen();
+      await pick(user, /티어 구간/, "마스터+");
+      await waitFor(() => expect(header()).not.toBeNull());
+      await user.click(within(table()).getByRole("button", { name: "밴률" }));
+      expect(header()).toHaveAttribute("aria-sort", "descending");
+      expect(rowNames()).toEqual(["콜트", "비비", "프랭크"]);
+
+      await pick(user, /티어 구간/, "트로피 2,000+");
+      await waitFor(() => expect(rowNames()).toEqual(["비비", "콜트"]));
+      expect(header()).toBeNull();
+      expect(within(table()).getByRole("columnheader", { name: /티어/ })).toHaveAttribute("aria-sort", "descending");
+
+      await pick(user, /티어 구간/, "마스터+");
+      await waitFor(() => expect(header()).toHaveAttribute("aria-sort", "descending"));
+      expect(rowNames()).toEqual(["콜트", "비비", "프랭크"]);
+    });
   });
 
   it("행을 처음 펼칠 때 상대 통계를 한 번 받아 어려운 상대 셋을 보이고, 다시 펼쳐도 다시 받지 않는다", async () => {
