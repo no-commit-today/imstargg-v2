@@ -112,6 +112,35 @@ class PatchStatsEntityTest(
         }.isInstanceOfAny(DataIntegrityViolationException::class.java, org.hibernate.exception.ConstraintViolationException::class.java)
     }
 
+    @Test
+    fun `밴 통계는 밴된 전투 수가 1 보다 작거나 슬롯 수보다 크면 만들 수 없다`() {
+        // when & then
+        assertThatThrownBy { aBan(battleCount = 0L, totalCount = 0L) }.isInstanceOf(IllegalArgumentException::class.java)
+        assertThatThrownBy { aBan(battleCount = 3L, totalCount = 2L) }.isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `밴 통계는 두 팀이 같은 브롤러를 밴한 줄(전투 1, 슬롯 2)을 만들 수 있다`() {
+        // when
+        val sut = aBan(battleCount = 1L, totalCount = 2L)
+
+        // then
+        assertThat(sut.battleCount).isEqualTo(1L)
+        assertThat(sut.totalCount).isEqualTo(2L)
+    }
+
+    private fun aBan(
+        battleCount: Long,
+        totalCount: Long,
+    ) = BrawlerBattleBanStatsEntity(
+        brawlStarsPatchId = 1L,
+        tierRange = StatsTierRange.RANKED_MYTHIC_PLUS,
+        eventBrawlStarsId = 100L,
+        brawlerBrawlStarsId = 10L,
+        battleCount = battleCount,
+        totalCount = totalCount,
+    )
+
     private fun aResult() =
         BrawlerBattleResultStatsEntity(
             brawlStarsPatchId = 1L,

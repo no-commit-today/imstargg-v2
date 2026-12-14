@@ -1,6 +1,7 @@
 package com.imstargg.api.statistics.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
+import com.imstargg.api.statistics.domain.BrawlerBanCount
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultCount
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultStats
 import com.imstargg.api.statistics.domain.BrawlerEventResultCount
@@ -12,6 +13,7 @@ import com.imstargg.api.statistics.domain.BrawlerTrioResultStats
 import com.imstargg.api.statistics.domain.ResultCount
 import com.imstargg.api.statistics.implement.jpa.toResultCount
 import com.imstargg.core.enums.StatsTierRange
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleBanStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerEnemyBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairBattleResultStatsJpaRepository
@@ -27,6 +29,7 @@ class BattleResultStatsRepository(
     private val enemyBattleResultJpaRepository: BrawlerEnemyBattleResultStatsJpaRepository,
     private val pairBattleResultJpaRepository: BrawlerPairBattleResultStatsJpaRepository,
     private val trioBattleResultJpaRepository: BrawlerTrioBattleResultStatsJpaRepository,
+    private val banJpaRepository: BrawlerBattleBanStatsJpaRepository,
 ) {
     fun findBrawlerResultStats(
         eventId: BrawlStarsId?,
@@ -52,7 +55,39 @@ class BattleResultStatsRepository(
                         starPlayerCount = projection.starPlayerCount,
                     )
                 }
-        return BrawlerResultStats.create(rows = rows)
+        // 픽 줄이 없으면 항목이 없어 밴률을 붙일 곳도 없다
+        val banCounts =
+            if (rows.isEmpty()) emptyList() else findBanCounts(eventId = eventId, tierRange = tierRange, patchId = patchId)
+        return BrawlerResultStats.create(rows = rows, banCounts = banCounts)
+    }
+
+    /** 밴은 경쟁전에만 있어 트로피 구간이면 읽지 않는다. 밴률의 분모가 범위의 줄 전부에서 나오므로 브롤러로 거르지 않는다. */
+    private fun findBanCounts(
+        eventId: BrawlStarsId?,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): List<BrawlerBanCount> {
+        if (!tierRange.isRanked()) return emptyList()
+        val entities =
+            if (eventId == null) {
+                banJpaRepository.findAllByBrawlStarsPatchIdAndTierRange(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                )
+            } else {
+                banJpaRepository.findAllByBrawlStarsPatchIdAndTierRangeAndEventBrawlStarsId(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                    eventBrawlStarsId = eventId.value,
+                )
+            }
+        return entities.map { entity ->
+            BrawlerBanCount(
+                brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId),
+                battleCount = entity.battleCount,
+                totalCount = entity.totalCount,
+            )
+        }
     }
 
     fun findBrawlerPairResultStats(

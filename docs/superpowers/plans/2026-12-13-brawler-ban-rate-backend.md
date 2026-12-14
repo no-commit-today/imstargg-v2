@@ -164,7 +164,7 @@ fun `밴 통계는 같은 키의 줄을 두 번 넣으면 실패한다`() { /* �
 
 - [ ] **Step 3: 구현한다.**
   - 엔티티는 `BrawlerBattleResultStatsEntity` 의 꼴을 따른다(`@Table` 에 유니크 `uk_brawler_battle_ban_stats__1` 과 네 컬럼, 키 컬럼은 `updatable = false`, `tier_range` 는 `@Enumerated(EnumType.STRING)` · `columnDefinition = "varchar(45)"`). `init` 에서 `require(battleCount in 1..totalCount)` 를 건다. KDoc 에 한 줄의 키, 두 값의 뜻, "잡이 SQL 로 직접 쓴다"를 적는다.
-  - 마이그레이션 머리에 `적용 시점: core-api · core-batch 배포 전` · `영향: 빈 테이블 하나를 새로 만든다. 옛 앱에 영향 없다` · `롤백: drop table if exists brawler_battle_ban_stats;` · `멱등: 여러 번 실행해도 같다` 주석을 둔다(`V261212__create_player_percentile_distribution.sql` 의 머리와 같은 꼴).
+  - 마이그레이션 머리에 `적용 시점: core-api · core-batch 배포 전` · `영향: 빈 테이블 하나를 새로 만든다. 옛 앱에 영향 없다` · `롤백: 첫 집계 전(밴 체크포인트 줄이 없을 때)에만 drop table if exists brawler_battle_ban_stats; 그 뒤는 계획의 되돌리기` · `멱등: 여러 번 실행해도 같다` 주석을 둔다(`V261212__create_player_percentile_distribution.sql` 의 머리와 같은 꼴).
 
 - [ ] **Step 4: 통과를 확인한다.** 같은 명령 PASS, `:architecture-test:test` PASS.
 
@@ -701,6 +701,7 @@ it("banRate 0 은 0 으로, 값은 그대로, null 은 null 로 둔다", () => {
 **마감: 지금 패치(11-11)의 밴률을 내려면 Step 4 의 처음 실행이 2026-12-28 02:00(KST) 전에 체크포인트 줄을 만들어야 한다.** 처음 집계와 Step 5 의 확인, 한 번의 재시도까지 그 전에 마치도록 **Step 4 의 CronJob PR 은 늦어도 2026-12-24 까지 병합한다**(그 앞의 호환 릴리스 · 마이그레이션 · core-api · core-batch 배포는 그 전에 끝나 있어야 한다). 놓치면 그 패치의 밴률은 null 로 두고 다음 패치부터 낸다(결정 13). 계획을 실행하는 날 운영의 지금 패치일과 가장 이른 원본 파티션을 다시 본다(2026-12-13: 패치 11-11, 파티션 11-05 ~, 기본 파티션 0줄).
 
 - [ ] **Step 0: 호환 릴리스의 조건을 확인한다.** 옛 core-api 파드 0, 새 버전으로 패치 목록 조회가 된다(호환 릴리스 계획 Task 3 Step 4). 안 되어 있으면 여기서 멈춘다.
+  - **2026-12-14 바뀜(사용자 결정):** 호환 PR(#191)과 밴 PR(#193)을 한 릴리스로 낸다. 차례는 마이그레이션 → core-api(호환 변경 포함) 배포 → **옛 core-api 파드 0 확인** → core-batch 배포 → CronJob PR. 그 확인 전에는 밴 잡과 유형 없는 재집계를 손으로도 돌리지 않는다.
 - [ ] **Step 1: 마이그레이션을 적용한다.** 사용자가 요청하면 메인 체크아웃의 DB 도구로 한 트랜잭션에 적용한다: `bin/db live-admin -c "begin read write" -c "set local lock_timeout = '3s'" -f …/V261214__create_brawler_battle_ban_stats.sql -c "commit"`. 확인: `select to_regclass('brawler_battle_ban_stats')` 가 null 이 아니고 `\d` 가 Task 1 의 정의와 같다.
 - [ ] **Step 2: main 릴리스 뒤 core-api 를 배포한다.** 확인: 새 파드만 있고, 경쟁전 구간 조회의 항목에 `banRate: null` 이 온다(밴 줄이 아직 없다). 트로피 구간도 null 이다. Redis 가 있는 운영에서 캐시 쓰기 오류 로그가 없다.
 - [ ] **Step 3: core-batch 를 배포한다.** 이때부터 재집계 잡을 유형 없이 돌리면 밴 유형도 돈다. 확인: 다음 평소 패치 통계 잡 다섯이 새 이미지로 성공한다.
@@ -718,9 +719,10 @@ it("banRate 0 은 0 으로, 값은 그대로, null 은 null 로 둔다", () => {
   - 분 자리를 정하기 전에 VictoriaLogs 에서 평소 잡 다섯의 최근 소요 시간이 지금도 5분 안쪽인지 본다(2026-11-29 기준 35 ~ 75초). 아니면 분 자리를 다시 고른다.
   - **처음 실행의 시작 시각.** 처음 실행은 패치 범위의 결과형 원본 전부(약 8천만 줄)를 읽어 2 ~ 4시간이 걸릴 것으로 본다(평소 잡의 속도에서 계산한 값이고 재지 않았다). 노드 자동 업데이트(06:20 ~ 06:55 UTC), 파티션 잡(17:00 UTC), DB 호스트 자동 업데이트(19:50 UTC)와 겹치지 않게 **첫 트리거가 00:05 UTC(09:05 KST) 또는 09:05 UTC(18:05 KST)** 가 되도록 PR 을 병합한다. 곧 06:05 ~ 09:05 KST 사이나 15:05 ~ 18:05 KST 사이에 병합한다.
   - 도중에 끊기면 다음 트리거가 체크포인트에서 잇는다. 도는 동안의 트리거는 `concurrencyPolicy: Forbid` 로 건너뛴다.
+  - 첫 실행 전에 새 패치가 등록돼 체크포인트를 새로 만들 패치가 둘 이상이면, 첫 패치를 몇 시간 읽는 동안 스텝이 쥔 DB 연결이 쉬다가 끊겨 둘째 패치의 체크포인트를 다시 읽을 때 실행이 한 번 실패할 수 있다(평소 잡의 체크포인트 읽기는 재집계와 달리 새 트랜잭션을 열지 않는다). 통계와 둘째 패치의 체크포인트는 이미 커밋돼 있어 다음 트리거가 이어서 끝낸다. 이 실패 알림은 장애로 보지 않고 다음 실행의 완료 로그를 본다.
 - [ ] **Step 5: 처음 실행이 끝난 것과 값을 확인한다.**
   - 끝났는지는 최근 전투 일시가 아니라 그 실행이 상한 id 까지 읽었다는 완료 로그로 본다(VictoriaLogs, 컨테이너 이름 `battle-ban-patch-stats`).
-  - **원본과 맞춘다(주된 확인).** 밴 잡의 두 실행 사이에 한다. ① 한 문장으로 밴 유형 체크포인트의 `last_read_battle_id` · `applied_start_date` 와 패치의 `brawler_battle_ban_stats` 줄 전부를 받는다. ② 원본을 날짜마다 전투 id 8조각으로 나눠 아래 문장으로 센다(조각마다 30초 안. `.superpowers/ban-rate-review-2026-12-13/measure.sh` 의 조각 나누기를 쓴다). ③ 조각을 합쳐 신화+ = Y + L + M, 전설+ = L + M, 마스터+ = M 으로 만든 (구간, 이벤트, 브롤러) → (전투 수, 슬롯 수)가 ① 의 줄과 **정확히** 같아야 한다.
+  - **원본과 맞춘다(주된 확인).** 밴 잡의 두 실행 사이에 한다. ① 한 문장으로 밴 유형 체크포인트의 `last_read_battle_id` · `applied_start_date` 와 패치의 `brawler_battle_ban_stats` 줄 전부를 받는다. ② 원본을 날짜마다(`applied_start_date` 부터, 다음 패치가 등록돼 `applied_end_date` 가 있으면 그날까지) 전투 id 8조각으로 나눠 아래 문장으로 센다(조각마다 30초 안. `.superpowers/ban-rate-review-2026-12-13/measure.sh` 의 조각 나누기를 쓴다). ③ 조각을 합쳐 신화+ = Y + L + M, 전설+ = L + M, 마스터+ = M 으로 만든 (구간, 이벤트, 브롤러) → (전투 수, 슬롯 수)가 ① 의 줄과 **정확히** 같아야 한다.
 
     ```sql
     select case when min_rank >= 19 then 'M' when min_rank >= 16 then 'L' else 'Y' end as lobby,
@@ -729,26 +731,34 @@ it("banRate 0 은 0 으로, 값은 그대로, null 은 null 로 둔다", () => {
                  count(*) as slots,
                  min(min(p.brawler_trophies)) over w as min_rank,
                  sum(count(*)) over w as player_count,
-                 sum(count(p.banned_brawler_brawlstars_id)) over w as ban_count
+                 sum(count(p.banned_brawler_brawlstars_id)) over w as ban_count,
+                 max(max(p.team_idx)) over w as max_team_idx,
+                 sum(count(*) filter (where p.team_idx = 0)) over w as team0_count
           from stats_result_battle b
           join stats_result_battle_team_player p
             on p.battle_date = b.battle_date and p.stats_result_battle_id = b.stats_result_battle_id
           where b.battle_date = :날짜 and b.type = 'soloRanked'
+            and b.result in ('victory', 'defeat', 'draw')
+            and b.teams is null
             and b.stats_result_battle_id between :조각_시작 and :조각_끝
             and b.stats_result_battle_id <= :last_read_battle_id
           group by b.stats_result_battle_id, b.event_brawlstars_id, p.banned_brawler_brawlstars_id
           window w as (partition by b.stats_result_battle_id)) t
-    where player_count = 6 and ban_count = 6
+    where player_count = 6 and ban_count = 6 and max_team_idx = 1 and team0_count = 3 and min_rank >= 13
     group by 1, 2, 3
     ```
 
   - 구간 × 이벤트마다 `total_count` 합이 6 으로 나누어떨어진다. 어느 브롤러도 밴률이 1 을 넘지 않는다.
   - 마스터+ 상위 밴률이 2026-12-13 측정(빈스 64.6%, 선더 프로그 56.2%, 에드거 35%, 루 34.6%. 11-27 ~ 12-09)과 차례 · 크기가 비슷하다.
-  - API: 경쟁전 구간 조회에 `banRate` 값이 오고 트로피 구간은 null 이다.
+  - API: 경쟁전 구간 조회에 `banRate` 값이 오고 트로피 구간은 null 이다. 통계 캐시가 30분이라 첫 실행이 끝나고 30분이 지난 뒤에 본다(그 전에는 진행 중의 값이나 null 이 남아 있을 수 있다).
 - [ ] **Step 6: 화면으로 넘어간다.** 디자인 단계(와이어프레임 → 시안 → 디자인 시스템)를 시작하고 승인 뒤 프런트 계획을 따로 쓴다(설계 9장).
 
 **되돌리기** (설계 10장 그대로)
 
-- 밴 기능만 되돌린다: core-api 를 호환 릴리스 버전으로 내린다. DB 는 손대지 않는다.
+- 밴 기능만 되돌린다: ~~core-api 를 호환 릴리스 버전으로 내린다. DB 는 손대지 않는다.~~ 2026-12-14 부터 호환 변경이 따로 릴리스되지 않아 앞 릴리스(core-api 1.8.1)는 호환 앞이다. 밴 잡이 한 번이라도 돌았으면 아래의 '호환 릴리스 앞으로 내릴 때' 차례대로 내린다. 먼저 고쳐서 다시 내는 쪽을 본다.
 - 밴 잡을 멈춘다: values 에서 CronJob 을 빼서 낸다. 이미 뜬 Job 파드가 끝났는지 따로 본다.
 - 밴 통계를 버린다(호환 릴리스 앞으로 내릴 때, 집계가 틀렸을 때): 밴 잡과 재집계를 멈추고 끝난 것을 확인한 뒤 **한 트랜잭션에서** `delete from stats_checkpoint where stats_type = 'BRAWLER_BATTLE_BAN'`(재집계의 음수 패치 번호 줄 포함) → `delete from brawler_battle_ban_stats`. 체크포인트만 지우고 통계 줄을 남기지 않는다(다시 켜면 두 번 더한다).
+- 호환 릴리스 앞으로 내릴 때는 위의 지우기 전에 core-batch 를 밴 유형이 없는 버전(1.6.0)으로 먼저 내린다. 밴 유형을 아는 core-batch 가 남아 있으면 유형 없는 재집계가 진짜 체크포인트를 보기 전에 밴 유형의 임시 체크포인트 줄부터 넣어, 내린 core-api 의 패치 목록이 다시 멈춘다. 차례: 밴 잡 · 재집계 멈춤 확인 → core-batch 내림 → 한 트랜잭션 지우기 → core-api 내림.
+- 지운 직후에도 통계 캐시(30분)에 지우기 전의 밴률이 남는다. 30분 뒤에 확인한다.
+- 마이그레이션 머리의 `drop table` 은 첫 집계 전(밴 체크포인트 줄이 없을 때)에만 쓴다. 체크포인트 줄이 남은 채 테이블만 지웠다 다시 만들면 잡이 체크포인트 뒤부터 읽어 과거 전투가 빠진다.
+- 밴 잡을 오래 멈췄다가 다시 켤 때: 그 사이 패치가 등록 · 삭제되거나 패치일이 바뀌었으면, 다시 켜기 전에 바뀐 경계 날짜의 원본 파티션이 아직 있는지 본다(보관 45일). 원본이 지워진 날짜는 범위 맞추기가 빼지 못한 채 범위만 옮겨 통계에 그날의 밴이 남는다. 지워졌으면 그 패치의 밴 통계를 위처럼 버린다(그 패치는 다시 쌓이지 않는다).

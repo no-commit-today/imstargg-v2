@@ -22,6 +22,7 @@ const item = (b: Brawler | null, tierScore: number, tier: BrawlerResultStatsItem
   starPlayerRate: 0.1,
   tierScore,
   tier,
+  banRate: null,
 });
 
 const BALL: BattleEvent = {

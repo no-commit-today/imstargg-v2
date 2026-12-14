@@ -97,6 +97,29 @@ describe("toBrawlerResultStats", () => {
     });
     expect(result.items[0].tier).toBeNull();
   });
+
+  const item = {
+    brawler: fakeBrawler(16000000),
+    battleCount: 1,
+    pickRate: 0,
+    winRate: 0,
+    starPlayerRate: 0,
+    tierScore: 0,
+    tier: null,
+  };
+
+  it("banRate 가 없는 옛 응답은 null 로 받는다", () => {
+    const result = toBrawlerResultStats({ totalBattleCount: 10, items: [item] });
+    expect(result.items[0].banRate).toBeNull();
+  });
+
+  it("banRate 0 은 0 으로, 값은 그대로, null 은 null 로 둔다", () => {
+    const result = toBrawlerResultStats({
+      totalBattleCount: 10,
+      items: [{ ...item, banRate: 0 }, { ...item, banRate: 0.35 }, { ...item, banRate: null }],
+    });
+    expect(result.items.map((it) => it.banRate)).toEqual([0, 0.35, null]);
+  });
 });
 
 describe("toBrawlerRankStats", () => {

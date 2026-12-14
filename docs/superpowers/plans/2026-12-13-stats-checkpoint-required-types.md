@@ -1,5 +1,7 @@
 # 체크포인트 필수 유형만 읽기 (호환 릴리스) Implementation Plan
 
+> **2026-12-14 바뀜(사용자 결정):** 이 변경을 따로 릴리스하지 않고 밴 통계(#193)와 한 릴리스로 낸다. Task 3 의 넘어가는 조건(옛 core-api 파드 0)은 그 릴리스의 core-api 배포 뒤 · core-batch 배포 앞에 본다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** core-api 가 통계 체크포인트를 필수 다섯 유형만 골라 읽게 해서, 뒤에 통계 유형이 더해지거나 지워져도 패치 목록과 통계 화면이 멈추지 않게 한다.
@@ -168,7 +170,7 @@ Expected: 모두 PASS. `ktlintFormat` 이 고친 파일이 있으면 함께 커�
 
 코드를 쓰는 태스크가 아니다. 단계마다 사용자 승인을 받는다.
 
-- [ ] **Step 1: 버전을 올린다.** `/release` 스킬의 bump 로 core-api 를 patch 만큼 올린다(`develop` 의 지금 값은 `1.8.0`. 릴리스 2026.12.9 의 main PR #188 이 아직 열려 있으면 그 PR 에 함께 실을지, 그 뒤 릴리스로 낼지를 사용자에게 묻는다. 마감(2026-12-28 02:00 KST)까지 여유가 있어 hotfix 로 내지 않는다).
+- [ ] **Step 1: 버전을 올린다.** `/release` 스킬의 bump 로 core-api 를 patch 만큼 올린다(계획을 쓸 때 `develop` 은 `1.8.0` 이었고 #188 이 열려 있었다. 실제로는 #188 과 릴리스 2026.12.10(1.8.1)이 먼저 나가 2026-12-14 에 `1.8.1 → 1.8.2-SNAPSHOT` 으로 올려 따로 PR #191 로 냈다. 마감(2026-12-28 02:00 KST)까지 여유가 있어 hotfix 로 내지 않는다).
 - [ ] **Step 2: PR 을 연다.** 설계 문서 · 두 계획 문서를 같은 브랜치의 `docs:` 커밋으로 함께 올린다. `develop` 대상 PR 을 열고 `pr-test.yml` 의 backend-test 통과를 본다.
 - [ ] **Step 3: main 릴리스와 core-api 배포.** `/release` 스킬의 prepare → main PR → `Deploy` 워크플로(core-api).
 - [ ] **Step 4: 넘어가는 조건을 확인한다(설계 10장 순서 0).**

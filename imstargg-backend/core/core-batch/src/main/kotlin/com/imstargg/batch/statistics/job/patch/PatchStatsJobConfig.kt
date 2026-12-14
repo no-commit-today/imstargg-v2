@@ -50,6 +50,8 @@ class PatchStatsJobConfig(
         const val BRAWLER_PAIR_BATTLE_RESULT_STEP_NAME = "brawlerPairBattleResultPatchStatsStep"
         const val BRAWLER_TRIO_BATTLE_RESULT_JOB_NAME = "brawlerTrioBattleResultPatchStatsJob"
         const val BRAWLER_TRIO_BATTLE_RESULT_STEP_NAME = "brawlerTrioBattleResultPatchStatsStep"
+        const val BRAWLER_BATTLE_BAN_JOB_NAME = "brawlerBattleBanPatchStatsJob"
+        const val BRAWLER_BATTLE_BAN_STEP_NAME = "brawlerBattleBanPatchStatsStep"
     }
 
     @Bean
@@ -159,6 +161,17 @@ class PatchStatsJobConfig(
         task: PatchStatsTask,
         aggregations: PatchStatsAggregations,
     ): Step = step(BRAWLER_TRIO_BATTLE_RESULT_STEP_NAME) { task.execute(aggregations.brawlerTrioBattleResult) }
+
+    @Bean(BRAWLER_BATTLE_BAN_JOB_NAME)
+    fun brawlerBattleBanPatchStatsJob(
+        @Qualifier(BRAWLER_BATTLE_BAN_STEP_NAME) step: Step,
+    ): Job = job(BRAWLER_BATTLE_BAN_JOB_NAME, step)
+
+    @Bean(BRAWLER_BATTLE_BAN_STEP_NAME)
+    fun brawlerBattleBanPatchStatsStep(
+        task: PatchStatsTask,
+        aggregations: PatchStatsAggregations,
+    ): Step = step(BRAWLER_BATTLE_BAN_STEP_NAME) { task.execute(aggregations.brawlerBattleBan) }
 
     private fun job(
         jobName: String,

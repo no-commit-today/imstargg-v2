@@ -22,7 +22,7 @@ class BrawlerResultStatsTest {
                 )
 
             // when
-            val sut = BrawlerResultStats.create(rows)
+            val sut = BrawlerResultStats.create(rows, banCounts = emptyList())
 
             // then: totalBattleCount = 900/6 = 150, 브롤러 A 의 battleCount 는 자신의 슬롯 수
             assertThat(sut.totalBattleCount).isEqualTo(150)
@@ -44,7 +44,7 @@ class BrawlerResultStatsTest {
                 )
 
             // when
-            val sut = BrawlerResultStats.create(rows)
+            val sut = BrawlerResultStats.create(rows, banCounts = emptyList())
 
             // then: totalBattleCount = (600 + 300) / 6 = 150
             assertThat(sut.totalBattleCount).isEqualTo(150)
@@ -61,7 +61,7 @@ class BrawlerResultStatsTest {
                 )
 
             // when
-            val sut = BrawlerResultStats.create(rows)
+            val sut = BrawlerResultStats.create(rows, banCounts = emptyList())
 
             // then: totalBattleCount = (4 + 5) / 6 = 1
             assertThat(sut.totalBattleCount).isEqualTo(1)
@@ -82,7 +82,7 @@ class BrawlerResultStatsTest {
                 )
 
             // when
-            val sut = BrawlerResultStats.create(rows)
+            val sut = BrawlerResultStats.create(rows, banCounts = emptyList())
 
             // then
             assertThat(sut.items.map { it.brawlerId }).containsExactly(a, b, c, d, e)
@@ -98,11 +98,97 @@ class BrawlerResultStatsTest {
         @Test
         fun `빈 입력은 totalBattleCount 0`() {
             // given / when
-            val sut = BrawlerResultStats.create(emptyList())
+            val sut = BrawlerResultStats.create(emptyList(), banCounts = emptyList())
 
             // then
             assertThat(sut.totalBattleCount).isEqualTo(0)
             assertThat(sut.items).isEmpty()
         }
+    }
+
+    @Nested
+    inner class BanRate {
+        @Test
+        fun `밴 줄이 없으면 모든 항목의 밴률이 null 이다`() {
+            val result = BrawlerResultStats.create(rows = rowsOfABC, banCounts = emptyList())
+
+            assertThat(result.items.map { it.banRate }).containsOnlyNulls()
+        }
+
+        @Test
+        fun `밴만 되고 픽이 없는 브롤러는 항목에 없지만 그 슬롯은 분모에 든다`() {
+            // 슬롯 합 3 + 3 + 6 = 12 → 밴 전투 2
+            val banCounts =
+                listOf(
+                    BrawlerBanCount(A, battleCount = 2L, totalCount = 3L),
+                    BrawlerBanCount(B, battleCount = 1L, totalCount = 3L),
+                    BrawlerBanCount(Z, battleCount = 2L, totalCount = 6L),
+                )
+
+            val result = BrawlerResultStats.create(rows = rowsOfABC, banCounts = banCounts)
+
+            // Z 는 없다. C 는 밴된 적이 없어 0.0 이다(null 이 아니다)
+            assertThat(result.items.associate { it.brawlerId to it.banRate })
+                .isEqualTo(mapOf(A to 1.0, B to 0.5, C to 0.0))
+        }
+
+        @Test
+        fun `여러 이벤트의 밴 줄은 합친 뒤 한 번 나눈다`() {
+            // 이벤트 둘에 나뉜 A 의 줄: 전투 1 + 2, 슬롯 1 + 2. 다른 브롤러 슬롯 15 → 합 18 → 밴 전투 3
+            val banCounts =
+                listOf(
+                    BrawlerBanCount(A, battleCount = 1L, totalCount = 1L),
+                    BrawlerBanCount(A, battleCount = 2L, totalCount = 2L),
+                    BrawlerBanCount(Z, battleCount = 3L, totalCount = 15L),
+                )
+
+            val result = BrawlerResultStats.create(rows = rowsOfABC, banCounts = banCounts)
+
+            assertThat(result.items.single { it.brawlerId == A }.banRate).isEqualTo(1.0)
+        }
+
+        @Test
+        fun `밴 줄은 정렬과 티어 점수와 픽률을 바꾸지 않는다`() {
+            val without = BrawlerResultStats.create(rows = rowsOfABC, banCounts = emptyList())
+            // 밴 전투 1판: 두 슬롯이 C, 네 슬롯이 Z 를 밴했다
+            val with =
+                BrawlerResultStats.create(
+                    rows = rowsOfABC,
+                    banCounts =
+                        listOf(
+                            BrawlerBanCount(C, battleCount = 1L, totalCount = 2L),
+                            BrawlerBanCount(Z, battleCount = 1L, totalCount = 4L),
+                        ),
+                )
+
+            assertThat(with.items.single { it.brawlerId == C }.banRate).isEqualTo(1.0)
+            assertThat(with.items.map { it.copy(banRate = null) }).isEqualTo(without.items)
+            assertThat(with.totalBattleCount).isEqualTo(without.totalBattleCount)
+        }
+
+        @Test
+        fun `픽 줄이 없으면 밴 줄이 있어도 항목이 없다`() {
+            val result = BrawlerResultStats.create(rows = emptyList(), banCounts = listOf(BrawlerBanCount(Z, 1L, 6L)))
+
+            assertThat(result.items).isEmpty()
+        }
+    }
+
+    companion object {
+        private val A = BrawlStarsId(10L)
+        private val B = BrawlStarsId(11L)
+        private val C = BrawlStarsId(12L)
+
+        /** 픽 줄이 없는 브롤러. 밴 줄에만 나온다. */
+        private val Z = BrawlStarsId(99L)
+
+        private val rowsOfABC =
+            BrawlStarsId(1L).let { event ->
+                listOf(
+                    BrawlerEventResultCount(event, A, ResultCount(60, 40, 0), 0),
+                    BrawlerEventResultCount(event, B, ResultCount(50, 50, 0), 0),
+                    BrawlerEventResultCount(event, C, ResultCount(40, 60, 0), 0),
+                )
+            }
     }
 }

@@ -136,6 +136,36 @@ class StatsPatchesTest {
         assertThat(result.recent()).isEmpty()
     }
 
+    @Test
+    fun `밴 유형의 체크포인트가 없어도 필수 다섯이 있으면 선택할 수 있다`() {
+        val result = StatsPatches.create(mapOf(1L to LocalDate.of(2026, 11, 11)), allTypes(1L, Instant.parse("2026-11-20T00:00:00Z")))
+
+        assertThat(result.patches.map { it.id }).containsExactly(1L)
+    }
+
+    @Test
+    fun `밴 유형의 체크포인트만 있고 필수 다섯 중 하나가 없으면 선택할 수 없다`() {
+        val at = Instant.parse("2026-11-20T00:00:00Z")
+        val checkpoints = allTypes(1L, at).drop(1) + StatsPatchCheckpoint(1L, StatsType.BRAWLER_BATTLE_BAN, at)
+
+        assertThat(StatsPatches.create(mapOf(1L to LocalDate.of(2026, 11, 11)), checkpoints).patches).isEmpty()
+    }
+
+    @Test
+    fun `밴 유형의 최근 전투 일시가 더 일러도 최근 업데이트는 필수 다섯 중 가장 이른 값이다`() {
+        val at = Instant.parse("2026-12-13T00:00:00Z")
+        val checkpoints = allTypes(1L, at) + StatsPatchCheckpoint(1L, StatsType.BRAWLER_BATTLE_BAN, Instant.parse("2026-11-13T00:00:00Z"))
+
+        val result = StatsPatches.create(mapOf(1L to LocalDate.of(2026, 11, 11)), checkpoints)
+
+        assertThat(result.patches.single().lastBattleAt).isEqualTo(at)
+    }
+
+    @Test
+    fun `필수 유형에 밴은 없다`() {
+        assertThat(StatsPatches.REQUIRED_STATS_TYPES).doesNotContain(StatsType.BRAWLER_BATTLE_BAN)
+    }
+
     private fun fourPatches(): StatsPatches {
         val patchDates =
             mapOf(

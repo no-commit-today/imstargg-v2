@@ -4,6 +4,7 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsRankBattle
 import com.imstargg.batch.statistics.domain.StatsResultBattle
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleBanPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleRankPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerBattleResultPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.BrawlerEnemyBattleResultPatchStatsAggregator
@@ -15,12 +16,15 @@ import com.imstargg.batch.statistics.domain.patch.PatchStatsCount
 import com.imstargg.batch.statistics.domain.patch.PatchStatsTable
 import com.imstargg.batch.statistics.domain.patch.StagingPatchId
 import com.imstargg.batch.statistics.domain.patch.StatsCheckpointUpdate
+import com.imstargg.batch.statistics.domain.rankedThreeVsThree
 import com.imstargg.batch.statistics.domain.showdown
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.batch.statistics.implement.StatsBattleAssembler
 import com.imstargg.batch.statistics.job.patch.PatchStatsAggregations
 import com.imstargg.core.enums.BattleResult
+import com.imstargg.core.enums.BattleType
 import com.imstargg.core.enums.CollectionEventModeType
+import com.imstargg.core.enums.RankedRank
 import com.imstargg.core.enums.StatsType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
@@ -98,6 +102,12 @@ class PatchStatsTaskTest(
             name = "brawler_trio_battle_result_stats",
             keyColumns = listOf("tier_range", "brawler_brawlstars_id", "pair_brawler1_brawlstars_id", "pair_brawler2_brawlstars_id"),
             countColumns = listOf("victory_count", "defeat_count", "draw_count", "total_count"),
+        )
+    private val banTable =
+        PatchStatsTable(
+            name = "brawler_battle_ban_stats",
+            keyColumns = listOf("tier_range", "event_brawlstars_id", "brawler_brawlstars_id"),
+            countColumns = listOf("battle_count", "total_count"),
         )
 
     private val savedResults = mutableListOf<StatsResultBattle>()
@@ -555,15 +565,17 @@ class PatchStatsTaskTest(
     }
 
     @Test
-    fun `다섯 유형이 각각 자기 테이블에 쓴다`() {
+    fun `여섯 유형이 각각 자기 테이블에 쓴다`() {
         // given
         val (patch1103, patch1111) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
         saveResult(LocalDate.of(2026, 11, 4))
         saveRank(LocalDate.of(2026, 11, 4), battleRank = 1)
+        saveRankedBan(LocalDate.of(2026, 11, 5))
         saveResult(LocalDate.of(2026, 11, 6), result = BattleResult.DEFEAT.code, trophies = 2500)
         saveRank(LocalDate.of(2026, 11, 7), battleRank = 3)
         saveResult(LocalDate.of(2026, 11, 13))
         saveRank(LocalDate.of(2026, 11, 13), battleRank = 2, trophies = 2500)
+        saveRankedBan(LocalDate.of(2026, 11, 14))
         saveResult(LocalDate.of(2026, 11, 15), result = BattleResult.DRAW.code)
         saveRank(LocalDate.of(2026, 11, 15), battleRank = 10)
 
@@ -573,6 +585,7 @@ class PatchStatsTaskTest(
         task().execute(aggregations.brawlerEnemyBattleResult)
         task().execute(aggregations.brawlerPairBattleResult)
         task().execute(aggregations.brawlerTrioBattleResult)
+        task().execute(aggregations.brawlerBattleBan)
 
         // then
         listOf(patch1103 to range1103, patch1111 to range1111).forEach { (patchId, range) ->
@@ -609,6 +622,7 @@ class PatchStatsTaskTest(
                 patchId,
                 range,
             )
+            assertTable(StatsType.BRAWLER_BATTLE_BAN, banTable, BrawlerBattleBanPatchStatsAggregator(), savedResults, patchId, range)
         }
         assertThat(checkpointOf(StatsType.BRAWLER_BATTLE_RANK, patch1111).lastReadBattleId).isEqualTo(savedRanks.last().id)
         assertThat(checkpointOf(StatsType.BRAWLER_TRIO_BATTLE_RESULT, patch1111).lastReadBattleId).isEqualTo(savedResults.last().id)
@@ -623,6 +637,9 @@ class PatchStatsTaskTest(
             saveResult(date)
             saveRank(date, battleRank = 2, asDocument = true)
             saveRank(date, battleRank = 2)
+            // 문서 행에는 밴이 없어 밴 통계는 팀원 행의 경쟁전만 센다
+            saveRankedBan(date, asDocument = true)
+            saveRankedBan(date)
         }
 
         task().execute(aggregations.brawlerBattleResult)
@@ -630,6 +647,7 @@ class PatchStatsTaskTest(
         task().execute(aggregations.brawlerEnemyBattleResult)
         task().execute(aggregations.brawlerPairBattleResult)
         task().execute(aggregations.brawlerTrioBattleResult)
+        task().execute(aggregations.brawlerBattleBan)
 
         assertTable(
             StatsType.BRAWLER_BATTLE_RESULT,
@@ -664,8 +682,11 @@ class PatchStatsTaskTest(
             patch1111,
             range1111,
         )
-        assertThat(savedResults).hasSize(8)
-        val collectorRows = resultStatsOf(patch1111).filterKeys { it[2] == "1" }
+        assertTable(StatsType.BRAWLER_BATTLE_BAN, banTable, BrawlerBattleBanPatchStatsAggregator(), savedResults, patch1111, range1111)
+        assertThat(support.statsOf(banTable.name, banTable.keyColumns, banTable.countColumns, patch1111).values.sumOf { it[0] })
+            .isEqualTo(4L * 6) // 팀원 행 경쟁전 4판 × 밴된 브롤러 6
+        assertThat(savedResults.filter { it.type != BattleType.SOLO_RANKED.code }).hasSize(8)
+        val collectorRows = resultStatsOf(patch1111).filterKeys { it[2] == "1" && it[0].startsWith("TROPHY") }
         assertThat(collectorRows).isNotEmpty
         assertThat(collectorRows.values.map { it[3] }).containsOnly(8L)
     }
@@ -887,6 +908,27 @@ class PatchStatsTaskTest(
         val saved =
             if (asDocument) support.saveRankBattleAsDocument(battle, defaultCreatedAt) else support.saveRankBattle(battle, defaultCreatedAt)
         return saved.also { savedRanks.add(it) }
+    }
+
+    /** 여섯 명 모두 신화인 경쟁전. 문서 행에는 밴을 담을 수 없어 문서로 저장할 때는 밴 없이 저장한다. */
+    private fun saveRankedBan(
+        date: LocalDate,
+        asDocument: Boolean = false,
+    ): StatsResultBattle {
+        val battle =
+            rankedThreeVsThree(
+                ranks = List(6) { RankedRank.MYTHIC_1.value },
+                bans = if (asDocument) List(6) { null } else listOf(100L, 101L, 102L, 103L, 104L, 105L),
+                battleKey = "k${++battleKeySeq}",
+                battleAt = noonOf(date),
+            )
+        val saved =
+            if (asDocument) {
+                support.saveResultBattleAsDocument(battle, defaultCreatedAt)
+            } else {
+                support.saveResultBattle(battle, defaultCreatedAt)
+            }
+        return saved.also { savedResults.add(it) }
     }
 
     private fun noonOf(date: LocalDate): Instant = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant()
