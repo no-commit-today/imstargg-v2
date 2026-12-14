@@ -360,6 +360,27 @@ class CollectionBattleAccumulationServiceTallyTest {
     }
 
     @Test
+    fun `틱이 인터럽트 예외로 끝나면 인터럽트 표시를 되살린다`() {
+        // given
+        every { maintenanceChecker.isUnderMaintenance() } throws InterruptedException("shutting down")
+
+        // when
+        val interrupted =
+            try {
+                sut.accumulate()
+                Thread.currentThread().isInterrupted
+            } finally {
+                // 표시를 지운다 — 남기면 같은 스레드의 다음 테스트로 샌다
+                Thread.interrupted()
+            }
+
+        // then
+        assertThat(interrupted).isTrue()
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" failedTicks=1 ")
+    }
+
+    @Test
     fun `요약을 남기지 않은 구간은 다음 요약의 경과 시간에 든다`() {
         // given - 모은 것 없이 5분, 그 뒤 한 틱을 돌고 5분
         now.set(now.get().plusSeconds(300))

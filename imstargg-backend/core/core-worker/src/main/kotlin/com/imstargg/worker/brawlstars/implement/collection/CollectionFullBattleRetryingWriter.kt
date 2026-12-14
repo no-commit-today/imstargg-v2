@@ -47,7 +47,11 @@ class CollectionFullBattleRetryingWriter(
             Thread.sleep(RETRY_DELAY_MILLIS)
         } catch (interrupted: InterruptedException) {
             Thread.currentThread().interrupt()
-            throw CollectionFullBattleWriteFailedException(retryCount, cause).apply { addSuppressed(interrupted) }
+            throw CollectionFullBattleWriteFailedException(
+                retryCount = retryCount,
+                cause = cause,
+                interrupted = true,
+            ).apply { addSuppressed(interrupted) }
         }
     }
 

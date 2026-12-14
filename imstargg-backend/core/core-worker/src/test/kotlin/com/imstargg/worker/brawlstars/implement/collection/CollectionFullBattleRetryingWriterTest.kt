@@ -68,6 +68,7 @@ class CollectionFullBattleRetryingWriterTest {
 
         // then
         assertThat(actual.retryCount).isEqualTo(1)
+        assertThat(actual.interrupted).isFalse()
         assertThat(actual.cause).isSameAs(last)
         verify(exactly = 2) { writer.write(any()) }
     }
@@ -90,6 +91,8 @@ class CollectionFullBattleRetryingWriterTest {
 
         // then
         assertThat(actual.retryCount).isZero()
+        assertThat(actual.interrupted).isTrue()
+        assertThat(actual.message).contains("인터럽트")
         assertThat(actual.cause).isSameAs(first)
         assertThat(actual.suppressed).singleElement().isInstanceOf(InterruptedException::class.java)
         verify(exactly = 1) { writer.write(any()) }

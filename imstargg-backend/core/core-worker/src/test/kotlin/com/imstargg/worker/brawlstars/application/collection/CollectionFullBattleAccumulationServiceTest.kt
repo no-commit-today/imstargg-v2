@@ -402,6 +402,31 @@ class CollectionFullBattleAccumulationServiceTest {
         assertThat(summaryLine()).endsWith(" targetRate=- elapsedMs=600000")
     }
 
+    @Test
+    fun `인터럽트되면 남은 플레이어를 부르지 않는다`() {
+        // given - 첫 플레이어의 저장 중에 인터럽트 표시가 선다
+        val sut = service(playerCount = 2)
+        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { retryingWriter.write(any()) } answers {
+            Thread.currentThread().interrupt()
+            CollectionFullBattleWriteResult(insertedCount = 0, retryCount = 0)
+        }
+
+        // when
+        try {
+            sut.accumulate()
+        } finally {
+            // 표시를 지운다 — 남기면 같은 스레드의 다음 테스트로 샌다
+            Thread.interrupted()
+        }
+
+        // then
+        verify(exactly = 1) { logReader.read("#P1") }
+        verify(exactly = 0) { logReader.read("#P2") }
+        sut.logSummary()
+        assertThat(summaryLine()).contains(" failedTicks=0 requests=1 ")
+    }
+
     private fun service(
         playerCount: Int = 1,
         executor: Executor = immediateExecutor,

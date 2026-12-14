@@ -46,12 +46,15 @@ class CollectionBattleAccumulationService(
 
     /**
      * 한 틱을 돈다. 틱이 던지면(점검 확인 · 뽑기의 DB 오류 등) 실패한 틱으로 세고 오류 로그를 남긴 뒤 삼킨다 — 스케줄러의
-     * 머리 없는 오류 로그만 남고 요약에서 그 구간이 사라지지 않게 한다. `Error` 는 그대로 던진다.
+     * 머리 없는 오류 로그만 남고 요약에서 그 구간이 사라지지 않게 한다. 잡힌 예외가 인터럽트면 인터럽트 표시를 되살린다.
+     * `Error` 는 그대로 던진다.
      */
     fun accumulate() {
         try {
             runTick()
         } catch (ex: Exception) {
+            // 잡힌 예외가 인터럽트면 표시를 되살린다 — 삼키면 스케줄러가 끄는 중임을 알 수 없다
+            if (ex is InterruptedException) Thread.currentThread().interrupt()
             tally.recordFailedTick()
             log.error(ex) { "[배틀 통계 축적] 틱 처리 실패" }
         }

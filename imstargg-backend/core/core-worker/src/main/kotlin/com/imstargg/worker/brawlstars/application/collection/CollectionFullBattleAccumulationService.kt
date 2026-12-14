@@ -123,6 +123,11 @@ class CollectionFullBattleAccumulationService(
             return
         }
         for (player in findTargetPlayers()) {
+            // 끄는 중의 인터럽트면 남은 플레이어를 부르지 않는다 — 표시는 그대로 두어 실행기가 본다
+            if (Thread.currentThread().isInterrupted) {
+                log.warn { "[전체 전투 수집] 인터럽트되어 남은 플레이어를 부르지 않는다" }
+                break
+            }
             val outcome = accumulateOne(player)
             // 점검(503)과 호출 한도(429)는 같은 틱의 다음 호출도 같은 응답을 받는다 — 남은 플레이어를 부르지 않는다
             if (outcome == Outcome.UNDER_MAINTENANCE || outcome == Outcome.TOO_MANY_REQUESTS) break
