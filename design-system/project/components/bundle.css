@@ -935,10 +935,14 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
   /* 펴는 표(통계 목록): 고정 폭 열이 왼쪽에 몰려 표의 오른쪽 절반이 비지 않게 열을 표 폭에 비례해 편다.
      끝의 핀 열은 숫자 열과 떨어져 시작한다 */
-  /* 비율: 이름 24% · 티어 7% · 숫자 · 넓은 열 · 큰 숫자 열 10% — 모든 열이 비율이라 간격이 고르다(사람 결정 2026-12-07 '균등 %') */
+  /* 비율: 이름 24% · 티어 7% · 숫자 · 큰 숫자 열 8.5% · 넓은 열 10% — 모든 열이 비율이라 간격이 고르다(사람 결정 2026-12-07 '균등 %').
+     처음엔 숫자 열이 모두 10% 였다. 2026-12-14 사람 결정으로 숫자 · 큰 숫자 열만 8.5% 로 줄이고 넓은 열은 10% 로 남겼다:
+     보유 브롤러 표에 숫자 열이 늘어 끝의 빌드 칸이 좁아졌다. 그림이 다 찬 줄(기어 일곱 · 버피 셋, 334px)은 10% 에서 1440 에서도 두 줄이었고,
+     이 비율로 1200 부터 한 줄이다(1024~1199 에서는 그런 줄만 두 줄). 넓은 열까지 8.5% 면 1024 에서 100만 이상 전투 수(글자 72px)가 칸 안쪽(67px)을 넘는다 */
   .isg-table--spread:not([data-shape="mobile"]) .isg-col-name { width: 24%; }
   .isg-table--spread:not([data-shape="mobile"]) .isg-col-tier { width: 7%; }
-  .isg-table--spread:not([data-shape="mobile"]) :is(.isg-col-num, .isg-col-num:last-child, .isg-col-wide, .isg-col-count, .isg-col-count:last-child) { width: 10%; }
+  .isg-table--spread:not([data-shape="mobile"]) :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-wide { width: 10%; }
   /* 끝 열: 실제 마지막 칸은 숨은 펼침 열이라 그 앞 칸도 끝 열로 본다 */
   .isg-table--spread:not([data-shape="mobile"]) th.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)),
   .isg-table--spread:not([data-shape="mobile"]) td.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)) { padding-left: var(--space-32); }
@@ -964,7 +968,8 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
 .isg-table--spread[data-shape="desktop"] .isg-col-name { width: 24%; }
 .isg-table--spread[data-shape="desktop"] .isg-col-tier { width: 7%; }
-.isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-wide, .isg-col-count, .isg-col-count:last-child) { width: 10%; }
+.isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
+.isg-table--spread[data-shape="desktop"] .isg-col-wide { width: 10%; }
 .isg-table--spread[data-shape="desktop"] th.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)),
 .isg-table--spread[data-shape="desktop"] td.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)) { padding-left: var(--space-32); }
 .isg-table[data-shape="desktop"] .isg-col-toggle,
