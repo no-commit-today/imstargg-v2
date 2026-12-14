@@ -108,6 +108,12 @@ jobs:
         value: "-XX:MaxRAMPercentage=60"
     args:
       - "java -jar /app/application.jar --job.name=brawlerTrioBattleResultPatchStatsJob"
+  - name: battle-ban-patch-stats
+    # 다른 패치 통계 잡(매 3시간 00 ~ 40분, 한 번에 1 ~ 2.5분)과 백분위 잡(매시 50분) 사이의 05분.
+    # 6시(UTC)의 실행은 노드 자동 업데이트(06:20 ~ 06:55) 전에 끝난다. 첫 실행만 패치 범위 전체를 읽어 몇 시간 걸린다.
+    schedule: "5 */3 * * *"
+    args:
+      - "java -jar /app/application.jar --job.name=brawlerBattleBanPatchStatsJob"
   - name: stats-player-sync
     schedule: "0 0 * * *" # 09:00 KST
     args:
