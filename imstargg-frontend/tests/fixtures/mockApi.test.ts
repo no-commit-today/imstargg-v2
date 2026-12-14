@@ -254,6 +254,17 @@ describe("픽스처 API", () => {
     expect((await fetch(`${BASE}/v1/nope`)).status).toBe(404);
   });
 
+  it("1인 통계는 경쟁전 구간이면 항목마다 banRate 가 pickRate 와 같고, 트로피 구간이면 null 이다", async () => {
+    type Item = { banRate: number | null; pickRate: number };
+    for (const event of ["", "&eventId=15001330"]) {
+      const ranked = await json(`/v1/statistics/brawler/result?tierRange=RANKED_MASTERS_PLUS&patchDate=2026-11-11${event}`);
+      expect(ranked.items.length).toBeGreaterThan(0);
+      expect(ranked.items.every((x: Item) => x.banRate === x.pickRate)).toBe(true);
+      const trophy = await json(`/v1/statistics/brawler/result?tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11${event}`);
+      expect(trophy.items.every((x: Item) => x.banRate === null)).toBe(true);
+    }
+  });
+
   it("플레이어 백분위는 소수 둘째 자리 글자이고, 보유 브롤러 하나가 빠져 있다", async () => {
     const t = enc(tags.playerOk);
     const body = (await json(`/v1/statistics/players/${t}/percentile`)) as {

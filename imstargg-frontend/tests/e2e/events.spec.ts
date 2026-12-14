@@ -193,3 +193,29 @@ test.describe("/events/[id]", () => {
     expect(rsc).toEqual([]);
   });
 });
+
+// 경쟁전 밴률: 픽스처 API 는 경쟁전 구간에만 banRate 를 준다(이벤트를 가리지 않는다).
+test("1440px 결과형: 마스터+ 면 픽률 뒤 · 전체 대비 앞에 밴률 열, 기본 조건에는 없다", async ({ page }) => {
+  await open(page, RESULT_EVENT, 1440);
+  const table = page.getByRole("table", { name: "이벤트 통계" });
+  await expect(table).toBeVisible();
+  await expect(table.getByRole("columnheader", { name: /밴률/ })).toHaveCount(0);
+  await open(page, `${RESULT_EVENT}?tier=RANKED_MASTERS_PLUS`, 1440);
+  await expect(table.getByRole("columnheader", { name: /밴률/ })).toBeVisible();
+  const heads = (await table.getByRole("columnheader").allTextContents()).map((t) => t.trim());
+  const at = heads.indexOf("픽률");
+  expect(heads.slice(at, at + 3)).toEqual(["픽률", "밴률", "전체 대비"]);
+});
+
+test("390px 결과형: 마스터+ 에서 첫 행을 펼치면 첫 항목이 밴률이다", async ({ page }) => {
+  await open(page, `${RESULT_EVENT}?tier=RANKED_MASTERS_PLUS`, 390);
+  const table = page.getByRole("table", { name: "이벤트 통계" });
+  await expect(table).toBeVisible();
+  await expect(table).not.toHaveAttribute("aria-busy", "true");
+  await page.waitForFunction(() => {
+    const buttons = Array.from(document.querySelectorAll("main button"));
+    return buttons.length > 0 && buttons.every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps")));
+  });
+  await table.locator(".isg-table__toggle").first().click();
+  await expect(table.locator(".isg-table__detail:not([hidden]) dt").first()).toHaveText("밴률");
+});
