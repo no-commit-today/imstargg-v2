@@ -1,11 +1,13 @@
 package com.imstargg.worker.brawlstars.application.collection
 
+import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.worker.brawlstars.domain.Battle
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTally
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTally.Outcome
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTallySnapshot
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterReason
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerCandidateRate
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailure
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
@@ -27,6 +29,14 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 
 private val log = KotlinLogging.logger {}
+
+// 요약에서 거른 수를 싣는 결과 유형의 차례와 키. null 은 결과 유형을 모르는 전투다
+private val FILTERED_RESULT_TYPES =
+    listOf(
+        BattleEventModeResultType.RANK to "Rank",
+        BattleEventModeResultType.RESULT to "Result",
+        null to "Unknown",
+    )
 
 @Service
 class CollectionBattleAccumulationService(
@@ -87,8 +97,8 @@ class CollectionBattleAccumulationService(
                 val result = results.getValue(tag)
                 val ex = result.exceptionOrNull()
                 if (ex == null) {
-                    val insertedBattleCount = collectionBattleAggregator.aggregate(result.getOrThrow())
-                    tally.recordRequest(Outcome.SUCCEEDED, insertedBattleCount)
+                    val aggregated = collectionBattleAggregator.aggregate(result.getOrThrow())
+                    tally.recordRequest(Outcome.SUCCEEDED, aggregated.insertedCount, aggregated.filterCounts)
                     continue
                 }
                 val outcome =
@@ -137,7 +147,12 @@ class CollectionBattleAccumulationService(
         log.info { summaryMessage(snapshot) }
     }
 
-    /** 키 이름과 차례를 바꾸지 않는다 — 운영의 관문(실제 호출 수, 모자란 틱, 맞은 비율)이 이 키로 계산한다. 새 키는 끝에 더한다. */
+    /**
+     * 키 이름과 차례를 바꾸지 않는다 — 운영의 관문(실제 호출 수, 모자란 틱, 맞은 비율)이 이 키로 계산한다. 새 키는 끝에 더한다.
+     *
+     * 수집 필터의 수는 `elapsedMs` 뒤에 둔다. 대상 수(결과 유형별) 다음에, 거른 수를 순위형 → 결과형 → 모름 차례로
+     * [CollectionBattleFilterReason] 의 이유마다 0 이어도 싣는다(`filteredRankMinTrophy` 처럼 `filtered` + 유형 + 이유).
+     */
     internal fun summaryMessage(snapshot: CollectionBattleAccumulationTallySnapshot): String {
         val targetRate =
             if (snapshot.candidateIds == 0L) {
@@ -161,8 +176,36 @@ class CollectionBattleAccumulationService(
             " targetPlayers=${snapshot.targetPlayers}" +
             " targetRate=$targetRate" +
             " failedTicks=${snapshot.failedTicks}" +
-            " elapsedMs=${snapshot.elapsedMs}"
+            " elapsedMs=${snapshot.elapsedMs}" +
+            filterCountsMessage(snapshot)
     }
+
+    private fun filterCountsMessage(snapshot: CollectionBattleAccumulationTallySnapshot): String {
+        val counts = snapshot.filterCounts
+        val filtered =
+            FILTERED_RESULT_TYPES.joinToString("") { (resultType, resultTypeKey) ->
+                CollectionBattleFilterReason.entries.joinToString("") { reason ->
+                    " filtered$resultTypeKey${filterReasonKey(reason)}=${counts.filteredBattleCount(resultType, reason)}"
+                }
+            }
+        return " targetRankBattles=${counts.targetRankBattles}" +
+            " targetResultBattles=${counts.targetResultBattles}" +
+            filtered
+    }
+
+    // 요약 키의 일부라 이름을 바꾸지 않는다 — enum 이름에서 만들지 않고 따로 적는다
+    private fun filterReasonKey(reason: CollectionBattleFilterReason): String =
+        when (reason) {
+            CollectionBattleFilterReason.AGE -> "Age"
+            CollectionBattleFilterReason.EXPANDED -> "Expanded"
+            CollectionBattleFilterReason.MISSING_EVENT -> "MissingEvent"
+            CollectionBattleFilterReason.FRIENDLY -> "Friendly"
+            CollectionBattleFilterReason.DUPLICATE_BRAWLER -> "DuplicateBrawler"
+            CollectionBattleFilterReason.MIN_TROPHY -> "MinTrophy"
+            CollectionBattleFilterReason.MISSING_MODE -> "MissingMode"
+            CollectionBattleFilterReason.TEAM_MISMATCH -> "TeamMismatch"
+            CollectionBattleFilterReason.MISSING_RESULT -> "MissingResult"
+        }
 
     /**
      * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 실패가 아니라

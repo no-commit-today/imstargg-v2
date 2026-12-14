@@ -34,6 +34,7 @@ class CollectionBattleAccumulationTally(
     private var candidatePlayers = 0L
     private var targetPlayers = 0L
     private var failedTicks = 0L
+    private var filterCounts = CollectionBattleFilterCounts.EMPTY
 
     /**
      * 뽑기를 한 틱 하나를 적는다. 첫 읽기로 차지 않아 다시 읽었으면([readCount] > 1) 따로 세고,
@@ -65,10 +66,14 @@ class CollectionBattleAccumulationTally(
         lock.withLock { failedTicks++ }
     }
 
-    /** 보낸 요청 하나의 결과를 적는다. [insertedBattleCount] 는 그 요청으로 새로 넣은 전투 수다. */
+    /**
+     * 보낸 요청 하나의 결과를 적는다. [insertedBattleCount] 는 그 요청으로 새로 넣은 전투 수고,
+     * [filterCounts] 는 그 요청의 전투에 건 수집 필터의 수다.
+     */
     fun recordRequest(
         outcome: Outcome,
         insertedBattleCount: Int = 0,
+        filterCounts: CollectionBattleFilterCounts = CollectionBattleFilterCounts.EMPTY,
     ) {
         lock.withLock {
             requests++
@@ -80,6 +85,7 @@ class CollectionBattleAccumulationTally(
                 Outcome.FAILED -> failed++
             }
             insertedBattles += insertedBattleCount
+            this.filterCounts += filterCounts
         }
     }
 
@@ -107,6 +113,7 @@ class CollectionBattleAccumulationTally(
                     targetPlayers = targetPlayers,
                     failedTicks = failedTicks,
                     elapsedMs = Duration.between(windowStartedAt, now).toMillis(),
+                    filterCounts = filterCounts,
                 )
             if (snapshot.isEmpty) return@withLock snapshot
             windowStartedAt = now
@@ -124,6 +131,7 @@ class CollectionBattleAccumulationTally(
             candidatePlayers = 0
             targetPlayers = 0
             failedTicks = 0
+            filterCounts = CollectionBattleFilterCounts.EMPTY
             snapshot
         }
 
