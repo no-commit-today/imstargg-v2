@@ -334,7 +334,7 @@ COMMIT;
 파티션 생성·삭제는 PostgreSQL 함수(`infrastructure/db-core/src/main/resources/partition-manage.sql`)가 맡고, `partitionManageJob` (02:00 KST, `date` = KST 오늘)이 매일 호출한다.
 
 - **`partition-manage.sql` 은 앱이 적용하지 않는다.** 함수를 바꾸는 배포는 새 core-batch 이미지가 돌기 전에 운영자가 DB 에 직접 적용해야 한다(파일은 `DROP FUNCTION IF EXISTS` + `CREATE OR REPLACE` 라 여러 번 적용해도 같은 결과).
-- 잡의 스텝은 넷이다. 통계 원본의 생성(`partitionCreateStep`) · 삭제(`partitionDropStep`) 뒤에 전체 수집 전투의 생성(`collectionFullBattlePartitionCreateStep`) · 삭제(`collectionFullBattlePartitionDropStep`)가 돈다. 뒤의 둘은 함수 `create_collection_full_battle_partitions` · `drop_old_collection_full_battle_partitions` 를 부른다. 이 함수는 `V261214__create_collection_full_battle.sql` 이 만든다. 이 마이그레이션은 그 스텝이 든 core-batch 가 처음 도는 02:00 전에 적용한다. 늦으면 뒤의 스텝이 함수를 찾지 못해 잡이 실패한다(앞의 두 스텝은 이미 끝나 통계 원본은 그대로다). 차례는 [collection-full-battle.md](collection-full-battle.md) 의 배포 차례에 있다.
+- 잡의 스텝은 넷이다. 통계 원본의 생성(`partitionCreateStep`) · 삭제(`partitionDropStep`) 뒤에 전체 수집 전투의 생성(`collectionFullBattlePartitionCreateStep`) · 삭제(`collectionFullBattlePartitionDropStep`)가 돈다. 뒤의 둘은 함수 `create_collection_full_battle_partitions` · `drop_old_collection_full_battle_partitions` 를 부른다. 이 함수는 `V261214a__create_collection_full_battle.sql` 이 만든다. 이 마이그레이션은 그 스텝이 든 core-batch 가 처음 도는 02:00 전에 적용한다. 늦으면 뒤의 스텝이 함수를 찾지 못해 잡이 실패한다(앞의 두 스텝은 이미 끝나 통계 원본은 그대로다). 차례는 [collection-full-battle.md](collection-full-battle.md) 의 배포 차례에 있다.
 
 ### 7.1 파티션 추가 (일별)
 
@@ -665,7 +665,7 @@ java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
 표시(계획 A)와 전체 수집 전투(계획 B)는 한 릴리스로 낸다. 계획 A 만 따로 낸 판은 없다.
 
 1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다. 잠금을 못 잡으면 배치 시간대를 피해 다시 시도한다.
-2. `V261214__create_collection_full_battle.sql` 도 적용한다. 차례와 확인은 [collection-full-battle.md 의 배포 차례](collection-full-battle.md#배포-차례)를 따른다.
+2. `V261214a__create_collection_full_battle.sql` 도 적용한다. 차례와 확인은 [collection-full-battle.md 의 배포 차례](collection-full-battle.md#배포-차례)를 따른다.
 3. core-worker 와 core-batch 를 릴리스한다. 전체 수집은 꺼져 있다.
 4. 전체 수집을 끈 채 7일 동안 11.4 의 기준을 본다. 그동안 등록 잡의 전체 수집 스텝은 빈 테이블을 읽어 표시 없는 줄을 만들지 않는다.
 

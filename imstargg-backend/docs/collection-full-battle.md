@@ -141,7 +141,7 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 
 ### 배포 차례
 
-1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 과 `V261214__create_collection_full_battle.sql` 을 둘 다 적용한다. V261213 의 주의는 [배포와 되돌리기](stats-battle-data-strategy.md#116-배포와-되돌리기)에 있다. V261214 는 **이 판의 core-batch 가 처음 도는 02:00 파티션 잡보다 먼저** 한다. 늦으면 그 잡의 새 스텝(`collectionFullBattlePartitionCreateStep`)이 함수를 찾지 못해 잡이 실패한다. 앞의 두 스텝(통계 원본)은 이미 끝나 있어 통계 원본은 그대로다. 09:00 등록 잡도 새 테이블이 없으면 다섯째 스텝에서 실패한다.
+1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 과 `V261214a__create_collection_full_battle.sql` 을 둘 다 적용한다. V261213 의 주의는 [배포와 되돌리기](stats-battle-data-strategy.md#116-배포와-되돌리기)에 있다. V261214 는 **이 판의 core-batch 가 처음 도는 02:00 파티션 잡보다 먼저** 한다. 늦으면 그 잡의 새 스텝(`collectionFullBattlePartitionCreateStep`)이 함수를 찾지 못해 잡이 실패한다. 앞의 두 스텝(통계 원본)은 이미 끝나 있어 통계 원본은 그대로다. 09:00 등록 잡도 새 테이블이 없으면 다섯째 스텝에서 실패한다.
 2. 위의 켜기 전 확인 2 · 3 을 본다.
 3. core-worker 와 core-batch 를 릴리스한다. 수집은 꺼져 있다. 다음 날 02:00 파티션 잡의 `전체 수집 전투 파티션 생성 완료` 로그를 본다.
 4. 전체 수집을 끈 채 7일 동안 계획 A 의 기준을 잰다(켜기 전 확인 1).

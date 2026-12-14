@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource
 class PartitionFunctionSqlTest {
     private val partitionManage = readResource("/partition-manage.sql")
     private val latestMigration = readResource("/db/migration/V261119f__add_stats_battle_team_player.sql")
-    private val fullBattleMigration = readResource("/db/migration/V261214__create_collection_full_battle.sql")
+    private val fullBattleMigration = readResource("/db/migration/V261214a__create_collection_full_battle.sql")
 
     @ParameterizedTest
     @ValueSource(strings = ["create_partitions", "drop_old_partitions"])
