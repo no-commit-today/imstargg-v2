@@ -15,7 +15,17 @@ describe("heroMetrics", () => {
       pickRate: "23.0%",
       starPlayerRate: "15.3%",
       battles: "2,851,681",
+      banRate: null,
     });
+  });
+
+  it("밴률은 소수 한 자리 %, 0 은 0.0%, 없으면 null", () => {
+    const colt = resultAll.items.find((i) => i.brawler?.id === 16000001);
+    const withBan = (banRate: number | null) =>
+      toBrawlerResultStats({ totalBattleCount: 10, items: [{ ...colt, banRate }] } as Parameters<typeof toBrawlerResultStats>[0]);
+    expect(heroMetrics(withBan(0.041), 16000001)?.banRate).toBe("4.1%");
+    expect(heroMetrics(withBan(0), 16000001)?.banRate).toBe("0.0%");
+    expect(heroMetrics(withBan(null), 16000001)?.banRate).toBeNull();
   });
 
   it("줄이 없거나 티어가 없으면(표본 부족, 기준값은 서버에만) null — 데이터 부족", () => {

@@ -584,6 +584,59 @@ describe("BrawlerScreen", () => {
     expect(card("함께하면 좋은 3인 조합")).not.toHaveClass("max-lg:hidden");
   });
 
+  describe("경쟁전 밴률", () => {
+    /** 경쟁전 구간 응답: 모든 줄에 밴률, 콜트는 4.1%. */
+    const rankedBody = {
+      ...resultAll,
+      items: resultAll.items.map((i) => ({ ...i, banRate: i.brawler?.id === 16000001 ? 0.041 : 0.01 })),
+    };
+    const terms = (dl: Element) => Array.from(dl.querySelectorAll("dt")).map((d) => d.textContent);
+    const matchupApi = {
+      "/v1/statistics/brawler/enemy/result": () => ({ body: { content: [] } }),
+      "/v1/statistics/brawler/pair/result": () => ({ body: { content: [] } }),
+      "/v1/statistics/brawler/trio/result": () => ({ body: { content: [] } }),
+    };
+
+    it("밴률이 있으면 1024 이상 머리는 승률 · 픽률 뒤, 1024 미만 띠는 넷째 칸에 밴률", () => {
+      useApi();
+      const { container } = renderWithProviders(<BrawlerScreen {...pageData({ stats: toBrawlerResultStats(rankedBody as never) })} />);
+      const { hero: h, mobile } = headParts(container);
+      expect(terms(h.querySelector("dl.isg-keys")!)).toEqual(["승률", "픽률", "밴률"]);
+      expect(terms(mobile)).toEqual(["티어", "승률", "픽률", "밴률"]);
+      expect(within(mobile).getByText("4.1%")).toHaveClass("isg-keys__value");
+    });
+
+    it("밴률이 없으면(트로피 구간) 두 띠 어디에도 밴률 칸이 없다", () => {
+      useApi();
+      const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+      const { hero: h, mobile } = headParts(container);
+      expect(terms(h.querySelector("dl.isg-keys")!)).toEqual(["승률", "픽률"]);
+      expect(terms(mobile)).toEqual(["티어", "승률", "픽률"]);
+    });
+
+    it("경쟁전 구간을 받는 동안 띠의 칸은 값이 왔을 때와 같은 넷이고, 트로피 구간이면 셋이다", async () => {
+      const user = userEvent.setup();
+      useApi({
+        "/v1/statistics/brawler/result": (sp) => ({ body: sp.get("tierRange")?.startsWith("RANKED_") ? rankedBody : resultAll, wait: 150 }),
+        ...matchupApi,
+      });
+      const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+
+      await pick(user, /^티어 구간/, "마스터+");
+      await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+      const loading = headShape(container);
+      expect(loading.mobile).toHaveLength(4);
+      expect(loading.desktop).toHaveLength(3);
+      await waitFor(() => expect(within(headParts(container).mobile).getByText("4.1%")).toBeInTheDocument());
+      expect(headShape(container).mobile).toEqual(loading.mobile);
+
+      await pick(user, /^티어 구간/, "트로피 2,000+");
+      await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
+      expect(headShape(container).mobile).toHaveLength(3);
+      expect(headShape(container).desktop).toHaveLength(2);
+    });
+  });
+
   it("머리 줄이 없거나 티어가 없으면 '데이터가 부족해요'(지표 · 메타 줄 없음)", () => {
     useApi();
     const items = STATS.items.map((i) => (i.brawler?.id === 16000001 ? { ...i, tier: null } : i));

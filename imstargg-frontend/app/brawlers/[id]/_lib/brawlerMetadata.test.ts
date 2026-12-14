@@ -19,6 +19,7 @@ const METRICS: HeroMetrics = {
   pickRate: "23.0%",
   starPlayerRate: "15.3%",
   battles: "2,851,681",
+  banRate: null,
 };
 
 describe("brawlerMetadataTitle", () => {
