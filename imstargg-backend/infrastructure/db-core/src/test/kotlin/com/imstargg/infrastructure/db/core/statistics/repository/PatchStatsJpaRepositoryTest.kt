@@ -2,6 +2,7 @@ package com.imstargg.infrastructure.db.core.statistics.repository
 
 import com.imstargg.DbCoreContextTest
 import com.imstargg.core.enums.StatsTierRange
+import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleBanStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleRankStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerEnemyBattleResultStatsEntity
@@ -9,7 +10,9 @@ import com.imstargg.infrastructure.db.core.statistics.BrawlerPairBattleResultSta
 import com.imstargg.infrastructure.db.core.statistics.BrawlerTrioBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbeddable
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.springframework.dao.DataIntegrityViolationException
 
 class PatchStatsJpaRepositoryTest(
     private val resultRepository: BrawlerBattleResultStatsJpaRepository,
@@ -17,9 +20,11 @@ class PatchStatsJpaRepositoryTest(
     private val enemyRepository: BrawlerEnemyBattleResultStatsJpaRepository,
     private val pairRepository: BrawlerPairBattleResultStatsJpaRepository,
     private val trioRepository: BrawlerTrioBattleResultStatsJpaRepository,
+    private val banRepository: BrawlerBattleBanStatsJpaRepository,
 ) : DbCoreContextTest() {
     private val tierRange = StatsTierRange.TROPHY_1000_PLUS
     private val otherTierRange = StatsTierRange.entries.first { it != tierRange }
+    private val rankedTierRange = StatsTierRange.RANKED_MYTHIC_PLUS
 
     @Test
     fun `1인 승률은 패치와 티어 구간이 같은 줄만 준다`() {
@@ -162,6 +167,55 @@ class PatchStatsJpaRepositoryTest(
         assertThat(result).extracting<Long> { it.pairBrawler2BrawlStarsId }.containsExactlyInAnyOrder(30L, 40L)
     }
 
+    @Test
+    fun `밴 통계는 패치와 티어 구간이 같은 모든 이벤트의 줄을 준다`() {
+        // given
+        saveBans()
+
+        // when
+        val result = banRepository.findAllByBrawlStarsPatchIdAndTierRange(1L, rankedTierRange)
+
+        // then
+        assertThat(result.map { it.eventBrawlStarsId to it.brawlerBrawlStarsId })
+            .containsExactlyInAnyOrder(100L to 10L, 200L to 10L)
+    }
+
+    @Test
+    fun `밴 통계는 이벤트를 주면 그 이벤트의 줄만 준다`() {
+        // given
+        saveBans()
+
+        // when
+        val result = banRepository.findAllByBrawlStarsPatchIdAndTierRangeAndEventBrawlStarsId(1L, rankedTierRange, 200L)
+
+        // then
+        assertThat(result.map { it.eventBrawlStarsId to it.brawlerBrawlStarsId }).containsExactly(200L to 10L)
+    }
+
+    @Test
+    fun `밴 통계는 같은 키의 줄을 두 번 넣으면 실패한다`() {
+        // when & then
+        assertThatThrownBy {
+            banRepository.saveAllAndFlush(
+                listOf(
+                    aBan(patchId = 1L, tierRange = rankedTierRange, eventId = 100L, brawlerId = 10L),
+                    aBan(patchId = 1L, tierRange = rankedTierRange, eventId = 100L, brawlerId = 10L),
+                ),
+            )
+        }.isInstanceOf(DataIntegrityViolationException::class.java)
+    }
+
+    private fun saveBans() {
+        banRepository.saveAll(
+            listOf(
+                aBan(patchId = 1L, tierRange = rankedTierRange, eventId = 100L, brawlerId = 10L),
+                aBan(patchId = 1L, tierRange = rankedTierRange, eventId = 200L, brawlerId = 10L),
+                aBan(patchId = 2L, tierRange = rankedTierRange, eventId = 100L, brawlerId = 11L),
+                aBan(patchId = 1L, tierRange = StatsTierRange.RANKED_MASTERS_PLUS, eventId = 100L, brawlerId = 12L),
+            ),
+        )
+    }
+
     private fun aResult(
         patchId: Long,
         tierRange: StatsTierRange,
@@ -228,5 +282,19 @@ class PatchStatsJpaRepositoryTest(
         pairBrawler1BrawlStarsId = pair1Id,
         pairBrawler2BrawlStarsId = pair2Id,
         resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
+    )
+
+    private fun aBan(
+        patchId: Long,
+        tierRange: StatsTierRange,
+        eventId: Long,
+        brawlerId: Long,
+    ) = BrawlerBattleBanStatsEntity(
+        brawlStarsPatchId = patchId,
+        tierRange = tierRange,
+        eventBrawlStarsId = eventId,
+        brawlerBrawlStarsId = brawlerId,
+        battleCount = 1L,
+        totalCount = 2L,
     )
 }

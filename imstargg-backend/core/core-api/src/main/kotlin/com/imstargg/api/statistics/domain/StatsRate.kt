@@ -74,6 +74,29 @@ object StatsRate {
         totalBattleCount: Long,
     ): Double = if (totalBattleCount > 0) battleCount.toDouble() / totalBattleCount else 0.0
 
+    /**
+     * 밴 슬롯 합을 밴 전투 수로 환산한다. `밴 슬롯 합 ÷ 6` 이고 정수 나눗셈이라 나머지는 버린다.
+     * 6 은 [CollectionEventModeType.RESULT_SLOTS_PER_GAME] 이다. 밴 전투는 여섯 밴 슬롯이 모두 찬 경쟁전 전투다.
+     *
+     * 밴률의 분모다. 브롤러로 거르기 전 범위의 밴 줄 전부에서 낸다(밴만 되고 픽이 없는 브롤러의 슬롯도 든다).
+     *
+     * @param banSlotSum 조회 범위 안 밴 통계 줄 전부의 `total_count` 합
+     */
+    fun banBattleCount(banSlotSum: Long): Long = banSlotSum / CollectionEventModeType.RESULT_SLOTS_PER_GAME
+
+    /**
+     * 밴률 = X 가 밴된 전투 수 ÷ 밴 전투 수([banBattleCount]).
+     *
+     * 밴 전투 수가 0 이면 null 이다(밴 데이터가 없는 범위). 밴 전투가 있는데 X 가 밴된 적이 없으면 0.0 이다.
+     *
+     * @param bannedBattleCount 조회 범위 안 X 의 밴 통계 줄 `battle_count` 합
+     * @param banBattleCount 범위의 밴 줄 전부에서 낸 밴 전투 수. 거르기 전 값이다.
+     */
+    fun banRate(
+        bannedBattleCount: Long,
+        banBattleCount: Long,
+    ): Double? = if (banBattleCount > 0) bannedBattleCount.toDouble() / banBattleCount else null
+
     fun starPlayerRate(
         starPlayerCount: Long,
         totalBattleCount: Long,

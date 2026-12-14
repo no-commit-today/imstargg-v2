@@ -116,6 +116,7 @@ class CacheConfigSerializerTest {
                             winRate = 0.55,
                             starPlayerRate = 0.18,
                             tierScore = BrawlerTierScore(value = 56, tier = StatsTier.A),
+                            banRate = 0.35,
                         ),
                         BrawlerResultStatsItem(
                             brawlerId = BrawlStarsId(16_000_001L),
@@ -124,6 +125,16 @@ class CacheConfigSerializerTest {
                             winRate = 0.7,
                             starPlayerRate = 0.2,
                             tierScore = BrawlerTierScore(value = 66, tier = null),
+                            banRate = null,
+                        ),
+                        BrawlerResultStatsItem(
+                            brawlerId = BrawlStarsId(16_000_002L),
+                            battleCount = 60L,
+                            pickRate = 0.05,
+                            winRate = 0.5,
+                            starPlayerRate = 0.1,
+                            tierScore = BrawlerTierScore(value = 50, tier = StatsTier.B),
+                            banRate = 0.0,
                         ),
                     ),
             )

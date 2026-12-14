@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface StatsCheckpointJpaRepository : JpaRepository<StatsCheckpointEntity, Long> {
     fun findAllByStatsType(statsType: StatsType): List<StatsCheckpointEntity>
+
+    fun findAllByStatsTypeIn(statsTypes: Collection<StatsType>): List<StatsCheckpointEntity>
 }

@@ -53,7 +53,7 @@ class StatisticsCacheKeyTest {
         assertThat(keys).isEqualTo(
             mapOf(
                 "BattleResultStatsRepositoryWithCache.findBrawlerResultStats" to
-                    "'v8:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
+                    "'v9:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatsRepositoryWithCache.findBrawlerPairResultStats" to
                     "'v6:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatsRepositoryWithCache.findBrawlerEnemyResultStats" to

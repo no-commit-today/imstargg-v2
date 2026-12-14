@@ -12,7 +12,10 @@ class StatsPatchRepository(
     private val brawlStarsPatchJpaRepository: BrawlStarsPatchJpaRepository,
     private val statsCheckpointJpaRepository: StatsCheckpointJpaRepository,
 ) {
-    /** 패치와 체크포인트 줄 전부(통계 유형 5 × 패치 수)를 읽어 선택 규칙은 도메인에 맡긴다. */
+    /**
+     * 패치와 필수 유형의 체크포인트 줄(필수 유형 5 × 패치 수)을 읽어 선택 규칙은 도메인에 맡긴다.
+     * 줄을 전부 읽으면 이 앱이 모르는 유형 값이 든 줄에서 읽기가 실패하므로 필수 유형만 읽는다.
+     */
     @Transactional(readOnly = true)
     fun findStatsPatches(): StatsPatches {
         val patchDates =
@@ -20,7 +23,7 @@ class StatsPatchRepository(
                 .findAllByOrderByPatchDateDesc()
                 .associate { it.id!! to it.patchDate }
         val checkpoints =
-            statsCheckpointJpaRepository.findAll().map {
+            statsCheckpointJpaRepository.findAllByStatsTypeIn(StatsPatches.REQUIRED_STATS_TYPES).map {
                 StatsPatchCheckpoint(
                     patchId = it.brawlStarsPatchId,
                     statsType = it.statsType,

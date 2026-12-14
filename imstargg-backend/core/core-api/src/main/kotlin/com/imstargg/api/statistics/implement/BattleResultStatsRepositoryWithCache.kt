@@ -16,7 +16,7 @@ class BattleResultStatsRepositoryWithCache(
 ) {
     @Cacheable(
         cacheNames = [CacheNames.STATISTICS],
-        key = "'v8:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
+        key = "'v9:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
         sync = true,
     )
     fun findBrawlerResultStats(

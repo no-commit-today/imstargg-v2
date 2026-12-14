@@ -25,7 +25,7 @@ Stats Battle 시스템은 BrawlStars 게임의 배틀 데이터를 수집하고 
 | `stats_result_battle` | 배틀 결과 통계 데이터 (승/패/무) | `battle_date` | 45일 (`RETENTION_DAYS`) |
 | `stats_rank_battle` | 배틀 랭크 통계 데이터 (순위) | `battle_date` | 45일 (`RETENTION_DAYS`) |
 
-패치 기준 통계 테이블 다섯 개와 체크포인트는 섹션 5.1 참조.
+패치 기준 통계 테이블 여섯 개와 체크포인트는 섹션 5.1 참조.
 
 ### 2.2 Stats Battle 테이블
 
@@ -96,7 +96,7 @@ CollectionResultBattleEntity               CollectionRankBattleEntity
 | 구분 | 위치 | 기준 | 빠진 전투의 행방 |
 |------|------|------|------------------|
 | 수집 필터 | 워커 (`CollectionBattleAggregateApplier`) | 정의에 따른 제외. 위 표의 여덟 조건 | 저장하지 않는다 |
-| 집계 제외 | 배치 (집계기 다섯 개) | 추정 규칙에 따른 제외. 봇 전투 | 원본에 저장되고 집계에서만 빠진다 |
+| 집계 제외 | 배치 (밴을 뺀 집계기 다섯 개) | 추정 규칙에 따른 제외. 봇 전투 | 원본에 저장되고 집계에서만 빠진다 |
 
 - 봇 전투는 매치메이킹 봇이 상대인 전투이고, 트로피 분포로 추정하는 규칙(섹션 5.5)으로 판정한다.
 - 원본에 남기는 까닭은 둘이다. 규칙을 고친 뒤 원본이 남은 패치를 다시 채울 수 있다(섹션 10). 같은 전투로 감시 지표를 낼 수 있다.
@@ -134,12 +134,15 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 | `brawler_enemy_battle_result_stats` | 상대(카운터). X 가 이 상대를 만난 전투 | `brawlstars_patch_id, tier_range, brawler_brawlstars_id, enemy_brawler_brawlstars_id` |
 | `brawler_pair_battle_result_stats` | 2인 조합. X 가 이 짝과 한 팀이었던 전투 | `brawlstars_patch_id, tier_range, brawler_brawlstars_id, pair_brawler_brawlstars_id` |
 | `brawler_trio_battle_result_stats` | 3인 조합. X 가 이 짝 둘과 한 팀이었던 전투 | `brawlstars_patch_id, tier_range, brawler_brawlstars_id, pair_brawler1_brawlstars_id, pair_brawler2_brawlstars_id` |
+| `brawler_battle_ban_stats` | 밴. X 가 밴된 전투 수(`battle_count`, 전투당 1)와 X 를 밴한 슬롯 수(`total_count`) | `brawlstars_patch_id, tier_range, event_brawlstars_id, brawler_brawlstars_id` |
 | `stats_checkpoint` | 통계 유형 × 패치마다 한 줄. 어디까지 읽었는지(`last_read_battle_id`), 어떤 날짜 범위로 만든 숫자인지(`applied_start_date`, `applied_end_date`), 반영된 가장 최근 전투 일시(`last_battle_at`), 수정 번호(`version`) | `stats_type, brawlstars_patch_id` |
 
-- 통계 테이블 다섯의 유니크 이름은 `uk_{table}__1` 이다. 조회는 모두 유니크 키의 앞부분으로 찾으므로 조회 인덱스를 따로 두지 않는다.
+- 통계 테이블 여섯의 유니크 이름은 `uk_{table}__1` 이다. 조회는 모두 유니크 키의 앞부분으로 찾으므로 조회 인덱스를 따로 두지 않는다.
 - 날짜 컬럼과 파티션이 없다. 패치 하나에 키마다 한 줄이고, 새 전투가 들어오면 그 줄의 숫자를 더한다.
 - 1인 승률·1인 순위·상대의 집계 규칙은 날짜 기준이던 때와 같다. 2인·3인은 2026-11-16 전환에서 브롤러 기준 줄로 바꿨다(섹션 5.4).
 - 지난 패치의 통계는 지우지 않는다.
+- **밴**: 결과형 원본을 읽되 경쟁전(`soloRanked`) 2×3 전투만, 여섯 슬롯이 모두 밴 값을 가진 전투만 센다. 티어 구간은 로비 최저 랭크로 정한다(최저가 마스터면 신화+·전설+·마스터+ 세 구간에 든다). 밴된 브롤러마다 `battle_count` 에 1, `total_count` 에 그 브롤러를 밴한 슬롯 수를 더하므로 한 전투의 `total_count` 합은 6 이다. 경쟁전이라 봇 전투 제외(섹션 5.5)는 해당 없다. 설계는 [브롤러 밴률 통계 설계](../../docs/superpowers/specs/2026-12-13-brawler-ban-rate-design.md) 5 ~ 7장.
+  - **밴률** (core-api): 범위(패치 × 구간 × 이벤트 하나 또는 전체)의 밴 줄을 거르지 않고 모두 읽어, 밴 전투 수 = Σ`total_count` ÷ 6, 밴률(X) = X 줄의 Σ`battle_count` ÷ 밴 전투 수로 낸다. 1인 승률 응답(`GET /v1/statistics/brawler/result`) 항목의 `banRate` 이고, 경쟁전 구간일 때만 밴 줄을 읽는다. 트로피 구간이거나 밴 전투 수가 0 이면 null, 범위에 밴 전투가 있는데 X 의 줄이 없으면 0 이다.
 
 ### 5.2 패치의 범위
 
@@ -149,7 +152,7 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 
 ### 5.3 잡과 한 번의 실행
 
-잡은 통계 유형마다 하나이고 파라미터가 없다. 3시간마다 돌고 10분씩 엇갈린다.
+잡은 통계 유형마다 하나이고 파라미터가 없다. 3시간마다 돌고 앞의 다섯은 10분씩 엇갈린다. 밴은 그 사이 5분에 뜬다.
 
 | 잡 | CronJob | 스케줄 (UTC) |
 |----|---------|--------------|
@@ -158,8 +161,9 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 | `brawlerEnemyBattleResultPatchStatsJob` | `enemy-battle-result-patch-stats` | `20 */3 * * *` |
 | `brawlerPairBattleResultPatchStatsJob` | `pair-battle-result-patch-stats` | `30 */3 * * *` |
 | `brawlerTrioBattleResultPatchStatsJob` | `trio-battle-result-patch-stats` | `40 */3 * * *` |
+| `brawlerBattleBanPatchStatsJob` | `battle-ban-patch-stats` (배포 때 더한다) | `5 */3 * * *` |
 
-- CronJob 은 배포 값(`imstargg-deploy`)에 둔다. 전환 릴리스에서는 앞의 셋을 릴리스 전에, 2인·3인을 새 core-batch 배포 뒤에 넣는다([패치 통계 전환 설계](../../docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md) 4장).
+- CronJob 은 배포 값(`imstargg-deploy`)에 둔다. 전환 릴리스에서는 앞의 셋을 릴리스 전에, 2인·3인을 새 core-batch 배포 뒤에 넣는다([패치 통계 전환 설계](../../docs/superpowers/specs/2026-11-16-patch-statistics-switch-design.md) 4장). 밴도 새 core-batch 이미지가 반영된 뒤에 따로 넣는다. 함께 내면 옛 이미지로 CronJob 이 먼저 생겨 모르는 잡 이름으로 한 번 실패한다([브롤러 밴률 통계 설계](../../docs/superpowers/specs/2026-12-13-brawler-ban-rate-design.md) 10장).
 
 한 번의 실행은 다음 순서다.
 
@@ -252,8 +256,9 @@ create table stats_result_battle_default partition of stats_result_battle defaul
 - 티어 범위와 무관하다. 집계기가 슬롯의 티어 범위를 정하기 전에 전투를 건너뛰므로 걸린 전투는 어느 티어 행에도 들지 않는다.
 - 읽기·쓰기 흐름은 바꾸지 않는다. 실행 로그의 읽은 전투 수(`readBattleCount`)는 제외 전 값이다.
 - 규칙 함수는 한 곳이고 호출 지점이 다섯 곳이다. 하나가 빠지면 화면 간 수치가 어긋나므로 테스트로 고정한다.
+- 밴 집계기(`BrawlerBattleBanPatchStatsAggregator`)는 경쟁전만 세므로 봇 판정을 부르지 않는다.
 
-**감시**: 1인 잡 두 개에서만 돈다. 집계하면서 같은 전투로 지표를 세므로 원본을 한 번 더 읽지 않는다. 상대·2인·3인 잡에는 감시가 없다.
+**감시**: 1인 잡 두 개에서만 돈다. 집계하면서 같은 전투로 지표를 세므로 원본을 한 번 더 읽지 않는다. 상대·2인·3인 잡에는 감시가 없다. 밴 잡에도 감시가 없다.
 
 | 잡 | 누적기 |
 |----|--------|
@@ -307,8 +312,9 @@ COMMIT;
 
 - **체크포인트 줄을 먼저 지운다.** 잡의 저장도 체크포인트 줄부터 고치므로 이 줄의 잠금으로 둘이 줄을 선다. 그때 돌던 잡의 저장은 수정 번호 확인에 걸려 실패하고, 다음 실행이 처음부터 다시 채운다. 통계 줄을 먼저 지우면 돌던 잡이 그 사이에 넣은 새 키의 줄이 남아 두 번 더해질 수 있다.
 - 줄이 많아 한 트랜잭션으로 지우기 어려우면, 그 유형의 CronJob 을 멈추고 돌고 있는 실행이 없는 것을 본 뒤 `tier_range` 별로 나눠 지운다. 그 패치의 통계 줄이 0건인 것을 본 뒤에 CronJob 을 다시 켠다(줄이 남은 채 켜면 다음 실행이 그 위에 처음부터 다시 더한다).
-- 집계 규칙을 바꾸는 배포는 다섯 유형의 체크포인트 줄과 통계 줄을 모두 지우고 다시 채우는 것과 함께 한다(다섯 CronJob 을 멈추고 한다). 더할 때와 뺄 때의 규칙이 다르면 빼기가 어긋난다. 원본에 남은 날짜만큼만 돌아온다. 다만 전투 날짜로 갈라 이미 쌓인 전투의 규칙을 바꾸지 않는 변경은 다시 채우지 않는다(쇼다운 전 슬롯 집계가 그 경우다. 섹션 5.5).
-- 다섯 유형 모두의 체크포인트에 최근 전투 일시가 있어야 그 패치를 고를 수 있다. 그래서 다시 채우는 동안 그 패치는 지운 유형이 처음 저장할 때까지 패치 목록에서 빠지고, 그 뒤로는 다 채울 때까지 채운 만큼의 숫자가 보인다. 그동안의 "최근 업데이트"는 다시 채우는 유형이 채운 데까지의 전투 일시라 오래전으로 보인다.
+- 집계 규칙을 바꾸는 배포는 다섯 유형의 체크포인트 줄과 통계 줄을 모두 지우고 다시 채우는 것과 함께 한다(다섯 CronJob 을 멈추고 한다). 더할 때와 뺄 때의 규칙이 다르면 빼기가 어긋난다. 원본에 남은 날짜만큼만 돌아온다. 다만 전투 날짜로 갈라 이미 쌓인 전투의 규칙을 바꾸지 않는 변경은 다시 채우지 않는다(쇼다운 전 슬롯 집계가 그 경우다. 섹션 5.5). 밴은 봇 판정을 쓰지 않아 다섯과 얽히지 않는다. 밴 집계 규칙을 고치면 밴 유형만 다시 채운다.
+- **밴 통계를 버릴 때는 체크포인트와 통계 줄을 한 트랜잭션에서 함께 지운다.** 체크포인트 줄만 지우면 다음 실행이 줄 없는 패치를 처음부터 읽어 남은 줄 위에 한 번 더 더한다(두 번 센다). 밴률과 슬롯 합이 모두 그럴듯해 값으로는 잡히지 않는다. 패치당 1MB 미만이라 다시 쌓는 값은 싸지만, 범위의 첫 날이 원본에서 지워진 패치는 돌아오지 않는다.
+- 필수 다섯 유형(밴 제외)의 체크포인트에 모두 최근 전투 일시가 있어야 그 패치를 고를 수 있다. 그래서 다시 채우는 동안 그 패치는 지운 유형이 처음 저장할 때까지 패치 목록에서 빠지고, 그 뒤로는 다 채울 때까지 채운 만큼의 숫자가 보인다. 그동안의 "최근 업데이트"는 다시 채우는 유형이 채운 데까지의 전투 일시라 오래전으로 보인다. 밴은 패치 선택과 "최근 업데이트"에 들지 않으므로, 밴을 다시 채우는 동안에는 패치가 그대로 보이고 밴률만 채운 만큼의 값이거나 null 이다.
 - 패치 목록은 core-api 에서 30분 캐시된다(`StatisticsPatchRepositoryWithCache`). 그래서 다시 채운 뒤나 지운 직후에는 최대 30분 동안 앞 상태(준비 안내, 또는 빈 통계)가 보일 수 있다.
 
 ## 6. 데이터 보관 정책
@@ -316,7 +322,7 @@ COMMIT;
 | 테이블 유형 | 파티션 | 보관 기간 | 삭제 조건 |
 |-------------|--------|----------|----------|
 | Stats Battle (`stats_result_battle`, `stats_rank_battle`) | 일 파티션 `{table}_p_YYYYMMDD` (`battle_date`) | 45일 (`RETENTION_DAYS`) | `date - 45일` 보다 이른 파티션 DROP (`drop_old_partitions`) |
-| 패치 기준 통계 다섯과 `stats_checkpoint` | 없음 | 지우지 않는다 | 어드민에서 지운 패치의 줄만 다음 실행이 지운다(섹션 5.3 의 3번) |
+| 패치 기준 통계 여섯과 `stats_checkpoint` | 없음 | 지우지 않는다 | 어드민에서 지운 패치의 줄만 다음 실행이 지운다(섹션 5.3 의 3번) |
 
 - 원본 배틀은 통계에 더한 뒤에도 보관 기간 동안 남는다. 범위 맞추기(패치를 등록·수정·삭제한 뒤)와 다시 채우기(봇 판정 규칙을 고친 뒤 포함)가 원본을 다시 읽는다. 패치일 등록 기한(30일)을 덮도록 45일 보관한다.
 - 범위의 첫 날이 원본에서 지워진 패치는 통계를 지우면 다시 만들 수 없다.
@@ -355,20 +361,20 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 - `CollectionResultBattleEntity`: 결과 기반 통계 배틀 엔티티
 - `CollectionRankBattleEntity`: 랭크 기반 통계 배틀 엔티티
-- `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}StatsEntity`: 패치 기준 통계 다섯 유형(섹션 5.1). 2인·3인은 DB 의 CHECK 와 같은 조건을 생성할 때 확인한다
+- `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult,BattleBan}StatsEntity`: 패치 기준 통계 여섯 유형(섹션 5.1). 2인·3인은 DB 의 CHECK 와 같은 조건을 생성할 때 확인한다
 - `StatsCheckpointEntity`: 패치 기준 통계의 체크포인트
 
 ### 집계 (core-batch)
 
-- `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsAggregator`: 유형별 집계기(`batch.statistics.implement.patch`, 순위형은 `batch.statistics.domain.patch`). 키와 티어 규칙은 섹션 5.4
+- `Brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult,BattleBan}PatchStatsAggregator`: 유형별 집계기(`batch.statistics.domain.patch`). 키와 티어 규칙은 섹션 5.4, 밴은 섹션 5.1
 - `PatchDateRange`: 패치의 범위(섹션 5.2)
-- `PatchStatsAggregations`: 다섯 유형의 테이블 이름·키 컬럼·집계기·봇 감시
+- `PatchStatsAggregations`: 여섯 유형의 테이블 이름·키 컬럼·집계기·봇 감시
 - `PatchStatsTask`: 한 번의 실행(섹션 5.3). 범위 맞추기는 `PatchStatsRangeAligner`, 쓰기는 `PatchStatsWriter`
 - `StatsTierRange.resolveAll`: 통계의 티어 구간 판정
 
 ### 조회 (core-api)
 
-- `StatsRate`: 픽률과 그 분모(섹션 5.4)
+- `StatsRate`: 픽률과 그 분모(섹션 5.4), 밴률과 밴 전투 수(섹션 5.1)
 - `ComboStatsPolicy`: 2인·3인·카운터의 표본 하한, 상위 N, 수축 승률
 
 ### 설정
@@ -384,7 +390,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 ### 잡 (core-batch)
 
-- `brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult}PatchStatsJob`: 패치 기준 통계, 3시간마다, 파라미터 없음(섹션 5.3)
+- `brawler{BattleResult,BattleRank,EnemyBattleResult,PairBattleResult,TrioBattleResult,BattleBan}PatchStatsJob`: 패치 기준 통계, 3시간마다, 파라미터 없음(섹션 5.3)
   - 3인 조합 잡만 최대 힙이 컨테이너 한도의 60% 다(`imstargg-deploy/apps/prod/core-batch/values.yaml`). 나머지 잡은 기본값(25%)이다. 범위 맞추기가 하루치를 한 번에 쥐기 때문이다([설계](../../docs/superpowers/specs/2026-11-29-patch-stats-range-align-memory-design.md))
 - `partitionManageJob` (02:00): 파티션 생성·삭제
 

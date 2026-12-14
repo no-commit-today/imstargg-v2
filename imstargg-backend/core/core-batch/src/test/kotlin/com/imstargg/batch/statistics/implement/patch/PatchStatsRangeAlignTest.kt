@@ -2,11 +2,14 @@ package com.imstargg.batch.statistics.implement.patch
 
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.StatsResultBattle
+import com.imstargg.batch.statistics.domain.patch.BrawlerBattleBanPatchStatsAggregator
 import com.imstargg.batch.statistics.domain.patch.PatchDateRange
+import com.imstargg.batch.statistics.domain.rankedThreeVsThree
 import com.imstargg.batch.statistics.domain.threeVsThree
 import com.imstargg.batch.statistics.implement.StatsBattleAssembler
 import com.imstargg.batch.statistics.job.patch.PatchStatsAggregations
 import com.imstargg.core.enums.BattleResult
+import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionRankBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.patch.BrawlStarsPatchEntity
@@ -78,6 +81,49 @@ class PatchStatsRangeAlignTest(
         assertThat(assertStats(patch1103, PatchDateRange(date(4), date(10)))).isNotEmpty
         assertThat(assertStats(patch1111, PatchDateRange(date(12), null))).isNotEmpty
         assertThat(savedResults.filter { it.battleDate == date(11) }).isNotEmpty
+    }
+
+    @Test
+    fun `밴 통계도 패치를 등록하면 앞 패치에서 그날부터의 전투가 빠지고 새 패치가 채워진다`() {
+        // given: 짝수 날은 신화 로비, 홀수 날은 전설 로비에서 한 브롤러를 두 슬롯이 밴한다.
+        (4..19).forEach { day ->
+            if (day % 2 == 0) {
+                saveRankedBan(date(day), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(100L, 101L, 102L, 103L, 104L, 105L))
+            } else {
+                saveRankedBan(
+                    date(day),
+                    ranks = List(6) { RankedRank.LEGENDARY_1.value },
+                    bans = listOf(100L, 100L, 101L, 106L, 107L, 108L),
+                )
+            }
+        }
+        // 브롤러 109 는 11-15 전투에서만 밴된다. 패치 11-11 을 등록하면 앞 패치의 그 키는 (0, 0) 이 되어 지워진다.
+        saveRankedBan(date(15), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(109L, 101L, 102L, 103L, 104L, 105L))
+        val banAggregation = aggregations.brawlerBattleBan
+        val table = banAggregation.table
+        val patch1103 = savePatch(date(3))
+        task().execute(banAggregation)
+        assertThat(brawlerIdsOf(assertStats(patch1103, PatchDateRange(date(4), null), banAggregation))).contains("109")
+
+        // when
+        val patch1111 = savePatch(date(11))
+        task().execute(banAggregation)
+
+        // then: 패치 11-03 의 범위(11-04 ~ 11-10)와 패치 11-11 의 범위(11-12 ~) 각각에서
+        assertStats(patch1103, PatchDateRange(date(4), date(10)), banAggregation)
+        assertStats(patch1111, PatchDateRange(date(12), null), banAggregation)
+        listOf(
+            patch1103 to PatchDateRange(date(4), date(10)),
+            patch1111 to PatchDateRange(date(12), null),
+        ).forEach { (patchId, range) ->
+            assertThat(support.statsOf(table.name, table.keyColumns, table.countColumns, patchId))
+                .isEqualTo(
+                    support.expectedOf(BrawlerBattleBanPatchStatsAggregator(), savedResults.filter { range.contains(it.battleDate) }),
+                ).isNotEmpty
+        }
+        assertThat(savedResults.filter { it.battleDate == date(11) }).isNotEmpty
+        assertThat(brawlerIdsOf(statsOf(patch1103, banAggregation))).doesNotContain("109")
+        assertThat(brawlerIdsOf(statsOf(patch1111, banAggregation))).contains("109")
     }
 
     @Test
@@ -466,6 +512,9 @@ class PatchStatsRangeAlignTest(
         aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): StatsCheckpointEntity? = checkpointJpaRepository.findAllByStatsType(aggregation.statsType).find { it.brawlStarsPatchId == patchId }
 
+    /** 밴 통계 줄의 키(tier_range, event_brawlstars_id, brawler_brawlstars_id)에서 브롤러 id 만 모은다. */
+    private fun brawlerIdsOf(stats: Map<List<String>, List<Long>>): Set<String> = stats.keys.map { it[2] }.toSet()
+
     private fun savePatch(patchDate: LocalDate): Long = patchJpaRepository.save(BrawlStarsPatchEntity(patchDate, "")).id!!
 
     private fun date(dayOfMonth: Int): LocalDate = LocalDate.of(2026, 11, dayOfMonth)
@@ -495,6 +544,17 @@ class PatchStatsRangeAlignTest(
                 battleKey = "k${++battleKeySeq}",
                 battleAt = battleAt,
             )
+        return support.saveResultBattle(battle, defaultCreatedAt).also { savedResults.add(it) }
+    }
+
+    /** 경쟁전 2 × 3 밴 전투. ranks · bans 는 슬롯 1 ~ 6 순서다. */
+    private fun saveRankedBan(
+        date: LocalDate,
+        ranks: List<Int>,
+        bans: List<Long?>,
+    ): StatsResultBattle {
+        val battleAt = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant()
+        val battle = rankedThreeVsThree(ranks, bans, battleKey = "k${++battleKeySeq}", battleAt = battleAt)
         return support.saveResultBattle(battle, defaultCreatedAt).also { savedResults.add(it) }
     }
 

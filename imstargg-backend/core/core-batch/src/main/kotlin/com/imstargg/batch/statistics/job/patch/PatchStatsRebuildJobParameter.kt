@@ -18,7 +18,7 @@ open class PatchStatsRebuildJobParameter {
     open var statsType: String? = null
 
     /**
-     * 재집계할 유형. [statsType] 이 없으면 [StatsType] 의 선언 순서대로 다섯 유형, 있으면 그 하나다.
+     * 재집계할 유형. [statsType] 이 없으면 [StatsType] 의 선언 순서대로 여섯 유형, 있으면 그 하나다.
      * 모르는 이름이면 [IllegalArgumentException] 이다. 어느 유형도 재집계하기 전에 스텝이 실패한다.
      */
     open fun statsTypes(): List<StatsType> {

@@ -23,7 +23,7 @@ afterEach(() => {
 const brawler = (id: number, name: string): Brawler => ({ id, name, rarity: "EPIC", role: "TANK", portraitImageUrl: null, pinImageUrl: null });
 const COLT = brawler(16000001, "콜트");
 const PAM = brawler(16000016, "팸");
-const item = (b: Brawler) => ({ brawler: b, battleCount: 1000, pickRate: 0.05, winRate: 0.55, starPlayerRate: 0.1, tierScore: 60, tier: "A" as const });
+const item = (b: Brawler) => ({ brawler: b, battleCount: 1000, pickRate: 0.05, winRate: 0.55, starPlayerRate: 0.1, tierScore: 60, tier: "A" as const, banRate: null });
 
 function renderTable(control: string, table: ReactElement) {
   const prefetch = vi.fn(() => Promise.resolve());
