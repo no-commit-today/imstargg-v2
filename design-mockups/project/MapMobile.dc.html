@@ -27,13 +27,15 @@ body{margin:0}
 [data-kind="result"] .l-k-result, [data-kind="rank"] .l-k-rank, [data-kind="unsupported"] .l-k-unsupported, [data-kind="empty"] .l-k-empty { display: contents; }
 /* 순위형 표는 열이 넷이라 1440 에서 이름과 숫자가 멀어지지 않게 800 까지(랭킹과 같다) */
 .l-rank-table { max-width: 800px; }
+/* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
+.l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
 </style>
 </helmet>
-<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}">
+<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}" data-range="{{range}}">
   <dc-import name="TopBarMobile" mode="sub" title="{{mapName}}" hint-size="100%,48px"></dc-import>
   <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
     <div class="l-k l-k-result l-k-empty"><section class="l-hero-list" data-board="mobile" aria-labelledby="map-title-l"><h1 id="map-title-l" class="isg-sr">인기 급증</h1><div class="l-hero-list__card"><div class="isg-event isg-mode" data-mode="brawl-ball"><span class="isg-mode isg-mode--band" data-mode="brawl-ball"><img src="/_blob/2fca5e74d8460aca40f01b1bf826175a" alt=""><span class="label">브롤볼</span><span class="isg-mode__sub">인기 급증</span></span><div class="isg-event__map"><img src="/_blob/40827cb43ae3c7727f3646961087873f" alt=""><span class="isg-event__left">8시간 남음</span></div></div></div></section></div><div class="l-k l-k-rank"><section class="l-hero-list" data-board="mobile" aria-labelledby="map-title-r"><h1 id="map-title-r" class="isg-sr">플라잉 판타지</h1><div class="l-hero-list__card"><div class="isg-event isg-mode" data-mode="showdown"><span class="isg-mode isg-mode--band" data-mode="showdown"><img src="/_blob/6b00dd97459c82d2322b2c7a5822e386" alt=""><span class="label">솔로 쇼다운</span><span class="isg-mode__sub">플라잉 판타지</span></span><div class="isg-event__map"><img src="/_blob/ef7f01be5f1ae1c07c52a90f57764c35" alt=""><span class="isg-event__left">20시간 남음</span></div></div></div></section></div><div class="l-k l-k-unsupported"><section class="l-hero-list" data-board="mobile" aria-labelledby="map-title-u"><h1 id="map-title-u" class="isg-sr">대형 전투 분지</h1><div class="l-hero-list__card"><div class="isg-event isg-mode" data-mode="clean-out"><span class="isg-mode isg-mode--band" data-mode="clean-out"><img src="/_blob/e25bb9a4d7e7ac80e09791cf066797e9" alt=""><span class="label">5대5 클린 아웃</span><span class="isg-mode__sub">대형 전투 분지</span></span><div class="isg-event__map"><img src="/_blob/bc5481f56abb4acc3af9e043a99ed34f" alt=""><span class="isg-event__left">12시간 남음</span></div></div></div></section></div>
-    <div class="l-k l-k-result l-k-rank l-k-empty"><div class="l-stack-8"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">트로피 1,000+</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div style="align-self: flex-end"><div class="l-k l-k-result"><p class="caption l-reset" style="color: var(--ink-2)">290,962전투 · 최근 업데이트: 2시간 전</p></div><div class="l-k l-k-rank"><p class="caption l-reset" style="color: var(--ink-2)">205,968전투 · 최근 업데이트: 2시간 전</p></div></div></div></div>
+    <div class="l-k l-k-result l-k-rank l-k-empty"><div class="l-stack-8"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">{{rangeLabel}}</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div style="align-self: flex-end"><div class="l-k l-k-result"><p class="caption l-reset" style="color: var(--ink-2)">290,962전투 · 최근 업데이트: 2시간 전</p></div><div class="l-k l-k-rank"><p class="caption l-reset" style="color: var(--ink-2)">205,968전투 · 최근 업데이트: 2시간 전</p></div></div></div></div>
     <h2 id="stats-title" class="title-section l-reset">이벤트 통계</h2>
 <div class="l-k l-k-result">    <div class="isg-table-wrap">
       <table class="isg-table isg-table--spread" data-shape="mobile" aria-labelledby="stats-title">
@@ -44,6 +46,7 @@ body{margin:0}
             <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
+            <th class="isg-col-wide isg-num l-ban" scope="col"><button class="isg-table__sort" type="button">밴률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전체 대비<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-desktop" scope="col">함께하면 좋은 브롤러</th>
@@ -60,6 +63,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">71.6%</span></td>
             <td class="isg-num">5.3%</td>
+            <td class="isg-col-wide isg-num l-ban">62.0%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 67.6%" style="color: var(--ink-2)">+4.0%p</span></td>
             <td class="isg-col-wide isg-num">15,349</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="멜로디" title="멜로디"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/bd90f405ccdf2e9f67d3f2574fc8122f" alt=""></span></a></span></td>
@@ -68,6 +72,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-1">
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>62.0%</dd></div>
                 <div><dt>전체 대비</dt><dd>+4.0%p</dd></div>
                 <div><dt>전체 승률</dt><dd>67.6%</dd></div>
                 <div><dt>전투</dt><dd>15,349</dd></div>
@@ -84,6 +89,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">66.4%</span></td>
             <td class="isg-num">3.6%</td>
+            <td class="isg-col-wide isg-num l-ban">63.6%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 62.0%" style="color: var(--ink-2)">+4.4%p</span></td>
             <td class="isg-col-wide isg-num">10,431</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="행크" title="행크"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/98b437e69716ad39944dfffdc011b768" alt=""></span></a></span></td>
@@ -92,6 +98,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-2" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>63.6%</dd></div>
                 <div><dt>전체 대비</dt><dd>+4.4%p</dd></div>
                 <div><dt>전체 승률</dt><dd>62.0%</dd></div>
                 <div><dt>전투</dt><dd>10,431</dd></div>
@@ -108,6 +115,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">61.6%</span></td>
             <td class="isg-num">7.1%</td>
+            <td class="isg-col-wide isg-num l-ban">33.5%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 59.4%" style="color: var(--ink-2)">+2.2%p</span></td>
             <td class="isg-col-wide isg-num">20,756</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="애쉬" title="애쉬"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/808255172afecb075d693f383460633f" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a></span></td>
@@ -116,6 +124,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-3" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>33.5%</dd></div>
                 <div><dt>전체 대비</dt><dd>+2.2%p</dd></div>
                 <div><dt>전체 승률</dt><dd>59.4%</dd></div>
                 <div><dt>전투</dt><dd>20,756</dd></div>
@@ -132,6 +141,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">58.8%</span></td>
             <td class="isg-num">15.5%</td>
+            <td class="isg-col-wide isg-num l-ban">17.6%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 58.0%" style="color: var(--ink-2)">+0.8%p</span></td>
             <td class="isg-col-wide isg-num">45,201</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="행크" title="행크"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/98b437e69716ad39944dfffdc011b768" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a></span></td>
@@ -140,6 +150,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-4" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>17.6%</dd></div>
                 <div><dt>전체 대비</dt><dd>+0.8%p</dd></div>
                 <div><dt>전체 승률</dt><dd>58.0%</dd></div>
                 <div><dt>전투</dt><dd>45,201</dd></div>
@@ -156,6 +167,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">58.0%</span></td>
             <td class="isg-num">8.0%</td>
+            <td class="isg-col-wide isg-num l-ban">4.2%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 55.3%" style="color: var(--ink-2)">+2.7%p</span></td>
             <td class="isg-col-wide isg-num">23,202</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a></span></td>
@@ -164,6 +176,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-5" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>4.2%</dd></div>
                 <div><dt>전체 대비</dt><dd>+2.7%p</dd></div>
                 <div><dt>전체 승률</dt><dd>55.3%</dd></div>
                 <div><dt>전투</dt><dd>23,202</dd></div>
@@ -180,6 +193,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">57.9%</span></td>
             <td class="isg-num">6.4%</td>
+            <td class="isg-col-wide isg-num l-ban">5.1%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 54.7%" style="color: var(--ink-2)">+3.2%p</span></td>
             <td class="isg-col-wide isg-num">18,616</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a></span></td>
@@ -188,6 +202,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-6" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>5.1%</dd></div>
                 <div><dt>전체 대비</dt><dd>+3.2%p</dd></div>
                 <div><dt>전체 승률</dt><dd>54.7%</dd></div>
                 <div><dt>전투</dt><dd>18,616</dd></div>
@@ -204,6 +219,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">57.2%</span></td>
             <td class="isg-num">8.4%</td>
+            <td class="isg-col-wide isg-num l-ban">8.6%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 55.2%" style="color: var(--ink-2)">+2.0%p</span></td>
             <td class="isg-col-wide isg-num">24,307</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a></span></td>
@@ -212,6 +228,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-7" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>8.6%</dd></div>
                 <div><dt>전체 대비</dt><dd>+2.0%p</dd></div>
                 <div><dt>전체 승률</dt><dd>55.2%</dd></div>
                 <div><dt>전투</dt><dd>24,307</dd></div>
@@ -228,6 +245,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">60.2%</span></td>
             <td class="isg-num">1.2%</td>
+            <td class="isg-col-wide isg-num l-ban">1.3%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 58.0%" style="color: var(--ink-2)">+2.2%p</span></td>
             <td class="isg-col-wide isg-num">3,557</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="게일" title="게일"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/3735c2559953f2de178bcf68272eec32" alt=""></span></a></span></td>
@@ -236,6 +254,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-8" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>1.3%</dd></div>
                 <div><dt>전체 대비</dt><dd>+2.2%p</dd></div>
                 <div><dt>전체 승률</dt><dd>58.0%</dd></div>
                 <div><dt>전투</dt><dd>3,557</dd></div>
@@ -252,6 +271,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">57.0%</span></td>
             <td class="isg-num">3.8%</td>
+            <td class="isg-col-wide isg-num l-ban">2.4%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 51.3%" style="color: var(--ink-2)">+5.7%p</span></td>
             <td class="isg-col-wide isg-num">11,193</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a></span></td>
@@ -260,6 +280,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-9" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>2.4%</dd></div>
                 <div><dt>전체 대비</dt><dd>+5.7%p</dd></div>
                 <div><dt>전체 승률</dt><dd>51.3%</dd></div>
                 <div><dt>전투</dt><dd>11,193</dd></div>
@@ -276,6 +297,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">58.7%</span></td>
             <td class="isg-num">1.9%</td>
+            <td class="isg-col-wide isg-num l-ban">1.2%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 60.9%" style="color: var(--ink-2)">−2.2%p</span></td>
             <td class="isg-col-wide isg-num">5,500</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="스퀴크" title="스퀴크"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/130ee7e5236ec8dfa05ec1040f5c170c" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="자넷" title="자넷"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/6a160d7a9b8a9205e61f7e64662aba19" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="멜로디" title="멜로디"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/bd90f405ccdf2e9f67d3f2574fc8122f" alt=""></span></a></span></td>
@@ -284,6 +306,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-10" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>1.2%</dd></div>
                 <div><dt>전체 대비</dt><dd>−2.2%p</dd></div>
                 <div><dt>전체 승률</dt><dd>60.9%</dd></div>
                 <div><dt>전투</dt><dd>5,500</dd></div>
@@ -300,6 +323,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">59.0%</span></td>
             <td class="isg-num">1.5%</td>
+            <td class="isg-col-wide isg-num l-ban">0.9%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 57.7%" style="color: var(--ink-2)">+1.3%p</span></td>
             <td class="isg-col-wide isg-num">4,454</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="더그" title="더그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/6723ac1da76a26623f3faa6725f6f804" alt=""></span></a></span></td>
@@ -308,6 +332,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-11" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>0.9%</dd></div>
                 <div><dt>전체 대비</dt><dd>+1.3%p</dd></div>
                 <div><dt>전체 승률</dt><dd>57.7%</dd></div>
                 <div><dt>전투</dt><dd>4,454</dd></div>
@@ -324,6 +349,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">54.6%</span></td>
             <td class="isg-num">16.6%</td>
+            <td class="isg-col-wide isg-num l-ban">6.3%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 52.0%" style="color: var(--ink-2)">+2.6%p</span></td>
             <td class="isg-col-wide isg-num">48,258</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="멜로디" title="멜로디"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/bd90f405ccdf2e9f67d3f2574fc8122f" alt=""></span></a></span></td>
@@ -332,6 +358,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-12" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>6.3%</dd></div>
                 <div><dt>전체 대비</dt><dd>+2.6%p</dd></div>
                 <div><dt>전체 승률</dt><dd>52.0%</dd></div>
                 <div><dt>전투</dt><dd>48,258</dd></div>
@@ -348,6 +375,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">54.1%</span></td>
             <td class="isg-num">16.0%</td>
+            <td class="isg-col-wide isg-num l-ban">10.6%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 52.4%" style="color: var(--ink-2)">+1.7%p</span></td>
             <td class="isg-col-wide isg-num">46,632</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="빈스" title="빈스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/a48f8d3f28b60e97257699f3df5d3069" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="루" title="루"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/2780331ecf3097b226d64d6b4b69ef27" alt=""></span></a></span></td>
@@ -356,6 +384,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-13" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>10.6%</dd></div>
                 <div><dt>전체 대비</dt><dd>+1.7%p</dd></div>
                 <div><dt>전체 승률</dt><dd>52.4%</dd></div>
                 <div><dt>전투</dt><dd>46,632</dd></div>
@@ -372,6 +401,7 @@ body{margin:0}
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">55.7%</span></td>
             <td class="isg-num">3.7%</td>
+            <td class="isg-col-wide isg-num l-ban">1.8%</td>
             <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 54.4%" style="color: var(--ink-2)">+1.3%p</span></td>
             <td class="isg-col-wide isg-num">10,784</td>
             <td class="isg-col-desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="선더 프로그" title="선더 프로그"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/fb63690557659040910eb8cabddd6369" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="볼트" title="볼트"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/925c646cf2f22cc0e8c312be7f0c9cd6" alt=""></span></a><a class="isg-table__pin" href="BrawlerMobile.dc.html" aria-label="로사" title="로사"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="/_blob/76ab4be6e8231d91025c7b91932e628c" alt=""></span></a></span></td>
@@ -380,6 +410,7 @@ body{margin:0}
           <tr class="isg-table__detail" id="mm-14" hidden>
             <td colspan="5">
               <dl class="isg-table__dl">
+                <div class="l-ban"><dt>밴률</dt><dd>1.8%</dd></div>
                 <div><dt>전체 대비</dt><dd>+1.3%p</dd></div>
                 <div><dt>전체 승률</dt><dd>54.4%</dd></div>
                 <div><dt>전투</dt><dd>10,784</dd></div>
@@ -414,13 +445,15 @@ body{margin:0}
   <dc-import name="TabBarMobile" current="events" hint-size="100%,0px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["result","rank","unsupported","empty"],"default":"result"},"$preview":{"width":390,"height":1720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["result","rank","unsupported","empty"],"default":"result"},"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"},"$preview":{"width":390,"height":1720}}'>
 class Component extends DCLogic {
   renderVals() {
     // kind: result 결과형(브롤볼 · 인기 급증, 기본) · rank 순위형 견본(솔로 쇼다운, 평균 순위 · 전투) · unsupported 통계 미지원 모드 · empty 조건 0건(점검 F7)
     const kind = this.props.kind ?? 'result';
     const names = {"result": "인기 급증", "rank": "플라잉 판타지", "unsupported": "대형 전투 분지", "empty": "인기 급증"};
-    return { theme: this.props.theme ?? 'light', kind: kind, mapName: names[kind] };
+    // range: trophy 트로피 1,000+(기본) · ranked 마스터+(결과형 표에 밴률 열 · 펼친 칸 첫 항목, 값은 예시 — 결정 기록 70장)
+    const range = this.props.range ?? 'trophy';
+    return { theme: this.props.theme ?? 'light', kind: kind, mapName: names[kind], range: range, rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+' };
   }
 }
 </script>

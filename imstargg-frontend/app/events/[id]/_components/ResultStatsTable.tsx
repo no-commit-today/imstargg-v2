@@ -29,6 +29,8 @@ export interface ResultStatsTableProps {
   onSort: (next: TableSort<ResultSortKey>) => void;
   /** 조건을 바꾸는 중(앞 표를 보이는 동안). */
   busy: boolean;
+  /** 경쟁전 밴률 열과 펼친 항목을 둘지(이벤트 통계의 행 하나라도 밴률이 있을 때, 설계 `docs/superpowers/specs/2026-12-14-brawler-ban-rate-screen-design.md` 결정 1 · 9). */
+  showBan: boolean;
 }
 
 /**
@@ -36,7 +38,7 @@ export interface ResultStatsTableProps {
  * 1024 미만은 펼침 단추로 전체 대비 · 전체 승률 · 전투를 연다. '함께하면 좋은 브롤러' 열은 이벤트별 짝 API 가 없어
  * 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절, 모든 이벤트 짝으로 대신 채우지 않는다).
  */
-export function ResultStatsTable({ rows, sort, onSort, busy }: ResultStatsTableProps) {
+export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultStatsTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const capture = useRowMove(bodyRef, sort);
   const sortBy = (next: TableSort<ResultSortKey>) => {
@@ -67,6 +69,11 @@ export function ResultStatsTable({ rows, sort, onSort, busy }: ResultStatsTableP
           <SortHeader className="isg-col-num isg-num" sortKey="pickRate" sort={sort} onSort={sortBy}>
             픽률
           </SortHeader>
+          {showBan ? (
+            <SortHeader className="isg-col-wide isg-num" sortKey="banRate" sort={sort} onSort={sortBy}>
+              밴률
+            </SortHeader>
+          ) : null}
           <SortHeader className="isg-col-wide isg-num" sortKey="diff" sort={sort} onSort={sortBy}>
             전체 대비
           </SortHeader>
@@ -87,6 +94,7 @@ export function ResultStatsTable({ rows, sort, onSort, busy }: ResultStatsTableP
               colSpan={MOBILE_COLUMNS}
               detail={
                 <DetailList>
+                  {showBan ? <DetailItem term="밴률">{v.banRate ?? <TableNoValue />}</DetailItem> : null}
                   <DetailItem term="전체 대비">{v.diff ?? <TableNoValue />}</DetailItem>
                   <DetailItem term="전체 승률">{v.overallWinRate ?? <TableNoValue />}</DetailItem>
                   <DetailItem term="전투">{v.battles}</DetailItem>
@@ -108,6 +116,7 @@ export function ResultStatsTable({ rows, sort, onSort, busy }: ResultStatsTableP
                 <span className="isg-table__strong">{v.winRate}</span>
               </td>
               <td className="isg-num">{v.pickRate}</td>
+              {showBan ? <td className="isg-col-wide isg-num">{v.banRate ?? <TableNoValue />}</td> : null}
               <td className="isg-col-wide isg-num">
                 {v.diff ? (
                   // 전체 승률은 마우스를 올리면 보이는 이름(isg-table__hint 는 행 링크 위에 놓인다, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 36장)

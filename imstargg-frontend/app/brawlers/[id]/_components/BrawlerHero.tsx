@@ -11,7 +11,8 @@ import type { HeroMetrics } from "../_lib/heroView";
  */
 export type HeroState =
   | { type: "ok"; metrics: HeroMetrics }
-  | { type: "loading"; now: boolean }
+  // banSlot: 고른 구간이 경쟁전이라 받는 동안 밴률 칸 자리를 둔다(값이 와서 칸이 늘면 1024 미만 띠가 2×2 로 바뀌며 아래가 밀린다).
+  | { type: "loading"; now: boolean; banSlot: boolean }
   | { type: "insufficient" }
   | { type: "preparing" }
   | { type: "error"; retry: ReactNode };
@@ -107,6 +108,12 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
               {metrics ? <>스타플레이어 {metrics.starPlayerRate}</> : <LineSkeleton width={96} now={now} />}
             </dd>
           </div>
+          {metrics?.banRate || (!metrics && state.type === "loading" && state.banSlot) ? (
+            <div className="isg-keys__cell">
+              <dt className="isg-keys__label">밴률</dt>
+              <dd className="isg-keys__value">{metrics?.banRate ?? <LineSkeleton width={64} now={now} />}</dd>
+            </div>
+          ) : null}
         </dl>
       ) : null}
       {status && StatusIcon ? (

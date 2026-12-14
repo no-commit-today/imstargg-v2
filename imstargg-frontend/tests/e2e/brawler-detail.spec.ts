@@ -244,3 +244,26 @@ test("정보 창: 390 은 펼침으로 열리고, 움직임 줄이기면 바로 
   await expect(popover).toBeVisible();
   expect(await motion()).toEqual({ name: "none", running: 0, opacity: "1", transform: "none" });
 });
+
+// 경쟁전 밴률: 픽스처 API 는 경쟁전 구간에만 banRate 를 준다.
+test("1440px: 마스터+ 면 머리 지표가 승률 · 픽률 · 밴률이고, 기본 조건이면 승률 · 픽률이다", async ({ page }) => {
+  await open(page, 1440);
+  const strip = page.locator("section.isg-hero dl.isg-keys");
+  await expect(strip.locator("dt")).toHaveText(["승률", "픽률"]);
+  await page.goto(`${PATH}?tier=RANKED_MASTERS_PLUS`);
+  await expect(strip.locator("dt")).toHaveText(["승률", "픽률", "밴률"]);
+});
+
+test("390px: 마스터+ 면 지표 띠가 칸 넷의 두 줄(2×2)이라 기본 조건(한 줄 셋)보다 높다", async ({ page }) => {
+  await open(page, 390);
+  const strip = page.locator("dl.isg-keys.lg\\:hidden");
+  await expect(strip.locator("dt")).toHaveText(["티어", "승률", "픽률"]);
+  const one = (await strip.boundingBox())!.height;
+  await page.goto(`${PATH}?tier=RANKED_MASTERS_PLUS`);
+  await expect(strip.locator("dt")).toHaveText(["티어", "승률", "픽률", "밴률"]);
+  await expect(strip.locator(".isg-skeleton")).toHaveCount(0);
+  const two = (await strip.boundingBox())!.height;
+  expect(two).toBeGreaterThan(one + 40);
+  const tops = await strip.locator(".isg-keys__cell").evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(2);
+});

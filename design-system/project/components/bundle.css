@@ -1273,6 +1273,9 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   border-radius: var(--block-radius);
   background: var(--surface);
 }
+/* 칸이 넷 이상이면(브롤러 상세 경쟁전 구간: 티어 · 승률 · 픽률 · 밴률) 1024 미만은 두 칸씩 줄을 바꾼다(2×2).
+   한 줄 넷은 360 에서 칸이 68px 라 22px 값('100.0%' 85px · '50.3%' 71px)이 들지 않았다(운영 화면 실측 2026-12-14, 사람 선택 2×2) */
+.isg-keys:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 .isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
@@ -1284,10 +1287,12 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__sub { display: block; }
+  .isg-keys:not([data-shape="mobile"]):has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
 }
 .isg-keys[data-shape="desktop"] { padding: var(--space-20); }
 .isg-keys[data-shape="desktop"] .isg-keys__label { font-size: 13px; line-height: 18px; }
 .isg-keys[data-shape="desktop"] .isg-keys__sub { display: block; }
+.isg-keys[data-shape="desktop"]:has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
 
 /* ── Card ── */
 /* 테두리 없이 바탕과의 면 차이로 갈린다. 1024 미만은 모서리 16·제목 16/24, 이상은 12·18/26. 안쪽은 16 */

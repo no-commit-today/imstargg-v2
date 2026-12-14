@@ -26,7 +26,7 @@ const COLT = dto(16000001, "콜트", "DAMAGE_DEALER", "RARE");
 const SHELLY = dto(16000000, "쉘리", "DAMAGE_DEALER", "STARTING_BRAWLER");
 const BULL = dto(16000002, "불", "TANK", "RARE");
 
-type Item = { b: BrawlerResponse; tier: string | null; score: number; win: number; pick: number; games: number };
+type Item = { b: BrawlerResponse; tier: string | null; score: number; win: number; pick: number; games: number; ban?: number | null };
 const result = (total: number, items: Item[]) => ({
   totalBattleCount: total,
   items: items.map((i) => ({
@@ -37,6 +37,7 @@ const result = (total: number, items: Item[]) => ({
     starPlayerRate: 0.1,
     tierScore: i.score,
     tier: i.tier,
+    banRate: i.ban ?? null,
   })),
 });
 
@@ -52,6 +53,15 @@ const OVERALL_A = result(12381058, [
 ]);
 /** 트로피 2,000+: 다른 조건끼리 이으면 −7.6%p(B − A) 나 +21.6%p(A − B)가 된다. */
 const EVENT_B = result(50000, [{ b: FROG, tier: "A", score: 70, win: 0.6, pick: 0.05, games: 3000 }]);
+/** 마스터+: 이벤트에 밴률이 있다 */
+const EVENT_M = result(22357, [
+  { b: FROG, tier: "S", score: 95, win: 0.56, pick: 0.051, games: 1134, ban: 0.676 },
+  { b: VINS, tier: "B", score: 40, win: 0.503, pick: 0.21, games: 4705, ban: 0.629 },
+]);
+const OVERALL_M = result(258872, [
+  { b: FROG, tier: "S", score: 90, win: 0.55, pick: 0.05, games: 20000, ban: 0.62 },
+  { b: VINS, tier: "A", score: 60, win: 0.51, pick: 0.19, games: 50000, ban: 0.636 },
+]);
 const OVERALL_B = result(900000, [{ b: FROG, tier: "A", score: 70, win: 0.5, pick: 0.05, games: 90000 }]);
 
 const PATCHES: StatsPatch[] = [
@@ -223,6 +233,26 @@ describe("EventScreen — 결과형", () => {
     const detail = table().querySelector<HTMLElement>("tr.isg-table__detail:not([hidden])")!;
     expect(within(detail).getAllByRole("term").map((t) => t.textContent)).toEqual(["전체 대비", "전체 승률", "전투"]);
     expect(within(detail).getAllByRole("definition").map((d) => d.textContent)).toEqual(["+4.0%p", "67.6%", "15,349"]);
+  });
+
+  it("밴률: 이벤트 통계에 값이 없으면 모든 이벤트 통계에 있어도 열이 없다", () => {
+    useStatsApi();
+    renderWithRouter(<EventScreen {...resultData({}, { overall: toBrawlerResultStats(OVERALL_M as never) })} />, { pathname: "/events/15001330" });
+    expect(within(table()).queryByRole("columnheader", { name: /밴률/ })).toBeNull();
+  });
+
+  it("밴률: 이벤트 통계에 값이 있으면 픽률 뒤 · 전체 대비 앞 열이고, 1024 미만 펼친 행의 첫 항목이다", async () => {
+    useStatsApi({ event: { RANKED_MASTERS_PLUS: { body: EVENT_M } }, overall: { RANKED_MASTERS_PLUS: { body: OVERALL_M } } });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    await chooseTier(user, "마스터+");
+    await waitFor(() => expect(within(table()).queryByRole("columnheader", { name: /밴률/ })).not.toBeNull());
+    const heads = within(table()).getAllByRole("columnheader").map((h) => h.textContent?.trim()).filter(Boolean);
+    expect(heads.slice(heads.indexOf("승률"), heads.indexOf("승률") + 5)).toEqual(["승률", "픽률", "밴률", "전체 대비", "전투"]);
+    expect(within(firstRow()).getByText("67.6%")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "선더 프로그 더 보기" }));
+    const detail = table().querySelector<HTMLElement>("tr.isg-table__detail:not([hidden])")!;
+    expect(within(detail).getAllByRole("term").map((t) => t.textContent)).toEqual(["밴률", "전체 대비", "전체 승률", "전투"]);
   });
 
   it("티어 전환: 두 통계를 같은 티어로 다시 받고, 받는 동안 앞 표에 aria-busy, 주소에 tier", async () => {

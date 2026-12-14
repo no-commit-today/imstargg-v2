@@ -45,7 +45,7 @@ describe("이벤트 통계 표 — 행 링크 미리 받기", () => {
     [
       "결과형",
       "/control-result",
-      <ResultStatsTable key="r" rows={joinResultRows([item(COLT), item(PAM)], [])} sort={DEFAULT_RESULT_SORT} onSort={() => {}} busy={false} />,
+      <ResultStatsTable key="r" rows={joinResultRows([item(COLT), item(PAM)], [])} sort={DEFAULT_RESULT_SORT} onSort={() => {}} busy={false} showBan={false} />,
     ],
     [
       "순위형",

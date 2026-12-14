@@ -8,6 +8,7 @@ import {
   joinResultRows,
   sortResultRows,
   toResultRowView,
+  visibleResultSort,
   type ResultStatRow,
 } from "./resultRows";
 
@@ -98,6 +99,45 @@ describe("sortResultRows", () => {
   });
 });
 
+describe("경쟁전 밴률", () => {
+  const withBan = (i: BrawlerResultStatsItem, banRate: number | null): BrawlerResultStatsItem => ({ ...i, banRate });
+
+  it("행의 밴률은 이벤트 통계의 값이고 모든 이벤트 통계의 값은 쓰지 않는다", () => {
+    const rows = joinResultRows(
+      [withBan(item(FROG, "S", 95, 0.7), 0.3), withBan(item(VINS, "S", 90, 0.6), null)],
+      [withBan(item(FROG, "S", 80, 0.6), 0.9), withBan(item(VINS, "A", 60, 0.6), 0.9)],
+    );
+    expect(rows.map((r) => r.banRate)).toEqual([0.3, null]);
+  });
+
+  it("밴률 정렬은 내림 · 오름 모두 값이 없는 행이 끝이고 같은 값은 받은 순서", () => {
+    const rows = joinResultRows(
+      [
+        withBan(item(FROG, "S", 95, 0.7), 0.2),
+        withBan(item(VINS, "S", 90, 0.6), null),
+        withBan(item(COLT, "A", 60, 0.5), 0.6),
+        withBan(item(PAM, "B", 40, 0.5), 0.2),
+      ],
+      [],
+    );
+    const names = (sorted: ResultStatRow[]) => sorted.map((r) => r.brawler.name);
+    expect(names(sortResultRows(rows, { key: "banRate", order: "descending" }))).toEqual(["콜트", "선더 프로그", "팸", "빈스"]);
+    expect(names(sortResultRows(rows, { key: "banRate", order: "ascending" }))).toEqual(["선더 프로그", "팸", "콜트", "빈스"]);
+  });
+
+  it("밴률 글자는 소수 한 자리 %, 없으면 null", () => {
+    const [a, b] = joinResultRows([withBan(item(FROG, "S", 95, 0.7), 0.3), withBan(item(VINS, "S", 90, 0.6), null)], []);
+    expect(toResultRowView(a).banRate).toBe("30.0%");
+    expect(toResultRowView(b).banRate).toBeNull();
+  });
+
+  it("밴률 열이 없으면 밴률 정렬은 기본 정렬로 보인다", () => {
+    expect(visibleResultSort({ key: "banRate", order: "descending" }, false)).toEqual(DEFAULT_RESULT_SORT);
+    expect(visibleResultSort({ key: "banRate", order: "descending" }, true)).toEqual({ key: "banRate", order: "descending" });
+    expect(visibleResultSort({ key: "diff", order: "ascending" }, false)).toEqual({ key: "diff", order: "ascending" });
+  });
+});
+
 describe("toResultRowView", () => {
   it("글자 · 주소 · 그림. 짝(함께하면 좋은 브롤러) 값은 두지 않는다", () => {
     const [row] = joinResultRows([item(FROG, "S", 95, 0.7163, 0.0529, 15349)], [item(FROG, "S", 80, 0.6763)]);
@@ -116,6 +156,7 @@ describe("toResultRowView", () => {
       diff: "+4.0%p",
       overallWinRate: "67.6%",
       battles: "15,349",
+      banRate: null,
     });
     expect(Object.keys(view)).not.toContain("pairs");
   });

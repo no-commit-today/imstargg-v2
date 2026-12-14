@@ -5,6 +5,7 @@ import {
   TIER_RANGE_ICONS,
   TIER_RANGE_LABELS,
   TROPHY_RANGE_LABELS,
+  isRankedRange,
   parseTierRange,
   parseTrophyRange,
 } from "@/domains/statistics/ranges";
@@ -95,5 +96,11 @@ describe("TIER_RANGE_ICONS", () => {
       "/assets/ranked_legendary_1.png",
       "/assets/ranked_masters_1.png",
     ]);
+  });
+});
+
+describe("isRankedRange", () => {
+  it("경쟁전 구간 셋만 참이다", () => {
+    expect(STATS_TIER_RANGES.filter(isRankedRange)).toEqual(["RANKED_MYTHIC_PLUS", "RANKED_LEGENDARY_PLUS", "RANKED_MASTERS_PLUS"]);
   });
 });

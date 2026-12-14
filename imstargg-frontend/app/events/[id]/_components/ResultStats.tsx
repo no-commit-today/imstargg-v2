@@ -11,7 +11,8 @@ import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
-import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, type ResultSortKey } from "../_lib/resultRows";
+import { hasBanRate } from "@/domains/statistics/banRate";
+import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, visibleResultSort, type ResultSortKey } from "../_lib/resultRows";
 import { ResultStatsTable } from "./ResultStatsTable";
 import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
 import { serverSnapshot } from "@/web/serverSnapshot";
@@ -73,10 +74,10 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   const busy = shown !== null && !sameStatsFilter(shown.filter, statsFilter);
   const failed = eventRetry.failed || overallRetry.failed;
 
-  const rows = useMemo(
-    () => (shown ? sortResultRows(joinResultRows(shown.event.items, shown.overall.items), sort) : []),
-    [shown, sort],
-  );
+  const joined = useMemo(() => (shown ? joinResultRows(shown.event.items, shown.overall.items) : []), [shown]);
+  const showBan = useMemo(() => hasBanRate(joined), [joined]);
+  const shownSort = visibleResultSort(sort, showBan);
+  const rows = useMemo(() => sortResultRows(joined, shownSort), [joined, shownSort]);
 
   const reset = () => {
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
@@ -151,7 +152,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
     meta = { battles: formatNumber(shown.event.totalBattleCount), lastBattleAt: lastBattleAt ?? null };
     body = (
       <>
-        <ResultStatsTable rows={rows} sort={sort} onSort={setSort} busy={busy} />
+        <ResultStatsTable rows={rows} sort={shownSort} onSort={setSort} busy={busy} showBan={showBan} />
         <AdUnit slot={AD_SLOTS.eventDetail} />
       </>
     );

@@ -9,6 +9,7 @@ import {
   ExpandableRow,
   NameCell,
   SortHeader,
+  TableNoValue,
   TableRole,
   TierBadge,
   ToggleHeader,
@@ -31,6 +32,8 @@ export interface BrawlersTableProps {
   busy: boolean;
   /** 펼친 행의 상대 통계 조건: 보이는 행의 티어 · 패치(받는 동안은 요청 중인 조건이 아니라 앞 조건). */
   statsFilter: StatsFilter;
+  /** 경쟁전 밴률 열과 펼친 항목을 둘지(받은 행 하나라도 밴률이 있을 때, 설계 `docs/superpowers/specs/2026-12-14-brawler-ban-rate-screen-design.md` 결정 1). */
+  showBan: boolean;
 }
 
 /**
@@ -38,7 +41,7 @@ export interface BrawlersTableProps {
  * 1024 미만은 펼침 단추로 전투 · 상대하기 어려운 브롤러를 연다. 데스크탑 '상대하기 어려운 브롤러' 묶음 열은
  * 모든 브롤러를 한 번에 주는 API 가 없어 그리지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  */
-export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: BrawlersTableProps) {
+export function BrawlersTable({ rows, sort, onSort, busy, statsFilter, showBan }: BrawlersTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const capture = useRowMove(bodyRef, sort);
   const sortBy = (next: TableSort<BrawlerSortKey>) => {
@@ -70,6 +73,11 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: Brawler
           <SortHeader className="isg-col-num isg-num" sortKey="pickRate" sort={sort} onSort={sortBy}>
             픽률
           </SortHeader>
+          {showBan ? (
+            <SortHeader className="isg-col-wide isg-num" sortKey="banRate" sort={sort} onSort={sortBy}>
+              밴률
+            </SortHeader>
+          ) : null}
           <SortHeader className="isg-col-wide isg-num" sortKey="battleCount" sort={sort} onSort={sortBy}>
             전투
           </SortHeader>
@@ -87,6 +95,7 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: Brawler
               colSpan={MOBILE_COLUMNS}
               detail={
                 <DetailList>
+                  {showBan ? <DetailItem term="밴률">{v.banRate ?? <TableNoValue />}</DetailItem> : null}
                   <DetailItem term="전투">{v.battles}</DetailItem>
                   <DetailItem term="상대하기 어려운 브롤러" full>
                     <HardEnemies brawlerId={v.id} filter={statsFilter} />
@@ -110,6 +119,7 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter }: Brawler
                 <span className="isg-table__strong">{v.winRate}</span>
               </td>
               <td className="isg-num">{v.pickRate}</td>
+              {showBan ? <td className="isg-col-wide isg-num">{v.banRate ?? <TableNoValue />}</td> : null}
               <td className="isg-col-wide isg-num">{v.battles}</td>
             </ExpandableRow>
           );
