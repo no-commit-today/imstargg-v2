@@ -11,9 +11,9 @@ description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와
 
 | 컨텍스트 | 모드 |
 |---|---|
-| feature/* 또는 develop 브랜치 + 코드 수정 후 마무리 신호 | **bump** |
+| develop 대상 작업 브랜치 또는 develop에서 코드 수정 후 마무리 신호 | **bump** |
 | develop → main PR 준비 (배포 전) | **prepare** |
-| main 브랜치에서 직접 hotfix | **hotfix** |
+| main 기준 hotfix 브랜치 또는 main 긴급 수정 | **hotfix** |
 | 조회만 ("지금 버전 뭐야?", "다음 릴리즈 미리보기") | **status** |
 
 명시 호출도 가능 — 슬래시 명령 `/release [bump|prepare|hotfix|status] [--auto]` 또는 자연어 ("버전 올려줘", "main PR 준비해줘"). 슬래시 명령은 [.claude/commands/release.md](.claude/commands/release.md) 에서 등록.
@@ -37,6 +37,12 @@ description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와
 
 core-admin / imstargg-admin-frontend 는 관리 대상 외.
 
+## PR과 이슈
+
+- 버전 관리 대상과 이슈 종료 대상은 따로 판단한다. PR 준비 시 [이슈 확인](references/workflow.md#이슈-확인)을 먼저 수행한다. 이슈 번호를 브랜치명에서 찾더라도 PR 본문에 명시한다.
+- `develop` 대상 PR은 `Refs #201`로 참조한다. 릴리즈·hotfix 등 `main` 대상 PR은 이슈별로 종료 근거와 남은 일을 검토하고, 이번 병합으로 완료되는 이슈에만 `Closes #201`을 쓴다. 커밋 메시지에는 종료 키워드를 넣지 않는다.
+- `--auto`도 GitHub 쓰기 권한을 부여하지 않는다. 승인 범위 밖의 이슈·PR 변경은 초안으로만 제시한다. `status`는 읽기 전용이다.
+
 ## bump 모드 워크플로
 
 1. **변경 감지** — `python3 .claude/skills/release-management/scripts/detect_changed_apps.py` (base 기본값 `origin/main`. 손대지 않은 앱이 잡히거나 `base_resolved: false` 면 [workflow.md](references/workflow.md) 의 1단계 주의사항 참고)
@@ -57,11 +63,11 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
 ## prepare 모드 워크플로
 
 1. **현재 버전 조회** — SNAPSHOT 인 앱들이 finalize 대상
-2. **모두 finalized 면 종료** ("이미 finalize 된 상태입니다")
+2. **모두 finalized 면** 이슈와 미반영 변경만 검토하고 종료한다. 버전·노트·인덱스는 바꾸지 않는다.
 3. **develop → main 변경 history** — `git log origin/main..HEAD --pretty=format:"%h %s"` (또는 `--merges` 로 PR 만)
 4. **변경 사항 자연어 정리** — 앱별 그룹화, 사용자 친화 문구
 5. **CalVer 결정** — `ls docs/release/<YYYY>.<MM>.*.md` 의 최대 N + 1
-6. **검수 모드**: 결정된 CalVer + finalize 표 + 노트 초안 (Breaking/마이그레이션/롤백 섹션 포함) → 사용자 검수
+6. **검수 모드**: 결정된 CalVer + finalize 표 + 노트 초안 (Breaking/마이그레이션/롤백 섹션 포함) + 이슈별 종료·보류 근거 → 사용자 검수
 7. **승인되면 실행**:
    - 각 SNAPSHOT 앱 finalize: `python3 .claude/skills/release-management/scripts/finalize_version.py <app>`
    - 노트 파일 생성: `python3 .claude/skills/release-management/scripts/new_release_note.py <calver> --apps '<JSON>' --changed '<JSON>'`
@@ -71,7 +77,7 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
 
 ## hotfix 모드 워크플로
 
-1. **사용자 확인**: 정말 hotfix 인지 (main 직접 패치 의도)
+1. **사용자 확인**: main 기준 긴급 수정인지 확인하고, hotfix PR에도 같은 이슈 종료 기준을 적용한다.
 2. **변경된 앱 식별** — detect_changed_apps.py
 3. **각 앱 patch finalized bump** (SNAPSHOT 안 거침):
    ```
