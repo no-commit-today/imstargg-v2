@@ -32,6 +32,9 @@ RANK_ROWS = [("쉘리", "2.8", 41208), ("불", "3.1", 28770), ("에드거", "3.2
              ("크로우", "3.6", 22417), ("버스터", "3.7", 9384), ("앰버", "3.8", 15206), ("스튜", "3.9", 11872), ("대릴", "4.0", 8931)]
 # 통계 미지원 모드 견본: 와이프아웃 계열은 통계를 모으지 않는다(와이어프레임 SPEC 5장 '듀얼·와이프아웃 등'). 로테이션의 5대5 클린 아웃
 UNSUPPORTED_EVENT = (15000920, 31, "대형 전투 분지", "2026-12-06T12:00:00Z")
+# 밴률(결정 기록 70장): 조절 '구간' ranked 에서만 보인다. 경쟁전 구간의 값은 경쟁전 맵에만 있어 이 이벤트(브롤볼 · 인기 급증)의 실제 응답은 비어 있다.
+# 자리를 보이려는 예시 값이다(마스터+ 모든 이벤트 값 일부와 지어낸 값). 승률 · 픽률은 그대로 트로피 1,000+ 사본이다.
+EXAMPLE_BAN = {'선더 프로그': '62.0%', '빈스': '63.6%', '루': '33.5%', '멜로디': '17.6%', '클랜시': '4.2%', '스타 노바': '5.1%', '게일': '8.6%', '애쉬': '1.3%', '앰버': '2.4%', '행크': '1.2%', '올리': '0.9%', '그리프': '6.3%', '체스터': '10.6%', '타라': '1.8%'}
 KIND_NAME = {"result": MAP_NAME, "rank": RANK_EVENT[2], "unsupported": UNSUPPORTED_EVENT[2], "empty": MAP_NAME}
 
 ROLE = {"TANK": "탱커", "DAMAGE_DEALER": "대미지 딜러", "ASSASSIN": "어쌔신", "MARKSMAN": "저격수",
@@ -113,12 +116,13 @@ def table(shape, rows, href):
             '            <th class="isg-col-tier" scope="col" aria-sort="descending">%s</th>\n'
             '            <th class="isg-col-num isg-num" scope="col">%s</th>\n'
             '            <th class="isg-col-num isg-num" scope="col">%s</th>\n'
+            '            <th class="isg-col-wide isg-num l-ban" scope="col">%s</th>\n'
             '            <th class="isg-col-wide isg-num" scope="col">%s</th>\n'
             '            <th class="isg-col-wide isg-num" scope="col">%s</th>\n'
             '            <th class="isg-col-desktop" scope="col">함께하면 좋은 브롤러</th>\n'
             '            <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>\n'
             '          </tr>\n        </thead>\n'
-            % (sort_button("티어"), sort_button("승률"), sort_button("픽률"), sort_button("전체 대비"), sort_button("전투")))
+            % (sort_button("티어"), sort_button("승률"), sort_button("픽률"), sort_button("밴률"), sort_button("전체 대비"), sort_button("전투")))
     body = []
     prefix = "md" if shape == "desktop" else "mm"
     for r in rows:
@@ -138,6 +142,7 @@ def table(shape, rows, href):
             '            <td><span class="isg-tier isg-tier--%s" role="img" aria-label="티어 %s">%s</span></td>\n' % (r["tier"].lower(), r["tier"], r["tier"])
             + '            <td class="isg-num"><span class="isg-table__strong">%s</span></td>\n' % r["win"]
             + '            <td class="isg-num">%s</td>\n' % r["pick"]
+            + '            <td class="isg-col-wide isg-num l-ban">%s</td>\n' % EXAMPLE_BAN[r["name"]]
             # 전체 대비: 한 줄 '+4.0%%p'. 전체 승률은 마우스를 올리면 보이는 title 이다(행 링크 위 isg-table__hint). Task 15 에서 와이어프레임의 두 줄 칸과 나란히 묻는다
             + '            <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 %s" style="color: var(--ink-2)">%s</span></td>\n' % (r["whole"], r["delta"])
             + '            <td class="isg-col-wide isg-num">%s</td>\n' % r["games"]
@@ -148,7 +153,8 @@ def table(shape, rows, href):
             '          <tr class="isg-table__detail" id="%s"%s>\n' % (detail_id, "" if expanded else " hidden")
             + '            <td colspan="5">\n'
             '              <dl class="isg-table__dl">\n'
-            '                <div><dt>전체 대비</dt><dd>%s</dd></div>\n' % r["delta"]
+            '                <div class="l-ban"><dt>밴률</dt><dd>%s</dd></div>\n' % EXAMPLE_BAN[r["name"]]
+            + '                <div><dt>전체 대비</dt><dd>%s</dd></div>\n' % r["delta"]
             + '                <div><dt>전체 승률</dt><dd>%s</dd></div>\n' % r["whole"]
             + '                <div><dt>전투</dt><dd>%s</dd></div>\n' % r["games"]
             + '                <div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd>%s</dd></div>\n' % pins(r["mates"], href, True)
@@ -219,7 +225,7 @@ def hero_list(shape, event=None, key="l"):
 
 def filters(shape):
     return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="거르기">%s%s</div>'
-            % (shape, select("티어 구간", "트로피 1,000+"), select("패치", PATCH_LABEL)))
+            % (shape, select("티어 구간", "{{rangeLabel}}"), select("패치", PATCH_LABEL)))
 
 
 HEAD = '''<!doctype html>
@@ -251,18 +257,22 @@ body{margin:0}
 [data-kind="result"] .l-k-result, [data-kind="rank"] .l-k-rank, [data-kind="unsupported"] .l-k-unsupported, [data-kind="empty"] .l-k-empty { display: contents; }
 /* 순위형 표는 열이 넷이라 1440 에서 이름과 숫자가 멀어지지 않게 800 까지(랭킹과 같다) */
 .l-rank-table { max-width: 800px; }
+/* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
+.l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
 </style>
 </helmet>
 '''
 
 TAIL = '''</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["result","rank","unsupported","empty"],"default":"result"},"$preview":{"width":%d,"height":%d}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["result","rank","unsupported","empty"],"default":"result"},"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"},"$preview":{"width":%d,"height":%d}}'>
 class Component extends DCLogic {
   renderVals() {
     // kind: result 결과형(브롤볼 · 인기 급증, 기본) · rank 순위형 견본(솔로 쇼다운, 평균 순위 · 전투) · unsupported 통계 미지원 모드 · empty 조건 0건(점검 F7)
     const kind = this.props.kind ?? 'result';
     const names = %s;
-    return { theme: this.props.theme ?? 'light', kind: kind, mapName: names[kind] };
+    // range: trophy 트로피 1,000+(기본) · ranked 마스터+(결과형 표에 밴률 열 · 펼친 칸 첫 항목, 값은 예시 — 결정 기록 70장)
+    const range = this.props.range ?? 'trophy';
+    return { theme: this.props.theme ?? 'light', kind: kind, mapName: names[kind], range: range, rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+' };
   }
 }
 </script>
@@ -288,7 +298,7 @@ def board(shape, total, rows):
                   '<li><a href="MapsDesktop.dc.html" style="color: var(--ink-2)">이벤트</a></li><li aria-hidden="true">›</li>'
                   '<li><span aria-current="page" style="color: var(--ink)">{{mapName}}</span></li></ol></nav>')
         bar = k(["result", "rank", "empty"], '<div class="l-row-12" style="justify-content: space-between">%s%s</div>' % (filters("desktop"), meta_p))
-        return ('<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}">\n'
+        return ('<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}" data-range="{{range}}">\n'
                 '  <dc-import name="HeaderDesktop" current="events" hint-size="100%%,64px"></dc-import>\n'
                 '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
                 '    <div class="l-stack-16">%s%s</div>\n' % (crumbs, heroes)
@@ -299,7 +309,7 @@ def board(shape, total, rows):
                 '  <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>\n'
                 '</div>\n')
     bar = k(["result", "rank", "empty"], '<div class="l-stack-8">%s<div style="align-self: flex-end">%s</div></div>' % (filters("mobile"), meta_p))
-    return ('<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}" data-range="{{range}}">\n'
             '  <dc-import name="TopBarMobile" mode="sub" title="{{mapName}}" hint-size="100%,48px"></dc-import>\n'
             + '  <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
             '    %s\n' % heroes

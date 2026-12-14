@@ -13,9 +13,11 @@
 <helmet>
 <style>
 body{margin:0}
+/* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
+.l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
 </style>
 </helmet>
-<div class="l-page" data-theme="{{theme}}">
+<div class="l-page" data-theme="{{theme}}" data-range="{{range}}">
   <dc-import name="HeaderDesktop" current="brawlers" hint-size="100%,64px"></dc-import>
   <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">
     <div class="l-stack-4">
@@ -26,7 +28,7 @@ body{margin:0}
     </div>
     <div class="isg-filters">
       <div class="isg-filterbar" data-shape="desktop" role="group" aria-label="거르기">
-      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">트로피 1,000+</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">{{rangeLabel}}</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">역할 </span><span class="isg-select__value">전체 역할</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       </div>
@@ -46,6 +48,7 @@ body{margin:0}
             <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
+            <th class="isg-col-wide isg-num l-ban" scope="col"><button class="isg-table__sort" type="button">밴률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-desktop" scope="col">상대하기 어려운 브롤러</th>
             <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>
@@ -62,6 +65,7 @@ body{margin:0}
               <td><span class="isg-tier {{r.tierClass}}" role="img" aria-label="{{r.tierLabel}}">{{r.tier}}</span></td>
               <td class="isg-num"><span class="isg-table__strong">{{r.win}}</span></td>
               <td class="isg-num">{{r.pick}}</td>
+              <td class="isg-col-wide isg-num l-ban">{{r.ban}}</td>
               <td class="isg-col-wide isg-num">{{r.games}}</td>
               <td class="isg-col-desktop">
                 <sc-if value="{{r.hasCounters}}" hint-placeholder-val="{{true}}">
@@ -76,6 +80,7 @@ body{margin:0}
             <tr class="isg-table__detail" id="{{r.detailId}}" hidden="{{r.collapsed}}">
               <td colspan="5">
                 <dl class="isg-table__dl">
+                  <div class="l-ban"><dt>밴률</dt><dd>{{r.ban}}</dd></div>
                   <div><dt>전투</dt><dd>{{r.games}}</dd></div>
                   <div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd>
                     <sc-if value="{{r.hasCounters}}" hint-placeholder-val="{{true}}">
@@ -117,13 +122,16 @@ body{margin:0}
   <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["normal","no-match","no-result","no-data","busy"],"default":"normal"},"$preview":{"width":1440,"height":1320}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["normal","no-match","no-result","no-data","busy"],"default":"normal"},"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"},"$preview":{"width":1440,"height":1320}}'>
 class Component extends DCLogic {
   renderVals() {
     // 예시 데이터: 와이어프레임 Meta 보드와 같다. 데스크탑은 펼침 행을 쓰지 않는다.
     // state: normal(표) · no-match(이름 칸 '가나다' 로 0건, 이름 거르기 문구 + 검색어 지우기) · no-result(이름 칸이 빈 채 필터로 0건, 해당 조건 문구 + 초기화)
     //        · no-data(통계 준비 중) · busy(필터를 바꾸는 중, 표 aria-busy). 이름 칸에 글자가 있으면 원인은 이름이다(디자인 시스템 StateView, 2026-12-07 점검 F13)
     const state = this.props.state ?? 'normal';
+    // range: trophy 트로피 1,000+(기본, 밴률 열 · 줄 없음) · ranked 마스터+(밴률 열 · 펼친 줄 첫 항목, 결정 기록 70장).
+    // 밴률은 와이어프레임 SPEC 6장의 예시 값이다(승률 · 픽률과 같은 구간의 실제 값이 아니다).
+    const range = this.props.range ?? 'trophy';
     // 이름·희귀도·역할·번호는 서비스 값이다(imstargg.com/brawlers, 2026-12-05). 그림은 CDN 에서 받은 파일이다.
     const ids = { '쉘리': '16000000', '콜트': '16000001', '불': '16000002', '브록': '16000003', '스파이크': '16000005', '엘 프리모': '16000010',
       '모티스': '16000011', '크로우': '16000012', '파이퍼': '16000015', '팸': '16000016', '대릴': '16000018', '프랭크': '16000020', '틱': '16000022',
@@ -135,14 +143,16 @@ class Component extends DCLogic {
     const roleIcons = {"탱커": "/_blob/2aec2dcc7176e7c6055c1f1cb41385b0", "대미지 딜러": "/_blob/3210454e87b2bd2ffdacbfbcbf276ea0", "어쌔신": "/_blob/45156f047b25e92e3ea6776cd20e665e", "저격수": "/_blob/7a368df33373dd95fd05a59ec3a300bd", "투척수": "/_blob/add3a66c0caac15d45ad314cf98b7445", "컨트롤러": "/_blob/485f8b7c5b6bdb31b892e1a6e7c67ea2", "서포터": "/_blob/c3773601747091cb3e2b81221308a286"};
     const pin = (name) => ({ name: name, initial: name.slice(0, 1), pin: blobs.pin[ids[name]],
       hasPin: !noPinOnCdn[ids[name]], noPin: !!noPinOnCdn[ids[name]] });
-    const row = (rank, name, role, rarity, tier, win, pick, games, counters) => ({
+    const row = (rank, name, role, rarity, tier, win, pick, games, counters, ban) => ({
       rank: rank, name: name, initial: name.slice(0, 1), role: role, roleIcon: roleIcons[role], rarity: rarity, portrait: blobs.portrait[ids[name]],
       tier: tier, tierClass: 'isg-tier--' + tier.toLowerCase(), tierLabel: '티어 ' + tier,
-      win: win, pick: pick, games: games, counters: counters.map(pin), hasCounters: counters.length > 0, noCounters: counters.length === 0,
+      win: win, pick: pick, ban: ban, games: games, counters: counters.map(pin), hasCounters: counters.length > 0, noCounters: counters.length === 0,
       detailId: 'detail-d-' + rank, expanded: 'false', collapsed: true
     });
     return {
       theme: this.props.theme ?? 'light',
+      range: range,
+      rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+',
       showTable: state === 'normal' || state === 'busy',
       busy: state === 'busy' ? 'true' : 'false',
       noMatch: state === 'no-match',
@@ -151,20 +161,20 @@ class Component extends DCLogic {
       showMeta: state !== 'no-data',
       nameValue: state === 'no-match' ? '가나다' : '',
       rows: [
-        row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%', '9.4%', '120,640', ['불', '대릴', '엘 프리모']),
-        row(2, '팸', '서포터', 'epic', 'S', '55.4%', '7.9%', '101,452', ['콜트', '브록', '파이퍼']),
-        row(3, '프랭크', '탱커', 'epic', 'S', '55.1%', '6.2%', '79,624', ['쉘리', '불', '스파이크']),
-        row(4, '게일', '컨트롤러', 'epic', 'S', '54.9%', '5.8%', '74,489', ['모티스', '에드거', '크로우']),
-        row(5, '파이퍼', '저격수', 'epic', 'A', '54.6%', '8.1%', '104,028', ['모티스', '레온', '에드거']),
-        row(6, '바이런', '서포터', 'mythic', 'A', '54.2%', '5.1%', '65,499', ['크로우', '파이퍼', '맨디']),
-        row(7, '엠즈', '컨트롤러', 'epic', 'A', '54.0%', '4.6%', '59,078', ['모티스', '불', '대릴']),
-        row(8, '스튜', '어쌔신', 'epic', 'A', '53.8%', '4.2%', '53,940', ['쉘리', '불', '게일']),
-        row(9, '브록', '저격수', 'rare', 'A', '53.1%', '6.6%', '84,756', ['에드거', '모티스', '레온']),
-        row(10, '맨디', '저격수', 'epic', 'B', '52.4%', '3.9%', '50,087', ['모티스', '크로우', '스튜']),
-        row(11, '쉘리', '대미지 딜러', 'starting', 'B', '51.9%', '7.2%', '92,466', ['콜트', '파이퍼', '브록']),
-        row(12, '틱', '투척수', 'super-rare', 'B', '51.2%', '3.3%', '42,375', []),
-        row(13, '모티스', '어쌔신', 'mythic', 'C', '49.6%', '6.9%', '88,617', ['쉘리', '불', '프랭크']),
-        row(14, '비비', '탱커', 'epic', 'D', '47.8%', '2.4%', '30,814', ['콜트', '파이퍼', '틱'])
+        row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%', '9.4%', '120,640', ['불', '대릴', '엘 프리모'], '4.1%'),
+        row(2, '팸', '서포터', 'epic', 'S', '55.4%', '7.9%', '101,452', ['콜트', '브록', '파이퍼'], '2.3%'),
+        row(3, '프랭크', '탱커', 'epic', 'S', '55.1%', '6.2%', '79,624', ['쉘리', '불', '스파이크'], '6.8%'),
+        row(4, '게일', '컨트롤러', 'epic', 'S', '54.9%', '5.8%', '74,489', ['모티스', '에드거', '크로우'], '3.5%'),
+        row(5, '파이퍼', '저격수', 'epic', 'A', '54.6%', '8.1%', '104,028', ['모티스', '레온', '에드거'], '12.4%'),
+        row(6, '바이런', '서포터', 'mythic', 'A', '54.2%', '5.1%', '65,499', ['크로우', '파이퍼', '맨디'], '9.7%'),
+        row(7, '엠즈', '컨트롤러', 'epic', 'A', '54.0%', '4.6%', '59,078', ['모티스', '불', '대릴'], '1.9%'),
+        row(8, '스튜', '어쌔신', 'epic', 'A', '53.8%', '4.2%', '53,940', ['쉘리', '불', '게일'], '2.6%'),
+        row(9, '브록', '저격수', 'rare', 'A', '53.1%', '6.6%', '84,756', ['에드거', '모티스', '레온'], '1.2%'),
+        row(10, '맨디', '저격수', 'epic', 'B', '52.4%', '3.9%', '50,087', ['모티스', '크로우', '스튜'], '3.0%'),
+        row(11, '쉘리', '대미지 딜러', 'starting', 'B', '51.9%', '7.2%', '92,466', ['콜트', '파이퍼', '브록'], '0.8%'),
+        row(12, '틱', '투척수', 'super-rare', 'B', '51.2%', '3.3%', '42,375', [], '0.6%'),
+        row(13, '모티스', '어쌔신', 'mythic', 'C', '49.6%', '6.9%', '88,617', ['쉘리', '불', '프랭크'], '7.5%'),
+        row(14, '비비', '탱커', 'epic', 'D', '47.8%', '2.4%', '30,814', ['콜트', '파이퍼', '틱'], '0.4%')
       ]
     };
   }
