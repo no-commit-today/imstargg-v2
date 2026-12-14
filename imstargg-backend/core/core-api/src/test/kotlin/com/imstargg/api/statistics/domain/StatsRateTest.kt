@@ -73,4 +73,20 @@ class StatsRateTest {
             assertThat(gameCount).isEqualTo(2)
         }
     }
+
+    @Nested
+    inner class BanRate {
+        @Test
+        fun `밴 전투 수는 밴 슬롯 합을 6 으로 나눈 값이다`() {
+            assertThat(StatsRate.banBattleCount(12L)).isEqualTo(2L)
+            assertThat(StatsRate.banBattleCount(0L)).isZero()
+        }
+
+        @Test
+        fun `밴률은 밴 전투 수가 0 이면 null, 아니면 밴된 전투 수를 나눈 값이다`() {
+            assertThat(StatsRate.banRate(bannedBattleCount = 0L, banBattleCount = 0L)).isNull()
+            assertThat(StatsRate.banRate(bannedBattleCount = 0L, banBattleCount = 4L)).isEqualTo(0.0)
+            assertThat(StatsRate.banRate(bannedBattleCount = 1L, banBattleCount = 4L)).isEqualTo(0.25)
+        }
+    }
 }

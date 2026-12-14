@@ -3,11 +3,13 @@ package com.imstargg.api.statistics.implement
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.core.enums.StatsTierRange
+import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleBanStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerEnemyBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerPairBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.BrawlerTrioBattleResultStatsEntity
 import com.imstargg.infrastructure.db.core.statistics.ResultCountEmbeddable
+import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleBanStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerEnemyBattleResultStatsJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.repository.BrawlerPairBattleResultStatsJpaRepository
@@ -23,10 +25,12 @@ class BattleResultStatsRepositoryTest(
     private val pairStatsJpaRepository: BrawlerPairBattleResultStatsJpaRepository,
     private val enemyStatsJpaRepository: BrawlerEnemyBattleResultStatsJpaRepository,
     private val trioStatsJpaRepository: BrawlerTrioBattleResultStatsJpaRepository,
+    private val banStatsJpaRepository: BrawlerBattleBanStatsJpaRepository,
     private val cleanUp: CleanUp,
 ) : CoreApiContextTest() {
     private val tierRange = StatsTierRange.TROPHY_1000_PLUS
     private val otherTierRange = StatsTierRange.entries.first { it != tierRange }
+    private val ranked = StatsTierRange.RANKED_MYTHIC_PLUS
     private val patchId = 1L
     private val otherPatchId = 2L
 
@@ -63,6 +67,60 @@ class BattleResultStatsRepositoryTest(
         // then
         assertThat(result.totalBattleCount).isEqualTo(1)
         assertThat(result.items.map { it.brawlerId }).containsExactly(BrawlStarsId(10L))
+    }
+
+    @Test
+    fun `findBrawlerResultStats - 경쟁전 구간은 범위의 밴 줄로 밴률을 붙인다`() {
+        // 픽: 브롤러 10 · 11. 밴: 이벤트 100 에 10(전투 1, 슬롯 2) · 99(전투 1, 슬롯 4) → 슬롯 6 → 밴 전투 1
+        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 11L, victoryCount = 3, defeatCount = 3)
+        saveBan(patchId, ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 2)
+        saveBan(patchId, ranked, eventId = 100L, brawlerId = 99L, battleCount = 1, totalCount = 4)
+
+        val result = sut.findBrawlerResultStats(eventId = null, tierRange = ranked, patchId = patchId)
+
+        assertThat(result.items.associate { it.brawlerId.value to it.banRate }).isEqualTo(mapOf(10L to 1.0, 11L to 0.0))
+    }
+
+    @Test
+    fun `findBrawlerResultStats - 이벤트를 주면 그 이벤트의 밴 줄만, 다른 패치와 다른 구간의 밴 줄은 넣지 않는다`() {
+        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        saveBan(patchId, ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
+        saveBan(patchId, ranked, eventId = 200L, brawlerId = 99L, battleCount = 9, totalCount = 54)
+        saveBan(otherPatchId, ranked, eventId = 100L, brawlerId = 99L, battleCount = 9, totalCount = 54)
+        saveBan(patchId, StatsTierRange.RANKED_MASTERS_PLUS, eventId = 100L, brawlerId = 99L, battleCount = 9, totalCount = 54)
+
+        val result = sut.findBrawlerResultStats(eventId = BrawlStarsId(100L), tierRange = ranked, patchId = patchId)
+
+        assertThat(result.items.single().banRate).isEqualTo(1.0)
+    }
+
+    @Test
+    fun `findBrawlerResultStats - 경쟁전 구간에 밴 줄이 없으면 밴률이 null 이다`() {
+        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+
+        assertThat(
+            sut
+                .findBrawlerResultStats(null, ranked, patchId)
+                .items
+                .single()
+                .banRate,
+        ).isNull()
+    }
+
+    @Test
+    fun `findBrawlerResultStats - 트로피 구간은 밴 테이블을 읽지 않아 밴률이 null 이다`() {
+        saveResult(patchId, tierRange = tierRange, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        // 있을 수 없는 줄. 읽지 않음을 고정한다
+        saveBan(patchId, tierRange, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
+
+        assertThat(
+            sut
+                .findBrawlerResultStats(null, tierRange, patchId)
+                .items
+                .single()
+                .banRate,
+        ).isNull()
     }
 
     @Test
@@ -147,6 +205,7 @@ class BattleResultStatsRepositoryTest(
         brawlerId: Long,
         victoryCount: Long,
         defeatCount: Long,
+        tierRange: StatsTierRange = this.tierRange,
     ) {
         resultStatsJpaRepository.save(
             BrawlerBattleResultStatsEntity(
@@ -157,6 +216,26 @@ class BattleResultStatsRepositoryTest(
                 resultCount =
                     ResultCountEmbeddable.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
                 starPlayerCount = 1,
+            ),
+        )
+    }
+
+    private fun saveBan(
+        patchId: Long,
+        tierRange: StatsTierRange,
+        eventId: Long,
+        brawlerId: Long,
+        battleCount: Long,
+        totalCount: Long,
+    ) {
+        banStatsJpaRepository.save(
+            BrawlerBattleBanStatsEntity(
+                brawlStarsPatchId = patchId,
+                tierRange = tierRange,
+                eventBrawlStarsId = eventId,
+                brawlerBrawlStarsId = brawlerId,
+                battleCount = battleCount,
+                totalCount = totalCount,
             ),
         )
     }

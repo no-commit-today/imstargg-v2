@@ -19,6 +19,7 @@ export interface BrawlerResultStatsItem {
   starPlayerRate: number;
   tierScore: number;
   tier: StatsTier | null;
+  banRate: number | null;
 }
 
 export interface BrawlerResultStats {
@@ -87,6 +88,7 @@ function toBrawlerResultStatsItem(dto: BrawlerResultStatsItemResponse): BrawlerR
     starPlayerRate: dto.starPlayerRate,
     tierScore: dto.tierScore,
     tier: parseBrawlerTier(dto.tier),
+    banRate: dto.banRate ?? null,
   };
 }
 

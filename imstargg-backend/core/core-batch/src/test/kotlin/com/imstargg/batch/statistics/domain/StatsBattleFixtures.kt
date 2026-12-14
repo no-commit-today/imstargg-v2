@@ -12,12 +12,13 @@ private const val EVENT_BRAWL_STARS_ID = 1L
 private const val EVENT_MAP = "test-map"
 private val BATTLE_AT = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()
 
-/** 태그 "#TAG$index", 브롤러 id = index, 브롤러 이름 "Brawler$index", 파워 11. */
+/** 태그 "#TAG$index", 브롤러 id = index, 브롤러 이름 "Brawler$index", 파워 11. [bannedBrawlerId] 가 있으면 밴된 브롤러 이름은 "Banned$id". */
 internal fun collectionPlayer(
     index: Int,
     trophies: Int = 1000,
     name: String = "Player$index",
     tag: String = "#TAG$index",
+    bannedBrawlerId: Long? = null,
 ): StatsBattleTeamPlayer =
     StatsBattleTeamPlayer(
         brawlStarsTag = tag,
@@ -29,6 +30,7 @@ internal fun collectionPlayer(
                 power = 11,
                 trophies = trophies,
             ),
+        bannedBrawler = bannedBrawlerId?.let { StatsBattleTeamPlayerBannedBrawler(brawlStarsId = it, name = "Banned$it") },
     )
 
 internal fun statsResultBattle(
@@ -132,6 +134,27 @@ internal fun threeVsThree(
         battleKey = battleKey,
         battleAt = battleAt,
     )
+
+/** 경쟁전 2×3. ranks · bans 는 슬롯 1 ~ 6 순서(앞 셋이 수집자 팀, 수집자는 #TAG1). 브롤러 id 는 슬롯 번호. bans 의 null 은 밴 값 없음. */
+internal fun rankedThreeVsThree(
+    ranks: List<Int>,
+    bans: List<Long?>,
+    type: String = BattleType.SOLO_RANKED.code,
+    result: String = BattleResult.VICTORY.code,
+    eventBrawlStarsId: Long = EVENT_BRAWL_STARS_ID,
+    battleKey: String = BATTLE_KEY,
+    battleAt: Instant = BATTLE_AT,
+): StatsResultBattle {
+    val players = (1..6).map { index -> collectionPlayer(index, trophies = ranks[index - 1], bannedBrawlerId = bans[index - 1]) }
+    return statsResultBattle(
+        teams = listOf(players.take(3), players.drop(3)),
+        result = result,
+        type = type,
+        battleKey = battleKey,
+        battleAt = battleAt,
+        eventBrawlStarsId = eventBrawlStarsId,
+    )
+}
 
 /** 쇼다운. teamTrophies 의 첫 팀이 수집자 팀이고 그 첫 팀원이 수집자(#TAG1)다. 슬롯 인덱스는 1 부터 팀 순서대로, [playerNames] 의 키가 그 인덱스다. 모드 ID 는 유형의 시드 값이다. */
 internal fun showdown(

@@ -594,7 +594,7 @@ create table if not exists battle_event
 create unique index if not exists uk_battle_event__brawlstarsid on battle_event (brawlstars_id);
 
 -- =============================================================
--- 패치별 통계 5개와 체크포인트
+-- 패치별 통계 6개와 체크포인트
 -- 한 줄 = 패치 × 키. 잡이 SQL 로 직접 쓴다. id 는 identity, 외래 키 제약과 파티션은 두지 않는다.
 -- =============================================================
 
@@ -616,6 +616,24 @@ create table if not exists brawler_battle_result_stats
 );
 create unique index if not exists uk_brawler_battle_result_stats__1
     on brawler_battle_result_stats (brawlstars_patch_id, tier_range, event_brawlstars_id, brawler_brawlstars_id);
+
+-- 패치별 브롤러 밴 통계. 경쟁전 구간만 있다. 한 줄의 키는 패치 × 티어 구간 × 이벤트 × 밴된 브롤러.
+-- battle_count 는 그 브롤러가 밴된 밴 전투 수(전투당 1), total_count 는 그 브롤러를 밴한 슬롯 수다.
+-- 범위의 밴 전투 수는 total_count 합 ÷ 6 이다.
+create table if not exists brawler_battle_ban_stats
+(
+    brawler_battle_ban_stats_id bigint generated always as identity primary key,
+    brawlstars_patch_id         bigint      not null,
+    tier_range                  varchar(45) not null,
+    event_brawlstars_id         bigint      not null,
+    brawler_brawlstars_id       bigint      not null,
+    battle_count                bigint      not null,
+    total_count                 bigint      not null,
+    created_at                  timestamptz not null default now(),
+    updated_at                  timestamptz not null default now()
+);
+create unique index if not exists uk_brawler_battle_ban_stats__1
+    on brawler_battle_ban_stats (brawlstars_patch_id, tier_range, event_brawlstars_id, brawler_brawlstars_id);
 
 -- 패치별 브롤러 전투 순위 통계. 순위별 횟수는 rank1_count ~ rank10_count 컬럼 10개다.
 create table if not exists brawler_battle_rank_stats

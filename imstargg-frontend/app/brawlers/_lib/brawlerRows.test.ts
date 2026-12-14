@@ -26,7 +26,7 @@ function brawler(id: number, name: string, role: Brawler["role"] = "DAMAGE_DEALE
 }
 
 function stat(b: Brawler | null, tier: BrawlerResultStatsItem["tier"], n: Partial<BrawlerResultStatsItem> = {}): BrawlerResultStatsItem {
-  return { brawler: b, battleCount: 100, pickRate: 0.05, winRate: 0.5, starPlayerRate: 0.1, tierScore: 50, tier, ...n };
+  return { brawler: b, battleCount: 100, pickRate: 0.05, winRate: 0.5, starPlayerRate: 0.1, tierScore: 50, tier, banRate: null, ...n };
 }
 
 const COLT = brawler(16000001, "콜트");
