@@ -15,7 +15,7 @@ class PartitionManageJobConfigTest(
     @param:Qualifier(PartitionManageJobConfig.JOB_NAME) private val job: Job,
 ) : CoreBatchContextTest() {
     @Test
-    fun `원본 전투의 일 파티션만 관리한다`() {
+    fun `잡은 기존 스텝 둘 뒤에 전체 수집 전투의 스텝 둘을 돈다`() {
         // 스텝이 잡 스코프 빈이라 이름을 읽으려면 잡 실행 컨텍스트가 필요하다.
         val jobExecution = JobExecution(1L, JobInstance(1L, job.name), JobParameters())
         val stepNames =
@@ -27,6 +27,11 @@ class PartitionManageJobConfigTest(
                 }
             }
 
-        assertThat(stepNames).containsExactly("partitionCreateStep", "partitionDropStep")
+        assertThat(stepNames).containsExactly(
+            "partitionCreateStep",
+            "partitionDropStep",
+            "collectionFullBattlePartitionCreateStep",
+            "collectionFullBattlePartitionDropStep",
+        )
     }
 }

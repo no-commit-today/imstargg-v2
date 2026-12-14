@@ -7,6 +7,7 @@ import ch.qos.logback.core.read.ListAppender
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotCandidate
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotRefreshResult
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotWrite
+import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerSnapshotCandidateRead
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerSnapshotCandidateReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerSnapshotRefreshScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerSnapshotRefresher
@@ -99,7 +100,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
         val finished = AtomicBoolean(false)
         every { candidateReader.read(any()) } answers {
             readerThread.set(Thread.currentThread())
-            listOf(candidate(1, null))
+            read(listOf(candidate(1, null)))
         }
         every { refresher.refresh(any()) } answers {
             try {
@@ -127,7 +128,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     fun `앞 틱의 일이 돌고 있으면 새로 고르지 않는다`() {
         // given
         val entered = CountDownLatch(1)
-        every { candidateReader.read(any()) } returns listOf(candidate(1, null))
+        every { candidateReader.read(any()) } returns read(listOf(candidate(1, null)))
         every { refresher.refresh(any()) } answers {
             entered.countDown()
             gate.await(10, TimeUnit.SECONDS)
@@ -151,7 +152,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     @Test
     fun `풀리면 다시 고른다`() {
         // given
-        every { candidateReader.read(any()) } returns listOf(candidate(1, null))
+        every { candidateReader.read(any()) } returns read(listOf(candidate(1, null)))
         every { refresher.refresh(any()) } returns fetched()
         sut.refresh()
         awaitBatch()
@@ -182,30 +183,90 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     }
 
     @Test
-    fun `후보를 받을 수의 10배 뽑는다`() {
+    fun `첫 틱은 쓸 수 있는 후보의 목표를 처음 비율로 나눈 수만큼 ID 를 고른다`() {
         // given
-        every { candidateReader.read(any()) } returns emptyList()
+        every { candidateReader.read(any()) } returns read(emptyList())
 
         // when
         sut.refresh()
 
         // then
         awaitBatch()
-        verify(exactly = 1) { candidateReader.read(50) }
+        // ceil(ceil(5 × 10 × 0.87) ÷ 0.87) = ceil(44 ÷ 0.87) = 51
+        verify(exactly = 1) { candidateReader.read(51) }
+    }
+
+    @Test
+    fun `쓸 수 있는 후보가 줄면 다음 틱에 더 많이 뽑는다`() {
+        // given
+        val idCounts = mutableListOf<Int>()
+        every { candidateReader.read(capture(idCounts)) } answers {
+            val idCount = firstArg<Int>()
+            read((1L..idCount / 2).map { candidate(it, null) }, idCount = idCount)
+        }
+        every { refresher.refresh(any()) } returns fetched()
+
+        // when
+        repeat(5) {
+            sut.refresh()
+            awaitBatch()
+        }
+
+        // then
+        assertThat(idCounts).hasSize(5)
+        assertThat(idCounts.first()).isEqualTo(51)
+        assertThat(idCounts.zipWithNext()).allSatisfy { (before, after) -> assertThat(after).isGreaterThan(before) }
+    }
+
+    @Test
+    fun `고르는 ID 는 playerCount 와 candidateMultiplier 를 곱한 수의 10배를 넘지 않는다`() {
+        // given
+        val idCounts = mutableListOf<Int>()
+        every { candidateReader.read(capture(idCounts)) } answers { read(emptyList(), idCount = firstArg()) }
+
+        // when
+        repeat(80) {
+            sut.refresh()
+            awaitBatch()
+        }
+
+        // then
+        assertThat(idCounts).hasSize(80).allSatisfy { assertThat(it).isLessThanOrEqualTo(500) }
+        assertThat(idCounts.last()).isEqualTo(500)
+    }
+
+    @Test
+    fun `요약에 고른 ID 의 수가 실린다`() {
+        // given
+        every { candidateReader.read(any()) } returns
+            read(emptyList(), idCount = 51) andThen read(listOf(candidate(1, null)), idCount = 52)
+        every { refresher.refresh(any()) } returns fetched()
+        sut.refresh()
+        awaitBatch()
+        sut.refresh()
+        awaitBatch()
+
+        // when
+        sut.logSummary()
+
+        // then
+        assertThat(summaryLine()).contains(" candidateIds=103 candidates=1 ")
     }
 
     @Test
     fun `후보 가운데 아직 받지 않은 것과 오래된 것부터 받는다`() {
         // given
         every { candidateReader.read(any()) } returns
-            listOf(
-                candidate(1, now.minus(Duration.ofDays(1))),
-                candidate(2, null),
-                candidate(3, now.minus(Duration.ofDays(9))),
-                candidate(4, now.minus(Duration.ofDays(2))),
-                candidate(5, null),
-                candidate(6, now.minus(Duration.ofDays(5))),
-                candidate(7, now.minus(Duration.ofHours(1))),
+            read(
+                listOf(
+                    candidate(1, now.minus(Duration.ofDays(1))),
+                    candidate(2, null),
+                    candidate(3, now.minus(Duration.ofDays(9))),
+                    candidate(4, now.minus(Duration.ofDays(2))),
+                    candidate(5, null),
+                    candidate(6, now.minus(Duration.ofDays(5))),
+                    candidate(7, now.minus(Duration.ofHours(1))),
+                ),
             )
         val refreshedIds = ConcurrentLinkedQueue<Long>()
         every { refresher.refresh(any()) } answers {
@@ -225,7 +286,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     fun `후보가 모자라면 있는 만큼만 받는다`() {
         // given
         every { candidateReader.read(any()) } returns
-            listOf(candidate(1, null), candidate(2, now.minus(Duration.ofDays(1))), candidate(3, null))
+            read(listOf(candidate(1, null), candidate(2, now.minus(Duration.ofDays(1))), candidate(3, null)))
         val refreshedIds = ConcurrentLinkedQueue<Long>()
         every { refresher.refresh(any()) } answers {
             refreshedIds.add(firstArg<CollectionPlayerSnapshotCandidate>().collectionPlayerId)
@@ -243,7 +304,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     @Test
     fun `후보가 없으면 아무것도 받지 않는다`() {
         // given
-        every { candidateReader.read(any()) } returns emptyList()
+        every { candidateReader.read(any()) } returns read(emptyList())
 
         // when
         sut.refresh()
@@ -257,8 +318,8 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     fun `모두 실패해도 다음 틱은 새로 고른다`() {
         // given
         every { candidateReader.read(any()) } returns
-            (1L..5L).map { candidate(it, null) } andThen
-            (6L..10L).map { candidate(it, null) }
+            read((1L..5L).map { candidate(it, null) }) andThen
+            read((6L..10L).map { candidate(it, null) })
         val refreshedIds = ConcurrentLinkedQueue<Long>()
         every { refresher.refresh(any()) } answers {
             refreshedIds.add(firstArg<CollectionPlayerSnapshotCandidate>().collectionPlayerId)
@@ -281,7 +342,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     @Test
     fun `후보를 읽다 실패해도 다음 틱은 새로 고른다`() {
         // given
-        every { candidateReader.read(any()) } throws RuntimeException("db down") andThen listOf(candidate(1, null))
+        every { candidateReader.read(any()) } throws RuntimeException("db down") andThen read(listOf(candidate(1, null)))
         every { refresher.refresh(any()) } returns fetched()
         sut.refresh()
         awaitBatch()
@@ -298,7 +359,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     @Test
     fun `새로 받기가 던져도 나머지 후보의 결과를 센다`() {
         // given
-        every { candidateReader.read(any()) } returns listOf(candidate(1, null), candidate(2, null))
+        every { candidateReader.read(any()) } returns read(listOf(candidate(1, null), candidate(2, null)))
         every { refresher.refresh(match { it.collectionPlayerId == 1L }) } throws RuntimeException("boom")
         every { refresher.refresh(match { it.collectionPlayerId == 2L }) } returns fetched()
 
@@ -323,7 +384,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
                 clock = Clock.fixed(now, ZoneOffset.UTC),
                 executor = executor,
             )
-        every { candidateReader.read(any()) } returns (1L..3L).map { candidate(it, null) }
+        every { candidateReader.read(any()) } returns read((1L..3L).map { candidate(it, null) })
         // 어느 후보가 먼저 허가를 얻는지는 정해져 있지 않으므로, 먼저 불린 것이 점검을 받도록 둔다
         every { refresher.refresh(any()) } returns CollectionPlayerSnapshotRefreshResult.UnderMaintenance
 
@@ -340,7 +401,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     @Test
     fun `점검 응답 전에 시작한 새로 받기는 끝까지 센다`() {
         // given
-        every { candidateReader.read(any()) } returns (1L..2L).map { candidate(it, null) }
+        every { candidateReader.read(any()) } returns read((1L..2L).map { candidate(it, null) })
         val calls = AtomicInteger(0)
         val inFlightEntered = CountDownLatch(1)
         val maintenanceAnswered = CountDownLatch(1)
@@ -369,7 +430,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     @Test
     fun `함께 도는 새로 받기가 concurrency 를 넘지 않는다`() {
         // given
-        every { candidateReader.read(any()) } returns (1L..5L).map { candidate(it, null) }
+        every { candidateReader.read(any()) } returns read((1L..5L).map { candidate(it, null) })
         val inside = AtomicInteger(0)
         val maxInside = AtomicInteger(0)
         val twoEntered = CountDownLatch(2)
@@ -402,12 +463,15 @@ class CollectionPlayerSnapshotRefreshServiceTest {
     fun `요약 로그에 결과별 수와 아직 받지 않은 몫이 든다`() {
         // given
         every { candidateReader.read(any()) } returns
-            listOf(
-                candidate(1, null),
-                candidate(2, null),
-                candidate(3, now.minus(Duration.ofDays(1))),
-                candidate(4, now.minus(Duration.ofDays(30))),
-                candidate(5, now.minus(Duration.ofDays(30))),
+            read(
+                listOf(
+                    candidate(1, null),
+                    candidate(2, null),
+                    candidate(3, now.minus(Duration.ofDays(1))),
+                    candidate(4, now.minus(Duration.ofDays(30))),
+                    candidate(5, now.minus(Duration.ofDays(30))),
+                ),
+                idCount = 6,
             )
         every { refresher.refresh(any()) } answers {
             when (firstArg<CollectionPlayerSnapshotCandidate>().collectionPlayerId) {
@@ -427,7 +491,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
         // then
         assertThat(summaryLine()).isEqualTo(
             "[플레이어 스냅샷 수집] 요약 fetched=2 notFound=1 underMaintenance=0 failed=1 writeFailed=1 " +
-                "inserted=1 updated=2 rewrittenWithin7Days=1 candidates=5 unfetchedCandidates=2 " +
+                "inserted=1 updated=2 rewrittenWithin7Days=1 candidateIds=6 candidates=5 unfetchedCandidates=2 " +
                 "unfetchedShare=0.40 skippedTicks=0 maintenanceTicks=0",
         )
     }
@@ -443,7 +507,7 @@ class CollectionPlayerSnapshotRefreshServiceTest {
         sut.logSummary()
 
         // then
-        assertThat(summaryLine()).contains(" candidates=0 unfetchedCandidates=0 unfetchedShare=- ")
+        assertThat(summaryLine()).contains(" candidateIds=0 candidates=0 unfetchedCandidates=0 unfetchedShare=- ")
     }
 
     @Test
@@ -470,6 +534,11 @@ class CollectionPlayerSnapshotRefreshServiceTest {
         logAppender.list
             .map { it.formattedMessage }
             .single { it.startsWith("[플레이어 스냅샷 수집] 요약") }
+
+    private fun read(
+        candidates: List<CollectionPlayerSnapshotCandidate>,
+        idCount: Int = 51,
+    ) = CollectionPlayerSnapshotCandidateRead(idCount = idCount, candidates = candidates)
 
     private fun candidate(
         id: Long,

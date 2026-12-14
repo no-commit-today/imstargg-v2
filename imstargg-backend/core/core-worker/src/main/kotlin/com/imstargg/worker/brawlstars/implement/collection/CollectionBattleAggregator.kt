@@ -20,7 +20,6 @@ class CollectionBattleAggregator(
         collectionBattleRetryableAggregator.aggregate(battles)
     }
 
-    fun aggregate(battles: List<Battle>) {
-        collectionBattleRetryableAggregator.aggregate(battles)
-    }
+    /** 새로 넣은 헤더 수를 돌려준다. 축적 스케줄러가 요약 로그에 센다. */
+    fun aggregate(battles: List<Battle>): Int = collectionBattleRetryableAggregator.aggregate(battles)
 }

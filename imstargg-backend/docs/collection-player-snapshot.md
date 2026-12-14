@@ -1,8 +1,17 @@
 # 수집 대상 플레이어 스냅샷 수집 운영
 
-수집 대상 플레이어(`stats_player`)의 최신 프로필을 `collection_player_snapshot` 에 받아 두는 core-worker 의 스케줄이다. 운영 프로필에서만 켜진다(`app.schedule.collection-player-snapshot-refresh`). 결정의 이유는 [결정 기록](../../docs/superdomain/adr/2026-12-11-player-snapshot-in-brawlstars-collection.md), 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md` 에 있다.
+수집 대상 플레이어(`stats_player`) 가운데 통계 대상으로 표시된 줄(`statistics_target`)의 최신 프로필을 `collection_player_snapshot` 에 받아 두는 core-worker 의 스케줄이다. 운영 프로필에서만 켜진다(`app.schedule.collection-player-snapshot-refresh`). 결정의 이유는 [결정 기록](../../docs/superdomain/adr/2026-12-11-player-snapshot-in-brawlstars-collection.md), 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md` 에 있다.
 
-틱마다(`interval`) 풀에서 무작위로 후보를 `player-count × candidate-multiplier` 개 뽑아, 스냅샷이 없는 것을 먼저 그다음 받은 시각이 이른 것부터 `player-count` 개 받는다. 같으면(배포 직후의 아직 받지 않은 것끼리 등) 후보를 섞은 차례를 따른다 — ID 차례로 풀지 않는다. 한 틱에서 점검(503)을 받으면 그 틱의 남은 후보는 보내지 않는다. 풀 테이블에는 쓰지 않는다.
+틱마다(`interval`) 풀의 가장 큰 ID 까지에서 ID 를 무작위로 골라 정확히 일치하는 줄을 읽고, 그 가운데 표시된 줄만 후보로 둔다. 상태(전투 기록을 볼 수 없음)는 가리지 않는다. 후보 가운데 스냅샷이 없는 것을 먼저 그다음 받은 시각이 이른 것부터 `player-count` 개 받는다. 같으면(배포 직후의 아직 받지 않은 것끼리 등) 후보를 섞은 차례를 따른다 — ID 차례로 풀지 않는다. 한 틱에서 점검(503)을 받으면 그 틱의 남은 후보는 보내지 않는다. 풀 테이블에는 쓰지 않는다.
+
+**고르는 ID 의 수는 표시된 줄의 비율을 따른다.** 표시 없는 줄이 늘어도 쓸 수 있는 후보가 표시 앞과 같은 수(ID 50개에 평균 43.5개)로 남게 한다.
+
+- 고르는 ID 의 수 = `ceil(ceil(player-count × candidate-multiplier × 0.87) ÷ 비율)`. 지금 설정(5 × 10)이면 `ceil(44 ÷ 비율)` 이다.
+- 비율은 고른 ID 가운데 표시된 줄의 몫의 추정이다. 처음 값 0.87(2026-12-13 의 풀: 줄 1,227.8만 ÷ 가장 큰 ID 1,411.9만), 하한 0.05, 지수 평활 0.05. 파드가 뜨면 0.87 에서 다시 시작한다. 처음 값에서는 51개를 고른다(앞 판은 50개).
+- 상한은 `player-count × candidate-multiplier × 10`(지금 500), 하한은 후보 목표(44)다.
+- 한 틱에 한 번만 읽고 다시 읽지 않는다. 모자라면 모자란 채 고르고, 비율이 다음 틱의 고르는 수를 늘린다.
+- 후보 목표를 설정값 그대로 50개로 두는 안은 받지 않은 계정을 먼저 고르는 경쟁이 약 15% 달라져 고르지 않았다(설계 4.3).
+- 표시의 뜻과 규칙은 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다. 전체 수집을 켜기 전에는 풀의 모든 줄이 표시돼 있다. 켠 뒤에는 표시 없는 줄이 생긴다.
 
 ## 1. 요약 로그
 
@@ -17,8 +26,9 @@
 | `writeFailed` | 받기는 됐으나(404 포함) 쓰기에서 실패한 수. `failed` 와 따로 센다. 실패의 합은 `failed + writeFailed` 다 | 0 |
 | `inserted` / `updated` | 스냅샷 줄을 새로 넣은 수 / 고쳐 쓴 수. `fetched + notFound = inserted + updated` 다 | 처음엔 `inserted` 가 크고 시간이 지나며 `updated` 로 넘어간다 |
 | `rewrittenWithin7Days` | 고쳐 쓸 때 그 줄의 앞선 받은 시각이 7일 안이던 수 | 0 에 가깝다 |
-| `candidates` / `unfetchedCandidates` | 뽑은 후보 수 / 그 가운데 스냅샷이 없던 수 | |
-| `unfetchedShare` | `unfetchedCandidates ÷ candidates`. 풀에서 아직 받지 않은 계정의 몫의 어림. 후보가 없으면 `-` | 배포 직후 1 에 가깝고 한 달쯤에 걸쳐 0 으로 간다 |
+| `candidateIds` | 고른 ID 의 수(한 틱 안의 중복은 뺀다). 풀에 줄이 없는 ID 와 표시 없는 줄도 든다 | 처음엔 5분에 약 7,650(51 × 150틱) |
+| `candidates` / `unfetchedCandidates` | 그 가운데 표시된 줄의 수(후보) / 후보 가운데 스냅샷이 없던 수 | `candidates ÷ candidateIds` 가 0.87 안팎 |
+| `unfetchedShare` | `unfetchedCandidates ÷ candidates`. 표시된 풀에서 아직 받지 않은 계정의 몫의 어림. 후보가 없으면 `-` | 배포 직후 1 에 가깝고 한 달쯤에 걸쳐 0 으로 간다 |
 | `skippedTicks` | 앞 틱의 일이 안 끝나 넘긴 틱 수 | 0 에 가깝다 |
 | `maintenanceTicks` | API 점검 중이라 멈춘 틱 수 | 0 |
 
@@ -35,27 +45,27 @@
 아래는 사람이 직접 돌리는 읽기 전용 SQL 이다. 스냅샷 테이블이 크므로 줄 수를 세는 것 말고 전체를 훑는 조회는 피한다.
 
 ```sql
--- 풀 대비 스냅샷의 몫
+-- 표시된 풀 대비 스냅샷의 몫(스냅샷에는 표시된 줄만 들어간다)
 select (select count(*) from collection_player_snapshot)::numeric
-       / (select count(*) from stats_player) as filled_share;
+       / (select count(*) from stats_player where statistics_target) as filled_share;
 
 -- 받은 시각의 분포(가장 오래된 것, 가장 최근 것)
 select min(received_at), max(received_at) from collection_player_snapshot;
 ```
 
-한 바퀴의 길이(일) = 풀의 줄 수 ÷ (파드당 초당 수 × 파드 수) ÷ 86400. 풀 약 1,190만(2026-12-11), 파드당 초당 2.5회, 파드 2개면 약 27.5일이다. 풀이 자라면 길어진다(2026-11-29 부터 12-11 까지 하루 약 17만~18만씩 늘었다).
+한 바퀴의 길이(일) = 표시된 줄 수 ÷ (파드당 초당 수 × 파드 수) ÷ 86400. 풀 약 1,190만(2026-12-11, 전체 수집을 켜기 전이라 모두 표시됨), 파드당 초당 2.5회, 파드 2개면 약 27.5일이다. 표시된 줄이 자라면 길어진다(2026-11-29 부터 12-11 까지 풀이 하루 약 17만~18만씩 늘었다. 등록 잡이 7일 전 날짜를 다시 읽으면서 더 는다).
 
-후보는 풀의 가장 큰 ID 까지에서 뽑고 풀에 없는 ID 는 버린다. 2026-12-11 에 줄 수 ÷ 가장 큰 ID 가 0.866 이라 후보 50개 중 평균 약 43개가 남는다. 요약 로그의 `candidates ÷ (5분의 틱 수 × 50)` 이 같은 값이다.
+후보는 풀의 가장 큰 ID 까지에서 고르고 풀에 없는 ID 와 표시 없는 줄은 버린다. 2026-12-13 에 줄 수 ÷ 가장 큰 ID 가 0.87 이고, 전체 수집을 켜기 전이라 모든 줄이 표시돼 있다. 요약 로그의 `candidates ÷ candidateIds` 가 같은 값이다(고른 ID 가운데 쓸 수 있던 몫).
 
-무작위로 고르므로 한 바퀴만큼 받았을 때 풀의 약 94%, 약 30일에 99% 가 찬다(모의 실험, 운영 값이 아니다).
+무작위로 고르므로 한 바퀴만큼 받았을 때 표시된 풀의 약 94%, 약 30일에 99% 가 찬다(모의 실험, 운영 값이 아니다).
 
 ## 3. 속도나 파드 수를 바꾸기 전에
 
 전체 속도는 파드당 속도(`player-count ÷ interval`) × 파드 수다. 바꾸기 전에 위 식으로 한 바퀴의 길이를 먼저 낸다.
 
-- 한 바퀴가 7일보다 짧아지면 7일 창에 풀 전체가 든다. 백분위의 뜻이 "최근에 받은 계정들 사이의 위치"에서 "아는 모든 계정의 최신 값 사이의 위치"로 바뀐다. 풀 1,099만에서 합계 초당 약 18회부터다. 바꾸기 전에 사용자가 정한다.
+- 한 바퀴가 7일보다 짧아지면 7일 창에 표시된 풀 전체가 든다. 백분위의 뜻이 "최근에 받은 계정들 사이의 위치"에서 "아는 모든 계정의 최신 값 사이의 위치"로 바뀐다. 풀 1,099만에서 합계 초당 약 18회부터다. 바꾸기 전에 사용자가 정한다.
 - 속도를 올리면 DB 연결(파드당 5개, `concurrency` 2 가 이 가운데 쓴다)과 공용 제한기(파드당 초당 30회)를 갱신·전투 수집과 나눠 쓴다. 바꾼 뒤 `skippedTicks` 와 수집 전투 저장 수를 본다.
-- `candidate-multiplier` 를 올리면 풀이 더 빨리 찬다(10 에서 20 으로 올려도 며칠 차이다).
+- `candidate-multiplier` 를 올리면 풀이 더 빨리 찬다(10 에서 20 으로 올려도 며칠 차이다). 후보 목표와 고르는 ID 의 상한이 함께 오른다.
 
 ## 4. 브롤러 묶음 형식을 바꿀 때
 
@@ -88,3 +98,4 @@ where brawlers is not null;
 - 테이블보다 워커가 먼저 뜨면 틱마다 `틱 처리 실패`(error)가 2초마다 남는다. 전투 수집 · 갱신은 다른 실행기라 늦어지지 않고, 테이블을 만들면 다음 틱부터 저절로 돈다.
 - 끄기: 설정 `app.schedule.collection-player-snapshot-refresh.enabled` 를 `false` 로 둔다(배포 값의 환경 변수 `APP_SCHEDULE_COLLECTIONPLAYERSNAPSHOTREFRESH_ENABLED=false`). 또는 앞 판의 이미지로 되돌린다. 테이블은 그대로 두어도 앞 판에 해가 없다.
 - 테이블을 지우면 받아 둔 스냅샷이 모두 사라지고, 다시 채우는 데 한 바퀴(약 한 달)가 든다.
+- 표시 열을 쓰는 판부터는 풀의 표시 열이 있어야 돈다. 배포 차례와 되돌리기는 [통계 대상 표시의 배포](stats-battle-data-strategy.md#116-배포와-되돌리기)를 따른다.

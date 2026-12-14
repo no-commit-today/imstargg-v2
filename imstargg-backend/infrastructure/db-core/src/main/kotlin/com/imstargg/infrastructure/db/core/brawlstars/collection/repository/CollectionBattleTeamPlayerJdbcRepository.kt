@@ -5,6 +5,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattl
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerRow
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerTable
+import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionFullBattleTeamPlayerRow
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.Date
@@ -89,6 +90,62 @@ class CollectionBattleTeamPlayerJdbcRepository(
         }, *args.toTypedArray())
     }
 
+    /** 전체 수집 전투의 팀원 줄을 넣는다. 응답에 없는 값은 NULL 로 넣는다(0 이나 빈 문자열로 바꾸지 않는다) */
+    fun saveAllFullBattleTeamPlayers(rows: List<CollectionFullBattleTeamPlayerRow>) {
+        if (rows.isEmpty()) return
+        val sql =
+            "insert into $FULL_BATTLE_TEAM_PLAYER_TABLE (${FULL_BATTLE_TEAM_PLAYER_COLUMNS.joinToString(", ")}) " +
+                "values (${FULL_BATTLE_TEAM_PLAYER_COLUMNS.joinToString(", ") { "?" }})"
+        jdbcTemplate.batchUpdate(sql, rows, rows.size) { ps, row ->
+            var i = 1
+            ps.setDate(i++, Date.valueOf(row.battleDate))
+            ps.setLong(i++, row.battleId)
+            ps.setInt(i++, row.teamIdx)
+            ps.setInt(i++, row.playerIdx)
+            ps.setInt(i++, row.brawlerIdx)
+            ps.setString(i++, row.brawlStarsTag)
+            ps.setString(i++, row.name)
+            ps.setLong(i++, row.brawlerBrawlStarsId)
+            ps.setStringOrNull(i++, row.brawlerName)
+            ps.setInt(i++, row.brawlerPower)
+            ps.setInt(i++, row.brawlerTrophies)
+            ps.setIntOrNull(i++, row.brawlerTrophyChange)
+            val stats = row.stats
+            ps.setIntOrNull(i++, stats?.kills)
+            ps.setIntOrNull(i++, stats?.deaths)
+            ps.setIntOrNull(i++, stats?.damageDealt)
+            ps.setIntOrNull(i++, stats?.healing)
+            ps.setIntOrNull(i++, stats?.damageTaken)
+            ps.setStringOrNull(i++, stats?.modeStat?.type)
+            ps.setIntOrNull(i++, stats?.modeStat?.value)
+            ps.setLongOrNull(i++, row.bannedBrawlerBrawlStarsId)
+            ps.setStringOrNull(i, row.bannedBrawlerName)
+        }
+    }
+
+    /** 순번 0 줄(플레이어마다 한 줄)의 태그. battleId 로 묶음에 든 전투를 가릴 수 있게 함께 준다 */
+    fun findAllFullBattlePlayerTags(
+        battleDates: Collection<LocalDate>,
+        fromBattleId: Long,
+        toBattleId: Long,
+    ): List<CollectionFullBattlePlayerTag> {
+        if (battleDates.isEmpty()) return emptyList()
+        val datePlaceholders = battleDates.joinToString(", ") { "?" }
+        val sql =
+            "select $FULL_BATTLE_ID_COLUMN, brawlstars_tag from $FULL_BATTLE_TEAM_PLAYER_TABLE " +
+                "where battle_date in ($datePlaceholders) " +
+                "and $FULL_BATTLE_ID_COLUMN between ? and ? " +
+                "and brawler_idx = 0 " +
+                "order by battle_date, $FULL_BATTLE_ID_COLUMN, team_idx, player_idx"
+        val args = battleDates.map { Date.valueOf(it) } + fromBattleId + toBattleId
+        return jdbcTemplate.query(sql, { rs, _ ->
+            CollectionFullBattlePlayerTag(
+                battleId = rs.getLong(FULL_BATTLE_ID_COLUMN),
+                brawlStarsTag = rs.getString("brawlstars_tag"),
+            )
+        }, *args.toTypedArray())
+    }
+
     /**
      * 묶음의 컬럼은 모두 null 이거나 모두 값이 있어야 한다. DB 에 CHECK 제약을 두지 않으므로 읽을 때 확인한다.
      */
@@ -165,6 +222,33 @@ class CollectionBattleTeamPlayerJdbcRepository(
             listOf(
                 "team_idx",
                 "player_idx",
+                "brawlstars_tag",
+                "name",
+                "brawler_brawlstars_id",
+                "brawler_name",
+                "brawler_power",
+                "brawler_trophies",
+                "brawler_trophy_change",
+                "stats_kills",
+                "stats_deaths",
+                "stats_damage_dealt",
+                "stats_healing",
+                "stats_damage_taken",
+                "stats_mode_stat_type",
+                "stats_mode_stat_value",
+                "banned_brawler_brawlstars_id",
+                "banned_brawler_name",
+            )
+
+        const val FULL_BATTLE_TEAM_PLAYER_TABLE = "collection_full_battle_team_player"
+        const val FULL_BATTLE_ID_COLUMN = "collection_full_battle_id"
+        val FULL_BATTLE_TEAM_PLAYER_COLUMNS =
+            listOf(
+                "battle_date",
+                FULL_BATTLE_ID_COLUMN,
+                "team_idx",
+                "player_idx",
+                "brawler_idx",
                 "brawlstars_tag",
                 "name",
                 "brawler_brawlstars_id",

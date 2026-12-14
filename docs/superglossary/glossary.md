@@ -25,13 +25,16 @@
 | 값 | value |  |  | 빈칸이나 수치에 들어가는 수 또는 단계 낱말. 빈칸별 값 묶음은 values |
 | 강조 | emphasis |  |  | 문장에서 눈에 띄게 그리는 구간 |
 | 갱신 | renewal |  |  | 사용자·배치가 요청해 플레이어·클럽 데이터를 다시 받아 오는 일. 수정(update)·새로고침(refresh)과 다르다 |
+| 거슬러 읽기 | lookback |  |  | 기준 날짜에서 며칠 앞의 날짜를 다시 읽음(등록 잡의 d−7, LOOKBACK_DAYS). 기존 관례 PartitionRetentionLookbackTest |
 | 건너감 | hop |  |  | 식의 낱말이 다른 표의 행으로 넘어가는 걸음 |
+| 건너뛰기 | skip |  |  | 할 일을 하지 않고 넘김(앞 틱이 돌고 있어 넘긴 틱 skippedTicks). 식의 걸음 건너감(hop)과 구분한다 |
 | 검사 | validate |  |  | 문서가 정해진 모양인지 봄. validation·invalid 는 활용형 |
 | 검색 | search |  |  | 플레이어·클럽·맵 찾기 |
 | 게시 | publish |  |  | 글이 공개됨(publishedAt) |
 | 게임 | game |  |  | 한 판(매치). 플레이어별 전투 기록 battle과 구분한다 |
 | 게임 버전 | game version |  |  | 게임 데이터의 버전(70.648). 한 판(game)과 다른 뜻으로 쓰는 합성어 |
 | 결과 | result |  |  | 전투 결과(승·패·무). 결과형 모드(승/패/무로 끝나는 모드)도 result |
+| 경과 | elapsed |  |  | 시작에서 지금까지 지난 시간(요약 로그의 elapsedMs, 걸린 시간 elapsedMillis) |
 | 경쟁전 | ranked |  | solo rank | 경쟁전의 등급·시즌·점수·맵 풀. 경쟁전 전투의 전투 유형 값은 soloRanked(BattleType.SOLO_RANKED) |
 | 경험치 | experience | exp |  | 플레이어 경험치(expLevel·expPoints) |
 | 계정 | account |  |  | 백분위를 세는 한 플레이어의 값 한 줄(표본의 단위). 플레이어(player)와 같은 대상이며, 백분위 맥락에서 센 낱낱을 가리킬 때 쓴다 |
@@ -45,6 +48,7 @@
 | 근거 등급 | basis |  |  | 값의 근거 수준. seen(화면으로 봤다)·computed(규칙으로 계산했다)·unknown(모름). 통계 티어(tier)와 구분한다 |
 | 글 | article |  |  | 공식 블로그의 글 하나 |
 | 기록 | history |  |  | 검색 기록(최근 검색과 즐겨찾기 묶음) |
+| 기록하다 | record |  |  | 셈이나 추정에 값을 적어 넣음(recordTick, rate.record). 검색 기록(history)과 다르다 |
 | 기본 | base |  |  | 버피가 적용되지 않은 아이템의 상태. 버피(buffy)와 짝이다. 기본 브롤러(starting brawler)와 구분한다 |
 | 기본 브롤러 | starting brawler |  |  | 희귀도 값 STARTING_BRAWLER. 화면은 '기본' |
 | 기본 이름 | default name |  |  | 봇 판정에 쓰는 플레이어 이름 Brawler(DEFAULT_PLAYER_NAME). 아이템의 기본(base)과 다르다 |
@@ -59,6 +63,7 @@
 | 남김 | keep |  |  | 지우지 않고 둠(남길 분포 세대 수). 남기지 않는 나머지는 삭제(delete)한다 |
 | 낱말 | word |  |  | 식을 점으로 나눈 한 토막 |
 | 내용 | content |  |  | 본문 텍스트 |
+| 넣기 | insert |  |  | 새 줄을 만들어 넣음(inserted, insertedBattles). 고쳐 쓰기(update)와 구분한다 |
 | 노트 | note |  |  | 릴리스 노트처럼 변경을 적은 글 |
 | 뉴스 | news |  |  | 공식 블로그의 소식 |
 | 다른 이름 | alias |  |  | 식의 낱말이 이름이 다른 열을 가리킴 |
@@ -91,6 +96,7 @@
 | 링크 | link |  |  | 글의 주소와 주소 키 |
 | 마스터즈 | masters |  |  | 경쟁전 랭크 값 MASTERS_1~MASTERS_3 (RankedRank) |
 | 마지막 | last |  |  | 가장 나중 것(last_battle_at). 목록의 최근은 recent |
+| 만들 수 없음 | unbuildable |  |  | 공식 API 응답에서 전체 수집 전투를 만들 수 없음(팀·플레이어·브롤러가 없거나 빔, unbuildableBattles) |
 | 만들기 | build |  |  | 원본을 읽어 문서나 보고서를 만듦. built 는 활용형. 행·리소스의 생성(create)과 구분한다 |
 | 만족 | satisfied |  |  | 만족도 값(SATISFIED·VERY_SATISFIED) |
 | 만족도 | rating |  |  | 피드백 만족도 5단계 |
@@ -106,6 +112,7 @@
 | 모드 | mode |  |  | 게임 모드(젬 그랩 등) |
 | 모드 수치 | mode stat |  |  | 전투 응답이 모드에 따라 주는 값 하나(modeStat: 유형 type 과 값 value). 공식 API 필드 이름을 그대로 쓰는 합성어 예외이며, 통계의 금지 표기 stat 과 다른 뜻이다 |
 | 모디파이어 | modifier |  |  | 이벤트 특수 규칙 |
+| 모자람 | shortage |  |  | 한 틱이 필요한 수의 플레이어를 채우지 못함(shortage ticks). 없음(missing)과 다르다 |
 | 목록 | list |  |  | 여러 건을 한 번에 주는 응답·화면 |
 | 몰림 | cluster |  |  | 봇 팀의 트로피 몰림(봇 판정) |
 | 무승부 | draw |  |  | 승/패/무의 무 |
@@ -117,6 +124,7 @@
 | 문제 | problem |  |  | 검사가 문서에서 지적한 점 |
 | 문턱 | threshold |  |  | 판정 경계값 |
 | 받음 | receive |  |  | 공식 API 에서 응답을 받음(received_at) |
+| 배수 | multiplier |  |  | 어떤 수에 곱하는 값(candidateMultiplier, ID_COUNT_CAP_MULTIPLIER) |
 | 배지 | badge |  |  | 클럽 배지·프레스티지 배지 |
 | 백분위 | percentile |  |  | 표본 안에서 값이 같거나 높은 계정의 몫(상위 N%). 퍼센트 값(백분율 percent)과 구분한다 |
 | 백분율 | percent |  |  | 퍼센트 값 |
@@ -148,6 +156,7 @@
 | 브롤스타즈 | brawl stars |  |  | 게임 이름. 게임 쪽 ID·태그·이름의 한정어(brawlStarsId, 게임 API 가 준 이름 brawlStarsName·brawlStarsMapName — 번역한 이름 messages 와 구분). snake_case·패키지는 brawlstars |
 | 브롤패스 | brawl pass |  |  | 시즌 패스(BrawlPassSeason) |
 | 블로그 | blog |  |  | 공식 블로그(Supercell) |
+| 비우기 | drain |  |  | 모은 수를 읽고 0 으로 되돌림(셈의 drain) |
 | 비움 | empty |  |  | 문서의 자리에 있던 값이 없어짐(null 이 됨). 채움(fill)의 짝이고 emptied 는 활용형 |
 | 비율 | rate |  |  | 픽률·승률·보유율의 률 |
 | 빅 브롤러 | big brawler |  |  | 빅 게임 모드의 역할(bestTimeAsBigBrawler) |
@@ -183,7 +192,7 @@
 | 수집 | collect |  |  | 외부 API 데이터를 모음. collector·collection은 활용형. 수집 하위 도메인과 그 개념(수집 전투 등)의 이름 머리는 collection |
 | 수축 | shrinkage |  |  | 표본이 적은 값을 기준 쪽으로 당김(수축 승률) |
 | 수치 | figure |  | stat | 브롤러 정보에 보이는 수와 단계 낱말(체력, 피해량 등). 통계(statistics)·전투 수치(stats)와 다르다 |
-| 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서. DB 인덱스와 다른 뜻 |
+| 순번 | index | idx |  | 팀 순서·팀 안 플레이어 순서·플레이어 안 브롤러 순서(brawler_idx). DB 인덱스와 다른 뜻 |
 | 순서 | order |  | direction | 정렬 방향(ASC·DESC)과 서열 |
 | 순위 | rank |  |  | 등수(순위형 전투·랭킹). 순위형 모드(1위~N위)도 rank. 경쟁전 등급은 랭크(rank)이고 ranked 는 경쟁전·트로피전 항목을 따른다 |
 | 스냅샷 | snapshot |  |  | 특정 시점 상태 사본 |
@@ -216,7 +225,7 @@
 | 없음 | missing |  |  | 있어야 할 것이 게임 데이터에 없음(표·열·행, 등록된 브롤러·아이템·문장) |
 | 에셋 | asset |  |  | 밖의 출처에서 찾아 와 등록하는 게임의 이미지와 이름 |
 | 엘로 | elo |  |  | 경쟁전 점수(ranked_elo) |
-| 여유 | margin |  |  | 저장 중인 트랜잭션이 끝나기를 기다려 두는 시간 |
+| 여유 | margin |  |  | 저장 중인 트랜잭션이 끝나기를 기다려 두는 시간. 필요한 수보다 더 골라 두는 배수(뽑기의 여유 배수)에도 쓴다 |
 | 역대 | all time |  |  | 기간 제한 없는 전체 기록(highest_all_time). 시즌 최고와 구분한다 |
 | 역할 | role |  |  | 브롤러 역할과 클럽 직책 |
 | 연승 | win streak |  |  | 연속 승리(maxWinStreak) |
@@ -228,7 +237,8 @@
 | 오늘 | today |  |  | KST 기준의 오늘 날짜 |
 | 완료 | complete |  |  | 처리 끝(갱신 완료) |
 | 요약 | summary |  |  | 대시보드·감시 요약. 배치가 실행마다 남기는 요약 로그에도 쓴다 |
-| 요청 | request |  |  | 갱신 요청. HTTP 요청 DTO 접미 Request와 같은 영문 |
+| 요청 | request |  |  | 갱신 요청. HTTP 요청 DTO 접미 Request와 같은 영문. 수집이 공식 API 로 보낸 호출의 수(요약 로그의 requests)에도 쓴다 |
+| 요청 결과 | outcome |  |  | 공식 API 호출 하나가 끝난 모양(성공 · 404 · 429 · 점검 · 실패). 전투 결과(result)와 다르다 |
 | 울트라 | ultra |  |  | 울트라 전설(ULTRA_LEGENDARY)의 울트라 |
 | 원문 | raw |  |  | 가공 전에 받은 그대로의 값 |
 | 원본 | source |  |  | 값이나 문서를 만들 때 읽은 게임 데이터의 행과 규칙. 화면이 아닌 출처(공식 글 등)도 source |
@@ -248,14 +258,17 @@
 | 일치 | match |  |  | 팀 구성이 유형과 맞음 |
 | 읽기 | read |  |  | 원본을 읽어 온 위치(last_read_battle_id). 조회 쪽이 가장 새 세대를 DB 에서 읽어 오는 일에도 쓴다(latest-generation-read-interval) |
 | 임시 | staging |  |  | 재집계한 값을 바꾸기 전에 두는 자리 |
+| 있는 | existing |  |  | 이미 저장돼 있는 것(existingTags, existingReadMs) |
 | 자리 | part |  |  | 문서 안에서 값이 놓이는 곳의 표기(`description.VALUE1`, `buffy.cooldown`) |
 | 재사용 대기 | cooldown |  |  | 가젯을 다시 쓸 수 있을 때까지의 시간(초) |
+| 재시도 | retry |  |  | 실패한 일을 잠깐 쉬고 다시 함(전체 수집 전투의 저장이 유니크 충돌·일시 오류일 때, retryCount 는 다시 한 수) |
 | 재장전 | recharge |  | reload | 탄환이 다시 차는 시간. 게임 데이터의 열 이름(`RechargeTime`)을 따른다. 다시 읽기(reload)와 구분한다 |
 | 재집계 | rebuild |  |  | 한 패치의 통계를 원본에서 처음부터 다시 집계해 통째로 바꿈 |
 | 저격수 | marksman |  |  | 브롤러 역할 값 MARKSMAN |
 | 저장 | store |  |  | 저장소에 파일을 둠 |
 | 적용 | apply |  |  | 값을 만들 때 쓴 기준(applied_start_date). applied는 활용형 |
 | 전설 | legendary |  |  | 희귀도·경쟁전 랭크 값 LEGENDARY |
+| 전체 | full |  |  | 수집 필터를 걸지 않고 받은 전투의 수집(전체 수집 전투 collection full battle). 응답의 값을 빼지 않는다는 뜻이고, 모든 전투를 다 받는 전수가 아니라 표본이다. 통계에 쓰는 수집 전투(결과형 result · 순위형 rank)와 구분한다. 합계(total) · 기간 제한 없는 기록(all time)과 다르다 |
 | 전투 | battle |  |  | 플레이어별 전투 기록. 주석의 '배틀'도 같은 단어 |
 | 전투 기록 | battle log |  |  | 플레이어의 최근 전투 목록(API 경로는 battlelog) |
 | 전투 수치 | stats |  |  | 전투 응답이 팀원마다 주는 값 묶음(kills·deaths·damageDealt·healing·damageTaken·modeStat). 공식 API 필드 이름을 그대로 쓴다. 통계(statistics)의 축약과 표기가 같지만 다른 뜻이다 |
@@ -286,6 +299,7 @@
 | 채움 | fill |  |  | 문서의 자리에 값을 넣음. unfilled 는 활용형 |
 | 챌린지 | challenge |  |  | 전투 유형 CHALLENGE |
 | 챔피언십 | championship |  |  | 챔피언십 챌린지의 챔피언십 |
+| 처음 값 | initial |  |  | 추정을 시작하는 값(비율의 initial) |
 | 처음 봄 | first seen |  |  | 값을 처음 본 일시(first_seen_at) |
 | 처치 | kill |  |  | 전투 수치의 처치 수(kills) |
 | 체력 | health |  | hp | 브롤러가 버티는 피해량 |
@@ -326,6 +340,7 @@
 | 특수 공격 | super |  | ulti | 브롤러의 특수 공격. 초(super)와 표기가 같지만 다른 뜻이다 |
 | 틀 | template |  |  | 빈칸을 그대로 둔 영어 원문 문장 |
 | 티어 | tier |  | grade | 통계 등급(S~D)·통계 필터의 구간(tierRange, StatsTierRange)·명성 등급(fame_tier_name). 산정 점수는 tierScore. 경쟁전 등급은 랭크 |
+| 틱 | tick |  |  | 스케줄이 한 번 도는 단위(ticks, skippedTicks, shortageTicks) |
 | 팀 | team |  |  | 같은 편 플레이어 묶음 |
 | 파워 | power |  |  | 브롤러 파워 레벨 |
 | 패배 | defeat |  | loss | 승/패/무의 패 |
@@ -333,11 +348,13 @@
 | 페이지 | page |  |  | 웹 페이지 하나, 목록의 쪽(LIST_PAGE_COUNT) |
 | 펼침 | expand |  |  | 플레이어 한 명의 브롤러 여러 개를 같은 태그의 여러 슬롯으로 늘어놓음(듀얼). expanded 는 활용형 |
 | 평균 | average |  | avg | 평균값 |
+| 평활 | smoothing |  |  | 새 관측을 조금씩 섞어 추정을 고르게 함(지수 평활) |
 | 포인트 | point |  |  | 경험치 포인트. 복수형 points |
 | 포화 | saturation |  |  | 커질수록 상한에 붙어 더 늘지 않음 |
 | 폴더 | folder |  |  | Git 저장소의 디렉터리. 게임 데이터 공개 리포의 최상위 게임 버전 폴더(70.648). 결과물 폴더와 저장 경로의 폴더(`gadget/buffy`)도 이 말이다 |
 | 표 | table |  |  | 게임 데이터의 CSV 파일 하나를 읽은 것. DB 테이블과 같은 영문 |
 | 표본 | sample |  |  | 판정에 쓴 전투 수 |
+| 표시하다 | mark |  |  | 줄에 표시를 켬(markStatsTarget, 로그 키 marked). 행을 남기는 상태 전이 markDeleted 도 같은 낱말 |
 | 풀기 | evaluate |  |  | 식을 낱말 규칙대로 따라가 값을 냄 |
 | 프레스티지 | prestige |  |  | 브롤러 트로피 누적 단계 |
 | 프레임 | frame |  |  | 게임 파일 무비클립의 한 장면. 테두리(border)와 구분한다 |
@@ -349,6 +366,7 @@
 | 필요 | required |  |  | 필요 조건(클럽 가입 필요 트로피) |
 | 필요 없음 | redundant |  |  | 규칙이 같은 값을 내어 없어도 되는 수동 값 |
 | 핀 | pin |  |  | 브롤러 얼굴 그림(게임의 이모트). 기본 핀은 스킨·감정 없는 것이다 |
+| 필요한 수 | needed count |  |  | 채워야 하는 개수(neededCount). 필요 조건(required)과 다르다 |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
 | 합성 | compose |  |  | 테두리와 가운데 그림을 게임이 놓는 자리 그대로 겹쳐 한 장으로 그림 |

@@ -48,6 +48,7 @@ app:
       player-count: 5
       # 동시에 보내는 battlelog 요청 수 — 5명을 3개씩 나눠 보내도 응답 약 0.2초면 한 틱(600ms) 안에 끝난다
       concurrency: 3
+      summary-interval: 5m
     player-refresh:
       enabled: true
       interval: 60s
@@ -56,6 +57,12 @@ app:
       enabled: true
       # 관리자가 바꾼 통계 수집 모드가 반영되기까지의 최대 지연. core-api 로컬 캐시 만료(5분)와 같다
       interval: 5m
+    collection-full-battle:
+      enabled: false
+      # 파드당 12초에 한 명. 파드 둘에 하루 14,400 호출 = 통계 수집(하루 144만)의 1%
+      interval: 12s
+      player-count: 1
+      summary-interval: 5m
 
 ---
 spring:
@@ -92,8 +99,9 @@ spring:
       on-profile: prod
 
 # brawlstars-client.yml 의 prod 값(초당 10회, core-batch 와 공용)을 worker 만 덮는다. 제한기는 파드마다 따로 걸리므로
-# 파드 수 × 이 값이 키 수 × 60(client README 의 키당 한도)을 넘지 않게 둔다. 통계 축적(초당 약 8.3회)과 스냅샷 순회
-# (초당 2.5회, 아래 collection-player-snapshot-refresh)를 뺀 나머지(초당 약 19회)가 갱신 몫이다
+# 파드 수 × 이 값이 키 수 × 60(client README 의 키당 한도)을 넘지 않게 둔다. 통계 축적(초당 약 8.3회), 스냅샷 순회
+# (초당 2.5회, 아래 collection-player-snapshot-refresh), 전체 수집(켰을 때 파드당 초당 약 0.08회, collection-full-battle)을
+# 뺀 나머지(초당 약 19회)가 갱신 몫이다
 resilience4j.ratelimiter:
   instances:
     brawlstars:
@@ -105,6 +113,6 @@ app:
       enabled: true
       interval: 2s
       player-count: 5            # 파드당 초당 2.5회. 파드 수(2)와 곱한 값으로 한 바퀴의 길이를 먼저 낸다
-      candidate-multiplier: 10   # 후보는 받을 수의 10배. 올리면 풀이 더 빨리 찬다
+      candidate-multiplier: 10   # 후보 목표는 받을 수 × 10 × 0.87, 고르는 ID 는 표시 비율로 나눠 늘고 상한은 그 10배. 올리면 풀이 더 빨리 찬다
       concurrency: 2             # DB 연결(파드당 5)을 갱신 · 전투 수집과 나눠 쓴다
       summary-interval: 5m

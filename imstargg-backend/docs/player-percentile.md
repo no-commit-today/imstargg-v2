@@ -6,6 +6,8 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 
 설정은 `app.statistics.player-percentile.*` 이고 기본값이 설계가 고정한 값이다(`core/core-batch/src/main/resources/application.yml`). 창의 길이(`trophy-window-days`, `ranked-window-divisor`, `ranked-window-cap-hours`)는 바꾸면 다음 실행에 반영되고 다시 모을 것이 없다. 남기는 세대는 `keep-generations`(48)개다.
 
+**분모는 표시된 풀이다.** 스냅샷 수집은 수집 대상 플레이어 풀(`stats_player`)에서 통계 대상으로 표시된 줄(`statistics_target`)만 받는다. 그래서 백분위의 모집단은 "표시된 플레이어 가운데 창 안에 받은 계정"이다. 상태(전투 기록을 볼 수 없음)는 가리지 않는다. 표시는 켜지기만 하고 끄는 규칙이 없다. 전체 수집을 켜기 전에는 풀의 모든 줄이 표시돼 있어 풀 전체와 같다. 표시의 뜻은 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
+
 ## 1. 요약 로그
 
 세대를 낸 실행마다 갈래 하나에 info 한 줄씩 남긴다. 모두 `[playerPercentileJob] <갈래> key=value …` 이고 키는 한 칸씩 띄운다.

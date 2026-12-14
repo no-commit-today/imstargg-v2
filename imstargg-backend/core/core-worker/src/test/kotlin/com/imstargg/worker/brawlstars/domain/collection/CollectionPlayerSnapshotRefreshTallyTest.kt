@@ -80,17 +80,31 @@ class CollectionPlayerSnapshotRefreshTallyTest {
     }
 
     @Test
-    fun `후보와 아직 받지 않은 후보를 센다`() {
+    fun `고른 ID 와 후보와 아직 받지 않은 후보를 센다`() {
         // given
-        sut.recordCandidates(candidateCount = 50, unfetchedCount = 21)
-        sut.recordCandidates(candidateCount = 48, unfetchedCount = 20)
+        sut.recordCandidates(idCount = 51, candidateCount = 44, unfetchedCount = 21)
+        sut.recordCandidates(idCount = 52, candidateCount = 43, unfetchedCount = 20)
 
         // when
         val snapshot = sut.drain()
 
         // then
-        assertThat(snapshot.candidates).isEqualTo(98)
+        assertThat(snapshot.candidateIds).isEqualTo(103)
+        assertThat(snapshot.candidates).isEqualTo(87)
         assertThat(snapshot.unfetchedCandidates).isEqualTo(41)
+    }
+
+    @Test
+    fun `후보 없이 고른 ID 만 있어도 비지 않았다`() {
+        // given
+        sut.recordCandidates(idCount = 51, candidateCount = 0, unfetchedCount = 0)
+
+        // when
+        val snapshot = sut.drain()
+
+        // then
+        assertThat(snapshot.isEmpty).isFalse()
+        assertThat(snapshot.candidateIds).isEqualTo(51)
     }
 
     @Test
@@ -101,7 +115,7 @@ class CollectionPlayerSnapshotRefreshTallyTest {
         sut.record(CollectionPlayerSnapshotRefreshResult.UnderMaintenance, now)
         sut.record(CollectionPlayerSnapshotRefreshResult.Failed(writeFailed = true), now)
         sut.record(CollectionPlayerSnapshotRefreshResult.Failed(writeFailed = false), now)
-        sut.recordCandidates(candidateCount = 50, unfetchedCount = 10)
+        sut.recordCandidates(idCount = 51, candidateCount = 44, unfetchedCount = 10)
         sut.recordSkippedTick()
         sut.recordMaintenanceTick()
         val first = sut.drain()
@@ -122,6 +136,7 @@ class CollectionPlayerSnapshotRefreshTallyTest {
                 inserted = 0,
                 updated = 0,
                 rewrittenWithin7Days = 0,
+                candidateIds = 0,
                 candidates = 0,
                 unfetchedCandidates = 0,
                 skippedTicks = 0,

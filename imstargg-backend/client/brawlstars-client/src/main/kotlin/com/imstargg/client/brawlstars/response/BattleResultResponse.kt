@@ -10,4 +10,5 @@ data class BattleResultResponse(
     val starPlayer: BattleResultPlayerResponse?,
     val teams: List<List<BattleResultPlayerResponse>>?,
     val players: List<BattleResultPlayerResponse>?,
+    val level: BattleResultLevelResponse? = null,
 )

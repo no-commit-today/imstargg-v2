@@ -22,6 +22,7 @@ class CollectionPlayerSnapshotRefreshTally {
     private var inserted = 0L
     private var updated = 0L
     private var rewrittenWithin7Days = 0L
+    private var candidateIds = 0L
     private var candidates = 0L
     private var unfetchedCandidates = 0L
     private var skippedTicks = 0L
@@ -48,11 +49,14 @@ class CollectionPlayerSnapshotRefreshTally {
         }
     }
 
+    /** 고른 ID [idCount] 개 가운데 표시된 줄 [candidateCount] 개가 후보였고, 그 가운데 [unfetchedCount] 개는 아직 받지 않았다. */
     fun recordCandidates(
+        idCount: Int,
         candidateCount: Int,
         unfetchedCount: Int,
     ) {
         lock.withLock {
+            candidateIds += idCount
             candidates += candidateCount
             unfetchedCandidates += unfetchedCount
         }
@@ -79,6 +83,7 @@ class CollectionPlayerSnapshotRefreshTally {
                     inserted = inserted,
                     updated = updated,
                     rewrittenWithin7Days = rewrittenWithin7Days,
+                    candidateIds = candidateIds,
                     candidates = candidates,
                     unfetchedCandidates = unfetchedCandidates,
                     skippedTicks = skippedTicks,
@@ -92,6 +97,7 @@ class CollectionPlayerSnapshotRefreshTally {
             inserted = 0
             updated = 0
             rewrittenWithin7Days = 0
+            candidateIds = 0
             candidates = 0
             unfetchedCandidates = 0
             skippedTicks = 0

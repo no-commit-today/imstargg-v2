@@ -645,6 +645,26 @@ class CollectionBattleAggregateApplierTest(
         }
 
         @Test
+        fun `새로 넣은 헤더 수를 결과형과 순위형을 합쳐 돌려준다`() {
+            val battleAt = recentBattleAt()
+            val savedBattle = createResultBattle("saved-battle-key", battleAt, "#A1")
+            sut.apply(listOf(savedBattle))
+
+            val actual =
+                sut.apply(
+                    listOf(
+                        savedBattle,
+                        createResultBattle("new-result-battle-key", battleAt, "#A1"),
+                        createResultBattle("new-result-battle-key", battleAt, "#B4"),
+                        createRankBattle("new-rank-battle-key", battleAt, "#SOLO1"),
+                        createResultBattle("expanded-battle-key", battleAt, "#A1", brawlersExpanded = true),
+                    ),
+                )
+
+            assertThat(actual).isEqualTo(2)
+        }
+
+        @Test
         fun `한 묶음에 같은 전투 키가 둘이면 헤더 하나와 팀원 행 한 벌만 넣는다`() {
             val battleAt = recentBattleAt()
             val battles =

@@ -65,11 +65,14 @@ class CollectionBattleAccumulationServiceTest(
     // 서비스 로거는 테스트 JVM 전체가 함께 쓰므로 테스트마다 붙이고 떼어 낸다
     private val serviceLogger = LoggerFactory.getLogger(CollectionBattleAccumulationService::class.java) as Logger
     private val logAppender = ListAppender<ILoggingEvent>()
+    private var previousLevel: Level? = null
 
     @BeforeEach
     fun setUp() {
+        previousLevel = serviceLogger.level
         logAppender.start()
         serviceLogger.addAppender(logAppender)
+        every { collectionBattleAggregator.aggregate(any()) } returns 0
         // 서비스는 ID 를 [1, 최대 ID] 에서 뽑으므로 운영처럼 1부터 채운다 — CleanUp 은 ID 를 되돌리지 않아 앞 테스트만큼 밀린다
         jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
         idByTag =
@@ -80,7 +83,10 @@ class CollectionBattleAccumulationServiceTest(
 
     @AfterEach
     fun tearDown() {
+        // 서비스는 싱글턴이라 셈이 테스트를 넘어 남는다 — 비워 두어 앞 테스트의 수가 뒤 테스트의 요약에 섞이지 않게 한다
+        sut.logSummary()
         serviceLogger.detachAppender(logAppender)
+        serviceLogger.level = previousLevel
         cleanUp.all()
     }
 
@@ -231,7 +237,7 @@ class CollectionBattleAccumulationServiceTest(
     @Test
     fun `ACTIVE 인 stats_player 만 뽑는다`() {
         // given
-        // 10의 배수 태그만 ACTIVE 로 남긴다 — 최대 ID 행(#P200)이 ACTIVE 라 어떤 무작위 ID 로도 ACTIVE 행이 잡힌다
+        // 10의 배수 태그만 ACTIVE 로 남긴다 — 첫 읽기에서 못 찾아도 다시 읽기가 이 틱에서 본 비율로 더 많이 고른다
         val activeTags = (10..200 step 10).map { "#P$it" }.toSet()
         collectionPlayerRepository.saveAll(
             collectionPlayerRepository
@@ -248,6 +254,45 @@ class CollectionBattleAccumulationServiceTest(
         assertThat(requestedTags())
             .isNotEmpty()
             .allMatch { it in activeTags }
+    }
+
+    @Test
+    fun `표시 없는 줄은 뽑지 않는다`() {
+        // given - 풀의 절반(홀수 태그)을 표시 없이 다시 넣는다
+        jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
+        idByTag =
+            collectionPlayerRepository
+                .saveAll((1..200).map { aCollectionPlayerEntity().withBrawlStarsTag("#P$it").withStatsTarget(it % 2 == 0).build() })
+                .associate { it.brawlStarsTag to it.id!! }
+        val targetTags = (2..200 step 2).map { "#P$it" }.toSet()
+        every { brawlStarsClient.getPlayerRecentBattles(any()) } returns emptyBattles()
+
+        // when
+        sut.accumulate()
+
+        // then
+        assertThat(requestedTags())
+            .isNotEmpty()
+            .allMatch { it in targetTags }
+    }
+
+    @Test
+    fun `accumulate 뒤 logSummary 가 요약 한 줄을 남긴다`() {
+        // given
+        serviceLogger.level = Level.INFO
+        every { brawlStarsClient.getPlayerRecentBattles(any()) } returns emptyBattles()
+        sut.accumulate()
+
+        // when
+        sut.logSummary()
+
+        // then
+        val summary =
+            logAppender.list
+                .map { it.formattedMessage }
+                .single { it.startsWith("[배틀 통계 축적] 요약") }
+        assertThat(summary).startsWith("[배틀 통계 축적] 요약 ticks=1 ")
+        assertThat(summary).contains(" requests=${requestedTags().size} ", " failed=0 ", " insertedBattles=0 ")
     }
 
     @Test

@@ -34,8 +34,9 @@ class CollectionBattleAggregateApplier(
     private val collectionBattleTeamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
     private val collectionEventModeSnapshot: CollectionEventModeSnapshot,
 ) {
+    /** 새로 넣은 헤더 수(순위형 + 결과형)를 돌려준다. 걸러진 것과 이미 있던 것은 세지 않는다. */
     @Transactional
-    fun apply(battles: List<Battle>) {
+    fun apply(battles: List<Battle>): Int {
         val now = clock.instant()
         val targetBattles = battles.mapNotNull { toCollectionTargetBattle(it, now) }
 
@@ -66,6 +67,7 @@ class CollectionBattleAggregateApplier(
             CollectionBattleTeamPlayerTable.RESULT,
             newResultBattles.flatMap { (target, entity) -> toTeamPlayerRows(target.battle, entity.battleDate, checkNotNull(entity.id)) },
         )
+        return newRankBattles.size + newResultBattles.size
     }
 
     /**

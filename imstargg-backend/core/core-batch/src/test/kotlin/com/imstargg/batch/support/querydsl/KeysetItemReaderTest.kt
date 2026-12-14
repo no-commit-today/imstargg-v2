@@ -24,7 +24,7 @@ class KeysetItemReaderTest(
     @Test
     fun `키셋으로 전체 행을 id 오름차순으로 읽는다`() {
         // given - 페이지 크기(7)로 나누어떨어지지 않는 25건
-        collectionPlayerJpaRepository.saveAll((1..25).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it") })
+        collectionPlayerJpaRepository.saveAll((1..25).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it", statsTarget = true) })
         val sut = keysetItemReader()
 
         // when
@@ -41,7 +41,7 @@ class KeysetItemReaderTest(
     @Test
     fun `ExecutionContext 로 재시작하면 마지막으로 읽은 항목 다음부터 읽는다`() {
         // given - 20건 저장 후 5건만 읽고 상태 저장
-        collectionPlayerJpaRepository.saveAll((1..20).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it") })
+        collectionPlayerJpaRepository.saveAll((1..20).map { CollectionPlayerEntity(brawlStarsTag = "#TAG$it", statsTarget = true) })
         val executionContext = ExecutionContext()
         val first = keysetItemReader()
         first.open(executionContext)

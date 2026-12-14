@@ -6,7 +6,9 @@ import java.time.Duration
 /**
  * @property interval 틱 주기(fixed-rate). 앞 틱의 일이 아직 돌고 있으면 그 틱은 새로 고르지 않고 넘긴다.
  * @property playerCount 한 틱에 새로 받는 계정 수. 파드당 초당 호출 수는 playerCount / interval 이다.
- * @property candidateMultiplier 한 틱에 뽑는 후보는 playerCount 의 이 배수다. 후보 가운데 스냅샷이 없거나 오래된 것부터 받는다.
+ * @property candidateMultiplier 한 틱에 쓸 수 있는 후보의 목표를 정한다: `ceil(playerCount × 이 배수 × 0.87)`(표시 전과 같은 평균 수).
+ *   고르는 ID 의 수는 이 목표를 표시된 줄의 비율로 나눠 늘고, 상한은 `playerCount × 이 배수 × 10` 이다.
+ *   후보 가운데 스냅샷이 없거나 오래된 것부터 받는다.
  * @property concurrency 함께 도는 새로 받기의 상한. 워커의 DB 연결(파드당 5)을 갱신 · 전투 수집과 나눠 쓴다.
  * @property summaryInterval 요약 로그를 남기는 주기.
  */

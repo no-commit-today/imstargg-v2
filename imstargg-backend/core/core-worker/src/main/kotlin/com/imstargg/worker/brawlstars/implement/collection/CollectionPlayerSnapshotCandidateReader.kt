@@ -1,41 +1,36 @@
 package com.imstargg.worker.brawlstars.implement.collection
 
-import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerSnapshotJpaRepository
 import com.imstargg.worker.brawlstars.domain.collection.CollectionPlayerSnapshotCandidate
 import org.springframework.stereotype.Component
-import kotlin.random.Random
 
 @Component
 class CollectionPlayerSnapshotCandidateReader(
-    private val collectionPlayerRepository: CollectionPlayerJpaRepository,
+    private val candidateReader: CollectionPlayerCandidateReader,
     private val collectionPlayerSnapshotRepository: CollectionPlayerSnapshotJpaRepository,
-    private val random: Random,
 ) {
     /**
-     * 풀에서 ID 를 무작위로 [count] 번 뽑아 후보를 만든다. 풀에 없는 ID 는 빠져 [count] 보다 적을 수 있다.
+     * 풀에서 ID 를 무작위로 [idCount] 번 골라 표시된 줄만 후보로 준다. 상태는 가리지 않는다.
+     * 표시 없는 줄이 스냅샷에 들어가면 백분위의 모집단이 바뀌므로, 받은 시각도 표시된 줄의 ID 로만 읽는다.
      *
-     * 후보는 [random] 으로 섞은 차례로 준다 — 고를 때 동률은 이 차례를 따르므로 ID 차례로 풀리지 않는다.
+     * 후보의 차례는 [CollectionPlayerCandidateReader] 가 섞은 차례 그대로다 — 고를 때 동률은 이 차례를 따른다.
      */
-    fun read(count: Int): List<CollectionPlayerSnapshotCandidate> {
-        val maxId = collectionPlayerRepository.findTopByOrderByIdDesc()?.id ?: return emptyList()
-        val ids = (1..count).map { random.nextLong(1, maxId + 1) }.toSet()
-        val players = collectionPlayerRepository.findAllById(ids)
-        if (players.isEmpty()) return emptyList()
+    fun read(idCount: Int): CollectionPlayerSnapshotCandidateRead {
+        val read = candidateReader.read(idCount)
+        val players = read.players.filter { it.statsTarget }
+        if (players.isEmpty()) return CollectionPlayerSnapshotCandidateRead(idCount = read.idCount, candidates = emptyList())
         val receivedAtById =
             collectionPlayerSnapshotRepository
                 .findAllByCollectionPlayerIdIn(players.map { it.id!! })
                 .associate { it.collectionPlayerId to it.receivedAt }
-        return players
-            .map {
+        val candidates =
+            players.map {
                 CollectionPlayerSnapshotCandidate(
                     collectionPlayerId = it.id!!,
                     brawlStarsTag = it.brawlStarsTag,
                     receivedAt = receivedAtById[it.id],
                 )
             }
-            // DB 가 주는 차례는 정해져 있지 않으므로 ID 로 놓은 뒤 섞는다 — 차례가 random 으로만 정해진다
-            .sortedBy { it.collectionPlayerId }
-            .shuffled(random)
+        return CollectionPlayerSnapshotCandidateRead(idCount = read.idCount, candidates = candidates)
     }
 }
