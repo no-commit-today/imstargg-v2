@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button, Filters, SearchField, Select, Skeleton, StateView, type TableSort } from "@/ds/components";
+import { hasBanRate } from "@/domains/statistics/banRate";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
@@ -18,6 +19,7 @@ import {
   parseRole,
   ROLE_OPTIONS,
   sortBrawlerRows,
+  visibleBrawlerSort,
   type BrawlerSortKey,
 } from "../_lib/brawlerRows";
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
@@ -81,9 +83,12 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   }
 
   const allRows = useMemo(() => (data ? joinBrawlerRows(brawlers, data.items) : []), [brawlers, data]);
+  // 밴률 자리는 거르기 전 모든 행으로 정한다(역할 · 이름으로 걸러도 열이 생기거나 사라지지 않는다).
+  const showBan = useMemo(() => hasBanRate(allRows), [allRows]);
+  const shownSort = visibleBrawlerSort(sort, showBan);
   const rows = useMemo(
-    () => sortBrawlerRows(filterBrawlerRows(allRows, { role, query: list.q }), sort),
-    [allRows, role, list.q, sort],
+    () => sortBrawlerRows(filterBrawlerRows(allRows, { role, query: list.q }), shownSort),
+    [allRows, role, list.q, shownSort],
   );
 
   const name = list.q.trim();
@@ -160,7 +165,7 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
   } else {
     body = (
       <>
-        <BrawlersTable rows={rows} sort={sort} onSort={setSort} busy={busy} statsFilter={shownFilter} />
+        <BrawlersTable rows={rows} sort={shownSort} onSort={setSort} busy={busy} statsFilter={shownFilter} showBan={showBan} />
         <AdUnit slot={AD_SLOTS.brawlerMeta} />
       </>
     );
