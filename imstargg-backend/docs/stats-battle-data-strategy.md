@@ -544,7 +544,7 @@ select count(*) from (
 `app.schedule.collection-battle.summary-interval`(5m)마다 파드마다 한 줄을 남기고 센 값을 0 으로 되돌린다. 센 것이 없으면 남기지 않고 창도 되돌리지 않는다(그 구간은 다음 줄의 `elapsedMs` 에 든다). 요약도 같은 스케줄 스레드에서 돌아 한 줄의 창이 정확히 5분은 아니다. 창의 실제 길이는 `elapsedMs` 다. 여러 줄을 볼 때는 키마다 합해서 본다.
 
 ```
-[배틀 통계 축적] 요약 ticks=<n> firstReadShortageTicks=<n> shortageTicks=<n> maintenanceTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> insertedBattles=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|-> failedTicks=<n> elapsedMs=<n>
+[배틀 통계 축적] 요약 ticks=<n> firstReadShortageTicks=<n> shortageTicks=<n> maintenanceTicks=<n> requests=<n> notFound=<n> tooManyRequests=<n> underMaintenance=<n> failed=<n> insertedBattles=<n> candidateIds=<n> candidatePlayers=<n> targetPlayers=<n> targetRate=<0.00|-> failedTicks=<n> elapsedMs=<n> targetRankBattles=<n> targetResultBattles=<n> filteredRankAge=<n> … filteredUnknownMissingResult=<n>
 ```
 
 | 키 | 뜻 | 평소(파드 하나, 5분) |
@@ -565,6 +565,26 @@ select count(*) from (
 | `targetRate` | `targetPlayers ÷ candidateIds`, 소수 둘째 자리. `candidateIds` 가 0 이면 `-` | 0.85 안팎(2026-12-13 의 풀로 낸 계산값) |
 | `failedTicks` | 틱 전체가 던졌다(점검 확인이나 뽑기의 DB 오류). `[배틀 통계 축적] 틱 처리 실패`(error)와 함께 남는다 | 0 |
 | `elapsedMs` | 앞 요약을 남긴 때부터 이 요약까지의 실제 경과 시간(ms). 첫 줄은 워커가 셈을 시작한 때(뜬 때)부터다. 요약을 남기지 않은 구간도 다음 줄에 든다 | 300,000 안팎 |
+| `targetRankBattles` · `targetResultBattles` | 수집 필터를 통과한 전투(순위형 · 결과형). 이미 있거나 같은 키인 것을 빼기 전이라 `insertedBattles` 보다 크다 | |
+| `filtered<유형><이유>` | 수집 필터가 거른 전투. 유형 셋(`Rank` · `Result` · `Unknown`)과 아래 이유 아홉의 27개이고, 0 이어도 싣는다. `Unknown` 은 모드 ID 가 없거나 수집 모드 목록에 없는 전투다 | |
+
+거른 이유는 이 차례로 판정하고, 전투 하나는 처음 걸린 이유 하나로만 센다(core-worker 1.5.1 부터).
+
+| 이유 | 뜻 |
+|---|---|
+| `Age` | 7일보다 오래된 전투 |
+| `Expanded` | 한 명이 브롤러 여러 개를 낸 전투(듀얼) |
+| `MissingEvent` | 이벤트 · 모드 · 유형이 없거나, 모르는 유형이거나, 플레이어가 없다 |
+| `Friendly` | 친선전 |
+| `DuplicateBrawler` | 한 전투에 같은 브롤러가 둘 이상이다 |
+| `MinTrophy` | 로비에서 가장 낮은 값이 하한(트로피 1,000, 경쟁전은 최소 랭크)보다 낮다 |
+| `MissingMode` | 수집 모드 목록에 없는 모드 |
+| `TeamMismatch` | 팀 구성이 모드와 맞지 않는다 |
+| `MissingResult` | 순위나 결과가 없다 |
+
+- 단위는 로비가 아니라 battlelog 에서 받은 전투다. 같은 플레이어를 다시 읽거나 같은 로비를 여러 명이 넘기면 여러 번 센다. 절대값보다 유형 안의 몫으로 본다. 예: 쇼다운의 트로피 하한 몫 = `filteredRankMinTrophy ÷ (targetRankBattles + Σ filteredRank*)`.
+- `MinTrophy` 와 `TeamMismatch` 에 함께 걸린 전투는 `MinTrophy` 에만 든다.
+- 저장에 실패한 요청과 갱신 경로의 전투는 들지 않는다.
 
 키 이름과 차례는 바꾸지 않는다. 새 키는 끝에 더한다. 아래 관문이 이 키로 계산한다.
 
