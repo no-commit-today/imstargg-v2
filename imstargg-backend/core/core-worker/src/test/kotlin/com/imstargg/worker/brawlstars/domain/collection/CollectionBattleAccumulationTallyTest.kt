@@ -1,6 +1,8 @@
 package com.imstargg.worker.brawlstars.domain.collection
 
+import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTally.Outcome
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts.Filtered
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -72,12 +74,52 @@ class CollectionBattleAccumulationTallyTest {
     }
 
     @Test
+    fun `성공한 요청마다 수집 필터의 수를 더한다`() {
+        // given
+        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 1, filterCounts = filterCounts(targetRankBattles = 2, minTrophy = 3))
+        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 0, filterCounts = filterCounts(targetRankBattles = 1, minTrophy = 4))
+
+        // when
+        val snapshot = sut.drain()
+
+        // then
+        assertThat(snapshot.filterCounts).isEqualTo(filterCounts(targetRankBattles = 3, minTrophy = 7))
+    }
+
+    @Test
+    fun `수집 필터의 수만 있어도 비어 있지 않다`() {
+        // given - 요청 수를 세지 않는 경로는 없지만, 비었는지는 필터의 수로도 판정한다
+        val snapshot =
+            CollectionBattleAccumulationTallySnapshot(
+                ticks = 0,
+                firstReadShortageTicks = 0,
+                shortageTicks = 0,
+                maintenanceTicks = 0,
+                requests = 0,
+                notFound = 0,
+                tooManyRequests = 0,
+                underMaintenance = 0,
+                failed = 0,
+                insertedBattles = 0,
+                candidateIds = 0,
+                candidatePlayers = 0,
+                targetPlayers = 0,
+                failedTicks = 0,
+                elapsedMs = 0,
+                filterCounts = filterCounts(targetRankBattles = 0, minTrophy = 1),
+            )
+
+        // then
+        assertThat(snapshot.isEmpty).isFalse()
+    }
+
+    @Test
     fun `읽으면 0 으로 돌아간다`() {
         // given
         sut.recordTick(idCount = 12, candidateCount = 10, targetCount = 9, readCount = 2, shortage = true)
         sut.recordMaintenanceTick()
         sut.recordFailedTick()
-        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 3)
+        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 3, filterCounts = filterCounts(targetRankBattles = 1, minTrophy = 2))
         sut.recordRequest(Outcome.NOT_FOUND)
         sut.recordRequest(Outcome.TOO_MANY_REQUESTS)
         sut.recordRequest(Outcome.UNDER_MAINTENANCE)
@@ -180,6 +222,14 @@ class CollectionBattleAccumulationTallyTest {
         assertThat(empty.elapsedMs).isEqualTo(300_000)
         assertThat(snapshot.elapsedMs).isEqualTo(600_000)
     }
+
+    private fun filterCounts(
+        targetRankBattles: Long,
+        minTrophy: Long,
+    ) = CollectionBattleFilterCounts(
+        targetRankBattles = targetRankBattles,
+        filteredBattles = mapOf(Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MIN_TROPHY) to minTrophy),
+    )
 
     /** [now] 에 정해 둔 시각을 읽는다. 값을 바꿔 시간이 흐른 것을 흉내 낸다. */
     private fun clockReading(now: AtomicReference<Instant>): Clock =

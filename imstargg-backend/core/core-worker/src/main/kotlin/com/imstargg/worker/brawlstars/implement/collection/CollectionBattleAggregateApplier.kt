@@ -19,6 +19,8 @@ import com.imstargg.support.datetime.toKoreaLocalDate
 import com.imstargg.worker.brawlstars.domain.Battle
 import com.imstargg.worker.brawlstars.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.worker.brawlstars.domain.BattleTeamPlayerStats
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterReason
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -34,11 +36,15 @@ class CollectionBattleAggregateApplier(
     private val collectionBattleTeamPlayerRepository: CollectionBattleTeamPlayerJdbcRepository,
     private val collectionEventModeSnapshot: CollectionEventModeSnapshot,
 ) {
-    /** 새로 넣은 헤더 수(순위형 + 결과형)를 돌려준다. 걸러진 것과 이미 있던 것은 세지 않는다. */
+    /**
+     * 새로 넣은 헤더 수(순위형 + 결과형)와 수집 필터의 수를 돌려준다. 넣은 수에는 걸러진 것과 이미 있던 것을 세지 않는다.
+     * 수는 돌려주기만 하고 어디에도 쌓지 않는다 — 재시도가 이 메서드를 다시 불러도 마지막 시도의 수만 남는다.
+     */
     @Transactional
-    fun apply(battles: List<Battle>): Int {
+    fun apply(battles: List<Battle>): CollectionBattleAggregateResult {
         val now = clock.instant()
-        val targetBattles = battles.mapNotNull { toCollectionTargetBattle(it, now) }
+        val decisions = battles.map { filter(it, now) }
+        val targetBattles = decisions.filterIsInstance<FilterDecision.Target>().map { it.battle }
 
         val rankBattles =
             targetBattles
@@ -67,59 +73,78 @@ class CollectionBattleAggregateApplier(
             CollectionBattleTeamPlayerTable.RESULT,
             newResultBattles.flatMap { (target, entity) -> toTeamPlayerRows(target.battle, entity.battleDate, checkNotNull(entity.id)) },
         )
-        return newRankBattles.size + newResultBattles.size
+        return CollectionBattleAggregateResult(
+            insertedCount = newRankBattles.size + newResultBattles.size,
+            filterCounts =
+                CollectionBattleFilterCounts(
+                    targetRankBattles = targetBattles.count { it is CollectionTargetBattle.Rank }.toLong(),
+                    targetResultBattles = targetBattles.count { it is CollectionTargetBattle.Result }.toLong(),
+                    filteredBattles =
+                        decisions
+                            .filterIsInstance<FilterDecision.Filtered>()
+                            .groupingBy { it.filtered }
+                            .eachCount()
+                            .mapValues { (_, count) -> count.toLong() },
+                ),
+        )
     }
 
     /**
-     * 수집 필터. 통계로 수집할 전투면 수집에 쓰는 값을 non-null 로 담아 돌려주고, 아니면 null 을 돌려준다.
-     * 수집 조건은 모두 여기서만 판정한다.
+     * 수집 필터. 통계로 수집할 전투면 수집에 쓰는 값을 non-null 로 담은 대상을, 아니면 처음 걸린 이유와 결과 유형을 돌려준다.
+     * 수집 조건은 모두 여기서만 판정한다. 이유의 차례는 [CollectionBattleFilterReason] 과 같다.
      *
      * 모드는 `battle.mode` 문자열이 아니라 `modeBrawlStarsId` 로만 판정한다.
      * battlelog 는 하키(45)를 `brawlBall`, 아레나(48)를 `siege` 로 보내는 등 문자열을 믿을 수 없다.
      * 플레이어 한 명이 브롤러 여러 개를 낸 전투(듀얼 펼침)는 유형과 관계없이 거른다.
      * 펼침은 전적 표시용이고, 통계에서는 한 명의 브롤러들이 팀원으로 오해된다.
      * 친선전(FRIENDLY)은 통계 대상이 아니다.
+     *
+     * 거른 전투의 결과 유형은 판정 차례와 상관없이 모드 ID 로 수집 모드 목록에서 찾는다 — 모드보다 먼저 판정하는
+     * 이유(트로피 하한 등)로 거른 쇼다운도 순위형으로 센다. 모드 ID 가 없거나 목록에 없으면 모름(null)이다.
      */
-    private fun toCollectionTargetBattle(
+    private fun filter(
         battle: Battle,
         now: Instant,
-    ): CollectionTargetBattle? {
-        if (!battle.battleAt.isAfter(now.minus(Duration.ofDays(BATTLE_MAX_AGE_DAYS)))) return null
-        if (battle.brawlersExpanded) return null
-        val event = battle.event ?: return null
-        val eventBrawlStarsId = event.brawlStarsId ?: return null
-        val eventModeBrawlStarsId = event.modeBrawlStarsId ?: return null
-        val eventMap = event.map ?: return null
-        val mode = battle.mode ?: return null
-        val type = battle.type ?: return null
+    ): FilterDecision {
+        val eventModeType = battle.event?.modeBrawlStarsId?.let { collectionEventModeSnapshot.find(it) }
+        val filtered = { reason: CollectionBattleFilterReason -> FilterDecision.Filtered(eventModeType?.resultType, reason) }
 
-        val battleType = EnumCodeType.findByCode<BattleType>(type) ?: return null
-        if (battleType == BattleType.FRIENDLY) return null
+        if (!battle.battleAt.isAfter(now.minus(Duration.ofDays(BATTLE_MAX_AGE_DAYS)))) return filtered(CollectionBattleFilterReason.AGE)
+        if (battle.brawlersExpanded) return filtered(CollectionBattleFilterReason.EXPANDED)
+        val event = battle.event ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        val eventBrawlStarsId = event.brawlStarsId ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        val eventModeBrawlStarsId = event.modeBrawlStarsId ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        val eventMap = event.map ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        val mode = battle.mode ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        val type = battle.type ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+
+        val battleType = EnumCodeType.findByCode<BattleType>(type) ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        if (battleType == BattleType.FRIENDLY) return filtered(CollectionBattleFilterReason.FRIENDLY)
 
         val allPlayers = battle.teams.flatten()
         val brawlerIds = allPlayers.map { it.brawler.brawlStarsId }
-        if (brawlerIds.size != brawlerIds.distinct().size) return null
+        if (brawlerIds.size != brawlerIds.distinct().size) return filtered(CollectionBattleFilterReason.DUPLICATE_BRAWLER)
 
-        val minTrophies = allPlayers.minOfOrNull { it.brawler.trophies } ?: return null
-        if (battleType == BattleType.SOLO_RANKED) {
-            if (minTrophies < CollectionEventModeType.MIN_RANKED_RANK.value) return null
-        } else {
-            if (minTrophies < CollectionEventModeType.MIN_TROPHY) return null
-        }
+        val minTrophies = allPlayers.minOfOrNull { it.brawler.trophies } ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
+        val minAllowedTrophies =
+            if (battleType == BattleType.SOLO_RANKED) CollectionEventModeType.MIN_RANKED_RANK.value else CollectionEventModeType.MIN_TROPHY
+        if (minTrophies < minAllowedTrophies) return filtered(CollectionBattleFilterReason.MIN_TROPHY)
 
-        val eventModeType = collectionEventModeSnapshot.find(eventModeBrawlStarsId) ?: return null
-        if (!eventModeType.matches(battle.teams.map { it.size })) return null
+        if (eventModeType == null) return filtered(CollectionBattleFilterReason.MISSING_MODE)
+        if (!eventModeType.matches(battle.teams.map { it.size })) return filtered(CollectionBattleFilterReason.TEAM_MISMATCH)
 
-        return when (eventModeType.resultType) {
-            BattleEventModeResultType.RANK ->
-                battle.battleRank?.let { battleRank ->
-                    CollectionTargetBattle.Rank(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, battleRank)
-                }
-            BattleEventModeResultType.RESULT ->
-                battle.result?.let { result ->
-                    CollectionTargetBattle.Result(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, result)
-                }
-        }
+        val target =
+            when (eventModeType.resultType) {
+                BattleEventModeResultType.RANK ->
+                    battle.battleRank?.let { battleRank ->
+                        CollectionTargetBattle.Rank(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, battleRank)
+                    }
+                BattleEventModeResultType.RESULT ->
+                    battle.result?.let { result ->
+                        CollectionTargetBattle.Result(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, result)
+                    }
+            }
+        return target?.let { FilterDecision.Target(it) } ?: filtered(CollectionBattleFilterReason.MISSING_RESULT)
     }
 
     /**
@@ -210,6 +235,22 @@ class CollectionBattleAggregateApplier(
             brawlStarsId = brawlStarsId,
             name = name,
         )
+
+    /** 수집 필터 한 번의 판정: 대상이거나, 거른 칸이다. */
+    private sealed interface FilterDecision {
+        class Target(
+            val battle: CollectionTargetBattle,
+        ) : FilterDecision
+
+        class Filtered(
+            val filtered: CollectionBattleFilterCounts.Filtered,
+        ) : FilterDecision {
+            constructor(
+                resultType: BattleEventModeResultType?,
+                reason: CollectionBattleFilterReason,
+            ) : this(CollectionBattleFilterCounts.Filtered(resultType, reason))
+        }
+    }
 
     companion object {
         private const val BATTLE_MAX_AGE_DAYS = 7L
