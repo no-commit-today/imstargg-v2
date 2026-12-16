@@ -285,6 +285,7 @@
 | 주 | week |  |  | 주 단위(월 경계에서 잘리는 주 버킷) |
 | 준비 | prepare |  |  | 통계를 아직 보일 수 없을 때의 안내 |
 | 줄 | line |  |  | 본문의 한 줄(addedLineCount) |
+| 중복 | duplicate |  |  | 한 전투에 같은 것이 둘 이상 있음(같은 브롤러가 둘 이상인 전투, duplicateBrawler) |
 | 중앙값 | median |  |  | 크기순으로 가운데 값 |
 | 즐겨찾기 | favorite |  |  | 저장한 검색 대상 |
 | 지문 | fingerprint |  |  | 게임 데이터 저장소가 버전마다 두는 파일별 해시 목록(fingerprint.json). 받은 파일을 이것과 맞춰 본다 |
@@ -367,6 +368,7 @@
 | 필요 없음 | redundant |  |  | 규칙이 같은 값을 내어 없어도 되는 수동 값 |
 | 핀 | pin |  |  | 브롤러 얼굴 그림(게임의 이모트). 기본 핀은 스킨·감정 없는 것이다 |
 | 필요한 수 | needed count |  |  | 채워야 하는 개수(neededCount). 필요 조건(required)과 다르다 |
+| 필터 | filter |  |  | 수집 필터. 통계로 수집할 전투만 남기고 나머지를 거름(filtered 는 거른 것). 화면·API 의 통계 필터 범위는 구간(range)이다 |
 | 하이퍼차지 | hyper charge |  | hypercharge | 브롤러 아이템 |
 | 한국어 | korean | ko |  | 언어 값 KOREAN |
 | 합성 | compose |  |  | 테두리와 가운데 그림을 게임이 놓는 자리 그대로 겹쳐 한 장으로 그림 |

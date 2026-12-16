@@ -4,12 +4,17 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTallySnapshot
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts.Filtered
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterReason
 import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
+import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregateResult
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
@@ -79,7 +84,7 @@ class CollectionBattleAccumulationServiceTallyTest {
         serviceLogger.addAppender(logAppender)
         every { maintenanceChecker.isUnderMaintenance() } returns false
         every { battleLogReader.read(any(), any()) } returns emptyList()
-        every { aggregator.aggregate(any()) } returns 0
+        every { aggregator.aggregate(any()) } returns inserted(0)
     }
 
     @AfterEach
@@ -160,7 +165,7 @@ class CollectionBattleAccumulationServiceTallyTest {
         every { targetReader.read(any(), any(), any()) } returns targets(players(1L..5L), readCount = 1)
         every { battleLogReader.read("#P4", any()) } throws clientError(HttpStatus.NOT_FOUND)
         every { battleLogReader.read("#P5", any()) } throws clientError(HttpStatus.TOO_MANY_REQUESTS)
-        every { aggregator.aggregate(any()) } returnsMany listOf(2, 2, 3)
+        every { aggregator.aggregate(any()) } returnsMany listOf(inserted(2), inserted(2), inserted(3))
 
         // when
         sut.accumulate()
@@ -175,6 +180,56 @@ class CollectionBattleAccumulationServiceTallyTest {
             " underMaintenance=0 ",
             " failed=0 ",
             " insertedBattles=7 ",
+        )
+    }
+
+    @Test
+    fun `요약에 성공한 요청들의 대상 수와 이유 · 결과 유형별 거른 수가 실린다`() {
+        // given - 성공 둘. 쇼다운에서 트로피 하한과 팀 구성 불일치를 따로 센다
+        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L), readCount = 1)
+        every { aggregator.aggregate(any()) } returnsMany
+            listOf(
+                CollectionBattleAggregateResult(
+                    insertedCount = 1,
+                    filterCounts =
+                        CollectionBattleFilterCounts(
+                            targetRankBattles = 1,
+                            filteredBattles =
+                                mapOf(
+                                    Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MIN_TROPHY) to 3L,
+                                    Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.TEAM_MISMATCH) to 1L,
+                                ),
+                        ),
+                ),
+                CollectionBattleAggregateResult(
+                    insertedCount = 2,
+                    filterCounts =
+                        CollectionBattleFilterCounts(
+                            targetRankBattles = 2,
+                            targetResultBattles = 5,
+                            filteredBattles =
+                                mapOf(
+                                    Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MIN_TROPHY) to 1L,
+                                    Filtered(BattleEventModeResultType.RESULT, CollectionBattleFilterReason.AGE) to 6L,
+                                    Filtered(null, CollectionBattleFilterReason.MISSING_EVENT) to 2L,
+                                ),
+                        ),
+                ),
+            )
+
+        // when
+        sut.accumulate()
+
+        // then
+        sut.logSummary()
+        assertThat(summaryLine()).contains(
+            " insertedBattles=3 ",
+            " targetRankBattles=3 targetResultBattles=5 ",
+            " filteredRankMinTrophy=4 ",
+            " filteredRankTeamMismatch=1 ",
+            " filteredResultAge=6 ",
+            " filteredResultMinTrophy=0 ",
+            " filteredUnknownMissingEvent=2 ",
         )
     }
 
@@ -222,11 +277,11 @@ class CollectionBattleAccumulationServiceTallyTest {
         sut.logSummary()
 
         // then - 17 / 36 = 0.472…
-        assertThat(summaryLine()).isEqualTo(
+        assertThat(summaryLine()).startsWith(
             "[배틀 통계 축적] 요약" +
                 " ticks=2 firstReadShortageTicks=1 shortageTicks=0 maintenanceTicks=0" +
                 " requests=10 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 insertedBattles=0" +
-                " candidateIds=36 candidatePlayers=30 targetPlayers=17 targetRate=0.47 failedTicks=0 elapsedMs=300250",
+                " candidateIds=36 candidatePlayers=30 targetPlayers=17 targetRate=0.47 failedTicks=0 elapsedMs=300250 ",
         )
     }
 
@@ -250,17 +305,39 @@ class CollectionBattleAccumulationServiceTallyTest {
                 targetPlayers = 0,
                 failedTicks = 2,
                 elapsedMs = 300_000,
+                filterCounts =
+                    CollectionBattleFilterCounts(
+                        targetRankBattles = 5,
+                        targetResultBattles = 7,
+                        filteredBattles =
+                            mapOf(
+                                Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MIN_TROPHY) to 4L,
+                                Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.TEAM_MISMATCH) to 2L,
+                                Filtered(BattleEventModeResultType.RESULT, CollectionBattleFilterReason.FRIENDLY) to 3L,
+                                Filtered(null, CollectionBattleFilterReason.MISSING_MODE) to 1L,
+                            ),
+                    ),
             )
 
         // when
         val actual = sut.summaryMessage(snapshot)
 
-        // then
+        // then - 대상 수, 거른 수는 순위형 → 결과형 → 모름 차례로 이유마다 0 이어도 싣는다
         assertThat(actual).isEqualTo(
             "[배틀 통계 축적] 요약" +
                 " ticks=0 firstReadShortageTicks=0 shortageTicks=0 maintenanceTicks=3" +
                 " requests=0 notFound=0 tooManyRequests=0 underMaintenance=0 failed=0 insertedBattles=0" +
-                " candidateIds=0 candidatePlayers=0 targetPlayers=0 targetRate=- failedTicks=2 elapsedMs=300000",
+                " candidateIds=0 candidatePlayers=0 targetPlayers=0 targetRate=- failedTicks=2 elapsedMs=300000" +
+                " targetRankBattles=5 targetResultBattles=7" +
+                " filteredRankAge=0 filteredRankExpanded=0 filteredRankMissingEvent=0" +
+                " filteredRankFriendly=0 filteredRankDuplicateBrawler=0" +
+                " filteredRankMinTrophy=4 filteredRankMissingMode=0 filteredRankTeamMismatch=2 filteredRankMissingResult=0" +
+                " filteredResultAge=0 filteredResultExpanded=0 filteredResultMissingEvent=0" +
+                " filteredResultFriendly=3 filteredResultDuplicateBrawler=0" +
+                " filteredResultMinTrophy=0 filteredResultMissingMode=0 filteredResultTeamMismatch=0 filteredResultMissingResult=0" +
+                " filteredUnknownAge=0 filteredUnknownExpanded=0 filteredUnknownMissingEvent=0" +
+                " filteredUnknownFriendly=0 filteredUnknownDuplicateBrawler=0" +
+                " filteredUnknownMinTrophy=0 filteredUnknownMissingMode=1 filteredUnknownTeamMismatch=0 filteredUnknownMissingResult=0",
         )
     }
 
@@ -393,8 +470,11 @@ class CollectionBattleAccumulationServiceTallyTest {
         sut.logSummary()
 
         // then
-        assertThat(summaryLine()).endsWith(" failedTicks=0 elapsedMs=600000")
+        assertThat(summaryLine()).contains(" failedTicks=0 elapsedMs=600000 ")
     }
+
+    private fun inserted(count: Int) =
+        CollectionBattleAggregateResult(insertedCount = count, filterCounts = CollectionBattleFilterCounts.EMPTY)
 
     private fun summaryLines(): List<String> =
         logAppender.list

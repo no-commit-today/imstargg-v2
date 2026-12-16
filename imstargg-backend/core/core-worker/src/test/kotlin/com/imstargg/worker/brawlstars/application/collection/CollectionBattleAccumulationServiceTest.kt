@@ -19,6 +19,8 @@ import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlSta
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts
+import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregateResult
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
 import com.ninjasquad.springmockk.MockkBean
@@ -72,7 +74,8 @@ class CollectionBattleAccumulationServiceTest(
         previousLevel = serviceLogger.level
         logAppender.start()
         serviceLogger.addAppender(logAppender)
-        every { collectionBattleAggregator.aggregate(any()) } returns 0
+        every { collectionBattleAggregator.aggregate(any()) } returns
+            CollectionBattleAggregateResult(insertedCount = 0, filterCounts = CollectionBattleFilterCounts.EMPTY)
         // 서비스는 ID 를 [1, 최대 ID] 에서 뽑으므로 운영처럼 1부터 채운다 — CleanUp 은 ID 를 되돌리지 않아 앞 테스트만큼 밀린다
         jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
         idByTag =

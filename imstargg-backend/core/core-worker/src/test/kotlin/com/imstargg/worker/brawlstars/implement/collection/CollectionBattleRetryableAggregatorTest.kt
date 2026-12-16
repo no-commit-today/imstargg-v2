@@ -3,14 +3,18 @@ package com.imstargg.worker.brawlstars.implement.collection
 import com.imstargg.CoreWorkerContextTest
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionResultBattleJpaRepository
+import com.imstargg.worker.brawlstars.domain.Battle
+import com.imstargg.worker.brawlstars.domain.BattleEvent
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import io.mockk.verify
+import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.QueryTimeoutException
+import java.time.Instant
 
 /**
  * 집계 재시도 경계를 고정한다. 빈 배틀 목록으로도 [CollectionBattleAggregateApplier] 는 기존 배틀 키를 조회하므로,
@@ -42,6 +46,42 @@ class CollectionBattleRetryableAggregatorTest(
 
         // then
         verify(exactly = 3) { collectionResultBattleRepository.findAllBattleKeysByCollectionResultBattles(any()) }
+    }
+
+    @Test
+    fun `다시 시도해 성공하면 마지막 시도의 수집 필터 수만 돌려준다`() {
+        // given - 7일보다 오래된 전투 하나. 세 번 시도해도 한 번만 센다
+        var attempts = 0
+        every { collectionResultBattleRepository.findAllBattleKeysByCollectionResultBattles(any()) } answers {
+            attempts++
+            if (attempts < 3) throw QueryTimeoutException("lock timeout")
+            emptySet()
+        }
+        val staleBattle =
+            Battle(
+                battleKey = "stale-battle-key",
+                battleAt = Instant.EPOCH,
+                event = BattleEvent(brawlStarsId = 1L, modeBrawlStarsName = "knockout", modeBrawlStarsId = 20L, map = "map"),
+                mode = "knockout",
+                type = "ranked",
+                result = "victory",
+                duration = 100,
+                starPlayerBrawlStarsTag = null,
+                playerBrawlStarsTag = "#A1",
+                battleRank = null,
+                trophyChange = null,
+                teams = emptyList(),
+            )
+
+        // when
+        val actual = sut.aggregate(listOf(staleBattle))
+
+        // then
+        assertThat(attempts).isEqualTo(3)
+        assertThat(
+            actual.filterCounts.filteredBattles.values
+                .sum(),
+        ).isEqualTo(1)
     }
 
     @Test

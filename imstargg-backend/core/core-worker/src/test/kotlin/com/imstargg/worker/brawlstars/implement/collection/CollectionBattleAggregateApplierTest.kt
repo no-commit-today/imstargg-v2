@@ -1,6 +1,7 @@
 package com.imstargg.worker.brawlstars.implement.collection
 
 import com.imstargg.CoreWorkerContextTest
+import com.imstargg.core.enums.BattleEventModeResultType
 import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BattleKeyEmbedded
@@ -26,6 +27,9 @@ import com.imstargg.worker.brawlstars.domain.BattleTeamPlayerBannedBrawler
 import com.imstargg.worker.brawlstars.domain.BattleTeamPlayerBrawler
 import com.imstargg.worker.brawlstars.domain.BattleTeamPlayerModeStat
 import com.imstargg.worker.brawlstars.domain.BattleTeamPlayerStats
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterCounts.Filtered
+import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleFilterReason
 import com.ninjasquad.springmockk.MockkSpyBean
 import io.mockk.every
 import io.mockk.verify
@@ -661,7 +665,7 @@ class CollectionBattleAggregateApplierTest(
                     ),
                 )
 
-            assertThat(actual).isEqualTo(2)
+            assertThat(actual.insertedCount).isEqualTo(2)
         }
 
         @Test
@@ -916,6 +920,125 @@ class CollectionBattleAggregateApplierTest(
     }
 
     @Nested
+    inner class `apply 수집 필터의 수` {
+        @Test
+        fun `거른 전투를 처음 걸린 이유와 결과 유형으로 세고 통과한 전투는 유형별 대상으로 센다`() {
+            // given
+            val battleAt = recentBattleAt()
+            val staleAt = clock.instant().minus(Duration.ofDays(8))
+            val battles =
+                listOf(
+                    createResultBattle("stale-result", staleAt, "#A1"),
+                    createRankBattle("stale-rank", staleAt, "#SOLO1"),
+                    createResultBattle(
+                        battleKey = "expanded-duel",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#DUEL0",
+                        teams = createDuelTeams(),
+                        modeBrawlStarsId = 24L,
+                        mode = "duels",
+                        brawlersExpanded = true,
+                    ),
+                    withoutEvent(createResultBattle("missing-event", battleAt, "#A1")),
+                    createResultBattle("friendly", battleAt, "#A1", type = "friendly"),
+                    createResultBattle("duplicate-brawler", battleAt, "#A1", teams = createDuplicateBrawlerTeam3v3()),
+                    createRankBattle(
+                        "showdown-999",
+                        battleAt,
+                        "#SOLO1",
+                        type = "ranked",
+                        teams = createSoloTeams(lastPlayerTrophies = 999),
+                    ),
+                    createResultBattle(
+                        battleKey = "ranked-diamond",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#A1",
+                        teams = createTeam3v3(lastPlayerTrophies = RankedRank.DIAMOND_3.value),
+                        type = "soloRanked",
+                    ),
+                    createResultBattle("wipeout", battleAt, "#A1", modeBrawlStarsId = 25L, mode = "wipeout"),
+                    createRankBattle("showdown-9-teams", battleAt, "#T0P0", teams = createTeams(teamCount = 9, teamSize = 1)),
+                    createRankBattle("showdown-no-rank", battleAt, "#SOLO1", battleRank = null, result = "victory"),
+                    createRankBattle("showdown-target", battleAt, "#SOLO1"),
+                    createResultBattle("result-target", battleAt, "#A1"),
+                )
+
+            // when
+            val actual = sut.apply(battles)
+
+            // then
+            assertThat(actual.filterCounts).isEqualTo(
+                CollectionBattleFilterCounts(
+                    targetRankBattles = 1,
+                    targetResultBattles = 1,
+                    filteredBattles =
+                        mapOf(
+                            Filtered(BattleEventModeResultType.RESULT, CollectionBattleFilterReason.AGE) to 1L,
+                            Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.AGE) to 1L,
+                            Filtered(null, CollectionBattleFilterReason.EXPANDED) to 1L,
+                            Filtered(null, CollectionBattleFilterReason.MISSING_EVENT) to 1L,
+                            Filtered(BattleEventModeResultType.RESULT, CollectionBattleFilterReason.FRIENDLY) to 1L,
+                            Filtered(BattleEventModeResultType.RESULT, CollectionBattleFilterReason.DUPLICATE_BRAWLER) to 1L,
+                            Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MIN_TROPHY) to 1L,
+                            Filtered(BattleEventModeResultType.RESULT, CollectionBattleFilterReason.MIN_TROPHY) to 1L,
+                            Filtered(null, CollectionBattleFilterReason.MISSING_MODE) to 1L,
+                            Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.TEAM_MISMATCH) to 1L,
+                            Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MISSING_RESULT) to 1L,
+                        ),
+                ),
+            )
+            // 받은 전투는 대상이거나 이유 하나로 거른 것이다
+            val counted =
+                actual.filterCounts.targetRankBattles + actual.filterCounts.targetResultBattles +
+                    actual.filterCounts.filteredBattles.values
+                        .sum()
+            assertThat(counted).isEqualTo(battles.size.toLong())
+        }
+
+        @Test
+        fun `쇼다운 로비가 트로피 하한과 팀 구성에 함께 걸리면 트로피 하한으로만 센다`() {
+            // given
+            val battle =
+                createRankBattle(
+                    battleKey = "showdown-999-9-teams",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#SOLO1",
+                    type = "ranked",
+                    // #SOLO1 을 뺀 9팀, 마지막 #SOLO10 이 999
+                    teams = createSoloTeams(lastPlayerTrophies = 999).drop(1),
+                )
+
+            // when
+            val actual = sut.apply(listOf(battle))
+
+            // then
+            assertThat(actual.filterCounts.filteredBattles)
+                .isEqualTo(mapOf(Filtered(BattleEventModeResultType.RANK, CollectionBattleFilterReason.MIN_TROPHY) to 1L))
+        }
+
+        @Test
+        fun `대상 수는 이미 있거나 같은 키인 전투를 빼기 전에 센다`() {
+            // given
+            val battleAt = recentBattleAt()
+            sut.apply(listOf(createResultBattle("saved", battleAt, "#A1")))
+
+            // when
+            val actual =
+                sut.apply(
+                    listOf(
+                        createResultBattle("saved", battleAt, "#A1"),
+                        createResultBattle("new", battleAt, "#A1"),
+                        createResultBattle("new", battleAt, "#B4"),
+                    ),
+                )
+
+            // then
+            assertThat(actual.insertedCount).isEqualTo(1)
+            assertThat(actual.filterCounts).isEqualTo(CollectionBattleFilterCounts(targetResultBattles = 3))
+        }
+    }
+
+    @Nested
     inner class `apply 순위형 로비 키` {
         private val startAt: Instant = CollectionEventModeType.RANK_LOBBY_START_DATE.atStartOfDay(KOREA_ZONE).toInstant()
 
@@ -1092,7 +1215,8 @@ class CollectionBattleAggregateApplierTest(
             }
         }
 
-    private fun createSoloTeams(): List<List<BattleTeamPlayer>> =
+    // lastPlayerTrophies 는 마지막 플레이어(#SOLO10)의 트로피다. 나머지 아홉은 2000 이다
+    private fun createSoloTeams(lastPlayerTrophies: Int = 2000): List<List<BattleTeamPlayer>> =
         (1..10).map { idx ->
             listOf(
                 BattleTeamPlayer(
@@ -1103,7 +1227,7 @@ class CollectionBattleAggregateApplierTest(
                             brawlStarsId = 10000000L + idx,
                             name = "brawler$idx",
                             power = 11,
-                            trophies = 2000,
+                            trophies = if (idx == 10) lastPlayerTrophies else 2000,
                             trophyChange = null,
                         ),
                 ),
@@ -1141,6 +1265,47 @@ class CollectionBattleAggregateApplierTest(
                         ),
                 )
             },
+        )
+
+    // #B4 가 #A1 과 같은 브롤러를 낸 3대3
+    private fun createDuplicateBrawlerTeam3v3(): List<List<BattleTeamPlayer>> {
+        val teams = createTeam3v3()
+        val duplicated = teams[0][0].brawler
+        val b4 = teams[1][0]
+        return listOf(
+            teams[0],
+            listOf(
+                BattleTeamPlayer(
+                    brawlStarsTag = b4.brawlStarsTag,
+                    name = b4.name,
+                    brawler =
+                        BattleTeamPlayerBrawler(
+                            brawlStarsId = duplicated.brawlStarsId,
+                            name = duplicated.name,
+                            power = b4.brawler.power,
+                            trophies = b4.brawler.trophies,
+                            trophyChange = b4.brawler.trophyChange,
+                        ),
+                ),
+            ) + teams[1].drop(1),
+        )
+    }
+
+    private fun withoutEvent(battle: Battle) =
+        Battle(
+            battleKey = battle.battleKey,
+            battleAt = battle.battleAt,
+            event = null,
+            mode = battle.mode,
+            type = battle.type,
+            result = battle.result,
+            duration = battle.duration,
+            starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
+            playerBrawlStarsTag = battle.playerBrawlStarsTag,
+            battleRank = battle.battleRank,
+            trophyChange = battle.trophyChange,
+            teams = battle.teams,
+            brawlersExpanded = battle.brawlersExpanded,
         )
 
     private fun createTeam3v3WithStats(): List<List<BattleTeamPlayer>> =
