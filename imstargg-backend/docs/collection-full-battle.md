@@ -1,11 +1,11 @@
 # 전체 수집 전투 운영
 
-core-worker 의 스케줄(`app.schedule.collection-full-battle`)이 수집 대상 플레이어 풀(`stats_player`)에서 플레이어를 뽑아 전투 기록을 받고, 7일 안의 전투를 수집 필터 없이 저장한다. 헤더는 `collection_full_battle`(줄 하나가 전투 하나), 팀원 줄은 `collection_full_battle_team_player`(줄 하나가 브롤러 하나)다. **기본은 꺼져 있다.** 설계는 [필터 없는 수집 전투 설계](../../docs/superpowers/specs/2026-12-13-collection-battle-full-design.md)에 있다.
+core-worker 의 스케줄(`app.schedule.collection-full-battle`)이 수집 대상 플레이어 풀(`stats_player`)에서 플레이어를 뽑아 전투 기록을 받고, 7일 안의 전투를 수집 필터 없이 저장한다. 헤더는 `collection_full_battle`(줄 하나가 전투 하나), 팀원 줄은 `collection_full_battle_team_player`(줄 하나가 브롤러 하나)다. **운영 프로필만 켠다**(core-worker 1.5.2 부터). 설계는 [필터 없는 수집 전투 설계](../../docs/superpowers/specs/2026-12-13-collection-battle-full-design.md)에 있다.
 
 이 문서에서 판을 이렇게 부른다.
 
 - **이 판**: 통계 대상 표시(계획 A)와 이 문서의 수집(계획 B)을 함께 넣은 core-worker · core-batch 판이다. 둘은 **한 릴리스로 나간다.** 계획 A 만 따로 낸 이미지는 없다. 등록 잡의 스텝이 여섯이고 파티션 잡의 스텝이 넷이다. 표시는 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
-- **계획 A 판**: 이 판에서 전체 수집을 끈 상태다. 따로 있는 이미지가 아니다. 배포한 뒤 켜기 전 7일 동안 이 상태로 계획 A 의 기준을 잰다.
+- **계획 A 판**: 이 판에서 전체 수집을 끈 상태다. 따로 있는 이미지가 아니다. core-worker 1.5.0 · 1.5.1 은 기본이 꺼짐이라 이 상태였다.
 - **이전 판**: 이 판 앞의 이미지(core-worker 1.4.0 · core-batch 1.6.0 등)다. 표시를 모른다.
 
 ## 1. 무엇이고 무엇이 아닌가
@@ -114,7 +114,7 @@ order by players desc;
 
 ### 켜기 전 확인
 
-1. **이 판이 운영에 있고, 전체 수집을 끈 채 잰 7일의 기준이 통과했다.** 기준은 [운영 반영 뒤 7일의 기준](stats-battle-data-strategy.md#114-운영-반영-뒤-7일의-기준)이다. 그 7일 동안 등록 잡의 전체 수집 스텝은 빈 테이블을 읽어 표시 없는 줄을 넣지 않는다.
+1. **이 판이 운영에 있다.** 처음에는 전체 수집을 끈 채 잰 7일의 기준이 통과한 뒤 켜기로 했는데, 2026-12-17 에 사용자가 7일을 채우지 않고 켜기로 정했다. 그래서 켜기 전의 값은 12-14 밤부터 켠 때까지의 요약 로그뿐이다. 기준은 [운영 반영 뒤 7일의 기준](stats-battle-data-strategy.md#114-운영-반영-뒤-7일의-기준)이다. 켜기 전에는 등록 잡의 전체 수집 스텝이 빈 테이블을 읽어 표시 없는 줄을 넣지 않는다.
 2. **새 테이블 둘의 파티션이 `오늘 − 7` 부터 `오늘 + 7` 까지 있다.** 아래 첫 문장이 0줄이어야 한다. 줄이 나오면 마이그레이션 끝의 문장(`select create_collection_full_battle_partitions(…)`)을 다시 돌린다. 있는 파티션은 건너뛴다. 지난 날짜의 파티션이 없으면 그 날짜의 전투가 기본 파티션에 들어가고, 지우는 함수는 기본 파티션을 지우지 않는다.
 3. **기본 파티션이 0줄이다.** 아래 둘째 문장이다.
 
@@ -144,15 +144,14 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 과 `V261214a__create_collection_full_battle.sql` 을 둘 다 적용한다. V261213 의 주의는 [배포와 되돌리기](stats-battle-data-strategy.md#116-배포와-되돌리기)에 있다. V261214 는 **이 판의 core-batch 가 처음 도는 02:00 파티션 잡보다 먼저** 한다. 늦으면 그 잡의 새 스텝(`collectionFullBattlePartitionCreateStep`)이 함수를 찾지 못해 잡이 실패한다. 앞의 두 스텝(통계 원본)은 이미 끝나 있어 통계 원본은 그대로다. 09:00 등록 잡도 새 테이블이 없으면 다섯째 스텝에서 실패한다.
 2. 위의 켜기 전 확인 2 · 3 을 본다.
 3. core-worker 와 core-batch 를 릴리스한다. 수집은 꺼져 있다. 다음 날 02:00 파티션 잡의 `전체 수집 전투 파티션 생성 완료` 로그를 본다.
-4. 전체 수집을 끈 채 7일 동안 계획 A 의 기준을 잰다(켜기 전 확인 1).
-5. 켜기 직전에 켜기 전 확인 2 · 3 을 다시 본다.
-6. 켠다(아래).
+4. 켜기 직전에 켜기 전 확인 2 · 3 을 다시 본다.
+5. 켠다(아래).
 
 ### 켜고 끄기
 
-- **켜기**: core-worker 의 배포 값에 환경 변수 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED=true` 를 더한다. 스케줄러는 조건부 빈이라 파드가 바뀌어야 켜진다. 두 파드가 모두 바뀐 것을 본다.
+- **켜기**: core-worker 1.5.2 부터 운영 프로필의 기본값이 켜짐이다. 배포하면 켜진다. 환경 변수로 꺼 둔 것을 다시 켤 때는 그 환경 변수를 뺀다. 스케줄러는 조건부 빈이라 파드가 바뀌어야 켜진다. 두 파드가 모두 바뀐 것을 본다.
 - 켠 뒤 파드마다 5분 남짓 지나 첫 `[전체 전투 수집] 요약` 이 나오는지 본다. 첫 요약은 파드가 뜬 뒤 한 요약 주기가 지나야 나오므로 5분이 조금 넘어도 정상이다. 10분이 지나도 없으면 켜지지 않은 것이다.
-- **끄기**: 환경 변수를 빼고 워커를 다시 띄운다. 새 호출이 멈춘다. 테이블은 마지막 전투 날짜에서 15일 뒤 파티션 잡이 지워 빈다. 자세한 차례는 7절이다.
+- **끄기**: 배포 값(`imstargg-deploy/apps/prod/core-worker/values.yaml`)의 `deployment.env` 에 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 `"false"` 로 더해 워커를 다시 띄운다. 새 호출이 멈춘다. 테이블은 마지막 전투 날짜에서 15일 뒤 파티션 잡이 지워 빈다. 자세한 차례는 7절이다.
 - 호출량(`interval`, `player-count`)을 올리는 것은 켠 날의 전투 날짜가 `d−7` 로 다시 읽힌 것(켠 뒤 8일째의 등록 잡)을 확인한 뒤 사용자가 정한다. 그때 보관, 압축, 파일 내보내기를 함께 본다.
 
 ## 5. 켠 뒤 사흘 동안 보는 표
@@ -230,11 +229,11 @@ order by 1;
 
 ### 끄기
 
-1. core-worker 의 배포 값에서 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 빼고 워커를 다시 띄운다.
+1. core-worker 의 배포 값에 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 `"false"` 로 더하고 워커를 다시 띄운다. 이미지를 1.5.1 로 되돌려도 꺼진다(그 판의 기본이 꺼짐이고, 표시를 안다).
 2. 두 파드가 모두 바뀐 것을 본다. `[전체 전투 수집] 요약` 이 더 나오지 않는다.
 3. **배치는 이 판 그대로 둔다.** 마지막으로 받은 전투 날짜를 `D` 라 하면, `D` 의 늦은 태그 등록은 `D + 8` 의 09시 잡까지 간다. 새 테이블의 파티션은 `D + 15` 에 지워진다.
 
-- 끈 상태가 계획 A 판이다. 내릴 이미지는 따로 없다.
+- 끈 상태가 계획 A 판이다.
 - 등록된 태그는 표시 없이 풀에 남는다. 통계 수집과 스냅샷 수집은 그 줄을 뽑지 않는다.
 - 다시 켜기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
 
@@ -280,7 +279,7 @@ order by 1;
 
 ## 8. 설정과 코드
 
-- `app.schedule.collection-full-battle.*`(core-worker): `enabled`(기본 `false`), `interval`(12s), `player-count`(1), `summary-interval`(5m). 어느 프로필도 켜지 않는다.
+- `app.schedule.collection-full-battle.*`(core-worker): `enabled`(기본 `false`, 운영 프로필 `true`), `interval`(12s), `player-count`(1), `summary-interval`(5m).
 - 호출은 공용 제한기(운영 파드당 초당 30회)를 통계 수집 · 스냅샷 수집 · 갱신과 나눠 쓴다. 지금 값이면 파드당 초당 약 0.08회다.
 - 호출량을 올릴 때는 제한기와 함께 파드당 DB 연결 풀(최대 5개, core-worker `application.yml` 의 `storage.datasource.core.maximum-pool-size`)도 통계 수집 · 스냅샷 수집 · 갱신과 나눠 쓴다는 것을 본다.
 - `PartitionManageJobConfig.FULL_BATTLE_RETENTION_DAYS = 14`: 끝난 전투 날짜 14일 치와 오늘을 둔다. 등록 잡이 7일 전을 다시 읽으므로 그보다 길어야 한다(가드: `PartitionRetentionLookbackTest`).
