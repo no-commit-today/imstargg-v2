@@ -390,7 +390,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 - `StatsBotBattleMonitor`(3대3), `StatsBotLobbyMonitor`(쇼다운): 봇 감시 누적기. 경고 문턱과 최소 표본은 클래스 상수
 - `PartitionManageJobConfig`: `DAYS_AHEAD = 7`, `RETENTION_DAYS = 45`, `FULL_BATTLE_RETENTION_DAYS = 14`. 스텝은 넷이다. 통계 원본 일 파티션의 생성(`partitionCreateStep`)과 삭제(`partitionDropStep`), 전체 수집 전투 일 파티션의 생성(`collectionFullBattlePartitionCreateStep`)과 삭제(`collectionFullBattlePartitionDropStep`)
 - `partition-manage.sql`: 일 파티션 함수 넷. 통계 원본 넷 테이블의 `create_partitions` · `drop_old_partitions`(보관 45일)와 전체 수집 전투 두 테이블의 `create_collection_full_battle_partitions` · `drop_old_collection_full_battle_partitions`(보관 14일). 뒤의 둘은 앞의 둘과 본문이 같고 테이블만 다르다. 앱이 적용하지 않는다(섹션 7)
-- `app.schedule.collection-full-battle.*`(core-worker): 전체 수집 전투. 기본 꺼짐([collection-full-battle.md](collection-full-battle.md))
+- `app.schedule.collection-full-battle.*`(core-worker): 전체 수집 전투. 운영 프로필만 켠다([collection-full-battle.md](collection-full-battle.md))
 - `BattleStatsConstants`: 리더 페이지 크기 `READ_PAGE_SIZE = 5000`, 쓰기 청크 `BATCH_SIZE = 1000`
 - `PatchStatsConstants`: 저장 단위 `CHECKPOINT_BATTLE_COUNT = 100_000`(읽은 전투 수), 상한 id 의 여유 `BATTLE_ID_CAP_MARGIN = 10분`, 상한 id 를 찾는 날짜 폭 `BATTLE_ID_CAP_BATTLE_DAYS = 8`
 
@@ -510,7 +510,7 @@ select count(*) from (
 
 통계 수집(core-worker)은 수집 대상 플레이어 풀(`stats_player`)에서 플레이어를 뽑아 전투 기록을 받는다. 풀은 등록 잡(`statsPlayerSyncJob`)이 통계 원본의 팀원 태그와 전체 수집 전투의 참가자 태그로 채운다.
 
-전체 수집 전투는 풀 전체에서 뽑아 받은 전투를 수집 필터 없이 따로 저장한 표본이다(`collection_full_battle`, 기본 꺼짐). 통계 배치는 읽지 않는다. 그 참가자 태그는 표시 없이 풀에 들어가 통계 수집과 스냅샷 수집이 뽑지 않는다. 읽는 법, 켜고 끄기, 켠 뒤 보는 값, 되돌리기는 [collection-full-battle.md](collection-full-battle.md) 에 있다.
+전체 수집 전투는 풀 전체에서 뽑아 받은 전투를 수집 필터 없이 따로 저장한 표본이다(`collection_full_battle`, 운영에서만 켠다). 통계 배치는 읽지 않는다. 그 참가자 태그는 표시 없이 풀에 들어가 통계 수집과 스냅샷 수집이 뽑지 않는다. 읽는 법, 켜고 끄기, 켠 뒤 보는 값, 되돌리기는 [collection-full-battle.md](collection-full-battle.md) 에 있다.
 
 설계는 [필터 없는 수집 전투 설계](../../docs/superpowers/specs/2026-12-13-collection-battle-full-design.md)의 3.3, 4.2 ~ 4.5, 5.2, 6.3 이다.
 
@@ -525,7 +525,7 @@ select count(*) from (
 | 쓰는 곳 | 고르는 줄 |
 |---|---|
 | 통계 수집(core-worker) | 표시되고 `ACTIVE` 인 줄 |
-| 전체 수집(core-worker, 기본 꺼짐) | `ACTIVE` 인 줄. 표시는 가리지 않는다([collection-full-battle.md](collection-full-battle.md)) |
+| 전체 수집(core-worker, 운영에서만 켠다) | `ACTIVE` 인 줄. 표시는 가리지 않는다([collection-full-battle.md](collection-full-battle.md)) |
 | 스냅샷 수집(core-worker) | 표시된 줄. 상태는 가리지 않는다([collection-player-snapshot.md](collection-player-snapshot.md)) |
 | 백분위(core-batch `playerPercentileJob`) | 스냅샷을 따르므로 표시된 플레이어([player-percentile.md](player-percentile.md)) |
 | 아이템 보유 통계(core-batch `brawlerItemOwnershipStatsJob`) | 등록된 플레이어(`player`, `ACTIVE`)에서 시작해 풀에 있고 표시된 태그만 남긴다. 모집단은 "표시된 풀 ∩ 등록된 플레이어" 그대로다. 풀(천만 줄 단위)을 다 돌지 않는다. 완료 로그의 `플레이어` 수는 배포 뒤 풀 줄 수가 아니라 표시된 풀의 등록 플레이어 수다(약 1,200만에서 약 100 으로 떨어진다) |
@@ -597,7 +597,7 @@ select count(*) from (
 
 ### 11.4 운영 반영 뒤 7일의 기준
 
-설계 5.2 의 기준이다. 전체 수집을 끈 채 잰다. 이 7일의 요약 로그가 필터 없는 수집(계획 B)을 켠 뒤의 기준선이 된다.
+설계 5.2 의 기준이다. 전체 수집을 끈 채 7일을 재기로 했는데, 2026-12-17 에 사용자가 7일을 채우지 않고 켜기로 정했다. 켠 뒤에도 같은 기준을 [켠 뒤 사흘 동안 보는 표](collection-full-battle.md#5-켠-뒤-사흘-동안-보는-표)와 함께 본다. 켜기 전까지의 요약 로그가 필터 없는 수집(계획 B)을 켠 뒤의 기준선이 된다.
 
 | # | 기준 | 보는 곳 |
 |---|---|---|
@@ -686,8 +686,8 @@ java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
 
 1. 운영 DB 에 `V261213__add_stats_player_statistics_target.sql` 을 적용한다. 옛 코드가 그대로 돈다. 워커가 그 순간 한 번 실패할 수 있다(캐시된 실행 계획). 로그를 본다. 잠금을 못 잡으면 배치 시간대를 피해 다시 시도한다.
 2. `V261214a__create_collection_full_battle.sql` 도 적용한다. 차례와 확인은 [collection-full-battle.md 의 배포 차례](collection-full-battle.md#배포-차례)를 따른다.
-3. core-worker 와 core-batch 를 릴리스한다. 전체 수집은 꺼져 있다.
-4. 전체 수집을 끈 채 7일 동안 11.4 의 기준을 본다. 그동안 등록 잡의 전체 수집 스텝은 빈 테이블을 읽어 표시 없는 줄을 만들지 않는다.
+3. core-worker 와 core-batch 를 릴리스한다(1.5.0 · 1.8.0). 전체 수집은 꺼져 있다.
+4. 전체 수집은 core-worker 1.5.2 부터 운영에서 켜진다. 켜기 전에는 등록 잡의 전체 수집 스텝이 빈 테이블을 읽어 표시 없는 줄을 만들지 않는다.
 
 - **되돌리기 전 확인**: 풀의 표시 없는 줄(`select count(*) from stats_player where not statistics_target;`)이 0 이고 `collection_full_battle` 이 비었는지 본다. 둘 중 하나라도 0 이 아니면 켠 적이 있는 것으로 본다.
 - **되돌리기**: 전체 수집을 **한 번도 켜지 않았다면** 여느 릴리스처럼 이전 이미지(core-worker 1.4.0 · core-batch 1.6.0 등)로 되돌린다. **표시 열과 기본값(참)은 남긴다.** 옛 등록 잡이 표시 없이 넣는 줄이 기본값으로 표시된 줄이 된다. 그때 풀의 줄은 모두 통계 원본에서 온 태그다. 새 테이블도 남긴다(비어 있다).
