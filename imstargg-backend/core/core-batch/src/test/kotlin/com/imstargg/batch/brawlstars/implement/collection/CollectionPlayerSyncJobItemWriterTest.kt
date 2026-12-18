@@ -199,24 +199,25 @@ class CollectionPlayerSyncJobItemWriterTest(
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#B").withStatsTarget(false).build())
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#C").withStatsTarget(true).build())
         val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B", "#C")), storage = TeamsStorage.ROWS)
-        val sut = writerOf(statsTarget = true, stepLabel = "summaryStep", date = LocalDate.of(2026, 11, 1))
+        val sut = writerOf(statsTarget = true, date = LocalDate.of(2026, 11, 1))
         writeInTransaction(sut, battle)
+        val jobExecution = MetaDataInstanceFactory.createJobExecution("summaryJob", 1L, 1L)
+        val stepExecution = MetaDataInstanceFactory.createStepExecution(jobExecution, "summaryStep", 1L)
 
         // when
-        sut.afterStep(MetaDataInstanceFactory.createStepExecution())
+        sut.afterStep(stepExecution)
 
         // then
-        val lines = output.lines().filter { it.contains("[statsPlayerSyncJob] 요약 step=summaryStep ") }
+        val lines = output.lines().filter { it.contains("[summaryJob] 요약 step=summaryStep ") }
         assertThat(lines).hasSize(1)
         assertThat(lines.single()).containsPattern(
-            """\[statsPlayerSyncJob] 요약 step=summaryStep date=2026-11-01 tags=3 inserted=1 marked=1 """ +
+            """\[summaryJob] 요약 step=summaryStep date=2026-11-01 tags=3 inserted=1 marked=1 """ +
                 """tagReadMs=\d+ existingReadMs=\d+ writeMs=\d+$""",
         )
     }
 
     private fun writerOf(
         statsTarget: Boolean,
-        stepLabel: String = "testStep",
         date: LocalDate = LocalDate.of(2026, 11, 1),
     ) = CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(
         collectionPlayerJpaRepository = collectionPlayerJpaRepository,
@@ -225,7 +226,6 @@ class CollectionPlayerSyncJobItemWriterTest(
             tagReader.resultTagsOf(battles)
         },
         statsTarget = statsTarget,
-        stepLabel = stepLabel,
         date = date,
     )
 

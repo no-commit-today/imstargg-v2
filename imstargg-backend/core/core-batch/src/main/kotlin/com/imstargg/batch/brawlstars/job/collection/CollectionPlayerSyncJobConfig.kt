@@ -222,7 +222,6 @@ class CollectionPlayerSyncJobConfig(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::rankTagsOf,
             statsTarget = true,
-            stepLabel = RANK_BATTLE_STEP_NAME,
             date = date(),
         )
 
@@ -233,7 +232,6 @@ class CollectionPlayerSyncJobConfig(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::resultTagsOf,
             statsTarget = true,
-            stepLabel = RESULT_BATTLE_STEP_NAME,
             date = date(),
         )
 
@@ -244,7 +242,6 @@ class CollectionPlayerSyncJobConfig(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::rankTagsOf,
             statsTarget = true,
-            stepLabel = RANK_BATTLE_LOOKBACK_STEP_NAME,
             date = lookbackDate(),
         )
 
@@ -255,7 +252,6 @@ class CollectionPlayerSyncJobConfig(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::resultTagsOf,
             statsTarget = true,
-            stepLabel = RESULT_BATTLE_LOOKBACK_STEP_NAME,
             date = lookbackDate(),
         )
 
@@ -266,7 +262,6 @@ class CollectionPlayerSyncJobConfig(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::fullTagsOf,
             statsTarget = false,
-            stepLabel = FULL_BATTLE_STEP_NAME,
             date = date(),
         )
 
@@ -277,7 +272,6 @@ class CollectionPlayerSyncJobConfig(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::fullTagsOf,
             statsTarget = false,
-            stepLabel = FULL_BATTLE_LOOKBACK_STEP_NAME,
             date = lookbackDate(),
         )
 

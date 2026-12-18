@@ -13,7 +13,7 @@ import java.time.LocalDate
 private val log = KotlinLogging.logger {}
 
 /**
- * 전투의 팀원 태그를 수집 대상 플레이어 풀에 등록한다. 스텝이 끝나면 요약 한 줄을 남긴다.
+ * 전투의 팀원 태그를 수집 대상 플레이어 풀에 등록한다. 스텝이 끝나면 잡 · 스텝 이름을 붙여 요약 한 줄을 남긴다.
  *
  * Spring Batch 6 의 `ChunkOrientedStepBuilder` 는 쓰기가 [StepExecutionListener] 면 저절로 리스너로 붙인다.
  * 스텝에 `.listener(…)` 로 또 붙이면 요약이 두 번 남는다.
@@ -26,7 +26,6 @@ open class CollectionPlayerSyncJobItemWriter<TBattle : Any>(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
     private val tagsOf: (List<TBattle>) -> Collection<String>,
     private val statsTarget: Boolean,
-    private val stepLabel: String,
     private val date: LocalDate,
 ) : ItemWriter<TBattle>,
     StepExecutionListener {
@@ -77,7 +76,8 @@ open class CollectionPlayerSyncJobItemWriter<TBattle : Any>(
 
     override fun afterStep(stepExecution: StepExecution): ExitStatus? {
         log.info {
-            "[statsPlayerSyncJob] 요약 step=$stepLabel date=$date tags=$tagCount inserted=$insertedCount marked=$markedCount " +
+            "[${stepExecution.jobExecution.jobInstance.jobName}] 요약 step=${stepExecution.stepName} date=$date " +
+                "tags=$tagCount inserted=$insertedCount marked=$markedCount " +
                 "tagReadMs=${tagReadNanos.toMillis()} existingReadMs=${existingReadNanos.toMillis()} writeMs=${writeNanos.toMillis()}"
         }
         return null
