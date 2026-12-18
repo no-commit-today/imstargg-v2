@@ -72,10 +72,10 @@ class BattleResultStatsRepositoryTest(
     @Test
     fun `findBrawlerResultStats - 경쟁전 구간은 범위의 밴 줄로 밴률을 붙인다`() {
         // 픽: 브롤러 10 · 11. 밴: 이벤트 100 에 10(전투 1, 슬롯 2) · 99(전투 1, 슬롯 4) → 슬롯 6 → 밴 전투 1
-        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
-        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 11L, victoryCount = 3, defeatCount = 3)
-        saveBan(patchId, ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 2)
-        saveBan(patchId, ranked, eventId = 100L, brawlerId = 99L, battleCount = 1, totalCount = 4)
+        saveResult(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        saveResult(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 11L, victoryCount = 3, defeatCount = 3)
+        saveBan(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 2)
+        saveBan(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 99L, battleCount = 1, totalCount = 4)
 
         val result = sut.findBrawlerResultStats(eventId = null, tierRange = ranked, patchId = patchId)
 
@@ -84,11 +84,18 @@ class BattleResultStatsRepositoryTest(
 
     @Test
     fun `findBrawlerResultStats - 이벤트를 주면 그 이벤트의 밴 줄만, 다른 패치와 다른 구간의 밴 줄은 넣지 않는다`() {
-        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
-        saveBan(patchId, ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
-        saveBan(patchId, ranked, eventId = 200L, brawlerId = 99L, battleCount = 9, totalCount = 54)
-        saveBan(otherPatchId, ranked, eventId = 100L, brawlerId = 99L, battleCount = 9, totalCount = 54)
-        saveBan(patchId, StatsTierRange.RANKED_MASTERS_PLUS, eventId = 100L, brawlerId = 99L, battleCount = 9, totalCount = 54)
+        saveResult(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        saveBan(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
+        saveBan(patchId = patchId, tierRange = ranked, eventId = 200L, brawlerId = 99L, battleCount = 9, totalCount = 54)
+        saveBan(patchId = otherPatchId, tierRange = ranked, eventId = 100L, brawlerId = 99L, battleCount = 9, totalCount = 54)
+        saveBan(
+            patchId = patchId,
+            tierRange = StatsTierRange.RANKED_MASTERS_PLUS,
+            eventId = 100L,
+            brawlerId = 99L,
+            battleCount = 9,
+            totalCount = 54,
+        )
 
         val result = sut.findBrawlerResultStats(eventId = BrawlStarsId(100L), tierRange = ranked, patchId = patchId)
 
@@ -97,11 +104,11 @@ class BattleResultStatsRepositoryTest(
 
     @Test
     fun `findBrawlerResultStats - 경쟁전 구간에 밴 줄이 없으면 밴률이 null 이다`() {
-        saveResult(patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        saveResult(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
 
         assertThat(
             sut
-                .findBrawlerResultStats(null, ranked, patchId)
+                .findBrawlerResultStats(eventId = null, tierRange = ranked, patchId = patchId)
                 .items
                 .single()
                 .banRate,
@@ -110,13 +117,13 @@ class BattleResultStatsRepositoryTest(
 
     @Test
     fun `findBrawlerResultStats - 트로피 구간은 밴 테이블을 읽지 않아 밴률이 null 이다`() {
-        saveResult(patchId, tierRange = tierRange, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
+        saveResult(patchId = patchId, tierRange = tierRange, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
         // 있을 수 없는 줄. 읽지 않음을 고정한다
-        saveBan(patchId, tierRange, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
+        saveBan(patchId = patchId, tierRange = tierRange, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
 
         assertThat(
             sut
-                .findBrawlerResultStats(null, tierRange, patchId)
+                .findBrawlerResultStats(eventId = null, tierRange = tierRange, patchId = patchId)
                 .items
                 .single()
                 .banRate,

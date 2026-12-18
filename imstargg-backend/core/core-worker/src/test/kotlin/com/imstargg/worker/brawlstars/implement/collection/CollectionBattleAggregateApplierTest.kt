@@ -225,7 +225,7 @@ class CollectionBattleAggregateApplierTest(
                         mode = "duels",
                         brawlersExpanded = true,
                     ),
-                    createResultBattle("k20", recentBattleAt(), "#A", modeBrawlStarsId = 20L),
+                    createResultBattle(battleKey = "k20", battleAt = recentBattleAt(), playerBrawlStarsTag = "#A", modeBrawlStarsId = 20L),
                 ),
             )
 
@@ -449,7 +449,11 @@ class CollectionBattleAggregateApplierTest(
             collectionEventModeSnapshot.reload()
 
             // when
-            sut.apply(listOf(createResultBattle("k20", recentBattleAt(), "#A", modeBrawlStarsId = 20L)))
+            sut.apply(
+                listOf(
+                    createResultBattle(battleKey = "k20", battleAt = recentBattleAt(), playerBrawlStarsTag = "#A", modeBrawlStarsId = 20L),
+                ),
+            )
 
             // then
             assertThat(collectionResultBattleRepository.count()).isEqualTo(0)
@@ -462,7 +466,11 @@ class CollectionBattleAggregateApplierTest(
             collectionEventModeSnapshot.reload()
 
             // when
-            sut.apply(listOf(createResultBattle("k25", recentBattleAt(), "#A", modeBrawlStarsId = 25L)))
+            sut.apply(
+                listOf(
+                    createResultBattle(battleKey = "k25", battleAt = recentBattleAt(), playerBrawlStarsTag = "#A", modeBrawlStarsId = 25L),
+                ),
+            )
 
             // then
             assertThat(collectionResultBattleRepository.count()).isEqualTo(1)
@@ -474,7 +482,11 @@ class CollectionBattleAggregateApplierTest(
             collectionEventModeRepository.save(CollectionEventModeEntity(25L, CollectionEventModeType.RESULT_3VS3))
 
             // when
-            sut.apply(listOf(createResultBattle("k25", recentBattleAt(), "#A", modeBrawlStarsId = 25L)))
+            sut.apply(
+                listOf(
+                    createResultBattle(battleKey = "k25", battleAt = recentBattleAt(), playerBrawlStarsTag = "#A", modeBrawlStarsId = 25L),
+                ),
+            )
 
             // then
             assertThat(collectionResultBattleRepository.count()).isEqualTo(0)
@@ -496,7 +508,7 @@ class CollectionBattleAggregateApplierTest(
                         teams = createTeams(2, 5),
                         modeBrawlStarsId = 31L,
                     ),
-                    createResultBattle("k20", recentBattleAt(), "#A", modeBrawlStarsId = 20L),
+                    createResultBattle(battleKey = "k20", battleAt = recentBattleAt(), playerBrawlStarsTag = "#A", modeBrawlStarsId = 20L),
                 ),
             )
 
@@ -623,7 +635,7 @@ class CollectionBattleAggregateApplierTest(
         @Test
         fun `이미 저장된 전투는 헤더도 팀원 행도 다시 넣지 않는다`() {
             val battleAt = recentBattleAt()
-            val savedBattle = createResultBattle("saved-battle-key", battleAt, "#A1")
+            val savedBattle = createResultBattle(battleKey = "saved-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1")
             sut.apply(listOf(savedBattle))
             val savedHeader = collectionResultBattleRepository.findAll().single()
             val newBattle =
@@ -651,17 +663,22 @@ class CollectionBattleAggregateApplierTest(
         @Test
         fun `새로 넣은 헤더 수를 결과형과 순위형을 합쳐 돌려준다`() {
             val battleAt = recentBattleAt()
-            val savedBattle = createResultBattle("saved-battle-key", battleAt, "#A1")
+            val savedBattle = createResultBattle(battleKey = "saved-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1")
             sut.apply(listOf(savedBattle))
 
             val actual =
                 sut.apply(
                     listOf(
                         savedBattle,
-                        createResultBattle("new-result-battle-key", battleAt, "#A1"),
-                        createResultBattle("new-result-battle-key", battleAt, "#B4"),
-                        createRankBattle("new-rank-battle-key", battleAt, "#SOLO1"),
-                        createResultBattle("expanded-battle-key", battleAt, "#A1", brawlersExpanded = true),
+                        createResultBattle(battleKey = "new-result-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                        createResultBattle(battleKey = "new-result-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#B4"),
+                        createRankBattle(battleKey = "new-rank-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#SOLO1"),
+                        createResultBattle(
+                            battleKey = "expanded-battle-key",
+                            battleAt = battleAt,
+                            playerBrawlStarsTag = "#A1",
+                            brawlersExpanded = true,
+                        ),
                     ),
                 )
 
@@ -673,8 +690,8 @@ class CollectionBattleAggregateApplierTest(
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
-                    createResultBattle("same-battle-key", battleAt, "#A1"),
-                    createResultBattle("same-battle-key", battleAt, "#B4"),
+                    createResultBattle(battleKey = "same-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                    createResultBattle(battleKey = "same-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#B4"),
                 )
 
             sut.apply(battles)
@@ -693,8 +710,8 @@ class CollectionBattleAggregateApplierTest(
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
-                    createRankBattle("rollback-rank-battle-key", battleAt, "#SOLO1"),
-                    createResultBattle("rollback-result-battle-key", battleAt, "#A1"),
+                    createRankBattle(battleKey = "rollback-rank-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#SOLO1"),
+                    createResultBattle(battleKey = "rollback-result-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
                 )
 
             assertThatThrownBy { sut.apply(battles) }
@@ -714,11 +731,16 @@ class CollectionBattleAggregateApplierTest(
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
-                    createRankBattle("rank-battle-key-1", battleAt, "#SOLO1"),
-                    createRankBattle("rank-battle-key-2", battleAt, "#T0P0", teams = createTeams(teamCount = 10, teamSize = 1)),
-                    createResultBattle("result-battle-key-1", battleAt, "#A1"),
-                    createResultBattle("result-battle-key-2", battleAt, "#A1"),
-                    createResultBattle("result-battle-key-3", battleAt, "#A1"),
+                    createRankBattle(battleKey = "rank-battle-key-1", battleAt = battleAt, playerBrawlStarsTag = "#SOLO1"),
+                    createRankBattle(
+                        battleKey = "rank-battle-key-2",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#T0P0",
+                        teams = createTeams(teamCount = 10, teamSize = 1),
+                    ),
+                    createResultBattle(battleKey = "result-battle-key-1", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                    createResultBattle(battleKey = "result-battle-key-2", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                    createResultBattle(battleKey = "result-battle-key-3", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
                 )
 
             sut.apply(battles)
@@ -769,12 +791,18 @@ class CollectionBattleAggregateApplierTest(
                 callOriginal()
             }
             val applier =
-                CollectionBattleAggregateApplier(clock, rankRepository, resultRepository, teamPlayerRepository, collectionEventModeSnapshot)
+                CollectionBattleAggregateApplier(
+                    clock = clock,
+                    collectionRankBattleRepository = rankRepository,
+                    collectionResultBattleRepository = resultRepository,
+                    collectionBattleTeamPlayerRepository = teamPlayerRepository,
+                    collectionEventModeSnapshot = collectionEventModeSnapshot,
+                )
             val battleAt = recentBattleAt()
             val battles =
                 listOf(
-                    createResultBattle("order-result-battle-key", battleAt, "#A1"),
-                    createRankBattle("order-rank-battle-key", battleAt, "#SOLO1"),
+                    createResultBattle(battleKey = "order-result-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                    createRankBattle(battleKey = "order-rank-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#SOLO1"),
                 )
 
             applier.apply(battles)
@@ -798,7 +826,12 @@ class CollectionBattleAggregateApplierTest(
         fun `트로피전은 한 명이라도 1000 미만이면 저장하지 않는다`() {
             // given
             val battle =
-                createResultBattle("trophy-999-battle-key", recentBattleAt(), "#A1", teams = createTeam3v3(lastPlayerTrophies = 999))
+                createResultBattle(
+                    battleKey = "trophy-999-battle-key",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#A1",
+                    teams = createTeam3v3(lastPlayerTrophies = 999),
+                )
 
             // when
             sut.apply(listOf(battle))
@@ -811,7 +844,12 @@ class CollectionBattleAggregateApplierTest(
         fun `트로피전은 가장 낮은 플레이어가 1000 이면 저장한다`() {
             // given
             val battle =
-                createResultBattle("trophy-1000-battle-key", recentBattleAt(), "#A1", teams = createTeam3v3(lastPlayerTrophies = 1000))
+                createResultBattle(
+                    battleKey = "trophy-1000-battle-key",
+                    battleAt = recentBattleAt(),
+                    playerBrawlStarsTag = "#A1",
+                    teams = createTeam3v3(lastPlayerTrophies = 1000),
+                )
 
             // when
             sut.apply(listOf(battle))
@@ -908,8 +946,13 @@ class CollectionBattleAggregateApplierTest(
                 )
             val battles =
                 listOf(
-                    createResultBattle("duplicated-brawler-battle-key", battleAt, "#A1", teams = duplicated),
-                    createResultBattle("normal-battle-key", battleAt, "#A1"),
+                    createResultBattle(
+                        battleKey = "duplicated-brawler-battle-key",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#A1",
+                        teams = duplicated,
+                    ),
+                    createResultBattle(battleKey = "normal-battle-key", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
                 )
 
             sut.apply(battles)
@@ -928,8 +971,8 @@ class CollectionBattleAggregateApplierTest(
             val staleAt = clock.instant().minus(Duration.ofDays(8))
             val battles =
                 listOf(
-                    createResultBattle("stale-result", staleAt, "#A1"),
-                    createRankBattle("stale-rank", staleAt, "#SOLO1"),
+                    createResultBattle(battleKey = "stale-result", battleAt = staleAt, playerBrawlStarsTag = "#A1"),
+                    createRankBattle(battleKey = "stale-rank", battleAt = staleAt, playerBrawlStarsTag = "#SOLO1"),
                     createResultBattle(
                         battleKey = "expanded-duel",
                         battleAt = battleAt,
@@ -939,13 +982,18 @@ class CollectionBattleAggregateApplierTest(
                         mode = "duels",
                         brawlersExpanded = true,
                     ),
-                    withoutEvent(createResultBattle("missing-event", battleAt, "#A1")),
-                    createResultBattle("friendly", battleAt, "#A1", type = "friendly"),
-                    createResultBattle("duplicate-brawler", battleAt, "#A1", teams = createDuplicateBrawlerTeam3v3()),
+                    withoutEvent(createResultBattle(battleKey = "missing-event", battleAt = battleAt, playerBrawlStarsTag = "#A1")),
+                    createResultBattle(battleKey = "friendly", battleAt = battleAt, playerBrawlStarsTag = "#A1", type = "friendly"),
+                    createResultBattle(
+                        battleKey = "duplicate-brawler",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#A1",
+                        teams = createDuplicateBrawlerTeam3v3(),
+                    ),
                     createRankBattle(
-                        "showdown-999",
-                        battleAt,
-                        "#SOLO1",
+                        battleKey = "showdown-999",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#SOLO1",
                         type = "ranked",
                         teams = createSoloTeams(lastPlayerTrophies = 999),
                     ),
@@ -956,11 +1004,28 @@ class CollectionBattleAggregateApplierTest(
                         teams = createTeam3v3(lastPlayerTrophies = RankedRank.DIAMOND_3.value),
                         type = "soloRanked",
                     ),
-                    createResultBattle("wipeout", battleAt, "#A1", modeBrawlStarsId = 25L, mode = "wipeout"),
-                    createRankBattle("showdown-9-teams", battleAt, "#T0P0", teams = createTeams(teamCount = 9, teamSize = 1)),
-                    createRankBattle("showdown-no-rank", battleAt, "#SOLO1", battleRank = null, result = "victory"),
-                    createRankBattle("showdown-target", battleAt, "#SOLO1"),
-                    createResultBattle("result-target", battleAt, "#A1"),
+                    createResultBattle(
+                        battleKey = "wipeout",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#A1",
+                        modeBrawlStarsId = 25L,
+                        mode = "wipeout",
+                    ),
+                    createRankBattle(
+                        battleKey = "showdown-9-teams",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#T0P0",
+                        teams = createTeams(teamCount = 9, teamSize = 1),
+                    ),
+                    createRankBattle(
+                        battleKey = "showdown-no-rank",
+                        battleAt = battleAt,
+                        playerBrawlStarsTag = "#SOLO1",
+                        battleRank = null,
+                        result = "victory",
+                    ),
+                    createRankBattle(battleKey = "showdown-target", battleAt = battleAt, playerBrawlStarsTag = "#SOLO1"),
+                    createResultBattle(battleKey = "result-target", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
                 )
 
             // when
@@ -1020,15 +1085,15 @@ class CollectionBattleAggregateApplierTest(
         fun `대상 수는 이미 있거나 같은 키인 전투를 빼기 전에 센다`() {
             // given
             val battleAt = recentBattleAt()
-            sut.apply(listOf(createResultBattle("saved", battleAt, "#A1")))
+            sut.apply(listOf(createResultBattle(battleKey = "saved", battleAt = battleAt, playerBrawlStarsTag = "#A1")))
 
             // when
             val actual =
                 sut.apply(
                     listOf(
-                        createResultBattle("saved", battleAt, "#A1"),
-                        createResultBattle("new", battleAt, "#A1"),
-                        createResultBattle("new", battleAt, "#B4"),
+                        createResultBattle(battleKey = "saved", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                        createResultBattle(battleKey = "new", battleAt = battleAt, playerBrawlStarsTag = "#A1"),
+                        createResultBattle(battleKey = "new", battleAt = battleAt, playerBrawlStarsTag = "#B4"),
                     ),
                 )
 
@@ -1044,11 +1109,11 @@ class CollectionBattleAggregateApplierTest(
 
         private fun applierAt(now: Instant) =
             CollectionBattleAggregateApplier(
-                Clock.fixed(now, KOREA_ZONE),
-                collectionRankBattleRepository,
-                collectionResultBattleRepository,
-                teamPlayerRepository,
-                collectionEventModeSnapshot,
+                clock = Clock.fixed(now, KOREA_ZONE),
+                collectionRankBattleRepository = collectionRankBattleRepository,
+                collectionResultBattleRepository = collectionResultBattleRepository,
+                collectionBattleTeamPlayerRepository = teamPlayerRepository,
+                collectionEventModeSnapshot = collectionEventModeSnapshot,
             )
 
         private fun trioAt(
@@ -1057,15 +1122,26 @@ class CollectionBattleAggregateApplierTest(
             collectorTag: String,
             battleRank: Int,
             teams: List<List<BattleTeamPlayer>>,
-        ) = createRankBattle(battleKey, battleAt, collectorTag, modeBrawlStarsId = 38L, teams = teams, battleRank = battleRank)
+        ) = createRankBattle(
+            battleKey = battleKey,
+            battleAt = battleAt,
+            playerBrawlStarsTag = collectorTag,
+            modeBrawlStarsId = 38L,
+            teams = teams,
+            battleRank = battleRank,
+        )
 
         @Test
         fun `시작일 0시의 같은 로비를 다른 팀의 수집자가 차례로 넘기면 로비 키로 한 줄만 저장한다`() {
             val teams = createTeams(teamCount = 4, teamSize = 3)
             val applier = applierAt(startAt.plus(Duration.ofHours(12)))
 
-            applier.apply(listOf(trioAt("team-key-0", startAt, "#T0P0", 1, teams)))
-            applier.apply(listOf(trioAt("team-key-1", startAt, "#T1P0", 2, teams)))
+            applier.apply(
+                listOf(trioAt(battleKey = "team-key-0", battleAt = startAt, collectorTag = "#T0P0", battleRank = 1, teams = teams)),
+            )
+            applier.apply(
+                listOf(trioAt(battleKey = "team-key-1", battleAt = startAt, collectorTag = "#T1P0", battleRank = 2, teams = teams)),
+            )
 
             val saved = collectionRankBattleRepository.findAll().single()
             assertThat(saved.playerBrawlStarsTag).isEqualTo("#T0P0")
@@ -1079,7 +1155,12 @@ class CollectionBattleAggregateApplierTest(
             val teams = createTeams(teamCount = 4, teamSize = 3)
 
             applierAt(startAt.plus(Duration.ofHours(12)))
-                .apply(listOf(trioAt("team-key-0", startAt, "#T0P0", 1, teams), trioAt("team-key-1", startAt, "#T1P0", 2, teams)))
+                .apply(
+                    listOf(
+                        trioAt(battleKey = "team-key-0", battleAt = startAt, collectorTag = "#T0P0", battleRank = 1, teams = teams),
+                        trioAt(battleKey = "team-key-1", battleAt = startAt, collectorTag = "#T1P0", battleRank = 2, teams = teams),
+                    ),
+                )
 
             assertThat(collectionRankBattleRepository.findAll().single().playerBrawlStarsTag).isEqualTo("#T0P0")
         }
@@ -1090,8 +1171,12 @@ class CollectionBattleAggregateApplierTest(
             val battleAt = startAt.minusSeconds(1)
             val applier = applierAt(startAt.plus(Duration.ofHours(12)))
 
-            applier.apply(listOf(trioAt("team-key-0", battleAt, "#T0P0", 1, teams)))
-            applier.apply(listOf(trioAt("team-key-1", battleAt, "#T1P0", 2, teams)))
+            applier.apply(
+                listOf(trioAt(battleKey = "team-key-0", battleAt = battleAt, collectorTag = "#T0P0", battleRank = 1, teams = teams)),
+            )
+            applier.apply(
+                listOf(trioAt(battleKey = "team-key-1", battleAt = battleAt, collectorTag = "#T1P0", battleRank = 2, teams = teams)),
+            )
 
             assertThat(collectionRankBattleRepository.findAll().map { it.battleKey }).containsExactlyInAnyOrder("team-key-0", "team-key-1")
         }
@@ -1100,7 +1185,13 @@ class CollectionBattleAggregateApplierTest(
     private fun findTeamPlayerRows(
         table: CollectionBattleTeamPlayerTable,
         battleAt: Instant,
-    ): List<CollectionBattleTeamPlayerRow> = teamPlayerRepository.findAll(table, listOf(battleAt.toKoreaLocalDate()), 0L, Long.MAX_VALUE)
+    ): List<CollectionBattleTeamPlayerRow> =
+        teamPlayerRepository.findAll(
+            table = table,
+            battleDates = listOf(battleAt.toKoreaLocalDate()),
+            fromBattleId = 0L,
+            toBattleId = Long.MAX_VALUE,
+        )
 
     private fun countRows(table: CollectionBattleTeamPlayerTable): Long =
         jdbcTemplate.queryForObject("select count(*) from ${table.tableName}", Long::class.java)!!

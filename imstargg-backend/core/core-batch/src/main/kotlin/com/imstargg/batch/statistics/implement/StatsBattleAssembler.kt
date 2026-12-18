@@ -31,7 +31,7 @@ class StatsBattleAssembler(
             val id = battle.id!!
             StatsResultBattle(
                 header = headerOf(id, battle),
-                teams = teamsOf(table, id, battle.teams, rowTeamsById),
+                teams = teamsOf(table = table, id = id, document = battle.teams, rowTeamsById = rowTeamsById),
                 result = battle.result,
                 starPlayerBrawlStarsTag = battle.starPlayerBrawlStarsTag,
                 duration = battle.duration,
@@ -46,7 +46,7 @@ class StatsBattleAssembler(
             val id = battle.id!!
             StatsRankBattle(
                 header = headerOf(id, battle),
-                teams = teamsOf(table, id, battle.teams, rowTeamsById),
+                teams = teamsOf(table = table, id = id, document = battle.teams, rowTeamsById = rowTeamsById),
                 battleRank = battle.battleRank,
             )
         }
@@ -102,7 +102,13 @@ class StatsBattleAssembler(
         }
         if (targetIds.isEmpty()) return emptyMap()
 
-        val rows = teamPlayerRepository.findAll(table, battleDates, fromBattleId, toBattleId)
+        val rows =
+            teamPlayerRepository.findAll(
+                table = table,
+                battleDates = battleDates,
+                fromBattleId = fromBattleId,
+                toBattleId = toBattleId,
+            )
         val teamsById = HashMap<Long, MutableList<MutableList<StatsBattleTeamPlayer>>>(targetIds.size * 2)
         var currentBattleId: Long? = null
         var currentTeams: MutableList<MutableList<StatsBattleTeamPlayer>> = ArrayList()

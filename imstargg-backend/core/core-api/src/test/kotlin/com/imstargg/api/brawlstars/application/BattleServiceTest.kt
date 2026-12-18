@@ -59,7 +59,13 @@ class BattleServiceTest(
         eventService.search("광산")
         val eventId = 15_000_876L
         eventJpaRepository.save(BattleEventEntity(brawlStarsId = eventId, mode = null, mapName = "Hard Rock Mine"))
-        imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, eventId, "event/map/hard-rock-mine.webp"))
+        imageJpaRepository.save(
+            BrawlStarsImageEntity(
+                type = BrawlStarsImageType.BATTLE_EVENT_MAP,
+                brawlStarsId = eventId,
+                storedName = "event/map/hard-rock-mine.webp",
+            ),
+        )
         battleJpaRepository.save(
             aBattleEntity().withPlayer(player).withEvent(defaultBattleEventEmbeddable().copy(brawlStarsId = eventId)).build(),
         )

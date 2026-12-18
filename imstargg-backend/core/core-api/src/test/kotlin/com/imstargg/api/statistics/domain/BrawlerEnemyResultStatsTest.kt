@@ -21,7 +21,7 @@ class BrawlerEnemyResultStatsTest {
     @Test
     fun `픽률 분모는 X 의 게임 수(Σ total ÷ 3)`() {
         // given - 상대 5명 각 총 30 → Σ 150 → X 게임 50
-        val counts = listOf(20L, 30L, 40L, 50L, 60L).map { count(it, victoryCount = 15, defeatCount = 15) }
+        val counts = listOf(20L, 30L, 40L, 50L, 60L).map { count(enemyBrawlerId = it, victoryCount = 15, defeatCount = 15) }
 
         // when
         val sut = BrawlerEnemyResultStats.create(counts)
@@ -39,9 +39,9 @@ class BrawlerEnemyResultStatsTest {
         // given
         val counts =
             listOf(
-                count(20L, victoryCount = 20, defeatCount = 10),
-                count(30L, victoryCount = 10, defeatCount = 20),
-                count(40L, victoryCount = 15, defeatCount = 15),
+                count(enemyBrawlerId = 20L, victoryCount = 20, defeatCount = 10),
+                count(enemyBrawlerId = 30L, victoryCount = 10, defeatCount = 20),
+                count(enemyBrawlerId = 40L, victoryCount = 15, defeatCount = 15),
             )
 
         // when
@@ -58,11 +58,11 @@ class BrawlerEnemyResultStatsTest {
         // given - 30판 3명 + 29판 1명 + 1판 1명 → Σ 120 → X 게임 40. 빠진 행도 분모에는 들어간다.
         val counts =
             listOf(
-                count(20L, victoryCount = 15, defeatCount = 15),
-                count(30L, victoryCount = 15, defeatCount = 15),
-                count(40L, victoryCount = 15, defeatCount = 15),
-                count(50L, victoryCount = 15, defeatCount = 14),
-                count(60L, victoryCount = 1, defeatCount = 0),
+                count(enemyBrawlerId = 20L, victoryCount = 15, defeatCount = 15),
+                count(enemyBrawlerId = 30L, victoryCount = 15, defeatCount = 15),
+                count(enemyBrawlerId = 40L, victoryCount = 15, defeatCount = 15),
+                count(enemyBrawlerId = 50L, victoryCount = 15, defeatCount = 14),
+                count(enemyBrawlerId = 60L, victoryCount = 1, defeatCount = 0),
             )
 
         // when

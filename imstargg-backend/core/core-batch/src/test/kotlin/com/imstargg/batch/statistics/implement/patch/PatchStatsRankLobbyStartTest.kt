@@ -42,11 +42,16 @@ class PatchStatsRankLobbyStartTest(
     assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
     private val aggregations =
         PatchStatsAggregations(
-            StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
-            StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
+            StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler),
+            StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler),
         )
     private val rank = aggregations.brawlerBattleRank
 
@@ -151,7 +156,12 @@ class PatchStatsRankLobbyStartTest(
     }
 
     private fun statsOf(patchId: Long): Map<List<String>, List<Long>> =
-        support.statsOf(rank.table.name, rank.table.keyColumns, rank.table.countColumns, patchId)
+        support.statsOf(
+            tableName = rank.table.name,
+            keyColumns = rank.table.keyColumns,
+            countColumns = rank.table.countColumns,
+            brawlStarsPatchId = patchId,
+        )
 
     private fun checkpointOf(patchId: Long): StatsCheckpointEntity =
         checkNotNull(checkpointJpaRepository.findAllByStatsType(rank.statsType).find { it.brawlStarsPatchId == patchId }) {

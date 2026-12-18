@@ -93,35 +93,55 @@ class BrawlerTrioResultStatsTest {
     @Test
     fun `픽률 분모는 X 줄 합 그대로이고 하한 아래 항목도 들어간다`() {
         // Σn = 40 + 30 + 20 = 90 → X 의 팀 90
-        val items = statsOf(count(2, 3, 20, 20), count(2, 4, 15, 15), count(3, 4, 10, 10)).items
+        val items =
+            statsOf(
+                count(pair1 = 2, pair2 = 3, victory = 20, defeat = 20),
+                count(pair1 = 2, pair2 = 4, victory = 15, defeat = 15),
+                count(pair1 = 3, pair2 = 4, victory = 10, defeat = 10),
+            ).items
         assertThat(items.map { item -> item.pairBrawlerIds.map { it.value } to item.pickRate })
             .containsExactlyInAnyOrder(listOf(2L, 3L) to 40.0 / 90, listOf(2L, 4L) to 30.0 / 90)
     }
 
     @Test
     fun `기준은 X 자기 평균 승률이다`() {
-        assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), count(3, 4, 1200, 1800)))
-            .containsExactly(listOf(2L, 4L), listOf(2L, 3L), listOf(3L, 4L))
+        assertThat(
+            pairIdsOf(
+                count(pair1 = 2, pair2 = 3, victory = 15, defeat = 15),
+                count(pair1 = 2, pair2 = 4, victory = 282, defeat = 318),
+                count(pair1 = 3, pair2 = 4, victory = 1200, defeat = 1800),
+            ),
+        ).containsExactly(listOf(2L, 4L), listOf(2L, 3L), listOf(3L, 4L))
     }
 
     @Test
     fun `기준 승률은 하한 아래 항목까지 넣어 낸다`() {
         // 하한 아래 100개를 빼고 기준을 내면 (2, 3), (2, 4) 순이다
-        val belowMinimum = (100L..199L).map { count(it, it + 100, 0, 29) }
-        assertThat(pairIdsOf(count(2, 3, 15, 15), count(2, 4, 282, 318), *belowMinimum.toTypedArray()))
-            .containsExactly(listOf(2L, 4L), listOf(2L, 3L))
+        val belowMinimum = (100L..199L).map { count(pair1 = it, pair2 = it + 100, victory = 0, defeat = 29) }
+        assertThat(
+            pairIdsOf(
+                count(pair1 = 2, pair2 = 3, victory = 15, defeat = 15),
+                count(pair1 = 2, pair2 = 4, victory = 282, defeat = 318),
+                *belowMinimum.toTypedArray(),
+            ),
+        ).containsExactly(listOf(2L, 4L), listOf(2L, 3L))
     }
 
     @Test
     fun `수축 승률과 전투 수가 같으면 짝1, 짝2 순이다`() {
-        assertThat(pairIdsOf(count(3, 4, 20, 20), count(2, 5, 20, 20), count(2, 4, 20, 20)))
-            .containsExactly(listOf(2L, 4L), listOf(2L, 5L), listOf(3L, 4L))
+        assertThat(
+            pairIdsOf(
+                count(pair1 = 3, pair2 = 4, victory = 20, defeat = 20),
+                count(pair1 = 2, pair2 = 5, victory = 20, defeat = 20),
+                count(pair1 = 2, pair2 = 4, victory = 20, defeat = 20),
+            ),
+        ).containsExactly(listOf(2L, 4L), listOf(2L, 5L), listOf(3L, 4L))
     }
 
     @Test
     fun `수축 승률 내림차순이고 상위 200 개만 남는다`() {
         // 짝 (k + 1, k + 2) 의 승은 k, 패는 201 이다. k 가 클수록 수축 승률이 높다
-        val ids = pairIdsOf(*(1L..201L).map { count(it + 1, it + 2, it, 201) }.toTypedArray())
+        val ids = pairIdsOf(*(1L..201L).map { count(pair1 = it + 1, pair2 = it + 2, victory = it, defeat = 201) }.toTypedArray())
         assertThat(ids).hasSize(200)
         assertThat(ids.first()).isEqualTo(listOf(202L, 203L))
         assertThat(ids.last()).isEqualTo(listOf(3L, 4L))

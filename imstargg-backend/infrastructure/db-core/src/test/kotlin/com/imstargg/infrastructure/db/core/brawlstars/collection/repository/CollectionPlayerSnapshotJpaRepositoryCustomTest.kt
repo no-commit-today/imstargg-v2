@@ -32,7 +32,7 @@ class CollectionPlayerSnapshotJpaRepositoryCustomTest(
         val collected = mutableListOf<Long>()
         var cursor = Instant.parse("1970-01-01T00:00:00Z") to 0L
         while (true) {
-            val page = sut.findAllAfter(cursor.first, cursor.second, 2L)
+            val page = sut.findAllAfter(receivedAt = cursor.first, collectionPlayerId = cursor.second, limit = 2L)
             if (page.isEmpty()) break
             collected += page.map { it.collectionPlayerId }
             cursor = page.last().receivedAt to page.last().collectionPlayerId
@@ -50,7 +50,7 @@ class CollectionPlayerSnapshotJpaRepositoryCustomTest(
         entityManager.clear()
 
         // when
-        val result = sut.findAllAfter(t, 5L, 10L)
+        val result = sut.findAllAfter(receivedAt = t, collectionPlayerId = 5L, limit = 10L)
 
         // then
         assertThat(result.map { it.collectionPlayerId }).containsExactly(7L)
@@ -64,7 +64,7 @@ class CollectionPlayerSnapshotJpaRepositoryCustomTest(
         entityManager.clear()
 
         // when
-        val result = sut.findAllAfter(t, 0L, 10L)
+        val result = sut.findAllAfter(receivedAt = t, collectionPlayerId = 0L, limit = 10L)
 
         // then
         assertThat(result.map { it.collectionPlayerId }).containsExactly(9L)

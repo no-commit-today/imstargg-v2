@@ -72,11 +72,11 @@ private fun modulithHits(apps: ReadApps): List<Violation> =
                 val target = typeNameOf(dependency.targetType)
                 buildList {
                     if (allowedAccess(sourceDomain, targetModule.identifier.toString()) == null) {
-                        add(Violation(CrossDomainRule.DIRECTION.name, source, target))
+                        add(Violation(rule = CrossDomainRule.DIRECTION.name, source = source, target = target))
                     }
                     // 도메인 루트의 타입은 Modulith 가 노출로 보지만 공개가 아니다([isPublicType])
                     if (!isPublicType(targetModule, dependency.targetType)) {
-                        add(Violation(CrossDomainRule.NON_PUBLIC.name, source, target))
+                        add(Violation(rule = CrossDomainRule.NON_PUBLIC.name, source = source, target = target))
                     }
                 }
             }
@@ -94,8 +94,8 @@ private fun konsistHits(
         val sourcePackage = file.packagee!!.name
         val source = sourceFileOf(file)
         file.imports.flatMap { import ->
-            importRules(basePackage, sourcePackage, import.name, import.isWildcard)
-                .map { Violation(it.name, source, import.name) }
+            importRules(basePackage = basePackage, sourcePackage = sourcePackage, importName = import.name, isWildcard = import.isWildcard)
+                .map { Violation(rule = it.name, source = source, target = import.name) }
         }
     }
 

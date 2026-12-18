@@ -95,13 +95,13 @@ class CollectionFullBattleAccumulationServiceTest {
         // given
         val sut = service()
         val isTarget = slot<(CollectionPlayerEntity) -> Boolean>()
-        every { targetReader.read(any(), any(), capture(isTarget)) } returns targets(players(1L..1L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = capture(isTarget)) } returns targets(players(1L..1L))
 
         // when
         sut.accumulate()
 
         // then
-        verify(exactly = 1) { targetReader.read(1, any(), any()) }
+        verify(exactly = 1) { targetReader.read(neededCount = 1, rate = any(), isTarget = any()) }
         val condition = isTarget.captured
         assertThat(condition(entity(statsTarget = false, status = CollectionPlayerStatus.ACTIVE))).isTrue()
         assertThat(condition(entity(statsTarget = true, status = CollectionPlayerStatus.ACTIVE))).isTrue()
@@ -114,7 +114,7 @@ class CollectionFullBattleAccumulationServiceTest {
         // given
         val sut = service()
         val log = battleLog(battleCount = 3)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..1L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..1L))
         every { logReader.read("#P1") } returns log
         every { retryingWriter.write(log.battles) } returns CollectionFullBattleWriteResult(insertedCount = 2, retryCount = 1)
 
@@ -138,7 +138,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `404 면 전투 기록 없음으로 표시하고 404 로 센다`() {
         // given
         val sut = service()
-        every { targetReader.read(any(), any(), any()) } returns targets(players(7L..7L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(7L..7L))
         every { logReader.read("#P7") } throws clientError(HttpStatus.NOT_FOUND)
 
         // when
@@ -155,7 +155,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `429 면 따로 세고 상태를 바꾸지 않으며 남은 플레이어를 부르지 않는다`() {
         // given
         val sut = service(playerCount = 2)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { logReader.read("#P1") } throws clientError(HttpStatus.TOO_MANY_REQUESTS)
 
         // when
@@ -174,7 +174,7 @@ class CollectionFullBattleAccumulationServiceTest {
         // given
         val sut = service()
         val log = battleLog(battleCount = 23, unbuildableCount = 2)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..1L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..1L))
         every { logReader.read("#P1") } returns log
         every { retryingWriter.write(log.battles) } returns CollectionFullBattleWriteResult(insertedCount = 23, retryCount = 0)
 
@@ -190,14 +190,15 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `뽑기가 던지면 실패한 틱으로 세고 다음 틱이 돈다`() {
         // given
         val sut = service()
-        every { targetReader.read(any(), any(), any()) } throws RuntimeException("db down") andThen targets(players(1L..1L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } throws RuntimeException("db down") andThen
+            targets(players(1L..1L))
         sut.accumulate()
 
         // when
         sut.accumulate()
 
         // then
-        verify(exactly = 2) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 2) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         verify(exactly = 1) { logReader.read("#P1") }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=1 ", " failedTicks=1 ", " requests=1 ")
@@ -207,7 +208,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `점검을 받으면 남은 플레이어를 부르지 않는다`() {
         // given
         val sut = service(playerCount = 2)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { logReader.read("#P1") } throws
             HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)
         sut.accumulate()
@@ -220,7 +221,7 @@ class CollectionFullBattleAccumulationServiceTest {
         // then
         verify(exactly = 1) { maintenanceAutoRegistrar.register() }
         verify(exactly = 0) { logReader.read("#P2") }
-        verify(exactly = 1) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 1) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=1 ", " maintenanceTicks=1 ", " requests=1 ", " underMaintenance=1 ", " failed=0 ")
     }
@@ -229,7 +230,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `저장이 던지면 쓰기 실패로 세고 틱이 끝난다`() {
         // given - 재시도를 다 쓴 실패와 재시도하지 않는 DB 오류
         val sut = service(playerCount = 2)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { logReader.read("#P1") } returns battleLog(battleCount = 4, unbuildableCount = 1)
         every { logReader.read("#P2") } returns battleLog(battleCount = 5)
         every { retryingWriter.write(any()) } throws
@@ -255,7 +256,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `앞 틱이 돌고 있으면 그 틱은 넘기고 넘긴 틱으로 센다`() {
         // given
         val sut = service(executor = holdingExecutor)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..1L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..1L))
         sut.accumulate()
 
         // when
@@ -265,7 +266,7 @@ class CollectionFullBattleAccumulationServiceTest {
         // then
         assertThat(heldTasks).hasSize(1)
         heldTasks.single().run()
-        verify(exactly = 1) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 1) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=1 skippedTicks=2 ")
     }
@@ -274,7 +275,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `틱이 끝나면 다음 틱이 돈다`() {
         // given - 둘째 틱은 예외로 끝난다
         val sut = service(executor = holdingExecutor)
-        every { targetReader.read(any(), any(), any()) } returns
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns
             targets(players(1L..1L)) andThenThrows RuntimeException("db down") andThen targets(players(2L..2L))
         sut.accumulate()
         heldTasks[0].run()
@@ -287,7 +288,7 @@ class CollectionFullBattleAccumulationServiceTest {
         // then
         assertThat(heldTasks).hasSize(3)
         heldTasks[2].run()
-        verify(exactly = 3) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 3) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=2 skippedTicks=0 ", " failedTicks=1 ")
     }
@@ -302,7 +303,7 @@ class CollectionFullBattleAccumulationServiceTest {
                 task.run()
             }
         val sut = service(executor = rejectingOnceExecutor)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..1L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..1L))
         val rejected = catchThrowableOfType(RejectedExecutionException::class.java) { sut.accumulate() }
         assertThat(rejected).isNotNull()
 
@@ -310,7 +311,7 @@ class CollectionFullBattleAccumulationServiceTest {
         sut.accumulate()
 
         // then
-        verify(exactly = 1) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 1) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=1 skippedTicks=0 ", " failedTicks=1 ")
     }
@@ -319,7 +320,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `받은 플레이어가 없으면 호출 없이 끝난다`() {
         // given
         val sut = service()
-        every { targetReader.read(any(), any(), any()) } returns
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns
             CollectionPlayerTargets(players = emptyList(), idCount = 9, candidateCount = 7, targetCount = 0, readCount = 3)
 
         // when
@@ -354,7 +355,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `503 을 받고 점검 등록이 던져도 점검으로 세고 남은 플레이어를 부르지 않는다`() {
         // given
         val sut = service(playerCount = 2)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { logReader.read("#P1") } throws
             HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)
         every { maintenanceAutoRegistrar.register() } throws QueryTimeoutException("lock timeout")
@@ -373,7 +374,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `404 를 받고 상태를 바꾸지 못하면 실패로 센다`() {
         // given
         val sut = service()
-        every { targetReader.read(any(), any(), any()) } returns targets(players(7L..7L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(7L..7L))
         every { logReader.read("#P7") } throws clientError(HttpStatus.NOT_FOUND)
         every { statusUpdater.markBattleLogUnavailable(7L) } throws QueryTimeoutException("lock timeout")
 
@@ -406,7 +407,7 @@ class CollectionFullBattleAccumulationServiceTest {
     fun `인터럽트되면 남은 플레이어를 부르지 않는다`() {
         // given - 첫 플레이어의 저장 중에 인터럽트 표시가 선다
         val sut = service(playerCount = 2)
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L))
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { retryingWriter.write(any()) } answers {
             Thread.currentThread().interrupt()
             CollectionFullBattleWriteResult(insertedCount = 0, retryCount = 0)

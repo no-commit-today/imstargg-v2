@@ -61,7 +61,13 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
             )
 
         repository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rows.shuffled())
-        val found = repository.findAll(CollectionBattleTeamPlayerTable.RESULT, listOf(nextDay, day), 0L, 100L)
+        val found =
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RESULT,
+                battleDates = listOf(nextDay, day),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            )
 
         assertThat(found.map { listOf(it.battleDate, it.battleId, it.teamIdx, it.playerIdx) })
             .containsExactly(
@@ -89,7 +95,13 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
             ),
         )
 
-        val found = repository.findAll(CollectionBattleTeamPlayerTable.RANK, listOf(day), 10L, 20L)
+        val found =
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RANK,
+                battleDates = listOf(day),
+                fromBattleId = 10L,
+                toBattleId = 20L,
+            )
 
         assertThat(found.map { it.battleId }).containsExactly(10L, 15L, 20L)
         assertThat(found).allMatch { it.battleDate == day }
@@ -99,8 +111,20 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
     fun `순위형과 결과형 테이블은 따로다`() {
         repository.saveAll(CollectionBattleTeamPlayerTable.RANK, listOf(aRow(battleId = 10L)))
 
-        val result = repository.findAll(CollectionBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L)
-        val rank = repository.findAll(CollectionBattleTeamPlayerTable.RANK, listOf(day), 0L, 100L)
+        val result =
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RESULT,
+                battleDates = listOf(day),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            )
+        val rank =
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RANK,
+                battleDates = listOf(day),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            )
 
         assertThat(result).isEmpty()
         assertThat(rank).hasSize(1)
@@ -125,7 +149,14 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
             ),
         )
 
-        val found = repository.findAll(CollectionBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L).single()
+        val found =
+            repository
+                .findAll(
+                    table = CollectionBattleTeamPlayerTable.RESULT,
+                    battleDates = listOf(day),
+                    fromBattleId = 0L,
+                    toBattleId = 100L,
+                ).single()
 
         assertThat(found.brawlerName).isEqualTo("")
         assertThat(found.brawlerTrophyChange).isEqualTo(0)
@@ -152,7 +183,13 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
         val rows = listOf(all, statsOnly, bannedOnly, none, statsWithModeStat)
 
         repository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rows)
-        val found = repository.findAll(CollectionBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L)
+        val found =
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RESULT,
+                battleDates = listOf(day),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            )
 
         assertThat(found).containsExactlyElementsOf(rows)
         assertThat(found[1].stats!!.modeStat).isNull()
@@ -179,8 +216,14 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
         )
         jdbcTemplate.update("update stats_result_battle_team_player set $setNullColumns")
 
-        assertThatThrownBy { repository.findAll(CollectionBattleTeamPlayerTable.RESULT, listOf(day), 0L, 100L) }
-            .isInstanceOf(IllegalStateException::class.java)
+        assertThatThrownBy {
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RESULT,
+                battleDates = listOf(day),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            )
+        }.isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("table=stats_result_battle_team_player")
             .hasMessageContaining("battleId=12")
             .hasMessageContaining("teamIdx=1")
@@ -192,10 +235,23 @@ class CollectionBattleTeamPlayerJdbcRepositoryTest(
         repository.saveAll(CollectionBattleTeamPlayerTable.RANK, emptyList())
         repository.saveAll(CollectionBattleTeamPlayerTable.RANK, listOf(aRow(battleId = 10L)))
 
-        val found = repository.findAll(CollectionBattleTeamPlayerTable.RANK, emptyList(), 0L, 100L)
+        val found =
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RANK,
+                battleDates = emptyList(),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            )
 
         assertThat(found).isEmpty()
-        assertThat(repository.findAll(CollectionBattleTeamPlayerTable.RANK, listOf(day), 0L, 100L)).hasSize(1)
+        assertThat(
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RANK,
+                battleDates = listOf(day),
+                fromBattleId = 0L,
+                toBattleId = 100L,
+            ),
+        ).hasSize(1)
     }
 
     @Test

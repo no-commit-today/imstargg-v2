@@ -13,15 +13,15 @@ val PINNED_WRITE_OWNER: Set<Violation> = emptySet()
 val PINNED_SQL_WRITE_FILES: Set<Violation> =
     setOf(
         // §8.4: 문자열 SQL 을 쓰는 파일
-        Violation("STRING_SQL", "com/imstargg/batch/brawlstars/job/collection/PartitionManageJobConfig.kt", ""),
+        Violation(rule = "STRING_SQL", source = "com/imstargg/batch/brawlstars/job/collection/PartitionManageJobConfig.kt", target = ""),
         // §8.4: 문자열 SQL 을 쓰는 파일
-        Violation("STRING_SQL", "com/imstargg/batch/statistics/implement/patch/PatchStatsWriter.kt", ""),
+        Violation(rule = "STRING_SQL", source = "com/imstargg/batch/statistics/implement/patch/PatchStatsWriter.kt", target = ""),
         // §8.4: 문자열 SQL 을 쓰는 파일
         Violation(
-            "STRING_SQL",
-            "com/imstargg/infrastructure/db/core/brawlstars/collection/repository/CollectionBattleTeamPlayerJdbcRepository.kt",
-            "",
+            rule = "STRING_SQL",
+            source = "com/imstargg/infrastructure/db/core/brawlstars/collection/repository/CollectionBattleTeamPlayerJdbcRepository.kt",
+            target = "",
         ),
         // §8.4: 문자열 SQL 을 쓰는 파일
-        Violation("STRING_SQL", "com/imstargg/infrastructure/db/core/lock/PostgresAdvisoryLockTemplate.kt", ""),
+        Violation(rule = "STRING_SQL", source = "com/imstargg/infrastructure/db/core/lock/PostgresAdvisoryLockTemplate.kt", target = ""),
     )

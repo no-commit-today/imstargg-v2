@@ -97,13 +97,14 @@ class CollectionBattleAccumulationServiceTallyTest {
     fun `표시되고 ACTIVE 인 것만 대상이라는 조건으로 뽑는다`() {
         // given
         val isTarget = slot<(CollectionPlayerEntity) -> Boolean>()
-        every { targetReader.read(any(), any(), capture(isTarget)) } returns targets(players(1L..5L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = capture(isTarget)) } returns
+            targets(players(1L..5L), readCount = 1)
 
         // when
         sut.accumulate()
 
         // then
-        verify(exactly = 1) { targetReader.read(properties.playerCount, any(), any()) }
+        verify(exactly = 1) { targetReader.read(neededCount = properties.playerCount, rate = any(), isTarget = any()) }
         val condition = isTarget.captured
         assertThat(condition(entity(statsTarget = true, status = CollectionPlayerStatus.ACTIVE))).isTrue()
         assertThat(condition(entity(statsTarget = false, status = CollectionPlayerStatus.ACTIVE))).isFalse()
@@ -114,7 +115,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `받은 플레이어가 모자라면 받은 만큼만 부르고 모자란 틱으로 센다`() {
         // given
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L), readCount = 3)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L), readCount = 3)
 
         // when
         sut.accumulate()
@@ -135,7 +136,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `받은 플레이어가 없으면 호출 없이 예외 없이 끝난다`() {
         // given - 풀이 빈 틱과 조건에 맞는 줄이 없는 틱
-        every { targetReader.read(any(), any(), any()) } returnsMany
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returnsMany
             listOf(
                 CollectionPlayerTargets(players = emptyList(), idCount = 0, candidateCount = 0, targetCount = 0, readCount = 3),
                 CollectionPlayerTargets(players = emptyList(), idCount = 300, candidateCount = 250, targetCount = 0, readCount = 3),
@@ -162,7 +163,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `요약에 요청과 결과와 넣은 전투 수가 실린다`() {
         // given - 성공 셋(넣은 전투 7) · 404 하나 · 429 하나
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..5L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..5L), readCount = 1)
         every { battleLogReader.read("#P4", any()) } throws clientError(HttpStatus.NOT_FOUND)
         every { battleLogReader.read("#P5", any()) } throws clientError(HttpStatus.TOO_MANY_REQUESTS)
         every { aggregator.aggregate(any()) } returnsMany listOf(inserted(2), inserted(2), inserted(3))
@@ -186,7 +187,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `요약에 성공한 요청들의 대상 수와 이유 · 결과 유형별 거른 수가 실린다`() {
         // given - 성공 둘. 쇼다운에서 트로피 하한과 팀 구성 불일치를 따로 센다
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L), readCount = 1)
         every { aggregator.aggregate(any()) } returnsMany
             listOf(
                 CollectionBattleAggregateResult(
@@ -236,7 +237,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `점검 응답과 그 밖의 실패를 가른다`() {
         // given - 503 · 403 · 읽기 시간 초과 · 저장 실패(재시도 소진) · 404 표시 실패
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..5L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..5L), readCount = 1)
         every { battleLogReader.read("#P1", any()) } throws
             HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)
         every { battleLogReader.read("#P2", any()) } throws clientError(HttpStatus.FORBIDDEN)
@@ -264,10 +265,10 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `요약에 고른 ID 와 맞은 수와 그 비율이 실린다`() {
         // given
-        every { targetReader.read(any(), any(), any()) } returnsMany
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returnsMany
             listOf(
-                CollectionPlayerTargets(players(1L..5L), idCount = 12, candidateCount = 10, targetCount = 9, readCount = 1),
-                CollectionPlayerTargets(players(6L..10L), idCount = 24, candidateCount = 20, targetCount = 8, readCount = 2),
+                CollectionPlayerTargets(players = players(1L..5L), idCount = 12, candidateCount = 10, targetCount = 9, readCount = 1),
+                CollectionPlayerTargets(players = players(6L..10L), idCount = 24, candidateCount = 20, targetCount = 8, readCount = 2),
             )
         sut.accumulate()
         sut.accumulate()
@@ -350,7 +351,7 @@ class CollectionBattleAccumulationServiceTallyTest {
         sut.accumulate()
 
         // then
-        verify(exactly = 0) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 0) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         verify(exactly = 0) { battleLogReader.read(any(), any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=0 ", " maintenanceTicks=1 ", " requests=0 ", " targetRate=-")
@@ -359,7 +360,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `모은 것이 없으면 요약을 남기지 않는다`() {
         // given
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..5L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..5L), readCount = 1)
         sut.accumulate()
         sut.logSummary()
         logAppender.list.clear()
@@ -374,7 +375,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `503 을 받고 점검 등록이 던져도 점검 응답으로 센다`() {
         // given
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..2L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L), readCount = 1)
         every { battleLogReader.read(any(), any()) } throws
             HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)
         every { maintenanceAutoRegistrar.register() } throws QueryTimeoutException("lock timeout")
@@ -391,7 +392,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `404 를 받고 상태를 바꾸지 못하면 실패로 센다`() {
         // given
-        every { targetReader.read(any(), any(), any()) } returns targets(players(1L..1L), readCount = 1)
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..1L), readCount = 1)
         every { battleLogReader.read("#P1", any()) } throws clientError(HttpStatus.NOT_FOUND)
         every { statusUpdater.markBattleLogUnavailable(1L) } throws QueryTimeoutException("lock timeout")
 
@@ -406,7 +407,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     @Test
     fun `뽑기가 던지면 실패한 틱으로 세고 오류 로그를 남기며 삼킨다`() {
         // given
-        every { targetReader.read(any(), any(), any()) } throws QueryTimeoutException("db down") andThen
+        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } throws QueryTimeoutException("db down") andThen
             targets(players(1L..1L), readCount = 1)
         sut.accumulate()
 
@@ -431,7 +432,7 @@ class CollectionBattleAccumulationServiceTallyTest {
         sut.accumulate()
 
         // then
-        verify(exactly = 0) { targetReader.read(any(), any(), any()) }
+        verify(exactly = 0) { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains("ticks=0 ", " maintenanceTicks=0 ", " requests=0 ", " failedTicks=1 ")
     }

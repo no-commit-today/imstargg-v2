@@ -46,11 +46,16 @@ class PatchStatsBotMonitorTest(
     assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
     private val base =
         PatchStatsAggregations(
-            StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
-            StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
+            StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler),
+            StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler),
         ).brawlerBattleResult
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()

@@ -51,7 +51,7 @@ class CollectionFullBattleLogReaderTest {
                 items =
                     listOf(
                         createBattleResponse(tag),
-                        createBattleResponse(tag, minute = 5, enemyTeam = emptyList()),
+                        createBattleResponse(playerTag = tag, minute = 5, enemyTeam = emptyList()),
                         createBattleResponse(tag, minute = 10),
                     ),
                 paging = null,

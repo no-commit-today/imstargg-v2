@@ -60,8 +60,8 @@ fun writeOwnerViolations(basePackage: String): Set<Violation> {
                             WriteOwnerRule.WRITE_CACHE
                         else -> null
                     }
-                if (rule == null || !isWrite(rule, owner, call)) return@mapNotNull null
-                Violation(rule.name, sourceFileOf(source), "${typeNameOf(owner)}#${call.target.name}")
+                if (rule == null || !isWrite(rule = rule, owner = owner, call = call)) return@mapNotNull null
+                Violation(rule = rule.name, source = sourceFileOf(source), target = "${typeNameOf(owner)}#${call.target.name}")
             }
         }.toSet()
 }

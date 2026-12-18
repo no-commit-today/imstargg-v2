@@ -29,8 +29,8 @@ class BrawlerEnemyBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsR
 
         for (team in battle.playerTeams()) {
             for (enemyTeam in battle.enemyTeams()) {
-                doAggregate(team, enemyTeam, battleType, battleResult)
-                doAggregate(enemyTeam, team, battleType, battleResult.opposite())
+                doAggregate(playerTeam = team, enemyTeam = enemyTeam, battleType = battleType, battleResult = battleResult)
+                doAggregate(playerTeam = enemyTeam, enemyTeam = team, battleType = battleType, battleResult = battleResult.opposite())
             }
         }
     }

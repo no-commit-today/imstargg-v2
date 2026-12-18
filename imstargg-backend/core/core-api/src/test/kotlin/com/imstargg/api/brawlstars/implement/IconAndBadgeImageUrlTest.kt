@@ -66,8 +66,8 @@ class IconAndBadgeImageUrlTest(
     @Test
     fun `플레이어 조회는 등록된 아이콘의 주소를 싣고 없으면 null 이다`() {
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
-        savePlayer("#AAA1", "alpha1", 28000001L)
-        savePlayer("#AAA2", "alpha2", 28000002L)
+        savePlayer(tag = "#AAA1", name = "alpha1", iconId = 28000001L)
+        savePlayer(tag = "#AAA2", name = "alpha2", iconId = 28000002L)
 
         val registered = playerRepository.find(BrawlStarsTag("#AAA1"))
         val unregistered = playerRepository.find(BrawlStarsTag("#AAA2"))
@@ -79,8 +79,8 @@ class IconAndBadgeImageUrlTest(
     @Test
     fun `플레이어 검색은 플레이어마다 맞는 주소를 싣는다`() {
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
-        savePlayer("#AAA1", "alpha1", 28000001L)
-        savePlayer("#AAA2", "alpha2", 28000002L)
+        savePlayer(tag = "#AAA1", name = "alpha1", iconId = 28000001L)
+        savePlayer(tag = "#AAA2", name = "alpha2", iconId = 28000002L)
 
         val byName = playerRepository.searchByName("alpha", OffsetLimit(offset = 0, limit = 10))
         val byTag = playerRepository.searchByTag(BrawlStarsTag("#AAA"), OffsetLimit(offset = 0, limit = 10))
@@ -95,7 +95,7 @@ class IconAndBadgeImageUrlTest(
     fun `클럽 조회는 배지 주소와 멤버의 아이콘 주소를 싣는다`() {
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
-        saveClub("#CCC1", "club1", 8000001L, members = listOf("#AAA1" to 28000001L, "#AAA2" to 28000002L))
+        saveClub(tag = "#CCC1", name = "club1", badgeId = 8000001L, members = listOf("#AAA1" to 28000001L, "#AAA2" to 28000002L))
 
         val club = clubRepository.find(BrawlStarsTag("#CCC1"))
 
@@ -108,8 +108,8 @@ class IconAndBadgeImageUrlTest(
     fun `클럽 검색은 클럽마다 맞는 배지 주소를 싣는다`() {
         register(BrawlStarsImageType.CLUB_BADGE, 8000001L)
         register(BrawlStarsImageType.PLAYER_ICON, 28000001L)
-        saveClub("#CCC1", "club1", 8000001L, members = listOf("#AAA1" to 28000001L))
-        saveClub("#CCC2", "club2", 8000002L, members = emptyList())
+        saveClub(tag = "#CCC1", name = "club1", badgeId = 8000001L, members = listOf("#AAA1" to 28000001L))
+        saveClub(tag = "#CCC2", name = "club2", badgeId = 8000002L, members = emptyList())
 
         val byName = clubRepository.searchByName("club", OffsetLimit(offset = 0, limit = 10))
         val byTag = clubRepository.searchByTag(BrawlStarsTag("#CCC"), OffsetLimit(offset = 0, limit = 10))
@@ -198,8 +198,8 @@ class IconAndBadgeImageUrlTest(
     fun `같은 id 가 다른 유형으로만 등록돼 있으면 null 이다`() {
         register(BrawlStarsImageType.GADGET, 28000001L)
         register(BrawlStarsImageType.PLAYER_ICON, 8000001L)
-        savePlayer("#AAA1", "alpha1", 28000001L)
-        saveClub("#CCC1", "club1", 8000001L, members = emptyList())
+        savePlayer(tag = "#AAA1", name = "alpha1", iconId = 28000001L)
+        saveClub(tag = "#CCC1", name = "club1", badgeId = 8000001L, members = emptyList())
 
         val player = playerRepository.find(BrawlStarsTag("#AAA1"))
         val club = clubRepository.find(BrawlStarsTag("#CCC1"))
@@ -224,7 +224,7 @@ class IconAndBadgeImageUrlTest(
             BrawlStarsImageEntity(
                 type = type,
                 brawlStarsId = brawlStarsId,
-                storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, "png"),
+                storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = "png"),
             ),
         )
     }

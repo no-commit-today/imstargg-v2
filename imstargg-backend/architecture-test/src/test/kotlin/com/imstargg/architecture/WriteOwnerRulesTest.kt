@@ -10,13 +10,13 @@ class WriteOwnerRulesTest {
         val infra = "com.imstargg.archexample.infrastructure"
 
         assertThat(violations).containsExactlyInAnyOrder(
-            Violation("WRITE_REPOSITORY", source, "$infra.db.core.brawlstars.ExBrawlerJpaRepository#save"),
-            Violation("WRITE_REPOSITORY", source, "$infra.db.core.brawlstars.ExBrawlerJpaRepository#deleteById"),
-            Violation("WRITE_CACHE", source, "$infra.redis.core.brawlstars.ExBrawlerCacheRepository#evict"),
-            Violation("WRITE_ENTITY", source, "$infra.db.core.brawlstars.ExBrawlerEntity#updateName"),
-            Violation("WRITE_ENTITY", source, "$infra.db.core.brawlstars.ExBrawlerEntity#setName"),
-            Violation("WRITE_ENTITY", source, "$infra.db.core.brawlstars.ExBrawlerEntity#toRetired"),
-            Violation("WRITE_CACHE", source, "$infra.redis.core.brawlstars.ExBrawlerCacheStore#evict"),
+            Violation(rule = "WRITE_REPOSITORY", source = source, target = "$infra.db.core.brawlstars.ExBrawlerJpaRepository#save"),
+            Violation(rule = "WRITE_REPOSITORY", source = source, target = "$infra.db.core.brawlstars.ExBrawlerJpaRepository#deleteById"),
+            Violation(rule = "WRITE_CACHE", source = source, target = "$infra.redis.core.brawlstars.ExBrawlerCacheRepository#evict"),
+            Violation(rule = "WRITE_ENTITY", source = source, target = "$infra.db.core.brawlstars.ExBrawlerEntity#updateName"),
+            Violation(rule = "WRITE_ENTITY", source = source, target = "$infra.db.core.brawlstars.ExBrawlerEntity#setName"),
+            Violation(rule = "WRITE_ENTITY", source = source, target = "$infra.db.core.brawlstars.ExBrawlerEntity#toRetired"),
+            Violation(rule = "WRITE_CACHE", source = source, target = "$infra.redis.core.brawlstars.ExBrawlerCacheStore#evict"),
         )
     }
 

@@ -98,7 +98,11 @@ class CollectionBattleAccumulationService(
                 val ex = result.exceptionOrNull()
                 if (ex == null) {
                     val aggregated = collectionBattleAggregator.aggregate(result.getOrThrow())
-                    tally.recordRequest(Outcome.SUCCEEDED, aggregated.insertedCount, aggregated.filterCounts)
+                    tally.recordRequest(
+                        outcome = Outcome.SUCCEEDED,
+                        insertedBattleCount = aggregated.insertedCount,
+                        filterCounts = aggregated.filterCounts,
+                    )
                     continue
                 }
                 val outcome =

@@ -122,7 +122,7 @@ class PlayerStatsQueryComposer(
                 .mapValues { (_, sameRoleItems) -> sameRoleItems.sumResultCount() }
         val responseItems =
             BrawlerRole.entries.map { role ->
-                val count = countsByRole[role] ?: ResultCount(0, 0, 0)
+                val count = countsByRole[role] ?: ResultCount(victoryCount = 0, defeatCount = 0, drawCount = 0)
                 PlayerBrawlerRoleStatsItemResponse(
                     role = role,
                     totalBattleCount = count.totalCount,
@@ -141,5 +141,5 @@ class PlayerStatsQueryComposer(
     }
 
     private fun List<PlayerBrawlerStatsItem>.sumResultCount(): ResultCount =
-        fold(ResultCount(0, 0, 0)) { acc, item -> acc.merge(item.resultCount) }
+        fold(ResultCount(victoryCount = 0, defeatCount = 0, drawCount = 0)) { acc, item -> acc.merge(item.resultCount) }
 }

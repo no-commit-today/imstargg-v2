@@ -63,7 +63,7 @@ class BrawlStarsNewsCollectTaskTest(
         val a = doc("a", days = 3)
         val b = doc("b", days = 1)
         val c = doc("c", days = 2)
-        serve(listOf(a), listOf(b), listOf(c))
+        serve(page1 = listOf(a), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -81,7 +81,7 @@ class BrawlStarsNewsCollectTaskTest(
         val a = doc("a", days = 3)
         val b = doc("b", days = 1)
         val c = doc("c", days = 2)
-        serve(listOf(a), listOf(b), listOf(c))
+        serve(page1 = listOf(a), page2 = listOf(b), page3 = listOf(c))
         failingUrls += a.link.linkUrl
 
         // when & then
@@ -94,7 +94,7 @@ class BrawlStarsNewsCollectTaskTest(
     fun `변경이 없으면 저장도 알림도 없다`() {
         // given
         val (a, b, c) = seedBase()
-        serve(listOf(a), listOf(b), listOf(c))
+        serve(page1 = listOf(a), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -109,7 +109,7 @@ class BrawlStarsNewsCollectTaskTest(
         // given
         val (a, b, c) = seedBase()
         val fresh = doc("fresh", days = 10)
-        serve(listOf(fresh, a), listOf(b), listOf(c))
+        serve(page1 = listOf(fresh, a), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -130,7 +130,7 @@ class BrawlStarsNewsCollectTaskTest(
         // given
         val (a, b, c) = seedBase()
         val edited = a.copy(lines = a.lines + "추가된 문단")
-        serve(listOf(edited), listOf(b), listOf(c))
+        serve(page1 = listOf(edited), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -149,7 +149,7 @@ class BrawlStarsNewsCollectTaskTest(
         // given
         val (a, b, c) = seedBase()
         val renamed = a.copy(title = "바뀐 제목")
-        serve(listOf(renamed), listOf(b), listOf(c))
+        serve(page1 = listOf(renamed), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -164,10 +164,10 @@ class BrawlStarsNewsCollectTaskTest(
     fun `주소가 바뀌면 같은 주소 키의 직전 판과 견줘 새 판을 저장한다`() {
         // given - update65-2 가 저장돼 있고 같은 본문이 update65-3 으로 다시 나온다
         val (_, b, c) = seedBase()
-        val old = doc("update65-2", title = "업데이트 글", days = 5)
+        val old = doc(slug = "update65-2", title = "업데이트 글", days = 5)
         seed(old)
         val moved = old.copy(slug = "update65-3")
-        serve(listOf(moved), listOf(b), listOf(c))
+        serve(page1 = listOf(moved), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -189,10 +189,10 @@ class BrawlStarsNewsCollectTaskTest(
     fun `새 판은 직전 판의 유형을 물려받는다`() {
         // given - 제목은 릴리스 노트로 판정되지만 직전 판은 OTHER 로 고쳐 둔 상태
         val (_, b, c) = seedBase()
-        val notes = doc("notes", title = "Brawl Stars Release Notes", days = 5)
+        val notes = doc(slug = "notes", title = "Brawl Stars Release Notes", days = 5)
         seed(notes, type = BrawlStarsNewsArticleType.OTHER)
         val edited = notes.copy(lines = notes.lines + "추가")
-        serve(listOf(edited), listOf(b), listOf(c))
+        serve(page1 = listOf(edited), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -207,7 +207,7 @@ class BrawlStarsNewsCollectTaskTest(
         // given
         val (a, b, _) = seedBase()
         val fresh = doc("fresh", days = 10)
-        serve(listOf(a, fresh), listOf(fresh, b), emptyList())
+        serve(page1 = listOf(a, fresh), page2 = listOf(fresh, b), page3 = emptyList())
 
         // when
         sut.collect()
@@ -222,9 +222,9 @@ class BrawlStarsNewsCollectTaskTest(
     fun `같은 주소 키의 두 주소가 함께 있어도 두 번째 실행은 조용하다`() {
         // given
         val (_, b, c) = seedBase()
-        val v2 = doc("update65-2", title = "업데이트 글", days = 5)
+        val v2 = doc(slug = "update65-2", title = "업데이트 글", days = 5)
         val v3 = v2.copy(slug = "update65-3")
-        serve(listOf(v2, v3), listOf(b), listOf(c))
+        serve(page1 = listOf(v2, v3), page2 = listOf(b), page3 = listOf(c))
         sut.collect()
         val countAfterFirst = repository.count()
         alerts.clear()
@@ -241,11 +241,11 @@ class BrawlStarsNewsCollectTaskTest(
     fun `규칙이 바뀌면 저장된 본문만 고치고 알리지 않는다`() {
         // given - 같은 주소 키의 두 판이 지금 규칙과 다른 content 로 저장돼 있다
         val (_, b, c) = seedBase()
-        val v2 = doc("update65-2", title = "업데이트 글", days = 5)
+        val v2 = doc(slug = "update65-2", title = "업데이트 글", days = 5)
         val v3 = v2.copy(slug = "update65-3")
         seed(v2, content = "옛 규칙의 글자")
         seed(v3, content = "옛 규칙의 글자")
-        serve(listOf(v3), listOf(b), listOf(c))
+        serve(page1 = listOf(v3), page2 = listOf(b), page3 = listOf(c))
 
         // when
         sut.collect()
@@ -263,7 +263,7 @@ class BrawlStarsNewsCollectTaskTest(
         val (_, b, c) = seedBase()
         val late = doc("late", days = 20)
         val early = doc("early", days = 10)
-        serve(listOf(early, late), listOf(b), listOf(c))
+        serve(page1 = listOf(early, late), page2 = listOf(b), page3 = listOf(c))
         failingUrls += early.link.linkUrl
 
         // when & then
@@ -278,7 +278,7 @@ class BrawlStarsNewsCollectTaskTest(
         // given
         val (a, b, c) = seedBase()
         val fresh = doc("fresh", days = 10)
-        serve(listOf(fresh, a), listOf(b), listOf(c))
+        serve(page1 = listOf(fresh, a), page2 = listOf(b), page3 = listOf(c))
         every { alertManager.alert(any()) } throws IllegalStateException("전송 실패")
 
         // when & then
@@ -292,7 +292,7 @@ class BrawlStarsNewsCollectTaskTest(
         val (_, b, c) = seedBase()
         val late = doc("late", days = 20)
         val early = doc("early", days = 10)
-        serve(listOf(early, late), listOf(b), listOf(c))
+        serve(page1 = listOf(early, late), page2 = listOf(b), page3 = listOf(c))
         failingUrls += early.link.linkUrl
         assertThatThrownBy { sut.collect() }.isInstanceOf(IllegalStateException::class.java)
         alerts.clear()
@@ -311,7 +311,7 @@ class BrawlStarsNewsCollectTaskTest(
         // given - 목록 3쪽과 본문 3건, 요청 6번
         val drawnRanges = mutableListOf<Pair<Long, Long>>()
         val task = taskWithInterval(min = 1, max = 2, random = randomReturningFrom(drawnRanges))
-        serve(listOf(doc("a", days = 3)), listOf(doc("b", days = 1)), listOf(doc("c", days = 2)))
+        serve(page1 = listOf(doc("a", days = 3)), page2 = listOf(doc("b", days = 1)), page3 = listOf(doc("c", days = 2)))
 
         // when
         task.collect()

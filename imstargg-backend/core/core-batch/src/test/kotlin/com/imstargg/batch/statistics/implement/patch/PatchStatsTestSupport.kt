@@ -33,8 +33,11 @@ class PatchStatsTestSupport(
         battle: StatsResultBattle,
         createdAt: Instant,
     ): StatsResultBattle {
-        val saved = saveResultHeader(battle, teams = null, createdAt = createdAt)
-        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rowsOf(saved.id!!, saved.battleDate, battle.teams))
+        val saved = saveResultHeader(battle = battle, teams = null, createdAt = createdAt)
+        teamPlayerRepository.saveAll(
+            CollectionBattleTeamPlayerTable.RESULT,
+            rowsOf(battleId = saved.id!!, battleDate = saved.battleDate, teams = battle.teams),
+        )
         return resultBattleOf(battle, saved)
     }
 
@@ -42,7 +45,7 @@ class PatchStatsTestSupport(
         battle: StatsResultBattle,
         createdAt: Instant,
     ): StatsResultBattle {
-        val saved = saveResultHeader(battle, teams = documentOf(battle.teams), createdAt = createdAt)
+        val saved = saveResultHeader(battle = battle, teams = documentOf(battle.teams), createdAt = createdAt)
         return resultBattleOf(battle, saved)
     }
 
@@ -50,7 +53,7 @@ class PatchStatsTestSupport(
         battle: StatsResultBattle,
         createdAt: Instant,
     ): StatsResultBattle {
-        val saved = saveResultHeader(battle, teams = null, createdAt = createdAt)
+        val saved = saveResultHeader(battle = battle, teams = null, createdAt = createdAt)
         return resultBattleOf(battle, saved)
     }
 
@@ -58,8 +61,11 @@ class PatchStatsTestSupport(
         battle: StatsRankBattle,
         createdAt: Instant,
     ): StatsRankBattle {
-        val saved = saveRankHeader(battle, teams = null, createdAt = createdAt)
-        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RANK, rowsOf(saved.id!!, saved.battleDate, battle.teams))
+        val saved = saveRankHeader(battle = battle, teams = null, createdAt = createdAt)
+        teamPlayerRepository.saveAll(
+            CollectionBattleTeamPlayerTable.RANK,
+            rowsOf(battleId = saved.id!!, battleDate = saved.battleDate, teams = battle.teams),
+        )
         return rankBattleOf(battle, saved)
     }
 
@@ -67,7 +73,7 @@ class PatchStatsTestSupport(
         battle: StatsRankBattle,
         createdAt: Instant,
     ): StatsRankBattle {
-        val saved = saveRankHeader(battle, teams = documentOf(battle.teams), createdAt = createdAt)
+        val saved = saveRankHeader(battle = battle, teams = documentOf(battle.teams), createdAt = createdAt)
         return rankBattleOf(battle, saved)
     }
 

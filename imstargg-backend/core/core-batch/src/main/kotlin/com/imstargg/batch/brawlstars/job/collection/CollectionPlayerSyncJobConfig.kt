@@ -160,35 +160,49 @@ class CollectionPlayerSyncJobConfig(
     @Bean
     @StepScope
     fun collectionRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> =
-        battleReader("collectionPlayerSyncRankBattleReader", rankBattle, rankBattle.id, rankBattle.battleDate, { it.id!! }, date())
+        battleReader(
+            name = "collectionPlayerSyncRankBattleReader",
+            battle = rankBattle,
+            idPath = rankBattle.id,
+            battleDatePath = rankBattle.battleDate,
+            idOf = { it.id!! },
+            date = date(),
+        )
 
     @Bean
     @StepScope
     fun collectionResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> =
-        battleReader("collectionPlayerSyncResultBattleReader", resultBattle, resultBattle.id, resultBattle.battleDate, { it.id!! }, date())
+        battleReader(
+            name = "collectionPlayerSyncResultBattleReader",
+            battle = resultBattle,
+            idPath = resultBattle.id,
+            battleDatePath = resultBattle.battleDate,
+            idOf = { it.id!! },
+            date = date(),
+        )
 
     @Bean
     @StepScope
     fun collectionRankBattleLookbackReader(): KeysetItemReader<CollectionRankBattleEntity> =
         battleReader(
-            "collectionPlayerSyncRankBattleLookbackReader",
-            rankBattle,
-            rankBattle.id,
-            rankBattle.battleDate,
-            { it.id!! },
-            lookbackDate(),
+            name = "collectionPlayerSyncRankBattleLookbackReader",
+            battle = rankBattle,
+            idPath = rankBattle.id,
+            battleDatePath = rankBattle.battleDate,
+            idOf = { it.id!! },
+            date = lookbackDate(),
         )
 
     @Bean
     @StepScope
     fun collectionResultBattleLookbackReader(): KeysetItemReader<CollectionResultBattleEntity> =
         battleReader(
-            "collectionPlayerSyncResultBattleLookbackReader",
-            resultBattle,
-            resultBattle.id,
-            resultBattle.battleDate,
-            { it.id!! },
-            lookbackDate(),
+            name = "collectionPlayerSyncResultBattleLookbackReader",
+            battle = resultBattle,
+            idPath = resultBattle.id,
+            battleDatePath = resultBattle.battleDate,
+            idOf = { it.id!! },
+            date = lookbackDate(),
         )
 
     @Bean

@@ -42,10 +42,21 @@ class StatsPatchRepositoryTest(
         val notReady = brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(LocalDate.of(2026, 11, 25), ""))
         val lastBattleAt = Instant.parse("2026-11-20T00:10:00Z")
         statsCheckpointJpaRepository.saveAll(
-            StatsPatches.REQUIRED_STATS_TYPES.map { checkpoint(it, ready.id!!, lastBattleAt) } +
+            StatsPatches.REQUIRED_STATS_TYPES.map { checkpoint(statsType = it, patchId = ready.id!!, lastBattleAt = lastBattleAt) } +
                 // 한 유형은 아직 반영된 전투가 없다
                 StatsPatches.REQUIRED_STATS_TYPES.map {
-                    checkpoint(it, notReady.id!!, if (it == StatsType.BRAWLER_BATTLE_RANK) null else lastBattleAt)
+                    checkpoint(
+                        statsType = it,
+                        patchId = notReady.id!!,
+                        lastBattleAt =
+                            if (it ==
+                                StatsType.BRAWLER_BATTLE_RANK
+                            ) {
+                                null
+                            } else {
+                                lastBattleAt
+                            },
+                    )
                 },
         )
 
@@ -63,7 +74,11 @@ class StatsPatchRepositoryTest(
     fun `모르는 유형 값이 든 체크포인트 줄이 있어도 패치 목록이 읽힌다`() {
         val ready = brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(LocalDate.of(2026, 11, 11), ""))
         val lastBattleAt = Instant.parse("2026-11-20T00:10:00Z")
-        statsCheckpointJpaRepository.saveAll(StatsPatches.REQUIRED_STATS_TYPES.map { checkpoint(it, ready.id!!, lastBattleAt) })
+        statsCheckpointJpaRepository.saveAll(
+            StatsPatches.REQUIRED_STATS_TYPES.map {
+                checkpoint(statsType = it, patchId = ready.id!!, lastBattleAt = lastBattleAt)
+            },
+        )
         insertCheckpointOfUnknownType(patchId = ready.id!!)
 
         val result = sut.findStatsPatches()

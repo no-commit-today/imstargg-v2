@@ -71,7 +71,11 @@ class CrossDomainRulesTest {
         private fun rules(
             sourcePackage: String,
             importName: String,
-        ) = importRules(BASE_PACKAGE, "$BASE_PACKAGE.$sourcePackage", "$BASE_PACKAGE.$importName")
+        ) = importRules(
+            basePackage = BASE_PACKAGE,
+            sourcePackage = "$BASE_PACKAGE.$sourcePackage",
+            importName = "$BASE_PACKAGE.$importName",
+        )
 
         private val violations by lazy {
             crossDomainViolations(BASE_PACKAGE, listOf("/architecture-test/src/main/kotlin/"))

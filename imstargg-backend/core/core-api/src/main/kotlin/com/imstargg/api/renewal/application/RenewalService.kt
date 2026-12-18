@@ -57,7 +57,7 @@ class RenewalService(
         }
 
         val now = clock.instant()
-        val renewal = renewalRepository.request(tag, type, now)
+        val renewal = renewalRepository.request(tag = tag, type = type, requestedAt = now)
 
         // worker 는 PENDING 이 아닌 renewal 의 메시지를 버리므로, PENDING 커밋이 발행보다 반드시 앞서야 한다.
         // (발행이 먼저면 worker 가 REQUESTED 를 읽고 메시지를 버려 영구 PENDING 으로 남는 레이스 발생)

@@ -40,7 +40,7 @@ class PatchStatsBotBattleExclusionTest {
 
     @Test
     fun `경쟁전 전투는 집계한다`() {
-        assertThat(countSizes(threeVsThree(listOf(19, 19, 19), listOf(19, 19, 19), type = "soloRanked")))
+        assertThat(countSizes(threeVsThree(collectorTeam = listOf(19, 19, 19), enemies = listOf(19, 19, 19), type = "soloRanked")))
             .allMatch { it > 0 }
     }
 

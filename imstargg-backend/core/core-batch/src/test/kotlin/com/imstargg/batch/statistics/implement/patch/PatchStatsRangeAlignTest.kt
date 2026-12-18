@@ -45,12 +45,17 @@ class PatchStatsRangeAlignTest(
     assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
+    private val resultReader = StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
     private val aggregations =
         PatchStatsAggregations(
             resultReader,
-            StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler),
+            StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler),
         )
     private val aggregation = aggregations.brawlerBattleResult
 
@@ -88,38 +93,50 @@ class PatchStatsRangeAlignTest(
         // given: 짝수 날은 신화 로비, 홀수 날은 전설 로비에서 한 브롤러를 두 슬롯이 밴한다.
         (4..19).forEach { day ->
             if (day % 2 == 0) {
-                saveRankedBan(date(day), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(100L, 101L, 102L, 103L, 104L, 105L))
+                saveRankedBan(
+                    date = date(day),
+                    ranks = List(6) { RankedRank.MYTHIC_1.value },
+                    bans = listOf(100L, 101L, 102L, 103L, 104L, 105L),
+                )
             } else {
                 saveRankedBan(
-                    date(day),
+                    date = date(day),
                     ranks = List(6) { RankedRank.LEGENDARY_1.value },
                     bans = listOf(100L, 100L, 101L, 106L, 107L, 108L),
                 )
             }
         }
         // 브롤러 109 는 11-15 전투에서만 밴된다. 패치 11-11 을 등록하면 앞 패치의 그 키는 (0, 0) 이 되어 지워진다.
-        saveRankedBan(date(15), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(109L, 101L, 102L, 103L, 104L, 105L))
+        saveRankedBan(date = date(15), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(109L, 101L, 102L, 103L, 104L, 105L))
         val banAggregation = aggregations.brawlerBattleBan
         val table = banAggregation.table
         val patch1103 = savePatch(date(3))
         task().execute(banAggregation)
-        assertThat(brawlerIdsOf(assertStats(patch1103, PatchDateRange(date(4), null), banAggregation))).contains("109")
+        assertThat(
+            brawlerIdsOf(assertStats(patchId = patch1103, range = PatchDateRange(date(4), null), aggregation = banAggregation)),
+        ).contains("109")
 
         // when
         val patch1111 = savePatch(date(11))
         task().execute(banAggregation)
 
         // then: 패치 11-03 의 범위(11-04 ~ 11-10)와 패치 11-11 의 범위(11-12 ~) 각각에서
-        assertStats(patch1103, PatchDateRange(date(4), date(10)), banAggregation)
-        assertStats(patch1111, PatchDateRange(date(12), null), banAggregation)
+        assertStats(patchId = patch1103, range = PatchDateRange(date(4), date(10)), aggregation = banAggregation)
+        assertStats(patchId = patch1111, range = PatchDateRange(date(12), null), aggregation = banAggregation)
         listOf(
             patch1103 to PatchDateRange(date(4), date(10)),
             patch1111 to PatchDateRange(date(12), null),
         ).forEach { (patchId, range) ->
-            assertThat(support.statsOf(table.name, table.keyColumns, table.countColumns, patchId))
-                .isEqualTo(
-                    support.expectedOf(BrawlerBattleBanPatchStatsAggregator(), savedResults.filter { range.contains(it.battleDate) }),
-                ).isNotEmpty
+            assertThat(
+                support.statsOf(
+                    tableName = table.name,
+                    keyColumns = table.keyColumns,
+                    countColumns = table.countColumns,
+                    brawlStarsPatchId = patchId,
+                ),
+            ).isEqualTo(
+                support.expectedOf(BrawlerBattleBanPatchStatsAggregator(), savedResults.filter { range.contains(it.battleDate) }),
+            ).isNotEmpty
         }
         assertThat(savedResults.filter { it.battleDate == date(11) }).isNotEmpty
         assertThat(brawlerIdsOf(statsOf(patch1103, banAggregation))).doesNotContain("109")
@@ -155,7 +172,7 @@ class PatchStatsRangeAlignTest(
         patchJpaRepository.save(
             patchJpaRepository.findById(patch1111).orElseThrow().apply { update(date(12), "") },
         )
-        val added = saveResult(date(14), trophies = 2500, result = BattleResult.DRAW.code)
+        val added = saveResult(date = date(14), trophies = 2500, result = BattleResult.DRAW.code)
 
         // when
         task().execute(aggregation)
@@ -181,11 +198,11 @@ class PatchStatsRangeAlignTest(
         val recordingReader = RecordingBattleReader(resultReader)
         val recordingAggregation =
             PatchStatsAggregation(
-                aggregation.statsType,
-                aggregation.jobName,
-                aggregation.table,
-                recordingReader,
-                aggregation.createAggregator,
+                statsType = aggregation.statsType,
+                jobName = aggregation.jobName,
+                table = aggregation.table,
+                reader = recordingReader,
+                createAggregator = aggregation.createAggregator,
             )
 
         // when
@@ -231,11 +248,11 @@ class PatchStatsRangeAlignTest(
         val failingReader = FailingOnReadBattleReader(resultReader, failingRead = 3)
         val failingAggregation =
             PatchStatsAggregation(
-                aggregation.statsType,
-                aggregation.jobName,
-                aggregation.table,
-                failingReader,
-                aggregation.createAggregator,
+                statsType = aggregation.statsType,
+                jobName = aggregation.jobName,
+                table = aggregation.table,
+                reader = failingReader,
+                createAggregator = aggregation.createAggregator,
             )
         assertThatThrownBy { task().execute(failingAggregation) }
             .isInstanceOf(IllegalStateException::class.java)
@@ -327,11 +344,11 @@ class PatchStatsRangeAlignTest(
         val recordingReader = RecordingBattleReader(resultReader)
         val recordingAggregation =
             PatchStatsAggregation(
-                aggregation.statsType,
-                aggregation.jobName,
-                aggregation.table,
-                recordingReader,
-                aggregation.createAggregator,
+                statsType = aggregation.statsType,
+                jobName = aggregation.jobName,
+                table = aggregation.table,
+                reader = recordingReader,
+                createAggregator = aggregation.createAggregator,
             )
 
         // when
@@ -378,11 +395,11 @@ class PatchStatsRangeAlignTest(
         val recordingReader = RecordingBattleReader(resultReader)
         val recordingAggregation =
             PatchStatsAggregation(
-                aggregation.statsType,
-                aggregation.jobName,
-                aggregation.table,
-                recordingReader,
-                aggregation.createAggregator,
+                statsType = aggregation.statsType,
+                jobName = aggregation.jobName,
+                table = aggregation.table,
+                reader = recordingReader,
+                createAggregator = aggregation.createAggregator,
             )
 
         // when
@@ -407,11 +424,11 @@ class PatchStatsRangeAlignTest(
         val recordingReader = RecordingBattleReader(resultReader)
         val recordingAggregation =
             PatchStatsAggregation(
-                aggregation.statsType,
-                aggregation.jobName,
-                aggregation.table,
-                recordingReader,
-                aggregation.createAggregator,
+                statsType = aggregation.statsType,
+                jobName = aggregation.jobName,
+                table = aggregation.table,
+                reader = recordingReader,
+                createAggregator = aggregation.createAggregator,
             )
 
         // when: 끝 없음 → 오늘(11-20)에서 끝남
@@ -436,7 +453,7 @@ class PatchStatsRangeAlignTest(
         // given: 팀 안에서 트로피가 달라 X 마다 티어 구간이 다르다.
         (4..19).forEach { day ->
             val result = if (day % 2 == 0) BattleResult.VICTORY.code else BattleResult.DEFEAT.code
-            saveResult(date(day), collectorTeam = listOf(1000, 2500, 3000), result = result)
+            saveResult(date = date(day), collectorTeam = listOf(1000, 2500, 3000), result = result)
         }
         val comboAggregations = listOf(aggregations.brawlerPairBattleResult, aggregations.brawlerTrioBattleResult)
         val patch1103 = savePatch(date(3))
@@ -499,7 +516,12 @@ class PatchStatsRangeAlignTest(
         patchId: Long,
         aggregation: PatchStatsAggregation<StatsResultBattle> = this.aggregation,
     ): Map<List<String>, List<Long>> =
-        support.statsOf(aggregation.table.name, aggregation.table.keyColumns, aggregation.table.countColumns, patchId)
+        support.statsOf(
+            tableName = aggregation.table.name,
+            keyColumns = aggregation.table.keyColumns,
+            countColumns = aggregation.table.countColumns,
+            brawlStarsPatchId = patchId,
+        )
 
     private fun checkpointOf(
         patchId: Long,
@@ -523,7 +545,7 @@ class PatchStatsRangeAlignTest(
     private fun saveBattlesEveryDay() {
         (4..19).forEach { day ->
             saveResult(date(day))
-            saveResult(date(day), trophies = 2500, result = BattleResult.DEFEAT.code)
+            saveResult(date = date(day), trophies = 2500, result = BattleResult.DEFEAT.code)
         }
     }
 
@@ -554,7 +576,7 @@ class PatchStatsRangeAlignTest(
         bans: List<Long?>,
     ): StatsResultBattle {
         val battleAt = OffsetDateTime.parse("${date}T12:00:00+09:00").toInstant()
-        val battle = rankedThreeVsThree(ranks, bans, battleKey = "k${++battleKeySeq}", battleAt = battleAt)
+        val battle = rankedThreeVsThree(ranks = ranks, bans = bans, battleKey = "k${++battleKeySeq}", battleAt = battleAt)
         return support.saveResultBattle(battle, defaultCreatedAt).also { savedResults.add(it) }
     }
 
@@ -571,7 +593,7 @@ class PatchStatsRangeAlignTest(
             consume: (List<StatsResultBattle>) -> Unit,
         ) {
             dateRanges.add(dateRange)
-            delegate.read(dateRange, afterBattleId, battleIdCap, consume)
+            delegate.read(dateRange = dateRange, afterBattleId = afterBattleId, battleIdCap = battleIdCap, consume = consume)
         }
     }
 
@@ -589,7 +611,7 @@ class PatchStatsRangeAlignTest(
             consume: (List<StatsResultBattle>) -> Unit,
         ) {
             check(++read != failingRead) { "$failingRead 번째 읽기에서 끊는다. dateRange=$dateRange" }
-            delegate.read(dateRange, afterBattleId, battleIdCap, consume)
+            delegate.read(dateRange = dateRange, afterBattleId = afterBattleId, battleIdCap = battleIdCap, consume = consume)
         }
     }
 }

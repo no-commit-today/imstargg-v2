@@ -24,9 +24,9 @@ class DiscordWebhookRequestTest {
         // given
         val alertCommand =
             AlertCommand(
-                "테스트 제목",
-                "테스트 내용",
-                RuntimeException("테스트 예외"),
+                title = "테스트 제목",
+                content = "테스트 내용",
+                ex = RuntimeException("테스트 예외"),
             )
 
         // when
@@ -44,9 +44,9 @@ class DiscordWebhookRequestTest {
         // given
         val alertCommand =
             AlertCommand(
-                "테스트 제목",
-                null,
-                RuntimeException("테스트 예외"),
+                title = "테스트 제목",
+                content = null,
+                ex = RuntimeException("테스트 예외"),
             )
 
         // when
@@ -63,9 +63,9 @@ class DiscordWebhookRequestTest {
         // given
         val alertCommand =
             AlertCommand(
-                "테스트 제목",
-                "테스트 내용",
-                null,
+                title = "테스트 제목",
+                content = "테스트 내용",
+                ex = null,
             )
 
         // when

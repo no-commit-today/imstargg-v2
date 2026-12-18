@@ -27,11 +27,11 @@ class BrawlerTrioBattleResultPatchStatsAggregatorTest {
 
         assertThat(counts).hasSize(10)
         assertThat(
-            counts.tiersOf(1, 2, 3),
+            counts.tiersOf(brawler = 1, pairBrawler1 = 2, pairBrawler2 = 3),
         ).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS", "TROPHY_2500_PLUS", "TROPHY_3000_PLUS")
-        assertThat(counts.tiersOf(2, 1, 3)).containsExactly("TROPHY_1000_PLUS")
+        assertThat(counts.tiersOf(brawler = 2, pairBrawler1 = 1, pairBrawler2 = 3)).containsExactly("TROPHY_1000_PLUS")
         assertThat(
-            counts.tiersOf(3, 1, 2),
+            counts.tiersOf(brawler = 3, pairBrawler1 = 1, pairBrawler2 = 2),
         ).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS", "TROPHY_2000_PLUS", "TROPHY_2500_PLUS")
     }
 
@@ -74,7 +74,7 @@ class BrawlerTrioBattleResultPatchStatsAggregatorTest {
         val sut = BrawlerTrioBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()))
         sut.aggregate(
-            statsResultBattle(teams, battleKey = "other", battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant()),
+            statsResultBattle(teams = teams, battleKey = "other", battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant()),
         )
 
         assertThat(sut.toCounts().toList().map { it.counts }).containsExactly(

@@ -308,7 +308,7 @@ class PlayerPercentileValueSyncerTest(
         // 첫 쪽을 읽을 때 다른 실행이 새 트랜잭션으로 체크포인트를 올린다
         val racingSnapshotRepository = mockk<CollectionPlayerSnapshotJpaRepository>()
         var raced = false
-        every { racingSnapshotRepository.findAllAfter(any(), any(), any()) } answers {
+        every { racingSnapshotRepository.findAllAfter(receivedAt = any(), collectionPlayerId = any(), limit = any()) } answers {
             if (!raced) {
                 raced = true
                 transactionRunner.run { em, _ ->

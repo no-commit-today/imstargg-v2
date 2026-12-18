@@ -53,7 +53,10 @@ class CollectionBattleTestSupport(
                 ),
             )
         if (storage == TeamsStorage.ROWS) {
-            teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rowsOf(saved.id!!, saved.battleDate, teams))
+            teamPlayerRepository.saveAll(
+                CollectionBattleTeamPlayerTable.RESULT,
+                rowsOf(battleId = saved.id!!, battleDate = saved.battleDate, teams = teams),
+            )
         }
         return saved
     }
@@ -80,7 +83,10 @@ class CollectionBattleTestSupport(
                 ),
             )
         if (storage == TeamsStorage.ROWS) {
-            teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RANK, rowsOf(saved.id!!, saved.battleDate, teams))
+            teamPlayerRepository.saveAll(
+                CollectionBattleTeamPlayerTable.RANK,
+                rowsOf(battleId = saved.id!!, battleDate = saved.battleDate, teams = teams),
+            )
         }
         return saved
     }
@@ -117,7 +123,9 @@ class CollectionBattleTestSupport(
                     playerBrawlStarsTag = teams.first().first(),
                 ),
             )
-        teamPlayerRepository.saveAllFullBattleTeamPlayers(fullRowsOf(saved.id!!, saved.battleDate, teams, brawlerCount))
+        teamPlayerRepository.saveAllFullBattleTeamPlayers(
+            fullRowsOf(battleId = saved.id!!, battleDate = saved.battleDate, teams = teams, brawlerCount = brawlerCount),
+        )
         return saved
     }
 

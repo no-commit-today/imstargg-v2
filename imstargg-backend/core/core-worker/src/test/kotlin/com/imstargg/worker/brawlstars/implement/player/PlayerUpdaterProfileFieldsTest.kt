@@ -143,7 +143,16 @@ class PlayerUpdaterProfileFieldsTest(
         sut.update(
             createPlayerResponse(
                 tag = tag,
-                brawlers = listOf(createBrawlerStatResponse(1L, 1, 2, 29000001L, "Default")),
+                brawlers =
+                    listOf(
+                        createBrawlerStatResponse(
+                            brawlerId = 1L,
+                            currentWinStreak = 1,
+                            maxWinStreak = 2,
+                            skinId = 29000001L,
+                            skinName = "Default",
+                        ),
+                    ),
             ),
             emptyList(),
         )
@@ -151,7 +160,16 @@ class PlayerUpdaterProfileFieldsTest(
         sut.update(
             createPlayerResponse(
                 tag = tag,
-                brawlers = listOf(createBrawlerStatResponse(1L, 4, 9, 29000123L, "Bandita Shelly")),
+                brawlers =
+                    listOf(
+                        createBrawlerStatResponse(
+                            brawlerId = 1L,
+                            currentWinStreak = 4,
+                            maxWinStreak = 9,
+                            skinId = 29000123L,
+                            skinName = "Bandita Shelly",
+                        ),
+                    ),
             ),
             emptyList(),
         )

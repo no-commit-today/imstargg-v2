@@ -67,16 +67,16 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
         val teams = listOf(listOf(1500)) + List(9) { listOf(2100) }
         sut.aggregate(
             showdown(
-                CollectionEventModeType.SOLO_SHOWDOWN,
-                teams,
+                modeType = CollectionEventModeType.SOLO_SHOWDOWN,
+                teamTrophies = teams,
                 battleRank = 1,
                 battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant(),
             ),
         )
         sut.aggregate(
             showdown(
-                CollectionEventModeType.SOLO_SHOWDOWN,
-                teams,
+                modeType = CollectionEventModeType.SOLO_SHOWDOWN,
+                teamTrophies = teams,
                 battleRank = 10,
                 battleKey = "other",
                 battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant(),
@@ -93,7 +93,7 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
     fun `순위가 10 을 넘으면 실패한다`() {
         val teams = listOf(listOf(1500)) + List(9) { listOf(2100) }
 
-        assertThatThrownBy { aggregate(showdown(CollectionEventModeType.SOLO_SHOWDOWN, teams, battleRank = 11)) }
+        assertThatThrownBy { aggregate(showdown(modeType = CollectionEventModeType.SOLO_SHOWDOWN, teamTrophies = teams, battleRank = 11)) }
             .isInstanceOf(IllegalArgumentException::class.java)
     }
 
@@ -101,11 +101,11 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
     fun `순위가 1 미만인 전투는 세지 않고 값이 모두 0 인 줄도 내지 않는다`() {
         val teams = listOf(listOf(1500)) + List(9) { listOf(2100) }
 
-        assertThat(aggregate(showdown(CollectionEventModeType.SOLO_SHOWDOWN, teams, battleRank = 0))).isEmpty()
+        assertThat(aggregate(showdown(modeType = CollectionEventModeType.SOLO_SHOWDOWN, teamTrophies = teams, battleRank = 0))).isEmpty()
 
         val sut = BrawlerBattleRankPatchStatsAggregator()
-        sut.aggregate(showdown(CollectionEventModeType.SOLO_SHOWDOWN, teams, battleRank = 0))
-        sut.aggregate(showdown(CollectionEventModeType.SOLO_SHOWDOWN, teams, battleRank = 2, battleKey = "other"))
+        sut.aggregate(showdown(modeType = CollectionEventModeType.SOLO_SHOWDOWN, teamTrophies = teams, battleRank = 0))
+        sut.aggregate(showdown(modeType = CollectionEventModeType.SOLO_SHOWDOWN, teamTrophies = teams, battleRank = 2, battleKey = "other"))
         val rows = sut.toCounts().toList().filter { it.keys[2] == 1L }
         assertThat(rows).hasSize(2)
         assertThat(rows.map { it.keys[0] }).containsExactlyInAnyOrder("TROPHY_1000_PLUS", "TROPHY_1500_PLUS")
@@ -120,7 +120,8 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
 
     @Test
     fun `시작일 이후 듀오 로비는 같은 팀의 두 슬롯을 같은 순위로 센다`() {
-        val battle = showdown(CollectionEventModeType.DUO_SHOWDOWN, List(5) { listOf(2100, 2100) }, battleAt = startAt)
+        val battle =
+            showdown(modeType = CollectionEventModeType.DUO_SHOWDOWN, teamTrophies = List(5) { listOf(2100, 2100) }, battleAt = startAt)
 
         assertThat(ranksOf(aggregate(battle), "TROPHY_2000_PLUS"))
             .isEqualTo((1..10).associate { it.toLong() to rankCounts((it + 1) / 2) })
@@ -146,8 +147,8 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
     fun `시작일 이후 봇이 있거나 순위가 어긋나거나 범위 밖인 로비는 세지 않는다`() {
         val botDuo =
             showdown(
-                CollectionEventModeType.DUO_SHOWDOWN,
-                listOf(listOf(1500, 2100), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
+                modeType = CollectionEventModeType.DUO_SHOWDOWN,
+                teamTrophies = listOf(listOf(1500, 2100), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
                 battleAt = startAt,
             )
 
@@ -173,8 +174,8 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
         names: Map<Int, String> = emptyMap(),
         type: String = BattleType.RANKED.code,
     ) = showdown(
-        CollectionEventModeType.SOLO_SHOWDOWN,
-        trophies.map { listOf(it) },
+        modeType = CollectionEventModeType.SOLO_SHOWDOWN,
+        teamTrophies = trophies.map { listOf(it) },
         battleRank = battleRank,
         battleAt = at,
         playerNames = names,
@@ -194,5 +195,9 @@ class BrawlerBattleRankPatchStatsAggregatorTest {
     private fun duo(
         vararg others: List<Int>,
         battleRank: Int = 1,
-    ) = showdown(CollectionEventModeType.DUO_SHOWDOWN, listOf(listOf(1500, 2100)) + others, battleRank = battleRank)
+    ) = showdown(
+        modeType = CollectionEventModeType.DUO_SHOWDOWN,
+        teamTrophies = listOf(listOf(1500, 2100)) + others,
+        battleRank = battleRank,
+    )
 }

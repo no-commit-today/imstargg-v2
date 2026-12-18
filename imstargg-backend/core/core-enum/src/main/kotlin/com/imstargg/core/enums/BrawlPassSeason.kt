@@ -17,7 +17,7 @@ class BrawlPassSeason(
                 .plusMonths(1)
                 .withDayOfMonth(1)
                 .with(TemporalAdjusters.dayOfWeekInMonth(1, DayOfWeek.THURSDAY))
-        return BrawlPassSeason(number + 1, nextStartAt, nextEndAt)
+        return BrawlPassSeason(number = number + 1, startAt = nextStartAt, endAt = nextEndAt)
     }
 
     companion object {

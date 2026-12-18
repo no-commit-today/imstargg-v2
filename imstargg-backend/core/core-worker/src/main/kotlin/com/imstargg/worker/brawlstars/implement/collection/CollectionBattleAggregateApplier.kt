@@ -57,7 +57,9 @@ class CollectionBattleAggregateApplier(
         collectionRankBattleRepository.saveAll(newRankBattles.map { (_, entity) -> entity })
         collectionBattleTeamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RANK,
-            newRankBattles.flatMap { (target, entity) -> toTeamPlayerRows(target.battle, entity.battleDate, checkNotNull(entity.id)) },
+            newRankBattles.flatMap { (target, entity) ->
+                toTeamPlayerRows(battle = target.battle, battleDate = entity.battleDate, battleId = checkNotNull(entity.id))
+            },
         )
 
         val resultBattles =
@@ -71,7 +73,9 @@ class CollectionBattleAggregateApplier(
         collectionResultBattleRepository.saveAll(newResultBattles.map { (_, entity) -> entity })
         collectionBattleTeamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RESULT,
-            newResultBattles.flatMap { (target, entity) -> toTeamPlayerRows(target.battle, entity.battleDate, checkNotNull(entity.id)) },
+            newResultBattles.flatMap { (target, entity) ->
+                toTeamPlayerRows(battle = target.battle, battleDate = entity.battleDate, battleId = checkNotNull(entity.id))
+            },
         )
         return CollectionBattleAggregateResult(
             insertedCount = newRankBattles.size + newResultBattles.size,
@@ -137,11 +141,27 @@ class CollectionBattleAggregateApplier(
             when (eventModeType.resultType) {
                 BattleEventModeResultType.RANK ->
                     battle.battleRank?.let { battleRank ->
-                        CollectionTargetBattle.Rank(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, battleRank)
+                        CollectionTargetBattle.Rank(
+                            battle = battle,
+                            eventBrawlStarsId = eventBrawlStarsId,
+                            eventModeBrawlStarsId = eventModeBrawlStarsId,
+                            eventMap = eventMap,
+                            mode = mode,
+                            type = type,
+                            battleRank = battleRank,
+                        )
                     }
                 BattleEventModeResultType.RESULT ->
                     battle.result?.let { result ->
-                        CollectionTargetBattle.Result(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type, result)
+                        CollectionTargetBattle.Result(
+                            battle = battle,
+                            eventBrawlStarsId = eventBrawlStarsId,
+                            eventModeBrawlStarsId = eventModeBrawlStarsId,
+                            eventMap = eventMap,
+                            mode = mode,
+                            type = type,
+                            result = result,
+                        )
                     }
             }
         return target?.let { FilterDecision.Target(it) } ?: filtered(CollectionBattleFilterReason.MISSING_RESULT)

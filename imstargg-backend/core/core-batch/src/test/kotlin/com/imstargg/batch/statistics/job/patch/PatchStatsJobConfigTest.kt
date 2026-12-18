@@ -68,7 +68,12 @@ class PatchStatsJobConfigTest(
             "brawlerBattleBanPatchStatsJob",
         )
 
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
     private val aggregation = aggregations.brawlerBattleResult
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
@@ -123,7 +128,7 @@ class PatchStatsJobConfigTest(
         // given: 패치 11-03 의 줄이 끝 없는 범위로 만들어진다.
         (4..19).forEach { day ->
             saveResult(date(day))
-            saveResult(date(day), trophies = 2500, result = BattleResult.DEFEAT.code)
+            saveResult(date = date(day), trophies = 2500, result = BattleResult.DEFEAT.code)
         }
         val patch1103 = savePatch(date(3))
         val first = jobOperator.start(brawlerBattleResultJob, jobParameters())
@@ -167,11 +172,22 @@ class PatchStatsJobConfigTest(
                     StatsType.BRAWLER_BATTLE_BAN,
                 ).single { it.brawlStarsPatchId == patch1103 }
         val battles = savedResults.filter { it.id <= checkpoint.lastReadBattleId }
-        val actual = support.statsOf(ban.table.name, ban.table.keyColumns, ban.table.countColumns, patch1103)
+        val actual =
+            support.statsOf(
+                tableName = ban.table.name,
+                keyColumns = ban.table.keyColumns,
+                countColumns = ban.table.countColumns,
+                brawlStarsPatchId = patch1103,
+            )
         assertThat(actual).isNotEmpty
         assertThat(actual).isEqualTo(support.expectedOf(ban.createAggregator(), battles))
         assertThat(
-            support.statsOf(aggregation.table.name, aggregation.table.keyColumns, aggregation.table.countColumns, patch1103),
+            support.statsOf(
+                tableName = aggregation.table.name,
+                keyColumns = aggregation.table.keyColumns,
+                countColumns = aggregation.table.countColumns,
+                brawlStarsPatchId = patch1103,
+            ),
         ).isEmpty()
     }
 
@@ -189,7 +205,13 @@ class PatchStatsJobConfigTest(
         val checkpoint = checkpointOf(patchId)
         assertThat(PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)).isEqualTo(range)
         val battles = savedResults.filter { range.contains(it.battleDate) && it.id <= checkpoint.lastReadBattleId }
-        val actual = support.statsOf(aggregation.table.name, aggregation.table.keyColumns, aggregation.table.countColumns, patchId)
+        val actual =
+            support.statsOf(
+                tableName = aggregation.table.name,
+                keyColumns = aggregation.table.keyColumns,
+                countColumns = aggregation.table.countColumns,
+                brawlStarsPatchId = patchId,
+            )
         assertThat(actual)
             .describedAs("${aggregation.table.name} patch=$patchId")
             .isEqualTo(support.expectedOf(aggregation.createAggregator(), battles))
