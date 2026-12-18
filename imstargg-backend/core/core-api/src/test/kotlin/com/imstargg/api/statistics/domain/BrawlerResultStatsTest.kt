@@ -177,7 +177,6 @@ class BrawlerResultStatsTest {
 
         @Test
         fun `밴만 되고 픽이 없는 브롤러는 항목에 없지만 그 슬롯은 분모에 든다`() {
-            // 슬롯 합 3 + 3 + 6 = 12 → 밴 전투 2
             val banCounts =
                 listOf(
                     BrawlerBanCount(brawlerId = A, battleCount = 2L, totalCount = 3L),
@@ -194,7 +193,6 @@ class BrawlerResultStatsTest {
 
         @Test
         fun `여러 이벤트의 밴 줄은 합친 뒤 한 번 나눈다`() {
-            // 이벤트 둘에 나뉜 A 의 줄: 전투 1 + 2, 슬롯 1 + 2. 다른 브롤러 슬롯 15 → 합 18 → 밴 전투 3
             val banCounts =
                 listOf(
                     BrawlerBanCount(brawlerId = A, battleCount = 1L, totalCount = 1L),

@@ -305,7 +305,6 @@ class PlayerPercentileValueSyncerTest(
         saveSnapshot(collectionPlayerId = 1L, receivedAt = at(0))
         sut.sync(syncFrom = null, overwrite = false)
         saveSnapshot(collectionPlayerId = 2L, receivedAt = at(60))
-        // 첫 쪽을 읽을 때 다른 실행이 새 트랜잭션으로 체크포인트를 올린다
         val racingSnapshotRepository = mockk<CollectionPlayerSnapshotJpaRepository>()
         var raced = false
         every { racingSnapshotRepository.findAllAfter(receivedAt = any(), collectionPlayerId = any(), limit = any()) } answers {

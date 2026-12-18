@@ -97,13 +97,9 @@ class PlayerBrawlerResultQueryRepositoryTest(
     fun `시즌 시각 경계(startAt 이상 endAt 미만)만 집계한다`() {
         // given
         val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
-        // startAt 이전 → 제외
         saveOwnBattle(player = player, at = "2026-03-31T23:59:59+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
-        // startAt 포함
         saveOwnBattle(player = player, at = "2026-04-01T00:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
-        // endAt 직전 포함
         saveOwnBattle(player = player, at = "2026-04-30T23:59:59+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
-        // endAt → 제외
         saveOwnBattle(player = player, at = "2026-05-01T00:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
 
         // when

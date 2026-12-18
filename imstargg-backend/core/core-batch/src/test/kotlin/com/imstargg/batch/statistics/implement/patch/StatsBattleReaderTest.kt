@@ -45,7 +45,7 @@ class StatsBattleReaderTest(
 
     @Test
     fun `저장된 지 오래된 전투 중 가장 큰 id 가 상한이다`() {
-        // given: 저장 순서와 created_at 순서를 엇갈리게 둔다. created_at 이 가장 늦은 줄은 old1 이다.
+        // given
         val date = LocalDate.of(2026, 11, 5)
         val old1 = saveResult(date = date, key = "k1", createdAt = createdAt.minusSeconds(100))
         val old2 = saveResult(date = date, key = "k2", createdAt = createdAt.minusSeconds(900))
@@ -201,7 +201,7 @@ class StatsBattleReaderTest(
 
     @Test
     fun `순위형도 저장된 지 오래된 전투 중 가장 큰 id 가 상한이다`() {
-        // given: 저장 순서와 created_at 순서를 엇갈리게 둔다. created_at 이 가장 늦은 줄은 old1 이다.
+        // given
         val date = LocalDate.of(2026, 11, 5)
         val old1 = saveRank(date = date, key = "k1", createdAt = createdAt.minusSeconds(100))
         val old2 = saveRank(date = date, key = "k2", createdAt = createdAt.minusSeconds(900))

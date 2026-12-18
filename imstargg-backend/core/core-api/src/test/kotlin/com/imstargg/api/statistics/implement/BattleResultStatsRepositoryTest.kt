@@ -71,7 +71,6 @@ class BattleResultStatsRepositoryTest(
 
     @Test
     fun `findBrawlerResultStats - 경쟁전 구간은 범위의 밴 줄로 밴률을 붙인다`() {
-        // 픽: 브롤러 10 · 11. 밴: 이벤트 100 에 10(전투 1, 슬롯 2) · 99(전투 1, 슬롯 4) → 슬롯 6 → 밴 전투 1
         saveResult(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
         saveResult(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 11L, victoryCount = 3, defeatCount = 3)
         saveBan(patchId = patchId, tierRange = ranked, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 2)
@@ -118,7 +117,6 @@ class BattleResultStatsRepositoryTest(
     @Test
     fun `findBrawlerResultStats - 트로피 구간은 밴 테이블을 읽지 않아 밴률이 null 이다`() {
         saveResult(patchId = patchId, tierRange = tierRange, eventId = 100L, brawlerId = 10L, victoryCount = 3, defeatCount = 3)
-        // 있을 수 없는 줄. 읽지 않음을 고정한다
         saveBan(patchId = patchId, tierRange = tierRange, eventId = 100L, brawlerId = 10L, battleCount = 1, totalCount = 6)
 
         assertThat(

@@ -671,7 +671,6 @@ class PatchStatsRebuildTaskTest(
         saveResult(LocalDate.of(2026, 11, 16), trophies = 2500)
     }
 
-    /** 표준 집계기에서 TROPHY_1000_PLUS 키만 남기는 테스트용 규칙. 나머지는 표준 정의 그대로다. */
     private fun trophy1000OnlyAggregation(): PatchStatsAggregation<StatsResultBattle> =
         aggregations.brawlerBattleResult.let {
             PatchStatsAggregation(
@@ -683,7 +682,6 @@ class PatchStatsRebuildTaskTest(
             )
         }
 
-    /** 읽기를 [OnPageBattleReader] 로 감싼 같은 정의. */
     private fun <TBattle : StatsBattle> hookedAggregation(
         aggregation: PatchStatsAggregation<TBattle>,
         page: Int,
@@ -697,7 +695,6 @@ class PatchStatsRebuildTaskTest(
             createAggregator = aggregation.createAggregator,
         )
 
-    /** 1인 승률 통계가 "범위 안이고 id 가 체크포인트 이하"인 저장한 전투를 처음부터 집계한 값과 같은지 보고, 통계를 준다. */
     private fun assertResultStats(
         patchId: Long,
         range: PatchDateRange,
@@ -764,10 +761,6 @@ class PatchStatsRebuildTaskTest(
                 count.counts
         }
 
-    /**
-     * 다른 재집계가 쌓다 만 모양으로, 1인 승률 통계에 임시 체크포인트를 만들고 [foreignCounts] 를 한 번 더한다(수정 번호 1).
-     * 진짜 writer 로 쓴다.
-     */
     private fun saveStaging(patchId: Long) {
         val stagingPatchId = StagingPatchId.of(patchId)
         writer.createCheckpoint(statsType = StatsType.BRAWLER_BATTLE_RESULT, brawlStarsPatchId = stagingPatchId, dateRange = range1111)

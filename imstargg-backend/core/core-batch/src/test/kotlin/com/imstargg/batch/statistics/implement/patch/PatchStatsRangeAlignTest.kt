@@ -90,7 +90,7 @@ class PatchStatsRangeAlignTest(
 
     @Test
     fun `밴 통계도 패치를 등록하면 앞 패치에서 그날부터의 전투가 빠지고 새 패치가 채워진다`() {
-        // given: 짝수 날은 신화 로비, 홀수 날은 전설 로비에서 한 브롤러를 두 슬롯이 밴한다.
+        // given
         (4..19).forEach { day ->
             if (day % 2 == 0) {
                 saveRankedBan(
@@ -106,7 +106,6 @@ class PatchStatsRangeAlignTest(
                 )
             }
         }
-        // 브롤러 109 는 11-15 전투에서만 밴된다. 패치 11-11 을 등록하면 앞 패치의 그 키는 (0, 0) 이 되어 지워진다.
         saveRankedBan(date = date(15), ranks = List(6) { RankedRank.MYTHIC_1.value }, bans = listOf(109L, 101L, 102L, 103L, 104L, 105L))
         val banAggregation = aggregations.brawlerBattleBan
         val table = banAggregation.table
@@ -120,7 +119,7 @@ class PatchStatsRangeAlignTest(
         val patch1111 = savePatch(date(11))
         task().execute(banAggregation)
 
-        // then: 패치 11-03 의 범위(11-04 ~ 11-10)와 패치 11-11 의 범위(11-12 ~) 각각에서
+        // then
         assertStats(patchId = patch1103, range = PatchDateRange(date(4), date(10)), aggregation = banAggregation)
         assertStats(patchId = patch1111, range = PatchDateRange(date(12), null), aggregation = banAggregation)
         listOf(
@@ -431,7 +430,7 @@ class PatchStatsRangeAlignTest(
                 createAggregator = aggregation.createAggregator,
             )
 
-        // when: 끝 없음 → 오늘(11-20)에서 끝남
+        // when
         val patch1121 = savePatch(date(21))
         task().execute(recordingAggregation)
 
@@ -450,7 +449,7 @@ class PatchStatsRangeAlignTest(
 
     @Test
     fun `2인·3인 조합도 범위를 맞춘 뒤의 통계가 처음부터 다시 집계한 값과 같다`() {
-        // given: 팀 안에서 트로피가 달라 X 마다 티어 구간이 다르다.
+        // given
         (4..19).forEach { day ->
             val result = if (day % 2 == 0) BattleResult.VICTORY.code else BattleResult.DEFEAT.code
             saveResult(date = date(day), collectorTeam = listOf(1000, 2500, 3000), result = result)

@@ -120,24 +120,17 @@ class PlayerUpdaterUpdateBattlesTest(
         val boundaryTime = Instant.parse("2024-01-01T12:00:00Z")
         battleRepository.save(createBattleEntity(player, boundaryTime))
 
-        val battles =
-            listOf(
-                // 같은 초에 종료됐지만 아직 저장되지 않은 다른 배틀
-                createBattle(playerBrawlStarsTag = tag, battleTime = boundaryTime, battleKey = "battle_key_boundary_other"),
-                // 이미 저장된 배틀과 같은 키 — 중복 저장 금지
-                createBattle(tag, boundaryTime),
-                createBattle(tag, Instant.parse("2024-01-01T13:00:00Z")),
-            )
+        val otherAtBoundary =
+            createBattle(playerBrawlStarsTag = tag, battleTime = boundaryTime, battleKey = "battle_key_boundary_other")
+        val existing = createBattle(tag, boundaryTime)
+        val later = createBattle(tag, Instant.parse("2024-01-01T13:00:00Z"))
 
         // when
-        val result = sut.update(createPlayerResponse(tag), battles)
+        val result = sut.update(createPlayerResponse(tag), listOf(otherAtBoundary, existing, later))
 
         // then
         assertThat(result).hasSize(2)
-        assertThat(result.map { it.battleKey }).containsExactlyInAnyOrder(
-            "battle_key_boundary_other",
-            "battle_key_${Instant.parse("2024-01-01T13:00:00Z").epochSecond}",
-        )
+        assertThat(result.map { it.battleKey }).containsExactlyInAnyOrder(otherAtBoundary.battleKey, later.battleKey)
         assertThat(battleRepository.count()).isEqualTo(3)
     }
 

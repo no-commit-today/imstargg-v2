@@ -74,7 +74,6 @@ private fun modulithHits(apps: ReadApps): List<Violation> =
                     if (allowedAccess(sourceDomain, targetModule.identifier.toString()) == null) {
                         add(Violation(rule = CrossDomainRule.DIRECTION.name, source = source, target = target))
                     }
-                    // 도메인 루트의 타입은 Modulith 가 노출로 보지만 공개가 아니다([isPublicType])
                     if (!isPublicType(targetModule, dependency.targetType)) {
                         add(Violation(rule = CrossDomainRule.NON_PUBLIC.name, source = source, target = target))
                     }

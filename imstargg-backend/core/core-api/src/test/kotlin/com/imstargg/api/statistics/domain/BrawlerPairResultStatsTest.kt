@@ -67,7 +67,6 @@ class BrawlerPairResultStatsTest {
 
     @Test
     fun `픽률 분모는 X 줄 합 ÷ 2 이고 하한 아래 항목도 들어간다`() {
-        // Σn = 40 + 30 + 20 = 90 → X 의 팀 45
         val items =
             statsOf(
                 count(pairId = 2, victory = 20, defeat = 20),
@@ -80,7 +79,6 @@ class BrawlerPairResultStatsTest {
 
     @Test
     fun `기준은 X 자기 평균 승률이다`() {
-        // 기준을 50% 로 두면 2, 3, 4 순이다
         assertThat(
             pairIdsOf(
                 count(pairId = 2, victory = 15, defeat = 15),
@@ -92,7 +90,6 @@ class BrawlerPairResultStatsTest {
 
     @Test
     fun `기준 승률은 하한 아래 항목까지 넣어 낸다`() {
-        // 하한 아래 100개를 빼고 기준을 내면 2, 3 순이다
         val belowMinimum = (100L..199L).map { count(pairId = it, victory = 0, defeat = 29) }
         assertThat(
             pairIdsOf(
@@ -116,7 +113,6 @@ class BrawlerPairResultStatsTest {
 
     @Test
     fun `수축 승률 내림차순이고 상위 200 개만 남는다`() {
-        // 짝 k + 1 의 승은 k, 패는 201 이다. k 가 클수록 수축 승률이 높다
         val ids = pairIdsOf(*(1L..201L).map { count(pairId = it + 1, victory = it, defeat = 201) }.toTypedArray())
         assertThat(ids).hasSize(200)
         assertThat(ids.first()).isEqualTo(202L)

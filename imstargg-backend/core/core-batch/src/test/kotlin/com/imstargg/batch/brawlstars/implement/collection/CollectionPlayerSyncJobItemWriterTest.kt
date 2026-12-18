@@ -24,10 +24,6 @@ import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.LocalDate
 
-/**
- * 운영에서 쓰기는 청크 트랜잭션 안에서 돈다. 여기서는 [TransactionTemplate] 으로 그 트랜잭션을 흉내 내고,
- * 단언은 다른 트랜잭션에서 다시 읽은 값으로 한다(표시 켜기는 커밋 때 나간다).
- */
 @ExtendWith(OutputCaptureExtension::class)
 class CollectionPlayerSyncJobItemWriterTest(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,

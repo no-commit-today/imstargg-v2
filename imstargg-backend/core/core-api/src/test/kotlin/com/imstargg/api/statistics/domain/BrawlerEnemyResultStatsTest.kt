@@ -20,7 +20,7 @@ class BrawlerEnemyResultStatsTest {
 
     @Test
     fun `픽률 분모는 X 의 게임 수(Σ total ÷ 3)`() {
-        // given - 상대 5명 각 총 30 → Σ 150 → X 게임 50
+        // given
         val counts = listOf(20L, 30L, 40L, 50L, 60L).map { count(enemyBrawlerId = it, victoryCount = 15, defeatCount = 15) }
 
         // when
@@ -55,7 +55,7 @@ class BrawlerEnemyResultStatsTest {
 
     @Test
     fun `30 미만 제외`() {
-        // given - 30판 3명 + 29판 1명 + 1판 1명 → Σ 120 → X 게임 40. 빠진 행도 분모에는 들어간다.
+        // given
         val counts =
             listOf(
                 count(enemyBrawlerId = 20L, victoryCount = 15, defeatCount = 15),

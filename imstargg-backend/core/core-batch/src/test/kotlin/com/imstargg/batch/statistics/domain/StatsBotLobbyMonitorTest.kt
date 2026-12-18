@@ -50,7 +50,6 @@ class StatsBotLobbyMonitorTest {
 
     @Test
     fun `기본 이름 비율은 몰림 규칙에 걸린 로비의 수집자 팀 밖 2000 미만 슬롯에서 센다`() {
-        // 슬롯 1·2 는 수집자 팀, 9·10 은 2000 이상이라 분모는 슬롯 3 ~ 8 이다
         monitor.record(
             showdown(
                 modeType = CollectionEventModeType.DUO_SHOWDOWN,

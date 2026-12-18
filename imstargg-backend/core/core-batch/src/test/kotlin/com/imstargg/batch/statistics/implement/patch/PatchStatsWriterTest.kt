@@ -274,7 +274,7 @@ class PatchStatsWriterTest(
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
-        // when & then: keyA 는 0 이 되어 지워지지만 keyB 가 남는다
+        // when & then
         assertThatThrownBy {
             writer.subtractLast(
                 table = resultTable,
@@ -329,7 +329,7 @@ class PatchStatsWriterTest(
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
-        // when & then: 체크포인트 줄은 지워진 뒤 없는 키(keyC)에서 실패한다
+        // when & then
         assertThatThrownBy {
             writer.subtractLast(
                 table = resultTable,
@@ -356,7 +356,7 @@ class PatchStatsWriterTest(
         val statsBefore = resultStats()
         val checkpointBefore = findCheckpoint(StatsType.BRAWLER_BATTLE_RESULT).snapshot()
 
-        // when & then: 체크포인트 갱신과 keyA 더하기는 된 뒤, 같은 새 키(keyB)를 두 번 넣다 유니크 위반으로 실패한다
+        // when & then
         assertThatThrownBy {
             writer.add(
                 table = resultTable,
@@ -561,7 +561,7 @@ class PatchStatsWriterTest(
 
     @Test
     fun `빼기는 묶음마다 쓴다`() {
-        // given: 1,001번째를 꺼내는 순간에 이미 빠진 줄 수를 쓰기의 트랜잭션 안에서 센다
+        // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
         val keys = keysOf(1L..1001L)
         writer.add(
@@ -601,7 +601,7 @@ class PatchStatsWriterTest(
 
     @Test
     fun `없던 키의 묶음 다음에 있던 키의 묶음이 와도 끝 상태가 같다`() {
-        // given: 첫 묶음(1 ~ 1000)은 모두 없던 키, 둘째 묶음(1001 ~ 1500)은 모두 있던 키다
+        // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
         val keys = keysOf(1L..1500L)
         writer.add(
@@ -672,7 +672,7 @@ class PatchStatsWriterTest(
 
     @Test
     fun `빼다 뒤 묶음에서 실패하면 앞 묶음에서 뺀 값도 되돌아간다`() {
-        // given: 둘째 묶음의 하나뿐인 키(1001)가 테이블에 없다. 첫 묶음은 이미 뺀 뒤다
+        // given
         val checkpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT)
         val keys = keysOf(1L..1001L)
         writer.add(
@@ -900,7 +900,7 @@ class PatchStatsWriterTest(
 
     @Test
     fun `swapStaging 은 구간 목록에 없는 구간의 줄도 옮기고, 옮긴 줄을 지우지 않는다`() {
-        // given: 진짜에는 목록의 구간 줄과 목록에 없는 'OLD_RANGE' 줄, 임시에는 목록의 구간 줄과 'UNKNOWN_RANGE' 줄
+        // given
         val realCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val stagingCheckpoint = createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId)
         writer.add(
@@ -992,7 +992,7 @@ class PatchStatsWriterTest(
         )
         val before = swapSnapshot()
 
-        // when & then: 진짜 체크포인트는 고쳐진 뒤 임시 체크포인트 삭제에서 실패한다
+        // when & then
         assertThatThrownBy {
             writer.swapStaging(
                 table = resultTable,

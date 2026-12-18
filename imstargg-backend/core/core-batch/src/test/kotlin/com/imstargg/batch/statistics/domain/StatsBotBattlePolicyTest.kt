@@ -72,7 +72,6 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `2×3 결과형이면 모드 ID 와 관계없이 판정 범위에 든다`() {
-            // 수집 모드 목록은 DB 에 있고 배치는 읽지 않는다. 원본에 들어온 전투는 팀 구성으로 판정한다
             listOf(0L, 25L, 999L).forEach { modeId ->
                 val battle =
                     threeVsThree(
@@ -253,7 +252,6 @@ class StatsBotBattlePolicyTest {
 
         @Test
         fun `수집자 태그가 수집자 팀 안에 두 번 나오면 적용 범위 밖이다`() {
-            // playerTeams() 는 한 팀이지만 수집자 슬롯이 둘이다. 상대의 몰린 팀 수는 2 다
             val teams =
                 listOf(
                     listOf(collectionPlayer(1, 1500), collectionPlayer(index = 2, trophies = 1500, tag = "#TAG1")),

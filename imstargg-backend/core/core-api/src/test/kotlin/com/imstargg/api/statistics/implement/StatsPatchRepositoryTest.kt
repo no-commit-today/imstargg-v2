@@ -43,7 +43,6 @@ class StatsPatchRepositoryTest(
         val lastBattleAt = Instant.parse("2026-11-20T00:10:00Z")
         statsCheckpointJpaRepository.saveAll(
             StatsPatches.REQUIRED_STATS_TYPES.map { checkpoint(statsType = it, patchId = ready.id!!, lastBattleAt = lastBattleAt) } +
-                // 한 유형은 아직 반영된 전투가 없다
                 StatsPatches.REQUIRED_STATS_TYPES.map {
                     checkpoint(
                         statsType = it,

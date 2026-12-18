@@ -662,7 +662,6 @@ class PatchStatsTaskTest(
             saveResult(date)
             saveRank(date = date, battleRank = 2, asDocument = true)
             saveRank(date, battleRank = 2)
-            // 문서 행에는 밴이 없어 밴 통계는 팀원 행의 경쟁전만 센다
             saveRankedBan(date, asDocument = true)
             saveRankedBan(date)
         }
@@ -733,7 +732,7 @@ class PatchStatsTaskTest(
                 .sumOf {
                     it[0]
                 },
-        ).isEqualTo(4L * 6) // 팀원 행 경쟁전 4판 × 밴된 브롤러 6
+        ).isEqualTo(4L * 6)
         assertThat(savedResults.filter { it.type != BattleType.SOLO_RANKED.code }).hasSize(8)
         val collectorRows = resultStatsOf(patch1111).filterKeys { it[2] == "1" && it[0].startsWith("TROPHY") }
         assertThat(collectorRows).isNotEmpty

@@ -8,7 +8,6 @@ private fun violation(
     target: String,
 ) = Violation(rule = rule, source = "com/imstargg/archexample/$file", target = "$EXAMPLE_BASE_PACKAGE.$target")
 
-/** 예제 코드가 일으키는 위반 열두 건. 앞의 열 건은 계획의 표 순서다. */
 val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
     listOf(
         violation(rule = "DIRECTION", file = "api/brawlstars/implement/ExBackward.kt", target = "api.statistics.domain.ExTier"),
@@ -69,7 +68,6 @@ val EXPECTED_EXAMPLE_VIOLATIONS: List<Violation> =
         ),
     )
 
-/** 예제 코드가 import 자리 검사에 일으키는 위반 스물두 건. 표 순서(규칙의 선언 차례)다. */
 val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
     listOf(
         violation(rule = "APP_NEXT_SEGMENT", file = "batch/misc/ExBatchMisc.kt", target = "batch.misc"),

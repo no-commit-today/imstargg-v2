@@ -68,10 +68,6 @@ private fun appPlaceOf(
     return AppPlace(app = app, next = segments.getOrNull(1), layers = segments.drop(2))
 }
 
-/**
- * 앱 아래 파일의 패키지 [packageName] 이 앱 이름 다음 자리 규칙에 어긋나면 어긋난 패키지, 아니면 `null`.
- * 앱 바로 아래면 `"$basePackage.{앱}"`, 다음 마디가 도메인·`support`·`config` 밖이면 `"$basePackage.{앱}.{마디}"` 다.
- */
 internal fun appNextSegmentOf(
     basePackage: String,
     packageName: String,

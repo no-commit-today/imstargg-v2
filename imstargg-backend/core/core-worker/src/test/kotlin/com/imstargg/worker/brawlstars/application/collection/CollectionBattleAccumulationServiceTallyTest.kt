@@ -135,7 +135,7 @@ class CollectionBattleAccumulationServiceTallyTest {
 
     @Test
     fun `받은 플레이어가 없으면 호출 없이 예외 없이 끝난다`() {
-        // given - 풀이 빈 틱과 조건에 맞는 줄이 없는 틱
+        // given
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returnsMany
             listOf(
                 CollectionPlayerTargets(players = emptyList(), idCount = 0, candidateCount = 0, targetCount = 0, readCount = 3),
@@ -162,7 +162,7 @@ class CollectionBattleAccumulationServiceTallyTest {
 
     @Test
     fun `요약에 요청과 결과와 넣은 전투 수가 실린다`() {
-        // given - 성공 셋(넣은 전투 7) · 404 하나 · 429 하나
+        // given
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..5L), readCount = 1)
         every { battleLogReader.read("#P4", any()) } throws clientError(HttpStatus.NOT_FOUND)
         every { battleLogReader.read("#P5", any()) } throws clientError(HttpStatus.TOO_MANY_REQUESTS)
@@ -186,7 +186,7 @@ class CollectionBattleAccumulationServiceTallyTest {
 
     @Test
     fun `요약에 성공한 요청들의 대상 수와 이유 · 결과 유형별 거른 수가 실린다`() {
-        // given - 성공 둘. 쇼다운에서 트로피 하한과 팀 구성 불일치를 따로 센다
+        // given
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L), readCount = 1)
         every { aggregator.aggregate(any()) } returnsMany
             listOf(
@@ -236,7 +236,7 @@ class CollectionBattleAccumulationServiceTallyTest {
 
     @Test
     fun `점검 응답과 그 밖의 실패를 가른다`() {
-        // given - 503 · 403 · 읽기 시간 초과 · 저장 실패(재시도 소진) · 404 표시 실패
+        // given
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..5L), readCount = 1)
         every { battleLogReader.read("#P1", any()) } throws
             HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable", HttpHeaders(), ByteArray(0), null)

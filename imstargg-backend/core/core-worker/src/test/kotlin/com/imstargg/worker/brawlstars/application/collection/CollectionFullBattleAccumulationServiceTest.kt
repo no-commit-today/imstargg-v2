@@ -228,7 +228,7 @@ class CollectionFullBattleAccumulationServiceTest {
 
     @Test
     fun `저장이 던지면 쓰기 실패로 세고 틱이 끝난다`() {
-        // given - 재시도를 다 쓴 실패와 재시도하지 않는 DB 오류
+        // given
         val sut = service(playerCount = 2)
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { logReader.read("#P1") } returns battleLog(battleCount = 4, unbuildableCount = 1)
@@ -273,7 +273,7 @@ class CollectionFullBattleAccumulationServiceTest {
 
     @Test
     fun `틱이 끝나면 다음 틱이 돈다`() {
-        // given - 둘째 틱은 예외로 끝난다
+        // given
         val sut = service(executor = holdingExecutor)
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns
             targets(players(1L..1L)) andThenThrows RuntimeException("db down") andThen targets(players(2L..2L))
@@ -405,7 +405,7 @@ class CollectionFullBattleAccumulationServiceTest {
 
     @Test
     fun `인터럽트되면 남은 플레이어를 부르지 않는다`() {
-        // given - 첫 플레이어의 저장 중에 인터럽트 표시가 선다
+        // given
         val sut = service(playerCount = 2)
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
         every { retryingWriter.write(any()) } answers {

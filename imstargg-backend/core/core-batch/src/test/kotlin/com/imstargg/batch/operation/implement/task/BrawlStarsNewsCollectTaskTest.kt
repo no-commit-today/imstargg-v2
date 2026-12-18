@@ -162,7 +162,7 @@ class BrawlStarsNewsCollectTaskTest(
 
     @Test
     fun `주소가 바뀌면 같은 주소 키의 직전 판과 견줘 새 판을 저장한다`() {
-        // given - update65-2 가 저장돼 있고 같은 본문이 update65-3 으로 다시 나온다
+        // given
         val (_, b, c) = seedBase()
         val old = doc(slug = "update65-2", title = "업데이트 글", days = 5)
         seed(old)
@@ -187,7 +187,7 @@ class BrawlStarsNewsCollectTaskTest(
 
     @Test
     fun `새 판은 직전 판의 유형을 물려받는다`() {
-        // given - 제목은 릴리스 노트로 판정되지만 직전 판은 OTHER 로 고쳐 둔 상태
+        // given
         val (_, b, c) = seedBase()
         val notes = doc(slug = "notes", title = "Brawl Stars Release Notes", days = 5)
         seed(notes, type = BrawlStarsNewsArticleType.OTHER)
@@ -239,7 +239,7 @@ class BrawlStarsNewsCollectTaskTest(
 
     @Test
     fun `규칙이 바뀌면 저장된 본문만 고치고 알리지 않는다`() {
-        // given - 같은 주소 키의 두 판이 지금 규칙과 다른 content 로 저장돼 있다
+        // given
         val (_, b, c) = seedBase()
         val v2 = doc(slug = "update65-2", title = "업데이트 글", days = 5)
         val v3 = v2.copy(slug = "update65-3")
@@ -308,7 +308,7 @@ class BrawlStarsNewsCollectTaskTest(
 
     @Test
     fun `요청 간격이 있으면 첫 요청을 뺀 요청마다 최소·최대 사이에서 쉴 시간을 뽑고 수집은 끝까지 간다`() {
-        // given - 목록 3쪽과 본문 3건, 요청 6번
+        // given
         val drawnRanges = mutableListOf<Pair<Long, Long>>()
         val task = taskWithInterval(min = 1, max = 2, random = randomReturningFrom(drawnRanges))
         serve(page1 = listOf(doc("a", days = 3)), page2 = listOf(doc("b", days = 1)), page3 = listOf(doc("c", days = 2)))

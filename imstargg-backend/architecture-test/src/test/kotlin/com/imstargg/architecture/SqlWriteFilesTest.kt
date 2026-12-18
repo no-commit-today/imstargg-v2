@@ -7,7 +7,6 @@ class SqlWriteFilesTest {
     private val eraser = Violation(rule = "QUERYDSL_WRITE", source = "$IMPLEMENT/ExStatsEraser.kt", target = "")
     private val bulkWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsBulkWriter.kt", target = "")
 
-    // 아래 넷은 판정 분기마다 그 분기 하나만 걸리게 만든 예제다
     private val clauseWriter = Violation(rule = "QUERYDSL_WRITE", source = "$IMPLEMENT/ExStatsClauseWriter.kt", target = "")
     private val nativeQueryWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsNativeQueryWriter.kt", target = "")
     private val preparedWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsPreparedWriter.kt", target = "")

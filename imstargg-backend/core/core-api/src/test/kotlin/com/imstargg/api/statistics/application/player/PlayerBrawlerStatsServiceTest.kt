@@ -39,7 +39,6 @@ class PlayerBrawlerStatsServiceTest(
     @BeforeEach
     fun setUp() {
         cleanUp.all()
-        // 기본은 캐시 미스. (relaxed 모킹의 nullable 반환이 환경에 따라 null 이 아닐 수 있어 명시 stub)
         every { cacheStore.find(playerTag = any(), battleType = any(), startBattleDate = any(), endBattleDate = any()) } returns null
     }
 
@@ -89,7 +88,7 @@ class PlayerBrawlerStatsServiceTest(
 
     @Test
     fun `캐시 히트면 계산하지 않고 캐시 값을 반환한다`() {
-        // given (DB 에는 배틀이 없지만 캐시가 값을 돌려줌 = 계산을 거치지 않음)
+        // given
         every {
             cacheStore.find(
                 playerTag = "#ME",

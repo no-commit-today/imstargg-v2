@@ -125,7 +125,7 @@ class PatchStatsJobConfigTest(
      */
     @Test
     fun `패치가 등록되어 범위를 맞춘 실행도 끝까지 간다`() {
-        // given: 패치 11-03 의 줄이 끝 없는 범위로 만들어진다.
+        // given
         (4..19).forEach { day ->
             saveResult(date(day))
             saveResult(date = date(day), trophies = 2500, result = BattleResult.DEFEAT.code)
