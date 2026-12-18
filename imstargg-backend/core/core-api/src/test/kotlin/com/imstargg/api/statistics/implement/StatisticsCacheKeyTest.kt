@@ -61,7 +61,7 @@ class StatisticsCacheKeyTest {
                 "BattleResultStatsRepositoryWithCache.findBrawlerTrioResultStats" to
                     "'v4:brawlerTrioResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleRankStatsRepositoryWithCache.findBrawlerRankStats" to
-                    "'v4:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
+                    "'v5:brawlerRankStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
                 "StatsPatchRepositoryWithCache.findStatsPatches" to "'v3:statsPatches'",
             ),
         )
