@@ -458,6 +458,14 @@ describe("EventScreen — 순위형", () => {
       { eventId: "15000959", tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" },
     ]);
   });
+
+  it("기본 조건인데 0행이면 '데이터가 부족해요'(서버가 전투 하한 미만을 모두 뺀 이벤트, 되돌릴 것이 없어 초기화 없음)", () => {
+    renderWithRouter(<EventScreen {...rankData()} stats={{ type: "rank", patches: PATCHES, rank: [] }} />, { pathname: "/events/15000959" });
+    expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("group", { name: "거르기" })).toBeInTheDocument();
+  });
 });
 
 describe("EventScreen — 순위형 다시 받는 중", () => {

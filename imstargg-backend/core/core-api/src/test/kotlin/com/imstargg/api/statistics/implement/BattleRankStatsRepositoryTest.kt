@@ -26,10 +26,10 @@ class BattleRankStatsRepositoryTest(
 
     @Test
     fun `findBrawlerRankStats - 다른 패치의 줄은 넣지 않는다`() {
-        // given - 이 패치의 줄은 1위 2번, 3위 1번 → 평균 (1×2 + 3×1) ÷ 3. 다른 패치의 10위 100번이 들어가면 값이 달라진다.
+        // given - 이 패치의 줄은 1위 200번, 3위 100번 → 평균 (1×200 + 3×100) ÷ 300. 다른 패치의 10위 1000번이 들어가면 값이 달라진다.
         val event = BrawlStarsId(200L)
-        saveRank(patchId = patchId, eventId = event.value, brawlerId = 10L, rankCounts = listOf(2L, 0, 1, 0, 0, 0, 0, 0, 0, 0))
-        saveRank(patchId = otherPatchId, eventId = event.value, brawlerId = 10L, rankCounts = listOf(0L, 0, 0, 0, 0, 0, 0, 0, 0, 100))
+        saveRank(patchId = patchId, eventId = event.value, brawlerId = 10L, rankCounts = listOf(200L, 0, 100, 0, 0, 0, 0, 0, 0, 0))
+        saveRank(patchId = otherPatchId, eventId = event.value, brawlerId = 10L, rankCounts = listOf(0L, 0, 0, 0, 0, 0, 0, 0, 0, 1000))
 
         // when
         val result = sut.findBrawlerRankStats(eventId = event, tierRange = tierRange, patchId = patchId)
@@ -37,7 +37,7 @@ class BattleRankStatsRepositoryTest(
         // then
         val item = result.items.single()
         assertThat(item.brawlerId).isEqualTo(BrawlStarsId(10L))
-        assertThat(item.totalBattleCount).isEqualTo(3L)
+        assertThat(item.totalBattleCount).isEqualTo(300L)
         assertThat(item.averageRank).isEqualTo(5.0 / 3)
     }
 
