@@ -18,7 +18,7 @@ export type RankingResultProps = {
   /** 지금(요청 중인) 조건의 표 이름. 표에는 보이는 줄의 조건 이름을 단다. */
   label: string;
   nameHeader: string;
-  /** 지금 조건(국가 · 브롤러)의 열쇠. 보이는 줄의 조건이 바뀌면 표를 새로 세워 처음 20행으로 되돌린다. */
+  /** 지금 조건(국가 · 브롤러)의 열쇠. 보이는 줄의 조건이 바뀌면 표를 새로 세운다. */
   conditionKey: string;
 };
 
@@ -49,12 +49,12 @@ export function RankingResult({
   nameHeader,
   conditionKey,
 }: RankingResultProps) {
-  // 보이는 줄의 조건(표 이름 · 표를 다시 세울 열쇠). 앞 표를 두고 받는 동안은 앞 조건이라 펼친 행 수와 앞 이름이 남고,
-  // 새 줄이 온 렌더에서 함께 바뀌어 새 이름 · 처음 20행으로 한 번에 선다. 앞 렌더의 값을 기억하는 상태 조정이라 렌더 중에 바꾼다.
+  // 보이는 줄의 조건(표 이름 · 표를 다시 세울 열쇠). 앞 표를 두고 받는 동안은 앞 조건이라 앞 이름이 남고,
+  // 새 줄이 온 렌더에서 함께 바뀌어 새 이름 · 새 줄로 한 번에 선다. 앞 렌더의 값을 기억하는 상태 조정이라 렌더 중에 바꾼다.
   const [shown, setShown] = useState({ label, conditionKey });
   if (rows && !busy && (shown.label !== label || shown.conditionKey !== conditionKey)) setShown({ label, conditionKey });
 
-  // 표를 다시 세울 때(열쇠가 바뀜) 앞 표 안(행 링크 · [더 보기])에 있던 포커스를 새 표로 넘긴다. 앞 표가 지워질 때 적고
+  // 표를 다시 세울 때(열쇠가 바뀜) 앞 표 안(행 링크)에 있던 포커스를 새 표로 넘긴다. 앞 표가 지워질 때 적고
   // 새 표가 설 때 읽는다. 표가 서지 않은 커밋(0건 · 실패)에서는 넘길 곳이 없어 이 커밋이 끝나면 버린다.
   const focusHandoffRef = useRef(false);
   useEffect(() => {

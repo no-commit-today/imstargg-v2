@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * `/rankings` · `/rankings/clubs` · `/rankings/brawlers` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청은 막는다.
- * - 첫 HTML(ISR): 표 이름 · 첫 순위 행 이름 · 20행 + [더 보기] · 지금 탭 · canonical(국가 없는 주소). 랭킹 갱신 시각은 없다.
+ * - 첫 HTML(ISR): 표 이름 · 첫 순위 행 이름 · 받은 줄 전부([더 보기] 없음) · 지금 탭 · canonical(국가 없는 주소). 랭킹 갱신 시각은 없다.
  * - 국가 · 브롤러 바꾸기는 주소만 shallow 로 바꾸고(이 쪽의 RSC 요청 0) 랭킹 API 만 다시 부른다.
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
  * 픽스처 랭킹은 국가와 상관없이 같은 줄이라 국가 전환은 요청 주소 · 표 이름 · aria-busy 로 본다.
@@ -10,9 +10,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
 const ROUTES = [
-  { path: "/rankings", tab: "플레이어", label: "글로벌 플레이어 트로피 랭킹", first: "별빛여우11" },
-  { path: "/rankings/clubs", tab: "클럽", label: "글로벌 클럽 트로피 랭킹", first: "하늘 모임 1" },
-  { path: "/rankings/brawlers", tab: "브롤러별", label: "글로벌 쉘리 트로피 랭킹", first: "별빛여우11" },
+  { path: "/rankings", tab: "플레이어", label: "글로벌 플레이어 트로피 랭킹", first: "별빛여우11", rows: 50 },
+  { path: "/rankings/clubs", tab: "클럽", label: "글로벌 클럽 트로피 랭킹", first: "하늘 모임 1", rows: 30 },
+  { path: "/rankings/brawlers", tab: "브롤러별", label: "글로벌 쉘리 트로피 랭킹", first: "별빛여우11", rows: 50 },
 ];
 
 async function open(page: Page, target: string, width: number) {
@@ -72,7 +72,7 @@ async function hold(page: Page, match: (url: URL, headers: Record<string, string
 
 test.describe("랭킹 첫 HTML", () => {
   for (const r of ROUTES) {
-    test(`${r.path}: 표 이름 · 첫 순위 행 '${r.first}' · 20행 + [더 보기] · 지금 탭 · canonical`, async ({ request }) => {
+    test(`${r.path}: 표 이름 · 첫 순위 행 '${r.first}' · 받은 줄 전부 · 지금 탭 · canonical`, async ({ request }) => {
       const res = await request.get(r.path);
       expect(res.status()).toBe(200);
       const html = await res.text();
@@ -80,8 +80,8 @@ test.describe("랭킹 첫 HTML", () => {
       const firstRow = html.match(/<tr class="isg-table__row"[^>]*>([\s\S]*?)<\/tr>/)?.[1] ?? "";
       expect(firstRow).toContain(`aria-label="${r.first}"`);
       expect(firstRow).toMatch(/<td class="isg-table__rank isg-col-rank">1<\/td>/);
-      expect(html.match(/class="isg-table__link"/g)?.length).toBe(20);
-      expect(html).toMatch(/>더 보기<\/button>/);
+      expect(html.match(/class="isg-table__link"/g)?.length).toBe(r.rows);
+      expect(html).not.toContain(">더 보기</button>");
       expect(html).toMatch(new RegExp(`<a class="isg-tabs__tab"[^>]*aria-current="page"[^>]*><span class="isg-tabs__name" data-label="${r.tab}"`));
       expect(html).toContain(`<link rel="canonical" href="https://imstargg.test${r.path}"/>`);
       // 제목 안은 순위표 그림(꾸밈, alt="") 하나와 '랭킹' 뿐이다. 그림의 속성 차례에는 기대지 않는다.
@@ -154,24 +154,11 @@ test.describe("국가 · 브롤러 바꾸기", () => {
     await expect(page.getByRole("combobox", { name: /^브롤러/ })).toContainText("콜트");
   });
 
-  test("[더 보기]는 20행씩(받아 둔 50행: 20 → 40 → 50)", async ({ page }) => {
+  // 받는 동안은 보이는 데이터의 조건(앞 국가)으로 그린다: 표 이름 · 줄이 남고, 새 결과가 온 그림에서 새 이름 · 새 줄로 함께 바뀐다.
+  test("/rankings: 국가를 바꾸면 받는 동안 앞 표 이름 · 줄 · aria-busy, 새 결과는 새 표 이름", async ({ page }) => {
     await open(page, "/rankings", 1440);
     const links = page.locator("table .isg-table__link");
-    await expect(links).toHaveCount(20);
-    await page.getByRole("button", { name: "더 보기" }).click();
-    await expect(links).toHaveCount(40);
-    await expect(links.nth(20)).toBeFocused();
-    await page.getByRole("button", { name: "더 보기" }).click();
     await expect(links).toHaveCount(50);
-    await expect(page.getByRole("button", { name: "더 보기" })).toHaveCount(0);
-  });
-
-  // 받는 동안은 보이는 데이터의 조건(앞 국가)으로 그린다: 표 이름 · 펼친 40행이 남고, 새 결과가 온 그림에서 새 이름 · 20행으로 함께 바뀐다.
-  test("/rankings: 40행으로 펼친 뒤 국가를 바꾸면 받는 동안 앞 표 이름 · 40행 · aria-busy, 새 결과는 새 표 이름 · 20행", async ({ page }) => {
-    await open(page, "/rankings", 1440);
-    const links = page.locator("table .isg-table__link");
-    await page.getByRole("button", { name: "더 보기" }).click();
-    await expect(links).toHaveCount(40);
 
     const kr = await hold(page, (url) => url.pathname === "/v1/ranking/players" && url.searchParams.get("country") === "kr");
     await page.getByRole("combobox", { name: /국가/ }).click();
@@ -180,14 +167,14 @@ test.describe("국가 · 브롤러 바꾸기", () => {
     await expect(page).toHaveURL(/\/rankings\?country=kr$/);
     const global = page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
     await expect(global).toHaveAttribute("aria-busy", "true");
-    await expect(links).toHaveCount(40);
+    await expect(links).toHaveCount(50);
     await expect(page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).toHaveCount(0);
 
     kr.release();
     const korea = page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" });
     await expect(korea).toBeVisible();
     await expect(korea).not.toHaveAttribute("aria-busy", "true");
-    await expect(links).toHaveCount(20);
+    await expect(links).toHaveCount(50);
     await expect(global).toHaveCount(0);
   });
 
@@ -218,7 +205,6 @@ test.describe("랭킹 모양", () => {
       test(`${r.path} ${width}px: 가로 넘침 0${width < 744 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
         await open(page, r.path, width);
         await expect(page.getByRole("table", { name: r.label })).toBeVisible();
-        if (r.path === "/rankings") await page.getByRole("button", { name: "더 보기" }).click();
         await settle(page);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         if (width < 744) expect(await smallTargets(page)).toEqual([]);

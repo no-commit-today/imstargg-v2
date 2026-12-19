@@ -12,7 +12,6 @@ import clubRankings from "../../../tests/fixtures/api/rankings/clubs.json";
 import playerRankings from "../../../tests/fixtures/api/rankings/players.json";
 import {
   COUNTRY_OPTIONS,
-  RANKING_PAGE,
   brawlerOptions,
   clubRankingRow,
   pickBrawlerId,
@@ -91,8 +90,7 @@ describe("rankingTableLabel", () => {
 });
 
 describe("국가 · 브롤러 셀렉트", () => {
-  it("한 번에 보이는 줄은 20(보드), 국가는 글로벌부터", () => {
-    expect(RANKING_PAGE).toBe(20);
+  it("국가는 글로벌부터", () => {
     expect(COUNTRY_OPTIONS.map((o) => o.value)).toEqual(["global", "kr", "cn", "jp", "de", "us"]);
     expect(COUNTRY_OPTIONS[1]).toEqual({ value: "kr", label: "한국" });
   });
