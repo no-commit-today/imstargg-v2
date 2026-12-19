@@ -175,7 +175,17 @@ describe("BrawlerScreen", () => {
     expect(firstRowCells("상대하기 어려운 브롤러")).toEqual(["선더 프로그", "27.7%", "39,660"]);
     expect(firstRowCells("상대하기 쉬운 브롤러")).toEqual(["웬디", "55.2%", "3,311"]);
     expect(firstRowCells("함께하면 좋은 브롤러")).toEqual(["선더 프로그", "64.2%", "19,297"]);
-    expect(firstRowCells("함께하면 좋은 3인 조합")).toEqual(["빈스, 선더 프로그", "77.7%", "367"]);
+    // 3인 줄은 갈 곳이 둘이라 행 링크 없이 한 사람마다 [초상 이름] 링크 하나다
+    const trioRow = within(screen.getByRole("table", { name: "함께하면 좋은 3인 조합" })).getAllByRole("row")[1];
+    expect(within(trioRow).getAllByRole("cell").slice(1).map((td) => td.textContent)).toEqual(["77.7%", "367"]);
+    expect(within(trioRow).getAllByRole("link")).toHaveLength(2);
+    for (const name of ["빈스", "선더 프로그"]) {
+      const a = within(trioRow).getByRole("link", { name });
+      expect(a).toHaveClass("isg-table__member");
+      expect(a).toHaveAttribute("href", expect.stringMatching(/^\/brawlers\/\d+$/));
+      expect(a.querySelector(".isg-avatar")).not.toBeNull();
+    }
+    expect(trioRow.querySelector(".isg-table__link")).toBeNull();
     expect(rowNames("상대하기 어려운 브롤러")).toEqual(["선더 프로그", "빈스", "행크", "루", "올리"]);
     expect(within(screen.getByRole("table", { name: "상대하기 어려운 브롤러" })).getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
       "상대",

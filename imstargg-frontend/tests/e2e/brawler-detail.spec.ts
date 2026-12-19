@@ -113,6 +113,21 @@ for (const width of WIDTHS.filter((w) => w < 1024)) {
   });
 }
 
+for (const width of [390, 1440]) {
+  test(`${width}px: 3인 조합의 초상을 누르면 그 브롤러 상세로 간다`, async ({ page }) => {
+    await open(page, width);
+    await hydrated(page);
+    if (width < 1024) await page.getByRole("radio", { name: "3인 조합" }).click();
+    const row = page.getByRole("table", { name: "함께하면 좋은 3인 조합" }).getByRole("row").nth(1);
+    const links = row.getByRole("link");
+    await expect(links).toHaveCount(2);
+    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(new Set(hrefs).size).toBe(2);
+    await links.nth(1).locator(".isg-avatar").click();
+    await expect(page).toHaveURL(new RegExp(`${hrefs[1]}$`));
+  });
+}
+
 test("1023 → 1024: 지표 띠 자리가 바뀌고 세그먼트가 사라진다", async ({ page }) => {
   await open(page, 1023);
   const strips = page.locator("dl.isg-keys");

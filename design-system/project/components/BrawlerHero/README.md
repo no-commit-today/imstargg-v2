@@ -11,7 +11,7 @@
     - `.isg-hero__meta`: "역할 · 희귀도".
   - 티어(1024 이상에서만 보인다): `.isg-hero__tier-label`("티어"), `TierBadge`, 그 아래 `<p class="isg-hero__score">티어 점수 92.4</p>`.
   - 1024 이상의 핵심 지표 띠 `<dl class="isg-keys">`(KeyMetric): 승률 · 픽률(보조 줄 "스타플레이어 18.2%"). 경쟁전 구간(신화+ · 전설+ · 마스터+)이면 그 뒤에 밴률 칸(보조 줄 없음). 트로피 구간에는 값이 없어 칸을 두지 않는다(2026-12-14, 사람 승인). 순위는 두지 않는다(사람 말 "순위는 빼고 싶어.", 2026-12-06. 브롤러 목록 표의 순위 열은 그대로).
-- `data-rarity` 는 `starting|rare|super-rare|epic|mythic|legendary|ultra` 다. 울트라 전설은 초상 창 안에 물결 칸 `<span class="isg-ultra" style="--cols:6;--rows:5">` 을 그림 앞에 넣는다.
+- `data-rarity` 는 `starting|rare|super-rare|epic|mythic|legendary|ultra` 다. 울트라 전설은 초상 창 안에 물결 `<span class="isg-ultra" aria-hidden="true"></span>` 을 그림 앞에 넣는다.
 - 초상은 서비스가 가진 초상 그림이다(바탕이 투명하고 얼굴이 왼쪽에 있다). 높이를 채우고 왼쪽 아래에 붙인다. 그림마다 크기가 달라도 된다.
 
 ## 쪽에 놓는 차례

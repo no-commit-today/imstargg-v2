@@ -60,14 +60,12 @@ async function open(page: Page, route: Route, width: number) {
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll("a, button")).some((el) => Object.keys(el).some((k) => k.startsWith("__reactProps"))),
   );
-  // 클라이언트가 받는 자리(불러오는 중)가 채워지고 움직임이 끝난 뒤 잰다. 울트라 전설 물결(isg-ultra)은 바탕색만 4초 움직여
-  // 폭과 상관없어 기다리지 않는다(기다리면 주소마다 폭 하나에 4초씩 든다).
+  // 클라이언트가 받는 자리(불러오는 중)가 채워지고 움직임이 끝난 뒤 잰다. 울트라 전설의 물결은 반복 그림이라 CSS 움직임이 아니다.
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => !(a instanceof CSSAnimation && a.animationName === "isg-ultra"))
         .map((a) => a.finished.catch(() => undefined)),
     ),
   );

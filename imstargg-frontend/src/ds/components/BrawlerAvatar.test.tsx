@@ -78,7 +78,7 @@ describe("BrawlerAvatar — 초상", () => {
     expect(img.tagName.toLowerCase()).toBe("img");
   });
 
-  it("울트라는 첫 자식으로 isg-ultra 칸을 둔다(기본 · 24 는 4×3, 64 는 6×5)", () => {
+  it("울트라는 크기와 상관없이 첫 자식으로 빈 isg-ultra 를 둔다(물결은 CSS 그림 한 장)", () => {
     const { container } = render(
       <>
         <BrawlerAvatar name="카제" rarity="ultra" imageUrl={COLT} />
@@ -86,23 +86,16 @@ describe("BrawlerAvatar — 초상", () => {
         <BrawlerAvatar name="카제" rarity="ultra" imageUrl={COLT} size={64} />
       </>,
     );
-    const [base, small, large] = Array.from(container.querySelectorAll(".isg-avatar"));
-    for (const [root, cols, rows] of [
-      [base, 4, 3],
-      [small, 4, 3],
-      [large, 6, 5],
-    ] as const) {
+    const avatars = Array.from(container.querySelectorAll(".isg-avatar"));
+    expect(avatars).toHaveLength(3);
+    for (const root of avatars) {
       const ultra = root.firstElementChild!;
       expect(ultra).toHaveClass("isg-ultra");
       expect(ultra).toHaveAttribute("aria-hidden", "true");
-      expect(ultra.getAttribute("style")).toMatch(new RegExp(`--cols:\\s*${cols}`));
-      expect(ultra.getAttribute("style")).toMatch(new RegExp(`--rows:\\s*${rows}`));
-      const cells = ultra.querySelectorAll(":scope > i");
-      expect(cells).toHaveLength(cols * rows);
-      expect(cells[cols].getAttribute("style")?.replace(/\s/g, "")).toBe("--c:0;--r:1;");
+      expect(ultra).toBeEmptyDOMElement();
     }
-    expect(base.children[1]).toHaveClass("isg-avatar__initial");
-    expect(base.children[2]).toHaveClass("isg-avatar__img");
+    expect(avatars[0].children[1]).toHaveClass("isg-avatar__initial");
+    expect(avatars[0].children[2]).toHaveClass("isg-avatar__img");
   });
 
   it("이름이 옆에 있는 자리(decorative)는 alt='' 이고 첫 글자 판에도 이름표가 없다", () => {

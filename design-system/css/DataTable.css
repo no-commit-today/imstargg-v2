@@ -83,8 +83,9 @@
 
 /* 행: 모든 폭에서 행 전체를 덮는 링크가 상세로 간다 */
 .isg-table__row { position: relative; }
-@media (hover: hover) { .isg-table__row:hover td { background: var(--surface-hover); } }
-.isg-table__row:active td { background: var(--surface-hover); }
+/* 행 링크가 있는 행만 바탕이 바뀐다: 3인 조합처럼 행 링크가 없는 행은 눌러도 갈 곳이 없다 */
+@media (hover: hover) { .isg-table__row:has(.isg-table__link):hover td { background: var(--surface-hover); } }
+.isg-table__row:has(.isg-table__link):active td { background: var(--surface-hover); }
 /* 쪽 이동 대기: 행 링크 안에 화면이 isg-pending 표지를 넣으면 눌린 바탕을 두고 글자를 ink-3 로 둔다(띠는 없다).
    --delay-busy 뒤에 들어가고 표지가 빠지면 바로 돌아간다. 커서는 행을 덮는 링크에 준다.
    바쁜 표(아래 aria-busy) 안에서도 바탕 지연이 지켜지게 .isg-table 을 앞에 붙여 바쁨 규칙(순위 칸 포함)보다 앞선다 */
@@ -137,6 +138,26 @@
 .isg-table__pins--bare { gap: var(--space-6); }
 @media (hover: hover) { .isg-table__pins--bare .isg-table__pin:hover { background: var(--fill-hover); } }
 .isg-table__pins--bare .isg-table__pin:active { background: var(--fill-hover); }
+
+/* 브롤러가 둘인 행(3인 조합): 갈 곳이 둘이라 행 링크 대신 한 사람마다 [초상 이름] 링크 하나를 둔다.
+   1024 미만은 이름이 초상 아래에 선다(옆에 두면 360 에서 한 글자만 남는다). 카드에서는 이름을 화면 밖 글자로 둔다 */
+.isg-table__members { display: flex; gap: var(--space-12); min-width: 0; }
+.isg-table__member {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding-block: var(--space-6); /* 초상 32 + 12 = 44. 이름이 아래에 서는 줄은 다음 줄 초상과 떨어진다 */
+  border-radius: var(--radius-8);
+  color: inherit;
+  text-decoration: none;
+}
+.isg-table__member > .isg-avatar { flex: none; }
+.isg-table__member > .isg-table__title { font-size: var(--fs-small); line-height: var(--lh-small); }
+@media (hover: hover) { .isg-table__member:hover > .isg-table__title { text-decoration: underline; text-underline-offset: 3px; } }
+.isg-table__member:active > .isg-table__title { text-decoration: underline; text-underline-offset: 3px; }
 
 /* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
 .isg-table__row[data-dim] td,
@@ -222,6 +243,9 @@
   .isg-table:not([data-shape="mobile"]) td.isg-num:not(:last-child) { padding-right: var(--space-8); }
   .isg-table:not([data-shape="mobile"]) .isg-col-desktop + th,
   .isg-table:not([data-shape="mobile"]) .isg-col-desktop + td { padding-left: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__members { gap: var(--space-16); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__member { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__member > .isg-table__title { font-size: inherit; line-height: inherit; }
   .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
@@ -258,6 +282,9 @@
 .isg-table[data-shape="desktop"] th.isg-num:not(:last-child),
 .isg-table[data-shape="desktop"] td.isg-num:not(:last-child) { padding-right: var(--space-8); }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
+.isg-table[data-shape="desktop"] .isg-table__members { gap: var(--space-16); }
+.isg-table[data-shape="desktop"] .isg-table__member { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-8); }
+.isg-table[data-shape="desktop"] .isg-table__member > .isg-table__title { font-size: inherit; line-height: inherit; }
 .isg-table--spread[data-shape="desktop"] .isg-col-name { width: 24%; }
 .isg-table--spread[data-shape="desktop"] .isg-col-tier { width: 7%; }
 .isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
