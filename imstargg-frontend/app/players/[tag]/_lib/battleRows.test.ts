@@ -68,7 +68,7 @@ describe("toBattleRow — 결과형", () => {
   });
 
   it("내 브롤러는 태그(대소문자 · # 정규화)로 찾고, 팀 칸은 내 팀(나 빼고) vs 다른 팀", () => {
-    expect(row.me).toEqual({ name: "팸", rarity: "epic", portraitUrl: "portrait/16000016", power: "P10", powerLabel: "파워 10" });
+    expect(row.me).toEqual({ name: "팸", rarity: "epic", portraitUrl: "portrait/16000016", power: "P10", powerLabel: "파워 10", star: false });
     expect(row.lineup).toEqual({
       type: "versus",
       mates: [
@@ -81,6 +81,11 @@ describe("toBattleRow — 결과형", () => {
         { name: "엠즈", imageUrl: "pin/16000030" },
       ],
     });
+  });
+
+  it("내가 스타플레이어인 전투만 내 브롤러에 표시한다(태그는 대소문자 · # 정규화, 없으면 표시 없음)", () => {
+    expect(toBattleRow(battle({ starPlayerTag: "2lyv0cgpj" }), ME).me?.star).toBe(true);
+    expect(toBattleRow(battle({ starPlayerTag: null }), ME).me?.star).toBe(false);
   });
 
   it("펼친 패널: 우리 팀(결과) · 상대 팀(반대 결과), 내 줄 · 스타 · 트로피(없으면 null), 플레이어 주소", () => {

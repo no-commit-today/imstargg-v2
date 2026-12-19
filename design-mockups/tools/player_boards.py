@@ -8,6 +8,7 @@
 - 그림은 캔버스 자산(tools/asset_map.json): 초상·핀·모드·플레이어 아이콘·명성(CDN), 랭크·트로피·고정 클럽 그림(프런트 에셋).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def pl(name, brawler, power, stat, me=False, star=False, st=None):
 
 
 BATTLES = [
-    dict(res="win", mode=2, map="뜨거운 감자", st=(6, 2, 58340), me="콜트", power=11, mates=["브록", "팸"], foes=["대릴", "불", "파이퍼"],
+    dict(res="win", mode=2, map="뜨거운 감자", st=(6, 2, 58340), me="콜트", power=11, star=True, mates=["브록", "팸"], foes=["대릴", "불", "파이퍼"],
          trophy=8, ago="12분 전", dur="2분 31초"),
     dict(res="loss", mode=0, map="암석 광산", st=(3, 4, 21880), me="팸", power=11, mates=["게일", "샌디"], foes=["프랭크", "바이런", "엠즈"],
          trophy=-6, ago="18분 전", dur="1분 58초",
@@ -86,7 +87,7 @@ BATTLES = [
          ranks=[pl("Kairos", "불", 11, "812"), pl("HelloWorld", "쉘리", 10, "768", me=True), pl("루미", "에드거", 11, "790"),
                 pl("별빛토끼", "엘 프리모", 11, "745"), pl("초코칩", "대릴", 10, "702"), pl("NightOwl", "로사", 11, "820"),
                 pl("다람쥐", "프랭크", 9, "655"), pl("도토리", "콜트", 11, "731"), pl("모래성", "브록", 10, "688"), pl("밤하늘", "크로우", 11, "760")]),
-    dict(res="win", mode=20, map="벨스 락", st=(4, 1, 31260), me="파이퍼", power=11, mates=["바이런", "맨디"], foes=["브록", "콜트", "틱"],
+    dict(res="win", mode=20, map="벨스 락", st=(4, 1, 31260), me="파이퍼", power=11, star=True, mates=["바이런", "맨디"], foes=["브록", "콜트", "틱"],
          trophy=9, ago="38분 전", dur="1분 36초"),
     dict(res="loss", mode=17, map="침몰한 항구", type="친선", st=(2, 3, 16420), me="엠즈", power=11, mates=["거스", "틱"], foes=["프랭크", "팸", "바이런"],
          trophy=None, ago="1시간 전", dur="2분 12초"),
@@ -153,6 +154,18 @@ def mode_tile(mode_id):
             % (attr, ASSETS["mode"][str(mode_id)], name))
 
 
+STAR_CSS = PROJECT / "ds" / "imstargg" / "components" / "StarPlayer.css"
+# 별은 디자인 시스템 아이콘 star(Lucide) 다. 이름은 화면 밖 글자와 마우스를 올리면 뜨는 이름에 둔다
+STAR = ('<span class="isg-star" title="스타플레이어">%s<span class="isg-sr">스타플레이어</span></span>'
+        % icon(re.search(r"<path .*?/>", (PROJECT.parent.parent / "design-system" / "icons" / "star.svg").read_text(encoding="utf-8"))[0].replace("/>", "></path>")))
+
+
+def sync_star_css():
+    """시안의 디자인 시스템 사본(bundle.css)은 2026-12-07 판이라 스타플레이어 표시가 없다. 원본 ResultBadge.css 에서 그 규칙만 옮긴다."""
+    css = (PROJECT.parent.parent / "design-system" / "css" / "ResultBadge.css").read_text(encoding="utf-8")
+    STAR_CSS.write_text(css[css.index("/* 스타플레이어"):], encoding="utf-8")
+
+
 def tag_chip(text):
     """유형 칩(경쟁전·친선·챌린지). 디자인 시스템에 없어 조립: fill 면 + label(12/16 600) + radius-6."""
     return '<span class="l-tag label">%s</span>' % text
@@ -198,7 +211,7 @@ def team_card(label, res, players, bans, shape):
         dmg = (num(p["st"][2]) if shape == "desktop" else kilo(p["st"][2])) if p["st"] else "–"
         stat = rank_img(p["stat"], 28 if shape == "desktop" else 26) if ranked else p["stat"]
         # 브롤러 이름은 한 줄 말줄임: 360 에서 스타 칩 옆 이름이 한 글자씩 꺾였다(결정 기록 56장)
-        star = tag_chip("스타") if p["star"] else ''
+        star = STAR if p["star"] else ''
         # 머리 줄은 aria-hidden 이라 칸마다 화면 밖 이름을 둔다(점검 F19)
         power = '<span class="isg-sr">파워 </span>P%d' % p["power"]
         stat_cell = stat if ranked else '<span class="isg-sr">트로피 </span>%s' % stat
@@ -265,12 +278,12 @@ def battle_desktop(b, idx):
             '<span class="caption" style="color: var(--ink-2)">%s</span></div>' % (badge(b), b["ago"], b["dur"]))
     row = ('<div class="l-battle__row" data-shape="desktop">%s'
            '<div class="l-battle__mode"><div class="l-row-6">%s%s</div><span class="caption l-ellipsis l-battle__map">%s</span></div>'
-           '<div class="l-battle__me">%s<div class="l-battle__mename"><span class="data-strong l-ellipsis">%s</span><span class="label" style="color: var(--ink-2)">P%d</span></div></div>'
+           '<div class="l-battle__me">%s<div class="l-battle__mename"><span class="data-strong l-ellipsis">%s</span><span class="label l-row-6" style="color: var(--ink-2)">P%d%s</span></div></div>'
            '<div class="l-battle__kd l-num">%s</div>'
            '<div class="l-battle__teams">%s</div>'
            '<div class="l-num data">%s</div>'
            '%s</div>'
-           % (meta, mode_tile(b["mode"]), chip, b["map"], portrait(b["me"]), b["me"], b["power"], kd, teams, delta(b["trophy"]),
+           % (meta, mode_tile(b["mode"]), chip, b["map"], portrait(b["me"]), b["me"], b["power"], STAR if b.get("star") else "", kd, teams, delta(b["trophy"]),
               toggle(b, idx, "desktop")))
     return '<li class="l-battle isg-result-row" data-result="%s">%s%s</li>' % (res_key(b), row, panel(b, idx, "desktop"))
 
@@ -289,9 +302,9 @@ def battle_mobile(b, idx):
            '<div class="l-battle__line">%s<span class="body-compact-strong" style="flex: none">%s</span><span class="caption l-ellipsis" style="color: var(--ink-2)">%s</span>%s'
            '<span class="caption" style="flex: none; margin-left: auto; color: var(--ink-2)">%s</span></div>'
            # 둘째 줄(내 브롤러 · 파워 · 트로피 변동 · 처치/사망 · 피해)은 행의 주 정보라 data 13/18(요청 14)
-           '<div class="l-battle__line data">%s<span class="data-strong">P%d</span>%s%s</div>'
+           '<div class="l-battle__line data">%s<span class="data-strong">P%d</span>%s%s%s</div>'
            '</div>%s</div>'
-           % (badge(b), maps.MODE[b["mode"]][0], b["map"], chip, b["ago"], portrait(b["me"], "24"), b["power"],
+           % (badge(b), maps.MODE[b["mode"]][0], b["map"], chip, b["ago"], portrait(b["me"], "24"), b["power"], STAR if b.get("star") else "",
               '<span class="l-stat">%s</span>' % delta(b["trophy"]), stats, toggle(b, idx, "mobile")))
     return '<li class="l-battle isg-result-row" data-result="%s">%s%s</li>' % (res_key(b), row, panel(b, idx, "mobile"))
 
@@ -642,7 +655,9 @@ HEAD_CLOSE = '''</style>
 </helmet>
 '''
 
-HEAD = HEAD_OPEN + CSS_PROFILE + CSS_BATTLE + CSS_RESULT + HEAD_CLOSE
+_LAYOUT = '<link rel="stylesheet" href="layout.css">\n'
+HEAD = (HEAD_OPEN.replace(_LAYOUT, '<link rel="stylesheet" href="ds/imstargg/components/StarPlayer.css">\n' + _LAYOUT)
+        + CSS_PROFILE + CSS_BATTLE + CSS_RESULT + HEAD_CLOSE)
 
 TAIL = '''</x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"listState":{"editor":"enum","options":["list","end","error","empty","no-result"],"default":"list"},"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},"rankState":{"editor":"enum","options":["shown","none"],"default":"shown"},"$preview":{"width":%d,"height":%d}}'>
@@ -666,6 +681,7 @@ class Component extends DCLogic {
 
 if __name__ == "__main__":
     hero.sync()
+    sync_star_css()
     for name, fn, title, size in (("PlayerDesktop", desktop, "플레이어 배틀 — 데스크탑", (1440, 2600)),
                                   ("PlayerMobile", mobile, "플레이어 배틀 — 모바일", (390, 3700))):
         (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + fn() + TAIL % size, encoding="utf-8")

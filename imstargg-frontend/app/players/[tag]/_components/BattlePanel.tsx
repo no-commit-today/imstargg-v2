@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrawlerAvatar, GameImage, ResultBadge } from "@/ds/components";
+import { BrawlerAvatar, GameImage, ResultBadge, StarPlayerMark } from "@/ds/components";
 import type { BattlePanel as Panel, PanelPlayer, PanelTeam } from "../_lib/battleRows";
 
 /*
@@ -70,7 +70,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
                       {p.power}
                     </span>
                   </span>
-                  {p.star ? <span className="isg-tag">스타</span> : null}
+                  {p.star ? <StarPlayerMark /> : null}
                 </span>
               </div>
             </div>

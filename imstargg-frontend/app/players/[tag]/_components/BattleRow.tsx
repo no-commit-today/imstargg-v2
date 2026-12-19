@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { AvatarGroup, BrawlerAvatar, Delta, ModeLabel, ResultBadge, resultRowProps } from "@/ds/components";
+import { AvatarGroup, BrawlerAvatar, Delta, ModeLabel, ResultBadge, resultRowProps, StarPlayerMark } from "@/ds/components";
 import { formatRelativeTime } from "@/lib/time";
 import type { BattleRowView } from "../_lib/battleRows";
 import { BattlePanelView } from "./BattlePanel";
@@ -68,9 +68,10 @@ export function BattleRow({ row, now }: { row: BattleRowView; now: number }) {
                   />
                   <div className="contents lg:grid lg:min-w-0">
                     <span className="data-strong truncate max-lg:hidden">{row.me.name}</span>
-                    <span className="flex-none text-(length:--fs-data) leading-(--lh-data) font-semibold lg:text-[12px] lg:leading-[16px] lg:text-ink-2">
+                    <span className="flex flex-none items-center gap-6 text-(length:--fs-data) leading-(--lh-data) font-semibold lg:text-[12px] lg:leading-[16px] lg:text-ink-2">
                       <span aria-hidden="true">{row.me.power}</span>
                       <span className="isg-sr">{row.me.powerLabel}</span>
+                      {row.me.star ? <StarPlayerMark /> : null}
                     </span>
                   </div>
                 </>

@@ -51,5 +51,6 @@ export {
 } from "./BrawlerInfoPopover";
 export { Dialog } from "./Dialog";
 export { SegmentedControl, type ChoiceOption } from "./SegmentedControl";
+export { StarPlayerMark } from "./StarPlayerMark";
 export { FilterChips } from "./FilterChip";
 export { RoleFilter, type RoleFilterCell } from "./RoleFilter";
