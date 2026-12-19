@@ -27,7 +27,7 @@ function Harness({ onValueChange }: { onValueChange?: (v: Type) => void }) {
 }
 
 describe("SegmentedControl", () => {
-  it("fill 이면 isg-seg--fill(1024 미만에서 줄 폭을 채운다)", () => {
+  it("fill 이면 isg-seg--fill(744 미만에서 줄 폭을 채운다)", () => {
     render(<SegmentedControl label="보기 전환" value="a" options={[{ value: "a", label: "멤버" }, { value: "b", label: "분포" }]} onValueChange={() => {}} fill />);
     expect(screen.getByRole("radiogroup", { name: "보기 전환" })).toHaveClass("isg-seg", "isg-seg--fill");
   });

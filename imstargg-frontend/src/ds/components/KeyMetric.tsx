@@ -13,7 +13,7 @@ export type KeyCellProps = {
   label: string;
   /** null 이면 '–'. */
   value: ReactNode | null;
-  /** 보조 줄. 1024 이상에서만 보인다(CSS). */
+  /** 보조 줄. 744 이상에서만 보인다(CSS). */
   sub?: string | null;
 };
 

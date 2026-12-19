@@ -6,12 +6,12 @@ import { expect, test, type Page } from "@playwright/test";
  * `/search` 픽스처 빌드 확인(화면 태스크 틀 7). 요청 때 그리는 쪽이라 첫 요청의 HTML 을 본다. 픽스처 API 밖의 요청은 막는다.
  * - 첫 HTML: 검색어 '다'(픽스처에서 네 묶음 모두 걸린다)의 묶음 머리 차례 · 첫 줄, `#태그` 의 '불러오기 ›' 줄, 0건 문구, 색인 안 함.
  * - 태그 네 경우(플레이어만 · 클럽만 · 둘 다 · 둘 다 없음, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 9절)와 `#` 없는 태그.
- * - 더 보기(검색어 '은': 플레이어 23명 → 20 + 3), 결과를 누르면 최근 검색, 1024 미만 홈 검색 칸 → /search.
- * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0, 1024 미만 누르는 대상 44px 이상.
+ * - 더 보기(검색어 '은': 플레이어 23명 → 20 + 3), 결과를 누르면 최근 검색, 744 미만 홈 검색 칸 → /search.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
  */
 
 const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
-const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
 const q = (query: string) => `/search?q=${encodeURIComponent(query)}`;
 
 async function open(page: Page, target: string, width: number) {
@@ -118,7 +118,7 @@ test.describe("/search 동작", () => {
     await expect(players.getByRole("button", { name: "더 보기" })).toHaveCount(0);
   });
 
-  test("1024 미만: 결과 줄을 누르면 최근 검색에 남고, q 없는 /search 의 목록(문서 흐름)에 보인다", async ({ page }) => {
+  test("744 미만: 결과 줄을 누르면 최근 검색에 남고, q 없는 /search 의 목록(문서 흐름)에 보인다", async ({ page }) => {
     await open(page, q("다"), 390);
     await page.getByRole("region", { name: "플레이어" }).getByRole("link", { name: "둘다있는여우" }).click();
     await expect(page).toHaveURL(new RegExp(`/players/${encodeURIComponent(TAGS.tagBoth)}$`));
@@ -133,7 +133,7 @@ test.describe("/search 동작", () => {
     expect(await smallTargets(page)).toEqual([]);
   });
 
-  test("1024 미만 홈 검색 칸(안내 '#태그 또는 이름')을 누르면 /search 의 검색 화면", async ({ page }) => {
+  test("744 미만 홈 검색 칸(안내 '#태그 또는 이름')을 누르면 /search 의 검색 화면", async ({ page }) => {
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto("/");
@@ -148,21 +148,21 @@ test.describe("/search 동작", () => {
 test.describe("/search 모양", () => {
   const targets = [q("다"), q(TAGS.tagPlayerOnly), q("zzz없음")];
   for (const width of WIDTHS) {
-    test(`${width}px: 결과 · 태그 · 0건 가로 넘침 0${width < 1024 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
+    test(`${width}px: 결과 · 태그 · 0건 가로 넘침 0${width < 744 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
       for (const target of targets) {
         await open(page, target, width);
         expect(await overflow(page), target).toBeLessThanOrEqual(0);
-        if (width < 1024) expect(await smallTargets(page), target).toEqual([]);
+        if (width < 744) expect(await smallTargets(page), target).toEqual([]);
       }
     });
   }
 
-  test("1023 → 1024: h1 은 1024 이상에만 보이고, 플레이어 클럽 · 랭크 열은 1024 이상에만", async ({ page }) => {
-    await open(page, q("다"), 1023);
+  test("743 → 744: h1 은 744 이상에만 보이고, 플레이어 클럽 · 랭크 열은 744 이상에만", async ({ page }) => {
+    await open(page, q("다"), 743);
     const players = page.getByRole("region", { name: "플레이어" });
     await expect(players.getByRole("columnheader", { name: "클럽" })).toBeHidden();
     await expect(players.getByRole("columnheader", { name: "랭크" })).toBeHidden();
-    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.setViewportSize({ width: 744, height: 900 });
     await expect(players.getByRole("columnheader", { name: "클럽" })).toBeVisible();
     await expect(players.getByRole("columnheader", { name: "랭크" })).toBeVisible();
     expect(await page.getByRole("heading", { level: 1 }).evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(20);

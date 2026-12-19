@@ -55,16 +55,16 @@ describe("/search 메타데이터", () => {
 });
 
 describe("/search", () => {
-  it("q 가 있으면 검색 상단 바(칸에 q) · h1 '‘q’ 검색 결과'(1024 미만 isg-sr) · 태그 찾는 법 · 결과 묶음, 목록 자리(SearchPageSlot)가 본문 맨 앞", async () => {
+  it("q 가 있으면 검색 상단 바(칸에 q) · h1 '‘q’ 검색 결과'(744 미만 isg-sr) · 태그 찾는 법 · 결과 묶음, 목록 자리(SearchPageSlot)가 본문 맨 앞", async () => {
     window.history.replaceState(null, "", "/search?q=%EC%BD%9C%ED%8A%B8");
     renderWithRouter(await Page(params("콜트")), { pathname: "/search", search: "?q=콜트" });
     const main = screen.getByRole("main");
-    expect(within(main).getByRole("heading", { level: 1, name: "'콜트' 검색 결과" })).toHaveClass("isg-sr", "lg:not-sr-only");
+    expect(within(main).getByRole("heading", { level: 1, name: "'콜트' 검색 결과" })).toHaveClass("isg-sr", "md:not-sr-only");
     expect(within(main).getByRole("button", { name: "태그 찾는 법" })).toHaveAttribute("aria-haspopup", "dialog");
     expect(within(main).getByRole("heading", { level: 2, name: "브롤러" })).toBeInTheDocument();
     expect(within(main).getByRole("link", { name: "콜트" })).toHaveAttribute("href", "/brawlers/16000001");
-    // 1024 미만 칸의 목록 자리는 본문 첫 자리(헤더 밖, 비면 숨는다).
-    expect(main.firstElementChild).toHaveClass("lg:hidden", "empty:hidden");
+    // 744 미만 칸의 목록 자리는 본문 첫 자리(헤더 밖, 비면 숨는다).
+    expect(main.firstElementChild).toHaveClass("md:hidden", "empty:hidden");
     const fields = screen.getAllByRole("searchbox", { name: "통합 검색" });
     expect(fields.map((f) => (f as HTMLInputElement).value)).toEqual(["콜트", "콜트"]);
     expect(fields.map((f) => f.getAttribute("placeholder"))).toContain("#태그 또는 이름");
@@ -73,12 +73,12 @@ describe("/search", () => {
     expect(screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page")).toEqual([]);
   });
 
-  it("q 가 없으면 부르지 않고 h1 '통합 검색', 결과 없음 · 1024 미만은 태그 찾는 법 줄도 숨긴다(입력 전 최근 검색 화면)", async () => {
+  it("q 가 없으면 부르지 않고 h1 '통합 검색', 결과 없음 · 744 미만은 태그 찾는 법 줄도 숨긴다(입력 전 최근 검색 화면)", async () => {
     window.history.replaceState(null, "", "/search");
     renderWithRouter(await Page(params()), { pathname: "/search" });
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "통합 검색" })).toBeInTheDocument();
-    expect(within(main).getByRole("button", { name: "태그 찾는 법" }).closest("div")).toHaveClass("max-lg:hidden");
+    expect(within(main).getByRole("button", { name: "태그 찾는 법" }).closest("div")).toHaveClass("max-md:hidden");
     expect(within(main).queryByRole("heading", { level: 2, name: "플레이어" })).toBeNull();
     expect(seen).toEqual([]);
   });

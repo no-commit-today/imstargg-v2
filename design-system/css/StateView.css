@@ -20,14 +20,14 @@
 .isg-state__tag { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .isg-state__title { margin: 0; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .isg-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
-/* 게임에 없는 태그: 입력한 태그를 채운 검색 칸 + 주 버튼 '다시 검색'. 1024 미만은 쪽 폭을 채우고, 이상은 최대 400px */
+/* 게임에 없는 태그: 입력한 태그를 채운 검색 칸 + 주 버튼 '다시 검색'. 744 미만은 쪽 폭을 채우고, 이상은 최대 400px */
 .isg-state__search { display: flex; gap: var(--space-8); width: 100%; max-width: 400px; }
 .isg-state__search > .isg-search { flex: 1 1 auto; min-width: 0; }
 .isg-state__search > .isg-btn { flex: none; }
 /* 입력의 기본 최소 폭(size 20 만큼)이 묶음의 최소 폭을 키워 360 에서 넘치지 않게 한다. 폭은 flex 가 나눈다 */
 .isg-state__search .isg-search__input { width: 0; }
 .isg-state__status { display: inline-flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--down); }
-@media (min-width: 1024px) {
+@media (min-width: 744px) {
   .isg-state--page:not([data-shape="mobile"]) { padding: var(--space-64) 0; }
   .isg-state--page:not([data-shape="mobile"]) .isg-state__art { width: 168px; height: 168px; }
   .isg-state--page:not([data-shape="mobile"]) .isg-state__art > img { width: 128px; height: 128px; }

@@ -9,13 +9,13 @@ import { siteConfig } from "@/lib/site";
 import { BackButton } from "./BackButton";
 
 export type HeaderMenu = "brawlers" | "events" | "ranking";
-/** 1024 미만 상단 바(보드 TopBarMobile mode): 첫 화면 · 하위 화면 · 검색 화면. */
+/** 744 미만 상단 바(보드 TopBarMobile mode): 첫 화면 · 하위 화면 · 검색 화면. */
 export type MobileBar = "root" | "sub" | "search";
 
 export interface AppHeaderProps {
   /** 데스크탑 메뉴의 지금 칸(`aria-current="page"`). 없으면 켜진 칸이 없다. */
   current: HeaderMenu | null;
-  /** 1024 미만 상단 바. null 이면 상단 바를 두지 않는다(홈: 히어로에 로고 · 검색 칸이 있다). */
+  /** 744 미만 상단 바. null 이면 상단 바를 두지 않는다(홈: 히어로에 로고 · 검색 칸이 있다). */
   mobile: MobileBar | null;
   /** 홈의 데스크탑 막대: 로고 · 검색 칸을 빼고 메뉴만 둔다(보드 HeaderDesktop home). */
   home?: boolean;
@@ -52,8 +52,8 @@ function SearchLink() {
 }
 
 /**
- * 모든 화면 위의 헤더(README AppHeader): `header.isg-header` 안에 데스크탑 막대와 1024 미만 상단 바를 함께 두고
- * CSS 가 1024 에서 하나만 보인다. 상태 · 이벤트가 있는 잎(검색 칸 · 뒤로)만 클라이언트 부품이다.
+ * 모든 화면 위의 헤더(README AppHeader): `header.isg-header` 안에 데스크탑 막대와 744 미만 상단 바를 함께 두고
+ * CSS 가 744 에서 하나만 보인다. 상태 · 이벤트가 있는 잎(검색 칸 · 뒤로)만 클라이언트 부품이다.
  */
 export function AppHeader({ current, mobile, home = false, title, query }: AppHeaderProps) {
   return (
@@ -62,7 +62,7 @@ export function AppHeader({ current, mobile, home = false, title, query }: AppHe
         "isg-header",
         mobile === "sub" && "isg-header--sub",
         mobile === "search" && "isg-header--search",
-        mobile === null && "hidden lg:block",
+        mobile === null && "hidden md:block",
       )}
     >
       {/* DS 의 `.isg-header--sub .isg-header__bar`(왼쪽 4px)가 데스크탑 막대에도 걸린다: 막대의 거터를 되돌린다. */}

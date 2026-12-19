@@ -8,16 +8,16 @@ export type ProfileHeroProps = {
   titleId: string;
   /** 얼굴(`BrawlerAvatar` 64). */
   face: ReactNode;
-  /** 태그 줄: 태그 · 복사 버튼 · (1024 이상) 클럽 링크나 유형 칩. */
+  /** 태그 줄: 태그 · 복사 버튼 · (744 이상) 클럽 링크나 유형 칩. */
   tagline: ReactNode;
-  /** 태그 줄 아래: 클럽의 유형 칩(1024 미만) · 소개(1024 이상). */
+  /** 태그 줄 아래: 클럽의 유형 칩(744 미만) · 소개(744 이상). */
   children?: ReactNode;
-  /** 경로 줄(클럽, 1024 이상). */
+  /** 경로 줄(클럽, 744 이상). */
   crumbs?: ReactNode;
   renewal: ReactNode;
   /** 기록 칸들(`ProfileRecord`). 값이 없는 칸은 두지 않는다. */
   records: ReactNode;
-  /** 기록 띠 아래 두 줄(플레이어, 1024 미만). */
+  /** 기록 띠 아래 두 줄(플레이어, 744 미만). */
   lines?: ReactNode;
 };
 
@@ -58,14 +58,14 @@ export type ProfileRecordProps = {
   value: string;
   /** 값 앞 꾸밈 그림(alt=""). */
   iconUrl?: string | null;
-  /** 값에 딸린 작은 수('9,250' · '3v3'). `asideWide` 면 1024 이상에만 보인다. */
+  /** 값에 딸린 작은 수('9,250' · '3v3'). `asideWide` 면 744 이상에만 보인다. */
   aside?: string;
   asideWide?: boolean;
   /** 작은 줄(`ProfileSub`). */
   children?: ReactNode;
   /** 경쟁전 칸: 1024 이상에서 다른 칸의 1.45배 폭이고 그림이 크다. */
   rank?: boolean;
-  /** 1024 이상에서만 보이는 칸. */
+  /** 744 이상에서만 보이는 칸. */
   wide?: boolean;
 };
 
@@ -84,7 +84,7 @@ export function ProfileRecord({ label, value, iconUrl, aside, asideWide, childre
   );
 }
 
-/** 기록 칸의 작은 줄. `join` 은 조각(span)들을 1024 이상에서 ' · ' 로 이은 한 줄, 미만에서 한 줄씩으로 둔다. */
+/** 기록 칸의 작은 줄. `join` 은 조각(span)들을 744 이상에서 ' · ' 로 이은 한 줄, 미만에서 한 줄씩으로 둔다. */
 export function ProfileSub({ join, narrow, children }: { join?: boolean; narrow?: boolean; children: ReactNode }) {
   return <dd className={clsx("isg-profile__sub", join && "isg-profile__sub--join", narrow && "isg-profile__narrow")}>{children}</dd>;
 }

@@ -16,7 +16,7 @@ function reducedMotion(): boolean {
 
 /**
  * 본 행 바로 뒤의 보이는 상세 행 `tr.isg-table__detail`. 본 행과 같은 거리를 함께 움직인다.
- * 접힌(hidden) 행과 1024 이상에서 CSS 가 숨긴 행은 뺀다: 숨은 행에는 transitionend 가 오지 않아 클래스가 남는다.
+ * 접힌(hidden) 행과 744 이상에서 CSS 가 숨긴 행은 뺀다: 숨은 행에는 transitionend 가 오지 않아 클래스가 남는다.
  */
 function openDetailOf(row: HTMLElement): HTMLElement | null {
   const next = row.nextElementSibling;

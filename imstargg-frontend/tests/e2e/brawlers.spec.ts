@@ -3,10 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * `/brawlers` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
  * - 첫 HTML: 티어 있는 브롤러 행 수(픽스처 result-all.json 의 tier 있는 107행)와 첫 행 승률 · 픽률.
- * - 360 · 390 · 768 · 1023 · 1024 · 1440 에서 가로 넘침 0, 1024 미만에서 누르는 대상 높이 44px 이상.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 에서 가로 넘침 0, 744 미만에서 누르는 대상 높이 44px 이상.
  */
 
-const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
 const TIERED_ROWS = 107;
 
 async function open(page: Page, width: number) {
@@ -75,7 +75,7 @@ test("필터 줄 끝 흐림은 넘칠 때만 붙는다", async ({ page }) => {
   expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-for (const width of WIDTHS.filter((w) => w < 1024)) {
+for (const width of WIDTHS.filter((w) => w < 744)) {
   test(`${width}px: 누르는 대상이 44px 이상이다(펼친 행의 핀 링크 포함)`, async ({ page }) => {
     await open(page, width);
     await page.getByRole("button", { name: /더 보기$/ }).first().click();

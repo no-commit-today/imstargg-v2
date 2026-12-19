@@ -219,18 +219,18 @@ describe("PlayerPage — 머리", () => {
     vi.restoreAllMocks();
   });
 
-  it("이름 · 태그 · 클럽 · 기록 네 칸 · 1024 미만의 두 줄 · 탭(보유/전체), 그리고 탭 내용", async () => {
+  it("이름 · 태그 · 클럽 · 기록 네 칸 · 744 미만의 두 줄 · 탭(보유/전체), 그리고 탭 내용", async () => {
     useApi({ found: true, initial: renewal({}) });
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `태그 ${TAG} 복사` })).toBeInTheDocument();
-    // 클럽 링크 · 명성 · 승리 줄은 1024 경계로 두 벌(jsdom 은 CSS 를 몰라 둘 다 보인다).
+    // 클럽 링크 · 명성 · 승리 줄은 744 경계로 두 벌(jsdom 은 CSS 를 몰라 둘 다 보인다).
     const clubs = screen.getAllByRole("link", { name: "푸른 하늘 모임" });
     expect(clubs.map((a) => a.getAttribute("href"))).toEqual(["/clubs/%23CQRRY22LV", "/clubs/%23CQRRY22LV"]);
     expect(recordLabels()).toEqual(["트로피", "경쟁전 시즌 13", "명성", "승리"]);
     expect(record("트로피")).toHaveTextContent("57,493");
     expect(record("경쟁전 시즌 13")).toHaveTextContent("마스터 II");
-    // 점수는 값 줄(1024 이상)과 첫 작은 줄(1024 미만)에 한 벌씩 있고 CSS 가 하나만 보인다.
+    // 점수는 값 줄(744 이상)과 첫 작은 줄(744 미만)에 한 벌씩 있고 CSS 가 하나만 보인다.
     expect(record("경쟁전 시즌 13").querySelector(".isg-profile__value .isg-profile__wide")).toHaveTextContent("9,250");
     expect(record("명성")).toHaveTextContent("태양 II9,124레벨 352 · 프레스티지 35");
     expect(record("명성")).toHaveClass("isg-profile__wide");
@@ -250,7 +250,7 @@ describe("PlayerPage — 머리", () => {
     await renderPage();
     expect(screen.getByText("상위 64.20%")).toBeInTheDocument();
     expect(screen.queryByText(/엘로/)).toBeNull();
-    // 트로피는 두 조각을 1024 이상에서 한 줄로 잇는다(미만은 한 줄씩). 경쟁전은 줄이 둘이다.
+    // 트로피는 두 조각을 744 이상에서 한 줄로 잇는다(미만은 한 줄씩). 경쟁전은 줄이 둘이다.
     expect(subs("트로피")).toEqual(["상위 64.20%최고 59,976"]);
     expect(record("트로피").querySelector(".isg-profile__sub")).toHaveClass("isg-profile__sub--join");
     expect(subs("경쟁전 시즌 13")).toEqual(["9,250 · 상위 0.35%", "최고 마스터 III 9,512 · 프로 11,979"]);
@@ -280,7 +280,7 @@ describe("PlayerPage — 머리", () => {
   it.each([
     ["경쟁전 기록이 없으면", { rankedSeasonId: null, rankedRank: null, rankedElo: null }],
     ["지금 랭크가 없으면", { rankedRank: null, rankedElo: 0 }],
-  ])("%s 경쟁전 칸이 없고('–' 없음) 명성이 1024 미만의 둘째 칸이 된다", async (_, player) => {
+  ])("%s 경쟁전 칸이 없고('–' 없음) 명성이 744 미만의 둘째 칸이 된다", async (_, player) => {
     useApi({ found: true, initial: renewal({}), player });
     await renderPage();
     expect(recordLabels()).toEqual(["트로피", "명성", "승리"]);

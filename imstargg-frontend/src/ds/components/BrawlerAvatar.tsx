@@ -11,7 +11,7 @@ export const CLUB_FALLBACK_SRC = "/assets/icon_club_league_masters.webp";
 type Base = Omit<ComponentPropsWithoutRef<"span">, "children" | "role"> & {
   name: string;
   imageUrl?: string | null;
-  /** 칸 높이. 없으면 기본(1024 미만 32 · 이상 36px). 핀은 24 와 기본만. */
+  /** 칸 높이. 없으면 기본(744 미만 32 · 이상 36px). 핀은 24 와 기본만. */
   size?: 24 | 64;
   /** 이름이 옆에 보이는 자리(표 · 검색 줄): 그림은 alt="", 첫 글자 판에도 이름표를 달지 않는다. */
   decorative?: boolean;

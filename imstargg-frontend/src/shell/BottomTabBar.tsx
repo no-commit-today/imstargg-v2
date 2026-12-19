@@ -27,7 +27,7 @@ function tabOf(pathname: string): Tab | null {
 }
 
 /**
- * 1024 미만 화면 아래에 고정된 주 메뉴(README BottomTabBar). 1024 이상은 CSS 가 숨긴다.
+ * 744 미만 화면 아래에 고정된 주 메뉴(README BottomTabBar). 744 이상은 CSS 가 숨긴다.
  * 본문이 가리지 않게 탭 바 높이만큼의 아래 여백은 하단(SiteFooter)이 가진다.
  * 다음 쪽을 기다리는 칸은 대기 표지(눌린 바탕 · 진한 글자)를 품고 아이콘 칸에 진행 아이콘이 겹친다.
  */

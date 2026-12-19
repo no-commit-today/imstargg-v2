@@ -22,8 +22,8 @@ const REFRESH_DELAY_MS = 2_000;
 /** setTimeout 이 받는 가장 긴 지연(넘으면 바로 불린다). */
 const MAX_TIMEOUT_MS = 2 ** 31 - 1;
 
-const TITLE = "m-0 font-bold text-(length:--fs-card-title) leading-(--lh-card-title)"; // 1024 미만 title-section, 이상 title-3
-const COUNT = "text-(length:--fs-small) leading-(--lh-small) text-ink-3"; // 1024 미만 caption, 이상 small
+const TITLE = "m-0 font-bold text-(length:--fs-card-title) leading-(--lh-card-title)"; // 744 미만 title-section, 이상 title-3
+const COUNT = "text-(length:--fs-small) leading-(--lh-small) text-ink-3"; // 744 미만 caption, 이상 small
 
 /**
  * 가장 이른 종료 시각 뒤 서버 목록(ISR)을 한 번 다시 받는다. 종료 시각마다 한 번이다: 다시 받은 값이 아직 바뀌지 않은
@@ -48,12 +48,12 @@ function useRefreshAfterEarliestEnd(rotation: readonly RotationEvent[]) {
 }
 
 /**
- * 1024 미만 최소 104px · 이상 150px 자동 열(README EventCard). 카드는 상세를 미리 받지 않는다: 상세는 첫 요청 때 만들어
+ * 744 미만 최소 104px · 이상 150px 자동 열(README EventCard). 카드는 상세를 미리 받지 않는다: 상세는 첫 요청 때 만들어
  * 화면에 보이는 카드마다 미리 받으면 쪽을 그만큼 만든다(조정자 결정 2026-12-08, 브롤러 행과 같다).
  */
 function CardGrid({ cards }: { cards: readonly EventCardView[] }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-8 lg:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] lg:gap-12">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-8 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] md:gap-12">
       {cards.map((c) => (
         <EventCard
           key={c.id}
@@ -153,7 +153,7 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
   }
 
   return (
-    <EventSection id="search-results" title="검색 결과" count={count} className="max-lg:hidden" titleRef={retry.focusRef}>
+    <EventSection id="search-results" title="검색 결과" count={count} className="max-md:hidden" titleRef={retry.focusRef}>
       {body}
     </EventSection>
   );
@@ -162,8 +162,8 @@ function SearchResults({ term, debounced, onClear }: { term: string; debounced: 
 /**
  * 이벤트 목록 화면(보드 MapsDesktop · MapsMobile)의 본문. 서버가 받은 로테이션 · 경쟁전 맵을 그대로 그리고
  * (클라이언트에서 다시 받지 않는다), 가장 이른 종료 시각 뒤 서버 목록을 다시 받는다.
- * 데스크탑은 제목 줄 오른쪽 맵 이름 칸으로 찾고, 찾는 동안 목록 대신 결과를 보인다. 1024 미만은 칸이 없어(보드)
- * 결과 · 목록 전환도 CSS 로 1024 이상에만 건다.
+ * 데스크탑은 제목 줄 오른쪽 맵 이름 칸으로 찾고, 찾는 동안 목록 대신 결과를 보인다. 744 미만은 칸이 없어(보드)
+ * 결과 · 목록 전환도 CSS 로 744 이상에만 건다.
  */
 export function EventsScreen({ rotation, ranked, renderedAt }: EventsPageData) {
   const now = useNow(renderedAt);
@@ -184,18 +184,18 @@ export function EventsScreen({ rotation, ranked, renderedAt }: EventsPageData) {
 
   return (
     <>
-      <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-16">
-        <h1 className="isg-sr title-1 lg:not-sr-only">이벤트</h1>
+      <div className="contents md:flex md:items-center md:justify-between md:gap-16">
+        <h1 className="isg-sr title-1 md:not-sr-only">이벤트</h1>
         <SearchField
           ref={fieldRef}
-          className="max-lg:hidden lg:flex-[0_1_240px]"
+          className="max-md:hidden md:flex-[0_1_240px]"
           label="맵 이름 검색"
           placeholder="맵 이름"
           value={term}
           onValueChange={setTerm}
         />
       </div>
-      <div className={clsx("contents", searching && "lg:hidden")}>
+      <div className={clsx("contents", searching && "md:hidden")}>
         <EventSection id="rotation" title="현재 진행 중" count={rotationList.length > 0 ? rotationList.length : undefined}>
           {rotationList.length > 0 ? (
             <CardGrid cards={rotationList} />

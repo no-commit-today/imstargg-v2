@@ -14,7 +14,7 @@ describe("ProfileHero", () => {
     expect(dark).not.toContainElement(screen.getByText("36,670"));
   });
 
-  it("아래 줄은 있을 때만, 1024 미만에만 둔다", () => {
+  it("아래 줄은 있을 때만, 744 미만에만 둔다", () => {
     const { container, rerender } = render(<ProfileHero {...base} />);
     expect(container.querySelector(".isg-profile__lines")).toBeNull();
     rerender(<ProfileHero {...base} lines={<p>줄</p>} />);

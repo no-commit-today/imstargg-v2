@@ -11,7 +11,7 @@ export default function EventNotFound() {
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 md:pt-32 md:pb-48`}>
         <StateView
           type="event-not-found"
           actions={

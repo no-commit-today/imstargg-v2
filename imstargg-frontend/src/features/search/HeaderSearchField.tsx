@@ -15,8 +15,8 @@ export type HeaderSearchFieldVariant = "header" | "home" | "page";
 export interface HeaderSearchFieldProps {
   /**
    * header: 데스크탑 헤더(`isg-search--onheader isg-header__search`), 결과는 칸 아래 떠 있는 창.
-   * home: 홈 검색 칸 + [검색](form role=search). 1024 이상은 그 자리 떠 있는 창, 미만은 포커스 · 제출 때 `/search` 로 간다.
-   * page: 1024 미만 검색 화면 상단 바의 칸. 결과는 `SearchPageSlot` 자리에 문서 흐름으로 깐다.
+   * home: 홈 검색 칸 + [검색](form role=search). 744 이상은 그 자리 떠 있는 창, 미만은 포커스 · 제출 때 `/search` 로 간다.
+   * page: 744 미만 검색 화면 상단 바의 칸. 결과는 `SearchPageSlot` 자리에 문서 흐름으로 깐다.
    */
   variant: HeaderSearchFieldVariant;
   /** 주소에 q 가 없을 때 칸에 채울 값. */
@@ -24,7 +24,7 @@ export interface HeaderSearchFieldProps {
 }
 
 const WIDE_PLACEHOLDER = "#태그 · 플레이어 · 클럽 · 브롤러 · 맵";
-/** 1024 미만 칸의 안내 문구(보드 HomeMobile · 검색 화면). */
+/** 744 미만 칸의 안내 문구(보드 HomeMobile · 검색 화면). */
 const NARROW_PLACEHOLDER = "#태그 또는 이름";
 
 /**
@@ -94,7 +94,7 @@ function HeaderBox({ start }: BoxProps) {
 }
 
 /**
- * 홈 칸 + [검색](form role=search). 1024 이상은 그 자리 떠 있는 창, 미만은 포커스 · 제출 때 검색 화면으로 간다
+ * 홈 칸 + [검색](form role=search). 744 이상은 그 자리 떠 있는 창, 미만은 포커스 · 제출 때 검색 화면으로 간다
  * (빈 제출도 간다). '/' 로 포커스.
  */
 function HomeBox({ start }: BoxProps) {
@@ -148,7 +148,7 @@ function HomeBox({ start }: BoxProps) {
 }
 
 /**
- * 1024 미만 검색 화면 상단 바의 칸. 목록은 `SearchPageSlot` 자리에 문서 흐름으로 깐다: 1024 미만이고 자리가 있고,
+ * 744 미만 검색 화면 상단 바의 칸. 목록은 `SearchPageSlot` 자리에 문서 흐름으로 깐다: 744 미만이고 자리가 있고,
  * 입력 전(최근 검색)이거나 주소의 q 와 다른 검색어를 칠 때(미리보기)만. 주소의 q 그대로면 숨긴다(서버가 그린 결과를 보인다).
  */
 function PageBox({ start, urlQuery }: BoxProps) {

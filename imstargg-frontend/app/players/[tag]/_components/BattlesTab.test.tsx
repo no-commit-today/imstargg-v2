@@ -100,7 +100,7 @@ describe("BattlesTab", () => {
     expect(within(list).getByText("#2")).toHaveClass("isg-result--rank");
     expect(within(list).getAllByText("경쟁전").length).toBeGreaterThan(0);
     expect(within(list).getByText("솔로 · 10명")).toBeInTheDocument();
-    // 모드별 승률은 1024 경계로 두 벌(사이드 카드 · 접는 카드).
+    // 모드별 승률은 744 경계로 두 벌(사이드 카드 · 접는 카드).
     expect(screen.getAllByRole("heading", { name: "모드별 승률" })).toHaveLength(2);
     expect(calls).toHaveLength(0);
   });

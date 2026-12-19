@@ -17,7 +17,7 @@ import { normalizeTag } from "@/lib/tag";
 /** `/search` 결과의 플레이어 · 클럽 첫 쪽(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). 더 보기도 이 수씩이다(무한 쿼리 `search(q, 20)`). */
 export const SEARCH_PAGE_SIZE = 20;
 
-/** h1(보드: 검색어가 있으면 `'콜트' 검색 결과`, 없으면 '통합 검색'). 1024 미만은 isg-sr. */
+/** h1(보드: 검색어가 있으면 `'콜트' 검색 결과`, 없으면 '통합 검색'). 744 미만은 isg-sr. */
 export function searchHeading(q: string): string {
   return q ? `'${q}' 검색 결과` : "통합 검색";
 }
@@ -28,7 +28,7 @@ export interface PlayerSearchRowView {
   href: string;
   iconUrl: string | null;
   tag: string;
-  /** 클럽 이름(데스크탑 클럽 열 · 1024 미만 작은 줄). 없으면 null('클럽 없음'). */
+  /** 클럽 이름(데스크탑 클럽 열 · 744 미만 작은 줄). 없으면 null('클럽 없음'). */
   club: string | null;
   /** 이번 시즌 경쟁전 랭크. 없으면 null(데스크탑 빈칸 '–'). */
   rank: { label: string; imageUrl: string } | null;
@@ -146,7 +146,7 @@ function shows(state: GroupState<unknown>, loadable = false): boolean {
 }
 
 /**
- * 보이는 묶음과 자리(보드 SearchDesktop: 본문 열 브롤러 → 이벤트 → 플레이어, 옆 열 클럽. 1024 미만은 이 차례로 쌓인다).
+ * 보이는 묶음과 자리(보드 SearchDesktop: 본문 열 브롤러 → 이벤트 → 플레이어, 옆 열 클럽. 744 미만은 이 차례로 쌓인다).
  * 결과가 없는 묶음은 숨기고(조사 1.3), 실패한 묶음은 그 묶음만 오류로 둔다. 태그 검색의 0건 묶음은 '불러오기' 줄이 있으면 둔다.
  */
 export function visibleGroups(view: SearchView): { main: SearchGroupKey[]; side: SearchGroupKey[] } {

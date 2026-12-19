@@ -198,7 +198,7 @@ describe("EventScreen — 결과형", () => {
     const crumbs = screen.getByRole("navigation", { name: "경로" });
     expect(within(crumbs).getByRole("link", { name: "이벤트" })).toHaveAttribute("href", "/events");
     expect(within(crumbs).getByText("인기 급증")).toHaveAttribute("aria-current", "page");
-    expect(crumbs).toHaveClass("max-lg:hidden");
+    expect(crumbs).toHaveClass("max-md:hidden");
 
     expect(screen.getByRole("heading", { level: 1, name: "인기 급증" })).toHaveClass("isg-sr");
     const hero = container.querySelector<HTMLElement>(".isg-event")!;
@@ -225,7 +225,7 @@ describe("EventScreen — 결과형", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("1024 미만 펼친 행: 전체 대비 · 전체 승률 · 전투(짝 없음)", async () => {
+  it("744 미만 펼친 행: 전체 대비 · 전체 승률 · 전투(짝 없음)", async () => {
     useStatsApi();
     const user = userEvent.setup();
     renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
@@ -241,7 +241,7 @@ describe("EventScreen — 결과형", () => {
     expect(within(table()).queryByRole("columnheader", { name: /밴률/ })).toBeNull();
   });
 
-  it("밴률: 이벤트 통계에 값이 있으면 픽률 뒤 · 전체 대비 앞 열이고, 1024 미만 펼친 행의 첫 항목이다", async () => {
+  it("밴률: 이벤트 통계에 값이 있으면 픽률 뒤 · 전체 대비 앞 열이고, 744 미만 펼친 행의 첫 항목이다", async () => {
     useStatsApi({ event: { RANKED_MASTERS_PLUS: { body: EVENT_M } }, overall: { RANKED_MASTERS_PLUS: { body: OVERALL_M } } });
     const user = userEvent.setup();
     renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });

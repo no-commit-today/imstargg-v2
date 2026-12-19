@@ -305,5 +305,23 @@
     "spike_facepalm_pin": "/_blob/cadae0ca71c38b96b33ef02944ee981d",
     "crow_phew_pin": "/_blob/9cf61ccff21a7c9c98fda243736b38e1",
     "icon_leaderboards": "/_blob/e1b1e73918331f71fcaa48cf540cd271"
+  },
+  "trial": {
+    "now-1000-brawlers": "/_blob/33ab812441b97e5690f6d4842557ca5d",
+    "now-1000-brawler": "/_blob/8812821a16919c8604b6eacf5a55679c",
+    "now-1000-events": "/_blob/d171b34d2d4532698348cb55b76724e6",
+    "now-1000-player": "/_blob/b3ba7c78398e18f0d5a6a67d7e6e2c60",
+    "new-1000-brawlers": "/_blob/0094bd06b479f8e8d21ab65dbc9f979a",
+    "new-1000-brawler": "/_blob/8c3ae813aaf5f597debbe9e256709d4c",
+    "new-1000-events": "/_blob/a2bd670e975a4e6a3eb3a8b9f27ac2ab",
+    "new-1000-player": "/_blob/9d879af9523070af60ed72fe85d9720f",
+    "new-744-brawlers": "/_blob/5126de53e98a6af727e0f16960ad625f",
+    "new-744-brawler": "/_blob/b32c8ff0ef2c05cbf55bc27a19d2f90c",
+    "new-744-events": "/_blob/f5b5e412942446c51142f42af134d152",
+    "new-744-player": "/_blob/1fd84c4d19d61a7623857037ee7e88e3",
+    "new-744-playerBrawlers": "/_blob/71e5643c3d637a20cadb1e3f6032182f",
+    "new-744-club": "/_blob/53094cc757ac298d693fd747a060ed16",
+    "matchups-1440": "/_blob/6510ef77c165bea6add20281904849a3",
+    "matchups-390": "/_blob/905f91a135836d5052fff38e282b45a8"
   }
 }

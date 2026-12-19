@@ -5,8 +5,8 @@
   overflow-y: auto;
   padding: var(--space-16);
 }
-/* 1024 미만은 하단 탭 위에 붙어 연다: 아래에서 4px 올라오며 나타난다(펼침). 1024 이상은 누른 자리 아래에 바로 연다. 닫힐 때는 바로 사라진다 */
-@media (max-width: 1023.98px) {
+/* 744 미만은 하단 탭 위에 붙어 연다: 아래에서 4px 올라오며 나타난다(펼침). 744 이상은 누른 자리 아래에 바로 연다. 닫힐 때는 바로 사라진다 */
+@media (max-width: 743.98px) {
   .isg-popover { width: calc(100% - 32px); --reveal-y: 4px; animation: isg-reveal var(--dur-reveal) var(--ease-move); }
 }
 @media (prefers-reduced-motion: reduce) { .isg-popover { animation: none; } }

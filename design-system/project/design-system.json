@@ -795,8 +795,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-19T07:36:18Z",
+  "at": "2026-12-19T07:52:04Z",
   "via": "Claude Code",
-  "note": "스타플레이어 표시(ResultBadge 의 isg-star): 어두운 칸에 노란 별, 티어 S 와 같은 짝이라 새 토큰이 없다. 접힌 전투 행의 파워 뒤와 팀 카드의 브롤러 이름 뒤에 둔다(사람 결정 2026-12-19, 시안 결정 기록 74장). 물결을 멈추는 버튼과 data-wave 표시는 두지 않기로 해 거뒀다(73장). RecentSummary: 무승부가 있으면 승패 사이에 적고('7승 4무 10패'), 승도 패도 없으면 도넛은 빈 고리(isg-donut__track)다. 많이 쓴 브롤러의 승패 칸을 64 → 84 로 넓혔다."
+  "note": "데스크탑 모양의 시작을 1024 → 744 로 옮겼다(사람 결정 2026-12-19, 시안 결정 기록 75장). 자리가 많이 드는 다섯(BrawlerHero 한 줄, ProfileHero 의 경쟁전 칸이 있는 한 줄, 펴는 표의 비율 열, 브롤러가 둘인 행의 이름 옆자리, 문서의 옆 목차)만 새 토큰 breakpoint-wide(1024)부터 편다. breakpoint-center · content-max-mobile 은 없앴다. 손가락으로 쓰는 기기(pointer: coarse)는 데스크탑 모양이어도 누르는 칸이 44px 이상이다(Button dense, ProfileHero, RecentSummary). 상대 표는 카드 제목이 주어를 맡고 열은 '승률' 이다(DataTable). 앞 변경: 스타플레이어 표시 isg-star(74장)."
  }
 }

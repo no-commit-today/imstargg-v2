@@ -32,10 +32,10 @@ function Rows({ view }: { view: ModeWinRatesView }) {
 export function ModeWinRates({ view }: { view: ModeWinRatesView }) {
   return (
     <>
-      <Card title="모드별 승률" headingLevel={2} className="max-lg:hidden">
+      <Card title="모드별 승률" headingLevel={2} className="max-md:hidden">
         <Rows view={view} />
       </Card>
-      <FoldCard title="모드별 승률" headingLevel={2} className="lg:hidden">
+      <FoldCard title="모드별 승률" headingLevel={2} className="md:hidden">
         <Rows view={view} />
       </FoldCard>
     </>

@@ -20,10 +20,10 @@ import { useRowMove } from "@/web/useRowMove";
 import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";
 
 /**
- * 멤버 묶음(보드 ClubDesktop 5 · ClubMobile 6·7). 1024 이상은 카드 머리 '멤버 N명' + 표, 1024 미만은 카드 밖 제목 + 표 카드다:
- * 바깥 section 이 1024 이상에서만 카드 면이고, 안쪽 카드는 1024 이상에서 `contents` 로 풀린다(제목 글자 단계는 두 모양 모두
+ * 멤버 묶음(보드 ClubDesktop 5 · ClubMobile 6·7). 744 이상은 카드 머리 '멤버 N명' + 표, 744 미만은 카드 밖 제목 + 표 카드다:
+ * 바깥 section 이 744 이상에서만 카드 면이고, 안쪽 카드는 744 이상에서 `contents` 로 풀린다(제목 글자 단계는 두 모양 모두
  * `isg-card__title` 이 보드의 title-section · 카드 제목과 같다).
- * 표: 순위(1024 이상, 지금 정렬의 차례) · 멤버(얼굴 · 이름 · 태그) · 역할(글자) · 트로피. 정렬은 역할 · 트로피 머리, 주소에 남기지 않는다.
+ * 표: 순위(744 이상, 지금 정렬의 차례) · 멤버(얼굴 · 이름 · 태그) · 역할(글자) · 트로피. 정렬은 역할 · 트로피 머리, 주소에 남기지 않는다.
  * 첫 15명 뒤는 [더 보기] 로 편다. 행 링크는 플레이어 상세(요청 때 그린다)라 미리 받지 않는다. 멤버가 없으면 표 자리는 상태 카드다.
  */
 export function ClubMembers({ members, className }: { members: readonly ClubMember[]; className?: string }) {
@@ -50,7 +50,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
     <Card
       flush
       headingLevel={2}
-      className={clsx("isg-card--desktop flex flex-col gap-8 lg:gap-0", className)}
+      className={clsx("isg-card--desktop flex flex-col gap-8 md:gap-0", className)}
       title={
         <span className="flex items-baseline gap-8">
           멤버
@@ -58,7 +58,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
         </span>
       }
     >
-      <div className="isg-card lg:contents">
+      <div className="isg-card md:contents">
         {members.length === 0 ? (
           <StateView type="empty" message="클럽 멤버가 없어요" />
         ) : (
@@ -70,7 +70,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
                     순위
                   </th>
                   <th scope="col">멤버</th>
-                  <SortHeader className="w-64 lg:w-88" sortKey="role" sort={sort} onSort={sortBy}>
+                  <SortHeader className="w-64 md:w-88" sortKey="role" sort={sort} onSort={sortBy}>
                     역할
                   </SortHeader>
                   <SortHeader className="isg-col-count isg-num" sortKey="trophies" sort={sort} onSort={sortBy}>

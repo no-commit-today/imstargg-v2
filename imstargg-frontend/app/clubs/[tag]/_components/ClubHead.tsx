@@ -10,8 +10,8 @@ const TITLE_ID = "club-name";
 
 /**
  * 클럽 머리(README ProfileHero 클럽, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 71장). 플레이어와 같은 띠와 기록 띠다.
- * - 1024 이상: 경로 줄과 소개 두 줄이 띠 안에 들고 유형 칩은 태그 줄에 선다.
- * - 1024 미만: 유형 칩은 태그 아래 셋째 줄(태그 줄에 두면 360 에서 갱신 문구와 겹친다). 소개는 쪽 끝의 접는 카드(ClubScreen)다.
+ * - 744 이상: 경로 줄과 소개 두 줄이 띠 안에 들고 유형 칩은 태그 줄에 선다.
+ * - 744 미만: 유형 칩은 태그 아래 셋째 줄(태그 줄에 두면 360 에서 갱신 문구와 겹친다). 소개는 쪽 끝의 접는 카드(ClubScreen)다.
  * 배지가 없거나 깨지면 고정 클럽 그림이다.
  */
 export function ClubHead({ head, records, renewal }: { head: ClubHeadView; records: ClubRecordsView; renewal: RenewalResponse | null }) {

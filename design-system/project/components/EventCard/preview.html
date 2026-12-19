@@ -9,12 +9,12 @@
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
   .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
-  /* 격자는 화면이 정한다: 1024 미만 3열, 이상은 최소 150px 자동 열(1280 폭에서 7열) */
+  /* 격자는 화면이 정한다: 744 미만 3열, 이상은 최소 150px 자동 열(1280 폭에서 7열) */
   .pv-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
-  @media (min-width: 1024px) { .pv-events { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
+  @media (min-width: 744px) { .pv-events { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
   /* 이벤트 상세 머리: 카드는 첫 칸(152px 까지), 상태 칩 묶음은 둘째 칸부터 줄 끝까지 */
   .pv-hero { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-8); }
-  @media (min-width: 1024px) { .pv-hero { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
+  @media (min-width: 744px) { .pv-hero { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); } }
   .pv-hero > .isg-event { max-width: 152px; }
   .pv-hero__chips { grid-column: 2 / -1; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
 </style>

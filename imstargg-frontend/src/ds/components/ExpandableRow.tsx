@@ -7,11 +7,11 @@ import { ChevronDown } from "lucide-react";
 export type ExpandableRowProps = Omit<ComponentPropsWithoutRef<"tr">, "children" | "data-dim"> & {
   /** 펼침 단추의 이름(README: "이름 더 보기"). */
   toggleLabel: string;
-  /** 펼침 행 칸의 colspan: 1024 미만에서 보이는 열 수(펼침 열 포함). 숨는 열까지 세면 표가 좁아진다. */
+  /** 펼침 행 칸의 colspan: 744 미만에서 보이는 열 수(펼침 열 포함). 숨는 열까지 세면 표가 좁아진다. */
   colSpan: number;
   /** 펼친 행의 내용(`DetailList`). 처음 펼칠 때 그리고, 그 뒤로는 접어도 남긴다. */
   detail: ReactNode;
-  /** 펼침 열 앞의 칸들(이름 칸 · 숫자 칸 · 1024 미만에서 숨는 칸). */
+  /** 펼침 열 앞의 칸들(이름 칸 · 숫자 칸 · 744 미만에서 숨는 칸). */
   children: ReactNode;
   /** 이번 시즌 전투가 없는 행: `data-dim`. */
   dim?: boolean;
@@ -21,9 +21,9 @@ export type ExpandableRowProps = Omit<ComponentPropsWithoutRef<"tr">, "children"
 };
 
 /**
- * 1024 미만에서 숨는 열이 있는 표의 행(README DataTable): `tr.isg-table__row` 끝 칸에 펼침 단추
+ * 744 미만에서 숨는 열이 있는 표의 행(README DataTable): `tr.isg-table__row` 끝 칸에 펼침 단추
  * `button.isg-table__toggle[aria-expanded][aria-controls]`, 바로 뒤에 `tr.isg-table__detail[id][hidden]`.
- * 단추와 펼침 행의 id · hidden 을 한 곳에서 묶으려고 상태를 이 부품이 가진다. 1024 이상은 CSS 가 둘 다 숨긴다.
+ * 단추와 펼침 행의 id · hidden 을 한 곳에서 묶으려고 상태를 이 부품이 가진다. 744 이상은 CSS 가 둘 다 숨긴다.
  * 나머지 tr 속성(클래스 · data-* · style)은 본 행에 단다.
  */
 export function ExpandableRow({

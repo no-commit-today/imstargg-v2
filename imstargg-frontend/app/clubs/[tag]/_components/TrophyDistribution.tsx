@@ -13,7 +13,7 @@ function RequiredLine({ text }: { text: string }) {
 
 /**
  * 트로피 분포 카드(보드 ClubDesktop 7 · ClubMobile 8, DS 에 없는 조립 · 결정 기록 `design-mockups/project/docs/DECISIONS.md` 42장): 줄마다 구간 이름 · 막대 · 인원.
- * 막대는 회색(`ink-2` on `fill`)이고, 필요 트로피는 점선 줄이다(남은 구간보다 낮으면 맨 아래). 줄 폭은 480 까지(1024 에서 카드가
+ * 막대는 회색(`ink-2` on `fill`)이고, 필요 트로피는 점선 줄이다(남은 구간보다 낮으면 맨 아래). 줄 폭은 480 까지(사이드가 아래로 내려간 폭에서 카드가
  * 넓어져도 막대가 길어지지 않게).
  */
 export function TrophyDistribution({ view, className }: { view: DistView; className?: string }) {

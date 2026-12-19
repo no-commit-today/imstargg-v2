@@ -54,7 +54,7 @@ export default async function Page({ params }: Params) {
         ])}
       />
       <SiteHeader current="brawlers" variant="sub" title={data.brawler.name} />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:pt-24 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 md:pt-24 md:pb-48`}>
         <BrawlerScreen {...data} />
       </main>
     </>

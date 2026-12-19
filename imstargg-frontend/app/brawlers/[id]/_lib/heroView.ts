@@ -12,7 +12,7 @@ export interface HeroMetrics {
   tierScore: string;
   winRate: string;
   pickRate: string;
-  /** 픽률 보조 줄 '스타플레이어 15.3%'(1024 이상만 보인다). */
+  /** 픽률 보조 줄 '스타플레이어 15.3%'(744 이상만 보인다). */
   starPlayerRate: string;
   /** 이 브롤러의 전투 수(메타 줄 'N전투'). 1인 통계 전체 전투 수가 아니다. */
   battles: string;
@@ -41,11 +41,6 @@ export function heroMetrics(stats: BrawlerResultStats, brawlerId: number): HeroM
 /** 머리 보조 줄 '역할 · 희귀도'. */
 export function heroMeta(brawler: Brawler): string {
   return `${roleLabel(brawler.role)} · ${rarityLabel(brawler.rarity)}`;
-}
-
-/** '콜트가' · '팸이'(대화상자 제목 '콜트가 상대하기 어려운 브롤러'). */
-export function withSubject(name: string): string {
-  return `${name}${hasFinalConsonant(name) ? "이" : "가"}`;
 }
 
 /** '콜트와' · '팸과'(대화상자 제목 '콜트와 함께하면 좋은 브롤러'). */

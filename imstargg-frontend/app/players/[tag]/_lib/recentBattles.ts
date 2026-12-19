@@ -151,7 +151,7 @@ export interface ModeWinRatesView {
 
 const MODE_ROWS = 5;
 
-/** 모드별 승률(보드 사이드 · 1024 미만 접는 카드). 센 전투가 없으면 null. */
+/** 모드별 승률(보드 사이드 · 744 미만 접는 카드). 센 전투가 없으면 null. */
 export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | null {
   const counted = countedBattles(battles);
   if (counted.length === 0) return null;

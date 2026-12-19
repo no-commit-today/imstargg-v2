@@ -191,14 +191,14 @@ export default function PrivacyPage() {
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-24 pb-32 lg:gap-32 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-24 pb-32 md:gap-32 md:pt-32 md:pb-48`}>
         <div className="flex flex-col gap-4">
           <h1 className="isg-page-title">개인정보처리방침</h1>
           <p className="text-ink-2 text-(length:--fs-small) leading-(--lh-small)">최종 업데이트: {LAST_UPDATED}</p>
         </div>
         <div className="lg:grid lg:grid-cols-[200px_minmax(0,720px)] lg:items-start lg:gap-48">
           <PrivacyToc items={TOC} />
-          <div className="flex flex-col gap-24 lg:gap-32">
+          <div className="flex flex-col gap-24 md:gap-32">
             {SECTIONS.map(({ id, title, body }) => (
               <section key={id} className="flex flex-col gap-12" aria-labelledby={id}>
                 <h2 id={id} className={H2}>

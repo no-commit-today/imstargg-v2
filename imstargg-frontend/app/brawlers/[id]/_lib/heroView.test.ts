@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawlerResultStats } from "@/domains/statistics/model";
 import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json";
-import { heroMeta, heroMetrics, withPartner, withSubject } from "./heroView";
+import { heroMeta, heroMetrics, withPartner } from "./heroView";
 
 const stats = toBrawlerResultStats(resultAll as Parameters<typeof toBrawlerResultStats>[0]);
 
@@ -57,15 +57,12 @@ describe("heroMeta", () => {
   });
 });
 
-describe("withSubject · withPartner (대화상자 제목의 조사)", () => {
-  it("받침이 있으면 이 · 과, 없으면 가 · 와", () => {
-    expect(withSubject("콜트")).toBe("콜트가");
-    expect(withSubject("팸")).toBe("팸이");
+describe("withPartner (대화상자 제목의 조사)", () => {
+  it("받침이 있으면 과, 없으면 와", () => {
     expect(withPartner("콜트")).toBe("콜트와");
     expect(withPartner("팸")).toBe("팸과");
   });
-  it("한글로 끝나지 않으면 가 · 와", () => {
-    expect(withSubject("R-T")).toBe("R-T가");
+  it("한글로 끝나지 않으면 와", () => {
     expect(withPartner("R-T")).toBe("R-T와");
   });
 });

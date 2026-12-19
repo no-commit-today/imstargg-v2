@@ -5,7 +5,7 @@ export type SearchPanelProps = {
   /** useSearchDropdown(...).dropdownProps — 묶음은 model.groups 로 만든 것 */
   dropdown: SearchDropdownState;
   model: SearchPanelModel;
-  /** float: 1024 이상 검색 칸 아래에 뜬다. page: 1024 미만 검색 화면의 문서 흐름. */
+  /** float: 744 이상 검색 칸 아래에 뜬다. page: 744 미만 검색 화면의 문서 흐름. */
   variant: "float" | "page";
 };
 

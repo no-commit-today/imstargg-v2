@@ -4,7 +4,7 @@
 
 ## 넣는 것
 
-- `<span class="isg-avatar isg-avatar--24|64" data-rarity="…">` 다. 수식어가 없으면 기본 크기다: 1024 미만 32px(`avatar-32`), 이상 36px(`avatar-36`). 크기는 칸의 높이다.
+- `<span class="isg-avatar isg-avatar--24|64" data-rarity="…">` 다. 수식어가 없으면 기본 크기다: 744 미만 32px(`avatar-32`), 이상 36px(`avatar-36`). 크기는 칸의 높이다.
 - `data-rarity` 가 있으면 브롤러 초상 칸이다. 높이는 크기 그대로고 폭은 초상 그림의 비율(1000×617)로 넓다: 24 → 39, 32 → 52, 36 → 58, 64 → 104px.
 - 안에는 `<img class="isg-avatar__img" alt="브롤러 이름">` 를 넣는다.
 - 그림 주소가 없으면 `<span class="isg-avatar__initial" aria-hidden="true">첫 글자</span>` 만 넣고, 루트에 `role="img" aria-label="이름"` 을 단다. 첫 글자는 `badge`(기본 크기 14px, 24px 칸 12px, 64px 칸 24px)다.
@@ -39,7 +39,7 @@
 
 ## 규칙
 
-- 크기는 `avatar-24`(묶음·검색 결과), 기본(표 행·정보 창 머리: 1024 미만 `avatar-32`, 이상 `avatar-36`), `avatar-64`(크게 보이는 자리) 셋이다. 모서리는 각각 `radius-4`·`radius-6`·`radius-8` 이다. 브롤러 상세의 머리는 얼굴 칸이 아니라 `BrawlerHero` 다.
+- 크기는 `avatar-24`(묶음·검색 결과), 기본(표 행·정보 창 머리: 744 미만 `avatar-32`, 이상 `avatar-36`), `avatar-64`(크게 보이는 자리) 셋이다. 모서리는 각각 `radius-4`·`radius-6`·`radius-8` 이다. 브롤러 상세의 머리는 얼굴 칸이 아니라 `BrawlerHero` 다.
 - 초상은 자르지 않는다. 그림은 어느 칸에서도 비율 그대로 다 보이고(`object-fit: contain`), 남는 자리는 칸의 바탕이다.
   - 초상 그림은 대부분 1000×617 이다. 비율이 다른 그림(콜트 640×427)은 칸 양옆이 희귀도 바탕으로 조금 남는다.
   - 초상 칸의 폭은 `--portrait-ratio`(1000 ÷ 617)로 계산하고 정수 px 로 맞춘다. `round()` 를 모르는 브라우저에서는 소수 폭(51.86px 등)이다. 칸을 정사각이나 4:3 으로 고정해 그림을 꽉 채우지 않는다.

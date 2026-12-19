@@ -74,7 +74,7 @@ test("브롤러 상세: 패치 · 트로피 구간을 바꾸면 주소만 바뀌
   await page.getByRole("option", { name: "브롤러 2,000+" }).click();
   await ownership;
   await expect(page).toHaveURL(/[?&]trophy=TROPHY_2000_PLUS(&|$)/);
-  await expect(page.getByRole("table", { name: "상대하기 어려운 브롤러" })).not.toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("table", { name: "콜트에게 어려운 상대" })).not.toHaveAttribute("aria-busy", "true");
 
   expect(rsc).toEqual([]);
 });

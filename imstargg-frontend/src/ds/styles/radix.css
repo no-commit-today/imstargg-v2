@@ -4,7 +4,7 @@
 
 /* BrawlerInfoPopover: 1024 미만에서는 누른 자리가 아니라 화면 아래, 하단 탭 위 16px 에 좌우 16px 로 붙여 연다(README).
    창 폭(calc(100% - 32px))은 bundle.css 가 정한다. 하단 탭 높이 = 칸(--tabbar-h) + 위 선 1px + 아래 안전 영역 */
-@media (max-width: 1023.98px) {
+@media (max-width: 743.98px) {
   [data-radix-popper-content-wrapper]:has(> .isg-popover) {
     position: fixed !important;
     inset: auto 0 calc(var(--tabbar-h) + 1px + env(safe-area-inset-bottom) + var(--space-16)) 0 !important;

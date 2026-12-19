@@ -21,7 +21,7 @@ export function nextSortOrder(current: SortOrder | null): SortOrder {
 }
 
 export type DataTableProps = Omit<ComponentPropsWithoutRef<"table">, "aria-busy"> & {
-  /** 통계 목록(숫자 열 여럿 + 끝 핀 열): 1024 이상에서 열을 표 폭에 비례해 편다. */
+  /** 통계 목록(숫자 열 여럿 + 끝 핀 열): 744 이상에서 열을 표 폭에 비례해 편다. */
   spread?: boolean;
   /** 필터를 바꾸는 동안 `aria-busy="true"`(앞 표 글자가 ink-3, 머리줄 아래 띠). */
   busy?: boolean;

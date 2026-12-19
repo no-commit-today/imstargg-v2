@@ -49,7 +49,7 @@ describe("SiteFooter", () => {
     );
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByText("ImStarGG는 Supercell과 무관한 비공식 팬 사이트입니다.")).toBeInTheDocument();
-    // 데스크탑은 문장 안 링크, 1024 미만은 문장 밖 한 줄 링크(44px). CSS 로 하나만 보인다.
+    // 데스크탑은 문장 안 링크, 744 미만은 문장 밖 한 줄 링크(44px). CSS 로 하나만 보인다.
     const policy = within(footer).getAllByRole("link", { name: "Supercell's Fan Content Policy" });
     expect(policy).toHaveLength(2);
     for (const a of policy) expect(a).toHaveAttribute("href", "https://www.supercell.com/fan-content-policy");

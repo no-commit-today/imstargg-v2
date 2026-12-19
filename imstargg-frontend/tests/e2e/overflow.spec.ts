@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * 모든 주소 × 360 · 768 · 1024 · 1440 에서 가로 넘침이 없다(`scrollWidth <= clientWidth`). 화면 스펙들은 펼침 · 더 보기 같은
+ * 모든 주소 × 360 · 743 · 744 · 1024 · 1440 에서 가로 넘침이 없다(`scrollWidth <= clientWidth`). 화면 스펙들은 펼침 · 더 보기 같은
  * 동작 뒤를 재고, 여기는 주소 하나하나를 연 그대로의 모양을 한곳에서 잰다(새 주소가 생기면 여기에 더한다).
  * 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
  * 없음 화면은 갱신하지 않는 태그(tagNeither)로 연다: playerNew · clubNew 는 player · club 스펙이 다른 일꾼에서 갱신해
@@ -11,7 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
-const WIDTHS = [360, 768, 1024, 1440];
+const WIDTHS = [360, 743, 744, 1024, 1440];
 const enc = encodeURIComponent;
 const q = (query: string) => `/search?q=${enc(query)}`;
 /** 공백 없는 긴 검색어(80자): 상태 문구 · h1 이 칸 안에서 줄을 바꾼다. */
@@ -93,7 +93,7 @@ async function measure(page: Page): Promise<{ over: number; offenders: string[] 
 }
 
 for (const route of ROUTES) {
-  test(`${route.path}: 360 · 768 · 1024 · 1440 가로 넘침 0`, async ({ page }) => {
+  test(`${route.path}: 360 · 743 · 744 · 1024 · 1440 가로 넘침 0`, async ({ page }) => {
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     for (const width of WIDTHS) {
       await open(page, route, width);

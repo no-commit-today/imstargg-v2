@@ -248,7 +248,7 @@ describe("PlayerBrawlersScreen", () => {
     expect(screen.getByRole("heading", { name: "보유 브롤러" })).toHaveFocus();
   });
 
-  it("빌드 칸은 정보 창 버튼, 1024 미만 펼친 행에 빌드 · 최고 트로피 · 승-패-무 · 프레스티지", async () => {
+  it("빌드 칸은 정보 창 버튼, 744 미만 펼친 행에 빌드 · 최고 트로피 · 승-패-무 · 프레스티지", async () => {
     const user = userEvent.setup();
     useStats({});
     renderScreen();

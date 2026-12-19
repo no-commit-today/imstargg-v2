@@ -1,5 +1,5 @@
 /* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
-   칸은 이름(label)과 값만 가진다. 1024 미만은 보조 줄을 숨긴다 */
+   칸은 이름(label)과 값만 가진다. 744 미만은 보조 줄을 숨긴다 */
 .isg-keys {
   display: grid;
   grid-auto-flow: column;
@@ -10,7 +10,7 @@
   border-radius: var(--block-radius);
   background: var(--surface);
 }
-/* 칸이 넷 이상이면(브롤러 상세 경쟁전 구간: 티어 · 승률 · 픽률 · 밴률) 1024 미만은 두 칸씩 줄을 바꾼다(2×2).
+/* 칸이 넷 이상이면(브롤러 상세 경쟁전 구간: 티어 · 승률 · 픽률 · 밴률) 744 미만은 두 칸씩 줄을 바꾼다(2×2).
    한 줄 넷은 360 에서 칸이 68px 라 22px 값('100.0%' 85px · '50.3%' 71px)이 들지 않았다(운영 화면 실측 2026-12-14, 사람 선택 2×2) */
 .isg-keys:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
@@ -20,7 +20,7 @@
 .isg-keys__value.isg-keys__tier { display: flex; align-items: center; gap: var(--space-6); }
 .isg-keys__score { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .isg-keys__sub { display: none; margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); white-space: nowrap; }
-@media (min-width: 1024px) {
+@media (min-width: 744px) {
   .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
   .isg-keys:not([data-shape="mobile"]) .isg-keys__sub { display: block; }
