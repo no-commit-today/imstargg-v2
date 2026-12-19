@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:527504680005f591d1a02c411fdfecf2e29f53e74d13dc56be89b3641cb757f0 */
+/* source: design-system/project/components/bundle.css sha256:cf8e010888feda65dbe9dfb684e25bbece2e9413dee7ee364bbe6ae51e694ac9 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -11,7 +11,6 @@ html, [data-shape="mobile"] {
   --fs-data: 13px; --lh-data: 18px;             /* data: 두 모양이 같은 값이라 데스크탑 블록에는 다시 적지 않는다 */
   --fs-num: 14px; --lh-num: 20px;               /* metric-xs */
   --fs-key: 22px; --lh-key: 28px;               /* metric-md */
-  --fs-key-label: 12px; --lh-key-label: 16px;   /* label */
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
   --fs-name: 20px; --lh-name: 28px;             /* title-2 */
@@ -22,7 +21,6 @@ html, [data-shape="mobile"] {
   --tier: 24px; --fs-tier: 13px;
   --card-head-h: 48px;
   --block-radius: var(--radius-16);
-  --key-pad: var(--space-12);
   --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 1024 미만은 작게(사람 댓글 2026-12-06) */
   --chip-pad: var(--space-12); /* 칩 좌우: 360 에서 배틀 유형 다섯 칩이 한 줄에 든다(사람 선택 '방금 한 판까지', 2026-12-07) */
 }
@@ -32,7 +30,6 @@ html, [data-shape="mobile"] {
     --fs-small: 13px; --lh-small: 18px;           /* small */
     --fs-num: 16px; --lh-num: 20px;               /* metric-sm */
     --fs-key: 32px; --lh-key: 36px;               /* metric-lg */
-    --fs-key-label: 15px; --lh-key-label: 22px;   /* body-strong */
     --fs-card-title: 18px; --lh-card-title: 26px; /* title-3 */
     --fs-tab: 16px; --lh-tab: 24px;
     --fs-name: 28px; --lh-name: 36px;             /* title-1 */
@@ -42,7 +39,6 @@ html, [data-shape="mobile"] {
     --tier: 28px; --fs-tier: 14px;
     --card-head-h: 56px;
     --block-radius: var(--radius-12);
-    --key-pad: var(--space-20);
     --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
     --chip-pad: var(--space-16);
   }
@@ -52,7 +48,6 @@ html, [data-shape="mobile"] {
   --fs-small: 13px; --lh-small: 18px;
   --fs-num: 16px; --lh-num: 20px;
   --fs-key: 32px; --lh-key: 36px;
-  --fs-key-label: 15px; --lh-key-label: 22px;
   --fs-card-title: 18px; --lh-card-title: 26px;
   --fs-tab: 16px; --lh-tab: 24px;
   --fs-name: 28px; --lh-name: 36px;
@@ -62,7 +57,6 @@ html, [data-shape="mobile"] {
   --tier: 28px; --fs-tier: 14px;
   --card-head-h: 56px;
   --block-radius: var(--radius-12);
-  --key-pad: var(--space-20);
   --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
   --chip-pad: var(--space-16);
 }
@@ -1217,51 +1211,112 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 .isg-hero[data-shape="desktop"] .isg-hero__tier .isg-tier::before { border-radius: var(--radius-8); }
 .isg-hero[data-shape="desktop"] > .isg-keys { flex: none; grid-auto-columns: max-content; gap: var(--space-32); padding: 0; border-radius: 0; background: none; }
 
-/* ── KeyMetric ── */
-/* P1 띠의 칸: 노란 면 위에 큰 숫자 하나 */
-.isg-kpi {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--key-pad); /* 1024 미만 12, 이상 20 */
-  border-radius: var(--block-radius);
-  background: var(--p1-bg);
-}
-.isg-kpi__label { margin: 0; font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; color: var(--ink-2); }
-/* 핵심 숫자: 1024 미만 metric-md, 이상 metric-lg */
-.isg-kpi__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--p1-ink); }
-/* 작은 줄은 한 줄이다. 접히면 같은 줄의 칸이 모두 높아져 띠가 커진다. 칸보다 길면 말줄임 — 360 두 칸의 안쪽(136px)에 들게 쓴다 */
-.isg-kpi__sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); }
-/* 값 앞 그림(트로피 · 랭크 그림, 꾸밈이라 alt=""): 1024 미만 16px · 간격 4, 이상 28px · 간격 8.
-   360 폭 두 칸에서 '1,024,330' 이 그림과 함께 칸 안쪽(136px)에 든다 */
-.isg-kpi__value:has(> .isg-kpi__icon) { display: flex; align-items: center; gap: var(--space-4); }
-.isg-kpi__icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
-/* 값 옆의 작은 수(값에 딸린 수. 예: 경쟁전 랭크 이름 옆의 점수). 1024 이상에서만 쓴다.
-   이름은 끊지 않고, 자리가 모자라면 수만 아래 줄로 내려간다(내려간 줄은 작은 수의 높이라 띠가 22px 만 높아진다).
-   1024 미만은 값만으로 칸이 차서('다이아몬드 III' 134 / 136px) 쓰지 않는다. 그 수는 첫 작은 줄 맨 앞에 둔다 */
-.isg-kpi__pair { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); min-width: 0; }
-.isg-kpi__name { white-space: nowrap; }
-.isg-kpi__aside { font-size: var(--fs-key-label); line-height: var(--lh-key-label); font-weight: 600; letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-/* 작은 줄의 그림(순위표 그림처럼 줄의 뜻을 돕는 꾸밈, alt=""): 1024 미만 12px, 이상 14px.
-   줄 가운데에 서서 앞의 수와 뒤의 글을 가를 때는 --mid 로 앞도 띄운다('9,250 [그림] 상위 0.35%').
-   글과 같은 줄에 서야 하므로 display 를 적는다: 쓰는 쪽이 그림을 블록으로 초기화해 두면(Tailwind preflight) 그림이 혼자 한 줄을 차지한다 */
-.isg-kpi__sub-icon { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; object-fit: contain; }
-.isg-kpi__sub-icon--mid { margin-left: var(--space-4); }
-/* 1024 미만은 폭을 나눠 채운다(360 폭에서 둘이 나란히 선다). 한 칸이 150px 아래로 좁아지면 아래로 내려간다.
-   1024 이상은 띠가 끝없이 늘면 숫자보다 노란 면이 커지므로 한 칸을 320px 까지로 묶고 남는 폭은 오른쪽에 둔다 */
-.isg-kpi-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-8); }
-@media (min-width: 1024px) {
-  .isg-kpi-group:not([data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
-  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
-  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__icon { width: 28px; height: 28px; }
-  .isg-kpi:not([data-shape="mobile"]) .isg-kpi__sub-icon { width: 14px; height: 14px; margin-right: var(--space-4); vertical-align: -2px; }
-}
-.isg-kpi-group[data-shape="desktop"] { grid-template-columns: repeat(auto-fit, minmax(150px, 320px)); }
-.isg-kpi[data-shape="desktop"] .isg-kpi__value:has(> .isg-kpi__icon) { gap: var(--space-8); }
-.isg-kpi[data-shape="desktop"] .isg-kpi__icon { width: 28px; height: 28px; }
-.isg-kpi[data-shape="desktop"] .isg-kpi__sub-icon { width: 14px; height: 14px; margin-right: var(--space-4); vertical-align: -2px; }
+/* ── ProfileHero ── */
+/* 플레이어 · 클럽 상세의 머리(사람 선택 '어두운 머리', 2026-12-18): 사이트 헤더 색을 잇는 어두운 띠 + 띠에 걸친 흰 기록 띠.
+   띠는 화면 폭을 다 쓰고, 안쪽 칸(__inner)만 내용 폭으로 묶는다. 쪽의 내용 묶음 밖에 둔다(100vw 로 넓히지 않는다 — 스크롤 막대만큼 가로로 밀린다).
+   띠 안쪽 칸에는 data-theme="dark" 를 단다: 글자 · 버튼 · 칩 · 포커스 · 상태 색이 어두운 테마의 값으로 풀린다 */
+.isg-profile__band { background: var(--header-bg); }
+.isg-profile__inner { width: 100%; max-width: var(--content-max-mobile); margin: 0 auto; padding: 0 var(--gutter-mobile); }
+.isg-profile__band > .isg-profile__inner { padding-top: var(--space-16); padding-bottom: 44px; color: var(--ink); } /* 기록 띠가 걸치는 32 + 얼굴 줄과의 틈 12 */
 
+/* 얼굴 64 · 이름 칸 · 갱신 */
+.isg-profile__row { display: flex; align-items: center; gap: var(--space-12); }
+.isg-profile__who { display: grid; flex: 1 1 0; gap: var(--space-2); min-width: 0; }
+.isg-profile__who > .isg-tag { justify-self: start; }
+.isg-profile__name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+.isg-profile__tagline { display: flex; align-items: center; gap: var(--space-8); min-width: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
+.isg-profile__tagline > * { flex: none; }
+/* 복사 버튼의 누르는 상자(44)는 줄 밖으로 걸쳐 줄 높이를 늘리지 않는다 */
+.isg-profile__tagline > .isg-btn--icon { margin: -14px -12px; }
+/* 포커스 고리는 누르는 상자보다 작게(28): 그대로 두면 위의 이름과 옆의 갱신 문구를 덮는다 */
+.isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -10px; }
+.isg-profile__bar { width: 1px; height: 12px; background: var(--line); }
+.isg-profile__club { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; border-radius: var(--radius-4); color: var(--ink-2); text-decoration: none; }
+@media (hover: hover) { .isg-profile__club:hover { color: var(--ink); } }
+.isg-profile__club:active { color: var(--ink); }
+.isg-profile__club > img { flex: none; width: 16px; height: 16px; object-fit: contain; }
+.isg-profile__club > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 경로(클럽, 1024 이상) · 클럽 소개(1024 이상, 두 줄까지) */
+.isg-profile__crumbs { display: flex; align-items: center; gap: var(--space-4); margin: 0 0 var(--space-12); padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-profile__crumbs a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .isg-profile__crumbs a:hover { color: var(--ink); } }
+.isg-profile__crumbs [aria-current] { color: var(--ink); }
+.isg-profile__intro { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+
+/* 기록 띠: 띠에 32px 걸친 면. 1024 미만은 두 칸씩 */
+.isg-profile__records { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: calc(-1 * var(--space-32)) 0 0; padding: var(--space-12); border-radius: var(--block-radius); background: var(--surface); }
+.isg-profile__record { min-width: 0; }
+.isg-profile__label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.isg-profile__value { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-2) 0 0; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; } /* title-2 */
+.isg-profile__value > img { flex: none; width: 16px; height: 16px; object-fit: contain; }
+.isg-profile__value > .isg-profile__rank { width: 20px; height: 20px; }
+.isg-profile__aside { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+.isg-profile__sub { margin: var(--space-2) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); word-break: keep-all; }
+.isg-profile__sub-icon { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; object-fit: contain; }
+/* 1024 이상에서 한 줄로 잇는 두 조각('상위 64.20% · 최고 37,120'). 1024 미만은 조각마다 한 줄 */
+.isg-profile__sub--join > span { display: block; }
+.isg-profile__sub--join > span + span { margin-top: var(--space-2); }
+
+/* 1024 미만의 두 줄(레벨 · 프레스티지 · 명성 / 승리 · 클럽): 낱말은 줄지 않고 끝의 클럽 이름만 말줄임 */
+.isg-profile__lines { display: grid; gap: var(--space-4); margin-top: var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-profile__line { display: flex; align-items: center; gap: var(--space-4); min-width: 0; margin: 0; white-space: nowrap; }
+.isg-profile__line > * { display: inline-flex; flex: none; align-items: center; gap: var(--space-4); }
+.isg-profile__line strong { font-weight: 600; color: var(--ink); }
+.isg-profile__line > span > img { width: 14px; height: 14px; object-fit: contain; }
+/* 누르는 상자(44)를 좌우로도 12 넓혀, 포커스 고리를 글자 줄 둘레(24)까지 들인다: 상자 둘레에 그리면 윗줄의 글자를 가로지른다 */
+.isg-profile__line > .isg-profile__club { flex: 0 1 auto; height: var(--touch-min); margin: -14px -12px; padding-inline: 12px; }
+.isg-profile__line > .isg-profile__club:focus-visible { outline-offset: -12px; }
+
+/* 한 모양에서만 보이는 조각: __wide 는 1024 이상, __narrow 는 1024 미만 */
+@media (max-width: 1023.98px) {
+  .isg-profile:not([data-shape="desktop"]) .isg-profile__wide { display: none; }
+}
+.isg-profile[data-shape="mobile"] .isg-profile__wide { display: none; }
+
+/* 1024 이상: 기록 칸을 한 줄에. 갱신 문구는 버튼 왼쪽. 경쟁전 칸이 있으면 그 칸을 1.45배로 넓힌다
+   (1024 폭에서 '최고 다이아몬드 III 4,512 · 다이아몬드 III 4,512' 250.5px 가 든다. 같은 폭이면 '최고 전설 III 7,500 · 마스터 III 12,247' 부터 잘렸다) */
+@media (min-width: 1024px) {
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__inner { max-width: var(--content-max); padding-inline: var(--gutter-desktop); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__band > .isg-profile__inner { padding-top: var(--space-24); padding-bottom: 56px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__row { gap: var(--space-16); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-btn--icon { margin: -9px -6px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -6px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin: -9px -8px; padding-inline: 8px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -6px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-refresh { flex-direction: row-reverse; flex-wrap: nowrap; align-items: center; gap: var(--space-12); }
+  .isg-profile:not([data-shape="mobile"]) .isg-refresh__info { justify-items: end; text-align: right; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__records { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: var(--space-24); padding: var(--space-16) var(--space-24); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__records:has(> .isg-profile__record--rank) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__record + .isg-profile__record { padding-left: var(--space-24); border-left: 1px solid var(--line); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__value { gap: var(--space-6); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__value > img { width: 20px; height: 20px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__value > .isg-profile__rank { width: 24px; height: 24px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__sub--join > span { display: inline; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__sub--join > span + span::before { content: " · "; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__narrow { display: none; }
+}
+.isg-profile[data-shape="desktop"] .isg-profile__inner { max-width: var(--content-max); padding-inline: var(--gutter-desktop); }
+.isg-profile[data-shape="desktop"] .isg-profile__band > .isg-profile__inner { padding-top: var(--space-24); padding-bottom: 56px; }
+.isg-profile[data-shape="desktop"] .isg-profile__row { gap: var(--space-16); }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-btn--icon { margin: -9px -6px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -6px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin: -9px -8px; padding-inline: 8px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -6px; }
+.isg-profile[data-shape="desktop"] .isg-refresh { flex-direction: row-reverse; flex-wrap: nowrap; align-items: center; gap: var(--space-12); }
+.isg-profile[data-shape="desktop"] .isg-refresh__info { justify-items: end; text-align: right; }
+.isg-profile[data-shape="desktop"] .isg-profile__records { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: var(--space-24); padding: var(--space-16) var(--space-24); }
+.isg-profile[data-shape="desktop"] .isg-profile__records:has(> .isg-profile__record--rank) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr); }
+.isg-profile[data-shape="desktop"] .isg-profile__record + .isg-profile__record { padding-left: var(--space-24); border-left: 1px solid var(--line); }
+.isg-profile[data-shape="desktop"] .isg-profile__value { gap: var(--space-6); }
+.isg-profile[data-shape="desktop"] .isg-profile__value > img { width: 20px; height: 20px; }
+.isg-profile[data-shape="desktop"] .isg-profile__value > .isg-profile__rank { width: 24px; height: 24px; }
+.isg-profile[data-shape="desktop"] .isg-profile__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-profile[data-shape="desktop"] .isg-profile__sub--join > span { display: inline; }
+.isg-profile[data-shape="desktop"] .isg-profile__sub--join > span + span::before { content: " · "; }
+.isg-profile[data-shape="desktop"] .isg-profile__narrow { display: none; }
+
+/* ── KeyMetric ── */
 /* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
    칸은 이름(label)과 값만 가진다. 1024 미만은 보조 줄을 숨긴다 */
 .isg-keys {

@@ -1,4 +1,4 @@
-/* source: design-system/out/tokens.css sha256:4ba4421e3bb51bb85d4a896d229fcf19bbc7d02762e5a14e96cd12916ee3f46c */
+/* source: design-system/out/tokens.css sha256:2f8e84dce7299be447246e23b6a014c7862df20076ef9860f341f463cf9afd40 */
 /* ImStarGG — generated from tokens.json */
 :root, [data-theme="light"] {
   --canvas: #f2f3f5;
@@ -23,8 +23,6 @@
   --header-ink-2: #9aa0ab;
   --header-field: #2b3039;
   --brand: #ffc60a;
-  --p1-bg: #fff3c4;
-  --p1-ink: var(--ink);
   --win-bg: #2563d9;
   --up: #2563d9;
   --down: #b42318;
@@ -110,8 +108,6 @@
   --header-ink-2: #9e9ea4;
   --header-field: #2c2c35;
   --brand: #ffc60a;
-  --p1-bg: #2b2410;
-  --p1-ink: #ffc60a;
   --win-bg: #6699f3;
   --up: #6699f3;
   --down: #ff9f97;

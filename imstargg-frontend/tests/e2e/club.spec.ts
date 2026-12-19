@@ -65,11 +65,10 @@ test.describe("/clubs/[tag] 첫 HTML", () => {
     expect(html).toMatch(/<h1 id="club-name"[^>]*>푸른 하늘 모임<\/h1>/);
     expect(html).toContain('<p class="isg-header__title">푸른 하늘 모임</p>');
     expect(html).toMatch(/<a class="isg-header__nav-link" [^>]*aria-current="page"[^>]*><span [^>]*>랭킹</);
-    expect(html).toContain('aria-label="클럽 핵심 지표"');
     // 픽스처 25명의 평균 41,520.92 → 41,521(반올림). 총 트로피 · 멤버 25/30 · 빈자리 5.
-    expect(html).toContain('<p class="isg-kpi__label">평균 트로피</p><p class="isg-kpi__value">41,521</p>');
+    expect(html).toContain('<dt class="isg-profile__label">평균 트로피</dt><dd class="isg-profile__value">41,521</dd>');
     expect(html).toContain("1,038,023");
-    expect(html).toContain('<p class="isg-kpi__value">25/30</p><p class="isg-kpi__sub">빈자리 5</p>');
+    expect(html).toContain('<dd class="isg-profile__value">25/30</dd><dd class="isg-profile__sub">빈자리 5</dd>');
     expect(html).toContain('aria-label="클럽 멤버 목록"');
     expect(html.match(/class="isg-table__link"/g)?.length).toBe(15);
     // 트로피 높은 순: 첫 행은 60,903 의 멤버.
@@ -84,12 +83,13 @@ test.describe("/clubs/[tag] 첫 HTML", () => {
     expect(html).not.toContain('name="robots"');
   });
 
-  test("clubEmpty(멤버 0명): 평균 '–' · 빈자리 30 · 표 자리는 상태 카드", async ({ request }) => {
+  test("clubEmpty(멤버 0명): 평균 칸 없음 · 빈자리 30 · 표 자리는 상태 카드", async ({ request }) => {
     const res = await request.get(url(TAGS.clubEmpty));
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toMatch(/<p class="isg-kpi__label">평균 트로피<\/p><p class="isg-kpi__value"><span class="text-ink-3">–<\/span><\/p>/);
-    expect(html).toContain('<p class="isg-kpi__value">0/30</p><p class="isg-kpi__sub">빈자리 30</p>');
+    expect(html).toContain("필요 트로피");
+    expect(html).not.toContain("평균 트로피");
+    expect(html).toContain('<dd class="isg-profile__value">0/30</dd><dd class="isg-profile__sub">빈자리 30</dd>');
     expect(html).toContain("클럽 멤버가 없어요");
     expect(html).not.toContain('aria-label="클럽 멤버 목록"');
     expect(html).not.toMatch(/>더 보기<\/button>/);

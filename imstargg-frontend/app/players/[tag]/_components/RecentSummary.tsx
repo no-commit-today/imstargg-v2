@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { BrawlerAvatar, GameImage } from "@/ds/components";
+import { BrawlerAvatar, Delta, GameImage } from "@/ds/components";
 import { percentInt, percentText } from "../_lib/labels";
 import type { RecentSummaryView } from "../_lib/recentBattles";
 
 /**
  * 최근 25전투 요약 카드(README RecentSummary, 보드 PlayerDesktop · PlayerMobile). 승률 도넛 · 많이 쓴 브롤러(1024 이상) ·
- * 역할 막대. 유형 칩이 없어(백엔드에 유형 인자가 없다) 머리 줄은 늘 '최근 N전투 · W승 L패' 다(N = 센 전투 수).
+ * 역할 막대. 유형 칩이 없어(백엔드에 유형 인자가 없다) 머리 줄은 늘 '최근 N전투 · W승 L패 · 트로피 +84' 다(N = 센 전투 수).
  */
 export function RecentSummary({ view }: { view: RecentSummaryView }) {
   const pct = percentInt(view.winRate);
@@ -17,6 +17,12 @@ export function RecentSummary({ view }: { view: RecentSummaryView }) {
           <p className="isg-recent__title">
             {`최근 ${view.counted}전투 · `}
             <strong>{record}</strong>
+            {view.trophyChange !== null ? (
+              <>
+                {" · 트로피 "}
+                <Delta value={view.trophyChange} />
+              </>
+            ) : null}
           </p>
           <div className="isg-recent__body">
             <div

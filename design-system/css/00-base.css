@@ -8,7 +8,6 @@ html, [data-shape="mobile"] {
   --fs-data: 13px; --lh-data: 18px;             /* data: 두 모양이 같은 값이라 데스크탑 블록에는 다시 적지 않는다 */
   --fs-num: 14px; --lh-num: 20px;               /* metric-xs */
   --fs-key: 22px; --lh-key: 28px;               /* metric-md */
-  --fs-key-label: 12px; --lh-key-label: 16px;   /* label */
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
   --fs-name: 20px; --lh-name: 28px;             /* title-2 */
@@ -19,7 +18,6 @@ html, [data-shape="mobile"] {
   --tier: 24px; --fs-tier: 13px;
   --card-head-h: 48px;
   --block-radius: var(--radius-16);
-  --key-pad: var(--space-12);
   --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 1024 미만은 작게(사람 댓글 2026-12-06) */
   --chip-pad: var(--space-12); /* 칩 좌우: 360 에서 배틀 유형 다섯 칩이 한 줄에 든다(사람 선택 '방금 한 판까지', 2026-12-07) */
 }
@@ -29,7 +27,6 @@ html, [data-shape="mobile"] {
     --fs-small: 13px; --lh-small: 18px;           /* small */
     --fs-num: 16px; --lh-num: 20px;               /* metric-sm */
     --fs-key: 32px; --lh-key: 36px;               /* metric-lg */
-    --fs-key-label: 15px; --lh-key-label: 22px;   /* body-strong */
     --fs-card-title: 18px; --lh-card-title: 26px; /* title-3 */
     --fs-tab: 16px; --lh-tab: 24px;
     --fs-name: 28px; --lh-name: 36px;             /* title-1 */
@@ -39,7 +36,6 @@ html, [data-shape="mobile"] {
     --tier: 28px; --fs-tier: 14px;
     --card-head-h: 56px;
     --block-radius: var(--radius-12);
-    --key-pad: var(--space-20);
     --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
     --chip-pad: var(--space-16);
   }
@@ -49,7 +45,6 @@ html, [data-shape="mobile"] {
   --fs-small: 13px; --lh-small: 18px;
   --fs-num: 16px; --lh-num: 20px;
   --fs-key: 32px; --lh-key: 36px;
-  --fs-key-label: 15px; --lh-key-label: 22px;
   --fs-card-title: 18px; --lh-card-title: 26px;
   --fs-tab: 16px; --lh-tab: 24px;
   --fs-name: 28px; --lh-name: 36px;
@@ -59,7 +54,6 @@ html, [data-shape="mobile"] {
   --tier: 28px; --fs-tier: 14px;
   --card-head-h: 56px;
   --block-radius: var(--radius-12);
-  --key-pad: var(--space-20);
   --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
   --chip-pad: var(--space-16);
 }

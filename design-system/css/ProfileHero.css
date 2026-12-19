@@ -14,6 +14,8 @@
 .isg-profile__tagline > * { flex: none; }
 /* 복사 버튼의 누르는 상자(44)는 줄 밖으로 걸쳐 줄 높이를 늘리지 않는다 */
 .isg-profile__tagline > .isg-btn--icon { margin: -14px -12px; }
+/* 포커스 고리는 누르는 상자보다 작게(28): 그대로 두면 위의 이름과 옆의 갱신 문구를 덮는다 */
+.isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -10px; }
 .isg-profile__bar { width: 1px; height: 12px; background: var(--line); }
 .isg-profile__club { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; border-radius: var(--radius-4); color: var(--ink-2); text-decoration: none; }
 @media (hover: hover) { .isg-profile__club:hover { color: var(--ink); } }
@@ -47,7 +49,9 @@
 .isg-profile__line > * { display: inline-flex; flex: none; align-items: center; gap: var(--space-4); }
 .isg-profile__line strong { font-weight: 600; color: var(--ink); }
 .isg-profile__line > span > img { width: 14px; height: 14px; object-fit: contain; }
-.isg-profile__line > .isg-profile__club { flex: 0 1 auto; height: var(--touch-min); margin-block: -14px; }
+/* 누르는 상자(44)를 좌우로도 12 넓혀, 포커스 고리를 글자 줄 둘레(24)까지 들인다: 상자 둘레에 그리면 윗줄의 글자를 가로지른다 */
+.isg-profile__line > .isg-profile__club { flex: 0 1 auto; height: var(--touch-min); margin: -14px -12px; padding-inline: 12px; }
+.isg-profile__line > .isg-profile__club:focus-visible { outline-offset: -12px; }
 
 /* 한 모양에서만 보이는 조각: __wide 는 1024 이상, __narrow 는 1024 미만 */
 @media (max-width: 1023.98px) {
@@ -62,7 +66,9 @@
   .isg-profile:not([data-shape="mobile"]) .isg-profile__band > .isg-profile__inner { padding-top: var(--space-24); padding-bottom: 56px; }
   .isg-profile:not([data-shape="mobile"]) .isg-profile__row { gap: var(--space-16); }
   .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-btn--icon { margin: -9px -6px; }
-  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin-block: -9px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -6px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin: -9px -8px; padding-inline: 8px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -6px; }
   .isg-profile:not([data-shape="mobile"]) .isg-refresh { flex-direction: row-reverse; flex-wrap: nowrap; align-items: center; gap: var(--space-12); }
   .isg-profile:not([data-shape="mobile"]) .isg-refresh__info { justify-items: end; text-align: right; }
   .isg-profile:not([data-shape="mobile"]) .isg-profile__records { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: var(--space-24); padding: var(--space-16) var(--space-24); }
@@ -80,7 +86,9 @@
 .isg-profile[data-shape="desktop"] .isg-profile__band > .isg-profile__inner { padding-top: var(--space-24); padding-bottom: 56px; }
 .isg-profile[data-shape="desktop"] .isg-profile__row { gap: var(--space-16); }
 .isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-btn--icon { margin: -9px -6px; }
-.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin-block: -9px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -6px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin: -9px -8px; padding-inline: 8px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -6px; }
 .isg-profile[data-shape="desktop"] .isg-refresh { flex-direction: row-reverse; flex-wrap: nowrap; align-items: center; gap: var(--space-12); }
 .isg-profile[data-shape="desktop"] .isg-refresh__info { justify-items: end; text-align: right; }
 .isg-profile[data-shape="desktop"] .isg-profile__records { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: var(--space-24); padding: var(--space-16) var(--space-24); }

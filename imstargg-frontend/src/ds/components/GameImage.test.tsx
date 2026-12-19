@@ -24,10 +24,10 @@ afterEach(() => {
 
 describe("GameImage", () => {
   it("감싸는 요소 없이 img 하나를 그린다", () => {
-    const { container } = render(<GameImage src="https://cdn.test/a.png" alt="" className="isg-kpi__icon" />);
+    const { container } = render(<GameImage src="https://cdn.test/a.png" alt="" className="isg-profile__rank" />);
     const img = container.firstElementChild;
     expect(img?.tagName.toLowerCase()).toBe("img");
-    expect(img).toHaveClass("isg-kpi__icon");
+    expect(img).toHaveClass("isg-profile__rank");
     expect(img).toHaveAttribute("alt", "");
     expect(container.children).toHaveLength(1);
   });

@@ -89,7 +89,7 @@ describe("BattlesTab", () => {
     const calls = useMore([]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
     const summary = screen.getByRole("region", { name: "최근 25전투 요약" });
-    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패");
+    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패 · 트로피 +9"); // -6 + (경쟁전 없음) + 8 + 7
     expect(within(summary).getByRole("img", { name: "최근 4전투 승률 75%, 3승 1패" })).toBeInTheDocument();
     expect(within(summary).getByRole("list", { name: "역할별 전투 수" })).toBeInTheDocument();
     const list = screen.getByRole("region", { name: "최근 전투" });
@@ -257,7 +257,7 @@ describe("BattlesTab", () => {
     expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
     // 다시 시도가 받은 첫 쪽으로 요약 · 모드별 승률도 그린다(서버 첫 쪽이 있을 때와 같은 글자)
     const summary = screen.getByRole("region", { name: "최근 25전투 요약" });
-    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패");
+    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패 · 트로피 +9"); // -6 + (경쟁전 없음) + 8 + 7
     expect(within(summary).getByRole("img", { name: "최근 4전투 승률 75%, 3승 1패" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { name: "모드별 승률" })).toHaveLength(2);
   });
