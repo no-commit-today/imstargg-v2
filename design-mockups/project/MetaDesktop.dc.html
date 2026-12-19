@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/imstargg/tokens.css">
 <link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="ds/imstargg/components/StatePin.css">
 <link rel="stylesheet" href="layout.css">
 </head>
 <body>
@@ -100,21 +101,21 @@ body{margin:0}
     </sc-if>
     <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}">
     <div class="isg-card"><div class="isg-state" data-kind="no-result">
-      <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <img class="isg-state__pin" src="/_blob/9d323aa93b887cea0267419e8b7fdaf6" alt="">
       <p class="isg-state__msg">‘가나다’와 일치하는 브롤러가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">검색어 지우기</button>
     </div></div>
     </sc-if>
     <sc-if value="{{noResult}}" hint-placeholder-val="{{false}}">
     <div class="isg-card"><div class="isg-state" data-kind="no-result">
-      <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <img class="isg-state__pin" src="/_blob/9d323aa93b887cea0267419e8b7fdaf6" alt="">
       <p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">초기화</button>
     </div></div>
     </sc-if>
     <sc-if value="{{noData}}" hint-placeholder-val="{{false}}">
     <div class="isg-card"><div class="isg-state" data-kind="preparing">
-      <svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path></svg>
+      <img class="isg-state__pin" src="/_blob/b90e99b4e65766c869fcabd829375fb2" alt="">
       <p class="isg-state__msg">통계를 준비하고 있어요</p>
     </div></div>
     </sc-if>

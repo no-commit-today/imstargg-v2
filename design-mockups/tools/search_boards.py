@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import player_boards as pb  # noqa: E402
 import stage3_common as c  # noqa: E402
+import state_pins  # noqa: E402
 
 QUESTION = '<circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path>'
 # (이름, 태그, 클럽, 랭크 키, 랭크 이름, 트로피, 아이콘). 클럽 None = 클럽 없음, 아이콘 None = 첫 글자
@@ -173,7 +174,7 @@ def recent_drop(shape, empty):
 
 def none_card(shape):
     return ('<div class="isg-card" data-shape="%s"><div class="isg-state" data-kind="no-result">%s'
-            '<p class="isg-state__msg">{{noneMsg}}</p></div></div>' % (shape, c.icon(c.SEARCH_X)))
+            '<p class="isg-state__msg">{{noneMsg}}</p></div></div>' % (shape, state_pins.pin("no-result")))
 
 
 def guide_btn(extra_style):
@@ -243,5 +244,5 @@ def mobile():
 
 
 if __name__ == "__main__":
-    c.write("SearchDesktop", desktop())
-    c.write("SearchMobile", mobile())
+    c.write("SearchDesktop", state_pins.link(desktop()))
+    c.write("SearchMobile", state_pins.link(mobile()))

@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import player_boards as pb  # noqa: E402
+import state_pins  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -265,9 +266,9 @@ def stat_area(shape):
     """역할 칸 자리. 통계 상태가 empty · error 이면 그 자리에 StateView 가 선다(와이어프레임 데스크탑 견본, develop 통계 탭 문구)."""
     return ('<div class="l-stat" data-when="list">%s</div>' % roles(shape)
             # 다른 화면의 목록 상태처럼 카드 안에 둔다(바탕 위에 바로 놓여 허전했다, 외부 검토 2026-12-06)
-            + '<div class="isg-card l-stat" data-when="empty"><div class="isg-state" data-kind="empty">%s<p class="isg-state__msg">이 시즌 통계 데이터가 없어요</p></div></div>' % icon(pb.INBOX)
+            + '<div class="isg-card l-stat" data-when="empty"><div class="isg-state" data-kind="empty">%s<p class="isg-state__msg">이 시즌 통계 데이터가 없어요</p></div></div>' % state_pins.pin("empty")
             + '<div class="isg-card l-stat" data-when="error"><div class="isg-state" data-kind="error">%s<p class="isg-state__msg">통계를 불러오지 못했어요</p>'
-              '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div></div>' % icon(pb.ALERT))
+              '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div></div>' % state_pins.pin("error"))
 
 
 def tables(shape):
@@ -387,5 +388,5 @@ if __name__ == "__main__":
     for name, fn, title, size, props in (("PlayerBrawlersDesktop", desktop, "플레이어 브롤러 — 데스크탑", (1440, 1900), PROPS),
                                          ("PlayerBrawlersMobile", mobile, "플레이어 브롤러 — 모바일", (390, 2700), PROPS)):
         out = HEAD % title + fn() + TAIL % {"props": props, "w": size[0], "h": size[1]}
-        (PROJECT / ("%s.dc.html" % name)).write_text(out, encoding="utf-8")
+        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(out), encoding="utf-8")
         print("%s.dc.html" % name)

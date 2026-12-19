@@ -304,7 +304,12 @@
     "leon_phew_pin": "/_blob/28186d2be722ca8192c36da2814e8242",
     "spike_facepalm_pin": "/_blob/cadae0ca71c38b96b33ef02944ee981d",
     "crow_phew_pin": "/_blob/9cf61ccff21a7c9c98fda243736b38e1",
-    "icon_leaderboards": "/_blob/e1b1e73918331f71fcaa48cf540cd271"
+    "icon_leaderboards": "/_blob/e1b1e73918331f71fcaa48cf540cd271",
+    "poco_sad_pin": "/_blob/132436c50aed873c3a8c6bf6380c551d",
+    "shelly_phew_pin": "/_blob/9d323aa93b887cea0267419e8b7fdaf6",
+    "8bit_sad_pin": "/_blob/44cae5eff8a7976578df0612912b5afc",
+    "sandy_pin": "/_blob/b90e99b4e65766c869fcabd829375fb2",
+    "mortis_facepalm_pin": "/_blob/10d2dc23474e0c3130f342392105f16d"
   },
   "trial": {
     "now-1000-brawlers": "/_blob/33ab812441b97e5690f6d4842557ca5d",
@@ -342,16 +347,6 @@
     "now-brawler-select-m": "/_blob/b6ac9fc3a03889ab7cb657625e161ca8",
     "art-brawler-select-m": "/_blob/c40c24feab24f87606d4468c6e433052",
     "now-event-select-m": "/_blob/310a365d7334512b1fa71111c7a540b9",
-    "art-event-select-m": "/_blob/bf7dfba6aab990dc2ba19d4ea5d32d9a",
-    "now-trio-d": "/_blob/06f21904415d8bbaf54e17c2b5209cdc",
-    "art-trio-d": "/_blob/1eebc9ca128e84394f4881ba6947bbc1",
-    "now-trio-m": "/_blob/cff38226e5d5d7c4557cb2e70c3fd3d7",
-    "art-trio-m": "/_blob/34364a5a458f3f5af78afc8feaf56942",
-    "pin-8bit_sad": "/_blob/44cae5eff8a7976578df0612912b5afc",
-    "pin-mortis_facepalm": "/_blob/10d2dc23474e0c3130f342392105f16d",
-    "pin-poco_sad": "/_blob/132436c50aed873c3a8c6bf6380c551d",
-    "pin-sandy": "/_blob/b90e99b4e65766c869fcabd829375fb2",
-    "pin-shelly_phew": "/_blob/9d323aa93b887cea0267419e8b7fdaf6",
-    "pin-leon_phew": "/_blob/28186d2be722ca8192c36da2814e8242"
+    "art-event-select-m": "/_blob/bf7dfba6aab990dc2ba19d4ea5d32d9a"
   }
 }
