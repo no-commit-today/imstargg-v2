@@ -304,7 +304,12 @@
     "leon_phew_pin": "/_blob/28186d2be722ca8192c36da2814e8242",
     "spike_facepalm_pin": "/_blob/cadae0ca71c38b96b33ef02944ee981d",
     "crow_phew_pin": "/_blob/9cf61ccff21a7c9c98fda243736b38e1",
-    "icon_leaderboards": "/_blob/e1b1e73918331f71fcaa48cf540cd271"
+    "icon_leaderboards": "/_blob/e1b1e73918331f71fcaa48cf540cd271",
+    "poco_sad_pin": "/_blob/132436c50aed873c3a8c6bf6380c551d",
+    "shelly_phew_pin": "/_blob/9d323aa93b887cea0267419e8b7fdaf6",
+    "8bit_sad_pin": "/_blob/44cae5eff8a7976578df0612912b5afc",
+    "sandy_pin": "/_blob/b90e99b4e65766c869fcabd829375fb2",
+    "mortis_facepalm_pin": "/_blob/10d2dc23474e0c3130f342392105f16d"
   },
   "trial": {
     "now-1000-brawlers": "/_blob/33ab812441b97e5690f6d4842557ca5d",
@@ -323,5 +328,25 @@
     "new-744-club": "/_blob/53094cc757ac298d693fd747a060ed16",
     "matchups-1440": "/_blob/6510ef77c165bea6add20281904849a3",
     "matchups-390": "/_blob/905f91a135836d5052fff38e282b45a8"
+  },
+  "art": {
+    "now-noresult-d": "/_blob/19d773cbc5e8d5961b43cb10c4a42818",
+    "art-noresult-d": "/_blob/6034d9c4d92deea4b1da865129fda62d",
+    "now-unsupported-d": "/_blob/26488fc887069a821be8d83f06053a75",
+    "art-unsupported-d": "/_blob/ea9fdfc0529657dcca8e4971eb7db051",
+    "now-noresult-m": "/_blob/a8f6148bc3dfa75160abacb67c19d5af",
+    "art-noresult-m": "/_blob/8bb38b2b1939742ce4ffc840b453edd7",
+    "now-empty-m": "/_blob/035eb8fe965f7cc37cfea712523a8fc1",
+    "art-empty-m": "/_blob/3baf91d668c4203a64d5682199d641a0",
+    "now-unsupported-m": "/_blob/ba5fa9db655ddd9d13259aab6a14c8ec",
+    "art-unsupported-m": "/_blob/11ec90c05f762a3fb353368a655c7346",
+    "now-brawler-select-d": "/_blob/2fcc48dbbf67bf5dbb9982b384cfeb96",
+    "art-brawler-select-d": "/_blob/175cf8fe6d2c12c735da59db87b437e7",
+    "now-event-select-d": "/_blob/c603e3c74485b9fe4b695a0aac1de85c",
+    "art-event-select-d": "/_blob/8da47b1271e68d146a27a18fa44e44b0",
+    "now-brawler-select-m": "/_blob/b6ac9fc3a03889ab7cb657625e161ca8",
+    "art-brawler-select-m": "/_blob/c40c24feab24f87606d4468c6e433052",
+    "now-event-select-m": "/_blob/310a365d7334512b1fa71111c7a540b9",
+    "art-event-select-m": "/_blob/bf7dfba6aab990dc2ba19d4ea5d32d9a"
   }
 }

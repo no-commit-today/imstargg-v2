@@ -9,7 +9,7 @@ import { GameImage } from "./GameImage";
 export type SelectOption<V extends string = string> = {
   value: V;
   label: string;
-  /** 값 · 줄 앞의 게임 그림 주소(README Select: 티어 구간의 트로피 · 랭크 그림). 꾸밈이라 이름은 글자가 맡는다. */
+  /** 값 · 줄 앞의 게임 그림 주소(README Select: 티어 구간의 트로피 · 랭크, 브롤러의 핀, 이벤트의 모드 그림). 꾸밈이라 이름은 글자가 맡는다. */
   iconUrl?: string;
 };
 

@@ -1,14 +1,20 @@
-"""구현을 찍은 보드 WideFrom744('744 부터 데스크탑 모양', 2026-12-19 승인)를 만든다. 결정 기록 75장.
+"""실제 화면을 찍은 보드 둘을 만든다. 실행: python3 -I design-mockups/tools/trial_boards.py
 
-실행: python3 -I design-mockups/tools/trial_boards.py
-그림은 구현을 견본 데이터로 띄워 찍은 실제 화면이다(asset_map.json 의 trial). 다른 보드는 1440 · 390 폭이라 744~1023 은 여기에만 있다.
+- WideFrom744: '744 부터 데스크탑 모양'(2026-12-19 승인, 결정 기록 75장). 다른 보드는 1440 · 390 폭이라 744~1023 은 여기에만 있다.
+- MoreGameArt: 게임 그림 더하기(2026-12-20 승인, 결정 기록 76장). 빈 화면의 표정 핀과 셀렉트의 그림을 앞 화면과 나란히 둔다.
+그림은 코드를 견본 데이터로 띄워 찍은 실제 화면이다(asset_map.json 의 trial · art).
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import state_pins  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
-ASSET = json.loads((ROOT / "tools" / "asset_map.json").read_text(encoding="utf-8"))["trial"]
+MAP = json.loads((ROOT / "tools" / "asset_map.json").read_text(encoding="utf-8"))
+ASSET = {**MAP["trial"], **MAP["art"]}
 
 HEAD = '''<!doctype html>
 <html lang="ko">
@@ -62,6 +68,32 @@ WIDE = (block("창 폭 1000 · 지금(1024 부터 데스크탑)", *[shot("now-10
         + block("iPad 세로 744 · 바꾼 뒤", *[shot("new-744-" + k, 472, n) for k, n in NAMES + [("playerBrawlers", "플레이어 브롤러"), ("club", "클럽")]])
         + block("이벤트를 고른 때의 상대 카드 · 제목과 '모든 이벤트'", shot("matchups-1440", 1044, "데스크탑"), shot("matchups-390", 390, "모바일")))
 
+
+
+# 여섯 상태를 나란히 두는 줄(이 보드에만 쓴다).
+ART_HEAD = HEAD.replace("</style>", """.t-states { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-16); }
+.t-state { display: grid; justify-items: center; align-content: start; gap: var(--space-12); padding: var(--space-24) var(--space-12); border-radius: var(--radius-12); background: var(--surface); text-align: center; }
+</style>""")
+
+
+def pair(name, width, label):
+    return shot("now-" + name, width, "앞 · " + label) + shot("art-" + name, width, "바꾼 뒤 · " + label)
+
+
+STATES = [("empty", "기록 없음", "최근 전투 기록이 없어요"), ("no-result", "찾은 결과 없음", "이 유형의 전투가 없어요"),
+          ("insufficient", "데이터 부족", "데이터가 부족해요"), ("preparing", "준비 중", "통계를 준비하고 있어요"),
+          ("unsupported", "통계 미지원 모드", "이 모드는 통계를 제공하지 않아요"), ("error", "불러오기 실패", "통계를 불러오지 못했어요")]
+STATE_ROW = '<div class="t-states">' + "".join(
+    '<div class="t-state">%s<span class="body">%s</span><span class="small" style="color: var(--ink-2)">%s</span></div>' % (state_pins.pin(k), msg, name)
+    for k, name, msg in STATES) + "</div>"
+ART = ('<section class="t-block"><h2 class="title-1 l-reset">빈 화면의 선 아이콘을 브롤러 표정 핀으로</h2>' + STATE_ROW + "</section>\n"
+       + block("표정 핀의 실제 화면 · 데스크탑", pair("noresult-d", 720, "이름으로 찾은 결과 없음"), pair("unsupported-d", 720, "통계 미지원 모드"))
+       + block("표정 핀의 실제 화면 · 모바일", pair("noresult-m", 350, "찾은 결과 없음"), pair("empty-m", 350, "기록 없음"), pair("unsupported-m", 350, "미지원 모드"))
+       + block("브롤러 셀렉트에 핀, 이벤트 셀렉트에 모드 그림 · 데스크탑", pair("brawler-select-d", 720, "브롤러 랭킹"), pair("event-select-d", 720, "브롤러 상세"))
+       + block("셀렉트의 그림 · 모바일", pair("brawler-select-m", 350, "브롤러 랭킹"), pair("event-select-m", 350, "브롤러 상세")))
+
 if __name__ == "__main__":
     (PROJECT / "WideFrom744.dc.html").write_text(HEAD % "744 부터 데스크탑 모양 — 실제 화면" + WIDE + TAIL % (3072, 2940), encoding="utf-8")
     print("WideFrom744")
+    (PROJECT / "MoreGameArt.dc.html").write_text(state_pins.link(ART_HEAD % "게임 그림 더하기 — 표정 핀 · 셀렉트" + ART + TAIL % (3072, 3070)), encoding="utf-8")
+    print("MoreGameArt")

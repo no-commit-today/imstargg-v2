@@ -175,6 +175,36 @@
    "blob": "e470675005de65dd7ec746589ea38f89",
    "size": 5044,
    "type": "image/webp"
+  },
+  "poco_sad_pin.png": {
+   "name": "poco_sad_pin.png",
+   "blob": "f93abe47d9eea6fb4490cfb7d3493ef5",
+   "size": 10897,
+   "type": "image/png"
+  },
+  "shelly_phew_pin.png": {
+   "name": "shelly_phew_pin.png",
+   "blob": "3b2983d2b820db19058d757271ceaeea",
+   "size": 11940,
+   "type": "image/png"
+  },
+  "8bit_sad_pin.png": {
+   "name": "8bit_sad_pin.png",
+   "blob": "9623d627554b36bce63cb9ada63646bd",
+   "size": 4551,
+   "type": "image/png"
+  },
+  "sandy_pin.png": {
+   "name": "sandy_pin.png",
+   "blob": "c53396f247ec9b819194ef1c2fa258f9",
+   "size": 11220,
+   "type": "image/png"
+  },
+  "mortis_facepalm_pin.png": {
+   "name": "mortis_facepalm_pin.png",
+   "blob": "fff78ddb84cb9303c3a20316a1ce1120",
+   "size": 23501,
+   "type": "image/png"
   }
  },
  "Samples": {

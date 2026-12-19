@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import maps_boards as maps  # noqa: E402
 import profile_hero as hero  # noqa: E402
+import state_pins  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -39,10 +40,6 @@ SWORDS = ('<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x
           '<line x1="7" x2="4" y1="17" y2="20"></line><line x1="3" x2="5" y1="19" y2="21"></line>')
 FLAME = ('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5'
          'a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>')
-ALERT = '<circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line>'
-INBOX = ('<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>'
-         '<path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>')
-SEARCH_X = '<path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>'
 
 
 def icon(paths, cls="isg-icon"):
@@ -320,10 +317,10 @@ def battle_list(shape):
     end = '<p class="caption l-more l-reset" style="color: var(--ink-3)">더 이상 기록이 없어요</p>'
     states = (
         '<div class="isg-state l-when" data-when="error" data-kind="error">%s<p class="isg-state__msg">전투 기록을 불러오지 못했어요</p>'
-        '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div>' % icon(ALERT)
-        + '<div class="isg-state l-when" data-when="empty" data-kind="empty">%s<p class="isg-state__msg">최근 전투 기록이 없어요</p></div>' % icon(INBOX)
+        '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div>' % state_pins.pin("error")
+        + '<div class="isg-state l-when" data-when="empty" data-kind="empty">%s<p class="isg-state__msg">최근 전투 기록이 없어요</p></div>' % state_pins.pin("empty")
         + '<div class="isg-state l-when" data-when="no-result" data-kind="no-result">%s<p class="isg-state__msg">이 유형의 전투가 없어요</p>'
-        '<button class="isg-btn isg-btn--secondary" type="button">전체 보기</button></div>' % icon(SEARCH_X))
+        '<button class="isg-btn isg-btn--secondary" type="button">전체 보기</button></div>' % state_pins.pin("no-result"))
     # 모드 셀렉트는 카드 머리 오른쪽(그 카드 목록만 좁힌다, 디자인 시스템 Card · 요청 15). 요약은 유형 칩만 따른다
     mode_sel = ('<button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false">'
                 '<span class="isg-sr">모드 </span><span class="isg-select__value">전체 모드</span>%s</button>' % icon(CHEVRON_DOWN))
@@ -684,5 +681,5 @@ if __name__ == "__main__":
     sync_star_css()
     for name, fn, title, size in (("PlayerDesktop", desktop, "플레이어 배틀 — 데스크탑", (1440, 2600)),
                                   ("PlayerMobile", mobile, "플레이어 배틀 — 모바일", (390, 3700))):
-        (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + fn() + TAIL % size, encoding="utf-8")
+        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(HEAD % title + fn() + TAIL % size), encoding="utf-8")
         print("%s.dc.html" % name)

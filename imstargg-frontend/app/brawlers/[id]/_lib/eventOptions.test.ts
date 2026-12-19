@@ -40,6 +40,16 @@ describe("toEventOptions", () => {
       { value: "15000007", label: "젬그랩 · 암석 광산" },
     ]);
   });
+
+  it("모드 그림을 글자 앞에 둔다. 모드나 그림이 없으면 글자만", () => {
+    const icon = "https://cdn.example/gem.png";
+    const options = toEventOptions([
+      event(15000007, "암석 광산", { ...GEM, iconImageUrl: icon }),
+      event(15000008, "그림 없음", GEM),
+      event(15000009, "모드 없음", null),
+    ]);
+    expect(options.map((o) => o.iconUrl)).toEqual([undefined, icon, undefined, undefined]);
+  });
 });
 
 describe("parseEventChoice", () => {

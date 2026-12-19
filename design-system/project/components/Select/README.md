@@ -11,7 +11,7 @@
 - 목록 위 필터 줄에서는 `FilterBar` 안에 둔다. 744 미만에서는 그 안의 트리거가 작게(36px) 보이고, 열린 목록은 줄 밖 맨 위 층에 띄운다.
 - 트리거는 APG select-only combobox 다(button 역할은 `aria-activedescendant` 를 지원하지 않는다). 이름은 이름 · 값 두 span 을 `aria-labelledby` 로 잇는다.
 - 키보드는 트리거에 포커스를 둔 채 `aria-activedescendant` 로 줄을 가리킨다. 그래서 줄마다 `id` 를 주고, 가리킨 줄에는 `data-active` 를 단다(`fill-hover` 바탕 + 안쪽 2px `focus-ring`).
-- 값마다 게임 그림이 있으면(티어 구간: 트로피 구간은 트로피, 신화+ · 전설+ · 마스터+ 는 각 등급 I 단계 랭크 그림) 트리거의 값 span 앞에 `<img class="isg-select__img" alt="">`, 줄의 `check` 뒤 · 글자 앞에 `<img class="isg-menu__img" alt="">` 를 둔다. 20px 정사각 칸에 `object-fit: contain` 이라 비율이 다른 그림도 글자 줄이 맞는다. 이름은 글자가 맡는다(그림은 꾸밈). `isg-icon` 클래스를 쓰지 않는다(고르지 않은 줄의 `isg-icon` 은 숨는다). 그림이 없는 셀렉트(패치 · 역할 · 국가 등)는 그대로다.
+- 값마다 게임 그림이 있으면(티어 구간: 트로피 구간은 트로피, 신화+ · 전설+ · 마스터+ 는 각 등급 I 단계 랭크 그림. 브롤러: 기본 핀, 희귀도 바탕 없이. 이벤트: 그 이벤트의 모드 그림) 트리거의 값 span 앞에 `<img class="isg-select__img" alt="">`, 줄의 `check` 뒤 · 글자 앞에 `<img class="isg-menu__img" alt="">` 를 둔다. 20px 정사각 칸에 `object-fit: contain` 이라 비율이 다른 그림도 글자 줄이 맞는다. 이름은 글자가 맡는다(그림은 꾸밈). `isg-icon` 클래스를 쓰지 않는다(고르지 않은 줄의 `isg-icon` 은 숨는다). 그림이 없는 셀렉트(패치 · 역할 · 국가 등)는 그대로다. 그림이 있는 목록에서 값 하나만 그림이 없으면('모든 이벤트') 그 줄은 빈 칸을 두지 않고 글자를 앞으로 당긴다.
 
 ## 언제 쓰나
 
