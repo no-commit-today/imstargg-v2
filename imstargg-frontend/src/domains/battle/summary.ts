@@ -15,7 +15,9 @@ export function countedBattleResult(b: Battle): BattleResult | null {
 export interface BattleSummary {
   counted: number;
   victories: number;
+  draws: number;
   defeats: number;
+  /** 승 ÷ (승 + 패). 무승부만 있으면 null. */
   winRate: number | null;
 }
 
@@ -25,16 +27,18 @@ export function summarizeBattles(
 ): BattleSummary {
   let counted = 0;
   let victories = 0;
+  let draws = 0;
   let defeats = 0;
   for (const b of battles.slice(0, limit)) {
     const result = countedBattleResult(b);
     if (result === null) continue;
     counted += 1;
     if (result === "victory") victories += 1;
-    else if (result === "defeat") defeats += 1;
+    else if (result === "draw") draws += 1;
+    else defeats += 1;
   }
   const decided = victories + defeats;
-  return { counted, victories, defeats, winRate: decided === 0 ? null : victories / decided };
+  return { counted, victories, draws, defeats, winRate: decided === 0 ? null : victories / decided };
 }
 
 export function findPlayerInBattle(b: Battle, tag: string): BattlePlayer | null {

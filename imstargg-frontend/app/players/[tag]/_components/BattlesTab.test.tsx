@@ -34,7 +34,7 @@ const player = (tag: string, name: string, b: ReturnType<typeof brawler>, trophi
 const GEM = { id: 15000007, mode: { id: 0, name: { ko: "젬그랩" }, iconImageUrl: null, resultType: "RESULT" }, mapName: { ko: "암석 광산" }, brawlStarsMapName: null, mapImageUrl: null };
 const SHOWDOWN = { id: 15000959, mode: { id: 6, name: { ko: "솔로 쇼다운" }, iconImageUrl: null, resultType: "RANK" }, mapName: { ko: "플라잉 판타지" }, brawlStarsMapName: null, mapImageUrl: null };
 
-function versus(i: number, result: "VICTORY" | "DEFEAT", over: Partial<BattleResponse> = {}): BattleResponse {
+function versus(i: number, result: "VICTORY" | "DEFEAT" | "DRAW", over: Partial<BattleResponse> = {}): BattleResponse {
   return {
     battleTime: new Date(Date.UTC(2026, 11, 7, 23, 0) - i * 60_000).toISOString(),
     event: GEM as BattleResponse["event"],
@@ -103,6 +103,17 @@ describe("BattlesTab", () => {
     // 모드별 승률은 1024 경계로 두 벌(사이드 카드 · 접는 카드).
     expect(screen.getAllByRole("heading", { name: "모드별 승률" })).toHaveLength(2);
     expect(calls).toHaveLength(0);
+  });
+
+  it("무승부가 있으면 승패 사이에 적고, 모두 무승부면 도넛은 패배 색이 아닌 빈 고리다", () => {
+    useMore([]);
+    const { unmount } = renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(1, "VICTORY"), versus(2, "DRAW"), versus(3, "DEFEAT")], false)} />);
+    expect(screen.getByRole("img", { name: "최근 3전투 승률 50%, 1승 1무 1패" }).querySelector(".isg-donut__defeat")).not.toBeNull();
+    unmount();
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(1, "DRAW")], false)} />);
+    const donut = screen.getByRole("img", { name: "최근 1전투, 0승 1무 0패" });
+    expect(donut.querySelector(".isg-donut__track")).not.toBeNull();
+    expect(donut.querySelector(".isg-donut__defeat")).toBeNull();
   });
 
   it("더 보기: 다음 쪽(offset 25)을 붙이고, 끝이면 '더 이상 기록이 없어요'", async () => {

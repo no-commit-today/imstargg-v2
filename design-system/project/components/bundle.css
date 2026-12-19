@@ -1086,6 +1086,7 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-donut { display: grid; place-items: center; width: 64px; height: 64px; }
 .isg-donut > svg { grid-area: 1 / 1; width: 100%; height: 100%; transform: rotate(-90deg); }
 .isg-donut circle { fill: none; stroke-width: 4; }
+.isg-donut__track { stroke: var(--fill); } /* 승도 패도 없을 때(모두 무승부)의 빈 고리 */
 .isg-donut__defeat { stroke: color-mix(in srgb, var(--down) 45%, var(--surface)); }
 .isg-donut__victory { stroke: var(--win-bg); }
 .isg-donut__pct { grid-area: 1 / 1; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; font-variant-numeric: tabular-nums; } /* 1024 미만 14/20, 이상 15/22 */
@@ -1093,7 +1094,7 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 /* 많이 쓴 브롤러: 초상 24 · 이름 · 승률 · 승패 */
 .isg-recent__tops { display: grid; gap: var(--space-8); max-width: 320px; margin: 0; padding: 0; list-style: none; }
 /* 줄 하나가 그 브롤러 상세로 가는 링크다(1024 이상에만 있어 누름 44px 규칙 밖) */
-.isg-recent__top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 64px; align-items: center; column-gap: var(--space-8); border-radius: var(--radius-6); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); text-decoration: none; }
+.isg-recent__top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 84px; align-items: center; column-gap: var(--space-8); border-radius: var(--radius-6); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); text-decoration: none; }
 /* 호버 면은 그림자 번짐으로 줄 밖 4px 까지 칠한다(자리를 쓰지 않아 칸을 넘지 않는다) */
 @media (hover: hover) { a.isg-recent__top:hover { background: var(--fill-hover); box-shadow: 0 0 0 var(--space-4) var(--fill-hover); } }
 a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(--space-4) var(--fill-hover); }

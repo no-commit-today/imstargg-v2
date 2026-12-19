@@ -179,7 +179,7 @@ export function EventsScreen({ rotation, ranked, renderedAt }: EventsPageData) {
     fieldRef.current?.focus();
   };
 
-  const rotationList = useMemo(() => rotationCards(rotation, now), [rotation, now]);
+  const rotationList = useMemo(() => rotationCards(rotation, { now, renderedAt }), [rotation, now, renderedAt]);
   const rankedList = useMemo(() => ranked.map((e) => toEventCard(e)), [ranked]);
 
   return (

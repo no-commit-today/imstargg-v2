@@ -45,10 +45,12 @@ export function toEventCard(event: BattleEvent, remaining: string | null = null)
 /**
  * '현재 진행 중' 카드: 끝나는 순서(같으면 받은 순서, 시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 15장)와 남은 시간 칩.
  * 무엇이 지금 열려 있는지는 서버가 정한다: 끝난 이벤트도 빼지 않고 칩만 뺀다(서버 · 브라우저 카드 수가 같게).
+ * 다만 서버가 그릴 때(`renderedAt`) 이미 끝난 것은 맨 뒤로 보낸다. 브라우저 시각(`now`)으로 나누지 않는다: 보는 동안 카드가 자리를 옮기지 않게.
  */
-export function rotationCards(rotation: readonly RotationEvent[], now: number): EventCardView[] {
+export function rotationCards(rotation: readonly RotationEvent[], { now, renderedAt }: { now: number; renderedAt: number }): EventCardView[] {
+  const ended = (r: RotationEvent) => Number(Date.parse(r.endTime) <= renderedAt);
   return [...rotation]
-    .sort((a, b) => Date.parse(a.endTime) - Date.parse(b.endTime))
+    .sort((a, b) => ended(a) - ended(b) || Date.parse(a.endTime) - Date.parse(b.endTime))
     .map((r) => toEventCard(r.event, remainingLabel(r.endTime, now)));
 }
 

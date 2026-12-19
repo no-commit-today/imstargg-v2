@@ -58,12 +58,12 @@ describe("toRecentSummary", () => {
       battle({ rank: 2, teams: 10, me: [16000003, "브록", "MARKSMAN"], modeId: 6, mode: "SOLO_SHOWDOWN" }), // 솔로 10팀 → 4위까지 승
     ];
     const v = toRecentSummary(list, ME)!;
-    expect(v).toMatchObject({ counted: 8, victories: 5, defeats: 2 });
+    expect(v).toMatchObject({ counted: 8, record: "5승 1무 2패" });
     expect(v.winRate).toBeCloseTo(5 / 7);
     expect(v.tops.map((t) => [t.name, t.battles, t.winRate, t.record])).toEqual([
       ["콜트", 3, "67%", "2승 1패"],
       ["팸", 2, "50%", "1승 1패"],
-      ["쉘리", 1, "–", "0승 0패"],
+      ["쉘리", 1, "–", "0승 1무 0패"],
     ]);
     expect(v.tops[0]).toMatchObject({ id: 16000001, href: "/brawlers/16000001", portraitUrl: "p/16000001", rarity: "rare" });
     expect(v.roles.map((r) => [r.name, r.count, r.percent])).toEqual([
@@ -76,6 +76,10 @@ describe("toRecentSummary", () => {
       ["서포터", 2, 50],
     ]);
     expect(v.roles[1].iconUrl).toBe("/assets/icon_class_damage.svg");
+  });
+
+  it("무승부가 없으면 승패만 적는다", () => {
+    expect(toRecentSummary([battle({ result: "victory" }), battle({ result: "defeat" })], ME)!.record).toBe("1승 1패");
   });
 
   it("트로피 변동은 센 전투(25판까지)의 합이고, 트로피가 걸린 판이 없으면 null", () => {
