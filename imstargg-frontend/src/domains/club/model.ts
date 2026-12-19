@@ -1,4 +1,5 @@
 import type { ClubMemberResponse, ClubMemberRole, ClubResponse, ClubType } from "@/domains/club/dto";
+import { displayName } from "@/domains/enums/displayName";
 import { normalizeTag } from "@/lib/tag";
 
 export interface ClubMember {
@@ -31,9 +32,10 @@ function toRole(role: string | null): ClubMemberRole {
 }
 
 export function toClubMember(dto: ClubMemberResponse): ClubMember {
+  const tag = normalizeTag(dto.tag);
   return {
-    tag: normalizeTag(dto.tag),
-    name: dto.name,
+    tag,
+    name: displayName(dto.name, tag),
     nameColor: dto.nameColor,
     role: toRole(dto.role),
     trophies: dto.trophies,
@@ -43,9 +45,10 @@ export function toClubMember(dto: ClubMemberResponse): ClubMember {
 }
 
 export function toClub(dto: ClubResponse): Club {
+  const tag = normalizeTag(dto.tag);
   return {
-    tag: normalizeTag(dto.tag),
-    name: dto.name,
+    tag,
+    name: displayName(dto.name, tag),
     description: dto.description,
     type: dto.type ?? "UNKNOWN",
     badgeId: dto.badgeId,

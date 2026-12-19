@@ -45,6 +45,14 @@ describe("toPlayer", () => {
   it("handles null club", () => {
     expect(toPlayer({ ...dto, club: null }).club).toBeNull();
   });
+  it("이름 · 클럽 이름의 색 코드를 지우고, 보이는 글자가 없으면 각자의 태그를 쓴다", () => {
+    const colored = toPlayer({ ...dto, name: "<c5>이름</c>", club: { tag: "#AAAA2222", name: "앞<c3>클럽</c>" } });
+    expect(colored.name).toBe("이름");
+    expect(colored.club).toEqual({ tag: "#AAAA2222", name: "앞클럽" });
+    const blank = toPlayer({ ...dto, tag: "#AAAA1111", name: "\u3164", club: { tag: "#AAAA2222", name: "\u3000" } });
+    expect(blank.name).toBe("#AAAA1111");
+    expect(blank.club).toEqual({ tag: "#AAAA2222", name: "#AAAA2222" });
+  });
 
   const rankedFameDto: PlayerResponse = {
     ...dto,

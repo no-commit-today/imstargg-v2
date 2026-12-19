@@ -65,7 +65,8 @@ function rankOf(rank: RankedRank | null) {
 export function toRankedKpi(r: PlayerRanked | null): RankedKpi | null {
   if (!r) return null;
   return {
-    label: `경쟁전 시즌 ${r.seasonId}`,
+    // 시즌 번호가 0 으로 오는 계정이 있다: 없는 시즌 '시즌 0' 대신 번호를 뺀다.
+    label: r.seasonId > 0 ? `경쟁전 시즌 ${r.seasonId}` : "경쟁전",
     rank: rankOf(r.current.rank),
     elo: formatNumber(r.current.elo),
     best: [r.highestSeason, r.highestAllTime]

@@ -1,5 +1,6 @@
 import { clubApi } from "@/domains/club/api";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
+import { displayName } from "@/domains/enums/displayName";
 import { formatNumber } from "@/lib/format";
 import { isNotFound } from "@/lib/http/errors";
 import { isValidTag } from "@/lib/tag";
@@ -23,7 +24,7 @@ export default async function Image({ params }: Props) {
     const dto = await clubApi.get(tag, { next: { revalidate: 60 } });
     return await renderOgCard({
       eyebrow: "CLUB",
-      name: dto.name,
+      name: displayName(dto.name, dto.tag),
       tag: dto.tag,
       stats: [
         { label: "트로피", value: formatNumber(dto.trophies) },

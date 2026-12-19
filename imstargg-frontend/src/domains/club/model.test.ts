@@ -25,6 +25,11 @@ const dtoClub = (overrides: Partial<ClubResponse> = {}): ClubResponse => ({
 });
 
 describe("toClubMember", () => {
+  it("멤버 이름의 색 코드를 지우고, 보이는 글자가 없으면 멤버 태그를 쓴다", () => {
+    expect(toClubMember(dtoMember({ name: "<c5>이름</c>" })).name).toBe("이름");
+    expect(toClubMember(dtoMember({ tag: "#AAAA1111", name: "\u3000\u3000" })).name).toBe("#AAAA1111");
+  });
+
   it("passes through values when role is present", () => {
     const m = toClubMember(dtoMember({ role: "PRESIDENT" }));
     expect(m.role).toBe("PRESIDENT");
@@ -56,6 +61,11 @@ describe("toClub", () => {
 
   it("collapses null type to UNKNOWN", () => {
     expect(toClub(dtoClub({ type: null })).type).toBe("UNKNOWN");
+  });
+
+  it("클럽 이름의 색 코드를 지우고, 보이는 글자가 없으면 # 를 붙인 클럽 태그를 쓴다", () => {
+    expect(toClub(dtoClub({ name: "<c5>이름</c>" })).name).toBe("이름");
+    expect(toClub(dtoClub({ tag: "AAAA2222", name: "\u3164" })).name).toBe("#AAAA2222");
   });
 
   it("maps every member", () => {

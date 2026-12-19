@@ -5,6 +5,7 @@ import type {
   HyperChargeResponse,
   StarPowerResponse,
 } from "@/domains/brawler/dto";
+import { displayName } from "@/domains/enums/displayName";
 import type { RankedRank } from "@/domains/enums/rankedRank";
 import { toBrawler, toBrawlerItem, toBuffy, type Brawler, type BrawlerItem, type Buffy } from "@/domains/brawler/model";
 import type {
@@ -147,7 +148,7 @@ function toFame(dto: PlayerResponse): PlayerFame {
 export function toPlayer(dto: PlayerResponse): Player {
   return {
     tag: dto.tag,
-    name: dto.name,
+    name: displayName(dto.name, dto.tag),
     nameColor: dto.nameColor,
     iconId: dto.iconId,
     iconImageUrl: dto.iconImageUrl,
@@ -161,7 +162,7 @@ export function toPlayer(dto: PlayerResponse): Player {
     totalPrestigeLevel: dto.totalPrestigeLevel,
     ranked: hasFameAndRanked(dto) ? toRanked(dto) : null,
     fame: hasFameAndRanked(dto) ? toFame(dto) : null,
-    club: dto.club ? { tag: dto.club.tag, name: dto.club.name } : null,
+    club: dto.club ? { tag: dto.club.tag, name: displayName(dto.club.name, dto.club.tag) } : null,
   };
 }
 
