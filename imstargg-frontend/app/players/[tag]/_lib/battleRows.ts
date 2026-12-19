@@ -58,7 +58,7 @@ export interface BattleRowView {
   /** 트로피전(RANKED) 밖의 전투 유형 표시. */
   typeTag: string | null;
   duration: string | null;
-  me: { name: string; rarity: Rarity | null; portraitUrl: string | null; power: string; powerLabel: string } | null;
+  me: { name: string; rarity: Rarity | null; portraitUrl: string | null; power: string; powerLabel: string; star: boolean } | null;
   /** 접힌 줄의 팀 칸: 결과형은 팀원 · 상대 핀, 순위형은 '솔로 · 10명' 같은 글자. 팀이 없으면 null. */
   lineup: { type: "versus"; mates: PinView[]; opponents: PinView[] } | { type: "count"; label: string } | null;
   /** 내 트로피 변동. 경쟁전 · 친선처럼 트로피가 걸리지 않은 전투는 null('–'). */
@@ -177,6 +177,7 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
             portraitUrl: meBrawler.portraitImageUrl,
             power: `P${mePlayer.brawler.power}`,
             powerLabel: `파워 ${mePlayer.brawler.power}`,
+            star: battle.starPlayerTag !== null && isSameTag(battle.starPlayerTag, tag),
           }
         : null,
     lineup,

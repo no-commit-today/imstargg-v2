@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:4c552b9547fdef8cbf8b44b7eb82dff09b5893e1f815ca544d149aea9b3775da */
+/* source: design-system/project/components/bundle.css sha256:b943cc7bbd3ac846dc406f18a457bc5fd99c4f99065c42a2fa91e0e580957785 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -1071,6 +1071,11 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-result-row { --control-bg: var(--surface); border-radius: var(--radius-12); background: var(--fill); }
 .isg-result-row[data-result="victory"] { background: color-mix(in srgb, var(--win-bg) 10%, var(--surface)); }
 .isg-result-row[data-result="defeat"] { background: color-mix(in srgb, var(--down) 10%, var(--surface)); }
+
+/* 스타플레이어: 티어 S 와 같은 짝(밝은 테마는 어두운 칸에 노란 별). 티어 배지와 같은 기운 칸이다 */
+.isg-star { position: relative; isolation: isolate; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; color: var(--tier-s-ink); }
+.isg-star::before { content: ""; position: absolute; inset: 0 1px; z-index: -1; border-radius: var(--radius-4); background: var(--tier-s-bg); transform: skewX(-8deg); }
+.isg-star > .isg-icon { width: 12px; height: 12px; fill: currentColor; }
 
 /* ── RecentSummary ── */
 /* 최근 전투 요약: 승률 도넛 · 많이 쓴 브롤러 · 역할 막대(사람 지시 "단순히 그래프와 최근 브롤러, 역할을 나타내주는게 낫지 않을까?", 2026-12-06).

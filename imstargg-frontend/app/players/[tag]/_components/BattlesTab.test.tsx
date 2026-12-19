@@ -207,8 +207,17 @@ describe("BattlesTab", () => {
     const theirs = within(panel).getByRole("region", { name: "상대 팀 승리" });
     expect(within(ours).getByRole("link", { name: "방랑하는고래" })).toHaveAttribute("href", "/players/%232LYV0CGPJ");
     expect(within(ours).getByRole("link", { name: "방랑하는고래" }).closest("li")).toHaveAttribute("data-me");
-    expect(within(theirs).getByText("스타")).toBeInTheDocument();
+    expect(within(theirs).getByText("스타플레이어")).toBeInTheDocument();
+    expect(within(ours).queryByText("스타플레이어")).not.toBeInTheDocument();
     expect(within(theirs).getByText("840")).toBeInTheDocument();
+  });
+
+  it("접힌 행: 내가 스타플레이어였던 전투에만 파워 뒤에 별을 둔다", () => {
+    useMore([]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(0, "VICTORY", { starPlayerTag: TAG }), versus(1, "DEFEAT"), SOLO], false)} />);
+    const marks = screen.getAllByText("스타플레이어");
+    expect(marks).toHaveLength(1);
+    expect(marks[0].closest("li")).toHaveAttribute("data-result", "victory");
   });
 
   it("쇼다운을 펼치면 순위 카드 열 장, 내 카드 표시", async () => {
