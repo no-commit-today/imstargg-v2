@@ -4,6 +4,7 @@ import type {
   PlayerRankingResponse,
   RankingPlayerResponse,
 } from "@/domains/ranking/dto";
+import { displayName } from "@/domains/enums/displayName";
 import { parseCountry, type Country } from "@/domains/ranking/country";
 
 export interface RankingPlayer {
@@ -47,11 +48,12 @@ export interface ClubRanking {
 export function toRankingPlayer(dto: RankingPlayerResponse): RankingPlayer {
   return {
     tag: dto.tag,
-    name: dto.name,
+    name: displayName(dto.name, dto.tag),
     nameColor: dto.nameColor,
     iconId: dto.iconId,
     iconImageUrl: dto.iconImageUrl ?? null,
-    clubName: dto.clubName,
+    // 클럽 태그는 응답에 없어 대신 보일 값이 없다: 색 코드만 지운다.
+    clubName: displayName(dto.clubName),
   };
 }
 
@@ -80,7 +82,7 @@ export function toClubRanking(dto: ClubRankingResponse): ClubRanking {
   return {
     country: parseCountry(dto.country),
     tag: dto.tag,
-    name: dto.name,
+    name: displayName(dto.name, dto.tag),
     badgeId: dto.badgeId,
     badgeImageUrl: dto.badgeImageUrl ?? null,
     trophies: dto.trophies,

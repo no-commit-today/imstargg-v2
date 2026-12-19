@@ -90,4 +90,14 @@ describe("toBattle", () => {
     expect(sut.teams[0][0].brawler.power).toBe(11);
     expect(sut.teams[0][0].brawler.trophyChange).toBe(9);
   });
+
+  it("선수 이름의 색 코드를 지우고, 보이는 글자가 없으면 선수 태그를 쓴다", () => {
+    const player = baseDto.teams[0][0];
+    const sut = toBattle({
+      ...baseDto,
+      teams: [[{ ...player, name: "<c5>이름</c>" }], [{ ...player, tag: "#AAAA1111", name: "\u3164\u3164" }]],
+    });
+    expect(sut.teams[0][0].name).toBe("이름");
+    expect(sut.teams[1][0].name).toBe("#AAAA1111");
+  });
 });

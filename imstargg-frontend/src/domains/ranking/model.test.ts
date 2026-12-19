@@ -24,6 +24,16 @@ describe("toRankingPlayer", () => {
   it("nameColor null 허용", () => {
     expect(toRankingPlayer({ ...playerDto, nameColor: null }).nameColor).toBeNull();
   });
+
+  it("이름의 색 코드를 지우고, 보이는 글자가 없으면 플레이어 태그를 쓴다", () => {
+    expect(toRankingPlayer({ ...playerDto, name: "<c5>이름</c>" }).name).toBe("이름");
+    expect(toRankingPlayer({ ...playerDto, tag: "#AAAA1111", name: "\u3164" }).name).toBe("#AAAA1111");
+  });
+
+  it("클럽 이름은 클럽 태그가 없어 색 코드만 지운다(빈 이름은 빈 그대로)", () => {
+    expect(toRankingPlayer({ ...playerDto, clubName: "앞<c3>클럽</c>" }).clubName).toBe("앞클럽");
+    expect(toRankingPlayer({ ...playerDto, clubName: "<c5></c>" }).clubName).toBe("");
+  });
 });
 
 describe("toPlayerRanking", () => {
@@ -136,5 +146,10 @@ describe("랭킹의 아이콘·배지 주소", () => {
   it("옛 백엔드처럼 배지 주소 필드가 없으면 null 로 받는다", () => {
     expect(toClubRanking(clubRankingDto).badgeImageUrl).toBeNull();
     expect(toClubRanking({ ...clubRankingDto, badgeImageUrl: null }).badgeImageUrl).toBeNull();
+  });
+
+  it("클럽 랭킹 이름의 색 코드를 지우고, 보이는 글자가 없으면 클럽 태그를 쓴다", () => {
+    expect(toClubRanking({ ...clubRankingDto, name: "<c5>이름</c>" }).name).toBe("이름");
+    expect(toClubRanking({ ...clubRankingDto, tag: "#AAAA2222", name: "\u3000" }).name).toBe("#AAAA2222");
   });
 });

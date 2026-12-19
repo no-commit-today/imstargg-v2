@@ -87,6 +87,12 @@ describe("toRankedKpi", () => {
     });
   });
 
+  it("시즌 번호가 0 이하이면 번호 없이 '경쟁전'", () => {
+    expect(toRankedKpi({ ...PLAYER.ranked!, seasonId: 0 })?.label).toBe("경쟁전");
+    expect(toRankedKpi({ ...PLAYER.ranked!, seasonId: -1 })?.label).toBe("경쟁전");
+    expect(toRankedKpi({ ...PLAYER.ranked!, seasonId: 1 })?.label).toBe("경쟁전 시즌 1");
+  });
+
   it("경쟁전 기록이 없으면 null, 랭크가 비면 그 자리를 뺀다", () => {
     expect(toRankedKpi(null)).toBeNull();
     const kpi = toRankedKpi({
