@@ -5,25 +5,27 @@ import { Skeleton, StateView } from "./StateView";
 
 describe("StateView — 목록 · 표 자리(isg-state)", () => {
   it.each([
-    ["battles-error", "error", "lucide-circle-alert", "전투 기록을 불러오지 못했어요"],
-    ["battles-empty", "empty", "lucide-inbox", "최근 전투 기록이 없어요"],
-    ["battles-type-empty", "no-result", "lucide-search-x", "이 유형의 전투가 없어요"],
-    ["stats-empty", "no-result", "lucide-search-x", "해당 조건에 통계 데이터가 없어요"],
-    ["season-stats-empty", "empty", "lucide-inbox", "이 시즌 통계 데이터가 없어요"],
-    ["season-stats-error", "error", "lucide-circle-alert", "통계를 불러오지 못했어요"],
-    ["insufficient", "insufficient", "lucide-circle-dashed", "데이터가 부족해요"],
-    ["preparing", "preparing", "lucide-hourglass", "통계를 준비하고 있어요"],
-    ["unsupported", "unsupported", "lucide-ban", "이 모드는 통계를 제공하지 않아요"],
-  ] as const)("%s → data-type=%s, 아이콘, README 문구", (type, dataType, iconClass, message) => {
+    ["battles-error", "error", "leon_phew_pin", "전투 기록을 불러오지 못했어요"],
+    ["battles-empty", "empty", "poco_sad_pin", "최근 전투 기록이 없어요"],
+    ["battles-type-empty", "no-result", "shelly_phew_pin", "이 유형의 전투가 없어요"],
+    ["stats-empty", "no-result", "shelly_phew_pin", "해당 조건에 통계 데이터가 없어요"],
+    ["season-stats-empty", "empty", "poco_sad_pin", "이 시즌 통계 데이터가 없어요"],
+    ["season-stats-error", "error", "leon_phew_pin", "통계를 불러오지 못했어요"],
+    ["insufficient", "insufficient", "8bit_sad_pin", "데이터가 부족해요"],
+    ["preparing", "preparing", "sandy_pin", "통계를 준비하고 있어요"],
+    ["unsupported", "unsupported", "mortis_facepalm_pin", "이 모드는 통계를 제공하지 않아요"],
+  ] as const)("%s → data-type=%s, 핀 %s, README 문구", (type, dataType, pin, message) => {
     const { container } = render(<StateView type={type} />);
     const state = container.querySelector(".isg-state");
     expect(state?.tagName.toLowerCase()).toBe("div");
     expect(state).toHaveAttribute("data-type", dataType);
     expect(state).not.toHaveClass("isg-state--page");
-    const icon = state?.firstElementChild;
-    expect(icon?.tagName.toLowerCase()).toBe("svg");
-    expect(icon).toHaveClass("isg-icon", iconClass);
-    expect(icon).toHaveAttribute("aria-hidden", "true");
+    const img = state?.firstElementChild;
+    expect(img?.tagName.toLowerCase()).toBe("img");
+    expect(img).toHaveClass("isg-state__pin");
+    expect(img).toHaveAttribute("src", `/assets/${pin}.png`);
+    expect(img).toHaveAttribute("alt", "");
+    expect(state?.querySelector("svg")).toBeNull();
     const msg = screen.getByText(message);
     expect(msg.tagName.toLowerCase()).toBe("p");
     expect(msg).toHaveClass("isg-state__msg");
@@ -60,7 +62,7 @@ describe("StateView — 목록 · 표 자리(isg-state)", () => {
     expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
   });
 
-  it("일반 종류(failed · empty · no-result)는 아이콘 · data-type 만 정하고 문구는 받는다", () => {
+  it("일반 종류(failed · empty · no-result)는 핀 · data-type 만 정하고 문구는 받는다", () => {
     const { container } = render(
       <>
         <StateView type="failed" message="랭킹을 불러오지 못했어요" />
@@ -73,8 +75,21 @@ describe("StateView — 목록 · 표 자리(isg-state)", () => {
       "empty",
       "no-result",
     ]);
+    expect([...container.querySelectorAll(".isg-state__pin")].map((el) => el.getAttribute("src"))).toEqual([
+      "/assets/leon_phew_pin.png",
+      "/assets/poco_sad_pin.png",
+      "/assets/shelly_phew_pin.png",
+    ]);
     expect(screen.getByText("랭킹을 불러오지 못했어요")).toHaveClass("isg-state__msg");
     expect(screen.getByText("클럽 멤버가 없어요")).toBeInTheDocument();
+  });
+
+  it("핀 그림이 깨지면 핀만 빼고 문구와 버튼은 남긴다(연결이 끊겨 실패한 때)", () => {
+    const { container } = render(<StateView type="battles-error" actions={<button type="button">다시 시도</button>} />);
+    fireEvent.error(container.querySelector(".isg-state__pin")!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("전투 기록을 불러오지 못했어요");
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeInTheDocument();
   });
 });
 

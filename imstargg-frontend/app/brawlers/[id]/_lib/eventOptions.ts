@@ -19,11 +19,15 @@ export function selectableEvents(rotation: readonly RotationEvent[], ranked: rea
 
 export const ALL_EVENTS_LABEL = "모든 이벤트";
 
-/** 셀렉트 옵션. 값 "" 이 모든 이벤트(주소에서 뺀다). DS Select 에 묶음 머리가 없어 한 목록이다. */
+/** 셀렉트 옵션. 값 "" 이 모든 이벤트(주소에서 뺀다, 그림 없음). DS Select 에 묶음 머리가 없어 한 목록이다. */
 export function toEventOptions(events: readonly BattleEvent[]): SelectOption[] {
   return [
     { value: "", label: ALL_EVENTS_LABEL },
-    ...events.map((e) => ({ value: String(e.id), label: e.mode ? `${e.mode.name} · ${e.mapName}` : e.mapName })),
+    ...events.map((e) => ({
+      value: String(e.id),
+      label: e.mode ? `${e.mode.name} · ${e.mapName}` : e.mapName,
+      iconUrl: e.mode?.iconImageUrl ?? undefined,
+    })),
   ];
 }
 

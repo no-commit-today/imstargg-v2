@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:2a6798d4f2955ba4a2a02e9481c9e8785e1f1997d17ed83f92ade74e37119e57 */
+/* source: design-system/project/components/bundle.css sha256:160ca61162b87f0ba47ae0700692e63114a65993fd6a334b78ff375d9c4453ce */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -1952,11 +1952,11 @@ a.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover);
   padding: var(--space-40) var(--space-16);
   text-align: center;
 }
-.isg-state > .isg-icon { width: 24px; height: 24px; color: var(--ink-3); }
-.isg-state[data-type="error"] > .isg-icon { color: var(--down); }
+/* 상태마다 다른 감정 핀(사람 결정 2026-12-20). 글이 뜻을 전하는 꾸밈 그림이고, 불러오지 못하면 글자만 남는다 */
+.isg-state__pin { width: 64px; height: 64px; object-fit: contain; }
 .isg-state__msg { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 
-/* 쪽 전체 상태: 404 · 플레이어/클럽 없음 · 오류. 쪽 제목(h1)이 있는 가운데 묶음이고, 아이콘 대신 그림 자리를 둔다(사람 댓글 2026-12-06,
+/* 쪽 전체 상태: 404 · 플레이어/클럽 없음 · 오류. 쪽 제목(h1)이 있는 가운데 묶음이고, 핀을 원(그림 자리) 안에 크게 둔다(사람 댓글 2026-12-06,
    "팬킷에서 이미지 같은거 가져와서 사용할 수 있을 것 같은데. 거스가 우는 모습?"). 그림은 화면마다 다른 브롤러의 감정 핀이다(사람 댓글 2026-12-07).
    쪽 바탕(canvas) 위에 바로 둔다(카드 밖).
    차례: 그림 → (404 · 태그) → 제목 → 버튼 줄 → 상태 줄 */

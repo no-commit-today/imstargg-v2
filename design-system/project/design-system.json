@@ -79,7 +79,12 @@
     "ranked_masters_1.png",
     "icon_ranked_front.png",
     "icon_leaderboards.png",
-    "icon_club_league_masters.webp"
+    "icon_club_league_masters.webp",
+    "poco_sad_pin.png",
+    "shelly_phew_pin.png",
+    "8bit_sad_pin.png",
+    "sandy_pin.png",
+    "mortis_facepalm_pin.png"
    ],
    "files": {
     "icon_class_artillery.svg": {
@@ -231,6 +236,36 @@
      "blob": "e470675005de65dd7ec746589ea38f89",
      "size": 5044,
      "type": "image/webp"
+    },
+    "poco_sad_pin.png": {
+     "name": "poco_sad_pin.png",
+     "blob": "f93abe47d9eea6fb4490cfb7d3493ef5",
+     "size": 10897,
+     "type": "image/png"
+    },
+    "shelly_phew_pin.png": {
+     "name": "shelly_phew_pin.png",
+     "blob": "3b2983d2b820db19058d757271ceaeea",
+     "size": 11940,
+     "type": "image/png"
+    },
+    "8bit_sad_pin.png": {
+     "name": "8bit_sad_pin.png",
+     "blob": "9623d627554b36bce63cb9ada63646bd",
+     "size": 4551,
+     "type": "image/png"
+    },
+    "sandy_pin.png": {
+     "name": "sandy_pin.png",
+     "blob": "c53396f247ec9b819194ef1c2fa258f9",
+     "size": 11220,
+     "type": "image/png"
+    },
+    "mortis_facepalm_pin.png": {
+     "name": "mortis_facepalm_pin.png",
+     "blob": "fff78ddb84cb9303c3a20316a1ce1120",
+     "size": 23501,
+     "type": "image/png"
     }
    }
   },
@@ -795,8 +830,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-19T07:52:04Z",
+  "at": "2026-12-19T15:45:41Z",
   "via": "Claude Code",
-  "note": "데스크탑 모양의 시작을 1024 → 744 로 옮겼다(사람 결정 2026-12-19, 시안 결정 기록 75장). 자리가 많이 드는 다섯(BrawlerHero 한 줄, ProfileHero 의 경쟁전 칸이 있는 한 줄, 펴는 표의 비율 열, 브롤러가 둘인 행의 이름 옆자리, 문서의 옆 목차)만 새 토큰 breakpoint-wide(1024)부터 편다. breakpoint-center · content-max-mobile 은 없앴다. 손가락으로 쓰는 기기(pointer: coarse)는 데스크탑 모양이어도 누르는 칸이 44px 이상이다(Button dense, ProfileHero, RecentSummary). 상대 표는 카드 제목이 주어를 맡고 열은 '승률' 이다(DataTable). 앞 변경: 스타플레이어 표시 isg-star(74장)."
+  "note": "목록 · 표 자리의 상태(StateView)에서 24px 선 아이콘을 64px 감정 핀(isg-state__pin)으로 바꿨다(사람 결정 2026-12-20, 시안 결정 기록 76장). 실패 레온 · 기록 없음 포코 · 결과 없음 쉘리 · 데이터 부족 8비트 · 준비 중 샌디 · 미지원 모티스이고, Game 자산에 다섯 장을 더했다. 실패를 빨강으로 알리던 아이콘은 없어졌다. 표 칸과 브롤러 상세 머리의 데이터 부족은 선 아이콘(circle-dashed) 그대로다. Select: 브롤러에는 핀, 이벤트에는 모드 그림을 값 · 줄 앞에 둔다. 앞 변경: 데스크탑 모양을 744 부터(75장)."
  }
 }
