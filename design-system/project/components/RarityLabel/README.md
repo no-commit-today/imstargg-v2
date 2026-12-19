@@ -6,7 +6,7 @@
 
 - `<span class="isg-rarity" data-rarity="…">` 안에 `<span class="isg-rarity__swatch" aria-hidden="true">` 와 희귀도 이름을 넣는다. 이름은 기본·희귀·초희귀·영웅·신화·전설·울트라 전설이다.
 - `data-rarity` 값은 `BrawlerAvatar` 와 같다.
-- 울트라는 색 칸 안에 `<span class="isg-ultra" style="--cols:2;--rows:2">` 와 칸 4개를 넣는다.
+- 울트라는 색 칸 안에 `<span class="isg-ultra" aria-hidden="true"></span>` 를 넣는다. 색 칸에는 두 줄만 보인다.
 
 ## 규칙
 

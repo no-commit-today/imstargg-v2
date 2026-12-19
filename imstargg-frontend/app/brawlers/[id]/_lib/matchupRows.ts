@@ -76,6 +76,7 @@ export function trioMatchups(items: readonly TrioResultStatsItem[]): MatchupRow[
 
 export interface MatchupMemberView {
   id: number;
+  href: string;
   name: string;
   rarity: Rarity | null;
   portraitUrl: string | null;
@@ -84,7 +85,7 @@ export interface MatchupMemberView {
 /** 표 한 줄의 글자 · 주소 · 그림. */
 export interface MatchupRowView {
   key: string;
-  /** 한 명이면 그 브롤러 상세. 3인(짝 둘)은 갈 곳이 하나가 아니라 행 링크가 없다(시안 결정 기록 29장). */
+  /** 한 명이면 그 브롤러 상세(행 링크). 3인(짝 둘)은 갈 곳이 둘이라 행 링크 없이 members 마다 링크다(사람 요청 2026-12-19). */
   href: string | null;
   /** 이름. 짝 둘은 쉼표로 잇는다(BrawlerAvatar README). */
   name: string;
@@ -98,7 +99,7 @@ export function toMatchupView(row: MatchupRow): MatchupRowView {
     key: row.key,
     href: row.members.length === 1 ? routes.brawler(row.members[0].id) : null,
     name: row.members.map((m) => m.name).join(", "),
-    members: row.members.map((m) => ({ id: m.id, name: m.name, rarity: brawlerRarityKey(m.rarity), portraitUrl: m.portraitImageUrl })),
+    members: row.members.map((m) => ({ id: m.id, href: routes.brawler(m.id), name: m.name, rarity: brawlerRarityKey(m.rarity), portraitUrl: m.portraitImageUrl })),
     winRate: formatPercent(row.winRate),
     battles: formatNumber(row.battleCount),
   };

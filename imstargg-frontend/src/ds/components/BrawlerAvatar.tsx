@@ -4,7 +4,6 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import clsx from "clsx";
 import { useImageFallback } from "./GameImage";
 import type { Rarity } from "./RarityLabel";
-import { UltraCells } from "./UltraCells";
 
 /** 클럽 배지가 없거나 깨질 때의 고정 클럽 그림. */
 export const CLUB_FALLBACK_SRC = "/assets/icon_club_league_masters.webp";
@@ -63,9 +62,7 @@ export function BrawlerAvatar(props: BrawlerAvatarProps) {
   else
     children = (
       <>
-        {type === "portrait" && rarity === "ultra" ? (
-          <UltraCells cols={size === 64 ? 6 : 4} rows={size === 64 ? 5 : 3} />
-        ) : null}
+        {type === "portrait" && rarity === "ultra" ? <span className="isg-ultra" aria-hidden="true" /> : null}
         {initial}
         {img}
       </>

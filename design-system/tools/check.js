@@ -405,11 +405,11 @@ const AUDIT = String(function audit(win, doc, meta) {
   // 옆으로 밀리는 필터 줄 안의 입력 칸은 좁은 화면에서 줄 끝과 함께 화면 밖으로 밀린다(360·390 에서 이름 칸이 x=391 에서 시작했다). 이름 거르기 칸은 줄 밖 isg-filters 에 둔다
   for (const inp of body.querySelectorAll('.isg-filterbar input')) R.shape.push(`${desc(inp)}: 필터 줄 안의 입력 칸`);
   // 움직임
-  const cells = Array.from(body.querySelectorAll('.isg-ultra > i'));
-  if (cells.length) {
-    const want = meta.reduced ? 'paused' : 'running';
-    const bad = cells.filter((c) => cs(c).animationName === 'none' || cs(c).animationPlayState !== want);
-    if (bad.length) R.motion.push(`울트라 칸 ${bad.length}/${cells.length} 가 ${want} 아님`);
+  for (const u of body.querySelectorAll('.isg-ultra')) {
+    const want = cs(u).getPropertyValue(meta.reduced ? '--ultra-still' : '--ultra-wave').trim();
+    if (!want.startsWith('url(') || cs(u).backgroundImage.replace(/["']/g, '') !== want.replace(/["']/g, '')) R.motion.push(`${desc(u)}: 울트라 물결이 ${meta.reduced ? '멈춘' : '흐르는'} 그림이 아님`);
+    if (u.childElementCount) R.motion.push(`${desc(u)}: 울트라 안에 칸 요소가 있음(그림 한 장으로 그린다)`);
+    if (!u.closest('.isg-rarity__swatch') && cs(u).backgroundSize !== 'auto 100%') R.motion.push(`${desc(u)}: 울트라 격자가 높이에 9칸이 아님 (${cs(u).backgroundSize})`);
   }
   return R;
 });

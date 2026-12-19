@@ -785,8 +785,9 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 
 /* 행: 모든 폭에서 행 전체를 덮는 링크가 상세로 간다 */
 .isg-table__row { position: relative; }
-@media (hover: hover) { .isg-table__row:hover td { background: var(--surface-hover); } }
-.isg-table__row:active td { background: var(--surface-hover); }
+/* 행 링크가 있는 행만 바탕이 바뀐다: 3인 조합처럼 행 링크가 없는 행은 눌러도 갈 곳이 없다 */
+@media (hover: hover) { .isg-table__row:has(.isg-table__link):hover td { background: var(--surface-hover); } }
+.isg-table__row:has(.isg-table__link):active td { background: var(--surface-hover); }
 /* 쪽 이동 대기: 행 링크 안에 화면이 isg-pending 표지를 넣으면 눌린 바탕을 두고 글자를 ink-3 로 둔다(띠는 없다).
    --delay-busy 뒤에 들어가고 표지가 빠지면 바로 돌아간다. 커서는 행을 덮는 링크에 준다.
    바쁜 표(아래 aria-busy) 안에서도 바탕 지연이 지켜지게 .isg-table 을 앞에 붙여 바쁨 규칙(순위 칸 포함)보다 앞선다 */
@@ -839,6 +840,26 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-table__pins--bare { gap: var(--space-6); }
 @media (hover: hover) { .isg-table__pins--bare .isg-table__pin:hover { background: var(--fill-hover); } }
 .isg-table__pins--bare .isg-table__pin:active { background: var(--fill-hover); }
+
+/* 브롤러가 둘인 행(3인 조합): 갈 곳이 둘이라 행 링크 대신 한 사람마다 [초상 이름] 링크 하나를 둔다.
+   1024 미만은 이름이 초상 아래에 선다(옆에 두면 360 에서 한 글자만 남는다). 카드에서는 이름을 화면 밖 글자로 둔다 */
+.isg-table__members { display: flex; gap: var(--space-12); min-width: 0; }
+.isg-table__member {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding-block: var(--space-6); /* 초상 32 + 12 = 44. 이름이 아래에 서는 줄은 다음 줄 초상과 떨어진다 */
+  border-radius: var(--radius-8);
+  color: inherit;
+  text-decoration: none;
+}
+.isg-table__member > .isg-avatar { flex: none; }
+.isg-table__member > .isg-table__title { font-size: var(--fs-small); line-height: var(--lh-small); }
+@media (hover: hover) { .isg-table__member:hover > .isg-table__title { text-decoration: underline; text-underline-offset: 3px; } }
+.isg-table__member:active > .isg-table__title { text-decoration: underline; text-underline-offset: 3px; }
 
 /* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
 .isg-table__row[data-dim] td,
@@ -924,6 +945,9 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
   .isg-table:not([data-shape="mobile"]) td.isg-num:not(:last-child) { padding-right: var(--space-8); }
   .isg-table:not([data-shape="mobile"]) .isg-col-desktop + th,
   .isg-table:not([data-shape="mobile"]) .isg-col-desktop + td { padding-left: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__members { gap: var(--space-16); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__member { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__member > .isg-table__title { font-size: inherit; line-height: inherit; }
   .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
@@ -960,6 +984,9 @@ html .isg-btn[aria-busy="true"] .isg-iconswap > .isg-icon:not(.isg-icon--pending
 .isg-table[data-shape="desktop"] th.isg-num:not(:last-child),
 .isg-table[data-shape="desktop"] td.isg-num:not(:last-child) { padding-right: var(--space-8); }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
+.isg-table[data-shape="desktop"] .isg-table__members { gap: var(--space-16); }
+.isg-table[data-shape="desktop"] .isg-table__member { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-8); }
+.isg-table[data-shape="desktop"] .isg-table__member > .isg-table__title { font-size: inherit; line-height: inherit; }
 .isg-table--spread[data-shape="desktop"] .isg-col-name { width: 24%; }
 .isg-table--spread[data-shape="desktop"] .isg-col-tier { width: 7%; }
 .isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
@@ -1444,51 +1471,18 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 .isg-avatar.isg-avatar--pin { background: transparent; border-radius: 0; box-shadow: none; color: var(--ink-2); }
 .isg-avatar.isg-avatar--pin:not(:has(> .isg-avatar__img)) { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-control); } /* 그림이 없을 때 원이 면에 묻히지 않게 뜻을 싣는 테두리 색 */
 
-/* 울트라 전설: 칸마다 색이 바뀌는 물결. 칸 <i style="--c:열;--r:행"> 은 소비하는 쪽이 반복해 넣는다.
-   오른쪽 칸은 0.1초 늦고 아래 칸은 0.1초 빠르다. background-color 만 움직인다.
-   모든 칸이 4초(두 바퀴)에 함께 멈추도록 반복 횟수를 칸마다 맞춘다: (4초 − 늦춤) ÷ 2초.
-   4초는 주기의 배수라 멈춘 모습이 움직임을 줄였을 때의 대각선 한 순간과 같다. 5초 넘게 저절로 움직이지 않는다 */
+/* 울트라 전설: 칸마다 색이 바뀌는 물결이 게임처럼 끝없이 흐른다. 칸 하나가 1픽셀인 20×9 반복 그림 한 장이고 tools/ultra_wave.py 가 토큰 색으로 만든다(손으로 고치지 않는다).
+   게임 카드와 같은 비율: 높이에 9칸, 칸은 정사각, 오른쪽 아래 모서리에 맞춘다. 초상이 작아도 칸이 같은 비율로 작아진다.
+   칸마다 요소를 두고 색을 움직이지 않는다: 초상 하나에 135칸이라 목록에서 메인 스레드를 계속 쓴다. 움직임을 줄이면 대각선 무지개 한 순간에 멈춰 있다 */
 .isg-ultra {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 4), 1fr);
-  grid-template-rows: repeat(var(--rows, 3), 1fr);
-  overflow: hidden;
-}
-.isg-ultra > i {
+  --ultra-wave: url("data:image/webp;base64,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");
+  --ultra-still: url("data:image/webp;base64,UklGRlwAAABXRUJQVlA4TE8AAAAvEwACADUobNu28Y/5Mi92b6MXOAbZRrI5joeY1BhO5wAeyVAEMqcWebzFEECXlVqJ/q9A+69empxYAQeKcIcznBVO0hRBFVVUUUUVVb8KAA==");
   display: block;
-  background-color: var(--rarity-ultra-00);
-  animation: isg-ultra 2s linear both;
-  animation-delay: calc(-0.7s - (var(--r) - var(--c)) * 0.1s);
-  animation-iteration-count: calc(2.35 + (var(--r) - var(--c)) * 0.05);
-}
-@keyframes isg-ultra {
-  0% { background-color: var(--rarity-ultra-00); }
-  5% { background-color: var(--rarity-ultra-01); }
-  10% { background-color: var(--rarity-ultra-02); }
-  12.5% { background-color: var(--rarity-ultra-03); }
-  15% { background-color: var(--rarity-ultra-04); }
-  17.5% { background-color: var(--rarity-ultra-05); }
-  20% { background-color: var(--rarity-ultra-06); }
-  22.5% { background-color: var(--rarity-ultra-07); }
-  25% { background-color: var(--rarity-ultra-08); }
-  27.5% { background-color: var(--rarity-ultra-09); }
-  31% { background-color: var(--rarity-ultra-10); }
-  35% { background-color: var(--rarity-ultra-11); }
-  39% { background-color: var(--rarity-ultra-10); }
-  42.5% { background-color: var(--rarity-ultra-09); }
-  45% { background-color: var(--rarity-ultra-08); }
-  47.5% { background-color: var(--rarity-ultra-07); }
-  50% { background-color: var(--rarity-ultra-06); }
-  52.5% { background-color: var(--rarity-ultra-05); }
-  55% { background-color: var(--rarity-ultra-04); }
-  57.5% { background-color: var(--rarity-ultra-03); }
-  60% { background-color: var(--rarity-ultra-02); }
-  63% { background-color: var(--rarity-ultra-01); }
-  67.5% { background-color: var(--rarity-ultra-00); }
-  100% { background-color: var(--rarity-ultra-00); }
+  background: var(--ultra-wave) 100% 100% / auto 100% repeat-x;
+  image-rendering: pixelated;
 }
 @media (prefers-reduced-motion: reduce) {
-  .isg-ultra > i { animation-play-state: paused; }
+  .isg-ultra { background-image: var(--ultra-still); }
 }
 
 /* ── RarityLabel ── */
@@ -1518,7 +1512,7 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 .isg-rarity[data-rarity="mythic"] .isg-rarity__swatch { background: var(--rarity-mythic); }
 .isg-rarity[data-rarity="legendary"] .isg-rarity__swatch { background: var(--rarity-legendary); }
 .isg-rarity[data-rarity="ultra"] .isg-rarity__swatch { background: var(--rarity-ultra-00); }
-.isg-rarity__swatch > .isg-ultra { position: absolute; inset: 0; }
+.isg-rarity__swatch > .isg-ultra { position: absolute; inset: 0; background-size: auto 450%; } /* 12px 색 칸에는 두 줄만: 9칸을 다 넣으면 칸이 1px 라 뭉개진다 */
 
 /* ── ModeLabel ── */
 /* 모드 색은 data-mode 로 고른다. 색을 정하지 않은 모드는 mode-other */
