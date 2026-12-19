@@ -58,13 +58,13 @@ describe("countedBattleResult", () => {
 });
 
 describe("summarizeBattles", () => {
-  it("결과형: VICTORY 승 · DEFEAT 패 · DRAW 는 판 수에만 센다", () => {
+  it("결과형: VICTORY 승 · DEFEAT 패 · DRAW 무. 승률은 승 ÷ (승 + 패)", () => {
     const s = summarizeBattles([
       resultBattle("victory"),
       resultBattle("defeat"),
       resultBattle("draw"),
     ]);
-    expect(s).toEqual({ counted: 3, victories: 1, defeats: 1, winRate: 0.5 });
+    expect(s).toEqual({ counted: 3, victories: 1, draws: 1, defeats: 1, winRate: 0.5 });
   });
 
   it("솔로 10팀 4위 승 · 5위 패, 듀오 5팀 2위 승 · 3위 패", () => {
@@ -74,12 +74,12 @@ describe("summarizeBattles", () => {
       rankBattle(2, 5),
       rankBattle(3, 5),
     ]);
-    expect(s).toEqual({ counted: 4, victories: 2, defeats: 2, winRate: 0.5 });
+    expect(s).toEqual({ counted: 4, victories: 2, draws: 0, defeats: 2, winRate: 0.5 });
   });
 
   it("result · rank 둘 다 없으면 세지 않는다", () => {
     const s = summarizeBattles([resultBattle(null), resultBattle("victory")]);
-    expect(s).toEqual({ counted: 1, victories: 1, defeats: 0, winRate: 1 });
+    expect(s).toEqual({ counted: 1, victories: 1, draws: 0, defeats: 0, winRate: 1 });
   });
 
   it("25개만 본다", () => {
@@ -98,10 +98,11 @@ describe("summarizeBattles", () => {
     expect(summarizeBattles([resultBattle("draw")])).toEqual({
       counted: 1,
       victories: 0,
+      draws: 1,
       defeats: 0,
       winRate: null,
     });
-    expect(summarizeBattles([])).toEqual({ counted: 0, victories: 0, defeats: 0, winRate: null });
+    expect(summarizeBattles([])).toEqual({ counted: 0, victories: 0, draws: 0, defeats: 0, winRate: null });
   });
 });
 

@@ -56,7 +56,7 @@ describe("toEventCard", () => {
 });
 
 describe("rotationCards", () => {
-  it("끝나는 순서(같으면 받은 순서)로 놓고 남은 시간 칩을 단다. 끝난 이벤트도 칩만 빼고 남긴다", () => {
+  it("끝나는 순서(같으면 받은 순서)로 놓고 남은 시간 칩을 단다. 서버가 그릴 때 이미 끝난 이벤트는 칩 없이 맨 뒤다", () => {
     const cards = rotationCards(
       [
         rot(ev(15001330, "인기 급증", 5), "2026-12-06T08:00:00Z"),
@@ -64,14 +64,21 @@ describe("rotationCards", () => {
         rot(ev(15001102, "수천 걸음의 여정", 35), "2026-12-06T00:00:00Z"),
         rot(ev(15000001, "끝난 맵", 3), "2026-12-05T20:00:00Z"),
       ],
-      NOW,
+      { now: NOW, renderedAt: NOW },
     );
     expect(cards.map((c) => [c.mapName, c.remaining])).toEqual([
-      ["끝난 맵", null],
       ["암석 광산", "48분 남음"],
       ["수천 걸음의 여정", "48분 남음"],
       ["인기 급증", "8시간 남음"],
+      ["끝난 맵", null],
     ]);
+  });
+
+  it("보는 동안 끝난 이벤트는 칩만 빠지고 자리는 그대로다(카드가 움직이지 않는다)", () => {
+    const rotation = [rot(ev(1, "먼저 끝남", 0), "2026-12-06T00:00:00Z"), rot(ev(2, "나중에 끝남", 5), "2026-12-06T08:00:00Z")];
+    const order = (now: number) => rotationCards(rotation, { now, renderedAt: NOW }).map((c) => [c.mapName, c.remaining]);
+    expect(order(NOW)).toEqual([["먼저 끝남", "48분 남음"], ["나중에 끝남", "8시간 남음"]]);
+    expect(order(Date.parse("2026-12-06T00:30:00Z"))).toEqual([["먼저 끝남", null], ["나중에 끝남", "7시간 남음"]]);
   });
 });
 

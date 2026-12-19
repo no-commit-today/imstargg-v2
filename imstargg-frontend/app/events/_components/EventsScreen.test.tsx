@@ -134,14 +134,14 @@ describe("EventsScreen", () => {
     expect(calls).toEqual({ rotation: 0, ranked: 0, search: [] });
   });
 
-  it("끝난 이벤트는 칩 없이 카드만 남는다", () => {
+  it("끝난 이벤트는 칩 없이 맨 뒤에 남는다", () => {
     useApi();
     const now = Date.now();
     renderScreen(pageData(now, { rotation: [rot(GEM, now - MIN), rot(BALL, now + 2 * HOUR + SLACK)] }));
     const cards = cardsIn(section("현재 진행 중"));
     expect(cards).toHaveLength(2);
-    expect(cards[0].querySelector(".isg-event__left")).toBeNull();
-    expect(cards[1].querySelector(".isg-event__left")).toHaveTextContent("2시간 남음");
+    expect(cards[0].querySelector(".isg-event__left")).toHaveTextContent("2시간 남음");
+    expect(cards[1].querySelector(".isg-event__left")).toBeNull();
     expect(screen.queryByText(/종료/)).toBeNull();
   });
 

@@ -71,8 +71,8 @@ test.describe("/players/[tag] 첫 HTML", () => {
     expect(res.status()).toBe(200);
     const html = await res.text();
     expect(html).toMatch(/<h1 id="player-name"[^>]*>방랑하는고래<\/h1>/);
-    // 픽스처 첫 25전투 중 결과 · 순위가 없는 넷을 빼고 21전투(무승부 넷은 승패에서 뺀다).
-    expect(html).toContain('<p class="isg-recent__title">최근 21전투 · <strong>7승 10패</strong>');
+    // 픽스처 첫 25전투 중 결과 · 순위가 없는 넷을 빼고 21전투.
+    expect(html).toContain('<p class="isg-recent__title">최근 21전투 · <strong>7승 4무 10패</strong>');
     expect(html).toContain("41%");
     const first = html.slice(html.indexOf('<li class="isg-result-row"'));
     const row = first.slice(0, first.indexOf("</li>"));
