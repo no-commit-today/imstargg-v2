@@ -24,7 +24,7 @@ export type FilterBarProps = Omit<ComponentPropsWithoutRef<"div">, "role" | "ari
 
 /**
  * 거르는 셀렉트 한 줄(README FilterBar): `div.isg-filterbar[role=group]` 안에 Select 트리거를 자주 바꾸는 것부터.
- * 1024 미만에서 넘치면 이 줄만 옆으로 밀리고, 스크롤 위치를 보고 더 밀 수 있는 쪽에 `data-fade` 를 준다.
+ * 744 미만에서 넘치면 이 줄만 옆으로 밀리고, 스크롤 위치를 보고 더 밀 수 있는 쪽에 `data-fade` 를 준다.
  * 글자 칸(SearchField)과 정렬 묶음은 이 줄 안에 넣지 않는다(`Filters` 로 감싸 옆에 둔다).
  */
 export function FilterBar({ label = "거르기", className, children, ...rest }: FilterBarProps) {

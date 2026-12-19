@@ -88,7 +88,7 @@ function LoadingRows() {
 
 export type MatchupCardProps = {
   title: string;
-  /** '전체 보기' 대화상자 제목(예: '콜트가 상대하기 어려운 브롤러'). */
+  /** '전체 보기' 대화상자 제목(예: '콜트에게 어려운 상대'). */
   dialogTitle: string;
   columns: MatchupColumns;
   /** 거르고 정렬한 줄 전부. undefined 면 아직 없다(받는 중 · 실패). */
@@ -101,7 +101,7 @@ export type MatchupCardProps = {
   retrying?: boolean;
   /** 카드 제목(h3)을 받는 자리: 다시 시도가 성공해 단추가 사라지면 부르는 쪽이 여기로 포커스를 옮긴다. */
   titleRef?: (el: HTMLElement | null) => void;
-  /** 1024 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
+  /** 744 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
   hiddenOnMobile: boolean;
   portraitOnlyMobile?: boolean;
 };
@@ -159,7 +159,7 @@ export function MatchupCard({
       titleId={titleId}
       titleRef={titleRef}
       title={title}
-      className={clsx(hiddenOnMobile && "max-lg:hidden")}
+      className={clsx(hiddenOnMobile && "max-md:hidden")}
       action={
         rows && rows.length > CARD_ROWS ? (
           <Dialog title={dialogTitle} wide flush trigger={<Button variant="text">전체 보기</Button>}>

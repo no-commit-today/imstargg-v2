@@ -32,10 +32,10 @@ beforeEach(() => {
 
 const tabs = () => within(screen.getByRole("navigation", { name: "랭킹 종류" })).getAllByRole("link");
 
-/** 헤더 랭킹 메뉴 켬 · h1 '랭킹'(1024 미만 isg-sr) · 탭 셋(지금 탭 aria-current). 랭킹 갱신 시각은 그리지 않는다. */
+/** 헤더 랭킹 메뉴 켬 · h1 '랭킹'(744 미만 isg-sr) · 탭 셋(지금 탭 aria-current). 랭킹 갱신 시각은 그리지 않는다. */
 function expectFrame(current: string) {
   const main = screen.getByRole("main");
-  expect(within(main).getByRole("heading", { level: 1, name: "랭킹" })).toHaveClass("isg-sr", "lg:not-sr-only");
+  expect(within(main).getByRole("heading", { level: 1, name: "랭킹" })).toHaveClass("isg-sr", "md:not-sr-only");
   expect(tabs().map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")])).toEqual(
     [
       ["플레이어", "/rankings"],

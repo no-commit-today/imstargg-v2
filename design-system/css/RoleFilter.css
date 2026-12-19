@@ -3,8 +3,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-8);
 }
-/* 1024 이상(breakpoint-desktop)은 8칸 한 줄 */
-@media (min-width: 1024px) {
+/* 744 이상(breakpoint-desktop)은 8칸 한 줄 */
+@media (min-width: 744px) {
   .isg-roles:not([data-shape="mobile"]) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 .isg-roles[data-shape="desktop"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }

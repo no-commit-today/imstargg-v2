@@ -32,7 +32,7 @@ export type RoleFilterProps<V extends string = string> = {
 /**
  * 역할별 승률 · 전투 수를 담은 토글 칸 묶음(README RoleFilter, 플레이어의 브롤러 화면): `div.isg-roles[role=radiogroup]`
  * 안에 `button.isg-roles__cell[role=radio][aria-checked]`. 하나만 고르고 화살표 키로 옮긴다(Radix RadioGroup).
- * 1024 미만 4열 두 줄 · 이상 8칸 한 줄은 CSS 가 정한다(data-shape 를 달지 않는다).
+ * 744 미만 4열 두 줄 · 이상 8칸 한 줄은 CSS 가 정한다(data-shape 를 달지 않는다).
  */
 export function RoleFilter<V extends string = string>({
   cells,

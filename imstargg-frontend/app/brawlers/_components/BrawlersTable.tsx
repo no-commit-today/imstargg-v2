@@ -20,7 +20,7 @@ import { toRowView, type BrawlerSortKey, type BrawlerStatRow } from "../_lib/bra
 import { HardEnemies } from "./HardEnemies";
 import { useRowMove } from "@/web/useRowMove";
 
-/** 1024 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */
+/** 744 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */
 const MOBILE_COLUMNS = 5;
 
 export interface BrawlersTableProps {
@@ -38,7 +38,7 @@ export interface BrawlersTableProps {
 
 /**
  * 브롤러 티어 표(보드 MetaDesktop · MetaMobile, README DataTable spread). 행 전체가 상세 링크이고,
- * 1024 미만은 펼침 단추로 전투 · 상대하기 어려운 브롤러를 연다. 데스크탑 '상대하기 어려운 브롤러' 묶음 열은
+ * 744 미만은 펼침 단추로 전투 · 상대하기 어려운 브롤러를 연다. 데스크탑 '상대하기 어려운 브롤러' 묶음 열은
  * 모든 브롤러를 한 번에 주는 API 가 없어 그리지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  */
 export function BrawlersTable({ rows, sort, onSort, busy, statsFilter, showBan }: BrawlersTableProps) {
@@ -61,7 +61,7 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter, showBan }
             남는 폭을 유일한 px 열인 순위(44px)에 몰아 준다(1440 에서 481px). 숫자 열은 보드 폭 그대로 오른쪽에 모으고,
             빈 폭은 이름 열이 갖는다(관문 결정 2026-12-08).
           */}
-          <th className="isg-col-name lg:w-auto" scope="col">
+          <th className="isg-col-name md:w-auto" scope="col">
             브롤러
           </th>
           <SortHeader className="isg-col-tier" sortKey="tier" sort={sort} onSort={sortBy}>

@@ -26,7 +26,7 @@ export interface BuildGroup {
 
 /** 묶음 차례(ItemSlots: 가젯 → 스타파워 → 하이퍼차지 → 기어 → 버피, 시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 29장). */
 const ORDER: readonly BuildGroupKey[] = ["gadgets", "starPowers", "hyperCharge", "gears", "buffies"];
-/** 1024 미만에서 처음 보이는 기어 줄 수('기어 n개 더 보기', 보드 BrawlerMobile). */
+/** 744 미만에서 처음 보이는 기어 줄 수('기어 n개 더 보기', 보드 BrawlerMobile). */
 export const GEAR_ROWS_MOBILE = 3;
 
 function toRow(item: BrawlerDisplayItem): BuildRow {

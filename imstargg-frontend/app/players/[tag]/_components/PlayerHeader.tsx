@@ -27,7 +27,7 @@ function ClubLink({ club, wide }: { club: NonNullable<ProfileView["club"]>; wide
   );
 }
 
-/** 경쟁전 칸. 점수는 1024 이상에서 랭크 이름 옆, 미만에서 첫 작은 줄 맨 앞이다: 두 벌을 두고 CSS 가 하나만 보인다. */
+/** 경쟁전 칸. 점수는 744 이상에서 랭크 이름 옆, 미만에서 첫 작은 줄 맨 앞이다: 두 벌을 두고 CSS 가 하나만 보인다. */
 function RankedRecord({ ranked, percentile }: { ranked: RankedRecordView; percentile: string | null }) {
   return (
     <ProfileRecord rank label={ranked.label} value={ranked.rank.name} iconUrl={ranked.rank.iconUrl} aside={ranked.elo} asideWide>
@@ -55,7 +55,7 @@ function RankedRecord({ ranked, percentile }: { ranked: RankedRecordView; percen
   );
 }
 
-/** 명성 칸. 명성이 없으면 그 자리에 레벨. 1024 미만에서는 경쟁전 칸이 없을 때만 보인다(`wide`). */
+/** 명성 칸. 명성이 없으면 그 자리에 레벨. 744 미만에서는 경쟁전 칸이 없을 때만 보인다(`wide`). */
 function FameRecord({ v, wide }: { v: ProfileView; wide: boolean }) {
   return v.fame ? (
     <ProfileRecord label="명성" value={v.fame.short} iconUrl={v.fame.imageUrl} aside={v.fame.points} wide={wide}>
@@ -70,7 +70,7 @@ function FameRecord({ v, wide }: { v: ProfileView; wide: boolean }) {
   );
 }
 
-/** 1024 미만의 한 줄: 낱말 사이에 '·'. */
+/** 744 미만의 한 줄: 낱말 사이에 '·'. */
 function Line({ items }: { items: ReactNode[] }) {
   return (
     <p className="isg-profile__line">
@@ -86,8 +86,8 @@ function Line({ items }: { items: ReactNode[] }) {
 
 /**
  * 플레이어 머리(README ProfileHero 플레이어, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 71장). 두 탭이 함께 쓴다.
- * - 1024 이상: 트로피 · 경쟁전 · 명성 · 승리 한 줄.
- * - 1024 미만: 트로피와 둘째 칸(경쟁전 → 명성 → 레벨 가운데 있는 것), 그 아래 두 줄. 명성이나 레벨이 칸에 들면 첫 줄을 뺀다.
+ * - 744 이상: 트로피 · 경쟁전 · 명성 · 승리. 1024 부터 한 줄, 그 아래에서 경쟁전 칸이 있으면 2×2.
+ * - 744 미만: 트로피와 둘째 칸(경쟁전 → 명성 → 레벨 가운데 있는 것), 그 아래 두 줄. 명성이나 레벨이 칸에 들면 첫 줄을 뺀다.
  * 값이 없는 칸은 두지 않는다. 최근 25전투의 승패 · 트로피 변동은 요약 카드(RecentSummary)가 맡는다.
  */
 export function PlayerHeader({ shell }: { shell: Found }) {

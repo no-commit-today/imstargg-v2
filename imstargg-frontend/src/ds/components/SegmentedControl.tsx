@@ -12,7 +12,7 @@ export type SegmentedControlProps<V extends string = string> = {
   /** 2–3개. 4개 이상이면 FilterChips, 긴 목록은 Select. 글자는 짧은 명사 하나. */
   options: readonly ChoiceOption<V>[];
   onValueChange: (value: V) => void;
-  /** 1024 미만에서 줄 폭을 채우고 칸을 똑같이 나눈다(`isg-seg--fill`). */
+  /** 744 미만에서 줄 폭을 채우고 칸을 똑같이 나눈다(`isg-seg--fill`). */
   fill?: boolean;
   className?: string;
 };

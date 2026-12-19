@@ -73,7 +73,7 @@ function useMoreFoot(
   return { linkRef, foot };
 }
 
-/** 랭크 그림 + 이름(데스크탑 랭크 칸 20px · 1024 미만 작은 줄 16px). 그림은 이름이 옆에 있어 alt="". */
+/** 랭크 그림 + 이름(데스크탑 랭크 칸 20px · 744 미만 작은 줄 16px). 그림은 이름이 옆에 있어 alt="". */
 function RankMark({ rank, small }: { rank: NonNullable<PlayerSearchRowView["rank"]>; small?: boolean }) {
   return (
     <span className={small ? "inline-flex items-center gap-2 align-top" : "inline-flex items-center gap-6 whitespace-nowrap text-ink-2"}>
@@ -93,8 +93,8 @@ type GroupProps<T> = {
 };
 
 /**
- * 플레이어 묶음(보드: 데스크탑 이름 · 클럽 · 랭크 · 트로피, 1024 미만 이름 · 트로피 + 작은 줄 '태그 · 랭크 · 클럽').
- * 1024 모양 전환은 CSS 다: 클럽 · 랭크 열은 `isg-col-desktop`, 작은 줄의 랭크 · 클럽은 `lg:hidden`.
+ * 플레이어 묶음(보드: 데스크탑 이름 · 클럽 · 랭크 · 트로피, 744 미만 이름 · 트로피 + 작은 줄 '태그 · 랭크 · 클럽').
+ * 744 모양 전환은 CSS 다: 클럽 · 랭크 열은 `isg-col-desktop`, 작은 줄의 랭크 · 클럽은 `md:hidden`.
  * 더 보기는 무한 쿼리 `playerQueries.search(검색어, 20)`(서버 첫 쪽이 initialData).
  */
 export function PlayerTable({ view, titleId, items, hasMore, onPick }: GroupProps<Player>) {
@@ -140,7 +140,7 @@ export function PlayerTable({ view, titleId, items, hasMore, onPick }: GroupProp
                   sub={
                     <>
                       <Highlight text={v.tag} query={tagQuery} />
-                      <span className="lg:hidden">
+                      <span className="md:hidden">
                         {v.rank ? (
                           <>
                             {" · "}

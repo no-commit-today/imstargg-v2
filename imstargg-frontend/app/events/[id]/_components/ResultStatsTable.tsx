@@ -19,7 +19,7 @@ import { useRowMove } from "@/web/useRowMove";
 import { toResultRowView, type ResultSortKey, type ResultStatRow } from "../_lib/resultRows";
 import { STATS_TITLE_ID } from "./StatsParts";
 
-/** 1024 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */
+/** 744 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */
 const MOBILE_COLUMNS = 5;
 
 export interface ResultStatsTableProps {
@@ -35,7 +35,7 @@ export interface ResultStatsTableProps {
 
 /**
  * 결과형 이벤트 통계 표(보드 MapDesktop · MapMobile, README DataTable spread). 행 전체가 브롤러 상세 링크이고(미리 받지 않는다),
- * 1024 미만은 펼침 단추로 전체 대비 · 전체 승률 · 전투를 연다. '함께하면 좋은 브롤러' 열은 이벤트별 짝 API 가 없어
+ * 744 미만은 펼침 단추로 전체 대비 · 전체 승률 · 전투를 연다. '함께하면 좋은 브롤러' 열은 이벤트별 짝 API 가 없어
  * 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절, 모든 이벤트 짝으로 대신 채우지 않는다).
  */
 export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultStatsTableProps) {
@@ -57,7 +57,7 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
             보드의 남는 폭을 갖던 '함께하면 좋은 브롤러' 열(폭 클래스 없음)을 그리지 않는다. 숫자 열은 보드 폭 그대로 오른쪽에 모으고
             빈 폭은 이름 열이 갖는다(관문 결정 2026-12-08, /brawlers 와 같다).
           */}
-          <th className="isg-col-name lg:w-auto" scope="col">
+          <th className="isg-col-name md:w-auto" scope="col">
             브롤러
           </th>
           <SortHeader className="isg-col-tier" sortKey="tier" sort={sort} onSort={sortBy}>

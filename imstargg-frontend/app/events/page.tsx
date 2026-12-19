@@ -23,7 +23,7 @@ export default async function Page() {
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "이벤트", path: routes.events() }])} />
       <SiteHeader current="events" variant="root" />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 lg:gap-32 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 md:gap-32 md:pt-32 md:pb-48`}>
         <EventsScreen {...data} />
       </main>
     </>

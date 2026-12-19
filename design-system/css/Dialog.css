@@ -55,7 +55,7 @@
 .isg-dialog__body--flush { padding: 0 0 var(--space-8); }
 .isg-dialog__body--flush > .isg-table-wrap { border-radius: 0; background: none; }
 .isg-dialog__body--flush .isg-table th { background: var(--surface-float); }
-@media (min-width: 1024px) {
+@media (min-width: 744px) {
   .isg-dialog:not([data-shape="mobile"]) .isg-dialog__head { padding-left: var(--space-20); }
   .isg-dialog:not([data-shape="mobile"]) .isg-dialog__body:not(.isg-dialog__body--flush) { padding: var(--space-4) var(--space-20) var(--space-20); }
 }

@@ -20,7 +20,7 @@ export interface RenewalButtonProps {
    * 화면이 가진 프로필의 갱신 시각을 넘긴다.
    */
   renewedAt?: string | null;
-  /** 1024 미만 프로필 줄 오른쪽 끝(`isg-refresh--end`). */
+  /** 744 미만 프로필 줄 오른쪽 끝(`isg-refresh--end`). */
   end?: boolean;
 }
 

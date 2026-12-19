@@ -30,7 +30,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang="ko" className={`${koBrawl.variable} ${pretendard.variable}`}>
       <body>
-        <main className={`${PAGE_CONTENT} pt-16 pb-32 lg:pt-32 lg:pb-48`}>
+        <main className={`${PAGE_CONTENT} pt-16 pb-32 md:pt-32 md:pb-48`}>
           <StateView
             type="error"
             actions={

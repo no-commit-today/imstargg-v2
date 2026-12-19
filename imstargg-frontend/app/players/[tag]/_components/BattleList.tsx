@@ -119,7 +119,7 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
           <StateView type="battles-empty" />
         ) : (
           <>
-            <div className={`label grid gap-x-12 px-24 pb-4 text-ink-3 max-lg:hidden ${DESKTOP_COLS}`} aria-hidden="true">
+            <div className={`label grid gap-x-8 px-20 pb-4 text-ink-3 max-md:hidden lg:gap-x-12 lg:px-24 ${DESKTOP_COLS}`} aria-hidden="true">
               <span>결과</span>
               <span>모드 · 맵</span>
               <span>내 브롤러</span>

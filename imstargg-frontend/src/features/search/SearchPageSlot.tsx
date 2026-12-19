@@ -31,9 +31,9 @@ export function usePageSlot(): HTMLElement | null {
 }
 
 /**
- * 검색 화면(1024 미만 `/search`)에서 `HeaderSearchField variant="page"` 의 목록(최근 검색 · 미리보기)이 깔리는 자리.
- * 헤더 바로 아래 본문 첫 자리에 둔다. 1024 이상에서는 숨는다. 목록이 없을 때는 빈 자리다.
+ * 검색 화면(744 미만 `/search`)에서 `HeaderSearchField variant="page"` 의 목록(최근 검색 · 미리보기)이 깔리는 자리.
+ * 헤더 바로 아래 본문 첫 자리에 둔다. 744 이상에서는 숨는다. 목록이 없을 때는 빈 자리다.
  */
 export function SearchPageSlot({ className }: { className?: string }) {
-  return <div ref={setSlot} className={clsx("lg:hidden", className)} />;
+  return <div ref={setSlot} className={clsx("md:hidden", className)} />;
 }

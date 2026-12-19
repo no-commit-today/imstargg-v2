@@ -6,7 +6,7 @@ import { LoaderCircle, type LucideIcon } from "lucide-react";
 type Variant = "primary" | "secondary" | "text" | "icon";
 
 type Common = {
-  /** 1024 이상 표 안 · 필터 줄의 36px. 1024 미만은 CSS 가 44px 로 둔다. */
+  /** 744 이상 표 안 · 필터 줄의 36px. 744 미만은 CSS 가 44px 로 둔다. */
   dense?: boolean;
   /** 글자 앞 lucide 아이콘(20px `isg-icon`, 읽히지 않음). */
   icon?: LucideIcon;

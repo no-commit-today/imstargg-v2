@@ -6,7 +6,7 @@
 
 - `<div class="isg-seg" role="radiogroup" aria-label="…">` 안에 `<button class="isg-seg__opt" role="radio" aria-checked="true|false">`.
 - 각 칸의 글자는 짧은 명사 하나다.
-- 1024 미만에서 줄 폭을 채우고 칸을 똑같이 나누려면 `isg-seg--fill` 을 더한다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트).
+- 744 미만에서 줄 폭을 채우고 칸을 똑같이 나누려면 `isg-seg--fill` 을 더한다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트).
 
 ## 언제 쓰나
 
@@ -18,7 +18,7 @@
 - 묶음은 테두리 없이 `--control-bg` 로 채운 트랙이고 칸 사이 선이 없다. 모서리는 `radius-12` 다.
 - 고른 칸은 `ink` 채움에 `on-ink` 글자다. 나머지는 `ink-2` 글자다.
 - 호버하면 `fill-hover` 바탕이 된다.
-- 칸 높이는 `control-h`(44px)다. 1024 미만에서도 줄이지 않는다.
+- 칸 높이는 `control-h`(44px)다. 744 미만에서도 줄이지 않는다.
 
 ## 하지 말 것
 

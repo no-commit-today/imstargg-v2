@@ -11,8 +11,8 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
-/* 1024 이상(breakpoint-desktop)에서는 숨는다 */
-@media (min-width: 1024px) {
+/* 744 이상(breakpoint-desktop)에서는 숨는다 */
+@media (min-width: 744px) {
   .isg-tabbar:not([data-shape="mobile"]) { display: none; }
 }
 .isg-tabbar__item {

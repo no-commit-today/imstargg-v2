@@ -4,7 +4,7 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--block-radius); /* 1024 미만 16, 이상 12 */
+  border-radius: var(--block-radius); /* 744 미만 16, 이상 12 */
   /* 바탕은 모드 색을 옅게(모드 색 18% + surface, 사람 답 "모드 색 옅게" 2026-12-06): 띠와 같은 색 계열로 카드가 묶인다.
      카드 뿌리에 isg-mode + data-mode 를 달아 모드 색을 받는다. 없으면 surface 그대로다 */
   background: color-mix(in srgb, var(--mode-bg, var(--surface)) 18%, var(--surface));

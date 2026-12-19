@@ -11,7 +11,7 @@ import type { StatsFilterChange, StatsFilterState } from "@/features/stats-filte
 export const STATS_TITLE_ID = "stats-title";
 
 /**
- * '이벤트 통계' 제목: 1024 미만 title-section, 이상 title-3(보드).
+ * '이벤트 통계' 제목: 744 미만 title-section, 이상 title-3(보드).
  * `titleRef` 는 다시 시도가 성공해 단추가 사라진 뒤 포커스를 받는 자리다.
  */
 export function StatsTitle({ titleRef }: { titleRef?: (el: HTMLElement | null) => void } = {}) {
@@ -29,7 +29,7 @@ export interface StatsMeta {
 }
 
 /**
- * 필터 줄(티어 구간 · 패치)과 메타 줄. 데스크탑은 한 줄 양 끝, 1024 미만은 필터 아래 오른쪽(보드).
+ * 필터 줄(티어 구간 · 패치)과 메타 줄. 데스크탑은 한 줄 양 끝, 744 미만은 필터 아래 오른쪽(보드).
  * 메타 줄은 표가 있을 때만 준다(0건 · 실패 · 받는 중에는 없다).
  */
 export function StatsFilterRow({
@@ -48,10 +48,10 @@ export function StatsFilterRow({
   tierRef: RefObject<HTMLButtonElement | null>;
 }) {
   return (
-    <div className="flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-12">
+    <div className="flex flex-col gap-8 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-12">
       <StatsFilterBar filter={filter} onChange={onChange} patches={patches} tierRef={tierRef} />
       {meta ? (
-        <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-lg:self-end" />
+        <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-md:self-end" />
       ) : null}
     </div>
   );

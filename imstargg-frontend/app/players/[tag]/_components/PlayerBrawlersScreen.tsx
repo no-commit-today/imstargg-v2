@@ -158,11 +158,11 @@ export function PlayerBrawlersScreen({
 
   const trimmed = name.trim();
   return (
-    <section className="flex flex-col gap-12 lg:gap-16" aria-labelledby={titleId}>
+    <section className="flex flex-col gap-12 md:gap-16" aria-labelledby={titleId}>
       <h2 id={titleId} ref={focusRef} className="isg-sr">
         보유 브롤러
       </h2>
-      <div className="flex flex-col gap-12 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-12 md:flex-row md:items-center">
         <SegmentedControl
           label="전투 유형"
           value={type}
@@ -170,7 +170,7 @@ export function PlayerBrawlersScreen({
           onValueChange={(v) => setParams({ type: v, season: null })}
           fill
         />
-        <Filters className="lg:min-w-0 lg:flex-auto">
+        <Filters className="md:min-w-0 md:flex-auto">
           <FilterBar>
             <Select
               label="시즌"

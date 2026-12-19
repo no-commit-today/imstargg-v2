@@ -4,11 +4,11 @@ import { expect, test, type Page } from "@playwright/test";
  * `/rankings` · `/rankings/clubs` · `/rankings/brawlers` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청은 막는다.
  * - 첫 HTML(ISR): 표 이름 · 첫 순위 행 이름 · 20행 + [더 보기] · 지금 탭 · canonical(국가 없는 주소). 랭킹 갱신 시각은 없다.
  * - 국가 · 브롤러 바꾸기는 주소만 shallow 로 바꾸고(이 쪽의 RSC 요청 0) 랭킹 API 만 다시 부른다.
- * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0, 1024 미만 누르는 대상 44px 이상.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
  * 픽스처 랭킹은 국가와 상관없이 같은 줄이라 국가 전환은 요청 주소 · 표 이름 · aria-busy 로 본다.
  */
 
-const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
 const ROUTES = [
   { path: "/rankings", tab: "플레이어", label: "글로벌 플레이어 트로피 랭킹", first: "별빛여우11" },
   { path: "/rankings/clubs", tab: "클럽", label: "글로벌 클럽 트로피 랭킹", first: "하늘 모임 1" },
@@ -26,7 +26,7 @@ async function open(page: Page, target: string, width: number) {
   });
 }
 
-/** 1024 미만 누르는 대상 높이(club.spec 과 같은 잣대). 보이지 않는 것(isg-sr · 숨은 열)은 뺀다. */
+/** 744 미만 누르는 대상 높이(club.spec 과 같은 잣대). 보이지 않는 것(isg-sr · 숨은 열)은 뺀다. */
 async function smallTargets(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
@@ -85,7 +85,7 @@ test.describe("랭킹 첫 HTML", () => {
       expect(html).toMatch(new RegExp(`<a class="isg-tabs__tab"[^>]*aria-current="page"[^>]*><span class="isg-tabs__name" data-label="${r.tab}"`));
       expect(html).toContain(`<link rel="canonical" href="https://imstargg.test${r.path}"/>`);
       // 제목 안은 순위표 그림(꾸밈, alt="") 하나와 '랭킹' 뿐이다. 그림의 속성 차례에는 기대지 않는다.
-      const heading = html.match(/<h1 class="isg-sr title-1 lg:not-sr-only">([\s\S]*?)<\/h1>/)?.[1] ?? "";
+      const heading = html.match(/<h1 class="isg-sr title-1 md:not-sr-only">([\s\S]*?)<\/h1>/)?.[1] ?? "";
       const img = heading.match(/^(<img\b[^>]*\/>)랭킹$/)?.[1] ?? "";
       expect(img, heading).not.toBe("");
       expect(img).toContain(' src="/assets/icon_leaderboards.png"');
@@ -215,23 +215,23 @@ test.describe("국가 · 브롤러 바꾸기", () => {
 test.describe("랭킹 모양", () => {
   for (const r of ROUTES) {
     for (const width of WIDTHS) {
-      test(`${r.path} ${width}px: 가로 넘침 0${width < 1024 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
+      test(`${r.path} ${width}px: 가로 넘침 0${width < 744 ? " · 누르는 대상 44px" : ""}`, async ({ page }) => {
         await open(page, r.path, width);
         await expect(page.getByRole("table", { name: r.label })).toBeVisible();
         if (r.path === "/rankings") await page.getByRole("button", { name: "더 보기" }).click();
         await settle(page);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
-        if (width < 1024) expect(await smallTargets(page)).toEqual([]);
+        if (width < 744) expect(await smallTargets(page)).toEqual([]);
       });
     }
   }
 
-  test("1023 → 1024: h1 '랭킹'은 1024 이상에만 보인다, 네 열은 두 모양 모두", async ({ page }) => {
-    await open(page, "/rankings", 1023);
+  test("743 → 744: h1 '랭킹'은 744 이상에만 보인다, 네 열은 두 모양 모두", async ({ page }) => {
+    await open(page, "/rankings", 743);
     await expect(page.getByRole("heading", { level: 1, name: "랭킹" })).toHaveClass(/isg-sr/);
     expect(await page.getByRole("heading", { level: 1, name: "랭킹" }).evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(1);
     await expect(page.getByRole("columnheader", { name: "순위" })).toBeVisible();
-    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.setViewportSize({ width: 744, height: 900 });
     expect(await page.getByRole("heading", { level: 1, name: "랭킹" }).evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(20);
     await expect(page.getByRole("columnheader", { name: "변동" })).toBeVisible();
   });

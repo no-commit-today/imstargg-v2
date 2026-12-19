@@ -20,4 +20,4 @@
 - 결과 목록이 있을 때 입력에 `aria-controls="목록 id"` 와 `aria-expanded` 를 단다.
 - 데스크탑 헤더의 통합 검색은 `/` 키로 포커스가 간다(`aria-keyshortcuts="/"`). 다른 입력 칸 안에서 누른 `/` 는 가로채지 않는다. 화면에 단축키 안내를 쓰지 않는다.
 - 검색을 보내거나 결과를 고른 뒤 다음 쪽을 기다리는 동안에는 칸(`label`)에 `aria-busy="true"` 를 달고, `isg-iconswap` 안의 `search` 아이콘 뒤에 진행 아이콘 `loader-circle`(`isg-icon isg-icon--pending`)을 더한다. 두 아이콘은 같은 20px 칸에 겹친다. 0.15초가 지나면 `search` 아이콘이 숨고 진행 아이콘이 나타나 돈다(움직임 줄이기에서는 멈춘 채 보인다). 그 안에 풀리면 `search` 아이콘이 그대로 보인다. 입력은 그대로 받는다.
-- 결과는 `SearchDropdown` 이다. 1024 이상에서는 칸 바로 아래에 떠서 보이고, 1024 미만에서는 헤더의 검색 화면(`AppHeader` 의 `isg-header--search`) 아래 전체 폭에 깔린다.
+- 결과는 `SearchDropdown` 이다. 744 이상에서는 칸 바로 아래에 떠서 보이고, 744 미만에서는 헤더의 검색 화면(`AppHeader` 의 `isg-header--search`) 아래 전체 폭에 깔린다.

@@ -5,7 +5,7 @@
   justify-content: center;
   flex: none;
   overflow: hidden;
-  --avatar-size: var(--avatar-row); /* 1024 미만 32, 이상 36 */
+  --avatar-size: var(--avatar-row); /* 744 미만 32, 이상 36 */
   width: var(--avatar-size);
   height: var(--avatar-size);
   border-radius: var(--radius-6);

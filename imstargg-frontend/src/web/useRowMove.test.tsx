@@ -158,9 +158,9 @@ describe("useRowMove", () => {
     expect(detail("a").style.getPropertyValue("--move-y")).toBe("");
   });
 
-  it("펼친 상태여도 CSS 로 숨은 상세 행(1024 이상)은 움직이지 않는다(끝 알림이 오지 않아 클래스가 남지 않게)", () => {
+  it("펼친 상태여도 CSS 로 숨은 상세 행(744 이상)은 움직이지 않는다(끝 알림이 오지 않아 클래스가 남지 않게)", () => {
     render(<Table initial={["a", "b", "c"]} details={{ a: true }} />);
-    // 1024 이상에서 DS CSS 가 펼침 행을 display: none 으로 숨긴 것과 같다
+    // 744 이상에서 DS CSS 가 펼침 행을 display: none 으로 숨긴 것과 같다
     detail("a").style.display = "none";
     fireEvent.click(screen.getByRole("button", { name: "뒤집기" }));
     expect(row("a")).toHaveClass("isg-move");

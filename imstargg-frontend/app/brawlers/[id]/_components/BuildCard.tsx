@@ -16,13 +16,13 @@ import { useRetry } from "@/web/queryFailed";
 
 /** 빌드 한 줄(보드의 조립 `l-brow`: 그림 36 · 28px + 이름 + 보유율, 누르는 높이 44px). */
 const ROW =
-  "grid w-full min-h-(--touch-min) grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-8 lg:grid-cols-[36px_minmax(0,1fr)_auto] " +
+  "grid w-full min-h-(--touch-min) grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-8 md:grid-cols-[36px_minmax(0,1fr)_auto] " +
   "-mx-8 box-content rounded-8 border-0 bg-transparent px-8 py-4 text-left text-ink [font:inherit]";
 
 function RowContent({ row }: { row: BuildRow }) {
   return (
     <>
-      <GameImage className="size-28 object-contain lg:size-36" src={row.imageUrl} alt="" />
+      <GameImage className="size-28 object-contain md:size-36" src={row.imageUrl} alt="" />
       <span className="data min-w-0 truncate">{row.name}</span>
       <span className="data-strong text-right tabular-nums">{row.rate ?? <TableNoValue />}</span>
     </>
@@ -45,7 +45,7 @@ export type BuildCardProps = {
 /**
  * 빌드(보드 `#build`): 묶음마다 아이템 그림 · 이름 · 보유율. 트로피 구간은 이 카드만 좁힌다(주소 `trophy`).
  * 구간을 바꾸면 앞 구간 보유율을 두지 않고 받는 중이다(표가 아니라 keepPreviousData 를 쓰지 않는다).
- * 1024 미만 기어는 셋과 '기어 n개 더 보기'(보드 BrawlerMobile), 1024 이상은 모두 보인다.
+ * 744 미만 기어는 셋과 '기어 n개 더 보기'(보드 BrawlerMobile), 744 이상은 모두 보인다.
  */
 export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, initial, renderedAt }: BuildCardProps) {
   const groupId = useId();
@@ -99,7 +99,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
     );
   } else {
     body = (
-      <div className="isg-card__body grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[repeat(auto-fit,minmax(172px,1fr))]">
+      <div className="isg-card__body grid grid-cols-[minmax(0,1fr)] gap-16 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] lg:grid-cols-[repeat(auto-fit,minmax(172px,1fr))]">
         {groups.map((g) => {
           const headId = `${groupId}-${g.key}`;
           const gears = g.key === "gears";
@@ -114,7 +114,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
               </div>
               <ul className="m-0 grid list-none p-0">
                 {g.rows.map((row, i) => (
-                  <li key={row.key} className={gears && !gearsOpen && i >= GEAR_ROWS_MOBILE ? "max-lg:hidden" : undefined}>
+                  <li key={row.key} className={gears && !gearsOpen && i >= GEAR_ROWS_MOBILE ? "max-md:hidden" : undefined}>
                     {rowOf(row)}
                   </li>
                 ))}
@@ -122,7 +122,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
               {more > 0 ? (
                 <Button
                   variant="text"
-                  className="-ml-12 justify-self-start lg:hidden"
+                  className="-ml-12 justify-self-start md:hidden"
                   aria-expanded={gearsOpen}
                   onClick={() => setGearsOpen((open) => !open)}
                 >

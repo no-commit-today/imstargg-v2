@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * 하단 메뉴의 배치. 1024 미만은 누르는 상자가 44×44 이상이면서 글자 사이 간격이 모두 같고, 줄마다 첫 글자가 내용 왼쪽 선에 맞는다.
- * 1024 이상은 상자가 글자 그대로이고 간격 16 이다. 글자 자리는 상자가 아니라 글자 범위(Range)로 잰다.
+ * 하단 메뉴의 배치. 744 미만은 누르는 상자가 44×44 이상이면서 글자 사이 간격이 모두 같고, 줄마다 첫 글자가 내용 왼쪽 선에 맞는다.
+ * 744 이상은 상자가 글자 그대로이고 간격 16 이다. 글자 자리는 상자가 아니라 글자 범위(Range)로 잰다.
  */
 
 type Rect = { left: number; right: number; top: number; bottom: number; width: number; height: number };
@@ -39,7 +39,7 @@ function rows(items: Item[]): Item[][] {
   return out;
 }
 
-for (const width of [360, 768]) {
+for (const width of [360, 743]) {
   test(`${width}: 하단 메뉴는 누르는 상자 44×44 이상 · 겹침 없음 · 글자 간격이 모두 같고 줄 첫 글자가 내용 선에 맞는다`, async ({ page }) => {
     const { contentLeft, items, over } = await measure(page, width);
     expect(items).toHaveLength(4);
@@ -61,7 +61,7 @@ for (const width of [360, 768]) {
   });
 }
 
-for (const width of [1024, 1440]) {
+for (const width of [744, 1440]) {
   test(`${width}: 하단 메뉴는 상자가 글자 그대로 · 간격 16 · 첫 글자가 내용 선에 맞는다`, async ({ page }) => {
     const { contentLeft, items, over } = await measure(page, width);
     expect(over).toBeLessThanOrEqual(0);

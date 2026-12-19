@@ -16,7 +16,7 @@ export async function PlayerPage({ tag, children }: { tag: string; children: Rea
   const shell = await loadPlayerShell(tag);
   if (shell.type === "missing") {
     return (
-      <div className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
+      <div className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 md:pt-32 md:pb-48`}>
         <EntityNotFound type="player" tag={shell.tag} initial={shell.renewal} footer={<TagGuideDialog />} />
       </div>
     );
@@ -24,7 +24,7 @@ export async function PlayerPage({ tag, children }: { tag: string; children: Rea
   return (
     <>
       <PlayerHeader shell={shell} />
-      <div className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-24 lg:pb-48`}>
+      <div className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 md:gap-24 md:pt-24 md:pb-48`}>
         <PlayerTabs tag={shell.tag} count={`${shell.owned.length}/${shell.brawlerCount}`} />
         {children}
         <RecentPlayerUpdate tag={shell.tag} name={shell.player.name} imageUrl={shell.player.iconImageUrl} />

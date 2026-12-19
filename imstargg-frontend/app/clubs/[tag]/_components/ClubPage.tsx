@@ -13,7 +13,7 @@ export async function ClubPage({ tag }: { tag: string }) {
   const page = await loadClubPage(tag);
   if (page.type === "missing") {
     return (
-      <div className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
+      <div className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 md:pt-32 md:pb-48`}>
         <EntityNotFound type="club" tag={page.tag} initial={page.renewal} footer={<TagGuideDialog initialType="club" />} />
       </div>
     );

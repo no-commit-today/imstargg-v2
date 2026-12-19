@@ -8,14 +8,14 @@
   - 머리 한 줄 `<p class="isg-recent__title">최근 25전투 · <strong>15승 10패</strong> · 트로피 <span class="isg-delta isg-delta--up">+84</span></p>`. 트로피 변동은 `Delta` 다. 무승부가 있으면 승패 사이에 적는다('7승 4무 10패'): 전투 수와 승패의 합이 어긋나 보이지 않게(2026-12-19). 고른 전투에 트로피가 걸린 판이 없으면 ' · 트로피 …' 를 두지 않는다(플레이어 머리의 노란 칸에 있던 값, 사람 결정 2026-12-18).
   - `<div class="isg-recent__body">` 안에 차례로:
     - 승률 도넛 `<div class="isg-donut" role="img" aria-label="최근 25전투 승률 60%, 15승 10패">`: `<svg viewBox="0 0 36 36" aria-hidden="true">` 에 원 둘(`isg-donut__defeat` 위에 `isg-donut__victory`, 반지름 15.915, 승 호는 `stroke-dasharray="60 40"`)과 가운데 `<span class="isg-donut__pct" aria-hidden="true">60%</span>`. 승률은 승 ÷ (승 + 패)다. 승도 패도 없으면(모두 무승부) 원 둘 대신 빈 고리 `isg-donut__track` 하나를 두고 가운데는 '–' 다.
-    - 많이 쓴 브롤러(1024 이상) `<div class="isg-recent__group">`: `<p class="isg-recent__label">많이 쓴 브롤러</p>` + `<ul class="isg-recent__tops">` 에 줄 셋. 줄은 `<li><a class="isg-recent__top" href>` 로, 그 브롤러 상세로 가는 링크다(외부 검토 2026-12-07, 2차에서 합의). 안은 초상(`BrawlerAvatar` 24px) · 이름 · 승률 · 승패("4승 2패") 순서다.
+    - 많이 쓴 브롤러(744 이상) `<div class="isg-recent__group">`: `<p class="isg-recent__label">많이 쓴 브롤러</p>` + `<ul class="isg-recent__tops">` 에 줄 셋. 줄은 `<li><a class="isg-recent__top" href>` 로, 그 브롤러 상세로 가는 링크다(외부 검토 2026-12-07, 2차에서 합의). 안은 초상(`BrawlerAvatar` 24px) · 이름 · 승률 · 승패("4승 2패") 순서다.
     - 역할 `<div class="isg-recent__group">`: `<p class="isg-recent__label">역할</p>` + `<ul class="isg-rolebars" aria-label="역할별 전투 수">` 에 일곱 칸. 칸은 `<li class="isg-rolebar" title="탱커 3전투">` 에 `isg-rolebar__track` > `isg-rolebar__fill`(높이 % 를 `style`), 역할 아이콘 `<img class="isg-mark isg-rolebar__icon" alt="">`, 전투 수 `<span class="isg-rolebar__count" aria-hidden="true">3</span>`(12/16 · 600 · `ink-2`, 0 도 쓴다), 화면 밖 이름 `<span class="isg-sr">탱커 3전투</span>`. 숫자는 터치 화면에서도 보이게 아이콘 아래에 둔다(외부 검토 2026-12-07, 2차에서 합의).
 - 역할 차례는 `RoleFilter` 와 같다: 탱커 · 대미지 딜러 · 어쌔신 · 저격수 · 투척수 · 컨트롤러 · 서포터. 0전투 역할도 칸을 둔다(빈 막대).
 
 ## 모양
 
-- 1024 미만: 도넛(64px, 가운데 승률 14/20 · 700) | 역할(막대 높이 24px, 칸이 폭을 나눈다) 두 칸. 막대를 40 → 24px 로 줄여 아이콘 아래 숫자가 들어와도 카드 높이가 2px 만 는다(플레이어 첫 화면). 많이 쓴 브롤러는 넣지 않는다. 1024 미만 플레이어 화면에는 많이 쓴 브롤러를 두지 않는다: 요약에 넣으면 첫 화면에 방금 한 판(첫 전투 행)이 들지 않는다(사람 선택 '방금 한 판까지', 2026-12-07).
-- 1024 이상: 도넛(88px, 가운데 승률 15/22 · 700) | 많이 쓴 브롤러(최대 320px) | 역할(막대 높이 56px, 칸 28px) 세 칸.
+- 744 미만: 도넛(64px, 가운데 승률 14/20 · 700) | 역할(막대 높이 24px, 칸이 폭을 나눈다) 두 칸. 막대를 40 → 24px 로 줄여 아이콘 아래 숫자가 들어와도 카드 높이가 2px 만 는다(플레이어 첫 화면). 많이 쓴 브롤러는 넣지 않는다. 744 미만 플레이어 화면에는 많이 쓴 브롤러를 두지 않는다: 요약에 넣으면 첫 화면에 방금 한 판(첫 전투 행)이 들지 않는다(사람 선택 '방금 한 판까지', 2026-12-07).
+- 744 이상: 도넛(88px, 가운데 승률 15/22 · 700) | 많이 쓴 브롤러(최대 320px) | 역할(막대 높이 56px, 칸 28px) 세 칸.
 - 루트에 `data-shape="mobile|desktop"` 을 달면 그 모양으로 고정된다.
 
 ## 규칙
