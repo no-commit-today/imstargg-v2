@@ -64,14 +64,13 @@ def table(shape):
                     '<span class="isg-table__sub">%s</span></div></div><a class="isg-table__link" href="%s" aria-label="%s"></a></td>'
                     '<td class="isg-num"><span class="isg-table__strong">%s</span></td></tr>\n'
                     % (rank, delta(move), face(name, pid), name, club or "클럽 없음", href, name, c.num(trophies)))
-    # 표와 '더 보기' 를 한 카드에 둔다: 목록을 늘리는 '더 보기' 는 카드 안 가운데 한 모양(점검 F31, 전에는 카드 밖)
+    # 실제 화면은 받은 200줄을 한 번에 다 보인다(사람 결정 2026-12-20, 결정 기록 77장). 보드는 예시 20줄만 그린다.
     return ('    <div class="isg-card" data-shape="%s">\n'
             '    <div class="isg-table-wrap">\n'
             '      <table class="isg-table" data-shape="%s" aria-label="한국 플레이어 트로피 랭킹">\n'
             '        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th class="isg-col-num" scope="col">변동</th>'
             '<th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th></tr></thead>\n'
             '        <tbody>\n%s        </tbody>\n      </table>\n    </div>\n'
-            '    <div class="l-more"><button class="isg-btn isg-btn--secondary" type="button">더 보기</button></div>\n'
             '    </div>\n'
             % (shape, shape, "".join(rows)))
 
@@ -91,7 +90,6 @@ def filters(shape):
 
 CSS = '''/* 와이어프레임의 960 가운데 묶음을 800 왼쪽 정렬로: 이름과 트로피 사이가 벌어지고, 가운데 묶음은 다른 화면과 시작선이 어긋났다(조사 2.4, 외부 검토 2026-12-06) */
 .l-rank { width: 100%; max-width: 800px; }
-.l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
 /* 제목 앞 순위표 그림(팬 키트 icon_leaderboards, 꾸밈. 사람 지시 2026-12-13, 결정 기록 69장) */
 .l-title-icon { width: 32px; height: 32px; margin-right: var(--space-8); vertical-align: -6px; object-fit: contain; }
 '''
