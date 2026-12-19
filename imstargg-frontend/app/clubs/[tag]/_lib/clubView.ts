@@ -22,7 +22,7 @@ const ROLE_LABEL: Record<ClubMemberRole, string | null> = {
   UNKNOWN: null,
 };
 
-/** 머리 카드(보드 ClubDesktop · ClubMobile 1). 보드의 값이 모두 백엔드 응답에 있어 빠진 값이 없다. */
+/** 머리(보드 ClubDesktop · ClubMobile 1). 보드의 값이 모두 백엔드 응답에 있어 빠진 값이 없다. */
 export interface ClubHeadView {
   name: string;
   tag: string;
@@ -44,8 +44,8 @@ export function toClubHead(club: Club): ClubHeadView {
   };
 }
 
-/** P1 네 칸(보드 '클럽 핵심 지표'). 평균은 멤버가 없으면 null('–'). */
-export interface ClubKpiView {
+/** 기록 띠의 칸(README ProfileHero 클럽). 평균은 멤버가 없으면 null 이고 칸을 두지 않는다. */
+export interface ClubRecordsView {
   trophies: string;
   members: string;
   vacancies: string;
@@ -53,7 +53,7 @@ export interface ClubKpiView {
   required: string;
 }
 
-export function toClubKpis(club: Club): ClubKpiView {
+export function toClubRecords(club: Club): ClubRecordsView {
   const { average, vacancies } = clubStats(club.members);
   return {
     trophies: formatNumber(club.trophies),

@@ -38,7 +38,7 @@ export function TagCopyButton({ tag }: { tag: string }) {
   const Icon = copied === "done" ? Check : copied === "failed" ? CircleAlert : Copy;
   return (
     <>
-      <button className="isg-btn isg-btn--icon" type="button" aria-label={`태그 ${tag} 복사`} onClick={() => void copy()}>
+      <button className="isg-btn isg-btn--icon isg-btn--dense" type="button" aria-label={`태그 ${tag} 복사`} onClick={() => void copy()}>
         <Icon className={clsx("isg-icon isg-icon--sm", copied === "failed" && "text-down")} aria-hidden="true" />
       </button>
       <span className="isg-sr" aria-live="polite">

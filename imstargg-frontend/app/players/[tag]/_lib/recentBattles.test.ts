@@ -22,9 +22,9 @@ function player(tag: string, brawlerId: number, name: string, role: BrawlerRole 
 
 const COLOR: Partial<Record<number, EventModeKey>> = { 0: "gem-grab", 2: "heist", 6: "showdown" };
 
-type B = { result?: Battle["result"]; rank?: number | null; me?: [number, string, BrawlerRole]; modeId?: number | null; mode?: Battle["mode"]; teams?: number };
+type B = { result?: Battle["result"]; rank?: number | null; me?: [number, string, BrawlerRole]; modeId?: number | null; mode?: Battle["mode"]; teams?: number; trophyChange?: number | null };
 
-function battle({ result = null, rank = null, me = [16000001, "콜트", "DAMAGE_DEALER"], modeId = 2, mode = "HEIST", teams = 2 }: B): Battle {
+function battle({ result = null, rank = null, me = [16000001, "콜트", "DAMAGE_DEALER"], modeId = 2, mode = "HEIST", teams = 2, trophyChange = null }: B): Battle {
   const mine = player(ME, me[0], me[1], me[2]);
   return {
     battleTime: "2026-12-07T23:00:00.000Z",
@@ -38,7 +38,7 @@ function battle({ result = null, rank = null, me = [16000001, "콜트", "DAMAGE_
     duration: 100,
     starPlayerTag: null,
     rank,
-    trophyChange: null,
+    trophyChange,
     teams: rank !== null ? Array.from({ length: teams }, (_, i) => (i === rank - 1 ? [mine] : [player(`#X${i}`, 1, "x")])) : [[mine], [player("#OPP", 1, "x")]],
     resultType: rank !== null ? "RANK" : "RESULT",
   };
@@ -76,6 +76,19 @@ describe("toRecentSummary", () => {
       ["서포터", 2, 50],
     ]);
     expect(v.roles[1].iconUrl).toBe("/assets/icon_class_damage.svg");
+  });
+
+  it("트로피 변동은 센 전투(25판까지)의 합이고, 트로피가 걸린 판이 없으면 null", () => {
+    const list = [
+      battle({ result: "victory", trophyChange: 8 }),
+      battle({ result: "defeat", trophyChange: -6 }),
+      battle({ result: "victory", trophyChange: null }), // 경쟁전처럼 트로피가 걸리지 않은 판
+      battle({ result: null, trophyChange: 100 }), // 결과가 없는 전투는 세지 않는다
+    ];
+    expect(toRecentSummary(list, ME)!.trophyChange).toBe(2);
+    expect(toRecentSummary([battle({ result: "victory" })], ME)!.trophyChange).toBeNull();
+    const long = [...Array.from({ length: 25 }, () => battle({ result: "defeat", trophyChange: -1 })), battle({ result: "victory", trophyChange: 100 })];
+    expect(toRecentSummary(long, ME)!.trophyChange).toBe(-25);
   });
 
   it("센 전투가 없으면 null(카드를 두지 않는다)", () => {

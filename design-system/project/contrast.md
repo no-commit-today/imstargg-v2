@@ -19,7 +19,6 @@
 | `ink-2` | `fill` | 7.23 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-on-canvas` | 7.97 | 4.5 | 보조 글자 |
 | `ink-2` | `surface-hover` | 6.98 | 4.5 | 보조 글자 |
-| `ink-2` | `p1-bg` | 7.16 | 4.5 | 보조 글자 |
 | `ink-2` | `surface-float` | 7.97 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-hover` | 6.78 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-on-float` | 7.23 | 4.5 | 보조 글자 |
@@ -36,7 +35,6 @@
 | `header-ink` | `header-field` | 13.25 | 4.5 | 헤더 글자 |
 | `header-ink-2` | `header-bg` | 6.75 | 4.5 | 헤더 보조 글자 |
 | `header-ink-2` | `header-field` | 5.04 | 4.5 | 헤더 보조 글자 |
-| `p1-ink` | `p1-bg` | 15.95 | 4.5 | P1 핵심 숫자 (1024 미만 18px) |
 | `up` | `canvas` | 4.89 | 4.5 | 오름 글자 |
 | `up` | `surface` | 5.43 | 4.5 | 오름 글자 |
 | `up` | `fill` | 4.92 | 4.5 | 오름 글자 |
@@ -81,7 +79,6 @@
 | `focus-ring` | `fill-on-canvas` | 17.75 | 3 | 포커스 표시 |
 | `focus-ring` | `surface-hover` | 15.55 | 3 | 포커스 표시 |
 | `focus-ring` | `surface-float` | 17.75 | 3 | 포커스 표시 |
-| `focus-ring` | `p1-bg` | 15.95 | 3 | 포커스 표시 |
 | `focus-ring` | `fill-on-float` | 16.10 | 3 | 포커스 표시 |
 | `focus-ring-inverse` | `header-bg` | 17.75 | 3 | 헤더 띠 위 포커스 표시 |
 | `ink` | `surface` | 17.75 | 3 | 선택 채움과 면의 경계 |
@@ -106,7 +103,6 @@
 | `ink-2` | `fill` | 7.86 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-on-canvas` | 7.86 | 4.5 | 보조 글자 |
 | `ink-2` | `surface-hover` | 8.21 | 4.5 | 보조 글자 |
-| `ink-2` | `p1-bg` | 8.76 | 4.5 | 보조 글자 |
 | `ink-2` | `surface-float` | 7.86 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-hover` | 6.58 | 4.5 | 보조 글자 |
 | `ink-2` | `fill-on-float` | 9.20 | 4.5 | 보조 글자 |
@@ -123,7 +119,6 @@
 | `header-ink` | `header-field` | 11.72 | 4.5 | 헤더 글자 |
 | `header-ink-2` | `header-bg` | 6.70 | 4.5 | 헤더 보조 글자 |
 | `header-ink-2` | `header-field` | 5.18 | 4.5 | 헤더 보조 글자 |
-| `p1-ink` | `p1-bg` | 9.78 | 4.5 | P1 핵심 숫자 (1024 미만 18px) |
 | `up` | `canvas` | 6.30 | 4.5 | 오름 글자 |
 | `up` | `surface` | 5.71 | 4.5 | 오름 글자 |
 | `up` | `fill` | 4.88 | 4.5 | 오름 글자 |
@@ -168,7 +163,6 @@
 | `focus-ring` | `fill-on-canvas` | 11.72 | 3 | 포커스 표시 |
 | `focus-ring` | `surface-hover` | 12.24 | 3 | 포커스 표시 |
 | `focus-ring` | `surface-float` | 11.72 | 3 | 포커스 표시 |
-| `focus-ring` | `p1-bg` | 13.07 | 3 | 포커스 표시 |
 | `focus-ring` | `fill-on-float` | 13.72 | 3 | 포커스 표시 |
 | `focus-ring-inverse` | `header-bg` | 15.14 | 3 | 헤더 띠 위 포커스 표시 |
 | `ink` | `surface` | 13.72 | 3 | 선택 채움과 면의 경계 |

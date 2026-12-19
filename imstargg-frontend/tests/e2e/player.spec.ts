@@ -10,7 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
  *   실패 → [다시 시도], 머리의 갱신 지연 → [다시 시도]. 다른 스펙 파일에 두지 않는다: 같은 목 서버의 플레이어 갱신을 지우는 초기화가
  *   다른 일꾼에서 겹치면 서로의 전이를 지운다(직렬은 한 파일 안에서만 지켜진다).
  * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0(펼친 전투 포함), 없음 화면 360 · 390 · 768 · 1024 · 1440, 1024 미만 누르는 대상 44px 이상.
- * - 360 · 1440 머리의 '상위 N%' 줄이 한 줄(그림이 글자와 같은 줄)이고 경쟁전 점수 · 줄의 그림이 하나씩만 보인다.
+ * - 360 · 1440 머리의 '상위 N%' 그림이 글자와 같은 줄이고 경쟁전 점수가 하나만 보인다. 띠는 헤더에 붙고 기록 띠가 32px 걸친다.
  */
 
 const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
@@ -72,7 +72,7 @@ test.describe("/players/[tag] 첫 HTML", () => {
     const html = await res.text();
     expect(html).toMatch(/<h1 id="player-name"[^>]*>방랑하는고래<\/h1>/);
     // 픽스처 첫 25전투 중 결과 · 순위가 없는 넷을 빼고 21전투(무승부 넷은 승패에서 뺀다).
-    expect(html).toContain('<p class="isg-recent__title">최근 21전투 · <strong>7승 10패</strong></p>');
+    expect(html).toContain('<p class="isg-recent__title">최근 21전투 · <strong>7승 10패</strong>');
     expect(html).toContain("41%");
     const first = html.slice(html.indexOf('<li class="isg-result-row"'));
     const row = first.slice(0, first.indexOf("</li>"));
@@ -239,42 +239,58 @@ test.describe("/players/[tag] 모양", () => {
     });
   }
 
-  test("P1 은 390 에서 2×2 · 1440 에서 한 줄. 1023 → 1024: 명성 줄은 카드 안으로, 모드별 승률은 접는 카드 → 사이드 카드", async ({ page }) => {
-    const rowsOf = async () =>
-      new Set(await page.locator(".isg-kpi-group > .isg-kpi").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))).size;
+  const record = (page: Page, label: RegExp) =>
+    page.locator(".isg-profile__record").filter({ has: page.locator(".isg-profile__label", { hasText: label }) });
+
+  test("머리의 기록 칸은 390 에서 둘 · 1024 이상에서 네 칸 한 줄. 1023 → 1024: 아래 두 줄이 사라지고 모드별 승률은 접는 카드 → 사이드 카드", async ({ page }) => {
+    const tops = async () =>
+      page.locator(".isg-profile__record").evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).map((e) => Math.round(e.getBoundingClientRect().top)));
     await open(page, OK, 390);
-    expect(await rowsOf()).toBe(2);
+    expect(await tops()).toHaveLength(2);
+    expect(new Set(await tops()).size).toBe(1);
     await page.setViewportSize({ width: 1023, height: 900 });
     await expect(page.getByText("쇼다운 승")).toBeVisible();
-    await expect(page.getByText("듀오 승리")).toBeHidden();
+    await expect(record(page, /^승리$/)).toBeHidden();
     await expect(page.locator("details.isg-card--fold")).toBeVisible();
     await page.setViewportSize({ width: 1024, height: 900 });
     await expect(page.getByText("쇼다운 승")).toBeHidden();
-    await expect(page.getByText("듀오 승리")).toBeVisible();
+    await expect(record(page, /^승리$/)).toBeVisible();
     await expect(page.locator("details.isg-card--fold")).toBeHidden();
     await expect(page.getByRole("heading", { name: "모드별 승률" })).toBeVisible();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    expect(await rowsOf()).toBe(1);
+    expect(await tops()).toHaveLength(4);
+    expect(new Set(await tops()).size).toBe(1);
   });
 
-  for (const width of [360, 1440]) {
-    test(`${width}px: 머리의 '상위 N%' 줄은 그림과 글자가 한 줄이고 경쟁전 점수는 하나만 보인다`, async ({ page }) => {
+  for (const width of WIDTHS) {
+    test(`${width}px: 머리의 띠는 헤더에 붙고 화면 폭을 다 쓰며 기록 띠가 32px 걸친다`, async ({ page }) => {
       await open(page, OK, width);
-      const kpi = (label: RegExp) => page.locator(".isg-kpi-group > .isg-kpi").filter({ has: page.locator(".isg-kpi__label", { hasText: label }) });
-      const height = async (line: ReturnType<Page["locator"]>) => (await line.boundingBox())!.height;
+      const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+      const header = await box("header");
+      const band = await box(".isg-profile__band");
+      const records = await box(".isg-profile__records");
+      expect(Math.round(band.y)).toBe(Math.round(header.y + header.height));
+      expect(Math.round(band.width)).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+      expect(Math.round(band.y + band.height - records.y)).toBe(32);
+    });
+  }
+
+  for (const width of [360, 1440]) {
+    test(`${width}px: 머리의 '상위 N%' 는 그림과 글자가 한 줄이고 경쟁전 점수는 하나만 보인다`, async ({ page }) => {
+      await open(page, OK, width);
       for (const [cell, percent] of [
-        [kpi(/^트로피$/), "상위 64.20%"],
-        [kpi(/^경쟁전/), "상위 0.35%"],
+        [record(page, /^트로피$/), "상위 64.20%"],
+        [record(page, /^경쟁전/), "상위 0.35%"],
       ] as const) {
-        const line = cell.locator("p", { hasText: percent });
+        const line = cell.locator(".isg-profile__sub", { hasText: percent });
         await expect(line).toBeVisible();
-        expect(await height(line)).toBe(await height(cell.locator("p", { hasText: /^최고/ })));
-        // 경쟁전 줄은 폭마다 다른 그림 둘을 두고 하나만 보인다(inline-block 이 숨김을 이기지 않는다).
-        expect(await line.locator("img").evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).length)).toBe(1);
+        const icon = (await line.locator("img").boundingBox())!;
+        const text = (await line.getByText(percent).first().boundingBox())!;
+        expect(icon.y).toBeGreaterThanOrEqual(text.y - 2);
+        expect(icon.y + icon.height).toBeLessThanOrEqual(text.y + 22);
       }
-      const scores = await kpi(/^경쟁전/)
-        .getByText("763", { exact: true })
-        .evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).length);
+      const scores = await record(page, /^경쟁전/)
+        .locator(".isg-profile__aside, .isg-profile__narrow")
+        .evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0 && e.textContent!.includes("763")).length);
       expect(scores).toBe(1);
     });
   }

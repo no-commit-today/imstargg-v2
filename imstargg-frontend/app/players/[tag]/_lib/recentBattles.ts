@@ -41,6 +41,8 @@ export interface RecentSummaryView {
   defeats: number;
   /** 승 ÷ (승 + 패). 둘 다 0 이면 null. */
   winRate: number | null;
+  /** 센 전투의 트로피 변동 합. 트로피가 걸린 판이 없으면 null 이고 머리 줄에 두지 않는다. */
+  trophyChange: number | null;
   tops: TopBrawler[];
   roles: RoleBar[];
 }
@@ -102,12 +104,14 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
       };
     });
 
+  const changes = counted.map((c) => c.battle.trophyChange).filter((n): n is number => n !== null);
   const max = Math.max(0, ...roles.values());
   return {
     counted: summary.counted,
     victories: summary.victories,
     defeats: summary.defeats,
     winRate: summary.winRate,
+    trophyChange: changes.length === 0 ? null : changes.reduce((sum, n) => sum + n, 0),
     tops,
     roles: ROLE_ORDER.map((role) => {
       const count = roles.get(role) ?? 0;

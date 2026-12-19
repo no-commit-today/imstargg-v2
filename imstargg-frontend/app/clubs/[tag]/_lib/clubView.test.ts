@@ -4,7 +4,7 @@ import {
   DEFAULT_MEMBER_SORT,
   sortMemberRows,
   toClubHead,
-  toClubKpis,
+  toClubRecords,
   toDistribution,
   toMemberRow,
 } from "./clubView";
@@ -51,9 +51,9 @@ describe("toClubHead", () => {
   });
 });
 
-describe("toClubKpis", () => {
+describe("toClubRecords", () => {
   it("총 트로피 · 멤버 n/30 · 빈자리 · 평균(반올림) · 필요 트로피", () => {
-    expect(toClubKpis(club())).toEqual({
+    expect(toClubRecords(club())).toEqual({
       trophies: "1,024,330",
       members: "3/30",
       vacancies: "빈자리 27",
@@ -62,8 +62,8 @@ describe("toClubKpis", () => {
     });
   });
 
-  it("멤버 0명이면 평균은 null('–', 분모 0 승률과 같은 규칙) · 0/30 · 빈자리 30", () => {
-    const k = toClubKpis(club({ members: [] }));
+  it("멤버 0명이면 평균은 null(칸을 두지 않는다) · 0/30 · 빈자리 30", () => {
+    const k = toClubRecords(club({ members: [] }));
     expect(k.average).toBeNull();
     expect(k.members).toBe("0/30");
     expect(k.vacancies).toBe("빈자리 30");

@@ -87,29 +87,35 @@ def tail(size, extra=None, computed=None):
             % (json.dumps(props, ensure_ascii=False, separators=(",", ":")), "".join(notes), ", ".join(vals)))
 
 
-def page_desktop(current, main, attrs="", main_cls="l-stack-32", pad_top="var(--space-32)"):
+def _main(shape, main_cls, pad_top, pad_bottom, main, hero):
+    """(여는 쪽, 본문, 닫는 쪽). hero 가 있으면 main 은 폭을 묶지 않고 머리 아래 내용만 묶는다(ProfileHero 는 화면 폭을 다 쓴다)."""
+    box = 'class="l-main-%s %s" style="%spadding-top: %s; padding-bottom: %s"' % (shape, main_cls, "" if hero else "flex: 1; ", pad_top, pad_bottom)
+    if hero:
+        return '  <main class="l-grow">\n  %s\n  <div %s>\n' % (hero, box), main, "</div>\n  </main>"
+    return '  <main %s>\n' % box, main, "</main>"
+
+
+def page_desktop(current, main, attrs="", main_cls="l-stack-32", pad_top="var(--space-32)", hero=""):
     """데스크탑 쪽 틀: 헤더(현재 메뉴) · 본문 · 하단."""
     return ('<div class="l-page" data-theme="{{theme}}"%s>\n'
             '  <dc-import name="HeaderDesktop" current="%s" hint-size="100%%,64px"></dc-import>\n'
-            '  <main class="l-main-desktop %s" style="flex: 1; padding-top: %s; padding-bottom: var(--space-48)">\n'
-            '%s'
-            '  </main>\n'
+            '%s%s'
+            '  %s\n'
             '  <dc-import name="FooterDesktop" hint-size="100%%,140px"></dc-import>\n'
-            '</div>\n') % (attrs, current, main_cls, pad_top, main)
+            '</div>\n') % (attrs, current, *_main("desktop", main_cls, pad_top, "var(--space-48)", main, hero))
 
 
-def page_mobile(tab, main, title=None, attrs="", main_cls="l-stack-24", pad_top="var(--space-16)"):
+def page_mobile(tab, main, title=None, attrs="", main_cls="l-stack-24", pad_top="var(--space-16)", hero=""):
     """모바일 쪽 틀: 상단 바(title 이 없으면 로고) · 본문 · 하단 · 하단 탭(현재 칸)."""
     bar = ('<dc-import name="TopBarMobile" mode="sub" title="%s" hint-size="100%%,48px"></dc-import>' % title if title
            else '<dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>')
     return ('<div class="l-page" data-theme="{{theme}}" data-board="mobile"%s>\n'
             '  %s\n'
-            '  <main class="l-main-mobile %s" style="flex: 1; padding-top: %s; padding-bottom: var(--space-32)">\n'
-            '%s'
-            '  </main>\n'
+            '%s%s'
+            '  %s\n'
             '  <dc-import name="FooterMobile" hint-size="100%%,324px"></dc-import>\n'
             '  <dc-import name="TabBarMobile" current="%s" hint-size="100%%,0px"></dc-import>\n'
-            '</div>\n') % (attrs, bar, main_cls, pad_top, main, tab)
+            '</div>\n') % (attrs, bar, *_main("mobile", main_cls, pad_top, "var(--space-32)", main, hero), tab)
 
 
 def write(name, html):

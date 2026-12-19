@@ -30,7 +30,7 @@ export type PlayerShell =
       renewal: RenewalResponse | null;
       /**
        * 전투 첫 쪽(25개). `battleQueries.playerBattles` 의 첫 쪽과 같은 모양(모델). 404 밖의 API 실패면 null: 쪽 전체 오류가 아니라
-       * 전투 카드 안 상태('전투 기록을 불러오지 못했어요' + 다시 시도)이고 머리의 최근 전투 지표는 '–' 다. 없음(404)은 빈 쪽이다.
+       * 전투 카드 안 상태('전투 기록을 불러오지 못했어요' + 다시 시도)이고 요약 카드를 두지 않는다. 없음(404)은 빈 쪽이다. 배틀 탭만 쓴다.
        */
       battles: SliceResponse<Battle> | null;
       owned: PlayerBrawler[];

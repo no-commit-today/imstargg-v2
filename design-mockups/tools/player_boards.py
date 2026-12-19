@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import maps_boards as maps  # noqa: E402
+import profile_hero as hero  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -321,52 +322,25 @@ def battle_list(shape):
 
 # ── 프로필 · 갱신 · P1 ──
 
-def refresh():
-    return ('<div class="isg-refresh" data-state="ready"><button class="isg-btn isg-btn--primary" type="button">%s전적 갱신</button>'
-            '<div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div></div>' % icon(REFRESH))
-
-
 def refresh_end():
-    # 1024 미만: 프로필 줄 오른쪽 끝, 버튼 아래 문구(디자인 시스템 RefreshButton isg-refresh--end, 요청 15)
+    # 1024 미만은 버튼 아래 문구(요청 15), 1024 이상은 문구가 버튼 왼쪽이다(디자인 시스템 RenewalButton · ProfileHero)
     return ('<div class="isg-refresh isg-refresh--end" data-state="ready"><button class="isg-btn isg-btn--primary" type="button">%s전적 갱신</button>'
             '<div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div></div>' % icon(REFRESH))
 
 
-def club(shape="desktop"):
-    return ('<a class="l-club" href="Club%s.dc.html">' % ("Desktop" if shape == "desktop" else "Mobile") + '<img src="%s" alt="" width="20" height="20"><span>%s</span>%s</a>'
-            % (ASSETS["front"]["icon_club_league_masters"], PLAYER["club"], icon(CHEVRON_RIGHT, "isg-icon isg-icon--sm")))
+def club(cls="", shape="desktop"):
+    return ('<a class="isg-profile__club%s" href="Club%s.dc.html"><img src="%s" alt=""><span>%s</span></a>'
+            % (" " + cls if cls else "", "Desktop" if shape == "desktop" else "Mobile", ASSETS["front"]["icon_club_league_masters"], PLAYER["club"]))
 
 
 def tag_line():
-    return ('<span>%s</span><button class="isg-btn isg-btn--icon" type="button" aria-label="태그 %s 복사">%s</button>'
+    return ('<span>%s</span><button class="isg-btn isg-btn--icon isg-btn--dense" type="button" aria-label="태그 %s 복사">%s</button>'
             % (PLAYER["tag"], PLAYER["tag"], icon(COPY, "isg-icon isg-icon--sm")))
-
-
-def fame():
-    return ('<span class="l-row-4" style="flex-wrap: nowrap"><img src="%s" alt="" width="20" height="20">%s <strong class="l-strong">%s</strong></span>'
-            % (ASSETS["player"]["28000402"], PLAYER["fame"], PLAYER["fame_n"]))
 
 
 def player_icon():
     return ('<span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">H</span>'
             '<img class="isg-avatar__img" src="%s" alt=""></span>' % ASSETS["player"]["28000000"])
-
-
-def kpi(shape, label, value, subs, img=None, img_alt=""):
-    # 값 앞 그림은 디자인 시스템 isg-kpi__icon(꾸밈, alt="", 1024 미만 16 · 간격 4, 이상 28 · 간격 8, 요청 14)
-    pic = '<img class="isg-kpi__icon" src="%s" alt="">' % img if img else ''
-    # 작은 줄은 글자, 또는 (글자, 덧붙일 클래스) — 값이 없으면 줄째 빠지는 백분위 줄에 쓴다
-
-    def sub(s):
-        text, cls = s if isinstance(s, tuple) else (s, "")
-        return '<p class="isg-kpi__sub%s">%s</p>' % (" " + cls if cls else "", text)
-    return ('<div class="isg-kpi" data-shape="%s"><p class="isg-kpi__label">%s</p><p class="isg-kpi__value">%s%s</p>%s</div>'
-            % (shape, label, pic, value, "".join(sub(s) for s in subs)))
-
-
-# 최근 25전투에서 나온 값. 목록 상태가 '기록 없음'(empty)이나 '불러오기 실패'(error)이면 값은 –(ink-3), 작은 줄은 빈다
-# (외부 검토 2026-12-06: 빈 목록 위에 '15승 10패'가 함께 보였다. 2026-12-07 점검 F1: 실패에서도 남았다, 디자인 시스템 KeyMetric)
-RECENT = '<span class="l-has-recent">%s</span><span class="l-no-recent">–</span>'
 
 
 # 백분위(상위 N%, 결정 기록 69장). 값은 플레이어 백분위 API 의 글자 그대로이고 화면은 '상위 ' 와 '%' 만 붙인다.
@@ -377,27 +351,41 @@ PCT_RANKED = "0.35"
 
 def pct_text(value):
     """'상위 N%' 앞에 순위표 그림(팬 키트 icon_leaderboards, 꾸밈)을 둔다(사람 지시 2026-12-13)."""
-    return '<img class="l-pct-icon" src="%s" alt="">상위 %s%%' % (ASSETS["fankit"]["icon_leaderboards"], value)
+    return '<img class="isg-profile__sub-icon" src="%s" alt="">상위 %s%%' % (ASSETS["fankit"]["icon_leaderboards"], value)
 
 
-def p1(shape):
-    # 경쟁전 점수에는 '엘로' 라는 말을 쓰지 않는다(사람 지시 2026-12-13).
-    # 1024 이상: 점수를 랭크 이름 옆에 작게 둔다. 자리가 모자라면(긴 이름 + 좁은 칸) 점수만 아래 줄로 내려간다.
-    # 1024 미만: 이름만으로 칸이 찬다(360 에서 '다이아몬드 III' 134 / 136px). 점수는 첫 작은 줄 맨 앞이고 그림이 '상위' 와 가른다
-    if shape == "desktop":
-        rank = '<span class="l-kpi-rank"><span class="l-kpi-name">마스터 II</span><span class="l-kpi-score body-strong">9,250</span></span>'
-        subs = [(pct_text(PCT_RANKED), "l-has-pct"), "최고 마스터 III 9,512 · 프로 11,979"]
-    else:
-        rank = "마스터 II"
-        subs = ['9,250<span class="l-has-pct l-pct-after">%s</span>' % pct_text(PCT_RANKED), "최고 마스터 III · 프로"]
-    return ('<div class="isg-kpi-group l-kpi4" data-shape="%s">' % shape
-            # 트로피 칸: '최고' 줄 앞 작은 줄. 작은 줄은 칸마다 둘까지(디자인 시스템 KeyMetric)
-            + kpi(shape, "트로피", "36,670", [(pct_text(PCT_TROPHY), "l-has-pct"), "최고 37,120"], ASSETS["front"]["icon_trophy"])
-            # 경쟁전 작은 줄은 칸마다 둘(디자인 시스템 KeyMetric). 데스크탑은 칸이 넓어 둘째 줄에 숫자를 붙인다(요청 15 · 16)
-            + kpi(shape, "경쟁전 시즌 51", rank, subs, ASSETS["ranked"]["masters_2"])
-            + kpi(shape, "최근 25전투 승률", RECENT % "60%", ["<span class=\"l-has-recent\">15승 10패</span>"])
-            + kpi(shape, "트로피 변동", RECENT % "+84", ["<span class=\"l-has-recent\">최근 25전투</span>"])
-            + '</div>')
+def records(shape, ranked):
+    """기록 띠(결정 기록 71장). 1024 이상 트로피 · 경쟁전 · 명성 · 승리, 1024 미만 트로피 + 둘째 칸(경쟁전, 없으면 명성).
+    값이 없는 칸은 두지 않는다. 경쟁전 점수에는 '엘로' 라는 말을 쓰지 않는다(사람 지시 2026-12-13)."""
+    trophy = hero.record("트로피", "36,670", hero.sub('<span>%s</span><span>최고 37,120</span>' % pct_text(PCT_TROPHY), "isg-profile__sub--join l-has-pct")
+                         + hero.sub("최고 37,120", "l-no-pct"), img=ASSETS["front"]["icon_trophy"])
+    rank = ''
+    if ranked:
+        wide = ' <span class="isg-profile__wide">%s</span>'
+        rank = hero.record("경쟁전 시즌 51", "마스터 II",
+                           hero.sub('<span class="isg-profile__narrow">9,250 · </span>%s' % pct_text(PCT_RANKED), "l-has-pct")
+                           + hero.sub("9,250", "l-no-pct isg-profile__narrow")
+                           + hero.sub("최고 마스터 III%s · 프로%s" % (wide % "9,512", wide % "11,979")),
+                           img=ASSETS["ranked"]["masters_2"], rank=True, aside=hero.aside("9,250", wide=True))
+    fame = hero.record("명성", "태양 II", hero.sub("레벨 %s · 프레스티지 %s" % (PLAYER["level"], PLAYER["prestige"])), img=ASSETS["player"]["28000402"],
+                       aside=hero.aside(PLAYER["fame_n"]), cls="isg-profile__wide" if ranked else "")
+    wins = hero.record("승리", "18,452", hero.sub("솔로 1,204 · 듀오 2,318"), aside=hero.aside("3v3"), cls="isg-profile__wide")
+    return '<dl class="isg-profile__records l-rank-%s">%s</dl>' % ("shown" if ranked else "none", trophy + rank + fame + wins)
+
+
+def lines():
+    """1024 미만의 두 줄. 명성이 칸에 들면(경쟁전 없음) 첫 줄을 뺀다."""
+    dot = '<span aria-hidden="true">·</span>'
+    first = dot.join(['<span>레벨 <strong>%s</strong></span>' % PLAYER["level"], '<span>프레스티지 <strong>%s</strong></span>' % PLAYER["prestige"],
+                      '<span><img src="%s" alt="">%s <strong>%s</strong></span>' % (ASSETS["player"]["28000402"], PLAYER["fame"], PLAYER["fame_n"])])
+    second = dot.join(['<span>3v3 승 <strong>18,452</strong></span>', '<span>쇼다운 승 <strong>3,522</strong></span>', club(shape="mobile")])
+    return '<p class="isg-profile__line l-rank-shown">%s</p><p class="isg-profile__line">%s</p>' % (first, second)
+
+
+def profile(shape):
+    tagline = tag_line() + '<span class="isg-profile__bar isg-profile__wide" aria-hidden="true"></span>' + club("isg-profile__wide")
+    return hero.hero(shape, PLAYER["name"], player_icon(), tagline, refresh_end(), records(shape, True) + records(shape, False),
+                     lines=lines() if shape == "mobile" else "")
 
 
 def tabs(shape, current="battle"):
@@ -456,7 +444,7 @@ def summary(shape):
         tops = '<div class="isg-recent__group"><p class="isg-recent__label">많이 쓴 브롤러</p><ul class="isg-recent__tops">%s</ul></div>' % rows
     # 1024 미만 플레이어 화면에는 많이 쓴 브롤러를 두지 않는다: 첫 화면에 방금 한 판이 들게(디자인 시스템 RecentSummary, 요청 15 사람 선택 '방금 한 판까지')
     return ('<section class="isg-card l-recent l-filtered" data-shape="%s" aria-label="최근 25전투 요약"><div class="isg-card__body" style="padding-top: var(--space-16)">'
-            '<div class="isg-recent" data-shape="%s"><p class="isg-recent__title">최근 25전투 · <strong>15승 10패</strong></p>'
+            '<div class="isg-recent" data-shape="%s"><p class="isg-recent__title">최근 25전투 · <strong>15승 10패</strong> · 트로피 <span class="isg-delta isg-delta--up">+84</span></p>'
             '<div class="isg-recent__body">%s%s%s</div></div></div></section>' % (shape, shape, donut(), tops, roles))
 
 
@@ -492,73 +480,42 @@ def modes(shape):
 
 # ── 보드 ──
 
-def profile_desktop():
-    return ('<section class="isg-card l-profile" data-shape="desktop" aria-labelledby="player-name">'
-            '%s<div class="l-stack-4" style="flex: 1; min-width: 0">'
-            '<h1 id="player-name" class="title-1 l-reset">%s</h1>'
-            '<div class="l-row-8 small" style="color: var(--ink-2)">%s<span class="l-divider" aria-hidden="true"></span>%s</div>'
-            '<div class="l-row-8 small l-meta" style="color: var(--ink-2)"><span>레벨 <strong class="l-strong">%s</strong></span><span>프레스티지 합계 <strong class="l-strong">%s</strong></span>%s</div>'
-            '<div class="l-row-8 small l-meta" style="color: var(--ink-2)"><span>3v3 승리 <strong class="l-strong">18,452</strong></span>'
-            '<span>솔로 승리 <strong class="l-strong">1,204</strong></span><span>듀오 승리 <strong class="l-strong">2,318</strong></span></div>'
-            '</div>%s</section>'
-            % (player_icon(), PLAYER["name"], tag_line(), club(), PLAYER["level"], PLAYER["prestige"], fame(), refresh()))
-
-
-def profile_mobile():
-    # 얼굴 · 이름 칸 · 전적 갱신(isg-refresh--end, 요청 15). 이름 칸에는 이름과 태그 · 복사만 둔다.
-    # 레벨 · 클럽은 아래 명성 두 줄로 내렸다(요청 16, 360 에서 이름 칸이 128px 이라 클럽 링크가 사라졌다)
-    return ('<section class="l-row-12 l-who-row" aria-labelledby="player-name">%s<div class="l-stack-4 l-who">'
-            '<h1 id="player-name" class="title-2 l-reset l-ellipsis">%s</h1>'
-            '<div class="l-row-4 caption l-who__tag" style="color: var(--ink-2)">%s</div></div>%s</section>'
-            % (player_icon(), PLAYER["name"], tag_line(), refresh_end()))
-
-
-def gray_mobile():
-    # 명성 두 줄: 레벨 · 명성 · 프레스티지 / 3v3 · 쇼다운 · 클럽 링크(끝, 긴 이름은 말줄임). 줄마다 한 줄(요청 16)
-    return ('<div class="l-stack-4 caption l-gray" style="color: var(--ink-2)">'
-            '<div class="l-row-8 l-gray__line"><span>레벨 <strong class="l-strong">%s</strong></span>%s<span>프레스티지 합계 <strong class="l-strong">%s</strong></span></div>'
-            '<div class="l-row-8 l-gray__line"><span>3v3 승 <strong class="l-strong">18,452</strong></span><span>쇼다운 승 <strong class="l-strong">3,522</strong></span>%s</div></div>'
-            % (PLAYER["level"], fame(), PLAYER["prestige"], club("mobile")))
-
-
 def desktop():
-    profile = profile_desktop()
-    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}" data-rank="{{rankState}}">\n'
             '  <dc-import name="HeaderDesktop" current="none" hint-size="100%,64px"></dc-import>\n'
-            '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">\n'
-            '    ' + profile + '\n'
-            '    ' + p1("desktop") + '\n'
+            '  <main class="l-grow">\n'
+            '  ' + profile("desktop") + '\n'
+            '  <div class="l-main-desktop l-stack-24" style="padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
             '    ' + tabs("desktop") + '\n'
             '    <div class="l-cols">\n'
             '      <div class="l-stack-16 l-col-main l-col-battle">' + filters("desktop") + summary("desktop") + battle_list("desktop") + '</div>\n'
             '      <aside class="l-stack-16 l-col-side" aria-label="최근 전투 요약">' + modes("desktop") + '</aside>\n'
             '    </div>\n'
+            '  </div>\n'
             '  </main>\n'
             '  <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>\n'
             '</div>\n')
 
 
 def mobile():
-    profile = profile_mobile()
-    gray = gray_mobile()
-    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}" data-board="mobile">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}" data-rank="{{rankState}}" data-board="mobile">\n'
             '  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>\n'
-            '  <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
-            '    ' + profile + '\n'
-            '    ' + p1("mobile") + '\n'
-            '    ' + gray + '\n'
+            '  <main class="l-grow">\n'
+            '  ' + profile("mobile") + '\n'
+            '  <div class="l-main-mobile l-stack-16" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
             '    ' + tabs("mobile") + '\n'
             '    ' + filters("mobile") + '\n'
             '    ' + summary("mobile") + '\n'
             '    ' + battle_list("mobile") + '\n'
             '    ' + modes("mobile") + '\n'
+            '  </div>\n'
             '  </main>\n'
             '  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>\n'
             '  <dc-import name="TabBarMobile" current="none" hint-size="100%,0px"></dc-import>\n'
             '</div>\n')
 
 
-HEAD_OPEN = '''<!doctype html>
+HEAD_OPEN = hero.link('''<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -573,56 +530,29 @@ HEAD_OPEN = '''<!doctype html>
 <helmet>
 <style>
 body{margin:0}
-'''
+''')
 
-# 두 플레이어 탭 보드가 같이 쓰는 규칙(프로필 카드 · P1). 한쪽만 고치면 탭을 오갈 때 머리가 달라진다
+# 두 플레이어 탭 보드와 클럽 보드가 같이 쓰는 규칙. 머리의 모양은 디자인 시스템 ProfileHero 가 맡고(profile_hero.py), 여기는 조절과 쪽 틀만 둔다
 CSS_PROFILE = '''/* 조립 부품(디자인 시스템에 없음, 결정 기록 26장). 값은 토큰만 쓴다 */
 .l-row-6 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
 .l-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-num { font-variant-numeric: tabular-nums; text-align: right; justify-self: end; }
-.l-strong { color: var(--ink); }
-.l-divider { width: 1px; height: 16px; background: var(--line); }
 .l-tag { display: inline-flex; align-items: center; flex: none; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6); background: var(--control-bg); color: var(--ink-2); }
-.l-club { display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--touch-min); color: var(--ink-2); text-decoration: none; }
-.l-club > img { object-fit: contain; }
-/* 1024 미만 프로필 줄: 얼굴 · 이름 칸 · 전적 갱신(오른쪽 끝). 이름 칸이 남는 폭을 쓰고, 이름 · 태그 줄은 한 줄(요청 15 · 16) */
-.l-who-row { flex-wrap: nowrap; }
-.l-who { flex: 1 1 auto; min-width: 0; }
-.l-who__tag { flex-wrap: nowrap; min-width: 0; }
-.l-who__tag > * { flex: none; }
-/* 1024 미만 명성 두 줄: 줄마다 한 줄, 끝의 클럽 링크만 줄어 이름을 말줄임한다(요청 16) */
-.l-gray__line { flex-wrap: nowrap; min-width: 0; }
-.l-gray__line > * { flex: none; }
-.l-gray__line > .l-club { flex: 0 1 auto; min-width: 0; }
-.l-gray__line > .l-club > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.l-gray__line > .l-club > img, .l-gray__line > .l-club > .isg-icon { flex: none; }
-/* 클럽 링크의 누르는 상자 44px 는 위아래 14px 씩 줄 밖으로 걸쳐 둘째 줄을 캡션 줄 높이 16 그대로 둔다(Card 머리 셀렉트와 같은 방식, 첫 전투 행 718 유지).
-   배지 20 은 줄 위아래로 2px 씩 나오지만 위 줄 그림과 가로로 떨어져 있다. 상자는 위로 명성 첫 줄(누르는 것 없음)에 걸치고, 아래 탭과는 2px 떨어진다 */
-.l-gray__line > .l-club { height: var(--touch-min); min-height: 0; margin-block: calc((var(--lh-small) - var(--touch-min)) / 2); }
-/* 프로필 카드(데스크탑) */
-.l-profile { display: flex; align-items: center; gap: var(--space-20); padding: var(--space-20) var(--space-24); }
-.l-meta { min-height: var(--lh-small); }
-/* P1: 네 칸을 한 줄에. 디자인 시스템 묶음은 1024 이상에서 칸을 320px 까지로 묶어 1440 의 내용 폭(1232)에 셋만 든다 */
-.l-kpi4[data-shape="desktop"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* 최근 25전투 값: 배틀 탭의 목록 상태가 '기록 없음' · '불러오기 실패'면 값 대신 –(ink-3), 작은 줄은 비우고, 그 값으로 만든 카드는 숨긴다(디자인 시스템 KeyMetric · RecentSummary) */
-.l-no-recent { display: none; color: var(--ink-3); }
-:is([data-list="empty"], [data-list="error"]) :is(.l-has-recent, .l-recent) { display: none; }
-:is([data-list="empty"], [data-list="error"]) .l-no-recent { display: inline; }
-/* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. 필터 위 P1 은 전체 25전투 그대로(점검 F2).
+/* 머리(ProfileHero)는 화면 폭을 다 쓴다: main 은 폭을 묶지 않고, 머리 아래 내용만 l-main-* 로 묶는다 */
+.l-grow { flex: 1; min-width: 0; }
+/* 최근 25전투에서 나온 카드(요약 · 모드별 승률): 목록 상태가 '기록 없음' · '불러오기 실패'면 숨긴다(디자인 시스템 RecentSummary) */
+:is([data-list="empty"], [data-list="error"]) .l-recent { display: none; }
+/* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. (점검 F2).
    모드 셀렉트는 '최근 전투' 카드 머리(요약보다 아래)라 목록만 좁힌다: 요약은 유형 칩만 따른다(요청 15) */
 [data-list="no-result"] .l-filtered { display: none; }
 /* 백분위(조절 '백분위', 결정 기록 69장): 값이 없으면 줄 · 구절 · 항목을 두지 않는다. l-no-pct 는 값이 없을 때만 보이는 것(표 칸의 –) */
 .l-no-pct { display: none; }
 [data-pct="none"] .l-has-pct { display: none; }
 [data-pct="none"] .l-no-pct { display: inline; }
-/* '상위 N%%' 앞의 순위표 그림(꾸밈). 작은 줄 글자(13px)에 맞춘다. 1024 미만은 12px 이고, 경쟁전 줄에서는 점수 뒤에 서서 점수와 '상위' 를 가른다 */
-.l-pct-icon { width: 14px; height: 14px; margin-right: var(--space-4); vertical-align: -2px; object-fit: contain; }
-[data-shape="mobile"] .l-pct-icon { width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; }
-.l-pct-after > .l-pct-icon { margin-left: var(--space-4); }
-/* 경쟁전 칸의 점수(1024 이상): 랭크 이름 옆 작은 수. 이름은 끊지 않고, 자리가 모자라면 점수만 아래 줄로 내려간다(내려간 줄은 점수 글자 높이) */
-.l-kpi-rank { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); min-width: 0; }
-.l-kpi-name { white-space: nowrap; }
-.l-kpi-score { letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+[data-pct="none"] .isg-profile__sub.l-no-pct { display: block; }
+[data-pct="none"] [data-shape="desktop"] .isg-profile__sub.l-no-pct.isg-profile__narrow { display: none; }
+/* 경쟁전(조절 rankState, 결정 기록 71장): 기록이 없거나 지금 랭크가 없으면 칸을 두지 않는다 */
+[data-rank="shown"] .l-rank-none, [data-rank="none"] .l-rank-shown { display: none; }
 '''
 
 CSS_BATTLE = '''/* 두 단(데스크탑): 전투 + 사이드. 1024 에서는 사이드가 아래로 내려간다 */
@@ -715,7 +645,7 @@ HEAD_CLOSE = '''</style>
 HEAD = HEAD_OPEN + CSS_PROFILE + CSS_BATTLE + CSS_RESULT + HEAD_CLOSE
 
 TAIL = '''</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"listState":{"editor":"enum","options":["list","end","error","empty","no-result"],"default":"list"},"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},"$preview":{"width":%d,"height":%d}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"listState":{"editor":"enum","options":["list","end","error","empty","no-result"],"default":"list"},"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},"rankState":{"editor":"enum","options":["shown","none"],"default":"shown"},"$preview":{"width":%d,"height":%d}}'>
 class Component extends DCLogic {
   renderVals() {
     // listState: 와이어프레임 데스크탑의 '목록의 다른 상태' 견본(목록 · 목록 끝 · 불러오기 실패 · 기록 없음 · 필터 결과 없음)
@@ -724,7 +654,8 @@ class Component extends DCLogic {
     const type = listState === 'no-result' ? 'friendly' : 'all';
     const on = (t) => (type === t ? 'true' : 'false');
     // pctState: 백분위(상위 N%%) 값이 있는 모양(shown)과 없는 모양(none, API 실패 · 값 없음)
-    return { theme: this.props.theme ?? 'light', listState: listState, pctState: this.props.pctState ?? 'shown',
+    // rankState: 경쟁전 기록이 있는 모양(shown)과 기록이나 지금 랭크가 없는 모양(none)
+    return { theme: this.props.theme ?? 'light', listState: listState, pctState: this.props.pctState ?? 'shown', rankState: this.props.rankState ?? 'shown',
       typeAll: on('all'), typeTrophy: on('trophy'), typeRanked: on('ranked'), typeFriendly: on('friendly'), typeOther: on('other') };
   }
 }
@@ -734,6 +665,7 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
+    hero.sync()
     for name, fn, title, size in (("PlayerDesktop", desktop, "플레이어 배틀 — 데스크탑", (1440, 2600)),
                                   ("PlayerMobile", mobile, "플레이어 배틀 — 모바일", (390, 3700))):
         (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + fn() + TAIL % size, encoding="utf-8")
