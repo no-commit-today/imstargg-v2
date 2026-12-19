@@ -24,7 +24,7 @@ class BrawlerEnemyBattleResultPatchStatsAggregatorTest {
         val teams = listOf(listOf(collectionPlayer(1)), listOf(collectionPlayer(2)))
         val sut = BrawlerEnemyBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 1))
-        sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 2, battleKey = "other"))
+        sut.aggregate(statsResultBattle(teams = teams, eventBrawlStarsId = 2, battleKey = "other"))
 
         assertThat(sut.toCounts().toList()).hasSize(2)
         assertThat(
@@ -54,7 +54,7 @@ class BrawlerEnemyBattleResultPatchStatsAggregatorTest {
         sut.aggregate(statsResultBattle(teams, battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()))
         sut.aggregate(
             statsResultBattle(
-                teams,
+                teams = teams,
                 result = BattleResult.DRAW.code,
                 battleKey = "other",
                 battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant(),

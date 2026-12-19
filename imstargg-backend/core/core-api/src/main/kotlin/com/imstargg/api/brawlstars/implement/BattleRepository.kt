@@ -64,7 +64,12 @@ class BattleRepository(
         return Slice(
             content =
                 battleSlice.content.map { battle ->
-                    toBattle(battle, teamPlayersByBattleId[battle.id] ?: emptyList(), brawlers, eventsById)
+                    toBattle(
+                        entity = battle,
+                        teamPlayers = teamPlayersByBattleId[battle.id] ?: emptyList(),
+                        brawlers = brawlers,
+                        eventsById = eventsById,
+                    )
                 },
             hasNext = battleSlice.hasNext(),
         )
@@ -87,7 +92,7 @@ class BattleRepository(
             starPlayerTag = entity.starPlayerBrawlStarsTag?.let { BrawlStarsTag(it) },
             rank = entity.battleRank,
             trophyChange = entity.trophyChange,
-            teams = toTeams(battleType, teamPlayers, brawlers),
+            teams = toTeams(battleType = battleType, teamPlayers = teamPlayers, brawlers = brawlers),
         )
     }
 
@@ -97,7 +102,7 @@ class BattleRepository(
         brawlers: Brawlers,
     ): List<List<BattlePlayer>> =
         teamPlayers.toTeams().map { team ->
-            team.map { player -> toBattlePlayer(battleType, player, brawlers) }
+            team.map { player -> toBattlePlayer(battleType = battleType, player = player, brawlers = brawlers) }
         }
 
     private fun toBattlePlayer(
@@ -114,7 +119,7 @@ class BattleRepository(
                 } else {
                     null
                 },
-            brawler = toBattlePlayerBrawler(battleType, player.brawler, brawlers),
+            brawler = toBattlePlayerBrawler(battleType = battleType, brawler = player.brawler, brawlers = brawlers),
         )
 
     private fun toBattlePlayerBrawler(

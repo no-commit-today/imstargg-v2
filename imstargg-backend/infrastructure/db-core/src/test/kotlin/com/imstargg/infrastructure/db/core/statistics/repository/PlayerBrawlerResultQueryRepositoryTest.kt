@@ -29,17 +29,24 @@ class PlayerBrawlerResultQueryRepositoryTest(
     fun `본인 브롤러의 결과별 카운트를 집계한다`() {
         // given
         val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
-        saveOwnBattle(player, "2026-04-10T12:00:00+09:00", "ranked", "victory", 16000000L)
-        saveOwnBattle(player, "2026-04-11T12:00:00+09:00", "ranked", "victory", 16000000L)
-        saveOwnBattle(player, "2026-04-12T12:00:00+09:00", "ranked", "defeat", 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-10T12:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-11T12:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-12T12:00:00+09:00", type = "ranked", result = "defeat", brawlerId = 16000000L)
 
         // when
-        val result = sut.aggregatePlayerBrawlerResults(player.id!!, "#ME", "ranked", startAt, endAt)
+        val result =
+            sut.aggregatePlayerBrawlerResults(
+                playerId = player.id!!,
+                playerTag = "#ME",
+                battleTypeCode = "ranked",
+                startAt = startAt,
+                endAt = endAt,
+            )
 
         // then
         assertThat(result).containsExactlyInAnyOrder(
-            PlayerBrawlerResultProjection(16000000L, "victory", 2L),
-            PlayerBrawlerResultProjection(16000000L, "defeat", 1L),
+            PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000000L, result = "victory", count = 2L),
+            PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000000L, result = "defeat", count = 1L),
         )
     }
 
@@ -73,54 +80,82 @@ class PlayerBrawlerResultQueryRepositoryTest(
         )
 
         // when
-        val result = sut.aggregatePlayerBrawlerResults(player.id!!, "#ME", "ranked", startAt, endAt)
+        val result =
+            sut.aggregatePlayerBrawlerResults(
+                playerId = player.id!!,
+                playerTag = "#ME",
+                battleTypeCode = "ranked",
+                startAt = startAt,
+                endAt = endAt,
+            )
 
         // then
-        assertThat(result).containsExactly(PlayerBrawlerResultProjection(16000111L, "victory", 1L))
+        assertThat(result).containsExactly(PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000111L, result = "victory", count = 1L))
     }
 
     @Test
     fun `시즌 시각 경계(startAt 이상 endAt 미만)만 집계한다`() {
         // given
         val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
-        saveOwnBattle(player, "2026-03-31T23:59:59+09:00", "ranked", "victory", 16000000L) // startAt 이전 → 제외
-        saveOwnBattle(player, "2026-04-01T00:00:00+09:00", "ranked", "victory", 16000000L) // startAt 포함
-        saveOwnBattle(player, "2026-04-30T23:59:59+09:00", "ranked", "victory", 16000000L) // endAt 직전 포함
-        saveOwnBattle(player, "2026-05-01T00:00:00+09:00", "ranked", "victory", 16000000L) // endAt → 제외
+        saveOwnBattle(player = player, at = "2026-03-31T23:59:59+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-01T00:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-30T23:59:59+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-05-01T00:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
 
         // when
-        val result = sut.aggregatePlayerBrawlerResults(player.id!!, "#ME", "ranked", startAt, endAt)
+        val result =
+            sut.aggregatePlayerBrawlerResults(
+                playerId = player.id!!,
+                playerTag = "#ME",
+                battleTypeCode = "ranked",
+                startAt = startAt,
+                endAt = endAt,
+            )
 
         // then
-        assertThat(result).containsExactly(PlayerBrawlerResultProjection(16000000L, "victory", 2L))
+        assertThat(result).containsExactly(PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000000L, result = "victory", count = 2L))
     }
 
     @Test
     fun `요청한 battleType 코드와 다른 배틀은 제외한다`() {
         // given
         val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
-        saveOwnBattle(player, "2026-04-10T12:00:00+09:00", "ranked", "victory", 16000000L)
-        saveOwnBattle(player, "2026-04-10T13:00:00+09:00", "friendly", "victory", 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-10T12:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-10T13:00:00+09:00", type = "friendly", result = "victory", brawlerId = 16000000L)
 
         // when
-        val result = sut.aggregatePlayerBrawlerResults(player.id!!, "#ME", "ranked", startAt, endAt)
+        val result =
+            sut.aggregatePlayerBrawlerResults(
+                playerId = player.id!!,
+                playerTag = "#ME",
+                battleTypeCode = "ranked",
+                startAt = startAt,
+                endAt = endAt,
+            )
 
         // then
-        assertThat(result).containsExactly(PlayerBrawlerResultProjection(16000000L, "victory", 1L))
+        assertThat(result).containsExactly(PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000000L, result = "victory", count = 1L))
     }
 
     @Test
     fun `result 가 null 인 배틀은 제외한다`() {
         // given
         val player = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
-        saveOwnBattle(player, "2026-04-10T12:00:00+09:00", "ranked", "victory", 16000000L)
-        saveOwnBattle(player, "2026-04-10T13:00:00+09:00", "ranked", null, 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-10T12:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
+        saveOwnBattle(player = player, at = "2026-04-10T13:00:00+09:00", type = "ranked", result = null, brawlerId = 16000000L)
 
         // when
-        val result = sut.aggregatePlayerBrawlerResults(player.id!!, "#ME", "ranked", startAt, endAt)
+        val result =
+            sut.aggregatePlayerBrawlerResults(
+                playerId = player.id!!,
+                playerTag = "#ME",
+                battleTypeCode = "ranked",
+                startAt = startAt,
+                endAt = endAt,
+            )
 
         // then
-        assertThat(result).containsExactly(PlayerBrawlerResultProjection(16000000L, "victory", 1L))
+        assertThat(result).containsExactly(PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000000L, result = "victory", count = 1L))
     }
 
     @Test
@@ -128,7 +163,7 @@ class PlayerBrawlerResultQueryRepositoryTest(
         // given
         val me = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#ME").build())
         val other = playerJpaRepository.save(aPlayerEntity().withBrawlStarsTag("#OTHER").build())
-        saveOwnBattle(me, "2026-04-10T12:00:00+09:00", "ranked", "victory", 16000000L)
+        saveOwnBattle(player = me, at = "2026-04-10T12:00:00+09:00", type = "ranked", result = "victory", brawlerId = 16000000L)
         val otherBattle =
             battleJpaRepository.save(
                 aBattleEntity()
@@ -148,10 +183,17 @@ class PlayerBrawlerResultQueryRepositoryTest(
         )
 
         // when
-        val result = sut.aggregatePlayerBrawlerResults(me.id!!, "#ME", "ranked", startAt, endAt)
+        val result =
+            sut.aggregatePlayerBrawlerResults(
+                playerId = me.id!!,
+                playerTag = "#ME",
+                battleTypeCode = "ranked",
+                startAt = startAt,
+                endAt = endAt,
+            )
 
         // then
-        assertThat(result).containsExactly(PlayerBrawlerResultProjection(16000000L, "victory", 1L))
+        assertThat(result).containsExactly(PlayerBrawlerResultProjection(brawlerBrawlStarsId = 16000000L, result = "victory", count = 1L))
     }
 
     private fun saveOwnBattle(

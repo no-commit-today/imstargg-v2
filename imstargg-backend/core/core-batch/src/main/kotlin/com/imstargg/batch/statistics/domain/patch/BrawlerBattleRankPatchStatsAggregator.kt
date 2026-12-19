@@ -54,14 +54,14 @@ class BrawlerBattleRankPatchStatsAggregator : PatchStatsAggregator<StatsRankBatt
         if (battle.battleDate < CollectionEventModeType.RANK_LOBBY_START_DATE) {
             if (StatsBotBattlePolicy.rankLobby(battle)?.isBotLobby() == true) return
             for (team in battle.playerTeams()) {
-                countTeam(battle, battleType, team, battle.battleRank)
+                countTeam(battle = battle, battleType = battleType, team = team, rank = battle.battleRank)
             }
         } else {
             val lobby = StatsBotBattlePolicy.rankLobby(battle) ?: return
             if (lobby.isBotLobby() || lobby.hasDefaultNamePlayer()) return
             if (!battle.rankMatchesTeamIndex()) return
             battle.teams.forEachIndexed { teamIdx, team ->
-                countTeam(battle, battleType, team, teamIdx + 1)
+                countTeam(battle = battle, battleType = battleType, team = team, rank = teamIdx + 1)
             }
         }
     }

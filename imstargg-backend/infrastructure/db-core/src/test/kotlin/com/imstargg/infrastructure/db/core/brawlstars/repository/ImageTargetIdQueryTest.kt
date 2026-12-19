@@ -48,9 +48,9 @@ class ImageTargetIdQueryTest(
     @Test
     fun `클럽 멤버의 아이콘 id 를 중복 없이 읽는다`() {
         val club = clubJpaRepository.save(aClubEntity().withBrawlStarsTag("#CCC1").build())
-        clubMemberJpaRepository.save(memberOf(club, "#AAA1", 28000003L))
-        clubMemberJpaRepository.save(memberOf(club, "#AAA2", 28000003L))
-        clubMemberJpaRepository.save(memberOf(club, "#AAA3", 28000004L))
+        clubMemberJpaRepository.save(memberOf(club = club, tag = "#AAA1", iconId = 28000003L))
+        clubMemberJpaRepository.save(memberOf(club = club, tag = "#AAA2", iconId = 28000003L))
+        clubMemberJpaRepository.save(memberOf(club = club, tag = "#AAA3", iconId = 28000004L))
 
         assertThat(clubMemberJpaRepository.findDistinctIconBrawlStarsIds())
             .containsExactlyInAnyOrder(28000003L, 28000004L)

@@ -39,7 +39,7 @@ class StatsCheckpointJpaRepositoryTest(
         // given
         val saved =
             sut.saveAndFlush(
-                aCheckpoint(StatsType.BRAWLER_PAIR_BATTLE_RESULT, patchId = 1L, appliedEndDate = null, lastBattleAt = null),
+                aCheckpoint(statsType = StatsType.BRAWLER_PAIR_BATTLE_RESULT, patchId = 1L, appliedEndDate = null, lastBattleAt = null),
             )
 
         // when

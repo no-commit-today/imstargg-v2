@@ -53,7 +53,7 @@ class BrawlerBattleResultPatchStatsAggregatorTest {
         sut.aggregate(statsResultBattle(teams, battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()))
         sut.aggregate(
             statsResultBattle(
-                teams,
+                teams = teams,
                 result = BattleResult.DEFEAT.code,
                 battleKey = "other",
                 battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant(),

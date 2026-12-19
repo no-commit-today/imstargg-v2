@@ -55,10 +55,10 @@ class PinnedViolationsTest {
 
     @Test
     fun `실패 메시지는 개수와 함께 정렬해 한 줄에 하나씩 적는다`() {
-        val first = Violation("B_RULE", "b/File.kt", "b.Target")
-        val second = Violation("A_RULE", "z/File.kt", "z.Target")
-        val third = Violation("A_RULE", "a/File.kt", "a.Target")
-        val vanished = Violation("C_RULE", "c/File.kt", "c.Target")
+        val first = Violation(rule = "B_RULE", source = "b/File.kt", target = "b.Target")
+        val second = Violation(rule = "A_RULE", source = "z/File.kt", target = "z.Target")
+        val third = Violation(rule = "A_RULE", source = "a/File.kt", target = "a.Target")
+        val vanished = Violation(rule = "C_RULE", source = "c/File.kt", target = "c.Target")
 
         assertThatThrownBy { assertPinned(setOf(first, second, third), setOf(vanished)) }
             .isInstanceOf(AssertionError::class.java)

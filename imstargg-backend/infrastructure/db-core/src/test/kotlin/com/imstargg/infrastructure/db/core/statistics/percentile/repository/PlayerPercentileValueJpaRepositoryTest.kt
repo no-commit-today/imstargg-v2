@@ -83,7 +83,7 @@ class PlayerPercentileValueJpaRepositoryTest(
         entityManager.clear()
 
         // when
-        val result = sut.findAllRowsAfter(t, 0L, 10L)
+        val result = sut.findAllRowsAfter(receivedAt = t, collectionPlayerId = 0L, limit = 10L)
 
         // then
         assertThat(result).hasSize(1)
@@ -103,7 +103,7 @@ class PlayerPercentileValueJpaRepositoryTest(
         val pages = mutableListOf<Pair<Long, Instant>>()
         var cursor = Instant.parse("1970-01-01T00:00:00Z") to 0L
         while (true) {
-            val page = sut.findAllRowsAfter(cursor.first, cursor.second, 2L)
+            val page = sut.findAllRowsAfter(receivedAt = cursor.first, collectionPlayerId = cursor.second, limit = 2L)
             if (page.isEmpty()) break
             page.forEach { pages += it.collectionPlayerId to it.receivedAt }
             cursor = page.last().receivedAt to page.last().collectionPlayerId
@@ -123,7 +123,7 @@ class PlayerPercentileValueJpaRepositoryTest(
         entityManager.clear()
 
         // when
-        val result = sut.findAllRowsAfter(t, 5L, 10L)
+        val result = sut.findAllRowsAfter(receivedAt = t, collectionPlayerId = 5L, limit = 10L)
 
         // then
         assertThat(result.map { it.collectionPlayerId }).containsExactly(7L)
@@ -136,7 +136,7 @@ class PlayerPercentileValueJpaRepositoryTest(
         entityManager.clear()
 
         // when
-        val result = sut.findAllRowsAfter(t, 0L, 10L)
+        val result = sut.findAllRowsAfter(receivedAt = t, collectionPlayerId = 0L, limit = 10L)
 
         // then
         assertThat(result.map { it.collectionPlayerId }).containsExactly(4L)
@@ -149,7 +149,7 @@ class PlayerPercentileValueJpaRepositoryTest(
         entityManager.clear()
 
         // when
-        val result = sut.findAllRowsAfter(t, 0L, 10L)
+        val result = sut.findAllRowsAfter(receivedAt = t, collectionPlayerId = 0L, limit = 10L)
 
         // then
         assertThat(result).hasSize(1)

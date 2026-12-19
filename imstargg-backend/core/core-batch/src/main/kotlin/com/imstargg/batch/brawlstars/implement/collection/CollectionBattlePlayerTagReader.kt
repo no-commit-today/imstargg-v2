@@ -76,7 +76,12 @@ class CollectionBattlePlayerTagReader(
         if (rowTargetIds.isEmpty()) return tags
 
         val foundIds = HashSet<Long>(rowTargetIds.size * 2)
-        for (row in teamPlayerRepository.findAll(table, battleDates, fromBattleId, toBattleId)) {
+        for (row in teamPlayerRepository.findAll(
+            table = table,
+            battleDates = battleDates,
+            fromBattleId = fromBattleId,
+            toBattleId = toBattleId,
+        )) {
             if (row.battleId !in rowTargetIds) continue
             foundIds.add(row.battleId)
             tags.add(row.brawlStarsTag)

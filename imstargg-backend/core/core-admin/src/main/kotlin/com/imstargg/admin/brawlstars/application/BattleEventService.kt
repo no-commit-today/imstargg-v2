@@ -101,7 +101,7 @@ class BattleEventService(
         mapNames: Map<Language, String>,
     ) {
         val mode = modeBrawlStarsId?.let { battleEventModeJpaRepository.findByBrawlStarsId(it) }
-        battleEventJpaRepository.save(BattleEventEntity(brawlStarsId, mode, mapName))
+        battleEventJpaRepository.save(BattleEventEntity(brawlStarsId = brawlStarsId, mode = mode, mapName = mapName))
         messageJpaRepository.updateMessages(type = MessageType.BATTLE_EVENT_NAME, brawlStarsId = brawlStarsId, messages = mapNames)
     }
 

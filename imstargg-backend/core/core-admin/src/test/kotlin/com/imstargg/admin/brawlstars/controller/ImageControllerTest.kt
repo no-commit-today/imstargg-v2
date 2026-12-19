@@ -104,7 +104,7 @@ class ImageControllerTest
                     }.andExpect { status { isBadRequest() } }
             }
             mockMvc.get("/images/unregistered?type=$type").andExpect { status { isBadRequest() } }
-            verify(exactly = 0) { imageStorage.upload(any(), any(), any()) }
+            verify(exactly = 0) { imageStorage.upload(key = any(), inputStream = any(), contentType = any()) }
             assertThat(imageJpaRepository.findAllByTypeIn(listOf(type)).map { it.storedName }).containsExactly(key)
         }
 
@@ -124,7 +124,7 @@ class ImageControllerTest
 
             // then
             val uploaded = slot<InputStream>()
-            verify { imageStorage.upload("event/map/15000001.webp", capture(uploaded), "image/webp") }
+            verify { imageStorage.upload(key = "event/map/15000001.webp", inputStream = capture(uploaded), contentType = "image/webp") }
             assertThat(uploaded.captured.readAllBytes()).isEqualTo(webp)
             val url = "http://localhost:4566/imstargg-images-local/event/map/15000001.webp"
             mockMvc.get("/events").andExpect { jsonPath("$[0].mapImageUrl") { value(url) } }
@@ -143,7 +143,13 @@ class ImageControllerTest
             battleEventJpaRepository.save(aBattleEventEntity().withBrawlStarsId(15000001).build())
             val archived = aBattleEventEntity().withBrawlStarsId(15000002).build().apply { delete(Clock.systemUTC()) }
             battleEventJpaRepository.save(archived)
-            imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, 15000001, "event/map/15000001.webp"))
+            imageJpaRepository.save(
+                BrawlStarsImageEntity(
+                    type = BrawlStarsImageType.BATTLE_EVENT_MAP,
+                    brawlStarsId = 15000001,
+                    storedName = "event/map/15000001.webp",
+                ),
+            )
 
             // when & then
             mockMvc
@@ -165,7 +171,7 @@ class ImageControllerTest
                 .multipart(HttpMethod.PUT, path) {
                     file(MockMultipartFile("file", "rendered.webp", "image/webp", byteArrayOf(1)))
                 }.andExpect { status { isNotFound() } }
-            verify(exactly = 0) { imageStorage.upload(any(), any(), any()) }
+            verify(exactly = 0) { imageStorage.upload(key = any(), inputStream = any(), contentType = any()) }
             assertThat(imageJpaRepository.findAll()).isEmpty()
         }
 
@@ -189,7 +195,11 @@ class ImageControllerTest
         @Test
         fun `등록 목록은 id 와 주소를 준다`() {
             imageJpaRepository.save(
-                BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000001L, "player/icon/28000001.png"),
+                BrawlStarsImageEntity(
+                    type = BrawlStarsImageType.PLAYER_ICON,
+                    brawlStarsId = 28000001L,
+                    storedName = "player/icon/28000001.png",
+                ),
             )
 
             mockMvc
@@ -209,7 +219,11 @@ class ImageControllerTest
             targets.player(28000001L)
             targets.player(28000002L)
             imageJpaRepository.save(
-                BrawlStarsImageEntity(BrawlStarsImageType.PLAYER_ICON, 28000002L, "player/icon/28000002.png"),
+                BrawlStarsImageEntity(
+                    type = BrawlStarsImageType.PLAYER_ICON,
+                    brawlStarsId = 28000002L,
+                    storedName = "player/icon/28000002.png",
+                ),
             )
 
             mockMvc
@@ -229,7 +243,11 @@ class ImageControllerTest
             targets.brawler(16000000L)
             targets.brawler(16000001L)
             imageJpaRepository.save(
-                BrawlStarsImageEntity(BrawlStarsImageType.BRAWLER_PIN, 16000001L, "brawler/pin/16000001.webp"),
+                BrawlStarsImageEntity(
+                    type = BrawlStarsImageType.BRAWLER_PIN,
+                    brawlStarsId = 16000001L,
+                    storedName = "brawler/pin/16000001.webp",
+                ),
             )
 
             mockMvc

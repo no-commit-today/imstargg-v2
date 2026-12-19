@@ -56,7 +56,7 @@ class BrawlerService(
         messages: Map<Language, String>,
         gearBrawlStarsIds: Set<Long>,
     ) {
-        brawlerJpaRepository.save(BrawlerEntity(brawlStarsId, rarity, role))
+        brawlerJpaRepository.save(BrawlerEntity(brawlStarsId = brawlStarsId, rarity = rarity, role = role))
         messageJpaRepository.updateMessages(type = MessageType.BRAWLER_NAME, brawlStarsId = brawlStarsId, messages = messages)
         gearBrawlStarsIds.forEach { gearId ->
             brawlerGearJpaRepository.save(BrawlerGearEntity(brawlStarsId, gearId))

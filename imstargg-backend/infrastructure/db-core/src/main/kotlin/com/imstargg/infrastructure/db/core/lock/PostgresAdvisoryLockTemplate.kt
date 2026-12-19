@@ -30,7 +30,7 @@ class PostgresAdvisoryLockTemplate(
             var acquired = false
             try {
                 log.debug { "start getLock=[$lockName], lockKey=[$lockKey], timeoutSeconds=[$timeoutSeconds], connection=[$connection]" }
-                acquireLock(connection, lockName, lockKey, timeoutSeconds)
+                acquireLock(connection = connection, lockName = lockName, lockKey = lockKey, timeoutSeconds = timeoutSeconds)
                 acquired = true
                 log.debug { "success getLock=[$lockName], lockKey=[$lockKey], connection=[$connection]" }
                 return supplier()

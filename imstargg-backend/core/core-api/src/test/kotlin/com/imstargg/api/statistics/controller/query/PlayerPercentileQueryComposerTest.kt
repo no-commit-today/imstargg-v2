@@ -44,7 +44,7 @@ class PlayerPercentileQueryComposerTest(
     fun `플레이어의 저장된 값으로 세 값을 낸다`() {
         // given
         saveGeneration()
-        savePlayerBrawler(savePlayer(), brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = savePlayer(), brawlerBrawlStarsId = 16000000L, trophies = 300)
         generationRepositoryWithCache.readLatest()
 
         // when
@@ -74,7 +74,7 @@ class PlayerPercentileQueryComposerTest(
         // given
         saveGeneration()
         savePlayerBrawler(
-            savePlayer(aMe().withStatus(PlayerStatus.DELETED)),
+            player = savePlayer(aMe().withStatus(PlayerStatus.DELETED)),
             brawlerBrawlStarsId = 16000000L,
             trophies = 300,
         )
@@ -90,7 +90,7 @@ class PlayerPercentileQueryComposerTest(
     @Test
     fun `세대가 없으면 값 없음이다`() {
         // given
-        savePlayerBrawler(savePlayer(), brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = savePlayer(), brawlerBrawlStarsId = 16000000L, trophies = 300)
         generationRepositoryWithCache.readLatest()
 
         // when
@@ -111,7 +111,7 @@ class PlayerPercentileQueryComposerTest(
                     .withRankedElo(3200)
                     .withHighestSeasonRankedElo(3200),
             )
-        savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = player, brawlerBrawlStarsId = 16000000L, trophies = 300)
         generationRepositoryWithCache.readLatest()
 
         // when
@@ -149,8 +149,8 @@ class PlayerPercentileQueryComposerTest(
             ),
         )
         val player = savePlayer()
-        savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
-        savePlayerBrawler(player, brawlerBrawlStarsId = 16999999L, trophies = 300)
+        savePlayerBrawler(player = player, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = player, brawlerBrawlStarsId = 16999999L, trophies = 300)
         generationRepositoryWithCache.readLatest()
 
         // when
@@ -172,13 +172,13 @@ class PlayerPercentileQueryComposerTest(
                 "#WINSOLO" to { it.withVictoriesSolo(1) },
                 "#WINDUO" to { it.withVictoriesDuo(1) },
             )
-        savePlayerBrawler(savePlayer(anEmptyAccount("#EMPTY")), brawlerBrawlStarsId = 16000000L, trophies = 0)
+        savePlayerBrawler(player = savePlayer(anEmptyAccount("#EMPTY")), brawlerBrawlStarsId = 16000000L, trophies = 0)
         variations.forEach { (tag, change) ->
-            savePlayerBrawler(savePlayer(change(anEmptyAccount(tag))), brawlerBrawlStarsId = 16000000L, trophies = 0)
+            savePlayerBrawler(player = savePlayer(change(anEmptyAccount(tag))), brawlerBrawlStarsId = 16000000L, trophies = 0)
         }
         val twoBrawlers = savePlayer(anEmptyAccount("#BRAWLERS"))
-        savePlayerBrawler(twoBrawlers, brawlerBrawlStarsId = 16000000L, trophies = 0)
-        savePlayerBrawler(twoBrawlers, brawlerBrawlStarsId = 16000001L, trophies = 0)
+        savePlayerBrawler(player = twoBrawlers, brawlerBrawlStarsId = 16000000L, trophies = 0)
+        savePlayerBrawler(player = twoBrawlers, brawlerBrawlStarsId = 16000001L, trophies = 0)
         generationRepositoryWithCache.readLatest()
 
         // when
@@ -203,7 +203,7 @@ class PlayerPercentileQueryComposerTest(
                     .withRankedElo(3000)
                     .withHighestSeasonRankedElo(3000),
             )
-        savePlayerBrawler(stayed, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = stayed, brawlerBrawlStarsId = 16000000L, trophies = 300)
         val played =
             savePlayer(
                 aMe()
@@ -212,7 +212,7 @@ class PlayerPercentileQueryComposerTest(
                     .withRankedElo(3000)
                     .withHighestSeasonRankedElo(3400),
             )
-        savePlayerBrawler(played, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = played, brawlerBrawlStarsId = 16000000L, trophies = 300)
         generationRepositoryWithCache.readLatest()
 
         // when
@@ -236,7 +236,7 @@ class PlayerPercentileQueryComposerTest(
                     .withRankedElo(0)
                     .withHighestSeasonRankedElo(0),
             )
-        savePlayerBrawler(player, brawlerBrawlStarsId = 16000000L, trophies = 300)
+        savePlayerBrawler(player = player, brawlerBrawlStarsId = 16000000L, trophies = 300)
         generationRepositoryWithCache.readLatest()
 
         // when

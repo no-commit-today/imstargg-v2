@@ -125,7 +125,7 @@ internal fun threeVsThree(
         teams =
             listOf(
                 collectorTeam.mapIndexed { i, trophies -> collectionPlayer(1 + i, trophies) },
-                enemies.mapIndexed { i, trophies -> collectionPlayer(4 + i, trophies, name = enemyNames[i]) },
+                enemies.mapIndexed { i, trophies -> collectionPlayer(index = 4 + i, trophies = trophies, name = enemyNames[i]) },
             ),
         result = result,
         type = type,
@@ -145,7 +145,7 @@ internal fun rankedThreeVsThree(
     battleKey: String = BATTLE_KEY,
     battleAt: Instant = BATTLE_AT,
 ): StatsResultBattle {
-    val players = (1..6).map { index -> collectionPlayer(index, trophies = ranks[index - 1], bannedBrawlerId = bans[index - 1]) }
+    val players = (1..6).map { index -> collectionPlayer(index = index, trophies = ranks[index - 1], bannedBrawlerId = bans[index - 1]) }
     return statsResultBattle(
         teams = listOf(players.take(3), players.drop(3)),
         result = result,
@@ -171,7 +171,7 @@ internal fun showdown(
         teamTrophies.map { team ->
             team.map { trophies ->
                 index++
-                collectionPlayer(index, trophies, name = playerNames[index] ?: "Player$index")
+                collectionPlayer(index = index, trophies = trophies, name = playerNames[index] ?: "Player$index")
             }
         }
     return statsRankBattle(

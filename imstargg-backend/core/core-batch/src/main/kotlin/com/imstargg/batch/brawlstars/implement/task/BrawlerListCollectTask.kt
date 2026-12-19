@@ -70,10 +70,10 @@ class BrawlerListCollectTask(
             name = name,
             collectedAt = collectedAt,
         )
-        return starPowers.map { item(BrawlStarsApiBrawlerItemType.STAR_POWER, it.id, it.name) } +
-            gadgets.map { item(BrawlStarsApiBrawlerItemType.GADGET, it.id, it.name) } +
-            hyperCharges.map { item(BrawlStarsApiBrawlerItemType.HYPER_CHARGE, it.id, it.name) } +
-            gears.map { item(BrawlStarsApiBrawlerItemType.GEAR, it.id, it.name) }
+        return starPowers.map { item(type = BrawlStarsApiBrawlerItemType.STAR_POWER, id = it.id, name = it.name) } +
+            gadgets.map { item(type = BrawlStarsApiBrawlerItemType.GADGET, id = it.id, name = it.name) } +
+            hyperCharges.map { item(type = BrawlStarsApiBrawlerItemType.HYPER_CHARGE, id = it.id, name = it.name) } +
+            gears.map { item(type = BrawlStarsApiBrawlerItemType.GEAR, id = it.id, name = it.name) }
     }
 
     companion object {

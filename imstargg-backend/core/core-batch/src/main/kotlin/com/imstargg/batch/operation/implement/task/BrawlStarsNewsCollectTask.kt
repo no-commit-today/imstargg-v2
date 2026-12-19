@@ -75,7 +75,7 @@ class BrawlStarsNewsCollectTask(
         } else {
             summaries
                 .sortedByDescending { it.publishedAt }
-                .forEach { collectArticle(it, detectedAt, pause) }
+                .forEach { collectArticle(summary = it, detectedAt = detectedAt, pause = pause) }
         }
         log.info { "[$STEP_NAME] 완료" }
     }

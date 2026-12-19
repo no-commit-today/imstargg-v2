@@ -22,7 +22,7 @@ class ComboStatsPolicyTest {
 
         @Test
         fun `승 + 패 가 0 이면 기준은 절반이다`() {
-            assertThat(ComboStatsPolicy.baselineWinRate(listOf(count(0, 0, draw = 5)))).isEqualTo(0.5)
+            assertThat(ComboStatsPolicy.baselineWinRate(listOf(count(victory = 0, defeat = 0, draw = 5)))).isEqualTo(0.5)
             assertThat(ComboStatsPolicy.baselineWinRate(emptyList())).isEqualTo(0.5)
         }
     }
@@ -31,7 +31,7 @@ class ComboStatsPolicyTest {
     inner class ShrunkWinRate {
         @Test
         fun `무승부까지 센 전투 수와 300 판으로 기준 쪽으로 당긴다`() {
-            assertThat(ComboStatsPolicy.shrunkWinRate(count(12, 12, draw = 6), baselineWinRate = 0.4))
+            assertThat(ComboStatsPolicy.shrunkWinRate(count(victory = 12, defeat = 12, draw = 6), baselineWinRate = 0.4))
                 .isCloseTo(135.0 / 330.0, within(1e-12))
         }
 

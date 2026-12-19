@@ -16,7 +16,7 @@ class RankedSeason private constructor(
                 .plusMonths(1)
                 .withDayOfMonth(1)
                 .with(TemporalAdjusters.dayOfWeekInMonth(3, DayOfWeek.THURSDAY))
-        return RankedSeason(id + 1, endAt.plusDays(1), nextMonthThirdThursday.minusDays(1))
+        return RankedSeason(id = id + 1, startAt = endAt.plusDays(1), endAt = nextMonthThirdThursday.minusDays(1))
     }
 
     companion object {

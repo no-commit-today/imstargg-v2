@@ -36,7 +36,7 @@ class GameVersionAlertJobTest(
 
     @BeforeEach
     fun setUp() {
-        every { gitHubClient.getCommits(any(), any(), any(), any()) } returns emptyList()
+        every { gitHubClient.getCommits(repository = any(), branch = any(), since = any(), until = any()) } returns emptyList()
     }
 
     @Test
@@ -48,10 +48,10 @@ class GameVersionAlertJobTest(
         assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
         verify(exactly = 1) {
             gitHubClient.getCommits(
-                "tailsjs/brawl-stars-assets",
-                "master",
-                Instant.parse("2026-11-04T00:40:00Z"),
-                Instant.parse("2026-11-05T00:40:00Z"),
+                repository = "tailsjs/brawl-stars-assets",
+                branch = "master",
+                since = Instant.parse("2026-11-04T00:40:00Z"),
+                until = Instant.parse("2026-11-05T00:40:00Z"),
             )
         }
     }
@@ -70,7 +70,7 @@ class GameVersionAlertJobTest(
         // when, then
         assertThatThrownBy { jobOperator.start(gameVersionAlertJob, windowParameters("20763")) }
             .isInstanceOf(JobInstanceAlreadyCompleteException::class.java)
-        verify(exactly = 1) { gitHubClient.getCommits(any(), any(), any(), any()) }
+        verify(exactly = 1) { gitHubClient.getCommits(repository = any(), branch = any(), since = any(), until = any()) }
     }
 
     private fun windowParameters(window: String): JobParameters =

@@ -16,9 +16,24 @@ class BrawlerResultStatsTest {
             val brawlerB = BrawlStarsId(11L)
             val rows =
                 listOf(
-                    BrawlerEventResultCount(eventId, brawlerA, ResultCount(150, 150, 0), 30),
-                    BrawlerEventResultCount(eventId, brawlerB, ResultCount(150, 150, 0), 30),
-                    BrawlerEventResultCount(eventId, BrawlStarsId(12L), ResultCount(150, 150, 0), 60),
+                    BrawlerEventResultCount(
+                        eventId = eventId,
+                        brawlerId = brawlerA,
+                        resultCount = ResultCount(victoryCount = 150, defeatCount = 150, drawCount = 0),
+                        starPlayerCount = 30,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = eventId,
+                        brawlerId = brawlerB,
+                        resultCount = ResultCount(victoryCount = 150, defeatCount = 150, drawCount = 0),
+                        starPlayerCount = 30,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = eventId,
+                        brawlerId = BrawlStarsId(12L),
+                        resultCount = ResultCount(victoryCount = 150, defeatCount = 150, drawCount = 0),
+                        starPlayerCount = 60,
+                    ),
                 )
 
             // when
@@ -39,8 +54,18 @@ class BrawlerResultStatsTest {
             val brawler = BrawlStarsId(10L)
             val rows =
                 listOf(
-                    BrawlerEventResultCount(eventA, brawler, ResultCount(300, 300, 0), 0),
-                    BrawlerEventResultCount(eventB, brawler, ResultCount(150, 150, 0), 0),
+                    BrawlerEventResultCount(
+                        eventId = eventA,
+                        brawlerId = brawler,
+                        resultCount = ResultCount(victoryCount = 300, defeatCount = 300, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = eventB,
+                        brawlerId = brawler,
+                        resultCount = ResultCount(victoryCount = 150, defeatCount = 150, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
                 )
 
             // when
@@ -56,8 +81,18 @@ class BrawlerResultStatsTest {
             val brawler = BrawlStarsId(10L)
             val rows =
                 listOf(
-                    BrawlerEventResultCount(BrawlStarsId(1L), brawler, ResultCount(2, 2, 0), 0),
-                    BrawlerEventResultCount(BrawlStarsId(2L), brawler, ResultCount(3, 1, 1), 0),
+                    BrawlerEventResultCount(
+                        eventId = BrawlStarsId(1L),
+                        brawlerId = brawler,
+                        resultCount = ResultCount(victoryCount = 2, defeatCount = 2, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = BrawlStarsId(2L),
+                        brawlerId = brawler,
+                        resultCount = ResultCount(victoryCount = 3, defeatCount = 1, drawCount = 1),
+                        starPlayerCount = 0,
+                    ),
                 )
 
             // when
@@ -74,11 +109,36 @@ class BrawlerResultStatsTest {
             val (a, b, c, d, e) = (10L..14L).map { BrawlStarsId(it) }
             val rows =
                 listOf(
-                    BrawlerEventResultCount(event, c, ResultCount(4750, 4750, 0), 0),
-                    BrawlerEventResultCount(event, e, ResultCount(100, 99, 0), 0),
-                    BrawlerEventResultCount(event, a, ResultCount(5600, 4400, 0), 0),
-                    BrawlerEventResultCount(event, d, ResultCount(90, 10, 0), 0),
-                    BrawlerEventResultCount(event, b, ResultCount(5000, 5000, 0), 0),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = c,
+                        resultCount = ResultCount(victoryCount = 4750, defeatCount = 4750, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = e,
+                        resultCount = ResultCount(victoryCount = 100, defeatCount = 99, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = a,
+                        resultCount = ResultCount(victoryCount = 5600, defeatCount = 4400, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = d,
+                        resultCount = ResultCount(victoryCount = 90, defeatCount = 10, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = b,
+                        resultCount = ResultCount(victoryCount = 5000, defeatCount = 5000, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
                 )
 
             // when
@@ -117,12 +177,11 @@ class BrawlerResultStatsTest {
 
         @Test
         fun `밴만 되고 픽이 없는 브롤러는 항목에 없지만 그 슬롯은 분모에 든다`() {
-            // 슬롯 합 3 + 3 + 6 = 12 → 밴 전투 2
             val banCounts =
                 listOf(
-                    BrawlerBanCount(A, battleCount = 2L, totalCount = 3L),
-                    BrawlerBanCount(B, battleCount = 1L, totalCount = 3L),
-                    BrawlerBanCount(Z, battleCount = 2L, totalCount = 6L),
+                    BrawlerBanCount(brawlerId = A, battleCount = 2L, totalCount = 3L),
+                    BrawlerBanCount(brawlerId = B, battleCount = 1L, totalCount = 3L),
+                    BrawlerBanCount(brawlerId = Z, battleCount = 2L, totalCount = 6L),
                 )
 
             val result = BrawlerResultStats.create(rows = rowsOfABC, banCounts = banCounts)
@@ -134,12 +193,11 @@ class BrawlerResultStatsTest {
 
         @Test
         fun `여러 이벤트의 밴 줄은 합친 뒤 한 번 나눈다`() {
-            // 이벤트 둘에 나뉜 A 의 줄: 전투 1 + 2, 슬롯 1 + 2. 다른 브롤러 슬롯 15 → 합 18 → 밴 전투 3
             val banCounts =
                 listOf(
-                    BrawlerBanCount(A, battleCount = 1L, totalCount = 1L),
-                    BrawlerBanCount(A, battleCount = 2L, totalCount = 2L),
-                    BrawlerBanCount(Z, battleCount = 3L, totalCount = 15L),
+                    BrawlerBanCount(brawlerId = A, battleCount = 1L, totalCount = 1L),
+                    BrawlerBanCount(brawlerId = A, battleCount = 2L, totalCount = 2L),
+                    BrawlerBanCount(brawlerId = Z, battleCount = 3L, totalCount = 15L),
                 )
 
             val result = BrawlerResultStats.create(rows = rowsOfABC, banCounts = banCounts)
@@ -156,8 +214,8 @@ class BrawlerResultStatsTest {
                     rows = rowsOfABC,
                     banCounts =
                         listOf(
-                            BrawlerBanCount(C, battleCount = 1L, totalCount = 2L),
-                            BrawlerBanCount(Z, battleCount = 1L, totalCount = 4L),
+                            BrawlerBanCount(brawlerId = C, battleCount = 1L, totalCount = 2L),
+                            BrawlerBanCount(brawlerId = Z, battleCount = 1L, totalCount = 4L),
                         ),
                 )
 
@@ -168,7 +226,11 @@ class BrawlerResultStatsTest {
 
         @Test
         fun `픽 줄이 없으면 밴 줄이 있어도 항목이 없다`() {
-            val result = BrawlerResultStats.create(rows = emptyList(), banCounts = listOf(BrawlerBanCount(Z, 1L, 6L)))
+            val result =
+                BrawlerResultStats.create(
+                    rows = emptyList(),
+                    banCounts = listOf(BrawlerBanCount(brawlerId = Z, battleCount = 1L, totalCount = 6L)),
+                )
 
             assertThat(result.items).isEmpty()
         }
@@ -185,9 +247,24 @@ class BrawlerResultStatsTest {
         private val rowsOfABC =
             BrawlStarsId(1L).let { event ->
                 listOf(
-                    BrawlerEventResultCount(event, A, ResultCount(60, 40, 0), 0),
-                    BrawlerEventResultCount(event, B, ResultCount(50, 50, 0), 0),
-                    BrawlerEventResultCount(event, C, ResultCount(40, 60, 0), 0),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = A,
+                        resultCount = ResultCount(victoryCount = 60, defeatCount = 40, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = B,
+                        resultCount = ResultCount(victoryCount = 50, defeatCount = 50, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
+                    BrawlerEventResultCount(
+                        eventId = event,
+                        brawlerId = C,
+                        resultCount = ResultCount(victoryCount = 40, defeatCount = 60, drawCount = 0),
+                        starPlayerCount = 0,
+                    ),
                 )
             }
     }

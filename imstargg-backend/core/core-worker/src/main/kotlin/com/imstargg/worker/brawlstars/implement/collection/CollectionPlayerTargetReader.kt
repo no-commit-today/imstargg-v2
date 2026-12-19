@@ -33,9 +33,9 @@ class CollectionPlayerTargetReader(
             if (needed <= 0) break
             val requestedIdCount =
                 if (readCount == 0) {
-                    rate.idCountFor(needed, MARGIN, cap)
+                    rate.idCountFor(neededCount = needed, margin = MARGIN, cap = cap)
                 } else {
-                    rereadIdCount(needed, rate, idCount, targetCount, cap)
+                    rereadIdCount(needed = needed, rate = rate, idCountSoFar = idCount, targetCountSoFar = targetCount, cap = cap)
                 }
             val candidates = candidateReader.read(requestedIdCount)
             readCount++
@@ -70,7 +70,7 @@ class CollectionPlayerTargetReader(
         targetCountSoFar: Int,
         cap: Int,
     ): Int {
-        val byEstimate = rate.idCountFor(needed, MARGIN, cap)
+        val byEstimate = rate.idCountFor(neededCount = needed, margin = MARGIN, cap = cap)
         if (idCountSoFar == 0) return byEstimate
         val seenRate = targetCountSoFar.toDouble() / idCountSoFar
         val byThisTick =

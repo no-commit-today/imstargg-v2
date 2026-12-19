@@ -87,9 +87,9 @@ class RankingRepository(
         val previousRanking =
             brawlerRankingJpaRepository
                 .findTopByCountryAndBrawlerBrawlStarsIdAndCollectedAtLessThanOrderByCollectedAtDesc(
-                    country,
-                    brawlerId.value,
-                    lastRanking.collectedAt,
+                    country = country,
+                    brawlerBrawlStarsId = brawlerId.value,
+                    collectedAt = lastRanking.collectedAt,
                 )
 
         val previousRankMap =
@@ -164,7 +164,7 @@ class RankingRepository(
         rank = item.rank,
         player = toRankingPlayer(item.player, iconImageUrls),
         trophies = item.trophies,
-        rankChange = calculateRankChange(item.rank, previousRankMap, item.player.brawlStarsTag),
+        rankChange = calculateRankChange(currentRank = item.rank, previousRankMap = previousRankMap, key = item.player.brawlStarsTag),
     )
 
     private fun toBrawlerRanking(
@@ -178,7 +178,7 @@ class RankingRepository(
         rank = item.rank,
         player = toRankingPlayer(item.player, iconImageUrls),
         trophies = item.trophies,
-        rankChange = calculateRankChange(item.rank, previousRankMap, item.player.brawlStarsTag),
+        rankChange = calculateRankChange(currentRank = item.rank, previousRankMap = previousRankMap, key = item.player.brawlStarsTag),
     )
 
     private fun toClubRanking(
@@ -195,7 +195,7 @@ class RankingRepository(
         trophies = item.trophies,
         rank = item.rank,
         memberCount = item.memberCount,
-        rankChange = calculateRankChange(item.rank, previousRankMap, item.brawlStarsTag),
+        rankChange = calculateRankChange(currentRank = item.rank, previousRankMap = previousRankMap, key = item.brawlStarsTag),
     )
 
     private fun toRankingPlayer(

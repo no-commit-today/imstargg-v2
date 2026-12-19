@@ -85,7 +85,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         val teams = listOf(listOf(collectionPlayer(1), collectionPlayer(2)))
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, eventBrawlStarsId = 1))
-        sut.aggregate(statsResultBattle(teams, result = BattleResult.DEFEAT.code, eventBrawlStarsId = 2, battleKey = "other"))
+        sut.aggregate(statsResultBattle(teams = teams, result = BattleResult.DEFEAT.code, eventBrawlStarsId = 2, battleKey = "other"))
 
         val counts = sut.toCounts().toList()
         assertThat(counts.map { it.counts }).containsExactly(listOf(1L, 1L, 0L, 2L), listOf(1L, 1L, 0L, 2L))
@@ -97,7 +97,7 @@ class BrawlerPairBattleResultPatchStatsAggregatorTest {
         val sut = BrawlerPairBattleResultPatchStatsAggregator()
         sut.aggregate(statsResultBattle(teams, battleAt = OffsetDateTime.parse("2026-11-01T12:00:00+09:00").toInstant()))
         sut.aggregate(
-            statsResultBattle(teams, battleKey = "other", battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant()),
+            statsResultBattle(teams = teams, battleKey = "other", battleAt = OffsetDateTime.parse("2026-11-09T12:00:00+09:00").toInstant()),
         )
 
         val counts = sut.toCounts().toList()

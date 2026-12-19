@@ -182,8 +182,8 @@ class CollectionFullBattleBuilderTest {
                     listOf(
                         listOf(
                             listPlayer(
-                                "#D1",
-                                listOf(brawler(11), brawler(12), brawler(13)),
+                                tag = "#D1",
+                                brawlers = listOf(brawler(11), brawler(12), brawler(13)),
                                 stats = stats(modeStat = BattleResultPlayerModeStatResponse(type = "goals", value = 2)),
                                 bannedBrawler = BattleResultBannedBrawlerResponse(id = 99, name = "SHELLY"),
                             ),
@@ -197,7 +197,19 @@ class CollectionFullBattleBuilderTest {
 
         // then
         val rows = battle.teamPlayers.filter { it.brawlStarsTag == "#D1" }
-        assertThat(rows[0].stats).isEqualTo(CollectionFullBattleTeamPlayerStats(5, 2, 3000, 400, 2500, "goals", 2))
+        assertThat(
+            rows[0].stats,
+        ).isEqualTo(
+            CollectionFullBattleTeamPlayerStats(
+                kills = 5,
+                deaths = 2,
+                damageDealt = 3000,
+                healing = 400,
+                damageTaken = 2500,
+                modeStatType = "goals",
+                modeStatValue = 2,
+            ),
+        )
         assertThat(rows[0].bannedBrawler).isEqualTo(CollectionFullBattleBannedBrawler(99, "SHELLY"))
         assertThat(rows.drop(1)).allSatisfy {
             assertThat(it.stats).isNull()
@@ -210,12 +222,20 @@ class CollectionFullBattleBuilderTest {
         // given
         val zero =
             resultResponse(
-                teams = listOf(listOf(player("#A1", 1, trophyChange = 0)), listOf(player("#B1", 2, trophyChange = 0))),
+                teams =
+                    listOf(
+                        listOf(player(tag = "#A1", brawlerId = 1, trophyChange = 0)),
+                        listOf(player(tag = "#B1", brawlerId = 2, trophyChange = 0)),
+                    ),
                 trophyChange = 0,
             )
         val missing =
             resultResponse(
-                teams = listOf(listOf(player("#A1", 1, trophyChange = null)), listOf(player("#B1", 2, trophyChange = null))),
+                teams =
+                    listOf(
+                        listOf(player(tag = "#A1", brawlerId = 1, trophyChange = null)),
+                        listOf(player(tag = "#B1", brawlerId = 2, trophyChange = null)),
+                    ),
                 trophyChange = null,
             )
 
@@ -248,8 +268,12 @@ class CollectionFullBattleBuilderTest {
                         teams =
                             listOf(
                                 listOf(
-                                    player("#L1", 1, bannedBrawler = BattleResultBannedBrawlerResponse(id = 99, name = null)),
-                                    player("#L2", 2, brawlerName = null),
+                                    player(
+                                        tag = "#L1",
+                                        brawlerId = 1,
+                                        bannedBrawler = BattleResultBannedBrawlerResponse(id = 99, name = null),
+                                    ),
+                                    player(tag = "#L2", brawlerId = 2, brawlerName = null),
                                     player("#L3", 3),
                                 ),
                             ),
@@ -311,13 +335,19 @@ class CollectionFullBattleBuilderTest {
                     listOf(
                         listOf(
                             player(
-                                "#A1",
-                                1,
+                                tag = "#A1",
+                                brawlerId = 1,
                                 stats = stats(modeStat = BattleResultPlayerModeStatResponse(type = null, value = 3)),
                                 bannedBrawler = BattleResultBannedBrawlerResponse(id = 0, name = null),
                             ),
                         ),
-                        listOf(player("#B1", 2, stats = stats(modeStat = BattleResultPlayerModeStatResponse(type = "", value = 4)))),
+                        listOf(
+                            player(
+                                tag = "#B1",
+                                brawlerId = 2,
+                                stats = stats(modeStat = BattleResultPlayerModeStatResponse(type = "", value = 4)),
+                            ),
+                        ),
                     ),
             )
 
@@ -337,7 +367,13 @@ class CollectionFullBattleBuilderTest {
     fun `수치가 없는 플레이어는 수치가 null 이다`() {
         // given
         val response =
-            resultResponse(teams = listOf(listOf(player("#A1", 1, stats = stats())), listOf(player("#B1", 2, stats = null))))
+            resultResponse(
+                teams =
+                    listOf(
+                        listOf(player(tag = "#A1", brawlerId = 1, stats = stats())),
+                        listOf(player(tag = "#B1", brawlerId = 2, stats = null)),
+                    ),
+            )
 
         // when
         val battle = CollectionFullBattleBuilder("#A1", response).build()
@@ -413,18 +449,43 @@ class CollectionFullBattleBuilderTest {
                     listOf(
                         listOf(
                             player(
-                                "#A1",
-                                1,
+                                tag = "#A1",
+                                brawlerId = 1,
                                 stats = stats(modeStat = BattleResultPlayerModeStatResponse(type = "goals", value = 2)),
                                 bannedBrawler = BattleResultBannedBrawlerResponse(id = 91, name = "SHELLY"),
                             ),
-                            player("#A2", 2, stats = stats(), bannedBrawler = BattleResultBannedBrawlerResponse(id = 92, name = "COLT")),
-                            player("#A3", 3, stats = stats(), bannedBrawler = BattleResultBannedBrawlerResponse(id = 0, name = null)),
+                            player(
+                                tag = "#A2",
+                                brawlerId = 2,
+                                stats = stats(),
+                                bannedBrawler = BattleResultBannedBrawlerResponse(id = 92, name = "COLT"),
+                            ),
+                            player(
+                                tag = "#A3",
+                                brawlerId = 3,
+                                stats = stats(),
+                                bannedBrawler = BattleResultBannedBrawlerResponse(id = 0, name = null),
+                            ),
                         ),
                         listOf(
-                            player("#B1", 4, stats = stats(), bannedBrawler = BattleResultBannedBrawlerResponse(id = 93, name = "BULL")),
-                            player("#B2", 5, stats = stats(), bannedBrawler = BattleResultBannedBrawlerResponse(id = 94, name = "JESSIE")),
-                            player("#B3", 6, stats = stats(), bannedBrawler = BattleResultBannedBrawlerResponse(id = 95, name = "BROCK")),
+                            player(
+                                tag = "#B1",
+                                brawlerId = 4,
+                                stats = stats(),
+                                bannedBrawler = BattleResultBannedBrawlerResponse(id = 93, name = "BULL"),
+                            ),
+                            player(
+                                tag = "#B2",
+                                brawlerId = 5,
+                                stats = stats(),
+                                bannedBrawler = BattleResultBannedBrawlerResponse(id = 94, name = "JESSIE"),
+                            ),
+                            player(
+                                tag = "#B3",
+                                brawlerId = 6,
+                                stats = stats(),
+                                bannedBrawler = BattleResultBannedBrawlerResponse(id = 95, name = "BROCK"),
+                            ),
                         ),
                     ),
                 starPlayer = player("#B2", 5),
@@ -594,7 +655,7 @@ class CollectionFullBattleBuilderTest {
     ) = BattleResultPlayerResponse(
         tag = tag,
         name = "Name$tag",
-        brawler = brawler(brawlerId, trophyChange, brawlerName),
+        brawler = brawler(id = brawlerId, trophyChange = trophyChange, name = brawlerName),
         brawlers = null,
         stats = stats,
         bannedBrawler = bannedBrawler,

@@ -56,7 +56,12 @@ class PlayerStatsControllerTest(
     fun `랭크 브롤러 통계는 현재 시즌까지의 seasonNumber 로 해당 시즌을 조회한다`() {
         val current = BrawlPassSeason.current(clock)
         every { playerStatsQueryComposer.getRankedBrawlerStats(BrawlStarsTag("#TAG"), any()) } returns
-            PlayerBrawlerStatsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
+            PlayerBrawlerStatsResponse(
+                startBattleDate = LocalDate.of(2025, 7, 1),
+                endBattleDate = LocalDate.of(2025, 7, 31),
+                totalBattleCount = 0,
+                items = emptyList(),
+            )
 
         mockMvc
             .get("/v1/statistics/players/{tag}/brawler/ranked?seasonNumber=${current.number}", "#TAG")
@@ -92,7 +97,12 @@ class PlayerStatsControllerTest(
     fun `경쟁전 브롤러 통계는 유효한 seasonId 로 해당 시즌을 조회한다`() {
         val season = RankedSeason.all(clock).first()
         every { playerStatsQueryComposer.getSoloRankedBrawlerStats(BrawlStarsTag("#TAG"), any()) } returns
-            PlayerBrawlerStatsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
+            PlayerBrawlerStatsResponse(
+                startBattleDate = LocalDate.of(2025, 7, 1),
+                endBattleDate = LocalDate.of(2025, 7, 31),
+                totalBattleCount = 0,
+                items = emptyList(),
+            )
 
         mockMvc
             .get("/v1/statistics/players/{tag}/brawler/solo-ranked?seasonId=${season.id}", "#TAG")
@@ -104,7 +114,12 @@ class PlayerStatsControllerTest(
     fun `경쟁전 브롤러 통계는 seasonId 가 없으면 현재 시즌을 조회한다`() {
         val current = RankedSeason.current(clock)
         every { playerStatsQueryComposer.getSoloRankedBrawlerStats(BrawlStarsTag("#TAG"), any()) } returns
-            PlayerBrawlerStatsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
+            PlayerBrawlerStatsResponse(
+                startBattleDate = LocalDate.of(2025, 7, 1),
+                endBattleDate = LocalDate.of(2025, 7, 31),
+                totalBattleCount = 0,
+                items = emptyList(),
+            )
 
         mockMvc
             .get("/v1/statistics/players/{tag}/brawler/solo-ranked", "#TAG")
@@ -116,7 +131,12 @@ class PlayerStatsControllerTest(
     fun `경쟁전 브롤러 역할 통계는 유효한 seasonId 로 해당 시즌을 조회한다`() {
         val season = RankedSeason.all(clock).first()
         every { playerStatsQueryComposer.getSoloRankedBrawlerRoleStats(BrawlStarsTag("#TAG"), any()) } returns
-            PlayerBrawlerRoleStatsResponse(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 31), 0, emptyList())
+            PlayerBrawlerRoleStatsResponse(
+                startBattleDate = LocalDate.of(2025, 7, 1),
+                endBattleDate = LocalDate.of(2025, 7, 31),
+                totalBattleCount = 0,
+                items = emptyList(),
+            )
 
         mockMvc
             .get("/v1/statistics/players/{tag}/brawler-role/solo-ranked?seasonId=${season.id}", "#TAG")

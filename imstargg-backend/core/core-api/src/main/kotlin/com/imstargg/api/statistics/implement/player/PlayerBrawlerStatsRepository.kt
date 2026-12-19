@@ -32,7 +32,7 @@ class PlayerBrawlerStatsRepository(
             if (playerId == null) {
                 emptyList()
             } else {
-                aggregate(playerId, playerTag.value, battleType, startAt, endAt)
+                aggregate(playerId = playerId, playerTag = playerTag.value, battleType = battleType, startAt = startAt, endAt = endAt)
             }
         return PlayerBrawlerStats(
             playerTag = playerTag,
@@ -72,7 +72,7 @@ class PlayerBrawlerStatsRepository(
                 }
                 PlayerBrawlerStatsItem(
                     brawlerId = BrawlStarsId(brawlerId),
-                    resultCount = ResultCount(victory, defeat, draw),
+                    resultCount = ResultCount(victoryCount = victory, defeatCount = defeat, drawCount = draw),
                 )
             }
 }

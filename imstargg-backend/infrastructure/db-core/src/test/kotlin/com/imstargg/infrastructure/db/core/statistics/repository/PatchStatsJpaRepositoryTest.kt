@@ -38,7 +38,7 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = resultRepository.findAllByPatch(1L, tierRange, null)
+        val result = resultRepository.findAllByPatch(brawlStarsPatchId = 1L, tierRange = tierRange, eventBrawlStarsId = null)
 
         // then
         assertThat(result).extracting<Long> { it.brawlerBrawlStarsId }.containsExactly(10L)
@@ -65,7 +65,7 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = resultRepository.findAllByPatch(1L, tierRange, null)
+        val result = resultRepository.findAllByPatch(brawlStarsPatchId = 1L, tierRange = tierRange, eventBrawlStarsId = null)
 
         // then
         assertThat(result).extracting<Long> { it.eventBrawlStarsId }.containsExactlyInAnyOrder(100L, 200L)
@@ -82,7 +82,7 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = resultRepository.findAllByPatch(1L, tierRange, 200L)
+        val result = resultRepository.findAllByPatch(brawlStarsPatchId = 1L, tierRange = tierRange, eventBrawlStarsId = 200L)
 
         // then
         assertThat(result).extracting<Long> { it.eventBrawlStarsId }.containsExactly(200L)
@@ -101,7 +101,12 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = rankRepository.findAllByBrawlStarsPatchIdAndTierRangeAndEventBrawlStarsId(1L, tierRange, 100L)
+        val result =
+            rankRepository.findAllByBrawlStarsPatchIdAndTierRangeAndEventBrawlStarsId(
+                brawlStarsPatchId = 1L,
+                tierRange = tierRange,
+                eventBrawlStarsId = 100L,
+            )
 
         // then
         assertThat(result).extracting<Long> { it.brawlerBrawlStarsId }.containsExactly(10L)
@@ -121,7 +126,12 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = enemyRepository.findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(1L, tierRange, 10L)
+        val result =
+            enemyRepository.findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                brawlStarsPatchId = 1L,
+                tierRange = tierRange,
+                brawlerBrawlStarsId = 10L,
+            )
 
         // then
         assertThat(result).extracting<Long> { it.enemyBrawlerBrawlStarsId }.containsExactlyInAnyOrder(20L, 30L)
@@ -141,7 +151,12 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = pairRepository.findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(1L, tierRange, 10L)
+        val result =
+            pairRepository.findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                brawlStarsPatchId = 1L,
+                tierRange = tierRange,
+                brawlerBrawlStarsId = 10L,
+            )
 
         // then
         assertThat(result).extracting<Long> { it.pairBrawlerBrawlStarsId }.containsExactlyInAnyOrder(20L, 30L)
@@ -161,7 +176,12 @@ class PatchStatsJpaRepositoryTest(
         )
 
         // when
-        val result = trioRepository.findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(1L, tierRange, 10L)
+        val result =
+            trioRepository.findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                brawlStarsPatchId = 1L,
+                tierRange = tierRange,
+                brawlerBrawlStarsId = 10L,
+            )
 
         // then
         assertThat(result).extracting<Long> { it.pairBrawler2BrawlStarsId }.containsExactlyInAnyOrder(30L, 40L)
@@ -186,7 +206,12 @@ class PatchStatsJpaRepositoryTest(
         saveBans()
 
         // when
-        val result = banRepository.findAllByBrawlStarsPatchIdAndTierRangeAndEventBrawlStarsId(1L, rankedTierRange, 200L)
+        val result =
+            banRepository.findAllByBrawlStarsPatchIdAndTierRangeAndEventBrawlStarsId(
+                brawlStarsPatchId = 1L,
+                tierRange = rankedTierRange,
+                eventBrawlStarsId = 200L,
+            )
 
         // then
         assertThat(result.map { it.eventBrawlStarsId to it.brawlerBrawlStarsId }).containsExactly(200L to 10L)
@@ -226,7 +251,7 @@ class PatchStatsJpaRepositoryTest(
         tierRange = tierRange,
         eventBrawlStarsId = eventId,
         brawlerBrawlStarsId = brawlerId,
-        resultCount = ResultCountEmbeddable.create(3L, 2L, 1L),
+        resultCount = ResultCountEmbeddable.create(victoryCount = 3L, defeatCount = 2L, drawCount = 1L),
         starPlayerCount = 4L,
     )
 
@@ -253,7 +278,7 @@ class PatchStatsJpaRepositoryTest(
         tierRange = tierRange,
         brawlerBrawlStarsId = brawlerId,
         enemyBrawlerBrawlStarsId = enemyId,
-        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(victoryCount = 1L, defeatCount = 0L, drawCount = 0L),
     )
 
     private fun aPair(
@@ -266,7 +291,7 @@ class PatchStatsJpaRepositoryTest(
         tierRange = tierRange,
         brawlerBrawlStarsId = brawlerId,
         pairBrawlerBrawlStarsId = pairId,
-        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(victoryCount = 1L, defeatCount = 0L, drawCount = 0L),
     )
 
     private fun aTrio(
@@ -281,7 +306,7 @@ class PatchStatsJpaRepositoryTest(
         brawlerBrawlStarsId = brawlerId,
         pairBrawler1BrawlStarsId = pair1Id,
         pairBrawler2BrawlStarsId = pair2Id,
-        resultCount = ResultCountEmbeddable.create(1L, 0L, 0L),
+        resultCount = ResultCountEmbeddable.create(victoryCount = 1L, defeatCount = 0L, drawCount = 0L),
     )
 
     private fun aBan(

@@ -36,7 +36,7 @@ class AlertCommandBuilder {
         if (alertType != null) {
             buildTitle = "${alertType!!.emoji} $buildTitle"
         }
-        return AlertCommand(buildTitle, content, ex)
+        return AlertCommand(title = buildTitle, content = content, ex = ex)
     }
 
     private enum class AlertType(

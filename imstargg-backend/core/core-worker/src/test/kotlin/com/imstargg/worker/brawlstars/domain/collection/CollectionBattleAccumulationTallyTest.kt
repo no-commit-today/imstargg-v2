@@ -76,8 +76,16 @@ class CollectionBattleAccumulationTallyTest {
     @Test
     fun `성공한 요청마다 수집 필터의 수를 더한다`() {
         // given
-        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 1, filterCounts = filterCounts(targetRankBattles = 2, minTrophy = 3))
-        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 0, filterCounts = filterCounts(targetRankBattles = 1, minTrophy = 4))
+        sut.recordRequest(
+            outcome = Outcome.SUCCEEDED,
+            insertedBattleCount = 1,
+            filterCounts = filterCounts(targetRankBattles = 2, minTrophy = 3),
+        )
+        sut.recordRequest(
+            outcome = Outcome.SUCCEEDED,
+            insertedBattleCount = 0,
+            filterCounts = filterCounts(targetRankBattles = 1, minTrophy = 4),
+        )
 
         // when
         val snapshot = sut.drain()
@@ -119,7 +127,11 @@ class CollectionBattleAccumulationTallyTest {
         sut.recordTick(idCount = 12, candidateCount = 10, targetCount = 9, readCount = 2, shortage = true)
         sut.recordMaintenanceTick()
         sut.recordFailedTick()
-        sut.recordRequest(Outcome.SUCCEEDED, insertedBattleCount = 3, filterCounts = filterCounts(targetRankBattles = 1, minTrophy = 2))
+        sut.recordRequest(
+            outcome = Outcome.SUCCEEDED,
+            insertedBattleCount = 3,
+            filterCounts = filterCounts(targetRankBattles = 1, minTrophy = 2),
+        )
         sut.recordRequest(Outcome.NOT_FOUND)
         sut.recordRequest(Outcome.TOO_MANY_REQUESTS)
         sut.recordRequest(Outcome.UNDER_MAINTENANCE)

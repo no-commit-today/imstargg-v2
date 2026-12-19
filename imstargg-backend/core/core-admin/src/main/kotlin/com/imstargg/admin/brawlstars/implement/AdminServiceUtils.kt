@@ -23,6 +23,6 @@ fun MessageJpaRepository.updateMessages(
     deleteAllByTypeAndBrawlStarsId(type, brawlStarsId)
     flush()
     messages.filter { it.value.isNotBlank() }.forEach { (lang, content) ->
-        save(MessageEntity(type, brawlStarsId, lang, content))
+        save(MessageEntity(type = type, brawlStarsId = brawlStarsId, lang = lang, content = content))
     }
 }

@@ -77,7 +77,7 @@ private fun PlayerBrawlerStatsCacheValue.toDomain(
             items.map { item ->
                 PlayerBrawlerStatsItem(
                     brawlerId = BrawlStarsId(item.brawlerId),
-                    resultCount = ResultCount(item.victoryCount, item.defeatCount, item.drawCount),
+                    resultCount = ResultCount(victoryCount = item.victoryCount, defeatCount = item.defeatCount, drawCount = item.drawCount),
                 )
             },
     )

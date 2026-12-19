@@ -36,7 +36,7 @@ class PlayerBrawlerStatsRepositoryTest(
     @Test
     fun `플레이어가 없으면 입력값으로 채운 빈 stats 를 반환한다`() {
         // when
-        val result = sut.compute(BrawlStarsTag("#NONE"), BattleType.RANKED, startAt, endAt)
+        val result = sut.compute(playerTag = BrawlStarsTag("#NONE"), battleType = BattleType.RANKED, startAt = startAt, endAt = endAt)
 
         // then
         assertThat(result.playerTag).isEqualTo(BrawlStarsTag("#NONE"))
@@ -69,7 +69,7 @@ class PlayerBrawlerStatsRepositoryTest(
         )
 
         // when
-        val result = sut.compute(BrawlStarsTag("#ME"), BattleType.RANKED, startAt, endAt)
+        val result = sut.compute(playerTag = BrawlStarsTag("#ME"), battleType = BattleType.RANKED, startAt = startAt, endAt = endAt)
 
         // then
         assertThat(result.items).hasSize(1)

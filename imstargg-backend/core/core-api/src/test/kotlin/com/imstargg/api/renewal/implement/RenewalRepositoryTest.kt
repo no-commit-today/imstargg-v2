@@ -36,7 +36,7 @@ class RenewalRepositoryTest {
         every { jpaRepository.save(any()) } throws DataIntegrityViolationException("duplicate key")
 
         // when
-        val ex = catchThrowableOfType(CoreException::class.java) { sut.request(tag, RenewalType.PLAYER, now) }
+        val ex = catchThrowableOfType(CoreException::class.java) { sut.request(tag = tag, type = RenewalType.PLAYER, requestedAt = now) }
 
         // then
         assertThat(ex.errorType).isEqualTo(ErrorType.RENEWAL_ALREADY_IN_PROGRESS)
@@ -55,7 +55,7 @@ class RenewalRepositoryTest {
         every { transactionManager.commit(any()) } throws OptimisticLockingFailureException("version conflict")
 
         // when
-        val ex = catchThrowableOfType(CoreException::class.java) { sut.request(tag, RenewalType.PLAYER, now) }
+        val ex = catchThrowableOfType(CoreException::class.java) { sut.request(tag = tag, type = RenewalType.PLAYER, requestedAt = now) }
 
         // then
         assertThat(ex.errorType).isEqualTo(ErrorType.RENEWAL_ALREADY_IN_PROGRESS)

@@ -60,9 +60,14 @@ class PatchStatsRebuildTaskTest(
     assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
-    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
+    private val resultReader = StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val rankReader = StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
     private val aggregations = PatchStatsAggregations(resultReader, rankReader)
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
@@ -144,7 +149,7 @@ class PatchStatsRebuildTaskTest(
 
         // then
         assertThat(swapped).isTrue
-        assertThat(assertResultStats(patch1111, range1111, Trophy1000OnlyAggregator())).isNotEmpty
+        assertThat(assertResultStats(patchId = patch1111, range = range1111, aggregator = Trophy1000OnlyAggregator())).isNotEmpty
         assertThat(tierRangesOf(patch1111)).doesNotContain("TROPHY_2000_PLUS")
         assertNoStaging(patch1111)
     }
@@ -211,7 +216,15 @@ class PatchStatsRebuildTaskTest(
         val cap = resultCheckpointOf(patch1111).lastReadBattleId
         val spiedWriter = spyk(writer)
         var regularRan = false
-        every { spiedWriter.swapStaging(any(), any(), any(), any(), any()) } answers {
+        every {
+            spiedWriter.swapStaging(
+                table = any(),
+                brawlStarsPatchId = any(),
+                checkpoint = any(),
+                stagingCheckpointId = any(),
+                stagingVersion = any(),
+            )
+        } answers {
             if (!regularRan) {
                 regularRan = true
                 saveResult(LocalDate.of(2026, 11, 17))
@@ -225,7 +238,15 @@ class PatchStatsRebuildTaskTest(
 
         // then
         assertThat(swapped).isTrue
-        verify(exactly = 2) { spiedWriter.swapStaging(any(), any(), any(), any(), any()) }
+        verify(exactly = 2) {
+            spiedWriter.swapStaging(
+                table = any(),
+                brawlStarsPatchId = any(),
+                checkpoint = any(),
+                stagingCheckpointId = any(),
+                stagingVersion = any(),
+            )
+        }
         assertThat(resultCheckpointOf(patch1111).lastReadBattleId).isEqualTo(cap)
         assertThat(assertResultStats(patch1111, range1111)).isNotEmpty
         assertNoStaging(patch1111)
@@ -240,12 +261,28 @@ class PatchStatsRebuildTaskTest(
         val checkpointBefore = resultCheckpointOf(patch1111).snapshot()
         val statsBefore = resultStatsOf(patch1111)
         val spiedWriter = spyk(writer)
-        every { spiedWriter.swapStaging(any(), any(), any(), any(), any()) } returns false
+        every {
+            spiedWriter.swapStaging(
+                table = any(),
+                brawlStarsPatchId = any(),
+                checkpoint = any(),
+                stagingCheckpointId = any(),
+                stagingVersion = any(),
+            )
+        } returns false
 
         // when & then
         assertThatThrownBy { sut(spiedWriter).execute(aggregations.brawlerBattleResult, patchDate1111) }
             .isInstanceOf(IllegalStateException::class.java)
-        verify(exactly = 5) { spiedWriter.swapStaging(any(), any(), any(), any(), any()) }
+        verify(exactly = 5) {
+            spiedWriter.swapStaging(
+                table = any(),
+                brawlStarsPatchId = any(),
+                checkpoint = any(),
+                stagingCheckpointId = any(),
+                stagingVersion = any(),
+            )
+        }
         assertThat(resultCheckpointOf(patch1111).snapshot()).isEqualTo(checkpointBefore)
         assertThat(statsBefore).isNotEmpty
         assertThat(resultStatsOf(patch1111)).isEqualTo(statsBefore)
@@ -348,7 +385,7 @@ class PatchStatsRebuildTaskTest(
         val stagingPatchId = StagingPatchId.of(patch1111)
         val spiedWriter = spyk(writer)
         var intruded = false
-        every { spiedWriter.createCheckpoint(any(), stagingPatchId, any()) } answers {
+        every { spiedWriter.createCheckpoint(statsType = any(), brawlStarsPatchId = stagingPatchId, dateRange = any()) } answers {
             if (!intruded) {
                 intruded = true
                 saveStaging(patch1111)
@@ -380,7 +417,7 @@ class PatchStatsRebuildTaskTest(
         val spiedWriter = spyk(writer)
         var replacedId: Long? = null
         var intruderId: Long? = null
-        every { spiedWriter.deleteStaging(any(), any(), any()) } answers {
+        every { spiedWriter.deleteStaging(table = any(), stagingPatchId = any(), checkpoint = any()) } answers {
             if (replacedId == null) {
                 val mine = stagingCheckpointOf(patch1111).id!!
                 replacedId = mine
@@ -498,7 +535,7 @@ class PatchStatsRebuildTaskTest(
         val (patch1111) = savePatches(patchDate1111)
         saveResult(patchDate1111)
         saveResult(LocalDate.of(2026, 11, 13))
-        writer.createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, patch1111, range1111)
+        writer.createCheckpoint(statsType = StatsType.BRAWLER_BATTLE_RESULT, brawlStarsPatchId = patch1111, dateRange = range1111)
 
         // when
         val swapped = sut().execute(aggregations.brawlerBattleResult, patchDate1111)
@@ -562,7 +599,7 @@ class PatchStatsRebuildTaskTest(
         val (patch1111) = savePatches(patchDate1111)
         saveRank(LocalDate.of(2026, 11, 12), battleRank = 1)
         saveRank(LocalDate.of(2026, 11, 13), battleRank = 3)
-        saveRank(LocalDate.of(2026, 11, 14), battleRank = 2, trophies = 2500)
+        saveRank(date = LocalDate.of(2026, 11, 14), battleRank = 2, trophies = 2500)
         saveRank(LocalDate.of(2026, 11, 15), battleRank = 10)
         saveRank(LocalDate.of(2026, 11, 16), battleRank = 5)
         regularTask().execute(aggregations.brawlerBattleRank)
@@ -584,7 +621,14 @@ class PatchStatsRebuildTaskTest(
                 range = range1111,
             )
         assertThat(actual).isNotEmpty
-        assertThat(support.statsOf(rankTable.name, rankTable.keyColumns, rankTable.countColumns, StagingPatchId.of(patch1111))).isEmpty()
+        assertThat(
+            support.statsOf(
+                tableName = rankTable.name,
+                keyColumns = rankTable.keyColumns,
+                countColumns = rankTable.countColumns,
+                brawlStarsPatchId = StagingPatchId.of(patch1111),
+            ),
+        ).isEmpty()
         assertThat(
             checkpointJpaRepository
                 .findAllByStatsType(
@@ -627,32 +671,43 @@ class PatchStatsRebuildTaskTest(
         saveResult(LocalDate.of(2026, 11, 16), trophies = 2500)
     }
 
-    /** 표준 집계기에서 TROPHY_1000_PLUS 키만 남기는 테스트용 규칙. 나머지는 표준 정의 그대로다. */
     private fun trophy1000OnlyAggregation(): PatchStatsAggregation<StatsResultBattle> =
         aggregations.brawlerBattleResult.let {
-            PatchStatsAggregation(it.statsType, it.jobName, it.table, it.reader, ::Trophy1000OnlyAggregator)
+            PatchStatsAggregation(
+                statsType = it.statsType,
+                jobName = it.jobName,
+                table = it.table,
+                reader = it.reader,
+                createAggregator = ::Trophy1000OnlyAggregator,
+            )
         }
 
-    /** 읽기를 [OnPageBattleReader] 로 감싼 같은 정의. */
     private fun <TBattle : StatsBattle> hookedAggregation(
         aggregation: PatchStatsAggregation<TBattle>,
         page: Int,
         action: () -> Unit,
     ): PatchStatsAggregation<TBattle> =
         PatchStatsAggregation(
-            aggregation.statsType,
-            aggregation.jobName,
-            aggregation.table,
-            OnPageBattleReader(aggregation.reader, page, action),
-            aggregation.createAggregator,
+            statsType = aggregation.statsType,
+            jobName = aggregation.jobName,
+            table = aggregation.table,
+            reader = OnPageBattleReader(delegate = aggregation.reader, page = page, action = action),
+            createAggregator = aggregation.createAggregator,
         )
 
-    /** 1인 승률 통계가 "범위 안이고 id 가 체크포인트 이하"인 저장한 전투를 처음부터 집계한 값과 같은지 보고, 통계를 준다. */
     private fun assertResultStats(
         patchId: Long,
         range: PatchDateRange,
         aggregator: PatchStatsAggregator<StatsResultBattle> = BrawlerBattleResultPatchStatsAggregator(),
-    ): Map<List<String>, List<Long>> = assertStats(StatsType.BRAWLER_BATTLE_RESULT, resultTable, aggregator, savedResults, patchId, range)
+    ): Map<List<String>, List<Long>> =
+        assertStats(
+            statsType = StatsType.BRAWLER_BATTLE_RESULT,
+            table = resultTable,
+            aggregator = aggregator,
+            saved = savedResults,
+            patchId = patchId,
+            range = range,
+        )
 
     private fun <TBattle : StatsBattle> assertStats(
         statsType: StatsType,
@@ -665,7 +720,13 @@ class PatchStatsRebuildTaskTest(
         val checkpoint = checkpointOf(statsType, patchId)
         assertThat(PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)).isEqualTo(range)
         val battles = saved.filter { range.contains(it.battleDate) && it.id <= checkpoint.lastReadBattleId }
-        val actual = support.statsOf(table.name, table.keyColumns, table.countColumns, patchId)
+        val actual =
+            support.statsOf(
+                tableName = table.name,
+                keyColumns = table.keyColumns,
+                countColumns = table.countColumns,
+                brawlStarsPatchId = patchId,
+            )
         assertThat(actual).describedAs("${table.name} patch=$patchId").isEqualTo(support.expectedOf(aggregator, battles))
         return actual
     }
@@ -679,10 +740,20 @@ class PatchStatsRebuildTaskTest(
     private fun tierRangesOf(patchId: Long): Set<String> = resultStatsOf(patchId).keys.map { it[0] }.toSet()
 
     private fun resultStatsOf(patchId: Long): Map<List<String>, List<Long>> =
-        support.statsOf(resultTable.name, resultTable.keyColumns, resultTable.countColumns, patchId)
+        support.statsOf(
+            tableName = resultTable.name,
+            keyColumns = resultTable.keyColumns,
+            countColumns = resultTable.countColumns,
+            brawlStarsPatchId = patchId,
+        )
 
     private fun enemyStatsOf(patchId: Long): Map<List<String>, List<Long>> =
-        support.statsOf(enemyTable.name, enemyTable.keyColumns, enemyTable.countColumns, patchId)
+        support.statsOf(
+            tableName = enemyTable.name,
+            keyColumns = enemyTable.keyColumns,
+            countColumns = enemyTable.countColumns,
+            brawlStarsPatchId = patchId,
+        )
 
     private fun foreignStats(): Map<List<String>, List<Long>> =
         foreignCounts.associate { count ->
@@ -690,13 +761,9 @@ class PatchStatsRebuildTaskTest(
                 count.counts
         }
 
-    /**
-     * 다른 재집계가 쌓다 만 모양으로, 1인 승률 통계에 임시 체크포인트를 만들고 [foreignCounts] 를 한 번 더한다(수정 번호 1).
-     * 진짜 writer 로 쓴다.
-     */
     private fun saveStaging(patchId: Long) {
         val stagingPatchId = StagingPatchId.of(patchId)
-        writer.createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId, range1111)
+        writer.createCheckpoint(statsType = StatsType.BRAWLER_BATTLE_RESULT, brawlStarsPatchId = stagingPatchId, dateRange = range1111)
         val checkpoint = stagingCheckpointOf(patchId)
         writer.add(
             table = resultTable,
@@ -788,7 +855,7 @@ class PatchStatsRebuildTaskTest(
             battleIdCap: Long,
             consume: (List<TBattle>) -> Unit,
         ) {
-            delegate.read(dateRange, afterBattleId, battleIdCap) { battles ->
+            delegate.read(dateRange = dateRange, afterBattleId = afterBattleId, battleIdCap = battleIdCap) { battles ->
                 if (++readPage == page) action()
                 consume(battles)
             }

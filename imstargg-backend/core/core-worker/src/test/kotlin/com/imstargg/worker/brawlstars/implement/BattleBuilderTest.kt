@@ -30,11 +30,11 @@ class BattleBuilderTest {
         val map: String,
     ) {
         companion object {
-            val KNOCKOUT = BattleEvent(10000001L, "knockout", 1, "Flaring Phoenix")
-            val SOLO_SHOWDOWN = BattleEvent(10000002L, "soloShowdown", 2, "Flying Fantasies")
-            val DUO_SHOWDOWN = BattleEvent(10000003L, "duoShowdown", 3, "Flying Fantasies")
-            val KNOCKOUT_5V5 = BattleEvent(10000004L, "knockout5V5", 4, "Sizzling Chambers")
-            val DUEL = BattleEvent(10000005L, "duel", 5, "Duel Arena")
+            val KNOCKOUT = BattleEvent(brawlStarsId = 10000001L, mode = "knockout", modeId = 1, map = "Flaring Phoenix")
+            val SOLO_SHOWDOWN = BattleEvent(brawlStarsId = 10000002L, mode = "soloShowdown", modeId = 2, map = "Flying Fantasies")
+            val DUO_SHOWDOWN = BattleEvent(brawlStarsId = 10000003L, mode = "duoShowdown", modeId = 3, map = "Flying Fantasies")
+            val KNOCKOUT_5V5 = BattleEvent(brawlStarsId = 10000004L, mode = "knockout5V5", modeId = 4, map = "Sizzling Chambers")
+            val DUEL = BattleEvent(brawlStarsId = 10000005L, mode = "duel", modeId = 5, map = "Duel Arena")
         }
     }
 
@@ -158,36 +158,36 @@ class BattleBuilderTest {
                             listOf(
                                 listOf(
                                     createPlayerResponse(
-                                        "#player1",
-                                        "player1",
-                                        createBrawlerResponse(Brawler.JUJU),
+                                        tag = "#player1",
+                                        name = "player1",
+                                        brawler = createBrawlerResponse(Brawler.JUJU),
                                     ),
                                     createPlayerResponse(
-                                        "#player2",
-                                        "player2",
-                                        createBrawlerResponse(Brawler.TICK),
+                                        tag = "#player2",
+                                        name = "player2",
+                                        brawler = createBrawlerResponse(Brawler.TICK),
                                     ),
                                     createPlayerResponse(
-                                        "#player3",
-                                        "player3",
-                                        createBrawlerResponse(Brawler.BUSTER),
+                                        tag = "#player3",
+                                        name = "player3",
+                                        brawler = createBrawlerResponse(Brawler.BUSTER),
                                     ),
                                 ),
                                 listOf(
                                     createPlayerResponse(
-                                        "#player4",
-                                        "player4",
-                                        createBrawlerResponse(Brawler.SPROUT),
+                                        tag = "#player4",
+                                        name = "player4",
+                                        brawler = createBrawlerResponse(Brawler.SPROUT),
                                     ),
                                     createPlayerResponse(
-                                        "#player5",
-                                        "player5",
-                                        createBrawlerResponse(Brawler.MOE),
+                                        tag = "#player5",
+                                        name = "player5",
+                                        brawler = createBrawlerResponse(Brawler.MOE),
                                     ),
                                     createPlayerResponse(
-                                        "#player6",
-                                        "player6",
-                                        createBrawlerResponse(Brawler.SQUEAK),
+                                        tag = "#player6",
+                                        name = "player6",
+                                        brawler = createBrawlerResponse(Brawler.SQUEAK),
                                     ),
                                 ),
                             ),
@@ -225,38 +225,38 @@ class BattleBuilderTest {
                             listOf(
                                 listOf(
                                     createPlayerResponse(
-                                        playerBrawlStarsTag,
-                                        "player1",
-                                        createBrawlerResponse(Brawler.GALE, trophies = 476),
+                                        tag = playerBrawlStarsTag,
+                                        name = "player1",
+                                        brawler = createBrawlerResponse(Brawler.GALE, trophies = 476),
                                     ),
                                     createPlayerResponse(
-                                        "#player2",
-                                        "player2",
-                                        createBrawlerResponse(Brawler.GENE, trophies = 619),
-                                    ),
-                                ),
-                                listOf(
-                                    createPlayerResponse(
-                                        "#player3",
-                                        "player3",
-                                        createBrawlerResponse(Brawler.BULL, trophies = 606),
-                                    ),
-                                    createPlayerResponse(
-                                        "#player4",
-                                        "player4",
-                                        createBrawlerResponse(Brawler.BYRON, trophies = 601),
+                                        tag = "#player2",
+                                        name = "player2",
+                                        brawler = createBrawlerResponse(Brawler.GENE, trophies = 619),
                                     ),
                                 ),
                                 listOf(
                                     createPlayerResponse(
-                                        "#player5",
-                                        "player5",
-                                        createBrawlerResponse(Brawler.SHADE, trophies = 640),
+                                        tag = "#player3",
+                                        name = "player3",
+                                        brawler = createBrawlerResponse(Brawler.BULL, trophies = 606),
                                     ),
                                     createPlayerResponse(
-                                        "#player6",
-                                        "player6",
-                                        createBrawlerResponse(Brawler.COLT, trophies = 602),
+                                        tag = "#player4",
+                                        name = "player4",
+                                        brawler = createBrawlerResponse(Brawler.BYRON, trophies = 601),
+                                    ),
+                                ),
+                                listOf(
+                                    createPlayerResponse(
+                                        tag = "#player5",
+                                        name = "player5",
+                                        brawler = createBrawlerResponse(Brawler.SHADE, trophies = 640),
+                                    ),
+                                    createPlayerResponse(
+                                        tag = "#player6",
+                                        name = "player6",
+                                        brawler = createBrawlerResponse(Brawler.COLT, trophies = 602),
                                     ),
                                 ),
                             ),
@@ -278,9 +278,9 @@ class BattleBuilderTest {
         // given
         val starPlayerResponse =
             createPlayerResponse(
-                "#player1",
-                "player1",
-                createBrawlerResponse(Brawler.JUJU, power = 11, trophies = 93),
+                tag = "#player1",
+                name = "player1",
+                brawler = createBrawlerResponse(brawler = Brawler.JUJU, power = 11, trophies = 93),
             )
         val battleResponse =
             BattleResponse(
@@ -299,56 +299,56 @@ class BattleBuilderTest {
                             listOf(
                                 listOf(
                                     createPlayerResponse(
-                                        "#player1",
-                                        "player1",
-                                        createBrawlerResponse(Brawler.JUJU, trophies = 93),
+                                        tag = "#player1",
+                                        name = "player1",
+                                        brawler = createBrawlerResponse(Brawler.JUJU, trophies = 93),
                                     ),
                                     createPlayerResponse(
-                                        "#player2",
-                                        "player2",
-                                        createBrawlerResponse(Brawler.LOLA, power = 1, trophies = 17),
+                                        tag = "#player2",
+                                        name = "player2",
+                                        brawler = createBrawlerResponse(brawler = Brawler.LOLA, power = 1, trophies = 17),
                                     ),
                                     createPlayerResponse(
-                                        "#player3",
-                                        "player3",
-                                        createBrawlerResponse(Brawler.PENNY, power = 4, trophies = 96),
+                                        tag = "#player3",
+                                        name = "player3",
+                                        brawler = createBrawlerResponse(brawler = Brawler.PENNY, power = 4, trophies = 96),
                                     ),
                                     createPlayerResponse(
-                                        "#player4",
-                                        "player4",
-                                        createBrawlerResponse(Brawler.DOUG, power = 4, trophies = 0),
+                                        tag = "#player4",
+                                        name = "player4",
+                                        brawler = createBrawlerResponse(brawler = Brawler.DOUG, power = 4, trophies = 0),
                                     ),
                                     createPlayerResponse(
-                                        "#player5",
-                                        "player5",
-                                        createBrawlerResponse(Brawler.POCO, power = 1, trophies = 17),
+                                        tag = "#player5",
+                                        name = "player5",
+                                        brawler = createBrawlerResponse(brawler = Brawler.POCO, power = 1, trophies = 17),
                                     ),
                                 ),
                                 listOf(
                                     createPlayerResponse(
-                                        "#player6",
-                                        "player6",
-                                        createBrawlerResponse(Brawler.BULL, power = 4, trophies = 56),
+                                        tag = "#player6",
+                                        name = "player6",
+                                        brawler = createBrawlerResponse(brawler = Brawler.BULL, power = 4, trophies = 56),
                                     ),
                                     createPlayerResponse(
-                                        "#player7",
-                                        "player7",
-                                        createBrawlerResponse(Brawler.WILLOW, power = 3, trophies = 56),
+                                        tag = "#player7",
+                                        name = "player7",
+                                        brawler = createBrawlerResponse(brawler = Brawler.WILLOW, power = 3, trophies = 56),
                                     ),
                                     createPlayerResponse(
-                                        "#player8",
-                                        "player8",
-                                        createBrawlerResponse(Brawler.GROM, power = 5, trophies = 56),
+                                        tag = "#player8",
+                                        name = "player8",
+                                        brawler = createBrawlerResponse(brawler = Brawler.GROM, power = 5, trophies = 56),
                                     ),
                                     createPlayerResponse(
-                                        "#player9",
-                                        "player9",
-                                        createBrawlerResponse(Brawler.EIGHT_BIT, power = 4, trophies = 48),
+                                        tag = "#player9",
+                                        name = "player9",
+                                        brawler = createBrawlerResponse(brawler = Brawler.EIGHT_BIT, power = 4, trophies = 48),
                                     ),
                                     createPlayerResponse(
-                                        "#player10",
-                                        "player10",
-                                        createBrawlerResponse(Brawler.ROSA, power = 3, trophies = 48),
+                                        tag = "#player10",
+                                        name = "player10",
+                                        brawler = createBrawlerResponse(brawler = Brawler.ROSA, power = 3, trophies = 48),
                                     ),
                                 ),
                             ),
@@ -386,54 +386,54 @@ class BattleBuilderTest {
                         players =
                             listOf(
                                 createPlayerResponse(
-                                    playerBrawlStarsTag,
-                                    "player1",
-                                    createBrawlerResponse(Brawler.GALE, trophies = 476),
+                                    tag = playerBrawlStarsTag,
+                                    name = "player1",
+                                    brawler = createBrawlerResponse(Brawler.GALE, trophies = 476),
                                 ),
                                 createPlayerResponse(
-                                    "#player2",
-                                    "player2",
-                                    createBrawlerResponse(Brawler.GENE, trophies = 619),
+                                    tag = "#player2",
+                                    name = "player2",
+                                    brawler = createBrawlerResponse(Brawler.GENE, trophies = 619),
                                 ),
                                 createPlayerResponse(
-                                    "#player3",
-                                    "player3",
-                                    createBrawlerResponse(Brawler.BULL, trophies = 606),
+                                    tag = "#player3",
+                                    name = "player3",
+                                    brawler = createBrawlerResponse(Brawler.BULL, trophies = 606),
                                 ),
                                 createPlayerResponse(
-                                    "#player4",
-                                    "player4",
-                                    createBrawlerResponse(Brawler.BYRON, trophies = 601),
+                                    tag = "#player4",
+                                    name = "player4",
+                                    brawler = createBrawlerResponse(Brawler.BYRON, trophies = 601),
                                 ),
                                 createPlayerResponse(
-                                    "#player5",
-                                    "player5",
-                                    createBrawlerResponse(Brawler.SHADE, trophies = 640),
+                                    tag = "#player5",
+                                    name = "player5",
+                                    brawler = createBrawlerResponse(Brawler.SHADE, trophies = 640),
                                 ),
                                 createPlayerResponse(
-                                    "#player6",
-                                    "player6",
-                                    createBrawlerResponse(Brawler.COLT, trophies = 602),
+                                    tag = "#player6",
+                                    name = "player6",
+                                    brawler = createBrawlerResponse(Brawler.COLT, trophies = 602),
                                 ),
                                 createPlayerResponse(
-                                    "#player7",
-                                    "player7",
-                                    createBrawlerResponse(Brawler.ANGELO, trophies = 609),
+                                    tag = "#player7",
+                                    name = "player7",
+                                    brawler = createBrawlerResponse(Brawler.ANGELO, trophies = 609),
                                 ),
                                 createPlayerResponse(
-                                    "#player8",
-                                    "player8",
-                                    createBrawlerResponse(Brawler.PAM, trophies = 621),
+                                    tag = "#player8",
+                                    name = "player8",
+                                    brawler = createBrawlerResponse(Brawler.PAM, trophies = 621),
                                 ),
                                 createPlayerResponse(
-                                    "#player9",
-                                    "player9",
-                                    createBrawlerResponse(Brawler.LILY, trophies = 606),
+                                    tag = "#player9",
+                                    name = "player9",
+                                    brawler = createBrawlerResponse(Brawler.LILY, trophies = 606),
                                 ),
                                 createPlayerResponse(
-                                    "#player10",
-                                    "player10",
-                                    createBrawlerResponse(Brawler.EDGAR, trophies = 623),
+                                    tag = "#player10",
+                                    name = "player10",
+                                    brawler = createBrawlerResponse(Brawler.EDGAR, trophies = 623),
                                 ),
                             ),
                     ),
@@ -469,25 +469,25 @@ class BattleBuilderTest {
                         players =
                             listOf(
                                 createPlayerResponse(
-                                    playerBrawlStarsTag,
-                                    "player1",
+                                    tag = playerBrawlStarsTag,
+                                    name = "player1",
                                     brawler = null,
                                     brawlers =
                                         listOf(
-                                            createBrawlerResponse(Brawler.JUJU, trophies = 89, trophyChange = 4),
-                                            createBrawlerResponse(Brawler.LILY, trophies = 581, trophyChange = 4),
-                                            createBrawlerResponse(Brawler.GUS, trophies = 458, trophyChange = 4),
+                                            createBrawlerResponse(brawler = Brawler.JUJU, trophies = 89, trophyChange = 4),
+                                            createBrawlerResponse(brawler = Brawler.LILY, trophies = 581, trophyChange = 4),
+                                            createBrawlerResponse(brawler = Brawler.GUS, trophies = 458, trophyChange = 4),
                                         ),
                                 ),
                                 createPlayerResponse(
-                                    "#player2",
-                                    "player2",
+                                    tag = "#player2",
+                                    name = "player2",
                                     brawler = null,
                                     brawlers =
                                         listOf(
-                                            createBrawlerResponse(Brawler.COLT, trophies = 586, trophyChange = 0),
-                                            createBrawlerResponse(Brawler.EIGHT_BIT, trophies = 590, trophyChange = 0),
-                                            createBrawlerResponse(Brawler.BULL, trophies = 587, trophyChange = 0),
+                                            createBrawlerResponse(brawler = Brawler.COLT, trophies = 586, trophyChange = 0),
+                                            createBrawlerResponse(brawler = Brawler.EIGHT_BIT, trophies = 590, trophyChange = 0),
+                                            createBrawlerResponse(brawler = Brawler.BULL, trophies = 587, trophyChange = 0),
                                         ),
                                 ),
                             ),
@@ -524,36 +524,36 @@ class BattleBuilderTest {
                             listOf(
                                 listOf(
                                     createPlayerResponse(
-                                        "#player1",
-                                        "player1",
-                                        createBrawlerResponse(Brawler.JUJU),
+                                        tag = "#player1",
+                                        name = "player1",
+                                        brawler = createBrawlerResponse(Brawler.JUJU),
                                     ),
                                     createPlayerResponse(
-                                        "#player2",
-                                        "player2",
-                                        createBrawlerResponse(Brawler.TICK),
+                                        tag = "#player2",
+                                        name = "player2",
+                                        brawler = createBrawlerResponse(Brawler.TICK),
                                     ),
                                     createPlayerResponse(
-                                        "#player3",
-                                        "player3",
-                                        createBrawlerResponse(Brawler.BUSTER),
+                                        tag = "#player3",
+                                        name = "player3",
+                                        brawler = createBrawlerResponse(Brawler.BUSTER),
                                     ),
                                 ),
                                 listOf(
                                     createPlayerResponse(
-                                        "#player4",
-                                        "player4",
-                                        createBrawlerResponse(Brawler.SPROUT),
+                                        tag = "#player4",
+                                        name = "player4",
+                                        brawler = createBrawlerResponse(Brawler.SPROUT),
                                     ),
                                     createPlayerResponse(
-                                        "#player5",
-                                        "player5",
-                                        createBrawlerResponse(Brawler.MOE),
+                                        tag = "#player5",
+                                        name = "player5",
+                                        brawler = createBrawlerResponse(Brawler.MOE),
                                     ),
                                     createPlayerResponse(
-                                        "#player6",
-                                        "player6",
-                                        createBrawlerResponse(Brawler.SQUEAK),
+                                        tag = "#player6",
+                                        name = "player6",
+                                        brawler = createBrawlerResponse(Brawler.SQUEAK),
                                     ),
                                 ),
                             ),
@@ -597,14 +597,26 @@ class BattleBuilderTest {
                         teams =
                             listOf(
                                 listOf(
-                                    createPlayerResponse("#player1", "player1", hiddenBrawler),
-                                    createPlayerResponse("#player2", "player2", createBrawlerResponse(Brawler.TICK)),
-                                    createPlayerResponse("#player3", "player3", createBrawlerResponse(Brawler.BUSTER)),
+                                    createPlayerResponse(tag = "#player1", name = "player1", brawler = hiddenBrawler),
+                                    createPlayerResponse(tag = "#player2", name = "player2", brawler = createBrawlerResponse(Brawler.TICK)),
+                                    createPlayerResponse(
+                                        tag = "#player3",
+                                        name = "player3",
+                                        brawler = createBrawlerResponse(Brawler.BUSTER),
+                                    ),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#player4", "player4", createBrawlerResponse(Brawler.SPROUT)),
-                                    createPlayerResponse("#player5", "player5", createBrawlerResponse(Brawler.MOE)),
-                                    createPlayerResponse("#player6", "player6", createBrawlerResponse(Brawler.SQUEAK)),
+                                    createPlayerResponse(
+                                        tag = "#player4",
+                                        name = "player4",
+                                        brawler = createBrawlerResponse(Brawler.SPROUT),
+                                    ),
+                                    createPlayerResponse(tag = "#player5", name = "player5", brawler = createBrawlerResponse(Brawler.MOE)),
+                                    createPlayerResponse(
+                                        tag = "#player6",
+                                        name = "player6",
+                                        brawler = createBrawlerResponse(Brawler.SQUEAK),
+                                    ),
                                 ),
                             ),
                         players = null,
@@ -671,8 +683,8 @@ class BattleBuilderTest {
                             listOf(
                                 listOf(
                                     createPlayerResponse(
-                                        "#player1",
-                                        "player1",
+                                        tag = "#player1",
+                                        name = "player1",
                                         brawler = null,
                                         brawlers = null,
                                     ),
@@ -711,16 +723,20 @@ class BattleBuilderTest {
                         teams =
                             listOf(
                                 listOf(
-                                    createPlayerResponse(collectedPlayerTag, "a", createBrawlerResponse(Brawler.GALE)),
-                                    createPlayerResponse("#B", "b", createBrawlerResponse(Brawler.GENE)),
+                                    createPlayerResponse(
+                                        tag = collectedPlayerTag,
+                                        name = "a",
+                                        brawler = createBrawlerResponse(Brawler.GALE),
+                                    ),
+                                    createPlayerResponse(tag = "#B", name = "b", brawler = createBrawlerResponse(Brawler.GENE)),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#C", "c", createBrawlerResponse(Brawler.BULL)),
-                                    createPlayerResponse("#D", "d", createBrawlerResponse(Brawler.BYRON)),
+                                    createPlayerResponse(tag = "#C", name = "c", brawler = createBrawlerResponse(Brawler.BULL)),
+                                    createPlayerResponse(tag = "#D", name = "d", brawler = createBrawlerResponse(Brawler.BYRON)),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#E", "e", createBrawlerResponse(Brawler.SHADE)),
-                                    createPlayerResponse("#F", "f", createBrawlerResponse(Brawler.COLT)),
+                                    createPlayerResponse(tag = "#E", name = "e", brawler = createBrawlerResponse(Brawler.SHADE)),
+                                    createPlayerResponse(tag = "#F", name = "f", brawler = createBrawlerResponse(Brawler.COLT)),
                                 ),
                             ),
                         players = null,
@@ -757,16 +773,20 @@ class BattleBuilderTest {
                         teams =
                             listOf(
                                 listOf(
-                                    createPlayerResponse(collectedPlayerTag, "a", createBrawlerResponse(Brawler.GALE)),
-                                    createPlayerResponse("#B", "b", createBrawlerResponse(Brawler.GENE)),
+                                    createPlayerResponse(
+                                        tag = collectedPlayerTag,
+                                        name = "a",
+                                        brawler = createBrawlerResponse(Brawler.GALE),
+                                    ),
+                                    createPlayerResponse(tag = "#B", name = "b", brawler = createBrawlerResponse(Brawler.GENE)),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#C", "c", createBrawlerResponse(Brawler.BULL)),
-                                    createPlayerResponse("#D", "d", createBrawlerResponse(Brawler.BYRON)),
+                                    createPlayerResponse(tag = "#C", name = "c", brawler = createBrawlerResponse(Brawler.BULL)),
+                                    createPlayerResponse(tag = "#D", name = "d", brawler = createBrawlerResponse(Brawler.BYRON)),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#E", "e", createBrawlerResponse(Brawler.SHADE)),
-                                    createPlayerResponse("#F", "f", createBrawlerResponse(Brawler.COLT)),
+                                    createPlayerResponse(tag = "#E", name = "e", brawler = createBrawlerResponse(Brawler.SHADE)),
+                                    createPlayerResponse(tag = "#F", name = "f", brawler = createBrawlerResponse(Brawler.COLT)),
                                 ),
                             ),
                         players = null,
@@ -802,14 +822,18 @@ class BattleBuilderTest {
                         teams =
                             listOf(
                                 listOf(
-                                    createPlayerResponse(collectedPlayerTag, "a", createBrawlerResponse(Brawler.JUJU)),
-                                    createPlayerResponse("#B", "b", createBrawlerResponse(Brawler.TICK)),
-                                    createPlayerResponse("#C", "c", createBrawlerResponse(Brawler.BUSTER)),
+                                    createPlayerResponse(
+                                        tag = collectedPlayerTag,
+                                        name = "a",
+                                        brawler = createBrawlerResponse(Brawler.JUJU),
+                                    ),
+                                    createPlayerResponse(tag = "#B", name = "b", brawler = createBrawlerResponse(Brawler.TICK)),
+                                    createPlayerResponse(tag = "#C", name = "c", brawler = createBrawlerResponse(Brawler.BUSTER)),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#D", "d", createBrawlerResponse(Brawler.SPROUT)),
-                                    createPlayerResponse("#E", "e", createBrawlerResponse(Brawler.MOE)),
-                                    createPlayerResponse("#F", "f", createBrawlerResponse(Brawler.SQUEAK)),
+                                    createPlayerResponse(tag = "#D", name = "d", brawler = createBrawlerResponse(Brawler.SPROUT)),
+                                    createPlayerResponse(tag = "#E", name = "e", brawler = createBrawlerResponse(Brawler.MOE)),
+                                    createPlayerResponse(tag = "#F", name = "f", brawler = createBrawlerResponse(Brawler.SQUEAK)),
                                 ),
                             ),
                         players = null,
@@ -845,12 +869,12 @@ class BattleBuilderTest {
                         teams =
                             listOf(
                                 listOf(
-                                    createPlayerResponse("#B", "b", createBrawlerResponse(Brawler.GALE)),
-                                    createPlayerResponse("#C", "c", createBrawlerResponse(Brawler.GENE)),
+                                    createPlayerResponse(tag = "#B", name = "b", brawler = createBrawlerResponse(Brawler.GALE)),
+                                    createPlayerResponse(tag = "#C", name = "c", brawler = createBrawlerResponse(Brawler.GENE)),
                                 ),
                                 listOf(
-                                    createPlayerResponse("#D", "d", createBrawlerResponse(Brawler.BULL)),
-                                    createPlayerResponse("#E", "e", createBrawlerResponse(Brawler.BYRON)),
+                                    createPlayerResponse(tag = "#D", name = "d", brawler = createBrawlerResponse(Brawler.BULL)),
+                                    createPlayerResponse(tag = "#E", name = "e", brawler = createBrawlerResponse(Brawler.BYRON)),
                                 ),
                             ),
                         players = null,
@@ -870,10 +894,18 @@ class BattleBuilderTest {
     fun `팀원의 stats 와 밴된 브롤러를 그대로 옮긴다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
-                createBrawlerResponse(Brawler.JUJU),
-                stats = BattleResultPlayerStatsResponse(3, 2, 25438, 1200, 18021, BattleResultPlayerModeStatResponse("goals", 1)),
+                tag = playerBrawlStarsTag,
+                name = "player1",
+                brawler = createBrawlerResponse(Brawler.JUJU),
+                stats =
+                    BattleResultPlayerStatsResponse(
+                        kills = 3,
+                        deaths = 2,
+                        damageDealt = 25438,
+                        healing = 1200,
+                        damageTaken = 18021,
+                        modeStat = BattleResultPlayerModeStatResponse("goals", 1),
+                    ),
                 bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
             )
 
@@ -895,7 +927,7 @@ class BattleBuilderTest {
 
     @Test
     fun `stats 와 밴된 브롤러가 없으면 둘 다 null 이다`() {
-        val player = createPlayerResponse(playerBrawlStarsTag, "player1", createBrawlerResponse(Brawler.JUJU))
+        val player = createPlayerResponse(tag = playerBrawlStarsTag, name = "player1", brawler = createBrawlerResponse(Brawler.JUJU))
 
         val result = buildSinglePlayer(player).single()
 
@@ -907,9 +939,9 @@ class BattleBuilderTest {
     fun `stats 는 있고 modeStat 이 없으면 stats 의 modeStat 이 null 이다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
-                createBrawlerResponse(Brawler.JUJU),
+                tag = playerBrawlStarsTag,
+                name = "player1",
+                brawler = createBrawlerResponse(Brawler.JUJU),
                 stats = BattleResultPlayerStatsResponse(kills = 1, modeStat = null),
             )
 
@@ -925,9 +957,9 @@ class BattleBuilderTest {
     fun `밴된 브롤러의 이름이 null 이면 빈 문자열이다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
-                createBrawlerResponse(Brawler.JUJU),
+                tag = playerBrawlStarsTag,
+                name = "player1",
+                brawler = createBrawlerResponse(Brawler.JUJU),
                 bannedBrawler = BattleResultBannedBrawlerResponse(id = 16000022L, name = null),
             )
 
@@ -942,9 +974,9 @@ class BattleBuilderTest {
     fun `id 가 없는 밴된 브롤러는 없는 것으로 본다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
-                createBrawlerResponse(Brawler.JUJU),
+                tag = playerBrawlStarsTag,
+                name = "player1",
+                brawler = createBrawlerResponse(Brawler.JUJU),
                 bannedBrawler = BattleResultBannedBrawlerResponse(),
             )
 
@@ -957,9 +989,9 @@ class BattleBuilderTest {
     fun `유형이 없는 모드 수치는 없는 것으로 본다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
-                createBrawlerResponse(Brawler.JUJU),
+                tag = playerBrawlStarsTag,
+                name = "player1",
+                brawler = createBrawlerResponse(Brawler.JUJU),
                 stats = BattleResultPlayerStatsResponse(kills = 1, modeStat = BattleResultPlayerModeStatResponse(type = null, value = 5)),
             )
 
@@ -974,9 +1006,9 @@ class BattleBuilderTest {
     fun `밴된 브롤러만 있으면 stats 는 null 이다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
-                createBrawlerResponse(Brawler.JUJU),
+                tag = playerBrawlStarsTag,
+                name = "player1",
+                brawler = createBrawlerResponse(Brawler.JUJU),
                 bannedBrawler = BattleResultBannedBrawlerResponse(16000022L, "TICK"),
             )
 
@@ -990,8 +1022,8 @@ class BattleBuilderTest {
     fun `브롤러를 여러 개 낸 플레이어는 모든 슬롯에 같은 stats 와 밴된 브롤러를 가진다`() {
         val player =
             createPlayerResponse(
-                playerBrawlStarsTag,
-                "player1",
+                tag = playerBrawlStarsTag,
+                name = "player1",
                 brawler = null,
                 brawlers =
                     listOf(
@@ -1053,9 +1085,9 @@ class BattleBuilderTest {
                     val brawlers = playerResponse.brawlers!!
                     for (brawlerIdx in brawlers.indices) {
                         assertBattlePlayerWithBrawlers(
-                            actuals[teamIdx][expectedPlayerSize + brawlerIdx],
-                            playerResponse,
-                            brawlerIdx,
+                            actual = actuals[teamIdx][expectedPlayerSize + brawlerIdx],
+                            expected = playerResponse,
+                            brawlerIdx = brawlerIdx,
                         )
                     }
                     expectedPlayerSize += brawlers.size
@@ -1079,7 +1111,7 @@ class BattleBuilderTest {
             } else {
                 val brawlers = playerResponse.brawlers!!
                 for (brawlerIdx in brawlers.indices) {
-                    assertBattlePlayerWithBrawlers(actuals[idx][brawlerIdx], playerResponse, brawlerIdx)
+                    assertBattlePlayerWithBrawlers(actual = actuals[idx][brawlerIdx], expected = playerResponse, brawlerIdx = brawlerIdx)
                     actualBrawlerSize += 1
                 }
             }

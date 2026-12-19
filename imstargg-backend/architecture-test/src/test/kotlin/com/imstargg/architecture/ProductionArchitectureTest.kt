@@ -51,7 +51,7 @@ class ProductionArchitectureTest {
             val files = readSourceFiles(listOf(root)).map { it.path to it.packagee?.name }
             assertThat(files).describedAs(root).isNotEmpty()
 
-            assertThat(misplacedAppFiles(PRODUCTION_BASE_PACKAGE, app, files)).describedAs(root).isEmpty()
+            assertThat(misplacedAppFiles(basePackage = PRODUCTION_BASE_PACKAGE, app = app, files = files)).describedAs(root).isEmpty()
         }
     }
 

@@ -29,15 +29,6 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
 import java.time.LocalDate
 
-/**
- * 수집 전투의 팀원 태그를 수집 대상 플레이어 풀에 등록한다.
- * 통계 원본 전투(순위형 · 결과형)의 태그는 표시해서, 전체 수집 전투의 태그는 표시 없이 넣는다.
- *
- * 인자 날짜 `d` 와 [LOOKBACK_DAYS] 일 전 날짜를 날짜마다 따로 된 스텝으로 읽는다:
- * 순위형 `d` → 결과형 `d` → 순위형 `d−7` → 결과형 `d−7` → 전체 수집 `d` → 전체 수집 `d−7`.
- * 통계 원본 스텝이 먼저라 같은 실행에서 둘 다에 나온 태그는 표시된 채 들어간다.
- * 등록은 여러 번 돌려도 결과가 같다. `date=Y` 로 다시 돌리면 `Y` 와 `Y−7` 을 다시 읽는다.
- */
 @Configuration
 class CollectionPlayerSyncJobConfig(
     private val jobRepository: JobRepository,
@@ -56,7 +47,6 @@ class CollectionPlayerSyncJobConfig(
         const val FULL_BATTLE_STEP_NAME = "collectionPlayerSyncFromFullBattleStep"
         const val FULL_BATTLE_LOOKBACK_STEP_NAME = "collectionPlayerSyncFromFullBattleLookbackStep"
 
-        /** 인자 날짜에서 거슬러 다시 읽는 날짜까지의 일수. */
         const val LOOKBACK_DAYS = 7L
         private const val CHUNK_SIZE = 1000
     }
@@ -160,35 +150,49 @@ class CollectionPlayerSyncJobConfig(
     @Bean
     @StepScope
     fun collectionRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> =
-        battleReader("collectionPlayerSyncRankBattleReader", rankBattle, rankBattle.id, rankBattle.battleDate, { it.id!! }, date())
+        battleReader(
+            name = "collectionPlayerSyncRankBattleReader",
+            battle = rankBattle,
+            idPath = rankBattle.id,
+            battleDatePath = rankBattle.battleDate,
+            idOf = { it.id!! },
+            date = date(),
+        )
 
     @Bean
     @StepScope
     fun collectionResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> =
-        battleReader("collectionPlayerSyncResultBattleReader", resultBattle, resultBattle.id, resultBattle.battleDate, { it.id!! }, date())
+        battleReader(
+            name = "collectionPlayerSyncResultBattleReader",
+            battle = resultBattle,
+            idPath = resultBattle.id,
+            battleDatePath = resultBattle.battleDate,
+            idOf = { it.id!! },
+            date = date(),
+        )
 
     @Bean
     @StepScope
     fun collectionRankBattleLookbackReader(): KeysetItemReader<CollectionRankBattleEntity> =
         battleReader(
-            "collectionPlayerSyncRankBattleLookbackReader",
-            rankBattle,
-            rankBattle.id,
-            rankBattle.battleDate,
-            { it.id!! },
-            lookbackDate(),
+            name = "collectionPlayerSyncRankBattleLookbackReader",
+            battle = rankBattle,
+            idPath = rankBattle.id,
+            battleDatePath = rankBattle.battleDate,
+            idOf = { it.id!! },
+            date = lookbackDate(),
         )
 
     @Bean
     @StepScope
     fun collectionResultBattleLookbackReader(): KeysetItemReader<CollectionResultBattleEntity> =
         battleReader(
-            "collectionPlayerSyncResultBattleLookbackReader",
-            resultBattle,
-            resultBattle.id,
-            resultBattle.battleDate,
-            { it.id!! },
-            lookbackDate(),
+            name = "collectionPlayerSyncResultBattleLookbackReader",
+            battle = resultBattle,
+            idPath = resultBattle.id,
+            battleDatePath = resultBattle.battleDate,
+            idOf = { it.id!! },
+            date = lookbackDate(),
         )
 
     @Bean
@@ -204,66 +208,60 @@ class CollectionPlayerSyncJobConfig(
     @Bean
     @StepScope
     fun collectionRankBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(
+        CollectionPlayerSyncJobItemWriter(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::rankTagsOf,
             statsTarget = true,
-            stepLabel = RANK_BATTLE_STEP_NAME,
             date = date(),
         )
 
     @Bean
     @StepScope
     fun collectionResultBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(
+        CollectionPlayerSyncJobItemWriter(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::resultTagsOf,
             statsTarget = true,
-            stepLabel = RESULT_BATTLE_STEP_NAME,
             date = date(),
         )
 
     @Bean
     @StepScope
     fun collectionRankBattleLookbackPlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionRankBattleEntity>(
+        CollectionPlayerSyncJobItemWriter(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::rankTagsOf,
             statsTarget = true,
-            stepLabel = RANK_BATTLE_LOOKBACK_STEP_NAME,
             date = lookbackDate(),
         )
 
     @Bean
     @StepScope
     fun collectionResultBattleLookbackPlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(
+        CollectionPlayerSyncJobItemWriter(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::resultTagsOf,
             statsTarget = true,
-            stepLabel = RESULT_BATTLE_LOOKBACK_STEP_NAME,
             date = lookbackDate(),
         )
 
     @Bean
     @StepScope
     fun collectionFullBattlePlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionFullBattleEntity>(
+        CollectionPlayerSyncJobItemWriter(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::fullTagsOf,
             statsTarget = false,
-            stepLabel = FULL_BATTLE_STEP_NAME,
             date = date(),
         )
 
     @Bean
     @StepScope
     fun collectionFullBattleLookbackPlayerSyncJobItemWriter() =
-        CollectionPlayerSyncJobItemWriter<CollectionFullBattleEntity>(
+        CollectionPlayerSyncJobItemWriter(
             collectionPlayerJpaRepository = collectionPlayerJpaRepository,
             tagsOf = tagReader::fullTagsOf,
             statsTarget = false,
-            stepLabel = FULL_BATTLE_LOOKBACK_STEP_NAME,
             date = lookbackDate(),
         )
 
@@ -271,7 +269,6 @@ class CollectionPlayerSyncJobConfig(
 
     private fun lookbackDate(): LocalDate = date().minusDays(LOOKBACK_DAYS)
 
-    /** [date] 하루의 전투를 id 차례로 읽는다. */
     private fun <T : BaseCollectionBattleEntity> battleReader(
         name: String,
         battle: EntityPathBase<T>,
@@ -292,7 +289,6 @@ class CollectionPlayerSyncJobConfig(
                 .where(battleDatePath.eq(date))
         }
 
-    /** [date] 하루의 전체 수집 전투를 id 차례로 읽는다. 헤더가 [BaseCollectionBattleEntity] 를 잇지 않아 [battleReader] 와 따로 둔다. */
     private fun fullBattleReader(
         name: String,
         date: LocalDate,
