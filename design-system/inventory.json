@@ -14,6 +14,7 @@
     {"name": "ResultBadge", "group": "데이터 표시"},
     {"name": "RecentSummary", "group": "데이터 표시"},
     {"name": "BrawlerHero", "group": "데이터 표시"},
+    {"name": "ProfileHero", "group": "데이터 표시"},
     {"name": "KeyMetric", "group": "데이터 표시"},
     {"name": "Card", "group": "데이터 표시"},
     {"name": "BrawlerAvatar", "group": "데이터 표시"},
