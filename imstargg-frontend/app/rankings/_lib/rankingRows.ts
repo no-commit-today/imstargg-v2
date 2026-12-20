@@ -9,9 +9,6 @@ import { routes } from "@/lib/routes";
 /** 첫 HTML 의 국가. 국가 · 브롤러는 주소(shallow)로 바꾸고 서버(ISR)는 글로벌만 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 export const DEFAULT_COUNTRY: Country = "global";
 
-/** 처음 보이는 줄 수이자 [더 보기] 한 번에 더 보이는 줄 수(보드: 20행 + 더 보기). 응답은 이미 다 받아 둔다. */
-export const RANKING_PAGE = 20;
-
 /** 표 한 줄(플레이어 · 브롤러 · 클럽 랭킹 공용). 응답에 없는 값(랭킹 갱신 시각)은 두지 않는다. */
 export interface RankingRowView {
   key: string;
