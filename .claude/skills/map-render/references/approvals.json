@@ -1253,6 +1253,16 @@
       "approvedOn": "2026-12-06"
     },
     {
+      "cause": "unknown_metadata",
+      "group": "15001297",
+      "fingerprint": "83c6467cdd7d720b",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2026-12-20"
+    },
+    {
       "cause": "goal_pos_ambiguous",
       "group": "15001168",
       "fingerprint": "8dc67bc4151e1173",
