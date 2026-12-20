@@ -1,7 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { CircleAlert, CircleDashed, Hourglass, type LucideIcon } from "lucide-react";
 import { GameImage, Skeleton, TierBadge, type Rarity } from "@/ds/components";
-import { UltraCells } from "@/ds/components/UltraCells";
 import type { HeroMetrics } from "../_lib/heroView";
 
 /**
@@ -65,7 +64,7 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, state
       <div className="isg-hero__card">
         <div className="isg-hero__plane">
           <span className="isg-hero__art">
-            {rarity === "ultra" ? <UltraCells cols={6} rows={5} /> : null}
+            {rarity === "ultra" ? <span className="isg-ultra" aria-hidden="true" /> : null}
             <GameImage src={portraitUrl} alt="" loading="eager" fetchPriority="high" />
           </span>
           <div className="isg-hero__id">

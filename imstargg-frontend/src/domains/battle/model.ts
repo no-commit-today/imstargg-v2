@@ -7,6 +7,7 @@ import type {
   BattleType,
 } from "@/domains/battle/dto";
 import type { BattleEventResponse } from "@/domains/event/dto";
+import { displayName } from "@/domains/enums/displayName";
 import type { RankedRank } from "@/domains/enums/rankedRank";
 import { toBrawler, type Brawler } from "@/domains/brawler/model";
 import { toEventModeKey, type EventModeKey } from "@/domains/event/modeKey";
@@ -71,7 +72,7 @@ function toBattlePlayerBrawler(dto: BattlePlayerBrawlerResponse): BattlePlayerBr
 function toBattlePlayer(dto: BattlePlayerResponse): BattlePlayer {
   return {
     tag: dto.tag,
-    name: dto.name,
+    name: displayName(dto.name, dto.tag),
     rankedRank: dto.rankedRank,
     brawler: toBattlePlayerBrawler(dto.brawler),
   };

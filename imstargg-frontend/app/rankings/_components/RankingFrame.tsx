@@ -15,9 +15,9 @@ const TABS: readonly { key: RankingTab; label: string; href: string }[] = [
 ];
 
 /**
- * 랭킹 세 주소의 틀(보드 RankingDesktop · RankingMobile): 헤더(랭킹 메뉴 · 로고형 상단 바) → h1 '랭킹'(1024 미만 isg-sr) →
+ * 랭킹 세 주소의 틀(보드 RankingDesktop · RankingMobile): 헤더(랭킹 메뉴 · 로고형 상단 바) → h1 '랭킹'(744 미만 isg-sr) →
  * 탭 셋(주소 탭, 세 쪽 모두 ISR 이라 미리 받기를 둔다) → 거르기 줄 · 표(children).
- * 1024 이상은 왼쪽 정렬 최대 800 묶음(보드 `.l-rank`) 안에서 24 간격, 미만은 16 간격(보드 l-stack-16).
+ * 744 이상은 왼쪽 정렬 최대 800 묶음(보드 `.l-rank`) 안에서 24 간격, 미만은 16 간격(보드 l-stack-16).
  * 랭킹 갱신 시각('최근 업데이트')은 응답에 없어 그리지 않는다.
  */
 export function RankingFrame({ current, children }: { current: RankingTab; children: ReactNode }) {
@@ -29,9 +29,9 @@ export function RankingFrame({ current, children }: { current: RankingTab; child
     <>
       <JsonLd data={breadcrumbJsonLd(trail)} />
       <SiteHeader current="ranking" variant="root" />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
-        <div className="flex w-full flex-col gap-16 lg:max-w-800 lg:gap-24">
-          <h1 className="isg-sr title-1 lg:not-sr-only">
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 md:pt-32 md:pb-48`}>
+        <div className="flex w-full flex-col gap-16 md:max-w-800 md:gap-24">
+          <h1 className="isg-sr title-1 md:not-sr-only">
             <GameImage className="mr-8 inline-block size-32 object-contain align-[-6px]" src="/assets/icon_leaderboards.png" alt="" />
             랭킹
           </h1>

@@ -124,17 +124,29 @@ class BrawlerRepository(
             BrawlStarsId(brawlerId) to
                 BrawlerItems(
                     gadgets =
-                        (gadgetsByBrawlerId[brawlerId] ?: emptyList()).map { toGadget(it, gadgetNames, imagesByKey) },
+                        (gadgetsByBrawlerId[brawlerId] ?: emptyList()).map {
+                            toGadget(
+                                entity = it,
+                                names = gadgetNames,
+                                images = imagesByKey,
+                            )
+                        },
                     gears =
                         (gearsByBrawlerId[brawlerId] ?: emptyList())
                             .mapNotNull { gearsById[it.gearBrawlStarsId] }
-                            .map { toGear(it, gearNames, imagesByKey) },
+                            .map { toGear(entity = it, names = gearNames, images = imagesByKey) },
                     starPowers =
-                        (starPowersByBrawlerId[brawlerId] ?: emptyList()).map { toStarPower(it, starPowerNames, imagesByKey) },
+                        (starPowersByBrawlerId[brawlerId] ?: emptyList()).map {
+                            toStarPower(
+                                entity = it,
+                                names = starPowerNames,
+                                images = imagesByKey,
+                            )
+                        },
                     hyperCharge =
                         (hyperChargesByBrawlerId[brawlerId] ?: emptyList())
                             .firstOrNull()
-                            ?.let { toHyperCharge(it, hyperChargeNames, imagesByKey) },
+                            ?.let { toHyperCharge(entity = it, names = hyperChargeNames, images = imagesByKey) },
                     buffies =
                         toBuffies(
                             brawlerId = brawlerId,

@@ -73,7 +73,7 @@ class BrawlerBattleBanPatchStatsAggregatorTest {
 
     @Test
     fun `경쟁전이 아닌 전투는 밴 값이 있어도 건너뛴다`() {
-        assertThat(aggregate(rankedThreeVsThree(List(6) { 1000 }, sixBans, type = BattleType.RANKED.code))).isEmpty()
+        assertThat(aggregate(rankedThreeVsThree(ranks = List(6) { 1000 }, bans = sixBans, type = BattleType.RANKED.code))).isEmpty()
     }
 
     @Test
@@ -86,16 +86,16 @@ class BrawlerBattleBanPatchStatsAggregatorTest {
 
     @Test
     fun `유형이나 결과가 알 수 없는 코드면 건너뛴다`() {
-        assertThat(aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, type = "unknown"))).isEmpty()
-        assertThat(aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, result = "unknown"))).isEmpty()
+        assertThat(aggregate(rankedThreeVsThree(ranks = List(6) { MYTHIC }, bans = sixBans, type = "unknown"))).isEmpty()
+        assertThat(aggregate(rankedThreeVsThree(ranks = List(6) { MYTHIC }, bans = sixBans, result = "unknown"))).isEmpty()
     }
 
     @Test
     fun `여러 전투와 이벤트는 키별로 합쳐진다`() {
         val sut = BrawlerBattleBanPatchStatsAggregator()
-        sut.aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, battleKey = "a"))
-        sut.aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, battleKey = "b"))
-        sut.aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, eventBrawlStarsId = 2L, battleKey = "c"))
+        sut.aggregate(rankedThreeVsThree(ranks = List(6) { MYTHIC }, bans = sixBans, battleKey = "a"))
+        sut.aggregate(rankedThreeVsThree(ranks = List(6) { MYTHIC }, bans = sixBans, battleKey = "b"))
+        sut.aggregate(rankedThreeVsThree(ranks = List(6) { MYTHIC }, bans = sixBans, eventBrawlStarsId = 2L, battleKey = "c"))
 
         val counts = sut.toCounts().toList()
 
@@ -113,7 +113,7 @@ class BrawlerBattleBanPatchStatsAggregatorTest {
     @Test
     fun `패배와 무승부 전투도 센다`() {
         listOf(BattleResult.DEFEAT, BattleResult.DRAW).forEach { result ->
-            val counts = aggregate(rankedThreeVsThree(List(6) { MYTHIC }, sixBans, result = result.code))
+            val counts = aggregate(rankedThreeVsThree(ranks = List(6) { MYTHIC }, bans = sixBans, result = result.code))
 
             assertThat(counts.sumOf { it.counts[1] }).isEqualTo(6L)
         }

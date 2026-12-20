@@ -4,12 +4,12 @@ import { expect, test, type Page } from "@playwright/test";
  * `/brawlers/[id]` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
  * - 첫 HTML: 상세는 빌드 때 그리지 않고 첫 요청 때 만든다. 첫 요청이 쪽을 만들고, 그 뒤 요청의 HTML 에
  *   머리 승률 · 상성 표 첫 행 · 2인 표 첫 행이 있다(콜트 16000001 픽스처).
- * - 360 · 390 · 768 · 1023 · 1024 · 1440 에서 가로 넘침 0, 1024 미만에서 누르는 대상 높이 44px 이상.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 에서 가로 넘침 0, 744 미만에서 누르는 대상 높이 44px 이상.
  * - 이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청(`_rsc`)이 없다(통계만 다시 받는다).
  */
 
 const PATH = "/brawlers/16000001";
-const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
 
 async function open(page: Page, width: number) {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
@@ -61,11 +61,11 @@ test("첫 요청 뒤 HTML 에 머리 승률 · 상성 표 첫 행 · 2인 표 �
   const html = await (await request.get(PATH)).text();
 
   expect(html).toContain('<h1 class="isg-hero__name">콜트</h1>');
-  // 머리 지표 띠(1024 이상 머리 안 · 1024 미만 셀렉트 아래) 두 자리의 승률
+  // 머리 지표 띠(744 이상 머리 안 · 744 미만 셀렉트 아래) 두 자리의 승률
   expect(html.match(/class="isg-keys__value">46\.2%</g)?.length).toBe(2);
   expect(html).toContain("2,851,681전투 · 최근 업데이트: ");
 
-  const hard = firstRowAfter(html, ">상대하기 어려운 브롤러</h3>");
+  const hard = firstRowAfter(html, ">콜트에게 어려운 상대</h3>");
   expect(hard).toContain('aria-label="선더 프로그"');
   expect(hard).toContain(">27.7%<");
   const pair = firstRowAfter(html, ">함께하면 좋은 브롤러</h3>");
@@ -92,7 +92,7 @@ for (const width of WIDTHS) {
   });
 }
 
-for (const width of WIDTHS.filter((w) => w < 1024)) {
+for (const width of WIDTHS.filter((w) => w < 744)) {
   test(`${width}px: 누르는 대상이 44px 이상이다(랭킹 펼침 · 3인 · 기어 더 보기 포함)`, async ({ page }) => {
     await open(page, width);
     await page.getByRole("radio", { name: "3인 조합" }).click();
@@ -113,19 +113,41 @@ for (const width of WIDTHS.filter((w) => w < 1024)) {
   });
 }
 
-test("1023 → 1024: 지표 띠 자리가 바뀌고 세그먼트가 사라진다", async ({ page }) => {
-  await open(page, 1023);
-  const strips = page.locator("dl.isg-keys");
-  await expect(strips).toHaveCount(2);
-  await expect(page.locator("#overview dl.isg-keys")).toBeHidden();
-  await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "상대하기 쉬운 브롤러" })).toBeHidden();
+for (const width of [390, 1440]) {
+  test(`${width}px: 3인 조합의 초상을 누르면 그 브롤러 상세로 간다`, async ({ page }) => {
+    await open(page, width);
+    await hydrated(page);
+    if (width < 744) await page.getByRole("radio", { name: "3인 조합" }).click();
+    const row = page.getByRole("table", { name: "함께하면 좋은 3인 조합" }).getByRole("row").nth(1);
+    const links = row.getByRole("link");
+    await expect(links).toHaveCount(2);
+    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(new Set(hrefs).size).toBe(2);
+    await links.nth(1).locator(".isg-avatar").click();
+    await expect(page).toHaveURL(new RegExp(`${hrefs[1]}$`));
+  });
+}
 
+test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 선다. 1023 → 1024: 지표 띠가 머리 안으로 들어간다", async ({ page }) => {
+  await open(page, 743);
+  const strips = page.locator("dl.isg-keys");
+  const hard = page.getByRole("region", { name: "콜트에게 어려운 상대" });
+  const easy = page.getByRole("region", { name: "콜트에게 쉬운 상대" });
+  await expect(strips).toHaveCount(2);
+  await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeVisible();
+  await expect(easy).toBeHidden();
+
+  await page.setViewportSize({ width: 744, height: 900 });
+  await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeHidden();
+  await expect(easy).toBeVisible();
+  expect((await easy.boundingBox())!.y).toBe((await hard.boundingBox())!.y);
+
+  await page.setViewportSize({ width: 1023, height: 900 });
+  await expect(page.locator("#overview dl.isg-keys")).toBeHidden();
+  await expect(strips.nth(1)).toBeVisible();
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(page.locator("#overview dl.isg-keys")).toBeVisible();
-  await expect(page.locator("dl.isg-keys").nth(1)).toBeHidden();
-  await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeHidden();
-  await expect(page.getByRole("region", { name: "상대하기 쉬운 브롤러" })).toBeVisible();
+  await expect(strips.nth(1)).toBeHidden();
 });
 
 test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만 다시 받는다", async ({ page }) => {
@@ -147,14 +169,14 @@ test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만
   await page.getByRole("option", { name: "트로피 2,000+" }).click();
   await enemy;
   await expect(page).toHaveURL(/tier=TROPHY_2000_PLUS/);
-  await expect(page.getByRole("table", { name: "상대하기 어려운 브롤러" })).not.toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("table", { name: "콜트에게 어려운 상대" })).not.toHaveAttribute("aria-busy", "true");
 
   expect(rsc).toEqual([]);
 });
 
 /**
- * 머리 자리의 높이(px, 소수 둘째 자리). 1024 미만은 감싸개가 display: contents 라 상자가 없어 칸마다 잰다.
- * - hero: `#overview`(1024 이상은 티어 칸 · 지표 띠를 품는다), tier: 티어 칸, keys: 보이는 지표 띠(1024 이상 머리 안 · 미만 셀렉트 아래),
+ * 머리 자리의 높이(px, 소수 둘째 자리). 744 미만은 감싸개가 display: contents 라 상자가 없어 칸마다 잰다.
+ * - hero: `#overview`(744 이상은 티어 칸 · 지표 띠를 품는다), tier: 티어 칸, keys: 보이는 지표 띠(744 이상 머리 안 · 미만 셀렉트 아래),
  *   keyCells: 보이는 띠의 칸마다, meta: 메타 줄('n전투 · 최근 업데이트'), block: 머리 위에서 다음 묶음(통계 거르기) 위까지.
  */
 async function headHeights(page: Page) {
@@ -194,7 +216,7 @@ for (const width of [1440, 390]) {
     // 픽스처 로테이션의 첫 결과형 이벤트
     await page.getByRole("option", { name: "브롤볼 · 인기 급증" }).click();
     await head.requested;
-    // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(1024 이상 머리 안 · 미만 셀렉트 아래) 모두 받는 중이다.
+    // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(744 이상 머리 안 · 미만 셀렉트 아래) 모두 받는 중이다.
     await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(2);
     await expect(page.locator(".isg-skeleton--now").first()).toBeAttached();
     const during = await headHeights(page);
@@ -208,8 +230,8 @@ for (const width of [1440, 390]) {
   });
 }
 
-// 1024 미만 정보 창은 아래에서 올라오며 열린다(펼침 isg-reveal). 움직임 줄이기에서는 움직임 없이 바로 제자리다.
-// 1024 이상(누른 자리 아래)은 처음부터 열림 움직임이 없다.
+// 744 미만 정보 창은 아래에서 올라오며 열린다(펼침 isg-reveal). 움직임 줄이기에서는 움직임 없이 바로 제자리다.
+// 744 이상(누른 자리 아래)은 처음부터 열림 움직임이 없다.
 test("정보 창: 390 은 펼침으로 열리고, 움직임 줄이기면 바로 제자리, 1440 은 움직임 없이 열린다", async ({ page }) => {
   await open(page, 390);
   await hydrated(page);

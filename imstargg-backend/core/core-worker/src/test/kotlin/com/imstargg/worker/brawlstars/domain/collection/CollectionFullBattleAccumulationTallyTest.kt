@@ -55,9 +55,15 @@ class CollectionFullBattleAccumulationTallyTest {
     @Test
     fun `요청을 결과별로 세고 받은 전투와 만들 수 없던 전투와 넣은 전투와 재시도를 더한다`() {
         // given
-        sut.recordRequest(Outcome.SUCCEEDED, receivedBattleCount = 25, unbuildableBattleCount = 1, insertedBattleCount = 20, retryCount = 1)
-        sut.recordRequest(Outcome.SUCCEEDED, receivedBattleCount = 10, insertedBattleCount = 3)
-        sut.recordRequest(Outcome.WRITE_FAILED, receivedBattleCount = 5, unbuildableBattleCount = 2, retryCount = 2)
+        sut.recordRequest(
+            outcome = Outcome.SUCCEEDED,
+            receivedBattleCount = 25,
+            unbuildableBattleCount = 1,
+            insertedBattleCount = 20,
+            retryCount = 1,
+        )
+        sut.recordRequest(outcome = Outcome.SUCCEEDED, receivedBattleCount = 10, insertedBattleCount = 3)
+        sut.recordRequest(outcome = Outcome.WRITE_FAILED, receivedBattleCount = 5, unbuildableBattleCount = 2, retryCount = 2)
         sut.recordRequest(Outcome.NOT_FOUND)
         sut.recordRequest(Outcome.TOO_MANY_REQUESTS)
         sut.recordRequest(Outcome.UNDER_MAINTENANCE)
@@ -87,8 +93,14 @@ class CollectionFullBattleAccumulationTallyTest {
         sut.recordSkippedTick()
         sut.recordMaintenanceTick()
         sut.recordFailedTick()
-        sut.recordRequest(Outcome.SUCCEEDED, receivedBattleCount = 25, unbuildableBattleCount = 1, insertedBattleCount = 20, retryCount = 1)
-        sut.recordRequest(Outcome.WRITE_FAILED, receivedBattleCount = 5, retryCount = 2)
+        sut.recordRequest(
+            outcome = Outcome.SUCCEEDED,
+            receivedBattleCount = 25,
+            unbuildableBattleCount = 1,
+            insertedBattleCount = 20,
+            retryCount = 1,
+        )
+        sut.recordRequest(outcome = Outcome.WRITE_FAILED, receivedBattleCount = 5, retryCount = 2)
         sut.recordRequest(Outcome.NOT_FOUND)
         sut.recordRequest(Outcome.TOO_MANY_REQUESTS)
         sut.recordRequest(Outcome.UNDER_MAINTENANCE)

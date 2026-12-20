@@ -65,13 +65,9 @@ private fun appPlaceOf(
     val segments = packageName.removePrefix("$basePackage.").split('.')
     val app = segments.first()
     if (app !in APPS) return null
-    return AppPlace(app, segments.getOrNull(1), segments.drop(2))
+    return AppPlace(app = app, next = segments.getOrNull(1), layers = segments.drop(2))
 }
 
-/**
- * 앱 아래 파일의 패키지 [packageName] 이 앱 이름 다음 자리 규칙에 어긋나면 어긋난 패키지, 아니면 `null`.
- * 앱 바로 아래면 `"$basePackage.{앱}"`, 다음 마디가 도메인·`support`·`config` 밖이면 `"$basePackage.{앱}.{마디}"` 다.
- */
 internal fun appNextSegmentOf(
     basePackage: String,
     packageName: String,
@@ -140,7 +136,7 @@ private fun serviceToServiceHits(basePackage: String): List<Violation> {
         service.constructors
             .flatMap { it.rawParameterTypes }
             .filter { param -> serviceAppOf(basePackage, param) == app && param.outermostName() != service.outermostName() }
-            .map { Violation(SourceRule.SERVICE_TO_SERVICE.name, sourceFileOf(service), typeNameOf(it)) }
+            .map { Violation(rule = SourceRule.SERVICE_TO_SERVICE.name, source = sourceFileOf(service), target = typeNameOf(it)) }
     }
 }
 
@@ -159,11 +155,24 @@ private fun fileHits(
 ): List<Violation> {
     val sourcePackage = file.packagee!!.name
     val source = sourceFileOf(file)
-    val packageHit = appNextSegmentOf(basePackage, sourcePackage)?.let { Violation(SourceRule.APP_NEXT_SEGMENT.name, source, it) }
-    val domainHit = domainNextSegmentOf(basePackage, sourcePackage)?.let { Violation(SourceRule.DOMAIN_NEXT_SEGMENT.name, source, it) }
+    val packageHit =
+        appNextSegmentOf(basePackage, sourcePackage)?.let {
+            Violation(rule = SourceRule.APP_NEXT_SEGMENT.name, source = source, target = it)
+        }
+    val domainHit =
+        domainNextSegmentOf(basePackage, sourcePackage)?.let {
+            Violation(rule = SourceRule.DOMAIN_NEXT_SEGMENT.name, source = source, target = it)
+        }
     val importHits =
         file.imports.flatMap { import ->
-            importRulesOf(basePackage, sourcePackage, import.name, import.isWildcard).map { Violation(it.name, source, import.name) }
+            importRulesOf(
+                basePackage = basePackage,
+                sourcePackage = sourcePackage,
+                rawImportName = import.name,
+                isWildcard = import.isWildcard,
+            ).map {
+                Violation(rule = it.name, source = source, target = import.name)
+            }
         }
     return listOfNotNull(packageHit, domainHit) + importHits
 }
@@ -198,16 +207,19 @@ internal fun importRulesOf(
         if ((sourceDomain != null || inSupport) && importName.startsWith("$basePackage.$app.config.")) {
             add(SourceRule.TO_CONFIG)
         }
-        if (sourceDomain != null && place.layers.firstOrNull() == "domain" && !isPureImport(basePackage, app, importName)) {
+        if (sourceDomain != null &&
+            place.layers.firstOrNull() == "domain" &&
+            !isPureImport(basePackage = basePackage, app = app, importName = importName)
+        ) {
             add(SourceRule.DOMAIN_PURITY)
         }
-        if (!inImplement && isJpaLayerImport(basePackage, app, importName)) {
+        if (!inImplement && isJpaLayerImport(basePackage = basePackage, app = app, importName = importName)) {
             add(SourceRule.JPA_LAYER)
         }
         if (importName.startsWith("$basePackage.client.brawlstars.") && !mayUseOfficialApi(place)) {
             add(SourceRule.OFFICIAL_API)
         }
-        if (sourceDomain != null && isOtherDomainData(basePackage, sourceDomain, importName)) {
+        if (sourceDomain != null && isOtherDomainData(basePackage = basePackage, sourceDomain = sourceDomain, importName = importName)) {
             add(SourceRule.DATA_OWNER)
         }
         if (inImplement && importName.startsWith("${ownDomainPrefix}application.")) {

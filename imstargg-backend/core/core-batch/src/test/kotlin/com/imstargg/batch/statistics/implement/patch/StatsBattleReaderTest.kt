@@ -28,9 +28,14 @@ class StatsBattleReaderTest(
     assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
-    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
+    private val resultReader = StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val rankReader = StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
     private val createdAt = Instant.parse("2026-11-10T00:00:00Z")
 
     @AfterEach
@@ -40,11 +45,11 @@ class StatsBattleReaderTest(
 
     @Test
     fun `저장된 지 오래된 전투 중 가장 큰 id 가 상한이다`() {
-        // given: 저장 순서와 created_at 순서를 엇갈리게 둔다. created_at 이 가장 늦은 줄은 old1 이다.
+        // given
         val date = LocalDate.of(2026, 11, 5)
-        val old1 = saveResult(date, "k1", createdAt.minusSeconds(100))
-        val old2 = saveResult(date, "k2", createdAt.minusSeconds(900))
-        saveResult(date, "k3", createdAt.plusSeconds(60))
+        val old1 = saveResult(date = date, key = "k1", createdAt = createdAt.minusSeconds(100))
+        val old2 = saveResult(date = date, key = "k2", createdAt = createdAt.minusSeconds(900))
+        saveResult(date = date, key = "k3", createdAt = createdAt.plusSeconds(60))
 
         // when
         val cap = resultReader.findBattleIdCap(createdAt, date)
@@ -57,7 +62,7 @@ class StatsBattleReaderTest(
     @Test
     fun `기준 날짜보다 앞선 전투만 있으면 상한이 없다`() {
         // given
-        saveResult(LocalDate.of(2026, 11, 1), "k1", createdAt.minusSeconds(900))
+        saveResult(date = LocalDate.of(2026, 11, 1), key = "k1", createdAt = createdAt.minusSeconds(900))
 
         // when
         val cap = resultReader.findBattleIdCap(createdAt, LocalDate.of(2026, 11, 2))
@@ -69,9 +74,9 @@ class StatsBattleReaderTest(
     @Test
     fun `남아 있는 가장 이른 전투 날짜를 준다`() {
         // given
-        saveResult(LocalDate.of(2026, 11, 5), "k1", createdAt)
-        saveResult(LocalDate.of(2026, 11, 3), "k2", createdAt)
-        saveResult(LocalDate.of(2026, 11, 8), "k3", createdAt)
+        saveResult(date = LocalDate.of(2026, 11, 5), key = "k1", createdAt = createdAt)
+        saveResult(date = LocalDate.of(2026, 11, 3), key = "k2", createdAt = createdAt)
+        saveResult(date = LocalDate.of(2026, 11, 8), key = "k3", createdAt = createdAt)
 
         // when
         val earliest = resultReader.findEarliestBattleDate()
@@ -88,17 +93,17 @@ class StatsBattleReaderTest(
     @Test
     fun `날짜 범위 안에서 체크포인트 뒤부터 상한까지 id 순으로 읽는다`() {
         // given
-        val before = saveResult(LocalDate.of(2026, 11, 2), "k0", createdAt)
-        val atCheckpoint = saveResult(LocalDate.of(2026, 11, 4), "k1", createdAt)
-        val inRange1 = saveResult(LocalDate.of(2026, 11, 5), "k2", createdAt)
-        val outOfRange = saveResult(LocalDate.of(2026, 11, 9), "k3", createdAt)
-        val inRange2 = saveResult(LocalDate.of(2026, 11, 6), "k4", createdAt)
-        val atCap = saveResult(LocalDate.of(2026, 11, 8), "k5", createdAt)
-        val overCap = saveResult(LocalDate.of(2026, 11, 7), "k6", createdAt)
+        val before = saveResult(date = LocalDate.of(2026, 11, 2), key = "k0", createdAt = createdAt)
+        val atCheckpoint = saveResult(date = LocalDate.of(2026, 11, 4), key = "k1", createdAt = createdAt)
+        val inRange1 = saveResult(date = LocalDate.of(2026, 11, 5), key = "k2", createdAt = createdAt)
+        val outOfRange = saveResult(date = LocalDate.of(2026, 11, 9), key = "k3", createdAt = createdAt)
+        val inRange2 = saveResult(date = LocalDate.of(2026, 11, 6), key = "k4", createdAt = createdAt)
+        val atCap = saveResult(date = LocalDate.of(2026, 11, 8), key = "k5", createdAt = createdAt)
+        val overCap = saveResult(date = LocalDate.of(2026, 11, 7), key = "k6", createdAt = createdAt)
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 8))
 
         // when
-        val ids = readIds(range, afterBattleId = atCheckpoint.id, battleIdCap = atCap.id)
+        val ids = readIds(range = range, afterBattleId = atCheckpoint.id, battleIdCap = atCap.id)
 
         // then
         assertThat(ids).containsExactly(inRange1.id, inRange2.id, atCap.id)
@@ -108,13 +113,13 @@ class StatsBattleReaderTest(
     @Test
     fun `끝이 없는 범위는 시작 날짜 뒤를 모두 읽는다`() {
         // given
-        saveResult(LocalDate.of(2026, 11, 2), "k0", createdAt)
-        val a = saveResult(LocalDate.of(2026, 11, 3), "k1", createdAt)
-        val b = saveResult(LocalDate.of(2026, 12, 25), "k2", createdAt)
+        saveResult(date = LocalDate.of(2026, 11, 2), key = "k0", createdAt = createdAt)
+        val a = saveResult(date = LocalDate.of(2026, 11, 3), key = "k1", createdAt = createdAt)
+        val b = saveResult(date = LocalDate.of(2026, 12, 25), key = "k2", createdAt = createdAt)
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), null)
 
         // when
-        val ids = readIds(range, afterBattleId = 0L, battleIdCap = b.id)
+        val ids = readIds(range = range, afterBattleId = 0L, battleIdCap = b.id)
 
         // then
         assertThat(ids).containsExactly(a.id, b.id)
@@ -123,12 +128,16 @@ class StatsBattleReaderTest(
     @Test
     fun `쪽 경계를 넘겨도 빠지거나 겹치지 않는다`() {
         // given
-        val saved = (1..5).map { saveResult(LocalDate.of(2026, 11, 5), "k$it", createdAt) }
+        val saved = (1..5).map { saveResult(date = LocalDate.of(2026, 11, 5), key = "k$it", createdAt = createdAt) }
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), null)
         val pages = mutableListOf<List<Long>>()
 
         // when
-        resultReader.read(range, 0L, saved.last().id) { battles -> pages.add(battles.map { it.id }) }
+        resultReader.read(
+            dateRange = range,
+            afterBattleId = 0L,
+            battleIdCap = saved.last().id,
+        ) { battles -> pages.add(battles.map { it.id }) }
 
         // then
         assertThat(pages).hasSize(3)
@@ -151,7 +160,11 @@ class StatsBattleReaderTest(
             }
         val pages = mutableListOf<List<StatsResultBattle>>()
 
-        resultReader.read(PatchDateRange(date, date), 0L, saved.last().id) { battles -> pages.add(battles) }
+        resultReader.read(
+            dateRange = PatchDateRange(date, date),
+            afterBattleId = 0L,
+            battleIdCap = saved.last().id,
+        ) { battles -> pages.add(battles) }
 
         assertThat(pages).hasSize(2)
         val read = pages.flatten()
@@ -163,17 +176,21 @@ class StatsBattleReaderTest(
     @Test
     fun `순위형 원본도 같은 규칙으로 읽는다`() {
         // given
-        val before = saveRank(LocalDate.of(2026, 11, 2), "k0", createdAt.minusSeconds(900))
-        val checkpoint = saveRank(LocalDate.of(2026, 11, 4), "k1", createdAt.minusSeconds(800))
-        val inRange = saveRank(LocalDate.of(2026, 11, 5), "k2", createdAt.minusSeconds(700))
-        val cap = saveRank(LocalDate.of(2026, 11, 6), "k3", createdAt.minusSeconds(600))
-        saveRank(LocalDate.of(2026, 11, 6), "k4", createdAt.plusSeconds(60))
+        val before = saveRank(date = LocalDate.of(2026, 11, 2), key = "k0", createdAt = createdAt.minusSeconds(900))
+        val checkpoint = saveRank(date = LocalDate.of(2026, 11, 4), key = "k1", createdAt = createdAt.minusSeconds(800))
+        val inRange = saveRank(date = LocalDate.of(2026, 11, 5), key = "k2", createdAt = createdAt.minusSeconds(700))
+        val cap = saveRank(date = LocalDate.of(2026, 11, 6), key = "k3", createdAt = createdAt.minusSeconds(600))
+        saveRank(date = LocalDate.of(2026, 11, 6), key = "k4", createdAt = createdAt.plusSeconds(60))
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 8))
 
         // when
         val foundCap = rankReader.findBattleIdCap(createdAt, LocalDate.of(2026, 11, 3))
         val ids = mutableListOf<Long>()
-        rankReader.read(range, checkpoint.id, cap.id) { battles -> ids.addAll(battles.map { it.id }) }
+        rankReader.read(
+            dateRange = range,
+            afterBattleId = checkpoint.id,
+            battleIdCap = cap.id,
+        ) { battles -> ids.addAll(battles.map { it.id }) }
 
         // then
         assertThat(foundCap).isEqualTo(cap.id)
@@ -184,11 +201,11 @@ class StatsBattleReaderTest(
 
     @Test
     fun `순위형도 저장된 지 오래된 전투 중 가장 큰 id 가 상한이다`() {
-        // given: 저장 순서와 created_at 순서를 엇갈리게 둔다. created_at 이 가장 늦은 줄은 old1 이다.
+        // given
         val date = LocalDate.of(2026, 11, 5)
-        val old1 = saveRank(date, "k1", createdAt.minusSeconds(100))
-        val old2 = saveRank(date, "k2", createdAt.minusSeconds(900))
-        saveRank(date, "k3", createdAt.plusSeconds(60))
+        val old1 = saveRank(date = date, key = "k1", createdAt = createdAt.minusSeconds(100))
+        val old2 = saveRank(date = date, key = "k2", createdAt = createdAt.minusSeconds(900))
+        saveRank(date = date, key = "k3", createdAt = createdAt.plusSeconds(60))
 
         // when
         val cap = rankReader.findBattleIdCap(createdAt, date)
@@ -201,7 +218,7 @@ class StatsBattleReaderTest(
     @Test
     fun `순위형도 기준 날짜보다 앞선 전투만 있으면 상한이 없다`() {
         // given
-        saveRank(LocalDate.of(2026, 11, 1), "k1", createdAt.minusSeconds(900))
+        saveRank(date = LocalDate.of(2026, 11, 1), key = "k1", createdAt = createdAt.minusSeconds(900))
 
         // when
         val cap = rankReader.findBattleIdCap(createdAt, LocalDate.of(2026, 11, 2))
@@ -213,9 +230,9 @@ class StatsBattleReaderTest(
     @Test
     fun `순위형도 남아 있는 가장 이른 전투 날짜를 준다`() {
         // given
-        saveRank(LocalDate.of(2026, 11, 5), "k1", createdAt)
-        saveRank(LocalDate.of(2026, 11, 3), "k2", createdAt)
-        saveRank(LocalDate.of(2026, 11, 8), "k3", createdAt)
+        saveRank(date = LocalDate.of(2026, 11, 5), key = "k1", createdAt = createdAt)
+        saveRank(date = LocalDate.of(2026, 11, 3), key = "k2", createdAt = createdAt)
+        saveRank(date = LocalDate.of(2026, 11, 8), key = "k3", createdAt = createdAt)
 
         // when
         val earliest = rankReader.findEarliestBattleDate()
@@ -232,17 +249,17 @@ class StatsBattleReaderTest(
     @Test
     fun `순위형도 날짜 범위 안에서 체크포인트 뒤부터 상한까지 id 순으로 읽는다`() {
         // given
-        val before = saveRank(LocalDate.of(2026, 11, 2), "k0", createdAt)
-        val atCheckpoint = saveRank(LocalDate.of(2026, 11, 4), "k1", createdAt)
-        val inRange1 = saveRank(LocalDate.of(2026, 11, 5), "k2", createdAt)
-        val outOfRange = saveRank(LocalDate.of(2026, 11, 9), "k3", createdAt)
-        val inRange2 = saveRank(LocalDate.of(2026, 11, 6), "k4", createdAt)
-        val atCap = saveRank(LocalDate.of(2026, 11, 8), "k5", createdAt)
-        val overCap = saveRank(LocalDate.of(2026, 11, 7), "k6", createdAt)
+        val before = saveRank(date = LocalDate.of(2026, 11, 2), key = "k0", createdAt = createdAt)
+        val atCheckpoint = saveRank(date = LocalDate.of(2026, 11, 4), key = "k1", createdAt = createdAt)
+        val inRange1 = saveRank(date = LocalDate.of(2026, 11, 5), key = "k2", createdAt = createdAt)
+        val outOfRange = saveRank(date = LocalDate.of(2026, 11, 9), key = "k3", createdAt = createdAt)
+        val inRange2 = saveRank(date = LocalDate.of(2026, 11, 6), key = "k4", createdAt = createdAt)
+        val atCap = saveRank(date = LocalDate.of(2026, 11, 8), key = "k5", createdAt = createdAt)
+        val overCap = saveRank(date = LocalDate.of(2026, 11, 7), key = "k6", createdAt = createdAt)
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 8))
 
         // when
-        val ids = readRankIds(range, afterBattleId = atCheckpoint.id, battleIdCap = atCap.id)
+        val ids = readRankIds(range = range, afterBattleId = atCheckpoint.id, battleIdCap = atCap.id)
 
         // then
         assertThat(ids).containsExactly(inRange1.id, inRange2.id, atCap.id)
@@ -252,13 +269,13 @@ class StatsBattleReaderTest(
     @Test
     fun `순위형도 끝이 없는 범위는 시작 날짜 뒤를 모두 읽는다`() {
         // given
-        saveRank(LocalDate.of(2026, 11, 2), "k0", createdAt)
-        val a = saveRank(LocalDate.of(2026, 11, 3), "k1", createdAt)
-        val b = saveRank(LocalDate.of(2026, 12, 25), "k2", createdAt)
+        saveRank(date = LocalDate.of(2026, 11, 2), key = "k0", createdAt = createdAt)
+        val a = saveRank(date = LocalDate.of(2026, 11, 3), key = "k1", createdAt = createdAt)
+        val b = saveRank(date = LocalDate.of(2026, 12, 25), key = "k2", createdAt = createdAt)
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), null)
 
         // when
-        val ids = readRankIds(range, afterBattleId = 0L, battleIdCap = b.id)
+        val ids = readRankIds(range = range, afterBattleId = 0L, battleIdCap = b.id)
 
         // then
         assertThat(ids).containsExactly(a.id, b.id)
@@ -267,12 +284,16 @@ class StatsBattleReaderTest(
     @Test
     fun `순위형도 쪽 경계를 넘겨도 빠지거나 겹치지 않는다`() {
         // given
-        val saved = (1..5).map { saveRank(LocalDate.of(2026, 11, 5), "k$it", createdAt) }
+        val saved = (1..5).map { saveRank(date = LocalDate.of(2026, 11, 5), key = "k$it", createdAt = createdAt) }
         val range = PatchDateRange(LocalDate.of(2026, 11, 3), null)
         val pages = mutableListOf<List<Long>>()
 
         // when
-        rankReader.read(range, 0L, saved.last().id) { battles -> pages.add(battles.map { it.id }) }
+        rankReader.read(
+            dateRange = range,
+            afterBattleId = 0L,
+            battleIdCap = saved.last().id,
+        ) { battles -> pages.add(battles.map { it.id }) }
 
         // then
         assertThat(pages).hasSize(3)
@@ -285,7 +306,13 @@ class StatsBattleReaderTest(
         battleIdCap: Long,
     ): List<Long> {
         val ids = mutableListOf<Long>()
-        rankReader.read(range, afterBattleId, battleIdCap) { battles -> ids.addAll(battles.map { it.id }) }
+        rankReader.read(dateRange = range, afterBattleId = afterBattleId, battleIdCap = battleIdCap) { battles ->
+            ids.addAll(
+                battles.map {
+                    it.id
+                },
+            )
+        }
         return ids
     }
 
@@ -295,7 +322,13 @@ class StatsBattleReaderTest(
         battleIdCap: Long,
     ): List<Long> {
         val ids = mutableListOf<Long>()
-        resultReader.read(range, afterBattleId, battleIdCap) { battles -> ids.addAll(battles.map { it.id }) }
+        resultReader.read(dateRange = range, afterBattleId = afterBattleId, battleIdCap = battleIdCap) { battles ->
+            ids.addAll(
+                battles.map {
+                    it.id
+                },
+            )
+        }
         return ids
     }
 

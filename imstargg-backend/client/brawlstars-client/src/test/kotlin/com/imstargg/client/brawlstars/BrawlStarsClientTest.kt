@@ -226,7 +226,16 @@ class BrawlStarsClientTest {
         val player = getStatsBattles()[0].teams!![0][0]
 
         assertThat(player.stats)
-            .isEqualTo(BattleResultPlayerStatsResponse(3, 2, 25438, 1200, 18021, BattleResultPlayerModeStatResponse("goals", 1)))
+            .isEqualTo(
+                BattleResultPlayerStatsResponse(
+                    kills = 3,
+                    deaths = 2,
+                    damageDealt = 25438,
+                    healing = 1200,
+                    damageTaken = 18021,
+                    modeStat = BattleResultPlayerModeStatResponse("goals", 1),
+                ),
+            )
         assertThat(player.bannedBrawler).isEqualTo(BattleResultBannedBrawlerResponse(16000022, "TICK"))
     }
 

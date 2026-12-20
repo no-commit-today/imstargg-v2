@@ -5,8 +5,8 @@
   border-radius: var(--radius-12);
   background: var(--control-bg);
 }
-/* 1024 미만에서 줄 폭을 채우고 칸을 똑같이 나눈다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트) */
-@media (max-width: 1023.98px) {
+/* 744 미만에서 줄 폭을 채우고 칸을 똑같이 나눈다(클럽 · 플레이어 브롤러 탭의 모바일 세그먼트) */
+@media (max-width: 743.98px) {
   .isg-seg--fill:not([data-shape="desktop"] *) { display: flex; width: 100%; }
   .isg-seg--fill:not([data-shape="desktop"] *) > .isg-seg__opt { flex: 1 1 0; }
 }

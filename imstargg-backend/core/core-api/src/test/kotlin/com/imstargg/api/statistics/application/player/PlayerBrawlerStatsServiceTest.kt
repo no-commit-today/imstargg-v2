@@ -39,8 +39,7 @@ class PlayerBrawlerStatsServiceTest(
     @BeforeEach
     fun setUp() {
         cleanUp.all()
-        // 기본은 캐시 미스. (relaxed 모킹의 nullable 반환이 환경에 따라 null 이 아닐 수 있어 명시 stub)
-        every { cacheStore.find(any(), any(), any(), any()) } returns null
+        every { cacheStore.find(playerTag = any(), battleType = any(), startBattleDate = any(), endBattleDate = any()) } returns null
     }
 
     @Test
@@ -66,7 +65,7 @@ class PlayerBrawlerStatsServiceTest(
         )
 
         // when
-        val result = sut.get(BrawlStarsTag("#ME"), BattleType.RANKED, startAt, endAt)
+        val result = sut.get(playerTag = BrawlStarsTag("#ME"), battleType = BattleType.RANKED, startAt = startAt, endAt = endAt)
 
         // then
         assertThat(result.items).hasSize(1)
@@ -76,21 +75,37 @@ class PlayerBrawlerStatsServiceTest(
                 .first()
                 .resultCount.victoryCount,
         ).isEqualTo(1L)
-        verify { cacheStore.put("#ME", BattleType.RANKED, startAt.toKoreaLocalDate(), endAt.toKoreaLocalDate(), any()) }
+        verify {
+            cacheStore.put(
+                playerTag = "#ME",
+                battleType = BattleType.RANKED,
+                startBattleDate = startAt.toKoreaLocalDate(),
+                endBattleDate = endAt.toKoreaLocalDate(),
+                value = any(),
+            )
+        }
     }
 
     @Test
     fun `캐시 히트면 계산하지 않고 캐시 값을 반환한다`() {
-        // given (DB 에는 배틀이 없지만 캐시가 값을 돌려줌 = 계산을 거치지 않음)
+        // given
         every {
-            cacheStore.find("#ME", BattleType.RANKED, startAt.toKoreaLocalDate(), endAt.toKoreaLocalDate())
+            cacheStore.find(
+                playerTag = "#ME",
+                battleType = BattleType.RANKED,
+                startBattleDate = startAt.toKoreaLocalDate(),
+                endBattleDate = endAt.toKoreaLocalDate(),
+            )
         } returns
             PlayerBrawlerStatsCacheValue(
-                items = listOf(PlayerBrawlerStatsCacheValue.Item(16000000L, 5L, 1L, 0L)),
+                items =
+                    listOf(
+                        PlayerBrawlerStatsCacheValue.Item(brawlerId = 16000000L, victoryCount = 5L, defeatCount = 1L, drawCount = 0L),
+                    ),
             )
 
         // when
-        val result = sut.get(BrawlStarsTag("#ME"), BattleType.RANKED, startAt, endAt)
+        val result = sut.get(playerTag = BrawlStarsTag("#ME"), battleType = BattleType.RANKED, startAt = startAt, endAt = endAt)
 
         // then
         assertThat(result.items).hasSize(1)
@@ -105,13 +120,15 @@ class PlayerBrawlerStatsServiceTest(
                 .first()
                 .resultCount.defeatCount,
         ).isEqualTo(1L)
-        verify(exactly = 0) { cacheStore.put(any(), any(), any(), any(), any()) }
+        verify(
+            exactly = 0,
+        ) { cacheStore.put(playerTag = any(), battleType = any(), startBattleDate = any(), endBattleDate = any(), value = any()) }
     }
 
     @Test
     fun `배틀이 없으면 빈 items 를 반환한다`() {
         // when
-        val result = sut.get(BrawlStarsTag("#NONE"), BattleType.RANKED, startAt, endAt)
+        val result = sut.get(playerTag = BrawlStarsTag("#NONE"), battleType = BattleType.RANKED, startAt = startAt, endAt = endAt)
 
         // then
         assertThat(result.items).isEmpty()

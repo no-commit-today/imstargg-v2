@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
  * 픽스처 API 는 로테이션 시각을 자기가 뜬 때로 옮겨 낸다(남은 시간 칩이 있다). 칩 글자는 시각에 따라 바뀌어 꼴만 본다.
  * - 첫 HTML: 로테이션 카드 수(13) · 첫 카드 맵 이름(끝나는 순서), 경쟁전 맵 카드 수(24).
  * - 상세 첫 요청 뒤 HTML: 결과형 첫 행 승률 · 전체 대비 %p, 순위형 첫 행 평균 순위, 미지원 상태, 없는 이벤트 404.
- * - 360 · 390 · 768 · 1023 · 1024 · 1440 가로 넘침 0, 1024 미만 누르는 대상 44px 이상.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
  */
 
-const WIDTHS = [360, 390, 768, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
 const RESULT_EVENT = "/events/15001330"; // 브롤볼 · 인기 급증
 const RANK_EVENT = "/events/15000959"; // 솔로 쇼다운 · 플라잉 판타지
 const UNSUPPORTED_EVENT = "/events/15000920"; // 5대5 클린 아웃 · 대형 전투 분지
@@ -55,7 +55,7 @@ test.describe("/events", () => {
     });
   }
 
-  for (const width of WIDTHS.filter((w) => w < 1024)) {
+  for (const width of WIDTHS.filter((w) => w < 744)) {
     test(`${width}px: 누르는 대상이 44px 이상이다`, async ({ page }) => {
       await open(page, "/events", width);
       await expect(page.getByRole("region", { name: "현재 진행 중" })).toBeVisible();
@@ -63,10 +63,10 @@ test.describe("/events", () => {
     });
   }
 
-  test("1023 → 1024: 맵 이름 칸과 보이는 h1 은 1024 이상에만", async ({ page }) => {
-    await open(page, "/events", 1023);
+  test("743 → 744: 맵 이름 칸과 보이는 h1 은 744 이상에만", async ({ page }) => {
+    await open(page, "/events", 743);
     await expect(page.getByRole("searchbox", { name: "맵 이름 검색" })).toBeHidden();
-    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.setViewportSize({ width: 744, height: 900 });
     await expect(page.getByRole("searchbox", { name: "맵 이름 검색" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "이벤트" })).toBeVisible();
   });
@@ -131,7 +131,7 @@ test.describe("/events/[id]", () => {
     });
   }
 
-  for (const width of WIDTHS.filter((w) => w < 1024)) {
+  for (const width of WIDTHS.filter((w) => w < 744)) {
     test(`${width}px: 누르는 대상이 44px 이상이다(펼친 행 포함)`, async ({ page }) => {
       await open(page, RESULT_EVENT, width);
       await page.getByRole("button", { name: "선더 프로그 더 보기" }).click();
@@ -162,11 +162,11 @@ test.describe("/events/[id]", () => {
     expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(idle);
   });
 
-  test("1023 → 1024: 경로는 1024 이상에만, 펼침 단추는 1024 미만에만", async ({ page }) => {
-    await open(page, RESULT_EVENT, 1023);
+  test("743 → 744: 경로는 744 이상에만, 펼침 단추는 744 미만에만", async ({ page }) => {
+    await open(page, RESULT_EVENT, 743);
     await expect(page.getByRole("navigation", { name: "경로" })).toBeHidden();
     await expect(page.getByRole("button", { name: "선더 프로그 더 보기" })).toBeVisible();
-    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.setViewportSize({ width: 744, height: 900 });
     await expect(page.getByRole("navigation", { name: "경로" })).toBeVisible();
     await expect(page.getByRole("button", { name: "선더 프로그 더 보기" })).toBeHidden();
   });

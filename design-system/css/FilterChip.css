@@ -5,7 +5,7 @@
   gap: var(--space-4);
   height: var(--control-h);
   max-width: 100%;
-  padding: 0 var(--chip-pad); /* 1024 미만 12, 이상 16 */
+  padding: 0 var(--chip-pad); /* 744 미만 12, 이상 16 */
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--control-bg);

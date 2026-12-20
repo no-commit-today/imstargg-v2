@@ -120,24 +120,17 @@ class PlayerUpdaterUpdateBattlesTest(
         val boundaryTime = Instant.parse("2024-01-01T12:00:00Z")
         battleRepository.save(createBattleEntity(player, boundaryTime))
 
-        val battles =
-            listOf(
-                // 같은 초에 종료됐지만 아직 저장되지 않은 다른 배틀
-                createBattle(tag, boundaryTime, battleKey = "battle_key_boundary_other"),
-                // 이미 저장된 배틀과 같은 키 — 중복 저장 금지
-                createBattle(tag, boundaryTime),
-                createBattle(tag, Instant.parse("2024-01-01T13:00:00Z")),
-            )
+        val otherAtBoundary =
+            createBattle(playerBrawlStarsTag = tag, battleTime = boundaryTime, battleKey = "battle_key_boundary_other")
+        val existing = createBattle(tag, boundaryTime)
+        val later = createBattle(tag, Instant.parse("2024-01-01T13:00:00Z"))
 
         // when
-        val result = sut.update(createPlayerResponse(tag), battles)
+        val result = sut.update(createPlayerResponse(tag), listOf(otherAtBoundary, existing, later))
 
         // then
         assertThat(result).hasSize(2)
-        assertThat(result.map { it.battleKey }).containsExactlyInAnyOrder(
-            "battle_key_boundary_other",
-            "battle_key_${Instant.parse("2024-01-01T13:00:00Z").epochSecond}",
-        )
+        assertThat(result.map { it.battleKey }).containsExactlyInAnyOrder(otherAtBoundary.battleKey, later.battleKey)
         assertThat(battleRepository.count()).isEqualTo(3)
     }
 
@@ -149,8 +142,8 @@ class PlayerUpdaterUpdateBattlesTest(
 
         val battles =
             listOf(
-                createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = createTeams()),
-                createBattle(tag, Instant.parse("2024-01-01T11:00:00Z"), teams = createTeams()),
+                createBattle(playerBrawlStarsTag = tag, battleTime = Instant.parse("2024-01-01T10:00:00Z"), teams = createTeams()),
+                createBattle(playerBrawlStarsTag = tag, battleTime = Instant.parse("2024-01-01T11:00:00Z"), teams = createTeams()),
             )
 
         // when
@@ -201,7 +194,7 @@ class PlayerUpdaterUpdateBattlesTest(
                     }
                 }
             }
-        val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
+        val battles = listOf(createBattle(playerBrawlStarsTag = tag, battleTime = Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
 
         // when
         sut.update(createPlayerResponse(tag), battles)
@@ -245,13 +238,20 @@ class PlayerUpdaterUpdateBattlesTest(
                     ),
                 ),
             )
-        val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
+        val battles = listOf(createBattle(playerBrawlStarsTag = tag, battleTime = Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
 
         sut.update(createPlayerResponse(tag), battles)
 
         val saved = battleTeamPlayerRepository.findAll().single()
         assertThat(saved.stats).isEqualTo(
-            BattleTeamPlayerStatsEmbeddable(3, 2, 25438, 1200, 18021, BattleTeamPlayerModeStatEmbeddable("goals", 1)),
+            BattleTeamPlayerStatsEmbeddable(
+                kills = 3,
+                deaths = 2,
+                damageDealt = 25438,
+                healing = 1200,
+                damageTaken = 18021,
+                modeStat = BattleTeamPlayerModeStatEmbeddable("goals", 1),
+            ),
         )
         assertThat(saved.bannedBrawler).isEqualTo(BattleTeamPlayerBannedBrawlerEmbeddable(16000022L, "TICK"))
     }
@@ -260,7 +260,8 @@ class PlayerUpdaterUpdateBattlesTest(
     fun `stats_와_밴된_브롤러가_없는_전투는_null_로_저장한다`() {
         val tag = "#PLAYER8"
         playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).build())
-        val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = createTeams()))
+        val battles =
+            listOf(createBattle(playerBrawlStarsTag = tag, battleTime = Instant.parse("2024-01-01T10:00:00Z"), teams = createTeams()))
 
         sut.update(createPlayerResponse(tag), battles)
 
@@ -301,12 +302,14 @@ class PlayerUpdaterUpdateBattlesTest(
                     ),
                 ),
             )
-        val battles = listOf(createBattle(tag, Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
+        val battles = listOf(createBattle(playerBrawlStarsTag = tag, battleTime = Instant.parse("2024-01-01T10:00:00Z"), teams = teams))
 
         sut.update(createPlayerResponse(tag), battles)
 
         val teamPlayers = battleTeamPlayerRepository.findAll().associateBy { it.brawlStarsTag }
-        assertThat(teamPlayers.getValue("#AAA1").stats).isEqualTo(BattleTeamPlayerStatsEmbeddable(1, 2, 3, 4, 5))
+        assertThat(
+            teamPlayers.getValue("#AAA1").stats,
+        ).isEqualTo(BattleTeamPlayerStatsEmbeddable(kills = 1, deaths = 2, damageDealt = 3, healing = 4, damageTaken = 5))
         assertThat(teamPlayers.getValue("#AAA1").bannedBrawler).isNull()
         assertThat(teamPlayers.getValue("#AAA2").stats).isNull()
         assertThat(teamPlayers.getValue("#AAA2").bannedBrawler).isEqualTo(BattleTeamPlayerBannedBrawlerEmbeddable(16000022L, ""))

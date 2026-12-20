@@ -53,8 +53,21 @@ class StatsBattleAssemblerTest(
     @Test
     fun `팀원 행으로 저장된 결과 전투를 조립한다`() {
         val header = saveResult(key = "k1", teams = null)
-        val rows = rowsOf(header.id!!, date, listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3")))
-        val stats = CollectionBattleTeamPlayerStatsEmbeddable(3, 1, 2500, 0, 1800, CollectionBattleTeamPlayerModeStatEmbeddable("goals", 1))
+        val rows =
+            rowsOf(
+                battleId = header.id!!,
+                battleDate = date,
+                tags = listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3")),
+            )
+        val stats =
+            CollectionBattleTeamPlayerStatsEmbeddable(
+                kills = 3,
+                deaths = 1,
+                damageDealt = 2500,
+                healing = 0,
+                damageTaken = 1800,
+                modeStat = CollectionBattleTeamPlayerModeStatEmbeddable("goals", 1),
+            )
         val bannedBrawler = CollectionBattleTeamPlayerBannedBrawlerEmbeddable(16000022, "TICK")
         val saved =
             rows.toMutableList().also {
@@ -70,10 +83,23 @@ class StatsBattleAssemblerTest(
         assertThat(battle.teams.flatten().map { it.brawlStarsTag })
             .containsExactly("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val player = battle.teams[1][1]
-        assertThat(player.stats).isEqualTo(StatsBattleTeamPlayerStats(3, 1, 2500, 0, 1800, StatsBattleTeamPlayerModeStat("goals", 1)))
+        assertThat(
+            player.stats,
+        ).isEqualTo(
+            StatsBattleTeamPlayerStats(
+                kills = 3,
+                deaths = 1,
+                damageDealt = 2500,
+                healing = 0,
+                damageTaken = 1800,
+                modeStat = StatsBattleTeamPlayerModeStat("goals", 1),
+            ),
+        )
         assertThat(player.bannedBrawler).isEqualTo(StatsBattleTeamPlayerBannedBrawler(16000022L, "TICK"))
         assertThat(player.brawler.trophyChange).isEqualTo(5)
-        assertThat(battle.teams[0][2].stats).isEqualTo(StatsBattleTeamPlayerStats(3, 1, 2500, 0, 1800))
+        assertThat(
+            battle.teams[0][2].stats,
+        ).isEqualTo(StatsBattleTeamPlayerStats(kills = 3, deaths = 1, damageDealt = 2500, healing = 0, damageTaken = 1800))
         assertThat(battle.teams[0][2].bannedBrawler).isNull()
         assertThat(battle.teams[1][0].stats).isNull()
         assertThat(battle.teams[1][0].bannedBrawler).isEqualTo(StatsBattleTeamPlayerBannedBrawler(16000022L, "TICK"))
@@ -113,7 +139,10 @@ class StatsBattleAssemblerTest(
         val tags = listOf(listOf("#AAA1", "#AAA2", "#AAA3"), listOf("#BBB1", "#BBB2", "#BBB3"))
         val document = saveResult(key = "k1", teams = documentOf(tags))
         val rowHeader = saveResult(key = "k2", teams = null)
-        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RESULT, rowsOf(rowHeader.id!!, date, tags))
+        teamPlayerRepository.saveAll(
+            CollectionBattleTeamPlayerTable.RESULT,
+            rowsOf(battleId = rowHeader.id!!, battleDate = date, tags = tags),
+        )
 
         val battles = assembler.assembleResult(listOf(document, rowHeader))
 
@@ -134,8 +163,8 @@ class StatsBattleAssemblerTest(
         val rows2 = saveResult(key = "k4", teams = null, battleDate = earlierDate)
         teamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RESULT,
-            rowsOf(rows1.id!!, laterDate, listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))) +
-                rowsOf(rows2.id!!, earlierDate, listOf(listOf("#CCC1"), listOf("#CCC2"), listOf("#CCC3"))),
+            rowsOf(battleId = rows1.id!!, battleDate = laterDate, tags = listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))) +
+                rowsOf(battleId = rows2.id!!, battleDate = earlierDate, tags = listOf(listOf("#CCC1"), listOf("#CCC2"), listOf("#CCC3"))),
         )
         val repository = delegatingRepository()
         val input = listOf(doc1, rows1, doc2, rows2)
@@ -151,7 +180,12 @@ class StatsBattleAssemblerTest(
         )
         val dates = slot<Collection<LocalDate>>()
         verify(exactly = 1) {
-            repository.findAll(CollectionBattleTeamPlayerTable.RESULT, capture(dates), rows1.id!!, rows2.id!!)
+            repository.findAll(
+                table = CollectionBattleTeamPlayerTable.RESULT,
+                battleDates = capture(dates),
+                fromBattleId = rows1.id!!,
+                toBattleId = rows2.id!!,
+            )
         }
         assertThat(dates.captured).containsExactlyInAnyOrder(laterDate, earlierDate)
     }
@@ -173,10 +207,10 @@ class StatsBattleAssemblerTest(
         val second = resultHeader(key = "k2", teams = null)
         ReflectionTestUtils.setField(second, "id", 2L)
         val tags = listOf(listOf("#AAA1", "#AAA2"), listOf("#BBB1", "#BBB2"))
-        val firstRows = rowsOf(1L, date, tags)
-        val secondRows = rowsOf(2L, date, tags)
+        val firstRows = rowsOf(battleId = 1L, battleDate = date, tags = tags)
+        val secondRows = rowsOf(battleId = 2L, battleDate = date, tags = tags)
         val repository = mockk<CollectionBattleTeamPlayerJdbcRepository>()
-        every { repository.findAll(any(), any(), any(), any()) } returns
+        every { repository.findAll(table = any(), battleDates = any(), fromBattleId = any(), toBattleId = any()) } returns
             listOf(firstRows[0]) + secondRows + firstRows.drop(1)
 
         assertThatThrownBy { StatsBattleAssembler(repository).assembleResult(listOf(first, second)) }
@@ -213,7 +247,7 @@ class StatsBattleAssemblerTest(
                 .map { it.brawlStarsTag },
         ).containsExactly("#AAA1", "#BBB1")
         assertThat(empty).isEmpty()
-        verify(exactly = 0) { repository.findAll(any(), any(), any(), any()) }
+        verify(exactly = 0) { repository.findAll(table = any(), battleDates = any(), fromBattleId = any(), toBattleId = any()) }
     }
 
     @Test
@@ -224,11 +258,21 @@ class StatsBattleAssemblerTest(
         val after = saveResult(key = "k3", teams = null)
         teamPlayerRepository.saveAll(
             CollectionBattleTeamPlayerTable.RESULT,
-            rowsOf(before.id!!, date, tags) +
-                rowsOf(restored.id!!, date, tags).map {
-                    it.copy(stats = CollectionBattleTeamPlayerStatsEmbeddable(9, 0, 0, 0, 0), brawlerTrophyChange = 7)
+            rowsOf(battleId = before.id!!, battleDate = date, tags = tags) +
+                rowsOf(battleId = restored.id!!, battleDate = date, tags = tags).map {
+                    it.copy(
+                        stats =
+                            CollectionBattleTeamPlayerStatsEmbeddable(
+                                kills = 9,
+                                deaths = 0,
+                                damageDealt = 0,
+                                healing = 0,
+                                damageTaken = 0,
+                            ),
+                        brawlerTrophyChange = 7,
+                    )
                 } +
-                rowsOf(after.id!!, date, tags),
+                rowsOf(battleId = after.id!!, battleDate = date, tags = tags),
         )
 
         val battles = assembler.assembleResult(listOf(before, restored, after))
@@ -246,7 +290,10 @@ class StatsBattleAssemblerTest(
     fun `순위 전투도 같은 규칙으로 조립한다`() {
         val tags = (1..4).map { team -> (1..3).map { player -> "#R${team}P$player" } }
         val header = rankBattleJpaRepository.saveAndFlush(rankHeader(key = "k1", teams = null, playerTag = "#R3P1"))
-        teamPlayerRepository.saveAll(CollectionBattleTeamPlayerTable.RANK, rowsOf(header.id!!, date, tags).reversed())
+        teamPlayerRepository.saveAll(
+            CollectionBattleTeamPlayerTable.RANK,
+            rowsOf(battleId = header.id!!, battleDate = date, tags = tags).reversed(),
+        )
         val document =
             rankBattleJpaRepository.saveAndFlush(rankHeader(key = "k2", teams = documentOf(tags), playerTag = "#R3P1"))
 
@@ -296,8 +343,8 @@ class StatsBattleAssemblerTest(
 
     private fun delegatingRepository(): CollectionBattleTeamPlayerJdbcRepository {
         val repository = mockk<CollectionBattleTeamPlayerJdbcRepository>()
-        every { repository.findAll(any(), any(), any(), any()) } answers {
-            teamPlayerRepository.findAll(firstArg(), secondArg(), thirdArg(), arg(3))
+        every { repository.findAll(table = any(), battleDates = any(), fromBattleId = any(), toBattleId = any()) } answers {
+            teamPlayerRepository.findAll(table = firstArg(), battleDates = secondArg(), fromBattleId = thirdArg(), toBattleId = arg(3))
         }
         return repository
     }
@@ -306,7 +353,8 @@ class StatsBattleAssemblerTest(
         key: String,
         teams: List<List<CollectionBattleEntityTeamPlayer>>?,
         battleDate: LocalDate = date,
-    ): CollectionResultBattleEntity = resultBattleJpaRepository.saveAndFlush(resultHeader(key, teams, battleDate))
+    ): CollectionResultBattleEntity =
+        resultBattleJpaRepository.saveAndFlush(resultHeader(key = key, teams = teams, battleDate = battleDate))
 
     private fun resultHeader(
         key: String,
@@ -358,7 +406,13 @@ class StatsBattleAssemblerTest(
                 CollectionBattleEntityTeamPlayer(
                     brawlStarsTag = tag,
                     name = nameOf(tag),
-                    brawler = CollectionBattleEntityTeamPlayerBrawler(brawlerId, "brawler$brawlerId", 11, 1000),
+                    brawler =
+                        CollectionBattleEntityTeamPlayerBrawler(
+                            brawlStarsId = brawlerId,
+                            name = "brawler$brawlerId",
+                            power = 11,
+                            trophies = 1000,
+                        ),
                 )
             }
         }
@@ -396,7 +450,7 @@ class StatsBattleAssemblerTest(
         StatsBattleTeamPlayer(
             brawlStarsTag = tag,
             name = nameOf(tag),
-            brawler = StatsBattleTeamPlayerBrawler(brawlerId, "brawler$brawlerId", 11, 1000),
+            brawler = StatsBattleTeamPlayerBrawler(brawlStarsId = brawlerId, name = "brawler$brawlerId", power = 11, trophies = 1000),
         )
 
     private fun nameOf(tag: String): String = "alpha" + tag.removePrefix("#")

@@ -72,9 +72,9 @@ export function rankingTableLabel(country: Country, subject: string): string {
 /** 국가 셀렉트(글로벌부터). 브롤러 상세의 같은 상수와는 주소가 달라 따로 둔다(중복 > 추상화). */
 export const COUNTRY_OPTIONS: readonly SelectOption<Country>[] = COUNTRY_CODES.map((c) => ({ value: c, label: COUNTRY_LABELS[c] }));
 
-/** 브롤러 셀렉트: 받은 목록 순서 그대로(첫 브롤러가 서버 첫 데이터의 브롤러다). */
+/** 브롤러 셀렉트: 핀과 이름, 받은 목록 순서 그대로(첫 브롤러가 서버 첫 데이터의 브롤러다). */
 export function brawlerOptions(brawlers: readonly Brawler[]): SelectOption<string>[] {
-  return brawlers.map((b) => ({ value: String(b.id), label: b.name }));
+  return brawlers.map((b) => ({ value: String(b.id), label: b.name, iconUrl: b.pinImageUrl ?? undefined }));
 }
 
 /** 주소의 `brawler`(id 글자)를 목록 안의 id 로. 없거나 모르는 값이면 첫 브롤러, 목록이 비면 null. */

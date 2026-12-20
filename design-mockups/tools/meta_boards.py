@@ -4,7 +4,11 @@ usage: python3 -I design-mockups/tools/meta_boards.py
 두 보드는 디자인 시스템 DataTable 의 같은 표 마크업을 쓴다(V22: 행 링크 + 펼침 단추).
 표 마크업은 이 파일 한 곳에서 만들어 두 보드가 어긋나지 않게 한다.
 """
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import state_pins  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent / "project"
 
@@ -23,10 +27,6 @@ CIRCLE_DASHED = ('<path d="M10.1 2.182a10 10 0 0 1 3.8 0"></path><path d="M13.9 
                  '<path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"></path><path d="M2.182 13.9a10 10 0 0 1 0-3.8"></path>'
                  '<path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"></path><path d="M21.818 10.1a10 10 0 0 1 0 3.8"></path>'
                  '<path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"></path><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"></path>')
-SEARCH_X = '<path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>'
-HOURGLASS = ('<path d="M5 22h14"></path><path d="M5 2h14"></path>'
-             '<path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>'
-             '<path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>')
 X = '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>'
 
 
@@ -118,21 +118,21 @@ def table(shape, label, href):
     </sc-if>
     <sc-if value="{{{{noMatch}}}}" hint-placeholder-val="{{{{false}}}}">
     <div class="isg-card"><div class="isg-state" data-kind="no-result">
-      {icon(SEARCH_X)}
+      {state_pins.pin("no-result")}
       <p class="isg-state__msg">‘가나다’와 일치하는 브롤러가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">검색어 지우기</button>
     </div></div>
     </sc-if>
     <sc-if value="{{{{noResult}}}}" hint-placeholder-val="{{{{false}}}}">
     <div class="isg-card"><div class="isg-state" data-kind="no-result">
-      {icon(SEARCH_X)}
+      {state_pins.pin("no-result")}
       <p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">초기화</button>
     </div></div>
     </sc-if>
     <sc-if value="{{{{noData}}}}" hint-placeholder-val="{{{{false}}}}">
     <div class="isg-card"><div class="isg-state" data-kind="preparing">
-      {icon(HOURGLASS)}
+      {state_pins.pin("preparing")}
       <p class="isg-state__msg">통계를 준비하고 있어요</p>
     </div></div>
     </sc-if>
@@ -288,6 +288,6 @@ def mobile():
 
 
 if __name__ == "__main__":
-    (PROJECT / "MetaDesktop.dc.html").write_text(desktop(), encoding="utf-8")
-    (PROJECT / "MetaMobile.dc.html").write_text(mobile(), encoding="utf-8")
+    (PROJECT / "MetaDesktop.dc.html").write_text(state_pins.link(desktop()), encoding="utf-8")
+    (PROJECT / "MetaMobile.dc.html").write_text(state_pins.link(mobile()), encoding="utf-8")
     print("MetaDesktop.dc.html, MetaMobile.dc.html")

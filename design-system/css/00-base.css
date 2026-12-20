@@ -1,14 +1,13 @@
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
-/* 모양별 글자·칸 크기. 1024 미만(모바일 모양)이 기본이고 1024 이상에서 데스크탑 값이 된다.
+/* 모양별 글자·칸 크기. 744 미만(모바일 모양)이 기본이고 744 이상에서 데스크탑 값이 된다.
    data-shape 를 단 요소 안은 그 모양의 값으로 고정된다. 글자 값은 괄호 안 글자 토큰과 같다.
-   1024 미만은 데스크탑보다 크지 않다: 본문 14, 작은 글자 12, 주 정보의 작은 줄 13, 행 48 */
+   744 미만은 데스크탑보다 크지 않다: 본문 14, 작은 글자 12, 주 정보의 작은 줄 13, 행 48 */
 html, [data-shape="mobile"] {
   --fs-body: 14px; --lh-body: 20px;             /* body-compact */
   --fs-small: 12px; --lh-small: 16px;           /* caption */
   --fs-data: 13px; --lh-data: 18px;             /* data: 두 모양이 같은 값이라 데스크탑 블록에는 다시 적지 않는다 */
   --fs-num: 14px; --lh-num: 20px;               /* metric-xs */
   --fs-key: 22px; --lh-key: 28px;               /* metric-md */
-  --fs-key-label: 12px; --lh-key-label: 16px;   /* label */
   --fs-card-title: 16px; --lh-card-title: 24px; /* title-section */
   --fs-tab: 15px; --lh-tab: 22px;
   --fs-name: 20px; --lh-name: 28px;             /* title-2 */
@@ -19,17 +18,15 @@ html, [data-shape="mobile"] {
   --tier: 24px; --fs-tier: 13px;
   --card-head-h: 48px;
   --block-radius: var(--radius-16);
-  --key-pad: var(--space-12);
-  --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 1024 미만은 작게(사람 댓글 2026-12-06) */
+  --band-h: 28px; --band-icon: 16px; --band-pad: var(--space-4) var(--space-8) var(--space-4) var(--space-6); /* 모드 띠: 744 미만은 작게(사람 댓글 2026-12-06) */
   --chip-pad: var(--space-12); /* 칩 좌우: 360 에서 배틀 유형 다섯 칩이 한 줄에 든다(사람 선택 '방금 한 판까지', 2026-12-07) */
 }
-@media (min-width: 1024px) {
+@media (min-width: 744px) {
   html {
     --fs-body: 15px; --lh-body: 22px;             /* body */
     --fs-small: 13px; --lh-small: 18px;           /* small */
     --fs-num: 16px; --lh-num: 20px;               /* metric-sm */
     --fs-key: 32px; --lh-key: 36px;               /* metric-lg */
-    --fs-key-label: 15px; --lh-key-label: 22px;   /* body-strong */
     --fs-card-title: 18px; --lh-card-title: 26px; /* title-3 */
     --fs-tab: 16px; --lh-tab: 24px;
     --fs-name: 28px; --lh-name: 36px;             /* title-1 */
@@ -39,7 +36,6 @@ html, [data-shape="mobile"] {
     --tier: 28px; --fs-tier: 14px;
     --card-head-h: 56px;
     --block-radius: var(--radius-12);
-    --key-pad: var(--space-20);
     --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
     --chip-pad: var(--space-16);
   }
@@ -49,7 +45,6 @@ html, [data-shape="mobile"] {
   --fs-small: 13px; --lh-small: 18px;
   --fs-num: 16px; --lh-num: 20px;
   --fs-key: 32px; --lh-key: 36px;
-  --fs-key-label: 15px; --lh-key-label: 22px;
   --fs-card-title: 18px; --lh-card-title: 26px;
   --fs-tab: 16px; --lh-tab: 24px;
   --fs-name: 28px; --lh-name: 36px;
@@ -59,7 +54,6 @@ html, [data-shape="mobile"] {
   --tier: 28px; --fs-tier: 14px;
   --card-head-h: 56px;
   --block-radius: var(--radius-12);
-  --key-pad: var(--space-20);
   --band-h: 32px; --band-icon: 20px; --band-pad: var(--space-6) var(--space-8);
   --chip-pad: var(--space-16);
 }
@@ -79,9 +73,9 @@ body { margin: 0; }
 
 /* 스크롤 여백: 키보드로 옮긴 포커스와 앵커가 화면에 붙은 것 밑에 숨지 않는다.
    위에 붙는 것은 표 머리줄(control-h)과, 화면이 --table-sticky-top 으로 알리는 머리 띠다(헤더는 붙지 않는다). 머리 띠 높이는 html 에서 읽는다.
-   1024 미만은 아래에 붙은 하단 탭(칸 56 + 위 선 1 + 홈 표시줄)만큼 아래도 띄운다 */
+   744 미만은 아래에 붙은 하단 탭(칸 56 + 위 선 1 + 홈 표시줄)만큼 아래도 띄운다 */
 html:has(.isg-table) { scroll-padding-top: calc(var(--table-sticky-top, 0px) + var(--control-h)); }
-@media (max-width: 1023.98px) {
+@media (max-width: 743.98px) {
   html { scroll-padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
 }
 
@@ -122,7 +116,7 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 
 .isg-num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* 글 문단(소개 · 이용약관의 본문): 본문 글자에 줄만 22px 로 띄운다(1024 미만 14/22, 이상 15/22).
+/* 글 문단(소개 · 이용약관의 본문): 본문 글자에 줄만 22px 로 띄운다(744 미만 14/22, 이상 15/22).
    낱말 가운데서 줄을 바꾸지 않고(keep-all), 한 낱말이 칸보다 길 때만 그 안에서 바꾼다 */
 .isg-prose { font-size: var(--fs-body); line-height: 22px; word-break: keep-all; overflow-wrap: break-word; }
 
@@ -146,10 +140,10 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 }
 .isg-mode--band > span:first-of-type { --game-w: 2px; --game-y: 1px; }
 
-/* 반응형 글자: 1024 에서 단계가 바뀌는 제목. 값은 위 모양별 변수에서 온다 */
-/* 쪽 제목(플레이어 · 클럽 이름, 문서 쪽 제목): 1024 미만 title-2, 이상 title-1 */
+/* 반응형 글자: 744 에서 단계가 바뀌는 제목. 값은 위 모양별 변수에서 온다 */
+/* 쪽 제목(플레이어 · 클럽 이름, 문서 쪽 제목): 744 미만 title-2, 이상 title-1 */
 .isg-page-title { margin: 0; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
-/* 절 제목(브롤러 '이기는 법', 소개 머리글): 1024 미만 title-section, 이상 title-2 */
+/* 절 제목(브롤러 '이기는 법', 소개 머리글): 744 미만 title-section, 이상 title-2 */
 .isg-section-title { margin: 0; font-size: var(--fs-section); line-height: var(--lh-section); font-weight: 700; letter-spacing: var(--ls-section); }
 
 /* 작은 표시(전투 행의 유형, 클럽 유형): 놓인 면의 채움(--control-bg) 위 작은 굵은 글자 */
@@ -188,7 +182,7 @@ html {
 .isg-btn:active, .isg-chip:active, .isg-select:active, .isg-seg__opt:active, .isg-roles__cell:active { transform: scale(var(--press-scale)); }
 .isg-btn[disabled]:active, .isg-btn[aria-disabled="true"]:active { transform: none; }
 /* 펼침: 새로 보이는 내용이 4px 떨어진 자리에서 다가오며 나타난다. 기본은 위에서 내려온다(--reveal-y: -4px).
-   아래에서 올라오는 것(1024 미만 하단 정보 창)은 --reveal-y: 4px 를 준다. 닫힐 때는 바로 사라진다 */
+   아래에서 올라오는 것(744 미만 하단 정보 창)은 --reveal-y: 4px 를 준다. 닫힐 때는 바로 사라진다 */
 @keyframes isg-reveal { from { opacity: 0; transform: translateY(var(--reveal-y, -4px)); } }
 .isg-reveal { animation: isg-reveal var(--dur-reveal) var(--ease-move); }
 /* 자리 바꿈: 정렬이 바뀌면 행이 새 자리로 미끄러진다. 화면이 옛 자리와의 차이를 --move-y 로 준 뒤 지운다 */

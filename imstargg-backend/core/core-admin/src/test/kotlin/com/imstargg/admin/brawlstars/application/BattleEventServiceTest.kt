@@ -84,7 +84,7 @@ class BattleEventServiceTest
         fun `이미지를 올리는 동안에는 트랜잭션이 열려 있지 않고 올린 뒤 행을 만든다`() {
             // given
             var transactionActiveDuringUpload: Boolean? = null
-            every { imageStorage.upload(any(), any(), any()) } answers {
+            every { imageStorage.upload(key = any(), inputStream = any(), contentType = any()) } answers {
                 transactionActiveDuringUpload = TransactionSynchronizationManager.isActualTransactionActive()
             }
 

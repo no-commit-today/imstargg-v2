@@ -160,7 +160,7 @@ class PlayerRankedFameTest(
             BrawlStarsImageEntity(
                 type = type,
                 brawlStarsId = brawlStarsId,
-                storedName = BrawlStarsImageEntity.storedName(type, brawlStarsId, "png"),
+                storedName = BrawlStarsImageEntity.storedName(type = type, brawlStarsId = brawlStarsId, ext = "png"),
             ),
         )
     }

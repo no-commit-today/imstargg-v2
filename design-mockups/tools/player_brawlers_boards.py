@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import player_boards as pb  # noqa: E402
+import state_pins  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -265,9 +266,9 @@ def stat_area(shape):
     """역할 칸 자리. 통계 상태가 empty · error 이면 그 자리에 StateView 가 선다(와이어프레임 데스크탑 견본, develop 통계 탭 문구)."""
     return ('<div class="l-stat" data-when="list">%s</div>' % roles(shape)
             # 다른 화면의 목록 상태처럼 카드 안에 둔다(바탕 위에 바로 놓여 허전했다, 외부 검토 2026-12-06)
-            + '<div class="isg-card l-stat" data-when="empty"><div class="isg-state" data-kind="empty">%s<p class="isg-state__msg">이 시즌 통계 데이터가 없어요</p></div></div>' % icon(pb.INBOX)
+            + '<div class="isg-card l-stat" data-when="empty"><div class="isg-state" data-kind="empty">%s<p class="isg-state__msg">이 시즌 통계 데이터가 없어요</p></div></div>' % state_pins.pin("empty")
             + '<div class="isg-card l-stat" data-when="error"><div class="isg-state" data-kind="error">%s<p class="isg-state__msg">통계를 불러오지 못했어요</p>'
-              '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div></div>' % icon(pb.ALERT))
+              '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div></div>' % state_pins.pin("error"))
 
 
 def tables(shape):
@@ -304,35 +305,36 @@ def filters(shape):
 # ── 보드 ──
 
 def desktop():
-    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}" data-rank="{{rankState}}">\n'
             '  <dc-import name="HeaderDesktop" current="none" hint-size="100%,64px"></dc-import>\n'
-            '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">\n'
-            '    ' + pb.profile_desktop() + '\n'
-            '    ' + pb.p1("desktop") + '\n'
+            '  <main class="l-grow">\n'
+            '  ' + pb.profile("desktop") + '\n'
+            '  <div class="l-main-desktop l-stack-24" style="padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
             '    ' + pb.tabs("desktop", "brawlers") + '\n'
             '    <section class="l-stack-16" aria-labelledby="d-owned"><h2 id="d-owned" class="isg-sr">보유 브롤러</h2>\n'
             '      ' + filters("desktop") + '\n'
             '      ' + stat_area("desktop") + '\n'
             '      ' + tables("desktop") + '\n'
             '    </section>\n'
+            '  </div>\n'
             '  </main>\n'
             '  <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>\n'
             '</div>\n')
 
 
 def mobile():
-    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}" data-board="mobile">\n'
+    return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}" data-rank="{{rankState}}" data-board="mobile">\n'
             '  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>\n'
-            '  <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
-            '    ' + pb.profile_mobile() + '\n'
-            '    ' + pb.p1("mobile") + '\n'
-            '    ' + pb.gray_mobile() + '\n'
+            '  <main class="l-grow">\n'
+            '  ' + pb.profile("mobile") + '\n'
+            '  <div class="l-main-mobile l-stack-16" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
             '    ' + pb.tabs("mobile", "brawlers") + '\n'
             '    <section class="l-stack-12" aria-labelledby="m-owned"><h2 id="m-owned" class="isg-sr">보유 브롤러</h2>\n'
             '      ' + filters("mobile") + '\n'
             '      ' + stat_area("mobile") + '\n'
             '      ' + tables("mobile") + '\n'
             '    </section>\n'
+            '  </div>\n'
             '  </main>\n'
             '  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>\n'
             '  <dc-import name="TabBarMobile" current="none" hint-size="100%,0px"></dc-import>\n'
@@ -368,7 +370,8 @@ class Component extends DCLogic {
   renderVals() {
     // statState: 와이어프레임 데스크탑의 '역할 칸 자리의 다른 상태' 견본(통계 있음 · 이 시즌 기록 없음 · 불러오기 실패)
     // pctState: 백분위(상위 N%%) 값이 있는 모양(shown)과 없는 모양(none, API 실패 · 값 없음)
-    return { theme: this.props.theme ?? 'light', statState: this.props.statState ?? 'list', pctState: this.props.pctState ?? 'shown' };
+    // rankState: 경쟁전 기록이 있는 모양(shown)과 기록이나 지금 랭크가 없는 모양(none)
+    return { theme: this.props.theme ?? 'light', statState: this.props.statState ?? 'list', pctState: this.props.pctState ?? 'shown', rankState: this.props.rankState ?? 'shown' };
   }
 }
 </script>
@@ -377,11 +380,13 @@ class Component extends DCLogic {
 '''
 PROPS = ('"theme":{"editor":"enum","options":["light","dark"],"default":"light"},'
          '"statState":{"editor":"enum","options":["list","empty","error"],"default":"list"},'
-         '"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},')
+         '"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},'
+         '"rankState":{"editor":"enum","options":["shown","none"],"default":"shown"},')
 
 if __name__ == "__main__":
+    pb.hero.sync()
     for name, fn, title, size, props in (("PlayerBrawlersDesktop", desktop, "플레이어 브롤러 — 데스크탑", (1440, 1900), PROPS),
                                          ("PlayerBrawlersMobile", mobile, "플레이어 브롤러 — 모바일", (390, 2700), PROPS)):
         out = HEAD % title + fn() + TAIL % {"props": props, "w": size[0], "h": size[1]}
-        (PROJECT / ("%s.dc.html" % name)).write_text(out, encoding="utf-8")
+        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(out), encoding="utf-8")
         print("%s.dc.html" % name)

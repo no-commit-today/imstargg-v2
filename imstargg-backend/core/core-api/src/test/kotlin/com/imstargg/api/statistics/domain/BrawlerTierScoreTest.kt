@@ -94,7 +94,9 @@ class BrawlerTierScoreTest {
 
         @Test
         fun `무승부는 전투 수에 들어간다`() {
-            assertThat(create(count(400, 400, 200), count(500, 500), count(500, 500))).containsExactly(b50, b50, b50)
+            assertThat(
+                create(count(victory = 400, defeat = 400, draw = 200), count(500, 500), count(500, 500)),
+            ).containsExactly(b50, b50, b50)
         }
 
         @Test
@@ -151,7 +153,9 @@ class BrawlerTierScoreTest {
 
         @Test
         fun `무승부뿐이면 모두 50점이다`() {
-            assertThat(create(count(0, 0, 500), count(0, 0, 500))).containsExactly(b50, b50)
+            assertThat(
+                create(count(victory = 0, defeat = 0, draw = 500), count(victory = 0, defeat = 0, draw = 500)),
+            ).containsExactly(b50, b50)
         }
 
         @Test

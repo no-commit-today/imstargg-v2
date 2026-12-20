@@ -40,7 +40,7 @@ class BrawlStarsRateLimitInterceptorTest {
         assertThat(rateLimiter.metrics.availablePermissions).isEqualTo(2)
 
         // when
-        sut.intercept(request(), ByteArray(0), execution)
+        sut.intercept(request = request(), body = ByteArray(0), execution = execution)
 
         // then
         assertThat(rateLimiter.metrics.availablePermissions).isEqualTo(1)
@@ -49,10 +49,13 @@ class BrawlStarsRateLimitInterceptorTest {
     @Test
     fun `허가가 없으면 RequestNotPermitted 를 던지고 요청을 보내지 않는다`() {
         // given
-        repeat(2) { sut.intercept(request(), ByteArray(0), execution) }
+        repeat(2) { sut.intercept(request = request(), body = ByteArray(0), execution = execution) }
 
         // when
-        val thrown = catchThrowableOfType(RequestNotPermitted::class.java) { sut.intercept(request(), ByteArray(0), execution) }
+        val thrown =
+            catchThrowableOfType(
+                RequestNotPermitted::class.java,
+            ) { sut.intercept(request = request(), body = ByteArray(0), execution = execution) }
 
         // then
         assertThat(thrown).isNotNull()

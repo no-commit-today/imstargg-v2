@@ -91,7 +91,12 @@ class PatchStatsRebuildJobConfigTest(
     @MockkSpyBean
     private lateinit var writer: PatchStatsWriter
 
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
     private val createdAt: Instant = now.minus(Duration.ofHours(1))
@@ -271,7 +276,15 @@ class PatchStatsRebuildJobConfigTest(
         regularTask().execute(aggregations.brawlerBattleResult)
         breakStats(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         var bumped = false
-        every { writer.swapStaging(any(), any(), any(), any(), any()) } answers {
+        every {
+            writer.swapStaging(
+                table = any(),
+                brawlStarsPatchId = any(),
+                checkpoint = any(),
+                stagingCheckpointId = any(),
+                stagingVersion = any(),
+            )
+        } answers {
             if (!bumped) {
                 bumped = true
                 // 다른 파드의 평소 잡이 저장한 것처럼 SQL 로 수정 번호만 올린다. 평소 태스크를 여기서 돌리면
@@ -289,7 +302,15 @@ class PatchStatsRebuildJobConfigTest(
 
         // then
         assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
-        verify(exactly = 2) { writer.swapStaging(any(), any(), any(), any(), any()) }
+        verify(exactly = 2) {
+            writer.swapStaging(
+                table = any(),
+                brawlStarsPatchId = any(),
+                checkpoint = any(),
+                stagingCheckpointId = any(),
+                stagingVersion = any(),
+            )
+        }
         assertRebuiltFromScratch(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         assertNoStaging(patchId)
     }
@@ -309,7 +330,7 @@ class PatchStatsRebuildJobConfigTest(
         breakStats(StatsType.BRAWLER_BATTLE_RESULT, patchId)
         val battleIdCap = checkpointOf(StatsType.BRAWLER_BATTLE_RESULT, patchId).lastReadBattleId
         var terminatedCount = 0
-        every { writer.add(any(), any(), any(), any()) } answers {
+        every { writer.add(table = any(), brawlStarsPatchId = any(), checkpoint = any(), counts = any()) } answers {
             val rowCount = callOriginal()
             if (StagingPatchId.isStaging(secondArg()) && thirdArg<StatsCheckpointUpdate>().lastReadBattleId == battleIdCap) {
                 terminateIdleSessions()
@@ -416,17 +437,47 @@ class PatchStatsRebuildJobConfigTest(
     ) {
         when (statsType) {
             StatsType.BRAWLER_BATTLE_RESULT ->
-                assertStats(statsType, BrawlerBattleResultPatchStatsAggregator(), savedResults, patchId)
+                assertStats(
+                    statsType = statsType,
+                    aggregator = BrawlerBattleResultPatchStatsAggregator(),
+                    saved = savedResults,
+                    patchId = patchId,
+                )
             StatsType.BRAWLER_BATTLE_RANK ->
-                assertStats(statsType, BrawlerBattleRankPatchStatsAggregator(), savedRanks, patchId)
+                assertStats(
+                    statsType = statsType,
+                    aggregator = BrawlerBattleRankPatchStatsAggregator(),
+                    saved = savedRanks,
+                    patchId = patchId,
+                )
             StatsType.BRAWLER_ENEMY_BATTLE_RESULT ->
-                assertStats(statsType, BrawlerEnemyBattleResultPatchStatsAggregator(), savedResults, patchId)
+                assertStats(
+                    statsType = statsType,
+                    aggregator = BrawlerEnemyBattleResultPatchStatsAggregator(),
+                    saved = savedResults,
+                    patchId = patchId,
+                )
             StatsType.BRAWLER_PAIR_BATTLE_RESULT ->
-                assertStats(statsType, BrawlerPairBattleResultPatchStatsAggregator(), savedResults, patchId)
+                assertStats(
+                    statsType = statsType,
+                    aggregator = BrawlerPairBattleResultPatchStatsAggregator(),
+                    saved = savedResults,
+                    patchId = patchId,
+                )
             StatsType.BRAWLER_TRIO_BATTLE_RESULT ->
-                assertStats(statsType, BrawlerTrioBattleResultPatchStatsAggregator(), savedResults, patchId)
+                assertStats(
+                    statsType = statsType,
+                    aggregator = BrawlerTrioBattleResultPatchStatsAggregator(),
+                    saved = savedResults,
+                    patchId = patchId,
+                )
             StatsType.BRAWLER_BATTLE_BAN ->
-                assertStats(statsType, BrawlerBattleBanPatchStatsAggregator(), savedResults, patchId)
+                assertStats(
+                    statsType = statsType,
+                    aggregator = BrawlerBattleBanPatchStatsAggregator(),
+                    saved = savedResults,
+                    patchId = patchId,
+                )
         }
     }
 
@@ -455,7 +506,12 @@ class PatchStatsRebuildJobConfigTest(
         patchId: Long,
     ): Map<List<String>, List<Long>> {
         val table = tableOf(statsType)
-        return support.statsOf(table.name, table.keyColumns, table.countColumns, patchId)
+        return support.statsOf(
+            tableName = table.name,
+            keyColumns = table.keyColumns,
+            countColumns = table.countColumns,
+            brawlStarsPatchId = patchId,
+        )
     }
 
     private fun tableOf(statsType: StatsType): PatchStatsTable =
@@ -523,7 +579,7 @@ class PatchStatsRebuildJobConfigTest(
         saveRankedBan(LocalDate.of(2026, 11, 12))
         saveRank(LocalDate.of(2026, 11, 12), battleRank = 1)
         saveRank(LocalDate.of(2026, 11, 13), battleRank = 3)
-        saveRank(LocalDate.of(2026, 11, 14), battleRank = 2, trophies = 2500)
+        saveRank(date = LocalDate.of(2026, 11, 14), battleRank = 2, trophies = 2500)
     }
 
     private fun saveResult(
@@ -545,8 +601,8 @@ class PatchStatsRebuildJobConfigTest(
     private fun saveRankedBan(date: LocalDate) {
         val battle =
             rankedThreeVsThree(
-                List(6) { RankedRank.MYTHIC_1.value },
-                listOf(100L, 101L, 102L, 103L, 104L, 105L),
+                ranks = List(6) { RankedRank.MYTHIC_1.value },
+                bans = listOf(100L, 101L, 102L, 103L, 104L, 105L),
                 battleKey = "k${++battleKeySeq}",
                 battleAt = noonOf(date),
             )

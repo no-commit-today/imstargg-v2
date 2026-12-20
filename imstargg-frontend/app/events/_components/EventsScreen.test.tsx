@@ -113,7 +113,7 @@ describe("EventsScreen", () => {
     const calls = useApi();
     renderScreen(pageData(Date.now()));
 
-    expect(screen.getByRole("heading", { level: 1, name: "이벤트" })).toHaveClass("isg-sr", "lg:not-sr-only");
+    expect(screen.getByRole("heading", { level: 1, name: "이벤트" })).toHaveClass("isg-sr", "md:not-sr-only");
 
     const rotation = section("현재 진행 중");
     const cards = cardsIn(rotation);
@@ -134,14 +134,14 @@ describe("EventsScreen", () => {
     expect(calls).toEqual({ rotation: 0, ranked: 0, search: [] });
   });
 
-  it("끝난 이벤트는 칩 없이 카드만 남는다", () => {
+  it("끝난 이벤트는 칩 없이 맨 뒤에 남는다", () => {
     useApi();
     const now = Date.now();
     renderScreen(pageData(now, { rotation: [rot(GEM, now - MIN), rot(BALL, now + 2 * HOUR + SLACK)] }));
     const cards = cardsIn(section("현재 진행 중"));
     expect(cards).toHaveLength(2);
-    expect(cards[0].querySelector(".isg-event__left")).toBeNull();
-    expect(cards[1].querySelector(".isg-event__left")).toHaveTextContent("2시간 남음");
+    expect(cards[0].querySelector(".isg-event__left")).toHaveTextContent("2시간 남음");
+    expect(cards[1].querySelector(".isg-event__left")).toBeNull();
     expect(screen.queryByText(/종료/)).toBeNull();
   });
 
@@ -214,20 +214,20 @@ describe("EventsScreen", () => {
   });
 
   describe("데스크탑 맵 이름 검색", () => {
-    it("입력이 멈춘 뒤 event/search 를 한 번 부르고 목록 대신 결과를 보인다(1024 미만은 CSS 로 목록)", async () => {
+    it("입력이 멈춘 뒤 event/search 를 한 번 부르고 목록 대신 결과를 보인다(744 미만은 CSS 로 목록)", async () => {
       const calls = useApi({ 감자: { body: [dto(HEIST)] } });
       const user = userEvent.setup();
       renderScreen(pageData(Date.now()));
 
       const field = screen.getByRole("searchbox", { name: "맵 이름 검색" });
-      expect(field.closest(".isg-search")).toHaveClass("max-lg:hidden");
+      expect(field.closest(".isg-search")).toHaveClass("max-md:hidden");
       await user.type(field, "감자");
 
       const results = await screen.findByRole("region", { name: "검색 결과" });
       await waitFor(() => expect(cardsIn(results).map((a) => a.querySelector(".isg-mode__sub")?.textContent)).toEqual(["뜨거운 감자"]));
       expect(within(results).getByText("1개")).toBeInTheDocument();
-      expect(results).toHaveClass("max-lg:hidden");
-      expect(section("현재 진행 중").parentElement).toHaveClass("lg:hidden");
+      expect(results).toHaveClass("max-md:hidden");
+      expect(section("현재 진행 중").parentElement).toHaveClass("md:hidden");
       expect(calls.search).toEqual(["감자"]);
     });
 
@@ -258,7 +258,7 @@ describe("EventsScreen", () => {
       expect(field).toHaveValue("");
       expect(field).toHaveFocus();
       expect(screen.queryByRole("region", { name: "검색 결과" })).toBeNull();
-      expect(section("현재 진행 중").parentElement).not.toHaveClass("lg:hidden");
+      expect(section("현재 진행 중").parentElement).not.toHaveClass("md:hidden");
     });
 
     it("검색이 실패하면 다시 시도", async () => {

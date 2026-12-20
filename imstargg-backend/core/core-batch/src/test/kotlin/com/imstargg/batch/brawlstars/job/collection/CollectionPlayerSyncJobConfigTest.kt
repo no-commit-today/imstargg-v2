@@ -241,8 +241,18 @@ class CollectionPlayerSyncJobConfigTest(
         prefix: String,
     ) {
         val battleAt = noonOf(date)
-        support.saveRankBattle("rank-$prefix", listOf(listOf("#${prefix}R1"), listOf("#${prefix}R2")), TeamsStorage.ROWS, battleAt)
-        support.saveResultBattle("result-$prefix", listOf(listOf("#${prefix}S1"), listOf("#${prefix}S2")), TeamsStorage.ROWS, battleAt)
+        support.saveRankBattle(
+            battleKey = "rank-$prefix",
+            teams = listOf(listOf("#${prefix}R1"), listOf("#${prefix}R2")),
+            storage = TeamsStorage.ROWS,
+            battleAt = battleAt,
+        )
+        support.saveResultBattle(
+            battleKey = "result-$prefix",
+            teams = listOf(listOf("#${prefix}S1"), listOf("#${prefix}S2")),
+            storage = TeamsStorage.ROWS,
+            battleAt = battleAt,
+        )
     }
 
     private fun tagsOf(prefix: String): List<String> = listOf("R1", "R2", "S1", "S2").map { "#$prefix$it" }

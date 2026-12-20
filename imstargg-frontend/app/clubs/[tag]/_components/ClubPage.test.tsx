@@ -10,7 +10,7 @@ import { ClubPage } from "./ClubPage";
 
 /*
  * 클럽 상세(보드 ClubDesktop · ClubMobile)와 없음 화면(PlayerNotFound* type=club)의 화면 시험(MSW).
- * jsdom 은 CSS 를 몰라 1024 경계로 숨는 두 벌(소개 줄 · 접는 카드)이 함께 보인다.
+ * jsdom 은 CSS 를 몰라 744 경계로 숨는 두 벌(소개 줄 · 접는 카드)이 함께 보인다.
  */
 
 const TAG = "#CQRRY22LV";
@@ -105,22 +105,21 @@ describe("ClubPage — 머리 · 지표", () => {
     expect(screen.getByRole("heading", { level: 1, name: "푸른 하늘 모임" })).toBeInTheDocument();
     expect(screen.getByText(TAG)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `태그 ${TAG} 복사` })).toBeInTheDocument();
-    expect(screen.getByText("가입 신청 필요")).toBeInTheDocument();
-    // 소개: 1024 이상은 머리 카드 안 두 줄, 미만은 끝의 접는 카드(두 벌).
+    // 유형 칩: 744 이상은 태그 줄, 미만은 태그 아래 셋째 줄(두 벌).
+    expect(screen.getAllByText("가입 신청 필요")).toHaveLength(2);
+    // 소개: 744 이상은 머리의 띠 안 두 줄, 미만은 끝의 접는 카드(두 벌).
     expect(screen.getAllByText("매일 저녁 클럽 리그 함께해요")).toHaveLength(2);
     expect(screen.getByRole("heading", { name: "클럽 소개" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "갱신" })).toBeInTheDocument();
 
-    const kpis = screen.getByRole("group", { name: "클럽 핵심 지표" });
-    const kpi = (label: string) => within(kpis).getByText(label).closest(".isg-kpi")!;
-    expect(kpi("총 트로피")).toHaveTextContent("1,024,330");
-    expect(kpi("멤버")).toHaveTextContent("17/30");
-    expect(kpi("멤버")).toHaveTextContent("빈자리 13");
-    // (52000 + 36000) / 2 = 44000
-    expect(kpi("평균 트로피").querySelector(".isg-kpi__value")).toHaveTextContent("44,000");
-    expect(kpi("필요 트로피")).toHaveTextContent("40,000");
+    expect(records()).toEqual(["총 트로피1,024,330", "멤버17/30빈자리 13", "평균 트로피44,000", "필요 트로피40,000"]); // (52000 + 36000) / 2 = 44000
   });
 });
+
+/** 머리의 기록 칸(README ProfileHero 클럽). */
+function records() {
+  return [...document.querySelectorAll(".isg-profile__record")].map((e) => e.textContent);
+}
 
 describe("ClubPage — 멤버 표", () => {
   it("트로피 높은 순 15행 · 순위 · 태그 · 역할 글자, [더 보기] 로 나머지를 펴고 포커스는 16번째 행으로", async () => {
@@ -156,14 +155,10 @@ describe("ClubPage — 멤버 표", () => {
     expect(rowNames()[0]).toBe("멤버15");
   });
 
-  it("멤버 0명: 평균 '–' · 빈자리 30, 표 자리는 '클럽 멤버가 없어요'(표 · 더 보기 없음)", async () => {
+  it("멤버 0명: 평균 칸 없음 · 빈자리 30, 표 자리는 '클럽 멤버가 없어요'(표 · 더 보기 없음)", async () => {
     useApi({ club: { ...CLUB, members: [] }, initial: renewal() });
     await renderPage();
-    const kpis = screen.getByRole("group", { name: "클럽 핵심 지표" });
-    const average = within(kpis).getByText("평균 트로피").closest(".isg-kpi")!;
-    expect(average.querySelector(".isg-kpi__value")).toHaveTextContent("–");
-    expect(within(kpis).getByText("멤버").closest(".isg-kpi")).toHaveTextContent("0/30");
-    expect(screen.getByText("빈자리 30")).toBeInTheDocument();
+    expect(records()).toEqual(["총 트로피1,024,330", "멤버0/30빈자리 30", "필요 트로피40,000"]);
     expect(screen.getByText("클럽 멤버가 없어요").closest(".isg-state")).toHaveAttribute("data-type", "empty");
     expect(screen.queryByRole("table", { name: "클럽 멤버 목록" })).toBeNull();
     expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
@@ -190,7 +185,7 @@ describe("ClubPage — 트로피 분포 · 보기 전환", () => {
     expect(items).toEqual(["4–6만13명", "2–4만4명", "필요 트로피 10,000"]);
   });
 
-  it("1024 미만 보기 전환: 트로피 분포를 고르면 멤버 묶음이, 멤버를 고르면 분포 카드가 1024 미만에서 숨는다", async () => {
+  it("744 미만 보기 전환: 트로피 분포를 고르면 멤버 묶음이, 멤버를 고르면 분포 카드가 744 미만에서 숨는다", async () => {
     const user = userEvent.setup();
     useApi({ club: CLUB, initial: renewal() });
     await renderPage();
@@ -198,12 +193,12 @@ describe("ClubPage — 트로피 분포 · 보기 전환", () => {
     const members = memberTable().closest("section")!;
     const dist = screen.getByRole("list", { name: "트로피 구간별 멤버 수" }).closest("section")!;
     expect(within(view).getByRole("radio", { name: "멤버" })).toHaveAttribute("aria-checked", "true");
-    expect(members).not.toHaveClass("max-lg:hidden");
-    expect(dist).toHaveClass("max-lg:hidden");
+    expect(members).not.toHaveClass("max-md:hidden");
+    expect(dist).toHaveClass("max-md:hidden");
 
     await user.click(within(view).getByRole("radio", { name: "트로피 분포" }));
-    expect(members).toHaveClass("max-lg:hidden");
-    expect(dist).not.toHaveClass("max-lg:hidden");
+    expect(members).toHaveClass("max-md:hidden");
+    expect(dist).not.toHaveClass("max-md:hidden");
   });
 });
 

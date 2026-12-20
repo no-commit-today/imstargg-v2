@@ -18,7 +18,7 @@ export function TermsToc({ items }: { items: readonly { id: string; title: strin
           key={item.id}
           href={`#${item.id}`}
           aria-current={active === item.id ? "location" : undefined}
-          className={clsx("flex min-h-36 items-center", active === item.id ? "small-strong text-ink" : "small text-ink-3")}
+          className={clsx("flex min-h-36 items-center pointer-coarse:min-h-44", active === item.id ? "small-strong text-ink" : "small text-ink-3")}
         >
           {item.title}
         </a>

@@ -95,11 +95,21 @@ class BattleEventServiceTest(
         val modeId = 20L
         val mode = battleEventModeJpaRepository.save(aBattleEventModeEntity().withBrawlStarsId(modeId).build())
         battleEventJpaRepository.save(BattleEventEntity(brawlStarsId = eventId, mode = mode, mapName = "Hard Rock Mine"))
-        messageJpaRepository.save(MessageEntity(MessageType.BATTLE_EVENT_NAME, eventId, Language.KOREAN, "광산 분쟁"))
+        messageJpaRepository.save(
+            MessageEntity(type = MessageType.BATTLE_EVENT_NAME, brawlStarsId = eventId, lang = Language.KOREAN, content = "광산 분쟁"),
+        )
         imageJpaRepository.saveAll(
             listOf(
-                BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, eventId, "event/map/hard-rock-mine.webp"),
-                BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MODE_ICON, modeId, "event/mode/icon/gem-grab.webp"),
+                BrawlStarsImageEntity(
+                    type = BrawlStarsImageType.BATTLE_EVENT_MAP,
+                    brawlStarsId = eventId,
+                    storedName = "event/map/hard-rock-mine.webp",
+                ),
+                BrawlStarsImageEntity(
+                    type = BrawlStarsImageType.BATTLE_EVENT_MODE_ICON,
+                    brawlStarsId = modeId,
+                    storedName = "event/mode/icon/gem-grab.webp",
+                ),
             ),
         )
 
@@ -252,7 +262,13 @@ class BattleEventServiceTest(
         )
         val before = sut.getCurrentRotationEvents().single()
         assertThat(before.event.mapImageUrl).isNull()
-        imageJpaRepository.save(BrawlStarsImageEntity(BrawlStarsImageType.BATTLE_EVENT_MAP, eventId, "event/map/hard-rock-mine.webp"))
+        imageJpaRepository.save(
+            BrawlStarsImageEntity(
+                type = BrawlStarsImageType.BATTLE_EVENT_MAP,
+                brawlStarsId = eventId,
+                storedName = "event/map/hard-rock-mine.webp",
+            ),
+        )
 
         // when
         val after = sut.getCurrentRotationEvents().single()

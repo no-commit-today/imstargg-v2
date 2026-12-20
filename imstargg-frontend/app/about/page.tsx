@@ -14,7 +14,7 @@ export const metadata: Metadata = buildMetadata({
 
 const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
 
-// 보드 AboutDesktop · AboutMobile 의 글자 단계. 1024 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
+// 보드 AboutDesktop · AboutMobile 의 글자 단계. 744 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
 /** 절 제목: title-section → title-3(--fs-card-title). */
 const H2 = "font-bold text-(length:--fs-card-title) leading-(--lh-card-title)";
 /** 글 안 링크: ink + 밑줄(보드 l-inlink). */
@@ -25,8 +25,8 @@ export default function AboutPage() {
   return (
     <>
       <SiteHeader current="none" variant="root" />
-      <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-32 lg:pt-32 lg:pb-48`}>
-        <article className="flex w-full max-w-720 flex-col gap-24 lg:gap-32">
+      <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-32 md:pt-32 md:pb-48`}>
+        <article className="flex w-full max-w-720 flex-col gap-24 md:gap-32">
           <h1 className="isg-page-title">소개</h1>
           <div className="flex flex-col gap-12">
             <p className="isg-section-title">

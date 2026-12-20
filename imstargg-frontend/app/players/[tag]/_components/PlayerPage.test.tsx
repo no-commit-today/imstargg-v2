@@ -103,6 +103,8 @@ type Scenario = {
   battlesStatus?: number;
   /** 백분위의 실패 상태 코드 */
   percentile?: number;
+  /** 프로필 응답에서 바꿀 값 */
+  player?: object;
 };
 
 const PERCENTILE = { trophy: "64.20", ranked: "0.35", brawlers: [{ brawlerId: SHELLY.id, trophy: "10.00" }] };
@@ -112,7 +114,7 @@ function useApi(s: Scenario) {
   let gets = 0;
   let battleGets = 0;
   server.use(
-    http.get(BASE, () => (s.found ? HttpResponse.json(PLAYER) : new HttpResponse(null, { status: 404 }))),
+    http.get(BASE, () => (s.found ? HttpResponse.json({ ...PLAYER, ...s.player }) : new HttpResponse(null, { status: 404 }))),
     http.get(`${BASE}/battles`, () => {
       battleGets += 1;
       if (!s.found) return new HttpResponse(null, { status: 404 });
@@ -205,30 +207,37 @@ describe("PlayerPage — 프로필이 있을 때 갱신", () => {
   });
 });
 
+/** 머리의 기록 칸(README ProfileHero). */
+const record = (label: string) => screen.getByText(label, { selector: ".isg-profile__label" }).closest<HTMLElement>(".isg-profile__record")!;
+const recordLabels = () => [...document.querySelectorAll(".isg-profile__label")].map((e) => e.textContent);
+const subs = (label: string) => [...record(label).querySelectorAll(".isg-profile__sub")].map((e) => e.textContent);
+const lines = () => [...document.querySelectorAll(".isg-profile__line")].map((e) => e.textContent);
+
 describe("PlayerPage — 머리", () => {
   // Vitest 3 부터 이미 spy 인 메서드에 spyOn 하면 같은 spy 를 돌려줘 호출 기록이 이어진다
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("이름 · 태그 · 클럽 · 레벨 · 명성 · 경쟁전 · 최근 25전투 지표 · 탭(보유/전체), 그리고 탭 내용", async () => {
+  it("이름 · 태그 · 클럽 · 기록 네 칸 · 744 미만의 두 줄 · 탭(보유/전체), 그리고 탭 내용", async () => {
     useApi({ found: true, initial: renewal({}) });
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `태그 ${TAG} 복사` })).toBeInTheDocument();
-    // 클럽 링크 · 명성 · 승리 줄은 1024 경계로 두 벌(jsdom 은 CSS 를 몰라 둘 다 보인다).
+    // 클럽 링크 · 명성 · 승리 줄은 744 경계로 두 벌(jsdom 은 CSS 를 몰라 둘 다 보인다).
     const clubs = screen.getAllByRole("link", { name: "푸른 하늘 모임" });
     expect(clubs.map((a) => a.getAttribute("href"))).toEqual(["/clubs/%23CQRRY22LV", "/clubs/%23CQRRY22LV"]);
-    expect(screen.getAllByText("태양 명성 II")).toHaveLength(2);
-    expect(screen.getByText("쇼다운 승")).toBeInTheDocument();
-    expect(screen.getByText("경쟁전 시즌 13")).toBeInTheDocument();
-    expect(screen.getByText("마스터 II")).toBeInTheDocument();
-    // 점수는 값 줄(1024 이상)과 첫 작은 줄(1024 미만)에 한 벌씩 있고 CSS 가 하나만 보인다.
-    expect(screen.getAllByText("9,250")).toHaveLength(2);
-    const winRate = screen.getByText("최근 25전투 승률").closest(".isg-kpi")!;
-    expect(winRate).toHaveTextContent("67%");
-    expect(winRate).toHaveTextContent("2승 1패");
-    expect(screen.getByText("트로피 변동").closest(".isg-kpi")).toHaveTextContent("+12");
+    expect(recordLabels()).toEqual(["트로피", "경쟁전 시즌 13", "명성", "승리"]);
+    expect(record("트로피")).toHaveTextContent("57,493");
+    expect(record("경쟁전 시즌 13")).toHaveTextContent("마스터 II");
+    // 점수는 값 줄(744 이상)과 첫 작은 줄(744 미만)에 한 벌씩 있고 CSS 가 하나만 보인다.
+    expect(record("경쟁전 시즌 13").querySelector(".isg-profile__value .isg-profile__wide")).toHaveTextContent("9,250");
+    expect(record("명성")).toHaveTextContent("태양 II9,124레벨 352 · 프레스티지 35");
+    expect(record("명성")).toHaveClass("isg-profile__wide");
+    expect(record("승리")).toHaveTextContent("14,8303v3솔로 1,843 · 듀오 841");
+    expect(lines()).toEqual(["레벨 352·프레스티지 35·태양 명성 II 9,124", "3v3 승 14,830·쇼다운 승 2,684·푸른 하늘 모임"]);
+    // 최근 25전투의 값은 머리가 아니라 요약 카드에 있다.
+    expect(screen.queryByText("최근 25전투 승률")).toBeNull();
     const tabs = screen.getByRole("navigation", { name: "플레이어 보기" });
     expect(within(tabs).getByRole("link", { name: "배틀" })).toHaveAttribute("aria-current", "page");
     expect(within(tabs).getByRole("link", { name: /브롤러/ })).toHaveTextContent("1/2");
@@ -241,13 +250,10 @@ describe("PlayerPage — 머리", () => {
     await renderPage();
     expect(screen.getByText("상위 64.20%")).toBeInTheDocument();
     expect(screen.queryByText(/엘로/)).toBeNull();
-    const trophy = screen.getByText("상위 64.20%");
-    const best = screen.getByText(/^최고 [\d,]+$/);
-    expect(trophy.closest(".isg-kpi")).toBe(best.closest(".isg-kpi"));
-    expect(trophy.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // 경쟁전 칸: 첫 작은 줄이 (1024 미만의 점수 +) '상위 0.35%' 이고 '최고' 줄이 그 뒤다.
-    const subs = (label: string) => [...screen.getByText(label).closest(".isg-kpi")!.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
-    expect(subs("경쟁전 시즌 13")).toEqual(["9,250상위 0.35%", "최고 마스터 III 9,512 · 프로 11,979"]);
+    // 트로피는 두 조각을 744 이상에서 한 줄로 잇는다(미만은 한 줄씩). 경쟁전은 줄이 둘이다.
+    expect(subs("트로피")).toEqual(["상위 64.20%최고 59,976"]);
+    expect(record("트로피").querySelector(".isg-profile__sub")).toHaveClass("isg-profile__sub--join");
+    expect(subs("경쟁전 시즌 13")).toEqual(["9,250 · 상위 0.35%", "최고 마스터 III 9,512 · 프로 11,979"]);
   });
 
   it("백분위가 없으면 '상위' 줄이 없고 자리표시도 없다", async () => {
@@ -259,10 +265,8 @@ describe("PlayerPage — 머리", () => {
     expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
     expect(screen.queryByText(/상위/)).toBeNull();
     expect(screen.queryByText(/엘로/)).toBeNull();
-    const subs = (label: string) => [...screen.getByText(label).closest(".isg-kpi")!.querySelectorAll(".isg-kpi__sub")].map((e) => e.textContent);
     expect(subs("트로피")).toEqual(["최고 59,976"]);
     expect(subs("경쟁전 시즌 13")).toEqual(["9,250", "최고 마스터 III 9,512 · 프로 11,979"]);
-    expect(screen.getByText("경쟁전 시즌 13").closest(".isg-kpi")).not.toHaveTextContent("–");
   });
 
   it("순위표 그림은 꾸밈이다", async () => {
@@ -273,48 +277,33 @@ describe("PlayerPage — 머리", () => {
     icons.forEach((img) => expect(img).toHaveAttribute("alt", ""));
   });
 
-  it("전투가 없으면 최근 25전투 승률 · 트로피 변동은 '–'", async () => {
-    useApi({ found: true, initial: renewal({}), battles: [] });
+  it.each([
+    ["경쟁전 기록이 없으면", { rankedSeasonId: null, rankedRank: null, rankedElo: null }],
+    ["지금 랭크가 없으면", { rankedRank: null, rankedElo: 0 }],
+  ])("%s 경쟁전 칸이 없고('–' 없음) 명성이 744 미만의 둘째 칸이 된다", async (_, player) => {
+    useApi({ found: true, initial: renewal({}), player });
     await renderPage();
-    const winRate = screen.getByText("최근 25전투 승률").closest(".isg-kpi")!;
-    expect(winRate.querySelector(".isg-kpi__value")).toHaveTextContent("–");
-    expect(winRate.querySelectorAll(".isg-kpi__sub")).toHaveLength(0);
-    expect(screen.getByText("트로피 변동").closest(".isg-kpi")!.querySelector(".isg-kpi__value")).toHaveTextContent("–");
+    expect(recordLabels()).toEqual(["트로피", "명성", "승리"]);
+    expect(record("명성")).not.toHaveClass("isg-profile__wide");
+    expect(lines()).toEqual(["3v3 승 14,830·쇼다운 승 2,684·푸른 하늘 모임"]);
+    expect(document.querySelector(".isg-profile")).not.toHaveTextContent("–");
   });
 
-  it("전투 첫 쪽이 실패하면(500) 쪽은 그대로 그리고 최근 25전투 승률 · 트로피 변동은 '–'", async () => {
+  it("명성도 없으면 그 자리는 레벨 칸이다", async () => {
+    // 값을 받기 전에 갱신이 끊긴 계정: 명성 등급 이름이 비고 경쟁전도 없다
+    const player = { fame: 0, fameTierName: "", fameTier: null, fameTierLevel: null };
+    useApi({ found: true, initial: renewal({}), player });
+    await renderPage();
+    expect(recordLabels()).toEqual(["트로피", "레벨", "승리"]);
+    expect(record("레벨")).toHaveTextContent("352프레스티지 35");
+  });
+
+  it("전투 첫 쪽이 실패해도(500) 머리와 탭 내용은 그대로 그린다", async () => {
     useApi({ found: true, initial: renewal({}), battlesStatus: 500 });
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "방랑하는고래" })).toBeInTheDocument();
-    const winRate = screen.getByText("최근 25전투 승률").closest(".isg-kpi")!;
-    expect(winRate.querySelector(".isg-kpi__value")).toHaveTextContent("–");
-    expect(winRate.querySelectorAll(".isg-kpi__sub")).toHaveLength(0);
-    expect(screen.getByText("트로피 변동").closest(".isg-kpi")!.querySelector(".isg-kpi__value")).toHaveTextContent("–");
+    expect(recordLabels()).toEqual(["트로피", "경쟁전 시즌 13", "명성", "승리"]);
     expect(screen.getByText("탭 내용")).toBeInTheDocument();
-  });
-
-  it("전투 첫 쪽이 서버에서 실패했다가 [다시 시도] 로 받으면 머리 최근 지표도 그 데이터로 그린다('–' → 값)", async () => {
-    const user = userEvent.setup();
-    const OPP = { tag: "#OPP", name: "상대", rankedRank: null, brawler: { brawler: SHELLY, power: 10, trophies: 700, trophyChange: null } };
-    const duel = (result: "VICTORY" | "DEFEAT", change: number) => {
-      const b = battle(result, change);
-      return { ...b, teams: [b.teams[0], [OPP]] };
-    };
-    useApi({ found: true, initial: renewal({}), battlesStatus: 500 });
-    await renderPage(<BattlesTab tag={TAG} firstPage={null} />);
-    const kpi = (label: string) => screen.getByText(label).closest(".isg-kpi")!;
-    expect(kpi("최근 25전투 승률").querySelector(".isg-kpi__value")).toHaveTextContent("–");
-    expect(kpi("트로피 변동").querySelector(".isg-kpi__value")).toHaveTextContent("–");
-
-    server.use(
-      http.get(`${BASE}/battles`, () =>
-        HttpResponse.json({ content: [duel("VICTORY", 8), duel("DEFEAT", -5), duel("VICTORY", 9)], hasNext: false }),
-      ),
-    );
-    await user.click(screen.getByRole("button", { name: "다시 시도" }));
-    await waitFor(() => expect(kpi("최근 25전투 승률")).toHaveTextContent("67%"));
-    expect(kpi("최근 25전투 승률")).toHaveTextContent("2승 1패");
-    expect(kpi("트로피 변동").querySelector(".isg-kpi__value")).toHaveTextContent("+12");
   });
 
   it("태그 복사: 토스트 없이 아이콘이 바뀌고 aria-live 로 알린다", async () => {

@@ -13,12 +13,12 @@
 - 칸은 `<button class="isg-roles__cell" role="radio" aria-checked>` 이고, 안에 다음을 넣는다:
   - `<img class="isg-roles__icon" alt="">`: 역할 아이콘 24px(Game 자산 묶음의 `icon_class_*.svg`). 전체 칸에는 없다. 검은 한 가지 잉크 그림이라 어두운 테마와 고른 칸에서는 뒤집어 보인다(`--mark-filter`).
   - `.isg-roles__name`: 역할 이름(`label` 스타일).
-  - `.isg-roles__wr`: 승률 숫자(1024 미만 `metric-xs`, 이상 `metric-sm`). 전투가 0이면 "–".
+  - `.isg-roles__wr`: 승률 숫자(744 미만 `metric-xs`, 이상 `metric-sm`). 전투가 0이면 "–".
   - `.isg-roles__n`: "238전투"(`caption`, `ink-3`).
 
 ## 모양
 
-- 1024 미만은 4열 두 줄, 1024 이상은 8칸 한 줄이다.
+- 744 미만은 4열 두 줄, 744 이상은 8칸 한 줄이다.
 - 루트에 `data-shape="mobile|desktop"` 을 달면 그 모양으로 고정된다.
 
 ## 상태

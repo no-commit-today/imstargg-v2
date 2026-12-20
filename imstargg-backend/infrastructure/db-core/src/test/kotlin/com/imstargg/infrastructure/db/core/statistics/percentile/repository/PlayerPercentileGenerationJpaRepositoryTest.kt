@@ -92,7 +92,11 @@ class PlayerPercentileGenerationJpaRepositoryTest(
         distributionRepository.saveAll(
             listOf(
                 distribution(generation.id!!, PlayerPercentileMetric.TROPHY),
-                distribution(generation.id!!, PlayerPercentileMetric.BRAWLER_TROPHY, brawlerBrawlStarsId = 16000000),
+                distribution(
+                    generationId = generation.id!!,
+                    metric = PlayerPercentileMetric.BRAWLER_TROPHY,
+                    brawlerBrawlStarsId = 16000000,
+                ),
                 distribution(other.id!!, PlayerPercentileMetric.TROPHY),
             ),
         )

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
-import { Ban, CircleAlert, CircleDashed, Hourglass, Inbox, SearchX, type LucideIcon } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { hasFinalConsonant } from "@/lib/korean";
 import { GameImage } from "./GameImage";
 
@@ -11,38 +11,46 @@ function particleWa(word: string): "과" | "와" {
 
 type InlineState = {
   dataType: "error" | "empty" | "no-result" | "insufficient" | "preparing" | "unsupported";
-  icon: LucideIcon;
   message: string | ((query: string) => string);
 };
 
 /**
  * 목록 · 표 자리 상태(README 표의 행). 문구는 해요체 · 마침표 없음.
- * 일반 종류(`failed` · `empty` · `no-result`)는 아이콘 · `data-type` 만 정하고 문구는 부르는 쪽이 준다(`message`).
+ * 일반 종류(`failed` · `empty` · `no-result`)는 `data-type`(과 그 핀)만 정하고 문구는 부르는 쪽이 준다(`message`).
  * 나머지는 그 위의 기본 문구를 가진 종류다.
  */
 const GENERIC = {
-  failed: { dataType: "error", icon: CircleAlert },
-  empty: { dataType: "empty", icon: Inbox },
-  "no-result": { dataType: "no-result", icon: SearchX },
+  failed: { dataType: "error" },
+  empty: { dataType: "empty" },
+  "no-result": { dataType: "no-result" },
 } satisfies Record<string, Omit<InlineState, "message">>;
 
 const INLINE = {
-  "battles-error": { dataType: "error", icon: CircleAlert, message: "전투 기록을 불러오지 못했어요" },
-  "battles-empty": { dataType: "empty", icon: Inbox, message: "최근 전투 기록이 없어요" },
-  "battles-type-empty": { dataType: "no-result", icon: SearchX, message: "이 유형의 전투가 없어요" },
-  "stats-empty": { dataType: "no-result", icon: SearchX, message: "해당 조건에 통계 데이터가 없어요" },
+  "battles-error": { dataType: "error", message: "전투 기록을 불러오지 못했어요" },
+  "battles-empty": { dataType: "empty", message: "최근 전투 기록이 없어요" },
+  "battles-type-empty": { dataType: "no-result", message: "이 유형의 전투가 없어요" },
+  "stats-empty": { dataType: "no-result", message: "해당 조건에 통계 데이터가 없어요" },
   "brawler-name-empty": {
     dataType: "no-result",
-    icon: SearchX,
     message: (q) => `‘${q}’${particleWa(q)} 일치하는 브롤러가 없어요`,
   },
-  "search-empty": { dataType: "no-result", icon: SearchX, message: (q) => `‘${q}’ 검색 결과가 없어요` },
-  "season-stats-empty": { dataType: "empty", icon: Inbox, message: "이 시즌 통계 데이터가 없어요" },
-  "season-stats-error": { dataType: "error", icon: CircleAlert, message: "통계를 불러오지 못했어요" },
-  insufficient: { dataType: "insufficient", icon: CircleDashed, message: "데이터가 부족해요" },
-  preparing: { dataType: "preparing", icon: Hourglass, message: "통계를 준비하고 있어요" },
-  unsupported: { dataType: "unsupported", icon: Ban, message: "이 모드는 통계를 제공하지 않아요" },
+  "search-empty": { dataType: "no-result", message: (q) => `‘${q}’ 검색 결과가 없어요` },
+  "season-stats-empty": { dataType: "empty", message: "이 시즌 통계 데이터가 없어요" },
+  "season-stats-error": { dataType: "error", message: "통계를 불러오지 못했어요" },
+  insufficient: { dataType: "insufficient", message: "데이터가 부족해요" },
+  preparing: { dataType: "preparing", message: "통계를 준비하고 있어요" },
+  unsupported: { dataType: "unsupported", message: "이 모드는 통계를 제공하지 않아요" },
 } satisfies Record<string, InlineState>;
+
+/** 목록 · 표 자리의 감정 핀(README): 같은 상태에는 늘 같은 핀이다. */
+const INLINE_PIN = {
+  error: "/assets/leon_phew_pin.png",
+  empty: "/assets/poco_sad_pin.png",
+  "no-result": "/assets/shelly_phew_pin.png",
+  insufficient: "/assets/8bit_sad_pin.png",
+  preparing: "/assets/sandy_pin.png",
+  unsupported: "/assets/mortis_facepalm_pin.png",
+} satisfies Record<InlineState["dataType"], string>;
 
 const PIN = {
   sad: "/assets/edgar_sad_pin.png", // 404
@@ -138,19 +146,18 @@ function isPage(props: StateViewProps): props is { type: PageStateType } & PageP
 
 /**
  * 목록 · 표 자리를 그대로 차지하고 지금 상태를 한 줄로 알리는 화면(README StateView).
- * `type` 가 README 상태 표의 행이다: 문구 · 아이콘 · 핀 · `data-type` 를 정한다.
+ * `type` 가 README 상태 표의 행이다: 문구 · 핀 · `data-type` 를 정한다.
  */
 export function StateView(props: StateViewProps) {
   if (isPage(props)) return <PageStateView {...props} />;
   const state: Omit<InlineState, "message"> & { message?: InlineState["message"] } =
     props.type in GENERIC ? GENERIC[props.type as GenericType] : INLINE[props.type as keyof typeof INLINE];
-  const Icon = state.icon;
   const fallback = state.message;
   const message =
     props.message ?? (typeof fallback === "function" ? fallback("query" in props ? props.query : "") : (fallback ?? ""));
   return (
     <div className={clsx("isg-state", props.className)} data-type={state.dataType}>
-      <Icon className="isg-icon" aria-hidden="true" />
+      <GameImage className="isg-state__pin" src={INLINE_PIN[state.dataType]} alt="" />
       {/* 필터를 바꿔 목록 자리가 이 상태가 되어도 화면 읽기 프로그램이 알 수 있게(WCAG 4.1.3). */}
       <p className="isg-state__msg" role="status">
         {message}

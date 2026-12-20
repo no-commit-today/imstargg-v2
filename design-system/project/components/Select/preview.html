@@ -1,4 +1,4 @@
-<!-- @dsCard group="기초" height=800 -->
+<!-- @dsCard group="기초" height=1120 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,6 +10,7 @@
   .pv-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-8); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-room-long { min-height: 440px; }
+  .pv-room-events { min-height: 300px; }
   .pv-room-short { min-height: 160px; }
 </style>
 </head>
@@ -21,6 +22,7 @@
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><img class="isg-select__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt=""><span class="isg-select__value">트로피 1,000+</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">역할 </span><span class="isg-select__value">전체 역할</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">브롤러 </span><img class="isg-select__img" src="/_blob/0f4a5a1d905dc4fe60e9c6408addcbe4" alt=""><span class="isg-select__value">콜트</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
   </section>
   <section class="pv-room-long">
@@ -37,6 +39,20 @@
           <li class="isg-menu__opt" role="option" id="tier-6" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/92379ede90e82a264f91d6044e57039c" alt="">신화+</li>
           <li class="isg-menu__opt" role="option" id="tier-7" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/af17dc070b7d65cae1ec4c25f3ddb607" alt="">전설+</li>
           <li class="isg-menu__opt" role="option" id="tier-8" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/71d29178ebd7e44a77abc43360b6ab95" alt="">마스터+</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="pv-room-events">
+    <p class="pv-label">열림 · 이벤트</p>
+    <div class="pv-row">
+      <div class="isg-select-wrap">
+        <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="event-list" aria-activedescendant="event-3"><span class="isg-sr">이벤트 </span><img class="isg-select__img" src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""><span class="isg-select__value">젬그랩 · 암석 광산</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="isg-menu isg-float" role="listbox" id="event-list" aria-label="이벤트">
+          <li class="isg-menu__opt" role="option" id="event-1" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>모든 이벤트</li>
+          <li class="isg-menu__opt" role="option" id="event-2" aria-selected="true"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt="">젬그랩 · 암석 광산</li>
+          <li class="isg-menu__opt" role="option" id="event-3" aria-selected="false" data-active><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt="">브롤볼 · 인기 급증</li>
+          <li class="isg-menu__opt" role="option" id="event-4" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt="">핫존 · 침몰한 항구</li>
         </ul>
       </div>
     </div>

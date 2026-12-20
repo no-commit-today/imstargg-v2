@@ -21,7 +21,7 @@ class PlayerBrawlerStatsCacheStoreTest {
     private val endDate = LocalDate.of(2026, 5, 31)
     private val value =
         PlayerBrawlerStatsCacheValue(
-            items = listOf(PlayerBrawlerStatsCacheValue.Item(16000000L, 5L, 1L, 0L)),
+            items = listOf(PlayerBrawlerStatsCacheValue.Item(brawlerId = 16000000L, victoryCount = 5L, defeatCount = 1L, drawCount = 0L)),
         )
 
     @Test
@@ -33,7 +33,7 @@ class PlayerBrawlerStatsCacheStoreTest {
         } returns codec.encode(value)
 
         // when
-        val result = sut.find("#TAG", BattleType.RANKED, date, endDate)
+        val result = sut.find(playerTag = "#TAG", battleType = BattleType.RANKED, startBattleDate = date, endBattleDate = endDate)
 
         // then
         assertThat(result).isEqualTo(value)
@@ -46,7 +46,7 @@ class PlayerBrawlerStatsCacheStoreTest {
         every { hashOps.get(any(), any()) } returns null
 
         // when & then
-        assertThat(sut.find("#TAG", BattleType.RANKED, date, endDate)).isNull()
+        assertThat(sut.find(playerTag = "#TAG", battleType = BattleType.RANKED, startBattleDate = date, endBattleDate = endDate)).isNull()
     }
 
     @Test
@@ -55,7 +55,7 @@ class PlayerBrawlerStatsCacheStoreTest {
         every { redisTemplate.opsForHash<String, String>() } throws RuntimeException("redis down")
 
         // when & then
-        assertThat(sut.find("#TAG", BattleType.RANKED, date, endDate)).isNull()
+        assertThat(sut.find(playerTag = "#TAG", battleType = BattleType.RANKED, startBattleDate = date, endBattleDate = endDate)).isNull()
     }
 
     @Test
@@ -66,7 +66,7 @@ class PlayerBrawlerStatsCacheStoreTest {
         every { redisTemplate.expire(any<String>(), any<Duration>()) } returns true
 
         // when
-        sut.put("#TAG", BattleType.RANKED, date, endDate, value)
+        sut.put(playerTag = "#TAG", battleType = BattleType.RANKED, startBattleDate = date, endBattleDate = endDate, value = value)
 
         // then
         verify { hashOps.put("playerBrawlerStats:v1:#TAG", "RANKED:2026-05-01:2026-05-31", codec.encode(value)) }

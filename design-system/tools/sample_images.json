@@ -125,5 +125,17 @@
   "file": "brawler/buffy_hypercharge/16000001.webp",
   "name": "버피 하이퍼차지",
   "brawler": "콜트"
+ },
+ "player/icon": {
+  "file": "player/icon/28000000.png",
+  "name": "플레이어 아이콘"
+ },
+ "player/fame": {
+  "file": "player/icon/28000402.png",
+  "name": "명성(태양)"
+ },
+ "club/badge": {
+  "file": "club/badge/8000021.png",
+  "name": "클럽 배지"
  }
 }

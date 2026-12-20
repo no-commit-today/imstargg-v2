@@ -2,7 +2,7 @@
   min-width: 0;
   overflow: hidden;
   overflow: clip; /* hidden 은 스크롤 상자를 만들어 머리줄이 화면에 붙지 못한다 */
-  border-radius: var(--radius-16); /* 1024 이상은 12 */
+  border-radius: var(--radius-16); /* 744 이상은 12 */
   background: var(--surface);
 }
 .isg-table {
@@ -28,20 +28,20 @@
   box-shadow: inset 0 -2px 0 transparent;
 }
 .isg-table td {
-  height: var(--row-h); /* 1024 미만 48, 이상 56 */
+  height: var(--row-h); /* 744 미만 48, 이상 56 */
   padding: 0 var(--space-8);
   vertical-align: middle;
 }
 /* 대기(바쁨 · 행 대기)가 풀리면 글자는 바로 돌아간다. 늦춤은 들어가는 쪽 규칙에만 둔다 */
 .isg-table td, .isg-table__rank { transition: color 0s; }
 .isg-table th:first-child, .isg-table td:first-child { padding-left: var(--space-12); }
-/* 1024 미만은 순위 열이 숨어 이름 열이 맨 앞이 된다: 펼친 행의 내용과 같은 선(12px)에서 시작한다 */
+/* 744 미만은 순위 열이 숨어 이름 열이 맨 앞이 된다: 펼친 행의 내용과 같은 선(12px)에서 시작한다 */
 .isg-table .isg-col-desktop + th, .isg-table .isg-col-desktop + td { padding-left: var(--space-12); }
 .isg-table th:last-child, .isg-table td:last-child { padding-right: var(--space-12); }
 .isg-table .isg-num { text-align: right; white-space: nowrap; }
 .isg-col-rank { width: 44px; }
-/* 1024 미만은 승률·픽률이 모두 열이라 숫자 열을 좁히고 숫자 칸 좌우를 4px 로 둔다(360 폭에서 이름 칸 자리).
-   1024 이상은 아래 미디어 쿼리에서 52px·72px·8px 로 돌아간다 */
+/* 744 미만은 승률·픽률이 모두 열이라 숫자 열을 좁히고 숫자 칸 좌우를 4px 로 둔다(360 폭에서 이름 칸 자리).
+   744 이상은 아래 미디어 쿼리에서 52px·72px·8px 로 돌아간다 */
 .isg-col-tier { width: 44px; }
 .isg-col-num { width: 56px; }
 .isg-col-num:last-child { width: 64px; } /* 끝 열은 오른쪽 안쪽이 12px 이라 숫자 자리가 줄어든다 */
@@ -50,7 +50,7 @@
 .isg-table th.isg-col-tier { padding-left: 0; padding-right: 0; } /* 44px 열을 정렬 버튼이 다 쓴다 */
 .isg-table th.isg-col-tier .isg-table__sort { justify-content: center; }
 .isg-table td:has(> .isg-tier:only-child) { padding-left: 0; padding-right: 0; text-align: center; } /* 배지도 열 가운데: 머리 글자와 같은 축 */
-/* 6–7자리 숫자 열: 1024 미만 80px(끝 열은 오른쪽 안쪽 12 라 88px), 768 이상 1024 미만과 1024 이상은 96px (외부 검토 2026-12-07, 2차 합의) */
+/* 6–7자리 숫자 열: 744 미만 80px(끝 열은 오른쪽 안쪽 12 라 88px), 744 이상은 96px (외부 검토 2026-12-07, 2차 합의) */
 .isg-col-count { width: 80px; }
 .isg-col-count:last-child { width: 88px; }
 .isg-col-wide { width: 96px; }
@@ -63,7 +63,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--control-h);
-  min-width: var(--touch-min); /* 1024 미만: 두 글자 머리도 누르는 폭이 44px 이다. 1024 이상은 글자 폭 */
+  min-width: var(--touch-min); /* 744 미만: 두 글자 머리도 누르는 폭이 44px 이다. 744 이상은 글자 폭 */
   padding: 0;
   border: 0;
   background: none;
@@ -83,8 +83,9 @@
 
 /* 행: 모든 폭에서 행 전체를 덮는 링크가 상세로 간다 */
 .isg-table__row { position: relative; }
-@media (hover: hover) { .isg-table__row:hover td { background: var(--surface-hover); } }
-.isg-table__row:active td { background: var(--surface-hover); }
+/* 행 링크가 있는 행만 바탕이 바뀐다: 3인 조합처럼 행 링크가 없는 행은 눌러도 갈 곳이 없다 */
+@media (hover: hover) { .isg-table__row:has(.isg-table__link):hover td { background: var(--surface-hover); } }
+.isg-table__row:has(.isg-table__link):active td { background: var(--surface-hover); }
 /* 쪽 이동 대기: 행 링크 안에 화면이 isg-pending 표지를 넣으면 눌린 바탕을 두고 글자를 ink-3 로 둔다(띠는 없다).
    --delay-busy 뒤에 들어가고 표지가 빠지면 바로 돌아간다. 커서는 행을 덮는 링크에 준다.
    바쁜 표(아래 aria-busy) 안에서도 바탕 지연이 지켜지게 .isg-table 을 앞에 붙여 바쁨 규칙(순위 칸 포함)보다 앞선다 */
@@ -106,13 +107,13 @@
 .isg-table__row :is(a, button):not(.isg-table__link) { position: relative; z-index: 2; }
 .isg-table__name { display: grid; min-width: 0; }
 .isg-table__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-/* 표 보조 줄(이름 아래 숫자 · 태그): data 13/18. 1024 미만 행 48px 안에 이름 20 + 보조 18 이 든다 */
+/* 표 보조 줄(이름 아래 숫자 · 태그): data 13/18. 744 미만 행 48px 안에 이름 20 + 보조 18 이 든다 */
 .isg-table__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-3); }
 /* 숫자를 덧붙인 작은 줄: 좁으면 글자만 말줄임하고 숫자는 남긴다 */
 .isg-table__sub:has(> .isg-table__sub-num) { display: flex; gap: var(--space-4); }
 .isg-table__sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .isg-table__sub-num { flex: none; }
-/* 강조 숫자(승률): 1024 미만 metric-xs, 이상 metric-sm. 색 없이 굵기와 좁힌 자간으로만 강조한다 */
+/* 강조 숫자(승률): 744 미만 metric-xs, 이상 metric-sm. 색 없이 굵기와 좁힌 자간으로만 강조한다 */
 .isg-table__strong { font-size: var(--fs-num); line-height: var(--lh-num); font-weight: 800; letter-spacing: -0.02em; }
 
 /* 브롤러 묶음 칸(예: 상대하기 어려운 브롤러): 핀 + 이름 링크 */
@@ -137,6 +138,26 @@
 .isg-table__pins--bare { gap: var(--space-6); }
 @media (hover: hover) { .isg-table__pins--bare .isg-table__pin:hover { background: var(--fill-hover); } }
 .isg-table__pins--bare .isg-table__pin:active { background: var(--fill-hover); }
+
+/* 브롤러가 둘인 행(3인 조합): 갈 곳이 둘이라 행 링크 대신 한 사람마다 [초상 이름] 링크 하나를 둔다.
+   1024 미만은 이름이 초상 아래에 선다(옆에 두면 360 에서 한 글자만 남는다). 카드에서는 이름을 화면 밖 글자로 둔다 */
+.isg-table__members { display: flex; gap: var(--space-12); min-width: 0; }
+.isg-table__member {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding-block: var(--space-6); /* 초상 32 + 12 = 44. 이름이 아래에 서는 줄은 다음 줄 초상과 떨어진다 */
+  border-radius: var(--radius-8);
+  color: inherit;
+  text-decoration: none;
+}
+.isg-table__member > .isg-avatar { flex: none; }
+.isg-table__member > .isg-table__title { font-size: var(--fs-small); line-height: var(--lh-small); }
+@media (hover: hover) { .isg-table__member:hover > .isg-table__title { text-decoration: underline; text-underline-offset: 3px; } }
+.isg-table__member:active > .isg-table__title { text-decoration: underline; text-underline-offset: 3px; }
 
 /* 이번 시즌 전투가 없는 흐린 행(목록 끝): 투명도 대신 ink-3 */
 .isg-table__row[data-dim] td,
@@ -167,7 +188,7 @@
   .isg-table[aria-busy="true"] .isg-table__rank { transition-duration: 0s; }
 }
 
-/* 펼침 단추(1024 미만): 오른쪽 끝 열, 행 링크 위 */
+/* 펼침 단추(744 미만): 오른쪽 끝 열, 행 링크 위 */
 .isg-table th.isg-col-toggle, .isg-table td.isg-col-toggle { padding: 0; }
 .isg-table__toggle {
   display: grid;
@@ -202,8 +223,8 @@
 /* 모바일 모양: 넓은 열·데스크탑 열 숨김, 펼침 단추 열 보임 */
 .isg-table .isg-col-wide,
 .isg-table .isg-col-desktop { display: none; }
-/* 1024 이상(breakpoint-desktop): 숨은 열 보임, 이름 열 상한, 펼침 없음 */
-@media (min-width: 1024px) {
+/* 744 이상(breakpoint-desktop): 숨은 열 보임, 이름 열 상한, 펼침 없음 */
+@media (min-width: 744px) {
   .isg-table-wrap:not(:has(> .isg-table[data-shape="mobile"])) { border-radius: var(--radius-12); }
   .isg-table:not([data-shape="mobile"]) .isg-col-wide,
   .isg-table:not([data-shape="mobile"]) .isg-col-desktop { display: table-cell; }
@@ -225,6 +246,13 @@
   .isg-table:not([data-shape="mobile"]) .isg-col-toggle,
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
+  .isg-table--spread:not([data-shape="mobile"]) .isg-col-name { width: auto; }
+}
+/* 1024 이상(breakpoint-wide): 두 사람의 이름이 초상 옆에 서고, 펴는 표의 열이 비율이 된다 */
+@media (min-width: 1024px) {
+  .isg-table:not([data-shape="mobile"]) .isg-table__members { gap: var(--space-16); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__member { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-8); }
+  .isg-table:not([data-shape="mobile"]) .isg-table__member > .isg-table__title { font-size: inherit; line-height: inherit; }
   /* 펴는 표(통계 목록): 고정 폭 열이 왼쪽에 몰려 표의 오른쪽 절반이 비지 않게 열을 표 폭에 비례해 편다.
      끝의 핀 열은 숫자 열과 떨어져 시작한다 */
   /* 비율: 이름 24% · 티어 7% · 숫자 · 큰 숫자 열 8.5% · 넓은 열 10% — 모든 열이 비율이라 간격이 고르다(사람 결정 2026-12-07 '균등 %').
@@ -258,6 +286,9 @@
 .isg-table[data-shape="desktop"] th.isg-num:not(:last-child),
 .isg-table[data-shape="desktop"] td.isg-num:not(:last-child) { padding-right: var(--space-8); }
 .isg-table[data-shape="desktop"] td { height: var(--row-h-desktop); }
+.isg-table[data-shape="desktop"] .isg-table__members { gap: var(--space-16); }
+.isg-table[data-shape="desktop"] .isg-table__member { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-8); }
+.isg-table[data-shape="desktop"] .isg-table__member > .isg-table__title { font-size: inherit; line-height: inherit; }
 .isg-table--spread[data-shape="desktop"] .isg-col-name { width: 24%; }
 .isg-table--spread[data-shape="desktop"] .isg-col-tier { width: 7%; }
 .isg-table--spread[data-shape="desktop"] :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 8.5%; }
@@ -268,10 +299,10 @@
 .isg-table[data-shape="desktop"] .isg-table__detail,
 .isg-table[data-shape="desktop"] .isg-table__sub-mobile { display: none; }
 
-/* 1024 미만에서 표가 놓인 칸이 640px 이상이면(768 이상의 쪽, 내용 폭 720) 숫자 열을 96px 로 넓혀 이름과 숫자 사이가 크게 벌어지지 않게 한다.
+/* 744 미만에서 표가 놓인 칸이 640px 이상이면(창 폭 672~743) 숫자 열을 96px 로 넓혀 이름과 숫자 사이가 크게 벌어지지 않게 한다.
    화면 폭이 아니라 감싸개 폭을 본다: 같은 화면의 좁은 칸(대화상자 등)에 놓인 표는 그대로다. 숨은 열과 펼침도 그대로다
-   (사람 결정 2026-12-07 '720 유지 + 자동 열') */
-@media (max-width: 1023.98px) {
+   (사람 결정 2026-12-07) */
+@media (max-width: 743.98px) {
   .isg-table-wrap { container-type: inline-size; }
   @container (min-width: 640px) {
     .isg-table:not([data-shape="desktop"]) :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 96px; }

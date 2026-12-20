@@ -20,7 +20,7 @@ class AdminFeedbackService(
         checked: Boolean?,
         page: Int,
         size: Int,
-    ): Page<FeedbackEntity> = repository.search(rating, checked, PageRequest.of(page, size))
+    ): Page<FeedbackEntity> = repository.search(rating = rating, checked = checked, pageable = PageRequest.of(page, size))
 
     @Transactional
     fun updateCheck(

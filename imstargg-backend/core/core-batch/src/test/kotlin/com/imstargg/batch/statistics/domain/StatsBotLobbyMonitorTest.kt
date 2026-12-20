@@ -12,8 +12,8 @@ class StatsBotLobbyMonitorTest {
         rank: Int,
         names: Map<Int, String> = emptyMap(),
     ) = showdown(
-        CollectionEventModeType.DUO_SHOWDOWN,
-        listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
+        modeType = CollectionEventModeType.DUO_SHOWDOWN,
+        teamTrophies = listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(1600, 1610)),
         battleRank = rank,
         playerNames = names,
     )
@@ -22,16 +22,16 @@ class StatsBotLobbyMonitorTest {
         rank: Int,
         names: Map<Int, String> = emptyMap(),
     ) = showdown(
-        CollectionEventModeType.DUO_SHOWDOWN,
-        listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1200, 1210), listOf(1400, 1410), listOf(1600, 1610)),
+        modeType = CollectionEventModeType.DUO_SHOWDOWN,
+        teamTrophies = listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1200, 1210), listOf(1400, 1410), listOf(1600, 1610)),
         battleRank = rank,
         playerNames = names,
     )
 
     private fun botSolo(rank: Int) =
         showdown(
-            CollectionEventModeType.SOLO_SHOWDOWN,
-            listOf(listOf(1500)) + listOf(1000, 1010, 1020, 1030, 1040, 1200, 1400, 1600, 1800).map { listOf(it) },
+            modeType = CollectionEventModeType.SOLO_SHOWDOWN,
+            teamTrophies = listOf(listOf(1500)) + listOf(1000, 1010, 1020, 1030, 1040, 1200, 1400, 1600, 1800).map { listOf(it) },
             battleRank = rank,
         )
 
@@ -50,11 +50,10 @@ class StatsBotLobbyMonitorTest {
 
     @Test
     fun `기본 이름 비율은 몰림 규칙에 걸린 로비의 수집자 팀 밖 2000 미만 슬롯에서 센다`() {
-        // 슬롯 1·2 는 수집자 팀, 9·10 은 2000 이상이라 분모는 슬롯 3 ~ 8 이다
         monitor.record(
             showdown(
-                CollectionEventModeType.DUO_SHOWDOWN,
-                listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(2100, 2110)),
+                modeType = CollectionEventModeType.DUO_SHOWDOWN,
+                teamTrophies = listOf(listOf(1500, 1500), listOf(1000, 1010), listOf(1020, 1030), listOf(1400, 1410), listOf(2100, 2110)),
                 playerNames = mapOf(2 to "Brawler", 3 to "Brawler", 9 to "Brawler"),
             ),
         )
@@ -80,8 +79,8 @@ class StatsBotLobbyMonitorTest {
     fun `적용 범위 밖 전투는 세지 않는다`() {
         monitor.record(
             showdown(
-                CollectionEventModeType.DUO_SHOWDOWN,
-                botDuo(1).teams.map { team -> team.map { it.brawler.trophies } },
+                modeType = CollectionEventModeType.DUO_SHOWDOWN,
+                teamTrophies = botDuo(1).teams.map { team -> team.map { it.brawler.trophies } },
                 type = "soloRanked",
             ),
         )

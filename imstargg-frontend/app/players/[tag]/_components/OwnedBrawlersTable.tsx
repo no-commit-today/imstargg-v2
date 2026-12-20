@@ -26,7 +26,7 @@ import { routes } from "@/lib/routes";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
 import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 
-/** 1024 미만에서 보이는 열: 브롤러 · 전투 · 승률 · 펼침. */
+/** 744 미만에서 보이는 열: 브롤러 · 전투 · 승률 · 펼침. */
 const MOBILE_COLUMNS = 4;
 
 /** 트로피 칸의 배지(보드 `l-badge`, 18px): 프레스티지는 단계 그림 위 숫자(이름 '프레스티지 n'), 없으면 꾸밈 그림. */
@@ -88,7 +88,7 @@ export interface OwnedBrawlersTableProps {
 
 /**
  * 보유 브롤러 표(보드 PlayerBrawlersDesktop · PlayerBrawlersMobile, README DataTable spread). 행 전체가 브롤러 상세 링크다.
- * 1024 이상 열: 브롤러 · 전투 · 승률 · 트로피(배지 · 최고) · 트로피 상위 · 파워 · 빌드. 1024 미만은 브롤러 · 전투 · 승률 + 펼침
+ * 744 이상 열: 브롤러 · 전투 · 승률 · 트로피(배지 · 최고) · 트로피 상위 · 파워 · 빌드. 744 미만은 브롤러 · 전투 · 승률 + 펼침
  * (빌드 · 트로피 상위 · 최고 트로피 · 승-패-무 · 프레스티지, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 33장 사람 결정 A).
  * 트로피 상위는 값이 없으면 데스크탑 칸만 '기록 없음'이고 펼친 내용에는 항목을 두지 않는다(69장). 이번 시즌 전투가 없는 줄은 `data-dim` 이고 끝에 선다.
  * 107줄 남짓이라 행 링크를 미리 받지 않는다.

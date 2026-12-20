@@ -13,12 +13,12 @@ describe("fameTierLabel", () => {
     ["ALIEN", "외계 명성 I"],
     ["STARR_FORCE", "스타 포스 명성 I"],
   ] as [FameTier, string][])("%s 레벨 1 은 '%s' 이다", (tier, expected) => {
-    expect(fameTierLabel(tier, 1)).toBe(expected);
+    expect(fameTierLabel(tier, 1)).toEqual({ label: expected, short: expected.replace(" 명성", "") });
   });
 
   it("레벨을 로마 숫자로 옮긴다", () => {
-    expect(fameTierLabel("SOLAR", 2)).toBe("태양 명성 II");
-    expect(fameTierLabel("STARR_FORCE", 3)).toBe("스타 포스 명성 III");
+    expect(fameTierLabel("SOLAR", 2)).toEqual({ label: "태양 명성 II", short: "태양 II" });
+    expect(fameTierLabel("STARR_FORCE", 3)).toEqual({ label: "스타 포스 명성 III", short: "스타 포스 III" });
   });
 
   it("모르는 등급과 범위 밖 레벨은 null 이다", () => {

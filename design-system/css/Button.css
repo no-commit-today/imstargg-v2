@@ -37,8 +37,8 @@
 .isg-btn--icon[aria-pressed="true"] { color: var(--ink); }
 .isg-btn--icon[aria-pressed="true"] .isg-icon { fill: currentColor; }
 
-/* 데스크탑(1024 이상)의 조밀한 곳만. 1024 미만에서는 44px 그대로다(누름 대상) */
-@media (min-width: 1024px) {
+/* 데스크탑(744 이상)의 조밀한 곳만. 744 미만과 손가락으로 쓰는 기기(iPad 등)에서는 44px 그대로다(누름 대상) */
+@media (min-width: 744px) and (pointer: fine) {
   .isg-btn--dense {
     height: var(--control-h-dense);
     min-width: var(--control-h-dense);

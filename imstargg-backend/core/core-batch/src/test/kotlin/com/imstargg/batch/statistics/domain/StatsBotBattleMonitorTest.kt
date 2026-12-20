@@ -9,11 +9,13 @@ class StatsBotBattleMonitorTest {
     private fun bot(
         result: String = "victory",
         names: List<String> = listOf("Brawler", "Brawler", "Kim"),
-    ) = threeVsThree(listOf(1000, 1100, 1200), listOf(1050, 1080, 1090), result = result, enemyNames = names)
+    ) = threeVsThree(collectorTeam = listOf(1000, 1100, 1200), enemies = listOf(1050, 1080, 1090), result = result, enemyNames = names)
 
-    private fun real(result: String = "victory") = threeVsThree(listOf(1000, 1100, 1200), listOf(1150, 1180, 1190), result = result)
+    private fun real(result: String = "victory") =
+        threeVsThree(collectorTeam = listOf(1000, 1100, 1200), enemies = listOf(1150, 1180, 1190), result = result)
 
-    private fun aboveLimit(result: String = "victory") = threeVsThree(listOf(2000, 2000, 1970), listOf(1950, 1960, 2000), result = result)
+    private fun aboveLimit(result: String = "victory") =
+        threeVsThree(collectorTeam = listOf(2000, 2000, 1970), enemies = listOf(1950, 1960, 2000), result = result)
 
     private fun record(vararg battles: StatsResultBattle) = battles.forEach { monitor.record(it) }
 
@@ -93,7 +95,7 @@ class StatsBotBattleMonitorTest {
     @Test
     fun `적용 범위 밖 전투는 어느 지표에도 세지 않는다`() {
         record(
-            threeVsThree(listOf(19, 19, 19), listOf(19, 19, 19), type = "soloRanked"),
+            threeVsThree(collectorTeam = listOf(19, 19, 19), enemies = listOf(19, 19, 19), type = "soloRanked"),
             statsResultBattle(listOf(listOf(collectionPlayer(1)), listOf(collectionPlayer(2)))),
         )
 

@@ -4,14 +4,13 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class SqlWriteFilesTest {
-    private val eraser = Violation("QUERYDSL_WRITE", "$IMPLEMENT/ExStatsEraser.kt", "")
-    private val bulkWriter = Violation("STRING_SQL", "$IMPLEMENT/ExStatsBulkWriter.kt", "")
+    private val eraser = Violation(rule = "QUERYDSL_WRITE", source = "$IMPLEMENT/ExStatsEraser.kt", target = "")
+    private val bulkWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsBulkWriter.kt", target = "")
 
-    // 아래 넷은 판정 분기마다 그 분기 하나만 걸리게 만든 예제다
-    private val clauseWriter = Violation("QUERYDSL_WRITE", "$IMPLEMENT/ExStatsClauseWriter.kt", "")
-    private val nativeQueryWriter = Violation("STRING_SQL", "$IMPLEMENT/ExStatsNativeQueryWriter.kt", "")
-    private val preparedWriter = Violation("STRING_SQL", "$IMPLEMENT/ExStatsPreparedWriter.kt", "")
-    private val annotatedWriter = Violation("STRING_SQL", "$IMPLEMENT/ExStatsAnnotatedWriter.kt", "")
+    private val clauseWriter = Violation(rule = "QUERYDSL_WRITE", source = "$IMPLEMENT/ExStatsClauseWriter.kt", target = "")
+    private val nativeQueryWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsNativeQueryWriter.kt", target = "")
+    private val preparedWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsPreparedWriter.kt", target = "")
+    private val annotatedWriter = Violation(rule = "STRING_SQL", source = "$IMPLEMENT/ExStatsAnnotatedWriter.kt", target = "")
 
     private val expected get() = setOf(eraser, bulkWriter, clauseWriter, nativeQueryWriter, preparedWriter, annotatedWriter)
 

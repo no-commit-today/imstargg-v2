@@ -66,11 +66,11 @@ class CollectionBattleEntityMappingTest(
             "stats_rank_battle_team_player" to "stats_rank_battle_id",
             "stats_result_battle_team_player" to "stats_result_battle_id",
         ).forEach { (table, headerIdColumn) ->
-            insertTeamPlayer(table, headerIdColumn, playerIdx = 0)
+            insertTeamPlayer(table = table, headerIdColumn = headerIdColumn, playerIdx = 0)
 
-            assertThatThrownBy { insertTeamPlayer(table, headerIdColumn, playerIdx = 0) }
+            assertThatThrownBy { insertTeamPlayer(table = table, headerIdColumn = headerIdColumn, playerIdx = 0) }
                 .isInstanceOf(DuplicateKeyException::class.java)
-            insertTeamPlayer(table, headerIdColumn, playerIdx = 1)
+            insertTeamPlayer(table = table, headerIdColumn = headerIdColumn, playerIdx = 1)
             val count =
                 jdbcTemplate.queryForObject("select count(*) from $table", Int::class.java)
             assertThat(count).isEqualTo(2)

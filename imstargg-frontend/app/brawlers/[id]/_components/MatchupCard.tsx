@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import Link from "next/link";
 import clsx from "clsx";
 import { BrawlerAvatar, Button, Card, DataTable, Dialog, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
 import { CARD_ROWS, toMatchupView, type MatchupRow } from "../_lib/matchupRows";
@@ -20,7 +21,7 @@ type TableProps = {
   portraitOnlyMobile?: boolean;
 } & ({ "aria-labelledby": string } | { "aria-label": string });
 
-/** 상대 · 조합 표(보드 '이기는 법'): 이름 · 승률 · 전투. 한 명 줄은 행 전체가 그 브롤러 상세 링크, 3인 줄은 링크가 없다. */
+/** 상대 · 조합 표(보드 '이기는 법'): 이름 · 승률 · 전투. 한 명 줄은 행 전체가 그 브롤러 상세 링크, 3인 줄은 한 사람마다 링크다. */
 export function MatchupTable({ rows, columns, busy, portraitOnlyMobile, ...label }: TableProps) {
   return (
     <DataTable busy={busy} {...label}>
@@ -38,23 +39,24 @@ export function MatchupTable({ rows, columns, busy, portraitOnlyMobile, ...label
       <tbody>
         {rows.map((row) => {
           const v = toMatchupView(row);
-          const avatars = v.members.map((m) => (
-            <BrawlerAvatar key={m.id} name={m.name} rarity={m.rarity} imageUrl={m.portraitUrl} decorative />
-          ));
+          const members = v.members.map((m) => ({
+            ...m,
+            avatar: <BrawlerAvatar name={m.name} rarity={m.rarity} imageUrl={m.portraitUrl} decorative />,
+          }));
           return (
             <TableRow key={v.key}>
               {v.href ? (
                 // 상세 → 상세 미리 받기도 첫 요청 생성을 일으켜 끈다(조정자 결정 2026-12-08). 대화상자 표도 이 부품이다.
-                <NameCell href={v.href} name={v.name} avatar={avatars[0]} prefetch={false} />
+                <NameCell href={v.href} name={v.name} avatar={members[0].avatar} prefetch={false} />
               ) : (
                 <td>
-                  <div className="isg-table__who">
-                    <span className="isg-avatar-group" title={portraitOnlyMobile ? v.name : undefined}>
-                      {avatars}
-                    </span>
-                    <div className={clsx("isg-table__name", portraitOnlyMobile && "max-lg:sr-only")}>
-                      <span className="isg-table__title">{v.name}</span>
-                    </div>
+                  <div className="isg-table__members">
+                    {members.map((m) => (
+                      <Link key={m.id} className="isg-table__member" href={m.href} prefetch={false}>
+                        {m.avatar}
+                        <span className={clsx("isg-table__title", portraitOnlyMobile && "max-lg:sr-only")}>{m.name}</span>
+                      </Link>
+                    ))}
                   </div>
                 </td>
               )}
@@ -86,7 +88,7 @@ function LoadingRows() {
 
 export type MatchupCardProps = {
   title: string;
-  /** '전체 보기' 대화상자 제목(예: '콜트가 상대하기 어려운 브롤러'). */
+  /** '전체 보기' 대화상자 제목(예: '콜트에게 어려운 상대'). */
   dialogTitle: string;
   columns: MatchupColumns;
   /** 거르고 정렬한 줄 전부. undefined 면 아직 없다(받는 중 · 실패). */
@@ -99,7 +101,7 @@ export type MatchupCardProps = {
   retrying?: boolean;
   /** 카드 제목(h3)을 받는 자리: 다시 시도가 성공해 단추가 사라지면 부르는 쪽이 여기로 포커스를 옮긴다. */
   titleRef?: (el: HTMLElement | null) => void;
-  /** 1024 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
+  /** 744 미만 세그먼트가 고르지 않은 카드(데스크탑은 늘 보인다). */
   hiddenOnMobile: boolean;
   portraitOnlyMobile?: boolean;
 };
@@ -157,7 +159,7 @@ export function MatchupCard({
       titleId={titleId}
       titleRef={titleRef}
       title={title}
-      className={clsx(hiddenOnMobile && "max-lg:hidden")}
+      className={clsx(hiddenOnMobile && "max-md:hidden")}
       action={
         rows && rows.length > CARD_ROWS ? (
           <Dialog title={dialogTitle} wide flush trigger={<Button variant="text">전체 보기</Button>}>

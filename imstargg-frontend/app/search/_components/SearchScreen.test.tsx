@@ -126,11 +126,11 @@ describe("SearchScreen — 이름 검색", () => {
     expect(within(players).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["이름", "클럽", "랭크", "트로피"]);
     expect(within(players).getByRole("columnheader", { name: "클럽" })).toHaveClass("isg-col-desktop");
     expect(rowLinks(players).map((a) => a.getAttribute("aria-label"))).toEqual(["콜트", "콜트러버1"]);
-    // 데스크탑 열(클럽 · 랭크)과 1024 미만 작은 줄(태그 · 랭크 · 클럽)을 함께 두고 CSS 가 하나를 보인다.
+    // 데스크탑 열(클럽 · 랭크)과 744 미만 작은 줄(태그 · 랭크 · 클럽)을 함께 두고 CSS 가 하나를 보인다.
     const [first, second] = within(players).getAllByRole("row").slice(1);
     const cells = (row: HTMLElement) => within(row).getAllByRole("cell").map((td) => td.textContent);
     expect(first.querySelector(".isg-table__sub")?.textContent).toBe(`${tagOf(0)} · 마스터 II · 브롤 연구소`);
-    expect(first.querySelector(".isg-table__sub .lg\\:hidden")).toHaveTextContent("· 마스터 II · 브롤 연구소");
+    expect(first.querySelector(".isg-table__sub .md\\:hidden")).toHaveTextContent("· 마스터 II · 브롤 연구소");
     expect(cells(first).slice(1)).toEqual(["브롤 연구소", "마스터 II", "40,000"]);
     expect(within(first).getAllByRole("cell")[2].querySelector("img")).toHaveAttribute("src", "/assets/ranked/masters_2.png");
     expect(second.querySelector(".isg-table__sub")?.textContent).toBe(`${tagOf(1)} · 클럽 없음`);

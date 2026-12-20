@@ -42,7 +42,7 @@ class RenewalExecutor(
         }
 
         if (brawlStarsRequester.isUnderMaintenance()) {
-            finish(pending, RenewalStatus.FAILED, label)
+            finish(renewal = pending, status = RenewalStatus.FAILED, label = label)
             log.info { "[$label] API 점검 중 tag=$brawlStarsTag" }
             return
         }
@@ -63,7 +63,7 @@ class RenewalExecutor(
                 RenewalStatus.FAILED
             }
 
-        if (finish(executing, status, label) && status == RenewalStatus.COMPLETED) {
+        if (finish(renewal = executing, status = status, label = label) && status == RenewalStatus.COMPLETED) {
             onCompleted()
         }
     }

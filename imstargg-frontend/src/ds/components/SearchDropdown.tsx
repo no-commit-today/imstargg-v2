@@ -161,7 +161,7 @@ export function useSearchDropdown({ groups, open, onOpenChange, onNavigate, onSe
 }
 
 export type SearchDropdownProps = SearchDropdownState & {
-  /** float: 1024 이상 검색 칸 아래에 뜬다(Popover). page: 1024 미만 검색 화면에서 헤더 아래 문서 흐름에 깐다(포털 없음). */
+  /** float: 744 이상 검색 칸 아래에 뜬다(Popover). page: 744 미만 검색 화면에서 헤더 아래 문서 흐름에 깐다(포털 없음). */
   variant: "float" | "page";
   /** 틀의 이름(region aria-label, 예: "통합 검색", "콜트 검색 결과"). */
   label: string;

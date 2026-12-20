@@ -1,0 +1,119 @@
+/* 플레이어 · 클럽 상세의 머리(사람 선택 '어두운 머리', 2026-12-18): 사이트 헤더 색을 잇는 어두운 띠 + 띠에 걸친 흰 기록 띠.
+   띠는 화면 폭을 다 쓰고, 안쪽 칸(__inner)만 내용 폭으로 묶는다. 쪽의 내용 묶음 밖에 둔다(100vw 로 넓히지 않는다 — 스크롤 막대만큼 가로로 밀린다).
+   띠 안쪽 칸에는 data-theme="dark" 를 단다: 글자 · 버튼 · 칩 · 포커스 · 상태 색이 어두운 테마의 값으로 풀린다 */
+.isg-profile__band { background: var(--header-bg); }
+.isg-profile__inner { width: 100%; margin: 0 auto; padding: 0 var(--gutter-mobile); }
+.isg-profile__band > .isg-profile__inner { padding-top: var(--space-16); padding-bottom: 44px; color: var(--ink); } /* 기록 띠가 걸치는 32 + 얼굴 줄과의 틈 12 */
+
+/* 얼굴 64 · 이름 칸 · 갱신 */
+.isg-profile__row { display: flex; align-items: center; gap: var(--space-12); }
+.isg-profile__who { display: grid; flex: 1 1 0; gap: var(--space-2); min-width: 0; }
+.isg-profile__who > .isg-tag { justify-self: start; }
+.isg-profile__name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-name); line-height: var(--lh-name); font-weight: 700; letter-spacing: -0.02em; }
+.isg-profile__tagline { display: flex; align-items: center; gap: var(--space-8); min-width: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
+.isg-profile__tagline > * { flex: none; }
+/* 복사 버튼의 누르는 상자(44)는 줄 밖으로 걸쳐 줄 높이를 늘리지 않는다 */
+.isg-profile__tagline > .isg-btn--icon { margin: -14px -12px; }
+/* 포커스 고리는 누르는 상자보다 작게(28): 그대로 두면 위의 이름과 옆의 갱신 문구를 덮는다 */
+.isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -10px; }
+.isg-profile__bar { width: 1px; height: 12px; background: var(--line); }
+.isg-profile__club { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; border-radius: var(--radius-4); color: var(--ink-2); text-decoration: none; }
+@media (hover: hover) { .isg-profile__club:hover { color: var(--ink); } }
+.isg-profile__club:active { color: var(--ink); }
+.isg-profile__club > img { flex: none; width: 16px; height: 16px; object-fit: contain; }
+.isg-profile__club > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 경로(클럽, 744 이상) · 클럽 소개(744 이상, 두 줄까지) */
+.isg-profile__crumbs { display: flex; align-items: center; gap: var(--space-4); margin: 0 0 var(--space-12); padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-profile__crumbs a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .isg-profile__crumbs a:hover { color: var(--ink); } }
+.isg-profile__crumbs [aria-current] { color: var(--ink); }
+.isg-profile__intro { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+
+/* 기록 띠: 띠에 32px 걸친 면. 744 미만은 두 칸씩 */
+.isg-profile__records { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: calc(-1 * var(--space-32)) 0 0; padding: var(--space-12); border-radius: var(--block-radius); background: var(--surface); }
+.isg-profile__record { min-width: 0; }
+.isg-profile__label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.isg-profile__value { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-2) 0 0; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; } /* title-2 */
+.isg-profile__value > img { flex: none; width: 16px; height: 16px; object-fit: contain; }
+.isg-profile__value > .isg-profile__rank { width: 20px; height: 20px; }
+.isg-profile__aside { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+.isg-profile__sub { margin: var(--space-2) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); word-break: keep-all; }
+.isg-profile__sub-icon { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px; object-fit: contain; }
+/* 744 이상에서 한 줄로 잇는 두 조각('상위 64.20% · 최고 37,120'). 744 미만은 조각마다 한 줄 */
+.isg-profile__sub--join > span { display: block; }
+.isg-profile__sub--join > span + span { margin-top: var(--space-2); }
+
+/* 744 미만의 두 줄(레벨 · 프레스티지 · 명성 / 승리 · 클럽): 낱말은 줄지 않고 끝의 클럽 이름만 말줄임 */
+.isg-profile__lines { display: grid; gap: var(--space-4); margin-top: var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-profile__line { display: flex; align-items: center; gap: var(--space-4); min-width: 0; margin: 0; white-space: nowrap; }
+.isg-profile__line > * { display: inline-flex; flex: none; align-items: center; gap: var(--space-4); }
+.isg-profile__line strong { font-weight: 600; color: var(--ink); }
+.isg-profile__line > span > img { width: 14px; height: 14px; object-fit: contain; }
+/* 누르는 상자(44)를 좌우로도 12 넓혀, 포커스 고리를 글자 줄 둘레(24)까지 들인다: 상자 둘레에 그리면 윗줄의 글자를 가로지른다 */
+.isg-profile__line > .isg-profile__club { flex: 0 1 auto; height: var(--touch-min); margin: -14px -12px; padding-inline: 12px; }
+.isg-profile__line > .isg-profile__club:focus-visible { outline-offset: -12px; }
+
+/* 한 모양에서만 보이는 조각: __wide 는 744 이상, __narrow 는 744 미만 */
+@media (max-width: 743.98px) {
+  .isg-profile:not([data-shape="desktop"]) .isg-profile__wide { display: none; }
+}
+.isg-profile[data-shape="mobile"] .isg-profile__wide { display: none; }
+
+/* 744 이상: 기록 칸을 한 줄에(경쟁전 칸이 있으면 1024 부터). 갱신 문구는 버튼 왼쪽. 경쟁전 칸이 있으면 그 칸을 1.45배로 넓힌다
+   (1024 폭에서 '최고 다이아몬드 III 4,512 · 다이아몬드 III 4,512' 250.5px 가 든다. 같은 폭이면 '최고 전설 III 7,500 · 마스터 III 12,247' 부터 잘렸다) */
+@media (min-width: 744px) {
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__inner { max-width: var(--content-max); padding-inline: var(--gutter-desktop); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__band > .isg-profile__inner { padding-top: var(--space-24); padding-bottom: 56px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__row { gap: var(--space-16); }
+  .isg-profile:not([data-shape="mobile"]) .isg-refresh { flex-direction: row-reverse; flex-wrap: nowrap; align-items: center; gap: var(--space-12); }
+  .isg-profile:not([data-shape="mobile"]) .isg-refresh__info { justify-items: end; text-align: right; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__records { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: var(--space-24); padding: var(--space-16) var(--space-24); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__record + .isg-profile__record { padding-left: var(--space-24); border-left: 1px solid var(--line); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__value { gap: var(--space-6); }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__value > img { width: 20px; height: 20px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__value > .isg-profile__rank { width: 24px; height: 24px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__sub--join > span { display: inline; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__sub--join > span + span::before { content: " · "; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__narrow { display: none; }
+}
+/* 태그 줄의 복사 버튼 · 클럽 링크: 마우스로 쓰는 기기만 36px, 손가락으로 쓰는 기기는 44px 그대로 */
+@media (min-width: 744px) and (pointer: fine) {
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-btn--icon { margin: -9px -6px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -6px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin: -9px -8px; padding-inline: 8px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -6px; }
+}
+@media (min-width: 744px) and (pointer: coarse) {
+  .isg-profile__crumbs a { position: relative; }
+  .isg-profile__crumbs a::after { content: ""; position: absolute; inset: -15px -4px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club { min-height: var(--touch-min); margin: -13px -8px; padding-inline: 8px; }
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -10px; }
+}
+/* 744 이상 1024 미만: 경쟁전 칸이 있으면 2×2 다. 한 줄 넷은 '최고 다이아몬드 III 4,512 · …'(250.5)가 들지 않는다 */
+@media (min-width: 744px) and (max-width: 1023.98px) {
+  .isg-profile:not([data-shape]) .isg-profile__records:has(> .isg-profile__record--rank) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-16); }
+  .isg-profile:not([data-shape]) .isg-profile__records:has(> .isg-profile__record--rank) > .isg-profile__record:nth-child(odd) { padding-left: 0; border-left: 0; }
+}
+@media (min-width: 1024px) {
+  .isg-profile:not([data-shape="mobile"]) .isg-profile__records:has(> .isg-profile__record--rank) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr); }
+}
+.isg-profile[data-shape="desktop"] .isg-profile__inner { max-width: var(--content-max); padding-inline: var(--gutter-desktop); }
+.isg-profile[data-shape="desktop"] .isg-profile__band > .isg-profile__inner { padding-top: var(--space-24); padding-bottom: 56px; }
+.isg-profile[data-shape="desktop"] .isg-profile__row { gap: var(--space-16); }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-btn--icon { margin: -9px -6px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-btn--icon:focus-visible { outline-offset: -6px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club { min-height: var(--control-h-dense); margin: -9px -8px; padding-inline: 8px; }
+.isg-profile[data-shape="desktop"] .isg-profile__tagline > .isg-profile__club:focus-visible { outline-offset: -6px; }
+.isg-profile[data-shape="desktop"] .isg-refresh { flex-direction: row-reverse; flex-wrap: nowrap; align-items: center; gap: var(--space-12); }
+.isg-profile[data-shape="desktop"] .isg-refresh__info { justify-items: end; text-align: right; }
+.isg-profile[data-shape="desktop"] .isg-profile__records { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: var(--space-24); padding: var(--space-16) var(--space-24); }
+.isg-profile[data-shape="desktop"] .isg-profile__records:has(> .isg-profile__record--rank) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr); }
+.isg-profile[data-shape="desktop"] .isg-profile__record + .isg-profile__record { padding-left: var(--space-24); border-left: 1px solid var(--line); }
+.isg-profile[data-shape="desktop"] .isg-profile__value { gap: var(--space-6); }
+.isg-profile[data-shape="desktop"] .isg-profile__value > img { width: 20px; height: 20px; }
+.isg-profile[data-shape="desktop"] .isg-profile__value > .isg-profile__rank { width: 24px; height: 24px; }
+.isg-profile[data-shape="desktop"] .isg-profile__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-profile[data-shape="desktop"] .isg-profile__sub--join > span { display: inline; }
+.isg-profile[data-shape="desktop"] .isg-profile__sub--join > span + span::before { content: " · "; }
+.isg-profile[data-shape="desktop"] .isg-profile__narrow { display: none; }

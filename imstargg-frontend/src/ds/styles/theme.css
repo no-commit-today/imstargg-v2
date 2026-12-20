@@ -1,4 +1,4 @@
-/* source: src/ds/styles/tokens.css sha256:f7456bcd1b617ae272b30834fd6c7318a6c15ac884b0bdcc117cf1d363ae95fe */
+/* source: src/ds/styles/tokens.css sha256:a22dcc101046f660e3af2da5c4abd36a38413f722890ed6ad4f8d64965ec9b35 */
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -22,8 +22,6 @@
   --color-header-ink-2: var(--header-ink-2);
   --color-header-field: var(--header-field);
   --color-brand: var(--brand);
-  --color-p1-bg: var(--p1-bg);
-  --color-p1-ink: var(--p1-ink);
   --color-win-bg: var(--win-bg);
   --color-up: var(--up);
   --color-down: var(--down);

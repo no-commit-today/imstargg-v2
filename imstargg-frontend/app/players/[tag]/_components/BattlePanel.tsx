@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrawlerAvatar, GameImage, ResultBadge } from "@/ds/components";
+import { BrawlerAvatar, GameImage, ResultBadge, StarPlayerMark } from "@/ds/components";
 import type { BattlePanel as Panel, PanelPlayer, PanelTeam } from "../_lib/battleRows";
 
 /*
@@ -29,52 +29,52 @@ function PlayerLink({ p }: { p: PanelPlayer }) {
   );
 }
 
-const TEAM_COLS = "grid grid-cols-[minmax(0,1fr)_40px] items-center gap-x-4 lg:grid-cols-[minmax(0,1fr)_40px_52px] lg:gap-x-8";
+const TEAM_COLS = "grid grid-cols-[minmax(0,1fr)_40px] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_40px_52px] md:gap-x-8";
 
 function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
   const resultText = team.result === "victory" ? "승리" : team.result === "defeat" ? "패배" : team.result === "draw" ? "무승부" : null;
   return (
     <section
-      className="grid gap-4 rounded-12 bg-surface px-4 py-8 [--control-bg:var(--fill)] lg:p-12"
+      className="grid gap-4 rounded-12 bg-surface px-4 py-8 [--control-bg:var(--fill)] md:p-12"
       aria-label={resultText ? `${team.label} ${resultText}` : team.label}
     >
-      <div className="flex min-h-24 items-center gap-8 px-4 lg:px-0">
+      <div className="flex min-h-24 items-center gap-8 px-4 md:px-0">
         <h3 className="data-strong m-0">{team.label}</h3>
         {team.result ? <ResultBadge result={team.result} /> : null}
       </div>
-      <div className={`${TEAM_COLS} label px-4 pt-4 text-ink-3 lg:px-8`} aria-hidden="true">
+      <div className={`${TEAM_COLS} label px-4 pt-4 text-ink-3 md:px-8`} aria-hidden="true">
         <span>
-          <span className="lg:hidden">플레이어</span>
-          <span className="max-lg:hidden">플레이어 · 브롤러</span>
+          <span className="md:hidden">플레이어</span>
+          <span className="max-md:hidden">플레이어 · 브롤러</span>
         </span>
-        <span className="text-right max-lg:hidden">파워</span>
+        <span className="text-right max-md:hidden">파워</span>
         <span className="text-right">{ranked ? "랭크" : "트로피"}</span>
       </div>
       <ul className="m-0 grid list-none p-0">
         {team.players.map((p) => (
           <li
             key={p.key}
-            className={`${TEAM_COLS} relative min-h-48 rounded-8 p-4 data-me:bg-fill lg:min-h-52 lg:px-8`}
+            className={`${TEAM_COLS} relative min-h-48 rounded-8 p-4 data-me:bg-fill md:min-h-52 md:px-8`}
             data-me={p.me ? "" : undefined}
           >
-            <div className="flex min-w-0 items-center gap-6 lg:gap-8">
+            <div className="flex min-w-0 items-center gap-6 md:gap-8">
               <BrawlerAvatar type="pin" size={24} name={p.brawlerName} imageUrl={p.pinUrl} title={p.brawlerName} decorative />
               <div className="grid min-w-0">
                 <PlayerLink p={p} />
                 <span className="flex min-w-0 flex-nowrap items-center gap-4">
                   <span className="caption truncate text-ink-2">
                     {p.brawlerName}
-                    <span className="lg:hidden">
+                    <span className="md:hidden">
                       {" · "}
                       <span className="isg-sr">파워 </span>
                       {p.power}
                     </span>
                   </span>
-                  {p.star ? <span className="isg-tag">스타</span> : null}
+                  {p.star ? <StarPlayerMark /> : null}
                 </span>
               </div>
             </div>
-            <span className="data text-right tabular-nums max-lg:hidden">
+            <span className="data text-right tabular-nums max-md:hidden">
               <span className="isg-sr">파워 </span>
               {p.power}
             </span>
@@ -104,7 +104,7 @@ function TeamCard({ team, ranked }: { team: PanelTeam; ranked: boolean }) {
 export function BattlePanelView({ panel }: { panel: Panel }) {
   if (panel.type === "versus") {
     return (
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] md:gap-12">
         {panel.teams.map((team) => (
           <TeamCard key={team.label} team={team} ranked={panel.ranked} />
         ))}
@@ -112,7 +112,7 @@ export function BattlePanelView({ panel }: { panel: Panel }) {
     );
   }
   return (
-    <ol className="m-0 grid list-none grid-cols-2 gap-8 p-0 lg:grid-cols-5">
+    <ol className="m-0 grid list-none grid-cols-2 gap-8 p-0 md:grid-cols-5">
       {panel.cards.map((card) => (
         // 내 카드만 surface 면, 나머지는 행 면 위에 면 없이(테두리 없음, 결정 기록 66장 F20).
         <li key={card.rank} className="grid content-center gap-4 rounded-8 px-12 py-6 data-me:bg-surface" data-me={card.me ? "" : undefined}>

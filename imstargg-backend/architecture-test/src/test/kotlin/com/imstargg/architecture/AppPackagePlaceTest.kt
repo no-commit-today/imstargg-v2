@@ -13,21 +13,23 @@ class AppPackagePlaceTest {
                 "/core-api/src/main/kotlin/com/imstargg/api/config/B.kt" to "$BASE.api.config",
             )
 
-        assertThat(misplacedAppFiles(BASE, "api", files)).isEmpty()
+        assertThat(misplacedAppFiles(basePackage = BASE, app = "api", files = files)).isEmpty()
     }
 
     @Test
     fun `루트의 다른 이름 파일은 어긋난다`() {
         val path = "/core-api/src/main/kotlin/com/imstargg/Foo.kt"
 
-        assertThat(misplacedAppFiles(BASE, "api", listOf(path to BASE))).containsExactly(path)
+        assertThat(misplacedAppFiles(basePackage = BASE, app = "api", files = listOf(path to BASE))).containsExactly(path)
     }
 
     @Test
     fun `다른 앱의 패키지는 어긋난다`() {
         val path = "/core-api/src/main/kotlin/com/imstargg/batch/statistics/job/Foo.kt"
 
-        assertThat(misplacedAppFiles(BASE, "api", listOf(path to "$BASE.batch.statistics.job"))).containsExactly(path)
+        assertThat(
+            misplacedAppFiles(basePackage = BASE, app = "api", files = listOf(path to "$BASE.batch.statistics.job")),
+        ).containsExactly(path)
     }
 
     @Test
@@ -37,7 +39,16 @@ class AppPackagePlaceTest {
         val other = "/core-api/src/main/kotlin/com/imstargg/foo/Baz.kt"
 
         assertThat(
-            misplacedAppFiles(BASE, "api", listOf(old to "$BASE.core.api", similar to "$BASE.apix", other to "$BASE.foo")),
+            misplacedAppFiles(
+                basePackage = BASE,
+                app = "api",
+                files =
+                    listOf(
+                        old to "$BASE.core.api",
+                        similar to "$BASE.apix",
+                        other to "$BASE.foo",
+                    ),
+            ),
         ).containsExactly(old, similar, other)
     }
 
@@ -45,7 +56,7 @@ class AppPackagePlaceTest {
     fun `패키지 선언이 없는 파일은 어긋난다`() {
         val path = "/core-api/src/main/kotlin/Foo.kt"
 
-        assertThat(misplacedAppFiles(BASE, "api", listOf(path to null))).containsExactly(path)
+        assertThat(misplacedAppFiles(basePackage = BASE, app = "api", files = listOf(path to null))).containsExactly(path)
     }
 
     companion object {

@@ -62,9 +62,14 @@ class PatchStatsTaskTest(
     assembler: StatsBattleAssembler,
     private val cleanUp: CleanUp,
 ) : CoreBatchContextTest() {
-    private val support = PatchStatsTestSupport(jdbcTemplate, resultBattleJpaRepository, rankBattleJpaRepository)
-    private val resultReader = StatsResultBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
-    private val rankReader = StatsRankBattleReader(entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val support =
+        PatchStatsTestSupport(
+            jdbcTemplate = jdbcTemplate,
+            resultBattleJpaRepository = resultBattleJpaRepository,
+            rankBattleJpaRepository = rankBattleJpaRepository,
+        )
+    private val resultReader = StatsResultBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
+    private val rankReader = StatsRankBattleReader(entityManagerFactory = entityManagerFactory, pageSize = 2, assembler = assembler)
     private val aggregations = PatchStatsAggregations(resultReader, rankReader)
 
     private val now: Instant = OffsetDateTime.parse("2026-11-20T10:00:00+09:00").toInstant()
@@ -173,7 +178,13 @@ class PatchStatsTaskTest(
         val failingReader = FailingOnPageBattleReader(resultReader, failingPage = 3)
         val failingAggregation =
             aggregations.brawlerBattleResult.let {
-                PatchStatsAggregation(it.statsType, it.jobName, it.table, failingReader, it.createAggregator)
+                PatchStatsAggregation(
+                    statsType = it.statsType,
+                    jobName = it.jobName,
+                    table = it.table,
+                    reader = failingReader,
+                    createAggregator = it.createAggregator,
+                )
             }
         assertThatThrownBy { task().execute(failingAggregation) }
             .isInstanceOf(IllegalStateException::class.java)
@@ -336,7 +347,7 @@ class PatchStatsTaskTest(
         val (_, patch1111) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
         saveResult(LocalDate.of(2026, 11, 4))
         val old = saveResult(LocalDate.of(2026, 11, 13))
-        val fresh = saveResult(LocalDate.of(2026, 11, 14), createdAt = now.minus(Duration.ofMinutes(5)), trophies = 2500)
+        val fresh = saveResult(date = LocalDate.of(2026, 11, 14), createdAt = now.minus(Duration.ofMinutes(5)), trophies = 2500)
 
         // when
         task().execute(aggregations.brawlerBattleResult)
@@ -502,7 +513,7 @@ class PatchStatsTaskTest(
         val old = saveResult(LocalDate.of(2026, 11, 13))
         val late =
             saveResult(
-                LocalDate.of(2026, 11, 19),
+                date = LocalDate.of(2026, 11, 19),
                 createdAt = OffsetDateTime.parse("2026-11-20T23:55:00+09:00").toInstant(),
                 trophies = 2500,
             )
@@ -571,10 +582,10 @@ class PatchStatsTaskTest(
         saveResult(LocalDate.of(2026, 11, 4))
         saveRank(LocalDate.of(2026, 11, 4), battleRank = 1)
         saveRankedBan(LocalDate.of(2026, 11, 5))
-        saveResult(LocalDate.of(2026, 11, 6), result = BattleResult.DEFEAT.code, trophies = 2500)
+        saveResult(date = LocalDate.of(2026, 11, 6), result = BattleResult.DEFEAT.code, trophies = 2500)
         saveRank(LocalDate.of(2026, 11, 7), battleRank = 3)
         saveResult(LocalDate.of(2026, 11, 13))
-        saveRank(LocalDate.of(2026, 11, 13), battleRank = 2, trophies = 2500)
+        saveRank(date = LocalDate.of(2026, 11, 13), battleRank = 2, trophies = 2500)
         saveRankedBan(LocalDate.of(2026, 11, 14))
         saveResult(LocalDate.of(2026, 11, 15), result = BattleResult.DRAW.code)
         saveRank(LocalDate.of(2026, 11, 15), battleRank = 10)
@@ -590,39 +601,53 @@ class PatchStatsTaskTest(
         // then
         listOf(patch1103 to range1103, patch1111 to range1111).forEach { (patchId, range) ->
             assertTable(
-                StatsType.BRAWLER_BATTLE_RESULT,
-                resultTable,
-                BrawlerBattleResultPatchStatsAggregator(),
-                savedResults,
-                patchId,
-                range,
-            )
-            assertTable(StatsType.BRAWLER_BATTLE_RANK, rankTable, BrawlerBattleRankPatchStatsAggregator(), savedRanks, patchId, range)
-            assertTable(
-                StatsType.BRAWLER_ENEMY_BATTLE_RESULT,
-                enemyTable,
-                BrawlerEnemyBattleResultPatchStatsAggregator(),
-                savedResults,
-                patchId,
-                range,
+                statsType = StatsType.BRAWLER_BATTLE_RESULT,
+                table = resultTable,
+                aggregator = BrawlerBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patchId,
+                range = range,
             )
             assertTable(
-                StatsType.BRAWLER_PAIR_BATTLE_RESULT,
-                pairTable,
-                BrawlerPairBattleResultPatchStatsAggregator(),
-                savedResults,
-                patchId,
-                range,
+                statsType = StatsType.BRAWLER_BATTLE_RANK,
+                table = rankTable,
+                aggregator = BrawlerBattleRankPatchStatsAggregator(),
+                saved = savedRanks,
+                patchId = patchId,
+                range = range,
             )
             assertTable(
-                StatsType.BRAWLER_TRIO_BATTLE_RESULT,
-                trioTable,
-                BrawlerTrioBattleResultPatchStatsAggregator(),
-                savedResults,
-                patchId,
-                range,
+                statsType = StatsType.BRAWLER_ENEMY_BATTLE_RESULT,
+                table = enemyTable,
+                aggregator = BrawlerEnemyBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patchId,
+                range = range,
             )
-            assertTable(StatsType.BRAWLER_BATTLE_BAN, banTable, BrawlerBattleBanPatchStatsAggregator(), savedResults, patchId, range)
+            assertTable(
+                statsType = StatsType.BRAWLER_PAIR_BATTLE_RESULT,
+                table = pairTable,
+                aggregator = BrawlerPairBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patchId,
+                range = range,
+            )
+            assertTable(
+                statsType = StatsType.BRAWLER_TRIO_BATTLE_RESULT,
+                table = trioTable,
+                aggregator = BrawlerTrioBattleResultPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patchId,
+                range = range,
+            )
+            assertTable(
+                statsType = StatsType.BRAWLER_BATTLE_BAN,
+                table = banTable,
+                aggregator = BrawlerBattleBanPatchStatsAggregator(),
+                saved = savedResults,
+                patchId = patchId,
+                range = range,
+            )
         }
         assertThat(checkpointOf(StatsType.BRAWLER_BATTLE_RANK, patch1111).lastReadBattleId).isEqualTo(savedRanks.last().id)
         assertThat(checkpointOf(StatsType.BRAWLER_TRIO_BATTLE_RESULT, patch1111).lastReadBattleId).isEqualTo(savedResults.last().id)
@@ -635,9 +660,8 @@ class PatchStatsTaskTest(
             val date = LocalDate.of(2026, 11, day)
             saveResult(date, asDocument = true)
             saveResult(date)
-            saveRank(date, battleRank = 2, asDocument = true)
+            saveRank(date = date, battleRank = 2, asDocument = true)
             saveRank(date, battleRank = 2)
-            // 문서 행에는 밴이 없어 밴 통계는 팀원 행의 경쟁전만 센다
             saveRankedBan(date, asDocument = true)
             saveRankedBan(date)
         }
@@ -650,41 +674,65 @@ class PatchStatsTaskTest(
         task().execute(aggregations.brawlerBattleBan)
 
         assertTable(
-            StatsType.BRAWLER_BATTLE_RESULT,
-            resultTable,
-            BrawlerBattleResultPatchStatsAggregator(),
-            savedResults,
-            patch1111,
-            range1111,
-        )
-        assertTable(StatsType.BRAWLER_BATTLE_RANK, rankTable, BrawlerBattleRankPatchStatsAggregator(), savedRanks, patch1111, range1111)
-        assertTable(
-            StatsType.BRAWLER_ENEMY_BATTLE_RESULT,
-            enemyTable,
-            BrawlerEnemyBattleResultPatchStatsAggregator(),
-            savedResults,
-            patch1111,
-            range1111,
+            statsType = StatsType.BRAWLER_BATTLE_RESULT,
+            table = resultTable,
+            aggregator = BrawlerBattleResultPatchStatsAggregator(),
+            saved = savedResults,
+            patchId = patch1111,
+            range = range1111,
         )
         assertTable(
-            StatsType.BRAWLER_PAIR_BATTLE_RESULT,
-            pairTable,
-            BrawlerPairBattleResultPatchStatsAggregator(),
-            savedResults,
-            patch1111,
-            range1111,
+            statsType = StatsType.BRAWLER_BATTLE_RANK,
+            table = rankTable,
+            aggregator = BrawlerBattleRankPatchStatsAggregator(),
+            saved = savedRanks,
+            patchId = patch1111,
+            range = range1111,
         )
         assertTable(
-            StatsType.BRAWLER_TRIO_BATTLE_RESULT,
-            trioTable,
-            BrawlerTrioBattleResultPatchStatsAggregator(),
-            savedResults,
-            patch1111,
-            range1111,
+            statsType = StatsType.BRAWLER_ENEMY_BATTLE_RESULT,
+            table = enemyTable,
+            aggregator = BrawlerEnemyBattleResultPatchStatsAggregator(),
+            saved = savedResults,
+            patchId = patch1111,
+            range = range1111,
         )
-        assertTable(StatsType.BRAWLER_BATTLE_BAN, banTable, BrawlerBattleBanPatchStatsAggregator(), savedResults, patch1111, range1111)
-        assertThat(support.statsOf(banTable.name, banTable.keyColumns, banTable.countColumns, patch1111).values.sumOf { it[0] })
-            .isEqualTo(4L * 6) // 팀원 행 경쟁전 4판 × 밴된 브롤러 6
+        assertTable(
+            statsType = StatsType.BRAWLER_PAIR_BATTLE_RESULT,
+            table = pairTable,
+            aggregator = BrawlerPairBattleResultPatchStatsAggregator(),
+            saved = savedResults,
+            patchId = patch1111,
+            range = range1111,
+        )
+        assertTable(
+            statsType = StatsType.BRAWLER_TRIO_BATTLE_RESULT,
+            table = trioTable,
+            aggregator = BrawlerTrioBattleResultPatchStatsAggregator(),
+            saved = savedResults,
+            patchId = patch1111,
+            range = range1111,
+        )
+        assertTable(
+            statsType = StatsType.BRAWLER_BATTLE_BAN,
+            table = banTable,
+            aggregator = BrawlerBattleBanPatchStatsAggregator(),
+            saved = savedResults,
+            patchId = patch1111,
+            range = range1111,
+        )
+        assertThat(
+            support
+                .statsOf(
+                    tableName = banTable.name,
+                    keyColumns = banTable.keyColumns,
+                    countColumns = banTable.countColumns,
+                    brawlStarsPatchId = patch1111,
+                ).values
+                .sumOf {
+                    it[0]
+                },
+        ).isEqualTo(4L * 6)
         assertThat(savedResults.filter { it.type != BattleType.SOLO_RANKED.code }).hasSize(8)
         val collectorRows = resultStatsOf(patch1111).filterKeys { it[2] == "1" && it[0].startsWith("TROPHY") }
         assertThat(collectorRows).isNotEmpty
@@ -783,7 +831,8 @@ class PatchStatsTaskTest(
         patchId: Long,
         range: PatchDateRange,
     ) {
-        val actual = assertStats(statsType, table, aggregator, saved, patchId, range)
+        val actual =
+            assertStats(statsType = statsType, table = table, aggregator = aggregator, saved = saved, patchId = patchId, range = range)
         assertThat(actual).describedAs("${table.name} patch=$patchId").isNotEmpty
     }
 
@@ -807,7 +856,14 @@ class PatchStatsTaskTest(
         patchId: Long,
         range: PatchDateRange,
     ): Map<List<String>, List<Long>> =
-        assertStats(StatsType.BRAWLER_BATTLE_RESULT, resultTable, BrawlerBattleResultPatchStatsAggregator(), savedResults, patchId, range)
+        assertStats(
+            statsType = StatsType.BRAWLER_BATTLE_RESULT,
+            table = resultTable,
+            aggregator = BrawlerBattleResultPatchStatsAggregator(),
+            saved = savedResults,
+            patchId = patchId,
+            range = range,
+        )
 
     private fun <TBattle : StatsBattle> assertStats(
         statsType: StatsType,
@@ -820,13 +876,24 @@ class PatchStatsTaskTest(
         val checkpoint = checkpointOf(statsType, patchId)
         assertThat(PatchDateRange(checkpoint.appliedStartDate, checkpoint.appliedEndDate)).isEqualTo(range)
         val battles = saved.filter { range.contains(it.battleDate) && it.id <= checkpoint.lastReadBattleId }
-        val actual = support.statsOf(table.name, table.keyColumns, table.countColumns, patchId)
+        val actual =
+            support.statsOf(
+                tableName = table.name,
+                keyColumns = table.keyColumns,
+                countColumns = table.countColumns,
+                brawlStarsPatchId = patchId,
+            )
         assertThat(actual).describedAs("${table.name} patch=$patchId").isEqualTo(support.expectedOf(aggregator, battles))
         return actual
     }
 
     private fun resultStatsOf(patchId: Long): Map<List<String>, List<Long>> =
-        support.statsOf(resultTable.name, resultTable.keyColumns, resultTable.countColumns, patchId)
+        support.statsOf(
+            tableName = resultTable.name,
+            keyColumns = resultTable.keyColumns,
+            countColumns = resultTable.countColumns,
+            brawlStarsPatchId = patchId,
+        )
 
     private fun StatsCheckpointEntity.snapshot() = listOf(id, lastReadBattleId, appliedStartDate, appliedEndDate, lastBattleAt, version)
 
@@ -840,7 +907,7 @@ class PatchStatsTaskTest(
         range: PatchDateRange,
     ) {
         val stagingPatchId = StagingPatchId.of(patchId)
-        writer.createCheckpoint(StatsType.BRAWLER_BATTLE_RESULT, stagingPatchId, range)
+        writer.createCheckpoint(statsType = StatsType.BRAWLER_BATTLE_RESULT, brawlStarsPatchId = stagingPatchId, dateRange = range)
         val checkpoint = stagingCheckpointOf(patchId)
         writer.add(
             table = resultTable,
@@ -946,7 +1013,7 @@ class PatchStatsTaskTest(
             battleIdCap: Long,
             consume: (List<TBattle>) -> Unit,
         ) {
-            delegate.read(dateRange, afterBattleId, battleIdCap) { battles ->
+            delegate.read(dateRange = dateRange, afterBattleId = afterBattleId, battleIdCap = battleIdCap) { battles ->
                 check(++page != failingPage) { "$failingPage 번째 쪽에서 끊는다" }
                 consume(battles)
             }

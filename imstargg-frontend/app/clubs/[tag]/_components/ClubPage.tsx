@@ -1,5 +1,6 @@
 import { EntityNotFound } from "@/features/renewal/EntityNotFound";
 import { TagGuideDialog } from "@/features/tag-guide/TagGuideDialog";
+import { PAGE_CONTENT } from "@/shell/pageContent";
 import { loadClubPage } from "../_lib/loadClubPage";
 import { ClubScreen } from "./ClubScreen";
 import { RecentClubUpdate } from "./RecentClubUpdate";
@@ -11,12 +12,15 @@ import { RecentClubUpdate } from "./RecentClubUpdate";
 export async function ClubPage({ tag }: { tag: string }) {
   const page = await loadClubPage(tag);
   if (page.type === "missing") {
-    return <EntityNotFound type="club" tag={page.tag} initial={page.renewal} footer={<TagGuideDialog initialType="club" />} />;
+    return (
+      <div className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 md:pt-32 md:pb-48`}>
+        <EntityNotFound type="club" tag={page.tag} initial={page.renewal} footer={<TagGuideDialog initialType="club" />} />
+      </div>
+    );
   }
   return (
-    <>
-      <ClubScreen club={page.club} renewal={page.renewal} />
+    <ClubScreen club={page.club} renewal={page.renewal}>
       <RecentClubUpdate tag={page.tag} name={page.club.name} imageUrl={page.club.badgeImageUrl} />
-    </>
+    </ClubScreen>
   );
 }

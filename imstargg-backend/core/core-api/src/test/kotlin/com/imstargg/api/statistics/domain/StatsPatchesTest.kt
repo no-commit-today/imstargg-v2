@@ -38,11 +38,11 @@ class StatsPatchesTest {
         val patchDates = mapOf(1L to LocalDate.of(2026, 10, 1))
         val checkpoints =
             listOf(
-                checkpoint(1L, StatsType.BRAWLER_BATTLE_RESULT, "2026-10-10T05:00:00Z"),
-                checkpoint(1L, StatsType.BRAWLER_BATTLE_RANK, "2026-10-10T04:00:00Z"),
-                checkpoint(1L, StatsType.BRAWLER_ENEMY_BATTLE_RESULT, "2026-10-10T03:00:00Z"),
-                checkpoint(1L, StatsType.BRAWLER_PAIR_BATTLE_RESULT, "2026-10-10T06:00:00Z"),
-                checkpoint(1L, StatsType.BRAWLER_TRIO_BATTLE_RESULT, "2026-10-10T07:00:00Z"),
+                checkpoint(patchId = 1L, statsType = StatsType.BRAWLER_BATTLE_RESULT, lastBattleAt = "2026-10-10T05:00:00Z"),
+                checkpoint(patchId = 1L, statsType = StatsType.BRAWLER_BATTLE_RANK, lastBattleAt = "2026-10-10T04:00:00Z"),
+                checkpoint(patchId = 1L, statsType = StatsType.BRAWLER_ENEMY_BATTLE_RESULT, lastBattleAt = "2026-10-10T03:00:00Z"),
+                checkpoint(patchId = 1L, statsType = StatsType.BRAWLER_PAIR_BATTLE_RESULT, lastBattleAt = "2026-10-10T06:00:00Z"),
+                checkpoint(patchId = 1L, statsType = StatsType.BRAWLER_TRIO_BATTLE_RESULT, lastBattleAt = "2026-10-10T07:00:00Z"),
             )
 
         // when
@@ -100,12 +100,12 @@ class StatsPatchesTest {
         val patchDates = mapOf(2L to LocalDate.of(2026, 11, 11))
         val checkpoints =
             listOf(
-                checkpoint(2L, StatsType.BRAWLER_BATTLE_RESULT, "2026-11-20T05:00:00Z"),
-                checkpoint(2L, StatsType.BRAWLER_BATTLE_RANK, "2026-11-20T04:00:00Z"),
-                checkpoint(2L, StatsType.BRAWLER_ENEMY_BATTLE_RESULT, "2026-11-20T03:00:00Z"),
-                checkpoint(2L, StatsType.BRAWLER_PAIR_BATTLE_RESULT, "2026-11-20T06:00:00Z"),
-                checkpoint(2L, StatsType.BRAWLER_TRIO_BATTLE_RESULT, "2026-11-20T07:00:00Z"),
-            ) + StatsPatches.REQUIRED_STATS_TYPES.map { StatsPatchCheckpoint(-2L, it, null) }
+                checkpoint(patchId = 2L, statsType = StatsType.BRAWLER_BATTLE_RESULT, lastBattleAt = "2026-11-20T05:00:00Z"),
+                checkpoint(patchId = 2L, statsType = StatsType.BRAWLER_BATTLE_RANK, lastBattleAt = "2026-11-20T04:00:00Z"),
+                checkpoint(patchId = 2L, statsType = StatsType.BRAWLER_ENEMY_BATTLE_RESULT, lastBattleAt = "2026-11-20T03:00:00Z"),
+                checkpoint(patchId = 2L, statsType = StatsType.BRAWLER_PAIR_BATTLE_RESULT, lastBattleAt = "2026-11-20T06:00:00Z"),
+                checkpoint(patchId = 2L, statsType = StatsType.BRAWLER_TRIO_BATTLE_RESULT, lastBattleAt = "2026-11-20T07:00:00Z"),
+            ) + StatsPatches.REQUIRED_STATS_TYPES.map { StatsPatchCheckpoint(patchId = -2L, statsType = it, lastBattleAt = null) }
 
         // when
         val result = StatsPatches.create(patchDates, checkpoints)
@@ -146,7 +146,8 @@ class StatsPatchesTest {
     @Test
     fun `밴 유형의 체크포인트만 있고 필수 다섯 중 하나가 없으면 선택할 수 없다`() {
         val at = Instant.parse("2026-11-20T00:00:00Z")
-        val checkpoints = allTypes(1L, at).drop(1) + StatsPatchCheckpoint(1L, StatsType.BRAWLER_BATTLE_BAN, at)
+        val checkpoints =
+            allTypes(1L, at).drop(1) + StatsPatchCheckpoint(patchId = 1L, statsType = StatsType.BRAWLER_BATTLE_BAN, lastBattleAt = at)
 
         assertThat(StatsPatches.create(mapOf(1L to LocalDate.of(2026, 11, 11)), checkpoints).patches).isEmpty()
     }
@@ -154,7 +155,13 @@ class StatsPatchesTest {
     @Test
     fun `밴 유형의 최근 전투 일시가 더 일러도 최근 업데이트는 필수 다섯 중 가장 이른 값이다`() {
         val at = Instant.parse("2026-12-13T00:00:00Z")
-        val checkpoints = allTypes(1L, at) + StatsPatchCheckpoint(1L, StatsType.BRAWLER_BATTLE_BAN, Instant.parse("2026-11-13T00:00:00Z"))
+        val checkpoints =
+            allTypes(1L, at) +
+                StatsPatchCheckpoint(
+                    patchId = 1L,
+                    statsType = StatsType.BRAWLER_BATTLE_BAN,
+                    lastBattleAt = Instant.parse("2026-11-13T00:00:00Z"),
+                )
 
         val result = StatsPatches.create(mapOf(1L to LocalDate.of(2026, 11, 11)), checkpoints)
 
@@ -182,11 +189,14 @@ class StatsPatchesTest {
     private fun allTypes(
         patchId: Long,
         lastBattleAt: Instant,
-    ): List<StatsPatchCheckpoint> = StatsPatches.REQUIRED_STATS_TYPES.map { StatsPatchCheckpoint(patchId, it, lastBattleAt) }
+    ): List<StatsPatchCheckpoint> =
+        StatsPatches.REQUIRED_STATS_TYPES.map {
+            StatsPatchCheckpoint(patchId = patchId, statsType = it, lastBattleAt = lastBattleAt)
+        }
 
     private fun checkpoint(
         patchId: Long,
         statsType: StatsType,
         lastBattleAt: String,
-    ) = StatsPatchCheckpoint(patchId, statsType, Instant.parse(lastBattleAt))
+    ) = StatsPatchCheckpoint(patchId = patchId, statsType = statsType, lastBattleAt = Instant.parse(lastBattleAt))
 }

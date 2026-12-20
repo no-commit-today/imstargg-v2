@@ -23,7 +23,7 @@ export default async function Page() {
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "브롤러", path: routes.brawlers() }])} />
       <SiteHeader current="brawlers" variant="root" />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-16 pb-32 lg:gap-24 lg:pt-32 lg:pb-48`}>
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-16 pb-32 md:gap-24 md:pt-32 md:pb-48`}>
         <BrawlersScreen {...data} />
       </main>
     </>

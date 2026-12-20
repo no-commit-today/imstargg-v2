@@ -22,19 +22,11 @@ describe("RarityLabel", () => {
     expect(screen.getByText(name)).toBe(label);
   });
 
-  it("울트라는 색 칸 안에 2×2 isg-ultra 칸을 넣는다", () => {
+  it("울트라는 색 칸 안에 빈 isg-ultra 를 넣는다", () => {
     const { container } = render(<RarityLabel rarity="ultra" />);
     const ultra = container.querySelector(".isg-rarity__swatch > .isg-ultra");
-    expect(ultra).not.toBeNull();
-    expect(ultra?.getAttribute("style")).toMatch(/--cols:\s*2/);
-    expect(ultra?.getAttribute("style")).toMatch(/--rows:\s*2/);
-    const cells = Array.from(ultra?.querySelectorAll(":scope > i") ?? []);
-    expect(cells.map((c) => c.getAttribute("style")?.replace(/\s/g, ""))).toEqual([
-      "--c:0;--r:0;",
-      "--c:1;--r:0;",
-      "--c:0;--r:1;",
-      "--c:1;--r:1;",
-    ]);
+    expect(ultra).toHaveAttribute("aria-hidden", "true");
+    expect(ultra).toBeEmptyDOMElement();
   });
 
   it("울트라가 아니면 isg-ultra 를 넣지 않는다", () => {

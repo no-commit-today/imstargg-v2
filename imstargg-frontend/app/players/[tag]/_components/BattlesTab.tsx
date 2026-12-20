@@ -21,7 +21,7 @@ export function BattlesTab({ tag, firstPage }: { tag: string; firstPage: SliceRe
   const summary = first && toRecentSummary(first.content, tag);
   const modes = first && toModeWinRates(first.content);
   return (
-    <div className="flex flex-wrap items-start gap-16 lg:gap-24">
+    <div className="flex flex-wrap items-start gap-16 md:gap-24">
       <div className="flex min-w-0 flex-[999_1_802px] flex-col gap-16">
         {summary ? <RecentSummary view={summary} /> : null}
         <BattleList tag={tag} firstPage={firstPage} />

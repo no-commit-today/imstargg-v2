@@ -3,7 +3,6 @@ import { SiteHeader } from "@/shell/SiteHeader";
 import { ClubPage } from "./_components/ClubPage";
 import { clubMetadata } from "./_lib/clubMetadata";
 import { loadClubPage } from "./_lib/loadClubPage";
-import { PAGE_CONTENT } from "@/shell/pageContent";
 
 type Params = { params: Promise<{ tag: string }> };
 
@@ -24,7 +23,7 @@ export default async function Page({ params }: Params) {
     return (
       <>
         <SiteHeader current="none" variant="root" />
-        <main className={`${PAGE_CONTENT} flex flex-1 flex-col pt-16 pb-32 lg:pt-32 lg:pb-48`}>
+        <main className="flex flex-1 flex-col">
           <ClubPage tag={tag} />
         </main>
       </>
@@ -33,7 +32,7 @@ export default async function Page({ params }: Params) {
   return (
     <>
       <SiteHeader current="ranking" variant="sub" title={page.club.name} />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 lg:gap-24 lg:pt-24 lg:pb-48`}>
+      <main className="flex flex-1 flex-col">
         <ClubPage tag={tag} />
       </main>
     </>

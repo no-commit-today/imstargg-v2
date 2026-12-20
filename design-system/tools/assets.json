@@ -169,6 +169,42 @@
    "blob": "0cab62bfb3a95a07f5b3165c183e2c54",
    "size": 9406,
    "type": "image/png"
+  },
+  "icon_club_league_masters.webp": {
+   "name": "icon_club_league_masters.webp",
+   "blob": "e470675005de65dd7ec746589ea38f89",
+   "size": 5044,
+   "type": "image/webp"
+  },
+  "poco_sad_pin.png": {
+   "name": "poco_sad_pin.png",
+   "blob": "f93abe47d9eea6fb4490cfb7d3493ef5",
+   "size": 10897,
+   "type": "image/png"
+  },
+  "shelly_phew_pin.png": {
+   "name": "shelly_phew_pin.png",
+   "blob": "3b2983d2b820db19058d757271ceaeea",
+   "size": 11940,
+   "type": "image/png"
+  },
+  "8bit_sad_pin.png": {
+   "name": "8bit_sad_pin.png",
+   "blob": "9623d627554b36bce63cb9ada63646bd",
+   "size": 4551,
+   "type": "image/png"
+  },
+  "sandy_pin.png": {
+   "name": "sandy_pin.png",
+   "blob": "c53396f247ec9b819194ef1c2fa258f9",
+   "size": 11220,
+   "type": "image/png"
+  },
+  "mortis_facepalm_pin.png": {
+   "name": "mortis_facepalm_pin.png",
+   "blob": "fff78ddb84cb9303c3a20316a1ce1120",
+   "size": 23501,
+   "type": "image/png"
   }
  },
  "Samples": {
@@ -621,6 +657,24 @@
    "blob": "557d73a3a5d2b3cca0fd227b3297b102",
    "size": 12868,
    "type": "image/webp"
+  },
+  "player/icon/28000000.png": {
+   "name": "player/icon/28000000.png",
+   "blob": "78c5f0e3f1c1c2a2b8e095dea7e48197",
+   "size": 2424,
+   "type": "image/png"
+  },
+  "player/icon/28000402.png": {
+   "name": "player/icon/28000402.png",
+   "blob": "34c508b793ae7d793187e6be0f6594c9",
+   "size": 5267,
+   "type": "image/png"
+  },
+  "club/badge/8000021.png": {
+   "name": "club/badge/8000021.png",
+   "blob": "0bf2843ce1c4f2fc4a5a2158a0752e07",
+   "size": 2101,
+   "type": "image/png"
   }
  }
 }

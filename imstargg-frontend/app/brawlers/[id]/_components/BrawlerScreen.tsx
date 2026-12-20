@@ -32,6 +32,7 @@ import {
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { routes } from "@/lib/routes";
+import { CRUMB_LINK } from "@/shell/pageContent";
 import { useActiveSection } from "@/web/useActiveSection";
 import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
 import { heroMeta, heroMetrics } from "../_lib/heroView";
@@ -65,7 +66,7 @@ function MobileKeys({ state }: { state: HeroState }) {
     const m = state.type === "ok" ? state.metrics : null;
     const busy = <LineSkeleton width={48} now={state.type === "loading" && state.now} />;
     return (
-      <dl className="isg-keys lg:hidden" aria-busy={m ? undefined : true}>
+      <dl className="isg-keys md:order-first md:col-span-2 lg:hidden" aria-busy={m ? undefined : true}>
         {m ? <KeyTierCell tier={m.tier} points={m.tierScore} /> : <KeyCell label="티어" value={busy} />}
         <KeyCell label="승률" value={m ? m.winRate : busy} />
         <KeyCell label="픽률" value={m ? m.pickRate : busy} />
@@ -77,7 +78,7 @@ function MobileKeys({ state }: { state: HeroState }) {
   let view: ReactNode;
   if (state.type === "error") view = <StateView type="season-stats-error" actions={state.retry} />;
   else view = <StateView type={state.type} />;
-  return <div className="isg-card lg:hidden">{view}</div>;
+  return <div className="isg-card md:order-first md:col-span-2 lg:hidden">{view}</div>;
 }
 
 /**
@@ -96,7 +97,7 @@ function MetaLineSkeleton({ now }: { now: boolean }) {
  * 브롤러 상세 화면(보드 BrawlerDesktop · BrawlerMobile)의 본문. 서버가 받은 기본 조건 값을 첫 그림으로 쓰고,
  * 이벤트(머리 지표만) · 티어 구간 · 패치 · 트로피 구간(빌드만)은 주소 + 쿼리로 바꾼다(RSC 요청 없음).
  * 차례: (경로 · 머리 · 이벤트 셀렉트 · 지표 · 메타 줄 · 쪽 필터 · 목차) → 이기는 법 → 광고(이기는 법에 표가 있을 때) → 빌드 → 랭킹.
- * 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 지표 띠만 두 자리에 그린다(설계 6절).
+ * 744 · 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 지표 띠만 두 자리에 그린다(설계 6절).
  */
 export function BrawlerScreen({
   brawler,
@@ -184,11 +185,11 @@ export function BrawlerScreen({
   return (
     <>
       <RecentBrawlerUpdate brawler={brawler} />
-      <div className="flex flex-col gap-12 lg:gap-16">
-        <nav aria-label="경로" className="max-lg:hidden">
+      <div className="flex flex-col gap-12 md:gap-16">
+        <nav aria-label="경로" className="max-md:hidden">
           <ol className="small m-0 flex list-none items-center gap-4 p-0 text-ink-2">
             <li>
-              <Link href={routes.brawlers()} className="text-ink-2">
+              <Link href={routes.brawlers()} className={CRUMB_LINK}>
                 브롤러
               </Link>
             </li>
@@ -200,7 +201,7 @@ export function BrawlerScreen({
             </li>
           </ol>
         </nav>
-        <div className="contents lg:flex lg:flex-col lg:gap-12">
+        <div className="contents md:flex md:flex-col md:gap-12">
           <BrawlerHero
             name={brawler.name}
             rarity={brawlerRarityKey(brawler.rarity)}
@@ -210,7 +211,7 @@ export function BrawlerScreen({
             state={heroState}
             titleRef={headRetry.focusRef}
           />
-          <div className="contents lg:flex lg:items-center lg:gap-12">
+          <div className="contents md:grid md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-12 lg:flex">
             {statsFilter !== null ? (
               <FilterBar label="지표 거르기">
                 <Select
@@ -241,11 +242,11 @@ export function BrawlerScreen({
           <Tab href="#overview" label="개요" current={current("overview")} />
           <Tab href="#matchups" label="이기는 법" current={current("matchups")} />
           <Tab href="#build" label="빌드" current={current("build")} />
-          <Tab href="#ranking" label="랭킹" current={current("ranking")} className="max-lg:hidden" />
+          <Tab href="#ranking" label="랭킹" current={current("ranking")} className="max-md:hidden" />
         </Tabs>
       </div>
       {statsFilter !== null ? (
-        <MatchupSection brawler={brawler} filter={statsFilter} isDefault={isDefault} initial={{ enemy, pair, trio }} renderedAt={renderedAt} />
+        <MatchupSection brawler={brawler} filter={statsFilter} eventPicked={eventId !== null} isDefault={isDefault} initial={{ enemy, pair, trio }} renderedAt={renderedAt} />
       ) : (
         <section id="matchups" className="flex flex-col gap-12" aria-labelledby={matchupsTitleId}>
           <h2 id={matchupsTitleId} className="isg-section-title">

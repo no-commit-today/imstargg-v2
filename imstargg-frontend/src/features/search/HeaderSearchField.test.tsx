@@ -122,12 +122,12 @@ afterEach(() => {
 });
 
 describe("HeaderSearchField — 홈", () => {
-  it("1024 미만(matchMedia 참)이면 홈 칸 포커스에 /search 로 push 하고 드롭다운을 열지 않는다", async () => {
+  it("744 미만(matchMedia 참)이면 홈 칸 포커스에 /search 로 push 하고 드롭다운을 열지 않는다", async () => {
     const user = userEvent.setup();
     const media = mobile(true);
     const { router } = renderWithRouter(<HeaderSearchField variant="home" />);
     await user.click(field());
-    expect(media).toHaveBeenCalledWith("(max-width: 1023.98px)");
+    expect(media).toHaveBeenCalledWith("(max-width: 743.98px)");
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.push).toHaveBeenCalledWith("/search");
     expect(screen.queryByRole("region")).toBeNull();
@@ -160,7 +160,7 @@ describe("HeaderSearchField — 홈", () => {
     expect(router.push).toHaveBeenCalledTimes(2);
   });
 
-  it("안내 문구는 1024 미만 '#태그 또는 이름'(보드 HomeMobile), 이상은 데스크탑 문구이고 폭이 바뀌면 따라간다", () => {
+  it("안내 문구는 744 미만 '#태그 또는 이름'(보드 HomeMobile), 이상은 데스크탑 문구이고 폭이 바뀌면 따라간다", () => {
     mobile(true);
     const { unmount } = renderWithRouter(<HeaderSearchField variant="home" />);
     expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
@@ -190,13 +190,13 @@ describe("HeaderSearchField — 홈", () => {
     expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
   });
 
-  it("헤더 칸은 폭과 상관없이 데스크탑 문구다(1024 미만에서는 헤더 칸이 숨는다)", () => {
+  it("헤더 칸은 폭과 상관없이 데스크탑 문구다(744 미만에서는 헤더 칸이 숨는다)", () => {
     mobile(true);
     renderWithRouter(<HeaderSearchField variant="header" />);
     expect(field()).toHaveAttribute("placeholder", "#태그 · 플레이어 · 클럽 · 브롤러 · 맵");
   });
 
-  it("1024 미만에서 빈 칸 제출도 /search 로 간다", async () => {
+  it("744 미만에서 빈 칸 제출도 /search 로 간다", async () => {
     const user = userEvent.setup();
     mobile(true);
     const { router } = renderWithRouter(<HeaderSearchField variant="home" />);
@@ -482,8 +482,8 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
     expect(await within(region).findByRole("link", { name: /콜트/ })).toHaveAttribute("href", "/brawlers/16000001");
   });
 
-  // 데스크탑 /search 에서 SearchPageSlot 은 lg:hidden 이라 보이지 않는다: page 칸이 열린 것으로 보아 최근 검색 재검증을 내지 않는다.
-  it("1024 이상(matchMedia 거짓)에서는 page 칸이 열리지 않는다: 목록 없음, 최근 검색 재검증 요청 없음", async () => {
+  // 데스크탑 /search 에서 SearchPageSlot 은 md:hidden 이라 보이지 않는다: page 칸이 열린 것으로 보아 최근 검색 재검증을 내지 않는다.
+  it("744 이상(matchMedia 거짓)에서는 page 칸이 열리지 않는다: 목록 없음, 최근 검색 재검증 요청 없음", async () => {
     mobile(false);
     localStorage.setItem(
       RECENTS_KEY,

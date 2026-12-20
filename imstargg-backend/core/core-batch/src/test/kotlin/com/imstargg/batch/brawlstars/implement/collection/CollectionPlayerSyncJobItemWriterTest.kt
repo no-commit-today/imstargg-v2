@@ -24,10 +24,6 @@ import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.LocalDate
 
-/**
- * 운영에서 쓰기는 청크 트랜잭션 안에서 돈다. 여기서는 [TransactionTemplate] 으로 그 트랜잭션을 흉내 내고,
- * 단언은 다른 트랜잭션에서 다시 읽은 값으로 한다(표시 켜기는 커밋 때 나간다).
- */
 @ExtendWith(OutputCaptureExtension::class)
 class CollectionPlayerSyncJobItemWriterTest(
     private val collectionPlayerJpaRepository: CollectionPlayerJpaRepository,
@@ -63,7 +59,7 @@ class CollectionPlayerSyncJobItemWriterTest(
                 .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
                 .build(),
         )
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = true), battle)
@@ -78,7 +74,7 @@ class CollectionPlayerSyncJobItemWriterTest(
     @Test
     fun `팀원 행으로 저장된 전투의 태그도 등록한다`() {
         val tags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
-        val battle = support.saveResultBattle("k1", tags.chunked(3), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = tags.chunked(3), storage = TeamsStorage.ROWS)
 
         writeInTransaction(writerOf(statsTarget = true), battle)
 
@@ -89,8 +85,8 @@ class CollectionPlayerSyncJobItemWriterTest(
     fun `문서 행과 팀원 행이 섞인 묶음의 태그를 모두 등록한다`() {
         val documentTags = listOf("#AAA1", "#AAA2", "#AAA3", "#BBB1", "#BBB2", "#BBB3")
         val rowTags = listOf("#CCC1", "#CCC2", "#CCC3", "#DDD1", "#DDD2", "#DDD3")
-        val document = support.saveResultBattle("k1", documentTags.chunked(3), TeamsStorage.DOCUMENT)
-        val rows = support.saveResultBattle("k2", rowTags.chunked(3), TeamsStorage.ROWS)
+        val document = support.saveResultBattle(battleKey = "k1", teams = documentTags.chunked(3), storage = TeamsStorage.DOCUMENT)
+        val rows = support.saveResultBattle(battleKey = "k2", teams = rowTags.chunked(3), storage = TeamsStorage.ROWS)
 
         writeInTransaction(writerOf(statsTarget = true), document, rows)
 
@@ -101,7 +97,7 @@ class CollectionPlayerSyncJobItemWriterTest(
     @Test
     fun `없는 태그는 표시해서 넣는다`() {
         // given
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = true), battle)
@@ -120,7 +116,7 @@ class CollectionPlayerSyncJobItemWriterTest(
                 .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
                 .build(),
         )
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = true), battle)
@@ -137,7 +133,7 @@ class CollectionPlayerSyncJobItemWriterTest(
         // given
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#A").withStatsTarget(true).build())
         val before = playersByTag().getValue("#A").updatedAt
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = true), battle)
@@ -152,7 +148,7 @@ class CollectionPlayerSyncJobItemWriterTest(
     fun `같은 묶음을 두 번 써도 줄 수와 표시가 같다`() {
         // given
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#A").withStatsTarget(false).build())
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B", "#C")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B", "#C")), storage = TeamsStorage.ROWS)
         writeInTransaction(writerOf(statsTarget = true), battle)
         val first = playersByTag().mapValues { it.value.statsTarget }
 
@@ -169,7 +165,7 @@ class CollectionPlayerSyncJobItemWriterTest(
     fun `표시 없이 넣는 쓰기는 없는 태그만 표시 없이 넣는다`() {
         // given
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#A").withStatsTarget(true).build())
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = false), battle)
@@ -184,7 +180,7 @@ class CollectionPlayerSyncJobItemWriterTest(
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#A").withStatsTarget(true).build())
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#B").withStatsTarget(false).build())
         val before = playersByTag().mapValues { listOf(it.value.statsTarget, it.value.updatedAt) }
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B")), TeamsStorage.ROWS)
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = false), battle)
@@ -198,25 +194,26 @@ class CollectionPlayerSyncJobItemWriterTest(
         // given
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#B").withStatsTarget(false).build())
         collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#C").withStatsTarget(true).build())
-        val battle = support.saveResultBattle("k1", listOf(listOf("#A", "#B", "#C")), TeamsStorage.ROWS)
-        val sut = writerOf(statsTarget = true, stepLabel = "summaryStep", date = LocalDate.of(2026, 11, 1))
+        val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B", "#C")), storage = TeamsStorage.ROWS)
+        val sut = writerOf(statsTarget = true, date = LocalDate.of(2026, 11, 1))
         writeInTransaction(sut, battle)
+        val jobExecution = MetaDataInstanceFactory.createJobExecution("summaryJob", 1L, 1L)
+        val stepExecution = MetaDataInstanceFactory.createStepExecution(jobExecution, "summaryStep", 1L)
 
         // when
-        sut.afterStep(MetaDataInstanceFactory.createStepExecution())
+        sut.afterStep(stepExecution)
 
         // then
-        val lines = output.lines().filter { it.contains("[statsPlayerSyncJob] 요약 step=summaryStep ") }
+        val lines = output.lines().filter { it.contains("[summaryJob] 요약 step=summaryStep ") }
         assertThat(lines).hasSize(1)
         assertThat(lines.single()).containsPattern(
-            """\[statsPlayerSyncJob] 요약 step=summaryStep date=2026-11-01 tags=3 inserted=1 marked=1 """ +
+            """\[summaryJob] 요약 step=summaryStep date=2026-11-01 tags=3 inserted=1 marked=1 """ +
                 """tagReadMs=\d+ existingReadMs=\d+ writeMs=\d+$""",
         )
     }
 
     private fun writerOf(
         statsTarget: Boolean,
-        stepLabel: String = "testStep",
         date: LocalDate = LocalDate.of(2026, 11, 1),
     ) = CollectionPlayerSyncJobItemWriter<CollectionResultBattleEntity>(
         collectionPlayerJpaRepository = collectionPlayerJpaRepository,
@@ -225,7 +222,6 @@ class CollectionPlayerSyncJobItemWriterTest(
             tagReader.resultTagsOf(battles)
         },
         statsTarget = statsTarget,
-        stepLabel = stepLabel,
         date = date,
     )
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>게임 그림 더하기 — 표정 핀 · 셀렉트</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="ds/imstargg/components/StatePin.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.t-page { display: grid; gap: var(--space-48); padding: var(--space-48); background: var(--canvas); color: var(--ink); font-family: var(--font-sans); }
+.t-block { display: grid; gap: var(--space-16); }
+.t-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
+.t-shot { display: grid; gap: var(--space-8); margin: 0; }
+.t-shot > img { display: block; height: auto; border-radius: var(--radius-12); outline: 1px solid var(--line); }
+.t-states { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-16); }
+.t-state { display: grid; justify-items: center; align-content: start; gap: var(--space-12); padding: var(--space-24) var(--space-12); border-radius: var(--radius-12); background: var(--surface); text-align: center; }
+</style>
+</helmet>
+<div class="t-page">
+<section class="t-block"><h2 class="title-1 l-reset">빈 화면의 선 아이콘을 브롤러 표정 핀으로</h2><div class="t-states"><div class="t-state"><img class="isg-state__pin" src="/_blob/132436c50aed873c3a8c6bf6380c551d" alt=""><span class="body">최근 전투 기록이 없어요</span><span class="small" style="color: var(--ink-2)">기록 없음</span></div><div class="t-state"><img class="isg-state__pin" src="/_blob/9d323aa93b887cea0267419e8b7fdaf6" alt=""><span class="body">이 유형의 전투가 없어요</span><span class="small" style="color: var(--ink-2)">찾은 결과 없음</span></div><div class="t-state"><img class="isg-state__pin" src="/_blob/44cae5eff8a7976578df0612912b5afc" alt=""><span class="body">데이터가 부족해요</span><span class="small" style="color: var(--ink-2)">데이터 부족</span></div><div class="t-state"><img class="isg-state__pin" src="/_blob/b90e99b4e65766c869fcabd829375fb2" alt=""><span class="body">통계를 준비하고 있어요</span><span class="small" style="color: var(--ink-2)">준비 중</span></div><div class="t-state"><img class="isg-state__pin" src="/_blob/10d2dc23474e0c3130f342392105f16d" alt=""><span class="body">이 모드는 통계를 제공하지 않아요</span><span class="small" style="color: var(--ink-2)">통계 미지원 모드</span></div><div class="t-state"><img class="isg-state__pin" src="/_blob/28186d2be722ca8192c36da2814e8242" alt=""><span class="body">통계를 불러오지 못했어요</span><span class="small" style="color: var(--ink-2)">불러오기 실패</span></div></div></section>
+<section class="t-block"><h2 class="title-1 l-reset">표정 핀의 실제 화면 · 데스크탑</h2><div class="t-row"><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 이름으로 찾은 결과 없음</figcaption><img src="/_blob/19d773cbc5e8d5961b43cb10c4a42818" width="720" alt="앞 · 이름으로 찾은 결과 없음"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 이름으로 찾은 결과 없음</figcaption><img src="/_blob/6034d9c4d92deea4b1da865129fda62d" width="720" alt="바꾼 뒤 · 이름으로 찾은 결과 없음"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 통계 미지원 모드</figcaption><img src="/_blob/26488fc887069a821be8d83f06053a75" width="720" alt="앞 · 통계 미지원 모드"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 통계 미지원 모드</figcaption><img src="/_blob/ea9fdfc0529657dcca8e4971eb7db051" width="720" alt="바꾼 뒤 · 통계 미지원 모드"></figure></div></section>
+<section class="t-block"><h2 class="title-1 l-reset">표정 핀의 실제 화면 · 모바일</h2><div class="t-row"><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 찾은 결과 없음</figcaption><img src="/_blob/a8f6148bc3dfa75160abacb67c19d5af" width="350" alt="앞 · 찾은 결과 없음"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 찾은 결과 없음</figcaption><img src="/_blob/8bb38b2b1939742ce4ffc840b453edd7" width="350" alt="바꾼 뒤 · 찾은 결과 없음"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 기록 없음</figcaption><img src="/_blob/035eb8fe965f7cc37cfea712523a8fc1" width="350" alt="앞 · 기록 없음"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 기록 없음</figcaption><img src="/_blob/3baf91d668c4203a64d5682199d641a0" width="350" alt="바꾼 뒤 · 기록 없음"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 미지원 모드</figcaption><img src="/_blob/ba5fa9db655ddd9d13259aab6a14c8ec" width="350" alt="앞 · 미지원 모드"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 미지원 모드</figcaption><img src="/_blob/11ec90c05f762a3fb353368a655c7346" width="350" alt="바꾼 뒤 · 미지원 모드"></figure></div></section>
+<section class="t-block"><h2 class="title-1 l-reset">브롤러 셀렉트에 핀, 이벤트 셀렉트에 모드 그림 · 데스크탑</h2><div class="t-row"><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 브롤러 랭킹</figcaption><img src="/_blob/2fcc48dbbf67bf5dbb9982b384cfeb96" width="720" alt="앞 · 브롤러 랭킹"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 브롤러 랭킹</figcaption><img src="/_blob/175cf8fe6d2c12c735da59db87b437e7" width="720" alt="바꾼 뒤 · 브롤러 랭킹"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 브롤러 상세</figcaption><img src="/_blob/c603e3c74485b9fe4b695a0aac1de85c" width="720" alt="앞 · 브롤러 상세"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 브롤러 상세</figcaption><img src="/_blob/8da47b1271e68d146a27a18fa44e44b0" width="720" alt="바꾼 뒤 · 브롤러 상세"></figure></div></section>
+<section class="t-block"><h2 class="title-1 l-reset">셀렉트의 그림 · 모바일</h2><div class="t-row"><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 브롤러 랭킹</figcaption><img src="/_blob/b6ac9fc3a03889ab7cb657625e161ca8" width="350" alt="앞 · 브롤러 랭킹"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 브롤러 랭킹</figcaption><img src="/_blob/c40c24feab24f87606d4468c6e433052" width="350" alt="바꾼 뒤 · 브롤러 랭킹"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">앞 · 브롤러 상세</figcaption><img src="/_blob/310a365d7334512b1fa71111c7a540b9" width="350" alt="앞 · 브롤러 상세"></figure><figure class="t-shot"><figcaption class="small" style="color: var(--ink-2)">바꾼 뒤 · 브롤러 상세</figcaption><img src="/_blob/bf7dfba6aab990dc2ba19d4ea5d32d9a" width="350" alt="바꾼 뒤 · 브롤러 상세"></figure></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3072,"height":3070}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

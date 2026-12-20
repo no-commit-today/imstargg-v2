@@ -1,4 +1,4 @@
-/* source: design-system/out/tokens.css sha256:4ba4421e3bb51bb85d4a896d229fcf19bbc7d02762e5a14e96cd12916ee3f46c */
+/* source: design-system/out/tokens.css sha256:ef77b8ef807fb0bb4127aca7fc3cfe1333d7bc8e4c99a7d128b35f3b123afad3 */
 /* ImStarGG — generated from tokens.json */
 :root, [data-theme="light"] {
   --canvas: #f2f3f5;
@@ -23,8 +23,6 @@
   --header-ink-2: #9aa0ab;
   --header-field: #2b3039;
   --brand: #ffc60a;
-  --p1-bg: #fff3c4;
-  --p1-ink: var(--ink);
   --win-bg: #2563d9;
   --up: #2563d9;
   --down: #b42318;
@@ -110,8 +108,6 @@
   --header-ink-2: #9e9ea4;
   --header-field: #2c2c35;
   --brand: #ffc60a;
-  --p1-bg: #2b2410;
-  --p1-ink: #ffc60a;
   --win-bg: #6699f3;
   --up: #6699f3;
   --down: #ff9f97;
@@ -203,11 +199,10 @@
   --avatar-36: 36px;
   --avatar-64: 64px;
   --content-max: 1280px;
-  --content-max-mobile: 720px;
   --gutter-desktop: 24px;
   --gutter-mobile: 16px;
-  --breakpoint-desktop: 1024px;
-  --breakpoint-center: 768px;
+  --breakpoint-desktop: 744px;
+  --breakpoint-wide: 1024px;
   --font-sans: var(--font-pretendard), Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-game: var(--font-kobrawl), "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }

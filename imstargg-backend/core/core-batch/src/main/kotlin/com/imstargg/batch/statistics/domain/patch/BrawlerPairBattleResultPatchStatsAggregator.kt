@@ -39,10 +39,10 @@ class BrawlerPairBattleResultPatchStatsAggregator : PatchStatsAggregator<StatsRe
         val battleResult = EnumCodeType.findByCode<BattleResult>(battle.result) ?: return
 
         for (team in battle.playerTeams()) {
-            doAggregate(battle.id, team, battleType, battleResult)
+            doAggregate(battleId = battle.id, team = team, battleType = battleType, battleResult = battleResult)
         }
         for (team in battle.enemyTeams()) {
-            doAggregate(battle.id, team, battleType, battleResult.opposite())
+            doAggregate(battleId = battle.id, team = team, battleType = battleType, battleResult = battleResult.opposite())
         }
     }
 

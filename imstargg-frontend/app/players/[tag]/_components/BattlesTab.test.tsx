@@ -34,7 +34,7 @@ const player = (tag: string, name: string, b: ReturnType<typeof brawler>, trophi
 const GEM = { id: 15000007, mode: { id: 0, name: { ko: "젬그랩" }, iconImageUrl: null, resultType: "RESULT" }, mapName: { ko: "암석 광산" }, brawlStarsMapName: null, mapImageUrl: null };
 const SHOWDOWN = { id: 15000959, mode: { id: 6, name: { ko: "솔로 쇼다운" }, iconImageUrl: null, resultType: "RANK" }, mapName: { ko: "플라잉 판타지" }, brawlStarsMapName: null, mapImageUrl: null };
 
-function versus(i: number, result: "VICTORY" | "DEFEAT", over: Partial<BattleResponse> = {}): BattleResponse {
+function versus(i: number, result: "VICTORY" | "DEFEAT" | "DRAW", over: Partial<BattleResponse> = {}): BattleResponse {
   return {
     battleTime: new Date(Date.UTC(2026, 11, 7, 23, 0) - i * 60_000).toISOString(),
     event: GEM as BattleResponse["event"],
@@ -89,7 +89,7 @@ describe("BattlesTab", () => {
     const calls = useMore([]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, true)} />);
     const summary = screen.getByRole("region", { name: "최근 25전투 요약" });
-    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패");
+    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패 · 트로피 +9"); // -6 + (경쟁전 없음) + 8 + 7
     expect(within(summary).getByRole("img", { name: "최근 4전투 승률 75%, 3승 1패" })).toBeInTheDocument();
     expect(within(summary).getByRole("list", { name: "역할별 전투 수" })).toBeInTheDocument();
     const list = screen.getByRole("region", { name: "최근 전투" });
@@ -100,9 +100,20 @@ describe("BattlesTab", () => {
     expect(within(list).getByText("#2")).toHaveClass("isg-result--rank");
     expect(within(list).getAllByText("경쟁전").length).toBeGreaterThan(0);
     expect(within(list).getByText("솔로 · 10명")).toBeInTheDocument();
-    // 모드별 승률은 1024 경계로 두 벌(사이드 카드 · 접는 카드).
+    // 모드별 승률은 744 경계로 두 벌(사이드 카드 · 접는 카드).
     expect(screen.getAllByRole("heading", { name: "모드별 승률" })).toHaveLength(2);
     expect(calls).toHaveLength(0);
+  });
+
+  it("무승부가 있으면 승패 사이에 적고, 모두 무승부면 도넛은 패배 색이 아닌 빈 고리다", () => {
+    useMore([]);
+    const { unmount } = renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(1, "VICTORY"), versus(2, "DRAW"), versus(3, "DEFEAT")], false)} />);
+    expect(screen.getByRole("img", { name: "최근 3전투 승률 50%, 1승 1무 1패" }).querySelector(".isg-donut__defeat")).not.toBeNull();
+    unmount();
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(1, "DRAW")], false)} />);
+    const donut = screen.getByRole("img", { name: "최근 1전투, 0승 1무 0패" });
+    expect(donut.querySelector(".isg-donut__track")).not.toBeNull();
+    expect(donut.querySelector(".isg-donut__defeat")).toBeNull();
   });
 
   it("더 보기: 다음 쪽(offset 25)을 붙이고, 끝이면 '더 이상 기록이 없어요'", async () => {
@@ -196,8 +207,17 @@ describe("BattlesTab", () => {
     const theirs = within(panel).getByRole("region", { name: "상대 팀 승리" });
     expect(within(ours).getByRole("link", { name: "방랑하는고래" })).toHaveAttribute("href", "/players/%232LYV0CGPJ");
     expect(within(ours).getByRole("link", { name: "방랑하는고래" }).closest("li")).toHaveAttribute("data-me");
-    expect(within(theirs).getByText("스타")).toBeInTheDocument();
+    expect(within(theirs).getByText("스타플레이어")).toBeInTheDocument();
+    expect(within(ours).queryByText("스타플레이어")).not.toBeInTheDocument();
     expect(within(theirs).getByText("840")).toBeInTheDocument();
+  });
+
+  it("접힌 행: 내가 스타플레이어였던 전투에만 파워 뒤에 별을 둔다", () => {
+    useMore([]);
+    renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(0, "VICTORY", { starPlayerTag: TAG }), versus(1, "DEFEAT"), SOLO], false)} />);
+    const marks = screen.getAllByText("스타플레이어");
+    expect(marks).toHaveLength(1);
+    expect(marks[0].closest("li")).toHaveAttribute("data-result", "victory");
   });
 
   it("쇼다운을 펼치면 순위 카드 열 장, 내 카드 표시", async () => {
@@ -257,7 +277,7 @@ describe("BattlesTab", () => {
     expect(screen.queryByText("전투 기록을 불러오지 못했어요")).toBeNull();
     // 다시 시도가 받은 첫 쪽으로 요약 · 모드별 승률도 그린다(서버 첫 쪽이 있을 때와 같은 글자)
     const summary = screen.getByRole("region", { name: "최근 25전투 요약" });
-    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패");
+    expect(summary).toHaveTextContent("최근 4전투 · 3승 1패 · 트로피 +9"); // -6 + (경쟁전 없음) + 8 + 7
     expect(within(summary).getByRole("img", { name: "최근 4전투 승률 75%, 3승 1패" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { name: "모드별 승률" })).toHaveLength(2);
   });

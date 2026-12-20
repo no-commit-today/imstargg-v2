@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { BrawlerAvatar, GameImage } from "@/ds/components";
+import { BrawlerAvatar, Delta, GameImage } from "@/ds/components";
 import { percentInt, percentText } from "../_lib/labels";
 import type { RecentSummaryView } from "../_lib/recentBattles";
 
 /**
- * 최근 25전투 요약 카드(README RecentSummary, 보드 PlayerDesktop · PlayerMobile). 승률 도넛 · 많이 쓴 브롤러(1024 이상) ·
- * 역할 막대. 유형 칩이 없어(백엔드에 유형 인자가 없다) 머리 줄은 늘 '최근 N전투 · W승 L패' 다(N = 센 전투 수).
+ * 최근 25전투 요약 카드(README RecentSummary, 보드 PlayerDesktop · PlayerMobile). 승률 도넛 · 많이 쓴 브롤러(744 이상) ·
+ * 역할 막대. 유형 칩이 없어(백엔드에 유형 인자가 없다) 머리 줄은 늘 '최근 N전투 · W승 L패 · 트로피 +84' 다(N = 센 전투 수, 무승부가 있으면 'W승 D무 L패').
+ * 승도 패도 없으면(모두 무승부) 도넛은 빈 고리다.
  */
 export function RecentSummary({ view }: { view: RecentSummaryView }) {
   const pct = percentInt(view.winRate);
-  const record = `${view.victories}승 ${view.defeats}패`;
+  const { record } = view;
   return (
     <section className="isg-card" aria-label="최근 25전투 요약">
       <div className="isg-card__body pt-16">
@@ -17,6 +18,12 @@ export function RecentSummary({ view }: { view: RecentSummaryView }) {
           <p className="isg-recent__title">
             {`최근 ${view.counted}전투 · `}
             <strong>{record}</strong>
+            {view.trophyChange !== null ? (
+              <>
+                {" · 트로피 "}
+                <Delta value={view.trophyChange} />
+              </>
+            ) : null}
           </p>
           <div className="isg-recent__body">
             <div
@@ -27,15 +34,21 @@ export function RecentSummary({ view }: { view: RecentSummaryView }) {
               }
             >
               <svg viewBox="0 0 36 36" aria-hidden="true">
-                <circle className="isg-donut__defeat" cx="18" cy="18" r="15.915" />
-                <circle className="isg-donut__victory" cx="18" cy="18" r="15.915" strokeDasharray={`${pct ?? 0} ${100 - (pct ?? 0)}`} />
+                {pct === null ? (
+                  <circle className="isg-donut__track" cx="18" cy="18" r="15.915" />
+                ) : (
+                  <>
+                    <circle className="isg-donut__defeat" cx="18" cy="18" r="15.915" />
+                    <circle className="isg-donut__victory" cx="18" cy="18" r="15.915" strokeDasharray={`${pct} ${100 - pct}`} />
+                  </>
+                )}
               </svg>
               <span className="isg-donut__pct" aria-hidden="true">
                 {percentText(view.winRate)}
               </span>
             </div>
-            {/* 많이 쓴 브롤러는 1024 이상에만(README: 1024 미만은 첫 화면에 방금 한 판이 들게 두지 않는다). */}
-            <div className="isg-recent__group max-lg:hidden">
+            {/* 많이 쓴 브롤러는 744 이상에만(README: 744 미만은 첫 화면에 방금 한 판이 들게 두지 않는다). */}
+            <div className="isg-recent__group max-md:hidden">
               <p className="isg-recent__label">많이 쓴 브롤러</p>
               <ul className="isg-recent__tops">
                 {view.tops.map((t) => (

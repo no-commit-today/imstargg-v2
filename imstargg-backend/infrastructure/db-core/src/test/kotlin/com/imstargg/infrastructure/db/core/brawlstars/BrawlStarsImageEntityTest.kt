@@ -110,11 +110,16 @@ class BrawlStarsImageEntityTest {
         // when
         val result =
             (BrawlStarsImageType.entries - BrawlStarsImageType.BRAWLER_PRESTIGE_ICON)
-                .associateWith { BrawlStarsImageEntity.storedName(it, 1L, "webp") }
+                .associateWith { BrawlStarsImageEntity.storedName(type = it, brawlStarsId = 1L, ext = "webp") }
 
         // then
         assertThat(result).containsExactlyInAnyOrderEntriesOf(expected)
-        assertThatThrownBy { BrawlStarsImageEntity.storedName(BrawlStarsImageType.BRAWLER_PRESTIGE_ICON, 1L, "webp") }
-            .isInstanceOf(IllegalStateException::class.java)
+        assertThatThrownBy {
+            BrawlStarsImageEntity.storedName(
+                type = BrawlStarsImageType.BRAWLER_PRESTIGE_ICON,
+                brawlStarsId = 1L,
+                ext = "webp",
+            )
+        }.isInstanceOf(IllegalStateException::class.java)
     }
 }

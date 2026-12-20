@@ -28,7 +28,7 @@ export type BrawlerInfoPopoverProps = {
 /**
  * 브롤러 정보 창(README BrawlerInfoPopover): `div.isg-popover.isg-float[role=dialog][aria-labelledby]`.
  * 비모달 Radix Popover 다(aria-modal 없음, 바깥을 누르거나 Esc 로 닫힘). 열면 닫기 버튼으로 포커스를 옮기고,
- * 닫히면 연 버튼으로 돌린다. 1024 이상은 누른 자리 아래, 미만은 하단 탭 위에 붙는다(`src/ds/styles/radix.css`).
+ * 닫히면 연 버튼으로 돌린다. 744 이상은 누른 자리 아래, 미만은 하단 탭 위에 붙는다(`src/ds/styles/radix.css`).
  */
 export function BrawlerInfoPopover({
   trigger,

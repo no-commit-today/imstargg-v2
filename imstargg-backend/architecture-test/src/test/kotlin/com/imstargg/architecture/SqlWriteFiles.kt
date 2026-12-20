@@ -16,7 +16,7 @@ fun sqlWriteFiles(sourceRoots: List<String>): Set<Violation> =
     readSourceFiles(sourceRoots)
         .flatMap { file ->
             val source = sourceFileOf(file)
-            sqlWriteRulesOf(file).map { Violation(it, source, "") }
+            sqlWriteRulesOf(file).map { Violation(rule = it, source = source, target = "") }
         }.toSet()
 
 private val QUERYDSL_CLAUSES =

@@ -22,7 +22,14 @@ internal sealed class CollectionTargetBattle(
         mode: String,
         type: String,
         val battleRank: Int,
-    ) : CollectionTargetBattle(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type)
+    ) : CollectionTargetBattle(
+            battle = battle,
+            eventBrawlStarsId = eventBrawlStarsId,
+            eventModeBrawlStarsId = eventModeBrawlStarsId,
+            eventMap = eventMap,
+            mode = mode,
+            type = type,
+        )
 
     class Result(
         battle: Battle,
@@ -32,5 +39,12 @@ internal sealed class CollectionTargetBattle(
         mode: String,
         type: String,
         val result: String,
-    ) : CollectionTargetBattle(battle, eventBrawlStarsId, eventModeBrawlStarsId, eventMap, mode, type)
+    ) : CollectionTargetBattle(
+            battle = battle,
+            eventBrawlStarsId = eventBrawlStarsId,
+            eventModeBrawlStarsId = eventModeBrawlStarsId,
+            eventMap = eventMap,
+            mode = mode,
+            type = type,
+        )
 }

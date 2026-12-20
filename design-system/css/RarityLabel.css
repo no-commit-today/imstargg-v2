@@ -24,4 +24,4 @@
 .isg-rarity[data-rarity="mythic"] .isg-rarity__swatch { background: var(--rarity-mythic); }
 .isg-rarity[data-rarity="legendary"] .isg-rarity__swatch { background: var(--rarity-legendary); }
 .isg-rarity[data-rarity="ultra"] .isg-rarity__swatch { background: var(--rarity-ultra-00); }
-.isg-rarity__swatch > .isg-ultra { position: absolute; inset: 0; }
+.isg-rarity__swatch > .isg-ultra { position: absolute; inset: 0; background-size: auto 450%; } /* 12px 색 칸에는 두 줄만: 9칸을 다 넣으면 칸이 1px 라 뭉개진다 */

@@ -198,7 +198,7 @@ describe("EventScreen — 결과형", () => {
     const crumbs = screen.getByRole("navigation", { name: "경로" });
     expect(within(crumbs).getByRole("link", { name: "이벤트" })).toHaveAttribute("href", "/events");
     expect(within(crumbs).getByText("인기 급증")).toHaveAttribute("aria-current", "page");
-    expect(crumbs).toHaveClass("max-lg:hidden");
+    expect(crumbs).toHaveClass("max-md:hidden");
 
     expect(screen.getByRole("heading", { level: 1, name: "인기 급증" })).toHaveClass("isg-sr");
     const hero = container.querySelector<HTMLElement>(".isg-event")!;
@@ -225,7 +225,7 @@ describe("EventScreen — 결과형", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("1024 미만 펼친 행: 전체 대비 · 전체 승률 · 전투(짝 없음)", async () => {
+  it("744 미만 펼친 행: 전체 대비 · 전체 승률 · 전투(짝 없음)", async () => {
     useStatsApi();
     const user = userEvent.setup();
     renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
@@ -241,7 +241,7 @@ describe("EventScreen — 결과형", () => {
     expect(within(table()).queryByRole("columnheader", { name: /밴률/ })).toBeNull();
   });
 
-  it("밴률: 이벤트 통계에 값이 있으면 픽률 뒤 · 전체 대비 앞 열이고, 1024 미만 펼친 행의 첫 항목이다", async () => {
+  it("밴률: 이벤트 통계에 값이 있으면 픽률 뒤 · 전체 대비 앞 열이고, 744 미만 펼친 행의 첫 항목이다", async () => {
     useStatsApi({ event: { RANKED_MASTERS_PLUS: { body: EVENT_M } }, overall: { RANKED_MASTERS_PLUS: { body: OVERALL_M } } });
     const user = userEvent.setup();
     renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
@@ -457,6 +457,14 @@ describe("EventScreen — 순위형", () => {
     expect(calls.map((u) => Object.fromEntries(u.searchParams))).toEqual([
       { eventId: "15000959", tierRange: "TROPHY_2000_PLUS", patchDate: "2026-11-11" },
     ]);
+  });
+
+  it("기본 조건인데 0행이면 '데이터가 부족해요'(서버가 전투 하한 미만을 모두 뺀 이벤트, 되돌릴 것이 없어 초기화 없음)", () => {
+    renderWithRouter(<EventScreen {...rankData()} stats={{ type: "rank", patches: PATCHES, rank: [] }} />, { pathname: "/events/15000959" });
+    expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("group", { name: "거르기" })).toBeInTheDocument();
   });
 });
 

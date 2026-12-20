@@ -172,14 +172,24 @@ describe("BrawlerScreen", () => {
     expect(screen.getByText("46점")).toHaveClass("isg-keys__score");
     expect(screen.getByText(/^2,851,681전투 · 최근 업데이트: /)).toBeInTheDocument();
 
-    expect(firstRowCells("상대하기 어려운 브롤러")).toEqual(["선더 프로그", "27.7%", "39,660"]);
-    expect(firstRowCells("상대하기 쉬운 브롤러")).toEqual(["웬디", "55.2%", "3,311"]);
+    expect(firstRowCells("콜트에게 어려운 상대")).toEqual(["선더 프로그", "27.7%", "39,660"]);
+    expect(firstRowCells("콜트에게 쉬운 상대")).toEqual(["웬디", "55.2%", "3,311"]);
     expect(firstRowCells("함께하면 좋은 브롤러")).toEqual(["선더 프로그", "64.2%", "19,297"]);
-    expect(firstRowCells("함께하면 좋은 3인 조합")).toEqual(["빈스, 선더 프로그", "77.7%", "367"]);
-    expect(rowNames("상대하기 어려운 브롤러")).toEqual(["선더 프로그", "빈스", "행크", "루", "올리"]);
-    expect(within(screen.getByRole("table", { name: "상대하기 어려운 브롤러" })).getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
+    // 3인 줄은 갈 곳이 둘이라 행 링크 없이 한 사람마다 [초상 이름] 링크 하나다
+    const trioRow = within(screen.getByRole("table", { name: "함께하면 좋은 3인 조합" })).getAllByRole("row")[1];
+    expect(within(trioRow).getAllByRole("cell").slice(1).map((td) => td.textContent)).toEqual(["77.7%", "367"]);
+    expect(within(trioRow).getAllByRole("link")).toHaveLength(2);
+    for (const name of ["빈스", "선더 프로그"]) {
+      const a = within(trioRow).getByRole("link", { name });
+      expect(a).toHaveClass("isg-table__member");
+      expect(a).toHaveAttribute("href", expect.stringMatching(/^\/brawlers\/\d+$/));
+      expect(a.querySelector(".isg-avatar")).not.toBeNull();
+    }
+    expect(trioRow.querySelector(".isg-table__link")).toBeNull();
+    expect(rowNames("콜트에게 어려운 상대")).toEqual(["선더 프로그", "빈스", "행크", "루", "올리"]);
+    expect(within(screen.getByRole("table", { name: "콜트에게 어려운 상대" })).getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
       "상대",
-      "콜트 승률",
+      "승률",
       "전투",
     ]);
     expect(within(screen.getByRole("table", { name: "함께하면 좋은 3인 조합" })).getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
@@ -258,7 +268,7 @@ describe("BrawlerScreen", () => {
       ["빌드", "#build"],
       ["랭킹", "#ranking"],
     ]);
-    expect(within(toc).getByRole("link", { name: "랭킹" })).toHaveClass("max-lg:hidden");
+    expect(within(toc).getByRole("link", { name: "랭킹" })).toHaveClass("max-md:hidden");
   });
 
   it("이벤트를 바꾸면 RSC 요청 없이 머리 1인 통계만 그 이벤트로 다시 받고, 상성 · 2인 · 3인은 그대로다", async () => {
@@ -268,8 +278,12 @@ describe("BrawlerScreen", () => {
     });
     renderWithProviders(<BrawlerScreen {...pageData()} />);
 
+    // '이기는 법' 은 이벤트를 따르지 않는다: 이벤트를 골랐을 때만 '모든 이벤트' 를 단다.
+    const matchups = screen.getByRole("heading", { name: "이기는 법" }).closest("section") as HTMLElement;
+    expect(within(matchups).queryByText("모든 이벤트")).toBeNull();
     await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
     expect(window.location.search).toBe("?event=15000007");
+    expect(within(matchups).getByText("모든 이벤트")).toBeInTheDocument();
     // 받는 동안 머리는 앞 조건(모든 이벤트) 값을 두지 않고 받는 중이다
     await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
     expect(within(hero()).queryByText("46.2%")).toBeNull();
@@ -308,7 +322,7 @@ describe("BrawlerScreen", () => {
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
   });
 
-  it("값을 본 뒤 캐시 없는 조건으로 바꾸면 머리 · 1024 미만 띠 · 메타 줄이 곧바로 지연 없는 덩어리이고, 칸 구성은 값일 때와 같으며 앞 숫자는 없다", async () => {
+  it("값을 본 뒤 캐시 없는 조건으로 바꾸면 머리 · 744 미만 띠 · 메타 줄이 곧바로 지연 없는 덩어리이고, 칸 구성은 값일 때와 같으며 앞 숫자는 없다", async () => {
     const user = userEvent.setup();
     useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
     const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
@@ -396,13 +410,13 @@ describe("BrawlerScreen", () => {
     await pick(user, /티어 구간/, "트로피 2,000+");
     expect(window.location.search).toBe("?tier=TROPHY_2000_PLUS");
     expect(window.location.hash).toBe("#build");
-    const hard = () => screen.getByRole("table", { name: "상대하기 어려운 브롤러" });
+    const hard = () => screen.getByRole("table", { name: "콜트에게 어려운 상대" });
     await waitFor(() => expect(hard()).toHaveAttribute("aria-busy", "true"));
-    expect(rowNames("상대하기 어려운 브롤러")).toHaveLength(5);
+    expect(rowNames("콜트에게 어려운 상대")).toHaveLength(5);
 
-    await waitFor(() => expect(rowNames("상대하기 어려운 브롤러")).toEqual(["선더 프로그"]));
+    await waitFor(() => expect(rowNames("콜트에게 어려운 상대")).toEqual(["선더 프로그"]));
     expect(hard()).not.toHaveAttribute("aria-busy");
-    expect(firstRowCells("상대하기 어려운 브롤러")).toEqual(["선더 프로그", "30.0%", "5,000"]);
+    expect(firstRowCells("콜트에게 어려운 상대")).toEqual(["선더 프로그", "30.0%", "5,000"]);
     // 3인이 비면 카드에 '데이터가 부족해요'
     const trio = screen.getByRole("region", { name: "함께하면 좋은 3인 조합" });
     expect(await within(trio).findByText("데이터가 부족해요")).toBeInTheDocument();
@@ -441,7 +455,7 @@ describe("BrawlerScreen", () => {
       "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
     });
     renderWithProviders(<BrawlerScreen {...pageData()} />);
-    const hardCard = () => screen.getByRole("region", { name: "상대하기 어려운 브롤러" });
+    const hardCard = () => screen.getByRole("region", { name: "콜트에게 어려운 상대" });
     expect(await within(hardCard()).findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     fail = false;
     const retry = within(hardCard()).getByRole("button", { name: "다시 시도" });
@@ -449,10 +463,10 @@ describe("BrawlerScreen", () => {
     await user.click(retry);
     await waitFor(() => expect(retry).toHaveAttribute("aria-busy", "true"));
     await user.click(retry);
-    await waitFor(() => expect(rowNames("상대하기 어려운 브롤러")[0]).toBe("선더 프로그"));
+    await waitFor(() => expect(rowNames("콜트에게 어려운 상대")[0]).toBe("선더 프로그"));
     expect(api.count("/v1/statistics/brawler/enemy/result")).toBe(before + 1);
     // 누른 단추가 사라져도 포커스가 문서 처음으로 빠지지 않고 그 카드의 제목으로 간다
-    expect(within(hardCard()).getByRole("heading", { name: "상대하기 어려운 브롤러" })).toHaveFocus();
+    expect(within(hardCard()).getByRole("heading", { name: "콜트에게 어려운 상대" })).toHaveFocus();
   });
 
   it("상대 두 카드는 한 쿼리라도 [다시 시도] 를 누른 카드(쉬운 상대)의 제목으로 포커스가 간다", async () => {
@@ -466,12 +480,12 @@ describe("BrawlerScreen", () => {
       "/v1/statistics/brawler/trio/result": () => ({ body: trioColt }),
     });
     renderWithProviders(<BrawlerScreen {...pageData()} />);
-    const easyCard = () => screen.getByRole("region", { name: "상대하기 쉬운 브롤러" });
+    const easyCard = () => screen.getByRole("region", { name: "콜트에게 쉬운 상대" });
     expect(await within(easyCard()).findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
     fail = false;
     await user.click(within(easyCard()).getByRole("button", { name: "다시 시도" }));
     await waitFor(() => expect(within(easyCard()).queryByRole("button", { name: "다시 시도" })).toBeNull());
-    expect(within(easyCard()).getByRole("heading", { name: "상대하기 쉬운 브롤러" })).toHaveFocus();
+    expect(within(easyCard()).getByRole("heading", { name: "콜트에게 쉬운 상대" })).toHaveFocus();
   });
 
   it.each([
@@ -547,11 +561,11 @@ describe("BrawlerScreen", () => {
     const user = userEvent.setup();
     useApi();
     renderWithProviders(<BrawlerScreen {...pageData()} />);
-    const hardCard = screen.getByRole("region", { name: "상대하기 어려운 브롤러" });
+    const hardCard = screen.getByRole("region", { name: "콜트에게 어려운 상대" });
     const open = within(hardCard).getByRole("button", { name: "전체 보기" });
     expect(open).toHaveAttribute("aria-haspopup", "dialog");
     await user.click(open);
-    const dialog = await screen.findByRole("dialog", { name: "콜트가 상대하기 어려운 브롤러" });
+    const dialog = await screen.findByRole("dialog", { name: "콜트에게 어려운 상대" });
     const rows = within(within(dialog).getByRole("table")).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(enemyColt.content.length);
     expect(within(rows[9]).getByText("미스터 P")).toBeInTheDocument();
@@ -564,24 +578,24 @@ describe("BrawlerScreen", () => {
     expect(await screen.findByRole("dialog", { name: "콜트와 함께하면 좋은 3인 조합" })).toBeInTheDocument();
   });
 
-  it("1024 미만 세그먼트로 보이는 카드를 고른다(데스크탑은 넷 다 보인다)", async () => {
+  it("744 미만 세그먼트로 보이는 카드를 고른다(데스크탑은 넷 다 보인다)", async () => {
     const user = userEvent.setup();
     useApi();
     renderWithProviders(<BrawlerScreen {...pageData()} />);
     const card = (name: string) => screen.getByRole("region", { name });
     const enemySeg = screen.getByRole("radiogroup", { name: "상대 목록" });
-    expect(enemySeg).toHaveClass("lg:hidden");
-    expect(card("상대하기 어려운 브롤러")).not.toHaveClass("max-lg:hidden");
-    expect(card("상대하기 쉬운 브롤러")).toHaveClass("max-lg:hidden");
+    expect(enemySeg).toHaveClass("md:hidden");
+    expect(card("콜트에게 어려운 상대")).not.toHaveClass("max-md:hidden");
+    expect(card("콜트에게 쉬운 상대")).toHaveClass("max-md:hidden");
     await user.click(within(enemySeg).getByRole("radio", { name: "쉬운 상대" }));
-    expect(card("상대하기 어려운 브롤러")).toHaveClass("max-lg:hidden");
-    expect(card("상대하기 쉬운 브롤러")).not.toHaveClass("max-lg:hidden");
+    expect(card("콜트에게 어려운 상대")).toHaveClass("max-md:hidden");
+    expect(card("콜트에게 쉬운 상대")).not.toHaveClass("max-md:hidden");
 
     const comboSeg = screen.getByRole("radiogroup", { name: "조합 목록" });
-    expect(card("함께하면 좋은 3인 조합")).toHaveClass("max-lg:hidden");
+    expect(card("함께하면 좋은 3인 조합")).toHaveClass("max-md:hidden");
     await user.click(within(comboSeg).getByRole("radio", { name: "3인 조합" }));
-    expect(card("함께하면 좋은 브롤러")).toHaveClass("max-lg:hidden");
-    expect(card("함께하면 좋은 3인 조합")).not.toHaveClass("max-lg:hidden");
+    expect(card("함께하면 좋은 브롤러")).toHaveClass("max-md:hidden");
+    expect(card("함께하면 좋은 3인 조합")).not.toHaveClass("max-md:hidden");
   });
 
   describe("경쟁전 밴률", () => {
@@ -657,7 +671,7 @@ describe("BrawlerScreen", () => {
     expect(screen.getAllByText("통계를 준비하고 있어요").length).toBeGreaterThan(0);
     expect(screen.queryByRole("group", { name: "통계 거르기" })).toBeNull();
     expect(screen.queryByRole("group", { name: "지표 거르기" })).toBeNull();
-    expect(screen.queryByRole("table", { name: "상대하기 어려운 브롤러" })).toBeNull();
+    expect(screen.queryByRole("table", { name: "콜트에게 어려운 상대" })).toBeNull();
     expect(screen.getByRole("region", { name: "빌드" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "콜트 랭킹" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
@@ -801,8 +815,8 @@ describe("BrawlerScreen", () => {
       "href",
       expect.stringMatching(/^\/players\//),
     );
-    await user.click(within(screen.getByRole("region", { name: "상대하기 어려운 브롤러" })).getByRole("button", { name: "전체 보기" }));
-    const dialog = await screen.findByRole("dialog", { name: "콜트가 상대하기 어려운 브롤러" });
+    await user.click(within(screen.getByRole("region", { name: "콜트에게 어려운 상대" })).getByRole("button", { name: "전체 보기" }));
+    const dialog = await screen.findByRole("dialog", { name: "콜트에게 어려운 상대" });
     expect(within(dialog).getByRole("link", { name: "미스터 P" })).toHaveAttribute("href", expect.stringMatching(/^\/brawlers\/\d+$/));
 
     const hrefs = () => prefetch.mock.calls.map((c) => (c as unknown[])[0] as string);

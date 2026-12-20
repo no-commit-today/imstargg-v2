@@ -78,7 +78,13 @@
     "ranked_legendary_1.png",
     "ranked_masters_1.png",
     "icon_ranked_front.png",
-    "icon_leaderboards.png"
+    "icon_leaderboards.png",
+    "icon_club_league_masters.webp",
+    "poco_sad_pin.png",
+    "shelly_phew_pin.png",
+    "8bit_sad_pin.png",
+    "sandy_pin.png",
+    "mortis_facepalm_pin.png"
    ],
    "files": {
     "icon_class_artillery.svg": {
@@ -224,6 +230,42 @@
      "blob": "0cab62bfb3a95a07f5b3165c183e2c54",
      "size": 9406,
      "type": "image/png"
+    },
+    "icon_club_league_masters.webp": {
+     "name": "icon_club_league_masters.webp",
+     "blob": "e470675005de65dd7ec746589ea38f89",
+     "size": 5044,
+     "type": "image/webp"
+    },
+    "poco_sad_pin.png": {
+     "name": "poco_sad_pin.png",
+     "blob": "f93abe47d9eea6fb4490cfb7d3493ef5",
+     "size": 10897,
+     "type": "image/png"
+    },
+    "shelly_phew_pin.png": {
+     "name": "shelly_phew_pin.png",
+     "blob": "3b2983d2b820db19058d757271ceaeea",
+     "size": 11940,
+     "type": "image/png"
+    },
+    "8bit_sad_pin.png": {
+     "name": "8bit_sad_pin.png",
+     "blob": "9623d627554b36bce63cb9ada63646bd",
+     "size": 4551,
+     "type": "image/png"
+    },
+    "sandy_pin.png": {
+     "name": "sandy_pin.png",
+     "blob": "c53396f247ec9b819194ef1c2fa258f9",
+     "size": 11220,
+     "type": "image/png"
+    },
+    "mortis_facepalm_pin.png": {
+     "name": "mortis_facepalm_pin.png",
+     "blob": "fff78ddb84cb9303c3a20316a1ce1120",
+     "size": 23501,
+     "type": "image/png"
     }
    }
   },
@@ -305,7 +347,10 @@
     "gear/62000004.webp",
     "brawler/buffy_gadget/16000001.webp",
     "brawler/buffy_starpower/16000001.webp",
-    "brawler/buffy_hypercharge/16000001.webp"
+    "brawler/buffy_hypercharge/16000001.webp",
+    "player/icon/28000000.png",
+    "player/icon/28000402.png",
+    "club/badge/8000021.png"
    ],
    "files": {
     "brawler/portrait/16000000.webp": {
@@ -757,6 +802,24 @@
      "blob": "557d73a3a5d2b3cca0fd227b3297b102",
      "size": 12868,
      "type": "image/webp"
+    },
+    "player/icon/28000000.png": {
+     "name": "player/icon/28000000.png",
+     "blob": "78c5f0e3f1c1c2a2b8e095dea7e48197",
+     "size": 2424,
+     "type": "image/png"
+    },
+    "player/icon/28000402.png": {
+     "name": "player/icon/28000402.png",
+     "blob": "34c508b793ae7d793187e6be0f6594c9",
+     "size": 5267,
+     "type": "image/png"
+    },
+    "club/badge/8000021.png": {
+     "name": "club/badge/8000021.png",
+     "blob": "0bf2843ce1c4f2fc4a5a2158a0752e07",
+     "size": 2101,
+     "type": "image/png"
     }
    }
   }
@@ -767,8 +830,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-14T10:49:25Z",
+  "at": "2026-12-19T15:45:41Z",
   "via": "Claude Code",
-  "note": "경쟁전 밴률의 자리(사람 승인 2026-12-14, 와이어프레임 결정 기록 49~51장 · 시안 70장). KeyMetric 면 띠(isg-keys)에 칸이 넷 이상이면 1024 미만은 2×2 로 줄을 바꾸는 규칙을 더했다(칸 수를 보고 바뀌어 따로 붙일 클래스 없음, 1024 이상은 한 줄). 브롤러 상세 1024 미만 지표 띠에 밴률이 들면 넷째 칸이 되는데, 한 줄 넷은 360 칸 68px 에 22px 값('100.0%' 85px · '50.3%' 71px)이 들지 않았다(운영 화면 실측). 2×2 는 칸 144px, 띠 높이 70 → 124px. BrawlerHero 1024 이상은 승률 · 픽률 뒤 밴률 칸(보조 줄 없음). DataTable 은 픽률 뒤 isg-col-wide 숫자 열 '밴률', 1024 미만은 펼친 행의 첫 항목, 조건에 따라 값이 통째로 없는 열(트로피 구간)은 열 · 칸 · 항목을 두지 않는다('–' 아님), 정렬에서 값이 없는 행은 끝. KeyMetric · BrawlerHero · DataTable README · 미리보기, bundle.css."
+  "note": "목록 · 표 자리의 상태(StateView)에서 24px 선 아이콘을 64px 감정 핀(isg-state__pin)으로 바꿨다(사람 결정 2026-12-20, 시안 결정 기록 76장). 실패 레온 · 기록 없음 포코 · 결과 없음 쉘리 · 데이터 부족 8비트 · 준비 중 샌디 · 미지원 모티스이고, Game 자산에 다섯 장을 더했다. 실패를 빨강으로 알리던 아이콘은 없어졌다. 표 칸과 브롤러 상세 머리의 데이터 부족은 선 아이콘(circle-dashed) 그대로다. Select: 브롤러에는 핀, 이벤트에는 모드 그림을 값 · 줄 앞에 둔다. 앞 변경: 데스크탑 모양을 744 부터(75장)."
  }
 }

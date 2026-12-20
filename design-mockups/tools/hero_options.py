@@ -7,7 +7,11 @@
   지표에 순위는 없다(사람 댓글 "순위는 빼고 싶어.", 디자인 시스템 1796523993-4092 반영).
 - 한 보드에 머리가 여럿이라 이름은 h1 이 아닌 p 다.
 """
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import state_pins  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent / "project"
 
@@ -95,7 +99,7 @@ def board():
     mobile_w = 'style="width: 328px"'  # 360 폭 화면의 내용 폭(좌우 여백 16)
 
     def mobile(name, insufficient=False, with_toc=True):
-        rest = ('<div class="isg-card"><div class="isg-state" data-kind="insufficient">%s<p class="isg-state__msg">데이터가 부족해요</p></div></div>' % CIRCLE_DASHED
+        rest = ('<div class="isg-card"><div class="isg-state" data-kind="insufficient">%s<p class="isg-state__msg">데이터가 부족해요</p></div></div>' % state_pins.pin("insufficient")
                 if insufficient else keys(name, "mobile") + '<p class="caption l-reset" style="color: var(--ink-2)">%s</p>' % META_LINE
                 + (toc("mobile") if with_toc else ''))
         return '<div class="l-stack-12" %s>%s%s%s</div>' % (mobile_w, hero(name, "mobile", insufficient), select("mobile"), rest)
@@ -165,5 +169,5 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
-    (PROJECT / "BrawlerHeroOptions.dc.html").write_text(HEAD + board() + TAIL, encoding="utf-8")
+    (PROJECT / "BrawlerHeroOptions.dc.html").write_text(state_pins.link(HEAD + board() + TAIL), encoding="utf-8")
     print("BrawlerHeroOptions.dc.html")

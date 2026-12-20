@@ -51,7 +51,12 @@ class BattleEventRepository(
                 ).associateBy { it.type to it.brawlStarsId }
 
         return eventEntities.map { eventEntity ->
-            toBattleEvent(eventEntity, mapNameMessages, modeNameMessages, images)
+            toBattleEvent(
+                eventEntity = eventEntity,
+                mapNameMessages = mapNameMessages,
+                modeNameMessages = modeNameMessages,
+                images = images,
+            )
         }
     }
 

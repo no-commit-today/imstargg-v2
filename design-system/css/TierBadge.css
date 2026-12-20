@@ -1,5 +1,5 @@
 /* 살짝 기운 칸(-8°) 안에 티어 글자 하나. 칸은 글자 뒤 ::before 에 깔아 글자는 곧게 선다.
-   크기는 모양을 따른다: 1024 미만 24px(글자 13px), 이상 28px(글자 14px) */
+   크기는 모양을 따른다: 744 미만 24px(글자 13px), 이상 28px(글자 14px) */
 .isg-tier {
   position: relative;
   isolation: isolate;

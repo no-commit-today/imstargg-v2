@@ -25,7 +25,11 @@ class BrawlStarsApiKeyInterceptorTest {
 
         // when
         repeat(3) {
-            sut.intercept(MockClientHttpRequest(HttpMethod.GET, URI.create("http://localhost/v1/brawlers")), ByteArray(0), execution)
+            sut.intercept(
+                request = MockClientHttpRequest(HttpMethod.GET, URI.create("http://localhost/v1/brawlers")),
+                body = ByteArray(0),
+                execution = execution,
+            )
         }
 
         // then

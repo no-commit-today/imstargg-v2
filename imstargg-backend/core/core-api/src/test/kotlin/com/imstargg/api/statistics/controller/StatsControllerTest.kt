@@ -159,7 +159,7 @@ class StatsControllerTest(
     @Test
     fun `옛 기간 파라미터가 함께 와도 무시한다`() {
         // given
-        every { statsQueryComposer.getBrawlerResultStats(any(), any(), any()) } returns
+        every { statsQueryComposer.getBrawlerResultStats(eventId = any(), tierRange = any(), patchDate = any()) } returns
             BrawlerResultStatsResponse(totalBattleCount = 0, items = emptyList())
 
         // when
@@ -199,7 +199,7 @@ class StatsControllerTest(
 
     @Test
     fun `pair result 응답 형태`() {
-        every { statsQueryComposer.getBrawlerPairResultStats(any(), any(), any()) } returns
+        every { statsQueryComposer.getBrawlerPairResultStats(brawlerId = any(), tierRange = any(), patchDate = any()) } returns
             listOf(
                 BrawlerPairResultStatsItemResponse(
                     brawler = brawler(16000000L),
@@ -229,7 +229,7 @@ class StatsControllerTest(
 
     @Test
     fun `enemy result 응답 형태`() {
-        every { statsQueryComposer.getEnemyResultStats(any(), any(), any()) } returns
+        every { statsQueryComposer.getEnemyResultStats(brawlerId = any(), tierRange = any(), patchDate = any()) } returns
             listOf(
                 BrawlerEnemyResultStatsItemResponse(
                     brawler = brawler(16000000L),
@@ -259,7 +259,7 @@ class StatsControllerTest(
 
     @Test
     fun `brawler trio result 응답 형태`() {
-        every { statsQueryComposer.getBrawlerTrioResultStats(any(), any(), any()) } returns
+        every { statsQueryComposer.getBrawlerTrioResultStats(brawlerId = any(), tierRange = any(), patchDate = any()) } returns
             listOf(
                 BrawlerTrioResultStatsItemResponse(
                     brawler = brawler(16000000L),

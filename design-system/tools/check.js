@@ -2,7 +2,7 @@
 // usage: node design-system/tools/check.js [Comp ...] [--shots]
 //   인자가 없으면 inventory 25개 + Cover(있으면).
 // 출력: 컴포넌트마다 "OK <Comp>" 또는 "FAIL <Comp>: <이유>" (+ 들여쓴 세부), 실패가 있으면 종료 코드 1.
-// 렌더: 헤드리스 Chrome 이 host 페이지의 srcdoc iframe(light/dark × 360/768/1024/1440)에 미리보기를 띄워 잰다.
+// 렌더: 헤드리스 Chrome 이 host 페이지의 srcdoc iframe(light/dark × 360/743/744/1024/1440)에 미리보기를 띄워 잰다.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +13,8 @@ const PROJECT = path.join(ROOT, 'project');
 const OUT = path.join(ROOT, 'out');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const THEMES = ['light', 'dark'];
-const WIDTHS = [360, 768, 1024, 1440];
+const WIDTHS = [360, 743, 744, 1024, 1440];
+const DESKTOP = 744; // breakpoint-desktop: 이 폭부터 데스크탑 모양
 const MARKER = /^<!-- @dsCard(?: group="([^"]+)")? height=(\d+)(?: [^>]*)? -->$/;
 const FORBIDDEN = /<(iframe|frame|object|embed|portal|noscript)\b/i;
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
@@ -268,7 +269,7 @@ const AUDIT = String(function audit(win, doc, meta) {
       }
     }
     el.blur();
-    if (meta.width < 1024 && !el.closest('[data-touch-exempt]')) {
+    if (meta.width < meta.desktop && !el.closest('[data-touch-exempt]')) {
       const t = el.closest('label') || el;
       const r = t.getBoundingClientRect();
       const iconOnly = el.classList.contains('isg-btn--icon') || !(el.textContent || '').trim();
@@ -278,7 +279,7 @@ const AUDIT = String(function audit(win, doc, meta) {
   }
   // 모양
   if (meta.assertShape) {
-    const shape = meta.width < 1024 ? 'mobile' : 'desktop';
+    const shape = meta.width < meta.desktop ? 'mobile' : 'desktop';
     for (const el of body.querySelectorAll('[data-only]')) {
       const v = el.getAttribute('data-only');
       const want = v === 'all' || v === shape;
@@ -288,7 +289,7 @@ const AUDIT = String(function audit(win, doc, meta) {
     for (const el of body.querySelectorAll('[data-cols]')) {
       const [m, d] = el.getAttribute('data-cols').split(',').map(Number);
       const n = cs(el).gridTemplateColumns.split(' ').filter(Boolean).length;
-      const want = meta.width < 1024 ? m : d;
+      const want = shape === 'mobile' ? m : d;
       if (n !== want) R.shape.push(`${desc(el)}: 열 ${n} ≠ ${want}`);
     }
   }
@@ -340,10 +341,10 @@ const AUDIT = String(function audit(win, doc, meta) {
     const a = who.getBoundingClientRect().left, b = dl.getBoundingClientRect().left;
     if (Math.abs(a - b) > 0.5) R.align.push(`${desc(d)}: 행 ${a.toFixed(1)} ≠ 펼친 내용 ${b.toFixed(1)}`);
   }
-  // 1024 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭 15px, 24px 배지 13px 은 정한 값)
+  // 744 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭 15px, 24px 배지 13px 은 정한 값)
   // 13px 은 행의 주 정보를 맡는 data 단계(--fs-data)를 쓰는 자리에서만 맞다(2026-12-07 사람 선택 '합의안')
-  const DATA13 = '.isg-tier, .isg-result, .isg-kpi__sub, .isg-keys__sub, .isg-table__sub, .data, .data-strong';
-  if (meta.width < 1024) for (const el of all) {
+  const DATA13 = '.isg-tier, .isg-result, .isg-keys__sub, .isg-table__sub, .data, .data-strong';
+  if (meta.width < meta.desktop) for (const el of all) {
     if (skip(el) || !visible(el) || !el.closest('[class*="isg-"]') || el.closest('[data-shape="desktop"]')) continue;
     if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const size = parseFloat(cs(el).fontSize);
@@ -405,11 +406,11 @@ const AUDIT = String(function audit(win, doc, meta) {
   // 옆으로 밀리는 필터 줄 안의 입력 칸은 좁은 화면에서 줄 끝과 함께 화면 밖으로 밀린다(360·390 에서 이름 칸이 x=391 에서 시작했다). 이름 거르기 칸은 줄 밖 isg-filters 에 둔다
   for (const inp of body.querySelectorAll('.isg-filterbar input')) R.shape.push(`${desc(inp)}: 필터 줄 안의 입력 칸`);
   // 움직임
-  const cells = Array.from(body.querySelectorAll('.isg-ultra > i'));
-  if (cells.length) {
-    const want = meta.reduced ? 'paused' : 'running';
-    const bad = cells.filter((c) => cs(c).animationName === 'none' || cs(c).animationPlayState !== want);
-    if (bad.length) R.motion.push(`울트라 칸 ${bad.length}/${cells.length} 가 ${want} 아님`);
+  for (const u of body.querySelectorAll('.isg-ultra')) {
+    const want = cs(u).getPropertyValue(meta.reduced ? '--ultra-still' : '--ultra-wave').trim();
+    if (!want.startsWith('url(') || cs(u).backgroundImage.replace(/["']/g, '') !== want.replace(/["']/g, '')) R.motion.push(`${desc(u)}: 울트라 물결이 ${meta.reduced ? '멈춘' : '흐르는'} 그림이 아님`);
+    if (u.childElementCount) R.motion.push(`${desc(u)}: 울트라 안에 칸 요소가 있음(그림 한 장으로 그린다)`);
+    if (!u.closest('.isg-rarity__swatch') && cs(u).backgroundSize !== 'auto 100%') R.motion.push(`${desc(u)}: 울트라 격자가 높이에 9칸이 아님 (${cs(u).backgroundSize})`);
   }
   return R;
 });
@@ -437,7 +438,7 @@ async function go() {
   frames.forEach((fr, i) => {
     const f = FRAMES[i];
     let res;
-    try { res = audit(fr.contentWindow, fr.contentDocument, f); } catch (e) { res = { crash: String(e && e.stack || e) }; }
+    try { res = audit(fr.contentWindow, fr.contentDocument, Object.assign({ desktop: ${DESKTOP} }, f)); } catch (e) { res = { crash: String(e && e.stack || e) }; }
     out.push(Object.assign({ theme: f.theme, width: f.width, pass: f.pass }, res));
   });
   document.getElementById('result').textContent = btoa(unescape(encodeURIComponent(JSON.stringify(out))));

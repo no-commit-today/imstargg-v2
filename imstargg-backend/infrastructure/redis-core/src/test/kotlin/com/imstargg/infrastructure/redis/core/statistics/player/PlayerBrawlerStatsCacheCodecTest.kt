@@ -13,8 +13,8 @@ class PlayerBrawlerStatsCacheCodecTest {
             PlayerBrawlerStatsCacheValue(
                 items =
                     listOf(
-                        PlayerBrawlerStatsCacheValue.Item(16000000L, 5L, 1L, 0L),
-                        PlayerBrawlerStatsCacheValue.Item(16000001L, 2L, 2L, 2L),
+                        PlayerBrawlerStatsCacheValue.Item(brawlerId = 16000000L, victoryCount = 5L, defeatCount = 1L, drawCount = 0L),
+                        PlayerBrawlerStatsCacheValue.Item(brawlerId = 16000001L, victoryCount = 2L, defeatCount = 2L, drawCount = 2L),
                     ),
             )
 

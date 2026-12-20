@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import maps_boards as maps  # noqa: E402
+import state_pins  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -51,8 +52,6 @@ SVG = ('<svg class="%s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" f
        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>')
 CHEVRON_DOWN = '<path d="m6 9 6 6 6-6"></path>'
 CHEVRONS_UP_DOWN = '<path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path>'
-SEARCH_X = '<path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>'
-BAN = '<circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path>'
 
 
 def icon(paths, cls="isg-icon"):
@@ -196,10 +195,10 @@ def state(kind):
     """표 자리의 상태 칸(디자인 시스템 StateView 의 정해진 문구, 점검 F7). 미지원은 버튼 없음, 0건은 '초기화'."""
     if kind == "unsupported":
         return ('    <div class="isg-card"><div class="isg-state" data-kind="unsupported">%s'
-                '<p class="isg-state__msg">이 모드는 통계를 제공하지 않아요</p></div></div>\n' % icon(BAN))
+                '<p class="isg-state__msg">이 모드는 통계를 제공하지 않아요</p></div></div>\n' % state_pins.pin("unsupported"))
     return ('    <div class="isg-card"><div class="isg-state" data-kind="no-result">%s'
             '<p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>'
-            '<button class="isg-btn isg-btn--secondary" type="button">초기화</button></div></div>\n' % icon(SEARCH_X))
+            '<button class="isg-btn isg-btn--secondary" type="button">초기화</button></div></div>\n' % state_pins.pin("no-result"))
 
 
 def k(kinds, html):
@@ -326,7 +325,7 @@ if __name__ == "__main__":
     total, rows = load_rows()
     for name, shape, title, size in (("MapDesktop", "desktop", "이벤트 상세 — 데스크탑", (1440, 1560)),
                                      ("MapMobile", "mobile", "이벤트 상세 — 모바일", (390, 1720))):
-        (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + board(shape, total, rows) + TAIL % (size + (json.dumps(KIND_NAME, ensure_ascii=False),)), encoding="utf-8")
+        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(HEAD % title + board(shape, total, rows) + TAIL % (size + (json.dumps(KIND_NAME, ensure_ascii=False),))), encoding="utf-8")
         print("%s.dc.html" % name)
     for r in rows:
         print(r["rank"], r["name"], r["role"], r["tier"], r["win"], r["delta"], r["pick"], r["games"], [m[1] for m in r["mates"]])

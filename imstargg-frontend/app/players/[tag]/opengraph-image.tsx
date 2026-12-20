@@ -1,3 +1,4 @@
+import { displayName } from "@/domains/enums/displayName";
 import { playerApi } from "@/domains/player/api";
 import { formatNumber } from "@/lib/format";
 import { isNotFound } from "@/lib/http/errors";
@@ -22,11 +23,11 @@ export default async function Image({ params }: Props) {
     const dto = await playerApi.get(tag, { next: { revalidate: 60 } });
     return await renderOgCard({
       eyebrow: "PLAYER",
-      name: dto.name,
+      name: displayName(dto.name, dto.tag),
       tag: dto.tag,
       stats: [
         { label: "트로피", value: formatNumber(dto.trophies) },
-        { label: "클럽", value: dto.club?.name ?? "클럽 없음" },
+        { label: "클럽", value: dto.club ? displayName(dto.club.name, dto.club.tag) : "클럽 없음" },
       ],
     });
   } catch (e) {

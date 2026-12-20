@@ -104,6 +104,12 @@ describe("국가 · 브롤러 셀렉트", () => {
     ]);
   });
 
+  it("브롤러 셀렉트는 기본 핀을 이름 앞에 둔다. 핀이 없으면 이름만", () => {
+    const pin = "https://cdn.example/shelly-pin.png";
+    const options = brawlerOptions([{ ...brawler(16000000, "쉘리"), pinImageUrl: pin }, brawler(16000001, "콜트")]);
+    expect(options.map((o) => o.iconUrl)).toEqual([pin, undefined]);
+  });
+
   it("주소의 brawler 가 목록에 없거나 비었거나 숫자가 아니면 첫 브롤러", () => {
     const list = [brawler(16000000, "쉘리"), brawler(16000001, "콜트")];
     expect(pickBrawlerId(list, "16000001")).toBe(16000001);

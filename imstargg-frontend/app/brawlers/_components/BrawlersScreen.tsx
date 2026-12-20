@@ -55,7 +55,7 @@ function LoadingRows() {
 /**
  * 브롤러 목록 화면(보드 MetaDesktop · MetaMobile)의 본문. 서버가 받은 기본 조건 통계를 첫 그림으로 쓰고,
  * 티어 · 패치는 주소(`tier` · `patch`) + 쿼리로, 역할 · 이름 · 정렬은 메모리에서 바꾼다.
- * 차례: (h1 · 메타 줄) → 필터 묶음 → 표 또는 상태 → 광고. 1024 미만은 h1 이 isg-sr 이고 메타 줄이 필터 아래 오른쪽이다:
+ * 차례: (h1 · 메타 줄) → 필터 묶음 → 표 또는 상태 → 광고. 744 미만은 h1 이 isg-sr 이고 메타 줄이 필터 아래 오른쪽이다:
  * 머리 묶음을 `contents` 로 풀고 필터에 `-order-1` 을 주어 CSS 로만 자리를 바꾼다.
  */
 export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: BrawlersPageData) {
@@ -173,14 +173,14 @@ export function BrawlersScreen({ brawlers, patches, stats, renderedAt }: Brawler
 
   return (
     <>
-      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <div className="contents md:flex md:flex-col md:gap-4">
         {/* 다시 시도가 성공해 단추가 사라지면 포커스가 여기로 온다 */}
-        <h1 ref={focusRef} className="isg-sr title-1 lg:not-sr-only">
+        <h1 ref={focusRef} className="isg-sr title-1 md:not-sr-only">
           브롤러
         </h1>
-        {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-lg:self-end" /> : null}
+        {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} className="max-md:self-end" /> : null}
       </div>
-      <Filters className="max-lg:-order-1">
+      <Filters className="max-md:-order-1">
         <StatsFilterBar
           tierRef={tierRef}
           filter={filter}

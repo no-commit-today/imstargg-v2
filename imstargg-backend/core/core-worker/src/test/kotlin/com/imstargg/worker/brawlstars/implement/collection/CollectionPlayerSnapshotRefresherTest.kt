@@ -251,7 +251,8 @@ class CollectionPlayerSnapshotRefresherTest(
     fun `쓰기가 던지면 쓰기 실패로 돌려주고 던지지 않는다`() {
         // given
         val writer = mockk<CollectionPlayerSnapshotWriter>()
-        every { writer.writeFound(any(), any(), any()) } throws DataIntegrityViolationException("duplicate key")
+        every { writer.writeFound(collectionPlayerId = any(), response = any(), receivedAt = any()) } throws
+            DataIntegrityViolationException("duplicate key")
         val refresher =
             CollectionPlayerSnapshotRefresher(
                 brawlStarsClient = brawlStarsClient,
@@ -266,7 +267,7 @@ class CollectionPlayerSnapshotRefresherTest(
 
         // then
         assertThat(actual).isEqualTo(CollectionPlayerSnapshotRefreshResult.Failed(writeFailed = true))
-        verify(exactly = 1) { writer.writeFound(any(), any(), any()) }
+        verify(exactly = 1) { writer.writeFound(collectionPlayerId = any(), response = any(), receivedAt = any()) }
     }
 
     @Test

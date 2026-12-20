@@ -2,13 +2,14 @@
 
 실행: python3 -I design-mockups/tools/club_boards.py
 - 값은 와이어프레임 예시다(클럽 · 멤버 이름은 실제 이름이 아니다). 배지 · 아이콘 그림은 서비스 CDN 그림이다.
-- 머리 카드 · P1 은 플레이어 보드의 조립 모양(player_boards CSS_PROFILE, 결정 기록 26장)을 다시 쓴다.
+- 머리는 플레이어 보드와 같은 디자인 시스템 ProfileHero(profile_hero.py, 결정 기록 71장)다.
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import player_boards as pb  # noqa: E402
+import profile_hero as hero  # noqa: E402
 import stage3_common as c  # noqa: E402
 
 CLUB = {"name": "브롤 연구소", "tag": "#2YQ8L0CC", "type": "가입 신청 필요", "badge": "8000021", "updated": "최근 업데이트: 10분 전",
@@ -43,23 +44,29 @@ def badge():
 
 
 def tag_line():
-    return ('<span>%s</span><button class="isg-btn isg-btn--icon" type="button" aria-label="태그 %s 복사">%s</button>'
-            '<span class="l-tag caption">%s</span>' % (CLUB["tag"], CLUB["tag"], c.icon(c.COPY, "isg-icon isg-icon--sm"), CLUB["type"]))
+    return ('<span>%s</span><button class="isg-btn isg-btn--icon isg-btn--dense" type="button" aria-label="태그 %s 복사">%s</button>'
+            % (CLUB["tag"], CLUB["tag"], c.icon(c.COPY, "isg-icon isg-icon--sm")))
 
 
 def refresh():
     """디자인 시스템 RefreshButton. 클럽에는 전적이 없어 버튼 글자는 '갱신'이다(와이어프레임 · develop)."""
-    return ('<div class="isg-refresh" data-state="ready"><button class="isg-btn isg-btn--primary" type="button">%s갱신</button>'
+    return ('<div class="isg-refresh isg-refresh--end" data-state="ready"><button class="isg-btn isg-btn--primary" type="button">%s갱신</button>'
             '<div class="isg-refresh__info"><p class="isg-refresh__meta">%s</p></div></div>' % (c.icon(c.REFRESH), CLUB["updated"]))
 
 
-def p1(shape):
-    return ('<div class="isg-kpi-group l-kpi4" data-shape="%s" role="group" aria-label="클럽 핵심 지표">' % shape
-            + pb.kpi(shape, "총 트로피", "1,024,330", [], c.ASSETS["front"]["icon_trophy"])
-            + pb.kpi(shape, "멤버", "28/30", ["빈자리 2"])
-            + pb.kpi(shape, "평균 트로피", "36,583", [])
-            + pb.kpi(shape, "필요 트로피", "30,000", [])
-            + '</div>')
+def records():
+    return ('<dl class="isg-profile__records">' + hero.record("총 트로피", "1,024,330", img=c.ASSETS["front"]["icon_trophy"])
+            + hero.record("멤버", "28/30", hero.sub("빈자리 2")) + hero.record("평균 트로피", "36,583")
+            + hero.record("필요 트로피", "30,000") + '</dl>')
+
+
+def profile(shape):
+    """종류 칩은 1024 이상 태그 줄, 1024 미만 태그 아래 셋째 줄(태그 줄에 두면 360 에서 갱신 문구와 겹친다). 소개는 1024 이상만."""
+    chip = '<span class="l-tag caption">%s</span>' % CLUB["type"]
+    if shape == "desktop":
+        return hero.hero(shape, CLUB["name"], badge(), tag_line() + chip, refresh(), records(), crumbs=crumbs(), heading_id="club-name",
+                         intro='<p class="isg-profile__intro">%s</p>' % CLUB["intro"])
+    return hero.hero(shape, CLUB["name"], badge(), tag_line(), refresh(), records(), after_tag=chip, heading_id="club-name")
 
 
 def sort_head(label, on):
@@ -104,17 +111,14 @@ def dist():
 
 
 def crumbs():
-    return ('<nav aria-label="경로"><ol class="l-row-4 small l-reset" style="list-style: none; padding: 0; color: var(--ink-2)">'
-            '<li><a href="RankingDesktop.dc.html" style="color: var(--ink-2)">랭킹</a></li><li aria-hidden="true">›</li>'
-            '<li><a href="#" style="color: var(--ink-2)">클럽</a></li><li aria-hidden="true">›</li>'
-            '<li><span aria-current="page" style="color: var(--ink)">%s</span></li></ol></nav>' % CLUB["name"])
+    return ('<nav aria-label="경로"><ol class="isg-profile__crumbs">'
+            '<li><a href="RankingDesktop.dc.html">랭킹</a></li><li aria-hidden="true">›</li><li><a href="#">클럽</a></li><li aria-hidden="true">›</li>'
+            '<li><span aria-current="page">%s</span></li></ol></nav>' % CLUB["name"])
 
 
-CSS = '''/* 클럽 상세(Task 17). 머리 카드 · P1 은 플레이어 보드의 조립 모양이다 */
+CSS = '''/* 클럽 상세(Task 17). 머리는 디자인 시스템 ProfileHero 다 */
 .l-contain { object-fit: contain; }
-/* 모바일 머리는 카드 없이 쪽 바탕 위라 칩 면을 fill-on-canvas 로(외부 검토 2026-12-06) */
-[data-board="mobile"] .l-tag { background: var(--fill-on-canvas); }
-.l-clamp2 { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.isg-profile__who > .l-tag { justify-self: start; }
 .l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
 .l-col-role { width: 88px; }
 .isg-table[data-shape="mobile"] .l-col-role { width: 64px; }
@@ -137,29 +141,18 @@ CSS = '''/* 클럽 상세(Task 17). 머리 카드 · P1 은 플레이어 보드�
 
 
 def desktop():
-    profile = ('<section class="isg-card l-profile" data-shape="desktop" aria-labelledby="club-name">%s'
-               '<div class="l-stack-4" style="flex: 1; min-width: 0"><h1 id="club-name" class="title-1 l-reset">%s</h1>'
-               '<div class="l-row-8 small" style="color: var(--ink-2)">%s</div>'
-               '<p class="small l-reset l-clamp2" style="color: var(--ink-2)">%s</p>'
-               '</div>%s</section>'
-               % (badge(), CLUB["name"], tag_line(), CLUB["intro"], refresh()))
     side = ('<section class="isg-card" data-shape="desktop" aria-labelledby="dist-title"><header class="isg-card__head">'
             '<h2 id="dist-title" class="isg-card__title">트로피 분포</h2></header><div class="isg-card__body">%s</div></section>' % dist())
     main_card = ('<section class="isg-card" data-shape="desktop" aria-labelledby="members-title"><header class="isg-card__head">'
                  '<h2 id="members-title" class="isg-card__title l-head">멤버<span class="small l-count">28명</span></h2></header>%s</section>'
                  % members("desktop"))
-    main = ('    <div class="l-stack-16">%s\n    %s</div>\n    %s\n'
-            '    <div class="l-cols"><div class="l-col-main">%s</div><div class="l-col-side">%s</div></div>\n'
-            % (crumbs(), profile, p1("desktop"), main_card, side))
-    return (c.head("클럽 — 데스크탑", pb.CSS_PROFILE + pb.CSS_BATTLE.split("/* 전투 행 */")[0] + CSS)
-            + c.page_desktop("ranking", main, main_cls="l-stack-24", pad_top="var(--space-24)") + c.tail((1440, 1700)))
+    main = ('    <div class="l-cols"><div class="l-col-main">%s</div><div class="l-col-side">%s</div></div>\n'
+            % (main_card, side))
+    return (hero.link(c.head("클럽 — 데스크탑", pb.CSS_PROFILE + pb.CSS_BATTLE.split("/* 전투 행 */")[0] + CSS))
+            + c.page_desktop("ranking", main, main_cls="l-stack-24", pad_top="var(--space-24)", hero=profile("desktop")) + c.tail((1440, 1700)))
 
 
 def mobile():
-    head = ('<section class="l-stack-12" aria-labelledby="club-name"><div class="l-row-12" style="flex-wrap: nowrap">%s'
-            '<div class="l-stack-4" style="min-width: 0"><h1 id="club-name" class="title-2 l-reset l-ellipsis">%s</h1>'
-            '<div class="l-row-4 caption" style="color: var(--ink-2)">%s</div></div></div>%s</section>'
-            % (badge(), CLUB["name"], tag_line(), refresh()))
     seg = ('<div class="isg-seg l-seg-full" role="radiogroup" aria-label="보기 전환">'
            '<button class="isg-seg__opt" type="button" role="radio" aria-checked="{{membersChecked}}">멤버</button>'
            '<button class="isg-seg__opt" type="button" role="radio" aria-checked="{{distChecked}}">트로피 분포</button></div>')
@@ -170,14 +163,15 @@ def mobile():
                   '<h2 id="dist-title" class="isg-card__title">트로피 분포</h2></header><div class="isg-card__body">%s</div></section>' % dist())
     intro = ('<details class="isg-card isg-card--fold" data-shape="mobile"><summary class="isg-card__head"><h2 class="isg-card__title">클럽 소개</h2>%s</summary>'
              '<div class="isg-card__body"><p class="body-compact l-reset">%s</p></div></details>' % (c.icon(c.CHEVRON_DOWN), CLUB["intro"]))
-    main = '    %s\n    %s\n    %s\n    %s\n    %s\n    %s\n' % (head, p1("mobile"), seg, members_block, dist_block, intro)
-    return (c.head("클럽 — 모바일", pb.CSS_PROFILE + CSS)
-            + c.page_mobile("ranking", main, title=CLUB["name"], attrs=' data-view="{{view}}"', main_cls="l-stack-16")
+    main = '    %s\n    %s\n    %s\n    %s\n' % (seg, members_block, dist_block, intro)
+    return (hero.link(c.head("클럽 — 모바일", pb.CSS_PROFILE + CSS))
+            + c.page_mobile("ranking", main, title=CLUB["name"], attrs=' data-view="{{view}}"', main_cls="l-stack-16", hero=profile("mobile"))
             + c.tail((390, 2300), [("view", ["members", "dist"], "members", "보기 전환(세그먼트). members 멤버 표 · dist 트로피 분포")],
                      ["membersChecked: (this.props.view ?? 'members') === 'members' ? 'true' : 'false'",
                       "distChecked: (this.props.view ?? 'members') === 'dist' ? 'true' : 'false'"]))
 
 
 if __name__ == "__main__":
+    hero.sync()
     c.write("ClubDesktop", desktop())
     c.write("ClubMobile", mobile())

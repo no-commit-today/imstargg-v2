@@ -4,3 +4,9 @@
 @import "../src/ds/styles/theme.css";
 @import "../src/ds/styles/bundle.css" layer(ds);
 @import "../src/ds/styles/radix.css" layer(ds);
+
+/* md: 는 데스크탑 모양의 시작(디자인 시스템 breakpoint-desktop 744px)이다. lg:(1024px, breakpoint-wide)는 자리가 많이 드는 부품에만 쓴다.
+   단위는 Tailwind 기본 중단점과 같은 rem 이어야 한다(섞이면 규칙의 차례가 어긋난다) */
+@theme {
+  --breakpoint-md: 46.5rem;
+}

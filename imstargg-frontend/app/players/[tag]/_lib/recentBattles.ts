@@ -37,10 +37,12 @@ export interface RoleBar {
 
 export interface RecentSummaryView {
   counted: number;
-  victories: number;
-  defeats: number;
+  /** '7승 4무 10패'. 무승부가 없으면 '15승 10패'. */
+  record: string;
   /** 승 ÷ (승 + 패). 둘 다 0 이면 null. */
   winRate: number | null;
+  /** 센 전투의 트로피 변동 합. 트로피가 걸린 판이 없으면 null 이고 머리 줄에 두지 않는다. */
+  trophyChange: number | null;
   tops: TopBrawler[];
   roles: RoleBar[];
 }
@@ -56,12 +58,20 @@ function countedBattles(battles: readonly Battle[]): Counted[] {
   return out;
 }
 
-type Tally = { battles: number; victories: number; defeats: number };
+type Tally = { battles: number; victories: number; draws: number; defeats: number };
+
+const EMPTY_TALLY: Tally = { battles: 0, victories: 0, draws: 0, defeats: 0 };
+
+/** 승패 글자. 무승부는 있을 때만 사이에 적는다: 전투 수와 승패의 합이 어긋나 보이지 않게. */
+function recordText({ victories, draws, defeats }: Omit<Tally, "battles">): string {
+  return draws > 0 ? `${victories}승 ${draws}무 ${defeats}패` : `${victories}승 ${defeats}패`;
+}
 
 function bump(t: Tally, result: BattleResult): void {
   t.battles += 1;
   if (result === "victory") t.victories += 1;
-  else if (result === "defeat") t.defeats += 1;
+  else if (result === "draw") t.draws += 1;
+  else t.defeats += 1;
 }
 
 /** 많은 차례(같으면 먼저 나온 차례 — Map 은 넣은 차례를 지키고 sort 는 안정 정렬이다). */
@@ -81,7 +91,7 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
     const b = findPlayerInBattle(battle, tag)?.brawler.brawler;
     if (!b) continue;
     const key = String(b.id);
-    if (!brawlers.has(key)) brawlers.set(key, { battles: 0, victories: 0, defeats: 0, brawler: b });
+    if (!brawlers.has(key)) brawlers.set(key, { ...EMPTY_TALLY, brawler: b });
     bump(brawlers.get(key)!, result);
     roles.set(b.role, (roles.get(b.role) ?? 0) + 1);
   }
@@ -98,16 +108,17 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
         rarity: brawlerRarityKey(b.rarity),
         battles: t.battles,
         winRate: percentText(decidedRate(t.victories, t.defeats)),
-        record: `${t.victories}승 ${t.defeats}패`,
+        record: recordText(t),
       };
     });
 
+  const changes = counted.map((c) => c.battle.trophyChange).filter((n): n is number => n !== null);
   const max = Math.max(0, ...roles.values());
   return {
     counted: summary.counted,
-    victories: summary.victories,
-    defeats: summary.defeats,
+    record: recordText(summary),
     winRate: summary.winRate,
+    trophyChange: changes.length === 0 ? null : changes.reduce((sum, n) => sum + n, 0),
     tops,
     roles: ROLE_ORDER.map((role) => {
       const count = roles.get(role) ?? 0;
@@ -140,7 +151,7 @@ export interface ModeWinRatesView {
 
 const MODE_ROWS = 5;
 
-/** 모드별 승률(보드 사이드 · 1024 미만 접는 카드). 센 전투가 없으면 null. */
+/** 모드별 승률(보드 사이드 · 744 미만 접는 카드). 센 전투가 없으면 null. */
 export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | null {
   const counted = countedBattles(battles);
   if (counted.length === 0) return null;
@@ -150,9 +161,7 @@ export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | n
     const key = modeId !== null ? String(modeId) : battle.mode;
     if (!modes.has(key)) {
       modes.set(key, {
-        battles: 0,
-        victories: 0,
-        defeats: 0,
+        ...EMPTY_TALLY,
         name: battle.event?.modeName ?? modeLabel(battle.mode),
         modeKey: battle.event?.modeColorKey ?? null,
         iconUrl: battle.event?.modeIconUrl ?? null,

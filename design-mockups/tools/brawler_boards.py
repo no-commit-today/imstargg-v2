@@ -29,6 +29,18 @@ RARITY = {"STARTING_BRAWLER": "starting", "RARE": "rare", "SUPER_RARE": "super-r
 COLT = 16000001
 
 
+def sync_members_css():
+    """시안의 디자인 시스템 사본(bundle.css)은 2026-12-07 판이라 '브롤러가 둘인 행' 규칙이 없다. 원본 DataTable.css 에서 그 규칙만 옮긴다."""
+    css = (ROOT.parent / "design-system" / "css" / "DataTable.css").read_text(encoding="utf-8")
+    start = css.index("/* 브롤러가 둘인 행")
+    desktop = [x for x in css.splitlines() if x.startswith('.isg-table[data-shape="desktop"] .isg-table__member')]
+    assert len(desktop) == 3, desktop
+    (PROJECT / "ds" / "imstargg" / "components" / "TableMembers.css").write_text(
+        css[start:css.index("\n\n", start)] + "\n" + "\n".join(desktop)
+        + "\n/* 행 링크가 없는 행은 호버 · 누름에 바탕이 바뀌지 않는다 */\n"
+        + ".isg-table__row:not(:has(.isg-table__link)):is(:hover, :active) td { background: none; }\n", encoding="utf-8")
+
+
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -189,32 +201,28 @@ def mtable(rows, head, win_head, shape, label_id, trio=False, bare=False):
     for ids, win, battles in rows:
         names = [BRAWLER[i][0] for i in ids]
         if trio:
-            # 3인: 짝 둘의 초상 묶음 + 이름은 쉼표로(BrawlerAvatar README). 갈 곳이 하나가 아니라 행 링크를 두지 않는다(결정 기록 29장)
-            who = '<span class="isg-avatar-group">%s</span>' % "".join(portrait(i) for i in ids)
-            link = ''
+            # 3인: 갈 곳이 둘이라 행 링크 대신 한 사람마다 [초상 이름] 링크 하나(DataTable README '브롤러가 둘인 행', 결정 기록 72장).
+            # bare: 이름은 화면 밖 글자(isg-sr)로 남긴다(사람 제안 2026-12-06 "모바일에서 2인 조합, 3인조합 같은 곳은 이름 없이 이미지만", 결정 기록 32장)
+            cell = '<div class="isg-table__members">%s</div>' % "".join(
+                '<a class="isg-table__member" href="%s">%s<span class="%s">%s</span></a>'
+                % (href, portrait(i), "isg-table__title isg-sr" if bare else "isg-table__title", BRAWLER[i][0]) for i in ids)
         else:
-            who = portrait(ids[0])
-            link = '<a class="isg-table__link" href="%s" aria-label="%s"></a>' % (href, names[0])
-        # bare: 이름 없이 초상만(사람 제안 2026-12-06 "모바일에서 2인 조합, 3인조합 같은 곳은 이름 없이 이미지만", 결정 기록 32장).
-        # 이름은 화면 밖 글자(isg-sr)로 남긴다. 3인 묶음은 행 링크가 없어 title 도 단다. 2인 초상은 행 링크 아래라 title 이 뜨지 않아 달지 않는다(Task 15 점검)
-        if bare:
-            name = '<span class="isg-sr">%s</span>' % ", ".join(names)
-            if trio:
-                who = who.replace('<span class="isg-avatar-group">', '<span class="isg-avatar-group" title="%s">' % ", ".join(names), 1)
-        else:
-            name = '<div class="isg-table__name"><span class="isg-table__title">%s</span></div>' % ", ".join(names)
-        body.append('<tr class="isg-table__row"><td><div class="isg-table__who">%s%s</div>%s</td>'
+            name = ('<span class="isg-sr">%s</span>' if bare
+                    else '<div class="isg-table__name"><span class="isg-table__title">%s</span></div>') % names[0]
+            cell = ('<div class="isg-table__who">%s%s</div><a class="isg-table__link" href="%s" aria-label="%s"></a>'
+                    % (portrait(ids[0]), name, href, names[0]))
+        body.append('<tr class="isg-table__row"><td>%s</td>'
                     '<td class="isg-num"><span class="isg-table__strong">%s</span></td><td class="isg-num">%s</td></tr>'
-                    % (who, name, link, win, battles))
+                    % (cell, win, battles))
     return ('<div class="isg-table-wrap"><table class="isg-table" data-shape="%s" aria-labelledby="%s"><thead><tr>'
             '<th scope="col">%s</th><th class="isg-col-num isg-num" scope="col">%s</th><th class="isg-col-count isg-num" scope="col">전투</th>'
             '</tr></thead><tbody>%s</tbody></table></div>' % (shape, label_id, head, win_head, "".join(body)))
 
 
-# 승률 열 제목에 주어를 쓴다: 상대 표는 '콜트 승률'(행의 상대가 아니라 콜트의 승률), 조합 표는 '조합 승률'(디자인 시스템 DataTable, 2026-12-07 점검 F3).
-# 결정 기록 29장의 '승률' 로 줄인 판단을 되돌렸다. 제목 글자 폭 44px 이 모바일 열(isg-col-num 56, 안쪽 48)에 든다(360 측정).
+# 상대 표의 주어는 카드 제목이 맡는다('콜트에게 어려운 상대', 결정 기록 75장: 열 '콜트 승률' 은 긴 이름에서 잘렸다). 조합 표는 열 제목에 쓴다('조합 승률', 디자인 시스템 DataTable).
+# 제목 글자 폭 44px 이 모바일 열(isg-col-num 56, 안쪽 48)에 든다(360 측정).
 # 전투 열은 isg-col-count(96)다. 전투 수가 6자리(117,749 · 558,223)라 isg-col-num(56 · 64)에서 칸 끝에 닿았다(사람 지시, 결정 기록 62장, DataTable README).
-WIN_ENEMY = "%s 승률" % HERO["name"]
+WIN_ENEMY = "승률"
 WIN_TEAM = "조합 승률"
 
 
@@ -232,8 +240,8 @@ def seg(label, opts, checked):
 
 
 def matchups_section(shape):
-    hard = mcard("상대하기 어려운 브롤러", HARD[:5], "상대", WIN_ENEMY, shape, "hard")
-    easy = mcard("상대하기 쉬운 브롤러", EASY, "상대", WIN_ENEMY, shape, "easy")
+    hard = mcard("%s에게 어려운 상대" % HERO["name"], HARD[:5], "상대", WIN_ENEMY, shape, "hard")
+    easy = mcard("%s에게 쉬운 상대" % HERO["name"], EASY, "상대", WIN_ENEMY, shape, "easy")
     pair = mcard("함께하면 좋은 브롤러", PAIR, "팀원", WIN_TEAM, shape, "pair")  # 2인은 이름을 둔다(사람 댓글, 결정 기록 35장)
     trio = mcard("함께하면 좋은 3인 조합", TRIO, "팀원", WIN_TEAM, shape, "trio", trio=True, bare=shape == "mobile")
     if shape == "desktop":
@@ -394,7 +402,7 @@ def dialog():
     tid = "dlg-title"
     return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}">\n'
             '  <div class="isg-scrim"><section class="isg-dialog isg-dialog--wide isg-float" data-shape="desktop" role="dialog" aria-modal="true" aria-labelledby="%s">'
-            '<header class="isg-dialog__head"><h2 class="isg-dialog__title" id="%s">콜트가 상대하기 어려운 브롤러</h2>'
+            '<header class="isg-dialog__head"><h2 class="isg-dialog__title" id="%s">콜트에게 어려운 상대</h2>'
             '<button class="isg-btn isg-btn--icon" type="button" aria-label="닫기">%s</button></header>'
             '<div class="isg-dialog__body isg-dialog__body--flush" tabindex="0" role="region" aria-labelledby="%s">%s</div></section></div>\n'
             '</div>\n' % (tid, tid, icon(X), tid, mtable(HARD, "상대", WIN_ENEMY, "desktop", tid)))
@@ -408,6 +416,7 @@ HEAD = '''<!doctype html>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/imstargg/tokens.css">
 <link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="ds/imstargg/components/TableMembers.css">
 <link rel="stylesheet" href="layout.css">
 </head>
 <body>
@@ -465,6 +474,7 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
+    sync_members_css()
     RANGE = ',"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"}'
     RV = "range: this.props.range ?? 'trophy', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+'"
     plain = ("", "return { theme: this.props.theme ?? 'light' };")
