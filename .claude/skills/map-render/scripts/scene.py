@@ -44,7 +44,7 @@ TERRAIN_CAUSES = frozenset({
 # Causes the object, metadata and frame rules can record.
 OBJECT_CAUSES = frozenset({
     "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone", "hotzone_2v2",
-    "heist_safe", "paintball_ball", "superhockey_puck", "cooking_wok", "mechavan_track", "spawn_hunter", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
+    "heist_safe", "paintball_ball", "superhockey_puck", "cooking_wok", "counterlight", "mechavan_track", "spawn_hunter", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
     "goal_art_unscreened", "goal_pos_ambiguous", "goal_mode_unscreened", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
     "springboard", "healing", "meta_t", "meta_c", "unknown_symbol", "unknown_metadata", "multiframe", "order_obj_tile",
 })
@@ -160,6 +160,9 @@ WOKS = {0: "icon_cooking_wok_red", 1: "icon_cooking_wok_blue"}
 WOKS_BY_NAME = {0: "icon_cooking_wok_blue", 1: "icon_cooking_wok_red"}
 WOK_OFFSET = (10, 10)  # the wok is drawn around its origin
 COOKING = {"byMetadataId": {str(key): name for key, name in WOKS.items()}, "offset": list(WOK_OFFSET)}
+COUNTERLIGHT_TREES = {0: "default_xmas_tree_A_blue", 1: "default_xmas_tree_B_blue"}
+COUNTERLIGHT = {"byMetadataId": {str(k): v for k, v in COUNTERLIGHT_TREES.items()},
+                "offset": [10, 10], "omit": ["6", "7", "8"]}
 HUNTER = {"1": SPAWN_TEAM, "2": SPAWN_ENEMY, "offset": [0, 0]}
 NOT_ONE_PATH, NOT_ONE_8, TIED_8, STRAY_8 = (
     "not one path", "not exactly one '8' at its ends", "its '8' is as near to '1' as to '2'", "no track end beside it")
@@ -941,6 +944,15 @@ class _Builder:
             if self.mode in ("Showdown", "DuoShowdown"):
                 return []
             return self.not_drawn("box4_trio" if self.mode == "TrioShowdown" else "mode_obj", x, y, code)
+        if self.mode == "SearchAndDestroy" and code in "678g":
+            marker_id = self.marker_ids.get((x, y))
+            if code in "8g" and marker_id not in COUNTERLIGHT_TREES:
+                self.hit("counterlight", {"draw": "none", "code": code, "markerId": marker_id}, (x, y))
+                return []
+            self.hit("counterlight", COUNTERLIGHT, (x, y))
+            if code in COUNTERLIGHT["omit"]:
+                return []
+            return self.object(x, y, code, COUNTERLIGHT_TREES[marker_id], COUNTERLIGHT["offset"])
         if code in "67":
             return self.respawn(x, y, code)
         if code == "8":
@@ -1306,6 +1318,8 @@ def placeables(data: GameData, index: dict) -> dict:
     for name in (SPAWN_TEAM, SPAWN_ENEMY, SPAWN_NEUTRAL):
         place(name)
     place(VOLLEYBALL, mode="VolleyBrawl")
+    for name in COUNTERLIGHT_TREES.values():
+        place(name, COUNTERLIGHT["offset"], mode="SearchAndDestroy")
     for name in CART.values():
         place(name, mode="Payload")
     for name in (*TELEPORTS.values(), *SPRINGBOARDS.values(), HEALING):

@@ -1,7 +1,7 @@
 """Read the game CSV tables: event rows, modes, themes, tiles and each map's grid with its metadata.
 
 layout() hands the scene rules a map's rows and what they cannot read from the rows: the cells the metadata marks as
-out of bounds, the ids of Invasion and BombHeist markers, and the issues that stop the map (an unknown mode, a mode
+out of bounds, the ids of mode-specific markers, and the issues that stop the map (an unknown mode, a mode
 the service registered otherwise, a tile whose function changed, metadata nobody reviewed).
 """
 
@@ -44,9 +44,9 @@ KNOWN_MODES = frozenset({
     "GemGrab5v5", "Heist", "HunterSurvivor", "Invasion", "KillConfirmed", "KingOfHill", "KingOfHill2v2",
     "Knockout", "Knockout2v2", "Knockout5v5",
     "LargeShowdown", "LargeShowdownDuo", "LoadedDuoShowdown", "LoadedShowdown", "MechaVan", "PaintBall", "Payload",
-    "RoboRumble", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt", "TrioShowdown", "VolleyBrawl"})
+    "RoboRumble", "SearchAndDestroy", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt", "TrioShowdown", "VolleyBrawl"})
 # The modes whose markers carry an id in the metadata, and the code of those markers.
-MARKER_CODES = {"Invasion": "g", "BombHeist": "g", "Cooking": "8", "CoopCooking": "8"}
+MARKER_CODES = {"Invasion": "g", "BombHeist": "g", "Cooking": "8", "CoopCooking": "8", "SearchAndDestroy": "g8"}
 
 # The columns the layout and scene rules read: a table without one stops instead of drawing from blanks.
 LOCATION_COLUMNS = ("Name", "Map", "LocationTheme", "GameModeVariation", "Disabled", "TID",
@@ -179,7 +179,7 @@ class GameData:
                 if char in self.changed_terrain:
                     result["issues"].append({"kind": "changed-tile", "reason": self.changed_terrain[char],
                                              "code": char, "x": x, "y": y})
-                elif char == MARKER_CODES.get(mode):  # the metadata may give it an id
+                elif char in MARKER_CODES.get(mode, ""):  # the metadata may give it an id
                     result["objects"].append({"x": x, "y": y, "code": char, "kind": "marker"})
 
         self.add_metadata(result)
