@@ -27,14 +27,14 @@ COMPUTED = {23000514: 520, 23000265: 2000, 23000247: 1000, 23000274: 500, 230003
             23001298: 800}
 LIST = f"{OWN_API}/v1/brawlers"
 EXAMPLES = Path(__file__).resolve().parent.parent / "references" / "examples"
-# What the public API registered when the example documents were made (2026-11-29).
+# What the public API registered when the example documents were made (2026-12-21).
 EXAMPLE_REGISTERED = [
     Registered(GUS, {"en": "GUS", "ko": "거스"}, [23000513, 23000514], [23000511, 23000512], 23000919, BUFFY_TYPES,
-               {23000513: {"en": "KOOKY POPPER", "ko": "유령 팡팡"}, 23000514: {"en": "SOUL SWITCHER", "ko": "영혼 교체"},
+               {23000513: {"en": "KOOKY POPPER", "ko": "유령 팡팡"}, 23000514: {"en": "KNOCKBACK SPIRIT", "ko": "넉백 유령"},
                 23000511: {"en": "HEALTH BONANZA", "ko": "회복 뿜뿜"},
                 23000512: {"en": "SPIRIT ANIMAL", "ko": "든든한 내 친구"}, 23000919: {"en": "SPOOKY POP", "ko": "스푸키 팝"}}),
     Registered(RUFFS, {"en": "RUFFS", "ko": "러프스"}, [23000347, 23000402], [23000345, 23000346], 23000860, set(),
-               {23000347: {"en": "TAKE COVER", "ko": "엄폐물"}, 23000402: {"en": "AIR SUPPORT", "ko": "공중"},
+               {23000347: {"en": "TAKE COVER", "ko": "엄폐물"}, 23000402: {"en": "AIR SUPPORT", "ko": "공중 지원"},
                 23000345: {"en": "AIR SUPERIORITY", "ko": "제공권"}, 23000346: {"en": "FIELD PROMOTION", "ko": "전장 진급"},
                 23000860: {"en": "THE GOODEST BOY", "ko": "천사견"}}),
 ]
@@ -216,6 +216,48 @@ class LiveDataTest(unittest.TestCase):
         """두 문서가 validate 를 통과한다"""
         self.assertEqual(validation.validate(document_of(GUS)), [])
         self.assertEqual(validation.validate(document_of(RUFFS)), [])
+
+    def test_chester_super_uses_all_five_localized_variants(self):
+        chester = Registered(16000063, {}, [], [], None, set(), {})
+        document, notes = build(chester, data["source"])
+        segments = document["super"]["description"]["segments"]
+        for language, expected in (("ko", ["캔디 팝", "왕사탕", "살미아키", "팝핑 캔디", "박하 사탕"]),
+                                   ("en", ["CANDY POPPER", "JAWBREAKER", "SALMIAKKI", "POP ROCKS", "STRONG MINT"])):
+            self.assertEqual([s["text"] for s in segments[language] if s.get("emphasis")], expected)
+            self.assertEqual("".join(s["text"] for s in segments[language]).count("\n"), 4)
+        self.assertFalse([n for n in notes if n.type == "missingSentence"])
+        self.assertEqual(validation.validate(document), [])
+
+    def test_november_patch_cooldowns_and_freeze_meter(self):
+        for brawler, gadget, seconds in [(16000112, 23001507, 18), (16000035, 23000277, 26),
+                                           (16000031, 23000349, 26), (LOU, 23000400, 24)]:
+            with self.subTest(gadget=gadget):
+                buffies = set() if brawler == 16000112 else {"GADGET"}
+                document, _ = build(Registered(brawler, {}, [gadget], [], None, buffies, {}), data["source"])
+                base = item(document, gadget)
+                self.assertEqual(base["cooldown"], seconds)
+                if buffies:
+                    self.assertEqual(base["buffy"]["cooldown"], seconds)
+                if brawler == LOU:
+                    for state in (base, base["buffy"]):
+                        self.assertEqual(state["description"]["values"]["card.value1"], 40)
+
+    def test_november_patch_uses_level_11_values_and_only_overrides_matching_parts(self):
+        cases = [
+            (16000040, [], [], "attack.figures.TID_STAT_DAMAGE_PER_SECOND", 3600),
+            (16000108, [], [], "attack.figures.TID_STAT_DAMAGE", 1600),
+            (16000108, [], [], "attack.description.DAMAGE", 1600),
+            (16000111, [23001499], [], "description.card.accessory.areaeffect.damage.scalestattolevel.negate", 3000),
+            (16000111, [], [23001496], "description.card.component.value", 50),
+            (16000065, [23000546], [], "buffy.description.card.character.component[0].value[6]", 30),
+            (16000065, [23000546], [], "buffy.difference.card.character.component[0].value[6]", 30),
+        ]
+        for brawler, gadgets, stars, part, expected in cases:
+            with self.subTest(brawler=brawler, part=part):
+                registered = Registered(brawler, {}, gadgets, stars, None, {"GADGET"} if brawler == 16000065 else set(), {})
+                document, _ = build(registered, data["source"])
+                target = (gadgets or stars or [brawler])[0]
+                self.assertEqual(value_at(document, target, part), expected)
 
     def test_a_manual_value_of_23000400_written_at_69_230_is_unbound_at_70_648(self):
         """69.230 에 적은 23000400 의 수동 값은 70.648 에서 풀린다. 70.648 의 문장에는 그 빈칸(VALUE1)이 없다"""
