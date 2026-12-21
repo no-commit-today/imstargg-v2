@@ -256,12 +256,26 @@ class Builder:
 
     # One sentence
 
+    def chester_super(self, language):
+        """Chester has a name and a description per Super, but no combined description in 70.648."""
+        lines = []
+        for suffix in ("EXPLOSION", "STUN", "POISON", "AREA", "HEAL"):
+            tid = f"TID_JESTER_ULTI_{suffix}"
+            name = self.source.texts.get(language, tid)
+            description = self.source.texts.get(language, tid + DESCRIPTION_SUFFIX)
+            if not name or not description:
+                return None
+            lines.append(f"<c00cc00>{name}</c> · {description}")
+        return "\n".join(lines)
+
     def sentence(self, tid, at):
         """The segments of the sentence in each language that has it, and one value for each placeholder that any
         language writes."""
         raws = {}
         for language in LANGUAGES:
             raw = self.source.texts.get(language, tid)
+            if raw is None and tid == "TID_JESTER_ULTI_DESC":
+                raw = self.chester_super(language)
             if raw is None:
                 self.note("missingSentence", at.target, at.part, tid=tid, language=language)
             else:
@@ -286,6 +300,10 @@ class Builder:
             outcome = Outcome(None, "unknown", [], "A brawler sentence has no card for an expression to start from")
         else:
             outcome = evaluate(expression, at.card, at.buddy, source.tables, source.words)
+        manual = self.manual(at.target, part, outcome)
+        if manual is not None:
+            # A patch confirms this value only, not the expression's word rules.
+            outcome = Outcome(manual.value, manual.basis)
         value = shown(outcome)
         words = [{"table": use.table, "word": use.word, "type": use.type, "evidence": bool(use.evidence)}
                  for use in outcome.words]

@@ -286,6 +286,23 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(notes_of(notes, "unknownTag"), [document.Note(
             "unknownTag", DOG, "description", {"language": "ko", "text": "착한 <c<COLOR>>개입니다."})])
 
+    def test_chester_prefers_combined_text_and_never_publishes_a_partial_list(self):
+        def card(rows):
+            rows["cards"][1]["TID"] = "TID_JESTER_ULTI"
+
+        def localized(sentences):
+            sentences["texts"]["TID_JESTER_ULTI_DESC"] = "Combined"
+            for suffix in ("EXPLOSION", "STUN", "POISON", "AREA", "HEAL"):
+                tid = f"TID_JESTER_ULTI_{suffix}"
+                for language in ("texts", "kr"):
+                    sentences[language][tid] = suffix
+                    sentences[language][tid + "_DESC"] = "Effect"
+            del sentences["kr"]["TID_JESTER_ULTI_HEAL_DESC"]
+
+        built, notes = self.build(edit=card, edit_texts=localized)
+        self.assertEqual(built["super"]["description"]["segments"], {"en": [{"text": "Combined"}]})
+        self.assertEqual([n.detail["language"] for n in notes_of(notes, "missingSentence")], ["ko"])
+
     def test_a_sentence_without_korean_has_no_ko_segments_and_a_note(self):
         """한국어 문장이 없으면 segments 에 ko 가 없고 Note 가 남는다"""
         built, notes = self.build(edit_texts=lambda sentences: sentences["kr"].pop("TID_DOG_UNIQUE_DESC"))
@@ -357,6 +374,18 @@ class BuildTest(unittest.TestCase):
         [used] = notes_of(notes, "manualValue")
         self.assertEqual((used.target, used.part, used.detail["status"], used.detail["redundant"]),
                          (DOG, "attack.figures.TID_STAT_HEAL", "used", False))
+
+    def test_server_patch_overrides_only_the_matching_expression_and_state(self):
+        patch = manual(target=STAR_POWER, part="buffy.description.card.value1", buffy=True, value=40,
+                       evidence=[], source="patch")
+        built, notes = self.build(manual_values=[patch])
+        buffy = built["starPowers"][0]["buffy"]["description"]
+        self.assertEqual(buffy["values"], {"card.value1": 40})
+        self.assertEqual([n.detail["status"] for n in notes_of(notes, "manualValue")], ["used"])
+        original, _ = self.build()
+        stale, notes = self.build(manual_values=[{**patch, "template": "Old text"}])
+        self.assertEqual(stale, original)
+        self.assertEqual([n.detail["status"] for n in notes_of(notes, "manualValue")], ["unbound"])
 
     def test_a_manual_value_comes_before_the_rule_and_says_when_the_rule_gives_the_same(self):
         same = manual(target=GADGET, part="cooldown", value=16, template="Throws <c00cc00><!card.value1></c> bags.")
