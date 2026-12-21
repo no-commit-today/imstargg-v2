@@ -1444,6 +1444,27 @@
         ]
       },
       "approvedOn": "2026-12-13"
+    },
+    {
+      "cause": "counterlight",
+      "group": "SearchAndDestroy",
+      "fingerprint": "67fae7d6330563e5",
+      "decision": {
+        "byMetadataId": {
+          "0": "default_xmas_tree_A_blue",
+          "1": "default_xmas_tree_B_blue"
+        },
+        "offset": [
+          10,
+          10
+        ],
+        "omit": [
+          "6",
+          "7",
+          "8"
+        ]
+      },
+      "approvedOn": "2026-12-20"
     }
   ]
 }
