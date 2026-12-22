@@ -26,7 +26,7 @@ const TITLE = "m-0 font-bold text-(length:--fs-card-title) leading-(--lh-card-ti
 const COUNT = "text-(length:--fs-small) leading-(--lh-small) text-ink-3"; // 744 미만 caption, 이상 small
 
 /**
- * 가장 이른 종료 시각 뒤 서버 목록(ISR)을 한 번 다시 받는다. 종료 시각마다 한 번이다: 다시 받은 값이 아직 바뀌지 않은
+ * 가장 이른 종료 시각 뒤 서버 목록을 한 번 다시 받는다. 종료 시각마다 한 번이다: 다시 받은 값이 아직 바뀌지 않은
  * 캐시라도 같은 시각에 다시 부르지 않고, 그다음 종료 시각이 지나면 한 번 더 받는다(`nextRefreshTarget`).
  * 부른 시각을 상태로 두어, 받은 값이 그대로여도 다음 종료 시각의 타이머를 다시 건다.
  */

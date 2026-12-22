@@ -9,14 +9,31 @@ import packageJson from "./package.json";
  */
 const PROXY_API_TARGET = process.env.PROXY_API_TARGET;
 
+/**
+ * 요청 때 그리고 CDN 에만 두는 주소(이슈 #238). 빌드 때 만들어 두면 Amplify 의 새 인스턴스가 그 HTML 부터 다시 내보내
+ * 마지막 빌드만큼 낡은 값이 나간다(인스턴스마다 Next 캐시가 따로다, 2026-12-23 측정). 그래서 쪽은 `dynamic = "force-dynamic"`,
+ * 로더의 fetch 는 `no-store` 로 두고 나이는 여기의 CDN 시간만으로 정한다. 셋은 tests/integration/request-time-routes.test.ts 가 함께 지킨다.
+ */
+const CDN_ONLY_SOURCES = [
+  "/brawlers",
+  "/events",
+  "/rankings",
+  "/rankings/clubs",
+  "/rankings/brawlers",
+  "/sitemap.xml",
+];
+
+/** 60초는 그대로, 그 뒤 60초는 앞 값을 내보내며 뒤에서 다시 받는다: 값의 나이가 길어야 약 2분이다. */
+const CDN_CACHE_CONTROL = "s-maxage=60, stale-while-revalidate=60";
+
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
   /**
-   * ISR 응답의 낡은 판 허용 시간(초). 기본 1년이면 `stale-while-revalidate=31535940` 이 붙어 CDN 이 하루 넘은 판을 내보낼 수 있다
+   * ISR 응답(브롤러 · 이벤트 상세)의 낡은 판 허용 시간(초). 기본 1년이면 `stale-while-revalidate=31535940` 이 붙어 CDN 이 하루 넘은 판을 내보낼 수 있다
    * (2026-12-11 SEO 감사: /events 가 age 약 24시간으로 나갔다). 1시간으로 줄여 그보다 오래된 판은 원본에 다시 묻게 한다.
-   * 효과는 가설이다 — 몇 시간 방문 없이 둔 뒤 /events 응답의 age 로 확인한다.
+   * CDN 이 가진 판의 나이만 줄인다: 원본(인스턴스)이 옛 HTML 을 내보내는 것은 막지 못한다.
    */
   expireTime: 3600,
   /**
@@ -30,6 +47,12 @@ const nextConfig: NextConfig = {
       { source: "/players/search", destination: "/search", permanent: true },
       { source: "/clubs/search", destination: "/search", permanent: true },
     ];
+  },
+  async headers() {
+    return CDN_ONLY_SOURCES.map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: CDN_CACHE_CONTROL }],
+    }));
   },
   async rewrites() {
     if (!PROXY_API_TARGET) return [];

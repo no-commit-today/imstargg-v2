@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../tests/setup/msw";
 import { renderWithRouter } from "../../tests/setup/nextRouter";
-import Page, { metadata, revalidate } from "./page";
+import Page, { metadata } from "./page";
 
 const event = (id: number, map: string) => ({
   id,
@@ -25,8 +25,7 @@ beforeEach(() => {
 });
 
 describe("/events", () => {
-  it("ISR 60초 · 메타데이터", () => {
-    expect(revalidate).toBe(60);
+  it("메타데이터", () => {
     expect(metadata.alternates?.canonical).toMatch(/\/events$/);
   });
 

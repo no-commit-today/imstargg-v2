@@ -47,6 +47,26 @@ test.describe("자바스크립트 없이 본 첫 HTML", () => {
   }
 });
 
+for (const path of ["/brawlers", "/events", "/rankings", "/rankings/clubs", "/rankings/brawlers"]) {
+  test(`${path}: 빌드 때 HTML 이 아니라 요청 때마다 새로 그리고 CDN 에만 둔다`, async ({ request }) => {
+    const renderedAt = async () => {
+      const res = await request.get(path);
+      expect(res.headers()["cache-control"]).toBe("s-maxage=60, stale-while-revalidate=60");
+      return Number(/renderedAt\\?":(\d{13})/.exec(await res.text())?.[1]);
+    };
+    const before = Date.now();
+    const first = await renderedAt();
+    expect(first).toBeGreaterThanOrEqual(before);
+    expect(await renderedAt()).toBeGreaterThan(first);
+  });
+}
+
+test("/sitemap.xml: 요청 때 만들고 CDN 에만 둔다", async ({ request }) => {
+  const res = await request.get("/sitemap.xml");
+  expect(res.headers()["cache-control"]).toBe("s-maxage=60, stale-while-revalidate=60");
+  expect(await res.text()).toContain("/events/15001330</loc>");
+});
+
 test("브롤러 상세: 패치 · 트로피 구간을 바꾸면 주소만 바뀌고 이 쪽의 RSC 요청이 없다", async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -3,9 +3,9 @@ import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../tests/setup/msw";
 import { renderWithRouter } from "../../tests/setup/nextRouter";
-import BrawlersPage, { metadata as brawlersMetadata, revalidate as brawlersRevalidate } from "./brawlers/page";
-import ClubsPage, { metadata as clubsMetadata, revalidate as clubsRevalidate } from "./clubs/page";
-import PlayersPage, { metadata as playersMetadata, revalidate as playersRevalidate } from "./page";
+import BrawlersPage, { metadata as brawlersMetadata } from "./brawlers/page";
+import ClubsPage, { metadata as clubsMetadata } from "./clubs/page";
+import PlayersPage, { metadata as playersMetadata } from "./page";
 
 // 합성 값만 쓴다.
 const player = { tag: "#2PQ9L8YV", name: "별빛여우", nameColor: null, iconId: 28000000, iconImageUrl: null, clubName: "하늘 모임" };
@@ -48,8 +48,7 @@ function expectFrame(current: string) {
 }
 
 describe("/rankings · /rankings/clubs · /rankings/brawlers", () => {
-  it("모두 ISR 60초, canonical 은 국가 없는 주소", () => {
-    expect([playersRevalidate, clubsRevalidate, brawlersRevalidate]).toEqual([60, 60, 60]);
+  it("canonical 은 국가 없는 주소", () => {
     expect(playersMetadata.alternates?.canonical).toMatch(/\/rankings$/);
     expect(clubsMetadata.alternates?.canonical).toMatch(/\/rankings\/clubs$/);
     expect(brawlersMetadata.alternates?.canonical).toMatch(/\/rankings\/brawlers$/);

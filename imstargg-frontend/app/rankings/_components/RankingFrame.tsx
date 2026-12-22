@@ -16,7 +16,7 @@ const TABS: readonly { key: RankingTab; label: string; href: string }[] = [
 
 /**
  * 랭킹 세 주소의 틀(보드 RankingDesktop · RankingMobile): 헤더(랭킹 메뉴 · 로고형 상단 바) → h1 '랭킹'(744 미만 isg-sr) →
- * 탭 셋(주소 탭, 세 쪽 모두 ISR 이라 미리 받기를 둔다) → 거르기 줄 · 표(children).
+ * 탭 셋(주소 탭, 요청 때 그리는 쪽이라 누르면 받고 그동안 대기 표지가 선다) → 거르기 줄 · 표(children).
  * 744 이상은 왼쪽 정렬 최대 800 묶음(보드 `.l-rank`) 안에서 24 간격, 미만은 16 간격(보드 l-stack-16).
  * 랭킹 갱신 시각('최근 업데이트')은 응답에 없어 그리지 않는다.
  */
