@@ -1,6 +1,7 @@
 package com.imstargg.infrastructure.db.core.statistics.percentile.repository
 
 import com.imstargg.DbCoreContextTest
+import com.imstargg.core.enums.CollectionPlayerSnapshotResult
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileValueEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerPercentileValueEntityFixture.Companion.aPlayerPercentileValueEntity
 import jakarta.persistence.EntityManager
@@ -8,6 +9,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.hibernate.engine.spi.SessionImplementor
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 class PlayerPercentileValueJpaRepositoryTest(
     private val sut: PlayerPercentileValueJpaRepository,
@@ -155,5 +157,28 @@ class PlayerPercentileValueJpaRepositoryTest(
         assertThat(result).hasSize(1)
         val persistenceContext = entityManager.unwrap(SessionImplementor::class.java).persistenceContext
         assertThat(persistenceContext.numberOfManagedEntities).isEqualTo(0)
+    }
+
+    @Test
+    fun `창 안의 줄을 층마다 센다`() {
+        // given
+        // 시작과 같은 1번과 끝을 넘은 4번은 빠지고, 끝과 같은 3번은 든다
+        listOf(
+            aPlayerPercentileValueEntity().withCollectionPlayerId(1L).withReceivedAt(t),
+            aPlayerPercentileValueEntity()
+                .withCollectionPlayerId(2L)
+                .withReceivedAt(t.plus(1, ChronoUnit.MICROS))
+                .withResult(CollectionPlayerSnapshotResult.NOT_FOUND),
+            aPlayerPercentileValueEntity().withCollectionPlayerId(3L).withReceivedAt(later),
+            aPlayerPercentileValueEntity().withCollectionPlayerId(4L).withReceivedAt(later.plus(1, ChronoUnit.MICROS)),
+        ).forEach { sut.save(it.build()) }
+        sut.flush()
+        entityManager.clear()
+
+        // when
+        val result = sut.countAllByStratum(receivedAfter = t, receivedAtOrBefore = later, stratumSize = 2)
+
+        // then
+        assertThat(result).isEqualTo(mapOf(1L to 2L))
     }
 }
