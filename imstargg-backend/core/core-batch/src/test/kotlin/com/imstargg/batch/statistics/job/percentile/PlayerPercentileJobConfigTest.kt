@@ -14,6 +14,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlaye
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerSnapshotJpaRepository
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileCheckpointEntity
+import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileDistributionEntity
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileGenerationEntity
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileValueEntity
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileValueRow
@@ -225,7 +226,36 @@ class PlayerPercentileJobConfigTest(
         assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
         val newest = newestGeneration()
         assertThat(newest.referenceAt).isEqualTo(referenceAt)
-        assertThat(denominatorsOf(newest).getValue(PlayerPercentileMetric.TROPHY to 0L)).isEqualTo(2L)
+        // 분모는 창 밖에 받은 줄까지 대표하는 풀의 줄 수(3)라, 창에 든 줄은 표본의 계정 수로 본다
+        assertThat(trophyDistributionOf(newest).sampleCount).isEqualTo(2L)
+    }
+
+    @Test
+    fun `등록 시기마다 받은 비율이 달라도 풀의 비율로 낸다`() {
+        // given
+        // 층은 풀의 ID 로 갈린다. 앞 테스트가 올린 ID 를 되돌리고 넣는다
+        jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
+        try {
+            val olderIds = savePoolPlayers(numbers = 1..100, statsTarget = true)
+            restartPoolPlayerIdWith(500_001L)
+            val newerIds = savePoolPlayers(numbers = 101..400, statsTarget = false)
+            // 층 0 은 모두 받았고 층 1 은 300명 가운데 100명만 받았다
+            olderIds.forEach { saveSnapshotOnly(collectionPlayerId = it, profile = aProfile().copy(trophies = 60_000)) }
+            newerIds.take(100).forEach { saveSnapshotOnly(collectionPlayerId = it, profile = aProfile().copy(trophies = 10_000)) }
+
+            // when
+            val execution = jobOperator.start(sut, jobParameters())
+
+            // then
+            assertThat(execution.status).isEqualTo(BatchStatus.COMPLETED)
+            val trophy = trophyDistributionOf(newestGeneration())
+            assertThat(trophy.counts).isEqualTo(mapOf(10_000 to 300L, 60_000 to 100L))
+            assertThat(trophy.denominator).isEqualTo(400L)
+            assertThat(trophy.sampleCount).isEqualTo(200L)
+        } finally {
+            // H2 는 컨텍스트가 함께 쓰고 CleanUp 은 ID 를 되돌리지 않는다. 두면 뒤의 테스트가 층 0 에 풀이 없어 실패한다
+            restartPoolPlayerIdWith(1L)
+        }
     }
 
     @Test
@@ -509,6 +539,21 @@ class PlayerPercentileJobConfigTest(
         brawlers: List<CollectionPlayerSnapshotBrawler> = listOf(aBrawler()),
     ) {
         savePoolPlayer(collectionPlayerId)
+        saveSnapshotOnly(
+            collectionPlayerId = collectionPlayerId,
+            receivedAt = receivedAt,
+            profile = profile,
+            brawlers = brawlers,
+        )
+    }
+
+    /** 스냅샷만 넣는다. 풀 줄은 [collectionPlayerId] 의 ID 로 이미 있어야 한다. */
+    private fun saveSnapshotOnly(
+        collectionPlayerId: Long,
+        receivedAt: Instant = baseAt,
+        profile: CollectionPlayerSnapshotProfileEmbeddable = aProfile(),
+        brawlers: List<CollectionPlayerSnapshotBrawler> = listOf(aBrawler()),
+    ) {
         snapshotRepository.save(
             aCollectionPlayerSnapshotEntity()
                 .withCollectionPlayerId(collectionPlayerId)
@@ -522,6 +567,19 @@ class PlayerPercentileJobConfigTest(
     /** 풀의 ID 는 매겨지는 대로 둔다. [collectionPlayerId] 와 달라도 층은 0 으로 같다. */
     private fun savePoolPlayer(collectionPlayerId: Long) {
         collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#P$collectionPlayerId").build())
+    }
+
+    /** 태그가 `#P<번호>` 인 풀 줄을 번호마다 하나씩 넣고 매겨진 ID 를 돌려준다. */
+    private fun savePoolPlayers(
+        numbers: IntRange,
+        statsTarget: Boolean,
+    ): List<Long> =
+        collectionPlayerRepository
+            .saveAll(numbers.map { aCollectionPlayerEntity().withBrawlStarsTag("#P$it").withStatsTarget(statsTarget).build() })
+            .map { it.id!! }
+
+    private fun restartPoolPlayerIdWith(id: Long) {
+        jdbcTemplate.execute("alter table stats_player alter column stats_player_id restart with $id")
     }
 
     private fun receiveAgain(
@@ -597,6 +655,11 @@ class PlayerPercentileJobConfigTest(
             .findAllByGenerationId(generation.id!!)
             .single { it.metric == metric && it.brawlerBrawlStarsId == 0L }
             .counts
+
+    private fun trophyDistributionOf(generation: PlayerPercentileGenerationEntity): PlayerPercentileDistributionEntity =
+        distributionRepository
+            .findAllByGenerationId(generation.id!!)
+            .single { it.metric == PlayerPercentileMetric.TROPHY }
 
     private fun snapshotStates(): List<List<Any?>> =
         snapshotRepository.findAll().sortedBy { it.collectionPlayerId }.map {

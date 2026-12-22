@@ -83,6 +83,26 @@ class PlayerPercentileRecounterTest {
         assertThat(trophy.denominator).isEqualTo(10)
     }
 
+    @Test
+    fun `경쟁전의 가중치는 고른 창의 표본으로 낸다`() {
+        // given
+        val sut = recounter()
+        givenCounts(sample = mapOf(0 to 2L), pool = mapOf(0 to 10L))
+        // 시즌 기록이 하나도 없어 경쟁전 창은 상한(24시간)이다. 이틀 전의 줄은 트로피 창에만 든다
+        givenAccounts(account(receivedAt = referenceAt), account(receivedAt = referenceAt.minus(Duration.ofDays(2))))
+        givenGenerationWrite()
+
+        // when
+        val draft = sut.recount(referenceAt).draft
+
+        // then
+        assertThat(draft.rankedWindow?.windowHours).isEqualTo(24)
+        assertThat(draft.trophyWeights.weightOf(0)).isEqualTo(5.0)
+        assertThat(draft.rankedWeights?.weightOf(0)).isEqualTo(10.0)
+        assertThat(draft.ranked?.sampleCount).isEqualTo(1)
+        assertThat(draft.ranked?.denominator).isEqualTo(10)
+    }
+
     private fun recounter(properties: PlayerPercentileProperties = PlayerPercentileProperties()) =
         PlayerPercentileRecounter(
             stratumCountReader = stratumCountReader,

@@ -72,12 +72,13 @@ class PlayerPercentileSummaryLoggerTest {
     /** 시즌 51 에 참가한 계정 하나를 센 다시 세기 결과. */
     private fun recount(): PlayerPercentileRecountResult {
         val properties = PlayerPercentileProperties()
+        val weights = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
         val counter =
             PlayerPercentileCounter(
                 referenceAt = referenceAt,
                 trophyWindowDays = properties.trophyWindowDays,
                 rankedWindowCapHours = properties.rankedWindowCapHours,
-                trophyWeights = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L)),
+                trophyWeights = weights,
             )
         counter.add(
             PlayerPercentileAccount(
@@ -104,9 +105,9 @@ class PlayerPercentileSummaryLoggerTest {
                 referenceAt = referenceAt,
                 counts = counts,
                 firstSeenAtBySeasonId = mapOf(51 to referenceAt.minus(Duration.ofDays(10))),
-                trophyWindowDays = properties.trophyWindowDays,
                 rankedWindowDivisor = properties.rankedWindowDivisor,
                 rankedWindowCapHours = properties.rankedWindowCapHours,
+                rankedWeightsOf = { weights },
             )
         return PlayerPercentileRecountResult(
             generationId = 1,

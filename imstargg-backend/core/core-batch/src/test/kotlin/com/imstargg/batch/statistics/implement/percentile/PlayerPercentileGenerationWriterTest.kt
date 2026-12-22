@@ -4,6 +4,7 @@ import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileDistribution
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationDraft
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileRankedWindow
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
 import com.imstargg.core.enums.PlayerPercentileMetric
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileDistributionEntity
@@ -45,7 +46,8 @@ class PlayerPercentileGenerationWriterTest(
             draft(
                 referenceAt = baseAt,
                 rankedWindow = rankedWindow(rankedSeasonId = 51, firstSeenAt = at(-30), windowHours = 8, firstSeen = false),
-                trophy = distribution(54000 to 2L, 61000 to 1L),
+                // 가중한 분포라 분모(30)와 표본의 계정 수(3)가 다르다
+                trophy = PlayerPercentileDistribution(sortedMapOf(54000 to 20L, 61000 to 10L), sampleCount = 3),
                 ranked = distribution(1800 to 4L),
                 brawlerTrophies =
                     mapOf(
@@ -65,7 +67,7 @@ class PlayerPercentileGenerationWriterTest(
         assertThat(generation.rankedSeasonId).isEqualTo(51)
         assertThat(generation.rankedWindowHours).isEqualTo(8)
         assertThat(distributionStates(generationId)).containsExactlyInAnyOrder(
-            listOf(PlayerPercentileMetric.TROPHY, 0L, 3L, 3L, mapOf(54000 to 2L, 61000 to 1L)),
+            listOf(PlayerPercentileMetric.TROPHY, 0L, 30L, 3L, mapOf(54000 to 20L, 61000 to 10L)),
             listOf(PlayerPercentileMetric.RANKED, 0L, 4L, 4L, mapOf(1800 to 4L)),
             listOf(PlayerPercentileMetric.BRAWLER_TROPHY, 16000000L, 4L, 4L, mapOf(0 to 3L, 800 to 1L)),
             listOf(PlayerPercentileMetric.BRAWLER_TROPHY, 16000001L, 2L, 2L, mapOf(512 to 2L)),
@@ -265,7 +267,9 @@ class PlayerPercentileGenerationWriterTest(
     ) = PlayerPercentileGenerationDraft(
         referenceAt = referenceAt,
         trophyWindowHours = 168,
+        trophyWeights = UNIT_WEIGHTS,
         rankedWindow = rankedWindow,
+        rankedWeights = rankedWindow?.let { UNIT_WEIGHTS },
         trophy = trophy,
         ranked = ranked,
         brawlerTrophies = brawlerTrophies,
@@ -311,4 +315,9 @@ class PlayerPercentileGenerationWriterTest(
         transactionRunner = transactionRunner,
         properties = properties.copy(keepGenerations = keepGenerations),
     )
+
+    companion object {
+        /** 쓰는 쪽은 가중치를 보지 않는다. */
+        private val UNIT_WEIGHTS = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
+    }
 }

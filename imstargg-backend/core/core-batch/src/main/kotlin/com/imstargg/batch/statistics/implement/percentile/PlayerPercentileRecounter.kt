@@ -56,9 +56,11 @@ class PlayerPercentileRecounter(
                 referenceAt = referenceAt,
                 counts = counts,
                 firstSeenAtBySeasonId = readFirstSeenAtBySeasonId(),
-                trophyWindowDays = properties.trophyWindowDays,
                 rankedWindowDivisor = properties.rankedWindowDivisor,
                 rankedWindowCapHours = properties.rankedWindowCapHours,
+                rankedWeightsOf = { hours ->
+                    PlayerPercentileWeights.of(poolCounts = poolCounts, sampleCounts = counts.sampleCountsByStratum(hours))
+                },
             )
         val generationId = writer.write(draft)
         return PlayerPercentileRecountResult(

@@ -105,7 +105,7 @@ class PlayerPercentileGenerationWriter(
         metric = metric,
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         denominator = distribution.denominator,
-        sampleCount = distribution.denominator,
+        sampleCount = distribution.sampleCount,
         counts = distribution.countsByValue,
     )
 

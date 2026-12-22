@@ -17,7 +17,7 @@ class PlayerPercentileSummaryTest {
             referenceAt = referenceAt,
             trophyWindowDays = properties.trophyWindowDays,
             rankedWindowCapHours = properties.rankedWindowCapHours,
-            trophyWeights = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L)),
+            trophyWeights = UNIT_WEIGHTS,
         )
     private val sut = PlayerPercentileSummary
 
@@ -393,9 +393,9 @@ class PlayerPercentileSummaryTest {
                 referenceAt = referenceAt,
                 counts = counts,
                 firstSeenAtBySeasonId = firstSeenAtBySeasonId,
-                trophyWindowDays = properties.trophyWindowDays,
                 rankedWindowDivisor = properties.rankedWindowDivisor,
                 rankedWindowCapHours = properties.rankedWindowCapHours,
+                rankedWeightsOf = { UNIT_WEIGHTS },
             )
         return PlayerPercentileRecountResult(
             generationId = 7,
@@ -489,5 +489,6 @@ class PlayerPercentileSummaryTest {
         private const val BRAWLER_B = 16_000_001L
         private const val BRAWLER_C = 16_000_002L
         private const val BRAWLER_D = 16_000_003L
+        private val UNIT_WEIGHTS = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
     }
 }
