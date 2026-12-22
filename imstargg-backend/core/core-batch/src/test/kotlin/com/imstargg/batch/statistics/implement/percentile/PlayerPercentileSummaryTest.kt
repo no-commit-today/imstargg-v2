@@ -3,6 +3,7 @@ package com.imstargg.batch.statistics.implement.percentile
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileAccount
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationPlanner
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -10,8 +11,14 @@ import java.time.Instant
 
 class PlayerPercentileSummaryTest {
     private val referenceAt = Instant.parse("2026-12-11T00:00:00Z")
-    private val counter = PlayerPercentileCounter(referenceAt)
     private val properties = PlayerPercentileProperties()
+    private val counter =
+        PlayerPercentileCounter(
+            referenceAt = referenceAt,
+            trophyWindowDays = properties.trophyWindowDays,
+            rankedWindowCapHours = properties.rankedWindowCapHours,
+            trophyWeights = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L)),
+        )
     private val sut = PlayerPercentileSummary
 
     @Test
@@ -395,6 +402,7 @@ class PlayerPercentileSummaryTest {
             counts = counts,
             draft = draft,
             distributionValueCount = 12,
+            stratumCountElapsedMillis = 400,
             elapsedMillis = 3_000,
         )
     }
@@ -436,6 +444,7 @@ class PlayerPercentileSummaryTest {
         rankedElo: Int = 3_100,
         highestSeasonRankedElo: Int = rankedElo + 100,
     ) = PlayerPercentileAccount(
+        collectionPlayerId = 1L,
         receivedAt = referenceAt.minus(age),
         found = found,
         trophies = trophies,

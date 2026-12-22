@@ -1,8 +1,10 @@
 package com.imstargg.batch.statistics.implement.percentile
 
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounts
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationDraft
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationPlanner
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import com.imstargg.batch.support.transaction.JpaBatchTransactionRunner
 import com.imstargg.infrastructure.db.core.statistics.percentile.repository.PlayerPercentileRankedSeasonJpaRepository
 import org.springframework.stereotype.Component
@@ -14,9 +16,13 @@ import java.time.Instant
  *
  * 값 줄을 흘려 읽으며 세고, 시즌 기록과 함께 세대의 초안을 정한 뒤 [PlayerPercentileGenerationWriter] 로 쓴다.
  * 읽기와 시즌 기록 읽기는 저마다의 트랜잭션에서 한다. 배치 스텝의 영속성 컨텍스트에 쌓이지 않게 하려는 것이다.
+ *
+ * 값 줄을 읽기 전에 층마다 표본과 풀을 세어 가중치를 낸다
+ * (`docs/superpowers/specs/2026-12-22-player-percentile-registration-weight-design.md` 4.2).
  */
 @Component
 class PlayerPercentileRecounter(
+    private val stratumCountReader: PlayerPercentileStratumCountReader,
     private val reader: PlayerPercentileValueReader,
     private val writer: PlayerPercentileGenerationWriter,
     private val rankedSeasonRepository: PlayerPercentileRankedSeasonJpaRepository,
@@ -26,10 +32,25 @@ class PlayerPercentileRecounter(
     /** @param referenceAt 기준 시각. 옮긴 지점이고 배치의 시계가 아니다. */
     fun recount(referenceAt: Instant): PlayerPercentileRecountResult {
         val startedAt = System.nanoTime()
-        val counter = PlayerPercentileCounter(referenceAt)
+        // 표본을 먼저 센다. 그래야 표본의 줄이 모두 풀의 수에 든다
+        val sampleCounts =
+            stratumCountReader.readSampleCounts(
+                receivedAfter = referenceAt.minus(Duration.ofDays(properties.trophyWindowDays.toLong())),
+                receivedAtOrBefore = referenceAt,
+            )
+        val poolCounts = stratumCountReader.readPoolCounts()
+        val stratumCountElapsedMillis = elapsedMillisSince(startedAt)
+        val counter =
+            PlayerPercentileCounter(
+                referenceAt = referenceAt,
+                trophyWindowDays = properties.trophyWindowDays,
+                rankedWindowCapHours = properties.rankedWindowCapHours,
+                trophyWeights = PlayerPercentileWeights.of(poolCounts = poolCounts, sampleCounts = sampleCounts),
+            )
         // 트로피 창 설정과 상관없이 가장 긴 창을 읽는다. 창별 견줌에 쓴다. 창 밖의 줄은 카운터가 거른다
         reader.read(from = referenceAt.minus(MAX_WINDOW)) { counter.add(it) }
         val counts = counter.counts()
+        checkSampleUnchanged(sampleCounts = sampleCounts, counts = counts)
         val draft =
             PlayerPercentileGenerationPlanner.plan(
                 referenceAt = referenceAt,
@@ -45,9 +66,23 @@ class PlayerPercentileRecounter(
             counts = counts,
             draft = draft,
             distributionValueCount = distributionValueCountOf(draft),
-            elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000,
+            stratumCountElapsedMillis = stratumCountElapsedMillis,
+            elapsedMillis = elapsedMillisSince(startedAt),
         )
     }
+
+    /** 먼저 센 표본과 읽으면서 센 표본이 다르면 그 사이 값 줄이 바뀐 것이다(겹친 실행). 가중치가 읽은 줄과 맞지 않으므로 실패한다. */
+    private fun checkSampleUnchanged(
+        sampleCounts: Map<Int, Long>,
+        counts: PlayerPercentileCounts,
+    ) {
+        val countedSampleCounts = counts.sampleCountsByStratum(counts.trophyWindowDays * HOURS_PER_DAY)
+        check(countedSampleCounts == sampleCounts) {
+            "표본을 센 뒤 값 줄이 바뀌었다: 먼저 센 표본=$sampleCounts 읽은 표본=$countedSampleCounts"
+        }
+    }
+
+    private fun elapsedMillisSince(startedAt: Long): Long = (System.nanoTime() - startedAt) / 1_000_000
 
     /** 시즌 기록 전체. 기록이 하나도 없었는지는 계획이 이 맵으로 가린다. */
     private fun readFirstSeenAtBySeasonId(): Map<Int, Instant?> =
@@ -62,6 +97,7 @@ class PlayerPercentileRecounter(
             .sumOf { it.countsByValue.size.toLong() }
 
     companion object {
+        private const val HOURS_PER_DAY = 24
         private val MAX_WINDOW: Duration = Duration.ofDays(PlayerPercentileCounter.MAX_TROPHY_WINDOW_DAYS.toLong())
     }
 }

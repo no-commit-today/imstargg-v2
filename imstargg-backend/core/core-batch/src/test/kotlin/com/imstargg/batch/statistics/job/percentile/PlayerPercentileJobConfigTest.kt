@@ -335,6 +335,20 @@ class PlayerPercentileJobConfigTest(
     }
 
     @Test
+    fun `풀에 없는 스냅샷이 있으면 실패하고 세대를 내지 않는다`() {
+        // given
+        snapshotRepository.save(aCollectionPlayerSnapshotEntity().withCollectionPlayerId(1L).withReceivedAt(at(0)).build())
+
+        // when
+        val execution = jobOperator.start(sut, jobParameters())
+
+        // then
+        assertThat(execution.status).isEqualTo(BatchStatus.FAILED)
+        assertThat(execution.allFailureExceptions).anyMatch { it is IllegalStateException && it.message.orEmpty().contains("표본이 풀보다 많은 층") }
+        assertThat(generationRepository.count()).isZero()
+    }
+
+    @Test
     fun `스냅샷이 한 줄도 없으면 세대 없이 끝난다`() {
         // when
         val execution = jobOperator.start(sut, jobParameters())
@@ -458,10 +472,9 @@ class PlayerPercentileJobConfigTest(
     @Test
     fun `풀 테이블과 스냅샷 테이블이 바뀌지 않는다`() {
         // given
-        collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#P1").build())
-        collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#P2").build())
         saveSnapshot(collectionPlayerId = 1L, receivedAt = at(0))
         saveSnapshot(collectionPlayerId = 2L, receivedAt = at(60))
+        savePoolPlayer(collectionPlayerId = 3L)
         snapshotRepository.save(CollectionPlayerSnapshotEntity.notFound(collectionPlayerId = 3L, receivedAt = at(30)))
         val snapshotsBefore = snapshotStates()
         val poolBefore = poolStates()
@@ -488,12 +501,14 @@ class PlayerPercentileJobConfigTest(
             .apply { overwrite?.let { addString("overwrite", it) } }
             .toJobParameters()
 
+    /** 스냅샷과 그 계정의 풀 줄을 하나씩 넣는다. */
     private fun saveSnapshot(
         collectionPlayerId: Long,
         receivedAt: Instant,
         profile: CollectionPlayerSnapshotProfileEmbeddable = aProfile(),
         brawlers: List<CollectionPlayerSnapshotBrawler> = listOf(aBrawler()),
     ) {
+        savePoolPlayer(collectionPlayerId)
         snapshotRepository.save(
             aCollectionPlayerSnapshotEntity()
                 .withCollectionPlayerId(collectionPlayerId)
@@ -502,6 +517,11 @@ class PlayerPercentileJobConfigTest(
                 .withBrawlers(brawlers)
                 .build(),
         )
+    }
+
+    /** 풀의 ID 는 매겨지는 대로 둔다. [collectionPlayerId] 와 달라도 층은 0 으로 같다. */
+    private fun savePoolPlayer(collectionPlayerId: Long) {
+        collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#P$collectionPlayerId").build())
     }
 
     private fun receiveAgain(

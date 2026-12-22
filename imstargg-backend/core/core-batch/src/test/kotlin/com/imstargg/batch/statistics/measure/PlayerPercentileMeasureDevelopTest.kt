@@ -3,6 +3,8 @@ package com.imstargg.batch.statistics.measure
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileAccount
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileStratum
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import com.imstargg.batch.statistics.implement.percentile.PlayerPercentileValueReader
 import com.imstargg.batch.statistics.implement.percentile.PlayerPercentileValueSyncer
 import com.imstargg.batch.statistics.measure.PlayerPercentileMeasureDatabase.LATEST_HOUR_FROM
@@ -144,8 +146,8 @@ class PlayerPercentileMeasureDevelopTest(
     fun `읽는 차례 견줌 - ID 키셋에 받은 시각 조건`() {
         // given
         val readFrom = REFERENCE_AT.minus(Duration.ofDays(TROPHY_WINDOW_DAYS.toLong()))
-        val receivedAtOrderCounter = PlayerPercentileCounter(REFERENCE_AT)
-        val idOrderCounter = PlayerPercentileCounter(REFERENCE_AT)
+        val receivedAtOrderCounter = counter(REFERENCE_AT)
+        val idOrderCounter = counter(REFERENCE_AT)
 
         // when
         val (receivedAtOrderCount, idOrderCount) =
@@ -273,7 +275,7 @@ class PlayerPercentileMeasureDevelopTest(
             val sync = recorder.stage("옮기기") { syncer.sync(syncFrom = LATEST_HOUR_FROM, overwrite = false) }
             val referenceAt = sync.syncedReceivedAt!!
             val readFrom = if (readFromWindow) referenceAt.minus(Duration.ofDays(TROPHY_WINDOW_DAYS.toLong())) else Instant.EPOCH
-            val counter = PlayerPercentileCounter(referenceAt)
+            val counter = counter(referenceAt)
             val counts =
                 recorder.stage("읽기 · 세기") {
                     readAndCount(recorder = recorder, counter = counter) { consume -> reader.read(readFrom, consume) }
@@ -325,6 +327,17 @@ class PlayerPercentileMeasureDevelopTest(
                 write = write,
             )
         }
+    }
+
+    /** 층의 가중치가 모두 1 인 카운터. 시드한 풀 ID(1~[poolRows])의 층을 모두 넣는다. */
+    private fun counter(referenceAt: Instant): PlayerPercentileCounter {
+        val rowCounts = (0..PlayerPercentileStratum.of(poolRows)).associateWith { PlayerPercentileStratum.SIZE }
+        return PlayerPercentileCounter(
+            referenceAt = referenceAt,
+            trophyWindowDays = TROPHY_WINDOW_DAYS,
+            rankedWindowCapHours = RANKED_WINDOW_HOURS,
+            trophyWeights = PlayerPercentileWeights.of(poolCounts = rowCounts, sampleCounts = rowCounts),
+        )
     }
 
     private fun assertGenerationWritten(flow: PlayerPercentileMeasureOneFlow) {
@@ -398,6 +411,7 @@ class PlayerPercentileMeasureDevelopTest(
 
     private fun toAccount(row: PlayerPercentileValueRow) =
         PlayerPercentileAccount(
+            collectionPlayerId = row.collectionPlayerId,
             receivedAt = row.receivedAt,
             found = row.result == CollectionPlayerSnapshotResult.FOUND,
             trophies = row.trophies ?: 0,

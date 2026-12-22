@@ -11,7 +11,13 @@ import java.time.Instant
 
 class PlayerPercentileGenerationPlannerTest {
     private val referenceAt = Instant.parse("2026-12-11T00:00:00Z")
-    private val counter = PlayerPercentileCounter(referenceAt)
+    private val counter =
+        PlayerPercentileCounter(
+            referenceAt = referenceAt,
+            trophyWindowDays = 7,
+            rankedWindowCapHours = 24,
+            trophyWeights = UNIT_WEIGHTS,
+        )
     private val sut = PlayerPercentileGenerationPlanner
 
     @Test
@@ -345,6 +351,7 @@ class PlayerPercentileGenerationPlannerTest {
         rankedElo: Int = 3_100,
         highestSeasonRankedElo: Int = 3_200,
     ) = PlayerPercentileAccount(
+        collectionPlayerId = 1L,
         receivedAt = receivedAt,
         found = true,
         trophies = trophies,
@@ -364,5 +371,6 @@ class PlayerPercentileGenerationPlannerTest {
     companion object {
         private const val BRAWLER_A = 16_000_000L
         private const val BRAWLER_B = 16_000_001L
+        private val UNIT_WEIGHTS = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
     }
 }

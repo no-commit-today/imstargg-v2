@@ -12,7 +12,7 @@ import kotlin.random.Random
 
 class PlayerPercentileCounterTest {
     private val referenceAt = Instant.parse("2026-12-11T00:00:00Z")
-    private val sut = PlayerPercentileCounter(referenceAt)
+    private val sut = counter()
 
     @Test
     fun `받은 시각이 창 안인 줄만 센다`() {
@@ -387,6 +387,9 @@ class PlayerPercentileCounterTest {
                 { counts.rankedSeasonCounts(169) },
                 { counts.rankedDistribution(rankedSeasonId = 51, windowHours = 0) },
                 { counts.rankedNonParticipantCount(rankedSeasonId = 51, windowHours = 169) },
+                { counts.sampleCountsByStratum(0) },
+                { counts.sampleCountsByStratum(169) },
+                { counts.weightedRankedDistribution(rankedSeasonId = 51, windowHours = 0, weights = UNIT_WEIGHTS) },
             )
 
         // when
@@ -420,10 +423,205 @@ class PlayerPercentileCounterTest {
         assertThat(ex).isNotNull()
     }
 
+    @Test
+    fun `층마다 표본 비율이 달라도 가중한 분포는 풀의 분포와 같다`() {
+        // given
+        // 풀: 층 0 은 1,000명 가운데 600명이 60,000, 층 1 은 1,000명 가운데 200명이 60,000 이다. 층 1 을 다섯 배로 많이 받았다
+        val sut = counter(weights(pool = mapOf(0 to 1_000L, 1 to 1_000L), sample = mapOf(0 to 100L, 1 to 500L)))
+        repeat(60) { sut.add(account(collectionPlayerId = 1L, trophies = 60_000, brawlers = mapOf(BRAWLER_A to 700))) }
+        repeat(40) { sut.add(account(collectionPlayerId = 1L, trophies = 10_000, brawlers = emptyMap())) }
+        repeat(100) { sut.add(account(collectionPlayerId = 500_000L, trophies = 60_000, brawlers = mapOf(BRAWLER_A to 700))) }
+        repeat(400) { sut.add(account(collectionPlayerId = 500_000L, trophies = 10_000, brawlers = emptyMap())) }
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        val trophy = counts.weightedTrophyDistribution()
+        assertThat(trophy.countsByValue).isEqualTo(mapOf(10_000 to 1_200L, 60_000 to 800L))
+        assertThat(trophy.sampleCount).isEqualTo(600)
+        val brawler = counts.weightedBrawlerTrophyDistributions().getValue(BRAWLER_A)
+        assertThat(brawler.countsByValue).isEqualTo(mapOf(700 to 800L))
+        assertThat(brawler.sampleCount).isEqualTo(160)
+        assertThat(counts.trophyDistribution(7).countsByValue).isEqualTo(mapOf(10_000 to 440L, 60_000 to 160L))
+    }
+
+    @Test
+    fun `가중치가 모두 1 이면 가중한 분포가 그대로 센 분포와 같다`() {
+        // given
+        val sut = counter(rankedWindowCapHours = 168)
+        val random = Random(20261211)
+        // 모아 두는 경쟁전 줄의 배열이 늘어날 만큼 넣는다
+        repeat(5_000) { sut.add(randomAccount(random)) }
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        assertSameDistribution(actual = counts.weightedTrophyDistribution(), expected = counts.trophyDistribution(7))
+        val brawlerDistributions = counts.brawlerTrophyDistributions(7)
+        val weightedBrawlerDistributions = counts.weightedBrawlerTrophyDistributions()
+        assertThat(weightedBrawlerDistributions.keys).containsExactlyElementsOf(brawlerDistributions.keys)
+        brawlerDistributions.forEach { (brawlerId, distribution) ->
+            assertSameDistribution(actual = weightedBrawlerDistributions.getValue(brawlerId), expected = distribution)
+        }
+        listOf(1, 6, 24, 72, 167, 168).forEach { windowHours ->
+            (RANDOM_SEASON_IDS + 52).forEach { seasonId ->
+                assertSameDistribution(
+                    actual =
+                        counts.weightedRankedDistribution(
+                            rankedSeasonId = seasonId,
+                            windowHours = windowHours,
+                            weights = UNIT_WEIGHTS,
+                        ),
+                    expected = counts.rankedDistribution(rankedSeasonId = seasonId, windowHours = windowHours),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `없는 태그와 빈 계정은 층의 표본 수에만 든다`() {
+        // given
+        sut.add(account())
+        sut.add(account(found = false))
+        sut.add(emptyAccount(receivedAt = referenceAt))
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        assertThat(counts.sampleCountsByStratum(168)).isEqualTo(mapOf(0 to 3L))
+        assertThat(counts.weightedTrophyDistribution().sampleCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `층의 표본 수는 창의 시간으로 가른다`() {
+        // given
+        listOf(Duration.ZERO, Duration.ofMinutes(59), Duration.ofMinutes(60)).forEach { sut.add(account(receivedAt = ago(it))) }
+        // 7일 밖의 줄과 기준 시각보다 늦은 줄은 어느 창에도 들지 않는다
+        sut.add(account(receivedAt = ago(Duration.ofDays(7))))
+        sut.add(account(receivedAt = referenceAt.plusSeconds(1)))
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        assertThat(counts.sampleCountsByStratum(1)).isEqualTo(mapOf(0 to 2L))
+        assertThat(counts.sampleCountsByStratum(2)).isEqualTo(mapOf(0 to 3L))
+        assertThat(counts.sampleCountsByStratum(168)).isEqualTo(mapOf(0 to 3L))
+    }
+
+    @Test
+    fun `창 안에 줄이 없는 층은 층의 표본 수에 없다`() {
+        // given
+        val sut = counter(weights(pool = mapOf(0 to 100L, 2 to 100L), sample = mapOf(0 to 1L, 2 to 1L)))
+        sut.add(account(collectionPlayerId = 1L, receivedAt = ago(Duration.ofHours(2))))
+        sut.add(account(collectionPlayerId = 1_000_000L, receivedAt = referenceAt))
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        assertThat(counts.sampleCountsByStratum(1)).isEqualTo(mapOf(2 to 1L))
+        assertThat(counts.sampleCountsByStratum(3)).isEqualTo(mapOf(0 to 1L, 2 to 1L))
+    }
+
+    @Test
+    fun `경쟁전은 넘겨받은 창과 가중치로 센다`() {
+        // given
+        val weights = weights(pool = mapOf(0 to 300L, 1 to 1_000L), sample = mapOf(0 to 100L, 1 to 100L))
+        val sut = counter(weights)
+        sut.add(account(collectionPlayerId = 1L, receivedAt = referenceAt, rankedElo = 3_100))
+        sut.add(account(collectionPlayerId = 1L, receivedAt = ago(Duration.ofHours(2)), rankedElo = 3_100))
+        sut.add(account(collectionPlayerId = 500_000L, receivedAt = referenceAt, rankedElo = 4_000))
+        sut.add(account(collectionPlayerId = 1L, receivedAt = referenceAt, rankedSeasonId = 50))
+        // 랭크 10 의 시작 점수에 머문 미참가 계정이다
+        sut.add(account(collectionPlayerId = 1L, receivedAt = referenceAt, rankedElo = 3_000, highestSeasonRankedElo = 3_000))
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        val oneHour = counts.weightedRankedDistribution(rankedSeasonId = 51, windowHours = 1, weights = weights)
+        assertThat(oneHour.countsByValue).isEqualTo(mapOf(3_100 to 3L, 4_000 to 10L))
+        assertThat(oneHour.denominator).isEqualTo(13)
+        assertThat(oneHour.sampleCount).isEqualTo(2)
+        val threeHours = counts.weightedRankedDistribution(rankedSeasonId = 51, windowHours = 3, weights = weights)
+        assertThat(threeHours.countsByValue).isEqualTo(mapOf(3_100 to 6L, 4_000 to 10L))
+        assertThat(threeHours.denominator).isEqualTo(16)
+        assertThat(threeHours.sampleCount).isEqualTo(3)
+    }
+
+    @Test
+    fun `트로피 창 밖의 줄은 가중한 트로피에 들지 않는다`() {
+        // given
+        val sut = counter(trophyWindowDays = 3)
+        sut.add(account(receivedAt = ago(Duration.ofDays(2)), brawlers = mapOf(BRAWLER_A to 500)))
+        sut.add(account(receivedAt = ago(Duration.ofDays(4)), brawlers = mapOf(BRAWLER_A to 500, BRAWLER_B to 500)))
+
+        // when
+        val counts = sut.counts()
+
+        // then
+        assertThat(counts.weightedTrophyDistribution().sampleCount).isEqualTo(1)
+        assertThat(counts.weightedBrawlerTrophyDistributions().mapValues { it.value.sampleCount }).isEqualTo(mapOf(BRAWLER_A to 1L))
+    }
+
+    @Test
+    fun `상한보다 긴 경쟁전 창은 가중해 셀 수 없다`() {
+        // given
+        val counts = counter(rankedWindowCapHours = 24).counts()
+
+        // when
+        val ex =
+            catchThrowableOfType(IllegalArgumentException::class.java) {
+                counts.weightedRankedDistribution(rankedSeasonId = 51, windowHours = 25, weights = UNIT_WEIGHTS)
+            }
+
+        // then
+        assertThat(ex).isNotNull()
+    }
+
+    @Test
+    fun `창의 설정이 범위 밖이면 만들 수 없다`() {
+        // given
+        val calls =
+            listOf(
+                { counter(trophyWindowDays = 0) },
+                { counter(trophyWindowDays = 8) },
+                { counter(rankedWindowCapHours = 0) },
+                { counter(rankedWindowCapHours = 169) },
+            )
+
+        // when
+        val exceptions = calls.map { call -> catchThrowableOfType(IllegalArgumentException::class.java) { call() } }
+
+        // then
+        assertThat(exceptions).doesNotContainNull()
+    }
+
+    private fun counter(
+        trophyWeights: PlayerPercentileWeights = UNIT_WEIGHTS,
+        trophyWindowDays: Int = 7,
+        rankedWindowCapHours: Int = 24,
+    ) = PlayerPercentileCounter(
+        referenceAt = referenceAt,
+        trophyWindowDays = trophyWindowDays,
+        rankedWindowCapHours = rankedWindowCapHours,
+        trophyWeights = trophyWeights,
+    )
+
+    private fun weights(
+        pool: Map<Int, Long>,
+        sample: Map<Int, Long>,
+    ) = PlayerPercentileWeights.of(poolCounts = pool, sampleCounts = sample)
+
     private fun ago(age: Duration): Instant = referenceAt.minus(age)
 
     private fun account(
-        receivedAt: Instant,
+        collectionPlayerId: Long = 1L,
+        receivedAt: Instant = referenceAt,
         found: Boolean = true,
         trophies: Int = 30_000,
         brawlers: Map<Long, Int> = mapOf(BRAWLER_A to 500),
@@ -432,6 +630,7 @@ class PlayerPercentileCounterTest {
         rankedElo: Int = 3_100,
         highestSeasonRankedElo: Int = 3_200,
     ) = PlayerPercentileAccount(
+        collectionPlayerId = collectionPlayerId,
         receivedAt = receivedAt,
         found = found,
         trophies = trophies,
@@ -452,6 +651,7 @@ class PlayerPercentileCounterTest {
         receivedAt: Instant,
         found: Boolean = true,
     ) = PlayerPercentileAccount(
+        collectionPlayerId = 1L,
         receivedAt = receivedAt,
         found = found,
         trophies = 0,
@@ -529,6 +729,14 @@ class PlayerPercentileCounterTest {
             highestSeasonRankedElo = account.highestSeasonRankedElo,
         )
 
+    private fun assertSameDistribution(
+        actual: PlayerPercentileDistribution,
+        expected: PlayerPercentileDistribution,
+    ) {
+        assertThat(actual.countsByValue).isEqualTo(expected.countsByValue)
+        assertThat(actual.sampleCount).isEqualTo(expected.denominator)
+    }
+
     /** 분포의 분모와, 나온 값과 그 이웃 값마다 같거나 높은 수가 값을 그대로 센 수와 같은지 본다. */
     private fun assertSameAsDirectCount(
         distribution: PlayerPercentileDistribution,
@@ -549,5 +757,6 @@ class PlayerPercentileCounterTest {
         private const val BRAWLER_B = 16_000_001L
         private val RANDOM_BRAWLER_IDS = (16_000_000L..16_000_009L).toList()
         private val RANDOM_SEASON_IDS = listOf(0, 50, 51)
+        private val UNIT_WEIGHTS = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
     }
 }

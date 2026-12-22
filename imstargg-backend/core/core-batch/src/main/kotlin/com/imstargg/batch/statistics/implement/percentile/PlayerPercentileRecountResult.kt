@@ -10,12 +10,14 @@ import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGeneratio
  * @property counts 센 수. 창별 견줌에 쓴다.
  * @property draft 쓴 세대의 초안.
  * @property distributionValueCount 쓴 분포 줄들의 값 가짓수 합.
- * @property elapsedMillis 읽기부터 쓰기까지 걸린 시간.
+ * @property stratumCountElapsedMillis 층마다 표본과 풀을 세는 데 걸린 시간. [elapsedMillis] 에 든다.
+ * @property elapsedMillis 층을 세는 것부터 쓰기까지 걸린 시간.
  */
 class PlayerPercentileRecountResult(
     val generationId: Long,
     val counts: PlayerPercentileCounts,
     val draft: PlayerPercentileGenerationDraft,
     val distributionValueCount: Long,
+    val stratumCountElapsedMillis: Long,
     val elapsedMillis: Long,
 )

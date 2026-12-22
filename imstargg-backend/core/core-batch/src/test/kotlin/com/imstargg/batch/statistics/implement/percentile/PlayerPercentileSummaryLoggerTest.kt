@@ -7,6 +7,7 @@ import ch.qos.logback.core.read.ListAppender
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileAccount
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationPlanner
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -70,9 +71,17 @@ class PlayerPercentileSummaryLoggerTest {
 
     /** 시즌 51 에 참가한 계정 하나를 센 다시 세기 결과. */
     private fun recount(): PlayerPercentileRecountResult {
-        val counter = PlayerPercentileCounter(referenceAt)
+        val properties = PlayerPercentileProperties()
+        val counter =
+            PlayerPercentileCounter(
+                referenceAt = referenceAt,
+                trophyWindowDays = properties.trophyWindowDays,
+                rankedWindowCapHours = properties.rankedWindowCapHours,
+                trophyWeights = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L)),
+            )
         counter.add(
             PlayerPercentileAccount(
+                collectionPlayerId = 1L,
                 receivedAt = referenceAt,
                 found = true,
                 trophies = 30_000,
@@ -90,7 +99,6 @@ class PlayerPercentileSummaryLoggerTest {
             ),
         )
         val counts = counter.counts()
-        val properties = PlayerPercentileProperties()
         val draft =
             PlayerPercentileGenerationPlanner.plan(
                 referenceAt = referenceAt,
@@ -105,6 +113,7 @@ class PlayerPercentileSummaryLoggerTest {
             counts = counts,
             draft = draft,
             distributionValueCount = 3,
+            stratumCountElapsedMillis = 5,
             elapsedMillis = 20,
         )
     }
