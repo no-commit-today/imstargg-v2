@@ -293,6 +293,8 @@ class PlayerPercentileJobConfigTest(
         assertThat(newest.rankedSeasonId).isEqualTo(newSeasonId)
         // 시즌 나이 0 이라 창은 한 시간이다. 처음 보인 때를 모르면 상한(24시간)이 된다
         assertThat(newest.rankedWindowHours).isEqualTo(1)
+        // 풀은 2줄이고 한 시간 창의 표본은 1줄이라 가중치가 2 다. 상한(24시간)의 표본 2줄로 가중치를 내면 분모가 1 이 된다
+        assertThat(denominatorsOf(newest).getValue(PlayerPercentileMetric.RANKED to 0L)).isEqualTo(2L)
     }
 
     @Test

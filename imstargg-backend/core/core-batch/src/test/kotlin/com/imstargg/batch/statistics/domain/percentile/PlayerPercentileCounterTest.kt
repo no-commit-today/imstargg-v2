@@ -554,6 +554,25 @@ class PlayerPercentileCounterTest {
     }
 
     @Test
+    fun `모아 두는 경쟁전 줄의 배열이 늘어나도 줄마다 제 층의 가중치로 센다`() {
+        // given
+        val weights = weights(pool = mapOf(0 to 500L, 1 to 2_200L), sample = mapOf(0 to 100L, 1 to 1_100L))
+        val sut = counter(weights)
+        // 배열의 처음 크기는 1,024줄이다. 층 1 을 먼저 넣어, 늘어날 때 옮겨 담는 줄이 모두 층 1 이게 한다
+        repeat(1_100) { sut.add(account(collectionPlayerId = 500_000L, rankedElo = 4_000)) }
+        repeat(100) { sut.add(account(collectionPlayerId = 1L, rankedElo = 3_100)) }
+
+        // when
+        val ranked = sut.counts().weightedRankedDistribution(rankedSeasonId = 51, windowHours = 1, weights = weights)
+
+        // then
+        // 층 0 의 가중치는 5, 층 1 은 2 다
+        assertThat(ranked.countsByValue).isEqualTo(mapOf(3_100 to 500L, 4_000 to 2_200L))
+        assertThat(ranked.denominator).isEqualTo(2_700)
+        assertThat(ranked.sampleCount).isEqualTo(1_200)
+    }
+
+    @Test
     fun `트로피 창 밖의 줄은 가중한 트로피에 들지 않는다`() {
         // given
         val sut = counter(trophyWindowDays = 3)

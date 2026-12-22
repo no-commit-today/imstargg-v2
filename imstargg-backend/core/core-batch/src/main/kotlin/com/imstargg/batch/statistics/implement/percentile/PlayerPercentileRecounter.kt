@@ -80,9 +80,20 @@ class PlayerPercentileRecounter(
     ) {
         val countedSampleCounts = counts.sampleCountsByStratum(counts.trophyWindowDays * HOURS_PER_DAY)
         check(countedSampleCounts == sampleCounts) {
-            "표본을 센 뒤 값 줄이 바뀌었다: 먼저 센 표본=$sampleCounts 읽은 표본=$countedSampleCounts"
+            val changes = sampleChangesOf(sampleCounts = sampleCounts, countedSampleCounts = countedSampleCounts)
+            "표본을 센 뒤 값 줄이 바뀌었다: (층=먼저 센 수→읽으며 센 수) $changes"
         }
     }
+
+    /** 표본 수가 다른 층만 층의 차례로 적는다. 실패 알림은 길면 잘리므로 같은 층은 뺀다. */
+    private fun sampleChangesOf(
+        sampleCounts: Map<Int, Long>,
+        countedSampleCounts: Map<Int, Long>,
+    ): String =
+        (sampleCounts.keys + countedSampleCounts.keys)
+            .sorted()
+            .filter { sampleCounts[it] != countedSampleCounts[it] }
+            .joinToString { "$it=${sampleCounts[it] ?: 0L}→${countedSampleCounts[it] ?: 0L}" }
 
     private fun elapsedMillisSince(startedAt: Long): Long = (System.nanoTime() - startedAt) / 1_000_000
 

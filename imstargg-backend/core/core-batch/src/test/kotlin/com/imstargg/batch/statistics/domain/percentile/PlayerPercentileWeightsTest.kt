@@ -51,6 +51,20 @@ class PlayerPercentileWeightsTest {
     }
 
     @Test
+    fun `층마다 풀의 줄 수가 다르면 묶음의 풀을 더해 나눈다`() {
+        // when
+        val sut =
+            PlayerPercentileWeights.of(
+                poolCounts = mapOf(0 to 400L, 1 to 900L, 2 to 300L),
+                sampleCounts = mapOf(0 to 50L, 1 to 200L, 2 to 150L),
+            )
+
+        // then
+        // 0~1 은 1,300 ÷ 250
+        assertThat(weightsByStrata(sut)).containsExactly(2..2 to 2.0, 0..1 to 5.2)
+    }
+
+    @Test
     fun `모두 합쳐도 모자라면 묶음 하나다`() {
         // when
         val sut = PlayerPercentileWeights.of(poolCounts = poolCounts(0..1), sampleCounts = mapOf(0 to 10L, 1 to 20L))
@@ -78,6 +92,15 @@ class PlayerPercentileWeightsTest {
 
         // then
         assertThat(ex).isNotNull()
+    }
+
+    @Test
+    fun `표본이 풀과 같으면 던지지 않고 가중치가 1 이다`() {
+        // when
+        val sut = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 100L), sampleCounts = mapOf(0 to 100L))
+
+        // then
+        assertThat(weightsByStrata(sut)).containsExactly(0..0 to 1.0)
     }
 
     @Test
@@ -124,8 +147,5 @@ class PlayerPercentileWeightsTest {
     private fun poolCounts(strata: IntRange): Map<Int, Long> = strata.associateWith { 1_000L }
 
     private fun weightsByStrata(weights: PlayerPercentileWeights): List<Pair<IntRange, Double>> =
-        weights.groups.map {
-            it.strata to
-                it.weight
-        }
+        weights.groups.map { it.strata to it.weight }
 }

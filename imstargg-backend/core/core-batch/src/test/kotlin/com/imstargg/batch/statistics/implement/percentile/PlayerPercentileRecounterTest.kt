@@ -25,18 +25,24 @@ class PlayerPercentileRecounterTest {
     private val transactionRunner = mockk<JpaBatchTransactionRunner>()
 
     @Test
-    fun `먼저 센 표본과 읽은 줄이 다르면 세대를 쓰지 않고 실패한다`() {
+    fun `먼저 센 표본과 읽은 줄이 다르면 세대를 쓰지 않고 다른 층만 적어 실패한다`() {
         // given
         val sut = recounter()
-        givenCounts(sample = mapOf(0 to 1L), pool = mapOf(0 to 10L))
-        givenAccounts(account(receivedAt = referenceAt), account(receivedAt = referenceAt))
+        givenCounts(sample = mapOf(0 to 1L, 1 to 1L, 2 to 1L), pool = (0..3).associateWith { 10L })
+        // 층 0 은 그대로고, 층 1 은 한 줄 늘고, 층 2 는 사라지고, 층 3 은 새로 나왔다
+        givenAccounts(
+            account(collectionPlayerId = 1L, receivedAt = referenceAt),
+            account(collectionPlayerId = 500_000L, receivedAt = referenceAt),
+            account(collectionPlayerId = 500_001L, receivedAt = referenceAt),
+            account(collectionPlayerId = 1_500_000L, receivedAt = referenceAt),
+        )
         givenGenerationWrite()
 
         // when
         val ex = catchThrowableOfType(IllegalStateException::class.java) { sut.recount(referenceAt) }
 
         // then
-        assertThat(ex).hasMessageContaining("표본")
+        assertThat(ex).hasMessage("표본을 센 뒤 값 줄이 바뀌었다: (층=먼저 센 수→읽으며 센 수) 1=1→2, 2=1→0, 3=0→1")
         verify(exactly = 0) { writer.write(any()) }
     }
 
@@ -137,24 +143,26 @@ class PlayerPercentileRecounterTest {
         every { writer.write(any()) } returns GENERATION_ID
     }
 
-    private fun account(receivedAt: Instant) =
-        PlayerPercentileAccount(
-            collectionPlayerId = 1L,
-            receivedAt = receivedAt,
-            found = true,
-            trophies = 30_000,
-            highestTrophies = 31_000,
-            expLevel = 100,
-            brawlerCount = 1,
-            victories3vs3 = 1_000,
-            victoriesSolo = 100,
-            victoriesDuo = 100,
-            rankedSeasonId = 51,
-            rankedRank = 10,
-            rankedElo = 3_100,
-            highestSeasonRankedElo = 3_200,
-            trophiesByBrawlerId = mapOf(16_000_000L to 500),
-        )
+    private fun account(
+        receivedAt: Instant,
+        collectionPlayerId: Long = 1L,
+    ) = PlayerPercentileAccount(
+        collectionPlayerId = collectionPlayerId,
+        receivedAt = receivedAt,
+        found = true,
+        trophies = 30_000,
+        highestTrophies = 31_000,
+        expLevel = 100,
+        brawlerCount = 1,
+        victories3vs3 = 1_000,
+        victoriesSolo = 100,
+        victoriesDuo = 100,
+        rankedSeasonId = 51,
+        rankedRank = 10,
+        rankedElo = 3_100,
+        highestSeasonRankedElo = 3_200,
+        trophiesByBrawlerId = mapOf(16_000_000L to 500),
+    )
 
     companion object {
         private const val GENERATION_ID = 7L
