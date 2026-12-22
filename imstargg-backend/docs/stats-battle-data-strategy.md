@@ -689,5 +689,6 @@ java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
 3. core-worker 와 core-batch 를 릴리스한다(1.5.0 · 1.8.0). 전체 수집은 꺼져 있다.
 4. 전체 수집은 core-worker 1.5.2 부터 운영에서 켜진다. 켜기 전에는 등록 잡의 전체 수집 스텝이 빈 테이블을 읽어 표시 없는 줄을 만들지 않는다.
 
-- **표시를 모르는 판(core-worker 1.4.0 · core-batch 1.6.0 과 그 앞)으로는 되돌리지 않는다.** 스냅샷과 백분위 값에 표시 없는 플레이어가 있다.
+- **표시를 모르는 판(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)으로는 되돌리지 않는다.** 스냅샷과 백분위 값에 표시 없는 플레이어가 있다.
+- 그 뒤의 판 사이에서 앱을 배포하는 차례와 함께 되돌릴 앱은 [백분위의 배포와 되돌리기](player-percentile.md#8-배포와-되돌리기)를 따른다.
 - 전체 수집만 끄는 차례는 [collection-full-battle.md 의 끄기](collection-full-battle.md#끄기)에 있다. 전체 수집을 끈 상태가 계획 A 판이다.

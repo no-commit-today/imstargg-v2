@@ -1,6 +1,6 @@
 # 플레이어 백분위 잡 운영
 
-core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 등록 시기로 가중해 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 가중의 설계는 `docs/superpowers/specs/2026-12-22-player-percentile-registration-weight-design.md`(배포 차례와 되돌리기는 6장), 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
+core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 등록 시기로 가중해 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 가중의 설계는 `docs/superpowers/specs/2026-12-22-player-percentile-registration-weight-design.md`(배포 차례와 되돌리기는 8절), 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
 
 1단계에는 조회 API 와 화면이 없다. 잡의 운영은 이 문서의 요약 로그와 SQL 로 본다. 2단계에서 core-api 에 조회 API 를 더했다(7절). 화면은 아직 없다.
 
@@ -493,3 +493,26 @@ core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다
 
   첫 읽기만 두 배 남짓 길다. 이 읽기 경로를 처음 타는 때라고 보지만 까닭을 따로 재지는 않았다.
 - **힙**: 읽은 세대 하나를 든 채 GC 한 뒤와, 놓고 GC 한 뒤의 사용 힙의 차가 7.3MB 다(두 실행 모두). 바꾸는 동안 잠깐 드는 양(두 세대와 읽은 묶음이 함께 있는 때)은 재지 않았다.
+
+## 8. 배포와 되돌리기
+
+등록 시기 가중과 표시 없는 플레이어 포함을 넣은 판의 차례와 짝이다(가중 설계 6장). 세 앱이 맞물려 있어 아래를 어기면 값이 틀어진다.
+
+### 8.1 배포 차례
+
+1. 운영 DB 에 `V261223__add_player_percentile_distribution_sample_count.sql` 을 적용한다. 옛 앱은 새 열을 모르고 그대로 돈다.
+2. **core-api → core-batch → core-worker** 차례로 **같은 날** 배포한다.
+   - core-api 가 core-batch 보다 먼저다. 거꾸로면 옛 core-api 가 가중한 분모로 하한을 따져, 표본이 적은 값이 나간다.
+   - core-batch 가 core-worker 보다 먼저다. 거꾸로면 표시 없는 플레이어가 가중 없이 세어진다. 모의실험에서 총 트로피 5만 이상이 이레 만에 1.9%p, 두 주 뒤 3%p 넘게 낮아졌다.
+3. core-batch 만 나간 동안과 core-worker 가 나간 뒤 이틀쯤은 5만 이상이 0.3~0.6%p 높다. 표시 없는 플레이어가 아직 표본에 없기 때문이고 이상이 아니다.
+
+### 8.2 함께 되돌릴 앱
+
+| 되돌릴 앱 | 함께 되돌릴 앱 | 까닭 |
+|---|---|---|
+| core-worker | 없다 | 표시 없는 플레이어를 더 받지 않는다. 받은 줄은 7일 뒤 창에서 빠지고, 값은 표시된 플레이어 쪽으로 천천히 기운다 |
+| core-batch | **core-worker** | 가중 없이 센다. 표본에 표시 없는 플레이어와 새 계정이 몰린 만큼 값이 낮게 나온다 |
+| core-api | **core-batch, 그래서 core-worker 도** | 하한을 분모로 본다. 시즌 초의 경쟁전처럼 표본이 적은 값이 보일 수 있다 |
+
+- **표시를 모르는 판(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)으로는 되돌리지 않는다.** 스냅샷과 백분위 값에 표시 없는 플레이어가 있다.
+- 받아 둔 스냅샷은 지우지 않는다. `sample_count` 열은 남겨도 옛 앱에 해가 없다.

@@ -614,7 +614,7 @@ fun `통계 대상 표시를 가리지 않는다`() {
 - Modify: `imstargg-backend/docs/collection-full-battle.md`, `player-percentile.md`, `collection-player-snapshot.md`, `stats-battle-data-strategy.md`, `docs/superdomain/DOMAIN.md`(superdomain:domain 스킬로)
 - Create: `docs/superdomain/adr/2026-12-22-percentile-whole-pool-weighted-by-registration.md`(superdomain:adr 스킬로)
 
-- [ ] **Step 1: 전체 수집 문서에서 이제 틀린 기준을 지운다** — `collection-full-battle.md` 5절의 "스냅샷에 든 표시 없는 플레이어" 줄 · 설명 · SQL 을 지운다. 7절의 "이전 판으로 되돌리기"는 "표시를 모르는 판(core-worker 1.4.0 · core-batch 1.6.0 과 그 앞)으로는 되돌리지 않는다. 스냅샷과 백분위 값에 표시 없는 플레이어가 있다"로 줄인다. 전체 수집만 끄는 절차는 남긴다. `stats-battle-data-strategy.md` 11.1 의 표와 11.6 의 되돌리기도 같게 고친다.
+- [ ] **Step 1: 전체 수집 문서에서 이제 틀린 기준을 지운다** — `collection-full-battle.md` 5절의 "스냅샷에 든 표시 없는 플레이어" 줄 · 설명 · SQL 을 지운다. 7절의 "이전 판으로 되돌리기"는 "표시를 모르는 판(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)으로는 되돌리지 않는다. 스냅샷과 백분위 값에 표시 없는 플레이어가 있다"로 줄인다. 전체 수집만 끄는 절차는 남긴다. `stats-battle-data-strategy.md` 11.1 의 표와 11.6 의 되돌리기도 같게 고친다.
 
 - [ ] **Step 2: 백분위 운영 문서를 고친다** — `player-percentile.md` 의 모집단 문단(풀 전체의 유효 계정), 1절의 로그 줄과 키(Task 7), 표시 흔들림 · 분위수가 가중한 값이라는 것, warn 의 뜻과 다음 행동(신규 등록과 호출 수를 견주고, 호출을 늘릴지 받는 차례를 바꿀지 사용자가 정한다), 7절의 하한(표본의 계정 수). 4절의 총 트로피 SQL 은 아래로 바꾼다. 층의 표본이 모두 100줄 이상일 때만 맞는다.
 
