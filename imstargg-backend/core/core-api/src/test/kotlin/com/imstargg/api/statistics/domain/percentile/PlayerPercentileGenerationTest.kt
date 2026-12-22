@@ -174,7 +174,7 @@ class PlayerPercentileGenerationTest {
     private fun distribution(
         vararg pairs: Pair<Int, Long>,
         denominator: Long = 1_000,
-    ) = PlayerPercentileDistribution(denominator = denominator, counts = mapOf(*pairs))
+    ) = PlayerPercentileDistribution(denominator = denominator, sampleCount = denominator, counts = mapOf(*pairs))
 
     private fun account(
         trophies: Int = 500,

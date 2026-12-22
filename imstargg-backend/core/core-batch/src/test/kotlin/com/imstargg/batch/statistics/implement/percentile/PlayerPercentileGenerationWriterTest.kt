@@ -65,10 +65,10 @@ class PlayerPercentileGenerationWriterTest(
         assertThat(generation.rankedSeasonId).isEqualTo(51)
         assertThat(generation.rankedWindowHours).isEqualTo(8)
         assertThat(distributionStates(generationId)).containsExactlyInAnyOrder(
-            listOf(PlayerPercentileMetric.TROPHY, 0L, 3L, mapOf(54000 to 2L, 61000 to 1L)),
-            listOf(PlayerPercentileMetric.RANKED, 0L, 4L, mapOf(1800 to 4L)),
-            listOf(PlayerPercentileMetric.BRAWLER_TROPHY, 16000000L, 4L, mapOf(0 to 3L, 800 to 1L)),
-            listOf(PlayerPercentileMetric.BRAWLER_TROPHY, 16000001L, 2L, mapOf(512 to 2L)),
+            listOf(PlayerPercentileMetric.TROPHY, 0L, 3L, 3L, mapOf(54000 to 2L, 61000 to 1L)),
+            listOf(PlayerPercentileMetric.RANKED, 0L, 4L, 4L, mapOf(1800 to 4L)),
+            listOf(PlayerPercentileMetric.BRAWLER_TROPHY, 16000000L, 4L, 4L, mapOf(0 to 3L, 800 to 1L)),
+            listOf(PlayerPercentileMetric.BRAWLER_TROPHY, 16000001L, 2L, 2L, mapOf(512 to 2L)),
         )
     }
 
@@ -114,7 +114,7 @@ class PlayerPercentileGenerationWriterTest(
         // then
         assertThat(generationRepository.findAll().map { it.id }).containsExactly(generationId)
         assertThat(distributionStates(generationId)).containsExactly(
-            listOf(PlayerPercentileMetric.TROPHY, 0L, 0L, emptyMap<Int, Long>()),
+            listOf(PlayerPercentileMetric.TROPHY, 0L, 0L, 0L, emptyMap<Int, Long>()),
         )
     }
 
@@ -292,10 +292,10 @@ class PlayerPercentileGenerationWriterTest(
         brawlerTrophies = emptyMap(),
     )
 
-    /** (지표, 브롤러, 분모, 값 → 계정 수). */
-    private fun distributionStates(generationId: Long): List<List<Any>> =
+    /** (지표, 브롤러, 분모, 표본의 계정 수, 값 → 계정 수). */
+    private fun distributionStates(generationId: Long): List<List<Any?>> =
         distributionRepository.findAllByGenerationId(generationId).map {
-            listOf(it.metric, it.brawlerBrawlStarsId, it.denominator, it.counts)
+            listOf(it.metric, it.brawlerBrawlStarsId, it.denominator, it.sampleCount, it.counts)
         }
 
     private fun seasonStates(): List<Pair<Int, Instant?>> =

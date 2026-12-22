@@ -9,6 +9,7 @@ import java.math.BigDecimal
  */
 class PlayerPercentileDistribution(
     private val denominator: Long,
+    private val sampleCount: Long, // 가중 전, 이 분포에 든 표본의 계정 수
     counts: Map<Int, Long>, // 값 → 그 값인 계정 수
 ) {
     private val values: IntArray = counts.keys.toIntArray().apply { sort() }
@@ -21,10 +22,10 @@ class PlayerPercentileDistribution(
             }
         }
 
-    /** 값이 같거나 높은 계정 수 ÷ 분모의 표기 값. 분모가 하한 미만이면 null. */
+    /** 값이 같거나 높은 계정 수 ÷ 분모의 표기 값. 표본의 계정 수가 하한 미만이면 null. */
     fun percentileOf(value: Int): BigDecimal? {
         val atOrAboveCount = atOrAboveCounts[firstIndexAtOrAbove(value)]
-        return PlayerPercentile.of(atOrAboveCount, denominator)
+        return PlayerPercentile.of(atOrAboveCount = atOrAboveCount, denominator = denominator, sampleCount = sampleCount)
     }
 
     private fun firstIndexAtOrAbove(value: Int): Int {

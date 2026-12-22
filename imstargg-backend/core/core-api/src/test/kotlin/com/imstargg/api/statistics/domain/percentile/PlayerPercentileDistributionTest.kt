@@ -7,6 +7,7 @@ class PlayerPercentileDistributionTest {
     private val sut =
         PlayerPercentileDistribution(
             denominator = 1_000,
+            sampleCount = 1_000,
             counts = mapOf(0 to 400L, 100 to 300L, 200 to 200L, 300 to 100L),
         )
 
@@ -42,20 +43,20 @@ class PlayerPercentileDistributionTest {
     }
 
     @Test
-    fun `분모가 하한 미만이면 내지 않는다`() {
-        val small = PlayerPercentileDistribution(denominator = 999, counts = mapOf(10 to 999L))
+    fun `표본의 계정 수가 하한 미만이면 분모가 커도 내지 않는다`() {
+        val small = PlayerPercentileDistribution(denominator = 10_000_000, sampleCount = 999, counts = mapOf(10 to 10_000_000L))
         assertThat(small.percentileOf(10)).isNull()
     }
 
     @Test
     fun `분모는 넘겨받은 값을 쓴다 - 계정 수의 합으로 다시 세지 않는다`() {
-        val given = PlayerPercentileDistribution(denominator = 2_000, counts = mapOf(10 to 500L))
+        val given = PlayerPercentileDistribution(denominator = 2_000, sampleCount = 2_000, counts = mapOf(10 to 500L))
         assertThat(given.percentileOf(10)).isEqualByComparingTo("25.00")
     }
 
     @Test
-    fun `값이 없는 분포도 분모가 하한 이상이면 가장 작은 값을 낸다`() {
-        val empty = PlayerPercentileDistribution(denominator = 1_000, counts = emptyMap())
+    fun `값이 없는 분포도 표본의 계정 수가 하한 이상이면 가장 작은 값을 낸다`() {
+        val empty = PlayerPercentileDistribution(denominator = 1_000, sampleCount = 1_000, counts = emptyMap())
         assertThat(empty.percentileOf(10)).isEqualByComparingTo("0.01")
     }
 }
