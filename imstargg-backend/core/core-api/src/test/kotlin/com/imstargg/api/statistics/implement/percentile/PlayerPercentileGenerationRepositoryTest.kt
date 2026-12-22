@@ -114,6 +114,46 @@ class PlayerPercentileGenerationRepositoryTest(
         assertThat(result.percentilesOf(account())).isEqualTo(PlayerPercentiles.EMPTY)
     }
 
+    @Test
+    fun `표본의 계정 수가 하한 미만이면 분모가 커도 값이 없다`() {
+        // given
+        val generationId = saveWeightedTrophyGeneration(sampleCount = 999)
+
+        // when
+        val result = sut.find(generationId)!!
+
+        // then
+        assertThat(result.percentilesOf(account()).trophy).isNull()
+    }
+
+    @Test
+    fun `표본의 계정 수가 없는 옛 세대는 분모로 하한을 따진다`() {
+        // given
+        val generationId = saveWeightedTrophyGeneration(sampleCount = null)
+
+        // when
+        val result = sut.find(generationId)!!
+
+        // then
+        assertThat(result.percentilesOf(account()).trophy).isEqualByComparingTo("60.00")
+    }
+
+    /** 총 트로피 한 줄만 있는 세대. 분모는 1,000만이다. */
+    private fun saveWeightedTrophyGeneration(sampleCount: Long?): Long {
+        val generationId = generationJpaRepository.save(generationEntity(referenceAt = "2026-12-13T02:00:00Z")).id!!
+        distributionJpaRepository.save(
+            distributionEntity(
+                generationId = generationId,
+                metric = PlayerPercentileMetric.TROPHY,
+                brawlerBrawlStarsId = 0L,
+                denominator = 10_000_000,
+                counts = mapOf(0 to 4_000_000L, 500 to 6_000_000L),
+                sampleCount = sampleCount,
+            ),
+        )
+        return generationId
+    }
+
     private fun generationEntity(
         referenceAt: String,
         rankedSeasonId: Int? = 51,
@@ -130,11 +170,13 @@ class PlayerPercentileGenerationRepositoryTest(
         brawlerBrawlStarsId: Long,
         denominator: Long,
         counts: Map<Int, Long>,
+        sampleCount: Long? = denominator,
     ) = PlayerPercentileDistributionEntity(
         generationId = generationId,
         metric = metric,
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         denominator = denominator,
+        sampleCount = sampleCount,
         counts = counts,
     )
 

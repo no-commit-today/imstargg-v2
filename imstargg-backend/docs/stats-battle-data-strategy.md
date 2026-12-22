@@ -510,7 +510,7 @@ select count(*) from (
 
 통계 수집(core-worker)은 수집 대상 플레이어 풀(`stats_player`)에서 플레이어를 뽑아 전투 기록을 받는다. 풀은 등록 잡(`statsPlayerSyncJob`)이 통계 원본의 팀원 태그와 전체 수집 전투의 참가자 태그로 채운다.
 
-전체 수집 전투는 풀 전체에서 뽑아 받은 전투를 수집 필터 없이 따로 저장한 표본이다(`collection_full_battle`, 운영에서만 켠다). 통계 배치는 읽지 않는다. 그 참가자 태그는 표시 없이 풀에 들어가 통계 수집과 스냅샷 수집이 뽑지 않는다. 읽는 법, 켜고 끄기, 켠 뒤 보는 값, 되돌리기는 [collection-full-battle.md](collection-full-battle.md) 에 있다.
+전체 수집 전투는 풀 전체에서 뽑아 받은 전투를 수집 필터 없이 따로 저장한 표본이다(`collection_full_battle`, 운영에서만 켠다). 통계 배치는 읽지 않는다. 그 참가자 태그는 표시 없이 풀에 들어가 통계 수집이 뽑지 않는다. 스냅샷 수집은 표시를 가리지 않으므로 뽑는다. 읽는 법, 켜고 끄기, 켠 뒤 보는 값, 되돌리기는 [collection-full-battle.md](collection-full-battle.md) 에 있다.
 
 설계는 [필터 없는 수집 전투 설계](../../docs/superpowers/specs/2026-12-13-collection-battle-full-design.md)의 3.3, 4.2 ~ 4.5, 5.2, 6.3 이다.
 
@@ -526,8 +526,8 @@ select count(*) from (
 |---|---|
 | 통계 수집(core-worker) | 표시되고 `ACTIVE` 인 줄 |
 | 전체 수집(core-worker, 운영에서만 켠다) | `ACTIVE` 인 줄. 표시는 가리지 않는다([collection-full-battle.md](collection-full-battle.md)) |
-| 스냅샷 수집(core-worker) | 표시된 줄. 상태는 가리지 않는다([collection-player-snapshot.md](collection-player-snapshot.md)) |
-| 백분위(core-batch `playerPercentileJob`) | 스냅샷을 따르므로 표시된 플레이어([player-percentile.md](player-percentile.md)) |
+| 스냅샷 수집(core-worker) | 풀의 모든 줄. 표시와 상태를 가리지 않는다([collection-player-snapshot.md](collection-player-snapshot.md)) |
+| 백분위(core-batch `playerPercentileJob`) | 풀 전체의 유효 계정. 스냅샷 수집이 받은 표본을 등록 시기로 가중해 센다([player-percentile.md](player-percentile.md)) |
 | 아이템 보유 통계(core-batch `brawlerItemOwnershipStatsJob`) | 등록된 플레이어(`player`, `ACTIVE`)에서 시작해 풀에 있고 표시된 태그만 남긴다. 모집단은 "표시된 풀 ∩ 등록된 플레이어" 그대로다. 풀(천만 줄 단위)을 다 돌지 않는다. 완료 로그의 `플레이어` 수는 배포 뒤 풀 줄 수가 아니라 표시된 풀의 등록 플레이어 수다(약 1,200만에서 약 100 으로 떨어진다) |
 
 ### 11.2 통계 수집의 뽑기
@@ -602,12 +602,12 @@ select count(*) from (
 | # | 기준 | 보는 곳 |
 |---|---|---|
 | 1 | 통계 수집의 호출 수가 예정 호출 수의 99% 이상이고, 모자란 틱의 몫이 0.1% 아래다 | 11.3 의 식 |
-| 2 | 적중률이 통계 수집 85% 안팎, 스냅샷 수집 87% 안팎이다. 2026-12-13 의 풀은 1,227.8만 줄, 그 가운데 `ACTIVE` 가 1,195.7만, 가장 큰 ID 가 1,411.9만이다. 전체 수집을 켜기 전에는 모든 줄이 표시돼 있어 표시로는 빠지지 않는다 | `targetRate`, 스냅샷 요약의 `candidates ÷ candidateIds` |
+| 2 | 적중률이 통계 수집 85% 안팎, 스냅샷 수집 87% 안팎(표시를 가리지 않게 된 뒤에는 89% 안팎, 2026-12-22 의 풀)이다. 2026-12-13 의 풀은 1,227.8만 줄, 그 가운데 `ACTIVE` 가 1,195.7만, 가장 큰 ID 가 1,411.9만이다. 전체 수집을 켜기 전에는 모든 줄이 표시돼 있어 표시로는 빠지지 않는다 | `targetRate`, 스냅샷 요약의 `candidates ÷ candidateIds` |
 | 3 | 통계 원본의 하루 헤더 수가 기준선의 같은 요일 값에서 ±10% 안이다. 보조로만 본다. 다 찬 날의 하루치가 평소에도 평균에서 −10% ~ +8% 를 오간다(2026-12-02 ~ 12-09 에 4.0 ~ 4.8GB) | DB |
 | 4 | 아이템 보유 통계의 결과가 같은 시점의 "등록된 플레이어 ∩ 풀" 로 낸 값과 같다 | DB |
 | 5 | 쓰기가 끝난 날짜의 통계 원본 팀원 태그 가운데 풀에 없거나 표시가 꺼진 것이 0건이다 | 사람이 SQL 로 본다(아래) |
 | 6 | 등록 잡이 40분 안에 끝난다(2026-12-13 설계 때 27.4분). 넘으면 요약의 `tagReadMs` · `existingReadMs` · `writeMs` 가운데 실제로 긴 것부터 고친다(넣기면 묶어 넣기를 전체 수집을 켜기 전에 한다) | 11.5 의 요약, 잡 시간 |
-| 7 | 표시된 줄의 하루 순증을 적어 둔다. `d−7` 을 다시 읽어 앞 판(하루 약 18만, 2026-12-11)보다 는다. 스냅샷과 백분위의 대상이 그만큼 빨리 자란다 | DB |
+| 7 | 표시된 줄의 하루 순증을 적어 둔다. `d−7` 을 다시 읽어 앞 판(하루 약 18만, 2026-12-11)보다 는다. 통계 수집의 대상이 그만큼 빨리 자란다. 스냅샷과 백분위의 대상은 풀 전체라 표시 없는 줄의 순증까지 더해 자란다 | DB |
 
 5번은 쓰기가 끝난 날짜(`d−7`)의 통계 원본 팀원 태그 가운데 풀에 없거나 표시가 꺼진 것이 0건인지 보는 것이다. 달력으로는 **09시 등록 잡이 끝난 뒤의 `오늘 − 8`** 이다(잡의 `d` 가 어제다). `오늘 − 7` 을 보면 그 날짜를 `d−7` 로 읽을 다음 날 잡이 아직 돌지 않아, 늦게 저장된 전투의 태그가 풀에 없어 거짓으로 실패한다. 결과형과 순위형 원본을 모두 본다.
 
@@ -689,6 +689,6 @@ java -jar /app/application.jar --job.name=statsPlayerSyncJob date=2026-12-13
 3. core-worker 와 core-batch 를 릴리스한다(1.5.0 · 1.8.0). 전체 수집은 꺼져 있다.
 4. 전체 수집은 core-worker 1.5.2 부터 운영에서 켜진다. 켜기 전에는 등록 잡의 전체 수집 스텝이 빈 테이블을 읽어 표시 없는 줄을 만들지 않는다.
 
-- **되돌리기 전 확인**: 풀의 표시 없는 줄(`select count(*) from stats_player where not statistics_target;`)이 0 이고 `collection_full_battle` 이 비었는지 본다. 둘 중 하나라도 0 이 아니면 켠 적이 있는 것으로 본다.
-- **되돌리기**: 전체 수집을 **한 번도 켜지 않았다면** 여느 릴리스처럼 이전 이미지(core-worker 1.4.0 · core-batch 1.6.0 등)로 되돌린다. **표시 열과 기본값(참)은 남긴다.** 옛 등록 잡이 표시 없이 넣는 줄이 기본값으로 표시된 줄이 된다. 그때 풀의 줄은 모두 통계 원본에서 온 태그다. 새 테이블도 남긴다(비어 있다).
-- 한 번이라도 켰다면 이전 판으로 되돌리지 않는다. 전체 수집을 끈 상태가 계획 A 판이다. 꼭 내려야 하면 [collection-full-battle.md](collection-full-battle.md) 의 되돌리기를 따른다.
+- **표시를 모르는 판(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)으로는 되돌리지 않는다.** 스냅샷과 백분위 값에 표시 없는 플레이어가 있다.
+- 그 뒤의 판 사이에서 앱을 배포하는 차례와 함께 되돌릴 앱은 [백분위의 배포와 되돌리기](player-percentile.md#8-배포와-되돌리기)를 따른다.
+- 전체 수집만 끄는 차례는 [collection-full-battle.md 의 끄기](collection-full-battle.md#끄기)에 있다. 전체 수집을 끈 상태가 계획 A 판이다.

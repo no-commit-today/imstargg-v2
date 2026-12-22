@@ -6,7 +6,7 @@ core-worker 의 스케줄(`app.schedule.collection-full-battle`)이 수집 대�
 
 - **이 판**: 통계 대상 표시(계획 A)와 이 문서의 수집(계획 B)을 함께 넣은 core-worker · core-batch 판이다. 둘은 **한 릴리스로 나간다.** 계획 A 만 따로 낸 이미지는 없다. 등록 잡의 스텝이 여섯이고 파티션 잡의 스텝이 넷이다. 표시는 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
 - **계획 A 판**: 이 판에서 전체 수집을 끈 상태다. 따로 있는 이미지가 아니다. core-worker 1.5.0 · 1.5.1 은 기본이 꺼짐이라 이 상태였다.
-- **이전 판**: 이 판 앞의 이미지(core-worker 1.4.0 · core-batch 1.6.0 등)다. 표시를 모른다.
+- **이전 판**: 이 판 앞의 이미지(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)다. 표시를 모른다.
 
 ## 1. 무엇이고 무엇이 아닌가
 
@@ -152,13 +152,13 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 - **켜기**: core-worker 1.5.2 부터 운영 프로필의 기본값이 켜짐이다. 배포하면 켜진다. 환경 변수로 꺼 둔 것을 다시 켤 때는 그 환경 변수를 뺀다. 스케줄러는 조건부 빈이라 파드가 바뀌어야 켜진다. 두 파드가 모두 바뀐 것을 본다.
 - 켠 뒤 파드마다 5분 남짓 지나 첫 `[전체 전투 수집] 요약` 이 나오는지 본다. 첫 요약은 파드가 뜬 뒤 한 요약 주기가 지나야 나오므로 5분이 조금 넘어도 정상이다. 10분이 지나도 없으면 켜지지 않은 것이다.
 - **끄기**: 배포 값(`imstargg-deploy/apps/prod/core-worker/values.yaml`)의 `deployment.env` 에 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 `"false"` 로 더해 워커를 다시 띄운다. 새 호출이 멈춘다. 테이블은 마지막 전투 날짜에서 15일 뒤 파티션 잡이 지워 빈다. 자세한 차례는 7절이다.
-- 호출량(`interval`, `player-count`)을 올리는 것은 켠 날의 전투 날짜가 `d−7` 로 다시 읽힌 것(켠 뒤 8일째의 등록 잡)을 확인한 뒤 사용자가 정한다. 그때 보관, 압축, 파일 내보내기를 함께 본다.
+- 호출량(`interval`, `player-count`)을 올리는 것은 켠 날의 전투 날짜가 `d−7` 로 다시 읽힌 것(켠 뒤 8일째의 등록 잡)을 확인한 뒤 사용자가 정한다. 그때 보관, 압축, 파일 내보내기를 함께 본다. 올리면 풀의 신규 등록이 늘므로, 스냅샷 수집의 여유([표본이 적은 층의 경고](player-percentile.md#13-표본이-적은-층의-경고))를 먼저 본다.
 
 ## 5. 켠 뒤 사흘 동안 보는 표
 
 사흘 뒤 이 표로 계속할지 정한다.
 
-**먼저 "넣고 있다"를 본다.** `insertedBattles` 가 0 이면 넘긴 틱 0, 표시 없는 플레이어 0건, 기본 파티션 0줄은 아무 뜻이 없다. 요약 로그가 없는 구간은 0 으로 치지 않는다. 실패한 틱도 세므로 요약이 없는 구간은 파드가 없었거나 꺼져 있던 것이다.
+**먼저 "넣고 있다"를 본다.** `insertedBattles` 가 0 이면 넘긴 틱 0, 기본 파티션 0줄은 아무 뜻이 없다. 요약 로그가 없는 구간은 0 으로 치지 않는다. 실패한 틱도 세므로 요약이 없는 구간은 파드가 없었거나 꺼져 있던 것이다.
 
 - 첫 요약의 `elapsedMs` 에는 기동 시간이 조금 든다. 스케줄 스레드가 밀리면 요약 줄이 5분마다 나오지 않을 수 있다. 그래서 빠진 구간은 줄 수로 세지 않고, 파드마다 Σ`elapsedMs` 를 그 사이의 벽시계 시간과 견줘 본다.
 
@@ -169,7 +169,6 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 | 통계 수집의 뽑기 적중률 | 적어 둔다. 날마다 내려간다 | 모자란 틱이 생기면 뽑기를 먼저 고친다 | `[배틀 통계 축적] 요약` 의 `Σ targetPlayers ÷ Σ candidateIds` |
 | 429 와 갱신 지연 | 계획 A 의 7일 값과 같다 | 끈다 | 두 요약의 `tooManyRequests` 와, 429 를 따로 세지 않는 갱신 · 스냅샷 수집의 로그. 갱신의 429 는 갱신 실행기의 **error** 로그(`[플레이어 갱신] 실패 tag=…` · `[클럽 갱신] 실패 tag=…`)이고, 스냅샷 수집의 429 는 warn 로그(`[플레이어 스냅샷 수집] 받기 실패 tag=…`)다. 갱신 지연은 기준선을 잰 방법(갱신 테이블의 요청에서 실행까지의 대기, 워커의 소비 로그)으로 잰다 |
 | 전체 수집의 넘긴 틱 | 예정 틱의 1% 미만 | 원인을 본다(DB 연결, 쓰기 시간) | `skippedTicks ÷ (elapsedMs ÷ interval)` |
-| 스냅샷에 든 표시 없는 플레이어 | 0건 | **끄고 원인을 본다.** 실패 조건이다 | 아래 SQL |
 | 새 테이블 둘의 기본 파티션 | 0줄 | 파티션을 만들고 줄을 옮긴다(아래) | 4절의 둘째 SQL |
 | 만들 수 없던 전투 | 0건 | 새 응답 모양이다. warn 로그의 응답으로 그 전투를 읽는 규칙을 고친다 | `unbuildableBattles`, `만들 수 없는 전투를 건너뛴다 tag=… battleTime=…`(warn, 예외 메시지에 응답이 실린다) |
 | 전체 수집의 실패 | `writeFailed` · `failed` · `failedTicks` 가 0 | error · warn 로그의 원인을 본다. `DataIntegrityViolationException` 은 유니크 충돌만이 아니다. 길이 · NOT NULL 같은 다시 해도 같은 위반도 재시도를 다 쓴 뒤 그 호출의 전투를 버리고 `writeFailed` 로 든다 | 요약의 세 키, `저장 실패 tag=…` · `처리 실패 tag=…` · `틱 처리 실패`(error)와 `API 오류` · `API 통신 실패`(warn) |
@@ -180,22 +179,11 @@ select (select count(*) from collection_full_battle_default) as header_rows,
 | 새 테이블의 하루 크기 | 0.5 ~ 0.7GB 안팎(계산값) | 올릴 때의 용량을 다시 낸다 | 아래 SQL |
 | 풀의 하루 순증(표시 · 표시 없음 따로) | 적어 둔다. 표시 없음은 처음에 하루 약 29만으로 계산했다 | 풀 크기의 어림을 다시 낸다 | `[statsPlayerSyncJob] 요약` 여섯 줄. 표시된 순증 = 스텝 1 ~ 4 의 `inserted` 합 + `marked` 합. 표시 없는 순증 = 스텝 5 · 6 의 `inserted` 합 − 스텝 1 ~ 4 의 `marked` 합(표시를 켠 줄은 표시 없는 줄에서 옮겨 간다). `inserted` · `marked` 는 flush 뒤 커밋 전에 센다. 실패한 스텝의 요약은 롤백된 줄까지 셀 수 있으니 순증 계산에 쓰지 않는다 |
 
-- **스냅샷에 든 표시 없는 플레이어**: 스냅샷 테이블을 풀과 플레이어 ID 로 잇고 표시가 꺼진 줄을 센다. 0 이어야 한다. 백분위 값 테이블도 같은 방법으로 본다.
 - **새 테이블 태그 가운데 풀에 없는 것**: 쓰기가 끝난 날짜(09시 등록 잡이 끝난 뒤의 `오늘 − 8`)의 순번 0 팀원 줄의 태그 가운데 풀에 줄이 없는 것을 센다. 0 이어야 한다. `오늘 − 7` 을 보면 그 날짜를 `d−7` 로 읽을 다음 날 잡이 아직 돌지 않아 거짓으로 실패한다.
 - **기본 파티션에 줄이 있으면**: 그 날짜로 `select create_collection_full_battle_partitions('<날짜>', 0);` 을 돌린다. 파티션을 만들면서 기본 파티션의 그 날짜 줄을 새 파티션으로 옮긴다.
 - **기본 파티션 0줄은 사흘 뒤에도 계속 본다.** 파티션 잡이 8일 넘게 멈췄다 되살아나면 그 사이 날짜의 줄이 기본 파티션에 남고, 지우는 함수는 기본 파티션을 지우지 않는다.
 
 ```sql
--- 스냅샷 · 백분위 값에 든 표시 없는 플레이어(둘 다 0 이어야 한다)
-select (select count(*)
-        from collection_player_snapshot s
-        join stats_player p on p.stats_player_id = s.collection_player_id
-        where not p.statistics_target) as snapshot_unmarked,
-       (select count(*)
-        from player_percentile_value v
-        join stats_player p on p.stats_player_id = v.collection_player_id
-        where not p.statistics_target) as percentile_value_unmarked;
-
 -- 쓰기가 끝난 날짜의 새 테이블 태그 가운데 풀에 없는 것(0 이어야 한다). :d 는 오늘 − 8
 select count(distinct tp.brawlstars_tag) as missing_tags
 from collection_full_battle_team_player tp
@@ -229,53 +217,17 @@ order by 1;
 
 ### 끄기
 
-1. core-worker 의 배포 값에 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 `"false"` 로 더하고 워커를 다시 띄운다. 이미지를 1.5.1 로 되돌려도 꺼진다(그 판의 기본이 꺼짐이고, 표시를 안다).
+1. core-worker 의 배포 값에 `APP_SCHEDULE_COLLECTIONFULLBATTLE_ENABLED` 를 `"false"` 로 더하고 워커를 다시 띄운다. 이미지를 1.5.1 로 되돌려도 꺼지지만(그 판의 기본이 꺼짐이다) 스냅샷 수집이 표시된 줄만 보던 때로 함께 돌아가 백분위의 표본이 기운다. 전체 수집만 끌 때는 되돌리지 않는다.
 2. 두 파드가 모두 바뀐 것을 본다. `[전체 전투 수집] 요약` 이 더 나오지 않는다.
 3. **배치는 이 판 그대로 둔다.** 마지막으로 받은 전투 날짜를 `D` 라 하면, `D` 의 늦은 태그 등록은 `D + 8` 의 09시 잡까지 간다. 새 테이블의 파티션은 `D + 15` 에 지워진다.
 
 - 끈 상태가 계획 A 판이다.
-- 등록된 태그는 표시 없이 풀에 남는다. 통계 수집과 스냅샷 수집은 그 줄을 뽑지 않는다.
+- 등록된 태그는 표시 없이 풀에 남는다. 통계 수집은 그 줄을 뽑지 않는다. 스냅샷 수집은 표시를 가리지 않으므로 뽑는다. 스냅샷과 백분위 값에 표시 없는 플레이어가 드는 것은 이상이 아니다.
 - 다시 켜기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
 
 ### 이전 판으로 되돌리기
 
-먼저 한 번도 켜지 않았는지 본다. 풀의 표시 없는 줄(`select count(*) from stats_player where not statistics_target;`)이 0 이고 `collection_full_battle` 이 비었어야 한다(`select count(*) from collection_full_battle;`). 둘 중 하나라도 0 이 아니면 켠 적이 있는 것으로 보고 아래 "한 번이라도 켰다면"을 따른다.
-
-**한 번도 켜지 않았다면** 여느 릴리스처럼 이전 판(core-worker 1.4.0 · core-batch 1.6.0 등)으로 되돌린다. 켜기 전에는 새 테이블이 비어 등록 잡이 표시 없는 줄을 넣지 않았다. 마이그레이션 둘(표시 열과 기본값 참, 새 테이블)은 남긴다. 이전 판의 파티션 잡은 새 테이블의 파티션을 만들지 않는다. 다시 올리기 전에 4절의 켜기 전 확인 2 · 3 을 다시 본다.
-
-**한 번이라도 켰다면 이전 판으로 되돌리지 않는다.** 풀에 표시 없는 줄이 있다. 이전 판은 표시를 모른다. 옛 통계 수집은 그 줄을 뽑아 통계 수집이 준다. 옛 스냅샷 수집과 옛 보유 통계는 풀의 상태도 표시도 보지 않아 그 줄이 스냅샷과 백분위에 들어간다. 스냅샷과 값 테이블은 줄을 지우지 않는다.
-
-꼭 내려야 하면 이 차례다.
-
-1. 전체 수집을 끈다(위).
-2. **등록 잡의 예약을 멈춘다.** CronJob `stats-player-sync` 를 중단한다. 멈추지 않으면 새 테이블에 남은 전투에서 표시 없는 줄이 다시 들어온다. 이름과 네임스페이스는 `kubectl get cronjob -A | grep stats-player-sync` 로 찾는다.
-
-   ```bash
-   kubectl -n <네임스페이스> patch cronjob <이름> -p '{"spec":{"suspend":true}}'
-   ```
-
-3. **예약이 멈췄는지와 돌고 있는 등록 잡이 없는지 본다.** 정기 실행, 손으로 띄운 실행, 실패 뒤 다시 돌린 실행이 모두 끝나야 한다. 아래 첫 명령이 `true` 이고, 둘째 명령에 도는 것이 없어야 한다. 돌고 있으면 끝날 때까지 기다린다. 손으로 띄운 잡의 이름이 다르면 그 이름으로도 본다.
-
-   ```bash
-   kubectl -n <네임스페이스> get cronjob <이름> -o jsonpath='{.spec.suspend}'
-   kubectl -n <네임스페이스> get jobs,pods | grep stats-player-sync
-   ```
-
-   클러스터 밖에서 띄운 실행은 위 명령에 보이지 않는다. 배치는 잡 실행 이력을 DB 에 남기지 않는다(Spring Batch 메타 테이블이 없다). 그래서 DB 에 붙은 배치 연결로 본다. 아래가 0줄이어야 한다. 줄이 있으면 어느 잡인지 그 실행의 로그로 가른다(배치는 잡마다 따로 뜨는 같은 이름의 앱이다).
-
-   ```sql
-   select pid, backend_start, state, left(query, 80) as query
-   from pg_stat_activity
-   where application_name = 'imstargg-core-batch';
-   ```
-
-4. 표시 없는 줄이 스냅샷 · 백분위 값 테이블에 없음을 확인한다(5절의 첫 SQL). 있으면 여기서 멈춘다. 그 값과 그 뒤에 센 분포를 대조한다.
-5. 표시 없는 줄을 다른 테이블로 옮기고 풀에서 지운다.
-6. **옛 판을 띄우기 직전에** 다시 본다. 3의 첫 명령으로 `.spec.suspend` 가 여전히 `true` 인지, 풀의 표시 없는 줄이 0건인지(`select count(*) from stats_player where not statistics_target;`)다. 둘 중 하나라도 어긋나면 2 로 돌아간다.
-7. 이전 판으로 내린다. 등록 잡의 예약은 배치가 이전 판으로 바뀐 뒤 다시 켠다.
-
-- **ArgoCD 가 `suspend` 를 되돌리는지는 확인하지 못했다.** 배포 값은 ArgoCD 가 `main` 에서 읽어 자동 동기화(selfHeal)하므로, 손으로 바꾼 `suspend` 를 되돌릴 수 있다. 이 리포의 배포 값(`imstargg-deploy/apps/prod/core-batch/values.yaml`)은 `suspend` 를 적지 않고, 차트의 CronJob 틀과 ArgoCD 의 Application 설정은 이 리포 밖에 있다([player-percentile.md](player-percentile.md) 2절과 같다). 그래서 2 뒤부터 6 까지 `.spec.suspend` 가 `true` 로 남아 있는지 거듭 본다. 되돌려진 것을 보면 거기서 멈추고 사용자에게 알린다.
-- 표시 없는 줄의 상태를 "전투 기록 없음"으로 한꺼번에 바꿔 막지 않는다. 옛 스냅샷 수집은 상태를 보지 않아 막지 못하고, 진짜 404 와 가를 수 없게 된다.
+**표시를 모르는 판(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)으로는 되돌리지 않는다.** 스냅샷과 백분위 값에 표시 없는 플레이어가 있다. 전체 수집만 멈추려면 위의 "끄기"를 따른다.
 
 ## 8. 설정과 코드
 

@@ -12,6 +12,8 @@ import java.util.TreeMap
  * @property readCount 받은 줄 수. 창 밖의 줄도 든다.
  * @property notFoundCount 창 안의 없는 태그 줄 수.
  * @property emptyAccountCount 창 안의 빈 계정 줄 수. 없는 태그 줄은 들지 않는다.
+ * @property trophyWindowDays 가중한 트로피 분포의 창(일).
+ * @property trophyWeights 가중한 트로피 분포에 쓴 가중치.
  */
 class PlayerPercentileCounts internal constructor(
     val readCount: Long,
@@ -21,6 +23,13 @@ class PlayerPercentileCounts internal constructor(
     private val brawlerTrophyCountsByDaySlot: Map<Long, Array<IntArray>>,
     private val rankedEloCountsByHourSlot: Map<Int, Array<IntArray>>,
     private val rankedNonParticipantCountsByHourSlot: Map<Int, LongArray>,
+    val trophyWindowDays: Int,
+    private val rankedWindowCapHours: Int,
+    val trophyWeights: PlayerPercentileWeights,
+    private val sampleCountsByHourSlot: Array<LongArray>,
+    private val weightedTrophyCounts: DoubleArray,
+    private val weightedBrawlerTrophyCounts: Map<Long, DoubleArray>,
+    private val rankedAccounts: PlayerPercentileRankedAccounts,
 ) {
     fun trophyDistribution(windowDays: Int): PlayerPercentileDistribution {
         requireTrophyWindow(windowDays)
@@ -80,6 +89,52 @@ class PlayerPercentileCounts internal constructor(
         requireRankedWindow(windowHours)
         val countsBySlot = rankedNonParticipantCountsByHourSlot[rankedSeasonId] ?: return 0L
         return (0 until windowHours).sumOf { countsBySlot[it] }
+    }
+
+    /** 층 → 창 안의 표본 줄 수. 없는 태그와 빈 계정도 든다. 줄이 없는 층은 없다. 층의 차례다. */
+    fun sampleCountsByStratum(windowHours: Int): Map<Int, Long> {
+        require(windowHours in 1..MAX_RANKED_WINDOW_HOURS) { "표본의 창은 1~${MAX_RANKED_WINDOW_HOURS}시간이어야 한다: $windowHours" }
+        val sampleCounts = TreeMap<Int, Long>()
+        for (hourSlot in 0 until windowHours) {
+            sampleCountsByHourSlot[hourSlot].forEachIndexed { stratum, count ->
+                if (count > 0) sampleCounts.merge(stratum, count, Long::plus)
+            }
+        }
+        return sampleCounts
+    }
+
+    /** 창 [trophyWindowDays] 일의 총 트로피 분포를 층의 가중치로 센 것. */
+    fun weightedTrophyDistribution(): PlayerPercentileDistribution =
+        PlayerPercentileDistribution.ofWeighted(
+            weightedCounts = weightedTrophyCounts,
+            sampleCount = countOf(countsBySlot = trophyCountsByDaySlot, slotCount = trophyWindowDays),
+        )
+
+    /** 브롤러 ID → 창 [trophyWindowDays] 일에서 그 브롤러를 가진 계정의 트로피 분포를 층의 가중치로 센 것. 브롤러 ID 차례다. */
+    fun weightedBrawlerTrophyDistributions(): Map<Long, PlayerPercentileDistribution> {
+        val sampleCounts = brawlerDenominators(trophyWindowDays)
+        return weightedBrawlerTrophyCounts.mapValuesTo(TreeMap()) { (brawlerId, weightedCounts) ->
+            PlayerPercentileDistribution.ofWeighted(weightedCounts = weightedCounts, sampleCount = sampleCounts.getValue(brawlerId))
+        }
+    }
+
+    /**
+     * 그 시즌에 참가한 계정의 점수 분포를 층의 가중치로 센 것.
+     *
+     * @param windowHours 카운터가 받은 경쟁전 창의 상한까지다. 그보다 오래된 줄은 모아 두지 않았다.
+     * @param weights 그 창의 가중치.
+     */
+    fun weightedRankedDistribution(
+        rankedSeasonId: Int,
+        windowHours: Int,
+        weights: PlayerPercentileWeights,
+    ): PlayerPercentileDistribution {
+        require(windowHours in 1..rankedWindowCapHours) { "가중하는 경쟁전 창은 1~${rankedWindowCapHours}시간이어야 한다: $windowHours" }
+        return rankedAccounts.weightedDistribution(
+            rankedSeasonId = rankedSeasonId,
+            windowHours = windowHours,
+            weights = weights,
+        )
     }
 
     /** 앞 [slotCount] 개 슬롯을 값마다 합친다. */

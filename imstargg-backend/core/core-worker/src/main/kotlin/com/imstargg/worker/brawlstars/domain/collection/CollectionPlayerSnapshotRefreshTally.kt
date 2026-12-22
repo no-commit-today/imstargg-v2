@@ -49,7 +49,7 @@ class CollectionPlayerSnapshotRefreshTally {
         }
     }
 
-    /** 고른 ID [idCount] 개 가운데 표시된 줄 [candidateCount] 개가 후보였고, 그 가운데 [unfetchedCount] 개는 아직 받지 않았다. */
+    /** 고른 ID [idCount] 개 가운데 풀에 줄이 있던 [candidateCount] 개가 후보였고, 그 가운데 [unfetchedCount] 개는 아직 받지 않았다. */
     fun recordCandidates(
         idCount: Int,
         candidateCount: Int,

@@ -1,12 +1,23 @@
 # 플레이어 백분위 잡 운영
 
-core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
+core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 등록 시기로 가중해 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 가중의 설계는 `docs/superpowers/specs/2026-12-22-player-percentile-registration-weight-design.md`(배포 차례와 되돌리기는 8절), 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
 
-1단계에는 조회 API 와 화면이 없다. 잡의 운영은 이 문서의 요약 로그와 SQL 로 본다. 2단계에서 core-api 에 조회 API 를 더했다(7절). 화면은 아직 없다.
+잡의 운영은 이 문서의 요약 로그와 SQL 로 본다. 1단계는 잡뿐이었고, 2단계에서 core-api 에 조회 API 를 더했다(7절). 화면은 릴리스 2026.12.9 부터 있다.
 
 설정은 `app.statistics.player-percentile.*` 이고 기본값이 설계가 고정한 값이다(`core/core-batch/src/main/resources/application.yml`). 창의 길이(`trophy-window-days`, `ranked-window-divisor`, `ranked-window-cap-hours`)는 바꾸면 다음 실행에 반영되고 다시 모을 것이 없다. 남기는 세대는 `keep-generations`(48)개다.
 
-**분모는 표시된 풀이다.** 스냅샷 수집은 수집 대상 플레이어 풀(`stats_player`)에서 통계 대상으로 표시된 줄(`statistics_target`)만 받는다. 그래서 백분위의 모집단은 "표시된 플레이어 가운데 창 안에 받은 계정"이다. 상태(전투 기록을 볼 수 없음)는 가리지 않는다. 표시는 켜지기만 하고 끄는 규칙이 없다. 전체 수집을 켜기 전에는 풀의 모든 줄이 표시돼 있어 풀 전체와 같다. 표시의 뜻은 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
+**모집단은 풀 전체의 유효 계정이다.** 풀은 수집 대상 플레이어 테이블(`stats_player`)의 모든 줄이고, 유효 계정은 거기서 없는 태그와 빈 계정을 뺀 것이다. 스냅샷 수집이 통계 대상 표시(`statistics_target`)와 상태(전투 기록을 볼 수 없음)를 가리지 않으므로 백분위도 가리지 않는다. 표시의 뜻은 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
+
+**분포는 표본을 등록 시기로 가중해 추정한 풀의 분포다.** 표본은 창 안에 받은 줄이다. 어느 등록 시기의 계정이 표본에 많이 들었는지가 값을 바꾸지 않게 한다. 이유와 버린 안은 [결정 기록](../../docs/superdomain/adr/2026-12-22-percentile-whole-pool-weighted-by-registration.md)에 있다.
+
+- **층**: 풀 ID 를 50만 개씩 나눈 것이다(`ID ÷ 500,000` 의 몫). ID 는 등록한 차례대로 붙으므로 한 층의 계정은 등록 시기가 비슷하다.
+- **가중치** = 그 층의 풀 줄 수 ÷ 창 안의 표본 줄 수. 표본 한 줄이 풀의 몇 줄을 대표하는지다. 두 줄 수에는 없는 태그와 빈 계정도 든다. 값을 셀 때는 둘을 뺀다.
+- 표본이 100줄 미만인 층은 바로 앞(더 오래된) 층과 한 묶음으로 합쳐 같은 가중치를 쓴다.
+- 가중치는 창마다 따로 낸다. 총 트로피와 브롤러 트로피는 트로피 창(7일), 경쟁전은 그 세대가 고른 창이다.
+- 분포의 `denominator` 와 `counts` 는 **가중한 계정 수**(추정한 풀의 계정 수)다. `sample_count` 는 **표본의 계정 수**(가중 전)이고, 하한 1,000 은 이것으로 따진다. `sample_count` 가 null 이면 이 열이 생기기 전의 세대이고 `denominator` 가 곧 표본의 계정 수다.
+- 아래 둘이면 잡이 실패하고 앞 세대가 그대로 읽힌다. 실행이 겹쳤는지 먼저 본다(2절).
+  - `표본을 센 뒤 값 줄이 바뀌었다: …`: 층마다 표본을 센 뒤 값 줄을 읽는 사이에 값 줄이 바뀌었다.
+  - `표본이 풀보다 많은 층이 있다: …`: 세는 범위가 어긋났다.
 
 ## 1. 요약 로그
 
@@ -17,6 +28,10 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 [playerPercentileJob] 옮긴 구성 found=<n> notFound=<n> emptyAccount=<n> averageBrawlerCount=<n|->
 [playerPercentileJob] 다시 세기 generation=<세대 ID> referenceAt=<시각> read=<n> elapsedMs=<n> trophyDenominator=<n>
   rankedDenominator=<n|-> brawlerCount=<n> minBrawlerDenominator=<n|-> maxBrawlerDenominator=<n|-> distributionValueCount=<n>
+  trophySampleCount=<n> rankedSampleCount=<n|-> minBrawlerSampleCount=<n|->
+[playerPercentileJob] 가중 trophyStrata=<n|-> trophyGroups=<n|-> trophyMinGroupSample=<n|-> trophyMinWeight=<가중치|->
+  trophyMaxWeight=<가중치|-> rankedGroups=<n|-> rankedMinGroupSample=<n|-> rankedMinWeight=<가중치|-> rankedMaxWeight=<가중치|->
+  unweighted50000=<백분위|-> weighted50000=<백분위|-> unweighted100000=<백분위|-> weighted100000=<백분위|-> countElapsedMs=<n>
 [playerPercentileJob] 경쟁전 seasonCounts=<시즌 ID:수,…|-> participants=<n|-> nonParticipants=<n|-> currentSeason=<시즌 ID|->
   seasonAgeHours=<n|-> windowHours=<n|->
 [playerPercentileJob] 분위수 trophyMedian=<값|-> trophyTop10=<값|-> trophyTop1=<값|-> rankedMedian=<값|-> rankedTop10=<값|-> rankedTop1=<값|->
@@ -34,9 +49,21 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 - 값이 없어도 키를 빼지 않고 `-` 로 적는다. 시각은 ISO-8601 UTC(`2026-12-12T01:02:03.456Z`)다.
 - 백분위는 `100 × 같거나 높은 계정 수 ÷ 분모` 를 소수 넷째 자리까지 남기고 그 아래를 버린 값이다. 화면의 표기(반올림, 소수 둘째 자리)가 아니다. 분모가 0 이면 `-` 다.
 - 분위수(`…Median` · `…Top10` · `…Top1`)는 같거나 높은 계정이 분모의 50 · 10 · 1% 이상인 값 가운데 가장 높은 값이다. 몫이 아니라 값(트로피, 점수)이다. 분모가 0 이면 `-` 다.
-- **줄 수.** 세대를 낸 실행은 여덟 줄이다. 현재 시즌이 없으면(기준 시각에서 24시간 안에 시즌 0 이 아닌 줄이 없으면) `경쟁전 창별` 줄이 빠져 일곱 줄이다.
+- **줄 수.** 세대를 낸 실행은 아홉 줄이다. 현재 시즌이 없으면(기준 시각에서 24시간 안에 시즌 0 이 아닌 줄이 없으면) `경쟁전 창별` 줄이 빠져 여덟 줄이다. 표본이 적은 층이 있으면 warn 한 줄이 더 있다(1.3).
 - **요약이 없는 실행.** 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없으면(워커보다 배치가 먼저 나간 때) 세대를 내지 않고 요약 줄도 남기지 않는다. 그때는 `시작` 줄과 `[playerPercentileJob] 옮긴 스냅샷이 한 줄도 없어 기준 시각이 없다. 세대를 내지 않고 끝낸다` 라는 info 한 줄만 있다. 옮기기가 실패하면 요약 없이 잡이 실패한다(실패 알림이 온다). 앞 세대가 그대로 읽힌다.
 - 실행마다 앞에 `[playerPercentileJob] 시작 - syncFrom=…, overwrite=…` 가 있다. 뒤의 `[playerPercentileJob] 완료 - generationId=…, referenceAt=…` 는 세대를 낸 실행에만 있다.
+
+**가중한 수와 그대로 센 수.** 세대가 내는 값은 가중한 수로 보고, 표본이 넉넉한지(하한 1,000)는 그대로 센 수로 본다.
+
+| 갈래 | 수 |
+|---|---|
+| `옮기기` · `옮긴 구성` | 그대로 센 수(이 실행이 옮긴 줄) |
+| `다시 세기` | `…Denominator` 는 가중한 수, `read` · `…SampleCount` 는 그대로 센 수 |
+| `가중` | `weighted…` 는 가중한 수, `…MinGroupSample` · `unweighted…` 는 그대로 센 수 |
+| `경쟁전` · `경쟁전 창별` · `트로피 창별` | 모두 그대로 센 수 |
+| `분위수` · `표기 흔들림` | 모두 가중한 수 |
+
+**`트로피 창별` 의 분모는 `다시 세기` 의 분모와 이름이 비슷해도 다른 수다.** `트로피 창별` 의 `<d>d.trophyDenominator` · `<d>d.minBrawlerDenominator` 는 그 창의 표본의 계정 수(그대로 센 수)이고, `다시 세기` 의 `trophyDenominator` · `minBrawlerDenominator` 는 가중해 추정한 풀의 계정 수다. 둘을 견주지 않는다. `7d.trophyDenominator` 와 같은 뜻인 키는 `다시 세기` 의 `trophySampleCount` 다(트로피 창이 7일일 때).
 
 ### 1.1 키의 뜻
 
@@ -53,19 +80,28 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 | 다시 세기 | `generation` | 이 실행이 쓴 세대의 ID. 지금 읽히는 세대라는 뜻이 아니다(아래) | |
 | | `referenceAt` | 기준 시각. 이 실행의 `옮기기` 의 `checkpoint` 와 같다. 배치의 시계가 아니다 | |
 | | `read` | 다시 세기가 읽은 값 줄 수. 기준 시각에서 거슬러 7일(가장 긴 창) 안의 줄이고, 설정한 창 밖의 줄과 기준 시각보다 늦은 줄도 든다 | 약 300만 |
-| | `elapsedMs` | 읽기 · 세기 · 세대 쓰기 · 앞 세대 정리에 걸린 시간 | 측정에서 7일 창 330만 줄에 약 271초 |
-| | `trophyDenominator` | 총 트로피의 분모 | |
-| | `rankedDenominator` | 경쟁전의 분모. 현재 시즌이 없으면 `-`. 하한(1,000) 미만이어도 그대로 적는다 | |
+| | `elapsedMs` | 층마다 줄 수 세기 · 읽기 · 세기 · 세대 쓰기 · 앞 세대 정리에 걸린 시간 | 측정에서 7일 창 330만 줄에 약 271초 |
+| | `trophyDenominator` | 총 트로피의 분모. 가중한 계정 수(추정한 풀의 유효 계정 수)다 | 풀의 줄 수보다 조금 작다 |
+| | `rankedDenominator` | 경쟁전의 분모. 가중한 참가자 수다. 현재 시즌이 없으면 `-`. 하한은 이 키가 아니라 `rankedSampleCount` 로 본다 | |
 | | `brawlerCount` | 분포가 난 브롤러 수(창 안에 센 계정이 있는 브롤러) | |
-| | `minBrawlerDenominator` / `maxBrawlerDenominator` | 브롤러 분모의 가장 작은 / 큰 값 | |
+| | `minBrawlerDenominator` / `maxBrawlerDenominator` | 브롤러 분모(가중한 계정 수)의 가장 작은 / 큰 값 | |
 | | `distributionValueCount` | 세대에 쓴 분포의 값 가짓수 합 | |
+| | `trophySampleCount` | 총 트로피 분포에 든 표본의 계정 수. 그대로 센 수이고 없는 태그와 빈 계정은 들지 않는다 | 약 300만 |
+| | `rankedSampleCount` | 세대의 경쟁전 창에 든 표본의 참가자 수. 현재 시즌이 없으면 `-`. 하한(1,000) 미만이어도 그대로 적고, 그때는 조회가 경쟁전 값을 내지 않는다 | |
+| | `minBrawlerSampleCount` | 브롤러마다의 표본의 계정 수 가운데 가장 작은 값. `minBrawlerDenominator` 의 브롤러와 다를 수 있다. 브롤러가 없으면 `-` | 하한(1,000)을 넘는다. 새 브롤러가 나온 직후에는 못 미칠 수 있다 |
+| 가중 | `trophyStrata` / `trophyGroups` | 트로피 창의 층의 수(합치기 전) / 합친 뒤의 묶음의 수. 창에 표본이 하나도 없으면 `trophy…` 키는 모두 `-` | 둘이 같다. 가장 새 층이 갓 시작돼 표본이 100줄 미만이면 하나 차이 난다. 더 벌어지면 옛 층의 표본이 마른 것이다(1.3) |
+| | `trophyMinGroupSample` | 표본이 가장 적은 묶음의 표본 줄 수. 없는 태그와 빈 계정도 든다 | 1,000 이상. 가장 새 층이 갓 시작됐을 때는 더 작을 수 있다 |
+| | `trophyMinWeight` / `trophyMaxWeight` | 가중치의 가장 작은 / 큰 값(소수 둘째 자리로 반올림). 1 보다 작을 수 없다 | |
+| | `rankedGroups` / `rankedMinGroupSample` / `rankedMinWeight` / `rankedMaxWeight` | 세대의 경쟁전 창의 가중치에서 같은 것. 현재 시즌이 없으면 `-` | 시즌 초에는 창이 짧아 `rankedMinGroupSample` 이 작다 |
+| | `unweighted50000` / `weighted50000` / `unweighted100000` / `weighted100000` | 총 트로피 5만 · 10만의 백분위. `unweighted…` 는 트로피 창을 그대로 센 것이고 `weighted…` 는 가중한 것(세대의 값)이다 | 둘의 차이가 가중이 옮긴 만큼이다 |
+| | `countElapsedMs` | 층마다 표본과 풀의 줄 수를 세는 데 걸린 시간. `다시 세기` 의 `elapsedMs` 에 든다 | 10초 안. 2026-12-22 에 운영에서 잰 두 쿼리가 3.3초였고, 풀이 자라면 는다 |
 | 경쟁전 | `seasonCounts` | 기준 시각에서 24시간 안의 줄을 시즌 ID 차례로 센 것(`0:300,51:1200`). 시즌 0 포함, 참가 · 미참가 합, 빈 계정과 없는 태그 제외 | 시즌 0 의 수는 초기화 직후에 는다 |
-| | `participants` / `nonParticipants` | 세대의 경쟁전 분모 / 같은 시즌 · 같은 창의 미참가 수 | |
+| | `participants` / `nonParticipants` | 세대의 경쟁전 창에 든 표본의 참가자 수(`다시 세기` 의 `rankedSampleCount`) / 같은 시즌 · 같은 창의 미참가 수. 둘 다 그대로 센 수다 | |
 | | `currentSeason` / `seasonAgeHours` / `windowHours` | 현재 시즌, 시즌 나이(시간), 고른 창(시간). 현재 시즌이 없으면 `seasonCounts` 밖은 모두 `-`. 처음 보인 때를 모르는 시즌(기록이 하나도 없던 첫 실행에서 본 시즌)은 `seasonAgeHours` 가 `-` 이고 창이 상한이다 | |
-| 분위수 | `trophy…` / `ranked…` | 세대의 총 트로피 · 경쟁전 분포의 분위수 | |
-| 경쟁전 창별 | `<h>h.participants` / `<h>h.ranked<점수>` | 현재 시즌을 창 1 · 3 · 6 · 12 · 24 · 72 · 168시간으로 셌을 때의 참가자 수와 랭크 시작 점수 3000 · 4500 · 6000 · 7500 의 백분위 | |
-| 트로피 창별 | `<d>d.trophyDenominator` / `<d>d.trophy…` / `<d>d.minBrawlerDenominator` | 창 1 · 3 · 7일로 셌을 때의 총 트로피 분모 · 분위수와 브롤러 분모의 가장 작은 값 | |
-| 표기 흔들림 | `trophy<값>` / `ranked<점수>` / `maxBrawler<값>` / `minBrawler<값>` | 탐침 `<같거나 높은 계정 수>/<분모>:<백분위>`. 분모가 0 이면 `0/0:-`, 분포가 없으면(현재 시즌이 없거나 브롤러가 없으면) `-` | |
+| 분위수 | `trophy…` / `ranked…` | 세대의 총 트로피 · 경쟁전 분포(가중한 것)의 분위수 | |
+| 경쟁전 창별 | `<h>h.participants` / `<h>h.ranked<점수>` | 현재 시즌을 창 1 · 3 · 6 · 12 · 24 · 72 · 168시간으로 셌을 때의 표본의 참가자 수와 랭크 시작 점수 3000 · 4500 · 6000 · 7500 의 백분위. 그대로 센 값이다 | |
+| 트로피 창별 | `<d>d.trophyDenominator` / `<d>d.trophy…` / `<d>d.minBrawlerDenominator` | 창 1 · 3 · 7일로 셌을 때의 표본의 계정 수(총 트로피) · 분위수와, 브롤러마다의 표본의 계정 수 가운데 가장 작은 값. 그대로 센 값이다. `다시 세기` 의 가중한 분모와 견주지 않는다 | |
+| 표기 흔들림 | `trophy<값>` / `ranked<점수>` / `maxBrawler<값>` / `minBrawler<값>` | 탐침 `<같거나 높은 계정 수>/<분모>:<백분위>`. 두 수 모두 세대의 가중한 수다. 분모가 0 이면 `0/0:-`, 분포가 없으면(현재 시즌이 없거나 브롤러가 없으면) `-` | |
 | | `maxBrawler` / `minBrawler` | 세대의 창에 든 브롤러 가운데 분모가 가장 큰 것 / 작은 것의 브롤러 ID. 분모가 같으면 ID 가 작은 쪽 | 실행마다 바뀔 수 있다 |
 
 - **`generation` 이 가장 새 세대가 아닐 수 있다.** 세대는 기준 시각이 늦은 차례(같으면 ID 가 큰 차례)로 48개(`keep-generations`)를 남기고, 남기지 않는 세대는 세대를 쓰는 트랜잭션 안에서 지운다. 기준 시각은 내려가지 않으므로(`syncFrom` 으로 되돌려도 앞 지점보다 이르지 않다) 이 실행이 쓴 세대는 남는다. 정기 실행과 겹치면 다른 실행이 더 늦은 기준 시각의 세대를 먼저 써 이 세대가 가장 새 세대가 아닐 수 있다(남기는 수보다 많은 세대가 그 사이에 나면 지워져 없을 수도 있다). 2절의 절차대로 한 실행에서는 생기지 않는다.
@@ -79,21 +115,37 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 | 3 빈 계정 규칙 | 수는 `옮긴 구성` 의 `emptyAccount`. 판정된 줄과 경계의 줄(트로피 0 인데 레벨 2 이상 등)은 값 테이블의 판정 열(`trophies`, `highest_trophies`, `exp_level`, `brawler_count`, `victories_*`)로 연다 |
 | 4 경쟁전 참가 규칙 | `경쟁전` 의 `participants` · `nonParticipants` · `seasonCounts`. 랭크마다 미참가로 판정된 줄의 점수가 한 값에 모이는지(랭크 → 시작 점수 표의 짝)는 값 테이블의 `ranked_rank` · `ranked_elo` · `highest_season_ranked_elo` 로 본다. 결정 11 의 두 한계 가운데 (a) 시작 점수를 모르는 랭크(마스터 II 이상)에서 점수와 시즌 최고가 같은 줄의 수도 같은 열로 세고, (b) 미참가로 판정된 줄 몇십 개는 전투 기록을 열어 이번 시즌 경쟁전이 있는 몫을 본다 |
 | 6 분포의 상식 확인 | `분위수` 의 `trophyMedian`(총 트로피의 중앙값). 한 값(공식 랭킹 200위의 트로피 등)의 백분위는 4절의 "한 값의 백분위" SQL |
-| 10 경쟁전의 창 | `경쟁전 창별` 의 창마다의 참가자 수와 시작 점수의 백분위. 초기화 뒤 첫 주는 하루 몇 번, 그 밖에는 하루 한 번 본다 |
-| 12 값 테이블과 다시 세기 | `옮기기` 의 `elapsedMs`, `다시 세기` 의 `read` · `elapsedMs` · `distributionValueCount`. 테이블 · 세대의 크기와 분포를 값 그대로 센 것과의 견줌은 4절. 힙(최대 512MiB)은 요약 로그에 없다. 파드 메모리(cAdvisor)와 `OOMKilled` 로 본다 |
+| 10 경쟁전의 창 | `경쟁전 창별` 의 창마다의 참가자 수와 시작 점수의 백분위. 그대로 센 값이라 참가자 수를 하한과 바로 견준다. 초기화 뒤 첫 주는 하루 몇 번, 그 밖에는 하루 한 번 본다 |
+| 12 값 테이블과 다시 세기 | `옮기기` 의 `elapsedMs`, `다시 세기` 의 `read` · `elapsedMs` · `distributionValueCount`. 테이블 · 세대의 크기와, 분포를 SQL 로 다시 낸 것과의 견줌은 4절. 힙(최대 512MiB)은 요약 로그에 없다. 파드 메모리(cAdvisor)와 `OOMKilled` 로 본다 |
 | 13 옮기기의 빠짐 | 3절의 SQL |
-| 14 트로피의 창 | `트로피 창별` 의 창마다의 분모 · 분위수 · 브롤러 분모의 가장 작은 값(하한 1,000 을 넘는가) |
+| 14 트로피의 창 | `트로피 창별` 의 창마다의 분모 · 분위수 · 브롤러 분모의 가장 작은 값(하한 1,000 을 넘는가). 그대로 센 값이라 하한과 바로 견준다 |
 | 15 표기의 흔들림 | `표기 흔들림` 의 탐침을 이웃한 실행끼리 견준다(아래) |
 
 **표기 흔들림을 견주는 법.** 이웃한 실행의 같은 키끼리 견주어, 정수 · 소수 한 자리 · 소수 둘째 자리로 적었을 때 표기가 바뀐 몫을 지표마다 낸다.
 
 - 표기마다 탐침의 `<같거나 높은 계정 수>/<분모>` 에서 `100 × 분자 ÷ 분모` 를 그 자리에서 반올림해 다시 낸다. `:` 뒤의 백분위(넷째 자리 아래를 버린 값)를 다시 반올림하지 않는다. 경계가 어긋난다.
 - `maxBrawler…` · `minBrawler…` 는 `maxBrawler` · `minBrawler` 의 브롤러 ID 가 같은 실행끼리만 견준다. 실행마다 다른 브롤러가 골라질 수 있다.
-- 지표마다의 분모(`trophyDenominator` 등)와 함께 본다.
+- 지표마다의 표본의 계정 수(`trophySampleCount` · `rankedSampleCount` · `minBrawlerSampleCount`)와 함께 본다. 탐침의 분모는 가중한 수라 크지만, 흔들림은 표본의 크기를 따른다.
+
+### 1.3 표본이 적은 층의 경고
+
+트로피 창에서 가장 새 층을 뺀 층 가운데 표본이 1,000줄 미만인 것이 있으면 warn 한 줄을 남긴다.
+
+```
+[playerPercentileJob] 표본이 적은 층이 있다. 옛 계정을 거의 받지 못하고 있을 수 있다 - strata=<층>:<표본 줄 수>,…
+```
+
+- **보는 것**: 묶음으로 합치기 전의 층마다 본다. 표본이 하나도 없는 층은 0 이다. 가장 새 층은 등록이 덜 차 적을 수 있어 뺀다. 창에 표본이 하나도 없으면 이 줄은 나지 않고 `가중` 줄의 값이 `-` 다.
+- **뜻**: 스냅샷 수집은 아직 받지 않은 계정을 먼저 받는다. 신규 등록(2026-12-22 에 하루 약 32만)이 하루 호출 수(43.2만)에 가까워지면 옛 계정을 받지 못해 옛 층의 표본이 마르고, 가중한 값을 믿을 수 없게 된다. 잡은 실패하지 않고 세대도 그대로 난다.
+- **다음 행동**: 하루의 신규 등록과 호출 수를 견준다.
+  1. 신규 등록은 `[statsPlayerSyncJob] 요약` 여섯 줄의 `inserted` 합이다([등록 잡](stats-battle-data-strategy.md#115-등록-잡-statsplayersyncjob)).
+  2. 호출 수는 두 파드의 `[플레이어 스냅샷 수집] 요약` 의 `fetched + notFound` 하루 합이다([요약 로그](collection-player-snapshot.md#1-요약-로그)). 43.2만보다 크게 적으면 수집이 멈췄거나 느려진 것이므로 그것부터 고친다.
+  3. 호출 수가 평소대로인데 신규 등록이 거기에 가까우면, 호출을 늘릴지 받는 차례를 바꿀지 **사용자가 정한다.**
+- **전체 수집의 호출량을 올리기 전에 이 여유를 먼저 본다.** 올리면 신규 등록이 는다.
 
 ## 2. 수동 실행
 
-**수동 실행은 늘 정기 실행을 멈추고 한다.** 수동 실행과 정기 실행이 겹치면 진 실행이 이미 커밋한 값 줄이 남고(옮기기는 쪽마다 커밋한다), 세는 도중 다른 실행이 줄을 옮겨 한 계정이 두 번 세어지거나 빠지며, 옛 기준 시각의 세대가 나중에 날 수 있다. 지점의 낙관락은 겹침을 끝에서 알릴 뿐 값 줄을 지키지 못한다. 한 시간 넘게 걸리는 전체 되돌려 옮기기는 매시 정기 실행에 늘 진다(전체 되돌려 옮기기는 스냅샷 전체를 묶음까지 읽는다. 측정의 1.8만 줄에 12~18초로 풀 1,190만 줄을 옮기면 2~3시간이다. 계산값).
+**수동 실행은 늘 정기 실행을 멈추고 한다.** 수동 실행과 정기 실행이 겹치면 진 실행이 이미 커밋한 값 줄이 남는다(옮기기는 쪽마다 커밋한다). 층마다 표본을 센 뒤 값 줄을 읽는 사이에 다른 실행이 창 안의 값 줄을 바꿔 두 수가 달라지면, 세던 잡이 실패하고 앞 세대가 그대로 읽힌다(`표본을 센 뒤 값 줄이 바뀌었다: …`). 달라지지 않으면 실패하지 않고, 옛 기준 시각의 세대가 나중에 날 수 있다. 지점의 낙관락은 겹침을 끝에서 알릴 뿐 값 줄을 지키지 못한다. 한 시간 넘게 걸리는 전체 되돌려 옮기기는 매시 정기 실행에 늘 진다(전체 되돌려 옮기기는 스냅샷 전체를 묶음까지 읽는다. 측정의 1.8만 줄에 12~18초로 풀 1,190만 줄을 옮기면 2~3시간이다. 계산값).
 
 1. **CronJob 을 멈춘다.** 이름과 네임스페이스는 `kubectl get cronjob -A | grep player-percentile` 로 찾는다(차트가 붙이는 이름을 확인하지 못했다).
 
@@ -175,68 +227,98 @@ where s.received_at <= (select synced_received_at from player_percentile_checkpo
 
 ## 4. 분포를 값 테이블과 견주기
 
-설계 4장의 12 다. 한 세대를 골라 총 트로피와 경쟁전 점수를 값 테이블에서 같은 창으로 값 그대로 세어, 분포의 분모 · 값별 계정 수와 같은지 본다. 브롤러 트로피는 묶음 안에 있어 SQL 로 세지 않는다(테스트가 본다).
+설계 4장의 12 다. 한 세대를 골라 총 트로피와 경쟁전의 가중한 분포를 값 테이블과 풀에서 다시 내어, 분포의 분모 · 같거나 높은 계정 수와 맞는지 본다. 브롤러 트로피는 묶음 안에 있어 SQL 로 세지 않는다(테스트가 본다).
 
 - 가장 새 세대는 `order by reference_at desc, player_percentile_generation_id desc limit 1` 로 고른다. 창은 `received_at > reference_at - 창 and received_at <= reference_at` 이고, 창의 길이는 세대에 적힌 것(`trophy_window_hours`, `ranked_window_hours`)이다.
-- 세는 계정은 다시 세기와 같다. `result = 'FOUND'` 이고 빈 계정이 아닌 줄이다. 값 열이 비어 있으면 0 으로 읽는다.
+- 세는 계정은 다시 세기와 같다. `result = 'FOUND'` 이고 빈 계정이 아닌 줄이다. 값 열이 비어 있으면 0 으로 읽는다. 가중치의 줄 수에는 없는 태그와 빈 계정도 든다.
 - 실행이 끝난 뒤, 다음 정기 실행(6시 · 19시(UTC)를 뺀 매시 50분)이 옮기기 전에 돌린다. 그 사이에 옮기기가 돌면 창 안의 줄이 바뀌어 수가 조금 다르다. 고른 세대가 마지막 `다시 세기` 줄의 `generation` 인지 먼저 본다.
-- 값 테이블의 창(7일이면 약 300만 줄)을 읽으므로 오래 걸린다. 문장 시간 제한이 걸린 세션에서는 끝나지 않을 수 있다.
-- 세 수가 `stored_denominator = counted_denominator` 이고 `differing_values = 0` 이어야 한다.
+- **등록 잡(09:00 KST)이 풀에 줄을 넣는 동안 돌리면 어긋난다.** 풀의 수가 세대 때와 다르다. 등록 잡이 끝난 뒤에 난 세대로 본다.
+- 값 테이블의 창(7일이면 약 300만 줄)과 풀 전체를 읽으므로 오래 걸린다. 문장 시간 제한이 걸린 세션에서는 끝나지 않을 수 있다.
 
-총 트로피:
+총 트로피. 두 줄(`counted` 는 다시 낸 것, `stored` 는 세대의 것)이 나온다. **층의 표본이 모두 100줄 이상일 때만 맞는다**(`min_sample_rows` 가 100 이상). 그보다 적은 층이 있으면 잡은 앞 층과 합치는데 이 SQL 은 합치지 않는다. `sample_count` 는 같아야 하고, 나머지는 값마다 차이가 1 이하여야 한다. 옛 세대는 `sample_count` 가 null 이고 가중하지 않았으므로 견주지 않는다.
 
 ```sql
 with g as (
-    select player_percentile_generation_id as generation_id, reference_at, trophy_window_hours
+    select player_percentile_generation_id as generation_id, reference_at,
+           reference_at - make_interval(hours => trophy_window_hours) as window_from
     from player_percentile_generation
     order by reference_at desc, player_percentile_generation_id desc
     limit 1
 ),
+sample as (
+    select v.collection_player_id / 500000 as stratum, count(*) as sample_rows
+    from player_percentile_value v, g
+    where v.received_at > g.window_from and v.received_at <= g.reference_at
+    group by 1
+),
+pool as (
+    select stats_player_id / 500000 as stratum, count(*) as pool_rows from stats_player group by 1
+),
+weight as (
+    select stratum, coalesce(sample_rows, 0) as sample_rows, pool_rows::float8 / nullif(sample_rows, 0) as weight
+    from pool left join sample using (stratum)
+),
 counted as (
-    select coalesce(v.trophies, 0) as value, count(*) as account_count
+    select count(*) as sample_count, round(sum(w.weight)) as denominator,
+           round(sum(w.weight) filter (where v.trophies >= 50000)) as at_or_above_50000,
+           round(sum(w.weight) filter (where v.trophies >= 100000)) as at_or_above_100000,
+           round(sum(w.weight) filter (where v.trophies >= 150000)) as at_or_above_150000
     from player_percentile_value v
-    join g on v.received_at > g.reference_at - make_interval(hours => g.trophy_window_hours)
-          and v.received_at <= g.reference_at
+    join g on v.received_at > g.window_from and v.received_at <= g.reference_at
+    join weight w on w.stratum = v.collection_player_id / 500000
     where v.result = 'FOUND'
       and not (coalesce(v.trophies, 0) = 0 and coalesce(v.highest_trophies, 0) = 0 and coalesce(v.exp_level, 0) = 1
                and coalesce(v.brawler_count, 0) = 1 and coalesce(v.victories_3vs3, 0) = 0
                and coalesce(v.victories_solo, 0) = 0 and coalesce(v.victories_duo, 0) = 0)
-    group by 1
 ),
 stored as (
-    select e.key::int as value, e.value::bigint as account_count
-    from player_percentile_distribution d
-    join g on d.player_percentile_generation_id = g.generation_id
-    cross join lateral jsonb_each_text(d.counts) e
+    select d.sample_count, d.denominator,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 50000) as at_or_above_50000,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 100000) as at_or_above_100000,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 150000) as at_or_above_150000
+    from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
     where d.metric = 'TROPHY'
 )
-select (select generation_id from g) as generation_id,
-       (select d.denominator from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
-        where d.metric = 'TROPHY') as stored_denominator,
-       (select coalesce(sum(account_count), 0) from counted) as counted_denominator,
-       (select count(*) from counted c full join stored s on s.value = c.value
-        where c.account_count is distinct from s.account_count) as differing_values;
+select (select min(sample_rows) from weight) as min_sample_rows, 'counted' as source, counted.* from counted
+union all
+select null, 'stored', stored.* from stored;
 ```
 
-경쟁전(세대의 현재 시즌과 창으로 센다. 세대에 경쟁전이 없으면 `stored_denominator` 가 null 이다). 참가 규칙은 "시즌이 현재 시즌이고, (점수가 그 계정의 랭크의 시작 점수이고 시즌 최고도 그 값인 것)이 아니다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
+경쟁전. 세대의 현재 시즌과 경쟁전 창으로 참가자를 가중해 센다. 읽는 법은 총 트로피와 같다. **층의 표본이 모두 100줄 이상일 때만 맞는다**(`min_sample_rows` 가 100 이상). 창이 짧은 시즌 초에는 모자란 층이 있기 쉽고, 그때는 `sample_count` 만 견준다. 층의 표본은 시즌과 참가를 가리지 않고 경쟁전 창 안의 줄을 모두 센 것이다. 세대에 경쟁전이 없으면 `stored` 줄이 없다. 참가 규칙은 "시즌이 현재 시즌이고, (점수가 그 계정의 랭크의 시작 점수이고 시즌 최고도 그 값인 것)이 아니다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
 
 ```sql
 with g as (
-    select player_percentile_generation_id as generation_id, reference_at, ranked_season_id, ranked_window_hours
+    select player_percentile_generation_id as generation_id, reference_at, ranked_season_id,
+           reference_at - make_interval(hours => ranked_window_hours) as window_from
     from player_percentile_generation
     order by reference_at desc, player_percentile_generation_id desc
     limit 1
+),
+sample as (
+    select v.collection_player_id / 500000 as stratum, count(*) as sample_rows
+    from player_percentile_value v, g
+    where v.received_at > g.window_from and v.received_at <= g.reference_at
+    group by 1
+),
+pool as (
+    select stats_player_id / 500000 as stratum, count(*) as pool_rows from stats_player group by 1
+),
+weight as (
+    select stratum, coalesce(sample_rows, 0) as sample_rows, pool_rows::float8 / nullif(sample_rows, 0) as weight
+    from pool left join sample using (stratum)
 ),
 start_elo(ranked_rank, elo) as (
     values (1, 0), (2, 250), (3, 500), (4, 750), (5, 1000), (6, 1250), (7, 1500), (8, 2000), (9, 2500), (10, 3000),
            (11, 3500), (12, 4000), (13, 4500), (14, 5000), (15, 5500), (16, 6000), (17, 6750), (18, 7500), (19, 8250)
 ),
 counted as (
-    select coalesce(v.ranked_elo, 0) as value, count(*) as account_count
+    select count(*) as sample_count, round(sum(w.weight)) as denominator,
+           round(sum(w.weight) filter (where v.ranked_elo >= 4500)) as at_or_above_4500,
+           round(sum(w.weight) filter (where v.ranked_elo >= 6000)) as at_or_above_6000
     from player_percentile_value v
-    join g on v.received_at > g.reference_at - make_interval(hours => g.ranked_window_hours)
-          and v.received_at <= g.reference_at
+    join g on v.received_at > g.window_from and v.received_at <= g.reference_at
           and v.ranked_season_id = g.ranked_season_id
+    join weight w on w.stratum = v.collection_player_id / 500000
     left join start_elo se on se.ranked_rank = greatest(coalesce(v.ranked_rank, 0), 1)
     where v.result = 'FOUND'
       and not (coalesce(v.trophies, 0) = 0 and coalesce(v.highest_trophies, 0) = 0 and coalesce(v.exp_level, 0) = 1
@@ -244,21 +326,17 @@ counted as (
                and coalesce(v.victories_solo, 0) = 0 and coalesce(v.victories_duo, 0) = 0)
       and (se.elo is null
            or not (coalesce(v.ranked_elo, 0) = se.elo and coalesce(v.highest_season_ranked_elo, 0) = se.elo))
-    group by 1
 ),
 stored as (
-    select e.key::int as value, e.value::bigint as account_count
-    from player_percentile_distribution d
-    join g on d.player_percentile_generation_id = g.generation_id
-    cross join lateral jsonb_each_text(d.counts) e
+    select d.sample_count, d.denominator,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 4500) as at_or_above_4500,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 6000) as at_or_above_6000
+    from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
     where d.metric = 'RANKED'
 )
-select (select generation_id from g) as generation_id,
-       (select d.denominator from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
-        where d.metric = 'RANKED') as stored_denominator,
-       (select coalesce(sum(account_count), 0) from counted) as counted_denominator,
-       (select count(*) from counted c full join stored s on s.value = c.value
-        where c.account_count is distinct from s.account_count) as differing_values;
+select (select min(sample_rows) from weight) as min_sample_rows, 'counted' as source, counted.* from counted
+union all
+select null, 'stored', stored.* from stored;
 ```
 
 한 값의 백분위(가장 새 세대의 총 트로피 분포에서. `:v` 에 값을 넣는다. 경쟁전은 `'RANKED'`, 브롤러는 `'BRAWLER_TROPHY'` 와 `d.brawler_brawlstars_id = <브롤러 ID>`):
@@ -270,14 +348,14 @@ with g as (
     order by reference_at desc, player_percentile_generation_id desc
     limit 1
 )
-select d.denominator,
+select d.sample_count, d.denominator,
        coalesce(sum(e.value::bigint) filter (where e.key::int >= :v), 0) as at_or_above,
        100.0 * coalesce(sum(e.value::bigint) filter (where e.key::int >= :v), 0) / nullif(d.denominator, 0) as percentile
 from player_percentile_distribution d
 join g on d.player_percentile_generation_id = g.generation_id
 cross join lateral jsonb_each_text(d.counts) e
 where d.metric = 'TROPHY'
-group by d.denominator;
+group by d.sample_count, d.denominator;
 ```
 
 크기(설계 4장의 12. 측정은 갓 넣은 때 본체 13GiB, 한 달 남짓치를 몰아 고쳐 쓴 뒤 본체 19.5GiB 와 인덱스 1.4GiB 였다):
@@ -377,9 +455,9 @@ core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다
 1. 파드가 든 세대가 없다 → 모두 값 없음.
 2. 플레이어가 없거나 삭제된 플레이어다 → 모두 값 없음.
 3. 빈 계정이다 → 모두 값 없음. 판정은 집계와 같은 규칙이고, 브롤러 수는 저장된 보유 브롤러 줄의 수다. 보유 브롤러 줄이 하나도 없는 계정은 빈 계정이 아니어서 총 트로피는 나오고 `brawlers` 만 빈다.
-4. 총 트로피: 분포 줄이 없거나 분모가 하한(1,000) 미만이면 `null`.
-5. 경쟁전: 세대에 현재 시즌이 없거나, 플레이어의 시즌이 세대의 시즌과 다르거나, 랭크의 시작 점수에 머문 미참가이거나, 분포 줄이 없거나 분모가 하한 미만이면 `null`.
-6. 브롤러: 그 브롤러의 분포 줄이 없거나 분모가 하한 미만이면 싣지 않는다.
+4. 총 트로피: 분포 줄이 없거나 표본의 계정 수(`sample_count`)가 하한(1,000) 미만이면 `null`. 분모는 가중한 수라 하한을 따지는 데 쓰지 않는다. `sample_count` 가 null 인 옛 세대는 분모로 따진다.
+5. 경쟁전: 세대에 현재 시즌이 없거나, 플레이어의 시즌이 세대의 시즌과 다르거나, 랭크의 시작 점수에 머문 미참가이거나, 분포 줄이 없거나 표본의 계정 수가 하한 미만이면 `null`.
+6. 브롤러: 그 브롤러의 분포 줄이 없거나 표본의 계정 수가 하한 미만이면 싣지 않는다.
 
 값은 플레이어 테이블에 저장된 지금 값을 분포에 대어 낸다. 플레이어가 표본에 들었는지는 따지지 않는다. 가장 작은 값은 `"0.01"` 이다(모든 계정보다 높아도 그렇다). 값이 0 이어도 빈 계정이 아니면 `"100.00"` 이다.
 
@@ -418,7 +496,7 @@ core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다
    - 줄이 없으면 없는 플레이어, `status` 가 `DELETED` 면 삭제된 플레이어다.
    - 빈 계정 판정은 4절의 SQL 의 `not (…)` 조건과 같다(`brawler_count` 는 위의 수).
    - 경쟁전만 없으면 `ranked_season_id` 가 위 1 의 SQL 이 낸 세대의 `ranked_season_id` 와 같은지, 랭크의 시작 점수(4절의 표)에 점수와 시즌 최고가 함께 머물렀는지 본다.
-4. **분모가 하한 미만인가.** 한 지표 · 한 브롤러만 없으면 4절의 "한 값의 백분위" SQL 로 그 줄의 `denominator` 를 본다. 1,000 미만이면 값이 없다. 브롤러의 줄이 없으면 그 세대의 창에 그 브롤러로 센 계정이 없는 것이다.
+4. **표본의 계정 수가 하한 미만인가.** 한 지표 · 한 브롤러만 없으면 4절의 "한 값의 백분위" SQL 로 그 줄의 `sample_count` 를 본다. 1,000 미만이면 값이 없다(null 이면 `denominator` 로 본다). 브롤러의 줄이 없으면 그 세대의 창에 그 브롤러로 센 계정이 없는 것이다.
 
 ### 7.4 읽기 측정
 
@@ -437,3 +515,33 @@ core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다
 
   첫 읽기만 두 배 남짓 길다. 이 읽기 경로를 처음 타는 때라고 보지만 까닭을 따로 재지는 않았다.
 - **힙**: 읽은 세대 하나를 든 채 GC 한 뒤와, 놓고 GC 한 뒤의 사용 힙의 차가 7.3MB 다(두 실행 모두). 바꾸는 동안 잠깐 드는 양(두 세대와 읽은 묶음이 함께 있는 때)은 재지 않았다.
+
+## 8. 배포와 되돌리기
+
+등록 시기 가중과 표시 없는 플레이어 포함을 넣은 판의 차례와 짝이다(가중 설계 6장). 세 앱이 맞물려 있어 아래를 어기면 값이 틀어진다.
+
+### 8.1 배포 차례
+
+1. 운영 DB 에 `V261223__add_player_percentile_distribution_sample_count.sql` 을 적용한다. 옛 앱은 새 열을 모르고 그대로 돈다.
+   - 열이 있는지는 이 SQL 로 본다. 한 줄이 나와야 한다.
+
+     ```sql
+     select column_name, data_type from information_schema.columns where table_name = 'player_percentile_distribution' and column_name = 'sample_count';
+     ```
+
+   - 빠뜨리고 배포해도 앱은 뜬다. core-api 는 기동 때의 읽기에서 warn(`[플레이어 백분위 조회] 가장 새 세대 읽기 실패`)만 남기고, 모든 백분위를 값 없음(200)으로 답한다. core-batch 는 값 줄을 다 읽은 뒤 세대를 쓰다 실패한다.
+2. **core-api → core-batch → core-worker** 차례로 **같은 날** 배포한다.
+   - core-api 가 core-batch 보다 먼저다. 거꾸로면 옛 core-api 가 가중한 분모로 하한을 따져, 표본이 적은 값이 나간다.
+   - core-batch 가 core-worker 보다 먼저다. 거꾸로면 표시 없는 플레이어가 가중 없이 세어진다. 모의실험에서 총 트로피 5만 이상이 이레 만에 1.9%p, 두 주 뒤 3%p 넘게 낮아졌다.
+3. core-batch 만 나간 동안과 core-worker 가 나간 뒤 이틀쯤은 5만 이상이 0.3~0.6%p 높다. 표시 없는 플레이어가 아직 표본에 없기 때문이고 이상이 아니다.
+
+### 8.2 함께 되돌릴 앱
+
+| 되돌릴 앱 | 함께 되돌릴 앱 | 까닭 |
+|---|---|---|
+| core-worker | 없다 | 표시 없는 플레이어를 더 받지 않는다. 받은 줄은 7일 뒤 창에서 빠지고, 값은 표시된 플레이어 쪽으로 천천히 기운다 |
+| core-batch | **core-worker** | 가중 없이 센다. 표본에 표시 없는 플레이어와 새 계정이 몰린 만큼 값이 낮게 나온다 |
+| core-api | **core-batch, 그래서 core-worker 도** | 하한을 분모로 본다. 시즌 초의 경쟁전처럼 표본이 적은 값이 보일 수 있다 |
+
+- **표시를 모르는 판(core-worker 1.4.0 · core-batch 1.7.0 과 그 앞)으로는 되돌리지 않는다.** 스냅샷과 백분위 값에 표시 없는 플레이어가 있다.
+- 받아 둔 스냅샷은 지우지 않는다. `sample_count` 열은 남겨도 옛 앱에 해가 없다.

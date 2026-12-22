@@ -36,6 +36,7 @@ class PlayerPercentileGenerationJpaRepositoryTest(
         metric = metric,
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         denominator = counts.values.sum(),
+        sampleCount = counts.values.sum(),
         counts = counts,
     )
 

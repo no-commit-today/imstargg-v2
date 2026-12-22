@@ -7,10 +7,6 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.Coll
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerSnapshotEntityFixture.Companion.aCollectionPlayerSnapshotEntity
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.slot
-import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -183,65 +179,19 @@ class CollectionPlayerSnapshotCandidateReaderTest(
     }
 
     @Test
-    fun `표시 없는 줄은 후보가 아니다`() {
-        // given
-        val sut = sut(listOf(31L, 32L))
-
-        // when
-        val actual = sut.read(2)
-
-        // then
-        assertThat(actual.candidates).isEmpty()
-        assertThat(actual.idCount).isEqualTo(2)
-    }
-
-    @Test
-    fun `표시된 줄과 표시 없는 줄이 섞이면 표시된 줄만 후보다`() {
-        // given
-        val sut = sut(listOf(31L, 14L))
-
-        // when
-        val actual = sut.read(2)
-
-        // then
-        assertThat(actual.candidates.map { it.collectionPlayerId }).containsExactly(14L)
-        assertThat(actual.idCount).isEqualTo(2)
-    }
-
-    @Test
-    fun `표시 없는 줄의 스냅샷은 조회하지 않는다`() {
+    fun `통계 대상 표시를 가리지 않는다`() {
         // given
         collectionPlayerSnapshotRepository.save(
             aCollectionPlayerSnapshotEntity().withCollectionPlayerId(31L).withReceivedAt(receivedAt).build(),
         )
-        val queriedIds = slot<Collection<Long>>()
-        val snapshotRepository = mockk<CollectionPlayerSnapshotJpaRepository>()
-        every { snapshotRepository.findAllByCollectionPlayerIdIn(capture(queriedIds)) } answers {
-            collectionPlayerSnapshotRepository.findAllByCollectionPlayerIdIn(queriedIds.captured)
-        }
-        val sut = sut(listOf(31L, 1L), snapshotRepository = snapshotRepository)
+        val sut = sut(listOf(31L, 32L, 14L))
 
         // when
-        val actual = sut.read(2)
+        val actual = sut.read(3)
 
         // then
-        assertThat(queriedIds.captured).containsExactly(1L)
-        assertThat(actual.candidates.map { it.collectionPlayerId }).containsExactly(1L)
-        assertThat(actual.candidates.single().receivedAt).isEqualTo(receivedAt)
-    }
-
-    @Test
-    fun `표시된 줄이 없으면 스냅샷을 조회하지 않는다`() {
-        // given
-        val snapshotRepository = mockk<CollectionPlayerSnapshotJpaRepository>()
-        val sut = sut(listOf(31L), snapshotRepository = snapshotRepository)
-
-        // when
-        val actual = sut.read(1)
-
-        // then
-        assertThat(actual.candidates).isEmpty()
-        verify(exactly = 0) { snapshotRepository.findAllByCollectionPlayerIdIn(any()) }
+        assertThat(actual.candidates.associate { it.collectionPlayerId to it.receivedAt })
+            .isEqualTo(mapOf(31L to receivedAt, 32L to null, 14L to null))
     }
 
     @Test
@@ -265,14 +215,13 @@ class CollectionPlayerSnapshotCandidateReaderTest(
     private fun sut(
         drawnIds: List<Long>,
         shuffleIndex: (Int, Int) -> Int = KEEP_ORDER,
-        snapshotRepository: CollectionPlayerSnapshotJpaRepository = collectionPlayerSnapshotRepository,
     ) = CollectionPlayerSnapshotCandidateReader(
         candidateReader =
             CollectionPlayerCandidateReader(
                 collectionPlayerRepository = collectionPlayerRepository,
                 random = randomReturning(drawnIds, shuffleIndex),
             ),
-        collectionPlayerSnapshotRepository = snapshotRepository,
+        collectionPlayerSnapshotRepository = collectionPlayerSnapshotRepository,
     )
 
     /**

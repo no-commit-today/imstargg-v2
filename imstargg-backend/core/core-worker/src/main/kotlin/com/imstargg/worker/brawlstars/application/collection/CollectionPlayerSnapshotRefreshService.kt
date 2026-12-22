@@ -24,9 +24,9 @@ import kotlin.math.ceil
 private val log = KotlinLogging.logger {}
 
 /**
- * 수집 대상 플레이어 풀에서 표시된 계정을 골라 스냅샷을 새로 받는다(순회). 상태는 가리지 않는다.
+ * 수집 대상 플레이어 풀에서 계정을 골라 스냅샷을 새로 받는다(순회). 표시와 상태는 가리지 않는다.
  *
- * 고르는 ID 의 수는 표시된 줄의 비율([candidateRate])에 맞춘다 — 표시 없는 줄이 늘어도 쓸 수 있는 후보가
+ * 고르는 ID 의 수는 고른 ID 가운데 줄이 있던 몫([candidateRate])에 맞춘다 — 줄이 없는 ID 가 늘어도 쓸 수 있는 후보가
  * 평소의 수(ID `playerCount × candidateMultiplier` 개에 [CANDIDATE_BASELINE_RATE] 를 곱한 수)로 남게 한다.
  *
  * 틱은 일을 [executor] 에 넘기고 바로 돌아온다 — 스케줄 스레드는 전투 수집과 함께 쓰므로 거기서 DB · API 를 부르지 않는다.
