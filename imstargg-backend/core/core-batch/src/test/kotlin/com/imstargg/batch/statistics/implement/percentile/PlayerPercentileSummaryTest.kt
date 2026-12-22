@@ -3,6 +3,7 @@ package com.imstargg.batch.statistics.implement.percentile
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileAccount
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationPlanner
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileStratum
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -12,17 +13,11 @@ import java.time.Instant
 class PlayerPercentileSummaryTest {
     private val referenceAt = Instant.parse("2026-12-11T00:00:00Z")
     private val properties = PlayerPercentileProperties()
-    private val counter =
-        PlayerPercentileCounter(
-            referenceAt = referenceAt,
-            trophyWindowDays = properties.trophyWindowDays,
-            rankedWindowCapHours = properties.rankedWindowCapHours,
-            trophyWeights = UNIT_WEIGHTS,
-        )
+    private val counter = counterOf(trophyWeights = UNIT_WEIGHTS)
     private val sut = PlayerPercentileSummary
 
     @Test
-    fun `갈래 여덟 줄을 차례로 낸다`() {
+    fun `갈래 아홉 줄을 차례로 낸다`() {
         // given
         add(
             account(
@@ -77,8 +72,11 @@ class PlayerPercentileSummaryTest {
             "[playerPercentileJob] 옮긴 구성 found=17 notFound=1 emptyAccount=2 averageBrawlerCount=58",
             "[playerPercentileJob] 다시 세기 generation=7 referenceAt=2026-12-11T00:00:00Z read=5 elapsedMs=3000 " +
                 "trophyDenominator=5 rankedDenominator=2 brawlerCount=2 minBrawlerDenominator=1 maxBrawlerDenominator=5 " +
-                "distributionValueCount=12",
-            // 분모가 하한에 못 미쳐 창이 시즌 나이(10시간)까지 넓어졌다
+                "distributionValueCount=12 trophySampleCount=5 rankedSampleCount=2 minBrawlerSampleCount=1",
+            "[playerPercentileJob] 가중 trophyStrata=1 trophyGroups=1 trophyMinGroupSample=1 trophyMinWeight=1.00 trophyMaxWeight=1.00 " +
+                "rankedGroups=1 rankedMinGroupSample=1 rankedMinWeight=1.00 rankedMaxWeight=1.00 " +
+                "unweighted50000=40.0000 weighted50000=40.0000 unweighted100000=0.0000 weighted100000=0.0000 countElapsedMs=40",
+            // 표본의 참가자가 하한에 못 미쳐 창이 시즌 나이(10시간)까지 넓어졌다
             "[playerPercentileJob] 경쟁전 seasonCounts=0:1,51:3 participants=2 nonParticipants=1 currentSeason=51 " +
                 "seasonAgeHours=10 windowHours=10",
             "[playerPercentileJob] 분위수 trophyMedian=30000 trophyTop10=80000 trophyTop1=80000 " +
@@ -103,6 +101,110 @@ class PlayerPercentileSummaryTest {
                 "maxBrawler500=4/5:80.0000 maxBrawler1000=2/5:40.0000 maxBrawler1500=1/5:20.0000 " +
                 "minBrawler500=1/1:100.0000 minBrawler1000=1/1:100.0000 minBrawler1500=0/1:0.0000",
         )
+    }
+
+    @Test
+    fun `가중한 백분위와 그대로 센 백분위를 함께 적는다`() {
+        // given
+        val counter = counterOf(trophyWeights = TWO_STRATA_WEIGHTS)
+        counter.add(account(age = Duration.ZERO, stratum = 0, trophies = 60_000))
+        counter.add(account(age = Duration.ZERO, stratum = 1, trophies = 10_000))
+        // 층 1 의 표본이 적어 한 묶음이 된다. 500 ÷ 300 = 1.666… 은 둘째 자리로 반올림한다
+        val rankedWeights =
+            PlayerPercentileWeights.of(poolCounts = mapOf(0 to 480L, 1 to 20L), sampleCounts = mapOf(0 to 290L, 1 to 10L))
+
+        // when
+        val lines = sut.lines(sync = sync(), recount = recount(counter = counter, rankedWeights = rankedWeights))
+
+        // then
+        assertThat(lineOf(lines = lines, name = "가중")).isEqualTo(
+            "[playerPercentileJob] 가중 trophyStrata=2 trophyGroups=2 trophyMinGroupSample=100 trophyMinWeight=1.00 trophyMaxWeight=3.00 " +
+                "rankedGroups=1 rankedMinGroupSample=300 rankedMinWeight=1.67 rankedMaxWeight=1.67 " +
+                "unweighted50000=50.0000 weighted50000=75.0000 unweighted100000=0.0000 weighted100000=0.0000 countElapsedMs=40",
+        )
+    }
+
+    @Test
+    fun `세대의 분모는 가중한 수이고 표본 수와 참가자 수는 그대로 센 수다`() {
+        // given
+        val counter = counterOf(trophyWeights = TWO_STRATA_WEIGHTS)
+        counter.add(account(age = Duration.ZERO, stratum = 0, brawlers = mapOf(BRAWLER_A to 500, BRAWLER_B to 500)))
+        counter.add(account(age = Duration.ZERO, stratum = 0, rankedElo = 3_000, highestSeasonRankedElo = 3_000))
+        counter.add(account(age = Duration.ZERO, stratum = 1))
+
+        // when
+        val lines = sut.lines(sync = sync(), recount = recount(counter = counter, rankedWeights = TWO_STRATA_WEIGHTS))
+
+        // then
+        val recountValues = valuesOf(lineOf(lines = lines, name = "다시 세기"))
+        assertThat(recountValues.filterKeys { it.endsWith("Denominator") || it.endsWith("SampleCount") }).containsExactlyEntriesOf(
+            linkedMapOf(
+                "trophyDenominator" to "7",
+                "rankedDenominator" to "4",
+                "minBrawlerDenominator" to "3",
+                "maxBrawlerDenominator" to "7",
+                "trophySampleCount" to "3",
+                "rankedSampleCount" to "2",
+                "minBrawlerSampleCount" to "1",
+            ),
+        )
+        val rankedValues = valuesOf(lineOf(lines = lines, name = "경쟁전"))
+        assertThat(rankedValues["participants"]).isEqualTo("2")
+        assertThat(rankedValues["nonParticipants"]).isEqualTo("1")
+        assertThat(valuesOf(lineOf(lines = lines, name = "경쟁전 창별"))["1h.participants"]).isEqualTo("2")
+        assertThat(valuesOf(lineOf(lines = lines, name = "트로피 창별"))["1d.trophyDenominator"]).isEqualTo("3")
+    }
+
+    @Test
+    fun `묶음이 없으면 가중 줄의 값은 줄표다`() {
+        // given
+        // 트로피 창에 표본이 한 줄도 없다
+        val recount = recountOf(poolCounts = mapOf(0 to 10L), sampleCounts = emptyMap())
+
+        // when
+        val lines = sut.lines(sync = sync(), recount = recount)
+
+        // then
+        assertThat(lineOf(lines = lines, name = "가중")).isEqualTo(
+            "[playerPercentileJob] 가중 trophyStrata=- trophyGroups=- trophyMinGroupSample=- trophyMinWeight=- trophyMaxWeight=- " +
+                "rankedGroups=- rankedMinGroupSample=- rankedMinWeight=- rankedMaxWeight=- " +
+                "unweighted50000=- weighted50000=- unweighted100000=- weighted100000=- countElapsedMs=40",
+        )
+        assertThat(sut.lowSampleStrata(recount)).isEmpty()
+    }
+
+    @Test
+    fun `가장 새 층을 뺀 층의 표본이 1000줄 미만이면 낸다`() {
+        // given
+        // 층 2 는 표본이 하한에 못 미쳐 층 1 과 한 묶음이다. 묶음이 아니라 층마다 본다
+        val recount =
+            recountOf(
+                poolCounts = mapOf(0 to 2_000L, 1 to 2_000L, 2 to 2_000L),
+                sampleCounts =
+                    mapOf(
+                        0 to 999L,
+                        1 to 1_000L,
+                        2 to 5L,
+                    ),
+            )
+
+        // when
+        val lowSampleStrata = sut.lowSampleStrata(recount)
+
+        // then
+        assertThat(lowSampleStrata).isEqualTo(mapOf(0 to 999L))
+    }
+
+    @Test
+    fun `표본이 없는 층도 층 차례로 낸다`() {
+        // given
+        val recount = recountOf(poolCounts = mapOf(0 to 2_000L, 1 to 2_000L, 2 to 2_000L), sampleCounts = mapOf(1 to 10L, 2 to 1_000L))
+
+        // when
+        val lowSampleStrata = sut.lowSampleStrata(recount)
+
+        // then
+        assertThat(lowSampleStrata).containsExactlyEntriesOf(linkedMapOf(0 to 0L, 1 to 10L))
     }
 
     @Test
@@ -277,7 +379,10 @@ class PlayerPercentileSummaryTest {
 
         // then
         assertThat(lines.map { nameOf(it) })
-            .containsExactly("옮기기", "옮긴 구성", "다시 세기", "경쟁전", "분위수", "트로피 창별", "표기 흔들림")
+            .containsExactly("옮기기", "옮긴 구성", "다시 세기", "가중", "경쟁전", "분위수", "트로피 창별", "표기 흔들림")
+        assertThat(lineOf(lines = lines, name = "가중")).contains(
+            " trophyMaxWeight=1.00 rankedGroups=- rankedMinGroupSample=- rankedMinWeight=- rankedMaxWeight=- unweighted50000=0.0000 ",
+        )
         assertThat(lineOf(lines = lines, name = "경쟁전")).isEqualTo(
             "[playerPercentileJob] 경쟁전 seasonCounts=0:1 participants=- nonParticipants=- currentSeason=- " +
                 "seasonAgeHours=- windowHours=-",
@@ -383,9 +488,32 @@ class PlayerPercentileSummaryTest {
         counter.add(account)
     }
 
+    private fun counterOf(trophyWeights: PlayerPercentileWeights) =
+        PlayerPercentileCounter(
+            referenceAt = referenceAt,
+            trophyWindowDays = properties.trophyWindowDays,
+            rankedWindowCapHours = properties.rankedWindowCapHours,
+            trophyWeights = trophyWeights,
+        )
+
+    /** 층마다 [sampleCounts] 만큼의 계정을 센 다시 세기 결과. */
+    private fun recountOf(
+        poolCounts: Map<Int, Long>,
+        sampleCounts: Map<Int, Long>,
+    ): PlayerPercentileRecountResult {
+        val weights = PlayerPercentileWeights.of(poolCounts = poolCounts, sampleCounts = sampleCounts)
+        val counter = counterOf(trophyWeights = weights)
+        sampleCounts.forEach { (stratum, sampleCount) ->
+            repeat(sampleCount.toInt()) { counter.add(account(age = Duration.ZERO, stratum = stratum)) }
+        }
+        return recount(counter = counter, rankedWeights = weights)
+    }
+
     /** 운영 설정의 기본값으로 세대의 초안을 낸 다시 세기 결과. */
     private fun recount(
         firstSeenAtBySeasonId: Map<Int, Instant?> = mapOf(51 to referenceAt.minus(Duration.ofDays(10))),
+        counter: PlayerPercentileCounter = this.counter,
+        rankedWeights: PlayerPercentileWeights = UNIT_WEIGHTS,
     ): PlayerPercentileRecountResult {
         val counts = counter.counts()
         val draft =
@@ -395,14 +523,14 @@ class PlayerPercentileSummaryTest {
                 firstSeenAtBySeasonId = firstSeenAtBySeasonId,
                 rankedWindowDivisor = properties.rankedWindowDivisor,
                 rankedWindowCapHours = properties.rankedWindowCapHours,
-                rankedWeightsOf = { UNIT_WEIGHTS },
+                rankedWeightsOf = { rankedWeights },
             )
         return PlayerPercentileRecountResult(
             generationId = 7,
             counts = counts,
             draft = draft,
             distributionValueCount = 12,
-            stratumCountElapsedMillis = 400,
+            stratumCountElapsedMillis = 40,
             elapsedMillis = 3_000,
         )
     }
@@ -436,6 +564,7 @@ class PlayerPercentileSummaryTest {
     /** 빈 계정이 아닌 계정. 기본값은 시즌 51 에 참가한 계정이다(랭크 10 의 시작 점수는 3,000). */
     private fun account(
         age: Duration,
+        stratum: Int = 0,
         found: Boolean = true,
         trophies: Int = 30_000,
         brawlers: Map<Long, Int> = mapOf(BRAWLER_A to 500),
@@ -444,7 +573,7 @@ class PlayerPercentileSummaryTest {
         rankedElo: Int = 3_100,
         highestSeasonRankedElo: Int = rankedElo + 100,
     ) = PlayerPercentileAccount(
-        collectionPlayerId = 1L,
+        collectionPlayerId = stratum * PlayerPercentileStratum.SIZE + 1,
         receivedAt = referenceAt.minus(age),
         found = found,
         trophies = trophies,
@@ -490,5 +619,9 @@ class PlayerPercentileSummaryTest {
         private const val BRAWLER_C = 16_000_002L
         private const val BRAWLER_D = 16_000_003L
         private val UNIT_WEIGHTS = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
+
+        /** 층 0 의 가중치는 3, 층 1 의 가중치는 1 이다. */
+        private val TWO_STRATA_WEIGHTS =
+            PlayerPercentileWeights.of(poolCounts = mapOf(0 to 300L, 1 to 100L), sampleCounts = mapOf(0 to 100L, 1 to 100L))
     }
 }
