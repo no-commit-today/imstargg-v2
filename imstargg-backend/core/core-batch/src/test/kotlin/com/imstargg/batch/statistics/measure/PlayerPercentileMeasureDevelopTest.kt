@@ -3,6 +3,7 @@ package com.imstargg.batch.statistics.measure
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileAccount
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileCounter
+import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileGenerationPlanner
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileStratum
 import com.imstargg.batch.statistics.domain.percentile.PlayerPercentileWeights
 import com.imstargg.batch.statistics.implement.percentile.PlayerPercentileValueReader
@@ -250,6 +251,64 @@ class PlayerPercentileMeasureDevelopTest(
         assertIndexRangeWithoutSort(snapshotPlan)
     }
 
+    /** 옮기기와 고쳐 쓰기 없이 힙만 본다. 받은 시각을 기준 시각 앞 7일 안에 편 자료(문서 7절)에서 돈다. */
+    @Test
+    @Order(7)
+    fun `한 흐름 - 가중해 세기 300만 줄`() {
+        // given
+        val readFrom = REFERENCE_AT.minus(Duration.ofDays(TROPHY_WINDOW_DAYS.toLong()))
+        val sampleCounts = spreadSampleCounts(readFrom)
+        val poolCounts = sampleCounts.mapValues { (_, sampleCount) -> sampleCount * POOL_ROWS_PER_SAMPLE }
+        val counter =
+            PlayerPercentileCounter(
+                referenceAt = REFERENCE_AT,
+                trophyWindowDays = TROPHY_WINDOW_DAYS,
+                rankedWindowCapHours = RANKED_WINDOW_HOURS,
+                trophyWeights = PlayerPercentileWeights.of(poolCounts = poolCounts, sampleCounts = sampleCounts),
+            )
+
+        // when
+        val (counts, draft) =
+            recorder("한 흐름 - 가중해 세기").use { recorder ->
+                val counts =
+                    recorder.stage("읽기 · 가중해 세기") {
+                        readAndCount(recorder = recorder, counter = counter) { consume ->
+                            reader.read(readFrom) { account -> consume(spreadStratum(account)) }
+                        }
+                        counter.counts()
+                    }
+                val draft =
+                    recorder.stage("가중한 초안") {
+                        PlayerPercentileGenerationPlanner.plan(
+                            referenceAt = REFERENCE_AT,
+                            counts = counts,
+                            firstSeenAtBySeasonId = emptyMap(),
+                            rankedWindowDivisor = RANKED_WINDOW_DIVISOR,
+                            rankedWindowCapHours = RANKED_WINDOW_HOURS,
+                            rankedWeightsOf = { hours ->
+                                PlayerPercentileWeights.of(poolCounts = poolCounts, sampleCounts = counts.sampleCountsByStratum(hours))
+                            },
+                        )
+                    }
+                // 센 수와 초안을 뒤에서 읽으므로 둘 다 힙에 남은 채로 잰다
+                recorder.liveHeapAfterGc("가중한 초안 뒤")
+                val distributions = listOfNotNull(draft.trophy, draft.ranked) + draft.brawlerTrophies.values
+                recorder.note(
+                    "readCount=${counts.readCount} strata=${sampleCounts.keys.min()}..${sampleCounts.keys.max()} " +
+                        "trophyGroups=${draft.trophyWeights.groups.size} rankedGroups=${draft.rankedWeights?.groups?.size} " +
+                        "trophySample=${draft.trophy.sampleCount} trophyDenominator=${draft.trophy.denominator} " +
+                        "rankedWindowHours=${draft.rankedWindow?.windowHours} rankedSample=${draft.ranked?.sampleCount} " +
+                        "rankedDenominator=${draft.ranked?.denominator} distributionRows=${distributions.size} " +
+                        "distributionValueCount=${distributions.sumOf { it.countsByValue.size }}",
+                )
+                counts to draft
+            }
+
+        // then
+        assertThat(counts.readCount).isEqualTo(poolRows)
+        assertThat(draft.brawlerTrophies).hasSize(PlayerPercentileMeasureValueGenerator.BRAWLER_TYPE_COUNT)
+    }
+
     private fun recorder(testName: String) =
         PlayerPercentileMeasureRecorder(jdbcTemplate = jdbcTemplate, statistics = statistics, testName = testName)
 
@@ -339,6 +398,37 @@ class PlayerPercentileMeasureDevelopTest(
             trophyWeights = PlayerPercentileWeights.of(poolCounts = rowCounts, sampleCounts = rowCounts),
         )
     }
+
+    /** 층 → [spreadStratum] 으로 편 ID 의 창 안 표본 줄 수. */
+    private fun spreadSampleCounts(readFrom: Instant): Map<Int, Long> =
+        jdbcTemplate
+            .query(
+                "select collection_player_id * $STRATUM_SPREAD / ${PlayerPercentileStratum.SIZE}, count(*) from player_percentile_value " +
+                    "where received_at > ? and received_at <= ? group by 1",
+                RowMapper { resultSet, _ -> resultSet.getInt(1) to resultSet.getLong(2) },
+                timestamptz(readFrom),
+                timestamptz(REFERENCE_AT),
+            ).toMap()
+
+    /** 시드한 ID(1~300만)를 [STRATUM_SPREAD] 배 해 층 0~66 으로 편다. 줄마다 계정을 하나 더 만드는 것은 측정에만 있는 몫이다. */
+    private fun spreadStratum(account: PlayerPercentileAccount) =
+        PlayerPercentileAccount(
+            collectionPlayerId = account.collectionPlayerId * STRATUM_SPREAD,
+            receivedAt = account.receivedAt,
+            found = account.found,
+            trophies = account.trophies,
+            highestTrophies = account.highestTrophies,
+            expLevel = account.expLevel,
+            brawlerCount = account.brawlerCount,
+            victories3vs3 = account.victories3vs3,
+            victoriesSolo = account.victoriesSolo,
+            victoriesDuo = account.victoriesDuo,
+            rankedSeasonId = account.rankedSeasonId,
+            rankedRank = account.rankedRank,
+            rankedElo = account.rankedElo,
+            highestSeasonRankedElo = account.highestSeasonRankedElo,
+            trophiesByBrawlerId = account.trophiesByBrawlerId,
+        )
 
     private fun assertGenerationWritten(flow: PlayerPercentileMeasureOneFlow) {
         assertThat(flow.expectedDistributionRows).isBetween(2, 2 + PlayerPercentileMeasureValueGenerator.BRAWLER_TYPE_COUNT)
@@ -471,6 +561,15 @@ class PlayerPercentileMeasureDevelopTest(
 
         /** 첫 실행이라 시즌이 처음 보인 때를 모른다. 창은 상한이다. */
         private const val RANKED_WINDOW_HOURS = 24
+
+        /** 경쟁전 창을 나누는 수(설정의 기본값). */
+        private const val RANKED_WINDOW_DIVISOR = 4
+
+        /** 가중해 세기에서 시드한 ID 에 곱하는 수. 300만 줄이 층 67개로 퍼진다. */
+        private const val STRATUM_SPREAD = 11L
+
+        /** 가중해 세기에서 표본 한 줄이 대표하는 풀의 줄 수. */
+        private const val POOL_ROWS_PER_SAMPLE = 5L
         private const val SYNC_PAGE_SIZE = 1_000L
         private val SORT_NODE = Regex("^\\s*(->\\s*)?(Incremental )?Sort\\b")
     }
