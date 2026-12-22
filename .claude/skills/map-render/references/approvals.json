@@ -1253,6 +1253,16 @@
       "approvedOn": "2026-12-06"
     },
     {
+      "cause": "unknown_metadata",
+      "group": "15001297",
+      "fingerprint": "83c6467cdd7d720b",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2026-12-20"
+    },
+    {
       "cause": "goal_pos_ambiguous",
       "group": "15001168",
       "fingerprint": "8dc67bc4151e1173",
@@ -1434,6 +1444,27 @@
         ]
       },
       "approvedOn": "2026-12-13"
+    },
+    {
+      "cause": "counterlight",
+      "group": "SearchAndDestroy",
+      "fingerprint": "67fae7d6330563e5",
+      "decision": {
+        "byMetadataId": {
+          "0": "default_xmas_tree_A_blue",
+          "1": "default_xmas_tree_B_blue"
+        },
+        "offset": [
+          10,
+          10
+        ],
+        "omit": [
+          "6",
+          "7",
+          "8"
+        ]
+      },
+      "approvedOn": "2026-12-20"
     }
   ]
 }

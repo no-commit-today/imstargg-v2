@@ -3,6 +3,7 @@ package com.imstargg.infrastructure.db.core.statistics.percentile.repository
 import com.imstargg.infrastructure.db.core.statistics.percentile.PlayerPercentileValueRow
 import com.imstargg.infrastructure.db.core.statistics.percentile.QPlayerPercentileValueEntity.Companion.playerPercentileValueEntity
 import com.querydsl.core.types.Projections
+import com.querydsl.core.types.dsl.Expressions
 import com.querydsl.jpa.impl.JPAQueryFactory
 import jakarta.persistence.EntityManager
 import java.time.Instant
@@ -52,4 +53,31 @@ internal class PlayerPercentileValueJpaRepositoryCustomImpl(
                 playerPercentileValueEntity.collectionPlayerId.asc(),
             ).limit(limit)
             .fetch()
+
+    /**
+     * 층의 크기는 식에 상수로 박는다. 바인드 변수로 넘기면 `select` 와 `group by` 의 매개변수가 서로 다른 것으로 보여
+     * PostgreSQL 이 거절한다. H2 에서는 드러나지 않는다.
+     */
+    override fun countAllByStratum(
+        receivedAfter: Instant,
+        receivedAtOrBefore: Instant,
+        stratumSize: Long,
+    ): Map<Long, Long> {
+        val stratum =
+            Expressions.numberTemplate(
+                Long::class.javaObjectType,
+                "({0} / ${stratumSize}L)",
+                playerPercentileValueEntity.collectionPlayerId,
+            )
+        val count = playerPercentileValueEntity.collectionPlayerId.count()
+        return queryFactory
+            .select(stratum, count)
+            .from(playerPercentileValueEntity)
+            .where(
+                playerPercentileValueEntity.receivedAt.gt(receivedAfter),
+                playerPercentileValueEntity.receivedAt.loe(receivedAtOrBefore),
+            ).groupBy(stratum)
+            .fetch()
+            .associate { it.get(stratum)!! to it.get(count)!! }
+    }
 }

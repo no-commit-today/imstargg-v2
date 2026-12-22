@@ -1214,6 +1214,26 @@ WOK_NAMES = OBJECT_NAMES | {"icon_cooking_wok_blue", "icon_cooking_wok_red"}
 MECHAVAN_NAMES = OBJECT_NAMES | {f"mechavan_track_{part}" for part in ("straight", "corner", "start", "end", "cart")}
 
 
+class CounterlightTest(unittest.TestCase):
+    def test_blue_trees_follow_metadata_and_extra_markers_stay_hidden(self):
+        metadata = {"data": [{"x": 2, "y": 0, "id": 1}, {"x": 3, "y": 0, "id": 1},
+                             {"x": 4, "y": 0, "id": 0}, {"x": 5, "y": 0, "id": 0}]}
+        trees = {"default_xmas_tree_A_blue", "default_xmas_tree_B_blue"}
+        result = build_objects(["16g88g72"], mode="SearchAndDestroy", names=OBJECT_NAMES | trees, metadata=metadata)
+        self.assertEqual(result["blocked"], [])
+        self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0]), ("default_xmas_tree_B_blue", [50, 10]),
+                                          ("default_xmas_tree_A_blue", [110, 10]), ("icon_hud_spawn_enemy", [140, 0])])
+        self.assertEqual(causes(result), {"counterlight"})
+        self.assertEqual(hit(result, "counterlight", "SearchAndDestroy")["decision"]["omit"], ["6", "7", "8"])
+
+    def test_missing_or_unknown_tree_id_needs_review(self):
+        for metadata in (None, {"data": [{"x": 0, "y": 0, "id": 2}]}):
+            with self.subTest(metadata=metadata):
+                result = build_objects(["g"], mode="SearchAndDestroy", metadata=metadata)
+                self.assertEqual(placed(result), [])
+                self.assertEqual(hit(result, "counterlight")["decision"]["markerId"], metadata and 2)
+
+
 class CookingTest(unittest.TestCase):
     IDS = {"data": [{"x": 0, "y": 1, "id": 0}, {"x": 4, "y": 1, "id": 1}]}
 
@@ -1912,7 +1932,7 @@ class HitsAndIndexTest(unittest.TestCase):
             dict(rows=["..."], mode="GemGrab"), dict(rows=["..."], mode="Bounty"), dict(rows=["8"], mode="GemGrab5v5"),
             dict(rows=["6"], mode="BrawlBall", themes=classic, names=OBJECT_NAMES | {"goal_red", "goal_blue"}),
             dict(rows=["."], mode="BrawlBall5v5"), dict(rows=["6"], mode="VolleyBrawl"), dict(rows=["8"], mode="KingOfHill"),
-            dict(rows=["8"], mode="KingOfHill2v2"),
+            dict(rows=["8"], mode="KingOfHill2v2"), dict(rows=["678"], mode="SearchAndDestroy"),
             dict(rows=["8."], mode="PaintBall", metadata={"data": [{"x": 1, "y": 0, "c": 1, "t": 1, "zz": 1}]}),
             dict(rows=["8"], mode="CTF"), dict(rows=["8bb"], mode="Payload"), dict(rows=["346"], mode="TrioShowdown"),
             dict(rows=["14"], mode="Takedown"), dict(rows=["12"], mode="BossFight"),

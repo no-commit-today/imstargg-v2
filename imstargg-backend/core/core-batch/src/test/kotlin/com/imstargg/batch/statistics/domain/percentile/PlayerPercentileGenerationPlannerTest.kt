@@ -11,20 +11,21 @@ import java.time.Instant
 
 class PlayerPercentileGenerationPlannerTest {
     private val referenceAt = Instant.parse("2026-12-11T00:00:00Z")
-    private val counter = PlayerPercentileCounter(referenceAt)
+    private val counter = counter()
     private val sut = PlayerPercentileGenerationPlanner
 
     @Test
     fun `현재 시즌은 24시간 안의 줄에서 가장 큰 시즌 ID 다`() {
         // given
-        addRanked(age = Duration.ZERO, rankedSeasonId = 50)
-        addRanked(age = Duration.ofHours(23), rankedSeasonId = 51)
-        addRanked(age = Duration.ofHours(30), rankedSeasonId = 52)
+        // 상한을 48시간으로 두어, 현재 시즌을 고르는 24시간이 경쟁전 창의 상한과 따로임을 본다
+        val counter = counter(rankedWindowCapHours = 48)
+        addRanked(counter = counter, age = Duration.ZERO, rankedSeasonId = 50)
+        addRanked(counter = counter, age = Duration.ofHours(23), rankedSeasonId = 51)
+        addRanked(counter = counter, age = Duration.ofHours(30), rankedSeasonId = 52)
         val record = mapOf(50 to ago(Duration.ofDays(60)), 51 to ago(Duration.ofDays(10)), 52 to ago(Duration.ofDays(2)))
 
         // when
-        // 상한을 48시간으로 두어, 현재 시즌을 고르는 24시간이 경쟁전 창의 상한과 따로임을 본다
-        val draft = plan(firstSeenAtBySeasonId = record, rankedWindowCapHours = 48)
+        val draft = plan(firstSeenAtBySeasonId = record, counts = counter.counts(), rankedWindowCapHours = 48)
 
         // then
         assertThat(draft.rankedWindow?.rankedSeasonId).isEqualTo(51)
@@ -147,6 +148,47 @@ class PlayerPercentileGenerationPlannerTest {
     }
 
     @Test
+    fun `창을 넓힐지는 가중한 수가 아니라 표본의 참가자 수로 정한다`() {
+        // given
+        // 1시간 안의 참가자는 999명이다. 가중치 10 을 곱하면 9,990명이라 하한을 넘지만 창은 넓어져야 한다
+        addRanked(age = Duration.ZERO, count = 999)
+        addRanked(age = Duration.ofMinutes(90))
+        val requestedHours = mutableListOf<Int>()
+
+        // when
+        val draft =
+            plan(firstSeenAtBySeasonId = mapOf(51 to ago(Duration.ofHours(4)))) { windowHours ->
+                requestedHours += windowHours
+                weights(pool = mapOf(0 to 1_000L), sample = mapOf(0 to 100L))
+            }
+
+        // then
+        assertThat(draft.rankedWindow?.windowHours).isEqualTo(2)
+        assertThat(requestedHours).containsExactly(2)
+        assertThat(draft.ranked?.sampleCount).isEqualTo(1_000)
+        assertThat(draft.ranked?.denominator).isEqualTo(10_000)
+    }
+
+    @Test
+    fun `현재 시즌이 없으면 경쟁전의 가중치도 없다`() {
+        // given
+        addRanked(age = Duration.ZERO, rankedSeasonId = 0, rankedRank = 0, rankedElo = 0, highestSeasonRankedElo = 0)
+        val requestedHours = mutableListOf<Int>()
+
+        // when
+        val draft =
+            plan { windowHours ->
+                requestedHours += windowHours
+                UNIT_WEIGHTS
+            }
+
+        // then
+        assertThat(draft.rankedWindow).isNull()
+        assertThat(draft.rankedWeights).isNull()
+        assertThat(requestedHours).isEmpty()
+    }
+
+    @Test
     fun `넓혀도 시즌이 처음 보인 때를 넘지 않는다`() {
         // given
         addRanked(age = Duration.ofMinutes(30), count = 400)
@@ -213,6 +255,7 @@ class PlayerPercentileGenerationPlannerTest {
     @Test
     fun `트로피와 브롤러의 분포는 트로피 창의 것이다`() {
         // given
+        val counter = counter(trophyWindowDays = 3)
         counter.add(
             account(
                 receivedAt = ago(Duration.ofDays(3).minusSeconds(1)),
@@ -229,12 +272,29 @@ class PlayerPercentileGenerationPlannerTest {
         )
 
         // when
-        val draft = plan(firstSeenAtBySeasonId = emptyMap(), trophyWindowDays = 3)
+        val draft = plan(firstSeenAtBySeasonId = emptyMap(), counts = counter.counts())
 
         // then
         assertThat(draft.trophyWindowHours).isEqualTo(72)
         assertThat(draft.trophy.countsByValue).isEqualTo(mapOf(100 to 1L))
         assertThat(draft.brawlerTrophies.mapValues { it.value.countsByValue }).isEqualTo(mapOf(BRAWLER_A to mapOf(10 to 1L)))
+    }
+
+    @Test
+    fun `트로피와 브롤러의 분포는 층의 가중치로 센 것이다`() {
+        // given
+        val trophyWeights = weights(pool = mapOf(0 to 300L), sample = mapOf(0 to 100L))
+        val counter = counter(trophyWeights = trophyWeights)
+        counter.add(account(receivedAt = referenceAt, trophies = 100, brawlers = mapOf(BRAWLER_A to 10)))
+
+        // when
+        val draft = plan(counts = counter.counts())
+
+        // then
+        assertThat(draft.trophyWeights).isSameAs(trophyWeights)
+        assertThat(draft.trophy.countsByValue).isEqualTo(mapOf(100 to 3L))
+        assertThat(draft.trophy.sampleCount).isEqualTo(1)
+        assertThat(draft.brawlerTrophies.mapValues { it.value.countsByValue }).isEqualTo(mapOf(BRAWLER_A to mapOf(10 to 3L)))
     }
 
     @Test
@@ -282,8 +342,6 @@ class PlayerPercentileGenerationPlannerTest {
         val counts = counter.counts()
         val calls =
             listOf(
-                { plan(counts = counts, trophyWindowDays = 0) },
-                { plan(counts = counts, trophyWindowDays = PlayerPercentileCounter.MAX_TROPHY_WINDOW_DAYS + 1) },
                 { plan(counts = counts, rankedWindowDivisor = 0) },
                 { plan(counts = counts, rankedWindowCapHours = 0) },
                 { plan(counts = counts, rankedWindowCapHours = PlayerPercentileCounter.MAX_RANKED_WINDOW_HOURS + 1) },
@@ -299,18 +357,34 @@ class PlayerPercentileGenerationPlannerTest {
     private fun plan(
         firstSeenAtBySeasonId: Map<Int, Instant?> = emptyMap(),
         counts: PlayerPercentileCounts = counter.counts(),
-        trophyWindowDays: Int = 7,
         rankedWindowDivisor: Int = 4,
         rankedWindowCapHours: Int = 24,
+        rankedWeightsOf: (windowHours: Int) -> PlayerPercentileWeights = { UNIT_WEIGHTS },
     ): PlayerPercentileGenerationDraft =
         sut.plan(
             referenceAt = referenceAt,
             counts = counts,
             firstSeenAtBySeasonId = firstSeenAtBySeasonId,
-            trophyWindowDays = trophyWindowDays,
             rankedWindowDivisor = rankedWindowDivisor,
             rankedWindowCapHours = rankedWindowCapHours,
+            rankedWeightsOf = rankedWeightsOf,
         )
+
+    private fun counter(
+        trophyWeights: PlayerPercentileWeights = UNIT_WEIGHTS,
+        trophyWindowDays: Int = 7,
+        rankedWindowCapHours: Int = 24,
+    ) = PlayerPercentileCounter(
+        referenceAt = referenceAt,
+        trophyWindowDays = trophyWindowDays,
+        rankedWindowCapHours = rankedWindowCapHours,
+        trophyWeights = trophyWeights,
+    )
+
+    private fun weights(
+        pool: Map<Int, Long>,
+        sample: Map<Int, Long>,
+    ) = PlayerPercentileWeights.of(poolCounts = pool, sampleCounts = sample)
 
     private fun ago(age: Duration): Instant = referenceAt.minus(age)
 
@@ -322,6 +396,7 @@ class PlayerPercentileGenerationPlannerTest {
         rankedRank: Int = 10,
         rankedElo: Int = 3_100,
         highestSeasonRankedElo: Int = rankedElo + 100,
+        counter: PlayerPercentileCounter = this.counter,
     ) {
         repeat(count) {
             counter.add(
@@ -345,6 +420,7 @@ class PlayerPercentileGenerationPlannerTest {
         rankedElo: Int = 3_100,
         highestSeasonRankedElo: Int = 3_200,
     ) = PlayerPercentileAccount(
+        collectionPlayerId = 1L,
         receivedAt = receivedAt,
         found = true,
         trophies = trophies,
@@ -364,5 +440,6 @@ class PlayerPercentileGenerationPlannerTest {
     companion object {
         private const val BRAWLER_A = 16_000_000L
         private const val BRAWLER_B = 16_000_001L
+        private val UNIT_WEIGHTS = PlayerPercentileWeights.of(poolCounts = mapOf(0 to 1L), sampleCounts = mapOf(0 to 1L))
     }
 }

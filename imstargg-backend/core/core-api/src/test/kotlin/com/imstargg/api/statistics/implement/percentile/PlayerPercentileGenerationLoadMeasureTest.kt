@@ -115,6 +115,7 @@ class PlayerPercentileGenerationLoadMeasureTest(
         metric = metric,
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         denominator = DENOMINATOR,
+        sampleCount = DENOMINATOR,
         counts = (0 until valueCount).associateWith { 1L },
     )
 

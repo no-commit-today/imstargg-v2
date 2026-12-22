@@ -36,5 +36,10 @@ class PlayerPercentileGenerationRepository(
         )
     }
 
-    private fun PlayerPercentileDistributionEntity.toDomain() = PlayerPercentileDistribution(denominator = denominator, counts = counts)
+    private fun PlayerPercentileDistributionEntity.toDomain() =
+        PlayerPercentileDistribution(
+            denominator = denominator,
+            sampleCount = sampleCount ?: denominator, // null 은 열이 생기기 전의 세대다
+            counts = counts,
+        )
 }

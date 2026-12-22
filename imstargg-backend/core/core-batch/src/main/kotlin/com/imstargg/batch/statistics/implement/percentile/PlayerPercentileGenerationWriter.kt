@@ -30,7 +30,7 @@ class PlayerPercentileGenerationWriter(
      * 세대 번호를 돌려준다. 겹친 실행에서 옛 기준 시각의 세대가 늦게 나면, 남길 차례에 들지 못해 방금 쓴 세대가 곧바로 지워질 수 있다.
      *
      * 이 실행이 현재 시즌을 처음 봤으면 시즌 기록에 그 시즌의 처음 보인 때를 초안 그대로(모름이면 null) 넣는다.
-     * 경쟁전 분포는 분모가 하한에 못 미쳐도 그대로 쓴다. 값을 내지 않는 것은 읽는 쪽이 정한다.
+     * 경쟁전 분포는 표본의 계정 수가 하한에 못 미쳐도 그대로 쓴다. 값을 내지 않는 것은 읽는 쪽이 정한다.
      */
     fun write(draft: PlayerPercentileGenerationDraft): Long =
         transactionRunner.run { entityManager, _ ->
@@ -105,6 +105,7 @@ class PlayerPercentileGenerationWriter(
         metric = metric,
         brawlerBrawlStarsId = brawlerBrawlStarsId,
         denominator = distribution.denominator,
+        sampleCount = distribution.sampleCount,
         counts = distribution.countsByValue,
     )
 

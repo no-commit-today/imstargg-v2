@@ -1148,6 +1148,7 @@ create table if not exists player_percentile_distribution
     metric                            varchar(25) not null,
     brawler_brawlstars_id             bigint      not null,
     denominator                       bigint      not null,
+    sample_count                      bigint      null,
     counts                            jsonb       not null,
     created_at                        timestamptz not null default now(),
     updated_at                        timestamptz not null default now()

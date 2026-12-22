@@ -105,6 +105,7 @@ class PlayerPercentileValueReaderTest(
             .usingRecursiveComparison()
             .isEqualTo(
                 PlayerPercentileAccount(
+                    collectionPlayerId = 1L,
                     receivedAt = baseAt,
                     found = false,
                     trophies = 0,
@@ -144,6 +145,7 @@ class PlayerPercentileValueReaderTest(
             .usingRecursiveComparison()
             .isEqualTo(
                 PlayerPercentileAccount(
+                    collectionPlayerId = 1L,
                     receivedAt = baseAt,
                     found = true,
                     trophies = 54000,

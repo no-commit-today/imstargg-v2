@@ -68,6 +68,7 @@ class PlayerPercentileValueReader(
     /** 트로피 묶음은 복사하지 않고 그대로 넘긴다. */
     private fun toAccount(row: PlayerPercentileValueRow): PlayerPercentileAccount =
         PlayerPercentileAccount(
+            collectionPlayerId = row.collectionPlayerId,
             receivedAt = row.receivedAt,
             found = row.result == CollectionPlayerSnapshotResult.FOUND,
             trophies = row.trophies ?: 0,

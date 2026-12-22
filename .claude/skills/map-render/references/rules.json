@@ -604,6 +604,17 @@
       "names": [],
       "alternative": null
     },
+    "counterlight": {
+      "label": "카운터 라이트의 파란 나무와 추가 표식 생략",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "'g' 칸 가운데에 id 0은 파란 나무 A, id 1은 파란 나무 B를 그린다. '6'·'7'·'8' 표식은 생략한다.",
+      "basis": "70.648의 SearchAndDestroy 맵 5개 모두 id마다 'g' 한 칸과 '8' 세 칸이 있다. level.sc의 파란 나무를 사용한 시안을 승인받았다. 색상과 A·B 배치, 표식 생략은 게임 화면으로 확인하지 않았다.",
+      "resolveBy": "카운터 라이트 맵의 무손실 미리보기 화면",
+      "names": ["default_xmas_tree_A_blue", "default_xmas_tree_B_blue"],
+      "alternative": null
+    },
     "cooking_wok": {
       "label": "FOOD FIGHT·COMBAT COOKING '8' 의 웍",
       "grade": "inferred-no-screen",
