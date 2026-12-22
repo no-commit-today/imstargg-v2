@@ -126,7 +126,7 @@
 | 받음 | receive |  |  | 공식 API 에서 응답을 받음(received_at) |
 | 배수 | multiplier |  |  | 어떤 수에 곱하는 값(candidateMultiplier, ID_COUNT_CAP_MULTIPLIER) |
 | 배지 | badge |  |  | 클럽 배지·프레스티지 배지 |
-| 백분위 | percentile |  |  | 표본 안에서 값이 같거나 높은 계정의 몫(상위 N%). 퍼센트 값(백분율 percent)과 구분한다 |
+| 백분위 | percentile |  |  | 수집 대상 플레이어의 유효 계정 가운데 값이 같거나 높은 계정의 몫(상위 N%). 표본을 가중해 추정한다. 퍼센트 값(백분율 percent)과 구분한다 |
 | 백분율 | percent |  |  | 퍼센트 값 |
 | 백업 | backup |  |  | 전환 동안 남겨 두는 옛 통계(`_backup` 테이블) |
 | 밴 | ban |  |  | 경쟁전에서 고르지 못하게 막은 브롤러(bannedBrawler → banned_brawler). banned 는 활용형 |

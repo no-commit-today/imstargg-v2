@@ -2,7 +2,7 @@
 
 core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스냅샷(`collection_player_snapshot`)을 백분위 값 테이블(`player_percentile_value`)로 옮기고, 옮긴 지점을 기준 시각으로 창 안의 줄을 등록 시기로 가중해 통째로 다시 세어 분포의 한 세대(`player_percentile_generation` · `player_percentile_distribution`)를 낸다. 지점은 `player_percentile_checkpoint` 의 한 줄, 경쟁전 시즌이 처음 보인 때는 `player_percentile_ranked_season` 에 둔다. 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md`, 가중의 설계는 `docs/superpowers/specs/2026-12-22-player-percentile-registration-weight-design.md`(배포 차례와 되돌리기는 8절), 한 실행의 비용 측정은 [player-percentile-measure.md](player-percentile-measure.md) 에 있다.
 
-1단계에는 조회 API 와 화면이 없다. 잡의 운영은 이 문서의 요약 로그와 SQL 로 본다. 2단계에서 core-api 에 조회 API 를 더했다(7절). 화면은 아직 없다.
+잡의 운영은 이 문서의 요약 로그와 SQL 로 본다. 1단계는 잡뿐이었고, 2단계에서 core-api 에 조회 API 를 더했다(7절). 화면은 릴리스 2026.12.9 부터 있다.
 
 설정은 `app.statistics.player-percentile.*` 이고 기본값이 설계가 고정한 값이다(`core/core-batch/src/main/resources/application.yml`). 창의 길이(`trophy-window-days`, `ranked-window-divisor`, `ranked-window-cap-hours`)는 바꾸면 다음 실행에 반영되고 다시 모을 것이 없다. 남기는 세대는 `keep-generations`(48)개다.
 
@@ -145,7 +145,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 
 ## 2. 수동 실행
 
-**수동 실행은 늘 정기 실행을 멈추고 한다.** 수동 실행과 정기 실행이 겹치면 진 실행이 이미 커밋한 값 줄이 남고(옮기기는 쪽마다 커밋한다), 세는 도중 다른 실행이 줄을 옮겨 한 계정이 두 번 세어지거나 빠지며, 옛 기준 시각의 세대가 나중에 날 수 있다. 지점의 낙관락은 겹침을 끝에서 알릴 뿐 값 줄을 지키지 못한다. 한 시간 넘게 걸리는 전체 되돌려 옮기기는 매시 정기 실행에 늘 진다(전체 되돌려 옮기기는 스냅샷 전체를 묶음까지 읽는다. 측정의 1.8만 줄에 12~18초로 풀 1,190만 줄을 옮기면 2~3시간이다. 계산값).
+**수동 실행은 늘 정기 실행을 멈추고 한다.** 수동 실행과 정기 실행이 겹치면 진 실행이 이미 커밋한 값 줄이 남는다(옮기기는 쪽마다 커밋한다). 층마다 표본을 센 뒤 값 줄을 읽는 사이에 다른 실행이 창 안의 값 줄을 바꿔 두 수가 달라지면, 세던 잡이 실패하고 앞 세대가 그대로 읽힌다(`표본을 센 뒤 값 줄이 바뀌었다: …`). 달라지지 않으면 실패하지 않고, 옛 기준 시각의 세대가 나중에 날 수 있다. 지점의 낙관락은 겹침을 끝에서 알릴 뿐 값 줄을 지키지 못한다. 한 시간 넘게 걸리는 전체 되돌려 옮기기는 매시 정기 실행에 늘 진다(전체 되돌려 옮기기는 스냅샷 전체를 묶음까지 읽는다. 측정의 1.8만 줄에 12~18초로 풀 1,190만 줄을 옮기면 2~3시간이다. 계산값).
 
 1. **CronJob 을 멈춘다.** 이름과 네임스페이스는 `kubectl get cronjob -A | grep player-percentile` 로 찾는다(차트가 붙이는 이름을 확인하지 못했다).
 
@@ -227,7 +227,7 @@ where s.received_at <= (select synced_received_at from player_percentile_checkpo
 
 ## 4. 분포를 값 테이블과 견주기
 
-설계 4장의 12 다. 한 세대를 골라 총 트로피의 가중한 분포를 값 테이블과 풀에서 다시 내어, 분포의 분모 · 같거나 높은 계정 수와 맞는지 본다. 경쟁전은 표본의 계정 수만 견준다. 브롤러 트로피는 묶음 안에 있어 SQL 로 세지 않는다(테스트가 본다).
+설계 4장의 12 다. 한 세대를 골라 총 트로피와 경쟁전의 가중한 분포를 값 테이블과 풀에서 다시 내어, 분포의 분모 · 같거나 높은 계정 수와 맞는지 본다. 브롤러 트로피는 묶음 안에 있어 SQL 로 세지 않는다(테스트가 본다).
 
 - 가장 새 세대는 `order by reference_at desc, player_percentile_generation_id desc limit 1` 로 고른다. 창은 `received_at > reference_at - 창 and received_at <= reference_at` 이고, 창의 길이는 세대에 적힌 것(`trophy_window_hours`, `ranked_window_hours`)이다.
 - 세는 계정은 다시 세기와 같다. `result = 'FOUND'` 이고 빈 계정이 아닌 줄이다. 값 열이 비어 있으면 0 으로 읽는다. 가중치의 줄 수에는 없는 태그와 빈 계정도 든다.
@@ -284,25 +284,41 @@ union all
 select null, 'stored', stored.* from stored;
 ```
 
-경쟁전(세대의 현재 시즌과 창으로 표본의 참가자를 그대로 센다. `stored_sample_count = counted_sample_count` 여야 한다. 세대에 경쟁전이 없으면 `stored_sample_count` 가 null 이다). 참가 규칙은 "시즌이 현재 시즌이고, (점수가 그 계정의 랭크의 시작 점수이고 시즌 최고도 그 값인 것)이 아니다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
+경쟁전. 세대의 현재 시즌과 경쟁전 창으로 참가자를 가중해 센다. 읽는 법은 총 트로피와 같다. **층의 표본이 모두 100줄 이상일 때만 맞는다**(`min_sample_rows` 가 100 이상). 창이 짧은 시즌 초에는 모자란 층이 있기 쉽고, 그때는 `sample_count` 만 견준다. 층의 표본은 시즌과 참가를 가리지 않고 경쟁전 창 안의 줄을 모두 센 것이다. 세대에 경쟁전이 없으면 `stored` 줄이 없다. 참가 규칙은 "시즌이 현재 시즌이고, (점수가 그 계정의 랭크의 시작 점수이고 시즌 최고도 그 값인 것)이 아니다"이다. 아래 `start_elo` 는 core-enum 의 `RankedParticipationPolicy.START_ELO_BY_RANK` 와 같아야 한다(표를 고치면 함께 고친다). 랭크가 1 보다 작으면 1 로 보고, 표에 없는 랭크(마스터 II 이상)는 참가로 본다.
 
 ```sql
 with g as (
-    select player_percentile_generation_id as generation_id, reference_at, ranked_season_id, ranked_window_hours
+    select player_percentile_generation_id as generation_id, reference_at, ranked_season_id,
+           reference_at - make_interval(hours => ranked_window_hours) as window_from
     from player_percentile_generation
     order by reference_at desc, player_percentile_generation_id desc
     limit 1
+),
+sample as (
+    select v.collection_player_id / 500000 as stratum, count(*) as sample_rows
+    from player_percentile_value v, g
+    where v.received_at > g.window_from and v.received_at <= g.reference_at
+    group by 1
+),
+pool as (
+    select stats_player_id / 500000 as stratum, count(*) as pool_rows from stats_player group by 1
+),
+weight as (
+    select stratum, coalesce(sample_rows, 0) as sample_rows, pool_rows::float8 / nullif(sample_rows, 0) as weight
+    from pool left join sample using (stratum)
 ),
 start_elo(ranked_rank, elo) as (
     values (1, 0), (2, 250), (3, 500), (4, 750), (5, 1000), (6, 1250), (7, 1500), (8, 2000), (9, 2500), (10, 3000),
            (11, 3500), (12, 4000), (13, 4500), (14, 5000), (15, 5500), (16, 6000), (17, 6750), (18, 7500), (19, 8250)
 ),
 counted as (
-    select count(*) as sample_count
+    select count(*) as sample_count, round(sum(w.weight)) as denominator,
+           round(sum(w.weight) filter (where v.ranked_elo >= 4500)) as at_or_above_4500,
+           round(sum(w.weight) filter (where v.ranked_elo >= 6000)) as at_or_above_6000
     from player_percentile_value v
-    join g on v.received_at > g.reference_at - make_interval(hours => g.ranked_window_hours)
-          and v.received_at <= g.reference_at
+    join g on v.received_at > g.window_from and v.received_at <= g.reference_at
           and v.ranked_season_id = g.ranked_season_id
+    join weight w on w.stratum = v.collection_player_id / 500000
     left join start_elo se on se.ranked_rank = greatest(coalesce(v.ranked_rank, 0), 1)
     where v.result = 'FOUND'
       and not (coalesce(v.trophies, 0) = 0 and coalesce(v.highest_trophies, 0) = 0 and coalesce(v.exp_level, 0) = 1
@@ -310,11 +326,17 @@ counted as (
                and coalesce(v.victories_solo, 0) = 0 and coalesce(v.victories_duo, 0) = 0)
       and (se.elo is null
            or not (coalesce(v.ranked_elo, 0) = se.elo and coalesce(v.highest_season_ranked_elo, 0) = se.elo))
+),
+stored as (
+    select d.sample_count, d.denominator,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 4500) as at_or_above_4500,
+           (select sum(e.value::bigint) from jsonb_each_text(d.counts) e where e.key::int >= 6000) as at_or_above_6000
+    from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
+    where d.metric = 'RANKED'
 )
-select (select generation_id from g) as generation_id,
-       (select d.sample_count from player_percentile_distribution d join g on d.player_percentile_generation_id = g.generation_id
-        where d.metric = 'RANKED') as stored_sample_count,
-       (select sample_count from counted) as counted_sample_count;
+select (select min(sample_rows) from weight) as min_sample_rows, 'counted' as source, counted.* from counted
+union all
+select null, 'stored', stored.* from stored;
 ```
 
 한 값의 백분위(가장 새 세대의 총 트로피 분포에서. `:v` 에 값을 넣는다. 경쟁전은 `'RANKED'`, 브롤러는 `'BRAWLER_TROPHY'` 와 `d.brawler_brawlstars_id = <브롤러 ID>`):
@@ -501,6 +523,13 @@ core-api 가 가장 새 세대의 분포로 플레이어의 상위 N% 를 낸다
 ### 8.1 배포 차례
 
 1. 운영 DB 에 `V261223__add_player_percentile_distribution_sample_count.sql` 을 적용한다. 옛 앱은 새 열을 모르고 그대로 돈다.
+   - 열이 있는지는 이 SQL 로 본다. 한 줄이 나와야 한다.
+
+     ```sql
+     select column_name, data_type from information_schema.columns where table_name = 'player_percentile_distribution' and column_name = 'sample_count';
+     ```
+
+   - 빠뜨리고 배포해도 앱은 뜬다. core-api 는 기동 때의 읽기에서 warn(`[플레이어 백분위 조회] 가장 새 세대 읽기 실패`)만 남기고, 모든 백분위를 값 없음(200)으로 답한다. core-batch 는 값 줄을 다 읽은 뒤 세대를 쓰다 실패한다.
 2. **core-api → core-batch → core-worker** 차례로 **같은 날** 배포한다.
    - core-api 가 core-batch 보다 먼저다. 거꾸로면 옛 core-api 가 가중한 분모로 하한을 따져, 표본이 적은 값이 나간다.
    - core-batch 가 core-worker 보다 먼저다. 거꾸로면 표시 없는 플레이어가 가중 없이 세어진다. 모의실험에서 총 트로피 5만 이상이 이레 만에 1.9%p, 두 주 뒤 3%p 넘게 낮아졌다.
