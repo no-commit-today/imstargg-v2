@@ -22,7 +22,7 @@
     <p class="pv-label">744 미만 · 모든 이벤트가 왼쪽으로 흐르는 한 줄(모드 이름은 화면 밖 글자) · 티어 상위는 셋만</p>
     <div class="pv-stack">
     <section class="isg-strip" data-shape="mobile" aria-labelledby="now-m">
-      <div class="isg-strip__head"><h2 id="now-m">지금 진행 중</h2><button class="isg-btn isg-btn--icon isg-strip__pause" type="button" aria-label="움직임 멈추기" aria-pressed="false"><svg class="isg-strip__stop" data-icon="pause"></svg><svg class="isg-strip__play" data-icon="play"></svg></button><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <div class="isg-strip__head"><h2 id="now-m">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
       <div class="isg-nowrail">
         <ul class="isg-now" role="list" style="--n: 9">
           <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map"><span class="isg-now__mode"><img src="@sample/mode/gem-grab" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
@@ -114,7 +114,7 @@
     <p class="pv-label">744 이상 · 모든 이벤트가 왼쪽으로 흐르는 한 줄 · 티어 상위 여섯</p>
     <div class="pv-scroll"><div class="pv-desktop"><div class="pv-stack">
     <section class="isg-strip" data-shape="desktop" aria-labelledby="now-d">
-      <div class="isg-strip__head"><h2 id="now-d">지금 진행 중</h2><button class="isg-btn isg-btn--icon isg-strip__pause" type="button" aria-label="움직임 멈추기" aria-pressed="false"><svg class="isg-strip__stop" data-icon="pause"></svg><svg class="isg-strip__play" data-icon="play"></svg></button><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <div class="isg-strip__head"><h2 id="now-d">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
       <div class="isg-nowrail">
         <ul class="isg-now" role="list" style="--n: 9">
           <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map"><span class="isg-now__mode"><img src="@sample/mode/gem-grab" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
@@ -204,38 +204,61 @@
   </section>
 </div>
 <script>
-  // 흐르는 줄: 멈춤 단추, 손을 대거나 미는 동안 멈춤, 밀린 만큼을 움직임의 시각에 더해 그 자리에서 다시 흐르기, 포커스가 간 카드를 줄 안으로
-  document.querySelectorAll('.isg-strip:has(.isg-strip__pause)').forEach(function (strip) {
-    var rail = strip.querySelector('.isg-nowrail'), button = strip.querySelector('.isg-strip__pause'), list = rail.firstElementChild, timer = 0, touching = false;
-    var stopped = function () { return button.getAttribute('aria-pressed') === 'true'; };
-    var seek = function (to) {
-      var width = list.getBoundingClientRect().width;
-      if (!width || !list.getAnimations().length) return; // 움직임 줄이기: 민 자리를 그대로 둔다
-      rail.querySelectorAll('.isg-now').forEach(function (ul) {
-        ul.getAnimations().forEach(function (a) {
-          var time = a.effect.getComputedTiming(), one = Number(time.duration), run = Math.max(0, Number(a.currentTime) - time.delay);
-          a.currentTime = time.delay + to(run, one, width) % one;
-        });
-      });
-      rail.scrollLeft = 0;
+  // 흐르는 줄을 손으로 다루기: 멈출 때 흐른 거리를 스크롤로 옮기고(unfold), 다시 흐를 때 스크롤을 움직임의 시각으로 되돌린다(fold)
+  document.querySelectorAll('.isg-nowrail').forEach(function (rail) {
+    var lists = [].slice.call(rail.children), timer = 0, held = false, over = false, touchedAt = null, drag = null, handled = false;
+    if (lists.length < 2) return; // 받는 중
+    var lap = function () {
+      var moves = lists.reduce(function (all, ul) { return all.concat(ul.getAnimations()); }, []), width = lists[0].getBoundingClientRect().width;
+      if (!moves.length || !width) return null; // 움직임 줄이기
+      var time = moves[0].effect.getComputedTiming(), one = Number(time.duration);
+      return {
+        width: width,
+        flowed: Math.max(0, moves[0].currentTime - time.delay) / one * width,
+        flowTo: function (px) { moves.forEach(function (move) { move.currentTime = time.delay + px % width / width * one; }); }
+      };
     };
-    var fold = function () { if (rail.scrollLeft) seek(function (run, one, width) { return run + one * rail.scrollLeft / width; }); };
-    var resume = function () { if (stopped()) return; fold(); rail.removeAttribute('data-paused'); };
-    var hold = function () { clearTimeout(timer); rail.dataset.paused = 'true'; if (!touching) timer = setTimeout(resume, 3000); };
-    button.addEventListener('click', function () {
-      var stop = !stopped(); button.setAttribute('aria-pressed', String(stop)); clearTimeout(timer);
-      if (stop) rail.dataset.paused = 'true'; else resume();
+    var hold = function () {
+      clearTimeout(timer);
+      if (held) return;
+      held = true; rail.dataset.paused = 'true';
+      var now = lap(); if (!now) return;
+      var px = (rail.scrollLeft + now.flowed) % now.width;
+      now.flowTo(0); rail.scrollLeft = px < (now.width - rail.clientWidth) / 2 ? px + now.width : px;
+    };
+    var release = function (after) {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var now = lap();
+        if (now) { now.flowTo(now.flowed + rail.scrollLeft); rail.scrollLeft = 0; }
+        held = false; rail.removeAttribute('data-paused');
+      }, after);
+    };
+    var on = function (type, act, options) { rail.addEventListener(type, act, options); };
+    on('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; hold(); } });
+    on('pointerleave', function (e) { if (e.pointerType === 'mouse') { over = false; drag = null; release(0); } });
+    on('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) { drag = { x: e.clientX, from: rail.scrollLeft }; handled = false; } });
+    on('pointermove', function (e) {
+      if (!drag || !(e.buttons & 1)) return;
+      var by = e.clientX - drag.x, to = drag.from - by, now = lap();
+      if (!handled && Math.abs(by) < 5) return;
+      if (!handled) { handled = true; rail.setPointerCapture(e.pointerId); }
+      rail.scrollLeft = now ? (to % now.width + now.width) % now.width : to;
     });
-    ['touchstart', 'touchend', 'touchcancel'].forEach(function (type) {
-      rail.addEventListener(type, function (e) { touching = e.touches.length > 0; hold(); }, { passive: true });
+    ['pointerup', 'pointercancel'].forEach(function (type) { on(type, function () { drag = null; }); });
+    on('touchstart', function (e) { if (touchedAt === null) touchedAt = e.timeStamp; handled = false; hold(); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (type) {
+      on(type, function (e) { if (e.touches.length) return; handled = e.timeStamp - touchedAt > 500; touchedAt = null; release(3000); });
     });
-    rail.addEventListener('focusin', function (e) {
-      var card = e.target.closest('li'), box = rail.getBoundingClientRect(), gutter = parseFloat(getComputedStyle(rail).paddingLeft), at = card.getBoundingClientRect();
-      if (!e.target.matches(':focus-visible') || (at.left >= box.left + gutter && at.right <= box.right - gutter)) return;
-      var offset = at.left - list.getBoundingClientRect().left;
-      seek(function (run, one, width) { return one * offset / width; });
+    on('scroll', function () { if (rail.scrollLeft && !over && touchedAt === null) { hold(); release(3000); } }, { passive: true });
+    on('click', function (e) { if (handled && e.detail) { handled = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    on('dragstart', function (e) { e.preventDefault(); });
+    on('contextmenu', function (e) { if (touchedAt !== null) e.preventDefault(); });
+    on('focusin', function (e) {
+      var card = e.target.closest('li'), box = rail.getBoundingClientRect(), gutter = parseFloat(getComputedStyle(rail).paddingLeft), at = card.getBoundingClientRect(), now = lap();
+      if (!now || !e.target.matches(':focus-visible') || (at.left >= box.left + gutter && at.right <= box.right - gutter)) return;
+      now.flowTo(at.left - card.parentElement.getBoundingClientRect().left); rail.scrollLeft = 0;
     });
-    rail.addEventListener('scroll', function () { if (rail.scrollLeft) hold(); }, { passive: true });
   });
 </script>
 </body>

@@ -23,9 +23,9 @@ a:is(.isg-now__card, .isg-best__card):active { background: var(--surface-hover);
 
 /* 지금 진행 중: 모드 색 칸 + 맵 이름 + 모드 이름 · 남은 시간. 모드 색은 카드의 isg-mode + data-mode 에서 온다(색을 정하지 않은 모드는 회색) */
 .isg-now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.isg-now__card { grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--space-8); min-height: 60px; padding-right: var(--space-8); }
+.isg-now__card { grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: var(--space-8); min-height: var(--touch-min); padding-right: var(--space-8); }
 .isg-now__mode { display: grid; place-items: center; align-self: stretch; background: var(--mode-bg); }
-.isg-now__mode > img { width: 28px; height: 28px; object-fit: contain; }
+.isg-now__mode > img { width: 22px; height: 22px; object-fit: contain; }
 .isg-now__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; }
 /* 모드 이름은 744 미만에서 그림이 맡고 글자는 화면 밖(isg-sr)에 둔다. 744 이상은 남은 시간 앞에 보이고, 좁으면 모드 이름만 말줄임한다(시간은 잘리지 않는다) */
 .isg-now__sub { display: flex; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--ink-2); }
@@ -33,25 +33,22 @@ a:is(.isg-now__card, .isg-best__card):active { background: var(--surface-hover);
 .isg-now__left { flex: none; white-space: nowrap; }
 
 /* 다섯 이상이면 한 줄로 두고 왼쪽으로 천천히 흐른다(사람 요청 2026-12-23): 같은 목록 둘을 잇고 제 폭만큼 밀어 끊김 없이 돈다.
-   줄은 화면 끝(좌우 여백)까지 나가고 첫 카드는 내용 시작선에 선다. 손가락 · 트랙패드로 밀 수도 있다.
+   줄은 화면 끝(좌우 여백)까지 나가고 첫 카드는 내용 시작선에 선다. 손가락 · 트랙패드로 밀고 마우스로 끈다: 끄는 동안 글자가 골라지지 않고, 누르고 있어도 iOS 의 링크 미리보기가 뜨지 않는다.
    위아래 4px 은 카드 밖에 그리는 포커스 링의 자리다(미는 상자가 링을 자른다) */
-.isg-nowrail { display: flex; margin: calc(-1 * var(--space-4)) calc(-1 * var(--strip-gutter)); padding: var(--space-4) 0 var(--space-4) var(--strip-gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.isg-nowrail { display: flex; margin: calc(-1 * var(--space-4)) calc(-1 * var(--strip-gutter)); padding: var(--space-4) 0 var(--space-4) var(--strip-gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .isg-nowrail::-webkit-scrollbar { display: none; }
-.isg-nowrail > .isg-now { flex: none; display: flex; padding-right: var(--space-8); animation: isg-nowrail calc(var(--n) * 5s) linear 2s infinite; }
-.isg-nowrail > .isg-now > li { flex: none; width: 176px; }
+/* 카드 폭은 글자를 따른다(사람 요청 2026-12-23: 빈 자리를 줄여 한 화면에 더 많이). 긴 이름만 176px 에서 말줄임한다.
+   카드가 적어 한 벌이 줄보다 짧으면 카드가 늘어나 채운다: 모자라면 한 바퀴 끝에 빈 자리가 지나간다 */
+.isg-nowrail > .isg-now { flex: none; display: flex; min-width: 100%; padding-right: var(--space-8); animation: isg-nowrail calc(var(--n) * 3.5s) linear 2s infinite; }
+.isg-nowrail > .isg-now > li { flex: 1 0 auto; max-width: 176px; }
 @keyframes isg-nowrail { to { transform: translateX(-100%); } }
-/* 멈춤: 마우스를 올리거나, 키보드 포커스가 들어오거나, 화면이 data-paused 를 달면(멈춤 단추 · 손을 댄 동안) 그 자리에 선다 */
+/* 멈춤: 마우스를 올리거나, 키보드 포커스가 들어오거나, 화면이 data-paused 를 달면(손을 대거나 미는 동안) 그 자리에 선다 */
 .isg-nowrail:is(:has(:focus-visible), [data-paused="true"]) > .isg-now { animation-play-state: paused; }
 @media (hover: hover) { .isg-nowrail:hover > .isg-now { animation-play-state: paused; } }
-/* 멈춤 단추: 제목 바로 뒤. 두 그림을 함께 두고 누름 상태가 하나를 고른다 */
-.isg-strip__pause { margin-right: auto; color: var(--ink-3); }
-.isg-strip__head > h2:has(+ .isg-strip__pause) { margin-right: 0; }
-.isg-strip__pause:not([aria-pressed="true"]) > .isg-strip__play, .isg-strip__pause[aria-pressed="true"] > .isg-strip__stop { display: none; }
-/* 움직임 줄이기: 흐르지 않고 미는 줄로만 둔다. 이어 붙인 둘째 목록과 멈춤 단추가 필요 없다 */
+/* 움직임 줄이기: 흐르지 않고 미는 줄로만 둔다. 이어 붙인 둘째 목록이 필요 없다 */
 @media (prefers-reduced-motion: reduce) {
   .isg-nowrail > .isg-now { animation: none; }
-  .isg-nowrail > .isg-now[aria-hidden="true"], .isg-strip__pause { display: none; }
-  .isg-strip__head > h2:has(+ .isg-strip__pause) { margin-right: auto; }
+  .isg-nowrail > .isg-now[aria-hidden="true"] { display: none; }
 }
 
 /* 티어 상위: 초상 + 이름 + 티어 · 승률. 여섯을 넣고 744 미만에서는 셋만 보인다 */
@@ -69,17 +66,20 @@ a:is(.isg-now__card, .isg-best__card):active { background: var(--surface-hover);
 .isg-now__wait { display: grid; gap: var(--space-6); }
 .isg-now__wait > .isg-skeleton { width: 72%; }
 .isg-now__wait > .isg-skeleton + .isg-skeleton { width: 44%; height: 12px; }
+.isg-nowrail > .isg-now[aria-busy="true"] > li { flex-basis: 120px; } /* 글자가 없어 폭을 정해 준다 */
 .isg-best__card > .isg-skeleton { height: auto; aspect-ratio: var(--portrait-ratio); border-radius: 0; }
 :is(.isg-best__name, .isg-best__stat) > .isg-skeleton { width: 64%; margin: var(--space-2) 0; } /* 16 + 4 = 글자 줄 20 */
 
 @media (min-width: 744px) {
   .isg-strip:not([data-shape="mobile"]) { --strip-gutter: var(--gutter-desktop); }
   .isg-strip:not([data-shape="mobile"]) :is(.isg-now, .isg-best) { gap: var(--space-12); }
-  .isg-strip:not([data-shape="mobile"]) .isg-now__card { grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-12); min-height: 68px; }
+  .isg-strip:not([data-shape="mobile"]) .isg-now__card { grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-12); min-height: 68px; padding-right: var(--space-16); }
+  .isg-strip:not([data-shape="mobile"]) .isg-now__mode > img { width: 28px; height: 28px; }
   .isg-strip:not([data-shape="mobile"]) .isg-now__mode-name { position: static; width: auto; min-width: 0; height: auto; margin: 0; clip-path: none; text-overflow: ellipsis; }
   .isg-strip:not([data-shape="mobile"]) .isg-nowrail { -webkit-mask-image: var(--nowrail-fade); mask-image: var(--nowrail-fade); }
-  .isg-strip:not([data-shape="mobile"]) .isg-nowrail > .isg-now { padding-right: var(--space-12); animation-duration: calc(var(--n) * 6s); }
-  .isg-strip:not([data-shape="mobile"]) .isg-nowrail > .isg-now > li { width: 256px; }
+  .isg-strip:not([data-shape="mobile"]) .isg-nowrail > .isg-now { padding-right: var(--space-12); animation-duration: calc(var(--n) * 5s); }
+  .isg-strip:not([data-shape="mobile"]) .isg-nowrail > .isg-now > li { max-width: 256px; }
+  .isg-strip:not([data-shape="mobile"]) .isg-nowrail > .isg-now[aria-busy="true"] > li { flex-basis: 200px; }
   .isg-strip:not([data-shape="mobile"]) .isg-best { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .isg-strip:not([data-shape="mobile"]) .isg-best > :nth-child(n + 4) { display: block; }
 }
@@ -91,11 +91,13 @@ a:is(.isg-now__card, .isg-best__card):active { background: var(--surface-hover);
 .isg-strip[data-shape="desktop"] { --strip-gutter: var(--gutter-desktop); }
 .isg-strip[data-shape="desktop"] :is(.isg-now, .isg-best) { gap: var(--space-12); }
 .isg-strip[data-shape="desktop"] .isg-now { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.isg-strip[data-shape="desktop"] .isg-now__card { grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-12); min-height: 68px; }
+.isg-strip[data-shape="desktop"] .isg-now__card { grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-12); min-height: 68px; padding-right: var(--space-16); }
+.isg-strip[data-shape="desktop"] .isg-now__mode > img { width: 28px; height: 28px; }
 .isg-strip[data-shape="desktop"] .isg-now__mode-name { position: static; width: auto; min-width: 0; height: auto; margin: 0; clip-path: none; text-overflow: ellipsis; }
 .isg-strip[data-shape="desktop"] .isg-nowrail { -webkit-mask-image: var(--nowrail-fade); mask-image: var(--nowrail-fade); }
-.isg-strip[data-shape="desktop"] .isg-nowrail > .isg-now { padding-right: var(--space-12); animation-duration: calc(var(--n) * 6s); }
-.isg-strip[data-shape="desktop"] .isg-nowrail > .isg-now > li { width: 256px; }
+.isg-strip[data-shape="desktop"] .isg-nowrail > .isg-now { padding-right: var(--space-12); animation-duration: calc(var(--n) * 5s); }
+.isg-strip[data-shape="desktop"] .isg-nowrail > .isg-now > li { max-width: 256px; }
+.isg-strip[data-shape="desktop"] .isg-nowrail > .isg-now[aria-busy="true"] > li { flex-basis: 200px; }
 .isg-strip[data-shape="desktop"] .isg-best { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .isg-strip[data-shape="desktop"] .isg-best > :nth-child(n + 4) { display: block; }
 .isg-strip[data-shape="desktop"] :is(.isg-best__name, .isg-best__stat) { padding-inline: var(--space-12); }
