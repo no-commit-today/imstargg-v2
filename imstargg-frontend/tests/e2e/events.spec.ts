@@ -41,9 +41,10 @@ test.describe("/events", () => {
     expect(rotation.match(/<a class="isg-event isg-mode"/g)?.length).toBe(13);
     expect(ranked.match(/<a class="isg-event isg-mode"/g)?.length).toBe(24);
     // 첫 카드: 가장 먼저 끝나는 젬그랩 · 암석 광산(같이 끝나는 수천 걸음의 여정보다 앞, 받은 차례).
-    // 칩은 보지 않는다: 빌드가 앞 빌드의 fetch 캐시(옮기기 전 시각)로 그린 쪽이 먼저 나올 수 있다(ISR 이라 다음 다시 그리기에 바뀐다).
     const first = rotation.slice(rotation.indexOf('<a class="isg-event'));
     expect(first.slice(0, first.indexOf("</a>"))).toMatch(/href="\/events\/15000007"[\s\S]*isg-mode__sub">암석 광산</);
+    // 요청 때 그리므로 첫 HTML 의 로테이션에 이미 끝난 맵(칩 없음)이 없다.
+    expect(rotation.match(/isg-event__left/g)?.length).toBe(13);
     expect(ranked).not.toContain("isg-event__left");
   });
 

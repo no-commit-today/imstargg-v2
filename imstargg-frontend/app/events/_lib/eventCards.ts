@@ -22,7 +22,7 @@ const NO_MODE = "이벤트";
 
 /**
  * 남은 시간 칩 글자: 큰 단위 하나 + '남음'(EventCard 규칙, 상세 머리도 같다). 끝났으면 null 이라 칩을 두지 않는다
- * — 지난 이벤트가 서버 캐시(ISR)에 잠깐 남아도 '종료 남음' 이 나오지 않게.
+ * — 지난 이벤트가 CDN 에 잠깐 남아도 '종료 남음' 이 나오지 않게.
  */
 export function remainingLabel(endTime: string, now: number): string | null {
   if (Date.parse(endTime) <= now) return null;
@@ -57,7 +57,7 @@ export function rotationCards(rotation: readonly RotationEvent[], { now, rendere
 /**
  * 목록을 다시 받을 종료 시각(ms). 아직 한 번도 부르지 않았으면 가장 이른 종료 시각(이미 지났어도 한 번)이고,
  * 부른 뒤로는 부른 시각보다 늦고 아직 지나지 않은 종료 시각 가운데 가장 이른 것이다. 없으면 null.
- * 다시 받은 값이 서버 캐시(ISR)의 옛 목록이어도 다음 종료 시각에 다시 받고, 같은 시각 · 지난 시각은 다시 고르지 않는다(고리 없음).
+ * 다시 받은 값이 CDN 에 남은 옛 목록이어도 다음 종료 시각에 다시 받고, 같은 시각 · 지난 시각은 다시 고르지 않는다(고리 없음).
  */
 export function nextRefreshTarget(rotation: readonly RotationEvent[], firedFor: number | null, now: number): number | null {
   const ends = rotation

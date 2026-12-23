@@ -1,7 +1,6 @@
 export const CACHE_SECONDS = {
   SHORT: 60,
   HOUR: 3600,
-  DAY: 86400,
 } as const;
 
 export const QUERY_STALE_TIME = {

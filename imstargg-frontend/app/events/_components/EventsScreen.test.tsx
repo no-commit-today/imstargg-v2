@@ -157,7 +157,7 @@ describe("EventsScreen", () => {
     act(() => vi.advanceTimersByTime(3_000));
     expect(router.refresh).toHaveBeenCalledTimes(1);
 
-    // 새로 받은 값이 같으면(ISR 캐시) 다시 부르지 않는다.
+    // 새로 받은 값이 같으면(CDN 에 남은 목록) 다시 부르지 않는다.
     rerender(<EventsScreen {...data} rotation={[...data.rotation]} />);
     act(() => vi.advanceTimersByTime(10 * MIN));
     expect(router.refresh).toHaveBeenCalledTimes(1);

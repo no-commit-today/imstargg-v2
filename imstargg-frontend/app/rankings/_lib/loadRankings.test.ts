@@ -25,7 +25,7 @@ describe("loadPlayerRankingPage", () => {
     ]);
   });
 
-  it("실패를 삼키지 않는다(빌드 · ISR 다시 그리기가 실패해 앞 쪽이 남는다)", async () => {
+  it("실패를 삼키지 않는다(빈 표 대신 오류 화면)", async () => {
     server.use(http.get("*/v1/ranking/players", () => new HttpResponse(null, { status: 500 })));
     await expect(loadPlayerRankingPage()).rejects.toThrow();
   });

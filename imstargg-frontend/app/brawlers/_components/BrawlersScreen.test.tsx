@@ -125,8 +125,8 @@ describe("BrawlersScreen", () => {
     window.history.replaceState(null, "", "/brawlers");
   });
 
-  // ISR 쪽은 만든 뒤 오래 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀐다.
-  it("오래된 ISR HTML 을 수화하면 '최근 업데이트' 가 지금 기준으로 바뀐다(수화 어긋남 없이)", async () => {
+  // 첫 HTML 은 CDN 에 잠깐 남는다: '최근 업데이트: n분 전' 이 만든 시각에 굳지 않고 수화 뒤 지금 시각으로 바뀐다.
+  it("그린 지 시간이 지난 HTML 을 수화하면 '최근 업데이트' 가 지금 기준으로 바뀐다(수화 어긋남 없이)", async () => {
     useStatsApi({ TROPHY_1000_PLUS: { body: DEFAULT_STATS } });
     const last = Date.parse(PATCHES[0].lastBattleAt);
     const serverAt = last + 5 * 60_000;

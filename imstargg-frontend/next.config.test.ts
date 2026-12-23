@@ -13,7 +13,7 @@ describe("next.config", () => {
     );
   });
 
-  it("ISR 낡은 판 허용 시간은 1시간(기본 1년이면 CDN 이 하루 넘은 판을 내보낸다)", () => {
+  it("상세(ISR)의 낡은 판 허용 시간은 1시간(기본 1년이면 CDN 이 하루 넘은 판을 내보낸다)", () => {
     expect(nextConfig.expireTime).toBe(3600);
   });
 
