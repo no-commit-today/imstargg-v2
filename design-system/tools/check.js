@@ -309,6 +309,7 @@ const AUDIT = String(function audit(win, doc, meta) {
     if (s.display === 'inline' || s.display === 'contents' || !visible(el)) continue;
     if (s.overflowX === 'auto' || s.overflowX === 'scroll' || s.textOverflow === 'ellipsis') continue;
     if (el.classList.contains('isg-hero__art')) continue; // 초상 창은 그림을 일부러 자른다
+    if (el.classList.contains('isg-nowrail')) continue; // 흐르는 줄은 스크롤되지 않고 줄 밖을 자른다(HomeStrip README)
     // 트리거 아래로 띄운 목록(절대 위치 isg-float)은 틀 밖으로 나오는 것이 맞다. 넘침은 문서 폭 검사가 본다
     if (Array.from(el.children).some((c) => c.classList.contains('isg-float') && cs(c).position === 'absolute')) continue;
     if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) R.clip.push(`${desc(el)}: 내용 ${el.scrollWidth} > 칸 ${el.clientWidth}`);

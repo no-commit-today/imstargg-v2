@@ -2572,6 +2572,9 @@ a:is(.isg-now__card, .isg-best__card):active { background: var(--surface-hover);
 .isg-nowrail > .isg-now { flex: none; display: flex; min-width: 100%; padding-right: var(--space-8); animation: isg-nowrail calc(var(--n) * 3.5s) linear 2s infinite; }
 .isg-nowrail > .isg-now > li { flex: 1 0 auto; max-width: 176px; }
 @keyframes isg-nowrail { to { transform: translateX(-100%); } }
+/* 흐르는 동안은 스크롤하지 않는다: 자리는 움직임의 시각 하나로만 옮긴다(README). 스크롤이 섞이면 Chrome 이 되감은 자리를 다시 그리지 않아 카드가 튄다.
+   손가락의 세로 밀기는 그대로 쪽을 민다 */
+@media (prefers-reduced-motion: no-preference) { .isg-nowrail { overflow-x: clip; touch-action: pan-y pinch-zoom; } }
 /* 멈춤: 마우스를 올리거나, 키보드 포커스가 들어오거나, 화면이 data-paused 를 달면(손을 대거나 미는 동안) 그 자리에 선다 */
 .isg-nowrail:is(:has(:focus-visible), [data-paused="true"]) > .isg-now { animation-play-state: paused; }
 @media (hover: hover) { .isg-nowrail:hover > .isg-now { animation-play-state: paused; } }
