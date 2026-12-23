@@ -4,7 +4,8 @@ import { env } from "@/lib/env";
 const SITE = {
   name: "ImStarGG",
   url: env.NEXT_PUBLIC_SITE_URL,
-  defaultOgImage: "/assets/logo-full.webp",
+  defaultOgImage: "/assets/og-default.png",
+  squareLogo: "/assets/logo-square.png",
   locale: "ko_KR",
 } as const;
 
@@ -78,7 +79,7 @@ export function siteJsonLd(searchPath: string): JsonLdObject {
         "@id": organizationId,
         name: SITE.name,
         url: SITE.url,
-        logo: `${SITE.url}${SITE.defaultOgImage}`,
+        logo: `${SITE.url}${SITE.squareLogo}`,
       },
     ],
   };

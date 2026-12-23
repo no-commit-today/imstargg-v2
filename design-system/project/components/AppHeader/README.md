@@ -6,7 +6,7 @@
 
 - 틀은 `<header class="isg-header">` 이고 안에 두 막대를 둔다.
 - 데스크탑 막대 `<div class="isg-header__bar isg-header__desktop">` 에 넣는 것:
-  - 로고 링크 `.isg-header__logo`: 흰 글자 워드마크 `logo.webp`, 높이 24px, `alt="ImStarGG"`
+  - 로고 링크 `.isg-header__logo`: 흰 글자 워드마크 `logo.svg`, 높이 24px, `alt="ImStarGG"`
   - 메뉴 `nav.isg-header__nav`: `a.isg-header__nav-link` 로 브롤러 · 이벤트 · 랭킹. 이름은 `<span class="isg-header__nav-label" data-label="브롤러">브롤러</span>` 로 감싼다(굵은 글자 폭을 미리 잡는다). 현재 메뉴에 `aria-current="page"`.
   - 통합 검색: `SearchField` 에 `isg-search--onheader isg-header__search`
 - 모바일 막대 `<div class="isg-header__bar isg-header__mobile">` 에 넣는 것:

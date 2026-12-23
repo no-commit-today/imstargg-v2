@@ -4,13 +4,15 @@ export interface OgCardStat {
 }
 
 export interface OgCardProps {
+  /** 워드마크 그림(data URI). */
+  logo: string;
   eyebrow: string;
   name: string;
   tag?: string;
   stats: OgCardStat[];
 }
 
-export function OgCard({ eyebrow, name, tag, stats }: OgCardProps) {
+export function OgCard({ logo, eyebrow, name, tag, stats }: OgCardProps) {
   return (
     <div
       style={{
@@ -27,13 +29,18 @@ export function OgCard({ eyebrow, name, tag, stats }: OgCardProps) {
       <div
         style={{
           display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
           fontFamily: "Lilita One",
           fontSize: 32,
-          color: "#FFC60A",
+          color: "rgba(255,255,255,0.5)",
           letterSpacing: "0.08em",
         }}
       >
-        IMSTARGG · {eyebrow}
+        {/* 그림 왼쪽의 빈 자리(폭의 4.3%)만큼 당겨 이름의 시작선에 맞춘다. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- satori 는 next/image 를 그리지 못한다 */}
+        <img src={logo} alt="" width={375} height={88} style={{ marginLeft: -16 }} />
+        <span>{eyebrow}</span>
       </div>
 
       <div
