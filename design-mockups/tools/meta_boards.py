@@ -2,12 +2,13 @@
 
 usage: python3 -I design-mockups/tools/meta_boards.py
 두 보드는 디자인 시스템 DataTable 의 같은 표 마크업을 쓴다(V22: 행 링크 + 펼침 단추).
-표 마크업은 이 파일 한 곳에서 만들어 두 보드가 어긋나지 않게 한다.
+표 마크업은 이 파일 한 곳에서 만들어 두 보드가 어긋나지 않게 한다. 열 폭은 디자인 시스템의 고정 폭 표(isg-table--fixed)가 맡는다.
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import parts  # noqa: E402
 import state_pins  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent / "project"
@@ -36,10 +37,10 @@ def sort_button(label):
                icon(CHEVRON_DOWN, "isg-icon isg-icon--sm isg-table__sort-on")))
 
 
-def select(sr, value):
+def select(sr, value, pic=None):
+    img = '<img class="isg-select__img" src="%s" alt="">' % pic if pic else ''
     return ('<button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false">'
-            '<span class="isg-sr">%s </span><span class="isg-select__value">%s</span>%s</button>'
-            % (sr, value, icon(CHEVRON_DOWN)))
+            '<span class="isg-sr">%s </span>%s<span class="isg-select__value">%s</span>%s</button>' % (sr, img, value, icon(CHEVRON_DOWN)))
 
 
 def pins(href, indent, names):
@@ -67,10 +68,15 @@ def pins(href, indent, names):
             + pad + '</sc-if>\n')
 
 
+# 이름 칸의 역할: 744 이상은 그림 + 이름, 미만은 그림만 보인다(마크업은 같다)
+ROLE = ('<span class="isg-table__rolename" title="{{r.role}}"><img class="isg-mark isg-table__role" src="{{r.roleIcon}}" alt="">'
+        '<span class="isg-table__role-name">{{r.role}}</span></span>')
+
+
 def table(shape, label, href):
     return f'''    <sc-if value="{{{{showTable}}}}" hint-placeholder-val="{{{{true}}}}">
     <div class="isg-table-wrap">
-      <table class="isg-table isg-table--spread" data-shape="{shape}" aria-label="{label}" aria-busy="{{{{busy}}}}">
+      <table class="isg-table isg-table--fixed" data-shape="{shape}" aria-label="{label}" aria-busy="{{{{busy}}}}">
         <thead>
           <tr>
             <th class="isg-col-rank isg-col-desktop" scope="col">순위</th>
@@ -78,9 +84,9 @@ def table(shape, label, href):
             <th class="isg-col-tier" scope="col" aria-sort="descending">{sort_button("티어")}</th>
             <th class="isg-col-num isg-num" scope="col">{sort_button("승률")}</th>
             <th class="isg-col-num isg-num" scope="col">{sort_button("픽률")}</th>
-            <th class="isg-col-wide isg-num l-ban" scope="col">{sort_button("밴률")}</th>
+            <th class="isg-col-wide isg-col-ban isg-num l-ban" scope="col">{sort_button("밴률")}</th>
+            <th class="isg-col-wide isg-col-star isg-num" scope="col">{sort_button("스타플레이어")}</th>
             <th class="isg-col-wide isg-num" scope="col">{sort_button("전투")}</th>
-            <th class="isg-col-desktop" scope="col">상대하기 어려운 브롤러</th>
             <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>
           </tr>
         </thead>
@@ -89,16 +95,15 @@ def table(shape, label, href):
             <tr class="isg-table__row">
               <td class="isg-table__rank isg-col-desktop">{{{{r.rank}}}}</td>
               <td>
-                <div class="isg-table__who"><span class="isg-avatar" data-rarity="{{{{r.rarity}}}}"><span class="isg-avatar__initial" aria-hidden="true">{{{{r.initial}}}}</span><img class="isg-avatar__img" src="{{{{r.portrait}}}}" alt=""></span><div class="isg-table__name"><span class="isg-table__title">{{{{r.name}}}}</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="{{{{r.roleIcon}}}}" alt="{{{{r.role}}}}" title="{{{{r.role}}}}"></span></div></div>
+                <div class="isg-table__who"><span class="isg-avatar" data-rarity="{{{{r.rarity}}}}"><span class="isg-avatar__initial" aria-hidden="true">{{{{r.initial}}}}</span><img class="isg-avatar__img" src="{{{{r.portrait}}}}" alt=""></span><div class="isg-table__name"><span class="isg-table__title">{{{{r.name}}}}</span><span class="isg-table__sub">{ROLE}</span></div></div>
                 <a class="isg-table__link" href="{href}" aria-label="{{{{r.name}}}}"></a>
               </td>
               <td><span class="isg-tier {{{{r.tierClass}}}}" role="img" aria-label="{{{{r.tierLabel}}}}">{{{{r.tier}}}}</span></td>
               <td class="isg-num"><span class="isg-table__strong">{{{{r.win}}}}</span></td>
               <td class="isg-num">{{{{r.pick}}}}</td>
               <td class="isg-col-wide isg-num l-ban">{{{{r.ban}}}}</td>
+              <td class="isg-col-wide isg-num">{{{{r.star}}}}</td>
               <td class="isg-col-wide isg-num">{{{{r.games}}}}</td>
-              <td class="isg-col-desktop">
-{pins(href, 16, False)}              </td>
               <td class="isg-col-toggle"><button class="isg-table__toggle" type="button" aria-label="{{{{r.name}}}} 더 보기" aria-expanded="{{{{r.expanded}}}}" aria-controls="{{{{r.detailId}}}}">{icon(CHEVRON_DOWN)}</button></td>
             </tr>
             <tr class="isg-table__detail" id="{{{{r.detailId}}}}" hidden="{{{{r.collapsed}}}}">
@@ -117,23 +122,23 @@ def table(shape, label, href):
     </div>
     </sc-if>
     <sc-if value="{{{{noMatch}}}}" hint-placeholder-val="{{{{false}}}}">
-    <div class="isg-card"><div class="isg-state" data-kind="no-result">
+    <div class="isg-card"><div class="isg-state" data-type="no-result">
       {state_pins.pin("no-result")}
-      <p class="isg-state__msg">‘가나다’와 일치하는 브롤러가 없어요</p>
+      <p class="isg-state__msg" role="status">‘가나다’와 일치하는 브롤러가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">검색어 지우기</button>
     </div></div>
     </sc-if>
     <sc-if value="{{{{noResult}}}}" hint-placeholder-val="{{{{false}}}}">
-    <div class="isg-card"><div class="isg-state" data-kind="no-result">
+    <div class="isg-card"><div class="isg-state" data-type="no-result">
       {state_pins.pin("no-result")}
-      <p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>
+      <p class="isg-state__msg" role="status">해당 조건에 통계 데이터가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">초기화</button>
     </div></div>
     </sc-if>
     <sc-if value="{{{{noData}}}}" hint-placeholder-val="{{{{false}}}}">
-    <div class="isg-card"><div class="isg-state" data-kind="preparing">
+    <div class="isg-card"><div class="isg-state" data-type="preparing">
       {state_pins.pin("preparing")}
-      <p class="isg-state__msg">통계를 준비하고 있어요</p>
+      <p class="isg-state__msg" role="status">통계를 준비하고 있어요</p>
     </div></div>
     </sc-if>
 '''
@@ -160,16 +165,17 @@ class Component extends DCLogic {
     const roleIcons = {"탱커": "/_blob/2aec2dcc7176e7c6055c1f1cb41385b0", "대미지 딜러": "/_blob/3210454e87b2bd2ffdacbfbcbf276ea0", "어쌔신": "/_blob/45156f047b25e92e3ea6776cd20e665e", "저격수": "/_blob/7a368df33373dd95fd05a59ec3a300bd", "투척수": "/_blob/add3a66c0caac15d45ad314cf98b7445", "컨트롤러": "/_blob/485f8b7c5b6bdb31b892e1a6e7c67ea2", "서포터": "/_blob/c3773601747091cb3e2b81221308a286"};
     const pin = (name) => ({ name: name, initial: name.slice(0, 1), pin: blobs.pin[ids[name]],
       hasPin: !noPinOnCdn[ids[name]], noPin: !!noPinOnCdn[ids[name]] });
-    const row = (rank, name, role, rarity, tier, win, pick, games, counters, ban) => ({
+    const row = (rank, name, role, rarity, tier, win, pick, games, counters, ban, star) => ({
       rank: rank, name: name, initial: name.slice(0, 1), role: role, roleIcon: roleIcons[role], rarity: rarity, portrait: blobs.portrait[ids[name]],
       tier: tier, tierClass: 'isg-tier--' + tier.toLowerCase(), tierLabel: '티어 ' + tier,
-      win: win, pick: pick, ban: ban, games: games, counters: counters.map(pin), hasCounters: counters.length > 0, noCounters: counters.length === 0,
+      win: win, pick: pick, ban: ban, star: star, games: games, counters: counters.map(pin), hasCounters: counters.length > 0, noCounters: counters.length === 0,
       detailId: '%(prefix)s-' + rank, expanded: %(expanded)s, collapsed: %(collapsed)s
     });
     return {
       theme: this.props.theme ?? 'light',
       range: range,
       rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+',
+      rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c',
       showTable: state === 'normal' || state === 'busy',
       busy: state === 'busy' ? 'true' : 'false',
       noMatch: state === 'no-match',
@@ -178,20 +184,20 @@ class Component extends DCLogic {
       showMeta: state !== 'no-data',
       nameValue: state === 'no-match' ? '가나다' : '',
       rows: [
-        row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%%', '9.4%%', '120,640', ['불', '대릴', '엘 프리모'], '4.1%%'),
-        row(2, '팸', '서포터', 'epic', 'S', '55.4%%', '7.9%%', '101,452', ['콜트', '브록', '파이퍼'], '2.3%%'),
-        row(3, '프랭크', '탱커', 'epic', 'S', '55.1%%', '6.2%%', '79,624', ['쉘리', '불', '스파이크'], '6.8%%'),
-        row(4, '게일', '컨트롤러', 'epic', 'S', '54.9%%', '5.8%%', '74,489', ['모티스', '에드거', '크로우'], '3.5%%'),
-        row(5, '파이퍼', '저격수', 'epic', 'A', '54.6%%', '8.1%%', '104,028', ['모티스', '레온', '에드거'], '12.4%%'),
-        row(6, '바이런', '서포터', 'mythic', 'A', '54.2%%', '5.1%%', '65,499', ['크로우', '파이퍼', '맨디'], '9.7%%'),
-        row(7, '엠즈', '컨트롤러', 'epic', 'A', '54.0%%', '4.6%%', '59,078', ['모티스', '불', '대릴'], '1.9%%'),
-        row(8, '스튜', '어쌔신', 'epic', 'A', '53.8%%', '4.2%%', '53,940', ['쉘리', '불', '게일'], '2.6%%'),
-        row(9, '브록', '저격수', 'rare', 'A', '53.1%%', '6.6%%', '84,756', ['에드거', '모티스', '레온'], '1.2%%'),
-        row(10, '맨디', '저격수', 'epic', 'B', '52.4%%', '3.9%%', '50,087', ['모티스', '크로우', '스튜'], '3.0%%'),
-        row(11, '쉘리', '대미지 딜러', 'starting', 'B', '51.9%%', '7.2%%', '92,466', ['콜트', '파이퍼', '브록'], '0.8%%'),
-        row(12, '틱', '투척수', 'super-rare', 'B', '51.2%%', '3.3%%', '42,375', [], '0.6%%'),
-        row(13, '모티스', '어쌔신', 'mythic', 'C', '49.6%%', '6.9%%', '88,617', ['쉘리', '불', '프랭크'], '7.5%%'),
-        row(14, '비비', '탱커', 'epic', 'D', '47.8%%', '2.4%%', '30,814', ['콜트', '파이퍼', '틱'], '0.4%%')
+        row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%%', '9.4%%', '120,640', ['불', '대릴', '엘 프리모'], '4.1%%', '18.2%%'),
+        row(2, '팸', '서포터', 'epic', 'S', '55.4%%', '7.9%%', '101,452', ['콜트', '브록', '파이퍼'], '2.3%%', '14.6%%'),
+        row(3, '프랭크', '탱커', 'epic', 'S', '55.1%%', '6.2%%', '79,624', ['쉘리', '불', '스파이크'], '6.8%%', '17.9%%'),
+        row(4, '게일', '컨트롤러', 'epic', 'S', '54.9%%', '5.8%%', '74,489', ['모티스', '에드거', '크로우'], '3.5%%', '12.4%%'),
+        row(5, '파이퍼', '저격수', 'epic', 'A', '54.6%%', '8.1%%', '104,028', ['모티스', '레온', '에드거'], '12.4%%', '23.7%%'),
+        row(6, '바이런', '서포터', 'mythic', 'A', '54.2%%', '5.1%%', '65,499', ['크로우', '파이퍼', '맨디'], '9.7%%', '10.8%%'),
+        row(7, '엠즈', '컨트롤러', 'epic', 'A', '54.0%%', '4.6%%', '59,078', ['모티스', '불', '대릴'], '1.9%%', '19.5%%'),
+        row(8, '스튜', '어쌔신', 'epic', 'A', '53.8%%', '4.2%%', '53,940', ['쉘리', '불', '게일'], '2.6%%', '21.3%%'),
+        row(9, '브록', '저격수', 'rare', 'A', '53.1%%', '6.6%%', '84,756', ['에드거', '모티스', '레온'], '1.2%%', '25.1%%'),
+        row(10, '맨디', '저격수', 'epic', 'B', '52.4%%', '3.9%%', '50,087', ['모티스', '크로우', '스튜'], '3.0%%', '20.6%%'),
+        row(11, '쉘리', '대미지 딜러', 'starting', 'B', '51.9%%', '7.2%%', '92,466', ['콜트', '파이퍼', '브록'], '0.8%%', '24.4%%'),
+        row(12, '틱', '투척수', 'super-rare', 'B', '51.2%%', '3.3%%', '42,375', [], '0.6%%', '28.9%%'),
+        row(13, '모티스', '어쌔신', 'mythic', 'C', '49.6%%', '6.9%%', '88,617', ['쉘리', '불', '프랭크'], '7.5%%', '32.6%%'),
+        row(14, '비비', '탱커', 'epic', 'D', '47.8%%', '2.4%%', '30,814', ['콜트', '파이퍼', '틱'], '0.4%%', '16.3%%')
       ]
     };
   }
@@ -225,19 +231,38 @@ TAIL = '''</x-dc>
 </html>
 '''
 
+META = ('<sc-if value="{{showMeta}}" hint-placeholder-val="{{true}}"><p class="isg-pagehead__meta">1,284,302전투 · 최근 업데이트: 2시간 전</p></sc-if>')
+
+# 지난 패치(11월 3일)보다 오른 · 내린 브롤러(결정 기록 78장). 지금 승률은 표의 값이고 앞 패치 값은 와이어프레임 예시다
+UP = [("콜트", 53.0, 55.8), ("프랭크", 52.8, 55.1), ("바이런", 52.5, 54.2), ("쉘리", 50.7, 51.9)]
+DOWN = [("비비", 50.9, 47.8), ("모티스", 52.1, 49.6), ("맨디", 54.2, 52.4), ("파이퍼", 55.7, 54.6)]
+SIDE_FACE = {"콜트": ("16000001", "rare"), "프랭크": ("16000020", "epic"), "바이런": ("16000042", "mythic"), "쉘리": ("16000000", "starting"),
+             "비비": ("16000026", "epic"), "모티스": ("16000011", "mythic"), "맨디": ("16000065", "epic"), "파이퍼": ("16000015", "epic")}
+
+
+def side_card(title, card_id, items):
+    rows = []
+    for name, before, after in items:
+        bid, rarity = SIDE_FACE[name]
+        face = ('<span class="isg-avatar" data-rarity="%s"><span class="isg-avatar__initial" aria-hidden="true">%s</span><img class="isg-avatar__img" src="%s" alt=""></span>'
+                % (rarity, name[0], parts.ASSETS["portrait"][bid]))
+        rows.append(parts.change_row(face, name, before, after, after - before, "BrawlerDesktop.dc.html"))
+    return parts.side_card(title, rows, plain=True, card_id=card_id)
+
+
+SIDE = side_card("지난 패치보다 오른 브롤러", "side-up", UP) + side_card("지난 패치보다 내린 브롤러", "side-down", DOWN)
+
+
 def desktop():
     body = f'''<div class="l-page" data-theme="{{{{theme}}}}" data-range="{{{{range}}}}">
   <dc-import name="HeaderDesktop" current="brawlers" hint-size="100%,64px"></dc-import>
-  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">
-    <div class="l-stack-4">
-      <h1 class="title-1 l-reset">브롤러</h1>
-      <sc-if value="{{{{showMeta}}}}" hint-placeholder-val="{{{{true}}}}">
-      <p class="small l-reset" style="color: var(--ink-2)">1,284,302전투 · 최근 업데이트: 2시간 전</p>
-      </sc-if>
-    </div>
+  <main class="l-grow">
+  {parts.page_head("desktop", "brawlers", META)}
+  <div class="l-main-desktop" style="padding-top: var(--space-20); padding-bottom: var(--space-48)">
+    <div class="isg-cols"><div class="isg-cols__main">
     <div class="isg-filters">
       <div class="isg-filterbar" data-shape="desktop" role="group" aria-label="거르기">
-      {select("티어 구간", "{{rangeLabel}}")}
+      {select("티어 구간", "{{rangeLabel}}", "{{rangeIcon}}")}
       {select("역할", "전체 역할")}
       {select("패치", "11월 11일 패치")}
       </div>
@@ -247,7 +272,10 @@ def desktop():
         <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기">{icon(X)}</button>
       </label>
     </div>
-{table("desktop", "브롤러 티어 표", "BrawlerDesktop.dc.html")}  </main>
+{table("desktop", "브롤러 티어 표", "BrawlerDesktop.dc.html")}    </div>
+    <sc-if value="{{{{showMeta}}}}" hint-placeholder-val="{{{{true}}}}"><aside class="isg-cols__side" aria-label="지난 패치와 비교">{SIDE}</aside></sc-if></div>
+  </div>
+  </main>
   <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>
 </div>
 '''
@@ -258,12 +286,13 @@ def desktop():
 
 def mobile():
     body = f'''<div class="l-page" data-theme="{{{{theme}}}}" data-range="{{{{range}}}}">
-  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>
-  <main class="l-main-mobile l-stack-12" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
-    <h1 class="isg-sr">브롤러</h1>
+  <dc-import name="TopBarMobile" current="brawlers" hint-size="100%,48px"></dc-import>
+  <main class="l-grow">
+  {parts.page_head("mobile", "brawlers", META)}
+  <div class="l-main-mobile l-stack-12" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">
     <div class="isg-filters">
       <div class="isg-filterbar" data-shape="mobile" data-fade="end" role="group" aria-label="거르기">
-      {select("티어 구간", "{{rangeLabel}}")}
+      {select("티어 구간", "{{rangeLabel}}", "{{rangeIcon}}")}
       {select("역할", "전체 역할")}
       {select("패치", "11월 11일 패치")}
       </div>
@@ -276,18 +305,18 @@ def mobile():
     <sc-if value="{{{{showMeta}}}}" hint-placeholder-val="{{{{true}}}}">
     <p class="caption l-reset" style="align-self: flex-end; color: var(--ink-2)">1,284,302전투 · 최근 업데이트: 2시간 전</p>
     </sc-if>
-{table("mobile", "브롤러 티어 목록", "BrawlerMobile.dc.html")}  </main>
-  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>
-  <dc-import name="TabBarMobile" current="brawlers" hint-size="100%,0px"></dc-import>
+{table("mobile", "브롤러 티어 목록", "BrawlerMobile.dc.html")}  </div>
+  </main>
+  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>
 </div>
 '''
-    script = SCRIPT % {"w": 390, "h": 1680, "note": "첫 행(콜트)만 펼친 상태로 그린다.",
+    script = SCRIPT % {"w": 390, "h": 1340, "note": "첫 행(콜트)만 펼친 상태로 그린다.",
                        "prefix": "detail-m", "expanded": "rank === 1 ? 'true' : 'false'",
                        "collapsed": "rank !== 1"}
     return HEAD % "브롤러 — 모바일" + body + TAIL % script
 
 
 if __name__ == "__main__":
-    (PROJECT / "MetaDesktop.dc.html").write_text(state_pins.link(desktop()), encoding="utf-8")
-    (PROJECT / "MetaMobile.dc.html").write_text(state_pins.link(mobile()), encoding="utf-8")
+    (PROJECT / "MetaDesktop.dc.html").write_text(desktop(), encoding="utf-8")
+    (PROJECT / "MetaMobile.dc.html").write_text(mobile(), encoding="utf-8")
     print("MetaDesktop.dc.html, MetaMobile.dc.html")

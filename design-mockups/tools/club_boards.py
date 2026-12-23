@@ -148,8 +148,8 @@ def desktop():
                  % members("desktop"))
     main = ('    <div class="l-cols"><div class="l-col-main">%s</div><div class="l-col-side">%s</div></div>\n'
             % (main_card, side))
-    return (hero.link(c.head("클럽 — 데스크탑", pb.CSS_PROFILE + pb.CSS_BATTLE.split("/* 전투 행 */")[0] + CSS))
-            + c.page_desktop("ranking", main, main_cls="l-stack-24", pad_top="var(--space-24)", hero=profile("desktop")) + c.tail((1440, 1700)))
+    return (c.head("클럽 — 데스크탑", pb.CSS_PROFILE + pb.CSS_BATTLE.split("/* 전투 행 */")[0] + CSS)
+            + c.page_desktop("ranking", main, main_cls="l-stack-24", pad_top="var(--space-24)", hero=profile("desktop"), detail=True) + c.tail((1440, 1700)))
 
 
 def mobile():
@@ -164,14 +164,13 @@ def mobile():
     intro = ('<details class="isg-card isg-card--fold" data-shape="mobile"><summary class="isg-card__head"><h2 class="isg-card__title">클럽 소개</h2>%s</summary>'
              '<div class="isg-card__body"><p class="body-compact l-reset">%s</p></div></details>' % (c.icon(c.CHEVRON_DOWN), CLUB["intro"]))
     main = '    %s\n    %s\n    %s\n    %s\n' % (seg, members_block, dist_block, intro)
-    return (hero.link(c.head("클럽 — 모바일", pb.CSS_PROFILE + CSS))
-            + c.page_mobile("ranking", main, title=CLUB["name"], attrs=' data-view="{{view}}"', main_cls="l-stack-16", hero=profile("mobile"))
-            + c.tail((390, 2300), [("view", ["members", "dist"], "members", "보기 전환(세그먼트). members 멤버 표 · dist 트로피 분포")],
+    return (c.head("클럽 — 모바일", pb.CSS_PROFILE + CSS)
+            + c.page_mobile("ranking", main, attrs=' data-view="{{view}}"', main_cls="l-stack-16", hero=profile("mobile"), detail=True)
+            + c.tail((390, 1580), [("view", ["members", "dist"], "members", "보기 전환(세그먼트). members 멤버 표 · dist 트로피 분포")],
                      ["membersChecked: (this.props.view ?? 'members') === 'members' ? 'true' : 'false'",
                       "distChecked: (this.props.view ?? 'members') === 'dist' ? 'true' : 'false'"]))
 
 
 if __name__ == "__main__":
-    hero.sync()
     c.write("ClubDesktop", desktop())
     c.write("ClubMobile", mobile())

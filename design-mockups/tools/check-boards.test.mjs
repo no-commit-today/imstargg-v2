@@ -58,6 +58,9 @@ test('tag', () => {
 
 test('media', () => {
   assert.ok(rules('layout.css', '@media (min-width:1px){ .a{} }').includes('media'));
+  const wide = '@media (max-width: 1023.98px) { .l-from-1024 { display: none !important; } }';
+  assert.ok(!rules('layout.css', wide).includes('media'));
+  assert.ok(rules('XMobile.dc.html', bad('body{margin:0}', `body{margin:0}\n${wide}`)).includes('media'));
 });
 
 test('url', () => {

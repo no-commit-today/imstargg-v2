@@ -6,7 +6,9 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SHAPED = ['isg-header', 'isg-tabbar', 'isg-table', 'isg-roles', 'isg-kpi'];
+const SHAPED = ['isg-header', 'isg-table', 'isg-roles'];
+// 화면 폭 규칙은 디자인 시스템 부품이 맡는다. 예외는 layout.css 의 1024 하나다(l-from-1024, 결정 기록 79장)
+const LAYOUT_MEDIA = /^@media \(max-width: 1023\.98px\) \{ \.l-/;
 const SPACE_PROPS = /^(margin|padding)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^(gap|row-gap|column-gap|inset|inset-[a-z-]+|top|right|bottom|left)$/;
 const COPY = [/30회/, /표본/, /산정/, /집계 기준/, /봇 전투/, /보정/, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u];
 
@@ -66,7 +68,7 @@ export function checkSource(fileName, text) {
   }
 
   for (const m of text.matchAll(/<(iframe|object|embed)\b|innerHTML|appendChild/gi)) add('tag', m.index, m[0]);
-  for (const m of text.matchAll(/@media\b/g)) add('media', m.index, m[0]);
+  for (const m of text.matchAll(/@media\b/g)) if (isBoard || !LAYOUT_MEDIA.test(text.slice(m.index, m.index + 60))) add('media', m.index, m[0]);
   for (const m of text.matchAll(/https?:\/\/[^\s"')]+/g)) if (!m[0].startsWith('http://www.w3.org/2000/svg')) add('url', m.index, m[0]);
 
   if (isBoard) {

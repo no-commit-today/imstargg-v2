@@ -8,8 +8,12 @@
 - 그림은 서비스 CDN 에서 받아 캔버스 자산으로 올린 것이다(tools/asset_map.json 의 map · mode).
 """
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import parts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -83,14 +87,19 @@ def card(event_id, mode_id, name, href, end=None, shape="desktop"):
             + '</a>')
 
 
-def section(anchor, title, cards, shape):
-    head_cls = "title-3" if shape == "desktop" else "title-section"
+# 두 묶음의 이름 옆 짧은 설명(사람 댓글 2026-12-23, 개수 대신). 끝나는 순서는 app/events/_lib/eventCards.ts 의 정렬이다
+SECTION_DESC = {"rotation": "곧 끝나는 맵부터 보여요", "ranked": "이번 시즌 경쟁전에 나오는 맵이에요"}
+
+
+def section(anchor, title, cards, shape, end=""):
     grid = ("grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12)" if shape == "desktop"
-            # 1024 미만은 최소 104px 자동 열: 360 · 390 은 3열, 768 은 6열(디자인 시스템 EventCard, 사람 결정 2026-12-07 '720 유지 + 자동 열')
+            # 744 미만은 최소 104px 자동 열: 360 · 390 은 3열(디자인 시스템 EventCard)
             else "grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-8)")
+    head = '<div class="isg-sectionhead"><h2 id="%s">%s</h2><p>%s</p></div>' % (anchor, title, SECTION_DESC[anchor])
+    if end:
+        head = '<div class="l-row-16" style="justify-content: space-between">%s%s</div>' % (head, end)
     return ('    <section class="l-stack-12" aria-labelledby="%s">\n' % anchor
-            + '      <div class="l-row-8" style="align-items: baseline">'
-            + '<h2 id="%s" class="%s l-reset">%s</h2><span class="%s" style="color: var(--ink-3)">%d개</span></div>\n' % (anchor, head_cls, title, "small" if shape == "desktop" else "caption", len(cards))
+            + '      %s\n' % head
             + '      <div style="display: grid; %s">\n' % grid
             + ''.join('        %s\n' % c for c in cards)
             + '      </div>\n'
@@ -101,34 +110,32 @@ def body(shape):
     detail = "MapDesktop.dc.html" if shape == "desktop" else "MapMobile.dc.html"
     rotation = [card(e, m, n, detail, end, shape) for e, m, n, end in ROTATION]
     ranked = [card(e, m, n, detail, shape=shape) for e, m, n in RANKED]
-    sections = section("rotation", "현재 진행 중", rotation, shape) + section("ranked", "경쟁전 맵", ranked, shape)
     if shape == "desktop":
-        # 제목 줄 오른쪽의 맵 이름 칸(와이어프레임 메모 2: 검색하면 목록 대신 결과). 필터 줄이 없어 isg-filters 로 감싸지 않는다
+        # 첫 묶음 머리 오른쪽의 맵 이름 칸(와이어프레임 메모 2: 검색하면 목록 대신 결과). 필터 줄이 없어 isg-filters 로 감싸지 않는다
+        find = ('<label class="isg-search" style="flex: 0 1 240px">%s'
+                '<input class="isg-search__input" type="search" placeholder="맵 이름" aria-label="맵 이름 검색">'
+                '<button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기">%s</button></label>') % (SEARCH, X)
         return ('<div class="l-page" data-theme="{{theme}}">\n'
                 '  <dc-import name="HeaderDesktop" current="events" hint-size="100%%,64px"></dc-import>\n'
-                '  <main class="l-main-desktop l-stack-32" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">\n'
-                '    <div class="l-row-16" style="justify-content: space-between">\n'
-                '      <h1 class="title-1 l-reset">이벤트</h1>\n'
-                '      <label class="isg-search" style="flex: 0 1 240px">\n'
-                '        %s\n'
-                '        <input class="isg-search__input" type="search" placeholder="맵 이름" aria-label="맵 이름 검색">\n'
-                '        <button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기">%s</button>\n'
-                '      </label>\n'
-                '    </div>\n'
+                '  <main class="l-grow">\n'
+                '  %s\n'
+                '  <div class="l-main-desktop l-stack-32" style="padding-top: var(--space-20); padding-bottom: var(--space-48)">\n'
                 '%s'
+                '  </div>\n'
                 '  </main>\n'
                 '  <dc-import name="FooterDesktop" hint-size="100%%,140px"></dc-import>\n'
-                '</div>\n') % (SEARCH, X, sections)
-    # 모바일: 첫 화면 상단 바가 로고라 h1 은 isg-sr(1단계와 같다). 맵 이름 검색은 상단 바의 통합 검색으로 한다(와이어프레임 메모 2)
+                '</div>\n') % (parts.page_head(shape, "events"), section("rotation", "현재 진행 중", rotation, shape, find) + section("ranked", "경쟁전 맵", ranked, shape))
+    # 모바일: 제목과 한 줄 설명은 본문 첫머리에 보인다(결정 기록 78장). 맵 이름 검색은 위 한 줄의 통합 검색으로 한다
     return ('<div class="l-page" data-theme="{{theme}}" data-board="mobile">\n'
-            '  <dc-import name="TopBarMobile" mode="root" hint-size="100%%,48px"></dc-import>\n'
-            '  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
-            '    <h1 class="isg-sr">이벤트</h1>\n'
+            '  %s\n'
+            '  <main class="l-grow">\n'
+            '  %s\n'
+            '  <div class="l-main-mobile l-stack-20" style="padding-top: var(--space-20); padding-bottom: var(--space-32)">\n'
             '%s'
+            '  </div>\n'
             '  </main>\n'
-            '  <dc-import name="FooterMobile" hint-size="100%%,324px"></dc-import>\n'
-            '  <dc-import name="TabBarMobile" current="events" hint-size="100%%,0px"></dc-import>\n'
-            '</div>\n') % sections
+            '  <dc-import name="FooterMobile" hint-size="100%%,260px"></dc-import>\n'
+            '</div>\n') % (parts.topbar("events"), parts.page_head(shape, "events"), section("rotation", "현재 진행 중", rotation, shape) + section("ranked", "경쟁전 맵", ranked, shape))
 
 
 HEAD = '''<!doctype html>
@@ -164,7 +171,7 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
-    for name, shape, title, size in (("MapsDesktop", "desktop", "이벤트 — 데스크탑", (1440, 1700)),
-                                     ("MapsMobile", "mobile", "이벤트 — 모바일", (390, 2160))):
+    for name, shape, title, size in (("MapsDesktop", "desktop", "이벤트 — 데스크탑", (1440, 1600)),
+                                     ("MapsMobile", "mobile", "이벤트 — 모바일", (390, 1820))):
         (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + body(shape) + TAIL % size, encoding="utf-8")
         print("%s.dc.html" % name)

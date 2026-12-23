@@ -21,9 +21,9 @@ body{margin:0}
 </style>
 </helmet>
 <div class="l-page" data-theme="{{theme}}" data-board="mobile" data-kind="{{kind}}" data-state="{{state}}" data-guide="{{guide}}">
-  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>
+  <dc-import name="TopBarMobile" current="none" hint-size="100%,48px"></dc-import>
   <main class="l-main-mobile " style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
-    <div class="isg-state isg-state--page" data-kind="no-record" data-shape="mobile">
+    <div class="isg-state isg-state--page" data-type="no-record" data-shape="mobile">
       <span class="isg-state__art"><img class="l-s l-s-ready l-s-running" src="/_blob/ff590a390a7dfe6cac7977a4b9c17c1b" alt="" width="128" height="128"><img class="l-s l-s-failed" src="/_blob/28186d2be722ca8192c36da2814e8242" alt="" width="128" height="128"><img class="l-s l-s-missing" src="/_blob/cadae0ca71c38b96b33ef02944ee981d" alt="" width="128" height="128"></span>
       <p class="isg-state__tag l-s l-s-ready l-s-running l-s-failed">#2PQ9L8YV</p>
       <div role="status"><h1 class="isg-state__title">{{pnTitle}}</h1></div>
@@ -42,8 +42,7 @@ body{margin:0}
         </section>
       </div>
   </main>
-  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>
-  <dc-import name="TabBarMobile" current="none" hint-size="100%,0px"></dc-import>
+  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["player","club"],"default":"player"},"state":{"editor":"enum","options":["ready","running","failed","missing"],"default":"missing"},"guide":{"editor":"enum","options":["closed","open"],"default":"closed"},"$preview":{"width":390,"height":1100}}'>

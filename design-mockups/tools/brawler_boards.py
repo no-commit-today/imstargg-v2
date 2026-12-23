@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import maps_boards as maps  # noqa: E402
+import parts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -27,18 +28,6 @@ ASSETS = json.loads((ROOT / "tools" / "asset_map.json").read_text(encoding="utf-
 RARITY = {"STARTING_BRAWLER": "starting", "RARE": "rare", "SUPER_RARE": "super-rare", "EPIC": "epic",
           "MYTHIC": "mythic", "LEGENDARY": "legendary", "ULTRA_LEGENDARY": "ultra"}
 COLT = 16000001
-
-
-def sync_members_css():
-    """시안의 디자인 시스템 사본(bundle.css)은 2026-12-07 판이라 '브롤러가 둘인 행' 규칙이 없다. 원본 DataTable.css 에서 그 규칙만 옮긴다."""
-    css = (ROOT.parent / "design-system" / "css" / "DataTable.css").read_text(encoding="utf-8")
-    start = css.index("/* 브롤러가 둘인 행")
-    desktop = [x for x in css.splitlines() if x.startswith('.isg-table[data-shape="desktop"] .isg-table__member')]
-    assert len(desktop) == 3, desktop
-    (PROJECT / "ds" / "imstargg" / "components" / "TableMembers.css").write_text(
-        css[start:css.index("\n\n", start)] + "\n" + "\n".join(desktop)
-        + "\n/* 행 링크가 없는 행은 호버 · 누름에 바탕이 바뀌지 않는다 */\n"
-        + ".isg-table__row:not(:has(.isg-table__link)):is(:hover, :active) td { background: none; }\n", encoding="utf-8")
 
 
 def load(path):
@@ -110,10 +99,10 @@ def build():
 
 BUILD = build()
 
-# 랭킹: 와이어프레임 예시(실제 플레이어 이름을 쓰지 않는다). 4행은 아이콘 없음 → 첫 글자
-RANKING = [(1, None, "브롤러킹", "새벽 브롤", "2,214", "28000010"), (2, 1, "콜트장인", "브롤 연구소", "2,198", "28000020"),
+# 랭킹: 와이어프레임 예시(실제 플레이어 이름을 쓰지 않는다). (순위, 변동, 이름, 클럽, 트로피, 아이콘). 4행은 아이콘 없음 → 첫 글자
+RANKING = [(1, 0, "브롤러킹", "새벽 브롤", "2,214", "28000010"), (2, 1, "콜트장인", "브롤 연구소", "2,198", "28000020"),
            (3, -1, "별빛사수", "새벽 원정대", "2,176", "28000030"), (4, 3, "한방총잡이", None, "2,163", None),
-           (5, None, "무지개탄", "골든 리그", "2,150", "28000040")]
+           (5, 0, "무지개탄", "골든 리그", "2,150", "28000040")]
 
 SVG = ('<svg class="%s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>')
@@ -134,9 +123,10 @@ def portrait(bid, size=""):
             '<img class="isg-avatar__img" src="%s" alt=""></span>' % (cls, rarity, name[0], ASSETS["portrait"][str(bid)]))
 
 
-def select(sr, value):
+def select(sr, value, pic=None):
+    img = '<img class="isg-select__img" src="%s" alt="">' % pic if pic else ''
     return ('<button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false">'
-            '<span class="isg-sr">%s </span><span class="isg-select__value">%s</span>%s</button>' % (sr, value, icon(CHEVRON_DOWN)))
+            '<span class="isg-sr">%s </span>%s<span class="isg-select__value">%s</span>%s</button>' % (sr, img, value, icon(CHEVRON_DOWN)))
 
 
 # ── 머리 ──
@@ -155,7 +145,8 @@ def keys(shape):
         cells += cell("티어", tier_badge() + '<span class="isg-keys__score">%s점</span>' % HERO["score"],
                       cls="isg-keys__value isg-keys__tier")
     cells += cell("승률", HERO["win"]) + cell("픽률", HERO["pick"], HERO["star"] if shape == "desktop" else None)
-    cells += cell("밴률", HERO["ban"]).replace('class="isg-keys__cell"', 'class="isg-keys__cell l-ban"', 1)
+    # 밴률은 경쟁전 구간에만 칸을 둔다(결정 기록 70장). 숨기지 않고 아예 넣지 않아야 부품이 칸 수(2×2 · 1024 의 작은 숫자)를 바로 센다
+    cells += '<sc-if value="{{ranked}}" hint-placeholder-val="{{false}}">%s</sc-if>' % cell("밴률", HERO["ban"])
     return '<dl class="isg-keys" data-shape="%s">%s</dl>' % (shape, cells)
 
 
@@ -168,20 +159,26 @@ def hero(shape):
     return ('<section id="overview" class="isg-hero" data-rarity="%s" data-shape="%s" aria-label="%s">' % (HERO["rarity"], shape, HERO["name"])
             + '<div class="isg-hero__card"><div class="isg-hero__plane"><span class="isg-hero__art"><img src="%s" alt=""></span>' % ASSETS["portrait"][str(COLT)]
             + '<div class="isg-hero__id">%s<p class="isg-hero__meta">%s</p></div></div>%s</div>%s</section>'
-            % (title, HERO["meta"], tier, keys("desktop") if shape == "desktop" else ''))
+            % (title, HERO["meta"], tier, event_filter("desktop", " isg-hero__event") + keys("desktop") if shape == "desktop" else ''))
 
 
-def event_filter(shape):
-    # 이벤트 셀렉트는 머리 지표에만 걸려 지표 바로 옆에 따로 둔다(디자인 시스템 BrawlerHero · FilterBar, 2026-12-07 점검 F4).
-    # 결정 기록 29장의 한 줄 묶음을 되돌렸다: 한 줄이면 상대 · 조합 표(모든 맵 합산)까지 거르는 것처럼 읽힌다.
-    return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="지표 거르기">%s</div>'
-            % (shape, select("이벤트", "모든 이벤트")))
+def event_filter(shape, cls=""):
+    # 이벤트 셀렉트는 머리 지표에만 걸려, 그것이 바꾸는 숫자 바로 옆에 둔다(결정 기록 78장): 1024 이상은 머리 카드 안 티어 왼쪽,
+    # 미만은 지표 카드의 첫 줄이다. 쪽 필터(티어 구간 · 패치)와 한 줄에 두지 않는다: 상대 · 조합 표까지 거르는 것처럼 읽힌다(29 · 61장).
+    return ('<div class="isg-filterbar%s" data-shape="%s" role="group" aria-label="지표 거르기">%s</div>'
+            % (cls, shape, select("이벤트", "모든 이벤트")))
+
+
+def key_card():
+    """1024 미만의 지표 카드(디자인 시스템 KeyMetric 의 isg-keycard): 이벤트 셀렉트 · 전투 수와 갱신 시각 · 지표(결정 기록 78장)."""
+    return ('<section class="isg-keycard" data-shape="mobile" aria-label="지표"><div class="isg-keycard__top">%s<p class="isg-keycard__meta"><span>%s전투</span><span>최근 업데이트: 2시간 전</span></p></div>%s</section>'
+            % (event_filter("mobile"), HERO["battles"], keys("mobile")))
 
 
 def filters(shape):
     # 쪽 전체에 걸리는 필터 줄: 티어 구간 → 패치(디자인 시스템 FilterBar). 값만 보이고 이름은 isg-sr.
     return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="통계 거르기">%s%s</div>'
-            % (shape, select("티어 구간", "{{rangeLabel}}"), select("패치", "11월 11일 패치")))
+            % (shape, select("티어 구간", "{{rangeLabel}}", "{{rangeIcon}}"), select("패치", "11월 11일 패치")))
 
 
 def toc(shape):
@@ -329,25 +326,21 @@ def build_card(shape):
 # ── 랭킹 ──
 
 def ranking_card(shape):
+    """랭킹 표(ranking_boards)와 같은 규칙(디자인 시스템 isg-table--ranking): 1 · 2 · 3 배지, 변동은 바뀐 행에만 순위 아래.
+    카드가 좁아 클럽은 모든 폭에서 이름 아래 작은 줄이다."""
     rows = []
     for rank, move, name, club, trophies, pid in RANKING:
-        if move is None:
-            mv = '<span class="isg-delta isg-delta--flat"><span aria-hidden="true">–</span><span class="isg-sr">변동 없음</span></span>'
-        elif move > 0:
-            mv = '<span class="isg-delta isg-delta--up"><span aria-hidden="true">▲ %d</span><span class="isg-sr">%d계단 오름</span></span>' % (move, move)
-        else:
-            mv = '<span class="isg-delta isg-delta--down"><span aria-hidden="true">▼ %d</span><span class="isg-sr">%d계단 내림</span></span>' % (-move, -move)
         face = ('<span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">%s</span>%s</span>'
                 % (name[0], '<img class="isg-avatar__img" src="%s" alt="">' % ASSETS["player"][pid] if pid else ''))
-        rows.append('<tr class="isg-table__row"><td class="isg-table__rank isg-col-rank">%d</td><td>%s</td>'
+        rows.append('<tr class="isg-table__row"><td class="isg-table__rank isg-col-rank">%s</td>'
                     '<td><div class="isg-table__who">%s<div class="isg-table__name"><span class="isg-table__title">%s</span><span class="isg-table__sub">%s</span></div></div>'
-                    '<a class="isg-table__link" href="Player%s.dc.html" aria-label="%s"></a></td><td class="isg-num">%s</td></tr>'
-                    % (rank, mv, face, name, club or "클럽 없음", "Desktop" if shape == "desktop" else "Mobile", name, trophies))
+                    '<a class="isg-table__link" href="Player%s.dc.html" aria-label="%s"></a></td><td class="isg-num"><span class="isg-table__strong">%s</span></td></tr>'
+                    % (parts.rank_cell(rank, move), face, name, club or "클럽 없음", "Desktop" if shape == "desktop" else "Mobile", name, trophies))
     return ('<details id="ranking" class="isg-card isg-card--fold" data-shape="%s"><summary class="isg-card__head"><h2 class="isg-card__title">콜트 랭킹 TOP 5</h2>%s</summary>'
             '<div class="isg-card__body l-stack-12"><div class="l-row-8" style="justify-content: space-between">'
             '<div class="isg-filterbar" data-shape="%s" role="group" aria-label="랭킹 거르기">%s</div><a class="isg-btn isg-btn--text" href="#">전체 랭킹</a></div>'
-            '<div class="isg-table-wrap"><table class="isg-table" data-shape="%s" aria-label="콜트 랭킹"><thead><tr><th class="isg-col-rank" scope="col">순위</th>'
-            '<th class="isg-col-num" scope="col">변동</th><th scope="col">플레이어</th><th class="isg-col-num isg-num" scope="col">트로피</th></tr></thead>'
+            '<div class="isg-table-wrap"><table class="isg-table isg-table--ranking" data-shape="%s" aria-label="콜트 랭킹"><thead><tr><th class="isg-col-rank" scope="col">순위</th>'
+            '<th class="isg-col-name" scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th></tr></thead>'
             '<tbody>%s</tbody></table></div></div></details>'
             % (shape, icon(CHEVRON_DOWN), shape, select("국가", "글로벌"), shape, "".join(rows)))
 
@@ -366,12 +359,12 @@ def meta_line(cls):
 
 def desktop():
     return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}">\n'
-            '  <dc-import name="HeaderDesktop" current="brawlers" hint-size="100%,64px"></dc-import>\n'
+            '  <dc-import name="HeaderDesktop" current="brawlers" detail="{{true}}" hint-size="100%,64px"></dc-import>\n'
             '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
-            # 머리 → 그 아래 한 줄에 이벤트 셀렉트와 전투 수 · 최근 업데이트(BrawlerHero 1024 이상) → 쪽 필터 줄(티어 구간 · 패치) → 목차
-            '    <div class="l-stack-16">' + crumbs()
-            + '<div class="l-stack-12">' + hero("desktop") + '<div class="l-row-12">' + event_filter("desktop") + meta_line("small") + '</div></div>'
-            + filters("desktop") + toc("desktop") + '</div>\n'
+            # 머리(이벤트 셀렉트가 지표 옆) → 쪽 필터 줄(티어 구간 · 패치, 오른쪽 끝에 전투 수 · 최근 업데이트) → 목차
+            '    <div class="l-stack-16">' + crumbs() + hero("desktop")
+            + '<div class="l-row-12" style="justify-content: space-between">' + filters("desktop") + meta_line("small") + '</div>'
+            + toc("desktop") + '</div>\n'
             '    ' + matchups_section("desktop") + '\n'
             '    ' + events_card("desktop") + '\n'
             '    ' + build_card("desktop") + '\n'
@@ -383,18 +376,17 @@ def desktop():
 
 def mobile():
     return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}" data-combo="{{combo}}" data-board="mobile">\n'
-            '  <dc-import name="TopBarMobile" mode="sub" title="콜트" hint-size="100%,48px"></dc-import>\n'
+            '  <dc-import name="TopBarMobile" current="brawlers" detail="{{true}}" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
-            # 머리 카드 → 이벤트 셀렉트 → 지표 띠 → 전투 수 · 최근 업데이트(BrawlerHero 1024 미만) → 쪽 필터 줄(티어 구간 · 패치) → 목차
-            '    <div class="l-stack-12">' + hero("mobile") + event_filter("mobile") + keys("mobile") + meta_line("caption")
+            # 머리 카드 → 지표 카드(이벤트 셀렉트 · 전투 수 · 지표) → 쪽 필터 줄(티어 구간 · 패치) → 목차
+            '    <div class="l-stack-12">' + hero("mobile") + key_card()
             + filters("mobile") + toc("mobile") + '</div>\n'
             '    ' + matchups_section("mobile") + '\n'
             '    ' + events_card("mobile") + '\n'
             '    ' + build_card("mobile") + '\n'
             '    ' + ranking_card("mobile") + '\n'
             '  </main>\n'
-            '  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>\n'
-            '  <dc-import name="TabBarMobile" current="brawlers" hint-size="100%,0px"></dc-import>\n'
+            '  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>\n'
             '</div>\n')
 
 
@@ -416,7 +408,6 @@ HEAD = '''<!doctype html>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/imstargg/tokens.css">
 <link rel="stylesheet" href="ds/imstargg/components/bundle.css">
-<link rel="stylesheet" href="ds/imstargg/components/TableMembers.css">
 <link rel="stylesheet" href="layout.css">
 </head>
 <body>
@@ -452,10 +443,6 @@ button.l-brow:hover { background: var(--surface-hover); }
 .l-bimg { width: 36px; height: 36px; object-fit: contain; }
 [data-board="mobile"] .l-bimg { width: 28px; height: 28px; }
 .l-bmore { justify-self: start; margin-left: calc(-1 * var(--space-12)); }
-/* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
-.l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
-/* 1024 미만 지표 띠에 밴률이 들면 2×2(결정 기록 70장, 와이어프레임 51장). 한 줄 넷은 360 칸 68 에 22px 값 '100.0%%' 85 · '50.3%%' 71 이 들지 않았다 */
-.l-page[data-range="ranked"] .isg-keys[data-shape="mobile"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 브롤러 머리 모바일의 색 면(초상 창과 비스듬한 끝만)과 카드 면 위 게임 결 글자는 디자인 시스템 1796535177-27a3 BrawlerHero 다(결정 기록 27 · 35 · 40장) */
 </style>
 </helmet>
@@ -474,17 +461,16 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
-    sync_members_css()
     RANGE = ',"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"}'
-    RV = "range: this.props.range ?? 'trophy', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+'"
+    RV = "range: this.props.range ?? 'trophy', ranked: this.props.range === 'ranked', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+', rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c'"
     plain = ("", "return { theme: this.props.theme ?? 'light' };")
     # range: trophy 트로피 1,000+(기본, 밴률 칸 없음) · ranked 마스터+(밴률 칸, 모바일 띠 2×2, 결정 기록 70장)
     ranged = (RANGE, "return { theme: this.props.theme ?? 'light', %s };" % RV)
     combo = (',"combo":{"editor":"enum","options":["two","three"],"default":"two"}' + RANGE,
              "// combo: 모바일 조합 세그먼트에서 3인을 고른 상태(계획 Task 13, 360 측정)\n    "
              "return { theme: this.props.theme ?? 'light', combo: this.props.combo ?? 'two', " + RV + " };")
-    for name, fn, title, size, props in (("BrawlerDesktop", desktop, "브롤러 상세 — 데스크탑", (1440, 2900), ranged),
-                                         ("BrawlerMobile", mobile, "브롤러 상세 — 모바일", (390, 4300), combo),
+    for name, fn, title, size, props in (("BrawlerDesktop", desktop, "브롤러 상세 — 데스크탑", (1440, 2380), ranged),
+                                         ("BrawlerMobile", mobile, "브롤러 상세 — 모바일", (390, 2860), combo),
                                          ("BrawlerMatchupsDialog", dialog, "이기는 법 — 전체 보기", (1440, 900), plain)):
         (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + fn() + TAIL % (props[0], size[0], size[1], props[1]), encoding="utf-8")
         print("%s.dc.html" % name)

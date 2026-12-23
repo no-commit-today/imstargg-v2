@@ -1,25 +1,4 @@
-"""플레이어 · 클럽 상세의 머리(디자인 시스템 ProfileHero, 결정 기록 71장). player_boards · player_brawlers_boards · club_boards 가 함께 쓴다.
-
-시안의 디자인 시스템 사본(ds/imstargg/components/bundle.css)은 2026-12-07 판이라 ProfileHero 가 없다.
-원본 CSS(design-system/css/ProfileHero.css)를 ds/imstargg/components/ProfileHero.css 로 그대로 옮겨 보드가 함께 부른다(sync).
-"""
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT.parent / "design-system" / "css" / "ProfileHero.css"
-COPY = ROOT / "project" / "ds" / "imstargg" / "components" / "ProfileHero.css"
-LINK = '<link rel="stylesheet" href="ds/imstargg/components/ProfileHero.css">\n'
-
-
-def sync():
-    COPY.write_text(SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
-
-
-def link(head):
-    """보드 머리(support.js → tokens.css → bundle.css → layout.css)의 bundle.css 뒤에 ProfileHero.css 를 넣는다."""
-    mark = '<link rel="stylesheet" href="layout.css">\n'
-    assert head.count(mark) == 1
-    return head.replace(mark, LINK + mark)
+"""플레이어 · 클럽 상세의 머리(디자인 시스템 ProfileHero, 결정 기록 71장). player_boards · player_brawlers_boards · club_boards 가 함께 쓴다."""
 
 
 def record(label, value, subs="", img=None, rank=False, aside="", cls=""):

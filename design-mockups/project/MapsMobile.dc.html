@@ -17,11 +17,12 @@ body{margin:0}
 </style>
 </helmet>
 <div class="l-page" data-theme="{{theme}}" data-board="mobile">
-  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>
-  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
-    <h1 class="isg-sr">이벤트</h1>
+  <dc-import name="TopBarMobile" current="events" hint-size="100%,48px"></dc-import>
+  <main class="l-grow">
+  <header class="isg-pagehead" data-shape="mobile"><div class="isg-pagehead__in"><div class="isg-pagehead__text"><h1 class="isg-page-title">이벤트</h1><p class="isg-pagehead__desc data">맵을 누르면 그 맵에서 강한 브롤러를 볼 수 있어요</p></div><div class="isg-pagehead__art" aria-hidden="true"><img src="/_blob/24f03cc70be0db934db62e307fa196e8" alt="" style="--h: 106px"></div></div></header>
+  <div class="l-main-mobile l-stack-20" style="padding-top: var(--space-20); padding-bottom: var(--space-32)">
     <section class="l-stack-12" aria-labelledby="rotation">
-      <div class="l-row-8" style="align-items: baseline"><h2 id="rotation" class="title-section l-reset">현재 진행 중</h2><span class="caption" style="color: var(--ink-3)">9개</span></div>
+      <div class="isg-sectionhead"><h2 id="rotation">현재 진행 중</h2><p>곧 끝나는 맵부터 보여요</p></div>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-8)">
         <a class="isg-event isg-mode" data-mode="gem-grab" href="MapMobile.dc.html"><span class="isg-mode isg-mode--band" data-mode="gem-grab"><img src="/_blob/fb7667e60942044c0b84890cca64c874" alt=""><span class="label">젬그랩</span><span class="isg-mode__sub">암석 광산</span></span><div class="isg-event__map"><img src="/_blob/2c82ea6c50791fd14101dd496eb5dfc0" alt=""><span class="isg-event__left">48분 남음</span></div></a>
         <a class="isg-event isg-mode" data-mode="knockout" href="MapMobile.dc.html"><span class="isg-mode isg-mode--band" data-mode="knockout"><img src="/_blob/4765ef5c363d2e78739b0a45ab256ba7" alt=""><span class="label">5대5 녹아웃</span><span class="isg-mode__sub">수천 걸음의 여정</span></span><div class="isg-event__map"><img src="/_blob/e17bd10aa21bbc3c9285e764922e1e24" alt=""><span class="isg-event__left">48분 남음</span></div></a>
@@ -35,7 +36,7 @@ body{margin:0}
       </div>
     </section>
     <section class="l-stack-12" aria-labelledby="ranked">
-      <div class="l-row-8" style="align-items: baseline"><h2 id="ranked" class="title-section l-reset">경쟁전 맵</h2><span class="caption" style="color: var(--ink-3)">10개</span></div>
+      <div class="isg-sectionhead"><h2 id="ranked">경쟁전 맵</h2><p>이번 시즌 경쟁전에 나오는 맵이에요</p></div>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-8)">
         <a class="isg-event isg-mode" data-mode="heist" href="MapMobile.dc.html"><span class="isg-mode isg-mode--band" data-mode="heist"><img src="/_blob/d0745cf6f541328e5accb15b7f8e58d7" alt=""><span class="label">하이스트</span><span class="isg-mode__sub">뜨거운 감자</span></span><div class="isg-event__map"><img src="/_blob/a11696ab2d456430c9919d843ff0015f" alt=""></div></a>
         <a class="isg-event isg-mode" data-mode="hot-zone" href="MapMobile.dc.html"><span class="isg-mode isg-mode--band" data-mode="hot-zone"><img src="/_blob/aed7fc3b38a6f834d1adb723bed915b0" alt=""><span class="label">핫존</span><span class="isg-mode__sub">평행선</span></span><div class="isg-event__map"><img src="/_blob/c770f0740794dffa46db7c6c45dfa9e0" alt=""></div></a>
@@ -49,12 +50,12 @@ body{margin:0}
         <a class="isg-event isg-mode" data-mode="knockout" href="MapMobile.dc.html"><span class="isg-mode isg-mode--band" data-mode="knockout"><img src="/_blob/845c2ecaa9866d872553f3d5499c1009" alt=""><span class="label">녹아웃</span><span class="isg-mode__sub">벨스 락</span></span><div class="isg-event__map"><img src="/_blob/5916d5aeabb94952b349fbd82e324296" alt=""></div></a>
       </div>
     </section>
+  </div>
   </main>
-  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>
-  <dc-import name="TabBarMobile" current="events" hint-size="100%,0px"></dc-import>
+  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":2160}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":1820}}'>
 class Component extends DCLogic {
   renderVals() {
     return { theme: this.props.theme ?? 'light' };
