@@ -6,7 +6,7 @@
 
 ## 넣는 것
 
-- `<dl class="isg-keys">` 안에 칸 `<div class="isg-keys__cell">` 을 2–4개 넣는다. 칸이 넷이면 744 미만은 두 칸씩 두 줄(2×2)이 된다(규칙이 칸 수를 보고 바꾼다, 따로 붙일 클래스 없음). 360 에서 넷을 한 줄에 두면 칸이 68px 라 22px 값('100.0%' 85px · '50.3%' 71px)이 들지 않았다(운영 화면 실측 2026-12-14). 744 이상은 넷이어도 한 줄이다(지표 카드 안은 폭과 상관없이 2×2). 칸에는 `<dt class="isg-keys__label">`(이름)과 `<dd class="isg-keys__value">`(값)를 넣는다. 보조 줄 `<dd class="isg-keys__sub">` 는 744 이상에서만 보이고, 지표 카드 안에서는 보이지 않는다.
+- `<dl class="isg-keys">` 안에 칸 `<div class="isg-keys__cell">` 을 2–4개 넣는다. 칸이 넷이면 744 미만은 두 칸씩 두 줄(2×2)이 된다(규칙이 칸 수를 보고 바꾼다, 따로 붙일 클래스 없음). 360 에서 넷을 한 줄에 두면 칸이 68px 라 22px 값('100.0%' 85px · '50.3%' 71px)이 들지 않았다(운영 화면 실측 2026-12-14). 744 이상은 넷이어도 한 줄이다(지표 카드 안은 폭과 상관없이 2×2). 칸에는 `<dt class="isg-keys__label">`(이름)과 `<dd class="isg-keys__value">`(값)를 넣는다. 보조 줄 `<dd class="isg-keys__sub">` 는 744 이상에서만 보이고, 지표 카드 안에서는 보이지 않는다. 픽률과 밴률은 이름 뒤에 물음표를 둔다(`MetricDescription`).
 - 지표 카드(브롤러 상세, 1024 미만): `<section class="isg-keycard" aria-label="지표">` 안에 순서대로 넣는다(사람 결정 2026-12-23: 셀렉트를 그것이 바꾸는 숫자 옆에).
   - 첫 줄 `<div class="isg-keycard__top">`: 왼쪽에 이벤트 셀렉트 `<div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기">`(모든 폭에서 작은 셀렉트라 모양을 고정한다), 오른쪽에 `<p class="isg-keycard__meta"><span>120,640전투</span><span>최근 업데이트: 2시간 전</span></p>`(두 줄, 오른쪽 맞춤).
   - 둘째 줄 `<dl class="isg-keys">`: 티어 칸 · 승률 · 픽률, 경쟁전 구간이면 밴률.

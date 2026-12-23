@@ -1,0 +1,63 @@
+<!-- @dsCard group="데이터 표시" height=560 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetricDescription</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-open { display: grid; justify-items: start; gap: var(--space-4); }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-24); }
+  .pv-name { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">뜬 모양</p>
+    <div class="pv-row">
+      <div class="pv-open">
+        <p class="pv-name">픽률<button class="isg-metric-btn" type="button" aria-label="픽률 설명" data-open="true" aria-describedby="pv-pick"><svg data-icon="circle-question-mark"></svg></button></p>
+        <div class="isg-metric-desc isg-float" role="tooltip" id="pv-pick">전투 100판에 이 브롤러가 나온 횟수예요.</div>
+      </div>
+      <div class="pv-open">
+        <p class="pv-name">전체 대비<button class="isg-metric-btn" type="button" aria-label="전체 대비 설명" data-open="true" aria-describedby="pv-diff"><svg data-icon="circle-question-mark"></svg></button></p>
+        <div class="isg-metric-desc isg-float" role="tooltip" id="pv-diff">모든 이벤트에서의 승률과 견준 차이예요. +면 이 이벤트에서 평소보다 더 잘 이겨요.</div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">표 머리: 숫자와 이름의 끝이 같은 선</p>
+    <div class="isg-table-wrap">
+      <table class="isg-table" aria-label="상대 견본">
+        <thead><tr>
+          <th scope="col">상대</th>
+          <th class="isg-col-num isg-num" scope="col">승률<button class="isg-metric-btn" type="button" aria-label="승률 설명"><svg data-icon="circle-question-mark"></svg></button></th>
+          <th class="isg-col-count isg-num" scope="col">전투</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>불</td><td class="isg-num"><span class="isg-table__strong">48.4%</span></td><td class="isg-num">12,077</td></tr>
+          <tr><td>빈스</td><td class="isg-num"><span class="isg-table__strong">32.9%</span></td><td class="isg-num">40,913</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">지표 띠</p>
+    <dl class="isg-keys">
+      <div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">47.4%</dd></div>
+      <div class="isg-keys__cell"><dt class="isg-keys__label">픽률<button class="isg-metric-btn" type="button" aria-label="픽률 설명"><svg data-icon="circle-question-mark"></svg></button></dt><dd class="isg-keys__value">12.6%</dd></div>
+    </dl>
+  </section>
+  <section>
+    <p class="pv-label">펼친 행</p>
+    <dl class="isg-table__dl">
+      <div><dt>전체 대비<button class="isg-metric-btn" type="button" aria-label="전체 대비 설명"><svg data-icon="circle-question-mark"></svg></button></dt><dd><span class="isg-table__diff isg-table__diff--up">+4.0%p</span></dd></div>
+      <div><dt>전체 승률</dt><dd>67.6%</dd></div>
+    </dl>
+  </section>
+</div>
+</body>
+</html>

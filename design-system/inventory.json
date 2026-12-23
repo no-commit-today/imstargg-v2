@@ -18,6 +18,7 @@
     {"name": "ProfileHero", "group": "데이터 표시"},
     {"name": "MapHero", "group": "데이터 표시"},
     {"name": "KeyMetric", "group": "데이터 표시"},
+    {"name": "MetricDescription", "group": "데이터 표시"},
     {"name": "Card", "group": "데이터 표시"},
     {"name": "BrawlerAvatar", "group": "데이터 표시"},
     {"name": "RarityLabel", "group": "데이터 표시"},
