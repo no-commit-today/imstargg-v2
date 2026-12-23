@@ -1,3 +1,4 @@
+/* 역할 칸 묶음. 744 미만에서는 접힌 한 줄(isg-rolefold, 아래)이 여닫는다 */
 .isg-roles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -47,7 +48,7 @@
 .isg-roles__cell[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .isg-roles__cell[aria-checked="true"] .isg-roles__name,
 .isg-roles__cell[aria-checked="true"] .isg-roles__n { color: var(--on-ink); }
-/* 다시 받는 중(aria-busy): 고르지 않은 칸의 승률 · 전투 수를 ink-3 로 둔다(표와 같이 --delay-busy 뒤에 0.15초, 풀리면 바로).
+/* 다시 받는 중(aria-busy): 고르지 않은 칸과 접힌 줄(아래)의 승률 · 전투 수를 ink-3 로 둔다(표와 같이 --delay-busy 뒤에 0.15초, 풀리면 바로).
    전환이 아니라 지연 애니메이션이다: 지연 동안은 그 칸의 기본 색이 그대로라, 받는 중에 고름을 바꿔도 풀린 칸의 글자는
    바로 고르지 않은 칸의 색이 된다(전환이면 지연 동안 on-ink 가 남아 밝아진 바탕에 묻힌다).
    고른 칸은 on-ink 그대로라 대비가 무너지지 않는다. 움직임 줄이기에서는 지연 뒤 바로 바뀐다 */
@@ -55,6 +56,48 @@
 .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) {
   animation: isg-roles-busy var(--dur-state) ease-out var(--delay-busy) both;
 }
+
+/* 접힌 한 줄(744 미만): 고른 역할 · 승률 · 전투 수. 누르면 여덟 칸이 펼쳐지고, 고르면 접히며 줄에 고른 역할이 선다(사람 결정 2026-12-23).
+   744 이상은 접지 않는다. 닫힌 details 안의 내용은 폭에 따라 다시 보이게 할 수 없어(::details-content 는 새 기능) 칸 묶음을 details 의 안이 아니라 바로 뒤에 둔다.
+   닫힘은 뒤따르는 칸을 숨기는 것으로 하고, 744 이상은 줄을 숨기고 칸을 늘 보인다. 칸 묶음은 어느 폭에서나 하나뿐이다 */
+.isg-rolefold__line > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 48px;
+  padding: 0 var(--space-12) 0 var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  cursor: pointer;
+  list-style: none;
+}
+.isg-rolefold__line > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .isg-rolefold__line > summary:hover { background: var(--surface-hover); } }
+.isg-rolefold__line > summary:active { background: var(--surface-hover); }
+.isg-rolefold__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.isg-rolefold__wr { font-size: var(--fs-num); line-height: var(--lh-num); font-weight: 800; letter-spacing: -0.02em; }
+.isg-rolefold__n { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.isg-rolefold__line > summary > .isg-icon { color: var(--ink-2); transition: transform var(--dur-state); }
+.isg-rolefold__line[open] > summary > .isg-icon { transform: rotate(180deg); }
+.isg-rolefold__line + .isg-roles { margin-top: var(--space-8); }
+.isg-rolefold__line:not([open]) + .isg-roles { display: none; }
+.isg-rolefold__line[open] + .isg-roles { animation: isg-reveal var(--dur-reveal) var(--ease-move); } /* 펼침: 닫힐 때는 바로 사라진다 */
+/* 다시 받는 중: 칸 묶음의 aria-busy 하나를 따른다 */
+.isg-rolefold__line:has(+ .isg-roles[aria-busy="true"]) :is(.isg-rolefold__wr, .isg-rolefold__n) {
+  animation: isg-roles-busy var(--dur-state) ease-out var(--delay-busy) both;
+}
+@media (min-width: 744px) {
+  .isg-rolefold:not([data-shape="mobile"]) > .isg-rolefold__line { display: none; }
+  .isg-rolefold:not([data-shape="mobile"]) > .isg-rolefold__line + .isg-roles { display: grid; margin-top: 0; animation: none; }
+}
+.isg-rolefold[data-shape="desktop"] > .isg-rolefold__line { display: none; }
+.isg-rolefold[data-shape="desktop"] > .isg-rolefold__line + .isg-roles { display: grid; margin-top: 0; animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n) { animation-duration: 0s; }
+  .isg-roles[aria-busy="true"] .isg-roles__cell:not([aria-checked="true"]) :is(.isg-roles__wr, .isg-roles__n),
+  .isg-rolefold__line:has(+ .isg-roles[aria-busy="true"]) :is(.isg-rolefold__wr, .isg-rolefold__n) { animation-duration: 0s; }
+  .isg-rolefold__line[open] + .isg-roles { animation: none; }
+  .isg-rolefold__line > summary > .isg-icon { transition: none; }
 }

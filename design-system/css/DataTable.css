@@ -10,7 +10,7 @@
   border-collapse: collapse;
   table-layout: fixed;
 }
-/* 머리줄은 화면 위에 붙는다. 붙어 있는 머리 띠가 있으면 화면이 --table-sticky-top 에 그 높이를 준다.
+/* 머리줄은 화면 위에 붙는다. 서는 높이는 --table-sticky-top 이다: 744 미만은 상단 바 아래(00-base), 이상은 화면 맨 위. 머리 띠를 따로 붙이는 화면은 그 높이를 준다.
    머리 띠·행 사이 선 없이 면 하나에 둔다(바쁨 띠만 그림자로 긋는다). 쉬는 동안의 띠는 투명이라 바쁨 띠가 색만 바뀌며 들어온다 */
 .isg-table th {
   position: sticky;
@@ -27,6 +27,13 @@
   white-space: nowrap;
   box-shadow: inset 0 -2px 0 transparent;
 }
+/* 744 미만: 상단 바가 숨으면 머리줄도 화면 맨 위로 올라가고, 나오면 바 아래로 내려온다. 바와 같은 시간에 움직여 사이로 행이 비치지 않는다 */
+@media (max-width: 743.98px) {
+  .isg-table th { transition: top var(--dur-bar) var(--ease-move); }
+  /* 숨은 바에 키보드 포커스가 들어오면 바가 도로 보인다(AppHeader): 그때는 머리줄도 바 아래에 남는다 */
+  html:has(.isg-header[data-hidden="true"]):not(:has(.isg-header :focus-visible)) .isg-table th { top: 0; }
+}
+@media (max-width: 743.98px) and (prefers-reduced-motion: reduce) { .isg-table th { transition: none; } }
 .isg-table td {
   height: var(--row-h); /* 744 미만 48, 이상 56 */
   padding: 0 var(--space-8);
@@ -55,7 +62,23 @@
 .isg-col-count:last-child { width: 88px; }
 .isg-col-wide { width: 96px; }
 .isg-col-toggle { width: 44px; }
+/* 끝 열이 744 미만에서 숨으면(랭킹의 클럽 열) 그 앞의 숫자 열이 보이는 끝 열이다: 끝 열과 같은 오른쪽 안쪽을 준다 */
+.isg-table .isg-num:has(+ .isg-col-desktop:last-child) { padding-right: var(--space-12); }
 .isg-table__rank { color: var(--ink-2); }
+
+/* 랭킹 표(isg-table--ranking): 순위 열 56px 가운데. 1 · 2 · 3 은 티어 배지와 같은 명도 배지(TierBadge 의 S · A · B 짝, 26px),
+   4위부터는 배지와 같은 폭 가운데에 숫자. 변동은 바뀐 행에만 그 아래 작은 글자로 둔다(사람 결정 2026-12-23) */
+.isg-table--ranking th.isg-col-rank,
+.isg-table--ranking td.isg-col-rank { width: 56px; padding-left: var(--space-4); padding-right: var(--space-4); text-align: center; }
+.isg-table--ranking .isg-col-count:is(:last-child, :has(+ .isg-col-desktop:last-child)) { width: 92px; } /* 클럽의 굵은 일곱 자리 트로피가 글꼴이 오기 전의 시스템 글꼴(74px)로도 든다 */
+.isg-rank { display: inline-grid; justify-items: center; min-width: 28px; }
+.isg-rank > .isg-tier { --tier: 26px; --fs-tier: 14px; } /* 두 모양 같은 크기: 아래 변동 글자까지 744 미만 행 48px 안에 든다 */
+.isg-rank > .isg-delta { font-size: 12px; line-height: 14px; }
+/* 랭킹의 클럽 열: 744 이상에서만 보인다(isg-col-desktop). 미만은 이름 아래 작은 줄(isg-table__sub-mobile)이 같은 값을 보인다.
+   왼쪽 안쪽 48px 는 오른쪽 맞춤인 트로피와 왼쪽 맞춤인 클럽 이름을 떼어 놓는다 */
+.isg-col-club { width: 34%; }
+.isg-table .isg-col-club { padding-left: var(--space-48); }
+.isg-table td.isg-col-club { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 
 /* 정렬 머리: 쉬는 열은 위아래 화살표(ink-3), 정렬 중인 열은 방향 화살표(ink) */
 .isg-table__sort {
@@ -94,6 +117,8 @@
   color: var(--ink-3);
   transition: background-color 0s var(--delay-busy), color 0s var(--delay-busy);
 }
+/* 제 색을 가진 작은 글자(변동 · 전체 대비)도 함께 물린다 */
+.isg-table .isg-table__row:has(.isg-pending) :is(.isg-delta, .isg-table__diff) { color: var(--ink-3); transition: color 0s var(--delay-busy); }
 .isg-table__link:has(.isg-pending) { cursor: progress; }
 .isg-table__who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .isg-table__link {
@@ -165,10 +190,20 @@
 /* 흐린 행의 역할 아이콘: 글자처럼 물린다. 그림은 글자색을 따르지 못해 이것만 투명도로 흐린다(다크에서 흰 아이콘이 가장 밝게 튀었다) */
 .isg-table__row[data-dim] .isg-table__role { opacity: 0.45; }
 .isg-table__empty { color: var(--ink-3); }
-/* 통계 표의 작은 줄은 역할 아이콘 하나다(isg-mark, alt·title 에 역할 이름). 행 링크 위에 올려 마우스를 올리면 이름이 뜬다 */
-.isg-table__role { display: block; width: auto; height: var(--lh-small); position: relative; z-index: 2; }
-/* 데스크탑 묶음 칸이 비면 '데이터 부족' 아이콘(circle-dashed) 하나. 문구는 title·aria-label. 행 링크 위에 올린다 */
-.isg-table__hint { display: inline-flex; position: relative; z-index: 2; }
+/* 그 밖의 브롤러 행의 작은 줄은 역할 아이콘 하나다(isg-mark, alt·title 에 역할 이름). 마우스를 올리면 이름이 뜬다 */
+.isg-table__role { display: block; width: auto; height: var(--lh-small); position: relative; }
+/* 역할 이름까지 두는 표(브롤러 목록 — 사람 결정 2026-12-23, 이벤트 상세): 744 이상은 그림 14px 과 이름, 미만은 그림만 보이고 이름은 화면 밖 글자로 남는다.
+   미만에서는 그림처럼 마우스를 올리면 이름(title)이 뜬다. 이상에서는 이름이 보이므로 올리지 않는다(글자를 눌러도 행이 열린다) */
+.isg-table__rolename { display: block; position: relative; width: fit-content; }
+.isg-table__role-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); text-overflow: ellipsis; white-space: nowrap; }
+/* 이벤트 상세의 '전체 대비'(%p): 열의 뜻이 오르내림이라 부호와 함께 색을 쓴다. 굵기는 보통이고 0 은 ink-2 다(사람 승인 2026-12-23. 앞은 색 없이 ink-2) */
+.isg-table__diff { color: var(--ink-2); }
+.isg-table__diff--up { color: var(--up); }
+.isg-table__diff--down { color: var(--down); }
+/* 데스크탑 묶음 칸이 비면 '데이터 부족' 아이콘(circle-dashed) 하나. 문구는 title·aria-label */
+.isg-table__hint { display: inline-flex; position: relative; }
+/* 이름을 띄우려고 행 링크 위에 올리는 것은 마우스가 있는 기기뿐이다. 손가락 기기에서는 누르면 행이 열린다(올려 두면 누름이 먹지 않는 자리가 된다) */
+@media (hover: hover) { .isg-table__role, .isg-table__rolename, .isg-table__hint { z-index: 2; } }
 
 /* 바쁨: 새 응답 전까지 앞 표 글자를 ink-3 로 두고 머리줄 아래에 2px 띠를 둔다. 투명도는 대비를 무너뜨린다.
    띠와 글자는 --delay-busy 뒤에 0.15초 동안 바뀌고(빠른 응답에서 번쩍이지 않는다), 풀리면 바로 돌아간다.
@@ -178,14 +213,16 @@
   transition: box-shadow var(--dur-state) ease-out var(--delay-busy);
 }
 .isg-table[aria-busy="true"] td,
-.isg-table[aria-busy="true"] .isg-table__rank {
+.isg-table[aria-busy="true"] .isg-table__rank,
+.isg-table[aria-busy="true"] :is(.isg-delta, .isg-table__diff) {
   color: var(--ink-3);
   transition: color var(--dur-state) ease-out var(--delay-busy);
 }
 @media (prefers-reduced-motion: reduce) {
   .isg-table[aria-busy="true"] th,
   .isg-table[aria-busy="true"] td,
-  .isg-table[aria-busy="true"] .isg-table__rank { transition-duration: 0s; }
+  .isg-table[aria-busy="true"] .isg-table__rank,
+  .isg-table[aria-busy="true"] :is(.isg-delta, .isg-table__diff) { transition-duration: 0s; }
 }
 
 /* 펼침 단추(744 미만): 오른쪽 끝 열, 행 링크 위 */
@@ -237,6 +274,8 @@
   .isg-table:not([data-shape="mobile"]) .isg-col-num { width: 72px; }
   .isg-table:not([data-shape="mobile"]) .isg-col-num:last-child { width: 80px; }
   .isg-table:not([data-shape="mobile"]) :is(.isg-col-count, .isg-col-count:last-child) { width: 96px; }
+  .isg-table--ranking:not([data-shape="mobile"]) .isg-col-name { width: auto; }
+  .isg-table--ranking:not([data-shape="mobile"]) :is(.isg-col-count, .isg-col-count:last-child) { width: 104px; } /* 굵은 일곱 자리 트로피(81px)가 든다 */
   .isg-table:not([data-shape="mobile"]) th.isg-num,
   .isg-table:not([data-shape="mobile"]) td.isg-num { padding-left: var(--space-8); }
   .isg-table:not([data-shape="mobile"]) th.isg-num:not(:last-child),
@@ -247,6 +286,22 @@
   .isg-table:not([data-shape="mobile"]) .isg-table__detail,
   .isg-table:not([data-shape="mobile"]) .isg-table__sub-mobile { display: none; }
   .isg-table--spread:not([data-shape="mobile"]) .isg-col-name { width: auto; }
+  .isg-table:not([data-shape="mobile"]) .isg-table__rolename { display: inline-flex; align-items: center; gap: var(--space-4); position: static; width: auto; max-width: 100%; } /* z-index 는 flex 항목에도 들어 그림에서 따로 뗀다 */
+  .isg-table:not([data-shape="mobile"]) .isg-table__rolename > .isg-table__role { flex: none; position: static; z-index: auto; width: 14px; height: 14px; }
+  .isg-table:not([data-shape="mobile"]) .isg-table__role-name { position: static; width: auto; min-width: 0; height: auto; margin: 0; clip-path: none; }
+  /* 고정 폭 표(브롤러 목록): 이름이 남는 폭을 갖는다. 744~1023 은 좁힌다: 본문 696 에 밴률까지 있어도 이름 글자 자리가 82px 라 여섯 글자('다이너마이크' 78px)가 든다.
+     숫자 80px 은 굵은 '100.0%'(61px)가 드는 폭이다 */
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-name { width: auto; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-tier { width: 56px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-num { width: 80px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-ban { width: 72px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-star { width: 104px; }
+  /* 고른 비율 표(이벤트 상세): 숫자 열이 모두 같은 비율이고 이름이 남는 폭을 갖는다.
+     744~1023 의 끝 숫자 열(전투)만 13% 다: 본문 696 에서 11.5%(칸 안쪽 64px)면 100만 이상 전투 수(글자 72px)가 넘친다 */
+  .isg-table--even:not([data-shape="mobile"]) .isg-col-name { width: auto; }
+  .isg-table--even:not([data-shape="mobile"]) .isg-col-tier { width: 8%; }
+  .isg-table--even:not([data-shape="mobile"]) :is(.isg-col-num, .isg-col-wide) { width: 11.5%; }
+  .isg-table--even:not([data-shape="mobile"]) .isg-col-wide:has(+ .isg-col-toggle) { width: 13%; }
 }
 /* 1024 이상(breakpoint-wide): 두 사람의 이름이 초상 옆에 서고, 펴는 표의 열이 비율이 된다 */
 @media (min-width: 1024px) {
@@ -266,6 +321,14 @@
   /* 끝 열: 실제 마지막 칸은 숨은 펼침 열이라 그 앞 칸도 끝 열로 본다 */
   .isg-table--spread:not([data-shape="mobile"]) th.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)),
   .isg-table--spread:not([data-shape="mobile"]) td.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)) { padding-left: var(--space-32); }
+  /* 고정 폭 표: 이름도 240px 로 묶는다. 남는 폭은 모든 열이 제 폭에 비례해 나눠 가져, 이름과 숫자 사이가 벌어지지 않는다 */
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-name { width: 240px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-tier { width: 52px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-num { width: 72px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-ban { width: 84px; }
+  .isg-table--fixed:not([data-shape="mobile"]) .isg-col-star { width: 120px; }
+  .isg-table--even:not([data-shape="mobile"]) .isg-col-tier { width: 10%; }
+  .isg-table--even:not([data-shape="mobile"]) :is(.isg-col-num, .isg-col-wide, .isg-col-wide:has(+ .isg-col-toggle)) { width: 12.5%; }
 }
 .isg-table-wrap:has(> .isg-table[data-shape="desktop"]) { border-radius: var(--radius-12); }
 .isg-table[data-shape="desktop"] .isg-col-wide,
@@ -279,6 +342,7 @@
 .isg-table[data-shape="desktop"] .isg-col-num { width: 72px; }
 .isg-table[data-shape="desktop"] .isg-col-num:last-child { width: 80px; }
 .isg-table[data-shape="desktop"] :is(.isg-col-count, .isg-col-count:last-child) { width: 96px; }
+.isg-table--ranking[data-shape="desktop"] :is(.isg-col-count, .isg-col-count:last-child) { width: 104px; }
 .isg-table[data-shape="desktop"] .isg-col-desktop + th,
 .isg-table[data-shape="desktop"] .isg-col-desktop + td { padding-left: var(--space-8); }
 .isg-table[data-shape="desktop"] th.isg-num,
@@ -295,6 +359,18 @@
 .isg-table--spread[data-shape="desktop"] .isg-col-wide { width: 10%; }
 .isg-table--spread[data-shape="desktop"] th.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)),
 .isg-table--spread[data-shape="desktop"] td.isg-col-desktop:is(:last-child, :has(+ .isg-col-toggle)) { padding-left: var(--space-32); }
+.isg-table[data-shape="desktop"] .isg-table__rolename { display: inline-flex; align-items: center; gap: var(--space-4); position: static; width: auto; max-width: 100%; }
+.isg-table[data-shape="desktop"] .isg-table__rolename > .isg-table__role { flex: none; position: static; z-index: auto; width: 14px; height: 14px; }
+.isg-table[data-shape="desktop"] .isg-table__role-name { position: static; width: auto; min-width: 0; height: auto; margin: 0; clip-path: none; }
+.isg-table--ranking[data-shape="desktop"] .isg-col-name { width: auto; }
+.isg-table--fixed[data-shape="desktop"] .isg-col-name { width: 240px; }
+.isg-table--fixed[data-shape="desktop"] .isg-col-tier { width: 52px; }
+.isg-table--fixed[data-shape="desktop"] .isg-col-num { width: 72px; }
+.isg-table--fixed[data-shape="desktop"] .isg-col-ban { width: 84px; }
+.isg-table--fixed[data-shape="desktop"] .isg-col-star { width: 120px; }
+.isg-table--even[data-shape="desktop"] .isg-col-name { width: auto; }
+.isg-table--even[data-shape="desktop"] .isg-col-tier { width: 10%; }
+.isg-table--even[data-shape="desktop"] :is(.isg-col-num, .isg-col-wide, .isg-col-wide:has(+ .isg-col-toggle)) { width: 12.5%; }
 .isg-table[data-shape="desktop"] .isg-col-toggle,
 .isg-table[data-shape="desktop"] .isg-table__detail,
 .isg-table[data-shape="desktop"] .isg-table__sub-mobile { display: none; }

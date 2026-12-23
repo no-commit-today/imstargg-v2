@@ -71,13 +71,14 @@ html {
 body { margin: 0; }
 *, *::before, *::after { box-sizing: border-box; }
 
-/* 스크롤 여백: 키보드로 옮긴 포커스와 앵커가 화면에 붙은 것 밑에 숨지 않는다.
-   위에 붙는 것은 표 머리줄(control-h)과, 화면이 --table-sticky-top 으로 알리는 머리 띠다(헤더는 붙지 않는다). 머리 띠 높이는 html 에서 읽는다.
-   744 미만은 아래에 붙은 하단 탭(칸 56 + 위 선 1 + 홈 표시줄)만큼 아래도 띄운다 */
-html:has(.isg-table) { scroll-padding-top: calc(var(--table-sticky-top, 0px) + var(--control-h)); }
+/* 위에 붙는 것: 744 미만은 상단 바(48px, 아래로 읽으면 숨고 위로 올리면 나온다 — AppHeader)와 표 머리줄(control-h), 744 이상은 표 머리줄뿐이다(데스크탑 헤더는 붙지 않는다).
+   표 머리줄이 서는 높이는 --table-sticky-top 이다. 744 이상에서 머리 띠를 따로 붙이는 화면은 그 높이를 html 에 준다.
+   스크롤 여백: 키보드로 옮긴 포커스와 앵커가 붙은 것 밑에 숨지 않는다. 상단 바는 위로 움직이는 순간 나오므로 숨어 있을 때도 그 높이를 센다 */
+html { --topbar-h: 48px; }
 @media (max-width: 743.98px) {
-  html { scroll-padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+  html { --table-sticky-top: var(--topbar-h); scroll-padding-top: var(--topbar-h); }
 }
+html:has(.isg-table) { scroll-padding-top: calc(var(--table-sticky-top, 0px) + var(--control-h)); }
 
 /* 포커스: 2px 실선을 2px 띄워 두른다. 헤더 띠 위는 각 컴포넌트가 focus-ring-inverse 로 바꾼다. */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -146,7 +147,7 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 /* 절 제목(브롤러 '이기는 법', 소개 머리글): 744 미만 title-section, 이상 title-2 */
 .isg-section-title { margin: 0; font-size: var(--fs-section); line-height: var(--lh-section); font-weight: 700; letter-spacing: var(--ls-section); }
 
-/* 작은 표시(전투 행의 유형, 클럽 유형): 놓인 면의 채움(--control-bg) 위 작은 굵은 글자 */
+/* 작은 표시(전투 행의 유형, 클럽 유형, 이벤트 상세 머리의 상태 칩): 놓인 면의 채움(--control-bg) 위 작은 굵은 글자 */
 .isg-tag {
   display: inline-flex; align-items: center; flex: none;
   height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6);
@@ -156,9 +157,6 @@ html, [data-theme] { --mark-filter: none; --mark-filter-on-ink: invert(1); }
 /* 작은 표시 맨 앞의 게임 그림(선택, 이벤트 상세 머리의 상태 칩): 16px 칸, 글자와 4px */
 .isg-tag:has(> .isg-tag__img) { gap: var(--space-4); }
 .isg-tag__img { flex: none; width: 16px; height: 16px; object-fit: contain; }
-
-/* 하단 탭 칸 높이(위 선 1px · 아래 안전 영역은 따로). 하단 탭 위에 붙는 창 · 하단 여백이 이 값을 쓴다 */
-html { --tabbar-h: 56px; }
 
 .isg-sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -175,6 +173,7 @@ html {
   --dur-state: 0.15s;   /* 상태가 바뀔 때의 색 전환, 꺾쇠 · 정렬 화살표 회전 */
   --dur-reveal: 0.18s;
   --dur-move: 0.24s;
+  --dur-bar: 0.2s;      /* 744 미만 상단 바가 숨고 나오는 시간. 표 머리줄도 같이 오르내린다 */
   --delay-busy: 0.15s;  /* 대기 표시는 이만큼 늦게 들어간다(풀릴 때는 늦추지 않는다). 그 안에 끝나는 응답 · 이동에서는 아무것도 바뀌어 보이지 않는다 */
   --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -203,7 +202,7 @@ html {
 .isg-icon--pending,
 html .isg-btn[aria-busy="true"] .isg-icon--pending { animation: isg-busy-wait 0s linear var(--delay-busy) backwards; }
 .isg-icon--pending > * { transform-box: view-box; transform-origin: center; animation: isg-spin 1s linear infinite; }
-/* 아이콘 교체(isg-iconswap): 원래 아이콘 자리를 진행 아이콘으로 바꾸는 곳(하단 탭 · 검색 칸 앞 · 뒤로 버튼)은 두 아이콘을 한 칸에 겹친다.
+/* 아이콘 교체(isg-iconswap): 원래 아이콘 자리를 진행 아이콘으로 바꾸는 곳(검색 칸 앞)은 두 아이콘을 한 칸에 겹친다.
    <span class="isg-iconswap"><svg class="isg-icon">원래</svg>{대기 중일 때만 <svg class="isg-icon isg-icon--pending">}</span>
    진행 아이콘이 들어와도 원래 아이콘은 --delay-busy 가 지난 뒤에야 숨는다(진행 아이콘이 나타나는 순간). 그 안에 풀리면 원래 아이콘이 그대로 보이고 빈칸이 없다.
    진행 아이콘이 빠지면 원래 아이콘이 바로 돌아온다. 진행 중 버튼 안이어도 원래 아이콘은 돌지 않는다 */

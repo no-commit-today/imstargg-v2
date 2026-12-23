@@ -1,0 +1,145 @@
+<!-- @dsCard group="화면 부품" height=2216 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeHero</title>
+<style>
+  /* 넓은 판은 본문(body)이 옆으로 민다: 양옆 그림이 창보다 넓게 서므로, 안쪽 상자로 밀면 그림이 그 상자에 잘린 것으로 잰다 */
+  html { overflow-x: hidden; }
+  body { overflow-x: auto; }
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16) 0 var(--space-20); }
+  .pv--wide { min-width: 1280px; padding: 0 0 var(--space-16); }
+  .pv-label { position: sticky; left: var(--space-16); width: fit-content; margin: 0 0 var(--space-8) var(--space-16); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-mobile { max-width: 390px; }
+  .pv-below { max-width: var(--content-max); margin: 0 auto; padding: var(--space-32) var(--gutter-desktop) 0; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">창 폭을 따른다 · 744 · 1024 · 1200 에서 그림이 바뀐다</p>
+    <section class="isg-home" aria-labelledby="home-fluid" data-fluid>
+      <img class="isg-home__art isg-home__art--left" src="@game/shelly_default" alt=""><img class="isg-home__art isg-home__art--right" src="@game/spike_default" alt="">
+      <div class="isg-home__in">
+        <img class="isg-home__logo" src="@logo/logo" alt="ImStarGG">
+        <h1 class="isg-home__say" id="home-fluid">브롤스타즈 전적 · 브롤러 통계</h1>
+        <div class="isg-home__box">
+          <form class="isg-home__form" role="search" onsubmit="return false">
+            <label class="isg-search"><span class="isg-iconswap"><svg data-icon="search"></svg></span><input class="isg-search__input" type="search" name="q" placeholder="#태그 또는 이름" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+          </form>
+          <div class="isg-home__guide"><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg data-icon="circle-question-mark"></svg>태그 찾는 법</button></div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 검색을 보내고 다음 쪽을 기다리는 동안(앞 아이콘이 진행 아이콘)</p>
+    <section class="isg-home" data-shape="mobile" aria-labelledby="home-m">
+      <img class="isg-home__art isg-home__art--left" src="@game/shelly_default" alt=""><img class="isg-home__art isg-home__art--right" src="@game/spike_default" alt="">
+      <div class="isg-home__in">
+        <img class="isg-home__logo" src="@logo/logo" alt="ImStarGG">
+        <p class="isg-home__say" id="home-m">브롤스타즈 전적 · 브롤러 통계</p>
+        <div class="isg-home__box">
+          <form class="isg-home__form" role="search" onsubmit="return false">
+            <label class="isg-search" aria-busy="true"><span class="isg-iconswap"><svg data-icon="search"></svg><svg data-icon="loader-circle" class="isg-icon--pending"></svg></span><input class="isg-search__input" type="search" name="q" placeholder="#태그 또는 이름" aria-label="통합 검색" aria-keyshortcuts="/" value="콜트"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+          </form>
+          <div class="isg-home__guide"><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg data-icon="circle-question-mark"></svg>태그 찾는 법</button></div>
+        </div>
+      </div>
+    </section>
+  </section>
+</div>
+<div class="pv pv--wide">
+  <section>
+    <p class="pv-label">1200 이상 · 값이 든 칸</p>
+    <section class="isg-home" data-shape="desktop" aria-labelledby="home-d">
+      <img class="isg-home__art isg-home__art--left" src="@game/shelly_default" alt=""><img class="isg-home__art isg-home__art--right" src="@game/spike_default" alt="">
+      <div class="isg-home__in">
+        <img class="isg-home__logo" src="@logo/logo" alt="ImStarGG">
+        <p class="isg-home__say" id="home-d">브롤스타즈 전적 · 브롤러 통계</p>
+        <div class="isg-home__box">
+          <form class="isg-home__form" role="search" onsubmit="return false">
+            <label class="isg-search"><span class="isg-iconswap"><svg data-icon="search"></svg></span><input class="isg-search__input" type="search" name="q" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/" value="콜트"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+          </form>
+          <div class="isg-home__guide"><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg data-icon="circle-question-mark"></svg>태그 찾는 법</button></div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <!-- 목록이 떠 있는 두 견본: 화면에서는 포커스가 칸과 목록을 벗어나면 목록이 닫힌다. 멈춘 견본이라 목록에 덮인 버튼에 포커스가 가지 않게 inert 를 단다 -->
+  <section>
+    <p class="pv-label">744 이상 · 칸에 포커스가 가면 바로 아래에 최근 검색 · 목록은 아래 묶음 위에 선다</p>
+    <section class="isg-home" data-shape="desktop" aria-labelledby="home-r">
+      <img class="isg-home__art isg-home__art--left" src="@game/shelly_default" alt=""><img class="isg-home__art isg-home__art--right" src="@game/spike_default" alt="">
+      <div class="isg-home__in">
+        <img class="isg-home__logo" src="@logo/logo" alt="ImStarGG">
+        <p class="isg-home__say" id="home-r">브롤스타즈 전적 · 브롤러 통계</p>
+        <div class="isg-home__box">
+          <form class="isg-home__form" role="search" onsubmit="return false">
+            <label class="isg-search"><span class="isg-iconswap"><svg data-icon="search"></svg></span><input class="isg-search__input" type="search" name="q" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/" aria-controls="home-r-drop" aria-expanded="true"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+          </form>
+          <div class="isg-home__drop">
+            <div class="isg-searchdrop isg-float" id="home-r-drop" role="region" aria-label="통합 검색">
+              <section class="isg-searchdrop__group" aria-labelledby="home-r-recent"><div class="isg-searchdrop__head"><h2 class="isg-searchdrop__title-h" id="home-r-recent">최근 검색</h2><button class="isg-btn isg-btn--text" type="button">모두 지우기</button></div><ul class="isg-searchdrop__list">
+                <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#player"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">M</span><img class="isg-avatar__img" src="@sample/player/icon" alt=""></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">Moonlight</span><span class="isg-searchdrop__sub">#2PQ9L8YV</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="Moonlight 지우기"><svg data-icon="x"></svg></button></li>
+                <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#event"><span class="isg-mode isg-mode--tile" data-mode="heist" aria-hidden="true"><span class="isg-mode__tile"><img src="@sample/mode/heist" alt=""></span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">하이스트 · 뜨거운 감자</span><span class="isg-searchdrop__sub">이벤트</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="하이스트 · 뜨거운 감자 지우기"><svg data-icon="x"></svg></button></li>
+                <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#brawler"><span class="isg-avatar" data-rarity="rare" aria-hidden="true"><span class="isg-avatar__initial">콜</span><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">콜트</span><span class="isg-searchdrop__sub">대미지 딜러</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="콜트 지우기"><svg data-icon="x"></svg></button></li>
+                <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#club"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">별</span><img class="isg-avatar__img" src="@sample/club/badge" alt=""></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">별빛 클럽</span><span class="isg-searchdrop__sub">#8LQY2P0RG</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="별빛 클럽 지우기"><svg data-icon="x"></svg></button></li>
+              </ul></section>
+            </div>
+          </div>
+          <div class="isg-home__guide" inert><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg data-icon="circle-question-mark"></svg>태그 찾는 법</button></div>
+        </div>
+      </div>
+    </section>
+    <div class="pv-below"><section class="isg-strip" data-shape="desktop" aria-labelledby="home-r-now">
+      <div class="isg-strip__head"><h2 id="home-r-now">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <ul class="isg-now" role="list">
+        <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map"><span class="isg-now__mode"><img src="@sample/mode/gem-grab" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+        <li><a class="isg-now__card isg-mode" data-mode="knockout" href="#map"><span class="isg-now__mode"><img src="@sample/mode/knockout" alt=""></span><span><span class="isg-now__name">수천 걸음의 여정</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 녹아웃 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+        <li><a class="isg-now__card isg-mode" href="#map"><span class="isg-now__mode"><img src="@sample/mode/basket-brawl" alt=""></span><span><span class="isg-now__name">역전</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바스켓 브롤 · </span><span class="isg-now__left">4시간 남음</span></span></span></a></li>
+        <li><a class="isg-now__card isg-mode" data-mode="brawl-ball" href="#map"><span class="isg-now__mode"><img src="@sample/mode/brawl-ball" alt=""></span><span><span class="isg-now__name">인기 급증</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤볼 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+      </ul>
+    </section></div>
+  </section>
+  <section>
+    <p class="pv-label">744 이상 · 최근 검색 0건</p>
+    <section class="isg-home" data-shape="desktop" aria-labelledby="home-e">
+      <img class="isg-home__art isg-home__art--left" src="@game/shelly_default" alt=""><img class="isg-home__art isg-home__art--right" src="@game/spike_default" alt="">
+      <div class="isg-home__in">
+        <img class="isg-home__logo" src="@logo/logo" alt="ImStarGG">
+        <p class="isg-home__say" id="home-e">브롤스타즈 전적 · 브롤러 통계</p>
+        <div class="isg-home__box">
+          <form class="isg-home__form" role="search" onsubmit="return false">
+            <label class="isg-search"><span class="isg-iconswap"><svg data-icon="search"></svg></span><input class="isg-search__input" type="search" name="q" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/" aria-controls="home-e-drop" aria-expanded="true"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            <button class="isg-btn isg-btn--primary" type="submit">검색</button>
+          </form>
+          <div class="isg-home__drop">
+            <div class="isg-searchdrop isg-float" id="home-e-drop" role="region" aria-label="통합 검색">
+              <section class="isg-searchdrop__group" aria-labelledby="home-e-recent"><div class="isg-searchdrop__head"><h2 class="isg-searchdrop__title-h" id="home-e-recent">최근 검색</h2></div><p class="isg-searchdrop__empty">최근 검색이 없어요</p></section>
+            </div>
+          </div>
+          <div class="isg-home__guide" inert><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg data-icon="circle-question-mark"></svg>태그 찾는 법</button></div>
+        </div>
+      </div>
+    </section>
+  </section>
+</div>
+<script>
+// 자리표시 글은 CSS 로 바꿀 수 없어 화면이 폭을 보고 정한다. 폭을 알기 전(첫 HTML)은 짧은 글이다
+(function () {
+  var wide = matchMedia('(min-width: 744px)');
+  var input = document.querySelector('[data-fluid] .isg-search__input');
+  function update() { input.placeholder = wide.matches ? '#태그 · 플레이어 · 클럽 · 브롤러 · 맵' : '#태그 또는 이름'; }
+  update();
+  wide.addEventListener('change', update);
+})();
+</script>
+</body>
+</html>

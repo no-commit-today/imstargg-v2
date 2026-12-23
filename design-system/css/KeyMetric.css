@@ -1,5 +1,5 @@
-/* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 색 면 머리(BrawlerHero) 아래처럼 색이 이미 있는 자리에 쓴다.
-   칸은 이름(label)과 값만 가진다. 744 미만은 보조 줄을 숨긴다 */
+/* 핵심 지표 띠: 면(surface) 한 줄에 값 2~4개. 브롤러 상세에서 쓴다: 1024 이상은 색 면 머리(BrawlerHero) 안, 미만은 머리 아래 지표 카드(isg-keycard) 안이다.
+   칸은 이름(label)과 값만 가진다. 744 미만과 지표 카드 안은 보조 줄을 숨긴다 */
 .isg-keys {
   display: grid;
   grid-auto-flow: column;
@@ -16,17 +16,49 @@
 .isg-keys__cell { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 .isg-keys__label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .isg-keys__value { margin: 0; font-size: var(--fs-key); line-height: var(--lh-key); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
-/* 티어 칸(브롤러 상세, 1024 미만): 값 자리에 티어 배지와 점수 */
+/* 티어 칸(지표 카드의 첫 칸): 값 자리에 티어 배지와 점수 */
 .isg-keys__value.isg-keys__tier { display: flex; align-items: center; gap: var(--space-6); }
 .isg-keys__score { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+/* 다시 받는 중의 덩어리(16px)가 값과 같은 줄 높이를 차지한다: 카드 높이와 이름 줄이 움직이지 않는다 */
+.isg-keys__value > .isg-skeleton { margin-block: calc((var(--lh-key) - 16px) / 2); }
+.isg-keys__sub > .isg-skeleton { margin-block: calc((var(--lh-small) - 16px) / 2); }
 .isg-keys__sub { display: none; margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); white-space: nowrap; }
 @media (min-width: 744px) {
-  .isg-keys:not([data-shape="mobile"]) { padding: var(--space-20); }
-  .isg-keys:not([data-shape="mobile"]) .isg-keys__label { font-size: 13px; line-height: 18px; }
-  .isg-keys:not([data-shape="mobile"]) .isg-keys__sub { display: block; }
-  .isg-keys:not([data-shape="mobile"]):has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
+  .isg-keys:not([data-shape="mobile"], .isg-keycard *) { padding: var(--space-20); }
+  .isg-keys:not([data-shape="mobile"], .isg-keycard *) .isg-keys__label { font-size: 13px; line-height: 18px; }
+  .isg-keys:not([data-shape="mobile"], .isg-keycard *) .isg-keys__sub { display: block; }
+  .isg-keys:not([data-shape="mobile"], .isg-keycard *):has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
 }
 .isg-keys[data-shape="desktop"] { padding: var(--space-20); }
 .isg-keys[data-shape="desktop"] .isg-keys__label { font-size: 13px; line-height: 18px; }
 .isg-keys[data-shape="desktop"] .isg-keys__sub { display: block; }
 .isg-keys[data-shape="desktop"]:has(> :nth-child(4)) { grid-auto-flow: column; grid-template-columns: none; }
+
+/* 지표 카드(브롤러 상세, 1024 미만): 이벤트 셀렉트 · 전투 수와 갱신 시각 · 지표 띠를 한 면에 모은다. 셀렉트가 그것이 바꾸는 숫자 바로 위에 선다(사람 결정 2026-12-23).
+   744~1023 에서도 744 미만과 같은 모양이다: 글자 · 배지 크기를 그 값으로 묶고, 안의 띠는 위 744 규칙에서 빠진다. 모서리는 바로 위 머리 카드와 같은 16 이다 */
+.isg-keycard {
+  --fs-body: 14px; --lh-body: 20px;
+  --fs-key: 22px; --lh-key: 28px;
+  --tier: 24px; --fs-tier: 13px;
+  --control-bg: var(--fill);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-16);
+  background: var(--surface);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.isg-keycard__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); min-width: 0; }
+/* 고른 이벤트('브롤 하키 · 캐빈 피버')가 길면 셀렉트 값이 말줄임된다. 전투 수와 갱신 시각은 줄지 않는다 */
+.isg-keycard__top > .isg-filterbar { flex: 0 1 auto; margin: 0; padding: 0; overflow: visible; }
+.isg-keycard__meta { flex: none; margin: 0; font-size: 12px; line-height: 16px; text-align: right; white-space: nowrap; color: var(--ink-2); }
+.isg-keycard__meta > span { display: block; }
+.isg-keycard > .isg-keys { padding: 0; border-radius: 0; background: none; }
+/* 데이터 부족: 띠 자리에 상태 한 줄. 셀렉트는 남아 다른 이벤트를 고를 수 있다. 높이는 띠 한 줄(이름 16 + 틈 2 + 값 28)과 같아 아래가 밀리지 않는다 */
+.isg-keycard__state { display: flex; align-items: center; gap: var(--space-8); min-height: 46px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.isg-keycard__state > p { margin: 0; }
+/* 1024 이상은 머리(BrawlerHero)가 셀렉트와 지표를 맡는다: 두 폭의 DOM 이 따로고 폭이 하나를 고른다 */
+@media (min-width: 1024px) { .isg-keycard:not([data-shape="mobile"]) { display: none; } }
+.isg-keycard[data-shape="desktop"] { display: none; }

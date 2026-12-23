@@ -1,4 +1,4 @@
-<!-- @dsCard group="화면 부품" height=1645 -->
+<!-- @dsCard group="화면 부품" height=1677 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,6 +10,9 @@
   .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-mobile { max-width: 390px; }
+  /* 검색 화면: 본문 첫 줄의 칸과 그 아래 전체 폭 목록 */
+  .pv-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+  .pv-page > .isg-search { width: auto; margin: 0 var(--gutter-mobile); }
 </style>
 </head>
 <body>
@@ -95,7 +98,9 @@
     </div>
   </section>
   <section class="pv-mobile">
-    <p class="pv-label">744 미만 · 검색 화면 목록(헤더 아래 전체 폭)</p>
+    <p class="pv-label">744 미만 · 검색 화면(본문 첫 줄의 검색 칸 아래 전체 폭)</p>
+    <div class="pv-page">
+    <label class="isg-search"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input class="isg-search__input" type="search" placeholder="#태그 또는 이름" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></label>
     <div class="isg-searchdrop isg-searchdrop--page" role="region" aria-label="통합 검색">
       <section class="isg-searchdrop__group" aria-labelledby="sd-p2">
         <div class="isg-searchdrop__head"><h3 class="isg-searchdrop__title-h" id="sd-p2">최근 검색</h3><button class="isg-btn isg-btn--text" type="button">모두 지우기</button></div>
@@ -104,6 +109,7 @@
           <li class="isg-searchdrop__item"><a class="isg-searchdrop__row" href="#"><span class="isg-mode isg-mode--tile" data-mode="heist" aria-hidden="true"><span class="isg-mode__tile" aria-hidden="true"><img src="/_blob/6435e36728b00eb6f12dd6f1c77ca5e9" alt=""></span></span><span class="isg-searchdrop__main"><span class="isg-searchdrop__title">하이스트 · 100경</span><span class="isg-searchdrop__sub">이벤트</span></span></a><button class="isg-searchdrop__remove isg-btn isg-btn--icon" type="button" aria-label="하이스트 · 100경 지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>
         </ul>
       </section>
+    </div>
     </div>
   </section>
 </div>

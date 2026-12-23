@@ -47,7 +47,7 @@
 .isg-searchdrop__item { display: flex; align-items: center; }
 .isg-searchdrop__item > .isg-searchdrop__row { flex: 1 1 auto; min-width: 0; }
 .isg-searchdrop__remove { flex: none; margin-right: var(--space-4); }
-/* 744 미만 검색 화면: 헤더 아래 전체 폭에 깔리는 목록. isg-float 를 쓰지 않는다 */
+/* 744 미만 검색 화면: 본문 첫 줄의 검색 칸 아래 전체 폭에 깔리는 목록. isg-float 를 쓰지 않는다 */
 .isg-searchdrop--page { max-width: none; max-height: none; overflow: visible; background: var(--surface); }
 .isg-searchdrop__empty { margin: 0; padding: var(--space-8) var(--space-16) var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-3); }
 /* 결과를 기다리는 동안(틀에 aria-busy): 묶음 머리 아래에 행 한 줄 자리(56px)를 덩어리 줄로 채운다. 앞 검색어의 결과는 비추지 않는다.

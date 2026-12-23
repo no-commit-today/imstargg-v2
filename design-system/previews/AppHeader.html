@@ -1,4 +1,4 @@
-<!-- @dsCard group="화면 부품" height=568 -->
+<!-- @dsCard group="화면 부품" height=1168 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -7,96 +7,222 @@
 <title>AppHeader</title>
 <style>
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
-  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-scroll { overflow-x: auto; padding: 4px; }
-  .pv-desktop { min-width: 1024px; }
+  .pv-desktop { min-width: 976px; }
   .pv-mobile { max-width: 390px; }
+  /* 검색 화면의 본문 첫 줄 */
+  .pv-first { padding: var(--space-12) var(--gutter-mobile) 0; }
+  /* 읽는 중인 화면을 자른 상자: 목록이 바 밑으로 68px 올라가 있다 */
+  .pv-pair { display: flex; flex-wrap: wrap; gap: var(--space-20); }
+  .pv-pair > div { flex: 0 1 390px; min-width: 0; }
+  .pv-frame { height: 156px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-12); }
+  .pv-rows { margin: calc(-1 * var(--topbar-h) - var(--space-20)) 0 0; padding: 0; background: var(--surface); list-style: none; }
+  .pv-rows > li { display: flex; align-items: center; gap: var(--space-8); height: 48px; padding: 0 var(--space-12); }
+  .pv-rows b { margin-left: auto; font-weight: 800; }
 </style>
 </head>
 <body>
 <div class="pv">
   <section>
-    <p class="pv-label">데스크탑 헤더 · 브롤러 선택</p>
+    <p class="pv-label">데스크탑 · 지금 메뉴 브롤러</p>
     <div class="pv-scroll"><div class="pv-desktop">
     <header class="isg-header" data-shape="desktop">
       <div class="isg-header__bar isg-header__desktop" data-only="desktop">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a>
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
         <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
         <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
       </div>
       <div class="isg-header__bar isg-header__mobile" data-only="mobile">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a><span class="isg-header__spacer"></span><button class="isg-btn isg-btn--icon" type="button" aria-label="통합 검색"><svg data-icon="search"></svg></button>
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
       </div>
     </header>
     </div></div>
   </section>
   <section>
-    <p class="pv-label">쪽 이동 대기 · 이벤트 메뉴 링크 안에 isg-pending</p>
+    <p class="pv-label">데스크탑 · 쪽 이동 대기(이벤트 링크 안에 isg-pending)</p>
     <div class="pv-scroll"><div class="pv-desktop">
     <header class="isg-header" data-shape="desktop">
       <div class="isg-header__bar isg-header__desktop" data-only="desktop">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a>
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
         <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span><span class="isg-pending" aria-hidden="true"></span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
-        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
       </div>
       <div class="isg-header__bar isg-header__mobile" data-only="mobile">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a><span class="isg-header__spacer"></span><button class="isg-btn isg-btn--icon" type="button" aria-label="통합 검색"><svg data-icon="search"></svg></button>
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span><span class="isg-pending" aria-hidden="true"></span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
+      </div>
+    </header>
+    </div></div>
+  </section>
+  <section>
+    <p class="pv-label">데스크탑 · 홈(메뉴만, 첫 글자가 내용 시작선에 선다)</p>
+    <div class="pv-scroll"><div class="pv-desktop">
+    <header class="isg-header" data-shape="desktop">
+      <div class="isg-header__bar isg-header__desktop" data-only="desktop">
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+      </div>
+      <div class="isg-header__bar isg-header__mobile" data-only="mobile">
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
       </div>
     </header>
     </div></div>
   </section>
   <section class="pv-mobile">
-    <p class="pv-label">모바일 상단 바 · 첫 화면</p>
+    <p class="pv-label">744 미만 · 지금 메뉴 브롤러</p>
     <header class="isg-header" data-shape="mobile">
       <div class="isg-header__bar isg-header__desktop" data-only="desktop">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a>
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
         <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
-        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
       </div>
       <div class="isg-header__bar isg-header__mobile" data-only="mobile">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a><span class="isg-header__spacer"></span><button class="isg-btn isg-btn--icon" type="button" aria-label="통합 검색"><svg data-icon="search"></svg></button>
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
       </div>
     </header>
   </section>
   <section class="pv-mobile">
-    <p class="pv-label">모바일 상단 바 · 하위 화면</p>
-    <header class="isg-header isg-header--sub" data-shape="mobile">
+    <p class="pv-label">744 미만 · 이벤트 상세(부모 메뉴가 켜진다)</p>
+    <header class="isg-header" data-shape="mobile">
       <div class="isg-header__bar isg-header__desktop" data-only="desktop">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a>
-        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
-        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events" aria-current="true"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
       </div>
       <div class="isg-header__bar isg-header__mobile" data-only="mobile">
-        <button class="isg-btn isg-btn--icon" type="button" aria-label="뒤로"><svg data-icon="chevron-left"></svg></button><p class="isg-header__title">콜트</p><button class="isg-btn isg-btn--icon" type="button" aria-label="통합 검색"><svg data-icon="search"></svg></button>
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events" aria-current="true"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
       </div>
     </header>
   </section>
   <section class="pv-mobile">
-    <p class="pv-label">모바일 상단 바 · 하위 화면 · 뒤로 대기(진행 아이콘)</p>
-    <header class="isg-header isg-header--sub" data-shape="mobile">
+    <p class="pv-label">744 미만 · 플레이어 · 문서 화면(켜진 메뉴 없음)</p>
+    <header class="isg-header" data-shape="mobile">
       <div class="isg-header__bar isg-header__desktop" data-only="desktop">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a>
-        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
-        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
       </div>
       <div class="isg-header__bar isg-header__mobile" data-only="mobile">
-        <button class="isg-btn isg-btn--icon" type="button" aria-label="뒤로"><span class="isg-iconswap"><svg data-icon="chevron-left"></svg><svg data-icon="loader-circle" class="isg-icon--pending"></svg></span></button><p class="isg-header__title">콜트</p><button class="isg-btn isg-btn--icon" type="button" aria-label="통합 검색"><svg data-icon="search"></svg></button>
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
       </div>
     </header>
   </section>
   <section class="pv-mobile">
-    <p class="pv-label">모바일 상단 바 · 검색 화면</p>
-    <header class="isg-header isg-header--search" data-shape="mobile">
+    <p class="pv-label">744 미만 · 홈(메뉴만)</p>
+    <header class="isg-header" data-shape="mobile">
       <div class="isg-header__bar isg-header__desktop" data-only="desktop">
-        <a class="isg-header__logo" href="#home"><img src="/_blob/cbe632254bff92e1f0b13d4d7c71c81b" alt="ImStarGG"></a>
-        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
-        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
       </div>
       <div class="isg-header__bar isg-header__mobile" data-only="mobile">
-        <button class="isg-btn isg-btn--icon" type="button" aria-label="뒤로"><svg data-icon="chevron-left"></svg></button><label class="isg-search isg-search--onheader"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" value="콜트"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
       </div>
     </header>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 검색 화면(검색 버튼 없음, 본문 첫 줄이 검색 칸)</p>
+    <header class="isg-header" data-shape="mobile">
+      <div class="isg-header__bar isg-header__desktop" data-only="desktop">
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/" value="콜트"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+      </div>
+      <div class="isg-header__bar isg-header__mobile" data-only="mobile">
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+      </div>
+    </header>
+    <div class="pv-first"><label class="isg-search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 또는 이름" aria-label="통합 검색" value="콜트"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label></div>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 쪽 이동 대기(지금 메뉴 브롤러, 이벤트를 기다린다)</p>
+    <header class="isg-header" data-shape="mobile">
+      <div class="isg-header__bar isg-header__desktop" data-only="desktop">
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span><span class="isg-pending" aria-hidden="true"></span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+      </div>
+      <div class="isg-header__bar isg-header__mobile" data-only="mobile">
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span><span class="isg-pending" aria-hidden="true"></span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
+      </div>
+    </header>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 쪽 이동 대기(이벤트 상세에서 켜진 이벤트 메뉴를 기다린다)</p>
+    <header class="isg-header" data-shape="mobile">
+      <div class="isg-header__bar isg-header__desktop" data-only="desktop">
+        <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events" aria-current="true"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span><span class="isg-pending" aria-hidden="true"></span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+      </div>
+      <div class="isg-header__bar isg-header__mobile" data-only="mobile">
+        <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+        <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events" aria-current="true"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span><span class="isg-pending" aria-hidden="true"></span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+        <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
+      </div>
+    </header>
+  </section>
+  <section>
+    <div class="pv-pair">
+      <div>
+        <p class="pv-label">744 미만 · 위로 올려 다시 나온 바</p>
+        <div class="pv-frame">
+          <header class="isg-header" data-shape="mobile">
+            <div class="isg-header__bar isg-header__desktop" data-only="desktop">
+              <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+              <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+              <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            </div>
+            <div class="isg-header__bar isg-header__mobile" data-only="mobile">
+              <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+              <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+              <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
+            </div>
+          </header>
+          <ul class="pv-rows">
+            <li><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><span>엘 프리모</span><b>52.7%</b></li>
+            <li><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><span>콜트</span><b>55.8%</b></li>
+            <li><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/브록" alt=""></span><span>브록</span><b>53.1%</b></li>
+            <li><span class="isg-avatar" data-rarity="starting"><img class="isg-avatar__img" src="@portrait/쉘리" alt=""></span><span>쉘리</span><b>51.9%</b></li>
+            <li><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt=""></span><span>모티스</span><b>49.6%</b></li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <p class="pv-label">744 미만 · 아래로 읽는 동안 숨은 바(data-hidden)</p>
+        <div class="pv-frame">
+          <header class="isg-header" data-shape="mobile" data-hidden="true">
+            <div class="isg-header__bar isg-header__desktop" data-only="desktop">
+              <a class="isg-header__logo" href="#home"><img src="@logo/logo" alt="ImStarGG"></a>
+              <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+              <label class="isg-search isg-search--onheader isg-header__search"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="#태그 · 플레이어 · 클럽 · 브롤러 · 맵" aria-label="통합 검색" aria-keyshortcuts="/"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label>
+            </div>
+            <div class="isg-header__bar isg-header__mobile" data-only="mobile">
+              <a class="isg-header__logo" href="#home"><img src="@logo/icon-small" alt="ImStarGG"></a>
+              <nav class="isg-header__nav" aria-label="주 메뉴"><a class="isg-header__nav-link" href="#brawlers" aria-current="page"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a><a class="isg-header__nav-link" href="#events"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a><a class="isg-header__nav-link" href="#ranking"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a></nav>
+              <a class="isg-btn isg-btn--icon" href="#search" aria-label="통합 검색"><svg data-icon="search"></svg></a>
+            </div>
+          </header>
+          <ul class="pv-rows">
+            <li><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><span>엘 프리모</span><b>52.7%</b></li>
+            <li><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><span>콜트</span><b>55.8%</b></li>
+            <li><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/브록" alt=""></span><span>브록</span><b>53.1%</b></li>
+            <li><span class="isg-avatar" data-rarity="starting"><img class="isg-avatar__img" src="@portrait/쉘리" alt=""></span><span>쉘리</span><b>51.9%</b></li>
+            <li><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt=""></span><span>모티스</span><b>49.6%</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </section>
 </div>
 </body>

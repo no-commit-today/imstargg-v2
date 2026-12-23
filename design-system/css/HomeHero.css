@@ -1,0 +1,57 @@
+/* 홈의 머리: 헤더 색을 잇는 면에 큰 로고 · 한 줄 제목 · 검색 칸 · '태그 찾는 법' 을 가운데로 쌓고, 양옆에 팬 키트 전신 그림을 바닥에 세운다(사람 결정 2026-12-23).
+   면은 넘침을 숨기지 않는다: 그림은 모든 폭에서 면 안에 들어 자를 것이 없고, 숨기면 검색 칸 아래로 뜨는 목록이 면 끝에서 잘린다 */
+.isg-home { position: relative; background: var(--header-bg); color: var(--header-ink); }
+/* 글과 칸은 그림 위에, 뜬 목록은 아래 묶음 위에 선다 */
+.isg-home__in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 입력의 기본 최소 폭이 열을 키우지 않게 한다: 360 에서 값이 들면(지우기 버튼이 보이면) 칸이 좌우 여백 밖으로 넘쳤다 */
+  justify-items: center;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-32) var(--gutter-mobile) var(--space-40);
+}
+.isg-home__logo { display: block; width: auto; height: 40px; }
+/* 쪽 제목(h1)이지만 작다: 눈에 보이는 제목 몫은 로고가 한다 */
+.isg-home__say { margin: var(--space-12) 0 var(--space-24); font-size: 14px; line-height: 20px; font-weight: 400; color: var(--header-ink-2); }
+.isg-home__box { position: relative; width: 100%; max-width: 640px; }
+/* 검색 칸과 '검색' 버튼을 한 면에 담는다. 면이 채움이라 칸 자신은 비운다 */
+.isg-home__form { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-6); border-radius: var(--radius-16); background: var(--surface); }
+.isg-home__form > .isg-search { flex: 1 1 auto; min-width: 0; background: none; }
+.isg-home__form > .isg-btn { flex: none; }
+/* 최근 검색 · 결과(SearchDropdown)가 뜨는 자리: 칸 4px 아래, 칸과 같은 폭. 면의 흰 글자색을 물려받지 않게 되돌린다 */
+.isg-home__drop { position: absolute; top: calc(var(--control-h) + var(--space-16)); left: 0; z-index: 1; width: 100%; color: var(--ink); }
+.isg-home__guide { display: flex; justify-content: center; margin-top: var(--space-12); }
+.isg-home__guide > .isg-btn { color: var(--header-ink-2); }
+@media (hover: hover) { .isg-home__guide > .isg-btn:hover { background: var(--header-field); color: var(--header-ink); } }
+.isg-home__guide > .isg-btn:active { background: var(--header-field); color: var(--header-ink); }
+.isg-home__guide > .isg-btn:focus-visible { outline-color: var(--focus-ring-inverse); } /* 이 버튼만 헤더 색 위에 바로 놓인다. 칸 · 버튼 · 뜬 목록은 자기 면 위라 기본 링이다 */
+
+/* 그림은 자르거나 눌러 그리거나 색을 바꾸지 않는다(팬 콘텐츠 정책): 높이만 정하고 폭은 그림 비율을 따른다. 발이 면의 바닥에 선다.
+   1024 미만은 칸 옆에 자리가 없어 칸 아래 양 끝에 작게, 1024 부터 칸 양옆에 크게 선다. 1024 이상은 가운데에서 잰 자리라 창이 넓어도 칸에서 멀어지지 않는다 */
+.isg-home__art { position: absolute; bottom: 0; display: block; width: auto; max-width: none; }
+.isg-home__art--left { left: 20px; height: 104px; }
+.isg-home__art--right { right: 12px; height: 80px; }
+
+@media (min-width: 744px) {
+  .isg-home:not([data-shape="mobile"]) .isg-home__in { padding: var(--space-48) var(--gutter-desktop) var(--space-64); }
+  .isg-home:not([data-shape="mobile"]) .isg-home__logo { height: 56px; }
+  .isg-home:not([data-shape="mobile"]) .isg-home__say { margin-bottom: var(--space-32); font-size: 16px; line-height: 24px; }
+  .isg-home:not([data-shape="mobile"]) .isg-home__art--left { left: 72px; height: 128px; }
+  .isg-home:not([data-shape="mobile"]) .isg-home__art--right { right: 56px; height: 104px; }
+}
+@media (min-width: 1024px) {
+  .isg-home:not([data-shape="mobile"]) .isg-home__in { padding: var(--space-64) var(--gutter-desktop) calc(var(--space-64) + var(--space-24)); }
+  .isg-home:not([data-shape="mobile"]) .isg-home__art--left { left: calc(50% - 488px); height: 264px; }
+  .isg-home:not([data-shape="mobile"]) .isg-home__art--right { right: calc(50% - 504px); height: 156px; }
+}
+@media (min-width: 1200px) {
+  .isg-home:not([data-shape="mobile"]) .isg-home__art--left { left: calc(50% - 560px); height: 340px; }
+  .isg-home:not([data-shape="mobile"]) .isg-home__art--right { right: calc(50% - 592px); height: 236px; }
+}
+.isg-home[data-shape="desktop"] .isg-home__in { padding: var(--space-64) var(--gutter-desktop) calc(var(--space-64) + var(--space-24)); }
+.isg-home[data-shape="desktop"] .isg-home__logo { height: 56px; }
+.isg-home[data-shape="desktop"] .isg-home__say { margin-bottom: var(--space-32); font-size: 16px; line-height: 24px; }
+.isg-home[data-shape="desktop"] .isg-home__art--left { left: calc(50% - 560px); height: 340px; }
+.isg-home[data-shape="desktop"] .isg-home__art--right { right: calc(50% - 592px); height: 236px; }

@@ -1,4 +1,4 @@
-<!-- @dsCard group="화면 부품" height=836 -->
+<!-- @dsCard group="화면 부품" height=844 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -32,19 +32,26 @@
     </div>
   </section>
   <section>
-    <p class="pv-label">완료 · 사용자가 낸 갱신이 끝남</p>
+    <p class="pv-label">완료(2초) · 갱신이 끝난 뒤 2초 동안 버튼의 그림이 체크</p>
+    <div class="isg-refresh" data-state="done">
+      <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="check"></svg>전적 갱신</button>
+      <div class="isg-refresh__info"><p class="isg-refresh__meta">갱신했어요</p></div>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">완료 · 2초 뒤 그림만 돌아간다</p>
     <div class="isg-refresh" data-state="done">
       <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>전적 갱신</button>
       <div class="isg-refresh__info"><p class="isg-refresh__meta">갱신했어요</p></div>
     </div>
   </section>
   <section>
-    <p class="pv-label">744 미만 · 프로필 줄 끝 · 완료</p>
+    <p class="pv-label">744 미만 · 프로필 줄 끝 · 완료(2초)</p>
     <div class="pv-profile" data-shape="mobile">
-      <span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">H</span></span>
-      <div class="pv-who"><p class="title-2">HelloWorld</p><p class="caption">#88J8Q9RPV · 브롤 연구소</p></div>
+      <span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">M</span></span>
+      <div class="pv-who"><p class="title-2">Moonlight</p><p class="caption">#2PQ9L8YV · 별빛 클럽</p></div>
       <div class="isg-refresh isg-refresh--end" data-state="done">
-        <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>전적 갱신</button>
+        <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="check"></svg>전적 갱신</button>
         <div class="isg-refresh__info"><p class="isg-refresh__meta">갱신했어요</p></div>
       </div>
     </div>
@@ -66,8 +73,8 @@
   <section>
     <p class="pv-label">744 미만 · 프로필 줄 끝(isg-refresh--end)</p>
     <div class="pv-profile" data-shape="mobile">
-      <span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">H</span></span>
-      <div class="pv-who"><p class="title-2">HelloWorld</p><p class="caption">#88J8Q9RPV · 브롤 연구소</p></div>
+      <span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">M</span></span>
+      <div class="pv-who"><p class="title-2">Moonlight</p><p class="caption">#2PQ9L8YV · 별빛 클럽</p></div>
       <div class="isg-refresh isg-refresh--end" data-state="ready">
         <button class="isg-btn isg-btn--primary" type="button"><svg data-icon="refresh-cw"></svg>전적 갱신</button>
         <div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 3분 전</p></div>
