@@ -224,6 +224,62 @@ test("지금 진행 중(손가락): 누르고 있으면 멈추고, 밀면 밀리
   await context.close();
 });
 
+test("지금 진행 중(손가락): 세로로 흔들려도 손을 따라오고, 놓으면 미끄러지다 서지 않고 제 빠르기로 이어진다", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await open(page, 390);
+  const { rail, left, shift, moves, y } = await railOf(page);
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, dy = 0) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: y + dy }] });
+  await expect.poll(moves, { timeout: 10_000 }).toBeLessThan(0);
+
+  await touch("touchStart", 340);
+  const from = await left();
+  for (let i = 1; i <= 12; i++) {
+    await touch("touchMove", 340 - i * 20, i * 4);
+    // 손과 줄이 붙어 다닌다. 첫 움직임만 밀리고 얼어붙던 일이 있었다(iPhone, 2026-12-24).
+    await expect.poll(() => shift(from)).toBe(-i * 20);
+  }
+  /** 프레임마다 왼쪽으로 간 거리. CSS 가 다시 흘리기 시작하고 30프레임까지 잰다. */
+  const frames = rail.evaluate(
+    (el) =>
+      new Promise<{ t: number; by: number }[]>((resolve) => {
+        const list = el.querySelector(".isg-now")!;
+        const lap = list.getBoundingClientRect().width;
+        const seen: { t: number; by: number }[] = [];
+        let last = list.getBoundingClientRect().left;
+        let after = 0;
+        const step = (t: number) => {
+          const now = list.getBoundingClientRect().left;
+          seen.push({ t, by: (((last - now) % lap) + lap * 1.5) % lap - lap / 2 });
+          last = now;
+          if (!(el as HTMLElement).dataset.paused) after++;
+          if (after < 30) requestAnimationFrame(step);
+          else resolve(seen);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  // 던지듯 마지막 셋을 이어서 보내고 놓는다.
+  for (let i = 13; i <= 15; i++) await touch("touchMove", 340 - i * 20, i * 4);
+  await touch("touchEnd");
+  const seen = await frames;
+  const pace = (list: typeof seen) => list.slice(1).reduce((sum, { by }) => sum + by, 0) / (list.at(-1)!.t - list[0].t);
+  const own = pace(seen.slice(-30));
+  const lifted = seen.findIndex((_, i) => i > 0 && seen.slice(0, i).reduce((sum, { by }) => sum + by, 0) >= 59);
+  const glide = seen.slice(lifted);
+  // 스스로 흐르는 만큼을 빼고도 더 미끄러지되, 한 화면을 넘지 않는다.
+  const extra = glide.reduce((sum, { by }) => sum + by, 0) - own * (glide.at(-1)!.t - glide[0].t);
+  expect(extra).toBeGreaterThan(30);
+  expect(extra).toBeLessThanOrEqual(390);
+  // 놓은 뒤 어느 0.2초도 서거나 제 빠르기보다 느리지 않다: 멈췄다가 다시 떠나던 것을 없앴다(사람 지적 2026-12-24). CSS 가 넘겨받을 때도 그렇다.
+  for (let i = 0; i + 12 <= glide.length; i += 6) expect(pace(glide.slice(i, i + 12)), `${i}번째 프레임부터`).toBeGreaterThan(own * 0.7);
+  await expect.poll(moves).toBeLessThan(0);
+  expect(new URL(page.url()).pathname).toBe("/");
+  await context.close();
+});
+
 test("지금 진행 중: 흘러간 뒤에도 키보드로 간 카드가 화면 안에 보인다", async ({ page }) => {
   await open(page, 390);
   const { misdrawn } = await railOf(page);

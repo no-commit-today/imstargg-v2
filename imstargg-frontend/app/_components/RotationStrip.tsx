@@ -6,8 +6,8 @@ import { GameImage, LinkPending, modeAttr } from "@/ds/components";
 import type { RotationEvent } from "@/domains/event/model";
 import { routes } from "@/lib/routes";
 import { HomeStrip } from "./HomeStrip";
+import { attachRotationRail } from "./rotationRail";
 import { RotationSub } from "./RotationSub";
-import { useRotationRail } from "./useRotationRail";
 
 /** 모드가 없는 이벤트의 이름(이벤트 목록 카드와 같다). */
 const NO_MODE = "이벤트";
@@ -50,11 +50,10 @@ function RotationCards({ rotation, renderedAt, copy }: RotationStripProps & { co
 
 /** 지금 진행 중(DS README HomeStrip): 모든 이벤트를 곧 끝나는 순서로 한 줄에 두고 왼쪽으로 천천히 흐르게 한다. 넷까지는 그대로 둔다. */
 export function RotationStrip({ rotation, renderedAt }: RotationStripProps) {
-  const railProps = useRotationRail();
   return (
     <HomeStrip id="home-rotation" title="지금 진행 중" href={routes.events()} more="이벤트 전체">
       {rotation.length > STILL_COUNT ? (
-        <div className="isg-nowrail" {...railProps}>
+        <div className="isg-nowrail" ref={attachRotationRail}>
           <RotationCards rotation={rotation} renderedAt={renderedAt} />
           <RotationCards rotation={rotation} renderedAt={renderedAt} copy />
         </div>
