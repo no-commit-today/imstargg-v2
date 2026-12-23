@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { SegmentedControl, type ChoiceOption } from "@/ds/components";
 import type { Brawler } from "@/domains/brawler/model";
+import { METRIC_DESCRIPTION, enemyWinRateDescription } from "@/domains/statistics/metricDescriptions";
 import { statsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import type { EnemyResultStatsItem, PairResultStatsItem, TrioResultStatsItem } from "@/domains/statistics/model";
 import { AdUnit } from "@/web/ads/AdUnit";
@@ -111,8 +112,9 @@ export function MatchupSection({ brawler, filter, eventPicked, isDefault, initia
 
   const hasTable = [hardRows, easyRows, pairRows, trioRows].some((rows) => rows !== undefined && rows.length > 0);
 
-  const enemyColumns = { subject: "상대", rate: "승률" };
-  const comboColumns = { subject: "팀원", rate: "조합 승률" };
+  const enemyColumns = { subject: "상대", rate: "승률", rateDescription: enemyWinRateDescription(brawler.name) };
+  const pairColumns = { subject: "팀원", rate: "조합 승률", rateDescription: METRIC_DESCRIPTION.pairWinRate };
+  const trioColumns = { ...pairColumns, rateDescription: METRIC_DESCRIPTION.trioWinRate };
 
   return (
     <>
@@ -146,14 +148,14 @@ export function MatchupSection({ brawler, filter, eventPicked, isDefault, initia
             <MatchupCard
               title="함께하면 좋은 브롤러"
               dialogTitle={`${withPartner(brawler.name)} 함께하면 좋은 브롤러`}
-              columns={comboColumns}
+              columns={pairColumns}
               hiddenOnMobile={comboPick !== "pair"}
               {...pairs}
             />
             <MatchupCard
               title="함께하면 좋은 3인 조합"
               dialogTitle={`${withPartner(brawler.name)} 함께하면 좋은 3인 조합`}
-              columns={comboColumns}
+              columns={trioColumns}
               hiddenOnMobile={comboPick !== "trio"}
               portraitOnlyMobile
               {...trios}

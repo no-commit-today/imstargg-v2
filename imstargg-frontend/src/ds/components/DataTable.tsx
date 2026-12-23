@@ -6,6 +6,7 @@ import { BrawlerAvatar } from "./BrawlerAvatar";
 import { Delta } from "./Delta";
 import { GameImage } from "./GameImage";
 import { LinkPending } from "./LinkPending";
+import { MetricDescription } from "./MetricDescription";
 
 /*
  * README DataTable 의 부품들. 통계 표를 범용 표 하나로 합치지 않는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 6절): 화면이 thead · tbody 와 행을 짜고
@@ -56,17 +57,20 @@ export type SortHeaderProps<K extends string> = Omit<
   /** 누르면 다음 정렬(`nextSortOrder`)을 알린다. 행 순서와 순위는 화면이 다시 매긴다. */
   onSort: (next: TableSort<K>) => void;
   /** 열 제목(짧은 명사). */
-  children: ReactNode;
+  children: string;
+  /** 뜻이 헷갈리는 열의 설명. 정렬 버튼 뒤에 물음표가 선다(744 미만의 좁은 숫자 열에서는 CSS 가 숨긴다). */
+  description?: string;
 };
 
 /**
  * 정렬 머리(README): `th[aria-sort] > button.isg-table__sort`(제목 + chevrons-up-down + chevron-down).
  * 쉬는 열에는 aria-sort 를 아예 달지 않는다 — CSS 가 `th[aria-sort]` 를 정렬 중으로 그려 'none' 도 화살표가 선다.
  */
-export function SortHeader<K extends string>({ sortKey, sort, onSort, children, ...rest }: SortHeaderProps<K>) {
+export function SortHeader<K extends string>({ sortKey, sort, onSort, children, description, ...rest }: SortHeaderProps<K>) {
   const order = sort?.key === sortKey ? sort.order : null;
   return (
-    <th {...rest} scope="col" aria-sort={order ?? undefined}>
+    // 칸마다 읽히는 열 이름에 물음표의 이름("픽률 설명")이 붙지 않게 한다.
+    <th aria-label={description ? children : undefined} {...rest} scope="col" aria-sort={order ?? undefined}>
       <button
         className="isg-table__sort"
         type="button"
@@ -76,6 +80,7 @@ export function SortHeader<K extends string>({ sortKey, sort, onSort, children, 
         <ChevronsUpDown className="isg-icon isg-icon--sm isg-table__sort-idle" aria-hidden="true" />
         <ChevronDown className="isg-icon isg-icon--sm isg-table__sort-on" aria-hidden="true" />
       </button>
+      {description ? <MetricDescription metric={children} text={description} /> : null}
     </th>
   );
 }
@@ -226,11 +231,14 @@ export function DetailList({ className, children }: { className?: string; childr
   return <dl className={clsx("isg-table__dl", className)}>{children}</dl>;
 }
 
-/** 숨은 열 하나(dt · dd). 두 칸을 다 쓰는 값(빌드 · 브롤러 묶음)은 `full`. */
-export function DetailItem({ term, full, children }: { term: string; full?: boolean; children: ReactNode }) {
+/** 숨은 열 하나(dt · dd). 두 칸을 다 쓰는 값(빌드 · 브롤러 묶음)은 `full`. 뜻이 헷갈리는 지표는 `description` 이 이름 뒤 물음표에 뜬다. */
+export function DetailItem({ term, description, full, children }: { term: string; description?: string; full?: boolean; children: ReactNode }) {
   return (
     <div className={full ? "isg-table__dl-full" : undefined}>
-      <dt>{term}</dt>
+      <dt>
+        {term}
+        {description ? <MetricDescription metric={term} text={description} /> : null}
+      </dt>
       <dd>{children}</dd>
     </div>
   );

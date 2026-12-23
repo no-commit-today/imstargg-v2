@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:000cfd45701fa15c180f35d441c9e0c2929eddf3e8356f9203d51e5aa3943b2f */
+/* source: design-system/project/components/bundle.css sha256:928a676c7a5cc5b08a2f253182fb07ac35d1925e3d4adea5266de6079dc00e26 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -1745,6 +1745,58 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 /* 1024 이상은 머리(BrawlerHero)가 셀렉트와 지표를 맡는다: 두 폭의 DOM 이 따로고 폭이 하나를 고른다 */
 @media (min-width: 1024px) { .isg-keycard:not([data-shape="mobile"]) { display: none; } }
 .isg-keycard[data-shape="desktop"] { display: none; }
+
+/* ── MetricDescription ── */
+/* 지표 설명(사람 요청 2026-12-23): 이름만으로 헷갈리는 지표의 이름 바로 뒤에 14px 물음표 단추. 얹거나 누르면 설명 상자가 뜬다.
+   누르는 자리는 안쪽 여백(--metric-pad: 위 · 오른쪽 · 아래 · 왼쪽)으로 넓히고 같은 만큼 바깥으로 당긴다: 줄 높이와 이름의 자리는 그대로고, 보이는 틈은 2px 다.
+   마우스는 아이콘 둘레만, 744 미만과 손가락은 44px */
+.isg-metric-btn {
+  --metric-pad-y: 6px;
+  --metric-pad-right: 4px;
+  --metric-pad-left: 2px;
+  --metric-hang: 0px;
+  display: inline-block;
+  margin: calc(-1 * var(--metric-pad-y)) calc(-1 * (var(--metric-pad-right) + var(--metric-hang))) calc(-1 * var(--metric-pad-y)) calc(2px - var(--metric-pad-left));
+  padding: var(--metric-pad-y) var(--metric-pad-right) var(--metric-pad-y) var(--metric-pad-left);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-3);
+  line-height: 0;
+  vertical-align: -2px;
+  cursor: help;
+}
+.isg-metric-btn > .isg-icon { display: block; width: 14px; height: 14px; }
+.isg-metric-btn[data-open="true"] { color: var(--ink); }
+@media (hover: hover) { .isg-metric-btn:hover { color: var(--ink); } }
+@media (max-width: 743.98px), (pointer: coarse) { .isg-metric-btn { --metric-pad-y: 15px; --metric-pad-right: 15px; --metric-pad-left: 15px; } }
+/* 정렬되는 표 머리에서는 앞뒤의 정렬 버튼을 덮지 않게 높이만 44 · 폭은 24px 다 */
+.isg-table__sort + .isg-metric-btn, th:has(+ th > .isg-table__sort) > .isg-metric-btn { --metric-pad-right: 8px; --metric-pad-left: 2px; }
+/* 오른쪽 맞춤인 숫자 열: 이름의 오른쪽 끝은 숫자와 같은 선에 두고, 물음표는 다음 열과의 사이(16px)에 건다. 열 폭과 숫자 자리가 그대로다.
+   다음 머리 칸이 덮지 않게 올린다: 물음표가 있는 칸이 이어지면 왼쪽 칸일수록 위다 */
+.isg-table th.isg-num > .isg-metric-btn { --metric-hang: 16px; }
+.isg-table__sort + .isg-metric-btn { vertical-align: 1px; } /* 정렬 버튼은 글자 줄이 아니라 화살표의 아래 끝에 선다: 이름의 가운데에 맞춘다 */
+.isg-table th:has(> .isg-metric-btn) { z-index: 4; }
+.isg-table th:has(> .isg-metric-btn):has(~ th > .isg-metric-btn) { z-index: 5; }
+.isg-table th:has(> .isg-metric-btn):has(~ th ~ th > .isg-metric-btn) { z-index: 6; }
+.isg-table th:has(> .isg-metric-btn):has(~ th ~ th ~ th > .isg-metric-btn) { z-index: 7; }
+/* 744 미만의 목록 표: 정렬되는 좁은 숫자 열(56px)에는 물음표의 자리가 없다 */
+@media (max-width: 743.98px) { .isg-table:not([data-shape="desktop"]) th.isg-col-num > .isg-table__sort + .isg-metric-btn { display: none; } }
+.isg-table[data-shape="mobile"] th.isg-col-num > .isg-table__sort + .isg-metric-btn { display: none; }
+/* 설명 상자: 떠 있는 면(isg-float) 위의 한두 문장. 낱말 가운데서 줄을 바꾸지 않고 두 줄의 길이를 고른다 */
+.isg-metric-desc {
+  width: max-content;
+  max-width: 240px;
+  padding: var(--space-8) var(--space-12);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  word-break: keep-all;
+  text-wrap: balance;
+}
 
 /* ── Card ── */
 /* 테두리 없이 바탕과의 면 차이로 갈린다. 744 미만은 모서리 16·제목 16/24, 이상은 12·18/26. 안쪽은 16 */

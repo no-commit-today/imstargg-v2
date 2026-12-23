@@ -48,7 +48,8 @@ async function smallTargets(page: Page): Promise<string[]> {
       if (after.position === "absolute" && after.content !== "none" && el.offsetParent) {
         r = (el.offsetParent as HTMLElement).getBoundingClientRect();
       }
-      if (r.height < 44) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
+      // 펼친 내용이 움직이는 동안의 소수점 오차(43.99…)는 작은 것이 아니다.
+      if (r.height < 43.9) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
     }
     return out;
   });

@@ -12,6 +12,7 @@ import {
   GameImage,
   ItemSlots,
   ItemSlotsButton,
+  MetricDescription,
   NameCell,
   SortHeader,
   TableNoValue,
@@ -20,6 +21,7 @@ import {
   type TableSort,
 } from "@/ds/components";
 import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -119,8 +121,9 @@ export function OwnedBrawlersTable({
           <SortHeader className="isg-col-count isg-num isg-col-desktop" sortKey="trophies" sort={sort} onSort={onSort}>
             트로피
           </SortHeader>
-          <th className="isg-col-num isg-num isg-col-desktop" scope="col">
+          <th className="isg-col-num isg-num isg-col-desktop" scope="col" aria-label="트로피 상위">
             트로피 상위
+            <MetricDescription metric="트로피 상위" text={METRIC_DESCRIPTION.brawlerTrophyPercentile} />
           </th>
           <SortHeader className="isg-col-num isg-num isg-col-desktop" sortKey="power" sort={sort} onSort={onSort}>
             파워
@@ -149,7 +152,9 @@ export function OwnedBrawlersTable({
                   <DetailItem term="빌드" full>
                     <Build row={row} />
                   </DetailItem>
-                  {trophyPercentile !== undefined ? <DetailItem term="트로피 상위">{`${trophyPercentile}%`}</DetailItem> : null}
+                  {trophyPercentile !== undefined ? (
+                    <DetailItem term="트로피 상위" description={METRIC_DESCRIPTION.brawlerTrophyPercentile}>{`${trophyPercentile}%`}</DetailItem>
+                  ) : null}
                   <DetailItem term="최고 트로피">{formatNumber(o.highestTrophies)}</DetailItem>
                   <DetailItem term="승-패-무">{hasStats ? `${row.victories}-${row.defeats}-${row.draws}` : <TableNoValue />}</DetailItem>
                   <DetailItem term="프레스티지">

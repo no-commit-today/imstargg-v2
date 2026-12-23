@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { FilterBar, GameImage, KeyCell, Skeleton, TierBadge, type Rarity } from "@/ds/components";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { HeroStateLine, type HeroState } from "./HeroState";
 
 export type BrawlerHeroProps = {
@@ -65,13 +66,14 @@ export function BrawlerHero({ name, rarity, meta, portraitUrl, infoButton, event
           <KeyCell label="승률" value={metrics ? metrics.winRate : value} />
           <KeyCell
             label="픽률"
+            description={METRIC_DESCRIPTION.pickRate}
             value={metrics ? metrics.pickRate : value}
             sub={metrics ? `스타플레이어 ${metrics.starPlayerRate}` : <Skeleton width={108} now={now} />}
           />
           {metrics ? (
-            metrics.banRate && <KeyCell label="밴률" value={metrics.banRate} />
+            metrics.banRate && <KeyCell label="밴률" description={METRIC_DESCRIPTION.banRate} value={metrics.banRate} />
           ) : ranked ? (
-            <KeyCell label="밴률" value={value} />
+            <KeyCell label="밴률" description={METRIC_DESCRIPTION.banRate} value={value} />
           ) : null}
         </dl>
       ) : (
