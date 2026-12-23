@@ -33,7 +33,8 @@ function RotationCards({ rotation, renderedAt, copy }: RotationStripProps & { co
             tabIndex={copy ? -1 : undefined}
           >
             <span className="isg-now__mode">
-              <GameImage src={event.mode?.iconImageUrl} alt="" />
+              {/* 늦게 받으면 줄 밖에서 흘러 들어오는 카드의 그림 칸이 비어 보인다. */}
+              <GameImage src={event.mode?.iconImageUrl} alt="" loading="eager" />
             </span>
             <span>
               <span className="isg-now__name">{event.mapName}</span>

@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:f6e8abed750fbbbda6b8508194fe27863feda17a353d425086e4754bd5f4593d */
+/* source: design-system/project/components/bundle.css sha256:000cfd45701fa15c180f35d441c9e0c2929eddf3e8356f9203d51e5aa3943b2f */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -2573,6 +2573,9 @@ a:is(.isg-now__card, .isg-best__card):active { background: var(--surface-hover);
 .isg-nowrail > .isg-now { flex: none; display: flex; min-width: 100%; padding-right: var(--space-8); animation: isg-nowrail calc(var(--n) * 3.5s) linear 2s infinite; }
 .isg-nowrail > .isg-now > li { flex: 1 0 auto; max-width: 176px; }
 @keyframes isg-nowrail { to { transform: translateX(-100%); } }
+/* 흐르는 동안은 스크롤하지 않는다: 자리는 움직임의 시각 하나로만 옮긴다(README). 스크롤이 섞이면 Chrome 이 되감은 자리를 다시 그리지 않아 카드가 튄다.
+   손가락의 세로 밀기는 그대로 쪽을 민다 */
+@media (prefers-reduced-motion: no-preference) { .isg-nowrail { overflow-x: clip; touch-action: pan-y pinch-zoom; } }
 /* 멈춤: 마우스를 올리거나, 키보드 포커스가 들어오거나, 화면이 data-paused 를 달면(손을 대거나 미는 동안) 그 자리에 선다 */
 .isg-nowrail:is(:has(:focus-visible), [data-paused="true"]) > .isg-now { animation-play-state: paused; }
 @media (hover: hover) { .isg-nowrail:hover > .isg-now { animation-play-state: paused; } }

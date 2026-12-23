@@ -112,15 +112,52 @@ async function railOf(page: Page) {
     return shift(from);
   };
   const box = (await rail.boundingBox())!;
-  return { rail, left, shift, moves, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  /**
+   * 멈춘 줄에서 좌표와 다른 자리에 그려진 카드 수. 좌표는 맞는데 화면에는 앞의 자리가 남는 일이 있어(Chrome, 2026-12-23) 찍은 그림에서
+   * 모드 색 칸의 왼쪽 끝을 본다: 안쪽 3px 은 칸의 색, 바깥 3px 은 칸의 색이 아니다.
+   */
+  const misdrawn = async () => {
+    const cells = await rail.locator(".isg-now__mode").evaluateAll(
+      (els, { from, to }) =>
+        els
+          .map((el) => ({ at: el.getBoundingClientRect(), color: getComputedStyle(el).backgroundColor }))
+          .filter(({ at }) => at.left - 3 > from && at.right < to)
+          .map(({ at, color }) => ({ x: at.left, y: at.top + at.height / 2, color })),
+      { from: Math.max(box.x, 0) + 40, to: box.x + box.width - 80 },
+    );
+    expect(cells.length).toBeGreaterThan(0);
+    const png = (await page.screenshot({ scale: "css" })).toString("base64");
+    return page.evaluate(
+      async ({ png, cells }) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+        const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+        pen.drawImage(image, 0, 0);
+        const has = (x: number, y: number, color: string) => {
+          const want = color.match(/\d+/g)!.map(Number);
+          return pen.getImageData(Math.round(x), Math.round(y), 1, 1).data.slice(0, 3).every((v, i) => Math.abs(v - want[i]) < 8);
+        };
+        return cells.filter(({ x, y, color }) => !has(x + 3, y, color) || has(x - 3, y, color)).length;
+      },
+      { png, cells },
+    );
+  };
+  return { rail, left, shift, moves, misdrawn, x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 test("지금 진행 중(마우스): 왼쪽으로 흐르고, 올리면 멈추고, 끌면 양쪽으로 밀리고, 나가면 그 자리에서 다시 흐른다", async ({ page }) => {
   await open(page, 1440);
-  const { left, shift, moves, x, y } = await railOf(page);
+  const { left, shift, moves, misdrawn, x, y } = await railOf(page);
   await expect.poll(moves, { timeout: 10_000 }).toBeLessThan(0);
   await expect(page.locator(".isg-strip").first().getByRole("button")).toHaveCount(0);
 
+  // 처음 올릴 때는 맞고 두 번째부터 어긋난 일이 있었다: 여러 번 드나든다.
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.move(x, y);
+    await expect.poll(moves).toBe(0);
+    expect(await misdrawn(), `${i + 1}번째 올림`).toBe(0);
+    await page.mouse.move(5, 5);
+    await expect.poll(moves).toBeLessThan(0);
+  }
   await page.mouse.move(x, y);
   await expect.poll(moves).toBe(0);
   // 오른쪽으로 끌면 이미 지나간 이벤트가 나온다(첫 카드보다 앞으로도).
@@ -131,6 +168,14 @@ test("지금 진행 중(마우스): 왼쪽으로 흐르고, 올리면 멈추고,
     await page.mouse.move(x + by, y, { steps: 8 });
     await page.mouse.up();
     expect(await shift(from)).toBe(by);
+    expect(await misdrawn()).toBe(0);
+  }
+  // 트랙패드의 옆 밀기도 양쪽으로 된다.
+  for (const by of [200, -350]) {
+    const from = await left();
+    await page.mouse.wheel(by, 0);
+    await expect.poll(() => shift(from)).toBe(-by);
+    expect(await misdrawn()).toBe(0);
   }
   // 끌고 놓은 것은 누른 것이 아니다.
   await page.waitForTimeout(300);
@@ -150,7 +195,7 @@ test("지금 진행 중(손가락): 누르고 있으면 멈추고, 밀면 밀리
   const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await open(page, 390);
-  const { rail, left, shift, moves, y } = await railOf(page);
+  const { rail, left, shift, moves, misdrawn, y } = await railOf(page);
   const cdp = await context.newCDPSession(page);
   const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 195) =>
     cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
@@ -161,6 +206,7 @@ test("지금 진행 중(손가락): 누르고 있으면 멈추고, 밀면 밀리
   const held = await left();
   await page.waitForTimeout(3500);
   expect(Math.abs(await shift(held))).toBeLessThanOrEqual(1);
+  expect(await misdrawn()).toBe(0);
   await touch("touchEnd");
   await page.waitForTimeout(300);
   expect(new URL(page.url()).pathname).toBe("/");
@@ -180,6 +226,7 @@ test("지금 진행 중(손가락): 누르고 있으면 멈추고, 밀면 밀리
 
 test("지금 진행 중: 흘러간 뒤에도 키보드로 간 카드가 화면 안에 보인다", async ({ page }) => {
   await open(page, 390);
+  const { misdrawn } = await railOf(page);
   const cards = page.locator(".isg-nowrail > .isg-now").first().getByRole("link");
   // 첫 카드가 화면 왼쪽으로 다 나갈 때까지 흐르게 둔다.
   await expect.poll(() => cards.first().evaluate((el) => el.getBoundingClientRect().right), { timeout: 20_000 }).toBeLessThan(0);
@@ -190,6 +237,7 @@ test("지금 진행 중: 흘러간 뒤에도 키보드로 간 카드가 화면 �
     await expect(cards.nth(i)).toBeFocused();
     await expect(cards.nth(i)).toBeInViewport({ ratio: 0.99 });
   }
+  expect(await misdrawn()).toBe(0);
   await page.keyboard.press("Shift+Tab");
   await expect(cards.nth(count - 2)).toBeFocused();
   await expect(cards.nth(count - 2)).toBeInViewport({ ratio: 0.99 });

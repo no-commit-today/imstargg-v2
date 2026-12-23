@@ -97,26 +97,45 @@ describe("지금 진행 중 — 흐르는 줄", () => {
   const paused = (rail: HTMLElement) => rail.dataset.paused === "true";
 
   /**
-   * jsdom 은 배치도 CSS 움직임도 없다: 카드 다섯(200px)이 한 바퀴 1000px · 10초로 흐르고, 화면 폭 400px 의 줄이 `flowed` px 흘러간 때로 둔다.
-   * 돌려주는 값은 [지금 흐른 거리, 스크롤]이다. 더하면 보이는 자리다.
+   * jsdom 은 배치도 CSS 움직임도 없다: 카드 다섯(200px)이 한 바퀴 1000px · 10초로 흐르고, 줄이 `flowed` px 흘러간 때로 둔다.
+   * 돌려주는 함수는 지금 흐른 거리다. 화면에 맞게 그려지는지는 home.spec 이 찍은 그림으로 본다.
    */
   function layOut(rail: HTMLElement, flowed: number) {
     const DELAY = 2000;
     const motions = Array.from(rail.children, (list) => {
-      const motion = { currentTime: DELAY + flowed * 10, effect: { getComputedTiming: () => ({ duration: 10_000, delay: DELAY }) } };
+      const motion = {
+        time: DELAY + flowed * 10,
+        effect: { getComputedTiming: () => ({ duration: 10_000, delay: DELAY }) },
+        get currentTime() {
+          return this.time;
+        },
+        // 흐르는 채로 자리를 바꾸면 Chrome 이 그 자리를 그리지 않는 일이 있다: 늘 먼저 멈춘다(마우스 · 키보드의 멈춤은 CSS 라 여기서 못 본다).
+        set currentTime(time: number) {
+          if (pressing) expect(paused(rail)).toBe(true);
+          this.time = time;
+        },
+      };
       Object.assign(list, { getAnimations: () => [motion] });
       list.getBoundingClientRect = () => new DOMRect(-flowed, 0, 1000, 68);
       return motion;
     });
-    Object.defineProperty(rail, "clientWidth", { value: 400 });
+    let pressing = false;
+    rail.addEventListener("pointerdown", () => (pressing = true), true);
     rail.setPointerCapture = vi.fn();
     return () => {
       expect(motions[1].currentTime).toBe(motions[0].currentTime);
-      return [Math.round((motions[0].currentTime - DELAY) / 10), Math.round(rail.scrollLeft)];
+      expect(rail.scrollLeft).toBe(0);
+      return Math.round((motions[0].currentTime - DELAY) / 10);
     };
   }
   const mouse = { pointerType: "mouse", button: 0, buttons: 1, pointerId: 1 };
-  const finger = (rail: HTMLElement) => ({ touches: [{ identifier: 1, target: rail }] });
+  const finger = { pointerType: "touch", button: 0, buttons: 1, pointerId: 2 };
+  /** 누른 시간과 빠르기는 이벤트의 시각으로 센다. */
+  function pointerAt(rail: HTMLElement, type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel", timeStamp: number, clientX: number) {
+    const event = createEvent[type](rail, { ...finger, clientX });
+    Object.defineProperty(event, "timeStamp", { value: timeStamp });
+    fireEvent(rail, event);
+  }
   /** 링크로 가는 click 이면 true. jsdom 은 쪽을 옮기지 못하므로 가기 직전에 막는다. */
   function clickGoes(rail: HTMLElement, init: MouseEventInit = { detail: 1 }) {
     let goes = false;
@@ -154,44 +173,48 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("마우스를 올리면 멈추고, 흐른 거리를 스크롤로 옮긴다. 나가면 바로 그 자리에서 다시 흐른다", () => {
+  it("그림은 두 벌 모두 미리 받는다: 줄 밖에서 들어오는 카드의 그림 칸이 비지 않는다", () => {
+    const { rail } = renderRail();
+    const images = Array.from(rail.querySelectorAll("img"));
+    expect(images).toHaveLength(10);
+    for (const img of images) expect(img).toHaveAttribute("loading", "eager");
+  });
+
+  it("마우스를 올리고 내리는 것만으로는 자리를 건드리지 않는다: 멈춤은 CSS 가 맡는다", () => {
     const { rail } = renderRail();
     const at = layOut(rail, 500);
     fireEvent.pointerEnter(rail, mouse);
-    expect(paused(rail)).toBe(true);
-    expect(at()).toEqual([0, 500]);
+    fireEvent.pointerMove(rail, { ...mouse, buttons: 0, clientX: 300 });
     fireEvent.pointerLeave(rail, mouse);
-    act(() => vi.advanceTimersByTime(0));
+    expect(at()).toBe(500);
     expect(paused(rail)).toBe(false);
-    expect(at()).toEqual([500, 0]);
-  });
-
-  it("막 흐르기 시작한 줄은 둘째 벌로 옮겨 지나간 쪽으로도 밀 자리를 둔다", () => {
-    const { rail } = renderRail();
-    const at = layOut(rail, 100);
-    fireEvent.pointerEnter(rail, mouse);
-    expect(at()).toEqual([0, 1100]);
-    fireEvent.pointerLeave(rail, mouse);
-    act(() => vi.advanceTimersByTime(0));
-    expect(at()).toEqual([100, 0]);
   });
 
   it.each([
     ["왼쪽으로 끌면 다음 이벤트로", -150, 650],
     ["오른쪽으로 끌면 지나간 이벤트로", 150, 350],
     ["처음을 넘으면 끝에서 이어진다", 600, 900],
-  ])("마우스로 끈다: %s", (_, by, scrollLeft) => {
+  ])("마우스로 끈다: %s", (_, by, flowed) => {
     const { rail } = renderRail();
     const at = layOut(rail, 500);
-    fireEvent.pointerEnter(rail, mouse);
     fireEvent.pointerDown(rail, { ...mouse, clientX: 200 });
+    expect(paused(rail)).toBe(true);
     fireEvent.pointerMove(rail, { ...mouse, clientX: 200 + by });
-    expect(at()).toEqual([0, scrollLeft]);
+    expect(at()).toBe(flowed);
     // 줄 밖에서 놓아도 끝까지 받는다.
     expect(rail.setPointerCapture).toHaveBeenCalledWith(1);
     fireEvent.pointerUp(rail, { ...mouse, buttons: 0 });
+    expect(paused(rail)).toBe(false);
     fireEvent.pointerMove(rail, { ...mouse, buttons: 0, clientX: 0 });
-    expect(at()).toEqual([0, scrollLeft]);
+    expect(at()).toBe(flowed);
+  });
+
+  it("누른 채 끌지 않고 줄 밖으로 나가면 놓은 것으로 본다", () => {
+    const { rail } = renderRail();
+    layOut(rail, 500);
+    fireEvent.pointerDown(rail, { ...mouse, clientX: 200 });
+    fireEvent.pointerLeave(rail, mouse);
+    expect(paused(rail)).toBe(false);
   });
 
   it("끌고 놓은 것은 누른 것이 아니다. 조금 흔들린 것은 누른 것이고, Enter 는 늘 간다", () => {
@@ -202,7 +225,6 @@ describe("지금 진행 중 — 흐르는 줄", () => {
       fireEvent.pointerMove(rail, { ...mouse, clientX: 200 + by });
       fireEvent.pointerUp(rail, { ...mouse, buttons: 0 });
     };
-    fireEvent.pointerEnter(rail, mouse);
     press(3);
     expect(clickGoes(rail)).toBe(true);
     press(-40);
@@ -212,61 +234,107 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     expect(clickGoes(rail)).toBe(true);
   });
 
-  it("손을 대고 있는 동안은 멈추고, 떼고 3초 뒤 민 자리에서 다시 흐른다", () => {
+  it("트랙패드로 옆으로 밀면 줄이 밀리고, 위아래로 굴리면 쪽에 맡긴다", () => {
     const { rail } = renderRail();
     const at = layOut(rail, 500);
-    fireEvent.touchStart(rail, finger(rail));
-    expect(paused(rail)).toBe(true);
+    expect(fireEvent.wheel(rail, { deltaX: 80, deltaY: 10 })).toBe(false);
+    expect(at()).toBe(580);
+    expect(fireEvent.wheel(rail, { deltaX: 10, deltaY: 80 })).toBe(true);
+    expect(at()).toBe(580);
+  });
+
+  it("손을 대고 있는 동안은 멈추고, 천천히 밀고 떼면 3초 뒤 그 자리에서 다시 흐른다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    pointerAt(rail, "pointerDown", 1000, 200);
     act(() => vi.advanceTimersByTime(10_000));
     expect(paused(rail)).toBe(true);
-    rail.scrollLeft = 800;
-    fireEvent.scroll(rail);
-    fireEvent.touchEnd(rail, { touches: [] });
-    // 손을 뗀 뒤에도 미끄러지면 멎은 때부터 센다.
-    act(() => vi.advanceTimersByTime(2000));
-    rail.scrollLeft = 1200;
-    fireEvent.scroll(rail);
+    pointerAt(rail, "pointerMove", 1200, 260);
+    expect(at()).toBe(440);
+    // 멈춘 채 있다가 떼면 미끄러지지 않는다.
+    pointerAt(rail, "pointerUp", 1500, 260);
     act(() => vi.advanceTimersByTime(2900));
     expect(paused(rail)).toBe(true);
     act(() => vi.advanceTimersByTime(100));
     expect(paused(rail)).toBe(false);
-    expect(at()).toEqual([200, 0]);
-    // 0 으로 돌린 스크롤 알림으로는 다시 멈추지 않는다.
-    fireEvent.scroll(rail);
+    expect(at()).toBe(440);
+  });
+
+  it("밀던 손을 떼면 미끄러지다 멎고, 멎은 때부터 3초를 센다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    pointerAt(rail, "pointerDown", 1000, 300);
+    for (let i = 1; i <= 5; i++) pointerAt(rail, "pointerMove", 1000 + i * 16, 300 - i * 8);
+    pointerAt(rail, "pointerUp", 1085, 260);
+    expect(at()).toBe(540);
+    // 0.5px/ms 로 놓았다: 멎기까지 0.5 × 325 ≒ 160px 를 더 간다.
+    act(() => vi.advanceTimersByTime(2000));
+    expect(at()).toBeGreaterThan(660);
+    expect(at()).toBeLessThan(720);
+    const settled = at();
+    expect(paused(rail)).toBe(true);
+    act(() => vi.advanceTimersByTime(3000));
     expect(paused(rail)).toBe(false);
+    expect(at()).toBe(settled);
+  });
+
+  it("미끄러지는 줄을 누르면 그 자리에 멈추고, 링크로 가지 않는다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    pointerAt(rail, "pointerDown", 1000, 300);
+    for (let i = 1; i <= 5; i++) pointerAt(rail, "pointerMove", 1000 + i * 16, 300 - i * 8);
+    pointerAt(rail, "pointerUp", 1085, 260);
+    act(() => vi.advanceTimersByTime(100));
+    const caught = at();
+    expect(caught).toBeGreaterThan(540);
+    pointerAt(rail, "pointerDown", 1200, 200);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(at()).toBe(caught);
+    expect(paused(rail)).toBe(true);
+    pointerAt(rail, "pointerUp", 1300, 200);
+    expect(clickGoes(rail)).toBe(false);
+  });
+
+  it("위아래로 밀어 브라우저가 쪽을 밀기 시작하면(pointercancel) 미끄러지지 않고 3초 뒤 다시 흐른다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    pointerAt(rail, "pointerDown", 1000, 200);
+    pointerAt(rail, "pointerMove", 1016, 203);
+    pointerAt(rail, "pointerCancel", 1030, 203);
+    act(() => vi.advanceTimersByTime(2999));
+    expect(paused(rail)).toBe(true);
+    act(() => vi.advanceTimersByTime(1));
+    expect(paused(rail)).toBe(false);
+    expect(at()).toBe(500);
   });
 
   it("톡 누르면 링크로 가고, 멈추려고 누르고 있던 손을 떼면 가지 않는다", () => {
-    vi.useRealTimers(); // 누른 시간은 이벤트의 시각으로 센다
     const { rail } = renderRail();
     layOut(rail, 500);
-    const at = (timeStamp: number, event: Event) => {
-      Object.defineProperty(event, "timeStamp", { value: timeStamp });
-      fireEvent(rail, event);
-    };
-    at(1000, createEvent.touchStart(rail, finger(rail)));
-    at(1100, createEvent.touchEnd(rail, { touches: [] }));
+    pointerAt(rail, "pointerDown", 1000, 200);
+    pointerAt(rail, "pointerUp", 1100, 200);
     expect(clickGoes(rail)).toBe(true);
-    at(2000, createEvent.touchStart(rail, finger(rail)));
+    pointerAt(rail, "pointerDown", 2000, 200);
     // 누르고 있을 때 링크 메뉴가 뜨지 않는다. 손을 뗀 뒤(마우스 오른쪽)는 그대로 뜬다.
     expect(fireEvent.contextMenu(rail)).toBe(false);
-    at(3000, createEvent.touchEnd(rail, { touches: [] }));
+    pointerAt(rail, "pointerUp", 3000, 200);
     expect(fireEvent.contextMenu(rail)).toBe(true);
     expect(clickGoes(rail)).toBe(false);
   });
 
-  it("움직임 줄이기라 흐르지 않으면 민 자리를 그대로 두고, 끌면 끝에서 멈춘다", () => {
+  it("움직임 줄이기라 흐르지 않으면 스크롤로 민다: 마우스로 끄는 것만 옮겨 주고 손가락은 브라우저에 맡긴다", () => {
     const { rail } = renderRail();
     rail.setPointerCapture = vi.fn();
     rail.scrollLeft = 300;
-    fireEvent.pointerEnter(rail, mouse);
     fireEvent.pointerDown(rail, { ...mouse, clientX: 200 });
     fireEvent.pointerMove(rail, { ...mouse, clientX: 100 });
     expect(rail.scrollLeft).toBe(400);
     fireEvent.pointerUp(rail, { ...mouse, buttons: 0 });
-    fireEvent.pointerLeave(rail, mouse);
-    act(() => vi.advanceTimersByTime(0));
     expect(rail.scrollLeft).toBe(400);
+    pointerAt(rail, "pointerDown", 1000, 200);
+    pointerAt(rail, "pointerMove", 1016, 100);
+    expect(rail.scrollLeft).toBe(400);
+    expect(fireEvent.wheel(rail, { deltaX: 80, deltaY: 0 })).toBe(true);
   });
 
   describe("카드에 포커스가 갈 때", () => {
@@ -279,8 +347,11 @@ describe("지금 진행 중 — 흐르는 줄", () => {
       const at = layOut(rail, 500);
       rail.getBoundingClientRect = () => new DOMRect(0, 0, 800, 76);
       const list = rail.children[0] as HTMLElement;
+      // 화면 좌표는 움직임의 시각과 소수점 아래에서 조금 어긋난다.
+      const start = -500 - 1e-9;
+      list.getBoundingClientRect = () => new DOMRect(start, 0, 1000, 68);
       Array.from(list.children).forEach((li, i) => {
-        li.getBoundingClientRect = () => new DOMRect(200 * i - 500, 0, 192, 68);
+        li.getBoundingClientRect = () => new DOMRect(start + 200 * i, 0, 192, 68);
       });
       const card = within(list).getAllByRole("link")[index];
       card.matches = (selector) => (selector === ":focus-visible" ? focusVisible : Element.prototype.matches.call(card, selector));
@@ -289,15 +360,19 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     }
 
     it("줄 밖으로 흘러간 카드면 그 카드를 시작선으로 데려온다", () => {
-      expect(focusCard(1, true)).toEqual([200, 0]);
+      expect(focusCard(1, true)).toBe(200);
+    });
+
+    it("첫 카드는 한 바퀴의 처음으로 데려온다: 끝으로 감기면 둘째 벌만 보이고 포커스가 간 카드는 줄 밖이다", () => {
+      expect(focusCard(0, true)).toBe(0);
     });
 
     it("보이는 카드면 그대로 둔다", () => {
-      expect(focusCard(3, true)).toEqual([500, 0]);
+      expect(focusCard(3, true)).toBe(500);
     });
 
     it("마우스로 누른 카드는 옮기지 않는다: 누르는 중에 카드가 달아나면 링크가 눌리지 않는다", () => {
-      expect(focusCard(1, false)).toEqual([500, 0]);
+      expect(focusCard(1, false)).toBe(500);
     });
   });
 });
