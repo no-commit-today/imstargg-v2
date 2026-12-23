@@ -1,4 +1,4 @@
-/* ImStarGG — generated from tokens.json (1796629559-266f), 디자인 캔버스용 */
+/* ImStarGG — generated from tokens.json (1798033677-9cb1), 디자인 캔버스용 */
 :root, [data-theme="light"] {
   --canvas: #f2f3f5;
   --surface: #ffffff;
@@ -22,8 +22,6 @@
   --header-ink-2: #9aa0ab;
   --header-field: #2b3039;
   --brand: #ffc60a;
-  --p1-bg: #fff3c4;
-  --p1-ink: var(--ink);
   --win-bg: #2563d9;
   --up: #2563d9;
   --down: #b42318;
@@ -109,8 +107,6 @@
   --header-ink-2: #9e9ea4;
   --header-field: #2c2c35;
   --brand: #ffc60a;
-  --p1-bg: #2b2410;
-  --p1-ink: #ffc60a;
   --win-bg: #6699f3;
   --up: #6699f3;
   --down: #ff9f97;
@@ -202,11 +198,11 @@
   --avatar-36: 36px;
   --avatar-64: 64px;
   --content-max: 1280px;
-  --content-max-mobile: 720px;
   --gutter-desktop: 24px;
   --gutter-mobile: 16px;
-  --breakpoint-desktop: 1024px;
-  --breakpoint-center: 768px;
+  --breakpoint-desktop: 744px;
+  --breakpoint-wide: 1024px;
+  --breakpoint-side: 1200px;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-game: "KoBrawl Gothic", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }

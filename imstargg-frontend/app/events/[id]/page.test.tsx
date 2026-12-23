@@ -49,12 +49,13 @@ describe("/events/[id]", () => {
     expect(await generateStaticParams()).toEqual([]);
   });
 
-  it("하위 화면 헤더(제목 = 맵 이름, 이벤트 메뉴) · h1 · 표", async () => {
+  it("헤더(부모인 이벤트 메뉴 켬) · 머리(맵 이름 h1 · 전투 수) · 표", async () => {
     renderWithRouter(await Page(params("15001330")), { pathname: "/events/15001330" });
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "인기 급증" })).toBeInTheDocument();
+    expect(within(main).getByRole("region", { name: "인기 급증" })).toHaveTextContent("5,000전투 · 최근 업데이트: ");
     expect(within(main).getByRole("table", { name: "이벤트 통계" })).toHaveTextContent("51.2%");
-    expect(screen.getAllByRole("link", { name: "이벤트" }).some((a) => a.getAttribute("aria-current") === "page")).toBe(true);
+    expect(screen.getAllByRole("link", { name: "이벤트" }).some((a) => a.getAttribute("aria-current") === "true")).toBe(true);
   });
 
   it("없는 이벤트 · 숫자가 아닌 id 는 notFound", async () => {

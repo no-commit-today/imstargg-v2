@@ -29,13 +29,14 @@ pnpm test:e2e         # 픽스처로 빌드해 127.0.0.1:3100 에 띄우고 Play
 | `src/ds` | 디자인 시스템: 동기화한 CSS + props 만으로 그리는 부품 | React · radix-ui · lucide-react · clsx · `next/link`, `lib` · `ds` |
 | `src/domains/<d>` | 도메인 데이터: dto · api · model · 순수 계산 · queries | `lib` · `src/domains` 의 쿼리 키 · `domains/enums` · 허용된 다른 도메인. react-query 는 `queries.ts` 만, `.tsx` 없음 |
 | `src/features/<f>` | 도메인을 알고 둘 이상의 주소(또는 셸)가 쓰는 UI | React · Next · react-query, `lib` · `web` · `ds` · `domains` · 같은 기능 |
-| `src/shell` | 헤더 · 하단 탭 · 푸터 | React · Next, `lib` · `web` · `ds` · `features`, `domains` 의 타입만 |
+| `src/shell` | 헤더 · 푸터 | React · Next, `lib` · `web` · `ds` · `features`, `domains` 의 타입만 |
 | `app/<경로>` | 주소(Next 규약 파일) + 그 주소만 쓰는 `_components` · `_lib` | `src` 전체, 같은 최상위 경로의 `_components` · `_lib` |
 
 - 도메인 사이는 player → brawler, battle → brawler · event, statistics → brawler 만. `domains/enums` 는 누구나 읽고 다른 도메인을 부르지 않는다.
 - `"use client"` 파일은 `domains/*/api` 의 값을 부르지 않는다(타입만). 클라이언트 데이터는 `queries.ts` 를 거친다.
 - 쿼리 키는 `src/domains` 의 한 곳에서만 만든다(인라인 배열 금지, ESLint 가 막는다).
-- `useSearchParams` 는 헤더 검색 칸 한 곳(`src/features/search`)만. ISR 주소는 서버에서 `searchParams` 를 읽지 않고, 주소 상태는 `src/web` 의 shallow 훅으로 바꾼다.
+- `useSearchParams` 는 헤더 검색 칸 한 곳(`src/features/search`)만. 같은 HTML 을 모두에게 내보내는 주소(목록 · 랭킹 · 상세)는 서버에서 `searchParams` 를 읽지 않고, 주소 상태는 `src/web` 의 shallow 훅으로 바꾼다.
+- 홈 · 목록 · 랭킹 · 사이트맵은 요청 때 그리고 CDN 에만 60초 둔다(`next.config.ts` 의 `CDN_ONLY_SOURCES`). `revalidate`(ISR)나 fetch 캐시를 쓰지 않는다: Amplify 는 인스턴스마다 Next 캐시가 따로라 빌드 때 값이 다시 나간다.
 - 검사: ESLint `no-restricted-imports`(별칭 · 패키지) + `tests/` 의 구조 테스트(실제 경로로 풀어 층 · 도메인 방향 · 순환 · 층이 아닌 `src` 폴더까지).
 
 ## 배치 규칙

@@ -7,10 +7,10 @@ import {
   Button,
   ButtonLink,
   DataTable,
-  Delta,
   FilterBar,
   FoldCard,
   NameCell,
+  RankCell,
   Skeleton,
   StateView,
   Select,
@@ -33,7 +33,7 @@ export type RankingCardProps = {
 };
 
 /**
- * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 국가는 주소에 남기지 않는 로컬 상태다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
+ * '콜트 랭킹 TOP 5'(보드 `#ranking`, 접는 카드). 표는 랭킹 화면과 같은 규칙이고, 카드가 좁아 클럽은 모든 폭에서 이름 아래 작은 줄이다(README DataTable). 국가는 주소에 남기지 않는 로컬 상태다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
  * 국가를 바꾸는 동안 앞 표를 두고 aria-busy.
  */
 export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) {
@@ -73,17 +73,14 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
     body = <StateView type="empty" message="랭킹 기록이 없어요" />;
   } else {
     body = (
-      <DataTable busy={query.isPlaceholderData} aria-label={`${brawler.name} 랭킹`}>
+      <DataTable layout="ranking" busy={query.isPlaceholderData} aria-label={`${brawler.name} 랭킹`}>
         <thead>
           <tr>
             <th className="isg-col-rank" scope="col">
               순위
             </th>
-            <th className="isg-col-num" scope="col">
-              변동
-            </th>
             <th scope="col">플레이어</th>
-            <th className="isg-col-num isg-num" scope="col">
+            <th className="isg-col-count isg-num" scope="col">
               트로피
             </th>
           </tr>
@@ -91,10 +88,7 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
         <tbody>
           {rows.map((r) => (
             <TableRow key={r.key}>
-              <td className="isg-table__rank isg-col-rank">{r.rank}</td>
-              <td>
-                <Delta type="rank" value={r.change} />
-              </td>
+              <RankCell rank={r.rank} change={r.change} />
               <NameCell
                 href={r.href}
                 name={r.name}
@@ -103,7 +97,9 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
                 avatar={<BrawlerAvatar type="player" name={r.name} imageUrl={r.iconUrl} decorative />}
                 sub={r.club}
               />
-              <td className="isg-num">{r.trophies}</td>
+              <td className="isg-num">
+                <span className="isg-table__strong">{r.trophies}</span>
+              </td>
             </TableRow>
           ))}
         </tbody>

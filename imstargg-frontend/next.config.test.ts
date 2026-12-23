@@ -13,8 +13,14 @@ describe("next.config", () => {
     );
   });
 
-  it("ISR 낡은 판 허용 시간은 1시간(기본 1년이면 CDN 이 하루 넘은 판을 내보낸다)", () => {
+  it("상세(ISR)의 낡은 판 허용 시간은 1시간(기본 1년이면 CDN 이 하루 넘은 판을 내보낸다)", () => {
     expect(nextConfig.expireTime).toBe(3600);
+  });
+
+  it("홈도 CDN 에만 잠깐 둔다(정확히 `/` 만이라 요청 때 그리는 플레이어 · 검색에는 붙지 않는다)", async () => {
+    const sources = ((await nextConfig.headers?.()) ?? []).map((h) => h.source);
+    expect(sources).toContain("/");
+    expect(sources.filter((s) => /[:*(]/.test(s) || s.startsWith("/players") || s.startsWith("/search"))).toEqual([]);
   });
 
   it("정확히 그 넷만 넘긴다(/players/[tag] · /clubs/[tag] 는 그대로)", async () => {

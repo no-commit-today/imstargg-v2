@@ -18,9 +18,9 @@ body{margin:0}
 <header class="isg-header" data-shape="desktop" style="font-family: var(--font-sans)">
   <div class="isg-header__bar isg-header__desktop">
     <sc-if value="{{showLogo}}" hint-placeholder-val="{{true}}">
-      <a class="isg-header__logo" href="Main.dc.html"><img src="/_blob/dfc52c5ddc83cc826541d6cc88afd2a1" alt="ImStarGG"></a>
+      <a class="isg-header__logo" href="Main.dc.html"><img src="/_blob/9b49ffa29fcaf6f38711e683283558ea" alt="ImStarGG"></a>
     </sc-if>
-    <nav class="isg-header__nav" aria-label="주 메뉴" style="{{navStyle}}">
+    <nav class="isg-header__nav" aria-label="주 메뉴">
       <a class="isg-header__nav-link" href="MetaDesktop.dc.html" aria-current="{{cur.brawlers}}"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a>
       <a class="isg-header__nav-link" href="MapsDesktop.dc.html" aria-current="{{cur.events}}"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a>
       <a class="isg-header__nav-link" href="RankingDesktop.dc.html" aria-current="{{cur.ranking}}"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a>
@@ -35,18 +35,17 @@ body{margin:0}
   </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"enum","options":["brawlers","events","ranking","none"],"default":"none"},"home":{"editor":"boolean","default":false},"query":{"editor":null,"default":""},"$preview":{"width":1440,"height":64}}'>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"enum","options":["brawlers","events","ranking","none"],"default":"none"},"detail":{"editor":"boolean","default":false},"home":{"editor":"boolean","default":false},"query":{"editor":null,"default":""},"$preview":{"width":1440,"height":64}}'>
 class Component extends DCLogic {
   renderVals() {
     const current = this.props.current ?? 'none';
-    const page = (k) => (current === k ? 'page' : undefined);
-    // 홈은 히어로에 큰 로고와 검색 칸이 있으므로 헤더에서 둘을 뺀다.
+    // detail: 상세 화면(브롤러 상세 · 이벤트 상세 · 클럽)이 켜는 부모 메뉴는 지금 쪽이 아니라 목록으로 가므로 aria-current="true" 다. 모양은 같다.
+    const page = (k) => (current === k ? (this.props.detail === true ? 'true' : 'page') : undefined);
+    // 홈은 히어로에 큰 로고와 검색 칸이 있으므로 헤더에서 둘을 뺀다. 첫 메뉴의 시작선은 디자인 시스템 AppHeader 가 맞춘다.
     const home = this.props.home === true;
     return {
       cur: { brawlers: page('brawlers'), events: page('events'), ranking: page('ranking') },
       showLogo: !home,
-      // 홈은 로고가 없어 첫 메뉴 칸의 안쪽 여백만큼 글자가 안으로 들어간다. 그만큼 당겨 내용 시작선에 맞춘다(외부 검토 2026-12-06)
-      navStyle: home ? 'margin-left: calc(-1 * var(--space-12))' : '',
       showSearch: !home,
       query: this.props.query ?? ''
     };

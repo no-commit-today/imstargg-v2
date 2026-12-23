@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import maps_boards as maps  # noqa: E402
+import parts  # noqa: E402
 import state_pins  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,9 +92,10 @@ def sort_button(label):
                icon(CHEVRON_DOWN, "isg-icon isg-icon--sm isg-table__sort-on")))
 
 
-def select(sr, value):
+def select(sr, value, pic=None):
+    img = '<img class="isg-select__img" src="%s" alt="">' % pic if pic else ''
     return ('<button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false">'
-            '<span class="isg-sr">%s </span><span class="isg-select__value">%s</span>%s</button>' % (sr, value, icon(CHEVRON_DOWN)))
+            '<span class="isg-sr">%s </span>%s<span class="isg-select__value">%s</span>%s</button>' % (sr, img, value, icon(CHEVRON_DOWN)))
 
 
 def pins(mates, href, names):
@@ -108,6 +110,16 @@ def pins(mates, href, names):
     return '<span class="isg-table__pins%s">%s</span>' % ("" if names else " isg-table__pins--bare", "".join(out))
 
 
+# 전체 대비의 색: 오름 · 내림. 0 은 수식어 없이 보조 글자색이다(디자인 시스템 DataTable 의 isg-table__diff, 사람 결정 2026-12-23)
+DIFF = {"+": "isg-table__diff isg-table__diff--up", "−": "isg-table__diff isg-table__diff--down", "±": "isg-table__diff"}
+
+
+def role_mark(role):
+    """이름 칸의 역할. 744 이상은 그림 + 이름, 미만은 그림만 보인다(마크업은 같다)."""
+    return ('<span class="isg-table__rolename" title="%s"><img class="isg-mark isg-table__role" src="%s" alt=""><span class="isg-table__role-name">%s</span></span>'
+            % (role, ROLE_ICON[role], role))
+
+
 def table(shape, rows, href):
     head = ('        <thead>\n          <tr>\n'
             '            <th class="isg-col-rank isg-col-desktop" scope="col">순위</th>\n'
@@ -115,10 +127,9 @@ def table(shape, rows, href):
             '            <th class="isg-col-tier" scope="col" aria-sort="descending">%s</th>\n'
             '            <th class="isg-col-num isg-num" scope="col">%s</th>\n'
             '            <th class="isg-col-num isg-num" scope="col">%s</th>\n'
-            '            <th class="isg-col-wide isg-num l-ban" scope="col">%s</th>\n'
+            '            <th class="isg-col-wide isg-col-ban isg-num l-ban" scope="col">%s</th>\n'
             '            <th class="isg-col-wide isg-num" scope="col">%s</th>\n'
             '            <th class="isg-col-wide isg-num" scope="col">%s</th>\n'
-            '            <th class="isg-col-desktop" scope="col">함께하면 좋은 브롤러</th>\n'
             '            <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>\n'
             '          </tr>\n        </thead>\n'
             % (sort_button("티어"), sort_button("승률"), sort_button("픽률"), sort_button("밴률"), sort_button("전체 대비"), sort_button("전투")))
@@ -134,8 +145,8 @@ def table(shape, rows, href):
             + '            <td>\n'
             '              <div class="isg-table__who"><span class="isg-avatar" data-rarity="%s"><span class="isg-avatar__initial" aria-hidden="true">%s</span>'
             '<img class="isg-avatar__img" src="%s" alt=""></span><div class="isg-table__name"><span class="isg-table__title">%s</span>'
-            '<span class="isg-table__sub"><img class="isg-mark isg-table__role" src="%s" alt="%s" title="%s"></span></div></div>\n'
-            % (r["rarity"], r["name"][0], portrait, r["name"], ROLE_ICON[r["role"]], r["role"], r["role"])
+            '<span class="isg-table__sub">%s</span></div></div>\n'
+            % (r["rarity"], r["name"][0], portrait, r["name"], role_mark(r["role"]))
             + '              <a class="isg-table__link" href="%s" aria-label="%s"></a>\n' % (href, r["name"])
             + '            </td>\n'
             '            <td><span class="isg-tier isg-tier--%s" role="img" aria-label="티어 %s">%s</span></td>\n' % (r["tier"].lower(), r["tier"], r["tier"])
@@ -143,9 +154,8 @@ def table(shape, rows, href):
             + '            <td class="isg-num">%s</td>\n' % r["pick"]
             + '            <td class="isg-col-wide isg-num l-ban">%s</td>\n' % EXAMPLE_BAN[r["name"]]
             # 전체 대비: 한 줄 '+4.0%%p'. 전체 승률은 마우스를 올리면 보이는 title 이다(행 링크 위 isg-table__hint). Task 15 에서 와이어프레임의 두 줄 칸과 나란히 묻는다
-            + '            <td class="isg-col-wide isg-num"><span class="isg-table__hint" title="전체 승률 %s" style="color: var(--ink-2)">%s</span></td>\n' % (r["whole"], r["delta"])
+            + '            <td class="isg-col-wide isg-num"><span class="%s isg-table__hint" title="전체 승률 %s">%s</span></td>\n' % (DIFF[r["delta"][0]], r["whole"], r["delta"])
             + '            <td class="isg-col-wide isg-num">%s</td>\n' % r["games"]
-            + '            <td class="isg-col-desktop">%s</td>\n' % pins(r["mates"], href, False)
             + '            <td class="isg-col-toggle"><button class="isg-table__toggle" type="button" aria-label="%s 더 보기" aria-expanded="%s" aria-controls="%s">%s</button></td>\n'
             % (r["name"], "true" if expanded else "false", detail_id, icon(CHEVRON_DOWN))
             + '          </tr>\n'
@@ -153,7 +163,7 @@ def table(shape, rows, href):
             + '            <td colspan="5">\n'
             '              <dl class="isg-table__dl">\n'
             '                <div class="l-ban"><dt>밴률</dt><dd>%s</dd></div>\n' % EXAMPLE_BAN[r["name"]]
-            + '                <div><dt>전체 대비</dt><dd>%s</dd></div>\n' % r["delta"]
+            + '                <div><dt>전체 대비</dt><dd><span class="%s">%s</span></dd></div>\n' % (DIFF[r["delta"][0]], r["delta"])
             + '                <div><dt>전체 승률</dt><dd>%s</dd></div>\n' % r["whole"]
             + '                <div><dt>전투</dt><dd>%s</dd></div>\n' % r["games"]
             + '                <div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd>%s</dd></div>\n' % pins(r["mates"], href, True)
@@ -161,7 +171,7 @@ def table(shape, rows, href):
             '            </td>\n'
             '          </tr>\n')
     return ('    <div class="isg-table-wrap">\n'
-            '      <table class="isg-table isg-table--spread" data-shape="%s" aria-labelledby="stats-title">\n' % shape
+            '      <table class="isg-table isg-table--even" data-shape="%s" aria-labelledby="stats-title">\n' % shape
             + head + '        <tbody>\n' + ''.join(body) + '        </tbody>\n      </table>\n    </div>\n')
 
 
@@ -178,10 +188,10 @@ def rank_table(shape, href):
         body.append('          <tr class="isg-table__row"><td class="isg-table__rank isg-col-desktop">%d</td>'
                     '<td><div class="isg-table__who"><span class="isg-avatar" data-rarity="%s"><span class="isg-avatar__initial" aria-hidden="true">%s</span>'
                     '<img class="isg-avatar__img" src="%s" alt=""></span><div class="isg-table__name"><span class="isg-table__title">%s</span>'
-                    '<span class="isg-table__sub"><img class="isg-mark isg-table__role" src="%s" alt="%s" title="%s"></span></div></div>'
+                    '<span class="isg-table__sub">%s</span></div></div>'
                     '<a class="isg-table__link" href="%s" aria-label="%s"></a></td>'
                     '<td class="isg-num"><span class="isg-table__strong">%s위</span></td><td class="isg-num">%s</td></tr>\n'
-                    % (rank, RARITY[b["rarity"]], name[0], ASSETS["portrait"][str(b["id"])], name, ROLE_ICON[role], role, role, href, name,
+                    % (rank, RARITY[b["rarity"]], name[0], ASSETS["portrait"][str(b["id"])], name, role_mark(role), href, name,
                        avg, "{:,}".format(games)))
     return ('    <div class="isg-table-wrap l-rank-table">\n'
             '      <table class="isg-table" data-shape="%s" aria-labelledby="stats-title">\n' % shape
@@ -194,10 +204,10 @@ def rank_table(shape, href):
 def state(kind):
     """표 자리의 상태 칸(디자인 시스템 StateView 의 정해진 문구, 점검 F7). 미지원은 버튼 없음, 0건은 '초기화'."""
     if kind == "unsupported":
-        return ('    <div class="isg-card"><div class="isg-state" data-kind="unsupported">%s'
-                '<p class="isg-state__msg">이 모드는 통계를 제공하지 않아요</p></div></div>\n' % state_pins.pin("unsupported"))
-    return ('    <div class="isg-card"><div class="isg-state" data-kind="no-result">%s'
-            '<p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>'
+        return ('    <div class="isg-card"><div class="isg-state" data-type="unsupported">%s'
+                '<p class="isg-state__msg" role="status">이 모드는 통계를 제공하지 않아요</p></div></div>\n' % state_pins.pin("unsupported"))
+    return ('    <div class="isg-card"><div class="isg-state" data-type="no-result">%s'
+            '<p class="isg-state__msg" role="status">해당 조건에 통계 데이터가 없어요</p>'
             '<button class="isg-btn isg-btn--secondary" type="button">초기화</button></div></div>\n' % state_pins.pin("no-result"))
 
 
@@ -206,25 +216,33 @@ def k(kinds, html):
     return '<div class="l-k %s">%s</div>' % (" ".join("l-k-%s" % x for x in kinds), html)
 
 
-def hero_list(shape, event=None, key="l"):
-    """머리(사람 댓글 2026-12-06 "이벤트 목록 페이지의 카드를 여기에 그대로 쓰고 오른쪽에 빈 공간은 그냥 여백으로", 결정 기록 31장).
-    목록의 EventCard 를 그대로(같은 마크업 · 같은 폭 · 같은 칩 표기) 두고 오른쪽은 비워 둔다. 지금 쪽이라 링크가 아니다. h1 은 화면 밖 이름.
-    2단계 승인으로 확정했고 비교안 banner · card 는 지웠다(결정 기록 38장)."""
+# 상태 칩: 이 맵의 통계가 지금 쌓이는지(결정 기록 68장, 운영에 있다). 인기 급증은 로테이션에만 있고, 견본으로 경쟁전 맵 칩도 함께 그린다
+TAG_LIVE = parts.tag(ASSETS["front"]["icon_trophy"], "현재 진행 중")
+TAG_RANKED = parts.tag(ASSETS["front"]["icon_ranked_front"], "경쟁전 맵")
+
+
+def face(r):
+    return ('<span class="isg-avatar" data-rarity="%s"><span class="isg-avatar__initial" aria-hidden="true">%s</span><img class="isg-avatar__img" src="%s" alt=""></span>'
+            % (r["rarity"], r["name"][0], ASSETS["portrait"][str(r["id"])]))
+
+
+def best(rows, href):
+    """평소보다 승률이 높은 브롤러 셋: 표의 전체 대비가 + 인 것 가운데 높은 순(같으면 표에서 앞선 것)."""
+    value = lambda r: float(r["delta"].strip("±%p").replace("−", "-"))  # noqa: E731
+    top = sorted((r for r in rows if value(r) > 0), key=lambda r: -value(r))[:3]
+    return [(face(r), r["name"], r["delta"], href) for r in top]
+
+
+def map_head(shape, battles="", event=None, key="l", tags=(), picks=()):
+    """머리 카드(사람 결정 2026-12-23 "A 안 가로 머리로 해줘.", 결정 기록 78장). 31장의 '목록 카드 그대로 + 오른쪽 여백' 을 바꾼다."""
     eid, mid, name, end = event or (EVENT_ID, MODE_ID, MAP_NAME, END)
-    card = maps.card(eid, mid, name, "#", end, shape)
-    # 여는 <a …href="#"> 를 <div …> 로 바꾸고 닫는 </a> 도 바꾼다. 둘 중 하나만 바뀌면 아래 표가 링크 안으로 빨려 들어간다
-    # (2026-12-06 카드 뿌리에 isg-mode · data-mode 가 붙으며 여는 쪽 치환이 빗나가 표가 사라졌다, 결정 기록 47장)
-    card, n = re.subn(r'^<a (class="isg-event[^"]*"[^>]*?) href="#">', r'<div \1>', card, count=1)
-    assert n == 1 and card.endswith('</a>'), card[:80]
-    card = card[:-4] + '</div>'
-    board = ' data-board="mobile"' if shape == "mobile" else ''
-    return ('<section class="l-hero-list"%s aria-labelledby="map-title-%s">'
-            '<h1 id="map-title-%s" class="isg-sr">%s</h1><div class="l-hero-list__card">%s</div></section>' % (board, key, key, name, card))
+    mode_name, data_mode = maps.MODE[mid]
+    return parts.map_hero(shape, key, (mode_name, data_mode, ASSETS["mode"][str(mid)]), ASSETS["map"][str(eid)], name, battles, maps.left(end), tags, picks)
 
 
 def filters(shape):
     return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="거르기">%s%s</div>'
-            % (shape, select("티어 구간", "{{rangeLabel}}"), select("패치", PATCH_LABEL)))
+            % (shape, select("티어 구간", "{{rangeLabel}}", "{{rangeIcon}}"), select("패치", PATCH_LABEL)))
 
 
 HEAD = '''<!doctype html>
@@ -242,15 +260,6 @@ HEAD = '''<!doctype html>
 <helmet>
 <style>
 body{margin:0}
-/* 머리(결정 기록 31 · 38장): 목록 카드 그대로. 폭은 목록 격자의 한 칸(1440: 7열, 모바일: 3열)과 같고 오른쪽은 여백이다.
-   카드는 디자인 시스템 EventCard 그대로다(1796535177-27a3, 결정 기록 40장) */
-/* 목록과 같은 격자(maps_boards.grid)에 카드 하나를 둔다: 모든 폭에서 목록 카드 한 칸 폭이다(1024 는 6열, Task 15 렌더 확인) */
-.l-hero-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-12); }
-.l-hero-list[data-board="mobile"] { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-8); }
-/* 상세 머리 카드는 폭 152 까지(1024 목록 카드 153 이하, 디자인 시스템 EventCard, 사람 결정 2026-12-07) */
-.l-hero-list__card { max-width: 152px; }
-/* 바탕 · 칩은 디자인 시스템 EventCard 그대로다(1796534088-3dcd, 결정 기록 39장). 지금 쪽이라 링크가 아니어서 호버 · 누름에도 바뀌지 않게 둔다 */
-.l-hero-list .isg-event:hover, .l-hero-list .isg-event:active { background: color-mix(in srgb, var(--mode-bg, var(--surface)) 18%%, var(--surface)); }
 /* 조절 '종류'(점검 F7): 결과형(기본) · 순위형 견본 · 통계 미지원 모드 · 조건 0건. 지금 종류의 조각만 보인다 */
 .l-k { display: none; }
 [data-kind="result"] .l-k-result, [data-kind="rank"] .l-k-rank, [data-kind="unsupported"] .l-k-unsupported, [data-kind="empty"] .l-k-empty { display: contents; }
@@ -271,7 +280,7 @@ class Component extends DCLogic {
     const names = %s;
     // range: trophy 트로피 1,000+(기본) · ranked 마스터+(결과형 표에 밴률 열 · 펼친 칸 첫 항목, 값은 예시 — 결정 기록 70장)
     const range = this.props.range ?? 'trophy';
-    return { theme: this.props.theme ?? 'light', kind: kind, mapName: names[kind], range: range, rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+' };
+    return { theme: this.props.theme ?? 'light', kind: kind, mapName: names[kind], range: range, rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+', rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c' };
   }
 }
 </script>
@@ -281,14 +290,15 @@ class Component extends DCLogic {
 
 
 def board(shape, total, rows):
-    meta = "%s전투 · 최근 업데이트: 2시간 전" % "{:,}".format(total)
-    rank_meta = "%s전투 · 최근 업데이트: 2시간 전" % "{:,}".format(sum(g for _, _, g in RANK_ROWS))
+    battles = "%s전투" % "{:,}".format(total)
+    rank_battles = "%s전투" % "{:,}".format(sum(g for _, _, g in RANK_ROWS))
     href = "BrawlerDesktop.dc.html" if shape == "desktop" else "BrawlerMobile.dc.html"
-    # 머리 카드는 종류마다 그 이벤트(결과형 · 0건은 인기 급증, 순위형은 플라잉 판타지, 미지원은 대형 전투 분지)
-    heroes = (k(["result", "empty"], hero_list(shape)) + k(["rank"], hero_list(shape, RANK_EVENT, "r"))
-              + k(["unsupported"], hero_list(shape, UNSUPPORTED_EVENT, "u")))
-    meta_p = ('%s%s' % (k(["result"], '<p class="%s l-reset" style="color: var(--ink-2)">%s</p>' % ("small" if shape == "desktop" else "caption", meta)),
-                        k(["rank"], '<p class="%s l-reset" style="color: var(--ink-2)">%s</p>' % ("small" if shape == "desktop" else "caption", rank_meta))))
+    # 머리 카드는 종류마다 그 이벤트(결과형 · 0건은 인기 급증, 순위형은 플라잉 판타지, 미지원은 대형 전투 분지).
+    # 전투 수 · 갱신 시각은 맵 이름 아래다. 0건과 미지원은 두지 않는다. 상위 셋은 결과형에만 있다(순위형은 전체 대비가 없다)
+    heroes = (k(["result"], map_head(shape, battles, tags=(TAG_LIVE, TAG_RANKED), picks=best(rows, href)))
+              + k(["empty"], map_head(shape, key="e", tags=(TAG_LIVE, TAG_RANKED)))
+              + k(["rank"], map_head(shape, rank_battles, RANK_EVENT, "r", (TAG_LIVE,)))
+              + k(["unsupported"], map_head(shape, "", UNSUPPORTED_EVENT, "u")))
     # 미지원 모드는 거를 것이 없어 필터 · 메타 줄을 두지 않는다. 0건은 필터를 두고(초기화가 되돌릴 대상) 메타 줄은 뺀다
     stats = (k(["result"], table(shape, rows, href)) + k(["rank"], rank_table(shape, href))
              + k(["unsupported"], state("unsupported")) + k(["empty"], state("empty")))
@@ -296,9 +306,9 @@ def board(shape, total, rows):
         crumbs = ('<nav aria-label="경로"><ol class="l-row-4 small l-reset" style="list-style: none; padding: 0; color: var(--ink-2)">'
                   '<li><a href="MapsDesktop.dc.html" style="color: var(--ink-2)">이벤트</a></li><li aria-hidden="true">›</li>'
                   '<li><span aria-current="page" style="color: var(--ink)">{{mapName}}</span></li></ol></nav>')
-        bar = k(["result", "rank", "empty"], '<div class="l-row-12" style="justify-content: space-between">%s%s</div>' % (filters("desktop"), meta_p))
+        bar = k(["result", "rank", "empty"], filters("desktop"))
         return ('<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}" data-range="{{range}}">\n'
-                '  <dc-import name="HeaderDesktop" current="events" hint-size="100%%,64px"></dc-import>\n'
+                '  <dc-import name="HeaderDesktop" current="events" detail="{{true}}" hint-size="100%%,64px"></dc-import>\n'
                 '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
                 '    <div class="l-stack-16">%s%s</div>\n' % (crumbs, heroes)
                 + '    %s\n' % bar
@@ -307,25 +317,24 @@ def board(shape, total, rows):
                 + '  </main>\n'
                 '  <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>\n'
                 '</div>\n')
-    bar = k(["result", "rank", "empty"], '<div class="l-stack-8">%s<div style="align-self: flex-end">%s</div></div>' % (filters("mobile"), meta_p))
+    bar = k(["result", "rank", "empty"], filters("mobile"))
     return ('<div class="l-page" data-theme="{{theme}}" data-kind="{{kind}}" data-range="{{range}}">\n'
-            '  <dc-import name="TopBarMobile" mode="sub" title="{{mapName}}" hint-size="100%,48px"></dc-import>\n'
-            + '  <main class="l-main-mobile l-stack-16" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
+            '  <dc-import name="TopBarMobile" current="events" detail="{{true}}" hint-size="100%,48px"></dc-import>\n'
+            + '  <main class="l-main-mobile l-stack-12" style="flex: 1; padding-top: var(--space-12); padding-bottom: var(--space-32)">\n'
             '    %s\n' % heroes
             + '    %s\n' % bar
-            + '    <h2 id="stats-title" class="title-section l-reset">이벤트 통계</h2>\n'
+            + '    <h2 id="stats-title" class="isg-sr">이벤트 통계</h2>\n'
             + stats
             + '  </main>\n'
-            '  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>\n'
-            '  <dc-import name="TabBarMobile" current="events" hint-size="100%,0px"></dc-import>\n'
+            '  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>\n'
             '</div>\n')
 
 
 if __name__ == "__main__":
     total, rows = load_rows()
     for name, shape, title, size in (("MapDesktop", "desktop", "이벤트 상세 — 데스크탑", (1440, 1560)),
-                                     ("MapMobile", "mobile", "이벤트 상세 — 모바일", (390, 1720))):
-        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(HEAD % title + board(shape, total, rows) + TAIL % (size + (json.dumps(KIND_NAME, ensure_ascii=False),))), encoding="utf-8")
+                                     ("MapMobile", "mobile", "이벤트 상세 — 모바일", (390, 1560))):
+        (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + board(shape, total, rows) + TAIL % (size + (json.dumps(KIND_NAME, ensure_ascii=False),)), encoding="utf-8")
         print("%s.dc.html" % name)
     for r in rows:
         print(r["rank"], r["name"], r["role"], r["tier"], r["win"], r["delta"], r["pick"], r["games"], [m[1] for m in r["mates"]])

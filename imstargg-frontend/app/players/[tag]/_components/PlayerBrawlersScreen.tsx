@@ -162,16 +162,17 @@ export function PlayerBrawlersScreen({
       <h2 id={titleId} ref={focusRef} className="isg-sr">
         보유 브롤러
       </h2>
-      <div className="flex flex-col gap-12 md:flex-row md:items-center">
-        <SegmentedControl
-          label="전투 유형"
-          value={type}
-          options={TYPE_OPTIONS}
-          onValueChange={(v) => setParams({ type: v, season: null })}
-          fill
-        />
-        <Filters className="md:min-w-0 md:flex-auto">
-          <FilterBar>
+      <div className="flex flex-col gap-12 md:flex-row md:items-center md:gap-8">
+        {/* 744 미만에서 시즌은 유형과 한 줄이다: 밀리는 줄(FilterBar)의 화면 여백을 뺀다 */}
+        <div className="flex items-center gap-8 md:gap-12">
+          <SegmentedControl
+            label="전투 유형"
+            value={type}
+            options={TYPE_OPTIONS}
+            onValueChange={(v) => setParams({ type: v, season: null })}
+            fill
+          />
+          <FilterBar className="m-0 flex-none overflow-visible p-0">
             <Select
               label="시즌"
               value={season === null ? "" : String(season)}
@@ -180,6 +181,8 @@ export function PlayerBrawlersScreen({
               disabled={season === null}
             />
           </FilterBar>
+        </div>
+        <Filters className="md:min-w-0 md:flex-auto">
           <SearchField ref={nameRef} label="브롤러 이름 검색" placeholder="브롤러 이름" value={name} onValueChange={setName} />
           <FilterSort
             order={sort.order}

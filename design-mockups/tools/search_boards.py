@@ -173,8 +173,8 @@ def recent_drop(shape, empty):
 
 
 def none_card(shape):
-    return ('<div class="isg-card" data-shape="%s"><div class="isg-state" data-kind="no-result">%s'
-            '<p class="isg-state__msg">{{noneMsg}}</p></div></div>' % (shape, state_pins.pin("no-result")))
+    return ('<div class="isg-card" data-shape="%s"><div class="isg-state" data-type="no-result">%s'
+            '<p class="isg-state__msg" role="status">{{noneMsg}}</p></div></div>' % (shape, state_pins.pin("no-result")))
 
 
 def guide_btn(extra_style):
@@ -198,7 +198,7 @@ CSS = '''/* 통합 검색 결과(Task 18) */
 .l-subrank { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: top; }
 .l-subrank > img { flex: none; width: 16px; height: 16px; object-fit: contain; }
 /* 입력 전 최근 검색(모바일 검색 화면): 헤더 아래 전체 폭에 깐다(디자인 시스템 SearchDropdown --page, 점검 F16) */
-.l-recent-page { margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-16)) 0; }
+.l-recent-page { margin: 0 calc(-1 * var(--space-16)); }
 /* 조절 state: 지금 상태의 묶음만 보인다 */
 [data-state="result"] .l-st:not(.l-st-result), [data-state="none"] .l-st:not(.l-st-none), [data-state="tag"] .l-st:not(.l-st-tag),
 [data-state="recent"] .l-st:not(.l-st-recent), [data-state="recent-empty"] .l-st:not(.l-st-recent-empty) { display: none; }
@@ -236,13 +236,17 @@ def mobile():
     recent = '<div class="l-st l-st-recent l-recent-page">%s</div>' % recent_drop(m, False)
     recent_empty = '<div class="l-st l-st-recent-empty l-recent-page">%s</div>' % recent_drop(m, True)
     main = ('    <h1 class="isg-sr">{{heading}}</h1>\n'
-            '    <div class="l-row-8 l-guide" style="justify-content: flex-end">%s</div>\n'
-            '    %s\n    %s\n    %s\n    %s\n    %s\n' % (guide_btn("margin-right: calc(-1 * var(--space-12))"), result, none, tag, recent, recent_empty))
-    page = c.page_mobile("none", main, attrs=' data-state="{{state}}"', main_cls="l-stack-12", pad_top="var(--space-8)")
-    page = page.replace('<dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"', '<dc-import name="TopBarMobile" mode="search" query="{{query}}" hint-size="100%,56px"', 1)
-    return c.head("통합 검색 — 모바일", pb.CSS_BATTLE.split("/* 전투 행 */")[0] + CSS) + page + c.tail((390, 2400), STATE_MOBILE, COMPUTED)
+            # 위 한 줄에는 메뉴가 있어 검색 칸은 본문 첫 줄이다(결정 기록 78장). 칸이 바로 보여 위 한 줄의 검색 아이콘은 뺀다
+            '    <form class="l-row-8" role="search" action="SearchMobile.dc.html" style="flex-wrap: nowrap"><label class="isg-search" style="flex: 1; min-width: 0">%s<input class="isg-search__input" type="search" name="q" value="{{query}}" placeholder="#태그 또는 이름" aria-label="통합 검색">'
+            '<button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기">%s</button></label></form>\n'
+            '    <div class="l-row-8 l-guide" style="justify-content: flex-end; margin-top: calc(-1 * var(--space-8))">%s</div>\n'
+            '    %s\n    %s\n    %s\n    %s\n    %s\n' % (c.icon(c.SEARCH), c.icon(c.X), guide_btn("margin-right: calc(-1 * var(--space-12))"), result, none, tag, recent, recent_empty))
+    page = c.page_mobile("none", main, attrs=' data-state="{{state}}"', main_cls="l-stack-12", pad_top="var(--space-12)")
+    page = page.replace('<dc-import name="TopBarMobile" current="none"', '<dc-import name="TopBarMobile" current="none" search="{{false}}"', 1)
+    assert 'search="{{false}}"' in page
+    return c.head("통합 검색 — 모바일", pb.CSS_BATTLE.split("/* 전투 행 */")[0] + CSS) + page + c.tail((390, 1160), STATE_MOBILE, COMPUTED)
 
 
 if __name__ == "__main__":
-    c.write("SearchDesktop", state_pins.link(desktop()))
-    c.write("SearchMobile", state_pins.link(mobile()))
+    c.write("SearchDesktop", desktop())
+    c.write("SearchMobile", mobile())

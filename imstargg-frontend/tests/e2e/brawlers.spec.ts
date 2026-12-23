@@ -2,11 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * `/brawlers` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
- * - 첫 HTML: 티어 있는 브롤러 행 수(픽스처 result-all.json 의 tier 있는 107행)와 첫 행 승률 · 픽률.
- * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 에서 가로 넘침 0, 744 미만에서 누르는 대상 높이 44px 이상.
+ * - 첫 HTML: 티어 있는 브롤러 행 수(픽스처 result-all.json 의 tier 있는 107행)와 첫 행 역할 · 승률 · 픽률 · 스타플레이어.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1199 · 1200 · 1440 에서 가로 넘침 0, 744 미만에서 누르는 대상 높이 44px 이상.
  */
 
-const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1199, 1200, 1440];
 const TIERED_ROWS = 107;
 
 async function open(page: Page, width: number) {
@@ -45,15 +45,16 @@ async function hold(page: Page, match: (url: URL, headers: Record<string, string
   return { requested, release };
 }
 
-test("첫 HTML 에 티어 있는 브롤러 행과 첫 행 승률 · 픽률이 있다", async ({ request }) => {
+test("첫 HTML 에 티어 있는 브롤러 행과 첫 행 역할 · 승률 · 픽률 · 스타플레이어가 있다", async ({ request }) => {
   const html = await (await request.get("/brawlers")).text();
   expect(html.match(/class="isg-table__link"/g)?.length).toBe(TIERED_ROWS);
-  // 첫 행: 선더 프로그(16000111) 승률 0.6763… · 픽률 0.0229…
+  // 첫 행: 선더 프로그(16000111) 승률 0.6763… · 픽률 0.0229… · 스타플레이어 0.3093…
   const first = html.slice(html.indexOf('class="isg-table__row"'), html.indexOf('class="isg-table__detail"'));
   expect(first).toContain('aria-label="선더 프로그"');
+  expect(first).toContain(">투척수<");
   expect(first).toContain(">67.6%<");
   expect(first).toContain(">2.3%<");
-  expect(html).not.toContain("상대하기 어려운 브롤러</th>");
+  expect(first).toContain(">30.9%<");
 });
 
 for (const width of WIDTHS) {
@@ -96,19 +97,56 @@ for (const width of WIDTHS.filter((w) => w < 744)) {
   });
 }
 
+test("744px: 펼침 단추가 없고 상대 통계를 부르지 않는다", async ({ page }) => {
+  const enemy: string[] = [];
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname === "/v1/statistics/brawler/enemy/result") enemy.push(req.url());
+  });
+  await open(page, 744);
+  await hydrated(page);
+  await expect(page.getByRole("button", { name: /더 보기$/ })).toHaveCount(0);
+  expect(enemy).toEqual([]);
+});
+
+// 옆 칸(README TopList). 앞 패치의 답은 여기서 만든다: 최신 패치의 답에서 첫 행은 2%p 낮게, 둘째 행은 3%p 높게.
+test("1200px: 티어를 바꾸면 오르내린 브롤러 카드가 표와 함께 서고, 1199 에서는 옆 칸이 없다", async ({ page }) => {
+  await open(page, 1200);
+  await hydrated(page);
+  await page.route(
+    (url) => url.pathname === "/v1/statistics/brawler/result" && url.searchParams.get("patchDate") === "2026-11-03",
+    async (route) => {
+      const response = await route.fetch({ url: route.request().url().replace("2026-11-03", "2026-11-11") });
+      const body = await response.json();
+      body.items[0].winRate -= 0.02;
+      body.items[1].winRate += 0.03;
+      await route.fulfill({ response, json: body });
+    },
+  );
+  const table = page.getByRole("table", { name: "브롤러 티어 표" });
+  await page.getByRole("combobox", { name: /^티어 구간/ }).click();
+  await page.getByRole("option", { name: "트로피 2,000+" }).click();
+  await expect(page).toHaveURL(/tier=TROPHY_2000_PLUS/);
+  await expect(table).not.toHaveAttribute("aria-busy", "true");
+
+  const side = page.getByRole("complementary", { name: "지난 패치와 비교" });
+  const card = (name: string) => side.getByRole("region", { name }).getByRole("listitem");
+  await expect(card("지난 패치보다 오른 브롤러")).toHaveText([/선더 프로그승률 65\.6% → 67\.6%\+2\.0%p/]);
+  await expect(card("지난 패치보다 내린 브롤러")).toHaveText([/빈스승률 65\.0% → 62\.0%−3\.0%p/]);
+
+  await page.setViewportSize({ width: 1199, height: 900 });
+  await expect(side).toBeHidden();
+  await expect(table).toBeVisible();
+});
+
 // shallow 주소 훅은 Next 의 이동(history.pushState)도 들어야 한다: 같은 쪽으로 가는 메뉴 링크를 누르면 주소가 기본 조건이 되고
 // 셀렉트 · 표도 기본 조건으로 돌아온다(주소와 화면이 어긋나지 않는다).
 for (const [width, menu] of [
-  [1440, ".isg-header__nav"],
-  [390, ".isg-tabbar"],
+  [1440, ".isg-header__desktop"],
+  [390, ".isg-header__mobile"],
 ] as const) {
   test(`${width}px: 티어를 바꾼 뒤 '브롤러' 메뉴(${menu})로 /brawlers 에 오면 주소 · 셀렉트 · 표가 기본 조건이다`, async ({ page }) => {
     await open(page, width);
-    // 셀렉트를 누르기 전에 수화를 기다린다(rankings.spec 과 같다).
-    await page.waitForFunction(() => {
-      const buttons = Array.from(document.querySelectorAll("main button"));
-      return buttons.length > 0 && buttons.every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps")));
-    });
+    await hydrated(page);
     const tier = page.getByRole("combobox", { name: /^티어 구간/ });
     await tier.click();
     await page.getByRole("option", { name: "트로피 2,000+" }).click();
@@ -129,7 +167,8 @@ test("패치를 바꾸면 받는 동안 메타 줄은 앞 조건의 것이고, �
   await open(page, 1440);
   await hydrated(page);
   const table = page.getByRole("table", { name: "브롤러 티어 표" });
-  const meta = page.getByText(/전투 · 최근 업데이트: /);
+  // 전투 수 줄은 머리 띠에 있다(744 미만의 줄은 숨어 있다).
+  const meta = page.locator(".isg-pagehead__meta");
   await expect(meta).toBeVisible();
   const before = (await meta.textContent())!;
 
@@ -169,7 +208,7 @@ test("행 링크: 다음 쪽을 기다리는 동안 그 링크 안에만 대기 
   await expect(cell).not.toHaveCSS("color", ink3);
 
   const next = await hold(page, (url, headers) => url.pathname === href && headers["rsc"] === "1");
-  // 행 전체를 덮는 링크의 왼쪽 위(순위 칸)를 누른다: 가운데에는 행 링크 위에 올린 핀 · 단추가 있을 수 있다.
+  // 행 전체를 덮는 링크의 왼쪽 위(순위 칸)를 누른다.
   await link.click({ position: { x: 8, y: 8 } });
   await next.requested;
   await expect(link.locator("span.isg-pending")).toHaveCount(1);

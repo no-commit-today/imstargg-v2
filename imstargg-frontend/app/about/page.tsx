@@ -24,7 +24,7 @@ const INLINK = "text-ink underline";
 export default function AboutPage() {
   return (
     <>
-      <SiteHeader current="none" variant="root" />
+      <SiteHeader menu={null} />
       <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-32 md:pt-32 md:pb-48`}>
         <article className="flex w-full max-w-720 flex-col gap-24 md:gap-32">
           <h1 className="isg-page-title">소개</h1>

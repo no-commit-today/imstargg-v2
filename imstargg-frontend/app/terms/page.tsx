@@ -123,7 +123,7 @@ const TOC = SECTIONS.map(({ id, title }) => ({ id, title }));
 export default function TermsPage() {
   return (
     <>
-      <SiteHeader current="none" variant="root" />
+      <SiteHeader menu={null} />
       <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-24 pb-32 md:gap-32 md:pt-32 md:pb-48`}>
         <div className="flex flex-col gap-4">
           <h1 className="isg-page-title">이용약관</h1>

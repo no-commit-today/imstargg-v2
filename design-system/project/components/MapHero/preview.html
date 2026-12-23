@@ -1,0 +1,215 @@
+<!-- @dsCard group="데이터 표시" height=2680 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapHero</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-phone { display: grid; grid-template-columns: minmax(0, 358px); gap: var(--space-12); } /* 390 폭 화면의 내용 폭 */
+  .pv-narrow { display: grid; grid-template-columns: minmax(0, 328px); gap: var(--space-12); } /* 360 폭 화면의 내용 폭 */
+  @media (min-width: 1024px) { .pv-phone { grid-template-columns: repeat(2, 358px); align-items: start; } .pv-narrow { grid-template-columns: repeat(2, 328px); align-items: start; } }
+  .pv-scroll { overflow-x: auto; padding: 4px; }
+  .pv-desktop { display: grid; gap: var(--space-16); min-width: 976px; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">폭에 따라 · 744 미만은 맵 | 이름과 셋, 744 이상은 맵 | 이름 | 셋(1024 부터 크게)</p>
+      <section class="isg-maphero isg-mode" data-mode="brawl-ball" aria-labelledby="map-1" data-cols="2,3">
+        <div class="isg-maphero__map"><img src="/_blob/fe1fcb3a16d522e15309d035d73f4619" alt="뒷마당 월드컵 맵"><span class="isg-event__left">8시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt="">브롤볼</p>
+          <h1 id="map-1" class="isg-page-title">뒷마당 월드컵</h1>
+          <p class="isg-maphero__meta"><span>290,962전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">파</span><img class="isg-avatar__img" src="/_blob/171c546d26dcdbe3b58894be7b2287dd" alt=""></span><span class="isg-maphero__pick-name">파이퍼</span><strong>+5.7%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">바</span><img class="isg-avatar__img" src="/_blob/66683f46038e16c48cc608c7193007db" alt=""></span><span class="isg-maphero__pick-name">바이런</span><strong>+4.4%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">스</span><img class="isg-avatar__img" src="/_blob/38ca09a62ac4c735607751fe8507ee56" alt=""></span><span class="isg-maphero__pick-name">스파이크</span><strong>+4.0%p</strong></a></li>
+        </ol></div>
+      </section>
+  </section>
+  <section>
+    <p class="pv-label">744 미만 · 셋이 있는 이벤트 · 대기(가운데)와 그림이 없는 얼굴(오른쪽)</p>
+    <div class="pv-phone">
+      <section class="isg-maphero isg-mode" data-mode="brawl-ball" data-shape="mobile" aria-labelledby="map-2">
+        <div class="isg-maphero__map"><img src="/_blob/fe1fcb3a16d522e15309d035d73f4619" alt="뒷마당 월드컵 맵"><span class="isg-event__left">8시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt="">브롤볼</p>
+          <p id="map-2" class="isg-page-title">뒷마당 월드컵</p>
+          <p class="isg-maphero__meta"><span>290,962전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">파</span><img class="isg-avatar__img" src="/_blob/171c546d26dcdbe3b58894be7b2287dd" alt=""></span><span class="isg-maphero__pick-name">파이퍼</span><strong>+5.7%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">바</span><img class="isg-avatar__img" src="/_blob/66683f46038e16c48cc608c7193007db" alt=""></span><span class="isg-maphero__pick-name">바이런</span><strong>+4.4%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">스</span><img class="isg-avatar__img" src="/_blob/38ca09a62ac4c735607751fe8507ee56" alt=""></span><span class="isg-maphero__pick-name">스파이크</span><strong>+4.0%p</strong></a></li>
+        </ol></div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="gem-grab" data-shape="mobile" aria-labelledby="map-3">
+        <div class="isg-maphero__map"><img src="/_blob/0bd4b3f87cbac58143c76c02f2854acd" alt="이중 곡선 맵"></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt="">젬그랩</p>
+          <p id="map-3" class="isg-page-title">이중 곡선</p>
+          <p class="isg-maphero__meta"><span>84,310전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">콜</span><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><span class="isg-maphero__pick-name">콜트</span><strong>+3.2%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">모</span><img class="isg-avatar__img" src="/_blob/990396d484675f14627337e717113b62" alt=""></span><span class="isg-maphero__pick-name">모티스</span><strong>+2.9%p</strong><span class="isg-pending" aria-hidden="true"></span></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="super-rare"><span class="isg-avatar__initial" aria-hidden="true">틱</span></span><span class="isg-maphero__pick-name">틱</span><strong>+2.6%p</strong></a></li>
+        </ol></div>
+      </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">744 미만 · 360 폭 · 긴 맵 이름 · 칩 둘 · 긴 브롤러 이름</p>
+    <div class="pv-narrow">
+      <section class="isg-maphero isg-mode" data-mode="hot-zone" data-shape="mobile" aria-labelledby="map-4">
+        <div class="isg-maphero__map"><img src="/_blob/0bd4b3f87cbac58143c76c02f2854acd" alt="되돌아온 협곡의 마지막 결투장 맵"><span class="isg-event__left">12시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt="">핫존</p>
+          <p id="map-4" class="isg-page-title">되돌아온 협곡의 마지막 결투장</p>
+          <p class="isg-maphero__meta"><span>1,290,962전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="super-rare"><span class="isg-avatar__initial" aria-hidden="true">다</span><img class="isg-avatar__img" src="/_blob/18b7d015fe71ee817a76b5cfc89e5255" alt=""></span><span class="isg-maphero__pick-name">다이너마이크</span><strong>+12.4%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">래</span><img class="isg-avatar__img" src="/_blob/9cda57bf9db0b7c08c9050682613bad1" alt=""></span><span class="isg-maphero__pick-name">래리 &amp; 로리</span><strong>+6.1%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><span class="isg-avatar__initial" aria-hidden="true">카</span><img class="isg-avatar__img" src="/_blob/211f5e348873f061b9e033529c4955b6" alt=""></span><span class="isg-maphero__pick-name">카제</span><strong>+5.8%p</strong></a></li>
+        </ol></div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="showdown" data-shape="mobile" aria-labelledby="map-5">
+        <div class="isg-maphero__map"><img src="/_blob/92d849421ec24e23454d449c5f7c48c4" alt="되돌아온 협곡의 마지막 결투장 맵"><span class="isg-event__left">12시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt="">솔로 쇼다운</p>
+          <p id="map-5" class="isg-page-title">되돌아온 협곡의 마지막 결투장</p>
+          <p class="isg-maphero__meta"><span>1,205,968전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">744 미만 · 셋이 없는 이벤트: 순위형 · 통계 0건 · 통계 미지원(맵 그림 없음) · 색을 정하지 않은 모드</p>
+    <div class="pv-phone">
+      <section class="isg-maphero isg-mode" data-mode="showdown" data-shape="mobile" aria-labelledby="map-6">
+        <div class="isg-maphero__map"><img src="/_blob/92d849421ec24e23454d449c5f7c48c4" alt="출입 통제 커뮤니티 맵"><span class="isg-event__left">20시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt="">솔로 쇼다운</p>
+          <p id="map-6" class="isg-page-title">출입 통제 커뮤니티</p>
+          <p class="isg-maphero__meta"><span>205,968전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li></ul>
+        </div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="knockout" data-shape="mobile" aria-labelledby="map-7">
+        <div class="isg-maphero__map"><img src="/_blob/b9f598745447c2e43f2d4e109790f38c" alt="벨스 락 맵"><span class="isg-event__left">9시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt="">녹아웃</p>
+          <p id="map-7" class="isg-page-title">벨스 락</p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="clean-out" data-shape="mobile" aria-labelledby="map-8">
+        <div class="isg-maphero__map"><img class="isg-maphero__icon" src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt=""><span class="isg-event__left">45분 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt="">5대5 클린 아웃</p>
+          <p id="map-8" class="isg-page-title">대형 전투 분지</p>
+        </div>
+      </section>
+      <section class="isg-maphero isg-mode" data-shape="mobile" aria-labelledby="map-9">
+        <div class="isg-maphero__map"><img src="/_blob/03fac599e591979857ab94ef6e9975d3" alt="트리플 더블 맵"></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt="">바스켓 브롤</p>
+          <p id="map-9" class="isg-page-title">트리플 더블</p>
+          <p class="isg-maphero__meta"><span>12,480전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">1024 이상</p>
+    <div class="pv-scroll"><div class="pv-desktop">
+      <section class="isg-maphero isg-mode" data-mode="brawl-ball" data-shape="desktop" aria-labelledby="map-10">
+        <div class="isg-maphero__map"><img src="/_blob/fe1fcb3a16d522e15309d035d73f4619" alt="뒷마당 월드컵 맵"><span class="isg-event__left">8시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt="">브롤볼</p>
+          <p id="map-10" class="isg-page-title">뒷마당 월드컵</p>
+          <p class="isg-maphero__meta"><span>290,962전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">파</span><img class="isg-avatar__img" src="/_blob/171c546d26dcdbe3b58894be7b2287dd" alt=""></span><span class="isg-maphero__pick-name">파이퍼</span><strong>+5.7%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">바</span><img class="isg-avatar__img" src="/_blob/66683f46038e16c48cc608c7193007db" alt=""></span><span class="isg-maphero__pick-name">바이런</span><strong>+4.4%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">스</span><img class="isg-avatar__img" src="/_blob/38ca09a62ac4c735607751fe8507ee56" alt=""></span><span class="isg-maphero__pick-name">스파이크</span><strong>+4.0%p</strong></a></li>
+        </ol></div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="hot-zone" data-shape="desktop" aria-labelledby="map-11">
+        <div class="isg-maphero__map"><img src="/_blob/0bd4b3f87cbac58143c76c02f2854acd" alt="되돌아온 협곡의 마지막 결투장 맵"><span class="isg-event__left">12시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt="">핫존</p>
+          <p id="map-11" class="isg-page-title">되돌아온 협곡의 마지막 결투장</p>
+          <p class="isg-maphero__meta"><span>1,290,962전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="super-rare"><span class="isg-avatar__initial" aria-hidden="true">다</span><img class="isg-avatar__img" src="/_blob/18b7d015fe71ee817a76b5cfc89e5255" alt=""></span><span class="isg-maphero__pick-name">다이너마이크</span><strong>+12.4%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">래</span><img class="isg-avatar__img" src="/_blob/9cda57bf9db0b7c08c9050682613bad1" alt=""></span><span class="isg-maphero__pick-name">래리 &amp; 로리</span><strong>+6.1%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><span class="isg-avatar__initial" aria-hidden="true">카</span><img class="isg-avatar__img" src="/_blob/211f5e348873f061b9e033529c4955b6" alt=""></span><span class="isg-maphero__pick-name">카제</span><strong>+5.8%p</strong></a></li>
+        </ol></div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="gem-grab" data-shape="desktop" aria-labelledby="map-12">
+        <div class="isg-maphero__map"><img src="/_blob/0bd4b3f87cbac58143c76c02f2854acd" alt="이중 곡선 맵"></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt="">젬그랩</p>
+          <p id="map-12" class="isg-page-title">이중 곡선</p>
+          <p class="isg-maphero__meta"><span>84,310전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+        <div class="isg-maphero__best"><h2>평소보다 승률이 높은 브롤러</h2><ol>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">콜</span><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><span class="isg-maphero__pick-name">콜트</span><strong>+3.2%p</strong></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">모</span><img class="isg-avatar__img" src="/_blob/990396d484675f14627337e717113b62" alt=""></span><span class="isg-maphero__pick-name">모티스</span><strong>+2.9%p</strong><span class="isg-pending" aria-hidden="true"></span></a></li>
+          <li><a class="isg-maphero__pick" href="#brawler"><span class="isg-avatar" data-rarity="super-rare"><span class="isg-avatar__initial" aria-hidden="true">틱</span></span><span class="isg-maphero__pick-name">틱</span><strong>+2.6%p</strong></a></li>
+        </ol></div>
+      </section>
+    </div></div>
+  </section>
+  <section>
+    <p class="pv-label">1024 이상 · 셋이 없는 이벤트: 순위형 · 통계 미지원(맵 그림 없음) · 색을 정하지 않은 모드</p>
+    <div class="pv-scroll"><div class="pv-desktop">
+      <section class="isg-maphero isg-mode" data-mode="showdown" data-shape="desktop" aria-labelledby="map-13">
+        <div class="isg-maphero__map"><img src="/_blob/92d849421ec24e23454d449c5f7c48c4" alt="출입 통제 커뮤니티 맵"><span class="isg-event__left">20시간 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt="">솔로 쇼다운</p>
+          <p id="map-13" class="isg-page-title">출입 통제 커뮤니티</p>
+          <p class="isg-maphero__meta"><span>205,968전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/5442c3cdc3cf8f4e946bfaaab266b6db" alt="">현재 진행 중</span></li></ul>
+        </div>
+      </section>
+      <section class="isg-maphero isg-mode" data-mode="clean-out" data-shape="desktop" aria-labelledby="map-14">
+        <div class="isg-maphero__map"><img class="isg-maphero__icon" src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt=""><span class="isg-event__left">45분 남음</span></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt="">5대5 클린 아웃</p>
+          <p id="map-14" class="isg-page-title">대형 전투 분지</p>
+        </div>
+      </section>
+      <section class="isg-maphero isg-mode" data-shape="desktop" aria-labelledby="map-15">
+        <div class="isg-maphero__map"><img src="/_blob/03fac599e591979857ab94ef6e9975d3" alt="트리플 더블 맵"></div>
+        <div class="isg-maphero__id">
+          <p class="isg-maphero__mode data-strong"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt="">바스켓 브롤</p>
+          <p id="map-15" class="isg-page-title">트리플 더블</p>
+          <p class="isg-maphero__meta"><span>12,480전투</span> · <span><span class="isg-sr isg-maphero__since">최근 업데이트: </span>2시간 전</span></p>
+          <ul class="isg-maphero__tags" role="list"><li><span class="isg-tag"><img class="isg-tag__img" src="/_blob/f94f612f24ff712a51b5aab924b4783c" alt="">경쟁전 맵</span></li></ul>
+        </div>
+      </section>
+    </div></div>
+  </section>
+</div>
+</body>
+</html>

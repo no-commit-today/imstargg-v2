@@ -31,6 +31,16 @@ function withBanRate(body, tierRange) {
   return { ...body, items: body.items.map((item) => ({ ...item, banRate: ranked ? item.pickRate : null })) };
 }
 
+/** 앞 패치에서의 승률 차이(앞에서부터 여덟 브롤러). 두 패치가 같은 파일이라 그대로면 브롤러 목록의 옆 칸(오르내린 브롤러)이 비어 있다. */
+const PREVIOUS_PATCH_WIN_RATE = [-0.028, 0.031, -0.023, 0.025, -0.017, 0.018, -0.012, 0.011];
+
+/** 앞 패치의 1인 통계: 앞 여덟 브롤러의 승률만 옮긴 복사본. 최신 패치면 그대로 낸다. */
+function asPatch(body, patchDate) {
+  if (patchDate !== load("statistics/patches.json").content[1].patchDate) return body;
+  const items = body.items.map((item, i) => ({ ...item, winRate: item.winRate + (PREVIOUS_PATCH_WIN_RATE[i] ?? 0) }));
+  return { ...body, items };
+}
+
 const tags = load("tags.json");
 const players = load("players.json").content;
 const clubs = load("clubs.json").content;
@@ -178,7 +188,10 @@ const routes = [
   [
     "GET",
     /^\/v1\/statistics\/brawler\/result$/,
-    (_m, sp) => withBanRate(load(sp.get("eventId") ? "statistics/result-event.json" : "statistics/result-all.json"), sp.get("tierRange")),
+    (_m, sp) => {
+      const body = sp.get("eventId") ? load("statistics/result-event.json") : asPatch(load("statistics/result-all.json"), sp.get("patchDate"));
+      return withBanRate(body, sp.get("tierRange"));
+    },
   ],
   ["GET", /^\/v1\/statistics\/brawler\/rank$/, () => load("statistics/rank.json")],
   ...["pair", "trio", "enemy"].map((type) => [

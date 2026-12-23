@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHead } from "@/ds/components";
 import { SiteHeader } from "@/shell/SiteHeader";
 import { routes } from "@/lib/routes";
 import { breadcrumbJsonLd, buildMetadata } from "@/web/seo";
@@ -13,18 +14,28 @@ export const metadata: Metadata = buildMetadata({
   path: routes.events(),
 });
 
-/** ISR 60초. 가장 이른 종료 시각 뒤 화면이 서버 목록을 다시 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
-export const revalidate = 60;
+/** 요청 때 그리고 CDN 에 잠깐 둔다(next.config.ts `CDN_ONLY_SOURCES`). 가장 이른 종료 시각 뒤 화면이 서버 목록을 다시 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
+export const dynamic = "force-dynamic";
 
-/** 이벤트 목록(보드 MapsDesktop · MapsMobile). 로테이션 · 경쟁전 맵 카드가 첫 HTML 에 들어간다. */
+/**
+ * 이벤트 목록(보드 MapsDesktop · MapsMobile). 로테이션 · 경쟁전 맵 카드가 첫 HTML 에 들어간다.
+ * 머리의 띠가 화면 폭을 다 쓰므로 본문(`main`)이 아니라 그 안의 묶음이 내용 폭을 갖는다.
+ */
 export default async function Page() {
   const data = await loadEventsPage();
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "이벤트", path: routes.events() }])} />
-      <SiteHeader current="events" variant="root" />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-24 pt-16 pb-32 md:gap-32 md:pt-32 md:pb-48`}>
-        <EventsScreen {...data} />
+      <SiteHeader menu="events" />
+      <main className="flex flex-1 flex-col">
+        <PageHead
+          title="이벤트"
+          desc="맵을 누르면 그 맵에서 강한 브롤러를 볼 수 있어요"
+          art={[{ src: "/assets/treasure_map_pin.webp", height: 106 }]}
+        />
+        <div className={`${PAGE_CONTENT} pt-20 pb-32 md:pb-48`}>
+          <EventsScreen {...data} />
+        </div>
       </main>
     </>
   );

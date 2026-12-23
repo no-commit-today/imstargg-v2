@@ -55,7 +55,7 @@ describe("/search 메타데이터", () => {
 });
 
 describe("/search", () => {
-  it("q 가 있으면 검색 상단 바(칸에 q) · h1 '‘q’ 검색 결과'(744 미만 isg-sr) · 태그 찾는 법 · 결과 묶음, 목록 자리(SearchPageSlot)가 본문 맨 앞", async () => {
+  it("q 가 있으면 h1 '‘q’ 검색 결과'(744 미만 isg-sr) · 검색 칸(칸에 q) · 태그 찾는 법 · 결과 묶음", async () => {
     window.history.replaceState(null, "", "/search?q=%EC%BD%9C%ED%8A%B8");
     renderWithRouter(await Page(params("콜트")), { pathname: "/search", search: "?q=콜트" });
     const main = screen.getByRole("main");
@@ -63,12 +63,17 @@ describe("/search", () => {
     expect(within(main).getByRole("button", { name: "태그 찾는 법" })).toHaveAttribute("aria-haspopup", "dialog");
     expect(within(main).getByRole("heading", { level: 2, name: "브롤러" })).toBeInTheDocument();
     expect(within(main).getByRole("link", { name: "콜트" })).toHaveAttribute("href", "/brawlers/16000001");
-    // 744 미만 칸의 목록 자리는 본문 첫 자리(헤더 밖, 비면 숨는다).
-    expect(main.firstElementChild).toHaveClass("md:hidden", "empty:hidden");
-    const fields = screen.getAllByRole("searchbox", { name: "통합 검색" });
-    expect(fields.map((f) => (f as HTMLInputElement).value)).toEqual(["콜트", "콜트"]);
-    expect(fields.map((f) => f.getAttribute("placeholder"))).toContain("#태그 또는 이름");
-    expect(screen.getByRole("button", { name: "뒤로" })).toBeInTheDocument();
+    // 칸은 둘이고 CSS 가 하나만 보인다: 744 이상은 헤더, 미만은 본문 첫 줄(결과보다 앞). 결과를 보는 중에는 어느 칸도 포커스를 받지 않는다.
+    const [inHeader, inMain] = screen.getAllByRole("searchbox", { name: "통합 검색" });
+    expect(inHeader.closest(".isg-header__desktop")).not.toBeNull();
+    expect(main).toContainElement(inMain);
+    expect(inMain.closest("form")!.parentElement).toHaveClass("md:hidden");
+    expect(inMain.compareDocumentPosition(within(main).getByRole("heading", { level: 2, name: "브롤러" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect([inHeader, inMain].map((f) => (f as HTMLInputElement).value)).toEqual(["콜트", "콜트"]);
+    expect(inMain).toHaveAttribute("placeholder", "#태그 또는 이름");
+    expect(document.body).toHaveFocus();
     // 켜진 메뉴가 없다.
     expect(screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page")).toEqual([]);
   });
@@ -80,6 +85,8 @@ describe("/search", () => {
     expect(within(main).getByRole("heading", { level: 1, name: "통합 검색" })).toBeInTheDocument();
     expect(within(main).getByRole("button", { name: "태그 찾는 법" }).closest("div")).toHaveClass("max-md:hidden");
     expect(within(main).queryByRole("heading", { level: 2, name: "플레이어" })).toBeNull();
+    // 들어오면 본문 칸에 바로 포커스가 간다(헤더 칸이 아니다).
+    expect(within(main).getByRole("searchbox", { name: "통합 검색" })).toHaveFocus();
     expect(seen).toEqual([]);
   });
 

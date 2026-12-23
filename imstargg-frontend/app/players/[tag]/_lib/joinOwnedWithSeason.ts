@@ -55,7 +55,7 @@ export function roleCells(rows: readonly OwnedRow[]): RoleFilterCell<RoleValue>[
     return { battles, winRate: battles === 0 ? null : formatPercent(victories / battles) };
   };
   return [
-    { value: "", name: "전체", iconUrl: null, ...sum(rows) },
+    { value: "", name: "전체", lineName: "전체 역할", iconUrl: null, ...sum(rows) },
     ...ROLE_ORDER.map((role) => ({
       value: role,
       name: roleLabel(role),

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RoleFilter, type RoleFilterCell } from "./RoleFilter";
 
 const icon = (name: string) => `/assets/icon_class_${name}.svg`;
 
 const CELLS: RoleFilterCell[] = [
-  { value: "all", name: "전체", winRate: "57.7%", battles: 679 },
+  { value: "all", name: "전체", lineName: "전체 역할", winRate: "57.7%", battles: 679 },
   { value: "tank", name: "탱커", iconUrl: icon("tank"), winRate: "52.4%", battles: 126 },
   { value: "damage", name: "대미지 딜러", iconUrl: icon("damage"), winRate: "61.3%", battles: 1238 },
   { value: "assassin", name: "어쌔신", iconUrl: icon("assassin"), winRate: "45.5%", battles: 33 },
@@ -116,5 +116,105 @@ describe("RoleFilter", () => {
     const support = screen.getAllByRole("radio")[7];
     await user.click(support);
     expect(support).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+/*
+ * 744 미만의 접힌 줄(README RoleFilter). jsdom 에는 CSS 가 없어 칸은 접혀 있어도 보인다: 접힘은 details 의 open 으로 본다.
+ */
+describe("RoleFilter — 접힌 줄", () => {
+  const line = () => document.querySelector<HTMLDetailsElement>(".isg-rolefold > details.isg-rolefold__line")!;
+  const summary = () => line().querySelector("summary")!;
+  const part = (name: string) => summary().querySelector(`.isg-rolefold__${name}`);
+  const cell = (name: RegExp) => screen.getByRole("radio", { name });
+  const unfold = () => {
+    line().open = true;
+  };
+
+  it("칸 묶음은 접힌 줄의 안이 아니라 바로 뒤에 하나만 있고, 처음에는 접혀 있다", () => {
+    render(<Harness />);
+    expect(line()).not.toHaveAttribute("open");
+    expect(line().nextElementSibling).toBe(screen.getByRole("radiogroup", { name: "역할" }));
+    expect(line().children).toHaveLength(1);
+    expect(document.querySelector(".isg-rolefold")).not.toHaveAttribute("data-shape");
+  });
+
+  it("줄에는 고른 역할의 이름 · 승률 · 전투 수가 선다(전체는 '전체 역할')", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(summary()).toHaveTextContent("역할 전체 역할57.7%679전투");
+    expect(summary().querySelector(".isg-sr")).toHaveTextContent("역할");
+    await user.click(cell(/대미지 딜러/));
+    expect(part("name")).toHaveTextContent("대미지 딜러");
+    expect(part("wr")).toHaveTextContent("61.3%");
+    expect(part("n")).toHaveTextContent("1,238전투");
+    await user.click(cell(/투척수/));
+    expect(part("wr")).toHaveTextContent("–");
+    expect(part("n")).toHaveTextContent("0전투");
+  });
+
+  it("펼친 칸을 누르면 고르고 접히며 포커스가 줄로 간다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Harness onValueChange={onValueChange} />);
+    unfold();
+    await user.click(cell(/탱커/));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("tank");
+    expect(line().open).toBe(false);
+    expect(summary()).toHaveFocus();
+  });
+
+  it("이미 고른 칸을 눌러도 접힌다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Harness onValueChange={onValueChange} />);
+    unfold();
+    await user.click(cell(/전체/));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(line().open).toBe(false);
+    expect(summary()).toHaveFocus();
+  });
+
+  it("화살표로 옮기는 동안에는 값이 바뀌어도 접지 않고, Space 를 누르면 접힌다", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    unfold();
+    cell(/전체/).focus();
+    await user.keyboard("{ArrowRight>}");
+    await waitFor(() => expect(cell(/탱커/)).toHaveAttribute("aria-checked", "true"));
+    await user.keyboard("{/ArrowRight}{ArrowRight>}");
+    await waitFor(() => expect(cell(/대미지 딜러/)).toHaveAttribute("aria-checked", "true"));
+    expect(line().open).toBe(true);
+    expect(cell(/대미지 딜러/)).toHaveFocus();
+
+    await user.keyboard("{/ArrowRight} ");
+    expect(line().open).toBe(false);
+    expect(summary()).toHaveFocus();
+    expect(part("name")).toHaveTextContent("대미지 딜러");
+  });
+
+  it("화살표를 떼는 것을 놓쳐도(다른 창으로 옮겨 감) 다음 누름은 접는다", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    unfold();
+    cell(/전체/).focus();
+    await user.keyboard("{ArrowRight>}");
+    await waitFor(() => expect(cell(/탱커/)).toHaveAttribute("aria-checked", "true"));
+    await user.click(cell(/서포터/));
+    expect(line().open).toBe(false);
+  });
+
+  it("접힌 채로 칸이 보이는 폭(744 이상)에서는 골라도 포커스가 칸에 남는다", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(cell(/탱커/));
+    expect(cell(/탱커/)).toHaveFocus();
+    expect(line().open).toBe(false);
+  });
+
+  it("다시 받는 중은 칸 묶음에만 단다(줄은 CSS 가 따라간다)", () => {
+    render(<Harness busy />);
+    expect(screen.getByRole("radiogroup", { name: "역할" })).toHaveAttribute("aria-busy", "true");
+    expect(line()).not.toHaveAttribute("aria-busy");
   });
 });

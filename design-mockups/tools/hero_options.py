@@ -7,11 +7,7 @@
   지표에 순위는 없다(사람 댓글 "순위는 빼고 싶어.", 디자인 시스템 1796523993-4092 반영).
 - 한 보드에 머리가 여럿이라 이름은 h1 이 아닌 p 다.
 """
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
-import state_pins  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent / "project"
 
@@ -63,9 +59,11 @@ def hero(name, shape, insufficient=False):
     # 티어 면은 1024 이상에서만 보인다(1024 미만은 디자인 시스템이 숨긴다). 데이터 부족이면 넣지 않는다
     tier_block = '' if insufficient else '<div class="isg-hero__tier"><p class="isg-hero__tier-label">티어</p>%s%s</div>' % (tier(name), score)
     if insufficient:
-        right = '<div class="isg-hero__state">%s<p>데이터가 부족해요</p></div>' % CIRCLE_DASHED if shape == "desktop" else ''
+        right = '<div class="isg-hero__state">%s<p role="status">데이터가 부족해요</p></div>' % CIRCLE_DASHED if shape == "desktop" else ''
     else:
         right = keys(name, shape) if shape == "desktop" else ''
+    if shape == "desktop":  # 이벤트 셀렉트는 지표 옆(결정 기록 78장). 데이터가 부족해도 남는다
+        right = select(shape, " isg-hero__event") + right
     return ('<section class="isg-hero" data-rarity="rare" data-shape="%s" aria-label="%s">' % (shape, name)
             + '<div class="isg-hero__card"><div class="isg-hero__plane">'
             + '<span class="isg-hero__art"><img src="%s" alt=""></span>' % PORTRAIT[name]
@@ -73,10 +71,10 @@ def hero(name, shape, insufficient=False):
             + '</div>%s</div>%s</section>' % (tier_block, right))
 
 
-def select(shape):
-    return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="지표 거르기">'
+def select(shape, cls=""):
+    return ('<div class="isg-filterbar%s" data-shape="%s" role="group" aria-label="지표 거르기">'
             '<button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false">'
-            '<span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span>%s</button></div>' % (shape, CHEVRON))
+            '<span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span>%s</button></div>' % (cls, shape, CHEVRON))
 
 
 def toc(shape):
@@ -99,10 +97,15 @@ def board():
     mobile_w = 'style="width: 328px"'  # 360 폭 화면의 내용 폭(좌우 여백 16)
 
     def mobile(name, insufficient=False, with_toc=True):
-        rest = ('<div class="isg-card"><div class="isg-state" data-kind="insufficient">%s<p class="isg-state__msg">데이터가 부족해요</p></div></div>' % state_pins.pin("insufficient")
-                if insufficient else keys(name, "mobile") + '<p class="caption l-reset" style="color: var(--ink-2)">%s</p>' % META_LINE
-                + (toc("mobile") if with_toc else ''))
-        return '<div class="l-stack-12" %s>%s%s%s</div>' % (mobile_w, hero(name, "mobile", insufficient), select("mobile"), rest)
+        # 지표 카드: 이벤트 셀렉트 · 전투 수 · 지표(결정 기록 78장). 데이터가 부족해도 셀렉트는 남아 다른 이벤트로 돌아가고,
+        # 띠 자리에는 핀 카드(StateView)가 아니라 같은 높이의 상태 한 줄이 선다(디자인 시스템 KeyMetric, 결정 기록 79장)
+        battles, updated = META_LINE.split(" · ")
+        card = '<section class="isg-keycard" data-shape="mobile" aria-label="지표"><div class="isg-keycard__top">%s%s</div>%s</section>'
+        if insufficient:
+            body = card % (select("mobile"), '', '<div class="isg-keycard__state">%s<p role="status">데이터가 부족해요</p></div>' % CIRCLE_DASHED)
+        else:
+            body = card % (select("mobile"), '<p class="isg-keycard__meta"><span>%s</span><span>%s</span></p>' % (battles, updated), keys(name, "mobile"))
+        return '<div class="l-stack-12" %s>%s%s%s</div>' % (mobile_w, hero(name, "mobile", insufficient), body, toc("mobile") if with_toc and not insufficient else '')
 
     return f'''<div class="l-page" data-theme="{{{{theme}}}}">
   <main class="l-main-desktop l-stack-32" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-64)">
@@ -112,10 +115,6 @@ def board():
       <div class="l-stack-16">
         {crumbs}
         {hero("콜트", "desktop")}
-        <div class="l-row-12" style="justify-content: space-between">
-          {select("desktop")}
-          <p class="small l-reset" style="color: var(--ink-2)">{META_LINE}</p>
-        </div>
         {toc("desktop")}
       </div>
       {label("초상이 큰 브롤러")}
@@ -169,5 +168,5 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
-    (PROJECT / "BrawlerHeroOptions.dc.html").write_text(state_pins.link(HEAD + board() + TAIL), encoding="utf-8")
+    (PROJECT / "BrawlerHeroOptions.dc.html").write_text(HEAD + board() + TAIL, encoding="utf-8")
     print("BrawlerHeroOptions.dc.html")

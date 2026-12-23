@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { BrawlerAvatar, DataTable, NameCell, SortHeader, TableRole, TableRow, type TableSort } from "@/ds/components";
+import { BrawlerAvatar, DataTable, NameCell, SortHeader, TableRoleName, TableRow, type TableSort } from "@/ds/components";
 import { useRowMove } from "@/web/useRowMove";
 import { toRankRowView, type RankSortKey, type RankStatRow } from "../_lib/rankRows";
 import { STATS_TITLE_ID } from "./StatsParts";
@@ -55,7 +55,7 @@ export function RankStatsTable({ rows, sort, onSort, busy }: RankStatsTableProps
                   name={v.name}
                   prefetch={false}
                   avatar={<BrawlerAvatar name={v.name} rarity={v.rarity} imageUrl={v.portraitUrl} decorative />}
-                  sub={<TableRole name={v.roleName} src={v.roleIconUrl} />}
+                  sub={<TableRoleName name={v.roleName} src={v.roleIconUrl} />}
                 />
                 <td className="isg-num">
                   <span className="isg-table__strong">{v.averageRank}</span>

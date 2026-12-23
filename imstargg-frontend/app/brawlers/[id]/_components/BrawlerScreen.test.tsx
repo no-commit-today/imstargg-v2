@@ -108,23 +108,23 @@ const STAT_PATHS = [
   "/v1/ranking/brawlers/16000001",
 ];
 
-async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string) {
-  await user.click(screen.getByRole("combobox", { name }));
+async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp, option: string, scope = within(document.body)) {
+  await user.click(scope.getByRole("combobox", { name }));
   await user.click(await screen.findByRole("option", { name: option }));
 }
 
+/** 머리(1024 이상: 이벤트 셀렉트 · 티어 · 지표 띠)와 지표 카드(1024 미만). 두 폭의 DOM 이 따로고 CSS 가 하나만 보인다. */
 const hero = () => screen.getByRole("region", { name: "콜트" });
-/** 머리 지표의 세 자리: 머리(1024 이상 티어 칸 · 지표 띠), 1024 미만 지표 띠, 그 띠 바로 뒤의 메타 줄. */
-function headParts(container: HTMLElement) {
-  const mobile = container.querySelector<HTMLElement>("dl.isg-keys.lg\\:hidden")!;
-  return { hero: hero(), mobile, meta: mobile.nextElementSibling as HTMLElement };
-}
+const keyCard = () => screen.getByRole("region", { name: "지표" });
+const heads = () => [hero(), keyCard()];
+/** 이벤트 셀렉트도 두 자리에 있다. 기본은 머리의 것. */
+const pickEvent = (user: ReturnType<typeof userEvent.setup>, option: string, head = hero()) => pick(user, /^이벤트/, option, within(head));
+
 /**
- * 높이를 정하는 줄 구성: 티어 칸의 줄(이름 · 배지 · 점수), 지표 칸마다의 줄(이름 · 값 · 보조 줄), 메타 줄의 태그 · 클래스(글자 크기 · 줄 높이).
+ * 높이를 정하는 줄 구성: 티어 칸의 줄(이름 · 배지 · 점수), 지표 칸마다의 줄(이름 · 값 · 보조 줄).
  * jsdom 은 배치를 하지 않아 높이 자체는 잴 수 없다: 같은 줄이 같은 클래스로 있는지를 본다.
  */
-function headShape(container: HTMLElement) {
-  const { hero: h, mobile, meta } = headParts(container);
+function headShape() {
   const tierRow = (c: Element) =>
     c.classList.contains("isg-hero__tier-label") ? "이름" : c.classList.contains("isg-hero__score") ? "점수" : "배지";
   const cells = (dl: Element) =>
@@ -132,10 +132,9 @@ function headShape(container: HTMLElement) {
       Array.from(cell.children).map((c) => (c.classList.contains("isg-keys__sub") ? "보조" : c.tagName.toLowerCase())),
     );
   return {
-    tier: Array.from(h.querySelector(".isg-hero__tier")?.children ?? []).map(tierRow),
-    desktop: cells(h.querySelector("dl.isg-keys")!),
-    mobile: cells(mobile),
-    meta: { tag: meta?.tagName, className: meta?.className, text: meta?.textContent ?? "" },
+    tier: Array.from(hero().querySelector(".isg-hero__tier")?.children ?? []).map(tierRow),
+    desktop: cells(hero().querySelector("dl.isg-keys")!),
+    mobile: cells(keyCard().querySelector("dl.isg-keys")!),
   };
 }
 /** 카드 표의 행 이름(행 링크 이름, 3인은 이름 칸 글자). */
@@ -170,7 +169,9 @@ describe("BrawlerScreen", () => {
     expect(screen.getAllByText("46.2%").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("스타플레이어 15.3%")).toHaveClass("isg-keys__sub");
     expect(screen.getByText("46점")).toHaveClass("isg-keys__score");
-    expect(screen.getByText(/^2,851,681전투 · 최근 업데이트: /)).toBeInTheDocument();
+    // 전투 수 · 최근 업데이트: 1024 이상은 필터 줄 오른쪽 끝의 한 줄, 미만은 지표 카드의 두 줄
+    expect(screen.getByText(/^2,851,681전투 · 최근 업데이트: /)).toHaveClass("max-lg:hidden");
+    expect(within(keyCard()).getByText("2,851,681전투").nextElementSibling).toHaveTextContent(/^최근 업데이트: /);
 
     expect(firstRowCells("콜트에게 어려운 상대")).toEqual(["선더 프로그", "27.7%", "39,660"]);
     expect(firstRowCells("콜트에게 쉬운 상대")).toEqual(["웬디", "55.2%", "3,311"]);
@@ -224,6 +225,7 @@ describe("BrawlerScreen", () => {
     );
     expect(serverHtml).toContain("최근 업데이트: 5분 전");
     expect(container).toHaveTextContent("2,851,681전투 · 최근 업데이트: 2시간 전");
+    expect(within(keyCard()).getByText("최근 업데이트: 2시간 전")).toBeInTheDocument();
     expect(errors).toEqual([]);
   });
 
@@ -237,21 +239,38 @@ describe("BrawlerScreen", () => {
     });
   });
 
-  it("지표 띠(isg-keys)는 머리 안(1024 이상) · 이벤트 셀렉트 아래(1024 미만) 두 자리에 있고 CSS 로 하나를 숨긴다", () => {
+  it("이벤트 셀렉트 · 지표는 머리 안(1024 이상)과 지표 카드(1024 미만) 두 자리에 있고, 쪽 필터 줄에는 티어 구간 · 패치만 있다", () => {
     useApi();
-    const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
-    const strips = Array.from(container.querySelectorAll("dl.isg-keys"));
-    expect(strips).toHaveLength(2);
-    const [desktop, mobile] = strips;
-    expect(hero().contains(desktop)).toBe(true);
-    expect(desktop).toHaveClass("max-lg:hidden");
-    expect(hero().contains(mobile)).toBe(false);
-    expect(mobile).toHaveClass("lg:hidden");
-    expect(within(desktop as HTMLElement).getAllByRole("term").map((dt) => dt.textContent)).toEqual(["승률", "픽률"]);
-    expect(within(mobile as HTMLElement).getAllByRole("term").map((dt) => dt.textContent)).toEqual(["티어", "승률", "픽률"]);
-    // 지표 띠 앞에 이벤트 셀렉트(지표 거르기), 그 뒤에 쪽 필터(통계 거르기)
-    const bars = screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"));
-    expect(bars.slice(0, 2)).toEqual(["지표 거르기", "통계 거르기"]);
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    for (const head of heads()) {
+      const filters = within(head).getByRole("group", { name: "지표 거르기" });
+      expect(within(filters).getAllByRole("combobox")).toHaveLength(1);
+      expect(within(filters).getByRole("combobox", { name: "이벤트 모든 이벤트" })).toBeInTheDocument();
+    }
+    expect(within(hero()).getByRole("group", { name: "지표 거르기" })).toHaveClass("isg-hero__event");
+    // 지표 카드의 셀렉트는 모든 폭에서 작은 모양이다
+    expect(within(keyCard()).getByRole("group", { name: "지표 거르기" })).toHaveAttribute("data-shape", "mobile");
+    expect(within(hero()).getAllByRole("term").map((dt) => dt.textContent)).toEqual(["승률", "픽률"]);
+    expect(within(keyCard()).getAllByRole("term").map((dt) => dt.textContent)).toEqual(["티어", "승률", "픽률"]);
+    // 차례: 머리 → 지표 카드 → 쪽 필터 줄. 카드의 첫 줄은 셀렉트 → 전투 수
+    expect(hero().compareDocumentPosition(keyCard()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const page = screen.getByRole("group", { name: "통계 거르기" });
+    expect(keyCard().compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(page).getAllByRole("combobox").map((c) => c.textContent)).toEqual(["티어 구간 트로피 1,000+", "패치 11월 11일 패치"]);
+    expect(keyCard().querySelector(".isg-keycard__top")!.lastElementChild).toHaveClass("isg-keycard__meta");
+  });
+
+  it("지표 카드의 셀렉트로 바꿔도 주소 · 머리의 셀렉트 · 지표가 함께 바뀐다", async () => {
+    const user = userEvent.setup();
+    useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent }) });
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    await pickEvent(user, "젬그랩 · 암석 광산", keyCard());
+    expect(window.location.search).toBe("?event=15000007");
+    for (const head of heads()) {
+      expect(within(head).getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
+      expect(await within(head).findByText("47.4%")).toBeInTheDocument();
+    }
+    expect(within(keyCard()).getByText("98,552전투")).toBeInTheDocument();
   });
 
   it("그리지 않는 것: 잘 맞는 이벤트(목차 '이벤트' 포함) · 밴 · 이벤트별 짝 문구", () => {
@@ -281,7 +300,7 @@ describe("BrawlerScreen", () => {
     // '이기는 법' 은 이벤트를 따르지 않는다: 이벤트를 골랐을 때만 '모든 이벤트' 를 단다.
     const matchups = screen.getByRole("heading", { name: "이기는 법" }).closest("section") as HTMLElement;
     expect(within(matchups).queryByText("모든 이벤트")).toBeNull();
-    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    await pickEvent(user, "젬그랩 · 암석 광산");
     expect(window.location.search).toBe("?event=15000007");
     expect(within(matchups).getByText("모든 이벤트")).toBeInTheDocument();
     // 받는 동안 머리는 앞 조건(모든 이벤트) 값을 두지 않고 받는 중이다
@@ -308,48 +327,46 @@ describe("BrawlerScreen", () => {
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
     expect(within(hero()).queryByText("46.2%")).toBeNull();
     expect(api.calls["/v1/statistics/brawler/result"][0].get("eventId")).toBe("15000007");
-    expect(screen.getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
+    expect(within(hero()).getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
   });
 
   it("처음 진입(앞 값 없음)에 받는 동안의 머리 덩어리는 지금처럼 300ms 지연이다(isg-skeleton--now 없음)", async () => {
     window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
     useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 100 }) });
     const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
-    const head = headParts(container);
-    expect(head.hero.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
-    expect(head.mobile.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    for (const head of heads()) expect(head.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
     expect(container.querySelectorAll(".isg-skeleton--now")).toHaveLength(0);
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
   });
 
-  it("값을 본 뒤 캐시 없는 조건으로 바꾸면 머리 · 744 미만 띠 · 메타 줄이 곧바로 지연 없는 덩어리이고, 칸 구성은 값일 때와 같으며 앞 숫자는 없다", async () => {
+  it("값을 본 뒤 캐시 없는 조건으로 바꾸면 머리 · 지표 카드가 곧바로 지연 없는 덩어리이고, 칸 구성은 값일 때와 같으며 셀렉트는 남고 앞 숫자는 없다", async () => {
     const user = userEvent.setup();
     useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
     const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
-    const withValues = headShape(container);
-    expect(withValues.meta.text).toMatch(/^2,851,681전투 · /);
+    const withValues = headShape();
     expect(container.querySelectorAll(".isg-skeleton")).toHaveLength(0);
 
-    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    await pickEvent(user, "젬그랩 · 암석 광산");
     await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
-    const loading = headShape(container);
-    // 칸 구성(티어 칸 · 지표 · 보조 줄 · 메타 줄)이 같아 높이가 그대로다
-    expect({ ...loading, meta: { ...loading.meta, text: "" } }).toEqual({ ...withValues, meta: { ...withValues.meta, text: "" } });
-    // 모든 덩어리가 지연 없이 바로 보인다
-    const head = headParts(container);
-    for (const part of [head.hero, head.mobile, head.meta]) {
-      const blocks = Array.from(part.querySelectorAll(".isg-skeleton"));
+    // 칸 구성(티어 칸 · 지표 · 보조 줄)이 같아 높이가 그대로다
+    expect(headShape()).toEqual(withValues);
+    for (const head of heads()) {
+      const blocks = Array.from(head.querySelectorAll(".isg-skeleton"));
       expect(blocks.length).toBeGreaterThan(0);
-      for (const b of blocks) expect(b).toHaveClass("isg-skeleton--now");
+      for (const b of blocks) {
+        expect(b).toHaveClass("isg-skeleton--now");
+        // 값의 줄 높이는 CSS 가 바로 아래 덩어리에만 맞춘다: 감싸개를 두지 않는다
+        expect(b.parentElement!.matches(".isg-keys__value, .isg-keys__sub, .isg-hero__tier, .isg-hero__score")).toBe(true);
+      }
+      expect(within(head).getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
     }
-    // 앞 조건(모든 이벤트) 숫자는 남기지 않는다
-    expect(loading.meta.text).toBe("");
-    expect(within(hero()).queryByText("46.2%")).toBeNull();
-    expect(within(head.mobile).queryByText("46.2%")).toBeNull();
+    // 앞 조건(모든 이벤트) 숫자는 남기지 않는다. 전투 수 · 최근 업데이트도 새 값과 함께 온다
+    expect(screen.queryByText("46.2%")).toBeNull();
     expect(screen.queryByText(/2,851,681/)).toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
 
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
-    expect(headShape(container).meta.text).toMatch(/^98,552전투 · /);
+    expect(screen.getByText(/^98,552전투 · /)).toBeInTheDocument();
     expect(container.querySelectorAll(".isg-skeleton")).toHaveLength(0);
   });
 
@@ -365,11 +382,11 @@ describe("BrawlerScreen", () => {
     });
     const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
     // 값 → 데이터 부족 → 다른 이벤트로 다시 받기
-    await pick(user, /^이벤트/, "젬그랩 · 암석 광산");
+    await pickEvent(user, "젬그랩 · 암석 광산");
     expect(await within(hero()).findByText("데이터가 부족해요")).toBeInTheDocument();
-    await pick(user, /^이벤트/, "핫존 · 침몰한 항구");
+    await pickEvent(user, "핫존 · 침몰한 항구");
     await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
-    expect(headParts(container).hero.querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
+    expect(hero().querySelectorAll(".isg-skeleton").length).toBeGreaterThan(0);
     expect(container.querySelectorAll(".isg-skeleton--now")).toHaveLength(0);
     await waitFor(() => expect(within(hero()).getByText("47.4%")).toBeInTheDocument());
   });
@@ -379,13 +396,12 @@ describe("BrawlerScreen", () => {
     window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
     useApi({ "/v1/statistics/brawler/result": () => ({ body: resultEvent, wait: 150 }) });
     const at = Date.now();
-    const { container, serverHtml, errors } = await hydrateAt(() => <BrawlerScreen {...pageData({ renderedAt: at })} />, at, at);
+    const { serverHtml, errors } = await hydrateAt(() => <BrawlerScreen {...pageData({ renderedAt: at })} />, at, at);
     expect(serverHtml).not.toContain("isg-skeleton");
     expect(serverHtml).toContain("46.2%");
     await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
-    const head = headParts(container);
-    for (const part of [head.hero, head.mobile, head.meta]) {
-      const blocks = Array.from(part.querySelectorAll(".isg-skeleton"));
+    for (const head of heads()) {
+      const blocks = Array.from(head.querySelectorAll(".isg-skeleton"));
       expect(blocks.length).toBeGreaterThan(0);
       for (const b of blocks) expect(b).toHaveClass("isg-skeleton--now");
     }
@@ -611,21 +627,12 @@ describe("BrawlerScreen", () => {
       "/v1/statistics/brawler/trio/result": () => ({ body: { content: [] } }),
     };
 
-    it("밴률이 있으면 1024 이상 머리는 승률 · 픽률 뒤, 1024 미만 띠는 넷째 칸에 밴률", () => {
+    it("밴률이 있으면 1024 이상 머리는 승률 · 픽률 뒤, 지표 카드는 넷째 칸에 밴률", () => {
       useApi();
-      const { container } = renderWithProviders(<BrawlerScreen {...pageData({ stats: toBrawlerResultStats(rankedBody as never) })} />);
-      const { hero: h, mobile } = headParts(container);
-      expect(terms(h.querySelector("dl.isg-keys")!)).toEqual(["승률", "픽률", "밴률"]);
-      expect(terms(mobile)).toEqual(["티어", "승률", "픽률", "밴률"]);
-      expect(within(mobile).getByText("4.1%")).toHaveClass("isg-keys__value");
-    });
-
-    it("밴률이 없으면(트로피 구간) 두 띠 어디에도 밴률 칸이 없다", () => {
-      useApi();
-      const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
-      const { hero: h, mobile } = headParts(container);
-      expect(terms(h.querySelector("dl.isg-keys")!)).toEqual(["승률", "픽률"]);
-      expect(terms(mobile)).toEqual(["티어", "승률", "픽률"]);
+      renderWithProviders(<BrawlerScreen {...pageData({ stats: toBrawlerResultStats(rankedBody as never) })} />);
+      expect(terms(hero())).toEqual(["승률", "픽률", "밴률"]);
+      expect(terms(keyCard())).toEqual(["티어", "승률", "픽률", "밴률"]);
+      expect(within(keyCard()).getByText("4.1%")).toHaveClass("isg-keys__value");
     });
 
     it("경쟁전 구간을 받는 동안 띠의 칸은 값이 왔을 때와 같은 넷이고, 트로피 구간이면 셋이다", async () => {
@@ -634,43 +641,74 @@ describe("BrawlerScreen", () => {
         "/v1/statistics/brawler/result": (sp) => ({ body: sp.get("tierRange")?.startsWith("RANKED_") ? rankedBody : resultAll, wait: 150 }),
         ...matchupApi,
       });
-      const { container } = renderWithProviders(<BrawlerScreen {...pageData()} />);
+      renderWithProviders(<BrawlerScreen {...pageData()} />);
 
       await pick(user, /^티어 구간/, "마스터+");
       await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
-      const loading = headShape(container);
+      const loading = headShape();
       expect(loading.mobile).toHaveLength(4);
       expect(loading.desktop).toHaveLength(3);
-      await waitFor(() => expect(within(headParts(container).mobile).getByText("4.1%")).toBeInTheDocument());
-      expect(headShape(container).mobile).toEqual(loading.mobile);
+      await waitFor(() => expect(within(keyCard()).getByText("4.1%")).toBeInTheDocument());
+      expect(headShape().mobile).toEqual(loading.mobile);
 
       await pick(user, /^티어 구간/, "트로피 2,000+");
       await waitFor(() => expect(hero().querySelector('[aria-busy="true"]')).not.toBeNull());
-      expect(headShape(container).mobile).toHaveLength(3);
-      expect(headShape(container).desktop).toHaveLength(2);
+      expect(headShape().mobile).toHaveLength(3);
+      expect(headShape().desktop).toHaveLength(2);
+    });
+
+    it("경쟁전 구간의 데이터 부족은 머리의 상태 칸이 지표 셋의 폭(data-keys=3)을 차지한다", async () => {
+      const user = userEvent.setup();
+      useApi({ "/v1/statistics/brawler/result": () => ({ body: { ...rankedBody, items: [] } }), ...matchupApi });
+      renderWithProviders(<BrawlerScreen {...pageData()} />);
+      await pick(user, /^티어 구간/, "마스터+");
+      expect((await within(hero()).findByRole("status")).parentElement).toHaveAttribute("data-keys", "3");
+      expect(within(keyCard()).getByRole("status").parentElement).not.toHaveAttribute("data-keys");
     });
   });
 
-  it("머리 줄이 없거나 티어가 없으면 '데이터가 부족해요'(지표 · 메타 줄 없음)", () => {
+  it("머리 줄이 없거나 티어가 없으면 두 자리 모두 지표 대신 '데이터가 부족해요' 한 줄이고, 다른 이벤트를 고를 셀렉트는 남는다", () => {
     useApi();
     const items = STATS.items.map((i) => (i.brawler?.id === 16000001 ? { ...i, tier: null } : i));
     const { container } = renderWithProviders(<BrawlerScreen {...pageData({ stats: { ...STATS, items } })} />);
-    expect(within(hero()).getByText("데이터가 부족해요")).toBeInTheDocument();
+    for (const head of heads()) {
+      const status = within(head).getByRole("status");
+      expect(status).toHaveTextContent("데이터가 부족해요");
+      expect(status.parentElement!.querySelector("svg")).toHaveClass("lucide-circle-dashed");
+      expect(status.parentElement).not.toHaveAttribute("data-keys");
+      expect(within(head).getByRole("combobox", { name: /^이벤트/ })).toBeInTheDocument();
+      expect(within(head).queryByRole("button", { name: "다시 시도" })).toBeNull();
+      expect(within(head).queryByText("티어")).toBeNull();
+    }
     expect(container.querySelectorAll("dl.isg-keys")).toHaveLength(0);
-    expect(within(hero()).queryByText("티어")).toBeNull();
-    expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
-    // 1024 미만: 지표 띠 자리의 StateView 카드
-    expect(container.querySelector('.isg-card.lg\\:hidden [data-type="insufficient"]')).not.toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
   });
 
-  it("패치가 없으면 통계 준비 중: 지표 · 필터 · 상성 표 없이 상태만, 빌드 · 랭킹은 그대로", () => {
+  it("머리 지표를 못 받으면 두 자리 모두 셀렉트를 남기고 '통계를 불러오지 못했어요' + [다시 시도]", async () => {
+    window.history.replaceState(null, "", "/brawlers/16000001?event=15000007");
+    useApi();
+    renderWithProviders(<BrawlerScreen {...pageData()} />);
+    for (const head of heads()) {
+      expect(await within(head).findByRole("status")).toHaveTextContent("통계를 불러오지 못했어요");
+      expect(within(head).getByRole("button", { name: "다시 시도" })).toBeInTheDocument();
+      expect(within(head).getByRole("combobox", { name: /^이벤트/ })).toHaveTextContent("젬그랩 · 암석 광산");
+      expect(head.querySelector("dl.isg-keys")).toBeNull();
+    }
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
+  });
+
+  it("패치가 없으면 통계 준비 중: 두 자리에 상태만 있고 셀렉트 · 전투 수 · 필터 · 상성 표가 없다. 빌드 · 랭킹은 그대로", () => {
     useApi();
     renderWithProviders(
       <BrawlerScreen {...pageData({ patches: [], stats: null, enemy: null, pair: null, trio: null })} />,
     );
-    expect(screen.getAllByText("통계를 준비하고 있어요").length).toBeGreaterThan(0);
+    for (const head of heads()) {
+      expect(within(head).getByRole("status")).toHaveTextContent("통계를 준비하고 있어요");
+      expect(within(head).queryByRole("combobox")).toBeNull();
+    }
     expect(screen.queryByRole("group", { name: "통계 거르기" })).toBeNull();
     expect(screen.queryByRole("group", { name: "지표 거르기" })).toBeNull();
+    expect(screen.queryByText(/최근 업데이트/)).toBeNull();
     expect(screen.queryByRole("table", { name: "콜트에게 어려운 상대" })).toBeNull();
     expect(screen.getByRole("region", { name: "빌드" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "콜트 랭킹" })).toBeInTheDocument();
@@ -734,11 +772,19 @@ describe("BrawlerScreen", () => {
     renderWithProviders(<BrawlerScreen {...pageData()} />);
     const ranking = screen.getByRole("table", { name: "콜트 랭킹" });
     expect(within(ranking).getAllByRole("row")).toHaveLength(6);
-    expect(within(ranking).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "변동", "플레이어", "트로피"]);
-    // 변동 null(지난 랭킹에 없던 줄)은 랭킹 화면처럼 '신규'.
-    const [first, second] = within(ranking).getAllByRole("row").slice(1);
-    expect(within(first).getByText("신규 진입")).toHaveClass("isg-sr");
-    expect(within(second).getByText("1계단 내림")).toBeInTheDocument();
+    expect(within(ranking).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "플레이어", "트로피"]);
+    // 랭킹 화면의 표와 같은 규칙: 앞의 셋은 배지, 변동은 바뀐 줄의 순위 아래. 변동 null(지난 랭킹에 없던 줄)은 '신규'.
+    const [first, second, third, fourth] = within(ranking).getAllByRole("row").slice(1);
+    const rankOf = (row: HTMLElement) => within(row).getAllByRole("cell")[0];
+    expect(within(rankOf(first)).getByRole("img", { name: "1위" })).toBeInTheDocument();
+    expect(within(rankOf(first)).getByText("신규 진입")).toHaveClass("isg-sr");
+    expect(within(rankOf(second)).getByRole("img", { name: "2위" })).toBeInTheDocument();
+    expect(within(rankOf(second)).getByText("1계단 내림")).toBeInTheDocument();
+    expect(within(rankOf(third)).getByRole("img", { name: "3위" })).toBeInTheDocument();
+    expect(within(rankOf(fourth)).queryByRole("img")).toBeNull();
+    // 클럽은 모든 폭에서 이름 아래 작은 줄이다
+    expect(within(first).getByText("하늘 모임 1")).toHaveClass("isg-table__sub");
+    expect(within(first).getByText("하늘 모임 1")).not.toHaveClass("isg-table__sub-mobile");
     expect(screen.getByRole("link", { name: "전체 랭킹" })).toHaveAttribute("href", "/rankings/brawlers?brawler=16000001");
 
     await pick(user, /국가/, "한국");
@@ -766,6 +812,14 @@ describe("BrawlerScreen", () => {
     expect(within(card()).queryByText("랭킹 기록이 없어요")).toBeNull();
     expect(await within(card()).findByText("랭킹 기록이 없어요")).toBeInTheDocument();
     expect(loading()).toBeNull();
+  });
+
+  it("랭킹 TOP 5: 순위가 그대로인 줄에는 변동을 두지 않는다('–' 없음)", () => {
+    useApi();
+    const ranking = pageData().ranking.map((r) => ({ ...r, rankChange: 0 }));
+    renderWithProviders(<BrawlerScreen {...pageData({ ranking })} />);
+    const rows = within(screen.getByRole("table", { name: "콜트 랭킹" })).getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getAllByRole("cell")[0].textContent)).toEqual(["1", "2", "3", "4", "5"]);
   });
 
   it("최근 검색에 이 브롤러가 있으면 받은 값으로 덮어쓰고, 없으면 더하지 않는다", async () => {

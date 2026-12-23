@@ -6,7 +6,7 @@ import type { SelectOption } from "@/ds/components";
 import { formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
-/** 첫 HTML 의 국가. 국가 · 브롤러는 주소(shallow)로 바꾸고 서버(ISR)는 글로벌만 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
+/** 첫 HTML 의 국가. 국가 · 브롤러는 주소(shallow)로 바꾸고 서버는 글로벌만 받는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절). */
 export const DEFAULT_COUNTRY: Country = "global";
 
 /** 표 한 줄(플레이어 · 브롤러 · 클럽 랭킹 공용). 응답에 없는 값(랭킹 갱신 시각)은 두지 않는다. */
@@ -20,7 +20,7 @@ export interface RankingRowView {
   /** 얼굴 칸: 플레이어 아이콘 · 클럽 배지(둘 다 중립 바탕 정사각). */
   type: "player" | "club";
   imageUrl: string | null;
-  /** 작은 줄 글자: 플레이어는 클럽 이름(없으면 '클럽 없음'), 클럽은 태그. */
+  /** 플레이어는 클럽 이름(없으면 '클럽 없음', 744 이상은 클럽 열 · 미만은 작은 줄), 클럽은 작은 줄의 태그. */
   sub: string;
   /** 작은 줄 끝의 숫자(클럽 '· 멤버 n/30', 말줄임되지 않는 쪽). 플레이어는 null. */
   subNum: string | null;

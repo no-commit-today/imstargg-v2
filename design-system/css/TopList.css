@@ -1,0 +1,47 @@
+/* 옆 칸 카드의 짧은 목록: (순위) · 그림 · 이름(보조 줄) · 값. 행 전체가 링크다.
+   옆 칸은 1200 이상에서만 서므로 글자 크기는 모양을 따르지 않는다 */
+.isg-toplist { margin: 0; padding: 0 0 var(--space-8); list-style: none; }
+.isg-toplist__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--touch-min);
+  padding: var(--space-4) var(--space-16);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* 순위 없는 목록: 이름 아래 보조 줄이 있어 행이 높다 */
+.isg-toplist--plain .isg-toplist__row { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 52px; }
+@media (hover: hover) { .isg-toplist__row:hover { background: var(--surface-hover); } }
+.isg-toplist__row:active { background: var(--surface-hover); }
+.isg-toplist__link { position: absolute; inset: 0; }
+.isg-toplist__link:focus-visible { outline-offset: -2px; } /* 행이 서로 붙어 있어 안쪽에 그린다 */
+.isg-toplist__rank { color: var(--ink-2); text-align: center; }
+.isg-toplist__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.isg-toplist__sub { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ink-3); }
+.isg-toplist__value { font-weight: 700; white-space: nowrap; }
+/* 지난 패치보다 오르내린 폭(%p): 이 카드의 뜻이 오르내림이라 부호와 함께 색을 쓴다 */
+.isg-toplist__value--up { color: var(--up); }
+.isg-toplist__value--down { color: var(--down); }
+/* 쪽 이동 대기: 표 행과 같다. 눌린 바탕에 글자를 모두 ink-3 로 물리고, 풀리면 바로 돌아간다 */
+.isg-toplist__row:has(.isg-pending) { background: var(--surface-hover); transition: background-color 0s var(--delay-busy); }
+.isg-toplist__row:has(.isg-pending) :is(.isg-toplist__rank, .isg-toplist__name, .isg-toplist__value) { color: var(--ink-3); transition: color 0s var(--delay-busy); }
+.isg-toplist__link:has(.isg-pending) { cursor: progress; }
+
+/* 옆 칸 배치: 본문 1fr + 옆 칸 300. 옆 칸은 1200(breakpoint-side)부터 서고, 그보다 좁거나 옆 칸에 카드가 없으면 본문이 전체 폭이다.
+   300 은 300×250 광고가 그대로 드는 폭이다 */
+.isg-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); align-items: start; }
+.isg-cols__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); min-width: 0; } /* 744 이상은 16 */
+.isg-cols__side { display: none; }
+@media (min-width: 744px) {
+  .isg-cols:not([data-shape="mobile"]) > .isg-cols__main { gap: var(--space-16); }
+}
+@media (min-width: 1200px) {
+  .isg-cols:not([data-shape="mobile"]):has(> .isg-cols__side > *) { grid-template-columns: minmax(0, 1fr) 300px; }
+  .isg-cols:not([data-shape="mobile"]) > .isg-cols__side:has(> *) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+}
+.isg-cols[data-shape="desktop"] > .isg-cols__main { gap: var(--space-16); }
+.isg-cols[data-shape="desktop"]:has(> .isg-cols__side > *) { grid-template-columns: minmax(0, 1fr) 300px; }
+.isg-cols[data-shape="desktop"] > .isg-cols__side:has(> *) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }

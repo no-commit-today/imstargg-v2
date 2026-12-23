@@ -1,0 +1,265 @@
+<!-- @dsCard group="화면 부품" height=2530 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeStrip</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); padding: var(--space-16) 0; }
+  .pv-label { margin: 0 var(--space-16) var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  /* 묶음은 좌우 여백이 있는 화면 안에 선다: 견본 칸이 그 여백(16 · 24)과 묶음 사이(24 · 32)를 준다 */
+  .pv-mobile { max-width: 390px; }
+  .pv-scroll { overflow-x: auto; padding: 4px 0; }
+  .pv-desktop { min-width: 1024px; }
+  .pv-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); padding: 0 var(--gutter-mobile); }
+  .pv-desktop .pv-stack { gap: var(--space-32); padding: 0 var(--gutter-desktop); }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 모든 이벤트가 왼쪽으로 흐르는 한 줄(모드 이름은 화면 밖 글자) · 티어 상위는 셋만</p>
+    <div class="pv-stack">
+    <section class="isg-strip" data-shape="mobile" aria-labelledby="now-m">
+      <div class="isg-strip__head"><h2 id="now-m">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <div class="isg-nowrail">
+        <ul class="isg-now" role="list" style="--n: 9">
+          <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map"><span class="isg-now__mode"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="knockout" href="#map"><span class="isg-now__mode"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt=""></span><span><span class="isg-now__name">수천 걸음의 여정</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 녹아웃 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" href="#map"><span class="isg-now__mode"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt=""></span><span><span class="isg-now__name">역전</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바스켓 브롤 · </span><span class="isg-now__left">4시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-ball" href="#map"><span class="isg-now__mode"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt=""></span><span><span class="isg-now__name">인기 급증</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤볼 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-hockey" href="#map"><span class="isg-now__mode"><img src="/_blob/a05060091a36ae4022060d9fedb89bad" alt=""></span><span><span class="isg-now__name">캐빈 피버</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤 하키 · </span><span class="isg-now__left">10시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="clean-out" href="#map"><span class="isg-now__mode"><img src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt=""></span><span><span class="isg-now__name">대형 전투 분지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 클린 아웃 · </span><span class="isg-now__left">12시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="bounty" href="#map"><span class="isg-now__mode"><img src="/_blob/edcd8c93f380479ad76b008698bf23af" alt=""></span><span><span class="isg-now__name">레이어 케이크</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바운티 · </span><span class="isg-now__left">16시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="hot-zone" href="#map"><span class="isg-now__mode"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""></span><span><span class="isg-now__name">침몰한 항구</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">핫존 · </span><span class="isg-now__left">18시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="showdown" href="#map"><span class="isg-now__mode"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""></span><span><span class="isg-now__name">플라잉 판타지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">솔로 쇼다운 · </span><span class="isg-now__left">20시간 남음</span></span></span></a></li>
+        </ul>
+        <ul class="isg-now" aria-hidden="true" style="--n: 9">
+          <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="knockout" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt=""></span><span><span class="isg-now__name">수천 걸음의 여정</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 녹아웃 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt=""></span><span><span class="isg-now__name">역전</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바스켓 브롤 · </span><span class="isg-now__left">4시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-ball" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt=""></span><span><span class="isg-now__name">인기 급증</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤볼 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-hockey" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/a05060091a36ae4022060d9fedb89bad" alt=""></span><span><span class="isg-now__name">캐빈 피버</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤 하키 · </span><span class="isg-now__left">10시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="clean-out" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt=""></span><span><span class="isg-now__name">대형 전투 분지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 클린 아웃 · </span><span class="isg-now__left">12시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="bounty" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/edcd8c93f380479ad76b008698bf23af" alt=""></span><span><span class="isg-now__name">레이어 케이크</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바운티 · </span><span class="isg-now__left">16시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="hot-zone" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""></span><span><span class="isg-now__name">침몰한 항구</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">핫존 · </span><span class="isg-now__left">18시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="showdown" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""></span><span><span class="isg-now__name">플라잉 판타지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">솔로 쇼다운 · </span><span class="isg-now__left">20시간 남음</span></span></span></a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="isg-strip" data-shape="mobile" aria-labelledby="best-m">
+      <div class="isg-strip__head"><h2 id="best-m">이번 패치 티어 상위</h2><a class="isg-btn isg-btn--text" href="#all">브롤러 전체</a></div>
+      <ul class="isg-best" role="list" data-cols="3,6">
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">콜</span><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><span class="isg-best__name">콜트</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.8%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">팸</span><img class="isg-avatar__img" src="/_blob/c48cf5e02d4a271bbea458af948395f0" alt=""></span><span class="isg-best__name">팸</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.4%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">프</span><img class="isg-avatar__img" src="/_blob/05ede5145b756d839cfbec0d0b9c37ed" alt=""></span><span class="isg-best__name">프랭크</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.1%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">스</span><img class="isg-avatar__img" src="/_blob/38ca09a62ac4c735607751fe8507ee56" alt=""></span><span class="isg-best__name">스파이크</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>54.9%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">파</span><img class="isg-avatar__img" src="/_blob/171c546d26dcdbe3b58894be7b2287dd" alt=""></span><span class="isg-best__name">파이퍼</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.6%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">바</span><img class="isg-avatar__img" src="/_blob/66683f46038e16c48cc608c7193007db" alt=""></span><span class="isg-best__name">바이런</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.2%</span></span></a></li>
+      </ul>
+    </section>
+    </div>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 이벤트가 넷까지면 흐르지 않는다 · 긴 이름 · 다음 쪽 대기 · 그림 없음 · 울트라 전설</p>
+    <div class="pv-stack">
+    <section class="isg-strip" data-shape="mobile" aria-labelledby="now-m2">
+      <div class="isg-strip__head"><h2 id="now-m2">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <ul class="isg-now" role="list">
+        <li><a class="isg-now__card isg-mode" data-mode="showdown" href="#map"><span class="isg-now__mode"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""></span><span><span class="isg-now__name">출입 통제 커뮤니티</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">완전 무장 듀오 쇼다운 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+        <li><a class="isg-now__card isg-mode" data-mode="brawl-hockey" href="#map"><span class="isg-now__mode"><img src="/_blob/a05060091a36ae4022060d9fedb89bad" alt=""></span><span><span class="isg-now__name">캐빈 피버</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤 하키 · </span><span class="isg-now__left">4시간 남음</span></span></span><span class="isg-pending" aria-hidden="true"></span></a></li>
+        <li><a class="isg-now__card isg-mode" data-mode="clean-out" href="#map"><span class="isg-now__mode"></span><span><span class="isg-now__name">대형 전투 분지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 클린 아웃 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+      </ul>
+    </section>
+    <section class="isg-strip" data-shape="mobile" aria-labelledby="best-m2">
+      <div class="isg-strip__head"><h2 id="best-m2">이번 패치 티어 상위</h2><a class="isg-btn isg-btn--text" href="#all">브롤러 전체</a></div>
+      <ul class="isg-best" role="list" data-cols="3,6">
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><span class="isg-avatar__initial" aria-hidden="true">카</span><img class="isg-avatar__img" src="/_blob/211f5e348873f061b9e033529c4955b6" alt=""></span><span class="isg-best__name">카제</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>56.1%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">래</span><img class="isg-avatar__img" src="/_blob/9cda57bf9db0b7c08c9050682613bad1" alt=""></span><span class="isg-best__name">래리 & 로리</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.9%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="super-rare"><span class="isg-avatar__initial" aria-hidden="true">다</span><img class="isg-avatar__img" src="/_blob/18b7d015fe71ee817a76b5cfc89e5255" alt=""></span><span class="isg-best__name">다이너마이크</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.8%</span></span><span class="isg-pending" aria-hidden="true"></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">엘</span></span><span class="isg-best__name">엘 프리모</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.0%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">레</span><img class="isg-avatar__img" src="/_blob/bf1dc938512e1e5ac5cbb2c388820c2f" alt=""></span><span class="isg-best__name">레온</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>53.9%</span></span></a></li>
+      </ul>
+    </section>
+    </div>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 받는 중(덩어리는 300ms 뒤에)</p>
+    <div class="pv-stack">
+    <section class="isg-strip" data-shape="mobile" aria-labelledby="now-mw">
+      <div class="isg-strip__head"><h2 id="now-mw">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <div class="isg-nowrail" data-paused="true"><ul class="isg-now" role="list" aria-busy="true" style="--n: 5">
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+      </ul></div>
+    </section>
+    <section class="isg-strip" data-shape="mobile" aria-labelledby="best-mw">
+      <div class="isg-strip__head"><h2 id="best-mw">이번 패치 티어 상위</h2><a class="isg-btn isg-btn--text" href="#all">브롤러 전체</a></div>
+      <ul class="isg-best" role="list" data-cols="3,6" aria-busy="true">
+        <li aria-hidden="true"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true" data-only="desktop"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true" data-only="desktop"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true" data-only="desktop"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+      </ul>
+    </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">744 이상 · 모든 이벤트가 왼쪽으로 흐르는 한 줄 · 티어 상위 여섯</p>
+    <div class="pv-scroll"><div class="pv-desktop"><div class="pv-stack">
+    <section class="isg-strip" data-shape="desktop" aria-labelledby="now-d">
+      <div class="isg-strip__head"><h2 id="now-d">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <div class="isg-nowrail">
+        <ul class="isg-now" role="list" style="--n: 9">
+          <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map"><span class="isg-now__mode"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="knockout" href="#map"><span class="isg-now__mode"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt=""></span><span><span class="isg-now__name">수천 걸음의 여정</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 녹아웃 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" href="#map"><span class="isg-now__mode"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt=""></span><span><span class="isg-now__name">역전</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바스켓 브롤 · </span><span class="isg-now__left">4시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-ball" href="#map"><span class="isg-now__mode"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt=""></span><span><span class="isg-now__name">인기 급증</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤볼 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-hockey" href="#map"><span class="isg-now__mode"><img src="/_blob/a05060091a36ae4022060d9fedb89bad" alt=""></span><span><span class="isg-now__name">캐빈 피버</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤 하키 · </span><span class="isg-now__left">10시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="clean-out" href="#map"><span class="isg-now__mode"><img src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt=""></span><span><span class="isg-now__name">대형 전투 분지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 클린 아웃 · </span><span class="isg-now__left">12시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="bounty" href="#map"><span class="isg-now__mode"><img src="/_blob/edcd8c93f380479ad76b008698bf23af" alt=""></span><span><span class="isg-now__name">레이어 케이크</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바운티 · </span><span class="isg-now__left">16시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="hot-zone" href="#map"><span class="isg-now__mode"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""></span><span><span class="isg-now__name">침몰한 항구</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">핫존 · </span><span class="isg-now__left">18시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="showdown" href="#map"><span class="isg-now__mode"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""></span><span><span class="isg-now__name">플라잉 판타지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">솔로 쇼다운 · </span><span class="isg-now__left">20시간 남음</span></span></span></a></li>
+        </ul>
+        <ul class="isg-now" aria-hidden="true" style="--n: 9">
+          <li><a class="isg-now__card isg-mode" data-mode="gem-grab" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/1313ff18b11c0a2e3c8c41c7a08a3f2f" alt=""></span><span><span class="isg-now__name">암석 광산</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">젬그랩 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="knockout" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/6d701d32cd4e819d67aeef6d901ea4f5" alt=""></span><span><span class="isg-now__name">수천 걸음의 여정</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 녹아웃 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/187736945aa17abe9260929a43dabe06" alt=""></span><span><span class="isg-now__name">역전</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바스켓 브롤 · </span><span class="isg-now__left">4시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-ball" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/bc68a34c0c2e8d03b55a8a4604909a5e" alt=""></span><span><span class="isg-now__name">인기 급증</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤볼 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="brawl-hockey" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/a05060091a36ae4022060d9fedb89bad" alt=""></span><span><span class="isg-now__name">캐빈 피버</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤 하키 · </span><span class="isg-now__left">10시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="clean-out" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/8262be87aaaf702518fe9c5bf2578fe5" alt=""></span><span><span class="isg-now__name">대형 전투 분지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 클린 아웃 · </span><span class="isg-now__left">12시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="bounty" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/edcd8c93f380479ad76b008698bf23af" alt=""></span><span><span class="isg-now__name">레이어 케이크</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">바운티 · </span><span class="isg-now__left">16시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="hot-zone" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/dabe7e121758262a0a967deb7e28afe7" alt=""></span><span><span class="isg-now__name">침몰한 항구</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">핫존 · </span><span class="isg-now__left">18시간 남음</span></span></span></a></li>
+          <li><a class="isg-now__card isg-mode" data-mode="showdown" href="#map" tabindex="-1"><span class="isg-now__mode"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""></span><span><span class="isg-now__name">플라잉 판타지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">솔로 쇼다운 · </span><span class="isg-now__left">20시간 남음</span></span></span></a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="isg-strip" data-shape="desktop" aria-labelledby="best-d">
+      <div class="isg-strip__head"><h2 id="best-d">이번 패치 티어 상위</h2><a class="isg-btn isg-btn--text" href="#all">브롤러 전체</a></div>
+      <ul class="isg-best" role="list" data-cols="3,6">
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">콜</span><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><span class="isg-best__name">콜트</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.8%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">팸</span><img class="isg-avatar__img" src="/_blob/c48cf5e02d4a271bbea458af948395f0" alt=""></span><span class="isg-best__name">팸</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.4%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">프</span><img class="isg-avatar__img" src="/_blob/05ede5145b756d839cfbec0d0b9c37ed" alt=""></span><span class="isg-best__name">프랭크</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.1%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">스</span><img class="isg-avatar__img" src="/_blob/38ca09a62ac4c735607751fe8507ee56" alt=""></span><span class="isg-best__name">스파이크</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>54.9%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">파</span><img class="isg-avatar__img" src="/_blob/171c546d26dcdbe3b58894be7b2287dd" alt=""></span><span class="isg-best__name">파이퍼</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.6%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">바</span><img class="isg-avatar__img" src="/_blob/66683f46038e16c48cc608c7193007db" alt=""></span><span class="isg-best__name">바이런</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.2%</span></span></a></li>
+      </ul>
+    </section>
+    </div></div></div>
+  </section>
+  <section>
+    <p class="pv-label">1024 이상 · 이벤트가 넷까지면 흐르지 않는다 · 긴 이름 · 다음 쪽 대기 · 그림 없음 · 울트라 전설</p>
+    <div class="pv-scroll"><div class="pv-desktop"><div class="pv-stack">
+    <section class="isg-strip" data-shape="desktop" aria-labelledby="now-d2">
+      <div class="isg-strip__head"><h2 id="now-d2">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <ul class="isg-now" role="list">
+        <li><a class="isg-now__card isg-mode" data-mode="showdown" href="#map"><span class="isg-now__mode"><img src="/_blob/fae52afeea584c9f4caf1fa69f39b5e4" alt=""></span><span><span class="isg-now__name">출입 통제 커뮤니티</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">완전 무장 듀오 쇼다운 · </span><span class="isg-now__left">48분 남음</span></span></span></a></li>
+        <li><a class="isg-now__card isg-mode" data-mode="brawl-hockey" href="#map"><span class="isg-now__mode"><img src="/_blob/a05060091a36ae4022060d9fedb89bad" alt=""></span><span><span class="isg-now__name">캐빈 피버</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">브롤 하키 · </span><span class="isg-now__left">4시간 남음</span></span></span><span class="isg-pending" aria-hidden="true"></span></a></li>
+        <li><a class="isg-now__card isg-mode" data-mode="clean-out" href="#map"><span class="isg-now__mode"></span><span><span class="isg-now__name">대형 전투 분지</span><span class="isg-now__sub"><span class="isg-sr isg-now__mode-name">5대5 클린 아웃 · </span><span class="isg-now__left">8시간 남음</span></span></span></a></li>
+      </ul>
+    </section>
+    <section class="isg-strip" data-shape="desktop" aria-labelledby="best-d2">
+      <div class="isg-strip__head"><h2 id="best-d2">이번 패치 티어 상위</h2><a class="isg-btn isg-btn--text" href="#all">브롤러 전체</a></div>
+      <ul class="isg-best" role="list" data-cols="3,6">
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><span class="isg-avatar__initial" aria-hidden="true">카</span><img class="isg-avatar__img" src="/_blob/211f5e348873f061b9e033529c4955b6" alt=""></span><span class="isg-best__name">카제</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>56.1%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">래</span><img class="isg-avatar__img" src="/_blob/9cda57bf9db0b7c08c9050682613bad1" alt=""></span><span class="isg-best__name">래리 & 로리</span><span class="isg-best__stat"><span class="isg-tier isg-tier--s isg-tier--sm" role="img" aria-label="티어 S">S</span><span><span class="isg-sr">승률 </span>55.9%</span></span></a></li>
+        <li><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="super-rare"><span class="isg-avatar__initial" aria-hidden="true">다</span><img class="isg-avatar__img" src="/_blob/18b7d015fe71ee817a76b5cfc89e5255" alt=""></span><span class="isg-best__name">다이너마이크</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.8%</span></span><span class="isg-pending" aria-hidden="true"></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">엘</span></span><span class="isg-best__name">엘 프리모</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>54.0%</span></span></a></li>
+        <li data-only="desktop"><a class="isg-best__card" href="#brawler"><span class="isg-avatar" data-rarity="legendary"><span class="isg-avatar__initial" aria-hidden="true">레</span><img class="isg-avatar__img" src="/_blob/bf1dc938512e1e5ac5cbb2c388820c2f" alt=""></span><span class="isg-best__name">레온</span><span class="isg-best__stat"><span class="isg-tier isg-tier--a isg-tier--sm" role="img" aria-label="티어 A">A</span><span><span class="isg-sr">승률 </span>53.9%</span></span></a></li>
+      </ul>
+    </section>
+    </div></div></div>
+  </section>
+  <section>
+    <p class="pv-label">1024 이상 · 받는 중</p>
+    <div class="pv-scroll"><div class="pv-desktop"><div class="pv-stack">
+    <section class="isg-strip" data-shape="desktop" aria-labelledby="now-dw">
+      <div class="isg-strip__head"><h2 id="now-dw">지금 진행 중</h2><a class="isg-btn isg-btn--text" href="#all">이벤트 전체</a></div>
+      <div class="isg-nowrail" data-paused="true"><ul class="isg-now" role="list" aria-busy="true" style="--n: 5">
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-now__card"><span class="isg-skeleton"></span><span class="isg-now__wait"><span class="isg-skeleton"></span><span class="isg-skeleton"></span></span></span></li>
+      </ul></div>
+    </section>
+    <section class="isg-strip" data-shape="desktop" aria-labelledby="best-dw">
+      <div class="isg-strip__head"><h2 id="best-dw">이번 패치 티어 상위</h2><a class="isg-btn isg-btn--text" href="#all">브롤러 전체</a></div>
+      <ul class="isg-best" role="list" data-cols="3,6" aria-busy="true">
+        <li aria-hidden="true"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true" data-only="desktop"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true" data-only="desktop"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+        <li aria-hidden="true" data-only="desktop"><span class="isg-best__card"><span class="isg-skeleton"></span><span class="isg-best__name"><span class="isg-skeleton"></span></span><span class="isg-best__stat"><span class="isg-skeleton"></span></span></span></li>
+      </ul>
+    </section>
+    </div></div></div>
+  </section>
+</div>
+<script>
+  // 흐르는 줄을 손으로 다루기: 멈출 때 흐른 거리를 스크롤로 옮기고(unfold), 다시 흐를 때 스크롤을 움직임의 시각으로 되돌린다(fold)
+  document.querySelectorAll('.isg-nowrail').forEach(function (rail) {
+    var lists = [].slice.call(rail.children), timer = 0, held = false, over = false, touchedAt = null, drag = null, handled = false;
+    if (lists.length < 2) return; // 받는 중
+    var lap = function () {
+      var moves = lists.reduce(function (all, ul) { return all.concat(ul.getAnimations()); }, []), width = lists[0].getBoundingClientRect().width;
+      if (!moves.length || !width) return null; // 움직임 줄이기
+      var time = moves[0].effect.getComputedTiming(), one = Number(time.duration);
+      return {
+        width: width,
+        flowed: Math.max(0, moves[0].currentTime - time.delay) / one * width,
+        flowTo: function (px) { moves.forEach(function (move) { move.currentTime = time.delay + px % width / width * one; }); }
+      };
+    };
+    var hold = function () {
+      clearTimeout(timer);
+      if (held) return;
+      held = true; rail.dataset.paused = 'true';
+      var now = lap(); if (!now) return;
+      var px = (rail.scrollLeft + now.flowed) % now.width;
+      now.flowTo(0); rail.scrollLeft = px < (now.width - rail.clientWidth) / 2 ? px + now.width : px;
+    };
+    var release = function (after) {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var now = lap();
+        if (now) { now.flowTo(now.flowed + rail.scrollLeft); rail.scrollLeft = 0; }
+        held = false; rail.removeAttribute('data-paused');
+      }, after);
+    };
+    var on = function (type, act, options) { rail.addEventListener(type, act, options); };
+    on('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; hold(); } });
+    on('pointerleave', function (e) { if (e.pointerType === 'mouse') { over = false; drag = null; release(0); } });
+    on('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) { drag = { x: e.clientX, from: rail.scrollLeft }; handled = false; } });
+    on('pointermove', function (e) {
+      if (!drag || !(e.buttons & 1)) return;
+      var by = e.clientX - drag.x, to = drag.from - by, now = lap();
+      if (!handled && Math.abs(by) < 5) return;
+      if (!handled) { handled = true; rail.setPointerCapture(e.pointerId); }
+      rail.scrollLeft = now ? (to % now.width + now.width) % now.width : to;
+    });
+    ['pointerup', 'pointercancel'].forEach(function (type) { on(type, function () { drag = null; }); });
+    on('touchstart', function (e) { if (touchedAt === null) touchedAt = e.timeStamp; handled = false; hold(); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (type) {
+      on(type, function (e) { if (e.touches.length) return; handled = e.timeStamp - touchedAt > 500; touchedAt = null; release(3000); });
+    });
+    on('scroll', function () { if (rail.scrollLeft && !over && touchedAt === null) { hold(); release(3000); } }, { passive: true });
+    on('click', function (e) { if (handled && e.detail) { handled = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    on('dragstart', function (e) { e.preventDefault(); });
+    on('contextmenu', function (e) { if (touchedAt !== null) e.preventDefault(); });
+    on('focusin', function (e) {
+      var card = e.target.closest('li'), box = rail.getBoundingClientRect(), gutter = parseFloat(getComputedStyle(rail).paddingLeft), at = card.getBoundingClientRect(), now = lap();
+      if (!now || !e.target.matches(':focus-visible') || (at.left >= box.left + gutter && at.right <= box.right - gutter)) return;
+      now.flowTo(at.left - card.parentElement.getBoundingClientRect().left); rail.scrollLeft = 0;
+    });
+  });
+</script>
+</body>
+</html>

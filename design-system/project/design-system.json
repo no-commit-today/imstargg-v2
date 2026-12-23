@@ -19,35 +19,70 @@
    "name": "Logos",
    "tile": "l",
    "order": [
-    "logo.webp",
-    "logo-full.webp",
-    "imstargg-logo.png",
-    "imstargg-favicon.svg"
+    "logo.svg",
+    "logo-on-light.svg",
+    "logo-white.svg",
+    "logo-black.svg",
+    "icon.svg",
+    "icon-small.svg",
+    "symbol-black.svg",
+    "symbol-white.svg",
+    "og-default.png"
    ],
    "files": {
-    "logo.webp": {
-     "name": "logo.webp",
-     "blob": "cbe632254bff92e1f0b13d4d7c71c81b",
-     "size": 39916,
-     "type": "image/webp"
-    },
-    "logo-full.webp": {
-     "name": "logo-full.webp",
-     "blob": "f9ca8911bb4c3b556111b36614b8c362",
-     "size": 110850,
-     "type": "image/webp"
-    },
-    "imstargg-logo.png": {
-     "name": "imstargg-logo.png",
-     "blob": "89c585045e10db165fc7374485c32df0",
-     "size": 187893,
-     "type": "image/png"
-    },
-    "imstargg-favicon.svg": {
-     "name": "imstargg-favicon.svg",
-     "blob": "cdac10a1cbac8d80dfe881f349d84412",
-     "size": 4338,
+    "logo.svg": {
+     "name": "logo.svg",
+     "blob": "99c480598924fa6324dd0129fff60d5d",
+     "size": 1708,
      "type": "image/svg+xml"
+    },
+    "logo-on-light.svg": {
+     "name": "logo-on-light.svg",
+     "blob": "3a674a0a9192f2efa89c75295684c784",
+     "size": 1711,
+     "type": "image/svg+xml"
+    },
+    "logo-white.svg": {
+     "name": "logo-white.svg",
+     "blob": "9fb3f50ce8db1a5822b081d984cd20cd",
+     "size": 1705,
+     "type": "image/svg+xml"
+    },
+    "logo-black.svg": {
+     "name": "logo-black.svg",
+     "blob": "aaca646f96f942b8020c35371b447a52",
+     "size": 1711,
+     "type": "image/svg+xml"
+    },
+    "icon.svg": {
+     "name": "icon.svg",
+     "blob": "0554e06eb406a17a3b7cb8409d68c742",
+     "size": 1625,
+     "type": "image/svg+xml"
+    },
+    "icon-small.svg": {
+     "name": "icon-small.svg",
+     "blob": "b9f191abee6c93b7f240cbd07f19f6f6",
+     "size": 380,
+     "type": "image/svg+xml"
+    },
+    "symbol-black.svg": {
+     "name": "symbol-black.svg",
+     "blob": "c9874b450ea66b60aa02cd79b87efe8a",
+     "size": 1709,
+     "type": "image/svg+xml"
+    },
+    "symbol-white.svg": {
+     "name": "symbol-white.svg",
+     "blob": "fd3d2ba57a448c10eda7bc9684170646",
+     "size": 1703,
+     "type": "image/svg+xml"
+    },
+    "og-default.png": {
+     "name": "og-default.png",
+     "blob": "11233c68ac917053adb5c737cfa54c62",
+     "size": 24987,
+     "type": "image/png"
     }
    }
   },
@@ -84,7 +119,12 @@
     "shelly_phew_pin.png",
     "8bit_sad_pin.png",
     "sandy_pin.png",
-    "mortis_facepalm_pin.png"
+    "mortis_facepalm_pin.png",
+    "colt_default.webp",
+    "shelly_default.webp",
+    "spike_default.webp",
+    "treasure_map_pin.webp",
+    "champie_trophy_pin.webp"
    ],
    "files": {
     "icon_class_artillery.svg": {
@@ -266,6 +306,36 @@
      "blob": "fff78ddb84cb9303c3a20316a1ce1120",
      "size": 23501,
      "type": "image/png"
+    },
+    "colt_default.webp": {
+     "name": "colt_default.webp",
+     "blob": "2dca33437bc8844fc8fc8da3e22f3295",
+     "size": 49742,
+     "type": "image/webp"
+    },
+    "shelly_default.webp": {
+     "name": "shelly_default.webp",
+     "blob": "2fcb29083a538e0a7321440e78d4c369",
+     "size": 30808,
+     "type": "image/webp"
+    },
+    "spike_default.webp": {
+     "name": "spike_default.webp",
+     "blob": "0445d7a1d129b516d12ff2bee38faf08",
+     "size": 34632,
+     "type": "image/webp"
+    },
+    "treasure_map_pin.webp": {
+     "name": "treasure_map_pin.webp",
+     "blob": "26d29ccbf4dd5fca85bb3afca9996952",
+     "size": 24002,
+     "type": "image/webp"
+    },
+    "champie_trophy_pin.webp": {
+     "name": "champie_trophy_pin.webp",
+     "blob": "2f665c723ffcfa5c077f5db91f4bc3fc",
+     "size": 23360,
+     "type": "image/webp"
     }
    }
   },
@@ -830,8 +900,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-19T15:45:41Z",
+  "at": "2026-12-23T13:47:49Z",
   "via": "Claude Code",
-  "note": "목록 · 표 자리의 상태(StateView)에서 24px 선 아이콘을 64px 감정 핀(isg-state__pin)으로 바꿨다(사람 결정 2026-12-20, 시안 결정 기록 76장). 실패 레온 · 기록 없음 포코 · 결과 없음 쉘리 · 데이터 부족 8비트 · 준비 중 샌디 · 미지원 모티스이고, Game 자산에 다섯 장을 더했다. 실패를 빨강으로 알리던 아이콘은 없어졌다. 표 칸과 브롤러 상세 머리의 데이터 부족은 선 아이콘(circle-dashed) 그대로다. Select: 브롤러에는 핀, 이벤트에는 모드 그림을 값 · 줄 앞에 둔다. 앞 변경: 데스크탑 모양을 744 부터(75장)."
+  "note": "전체 디자인 검토의 시안(사람 승인 2026-12-23, 시안 결정 기록 78장)을 옮겼다. 새 부품 다섯: 목록 머리 PageHead · 옆 칸 짧은 목록 TopList · 이벤트 상세 머리 MapHero · 홈 HomeHero · HomeStrip('지금 진행 중' 은 모든 이벤트가 왼쪽으로 흐르는 한 줄, 누르면 멈추고 밀면 양쪽으로 밀린다, 멈춤 단추 없음, 카드 폭은 글자대로: 같은 날 시안 댓글의 사람 요청). BottomTabBar 를 지우고 744 미만의 메뉴를 상단 바 한 줄(AppHeader)로 모았다. DataTable: 랭킹의 1 · 2 · 3 명도 배지, 변동은 바뀐 행에만, 역할 이름, 고정 · 고른 비율 열 폭. BrawlerHero · KeyMetric: 이벤트 셀렉트를 그것이 바꾸는 숫자 옆으로. RoleFilter 는 744 미만에서 한 줄로 접는다. 새 토큰 breakpoint-side(1200). 팬 키트 그림 다섯 장과 로고 정리본을 더하고 옛 로고 파일 넷을 뺐다. 앞 변경: 상태의 감정 핀(76장)."
  }
 }

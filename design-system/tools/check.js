@@ -1,8 +1,9 @@
 // 미리보기 검사기.
-// usage: node design-system/tools/check.js [Comp ...] [--shots]
+// usage: node design-system/tools/check.js [Comp ...] [--shots] [--no-build]
+//   --no-build: 토큰 · bundle.css · 미리보기를 다시 만들지 않는다. 한 번 만든 뒤 묶음을 나눠 동시에 돌릴 때 쓴다(함께 만들면 서로의 파일을 덮는다)
 //   인자가 없으면 inventory 25개 + Cover(있으면).
 // 출력: 컴포넌트마다 "OK <Comp>" 또는 "FAIL <Comp>: <이유>" (+ 들여쓴 세부), 실패가 있으면 종료 코드 1.
-// 렌더: 헤드리스 Chrome 이 host 페이지의 srcdoc iframe(light/dark × 360/743/744/1024/1440)에 미리보기를 띄워 잰다.
+// 렌더: 헤드리스 Chrome 이 host 페이지의 srcdoc iframe(light/dark × 360/743/744/1024/1200/1440)에 미리보기를 띄워 잰다.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +14,7 @@ const PROJECT = path.join(ROOT, 'project');
 const OUT = path.join(ROOT, 'out');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const THEMES = ['light', 'dark'];
-const WIDTHS = [360, 743, 744, 1024, 1440];
+const WIDTHS = [360, 743, 744, 1024, 1200, 1440]; // 1200: breakpoint-side, 옆 칸이 서는 폭
 const DESKTOP = 744; // breakpoint-desktop: 이 폭부터 데스크탑 모양
 const MARKER = /^<!-- @dsCard(?: group="([^"]+)")? height=(\d+)(?: [^>]*)? -->$/;
 const FORBIDDEN = /<(iframe|frame|object|embed|portal|noscript)\b/i;
@@ -21,6 +22,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 const args = process.argv.slice(2);
 const SHOTS = args.includes('--shots');
+const BUILD = !args.includes('--no-build');
 const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, 'inventory.json'), 'utf8'));
 const groupOf = Object.fromEntries(inventory.components.map((c) => [c.name, c.group]));
 let targets = args.filter((a) => !a.startsWith('--'));
@@ -37,7 +39,7 @@ function run(cmd, argv) {
 }
 
 // 1. 토큰과 bundle.css 를 먼저 만든다.
-for (const tool of ['tokens.py check', 'build_css.py', 'build_previews.py']) {
+for (const tool of BUILD ? ['tokens.py check', 'build_css.py', 'build_previews.py'] : []) {
   const [f, ...rest] = tool.split(' ');
   const r = run('uv', ['run', '-q', 'python3', '-I', path.join(ROOT, 'tools', f), ...rest]);
   if (!r.ok) {
@@ -66,13 +68,13 @@ const sampleBlob = (kind, name) => {
 const sampleImages = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'sample_images.json'), 'utf8'));
 const otherBlob = (kind, key) => {
   const a = kind === 'role' ? assets.Game[`icon_class_${key}.svg`]
-    : kind === 'game' ? Object.entries(assets.Game).filter(([k]) => k.replace(/\.[^.]+$/, '') === key).map(([, v]) => v)[0]
+    : kind === 'game' || kind === 'logo' ? Object.entries(kind === 'game' ? assets.Game : assets.Logos).filter(([k]) => k.replace(/\.[^.]+$/, '') === key).map(([, v]) => v)[0]
     : sampleImages[key] && assets.Samples[sampleImages[key].file];
   if (!a) throw new Error(`그림 없음: @${kind}/${key}`);
   return '/_blob/' + a.blob;
 };
 const expandSamples = (src) =>
-  src.replace(/@(portrait|pin)\/([^"']+)/g, (all, kind, name) => sampleBlob(kind, name)).replace(/@(sample|role|game)\/([^"']+)/g, (all, kind, key) => otherBlob(kind, key));
+  src.replace(/@(portrait|pin)\/([^"']+)/g, (all, kind, name) => sampleBlob(kind, name)).replace(/@(sample|role|game|logo)\/([^"']+)/g, (all, kind, key) => otherBlob(kind, key));
 
 // 2. 정적 검사
 function staticCheck(comp) {
@@ -341,14 +343,14 @@ const AUDIT = String(function audit(win, doc, meta) {
     const a = who.getBoundingClientRect().left, b = dl.getBoundingClientRect().left;
     if (Math.abs(a - b) > 0.5) R.align.push(`${desc(d)}: 행 ${a.toFixed(1)} ≠ 펼친 내용 ${b.toFixed(1)}`);
   }
-  // 744 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭 15px, 24px 배지 13px 은 정한 값)
+  // 744 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭과 상단 바 메뉴 15px, 24px 배지 13px 은 정한 값)
   // 13px 은 행의 주 정보를 맡는 data 단계(--fs-data)를 쓰는 자리에서만 맞다(2026-12-07 사람 선택 '합의안')
   const DATA13 = '.isg-tier, .isg-result, .isg-keys__sub, .isg-table__sub, .data, .data-strong';
   if (meta.width < meta.desktop) for (const el of all) {
     if (skip(el) || !visible(el) || !el.closest('[class*="isg-"]') || el.closest('[data-shape="desktop"]')) continue;
     if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const size = parseFloat(cs(el).fontSize);
-    const bad = (size === 13 && !el.closest(DATA13)) || (size === 15 && !el.closest('.isg-tabs')) || (size === 16 && el.matches('.isg-table__strong, .isg-roles__wr'));
+    const bad = (size === 13 && !el.closest(DATA13)) || (size === 15 && !el.closest('.isg-tabs, .isg-header__nav')) || (size === 16 && el.matches('.isg-table__strong, .isg-roles__wr'));
     if (bad) R.type.push(`${desc(el)}: ${size}px`);
   }
   R.type = R.type.slice(0, 8);
@@ -402,6 +404,14 @@ const AUDIT = String(function audit(win, doc, meta) {
   for (const ini of body.querySelectorAll('.isg-avatar > .isg-avatar__initial')) {
     const img = ini.parentElement.querySelector(':scope > .isg-avatar__img');
     if (img && img.complete && img.naturalWidth > 0 && cs(ini).visibility !== 'hidden' && cs(ini).display !== 'none') R.img.push(`${desc(ini.parentElement)}: 그림 밑의 첫 글자가 가려지지 않음`);
+  }
+  // 팬 키트 그림(목록 머리 띠 · 홈)은 자르지도 눌러 그리지도 않는다(팬 콘텐츠 정책): 비율이 원본과 같고, 넘침을 숨기는 조상 밖으로 나가지 않는다
+  for (const img of body.querySelectorAll('.isg-pagehead__art img, .isg-home__art')) {
+    if (!visible(img) || !img.naturalWidth) continue;
+    const r = img.getBoundingClientRect(), want = img.naturalWidth / img.naturalHeight;
+    if (Math.abs(r.width / r.height / want - 1) > 0.02) R.img.push(`${desc(img)}: 그림 비율 ${(r.width / r.height).toFixed(3)} ≠ 원본 ${want.toFixed(3)}`);
+    const cut = clippers(img).find((n) => { const b = n.getBoundingClientRect(); return r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5; });
+    if (cut) R.img.push(`${desc(img)}: 그림이 ${desc(cut)} 에 잘림`);
   }
   // 옆으로 밀리는 필터 줄 안의 입력 칸은 좁은 화면에서 줄 끝과 함께 화면 밖으로 밀린다(360·390 에서 이름 칸이 x=391 에서 시작했다). 이름 거르기 칸은 줄 밖 isg-filters 에 둔다
   for (const inp of body.querySelectorAll('.isg-filterbar input')) R.shape.push(`${desc(inp)}: 필터 줄 안의 입력 칸`);

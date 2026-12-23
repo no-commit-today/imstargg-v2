@@ -6,7 +6,6 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/imstargg/tokens.css">
 <link rel="stylesheet" href="ds/imstargg/components/bundle.css">
-<link rel="stylesheet" href="ds/imstargg/components/TableMembers.css">
 <link rel="stylesheet" href="layout.css">
 </head>
 <body>
@@ -42,10 +41,6 @@ button.l-brow:hover { background: var(--surface-hover); }
 .l-bimg { width: 36px; height: 36px; object-fit: contain; }
 [data-board="mobile"] .l-bimg { width: 28px; height: 28px; }
 .l-bmore { justify-self: start; margin-left: calc(-1 * var(--space-12)); }
-/* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
-.l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
-/* 1024 미만 지표 띠에 밴률이 들면 2×2(결정 기록 70장, 와이어프레임 51장). 한 줄 넷은 360 칸 68 에 22px 값 '100.0%' 85 · '50.3%' 71 이 들지 않았다 */
-.l-page[data-range="ranked"] .isg-keys[data-shape="mobile"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 브롤러 머리 모바일의 색 면(초상 창과 비스듬한 끝만)과 카드 면 위 게임 결 글자는 디자인 시스템 1796535177-27a3 BrawlerHero 다(결정 기록 27 · 35 · 40장) */
 </style>
 </helmet>

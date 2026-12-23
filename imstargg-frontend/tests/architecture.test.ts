@@ -13,7 +13,9 @@ import { describe, expect, it } from "vitest";
  */
 export const SCOPED_ROOTS: string[] = ["src", "app"];
 
-const ISR_ROUTES = [
+/** 같은 HTML 을 모두에게 내보내는 주소: CDN 에 두는 홈 · 목록 · 랭킹, ISR 상세 둘. */
+const SHARED_HTML_ROUTES = [
+  "app/page.tsx",
   "app/brawlers/page.tsx",
   "app/brawlers/[id]/page.tsx",
   "app/events/page.tsx",
@@ -62,7 +64,7 @@ export type Report = {
   cycles: string[];
   useClient: string[];
   searchParams: string[];
-  isr: string[];
+  sharedHtml: string[];
   domainFiles: string[];
   libNext: string[];
 };
@@ -84,7 +86,8 @@ function listFiles(dir: string): string[] {
 function placeOf(rel: string): Place {
   const seg = rel.split("/");
   if (seg[0] === "app") {
-    return { layer: "app", route: seg.length > 2 ? seg[1] : "" };
+    // `app/_components` · `app/_lib` 는 홈(최상위 경로)의 것이다.
+    return { layer: "app", route: seg.length > 2 && !seg[1].startsWith("_") ? seg[1] : "" };
   }
   if (seg[0] !== "src") return { layer: "outside" };
   switch (seg[1]) {
@@ -322,7 +325,7 @@ export function analyze(root: string, roots: string[]): Report {
     }
   }
 
-  const rep: Report = { layer: [], domain: [], cycles: [], useClient: [], searchParams: [], isr: [], domainFiles: [], libNext: [] };
+  const rep: Report = { layer: [], domain: [], cycles: [], useClient: [], searchParams: [], sharedHtml: [], domainFiles: [], libNext: [] };
   for (const f of [...files.values()].sort((a, b) => a.rel.localeCompare(b.rel))) {
     const from = placeOf(f.rel);
     for (const imp of f.imports) {
@@ -354,8 +357,8 @@ export function analyze(root: string, roots: string[]): Report {
     }
     if (f.idents.has("useSearchParams") && f.rel !== SEARCH_PARAMS_HOME)
       rep.searchParams.push(`${f.rel} → useSearchParams: ${SEARCH_PARAMS_HOME} 만 쓸 수 있다`);
-    if (ISR_ROUTES.includes(f.rel) && f.idents.has("searchParams"))
-      rep.isr.push(`${f.rel} → searchParams: ISR 주소는 searchParams 를 읽지 않는다`);
+    if (SHARED_HTML_ROUTES.includes(f.rel) && f.idents.has("searchParams"))
+      rep.sharedHtml.push(`${f.rel} → searchParams: 같은 HTML 을 내보내는 주소는 searchParams 를 읽지 않는다`);
     if (from.layer === "domains" && f.rel.endsWith(".tsx"))
       rep.domainFiles.push(`${f.rel} → (파일): src/domains 에 .tsx 를 두지 않는다`);
     if (from.layer === "unknown")
@@ -372,7 +375,7 @@ const real = analyze(REPO_ROOT, SCOPED_ROOTS);
 describe("검사기 자체 (tests/architecture.fixtures)", () => {
   const r = analyze(FIXTURE_ROOT, ["src", "app"]);
   const has = (list: string[], needle: string) => list.some((v) => v.includes(needle));
-  const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext, ...r.domainFiles, ...r.searchParams, ...r.isr, ...r.cycles];
+  const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext, ...r.domainFiles, ...r.searchParams, ...r.sharedHtml, ...r.cycles];
   const about = (file: string) => all.filter((v) => v.startsWith(file));
 
   it("예시에서 위반을 찾는다", () => {
@@ -382,7 +385,7 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
     expect(has(r.cycles, "src/lib/cycleA.ts → src/lib/cycleB.ts → src/lib/cycleA.ts")).toBe(true);
     expect(has(r.useClient, "src/features/x/Client.tsx → src/domains/player/api.ts")).toBe(true);
     expect(has(r.searchParams, "src/shell/Bad.tsx")).toBe(true);
-    expect(has(r.isr, "app/brawlers/page.tsx")).toBe(true);
+    expect(has(r.sharedHtml, "app/brawlers/page.tsx")).toBe(true);
     expect(has(r.domainFiles, "src/domains/brawler/Comp.tsx")).toBe(true);
     expect(has(r.domainFiles, "src/domains/brawler/hook.ts → @tanstack/react-query")).toBe(true);
   });
@@ -446,7 +449,7 @@ describe("경계 규칙 (src · app 전체)", () => {
     expect(real.useClient).toEqual([]));
   it("useSearchParams 는 src/features/search/HeaderSearchField.tsx 만", () =>
     expect(real.searchParams).toEqual([]));
-  it("ISR 주소 page.tsx 는 searchParams 를 읽지 않는다", () => expect(real.isr).toEqual([]));
+  it("같은 HTML 을 내보내는 주소의 page.tsx 는 searchParams 를 읽지 않는다", () => expect(real.sharedHtml).toEqual([]));
   it("src/domains 에 .tsx 가 없고 react-query 는 queries.ts 만", () =>
     expect(real.domainFiles).toEqual([]));
   it("src/lib 의 next import 는 src/lib/http/rethrow.ts 의 next/navigation 만", () =>

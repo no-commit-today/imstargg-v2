@@ -86,11 +86,21 @@ export function visibleResultSort(sort: TableSort<ResultSortKey>, showBan: boole
   return !showBan && sort.key === "banRate" ? DEFAULT_RESULT_SORT : sort;
 }
 
+/** 머리에 두는 브롤러 수. */
+const HIGHEST_COUNT = 3;
+
+/** 평소보다 승률이 높은 브롤러: 전체 대비가 오른(+0.1%p 이상) 행을 표의 '전체 대비' 내림차순 그대로 셋까지. */
+export function highestDiffRows(rows: readonly ResultStatRow[]): ResultStatRow[] {
+  return sortResultRows(rows, { key: "diff", order: "descending" })
+    .filter((row) => row.diff !== null && row.diff > 0)
+    .slice(0, HIGHEST_COUNT);
+}
+
 const MINUS = "−";
 
-/** 전체 대비 글자: 부호를 늘 붙인다(빼기는 U+2212, Delta 와 같다). 0 은 부호 없이 "0.0%p". */
+/** 전체 대비 글자: 부호를 늘 붙인다(빼기는 U+2212, Delta 와 같다). 0 은 "±0.0%p". */
 export function formatPercentPoint(diff: number): string {
-  const sign = diff > 0 ? "+" : diff < 0 ? MINUS : "";
+  const sign = diff > 0 ? "+" : diff < 0 ? MINUS : "±";
   return `${sign}${Math.abs(diff).toFixed(1)}%p`;
 }
 

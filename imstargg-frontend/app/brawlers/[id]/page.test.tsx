@@ -50,12 +50,15 @@ describe("/brawlers/[id]", () => {
     expect(await generateStaticParams()).toEqual([]);
   });
 
-  it("하위 화면 헤더(제목 = 브롤러 이름, 브롤러 메뉴) · 머리 h1 · 지표", async () => {
+  it("헤더는 부모 메뉴(브롤러)를 켜고, 이름은 본문의 h1 이다 · 지표", async () => {
     renderWithRouter(await Page(params("16000001")), { pathname: "/brawlers/16000001" });
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "콜트" })).toBeInTheDocument();
     expect(within(main).getAllByText("51.2%").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "브롤러" }).some((a) => a.getAttribute("aria-current") === "page")).toBe(true);
+    expect(within(main).getByRole("heading", { level: 1 })).not.toHaveClass("isg-sr");
+    for (const nav of screen.getAllByRole("navigation", { name: "주 메뉴" })) {
+      expect(within(nav).getByRole("link", { name: "브롤러" })).toHaveAttribute("aria-current", "true");
+    }
   });
 
   it("없는 브롤러 · 숫자가 아닌 id 는 notFound", async () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
 import { loadBrawlersPage } from "./loadBrawlersPage";
@@ -24,7 +24,15 @@ const STATS = {
   ],
 };
 
-function useApi(opts: { patches?: unknown[]; brawlersStatus?: number; statsStatus?: number } = {}) {
+const PREVIOUS_STATS = {
+  totalBattleCount: 2000000,
+  items: [
+    { brawler: COLT, battleCount: 98000, pickRate: 0.08, winRate: 0.53, starPlayerRate: 0.2, tierScore: 70, tier: "A" },
+    { brawler: { ...COLT, id: 16000002 }, battleCount: 1999, pickRate: 0.001, winRate: 0.6, starPlayerRate: 0.2, tierScore: 0, tier: null },
+  ],
+};
+
+function useApi(opts: { patches?: unknown[]; brawlersStatus?: number; statsStatus?: number; previousStatus?: number } = {}) {
   const statsUrls: URL[] = [];
   server.use(
     http.get("*/v1/brawlers", () =>
@@ -32,15 +40,20 @@ function useApi(opts: { patches?: unknown[]; brawlersStatus?: number; statsStatu
     ),
     http.get("*/v1/statistics/patches", () => HttpResponse.json({ content: opts.patches ?? PATCHES })),
     http.get("*/v1/statistics/brawler/result", ({ request }) => {
-      statsUrls.push(new URL(request.url));
+      const url = new URL(request.url);
+      statsUrls.push(url);
+      if (url.searchParams.get("patchDate") === "2026-11-03")
+        return opts.previousStatus ? new HttpResponse(null, { status: opts.previousStatus }) : HttpResponse.json(PREVIOUS_STATS);
       return opts.statsStatus ? new HttpResponse(null, { status: opts.statsStatus }) : HttpResponse.json(STATS);
     }),
   );
   return statsUrls;
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("loadBrawlersPage", () => {
-  it("브롤러 목록 · 패치 · 최신 패치의 트로피 1,000+ 1인 통계를 받는다", async () => {
+  it("브롤러 목록 · 패치 · 최신 패치와 그 앞 패치의 트로피 1,000+ 1인 통계를 받는다", async () => {
     const statsUrls = useApi();
     const before = Date.now();
     const data = await loadBrawlersPage();
@@ -61,8 +74,30 @@ describe("loadBrawlersPage", () => {
     expect(data.stats?.totalBattleCount).toBe(1284302);
     expect(data.stats?.items.map((i) => [i.brawler?.name, i.tier, i.winRate])).toEqual([["콜트", "S", 0.558]]);
 
+    // 앞 패치는 견줄 승률(%)만 넘긴다: 통계를 통째로 넘기면 첫 HTML 이 그만큼 커진다.
+    expect(data.previousWinRates).toEqual({ 16000001: 53 });
+
+    expect(statsUrls.map((u) => Object.fromEntries(u.searchParams))).toEqual([
+      { tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" },
+      { tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-03" },
+    ]);
+  });
+
+  it("앞 패치가 없으면(패치가 하나) 앞 패치 통계를 부르지 않는다", async () => {
+    const statsUrls = useApi({ patches: PATCHES.slice(0, 1) });
+    const data = await loadBrawlersPage();
+    expect(data.stats).not.toBeNull();
+    expect(data.previousWinRates).toBeNull();
     expect(statsUrls).toHaveLength(1);
-    expect(Object.fromEntries(statsUrls[0].searchParams)).toEqual({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" });
+  });
+
+  it("앞 패치 통계가 실패하면 그 값만 null 이고 쪽은 산다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    useApi({ previousStatus: 503 });
+    const data = await loadBrawlersPage();
+    expect(data.stats?.totalBattleCount).toBe(1284302);
+    expect(data.previousWinRates).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("패치가 없으면 통계를 부르지 않고 stats 는 null(통계 준비 중)", async () => {
@@ -70,10 +105,11 @@ describe("loadBrawlersPage", () => {
     const data = await loadBrawlersPage();
     expect(data.patches).toEqual([]);
     expect(data.stats).toBeNull();
+    expect(data.previousWinRates).toBeNull();
     expect(statsUrls).toHaveLength(0);
   });
 
-  // 서버 GET 은 다시 시도한 뒤에도 실패하면 던진다: 빌드 · 다시 그리기가 실패해 앞 쪽이 그대로 남는다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
+  // 서버 GET 은 다시 시도한 뒤에도 실패하면 던져 오류 화면을 그린다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절).
   it("브롤러 목록이 실패하면 던진다", async () => {
     useApi({ brawlersStatus: 500 });
     await expect(loadBrawlersPage()).rejects.toThrow();

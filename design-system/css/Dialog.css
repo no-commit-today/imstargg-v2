@@ -20,6 +20,7 @@
   overflow: hidden;
   border-radius: var(--radius-16);
   color: var(--ink);
+  --table-sticky-top: 0px; /* 창 안에서 미는 표의 머리줄은 창 본문의 맨 위에 붙는다(상단 바 아래가 아니다) */
 }
 .isg-dialog--wide { max-width: 640px; } /* 긴 목록(전체 보기) */
 /* 머리: 제목과 닫기. 닫기 버튼이 44px 이라 오른쪽 안쪽은 4px 만 둔다 */

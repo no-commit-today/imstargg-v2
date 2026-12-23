@@ -65,7 +65,15 @@ for (const width of [744, 1024]) {
       await open(page, target, width);
       expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
       if (target === PLAYER) await page.getByRole("button", { name: /^브롤볼 .*팀 상세$/ }).first().click();
-      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+      // 끝없이 도는 움직임(홈의 흐르는 줄)은 기다리지 않는다.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      );
       expect(await smallTargets(page)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     });

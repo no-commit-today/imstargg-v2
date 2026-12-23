@@ -1,24 +1,30 @@
-.isg-header { background: var(--header-bg); color: var(--header-ink); }
+/* 두 막대(744 미만 상단 바 · 데스크탑 막대)를 함께 두고 744 에서 하나만 보인다.
+   744 미만은 화면 위에 붙는다. 아래로 읽으면 숨고(data-hidden) 위로 올리면 나온다(사람 결정 2026-12-23). 위치만 움직인다. 744 이상은 붙지 않는다 */
+.isg-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--header-bg);
+  color: var(--header-ink);
+  transition: transform var(--dur-bar) var(--ease-move);
+}
+/* 숨은 막대에 키보드 포커스가 들어오면 도로 보인다. 손가락으로 누른 링크의 포커스로는 나오지 않게 focus-within 을 쓰지 않는다.
+   :where 는 무게를 더하지 않아 아래 744 이상 규칙이 이긴다 */
+.isg-header[data-hidden="true"]:where(:not(:has(:focus-visible))) { transform: translateY(-100%); }
+/* 그때 쪽이 튀지 않게 한다: 브라우저는 포커스가 들어온 순간 화면 밖이거나 scroll-padding(00-base) 안에 있는 링크를 보이는 자리로 옮기려고 쪽을 민다.
+   바는 전환 없이 바로 서고, 바 안에 포커스가 있는 동안은 여백을 세지 않는다 */
+.isg-header:has(:focus-visible) { transition: none; }
+@media (max-width: 743.98px) { html:has(.isg-header :focus-visible) { scroll-padding-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .isg-header { transition: none; } }
 .isg-header :focus-visible { outline-color: var(--focus-ring-inverse); }
-/* 744 미만 상단 바는 48px 이다. 안의 아이콘 버튼은 44px 그대로다 */
-.isg-header__bar { display: flex; align-items: center; gap: var(--space-4); height: 48px; margin: 0 auto; padding: 0 var(--space-4) 0 var(--space-16); }
-/* 44px 버튼이 48px 바를 거의 채워 띄운 링이 바 밖으로 나간다: 744 미만 바 안에서는 링을 안쪽으로 그린다 */
-.isg-header__mobile :focus-visible,
-.isg-header__mobile .isg-search:has(.isg-search__input:focus-visible) { outline-offset: -2px; }
+.isg-header__bar { display: flex; align-items: center; margin: 0 auto; }
 .isg-header__logo { display: inline-flex; flex: none; align-items: center; min-height: var(--touch-min); }
 .isg-header__logo > img { display: block; width: auto; height: 24px; }
-.isg-header__spacer { flex: 1 1 auto; }
 .isg-header .isg-btn--icon { color: var(--header-ink-2); }
 @media (hover: hover) { .isg-header .isg-btn--icon:hover { background: var(--header-field); color: var(--header-ink); } }
 .isg-header .isg-btn--icon:active { background: var(--header-field); color: var(--header-ink); }
-.isg-header__title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; font-weight: 600; }
-.isg-header--sub .isg-header__bar { padding-left: var(--space-4); }
-/* 744 미만 검색 화면: 뒤로 버튼과 검색 칸이 막대를 채운다. 44px 검색 칸이 48px 바에서 위아래 2px 만 남아 바를 56px 로 둔다(위아래 6px) */
-.isg-header--search .isg-header__mobile { height: 56px; padding: 0 var(--space-12) 0 var(--space-4); }
-.isg-header--search .isg-header__mobile .isg-search { flex: 1 1 auto; min-width: 0; }
 
-/* 데스크탑 막대 */
-.isg-header__desktop { display: none; gap: var(--space-24); height: 64px; max-width: var(--content-max); padding: 0 var(--gutter-desktop); }
+/* 메뉴: 두 막대가 같은 링크를 쓴다 */
 .isg-header__nav { display: flex; flex: none; align-self: stretch; gap: var(--space-4); white-space: nowrap; }
 .isg-header__nav-link {
   position: relative;
@@ -34,8 +40,9 @@
 @media (hover: hover) { .isg-header__nav-link:hover { color: var(--header-ink); } }
 .isg-header__nav-link:active { color: var(--header-ink); }
 /* 지금 메뉴는 진하고 굵은 글자. 굵은 이름의 폭을 미리 잡아 메뉴가 흔들리지 않게 한다 */
-.isg-header__nav-link[aria-current="page"] { color: var(--header-ink); font-weight: 700; }
-/* 쪽 이동 대기(메뉴 링크 안의 isg-pending): 지금 메뉴와 같은 색에 아래 정적 2px 띠. 굵기는 그대로다(페이지 탭과 같다) */
+.isg-header__nav-link:is([aria-current="page"], [aria-current="true"]) { color: var(--header-ink); font-weight: 700; }
+/* 쪽 이동 대기(메뉴 링크 안의 isg-pending): 지금 메뉴와 같은 색에 아래 정적 2px 띠. 굵기는 그대로다(페이지 탭과 같다).
+   744 미만은 지금 메뉴에도 같은 띠가 있어, 기다리는 동안 지금 메뉴의 띠를 뺀다(아래) */
 .isg-header__nav-link:has(.isg-pending) {
   color: var(--header-ink);
   box-shadow: inset 0 -2px 0 currentColor;
@@ -43,11 +50,34 @@
 }
 .isg-header__nav-label { display: inline-flex; flex-direction: column; align-items: center; }
 .isg-header__nav-label::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; pointer-events: none; user-select: none; }
+
+/* 744 미만 상단 바: 정사각 로고 · 메뉴 셋 · 검색을 한 줄에(사람 결정 2026-12-23). 메뉴는 로고 바로 옆, 검색만 오른쪽 끝이다 */
+.isg-header__mobile { height: var(--topbar-h); padding: 0 var(--space-4) 0 var(--space-8); }
+/* 누르는 칸이 바를 채워 띄운 링이 바 밖으로 나간다: 바 안에서는 링을 안쪽으로 그린다 */
+.isg-header__mobile :focus-visible { outline-offset: -2px; }
+.isg-header__mobile .isg-header__logo { justify-content: center; width: var(--touch-min); height: 100%; }
+.isg-header__mobile .isg-header__logo > img { width: 36px; height: 36px; }
+.isg-header__mobile .isg-header__nav { flex: 1 1 auto; gap: 0; }
+.isg-header__mobile .isg-header__nav-link { padding: 0 14px; font-size: 15px; line-height: 22px; }
+.isg-header__mobile .isg-header__nav-link:is([aria-current="page"], [aria-current="true"]) { box-shadow: inset 0 -2px 0 currentColor; }
+/* 기다리는 동안 띠는 다음 메뉴에만 둔다. 켜진 메뉴 자신을 기다리면(상세 → 부모 목록) 글자와 띠를 흐린다 */
+.isg-header__mobile .isg-header__nav:has(.isg-pending) .isg-header__nav-link:is([aria-current="page"], [aria-current="true"]):not(:has(.isg-pending)) { box-shadow: none; transition: box-shadow 0s var(--delay-busy); }
+.isg-header__mobile .isg-header__nav-link:is([aria-current="page"], [aria-current="true"]):has(.isg-pending) { color: var(--header-ink-2); transition: color var(--dur-state) ease-out var(--delay-busy); }
+
+/* 데스크탑 막대 */
+.isg-header__desktop { display: none; gap: var(--space-24); height: 64px; max-width: var(--content-max); padding: 0 var(--gutter-desktop); }
 .isg-header__search { flex: 1 1 auto; max-width: 400px; margin-left: auto; }
-/* 744 이상(breakpoint-desktop): 데스크탑 막대 */
+
+/* 홈은 로고와 검색이 본문에 있어 메뉴만 둔다: 첫 메뉴의 글자가 내용 시작선에 서게 링크 안쪽 여백만큼 당긴다 */
+.isg-header__mobile:not(:has(> .isg-header__logo)) { padding-left: var(--space-2); } /* 2 + 14 = 거터 16 */
+.isg-header__desktop:not(:has(> .isg-header__logo)) > .isg-header__nav { margin-left: calc(-1 * var(--space-12)); }
+
+/* 744 이상(breakpoint-desktop): 데스크탑 막대. 붙지도 숨지도 않는다 */
 @media (min-width: 744px) {
+  .isg-header:not([data-shape="mobile"]) { position: static; z-index: auto; transform: none; transition: none; }
   .isg-header:not([data-shape="mobile"]) .isg-header__desktop { display: flex; }
   .isg-header:not([data-shape="mobile"]) .isg-header__mobile { display: none; }
 }
+.isg-header[data-shape="desktop"] { position: static; z-index: auto; transform: none; transition: none; }
 .isg-header[data-shape="desktop"] .isg-header__desktop { display: flex; }
 .isg-header[data-shape="desktop"] .isg-header__mobile { display: none; }
