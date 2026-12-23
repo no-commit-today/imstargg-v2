@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import player_boards as pb  # noqa: E402
 import state_pins  # noqa: E402
+import tips  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -200,10 +201,10 @@ def table_desktop(state):
             '<th class="isg-col-num isg-num" scope="col">%s</th>'
             '<th class="isg-col-count isg-num" scope="col"%s>%s</th>'
             # 트로피 상위(백분위): 정렬에 넣지 않아 머리는 글자다
-            '<th class="isg-col-num isg-num" scope="col">트로피 상위</th>'
+            '<th class="isg-col-num isg-num" scope="col">%s</th>'
             '<th class="isg-col-num isg-num" scope="col">%s</th>'
             '<th class="isg-col-desktop" scope="col">빌드</th></tr></thead>'
-            % (sort_button("브롤러"), ' aria-sort="descending"', sort_button("전투"), sort_button("승률"), "", sort_button("트로피"), sort_button("파워")))
+            % (sort_button("브롤러"), ' aria-sort="descending"', sort_button("전투"), sort_button("승률"), "", sort_button("트로피"), tips.word("트로피 상위", tips.TOP_BRAWLER), sort_button("파워")))
     rows = []
     for r in ordered(state):
         games, win, _, dim = stat_cells(r, state)
@@ -247,7 +248,7 @@ def table_mobile(state):
                games, win, r["name"], "true" if opened else "false", did, icon(pb.CHEVRON_DOWN),
                did, "" if opened else " hidden", build(r, False),
                # 펼친 칸의 항목 '트로피 상위': 값이 있을 때만 둔다(없으면 항목째 없다)
-               '<div class="l-has-pct"><dt>트로피 상위</dt><dd>%s%%</dd></div>' % PCT[r["name"]] if r["name"] in PCT else "",
+               '<div class="l-has-pct"><dt class="l-help">%s</dt><dd>%s%%</dd></div>' % (tips.word("트로피 상위", tips.TOP_BRAWLER, "start"), PCT[r["name"]]) if r["name"] in PCT else "",
                pb.num(r["best"]), wld, badge(r) if r["prestige"] else "0"))
     return ('<div class="isg-table-wrap"><table class="isg-table" data-shape="mobile" aria-labelledby="m-owned">%s<tbody>%s</tbody></table></div>'
             % (head, "".join(rows)))
