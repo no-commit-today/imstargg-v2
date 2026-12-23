@@ -3,6 +3,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ChevronDown, ChevronsUpDown, CircleDashed } from "lucide-react";
 import { BrawlerAvatar } from "./BrawlerAvatar";
+import { Delta } from "./Delta";
 import { GameImage } from "./GameImage";
 import { LinkPending } from "./LinkPending";
 
@@ -21,19 +22,22 @@ export function nextSortOrder(current: SortOrder | null): SortOrder {
 }
 
 export type DataTableProps = Omit<ComponentPropsWithoutRef<"table">, "aria-busy"> & {
-  /** 통계 목록(숫자 열 여럿 + 끝 핀 열): 744 이상에서 열을 표 폭에 비례해 편다. */
-  spread?: boolean;
+  /**
+   * 744 이상의 열 폭(README '표마다의 열과 수식어'). 열이 둘셋인 작은 표는 두지 않는다.
+   * fixed: 브롤러 목록 · even: 이벤트 상세 · ranking: 랭킹(순위 칸도 이 모양) · spread: 플레이어의 브롤러 목록.
+   */
+  layout?: "fixed" | "even" | "ranking" | "spread";
   /** 필터를 바꾸는 동안 `aria-busy="true"`(앞 표 글자가 ink-3, 머리줄 아래 띠). */
   busy?: boolean;
 };
 
 /** `div.isg-table-wrap > table.isg-table`. 나머지 속성(aria-label · aria-labelledby 등)은 table 에 단다. */
-export function DataTable({ spread, busy, className, children, ...rest }: DataTableProps) {
+export function DataTable({ layout, busy, className, children, ...rest }: DataTableProps) {
   return (
     <div className="isg-table-wrap">
       <table
         {...rest}
-        className={clsx("isg-table", spread && "isg-table--spread", className)}
+        className={clsx("isg-table", layout && `isg-table--${layout}`, className)}
         aria-busy={busy ? true : undefined}
       >
         {children}
@@ -137,6 +141,8 @@ export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "t
   title?: ReactNode;
   /** 작은 줄(`isg-table__sub`): 브롤러는 TableRole 하나, 그 밖은 글자 · sub-text · sub-num. */
   sub?: ReactNode;
+  /** 작은 줄을 744 미만에서만 보인다(랭킹의 클럽 이름: 이상은 같은 값이 끝 열에 있다). */
+  subMobileOnly?: boolean;
   /** 행 링크의 미리 받기(RowLink). 넘기지 않으면 next/link 기본. */
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(RowLink onClick). td 의 onClick 과 가르려고 이름이 다르다. */
@@ -146,14 +152,16 @@ export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "t
 };
 
 /** 이름 칸: `.isg-table__who`(얼굴 · `.isg-table__name` 의 이름 · 작은 줄) 뒤에 행 링크. */
-export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick, linkRef, ...rest }: NameCellProps) {
+export function NameCell({ href, name, avatar, title, sub, subMobileOnly, prefetch, onLinkClick, linkRef, ...rest }: NameCellProps) {
   return (
     <td {...rest}>
       <div className="isg-table__who">
         {avatar}
         <div className="isg-table__name">
           <span className="isg-table__title">{title ?? name}</span>
-          {sub != null && sub !== false ? <span className="isg-table__sub">{sub}</span> : null}
+          {sub != null && sub !== false ? (
+            <span className={clsx("isg-table__sub", subMobileOnly && "isg-table__sub-mobile")}>{sub}</span>
+          ) : null}
         </div>
       </div>
       <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} linkRef={linkRef} />
@@ -161,7 +169,44 @@ export function NameCell({ href, name, avatar, title, sub, prefetch, onLinkClick
   );
 }
 
-/** 브롤러 행의 작은 줄: 역할 아이콘 `img.isg-mark.isg-table__role`, 역할 이름은 alt 와 title(화면에 쓰지 않는다). */
+/** 순위 1 · 2 · 3 의 배지: 티어 배지의 S · A · B 와 같은 명도다(README TierBadge). */
+const RANK_BADGES: Readonly<Record<number, string>> = { 1: "isg-tier--s", 2: "isg-tier--a", 3: "isg-tier--b" };
+
+/**
+ * 랭킹 표의 순위 칸(README): 앞의 셋은 명도 배지, 4위부터는 같은 폭 가운데의 숫자다.
+ * 변동은 순위가 바뀐 줄에만 그 아래 작은 글자로 선다('변동' 열을 만들지 않는다).
+ */
+export function RankCell({ rank, change }: { rank: number; change: number | "new" | null }) {
+  const badge = RANK_BADGES[rank];
+  return (
+    <td className="isg-table__rank isg-col-rank">
+      <span className="isg-rank">
+        {badge ? (
+          <span className={clsx("isg-tier", badge)} role="img" aria-label={`${rank}위`}>
+            {rank}
+          </span>
+        ) : (
+          <span>{rank}</span>
+        )}
+        <Delta type="rank" value={change} />
+      </span>
+    </td>
+  );
+}
+
+/**
+ * 브롤러 목록 · 이벤트 상세의 작은 줄: 역할 그림과 이름(README). 744 이상은 둘 다, 미만은 그림만 보이고 이름은 화면 밖 글자로 남는다.
+ */
+export function TableRoleName({ name, src }: { name: string; src: string | null }) {
+  return (
+    <span className="isg-table__rolename" title={name}>
+      <GameImage className="isg-mark isg-table__role" src={src} alt="" />
+      <span className="isg-table__role-name">{name}</span>
+    </span>
+  );
+}
+
+/** 그 밖의 브롤러 행의 작은 줄: 역할 아이콘 `img.isg-mark.isg-table__role`, 역할 이름은 alt 와 title(화면에 쓰지 않는다). */
 export function TableRole({ name, src }: { name: string; src: string | null }) {
   return <GameImage className="isg-mark isg-table__role" src={src} alt={name} title={name} />;
 }

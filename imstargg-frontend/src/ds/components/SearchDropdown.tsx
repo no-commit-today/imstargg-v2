@@ -237,7 +237,10 @@ export function SearchDropdown(props: SearchDropdownProps) {
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           // 행에서 Esc 로 닫으면 입력으로 돌아간다. 바깥을 눌러 닫았으면 그 자리에 둔다.
-          if (restoreFocus.current) inputRef.current?.focus();
+          if (restoreFocus.current) {
+            inputRef.current?.focus();
+            onOpenChange(false); // 칸은 포커스를 받으면 목록을 연다: 돌려준 포커스로는 다시 열지 않는다.
+          }
           restoreFocus.current = false;
         }}
         // Popover 의 FocusScope 는 Tab 을 창 안에서 돌린다. 링크 목록은 가두지 않는다:

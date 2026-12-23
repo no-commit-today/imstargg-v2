@@ -6,7 +6,7 @@ export { EventCard } from "./EventCard";
 export { GameImage } from "./GameImage";
 export { ItemSlots, ItemSlotsButton, type BuffySlot, type ItemSlot } from "./ItemSlots";
 export { KeyCell, KeyTierCell } from "./KeyMetric";
-export { LinkPending, LinkPendingIcon } from "./LinkPending";
+export { LinkPending } from "./LinkPending";
 export { MODE_KEYS, ModeLabel, modeAttr } from "./ModeLabel";
 export { ProfileHero, ProfileRecord, ProfileSub } from "./ProfileHero";
 export { RARITIES } from "./RarityLabel";
@@ -19,10 +19,12 @@ export {
   DetailItem,
   DetailList,
   NameCell,
+  RankCell,
   SortHeader,
   TableNoValue,
   TablePins,
   TableRole,
+  TableRoleName,
   TableRow,
   ToggleHeader,
   type TablePinItem,
@@ -31,7 +33,9 @@ export {
 export { ExpandableRow } from "./ExpandableRow";
 export { FilterBar, FilterSort, Filters } from "./FilterBar";
 export { SearchField } from "./SearchField";
-export { Tab, Tabs } from "./Tabs";
+export { PageHead, SectionHead, type PageHeadArt } from "./PageHead";
+export { Tab, TabRow, Tabs } from "./Tabs";
+export { SideColumns, TopList, TopListRow } from "./TopList";
 export { Select, type SelectOption } from "./Select";
 export {
   Highlight,

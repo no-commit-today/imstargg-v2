@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * `/events` · `/events/[id]` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
  * 픽스처 API 는 로테이션 시각을 자기가 뜬 때로 옮겨 낸다(남은 시간 칩이 있다). 칩 글자는 시각에 따라 바뀌어 꼴만 본다.
- * - 첫 HTML: 로테이션 카드 수(13) · 첫 카드 맵 이름(끝나는 순서), 경쟁전 맵 카드 수(24).
- * - 상세 첫 요청 뒤 HTML: 결과형 첫 행 승률 · 전체 대비 %p, 순위형 첫 행 평균 순위, 미지원 상태, 없는 이벤트 404.
+ * - 첫 HTML: 로테이션 카드 수(13) · 첫 카드 맵 이름(끝나는 순서), 경쟁전 맵 카드 수(24), 두 묶음의 설명.
+ * - 상세 첫 요청 뒤 HTML: 결과형 머리의 브롤러 셋 · 첫 행 승률 · 전체 대비 %p, 순위형 첫 행 평균 순위, 미지원 상태, 없는 이벤트 404.
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
  */
 
@@ -18,6 +18,9 @@ async function open(page: Page, path: string, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(path);
 }
+
+/** 태그와 React 의 글자 경계 표시를 뺀 글자. */
+const textOf = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "");
 
 async function smallTargets(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -46,6 +49,9 @@ test.describe("/events", () => {
     // 요청 때 그리므로 첫 HTML 의 로테이션에 이미 끝난 맵(칩 없음)이 없다.
     expect(rotation.match(/isg-event__left/g)?.length).toBe(13);
     expect(ranked).not.toContain("isg-event__left");
+    // 묶음 제목 옆에는 개수가 아니라 설명이 선다.
+    expect(textOf(rotation)).toContain("곧 끝나는 맵부터 보여요");
+    expect(textOf(ranked)).toContain("이번 시즌 경쟁전에 나오는 맵이에요");
   });
 
   for (const width of WIDTHS) {
@@ -64,12 +70,18 @@ test.describe("/events", () => {
     });
   }
 
-  test("743 → 744: 맵 이름 칸과 보이는 h1 은 744 이상에만", async ({ page }) => {
+  test("743 → 744: 제목은 늘 보이고 맵 이름 칸은 744 이상에만 첫 묶음 제목 줄 오른쪽 끝에 선다", async ({ page }) => {
     await open(page, "/events", 743);
-    await expect(page.getByRole("searchbox", { name: "맵 이름 검색" })).toBeHidden();
-    await page.setViewportSize({ width: 744, height: 900 });
-    await expect(page.getByRole("searchbox", { name: "맵 이름 검색" })).toBeVisible();
+    const field = page.getByRole("searchbox", { name: "맵 이름 검색" });
     await expect(page.getByRole("heading", { level: 1, name: "이벤트" })).toBeVisible();
+    await expect(field).toBeHidden();
+    await page.setViewportSize({ width: 744, height: 900 });
+    await expect(page.getByRole("heading", { level: 1, name: "이벤트" })).toBeVisible();
+    await expect(field).toBeVisible();
+    const box = (await page.locator("label.isg-search", { has: field }).boundingBox())!;
+    const title = (await page.getByRole("heading", { level: 2, name: "현재 진행 중" }).boundingBox())!;
+    expect([box.width, box.x + box.width]).toEqual([240, 720]);
+    expect(Math.abs(box.y + box.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(1);
   });
 
   test("1440: 맵 이름으로 찾으면 목록 대신 결과", async ({ page }) => {
@@ -79,37 +91,49 @@ test.describe("/events", () => {
     await expect(results.locator("a.isg-event")).toHaveCount(1);
     await expect(results).toContainText("뜨거운 감자");
     await expect(page.getByRole("region", { name: "현재 진행 중" })).toBeHidden();
+    // 744 미만에는 지울 칸이 없다: 찾던 채로 폭이 줄면 거르지 않은 목록이 보인다.
+    await page.setViewportSize({ width: 743, height: 900 });
+    await expect(results).toBeHidden();
+    await expect(page.getByRole("region", { name: "현재 진행 중" }).locator("a.isg-event")).toHaveCount(13);
+    await expect(page.getByRole("region", { name: "현재 진행 중" })).toBeVisible();
   });
 });
 
 test.describe("/events/[id]", () => {
-  test("결과형: 첫 요청 뒤 HTML 에 머리 카드 · 메타 줄 · 첫 행 승률과 전체 대비가 있다", async ({ request }) => {
+  test("결과형: 첫 요청 뒤 HTML 에 머리(전투 수 · 브롤러 셋) · 첫 행 역할 · 승률과 전체 대비가 있다", async ({ request }) => {
     const res = await request.get(RESULT_EVENT);
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toMatch(/<div class="isg-event isg-mode[^"]*" data-mode="brawl-ball">/);
-    expect(html).toContain("290,962전투 · 최근 업데이트:");
+    const hero = html.slice(html.indexOf('<section class="isg-maphero isg-mode" data-mode="brawl-ball"'), html.indexOf("</section>"));
+    expect(textOf(hero)).toContain("290,962전투 · 최근 업데이트: ");
+    // 전체 대비가 큰 순서의 셋.
+    const best = hero.slice(hero.indexOf("평소보다 승률이 높은 브롤러"));
+    expect(best.match(/isg-maphero__pick-name">([^<]+)</g)?.map((m) => m.slice(m.indexOf(">") + 1, -1))).toEqual(["롤라", "앰버", "코스모"]);
+    expect(best.match(/<strong>[^<]+/g)?.map((m) => m.slice("<strong>".length))).toEqual(["+8.8%p", "+5.7%p", "+5.4%p"]);
     expect(html.match(/class="isg-table__link"/g)?.length).toBe(109);
     const first = html.slice(html.indexOf('class="isg-table__row"'), html.indexOf('class="isg-table__detail"'));
     expect(first).toContain('aria-label="선더 프로그"');
     expect(first).toContain(">71.6%<");
-    expect(first).toMatch(/title="전체 승률 67\.6%"[^>]*>\+4\.0%p</);
+    expect(first).toContain('isg-table__role-name">투척수<');
+    expect(first).toMatch(/isg-table__diff--up[^>]*title="전체 승률 67\.6%"[^>]*>\+4\.0%p</);
     expect(html).not.toContain("함께하면 좋은 브롤러");
     expect(html).not.toContain('aria-busy="true"');
   });
 
-  test("순위형: 평균 순위 · 전투, 메타 줄에 전체 전투 수가 없다", async ({ request }) => {
+  test("순위형: 평균 순위 · 전투, 머리에 전체 전투 수와 브롤러 셋이 없다", async ({ request }) => {
     const html = await (await request.get(RANK_EVENT)).text();
     const first = html.slice(html.indexOf('class="isg-table__row"'));
     expect(first.slice(0, first.indexOf("</tr>"))).toMatch(/aria-label="쉘리"[\s\S]*>3\.2위<[\s\S]*>1,200</);
-    expect(html).toContain("최근 업데이트:");
-    expect(html).not.toMatch(/\d전투 · 최근 업데이트/);
+    expect(textOf(html)).toContain("최근 업데이트: ");
+    expect(textOf(html)).not.toMatch(/\d전투 · 최근 업데이트/);
+    expect(html).not.toContain("평소보다 승률이 높은 브롤러");
     expect(html).not.toContain("isg-table__toggle");
   });
 
-  test("통계 미지원 모드: 상태 문구만, 필터 줄 없음", async ({ request }) => {
+  test("통계 미지원 모드: 머리와 상태 문구만, 브롤러 셋 · 필터 줄 없음", async ({ request }) => {
     const html = await (await request.get(UNSUPPORTED_EVENT)).text();
     expect(html).toContain("이 모드는 통계를 제공하지 않아요");
+    expect(html).not.toContain("평소보다 승률이 높은 브롤러");
     expect(html).not.toContain('class="isg-filterbar"');
     expect(html).not.toContain("<table");
   });
@@ -144,23 +168,11 @@ test.describe("/events/[id]", () => {
     });
   }
 
-  test("머리 카드는 링크가 아니라 마우스를 올려도 바탕이 그대로다", async ({ page }) => {
-    await open(page, RESULT_EVENT, 1440);
-    const hero = page.locator("div.isg-event").first();
-    await expect(hero).toBeVisible();
-    const before = await hero.evaluate((el) => getComputedStyle(el).backgroundColor);
-    await hero.hover();
-    await page.waitForTimeout(250); // DS 바탕 전환 0.15초
-    expect(await hero.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before);
-    // 대조: 목록의 카드(링크)는 바탕이 바뀐다. 앞 쪽의 마우스 자리가 첫 카드 위라 먼저 치운다.
-    await open(page, "/events", 1440);
-    await page.mouse.move(1, 1);
-    const card = page.locator("a.isg-event[data-mode]").first();
-    await page.waitForTimeout(250);
-    const idle = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
-    await card.hover();
-    await page.waitForTimeout(250);
-    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(idle);
+  test("머리의 브롤러를 누르면 그 브롤러 상세로 간다", async ({ page }) => {
+    await open(page, RESULT_EVENT, 390);
+    await page.getByRole("region", { name: "인기 급증" }).getByRole("link", { name: /롤라/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "롤라" })).toBeVisible();
+    await expect(page).toHaveURL(/\/brawlers\/\d+$/);
   });
 
   test("743 → 744: 경로는 744 이상에만, 펼침 단추는 744 미만에만", async ({ page }) => {

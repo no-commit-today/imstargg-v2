@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * `/search` 픽스처 빌드 확인(화면 태스크 틀 7). 요청 때 그리는 쪽이라 첫 요청의 HTML 을 본다. 픽스처 API 밖의 요청은 막는다.
  * - 첫 HTML: 검색어 '다'(픽스처에서 네 묶음 모두 걸린다)의 묶음 머리 차례 · 첫 줄, `#태그` 의 '불러오기 ›' 줄, 0건 문구, 색인 안 함.
  * - 태그 네 경우(플레이어만 · 클럽만 · 둘 다 · 둘 다 없음, 설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 9절)와 `#` 없는 태그.
+ * - 검색 칸의 자리: 744 미만은 본문 첫 줄, 이상은 헤더. 숨은 칸은 포커스를 받지 않는다.
  * - 더 보기(검색어 '은': 플레이어 23명 → 20 + 3), 결과를 누르면 최근 검색, 744 미만 홈 검색 칸 → /search.
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
  */
@@ -103,6 +104,33 @@ test.describe("태그 네 경우", () => {
     const html = await (await request.get(q(bare))).text();
     expect(html).toContain(`aria-label="${TAGS.tagNeither} 플레이어 불러오기"`);
     expect(html).toContain(`aria-label="${TAGS.tagNeither} 클럽 불러오기"`);
+  });
+});
+
+test.describe("/search 검색 칸의 자리", () => {
+  test("743px: 본문 첫 줄에 있고, 들어오면 바로 포커스가 간다. 결과를 볼 때는 포커스를 가져가지 않는다", async ({ page }) => {
+    await open(page, q("다"), 743);
+    const field = page.getByRole("searchbox", { name: "통합 검색" });
+    await expect(field).toHaveCount(1);
+    await expect(field).toHaveValue("다");
+    await expect(field).not.toBeFocused();
+    const top = await field.evaluate((el) => ({
+      inMain: el.closest("main") !== null,
+      gap: el.closest("label")!.getBoundingClientRect().top - document.querySelector(".isg-header")!.getBoundingClientRect().bottom,
+    }));
+    expect(top).toEqual({ inMain: true, gap: 12 });
+    await open(page, "/search", 743);
+    await expect(field).toBeFocused();
+    await expect(page.getByRole("region", { name: "통합 검색" })).toBeVisible();
+  });
+
+  test("744px: 헤더 칸 하나만 보이고 숨은 본문 칸이 포커스를 가져가지 않는다", async ({ page }) => {
+    await open(page, "/search", 744);
+    const field = page.getByRole("searchbox", { name: "통합 검색" });
+    await expect(field).toHaveCount(1);
+    expect(await field.evaluate((el) => el.closest("header") !== null)).toBe(true);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await expect(page.getByRole("region", { name: "통합 검색" })).toHaveCount(0);
   });
 });
 

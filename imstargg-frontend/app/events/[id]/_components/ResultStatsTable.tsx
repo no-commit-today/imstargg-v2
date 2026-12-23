@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import clsx from "clsx";
 import {
   BrawlerAvatar,
   DataTable,
@@ -10,7 +11,7 @@ import {
   NameCell,
   SortHeader,
   TableNoValue,
-  TableRole,
+  TableRoleName,
   TierBadge,
   ToggleHeader,
   type TableSort,
@@ -33,10 +34,15 @@ export interface ResultStatsTableProps {
   showBan: boolean;
 }
 
+/** 전체 대비의 색: 오름 up · 내림 down, 0 은 보조 글자색 그대로(README DataTable). */
+function diffClass(diff: number | null): string {
+  return clsx("isg-table__diff", diff !== null && diff > 0 && "isg-table__diff--up", diff !== null && diff < 0 && "isg-table__diff--down");
+}
+
 /**
- * 결과형 이벤트 통계 표(보드 MapDesktop · MapMobile, README DataTable spread). 행 전체가 브롤러 상세 링크이고(미리 받지 않는다),
- * 744 미만은 펼침 단추로 전체 대비 · 전체 승률 · 전투를 연다. '함께하면 좋은 브롤러' 열은 이벤트별 짝 API 가 없어
- * 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절, 모든 이벤트 짝으로 대신 채우지 않는다).
+ * 결과형 이벤트 통계 표(보드 MapDesktop · MapMobile, README DataTable even). 행 전체가 브롤러 상세 링크이고(미리 받지 않는다),
+ * 744 미만은 펼침 단추로 전체 대비 · 전체 승률 · 전투를 연다. 보드의 펼친 행에 있는 '함께하면 좋은 브롤러' 는
+ * 이벤트별 짝 API 가 없어 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절, 모든 이벤트 짝으로 대신 채우지 않는다).
  */
 export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultStatsTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
@@ -47,17 +53,13 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
   };
 
   return (
-    <DataTable spread busy={busy} aria-labelledby={STATS_TITLE_ID}>
+    <DataTable layout="even" busy={busy} aria-labelledby={STATS_TITLE_ID}>
       <thead>
         <tr>
           <th className="isg-col-rank isg-col-desktop" scope="col">
             순위
           </th>
-          {/*
-            보드의 남는 폭을 갖던 '함께하면 좋은 브롤러' 열(폭 클래스 없음)을 그리지 않는다. 숫자 열은 보드 폭 그대로 오른쪽에 모으고
-            빈 폭은 이름 열이 갖는다(관문 결정 2026-12-08, /brawlers 와 같다).
-          */}
-          <th className="isg-col-name md:w-auto" scope="col">
+          <th className="isg-col-name" scope="col">
             브롤러
           </th>
           <SortHeader className="isg-col-tier" sortKey="tier" sort={sort} onSort={sortBy}>
@@ -95,7 +97,9 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
               detail={
                 <DetailList>
                   {showBan ? <DetailItem term="밴률">{v.banRate ?? <TableNoValue />}</DetailItem> : null}
-                  <DetailItem term="전체 대비">{v.diff ?? <TableNoValue />}</DetailItem>
+                  <DetailItem term="전체 대비">
+                    {v.diff ? <span className={diffClass(row.diff)}>{v.diff}</span> : <TableNoValue />}
+                  </DetailItem>
                   <DetailItem term="전체 승률">{v.overallWinRate ?? <TableNoValue />}</DetailItem>
                   <DetailItem term="전투">{v.battles}</DetailItem>
                 </DetailList>
@@ -107,7 +111,7 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
                 name={v.name}
                 prefetch={false}
                 avatar={<BrawlerAvatar name={v.name} rarity={v.rarity} imageUrl={v.portraitUrl} decorative />}
-                sub={<TableRole name={v.roleName} src={v.roleIconUrl} />}
+                sub={<TableRoleName name={v.roleName} src={v.roleIconUrl} />}
               />
               <td>
                 <TierBadge tier={v.tier} />
@@ -120,7 +124,7 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
               <td className="isg-col-wide isg-num">
                 {v.diff ? (
                   // 전체 승률은 마우스를 올리면 보이는 이름(isg-table__hint 는 행 링크 위에 놓인다, 결정 기록 `design-mockups/project/docs/DECISIONS.md` 36장)
-                  <span className="isg-table__hint text-ink-2" title={v.overallWinRate ? `전체 승률 ${v.overallWinRate}` : undefined}>
+                  <span className={clsx(diffClass(row.diff), "isg-table__hint")} title={v.overallWinRate ? `전체 승률 ${v.overallWinRate}` : undefined}>
                     {v.diff}
                   </span>
                 ) : (

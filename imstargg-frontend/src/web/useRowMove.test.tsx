@@ -22,8 +22,11 @@ beforeEach(() => {
       return this.parentElement ? Array.from(this.parentElement.children).indexOf(this) * ROW_H : 0;
     },
   });
+  const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+  Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => ROW_H });
   restore = () => {
     if (original) Object.defineProperty(HTMLElement.prototype, "offsetTop", original);
+    if (height) Object.defineProperty(HTMLElement.prototype, "offsetHeight", height);
   };
 });
 
@@ -93,13 +96,13 @@ const row = (key: string) => document.querySelector<HTMLElement>(`tr[data-row-ke
 const detail = (key: string) => document.querySelector<HTMLElement>(`tr[data-detail-of="${key}"]`)!;
 
 describe("useRowMove", () => {
-  it("capture 뒤 순서가 바뀌면 옮겨진 행에 옛 자리와의 차이(--move-y)와 isg-move, 다음 프레임에 isg-move--go 를 단다", async () => {
+  it("capture 뒤 순서가 바뀌면 옮겨진 행에 옛 자리 쪽으로 한 행 높이까지의 차이(--move-y)와 isg-move, 다음 프레임에 isg-move--go 를 단다", async () => {
     render(<Table initial={["a", "b", "c"]} />);
     fireEvent.click(screen.getByRole("button", { name: "뒤집기" }));
 
     expect(row("a")).toHaveClass("isg-move");
-    expect(row("a").style.getPropertyValue("--move-y")).toBe(`${-2 * ROW_H}px`);
-    expect(row("c").style.getPropertyValue("--move-y")).toBe(`${2 * ROW_H}px`);
+    expect(row("a").style.getPropertyValue("--move-y")).toBe(`${-ROW_H}px`);
+    expect(row("c").style.getPropertyValue("--move-y")).toBe(`${ROW_H}px`);
     // 자리가 같은 행(가운데)은 움직이지 않는다.
     expect(row("b")).not.toHaveClass("isg-move");
 
@@ -145,9 +148,9 @@ describe("useRowMove", () => {
     render(<Table initial={["a", "b", "c"]} details={{ a: true, c: false }} />);
     fireEvent.click(screen.getByRole("button", { name: "뒤집기" }));
 
-    expect(row("a").style.getPropertyValue("--move-y")).toBe(`${-3 * ROW_H}px`);
+    expect(row("a").style.getPropertyValue("--move-y")).toBe(`${-ROW_H}px`);
     expect(detail("a")).toHaveClass("isg-move");
-    expect(detail("a").style.getPropertyValue("--move-y")).toBe(`${-3 * ROW_H}px`);
+    expect(detail("a").style.getPropertyValue("--move-y")).toBe(`${-ROW_H}px`);
     expect(row("c")).toHaveClass("isg-move");
     expect(detail("c")).not.toHaveClass("isg-move");
     expect(detail("c").style.getPropertyValue("--move-y")).toBe("");

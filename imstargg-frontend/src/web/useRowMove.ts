@@ -31,8 +31,8 @@ function settle(row: HTMLElement) {
 
 /**
  * DataTable '맞춤과 움직임': 정렬이 바뀌면 행이 새 자리로 0.24초에 미끄러진다(FLIP).
- * 정렬을 바꾸기 직전에 돌려받은 `capture()` 로 행 자리를 재 두면, `trigger`(정렬)가 바뀐 그림 뒤에 옛 자리와의 차이를
- * `--move-y` 로 주고 `isg-move`, 다음 프레임에 `isg-move--go` 를 단다. 끝나면 둘을 뗀다.
+ * 정렬을 바꾸기 직전에 돌려받은 `capture()` 로 행 자리를 재 두면, `trigger`(정렬)가 바뀐 그림 뒤에 옛 자리와의 차이를 한 행 높이
+ * 안으로 묶어 `--move-y` 로 주고 `isg-move`, 다음 프레임에 `isg-move--go` 를 단다. 끝나면 둘을 뗀다.
  * 행은 `tr.isg-table__row[data-row-key]` 다. 자리는 표 안 offsetTop 으로 재 스크롤과 상관없다.
  * 본 행 바로 뒤의 펼친 상세 행(`tr.isg-table__detail`)은 같은 `--move-y` 로 함께 움직인다.
  * 움직임 줄이기를 켠 기기에서는 재지도 클래스를 달지도 않는다(바로 새 자리). `capture` 는 밖에서 부른다.
@@ -59,7 +59,9 @@ export function useRowMove(bodyRef: RefObject<HTMLTableSectionElement | null>, t
     for (const row of rowsOf(body)) {
       const top = prev.get(row.dataset.rowKey!);
       if (top === undefined) continue;
-      const dy = top - row.offsetTop;
+      // 먼 자리에서 온 행도 한 행만큼만 움직인다: 옛 자리부터 날아오면 표가 잠깐 빈다(사람 결정 2026-12-23).
+      const height = row.offsetHeight;
+      const dy = Math.max(-height, Math.min(height, top - row.offsetTop));
       if (dy === 0) continue;
       const detail = openDetailOf(row);
       for (const el of detail ? [row, detail] : [row]) shifts.push([el, dy]);

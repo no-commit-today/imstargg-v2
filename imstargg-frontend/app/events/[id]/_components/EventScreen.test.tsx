@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
@@ -133,6 +133,16 @@ function useStatsApi(replies: { event?: Record<string, Reply>; overall?: Record<
 }
 
 const table = () => screen.getByRole("table", { name: "이벤트 통계" });
+/** 머리(이름은 맵 이름). */
+const hero = (map = "인기 급증") => screen.getByRole("region", { name: map });
+/** 머리의 '평소보다 승률이 높은 브롤러': [이름, 값]. 묶음이 없으면 null. */
+const heroBrawlers = () => {
+  const title = screen.queryByRole("heading", { level: 2, name: "평소보다 승률이 높은 브롤러" });
+  if (title === null) return null;
+  return within(title.parentElement!)
+    .getAllByRole("link")
+    .map((a) => [a.querySelector(".isg-maphero__pick-name")?.textContent, a.querySelector("strong")?.textContent]);
+};
 const rowNames = () => Array.from(table().querySelectorAll(".isg-table__link")).map((a) => a.getAttribute("aria-label"));
 const firstRow = () => table().querySelector<HTMLElement>("tbody tr.isg-table__row")!;
 
@@ -170,7 +180,7 @@ describe("EventScreen — 최근 업데이트(ISR)", () => {
       serverAt,
       last + 2 * HOUR,
     );
-    expect(serverHtml).toContain("최근 업데이트: 5분 전");
+    expect(serverHtml).toMatch(/최근 업데이트: <\/span>(<!-- -->)?5분 전/);
     expect(container).toHaveTextContent(text);
     expect(errors).toEqual([]);
   });
@@ -191,29 +201,31 @@ describe("EventScreen — 최근 업데이트(ISR)", () => {
 });
 
 describe("EventScreen — 결과형", () => {
-  it("첫 렌더: 경로 · 머리 카드(링크 아님) · 메타 줄 · 티어 있는 행 · 첫 행 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
+  it("첫 렌더: 경로 · 머리 · 티어 있는 행 · 첫 행 역할과 승률과 전체 대비, 통계를 다시 받지 않는다", async () => {
     const calls = useStatsApi();
-    const { container } = renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
 
     const crumbs = screen.getByRole("navigation", { name: "경로" });
     expect(within(crumbs).getByRole("link", { name: "이벤트" })).toHaveAttribute("href", "/events");
     expect(within(crumbs).getByText("인기 급증")).toHaveAttribute("aria-current", "page");
     expect(crumbs).toHaveClass("max-md:hidden");
 
-    expect(screen.getByRole("heading", { level: 1, name: "인기 급증" })).toHaveClass("isg-sr");
-    const hero = container.querySelector<HTMLElement>(".isg-event")!;
-    expect(hero.tagName).toBe("DIV");
-    expect(hero).toHaveAttribute("data-mode", "brawl-ball");
-    expect(hero.querySelector(".isg-mode--band")).toHaveTextContent("브롤볼");
-    expect(hero.querySelector(".isg-mode__sub")).toHaveTextContent("인기 급증");
-    expect(hero.querySelector(".isg-event__left")).toHaveTextContent("8시간 남음");
-
-    expect(screen.getByText(/^290,962전투 · 최근 업데이트: /)).toBeInTheDocument();
+    expect(within(hero()).getByRole("heading", { level: 1, name: "인기 급증" })).toBeInTheDocument();
+    expect(hero()).toHaveAttribute("data-mode", "brawl-ball");
+    expect(within(hero()).getByText("브롤볼")).toBeInTheDocument();
+    expect(within(hero()).getByText("8시간 남음")).toHaveClass("isg-event__left");
+    expect(hero()).toHaveTextContent("290,962전투 · 최근 업데이트: ");
+    // 첫 화면의 큰 그림이라 먼저 받는다.
+    const map = within(hero()).getByRole("img", { name: "인기 급증 맵" });
+    expect(map).toHaveAttribute("src", "https://cdn.test/map/15001330.webp");
+    expect(map).toHaveAttribute("loading", "eager");
+    expect(map).toHaveAttribute("fetchpriority", "high");
     expect(screen.getByRole("heading", { level: 2, name: "이벤트 통계" })).toBeInTheDocument();
     expect(rowNames()).toEqual(["선더 프로그", "빈스"]);
     expect(within(firstRow()).getByText("71.6%")).toBeInTheDocument();
+    expect(within(firstRow()).getByText("투척수")).toHaveClass("isg-table__role-name");
     const diff = within(firstRow()).getByText("+4.0%p");
-    expect(diff).toHaveClass("isg-table__hint");
+    expect(diff).toHaveClass("isg-table__diff", "isg-table__diff--up", "isg-table__hint");
     expect(diff).toHaveAttribute("title", "전체 승률 67.6%");
 
     // 그리지 않는 것: 이벤트별 짝(함께하면 좋은 브롤러) 열 · 핀
@@ -233,6 +245,38 @@ describe("EventScreen — 결과형", () => {
     const detail = table().querySelector<HTMLElement>("tr.isg-table__detail:not([hidden])")!;
     expect(within(detail).getAllByRole("term").map((t) => t.textContent)).toEqual(["전체 대비", "전체 승률", "전투"]);
     expect(within(detail).getAllByRole("definition").map((d) => d.textContent)).toEqual(["+4.0%p", "67.6%", "15,349"]);
+    // 전체 승률을 따로 적으므로 마우스를 올리면 보이는 이름은 두지 않는다.
+    const diff = within(detail).getByText("+4.0%p");
+    expect(diff).toHaveClass("isg-table__diff--up");
+    expect(diff).not.toHaveClass("isg-table__hint");
+    expect(diff).not.toHaveAttribute("title");
+  });
+
+  it("전체 대비의 부호와 색: 내림은 down, 0 은 ±0.0%p 에 색이 없고, 전체 승률이 없으면 '기록 없음'", () => {
+    useStatsApi();
+    const event = result(1000, [
+      { b: FROG, tier: "S", score: 95, win: 0.5, pick: 0.05, games: 400 },
+      { b: VINS, tier: "A", score: 60, win: 0.5, pick: 0.05, games: 300 },
+      { b: SHELLY, tier: "B", score: 40, win: 0.5, pick: 0.05, games: 300 },
+    ]);
+    const overall = result(9000, [
+      { b: FROG, tier: "S", score: 95, win: 0.522, pick: 0.05, games: 4000 },
+      { b: VINS, tier: "A", score: 60, win: 0.5, pick: 0.05, games: 3000 },
+    ]);
+    renderWithRouter(<EventScreen {...resultData({}, { event: toBrawlerResultStats(event as never), overall: toBrawlerResultStats(overall as never) })} />, {
+      pathname: "/events/15001330",
+    });
+    const cell = (name: string) => within(table()).getByRole("link", { name }).closest("tr")!;
+    const down = within(cell("선더 프로그")).getByText("−2.2%p");
+    expect(down).toHaveClass("isg-table__diff--down");
+    expect(down).not.toHaveClass("isg-table__diff--up");
+    const same = within(cell("빈스")).getByText("±0.0%p");
+    expect(same).toHaveClass("isg-table__diff");
+    expect(same).not.toHaveClass("isg-table__diff--up");
+    expect(same).not.toHaveClass("isg-table__diff--down");
+    expect(within(cell("쉘리")).getByText("기록 없음")).toBeInTheDocument();
+    // 오른 브롤러가 하나도 없으면 머리에도 묶음이 없다.
+    expect(heroBrawlers()).toBeNull();
   });
 
   it("밴률: 이벤트 통계에 값이 없으면 모든 이벤트 통계에 있어도 열이 없다", () => {
@@ -270,7 +314,7 @@ describe("EventScreen — 결과형", () => {
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그"]));
     expect(table()).not.toHaveAttribute("aria-busy");
     expect(within(firstRow()).getByText("+10.0%p")).toBeInTheDocument();
-    expect(screen.getByText(/^50,000전투 · 최근 업데이트: /)).toBeInTheDocument();
+    expect(hero()).toHaveTextContent("50,000전투 · 최근 업데이트: ");
     expect(window.location.search).toBe("?tier=TROPHY_2000_PLUS");
     expect(calls.map((u) => [u.searchParams.has("eventId"), u.searchParams.get("tierRange")]).sort()).toEqual([
       [false, "TROPHY_2000_PLUS"],
@@ -295,10 +339,12 @@ describe("EventScreen — 결과형", () => {
     expect(table()).toHaveAttribute("aria-busy", "true");
     expect(within(firstRow()).getByText("71.6%")).toBeInTheDocument();
     expect(within(firstRow()).getByText("+4.0%p")).toBeInTheDocument();
+    expect(heroBrawlers()).toEqual([["빈스", "+4.4%p"], ["선더 프로그", "+4.0%p"]]);
     expect(screen.queryByText("−7.6%p")).toBeNull();
     expect(screen.queryByText("+21.6%p")).toBeNull();
 
     expect(await within(table()).findByText("+10.0%p")).toBeInTheDocument();
+    expect(heroBrawlers()).toEqual([["선더 프로그", "+10.0%p"]]);
     expect(screen.queryByText("−7.6%p")).toBeNull();
     expect(screen.queryByText("+21.6%p")).toBeNull();
   });
@@ -343,7 +389,8 @@ describe("EventScreen — 결과형", () => {
 
     await chooseTier(user, "트로피 3,000+");
     expect(await screen.findByText("해당 조건에 통계 데이터가 없어요")).toBeInTheDocument();
-    expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
+    expect(hero()).not.toHaveTextContent("최근 업데이트");
+    expect(heroBrawlers()).toBeNull();
     await user.click(screen.getByRole("button", { name: "초기화" }));
     await waitFor(() => expect(rowNames()).toEqual(["선더 프로그", "빈스"]));
     expect(window.location.search).toBe("");
@@ -390,15 +437,18 @@ describe("EventScreen — 결과형", () => {
       pathname: "/events/15001330",
     });
     expect(screen.getByText("데이터가 부족해요")).toBeInTheDocument();
+    expect(heroBrawlers()).toBeNull();
     expect(screen.queryByRole("button", { name: "초기화" })).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByRole("group", { name: "거르기" })).toBeInTheDocument();
   });
 
-  it("패치가 없으면 '통계를 준비하고 있어요': 필터 · 메타 줄 없음", () => {
+  it("패치가 없으면 '통계를 준비하고 있어요': 머리는 있고 통계 값 · 필터 없음", () => {
     useStatsApi();
     renderWithRouter(<EventScreen {...resultData({}, { patches: [], event: null, overall: null })} />, { pathname: "/events/15001330" });
     expect(screen.getByText("통계를 준비하고 있어요")).toBeInTheDocument();
+    expect(within(hero()).getByRole("heading", { level: 1, name: "인기 급증" })).toBeInTheDocument();
+    expect(heroBrawlers()).toBeNull();
     expect(screen.queryByRole("group", { name: "거르기" })).toBeNull();
     expect(screen.queryByText(/최근 업데이트/)).toBeNull();
   });
@@ -429,7 +479,7 @@ describe("EventScreen — 결과형", () => {
 });
 
 describe("EventScreen — 순위형", () => {
-  it("평균 순위(오름차순) · 전투 열, 티어 · 전체 대비 · 펼침 없음, 메타 줄에 전체 전투 수 없음", async () => {
+  it("평균 순위(오름차순) · 전투 열, 티어 · 전체 대비 · 펼침 없음, 머리에 전체 전투 수 · 브롤러 셋 없음", async () => {
     const calls = useStatsApi();
     renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
 
@@ -440,8 +490,10 @@ describe("EventScreen — 순위형", () => {
     expect(screen.queryByRole("columnheader", { name: /티어/ })).toBeNull();
     expect(screen.queryByRole("columnheader", { name: /전체 대비/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /더 보기$/ })).toBeNull();
-    expect(screen.getByText(/^최근 업데이트: /)).toBeInTheDocument();
-    expect(screen.queryByText(/전투 · 최근 업데이트/)).toBeNull();
+    expect(within(firstRow()).getByText("대미지 딜러")).toHaveClass("isg-table__role-name");
+    expect(hero("플라잉 판타지")).toHaveTextContent("최근 업데이트: ");
+    expect(hero("플라잉 판타지")).not.toHaveTextContent(/\d전투/);
+    expect(heroBrawlers()).toBeNull();
 
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toHaveLength(0);
@@ -485,11 +537,11 @@ describe("EventScreen — 순위형 다시 받는 중", () => {
     return asked;
   }
 
-  it("패치를 바꾸면 받는 동안 표와 메타 줄(최근 업데이트)이 같은 앞 조건이고, 새 표와 함께 바뀐다", async () => {
+  it("패치를 바꾸면 받는 동안 표와 머리의 갱신 시각이 같은 앞 조건이고, 새 표와 함께 바뀐다", async () => {
     useRankApi({ "2026-11-03:TROPHY_1000_PLUS": { body: { content: RANK_B }, wait: 150 } });
     const user = userEvent.setup();
     renderWithRouter(<EventScreen {...rankData()} />, { pathname: "/events/15000959" });
-    const metaText = () => screen.getByText(/^최근 업데이트: /).textContent;
+    const metaText = () => screen.getByText("최근 업데이트:").parentElement!.textContent;
     const before = metaText();
 
     await user.click(screen.getByRole("combobox", { name: /패치/ }));
@@ -557,13 +609,14 @@ describe("EventScreen — 순위형 실패", () => {
 });
 
 describe("EventScreen — 통계 미지원 모드", () => {
-  it("머리 · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 · 메타 줄 없음, 통계 요청 0", async () => {
+  it("머리(통계 값 없음) · '이벤트 통계' · '이 모드는 통계를 제공하지 않아요'만, 필터 없음, 통계 요청 0", async () => {
     const calls = useStatsApi();
-    const { container } = renderWithRouter(
+    renderWithRouter(
       <EventScreen event={WIPEOUT_EVENT} endTime={null} renderedAt={Date.now()} ranked={false} stats={{ type: "unsupported" }} />,
       { pathname: "/events/15000920" },
     );
-    expect(container.querySelector(".isg-event")).toHaveAttribute("data-mode", "clean-out");
+    expect(hero("대형 전투 분지")).toHaveAttribute("data-mode", "clean-out");
+    expect(heroBrawlers()).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "이벤트 통계" })).toBeInTheDocument();
     expect(screen.getByText("이 모드는 통계를 제공하지 않아요")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "거르기" })).toBeNull();
@@ -571,6 +624,125 @@ describe("EventScreen — 통계 미지원 모드", () => {
     expect(screen.queryByRole("table")).toBeNull();
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("EventScreen — 평소보다 승률이 높은 브롤러", () => {
+  const at = { pathname: "/events/15001330" };
+  /** 이벤트 승률 − 전체 승률: 쉘리 +1.0 · 빈스 +4.4 · 콜트 +2.0 · 불 −1.0 · 선더 프로그 +4.0. */
+  const five = (extra: Partial<Item> = {}) => {
+    const make = (over: number[]) =>
+      result(
+        5000,
+        [SHELLY, VINS, COLT, BULL, FROG].map((b, i) => ({ b, tier: "A", score: 60 - i, win: over[i], pick: 0.05, games: 1000, ...extra })),
+      );
+    return {
+      event: toBrawlerResultStats(make([0.51, 0.544, 0.52, 0.49, 0.54]) as never),
+      overall: toBrawlerResultStats(make([0.5, 0.5, 0.5, 0.5, 0.5]) as never),
+    };
+  };
+
+  it("전체 대비가 큰 순서로 셋, 저마다 그 브롤러 상세 링크다. 표의 정렬을 바꿔도 그대로다", async () => {
+    useStatsApi();
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData({}, five())} />, at);
+    const want = [["빈스", "+4.4%p"], ["선더 프로그", "+4.0%p"], ["콜트", "+2.0%p"]];
+    expect(heroBrawlers()).toEqual(want);
+    expect(within(hero()).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+      "/brawlers/16000105",
+      "/brawlers/16000111",
+      "/brawlers/16000001",
+    ]);
+    await user.click(screen.getByRole("button", { name: "승률" }));
+    await user.click(screen.getByRole("button", { name: "승률" }));
+    expect(rowNames()[0]).toBe("불");
+    expect(heroBrawlers()).toEqual(want);
+  });
+
+  it("오른 브롤러가 셋이 안 되면 있는 만큼만", () => {
+    useStatsApi();
+    renderWithRouter(<EventScreen {...resultData()} />, at);
+    expect(heroBrawlers()).toEqual([["빈스", "+4.4%p"], ["선더 프로그", "+4.0%p"]]);
+  });
+
+  it("첫 HTML 에 들어간다", async () => {
+    useStatsApi({ event: { TROPHY_1000_PLUS: { body: EVENT_A } }, overall: { TROPHY_1000_PLUS: { body: OVERALL_A } } });
+    const now = Date.now();
+    const data = resultData({ renderedAt: now });
+    const { serverHtml, errors } = await hydrateAt(
+      () => (
+        <RouterProvider router={fakeRouter()} {...at}>
+          <EventScreen {...data} />
+        </RouterProvider>
+      ),
+      now,
+      now,
+    );
+    const best = serverHtml.slice(serverHtml.indexOf("평소보다 승률이 높은 브롤러"), serverHtml.indexOf("</section>"));
+    expect(best).toMatch(/빈스[\s\S]*\+4\.4%p[\s\S]*선더 프로그[\s\S]*\+4\.0%p/);
+    expect(errors).toEqual([]);
+  });
+
+  it("다시 받는 동안 앞의 셋과 전투 수가 남고, 새 값이 오면 표와 함께 바뀐다", async () => {
+    useStatsApi({
+      event: { TROPHY_2000_PLUS: { body: EVENT_B, wait: 100 } },
+      overall: { TROPHY_2000_PLUS: { body: OVERALL_B, wait: 100 } },
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, at);
+    await chooseTier(user, "트로피 2,000+");
+    await waitFor(() => expect(table()).toHaveAttribute("aria-busy", "true"));
+    expect(heroBrawlers()).toEqual([["빈스", "+4.4%p"], ["선더 프로그", "+4.0%p"]]);
+    expect(hero()).toHaveTextContent("290,962전투");
+
+    await waitFor(() => expect(table()).not.toHaveAttribute("aria-busy"));
+    expect(rowNames()).toEqual(["선더 프로그"]);
+    expect(heroBrawlers()).toEqual([["선더 프로그", "+10.0%p"]]);
+    expect(hero()).toHaveTextContent("50,000전투");
+  });
+
+  it("처음 받는 중 · 실패에는 없다(다른 조건의 값을 남기지 않는다)", async () => {
+    window.history.replaceState(null, "", "/events/15001330?tier=TROPHY_2000_PLUS");
+    useStatsApi({
+      event: { TROPHY_2000_PLUS: { status: 404, wait: 100 } },
+      overall: { TROPHY_2000_PLUS: { status: 404, wait: 100 } },
+    });
+    const { container } = renderWithRouter(<EventScreen {...resultData()} />, at);
+    await waitFor(() => expect(container.querySelector(".isg-card[aria-busy='true']")).not.toBeNull());
+    expect(heroBrawlers()).toBeNull();
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    expect(heroBrawlers()).toBeNull();
+    expect(hero()).not.toHaveTextContent(/\d전투/);
+  });
+
+  it("보고 있던 조건에서 다른 조건으로 바꿔 실패해도 앞 조건의 셋을 남기지 않는다", async () => {
+    useStatsApi({ event: { TROPHY_2000_PLUS: { status: 404 } }, overall: { TROPHY_2000_PLUS: { status: 404 } } });
+    const user = userEvent.setup();
+    renderWithRouter(<EventScreen {...resultData()} />, at);
+    await chooseTier(user, "트로피 2,000+");
+    expect(await screen.findByText("통계를 불러오지 못했어요")).toBeInTheDocument();
+    expect(heroBrawlers()).toBeNull();
+    expect(hero()).not.toHaveTextContent(/\d전투/);
+  });
+});
+
+describe("EventScreen — 머리의 맵", () => {
+  it("맵 그림이 없으면 그 자리에 모드 아이콘, 색을 정하지 않은 모드는 data-mode 없이 회색 면", () => {
+    const basket: BattleEvent = { id: 15000387, mode: mode(22, "바스켓 브롤", "RESULT"), mapName: "역전", mapImageUrl: null };
+    renderWithRouter(<EventScreen {...resultData({ event: basket })} />, { pathname: "/events/15000387" });
+    expect(hero("역전")).toHaveClass("isg-maphero", "isg-mode");
+    expect(hero("역전")).not.toHaveAttribute("data-mode");
+    const icon = hero("역전").querySelector(".isg-maphero__map > img")!;
+    expect(icon).toHaveClass("isg-maphero__icon");
+    expect(icon).toHaveAttribute("src", "https://cdn.test/mode/22.webp");
+    expect(icon).toHaveAttribute("alt", "");
+  });
+
+  it("맵 그림이 깨지면 img 를 빼고 색 면만 남긴다", () => {
+    renderWithRouter(<EventScreen {...resultData()} />, { pathname: "/events/15001330" });
+    fireEvent.error(within(hero()).getByRole("img", { name: "인기 급증 맵" }));
+    expect(within(hero()).queryByRole("img", { name: "인기 급증 맵" })).toBeNull();
+    expect(hero().querySelector(".isg-maphero__map")).not.toBeNull();
   });
 });
 

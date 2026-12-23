@@ -20,7 +20,7 @@ export interface RankingRowView {
   /** 얼굴 칸: 플레이어 아이콘 · 클럽 배지(둘 다 중립 바탕 정사각). */
   type: "player" | "club";
   imageUrl: string | null;
-  /** 작은 줄 글자: 플레이어는 클럽 이름(없으면 '클럽 없음'), 클럽은 태그. */
+  /** 플레이어는 클럽 이름(없으면 '클럽 없음', 744 이상은 클럽 열 · 미만은 작은 줄), 클럽은 작은 줄의 태그. */
   sub: string;
   /** 작은 줄 끝의 숫자(클럽 '· 멤버 n/30', 말줄임되지 않는 쪽). 플레이어는 null. */
   subNum: string | null;

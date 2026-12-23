@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import nextConfig from "../../next.config";
+import * as homePage from "../../app/page";
+import { loadHomePage } from "../../app/_lib/loadHomePage";
 import sitemap, * as sitemapFile from "../../app/sitemap";
 import * as brawlersPage from "../../app/brawlers/page";
 import { loadBrawlersPage } from "../../app/brawlers/_lib/loadBrawlersPage";
@@ -13,11 +15,12 @@ import { loadBrawlerRankingPage, loadClubRankingPage, loadPlayerRankingPage } fr
 import { server } from "../setup/msw";
 
 /*
- * 목록 · 랭킹 · 사이트맵은 빌드 때 만들어 두지 않고 요청 때 그려 CDN 에만 잠깐 둔다(이슈 #238). Amplify 는 인스턴스마다 Next 캐시를
+ * 홈 · 목록 · 랭킹 · 사이트맵은 빌드 때 만들어 두지 않고 요청 때 그려 CDN 에만 잠깐 둔다(이슈 #238). Amplify 는 인스턴스마다 Next 캐시를
  * 따로 갖고 새 인스턴스는 빌드 산출물부터 시작해, 빌드 때 만든 HTML 이나 인스턴스에 남은 fetch 캐시가 있으면 낡은 값이 다시 나간다.
  * 셋이 함께여야 값의 나이가 CDN 시간 안에 든다: 요청 때 그리기 · fetch 캐시 안 쓰기 · CDN 헤더. 한 주소에서 하나라도 빠지면 여기서 짚는다.
  */
 const ROUTES: { source: string; file: object; load: () => Promise<unknown> }[] = [
+  { source: "/", file: homePage, load: loadHomePage },
   { source: "/brawlers", file: brawlersPage, load: loadBrawlersPage },
   { source: "/events", file: eventsPage, load: loadEventsPage },
   { source: "/rankings", file: playerRankingsPage, load: loadPlayerRankingPage },

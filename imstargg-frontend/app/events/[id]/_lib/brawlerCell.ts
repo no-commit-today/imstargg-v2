@@ -4,13 +4,12 @@ import type { Brawler } from "@/domains/brawler/model";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
 
-/** 표 이름 칸(얼굴 · 이름 · 역할 아이콘)과 행 링크에 쓰는 값. */
+/** 표 이름 칸(얼굴 · 이름 · 역할)과 행 링크에 쓰는 값. */
 export interface BrawlerCellView {
   id: number;
   href: string;
   name: string;
   rarity: Rarity | null;
-  /** 역할 이름: 화면에 쓰지 않고 아이콘의 alt · title 이다. */
   roleName: string;
   roleIconUrl: string | null;
   portraitUrl: string | null;

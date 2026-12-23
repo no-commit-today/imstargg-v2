@@ -109,11 +109,9 @@ afterEach(() => {
 });
 
 describe("EventsScreen", () => {
-  it("첫 렌더: 현재 진행 중(끝나는 순서 · 남은 시간 칩) · 경쟁전 맵(칩 없음), 다시 받지 않는다", async () => {
+  it("첫 렌더: 현재 진행 중(곧 끝나는 순서 · 남은 시간 칩) · 경쟁전 맵(칩 없음), 다시 받지 않는다", async () => {
     const calls = useApi();
     renderScreen(pageData(Date.now()));
-
-    expect(screen.getByRole("heading", { level: 1, name: "이벤트" })).toHaveClass("isg-sr", "md:not-sr-only");
 
     const rotation = section("현재 진행 중");
     const cards = cardsIn(rotation);
@@ -123,12 +121,14 @@ describe("EventsScreen", () => {
     expect(cards[0]).toHaveAttribute("data-mode", "gem-grab");
     // 색을 정하지 않은 모드(바스켓 브롤)는 data-mode 없이 회색 띠
     expect(cards[1]).not.toHaveAttribute("data-mode");
-    expect(within(rotation).getByText("3개")).toBeInTheDocument();
+    expect(within(rotation).getByText("곧 끝나는 맵부터 보여요")).toBeInTheDocument();
 
     const ranked = section("경쟁전 맵");
     expect(cardsIn(ranked).map((a) => a.querySelector(".isg-mode__sub")?.textContent)).toEqual(["뜨거운 감자", "평행선"]);
     expect(ranked.querySelector(".isg-event__left")).toBeNull();
-    expect(within(ranked).getByText("2개")).toBeInTheDocument();
+    expect(within(ranked).getByText("이번 시즌 경쟁전에 나오는 맵이에요")).toBeInTheDocument();
+    // 묶음의 개수를 쓰지 않는다.
+    expect(screen.queryByText(/^\d+개$/)).toBeNull();
 
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toEqual({ rotation: 0, ranked: 0, search: [] });
@@ -225,8 +225,11 @@ describe("EventsScreen", () => {
 
       const results = await screen.findByRole("region", { name: "검색 결과" });
       await waitFor(() => expect(cardsIn(results).map((a) => a.querySelector(".isg-mode__sub")?.textContent)).toEqual(["뜨거운 감자"]));
-      expect(within(results).getByText("1개")).toBeInTheDocument();
+      expect(within(results).queryByText(/\d+개/)).toBeNull();
+      // 744 미만에는 맵 이름 칸이 없다: 찾던 채로 폭이 줄면 결과가 아니라 거르지 않은 목록이 보인다.
       expect(results).toHaveClass("max-md:hidden");
+      expect(cardsIn(section("현재 진행 중"))).toHaveLength(3);
+      expect(field).toHaveFocus();
       expect(section("현재 진행 중").parentElement).toHaveClass("md:hidden");
       expect(calls.search).toEqual(["감자"]);
     });

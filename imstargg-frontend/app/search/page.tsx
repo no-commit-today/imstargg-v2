@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import clsx from "clsx";
 import { CircleQuestionMark } from "lucide-react";
-import { SearchPageSlot } from "@/features/search/SearchPageSlot";
+import { HeaderSearchField } from "@/features/search/HeaderSearchField";
 import { TagGuideDialog } from "@/features/tag-guide/TagGuideDialog";
 import { routes } from "@/lib/routes";
 import { SiteHeader } from "@/shell/SiteHeader";
@@ -35,9 +35,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 /**
  * 통합 검색(보드 SearchDesktop · SearchMobile). 요청 때 그리고 서버가 `searchParams.q` 를 읽는 유일한 주소다(설계 5절).
- * - 헤더는 검색 모양: 744 미만은 뒤로 + 검색 칸(입력 전 최근 검색 · 다른 검색어의 미리보기는 본문 첫 자리 `SearchPageSlot` 에
- *   문서 흐름으로 깐다, 보드 `.l-recent-page` 처럼 거터까지 편다), 744 이상은 헤더 칸에 q.
- * - 머리 줄: h1(744 미만 isg-sr) + 태그 찾는 법(데스크탑은 제목 줄 끝, 744 미만은 첫 묶음 위 오른쪽). q 가 없으면 744 미만은
+ * - 검색 칸은 둘 중 하나만 보인다: 744 미만은 본문 첫 줄(입력 전 최근 검색 · 다른 검색어의 미리보기가 칸 아래에 깔린다), 744 이상은 헤더.
+ * - 머리 줄: h1(744 미만 isg-sr) + 태그 찾는 법(데스크탑은 제목 줄 끝, 744 미만은 검색 칸 아래 오른쪽). q 가 없으면 744 미만은
  *   최근 검색 화면이라 태그 찾는 법 줄을 숨긴다(보드 state recent).
  * - q 가 없으면 검색을 부르지 않는다. 광고는 없다.
  */
@@ -46,13 +45,13 @@ export default async function Page({ searchParams }: Props) {
   const view = await loadSearchPage(q);
   return (
     <>
-      <SiteHeader current="none" variant="search" query={q} />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-8 pb-32 md:gap-24 md:pt-32 md:pb-48`}>
-        <SearchPageSlot className="-mx-16 -mt-8 empty:hidden" />
+      <SiteHeader menu={null} variant="search" query={q} />
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-12 pb-32 md:gap-24 md:pt-32 md:pb-48`}>
         <div className="contents md:flex md:items-center md:justify-between md:gap-8">
           {/* 끊기지 않는 긴 검색어도 칸 안에서 줄을 바꾼다. */}
           <h1 className="isg-sr title-1 [overflow-wrap:anywhere] md:not-sr-only">{searchHeading(q)}</h1>
-          <div className={clsx("flex justify-end", !q && "max-md:hidden")}>
+          <HeaderSearchField variant="page" />
+          <div className={clsx("flex justify-end max-md:-mt-8", !q && "max-md:hidden")}>
             <TagGuideDialog
               trigger={
                 // 글자 버튼의 안쪽 여백만큼 내어 내용 끝선에 맞춘다(보드).

@@ -85,6 +85,8 @@ describe("roleCells", () => {
       ["SUPPORT", "서포터", 81, "58.0%"],
     ]);
     expect(cells[0].iconUrl).toBeNull();
+    // 744 미만의 접힌 줄에서만 '전체 역할' 이다. 다른 역할은 이름 그대로다.
+    expect(cells.map((c) => c.lineName).filter(Boolean)).toEqual(["전체 역할"]);
     expect(cells[1].iconUrl).toBe("/assets/icon_class_tank.svg");
   });
 });

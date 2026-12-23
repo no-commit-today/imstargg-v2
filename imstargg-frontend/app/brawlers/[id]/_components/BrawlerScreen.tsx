@@ -2,7 +2,7 @@
 
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
@@ -10,8 +10,6 @@ import {
   BrawlerAvatar,
   Button,
   FilterBar,
-  KeyCell,
-  KeyTierCell,
   Select,
   StateView,
   Tab,
@@ -37,8 +35,10 @@ import { useActiveSection } from "@/web/useActiveSection";
 import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
 import { heroMeta, heroMetrics } from "../_lib/heroView";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
-import { BrawlerHero, LineSkeleton, type HeroState } from "./BrawlerHero";
+import { BrawlerHero } from "./BrawlerHero";
 import { BuildCard } from "./BuildCard";
+import type { HeroState } from "./HeroState";
+import { KeyCard } from "./KeyCard";
 import { MatchupSection } from "./MatchupSection";
 import { RankingCard } from "./RankingCard";
 import { RecentBrawlerUpdate } from "./RecentBrawlerUpdate";
@@ -58,46 +58,10 @@ const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({
 }));
 
 /**
- * 1024 미만의 지표 띠(티어 · 승률 · 픽률) 또는 그 자리의 상태 카드. 1024 이상은 머리 안의 띠가 맡아 CSS 로 숨긴다.
- * 받는 중의 덩어리는 값 줄의 줄 높이를 그대로 잡아 띠 높이가 값일 때와 같다.
- */
-function MobileKeys({ state }: { state: HeroState }) {
-  if (state.type === "ok" || state.type === "loading") {
-    const m = state.type === "ok" ? state.metrics : null;
-    const busy = <LineSkeleton width={48} now={state.type === "loading" && state.now} />;
-    return (
-      <dl className="isg-keys md:order-first md:col-span-2 lg:hidden" aria-busy={m ? undefined : true}>
-        {m ? <KeyTierCell tier={m.tier} points={m.tierScore} /> : <KeyCell label="티어" value={busy} />}
-        <KeyCell label="승률" value={m ? m.winRate : busy} />
-        <KeyCell label="픽률" value={m ? m.pickRate : busy} />
-        {m?.banRate ? <KeyCell label="밴률" value={m.banRate} /> : null}
-        {!m && state.type === "loading" && state.banSlot ? <KeyCell label="밴률" value={busy} /> : null}
-      </dl>
-    );
-  }
-  let view: ReactNode;
-  if (state.type === "error") view = <StateView type="season-stats-error" actions={state.retry} />;
-  else view = <StateView type={state.type} />;
-  return <div className="isg-card md:order-first md:col-span-2 lg:hidden">{view}</div>;
-}
-
-/**
- * 머리 지표를 받는 동안 메타 줄 자리: 메타 줄(StatsMetaLine)과 같은 글자 크기 · 줄 높이의 덩어리 한 줄
- * (앞 조건의 전투 수는 두지 않는다).
- */
-function MetaLineSkeleton({ now }: { now: boolean }) {
-  return (
-    <p className="m-0 text-(length:--fs-small) leading-(--lh-small) text-ink-2" aria-hidden="true">
-      <LineSkeleton width={160} now={now} />
-    </p>
-  );
-}
-
-/**
  * 브롤러 상세 화면(보드 BrawlerDesktop · BrawlerMobile)의 본문. 서버가 받은 기본 조건 값을 첫 그림으로 쓰고,
  * 이벤트(머리 지표만) · 티어 구간 · 패치 · 트로피 구간(빌드만)은 주소 + 쿼리로 바꾼다(RSC 요청 없음).
- * 차례: (경로 · 머리 · 이벤트 셀렉트 · 지표 · 메타 줄 · 쪽 필터 · 목차) → 이기는 법 → 광고(이기는 법에 표가 있을 때) → 빌드 → 랭킹.
- * 744 · 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 지표 띠만 두 자리에 그린다(설계 6절).
+ * 차례: (경로 · 머리 · 지표 카드(1024 미만) · 쪽 필터 · 목차) → 이기는 법 → 광고(이기는 법에 표가 있을 때) → 빌드 → 랭킹.
+ * 744 · 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 이벤트 셀렉트 · 지표만 두 자리(머리 · 지표 카드)에 그린다(README BrawlerHero).
  */
 export function BrawlerScreen({
   brawler,
@@ -118,6 +82,7 @@ export function BrawlerScreen({
   const patchDate = filter.patchDate;
   const statsFilter = toStatsFilter(filter);
   const isDefault = isDefaultStatsFilter(statsFilter, patches);
+  const ranked = isRankedRange(filter.tierRange);
   const trophy = filter.trophyRange ?? DEFAULT_TROPHY_RANGE;
 
   // 서버가 받은 정보 문서를 정보 창 쿼리에 넣어 둔다(같은 키 · 같은 모양): 처음 열 때 다시 받지 않는다.
@@ -134,7 +99,7 @@ export function BrawlerScreen({
     [headRetry.data, brawler.id],
   );
 
-  // 1024 이상은 머리 안, 미만은 지표 띠 자리에 같은 단추를 둔다. 성공 뒤 포커스는 두 모양 모두 보이는 이름 제목(h1)으로 간다.
+  // 1024 이상은 머리 안, 미만은 지표 카드에 같은 단추를 둔다. 성공 뒤 포커스는 두 모양 모두 보이는 이름 제목(h1)으로 간다.
   const retry = (
     <Button variant="secondary" busy={headRetry.retrying} onClick={headRetry.retry}>
       다시 시도
@@ -151,14 +116,11 @@ export function BrawlerScreen({
   let heroState: HeroState;
   if (statsFilter === null) heroState = { type: "preparing" };
   else if (failed) heroState = { type: "error", retry };
-  else if (metrics === undefined) heroState = { type: "loading", now: hadValues, banSlot: isRankedRange(filter.tierRange) };
+  else if (metrics === undefined) heroState = { type: "loading", now: hadValues };
   else if (metrics === null) heroState = { type: "insufficient" };
   else heroState = { type: "ok", metrics };
 
-  const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt;
-  const meta = heroState.type === "ok" && lastBattleAt ? { battles: heroState.metrics.battles, lastBattleAt } : null;
-  // 받는 동안에도 메타 줄 자리를 두어 높이가 그대로다.
-  const metaSkeleton = heroState.type === "loading" && lastBattleAt ? heroState : null;
+  const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt ?? null;
 
   const eventOptions = useMemo(() => toEventOptions(events), [events]);
   const patchOptions = useMemo(
@@ -181,6 +143,17 @@ export function BrawlerScreen({
       trigger={<Button variant="icon" icon={Info} label={`${brawler.name} 정보`} />}
     />
   ) : null;
+
+  // 지표에만 걸려 그것이 바꾸는 숫자 옆(머리 · 지표 카드)에 선다. 쪽 필터 줄에 두면 상대 · 조합 표까지 거르는 것처럼 읽힌다.
+  const eventSelect =
+    statsFilter !== null ? (
+      <Select
+        label="이벤트"
+        value={eventId === null ? "" : String(eventId)}
+        options={eventOptions}
+        onValueChange={(v) => setFilter({ eventId: v === "" ? null : Number(v) })}
+      />
+    ) : null;
 
   return (
     <>
@@ -208,35 +181,34 @@ export function BrawlerScreen({
             meta={heroMeta(brawler)}
             portraitUrl={brawler.portraitImageUrl}
             infoButton={infoButton}
+            eventSelect={eventSelect}
             state={heroState}
+            ranked={ranked}
             titleRef={headRetry.focusRef}
           />
-          <div className="contents md:grid md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-12 lg:flex">
-            {statsFilter !== null ? (
-              <FilterBar label="지표 거르기">
-                <Select
-                  label="이벤트"
-                  value={eventId === null ? "" : String(eventId)}
-                  options={eventOptions}
-                  onValueChange={(v) => setFilter({ eventId: v === "" ? null : Number(v) })}
-                />
-              </FilterBar>
-            ) : null}
-            <MobileKeys state={heroState} />
-            {meta ? <StatsMetaLine battles={meta.battles} lastBattleAt={meta.lastBattleAt} renderedAt={renderedAt} /> : null}
-            {metaSkeleton ? <MetaLineSkeleton now={metaSkeleton.now} /> : null}
-          </div>
+          <KeyCard eventSelect={eventSelect} state={heroState} ranked={ranked} lastBattleAt={lastBattleAt} renderedAt={renderedAt} />
         </div>
         {statsFilter !== null ? (
-          <FilterBar label="통계 거르기">
-            <Select
-              label="티어 구간"
-              value={filter.tierRange}
-              options={TIER_OPTIONS}
-              onValueChange={(v) => setFilter({ tierRange: parseTierRange(v) })}
-            />
-            <Select label="패치" value={statsFilter.patchDate} options={patchOptions} onValueChange={(v) => setFilter({ patchDate: v })} />
-          </FilterBar>
+          <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-12">
+            <FilterBar label="통계 거르기">
+              <Select
+                label="티어 구간"
+                value={filter.tierRange}
+                options={TIER_OPTIONS}
+                onValueChange={(v) => setFilter({ tierRange: parseTierRange(v) })}
+              />
+              <Select label="패치" value={statsFilter.patchDate} options={patchOptions} onValueChange={(v) => setFilter({ patchDate: v })} />
+            </FilterBar>
+            {/* 1024 미만은 지표 카드의 두 줄이 맡는다 */}
+            {heroState.type === "ok" && lastBattleAt ? (
+              <StatsMetaLine
+                className="max-lg:hidden"
+                battles={heroState.metrics.battles}
+                lastBattleAt={lastBattleAt}
+                renderedAt={renderedAt}
+              />
+            ) : null}
+          </div>
         ) : null}
         <Tabs label="목차">
           <Tab href="#overview" label="개요" current={current("overview")} />

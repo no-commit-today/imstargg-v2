@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  *   머리 승률 · 상성 표 첫 행 · 2인 표 첫 행이 있다(콜트 16000001 픽스처).
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 에서 가로 넘침 0, 744 미만에서 누르는 대상 높이 44px 이상.
  * - 이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청(`_rsc`)이 없다(통계만 다시 받는다).
+ * - 이벤트 셀렉트 · 지표는 1024 이상은 머리 안, 미만은 지표 카드에 있다. 두 폭의 DOM 이 따로고 하나만 보인다.
  */
 
 const PATH = "/brawlers/16000001";
@@ -61,8 +62,9 @@ test("첫 요청 뒤 HTML 에 머리 승률 · 상성 표 첫 행 · 2인 표 �
   const html = await (await request.get(PATH)).text();
 
   expect(html).toContain('<h1 class="isg-hero__name">콜트</h1>');
-  // 머리 지표 띠(744 이상 머리 안 · 744 미만 셀렉트 아래) 두 자리의 승률
+  // 지표 띠 두 자리(1024 이상 머리 안 · 미만 지표 카드)의 승률
   expect(html.match(/class="isg-keys__value">46\.2%</g)?.length).toBe(2);
+  expect(html).toContain('<section class="isg-keycard" aria-label="지표">');
   expect(html).toContain("2,851,681전투 · 최근 업데이트: ");
 
   const hard = firstRowAfter(html, ">콜트에게 어려운 상대</h3>");
@@ -128,12 +130,12 @@ for (const width of [390, 1440]) {
   });
 }
 
-test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 선다. 1023 → 1024: 지표 띠가 머리 안으로 들어간다", async ({ page }) => {
+test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 선다. 1023 → 1024: 이벤트 셀렉트 · 지표가 머리 안으로 들어간다", async ({ page }) => {
   await open(page, 743);
-  const strips = page.locator("dl.isg-keys");
+  const heroEvent = page.locator("#overview").getByRole("combobox", { name: /^이벤트/ });
+  const card = page.getByRole("region", { name: "지표" });
   const hard = page.getByRole("region", { name: "콜트에게 어려운 상대" });
   const easy = page.getByRole("region", { name: "콜트에게 쉬운 상대" });
-  await expect(strips).toHaveCount(2);
   await expect(page.getByRole("radiogroup", { name: "상대 목록" })).toBeVisible();
   await expect(easy).toBeHidden();
 
@@ -144,10 +146,31 @@ test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 �
 
   await page.setViewportSize({ width: 1023, height: 900 });
   await expect(page.locator("#overview dl.isg-keys")).toBeHidden();
-  await expect(strips.nth(1)).toBeVisible();
+  await expect(heroEvent).toBeHidden();
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("combobox", { name: /^이벤트/ })).toBeVisible();
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(page.locator("#overview dl.isg-keys")).toBeVisible();
-  await expect(strips.nth(1)).toBeHidden();
+  await expect(heroEvent).toBeVisible();
+  await expect(card).toBeHidden();
+});
+
+// 744 미만의 상단 바는 화면 위에 붙는다: 목차로 옮긴 절의 제목이 바 밑에 숨지 않는다.
+test("390px: 목차로 옮기면 절의 제목이 붙는 상단 바에 가리지 않는다", async ({ page }) => {
+  await open(page, 390);
+  await hydrated(page);
+  for (const [link, id] of [
+    ["이기는 법", "matchups"],
+    ["빌드", "build"],
+  ]) {
+    await page.getByRole("navigation", { name: "목차" }).getByRole("link", { name: link }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect.poll(() => page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(200);
+    const top = await page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
+    // 바가 숨어 있어도 다시 나오면 가리는 자리(바의 높이)를 본다.
+    expect(top).toBeGreaterThanOrEqual(await page.locator(".isg-header__mobile").evaluate((el) => el.getBoundingClientRect().height));
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
 });
 
 test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만 다시 받는다", async ({ page }) => {
@@ -175,9 +198,9 @@ test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만
 });
 
 /**
- * 머리 자리의 높이(px, 소수 둘째 자리). 744 미만은 감싸개가 display: contents 라 상자가 없어 칸마다 잰다.
- * - hero: `#overview`(744 이상은 티어 칸 · 지표 띠를 품는다), tier: 티어 칸, keys: 보이는 지표 띠(744 이상 머리 안 · 미만 셀렉트 아래),
- *   keyCells: 보이는 띠의 칸마다, meta: 메타 줄('n전투 · 최근 업데이트'), block: 머리 위에서 다음 묶음(통계 거르기) 위까지.
+ * 머리 자리의 높이(px, 소수 둘째 자리).
+ * - hero: `#overview`(1024 이상은 티어 칸 · 지표 띠를 품는다), tier: 티어 칸, card: 지표 카드(1024 미만), keys: 보이는 지표 띠,
+ *   keyCells: 보이는 띠의 칸마다, block: 머리 위에서 다음 묶음(통계 거르기) 위까지.
  */
 async function headHeights(page: Page) {
   return page.evaluate(() => {
@@ -185,16 +208,13 @@ async function headHeights(page: Page) {
     const shown = (el: Element) => getComputedStyle(el).display !== "none";
     const hero = document.querySelector("#overview")!;
     const keys = Array.from(document.querySelectorAll("dl.isg-keys")).find(shown);
-    // 메타 줄과 받는 동안의 자리(글자 없는 덩어리 한 줄)는 '지표 거르기' 줄과 같은 감싸개 안의 p 하나다.
-    // 받는 동안에는 글자가 없어 글자로 찾지 못하고, Tailwind 클래스 글자는 배치를 고치면 달라지므로 자리로 찾는다.
-    const meta = document.querySelector('[role="group"][aria-label="지표 거르기"] ~ p');
     const next = document.querySelector('[role="group"][aria-label="통계 거르기"]')!;
     return {
       hero: h(hero),
       tier: h(hero.querySelector(".isg-hero__tier")),
+      card: h(document.querySelector(".isg-keycard")),
       keys: h(keys),
       keyCells: keys ? Array.from(keys.querySelectorAll(".isg-keys__cell")).map((c) => h(c)) : [],
-      meta: h(meta),
       block: Math.round((next.getBoundingClientRect().top - hero.getBoundingClientRect().top) * 100) / 100,
     };
   });
@@ -204,10 +224,11 @@ for (const width of [1440, 390]) {
   test(`${width}px: 값을 본 뒤 이벤트를 바꾸면 받는 동안 · 받은 뒤에도 머리 높이가 그대로다`, async ({ page }) => {
     await open(page, width);
     await hydrated(page);
-    await expect(page.getByText(/전투 · 최근 업데이트: /)).toBeVisible();
+    // 전투 수 · 최근 업데이트는 두 자리에 있고 하나만 보인다.
+    const meta = page.getByText(/최근 업데이트: /).filter({ visible: true });
+    await expect(meta).toHaveCount(1);
     const before = await headHeights(page);
-    // 재는 자리를 못 찾으면 셋이 모두 null 로 같아 통과한다: 비교 전에 메타 줄 · 지표 띠를 찾았는지 본다.
-    expect(before.meta, "메타 줄").not.toBeNull();
+    // 재는 자리를 못 찾으면 셋이 모두 null 로 같아 통과한다: 비교 전에 지표 띠를 찾았는지 본다.
     expect(before.keys, "지표 띠").not.toBeNull();
     expect(before.keyCells.length, "지표 칸").toBeGreaterThan(0);
 
@@ -216,14 +237,14 @@ for (const width of [1440, 390]) {
     // 픽스처 로테이션의 첫 결과형 이벤트
     await page.getByRole("option", { name: "브롤볼 · 인기 급증" }).click();
     await head.requested;
-    // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(744 이상 머리 안 · 미만 셀렉트 아래) 모두 받는 중이다.
+    // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(1024 이상 머리 안 · 미만 지표 카드) 모두 받는 중이다.
     await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(2);
     await expect(page.locator(".isg-skeleton--now").first()).toBeAttached();
     const during = await headHeights(page);
 
     head.release();
     await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(0);
-    await expect(page.getByText(/전투 · 최근 업데이트: /)).toBeVisible();
+    await expect(meta).toHaveCount(1);
     const after = await headHeights(page);
     expect(during).toEqual(before);
     expect(after).toEqual(before);
@@ -255,7 +276,7 @@ test("정보 창: 390 은 펼침으로 열리고, 움직임 줄이기면 바로 
   await expect(popover).toBeVisible();
   expect(await motion()).toEqual({ name: "none", running: 0, opacity: "1", transform: "none" });
   const opened = (await popover.boundingBox())!;
-  // 아래 탭 위(화면 아래)에 붙은 자리 그대로다.
+  // 화면 아래에 붙은 자리 그대로다.
   expect(opened.y + opened.height).toBeGreaterThan(900 / 2);
   await page.keyboard.press("Escape");
   await expect(popover).toHaveCount(0);
@@ -278,7 +299,7 @@ test("1440px: 마스터+ 면 머리 지표가 승률 · 픽률 · 밴률이고, 
 
 test("390px: 마스터+ 면 지표 띠가 칸 넷의 두 줄(2×2)이라 기본 조건(한 줄 셋)보다 높다", async ({ page }) => {
   await open(page, 390);
-  const strip = page.locator("dl.isg-keys.lg\\:hidden");
+  const strip = page.locator(".isg-keycard dl.isg-keys");
   await expect(strip.locator("dt")).toHaveText(["티어", "승률", "픽률"]);
   const one = (await strip.boundingBox())!.height;
   await page.goto(`${PATH}?tier=RANKED_MASTERS_PLUS`);

@@ -14,8 +14,8 @@ describe("404", () => {
     const home = within(main).getByRole("link", { name: "홈으로" });
     expect(home).toHaveAttribute("href", "/");
     expect(home).toHaveClass("isg-btn", "isg-btn--primary");
-    // 헤더는 켠 메뉴가 없는 로고형(보드 NotFound*: HeaderDesktop none · TopBarMobile root).
-    expect(container.querySelector(".isg-header")).not.toHaveClass("isg-header--sub");
-    expect(container.querySelector('[aria-current="page"]')).toBeNull();
+    // 헤더에는 켠 메뉴가 없다(보드 NotFound*).
+    expect(container.querySelector(".isg-header")).not.toBeNull();
+    expect(container.querySelector("[aria-current]")).toBeNull();
   });
 });

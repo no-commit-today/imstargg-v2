@@ -60,12 +60,13 @@ async function open(page: Page, route: Route, width: number) {
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll("a, button")).some((el) => Object.keys(el).some((k) => k.startsWith("__reactProps"))),
   );
-  // 클라이언트가 받는 자리(불러오는 중)가 채워지고 움직임이 끝난 뒤 잰다. 울트라 전설의 물결은 반복 그림이라 CSS 움직임이 아니다.
+  // 클라이언트가 받는 자리(불러오는 중)가 채워지고 움직임이 끝난 뒤 잰다. 끝없이 도는 움직임(홈의 흐르는 줄)은 기다리지 않는다.
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
         .map((a) => a.finished.catch(() => undefined)),
     ),
   );

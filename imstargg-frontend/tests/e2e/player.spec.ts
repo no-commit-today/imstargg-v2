@@ -40,7 +40,7 @@ async function open(page: Page, target: string, width: number) {
 async function smallTargets(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>("[role=button],a,button,[role=option]"))) {
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>("[role=button],a,button,[role=option],summary"))) {
       let r = el.getBoundingClientRect();
       // 보이지 않는 것(접힌 펼침 · isg-sr 1px · display:none)은 뺀다.
       if (r.width <= 1 || r.height <= 1 || getComputedStyle(el).visibility === "hidden") continue;
@@ -226,18 +226,71 @@ test.describe("/players/[tag] 모양", () => {
   }
 
   for (const width of WIDTHS.filter((w) => w < 744)) {
-    test(`${width}px: 누르는 대상이 44px 이상이다(펼친 전투 · 펼친 브롤러 행 포함)`, async ({ page }) => {
+    test(`${width}px: 누르는 대상이 44px 이상이다(펼친 전투 · 펼친 역할 칸 · 펼친 브롤러 행 포함)`, async ({ page }) => {
       await open(page, OK, width);
       await expandTwo(page);
       await settle(page);
       expect(await smallTargets(page)).toEqual([]);
       await open(page, OK_BRAWLERS, width);
+      await page.locator(".isg-rolefold summary").click();
+      await expect(page.getByRole("radiogroup", { name: "역할" })).toBeVisible();
       await page.getByRole("button", { name: /더 보기$/ }).first().click();
       await expect(page.locator("tr.isg-table__detail:not([hidden])").first()).toBeVisible();
       await settle(page);
       expect(await smallTargets(page)).toEqual([]);
     });
   }
+
+  test("390px: 역할은 한 줄로 접혀 있고, 펼쳐 고르면 접히며 포커스가 줄로 간다. 화살표로 옮길 때는 접지 않고 Space 로 접는다", async ({ page }) => {
+    await open(page, OK_BRAWLERS, 390);
+    const line = page.locator(".isg-rolefold summary");
+    const roles = page.getByRole("radiogroup", { name: "역할" });
+    const rows = page.locator("tbody .isg-table__row");
+    await expect(line).toContainText("전체 역할");
+    await expect(roles).toBeHidden();
+
+    await line.click();
+    await expect(roles).toBeVisible();
+    await page.getByRole("radio", { name: /대미지 딜러/ }).click();
+    await expect(roles).toBeHidden();
+    await expect(line).toBeFocused();
+    await expect(line).toContainText("대미지 딜러");
+    const damage = await rows.count();
+
+    await page.keyboard.press("Enter");
+    await expect(roles).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("radio", { name: /대미지 딜러/ })).toBeFocused();
+    // Radix 는 화살표가 눌린 동안 포커스가 옮겨 간 칸을 고른다: 누른 채로 기다렸다가 뗀다.
+    await page.keyboard.down("ArrowLeft");
+    await expect(page.getByRole("radio", { name: /탱커/ })).toBeChecked();
+    await page.keyboard.up("ArrowLeft");
+    await expect(roles).toBeVisible();
+    expect(await rows.count()).not.toBe(damage);
+    await page.keyboard.press("Space");
+    await expect(roles).toBeHidden();
+    await expect(line).toBeFocused();
+    await expect(line).toContainText("탱커");
+  });
+
+  test("744px: 역할은 접지 않고(줄 없음) 골라도 포커스가 칸에 남는다", async ({ page }) => {
+    await open(page, OK_BRAWLERS, 744);
+    await expect(page.locator(".isg-rolefold summary")).toBeHidden();
+    const tank = page.getByRole("radio", { name: /탱커/ });
+    await tank.click();
+    await expect(tank).toBeChecked();
+    await expect(tank).toBeFocused();
+  });
+
+  test("390px: 시즌 셀렉트는 전투 유형과 한 줄이고, 이름 칸과 정렬이 그 아래 한 줄이다", async ({ page }) => {
+    await open(page, OK_BRAWLERS, 390);
+    const top = async (el: ReturnType<Page["locator"]>) => Math.round((await el.boundingBox())!.y);
+    const type = page.getByRole("radiogroup", { name: "전투 유형" });
+    const name = page.locator("main .isg-search");
+    expect(await top(page.getByRole("combobox", { name: /시즌/ }))).toBe(await top(type));
+    expect(await top(page.getByRole("combobox", { name: /정렬/ }))).toBe(await top(name));
+    expect(await top(name)).toBeGreaterThan(await top(type));
+  });
 
   const record = (page: Page, label: RegExp) =>
     page.locator(".isg-profile__record").filter({ has: page.locator(".isg-profile__label", { hasText: label }) });
@@ -324,7 +377,7 @@ test.describe("갱신 완료", () => {
   // playerOk 는 목 서버에서 늘 완료라 갱신 상태 초기화(위 직렬 묶음)와 상관없다: 요청 응답은 진행 중, 다음 조회는 요청 뒤 시각의 완료다.
   // 완료되면 RenewalButton 이 router.refresh() 로 서버 화면을 다시 받는다. 그 뒤에도 버튼이 다시 붙지 않고 '갱신했어요'가 남아야 한다.
   // 다시 받은 서버 화면이 실제로 붙었는지 보려고 그 RSC 응답의 이름(머리 h1)을 같은 바이트 길이의 다른 이름으로 바꿔 돌려준다.
-  test("playerOk: 누른 갱신이 완료되면 '갱신했어요'(data-state=done · 알림 글자)이고, 서버 화면을 다시 받은 뒤에도 남는다", async ({ page }) => {
+  test("playerOk: 누른 갱신이 완료되면 '갱신했어요'(data-state=done · 알림 글자)이고, 서버 화면을 다시 받은 뒤에도 남는다. 버튼의 그림은 잠깐 체크다", async ({ page }) => {
     // 마운트 때 다시 읽는 갱신 상태 조회(브라우저 → 목 API). 이 응답이 오기 전에 누르지 않는다: 시험이 경합에 기대지 않게.
     const mountRenewal = page.waitForResponse(
       (res) =>
@@ -347,6 +400,13 @@ test.describe("갱신 완료", () => {
         attributes: true,
         attributeFilter: ["data-state"],
       });
+    });
+    // 버튼의 그림이 바뀐 차례도 적는다(체크는 2초뿐이라 그때를 맞춰 보지 않는다).
+    await refresh.getByRole("button").evaluate((button) => {
+      const w = window as unknown as { __icons: string[] };
+      const icon = () => button.querySelector("svg")!.classList[1].replace("lucide-", "");
+      w.__icons = [icon()];
+      new MutationObserver(() => w.__icons.push(icon())).observe(button, { childList: true });
     });
 
     // 완료 뒤의 router.refresh(): 이 쪽 주소의 RSC 요청(미리 받기 아님).
@@ -385,5 +445,8 @@ test.describe("갱신 완료", () => {
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __refreshStates: string[] }).__refreshStates))
       .toEqual(["ready", "running", "done"]);
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __icons: string[] }).__icons))
+      .toEqual(["refresh-cw", "loader-circle", "check", "refresh-cw"]);
   });
 });

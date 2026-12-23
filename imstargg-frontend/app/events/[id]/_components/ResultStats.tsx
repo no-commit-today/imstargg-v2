@@ -7,14 +7,25 @@ import type { BrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
+import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { hasBanRate } from "@/domains/statistics/banRate";
-import { DEFAULT_RESULT_SORT, joinResultRows, sortResultRows, visibleResultSort, type ResultSortKey } from "../_lib/resultRows";
+import {
+  DEFAULT_RESULT_SORT,
+  highestDiffRows,
+  joinResultRows,
+  sortResultRows,
+  toResultRowView,
+  visibleResultSort,
+  type ResultRowView,
+  type ResultSortKey,
+} from "../_lib/resultRows";
+import { MapHero, type MapHeroEvent, type MapHeroMeta } from "./MapHero";
 import { ResultStatsTable } from "./ResultStatsTable";
-import { LoadingRows, StateCard, StatsFilterRow, StatsTitle, type StatsMeta } from "./StatsParts";
+import { LoadingRows, StateCard, StatsTitle } from "./StatsParts";
 import { serverSnapshot } from "@/web/serverSnapshot";
 import { useRetry } from "@/web/queryFailed";
 
@@ -29,21 +40,21 @@ interface ShownPair {
 }
 
 export interface ResultStatsProps {
-  eventId: number;
+  /** 머리의 값. `renderedAt` 은 서버 값의 나이(initialDataUpdatedAt)이기도 하다. */
+  hero: MapHeroEvent;
   patches: StatsPatch[];
   /** 기본 조건(트로피 1,000+ · 최신 패치)의 이벤트 1인 통계 · 모든 이벤트 1인 통계. 패치가 없으면 null. */
   event: BrawlerResultStats | null;
   overall: BrawlerResultStats | null;
-  /** 서버가 그린 시각(ms): 메타 줄의 첫 글자와 서버 값의 나이(initialDataUpdatedAt). */
-  renderedAt: number;
 }
 
 /**
- * 결과형 이벤트 통계(필터 줄 · 메타 줄 · 제목 · 표 또는 상태 · 광고). 티어 · 패치는 주소(`tier` · `patch`) + 쿼리로 바꾼다.
+ * 결과형 이벤트의 머리와 통계(필터 · 제목 · 표 또는 상태 · 광고). 티어 · 패치는 주소(`tier` · `patch`) + 쿼리로 바꾼다.
  * '전체 대비 %p' 는 이 이벤트와 모든 이벤트의 1인 통계를 같은 조건으로 잇는다. 두 쿼리가 따로 오므로 둘 다 새 조건 값이
- * 올 때까지 앞 조건의 짝을 그대로 보이고(aria-busy) 한 번에 바꾼다 — 다른 조건끼리 이은 %p 를 그리지 않는다.
+ * 올 때까지 앞 조건의 짝을 그대로 보이고(aria-busy) 한 번에 바꾼다 — 다른 조건끼리 이은 %p 를 그리지 않는다. 머리의 전투 수 · 갱신 시각 · 셋도 이 짝의 값이라 표와 함께 바뀐다.
  */
-export function ResultStats({ eventId, patches, event, overall, renderedAt }: ResultStatsProps) {
+export function ResultStats({ hero, patches, event, overall }: ResultStatsProps) {
+  const { renderedAt } = hero;
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
   const [sort, setSort] = useState<TableSort<ResultSortKey>>(DEFAULT_RESULT_SORT);
   const tierRef = useRef<HTMLButtonElement>(null);
@@ -53,7 +64,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   const isDefault = isDefaultStatsFilter(statsFilter, patches);
   // 서버 값은 같은 키(기본 조건)일 때만. 다른 조건의 앞 값은 쿼리가 아니라 아래 짝(shown)이 지킨다.
   const eventQuery = useQuery({
-    ...statsQueries.brawlerResult(eventId, statsFilter),
+    ...statsQueries.brawlerResult(hero.event.id, statsFilter),
     ...serverSnapshot(isDefault ? event : null, renderedAt),
   });
   const overallQuery = useQuery({
@@ -78,6 +89,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   const showBan = useMemo(() => hasBanRate(joined), [joined]);
   const shownSort = visibleResultSort(sort, showBan);
   const rows = useMemo(() => sortResultRows(joined, shownSort), [joined, shownSort]);
+  const highest = useMemo(() => highestDiffRows(joined).map(toResultRowView), [joined]);
 
   const reset = () => {
     if (patches[0]) setFilter({ tierRange: DEFAULT_TIER_RANGE, patchDate: patches[0].patchDate });
@@ -103,6 +115,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   if (patchDate === null) {
     return (
       <>
+        <MapHero {...hero} tracked />
         <StatsTitle />
         <StateCard>
           <StateView type="preparing" />
@@ -112,7 +125,9 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   }
 
   let body: ReactNode;
-  let meta: StatsMeta | null = null;
+  // 표가 없으면(처음 받는 중 · 실패 · 0건) 머리에도 통계 값이 없다.
+  let meta: MapHeroMeta | null = null;
+  let brawlers: readonly ResultRowView[] = [];
   if (failed) {
     body = (
       <StateCard>
@@ -150,6 +165,7 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
   } else {
     const lastBattleAt = patches.find((p) => p.patchDate === shown.filter.patchDate)?.lastBattleAt;
     meta = { battles: formatNumber(shown.event.totalBattleCount), lastBattleAt: lastBattleAt ?? null };
+    brawlers = highest;
     body = (
       <>
         <ResultStatsTable rows={rows} sort={shownSort} onSort={setSort} busy={busy} showBan={showBan} />
@@ -160,7 +176,8 @@ export function ResultStats({ eventId, patches, event, overall, renderedAt }: Re
 
   return (
     <>
-      <StatsFilterRow tierRef={tierRef} filter={filter} onChange={setFilter} patches={patches} meta={meta} renderedAt={renderedAt} />
+      <MapHero {...hero} tracked meta={meta} brawlers={brawlers} />
+      <StatsFilterBar tierRef={tierRef} filter={filter} onChange={setFilter} patches={patches} />
       <StatsTitle titleRef={titleRef} />
       {body}
     </>

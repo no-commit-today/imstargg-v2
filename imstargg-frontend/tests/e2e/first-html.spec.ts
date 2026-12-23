@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 /**
- * 첫 HTML 만으로 표가 보이는가(설계: 목록 · 랭킹 · 상세의 첫 HTML 에 표 행). 화면마다의 행 수 · 값은 그 화면 스펙이
+ * 첫 HTML 만으로 표가 보이는가(설계: 목록 · 랭킹 · 상세의 첫 HTML 에 표 행, 홈은 두 묶음의 카드). 화면마다의 행 수 · 값은 그 화면 스펙이
  * 첫 응답의 글자로 고정하고, 여기서는 데이터와 상관없는 공통 잣대만 본다.
  * - 자바스크립트를 끈 브라우저로 연다: 글자가 HTML 에 있어도 스트리밍의 숨은 조각(`<div hidden>`)에 있으면 보이지 않는다.
  *   첫 화면의 표 행(이벤트 목록은 카드 · 플레이어 배틀 탭은 전투 줄)이 보이고, 불러오는 중(`aria-busy="true"`)인 자리가 없다.
@@ -16,6 +16,8 @@ const player = (tab = "") => `/players/${encodeURIComponent(TAGS.playerOk)}${tab
 const BRAWLER = "/brawlers/16000001";
 
 const PAGES = [
+  { path: "/", rows: "a.isg-now__card" },
+  { path: "/", rows: "a.isg-best__card" },
   { path: "/brawlers", rows: ".isg-table__row" },
   { path: "/events", rows: 'section[aria-labelledby="rotation"] a.isg-event' },
   { path: "/events", rows: 'section[aria-labelledby="ranked"] a.isg-event' },
@@ -47,7 +49,7 @@ test.describe("자바스크립트 없이 본 첫 HTML", () => {
   }
 });
 
-for (const path of ["/brawlers", "/events", "/rankings", "/rankings/clubs", "/rankings/brawlers"]) {
+for (const path of ["/", "/brawlers", "/events", "/rankings", "/rankings/clubs", "/rankings/brawlers"]) {
   test(`${path}: 빌드 때 HTML 이 아니라 요청 때마다 새로 그리고 CDN 에만 둔다`, async ({ request }) => {
     const renderedAt = async () => {
       const res = await request.get(path);
