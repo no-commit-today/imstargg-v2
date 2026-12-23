@@ -17,6 +17,8 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      admin-frontend: ${{ steps.filter.outputs.admin-frontend }}
+      tools: ${{ steps.filter.outputs.tools }}
     steps:
       - uses: actions/checkout@v7
 
@@ -30,6 +32,13 @@ jobs:
             frontend:
               - 'imstargg-frontend/**'
               - 'imstargg-backend/core/core-enum/**'
+              - 'design-system/**'
+              - '.github/workflows/pr-test.yml'
+            admin-frontend:
+              - 'imstargg-admin-frontend/**'
+              - '.github/workflows/pr-test.yml'
+            tools:
+              - 'imstargg-tools/**'
               - '.github/workflows/pr-test.yml'
 
   backend-test:
@@ -51,6 +60,9 @@ jobs:
       - name: Setup Gradle
         # v6 부터 캐싱이 Gradle 이용약관을 따르는 별도 구성요소로 바뀌어 MIT 인 v5 에 둔다
         uses: gradle/actions/setup-gradle@v5
+
+      - name: Lint
+        run: ./gradlew ktlintCheck --no-daemon
 
       - name: Test
         run: ./gradlew test --no-daemon
@@ -90,5 +102,55 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Knip
+        run: pnpm knip
+
       - name: Test
         run: pnpm test:run
+
+  admin-frontend-check:
+    needs: changes
+    if: needs.changes.outputs.admin-frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: imstargg-admin-frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: imstargg-admin-frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm lint
+
+  tools-test:
+    needs: changes
+    if: needs.changes.outputs.tools == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: python3 -B -m unittest discover -s imstargg-tools/tests

@@ -73,7 +73,7 @@ imstargg-backend/
 - `core-api`, `core-worker`, `core-batch` → `core-enum`, `db-core`, `support:logging`, `support:datetime` (api·worker 는 `redis-core`, `aws-sqs`, `support:monitoring` 추가 의존)
 - `core-worker`, `core-batch` → `brawlstars-client` → `support:http-client` — 앱은 `support:http-client` 를 직접 의존하지 않고 `brawlstars-client` 를 거쳐 받는다(core-api 는 둘 다 의존하지 않는다)
 - `core-admin` → `core-enum`, `db-core`, `aws-s3`, `support:logging`, `support:datetime` (redis-core·monitoring 미의존)
-- `db-core`·`redis-core`·`aws-sqs`·`aws-s3`·`brawlstars-client` → `support:logging`
+- `redis-core`·`aws-sqs`·`aws-s3`·`brawlstars-client` → `support:logging`
 - `db-core` → `core-enum`, `support:datetime`
 - `brawlstars-client` → `support:http-client`, `support:logging` (HTTP Service Client·RestClient 기반). 호출 한도는 [client/brawlstars-client/README.md](client/brawlstars-client/README.md)
 - `architecture-test` → `core-api`, `core-admin`, `core-worker`, `core-batch` (테스트 클래스패스에만 싣는다. 어느 모듈도 이 모듈에 의존하지 않는다). 검사의 내용과 고정 목록은 [architecture-test/README.md](architecture-test/README.md)
