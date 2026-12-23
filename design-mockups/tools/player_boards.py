@@ -66,38 +66,38 @@ def pl(name, brawler, power, stat, me=False, star=False, st=None):
 
 
 BATTLES = [
-    dict(res="win", mode=2, map="뜨거운 감자", st=(6, 2, 58340), me="콜트", power=11, star=True, mates=["브록", "팸"], foes=["대릴", "불", "파이퍼"],
+    dict(res="victory", mode=2, map="뜨거운 감자", st=(6, 2, 58340), me="콜트", power=11, star=True, mates=["브록", "팸"], foes=["대릴", "불", "파이퍼"],
          trophy=8, ago="12분 전", dur="2분 31초"),
-    dict(res="loss", mode=0, map="암석 광산", st=(3, 4, 21880), me="팸", power=11, mates=["게일", "샌디"], foes=["프랭크", "바이런", "엠즈"],
+    dict(res="defeat", mode=0, map="암석 광산", st=(3, 4, 21880), me="팸", power=11, mates=["게일", "샌디"], foes=["프랭크", "바이런", "엠즈"],
          trophy=-6, ago="18분 전", dur="1분 58초",
-         teams=[("우리 팀", "loss", [pl("HelloWorld", "팸", 11, "812", me=True, st=(3, 4, 21880)), pl("다람쥐", "게일", 11, "760", st=(2, 5, 18240)),
+         teams=[("우리 팀", "defeat", [pl("HelloWorld", "팸", 11, "812", me=True, st=(3, 4, 21880)), pl("다람쥐", "게일", 11, "760", st=(2, 5, 18240)),
                                     pl("모래성", "샌디", 10, "705", st=(4, 3, 24510))], []),
-                ("상대 팀", "win", [pl("Kairos", "프랭크", 11, "840", star=True, st=(7, 2, 33120)), pl("루미", "바이런", 11, "798", st=(5, 1, 15060)),
+                ("상대 팀", "victory", [pl("Kairos", "프랭크", 11, "840", star=True, st=(7, 2, 33120)), pl("루미", "바이런", 11, "798", st=(5, 1, 15060)),
                                    pl("초코칩", "엠즈", 9, "690", st=(3, 3, 19770))], [])]),
-    dict(res="win", mode=5, map="핀볼 드림", type="경쟁전", st=(5, 2, 27430), me="프랭크", power=11, mates=["불", "엘 프리모"], foes=["쉘리", "대릴", "게일"],
+    dict(res="victory", mode=5, map="핀볼 드림", type="경쟁전", st=(5, 2, 27430), me="프랭크", power=11, mates=["불", "엘 프리모"], foes=["쉘리", "대릴", "게일"],
          trophy=None, ago="25분 전", dur="2분 04초",
-         teams=[("우리 팀", "win", [pl("HelloWorld", "프랭크", 11, "masters_2", me=True, st=(5, 2, 27430)), pl("하늘다람쥐", "불", 11, "masters_3", star=True, st=(4, 3, 25910)),
+         teams=[("우리 팀", "victory", [pl("HelloWorld", "프랭크", 11, "masters_2", me=True, st=(5, 2, 27430)), pl("하늘다람쥐", "불", 11, "masters_3", star=True, st=(4, 3, 25910)),
                                    pl("ZeroCool", "엘 프리모", 11, "masters_2", st=(3, 2, 20150))], ["모티스", "모티스", "크로우"]),
-                ("상대 팀", "loss", [pl("Moonlit", "쉘리", 11, "masters_3", st=(3, 4, 22780)), pl("감자튀김", "대릴", 11, "masters_2", st=(2, 4, 18330)),
+                ("상대 팀", "defeat", [pl("Moonlit", "쉘리", 11, "masters_3", st=(3, 4, 22780)), pl("감자튀김", "대릴", 11, "masters_2", st=(2, 4, 18330)),
                                     pl("젬수집가", "게일", 10, "masters_2", st=(1, 3, 12960))], ["콜트", "팸", "바이런"])]),
-    dict(res="win", rank=2, mode=6, map="플라잉 판타지", me="쉘리", power=10, trophy=7, ago="31분 전", dur="1분 42초",
+    dict(res="victory", rank=2, mode=6, map="플라잉 판타지", me="쉘리", power=10, trophy=7, ago="31분 전", dur="1분 42초",
          ranks=[pl("Kairos", "불", 11, "812"), pl("HelloWorld", "쉘리", 10, "768", me=True), pl("루미", "에드거", 11, "790"),
                 pl("별빛토끼", "엘 프리모", 11, "745"), pl("초코칩", "대릴", 10, "702"), pl("NightOwl", "로사", 11, "820"),
                 pl("다람쥐", "프랭크", 9, "655"), pl("도토리", "콜트", 11, "731"), pl("모래성", "브록", 10, "688"), pl("밤하늘", "크로우", 11, "760")]),
-    dict(res="win", mode=20, map="벨스 락", st=(4, 1, 31260), me="파이퍼", power=11, star=True, mates=["바이런", "맨디"], foes=["브록", "콜트", "틱"],
+    dict(res="victory", mode=20, map="벨스 락", st=(4, 1, 31260), me="파이퍼", power=11, star=True, mates=["바이런", "맨디"], foes=["브록", "콜트", "틱"],
          trophy=9, ago="38분 전", dur="1분 36초"),
-    dict(res="loss", mode=17, map="침몰한 항구", type="친선", st=(2, 3, 16420), me="엠즈", power=11, mates=["거스", "틱"], foes=["프랭크", "팸", "바이런"],
+    dict(res="defeat", mode=17, map="침몰한 항구", type="친선", st=(2, 3, 16420), me="엠즈", power=11, mates=["거스", "틱"], foes=["프랭크", "팸", "바이런"],
          trophy=None, ago="1시간 전", dur="2분 12초"),
-    dict(res="win", mode=2, map="안전지대", st=(5, 3, 49870), me="콜트", power=11, mates=["대릴", "팸"], foes=["브록", "에드거", "불"],
+    dict(res="victory", mode=2, map="안전지대", st=(5, 3, 49870), me="콜트", power=11, mates=["대릴", "팸"], foes=["브록", "에드거", "불"],
          trophy=8, ago="1시간 전", dur="2분 48초"),
-    dict(res="loss", mode=45, map="캐빈 피버", st=(3, 5, 14230), me="모티스", power=10, mates=["크로우", "레온"], foes=["프랭크", "쉘리", "불"],
+    dict(res="defeat", mode=45, map="캐빈 피버", st=(3, 5, 14230), me="모티스", power=10, mates=["크로우", "레온"], foes=["프랭크", "쉘리", "불"],
          trophy=-5, ago="2시간 전", dur="2분 00초"),
-    dict(res="win", mode=22, map="역전", type="챌린지", st=(6, 2, 18900), me="스튜", power=11, mates=["맥스", "비비"], foes=["모티스", "에드거", "레온"],
+    dict(res="victory", mode=22, map="역전", type="챌린지", st=(6, 2, 18900), me="스튜", power=11, mates=["맥스", "비비"], foes=["모티스", "에드거", "레온"],
          trophy=None, ago="2시간 전", dur="1분 51초"),
-    dict(res="win", mode=0, map="이중 곡선", type="경쟁전", st=(4, 2, 20640), me="팸", power=11, mates=["게일", "샌디"], foes=["바이런", "틱", "엠즈"],
+    dict(res="victory", mode=0, map="이중 곡선", type="경쟁전", st=(4, 2, 20640), me="팸", power=11, mates=["게일", "샌디"], foes=["바이런", "틱", "엠즈"],
          trophy=None, ago="3시간 전", dur="2분 26초"),
 ]
-RESULT = {"win": "승리", "loss": "패배", "draw": "무승부"}
+RESULT = {"victory": "승리", "defeat": "패배", "draw": "무승부"}
 
 
 # ── 조각 ──
@@ -151,16 +151,9 @@ def mode_tile(mode_id):
             % (attr, ASSETS["mode"][str(mode_id)], name))
 
 
-STAR_CSS = PROJECT / "ds" / "imstargg" / "components" / "StarPlayer.css"
 # 별은 디자인 시스템 아이콘 star(Lucide) 다. 이름은 화면 밖 글자와 마우스를 올리면 뜨는 이름에 둔다
 STAR = ('<span class="isg-star" title="스타플레이어">%s<span class="isg-sr">스타플레이어</span></span>'
         % icon(re.search(r"<path .*?/>", (PROJECT.parent.parent / "design-system" / "icons" / "star.svg").read_text(encoding="utf-8"))[0].replace("/>", "></path>")))
-
-
-def sync_star_css():
-    """시안의 디자인 시스템 사본(bundle.css)은 2026-12-07 판이라 스타플레이어 표시가 없다. 원본 ResultBadge.css 에서 그 규칙만 옮긴다."""
-    css = (PROJECT.parent.parent / "design-system" / "css" / "ResultBadge.css").read_text(encoding="utf-8")
-    STAR_CSS.write_text(css[css.index("/* 스타플레이어"):], encoding="utf-8")
 
 
 def tag_chip(text):
@@ -316,10 +309,10 @@ def battle_list(shape):
     more = '<div class="l-more"><button class="isg-btn isg-btn--secondary" type="button">더 보기</button></div>'
     end = '<p class="caption l-more l-reset" style="color: var(--ink-3)">더 이상 기록이 없어요</p>'
     states = (
-        '<div class="isg-state l-when" data-when="error" data-kind="error">%s<p class="isg-state__msg">전투 기록을 불러오지 못했어요</p>'
+        '<div class="isg-state l-when" data-when="error" data-type="error">%s<p class="isg-state__msg" role="status">전투 기록을 불러오지 못했어요</p>'
         '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div>' % state_pins.pin("error")
-        + '<div class="isg-state l-when" data-when="empty" data-kind="empty">%s<p class="isg-state__msg">최근 전투 기록이 없어요</p></div>' % state_pins.pin("empty")
-        + '<div class="isg-state l-when" data-when="no-result" data-kind="no-result">%s<p class="isg-state__msg">이 유형의 전투가 없어요</p>'
+        + '<div class="isg-state l-when" data-when="empty" data-type="empty">%s<p class="isg-state__msg" role="status">최근 전투 기록이 없어요</p></div>' % state_pins.pin("empty")
+        + '<div class="isg-state l-when" data-when="no-result" data-type="no-result">%s<p class="isg-state__msg" role="status">이 유형의 전투가 없어요</p>'
         '<button class="isg-btn isg-btn--secondary" type="button">전체 보기</button></div>' % state_pins.pin("no-result"))
     # 모드 셀렉트는 카드 머리 오른쪽(그 카드 목록만 좁힌다, 디자인 시스템 Card · 요청 15). 요약은 유형 칩만 따른다
     mode_sel = ('<button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false">'
@@ -432,8 +425,8 @@ def donut():
     """승률 도넛(디자인 시스템 RecentSummary): 승 호 win-bg, 패 호 down 45%. 가운데 승률."""
     win = 60
     return ('<div class="isg-donut" role="img" aria-label="최근 25전투 승률 60%%, 15승 10패">'
-            '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="isg-donut__loss" cx="18" cy="18" r="15.915"></circle>'
-            '<circle class="isg-donut__win" cx="18" cy="18" r="15.915" stroke-dasharray="%d %d"></circle></svg>'
+            '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="isg-donut__defeat" cx="18" cy="18" r="15.915"></circle>'
+            '<circle class="isg-donut__victory" cx="18" cy="18" r="15.915" stroke-dasharray="%d %d"></circle></svg>'
             '<span class="isg-donut__pct" aria-hidden="true">%d%%</span></div>' % (win, 100 - win, win))
 
 
@@ -509,7 +502,7 @@ def desktop():
 
 def mobile():
     return ('<div class="l-page" data-theme="{{theme}}" data-list="{{listState}}" data-pct="{{pctState}}" data-rank="{{rankState}}" data-board="mobile">\n'
-            '  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>\n'
+            '  <dc-import name="TopBarMobile" current="none" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-grow">\n'
             '  ' + profile("mobile") + '\n'
             '  <div class="l-main-mobile l-stack-16" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
@@ -520,12 +513,11 @@ def mobile():
             '    ' + modes("mobile") + '\n'
             '  </div>\n'
             '  </main>\n'
-            '  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>\n'
-            '  <dc-import name="TabBarMobile" current="none" hint-size="100%,0px"></dc-import>\n'
+            '  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>\n'
             '</div>\n')
 
 
-HEAD_OPEN = hero.link('''<!doctype html>
+HEAD_OPEN = '''<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -540,7 +532,7 @@ HEAD_OPEN = hero.link('''<!doctype html>
 <helmet>
 <style>
 body{margin:0}
-''')
+'''
 
 # 두 플레이어 탭 보드와 클럽 보드가 같이 쓰는 규칙. 머리의 모양은 디자인 시스템 ProfileHero 가 맡고(profile_hero.py), 여기는 조절과 쪽 틀만 둔다
 CSS_PROFILE = '''/* 조립 부품(디자인 시스템에 없음, 결정 기록 26장). 값은 토큰만 쓴다 */
@@ -548,8 +540,6 @@ CSS_PROFILE = '''/* 조립 부품(디자인 시스템에 없음, 결정 기록 2
 .l-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-num { font-variant-numeric: tabular-nums; text-align: right; justify-self: end; }
 .l-tag { display: inline-flex; align-items: center; flex: none; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6); background: var(--control-bg); color: var(--ink-2); }
-/* 머리(ProfileHero)는 화면 폭을 다 쓴다: main 은 폭을 묶지 않고, 머리 아래 내용만 l-main-* 로 묶는다 */
-.l-grow { flex: 1; min-width: 0; }
 /* 최근 25전투에서 나온 카드(요약 · 모드별 승률): 목록 상태가 '기록 없음' · '불러오기 실패'면 숨긴다(디자인 시스템 RecentSummary) */
 :is([data-list="empty"], [data-list="error"]) .l-recent { display: none; }
 /* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. (점검 F2).
@@ -652,9 +642,7 @@ HEAD_CLOSE = '''</style>
 </helmet>
 '''
 
-_LAYOUT = '<link rel="stylesheet" href="layout.css">\n'
-HEAD = (HEAD_OPEN.replace(_LAYOUT, '<link rel="stylesheet" href="ds/imstargg/components/StarPlayer.css">\n' + _LAYOUT)
-        + CSS_PROFILE + CSS_BATTLE + CSS_RESULT + HEAD_CLOSE)
+HEAD = HEAD_OPEN + CSS_PROFILE + CSS_BATTLE + CSS_RESULT + HEAD_CLOSE
 
 TAIL = '''</x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"listState":{"editor":"enum","options":["list","end","error","empty","no-result"],"default":"list"},"pctState":{"editor":"enum","options":["shown","none"],"default":"shown"},"rankState":{"editor":"enum","options":["shown","none"],"default":"shown"},"$preview":{"width":%d,"height":%d}}'>
@@ -677,9 +665,7 @@ class Component extends DCLogic {
 '''
 
 if __name__ == "__main__":
-    hero.sync()
-    sync_star_css()
     for name, fn, title, size in (("PlayerDesktop", desktop, "플레이어 배틀 — 데스크탑", (1440, 2600)),
-                                  ("PlayerMobile", mobile, "플레이어 배틀 — 모바일", (390, 3700))):
-        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(HEAD % title + fn() + TAIL % size), encoding="utf-8")
+                                  ("PlayerMobile", mobile, "플레이어 배틀 — 모바일", (390, 3040))):
+        (PROJECT / ("%s.dc.html" % name)).write_text(HEAD % title + fn() + TAIL % size, encoding="utf-8")
         print("%s.dc.html" % name)

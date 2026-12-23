@@ -6,7 +6,6 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/imstargg/tokens.css">
 <link rel="stylesheet" href="ds/imstargg/components/bundle.css">
-<link rel="stylesheet" href="ds/imstargg/components/StatePin.css">
 <link rel="stylesheet" href="layout.css">
 </head>
 <body>
@@ -20,16 +19,13 @@ body{margin:0}
 </helmet>
 <div class="l-page" data-theme="{{theme}}" data-range="{{range}}">
   <dc-import name="HeaderDesktop" current="brawlers" hint-size="100%,64px"></dc-import>
-  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-32); padding-bottom: var(--space-48)">
-    <div class="l-stack-4">
-      <h1 class="title-1 l-reset">브롤러</h1>
-      <sc-if value="{{showMeta}}" hint-placeholder-val="{{true}}">
-      <p class="small l-reset" style="color: var(--ink-2)">1,284,302전투 · 최근 업데이트: 2시간 전</p>
-      </sc-if>
-    </div>
+  <main class="l-grow">
+  <header class="isg-pagehead isg-pagehead--desktop" data-shape="desktop"><div class="isg-pagehead__in"><div class="isg-pagehead__text"><h1 class="isg-page-title">브롤러</h1><p class="isg-pagehead__desc data">브롤러를 누르면 어려운 상대와 좋은 조합, 빌드까지 볼 수 있어요</p><sc-if value="{{showMeta}}" hint-placeholder-val="{{true}}"><p class="isg-pagehead__meta">1,284,302전투 · 최근 업데이트: 2시간 전</p></sc-if></div><div class="isg-pagehead__art" aria-hidden="true"><img src="/_blob/2ff8bc087ba5eaf379d18222325ff615" alt="" style="--h: 106px"><img src="/_blob/1712a9a71438c297db3850e46768d4fa" alt="" style="--h: 108px"><img src="/_blob/fef1d472f16b3438897f3617eeef8e87" alt="" style="--h: 86px"></div></div></header>
+  <div class="l-main-desktop" style="padding-top: var(--space-20); padding-bottom: var(--space-48)">
+    <div class="isg-cols"><div class="isg-cols__main">
     <div class="isg-filters">
       <div class="isg-filterbar" data-shape="desktop" role="group" aria-label="거르기">
-      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><span class="isg-select__value">{{rangeLabel}}</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+      <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><img class="isg-select__img" src="{{rangeIcon}}" alt=""><span class="isg-select__value">{{rangeLabel}}</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">역할 </span><span class="isg-select__value">전체 역할</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">패치 </span><span class="isg-select__value">11월 11일 패치</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       </div>
@@ -41,7 +37,7 @@ body{margin:0}
     </div>
     <sc-if value="{{showTable}}" hint-placeholder-val="{{true}}">
     <div class="isg-table-wrap">
-      <table class="isg-table isg-table--spread" data-shape="desktop" aria-label="브롤러 티어 표" aria-busy="{{busy}}">
+      <table class="isg-table isg-table--fixed" data-shape="desktop" aria-label="브롤러 티어 표" aria-busy="{{busy}}">
         <thead>
           <tr>
             <th class="isg-col-rank isg-col-desktop" scope="col">순위</th>
@@ -49,9 +45,9 @@ body{margin:0}
             <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
-            <th class="isg-col-wide isg-num l-ban" scope="col"><button class="isg-table__sort" type="button">밴률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
+            <th class="isg-col-wide isg-col-ban isg-num l-ban" scope="col"><button class="isg-table__sort" type="button">밴률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
+            <th class="isg-col-wide isg-col-star isg-num" scope="col"><button class="isg-table__sort" type="button">스타플레이어<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
-            <th class="isg-col-desktop" scope="col">상대하기 어려운 브롤러</th>
             <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>
           </tr>
         </thead>
@@ -60,22 +56,15 @@ body{margin:0}
             <tr class="isg-table__row">
               <td class="isg-table__rank isg-col-desktop">{{r.rank}}</td>
               <td>
-                <div class="isg-table__who"><span class="isg-avatar" data-rarity="{{r.rarity}}"><span class="isg-avatar__initial" aria-hidden="true">{{r.initial}}</span><img class="isg-avatar__img" src="{{r.portrait}}" alt=""></span><div class="isg-table__name"><span class="isg-table__title">{{r.name}}</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="{{r.roleIcon}}" alt="{{r.role}}" title="{{r.role}}"></span></div></div>
+                <div class="isg-table__who"><span class="isg-avatar" data-rarity="{{r.rarity}}"><span class="isg-avatar__initial" aria-hidden="true">{{r.initial}}</span><img class="isg-avatar__img" src="{{r.portrait}}" alt=""></span><div class="isg-table__name"><span class="isg-table__title">{{r.name}}</span><span class="isg-table__sub"><span class="isg-table__rolename" title="{{r.role}}"><img class="isg-mark isg-table__role" src="{{r.roleIcon}}" alt=""><span class="isg-table__role-name">{{r.role}}</span></span></span></div></div>
                 <a class="isg-table__link" href="BrawlerDesktop.dc.html" aria-label="{{r.name}}"></a>
               </td>
               <td><span class="isg-tier {{r.tierClass}}" role="img" aria-label="{{r.tierLabel}}">{{r.tier}}</span></td>
               <td class="isg-num"><span class="isg-table__strong">{{r.win}}</span></td>
               <td class="isg-num">{{r.pick}}</td>
               <td class="isg-col-wide isg-num l-ban">{{r.ban}}</td>
+              <td class="isg-col-wide isg-num">{{r.star}}</td>
               <td class="isg-col-wide isg-num">{{r.games}}</td>
-              <td class="isg-col-desktop">
-                <sc-if value="{{r.hasCounters}}" hint-placeholder-val="{{true}}">
-                  <span class="isg-table__pins isg-table__pins--bare"><sc-for list="{{r.counters}}" as="c" hint-placeholder-count="3"><a class="isg-table__pin" href="BrawlerDesktop.dc.html" aria-label="{{c.name}}" title="{{c.name}}"><sc-if value="{{c.hasPin}}" hint-placeholder-val="{{true}}"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="{{c.pin}}" alt=""></span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{false}}"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><span class="isg-avatar__initial" aria-hidden="true">{{c.initial}}</span></span></sc-if></a></sc-for></span>
-                </sc-if>
-                <sc-if value="{{r.noCounters}}" hint-placeholder-val="{{false}}">
-                  <span class="isg-table__empty isg-table__hint" role="img" aria-label="데이터가 부족해요" title="데이터가 부족해요"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"></path><path d="M13.9 21.818a10 10 0 0 1-3.8 0"></path><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"></path><path d="M2.182 13.9a10 10 0 0 1 0-3.8"></path><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"></path><path d="M21.818 10.1a10 10 0 0 1 0 3.8"></path><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"></path><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"></path></svg></span>
-                </sc-if>
-              </td>
               <td class="isg-col-toggle"><button class="isg-table__toggle" type="button" aria-label="{{r.name}} 더 보기" aria-expanded="{{r.expanded}}" aria-controls="{{r.detailId}}"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></td>
             </tr>
             <tr class="isg-table__detail" id="{{r.detailId}}" hidden="{{r.collapsed}}">
@@ -100,25 +89,28 @@ body{margin:0}
     </div>
     </sc-if>
     <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}">
-    <div class="isg-card"><div class="isg-state" data-kind="no-result">
+    <div class="isg-card"><div class="isg-state" data-type="no-result">
       <img class="isg-state__pin" src="/_blob/9d323aa93b887cea0267419e8b7fdaf6" alt="">
-      <p class="isg-state__msg">‘가나다’와 일치하는 브롤러가 없어요</p>
+      <p class="isg-state__msg" role="status">‘가나다’와 일치하는 브롤러가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">검색어 지우기</button>
     </div></div>
     </sc-if>
     <sc-if value="{{noResult}}" hint-placeholder-val="{{false}}">
-    <div class="isg-card"><div class="isg-state" data-kind="no-result">
+    <div class="isg-card"><div class="isg-state" data-type="no-result">
       <img class="isg-state__pin" src="/_blob/9d323aa93b887cea0267419e8b7fdaf6" alt="">
-      <p class="isg-state__msg">해당 조건에 통계 데이터가 없어요</p>
+      <p class="isg-state__msg" role="status">해당 조건에 통계 데이터가 없어요</p>
       <button class="isg-btn isg-btn--secondary" type="button">초기화</button>
     </div></div>
     </sc-if>
     <sc-if value="{{noData}}" hint-placeholder-val="{{false}}">
-    <div class="isg-card"><div class="isg-state" data-kind="preparing">
+    <div class="isg-card"><div class="isg-state" data-type="preparing">
       <img class="isg-state__pin" src="/_blob/b90e99b4e65766c869fcabd829375fb2" alt="">
-      <p class="isg-state__msg">통계를 준비하고 있어요</p>
+      <p class="isg-state__msg" role="status">통계를 준비하고 있어요</p>
     </div></div>
     </sc-if>
+    </div>
+    <sc-if value="{{showMeta}}" hint-placeholder-val="{{true}}"><aside class="isg-cols__side" aria-label="지난 패치와 비교"><section class="isg-card" data-shape="desktop" aria-labelledby="side-up"><header class="isg-card__head"><h2 id="side-up" class="isg-card__title">지난 패치보다 오른 브롤러</h2></header><ol class="isg-toplist isg-toplist--plain"><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">콜</span><img class="isg-avatar__img" src="/_blob/bd847ea44a5c4430ff2b78735eba6866" alt=""></span><span class="isg-toplist__name">콜트<span class="isg-toplist__sub">승률 53.0% → 55.8%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+2.8%p</span><span class="isg-sr">2.8%p 올랐어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="콜트"></a></li><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">프</span><img class="isg-avatar__img" src="/_blob/6a7a2599273bd5a3c83613127f2a7cbf" alt=""></span><span class="isg-toplist__name">프랭크<span class="isg-toplist__sub">승률 52.8% → 55.1%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+2.3%p</span><span class="isg-sr">2.3%p 올랐어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="프랭크"></a></li><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">바</span><img class="isg-avatar__img" src="/_blob/6ad62a8b88b3139af9cf27f8625cb0bc" alt=""></span><span class="isg-toplist__name">바이런<span class="isg-toplist__sub">승률 52.5% → 54.2%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+1.7%p</span><span class="isg-sr">1.7%p 올랐어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="바이런"></a></li><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="starting"><span class="isg-avatar__initial" aria-hidden="true">쉘</span><img class="isg-avatar__img" src="/_blob/cb1124665329603a3ec7a1abd94cf205" alt=""></span><span class="isg-toplist__name">쉘리<span class="isg-toplist__sub">승률 50.7% → 51.9%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+1.2%p</span><span class="isg-sr">1.2%p 올랐어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="쉘리"></a></li></ol></section><section class="isg-card" data-shape="desktop" aria-labelledby="side-down"><header class="isg-card__head"><h2 id="side-down" class="isg-card__title">지난 패치보다 내린 브롤러</h2></header><ol class="isg-toplist isg-toplist--plain"><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">비</span><img class="isg-avatar__img" src="/_blob/c1f029f81fee03fb5d9264daad07ae7a" alt=""></span><span class="isg-toplist__name">비비<span class="isg-toplist__sub">승률 50.9% → 47.8%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−3.1%p</span><span class="isg-sr">3.1%p 내렸어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="비비"></a></li><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="mythic"><span class="isg-avatar__initial" aria-hidden="true">모</span><img class="isg-avatar__img" src="/_blob/ead41d5954889a2f7e9b39539e8b8c22" alt=""></span><span class="isg-toplist__name">모티스<span class="isg-toplist__sub">승률 52.1% → 49.6%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−2.5%p</span><span class="isg-sr">2.5%p 내렸어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="모티스"></a></li><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">맨</span><img class="isg-avatar__img" src="/_blob/8e062bb5976743bf0f5753fa3da8394f" alt=""></span><span class="isg-toplist__name">맨디<span class="isg-toplist__sub">승률 54.2% → 52.4%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−1.8%p</span><span class="isg-sr">1.8%p 내렸어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="맨디"></a></li><li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><span class="isg-avatar__initial" aria-hidden="true">파</span><img class="isg-avatar__img" src="/_blob/1767f43794f0ecb3cce294f7e3957e9b" alt=""></span><span class="isg-toplist__name">파이퍼<span class="isg-toplist__sub">승률 55.7% → 54.6%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−1.1%p</span><span class="isg-sr">1.1%p 내렸어요</span></span><a class="isg-toplist__link" href="BrawlerDesktop.dc.html" aria-label="파이퍼"></a></li></ol></section></aside></sc-if></div>
+  </div>
   </main>
   <dc-import name="FooterDesktop" hint-size="100%,140px"></dc-import>
 </div>
@@ -144,16 +136,17 @@ class Component extends DCLogic {
     const roleIcons = {"탱커": "/_blob/2aec2dcc7176e7c6055c1f1cb41385b0", "대미지 딜러": "/_blob/3210454e87b2bd2ffdacbfbcbf276ea0", "어쌔신": "/_blob/45156f047b25e92e3ea6776cd20e665e", "저격수": "/_blob/7a368df33373dd95fd05a59ec3a300bd", "투척수": "/_blob/add3a66c0caac15d45ad314cf98b7445", "컨트롤러": "/_blob/485f8b7c5b6bdb31b892e1a6e7c67ea2", "서포터": "/_blob/c3773601747091cb3e2b81221308a286"};
     const pin = (name) => ({ name: name, initial: name.slice(0, 1), pin: blobs.pin[ids[name]],
       hasPin: !noPinOnCdn[ids[name]], noPin: !!noPinOnCdn[ids[name]] });
-    const row = (rank, name, role, rarity, tier, win, pick, games, counters, ban) => ({
+    const row = (rank, name, role, rarity, tier, win, pick, games, counters, ban, star) => ({
       rank: rank, name: name, initial: name.slice(0, 1), role: role, roleIcon: roleIcons[role], rarity: rarity, portrait: blobs.portrait[ids[name]],
       tier: tier, tierClass: 'isg-tier--' + tier.toLowerCase(), tierLabel: '티어 ' + tier,
-      win: win, pick: pick, ban: ban, games: games, counters: counters.map(pin), hasCounters: counters.length > 0, noCounters: counters.length === 0,
+      win: win, pick: pick, ban: ban, star: star, games: games, counters: counters.map(pin), hasCounters: counters.length > 0, noCounters: counters.length === 0,
       detailId: 'detail-d-' + rank, expanded: 'false', collapsed: true
     });
     return {
       theme: this.props.theme ?? 'light',
       range: range,
       rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+',
+      rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c',
       showTable: state === 'normal' || state === 'busy',
       busy: state === 'busy' ? 'true' : 'false',
       noMatch: state === 'no-match',
@@ -162,20 +155,20 @@ class Component extends DCLogic {
       showMeta: state !== 'no-data',
       nameValue: state === 'no-match' ? '가나다' : '',
       rows: [
-        row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%', '9.4%', '120,640', ['불', '대릴', '엘 프리모'], '4.1%'),
-        row(2, '팸', '서포터', 'epic', 'S', '55.4%', '7.9%', '101,452', ['콜트', '브록', '파이퍼'], '2.3%'),
-        row(3, '프랭크', '탱커', 'epic', 'S', '55.1%', '6.2%', '79,624', ['쉘리', '불', '스파이크'], '6.8%'),
-        row(4, '게일', '컨트롤러', 'epic', 'S', '54.9%', '5.8%', '74,489', ['모티스', '에드거', '크로우'], '3.5%'),
-        row(5, '파이퍼', '저격수', 'epic', 'A', '54.6%', '8.1%', '104,028', ['모티스', '레온', '에드거'], '12.4%'),
-        row(6, '바이런', '서포터', 'mythic', 'A', '54.2%', '5.1%', '65,499', ['크로우', '파이퍼', '맨디'], '9.7%'),
-        row(7, '엠즈', '컨트롤러', 'epic', 'A', '54.0%', '4.6%', '59,078', ['모티스', '불', '대릴'], '1.9%'),
-        row(8, '스튜', '어쌔신', 'epic', 'A', '53.8%', '4.2%', '53,940', ['쉘리', '불', '게일'], '2.6%'),
-        row(9, '브록', '저격수', 'rare', 'A', '53.1%', '6.6%', '84,756', ['에드거', '모티스', '레온'], '1.2%'),
-        row(10, '맨디', '저격수', 'epic', 'B', '52.4%', '3.9%', '50,087', ['모티스', '크로우', '스튜'], '3.0%'),
-        row(11, '쉘리', '대미지 딜러', 'starting', 'B', '51.9%', '7.2%', '92,466', ['콜트', '파이퍼', '브록'], '0.8%'),
-        row(12, '틱', '투척수', 'super-rare', 'B', '51.2%', '3.3%', '42,375', [], '0.6%'),
-        row(13, '모티스', '어쌔신', 'mythic', 'C', '49.6%', '6.9%', '88,617', ['쉘리', '불', '프랭크'], '7.5%'),
-        row(14, '비비', '탱커', 'epic', 'D', '47.8%', '2.4%', '30,814', ['콜트', '파이퍼', '틱'], '0.4%')
+        row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%', '9.4%', '120,640', ['불', '대릴', '엘 프리모'], '4.1%', '18.2%'),
+        row(2, '팸', '서포터', 'epic', 'S', '55.4%', '7.9%', '101,452', ['콜트', '브록', '파이퍼'], '2.3%', '14.6%'),
+        row(3, '프랭크', '탱커', 'epic', 'S', '55.1%', '6.2%', '79,624', ['쉘리', '불', '스파이크'], '6.8%', '17.9%'),
+        row(4, '게일', '컨트롤러', 'epic', 'S', '54.9%', '5.8%', '74,489', ['모티스', '에드거', '크로우'], '3.5%', '12.4%'),
+        row(5, '파이퍼', '저격수', 'epic', 'A', '54.6%', '8.1%', '104,028', ['모티스', '레온', '에드거'], '12.4%', '23.7%'),
+        row(6, '바이런', '서포터', 'mythic', 'A', '54.2%', '5.1%', '65,499', ['크로우', '파이퍼', '맨디'], '9.7%', '10.8%'),
+        row(7, '엠즈', '컨트롤러', 'epic', 'A', '54.0%', '4.6%', '59,078', ['모티스', '불', '대릴'], '1.9%', '19.5%'),
+        row(8, '스튜', '어쌔신', 'epic', 'A', '53.8%', '4.2%', '53,940', ['쉘리', '불', '게일'], '2.6%', '21.3%'),
+        row(9, '브록', '저격수', 'rare', 'A', '53.1%', '6.6%', '84,756', ['에드거', '모티스', '레온'], '1.2%', '25.1%'),
+        row(10, '맨디', '저격수', 'epic', 'B', '52.4%', '3.9%', '50,087', ['모티스', '크로우', '스튜'], '3.0%', '20.6%'),
+        row(11, '쉘리', '대미지 딜러', 'starting', 'B', '51.9%', '7.2%', '92,466', ['콜트', '파이퍼', '브록'], '0.8%', '24.4%'),
+        row(12, '틱', '투척수', 'super-rare', 'B', '51.2%', '3.3%', '42,375', [], '0.6%', '28.9%'),
+        row(13, '모티스', '어쌔신', 'mythic', 'C', '49.6%', '6.9%', '88,617', ['쉘리', '불', '프랭크'], '7.5%', '32.6%'),
+        row(14, '비비', '탱커', 'epic', 'D', '47.8%', '2.4%', '30,814', ['콜트', '파이퍼', '틱'], '0.4%', '16.3%')
       ]
     };
   }

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { CircleQuestionMark } from "lucide-react";
 import { buildMetadata, siteJsonLd } from "@/web/seo";
 import { JsonLd } from "@/web/JsonLd";
 import { routes } from "@/lib/routes";
-import { siteConfig } from "@/lib/site";
-import { HeaderSearchField } from "@/features/search/HeaderSearchField";
-import { TagGuideDialog } from "@/features/tag-guide/TagGuideDialog";
 import { SiteHeader } from "@/shell/SiteHeader";
 import { PAGE_CONTENT } from "@/shell/pageContent";
+import { HomeHero } from "./_components/HomeHero";
+import { RotationStrip } from "./_components/RotationStrip";
+import { TopBrawlerStrip } from "./_components/TopBrawlerStrip";
+import { loadHomePage } from "./_lib/loadHomePage";
 
 export const metadata: Metadata = buildMetadata({
   title: "ImStarGG — 브롤스타즈 전적 검색 · 브롤러 티어 · 통계",
@@ -17,46 +16,24 @@ export const metadata: Metadata = buildMetadata({
   path: "/",
 });
 
+/** 요청 때 그리고 CDN 에 잠깐 둔다(next.config.ts `CDN_ONLY_SOURCES`). */
+export const dynamic = "force-dynamic";
+
 // 통합 검색(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 8절). 이름이든 태그든 /search 가 갈라 준다.
 const jsonLd = siteJsonLd(`${routes.search()}?q={search_term_string}`);
 
-/**
- * 홈(보드 Main · HomeMobile): 헤더 띠를 키운 히어로에 큰 로고, 그 아래 통합 검색 칸 + [검색] 과 '태그 찾는 법' 만 둔다.
- * 설명 문장은 두지 않는다. 데스크탑 헤더는 메뉴만, 744 미만은 상단 바가 없다(로고가 히어로에 한 번만).
- */
-export default function Page() {
+/** 홈(보드 Main · HomeMobile): 머리(로고 · 통합 검색) → 지금 진행 중 → 이번 패치 티어 상위. 비었거나 받지 못한 묶음은 두지 않는다. */
+export default async function Page() {
+  const { rotation, topBrawlers, renderedAt } = await loadHomePage();
   return (
     <>
       <JsonLd data={jsonLd} />
-      <SiteHeader current="home" variant="home" />
-      <section aria-labelledby="home-title" className="bg-header-bg pt-48 pb-48 md:pb-64">
-        <div className={`${PAGE_CONTENT} flex justify-center`}>
-          <Image
-            src={siteConfig.logo}
-            alt={siteConfig.name}
-            width={933}
-            height={219}
-            unoptimized
-            priority
-            className="block h-40 w-auto md:h-56"
-          />
-        </div>
-        <h1 id="home-title" className="isg-sr">
-          브롤스타즈 전적 · 브롤러 통계
-        </h1>
-      </section>
-      <main className={`${PAGE_CONTENT} flex-1 pt-24 pb-48 md:flex md:justify-center md:pt-32 md:pb-64`}>
-        <div className="flex w-full flex-col gap-4 md:max-w-640 md:self-start">
-          <HeaderSearchField variant="home" />
-          <TagGuideDialog
-            trigger={
-              // 글자 버튼의 안쪽 여백만큼 당겨 검색 칸 시작선에 맞춘다(보드).
-              <button className="isg-btn isg-btn--text -ml-12 self-start" type="button">
-                <CircleQuestionMark className="isg-icon" aria-hidden="true" />
-                태그 찾는 법
-              </button>
-            }
-          />
+      <SiteHeader menu={null} variant="home" />
+      <main className="flex flex-1 flex-col">
+        <HomeHero />
+        <div className={`${PAGE_CONTENT} flex flex-col gap-24 pt-20 pb-40 md:gap-32 md:pt-32 md:pb-64`}>
+          {rotation.length > 0 ? <RotationStrip rotation={rotation} renderedAt={renderedAt} /> : null}
+          {topBrawlers.length > 0 ? <TopBrawlerStrip topBrawlers={topBrawlers} /> : null}
         </div>
       </main>
     </>

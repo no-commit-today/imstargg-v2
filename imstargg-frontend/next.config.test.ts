@@ -17,6 +17,12 @@ describe("next.config", () => {
     expect(nextConfig.expireTime).toBe(3600);
   });
 
+  it("홈도 CDN 에만 잠깐 둔다(정확히 `/` 만이라 요청 때 그리는 플레이어 · 검색에는 붙지 않는다)", async () => {
+    const sources = ((await nextConfig.headers?.()) ?? []).map((h) => h.source);
+    expect(sources).toContain("/");
+    expect(sources.filter((s) => /[:*(]/.test(s) || s.startsWith("/players") || s.startsWith("/search"))).toEqual([]);
+  });
+
   it("정확히 그 넷만 넘긴다(/players/[tag] · /clubs/[tag] 는 그대로)", async () => {
     const list = (await nextConfig.redirects?.()) ?? [];
     expect(list.map((r) => r.source).sort()).toEqual(["/clubs", "/clubs/search", "/players", "/players/search"]);

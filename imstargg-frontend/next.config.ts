@@ -10,11 +10,12 @@ import packageJson from "./package.json";
 const PROXY_API_TARGET = process.env.PROXY_API_TARGET;
 
 /**
- * 요청 때 그리고 CDN 에만 두는 주소(이슈 #238). 빌드 때 만들어 두면 Amplify 의 새 인스턴스가 그 HTML 부터 다시 내보내
+ * 요청 때 그리고 CDN 에만 두는 주소(이슈 #238): 홈 · 목록 · 랭킹 · 사이트맵. 빌드 때 만들어 두면 Amplify 의 새 인스턴스가 그 HTML 부터 다시 내보내
  * 마지막 빌드만큼 낡은 값이 나간다(인스턴스마다 Next 캐시가 따로다, 2026-12-23 측정). 그래서 쪽은 `dynamic = "force-dynamic"`,
  * 로더의 fetch 는 `no-store` 로 두고 나이는 여기의 CDN 시간만으로 정한다. 셋은 tests/integration/request-time-routes.test.ts 가 함께 지킨다.
  */
 const CDN_ONLY_SOURCES = [
+  "/",
   "/brawlers",
   "/events",
   "/rankings",

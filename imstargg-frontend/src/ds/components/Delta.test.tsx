@@ -42,28 +42,22 @@ describe("Delta — 트로피", () => {
 });
 
 describe("Delta — 순위", () => {
-  it("양수에 ▲, 음수에 ▼, 0 에 화살표 없음(–). 기호는 숨기고 읽을 문장을 둔다", () => {
+  it("양수에 ▲, 음수에 ▼ 를 숫자에 붙인다. 기호는 숨기고 읽을 문장을 둔다", () => {
     const { container } = render(
       <>
         <Delta type="rank" value={2} />
         <Delta type="rank" value={-1} />
-        <Delta type="rank" value={0} />
       </>,
     );
-    const [up, down, flat] = Array.from(container.querySelectorAll(".isg-delta"));
+    const [up, down] = Array.from(container.querySelectorAll(".isg-delta"));
 
     expect(up).toHaveClass("isg-delta--up");
-    expect(up.querySelector('[aria-hidden="true"]')?.textContent).toBe("▲ 2");
+    expect(up.querySelector('[aria-hidden="true"]')?.textContent).toBe("▲2");
     expect(up.querySelector(".isg-sr")?.textContent).toBe("2계단 오름");
 
     expect(down).toHaveClass("isg-delta--down");
-    expect(down.querySelector('[aria-hidden="true"]')?.textContent).toBe("▼ 1");
+    expect(down.querySelector('[aria-hidden="true"]')?.textContent).toBe("▼1");
     expect(down.querySelector(".isg-sr")?.textContent).toBe("1계단 내림");
-
-    expect(flat).toHaveClass("isg-delta--flat");
-    expect(flat.querySelector('[aria-hidden="true"]')?.textContent).toBe("–");
-    expect(flat.textContent).not.toMatch(/[▲▼]/);
-    expect(flat.querySelector(".isg-sr")?.textContent).toBe("변동 없음");
 
     expect(screen.getByText("2계단 오름")).toBeInTheDocument();
   });
@@ -76,8 +70,8 @@ describe("Delta — 순위", () => {
     expect(delta?.querySelector(".isg-sr")?.textContent).toBe("신규 진입");
   });
 
-  it("순위 값이 없으면 아무것도 그리지 않는다", () => {
-    const { container } = render(<Delta type="rank" value={null} />);
+  it.each([0, null])("순위가 그대로거나 값이 없으면(%s) 아무것도 그리지 않는다", (value) => {
+    const { container } = render(<Delta type="rank" value={value} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

@@ -5,7 +5,6 @@ import { JsonLd } from "@/web/JsonLd";
 import { SiteHeader } from "@/shell/SiteHeader";
 import { loadBrawlersPage } from "./_lib/loadBrawlersPage";
 import { BrawlersScreen } from "./_components/BrawlersScreen";
-import { PAGE_CONTENT } from "@/shell/pageContent";
 
 export const metadata: Metadata = buildMetadata({
   title: "브롤스타즈 브롤러 티어 · 승률 · 픽률 | ImStarGG",
@@ -22,8 +21,8 @@ export default async function Page() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "브롤러", path: routes.brawlers() }])} />
-      <SiteHeader current="brawlers" variant="root" />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-16 pb-32 md:gap-24 md:pt-32 md:pb-48`}>
+      <SiteHeader menu="brawlers" />
+      <main className="flex-1">
         <BrawlersScreen {...data} />
       </main>
     </>

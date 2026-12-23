@@ -1,0 +1,179 @@
+<!-- @dsCard group="데이터 표시" height=1504 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TopList</title>
+<style>
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
+  .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 300px)); align-items: start; gap: var(--space-16); }
+  .pv-scroll { overflow-x: auto; padding: 4px; --table-sticky-top: 0px; } /* 따로 미는 상자라 머리줄이 이 상자의 맨 위에 선다 */
+  .pv-desktop { min-width: 1152px; }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">순위 목록 · 랭킹의 옆 칸</p>
+    <div class="pv-side">
+      <section class="isg-card" data-shape="desktop" aria-labelledby="korea">
+        <header class="isg-card__head"><h2 id="korea" class="isg-card__title">한국 TOP 5</h2><a class="isg-btn isg-btn--text" href="#korea-all" aria-label="한국 TOP 5 전체 보기">전체 보기</a></header>
+        <ol class="isg-toplist">
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">1</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">김</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><span class="isg-toplist__name">김두부</span><span class="isg-toplist__value">86,940</span><a class="isg-toplist__link" href="#k-1" aria-label="1위 김두부"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">2</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">모</span></span><span class="isg-toplist__name">모찌</span><span class="isg-toplist__value">86,215</span><a class="isg-toplist__link" href="#k-2" aria-label="2위 모찌"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">3</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">한</span></span><span class="isg-toplist__name">한강라면</span><span class="isg-toplist__value">85,730</span><a class="isg-toplist__link" href="#k-3" aria-label="3위 한강라면"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">4</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">S</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><span class="isg-toplist__name">Sonic</span><span class="isg-toplist__value">84,902</span><a class="isg-toplist__link" href="#k-4" aria-label="4위 Sonic"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">5</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">노</span></span><span class="isg-toplist__name">노을</span><span class="isg-toplist__value">84,466</span><a class="isg-toplist__link" href="#k-5" aria-label="5위 노을"></a></li>
+        </ol>
+      </section>
+      <section class="isg-card" data-shape="desktop" aria-labelledby="club">
+        <header class="isg-card__head"><h2 id="club" class="isg-card__title">클럽 TOP 5</h2><a class="isg-btn isg-btn--text" href="#club-all" aria-label="클럽 TOP 5 전체 보기">전체 보기</a></header>
+        <ol class="isg-toplist">
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">1</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">별</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">별빛 클럽</span><span class="isg-toplist__value">2,684,120</span><a class="isg-toplist__link" href="#c-1" aria-label="1위 별빛 클럽"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">2</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">새</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">새벽 브롤</span><span class="isg-toplist__value">2,651,904</span><a class="isg-toplist__link" href="#c-2" aria-label="2위 새벽 브롤"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">3</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">이</span></span><span class="isg-toplist__name">이름도아주긴클럽열다섯자까지</span><span class="isg-toplist__value">2,640,337</span><a class="isg-toplist__link" href="#c-3" aria-label="3위 이름도아주긴클럽열다섯자까지"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">4</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">한</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">한강 크루</span><span class="isg-toplist__value">2,598,210</span><a class="isg-toplist__link" href="#c-4" aria-label="4위 한강 크루"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">5</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">T</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">Team Nova KR</span><span class="isg-toplist__value">2,571,866</span><a class="isg-toplist__link" href="#c-5" aria-label="5위 Team Nova KR"></a></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">순위 없는 목록(isg-toplist--plain) · 브롤러 목록의 옆 칸</p>
+    <div class="pv-side">
+      <section class="isg-card" data-shape="desktop" aria-labelledby="up">
+        <header class="isg-card__head"><h2 id="up" class="isg-card__title">지난 패치보다 오른 브롤러</h2></header>
+        <ol class="isg-toplist isg-toplist--plain">
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><span class="isg-toplist__name">콜트<span class="isg-toplist__sub">승률 53.0% → 55.8%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+2.8%p</span><span class="isg-sr">2.8%p 올랐어요</span></span><a class="isg-toplist__link" href="#u-1" aria-label="콜트"></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="/_blob/05ede5145b756d839cfbec0d0b9c37ed" alt=""></span><span class="isg-toplist__name">프랭크<span class="isg-toplist__sub">승률 52.8% → 55.1%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+2.3%p</span><span class="isg-sr">2.3%p 올랐어요</span></span><a class="isg-toplist__link" href="#u-2" aria-label="프랭크"></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="/_blob/66683f46038e16c48cc608c7193007db" alt=""></span><span class="isg-toplist__name">바이런<span class="isg-toplist__sub">승률 52.5% → 54.2%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+1.7%p</span><span class="isg-sr">1.7%p 올랐어요</span></span><a class="isg-toplist__link" href="#u-3" aria-label="바이런"></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="starting"><img class="isg-avatar__img" src="/_blob/493b64a2afae108afe990613dcc91124" alt=""></span><span class="isg-toplist__name">쉘리<span class="isg-toplist__sub">승률 50.7% → 51.9%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+1.2%p</span><span class="isg-sr">1.2%p 올랐어요</span></span><a class="isg-toplist__link" href="#u-4" aria-label="쉘리"></a></li>
+        </ol>
+      </section>
+      <section class="isg-card" data-shape="desktop" aria-labelledby="down">
+        <header class="isg-card__head"><h2 id="down" class="isg-card__title">지난 패치보다 내린 브롤러</h2></header>
+        <ol class="isg-toplist isg-toplist--plain">
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="/_blob/9cda57bf9db0b7c08c9050682613bad1" alt=""></span><span class="isg-toplist__name">래리 &amp; 로리<span class="isg-toplist__sub">승률 58.9% → 47.8%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−11.1%p</span><span class="isg-sr">11.1%p 내렸어요</span></span><a class="isg-toplist__link" href="#d-1" aria-label="래리 &amp; 로리"></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="/_blob/990396d484675f14627337e717113b62" alt=""></span><span class="isg-toplist__name">모티스<span class="isg-toplist__sub">승률 52.1% → 49.6%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−2.5%p</span><span class="isg-sr">2.5%p 내렸어요</span></span><a class="isg-toplist__link" href="#d-2" aria-label="모티스"></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="/_blob/9a59bc3d8a3a56d5d227ce896eb440fe" alt=""></span><span class="isg-toplist__name">맨디<span class="isg-toplist__sub">승률 54.2% → 52.4%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−1.8%p</span><span class="isg-sr">1.8%p 내렸어요</span></span><a class="isg-toplist__link" href="#d-3" aria-label="맨디"></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="/_blob/18b7d015fe71ee817a76b5cfc89e5255" alt=""></span><span class="isg-toplist__name">다이너마이크<span class="isg-toplist__sub">승률 55.7% → 54.6%</span></span><span class="isg-toplist__value isg-toplist__value--down"><span aria-hidden="true">−1.1%p</span><span class="isg-sr">1.1%p 내렸어요</span></span><a class="isg-toplist__link" href="#d-4" aria-label="다이너마이크"></a></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">쪽 이동 대기 · 첫 행 링크 안에 isg-pending · 넷이 안 되면 있는 만큼</p>
+    <div class="pv-side">
+      <section class="isg-card" data-shape="desktop" aria-labelledby="wait-top">
+        <header class="isg-card__head"><h2 id="wait-top" class="isg-card__title">한국 TOP 5</h2><a class="isg-btn isg-btn--text" href="#wait-top-all" aria-label="한국 TOP 5 전체 보기">전체 보기</a></header>
+        <ol class="isg-toplist">
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">1</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">김</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><span class="isg-toplist__name">김두부</span><span class="isg-toplist__value">86,940</span><a class="isg-toplist__link" href="#w-1" aria-label="1위 김두부"><span class="isg-pending" aria-hidden="true"></span></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">2</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">모</span></span><span class="isg-toplist__name">모찌</span><span class="isg-toplist__value">86,215</span><a class="isg-toplist__link" href="#w-2" aria-label="2위 모찌"></a></li>
+        </ol>
+      </section>
+      <section class="isg-card" data-shape="desktop" aria-labelledby="wait-up">
+        <header class="isg-card__head"><h2 id="wait-up" class="isg-card__title">지난 패치보다 오른 브롤러</h2></header>
+        <ol class="isg-toplist isg-toplist--plain">
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="/_blob/bab1521c8791ea43ab7a73d8659c20d0" alt=""></span><span class="isg-toplist__name">콜트<span class="isg-toplist__sub">승률 53.0% → 55.8%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+2.8%p</span><span class="isg-sr">2.8%p 올랐어요</span></span><a class="isg-toplist__link" href="#wu-1" aria-label="콜트"><span class="isg-pending" aria-hidden="true"></span></a></li>
+          <li class="isg-toplist__row"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="/_blob/05ede5145b756d839cfbec0d0b9c37ed" alt=""></span><span class="isg-toplist__name">프랭크<span class="isg-toplist__sub">승률 52.8% → 55.1%</span></span><span class="isg-toplist__value isg-toplist__value--up"><span aria-hidden="true">+2.3%p</span><span class="isg-sr">2.3%p 올랐어요</span></span><a class="isg-toplist__link" href="#wu-2" aria-label="프랭크"></a></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+  <section>
+    <p class="pv-label">옆 칸 배치 · 1200 이상 본문 1fr + 300 · 그보다 좁으면 본문만</p>
+    <div class="pv-scroll" data-touch-exempt><div class="pv-desktop">
+    <div class="isg-cols" data-shape="desktop">
+    <div class="isg-cols__main">
+      <div class="isg-table-wrap">
+      <table class="isg-table isg-table--ranking" data-shape="desktop" aria-label="글로벌 플레이어 트로피 랭킹">
+        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th><th class="isg-col-club isg-col-desktop" scope="col">클럽</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--s" role="img" aria-label="1위">1</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">M</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><div class="isg-table__name"><span class="isg-table__title">Moonlight</span><span class="isg-table__sub isg-table__sub-mobile">별빛 클럽</span></div></div>
+              <a class="isg-table__link" href="#cols-1" aria-label="Moonlight"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">98,412</span></td>
+            <td class="isg-col-club isg-col-desktop">별빛 클럽</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--a" role="img" aria-label="2위">2</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲2</span><span class="isg-sr">2계단 오름</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">제</span></span><div class="isg-table__name"><span class="isg-table__title">제로투</span><span class="isg-table__sub isg-table__sub-mobile">새벽 브롤</span></div></div>
+              <a class="isg-table__link" href="#cols-2" aria-label="제로투"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">97,880</span></td>
+            <td class="isg-col-club isg-col-desktop">새벽 브롤</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--b" role="img" aria-label="3위">3</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">K</span></span><div class="isg-table__name"><span class="isg-table__title">KR 하늘</span><span class="isg-table__sub isg-table__sub-mobile">서울 스타즈</span></div></div>
+              <a class="isg-table__link" href="#cols-3" aria-label="KR 하늘"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">97,215</span></td>
+            <td class="isg-col-club isg-col-desktop">서울 스타즈</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>4</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">브</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><div class="isg-table__name"><span class="isg-table__title">브롤러킹</span><span class="isg-table__sub isg-table__sub-mobile">새벽 브롤</span></div></div>
+              <a class="isg-table__link" href="#cols-4" aria-label="브롤러킹"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">96,904</span></td>
+            <td class="isg-col-club isg-col-desktop">새벽 브롤</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>5</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">N</span></span><div class="isg-table__name"><span class="isg-table__title">Nova</span><span class="isg-table__sub isg-table__sub-mobile">별빛 클럽</span></div></div>
+              <a class="isg-table__link" href="#cols-5" aria-label="Nova"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">95,770</span></td>
+            <td class="isg-col-club isg-col-desktop">별빛 클럽</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>6</span><span class="isg-delta isg-delta--flat"><span aria-hidden="true">신규</span><span class="isg-sr">신규 진입</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">파</span></span><div class="isg-table__name"><span class="isg-table__title">파란불꽃</span><span class="isg-table__sub isg-table__sub-mobile">한강 크루</span></div></div>
+              <a class="isg-table__link" href="#cols-6" aria-label="파란불꽃"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">95,102</span></td>
+            <td class="isg-col-club isg-col-desktop">한강 크루</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <aside class="isg-cols__side" aria-label="다른 랭킹">
+      <section class="isg-card" data-shape="desktop" aria-labelledby="c-korea">
+        <header class="isg-card__head"><h2 id="c-korea" class="isg-card__title">한국 TOP 5</h2><a class="isg-btn isg-btn--text" href="#c-korea-all" aria-label="한국 TOP 5 전체 보기">전체 보기</a></header>
+        <ol class="isg-toplist">
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">1</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">김</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><span class="isg-toplist__name">김두부</span><span class="isg-toplist__value">86,940</span><a class="isg-toplist__link" href="#ck-1" aria-label="1위 김두부"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">2</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">모</span></span><span class="isg-toplist__name">모찌</span><span class="isg-toplist__value">86,215</span><a class="isg-toplist__link" href="#ck-2" aria-label="2위 모찌"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">3</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">한</span></span><span class="isg-toplist__name">한강라면</span><span class="isg-toplist__value">85,730</span><a class="isg-toplist__link" href="#ck-3" aria-label="3위 한강라면"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">4</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">S</span><img class="isg-avatar__img" src="/_blob/78c5f0e3f1c1c2a2b8e095dea7e48197" alt=""></span><span class="isg-toplist__name">Sonic</span><span class="isg-toplist__value">84,902</span><a class="isg-toplist__link" href="#ck-4" aria-label="4위 Sonic"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">5</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">노</span></span><span class="isg-toplist__name">노을</span><span class="isg-toplist__value">84,466</span><a class="isg-toplist__link" href="#ck-5" aria-label="5위 노을"></a></li>
+        </ol>
+      </section>
+      <section class="isg-card" data-shape="desktop" aria-labelledby="c-club">
+        <header class="isg-card__head"><h2 id="c-club" class="isg-card__title">클럽 TOP 5</h2><a class="isg-btn isg-btn--text" href="#c-club-all" aria-label="클럽 TOP 5 전체 보기">전체 보기</a></header>
+        <ol class="isg-toplist">
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">1</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">별</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">별빛 클럽</span><span class="isg-toplist__value">2,684,120</span><a class="isg-toplist__link" href="#cc-1" aria-label="1위 별빛 클럽"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">2</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">새</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">새벽 브롤</span><span class="isg-toplist__value">2,651,904</span><a class="isg-toplist__link" href="#cc-2" aria-label="2위 새벽 브롤"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">3</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">이</span></span><span class="isg-toplist__name">이름도아주긴클럽열다섯자까지</span><span class="isg-toplist__value">2,640,337</span><a class="isg-toplist__link" href="#cc-3" aria-label="3위 이름도아주긴클럽열다섯자까지"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">4</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">한</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">한강 크루</span><span class="isg-toplist__value">2,598,210</span><a class="isg-toplist__link" href="#cc-4" aria-label="4위 한강 크루"></a></li>
+          <li class="isg-toplist__row"><span class="isg-toplist__rank">5</span><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">T</span><img class="isg-avatar__img" src="/_blob/0bf2843ce1c4f2fc4a5a2158a0752e07" alt=""></span><span class="isg-toplist__name">Team Nova KR</span><span class="isg-toplist__value">2,571,866</span><a class="isg-toplist__link" href="#cc-5" aria-label="5위 Team Nova KR"></a></li>
+        </ol>
+      </section>
+    </aside>
+    </div>
+    </div></div>
+  </section>
+</div>
+</body>
+</html>

@@ -13,8 +13,9 @@ import { describe, expect, it } from "vitest";
  */
 export const SCOPED_ROOTS: string[] = ["src", "app"];
 
-/** 같은 HTML 을 모두에게 내보내는 주소: CDN 에 두는 목록 · 랭킹, ISR 상세 둘. */
+/** 같은 HTML 을 모두에게 내보내는 주소: CDN 에 두는 홈 · 목록 · 랭킹, ISR 상세 둘. */
 const SHARED_HTML_ROUTES = [
+  "app/page.tsx",
   "app/brawlers/page.tsx",
   "app/brawlers/[id]/page.tsx",
   "app/events/page.tsx",
@@ -85,7 +86,8 @@ function listFiles(dir: string): string[] {
 function placeOf(rel: string): Place {
   const seg = rel.split("/");
   if (seg[0] === "app") {
-    return { layer: "app", route: seg.length > 2 ? seg[1] : "" };
+    // `app/_components` · `app/_lib` 는 홈(최상위 경로)의 것이다.
+    return { layer: "app", route: seg.length > 2 && !seg[1].startsWith("_") ? seg[1] : "" };
   }
   if (seg[0] !== "src") return { layer: "outside" };
   switch (seg[1]) {

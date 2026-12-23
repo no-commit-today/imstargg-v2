@@ -1,4 +1,4 @@
-<!-- @dsCard group="데이터 표시" height=1420 -->
+<!-- @dsCard group="데이터 표시" height=1540 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -7,22 +7,76 @@
 <title>KeyMetric</title>
 <style>
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
-  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-mobile { max-width: 390px; }
+  .pv-narrow { display: grid; gap: var(--space-12); max-width: 328px; }
   .pv-scroll { overflow-x: auto; padding: 4px; }
+  .pv-wide { min-width: 696px; max-width: 696px; }
   .pv-desktop { min-width: 480px; max-width: 640px; }
 </style>
 </head>
 <body>
 <div class="pv">
   <section class="pv-mobile">
-    <p class="pv-label">핵심 지표 띠 · 면 · 744 미만(값만)</p>
-    <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">92.4점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div></dl>
+    <p class="pv-label">지표 카드 · 1024 미만 · 이벤트 셀렉트 · 전투 수 · 티어 · 승률 · 픽률</p>
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span><svg data-icon="chevron-down"></svg></button></div><p class="isg-keycard__meta"><span>120,640전투</span><span>최근 업데이트: 2시간 전</span></p></div>
+        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">92.4점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div></dl>
+      </section>
+  </section>
+  <section>
+    <p class="pv-label">지표 카드 · 744~1023 도 같은 모양</p>
+    <div class="pv-scroll"><div class="pv-wide">
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><img class="isg-select__img" src="@sample/mode/brawl-hockey" alt=""><span class="isg-select__value">브롤 하키 · 캐빈 피버</span><svg data-icon="chevron-down"></svg></button></div><p class="isg-keycard__meta"><span>120,640전투</span><span>최근 업데이트: 2시간 전</span></p></div>
+        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">92.4점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div></dl>
+      </section>
+    </div></div>
   </section>
   <section class="pv-mobile">
-    <p class="pv-label">핵심 지표 띠 · 칸 넷(경쟁전 구간의 밴률) · 744 미만은 2×2 · 가장 긴 값 100.0%</p>
-    <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">92.4점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">밴률</dt><dd class="isg-keys__value">100.0%</dd></div></dl>
+    <p class="pv-label">지표 카드 · 경쟁전 구간: 밴률까지 넷이면 2×2</p>
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span><svg data-icon="chevron-down"></svg></button></div><p class="isg-keycard__meta"><span>120,640전투</span><span>최근 업데이트: 2시간 전</span></p></div>
+        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">92.4점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">밴률</dt><dd class="isg-keys__value">4.1%</dd></div></dl>
+      </section>
+  </section>
+  <section>
+    <p class="pv-label">지표 카드 · 360 폭 · 긴 이벤트 이름은 말줄임, 가장 긴 값 100.0%</p>
+    <div class="pv-narrow">
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><img class="isg-select__img" src="@sample/mode/heist" alt=""><span class="isg-select__value">하이스트 · 뜨거운 감자</span><svg data-icon="chevron-down"></svg></button></div><p class="isg-keycard__meta"><span>120,640전투</span><span>최근 업데이트: 2시간 전</span></p></div>
+        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">100점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">100.0%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">100.0%</dd></div></dl>
+      </section>
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><span class="isg-select__value">모든 이벤트</span><svg data-icon="chevron-down"></svg></button></div><p class="isg-keycard__meta"><span>120,640전투</span><span>최근 업데이트: 2시간 전</span></p></div>
+        <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">100점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">100.0%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">100.0%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">밴률</dt><dd class="isg-keys__value">100.0%</dd></div></dl>
+      </section>
+    </div>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">지표 카드 · 데이터 부족: 띠 자리에 상태 한 줄, 셀렉트는 남는다</p>
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><img class="isg-select__img" src="@sample/mode/brawl-hockey" alt=""><span class="isg-select__value">브롤 하키 · 캐빈 피버</span><svg data-icon="chevron-down"></svg></button></div></div>
+        <div class="isg-keycard__state"><svg data-icon="circle-dashed"></svg><p role="status">데이터가 부족해요</p></div>
+      </section>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">지표 카드 · 불러오기 실패: 같은 자리에 문구와 다시 시도</p>
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><img class="isg-select__img" src="@sample/mode/brawl-hockey" alt=""><span class="isg-select__value">브롤 하키 · 캐빈 피버</span><svg data-icon="chevron-down"></svg></button></div></div>
+        <div class="isg-keycard__state"><svg data-icon="circle-alert"></svg><p role="status">통계를 불러오지 못했어요</p><button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div>
+      </section>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">지표 카드 · 조건을 바꿔 다시 받는 중</p>
+      <section class="isg-keycard" data-shape="mobile" aria-label="지표">
+        <div class="isg-keycard__top"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="지표 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">이벤트 </span><img class="isg-select__img" src="@sample/mode/brawl-hockey" alt=""><span class="isg-select__value">브롤 하키 · 캐빈 피버</span><svg data-icon="chevron-down"></svg></button></div></div>
+        <dl class="isg-keys" data-shape="mobile" aria-busy="true"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value"><span class="isg-skeleton isg-skeleton--now" style="width: 64px"></span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value"><span class="isg-skeleton isg-skeleton--now" style="width: 64px"></span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value"><span class="isg-skeleton isg-skeleton--now" style="width: 64px"></span></dd></div></dl>
+      </section>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">핵심 지표 띠 · 면 · 744 미만(값만)</p>
+    <dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label">티어</dt><dd class="isg-keys__value isg-keys__tier"><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span><span class="isg-keys__score">92.4점</span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">승률</dt><dd class="isg-keys__value">55.8%</dd></div><div class="isg-keys__cell"><dt class="isg-keys__label">픽률</dt><dd class="isg-keys__value">9.4%</dd></div></dl>
   </section>
   <section>
     <p class="pv-label">핵심 지표 띠 · 면 · 744 이상(보조 줄)</p>

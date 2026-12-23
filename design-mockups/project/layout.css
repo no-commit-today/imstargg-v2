@@ -14,23 +14,20 @@
   padding: 0 var(--gutter-desktop);
   box-sizing: border-box;
 }
-/* 모바일 모양의 내용 폭은 content-max-mobile(720)까지다. 넓은 화면(768 이상)에서는 가운데 선다(디자인 시스템 README).
-   구현 조건: 상한은 768 이상에서만 건다(미디어 쿼리 min-width: 768px, 점검 F37). 그 아래는 화면 폭 그대로다.
-   보드는 미디어 쿼리를 쓰지 않으므로(검사 규칙, 결정 기록 10장) 상한만 둔다. 보드는 390 이하로 그려 720~768 의 차이가 보드에 나타나지 않는다.
-   바탕 띠는 이 묶음을 감싼 요소가 전체 폭으로 깐다. */
+/* 모바일 모양은 744 미만뿐이라 폭 상한이 없다(결정 기록 75장). 바탕 띠는 이 묶음을 감싼 요소가 전체 폭으로 깐다. */
 .l-main-mobile {
   width: 100%;
-  max-width: var(--content-max-mobile);
-  margin-left: auto;
-  margin-right: auto;
   padding: 0 var(--gutter-mobile);
   box-sizing: border-box;
 }
-.l-stack-4, .l-stack-8, .l-stack-12, .l-stack-16, .l-stack-24, .l-stack-32 { display: flex; flex-direction: column; }
+/* 화면 폭을 다 쓰는 머리(플레이어 · 클럽 · 목록 머리)가 있는 쪽: main 은 폭을 묶지 않고, 머리 아래 내용만 l-main-* 로 묶는다. */
+.l-grow { flex: 1; min-width: 0; }
+.l-stack-4, .l-stack-8, .l-stack-12, .l-stack-16, .l-stack-20, .l-stack-24, .l-stack-32 { display: flex; flex-direction: column; }
 .l-stack-4 { gap: var(--space-4); }
 .l-stack-8 { gap: var(--space-8); }
 .l-stack-12 { gap: var(--space-12); }
 .l-stack-16 { gap: var(--space-16); }
+.l-stack-20 { gap: var(--space-20); }
 .l-stack-24 { gap: var(--space-24); }
 .l-stack-32 { gap: var(--space-32); }
 .l-row-4, .l-row-8, .l-row-12, .l-row-16, .l-row-24, .l-row-32 { display: flex; flex-wrap: wrap; align-items: center; }
@@ -42,6 +39,8 @@
 .l-row-32 { gap: var(--space-32); }
 .l-spacer { flex: 1; }
 .l-reset { margin: 0; }
+/* 1024 이상에서만 보이는 조각(브롤러 상세 필터 줄 끝의 전투 수): 744~1023 에서는 지표 카드가 같은 값을 보인다. 폭에 따라 갈리는 나머지는 디자인 시스템 부품이 맡는다. */
+@media (max-width: 1023.98px) { .l-from-1024 { display: none !important; } }
 
 /* 시안 자리표시: CDN 그림 자리. 핀은 바탕 없는 점선 원 + 첫 글자(디자인 결정 기록 3장). */
 .isg-avatar.isg-avatar--pin.ph-pin { box-shadow: none; outline: 1px dashed var(--line-control); outline-offset: -1px; }

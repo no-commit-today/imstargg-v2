@@ -8,10 +8,12 @@ import {
   DetailItem,
   DetailList,
   NameCell,
+  RankCell,
   SortHeader,
   TableNoValue,
   TablePins,
   TableRole,
+  TableRoleName,
   TableRow,
   ToggleHeader,
   nextSortOrder,
@@ -51,7 +53,7 @@ describe("DataTable — 감싸개", () => {
     );
     const table = screen.getByRole("table", { name: "브롤러 티어 목록" });
     expect(table).toHaveClass("isg-table");
-    expect(table).not.toHaveClass("isg-table--spread");
+    expect(table.className).toBe("isg-table");
     expect(table).not.toHaveAttribute("aria-busy");
     expect(table).not.toHaveAttribute("data-shape");
     const wrap = container.firstElementChild;
@@ -60,14 +62,14 @@ describe("DataTable — 감싸개", () => {
     expect(wrap?.firstElementChild).toBe(table);
   });
 
-  it("통계 목록은 isg-table--spread, 필터를 바꾸는 동안은 aria-busy=true", () => {
+  it("열 폭은 layout 이 수식어로 정하고, 필터를 바꾸는 동안은 aria-busy=true", () => {
     render(
-      <DataTable aria-labelledby="t" spread busy>
+      <DataTable aria-labelledby="t" layout="fixed" busy>
         <tbody />
       </DataTable>,
     );
     const table = screen.getByRole("table");
-    expect(table).toHaveClass("isg-table", "isg-table--spread");
+    expect(table).toHaveClass("isg-table", "isg-table--fixed");
     expect(table).toHaveAttribute("aria-busy", "true");
     expect(table).toHaveAttribute("aria-labelledby", "t");
   });
@@ -313,6 +315,24 @@ describe("TableRow · NameCell — 행 전체 링크", () => {
     expect(screen.getByRole("link", { name: "콜트러버" })).toHaveAttribute("href", "/players/%232YQ8L0CC");
   });
 
+  it("subMobileOnly 면 작은 줄에 isg-table__sub-mobile 을 더한다(744 이상은 같은 값의 열이 보인다)", () => {
+    render(
+      inBody(
+        <>
+          <TableRow>
+            <NameCell href="/players/%232YQ8L0CC" name="콜트러버" sub="하늘 모임" subMobileOnly />
+          </TableRow>
+          <TableRow>
+            <NameCell href="/clubs/%23Q0YL8P2GC" name="하늘 모임" sub="#Q0YL8P2GC" />
+          </TableRow>
+        </>,
+      ),
+    );
+    const [player, club] = screen.getAllByRole("row");
+    expect(within(player).getByText("하늘 모임")).toHaveClass("isg-table__sub", "isg-table__sub-mobile");
+    expect(within(club).getByText("#Q0YL8P2GC")).not.toHaveClass("isg-table__sub-mobile");
+  });
+
   it("행 링크는 키보드로 닿고, 안쪽 빌드 버튼은 링크 밖의 따로 누르는 대상이다", async () => {
     const user = userEvent.setup();
     const onBuild = vi.fn();
@@ -344,6 +364,46 @@ describe("TableRow · NameCell — 행 전체 링크", () => {
 
     await user.click(build);
     expect(onBuild).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("RankCell — 랭킹의 순위 칸", () => {
+  it("1 · 2 · 3 은 티어 배지와 같은 명도 배지이고 '1위' 로 읽힌다", () => {
+    render(inBody([1, 2, 3].map((rank) => <tr key={rank}><RankCell rank={rank} change={0} /></tr>)));
+    const badges = ["1위", "2위", "3위"].map((name) => screen.getByRole("img", { name }));
+    expect(badges.map((b) => b.className)).toEqual(["isg-tier isg-tier--s", "isg-tier isg-tier--a", "isg-tier isg-tier--b"]);
+    expect(badges.map((b) => b.textContent)).toEqual(["1", "2", "3"]);
+    for (const b of badges) expect(b.closest("td")).toHaveClass("isg-table__rank", "isg-col-rank");
+  });
+
+  it("4위부터는 숫자이고, 변동은 바뀐 줄에만 그 아래 선다", () => {
+    const { container } = render(
+      inBody([
+        <tr key="4"><RankCell rank={4} change={2} /></tr>,
+        <tr key="5"><RankCell rank={5} change={0} /></tr>,
+        <tr key="6"><RankCell rank={6} change="new" /></tr>,
+      ]),
+    );
+    expect(screen.queryByRole("img")).toBeNull();
+    const cells = Array.from(container.querySelectorAll("td > .isg-rank"));
+    expect(cells.map((c) => c.firstElementChild?.textContent)).toEqual(["4", "5", "6"]);
+    expect(cells.map((c) => c.querySelector(".isg-delta [aria-hidden]")?.textContent ?? null)).toEqual(["▲2", null, "신규"]);
+  });
+});
+
+describe("TableRoleName — 역할 그림과 이름", () => {
+  it("이름은 글자로 읽히고 그림은 꾸밈이다. 마우스를 올리면 이름이 뜬다(title)", () => {
+    const { container } = render(<TableRoleName name="탱커" src={ROLE_ICON} />);
+    const root = container.querySelector(".isg-table__rolename")!;
+    expect(root).toHaveAttribute("title", "탱커");
+    expect(root.querySelector("img.isg-mark.isg-table__role")).toHaveAttribute("alt", "");
+    expect(root.querySelector(".isg-table__role-name")).toHaveTextContent("탱커");
+  });
+
+  it("역할 그림이 없으면 이름만 남는다", () => {
+    const { container } = render(<TableRoleName name="탱커" src={null} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText("탱커")).toBeInTheDocument();
   });
 });
 

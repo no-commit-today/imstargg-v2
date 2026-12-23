@@ -95,5 +95,5 @@ ART = ('<section class="t-block"><h2 class="title-1 l-reset">빈 화면의 선 �
 if __name__ == "__main__":
     (PROJECT / "WideFrom744.dc.html").write_text(HEAD % "744 부터 데스크탑 모양 — 실제 화면" + WIDE + TAIL % (3072, 2940), encoding="utf-8")
     print("WideFrom744")
-    (PROJECT / "MoreGameArt.dc.html").write_text(state_pins.link(ART_HEAD % "게임 그림 더하기 — 표정 핀 · 셀렉트" + ART + TAIL % (3072, 3070)), encoding="utf-8")
+    (PROJECT / "MoreGameArt.dc.html").write_text(ART_HEAD % "게임 그림 더하기 — 표정 핀 · 셀렉트" + ART + TAIL % (3072, 3070), encoding="utf-8")
     print("MoreGameArt")

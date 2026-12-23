@@ -16,6 +16,7 @@ import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
 import { BrawlerRankingScreen } from "./BrawlerRankingScreen";
 import { ClubRankingScreen } from "./ClubRankingScreen";
 import { PlayerRankingScreen } from "./PlayerRankingScreen";
+import { topClubs, topPlayers, type SideRankings } from "../_lib/sideRankings";
 
 // 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY] 로 지은 것).
 const CHARS = "0289CGJLPQRUVY";
@@ -40,6 +41,10 @@ const clubDto = (i: number) => ({
 });
 const players = (n: number, prefix?: string) => Array.from({ length: n }, (_, i) => playerDto(i, prefix));
 const toPlayers = (dtos: ReturnType<typeof playerDto>[]): PlayerRanking[] => dtos.map((d) => toPlayerRanking(d));
+const toClubs = (n: number): ClubRanking[] => Array.from({ length: n }, (_, i) => toClubRanking(clubDto(i)));
+
+/** 옆 칸이 비어 표만 있는 화면(표를 보는 시험). */
+const NO_SIDE: SideRankings = { korea: topPlayers([], "kr"), global: topPlayers([], "global"), other: topClubs([], "global", "클럽") };
 
 const brawler = (id: number, name: string): Brawler => ({ id, name, rarity: "RARE", role: "DAMAGE_DEALER", portraitImageUrl: null, pinImageUrl: null });
 const BRAWLERS = [brawler(16000000, "쉘리"), brawler(16000001, "콜트"), brawler(16000002, "불")];
@@ -100,7 +105,7 @@ describe("랭킹 셋: 조건을 바꾸면", () => {
         return HttpResponse.json({ content: players(30, "한국") });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     const rec = recordTables();
 
     await chooseOption(user, /국가/, "한국");
@@ -128,7 +133,7 @@ describe("랭킹 셋: 조건을 바꾸면", () => {
         return HttpResponse.json({ content: players(30, country === "kr" ? "한국" : "일본") });
       }),
     );
-    const { queryClient } = renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    const { queryClient } = renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     const rec = recordTables();
 
     await chooseOption(user, /국가/, "한국");
@@ -153,7 +158,7 @@ describe("랭킹 셋: 조건을 바꾸면", () => {
         return HttpResponse.json({ content: clubs(30, "한국클럽") });
       }),
     );
-    renderWithProviders(<ClubRankingScreen renderedAt={Date.now()} rankings={clubs(45, "클럽").map((d) => toClubRanking(d))} />);
+    renderWithProviders(<ClubRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={clubs(45, "클럽").map((d) => toClubRanking(d))} />);
     const rec = recordTables();
 
     await chooseOption(user, /국가/, "한국");
@@ -177,7 +182,7 @@ describe("랭킹 셋: 조건을 바꾸면", () => {
       }),
     );
     const initial = players(45).map((d) => toBrawlerRanking({ ...d, brawlerId: 16000000 }));
-    renderWithProviders(<BrawlerRankingScreen renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
+    renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
     const rec = recordTables();
 
     await chooseOption(user, /브롤러/, "콜트");
@@ -204,7 +209,7 @@ describe("랭킹: 새 결과로 표를 다시 세울 때의 포커스", () => {
   it("받는 동안 포커스가 앞 표의 행 링크에 있었으면 새 표의 첫 행 링크로 옮긴다", async () => {
     const user = userEvent.setup();
     slowKorea();
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     await chooseOption(user, /국가/, "한국");
     const busy = screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
     expect(busy).toHaveAttribute("aria-busy", "true");
@@ -217,7 +222,7 @@ describe("랭킹: 새 결과로 표를 다시 세울 때의 포커스", () => {
   it("포커스가 표 밖(국가 셀렉트)에 있으면 표를 다시 세워도 그대로다", async () => {
     const user = userEvent.setup();
     slowKorea();
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     await chooseOption(user, /국가/, "한국");
     const select = screen.getByRole("combobox", { name: /국가/ });
     select.focus();
@@ -237,7 +242,7 @@ describe("랭킹: 앞 국가가 0행일 때 다른 국가를 받는 동안", () 
         return HttpResponse.json({ content: [] });
       }),
     );
-    const { container } = renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    const { container } = renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     const loading = () => container.querySelector(".isg-card[aria-busy='true']");
     expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
 
@@ -258,7 +263,7 @@ describe("랭킹: 앞 국가가 0행일 때 다른 국가를 받는 동안", () 
         return HttpResponse.json({ content: players(3, "한국") });
       }),
     );
-    const { container } = renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    const { container } = renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     const loading = () => container.querySelector(".isg-card[aria-busy='true']");
     expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
 
@@ -271,7 +276,7 @@ describe("랭킹: 앞 국가가 0행일 때 다른 국가를 받는 동안", () 
 });
 
 describe("PlayerRankingScreen", () => {
-  it("첫 렌더는 서버 값(글로벌): 표 이름 · 45행 · 변동(신규 · 오름 · 내림 · 없음) · 클럽 없음, 다시 부르지 않는다", async () => {
+  it("첫 렌더는 서버 값(글로벌): 표 이름 · 45행 · 순위 배지 · 바뀐 줄에만 변동 · 클럽 두 자리, 다시 부르지 않는다", async () => {
     let calls = 0;
     server.use(
       http.get("*/v1/ranking/players", () => {
@@ -279,20 +284,28 @@ describe("PlayerRankingScreen", () => {
         return HttpResponse.json({ content: [] });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     const table = screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
     expect(rowNames(table)).toHaveLength(45);
     expect(rowNames(table)[0]).toBe("여우1");
     expect(rowLinks(table)[0]).toHaveAttribute("href", `/players/${encodeURIComponent(tagOf(0))}`);
-    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "변동", "플레이어", "트로피"]);
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "플레이어", "트로피", "클럽"]);
 
     const rows = within(table).getAllByRole("row").slice(1);
-    expect(within(rows[0]).getByText("신규 진입")).toHaveClass("isg-sr");
-    expect(within(rows[1]).getByText("2계단 오름")).toBeInTheDocument();
-    expect(within(rows[3]).getByText("1계단 내림")).toBeInTheDocument();
-    expect(within(rows[4]).getByText("변동 없음")).toBeInTheDocument();
-    expect(within(rows[0]).getByText("모임1")).toHaveClass("isg-table__sub");
-    expect(within(rows[2]).getByText("클럽 없음")).toHaveClass("isg-table__sub");
+    const rankCell = (i: number) => within(rows[i]).getAllByRole("cell")[0];
+    // 1 · 2 · 3 은 배지, 4위부터 숫자
+    expect(within(table).getAllByRole("img", { name: /위$/ }).map((el) => el.getAttribute("aria-label"))).toEqual(["1위", "2위", "3위"]);
+    expect(rankCell(4)).toHaveTextContent(/^5$/);
+    // 변동은 바뀐 줄의 순위 아래에만 있다('–' · '변동 없음' 은 없다)
+    expect(within(rankCell(0)).getByText("신규 진입")).toHaveClass("isg-sr");
+    expect(within(rankCell(1)).getByText("2계단 오름")).toBeInTheDocument();
+    expect(within(rankCell(3)).getByText("1계단 내림")).toBeInTheDocument();
+    expect(rankCell(2)).toHaveTextContent(/^3$/);
+    expect(table.querySelectorAll(".isg-delta")).toHaveLength(3);
+    // 클럽 이름은 이름 아래(744 미만)와 끝 열(이상) 두 자리에 같은 값으로 있고 폭이 하나만 보인다
+    const clubPlaces = (i: number, name: string) => within(rows[i]).getAllByText(name).map((el) => el.className);
+    expect(clubPlaces(0, "모임1")).toEqual(["isg-table__sub isg-table__sub-mobile", "isg-col-club isg-col-desktop"]);
+    expect(clubPlaces(2, "클럽 없음")).toEqual(["isg-table__sub isg-table__sub-mobile", "isg-col-club isg-col-desktop"]);
     expect(within(rows[0]).getByText("90,000")).toHaveClass("isg-table__strong");
 
     // 랭킹 갱신 시각은 응답에 없어 그리지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md`).
@@ -310,12 +323,12 @@ describe("PlayerRankingScreen", () => {
         return HttpResponse.json({ content: [] });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now() - 5 * 60_000} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now() - 5 * 60_000} rankings={toPlayers(players(45))} />);
     await waitFor(() => expect(calls).toBe(1));
   });
 
   it("받은 줄을 한 번에 다 보인다(200줄, [더 보기] 없음)", () => {
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(200))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(200))} />);
     const names = rowNames(screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" }));
     expect(names).toHaveLength(200);
     expect(names.at(-1)).toBe("여우200");
@@ -332,7 +345,7 @@ describe("PlayerRankingScreen", () => {
         return HttpResponse.json({ content: players(25, "한국") });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     await user.click(screen.getByRole("combobox", { name: /국가/ }));
     await user.click(screen.getByRole("option", { name: "한국" }));
     expect(window.location.search).toBe("?country=kr");
@@ -367,7 +380,7 @@ describe("PlayerRankingScreen", () => {
         return HttpResponse.json({ content: players(3, "일본") });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     fail = false;
@@ -395,7 +408,7 @@ describe("PlayerRankingScreen", () => {
         return HttpResponse.json({ content: [] });
       }),
     );
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole("button", { name: "다시 시도" }));
@@ -406,7 +419,7 @@ describe("PlayerRankingScreen", () => {
   it("0건 카드는 처음 그릴 때 tabindex 가 없다(서버 HTML 그대로)", async () => {
     window.history.replaceState(null, "", "/rankings?country=de");
     server.use(http.get("*/v1/ranking/players", () => HttpResponse.json({ content: [] })));
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     const empty = (await screen.findByText("랭킹 기록이 없어요")).closest(".isg-card");
     expect(empty).not.toHaveAttribute("tabindex");
   });
@@ -426,7 +439,7 @@ describe("PlayerRankingScreen", () => {
       }),
     );
     // 떠난 조건의 쿼리가 캐시에 남는다(운영 기본 gcTime 처럼)
-    renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />, { gcTime: 60_000 });
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />, { gcTime: 60_000 });
     await chooseOption(user, /국가/, "일본");
     expect(await screen.findByText("랭킹을 불러오지 못했어요")).toBeInTheDocument();
     await chooseOption(user, /국가/, "한국");
@@ -451,7 +464,7 @@ describe("PlayerRankingScreen", () => {
         return HttpResponse.json({ content: [] });
       }),
     );
-    const { container } = renderWithProviders(<PlayerRankingScreen renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    const { container } = renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
     expect(container.querySelector(".isg-card[aria-busy='true']")).not.toBeNull();
     expect(await screen.findByText("랭킹 기록이 없어요")).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
@@ -460,16 +473,16 @@ describe("PlayerRankingScreen", () => {
 });
 
 describe("ClubRankingScreen", () => {
-  it("열은 순위 · 변동 · 클럽 · 트로피, 작은 줄은 태그 + '· 멤버 n/30', 행은 클럽 상세로", () => {
+  it("열은 순위 · 클럽 · 트로피(클럽 열 없음), 작은 줄은 모든 폭에서 태그 + '· 멤버 n/30', 행은 클럽 상세로", () => {
     window.history.replaceState(null, "", "/rankings/clubs");
-    const rankings: ClubRanking[] = Array.from({ length: 3 }, (_, i) => toClubRanking(clubDto(i)));
-    renderWithProviders(<ClubRankingScreen renderedAt={Date.now()} rankings={rankings} />);
+    renderWithProviders(<ClubRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toClubs(3)} />);
     const table = screen.getByRole("table", { name: "글로벌 클럽 트로피 랭킹" });
-    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "변동", "클럽", "트로피"]);
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["순위", "클럽", "트로피"]);
     expect(rowNames(table)).toEqual(["클럽1", "클럽2", "클럽3"]);
     expect(rowLinks(table)[0]).toHaveAttribute("href", `/clubs/${encodeURIComponent(tagOf(0))}`);
     const first = within(table).getAllByRole("row")[1];
     expect(within(first).getByText(tagOf(0))).toHaveClass("isg-table__sub-text");
+    expect(first.querySelector(".isg-table__sub")).not.toHaveClass("isg-table__sub-mobile");
     expect(within(first).getByText("· 멤버 30/30")).toHaveClass("isg-table__sub-num");
     expect(within(first).getByText("3,000,000")).toHaveClass("isg-table__strong");
     expect(within(first).getByText("1계단 오름")).toBeInTheDocument();
@@ -490,7 +503,7 @@ describe("BrawlerRankingScreen", () => {
         return HttpResponse.json({ content: [] });
       }),
     );
-    const { container } = renderWithProviders(<BrawlerRankingScreen renderedAt={Date.now()} brawlers={[]} rankings={[]} />);
+    const { container } = renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={[]} rankings={[]} />);
     expect(screen.getByText("랭킹 기록이 없어요")).toBeInTheDocument();
 
     await chooseOption(user, /국가/, "한국");
@@ -510,7 +523,7 @@ describe("BrawlerRankingScreen", () => {
         return HttpResponse.json({ content: [] });
       }),
     );
-    renderWithProviders(<BrawlerRankingScreen renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
+    renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
     const table = screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" });
     expect(rowNames(table)).toHaveLength(5);
     const selects = within(screen.getByRole("group", { name: "거르기" })).getAllByRole("combobox");
@@ -529,7 +542,7 @@ describe("BrawlerRankingScreen", () => {
         return HttpResponse.json({ content: players(2, "콜트장인").map((d) => ({ ...d, brawlerId: Number(params.id) })) });
       }),
     );
-    renderWithProviders(<BrawlerRankingScreen renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
+    renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
     await user.click(screen.getByRole("combobox", { name: /브롤러/ }));
     await user.click(screen.getByRole("option", { name: "콜트" }));
     expect(window.location.search).toBe("?brawler=16000001");
@@ -551,13 +564,139 @@ describe("BrawlerRankingScreen", () => {
         return HttpResponse.json({ content: players(1, "불꽃").map((d) => ({ ...d, brawlerId: Number(params.id) })) });
       }),
     );
-    const view = renderWithProviders(<BrawlerRankingScreen renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
+    const view = renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
     expect(rowNames(await screen.findByRole("table", { name: "한국 불 트로피 랭킹" }))).toEqual(["불꽃1"]);
     expect(asked).toEqual(["16000002:kr"]);
     view.unmount();
 
     window.history.replaceState(null, "", "/rankings/brawlers?brawler=99");
-    renderWithProviders(<BrawlerRankingScreen renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
+    renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
     expect(rowNames(screen.getByRole("table", { name: "글로벌 쉘리 트로피 랭킹" }))).toHaveLength(5);
+  });
+});
+
+describe("탭과 거르기의 자리", () => {
+  const tabNames = () => within(screen.getByRole("navigation", { name: "랭킹 종류" })).getAllByRole("link").map((a) => a.textContent);
+
+  it("플레이어 · 클럽: 국가 셀렉트 하나라 탭과 한 줄에 있다", () => {
+    const view = renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(3))} />);
+    const inRow = () => screen.getByRole("group", { name: "거르기" }).parentElement;
+    expect(tabNames()).toEqual(["플레이어", "클럽", "브롤러별"]);
+    expect(inRow()).toHaveClass("isg-tabrow");
+    expect(inRow()).toContainElement(screen.getByRole("navigation", { name: "랭킹 종류" }));
+    view.unmount();
+
+    renderWithProviders(<ClubRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toClubs(3)} />);
+    expect(inRow()).toHaveClass("isg-tabrow");
+  });
+
+  it("브롤러별: 셀렉트가 둘이라 탭 아래에 거르기 줄을 따로 둔다", () => {
+    const { container } = renderWithProviders(<BrawlerRankingScreen side={NO_SIDE} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={[]} />);
+    // 탭은 다른 두 주소와 같은 줄 모양이라 옮겨도 자리가 그대로다.
+    const tabRow = container.querySelector(".isg-tabrow")!;
+    expect(Array.from(tabRow.children)).toEqual([screen.getByRole("navigation", { name: "랭킹 종류" })]);
+    expect(tabRow.nextElementSibling).toBe(screen.getByRole("group", { name: "거르기" }));
+  });
+});
+
+describe("옆 칸", () => {
+  const korea = toPlayers(players(5, "한국"));
+  const global = toPlayers(players(5));
+  const playerSide: SideRankings = {
+    korea: topPlayers(korea, "kr"),
+    global: topPlayers(global, "global"),
+    other: topClubs(toClubs(5), "global", "클럽"),
+  };
+  const clubSide: SideRankings = {
+    korea: topClubs(toClubs(5), "kr"),
+    global: topClubs(toClubs(5), "global"),
+    other: topPlayers(global, "global", "플레이어"),
+  };
+  const side = () => screen.getByRole("complementary", { name: "다른 랭킹" });
+  const titles = () => within(side()).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+  const card = (name: string) => within(within(side()).getByRole("region", { name }));
+  const allHref = (name: string) => card(name).getByRole("link", { name: `${name} 전체 보기` }).getAttribute("href");
+
+  it("플레이어: 한국 TOP 5 · 클럽 TOP 5, 줄마다 순위 · 이름 · 트로피와 상세 링크, 머리의 '전체 보기'", () => {
+    renderWithProviders(<PlayerRankingScreen side={playerSide} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    expect(titles()).toEqual(["한국 TOP 5", "클럽 TOP 5"]);
+    const lines = card("한국 TOP 5").getAllByRole("listitem");
+    expect(lines.map((li) => li.querySelector(".isg-toplist__rank")?.textContent)).toEqual(["1", "2", "3", "4", "5"]);
+    expect(within(lines[0]).getByText("한국1")).toBeInTheDocument();
+    expect(within(lines[0]).getByText("90,000")).toBeInTheDocument();
+    expect(within(lines[0]).getByRole("link", { name: "1위 한국1" })).toHaveAttribute("href", `/players/${encodeURIComponent(tagOf(0))}`);
+    expect(card("클럽 TOP 5").getByRole("link", { name: "1위 클럽1" })).toHaveAttribute("href", `/clubs/${encodeURIComponent(tagOf(0))}`);
+    expect(allHref("한국 TOP 5")).toBe("/rankings?country=kr");
+    expect(allHref("클럽 TOP 5")).toBe("/rankings/clubs");
+  });
+
+  it("클럽: 첫 칸은 한국 클럽, 둘째 칸은 겹치지 않게 플레이어 TOP 5", () => {
+    window.history.replaceState(null, "", "/rankings/clubs");
+    renderWithProviders(<ClubRankingScreen side={clubSide} renderedAt={Date.now()} rankings={toClubs(5)} />);
+    expect(titles()).toEqual(["한국 TOP 5", "플레이어 TOP 5"]);
+    expect(allHref("한국 TOP 5")).toBe("/rankings/clubs?country=kr");
+    expect(allHref("플레이어 TOP 5")).toBe("/rankings");
+  });
+
+  it("한국을 고르면 첫 칸은 글로벌 TOP 5 다. 받는 동안은 앞 카드가 그대로이고 새 표와 함께 바뀐다", async () => {
+    const user = userEvent.setup();
+    const gate = opening();
+    server.use(
+      http.get("*/v1/ranking/players", async () => {
+        await gate.opened;
+        return HttpResponse.json({ content: players(30, "한국") });
+      }),
+    );
+    renderWithProviders(<PlayerRankingScreen side={playerSide} renderedAt={Date.now()} rankings={toPlayers(players(45))} />);
+    const seen: string[] = [];
+    const snap = () => {
+      const now = `${screen.getByRole("table").getAttribute("aria-label")} · ${titles().join(" · ")}`;
+      if (seen.at(-1) !== now) seen.push(now);
+    };
+    snap();
+    const observer = new MutationObserver(snap);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+
+    await chooseOption(user, /국가/, "한국");
+    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+    expect(titles()).toEqual(["한국 TOP 5", "클럽 TOP 5"]);
+    gate.open();
+    await screen.findByRole("table", { name: "한국 플레이어 트로피 랭킹" });
+    observer.disconnect();
+    snap();
+    expect(seen).toEqual([
+      "글로벌 플레이어 트로피 랭킹 · 한국 TOP 5 · 클럽 TOP 5",
+      "한국 플레이어 트로피 랭킹 · 글로벌 TOP 5 · 클럽 TOP 5",
+    ]);
+    expect(allHref("글로벌 TOP 5")).toBe("/rankings");
+    expect(card("글로벌 TOP 5").getByRole("link", { name: "1위 여우1" })).toBeInTheDocument();
+  });
+
+  it("브롤러별: 브롤러와 상관없는 플레이어 · 클럽 랭킹이라 브롤러를 바꿔도 그대로다", async () => {
+    window.history.replaceState(null, "", "/rankings/brawlers");
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/v1/ranking/brawlers/:id", ({ params }) =>
+        HttpResponse.json({ content: players(3, "콜트장인").map((d) => ({ ...d, brawlerId: Number(params.id) })) }),
+      ),
+    );
+    const initial = players(5).map((d) => toBrawlerRanking({ ...d, brawlerId: 16000000 }));
+    renderWithProviders(<BrawlerRankingScreen side={playerSide} renderedAt={Date.now()} brawlers={BRAWLERS} rankings={initial} />);
+    expect(titles()).toEqual(["한국 TOP 5", "클럽 TOP 5"]);
+    await chooseOption(user, /브롤러/, "콜트");
+    await screen.findByRole("table", { name: "글로벌 콜트 트로피 랭킹" });
+    expect(titles()).toEqual(["한국 TOP 5", "클럽 TOP 5"]);
+  });
+
+  it("줄이 없는 목록(받지 못했거나 0건)은 그 카드만 없고, 둘 다 없으면 옆 칸이 빈다", () => {
+    const view = renderWithProviders(
+      <PlayerRankingScreen side={{ ...playerSide, korea: topPlayers([], "kr") }} renderedAt={Date.now()} rankings={toPlayers(players(3))} />,
+    );
+    expect(titles()).toEqual(["클럽 TOP 5"]);
+    view.unmount();
+
+    renderWithProviders(<PlayerRankingScreen side={NO_SIDE} renderedAt={Date.now()} rankings={toPlayers(players(3))} />);
+    expect(side()).toBeEmptyDOMElement();
+    expect(screen.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" })).toBeInTheDocument();
   });
 });

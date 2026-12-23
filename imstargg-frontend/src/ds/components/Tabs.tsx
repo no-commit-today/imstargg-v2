@@ -17,6 +17,11 @@ export function Tabs({ label, className, children, ...rest }: TabsProps) {
   );
 }
 
+/** 탭 아래 목록만 거르는 셀렉트가 하나뿐일 때의 탭 줄(README): Tabs 와 FilterBar 를 차례로 둔다. 셀렉트는 줄의 오른쪽 끝에 선다. */
+export function TabRow({ children }: { children: ReactNode }) {
+  return <div className="isg-tabrow">{children}</div>;
+}
+
 export type TabProps = {
   /** 탭의 주소. 쪽 안 목차는 앵커(`#matchups`). */
   href: string;

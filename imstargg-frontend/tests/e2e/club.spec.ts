@@ -58,13 +58,12 @@ async function resetClubRenewals() {
 }
 
 test.describe("/clubs/[tag] 첫 HTML", () => {
-  test("clubOk: 머리 · 지표(평균 트로피) · 멤버 행 15 + [더 보기] · 랭킹 메뉴 · 하위 상단 바 제목 · OG 그림", async ({ request }) => {
+  test("clubOk: 머리 · 지표(평균 트로피) · 멤버 행 15 + [더 보기] · 부모 메뉴(랭킹) · OG 그림", async ({ request }) => {
     const res = await request.get(OK);
     expect(res.status()).toBe(200);
     const html = await res.text();
     expect(html).toMatch(/<h1 id="club-name"[^>]*>푸른 하늘 모임<\/h1>/);
-    expect(html).toContain('<p class="isg-header__title">푸른 하늘 모임</p>');
-    expect(html).toMatch(/<a class="isg-header__nav-link" [^>]*aria-current="page"[^>]*><span [^>]*>랭킹</);
+    expect(html).toMatch(/<a class="isg-header__nav-link" [^>]*aria-current="true"[^>]*><span [^>]*>랭킹</);
     // 픽스처 25명의 평균 41,520.92 → 41,521(반올림). 총 트로피 · 멤버 25/30 · 빈자리 5.
     expect(html).toContain('<dt class="isg-profile__label">평균 트로피</dt><dd class="isg-profile__value">41,521</dd>');
     expect(html).toContain("1,038,023");
@@ -133,7 +132,8 @@ test.describe("클럽 없음 화면과 갱신 전이", () => {
     expect(html).toContain(`aria-label="${TAGS.clubNew} 클럽 불러오기"`);
     expect(html).not.toContain('aria-label="클럽 멤버 목록"');
     expect(html).not.toContain('aria-label="클럽 핵심 지표"');
-    expect(html).not.toContain('class="isg-header__title"');
+    // 없음 화면의 헤더에는 켜진 메뉴가 없다
+    expect(html).not.toContain('aria-current="true"');
     expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
   });
 

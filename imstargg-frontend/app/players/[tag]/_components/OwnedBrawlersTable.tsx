@@ -104,7 +104,7 @@ export function OwnedBrawlersTable({
   trophyPercentiles,
 }: OwnedBrawlersTableProps) {
   return (
-    <DataTable spread busy={busy} aria-labelledby={labelledBy}>
+    <DataTable layout="spread" busy={busy} aria-labelledby={labelledBy}>
       <thead>
         <tr>
           <SortHeader className="isg-col-name" sortKey="name" sort={sort} onSort={onSort}>

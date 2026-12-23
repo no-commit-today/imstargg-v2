@@ -17,12 +17,11 @@ const MENU_ITEM =
   "text-(length:--fs-small) leading-(--lh-small) md:pointer-fine:min-h-0 md:pointer-fine:px-0";
 
 /**
- * 모든 화면 끝의 하단(보드 FooterDesktop · FooterMobile 을 한 마크업으로). 744 미만은 고정된 하단 탭이 가리지 않게
- * 탭 바 높이만큼 아래 여백을 하단이 가진다(시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` F16).
+ * 모든 화면 끝의 하단(보드 FooterDesktop · FooterMobile 을 한 마크업으로). 744 미만의 아래 여백은 기기의 안전 영역을 더한다.
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-surface pt-4 pb-[calc(var(--space-24)_+_var(--tabbar-h)_+_1px_+_env(safe-area-inset-bottom))] text-ink-2 md:pt-24 md:pb-32">
+    <footer className="bg-surface pt-4 pb-[calc(var(--space-24)_+_env(safe-area-inset-bottom))] text-ink-2 md:pt-24 md:pb-32">
       <div className={`${PAGE_CONTENT} flex flex-col gap-8 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-24`}>
         {/* 744 미만은 칸 여백 12 만큼 줄을 좌우로 당겨 첫 글자를 내용 선에 맞춘다(거터 16 안이라 넘치지 않는다). */}
         <nav className="-mx-12 flex flex-wrap items-center md:pointer-fine:mx-0 md:pointer-fine:gap-x-16 md:pointer-fine:gap-y-16" aria-label="하단 메뉴">

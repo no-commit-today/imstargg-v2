@@ -1,4 +1,4 @@
-<!-- @dsCard group="기초" height=506 -->
+<!-- @dsCard group="기초" height=804 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabs</title>
 <style>
-  .pv { display: grid; gap: var(--space-20); padding: var(--space-16); }
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-phone { max-width: 328px; }
 </style>
 </head>
 <body>
@@ -26,6 +27,39 @@
       <a class="isg-tabs__tab" href="#clubs" aria-current="page"><span class="isg-tabs__name" data-label="클럽">클럽</span></a>
       <a class="isg-tabs__tab" href="#brawlers"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a>
     </nav>
+  </section>
+  <section>
+    <p class="pv-label">탭 줄 오른쪽 끝에 셀렉트 하나 · 랭킹의 국가</p>
+    <div class="isg-tabrow">
+      <nav class="isg-tabs" aria-label="랭킹 종류">
+        <a class="isg-tabs__tab" href="#players" aria-current="page"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a>
+        <a class="isg-tabs__tab" href="#clubs"><span class="isg-tabs__name" data-label="클럽">클럽</span></a>
+        <a class="isg-tabs__tab" href="#brawlers"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a>
+      </nav>
+      <div class="isg-filterbar" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">글로벌</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    </div>
+  </section>
+  <section class="pv-phone">
+    <p class="pv-label">탭 줄과 셀렉트 · 744 미만(360 화면의 폭)</p>
+    <div class="isg-tabrow">
+      <nav class="isg-tabs" data-shape="mobile" aria-label="랭킹 종류">
+        <a class="isg-tabs__tab" href="#players" aria-current="page"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a>
+        <a class="isg-tabs__tab" href="#clubs"><span class="isg-tabs__name" data-label="클럽">클럽</span></a>
+        <a class="isg-tabs__tab" href="#brawlers"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a>
+      </nav>
+      <div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">글로벌</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    </div>
+  </section>
+  <section class="pv-phone">
+    <p class="pv-label">탭 줄과 셀렉트 · 744 미만 · 긴 값은 말줄임</p>
+    <div class="isg-tabrow">
+      <nav class="isg-tabs" data-shape="mobile" aria-label="랭킹 종류">
+        <a class="isg-tabs__tab" href="#players" aria-current="page"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a>
+        <a class="isg-tabs__tab" href="#clubs"><span class="isg-tabs__name" data-label="클럽">클럽</span></a>
+        <a class="isg-tabs__tab" href="#brawlers"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a>
+      </nav>
+      <div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">세인트빈센트 그레나딘</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    </div>
   </section>
   <section>
     <p class="pv-label">쪽 이동 대기 · 브롤러별 탭 링크 안에 isg-pending</p>

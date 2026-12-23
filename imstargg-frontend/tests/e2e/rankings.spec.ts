@@ -2,17 +2,46 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * `/rankings` · `/rankings/clubs` · `/rankings/brawlers` 픽스처 빌드 확인(화면 태스크 틀 7). 픽스처 API(127.0.0.1:4010) 밖의 요청은 막는다.
- * - 첫 HTML(ISR): 표 이름 · 첫 순위 행 이름 · 받은 줄 전부([더 보기] 없음) · 지금 탭 · canonical(국가 없는 주소). 랭킹 갱신 시각은 없다.
+ * - 첫 HTML: 목록 머리(제목 · 탭마다의 설명) · 표 이름 · 첫 순위 행 이름 · 받은 줄 전부([더 보기] 없음) · 지금 탭 · 셀렉트 · 옆 칸 다섯 줄씩 ·
+ *   canonical(국가 없는 주소). 랭킹 갱신 시각은 없다.
  * - 국가 · 브롤러 바꾸기는 주소만 shallow 로 바꾸고(이 쪽의 RSC 요청 0) 랭킹 API 만 다시 부른다.
- * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
- * 픽스처 랭킹은 국가와 상관없이 같은 줄이라 국가 전환은 요청 주소 · 표 이름 · aria-busy 로 본다.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1199 · 1200 · 1440 가로 넘침 0, 744 미만 누르는 대상 44px 이상.
+ * - 클럽 이름의 자리는 744 에서, 옆 칸은 1200 에서 갈린다.
+ * 픽스처 랭킹은 국가와 상관없이 같은 줄이라 국가 전환은 요청 주소 · 표 이름 · 옆 칸 제목 · aria-busy 로 본다.
  */
 
-const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1199, 1200, 1440];
 const ROUTES = [
-  { path: "/rankings", tab: "플레이어", label: "글로벌 플레이어 트로피 랭킹", first: "별빛여우11", rows: 50 },
-  { path: "/rankings/clubs", tab: "클럽", label: "글로벌 클럽 트로피 랭킹", first: "하늘 모임 1", rows: 30 },
-  { path: "/rankings/brawlers", tab: "브롤러별", label: "글로벌 쉘리 트로피 랭킹", first: "별빛여우11", rows: 50 },
+  {
+    path: "/rankings",
+    tab: "플레이어",
+    desc: "트로피가 가장 많은 플레이어 200명이에요",
+    label: "글로벌 플레이어 트로피 랭킹",
+    first: "별빛여우11",
+    rows: 50,
+    selects: 1,
+    side: ["한국 TOP 5", "클럽 TOP 5"],
+  },
+  {
+    path: "/rankings/clubs",
+    tab: "클럽",
+    desc: "트로피가 가장 많은 클럽 200곳이에요",
+    label: "글로벌 클럽 트로피 랭킹",
+    first: "하늘 모임 1",
+    rows: 30,
+    selects: 1,
+    side: ["한국 TOP 5", "플레이어 TOP 5"],
+  },
+  {
+    path: "/rankings/brawlers",
+    tab: "브롤러별",
+    desc: "브롤러마다 트로피가 가장 높은 플레이어 200명이에요",
+    label: "글로벌 쉘리 트로피 랭킹",
+    first: "별빛여우11",
+    rows: 50,
+    selects: 2,
+    side: ["한국 TOP 5", "클럽 TOP 5"],
+  },
 ];
 
 async function open(page: Page, target: string, width: number) {
@@ -72,24 +101,29 @@ async function hold(page: Page, match: (url: URL, headers: Record<string, string
 
 test.describe("랭킹 첫 HTML", () => {
   for (const r of ROUTES) {
-    test(`${r.path}: 표 이름 · 첫 순위 행 '${r.first}' · 받은 줄 전부 · 지금 탭 · canonical`, async ({ request }) => {
+    test(`${r.path}: 목록 머리 · 표 이름 · 첫 순위 행 '${r.first}' · 받은 줄 전부 · 지금 탭 · 셀렉트 · 옆 칸 · canonical`, async ({ request }) => {
       const res = await request.get(r.path);
       expect(res.status()).toBe(200);
       const html = await res.text();
       expect(html).toContain(`aria-label="${r.label}"`);
       const firstRow = html.match(/<tr class="isg-table__row"[^>]*>([\s\S]*?)<\/tr>/)?.[1] ?? "";
       expect(firstRow).toContain(`aria-label="${r.first}"`);
-      expect(firstRow).toMatch(/<td class="isg-table__rank isg-col-rank">1<\/td>/);
+      expect(firstRow).toMatch(/<td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--s" role="img" aria-label="1위">1<\/span>/);
       expect(html.match(/class="isg-table__link"/g)?.length).toBe(r.rows);
       expect(html).not.toContain(">더 보기</button>");
       expect(html).toMatch(new RegExp(`<a class="isg-tabs__tab"[^>]*aria-current="page"[^>]*><span class="isg-tabs__name" data-label="${r.tab}"`));
       expect(html).toContain(`<link rel="canonical" href="https://imstargg.test${r.path}"/>`);
-      // 제목 안은 순위표 그림(꾸밈, alt="") 하나와 '랭킹' 뿐이다. 그림의 속성 차례에는 기대지 않는다.
-      const heading = html.match(/<h1 class="isg-sr title-1 md:not-sr-only">([\s\S]*?)<\/h1>/)?.[1] ?? "";
-      const img = heading.match(/^(<img\b[^>]*\/>)랭킹$/)?.[1] ?? "";
+      expect(html.match(/role="combobox"[^>]*aria-labelledby="[^"]*-label /g)?.length).toBe(r.selects);
+      // 옆 칸은 목록마다 다섯 줄이다(받은 200줄을 넘기지 않는다).
+      expect(Array.from(html.matchAll(/<h2 [^>]*class="isg-card__title">([^<]*)<\/h2>/g), (m) => m[1])).toEqual(r.side);
+      expect(html.match(/class="isg-toplist__link"/g)?.length).toBe(r.side.length * 5);
+      // 제목 안은 순위표 그림(꾸밈, alt="") 하나와 '트로피 랭킹' 뿐이다. 그림의 속성 차례에는 기대지 않는다.
+      const heading = html.match(/<h1 class="isg-page-title">([\s\S]*?)<\/h1>/)?.[1] ?? "";
+      const img = heading.match(/^(<img\b[^>]*\/>)트로피 랭킹$/)?.[1] ?? "";
       expect(img, heading).not.toBe("");
       expect(img).toContain(' src="/assets/icon_leaderboards.png"');
       expect(img).toContain(' alt=""');
+      expect(html).toContain(`>${r.desc}</p>`);
       expect(html).not.toContain("최근 업데이트");
       expect(html).not.toContain('name="robots"');
     });
@@ -142,7 +176,7 @@ test.describe("국가 · 브롤러 바꾸기", () => {
     await expect(page).toHaveURL(/\/rankings\?country=kr$/);
     await expect(page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).not.toHaveAttribute("aria-busy", "true");
 
-    await page.locator(".isg-header__nav").getByRole("link", { name: "랭킹" }).click();
+    await page.locator(".isg-header__desktop").getByRole("link", { name: "랭킹" }).click();
     await expect(page).toHaveURL(/\/rankings$/);
     await expect(country).toContainText("글로벌");
     await expect(page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" })).toBeVisible();
@@ -199,6 +233,51 @@ test.describe("국가 · 브롤러 바꾸기", () => {
   });
 });
 
+test.describe("옆 칸", () => {
+  const titles = (page: Page) => page.getByRole("complementary", { name: "다른 랭킹" }).getByRole("heading", { level: 2 });
+
+  test("/rankings: 한국을 받는 동안 앞 카드가 그대로이고, 새 표와 함께 첫 칸이 글로벌로 바뀐다", async ({ page }) => {
+    await open(page, "/rankings", 1440);
+    await expect(titles(page)).toHaveText(["한국 TOP 5", "클럽 TOP 5"]);
+    const kr = await hold(page, (url) => url.pathname === "/v1/ranking/players" && url.searchParams.get("country") === "kr");
+    await page.getByRole("combobox", { name: /국가/ }).click();
+    await page.getByRole("option", { name: "한국" }).click();
+    await kr.requested;
+    await expect(page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" })).toHaveAttribute("aria-busy", "true");
+    await expect(titles(page)).toHaveText(["한국 TOP 5", "클럽 TOP 5"]);
+
+    kr.release();
+    await expect(page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).toBeVisible();
+    await expect(titles(page)).toHaveText(["글로벌 TOP 5", "클럽 TOP 5"]);
+  });
+
+  test("/rankings: '한국 TOP 5 전체 보기' 는 같은 쪽의 국가를 한국으로 바꾸고, 뒤로 가면 글로벌이다", async ({ page }) => {
+    await open(page, "/rankings", 1440);
+    await page.getByRole("link", { name: "한국 TOP 5 전체 보기" }).click();
+    await expect(page).toHaveURL(/\/rankings\?country=kr$/);
+    await expect(page.getByRole("combobox", { name: /국가/ })).toContainText("한국");
+    await expect(page.getByRole("table", { name: "한국 플레이어 트로피 랭킹" })).toBeVisible();
+    await expect(titles(page)).toHaveText(["글로벌 TOP 5", "클럽 TOP 5"]);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/rankings$/);
+    await expect(page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" })).toBeVisible();
+    await expect(titles(page)).toHaveText(["한국 TOP 5", "클럽 TOP 5"]);
+  });
+
+  test("1199 까지는 표가 본문 폭을 다 쓰고, 1200 부터 오른쪽에 300px 로 선다", async ({ page }) => {
+    await open(page, "/rankings", 1199);
+    const side = page.locator(".isg-cols__side");
+    const table = page.getByRole("table", { name: "글로벌 플레이어 트로피 랭킹" });
+    await expect(side).toBeHidden();
+    expect((await table.boundingBox())?.width).toBe(1199 - 48);
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await expect(side).toBeVisible();
+    expect((await side.boundingBox())?.width).toBe(300);
+    expect((await table.boundingBox())?.width).toBe(1200 - 48 - 24 - 300);
+  });
+});
+
 test.describe("랭킹 모양", () => {
   for (const r of ROUTES) {
     for (const width of WIDTHS) {
@@ -212,13 +291,32 @@ test.describe("랭킹 모양", () => {
     }
   }
 
-  test("743 → 744: h1 '랭킹'은 744 이상에만 보인다, 네 열은 두 모양 모두", async ({ page }) => {
+  test("743 → 744: 제목은 두 모양 모두 보이고, 순위표 그림과 클럽 열은 744 이상에만, 이름 아래 클럽은 미만에만 보인다", async ({ page }) => {
     await open(page, "/rankings", 743);
-    await expect(page.getByRole("heading", { level: 1, name: "랭킹" })).toHaveClass(/isg-sr/);
-    expect(await page.getByRole("heading", { level: 1, name: "랭킹" }).evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(1);
-    await expect(page.getByRole("columnheader", { name: "순위" })).toBeVisible();
+    const heading = page.getByRole("heading", { level: 1, name: "트로피 랭킹" });
+    const icon = heading.locator("img");
+    const clubColumn = page.getByRole("columnheader", { name: "클럽" });
+    const clubLine = page.locator("tbody .isg-table__sub").first();
+    await expect(heading).toBeVisible();
+    await expect(icon).toBeHidden();
+    await expect(clubColumn).toBeHidden();
+    await expect(clubLine).toBeVisible();
     await page.setViewportSize({ width: 744, height: 900 });
-    expect(await page.getByRole("heading", { level: 1, name: "랭킹" }).evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(20);
-    await expect(page.getByRole("columnheader", { name: "변동" })).toBeVisible();
+    await expect(heading).toBeVisible();
+    await expect(icon).toBeVisible();
+    await expect(clubColumn).toBeVisible();
+    await expect(clubLine).toBeHidden();
   });
+
+  for (const width of [360, 390, 744, 1440]) {
+    test(`/rankings ${width}px: 탭과 국가 셀렉트가 한 줄이고 셀렉트의 오른쪽 끝이 표와 맞는다`, async ({ page }) => {
+      await open(page, "/rankings", width);
+      const tabs = (await page.getByRole("navigation", { name: "랭킹 종류" }).boundingBox())!;
+      const select = (await page.getByRole("combobox", { name: /국가/ }).boundingBox())!;
+      const table = (await page.getByRole("table").boundingBox())!;
+      expect(Math.abs(tabs.y + tabs.height / 2 - (select.y + select.height / 2))).toBeLessThanOrEqual(1);
+      expect(tabs.x + tabs.width).toBeLessThanOrEqual(select.x);
+      expect(Math.abs(select.x + select.width - (table.x + table.width))).toBeLessThanOrEqual(1);
+    });
+  }
 });

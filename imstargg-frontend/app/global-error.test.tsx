@@ -56,7 +56,6 @@ describe("global-error (루트 레이아웃까지 실패)", () => {
     expect(html).toContain("다시 시도");
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>홈으로<\/a>|<a[^>]*class="isg-btn isg-btn--secondary"[^>]*>홈으로/);
     expect(html).not.toContain("isg-header");
-    expect(html).not.toContain("isg-tabbar");
   });
 
   it("[다시 시도] 는 서버 값을 다시 받고(router.refresh) 경계를 지운다(reset)", async () => {

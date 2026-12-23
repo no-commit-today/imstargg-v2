@@ -4,7 +4,11 @@
 - 그림 주소는 tools/asset_map.json, 아이콘은 lucide 선 아이콘(인라인 SVG)이다.
 """
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import parts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -19,6 +23,8 @@ CHEVRON_RIGHT = '<path d="m9 18 6-6-6-6"></path>'
 CHEVRONS_UP_DOWN = '<path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path>'
 SEARCH = '<path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle>'
 X = '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>'
+PAUSE = '<rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect>'
+PLAY = '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>'
 ALERT = '<circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line>'
 USER = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>'
 USERS = ('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>'
@@ -67,9 +73,10 @@ def head(title, css=""):
             '</head>\n<body>\n<x-dc>\n<helmet>\n<style>\nbody{margin:0}\n%s</style>\n</helmet>\n' % (title, css))
 
 
-def tail(size, extra=None, computed=None):
+def tail(size, extra=None, computed=None, members=""):
     """조절: 테마와 와이어프레임이 그린 상태만(설계 3장). extra = [(이름, 선택지 목록, 기본값, 주석)].
-    computed = ["이름: JS 식"] 은 조절 값으로 계산해 넘기는 값이다(예: aria-checked)."""
+    computed = ["이름: JS 식"] 은 조절 값으로 계산해 넘기는 값이다(예: aria-checked).
+    members 는 renderVals 앞에 넣는 클래스 본문이다(보드에서 실제로 눌리는 것: 홈의 흐르는 줄)."""
     extra = extra or []
     props = {"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}}
     vals = ["theme: this.props.theme ?? 'light'"]
@@ -82,8 +89,8 @@ def tail(size, extra=None, computed=None):
     vals += computed or []
     props["$preview"] = {"width": size[0], "height": size[1]}
     return ("</x-dc>\n<script type=\"text/x-dc\" data-dc-script data-props='%s'>\n"
-            "class Component extends DCLogic {\n  renderVals() {\n%s    return { %s };\n  }\n}\n</script>\n</body>\n</html>\n"
-            % (json.dumps(props, ensure_ascii=False, separators=(",", ":")), "".join(notes), ", ".join(vals)))
+            "class Component extends DCLogic {\n%s  renderVals() {\n%s    return { %s };\n  }\n}\n</script>\n</body>\n</html>\n"
+            % (json.dumps(props, ensure_ascii=False, separators=(",", ":")), members, "".join(notes), ", ".join(vals)))
 
 
 def _main(shape, main_cls, pad_top, pad_bottom, main, hero):
@@ -94,27 +101,24 @@ def _main(shape, main_cls, pad_top, pad_bottom, main, hero):
     return '  <main %s>\n' % box, main, "</main>"
 
 
-def page_desktop(current, main, attrs="", main_cls="l-stack-32", pad_top="var(--space-32)", hero=""):
-    """데스크탑 쪽 틀: 헤더(현재 메뉴) · 본문 · 하단."""
+def page_desktop(current, main, attrs="", main_cls="l-stack-32", pad_top="var(--space-32)", hero="", detail=False):
+    """데스크탑 쪽 틀: 헤더(현재 메뉴) · 본문 · 하단. hero 는 화면 폭을 다 쓰는 머리(플레이어 · 클럽 · 목록 머리)다. detail 은 부모 메뉴를 켜는 상세 화면이다."""
     return ('<div class="l-page" data-theme="{{theme}}"%s>\n'
-            '  <dc-import name="HeaderDesktop" current="%s" hint-size="100%%,64px"></dc-import>\n'
+            '  <dc-import name="HeaderDesktop" current="%s"%s hint-size="100%%,64px"></dc-import>\n'
             '%s%s'
             '  %s\n'
             '  <dc-import name="FooterDesktop" hint-size="100%%,140px"></dc-import>\n'
-            '</div>\n') % (attrs, current, *_main("desktop", main_cls, pad_top, "var(--space-48)", main, hero))
+            '</div>\n') % (attrs, current, parts.DETAIL if detail else '', *_main("desktop", main_cls, pad_top, "var(--space-48)", main, hero))
 
 
-def page_mobile(tab, main, title=None, attrs="", main_cls="l-stack-24", pad_top="var(--space-16)", hero=""):
-    """모바일 쪽 틀: 상단 바(title 이 없으면 로고) · 본문 · 하단 · 하단 탭(현재 칸)."""
-    bar = ('<dc-import name="TopBarMobile" mode="sub" title="%s" hint-size="100%%,48px"></dc-import>' % title if title
-           else '<dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>')
+def page_mobile(current, main, attrs="", main_cls="l-stack-24", pad_top="var(--space-16)", hero="", detail=False):
+    """모바일 쪽 틀: 위 한 줄(지금 메뉴) · 본문 · 하단."""
     return ('<div class="l-page" data-theme="{{theme}}" data-board="mobile"%s>\n'
             '  %s\n'
             '%s%s'
             '  %s\n'
-            '  <dc-import name="FooterMobile" hint-size="100%%,324px"></dc-import>\n'
-            '  <dc-import name="TabBarMobile" current="%s" hint-size="100%%,0px"></dc-import>\n'
-            '</div>\n') % (attrs, bar, *_main("mobile", main_cls, pad_top, "var(--space-32)", main, hero), tab)
+            '  <dc-import name="FooterMobile" hint-size="100%%,260px"></dc-import>\n'
+            '</div>\n') % (attrs, parts.topbar(current, detail=detail), *_main("mobile", main_cls, pad_top, "var(--space-32)", main, hero))
 
 
 def write(name, html):

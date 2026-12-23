@@ -1,0 +1,104 @@
+/* 이벤트 상세의 머리(사람 결정 2026-12-23: 가로 머리). 카드 하나에 맵 · 이름 · 평소보다 승률이 높은 브롤러 셋을 가로로 둔다.
+   색은 맵 밑의 면에만 쓴다: 모드 색 한 가지(평면)이고 오른쪽 끝이 비스듬하다. 뿌리에 isg-mode + data-mode 를 달아 모드 색(--mode-bg)을 받고,
+   data-mode 가 없으면 회색(mode-other) 면이다.
+   744 미만: 맵 칸이 왼쪽에 서고 오른쪽에 이름과 셋이 위아래로 선다. 744 이상: 맵 · 이름 · 셋이 한 줄이다. 1024 에서는 크기만 커진다 */
+.isg-maphero {
+  --map-w: 124px;               /* 모드 색 면의 폭 */
+  --map-h: 156px;               /* 면의 가장 낮은 높이. 내용이 길면 카드와 함께 늘어난다 */
+  --map-cut: 16px;              /* 비스듬한 끝이 위에서 아래로 가며 들어오는 폭 */
+  --map-left: var(--space-8);   /* 맵 그림의 왼쪽 여백 */
+  --map-right: var(--space-20); /* 맵 그림의 오른쪽 여백: 비스듬한 끝을 피한다 */
+  --control-bg: var(--fill);    /* 상태 칩이 카드 면 위에 놓인다 */
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--map-w) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--block-radius); /* 744 미만 16, 이상 12 */
+  background: var(--surface);
+}
+.isg-maphero__map { position: relative; grid-row: 1 / 3; min-height: var(--map-h); }
+.isg-maphero__map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--mode-bg);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--map-cut)) 100%, 0 100%);
+}
+/* 맵은 자르지 않는다: 세로 맵과 정사각 맵이 같은 칸에 비율 그대로 든다. 남은 시간 칩은 이벤트 카드의 것(isg-event__left)이라 면의 왼쪽 위에 겹친다 */
+.isg-maphero__map > img {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--map-left);
+  width: calc(100% - var(--map-left) - var(--map-right));
+  height: calc(100% - var(--space-24));
+  object-fit: contain;
+}
+/* 맵 그림이 없으면 맵이 설 자리의 가운데에 모드 아이콘을 둔다(이벤트 카드와 같은 40px) */
+.isg-maphero__map > .isg-maphero__icon { inset: 0 var(--map-right) 0 var(--map-left); width: 40px; height: 40px; margin: auto; }
+
+.isg-maphero__id { display: grid; align-content: center; justify-items: start; gap: var(--space-2); min-width: 0; padding: var(--space-12) var(--space-12) 0 var(--space-8); }
+/* 모드 이름의 글자는 data-strong(13/18 · 600)이 맡는다. 744 이상에서만 본문 크기로 키운다 */
+.isg-maphero__mode { display: flex; align-items: center; gap: var(--space-4); margin: 0; color: var(--ink-2); }
+.isg-maphero__mode > img { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.isg-maphero__id > .isg-page-title { word-break: keep-all; overflow-wrap: anywhere; } /* 낱말 사이에서 줄을 바꾸고, 칸보다 긴 낱말만 그 안에서 바꾼다 */
+.isg-maphero__meta { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.isg-maphero__meta > span { white-space: nowrap; } /* 좁으면 가운뎃점 뒤에서만 줄이 바뀐다 */
+.isg-maphero__tags { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+
+.isg-maphero__best { min-width: 0; padding: var(--space-12) var(--space-12) var(--space-12) var(--space-8); }
+.isg-maphero__best > h2 { margin: 0 0 var(--space-6); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-3); }
+.isg-maphero__best > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.isg-maphero__pick { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; border-radius: var(--radius-8); color: var(--ink); font-size: 12px; line-height: 16px; text-decoration: none; }
+/* 초상 칸이 칸 폭을 다 쓰고 높이는 그림 비율을 따른다(자르지 않는다). BrawlerAvatar 의 폭 규칙(.isg-avatar[data-rarity]:not(…), 세 단계)이
+   묶음에서 이 파일보다 뒤에 오므로, 클래스를 겹쳐 네 단계로 이긴다 */
+.isg-maphero .isg-maphero__pick > .isg-avatar.isg-avatar { width: 100%; height: auto; aspect-ratio: var(--portrait-ratio); }
+.isg-maphero__pick-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.isg-maphero__pick > strong { font-weight: 800; letter-spacing: -0.02em; color: var(--up); font-variant-numeric: tabular-nums; } /* 자간은 숫자 스타일(metric-*)의 것. 360 폭의 56px 칸에 두 자리 값(+12.4%p)도 든다 */
+@media (hover: hover) { .isg-maphero__pick:hover > .isg-maphero__pick-name { text-decoration: underline; text-underline-offset: 2px; } }
+/* 누름과 쪽 이동 대기(링크 안의 isg-pending)는 같은 바탕이다. 칸에 안쪽 여백이 없어 그림자 번짐으로 칸 밖 4px 까지 칠한다(자리를 쓰지 않는다).
+   대기는 --delay-busy 뒤에 들어가고 표지가 빠지면 바로 돌아간다 */
+.isg-maphero__pick:is(:active, :has(.isg-pending)) { background: var(--surface-hover); box-shadow: 0 0 0 var(--space-4) var(--surface-hover); }
+.isg-maphero__pick:has(.isg-pending) {
+  color: var(--ink-3);
+  cursor: progress;
+  transition: background-color 0s var(--delay-busy), box-shadow 0s var(--delay-busy), color 0s var(--delay-busy);
+}
+.isg-maphero__pick:has(.isg-pending) > strong { color: var(--ink-3); transition: color 0s var(--delay-busy); }
+
+/* 셋이 없는 이벤트(순위형 · 통계 미지원 · 0건): 이름 칸이 두 줄을 다 쓰고 세로 가운데에 선다 */
+.isg-maphero:not(:has(> .isg-maphero__best)) .isg-maphero__id { grid-row: 1 / 3; padding-bottom: var(--space-12); }
+
+@media (min-width: 744px) {
+  .isg-maphero:not([data-shape="mobile"]) { --map-w: 176px; --map-h: 196px; --map-cut: 32px; --map-right: var(--space-32); grid-template-columns: var(--map-w) minmax(0, 1fr) auto; }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__map { grid-row: 1; }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__id { grid-row: 1; gap: var(--space-4); padding: var(--space-16) var(--space-16) var(--space-16) var(--space-8); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__mode { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__mode > img { width: 24px; height: 24px; }
+  /* '최근 업데이트: ' 는 화면 밖 글자(isg-sr)로 두었다가 여기서 줄 안으로 돌린다 */
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__since { position: static; margin: 0; clip-path: none; }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__best { align-self: center; padding: var(--space-16) var(--space-20) var(--space-16) 0; }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__best > h2 { margin-bottom: var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__best > ol { grid-template-columns: repeat(3, 84px); gap: var(--space-12); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__pick { gap: var(--space-4); font-size: 14px; line-height: 20px; }
+}
+@media (min-width: 1024px) {
+  .isg-maphero:not([data-shape="mobile"]) { --map-w: 240px; --map-h: 216px; --map-cut: 48px; --map-left: var(--space-12); --map-right: var(--space-40); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__best { padding-right: var(--space-32); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__best > ol { grid-template-columns: repeat(3, 128px); gap: var(--space-16); }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__pick { font-size: 15px; line-height: 22px; }
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__pick > .isg-avatar.isg-avatar { --avatar-size: var(--avatar-64); font-size: 24px; } /* 그림이 없을 때의 첫 글자와 울트라의 원판도 큰 칸의 크기로 */
+  .isg-maphero:not([data-shape="mobile"]) .isg-maphero__pick > strong { font-size: var(--fs-num); line-height: var(--lh-num); }
+}
+/* 데스크탑 모양으로 고정: 1024 이상의 모양이다 */
+.isg-maphero[data-shape="desktop"] { --map-w: 240px; --map-h: 216px; --map-cut: 48px; --map-left: var(--space-12); --map-right: var(--space-40); grid-template-columns: var(--map-w) minmax(0, 1fr) auto; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__map { grid-row: 1; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__id { grid-row: 1; gap: var(--space-4); padding: var(--space-16) var(--space-16) var(--space-16) var(--space-8); }
+.isg-maphero[data-shape="desktop"] .isg-maphero__mode { font-size: var(--fs-body); line-height: var(--lh-body); }
+.isg-maphero[data-shape="desktop"] .isg-maphero__mode > img { width: 24px; height: 24px; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__since { position: static; margin: 0; clip-path: none; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__best { align-self: center; padding: var(--space-16) var(--space-32) var(--space-16) 0; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__best > h2 { margin-bottom: var(--space-12); font-size: var(--fs-small); line-height: var(--lh-small); }
+.isg-maphero[data-shape="desktop"] .isg-maphero__best > ol { grid-template-columns: repeat(3, 128px); gap: var(--space-16); }
+.isg-maphero[data-shape="desktop"] .isg-maphero__pick { gap: var(--space-4); font-size: 15px; line-height: 22px; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__pick > .isg-avatar.isg-avatar { --avatar-size: var(--avatar-64); font-size: 24px; }
+.isg-maphero[data-shape="desktop"] .isg-maphero__pick > strong { font-size: var(--fs-num); line-height: var(--lh-num); }

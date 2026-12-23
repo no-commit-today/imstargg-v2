@@ -4,7 +4,9 @@
     "icon_trophy": "/_blob/f50c798cd61b03670820b1e49add0b3c",
     "icon_trophy_brawler_prestige_1": "/_blob/a001d95ab20cafab5fa2d5b657cf2d03",
     "icon_trophy_brawler_prestige_2": "/_blob/a0242110ea3b66d4b93d83d208f63294",
-    "icon_trophy_brawler_gold": "/_blob/385b2ecc29fe174b027e00a67abceb3e"
+    "icon_trophy_brawler_gold": "/_blob/385b2ecc29fe174b027e00a67abceb3e",
+    "icon_ranked_front": "/_blob/94faa1bfe3cd9154c1bae1b535954e3f",
+    "ranked_masters_1": "/_blob/2447d5d9ec258c9bfe1b3a101058aeb7"
   },
   "item": {
     "23000077": "/_blob/f67d1df1460d7ce4d2b09b8fbeec9e00",
@@ -292,7 +294,8 @@
     "8000029": "/_blob/139f35547d4b066096c03c969a6a0a2c",
     "8000023": "/_blob/0143cc50d9aa2c25e73639a44db79b4b",
     "8000018": "/_blob/2d80fd2fda52f5672769e46533c79953",
-    "8000021": "/_blob/9b432c72f1a8e97a775741faf7e74696"
+    "8000021": "/_blob/9b432c72f1a8e97a775741faf7e74696",
+    "example_0": "/_blob/0a90152b80c535827dd58aa8a8289674"
   },
   "fankit": {
     "gus_sad_pin": "/_blob/31dc634303430e75dd6b4ebf310c86f4",
@@ -309,7 +312,12 @@
     "shelly_phew_pin": "/_blob/9d323aa93b887cea0267419e8b7fdaf6",
     "8bit_sad_pin": "/_blob/44cae5eff8a7976578df0612912b5afc",
     "sandy_pin": "/_blob/b90e99b4e65766c869fcabd829375fb2",
-    "mortis_facepalm_pin": "/_blob/10d2dc23474e0c3130f342392105f16d"
+    "mortis_facepalm_pin": "/_blob/10d2dc23474e0c3130f342392105f16d",
+    "colt_default": "/_blob/2ff8bc087ba5eaf379d18222325ff615",
+    "shelly_default": "/_blob/1712a9a71438c297db3850e46768d4fa",
+    "spike_default": "/_blob/fef1d472f16b3438897f3617eeef8e87",
+    "treasure_map_pin": "/_blob/24f03cc70be0db934db62e307fa196e8",
+    "champie_trophy_pin": "/_blob/e932e9828b9e8294848c9766e31056b4"
   },
   "trial": {
     "now-1000-brawlers": "/_blob/33ab812441b97e5690f6d4842557ca5d",
@@ -348,5 +356,9 @@
     "art-brawler-select-m": "/_blob/c40c24feab24f87606d4468c6e433052",
     "now-event-select-m": "/_blob/310a365d7334512b1fa71111c7a540b9",
     "art-event-select-m": "/_blob/bf7dfba6aab990dc2ba19d4ea5d32d9a"
+  },
+  "logo": {
+    "full": "/_blob/9b49ffa29fcaf6f38711e683283558ea",
+    "icon": "/_blob/4246f4bc4c3245cc2a741a6886c26b32"
   }
 }

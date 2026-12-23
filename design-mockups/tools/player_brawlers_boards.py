@@ -144,6 +144,7 @@ def badge(r):
 
 
 KIND = {"gadget": "가젯", "starpower": "스타파워", "hypercharge": "하이퍼차지", "gear": "기어", "buffy": "버피"}
+TYPE = {"starpower": "star-power", "hypercharge": "hyper-charge"}  # 디자인 시스템 ItemSlots 의 data-type 이름
 
 
 def slot(kind, name, src, owned, buffy=False, item_id=None):
@@ -152,8 +153,8 @@ def slot(kind, name, src, owned, buffy=False, item_id=None):
     label = "%s %s %s%s" % (KIND[kind], name, "보유" if owned else "미보유", " · 버피" if buffy else "")
     if buffy:
         src = ASSETS["item"]["buffystate-%d" % item_id]
-    return ('<span class="isg-item" data-kind="%s" data-owned="%s" role="img" aria-label="%s"><img src="%s" alt=""></span>'
-            % (kind, "true" if owned else "false", label, src))
+    return ('<span class="isg-item" data-type="%s" data-owned="%s" role="img" aria-label="%s"><img src="%s" alt=""></span>'
+            % (TYPE.get(kind, kind), "true" if owned else "false", label, src))
 
 
 def build(r, small):
@@ -264,10 +265,16 @@ def roles(shape):
 
 def stat_area(shape):
     """역할 칸 자리. 통계 상태가 empty · error 이면 그 자리에 StateView 가 선다(와이어프레임 데스크탑 견본, develop 통계 탭 문구)."""
-    return ('<div class="l-stat" data-when="list">%s</div>' % roles(shape)
+    block = roles(shape)
+    if shape == "mobile":
+        # 접는 한 줄(디자인 시스템 RoleFilter, 결정 기록 78장): 고른 역할 · 승률 · 전투 수. 칸 묶음은 줄의 안이 아니라 바로 뒤다
+        name, _, wr, g = ROLE_CELLS[0]
+        block = ('<div class="isg-rolefold" data-shape="mobile"><details class="isg-rolefold__line"><summary><span class="isg-sr">역할 </span><span class="isg-rolefold__name">%s</span><span class="isg-rolefold__wr">%s</span><span class="isg-rolefold__n">%s전투</span>%s</summary></details>%s</div>'
+                 % ("전체 역할" if name == "전체" else name, wr, pb.num(g), icon(pb.CHEVRON_DOWN), block))
+    return ('<div class="l-stat" data-when="list">%s</div>' % block
             # 다른 화면의 목록 상태처럼 카드 안에 둔다(바탕 위에 바로 놓여 허전했다, 외부 검토 2026-12-06)
-            + '<div class="isg-card l-stat" data-when="empty"><div class="isg-state" data-kind="empty">%s<p class="isg-state__msg">이 시즌 통계 데이터가 없어요</p></div></div>' % state_pins.pin("empty")
-            + '<div class="isg-card l-stat" data-when="error"><div class="isg-state" data-kind="error">%s<p class="isg-state__msg">통계를 불러오지 못했어요</p>'
+            + '<div class="isg-card l-stat" data-when="empty"><div class="isg-state" data-type="empty">%s<p class="isg-state__msg" role="status">이 시즌 통계 데이터가 없어요</p></div></div>' % state_pins.pin("empty")
+            + '<div class="isg-card l-stat" data-when="error"><div class="isg-state" data-type="error">%s<p class="isg-state__msg" role="status">통계를 불러오지 못했어요</p>'
               '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div></div>' % state_pins.pin("error"))
 
 
@@ -298,7 +305,8 @@ def filters(shape):
     if shape == "desktop":
         return ('<div class="l-filterline">%s<div class="isg-filters"><div class="isg-filterbar" data-shape="desktop" role="group" aria-label="거르기">%s</div>%s%s</div></div>'
                 % (seg(False), select("시즌", "시즌 41"), search(), sort_group()))
-    return ('%s<div class="isg-filters"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기">%s</div>%s%s</div>'
+    # 시즌은 세그먼트와 한 줄, 이름 칸과 정렬이 다음 한 줄이다(결정 기록 78장)
+    return ('<div class="l-segline">%s<div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기">%s</div></div><div class="isg-filters l-namesort">%s%s</div>'
             % (seg(True), select("시즌", "시즌 41"), search(), sort_group()))
 
 
@@ -324,7 +332,7 @@ def desktop():
 
 def mobile():
     return ('<div class="l-page" data-theme="{{theme}}" data-stat="{{statState}}" data-pct="{{pctState}}" data-rank="{{rankState}}" data-board="mobile">\n'
-            '  <dc-import name="TopBarMobile" mode="root" hint-size="100%,48px"></dc-import>\n'
+            '  <dc-import name="TopBarMobile" current="none" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-grow">\n'
             '  ' + pb.profile("mobile") + '\n'
             '  <div class="l-main-mobile l-stack-16" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
@@ -336,8 +344,7 @@ def mobile():
             '    </section>\n'
             '  </div>\n'
             '  </main>\n'
-            '  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>\n'
-            '  <dc-import name="TabBarMobile" current="none" hint-size="100%,0px"></dc-import>\n'
+            '  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>\n'
             '</div>\n')
 
 
@@ -348,6 +355,12 @@ CSS_BRAWLERS = '''/* 브롤러 탭(결정 기록 33장). 디자인 시스템에 
 .l-filterline > .isg-filters { flex: 1 1 auto; min-width: 0; }
 .l-seg-full { display: flex; width: 100%%; }
 .l-seg-full > .isg-seg__opt { flex: 1 1 0; }
+.l-segline { display: flex; align-items: center; gap: var(--space-8); }
+.l-segline > .isg-seg { flex: 1 1 auto; width: auto; }
+.l-segline > .isg-filterbar { flex: none; width: auto; margin: 0; padding: 0; overflow: visible; }
+.l-namesort { margin: 0; }
+.isg-filters.l-namesort > .isg-search { margin: 0; }
+.isg-filters.l-namesort > .isg-filters__sort { margin-right: 0; }
 /* 트로피 칸: 배지 + 트로피, 아래 줄 최고 트로피 */
 .l-tcell { display: grid; justify-items: end; }
 .l-trophy { display: inline-flex; align-items: center; gap: var(--space-4); }
@@ -384,9 +397,8 @@ PROPS = ('"theme":{"editor":"enum","options":["light","dark"],"default":"light"}
          '"rankState":{"editor":"enum","options":["shown","none"],"default":"shown"},')
 
 if __name__ == "__main__":
-    pb.hero.sync()
     for name, fn, title, size, props in (("PlayerBrawlersDesktop", desktop, "플레이어 브롤러 — 데스크탑", (1440, 1900), PROPS),
-                                         ("PlayerBrawlersMobile", mobile, "플레이어 브롤러 — 모바일", (390, 2700), PROPS)):
+                                         ("PlayerBrawlersMobile", mobile, "플레이어 브롤러 — 모바일", (390, 1840), PROPS)):
         out = HEAD % title + fn() + TAIL % {"props": props, "w": size[0], "h": size[1]}
-        (PROJECT / ("%s.dc.html" % name)).write_text(state_pins.link(out), encoding="utf-8")
+        (PROJECT / ("%s.dc.html" % name)).write_text(out, encoding="utf-8")
         print("%s.dc.html" % name)

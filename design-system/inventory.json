@@ -10,11 +10,13 @@
     {"name": "Tabs", "group": "기초"},
     {"name": "RoleFilter", "group": "기초"},
     {"name": "DataTable", "group": "데이터 표시"},
+    {"name": "TopList", "group": "데이터 표시"},
     {"name": "TierBadge", "group": "데이터 표시"},
     {"name": "ResultBadge", "group": "데이터 표시"},
     {"name": "RecentSummary", "group": "데이터 표시"},
     {"name": "BrawlerHero", "group": "데이터 표시"},
     {"name": "ProfileHero", "group": "데이터 표시"},
+    {"name": "MapHero", "group": "데이터 표시"},
     {"name": "KeyMetric", "group": "데이터 표시"},
     {"name": "Card", "group": "데이터 표시"},
     {"name": "BrawlerAvatar", "group": "데이터 표시"},
@@ -30,6 +32,8 @@
     {"name": "EventCard", "group": "화면 부품"},
     {"name": "StateView", "group": "화면 부품"},
     {"name": "AppHeader", "group": "화면 부품"},
-    {"name": "BottomTabBar", "group": "화면 부품"}
+    {"name": "PageHead", "group": "화면 부품"},
+    {"name": "HomeHero", "group": "화면 부품"},
+    {"name": "HomeStrip", "group": "화면 부품"}
   ]
 }

@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { http, HttpResponse } from "msw";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
@@ -285,5 +285,103 @@ describe("RenewalButton — 완료", () => {
     await new Promise((r) => setTimeout(r, 200));
     expect(router.refresh).not.toHaveBeenCalled();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+});
+
+describe("RenewalButton — 끝난 뒤 2초의 체크", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const root = () => document.querySelector(".isg-refresh");
+  /** 버튼의 그림 이름(`lucide-check` · `lucide-refresh-cw` · `lucide-loader-circle`). */
+  const icon = () => screen.getByRole("button").querySelector("svg")!.getAttribute("class") ?? "";
+  const at = () => new Date(Date.now() - 10_000).toISOString();
+  const done = (requestedAt: string) => dto({ requestedAt, renewedAt: new Date(Date.now() - 2_000).toISOString() });
+  /** 타이머만 가짜로 두고(실제 시간도 함께 흐른다) 2초를 건너뛴다. */
+  const setup = () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+    return userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  };
+  const advance = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+
+  it.each([
+    ["player", "*/v1/players/%2388J8Q9RPV", "전적 갱신"],
+    ["club", "*/v1/clubs/%2388J8Q9RPV", "갱신"],
+  ] as const)("%s: 누른 갱신이 끝나면 2초 동안 체크였다가 돌아가고, 글자와 문구는 그대로다", async (type, base, label) => {
+    const user = setup();
+    const requestedAt = at();
+    let posted = false;
+    server.use(
+      http.get(`${base}/renewal`, () => HttpResponse.json(posted ? done(requestedAt) : dto())),
+      http.post(`${base}/renewal`, () => {
+        posted = true;
+        return HttpResponse.json(done(requestedAt));
+      }),
+      http.get(base, () => HttpResponse.json({})),
+    );
+    renderWithRouter(<RenewalButton type={type} tag={TAG} initial={dto()} />);
+    expect(icon()).toContain("lucide-refresh-cw");
+    await user.click(screen.getByRole("button", { name: label }));
+    await waitFor(() => expect(root()).toHaveAttribute("data-state", "done"));
+    expect(icon()).toContain("lucide-check");
+    expect(screen.getByRole("button", { name: label })).toBeEnabled();
+
+    await advance(1000);
+    expect(icon()).toContain("lucide-check");
+    await advance(1000);
+    expect(icon()).toContain("lucide-refresh-cw");
+    expect(root()).toHaveAttribute("data-state", "done");
+    expect(screen.getByRole("button", { name: label })).toBeEnabled();
+    expect(screen.getByRole("status")).toHaveTextContent("갱신했어요");
+  });
+
+  it("2초 안에 다시 누르면 바로 진행 중이고, 그 갱신이 끝나면 다시 2초를 센다", async () => {
+    const user = setup();
+    const requestedAt = at();
+    let release: () => void = () => {};
+    let posts = 0;
+    server.use(
+      http.get(URL_, () => HttpResponse.json(posts === 0 ? dto() : done(requestedAt))),
+      http.post(URL_, async () => {
+        posts += 1;
+        if (posts === 2) await new Promise<void>((resolve) => (release = resolve));
+        return HttpResponse.json(done(requestedAt));
+      }),
+      http.get("*/v1/players/%2388J8Q9RPV", () => HttpResponse.json({})),
+    );
+    renderWithRouter(<RenewalButton type="player" tag={TAG} initial={dto()} />);
+    await user.click(screen.getByRole("button", { name: "전적 갱신" }));
+    await waitFor(() => expect(icon()).toContain("lucide-check"));
+
+    await user.click(screen.getByRole("button", { name: "전적 갱신" }));
+    expect(screen.getByRole("button", { name: "갱신 중…" })).toHaveAttribute("aria-busy", "true");
+    expect(icon()).toContain("lucide-loader-circle");
+    await waitFor(() => expect(posts).toBe(2));
+    // 앞 갱신의 2초가 지나도 뒤 갱신의 체크를 줄이지 않는다
+    await advance(2500);
+    expect(icon()).toContain("lucide-loader-circle");
+    release();
+    await waitFor(() => expect(icon()).toContain("lucide-check"));
+    await advance(2000);
+    expect(icon()).toContain("lucide-refresh-cw");
+  });
+
+  it.each([
+    ["이미 끝난 채로 열림", dto()],
+    ["기록 없음", null],
+    ["지연", DELAYED],
+    ["실패", FAILED],
+  ] as const)("%s: 체크를 보이지 않는다", (_name, initial) => {
+    server.use(http.get(URL_, () => HttpResponse.json(DELAYED)));
+    renderWithRouter(<RenewalButton type="player" tag={TAG} initial={initial} />);
+    expect(icon()).toContain("lucide-refresh-cw");
+  });
+
+  it("누른 요청이 실패하면 체크가 없다", async () => {
+    const user = userEvent.setup();
+    server.use(http.post(URL_, () => new HttpResponse(null, { status: 500 })));
+    renderWithRouter(<RenewalButton type="player" tag={TAG} initial={dto()} />);
+    await user.click(screen.getByRole("button", { name: "전적 갱신" }));
+    expect(await screen.findByRole("button", { name: "다시 시도" })).toBeEnabled();
+    expect(icon()).toContain("lucide-refresh-cw");
   });
 });

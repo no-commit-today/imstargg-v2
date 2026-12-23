@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { KeyCell, KeyStrip, KeyTierCell } from "./KeyMetric";
+import { Skeleton } from "./StateView";
 
 describe("KeyStrip (isg-keys)", () => {
   it("dl 안의 칸마다 dt 이름 · dd 값 · (있으면) dd 보조 줄", () => {
@@ -50,5 +51,15 @@ describe("KeyStrip (isg-keys)", () => {
       </KeyStrip>,
     );
     expect(container.querySelector(".isg-keys__score")).toBeNull();
+  });
+
+  it("값 · 보조 줄에 받는 중의 덩어리를 바로 넣는다(높이는 CSS 가 그 자리의 줄 높이에 맞춘다)", () => {
+    const { container } = render(
+      <KeyStrip>
+        <KeyCell label="픽률" value={<Skeleton now />} sub={<Skeleton now />} />
+      </KeyStrip>,
+    );
+    expect(container.querySelector(".isg-keys__value > .isg-skeleton--now")).not.toBeNull();
+    expect(container.querySelector(".isg-keys__sub > .isg-skeleton--now")).not.toBeNull();
   });
 });

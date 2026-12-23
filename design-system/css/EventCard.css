@@ -14,11 +14,10 @@
 }
 /* 색을 정하지 않은 모드(data-mode 없음)는 surface 그대로다: 회색(mode-other)을 섞으면 밝은 테마에서 쪽 바탕과 같아져 카드 윤곽이 사라진다 */
 .isg-event.isg-mode:not([data-mode]) { --mode-bg: var(--surface); }
-/* 누르는 바탕은 링크 카드만. 지금 쪽의 카드(이벤트 상세 머리)는 링크가 아닌 div 라 바뀌지 않는다 */
-@media (hover: hover) { a.isg-event:hover { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); } }
-a.isg-event:active { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); }
-@media (hover: hover) { a.isg-event.isg-mode:not([data-mode]):hover { background: var(--surface-hover); } }
-a.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover); }
+@media (hover: hover) { .isg-event:hover { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); } }
+.isg-event:active { background: color-mix(in srgb, var(--mode-bg, var(--surface-hover)) 26%, var(--surface)); }
+@media (hover: hover) { .isg-event.isg-mode:not([data-mode]):hover { background: var(--surface-hover); } }
+.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover); }
 .isg-event > .isg-mode--band { flex: none; }
 /* 4:5 는 카드가 아니라 맵 틀의 비율이다: 세로 맵과 정사각 맵이 잘리지 않고 같은 크기로 든다. 좁은 격자에서도 틀이 눌리지 않는다 */
 /* 틀에는 바탕·안쪽 여백이 없다: 맵 그림이 틀을 다 쓰고 남는 자리는 카드 면이다(사람 말 "여기 이렇게 빈공간이 많아야 될까?", 2026-12-06) */
@@ -26,6 +25,7 @@ a.isg-event.isg-mode:not([data-mode]):active { background: var(--surface-hover);
 .isg-event__map > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 /* 맵 그림이 없으면 틀 가운데에 모드 아이콘을 둔다 */
 .isg-event__map > .isg-event__icon { position: absolute; inset: auto; top: 50%; left: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); object-fit: contain; }
+/* 남은 시간 칩. 이벤트 상세 머리(MapHero)의 맵 면도 이 클래스를 그대로 쓴다: 놓인 틀(position: relative)의 왼쪽 위다 */
 .isg-event__left {
   position: absolute;
   top: var(--space-8);

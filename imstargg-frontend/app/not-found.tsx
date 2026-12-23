@@ -7,7 +7,7 @@ import { PAGE_CONTENT } from "@/shell/pageContent";
 export default function NotFound() {
   return (
     <>
-      <SiteHeader current="none" variant="root" />
+      <SiteHeader menu={null} />
       <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 md:pt-32 md:pb-48`}>
         <StateView
           type="not-found"

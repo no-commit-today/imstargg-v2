@@ -1,0 +1,105 @@
+<!-- @dsCard group="화면 부품" height=1018 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PageHead</title>
+<style>
+  /* 띠는 화면 폭을 다 쓰므로 좌우 여백을 두지 않는다. 띠 견본은 모양을 고정하지 않고 이 화면의 폭을 따른다 */
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16) 0; }
+  .pv-label { margin: 0 0 var(--space-8); padding: 0 var(--gutter-mobile); font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .pv-mobile { max-width: 390px; }
+  .pv-content { padding: 0 var(--gutter-mobile); }
+  /* 첫 묶음의 제목 줄과 맵 이름 칸을 한 줄에 두는 것은 화면이 한다. 744 미만에는 칸이 없다 */
+  .pv-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+  .pv-search.pv-search { display: none; flex: 0 1 240px; }
+  @media (min-width: 744px) { .pv-content, section:not(.pv-mobile) > .pv-label { padding: 0 var(--gutter-desktop); } .pv-search.pv-search { display: flex; } }
+</style>
+</head>
+<body>
+<div class="pv">
+  <section>
+    <p class="pv-label">브롤러 목록 · 744 이상에만 보이는 머리(744 미만은 화면 낭독기가 읽는 제목만)</p>
+    <header class="isg-pagehead isg-pagehead--desktop">
+      <div class="isg-pagehead__in">
+        <div class="isg-pagehead__text">
+          <h1 class="isg-page-title">브롤러</h1>
+          <p class="isg-pagehead__desc data" data-only="desktop">브롤러를 누르면 어려운 상대와 좋은 조합, 빌드까지 볼 수 있어요</p>
+          <p class="isg-pagehead__meta" data-only="desktop">1,284,302전투 · 최근 업데이트: 2시간 전</p>
+        </div>
+        <div class="isg-pagehead__art" aria-hidden="true" data-only="desktop"><img src="@game/colt_default" alt="" style="--h: 106px"><img src="@game/shelly_default" alt="" style="--h: 108px"><img src="@game/spike_default" alt="" style="--h: 86px"></div>
+      </div>
+    </header>
+  </section>
+  <section>
+    <p class="pv-label">브롤러 목록 · 통계 준비 중(전투 수 줄 없음)</p>
+    <header class="isg-pagehead isg-pagehead--desktop">
+      <div class="isg-pagehead__in">
+        <div class="isg-pagehead__text">
+          <h1 class="isg-page-title">브롤러</h1>
+          <p class="isg-pagehead__desc data" data-only="desktop">브롤러를 누르면 어려운 상대와 좋은 조합, 빌드까지 볼 수 있어요</p>
+        </div>
+        <div class="isg-pagehead__art" aria-hidden="true" data-only="desktop"><img src="@game/colt_default" alt="" style="--h: 106px"><img src="@game/shelly_default" alt="" style="--h: 108px"><img src="@game/spike_default" alt="" style="--h: 86px"></div>
+      </div>
+    </header>
+  </section>
+  <section>
+    <p class="pv-label">이벤트 목록</p>
+    <header class="isg-pagehead">
+      <div class="isg-pagehead__in">
+        <div class="isg-pagehead__text">
+          <h1 class="isg-page-title">이벤트</h1>
+          <p class="isg-pagehead__desc data" data-only="all">맵을 누르면 그 맵에서 강한 브롤러를 볼 수 있어요</p>
+        </div>
+        <div class="isg-pagehead__art" aria-hidden="true" data-only="desktop"><img src="@game/treasure_map_pin" alt="" style="--h: 106px"></div>
+      </div>
+    </header>
+  </section>
+  <section>
+    <p class="pv-label">랭킹 · 744 이상은 제목 앞에 순위표 그림</p>
+    <header class="isg-pagehead">
+      <div class="isg-pagehead__in">
+        <div class="isg-pagehead__text">
+          <h1 class="isg-page-title"><img class="isg-pagehead__icon" src="@game/icon_leaderboards" alt="" data-only="desktop">트로피 랭킹</h1>
+          <p class="isg-pagehead__desc data" data-only="all">트로피가 가장 많은 플레이어 200명이에요</p>
+        </div>
+        <div class="isg-pagehead__art" aria-hidden="true" data-only="desktop"><img src="@game/champie_trophy_pin" alt="" style="--h: 104px"></div>
+      </div>
+    </header>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 이벤트 목록</p>
+    <header class="isg-pagehead" data-shape="mobile">
+      <div class="isg-pagehead__in">
+        <div class="isg-pagehead__text">
+          <h1 class="isg-page-title">이벤트</h1>
+          <p class="isg-pagehead__desc data">맵을 누르면 그 맵에서 강한 브롤러를 볼 수 있어요</p>
+        </div>
+        <div class="isg-pagehead__art" aria-hidden="true"><img src="@game/treasure_map_pin" alt="" style="--h: 106px"></div>
+      </div>
+    </header>
+  </section>
+  <section class="pv-mobile">
+    <p class="pv-label">744 미만 · 랭킹</p>
+    <header class="isg-pagehead" data-shape="mobile">
+      <div class="isg-pagehead__in">
+        <div class="isg-pagehead__text">
+          <h1 class="isg-page-title"><img class="isg-pagehead__icon" src="@game/icon_leaderboards" alt="">트로피 랭킹</h1>
+          <p class="isg-pagehead__desc data">트로피가 가장 많은 플레이어 200명이에요</p>
+        </div>
+        <div class="isg-pagehead__art" aria-hidden="true"><img src="@game/champie_trophy_pin" alt="" style="--h: 104px"></div>
+      </div>
+    </header>
+  </section>
+  <section>
+    <p class="pv-label">절 제목과 짧은 설명 · 744 이상은 첫 묶음 오른쪽 끝에 맵 이름 칸</p>
+    <div class="pv-content pv-row"><div class="isg-sectionhead"><h2>현재 진행 중</h2><p>곧 끝나는 맵부터 보여요</p></div><label class="isg-search pv-search" data-only="desktop"><svg data-icon="search"></svg><input class="isg-search__input" type="search" placeholder="맵 이름" aria-label="맵 이름 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg data-icon="x"></svg></button></label></div>
+  </section>
+  <section>
+    <p class="pv-label">절 제목과 짧은 설명</p>
+    <div class="pv-content"><div class="isg-sectionhead"><h2>경쟁전 맵</h2><p>이번 시즌 경쟁전에 나오는 맵이에요</p></div></div>
+  </section>
+</div>
+</body>
+</html>

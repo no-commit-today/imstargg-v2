@@ -9,7 +9,7 @@
   - 실패(`error`): 레온 식은땀 `leon_phew_pin`(쪽 전체의 불러오기 실패와 같은 핀). 실패를 빨강으로 알리던 아이콘은 없다: 문구와 '다시 시도' 가 알린다.
   - 기록 없음(`empty`): 포코 우는 `poco_sad_pin`.
   - 필터 · 검색 결과 없음(`no-result`): 쉘리 식은땀 `shelly_phew_pin`.
-  - 데이터 부족(`insufficient`): 8비트 우는 `8bit_sad_pin`. 자리가 작은 표 칸과 브롤러 상세 머리(1024 이상)의 데이터 부족은 선 아이콘 `circle-dashed` 그대로다.
+  - 데이터 부족(`insufficient`): 8비트 우는 `8bit_sad_pin`. 브롤러 상세의 머리(1024 이상) · 지표 카드(1024 미만)의 데이터 부족은 선 아이콘 `circle-dashed` 그대로다.
   - 준비 중(`preparing`): 샌디 기본 `sandy_pin`.
   - 미지원 모드(`unsupported`): 모티스 이마 짚는 `mortis_facepalm_pin`.
 - 글이 뜻을 전하므로 핀은 꾸밈 그림(`alt=""`)이다. 불러오지 못하면 핀을 빼고 문구만 남긴다.

@@ -55,6 +55,7 @@ describe("joinBrawlerRows", () => {
       tierScore: 80,
       winRate: 0.558,
       pickRate: 0.094,
+      starPlayerRate: 0.1,
       battleCount: 120640,
       banRate: null,
     });
@@ -71,10 +72,10 @@ describe("joinBrawlerRows", () => {
 });
 
 const ROWS: BrawlerStatRow[] = [
-  { brawler: COLT, tier: "S", tierScore: 80, winRate: 0.558, pickRate: 0.094, battleCount: 120640 , banRate: null },
-  { brawler: PAM, tier: "S", tierScore: 80, winRate: 0.554, pickRate: 0.079, battleCount: 101452 , banRate: null },
-  { brawler: FRANK, tier: "A", tierScore: 60, winRate: 0.551, pickRate: 0.062, battleCount: 79624 , banRate: null },
-  { brawler: EL_PRIMO, tier: "D", tierScore: 10, winRate: 0.478, pickRate: 0.124, battleCount: 30814 , banRate: null },
+  { brawler: COLT, tier: "S", tierScore: 80, winRate: 0.558, pickRate: 0.094, starPlayerRate: 0.182, battleCount: 120640, banRate: null },
+  { brawler: PAM, tier: "S", tierScore: 80, winRate: 0.554, pickRate: 0.079, starPlayerRate: 0.146, battleCount: 101452, banRate: null },
+  { brawler: FRANK, tier: "A", tierScore: 60, winRate: 0.551, pickRate: 0.062, starPlayerRate: 0.179, battleCount: 79624, banRate: null },
+  { brawler: EL_PRIMO, tier: "D", tierScore: 10, winRate: 0.478, pickRate: 0.124, starPlayerRate: 0.163, battleCount: 30814, banRate: null },
 ];
 
 describe("filterBrawlerRows", () => {
@@ -117,7 +118,7 @@ describe("sortBrawlerRows", () => {
     ]);
   });
 
-  it("승률 · 픽률 · 전투로 정렬한다", () => {
+  it("승률 · 픽률 · 스타플레이어 · 전투로 정렬한다", () => {
     expect(names(sortBrawlerRows(ROWS, { key: "winRate", order: "ascending" }))).toEqual([
       "엘 프리모",
       "프랭크",
@@ -129,6 +130,12 @@ describe("sortBrawlerRows", () => {
       "콜트",
       "팸",
       "프랭크",
+    ]);
+    expect(names(sortBrawlerRows(ROWS, { key: "starPlayerRate", order: "descending" }))).toEqual([
+      "콜트",
+      "프랭크",
+      "엘 프리모",
+      "팸",
     ]);
     expect(names(sortBrawlerRows(ROWS, { key: "battleCount", order: "descending" }))).toEqual([
       "콜트",
@@ -182,6 +189,7 @@ describe("toRowView", () => {
       tier: "S",
       winRate: "55.8%",
       pickRate: "9.4%",
+      starPlayerRate: "18.2%",
       battles: "120,640",
       banRate: null,
     });
@@ -191,11 +199,6 @@ describe("toRowView", () => {
     expect(toRowView({ ...ROWS[0], banRate: 0.636 }).banRate).toBe("63.6%");
     expect(toRowView({ ...ROWS[0], banRate: 0 }).banRate).toBe("0.0%");
     expect(toRowView(ROWS[0]).banRate).toBeNull();
-  });
-
-  it("상대하기 어려운 브롤러 묶음(데스크탑 열)은 뷰모델에 없다", () => {
-    const view = toRowView(ROWS[0]) as unknown as Record<string, unknown>;
-    expect(Object.keys(view).some((k) => /counter|enem/i.test(k))).toBe(false);
   });
 });
 

@@ -6,7 +6,6 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/imstargg/tokens.css">
 <link rel="stylesheet" href="ds/imstargg/components/bundle.css">
-<link rel="stylesheet" href="ds/imstargg/components/ProfileHero.css">
 <link rel="stylesheet" href="layout.css">
 </head>
 <body>
@@ -19,8 +18,6 @@ body{margin:0}
 .l-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-num { font-variant-numeric: tabular-nums; text-align: right; justify-self: end; }
 .l-tag { display: inline-flex; align-items: center; flex: none; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6); background: var(--control-bg); color: var(--ink-2); }
-/* 머리(ProfileHero)는 화면 폭을 다 쓴다: main 은 폭을 묶지 않고, 머리 아래 내용만 l-main-* 로 묶는다 */
-.l-grow { flex: 1; min-width: 0; }
 /* 최근 25전투에서 나온 카드(요약 · 모드별 승률): 목록 상태가 '기록 없음' · '불러오기 실패'면 숨긴다(디자인 시스템 RecentSummary) */
 :is([data-list="empty"], [data-list="error"]) .l-recent { display: none; }
 /* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. (점검 F2).
@@ -58,7 +55,7 @@ body{margin:0}
 </style>
 </helmet>
 <div class="l-page" data-theme="{{theme}}" data-board="mobile" data-view="{{view}}">
-  <dc-import name="TopBarMobile" mode="sub" title="브롤 연구소" hint-size="100%,48px"></dc-import>
+  <dc-import name="TopBarMobile" current="ranking" detail="{{true}}" hint-size="100%,48px"></dc-import>
   <main class="l-grow">
   <section class="isg-profile" data-shape="mobile" aria-labelledby="club-name"><div class="isg-profile__band"><div class="isg-profile__inner" data-theme="dark"><div class="isg-profile__row"><span class="isg-avatar isg-avatar--64 isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">브</span><img class="isg-avatar__img l-contain" src="/_blob/9b432c72f1a8e97a775741faf7e74696" alt=""></span><div class="isg-profile__who"><h1 id="club-name" class="isg-profile__name">브롤 연구소</h1><div class="isg-profile__tagline"><span>#2YQ8L0CC</span><button class="isg-btn isg-btn--icon isg-btn--dense" type="button" aria-label="태그 #2YQ8L0CC 복사"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></div><span class="l-tag caption">가입 신청 필요</span></div><div class="isg-refresh isg-refresh--end" data-state="ready"><button class="isg-btn isg-btn--primary" type="button"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>갱신</button><div class="isg-refresh__info"><p class="isg-refresh__meta">최근 업데이트: 10분 전</p></div></div></div></div></div><div class="isg-profile__inner"><dl class="isg-profile__records"><div class="isg-profile__record"><dt class="isg-profile__label">총 트로피</dt><dd class="isg-profile__value"><img src="/_blob/f50c798cd61b03670820b1e49add0b3c" alt="">1,024,330</dd></div><div class="isg-profile__record"><dt class="isg-profile__label">멤버</dt><dd class="isg-profile__value">28/30</dd><dd class="isg-profile__sub">빈자리 2</dd></div><div class="isg-profile__record"><dt class="isg-profile__label">평균 트로피</dt><dd class="isg-profile__value">36,583</dd></div><div class="isg-profile__record"><dt class="isg-profile__label">필요 트로피</dt><dd class="isg-profile__value">30,000</dd></div></dl></div></section>
   <div class="l-main-mobile l-stack-16" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">
@@ -68,11 +65,10 @@ body{margin:0}
     <details class="isg-card isg-card--fold" data-shape="mobile"><summary class="isg-card__head"><h2 class="isg-card__title">클럽 소개</h2><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="isg-card__body"><p class="body-compact l-reset">매일 저녁 9시 클럽 리그 함께 · 주간 클럽 퀘스트 참여 필수 · 3주 미접속 시 정리합니다 · 경쟁전 같이 할 분 환영, 디스코드 공지방에서 시간 맞춰요 · 신입은 첫 주 시니어가 함께 돌며 맵·조합을 알려 드립니다 · 비매너 채팅은 바로 내보냅니다</p></div></details>
   </div>
   </main>
-  <dc-import name="FooterMobile" hint-size="100%,324px"></dc-import>
-  <dc-import name="TabBarMobile" current="ranking" hint-size="100%,0px"></dc-import>
+  <dc-import name="FooterMobile" hint-size="100%,260px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["members","dist"],"default":"members"},"$preview":{"width":390,"height":2300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["members","dist"],"default":"members"},"$preview":{"width":390,"height":1580}}'>
 class Component extends DCLogic {
   renderVals() {
     // view: 보기 전환(세그먼트). members 멤버 표 · dist 트로피 분포

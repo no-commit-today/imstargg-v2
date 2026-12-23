@@ -14,7 +14,7 @@ export const RANKING_TOP = 5;
 export interface RankingRowView {
   key: string;
   rank: number;
-  /** 순위 변동(양수가 오름). 지난 랭킹에 없던 줄은 "new"('신규', 랭킹 화면과 같다). */
+  /** 순위 변동(양수가 오름, 0 이면 보이지 않는다). 지난 랭킹에 없던 줄은 "new"('신규', 랭킹 화면과 같다). */
   change: number | "new";
   name: string;
   href: string;

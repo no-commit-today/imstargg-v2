@@ -178,6 +178,22 @@ describe("PlayerBrawlersScreen", () => {
     expect(rowNames()).toHaveLength(4);
   });
 
+  it("744 미만의 접힌 줄: 펼쳐 역할을 고르면 표를 거르고 접히며, 줄에 그 역할의 승률 · 전투 수가 선다", async () => {
+    const user = userEvent.setup();
+    useStats({});
+    renderScreen();
+    const line = document.querySelector<HTMLDetailsElement>("details.isg-rolefold__line")!;
+    const summary = line.querySelector("summary")!;
+    expect(line.open).toBe(false);
+    expect(summary).toHaveTextContent("역할 전체 역할60.5%223전투");
+    line.open = true;
+    await user.click(screen.getByRole("radio", { name: /서포터/ }));
+    expect(rowNames()).toEqual(["팸"]);
+    expect(line.open).toBe(false);
+    expect(summary).toHaveFocus();
+    expect(summary).toHaveTextContent("역할 서포터58.0%81전투");
+  });
+
   it("정렬 셀렉트 · 방향 버튼 · 표 머리 정렬", async () => {
     const user = userEvent.setup();
     useStats({});
@@ -345,7 +361,7 @@ describe("PlayerBrawlersScreen", () => {
 });
 
 /*
- * 정렬 움직임(FLIP): jsdom 은 배치를 하지 않아 offsetTop 이 늘 0 이다. 행 자리를 형제 차례 × 48px 로 두어
+ * 정렬 움직임(FLIP): jsdom 은 배치를 하지 않아 offsetTop · offsetHeight 가 늘 0 이다. 행 자리를 형제 차례 × 48px 로 두어
  * 정렬 전에 자리를 쟀는지(capture)를 행의 isg-move 로 본다(useRowMove.test 와 같은 가짜).
  */
 describe("PlayerBrawlersScreen — 정렬 움직임", () => {
@@ -358,8 +374,11 @@ describe("PlayerBrawlersScreen — 정렬 움직임", () => {
         return this.parentElement ? Array.from(this.parentElement.children).indexOf(this) * 48 : 0;
       },
     });
+    const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 48 });
     restore = () => {
       if (original) Object.defineProperty(HTMLElement.prototype, "offsetTop", original);
+      if (height) Object.defineProperty(HTMLElement.prototype, "offsetHeight", height);
     };
   });
   afterEach(() => restore?.());

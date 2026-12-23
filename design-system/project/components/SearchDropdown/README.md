@@ -25,7 +25,7 @@
 - `#태그` 로 찾아 아래 줄(`.isg-searchdrop__sub` · 표의 `.isg-table__sub`)의 태그가 맞으면 그 부분도 `<mark>` 로 감싼다. 일치 글자만 `ink` · 굵게, 나머지 아래 줄 글자는 `ink-3` 그대로다. 마크업은 `<mark>#태그</mark>` 하나다.
 - 긴 이름(최대 15자)과 작은 줄은 말줄임으로 끝낸다.
 - 744 이상에서는 `isg-float` 로 띄운다. 목록 폭은 검색 칸과 같고 480px 을 넘지 않는다. 높이는 화면의 70% 까지이고, 넘치면 목록 안에서만 스크롤한다.
-- 744 미만에서는 `isg-float` 없이 `isg-searchdrop--page` 를 더해 헤더 아래 전체 폭에 깐다. 높이 제한이 없고 화면이 스크롤한다.
+- 744 미만에서는 검색 화면의 본문 첫 줄이 `SearchField` 이고, 그 12px 아래에 `isg-float` 없이 `isg-searchdrop--page` 를 더해 전체 폭에 깐다(좌우 거터 밖까지). 높이 제한이 없고 화면이 스크롤한다.
 - 행 높이는 56px 이상이다.
 - 결과를 기다리는 동안(입력 직후 · 응답 전)에는 틀에 `aria-busy="true"` 를 단다. 그 검색어의 묶음 머리만 두고(수 · 빈 문구 없이), 머리마다 아래에 행 한 줄 자리(56px)의 덩어리 줄 `<div class="isg-searchdrop__wait" aria-hidden="true">` 를 하나 둔다. 안에는 `<span class="isg-skeleton isg-skeleton--avatar">` 와 `<span class="isg-skeleton">`(폭 45%)을 넣는다. 덩어리는 300ms 뒤에 보인다(`StateView`). 앞 검색어의 결과는 비추지 않는다.
 - 행을 고르면(누르거나 Enter) 744 이상의 떠 있는 목록은 바로 닫힌다. 744 미만(`isg-searchdrop--page`)은 다음 쪽이 올 때까지 목록이 그대로 남는다. 다음 쪽을 기다리는 동안은 검색 칸 앞 아이콘이 진행 아이콘이 된다(`SearchField`).

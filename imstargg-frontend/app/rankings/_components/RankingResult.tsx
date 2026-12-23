@@ -17,7 +17,8 @@ export type RankingResultProps = {
   busy: boolean;
   /** 지금(요청 중인) 조건의 표 이름. 표에는 보이는 줄의 조건 이름을 단다. */
   label: string;
-  nameHeader: string;
+  /** 줄의 대상(표의 열이 갈린다). */
+  type: RankingRowView["type"];
   /** 지금 조건(국가 · 브롤러)의 열쇠. 보이는 줄의 조건이 바뀌면 표를 새로 세운다. */
   conditionKey: string;
 };
@@ -46,7 +47,7 @@ export function RankingResult({
   retry: { failed, retrying, retry, focusRef },
   busy,
   label,
-  nameHeader,
+  type,
   conditionKey,
 }: RankingResultProps) {
   // 보이는 줄의 조건(표 이름 · 표를 다시 세울 열쇠). 앞 표를 두고 받는 동안은 앞 조건이라 앞 이름이 남고,
@@ -91,7 +92,7 @@ export function RankingResult({
       <RankingTable
         key={shown.conditionKey}
         label={shown.label}
-        nameHeader={nameHeader}
+        type={type}
         rows={rows}
         busy={busy}
         focusRef={focusRef}

@@ -44,6 +44,8 @@ describe("/brawlers", () => {
     renderWithRouter(await Page(), { pathname: "/brawlers" });
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "브롤러" })).toBeInTheDocument();
+    // 머리 띠가 화면 폭을 다 쓰게 본문의 첫 자리, 폭을 묶은 내용 밖에 있다.
+    expect(main.firstElementChild).toHaveClass("isg-pagehead");
     const table = within(main).getByRole("table", { name: "브롤러 티어 표" });
     // 행 링크(행 전체를 덮는 빈 링크)의 이름이 브롤러 이름이다. 티어 없는 '나' 는 빠진다.
     const rowLinks = within(table)

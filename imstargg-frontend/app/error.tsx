@@ -11,7 +11,7 @@ import { PAGE_CONTENT } from "@/shell/pageContent";
 /**
  * 화면을 그리다 실패했을 때(보드 ErrorDesktop · ErrorMobile): 쪽 전체 상태 '문제가 발생했어요' +
  * 주 [다시 시도] · 보조 [홈으로]. 이유 · 해결 방법 문장은 두지 않는다(StateView 규칙). 루트 레이아웃 안이라
- * 하단 · 하단 탭은 그대로 있고, 페이지가 그리던 헤더만 여기서 다시 그린다.
+ * 하단은 그대로 있고, 페이지가 그리던 헤더만 여기서 다시 그린다.
  * [다시 시도] 는 서버 값을 다시 받고(router.refresh) 경계를 지운다(reset): reset 만으로는 실패한 같은 RSC 결과를 다시 그린다.
  */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -29,7 +29,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <>
-      <SiteHeader current="none" variant="root" />
+      <SiteHeader menu={null} />
       <main className={`${PAGE_CONTENT} flex-1 pt-16 pb-32 md:pt-32 md:pb-48`}>
         <StateView
           type="error"

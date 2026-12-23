@@ -1,0 +1,46 @@
+/* 목록 셋(브롤러 · 이벤트 · 랭킹)의 머리(사람 결정 2026-12-23). 한 마크업이 모든 폭을 맡는다.
+   744 미만: 쪽 바탕 위에 제목과 설명 한 줄. 744 이상: 헤더 색을 잇는 전체 폭 띠에 왼쪽은 글, 오른쪽은 비스듬한 면 위의 팬 키트 그림.
+   띠의 바탕이 폭에 따라 생기므로 안쪽에 어두운 테마를 달지 않는다: 띠 위 글자는 헤더 글자색으로 칠한다 */
+/* 설명 글자의 밝기: 두 테마에서 헤더 바탕 위의 ink-2(어두운 테마 값)와 비슷하게 맞춘다 */
+html, [data-theme] { --pagehead-desc: 75%; }
+[data-theme="dark"] { --pagehead-desc: 81%; }
+.isg-pagehead { padding: var(--space-12) var(--gutter-mobile) 0; }
+.isg-pagehead__text { display: grid; gap: var(--space-2); min-width: 0; color: var(--ink); }
+.isg-pagehead__desc { margin: 0; font-size: var(--fs-data); line-height: var(--lh-data); color: var(--ink-2); word-break: keep-all; }
+.isg-pagehead__meta { display: none; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); }
+.isg-pagehead__icon { display: none; width: 32px; height: 32px; margin-right: var(--space-8); object-fit: contain; vertical-align: -6px; }
+.isg-pagehead__art { display: none; }
+/* 그림은 자르거나 눌러 그리거나 색을 바꾸지 않는다(팬 콘텐츠 정책). --h 는 그림마다의 높이(1024 이상), 폭은 원본 비율을 따른다 */
+.isg-pagehead__art > img { position: relative; display: block; flex: none; width: auto; max-width: none; height: calc(var(--h) * var(--pagehead-scale, 1)); }
+/* 744 이상에서만 보이는 머리(브롤러 목록, 사람 결정 2026-12-23): 744 미만은 제목만 화면 밖 글자로 남고 자리를 차지하지 않는다.
+   상자를 1px 로 줄이지 않고 제 크기로 두어 통째로 가린다: 화면 낭독기의 테두리가 낱말을 따라간다 */
+.isg-pagehead--desktop { position: absolute; padding: 0; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
+.isg-pagehead--desktop .isg-pagehead__desc { display: none; }
+
+@media (min-width: 744px) {
+  /* 그림 면: 744~1023 은 248px 에 그림을 0.78배로 줄인다. 그림 셋(브롤러)과 가장 긴 설명이 744 에 함께 든다 */
+  .isg-pagehead:not([data-shape="mobile"]) { --pagehead-art: 248px; --pagehead-cut: 32px; --pagehead-gap: var(--space-8); --pagehead-scale: 0.78; position: static; padding: 0; background: var(--header-bg); clip-path: none; white-space: normal; pointer-events: auto; }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__in { position: relative; display: flex; align-items: center; max-width: var(--content-max); height: 116px; margin: 0 auto; padding: 0 var(--gutter-desktop) var(--space-12); }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__text { max-width: calc(100% - var(--pagehead-art) - var(--space-24)); color: var(--header-ink); }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__desc { display: block; font-size: var(--fs-body); line-height: var(--lh-body); color: color-mix(in srgb, var(--header-ink) var(--pagehead-desc), var(--header-bg)); }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__meta { display: block; color: var(--header-ink-2); }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__icon { display: inline-block; }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__art { position: absolute; top: 0; right: var(--gutter-desktop); bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: var(--pagehead-gap); width: var(--pagehead-art); }
+  .isg-pagehead:not([data-shape="mobile"]) .isg-pagehead__art::before { content: ""; position: absolute; inset: 0; background: var(--header-field); clip-path: polygon(var(--pagehead-cut) 0, 100% 0, calc(100% - var(--pagehead-cut)) 100%, 0 100%); }
+}
+@media (min-width: 1024px) {
+  .isg-pagehead:not([data-shape="mobile"]) { --pagehead-art: 380px; --pagehead-cut: 44px; --pagehead-gap: var(--space-12); --pagehead-scale: 1; }
+}
+.isg-pagehead[data-shape="desktop"] { --pagehead-art: 380px; --pagehead-cut: 44px; --pagehead-gap: var(--space-12); --pagehead-scale: 1; position: static; padding: 0; background: var(--header-bg); clip-path: none; white-space: normal; pointer-events: auto; }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__in { position: relative; display: flex; align-items: center; max-width: var(--content-max); height: 116px; margin: 0 auto; padding: 0 var(--gutter-desktop) var(--space-12); }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__text { max-width: calc(100% - var(--pagehead-art) - var(--space-24)); color: var(--header-ink); }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__desc { display: block; font-size: var(--fs-body); line-height: var(--lh-body); color: color-mix(in srgb, var(--header-ink) var(--pagehead-desc), var(--header-bg)); }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__meta { display: block; color: var(--header-ink-2); }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__icon { display: inline-block; }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__art { position: absolute; top: 0; right: var(--gutter-desktop); bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: var(--pagehead-gap); width: var(--pagehead-art); }
+.isg-pagehead[data-shape="desktop"] .isg-pagehead__art::before { content: ""; position: absolute; inset: 0; background: var(--header-field); clip-path: polygon(var(--pagehead-cut) 0, 100% 0, calc(100% - var(--pagehead-cut)) 100%, 0 100%); }
+
+/* 절 제목 + 짧은 설명 한 줄(이벤트 목록의 두 묶음). 좁아서 한 줄에 들지 않으면 설명이 제목 아래로 내려간다 */
+.isg-sectionhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-8); min-width: 0; }
+.isg-sectionhead > h2 { margin: 0; font-size: var(--fs-card-title); line-height: var(--lh-card-title); font-weight: 700; }
+.isg-sectionhead > p { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); word-break: keep-all; }

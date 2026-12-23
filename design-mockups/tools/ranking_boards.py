@@ -3,13 +3,15 @@
 실행: python3 -I design-mockups/tools/ranking_boards.py
 - 플레이어 탭만 그린다(와이어프레임 그대로). 클럽 · 브롤러별 탭은 링크만 있다.
 - 이름 · 클럽은 와이어프레임 예시다(실제 랭킹 이름을 쓰지 않는다). 아이콘 그림은 서비스 CDN 의 플레이어 아이콘이다.
-- 표는 브롤러 상세의 '콜트 랭킹'(brawler_boards.ranking_card)과 같은 네 열이다. 모든 폭에서 네 열이고 펼침이 없다
-  (DataTable README: 랭킹은 숨는 열이 없는 표).
+- 표(디자인 시스템 isg-table--ranking, 결정 기록 78장): 순위 칸에 1 · 2 · 3 배지, 변동은 바뀐 행에만 순위 아래. 클럽은 두 자리에 같은 이름을 넣고 폭이 하나만 보인다:
+  744 이상은 끝 열, 미만은 이름 아래.
+- 1200 이상은 옆 칸 300 에 한국 TOP 5 · 클럽 TOP 5. 지금 고른 것이 글로벌 플레이어라 둘 다 겹치지 않는다.
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
+import parts  # noqa: E402
 import stage3_common as c  # noqa: E402
 
 # (순위, 변동, 이름, 클럽, 트로피, 아이콘 번호). 변동 None = 신규, 0 = 변동 없음. 아이콘 None = 첫 글자(와이어프레임 17위)
@@ -35,18 +37,9 @@ ROWS = [
     (19, -2, "단팥빵", "새벽 브롤", 88142, "28000020"),
     (20, 0, "Blitz", "서울 스타즈", 87598, "28001238"),
 ]
-UPDATED = "최근 업데이트: 1시간 전"
-
-
-def delta(move):
-    """DS Delta. 신규(null)는 flat 모양에 '신규'(aria-hidden) + 화면 밖 '신규 진입'이다(디자인 시스템 Delta, 요청 10 반영판)."""
-    if move is None:
-        return '<span class="isg-delta isg-delta--flat"><span aria-hidden="true">신규</span><span class="isg-sr">신규 진입</span></span>'
-    if move == 0:
-        return '<span class="isg-delta isg-delta--flat"><span aria-hidden="true">–</span><span class="isg-sr">변동 없음</span></span>'
-    if move > 0:
-        return '<span class="isg-delta isg-delta--up"><span aria-hidden="true">▲ %d</span><span class="isg-sr">%d계단 오름</span></span>' % (move, move)
-    return '<span class="isg-delta isg-delta--down"><span aria-hidden="true">▼ %d</span><span class="isg-sr">%d계단 내림</span></span>' % (-move, -move)
+# 옆 칸(와이어프레임 예시 값). 한국 순위는 글로벌 표의 값보다 낮고, 클럽 트로피는 멤버 서른의 합이라 자릿수가 크다
+KOREA = [("김두부", 86940, "28000402"), ("모찌", 86215, "28001239"), ("한강라면", 85730, "28000139"), ("Sonic", 84902, "28000210"), ("노을", 84466, "28001370")]
+CLUBS = [("별빛 클럽", 2684120, "8000029"), ("새벽 브롤", 2651904, "8000023"), ("서울 스타즈", 2640337, "8000018"), ("한강 크루", 2598210, "8000021"), ("Team Nova KR", 2571866, "example_0")]
 
 
 def face(name, pid):
@@ -59,20 +52,19 @@ def table(shape):
     href = "PlayerDesktop.dc.html" if shape == "desktop" else "PlayerMobile.dc.html"
     rows = []
     for rank, move, name, club, trophies, pid in ROWS:
-        rows.append('          <tr class="isg-table__row"><td class="isg-table__rank isg-col-rank">%d</td><td>%s</td>'
-                    '<td><div class="isg-table__who">%s<div class="isg-table__name"><span class="isg-table__title">%s</span>'
-                    '<span class="isg-table__sub">%s</span></div></div><a class="isg-table__link" href="%s" aria-label="%s"></a></td>'
-                    '<td class="isg-num"><span class="isg-table__strong">%s</span></td></tr>\n'
-                    % (rank, delta(move), face(name, pid), name, club or "클럽 없음", href, name, c.num(trophies)))
+        club = club or "클럽 없음"
+        rows.append('          <tr class="isg-table__row"><td class="isg-table__rank isg-col-rank">%s</td>'
+                    '<td><div class="isg-table__who">%s<div class="isg-table__name"><span class="isg-table__title">%s</span><span class="isg-table__sub isg-table__sub-mobile">%s</span></div></div>'
+                    '<a class="isg-table__link" href="%s" aria-label="%s"></a></td>'
+                    '<td class="isg-num"><span class="isg-table__strong">%s</span></td><td class="isg-col-club isg-col-desktop">%s</td></tr>\n'
+                    % (parts.rank_cell(rank, move), face(name, pid), name, club, href, name, c.num(trophies), club))
     # 실제 화면은 받은 200줄을 한 번에 다 보인다(사람 결정 2026-12-20, 결정 기록 77장). 보드는 예시 20줄만 그린다.
-    return ('    <div class="isg-card" data-shape="%s">\n'
-            '    <div class="isg-table-wrap">\n'
-            '      <table class="isg-table" data-shape="%s" aria-label="한국 플레이어 트로피 랭킹">\n'
-            '        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th class="isg-col-num" scope="col">변동</th>'
-            '<th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th></tr></thead>\n'
+    return ('    <div class="isg-table-wrap">\n'
+            '      <table class="isg-table isg-table--ranking" data-shape="%s" aria-label="글로벌 플레이어 트로피 랭킹">\n'
+            '        <thead><tr><th class="isg-col-rank" scope="col">순위</th>'
+            '<th class="isg-col-name" scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th><th class="isg-col-club isg-col-desktop" scope="col">클럽</th></tr></thead>\n'
             '        <tbody>\n%s        </tbody>\n      </table>\n    </div>\n'
-            '    </div>\n'
-            % (shape, shape, "".join(rows)))
+            % (shape, "".join(rows)))
 
 
 def tabs(shape):
@@ -85,29 +77,33 @@ def tabs(shape):
 
 def filters(shape):
     return ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="거르기">%s</div>'
-            % (shape, c.select("국가", "한국")))
+            % (shape, c.select("국가", "글로벌")))
 
 
-CSS = '''/* 와이어프레임의 960 가운데 묶음을 800 왼쪽 정렬로: 이름과 트로피 사이가 벌어지고, 가운데 묶음은 다른 화면과 시작선이 어긋났다(조사 2.4, 외부 검토 2026-12-06) */
-.l-rank { width: 100%; max-width: 800px; }
-/* 제목 앞 순위표 그림(팬 키트 icon_leaderboards, 꾸밈. 사람 지시 2026-12-13, 결정 기록 69장) */
-.l-title-icon { width: 32px; height: 32px; margin-right: var(--space-8); vertical-align: -6px; object-fit: contain; }
+CSS = '''.l-contain { object-fit: contain; }
 '''
 
 
+def side():
+    korea = [parts.top_row(i, face(n, pid), n, c.num(t), "PlayerDesktop.dc.html") for i, (n, t, pid) in enumerate(KOREA, 1)]
+    clubs = [parts.top_row(i, '<span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">%s</span>'
+                              '<img class="isg-avatar__img l-contain" src="%s" alt=""></span>' % (n[0], c.ASSETS["club"][b]), n, c.num(t), "ClubDesktop.dc.html")
+             for i, (n, t, b) in enumerate(CLUBS, 1)]
+    return (parts.side_card("한국 TOP 5", korea, "#korea", card_id="side-korea")
+            + parts.side_card("클럽 TOP 5", clubs, "#clubs", card_id="side-clubs"))
+
+
 def desktop():
-    main = ('    <div class="l-rank l-stack-24">\n'
-            '    <div class="l-stack-4"><h1 class="title-1 l-reset"><img class="l-title-icon" src="%s" alt="">랭킹</h1><p class="small l-reset" style="color: var(--ink-2)">%s</p></div>\n'
-            '    %s\n    %s\n%s    </div>\n') % (c.ASSETS["fankit"]["icon_leaderboards"], UPDATED, tabs("desktop"), filters("desktop"), table("desktop"))
-    return c.head("랭킹 — 데스크탑", CSS) + c.page_desktop("ranking", main) + c.tail((1440, 1800))
+    row = '<div class="isg-tabrow">%s%s</div>' % (tabs("desktop"), filters("desktop"))
+    main = "    %s\n" % parts.cols(row + "\n" + table("desktop"), side(), "다른 랭킹")
+    return (c.head("랭킹 — 데스크탑", CSS) + c.page_desktop("ranking", main, main_cls="", pad_top="var(--space-20)", hero=parts.page_head("desktop", "ranking"))
+            + c.tail((1440, 1640)))
 
 
 def mobile():
-    main = ('    <h1 class="isg-sr">랭킹</h1>\n'
-            '    %s\n'
-            '    <div class="l-stack-8">%s<p class="caption l-reset" style="align-self: flex-end; color: var(--ink-2)">%s</p></div>\n'
-            '%s') % (tabs("mobile"), filters("mobile"), UPDATED, table("mobile"))
-    return c.head("랭킹 — 모바일", CSS) + c.page_mobile("ranking", main, main_cls="l-stack-16") + c.tail((390, 2300))
+    main = '    <div class="isg-tabrow">%s%s</div>\n%s' % (tabs("mobile"), filters("mobile"), table("mobile"))
+    return c.head("랭킹 — 모바일", CSS) + c.page_mobile("ranking", main, main_cls="l-stack-12", pad_top="var(--space-12)",
+                                                               hero=parts.page_head("mobile", "ranking")) + c.tail((390, 1460))
 
 
 if __name__ == "__main__":

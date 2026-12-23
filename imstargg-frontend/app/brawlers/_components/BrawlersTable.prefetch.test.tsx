@@ -28,7 +28,7 @@ const brawler = (id: number, name: string): Brawler => ({
   portraitImageUrl: null,
   pinImageUrl: null,
 });
-const row = (b: Brawler): BrawlerStatRow => ({ brawler: b, tier: "A", tierScore: 60, winRate: 0.55, pickRate: 0.05, battleCount: 1000, banRate: null });
+const row = (b: Brawler): BrawlerStatRow => ({ brawler: b, tier: "A", tierScore: 60, winRate: 0.55, pickRate: 0.05, starPlayerRate: 0.1, battleCount: 1000, banRate: null });
 
 /**
  * 운영 모드로 목록 표를 그린다. 대조로 기본 링크(`control`)를 함께 둔다: 그것이 미리 받아지면 미리 받기가 돌고 있다.

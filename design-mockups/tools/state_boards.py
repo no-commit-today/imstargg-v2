@@ -3,7 +3,7 @@
 
 실행: python3 -I design-mockups/tools/state_boards.py
 - 디자인 시스템 StateView 의 쪽 전체 상태(isg-state--page, 요청 10 반영판 1796568105-26a2)를 쓴다: 그림 → (404 · 태그) → 제목 → 버튼 줄 → 상태 줄.
-- 헤더 · 하단 탭은 켜지 않는다(none). 모바일 여섯 보드 모두 하단을 둔다(결정 기록 3장).
+- 헤더의 메뉴는 켜지 않는다(none). 모바일 여섯 보드 모두 하단을 둔다(결정 기록 3장).
 - 그림은 팬 키트의 브롤러 감정 핀이다(사람 댓글 2026-12-06 "팬킷에서 … 거스가 우는 모습? 등 고려해봐", 결정 기록 47장).
   사람 댓글 2026-12-07 "에드거나 오티스나 … 사람들이 좋아하는 브롤러들의 이미지를 섞어서"로 거스 하나에서 화면마다 다른 브롤러로 바꿨다(결정 기록 59장).
   감정은 그대로다: 404 는 에드거 우는 핀, 아직 모으지 않음 · 불러오는 중은 오티스 기본 핀, 불러오기 실패는 레온 식은땀 핀,
@@ -49,8 +49,8 @@ def art(*pins):
 
 
 def page(shape, title, main, attrs, kind, extra=None, computed=None, size=None, after=""):
-    """kind: 쪽 상태의 data-kind. after: 가운데 정렬 묶음 밖에 둘 것(대화상자). 묶음 안에 두면 text-align 을 물려받는다(새 눈 검토 1)."""
-    body = '    <div class="isg-state isg-state--page" data-kind="%s" data-shape="%s">\n%s    </div>\n%s' % (kind, shape, main, after)
+    """kind: 쪽 상태의 data-type. after: 가운데 정렬 묶음 밖에 둘 것(대화상자). 묶음 안에 두면 text-align 을 물려받는다(새 눈 검토 1)."""
+    body = '    <div class="isg-state isg-state--page" data-type="%s" data-shape="%s">\n%s    </div>\n%s' % (kind, shape, main, after)
     if shape == "desktop":
         frame = c.page_desktop("none", body, attrs=attrs, main_cls="", pad_top="var(--space-32)")
     else:

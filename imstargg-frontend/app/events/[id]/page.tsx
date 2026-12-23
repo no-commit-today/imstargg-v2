@@ -54,8 +54,8 @@ export default async function Page({ params }: Params) {
           { name: data.event.mapName, path: routes.event(id) },
         ])}
       />
-      <SiteHeader current="events" variant="sub" title={data.event.mapName} />
-      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-16 pt-16 pb-32 md:gap-24 md:pt-24 md:pb-48`}>
+      <SiteHeader menu="events" parent />
+      <main className={`${PAGE_CONTENT} flex flex-1 flex-col gap-12 pt-12 pb-32 md:gap-24 md:pt-24 md:pb-48`}>
         <EventScreen {...data} />
       </main>
     </>

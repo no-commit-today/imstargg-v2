@@ -1,4 +1,4 @@
-<!-- @dsCard group="데이터 표시" height=2036 -->
+<!-- @dsCard group="데이터 표시" height=2906 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -7,45 +7,49 @@
 <title>DataTable</title>
 <style>
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
-  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+  .pv { --table-sticky-top: 0px; } /* 미리보기에는 상단 바가 없다: 744 미만에서도 머리줄이 제자리(미는 상자 안에서는 그 상자의 맨 위)에 선다 */
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
-  .pv-mobile { max-width: 390px; }
+  /* 폰 견본은 넓은 화면에서 둘씩 나란히 둔다. 고정을 떼면 전체 폭이 된다 */
   .pv-phone:has(.isg-table[data-shape="mobile"]) { max-width: 390px; }
+  .pv-pair { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-20); }
+  .pv-pair:has(> .pv-phone .isg-table[data-shape="mobile"]) { grid-template-columns: repeat(auto-fit, minmax(0, 390px)); }
   .pv-scroll { overflow-x: auto; padding: 4px; }
-  .pv-desktop { min-width: 900px; }
+  .pv-desktop { min-width: 908px; }
+  .pv-half { max-width: 608px; }
 </style>
 </head>
 <body>
 <div class="pv">
+  <div class="pv-pair">
   <section class="pv-phone">
-    <p class="pv-label">모바일 · 행 링크와 펼침 단추</p>
+    <p class="pv-label">브롤러 목록 · 모바일 · 역할은 그림만, 트로피 구간이라 밴률이 없다</p>
       <div class="isg-table-wrap">
-      <table class="isg-table" data-shape="mobile">
+      <table class="isg-table isg-table--fixed" data-shape="mobile" aria-label="브롤러 티어 표">
         <thead><tr>
           <th class="isg-col-rank isg-col-desktop" scope="col" data-only="desktop">순위</th>
           <th class="isg-col-name" scope="col">브롤러</th>
           <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-desktop" scope="col" data-only="desktop">상대하기 어려운 브롤러</th>
+          <th class="isg-col-wide isg-col-star isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">스타플레이어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-toggle" scope="col" data-only="mobile"><span class="isg-sr">더 보기</span></th>
         </tr></thead>
         <tbody>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">1</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/damage" alt="대미지 딜러" title="대미지 딜러"></span></div></div>
-              <a class="isg-table__link" href="#brawler-1" aria-label="콜트" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><span class="isg-table__rolename" title="대미지 딜러"><img class="isg-mark isg-table__role" src="@role/damage" alt=""><span class="isg-table__role-name">대미지 딜러</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-m-1" aria-label="콜트" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">55.8%</span></td>
             <td class="isg-num">9.4%</td>
-            <td class="isg-col-wide isg-num">120,640</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-불" aria-label="불" title="불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span></a><a class="isg-table__pin" href="#b-대릴" aria-label="대릴" title="대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span></a><a class="isg-table__pin" href="#b-엘 프리모" aria-label="엘 프리모" title="엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="콜트 더 보기" aria-expanded="true" aria-controls="mobile-d1"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">18.2%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">120,640</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="콜트 더 보기" aria-expanded="true" aria-controls="list-m-d1"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="mobile-d1">
+          <tr class="isg-table__detail" id="list-m-d1">
             <td colspan="5">
               <dl class="isg-table__dl"><div><dt>전투</dt><dd>120,640</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span>대릴</a><a class="isg-table__pin" href="#b-엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span>엘 프리모</a></span></dd></div></dl>
             </td>
@@ -53,219 +57,255 @@
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">2</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#brawler-2" aria-label="파이퍼" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/팸" alt=""></span><div class="isg-table__name"><span class="isg-table__title">팸</span><span class="isg-table__sub"><span class="isg-table__rolename" title="서포터"><img class="isg-mark isg-table__role" src="@role/support" alt=""><span class="isg-table__role-name">서포터</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-m-2" aria-label="팸" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
-            <td class="isg-num"><span class="isg-table__strong">54.9%</span></td>
-            <td class="isg-num">6.1%</td>
-            <td class="isg-col-wide isg-num">98,212</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-크로우" aria-label="크로우" title="크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span></a><a class="isg-table__pin" href="#b-에드거" aria-label="에드거" title="에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="파이퍼 더 보기" aria-expanded="false" aria-controls="mobile-d2"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">55.4%</span></td>
+            <td class="isg-num">7.9%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">14.6%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">101,452</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="팸 더 보기" aria-expanded="false" aria-controls="list-m-d2"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="mobile-d2" hidden>
+          <tr class="isg-table__detail" id="list-m-d2" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>98,212</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a><a class="isg-table__pin" href="#b-에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span>에드거</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>전투</dt><dd>101,452</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-콜트"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/콜트" alt=""></span>콜트</a><a class="isg-table__pin" href="#b-브록"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/브록" alt=""></span>브록</a><a class="isg-table__pin" href="#b-파이퍼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/파이퍼" alt=""></span>파이퍼</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">3</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><div class="isg-table__name"><span class="isg-table__title">엘 프리모</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/tank" alt="탱커" title="탱커"></span></div></div>
-              <a class="isg-table__link" href="#brawler-3" aria-label="엘 프리모" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt=""></span><div class="isg-table__name"><span class="isg-table__title">다이너마이크</span><span class="isg-table__sub"><span class="isg-table__rolename" title="투척수"><img class="isg-mark isg-table__role" src="@role/artillery" alt=""><span class="isg-table__role-name">투척수</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-m-3" aria-label="다이너마이크" data-only="all"></a>
             </td>
-            <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">53.2%</span></td>
-            <td class="isg-num">4.8%</td>
-            <td class="isg-col-wide isg-num">1,284,302</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-쉘리" aria-label="쉘리" title="쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span></a><a class="isg-table__pin" href="#b-불" aria-label="불" title="불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span></a><a class="isg-table__pin" href="#b-바이런" aria-label="바이런" title="바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="엘 프리모 더 보기" aria-expanded="false" aria-controls="mobile-d3"><svg data-icon="chevron-down"></svg></button></td>
+            <td><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></td>
+            <td class="isg-num"><span class="isg-table__strong">52.4%</span></td>
+            <td class="isg-num">3.9%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">20.6%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">50,087</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="다이너마이크 더 보기" aria-expanded="false" aria-controls="list-m-d3"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="mobile-d3" hidden>
+          <tr class="isg-table__detail" id="list-m-d3" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>1,284,302</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span>쉘리</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span>바이런</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>전투</dt><dd>50,087</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a><a class="isg-table__pin" href="#b-맨디"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/맨디" alt=""></span>맨디</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">4</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="legendary"><img class="isg-avatar__img" src="@portrait/키트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">키트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/support" alt="서포터" title="서포터"></span></div></div>
-              <a class="isg-table__link" href="#brawler-4" aria-label="키트" data-only="all"></a>
-            </td>
-            <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">52.7%</span></td>
-            <td class="isg-num">2.9%</td>
-            <td class="isg-col-wide isg-num">30,118</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-팽" aria-label="팽" title="팽"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팽" alt=""></span></a><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-칼" aria-label="칼" title="칼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/칼" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="키트 더 보기" aria-expanded="false" aria-controls="mobile-d4"><svg data-icon="chevron-down"></svg></button></td>
-          </tr>
-          <tr class="isg-table__detail" id="mobile-d4" hidden>
-            <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>30,118</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-팽"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팽" alt=""></span>팽</a><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-칼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/칼" alt=""></span>칼</a></span></dd></div></dl>
-            </td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank isg-col-desktop" data-only="desktop">5</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/맨디" alt=""></span><div class="isg-table__name"><span class="isg-table__title">맨디</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#brawler-5" aria-label="맨디" data-only="all"></a>
-            </td>
-            <td><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></td>
-            <td class="isg-num"><span class="isg-table__strong">51.0%</span></td>
-            <td class="isg-num">3.2%</td>
-            <td class="isg-col-wide isg-num">41,330</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-레온" aria-label="레온" title="레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span></a><a class="isg-table__pin" href="#b-크로우" aria-label="크로우" title="크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="맨디 더 보기" aria-expanded="false" aria-controls="mobile-d5"><svg data-icon="chevron-down"></svg></button></td>
-          </tr>
-          <tr class="isg-table__detail" id="mobile-d5" hidden>
-            <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>41,330</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span>레온</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a></span></dd></div></dl>
-            </td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank isg-col-desktop" data-only="desktop">6</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt=""></span><div class="isg-table__name"><span class="isg-table__title">모티스</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/assassin" alt="어쌔신" title="어쌔신"></span></div></div>
-              <a class="isg-table__link" href="#brawler-6" aria-label="모티스" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/틱" alt=""></span><div class="isg-table__name"><span class="isg-table__title">틱</span><span class="isg-table__sub"><span class="isg-table__rolename" title="투척수"><img class="isg-mark isg-table__role" src="@role/artillery" alt=""><span class="isg-table__role-name">투척수</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-m-4" aria-label="틱" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--c" role="img" aria-label="티어 C">C</span></td>
-            <td class="isg-num"><span class="isg-table__strong">47.1%</span></td>
-            <td class="isg-num">0.4%</td>
-            <td class="isg-col-wide isg-num">2,104</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__empty isg-table__hint" role="img" aria-label="데이터가 부족해요" title="데이터가 부족해요"><svg data-icon="circle-dashed"></svg></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="모티스 더 보기" aria-expanded="false" aria-controls="mobile-d6"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">49.6%</span></td>
+            <td class="isg-num">3.3%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">28.9%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">42,375</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="틱 더 보기" aria-expanded="false" aria-controls="list-m-d4"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="mobile-d6" hidden>
+          <tr class="isg-table__detail" id="list-m-d4" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>2,104</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__empty">데이터가 부족해요</span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>전투</dt><dd>42,375</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__empty">데이터가 부족해요</span></dd></div></dl>
             </td>
           </tr>
         </tbody>
       </table>
       </div>
   </section>
+  <section class="pv-phone">
+    <p class="pv-label">랭킹 · 모바일 · 1 · 2 · 3 배지, 변동은 바뀐 행에만, 클럽은 이름 아래</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table isg-table--ranking" data-shape="mobile" aria-label="글로벌 플레이어 트로피 랭킹">
+        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th><th class="isg-col-club isg-col-desktop" scope="col" data-only="desktop">클럽</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--s" role="img" aria-label="1위">1</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">M</span><img class="isg-avatar__img" src="@sample/player/icon" alt=""></span><div class="isg-table__name"><span class="isg-table__title">Moonlight</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">별빛 클럽</span></div></div>
+              <a class="isg-table__link" href="#rank-m-1" aria-label="Moonlight" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">98,412</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">별빛 클럽</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--a" role="img" aria-label="2위">2</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲2</span><span class="isg-sr">2계단 오름</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">제</span></span><div class="isg-table__name"><span class="isg-table__title">제로투</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">새벽 브롤</span></div></div>
+              <a class="isg-table__link" href="#rank-m-2" aria-label="제로투" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">97,880</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">새벽 브롤</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--b" role="img" aria-label="3위">3</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">K</span></span><div class="isg-table__name"><span class="isg-table__title">KR 하늘</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">서울 스타즈</span></div></div>
+              <a class="isg-table__link" href="#rank-m-3" aria-label="KR 하늘" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">97,215</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">서울 스타즈</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>6</span><span class="isg-delta isg-delta--flat"><span aria-hidden="true">신규</span><span class="isg-sr">신규 진입</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">파</span></span><div class="isg-table__name"><span class="isg-table__title">파란불꽃</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">한강 크루</span></div></div>
+              <a class="isg-table__link" href="#rank-m-6" aria-label="파란불꽃" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">95,102</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">한강 크루</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>7</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">모</span></span><div class="isg-table__name"><span class="isg-table__title">모래시계</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">클럽 없음</span></div></div>
+              <a class="isg-table__link" href="#rank-m-7" aria-label="모래시계" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">94,688</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">클럽 없음</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>200</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲112</span><span class="isg-sr">112계단 오름</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">이</span></span><div class="isg-table__name"><span class="isg-table__title">이름이아주긴플레이어열다섯자</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">이름도아주긴클럽열다섯자까지</span></div></div>
+              <a class="isg-table__link" href="#rank-m-200" aria-label="이름이아주긴플레이어열다섯자" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">87,598</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">이름도아주긴클럽열다섯자까지</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
+  </div>
   <section>
-    <p class="pv-label">데스크탑 · 통계 목록은 열을 표 폭에 편다(핀만)</p>
+    <p class="pv-label">브롤러 목록 · 데스크탑 · isg-table--fixed, 역할 이름 · 경쟁전 구간의 밴률은 744 미만에서 펼친 행의 첫 항목</p>
     <div class="pv-scroll" data-touch-exempt>
       <div class="isg-table-wrap pv-desktop">
-      <table class="isg-table isg-table--spread" data-shape="desktop">
+      <table class="isg-table isg-table--fixed" data-shape="desktop" aria-label="브롤러 티어 표">
         <thead><tr>
           <th class="isg-col-rank isg-col-desktop" scope="col" data-only="desktop">순위</th>
           <th class="isg-col-name" scope="col">브롤러</th>
           <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-desktop" scope="col" data-only="desktop">상대하기 어려운 브롤러</th>
+          <th class="isg-col-wide isg-col-ban isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">밴률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-col-star isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">스타플레이어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-toggle" scope="col" data-only="mobile"><span class="isg-sr">더 보기</span></th>
         </tr></thead>
         <tbody>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">1</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/damage" alt="대미지 딜러" title="대미지 딜러"></span></div></div>
-              <a class="isg-table__link" href="#brawler-1" aria-label="콜트" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><span class="isg-table__rolename" title="대미지 딜러"><img class="isg-mark isg-table__role" src="@role/damage" alt=""><span class="isg-table__role-name">대미지 딜러</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-d-1" aria-label="콜트" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
             <td class="isg-num"><span class="isg-table__strong">55.8%</span></td>
             <td class="isg-num">9.4%</td>
-            <td class="isg-col-wide isg-num">120,640</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-불" aria-label="불" title="불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span></a><a class="isg-table__pin" href="#b-대릴" aria-label="대릴" title="대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span></a><a class="isg-table__pin" href="#b-엘 프리모" aria-label="엘 프리모" title="엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="콜트 더 보기" aria-expanded="false" aria-controls="desktop-d1"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">4.1%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">18.2%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">120,640</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="콜트 더 보기" aria-expanded="true" aria-controls="list-d-d1"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="desktop-d1" hidden>
+          <tr class="isg-table__detail" id="list-d-d1">
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>120,640</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span>대릴</a><a class="isg-table__pin" href="#b-엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span>엘 프리모</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>4.1%</dd></div><div><dt>전투</dt><dd>120,640</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span>대릴</a><a class="isg-table__pin" href="#b-엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span>엘 프리모</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">2</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#brawler-2" aria-label="파이퍼" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/프랭크" alt=""></span><div class="isg-table__name"><span class="isg-table__title">프랭크</span><span class="isg-table__sub"><span class="isg-table__rolename" title="탱커"><img class="isg-mark isg-table__role" src="@role/tank" alt=""><span class="isg-table__role-name">탱커</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-d-2" aria-label="프랭크" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
-            <td class="isg-num"><span class="isg-table__strong">54.9%</span></td>
-            <td class="isg-num">6.1%</td>
-            <td class="isg-col-wide isg-num">98,212</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-크로우" aria-label="크로우" title="크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span></a><a class="isg-table__pin" href="#b-에드거" aria-label="에드거" title="에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="파이퍼 더 보기" aria-expanded="false" aria-controls="desktop-d2"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">55.1%</span></td>
+            <td class="isg-num">6.2%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">100.0%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">17.9%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">2,851,681</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="프랭크 더 보기" aria-expanded="false" aria-controls="list-d-d2"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="desktop-d2" hidden>
+          <tr class="isg-table__detail" id="list-d-d2" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>98,212</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a><a class="isg-table__pin" href="#b-에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span>에드거</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>100.0%</dd></div><div><dt>전투</dt><dd>2,851,681</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span>쉘리</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-스파이크"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/스파이크" alt=""></span>스파이크</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">3</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><div class="isg-table__name"><span class="isg-table__title">엘 프리모</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/tank" alt="탱커" title="탱커"></span></div></div>
-              <a class="isg-table__link" href="#brawler-3" aria-label="엘 프리모" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span><span class="isg-table__sub"><span class="isg-table__rolename" title="저격수"><img class="isg-mark isg-table__role" src="@role/marksmen" alt=""><span class="isg-table__role-name">저격수</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-d-3" aria-label="파이퍼" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">53.2%</span></td>
-            <td class="isg-num">4.8%</td>
-            <td class="isg-col-wide isg-num">1,284,302</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-쉘리" aria-label="쉘리" title="쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span></a><a class="isg-table__pin" href="#b-불" aria-label="불" title="불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span></a><a class="isg-table__pin" href="#b-바이런" aria-label="바이런" title="바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="엘 프리모 더 보기" aria-expanded="false" aria-controls="desktop-d3"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">54.6%</span></td>
+            <td class="isg-num">8.1%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">12.4%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">23.7%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">104,028</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="파이퍼 더 보기" aria-expanded="false" aria-controls="list-d-d3"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="desktop-d3" hidden>
+          <tr class="isg-table__detail" id="list-d-d3" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>1,284,302</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span>쉘리</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span>바이런</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>12.4%</dd></div><div><dt>전투</dt><dd>104,028</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span>레온</a><a class="isg-table__pin" href="#b-에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span>에드거</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">4</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="legendary"><img class="isg-avatar__img" src="@portrait/키트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">키트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/support" alt="서포터" title="서포터"></span></div></div>
-              <a class="isg-table__link" href="#brawler-4" aria-label="키트" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt=""></span><div class="isg-table__name"><span class="isg-table__title">다이너마이크</span><span class="isg-table__sub"><span class="isg-table__rolename" title="투척수"><img class="isg-mark isg-table__role" src="@role/artillery" alt=""><span class="isg-table__role-name">투척수</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-d-4" aria-label="다이너마이크" data-only="all"></a>
             </td>
-            <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">52.7%</span></td>
-            <td class="isg-num">2.9%</td>
-            <td class="isg-col-wide isg-num">30,118</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-팽" aria-label="팽" title="팽"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팽" alt=""></span></a><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-칼" aria-label="칼" title="칼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/칼" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="키트 더 보기" aria-expanded="false" aria-controls="desktop-d4"><svg data-icon="chevron-down"></svg></button></td>
+            <td><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></td>
+            <td class="isg-num"><span class="isg-table__strong">52.4%</span></td>
+            <td class="isg-num">3.9%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">3.0%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">20.6%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">50,087</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="다이너마이크 더 보기" aria-expanded="false" aria-controls="list-d-d4"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="desktop-d4" hidden>
+          <tr class="isg-table__detail" id="list-d-d4" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>30,118</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-팽"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팽" alt=""></span>팽</a><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-칼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/칼" alt=""></span>칼</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>3.0%</dd></div><div><dt>전투</dt><dd>50,087</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a><a class="isg-table__pin" href="#b-맨디"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/맨디" alt=""></span>맨디</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">5</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/맨디" alt=""></span><div class="isg-table__name"><span class="isg-table__title">맨디</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#brawler-5" aria-label="맨디" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/틱" alt=""></span><div class="isg-table__name"><span class="isg-table__title">틱</span><span class="isg-table__sub"><span class="isg-table__rolename" title="투척수"><img class="isg-mark isg-table__role" src="@role/artillery" alt=""><span class="isg-table__role-name">투척수</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-d-5" aria-label="틱" data-only="all"></a>
             </td>
-            <td><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></td>
-            <td class="isg-num"><span class="isg-table__strong">51.0%</span></td>
-            <td class="isg-num">3.2%</td>
-            <td class="isg-col-wide isg-num">41,330</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-레온" aria-label="레온" title="레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span></a><a class="isg-table__pin" href="#b-크로우" aria-label="크로우" title="크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="맨디 더 보기" aria-expanded="false" aria-controls="desktop-d5"><svg data-icon="chevron-down"></svg></button></td>
+            <td><span class="isg-tier isg-tier--c" role="img" aria-label="티어 C">C</span></td>
+            <td class="isg-num"><span class="isg-table__strong">49.6%</span></td>
+            <td class="isg-num">3.3%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">0.6%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">28.9%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">42,375</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="틱 더 보기" aria-expanded="false" aria-controls="list-d-d5"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="desktop-d5" hidden>
+          <tr class="isg-table__detail" id="list-d-d5" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>41,330</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span>레온</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>0.6%</dd></div><div><dt>전투</dt><dd>42,375</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__empty">데이터가 부족해요</span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">6</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt=""></span><div class="isg-table__name"><span class="isg-table__title">모티스</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/assassin" alt="어쌔신" title="어쌔신"></span></div></div>
-              <a class="isg-table__link" href="#brawler-6" aria-label="모티스" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt=""></span><div class="isg-table__name"><span class="isg-table__title">모티스</span><span class="isg-table__sub"><span class="isg-table__rolename" title="어쌔신"><img class="isg-mark isg-table__role" src="@role/assassin" alt=""><span class="isg-table__role-name">어쌔신</span></span></span></div></div>
+              <a class="isg-table__link" href="#list-d-6" aria-label="모티스" data-only="all"></a>
             </td>
-            <td><span class="isg-tier isg-tier--c" role="img" aria-label="티어 C">C</span></td>
-            <td class="isg-num"><span class="isg-table__strong">47.1%</span></td>
-            <td class="isg-num">0.4%</td>
-            <td class="isg-col-wide isg-num">2,104</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__empty isg-table__hint" role="img" aria-label="데이터가 부족해요" title="데이터가 부족해요"><svg data-icon="circle-dashed"></svg></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="모티스 더 보기" aria-expanded="false" aria-controls="desktop-d6"><svg data-icon="chevron-down"></svg></button></td>
+            <td><span class="isg-tier isg-tier--d" role="img" aria-label="티어 D">D</span></td>
+            <td class="isg-num"><span class="isg-table__strong">47.8%</span></td>
+            <td class="isg-num">6.9%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">7.5%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">32.6%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">88,617</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="모티스 더 보기" aria-expanded="false" aria-controls="list-d-d6"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="desktop-d6" hidden>
+          <tr class="isg-table__detail" id="list-d-d6" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>전투</dt><dd>2,104</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__empty">데이터가 부족해요</span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>7.5%</dd></div><div><dt>전투</dt><dd>88,617</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span>쉘리</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-프랭크"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/프랭크" alt=""></span>프랭크</a></span></dd></div></dl>
             </td>
           </tr>
         </tbody>
@@ -274,134 +314,96 @@
     </div>
   </section>
   <section>
-    <p class="pv-label">데스크탑 · 경쟁전 구간: 픽률 뒤 밴률 열(isg-col-wide), 744 미만은 펼친 행의 첫 항목 · 트로피 구간은 열이 없다</p>
+    <p class="pv-label">이벤트 상세 · 데스크탑 · isg-table--even, 전체 대비</p>
     <div class="pv-scroll" data-touch-exempt>
       <div class="isg-table-wrap pv-desktop">
-      <table class="isg-table isg-table--spread" data-shape="desktop">
+      <table class="isg-table isg-table--even" data-shape="desktop" aria-label="이벤트 통계">
         <thead><tr>
           <th class="isg-col-rank isg-col-desktop" scope="col" data-only="desktop">순위</th>
           <th class="isg-col-name" scope="col">브롤러</th>
           <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">밴률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
-          <th class="isg-col-desktop" scope="col" data-only="desktop">상대하기 어려운 브롤러</th>
+          <th class="isg-col-wide isg-col-ban isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">밴률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">전체 대비<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-toggle" scope="col" data-only="mobile"><span class="isg-sr">더 보기</span></th>
         </tr></thead>
         <tbody>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">1</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/damage" alt="대미지 딜러" title="대미지 딜러"></span></div></div>
-              <a class="isg-table__link" href="#ban-brawler-1" aria-label="콜트" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/래리 & 로리" alt=""></span><div class="isg-table__name"><span class="isg-table__title">래리 &amp; 로리</span><span class="isg-table__sub"><span class="isg-table__rolename" title="투척수"><img class="isg-mark isg-table__role" src="@role/artillery" alt=""><span class="isg-table__role-name">투척수</span></span></span></div></div>
+              <a class="isg-table__link" href="#event-d-1" aria-label="래리 &amp; 로리" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
-            <td class="isg-num"><span class="isg-table__strong">55.8%</span></td>
-            <td class="isg-num">9.4%</td>
-            <td class="isg-col-wide isg-num">100.0%</td>
-            <td class="isg-col-wide isg-num">120,640</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-불" aria-label="불" title="불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span></a><a class="isg-table__pin" href="#b-대릴" aria-label="대릴" title="대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span></a><a class="isg-table__pin" href="#b-엘 프리모" aria-label="엘 프리모" title="엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="콜트 더 보기" aria-expanded="false" aria-controls="ban-d1"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">71.6%</span></td>
+            <td class="isg-num">5.3%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">62.0%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop"><span class="isg-table__diff isg-table__diff--up isg-table__hint" title="전체 승률 67.6%">+4.0%p</span></td>
+            <td class="isg-col-wide isg-num" data-only="desktop">15,349</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="래리 &amp; 로리 더 보기" aria-expanded="true" aria-controls="event-d-d1"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="ban-d1" hidden>
+          <tr class="isg-table__detail" id="event-d-d1">
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>100.0%</dd></div><div><dt>전투</dt><dd>120,640</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span>대릴</a><a class="isg-table__pin" href="#b-엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span>엘 프리모</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>62.0%</dd></div><div><dt>전체 대비</dt><dd><span class="isg-table__diff isg-table__diff--up">+4.0%p</span></dd></div><div><dt>전체 승률</dt><dd>67.6%</dd></div><div><dt>전투</dt><dd>15,349</dd></div><div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-콜트"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/콜트" alt=""></span>콜트</a><a class="isg-table__pin" href="#b-팸"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팸" alt=""></span>팸</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">2</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#ban-brawler-2" aria-label="파이퍼" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="starting"><img class="isg-avatar__img" src="@portrait/쉘리" alt=""></span><div class="isg-table__name"><span class="isg-table__title">쉘리</span><span class="isg-table__sub"><span class="isg-table__rolename" title="대미지 딜러"><img class="isg-mark isg-table__role" src="@role/damage" alt=""><span class="isg-table__role-name">대미지 딜러</span></span></span></div></div>
+              <a class="isg-table__link" href="#event-d-2" aria-label="쉘리" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
-            <td class="isg-num"><span class="isg-table__strong">54.9%</span></td>
-            <td class="isg-num">6.1%</td>
-            <td class="isg-col-wide isg-num">63.6%</td>
-            <td class="isg-col-wide isg-num">98,212</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-크로우" aria-label="크로우" title="크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span></a><a class="isg-table__pin" href="#b-에드거" aria-label="에드거" title="에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="파이퍼 더 보기" aria-expanded="false" aria-controls="ban-d2"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">61.6%</span></td>
+            <td class="isg-num">7.1%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">33.5%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop"><span class="isg-table__diff isg-table__diff--up isg-table__hint" title="전체 승률 49.4%">+12.2%p</span></td>
+            <td class="isg-col-wide isg-num" data-only="desktop">2,851,681</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="쉘리 더 보기" aria-expanded="false" aria-controls="event-d-d2"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="ban-d2" hidden>
+          <tr class="isg-table__detail" id="event-d-d2" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>63.6%</dd></div><div><dt>전투</dt><dd>98,212</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a><a class="isg-table__pin" href="#b-에드거"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/에드거" alt=""></span>에드거</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>33.5%</dd></div><div><dt>전체 대비</dt><dd><span class="isg-table__diff isg-table__diff--up">+12.2%p</span></dd></div><div><dt>전체 승률</dt><dd>49.4%</dd></div><div><dt>전투</dt><dd>2,851,681</dd></div><div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-브록"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/브록" alt=""></span>브록</a><a class="isg-table__pin" href="#b-틱"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/틱" alt=""></span>틱</a><a class="isg-table__pin" href="#b-팸"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팸" alt=""></span>팸</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">3</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><div class="isg-table__name"><span class="isg-table__title">엘 프리모</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/tank" alt="탱커" title="탱커"></span></div></div>
-              <a class="isg-table__link" href="#ban-brawler-3" aria-label="엘 프리모" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><div class="isg-table__name"><span class="isg-table__title">엘 프리모</span><span class="isg-table__sub"><span class="isg-table__rolename" title="탱커"><img class="isg-mark isg-table__role" src="@role/tank" alt=""><span class="isg-table__role-name">탱커</span></span></span></div></div>
+              <a class="isg-table__link" href="#event-d-3" aria-label="엘 프리모" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">53.2%</span></td>
-            <td class="isg-num">4.8%</td>
-            <td class="isg-col-wide isg-num">33.5%</td>
-            <td class="isg-col-wide isg-num">1,284,302</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-쉘리" aria-label="쉘리" title="쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span></a><a class="isg-table__pin" href="#b-불" aria-label="불" title="불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span></a><a class="isg-table__pin" href="#b-바이런" aria-label="바이런" title="바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="엘 프리모 더 보기" aria-expanded="false" aria-controls="ban-d3"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">58.7%</span></td>
+            <td class="isg-num">1.9%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">1.2%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop"><span class="isg-table__diff isg-table__diff--down isg-table__hint" title="전체 승률 60.9%">−2.2%p</span></td>
+            <td class="isg-col-wide isg-num" data-only="desktop">5,500</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="엘 프리모 더 보기" aria-expanded="false" aria-controls="event-d-d3"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="ban-d3" hidden>
+          <tr class="isg-table__detail" id="event-d-d3" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>33.5%</dd></div><div><dt>전투</dt><dd>1,284,302</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span>쉘리</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span>바이런</a></span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>1.2%</dd></div><div><dt>전체 대비</dt><dd><span class="isg-table__diff isg-table__diff--down">−2.2%p</span></dd></div><div><dt>전체 승률</dt><dd>60.9%</dd></div><div><dt>전투</dt><dd>5,500</dd></div><div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-바이런"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/바이런" alt=""></span>바이런</a><a class="isg-table__pin" href="#b-쉘리"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/쉘리" alt=""></span>쉘리</a><a class="isg-table__pin" href="#b-콜트"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/콜트" alt=""></span>콜트</a></span></dd></div></dl>
             </td>
           </tr>
           <tr class="isg-table__row">
             <td class="isg-table__rank isg-col-desktop" data-only="desktop">4</td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="legendary"><img class="isg-avatar__img" src="@portrait/키트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">키트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/support" alt="서포터" title="서포터"></span></div></div>
-              <a class="isg-table__link" href="#ban-brawler-4" aria-label="키트" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="legendary"><img class="isg-avatar__img" src="@portrait/키트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">키트</span><span class="isg-table__sub"><span class="isg-table__rolename" title="서포터"><img class="isg-mark isg-table__role" src="@role/support" alt=""><span class="isg-table__role-name">서포터</span></span></span></div></div>
+              <a class="isg-table__link" href="#event-d-4" aria-label="키트" data-only="all"></a>
             </td>
             <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">52.7%</span></td>
-            <td class="isg-num">2.9%</td>
-            <td class="isg-col-wide isg-num">12.4%</td>
-            <td class="isg-col-wide isg-num">30,118</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-팽" aria-label="팽" title="팽"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팽" alt=""></span></a><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-칼" aria-label="칼" title="칼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/칼" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="키트 더 보기" aria-expanded="false" aria-controls="ban-d4"><svg data-icon="chevron-down"></svg></button></td>
+            <td class="isg-num"><span class="isg-table__strong">57.0%</span></td>
+            <td class="isg-num">3.8%</td>
+            <td class="isg-col-wide isg-col-ban isg-num" data-only="desktop">2.4%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop"><span class="isg-table__diff isg-table__hint" title="전체 승률 57.0%">±0.0%p</span></td>
+            <td class="isg-col-wide isg-num" data-only="desktop">11,193</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="키트 더 보기" aria-expanded="false" aria-controls="event-d-d4"><svg data-icon="chevron-down"></svg></button></td>
           </tr>
-          <tr class="isg-table__detail" id="ban-d4" hidden>
+          <tr class="isg-table__detail" id="event-d-d4" hidden>
             <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>12.4%</dd></div><div><dt>전투</dt><dd>30,118</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-팽"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/팽" alt=""></span>팽</a><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-칼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/칼" alt=""></span>칼</a></span></dd></div></dl>
-            </td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank isg-col-desktop" data-only="desktop">5</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/맨디" alt=""></span><div class="isg-table__name"><span class="isg-table__title">맨디</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#ban-brawler-5" aria-label="맨디" data-only="all"></a>
-            </td>
-            <td><span class="isg-tier isg-tier--b" role="img" aria-label="티어 B">B</span></td>
-            <td class="isg-num"><span class="isg-table__strong">51.0%</span></td>
-            <td class="isg-num">3.2%</td>
-            <td class="isg-col-wide isg-num">4.1%</td>
-            <td class="isg-col-wide isg-num">41,330</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__pins isg-table__pins--bare"><a class="isg-table__pin" href="#b-모티스" aria-label="모티스" title="모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span></a><a class="isg-table__pin" href="#b-레온" aria-label="레온" title="레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span></a><a class="isg-table__pin" href="#b-크로우" aria-label="크로우" title="크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span></a></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="맨디 더 보기" aria-expanded="false" aria-controls="ban-d5"><svg data-icon="chevron-down"></svg></button></td>
-          </tr>
-          <tr class="isg-table__detail" id="ban-d5" hidden>
-            <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>4.1%</dd></div><div><dt>전투</dt><dd>41,330</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-모티스"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/모티스" alt=""></span>모티스</a><a class="isg-table__pin" href="#b-레온"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/레온" alt=""></span>레온</a><a class="isg-table__pin" href="#b-크로우"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/크로우" alt=""></span>크로우</a></span></dd></div></dl>
-            </td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank isg-col-desktop" data-only="desktop">6</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="mythic"><img class="isg-avatar__img" src="@portrait/모티스" alt=""></span><div class="isg-table__name"><span class="isg-table__title">모티스</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/assassin" alt="어쌔신" title="어쌔신"></span></div></div>
-              <a class="isg-table__link" href="#ban-brawler-6" aria-label="모티스" data-only="all"></a>
-            </td>
-            <td><span class="isg-tier isg-tier--c" role="img" aria-label="티어 C">C</span></td>
-            <td class="isg-num"><span class="isg-table__strong">47.1%</span></td>
-            <td class="isg-num">0.4%</td>
-            <td class="isg-col-wide isg-num">2.6%</td>
-            <td class="isg-col-wide isg-num">2,104</td>
-            <td class="isg-col-desktop" data-only="desktop"><span class="isg-table__empty isg-table__hint" role="img" aria-label="데이터가 부족해요" title="데이터가 부족해요"><svg data-icon="circle-dashed"></svg></span></td>
-            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="모티스 더 보기" aria-expanded="false" aria-controls="ban-d6"><svg data-icon="chevron-down"></svg></button></td>
-          </tr>
-          <tr class="isg-table__detail" id="ban-d6" hidden>
-            <td colspan="5">
-              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>2.6%</dd></div><div><dt>전투</dt><dd>2,104</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__empty">데이터가 부족해요</span></dd></div></dl>
+              <dl class="isg-table__dl"><div><dt>밴률</dt><dd>2.4%</dd></div><div><dt>전체 대비</dt><dd><span class="isg-table__diff">±0.0%p</span></dd></div><div><dt>전체 승률</dt><dd>57.0%</dd></div><div><dt>전투</dt><dd>11,193</dd></div><div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-프랭크"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/프랭크" alt=""></span>프랭크</a><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span>대릴</a></span></dd></div></dl>
             </td>
           </tr>
         </tbody>
@@ -409,168 +411,77 @@
       </div>
     </div>
   </section>
-  <section class="pv-mobile">
-    <p class="pv-label">펼침 없는 표 · 랭킹</p>
-      <div class="isg-table-wrap">
-      <table class="isg-table">
-        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">클럽</th><th class="isg-col-count isg-num" scope="col">트로피</th></tr></thead>
+  <section>
+    <p class="pv-label">랭킹 · 데스크탑 · isg-table--ranking, 클럽 열</p>
+    <div class="pv-scroll" data-touch-exempt>
+      <div class="isg-table-wrap pv-desktop">
+      <table class="isg-table isg-table--ranking" data-shape="desktop" aria-label="글로벌 플레이어 트로피 랭킹">
+        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th><th class="isg-col-club isg-col-desktop" scope="col" data-only="desktop">클럽</th></tr></thead>
         <tbody>
           <tr class="isg-table__row">
-            <td class="isg-table__rank">1</td>
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--s" role="img" aria-label="1위">1</span></span></td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><svg data-icon="shield"></svg></span><div class="isg-table__name"><span class="isg-table__title">브롤 연구소</span><span class="isg-table__sub"><span class="isg-table__sub-text">#2YQ8L0CC</span><span class="isg-table__sub-num">· 멤버 30/30</span></span></div></div>
-              <a class="isg-table__link" href="#club-1" aria-label="브롤 연구소" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">M</span><img class="isg-avatar__img" src="@sample/player/icon" alt=""></span><div class="isg-table__name"><span class="isg-table__title">Moonlight</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">별빛 클럽</span></div></div>
+              <a class="isg-table__link" href="#rank-d-1" aria-label="Moonlight" data-only="all"></a>
             </td>
-            <td class="isg-num">1,284,302</td>
+            <td class="isg-num"><span class="isg-table__strong">98,412</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">별빛 클럽</td>
           </tr>
           <tr class="isg-table__row">
-            <td class="isg-table__rank">2</td>
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--a" role="img" aria-label="2위">2</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲2</span><span class="isg-sr">2계단 오름</span></span></span></td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><svg data-icon="shield"></svg></span><div class="isg-table__name"><span class="isg-table__title">아주긴클럽이름열다섯자까지들어감</span><span class="isg-table__sub"><span class="isg-table__sub-text">#2PQ9L8YV</span><span class="isg-table__sub-num">· 멤버 27/30</span></span></div></div>
-              <a class="isg-table__link" href="#club-2" aria-label="아주긴클럽이름열다섯자까지들어감" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">제</span></span><div class="isg-table__name"><span class="isg-table__title">제로투</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">새벽 브롤</span></div></div>
+              <a class="isg-table__link" href="#rank-d-2" aria-label="제로투" data-only="all"></a>
             </td>
-            <td class="isg-num">1,024,330</td>
+            <td class="isg-num"><span class="isg-table__strong">97,880</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">새벽 브롤</td>
           </tr>
           <tr class="isg-table__row">
-            <td class="isg-table__rank">3</td>
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--b" role="img" aria-label="3위">3</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
             <td>
-              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><svg data-icon="shield"></svg></span><div class="isg-table__name"><span class="isg-table__title">새벽세시</span><span class="isg-table__sub"><span class="isg-table__sub-text">#9PJ0VGR2</span><span class="isg-table__sub-num">· 멤버 22/30</span></span></div></div>
-              <a class="isg-table__link" href="#club-3" aria-label="새벽세시" data-only="all"></a>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">K</span></span><div class="isg-table__name"><span class="isg-table__title">KR 하늘</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">서울 스타즈</span></div></div>
+              <a class="isg-table__link" href="#rank-d-3" aria-label="KR 하늘" data-only="all"></a>
             </td>
-            <td class="isg-num">998,112</td>
+            <td class="isg-num"><span class="isg-table__strong">97,215</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">서울 스타즈</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>4</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">브</span><img class="isg-avatar__img" src="@sample/player/icon" alt=""></span><div class="isg-table__name"><span class="isg-table__title">브롤러킹</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">새벽 브롤</span></div></div>
+              <a class="isg-table__link" href="#rank-d-4" aria-label="브롤러킹" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">96,904</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">새벽 브롤</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>5</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">N</span></span><div class="isg-table__name"><span class="isg-table__title">Nova</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">별빛 클럽</span></div></div>
+              <a class="isg-table__link" href="#rank-d-5" aria-label="Nova" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">95,770</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">별빛 클럽</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span>200</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲112</span><span class="isg-sr">112계단 오름</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">이</span></span><div class="isg-table__name"><span class="isg-table__title">이름이아주긴플레이어열다섯자</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">이름도아주긴클럽열다섯자까지</span></div></div>
+              <a class="isg-table__link" href="#rank-d-200" aria-label="이름이아주긴플레이어열다섯자" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">87,598</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">이름도아주긴클럽열다섯자까지</td>
           </tr>
         </tbody>
       </table>
       </div>
+    </div>
   </section>
-  <section class="pv-mobile">
-    <p class="pv-label">브롤러가 둘인 행 · 한 사람마다 링크 하나, 행 링크 없음</p>
-      <div class="isg-table-wrap">
-      <table class="isg-table">
-        <thead><tr><th scope="col">팀원</th><th class="isg-col-num isg-num" scope="col">조합 승률</th><th class="isg-col-count isg-num" scope="col">전투</th></tr></thead>
-        <tbody>
-          <tr class="isg-table__row">
-            <td>
-              <div class="isg-table__members"><a class="isg-table__member" href="#b-다이너마이크"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt=""></span><span class="isg-table__title">다이너마이크</span></a><a class="isg-table__member" href="#b-래리로리"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/래리 & 로리" alt=""></span><span class="isg-table__title">래리 &amp; 로리</span></a></div>
-            </td>
-            <td class="isg-num"><span class="isg-table__strong">61.4%</span></td>
-            <td class="isg-num">3,204</td>
-          </tr>
-          <tr class="isg-table__row">
-            <td>
-              <div class="isg-table__members"><a class="isg-table__member" href="#b-카제"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><img class="isg-avatar__img" src="@portrait/카제" alt=""></span><span class="isg-table__title">카제</span></a><a class="isg-table__member" href="#b-8비트"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/8비트" alt=""></span><span class="isg-table__title">8비트</span></a></div>
-            </td>
-            <td class="isg-num"><span class="isg-table__strong">60.8%</span></td>
-            <td class="isg-num">1,120</td>
-          </tr>
-          <tr class="isg-table__row">
-            <td>
-              <div class="isg-table__members"><a class="isg-table__member" href="#b-불"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/불" alt=""></span><span class="isg-table__title">불</span></a><a class="isg-table__member" href="#b-엘프리모"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><span class="isg-table__title">엘 프리모</span></a></div>
-            </td>
-            <td class="isg-num"><span class="isg-table__strong">59.9%</span></td>
-            <td class="isg-num">842</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-  </section>
-  <section class="pv-mobile">
-    <p class="pv-label">브롤러가 둘인 행 · 카드(744 미만)는 초상만</p>
-      <div class="isg-table-wrap">
-      <table class="isg-table" data-shape="mobile">
-        <thead><tr><th scope="col">팀원</th><th class="isg-col-num isg-num" scope="col">조합 승률</th><th class="isg-col-count isg-num" scope="col">전투</th></tr></thead>
-        <tbody>
-          <tr class="isg-table__row">
-            <td>
-              <div class="isg-table__members"><a class="isg-table__member" href="#b-다이너마이크"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt=""></span><span class="isg-sr">다이너마이크</span></a><a class="isg-table__member" href="#b-래리로리"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/래리 & 로리" alt=""></span><span class="isg-sr">래리 &amp; 로리</span></a></div>
-            </td>
-            <td class="isg-num"><span class="isg-table__strong">61.4%</span></td>
-            <td class="isg-num">3,204</td>
-          </tr>
-          <tr class="isg-table__row">
-            <td>
-              <div class="isg-table__members"><a class="isg-table__member" href="#b-카제"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><img class="isg-avatar__img" src="@portrait/카제" alt=""></span><span class="isg-sr">카제</span></a><a class="isg-table__member" href="#b-8비트"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/8비트" alt=""></span><span class="isg-sr">8비트</span></a></div>
-            </td>
-            <td class="isg-num"><span class="isg-table__strong">60.8%</span></td>
-            <td class="isg-num">1,120</td>
-          </tr>
-          <tr class="isg-table__row">
-            <td>
-              <div class="isg-table__members"><a class="isg-table__member" href="#b-불"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/불" alt=""></span><span class="isg-sr">불</span></a><a class="isg-table__member" href="#b-엘프리모"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><span class="isg-sr">엘 프리모</span></a></div>
-            </td>
-            <td class="isg-num"><span class="isg-table__strong">59.9%</span></td>
-            <td class="isg-num">842</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-  </section>
-  <section class="pv-mobile">
-    <p class="pv-label">쪽 이동 대기 · 둘째 행 링크 안에 isg-pending</p>
-      <div class="isg-table-wrap">
-      <table class="isg-table">
-        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th></tr></thead>
-        <tbody>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank">1</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">H</span></span><div class="isg-table__name"><span class="isg-table__title">HelloWorld</span><span class="isg-table__sub">#88J8Q9RPV</span></div></div>
-              <a class="isg-table__link" href="#player-1" aria-label="HelloWorld" data-only="all"></a>
-            </td>
-            <td class="isg-num">98,412</td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank">2</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">콜</span></span><div class="isg-table__name"><span class="isg-table__title">콜트러버</span><span class="isg-table__sub">#2YQ8LCU9</span></div></div>
-              <a class="isg-table__link" href="#player-2" aria-label="콜트러버" data-only="all"><span class="isg-pending" aria-hidden="true"></span></a>
-            </td>
-            <td class="isg-num">95,930</td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank">3</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral" aria-hidden="true"><span class="isg-avatar__initial">새</span></span><div class="isg-table__name"><span class="isg-table__title">새벽세시</span><span class="isg-table__sub">#9PJ0VGR2</span></div></div>
-              <a class="isg-table__link" href="#player-3" aria-label="새벽세시" data-only="all"></a>
-            </td>
-            <td class="isg-num">93,118</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-  </section>
-  <section class="pv-mobile">
-    <p class="pv-label">다시 받는 중 · table 에 aria-busy</p>
-      <div class="isg-table-wrap">
-      <table class="isg-table" aria-busy="true">
-        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">브롤러</th><th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th><th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th></tr></thead>
-        <tbody>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank">1</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/damage" alt="대미지 딜러" title="대미지 딜러"></span></div></div>
-              <a class="isg-table__link" href="#brawler-busy-1" aria-label="콜트" data-only="all"></a>
-            </td>
-            <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
-            <td class="isg-num"><span class="isg-table__strong">55.8%</span></td>
-          </tr>
-          <tr class="isg-table__row">
-            <td class="isg-table__rank">2</td>
-            <td>
-              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/파이퍼" alt=""></span><div class="isg-table__name"><span class="isg-table__title">파이퍼</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/marksmen" alt="저격수" title="저격수"></span></div></div>
-              <a class="isg-table__link" href="#brawler-busy-2" aria-label="파이퍼" data-only="all"></a>
-            </td>
-            <td><span class="isg-tier isg-tier--a" role="img" aria-label="티어 A">A</span></td>
-            <td class="isg-num"><span class="isg-table__strong">54.9%</span></td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-  </section>
+  <div class="pv-pair">
   <section class="pv-phone">
     <p class="pv-label">플레이어의 브롤러 목록 · 744 미만 펼친 행, 이번 시즌 전투가 없는 행은 끝</p>
       <div class="isg-table-wrap">
-      <table class="isg-table" data-shape="mobile">
+      <table class="isg-table isg-table--spread" data-shape="mobile" aria-label="보유 브롤러">
         <thead><tr>
           <th class="isg-col-name" scope="col"><button class="isg-table__sort" type="button">브롤러<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
           <th class="isg-col-num isg-num" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
@@ -639,9 +550,243 @@
       </table>
       </div>
   </section>
+  <section class="pv-phone">
+    <p class="pv-label">클럽 랭킹 · 작은 줄의 숫자는 남고 글자만 말줄임</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table isg-table--ranking" data-shape="mobile" aria-label="글로벌 클럽 트로피 랭킹">
+        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">클럽</th><th class="isg-col-count isg-num" scope="col">트로피</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--s" role="img" aria-label="1위">1</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">별</span><img class="isg-avatar__img" src="@sample/club/badge" alt=""></span><div class="isg-table__name"><span class="isg-table__title">별빛 클럽</span><span class="isg-table__sub"><span class="isg-table__sub-text">#2YQ8L0CC</span><span class="isg-table__sub-num">· 멤버 30/30</span></span></div></div>
+              <a class="isg-table__link" href="#club-1" aria-label="별빛 클럽" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">2,684,120</span></td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--a" role="img" aria-label="2위">2</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲1</span><span class="isg-sr">1계단 오름</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">이</span></span><div class="isg-table__name"><span class="isg-table__title">이름도아주긴클럽열다섯자까지</span><span class="isg-table__sub"><span class="isg-table__sub-text">#2PQ9L8YV</span><span class="isg-table__sub-num">· 멤버 27/30</span></span></div></div>
+              <a class="isg-table__link" href="#club-2" aria-label="이름도아주긴클럽열다섯자까지" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">2,651,904</span></td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--b" role="img" aria-label="3위">3</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">새</span><img class="isg-avatar__img" src="@sample/club/badge" alt=""></span><div class="isg-table__name"><span class="isg-table__title">새벽 브롤</span><span class="isg-table__sub"><span class="isg-table__sub-text">#9PJ0VGR2</span><span class="isg-table__sub-num">· 멤버 22/30</span></span></div></div>
+              <a class="isg-table__link" href="#club-3" aria-label="새벽 브롤" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">998,112</span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
+  </div>
+  <section>
+    <p class="pv-label">플레이어의 브롤러 목록 · 데스크탑 · isg-table--spread</p>
+    <div class="pv-scroll" data-touch-exempt>
+      <div class="isg-table-wrap pv-desktop">
+      <table class="isg-table isg-table--spread" data-shape="desktop" aria-label="보유 브롤러">
+        <thead><tr>
+          <th class="isg-col-name" scope="col"><button class="isg-table__sort" type="button">브롤러<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-num isg-num" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-count isg-col-desktop isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">트로피<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-num isg-col-desktop isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">파워<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-desktop" scope="col" data-only="desktop">빌드</th>
+        </tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/damage" alt="대미지 딜러" title="대미지 딜러"><span class="isg-table__sub-num isg-table__sub-mobile"><span aria-hidden="true">P11</span><span class="isg-sr">파워 11</span> · 1,248</span></span></div></div>
+              <a class="isg-table__link" href="#ownd-콜트" aria-label="콜트" data-only="all"></a>
+            </td>
+            <td class="isg-num">142</td>
+            <td class="isg-num"><span class="isg-table__strong">62.0%</span></td>
+            <td class="isg-num isg-col-desktop" data-only="desktop">1,248</td>
+            <td class="isg-num isg-col-desktop" data-only="desktop">11</td>
+            <td class="isg-col-desktop" data-only="desktop"><div class="isg-items isg-items--sm"><span class="isg-item" data-type="gadget" data-owned="true" role="img" aria-label="가젯 1 보유 · 버피"><img src="@sample/item/gadget-1-buffy" alt=""></span><span class="isg-item" data-type="gadget" data-owned="true" role="img" aria-label="가젯 2 보유"><img src="@sample/item/gadget-2" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="star-power" data-owned="true" role="img" aria-label="스타파워 1 보유"><img src="@sample/item/starpower-1" alt=""></span><span class="isg-item" data-type="star-power" data-owned="false" role="img" aria-label="스타파워 2 미보유"><img src="@sample/item/starpower-2" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="hyper-charge" data-owned="true" role="img" aria-label="하이퍼차지 보유"><img src="@sample/item/hypercharge" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="gear" data-owned="true" role="img" aria-label="기어 1 보유"><img src="@sample/item/gear-1" alt=""></span><span class="isg-item" data-type="gear" data-owned="true" role="img" aria-label="기어 2 보유"><img src="@sample/item/gear-2" alt=""></span><span class="isg-item" data-type="gear" data-owned="false" role="img" aria-label="기어 3 미보유"><img src="@sample/item/gear-3" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="buffy" data-owned="true" role="img" aria-label="버피 가젯 보유"><img src="@sample/item/buffy-gadget" alt=""></span><span class="isg-item" data-type="buffy" data-owned="false" role="img" aria-label="버피 스타파워 미보유"><img src="@sample/item/buffy-starpower" alt=""></span><span class="isg-item" data-type="buffy" data-owned="false" role="img" aria-label="버피 하이퍼차지 미보유"><img src="@sample/item/buffy-hypercharge" alt=""></span></div></td>
+          </tr>
+          <tr class="isg-table__row" data-dim>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/8비트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">8비트</span><span class="isg-table__sub"><img class="isg-mark isg-table__role" src="@role/damage" alt="대미지 딜러" title="대미지 딜러"><span class="isg-table__sub-num isg-table__sub-mobile"><span aria-hidden="true">P9</span><span class="isg-sr">파워 9</span> · 512</span></span></div></div>
+              <a class="isg-table__link" href="#ownd-8비트" aria-label="8비트" data-only="all"></a>
+            </td>
+            <td class="isg-num">0</td>
+            <td class="isg-num"><span aria-hidden="true">–</span><span class="isg-sr">기록 없음</span></td>
+            <td class="isg-num isg-col-desktop" data-only="desktop">512</td>
+            <td class="isg-num isg-col-desktop" data-only="desktop">9</td>
+            <td class="isg-col-desktop" data-only="desktop"><div class="isg-items isg-items--sm"><span class="isg-item" data-type="gadget" data-owned="true" role="img" aria-label="가젯 1 보유 · 버피"><img src="@sample/item/gadget-1-buffy" alt=""></span><span class="isg-item" data-type="gadget" data-owned="true" role="img" aria-label="가젯 2 보유"><img src="@sample/item/gadget-2" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="star-power" data-owned="true" role="img" aria-label="스타파워 1 보유"><img src="@sample/item/starpower-1" alt=""></span><span class="isg-item" data-type="star-power" data-owned="false" role="img" aria-label="스타파워 2 미보유"><img src="@sample/item/starpower-2" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="hyper-charge" data-owned="true" role="img" aria-label="하이퍼차지 보유"><img src="@sample/item/hypercharge" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="gear" data-owned="true" role="img" aria-label="기어 1 보유"><img src="@sample/item/gear-1" alt=""></span><span class="isg-item" data-type="gear" data-owned="true" role="img" aria-label="기어 2 보유"><img src="@sample/item/gear-2" alt=""></span><span class="isg-item" data-type="gear" data-owned="false" role="img" aria-label="기어 3 미보유"><img src="@sample/item/gear-3" alt=""></span><span class="isg-items__sep"></span><span class="isg-item" data-type="buffy" data-owned="true" role="img" aria-label="버피 가젯 보유"><img src="@sample/item/buffy-gadget" alt=""></span><span class="isg-item" data-type="buffy" data-owned="false" role="img" aria-label="버피 스타파워 미보유"><img src="@sample/item/buffy-starpower" alt=""></span><span class="isg-item" data-type="buffy" data-owned="false" role="img" aria-label="버피 하이퍼차지 미보유"><img src="@sample/item/buffy-hypercharge" alt=""></span></div></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+  <section class="pv-half">
+    <p class="pv-label">브롤러가 둘인 행 · 한 사람마다 링크 하나, 행 링크 없음</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table">
+        <thead><tr><th scope="col">팀원</th><th class="isg-col-num isg-num" scope="col">조합 승률</th><th class="isg-col-count isg-num" scope="col">전투</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__members"><a class="isg-table__member" href="#b-다이너마이크"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt=""></span><span class="isg-table__title">다이너마이크</span></a><a class="isg-table__member" href="#b-래리로리"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/래리 & 로리" alt=""></span><span class="isg-table__title">래리 &amp; 로리</span></a></div>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">61.4%</span></td>
+            <td class="isg-num">3,204</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__members"><a class="isg-table__member" href="#b-카제"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><img class="isg-avatar__img" src="@portrait/카제" alt=""></span><span class="isg-table__title">카제</span></a><a class="isg-table__member" href="#b-8비트"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/8비트" alt=""></span><span class="isg-table__title">8비트</span></a></div>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">60.8%</span></td>
+            <td class="isg-num">1,120</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__members"><a class="isg-table__member" href="#b-불"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/불" alt=""></span><span class="isg-table__title">불</span></a><a class="isg-table__member" href="#b-엘프리모"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><span class="isg-table__title">엘 프리모</span></a></div>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">59.9%</span></td>
+            <td class="isg-num">842</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
+  <div class="pv-pair">
+  <section class="pv-phone">
+    <p class="pv-label">브롤러가 둘인 행 · 카드(744 미만)는 초상만</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table" data-shape="mobile">
+        <thead><tr><th scope="col">팀원</th><th class="isg-col-num isg-num" scope="col">조합 승률</th><th class="isg-col-count isg-num" scope="col">전투</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__members"><a class="isg-table__member" href="#b-다이너마이크"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/다이너마이크" alt=""></span><span class="isg-sr">다이너마이크</span></a><a class="isg-table__member" href="#b-래리로리"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/래리 & 로리" alt=""></span><span class="isg-sr">래리 &amp; 로리</span></a></div>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">61.4%</span></td>
+            <td class="isg-num">3,204</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__members"><a class="isg-table__member" href="#b-카제"><span class="isg-avatar" data-rarity="ultra"><span class="isg-ultra" aria-hidden="true"></span><img class="isg-avatar__img" src="@portrait/카제" alt=""></span><span class="isg-sr">카제</span></a><a class="isg-table__member" href="#b-8비트"><span class="isg-avatar" data-rarity="super-rare"><img class="isg-avatar__img" src="@portrait/8비트" alt=""></span><span class="isg-sr">8비트</span></a></div>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">60.8%</span></td>
+            <td class="isg-num">1,120</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__members"><a class="isg-table__member" href="#b-불"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/불" alt=""></span><span class="isg-sr">불</span></a><a class="isg-table__member" href="#b-엘프리모"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/엘 프리모" alt=""></span><span class="isg-sr">엘 프리모</span></a></div>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">59.9%</span></td>
+            <td class="isg-num">842</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
+  </div>
+  <div class="pv-pair">
+  <section class="pv-phone">
+    <p class="pv-label">쪽 이동 대기 · 둘째 행 링크 안에 isg-pending</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table isg-table--ranking" data-shape="mobile" aria-label="글로벌 플레이어 트로피 랭킹">
+        <thead><tr><th class="isg-col-rank" scope="col">순위</th><th scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th><th class="isg-col-club isg-col-desktop" scope="col" data-only="desktop">클럽</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--s" role="img" aria-label="1위">1</span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">M</span><img class="isg-avatar__img" src="@sample/player/icon" alt=""></span><div class="isg-table__name"><span class="isg-table__title">Moonlight</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">별빛 클럽</span></div></div>
+              <a class="isg-table__link" href="#wait-1" aria-label="Moonlight" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">98,412</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">별빛 클럽</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--a" role="img" aria-label="2위">2</span><span class="isg-delta isg-delta--up"><span aria-hidden="true">▲2</span><span class="isg-sr">2계단 오름</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">제</span></span><div class="isg-table__name"><span class="isg-table__title">제로투</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">새벽 브롤</span></div></div>
+              <a class="isg-table__link" href="#wait-2" aria-label="제로투" data-only="all"><span class="isg-pending" aria-hidden="true"></span></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">97,880</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">새벽 브롤</td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-rank"><span class="isg-rank"><span class="isg-tier isg-tier--b" role="img" aria-label="3위">3</span><span class="isg-delta isg-delta--down"><span aria-hidden="true">▼1</span><span class="isg-sr">1계단 내림</span></span></span></td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar isg-avatar--neutral"><span class="isg-avatar__initial" aria-hidden="true">K</span></span><div class="isg-table__name"><span class="isg-table__title">KR 하늘</span><span class="isg-table__sub isg-table__sub-mobile" data-only="mobile">서울 스타즈</span></div></div>
+              <a class="isg-table__link" href="#wait-3" aria-label="KR 하늘" data-only="all"></a>
+            </td>
+            <td class="isg-num"><span class="isg-table__strong">97,215</span></td>
+            <td class="isg-col-club isg-col-desktop" data-only="desktop">서울 스타즈</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
+  <section class="pv-phone">
+    <p class="pv-label">다시 받는 중 · table 에 aria-busy</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table isg-table--fixed" data-shape="mobile" aria-busy="true" aria-label="다시 받는 중">
+        <thead><tr>
+          <th class="isg-col-rank isg-col-desktop" scope="col" data-only="desktop">순위</th>
+          <th class="isg-col-name" scope="col">브롤러</th>
+          <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-col-star isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">스타플레이어<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-wide isg-num" scope="col" data-only="desktop"><button class="isg-table__sort" type="button">전투<svg data-icon="chevrons-up-down" class="isg-icon--sm isg-table__sort-idle"></svg><svg data-icon="chevron-down" class="isg-icon--sm isg-table__sort-on"></svg></button></th>
+          <th class="isg-col-toggle" scope="col" data-only="mobile"><span class="isg-sr">더 보기</span></th>
+        </tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-desktop" data-only="desktop">1</td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="rare"><img class="isg-avatar__img" src="@portrait/콜트" alt=""></span><div class="isg-table__name"><span class="isg-table__title">콜트</span><span class="isg-table__sub"><span class="isg-table__rolename" title="대미지 딜러"><img class="isg-mark isg-table__role" src="@role/damage" alt=""><span class="isg-table__role-name">대미지 딜러</span></span></span></div></div>
+              <a class="isg-table__link" href="#busy-1" aria-label="콜트" data-only="all"></a>
+            </td>
+            <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
+            <td class="isg-num"><span class="isg-table__strong">55.8%</span></td>
+            <td class="isg-num">9.4%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">18.2%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">120,640</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="콜트 더 보기" aria-expanded="false" aria-controls="busy-d1"><svg data-icon="chevron-down"></svg></button></td>
+          </tr>
+          <tr class="isg-table__detail" id="busy-d1" hidden>
+            <td colspan="5">
+              <dl class="isg-table__dl"><div><dt>전투</dt><dd>120,640</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-불"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/불" alt=""></span>불</a><a class="isg-table__pin" href="#b-대릴"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/대릴" alt=""></span>대릴</a><a class="isg-table__pin" href="#b-엘 프리모"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/엘 프리모" alt=""></span>엘 프리모</a></span></dd></div></dl>
+            </td>
+          </tr>
+          <tr class="isg-table__row">
+            <td class="isg-table__rank isg-col-desktop" data-only="desktop">2</td>
+            <td>
+              <div class="isg-table__who"><span class="isg-avatar" data-rarity="epic"><img class="isg-avatar__img" src="@portrait/팸" alt=""></span><div class="isg-table__name"><span class="isg-table__title">팸</span><span class="isg-table__sub"><span class="isg-table__rolename" title="서포터"><img class="isg-mark isg-table__role" src="@role/support" alt=""><span class="isg-table__role-name">서포터</span></span></span></div></div>
+              <a class="isg-table__link" href="#busy-2" aria-label="팸" data-only="all"></a>
+            </td>
+            <td><span class="isg-tier isg-tier--s" role="img" aria-label="티어 S">S</span></td>
+            <td class="isg-num"><span class="isg-table__strong">55.4%</span></td>
+            <td class="isg-num">7.9%</td>
+            <td class="isg-col-wide isg-col-star isg-num" data-only="desktop">14.6%</td>
+            <td class="isg-col-wide isg-num" data-only="desktop">101,452</td>
+            <td class="isg-col-toggle" data-only="mobile"><button class="isg-table__toggle" type="button" aria-label="팸 더 보기" aria-expanded="false" aria-controls="busy-d2"><svg data-icon="chevron-down"></svg></button></td>
+          </tr>
+          <tr class="isg-table__detail" id="busy-d2" hidden>
+            <td colspan="5">
+              <dl class="isg-table__dl"><div><dt>전투</dt><dd>101,452</dd></div><div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd><span class="isg-table__pins"><a class="isg-table__pin" href="#b-콜트"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/콜트" alt=""></span>콜트</a><a class="isg-table__pin" href="#b-브록"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/브록" alt=""></span>브록</a><a class="isg-table__pin" href="#b-파이퍼"><span class="isg-avatar isg-avatar--24 isg-avatar--pin"><img class="isg-avatar__img" src="@pin/파이퍼" alt=""></span>파이퍼</a></span></dd></div></dl>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
+  </div>
 </div>
 <script>
-// 자리 바꿈: 정렬 머리를 누르면 행이 새 자리로 0.24초에 미끄러진다. 움직임 줄이기를 켠 기기에서는 바로 바뀐다
+// 자리 바꿈: 정렬 머리를 누르면 행이 새 자리로 0.24초에 미끄러진다. 움직이는 거리는 한 행 높이까지다. 움직임 줄이기를 켠 기기에서는 바로 바뀐다
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   Array.prototype.forEach.call(document.querySelectorAll('.isg-table'), function (table) {
@@ -657,11 +802,13 @@
         th.setAttribute('aria-sort', dir);
         var key = function (tr) {
           var t = tr.cells[col] ? tr.cells[col].textContent.trim() : '';
-          var n = parseFloat(t.replace(/[^0-9.]/g, ''));
+          var n = parseFloat(t.replace('−', '-').replace(/[^0-9.-]/g, ''));
           return isNaN(n) ? -'SABCD'.indexOf(t) : n;
         };
+        // 값이 없는 행은 방향과 상관없이 끝에 둔다
+        var last = function (tr) { return tr.hasAttribute('data-dim') || tr.cells[col].textContent.trim().charAt(0) === '–' ? 1 : 0; };
         var before = rows.map(function (r) { return r.getBoundingClientRect().top; });
-        rows.slice().sort(function (x, y) { return dir === 'descending' ? key(y) - key(x) : key(x) - key(y); }).forEach(function (r) {
+        rows.slice().sort(function (x, y) { return (last(x) - last(y)) || (dir === 'descending' ? key(y) - key(x) : key(x) - key(y)); }).forEach(function (r) {
           var d = r.nextElementSibling && r.nextElementSibling.classList.contains('isg-table__detail') ? r.nextElementSibling : null;
           body.appendChild(r);
           if (d) body.appendChild(d);
@@ -669,13 +816,16 @@
         // 순위는 지금 정렬 순서다: 옮긴 뒤 위에서부터 다시 매긴다
         Array.prototype.forEach.call(body.querySelectorAll('tr.isg-table__row'), function (r, i) { var c = r.querySelector('.isg-table__rank'); if (c) c.textContent = String(i + 1); });
         if (reduce) return;
+        // 옛 자리와의 차이를 행 높이 ±1 로 묶는다: 옛 자리부터 날아오면 표가 잠깐 빈다. 자리가 그대로인 행은 두고, 펼친 행은 제 행과 같이 움직인다
+        var moved = [];
         rows.forEach(function (r, i) {
-          var dy = before[i] - r.getBoundingClientRect().top;
-          r.classList.remove('isg-move--go');
-          r.style.setProperty('--move-y', dy + 'px');
-          r.classList.add('isg-move');
+          var h = r.offsetHeight, dy = Math.max(-h, Math.min(h, before[i] - r.getBoundingClientRect().top));
+          if (!dy) return;
+          var d = r.nextElementSibling;
+          (d && d.classList.contains('isg-table__detail') && d.offsetHeight ? [r, d] : [r]).forEach(function (el) { moved.push([el, dy]); });
         });
-        requestAnimationFrame(function () { requestAnimationFrame(function () { rows.forEach(function (r) { r.classList.add('isg-move--go'); }); }); });
+        moved.forEach(function (m) { m[0].classList.remove('isg-move--go'); m[0].style.setProperty('--move-y', m[1] + 'px'); m[0].classList.add('isg-move'); });
+        requestAnimationFrame(function () { requestAnimationFrame(function () { moved.forEach(function (m) { m[0].classList.add('isg-move--go'); }); }); });
       });
     });
   });

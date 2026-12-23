@@ -8,13 +8,13 @@ import { hasFinalConsonant } from "@/lib/korean";
 /** 머리의 티어 · 지표 글자(README BrawlerHero · KeyMetric). */
 export interface HeroMetrics {
   tier: StatsTier;
-  /** 점수 숫자 글자("46", "92.4"). 데스크탑은 '티어 점수 46', 모바일은 '46점'. */
+  /** 점수 숫자 글자("46", "92.4"). 머리는 '티어 점수 46', 지표 카드는 '46점'. */
   tierScore: string;
   winRate: string;
   pickRate: string;
-  /** 픽률 보조 줄 '스타플레이어 15.3%'(744 이상만 보인다). */
+  /** 픽률 보조 줄 '스타플레이어 15.3%'(1024 이상의 머리에만 둔다). */
   starPlayerRate: string;
-  /** 이 브롤러의 전투 수(메타 줄 'N전투'). 1인 통계 전체 전투 수가 아니다. */
+  /** 이 브롤러의 전투 수('N전투'). 1인 통계 전체 전투 수가 아니다. */
   battles: string;
   /** 경쟁전 밴률 '4.1%'. 트로피 구간 · 밴 전투가 없는 범위면 null 이고 칸을 두지 않는다. */
   banRate: string | null;

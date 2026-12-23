@@ -1,13 +1,14 @@
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
-import { renderWithRouter } from "../../../tests/setup/nextRouter";
+import { fakeRouter, renderWithRouter, RouterProvider } from "../../../tests/setup/nextRouter";
 import { renderWithPendingNavigation } from "../../../tests/setup/pendingNavigation";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
 import { HeaderSearchField } from "./HeaderSearchField";
-import { SearchPageSlot } from "./SearchPageSlot";
 
 // 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY]).
 const player = (name: string, tag: string, trophies = 1000) => ({
@@ -144,6 +145,55 @@ describe("HeaderSearchField — 홈", () => {
     expect(within(region).getByText("최근 검색이 없어요")).toHaveClass("isg-searchdrop__empty");
     expect(within(region).queryByRole("button", { name: "모두 지우기" })).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
+    // 창의 자리는 검색 칸 면(form) 바로 뒤의 isg-home__drop 이다.
+    expect(region.closest(".isg-home__drop")).toBe(screen.getByRole("search").nextElementSibling);
+  });
+
+  it("닫혀 있을 때는 창의 자리도 없고, 바깥을 누르면 닫힌다", async () => {
+    const user = userEvent.setup();
+    mobile(false);
+    const { container } = renderWithRouter(
+      <>
+        <HeaderSearchField variant="home" />
+        <button type="button">바깥</button>
+      </>,
+    );
+    expect(container.querySelector(".isg-home__drop")).toBeNull();
+    await user.click(field());
+    await screen.findByRole("region", { name: "통합 검색" });
+    await user.click(screen.getByRole("button", { name: "바깥" }));
+    await waitFor(() => expect(container.querySelector(".isg-home__drop")).toBeNull());
+  });
+
+  it.each(["home", "header"] as const)("%s: 목록의 줄에서 Esc 를 누르면 목록이 닫히고 포커스가 칸으로 돌아온다", async (variant) => {
+    const user = userEvent.setup();
+    mobile(false);
+    api({ brawlers: [COLT] });
+    renderWithRouter(<HeaderSearchField variant={variant} />);
+    await user.type(field(), "콜트");
+    const region = await screen.findByRole("region", { name: "콜트 검색 결과" });
+    const row = await within(region).findByRole("link", { name: /콜트/ });
+    act(() => row.focus());
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(field()).toHaveFocus());
+    // 돌려받은 포커스로 다시 열리지 않는다.
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(screen.queryByRole("region")).toBeNull();
+    // 닫힌 뒤에도 칸을 누르면 다시 열린다.
+    await user.click(field());
+    await screen.findByRole("region", { name: "콜트 검색 결과" });
+  });
+
+  it("첫 HTML 의 안내 문구는 짧은 쪽이다(폭을 아직 모른다)", () => {
+    const page = document.createElement("div");
+    page.innerHTML = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={fakeRouter()}>
+          <HeaderSearchField variant="home" />
+        </RouterProvider>
+      </QueryClientProvider>,
+    );
+    expect(page.querySelector("input")).toHaveAttribute("placeholder", "#태그 또는 이름");
   });
 
   it("form[role=search] 안의 [검색] 제출은 /search?q= 로 간다", async () => {
@@ -438,39 +488,36 @@ describe("HeaderSearchField — 헤더", () => {
 });
 
 describe("HeaderSearchField — 검색 화면(page)", () => {
-  it("입력 전 최근 검색 목록을 헤더 밖 SearchPageSlot 에 문서 흐름(isg-searchdrop--page)으로 깐다", async () => {
+  it("칸에 포커스가 가고, 입력 전 최근 검색 목록을 칸 뒤에 문서 흐름(isg-searchdrop--page)으로 깐다", async () => {
     mobile(true);
-    renderWithRouter(
-      <>
-        <header data-testid="header">
-          <HeaderSearchField variant="page" />
-        </header>
-        <main data-testid="main">
-          <SearchPageSlot />
-        </main>
-      </>,
-      { pathname: "/search" },
-    );
+    renderWithRouter(<HeaderSearchField variant="page" />, { pathname: "/search" });
     expect(field()).toHaveAttribute("placeholder", "#태그 또는 이름");
+    // 헤더가 아니라 바탕 위의 칸이다.
+    expect(field().closest("label")).not.toHaveClass("isg-search--onheader");
     expect(field()).toHaveFocus();
     const region = await screen.findByRole("region", { name: "통합 검색" });
     expect(region).toHaveClass("isg-searchdrop--page");
-    expect(screen.getByTestId("main")).toContainElement(region);
-    expect(screen.getByTestId("header")).not.toContainElement(region);
+    expect(field().compareDocumentPosition(region)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(field()).toHaveAttribute("aria-controls", region.id);
+  });
+
+  it("Enter 는 /search?q= 로 가고, 빈 칸이면 가지 않는다", async () => {
+    const user = userEvent.setup();
+    mobile(true);
+    api();
+    const { router } = renderWithRouter(<HeaderSearchField variant="page" />, { pathname: "/search" });
+    await user.type(field(), "{Enter}");
+    expect(router.push).not.toHaveBeenCalled();
+    await user.type(field(), "콜트{Enter}");
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith("/search?q=%EC%BD%9C%ED%8A%B8");
   });
 
   it("주소의 q 와 같은 검색어면 목록을 숨기고(서버 결과를 보인다), 다른 검색어를 치면 미리보기를 깐다", async () => {
     const user = userEvent.setup();
     mobile(true);
     api({ brawlers: [COLT] });
-    renderWithRouter(
-      <>
-        <HeaderSearchField variant="page" />
-        <SearchPageSlot />
-      </>,
-      { pathname: "/search", search: "?q=쉘리" },
-    );
+    renderWithRouter(<HeaderSearchField variant="page" />, { pathname: "/search", search: "?q=쉘리" });
     expect(field()).toHaveValue("쉘리");
     expect(field()).not.toHaveFocus();
     expect(screen.queryByRole("region")).toBeNull();
@@ -482,7 +529,7 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
     expect(await within(region).findByRole("link", { name: /콜트/ })).toHaveAttribute("href", "/brawlers/16000001");
   });
 
-  // 데스크탑 /search 에서 SearchPageSlot 은 md:hidden 이라 보이지 않는다: page 칸이 열린 것으로 보아 최근 검색 재검증을 내지 않는다.
+  // 데스크탑 /search 에서 본문 칸은 숨어 있다: 보이지 않는 목록이 최근 검색 재검증을 내지 않는다.
   it("744 이상(matchMedia 거짓)에서는 page 칸이 열리지 않는다: 목록 없음, 최근 검색 재검증 요청 없음", async () => {
     mobile(false);
     localStorage.setItem(
@@ -496,13 +543,7 @@ describe("HeaderSearchField — 검색 화면(page)", () => {
         return HttpResponse.json(player("HelloWorld", "#88J8Q9RPV"));
       }),
     );
-    renderWithRouter(
-      <>
-        <HeaderSearchField variant="page" />
-        <SearchPageSlot />
-      </>,
-      { pathname: "/search" },
-    );
+    renderWithRouter(<HeaderSearchField variant="page" />, { pathname: "/search" });
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole("region")).toBeNull();
     expect(revalidated).toBe(0);

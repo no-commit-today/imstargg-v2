@@ -6,10 +6,8 @@
 - `logo-on-light.svg` — 검은 글자 워드마크. 밝은 바탕에 로고를 두어야 할 때만 쓴다. 우리 화면의 헤더는 밝은 테마에서도 어두운 띠라 `logo.svg` 를 쓴다.
 - `logo-white.svg` · `logo-black.svg` — 한 색 워드마크. 색을 하나만 쓸 수 있는 자리에 쓴다.
 - `icon.svg` — 어두운 판 위의 별과 GG. 48px 이상인 앱 아이콘 자리에 쓴다.
-- `icon-small.svg` — 어두운 판 위의 별. 48px 보다 작은 자리(파비콘)에 쓴다. 이 크기에서는 GG 가 읽히지 않는다.
+- `icon-small.svg` — 어두운 판 위의 별. 48px 보다 작은 자리(파비콘, 744 미만 상단 바의 36px 로고)에 쓴다. 이 크기에서는 GG 가 읽히지 않는다.
 - `symbol-black.svg` · `symbol-white.svg` — 판이 없는 한 색 심볼. QR 가운데처럼 색을 하나만 쓰는 자리에 쓴다.
 - `og-default.png` — 어두운 판 가운데에 워드마크를 둔 1200×630 그림. 기본 공유 그림이다. 잘라 쓰지 않는다.
 
 로고를 다시 그리거나 색을 바꾸거나 기울이지 않는다.
-
-`logo.webp` · `logo-full.webp` · `imstargg-logo.png` · `imstargg-favicon.svg` 는 옛 파일이다. 새로 쓰지 않는다. 디자인 시스템 색인과 `AppHeader` 미리보기를 새 파일로 바꿀 때 함께 지운다.

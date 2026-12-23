@@ -5,6 +5,7 @@ import type { StatsTier } from "@/domains/statistics/tier";
 import {
   DEFAULT_RESULT_SORT,
   formatPercentPoint,
+  highestDiffRows,
   joinResultRows,
   sortResultRows,
   toResultRowView,
@@ -63,15 +64,15 @@ describe("joinResultRows", () => {
 });
 
 describe("formatPercentPoint", () => {
-  it("부호를 늘 붙이고(빼기는 U+2212) 소수 한 자리 + %p, 0 은 부호 없이", () => {
+  it("부호를 늘 붙이고(빼기는 U+2212) 소수 한 자리 + %p, 0 은 ±", () => {
     expect(formatPercentPoint(4)).toBe("+4.0%p");
     expect(formatPercentPoint(-0.6)).toBe("−0.6%p");
-    expect(formatPercentPoint(0)).toBe("0.0%p");
+    expect(formatPercentPoint(0)).toBe("±0.0%p");
   });
 
   it("반올림해 0 이 되는 작은 음수 차는 '−0.0%p' 가 아니다", () => {
     const [row] = joinResultRows([item(COLT, "A", 60, 0.5)], [item(COLT, "A", 60, 0.5004)]);
-    expect(toResultRowView(row).diff).toBe("0.0%p");
+    expect(toResultRowView(row).diff).toBe("±0.0%p");
   });
 });
 
@@ -96,6 +97,29 @@ describe("sortResultRows", () => {
     expect(sortResultRows(rows, { key: "battleCount", order: "ascending" }).map((r) => r.brawler.name)).toEqual(["빈스", "선더 프로그", "팸"]);
     expect(sortResultRows(rows, { key: "winRate", order: "ascending" }).map((r) => r.brawler.name)).toEqual(["팸", "빈스", "선더 프로그"]);
     expect(rows.map((r) => r.brawler.name)).toEqual(["선더 프로그", "빈스", "팸"]);
+  });
+});
+
+describe("highestDiffRows", () => {
+  const SHELLY = brawler(16000000, "쉘리");
+  const diffs = (pairs: [Brawler, number, number | null][]) =>
+    joinResultRows(
+      pairs.map(([b, win]) => item(b, "A", 50, win)),
+      pairs.flatMap(([b, , overall]) => (overall === null ? [] : [item(b, "A", 50, overall)])),
+    );
+  const names = (rows: ResultStatRow[]) => highestDiffRows(rows).map((r) => r.brawler.name);
+
+  it("전체 대비가 큰 순서로 셋, 같은 값은 받은 순서", () => {
+    expect(names(diffs([[FROG, 0.52, 0.5], [VINS, 0.55, 0.5], [COLT, 0.51, 0.5], [PAM, 0.52, 0.5], [SHELLY, 0.505, 0.5]]))).toEqual([
+      "빈스",
+      "선더 프로그",
+      "팸",
+    ]);
+  });
+
+  it("보이는 값이 +0.1%p 이상인 행만: 0 · 반올림해 0 · 내림 · 전체 승률이 없는 행은 뺀다", () => {
+    expect(names(diffs([[FROG, 0.5, 0.5], [VINS, 0.5004, 0.5], [COLT, 0.49, 0.5], [PAM, 0.9, null], [SHELLY, 0.501, 0.5]]))).toEqual(["쉘리"]);
+    expect(names(diffs([[FROG, 0.5, 0.5], [COLT, 0.49, 0.5]]))).toEqual([]);
   });
 });
 
